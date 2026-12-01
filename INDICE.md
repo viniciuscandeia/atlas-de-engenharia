@@ -35,7 +35,7 @@ Legenda de status: ✅ pronto · ⏳ pendente
 | 7 | sistemas-distribuidos-e-consistencia | houver estado em mais de um nó ou serviço | ⏳ |
 | 8 | mensageria-e-processamento-assincrono | houver filas, eventos, jobs ou pipelines | ⏳ |
 | 9 | apis-e-contratos | expuser ou consumir APIs, webhooks, SDKs | ⏳ |
-| 10 | seguranca-por-design | sempre: autenticação, autorização, segredos, privacidade | ⏳ |
+| 10 | seguranca-por-design | sempre: threat modeling, segredos, criptografia, OWASP, privacidade | ⏳ |
 | 11 | testes-e-qualidade | for definir estratégia de testes e revisão | ⏳ |
 | 12 | observabilidade-e-operacao | o sistema for para produção | ⏳ |
 | 13 | entrega-continua | for configurar pipeline, deploy, rollback | ⏳ |
@@ -54,6 +54,8 @@ Legenda de status: ✅ pronto · ⏳ pendente
 | 26 | infraestrutura-e-runtime | definir ambientes, configuração, rede, IaC | ⏳ |
 | 27 | produto-ux-e-processo | ligar descoberta de produto e processo às decisões técnicas | ⏳ |
 | 28 | dominios-especializados | construir sistema de tempo real, embarcado/IoT ou jogo | ⏳ |
+| 29 | identidade-e-acesso | houver login, sessões, permissões ou identidade entre serviços | ⏳ |
+| 30 | engenharia-de-dados-e-analitica | houver ETL, pipelines, streams, warehouse ou qualidade de dados | ⏳ |
 
 ## Bastidores
 `_pesquisa/` guarda a lista de assuntos e fronteiras (`assuntos.json`), o modelo de tópico, os tópicos definidos por assunto e o registro de todas as fontes abertas. O agente consumidor não precisa ler essa pasta.

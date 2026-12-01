@@ -33,7 +33,9 @@
         "CQRS"
       ],
       "topicos_obrigatorios": [
-        "event sourcing"
+        "event sourcing",
+        "estilos pipeline, microkernel/plug-in e sem servidor",
+        "granularidade de serviços e o antipadrão do monolito distribuído"
       ],
       "nao_cobre": [
         "padrões de código (3)",
@@ -52,7 +54,12 @@
         "refatoração e code smells",
         "padrão Repository e acesso a dados no código de domínio"
       ],
-      "topicos_obrigatorios": [],
+      "topicos_obrigatorios": [
+        "padrões de persistência no código: Repository, Unit of Work",
+        "paradigma funcional e imutabilidade",
+        "injeção de dependência",
+        "modularização em pacotes"
+      ],
       "nao_cobre": [
         "tratamento de erros (16)",
         "débito técnico (18)"
@@ -90,7 +97,8 @@
         "retenção, arquivamento e anonimização (17)",
         "cache de aplicação (5)",
         "expand/contract coordenado com deploy (13)",
-        "concorrência na aplicação (15)"
+        "concorrência na aplicação (15)",
+        "ETL, pipelines, qualidade e linhagem de dados (30)"
       ]
     },
     {
@@ -130,7 +138,8 @@
         "algoritmos de rate limiting (token bucket, leaky bucket, janela deslizante)"
       ],
       "topicos_obrigatorios": [
-        "load shedding"
+        "load shedding",
+        "arquitetura multi-região: ativo-ativo, roteamento geográfico, residência de dados"
       ],
       "nao_cobre": [
         "transações distribuídas (7)",
@@ -170,15 +179,14 @@
         "back-pressure",
         "jobs em background",
         "agendamento",
-        "consumidores idempotentes e deduplicação",
-        "processamento de streams: janelas, estado, watermark"
+        "consumidores idempotentes e deduplicação"
       ],
       "topicos_obrigatorios": [
-        "workflows de longa duração e execução durável",
-        "ETL e pipelines de dados"
+        "workflows de longa duração e execução durável"
       ],
       "nao_cobre": [
-        "saga e outbox (7)"
+        "saga e outbox (7)",
+        "ETL, pipelines e processamento de streams (30)"
       ]
     },
     {
@@ -190,15 +198,14 @@
         "paginação",
         "formato de erro",
         "idempotency keys",
-        "compatibilidade retroativa e evolução de schema",
-        "contract testing",
-        "rate limiting como contrato"
+        "compatibilidade retroativa e evolução de schema"
       ],
       "topicos_obrigatorios": [
         "webhooks de saída",
-        "rate limiting e quotas por cliente",
+        "rate limiting: contrato, cabeçalhos e quotas por cliente",
         "deprecação e sunset",
-        "design de SDK e CLI"
+        "design de SDK e CLI",
+        "comunicação em tempo real com o cliente: conexão persistente, eventos enviados pelo servidor, polling longo"
       ],
       "nao_cobre": [
         "autenticação (10)",
@@ -210,25 +217,24 @@
       "slug": "seguranca-por-design",
       "escopo": [
         "threat modeling",
-        "autenticação e autorização",
         "menor privilégio",
         "gestão de segredos",
         "criptografia",
         "supply chain",
-        "privacidade by design e LGPD",
+        "privacidade by design (LGPD/GDPR como exemplos de regime)",
         "trilha de auditoria de segurança",
         "validação como defesa contra ataque",
-        "segurança da camada de dados: criptografia em repouso, privilégios no banco, mascaramento"
+        "segurança da camada de dados: criptografia em repouso, privilégios no banco, segurança por linha, mascaramento"
       ],
       "topicos_obrigatorios": [
-        "autorização fina: RBAC, ABAC e ReBAC",
         "OWASP Top 10",
-        "sessões",
         "abuso e fraude",
         "segurança de uploads",
-        "frameworks de conformidade"
+        "frameworks de conformidade",
+        "testes de segurança: análise estática e dinâmica, fuzzing, pentest"
       ],
       "nao_cobre": [
+        "autenticação, sessões e autorização (29)",
         "retenção e direitos do titular (17)",
         "validação de forma e semântica (16)"
       ]
@@ -308,7 +314,9 @@
         "estratégias de ID: sequencial, aleatório, ordenável",
         "formatação por locale"
       ],
-      "topicos_obrigatorios": [],
+      "topicos_obrigatorios": [
+        "texto: Unicode, codificação, normalização, ordenação e comparação"
+      ],
       "nao_cobre": [
         "i18n de texto, plural e RTL (19)",
         "LGPD é só exemplo regulatório, não escopo (10, 17)"
@@ -321,10 +329,15 @@
         "race conditions",
         "concorrência na aplicação: modelos (threads, atores, async/event loop), primitivas de sincronização",
         "locks distribuídos e leases",
-        "máquinas de estado explícitas e transições válidas",
-        "deduplicação e idempotência dentro de um processo"
+        "máquinas de estado explícitas e transições válidas"
       ],
-      "topicos_obrigatorios": [],
+      "topicos_obrigatorios": [
+        "modelos de concorrência: threads, laço de eventos, atores",
+        "E/S bloqueante × não bloqueante e dimensionamento de pools de threads",
+        "deadlock, livelock e starvation na aplicação",
+        "locks distribuídos, leases e fencing tokens",
+        "decisão otimista × pessimista e tratamento de conflito"
+      ],
       "nao_cobre": [
         "níveis de isolamento de banco (4)"
       ]
@@ -354,7 +367,7 @@
         "soft delete × hard delete",
         "backup com restore testado",
         "anonimização e pseudonimização",
-        "direitos do titular"
+        "direitos do titular (LGPD/GDPR como exemplos)"
       ],
       "topicos_obrigatorios": [],
       "nao_cobre": [
@@ -373,7 +386,10 @@
         "débito técnico",
         "critérios de escolha de dependências"
       ],
-      "topicos_obrigatorios": [],
+      "topicos_obrigatorios": [
+        "licenças de código aberto",
+        "construir × comprar"
+      ],
       "nao_cobre": [
         "refatoração (3)"
       ]
@@ -389,7 +405,11 @@
         "i18n de texto: plural e RTL",
         "fronteira com o back-end"
       ],
-      "topicos_obrigatorios": [],
+      "topicos_obrigatorios": [
+        "estratégias de renderização: servidor, cliente, estática, hidratação",
+        "distribuição de clientes móveis e convivência com versões antigas em campo",
+        "observabilidade no cliente"
+      ],
       "nao_cobre": [
         "sincronização offline (7)"
       ]
@@ -453,7 +473,10 @@
         "relatórios",
         "eventos de analytics de produto"
       ],
-      "topicos_obrigatorios": [],
+      "topicos_obrigatorios": [
+        "cobrança, assinaturas e razão contábil de partidas dobradas",
+        "ferramentas de backoffice e suporte: impersonação auditada, correção manual de dados"
+      ],
       "nao_cobre": [
         "segurança de uploads (10)",
         "filas (8)"
@@ -471,8 +494,15 @@
         "custo por token",
         "IA responsável"
       ],
-      "topicos_obrigatorios": [],
-      "nao_cobre": []
+      "topicos_obrigatorios": [
+        "agentes e uso de ferramentas",
+        "versionamento de prompts e modelos",
+        "aprendizado de máquina clássico em produção: serving, drift, retreinamento"
+      ],
+      "nao_cobre": [
+        "pipelines de dados de treino (30)",
+        "custo de infraestrutura geral (20)"
+      ]
     },
     {
       "n": 25,
@@ -484,7 +514,9 @@
         "APIs de terceiros: sandbox, indisponibilidade, reconciliação",
         "integração por arquivo e batch"
       ],
-      "topicos_obrigatorios": [],
+      "topicos_obrigatorios": [
+        "consumo de webhooks de terceiros"
+      ],
       "nao_cobre": [
         "design das próprias APIs (9)",
         "ETL (8)"
@@ -501,7 +533,11 @@
         "rede: DNS, TLS, proxies, service discovery",
         "segmentação de rede"
       ],
-      "topicos_obrigatorios": [],
+      "topicos_obrigatorios": [
+        "modelos de computação: máquina virtual, contêiner orquestrado, funções sem servidor, e critérios de escolha",
+        "ciclo de vida do processo: verificações de saúde e prontidão, desligamento gracioso",
+        "gateway de API e malha de serviços"
+      ],
       "nao_cobre": [
         "gestão de segredos (10)",
         "pipeline de deploy (13)"
@@ -515,7 +551,9 @@
         "processo ágil: fluxo, cadência, definição de pronto",
         "métricas de produto ligadas a decisões técnicas"
       ],
-      "topicos_obrigatorios": [],
+      "topicos_obrigatorios": [
+        "experimentação e testes A/B"
+      ],
       "nao_cobre": [
         "requisitos e critérios de aceite (1)"
       ]
@@ -526,24 +564,63 @@
       "escopo": [
         "sistemas de tempo real: soft/hard, determinismo, latência de cauda",
         "embarcados e IoT: recursos limitados, atualização OTA, conectividade intermitente",
-        "jogos e simulação: game loop, sincronização de estado em rede, ECS"
+        "jogos e simulação: game loop, sincronização de estado em rede, ECS",
+        "critério de entrada: domínio com restrições que mudam as regras gerais; cada domínio vira subpasta"
       ],
       "topicos_obrigatorios": [],
       "nao_cobre": []
+    },
+    {
+      "n": 29,
+      "slug": "identidade-e-acesso",
+      "escopo": [
+        "autenticação: senhas, MFA, passkeys",
+        "autenticação delegada e federada (OAuth, OIDC, SAML como exemplos de protocolo)",
+        "sessões e tokens",
+        "autorização fina: RBAC, ABAC, ReBAC",
+        "identidade entre serviços",
+        "ciclo de vida de contas e provisionamento"
+      ],
+      "topicos_obrigatorios": [
+        "sessões",
+        "autorização fina: RBAC, ABAC e ReBAC",
+        "MFA",
+        "identidade entre serviços"
+      ],
+      "nao_cobre": [
+        "threat modeling e OWASP (10)",
+        "quotas por tenant (22)"
+      ]
+    },
+    {
+      "n": 30,
+      "slug": "engenharia-de-dados-e-analitica",
+      "escopo": [
+        "ETL e ELT",
+        "pipelines de dados em lote",
+        "processamento de streams: janelas, estado, watermark, junções",
+        "data warehouse e lakehouse",
+        "qualidade de dados",
+        "contratos de dados",
+        "linhagem e catálogo de dados"
+      ],
+      "topicos_obrigatorios": [
+        "ETL e pipelines de dados",
+        "processamento de streams",
+        "qualidade, contratos e linhagem de dados"
+      ],
+      "nao_cobre": [
+        "modelagem dimensional e OLAP/colunar, já gerados em banco-de-dados (4), apenas linkar",
+        "CDC (4)",
+        "transporte de mensagens (8)",
+        "eventos de analytics de produto (23)"
+      ]
     }
   ],
   "fronteiras": [
     {
       "tema": "idempotência",
       "dono": "conceito em 6; mecanismo HTTP (idempotency keys) em 9; deduplicação no consumidor em 8"
-    },
-    {
-      "tema": "migrations",
-      "dono": "técnica de schema em 4; expand/contract coordenado com deploy em 13"
-    },
-    {
-      "tema": "validação",
-      "dono": "forma e semântica em 16; defesa contra ataque em 10"
     },
     {
       "tema": "auditoria e LGPD",
@@ -578,18 +655,6 @@
       "dono": "contrato e cabeçalhos em 9; algoritmos e proteção em 6; quota por tenant em 22"
     },
     {
-      "tema": "testes de contrato",
-      "dono": "contratos e evolução de schema em 9; técnica e ferramentas de teste em 11"
-    },
-    {
-      "tema": "eventos",
-      "dono": "event-driven como estilo em 2; design e versionamento do schema do evento em 9; transporte e entrega em 8; consistência, ordenação e outbox em 7; CDC em 4"
-    },
-    {
-      "tema": "lote e ETL",
-      "dono": "ETL e pipelines de dados em 8; importação e exportação feita pelo usuário em 23; integração por arquivo com terceiros e legado em 25; modelagem dimensional e OLAP em 4"
-    },
-    {
       "tema": "saga × workflows duráveis",
       "dono": "saga como padrão de consistência em 7; mecanismo de execução durável e orquestração de longa duração em 8"
     },
@@ -600,6 +665,54 @@
     {
       "tema": "Repository",
       "dono": "3"
+    },
+    {
+      "tema": "testes de contrato",
+      "dono": "técnica e ferramentas em 11; 9 só referencia"
+    },
+    {
+      "tema": "lote e ETL",
+      "dono": "ETL, pipelines e streams em 30; importação e exportação feita pelo usuário em 23; integração por arquivo com terceiros em 25; modelagem dimensional e OLAP em 4"
+    },
+    {
+      "tema": "eventos",
+      "dono": "event-driven e event sourcing como estilo em 2; schema do evento em 9; transporte e entrega em 8; consistência, ordenação e outbox em 7; CDC em 4; processamento de streams em 30"
+    },
+    {
+      "tema": "migrations",
+      "dono": "técnica de schema, DDL online, backfill e expand/contract em 4; ordem de implantação entre schema e versões da aplicação em 13"
+    },
+    {
+      "tema": "validação",
+      "dono": "forma e semântica em 16; defesa contra ataque em 10"
+    },
+    {
+      "tema": "pool de conexões, N+1 e ORM",
+      "dono": "4"
+    },
+    {
+      "tema": "saúde do banco",
+      "dono": "4; observabilidade genérica em 12"
+    },
+    {
+      "tema": "formato de erro",
+      "dono": "contrato na API em 9; taxonomia e tratamento em 16"
+    },
+    {
+      "tema": "histórico de linhas × auditoria",
+      "dono": "mecanismo de modelagem em 4; política de auditoria e retenção em 17"
+    },
+    {
+      "tema": "autenticação e autorização",
+      "dono": "29; threat model e controles transversais em 10"
+    },
+    {
+      "tema": "experimentação",
+      "dono": "testes A/B em 27; feature flags em 13; testes em produção em 11"
+    },
+    {
+      "tema": "webhooks",
+      "dono": "saída em 9; consumo de terceiros em 25"
     }
   ]
 }
