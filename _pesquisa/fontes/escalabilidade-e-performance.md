@@ -1,0 +1,1228 @@
+---
+assunto: escalabilidade-e-performance
+tipo: registro bruto de fontes
+---
+
+## Livros (43)
+
+- https://azure.microsoft.com/mediahandler/files/resourcefiles/designing-distributed-systems/Designing_Distributed_Systems.pdf
+  - fonte: Brendan Burns, *Designing Distributed Systems*, cap. 5 "Replicated Load-Balanced Services" (serviços stateless, probes de prontidão, serviços com rastreamento de sessão, consistência de hash, camada de cache e quebra de afinidade por IP)
+  - tópicos: 12-servicos-stateless-e-externalizacao-de-estado
+  - embasa: definição de serviço stateless, réplicas para redundância e escala, afinidade por IP × por marcador aplicativo, efeito de caches intermediários sobre a afinidade.
+- https://books.google.com.br/books?id=zFheDgAAQBAJ&pg=PA205&dq=%22skewed+workloads+and+relieving+hot+spots%22&redir_esc=y
+  - fonte: Martin Kleppmann, *Designing Data-Intensive Applications*, cap. 6 (seção sobre cargas assimétricas e alívio de pontos quentes)
+  - tópicos: 26-antipadroes-e-limites-de-escalabilidade
+  - embasa: chave quente sob particionamento por hash e divisão da chave em subchaves; a prévia abriu vazia (não aberto: citado por conhecimento consolidado, cap. 6), confirmado pelo artigo de Brooker sobre chaves quentes e pelo One Lane Bridge de Smith e Williams (chaves monotônicas).
+- https://bytebytego.com/courses/system-design-interview/back-of-the-envelope-estimation
+  - fonte: Alex Xu, *System Design Interview: An Insider's Guide*, capítulo "Back-of-the-envelope Estimation"
+  - tópicos: 24-capacity-planning
+  - embasa: potências de dois, ordens de grandeza de latência, estimativa de taxa de pico (2x a média) e de armazenamento, dicas de arredondamento e de registro de premissas.
+- https://bytebytego.com/courses/system-design-interview/design-consistent-hashing
+  - fonte: Alex Xu, *System Design Interview: An Insider's Guide*, capítulo "Design Consistent Hashing" (página de amostra oficial da ByteByteGo)
+  - tópicos: 14-hash-consistente-e-distribuicao-de-chaves
+  - embasa: problema do rehash por módulo, anel, nós virtuais, desvio padrão da carga (5% a 10% da média com 200 a 100 nós virtuais), chaves afetadas ao adicionar e remover servidor.
+- https://classes.engineering.wustl.edu/~jain/cse567-17/ftp/k_02mst.pdf
+  - fonte: Raj Jain, *The Art of Computer Systems Performance Analysis*, cap. 2 ("Common Mistakes and How to Avoid Them") — material de curso do próprio autor, slides 2017
+  - tópicos: 06-benchmarking-e-medicao-de-desempenho
+  - embasa: lista de 22 erros comuns (metas enviesadas, carga não representativa, métrica errada, parâmetros omitidos, ignorar variabilidade e erros de entrada, tratamento de outliers, apresentação e omissão de premissas) e checklist de 23 perguntas. O livro em si não foi aberto; o conteúdo vem das aulas do próprio autor.
+- https://csapp.cs.cmu.edu/
+  - fonte: Randal E. Bryant e David R. O'Hallaron, *Computer Systems: A Programmer's Perspective*, 3ª ed., capítulos "Optimizing Program Performance" e "The Memory Hierarchy"
+  - tópicos: 08-eficiencia-de-processamento-e-memoria
+  - embasa: hierarquia de memória, localidade e otimização guiada por medição. (não aberto: citado por conhecimento consolidado; abri apenas a página oficial do livro, que confirma o escopo; as regras de localidade são confirmadas pelas fontes abertas abaixo)
+- https://dataintensive.net/
+  - fonte: Martin Kleppmann, *Designing Data-Intensive Applications*, cap. 1 (Reliable, Scalable, and Maintainable Applications)
+  - tópicos: 01-fundamentos-de-desempenho-e-escalabilidade, 20-cache-distribuido
+  - embasa: escopo do livro e sua tese sobre sistemas confiáveis, escaláveis e sustentáveis (página oficial aberta). O texto do capítulo não foi aberto (não aberto: citado por conhecimento consolidado: cap. 1, seções "Describing Load", "Describing Performance", "Approaches for Coping with Load"); as regras sobre parâmetros de carga, resposta como distribuição e escala vertical × horizontal foram confirmadas pelas notas de leitura listadas em Blogs.
+- https://gchandbook.org/
+  - fonte: Richard Jones, Antony Hosking e Eliot Moss, *The Garbage Collection Handbook*, 2ª ed.
+  - tópicos: 08-eficiencia-de-processamento-e-memoria
+  - embasa: coletores concorrentes, paralelos e geracionais e a tensão entre vazão e pausa. (não aberto: citado por conhecimento consolidado; abri apenas a página oficial; confirmado pelas fontes abertas de Shipilëv, Thompson e do guia de coleta abaixo)
+- https://highscalability.com/how-to-succeed-at-capacity-planning-without-really-trying-an/
+  - fonte: John Allspaw, *The Art of Capacity Planning*, capítulos sobre metas e processo, medição, previsão de tendências e implantação — (não aberto: citado por conhecimento consolidado; a regra de ceiling × fator de segurança, a medição ligada ao negócio e a capacidade como requisito de lançamento estão confirmadas pela entrevista do autor em
+  - tópicos: 24-capacity-planning
+  - embasa: ) — embasa: processo rotineiro, teto por componente, folga como fator sobre o teto, previsão a partir de histórico.
+- https://hpbn.co/
+  - fonte: Ilya Grigorik, *High Performance Browser Networking*, caps. "Primer on Latency and Bandwidth", "Building Blocks of TCP", "HTTP/1.X", "HTTP/2", "Optimizing Application Delivery" (livro publicado abertamente online pelo autor)
+  - tópicos: 09-desempenho-de-rede-e-comunicacao, 22-cdn
+  - embasa: por que terminar a conexão perto do usuário e reutilizar conexões com a origem reduz latência (aberto o sumário e a indicação de texto completo online; as regras sobre handshakes e conexões persistentes foram confirmadas pelo artigo de Nygren e outros e pelo guia web.dev; nota: o sumário não cita CDN, a aplicação a CDN é inferência).
+- https://hpbn.co/building-blocks-of-tcp/
+  - fonte: Ilya Grigorik, *High Performance Browser Networking*, cap. "Building Blocks of TCP"
+  - tópicos: 09-desempenho-de-rede-e-comunicacao
+  - embasa: 1 RTT por conexão nova, IW10, exemplo de 264 ms (nova) × 96 ms (reutilizada), janela × BDP, reinício de partida lenta após ociosidade.
+- https://hpbn.co/http1x/
+  - fonte: Ilya Grigorik, *High Performance Browser Networking*, cap. "HTTP/1.X"
+  - tópicos: 09-desempenho-de-rede-e-comunicacao
+  - embasa: economia de (N−1) × RTT com keep-alive, limite de seis conexões por origem, custos do sharding de hosts, concatenação e sobrecarga de cabeçalhos (352 bytes para 15 de corpo).
+- https://hpbn.co/http2/
+  - fonte: Ilya Grigorik, *High Performance Browser Networking*, cap. "HTTP/2"
+  - tópicos: 09-desempenho-de-rede-e-comunicacao
+  - embasa: multiplexação em uma conexão por origem, HOL persistente no nível de transporte, compressão de cabeçalhos com estado.
+- https://hpbn.co/optimizing-application-delivery/
+  - fonte: Ilya Grigorik, *High Performance Browser Networking*, cap. "Optimizing Application Delivery" (seção "Caching Resources on the Client")
+  - tópicos: 09-desempenho-de-rede-e-comunicacao, 21-cache-http
+  - embasa: definir tempo de vida e método de validação para cada recurso; economia de transferências redundantes; "a requisição mais rápida é a que não acontece".
+- https://hpbn.co/primer-on-latency-and-bandwidth/
+  - fonte: Ilya Grigorik, *High Performance Browser Networking*, capítulo "Primer on Latency and Bandwidth"
+  - tópicos: 07-orcamento-de-latencia, 09-desempenho-de-rede-e-comunicacao
+  - embasa: propagação, transmissão, processamento e fila; RTT de referência (NY–Londres ~56 ms, NY–Sydney ~160 ms ideal); latência × banda; última milha.
+- https://learning-software-engineering.github.io/Topics/System_Design/Twitter_System_Design.html
+  - fonte: Martin Kleppmann, *Designing Data-Intensive Applications*, capítulo 1 (exemplo de linha do tempo: consulta na leitura × linha do tempo mantida por escrita × híbrido para contas de grande audiência) e capítulo 11 (processamento derivado e atualização incremental) — (não aberto: citado por conhecimento consolidado) — embasa: escolha entre calcular na escrita ou na leitura e o híbrido por audiência; confirmado por fonte aberta secundária abaixo (
+  - tópicos: 10-reducao-de-trabalho-no-caminho-da-requisicao
+  - embasa: ), que descreve as duas abordagens, o custo de escrita proporcional ao número de seguidores e o tratamento diferenciado de contas de grande audiência.
+- https://livebook.manning.com/book/fast-by-default/chapter-6
+  - fonte: Autor não identificado na página, *Fast by Default*, cap. 6
+  - tópicos: 25-prevencao-de-regressoes-de-desempenho
+  - embasa: orçamentos como limites aplicáveis a mudanças de código, objetivo versus orçamento, granularidade global versus por equipe ou funcionalidade, dono, exceções, revisão de orçamentos (regras 1 a 8). Obs.: a página aberta continha principalmente títulos de seção.
+- https://martin.kleppmann.com/2015/05/27/logs-for-data-infrastructure.html
+  - fonte: Material do mesmo autor que sintetiza o capítulo 11: Martin Kleppmann, "Using logs to build a solid data infrastructure (or: why dual writes are a bad idea)"
+  - tópicos: 17-invalidacao-e-consistencia-de-cache
+  - embasa: corrida de escrita dupla que diverge em silêncio, derivar caches de um log ordenado, perda de leitura das próprias escritas em derivados assíncronos.
+- https://muratbuffalo.blogspot.com/2024/09/ddia-chp-6-partitioning.html
+  - fonte: Martin Kleppmann, *Designing Data-Intensive Applications*, capítulo 6 (Partitioning), via resenha técnica detalhada do capítulo
+  - tópicos: 14-hash-consistente-e-distribuicao-de-chaves
+  - embasa: hash de chave espalha dados mas não elimina chave quente, sufixo aleatório em chave quente com leitura em todas as partições, partições fixas, particionamento dinâmico, formas de roteamento de requisições (qualquer nó com encaminhamento, camada de roteamento, clientes cientes das partições, serviço de coordenação). O livro em si não foi aberto; o conteúdo vem da resenha e deve ser lido junto com o capítulo.
+- https://pragprog.com/titles/mnee2/release-it-second-edition/
+  - fonte: Michael T. Nygard, *Release It!*, 2ª ed., capítulo "Stability Antipatterns" (antipadrões Dogpile, Cascading Failures, Unbalanced Capacities, Slow Responses)
+  - tópicos: 18-stampede-e-modos-de-falha-de-cache, 26-antipadroes-e-limites-de-escalabilidade
+  - embasa: lista de antipadrões Integration Points, Blocked Threads, Self-Denial Attacks, Scaling Effects, Unbalanced Capacities, Unbounded Result Sets (a página abriu só o sumário e os títulos; o conteúdo de Scaling Effects, Unbalanced Capacities e Unbounded Result Sets não foi aberto: citado por conhecimento consolidado, cap. 4; as regras 4, 7 e 22 estão confirmadas em fontes abertas listadas abaixo).
+- https://ptgmedia.pearsoncmg.com/images/9780134431604/samplepages/9780134431604.pdf
+  - fonte: Martin L. Abbott e Michael T. Fisher, *Scalability Rules: Principles for Scaling Web Sites*, 2ª ed., sumário e capítulo 2 "Distribute Your Work" (regras 7, 8 e 9, cubo de escala), amostra oficial da editora
+  - tópicos: 10-reducao-de-trabalho-no-caminho-da-requisicao, 11-escala-vertical-e-horizontal
+  - embasa: existência e título das regras "Reduce Objects Where Possible" (5), "Don't Check Your Work" (17), "Relax Temporal Constraints" (19), "Don't Select Everything" (35) e "Communicate Asynchronously as Much as Possible" (43), usadas como alinhamento de rotulagem; o corpo das regras 17, 19 e 35 não foi lido no trecho aberto (não aberto: citado por conhecimento consolidado, capítulos 5, 6 e 10 da 2ª edição) — as regras de trabalho evitável aqui estão confirmadas por outras fontes abertas.
+- https://ptgmedia.pearsoncmg.com/images/9780321753885/samplepages/0321753887.pdf
+  - fonte: Martin L. Abbott, Michael T. Fisher, *Scalability Rules: 50 Principles for Scaling Web Sites*, cap. 6 "Use Caching Aggressively" (caches de página, de objeto, de aplicação, distribuído, borda e cabeçalhos de expiração)
+  - tópicos: 15-fundamentos-e-camadas-de-cache
+  - embasa: existência e escopo das regras de cache por camada (amostra oficial da editora: sumário, prefácio e índice; o corpo do capítulo 6 não consta na amostra aberta e foi citado por conhecimento consolidado, confirmado pelas fontes abertas abaixo) — (não aberto: capítulo 6 citado por conhecimento consolidado).
+- https://sre.google/sre-book/addressing-cascading-failures/
+  - fonte: Betsy Beyer, Chris Jones, Jennifer Petoff, Niall Richard Murphy (orgs.), *Site Reliability Engineering*, capítulo "Addressing Cascading Failures" (seções sobre partida lenta e cache frio, cache de latência × capacidade, ramp-up gradual e sobredimensionamento)
+  - tópicos: 07-orcamento-de-latencia, 18-stampede-e-modos-de-falha-de-cache
+  - embasa: definir prazo no topo da cadeia, propagar o tempo restante, descontar margem de trânsito, rejeitar trabalho com prazo expirado, propagar cancelamento.
+- https://sre.google/sre-book/handling-overload/
+  - fonte: Betsy Beyer, Chris Jones, Jennifer Petoff, Niall Murphy (orgs.), *Site Reliability Engineering*, cap. 21 "Handling Overload"
+  - tópicos: 23-elasticidade-e-autoscaling
+  - embasa: medir capacidade em recursos (CPU) e não em requisições por segundo, prazo e limite de tentativas contra amplificação por retentativa. O capítulo não trata autoscaling.
+- https://sre.google/sre-book/load-balancing-datacenter/
+  - fonte: Betsy Beyer et al., *Site Reliability Engineering*, capítulo "Load Balancing in the Datacenter"
+  - tópicos: 13-balanceamento-de-carga
+  - embasa: subconjuntos determinísticos e aleatórios, estado lame duck e drenagem, limites do rodízio e do menos carregado, pesos dinâmicos por utilização reportada, sumidouro por falha rápida.
+- https://sre.google/sre-book/load-balancing-frontend/
+  - fonte: Betsy Beyer et al., *Site Reliability Engineering*, capítulo "Load Balancing at the Frontend"
+  - tópicos: 13-balanceamento-de-carga
+  - embasa: limites da resolução de nomes, endereço virtual, balanceador de rede, hash consistente com rastreio de conexão, encapsulamento e MTU, endereço compartilhado.
+- https://sre.google/sre-book/monitoring-distributed-systems/
+  - fonte: Betsy Beyer et al., *Site Reliability Engineering*, capítulo "Monitoring Distributed Systems" (livro publicado abertamente pelos autores)
+  - tópicos: 02-latencia-percentis-e-cauda, 04-metodologias-de-analise-de-desempenho
+  - embasa: média esconde a cauda (1% das requisições levando 5 s com média de 100 ms), o p99 de um backend virar a mediana do frontend, janela curta para sinal precoce de saturação, histogramas com buckets de espaçamento aproximadamente exponencial, não filtrar a latência de erros.
+- https://sre.google/sre-book/reliable-product-launches/
+  - fonte: Betsy Beyer et al. (orgs.), *Site Reliability Engineering*, capítulo "Reliable Product Launches at Scale"
+  - tópicos: 24-capacity-planning
+  - embasa: planejamento de capacidade para lançamentos, erros de previsão de até 15x, fan-out e carga de clientes automáticos, liberação gradual, cotas e dependências, sobrecarga.
+- https://sre.google/sre-book/service-level-objectives/
+  - fonte: Betsy Beyer et al., *Site Reliability Engineering*, capítulo "Service Level Objectives"
+  - tópicos: 07-orcamento-de-latencia
+  - embasa: percentis em vez de média para latência, metas distintas por classe de requisição.
+- https://sre.google/sre-book/software-engineering-in-sre/
+  - fonte: Betsy Beyer et al. (orgs.), *Site Reliability Engineering*, capítulo "Software Engineering in SRE" (planejamento de capacidade por intenção)
+  - tópicos: 24-capacity-planning
+  - embasa: planejamento por intenção, demanda por dependências, métricas de desempenho, prioridade, N+2 por região e a fragilidade do planejamento manual.
+- https://sre.google/workbook/managing-load/
+  - fonte: Betsy Beyer, Niall Murphy, David Rensin, Kent Kawahara, Stephen Thorne (orgs.), *The Site Reliability Workbook*, cap. 11 "Managing Load"
+  - tópicos: 23-elasticidade-e-autoscaling
+  - embasa: armadilhas do autoscaling (instâncias doentes distorcendo a média, dependência que escala menos, descontrole por defeito, laço de realimentação com balanceamento e descarte), práticas recomendadas (sinal observado pelo balanceador, limites mínimo e máximo, interruptor, análise de dependências, limiar de descarte acima do de escala, rebalanceamento entre zonas) e a distinção escala × descarte.
+- https://sre.google/workbook/non-abstract-design/
+  - fonte: Betsy Beyer et al. (orgs.), *The Site Reliability Engineering Workbook*, capítulo 12 "Introducing Non-Abstract Large System Design"
+  - tópicos: 24-capacity-planning
+  - embasa: estimativa de ordem de grandeza passo a passo, verificação de cada limite de recurso, partição por chave e dimensionamento com réplicas.
+- https://web.dev/articles/content-delivery-networks
+  - fonte: Alex Xu, *System Design Interview: An Insider's Guide* (volume 1), capítulo "Scale From Zero to Millions of Users", seção de CDN — (não aberto: citado por conhecimento consolidado) — embasa: CDN como camada para estáticos, TTL e invalidação por URL versionada; confirmado também por
+  - tópicos: 22-cdn
+  - embasa: 
+- https://www.bennadel.com/blog/3158-scalability-rules-50-principles-for-scaling-web-sites-by-martin-l-abbott-and-michael-t-fisher.htm
+  - fonte: Martin L. Abbott e Michael T. Fisher, *Scalability Rules* (2ª ed.), cap. 1 "Reduce the Equation", cap. 7 "Distribute Your Work", regra 19 (relaxar restrições temporais)
+  - tópicos: 26-antipadroes-e-limites-de-escalabilidade
+  - embasa: regra de relaxar restrições temporais, prioridade dos eixos X/Y/Z do cubo de escala; as regras 1 a 3 (não superengenhar, projetar para 20x/implementar para 3x/provisionar 1,5x) não foram abertas: citado por conhecimento consolidado, cap. 1, confirmado por Lampson (manter simples) e pelo guia de arquitetura de nuvem abaixo.
+- https://www.brendangregg.com/bpf-performance-tools-book.html
+  - fonte: Brendan Gregg, *BPF Performance Tools: Linux System and Application Observability*, caps. 6 (CPUs), 8 (File Systems), 9 (Disk I/O) e 13 (Applications)
+  - tópicos: 05-profiling/02-amostragem-instrumentacao-vieses-e-pilhas, 05-profiling/04-tempo-fora-da-cpu-contencao-e-es, 05-profiling/05-memoria-alocacao-retencao-e-vazamentos
+  - embasa: existência de cobertura de amostragem, de execução compilada, JIT e interpretada, e de problemas de pilhas e símbolos em produção (página oficial e sumário lidos). Amostra oficial do *Systems Performance*, 2ª ed. (sumário detalhado, prefácio e capítulo 3): https://ptgmedia.pearsoncmg.com/images/9780136820154/samplepages/9780136820154_Sample.pdf — embasa: o prefácio informa que o perf é incluído nos capítulos pela amostragem e pela análise de contadores de hardware, e o sumário lista seções de CPU Profiling e Frequency Sampling.
+- https://www.brendangregg.com/systems-performance-2nd-edition-book.html
+  - fonte: Brendan Gregg, *Systems Performance: Enterprise and the Cloud* (2ª ed.), caps. 2 (Metodologia) e 12 (Benchmarking)
+  - tópicos: 01-fundamentos-de-desempenho-e-escalabilidade, 04-metodologias-de-analise-de-desempenho, 05-profiling/01-escolha-do-perfil-e-fluxo-de-trabalho, 05-profiling/03-flame-graphs-leitura-e-variacoes, 05-profiling/05-memoria-alocacao-retencao-e-vazamentos, 05-profiling/06-profiling-continuo-comparacao-e-por-requisicao, 08-eficiencia-de-processamento-e-memoria, 25-prevencao-de-regressoes-de-desempenho
+  - embasa: existência e escopo dos capítulos de metodologia, observabilidade, CPUs e memória (página oficial, sumário e capítulos de amostra do índice completo; o texto dos capítulos 2, 4, 6 e 7 não foi aberto). Amostra oficial da editora (prefácio, sumário detalhado e capítulo 3): https://ptgmedia.pearsoncmg.com/images/9780136820154/samplepages/9780136820154_Sample.pdf — embasa: o sumário lista seções de Profiling (1.7.2, 2.3.13, 6.5.4) e de CPU Profiling (5.4.1).
+- https://www.computerworld.com/article/1509591/13-benchmarking-sins.html
+  - fonte: Brendan Gregg, *Systems Performance: Enterprise and the Cloud*, cap. 12 (Benchmarking), trecho publicado pela editora "13 benchmarking sins" (1ª edição)
+  - tópicos: 06-benchmarking-e-medicao-de-desempenho
+  - embasa: erros de benchmarking (casual, fé na ferramenta, números sem análise, testar a coisa errada, ignorar erros, ignorar perturbações, mudar vários fatores, benchmarking da concorrência, fogo amigo, benchmarks enganosos, "specials"). Trecho da 1ª edição; o capítulo da 2ª edição não foi acessível.
+- https://www.cs.cmu.edu/%7Eharchol/PerformanceModeling/book.html
+  - fonte: Mor Harchol-Balter, *Performance Modeling and Design of Computer Systems: Queueing Theory in Action* (Cambridge University Press, 2013), sumário completo: Parte III cap. 6 (Lei de Little e outras leis operacionais) e cap. 7 (análise what-if para sistemas fechados); Parte IV cap. 13 (M/M/1); Parte V cap. 14 e 15 (M/M/k e provisionamento de capacidade); Parte VI cap. 20 e 23 (alta variabilidade, caudas pesadas, M/G/1); cap. 2 (sistemas abertos e fechados)
+  - tópicos: 03-leis-de-escalabilidade-e-teoria-de-filas
+  - embasa: (aberta apenas a página do autor com o sumário; o texto dos capítulos não foi lido) — embasa: onde cada tópico (Little, abertos × fechados, M/M/1, M/M/k, variabilidade) é tratado em profundidade; o conteúdo das regras vem das demais fontes abertas.
+- https://www.cse.wustl.edu/~jain/books/perf_toc.htm
+  - fonte: Raj Jain, *The Art of Computer Systems Performance Analysis*, capítulo 3 "Common Mistakes and How To Avoid Them" e capítulo 10 "Capacity Planning and Benchmarking"
+  - tópicos: 04-metodologias-de-analise-de-desempenho
+  - embasa: (apenas sumário aberto; texto não aberto: citado por conhecimento consolidado) — embasa: abordagem sistemática, erros comuns de avaliação (sem objetivos, metodologia não sistemática, ignorar variabilidade).
+- https://www.databass.dev/
+  - fonte: Alex Petrov, *Database Internals*, cap. 5 (gerência de buffer e evicção de páginas: pinagem, LRU, CLOCK, LRU-K, 2Q)
+  - tópicos: 19-politicas-de-evicao-e-dimensionamento-de-cache
+  - embasa: a existência e o enquadramento de políticas de substituição de páginas em engines de armazenamento (a página aberta traz só descrição e sumário da obra; **(não aberto: citado por conhecimento consolidado)**, capítulo 5). As regras sobre CLOCK, SLRU, LFU e LRU foram confirmadas pela página de políticas de substituição e pelos artigos abertos abaixo.
+- https://www.infoq.com/articles/scalability-rules-review
+  - fonte: Martin L. Abbott e Michael T. Fisher, *Scalability Rules*, cap. 10 "Avoid or Distribute State" (regras 40 a 42: buscar ausência de estado, manter sessão no navegador quando possível, usar cache distribuído para estado)
+  - tópicos: 11-escala-vertical-e-horizontal, 12-servicos-stateless-e-externalizacao-de-estado
+  - embasa: (resenha aberta, que apenas menciona as estratégias de estado) — embasa: lista de regras do capítulo (não aberto: citado por conhecimento consolidado; capítulo 10, regras 40-42). Confirmado por outras fontes abertas (12factor.net, Burns, Fielding).
+- https://www.informit.com/store/scalability-rules-principles-for-scaling-web-sites-9780134431604
+  - fonte: Martin L. Abbott e Michael T. Fisher, *Scalability Rules: Principles for Scaling Web Sites*, 2ª ed., cap. 6 "Use Caching Aggressively" (regras 24 a 26: caches de aplicação, caches de objetos e camada própria para o cache de objetos)
+  - tópicos: 16-padroes-de-leitura-e-escrita-em-cache
+  - embasa: lista de regras do capítulo de cache (sumário aberto); o texto das regras não foi aberto (não aberto: citado por conhecimento consolidado), e o conteúdo usado aqui (cache de objetos como camada própria, cache de aplicação) está confirmado pelas demais fontes abertas.
+- https://www.scylladb.com/2026/08/04/ddia-2nd-edition-excerpt-on-scalability/
+  - fonte: Martin Kleppmann (com Chris Riccomini), *Designing Data-Intensive Applications*, 2ª ed., trecho sobre escalabilidade (reproduzido em blog do ScyllaDB)
+  - tópicos: 11-escala-vertical-e-horizontal
+  - embasa: escala vertical e custo superlinear, memória compartilhada × disco compartilhado × sem compartilhamento, separação entre armazenamento e computação, parâmetros de carga, não exagerar na engenharia e repensar a arquitetura a cada ordem de grandeza.
+
+## Artigos e papers (62)
+
+- https://Www.Gwern.net/doc/cs/algorithm/1974-knuth.pdf
+  - fonte: Donald Knuth, "Structured Programming with go to Statements", ACM Computing Surveys, vol. 6, nº 4, 1974
+  - tópicos: 01-fundamentos-de-desempenho-e-escalabilidade
+  - embasa: otimização prematura, medir antes de otimizar, 97%/3% de código crítico, intuição falha sem ferramentas de medição.
+- https://arxiv.org/abs/0808.1431
+  - fonte: Neil J. Gunther, *A General Theory of Computational Scalability Based on Rational Functions* (2008)
+  - tópicos: 03-leis-de-escalabilidade-e-teoria-de-filas
+  - embasa: (aberto apenas o resumo) — embasa: LUE como função racional, equivalência ao limite síncrono de um modelo de fila fechado (reparador de máquinas) e Amdahl e Gustafson como casos particulares.
+- https://arxiv.org/abs/1406.2294
+  - fonte: John Lamping, Eric Veach, *A Fast, Minimal Memory, Consistent Hash Algorithm* (2014)
+  - tópicos: 14-hash-consistente-e-distribuicao-de-chaves
+  - embasa: hash por salto (poucas linhas, sem armazenamento, mais uniforme que o anel clássico, baldes numerados sequencialmente; só o resumo foi aberto, o algoritmo e a complexidade esperada vêm da comparação em outras fontes).
+- https://arxiv.org/abs/1512.00727
+  - fonte: Gil Einziger, Roy Friedman, Ben Manes, *TinyLFU: A Highly Efficient Cache Admission Policy*, 2015/ACM TOS 2017
+  - tópicos: 19-politicas-de-evicao-e-dimensionamento-de-cache
+  - embasa: e https://arxiv.org/pdf/1512.00727 — embasa: admissão por frequência, sketch, reset por divisão por 2 a cada W incrementos, teto de contador em W/C, porteiro (Bloom), janela de 1% e região principal segmentada em W-TinyLFU, fraqueza em rajadas esparsas.
+- https://arxiv.org/pdf/1505.00062
+  - fonte: Ben Appleton, Michael O'Reilly, *Multi-probe consistent hashing* (2015)
+  - tópicos: 14-hash-consistente-e-distribuicao-de-chaves
+  - embasa: múltiplas consultas por chave com 1 ponto por nó, pico/média 1+ε com K = 1+1/ε, tabela comparativa de memória e tempo entre salto, anel e multi-sonda, convergência do pico/média (e para anel com ln n pontos; 1,05 para K = 21).
+- https://arxiv.org/pdf/1608.01350
+  - fonte: Vahab Mirrokni, Mikkel Thorup, Morteza Zadimoghaddam, *Consistent Hashing with Bounded Loads* (2016/2017)
+  - tópicos: 14-hash-consistente-e-distribuicao-de-chaves
+  - embasa: carga máxima ⌈(1+ε)·m/n⌉, transbordo ao próximo nó não cheio, O(1/ε²) movimentos esperados por atualização, Θ(log n / log log n) de carga máxima em hash consistente e rendezvous sem limite.
+- https://arxiv.org/pdf/2003.00584
+  - fonte: David Daly, William Brown, Henrik Ingo, Jim O'Leary, David Bradford, *The Use of Change Point Detection to Identify Software Performance Regressions in a Continuous Integration System* (ICPE 2020)
+  - tópicos: 25-prevencao-de-regressoes-de-desempenho
+  - embasa: limiar fixo e seus problemas, decomposição do ruído em plataforma, software e gerador de carga, detecção de mudança de nível, retroatividade e atraso de dias, triagem com gravidade em log da razão, testes controle, ruído correlacionado, bisseção do intervalo suspeito, números de eficácia (regras 10, 14, 17, 18, 20, 21, 31, 32, 44).
+- https://arxiv.org/pdf/2101.10231
+  - fonte: David Daly, *Creating a Virtuous Cycle in Performance Testing at MongoDB* (ICPE 2021)
+  - tópicos: 25-prevencao-de-regressoes-de-desempenho
+  - embasa: equipe dedicada de triagem, mais de uma métrica por teste e percentis, descartar resultados suspeitos com teste controle e o custo do mecanismo de repetição, comparação entre versões arbitrárias com filtro de dois desvios (regras 13, 16, 22, 43; nota minoritária).
+- https://arxiv.org/pdf/2205.14762
+  - fonte: Michael Lindon, Chris Sanden, Vaché Shirikian, *Rapid Regression Detection in Software Deployments through Sequential Testing* (2022)
+  - tópicos: 25-prevencao-de-regressoes-de-desempenho
+  - embasa: canário como experimento controlado, risco de "olhar repetidamente" testes de amostra fixa, testes sequenciais com controle de falso positivo, regressão além da média (cauda), regra de parada para aceitar equivalência aproximada (regras 25 a 28).
+- https://blog.acolyer.org/2014/10/31/leases-an-efficient-fault-tolerant-mechanism-for-distributed-file-cache-consistency/
+  - fonte: Cary G. Gray e David R. Cheriton, "Leases: An Efficient Fault-Tolerant Mechanism for Distributed File Cache Consistency", SOSP 1989 — lido apenas por resenha técnica:
+  - tópicos: 17-invalidacao-e-consistencia-de-cache
+  - embasa: concessão com prazo, escolha do prazo (custo de renovação × falso compartilhamento), consistência tolerante a falha e dependência de relógios.
+- https://courses.cs.washington.edu/courses/cse444/25wi/papers/dewitt-cacm92.pdf
+  - fonte: David J. DeWitt e Jim Gray, "Parallel Database Systems: The Future of High Performance Database Processing", Communications of the ACM, 1992
+  - tópicos: 11-escala-vertical-e-horizontal
+  - embasa: speedup e scaleup, barreiras (inicialização, interferência, skew), taxonomia memória compartilhada × disco compartilhado × sem compartilhamento e o argumento de interferência. O artigo original de Michael Stonebraker, "The Case for Shared Nothing" (1986), não foi aberto (o servidor recusou o acesso); a taxonomia foi lida na apresentação de DeWitt e Gray e na página de blog listada abaixo.
+- https://cs.brown.edu/courses/csci2950-u/f09/papers/chash97stoc.pdf
+  - fonte: David Karger et al., *Consistent Hashing and Random Trees: Distributed Caching Protocols for Relieving Hot Spots on the World Wide Web*, STOC 1997
+  - tópicos: 22-cdn
+  - embasa: pontos quentes de conteúdo, árvore de caches que coalesce requisições, hash consistente para distribuir objetos entre caches com visões divergentes e remapeamento mínimo.
+- https://dl.acm.org/doi/10.1145/356635.356640
+  - fonte: Donald Knuth, *Structured Programming with go to Statements* (1974)
+  - tópicos: 08-eficiencia-de-processamento-e-memoria
+  - embasa: otimizar só o trecho crítico apontado por medição. (não aberto: citado por conhecimento consolidado; as duas tentativas de acesso retornaram bloqueio ou PDF ilegível; o princípio é confirmado pela fonte aberta de metodologia de medição do Abseil)
+- https://dri.es/files/oopsla07-georges.pdf
+  - fonte: Andy Georges, Dries Buytaert, Lieven Eeckhout, *Statistically Rigorous Java Performance Evaluation*, OOPSLA 2007
+  - tópicos: 06-benchmarking-e-medicao-de-desempenho
+  - embasa: metodologia de múltiplas execuções independentes com várias iterações, critério de estado estacionário por CoV de k iterações (0,01 a 0,02), intervalos de confiança (normal para n ≥ 30, t de Student para n < 30), comparação de duas alternativas pelo IC da diferença e de mais de duas por análise de variância com Tukey, e a crítica aos métodos prevalentes ("melhor", "segunda execução").
+- https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing
+  - fonte: Peter Deutsch et al., "The Eight Fallacies of Distributed Computing" (resumo e origem em
+  - tópicos: 09-desempenho-de-rede-e-comunicacao
+  - embasa: ) — embasa: falácias de latência zero, banda infinita e custo de transporte zero, e sua origem.
+- https://files.usenix.org/s3fs-public/cdn/atc13-bronson.pdf
+  - fonte: Nathan Bronson et al., *TAO: Facebook's Distributed Data Store for the Social Graph*, USENIX ATC 2013
+  - tópicos: 16-padroes-de-leitura-e-escrita-em-cache, 17-invalidacao-e-consistencia-de-cache
+  - embasa: (texto extraído do PDF) — embasa: versão comparada contra reordenação de atualizações, volta no tempo por evicção, leitura das próprias escritas por atualização síncrona no escritor, leitura crítica na primária, invalidação em massa por fragmento, violação de leitura das próprias escritas em failover de camada.
+- https://files.usenix.org/s3fs-public/cdn/hotos15-paper-mcsherry.pdf
+  - fonte: Frank McSherry, Michael Isard, Derek G. Murray, *Scalability! But at what COST?* (HotOS 2015)
+  - tópicos: 11-escala-vertical-e-horizontal, 26-antipadroes-e-limites-de-escalabilidade
+  - embasa: a escala pode paralelizar sobrecarga; métrica COST; otimização que melhora o absoluto e piora a curva de speed-up; estrutura de dados trocada (tabela hash por vetor) mudando COST de ~100 para ~10 núcleos.
+- https://files.usenix.org/s3fs-public/cdn/osdi16-veeraraghavan.pdf
+  - fonte: Kaushik Veeraraghavan et al., "Kraken: Leveraging Live Traffic Tests to Identify and Resolve Resource Utilization Bottlenecks in Large Scale Web Services", OSDI 2016
+  - tópicos: 24-capacity-planning
+  - embasa: (resumo: https://www.usenix.org/conference/osdi16/technical-sessions/presentation/veeraraghavan) — embasa: medição da capacidade com tráfego real desviado em escada, métricas de saúde para parar o teste, diferença entre capacidade empírica e teórica, metas de 90% a 93% da capacidade teórica, limites do modelo analítico em sistemas em evolução, premissas (serviço sem estado, carga controlável por roteamento).
+- https://files.usenix.org/s3fs-public/cdn/osdi20-yang.pdf
+  - fonte: Juncheng Yang, Yao Yue, K. V. Rashmi, *A Large Scale Analysis of Hundreds of In-memory Cache Clusters at Twitter*, OSDI 2020
+  - tópicos: 20-cache-distribuido
+  - embasa: clusters por serviço (isolamento), predominância de itens pequenos, distribuição de tamanho que muda no tempo, TTL como parâmetro central e jitter de TTL, picos de requisições que nem sempre são chaves quentes, risco de miss ratio muito baixo, FIFO vs. LRU.
+- https://groups.cs.umass.edu/wp-content/uploads/sites/3/2019/12/The-akamai-network-a-platform-for-high-performance-internet-applications.pdf
+  - fonte: Erik Nygren, Ramesh K. Sitaraman, Jennifer Sun, *The Akamai Network: A Platform for High-Performance Internet Applications*, ACM SIGOPS OSR, 2010
+  - tópicos: 22-cdn
+  - embasa: mapeamento do usuário ao servidor, distribuição em camadas (offload na casa de 90% altos, origem gerencia dezenas de conexões de pais em vez de milhares), conexões persistentes e sobreposição de rotas (30% a 50% de ganho em transações pequenas), pré-busca de recursos embutidos, filosofia de que falhas são normais.
+- https://homepages.dcc.ufmg.br/~cunha/teaching/20221/cloudcomp/readings/10-readings/rzadca20autopilot.pdf
+  - fonte: Krzysztof Rzadca et al., *Autopilot: Workload Autoscaling at Google* (EuroSys 2020)
+  - tópicos: 23-elasticidade-e-autoscaling
+  - embasa: (cópia em material de curso) — embasa: escala horizontal e vertical combinadas, recomendação bruta por utilização-alvo, suavização (descida diferida pelo máximo recomendado na janela, decaimento lento, adiamento de mudanças pequenas, limite de crescimento pela fração de unidades inicializando), janela de descida de dias na prática, trade-off entre folga e estouro de memória.
+- https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm
+  - fonte: Roy T. Fielding, *Architectural Styles and the Design of Network-based Software Architectures*, seção 5.1.3 "Stateless"
+  - tópicos: 12-servicos-stateless-e-externalizacao-de-estado
+  - embasa: restrição stateless, propriedades induzidas (visibilidade, confiabilidade, escalabilidade) e custos (sobrecarga por interação, perda de controle do servidor).
+- https://jasony.me/publication/sosp23-s3fifo.pdf
+  - fonte: Juncheng Yang, Yazhuo Zhang, Ziyue Qiu, Yao Yue, K. V. Rashmi, *FIFO Queues are All You Need for Cache Eviction*, SOSP 2023
+  - tópicos: 19-politicas-de-evicao-e-dimensionamento-de-cache
+  - embasa: e https://s3fifo.com/ — embasa: S3-FIFO (fila pequena ~10%, principal, fantasma, contador de 2 bits), fração de objetos de acesso único (26% no traço, 72% em janela de 10% dos objetos), comparação com 12 algoritmos em 6.594 traços, vazão 6× em 16 threads, carga adversarial (segundo acesso tardio), comparação com 2Q (fila de entrada de 25%), SLRU, LIRS e TinyLFU.
+- https://kar.kent.ac.uk/id/document/3127886
+  - fonte: Tomas Kalibera, Richard Jones, *Rigorous Benchmarking in Reasonable Time* (ISMM 2013)
+  - tópicos: 06-benchmarking-e-medicao-de-desempenho, 25-prevencao-de-regressoes-de-desempenho
+  - embasa: níveis de repetição, estado independente × inicializado e verificação por autocorrelação, dimensionamento do número de repetições por nível a partir de variâncias e custos, 20 a 30 repetições no experimento inicial, intervalo de Fieller para razões de desempenho, e a crítica aos detectores automáticos de estado estacionário.
+- https://lwn.net/Articles/250967/
+  - fonte: Ulrich Drepper, *What Every Programmer Should Know About Memory*, partes 1 e 2 (2007)
+  - tópicos: 08-eficiencia-de-processamento-e-memoria
+  - embasa: e https://lwn.net/Articles/252125/ — embasa: hierarquia de memória, linha de cache, custos em ciclos, prefetch, efeito do conjunto de trabalho e acesso aleatório × sequencial, coerência entre threads.
+- https://pages.cs.wisc.edu/~cao/papers/zipf-implications.html
+  - fonte: Lee Breslau, Pei Cao, Li Fan, Graham Phillips, Scott Shenker, *Web Caching and Zipf-like Distributions: Evidence and Implications* (INFOCOM 1999)
+  - tópicos: 15-fundamentos-e-camadas-de-cache
+  - embasa: (seções abertas: https://pages.cs.wisc.edu/~cao/papers/zipf-implication/node4.html, https://pages.cs.wisc.edu/~cao/papers/zipf-implication/node5.html, https://pages.cs.wisc.edu/~cao/papers/zipf-implication/node6.html) — embasa: crescimento logarítmico da taxa de acerto com o tamanho do cache e com o número de requisições sob popularidade Zipf; efeito das modificações de documentos sobre a taxa de acerto.
+- https://rcs.uwaterloo.ca/~ali/cs854-f23/papers/onelevel.pdf
+  - fonte: John Ousterhout, "Always Measure One Level Deeper", Communications of the ACM, vol. 61, nº 7, jul. 2018
+  - tópicos: 01-fundamentos-de-desempenho-e-escalabilidade
+  - embasa: medir também os mecanismos internos para explicar o resultado; medições superficiais enganam (apenas a primeira página do texto foi lida).
+- https://research.google/pubs/google-wide-profiling-a-continuous-profiling-infrastructure-for-data-centers/
+  - fonte: Gang Ren et al., *Google-Wide Profiling: A Continuous Profiling Infrastructure for Data Centers* (IEEE Micro, 2010)
+  - tópicos: 25-prevencao-de-regressoes-de-desempenho
+  - embasa: perfil contínuo em produção com custo desprezível (regra 29). Obs.: apenas o resumo foi aberto.
+- https://research.google/pubs/maglev-a-fast-and-reliable-software-network-load-balancer/
+  - fonte: Eisenbud et al., "Maglev: A Fast and Reliable Software Network Load Balancer" (NSDI 2016), página de pesquisa
+  - tópicos: 13-balanceamento-de-carga
+  - embasa: balanceador de rede em software em máquinas comuns, distribuição por roteamento de custo igual, rastreio de conexão e hash consistente (apenas o resumo foi lido).
+- https://sape.inf.usi.ch/publications/asplos09
+  - fonte: Todd Mytkowicz, Amer Diwan, Matthias Hauswirth, Peter F. Sweeney, *Producing Wrong Data Without Doing Anything Obviously Wrong!*, ASPLOS 2009
+  - tópicos: 06-benchmarking-e-medicao-de-desempenho
+  - embasa: viés de medição por aspecto aparentemente inócuo da configuração, levantamento de 133 artigos nenhum dos quais o tratava de forma adequada, análise causal e randomização da configuração. Foi aberta apenas a página de resumo do artigo.
+- https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/36575.pdf
+  - fonte: Gang Ren, Eric Tune, Tipp Moseley, Yixin Shi, Silvius Rus, Robert Hundt, *Google-Wide Profiling: A Continuous Profiling Infrastructure for Data Centers* (IEEE Micro, 2010)
+  - tópicos: 05-profiling/02-amostragem-instrumentacao-vieses-e-pilhas, 05-profiling/03-flame-graphs-leitura-e-variacoes, 05-profiling/04-tempo-fora-da-cpu-contencao-e-es, 05-profiling/05-memoria-alocacao-retencao-e-vazamentos, 05-profiling/06-profiling-continuo-comparacao-e-por-requisicao
+  - embasa: amostragem em dois eixos, sobrecarga abaixo de 0,01% agregado, taxas máximas, parada por taxa de falhas, daemon com limites, resolução de símbolos fora das máquinas, metadados por build e datacentro, banco consultável, estabilidade e número de amostras, comparação entre binários.
+- https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/44824.pdf
+  - fonte: Daniel E. Eisenbud et al., *Maglev: A Fast and Reliable Software Network Load Balancer* (NSDI 2016)
+  - tópicos: 14-hash-consistente-e-distribuicao-de-chaves
+  - embasa: tabela de consulta por permutação (deslocamento e passo, M primo, rodízio), comparação de equilíbrio com anel e rendezvous (superdimensionamento de 29,7% e 49,5% com M = 65537; 10,3% e 12,3% com M = 655373), troca de equilíbrio por resiliência.
+- https://static.googleusercontent.com/media/sre.google/en//static/pdf/login_winter20_10_torres.pdf
+  - fonte: Luis Quesada Torres e Doug Colish, "SRE Best Practices for Capacity Management", *;login:* vol. 45 n. 4 (inverno de 2020)
+  - tópicos: 24-capacity-planning
+  - embasa: provisionamento × planejamento, utilização-alvo, N+x e custo da redundância (3 × 5 réplicas), tráfego replicado × distribuído, fórmula de valores de capacidade, extrapolação só entre unidades idênticas, reserva para o desconhecido, métricas de monitoramento e reserva compartilhada.
+- https://stefan-marr.de/downloads/mplr23-burchell-et-al-dont-trust-your-profiler.pdf
+  - fonte: Humphrey Burchell, Octave Larose, Sophie Kaleba, Stefan Marr, *Don't Trust Your Profiler: An Empirical Study on the Precision and Accuracy of Java Profilers* (MPLR 2023)
+  - tópicos: 05-profiling/01-escolha-do-perfil-e-fluxo-de-trabalho, 05-profiling/02-amostragem-instrumentacao-vieses-e-pilhas, 05-profiling/06-profiling-continuo-comparacao-e-por-requisicao
+  - embasa: efeito do observador, viés de ponto seguro e seu alívio parcial, discordância entre profilers, variação de mais de 15 pontos, sobrecarga de 1% a 5,4% (pior caso 7,8%), sobrecarga negativa. O artigo de 2010 de Mytkowicz et al. (*Evaluating the Accuracy of Java Profilers*, PLDI 2010) é citado aqui apenas conforme relatado nesse estudo de 2023; o texto original não foi aberto.
+- https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
+  - fonte: Giuseppe DeCandia et al., *Dynamo: Amazon's Highly Available Key-value Store* (SOSP 2007)
+  - tópicos: 14-hash-consistente-e-distribuicao-de-chaves, 20-cache-distribuido
+  - embasa: nós virtuais por heterogeneidade e uniformidade, as três estratégias de particionamento (T tokens aleatórios, partições iguais com T tokens, Q/S tokens com partições iguais), custo de bootstrapping e de arquivamento, redução da informação de membership em três ordens de grandeza.
+- https://www.andrew.cmu.edu/user/gaurij/18-847F-Readings/tail_at_scale.pdf
+  - fonte: Jeffrey Dean e Luiz André Barroso, *The Tail at Scale*, Communications of the ACM 56(2), 2013
+  - tópicos: 02-latencia-percentis-e-cauda, 07-orcamento-de-latencia, 10-reducao-de-trabalho-no-caminho-da-requisicao
+  - embasa: (texto lido); resumo em https://research.google/pubs/the-tail-at-scale/ — embasa: causas de variabilidade, aritmética do fan-out (63%, ~18%), medições de 10 ms/70 ms/140 ms, requisições protegidas (1.800 ms para 74 ms com 2% extra), requisições amarradas (−16% mediana, −38% p99,9), micropartições (~20 por máquina), replicação seletiva, quarentena por latência, boas o suficiente, requisições canário, redução de variabilidade por classes de serviço e filas curtas.
+- https://www.barroso.org/publications/TheTailAtScale.pdf
+  - fonte: Jeffrey Dean e Luiz André Barroso, "The Tail at Scale", *Communications of the ACM* 56(2), 2013 (PDF aberto:
+  - tópicos: 09-desempenho-de-rede-e-comunicacao
+  - embasa: página: https://research.google/pubs/the-tail-at-scale/) — embasa: amplificação da cauda por fan-out (63% com 100 servidores), requisições de segurança após o p95 (~5% de carga extra; exemplo de 1,8 s para 74 ms com 2% de requisições adicionais), requisições amarradas, partições pequenas, requisições canário, resposta "boa o suficiente".
+- https://www.cs.cornell.edu/~qhuang/papers/sosp_fbanalysis.pdf
+  - fonte: Qi Huang et al., *An Analysis of Facebook Photo Caching*, SOSP 2013
+  - tópicos: 22-cdn
+  - embasa: divisão do tráfego por camada (65,5% / 20,0% / 4,6% / 9,9%), acertos por camada (58,0% na borda, 31,8% na origem), popularidade Zipf e acerto quase total no topo, redirecionamento para PoPs remotos reduzindo acerto, ganho potencial de coordenar bordas e de políticas de evicção melhores.
+- https://www.cs.princeton.edu/courses/archive/fall09/cos518/papers/chash.pdf
+  - fonte: David Karger et al., *Consistent Hashing and Random Trees: Distributed Caching Protocols for Relieving Hot Spots on the World Wide Web* (STOC 1997)
+  - tópicos: 14-hash-consistente-e-distribuicao-de-chaves
+  - embasa: definições de equilíbrio, monotonicidade, espalhamento e carga; construção com Θ(log C) pontos por balde; custo O(log C) de consulta numa árvore de busca balanceada; motivação de pontos quentes e visões inconsistentes.
+- https://www.cs.princeton.edu/courses/archive/spr05/cos598E/bib/p422-bloom.pdf
+  - fonte: Burton H. Bloom, *Space/Time Trade-offs in Hash Coding with Allowable Errors* (CACM, 1970)
+  - tópicos: 10-reducao-de-trabalho-no-caminho-da-requisicao
+  - embasa: troca de espaço por uma pequena fração de erros de comissão, útil quando a grande maioria dos testes é de não membros; o exemplo de hifenização em que regras simples resolvem a maior parte e um dicionário em disco só é consultado para os casos que o filtro não rejeita, com redução de cerca de 84% nos acessos ao disco no exemplo numérico do artigo.
+- https://www.eecs.harvard.edu/~michaelm/postscripts/tpds2001.pdf
+  - fonte: Michael Mitzenmacher, "The Power of Two Choices in Randomized Load Balancing" (2001),
+  - tópicos: 13-balanceamento-de-carga
+  - embasa: (não aberto: o PDF foi baixado mas não pôde ser lido; citado por conhecimento consolidado) — embasa: redução da carga máxima de log n / log log n para log log n com duas escolhas; confirmada pelo blog de Brooker abaixo.
+- https://www.ics.uci.edu/~cs223/papers/cidr07p15.pdf
+  - fonte: Pat Helland, *Life beyond Distributed Transactions: an Apostate's Opinion* (CIDR 2007)
+  - tópicos: 12-servicos-stateless-e-externalizacao-de-estado
+  - embasa: entidades com chave, camada de aplicação sem estado que busca a entidade pela chave, mensagens com entrega ao-menos-uma-vez e processamento idempotente.
+- https://www.linuxjournal.com/article/7451
+  - fonte: Brad Fitzpatrick, *Distributed Caching with Memcached*, Linux Journal, 2004
+  - tópicos: 20-cache-distribuido
+  - embasa: servidores independentes sem comunicação entre si, escolha do nó no cliente, falha de nó como miss, roteamento ao redor de nó morto pode servir dado velho, cache como dado descartável.
+- https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/acrobat-17.pdf
+  - fonte: Butler W. Lampson, *Hints for Computer System Design* (1983)
+  - tópicos: 10-reducao-de-trabalho-no-caminho-da-requisicao, 26-antipadroes-e-limites-de-escalabilidade
+  - embasa: "tornar rápido" em vez de geral, tratar caso normal e pior caso separadamente ("o normal deve ser rápido, o pior deve progredir"), cache de respostas de cálculos caros com invalidação por atualização incremental, dicas verificáveis, computar em segundo plano ("fazer o mínimo de trabalho antes de responder"), força bruta quando em dúvida e descarte de carga para controlar a demanda.
+- https://www.nngroup.com/articles/response-times-3-important-limits/
+  - fonte: Jakob Nielsen, *Response Times: The 3 Important Limits*, Nielsen Norman Group
+  - tópicos: 07-orcamento-de-latencia
+  - embasa: limiares de 0,1 s, 1 s e 10 s e o tratamento de feedback e progresso.
+- https://www.perfeng.com/papers/antipat.pdf
+  - fonte: Connie U. Smith e Lloyd G. Williams, *Software Performance AntiPatterns* (WOSP 2000)
+  - tópicos: 26-antipadroes-e-limites-de-escalabilidade
+  - embasa: definição de antipadrão de desempenho; One Lane Bridge (serialização, chave monotônica, tempo de residência S/(1−λS)); Circuitous Treasure Hunt (cadeia de consultas, custo multiplicado pelo número de níveis); Excessive Dynamic Allocation (pool e compartilhamento); Blob/god class.
+- https://www.rfc-editor.org/rfc/rfc5861
+  - fonte: IETF RFC 5861, *HTTP Cache-Control Extensions for Stale Content*
+  - tópicos: 18-stampede-e-modos-de-falha-de-cache
+  - embasa: semântica de servir obsoleto durante revalidação e em caso de erro, janela, limites com tráfego esparso.
+- https://www.rfc-editor.org/rfc/rfc5861.html
+  - fonte: M. Nottingham (RFC 5861), *HTTP Cache-Control Extensions for Stale Content*
+  - tópicos: 21-cache-http, 22-cdn
+  - embasa: servir obsoleto durante revalidação e em caso de erro, com janelas limitadas.
+- https://www.rfc-editor.org/rfc/rfc8246.html
+  - fonte: IETF, RFC 8246 — HTTP Immutable Responses
+  - tópicos: 21-cache-http
+  - embasa: `immutable`, uso com URLs versionadas, recarga e riscos de envenenamento.
+- https://www.rfc-editor.org/rfc/rfc9000.html
+  - fonte: J. Iyengar e M. Thomson (eds.), RFC 9000 — QUIC
+  - tópicos: 09-desempenho-de-rede-e-comunicacao
+  - embasa: fluxos independentes sobre datagramas sem HOL entre fluxos, handshake combinado de transporte e criptografia (1 RTT, 0 RTT sem proteção contra repetição), controle de fluxo por fluxo e por conexão, migração de conexão.
+- https://www.rfc-editor.org/rfc/rfc9110.html
+  - fonte: IETF, RFC 9110 — HTTP Semantics (§8.8, §9.2.3, §12.5.5, §13, §15.1, §15.4.5)
+  - tópicos: 21-cache-http
+  - embasa: validadores fortes e fracos, comparação de ETag, precedência de `If-None-Match`, `Vary`, lista de status heuristicamente cacheáveis, cabeçalhos obrigatórios no 304.
+- https://www.rfc-editor.org/rfc/rfc9111.html
+  - fonte: IETF, RFC 9111 — HTTP Caching
+  - tópicos: 21-cache-http
+  - embasa: condições de armazenamento, reutilização, frescor, idade, heurística, validação, invalidação por método não seguro, diretivas de requisição e resposta, `Authorization` em cache compartilhado, `Set-Cookie`, considerações de segurança.
+- https://www.rfc-editor.org/rfc/rfc9113.html
+  - fonte: M. Thomson e C. Benfield (eds.), RFC 9113 — HTTP/2
+  - tópicos: 09-desempenho-de-rede-e-comunicacao
+  - embasa: fluxos multiplexados em uma conexão, controle de fluxo por crédito (janela inicial de 65.535 octetos), compressão de cabeçalhos com estado por conexão, limite de fluxos concorrentes (recomendação ≥ 100), declaração de que o HOL de TCP não é resolvido.
+- https://www.rfc-editor.org/rfc/rfc9211.html
+  - fonte: IETF, RFC 9211 — The Cache-Status HTTP Response Header Field
+  - tópicos: 21-cache-http
+  - embasa: parâmetros e motivos de encaminhamento para diagnóstico de cache.
+- https://www.rfc-editor.org/rfc/rfc9213.html
+  - fonte: M. Nottingham, J. Reschke (RFC 9213), *Targeted HTTP Cache Control*, 2022
+  - tópicos: 22-cdn
+  - embasa: política de cache específica para caches de CDN separada da do navegador, ordem de precedência, risco de políticas divergentes.
+- https://www.usenix.org/conference/fast15/technical-sessions/presentation/waldspurger
+  - fonte: Carl A. Waldspurger, Nohhyun Park, Alexander Garthwaite, Irfan Ahmad, *Efficient MRC Construction with SHARDS*, FAST 2015
+  - tópicos: 19-politicas-de-evicao-e-dimensionamento-de-cache
+  - embasa: e https://waldspurger.org/carl/papers/shards-fast15.pdf — embasa: distância de reuso, algoritmo de Mattson (1970) e seu custo, MRC para dimensionamento, amostragem espacial por hash, erro e economia de memória, extensão a políticas não LRU por simulação em escala reduzida.
+- https://www.usenix.org/legacy/event/nsdi06/tech/full_papers/schroeder/schroeder_html/index.html
+  - fonte: Bianca Schroeder, Adam Wierman, Mor Harchol-Balter, *Open Versus Closed: A Cautionary Tale* (NSDI 2006)
+  - tópicos: 03-leis-de-escalabilidade-e-teoria-de-filas, 06-benchmarking-e-medicao-de-desempenho
+  - embasa: definições de sistema fechado, aberto e parcialmente aberto, diferença de tempo de resposta médio entre eles, convergência lenta do fechado ao aberto, efeito da variabilidade, e critérios (requisições por sessão) para escolher o modelo. Os limiares numéricos vêm de traces de sites web e valem como ordem de grandeza.
+- https://www.usenix.org/legacy/events/fast03/tech/full_papers/megiddo/megiddo.pdf
+  - fonte: Nimrod Megiddo, Dharmendra S. Modha, *ARC: A Self-Tuning, Low Overhead Replacement Cache*, FAST 2003
+  - tópicos: 19-politicas-de-evicao-e-dimensionamento-de-cache
+  - embasa: ARC (listas de recência e frequência com listas fantasma, diretório de 2× a capacidade, autoajuste sem parâmetros, resistência a varredura, complexidade constante contra LRU-2 e LRFU logarítmicos).
+- https://www.usenix.org/legacy/events/nsdi06/tech/full_papers/schroeder/schroeder_html/index.html
+  - fonte: Bianca Schroeder, Adam Wierman e Mor Harchol-Balter, *Open Versus Closed: A Cautionary Tale*, NSDI 2006
+  - tópicos: 02-latencia-percentis-e-cauda
+  - embasa: diferença de ordens de grandeza entre modelos aberto e fechado, convergência lenta com o número de usuários, modelo parcialmente aberto e limiares de requisições por sessão, recomendação de geradores de carga que suportem os três modelos.
+- https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf
+  - fonte: Rajesh Nishtala et al., *Scaling Memcache at Facebook* (NSDI 2013)
+  - tópicos: 15-fundamentos-e-camadas-de-cache, 16-padroes-de-leitura-e-escrita-em-cache, 17-invalidacao-e-consistencia-de-cache, 18-stampede-e-modos-de-falha-de-cache, 20-cache-distribuido
+  - embasa: cache de consulta sob demanda ao lado do armazenamento (leitura, depois preenchimento; escrita e depois remoção por ser idempotente); cache como não autoritativo; protocolo de concessão (lease) contra leituras defasadas e rajadas (pico de 17 mil para 1,3 mil consultas/s no banco); pool de reserva (cerca de 1% dos servidores) que protege a origem de falhas de nós; pools separados por rotatividade e custo de miss; probabilidade de ler dado velho tratada como parâmetro; aquecimento de cluster frio.
+- https://www.vldb.org/pvldb/vol8/p886-vattani.pdf
+  - fonte: Andrea Vattani, Flavio Chierichetti, Keegan Lowenstein, *Optimal Probabilistic Cache Stampede Prevention* (VLDB 2015)
+  - tópicos: 18-stampede-e-modos-de-falha-de-cache
+  - embasa: definição de stampede e do tamanho em função da taxa e do tempo de recomputação, comparação entre travas, recomputação externa e expiração antecipada, algoritmo exponencial (XFetch), otimalidade, comparação com distribuição uniforme, valores numéricos citados.
+- https://www3.cs.stonybrook.edu/~anshul/courses/cse591_s16/autoscaling_survey.pdf
+  - fonte: Tania Lorido-Botran, Jose Miguel-Alonso, Jose A. Lozano, *A Review of Auto-scaling Techniques for Elastic Applications in Cloud Environments* (Journal of Grid Computing, 2014)
+  - tópicos: 23-elasticidade-e-autoscaling
+  - embasa: (cópia de pré-publicação distribuída em material de curso) — embasa: taxonomia (limiar, controle, aprendizado por reforço, teoria de filas, séries temporais), definição de regras por limiar com persistência e inércia, cooldown contra oscilação, atraso de aquisição de máquina (valor de 2014), reativa × proativa.
+
+## Blogs (75)
+
+- http://brooker.co.za/blog/2025/03/25/two-queues/
+  - fonte: Marc Brooker, post sobre fila única × duas filas
+  - tópicos: 03-leis-de-escalabilidade-e-teoria-de-filas
+  - embasa: fila única × filas separadas; vence a fila única com trabalho fungível, perde com trabalho pré-comprometido.
+- https://ably.com/topic/when-and-how-to-load-balance-websockets-at-scale
+  - fonte: Ably, *When and how to load balance WebSockets at scale*
+  - tópicos: 12-servicos-stateless-e-externalizacao-de-estado
+  - embasa: afinidade frequentemente necessária para conexões persistentes, risco de carga desigual, necessidade de estado de sessão sobreviver à reconexão em outra instância. Fonte de fornecedor; usada só como apoio.
+- https://about.netflix.com/en/news/how-netflix-works-with-isps-around-the-globe-to-deliver-a-great-viewing-experience
+  - fonte: Netflix, *How Netflix works with ISPs around the globe to deliver a great viewing experience*
+  - tópicos: 22-cdn
+  - embasa: servidores de cache dentro das redes de acesso, preenchimento fora do pico, pré-posicionamento orientado por modelos de popularidade, tráfego servido perto do usuário.
+- https://akfpartners.com/growth-blog/scale-cube
+  - fonte: AKF Partners, "The AKF Scale Cube"
+  - tópicos: 11-escala-vertical-e-horizontal
+  - embasa: eixos X, Y e Z, quando aplicar, riscos de cada um e combinação dos eixos.
+- https://blog.acolyer.org/2015/01/15/the-tail-at-scale/
+  - fonte: Adrian Colyer (The Morning Paper), *The Tail at Scale – Dean and Barroso 2013*
+  - tópicos: 02-latencia-percentis-e-cauda, 10-reducao-de-trabalho-no-caminho-da-requisicao
+  - embasa: resumo secundário das técnicas do artigo original (hedged requests com cerca de 5% de carga extra, requisições atadas, respostas boas o bastante, canário).
+- https://blog.cloudflare.com/introducing-regional-tiered-cache/
+  - fonte: Blog da Cloudflare, *Introducing Regional Tiered Cache*
+  - tópicos: 22-cdn
+  - embasa: trade-off entre poucos níveis superiores (menos conexões na origem, maior acerto) e muitos (menor latência de cauda), nível regional intermediário (melhora de 50 a 100 ms na cauda de acertos).
+- https://blog.cloudflare.com/sometimes-i-cache/
+  - fonte: Cloudflare, *Sometimes I cache: implementing lock-free probabilistic caching*
+  - tópicos: 18-stampede-e-modos-de-falha-de-cache
+  - embasa: renovação antecipada sem trava, comparação com travas, ausência de garantia estrita de uma única recomputação.
+- https://blog.cloudflare.com/the-road-to-quic/
+  - fonte: Cloudflare, "The Road to QUIC"
+  - tópicos: 09-desempenho-de-rede-e-comunicacao
+  - embasa: HOL de HTTP/2 sobre TCP, fluxos independentes, handshake de 1 RTT, menos rampa de janela, desafios de NAT, balanceamento e offload.
+- https://blog.leanxcale.com/distributed-database-concepts/the-case-for-shared-nothing/
+  - fonte: LeanXcale, "The Case for Shared Nothing"
+  - tópicos: 11-escala-vertical-e-horizontal
+  - embasa: definições dos três modelos de compartilhamento, argumentos de Stonebraker, limites (particionar dados, redistribuir ao crescer, tolerância a falhas por réplica, escrita transacional difícil).
+- https://brooker.co.za/blog/2012/01/17/two-random.html
+  - fonte: Marc Brooker, "Two Random Choices"
+  - tópicos: 13-balanceamento-de-carga
+  - embasa: informação defasada gera efeito manada, simulação mostrando melhor de duas superior ao melhor-de-todos e ao aleatório em faixa ampla de defasagem.
+- https://brooker.co.za/blog/2017/12/28/mean.html
+  - fonte: Marc Brooker, post de 2017-12-28 sobre a utilidade da média
+  - tópicos: 02-latencia-percentis-e-cauda, 09-desempenho-de-rede-e-comunicacao
+  - embasa: posição minoritária de que a média continua útil para vazão em série, Lei de Little e totais; exemplo de 1% a 1 s e 99% a 1 ms (média 10,99 ms).
+- https://brooker.co.za/blog/2018/06/20/littles-law.html
+  - fonte: Marc Brooker, post sobre a lei de Little
+  - tópicos: 01-fundamentos-de-desempenho-e-escalabilidade, 03-leis-de-escalabilidade-e-teoria-de-filas
+  - embasa: concorrência = taxa de chegada × tempo médio, observabilidade, e ressalvas (latência depende da carga, chegada depende da latência, médias escondem cauda, não estacionariedade).
+- https://brooker.co.za/blog/2020/08/06/erlang/
+  - fonte: Marc Brooker, post sobre pools com balanceamento e Erlang C
+  - tópicos: 03-leis-de-escalabilidade-e-teoria-de-filas
+  - embasa: M/M/c, probabilidade de esperar (≈13% com 5 servidores e ≈3,6% com 10 em ρ = 0,5), ganho de pooling, condição de estabilidade λ/(cμ) < 1.
+- https://brooker.co.za/blog/2021/04/19/latency.html
+  - fonte: Marc Brooker, post sobre latência de cauda em chamadas paralelas e seriais
+  - tópicos: 07-orcamento-de-latencia, 09-desempenho-de-rede-e-comunicacao
+  - embasa: exposição do usuário à cauda quando uma ação faz várias chamadas; fan-out de 10 ramos em p99 gera ~10% de requisições lentas.
+- https://brooker.co.za/blog/2021/04/19/latency/
+  - fonte: Marc Brooker, post de 2021-04-19 sobre latência de cauda
+  - tópicos: 02-latencia-percentis-e-cauda
+  - embasa: fan-out em paralelo e cadeias em série, rara lentidão vira comum, monitorar percentis altos e latência ponta a ponta, cautela com médias aparadas.
+- https://brooker.co.za/blog/2021/05/24/metastable.html
+  - fonte: Marc Brooker, *Metastability and Distributed Systems*
+  - tópicos: 23-elasticidade-e-autoscaling, 26-antipadroes-e-limites-de-escalabilidade
+  - embasa: realimentação sustentadora (retry, cache, caminhos de erro lentos) como causa-raiz e operação perto do limite de estabilidade por otimização de eficiência (detalhes em resiliência).
+- https://brooker.co.za/blog/2021/05/24/metastable/
+  - fonte: Marc Brooker, *Metastability and Distributed Systems*
+  - tópicos: 18-stampede-e-modos-de-falha-de-cache
+  - embasa: cache como gatilho de falha metaestável e foco no laço de realimentação sustentador.
+- https://brooker.co.za/blog/2021/08/05/utilization.html
+  - fonte: Marc Brooker, post sobre utilização e latência
+  - tópicos: 01-fundamentos-de-desempenho-e-escalabilidade, 03-leis-de-escalabilidade-e-teoria-de-filas, 07-orcamento-de-latencia
+  - embasa: ρ = λ/μ, L = ρ/(1 − ρ) para M/M/1, não linearidade e conclusão de que latência de percentil alto é bom indicador antecipado de sobrecarga; o post não fixa utilização-alvo.
+- https://brooker.co.za/blog/2021/08/27/caches.html
+  - fonte: Marc Brooker, *Caches, Modes, and Unstable Systems*
+  - tópicos: 10-reducao-de-trabalho-no-caminho-da-requisicao, 15-fundamentos-e-camadas-de-cache
+  - embasa: um cache cria dois modos estáveis (cheio e vazio) e pode manter o sistema preso no modo ruim; boas estratégias têm retroalimentação (contrapressão, concorrência limitada); posição minoritária sobre dependência de cache para sustentar carga.
+- https://brooker.co.za/blog/2021/08/27/caches/
+  - fonte: Marc Brooker, *Caches, Modes, and Unstable Systems*
+  - tópicos: 18-stampede-e-modos-de-falha-de-cache
+  - embasa: dois regimes estáveis, caches de laço aberto, premissas de localidade não verificadas, limite dos testes de carga uniformes.
+- https://brooker.co.za/blog/2021/10/20/simulation.html
+  - fonte: Marc Brooker, *Serial, Parallel, and Quorum Latencies*
+  - tópicos: 07-orcamento-de-latencia
+  - embasa: composição em série, paralelo e quórum e efeito nos percentis.
+- https://brooker.co.za/blog/2022/11/29/snapstart.html
+  - fonte: Marc Brooker, *Lambda Snapstart, and snapshots as a tool for system builders*
+  - tópicos: 23-elasticidade-e-autoscaling
+  - embasa: componentes da partida a frio e retomada a partir de imagem da memória, com os cuidados com aleatoriedade, conexões e movimentação de dados.
+- https://brooker.co.za/blog/2023/02/07/hot-keys/
+  - fonte: Marc Brooker, *Hot keys*
+  - tópicos: 26-antipadroes-e-limites-de-escalabilidade
+  - embasa: chave quente limita a escalabilidade do particionamento; o dimensionamento depende da cabeça da distribuição; para expoentes de assimetria altos o teto é limitado mesmo com infinitas chaves.
+- https://brooker.co.za/blog/2023/05/10/open-closed/
+  - fonte: Marc Brooker, post sobre sistemas abertos e fechados
+  - tópicos: 03-leis-de-escalabilidade-e-teoria-de-filas
+  - embasa: tempos de resposta menores em fechado, caudas maiores em aberto, omissão coordenada, colapso em sobrecarga com retentativas, malha aberta em testes.
+- https://brooker.co.za/blog/2023/06/23/belady.html
+  - fonte: Marc Brooker, post sobre a anomalia de Bélády (23/06/2023)
+  - tópicos: 19-politicas-de-evicao-e-dimensionamento-de-cache
+  - embasa: anomalia de Bélády (FIFO sim, LRU não, LFU e ARC possíveis), raridade em simulação (menos de 0,175%) e implicação para o projeto.
+- https://brooker.co.za/blog/2023/12/15/sieve.html
+  - fonte: Marc Brooker, post sobre SIEVE (15/12/2023)
+  - tópicos: 19-politicas-de-evicao-e-dimensionamento-de-cache
+  - embasa: SIEVE como FIFO com bit de visita, varreduras e itens de acesso único, ausência de reordenação no acerto, variante com contador.
+- https://brooker.co.za/blog/2024/07/29/aurora-serverless.html
+  - fonte: Marc Brooker, *Resource Management in Aurora Serverless*
+  - tópicos: 23-elasticidade-e-autoscaling
+  - embasa: escala vertical no próprio local, sinais de pressão (CPU, memória, conjunto de trabalho), controle por unidade de quão rápido cada carga cresce, previsibilidade acima de escala máxima, degradação graciosa quando o otimizador global não responde.
+- https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter
+  - fonte: Amazon Builders' Library, *Timeouts, retries, and backoff with jitter*
+  - tópicos: 07-orcamento-de-latencia
+  - embasa: (a URL original da biblioteca redireciona para esta) — embasa: escolher timeout a partir de uma taxa aceitável de falsos timeouts e do percentil correspondente da dependência.
+- https://builder.aws.com/content/3Eun1EEyX6p2e3VYNyRLSJzLuMV/using-load-shedding-to-avoid-overload
+  - fonte: Amazon Builders' Library, *Using load shedding to avoid overload*
+  - tópicos: 23-elasticidade-e-autoscaling
+  - embasa: descarte mal configurado pode desligar a escala reativa; CPU deixa de indicar distância do limite quando há descarte; limites dimensionados para perder uma zona; amplificação por retentativas.
+- https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies
+  - fonte: Amazon Web Services, *Caching challenges and strategies* (Builders' Library)
+  - tópicos: 15-fundamentos-e-camadas-de-cache, 16-padroes-de-leitura-e-escrita-em-cache, 17-invalidacao-e-consistencia-de-cache, 18-stampede-e-modos-de-falha-de-cache, 20-cache-distribuido
+  - embasa: local × externo, inconsistência entre cópias locais, partida a frio em implantações, comportamento modal do cache como dependência, queda para a origem e proteção (coalescência, limite de taxa, TTL suave e duro, cache negativo), teste com cache desligado, métricas e hash consistente para escalar sem invalidação em massa.
+- https://danluu.com/cgroup-throttling/
+  - fonte: Dan Luu, "The container throttling problem"
+  - tópicos: 04-metodologias-de-analise-de-desempenho
+  - embasa: utilização média baixa escondendo estrangulamento por cota e latência de cauda; histogramas em janela curta; linhas executáveis × cores reservados.
+- https://danluu.com/perf-tracing/
+  - fonte: Dan Luu, *Reading performance: tracing*
+  - tópicos: 25-prevencao-de-regressoes-de-desempenho
+  - embasa: percentis altos em vez de média, captura contínua de baixo custo para casos raros, problemas de causa comum entre componentes, um caso de degradação que durou anos sem detecção (regras 3 e 29).
+- https://docs.aws.amazon.com/whitepapers/latest/database-caching-strategies-using-redis/caching-patterns.html
+  - fonte: Documentação de estratégias de cache do serviço gerenciado de cache em memória da AWS (carga sob demanda, write-through, TTL)
+  - tópicos: 16-padroes-de-leitura-e-escrita-em-cache
+  - embasa: custo de miss em três idas, dados ausentes em nó novo no write-through, poluição do cache e combinação com TTL.
+- https://engineered.at/articles/always-measure-one-level-deeper
+  - fonte: Henry Zhu, resumo de "Always Measure One Level Deeper"
+  - tópicos: 04-metodologias-de-analise-de-desempenho
+  - embasa: medir um nível abaixo, validar medições, desconfiar de médias e do melhor resultado.
+- https://engineering.fb.com/2022/06/08/core-infra/cache-made-consistent/
+  - fonte: Engineering at Meta, "Cache made consistent"
+  - tópicos: 17-invalidacao-e-consistencia-de-cache
+  - embasa: corrida entre preenchimento e invalidação; versão por valor e a lacuna quando a versão nova é evictada; observador independente e métrica "N noves em M minutos"; caso em que versões iguais escondiam conteúdo divergente.
+- https://engineering.fb.com/developer-tools/incident-tracker/
+  - fonte: Engineering at Meta, *Preventing performance regressions with Health Compass and Incident Tracker* (2020)
+  - tópicos: 25-prevencao-de-regressoes-de-desempenho
+  - embasa: funil de detecção por estágio com trade-offs, cenário de desempenho único, análise semana a semana e entre liberações alinhada pelo tempo desde o lançamento, filtro por intervalo de confiança, subpopulações e percentis, consolidação de alertas, coleta automática de evidências (regras 22, 30, 33, 34 e funil de detecção).
+- https://go.dev/blog/pprof
+  - fonte: Equipe da linguagem Go, *Profiling Go Programs*
+  - tópicos: 05-profiling/01-escolha-do-perfil-e-fluxo-de-trabalho, 05-profiling/05-memoria-alocacao-retencao-e-vazamentos
+  - embasa: amostragem de alocação por bytes (uma a cada cerca de meio megabyte), vistas de objetos e bytes, laço de reduzir alocações e medir.
+- https://grafana.com/blog/2018/08/02/the-red-method-how-to-instrument-your-services/
+  - fonte: Tom Wilkie, "The RED Method: how to instrument your services" (Grafana Labs)
+  - tópicos: 04-metodologias-de-analise-de-desempenho
+  - embasa: definição de RED, complementaridade com USE, relação com os sinais dourados.
+- https://groups.google.com/g/mechanical-sympathy/c/gSFlnHP9TBM
+  - fonte: Gil Tene, mensagem sobre somar percentis no grupo mechanical-sympathy
+  - tópicos: 02-latencia-percentis-e-cauda
+  - embasa: percentis não são somáveis por distribuição multimodal, métricas vizinhas e correlação entre componentes.
+- https://groups.google.com/g/mechanical-sympathy/c/icNZJejUHfE/m/BfDekfBEs_sJ
+  - fonte: Gil Tene, mensagem "Coordinated Omission" no grupo mechanical-sympathy
+  - tópicos: 02-latencia-percentis-e-cauda
+  - embasa: definição de omissão coordenada, exemplo numérico de amostras omitidas, remédios (correção por intervalo esperado, geradores sem bloqueio, comparar dados com e sem correção, lacunas de timestamp).
+- https://highscalability.com/how-to-succeed-at-capacity-planning-without-really-trying-an/
+  - fonte: Entrevista com John Allspaw, "How to Succeed at Capacity Planning Without Really Trying", High Scalability
+  - tópicos: 24-capacity-planning
+  - embasa: capacidade como processo rotineiro e requisito de lançamento, medição ligada ao negócio, teto testado em produção, folga como fator de segurança, uso de chaves de funcionalidade para emergências.
+- https://infoq.com/articles/netflix-global-cache
+  - fonte: Netflix Technology Blog / InfoQ, *Netflix EVCache Cross-Region Replication*
+  - tópicos: 20-cache-distribuido
+  - embasa: replicação entre regiões por eventos assíncronos de chave, TTL e instante (sem o valor), filtragem de eventos de baixo valor, retentativas de mutações falhas, compressão em lote, consistência eventual.
+- https://jakearchibald.com/2016/caching-best-practices/
+  - fonte: Jake Archibald, *Caching best practices & max-age gotchas*
+  - tópicos: 21-cache-http
+  - embasa: padrões de conteúdo imutável e de conteúdo sempre revalidado, risco de `max-age` em recursos interdependentes, `must-revalidate` só atua após expirar.
+- https://jpbempel.github.io/2022/06/22/debug-non-safepoints.html
+  - fonte: Jean-Philippe Bempel, *It's All Relative*
+  - tópicos: 05-profiling/02-amostragem-instrumentacao-vieses-e-pilhas
+  - embasa: viés residual da última linha, metadados fora dos pontos seguros, inlining atribuído ao chamador, efeito dos laços sem ponto seguro.
+- https://learn.microsoft.com/en-us/archive/blogs/simonince/performance-scalability-and-stability
+  - fonte: Simon Ince, "Performance, Scalability, and Stability" (MSDN Blogs, 2009)
+  - tópicos: 01-fundamentos-de-desempenho-e-escalabilidade
+  - embasa: definições informais e interações entre desempenho, escalabilidade e estabilidade (posição minoritária registrada na seção Decisões).
+- https://lemire.me/blog/
+  - fonte: Daniel Lemire, blog
+  - tópicos: 08-eficiencia-de-processamento-e-memoria
+  - embasa: custo de parsing, leitura apenas dos campos necessários, ordens de grandeza entre implementações de decodificação, dependências entre instruções.
+- https://lemire.me/blog/2018/01/16/microbenchmarking-calls-for-idealized-conditions/
+  - fonte: Daniel Lemire, *Microbenchmarking calls for idealized conditions*
+  - tópicos: 06-benchmarking-e-medicao-de-desempenho
+  - embasa: condições idealizadas para microbenchmarks de CPU, uso do mínimo como estimador do melhor caso (posição minoritária), verificação da média frente ao mínimo e ressalvas.
+- https://mechanical-sympathy.blogspot.com/
+  - fonte: Martin Thompson, *Mechanical Sympathy*
+  - tópicos: 08-eficiencia-de-processamento-e-memoria
+  - embasa: linha de cache de 64 bytes, perda de ~500 instruções por falta de cache, acesso sequencial e prefetch, alocação por avanço de ponteiro com frequência de coleta proporcional à taxa de alocação, folga de memória de 2 a 3 vezes o conjunto vivo, compromisso vazão × latência × footprint em coleta, reuso de objetos nem sempre vantajoso.
+- https://noise.getoto.net/2022/01/24/fixing-performance-regressions-before-they-happen/
+  - fonte: Angus Croll, Netflix Technology Blog, *Fixing Performance Regressions Before they Happen* (jan. 2022)
+  - tópicos: 25-prevencao-de-regressoes-de-desempenho
+  - embasa: testes por pull request e na integração, três repetições, resumo por métrica, limiar de anomalia sobre janela de resultados, mudança de nível como aviso, queda de alertas. Obs.: o original no site do autor retornou acesso negado; foi aberta uma cópia sindicada do mesmo post (regras 11, 19, 24, 45).
+- https://oneuptime.com/blog/post/2026-03-31-redis-negative-caching/view
+  - fonte: OneUptime, "How to Implement Negative Caching in Redis"
+  - tópicos: 17-invalidacao-e-consistencia-de-cache
+  - embasa: sentinela para ausência, TTL negativo menor, limpeza na criação (somente conceitos gerais de cache negativo).
+- https://oneuptime.com/blog/post/2026-07-28-divide-end-to-end-deadline-microservice-call-chain/view
+  - fonte: OneUptime Blog, *How to Divide an End-to-End Deadline Across a Microservice Call Chain*
+  - tópicos: 07-orcamento-de-latencia
+  - embasa: fatia por chamada como mínimo entre teto local e tempo restante menos reserva de retorno, tempo de fila no orçamento, ramos opcionais com teto menor, repetição com prazo restante, requisição redundante com o mesmo prazo. Fonte única para a fórmula exata; ver regra 14 do tópico, também confirmada pelo livro de SRE.
+- https://randomascii.wordpress.com/2019/12/08/on2-again-now-in-wmi/
+  - fonte: Bruce Dawson, *O(n^2) again, now in WMI*
+  - tópicos: 26-antipadroes-e-limites-de-escalabilidade
+  - embasa: operação quadrática acidental que só aparece quando os dados crescem lentamente; detecção por plotagem de tempo contra tamanho; custo quadrático sob lock bloqueando terceiros; teste com entradas grandes.
+- https://redis.io/learn/howtos/solutions/caching-architecture/common-caching/write-behind-vs-write-through
+  - fonte: Redis, *How to use Redis for Cache Prefetching Strategy*
+  - tópicos: 16-padroes-de-leitura-e-escrita-em-cache
+  - embasa: pré-carga de dados mestres e comparação entre pré-carga, cache-aside e write-through.
+- https://research.google/blog/consistent-hashing-with-bounded-loads/
+  - fonte: Google Research Blog, *Consistent Hashing with Bounded Loads* (2017)
+  - tópicos: 14-hash-consistente-e-distribuicao-de-chaves
+  - embasa: papel do parâmetro ε (equilíbrio versus consistência), algoritmo do anel com capacidade, uso em produção e relato de adoção em balanceador de código aberto com redução de largura de banda de cache.
+- https://schatzopoulos.github.io/docs/reliable-scalable-maintainable
+  - fonte: Notas de leitura do capítulo 1 de Kleppmann
+  - tópicos: 01-fundamentos-de-desempenho-e-escalabilidade
+  - embasa: parâmetros de carga, escalabilidade relativa a um tipo de crescimento, resposta como distribuição, escala vertical × horizontal, arquitetura específica da carga (fonte secundária).
+- https://shipilev.net/blog/2014/nanotrusting-nanotime/
+  - fonte: Aleksey Shipilëv, *Nanotrusting the Nanotime*
+  - tópicos: 06-benchmarking-e-medicao-de-desempenho
+  - embasa: custo, granularidade e escalabilidade do relógio de alta resolução, e o princípio de que desempenho não é composicional.
+- https://shipilev.net/jvm/anatomy-quarks/
+  - fonte: Aleksey Shipilëv, *JVM Anatomy Quarks*
+  - tópicos: 08-eficiencia-de-processamento-e-memoria
+  - embasa: , https://shipilev.net/jvm/anatomy-quarks/3-gc-design-and-pauses/ e https://shipilev.net/jvm/anatomy-quarks/4-tlab-allocation/ — embasa: coletores paralelos × concorrentes e pausas, alocação em buffer local da thread (~10 instruções), custo de alocação junto ao de coleta.
+- https://signalvnoise.com/posts/3113-how-key-based-cache-expiration-works
+  - fonte: David Heinemeier Hansson, "How key-based cache expiration works"
+  - tópicos: 17-invalidacao-e-consistencia-de-cache
+  - embasa: chaves versionadas por carimbo, entradas antigas deixadas para evicção, aninhamento com propagação da versão ao pai, prefixo de versão para mudança de formato e limites do método.
+- https://stefan-marr.de/2023/09/dont-blindly-trust-your-profiler/
+  - fonte: Stefan Marr, *Don't (blindly) trust your profiler*
+  - tópicos: 05-profiling/01-escolha-do-perfil-e-fluxo-de-trabalho, 05-profiling/02-amostragem-instrumentacao-vieses-e-pilhas
+  - embasa: resultado de 30 execuções, diferenças de mais de 15 pontos percentuais entre execuções e discordância entre as seis ferramentas.
+- https://www.alibabacloud.com/blog/struggling-with-poor-responsiveness-unlock-the-power-of-caching_596214
+  - fonte: Alibaba Cloud, *Struggling with Poor Responsiveness? Unlock the Power of Caching*
+  - tópicos: 18-stampede-e-modos-de-falha-de-cache
+  - embasa: taxonomia penetração/quebra/avalanche, filtro de existência, cache de nulos com TTL curto, TTL aleatório, validação de parâmetros, hot key com cache local e descoberta de hotspots.
+- https://www.brendangregg.com/FlameGraphs/cpuflamegraphs.html
+  - fonte: Brendan Gregg, *CPU Flame Graphs*
+  - tópicos: 05-profiling/02-amostragem-instrumentacao-vieses-e-pilhas, 05-profiling/03-flame-graphs-leitura-e-variacoes
+  - embasa: leitura de plateaus, largura como contagem de amostras, cor sem significado, cabelo e fusão pela folha, amostras superiores ao tempo em multithread.
+- https://www.brendangregg.com/FlameGraphs/memoryflamegraphs.html
+  - fonte: Brendan Gregg, *Memory Flame Graphs* (Memory Leak and Growth Flame Graphs)
+  - tópicos: 05-profiling/05-memoria-alocacao-retencao-e-vazamentos
+  - embasa: quatro técnicas de rastreamento e seu custo (4 vezes mais lento, perda de 33% de vazão), memória virtual contra residente, bytes contra contagem, comparação com instância saudável, linhas de base diárias.
+- https://www.brendangregg.com/activebenchmarking.html
+  - fonte: Brendan Gregg, *Active Benchmarking*
+  - tópicos: 06-benchmarking-e-medicao-de-desempenho
+  - embasa: benchmarking ativo × passivo, lista de problemas comuns (perturbação, throttling por software, rede, cliente mono-thread, versões diferentes, carga irreal) e a ordem "análise primeiro, estatística depois".
+- https://www.brendangregg.com/blog/2014-11-09/differential-flame-graphs.html
+  - fonte: Brendan Gregg, *Differential Flame Graphs*
+  - tópicos: 05-profiling/03-flame-graphs-leitura-e-variacoes, 05-profiling/06-profiling-continuo-comparacao-e-por-requisicao
+  - embasa: vermelho e azul, largura do perfil escolhido, versão com sinal invertido, normalização, remoção de endereços instáveis, regressões abaixo de 5%.
+- https://www.brendangregg.com/blog/2016-01-20/ebpf-offcpu-flame-graph.html
+  - fonte: Brendan Gregg, *Linux eBPF Off-CPU Flame Graph*
+  - tópicos: 05-profiling/04-tempo-fora-da-cpu-contencao-e-es
+  - embasa: ordem de grandeza de eventos (1,6 mil amostras por segundo contra 100 mil a 1 milhão de eventos), problemas de gravar eventos em arquivo, ruído de esperas ociosas, soma de esperas paralelas, limitação da pilha de bloqueio sozinha.
+- https://www.brendangregg.com/blog/2016-02-01/linux-wakeup-offwake-profiling.html
+  - fonte: Brendan Gregg, *Linux Wakeup and Off-Wake Profiling*
+  - tópicos: 05-profiling/03-flame-graphs-leitura-e-variacoes, 05-profiling/04-tempo-fora-da-cpu-contencao-e-es
+  - embasa: perfil de despertar e combinado, limite quando o despertador também espera.
+- https://www.brendangregg.com/blog/2017-05-09/cpu-utilization-is-wrong.html
+  - fonte: Brendan Gregg, *CPU Utilization is Wrong*
+  - tópicos: 05-profiling/01-escolha-do-perfil-e-fluxo-de-trabalho, 05-profiling/04-tempo-fora-da-cpu-contencao-e-es
+  - embasa: utilização conta ciclos parados como ocupados, instruções por ciclo e o limiar 1,0 como heurística.
+- https://www.brendangregg.com/blog/2024-03-17/the-return-of-the-frame-pointers.html
+  - fonte: Brendan Gregg, *The Return of the Frame Pointers*
+  - tópicos: 05-profiling/02-amostragem-instrumentacao-vieses-e-pilhas, 05-profiling/06-profiling-continuo-comparacao-e-por-requisicao
+  - embasa: custo do ponteiro de quadro (menos de 1% em geral, até 10% em casos), alternativas e suas limitações.
+- https://www.brendangregg.com/methodology.html
+  - fonte: Brendan Gregg, "Performance Methodologies"
+  - tópicos: 01-fundamentos-de-desempenho-e-escalabilidade
+  - embasa: caracterização de carga (quem, por quê, o quê, como muda), análise por divisão de tempo, antimétodos.
+- https://www.brendangregg.com/offcpuanalysis.html
+  - fonte: Brendan Gregg, "Off-CPU Analysis"
+  - tópicos: 04-metodologias-de-analise-de-desempenho
+  - embasa: tempo decorrido = em CPU + fora de CPU, estados bloqueados, limites (tempo ocioso, preempção, cadeias de despertar, sobrecarga).
+- https://www.brendangregg.com/usemethod.html
+  - fonte: Brendan Gregg, "The USE Method"
+  - tópicos: 01-fundamentos-de-desempenho-e-escalabilidade
+  - embasa: definições de utilização, saturação e erros; média esconde rajadas.
+- https://www.fastly.com/blog/best-practices-for-using-the-vary-header/
+  - fonte: Fastly, *Best practices for using the Vary header*
+  - tópicos: 21-cache-http
+  - embasa: `Vary` como parte da chave, normalização de codificação, cabeçalhos de alta cardinalidade (agente de usuário, referenciador, cookie), `Vary: *`.
+- https://www.mnot.net/cache_docs/
+  - fonte: Mark Nottingham, *Caching Tutorial for Web Authors and Webmasters*
+  - tópicos: 21-cache-http, 22-cdn
+  - embasa: validadores, URL única por conteúdo, limite de cookie, conteúdo gerado por script, impossibilidade de forçar expiração (tutorial antigo; as RFC vigentes prevalecem em HTTPS e autenticação).
+- https://www.slideshare.net/slideshow/consistent-hashing-algorithmic-tradeoffs/93248669
+  - fonte: Damian Gryski, *Consistent Hashing: Algorithmic Tradeoffs* (apresentação publicada em slides; o texto do blog retornou acesso negado)
+  - tópicos: 14-hash-consistente-e-distribuicao-de-chaves
+  - embasa: comparação de memória, tempo de consulta e restrições de remoção entre anel com nós virtuais (100 nós virtuais ≈ 10% de desvio; faixa 0,76× a 1,28×; ~4 MB para 1000 nós), rendezvous, salto, multi-sonda e tabela por permutação.
+- https://www.uber.com/us/en/blog/how-uber-serves-over-150-million-reads/
+  - fonte: Engenharia da Uber, "How Uber Serves over 150 Million Reads per Second from Integrated Cache with Stronger Consistency Guarantees"
+  - tópicos: 17-invalidacao-e-consistencia-de-cache
+  - embasa: TTL + captura de mudanças insuficientes; invalidação síncrona no caminho da escrita com carimbos de commit; marcadores de invalidação em vez de apagar; falha de invalidação não derruba a escrita; staleness medida com atraso induzido; TTL maior com consistência medida; cache negativo e leitura das próprias escritas.
+
+## Sites e guias de referência (123)
+
+- http://hdrhistogram.github.io/HdrHistogram/
+  - fonte: HdrHistogram
+  - tópicos: 02-latencia-percentis-e-cauda
+  - embasa: histograma de alto alcance dinâmico com memória fixa e registro em tempo constante, precisão por dígitos significativos (3 dígitos ≈ 0,1% de erro relativo).
+- http://www.perfdynamics.com/Manifesto/USLscalability.html
+  - fonte: Performance Dynamics, *Universal Scalability Law*
+  - tópicos: 03-leis-de-escalabilidade-e-teoria-de-filas
+  - embasa: fórmulas C(N) e X(N) com α, β, γ; N_pico = √((1 − α)/β); retrogradação; ajuste por regressão não linear com pelo menos 6 pontos; redução a Amdahl com β = 0 e γ = 1.
+- https://12factor.net/processes
+  - fonte: The Twelve-Factor App, fator VI "Processes"
+  - tópicos: 12-servicos-stateless-e-externalizacao-de-estado
+  - embasa: processos stateless e sem compartilhamento, memória e disco como espaço de trabalho de uma transação, proibição de sessão pegajosa, sessão em armazenamento com expiração, compilação de ativos na construção.
+- https://abseil.io/fast/
+  - fonte: Abseil, *Performance Hints / Fast Tips*
+  - tópicos: 08-eficiencia-de-processamento-e-memoria
+  - embasa: , https://abseil.io/fast/62 , https://abseil.io/fast/83 e https://abseil.io/fast/88 — embasa: largura de banda de memória e linhas de cache, indireções, estruturas contíguas, separar campos quentes de frios, dados quentes × frios, metodologia de medição definida antes dos dados.
+- https://alivedise.github.io/backend-engineering-essentials/distributed-systems/hot-spots-and-hot-key-mitigation
+  - fonte: *Hot spots and hot key mitigation*, guia de engenharia de backend
+  - tópicos: 14-hash-consistente-e-distribuicao-de-chaves
+  - embasa: detecção, cache local de TTL curto, divisão de chave por sufixo com N determinístico, particionamento de escrita, coalescência de requisições, escrita agregada em lote, contadores que se combinam sem coordenação (guia secundário, não acadêmico).
+- https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter
+  - fonte: Amazon Builders' Library, *Timeouts, retries and backoff with jitter*
+  - tópicos: 26-antipadroes-e-limites-de-escalabilidade
+  - embasa: jitter em tarefas periódicas e timers; jitter consistente por host; efeito multiplicativo de retries (detalhe em resiliência).
+- https://builder.aws.com/content/3Eun1EEyX6p2e3VYNyRLSJzLuMV/using-load-shedding-to-avoid-overload
+  - fonte: AWS Builders' Library, *Using load shedding to avoid overload*
+  - tópicos: 10-reducao-de-trabalho-no-caminho-da-requisicao
+  - embasa: trabalho concluído após o cliente expirar é desperdício; propagar prazo restante; APIs com trabalho limitado por paginação; rejeitar cedo e barato; priorizar continuação de trabalho já iniciado; não excluir requisições rejeitadas da medição.
+- https://builder.aws.com/content/3F05oqNtNUWxHJ5r6L6I2HrH4rI/reliability-constant-work-and-a-good-cup-of-coffee
+  - fonte: AWS Builders' Library, *Reliability, constant work, and a good cup of coffee*
+  - tópicos: 10-reducao-de-trabalho-no-caminho-da-requisicao
+  - embasa: trabalho constante como alternativa a modos de operação; propagação completa em ritmo fixo; custo de desperdício aceitável para dados pequenos e críticos.
+- https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies
+  - fonte: Amazon Builders' Library, *Caching challenges and strategies*
+  - tópicos: 26-antipadroes-e-limites-de-escalabilidade
+  - embasa: cache que se torna crítico sem decisão, comportamento bimodal, dependências reduzidas à carga filtrada, cache frio.
+- https://cheatsheetseries.owasp.org/cheatsheets/Web_Cache_Security_Cheat_Sheet.html
+  - fonte: OWASP, *Web Cache Security Cheat Sheet*
+  - tópicos: 15-fundamentos-e-camadas-de-cache
+  - embasa: projeto de chaves (versionadas e com inquilino/usuário derivados de contexto autenticado, sem segredos), entradas não chaveadas, caches de aplicação que vazam dados sem cache HTTP, autorização antes de devolver dado de cache, teste cruzado entre usuários e inquilinos.
+- https://devcenter.heroku.com/articles/session-affinity
+  - fonte: Heroku Dev Center, *Session Affinity*
+  - tópicos: 12-servicos-stateless-e-externalizacao-de-estado
+  - embasa: afinidade como otimização e não como substituto de tratamento correto de estado, afinidade quebra em falha, reinício e escala, dependência de suporte a cookies.
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching
+  - fonte: MDN Web Docs, *HTTP caching*
+  - tópicos: 21-cache-http
+  - embasa: caches privado e compartilhado, cache gerenciado, heurística, versionamento por impressão digital, valores recomendados por classe, `no-cache` como padrão, autenticação e `public`, recarga normal e forçada, colapso de requisições, armadilhas.
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Compression
+  - fonte: MDN Web Docs, "Compression in HTTP"
+  - tópicos: 09-desempenho-de-rede-e-comunicacao
+  - embasa: compressão ponta a ponta × salto a salto, negociação de algoritmo, não comprimir conteúdo já comprimido, redução de até ~70% em alguns documentos.
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Connection_management_in_HTTP_1.x
+  - fonte: MDN Web Docs, "Connection management in HTTP/1.x"
+  - tópicos: 09-desempenho-de-rede-e-comunicacao
+  - embasa: conexões curtas × persistentes, pipelining e por que não foi adotado, sharding obsoleto, limite de seis conexões por domínio.
+- https://developers.cloudflare.com/cache/concepts/revalidation/
+  - fonte: Cloudflare, *Revalidation* (documentação de cache)
+  - tópicos: 21-cache-http
+  - embasa: revalidação assíncrona em cache gerenciado, bloqueio de entrega de obsoleto por `must-revalidate`, `no-cache` e `s-maxage`, comparação fraca de ETag.
+- https://developers.cloudflare.com/cache/how-to/cache-keys/
+  - fonte: Documentação da Cloudflare, *Cache keys*
+  - tópicos: 22-cdn
+  - embasa: componentes da chave padrão, fragmentar × consolidar, normalização de URL alinhada à origem, risco de envenenamento e de queda do acerto com chave customizada.
+- https://developers.cloudflare.com/cache/how-to/tiered-cache/
+  - fonte: Documentação da Cloudflare, *Tiered Cache*
+  - tópicos: 22-cdn
+  - embasa: níveis inferior e superior, apenas o superior busca na origem, topologias e seus efeitos em acerto e latência.
+- https://developers.cloudflare.com/workers/platform/limits/
+  - fonte: Documentação da Cloudflare, *Workers platform limits*
+  - tópicos: 22-cdn
+  - embasa: limites de CPU, memória, subrequisições e tempo de partida na computação de borda; implicações de projeto (streaming, escopo leve, idempotência, modo de falha aberto ou fechado).
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html
+  - fonte: AWS, *Target tracking scaling policies for Amazon EC2 Auto Scaling*
+  - tópicos: 23-elasticidade-e-autoscaling
+  - embasa: critério de métrica (proporcional à capacidade), métricas que não funcionam (contagem no balanceador, latência, tamanho absoluto de fila), aquecimento, arredondamento, descida mais gradual, composição de várias políticas, ausência de dados.
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-using-sqs-queue.html
+  - fonte: AWS, *Scaling policy based on Amazon SQS*
+  - tópicos: 23-elasticidade-e-autoscaling
+  - embasa: backlog por instância, backlog aceitável = latência aceitável ÷ tempo por item, exemplo numérico, proteção de itens em processamento na descida.
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html
+  - fonte: AWS, *Predictive scaling for Amazon EC2 Auto Scaling*
+  - tópicos: 23-elasticidade-e-autoscaling
+  - embasa: e https://docs.aws.amazon.com/autoscaling/ec2/userguide/predictive-scaling-policy-overview.html — embasa: histórico mínimo, só-previsão antes de atuar, pré-lançamento, preditiva só sobe, composição pelo máximo com a dinâmica, premissa de frota homogênea.
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scaling-cooldowns.html
+  - fonte: AWS, *Scaling cooldowns for Amazon EC2 Auto Scaling*
+  - tópicos: 23-elasticidade-e-autoscaling
+  - embasa: cooldown × aquecimento, bloqueio de descida durante subida, atrasos por drenagem e por ganchos de ciclo de vida.
+- https://docs.aws.amazon.com/wellarchitected/latest/performance-efficiency-pillar/welcome.html
+  - fonte: AWS Well-Architected Framework, *Performance efficiency pillar*
+  - tópicos: 26-antipadroes-e-limites-de-escalabilidade
+  - embasa: abordagem orientada por dados, monitorar, testar e revisar escolhas de recursos regularmente.
+- https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/cell-sizing.html
+  - fonte: Amazon Web Services, mesma série, "Cell sizing"
+  - tópicos: 11-escala-vertical-e-horizontal
+  - embasa: tamanho máximo e uniforme da célula, forças opostas de dimensionamento, capacidade conhecida da célula (pedidos por segundo, clientes, dados). Essas páginas tratam principalmente de isolamento de falhas; aqui só foram usadas para a célula como unidade de crescimento.
+- https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/what-is-a-cell-based-architecture.html
+  - fonte: Amazon Web Services, Well-Architected, "Reducing the Scope of Impact with Cell-Based Architecture": "What is a cell-based architecture?"
+  - tópicos: 11-escala-vertical-e-horizontal
+  - embasa: célula, chave de partição alinhada ao grão do serviço, roteador mínimo, plano de controle.
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_manage_service_limits_aware_quotas_and_constraints.html
+  - fonte: AWS Well-Architected Framework, Reliability Pillar, REL01-BP01 "Aware of service quotas and constraints"
+  - tópicos: 24-capacity-planning
+  - embasa: cotas × restrições de recurso, antipadrões (supor que não há limite, supor aumento automático, ignorar o prazo do pedido), teste no pico, revisão de cotas antes de produção.
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_manage_service_limits_monitor_manage_limits.html
+  - fonte: AWS Well-Architected Framework, Reliability Pillar, REL01-BP04 "Monitor and manage quotas"
+  - tópicos: 24-capacity-planning
+  - embasa: monitorar uso de cota inclusive de limites fixos, ter processo de resposta ao alerta, comparar cotas entre regiões, prazo do aumento de cota.
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_manage_service_limits_suff_buffer_limits.html
+  - fonte: AWS Well-Architected Framework, Reliability Pillar, REL01-BP06 "Ensure that a sufficient gap exists between the current quotas and the maximum usage to accommodate failover"
+  - tópicos: 24-capacity-planning
+  - embasa: folga entre cota e uso máximo para failover (exemplo de 15%), recursos inacessíveis que continuam contando na cota, reserva antecipada de capacidade.
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_mitigate_interaction_failure_stateless.html
+  - fonte: AWS Well-Architected Framework, REL05-BP06 "Make systems stateless where possible"
+  - tópicos: 12-servicos-stateless-e-externalizacao-de-estado
+  - embasa: servidores substituíveis à vontade, dados do usuário desacoplados, sessão em armazenamento externo, benefício para escala horizontal.
+- https://docs.cloud.google.com/compute/docs/autoscaler/predictive-autoscaling
+  - fonte: Google Cloud, *Scaling based on predictions*
+  - tópicos: 23-elasticidade-e-autoscaling
+  - embasa: padrões diários e semanais, não prevê eventos mensais, anuais ou únicos nem picos curtos, reativa como piso, requisito de histórico.
+- https://docs.hazelcast.com/hazelcast/5.1/data-structures/working-with-external-data
+  - fonte: Documentação do Hazelcast, *Working with an external data store* (read-through, write-through, write-behind)
+  - tópicos: 16-padroes-de-leitura-e-escrita-em-cache
+  - embasa: carregador e escritor no cache, atraso e coalescência de escrita atrasada, lote, capacidade da fila, repetição em falha do armazenamento, carga inicial e réplica das entradas sujas.
+- https://docs.hazelcast.com/hazelcast/5.4/cluster-performance/near-cache
+  - fonte: Documentação do Hazelcast, *Near Cache*
+  - tópicos: 20-cache-distribuido
+  - embasa: cache próximo para dados de leitura predominante e tamanho pequeno a médio, consistência eventual, invalidação assíncrona que pode se perder com detecção e reconciliação, invalidação em lote, TTL e evicção configurados na camada local, leitura do próprio escrito por política de atualização local, pré-carga de chaves após reinício.
+- https://docs.hazelcast.org/docs/3.5/manual/html/map-persistence.html
+  - fonte: Documentação do Hazelcast 3.5, *Loading and storing persistent data*
+  - tópicos: 16-padroes-de-leitura-e-escrita-em-cache
+  - embasa: evicção força a gravação das entradas sujas, fila por nó e leitura que aciona o carregador.
+- https://docs.memcached.org/
+  - fonte: Documentação do Memcached, *Overview*
+  - tópicos: 20-cache-distribuido
+  - embasa: servidores que não se conhecem, distribuição de chaves no cliente, invalidação direta ao nó dono, evicção LRU e expiração por TTL.
+- https://docs.memcached.org/features/restart/
+  - fonte: Documentação do Memcached, *Warm Restart*
+  - tópicos: 20-cache-distribuido
+  - embasa: reinício quente com conteúdo preservado em memória, apenas reinício gracioso, escritas e remoções durante a inatividade são perdidas, dependência do relógio para TTL.
+- https://en.wikipedia.org/wiki/Amdahl%27s_law
+  - fonte: Wikipedia, *Amdahl's law*
+  - tópicos: 03-leis-de-escalabilidade-e-teoria-de-filas
+  - embasa: fórmula 1/((1 − p) + p/s), tetos numéricos, premissas e ressalvas (memória e E/S).
+- https://en.wikipedia.org/wiki/Cache_replacement_policies
+  - fonte: Wikipedia, *Cache replacement policies*
+  - tópicos: 19-politicas-de-evicao-e-dimensionamento-de-cache
+  - embasa: panorama de Bélády, aleatória, LRU, CLOCK, SLRU, LFU (e envelhecimento), LIRS, ARC, SIEVE, S3-FIFO.
+- https://en.wikipedia.org/wiki/Count%E2%80%93min_sketch
+  - fonte: Wikipedia, *Count–min sketch*
+  - tópicos: 10-reducao-de-trabalho-no-caminho-da-requisicao
+  - embasa: estimativa de frequência em espaço sublinear com erro apenas para cima, limitado por parâmetros de erro e confiança.
+- https://en.wikipedia.org/wiki/Gustafson%27s_law
+  - fonte: Wikipedia, *Gustafson's law*
+  - tópicos: 03-leis-de-escalabilidade-e-teoria-de-filas
+  - embasa: ganho escalado S = N − s(N − 1), tempo fixo × tamanho fixo, limitações.
+- https://en.wikipedia.org/wiki/Kingman%27s_formula
+  - fonte: Wikipedia, *Kingman's formula*
+  - tópicos: 03-leis-de-escalabilidade-e-teoria-de-filas
+  - embasa: aproximação G/G/1 com termos de utilização, variabilidade e tempo de serviço; Pollaczek–Khinchine como caso de chegadas aleatórias (derivado aqui com ca² = 1, pois a página do M/G/1 não escreve a fórmula).
+- https://en.wikipedia.org/wiki/Little%27s_law
+  - fonte: Wikipedia, *Little's law*
+  - tópicos: 03-leis-de-escalabilidade-e-teoria-de-filas
+  - embasa: L = λW, premissas (estacionariedade, ergodicidade), aplicação a subsistemas e λ efetivo com perdas.
+- https://en.wikipedia.org/wiki/M/G/1_queue
+  - fonte: Wikipedia, *M/G/1 queue*
+  - tópicos: 03-leis-de-escalabilidade-e-teoria-de-filas
+  - embasa: definição de ρ e condição de estabilidade do M/G/1 (fórmulas de média não aparecem na página).
+- https://en.wikipedia.org/wiki/M/M/1_queue
+  - fonte: Wikipedia, *M/M/1 queue*
+  - tópicos: 03-leis-de-escalabilidade-e-teoria-de-filas
+  - embasa: L, W, Wq e distribuição exponencial do tempo no sistema; percentil derivado a partir da distribuição.
+- https://en.wikipedia.org/wiki/M/M/c_queue
+  - fonte: Wikipedia, *M/M/c queue*
+  - tópicos: 03-leis-de-escalabilidade-e-teoria-de-filas
+  - embasa: fórmula C de Erlang, Wq = C/(cμ − λ) e condição de estabilidade.
+- https://en.wikipedia.org/wiki/Rendezvous_hashing
+  - fonte: Wikipedia, *Rendezvous hashing*
+  - tópicos: 14-hash-consistente-e-distribuicao-de-chaves
+  - embasa: algoritmo de maior peso, custo O(n), variante ponderada logarítmica, variante hierárquica O(log n), relação com hash consistente e movimento mínimo.
+- https://en.wikipedia.org/wiki/Theory_of_constraints
+  - fonte: Wikipedia, "Theory of constraints"
+  - tópicos: 04-metodologias-de-analise-de-desempenho
+  - embasa: definição de restrição, passos identificar/explorar/subordinar/elevar e retorno ao passo 1 quando a restrição é quebrada.
+- https://gist.github.com/jboner/2841832
+  - fonte: "Latency Numbers Every Programmer Should Know" (versão pública mantida pela comunidade)
+  - tópicos: 01-fundamentos-de-desempenho-e-escalabilidade
+  - embasa: ordens de grandeza de custo de operações (valores de cerca de 2012).
+- https://github.com/HdrHistogram/HdrHistogram
+  - fonte: Repositório HdrHistogram
+  - tópicos: 02-latencia-percentis-e-cauda
+  - embasa: histogramas aditivos (somar, depois calcular percentis), correção de omissão coordenada por intervalo esperado (exemplo: 99,99% ≤ 1 ms sem correção contra ~50% com correção), gravadores por thread agregados por uma thread de relatório.
+- https://github.com/ben-manes/caffeine/wiki/Design
+  - fonte: Wiki do Caffeine, *Design*
+  - tópicos: 19-politicas-de-evicao-e-dimensionamento-de-cache
+  - embasa: janela e região principal, ajuste da janela por hill climbing, mitigação de colisões maliciosas, filas de acesso e roda de temporizadores para expiração, buffers para reduzir lixo.
+- https://github.com/ben-manes/caffeine/wiki/Efficiency
+  - fonte: Wiki do Caffeine, *Efficiency*
+  - tópicos: 19-politicas-de-evicao-e-dimensionamento-de-cache
+  - embasa: comparação W-TinyLFU, ARC, LRU e LIRS em traços diversos, custo de memória (sketch ~8 bytes por entrada; ARC ~2× e LIRS ~3× o cache).
+- https://github.com/ben-manes/caffeine/wiki/Eviction
+  - fonte: Wiki do Caffeine, *Eviction*
+  - tópicos: 19-politicas-de-evicao-e-dimensionamento-de-cache
+  - embasa: limite por contagem × por peso, peso estático, expiração não imediata, referências fracas e brandas e seu custo.
+- https://github.com/google/pprof/blob/main/doc/README.md
+  - fonte: Documentação da ferramenta pprof
+  - tópicos: 05-profiling/01-escolha-do-perfil-e-fluxo-de-trabalho, 05-profiling/03-flame-graphs-leitura-e-variacoes, 05-profiling/06-profiling-continuo-comparacao-e-por-requisicao
+  - embasa: visualização em flame graph e grafo, comparação por base com valores relativos, normalização e vermelho para aumento no modo diferencial.
+- https://github.com/memcached/memcached/wiki/UserInternals
+  - fonte: Wiki do Memcached, *UserInternals*
+  - tópicos: 19-politicas-de-evicao-e-dimensionamento-de-cache
+  - embasa: classes de slab, arredondamento e desperdício, LRU por classe, páginas presas a classes, cabeçalho de item, reclamação de expirados.
+- https://go.dev/doc/diagnostics
+  - fonte: Documentação de diagnósticos da linguagem Go
+  - tópicos: 05-profiling/01-escolha-do-perfil-e-fluxo-de-trabalho, 05-profiling/04-tempo-fora-da-cpu-contencao-e-es, 05-profiling/06-profiling-continuo-comparacao-e-por-requisicao
+  - embasa: tipos de perfil (CPU, memória, bloqueio, contenção, pilhas de tarefas), interferência entre perfis e coleta de um perfil por vez.
+- https://go.dev/doc/gc-guide
+  - fonte: Guia do coletor de lixo da linguagem Go
+  - tópicos: 05-profiling/05-memoria-alocacao-retencao-e-vazamentos
+  - embasa: relação entre taxa de alocação, folga de heap e custo de coleta, exemplo numérico, heurísticas de 15% e 5%, análise de escape.
+- https://grafana.com/docs/pyroscope/latest/introduction/continuous-profiling/
+  - fonte: Documentação do Grafana Pyroscope, *What is continuous profiling*
+  - tópicos: 05-profiling/06-profiling-continuo-comparacao-e-por-requisicao
+  - embasa: definição de profiling contínuo, sobrecarga declarada pelo fornecedor de cerca de 2% a 5%, casos de uso e retenção configurável.
+- https://grpc.io/docs/guides/deadlines/
+  - fonte: Documentação do gRPC, *Deadlines*
+  - tópicos: 07-orcamento-de-latencia
+  - embasa: prazo absoluto versus timeout relativo, propagação do tempo restante (evita problemas de relógio), cancelamento que não interrompe sozinho o trabalho já iniciado, ausência de prazo padrão e calibração por teste de carga.
+- https://help.eclipse.org/latest/topic/org.eclipse.mat.ui.help/reference/findingmemoryleak.html
+  - fonte: Eclipse Memory Analyzer, *Finding a Memory Leak*
+  - tópicos: 05-profiling/05-memoria-alocacao-retencao-e-vazamentos
+  - embasa: roteiro de análise (visão geral, grandes blocos, conteúdo, quem os mantém vivos), árvore de dominância ordenada por tamanho retido, agrupamento por tipo, pontos de acúmulo, caminhos até as raízes.
+- https://highscalability.com/guerrilla-capacity-planning-and-the-law-of-universal-scalabi/
+  - fonte: High Scalability, *Guerrilla Capacity Planning and the Law of Universal Scalability*
+  - tópicos: 03-leis-de-escalabilidade-e-teoria-de-filas
+  - embasa: LUE sem necessidade de tempos de serviço de baixo nível; parâmetros de contenção e atraso de coerência.
+- https://keda.sh/docs/latest/concepts/scaling-deployments/
+  - fonte: KEDA, *Scaling Deployments*
+  - tópicos: 23-elasticidade-e-autoscaling
+  - embasa: separação 0↔1 (ativação) × 1↔N, limiar de ativação, comportamento em falha do gatilho, pausa e interruptor, desligamento gracioso de trabalho longo.
+- https://knative.dev/docs/serving/autoscaling/kpa-specific/
+  - fonte: Knative, *KPA-specific settings*
+  - tópicos: 23-elasticidade-e-autoscaling
+  - embasa: janela estável e janela curta de "pânico" para rajadas, sem descida durante a rajada, limites de taxa de subida e descida.
+- https://knative.dev/docs/serving/autoscaling/scale-to-zero/
+  - fonte: Knative, *Configuring scale to zero*
+  - tópicos: 23-elasticidade-e-autoscaling
+  - embasa: período de retenção da última unidade, período de graça, opção de desligar escala a zero.
+- https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/
+  - fonte: Documentação do Kubernetes, *Horizontal Pod Autoscaling*
+  - tópicos: 23-elasticidade-e-autoscaling
+  - embasa: laço periódico (padrão de 15 s), fórmula proporcional, tolerância padrão de 10%, tratamento de unidades não prontas e de métrica ausente, janela de estabilização da descida (padrão de 300 s), políticas de taxa de mudança, escala a zero com métrica externa ou de objeto, oscilação.
+- https://learn.microsoft.com/en-gb/training/modules/cmu-build-apps-cloud/6-tail-latency
+  - fonte: Microsoft Learn, "How to deal with tail latency"
+  - tópicos: 02-latencia-percentis-e-cauda
+  - embasa: aritmética 0,99^100 ≈ 36,6% (63,4% de chance de cauda), causas (recursos compartilhados, daemons, filas, incast, energia) e lista de técnicas tolerantes a cauda.
+- https://learn.microsoft.com/en-us/azure/architecture/antipatterns/
+  - fonte: Microsoft Azure Architecture Center, *Performance antipatterns for cloud applications* (índice)
+  - tópicos: 26-antipadroes-e-limites-de-escalabilidade
+  - embasa: catálogo de antipadrões e a ideia de que testes não revelam problemas de carga real.
+- https://learn.microsoft.com/en-us/azure/architecture/antipatterns/busy-database/
+  - fonte: Microsoft Azure Architecture Center, *Busy Database*
+  - tópicos: 26-antipadroes-e-limites-de-escalabilidade
+  - embasa: processamento no armazenamento compartilhado; contrapeso de não mover agregação para fora.
+- https://learn.microsoft.com/en-us/azure/architecture/antipatterns/busy-front-end/
+  - fonte: Microsoft Azure Architecture Center, *Busy Front End antipattern*
+  - tópicos: 10-reducao-de-trabalho-no-caminho-da-requisicao, 26-antipadroes-e-limites-de-escalabilidade
+  - embasa: mover trabalho pesado para outra thread do mesmo processo ainda consome recursos e degrada as demais requisições; solução com camada de execução separada e concorrência controlada.
+- https://learn.microsoft.com/en-us/azure/architecture/antipatterns/chatty-io/
+  - fonte: Microsoft Learn (Azure Architecture Center), "Chatty I/O antipattern"
+  - tópicos: 09-desempenho-de-rede-e-comunicacao, 26-antipadroes-e-limites-de-escalabilidade
+  - embasa: interface tagarela e N+1, correção por agregação e lote, trade-off de respostas maiores, sintomas e diagnóstico (caso de 45 consultas por operação; vazão de 410 para 3.970 requisições por minuto após agregação).
+- https://learn.microsoft.com/en-us/azure/architecture/antipatterns/extraneous-fetching/
+  - fonte: Microsoft Azure Architecture Center, *Extraneous Fetching antipattern*
+  - tópicos: 10-reducao-de-trabalho-no-caminho-da-requisicao, 26-antipadroes-e-limites-de-escalabilidade
+  - embasa: buscar mais dados do que a operação precisa, projeção de campos e agregação onde o dado reside, paginação para consultas sem limite, e a razão volume lido ÷ volume devolvido como sintoma.
+- https://learn.microsoft.com/en-us/azure/architecture/antipatterns/improper-instantiation/
+  - fonte: Microsoft Azure Architecture Center, *Improper Instantiation*
+  - tópicos: 26-antipadroes-e-limites-de-escalabilidade
+  - embasa: reutilização de clientes compartilháveis; esgotamento de soquetes; ressalvas sobre objetos não seguros para concorrência.
+- https://learn.microsoft.com/en-us/azure/architecture/antipatterns/monolithic-persistence/
+  - fonte: Microsoft Azure Architecture Center, *Monolithic Persistence*
+  - tópicos: 26-antipadroes-e-limites-de-escalabilidade
+  - embasa: separar dados por padrão de uso; contenção por dados heterogêneos no mesmo armazenamento.
+- https://learn.microsoft.com/en-us/azure/architecture/antipatterns/no-caching/
+  - fonte: Microsoft Azure Architecture Center, *No Caching*
+  - tópicos: 26-antipadroes-e-limites-de-escalabilidade
+  - embasa: busca repetida do mesmo dado; ressalvas sobre falha do cache e aumento de carga no front end.
+- https://learn.microsoft.com/en-us/azure/architecture/antipatterns/synchronous-io/
+  - fonte: Microsoft Azure Architecture Center, *Synchronous I/O*
+  - tópicos: 26-antipadroes-e-limites-de-escalabilidade
+  - embasa: bloqueio de threads, fila de entrada crescente, ressalva sobre adaptadores síncronos e sobre deslocar o gargalo.
+- https://learn.microsoft.com/en-us/azure/architecture/best-practices/caching
+  - fonte: Microsoft Azure Architecture Center, *Caching guidance*
+  - tópicos: 15-fundamentos-e-camadas-de-cache, 17-invalidacao-e-consistencia-de-cache, 18-stampede-e-modos-de-falha-de-cache
+  - embasa: cache privado × compartilhado; decidir o que cachear (leitura frequente, escrita rara); cache como armazenamento transitório que pode desaparecer; granularidade parcial de entidades; cache local como amortecedor do compartilhado; não criar dependência crítica do serviço de cache; falha do cache sobrecarregando a origem.
+- https://learn.microsoft.com/en-us/azure/architecture/framework/scalability/design-scale
+  - fonte: Microsoft, Azure Well-Architected Framework, "Architecture strategies for optimizing scaling and partitioning" (aberto em
+  - tópicos: 11-escala-vertical-e-horizontal
+  - embasa: que apresenta o conteúdo canônico da página de escala e particionamento) — https://learn.microsoft.com/en-us/azure/architecture/framework/scalability/design-scale — embasa: quando escalar para cima × para fora, unidade de escala, evitar pontos únicos, projetar a aplicação para escalar (sem estado, sem afinidade), limites e incrementos de escala, dependências com estado como causa comum de gargalo, particionamento horizontal, vertical e funcional e seus riscos (skew, consultas entre partições).
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/async-request-reply
+  - fonte: Microsoft Azure Architecture Center, *Asynchronous Request-Reply pattern*
+  - tópicos: 10-reducao-de-trabalho-no-caminho-da-requisicao
+  - embasa: aceitar e concluir depois com identificador de estado, cabeçalhos de localização e de nova consulta, estados terminais, chave de idempotência, expiração e cancelamento.
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside
+  - fonte: Microsoft Azure Architecture Center, *Cache-Aside pattern*
+  - tópicos: 16-padroes-de-leitura-e-escrita-em-cache, 17-invalidacao-e-consistencia-de-cache
+  - embasa: fluxo do cache-aside, ordem de gravar a origem antes de invalidar, falta de garantia de consistência, cache local privado, quando não usar, comparação com write-through.
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/materialized-view
+  - fonte: Microsoft Azure Architecture Center, *Materialized View pattern*
+  - tópicos: 10-reducao-de-trabalho-no-caminho-da-requisicao
+  - embasa: visão pré-populada e descartável, estratégias de refresh, defasagem, publicação atômica de nova versão, monitoramento da idade e custo de refresh.
+- https://learn.microsoft.com/en-us/azure/load-balancer/troubleshoot-outbound-connection
+  - fonte: Microsoft Learn, *Troubleshoot outbound connectivity issues (SNAT port exhaustion)*
+  - tópicos: 26-antipadroes-e-limites-de-escalabilidade
+  - embasa: limite duro de portas de saída, alocação fixa por instância, reutilização e agrupamento de conexões, retry menos agressivo.
+- https://learning-software-engineering.github.io/Topics/System_Design/Twitter_System_Design.html
+  - fonte: *Twitter Case Study: How to Design the Home Timeline for Massive Scale* (material de estudo secundário)
+  - tópicos: 10-reducao-de-trabalho-no-caminho-da-requisicao
+  - embasa: contraste entre montar a linha do tempo na leitura e pré-montá-la na escrita, custo de escrita proporcional à audiência e híbrido para contas de audiência muito grande.
+- https://martinfowler.com/bliki/TwoHardThings.html
+  - fonte: Martin Fowler, "TwoHardThings"
+  - tópicos: 17-invalidacao-e-consistencia-de-cache
+  - embasa: apenas a citação de Phil Karlton sobre invalidação de cache ser difícil.
+- https://netflix.github.io/EVCache/features
+  - fonte: Documentação do EVCache (Netflix), *Features*
+  - tópicos: 20-cache-distribuido
+  - embasa: cache espelhado por zona, leitura preferencialmente local, sharding dentro da zona, modo somente escrita para nós em redimensionamento, replicação global por serviço próprio.
+- https://nodejs.org/en/learn/modules/backpressuring-in-streams
+  - fonte: Guia de contrapressão em fluxos do Node.js
+  - tópicos: 08-eficiencia-de-processamento-e-memoria
+  - embasa: contrapressão, buffer ilimitado e memória (~88 MB × ~1,5 GB), alto custo de coleta sem contrapressão.
+- https://opentelemetry.io/blog/2023/why-histograms/index.md
+  - fonte: OpenTelemetry, "Why Histograms?"
+  - tópicos: 02-latencia-percentis-e-cauda
+  - embasa: percentis pré-calculados não são agregáveis entre hosts, histogramas permitem mudar consultas sobre dados já coletados, histogramas exponenciais com baixo erro relativo.
+- https://perfetto.dev/docs/visualization/heap-dump-explorer
+  - fonte: Perfetto, *Heap Dump Explorer*
+  - tópicos: 05-profiling/05-memoria-alocacao-retencao-e-vazamentos
+  - embasa: tamanho retido, árvore de dominância, caminho mais curto a partir de uma raiz, despejo como instantâneo sem sítio de alocação, contra perfil de alocação.
+- https://pkg.go.dev/golang.org/x/perf/cmd/benchstat
+  - fonte: Documentação da ferramenta `benchstat`
+  - tópicos: 06-benchmarking-e-medicao-de-desempenho
+  - embasa: mínimo de 10 execuções (ideal 20) com contagem fixada de antemão, mediana com IC 95% e teste de Mann-Whitney, intercalação de execuções antes/depois, e o aviso contra repetir até obter significância (teste múltiplo).
+- https://pkg.go.dev/golang.org/x/sync/singleflight
+  - fonte: Documentação do pacote de voo único (`golang.org/x/sync/singleflight`)
+  - tópicos: 10-reducao-de-trabalho-no-caminho-da-requisicao, 18-stampede-e-modos-de-falha-de-cache
+  - embasa: supressão de chamadas duplicadas (uma execução por chave em andamento, resultado compartilhado entre os chamadores concorrentes e esquecimento da chave para nova execução).
+- https://pkg.go.dev/runtime/pprof
+  - fonte: Documentação do pacote de perfis da linguagem Go (`runtime/pprof`)
+  - tópicos: 05-profiling/04-tempo-fora-da-cpu-contencao-e-es, 05-profiling/05-memoria-alocacao-retencao-e-vazamentos, 05-profiling/06-profiling-continuo-comparacao-e-por-requisicao
+  - embasa: perfil de bloqueio versus perfil de contenção, atribuição ao fim da seção crítica, exemplo de 1 s com 5 esperando, perfil de pilhas de tarefas.
+- https://pkg.go.dev/testing#hdr-Benchmarks
+  - fonte: Documentação do pacote `testing` da linguagem Go, seção Benchmarks
+  - tópicos: 06-benchmarking-e-medicao-de-desempenho
+  - embasa: estrutura de benchmark com laço controlado pelo framework, exclusão do setup da medida, argumentos e resultados mantidos vivos para evitar eliminação pelo compilador, e a indicação de comparação estatística A/B.
+- https://protobuf.dev/overview/
+  - fonte: Protocol Buffers, "Overview"
+  - tópicos: 09-desempenho-de-rede-e-comunicacao
+  - embasa: formato binário com esquema (menor e mais rápido que o textual), limitações (mensagem inteira em memória, não autodescritivo, sem compressão), regras de evolução de campos.
+- https://raw.githubusercontent.com/openjdk/jmh/master/jmh-samples/src/main/java/org/openjdk/jmh/samples/JMHSample_08_DeadCode.java
+  - fonte: Exemplos de armadilhas da infraestrutura de microbenchmark JMH (eliminação de código morto, laços, processos separados):
+  - tópicos: 06-benchmarking-e-medicao-de-desempenho
+  - embasa: https://raw.githubusercontent.com/openjdk/jmh/master/jmh-samples/src/main/java/org/openjdk/jmh/samples/JMHSample_11_Loops.java e https://raw.githubusercontent.com/openjdk/jmh/master/jmh-samples/src/main/java/org/openjdk/jmh/samples/JMHSample_12_Forking.java — embasa: consumo do resultado, perigo de laços manuais (desenrolar e içar) e isolamento por processo (poluição de perfil).
+- https://redis.antirez.com/fundamental/cache-stampede-prevention.html
+  - fonte: Guia de prevenção de stampede (redis.antirez.com), *Cache Stampede Prevention*
+  - tópicos: 18-stampede-e-modos-de-falha-de-cache
+  - embasa: trava com TTL e token do dono, armadilha de liberar trava alheia, expiração probabilística em chaves de tráfego muito alto, combinação trava mais expiração antecipada.
+- https://redis.io/docs/latest/develop/clients/client-side-caching/
+  - fonte: Documentação do Redis, "Client-side caching introduction"
+  - tópicos: 17-invalidacao-e-consistencia-de-cache
+  - embasa: descarte do cache local ao perder a conexão, uso de conexão sem cache para dados que mudam muito.
+- https://redis.io/docs/latest/develop/reference/client-side-caching/
+  - fonte: Documentação do Redis, "Client-side caching reference"
+  - tópicos: 17-invalidacao-e-consistencia-de-cache
+  - embasa: invalidação com rastreamento de chaves lidas, corrida entre resposta e invalidação e marcador de preenchimento, descarte do cache ao perder o canal, TTL máximo e limite de memória.
+- https://redis.io/docs/latest/develop/reference/eviction/
+  - fonte: Documentação do Redis, *Key eviction*
+  - tópicos: 19-politicas-de-evicao-e-dimensionamento-de-cache
+  - embasa: evicção aproximada por amostragem e pool de candidatos, LFU com contador probabilístico e decaimento, limite que não inclui buffers de replicação, ultrapassagem temporária do limite, diagnóstico por acertos, erros, evicções e expirações, custo de memória do TTL.
+- https://redis.io/docs/latest/operate/oss_and_stack/management/scaling/
+  - fonte: Documentação do Redis, *Scale with Redis Cluster*
+  - tópicos: 20-cache-distribuido
+  - embasa: espaço dividido em fatias fixas, replicação assíncrona e perda de escritas confirmadas, janela de perda em partição, operações de várias chaves só com co-localização por marcador no nome.
+- https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/
+  - fonte: Documentação do Redis, *Redis cluster specification*
+  - tópicos: 20-cache-distribuido
+  - embasa: 16384 fatias, tempo limite de nó para detecção de falha e promoção (segundos), minoria recusa escritas após a janela, redirecionamentos durante migração online, leitura em réplicas.
+- https://sourceware.org/binutils/docs/gprof/Implementation.html
+  - fonte: Manual do gprof (GNU binutils), *Implementation of Profiling*
+  - tópicos: 05-profiling/02-amostragem-instrumentacao-vieses-e-pilhas
+  - embasa: técnica híbrida (contagem de arestas instrumentada e amostragem do contador de programa), tempo medido só durante a execução.
+- https://sre.google/sre-book/monitoring-distributed-systems/
+  - fonte: Google, *Site Reliability Engineering*, "Monitoring Distributed Systems"
+  - tópicos: 01-fundamentos-de-desempenho-e-escalabilidade
+  - embasa: quatro sinais (latência, tráfego, erros, saturação), separar latência de erros e sucessos, média escondendo cauda, latência alta como sinal antecipado de saturação.
+- https://sre.google/sre-book/service-best-practices/
+  - fonte: Google, *Site Reliability Engineering*, "Service Best Practices"
+  - tópicos: 01-fundamentos-de-desempenho-e-escalabilidade
+  - embasa: não confundir carga do dia do lançamento com carga em regime, retentativas amplificando carga, medir latência onde o usuário a percebe, teste de carga para fixar razão recurso/capacidade.
+- https://symfony.com/doc/7.2/components/cache/cache_invalidation.html
+  - fonte: Documentação do Symfony, "Cache invalidation" (tags)
+  - tópicos: 17-invalidacao-e-consistencia-de-cache
+  - embasa: invalidação por etiquetas com números de versão de etiqueta guardados em armazenamento separado.
+- https://tip.golang.org/doc/gc-guide
+  - fonte: Guia de coleta de lixo da linguagem Go
+  - tópicos: 08-eficiencia-de-processamento-e-memoria
+  - embasa: modelo de custo de coleta (memória × CPU), dobrar a folga reduz CPU de coleta à metade, limite de memória brando, risco de espiral de coleta, perfil de alocação antes de ajustar.
+- https://web.dev/articles/content-delivery-networks
+  - fonte: web.dev, *Content delivery networks (CDNs)*
+  - tópicos: 22-cdn
+  - embasa: como a CDN reduz RTT e carga, meta de ~90% de acerto, fatores que fragmentam a chave (parâmetros, ordem, `Vary`, cookies), TTLs por tipo, purga por etiqueta, "hold-till-told", otimizações de conexão e compressão.
+- https://web.dev/articles/http-cache
+  - fonte: web.dev, *Prevent unnecessary network requests with the HTTP Cache*
+  - tópicos: 21-cache-http
+  - embasa: política por tipo de recurso (versionado, revalidado, privado, não armazenado) e ETag como validador preferido.
+- https://web.dev/articles/performance-budgets-101
+  - fonte: web.dev, *Performance budgets 101*
+  - tópicos: 25-prevencao-de-regressoes-de-desempenho
+  - embasa: conceito de orçamento, métricas de quantidade e de marco temporal combinadas, orçamento por tipo de página, aplicação no build, três opções ao estourar o limite, acompanhamento ao longo do tempo (regras 4, 7). Aplicação específica ao cliente: ver [arquitetura de clientes](../arquitetura-de-clientes/).
+- https://web.dev/articles/rail
+  - fonte: web.dev, *Measure performance with the RAIL model*
+  - tópicos: 07-orcamento-de-latencia
+  - embasa: 100 ms para resposta visível, 50 ms para tratamento de entrada, 16 ms por quadro, fatias ociosas de até 50 ms.
+- https://www.brendangregg.com/flamegraphs.html
+  - fonte: Brendan Gregg, *Flame Graphs*
+  - tópicos: 05-profiling/03-flame-graphs-leitura-e-variacoes
+  - embasa: eixos, largura, cor, diferença entre flame graph, icicle e flame chart, variações de CPU, memória e diferencial.
+- https://www.brendangregg.com/methodology.html
+  - fonte: Brendan Gregg, "Performance Methodology"
+  - tópicos: 04-metodologias-de-analise-de-desempenho
+  - embasa: antimétodos (poste de luz, mudança aleatória, culpar outro), declaração do problema, método científico, caracterização de carga, drill-down, divisão de tempo, método R, processo de capacity planning.
+- https://www.brendangregg.com/offcpuanalysis.html
+  - fonte: Brendan Gregg, *Off-CPU Analysis*
+  - tópicos: 05-profiling/01-escolha-do-perfil-e-fluxo-de-trabalho, 05-profiling/04-tempo-fora-da-cpu-contencao-e-es
+  - embasa: tempo bloqueado, métodos de medição, princípio de captura única da pilha, fila de execução, trocas involuntárias, filtro do caminho da requisição.
+- https://www.brendangregg.com/perf.html
+  - fonte: Brendan Gregg, *Linux perf Examples*
+  - tópicos: 05-profiling/02-amostragem-instrumentacao-vieses-e-pilhas
+  - embasa: frequência 99 Hz, métodos de desenrolamento e seus limites, custo de gravar amostras brutas, deslize em amostragem por evento, comparação de custo com interceptação de chamadas.
+- https://www.brendangregg.com/tsamethod.html
+  - fonte: Brendan Gregg, "The TSA Method"
+  - tópicos: 04-metodologias-de-analise-de-desempenho
+  - embasa: seis estados de thread e priorização dos estados de latência.
+- https://www.brendangregg.com/usemethod.html
+  - fonte: Brendan Gregg, "The USE Method"
+  - tópicos: 04-metodologias-de-analise-de-desempenho
+  - embasa: utilização/saturação/erros por recurso, lista de recursos, limiares, caso de média baixa com rajadas, recursos de software, limitações.
+- https://www.ehcache.org/documentation/3.10/caching-patterns.html
+  - fonte: Documentação do Ehcache 3, *Caching patterns*
+  - tópicos: 16-padroes-de-leitura-e-escrita-em-cache
+  - embasa: definição de cache-aside, read-through, write-through e write-behind, e a noção de cache como sistema de registro.
+- https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/load_balancers
+  - fonte: Documentação do Envoy, *Load Balancers* (ring hash e Maglev)
+  - tópicos: 13-balanceamento-de-carga, 14-hash-consistente-e-distribuicao-de-chaves
+  - embasa: anel com tamanho mínimo/máximo e entradas proporcionais ao peso, tabela de 65537 entradas, tabela por permutação cerca de 10× mais rápida para construir e 5× para consultar, remapeia cerca de 2× mais chaves que o anel ao remover nós, dependência de um valor de hash fornecido pelo roteamento.
+- https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/overview
+  - fonte: Documentação do Envoy, "Load balancing: overview"
+  - tópicos: 13-balanceamento-de-carga
+  - embasa: balanceamento distribuído, pesos e prioridades por localidade.
+- https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/panic_threshold
+  - fonte: Documentação do Envoy, "Panic threshold"
+  - tópicos: 13-balanceamento-de-carga
+  - embasa: limiar de pânico e opção de falhar rápido.
+- https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/slow_start
+  - fonte: Documentação do Envoy, "Slow start mode"
+  - tópicos: 13-balanceamento-de-carga
+  - embasa: início gradual, piso e agressividade.
+- https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/zone_aware
+  - fonte: Documentação do Envoy, "Zone aware routing"
+  - tópicos: 13-balanceamento-de-carga
+  - embasa: preferência por zona local limitada por capacidade.
+- https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/outlier
+  - fonte: Documentação do Envoy, "Outlier detection"
+  - tópicos: 13-balanceamento-de-carga
+  - embasa: ejeção passiva, tempo de ejeção crescente, teto de fração ejetada.
+- https://www.fastly.com/documentation/guides/concepts/shielding/
+  - fonte: Documentação da Fastly, *Shielding*
+  - tópicos: 22-cdn
+  - embasa: escudo de origem, escolha do PoP perto da origem, acerto no escudo mais lento que na borda, dois misses contados, tráfego entre PoPs e custo.
+- https://www.fastly.com/documentation/guides/full-site-delivery/purging/working-with-surrogate-keys/
+  - fonte: Documentação da Fastly, *Working with surrogate keys*
+  - tópicos: 22-cdn
+  - embasa: etiquetas atribuídas pela aplicação, relação muitos-para-muitos entre objeto e etiqueta, limites de tamanho.
+- https://www.kernel.org/doc/html/latest/admin-guide/cgroup-v2.html
+  - fonte: Documentação do núcleo Linux, cgroup v2
+  - tópicos: 08-eficiencia-de-processamento-e-memoria
+  - embasa: teto rígido de memória e encerramento por falta de memória, limiar brando de estrangulamento, memória contabilizada incluindo cache de arquivos e buffers de sockets, cota de CPU e estatísticas de estrangulamento.
+- https://www.kernel.org/doc/html/latest/scheduler/sched-bwc.html
+  - fonte: Documentação do núcleo Linux, controle de largura de banda de CPU
+  - tópicos: 08-eficiencia-de-processamento-e-memoria
+  - embasa: cota e período, estrangulamento, consumo paralelo da cota, contadores de estrangulamento.

@@ -1,0 +1,1535 @@
+{
+ "topicos": [
+  {
+   "ordem": 1,
+   "slug": "fundamentos-de-desempenho-e-escalabilidade",
+   "titulo": "Fundamentos de desempenho e escalabilidade",
+   "escopo": "Vocabulário e modelo mental que sustentam o restante do assunto: diferença entre desempenho e escalabilidade, latência, tempo de resposta × tempo de serviço × tempo de espera, vazão, utilização, saturação, concorrência e carga; caracterização da carga de trabalho (taxa de chegada, mistura de operações, proporção leitura/escrita, tamanho de dados, distribuição de acesso); dimensões de crescimento (usuários, dados, requisições, complexidade); ordens de grandeza de custo de operações (memória, disco, rede local, rede entre regiões); escalabilidade como propriedade relativa a uma carga e a um custo; e o princípio de medir antes de otimizar.",
+   "perguntas_chave": [
+    "O que exatamente significa dizer que um sistema escala, e em relação a qual parâmetro de carga?",
+    "Qual a diferença entre um problema de desempenho e um problema de escalabilidade, e por que as soluções diferem?",
+    "Como descrever a carga de um sistema de forma que oriente decisões de arquitetura?",
+    "Quais ordens de grandeza de latência um projetista precisa ter de cabeça?",
+    "Como latência, vazão e utilização se relacionam em um recurso compartilhado?",
+    "Quando otimizar é prematuro e quando ignorar desempenho no projeto é negligência?"
+   ],
+   "nao_cobre": [
+    "Especificação de desempenho como atributo de qualidade e cenários (assunto 1)",
+    "Percentis e cauda em detalhe (tópico latencia-percentis-e-cauda)",
+    "Leis matemáticas de escalabilidade e filas (tópico leis-de-escalabilidade-e-teoria-de-filas)",
+    "Custo financeiro de capacidade (assunto 20)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Martin Kleppmann — Designing Data-Intensive Applications (capítulo 1: Reliable, Scalable, and Maintainable Applications)",
+     "Brendan Gregg — Systems Performance: Enterprise and the Cloud (2ª ed., capítulos 1 e 2)",
+     "Raj Jain — The Art of Computer Systems Performance Analysis",
+     "Martin L. Abbott, Michael T. Fisher — The Art of Scalability",
+     "Jon Bentley — Programming Pearls"
+    ],
+    "artigos": [
+     "Donald Knuth — Structured Programming with go to Statements (1974)",
+     "John Ousterhout — Always Measure One Level Deeper (Communications of the ACM, 2018)"
+    ],
+    "blogs": [
+     "Brendan Gregg — brendangregg.com",
+     "Marc Brooker — brooker.co.za/blog",
+     "High Scalability — highscalability.com"
+    ],
+    "sites": [
+     "Latency Numbers Every Programmer Should Know (Jeff Dean / Peter Norvig, versões públicas mantidas pela comunidade)",
+     "Google SRE Book — sre.google/sre-book"
+    ]
+   },
+   "termos_busca": [
+    "performance vs scalability definition",
+    "latency throughput utilization saturation",
+    "workload characterization",
+    "load parameters scalability",
+    "latency numbers every programmer should know",
+    "response time vs service time",
+    "desempenho × escalabilidade",
+    "caracterização de carga de trabalho",
+    "latência vazão utilização",
+    "fundamentos de performance de sistemas"
+   ]
+  },
+  {
+   "ordem": 2,
+   "slug": "latencia-percentis-e-cauda",
+   "titulo": "Latência: distribuições, percentis e cauda",
+   "escopo": "Como descrever e raciocinar sobre latência de forma correta: por que médias enganam, percentis e histogramas, agregação correta de percentis entre instâncias e janelas, omissão coordenada na medição, latência percebida pelo cliente × medida no servidor, amplificação de cauda por fan-out e por chamadas em série, causas típicas de cauda (pausas de coleta de lixo, filas, vizinhos barulhentos, tarefas de fundo, variação de rede), e técnicas tolerantes a cauda no desenho do caminho de requisição: requisições redundantes ou protegidas (hedged e tied), respostas boas o suficiente com resultados parciais, micropartições e seleção de réplica por latência.",
+   "perguntas_chave": [
+    "Por que a média de latência não serve para decidir e quais percentis observar em cada situação?",
+    "Como o fan-out transforma um percentil raro de um componente em experiência comum do usuário?",
+    "O que é omissão coordenada e como ela invalida medições de latência?",
+    "Por que não se pode tirar média de percentis e como agregar corretamente?",
+    "Quais são as fontes mais comuns de latência de cauda e como identificá-las?",
+    "Quando requisições redundantes reduzem a cauda e quando pioram a sobrecarga?"
+   ],
+   "nao_cobre": [
+    "Retry, timeout e backoff como mecanismos de resiliência (assunto 6); aqui só a requisição redundante com objetivo de latência",
+    "Definição de SLI/SLO e alertas sobre latência (assunto 12)",
+    "Instrumentação de métricas e tracing (assunto 12)",
+    "Decomposição do orçamento entre componentes (tópico orcamento-de-latencia)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Martin Kleppmann — Designing Data-Intensive Applications (capítulo 1, seção Describing Performance)",
+     "Brendan Gregg — Systems Performance: Enterprise and the Cloud (2ª ed.)",
+     "Betsy Beyer et al. — Site Reliability Engineering (capítulos Monitoring Distributed Systems e Service Level Objectives)"
+    ],
+    "artigos": [
+     "Jeffrey Dean, Luiz André Barroso — The Tail at Scale (Communications of the ACM, 2013)",
+     "Gil Tene — How NOT to Measure Latency (palestra)",
+     "Bianca Schroeder, Adam Wierman, Mor Harchol-Balter — Open Versus Closed: A Cautionary Tale (NSDI 2006)"
+    ],
+    "blogs": [
+     "Marc Brooker — brooker.co.za/blog",
+     "Brendan Gregg — brendangregg.com",
+     "Dan Luu — danluu.com"
+    ],
+    "sites": [
+     "HdrHistogram — hdrhistogram.org",
+     "Google SRE Book — sre.google/sre-book"
+    ]
+   },
+   "termos_busca": [
+    "tail latency",
+    "the tail at scale",
+    "latency percentiles p99 p999",
+    "coordinated omission",
+    "hedged requests tied requests",
+    "averaging percentiles wrong",
+    "fan-out tail amplification",
+    "latência de cauda",
+    "percentis de latência",
+    "omissão coordenada",
+    "requisições redundantes hedged"
+   ]
+  },
+  {
+   "ordem": 3,
+   "slug": "leis-de-escalabilidade-e-teoria-de-filas",
+   "titulo": "Leis de escalabilidade e teoria de filas aplicada",
+   "escopo": "Modelos quantitativos usados para prever o comportamento de sistemas sob carga: lei de Amdahl e lei de Gustafson, Lei Universal de Escalabilidade (contenção e coerência, retrogradação), lei de Little, lei da utilização, relação não linear entre utilização e tempo de espera, modelos de fila de um e de vários servidores em nível intuitivo, efeito da variabilidade de chegada e de serviço, fila única × filas por servidor, sistemas abertos × fechados, e uso desses modelos para estimar limites, extrapolar medições e explicar por que latência explode perto da saturação. Trata de fila como modelo matemático de espera por recurso.",
+   "perguntas_chave": [
+    "Quanto de ganho se pode esperar ao adicionar paralelismo, dado o trecho serial e o custo de coordenação?",
+    "Por que a vazão pode cair ao adicionar mais nós ou mais concorrência?",
+    "Por que a latência cresce de forma abrupta acima de certa utilização e qual utilização-alvo é razoável?",
+    "Como usar a lei de Little para relacionar concorrência, vazão e tempo de resposta?",
+    "Como a variabilidade do tempo de serviço afeta a espera, mesmo com a mesma média?",
+    "Como ajustar um modelo de escalabilidade a medições reais para extrapolar capacidade?"
+   ],
+   "nao_cobre": [
+    "Filas de mensagens, brokers e back-pressure (assunto 8)",
+    "Dimensionamento de pools de threads e modelos de concorrência (assunto 15)",
+    "Load shedding e controle de sobrecarga (assunto 6)",
+    "Processo completo de planejamento de capacidade (tópico capacity-planning)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Neil J. Gunther — Guerrilla Capacity Planning",
+     "Neil J. Gunther — Analyzing Computer System Performance with Perl::PDQ",
+     "Mor Harchol-Balter — Performance Modeling and Design of Computer Systems: Queueing Theory in Action",
+     "Raj Jain — The Art of Computer Systems Performance Analysis",
+     "Daniel A. Menascé, Virgilio A. F. Almeida, Lawrence W. Dowdy — Performance by Design: Computer Capacity Planning by Example"
+    ],
+    "artigos": [
+     "Gene M. Amdahl — Validity of the Single Processor Approach to Achieving Large Scale Computing Capabilities (1967)",
+     "John L. Gustafson — Reevaluating Amdahl's Law (Communications of the ACM, 1988)",
+     "John D. C. Little — A Proof for the Queuing Formula: L = λW (1961)",
+     "Neil J. Gunther — A General Theory of Computational Scalability Based on Rational Functions"
+    ],
+    "blogs": [
+     "Marc Brooker — brooker.co.za/blog",
+     "Neil Gunther — The Pith of Performance (perfdynamics.blogspot.com)",
+     "Dan Slimmon — danslimmon.com"
+    ],
+    "sites": [
+     "Performance Dynamics — perfdynamics.com (Universal Scalability Law)"
+    ]
+   },
+   "termos_busca": [
+    "Amdahl's law",
+    "Gustafson's law",
+    "Universal Scalability Law contention coherency",
+    "Little's law",
+    "queueing theory for engineers",
+    "utilization vs response time curve",
+    "M/M/1 M/M/c queue intuition",
+    "lei de Amdahl",
+    "lei universal de escalabilidade",
+    "lei de Little",
+    "teoria de filas aplicada a sistemas",
+    "utilização e tempo de espera"
+   ]
+  },
+  {
+   "ordem": 4,
+   "slug": "metodologias-de-analise-de-desempenho",
+   "titulo": "Metodologias de análise de desempenho e localização de gargalos",
+   "escopo": "Métodos sistemáticos para investigar um problema de desempenho, em oposição a tentativa e erro: definição do problema, método baseado em utilização, saturação e erros por recurso, método baseado em taxa, erros e duração por serviço, sinais dourados, análise de caminho crítico e de onde o tempo é gasto (em CPU × fora de CPU), drill-down, análise de carga × análise de recurso, identificação do recurso limitante e deslocamento do gargalo após cada correção, antimétodos (poste de luz, mudança aleatória, culpar outro time), experimentos controlados com uma variável por vez, e registro de hipóteses e resultados.",
+   "perguntas_chave": [
+    "Por onde começar quando o sistema está lento e não se sabe o motivo?",
+    "Que perguntas fazer a cada recurso e a cada serviço para achar o gargalo rapidamente?",
+    "Como distinguir tempo gasto processando de tempo gasto esperando?",
+    "Como confirmar que uma mudança realmente resolveu o problema, e não apenas o deslocou?",
+    "Quais antimétodos de investigação desperdiçam tempo e como evitá-los?",
+    "Quando parar de otimizar um componente porque ele deixou de ser o limitante?"
+   ],
+   "nao_cobre": [
+    "Instrumentação de logs, métricas e tracing e desenho de painéis (assunto 12)",
+    "Debugging em produção e gestão de incidentes (assunto 12)",
+    "Técnicas e ferramentas de profiling em detalhe (tópico profiling)",
+    "Diagnóstico de consultas e planos de execução (assunto 4)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Brendan Gregg — Systems Performance: Enterprise and the Cloud (2ª ed., capítulo Methodologies)",
+     "Raj Jain — The Art of Computer Systems Performance Analysis",
+     "Betsy Beyer et al. — Site Reliability Engineering (capítulo Monitoring Distributed Systems)",
+     "Eliyahu M. Goldratt — The Goal (teoria das restrições)"
+    ],
+    "artigos": [
+     "Brendan Gregg — Thinking Methodically about Performance (ACM Queue, 2012)",
+     "John Ousterhout — Always Measure One Level Deeper (Communications of the ACM, 2018)"
+    ],
+    "blogs": [
+     "Brendan Gregg — brendangregg.com",
+     "Tom Wilkie — The RED Method (blog da Grafana Labs)",
+     "Dan Luu — danluu.com"
+    ],
+    "sites": [
+     "The USE Method — brendangregg.com/usemethod.html",
+     "Google SRE Book — The Four Golden Signals"
+    ]
+   },
+   "termos_busca": [
+    "USE method utilization saturation errors",
+    "RED method rate errors duration",
+    "four golden signals",
+    "performance analysis methodology",
+    "bottleneck identification",
+    "off-CPU analysis",
+    "performance anti-methods streetlight",
+    "metodologia de análise de desempenho",
+    "método USE",
+    "método RED",
+    "identificação de gargalos",
+    "teoria das restrições software"
+   ]
+  },
+  {
+   "ordem": 5,
+   "slug": "profiling",
+   "titulo": "Profiling: onde o tempo e os recursos são gastos",
+   "escopo": "Técnicas para atribuir consumo de recursos a código: profiling por amostragem × por instrumentação e seus vieses, perfis de CPU, de tempo de relógio e de tempo fora de CPU, perfis de alocação e de memória retida, perfis de contenção de locks e de E/S, leitura de flame graphs e variações (diferencial, invertido), efeito do observador e sobrecarga, viés de ponto seguro, símbolos e pilhas incompletas, profiling contínuo em produção e comparação entre versões, profiling de requisições específicas, vazamentos de memória e crescimento de heap, e fluxo de trabalho de hipótese, perfil, mudança e nova medição.",
+   "perguntas_chave": [
+    "Qual tipo de perfil usar para cada sintoma (CPU alta, latência alta com CPU ociosa, memória crescendo)?",
+    "Como ler um flame graph e o que ele não mostra?",
+    "Quais vieses cada técnica de profiling introduz e como não ser enganado por eles?",
+    "Como rodar profiling em produção com sobrecarga aceitável e de forma contínua?",
+    "Como comparar perfis entre duas versões para explicar uma regressão?",
+    "Como encontrar vazamentos de memória e excesso de alocação?"
+   ],
+   "nao_cobre": [
+    "Tracing distribuído entre serviços (assunto 12)",
+    "Microbenchmarks e rigor estatístico (tópico benchmarking-e-medicao-de-desempenho)",
+    "Planos de execução e análise de consultas (assunto 4)",
+    "Profiling de renderização e de carregamento no cliente (assunto 19)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Brendan Gregg — Systems Performance: Enterprise and the Cloud (2ª ed.)",
+     "Brendan Gregg — BPF Performance Tools",
+     "Richard Jones, Antony Hosking, Eliot Moss — The Garbage Collection Handbook",
+     "Brian W. Kernighan, Rob Pike — The Practice of Programming (capítulo Performance)"
+    ],
+    "artigos": [
+     "Brendan Gregg — The Flame Graph (Communications of the ACM, 2016)",
+     "Gang Ren et al. — Google-Wide Profiling: A Continuous Profiling Infrastructure for Data Centers (IEEE Micro, 2010)",
+     "Todd Mytkowicz et al. — Evaluating the Accuracy of Java Profilers (PLDI 2010)",
+     "Susan L. Graham, Peter B. Kessler, Marshall K. McKusick — gprof: A Call Graph Execution Profiler (1982)"
+    ],
+    "blogs": [
+     "Brendan Gregg — brendangregg.com",
+     "Nitsan Wakart — psy-lob-saw.blogspot.com",
+     "Julia Evans — jvns.ca"
+    ],
+    "sites": [
+     "Flame Graphs — brendangregg.com/flamegraphs.html",
+     "Documentação do pprof (formato e ferramenta de perfis)",
+     "Documentação do Linux perf — perf.wiki.kernel.org"
+    ]
+   },
+   "termos_busca": [
+    "sampling vs instrumentation profiler",
+    "CPU flame graph",
+    "off-CPU flame graph",
+    "continuous profiling production",
+    "allocation profiling memory leak",
+    "lock contention profiling",
+    "safepoint bias profiler",
+    "differential flame graph",
+    "profiling de CPU",
+    "flame graph como ler",
+    "profiling contínuo em produção",
+    "profiling de memória e alocação"
+   ]
+  },
+  {
+   "ordem": 6,
+   "slug": "benchmarking-e-medicao-de-desempenho",
+   "titulo": "Benchmarking e medição rigorosa de desempenho",
+   "escopo": "Como produzir números de desempenho confiáveis e comparáveis: microbenchmarks × macrobenchmarks, armadilhas (aquecimento, eliminação de código morto, ruído do ambiente, efeitos de layout e de cache, dados irrealistas), repetição e tratamento estatístico (variância, intervalos de confiança, comparação entre distribuições), escolha de métricas e de carga representativa, controle do ambiente, benchmarks em regime aberto × fechado, reprodutibilidade e relato honesto de resultados, e leitura crítica de benchmarks de terceiros.",
+   "perguntas_chave": [
+    "Como saber se uma diferença medida é real ou ruído?",
+    "Quais armadilhas tornam um microbenchmark sem sentido?",
+    "Quantas repetições são necessárias e como reportar o resultado?",
+    "Como montar uma carga e um conjunto de dados representativos da produção?",
+    "Por que um gerador de carga em regime fechado esconde problemas de latência?",
+    "Que perguntas fazer antes de confiar em um benchmark publicado por terceiros?"
+   ],
+   "nao_cobre": [
+    "Testes de carga, estresse e resistência como prática de teste (assunto 11)",
+    "Detecção de regressão no pipeline (tópico prevencao-de-regressoes-de-desempenho)",
+    "Uso de medições para dimensionar capacidade (tópico capacity-planning)",
+    "Percentis e omissão coordenada em detalhe (tópico latencia-percentis-e-cauda)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Raj Jain — The Art of Computer Systems Performance Analysis",
+     "Brendan Gregg — Systems Performance: Enterprise and the Cloud (2ª ed., capítulo Benchmarking)",
+     "David J. Lilja — Measuring Computer Performance: A Practitioner's Guide"
+    ],
+    "artigos": [
+     "Andy Georges, Dries Buytaert, Lieven Eeckhout — Statistically Rigorous Java Performance Evaluation (OOPSLA 2007)",
+     "Todd Mytkowicz et al. — Producing Wrong Data Without Doing Anything Obviously Wrong! (ASPLOS 2009)",
+     "Tomas Kalibera, Richard Jones — Rigorous Benchmarking in Reasonable Time (ISMM 2013)",
+     "Bianca Schroeder, Adam Wierman, Mor Harchol-Balter — Open Versus Closed: A Cautionary Tale (NSDI 2006)"
+    ],
+    "blogs": [
+     "Aleksey Shipilëv — shipilev.net",
+     "Brendan Gregg — brendangregg.com (Active Benchmarking)",
+     "Daniel Lemire — lemire.me/blog"
+    ],
+    "sites": [
+     "Documentação do JMH (exemplos de armadilhas de microbenchmark)",
+     "Documentação do pacote testing do Go — benchmarks"
+    ]
+   },
+   "termos_busca": [
+    "benchmarking methodology pitfalls",
+    "microbenchmark warmup dead code elimination",
+    "statistically rigorous performance evaluation",
+    "open vs closed loop load generator",
+    "benchmark variance confidence interval",
+    "active benchmarking",
+    "benchmarking rigoroso",
+    "armadilhas de microbenchmark",
+    "medição de desempenho estatística",
+    "carga representativa benchmark"
+   ]
+  },
+  {
+   "ordem": 7,
+   "slug": "orcamento-de-latencia",
+   "titulo": "Orçamento de latência",
+   "escopo": "Como definir uma meta de latência de ponta a ponta e reparti-la entre os componentes do caminho de uma requisição: limiares de percepção humana e metas por tipo de interação, decomposição por salto (cliente, rede, borda, serviços, dados), composição em série × em paralelo e seu efeito nos percentis, reserva para variação e para cauda, orçamento por dependência e por chamada, propagação do prazo restante ao longo da cadeia como forma de respeitar o orçamento, limites de profundidade e de fan-out de chamadas, negociação de orçamento entre times, verificação contínua do orçamento contra medições, e o que fazer quando a soma não fecha (paralelizar, cachear, pré-computar, tornar assíncrono, reduzir saltos).",
+   "perguntas_chave": [
+    "Como derivar uma meta de latência a partir da experiência que o usuário precisa ter?",
+    "Como repartir a meta entre componentes sem somar médias ingenuamente?",
+    "Quanto de folga reservar para rede, cauda e variação?",
+    "Como a profundidade da cadeia de chamadas e o fan-out consomem o orçamento?",
+    "Como manter o orçamento vivo conforme o sistema evolui?",
+    "Quais alavancas de projeto usar quando o orçamento não fecha?"
+   ],
+   "nao_cobre": [
+    "Timeouts, retry e circuit breaker como mecanismos de proteção (assunto 6)",
+    "Definição formal de SLO e error budget (assunto 12)",
+    "Orçamento de desempenho de carregamento e renderização no cliente (assunto 19)",
+    "Latência entre regiões e arquitetura multi-região (assunto 6)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Betsy Beyer et al. — Site Reliability Engineering (capítulos Service Level Objectives e Addressing Cascading Failures, seção sobre deadlines)",
+     "Brendan Gregg — Systems Performance: Enterprise and the Cloud (2ª ed.)",
+     "Ilya Grigorik — High Performance Browser Networking",
+     "Sam Newman — Building Microservices (2ª ed.)"
+    ],
+    "artigos": [
+     "Jeffrey Dean, Luiz André Barroso — The Tail at Scale (Communications of the ACM, 2013)",
+     "Jakob Nielsen — Response Times: The 3 Important Limits (Nielsen Norman Group)",
+     "Robert B. Miller — Response Time in Man-Computer Conversational Transactions (1968)"
+    ],
+    "blogs": [
+     "Marc Brooker — brooker.co.za/blog",
+     "AWS Builders' Library — Timeouts, retries, and backoff with jitter",
+     "Netflix Technology Blog"
+    ],
+    "sites": [
+     "Documentação do gRPC — Deadlines",
+     "web.dev — modelo RAIL de desempenho percebido"
+    ]
+   },
+   "termos_busca": [
+    "latency budget",
+    "end-to-end latency budget allocation",
+    "deadline propagation",
+    "response time limits human perception",
+    "latency budget microservices call chain",
+    "orçamento de latência",
+    "meta de latência ponta a ponta",
+    "propagação de prazo entre serviços",
+    "limiares de percepção tempo de resposta"
+   ]
+  },
+  {
+   "ordem": 8,
+   "slug": "eficiencia-de-processamento-e-memoria",
+   "titulo": "Eficiência de processamento e memória no processo",
+   "escopo": "Técnicas para reduzir o custo de CPU e memória de uma instância, sempre guiadas por medição: complexidade algorítmica e escolha de estruturas de dados na prática, localidade e simpatia mecânica (caches de processador, layout de dados), redução de alocações e pressão sobre o coletor de lixo, comportamento e ajuste conceitual de coleta de lixo (vazão × pausa), reutilização de objetos e buffers e seus riscos, custo de serialização e de cópia de dados, processamento em fluxo × carregamento integral em memória, avaliação preguiçosa e memoização local, compilação e aquecimento em tempo de execução, e limites de recursos impostos pelo ambiente e seus efeitos (estrangulamento de CPU, limite de memória).",
+   "perguntas_chave": [
+    "Quando a escolha de algoritmo ou estrutura de dados domina o desempenho e quando não importa?",
+    "Como alocação e coleta de lixo afetam latência e vazão, e o que fazer a respeito?",
+    "Por que localidade de dados importa mais que contagem de instruções em hardware moderno?",
+    "Quando processar em fluxo em vez de carregar tudo em memória?",
+    "Como limites de CPU e memória do ambiente de execução distorcem o desempenho observado?",
+    "Quais otimizações de baixo nível costumam não compensar em sistemas de negócio?"
+   ],
+   "nao_cobre": [
+    "Modelos de concorrência, E/S não bloqueante e dimensionamento de pools de threads (assunto 15)",
+    "Otimização de consultas, N+1 e pool de conexões (assunto 4)",
+    "Desempenho de renderização no cliente (assunto 19)",
+    "Escolha de modelo de computação e configuração de runtime (assunto 26)",
+    "Custos de rede e de comunicação (tópico desempenho-de-rede-e-comunicacao)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Jon Bentley — Programming Pearls",
+     "Jon Bentley — Writing Efficient Programs",
+     "Richard Jones, Antony Hosking, Eliot Moss — The Garbage Collection Handbook",
+     "Brendan Gregg — Systems Performance: Enterprise and the Cloud (2ª ed., capítulos CPUs e Memory)",
+     "Randal E. Bryant, David R. O'Hallaron — Computer Systems: A Programmer's Perspective"
+    ],
+    "artigos": [
+     "Ulrich Drepper — What Every Programmer Should Know About Memory (2007)",
+     "Donald Knuth — Structured Programming with go to Statements (1974)"
+    ],
+    "blogs": [
+     "Martin Thompson — Mechanical Sympathy (mechanical-sympathy.blogspot.com)",
+     "Daniel Lemire — lemire.me/blog",
+     "Aleksey Shipilëv — shipilev.net"
+    ],
+    "sites": [
+     "Abseil Performance Hints / Fast Tips (abseil.io/fast)",
+     "Agner Fog — Software optimization resources (agner.org/optimize)"
+    ]
+   },
+   "termos_busca": [
+    "mechanical sympathy",
+    "reduce allocations garbage collection pressure",
+    "GC throughput vs pause time",
+    "data locality cache friendly",
+    "serialization overhead performance",
+    "CPU throttling container latency",
+    "streaming vs buffering memory",
+    "eficiência de CPU e memória",
+    "pressão de coleta de lixo",
+    "localidade de dados cache do processador",
+    "redução de alocações"
+   ]
+  },
+  {
+   "ordem": 9,
+   "slug": "desempenho-de-rede-e-comunicacao",
+   "titulo": "Desempenho de rede e de comunicação entre componentes",
+   "escopo": "Como a comunicação determina latência e vazão: custo de ida e volta e de estabelecimento de conexão, reutilização de conexões e multiplexação, bloqueio de cabeça de fila, interfaces tagarelas × granulares e redução de idas e voltas, agrupamento de chamadas em lote e pipelining, paralelização de chamadas independentes, tamanho de payload, compressão e seu trade-off com CPU, formatos binários × textuais do ponto de vista de custo, streaming de respostas, proximidade entre componentes que conversam muito, efeitos de janelas de congestionamento e de buffers, e amplificação de carga interna por fan-out.",
+   "perguntas_chave": [
+    "Como reduzir o número de idas e voltas em uma operação sem acoplar demais as interfaces?",
+    "Quando agrupar chamadas em lote ajuda e quando piora a latência individual?",
+    "Quanto custa abrir uma conexão e como garantir que conexões sejam reutilizadas?",
+    "Quando comprimir payloads compensa o custo de CPU?",
+    "Como o fan-out interno multiplica carga e latência, e como limitá-lo?",
+    "Como a distância de rede entre componentes deve influenciar onde cada um é implantado?"
+   ],
+   "nao_cobre": [
+    "Fundamentos de DNS, TLS, proxies e service discovery (assunto 26)",
+    "Desenho de contrato de API, paginação e versionamento (assunto 9)",
+    "Pool de conexões com o banco (assunto 4)",
+    "Distribuição por borda e CDN (tópico cdn)",
+    "Carregamento de recursos no navegador e em clientes móveis (assunto 19)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Ilya Grigorik — High Performance Browser Networking",
+     "Brendan Gregg — Systems Performance: Enterprise and the Cloud (2ª ed., capítulo Network)",
+     "Martin Kleppmann — Designing Data-Intensive Applications (capítulo 4: Encoding and Evolution)",
+     "Sam Newman — Building Microservices (2ª ed.)"
+    ],
+    "artigos": [
+     "RFC 9113 — HTTP/2",
+     "RFC 9000 — QUIC: A UDP-Based Multiplexed and Secure Transport",
+     "Peter Deutsch — The Eight Fallacies of Distributed Computing"
+    ],
+    "blogs": [
+     "Cloudflare Blog",
+     "Marc Brooker — brooker.co.za/blog",
+     "Netflix Technology Blog"
+    ],
+    "sites": [
+     "hpbn.co — High Performance Browser Networking (versão online)",
+     "MDN Web Docs — HTTP (conexões, compressão)"
+    ]
+   },
+   "termos_busca": [
+    "chatty API round trips performance",
+    "connection reuse keep-alive multiplexing",
+    "head-of-line blocking",
+    "request batching pipelining",
+    "payload compression trade-off CPU",
+    "fan-out amplification microservices",
+    "desempenho de rede entre serviços",
+    "interface tagarela idas e voltas",
+    "reutilização de conexões",
+    "compressão de payload",
+    "chamadas em lote"
+   ]
+  },
+  {
+   "ordem": 10,
+   "slug": "reducao-de-trabalho-no-caminho-da-requisicao",
+   "titulo": "Redução de trabalho no caminho da requisição",
+   "escopo": "Padrões de projeto que tornam uma operação rápida fazendo menos trabalho na hora do pedido: pré-computação e materialização de resultados, mover trabalho para fora do caminho síncrono, resposta antecipada com conclusão posterior, carregamento sob demanda e limitação do volume retornado, resultados aproximados ou amostrados quando aceitáveis, estruturas probabilísticas para evitar trabalho inútil, coalescência de requisições idênticas, caminho rápido para o caso comum, limitação de trabalho por requisição, e critérios para decidir entre calcular na escrita ou na leitura.",
+   "perguntas_chave": [
+    "Que trabalho pode ser feito antes do pedido, depois dele, ou nunca?",
+    "Quando vale calcular na escrita para baratear a leitura, e qual o custo em frescor e complexidade?",
+    "Como responder rápido ao usuário quando a operação completa é lenta?",
+    "Quando resultados aproximados são aceitáveis e como comunicá-los?",
+    "Como impor um teto de trabalho por requisição para proteger a latência dos demais?",
+    "Como identificar e otimizar o caminho do caso comum?"
+   ],
+   "nao_cobre": [
+    "Filas, jobs em background e agendamento como mecanismo (assunto 8)",
+    "CQRS e modelos de leitura como estilo arquitetural (assunto 2)",
+    "Views materializadas, desnormalização e paginação no banco (assunto 4)",
+    "Cache em todas as suas formas (tópicos de cache deste assunto)",
+    "Degradação graciosa sob falha (assunto 6)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Martin Kleppmann — Designing Data-Intensive Applications (capítulos 1 e 11)",
+     "Jon Bentley — Writing Efficient Programs",
+     "Martin L. Abbott, Michael T. Fisher — Scalability Rules",
+     "Michael T. Nygard — Release It! (2ª ed.)"
+    ],
+    "artigos": [
+     "Butler W. Lampson — Hints for Computer System Design (1983)",
+     "Burton H. Bloom — Space/Time Trade-offs in Hash Coding with Allowable Errors (1970)",
+     "Jeffrey Dean, Luiz André Barroso — The Tail at Scale (Communications of the ACM, 2013)"
+    ],
+    "blogs": [
+     "High Scalability — highscalability.com",
+     "Marc Brooker — brooker.co.za/blog",
+     "Netflix Technology Blog"
+    ],
+    "sites": [
+     "Microsoft Azure Architecture Center — Performance antipatterns e cloud design patterns",
+     "AWS Builders' Library"
+    ]
+   },
+   "termos_busca": [
+    "precomputation materialization read path",
+    "move work off the request path",
+    "compute on write vs compute on read",
+    "fan-out on write vs fan-out on read",
+    "approximate results probabilistic data structures",
+    "request coalescing",
+    "fast path common case",
+    "pré-computação de resultados",
+    "calcular na escrita ou na leitura",
+    "redução de trabalho por requisição",
+    "resposta antecipada processamento posterior"
+   ]
+  },
+  {
+   "ordem": 11,
+   "slug": "escala-vertical-e-horizontal",
+   "titulo": "Escala vertical e horizontal e dimensões de escalabilidade",
+   "escopo": "Estratégias fundamentais para aumentar capacidade: escala vertical (limites físicos, retornos decrescentes, simplicidade, janela de indisponibilidade) × escala horizontal (replicação de instâncias, custo de coordenação, pré-requisitos), cubo de escala (clonar, dividir por função, dividir por dados), arquitetura sem compartilhamento × com recurso compartilhado, escalar leitura × escalar escrita, escalar computação × escalar estado, unidade de escala e células como unidade de crescimento, limites que aparecem ao escalar para fora (dependências compartilhadas, limites de conexões, coordenação), e critérios e ordem de adoção: quando a escala vertical basta e quando deixa de bastar.",
+   "perguntas_chave": [
+    "Quando escalar para cima é a decisão correta e por quanto tempo ela se sustenta?",
+    "Que propriedades o sistema precisa ter antes de poder escalar horizontalmente?",
+    "Quais eixos de divisão existem além de clonar instâncias e quando cada um se aplica?",
+    "Por que a camada com estado é a parte difícil e como ela limita o resto?",
+    "Que recurso compartilhado costuma virar o próximo limite depois de escalar a computação?",
+    "Como definir uma unidade de escala replicável para crescer de forma previsível?"
+   ],
+   "nao_cobre": [
+    "Sharding, particionamento e réplicas de leitura do banco (assunto 4)",
+    "Decomposição em serviços como estilo arquitetural e arquitetura baseada em espaço (assunto 2)",
+    "Isolamento de falhas por célula, bulkhead e multi-região (assunto 6)",
+    "Automação do ajuste de capacidade (tópico elasticidade-e-autoscaling)",
+    "Trade-off de custo entre as estratégias (assunto 20)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Martin L. Abbott, Michael T. Fisher — The Art of Scalability",
+     "Martin L. Abbott, Michael T. Fisher — Scalability Rules",
+     "Martin Kleppmann — Designing Data-Intensive Applications",
+     "Cal Henderson — Building Scalable Web Sites",
+     "Michael T. Nygard — Release It! (2ª ed.)"
+    ],
+    "artigos": [
+     "Michael Stonebraker — The Case for Shared Nothing (1986)",
+     "Frank McSherry, Michael Isard, Derek G. Murray — Scalability! But at what COST? (HotOS 2015)",
+     "Neil J. Gunther — A General Theory of Computational Scalability Based on Rational Functions"
+    ],
+    "blogs": [
+     "High Scalability — highscalability.com",
+     "AKF Partners Blog (cubo de escala)",
+     "Werner Vogels — All Things Distributed"
+    ],
+    "sites": [
+     "AWS Well-Architected Framework — Performance Efficiency e Reliability Pillars",
+     "Microsoft Azure Architecture Center"
+    ]
+   },
+   "termos_busca": [
+    "vertical vs horizontal scaling",
+    "scale up vs scale out",
+    "AKF scale cube",
+    "shared nothing architecture",
+    "scaling reads vs writes",
+    "cell-based architecture scale unit",
+    "escala vertical e horizontal",
+    "cubo de escala",
+    "arquitetura sem compartilhamento",
+    "unidade de escala",
+    "quando escalar horizontalmente"
+   ]
+  },
+  {
+   "ordem": 12,
+   "slug": "servicos-stateless-e-externalizacao-de-estado",
+   "titulo": "Serviços stateless e externalização de estado",
+   "escopo": "Como projetar instâncias intercambiáveis e descartáveis: o que conta como estado (sessão, cache local, arquivos em disco, conexões, tarefas em andamento, agendamentos em memória), estratégias para estado de sessão (no cliente, em armazenamento compartilhado, afinidade de sessão) e seus trade-offs, tokens autocontidos × sessão no servidor do ponto de vista de escala, uploads e arquivos temporários, conexões de longa duração e estado de conexão, estado que não pode ser externalizado e serviços inerentemente com estado, efeitos de afinidade sobre balanceamento e implantação, estado local como otimização descartável, e verificação de que qualquer instância pode atender qualquer requisição.",
+   "perguntas_chave": [
+    "Que tipos de estado escondido impedem um serviço de escalar horizontalmente?",
+    "Onde colocar o estado de sessão e qual o custo de cada opção?",
+    "Quando a afinidade de sessão é aceitável e quais problemas ela traz?",
+    "Como tratar conexões de longa duração e serviços que precisam manter estado em memória?",
+    "Como distinguir estado local descartável de estado local que causa incorreção?",
+    "Como testar que as instâncias são realmente intercambiáveis?"
+   ],
+   "nao_cobre": [
+    "Mecanismos de autenticação, sessão e tokens do ponto de vista de segurança (assunto 29)",
+    "Princípios 12-factor e ciclo de vida do processo, incluindo desligamento gracioso (assunto 26)",
+    "Algoritmos de balanceamento e afinidade em detalhe (tópico balanceamento-de-carga)",
+    "Estado e sincronização no cliente (assuntos 19 e 7)",
+    "Concorrência e máquinas de estado na aplicação (assunto 15)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Michael T. Nygard — Release It! (2ª ed.)",
+     "Martin L. Abbott, Michael T. Fisher — Scalability Rules",
+     "Sam Newman — Building Microservices (2ª ed.)",
+     "Kevin Hoffman — Beyond the Twelve-Factor App",
+     "Brendan Burns — Designing Distributed Systems"
+    ],
+    "artigos": [
+     "Roy T. Fielding — Architectural Styles and the Design of Network-based Software Architectures (tese, restrição stateless)",
+     "Pat Helland — Life beyond Distributed Transactions: an Apostate's Opinion (2007)"
+    ],
+    "blogs": [
+     "Martin Fowler — martinfowler.com",
+     "High Scalability — highscalability.com",
+     "Netflix Technology Blog"
+    ],
+    "sites": [
+     "The Twelve-Factor App — 12factor.net (fator Processes)",
+     "Microsoft Azure Architecture Center",
+     "AWS Well-Architected Framework"
+    ]
+   },
+   "termos_busca": [
+    "stateless services design",
+    "externalize session state",
+    "sticky sessions trade-offs",
+    "session affinity scaling problems",
+    "shared nothing application tier",
+    "stateful vs stateless service scaling",
+    "serviços stateless",
+    "externalização de estado de sessão",
+    "afinidade de sessão",
+    "instâncias intercambiáveis",
+    "serviço sem estado escalabilidade"
+   ]
+  },
+  {
+   "ordem": 13,
+   "slug": "balanceamento-de-carga",
+   "titulo": "Balanceamento de carga",
+   "escopo": "Distribuição de requisições entre instâncias: camadas de atuação (rede/transporte × aplicação), topologias (balanceador dedicado, no cliente, por proxy lateral, global × local), algoritmos (rodízio simples e ponderado, menos conexões, menor latência, escolha entre duas aleatórias, por hash), balanceamento por requisição × por conexão e o problema de conexões longas e multiplexadas, uso de sinais de saúde e de carga na decisão, ejeção de instâncias anômalas, início gradual de instâncias novas, drenagem de conexões, subconjuntos de backends, distribuição entre zonas e por localidade, balanceamento global por resolução de nomes e por endereço compartilhado, o próprio balanceador como gargalo e ponto de falha, e modos de falha típicos (efeito manada, desequilíbrio, instância que falha rápido atraindo tráfego).",
+   "perguntas_chave": [
+    "Em que camada balancear e que capacidades se ganha ou perde em cada uma?",
+    "Qual algoritmo escolher para cargas homogêneas, heterogêneas e com conexões longas?",
+    "Por que escolher entre duas opções aleatórias funciona tão bem?",
+    "Como evitar que uma instância que falha rápido atraia todo o tráfego?",
+    "Como introduzir e retirar instâncias sem picos de erro ou de latência?",
+    "Como distribuir tráfego entre zonas e regiões respeitando localidade e capacidade?",
+    "Como impedir que o próprio balanceador vire gargalo ou ponto único de falha?"
+   ],
+   "nao_cobre": [
+    "Proxies, service discovery, DNS e TLS como infraestrutura; gateway de API e malha de serviços (assunto 26)",
+    "Definição de verificações de saúde e prontidão do processo (assunto 26)",
+    "Failover, arquitetura multi-região e roteamento geográfico por resiliência (assunto 6)",
+    "Load shedding e rate limiting (assunto 6)",
+    "Roteamento de leituras para réplicas de banco (assunto 4)",
+    "Hash consistente em detalhe (tópico hash-consistente-e-distribuicao-de-chaves)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Betsy Beyer et al. — Site Reliability Engineering (capítulos Load Balancing at the Frontend e Load Balancing in the Datacenter)",
+     "Betsy Beyer et al. — The Site Reliability Workbook (capítulo Managing Load)",
+     "Michael T. Nygard — Release It! (2ª ed.)",
+     "Brendan Burns — Designing Distributed Systems"
+    ],
+    "artigos": [
+     "Michael Mitzenmacher — The Power of Two Choices in Randomized Load Balancing (2001)",
+     "Daniel E. Eisenbud et al. — Maglev: A Fast and Reliable Software Network Load Balancer (NSDI 2016)",
+     "Parveen Patel et al. — Ananta: Cloud Scale Load Balancing (SIGCOMM 2013)"
+    ],
+    "blogs": [
+     "Matt Klein — Introduction to modern network load balancing and proxying",
+     "Blog do HAProxy (comparações de algoritmos de balanceamento)",
+     "Marc Brooker — brooker.co.za/blog",
+     "Netflix Technology Blog — Rethinking Netflix's Edge Load Balancing"
+    ],
+    "sites": [
+     "Documentação do Envoy — Load balancing",
+     "Documentação do NGINX — HTTP Load Balancing",
+     "AWS Builders' Library"
+    ]
+   },
+   "termos_busca": [
+    "load balancing algorithms",
+    "layer 4 vs layer 7 load balancing",
+    "power of two choices",
+    "least connections vs round robin",
+    "client-side load balancing",
+    "outlier detection slow start connection draining",
+    "load balancing long-lived connections",
+    "global server load balancing anycast",
+    "balanceamento de carga algoritmos",
+    "balanceamento camada 4 e camada 7",
+    "drenagem de conexões",
+    "balanceamento no cliente"
+   ]
+  },
+  {
+   "ordem": 14,
+   "slug": "hash-consistente-e-distribuicao-de-chaves",
+   "titulo": "Hash consistente e distribuição de chaves entre nós",
+   "escopo": "Técnicas para mapear chaves ou requisições a nós de forma estável quando o conjunto de nós muda: hash por módulo e seu problema de remapeamento, hash consistente em anel, nós virtuais, hash por encontro (rendezvous), hash por salto, tabelas de consulta estáveis, hash consistente com carga limitada, pesos e nós heterogêneos, desequilíbrio e chaves quentes, redistribuição mínima ao adicionar ou remover nós, e aplicações em balanceamento com afinidade, particionamento de cache distribuído e roteamento de requisições a nós com estado.",
+   "perguntas_chave": [
+    "Por que hash por módulo falha quando o número de nós muda?",
+    "Quais variantes de hash consistente existem e em que diferem em equilíbrio, memória e custo de consulta?",
+    "Como nós virtuais e carga limitada melhoram a uniformidade?",
+    "Como lidar com chaves quentes que nenhuma função de hash resolve?",
+    "Quanto de dados ou de cache é remapeado ao adicionar ou remover um nó?",
+    "Quando preferir uma tabela de roteamento explícita a uma função de hash?"
+   ],
+   "nao_cobre": [
+    "Sharding de banco de dados, escolha de chave de partição e rebalanceamento de dados (assunto 4)",
+    "Replicação, quóruns e consistência entre nós (assunto 7)",
+    "Particionamento de tópicos e ordenação em mensageria (assunto 8)",
+    "Isolamento por tenant (assunto 22)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Martin Kleppmann — Designing Data-Intensive Applications (capítulo 6: Partitioning)",
+     "Alex Petrov — Database Internals (parte de sistemas distribuídos)",
+     "Alex Xu — System Design Interview: An Insider's Guide (capítulo Design Consistent Hashing)"
+    ],
+    "artigos": [
+     "David Karger et al. — Consistent Hashing and Random Trees: Distributed Caching Protocols for Relieving Hot Spots on the World Wide Web (STOC 1997)",
+     "David G. Thaler, Chinya V. Ravishankar — Using Name-Based Mappings to Increase Hit Rates (1998)",
+     "John Lamping, Eric Veach — A Fast, Minimal Memory, Consistent Hash Algorithm (2014)",
+     "Vahab Mirrokni, Mikkel Thorup, Morteza Zadimoghaddam — Consistent Hashing with Bounded Loads (2016)",
+     "Giuseppe DeCandia et al. — Dynamo: Amazon's Highly Available Key-value Store (SOSP 2007)",
+     "Daniel E. Eisenbud et al. — Maglev: A Fast and Reliable Software Network Load Balancer (NSDI 2016)"
+    ],
+    "blogs": [
+     "Damian Gryski — Consistent Hashing: Algorithmic Tradeoffs",
+     "Google Research Blog — Consistent Hashing with Bounded Loads",
+     "Blog de engenharia do Vimeo — Improving load balancing with a new consistent-hashing algorithm"
+    ],
+    "sites": [
+     "Documentação do Envoy — ring hash e Maglev load balancers"
+    ]
+   },
+   "termos_busca": [
+    "consistent hashing",
+    "rendezvous hashing highest random weight",
+    "jump consistent hash",
+    "consistent hashing with bounded loads",
+    "virtual nodes hash ring",
+    "hot key problem",
+    "hash consistente",
+    "nós virtuais anel de hash",
+    "hash rendezvous",
+    "distribuição de chaves entre nós",
+    "chave quente"
+   ]
+  },
+  {
+   "ordem": 15,
+   "slug": "fundamentos-e-camadas-de-cache",
+   "titulo": "Cache: fundamentos, camadas e decisão de uso",
+   "escopo": "Base conceitual de cache e mapa das camadas: por que cache funciona (localidade, distribuições de acesso concentradas), taxa de acerto e seu efeito não linear na latência e na carga da origem, custo de um erro, o que vale e o que não vale cachear, granularidade do item cacheado, projeto de chaves, camadas possíveis (cliente, borda, proxy reverso, em processo, distribuído, resultado de consulta, cache do próprio armazenamento) e como se combinam, cache como otimização × cache como dependência de que o sistema passa a precisar para funcionar, riscos (dados obsoletos, vazamento de dados entre usuários por chave mal projetada, mascaramento de problema de origem), e métricas para avaliar se um cache está ajudando.",
+   "perguntas_chave": [
+    "Quando adicionar um cache é a resposta certa e quando esconde um problema que deveria ser resolvido na origem?",
+    "Em qual camada cachear cada tipo de dado?",
+    "Como a taxa de acerto se traduz em latência e em carga na origem?",
+    "Como projetar chaves de cache que não misturem dados de usuários ou contextos distintos?",
+    "O que acontece com o sistema se o cache ficar vazio ou indisponível, e ele aguenta?",
+    "Que métricas mostram se um cache vale o custo de complexidade?"
+   ],
+   "nao_cobre": [
+    "Padrões de leitura e escrita (tópico padroes-de-leitura-e-escrita-em-cache)",
+    "Invalidação e consistência (tópico invalidacao-e-consistencia-de-cache)",
+    "Semântica de cache HTTP (tópico cache-http)",
+    "Cache de planos, buffers e views materializadas do banco (assunto 4)",
+    "Cache de recursos e de dados no cliente como gerência de estado (assunto 19)",
+    "Custo financeiro do cache (assunto 20)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Martin Kleppmann — Designing Data-Intensive Applications",
+     "Martin L. Abbott, Michael T. Fisher — Scalability Rules (regras de cache)",
+     "Michael T. Nygard — Release It! (2ª ed.)",
+     "Alex Xu — System Design Interview: An Insider's Guide"
+    ],
+    "artigos": [
+     "Rajesh Nishtala et al. — Scaling Memcache at Facebook (NSDI 2013)",
+     "Lee Breslau et al. — Web Caching and Zipf-like Distributions: Evidence and Implications (INFOCOM 1999)",
+     "Berk Atikoglu et al. — Workload Analysis of a Large-Scale Key-Value Store (SIGMETRICS 2012)"
+    ],
+    "blogs": [
+     "AWS Builders' Library — Caching challenges and strategies",
+     "Marc Brooker — brooker.co.za/blog",
+     "Martin Fowler — martinfowler.com (TwoHardThings)",
+     "Netflix Technology Blog"
+    ],
+    "sites": [
+     "Microsoft Azure Architecture Center — Caching guidance",
+     "AWS — Caching Best Practices",
+     "Documentação do Redis e do Memcached (conceitos gerais de uso como cache)"
+    ]
+   },
+   "termos_busca": [
+    "caching fundamentals when to cache",
+    "cache hit ratio impact latency",
+    "cache layers client edge application distributed",
+    "cache key design",
+    "caching challenges and strategies",
+    "Zipf distribution cache",
+    "fundamentos de cache",
+    "camadas de cache",
+    "taxa de acerto de cache",
+    "quando usar cache",
+    "projeto de chaves de cache"
+   ]
+  },
+  {
+   "ordem": 16,
+   "slug": "padroes-de-leitura-e-escrita-em-cache",
+   "titulo": "Padrões de leitura e escrita em cache",
+   "escopo": "Formas de integrar cache e fonte de verdade: cache-aside (carregamento sob demanda), read-through, write-through, write-behind (escrita atrasada), write-around, refresh-ahead (renovação antecipada), cache de resultados completos × de entidades × de fragmentos, memoização de chamadas, cache em processo × remoto × em dois níveis, quem é responsável por popular e por atualizar, comportamento de cada padrão em falha do cache ou da origem, risco de perda de dados em escrita atrasada, e critérios de escolha por perfil de leitura e escrita e por tolerância a dados obsoletos.",
+   "perguntas_chave": [
+    "Quais são os padrões de integração de cache e quem carrega e atualiza os dados em cada um?",
+    "Qual padrão usar para cargas dominadas por leitura, por escrita ou mistas?",
+    "O que cada padrão garante sobre frescor e o que acontece quando cache ou origem falham?",
+    "Quando vale combinar cache em processo com cache remoto?",
+    "Quais riscos a escrita atrasada introduz e como mitigá-los?",
+    "Cachear a entidade, o resultado da consulta ou a resposta inteira?"
+   ],
+   "nao_cobre": [
+    "Estratégias de invalidação e condições de corrida (tópico invalidacao-e-consistencia-de-cache)",
+    "Stampede e demais modos de falha (tópico stampede-e-modos-de-falha-de-cache)",
+    "Cache de segundo nível de ORM e acesso a dados (assunto 4)",
+    "Outbox e consistência entre armazenamentos (assunto 7)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Martin Kleppmann — Designing Data-Intensive Applications",
+     "Alex Xu — System Design Interview: An Insider's Guide",
+     "Martin L. Abbott, Michael T. Fisher — Scalability Rules"
+    ],
+    "artigos": [
+     "Rajesh Nishtala et al. — Scaling Memcache at Facebook (NSDI 2013)",
+     "Nathan Bronson et al. — TAO: Facebook's Distributed Data Store for the Social Graph (USENIX ATC 2013)"
+    ],
+    "blogs": [
+     "AWS Builders' Library — Caching challenges and strategies",
+     "AWS Database Blog — Database Caching Strategies Using Redis (whitepaper)",
+     "Netflix Technology Blog (EVCache)"
+    ],
+    "sites": [
+     "Microsoft Azure Architecture Center — Cache-Aside pattern",
+     "Documentação do Hazelcast e do Ehcache (read-through, write-through, write-behind)"
+    ]
+   },
+   "termos_busca": [
+    "cache-aside pattern",
+    "read-through write-through write-behind",
+    "refresh-ahead caching",
+    "write-around cache",
+    "two-level cache local and remote",
+    "near cache",
+    "padrões de cache",
+    "cache-aside",
+    "escrita atrasada write-behind",
+    "cache em dois níveis",
+    "estratégias de leitura e escrita em cache"
+   ]
+  },
+  {
+   "ordem": 17,
+   "slug": "invalidacao-e-consistencia-de-cache",
+   "titulo": "Invalidação e consistência de cache",
+   "escopo": "Como manter o cache suficientemente correto: expiração por tempo e escolha de TTL, invalidação explícita na escrita, invalidação orientada a eventos e por captura de mudanças, chaves versionadas e por geração, invalidação por etiqueta ou dependência, apagar × atualizar a entrada, condições de corrida entre leitura e escrita concorrentes (valor antigo regravado após invalidação) e técnicas para evitá-las (concessões, versões, comparação antes de gravar, apagar com atraso), invalidação em múltiplas camadas e múltiplas regiões, cache negativo, modelo de obsolescência limitada e leitura das próprias escritas com cache, e como explicitar para o negócio o grau de dado obsoleto aceito.",
+   "perguntas_chave": [
+    "Como escolher entre expiração por tempo, invalidação explícita e chaves versionadas?",
+    "Que condições de corrida deixam dado antigo preso no cache e como eliminá-las?",
+    "Por que apagar a entrada costuma ser mais seguro que atualizá-la?",
+    "Como invalidar de forma coordenada um dado que está em várias camadas de cache?",
+    "Como garantir que o usuário veja a própria escrita quando há cache no caminho?",
+    "Como definir e documentar a obsolescência máxima aceitável por tipo de dado?"
+   ],
+   "nao_cobre": [
+    "Modelos de consistência em sistemas distribuídos e garantias de sessão como teoria (assunto 7)",
+    "Mecanismo de captura de mudanças do banco (assunto 4)",
+    "Transporte de eventos de invalidação (assunto 8)",
+    "Validação condicional e diretivas de cache HTTP (tópico cache-http)",
+    "Purga em CDN (tópico cdn)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Martin Kleppmann — Designing Data-Intensive Applications (capítulos 5, 11 e 12)",
+     "Alex Petrov — Database Internals"
+    ],
+    "artigos": [
+     "Rajesh Nishtala et al. — Scaling Memcache at Facebook (NSDI 2013) — leases e invalidação",
+     "Nathan Bronson et al. — TAO: Facebook's Distributed Data Store for the Social Graph (USENIX ATC 2013)",
+     "Cary G. Gray, David R. Cheriton — Leases: An Efficient Fault-Tolerant Mechanism for Distributed File Cache Consistency (SOSP 1989)"
+    ],
+    "blogs": [
+     "Engineering at Meta — Cache made consistent",
+     "Martin Fowler — martinfowler.com (TwoHardThings)",
+     "AWS Builders' Library — Caching challenges and strategies",
+     "Blog de engenharia do Uber — CacheFront (cache integrado com invalidação por CDC)"
+    ],
+    "sites": [
+     "Microsoft Azure Architecture Center — Caching guidance",
+     "Documentação do Redis — client-side caching e invalidação"
+    ]
+   },
+   "termos_busca": [
+    "cache invalidation strategies",
+    "cache consistency race condition stale set",
+    "TTL selection cache",
+    "versioned cache keys",
+    "event-driven cache invalidation CDC",
+    "memcache leases",
+    "negative caching",
+    "read your writes with cache",
+    "invalidação de cache",
+    "consistência de cache",
+    "condição de corrida em cache",
+    "chaves versionadas",
+    "cache negativo"
+   ]
+  },
+  {
+   "ordem": 18,
+   "slug": "stampede-e-modos-de-falha-de-cache",
+   "titulo": "Stampede e modos de falha de cache",
+   "escopo": "Falhas provocadas ou amplificadas por cache e suas defesas: stampede (efeito manada, dogpile) na expiração ou em cache frio, coalescência de requisições e voo único, trava de recomputação, expiração antecipada probabilística, servir dado obsoleto enquanto revalida, renovação em segundo plano, variação aleatória de TTL contra expiração sincronizada, avalanche por queda ou reinício do cache, penetração por chaves inexistentes e sua contenção, chaves quentes e itens grandes, aquecimento de cache antes de receber tráfego, partida a frio após implantação ou falha, comportamento da origem quando o cache some, e dimensionamento da origem para sobreviver sem cache.",
+   "perguntas_chave": [
+    "O que causa um stampede e quais defesas existem em cada camada?",
+    "Como funciona a expiração antecipada probabilística e quando preferi-la a travas?",
+    "Como evitar que muitas chaves expirem ao mesmo tempo?",
+    "O que acontece com a origem quando o cache reinicia vazio, e como se preparar?",
+    "Como proteger a origem contra consultas repetidas por chaves que não existem?",
+    "Como detectar e tratar chaves quentes?",
+    "Como aquecer um cache de forma segura antes de expô-lo ao tráfego?"
+   ],
+   "nao_cobre": [
+    "Load shedding, circuit breaker e degradação graciosa como mecanismos gerais (assunto 6)",
+    "Falhas metaestáveis e cascata em geral (assunto 6)",
+    "Locks distribuídos e leases como primitiva (assunto 15)",
+    "Ataques de negação de serviço e defesa de segurança (assunto 10)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Michael T. Nygard — Release It! (2ª ed., antipadrão Dogpile)",
+     "Betsy Beyer et al. — Site Reliability Engineering (capítulo Addressing Cascading Failures)",
+     "Alex Xu — System Design Interview: An Insider's Guide"
+    ],
+    "artigos": [
+     "Andrea Vattani, Flavio Chierichetti, Keegan Lowenstein — Optimal Probabilistic Cache Stampede Prevention (VLDB 2015)",
+     "Rajesh Nishtala et al. — Scaling Memcache at Facebook (NSDI 2013)",
+     "RFC 5861 — HTTP Cache-Control Extensions for Stale Content",
+     "Nathan Bronson et al. — Metastable Failures in Distributed Systems (HotOS 2021)"
+    ],
+    "blogs": [
+     "AWS Builders' Library — Caching challenges and strategies",
+     "Marc Brooker — brooker.co.za/blog (caches e modos de falha)",
+     "Cloudflare Blog — Sometimes I cache: implementing lock-free probabilistic caching",
+     "Blog de engenharia do Instagram — Thundering Herds & Promises"
+    ],
+    "sites": [
+     "Documentação do pacote singleflight (golang.org/x/sync/singleflight)",
+     "Microsoft Azure Architecture Center — Caching guidance"
+    ]
+   },
+   "termos_busca": [
+    "cache stampede prevention",
+    "thundering herd dogpile effect",
+    "probabilistic early expiration XFetch",
+    "singleflight request coalescing",
+    "stale-while-revalidate",
+    "cache penetration cache avalanche cache breakdown",
+    "cache warming cold start",
+    "hot key cache",
+    "stampede de cache",
+    "efeito manada cache",
+    "expiração antecipada probabilística",
+    "aquecimento de cache",
+    "penetração e avalanche de cache"
+   ]
+  },
+  {
+   "ordem": 19,
+   "slug": "politicas-de-evicao-e-dimensionamento-de-cache",
+   "titulo": "Políticas de evicção e dimensionamento de cache",
+   "escopo": "Como um cache decide o que manter e que tamanho precisa ter: políticas de substituição (menos recentemente usado, menos frequentemente usado, fila simples, relógio, adaptativas, por frequência com janela), política de admissão × política de evicção, evicção aproximada por amostragem, evicção × expiração, conjunto de trabalho e curva de taxa de acerto por tamanho, estimativa de memória por item e sobrecarga de metadados, itens de tamanhos muito diferentes, fragmentação, limites por custo em vez de por contagem, cache local e sua pressão sobre o coletor de lixo, e medição para ajustar tamanho e política à carga real.",
+   "perguntas_chave": [
+    "Qual política de evicção se ajusta a cada padrão de acesso?",
+    "Por que controlar a admissão pode importar mais que a evicção?",
+    "Como estimar o tamanho necessário de um cache para atingir uma taxa de acerto alvo?",
+    "O que acontece quando o cache fica pequeno demais para o conjunto de trabalho?",
+    "Como itens grandes e de tamanhos variados distorcem o comportamento do cache?",
+    "Como medir se a política e o tamanho atuais são adequados?"
+   ],
+   "nao_cobre": [
+    "Buffer pool e cache de páginas do banco (assunto 4)",
+    "Topologia e particionamento do cache distribuído (tópico cache-distribuido)",
+    "Custo financeiro de memória (assunto 20)",
+    "Gerência de memória do processo em geral (tópico eficiencia-de-processamento-e-memoria)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Andrew S. Tanenbaum, Herbert Bos — Modern Operating Systems (algoritmos de substituição de páginas)",
+     "Alex Petrov — Database Internals (capítulo de gerência de buffer)"
+    ],
+    "artigos": [
+     "Nimrod Megiddo, Dharmendra S. Modha — ARC: A Self-Tuning, Low Overhead Replacement Cache (FAST 2003)",
+     "Gil Einziger, Roy Friedman, Ben Manes — TinyLFU: A Highly Efficient Cache Admission Policy (ACM Transactions on Storage, 2017)",
+     "Elizabeth J. O'Neil, Patrick E. O'Neil, Gerhard Weikum — The LRU-K Page Replacement Algorithm for Database Disk Buffering (SIGMOD 1993)",
+     "Juncheng Yang et al. — FIFO Queues are All You Need for Cache Eviction (SOSP 2023)",
+     "Theodore Johnson, Dennis Shasha — 2Q: A Low Overhead High Performance Buffer Management Replacement Algorithm (VLDB 1994)",
+     "Richard L. Mattson et al. — Evaluation Techniques for Storage Hierarchies (1970)"
+    ],
+    "blogs": [
+     "Ben Manes — artigos sobre o projeto de caches em processo (wiki do Caffeine)",
+     "Juncheng Yang — jasony.me (S3-FIFO e análises de evicção)",
+     "Marc Brooker — brooker.co.za/blog"
+    ],
+    "sites": [
+     "Wiki do projeto Caffeine — Design e Efficiency",
+     "Documentação do Redis — Key eviction",
+     "Wiki do Memcached"
+    ]
+   },
+   "termos_busca": [
+    "cache eviction policies LRU LFU",
+    "TinyLFU admission policy",
+    "ARC adaptive replacement cache",
+    "S3-FIFO eviction",
+    "cache sizing working set miss ratio curve",
+    "sampled LRU approximation",
+    "políticas de evicção de cache",
+    "dimensionamento de cache",
+    "conjunto de trabalho taxa de acerto",
+    "LRU LFU comparação",
+    "política de admissão de cache"
+   ]
+  },
+  {
+   "ordem": 20,
+   "slug": "cache-distribuido",
+   "titulo": "Cache distribuído: topologia e operação",
+   "escopo": "Projeto de um cache compartilhado entre instâncias: cache em processo × cache remoto × combinação com cache próximo, particionamento de chaves entre nós, replicação e seu custo, comportamento ao adicionar, remover ou perder nós, cache como camada dedicada × embutido na aplicação, latência de rede e de serialização como parte do custo, operações em lote e pipelining, itens grandes e limites de tamanho, isolamento entre usos distintos no mesmo cluster, persistência opcional e reinício quente, cache entre regiões, tratamento de indisponibilidade do cache pela aplicação (prazos curtos, cair para a origem com proteção), e sinais operacionais a acompanhar.",
+   "perguntas_chave": [
+    "Quando um cache local basta e quando é preciso um cache distribuído?",
+    "Como particionar e replicar o cache e o que se perde quando um nó cai?",
+    "Como a aplicação deve se comportar quando o cache está lento ou fora do ar?",
+    "Como combinar cache local e remoto sem multiplicar inconsistência?",
+    "Como evitar que um uso do cache prejudique outro que compartilha o mesmo cluster?",
+    "Que limites práticos (tamanho de item, número de chaves por operação) orientam o projeto?"
+   ],
+   "nao_cobre": [
+    "Algoritmos de hash consistente (tópico hash-consistente-e-distribuicao-de-chaves)",
+    "Armazenamento chave-valor como banco de dados primário (assunto 4)",
+    "Replicação, quóruns e consistência como teoria (assunto 7)",
+    "Locks distribuídos implementados sobre cache (assunto 15)",
+    "Isolamento e quotas por tenant (assunto 22)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Martin Kleppmann — Designing Data-Intensive Applications (capítulos 5 e 6)",
+     "Alex Xu — System Design Interview: An Insider's Guide (capítulo de key-value store)"
+    ],
+    "artigos": [
+     "Rajesh Nishtala et al. — Scaling Memcache at Facebook (NSDI 2013)",
+     "Brad Fitzpatrick — Distributed Caching with Memcached (Linux Journal, 2004)",
+     "Giuseppe DeCandia et al. — Dynamo: Amazon's Highly Available Key-value Store (SOSP 2007)",
+     "Juncheng Yang, Yao Yue, K. V. Rashmi — A Large Scale Analysis of Hundreds of In-memory Cache Clusters at Twitter (OSDI 2020)"
+    ],
+    "blogs": [
+     "Netflix Technology Blog (EVCache e replicação de cache entre regiões)",
+     "Blog de engenharia do Twitter/X (Pelikan, Twemcache)",
+     "AWS Builders' Library — Caching challenges and strategies"
+    ],
+    "sites": [
+     "Documentação do Redis — clustering e replicação",
+     "Wiki do Memcached",
+     "Documentação do Hazelcast — near cache"
+    ]
+   },
+   "termos_busca": [
+    "distributed cache architecture",
+    "local cache vs remote cache near cache",
+    "cache cluster partitioning replication",
+    "cache node failure handling",
+    "cache as a dependency fallback to origin",
+    "cross-region cache replication",
+    "cache distribuído",
+    "cache local × cache remoto",
+    "topologia de cluster de cache",
+    "indisponibilidade do cache fallback"
+   ]
+  },
+  {
+   "ordem": 21,
+   "slug": "cache-http",
+   "titulo": "Cache HTTP: semântica e controle",
+   "escopo": "Modelo de cache do protocolo HTTP como base para navegadores, proxies e borda: caches privados × compartilhados, frescor e idade, diretivas de controle de cache de requisição e de resposta, validação condicional com validadores fortes e fracos, variação de resposta por cabeçalho e composição da chave de cache, heurísticas de frescor, respostas cacheáveis por método e por código de status, extensões para servir conteúdo obsoleto durante revalidação ou em erro, conteúdo imutável e nomes de recurso com impressão digital do conteúdo, cache de respostas autenticadas e personalizadas e risco de vazamento, cache de respostas de API, e erros comuns de configuração.",
+   "perguntas_chave": [
+    "Como um cache HTTP decide se pode reutilizar uma resposta e por quanto tempo?",
+    "Quais diretivas usar para conteúdo estático versionado, conteúdo dinâmico público e conteúdo personalizado?",
+    "Como funciona a revalidação condicional e quando ela economiza de fato?",
+    "Como a variação por cabeçalho afeta a chave de cache e a taxa de acerto?",
+    "Como evitar que respostas de um usuário sejam servidas a outro por um cache compartilhado?",
+    "Quando e como cachear respostas de API?"
+   ],
+   "nao_cobre": [
+    "Desenho de contrato de API e uso de requisições condicionais para concorrência otimista (assunto 9)",
+    "Operação e arquitetura de CDN (tópico cdn)",
+    "Estratégias de cache no cliente web e móvel, incluindo cache gerenciado por scripts de segundo plano (assunto 19)",
+    "Cabeçalhos de segurança (assunto 10)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Ilya Grigorik — High Performance Browser Networking",
+     "David Gourley, Brian Totty — HTTP: The Definitive Guide (capítulo Caching)",
+     "Duane Wessels — Web Caching"
+    ],
+    "artigos": [
+     "RFC 9111 — HTTP Caching",
+     "RFC 9110 — HTTP Semantics (requisições condicionais e validadores)",
+     "RFC 5861 — HTTP Cache-Control Extensions for Stale Content",
+     "RFC 8246 — HTTP Immutable Responses",
+     "RFC 9211 — The Cache-Status HTTP Response Header Field"
+    ],
+    "blogs": [
+     "Mark Nottingham — mnot.net/blog (Caching Tutorial)",
+     "Jake Archibald — Caching best practices & max-age gotchas",
+     "Blog da Fastly",
+     "Cloudflare Blog"
+    ],
+    "sites": [
+     "MDN Web Docs — HTTP caching",
+     "web.dev — HTTP cache",
+     "RFC Editor — rfc-editor.org"
+    ]
+   },
+   "termos_busca": [
+    "HTTP caching RFC 9111",
+    "Cache-Control directives",
+    "ETag conditional requests revalidation",
+    "Vary header cache key",
+    "stale-while-revalidate stale-if-error",
+    "immutable assets fingerprinting cache busting",
+    "private vs shared cache",
+    "cache HTTP",
+    "diretivas de controle de cache",
+    "revalidação condicional ETag",
+    "cache de respostas de API",
+    "cache compartilhado × privado"
+   ]
+  },
+  {
+   "ordem": 22,
+   "slug": "cdn",
+   "titulo": "CDN e entrega pela borda",
+   "escopo": "Uso de redes de distribuição de conteúdo como camada de escala e latência: como funcionam (pontos de presença, roteamento do usuário ao ponto mais próximo, busca na origem), conteúdo estático × dinâmico × parcialmente cacheável, projeto da chave de cache na borda e normalização, hierarquia de cache e escudo de origem, purga e invalidação (por caminho, por etiqueta, por versão) e seu tempo de propagação, taxa de acerto e descarregamento da origem, aceleração de conteúdo dinâmico e reutilização de conexões com a origem, entrega de arquivos grandes e mídia em segmentos, computação na borda e seus limites, proteção e dimensionamento da origem, comportamento quando a origem ou a borda falham, uso de múltiplos provedores, e armadilhas (cachear resposta personalizada, variação excessiva, purga incompleta).",
+   "perguntas_chave": [
+    "O que colocar atrás de uma CDN e o que não colocar?",
+    "Como projetar a chave de cache da borda para maximizar acerto sem servir conteúdo errado?",
+    "Como invalidar conteúdo na borda de forma rápida e confiável?",
+    "Como um escudo de origem e a hierarquia de cache reduzem a carga na origem?",
+    "Quando a CDN ajuda conteúdo dinâmico e não cacheável?",
+    "Que lógica faz sentido executar na borda e quais são os limites desse modelo?",
+    "Como o sistema se comporta se a CDN ou a origem ficarem indisponíveis?"
+   ],
+   "nao_cobre": [
+    "Semântica das diretivas de cache HTTP (tópico cache-http)",
+    "Proteção contra negação de serviço e firewall de aplicação (assunto 10)",
+    "Arquitetura multi-região e roteamento geográfico por resiliência (assunto 6)",
+    "Estratégias de renderização e otimização de recursos no cliente (assunto 19)",
+    "DNS e TLS como infraestrutura (assunto 26)",
+    "Custo de tráfego e de borda (assunto 20)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Ilya Grigorik — High Performance Browser Networking",
+     "Andrew S. Tanenbaum, Maarten van Steen — Distributed Systems: Principles and Paradigms (replicação e distribuição de conteúdo)",
+     "Alex Xu — System Design Interview: An Insider's Guide (Volume 1, capítulo de CDN em Scale From Zero)"
+    ],
+    "artigos": [
+     "Erik Nygren, Ramesh K. Sitaraman, Jennifer Sun — The Akamai Network: A Platform for High-Performance Internet Applications (ACM SIGOPS OSR, 2010)",
+     "David Karger et al. — Consistent Hashing and Random Trees (STOC 1997)",
+     "Qi Huang et al. — An Analysis of Facebook Photo Caching (SOSP 2013)",
+     "RFC 9213 — Targeted HTTP Cache Control"
+    ],
+    "blogs": [
+     "Cloudflare Blog",
+     "Blog da Fastly",
+     "Netflix Technology Blog (Open Connect)",
+     "Mark Nottingham — mnot.net/blog"
+    ],
+    "sites": [
+     "web.dev — Content delivery networks (CDNs)",
+     "MDN Web Docs — HTTP caching",
+     "Cloudflare Learning Center — What is a CDN",
+     "Documentação da Fastly e da Akamai (conceitos de purga, chaves substitutas e escudo de origem)"
+    ]
+   },
+   "termos_busca": [
+    "content delivery network architecture",
+    "CDN cache key design",
+    "origin shield tiered caching",
+    "CDN purge surrogate keys",
+    "CDN cache hit ratio origin offload",
+    "dynamic content acceleration",
+    "edge computing limits",
+    "CDN como funciona",
+    "chave de cache na borda",
+    "purga de CDN",
+    "escudo de origem",
+    "entrega de conteúdo pela borda"
+   ]
+  },
+  {
+   "ordem": 23,
+   "slug": "elasticidade-e-autoscaling",
+   "titulo": "Elasticidade e autoscaling",
+   "escopo": "Ajuste automático de capacidade à demanda: escala reativa por métrica, por rastreamento de alvo, agendada e preditiva; escolha da métrica de escala (utilização, concorrência, tamanho de fila, latência) e seus problemas; tempo de reação total (detecção, provisionamento, aquecimento) × velocidade de crescimento da carga; períodos de estabilização, histerese e oscilação; limites mínimo e máximo e folga de segurança; escala horizontal × vertical automática; escala a zero e partida a frio; escalar camadas dependentes de forma coordenada e limites de dependências que não escalam junto; comportamento de redução de escala e drenagem; interação com balanceamento, cache e conexões; e falhas típicas (escalar pela métrica errada, realimentação com sobrecarga, redução agressiva antes de novo pico).",
+   "perguntas_chave": [
+    "Qual métrica reflete de fato a carga e deve dirigir a escala?",
+    "Quanto tempo o sistema leva para reagir e isso é suficiente para a rampa de carga esperada?",
+    "Como evitar oscilação entre aumentar e reduzir capacidade?",
+    "Quando usar escala agendada ou preditiva em vez de reativa?",
+    "Como lidar com partida a frio e com instâncias novas ainda sem aquecimento?",
+    "O que acontece quando a camada elástica escala e a dependência atrás dela não?",
+    "Quanta folga fixa manter mesmo com autoscaling?"
+   ],
+   "nao_cobre": [
+    "Custo de superprovisionamento e otimização financeira (assunto 20)",
+    "Modelos de computação e critérios de escolha (assunto 26)",
+    "Verificações de saúde, prontidão e desligamento gracioso (assunto 26)",
+    "Load shedding e proteção contra sobrecarga enquanto a escala não chega (assunto 6)",
+    "Consumidores de fila e back-pressure (assunto 8)",
+    "Previsão de demanda de longo prazo (tópico capacity-planning)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Betsy Beyer et al. — The Site Reliability Workbook (capítulo Managing Load)",
+     "Betsy Beyer et al. — Site Reliability Engineering (capítulo Handling Overload)",
+     "Brendan Burns et al. — Kubernetes: Up and Running (seções de autoscaling)",
+     "Thomas A. Limoncelli et al. — The Practice of Cloud System Administration"
+    ],
+    "artigos": [
+     "Tania Lorido-Botran, Jose Miguel-Alonso, Jose A. Lozano — A Review of Auto-scaling Techniques for Elastic Applications in Cloud Environments (Journal of Grid Computing, 2014)",
+     "Krzysztof Rzadca et al. — Autopilot: Workload Autoscaling at Google (EuroSys 2020)",
+     "Zhenhuan Gong, Xiaohui Gu, John Wilkes — PRESS: PRedictive Elastic ReSource Scaling for Cloud Systems (CNSM 2010)"
+    ],
+    "blogs": [
+     "Netflix Technology Blog — Scryer: Netflix's Predictive Auto Scaling Engine",
+     "AWS Builders' Library",
+     "Marc Brooker — brooker.co.za/blog"
+    ],
+    "sites": [
+     "Documentação do Kubernetes — Horizontal Pod Autoscaling",
+     "AWS Well-Architected Framework — Reliability e Performance Efficiency Pillars",
+     "Google Cloud Architecture Center — padrões de escalabilidade"
+    ]
+   },
+   "termos_busca": [
+    "autoscaling strategies reactive predictive scheduled",
+    "target tracking scaling metric selection",
+    "autoscaling cooldown stabilization flapping",
+    "cold start scale to zero",
+    "autoscaling lag warm-up",
+    "scaling on queue length concurrency",
+    "elasticidade e autoscaling",
+    "escala automática métrica",
+    "partida a frio",
+    "oscilação de autoscaling",
+    "escala preditiva"
+   ]
+  },
+  {
+   "ordem": 24,
+   "slug": "capacity-planning",
+   "titulo": "Capacity planning: técnica de planejamento de capacidade",
+   "escopo": "Método para garantir capacidade suficiente antes que a demanda chegue: tradução de metas de negócio em carga (usuários, operações, dados), modelagem da carga e dos picos (sazonalidade, razão pico/média, eventos), previsão de demanda orgânica e por lançamentos, determinação da capacidade de uma unidade por teste e por medição em produção, identificação do recurso limitante por serviço, modelo de capacidade por camada e por dependência, folga e margem para falha de zona ou de instância, estimativas rápidas de ordem de grandeza, capacidade de armazenamento e de crescimento de dados, limites e cotas de plataforma, prazos de provisionamento, revisão periódica do plano contra a realidade, e preparação de lançamentos e eventos previsíveis de alta demanda.",
+   "perguntas_chave": [
+    "Como transformar uma projeção de negócio em números de carga por componente?",
+    "Como descobrir quanto uma instância ou um cluster realmente aguenta?",
+    "Quanta folga manter para picos e para perda de uma zona ou de um nó?",
+    "Como fazer uma estimativa de ordem de grandeza confiável no início do projeto?",
+    "Como prever crescimento de dados e de tráfego e com que antecedência agir?",
+    "Que limites externos (cotas, dependências, licenças) entram no plano?",
+    "Como preparar o sistema para um evento de pico com data marcada?"
+   ],
+   "nao_cobre": [
+    "Custo de capacidade, dimensionamento financeiro e desperdício (assunto 20)",
+    "Execução de testes de carga como técnica de teste (assunto 11)",
+    "Modelos matemáticos em detalhe (tópico leis-de-escalabilidade-e-teoria-de-filas)",
+    "Load shedding, degradação e salas de espera durante o pico (assunto 6)",
+    "Capacidade e saúde específicas do banco (assunto 4)",
+    "Quotas e capacidade por tenant (assunto 22)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "John Allspaw — The Art of Capacity Planning",
+     "Neil J. Gunther — Guerrilla Capacity Planning",
+     "Betsy Beyer et al. — Site Reliability Engineering (capítulos Software Engineering in SRE, sobre planejamento de capacidade baseado em intenção, e Reliable Product Launches at Scale)",
+     "Daniel A. Menascé, Virgilio A. F. Almeida — Capacity Planning for Web Services: Metrics, Models, and Methods",
+     "Brendan Gregg — Systems Performance: Enterprise and the Cloud (2ª ed., seção Capacity Planning)",
+     "Alex Xu — System Design Interview: An Insider's Guide (capítulo Back-of-the-envelope Estimation)"
+    ],
+    "artigos": [
+     "Jeffrey Dean — Designs, Lessons and Advice from Building Large Distributed Systems (palestra LADIS 2009)",
+     "Kaushik Veeraraghavan et al. — Kraken: Leveraging Live Traffic Tests to Identify and Resolve Resource Utilization Bottlenecks in Large Scale Web Services (OSDI 2016)"
+    ],
+    "blogs": [
+     "Netflix Technology Blog",
+     "Engineering at Meta",
+     "AWS Builders' Library",
+     "Brendan Gregg — brendangregg.com"
+    ],
+    "sites": [
+     "Google SRE Book — sre.google/sre-book",
+     "AWS Well-Architected Framework — Reliability Pillar (gestão de cotas e capacidade)"
+    ]
+   },
+   "termos_busca": [
+    "capacity planning methodology",
+    "demand forecasting capacity",
+    "headroom N+1 N+2 capacity",
+    "back-of-the-envelope estimation",
+    "peak to average ratio traffic",
+    "intent-based capacity planning",
+    "launch readiness capacity",
+    "planejamento de capacidade",
+    "previsão de demanda",
+    "margem de capacidade folga",
+    "estimativa de ordem de grandeza",
+    "preparação para pico de tráfego"
+   ]
+  },
+  {
+   "ordem": 25,
+   "slug": "prevencao-de-regressoes-de-desempenho",
+   "titulo": "Prevenção de regressões de desempenho",
+   "escopo": "Como impedir que o desempenho se degrade aos poucos ao longo da evolução do sistema: orçamentos de desempenho por operação e por recurso, verificações automatizadas no fluxo de entrega, benchmarks contínuos e seu ruído, detecção estatística de mudança de nível, comparação entre versões em produção por liberação gradual, atribuição de regressões a mudanças, linha de base e histórico, limites de recursos como guarda, revisão de desempenho em projeto e em código para caminhos críticos, crescimento de dados como fonte silenciosa de regressão, e tratamento de desempenho como requisito contínuo e não como fase final.",
+   "perguntas_chave": [
+    "Como detectar uma regressão pequena no meio do ruído de medição?",
+    "Que verificações de desempenho cabem no pipeline e quais só fazem sentido em produção?",
+    "Como definir e manter orçamentos de desempenho por operação?",
+    "Como atribuir uma degradação gradual à mudança que a causou?",
+    "Como o crescimento do volume de dados causa regressões sem nenhuma mudança de código?",
+    "Como evitar que verificações de desempenho instáveis sejam ignoradas pelo time?"
+   ],
+   "nao_cobre": [
+    "Estrutura do pipeline de entrega, liberação gradual e feature flags como mecanismo (assunto 13)",
+    "Testes de carga e testes em produção como técnica (assunto 11)",
+    "SLO, alertas e error budget (assunto 12)",
+    "Rigor de benchmark em si (tópico benchmarking-e-medicao-de-desempenho)",
+    "Orçamentos de desempenho de carregamento no cliente (assunto 19)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Connie U. Smith, Lloyd G. Williams — Performance Solutions: A Practical Guide to Creating Responsive, Scalable Software",
+     "André B. Bondi — Foundations of Software and System Performance Engineering",
+     "Brendan Gregg — Systems Performance: Enterprise and the Cloud (2ª ed.)"
+    ],
+    "artigos": [
+     "David Daly et al. — The Use of Change Point Detection to Identify Software Performance Regressions in a Continuous Integration System (ICPE 2020)",
+     "Tomas Kalibera, Richard Jones — Rigorous Benchmarking in Reasonable Time (ISMM 2013)",
+     "Gang Ren et al. — Google-Wide Profiling: A Continuous Profiling Infrastructure for Data Centers (IEEE Micro, 2010)"
+    ],
+    "blogs": [
+     "Netflix Technology Blog — Fixing Performance Regressions Before they Happen",
+     "Blog de engenharia da MongoDB (detecção de pontos de mudança)",
+     "Engineering at Meta (detecção de regressões em produção)",
+     "Dan Luu — danluu.com"
+    ],
+    "sites": [
+     "web.dev — Performance budgets (conceito geral de orçamento de desempenho)"
+    ]
+   },
+   "termos_busca": [
+    "performance regression detection CI",
+    "continuous benchmarking",
+    "change point detection performance",
+    "performance budget enforcement",
+    "canary performance comparison",
+    "software performance engineering",
+    "regressão de desempenho",
+    "detecção de regressão de performance no pipeline",
+    "orçamento de desempenho",
+    "benchmark contínuo",
+    "engenharia de desempenho de software"
+   ]
+  },
+  {
+   "ordem": 26,
+   "slug": "antipadroes-e-limites-de-escalabilidade",
+   "titulo": "Antipadrões e limites ocultos de escalabilidade",
+   "escopo": "Catálogo dos motivos recorrentes pelos quais sistemas deixam de escalar e de como reconhecê-los cedo: recurso compartilhado único por trás de uma camada elástica, contenção e seções críticas globais, trabalho proporcional ao total de dados em vez de ao pedido, crescimento superlinear (operações quadráticas, fan-out sem teto, resultados sem limite), E/S síncrona em cadeia e chamadas em laço, instanciação e busca repetidas do mesmo dado, estado local escondido, coordenação excessiva entre nós, chaves e partições quentes, limites duros de plataforma (conexões, descritores, portas, cotas), tarefas periódicas sincronizadas, otimização do componente errado, cache usado para mascarar projeto ruim, e sinais de alerta em revisão de projeto com perguntas de verificação por camada.",
+   "perguntas_chave": [
+    "Quais padrões de projeto garantem que o sistema vai parar de escalar em algum ponto?",
+    "Como reconhecer em revisão de projeto um custo que cresce mais rápido que a carga?",
+    "Que limites duros de plataforma costumam ser descobertos só em produção?",
+    "Como achar o recurso compartilhado que anula a escala horizontal?",
+    "Quais perguntas fazer a cada camada para avaliar se ela escala em uma ordem de grandeza?",
+    "Quando complexidade adicionada em nome da escala é ela mesma o antipadrão?"
+   ],
+   "nao_cobre": [
+    "Antipadrões de acesso a dados como N+1 e consultas sem limite, em detalhe (assunto 4)",
+    "Falhas em cascata, retry storm e demais antipadrões de estabilidade (assunto 6)",
+    "Monolito distribuído e granularidade de serviços (assunto 2)",
+    "Noisy neighbor em multi-tenancy (assunto 22)",
+    "Deadlock e contenção de locks na aplicação (assunto 15)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Michael T. Nygard — Release It! (2ª ed.)",
+     "Martin L. Abbott, Michael T. Fisher — Scalability Rules",
+     "Connie U. Smith, Lloyd G. Williams — Performance Solutions (antipadrões de desempenho)",
+     "Brendan Gregg — Systems Performance: Enterprise and the Cloud (2ª ed.)",
+     "Martin Kleppmann — Designing Data-Intensive Applications"
+    ],
+    "artigos": [
+     "Connie U. Smith, Lloyd G. Williams — Software Performance AntiPatterns (WOSP 2000)",
+     "Frank McSherry, Michael Isard, Derek G. Murray — Scalability! But at what COST? (HotOS 2015)",
+     "Butler W. Lampson — Hints for Computer System Design (1983)"
+    ],
+    "blogs": [
+     "High Scalability — highscalability.com",
+     "Marc Brooker — brooker.co.za/blog",
+     "Bruce Dawson — randomascii.wordpress.com (série sobre algoritmos quadráticos acidentais)",
+     "Dan Luu — danluu.com"
+    ],
+    "sites": [
+     "Microsoft Azure Architecture Center — Performance antipatterns for cloud applications",
+     "AWS Well-Architected Framework — Performance Efficiency Pillar",
+     "AWS Builders' Library"
+    ]
+   },
+   "termos_busca": [
+    "scalability anti-patterns",
+    "performance antipatterns cloud applications",
+    "accidentally quadratic",
+    "shared resource bottleneck horizontal scaling",
+    "hidden scalability limits connection limits",
+    "unbounded result sets fan-out",
+    "antipadrões de escalabilidade",
+    "antipadrões de desempenho",
+    "gargalo de recurso compartilhado",
+    "limites ocultos de escalabilidade",
+    "crescimento superlinear"
+   ]
+  }
+ ]
+}

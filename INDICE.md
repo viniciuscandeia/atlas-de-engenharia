@@ -30,7 +30,7 @@ Legenda de status: ✅ pronto · ⏳ pendente
 | 2 | [arquitetura-e-estilos](assuntos/arquitetura-e-estilos/INDICE.md) | for escolher camadas, hexagonal, clean, MVC/MVP/MVVM, monolito ou microsserviços | ✅ |
 | 3 | design-de-codigo | for estruturar código: SOLID, patterns, DDD tático, refatoração | ⏳ |
 | 4 | [banco-de-dados](assuntos/banco-de-dados/INDICE.md) | for modelar, indexar, otimizar, migrar, particionar ou replicar dados | ✅ |
-| 5 | escalabilidade-e-performance | a carga crescer ou a latência importar | ⏳ |
+| 5 | [escalabilidade-e-performance](assuntos/escalabilidade-e-performance/INDICE.md) | a carga crescer ou a latência importar | ✅ |
 | 6 | resiliencia-e-tolerancia-a-falhas | o sistema chamar dependências ou precisar sobreviver a falhas | ⏳ |
 | 7 | sistemas-distribuidos-e-consistencia | houver estado em mais de um nó ou serviço | ⏳ |
 | 8 | mensageria-e-processamento-assincrono | houver filas, eventos, jobs ou pipelines | ⏳ |
