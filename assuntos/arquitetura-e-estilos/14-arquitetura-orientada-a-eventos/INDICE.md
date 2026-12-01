@@ -40,6 +40,6 @@ Na arquitetura orientada a eventos, produtores publicam registros imutáveis de 
 - Captura de mudanças de dados: [banco-de-dados/23-cdc-captura-de-mudancas.md](../../banco-de-dados/23-cdc-captura-de-mudancas.md).
 - Processamento de fluxos de eventos (janelas, agregações, eventos complexos): [engenharia-de-dados-e-analitica](../../engenharia-de-dados-e-analitica/).
 - Oficina de descoberta de eventos do domínio: [planejamento-e-requisitos](../../planejamento-e-requisitos/).
-- Eventos como fonte de verdade em profundidade: [16-event-sourcing](../16-event-sourcing.md); separação de modelos de leitura e escrita: [15-cqrs](../15-cqrs.md).
+- Eventos como fonte de verdade em profundidade: [16-event-sourcing](../16-event-sourcing/INDICE.md); separação de modelos de leitura e escrita: [15-cqrs](../15-cqrs.md).
 - Orquestração e coreografia entre serviços: [12-interacao-entre-servicos-orquestracao-e-coreografia](../12-interacao-entre-servicos-orquestracao-e-coreografia.md).
 - Seleção e combinação de estilos: [21-selecao-combinacao-e-evolucao-de-estilos](../21-selecao-combinacao-e-evolucao-de-estilos.md).

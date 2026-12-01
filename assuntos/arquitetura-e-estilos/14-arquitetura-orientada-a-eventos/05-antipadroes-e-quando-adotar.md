@@ -90,7 +90,7 @@ Em termos práticos, vale quando: novos interessados surgem com frequência e o 
 | **Monólito distribuído por cadeia de eventos**: implantação em ordem fixa, falha em cascata | Fan-out a partir do evento original, orquestração do que é sequencial |
 | **Adoção por modismo**: infraestrutura de eventos para poucos eventos por dia e um só consumidor | Chamada direta ou fila simples com comando |
 | **Evento interno exposto**: outro time depende de granularidade e de nomes internos | Evento externo próprio, enriquecido e versionado ([01](./01-eventos-comandos-consultas-e-mensagens.md)) |
-| **Event sourcing ou CQRS adotados por arrasto** | Decidir cada um só com motivo próprio ([15](../15-cqrs.md), [16](../16-event-sourcing.md)) |
+| **Event sourcing ou CQRS adotados por arrasto** | Decidir cada um só com motivo próprio ([15](../15-cqrs.md), [16](../16-event-sourcing/INDICE.md)) |
 
 **Sinais de que uma chamada direta bastaria**
 - Cada evento tem um único consumidor e o produtor depende do resultado dele.

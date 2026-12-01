@@ -1,0 +1,1139 @@
+{
+  "slug": "arquitetura-e-estilos",
+  "topicos": [
+    {
+      "ordem": 1,
+      "slug": "fundamentos-de-estilos-arquiteturais",
+      "titulo": "Fundamentos de estilos arquiteturais",
+      "escopo": "O vocabulário e os eixos que permitem comparar estilos: diferença entre estilo arquitetural, padrão arquitetural e padrão de projeto; componentes, conectores e restrições; particionamento técnico × particionamento por domínio; arquiteturas monolíticas × distribuídas e o custo intrínseco da distribuição (falácias da computação distribuída); unidade de implantação e quantum arquitetural; acoplamento estático e dinâmico em nível de arquitetura; conascência entre componentes; o antipadrão da grande bola de lama; e um catálogo resumido dos estilos clássicos com as características que cada um favorece e sacrifica.",
+      "perguntas_chave": [
+        "O que distingue estilo arquitetural, padrão arquitetural e padrão de projeto?",
+        "Quais eixos permitem classificar e comparar estilos (particionamento, topologia de implantação, forma de comunicação)?",
+        "O que muda, em custo e risco, quando um sistema deixa de ser monolítico e passa a ser distribuído?",
+        "O que é um quantum arquitetural e por que ele determina o que pode ser implantado e escalado de forma independente?",
+        "Como a grande bola de lama surge e quais sinais a antecedem?",
+        "Como ler uma tabela de características de um estilo sem tratá-la como verdade absoluta?"
+      ],
+      "nao_cobre": [
+        "Definição e priorização de atributos de qualidade e método de análise de trade-offs (assunto 1)",
+        "Coesão e acoplamento em nível de classe e módulo de código (assunto 3)",
+        "Registro de decisões em ADRs e notação C4 (assunto 18)",
+        "Teoremas e modelos de consistência de sistemas distribuídos (assunto 7)",
+        "Critérios de escolha entre estilos para um sistema concreto (tópico selecao-combinacao-e-evolucao-de-estilos)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Mark Richards, Neal Ford — Fundamentals of Software Architecture",
+          "Len Bass, Paul Clements, Rick Kazman — Software Architecture in Practice",
+          "Mary Shaw, David Garlan — Software Architecture: Perspectives on an Emerging Discipline",
+          "Frank Buschmann et al. — Pattern-Oriented Software Architecture, Volume 1: A System of Patterns",
+          "Neal Ford, Mark Richards, Pramod Sadalage, Zhamak Dehghani — Software Architecture: The Hard Parts"
+        ],
+        "artigos": [
+          "David Garlan, Mary Shaw — An Introduction to Software Architecture",
+          "Dewayne Perry, Alexander Wolf — Foundations for the Study of Software Architecture",
+          "Brian Foote, Joseph Yoder — Big Ball of Mud",
+          "Roy Fielding — Architectural Styles and the Design of Network-based Software Architectures (capítulos 1 a 3)"
+        ],
+        "blogs": [
+          "Martin Fowler — martinfowler.com (seção Software Architecture Guide)"
+        ],
+        "sites": [
+          "developertoarchitect.com (Mark Richards)"
+        ]
+      },
+      "termos_busca": [
+        "architectural style vs architectural pattern",
+        "technical partitioning vs domain partitioning",
+        "architecture quantum",
+        "fallacies of distributed computing",
+        "big ball of mud",
+        "estilo arquitetural e padrão arquitetural",
+        "particionamento técnico e por domínio",
+        "falácias da computação distribuída"
+      ]
+    },
+    {
+      "ordem": 2,
+      "slug": "arquitetura-em-camadas",
+      "titulo": "Arquitetura em camadas",
+      "escopo": "O estilo em camadas como ponto de partida mais comum: camadas lógicas (apresentação, aplicação, domínio, persistência) × camadas físicas (tiers); camadas fechadas e abertas e o isolamento de mudanças; direção das dependências; variações com três e quatro camadas; os antipadrões do sumidouro (requisições que só atravessam camadas), do modelo de domínio anêmico induzido pelo estilo e da lógica de negócio vazando para a apresentação ou para o banco; limites do particionamento técnico quando o sistema cresce; e quando o estilo continua sendo a escolha certa.",
+      "perguntas_chave": [
+        "Qual a diferença entre camada lógica e camada física e por que confundi-las causa problemas?",
+        "Quando abrir uma camada e qual o preço em acoplamento?",
+        "Como detectar e medir o antipadrão do sumidouro?",
+        "Por que uma mudança de negócio costuma tocar todas as camadas e o que isso diz sobre o particionamento?",
+        "Em que tamanho de sistema e de equipe o estilo em camadas deixa de ser suficiente?",
+        "Onde colocar a lógica de negócio e a orquestração de casos de uso dentro das camadas?"
+      ],
+      "nao_cobre": [
+        "Inversão de dependência em torno do domínio (tópicos arquitetura-hexagonal e arquiteturas-clean-e-onion)",
+        "Padrões de organização da lógica de domínio no código e DDD tático (assunto 3)",
+        "Padrões de acesso a dados como Repository e Unit of Work (assunto 3)",
+        "Camadas de cache (assunto 5)",
+        "Separação entre cliente e servidor na interface (assunto 19)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Martin Fowler — Patterns of Enterprise Application Architecture",
+          "Frank Buschmann et al. — Pattern-Oriented Software Architecture, Volume 1 (padrão Layers)",
+          "Mark Richards, Neal Ford — Fundamentals of Software Architecture (capítulo Layered Architecture Style)",
+          "Eric Evans — Domain-Driven Design: Tackling Complexity in the Heart of Software (Layered Architecture)"
+        ],
+        "artigos": [],
+        "blogs": [
+          "Martin Fowler — PresentationDomainDataLayering",
+          "Martin Fowler — AnemicDomainModel"
+        ],
+        "sites": []
+      },
+      "termos_busca": [
+        "layered architecture",
+        "n-tier architecture",
+        "closed vs open layers",
+        "architecture sinkhole anti-pattern",
+        "presentation domain data layering",
+        "arquitetura em camadas",
+        "camadas abertas e fechadas",
+        "antipadrão sumidouro"
+      ]
+    },
+    {
+      "ordem": 3,
+      "slug": "arquitetura-hexagonal",
+      "titulo": "Arquitetura hexagonal (portas e adaptadores)",
+      "escopo": "O estilo de portas e adaptadores: o núcleo da aplicação isolado de tecnologia; portas de entrada (dirigidas pelo ator) e de saída (dirigidas pela aplicação); adaptadores primários e secundários; como dimensionar e nomear portas pela intenção e não pela tecnologia; onde ficam casos de uso, mapeamento entre modelos e transações; configuração e montagem da aplicação na borda; efeito sobre testabilidade (testar o núcleo sem infraestrutura, dublês nos adaptadores); custos de indireção e mapeamento; erros recorrentes como portas que espelham a tecnologia, vazamento de tipos de infraestrutura para o núcleo e excesso de portas.",
+      "perguntas_chave": [
+        "O que é exatamente uma porta e o que é um adaptador, e como decidir a granularidade das portas?",
+        "Como organizar o fluxo de uma requisição da borda até o núcleo e de volta?",
+        "Onde ficam a orquestração de casos de uso, a transação e a tradução entre modelos?",
+        "Que estratégia de testes o estilo viabiliza e o que ainda precisa de teste integrado?",
+        "Quando o custo de indireção e mapeamento não compensa?",
+        "Como introduzir portas e adaptadores gradualmente em um sistema em camadas existente?"
+      ],
+      "nao_cobre": [
+        "Mecanismo de injeção de dependência e organização em pacotes (assunto 3)",
+        "Padrão Repository como contrato de persistência (assunto 3)",
+        "Camada anticorrupção para integração com legado e terceiros (assunto 25)",
+        "Técnicas de teste, dublês e testes de contrato (assunto 11)",
+        "Comparação detalhada com clean e onion (tópico arquiteturas-clean-e-onion)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Alistair Cockburn, Juan Manuel Garrido de Paz — Hexagonal Architecture Explained",
+          "Tom Hombergs — Get Your Hands Dirty on Clean Architecture",
+          "Steve Freeman, Nat Pryce — Growing Object-Oriented Software, Guided by Tests",
+          "Vaughn Vernon — Implementing Domain-Driven Design (capítulo Architecture)"
+        ],
+        "artigos": [
+          "Alistair Cockburn — Hexagonal Architecture (Ports and Adapters), artigo original"
+        ],
+        "blogs": [
+          "Alistair Cockburn — alistair.cockburn.us",
+          "Herberto Graça — DDD, Hexagonal, Onion, Clean, CQRS: How I put it all together"
+        ],
+        "sites": []
+      },
+      "termos_busca": [
+        "hexagonal architecture",
+        "ports and adapters",
+        "driving and driven adapters",
+        "primary and secondary ports",
+        "arquitetura hexagonal",
+        "portas e adaptadores",
+        "isolamento do núcleo da aplicação"
+      ]
+    },
+    {
+      "ordem": 4,
+      "slug": "arquiteturas-clean-e-onion",
+      "titulo": "Arquiteturas clean e onion",
+      "escopo": "A família de arquiteturas concêntricas centradas no domínio: a regra de dependência (o código de fora depende do de dentro, nunca o contrário); anéis de entidades, casos de uso, adaptadores de interface e infraestrutura; fronteiras e objetos que as cruzam; a ideia de arquitetura que revela a intenção do sistema; o modelo onion e seus anéis de domínio, serviços de domínio e serviços de aplicação; equivalências e diferenças reais entre hexagonal, onion e clean; núcleo funcional com casca imperativa como variação; e as críticas de produção: excesso de camadas e mapeamentos, cerimônia desproporcional em sistemas centrados em cadastro e aplicação dogmática.",
+      "perguntas_chave": [
+        "O que a regra de dependência exige e como verificá-la?",
+        "O que cada anel contém e que tipo de mudança cada um absorve?",
+        "Em que hexagonal, onion e clean são a mesma ideia e onde realmente divergem?",
+        "Que dados podem cruzar uma fronteira e em que forma?",
+        "Quando a estrutura completa é exagero e qual versão reduzida ainda preserva o benefício?",
+        "Como o estilo se relaciona com um modelo de domínio rico e com casos de uso explícitos?"
+      ],
+      "nao_cobre": [
+        "Princípios SOLID e inversão de dependência em nível de classe (assunto 3)",
+        "Entidades, value objects, agregados e serviços de domínio como padrões táticos (assunto 3)",
+        "Verificação automatizada de regras arquiteturais por fitness functions (assunto 18)",
+        "Organização por funcionalidade (tópico fatias-verticais)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Robert C. Martin — Clean Architecture: A Craftsman's Guide to Software Structure and Design",
+          "Tom Hombergs — Get Your Hands Dirty on Clean Architecture",
+          "Ivar Jacobson — Object-Oriented Software Engineering: A Use Case Driven Approach",
+          "Harry Percival, Bob Gregory — Architecture Patterns with Python"
+        ],
+        "artigos": [],
+        "blogs": [
+          "Robert C. Martin — The Clean Architecture (blog.cleancoder.com)",
+          "Jeffrey Palermo — The Onion Architecture (série em jeffreypalermo.com)",
+          "Gary Bernhardt — Boundaries (palestra) e Functional Core, Imperative Shell",
+          "Herberto Graça — série The Software Architecture Chronicles"
+        ],
+        "sites": []
+      },
+      "termos_busca": [
+        "clean architecture dependency rule",
+        "onion architecture",
+        "screaming architecture",
+        "hexagonal vs onion vs clean",
+        "functional core imperative shell",
+        "arquitetura limpa",
+        "arquitetura cebola",
+        "regra de dependência"
+      ]
+    },
+    {
+      "ordem": 5,
+      "slug": "fatias-verticais",
+      "titulo": "Arquitetura em fatias verticais",
+      "escopo": "Organização do sistema por funcionalidade ou caso de uso em vez de por camada técnica: cada fatia contém da entrada à persistência o que precisa; acoplamento baixo entre fatias e alto dentro delas; liberdade para cada fatia escolher o nível de sofisticação interna; tratamento de código compartilhado e o risco de duplicação × abstração prematura; relação com empacotamento por funcionalidade, com CQRS em nível de aplicação e com módulos de domínio; combinação com portas e adaptadores; e quando o estilo degrada (lógica de domínio transversal espalhada, regras duplicadas).",
+      "perguntas_chave": [
+        "Que problema do particionamento por camada as fatias verticais resolvem?",
+        "O que deve ser compartilhado entre fatias e o que deve ser duplicado de propósito?",
+        "Como tratar regras de domínio usadas por várias fatias?",
+        "Como fatias verticais se combinam com um núcleo de domínio isolado?",
+        "Quais sinais indicam que uma fatia cresceu demais ou que várias deveriam virar um módulo?"
+      ],
+      "nao_cobre": [
+        "Mecânica de modularização em pacotes e visibilidade (assunto 3)",
+        "Fatiamento de histórias de usuário (assunto 1)",
+        "CQRS como estilo com modelos e armazenamentos separados (tópico cqrs)",
+        "Módulos com fronteira forte e dados próprios (tópico monolito-modular)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Simon Brown — Software Architecture for Developers",
+          "Mark Richards, Neal Ford — Fundamentals of Software Architecture (particionamento por domínio)"
+        ],
+        "artigos": [],
+        "blogs": [
+          "Jimmy Bogard — Vertical Slice Architecture (jimmybogard.com)",
+          "Simon Brown — Package by component and architecturally-aligned testing",
+          "Robert C. Martin — Screaming Architecture",
+          "Derek Comartin — codeopinion.com (textos sobre vertical slices)"
+        ],
+        "sites": []
+      },
+      "termos_busca": [
+        "vertical slice architecture",
+        "package by feature vs package by layer",
+        "feature folders",
+        "screaming architecture",
+        "arquitetura em fatias verticais",
+        "organização por funcionalidade",
+        "pacote por funcionalidade"
+      ]
+    },
+    {
+      "ordem": 6,
+      "slug": "padroes-de-apresentacao",
+      "titulo": "Padrões de apresentação: MVC, MVP e MVVM",
+      "escopo": "Os padrões que separam interface de lógica: a apresentação separada como princípio; MVC original e suas releituras no servidor web; MVP nas variações visão passiva e controlador supervisor; modelo de apresentação e MVVM com ligação de dados; sincronização por fluxo e por observador; variações com fluxo unidirecional de dados (estado, ação, redutor) e MVI; onde ficam estado de tela, validação de formulário e navegação; efeito de cada padrão sobre testabilidade da lógica de apresentação; os antipadrões do controlador gordo, da visão inteligente e do modelo de visão que vira depósito; critérios de escolha conforme a plataforma e o mecanismo de ligação disponível.",
+      "perguntas_chave": [
+        "O que cada padrão atribui ao modelo, à visão e ao intermediário, e como eles se comunicam?",
+        "Como o MVC original difere do MVC praticado em aplicações web no servidor?",
+        "Quando preferir visão passiva, controlador supervisor ou modelo de visão com ligação de dados?",
+        "O que o fluxo unidirecional de dados resolve que os padrões bidirecionais não resolvem?",
+        "Onde ficam estado de tela, validação e navegação em cada padrão?",
+        "Como cada padrão afeta o que pode ser testado sem a interface gráfica?"
+      ],
+      "nao_cobre": [
+        "Componentização e gerência de estado no cliente em profundidade (assunto 19)",
+        "Estratégias de renderização no servidor e no cliente (assunto 19)",
+        "Padrões de projeto GoF como Observer isoladamente (assunto 3)",
+        "Acessibilidade e internacionalização (assunto 19)",
+        "Fronteira entre cliente e back-end (assunto 19)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": true,
+      "fontes_sugeridas": {
+        "livros": [
+          "Martin Fowler — Patterns of Enterprise Application Architecture (padrões de apresentação web)",
+          "Frank Buschmann et al. — Pattern-Oriented Software Architecture, Volume 1 (Model-View-Controller, Presentation-Abstraction-Control)"
+        ],
+        "artigos": [
+          "Glenn Krasner, Stephen Pope — A Cookbook for Using the Model-View-Controller User Interface Paradigm in Smalltalk-80",
+          "Mike Potel — MVP: Model-View-Presenter, The Taligent Programming Model for C++ and Java",
+          "Trygve Reenskaug — notas originais sobre MVC (Models-Views-Controllers, 1979)"
+        ],
+        "blogs": [
+          "Martin Fowler — GUI Architectures",
+          "Martin Fowler — Presentation Model, Passive View e Supervising Controller",
+          "John Gossman — Introduction to Model/View/ViewModel pattern for building WPF apps",
+          "André Staltz — Unidirectional User Interface Architectures"
+        ],
+        "sites": []
+      },
+      "termos_busca": [
+        "model view controller original",
+        "model view presenter passive view supervising controller",
+        "MVVM presentation model data binding",
+        "unidirectional data flow architecture",
+        "GUI architectures Fowler",
+        "padrões de apresentação MVC MVP MVVM",
+        "fluxo unidirecional de dados",
+        "separação entre interface e lógica"
+      ]
+    },
+    {
+      "ordem": 7,
+      "slug": "monolito-modular",
+      "titulo": "Monolito modular",
+      "escopo": "O monolito como unidade única de implantação com módulos de fronteira forte: módulos alinhados a contextos de negócio; interface pública × detalhes internos de cada módulo; regras de dependência entre módulos e proibição de ciclos; isolamento de dados por módulo (esquemas separados, proibição de junções e chaves estrangeiras entre módulos); comunicação entre módulos por chamada direta em interface pública × eventos em processo; transações que cruzam módulos; como manter as fronteiras ao longo do tempo; vantagens operacionais frente a serviços distribuídos; limites do estilo (escala e implantação únicas, tempo de build, raio de impacto de falhas); e o monolito modular como etapa preparatória para extração de serviços.",
+      "perguntas_chave": [
+        "O que diferencia um monolito modular de um monolito comum em camadas?",
+        "Como definir a interface pública de um módulo e impedir acesso aos seus internos?",
+        "Como isolar os dados de cada módulo dentro do mesmo banco e o que se ganha com isso?",
+        "Quando usar chamada direta e quando usar eventos em processo entre módulos?",
+        "Como lidar com uma operação de negócio que precisa alterar dados de dois módulos?",
+        "Quais problemas o monolito modular não resolve e indicam a necessidade de serviços?",
+        "Como evitar que as fronteiras se desfaçam com o tempo?"
+      ],
+      "nao_cobre": [
+        "Identificação de bounded contexts e context mapping (assunto 1)",
+        "Mecânica de modularização em pacotes, visibilidade e sistemas de módulos da linguagem (assunto 3)",
+        "Automação da verificação de dependências por fitness functions (assunto 18)",
+        "Esquemas e isolamento no banco como mecanismo (assunto 4)",
+        "Extração de módulos para serviços (tópico decomposicao-de-monolito-em-servicos)",
+        "Fronteiras de times e ownership (assunto 21)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Sam Newman — Monolith to Microservices",
+          "Neal Ford, Mark Richards, Pramod Sadalage, Zhamak Dehghani — Software Architecture: The Hard Parts",
+          "Mark Richards, Neal Ford — Fundamentals of Software Architecture",
+          "Vlad Khononov — Balancing Coupling in Software Design"
+        ],
+        "artigos": [
+          "David L. Parnas — On the Criteria To Be Used in Decomposing Systems into Modules"
+        ],
+        "blogs": [
+          "Simon Brown — Modular Monoliths (palestra)",
+          "Martin Fowler — MonolithFirst",
+          "Kamil Grzybek — Modular Monolith: A Primer (kamilgrzybek.com)",
+          "Shopify Engineering — Deconstructing the Monolith",
+          "David Heinemeier Hansson — The Majestic Monolith"
+        ],
+        "sites": []
+      },
+      "termos_busca": [
+        "modular monolith",
+        "monolith first",
+        "module boundaries enforcement",
+        "modular monolith data isolation",
+        "in-process events between modules",
+        "monolito modular",
+        "fronteiras entre módulos",
+        "isolamento de dados por módulo"
+      ]
+    },
+    {
+      "ordem": 8,
+      "slug": "arquitetura-baseada-em-servicos-e-soa",
+      "titulo": "Arquitetura baseada em serviços e SOA",
+      "escopo": "Os estilos distribuídos de granularidade grossa: a arquitetura baseada em serviços (poucos serviços de domínio grandes, interface de usuário separada, banco compartilhado ou particionado logicamente) como meio-termo pragmático entre monolito e microsserviços; a arquitetura orientada a serviços clássica com barramento central, taxonomia de serviços e reuso corporativo; o que deu errado com o barramento inteligente e o reuso a qualquer custo; lições que os microsserviços herdaram (extremidades inteligentes e canais simples); e critérios para escolher poucos serviços grandes em vez de muitos pequenos.",
+      "perguntas_chave": [
+        "O que caracteriza a arquitetura baseada em serviços e quando ela é melhor que microsserviços?",
+        "Como gerir um banco compartilhado entre poucos serviços sem perder a evolução independente?",
+        "O que era a SOA clássica e por que o barramento central virou gargalo técnico e organizacional?",
+        "Por que priorizar reuso entre serviços aumenta o acoplamento?",
+        "Quais lições da SOA continuam válidas e quais foram descartadas?"
+      ],
+      "nao_cobre": [
+        "Padrões de integração empresarial e roteamento de mensagens (assunto 25)",
+        "Gateway de API e malha de serviços (assunto 26)",
+        "Estilos e contratos de API (assunto 9)",
+        "Microsserviços em profundidade (tópico microsservicos)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Mark Richards, Neal Ford — Fundamentals of Software Architecture (capítulos Service-Based Architecture e Orchestration-Driven Service-Oriented Architecture)",
+          "Thomas Erl — Service-Oriented Architecture: Concepts, Technology, and Design",
+          "Sam Newman — Building Microservices (2ª edição)"
+        ],
+        "artigos": [
+          "Mark Richards — Microservices vs. Service-Oriented Architecture (relatório O'Reilly)"
+        ],
+        "blogs": [
+          "James Lewis, Martin Fowler — Microservices (seção smart endpoints and dumb pipes)",
+          "Jim Webber — Guerrilla SOA (palestra)"
+        ],
+        "sites": []
+      },
+      "termos_busca": [
+        "service-based architecture",
+        "service-oriented architecture lessons learned",
+        "enterprise service bus anti-pattern",
+        "smart endpoints dumb pipes",
+        "SOA vs microservices",
+        "arquitetura baseada em serviços",
+        "arquitetura orientada a serviços",
+        "barramento de serviços corporativo"
+      ]
+    },
+    {
+      "ordem": 9,
+      "slug": "microsservicos",
+      "titulo": "Microsserviços",
+      "escopo": "O estilo de microsserviços por inteiro: definição pelas propriedades (implantação independente, modelagem em torno do domínio, dono do próprio estado, ocultação de informação); o que o estilo compra (autonomia de entrega, escala e isolamento de falha seletivos, heterogeneidade) e o que cobra (complexidade operacional, latência, consistência, depuração, custo); pré-requisitos organizacionais e técnicos antes de adotar; topologia típica (borda, serviços, dados por serviço); padrões estruturais como back-end por tipo de cliente, composição de interface e carro lateral descritos em nível de estilo; compartilhamento de código e bibliotecas × duplicação; governança descentralizada e padrões mínimos comuns; antipadrões recorrentes; e os relatos de retorno a monolitos e o que ensinam.",
+      "perguntas_chave": [
+        "Quais propriedades um serviço precisa ter para o estilo entregar o que promete?",
+        "Que problemas concretos justificam microsserviços e quais não justificam?",
+        "Quais capacidades de entrega, operação e organização precisam existir antes da adoção?",
+        "Como tratar código comum entre serviços sem recriar acoplamento?",
+        "Que padrões estruturais compõem a topologia típica e que papel cada um cumpre?",
+        "Quais antipadrões aparecem com mais frequência em adoções reais?",
+        "O que os casos de retorno ao monolito revelam sobre o custo do estilo?"
+      ],
+      "nao_cobre": [
+        "Tamanho e fronteira de cada serviço (tópico granularidade-de-servicos-e-monolito-distribuido)",
+        "Propriedade e acesso a dados entre serviços (tópico dados-em-arquiteturas-de-servicos)",
+        "Saga, outbox e transações distribuídas (assunto 7)",
+        "Timeouts, retries, circuit breaker e bulkhead (assunto 6)",
+        "Gateway de API, malha de serviços e descoberta de serviços (assunto 26)",
+        "Rastreamento distribuído e observabilidade (assunto 12)",
+        "Lei de Conway, topologias e ownership de times (assunto 21)",
+        "Testes de contrato (assunto 11)",
+        "Pipeline e estratégias de implantação (assunto 13)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": true,
+      "fontes_sugeridas": {
+        "livros": [
+          "Sam Newman — Building Microservices (2ª edição)",
+          "Chris Richardson — Microservices Patterns",
+          "Sam Newman — Monolith to Microservices",
+          "Neal Ford, Mark Richards, Pramod Sadalage, Zhamak Dehghani — Software Architecture: The Hard Parts",
+          "Michael Nygard — Release It! (2ª edição)"
+        ],
+        "artigos": [
+          "James Lewis, Martin Fowler — Microservices: a definition of this new architectural term",
+          "Nicola Dragoni et al. — Microservices: Yesterday, Today, and Tomorrow"
+        ],
+        "blogs": [
+          "Martin Fowler — MicroservicePrerequisites e MicroservicePremium",
+          "Sam Newman — Pattern: Backends For Frontends (samnewman.io)",
+          "Kelsey Hightower — Monoliths are the future (entrevista)",
+          "Segment Engineering — Goodbye Microservices: From 100s of problem children to 1 superstar"
+        ],
+        "sites": [
+          "microservices.io (Chris Richardson)",
+          "Microsoft Azure Architecture Center — Cloud Design Patterns"
+        ]
+      },
+      "termos_busca": [
+        "microservices architecture trade-offs",
+        "microservice prerequisites",
+        "microservices anti-patterns",
+        "backends for frontends pattern",
+        "independent deployability",
+        "microsserviços vantagens e custos",
+        "pré-requisitos para microsserviços",
+        "antipadrões de microsserviços"
+      ]
+    },
+    {
+      "ordem": 10,
+      "slug": "granularidade-de-servicos-e-monolito-distribuido",
+      "titulo": "Granularidade de serviços e o monolito distribuído",
+      "escopo": "Como decidir o tamanho e a fronteira de um serviço: forças que pedem separar (volatilidade de código, escala e vazão distintas, tolerância a falha, segurança, propósito único, extensibilidade) e forças que pedem juntar (transações atômicas, fluxo de trabalho muito conversado, dependências de dados, código compartilhado); alinhamento com contextos de negócio; coesão funcional × decomposição por entidade ou por camada técnica; nanosserviços e serviços conversadores; e o antipadrão do monolito distribuído: sintomas (implantações coordenadas, mudanças que atravessam vários serviços, cadeias longas de chamadas síncronas, banco compartilhado, versões presas entre si), causas, formas de medir o acoplamento entre serviços e caminhos de correção, incluindo fundir serviços.",
+      "perguntas_chave": [
+        "Quais critérios objetivos justificam dividir um serviço em dois?",
+        "Quais critérios indicam que dois serviços deveriam ser um só?",
+        "Por que decompor por entidade ou por camada técnica costuma produzir serviços acoplados?",
+        "Quais sintomas revelam um monolito distribuído e como medi-los?",
+        "Como o acoplamento temporal, de implantação e de dados se manifesta entre serviços?",
+        "Que caminho seguir para sair de um monolito distribuído: fundir, redesenhar fronteiras ou trocar a forma de comunicação?",
+        "Como rever a granularidade à medida que o domínio e a carga mudam?"
+      ],
+      "nao_cobre": [
+        "Descoberta de bounded contexts e mapeamento de contextos (assunto 1)",
+        "Fronteiras de times e carga cognitiva (assunto 21)",
+        "Coesão e acoplamento em nível de classe (assunto 3)",
+        "Padrões de consistência entre serviços como saga (assunto 7)",
+        "Estratégia de migração a partir de um monolito (tópico decomposicao-de-monolito-em-servicos)"
+      ],
+      "cobre_obrigatorios": [
+        "granularidade de serviços e o antipadrão do monolito distribuído"
+      ],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Neal Ford, Mark Richards, Pramod Sadalage, Zhamak Dehghani — Software Architecture: The Hard Parts (desintegradores e integradores de granularidade)",
+          "Sam Newman — Building Microservices (2ª edição)",
+          "Vlad Khononov — Balancing Coupling in Software Design",
+          "Vlad Khononov — Learning Domain-Driven Design",
+          "Meilir Page-Jones — What Every Programmer Should Know About Object-Oriented Design (conascência)"
+        ],
+        "artigos": [
+          "David L. Parnas — On the Criteria To Be Used in Decomposing Systems into Modules"
+        ],
+        "blogs": [
+          "Jonathan Tower — Don't Build a Distributed Monolith (palestra)",
+          "Michael Nygard — The Entity Service Antipattern",
+          "Martin Fowler — MicroservicePremium"
+        ],
+        "sites": [
+          "microservices.io — padrões de decomposição",
+          "connascence.io"
+        ]
+      },
+      "termos_busca": [
+        "service granularity disintegrators integrators",
+        "distributed monolith anti-pattern",
+        "entity service antipattern",
+        "chatty services nanoservices",
+        "microservice boundaries coupling",
+        "granularidade de serviços",
+        "monolito distribuído",
+        "tamanho ideal de um microsserviço"
+      ]
+    },
+    {
+      "ordem": 11,
+      "slug": "dados-em-arquiteturas-de-servicos",
+      "titulo": "Propriedade e acesso a dados em arquiteturas de serviços",
+      "escopo": "As decisões de dados que definem se uma arquitetura de serviços funciona: um dono por dado e banco por serviço; o banco de integração compartilhado como antipadrão e as exceções aceitáveis; propriedade única, comum e conjunta de tabelas e como resolvê-las; como um serviço lê dados de outro (chamada entre serviços, replicação de colunas, cache replicado, domínio de dados compartilhado) e os trade-offs de cada opção; consultas que cruzam serviços por composição na borda ou por visão materializada alimentada por eventos; relatórios e análises sobre dados distribuídos; dados de referência; e a perda de junções, chaves estrangeiras e transações locais como custo estrutural do estilo.",
+      "perguntas_chave": [
+        "Como decidir qual serviço é dono de um dado quando vários o escrevem?",
+        "Por que o banco compartilhado entre serviços anula a implantação independente e quando ainda é aceitável?",
+        "Quais as opções para um serviço acessar dados que não lhe pertencem e o que cada uma custa?",
+        "Como responder a consultas que precisam de dados de vários serviços?",
+        "Como atender relatórios e análises sem acoplar-se aos bancos internos dos serviços?",
+        "Como tratar dados de referência usados por todos os serviços?"
+      ],
+      "nao_cobre": [
+        "Saga, outbox, transações distribuídas e modelos de consistência (assunto 7)",
+        "Captura de mudanças de dados, replicação e sharding como mecanismos de banco (assunto 4)",
+        "Escolha do modelo de dados e modelagem (assunto 4)",
+        "Pipelines analíticos e malha de dados (assunto 30)",
+        "Separação de modelos de leitura e escrita como estilo (tópico cqrs)",
+        "Técnicas de divisão do banco durante a migração (tópico decomposicao-de-monolito-em-servicos)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Neal Ford, Mark Richards, Pramod Sadalage, Zhamak Dehghani — Software Architecture: The Hard Parts (capítulos sobre propriedade e acesso a dados)",
+          "Sam Newman — Building Microservices (2ª edição)",
+          "Chris Richardson — Microservices Patterns (capítulos sobre consultas)",
+          "Martin Kleppmann — Designing Data-Intensive Applications",
+          "Pramod Sadalage, Scott Ambler — Refactoring Databases"
+        ],
+        "artigos": [
+          "Pat Helland — Data on the Outside versus Data on the Inside",
+          "Pat Helland — Life beyond Distributed Transactions: an Apostate's Opinion"
+        ],
+        "blogs": [
+          "Martin Fowler — IntegrationDatabase",
+          "Martin Fowler — ReportingDatabase"
+        ],
+        "sites": [
+          "microservices.io — Database per Service, Shared Database, API Composition"
+        ]
+      },
+      "termos_busca": [
+        "database per service",
+        "shared database anti-pattern",
+        "data ownership microservices",
+        "API composition pattern",
+        "data on the outside versus data on the inside",
+        "banco de dados por serviço",
+        "propriedade de dados em microsserviços",
+        "consultas entre serviços"
+      ]
+    },
+    {
+      "ordem": 12,
+      "slug": "interacao-entre-servicos-orquestracao-e-coreografia",
+      "titulo": "Estilos de interação entre serviços: síncrono, assíncrono, orquestração e coreografia",
+      "escopo": "As decisões de comunicação e coordenação vistas como decisão de arquitetura: interação síncrona × assíncrona e o acoplamento temporal que cada uma cria; requisição-resposta, mensagem unidirecional e publicação-assinatura como formas de colaboração; cadeias de chamadas e seu efeito em disponibilidade e latência compostas; coordenação de fluxos de trabalho por orquestrador central × coreografia entre participantes, com trade-offs de visibilidade do fluxo, tratamento de erro, acoplamento e evolução; onde o estado do fluxo fica em cada abordagem; combinações das dimensões comunicação, consistência e coordenação; e critérios para escolher por fluxo de negócio em vez de adotar uma regra única para o sistema.",
+      "perguntas_chave": [
+        "Como a escolha entre interação síncrona e assíncrona altera disponibilidade, latência e acoplamento?",
+        "O que acontece com a disponibilidade quando serviços são encadeados por chamadas síncronas?",
+        "Quando centralizar um fluxo em um orquestrador e quando distribuí-lo por coreografia?",
+        "Onde fica o estado do fluxo e quem responde pelos erros em cada abordagem?",
+        "Como evitar que o orquestrador concentre lógica de negócio de todos os serviços?",
+        "Como evitar que a coreografia torne o fluxo impossível de entender e alterar?"
+      ],
+      "nao_cobre": [
+        "Saga como padrão de consistência, compensações e outbox (assunto 7)",
+        "Mecanismo de execução durável e workflows de longa duração (assunto 8)",
+        "Brokers, filas, semânticas de entrega e back-pressure (assunto 8)",
+        "Estilos e contratos de API, schema de eventos (assunto 9)",
+        "Timeouts, retries e circuit breaker (assunto 6)",
+        "Topologias e tipos de evento do estilo orientado a eventos (tópico arquitetura-orientada-a-eventos)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Neal Ford, Mark Richards, Pramod Sadalage, Zhamak Dehghani — Software Architecture: The Hard Parts (capítulos sobre fluxo de trabalho e sagas transacionais)",
+          "Sam Newman — Building Microservices (2ª edição, capítulos sobre estilos de comunicação e workflow)",
+          "Bernd Ruecker — Practical Process Automation",
+          "Gregor Hohpe, Bobby Woolf — Enterprise Integration Patterns",
+          "Chris Richardson — Microservices Patterns"
+        ],
+        "artigos": [],
+        "blogs": [
+          "Bernd Ruecker — Why service collaboration needs choreography AND orchestration",
+          "Martin Fowler — What do you mean by Event-Driven?",
+          "Gregor Hohpe — enterpriseintegrationpatterns.com (ramblings)"
+        ],
+        "sites": [
+          "microservices.io — padrões de comunicação"
+        ]
+      },
+      "termos_busca": [
+        "orchestration vs choreography",
+        "synchronous vs asynchronous service communication",
+        "temporal coupling microservices",
+        "workflow coordination trade-offs",
+        "request-response vs event-driven collaboration",
+        "orquestração e coreografia",
+        "comunicação síncrona e assíncrona entre serviços",
+        "acoplamento temporal"
+      ]
+    },
+    {
+      "ordem": 13,
+      "slug": "decomposicao-de-monolito-em-servicos",
+      "titulo": "Decomposição de monolito em serviços",
+      "escopo": "Como planejar e conduzir a migração de um monolito para serviços como decisão de arquitetura: quando decompor e quando não; avaliar se a base de código é decomponível; decomposição baseada em componentes × bifurcação tática; identificar e dimensionar componentes, achatar hierarquias, agrupar em domínios e só então criar serviços; critérios para escolher o que extrair primeiro; a divisão do banco de dados como parte mais difícil (separar esquema antes ou depois do código, quebrar junções e chaves estrangeiras, dados compartilhados); migração incremental com convivência entre o antigo e o novo; métricas de progresso; e pontos de parada legítimos antes de chegar a microsserviços.",
+      "perguntas_chave": [
+        "Que evidências justificam iniciar uma decomposição e quais indicam que o problema é outro?",
+        "Como avaliar se o monolito tem estrutura interna suficiente para ser decomposto?",
+        "Em que ordem extrair e como escolher o primeiro candidato?",
+        "Como dividir o banco de dados sem interromper o sistema?",
+        "Como manter o sistema funcionando e entregando valor durante a migração?",
+        "Quando parar a decomposição em um estágio intermediário?",
+        "Quais erros tornam a migração mais cara que o problema original?"
+      ],
+      "nao_cobre": [
+        "Padrão strangler fig e camada anticorrupção como técnicas de integração com legado (assunto 25)",
+        "Técnica de migrations de schema, backfill e expand/contract (assunto 4)",
+        "Refatoração de código e code smells (assunto 3)",
+        "Estratégias de implantação e feature flags (assunto 13)",
+        "Reorganização de times durante a migração (assunto 21)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Sam Newman — Monolith to Microservices",
+          "Neal Ford, Mark Richards, Pramod Sadalage, Zhamak Dehghani — Software Architecture: The Hard Parts (decomposição baseada em componentes e separação de dados)",
+          "Michael Feathers — Working Effectively with Legacy Code",
+          "Pramod Sadalage, Scott Ambler — Refactoring Databases",
+          "Chris Richardson — Microservices Patterns (capítulo sobre refatoração para microsserviços)"
+        ],
+        "artigos": [],
+        "blogs": [
+          "Zhamak Dehghani — How to break a Monolith into Microservices (martinfowler.com)",
+          "Martin Fowler — MonolithFirst",
+          "Stefan Tilkov — Don't start with a monolith",
+          "Martin Fowler et al. — Patterns of Legacy Displacement"
+        ],
+        "sites": [
+          "microservices.io — Refactoring a monolith to microservices"
+        ]
+      },
+      "termos_busca": [
+        "monolith to microservices migration",
+        "component-based decomposition",
+        "tactical forking",
+        "splitting the database microservices",
+        "incremental migration architecture",
+        "decomposição de monolito",
+        "migração de monolito para microsserviços",
+        "divisão do banco de dados na migração"
+      ]
+    },
+    {
+      "ordem": 14,
+      "slug": "arquitetura-orientada-a-eventos",
+      "titulo": "Arquitetura orientada a eventos",
+      "escopo": "O estilo orientado a eventos: evento × comando × consulta × mensagem; evento de domínio × evento de integração; os padrões de uso de eventos (notificação, transferência de estado carregada pelo evento, eventos como fonte de verdade); eventos enxutos × eventos completos; topologias com intermediário simples e com mediador; inversão do acoplamento entre produtor e consumidor e o acoplamento que permanece (semântico, de formato, de ordem); consistência eventual como consequência do estilo e seu efeito na experiência do usuário; tratamento de erro e perda de visibilidade do fluxo; requisição-resposta sobre canais assíncronos; antipadrões (evento como comando disfarçado, eventos genéricos de alteração de registro, cadeias invisíveis de reações, consumidor que consulta o produtor a cada evento); e quando o estilo é indicado ou é complexidade desnecessária.",
+      "perguntas_chave": [
+        "Qual a diferença entre evento, comando e mensagem, e por que confundi-los gera acoplamento oculto?",
+        "Quais são os padrões de uso de eventos e que trade-offs cada um traz?",
+        "Quando publicar eventos enxutos e quando publicar eventos com o estado completo?",
+        "Quando usar topologia com intermediário simples e quando usar mediador?",
+        "Que acoplamento continua existindo entre produtor e consumidor?",
+        "Como manter o fluxo de negócio compreensível e depurável em um sistema orientado a eventos?",
+        "Quais sinais indicam que o estilo foi adotado onde uma chamada direta bastaria?"
+      ],
+      "nao_cobre": [
+        "Brokers, filas × streams, semânticas de entrega, dead letter queue e back-pressure (assunto 8)",
+        "Schema do evento, versionamento e compatibilidade (assunto 9)",
+        "Ordenação, outbox, saga e a ilusão do exactly-once (assunto 7)",
+        "Captura de mudanças de dados (assunto 4)",
+        "Processamento de streams (assunto 30)",
+        "Oficina de event storming (assunto 1)",
+        "Eventos como fonte de verdade em profundidade (tópico event-sourcing)",
+        "Deduplicação e consumidores idempotentes (assunto 8)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": true,
+      "fontes_sugeridas": {
+        "livros": [
+          "Mark Richards, Neal Ford — Fundamentals of Software Architecture (capítulo Event-Driven Architecture Style)",
+          "Gregor Hohpe, Bobby Woolf — Enterprise Integration Patterns",
+          "Ben Stopford — Designing Event-Driven Systems",
+          "Adam Bellemare — Building Event-Driven Microservices",
+          "Martin Kleppmann — Designing Data-Intensive Applications",
+          "Vaughn Vernon — Implementing Domain-Driven Design (eventos de domínio)"
+        ],
+        "artigos": [
+          "Brenda Michelson — Event-Driven Architecture Overview",
+          "Patrick Eugster et al. — The Many Faces of Publish/Subscribe",
+          "Jay Kreps — The Log: What every software engineer should know about real-time data's unifying abstraction"
+        ],
+        "blogs": [
+          "Martin Fowler — What do you mean by Event-Driven?",
+          "Martin Fowler — The Many Meanings of Event-Driven Architecture (palestra)",
+          "Oskar Dudycz — event-driven.io",
+          "Derek Comartin — codeopinion.com"
+        ],
+        "sites": [
+          "Microsoft Azure Architecture Center — Event-driven architecture style",
+          "enterpriseintegrationpatterns.com"
+        ]
+      },
+      "termos_busca": [
+        "event-driven architecture",
+        "event notification vs event-carried state transfer",
+        "broker topology vs mediator topology",
+        "domain events vs integration events",
+        "thin vs fat events",
+        "arquitetura orientada a eventos",
+        "notificação de evento e transferência de estado",
+        "eventos de domínio e de integração"
+      ]
+    },
+    {
+      "ordem": 15,
+      "slug": "cqrs",
+      "titulo": "CQRS: segregação de responsabilidade entre comando e consulta",
+      "escopo": "A separação entre o modelo que altera estado e os modelos que respondem consultas: origem na separação comando-consulta em nível de método; o espectro de adoção (modelos separados no mesmo banco, modelos de leitura materializados, armazenamentos distintos); comandos orientados a tarefa e seu efeito no desenho da interface; manipuladores de comando e de consulta; projeções síncronas × assíncronas; atraso entre escrita e leitura e as técnicas para o usuário ler o que acabou de escrever; reconstrução de modelos de leitura; CQRS sem event sourcing; aplicação restrita a partes do sistema; e os motivos pelos quais o padrão costuma ser adotado em excesso.",
+      "perguntas_chave": [
+        "Que problema concreto justifica separar os modelos de leitura e de escrita?",
+        "Quais são os níveis de adoção e qual o menor que resolve o problema?",
+        "Como manter os modelos de leitura atualizados e o que fazer quando ficam inconsistentes?",
+        "Como lidar com o atraso entre escrita e leitura na experiência do usuário?",
+        "Como o padrão influencia o desenho de comandos e da interface?",
+        "Por que CQRS não exige event sourcing nem mensageria?",
+        "Em quais partes de um sistema o padrão compensa e em quais só adiciona custo?"
+      ],
+      "nao_cobre": [
+        "Event sourcing (tópico event-sourcing)",
+        "Réplicas de leitura, visões materializadas e desnormalização como mecanismos de banco (assunto 4)",
+        "Cache de leitura (assunto 5)",
+        "Garantias de sessão e modelos de consistência (assunto 7)",
+        "Transporte e entrega das mensagens que alimentam projeções (assunto 8)",
+        "Agregados e modelo de domínio tático (assunto 3)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Vaughn Vernon — Implementing Domain-Driven Design",
+          "Dominic Betts et al. (Microsoft patterns & practices) — Exploring CQRS and Event Sourcing: A Journey into High Scalability, Availability, and Maintainability",
+          "Bertrand Meyer — Object-Oriented Software Construction (princípio da separação comando-consulta)",
+          "Chris Richardson — Microservices Patterns",
+          "Vlad Khononov — Learning Domain-Driven Design"
+        ],
+        "artigos": [
+          "Greg Young — CQRS Documents"
+        ],
+        "blogs": [
+          "Martin Fowler — CQRS",
+          "Udi Dahan — Clarified CQRS",
+          "Greg Young — CQRS, Task Based UIs, Event Sourcing agh!",
+          "Oskar Dudycz — event-driven.io",
+          "Jimmy Bogard — jimmybogard.com (textos sobre CQRS)"
+        ],
+        "sites": [
+          "Microsoft Azure Architecture Center — CQRS pattern",
+          "cqrs.nu"
+        ]
+      },
+      "termos_busca": [
+        "CQRS command query responsibility segregation",
+        "read model projection",
+        "task-based UI",
+        "read your own writes CQRS",
+        "CQRS without event sourcing",
+        "segregação de comando e consulta",
+        "modelo de leitura e modelo de escrita",
+        "projeções e consistência eventual"
+      ]
+    },
+    {
+      "ordem": 16,
+      "slug": "event-sourcing",
+      "titulo": "Event sourcing",
+      "escopo": "Persistir o estado como sequência imutável de eventos de domínio: fluxo de eventos por agregado; reidratação do estado e decisão de comando; controle de concorrência por versão esperada do fluxo; snapshots e quando realmente são necessários; projeções e modelos de leitura, com reconstrução por reprocessamento; evolução de eventos armazenados (conversão na leitura, versões de evento, eventos de correção, cópia e transformação do armazenamento); correção de erros por eventos compensatórios; fluxos de vida longa e fechamento de período; exclusão de dados pessoais em registro imutável (fragmentação criptográfica, separação de dados sensíveis); consultas temporais e auditoria como benefício; diferença entre event sourcing, orientação a eventos e registro de auditoria; e custos e armadilhas de produção (curva de aprendizado, eventos mal modelados, usar eventos internos como contrato externo, aplicar ao sistema inteiro).",
+      "perguntas_chave": [
+        "O que muda quando a fonte de verdade deixa de ser o estado atual e passa a ser o histórico de eventos?",
+        "Como desenhar fluxos de eventos e modelar eventos que capturem a intenção de negócio?",
+        "Como garantir consistência na escrita com concorrência otimista sobre o fluxo?",
+        "Quando snapshots são necessários e quais alternativas existem para fluxos longos?",
+        "Como construir, reconstruir e versionar projeções sem interromper o sistema?",
+        "Como evoluir eventos já gravados sem reescrever a história?",
+        "Como atender exclusão de dados pessoais em um armazenamento imutável?",
+        "Em que tipos de domínio o padrão compensa e quais sinais indicam que não deveria ser usado?",
+        "Por que eventos internos do armazenamento não devem ser publicados como contrato de integração?"
+      ],
+      "nao_cobre": [
+        "Schema e compatibilidade de eventos como contrato entre sistemas (assunto 9)",
+        "Transporte e entrega de eventos (assunto 8)",
+        "Outbox, ordenação e garantias de entrega entre armazenamento e publicação (assunto 7)",
+        "Captura de mudanças de dados e histórico de linhas como mecanismo de banco (assunto 4)",
+        "Política de auditoria, retenção e direitos do titular (assunto 17)",
+        "Agregados como padrão tático de modelagem (assunto 3)",
+        "Separação de modelos de leitura e escrita em geral (tópico cqrs)",
+        "Processamento de streams (assunto 30)"
+      ],
+      "cobre_obrigatorios": [
+        "event sourcing"
+      ],
+      "provavel_subpasta": true,
+      "fontes_sugeridas": {
+        "livros": [
+          "Greg Young — Versioning in an Event Sourced System",
+          "Vaughn Vernon — Implementing Domain-Driven Design",
+          "Dominic Betts et al. (Microsoft patterns & practices) — Exploring CQRS and Event Sourcing",
+          "Martin Kleppmann — Designing Data-Intensive Applications (capítulo sobre processamento de streams e event sourcing)",
+          "Adam Dymitruk e Martin Dilger — Understanding Eventsourcing (Martin Dilger)",
+          "Chris Richardson — Microservices Patterns (capítulo sobre event sourcing)"
+        ],
+        "artigos": [
+          "Greg Young — CQRS Documents",
+          "Pat Helland — Immutability Changes Everything",
+          "Jay Kreps — The Log: What every software engineer should know about real-time data's unifying abstraction",
+          "Michiel Overeem, Marten Spoor, Slinger Jansen — The Dark Side of Event Sourcing: Managing Data Conversion"
+        ],
+        "blogs": [
+          "Martin Fowler — Event Sourcing",
+          "Oskar Dudycz — event-driven.io",
+          "Greg Young — palestras sobre event sourcing (incluindo A Decade of DDD, CQRS, Event Sourcing)",
+          "Mathias Verraes — verraes.net (padrões de eventos)",
+          "Jérémie Chassaing — Functional Event Sourcing Decider (thinkbeforecoding.com)"
+        ],
+        "sites": [
+          "Microsoft Azure Architecture Center — Event Sourcing pattern",
+          "eventmodeling.org",
+          "cqrs.nu"
+        ]
+      },
+      "termos_busca": [
+        "event sourcing",
+        "event store optimistic concurrency expected version",
+        "event sourcing snapshots",
+        "event versioning upcasting",
+        "event sourcing GDPR crypto shredding",
+        "projection rebuild replay",
+        "decider pattern",
+        "event sourcing armadilhas em produção",
+        "versionamento de eventos armazenados",
+        "reconstrução de projeções"
+      ]
+    },
+    {
+      "ordem": 17,
+      "slug": "estilo-pipeline",
+      "titulo": "Estilo pipeline (dutos e filtros)",
+      "escopo": "O estilo de dutos e filtros: filtros independentes e sem conhecimento uns dos outros ligados por dutos; tipos de filtro (produtor, transformador, testador, consumidor); formato de dados uniforme entre estágios; execução sequencial × concorrente por estágio; composição, reordenação e reuso de filtros; tratamento de erro no meio do duto e reprocessamento parcial; estado e idempotência de filtros; a mesma ideia aplicada em escalas diferentes (cadeia de interceptadores em processo, compiladores, processamento de requisição, processamento de dados); características favorecidas e sacrificadas; e limites do estilo para fluxos interativos ou com muita ramificação.",
+      "perguntas_chave": [
+        "O que define um filtro e um duto e que restrições garantem a componibilidade?",
+        "Como escolher o formato de dados comum entre estágios e qual o custo de conversão?",
+        "Como tratar erro em um estágio intermediário sem perder nem duplicar trabalho?",
+        "Quando executar estágios em paralelo e como o estágio mais lento limita o conjunto?",
+        "Em que problemas o estilo se encaixa naturalmente e em quais vira camisa de força?",
+        "Como a mesma ideia aparece em cadeias de interceptadores dentro de uma aplicação?"
+      ],
+      "nao_cobre": [
+        "ETL, pipelines de dados e processamento de streams (assunto 30)",
+        "Padrões de integração empresarial e roteamento de mensagens (assunto 25)",
+        "Filas, back-pressure e semânticas de entrega (assunto 8)",
+        "Pipeline de integração e entrega contínuas (assunto 13)",
+        "Padrão cadeia de responsabilidade em nível de código (assunto 3)"
+      ],
+      "cobre_obrigatorios": [
+        "estilos pipeline, microkernel/plug-in e sem servidor"
+      ],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Frank Buschmann et al. — Pattern-Oriented Software Architecture, Volume 1 (padrão Pipes and Filters)",
+          "Mark Richards, Neal Ford — Fundamentals of Software Architecture (capítulo Pipeline Architecture Style)",
+          "Mary Shaw, David Garlan — Software Architecture: Perspectives on an Emerging Discipline",
+          "Gregor Hohpe, Bobby Woolf — Enterprise Integration Patterns (Pipes and Filters)",
+          "Brian Kernighan, Rob Pike — The Unix Programming Environment"
+        ],
+        "artigos": [
+          "David Garlan, Mary Shaw — An Introduction to Software Architecture",
+          "M. D. McIlroy, E. N. Pinson, B. A. Tague — UNIX Time-Sharing System: Foreword (Bell System Technical Journal, 1978)"
+        ],
+        "blogs": [],
+        "sites": [
+          "Microsoft Azure Architecture Center — Pipes and Filters pattern",
+          "enterpriseintegrationpatterns.com — Pipes and Filters"
+        ]
+      },
+      "termos_busca": [
+        "pipes and filters architecture",
+        "pipeline architecture style",
+        "filter types producer transformer tester consumer",
+        "middleware pipeline pattern",
+        "estilo pipeline",
+        "dutos e filtros",
+        "arquitetura de pipeline"
+      ]
+    },
+    {
+      "ordem": 18,
+      "slug": "microkernel-e-plug-ins",
+      "titulo": "Estilo microkernel e arquitetura de plug-ins",
+      "escopo": "O estilo de núcleo mínimo estendido por plug-ins: sistema central estável × módulos de extensão; pontos de extensão e contratos de plug-in; registro e descoberta de plug-ins; plug-ins ligados em tempo de compilação × carregados em tempo de execução; plug-ins em processo × fora de processo; isolamento, permissões e contenção de falha de extensões; versionamento e compatibilidade do contrato de extensão ao longo do tempo; dependências e ordem entre plug-ins; uso do estilo para variações por cliente, região ou produto; extensões escritas por terceiros e os cuidados de confiança; e o risco de o núcleo acumular regras específicas e deixar de ser mínimo.",
+      "perguntas_chave": [
+        "O que pertence ao núcleo e o que deve ser plug-in?",
+        "Como desenhar pontos de extensão estáveis sem prever todos os usos futuros?",
+        "Como registrar, descobrir e carregar plug-ins e qual o custo de cada forma?",
+        "Como isolar um plug-in defeituoso ou malicioso do núcleo e dos demais?",
+        "Como evoluir o contrato de extensão sem quebrar plug-ins existentes?",
+        "Quando usar o estilo para customização por cliente em vez de condicionais no núcleo?",
+        "Quais sinais mostram que o núcleo está absorvendo lógica que deveria ser extensão?"
+      ],
+      "nao_cobre": [
+        "Padrões de código Strategy e injeção de dependência (assunto 3)",
+        "Customização e isolamento por tenant (assunto 22)",
+        "Feature flags (assunto 13)",
+        "Sandbox e controles de segurança em profundidade (assunto 10)",
+        "Versionamento e deprecação de APIs públicas (assunto 9)",
+        "Design de SDK (assunto 9)"
+      ],
+      "cobre_obrigatorios": [
+        "estilos pipeline, microkernel/plug-in e sem servidor"
+      ],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Frank Buschmann et al. — Pattern-Oriented Software Architecture, Volume 1 (padrão Microkernel)",
+          "Mark Richards, Neal Ford — Fundamentals of Software Architecture (capítulo Microkernel Architecture Style)",
+          "Mark Richards — Software Architecture Patterns (relatório O'Reilly)",
+          "Erich Gamma, Kent Beck — Contributing to Eclipse: Principles, Patterns, and Plug-Ins",
+          "Amy Brown, Greg Wilson (org.) — The Architecture of Open Source Applications"
+        ],
+        "artigos": [
+          "Dorian Birsan — On Plug-ins and Extensible Architectures (ACM Queue)"
+        ],
+        "blogs": [
+          "Martin Fowler — Plugin (catálogo de Patterns of Enterprise Application Architecture)"
+        ],
+        "sites": [
+          "aosabook.org"
+        ]
+      },
+      "termos_busca": [
+        "microkernel architecture style",
+        "plug-in architecture",
+        "extension points plugin contract",
+        "plugin isolation sandboxing",
+        "extensible software architecture",
+        "arquitetura microkernel",
+        "arquitetura de plug-ins",
+        "pontos de extensão"
+      ]
+    },
+    {
+      "ordem": 19,
+      "slug": "arquitetura-sem-servidor",
+      "titulo": "Estilo sem servidor",
+      "escopo": "O estilo sem servidor como forma de estruturar um sistema: funções efêmeras acionadas por eventos combinadas com serviços gerenciados de back-end; funções sem estado e estado externalizado; composição por eventos, filas e fluxos de trabalho em vez de processos de longa vida; granularidade de funções (função única × função por operação × função que abriga uma aplicação inteira); consequências arquiteturais da partida a frio, dos limites de duração e de concorrência e da cobrança por execução; gargalos ao conectar funções elásticas a recursos de capacidade fixa; dependência do provedor e como delimitá-la; dificuldades de teste local, depuração e visibilidade; antipadrões (função chamando função em cadeia síncrona, monolito dentro de uma função, espera ociosa paga, recursão acidental por evento); e perfis de carga em que o estilo é ou não adequado.",
+      "perguntas_chave": [
+        "O que caracteriza o estilo sem servidor além de não administrar máquinas?",
+        "Como desenhar um sistema quando cada unidade de computação é efêmera e sem estado?",
+        "Qual a granularidade adequada de uma função e o que se perde nos extremos?",
+        "Como a partida a frio e os limites de execução restringem o desenho?",
+        "O que acontece quando funções elásticas encontram um recurso de capacidade fixa, como um banco relacional?",
+        "Como avaliar e conter a dependência do provedor?",
+        "Para quais perfis de carga e de equipe o estilo compensa e para quais sai mais caro ou mais lento?",
+        "Quais antipadrões são específicos do estilo?"
+      ],
+      "nao_cobre": [
+        "Comparação entre modelos de computação (máquina virtual, contêiner, função) e critérios de escolha de runtime (assunto 26)",
+        "Modelagem de custo e otimização financeira (assunto 20)",
+        "Filas, agendamento e execução durável como mecanismos (assunto 8)",
+        "Pool de conexões com o banco (assunto 4)",
+        "Observabilidade e rastreamento (assunto 12)",
+        "Topologias e tipos de evento (tópico arquitetura-orientada-a-eventos)"
+      ],
+      "cobre_obrigatorios": [
+        "estilos pipeline, microkernel/plug-in e sem servidor"
+      ],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Peter Sbarski — Serverless Architectures on AWS",
+          "Brendan Burns — Designing Distributed Systems",
+          "Sam Newman — Building Microservices (2ª edição, seção sobre funções como serviço)"
+        ],
+        "artigos": [
+          "Eric Jonas et al. — Cloud Programming Simplified: A Berkeley View on Serverless Computing",
+          "Joseph M. Hellerstein et al. — Serverless Computing: One Step Forward, Two Steps Back",
+          "Paul Castro, Vatche Ishakian, Vinod Muthusamy, Aleksander Slominski — The Rise of Serverless Computing (Communications of the ACM)"
+        ],
+        "blogs": [
+          "Mike Roberts — Serverless Architectures (martinfowler.com)",
+          "Yan Cui — theburningmonk.com",
+          "Jeremy Daly — jeremydaly.com (padrões de arquitetura sem servidor)"
+        ],
+        "sites": [
+          "AWS Well-Architected Framework — Serverless Applications Lens",
+          "Microsoft Azure Architecture Center — Serverless architecture style",
+          "CNCF Serverless Whitepaper"
+        ]
+      },
+      "termos_busca": [
+        "serverless architecture style",
+        "function as a service design patterns",
+        "serverless anti-patterns",
+        "cold start architectural impact",
+        "serverless vendor lock-in",
+        "arquitetura sem servidor",
+        "funções como serviço",
+        "antipadrões de arquitetura serverless"
+      ]
+    },
+    {
+      "ordem": 20,
+      "slug": "arquitetura-baseada-em-espaco",
+      "titulo": "Arquitetura baseada em espaço",
+      "escopo": "O estilo que remove o banco central do caminho da transação para suportar picos extremos e imprevisíveis de concorrência: unidades de processamento com dados em memória replicados entre si; a camada de coordenação (grade de mensagens, grade de dados, grade de processamento, gerente de implantação); persistência assíncrona por bombas de dados, com leitores e escritores de dados; colisões de dados entre réplicas e como estimá-las; aquecimento a frio e recarga após falha; origem no conceito de espaço de tuplas; relação com o modelo de atores como alternativa de estado em memória distribuído; e por que o estilo é raro: alto custo, complexidade de teste e aplicabilidade restrita.",
+      "perguntas_chave": [
+        "Que problema de escala o estilo resolve que serviços sem estado atrás de um banco não resolvem?",
+        "Quais são os componentes do estilo e que papel cada um cumpre?",
+        "Como os dados chegam ao armazenamento durável e o que se perde em uma falha?",
+        "Como estimar e tratar colisões de dados entre unidades replicadas?",
+        "Quais domínios justificam o custo e a complexidade do estilo?",
+        "Como o estilo se compara a alternativas com estado em memória particionado?"
+      ],
+      "nao_cobre": [
+        "Cache: camadas, invalidação e stampede (assunto 5)",
+        "Escala horizontal, balanceamento e serviços stateless (assunto 5)",
+        "Replicação, quóruns e resolução de conflitos (assuntos 4 e 7)",
+        "Concorrência em memória e locks distribuídos (assunto 15)",
+        "Brokers e filas (assunto 8)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Mark Richards, Neal Ford — Fundamentals of Software Architecture (capítulo Space-Based Architecture Style)",
+          "Mark Richards — Software Architecture Patterns (relatório O'Reilly)",
+          "Vaughn Vernon — Reactive Messaging Patterns with the Actor Model"
+        ],
+        "artigos": [
+          "David Gelernter — Generative Communication in Linda",
+          "Carl Hewitt, Peter Bishop, Richard Steiger — A Universal Modular ACTOR Formalism for Artificial Intelligence"
+        ],
+        "blogs": [],
+        "sites": [
+          "The Reactive Manifesto (reactivemanifesto.org)"
+        ]
+      },
+      "termos_busca": [
+        "space-based architecture",
+        "tuple space Linda",
+        "in-memory data grid architecture",
+        "processing unit data pump",
+        "actor model architecture",
+        "arquitetura baseada em espaço",
+        "espaço de tuplas",
+        "grade de dados em memória"
+      ]
+    },
+    {
+      "ordem": 21,
+      "slug": "selecao-combinacao-e-evolucao-de-estilos",
+      "titulo": "Seleção, combinação e evolução de estilos",
+      "escopo": "Como aplicar o catálogo a um sistema real: comparação lado a lado dos estilos pelas características que cada um favorece e sacrifica; fatores de decisão (complexidade do domínio, atributos prioritários, isolamento de dados, tamanho e maturidade da equipe, capacidade operacional, incerteza); começar simples e o princípio de preferir o monolito até haver evidência contrária; estilos híbridos e estilos distintos por parte do sistema (estilo interno de cada serviço ou módulo × estilo do sistema); combinações comuns e combinações que se sabotam; caminhos de evolução entre estilos e o que preservar para manter a migração barata; antipadrões de decisão (arquitetura guiada por currículo, cópia de empresas de escala muito diferente, adoção integral de um estilo por dogma); e sinais de que o estilo atual deixou de servir.",
+      "perguntas_chave": [
+        "Como comparar estilos de forma estruturada para um conjunto concreto de atributos prioritários?",
+        "Quais fatores de contexto pesam mais que as características teóricas do estilo?",
+        "Por que começar com a opção mais simples e que evidências justificam mudar?",
+        "Como combinar um estilo de sistema com estilos internos diferentes por parte?",
+        "Quais combinações funcionam bem e quais criam complexidade sem benefício?",
+        "Que decisões iniciais mantêm aberto o caminho de evolução para outro estilo?",
+        "Quais sinais de produção indicam que o estilo atual virou obstáculo?"
+      ],
+      "nao_cobre": [
+        "Método de análise de trade-offs, ATAM e reversibilidade de decisões (assunto 1)",
+        "Definição e priorização de atributos de qualidade e arquitetura mínima viável (assunto 1)",
+        "ADRs, modelo C4, fitness functions e arquitetura evolutiva como disciplina (assunto 18)",
+        "Lei de Conway e topologias de times (assunto 21)",
+        "Custo de infraestrutura por estilo (assunto 20)",
+        "Mecânica da migração de monolito para serviços (tópico decomposicao-de-monolito-em-servicos)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Mark Richards, Neal Ford — Fundamentals of Software Architecture (capítulo Choosing the Appropriate Architecture Style)",
+          "Neal Ford, Mark Richards, Pramod Sadalage, Zhamak Dehghani — Software Architecture: The Hard Parts",
+          "Gregor Hohpe — The Software Architect Elevator",
+          "Michael Keeling — Design It! From Programmer to Software Architect",
+          "Len Bass, Paul Clements, Rick Kazman — Software Architecture in Practice",
+          "George Fairbanks — Just Enough Software Architecture: A Risk-Driven Approach"
+        ],
+        "artigos": [
+          "Frank McSherry, Michael Isard, Derek G. Murray — Scalability! But at what COST?"
+        ],
+        "blogs": [
+          "Martin Fowler — MonolithFirst e MicroservicePremium",
+          "Dan McKinley — Choose Boring Technology",
+          "Stefan Tilkov — Don't start with a monolith",
+          "Gregor Hohpe — architectelevator.com"
+        ],
+        "sites": [
+          "developertoarchitect.com (Mark Richards)",
+          "Microsoft Azure Architecture Center — Architecture styles",
+          "Thoughtworks Technology Radar"
+        ]
+      },
+      "termos_busca": [
+        "choosing an architecture style",
+        "architecture styles comparison characteristics",
+        "hybrid architecture styles",
+        "monolith first vs microservices first",
+        "resume-driven development architecture",
+        "escolha de estilo arquitetural",
+        "comparação entre estilos arquiteturais",
+        "evolução de arquitetura"
+      ]
+    }
+  ]
+}

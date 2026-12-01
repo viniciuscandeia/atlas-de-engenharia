@@ -65,7 +65,7 @@ Camadas extras (serviço, modelo de apresentação, mapeador) não quebram o est
 - Padrões para organizar a lógica de domínio no código e desenho tático de domínio: ver [design de código](../design-de-codigo/).
 - Padrões de acesso a dados (repositório, unidade de trabalho): ver [design de código](../design-de-codigo/) e [banco de dados](../banco-de-dados/INDICE.md).
 - Camadas de cache: ver [escalabilidade e performance](../escalabilidade-e-performance/).
-- Separação entre cliente e servidor na interface: ver [arquitetura de clientes](../arquitetura-de-clientes/). Padrões de apresentação internos: [padrões de apresentação](./06-padroes-de-apresentacao.md).
+- Separação entre cliente e servidor na interface: ver [arquitetura de clientes](../arquitetura-de-clientes/). Padrões de apresentação internos: [padrões de apresentação](./06-padroes-de-apresentacao/INDICE.md).
 
 ## Regras
 

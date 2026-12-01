@@ -29,11 +29,11 @@ Quando o mesmo modelo serve a ambas, aparecem: incompatibilidade de representaç
 | 2. Modelos de leitura materializados no mesmo banco | Tabelas ou visões de leitura desnormalizadas, uma por tela ou caso de uso, no mesmo banco | Único banco, esquemas ou tabelas distintos | Síncrona (mesma transação) ou assíncrona (processo à parte) | Médio |
 | 3. Armazenamentos distintos | Modelo de leitura em armazenamento próprio, possivelmente de outra tecnologia, escalado à parte | Dois ou mais | Quase sempre assíncrona, via eventos ou captura de mudanças | Alto |
 
-(O nível em que o armazenamento de escrita é um log de eventos é o tópico [Event sourcing](./16-event-sourcing.md); CQRS não o exige.)
+(O nível em que o armazenamento de escrita é um log de eventos é o tópico [Event sourcing](./16-event-sourcing/INDICE.md); CQRS não o exige.)
 
 **Comando.** Pedido imperativo, em linguagem do domínio, para executar uma tarefa ("reservar quarto", "aprovar pedido"). Tem um único destinatário (um manipulador), pode ser rejeitado e carrega a **intenção** do usuário. Não é "definir campo X como Y". O cliente *envia* comandos; não os "publica".
 
-**Evento.** Notificação, no passado, de algo que já aconteceu ("quarto reservado"). Não pode ser rejeitado, pode ter vários consumidores. Eventos são um mecanismo comum para alimentar modelos de leitura, mas não o único. Detalhes de arquitetura orientada a eventos: [Arquitetura orientada a eventos](./14-arquitetura-orientada-a-eventos.md).
+**Evento.** Notificação, no passado, de algo que já aconteceu ("quarto reservado"). Não pode ser rejeitado, pode ter vários consumidores. Eventos são um mecanismo comum para alimentar modelos de leitura, mas não o único. Detalhes de arquitetura orientada a eventos: [Arquitetura orientada a eventos](./14-arquitetura-orientada-a-eventos/INDICE.md).
 
 **Consulta.** Pedido que não altera estado e devolve um objeto de transferência pronto para a visão. Sem regra de domínio.
 
@@ -123,7 +123,7 @@ Quando o mesmo modelo serve a ambas, aparecem: incompatibilidade de representaç
 | Projeção assíncrona alimentada por mensagens | Saída transacional + consumidor idempotente + ponto de controle por posição | Se mesma base: tabela atualizada na transação ou captura de mudanças |
 | Vários atores alteram o mesmo agregado e o usuário vê dados que mudam | Comandos por tarefa + versão esperada + rejeição por conflito | Última escrita vence só se o negócio aceitar |
 | Domínio simples, mas com telas lentas | Otimize consulta e índices antes de separar modelos | Veja [Otimização de consultas](../banco-de-dados/10-otimizacao-de-consultas.md) |
-| Precisa de histórico completo e reconstrução a partir dos fatos | Considere [Event sourcing](./16-event-sourcing.md) como decisão à parte | Reconstrua a partir do estado e dos registros de mudança |
+| Precisa de histórico completo e reconstrução a partir dos fatos | Considere [Event sourcing](./16-event-sourcing/INDICE.md) como decisão à parte | Reconstrua a partir do estado e dos registros de mudança |
 | Modelo de leitura quebrou ou mudou | Reconstrução lado a lado com versão | In-place se a indisponibilidade for aceitável |
 | Reescrever esquema ou lógica da projeção | Nova versão da projeção, carga inicial pela fonte, troca por limiar de atraso | Corrigir em linha só para ajuste trivial |
 

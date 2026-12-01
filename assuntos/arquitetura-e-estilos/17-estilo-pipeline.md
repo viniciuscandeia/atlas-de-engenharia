@@ -62,7 +62,7 @@ Também há **ramificação** (desvio por caminho ou por predicado, com ou sem r
 - Filas, contrapressão e semânticas de entrega: [mensageria e processamento assíncrono](../mensageria-e-processamento-assincrono/).
 - Pipeline de integração e entrega contínuas: [entrega contínua](../entrega-continua/).
 - Cadeia de responsabilidade como padrão de código: [design de código](../design-de-codigo/).
-- Extensão por plug-ins e funções sob demanda: [microkernel e plug-ins](./18-microkernel-e-plug-ins.md) e [estilo sem servidor](./19-arquitetura-sem-servidor.md). Seleção e combinação de estilos: [seleção, combinação e evolução](./21-selecao-combinacao-e-evolucao-de-estilos.md). Base conceitual: [fundamentos de estilos](./01-fundamentos-de-estilos-arquiteturais.md) e [arquitetura orientada a eventos](./14-arquitetura-orientada-a-eventos.md).
+- Extensão por plug-ins e funções sob demanda: [microkernel e plug-ins](./18-microkernel-e-plug-ins.md) e [estilo sem servidor](./19-arquitetura-sem-servidor.md). Seleção e combinação de estilos: [seleção, combinação e evolução](./21-selecao-combinacao-e-evolucao-de-estilos.md). Base conceitual: [fundamentos de estilos](./01-fundamentos-de-estilos-arquiteturais.md) e [arquitetura orientada a eventos](./14-arquitetura-orientada-a-eventos/INDICE.md).
 
 ### Por que existe
 Resolve o problema de um processamento complexo e sequencial que, concentrado num módulo, acopla as etapas, duplica lógica entre fluxos parecidos e impede mudar, inserir, reordenar ou escalar etapas isoladamente. O estilo troca esse acoplamento por **contratos de entrada e saída** explícitos e pequenos.

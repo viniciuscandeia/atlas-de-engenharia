@@ -23,7 +23,7 @@ relacionados: [arquitetura-e-estilos/11-dados-em-arquiteturas-de-servicos, arqui
 
 **3. Evento resumo (fato de negócio com informação completa).** Em vez de expor eventos granulares internos, publica-se um evento que representa um fato de negócio e traz as informações completas de que os consumidores precisam para cumprir a sua parte do processo. Difere da transferência de estado porque expressa o fato e pode disparar os próximos passos do fluxo, em vez de apenas replicar estado. Quando consumidores distintos precisam de etapas distintas, pode haver mais de um evento resumo.
 
-**4. Eventos como fonte de verdade.** O registro de eventos é o armazenamento primário e o estado atual é derivado dele (reprodução, instantâneos). Fica fora do escopo deste tópico: [16 — event sourcing](../16-event-sourcing.md). Separar leitura e escrita em modelos distintos, costumeiramente alimentado por eventos, é [15 — CQRS](../15-cqrs.md). O que importa aqui: event sourcing e CQRS são decisões independentes entre si e independentes de usar mensageria entre serviços; usar eventos para integrar serviços **não** exige armazenar estado como eventos.
+**4. Eventos como fonte de verdade.** O registro de eventos é o armazenamento primário e o estado atual é derivado dele (reprodução, instantâneos). Fica fora do escopo deste tópico: [16 — event sourcing](../16-event-sourcing/INDICE.md). Separar leitura e escrita em modelos distintos, costumeiramente alimentado por eventos, é [15 — CQRS](../15-cqrs.md). O que importa aqui: event sourcing e CQRS são decisões independentes entre si e independentes de usar mensageria entre serviços; usar eventos para integrar serviços **não** exige armazenar estado como eventos.
 
 **Eventos enxutos versus completos.** Dois extremos de conteúdo:
 - *Enxuto*: só identificadores (e talvez o instante em que a informação era válida). O consumidor busca o resto junto ao dono do dado.
@@ -58,7 +58,7 @@ A escolha é de tradeoff, não de preferência estética, e pode variar por cons
 9. **DEVERIA** criar canais ou variantes de evento por público quando consumidores têm necessidades conflitantes. Porque: evita um evento inflado que serve mal a todos.
 10. **EVITAR** o consumidor que consulta o produtor a cada evento recebido. Porque: reproduz uma chamada síncrona encoberta, acopla a disponibilidade e dobra a carga no produtor. Se acontece sempre, o evento está enxuto demais para o seu consumidor, ou o fato pertence ao serviço do consumidor.
 11. **EVITAR** eventos que carregam o objeto inteiro por precaução ("alguém pode precisar"). Porque: cresce o contrato, vaza modelo interno e dado sensível, e toda mudança de campo vira mudança coordenada.
-12. **EVITAR** apresentar event sourcing ou CQRS como parte necessária de integrar por eventos. Porque: são decisões independentes e muito mais caras ([15](../15-cqrs.md), [16](../16-event-sourcing.md)).
+12. **EVITAR** apresentar event sourcing ou CQRS como parte necessária de integrar por eventos. Porque: são decisões independentes e muito mais caras ([15](../15-cqrs.md), [16](../16-event-sourcing/INDICE.md)).
 
 ## Decisões
 
@@ -70,7 +70,7 @@ A escolha é de tradeoff, não de preferência estética, e pode variar por cons
 | Muitos consumidores externos precisam do mesmo fato de negócio | Evento resumo enriquecido, versionado | Se há necessidades conflitantes, canais por público |
 | Consumidores pedem sempre mais campos do evento | Questione o problema de negócio; considere evento resumo ou fronteira errada | Se for caso isolado e legítimo, variante dedicada |
 | Os dados cruzam a fronteira só porque os serviços foram cortados errado | Rever fronteiras e propriedade dos dados ([11](../11-dados-em-arquiteturas-de-servicos.md)) | Mantenha o evento e documente a dependência |
-| Há exigência de histórico imutável, auditoria forte ou reprodução | Considerar eventos como fonte de verdade ([16](../16-event-sourcing.md)) | Não adote por padrão |
+| Há exigência de histórico imutável, auditoria forte ou reprodução | Considerar eventos como fonte de verdade ([16](../16-event-sourcing/INDICE.md)) | Não adote por padrão |
 
 ## Checklist
 
