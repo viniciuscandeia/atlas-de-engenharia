@@ -28,7 +28,7 @@ Legenda de status: ✅ pronto · ⏳ pendente
 |---|---|---|---|
 | 1 | [planejamento-e-requisitos](assuntos/planejamento-e-requisitos/INDICE.md) | for definir requisitos, atributos de qualidade, domínio ou MVP | ✅ |
 | 2 | [arquitetura-e-estilos](assuntos/arquitetura-e-estilos/INDICE.md) | for escolher camadas, hexagonal, clean, MVC/MVP/MVVM, monolito ou microsserviços | ✅ |
-| 3 | design-de-codigo | for estruturar código: SOLID, patterns, DDD tático, refatoração | ⏳ |
+| 3 | [design-de-codigo](assuntos/design-de-codigo/INDICE.md) | for estruturar código: SOLID, patterns, DDD tático, refatoração | ✅ |
 | 4 | [banco-de-dados](assuntos/banco-de-dados/INDICE.md) | for modelar, indexar, otimizar, migrar, particionar ou replicar dados | ✅ |
 | 5 | [escalabilidade-e-performance](assuntos/escalabilidade-e-performance/INDICE.md) | a carga crescer ou a latência importar | ✅ |
 | 6 | resiliencia-e-tolerancia-a-falhas | o sistema chamar dependências ou precisar sobreviver a falhas | ⏳ |

@@ -1,0 +1,1468 @@
+{
+ "topicos": [
+  {
+   "ordem": 1,
+   "slug": "fundamentos-de-design-de-codigo",
+   "titulo": "Fundamentos de design de código: complexidade, modularidade e ocultação de informação",
+   "escopo": "A base conceitual de todo o assunto: o que é design de código e por que ele existe (controlar o custo de mudança); complexidade essencial × acidental; sintomas de complexidade (amplificação de mudança, carga cognitiva, desconhecidos desconhecidos); decomposição em módulos e o critério de ocultação de informação; interface × implementação; módulos profundos × rasos; abstração e vazamento de abstração; separação de interesses; programação tática × estratégica; e o vocabulário comum usado pelos demais tópicos.",
+   "perguntas_chave": [
+    "O que torna um código difícil de mudar e como reconhecer esses sintomas cedo?",
+    "Qual a diferença entre complexidade essencial e acidental e o que o design pode de fato reduzir?",
+    "Por que ocultação de informação é um critério de decomposição melhor do que a sequência de passos do processamento?",
+    "O que distingue um módulo profundo de um módulo raso e por que isso importa?",
+    "Quando uma abstração vaza e quais as consequências para quem a usa?",
+    "Como equilibrar investimento em design com entrega no curto prazo?"
+   ],
+   "nao_cobre": [
+    "Tipos e métricas detalhadas de coesão e acoplamento (tópico coesao-e-acoplamento)",
+    "Estilos arquiteturais e particionamento em nível de sistema (assunto 2)",
+    "Atributos de qualidade e análise de trade-offs (assunto 1)",
+    "Gestão de débito técnico (assunto 18)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "John Ousterhout — A Philosophy of Software Design",
+     "Steve McConnell — Code Complete",
+     "Andrew Hunt, David Thomas — The Pragmatic Programmer",
+     "Harold Abelson, Gerald Jay Sussman — Structure and Interpretation of Computer Programs"
+    ],
+    "artigos": [
+     "David L. Parnas — On the Criteria To Be Used in Decomposing Systems into Modules",
+     "Frederick P. Brooks — No Silver Bullet: Essence and Accidents of Software Engineering",
+     "Ben Moseley, Peter Marks — Out of the Tar Pit",
+     "Edsger W. Dijkstra — On the Role of Scientific Thought"
+    ],
+    "blogs": [
+     "Joel Spolsky — The Law of Leaky Abstractions",
+     "Martin Fowler — bliki (DesignStaminaHypothesis)"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "software design complexity",
+    "information hiding",
+    "deep modules shallow modules",
+    "essential vs accidental complexity",
+    "separation of concerns",
+    "leaky abstraction",
+    "ocultação de informação",
+    "complexidade essencial e acidental",
+    "separação de interesses"
+   ]
+  },
+  {
+   "ordem": 2,
+   "slug": "coesao-e-acoplamento",
+   "titulo": "Coesão e acoplamento",
+   "escopo": "Os dois eixos centrais de avaliação de um design: níveis clássicos de coesão (da coincidental à funcional) e de acoplamento (de conteúdo a dados); conascência como taxonomia moderna (estática e dinâmica; força, localidade e grau); acoplamento aferente e eferente; Lei de Deméter e encadeamento de chamadas; acoplamento temporal e por estado global; acoplamento a abstrações × a implementações; dependências implícitas; como reduzir acoplamento sem cair em indireção excessiva; e como usar esses critérios para decidir onde um comportamento deve morar.",
+   "perguntas_chave": [
+    "Quais são os níveis de coesão e de acoplamento e como identificá-los em código real?",
+    "O que a conascência acrescenta à visão clássica de acoplamento?",
+    "Quando o acoplamento é aceitável ou até desejável?",
+    "Como a Lei de Deméter se relaciona com encapsulamento e quando aplicá-la literalmente é um erro?",
+    "Como detectar acoplamento temporal e dependência de estado global?",
+    "Que sinais indicam que um módulo tem mais de um motivo de coesão?"
+   ],
+   "nao_cobre": [
+    "Acoplamento estático e dinâmico entre serviços e quantum arquitetural (assunto 2)",
+    "Princípios de coesão e acoplamento entre pacotes (tópico modularizacao-em-pacotes)",
+    "Métricas numéricas e ferramentas de medição (tópico metricas-e-analise-estatica-de-codigo)",
+    "Acoplamento entre times e Lei de Conway (assunto 21)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Edward Yourdon, Larry Constantine — Structured Design: Fundamentals of a Discipline of Computer Program and Systems Design",
+     "Meilir Page-Jones — What Every Programmer Should Know About Object-Oriented Design",
+     "Vlad Khononov — Balancing Coupling in Software Design",
+     "Craig Larman — Applying UML and Patterns (padrões GRASP)"
+    ],
+    "artigos": [
+     "W. P. Stevens, G. J. Myers, L. L. Constantine — Structured Design (IBM Systems Journal, 1974)",
+     "Karl Lieberherr, Ian Holland — Assuring Good Style for Object-Oriented Programs"
+    ],
+    "blogs": [
+     "Martin Fowler — Reducing Coupling (IEEE Software)",
+     "Jim Weirich — palestras sobre connascence"
+    ],
+    "sites": [
+     "connascence.io"
+    ]
+   },
+   "termos_busca": [
+    "cohesion and coupling",
+    "types of cohesion",
+    "types of coupling",
+    "connascence",
+    "law of demeter",
+    "temporal coupling",
+    "GRASP low coupling high cohesion",
+    "coesão e acoplamento",
+    "conascência",
+    "lei de Deméter"
+   ]
+  },
+  {
+   "ordem": 3,
+   "slug": "legibilidade-nomes-e-funcoes",
+   "titulo": "Código limpo: legibilidade, nomes, funções e comentários",
+   "escopo": "As práticas de código limpo no nível de linha, função e arquivo: escolha de nomes que revelam intenção e consistência de vocabulário; tamanho, nível de abstração e número de parâmetros de funções; separação entre comando e consulta; efeitos colaterais ocultos; parâmetros booleanos e de sinalização; cláusulas de guarda e redução de aninhamento; comentários que explicam o porquê × comentários que repetem o código; formatação, ordem de leitura e convenções de equipe; código expressivo × código engenhoso; e a crítica às regras rígidas (funções minúsculas a qualquer custo, fragmentação excessiva).",
+   "perguntas_chave": [
+    "O que faz um nome ser bom e como manter um vocabulário consistente no código?",
+    "Qual o tamanho adequado de uma função e que critério usar além da contagem de linhas?",
+    "Quando um comentário agrega valor e quando sinaliza um problema de design?",
+    "Como reduzir aninhamento e condicionais complexas sem esconder a lógica?",
+    "Quais recomendações populares de código limpo são contestadas e por quê?",
+    "Como uma equipe define e mantém convenções de estilo sem discussão recorrente?"
+   ],
+   "nao_cobre": [
+    "Linguagem ubíqua como prática de modelagem com o negócio (assunto 1)",
+    "Tratamento de erros, exceções e tipos resultado (assunto 16)",
+    "Automação de estilo por linters e formatadores (tópico metricas-e-analise-estatica-de-codigo)",
+    "Revisão de código como processo (assunto 11)",
+    "Catálogo de code smells (tópico code-smells)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Robert C. Martin — Clean Code: A Handbook of Agile Software Craftsmanship",
+     "Steve McConnell — Code Complete",
+     "Dustin Boswell, Trevor Foucher — The Art of Readable Code",
+     "Brian Kernighan, Rob Pike — The Practice of Programming",
+     "Kent Beck — Implementation Patterns",
+     "John Ousterhout — A Philosophy of Software Design"
+    ],
+    "artigos": [
+     "Bertrand Meyer — Object-Oriented Software Construction (princípio Command-Query Separation)"
+    ],
+    "blogs": [
+     "Martin Fowler — bliki (CommandQuerySeparation, FlagArgument, TwoHardThings)",
+     "John Ousterhout e Robert C. Martin — debate público sobre A Philosophy of Software Design × Clean Code"
+    ],
+    "sites": [
+     "Google Style Guides (google.github.io/styleguide)"
+    ]
+   },
+   "termos_busca": [
+    "clean code naming",
+    "function length guidelines",
+    "command query separation",
+    "guard clauses",
+    "flag argument",
+    "code comments best practices",
+    "clean code criticism",
+    "código limpo",
+    "nomes que revelam intenção",
+    "legibilidade de código"
+   ]
+  },
+  {
+   "ordem": 4,
+   "slug": "abstracao-duplicacao-e-simplicidade",
+   "titulo": "Abstração, duplicação e simplicidade: DRY, KISS, YAGNI e design simples",
+   "escopo": "Os princípios que regulam quanta abstração criar: DRY como unicidade de conhecimento (e não de texto); duplicação acidental × duplicação real; regra de três; o custo da abstração errada e da generalização prematura; YAGNI e o custo de carregar funcionalidade especulativa; KISS e as quatro regras do design simples; simples × fácil; otimização prematura; indireção × abstração; como decidir entre duplicar e extrair; e quando desfazer uma abstração.",
+   "perguntas_chave": [
+    "O que DRY realmente proíbe e por que código parecido nem sempre é duplicação?",
+    "Quando extrair uma abstração e quando tolerar duplicação?",
+    "Como reconhecer uma abstração errada e como revertê-la com segurança?",
+    "Qual o custo real de construir flexibilidade que ninguém pediu?",
+    "Qual a diferença entre simples e fácil e por que ela importa para o design?",
+    "Como aplicar as regras do design simples em ordem de prioridade?"
+   ],
+   "nao_cobre": [
+    "Mecânica passo a passo das refatorações de extração e de reversão (tópico refatoracao)",
+    "MVP e arquitetura mínima viável como decisão de produto (assunto 1)",
+    "Débito técnico e sua gestão (assunto 18)",
+    "Otimização de desempenho (assunto 5)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Andrew Hunt, David Thomas — The Pragmatic Programmer",
+     "Kent Beck — Extreme Programming Explained",
+     "Kent Beck — Tidy First?",
+     "Sandi Metz, Katrina Owen — 99 Bottles of OOP"
+    ],
+    "artigos": [
+     "Donald E. Knuth — Structured Programming with go to Statements"
+    ],
+    "blogs": [
+     "Sandi Metz — The Wrong Abstraction",
+     "Martin Fowler — bliki (Yagni, BeckDesignRules, IsDesignDead)",
+     "Dan Abramov — Goodbye, Clean Code",
+     "Rich Hickey — Simple Made Easy (palestra)"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "DRY principle knowledge duplication",
+    "wrong abstraction",
+    "rule of three refactoring",
+    "YAGNI",
+    "KISS principle",
+    "four rules of simple design",
+    "premature abstraction",
+    "simple made easy",
+    "abstração prematura",
+    "duplicação de código"
+   ]
+  },
+  {
+   "ordem": 5,
+   "slug": "fundamentos-de-orientacao-a-objetos",
+   "titulo": "Fundamentos do design orientado a objetos",
+   "escopo": "Os mecanismos e heurísticas de design com objetos: encapsulamento e proteção de estado; atribuição de responsabilidades; troca de mensagens e o princípio diga, não pergunte; polimorfismo como substituto de condicionais; interface × classe abstrata × classe concreta; composição × herança e o problema da classe base frágil; delegação; objetos de caso especial e objeto nulo; getters e setters e a quebra de encapsulamento; classes de dados × objetos com comportamento; e as heurísticas clássicas de atribuição de responsabilidade.",
+   "perguntas_chave": [
+    "O que encapsulamento protege de fato e como ele é quebrado sem que se perceba?",
+    "Quando preferir composição a herança e quando a herança ainda é adequada?",
+    "Como decidir a qual objeto pertence uma responsabilidade?",
+    "Quando substituir condicionais por polimorfismo e quando isso é exagero?",
+    "Quais os riscos de hierarquias profundas e da classe base frágil?",
+    "Como evitar objetos que são apenas sacos de dados sem cair em objetos que fazem tudo?"
+   ],
+   "nao_cobre": [
+    "Os cinco princípios SOLID em detalhe (tópico principios-solid)",
+    "Catálogo de padrões de projeto (tópico padroes-de-projeto-gof)",
+    "Entidades e objetos de valor do DDD (tópico entidades-e-objetos-de-valor)",
+    "Estilo funcional e imutabilidade (tópico paradigma-funcional-e-imutabilidade)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Bertrand Meyer — Object-Oriented Software Construction",
+     "Sandi Metz — Practical Object-Oriented Design: An Agile Primer Using Ruby",
+     "Rebecca Wirfs-Brock, Alan McKean — Object Design: Roles, Responsibilities, and Collaborations",
+     "Arthur J. Riel — Object-Oriented Design Heuristics",
+     "Craig Larman — Applying UML and Patterns",
+     "Joshua Bloch — Effective Java",
+     "Steve Freeman, Nat Pryce — Growing Object-Oriented Software, Guided by Tests",
+     "David West — Object Thinking"
+    ],
+    "artigos": [
+     "Barbara Liskov — Data Abstraction and Hierarchy",
+     "William R. Cook — On Understanding Data Abstraction, Revisited",
+     "Kent Beck, Ward Cunningham — A Laboratory for Teaching Object-Oriented Thinking (cartões CRC)"
+    ],
+    "blogs": [
+     "Martin Fowler — bliki (TellDontAsk, GetterEradicator)",
+     "Andrew Hunt, David Thomas — Tell, Don't Ask"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "encapsulation object-oriented design",
+    "composition over inheritance",
+    "fragile base class problem",
+    "tell don't ask",
+    "replace conditional with polymorphism",
+    "GRASP patterns",
+    "responsibility-driven design",
+    "null object pattern",
+    "composição sobre herança",
+    "encapsulamento",
+    "design orientado a objetos"
+   ]
+  },
+  {
+   "ordem": 6,
+   "slug": "principios-solid",
+   "titulo": "Princípios SOLID",
+   "escopo": "Os cinco princípios, um por um, com origem, formulação precisa, exemplos de violação e de aplicação, e críticas: responsabilidade única (um motivo para mudar, um ator); aberto-fechado (pontos de extensão e o custo de antecipá-los); substituição de Liskov (subtipagem comportamental, contratos, variância); segregação de interfaces (interfaces por papel do cliente); inversão de dependência (o princípio: políticas não dependem de detalhes; propriedade da abstração). Inclui a relação entre os princípios, a aplicação fora de linguagens orientadas a objetos e os excessos comuns (interfaces para tudo, classes minúsculas).",
+   "perguntas_chave": [
+    "Como definir responsabilidade de forma operacional, sem cair em classes com um único método?",
+    "Onde vale a pena criar pontos de extensão e onde o princípio aberto-fechado vira especulação?",
+    "Que regras uma subclasse precisa obedecer para ser substituível e como violações aparecem em produção?",
+    "Como dimensionar interfaces a partir de quem as consome?",
+    "A quem pertence a abstração na inversão de dependência e por que isso muda a direção do acoplamento?",
+    "Quais são as principais críticas ao SOLID e em que contexto elas procedem?"
+   ],
+   "nao_cobre": [
+    "Mecanismo de injeção de dependência, raiz de composição e contêineres (tópico injecao-de-dependencia)",
+    "Inversão de dependência como regra de arquitetura hexagonal, clean e onion (assunto 2)",
+    "Princípios de coesão e acoplamento de pacotes (tópico modularizacao-em-pacotes)",
+    "Pré-condições, pós-condições e invariantes como técnica geral (tópico contratos-invariantes-e-modelagem-com-tipos)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Robert C. Martin — Agile Software Development: Principles, Patterns, and Practices",
+     "Robert C. Martin — Clean Architecture",
+     "Bertrand Meyer — Object-Oriented Software Construction"
+    ],
+    "artigos": [
+     "Robert C. Martin — Design Principles and Design Patterns",
+     "Robert C. Martin — The Open-Closed Principle; The Liskov Substitution Principle; The Dependency Inversion Principle; The Interface Segregation Principle (série em The C++ Report)",
+     "Barbara Liskov, Jeannette Wing — A Behavioral Notion of Subtyping",
+     "Barbara Liskov — Data Abstraction and Hierarchy"
+    ],
+    "blogs": [
+     "Robert C. Martin — The Clean Code Blog (The Single Responsibility Principle)",
+     "Dan North — CUPID: for joyful coding",
+     "Mark Seemann — blog.ploeh.dk"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "SOLID principles",
+    "single responsibility principle",
+    "open closed principle",
+    "liskov substitution principle behavioral subtyping",
+    "interface segregation principle",
+    "dependency inversion principle",
+    "SOLID criticism CUPID",
+    "princípios SOLID",
+    "princípio da responsabilidade única",
+    "inversão de dependência"
+   ]
+  },
+  {
+   "ordem": 7,
+   "slug": "contratos-invariantes-e-modelagem-com-tipos",
+   "titulo": "Contratos, invariantes e modelagem com tipos",
+   "escopo": "Como fazer o próprio código garantir a correção do modelo: design por contrato (pré-condições, pós-condições, invariantes de classe) e asserções; objetos sempre válidos e construção controlada; obsessão por primitivos e tipos específicos de domínio; tornar estados ilegais irrepresentáveis com tipos soma e produto; a ideia de converter em tipo rico em vez de revalidar repetidamente; tipos opacos e identificadores tipados; nulabilidade explícita; programação defensiva × confiança em contratos internos; e os limites da abordagem em linguagens de tipagem dinâmica.",
+   "perguntas_chave": [
+    "Que garantias um objeto deve oferecer sobre o próprio estado em qualquer momento?",
+    "Como modelar um domínio de modo que estados inválidos não possam ser construídos?",
+    "Quando criar um tipo específico em vez de usar um primitivo e qual o custo?",
+    "Onde verificar contratos: em quem chama, em quem é chamado ou no tipo?",
+    "Como aplicar essas ideias em linguagens sem tipos algébricos ou com tipagem dinâmica?",
+    "Quando a programação defensiva interna passa a ser ruído?"
+   ],
+   "nao_cobre": [
+    "Validação de entrada nas fronteiras, forma e semântica (assunto 16)",
+    "Exceções × tipos resultado e taxonomia de erros (assunto 16)",
+    "Máquinas de estado explícitas e transições válidas (assunto 15)",
+    "Objetos de valor como bloco tático do DDD (tópico entidades-e-objetos-de-valor)",
+    "Constraints e integridade no banco (assunto 4)",
+    "Testes de propriedade (assunto 11)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Bertrand Meyer — Object-Oriented Software Construction",
+     "Scott Wlaschin — Domain Modeling Made Functional",
+     "Barbara Liskov, John Guttag — Program Development in Java: Abstraction, Specification, and Object-Oriented Design",
+     "Joshua Bloch — Effective Java"
+    ],
+    "artigos": [
+     "Bertrand Meyer — Applying \"Design by Contract\"",
+     "C. A. R. Hoare — An Axiomatic Basis for Computer Programming"
+    ],
+    "blogs": [
+     "Alexis King — Parse, Don't Validate",
+     "Yaron Minsky — Effective ML (make illegal states unrepresentable)",
+     "Scott Wlaschin — Designing with Types (fsharpforfunandprofit.com)",
+     "Martin Fowler — bliki (ValueObject) e refactoring: Replace Primitive with Object"
+    ],
+    "sites": [
+     "fsharpforfunandprofit.com"
+    ]
+   },
+   "termos_busca": [
+    "design by contract",
+    "class invariants",
+    "make illegal states unrepresentable",
+    "parse don't validate",
+    "primitive obsession",
+    "type-driven design",
+    "algebraic data types domain modeling",
+    "always valid domain model",
+    "design por contrato",
+    "invariantes de classe",
+    "obsessão por primitivos"
+   ]
+  },
+  {
+   "ordem": 8,
+   "slug": "paradigma-funcional-e-imutabilidade",
+   "titulo": "Paradigma funcional e imutabilidade",
+   "escopo": "As técnicas do estilo funcional aplicáveis a qualquer linguagem: funções puras e transparência referencial; efeitos colaterais e seu isolamento; imutabilidade de dados (cópia com alteração, compartilhamento estrutural, estruturas persistentes, custo e quando mutação local é aceitável); funções de ordem superior, composição e aplicação parcial; transformações declarativas de coleções; tipos algébricos e casamento de padrões; ausência de valor e encadeamento de computações como abstrações funcionais; núcleo funcional com casca imperativa; relação com orientação a objetos (o problema da expressão, estilos híbridos); benefícios para testes, raciocínio e concorrência; e armadilhas (abstração excessiva, desempenho, legibilidade para a equipe).",
+   "perguntas_chave": [
+    "O que é uma função pura e que garantias ela dá para teste e raciocínio?",
+    "Como adotar imutabilidade em uma base de código majoritariamente imperativa e qual o custo?",
+    "Como separar decisão de efeito para manter a lógica de negócio pura?",
+    "Quando o estilo funcional é mais adequado que o orientado a objetos e vice-versa?",
+    "Como estruturas de dados persistentes tornam a imutabilidade viável em desempenho?",
+    "Quais abstrações funcionais valem o custo de aprendizado para uma equipe comum?"
+   ],
+   "nao_cobre": [
+    "Modelos de concorrência e primitivas de sincronização (assunto 15)",
+    "Exceções × tipos resultado como estratégia de tratamento de erros (assunto 16)",
+    "Modelagem de domínio com tipos e estados irrepresentáveis (tópico contratos-invariantes-e-modelagem-com-tipos)",
+    "Event sourcing e fluxos de eventos como estilo (assunto 2)",
+    "Infraestrutura imutável (assunto 26)",
+    "Processamento de streams de dados (assunto 30)"
+   ],
+   "cobre_obrigatorios": [
+    "paradigma funcional e imutabilidade"
+   ],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Harold Abelson, Gerald Jay Sussman — Structure and Interpretation of Computer Programs",
+     "Eric Normand — Grokking Simplicity",
+     "Scott Wlaschin — Domain Modeling Made Functional",
+     "Paul Chiusano, Rúnar Bjarnason — Functional Programming in Scala",
+     "Chris Okasaki — Purely Functional Data Structures",
+     "Michael Feathers et al. / Neal Ford — Functional Thinking (Neal Ford)",
+     "Joshua Bloch — Effective Java (item sobre minimizar mutabilidade)"
+    ],
+    "artigos": [
+     "John Hughes — Why Functional Programming Matters",
+     "John Backus — Can Programming Be Liberated from the von Neumann Style?",
+     "Ben Moseley, Peter Marks — Out of the Tar Pit",
+     "Philip Wadler — Monads for Functional Programming",
+     "Philip Wadler — The Expression Problem"
+    ],
+    "blogs": [
+     "Gary Bernhardt — Boundaries e Functional Core, Imperative Shell (Destroy All Software)",
+     "Rich Hickey — The Value of Values e Simple Made Easy (palestras)",
+     "Mark Seemann — blog.ploeh.dk (impureim sandwich, dependency rejection)",
+     "Scott Wlaschin — fsharpforfunandprofit.com"
+    ],
+    "sites": [
+     "fsharpforfunandprofit.com",
+     "Mostly Adequate Guide to Functional Programming"
+    ]
+   },
+   "termos_busca": [
+    "functional programming principles",
+    "pure functions referential transparency",
+    "immutability benefits costs",
+    "persistent data structures structural sharing",
+    "functional core imperative shell",
+    "higher-order functions composition",
+    "expression problem",
+    "functional vs object-oriented design",
+    "paradigma funcional",
+    "imutabilidade",
+    "funções puras",
+    "núcleo funcional casca imperativa"
+   ]
+  },
+  {
+   "ordem": 9,
+   "slug": "injecao-de-dependencia",
+   "titulo": "Injeção de dependência e inversão de controle",
+   "escopo": "O mecanismo pelo qual um objeto recebe seus colaboradores em vez de criá-los: inversão de controle como ideia geral; formas de injeção (construtor, método, propriedade) e seus trade-offs; raiz de composição e montagem do grafo de objetos; injeção manual × contêiner; ciclos de vida (único, por escopo, transitório) e o defeito da dependência cativa; antipadrões (localizador de serviços, contexto ambiente, dependências ocultas, construtor inchado como sintoma); dependências voláteis × estáveis; injeção em estilo funcional (passagem de funções, aplicação parcial); costuras para substituição em testes; configuração por código × por convenção; e quando a injeção é excesso.",
+   "perguntas_chave": [
+    "Qual a diferença entre inversão de controle, inversão de dependência e injeção de dependência?",
+    "Por que a injeção por construtor é o padrão e quando usar as outras formas?",
+    "Onde deve ficar a montagem do grafo de objetos e por que só ali?",
+    "Quando um contêiner compensa em relação à injeção manual?",
+    "Que defeitos surgem de ciclos de vida incompatíveis entre dependências?",
+    "Por que o localizador de serviços é considerado antipadrão e que sinais indicam excesso de dependências?"
+   ],
+   "nao_cobre": [
+    "Princípio da inversão de dependência em si (tópico principios-solid)",
+    "Portas e adaptadores e a regra de dependência arquitetural (assunto 2)",
+    "Dublês de teste e estratégia de testes (assunto 11)",
+    "Configuração em runtime e gestão de segredos (assuntos 26 e 10)",
+    "Padrões criacionais do catálogo GoF (tópico padroes-de-projeto-gof)"
+   ],
+   "cobre_obrigatorios": [
+    "injeção de dependência"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Mark Seemann, Steven van Deursen — Dependency Injection Principles, Practices, and Patterns",
+     "Dhanji R. Prasanna — Dependency Injection: Design Patterns Using Spring and Guice",
+     "Steve Freeman, Nat Pryce — Growing Object-Oriented Software, Guided by Tests",
+     "Michael Feathers — Working Effectively with Legacy Code"
+    ],
+    "artigos": [
+     "Martin Fowler — Inversion of Control Containers and the Dependency Injection Pattern",
+     "Ralph E. Johnson, Brian Foote — Designing Reusable Classes"
+    ],
+    "blogs": [
+     "Mark Seemann — blog.ploeh.dk (Composition Root, Service Locator is an Anti-Pattern, Pure DI)",
+     "Martin Fowler — bliki (InversionOfControl)",
+     "Miško Hevery — Guide: Writing Testable Code"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "dependency injection",
+    "inversion of control",
+    "composition root",
+    "constructor injection",
+    "service locator anti-pattern",
+    "captive dependency lifetime",
+    "pure DI vs container",
+    "dependency injection functional programming",
+    "injeção de dependência",
+    "inversão de controle",
+    "raiz de composição"
+   ]
+  },
+  {
+   "ordem": 10,
+   "slug": "padroes-de-projeto-gof",
+   "titulo": "Padrões de projeto GoF",
+   "escopo": "O catálogo clássico de vinte e três padrões e seu uso criterioso: o que é um padrão (problema, contexto, forças, consequências); padrões criacionais, estruturais e comportamentais, cada um com intenção, estrutura, variações, consequências e confusões comuns entre padrões parecidos; quais padrões permanecem relevantes, quais foram absorvidos por recursos de linguagem (funções de primeira classe, tipos soma, módulos) e quais são hoje considerados problemáticos (instância única global); padrões como alvo de refatoração e não como ponto de partida; e o antipadrão de aplicar padrões sem a força que os justifica.",
+   "perguntas_chave": [
+    "Que problema cada padrão resolve e que forças justificam seu custo?",
+    "Como distinguir padrões estruturalmente parecidos (estratégia × estado, decorador × proxy, adaptador × fachada)?",
+    "Quais padrões se tornam triviais ou desnecessários com funções de primeira classe e tipos algébricos?",
+    "Por que a instância única global é problemática e quais as alternativas?",
+    "Como chegar a um padrão por refatoração em vez de aplicá-lo de antemão?",
+    "Que sinais indicam uso excessivo de padrões?"
+   ],
+   "nao_cobre": [
+    "Padrões arquiteturais e de apresentação (assunto 2)",
+    "Padrões de aplicações corporativas para persistência (tópicos repository, unidade-de-trabalho-e-fronteira-transacional e padroes-de-mapeamento-objeto-relacional-no-codigo)",
+    "Padrões de integração empresarial (assunto 25)",
+    "Padrões de concorrência e máquinas de estado explícitas como técnica (assunto 15)",
+    "Padrões de resiliência (assunto 6)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Erich Gamma, Richard Helm, Ralph Johnson, John Vlissides — Design Patterns: Elements of Reusable Object-Oriented Software",
+     "Eric Freeman, Elisabeth Robson — Head First Design Patterns",
+     "Joshua Kerievsky — Refactoring to Patterns",
+     "Robert Nystrom — Game Programming Patterns",
+     "Christopher Alexander — A Pattern Language",
+     "Frank Buschmann et al. — Pattern-Oriented Software Architecture, Volume 1"
+    ],
+    "artigos": [
+     "Peter Norvig — Design Patterns in Dynamic Languages (apresentação)",
+     "Bobby Woolf — The Null Object Pattern (Pattern Languages of Program Design 3)"
+    ],
+    "blogs": [
+     "Martin Fowler — bliki",
+     "Mark Seemann — blog.ploeh.dk (série From design patterns to category theory)"
+    ],
+    "sites": [
+     "refactoring.guru/design-patterns",
+     "sourcemaking.com/design_patterns",
+     "Portland Pattern Repository (wiki.c2.com)"
+    ]
+   },
+   "termos_busca": [
+    "GoF design patterns",
+    "creational structural behavioral patterns",
+    "strategy vs state pattern",
+    "decorator vs proxy vs adapter",
+    "singleton anti-pattern",
+    "design patterns functional programming",
+    "refactoring to patterns",
+    "pattern overuse",
+    "padrões de projeto GoF",
+    "padrões criacionais estruturais comportamentais"
+   ]
+  },
+  {
+   "ordem": 11,
+   "slug": "organizacao-da-logica-de-negocio",
+   "titulo": "Organização da lógica de negócio: roteiro de transação, modelo de domínio e camada de serviço",
+   "escopo": "As formas de estruturar regras de negócio no código e o critério de escolha: roteiro de transação, módulo de tabela, modelo de domínio e camada de serviço; modelo anêmico × modelo rico e quando o anêmico é escolha legítima; onde colocar cada tipo de regra (objeto de domínio, serviço, caso de uso); lógica de negócio vazando para controladores, consultas ou interface; relação entre complexidade do domínio e padrão adequado; e caminhos de evolução de um padrão para outro.",
+   "perguntas_chave": [
+    "Que padrão de organização da lógica convém a cada nível de complexidade de domínio?",
+    "Quando um modelo anêmico é um problema e quando é a escolha pragmática correta?",
+    "Como decidir se uma regra pertence a um objeto de domínio, a um serviço ou ao caso de uso?",
+    "Quais sinais mostram que roteiros de transação cresceram além do sustentável?",
+    "Como migrar gradualmente de roteiros de transação para um modelo de domínio?",
+    "Como impedir que regras de negócio se espalhem por controladores e consultas?"
+   ],
+   "nao_cobre": [
+    "Camadas, hexagonal, clean e fatias verticais como estilo arquitetural (assunto 2)",
+    "Blocos táticos do DDD em detalhe (tópicos entidades-e-objetos-de-valor, agregados, servicos-de-dominio-fabricas-e-especificacoes)",
+    "Lógica de negócio em funções, triggers e procedimentos do banco (assunto 4)",
+    "Subdomínios e destilação do domínio (assunto 1)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Martin Fowler — Patterns of Enterprise Application Architecture",
+     "Eric Evans — Domain-Driven Design: Tackling Complexity in the Heart of Software",
+     "Vlad Khononov — Learning Domain-Driven Design",
+     "Scott Millett, Nick Tune — Patterns, Principles, and Practices of Domain-Driven Design",
+     "Harry Percival, Bob Gregory — Architecture Patterns with Python"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Martin Fowler — bliki (AnemicDomainModel)",
+     "Jimmy Bogard — blog (série sobre modelos de domínio ricos)"
+    ],
+    "sites": [
+     "martinfowler.com/eaaCatalog",
+     "cosmicpython.com"
+    ]
+   },
+   "termos_busca": [
+    "transaction script vs domain model",
+    "table module pattern",
+    "service layer pattern",
+    "anemic domain model",
+    "rich domain model",
+    "domain logic patterns",
+    "where to put business logic",
+    "roteiro de transação",
+    "modelo de domínio anêmico",
+    "camada de serviço"
+   ]
+  },
+  {
+   "ordem": 12,
+   "slug": "entidades-e-objetos-de-valor",
+   "titulo": "DDD tático: entidades e objetos de valor",
+   "escopo": "Os dois blocos básicos do modelo de domínio: entidade (identidade, continuidade e ciclo de vida; igualdade por identidade; geração e atribuição de identidade do ponto de vista do modelo) e objeto de valor (igualdade por atributos, imutabilidade, substituição em vez de alteração, comportamento sem efeitos colaterais, todo conceitual); critérios para decidir entre um e outro; objetos de valor como forma de expressar a linguagem do domínio e concentrar regras; coleções de valores; implicações do mapeamento para armazenamento sobre o desenho do modelo; e erros comuns (entidades demais, valores mutáveis, identidade técnica vazando para o domínio).",
+   "perguntas_chave": [
+    "Que critério separa uma entidade de um objeto de valor em um caso ambíguo?",
+    "Por que objetos de valor devem ser imutáveis e que comportamento devem carregar?",
+    "Como definir igualdade e identidade de entidades sem depender do armazenamento?",
+    "Quando um conceito que parecia entidade é melhor modelado como valor?",
+    "Como persistir objetos de valor sem deformar o modelo?",
+    "Que regras de negócio devem migrar de serviços para objetos de valor?"
+   ],
+   "nao_cobre": [
+    "Formato e estratégia de geração de identificadores (assunto 14)",
+    "Representação de dinheiro e de tempo (assunto 14)",
+    "Fronteiras de consistência e agregados (tópico agregados)",
+    "Linguagem ubíqua e bounded contexts (assunto 1)",
+    "Tipos de domínio e estados irrepresentáveis como técnica geral (tópico contratos-invariantes-e-modelagem-com-tipos)",
+    "Modelagem de tabelas e chaves (assunto 4)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Eric Evans — Domain-Driven Design: Tackling Complexity in the Heart of Software",
+     "Vaughn Vernon — Implementing Domain-Driven Design",
+     "Vaughn Vernon — Domain-Driven Design Distilled",
+     "Scott Millett, Nick Tune — Patterns, Principles, and Practices of Domain-Driven Design",
+     "Jimmy Nilsson — Applying Domain-Driven Design and Patterns",
+     "Vladimir Khorikov — Unit Testing Principles, Practices, and Patterns"
+    ],
+    "artigos": [
+     "Eric Evans — Domain-Driven Design Reference: Definitions and Pattern Summaries"
+    ],
+    "blogs": [
+     "Martin Fowler — bliki (ValueObject, EvansClassification)",
+     "Vladimir Khorikov — enterprisecraftsmanship.com",
+     "Dan Bergh Johnsson — Power Use of Value Objects in DDD (palestra)"
+    ],
+    "sites": [
+     "domainlanguage.com"
+    ]
+   },
+   "termos_busca": [
+    "DDD entity vs value object",
+    "value object immutability equality",
+    "entity identity domain-driven design",
+    "tactical DDD building blocks",
+    "value object persistence",
+    "DDD tático",
+    "entidade e objeto de valor",
+    "value object"
+   ]
+  },
+  {
+   "ordem": 13,
+   "slug": "agregados",
+   "titulo": "DDD tático: agregados",
+   "escopo": "O agregado como fronteira de consistência transacional: raiz do agregado e acesso apenas por ela; invariantes verdadeiras que precisam valer a cada transação; regras de projeto (agregados pequenos, referência a outros agregados por identidade, um agregado por transação, consistência eventual entre agregados); dimensionamento a partir de invariantes e de padrões de uso; carregamento e gravação do agregado inteiro; controle de versão do agregado para conflito entre alterações concorrentes, do ponto de vista do modelo; relações entre agregados; agregados grandes e coleções ilimitadas; e os sintomas de fronteira errada (contenção, transações que tocam vários agregados, modelo travado).",
+   "perguntas_chave": [
+    "Como descobrir a fronteira correta de um agregado a partir das invariantes do negócio?",
+    "Por que agregados pequenos são preferíveis e quando um agregado maior se justifica?",
+    "O que fazer quando uma regra envolve mais de um agregado?",
+    "Por que referenciar outros agregados por identidade e não por referência direta?",
+    "Como lidar com agregados que contêm coleções que crescem sem limite?",
+    "Que sintomas em produção indicam fronteiras de agregado mal definidas?"
+   ],
+   "nao_cobre": [
+    "Mecanismos de bloqueio otimista e pessimista no banco (assunto 4)",
+    "Saga, outbox e consistência entre serviços (assunto 7)",
+    "Persistência por fluxo de eventos e reidratação (assunto 2, event sourcing)",
+    "Decisão otimista × pessimista e tratamento de conflito na aplicação (assunto 15)",
+    "Bounded contexts e mapa de contextos (assunto 1)",
+    "Agregação de dados em consultas analíticas (assunto 4)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Eric Evans — Domain-Driven Design: Tackling Complexity in the Heart of Software",
+     "Vaughn Vernon — Implementing Domain-Driven Design",
+     "Vlad Khononov — Learning Domain-Driven Design",
+     "Scott Millett, Nick Tune — Patterns, Principles, and Practices of Domain-Driven Design",
+     "Harry Percival, Bob Gregory — Architecture Patterns with Python"
+    ],
+    "artigos": [
+     "Vaughn Vernon — Effective Aggregate Design (partes I, II e III)",
+     "Pat Helland — Life beyond Distributed Transactions: an Apostate's Opinion"
+    ],
+    "blogs": [
+     "Martin Fowler — bliki (DDD_Aggregate)",
+     "Vladimir Khorikov — enterprisecraftsmanship.com",
+     "Kamil Grzybek — blog sobre modelagem de agregados"
+    ],
+    "sites": [
+     "dddcommunity.org"
+    ]
+   },
+   "termos_busca": [
+    "DDD aggregate design",
+    "aggregate root",
+    "consistency boundary",
+    "effective aggregate design",
+    "reference aggregates by identity",
+    "small aggregates",
+    "one aggregate per transaction",
+    "agregado DDD",
+    "raiz de agregado",
+    "fronteira de consistência"
+   ]
+  },
+  {
+   "ordem": 14,
+   "slug": "servicos-de-dominio-fabricas-e-especificacoes",
+   "titulo": "DDD tático: serviços de domínio, fábricas e especificações",
+   "escopo": "Os blocos táticos que complementam entidades, valores e agregados: serviço de domínio (operação do domínio sem dono natural, sem estado) e sua distinção de serviço de aplicação e de serviço de infraestrutura; o risco de esvaziar o modelo ao abusar de serviços; fábricas para encapsular criação complexa e garantir invariantes na construção e na reconstituição; especificação para expressar regras de seleção, validação e criação de forma combinável; políticas e regras como objetos; módulos do modelo nomeados pela linguagem do domínio; e a técnica de duplo despacho entre agregado e serviço.",
+   "perguntas_chave": [
+    "Quando uma operação merece um serviço de domínio em vez de viver em uma entidade ou valor?",
+    "Como diferenciar na prática serviço de domínio, de aplicação e de infraestrutura?",
+    "Quando uma fábrica dedicada é melhor que um construtor ou método de criação?",
+    "Em que situações a especificação compensa e quando é só cerimônia?",
+    "Como um agregado pode usar um serviço de domínio sem depender de infraestrutura?",
+    "Como evitar que serviços de domínio absorvam toda a lógica e tornem o modelo anêmico?"
+   ],
+   "nao_cobre": [
+    "Serviços de aplicação e casos de uso (tópico servicos-de-aplicacao-e-objetos-de-transferencia)",
+    "Padrões criacionais GoF em geral (tópico padroes-de-projeto-gof)",
+    "Especificação usada para montar consultas no repositório (tópico repository)",
+    "Serviços como unidade de implantação (assunto 2)",
+    "Validação de entrada (assunto 16)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Eric Evans — Domain-Driven Design: Tackling Complexity in the Heart of Software",
+     "Vaughn Vernon — Implementing Domain-Driven Design",
+     "Scott Millett, Nick Tune — Patterns, Principles, and Practices of Domain-Driven Design",
+     "Jimmy Nilsson — Applying Domain-Driven Design and Patterns"
+    ],
+    "artigos": [
+     "Eric Evans, Martin Fowler — Specifications",
+     "Eric Evans — Domain-Driven Design Reference"
+    ],
+    "blogs": [
+     "Vladimir Khorikov — enterprisecraftsmanship.com (domain services × application services)",
+     "Jimmy Bogard — blog (domain services e double dispatch)"
+    ],
+    "sites": [
+     "martinfowler.com"
+    ]
+   },
+   "termos_busca": [
+    "DDD domain service",
+    "domain service vs application service",
+    "DDD factory pattern",
+    "specification pattern",
+    "policy object domain",
+    "double dispatch domain service",
+    "serviço de domínio",
+    "fábrica DDD",
+    "padrão especificação"
+   ]
+  },
+  {
+   "ordem": 15,
+   "slug": "eventos-de-dominio-no-codigo",
+   "titulo": "DDD tático: eventos de domínio no código",
+   "escopo": "O evento de domínio como elemento do modelo, dentro de um processo: o que é um fato do domínio e como nomeá-lo; quem cria o evento (agregado) e quando é despachado (antes ou depois da confirmação da transação); formas de coletar e despachar em memória; manipuladores síncronos na mesma transação × posteriores; uso para desacoplar efeitos secundários e coordenar agregados; distinção entre evento de domínio interno e evento de integração publicado para fora; riscos (fluxo implícito difícil de seguir, efeitos em cascata, perda do evento entre a transação e o despacho) e quando uma chamada direta é melhor.",
+   "perguntas_chave": [
+    "O que qualifica um acontecimento como evento de domínio?",
+    "Onde os eventos devem ser criados e em que momento despachados em relação à transação?",
+    "Quando tratar o evento na mesma transação e quando depois dela?",
+    "Qual a diferença entre evento de domínio e evento de integração e por que não expor o primeiro diretamente?",
+    "Como manter o fluxo compreensível quando há muitos manipuladores?",
+    "Em que ponto o problema deixa de ser de design de código e exige entrega confiável?"
+   ],
+   "nao_cobre": [
+    "Arquitetura orientada a eventos e event sourcing como estilo (assunto 2)",
+    "Schema e versionamento de eventos (assunto 9)",
+    "Transporte, entrega e filas (assunto 8)",
+    "Outbox, ordenação e consistência entre serviços (assunto 7)",
+    "Event storming como técnica de descoberta (assunto 1)",
+    "Padrão Observer do catálogo GoF em geral (tópico padroes-de-projeto-gof)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Vaughn Vernon — Implementing Domain-Driven Design",
+     "Scott Millett, Nick Tune — Patterns, Principles, and Practices of Domain-Driven Design",
+     "Vlad Khononov — Learning Domain-Driven Design",
+     "Harry Percival, Bob Gregory — Architecture Patterns with Python"
+    ],
+    "artigos": [
+     "Eric Evans — Domain-Driven Design Reference (Domain Events)"
+    ],
+    "blogs": [
+     "Martin Fowler — Domain Event (martinfowler.com/eaaDev)",
+     "Udi Dahan — Domain Events – Salvation",
+     "Jimmy Bogard — A better domain events pattern",
+     "Kamil Grzybek — blog (domain events e integração)"
+    ],
+    "sites": [
+     "cosmicpython.com"
+    ]
+   },
+   "termos_busca": [
+    "domain events DDD",
+    "domain event vs integration event",
+    "dispatch domain events before or after commit",
+    "in-process domain events",
+    "domain event handlers transaction",
+    "eventos de domínio",
+    "evento de domínio × evento de integração"
+   ]
+  },
+  {
+   "ordem": 16,
+   "slug": "servicos-de-aplicacao-e-objetos-de-transferencia",
+   "titulo": "Serviços de aplicação, casos de uso e objetos de transferência",
+   "escopo": "O código que orquestra o domínio e o protege das bordas: serviço de aplicação e caso de uso como unidade (carregar, delegar ao domínio, persistir, responder); comandos, consultas e manipuladores como forma de organizar casos de uso; o que não deve estar nessa camada (regra de negócio) e o que deve (coordenação, transação, autorização de chamada); objetos de transferência de dados, modelos de entrada e de saída; mapeamento entre modelo de domínio, modelo de persistência e modelo de contrato; custo do mapeamento e quando compartilhar um modelo é aceitável; montadores e tradutores; e o risco de expor entidades de domínio diretamente nas bordas.",
+   "perguntas_chave": [
+    "Qual é a responsabilidade exata de um serviço de aplicação e o que nunca deve conter?",
+    "Como organizar casos de uso: um serviço com muitos métodos ou um manipulador por caso?",
+    "Quando vale manter modelos separados para domínio, persistência e contrato externo?",
+    "Quais os riscos de devolver entidades de domínio diretamente pela interface externa?",
+    "Como reduzir o custo de mapeamento sem acoplar as camadas?",
+    "Onde ficam transação e verificação de permissão em relação ao caso de uso?"
+   ],
+   "nao_cobre": [
+    "Portas e adaptadores, clean, onion e fatias verticais como estilo (assunto 2)",
+    "CQRS como estilo arquitetural (assunto 2)",
+    "Design de contratos de API e versionamento (assunto 9)",
+    "Camada anticorrupção entre contextos e sistemas (assuntos 1 e 25)",
+    "Modelos de autorização (assunto 29)",
+    "Validação de entrada (assunto 16)",
+    "Especificação funcional de casos de uso (assunto 1)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Martin Fowler — Patterns of Enterprise Application Architecture (Service Layer, Data Transfer Object, Remote Facade)",
+     "Vaughn Vernon — Implementing Domain-Driven Design",
+     "Robert C. Martin — Clean Architecture",
+     "Harry Percival, Bob Gregory — Architecture Patterns with Python",
+     "Ivar Jacobson — Object-Oriented Software Engineering: A Use Case Driven Approach",
+     "Tom Hombergs — Get Your Hands Dirty on Clean Architecture"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Martin Fowler — bliki (LocalDTO, DataTransferObject)",
+     "Jimmy Bogard — blog (casos de uso como manipuladores de requisição)",
+     "Mark Seemann — blog.ploeh.dk"
+    ],
+    "sites": [
+     "martinfowler.com/eaaCatalog"
+    ]
+   },
+   "termos_busca": [
+    "application service pattern",
+    "use case interactor",
+    "command handler pattern",
+    "data transfer object",
+    "DTO mapping domain model",
+    "exposing domain entities in API",
+    "serviço de aplicação",
+    "caso de uso",
+    "objeto de transferência de dados"
+   ]
+  },
+  {
+   "ordem": 17,
+   "slug": "padroes-de-mapeamento-objeto-relacional-no-codigo",
+   "titulo": "Padrões de acesso a dados no código: registro ativo, mapeador de dados e gateways",
+   "escopo": "As escolhas de design para ligar objetos a dados armazenados, vistas pelo lado do código: gateway de tabela e de linha; registro ativo × mapeador de dados e o que cada um impõe ao modelo de domínio; mapa de identidade; carga tardia como padrão de design e seus efeitos sobre encapsulamento e fronteiras; objeto de consulta; ignorância de persistência e seu custo; descompasso de impedância objeto-relacional como força de design; modelo de domínio separado × modelo de persistência; e critérios de escolha conforme a complexidade do domínio.",
+   "perguntas_chave": [
+    "Que restrições o registro ativo impõe ao modelo e a partir de que complexidade ele atrapalha?",
+    "O que o mapeador de dados compra em independência e quanto custa?",
+    "Para que serve o mapa de identidade e que defeitos sua ausência causa?",
+    "Como a carga tardia afeta as fronteiras do modelo e a previsibilidade do código?",
+    "Vale separar modelo de domínio e modelo de persistência?",
+    "Como escolher o padrão de acesso a dados de acordo com o padrão de organização da lógica?"
+   ],
+   "nao_cobre": [
+    "Uso e ajuste de ORM, problema N+1, pool de conexões e paginação (assunto 4)",
+    "Repository em profundidade (tópico repository)",
+    "Unidade de trabalho e transação (tópico unidade-de-trabalho-e-fronteira-transacional)",
+    "Modelagem de tabelas, herança em tabelas e normalização (assunto 4)",
+    "Cache de aplicação (assunto 5)"
+   ],
+   "cobre_obrigatorios": [
+    "padrões de persistência no código: Repository, Unit of Work"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Martin Fowler — Patterns of Enterprise Application Architecture",
+     "Jimmy Nilsson — Applying Domain-Driven Design and Patterns",
+     "Scott W. Ambler — Agile Database Techniques",
+     "Harry Percival, Bob Gregory — Architecture Patterns with Python"
+    ],
+    "artigos": [
+     "Ted Neward — The Vietnam of Computer Science",
+     "Scott W. Ambler — Mapping Objects to Relational Databases"
+    ],
+    "blogs": [
+     "Martin Fowler — bliki (OrmHate) e catálogo eaaCatalog",
+     "Jeff Atwood — Object-Relational Mapping is the Vietnam of Computer Science"
+    ],
+    "sites": [
+     "martinfowler.com/eaaCatalog"
+    ]
+   },
+   "termos_busca": [
+    "active record vs data mapper",
+    "table data gateway row data gateway",
+    "identity map pattern",
+    "lazy load pattern",
+    "query object pattern",
+    "persistence ignorance",
+    "object-relational impedance mismatch",
+    "registro ativo × mapeador de dados",
+    "padrões de acesso a dados",
+    "ignorância de persistência"
+   ]
+  },
+  {
+   "ordem": 18,
+   "slug": "repository",
+   "titulo": "Padrão Repository",
+   "escopo": "O Repository em profundidade, como dono único do tema na base: a ideia de coleção de agregados em memória; um repositório por raiz de agregado; interface definida pelo domínio e implementação na infraestrutura; estilo orientado a coleção × orientado a persistência; desenho da interface (métodos com intenção × consultas genéricas, especificação, vazamento de construções de consulta); repositório genérico e suas críticas; repositório sobre um mapeador existente: abstração útil ou camada redundante; leitura para telas e relatórios fora do repositório; diferença para objeto de acesso a dados e para gateway; implementação em memória para testes; e antipadrões (repositório por tabela, regra de negócio no repositório, repositório devolvendo estruturas de persistência).",
+   "perguntas_chave": [
+    "Que problema o Repository resolve e em que difere de um objeto de acesso a dados?",
+    "Por que um repositório por agregado e não por tabela?",
+    "Como desenhar a interface sem vazar detalhes do mecanismo de consulta?",
+    "Quando o repositório genérico ajuda e quando empobrece o modelo?",
+    "Vale criar repositório sobre uma biblioteca de mapeamento que já oferece abstração semelhante?",
+    "Como atender consultas de leitura complexas sem distorcer o repositório?"
+   ],
+   "nao_cobre": [
+    "Otimização de consultas, índices e paginação no banco (assunto 4)",
+    "Uso de ORM, N+1 e pool de conexões (assunto 4)",
+    "Confirmação transacional e rastreamento de mudanças (tópico unidade-de-trabalho-e-fronteira-transacional)",
+    "Modelos de leitura e projeções em CQRS (assunto 2)",
+    "Cache de resultados (assunto 5)",
+    "Dublês e estratégia de teste de persistência (assunto 11)"
+   ],
+   "cobre_obrigatorios": [
+    "padrões de persistência no código: Repository, Unit of Work"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Eric Evans — Domain-Driven Design: Tackling Complexity in the Heart of Software",
+     "Martin Fowler — Patterns of Enterprise Application Architecture",
+     "Vaughn Vernon — Implementing Domain-Driven Design",
+     "Harry Percival, Bob Gregory — Architecture Patterns with Python",
+     "Scott Millett, Nick Tune — Patterns, Principles, and Practices of Domain-Driven Design",
+     "Jimmy Nilsson — Applying Domain-Driven Design and Patterns"
+    ],
+    "artigos": [
+     "Eric Evans, Martin Fowler — Specifications"
+    ],
+    "blogs": [
+     "Martin Fowler — Repository (martinfowler.com/eaaCatalog/repository.html)",
+     "Greg Young — textos sobre repositório genérico em DDD",
+     "Jimmy Bogard — blog (críticas ao repositório genérico)",
+     "Vladimir Khorikov — enterprisecraftsmanship.com"
+    ],
+    "sites": [
+     "cosmicpython.com",
+     "martinfowler.com/eaaCatalog"
+    ]
+   },
+   "termos_busca": [
+    "repository pattern DDD",
+    "repository vs DAO",
+    "generic repository anti-pattern",
+    "collection-oriented vs persistence-oriented repository",
+    "repository per aggregate",
+    "repository over ORM",
+    "specification pattern repository",
+    "in-memory repository testing",
+    "padrão Repository",
+    "repositório por agregado"
+   ]
+  },
+  {
+   "ordem": 19,
+   "slug": "unidade-de-trabalho-e-fronteira-transacional",
+   "titulo": "Unit of Work e demarcação de transações no código",
+   "escopo": "Como o código delimita o que é gravado junto: o padrão unidade de trabalho (rastrear objetos novos, alterados e removidos e confirmar tudo de uma vez); rastreamento de mudanças implícito × registro explícito; relação com repositórios e com o mapa de identidade; onde demarcar a transação (caso de uso, e não repositório nem domínio); demarcação declarativa × programática e suas armadilhas; duração da unidade de trabalho e escopo por requisição; transações longas de negócio e controle de concorrência offline do ponto de vista do design; o que acontece com efeitos externos dentro da unidade (chamadas remotas, mensagens); e antipadrões (transação aberta durante a renderização, confirmação espalhada, unidade de trabalho compartilhada entre fluxos).",
+   "perguntas_chave": [
+    "Que problema a unidade de trabalho resolve além de abrir e confirmar uma transação?",
+    "Em que camada a transação deve ser demarcada e por quê?",
+    "Quais os riscos da demarcação declarativa invisível no código?",
+    "Como a unidade de trabalho se relaciona com repositórios e com a regra de um agregado por transação?",
+    "O que fazer com chamadas externas e publicação de mensagens dentro da unidade de trabalho?",
+    "Como tratar uma operação de negócio que se estende por várias requisições?"
+   ],
+   "nao_cobre": [
+    "Níveis de isolamento, propriedades transacionais e anomalias (assunto 4)",
+    "Locks de linha e implementação de bloqueio otimista e pessimista (assunto 4)",
+    "Transações distribuídas, saga e outbox (assunto 7)",
+    "Idempotência (assuntos 6, 8 e 9)",
+    "Concorrência em memória (assunto 15)",
+    "Pool de conexões (assunto 4)"
+   ],
+   "cobre_obrigatorios": [
+    "padrões de persistência no código: Repository, Unit of Work"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Martin Fowler — Patterns of Enterprise Application Architecture (Unit of Work, Identity Map, Offline Concurrency Patterns)",
+     "Harry Percival, Bob Gregory — Architecture Patterns with Python",
+     "Vaughn Vernon — Implementing Domain-Driven Design",
+     "Jimmy Nilsson — Applying Domain-Driven Design and Patterns",
+     "Vlad Mihalcea — High-Performance Java Persistence"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Martin Fowler — Unit of Work (martinfowler.com/eaaCatalog/unitOfWork.html)",
+     "Jimmy Bogard — blog",
+     "Vladimir Khorikov — enterprisecraftsmanship.com"
+    ],
+    "sites": [
+     "cosmicpython.com",
+     "martinfowler.com/eaaCatalog"
+    ]
+   },
+   "termos_busca": [
+    "unit of work pattern",
+    "transaction demarcation application layer",
+    "change tracking unit of work",
+    "declarative vs programmatic transactions pitfalls",
+    "session per request",
+    "offline optimistic lock pattern",
+    "unit of work repository",
+    "unidade de trabalho",
+    "demarcação de transação",
+    "fronteira transacional"
+   ]
+  },
+  {
+   "ordem": 20,
+   "slug": "modularizacao-em-pacotes",
+   "titulo": "Modularização em pacotes",
+   "escopo": "Como agrupar código em pacotes e módulos dentro de uma base de código: princípios de coesão de pacotes (equivalência de reúso e liberação, fechamento comum, reúso comum) e de acoplamento (dependências acíclicas, dependências estáveis, abstrações estáveis); instabilidade, abstração e a sequência principal; organização por camada × por funcionalidade × por componente; visibilidade e superfície pública mínima de um pacote; ciclos de dependência, como detectá-los e quebrá-los; direção de dependências e pacotes de contrato; código compartilhado e o pacote utilitário que vira depósito; granularidade de módulos de build e seu efeito no tempo de compilação; e verificação automatizada das regras de dependência.",
+   "perguntas_chave": [
+    "Que critérios determinam quais classes ficam juntas em um pacote?",
+    "Quando organizar por funcionalidade em vez de por camada técnica?",
+    "Como detectar e quebrar ciclos de dependência entre pacotes?",
+    "Como manter pequena a superfície pública de um pacote?",
+    "Como evitar que pacotes compartilhados virem ponto de acoplamento de todo o sistema?",
+    "Como garantir que as regras de dependência não se degradem com o tempo?"
+   ],
+   "nao_cobre": [
+    "Monolito modular, fatias verticais e fronteiras de serviço como estilo arquitetural (assunto 2)",
+    "Bounded contexts como fronteira de modelo (assunto 1)",
+    "Fitness functions e arquitetura evolutiva como prática de governança (assunto 18)",
+    "Publicação e versionamento de artefatos (assunto 13)",
+    "Escolha de dependências externas e licenças (assunto 18)",
+    "Fronteiras de times e ownership (assunto 21)",
+    "Arquitetura de plug-ins (assunto 2)"
+   ],
+   "cobre_obrigatorios": [
+    "modularização em pacotes"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Robert C. Martin — Agile Software Development: Principles, Patterns, and Practices",
+     "Robert C. Martin — Clean Architecture (princípios de componentes)",
+     "John Lakos — Large-Scale C++ Software Design",
+     "Kirk Knoernschild — Java Application Architecture: Modularity Patterns with Examples Using OSGi",
+     "Carola Lilienthal — Sustainable Software Architecture",
+     "Simon Brown — Software Architecture for Developers"
+    ],
+    "artigos": [
+     "Robert C. Martin — Granularity",
+     "Robert C. Martin — Stability",
+     "David L. Parnas — On the Criteria To Be Used in Decomposing Systems into Modules",
+     "Robert C. Martin — Design Principles and Design Patterns"
+    ],
+    "blogs": [
+     "Simon Brown — Modular Monoliths (palestra) e textos sobre package by component",
+     "Martin Fowler — bliki (PresentationDomainDataLayering)",
+     "Robert C. Martin — Screaming Architecture"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "package cohesion principles REP CCP CRP",
+    "acyclic dependencies principle",
+    "stable dependencies principle stable abstractions",
+    "package by feature vs package by layer",
+    "package by component",
+    "cyclic dependencies between packages",
+    "module boundaries encapsulation",
+    "modularização em pacotes",
+    "organização por funcionalidade",
+    "dependências cíclicas"
+   ]
+  },
+  {
+   "ordem": 21,
+   "slug": "design-de-interfaces-de-modulos-e-bibliotecas",
+   "titulo": "Design de interfaces de módulos e bibliotecas internas",
+   "escopo": "Como projetar a interface programática que um módulo ou biblioteca oferece a outros trechos de código do mesmo sistema ou organização: interface mínima e difícil de usar errado; princípio da menor surpresa; consistência e nomes; padrões sensatos e parâmetros opcionais; construção fluente e objetos de configuração; o que expor e o que esconder; dependência dos consumidores em comportamento não prometido; compatibilidade de código-fonte, binária e comportamental; evolução e remoção gradual de elementos de uma interface interna; pontos de extensão para quem consome × para quem implementa; e documentação do contrato.",
+   "perguntas_chave": [
+    "O que torna uma interface fácil de usar corretamente e difícil de usar errado?",
+    "Como decidir o que entra na superfície pública de um módulo?",
+    "Por que consumidores passam a depender de comportamentos não documentados e como limitar isso?",
+    "Como evoluir uma interface interna sem quebrar quem depende dela?",
+    "Quando oferecer pontos de extensão e qual o custo de mantê-los?",
+    "Que tipos de compatibilidade existem e quais mudanças quebram cada um?"
+   ],
+   "nao_cobre": [
+    "Design de APIs remotas, versionamento e paginação (assunto 9)",
+    "Design de SDK e CLI para clientes externos (assunto 9)",
+    "Deprecação e sunset de APIs públicas (assunto 9)",
+    "Versionamento e publicação de artefatos (assunto 13)",
+    "Critérios de escolha de dependências de terceiros (assunto 18)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Joshua Bloch — Effective Java",
+     "Jaroslav Tulach — Practical API Design: Confessions of a Java Framework Architect",
+     "Krzysztof Cwalina, Brad Abrams — Framework Design Guidelines",
+     "John Ousterhout — A Philosophy of Software Design",
+     "Titus Winters, Tom Manshreck, Hyrum Wright — Software Engineering at Google"
+    ],
+    "artigos": [
+     "Joshua Bloch — How to Design a Good API and Why it Matters",
+     "Michi Henning — API Design Matters (ACM Queue)"
+    ],
+    "blogs": [
+     "Rich Hickey — Spec-ulation (palestra)",
+     "Scott Meyers — The Most Important Design Guideline? (interfaces fáceis de usar corretamente)"
+    ],
+    "sites": [
+     "hyrumslaw.com",
+     "semver.org"
+    ]
+   },
+   "termos_busca": [
+    "library API design principles",
+    "how to design a good API",
+    "easy to use correctly hard to use incorrectly",
+    "principle of least astonishment",
+    "Hyrum's law",
+    "source binary behavioral compatibility",
+    "internal API evolution",
+    "design de API de biblioteca",
+    "interface de módulo",
+    "princípio da menor surpresa"
+   ]
+  },
+  {
+   "ordem": 22,
+   "slug": "code-smells",
+   "titulo": "Code smells",
+   "escopo": "O catálogo de sinais de design ruim e como usá-lo: o que é um smell (indício, não defeito); famílias (inchaços, abuso de orientação a objetos, inibidores de mudança, dispensáveis, acopladores) e os smells de cada uma, com sintomas, causa provável e refatorações indicadas; smells de design em nível de classe e de módulo (classe deus, mudança divergente, cirurgia com espingarda, inveja de recursos, grupos de dados); smells específicos de código funcional e de código de teste em visão geral; priorização por frequência de mudança; quando um smell é aceitável; e evidência empírica sobre a relação entre smells e defeitos.",
+   "perguntas_chave": [
+    "Quais são os smells mais comuns e como reconhecer cada um?",
+    "Que smells indicam problema de acoplamento e quais indicam problema de coesão?",
+    "Qual refatoração responde a cada smell?",
+    "Como priorizar quais smells atacar em uma base grande?",
+    "Quando um smell aparente é a escolha correta no contexto?",
+    "O que a pesquisa empírica mostra sobre smells e propensão a defeitos?"
+   ],
+   "nao_cobre": [
+    "Mecânica das refatorações (tópico refatoracao)",
+    "Débito técnico: classificação, registro e negociação (assunto 18)",
+    "Antipadrões de arquitetura como a grande bola de lama e o monolito distribuído (assunto 2)",
+    "Revisão de código (assunto 11)",
+    "Limiares e ferramentas de medição (tópico metricas-e-analise-estatica-de-codigo)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Martin Fowler — Refactoring: Improving the Design of Existing Code",
+     "William C. Wake — Refactoring Workbook",
+     "Girish Suryanarayana, Ganesh Samarthyam, Tushar Sharma — Refactoring for Software Design Smells",
+     "William J. Brown et al. — AntiPatterns: Refactoring Software, Architectures, and Projects in Crisis",
+     "Arthur J. Riel — Object-Oriented Design Heuristics",
+     "Michele Lanza, Radu Marinescu — Object-Oriented Metrics in Practice",
+     "Gerard Meszaros — xUnit Test Patterns"
+    ],
+    "artigos": [
+     "Mika Mäntylä, Jari Vanhanen, Casper Lassenius — A Taxonomy and an Initial Empirical Study of Bad Smells in Code",
+     "Michele Tufano et al. — When and Why Your Code Starts to Smell Bad"
+    ],
+    "blogs": [
+     "Martin Fowler — bliki (CodeSmell)"
+    ],
+    "sites": [
+     "refactoring.guru/refactoring/smells",
+     "sourcemaking.com/refactoring"
+    ]
+   },
+   "termos_busca": [
+    "code smells catalog",
+    "bad smells in code taxonomy",
+    "god class",
+    "shotgun surgery divergent change",
+    "feature envy data clumps",
+    "design smells",
+    "code smells empirical study",
+    "maus cheiros de código",
+    "code smells"
+   ]
+  },
+  {
+   "ordem": 23,
+   "slug": "refatoracao",
+   "titulo": "Refatoração",
+   "escopo": "A disciplina de mudar a estrutura sem mudar o comportamento: definição precisa e distinção de reescrita; passos pequenos apoiados por testes; quando refatorar (preparatória, de compreensão, oportunista, planejada) e quando não; o catálogo de refatorações por grupo (compor funções, mover responsabilidades, organizar dados, simplificar condicionais, reorganizar interfaces, lidar com herança), com motivação e mecânica; refatoração automatizada × manual; separar mudança estrutural de mudança de comportamento no histórico; refatorações de grande porte dentro de uma base (abstração de ramificação, mudança paralela) do ponto de vista do código; refatoração em direção a padrões; e riscos e sinais de que a refatoração está saindo do controle.",
+   "perguntas_chave": [
+    "O que distingue refatoração de qualquer outra alteração de código?",
+    "Em que momentos do trabalho diário a refatoração deve acontecer?",
+    "Como executar uma refatoração em passos seguros e reversíveis?",
+    "Como conduzir uma mudança estrutural grande sem interromper as entregas?",
+    "Por que separar alterações estruturais das comportamentais em mudanças distintas?",
+    "Quando reescrever é melhor do que refatorar?"
+   ],
+   "nao_cobre": [
+    "Débito técnico e como negociá-lo com o negócio (assunto 18)",
+    "TDD e estratégia de testes que sustentam a refatoração (assunto 11)",
+    "Strangler fig e migração de sistemas legados (assunto 25)",
+    "Decomposição de monolito em serviços (assunto 2)",
+    "Refatoração de schema de banco e expand/contract (assuntos 4 e 13)",
+    "Feature flags e trunk-based development (assunto 13)",
+    "Trabalho com código sem testes (tópico codigo-legado-e-costuras)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Martin Fowler — Refactoring: Improving the Design of Existing Code (1ª e 2ª edições)",
+     "Joshua Kerievsky — Refactoring to Patterns",
+     "Kent Beck — Tidy First?",
+     "William C. Wake — Refactoring Workbook",
+     "Sandi Metz, Katrina Owen — 99 Bottles of OOP",
+     "Ola Ellnestam, Daniel Brolund — The Mikado Method"
+    ],
+    "artigos": [
+     "William F. Opdyke — Refactoring Object-Oriented Frameworks (tese de doutorado)",
+     "Tom Mens, Tom Tourwé — A Survey of Software Refactoring"
+    ],
+    "blogs": [
+     "Martin Fowler — bliki (OpportunisticRefactoring, PreparatoryRefactoring, RefactoringMalapropism, BranchByAbstraction, ParallelChange)",
+     "Joel Spolsky — Things You Should Never Do, Part I"
+    ],
+    "sites": [
+     "refactoring.com/catalog",
+     "refactoring.guru/refactoring"
+    ]
+   },
+   "termos_busca": [
+    "refactoring catalog",
+    "refactoring mechanics small steps",
+    "preparatory refactoring",
+    "opportunistic refactoring",
+    "branch by abstraction",
+    "parallel change expand contract code",
+    "refactor vs rewrite",
+    "structural vs behavioral changes",
+    "refatoração",
+    "catálogo de refatorações"
+   ]
+  },
+  {
+   "ordem": 24,
+   "slug": "codigo-legado-e-costuras",
+   "titulo": "Trabalho com código legado: costuras e quebra de dependências",
+   "escopo": "As técnicas de design para alterar com segurança código sem testes e de difícil compreensão, no nível de classe e módulo: o dilema do legado (precisa de testes para mudar, precisa mudar para testar); costuras e pontos de habilitação; técnicas de quebra de dependência (extrair interface, parametrizar construtor, extrair e sobrescrever, encapsular estado global); testes de caracterização como rede de segurança, do ponto de vista do design; métodos e classes broto e de embrulho para acrescentar comportamento; esboço e refatoração de rascunho para entender o código; identificação de pontos de mudança e de efeito; e uso do histórico de alterações para localizar onde investir.",
+   "perguntas_chave": [
+    "Como introduzir a primeira rede de segurança em código que não foi feito para ser testado?",
+    "O que é uma costura e como encontrá-la em diferentes tipos de linguagem?",
+    "Que técnicas quebram dependências com o menor risco antes de haver testes?",
+    "Como acrescentar comportamento novo a um código que não se pode alterar com segurança?",
+    "Como compreender rapidamente um trecho grande e desconhecido?",
+    "Como decidir em quais partes do legado vale investir primeiro?"
+   ],
+   "nao_cobre": [
+    "Strangler fig, camada anticorrupção e migração entre sistemas (assunto 25)",
+    "Decomposição de monolito em serviços (assunto 2)",
+    "Descomissionamento de sistemas (assunto 13)",
+    "Estratégia de testes, dublês e testes de aprovação como técnica de teste (assunto 11)",
+    "Débito técnico (assunto 18)",
+    "Catálogo geral de refatorações (tópico refatoracao)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Michael C. Feathers — Working Effectively with Legacy Code",
+     "Adam Tornhill — Your Code as a Crime Scene",
+     "Adam Tornhill — Software Design X-Rays",
+     "Ola Ellnestam, Daniel Brolund — The Mikado Method",
+     "Marianne Bellotti — Kill It with Fire",
+     "Nicolas Carlo — Legacy Code: First Aid Kit"
+    ],
+    "artigos": [
+     "Michael C. Feathers — Working Effectively with Legacy Code (artigo original, Object Mentor)"
+    ],
+    "blogs": [
+     "Nicolas Carlo — understandlegacycode.com",
+     "Martin Fowler — bliki (LegacySeam)",
+     "Llewellyn Falco — textos e palestras sobre testes de aprovação em legado"
+    ],
+    "sites": [
+     "understandlegacycode.com"
+    ]
+   },
+   "termos_busca": [
+    "working effectively with legacy code",
+    "seams legacy code",
+    "dependency breaking techniques",
+    "characterization tests",
+    "sprout method wrap method",
+    "mikado method",
+    "hotspot analysis code",
+    "código legado",
+    "costuras",
+    "testes de caracterização"
+   ]
+  },
+  {
+   "ordem": 25,
+   "slug": "metricas-e-analise-estatica-de-codigo",
+   "titulo": "Métricas de qualidade de código e análise estática",
+   "escopo": "Como medir e vigiar o design automaticamente: métricas de tamanho e complexidade (ciclomática, cognitiva, profundidade de aninhamento); métricas de orientação a objetos (acoplamento entre objetos, falta de coesão, profundidade de herança, resposta por classe); instabilidade e abstração de pacotes; duplicação; análise comportamental (frequência de mudança, pontos quentes, acoplamento de mudança); o que cada métrica capta e o que deixa escapar; limiares e a armadilha de transformar métrica em meta; analisadores estáticos, linters e formatadores como padronização automática; regras personalizadas e supressões; portões de qualidade aplicados ao código novo; e evidência sobre a correlação entre métricas e defeitos.",
+   "perguntas_chave": [
+    "Quais métricas de código têm valor prático e o que cada uma realmente indica?",
+    "Qual a diferença entre complexidade ciclomática e cognitiva e quando usar cada uma?",
+    "Como combinar métricas estruturais com histórico de mudanças para achar pontos quentes?",
+    "Como definir limiares sem incentivar manipulação da métrica?",
+    "O que automatizar com linters e formatadores e o que deixar para a revisão humana?",
+    "Como aplicar portões de qualidade em uma base antiga sem travar o time?"
+   ],
+   "nao_cobre": [
+    "Débito técnico: quantificação, registro e priorização (assunto 18)",
+    "Fitness functions de arquitetura (assunto 18)",
+    "Cobertura de testes e testes de mutação (assunto 11)",
+    "Análise estática de segurança (assunto 10)",
+    "Etapas do pipeline de integração contínua (assunto 13)",
+    "Métricas operacionais e de entrega (assuntos 12 e 13)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Michele Lanza, Radu Marinescu — Object-Oriented Metrics in Practice",
+     "Adam Tornhill — Your Code as a Crime Scene",
+     "Adam Tornhill — Software Design X-Rays",
+     "Norman Fenton, James Bieman — Software Metrics: A Rigorous and Practical Approach",
+     "Steve McConnell — Code Complete"
+    ],
+    "artigos": [
+     "Thomas J. McCabe — A Complexity Measure",
+     "Shyam R. Chidamber, Chris F. Kemerer — A Metrics Suite for Object Oriented Design",
+     "G. Ann Campbell — Cognitive Complexity: A New Way of Measuring Understandability",
+     "Maurice H. Halstead — Elements of Software Science",
+     "Nachiappan Nagappan, Thomas Ball — Use of Relative Code Churn Measures to Predict System Defect Density"
+    ],
+    "blogs": [
+     "Adam Tornhill — blog sobre análise comportamental de código",
+     "Martin Fowler — bliki (CannotMeasureProductivity)"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "cyclomatic complexity",
+    "cognitive complexity",
+    "Chidamber Kemerer metrics",
+    "LCOM lack of cohesion",
+    "code churn hotspots",
+    "change coupling analysis",
+    "static analysis linters quality gate",
+    "Goodhart's law code metrics",
+    "métricas de código",
+    "complexidade ciclomática",
+    "análise estática"
+   ]
+  },
+  {
+   "ordem": 26,
+   "slug": "calibragem-do-design-ao-contexto",
+   "titulo": "Calibragem do design ao contexto: quanto design aplicar e quando",
+   "escopo": "O tópico de síntese: como escolher e dosar as técnicas do assunto conforme o problema. Complexidade do domínio × complexidade técnica como guia; subdomínio central × de suporte e o padrão de lógica adequado a cada um; excesso de engenharia × falta de engenharia e seus sintomas; design emergente e incremental × design antecipado; reversibilidade de decisões no nível de código; consistência com o estilo existente da base × melhoria local; combinação de estilo orientado a objetos e funcional na mesma base; custo de cada técnica em cerimônia, curva de aprendizado e rastreabilidade; heurísticas de decisão e antipadrões de adoção (padrões por currículo, DDD tático em cadastro simples, abstração para trocar o que nunca será trocado).",
+   "perguntas_chave": [
+    "Como decidir o nível de sofisticação de design adequado a um módulo específico?",
+    "Que sintomas distinguem excesso de engenharia de falta de engenharia?",
+    "Quando aplicar DDD tático completo e quando um roteiro simples basta?",
+    "Como deixar o design emergir sem que ele degrade?",
+    "Quando seguir o estilo existente da base mesmo discordando dele?",
+    "Quais decisões de design de código são baratas de reverter e quais não são?"
+   ],
+   "nao_cobre": [
+    "Seleção e combinação de estilos arquiteturais (assunto 2)",
+    "Análise de trade-offs de atributos de qualidade (assunto 1)",
+    "Registro de decisões em ADRs (assunto 18)",
+    "Débito técnico e arquitetura evolutiva (assunto 18)",
+    "Classificação de subdomínios como técnica de descoberta (assunto 1)",
+    "Construir × comprar (assunto 18)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Kent Beck — Extreme Programming Explained",
+     "Kent Beck — Tidy First?",
+     "Vlad Khononov — Learning Domain-Driven Design",
+     "Martin Fowler — Patterns of Enterprise Application Architecture (capítulo sobre organização da lógica de domínio)",
+     "John Ousterhout — A Philosophy of Software Design",
+     "Andrew Hunt, David Thomas — The Pragmatic Programmer",
+     "Dave Farley — Modern Software Engineering"
+    ],
+    "artigos": [
+     "Martin Fowler — Is Design Dead?",
+     "Frederick P. Brooks — No Silver Bullet: Essence and Accidents of Software Engineering"
+    ],
+    "blogs": [
+     "Martin Fowler — bliki (DesignStaminaHypothesis, Yagni, SacrificialArchitecture)",
+     "Dan North — textos sobre código descartável e design pragmático",
+     "Sandi Metz — blog"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "over-engineering vs under-engineering",
+    "emergent design",
+    "big design up front vs incremental design",
+    "when to use DDD tactical patterns",
+    "design stamina hypothesis",
+    "pragmatic software design trade-offs",
+    "excesso de engenharia",
+    "design emergente",
+    "quando usar DDD tático"
+   ]
+  }
+ ]
+}

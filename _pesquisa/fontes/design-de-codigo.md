@@ -1,0 +1,1192 @@
+---
+assunto: design-de-codigo
+tipo: registro bruto de fontes
+---
+
+## Livros (90)
+
+- https://web.stanford.edu/~ouster/cgi-bin/book.php
+  - tópicos: 01-fundamentos-de-design-de-codigo
+  - embasa: Página do autor de A Philosophy of Software Design (edição, capítulos novos, comparação com Clean Code)
+- https://dev.to/carstenbehrens/summary-of-a-philosophy-of-software-design-by-john-ousterhout-c52
+  - tópicos: 01-fundamentos-de-design-de-codigo, 26-calibragem-do-design-ao-contexto
+  - embasa: Resumo por capítulo de Ousterhout: sintomas, causas, tática x estratégica, módulos profundos, vazamento, erros, projetar duas vezes, 10-20%
+- https://lethain.com/notes-philosophy-software-design/
+  - tópicos: 01-fundamentos-de-design-de-codigo, 26-calibragem-do-design-ao-contexto
+  - embasa: Notas sobre Ousterhout: definição de complexidade, sinais de alerta, design incremental, módulos profundos
+- https://www.infoq.com/podcasts/balancing-coupling-software-design
+  - tópicos: 02-coesao-e-acoplamento
+  - embasa: Khononov: força de integração, distância, volatilidade, regra de equilíbrio (entrevista com o autor, não o texto do livro)
+- https://coupling.dev/
+  - tópicos: 02-coesao-e-acoplamento
+  - embasa: Khononov: coesão como acoplamento bom, três dimensões (página do autor)
+- https://www.informit.com/articles/article.aspx?p=1400614&seqNum=4
+  - tópicos: 02-coesao-e-acoplamento, 05-fundamentos-de-orientacao-a-objetos
+  - embasa: Growing Object-Oriented Software (Freeman/Pryce), trecho da editora: diga, não pergunte, papéis, cadeias de acessos
+- https://dev.to/markadel/a-philosophy-of-software-design-summary-pk9
+  - tópicos: 03-legibilidade-nomes-e-funcoes
+  - embasa: Resumo por capítulo de APOSD: comentários, nomes, consistência, código óbvio
+- https://nicolecarpenter.github.io/2016/03/07/clean-code-chapter-3-functions.html
+  - tópicos: 03-legibilidade-nomes-e-funcoes
+  - embasa: Notas do cap. 3 de Clean Code: funções pequenas, níveis de abstração, parâmetros, efeitos colaterais, comando x consulta
+- https://pragprog.com/titles/tpp20/the-pragmatic-programmer-20th-anniversary-edition/
+  - tópicos: 04-abstracao-duplicacao-e-simplicidade
+  - embasa: Sumário de The Pragmatic Programmer (seção DRY, ortogonalidade)
+- https://sandimetz.com/99bottles-sample-js
+  - tópicos: 04-abstracao-duplicacao-e-simplicidade
+  - embasa: Amostra de 99 Bottles of OOP: Shameless Green, custo de abstrações precoces
+- https://sandimetz.com/99bottles
+  - tópicos: 04-abstracao-duplicacao-e-simplicidade
+  - embasa: Página do livro com Flocking Rules
+- https://gist.github.com/serodriguez68/1de298b98ff9d2b98bbd996ab19cb3cc
+  - tópicos: 05-fundamentos-de-orientacao-a-objetos
+  - embasa: Resumo por capítulo de terceiros do livro de Sandi Metz (livro não aberto)
+- https://rob-richardson.gitbook.io/software-engineering/clean-architecture/part-3-design-principles/7-single-responsibility-principle
+  - tópicos: 06-principios-solid
+  - embasa: Clean Architecture cap. 7 (resumo de terceiros): SRP por ator, duplicação acidental, conflitos de integração
+- https://en.wikipedia.org/wiki/Object-Oriented_Software_Construction
+  - tópicos: 06-principios-solid
+  - embasa: Estrutura de capítulos do livro de Meyer
+- https://pragprog.com/titles/swdddf/domain-modeling-made-functional/
+  - tópicos: 07-contratos-invariantes-e-modelagem-com-tipos, 08-paradigma-funcional-e-imutabilidade
+  - embasa: Wlaschin, Domain Modeling Made Functional: sumário, tipos e integridade, pipelines de funções tipadas, efeitos nas bordas (só página oficial)
+- https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/6515/sicp.zip/full-text/book/book-Z-H-20.html
+  - tópicos: 08-paradigma-funcional-e-imutabilidade
+  - embasa: SICP 3.1.3: custos da atribuição, perda da transparência referencial, aliasing
+- https://www.cs.cmu.edu/~rwh/students/okasaki.pdf
+  - tópicos: 08-paradigma-funcional-e-imutabilidade
+  - embasa: Tese de Okasaki: persistente x efêmera, eficiência de estruturas funcionais, amortização
+- https://www.manning.com/books/grokking-simplicity
+  - tópicos: 08-paradigma-funcional-e-imutabilidade
+  - embasa: Ação x cálculo x dado, entradas e saídas implícitas, funções de ordem superior
+- https://www.manning.com/books/functional-programming-in-scala
+  - tópicos: 08-paradigma-funcional-e-imutabilidade
+  - embasa: Estilo funcional sem dependência de estado; teste, reuso e paralelização (página oficial)
+- https://www.manning.com/books/dependency-injection-principles-practices-patterns
+  - tópicos: 09-injecao-de-dependencia
+  - embasa: Seemann e van Deursen: descrição do livro (só página da editora)
+- https://livebook.manning.com/book/dependency-injection-principles-practices-patterns
+  - tópicos: 09-injecao-de-dependencia
+  - embasa: Sumário de cap. 1 e 5 (estáveis x voláteis, Control Freak, Service Locator, Ambient Context); só o esboço
+- https://gameprogrammingpatterns.com/singleton.html
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Por que Singleton é problemático e as alternativas
+- https://gameprogrammingpatterns.com/command.html
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Command como chamada reificada, desfazer, fechos
+- https://gameprogrammingpatterns.com/state.html
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: State, estados estáticos e instanciados, FSM
+- https://gameprogrammingpatterns.com/observer.html
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Armadilhas do Observer e versão com funções
+- https://gameprogrammingpatterns.com/introduction.html
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Padrão como ideia sem forma própria, crítica ao uso mecânico
+- https://www.industriallogic.com/xp/refactoring/
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Refactoring to Patterns: padrões como destino de refatoração (página do autor)
+- https://www.informit.com/store/refactoring-to-patterns-9780321213358
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Sumário e catálogo de refatorações do livro de Kerievsky
+- https://www.informit.com/store/design-patterns-elements-of-reusable-object-oriented-9780201633610
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Página oficial e sumário do livro do GoF; texto não aberto
+- https://www.informit.com/articles/article.aspx?p=1398617
+  - tópicos: 11-organizacao-da-logica-de-negocio
+  - embasa: Trecho oficial de PoEAA cap. 9: roteiro de transação, quando usar, custo de migrar depois
+- https://www.informit.com/articles/article.aspx?p=1398617&seqNum=2
+  - tópicos: 11-organizacao-da-logica-de-negocio
+  - embasa: PoEAA: modelo de domínio simples x rico, critério pela complexidade, camada de serviço
+- https://www.informit.com/articles/article.aspx?p=1398617&seqNum=3
+  - tópicos: 11-organizacao-da-logica-de-negocio
+  - embasa: PoEAA: módulo de tabela x modelo de domínio, registro ativo
+- https://www.cosmicpython.com/book/chapter_04_service_layer.html
+  - tópicos: 11-organizacao-da-logica-de-negocio, 16-servicos-de-aplicacao-e-objetos-de-transferencia
+  - embasa: Camada de serviço: roteiro de quatro passos, orquestração x regra, serviço de aplicação x de domínio, risco de anemia
+- https://www.cosmicpython.com/book/chapter_01_domain_model.html
+  - tópicos: 11-organizacao-da-logica-de-negocio, 17-padroes-de-mapeamento-objeto-relacional-no-codigo
+  - embasa: Justificativa do modelo de domínio, serviços de domínio, modelo livre de restrições externas
+- https://www.cosmicpython.com/book/preface.html
+  - tópicos: 11-organizacao-da-logica-de-negocio
+  - embasa: Padrões ligados à complexidade e progressão do simples ao complexo
+- https://www.web-developpeur.com/en/library/learning-domain-driven-design/
+  - tópicos: 11-organizacao-da-logica-de-negocio
+  - embasa: Resenha técnica de Khononov, Learning DDD (capítulo não aberto)
+- https://leanpub.com/read/tdd-ebook/leanpub-auto-aspects-of-value-objects-design
+  - tópicos: 12-entidades-e-objetos-de-valor
+  - embasa: E-book aberto: hash instável de chave mutável, aliasing, cópia defensiva, coleções imutáveis
+- https://ptgmedia.pearsoncmg.com/images/9780321125217/samplepages/0321125215.pdf
+  - tópicos: 12-entidades-e-objetos-de-valor
+  - embasa: Páginas de amostra de Evans; só sumário legível
+- https://www.cosmicpython.com/book/chapter_07_aggregate.html
+  - tópicos: 13-agregados, 18-repository
+  - embasa: Fronteira de consistência, um repositório por agregado, versão no modelo, um agregado por transação
+- https://www.cosmicpython.com/book/chapter_08_events_and_message_bus.html
+  - tópicos: 15-eventos-de-dominio-no-codigo, 19-unidade-de-trabalho-e-fronteira-transacional
+  - embasa: Eventos e barramento em memória, formas de coletar eventos, custos / Unidade coletando eventos dos agregados, custos de comportamento oculto no commit
+- https://www.cosmicpython.com/book/chapter_11_external_events.html
+  - tópicos: 15-eventos-de-dominio-no-codigo
+  - embasa: Eventos internos x externos, confiabilidade e idempotência
+- https://martinfowler.com/eaaCatalog/dataTransferObject.html
+  - tópicos: 16-servicos-de-aplicacao-e-objetos-de-transferencia
+  - embasa: PoEAA, DTO: propósito, montador, serialização
+- https://martinfowler.com/eaaCatalog/remoteFacade.html
+  - tópicos: 16-servicos-de-aplicacao-e-objetos-de-transferencia
+  - embasa: PoEAA, Remote Facade: grão grosso sem lógica de domínio
+- https://reflectoring.io/book/
+  - tópicos: 16-servicos-de-aplicacao-e-objetos-de-transferencia
+  - embasa: Hombergs: sumário com casos de uso e mapeamento entre fronteiras
+- https://ptgmedia.pearsoncmg.com/images/0321127420/samplechapter/fowlerch03.pdf
+  - tópicos: 17-padroes-de-mapeamento-objeto-relacional-no-codigo
+  - embasa: PoEAA cap. 3 (amostra): escolha de padrão por tipo de lógica, mapa de identidade, carga tardia
+- https://informit.com/articles/article.aspx?p=30661
+  - tópicos: 17-padroes-de-mapeamento-objeto-relacional-no-codigo
+  - embasa: PoEAA trecho: limites do registro ativo, mapeador, gateways e domínio rico
+- https://www.cosmicpython.com/book/chapter_02_repository.html
+  - tópicos: 17-padroes-de-mapeamento-objeto-relacional-no-codigo, 18-repository
+  - embasa: Repositório como ilusão de coleção, inversão de dependência no mapeamento, ignorância de persistência, repositório fake
+- https://www.infoq.com/articles/Nilsson-Domain-Driven-Design
+  - tópicos: 17-padroes-de-mapeamento-objeto-relacional-no-codigo
+  - embasa: Nilsson cap. 6 (trecho): ignorância de persistência
+- https://martinfowler.com/eaaCatalog/repository.html
+  - tópicos: 18-repository
+  - embasa: PoEAA: intermediário entre domínio e mapeamento com interface de coleção
+- https://www.cosmicpython.com/book/chapter_06_uow.html
+  - tópicos: 19-unidade-de-trabalho-e-fronteira-transacional
+  - embasa: Unidade como fronteira atômica do caso de uso, commit explícito, rollback por padrão
+- https://www.informit.com/title/0201633620
+  - tópicos: 20-modularizacao-em-pacotes
+  - embasa: Lakos, Large-Scale C++ Software Design: dependências físicas acíclicas, levelização (só descrição e sumário)
+- https://abseil.io/resources/swe-book/html/ch01.html
+  - tópicos: 21-design-de-interfaces-de-modulos-e-bibliotecas
+  - embasa: Lei de Hyrum e sua mitigação, Churn Rule
+- https://abseil.io/resources/swe-book/html/ch15.html
+  - tópicos: 21-design-de-interfaces-de-modulos-e-bibliotecas
+  - embasa: Obsolescência consultiva x compulsória, avisos acionáveis
+- https://abseil.io/resources/swe-book/html/ch22.html
+  - tópicos: 21-design-de-interfaces-de-modulos-e-bibliotecas
+  - embasa: Migração conduzida pelo provedor, mudanças em larga escala
+- https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/parameter-design
+  - tópicos: 21-design-de-interfaces-de-modulos-e-bibliotecas
+  - embasa: Enumerado em vez de booleano, validação, evitar parâmetros de saída
+- https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/member-overloading
+  - tópicos: 21-design-de-interfaces-de-modulos-e-bibliotecas
+  - embasa: Sobrecarga consistente, versões curtas delegando à longa
+- https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/designing-for-extensibility
+  - tópicos: 21-design-de-interfaces-de-modulos-e-bibliotecas
+  - embasa: Mecanismo de extensão menos custoso; extensão nunca se retira sem quebra
+- https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/unsealed-classes
+  - tópicos: 21-design-de-interfaces-de-modulos-e-bibliotecas
+  - embasa: Tipos não selados sem membros extensíveis como extensão barata
+- https://web.stanford.edu/~ouster/cgi-bin/cs190-spring16/lecture.php?topic=modularDesign
+  - tópicos: 21-design-de-interfaces-de-modulos-e-bibliotecas
+  - embasa: Notas de aula de Ousterhout: módulos profundos, interface formal e informal
+- https://www.informit.com/articles/article.aspx?p=2952392
+  - tópicos: 22-code-smells, 23-refatoracao
+  - embasa: Fowler, Refactoring 2ª ed., trecho oficial: definição de smell, ausência de métricas precisas; renomear, nomes difíceis como sinal de design
+- https://www.informit.com/articles/article.aspx?p=2952392&seqNum=3
+  - tópicos: 22-code-smells
+  - embasa: Long Function
+- https://www.informit.com/articles/article.aspx?p=2952392&seqNum=4
+  - tópicos: 22-code-smells
+  - embasa: Long Parameter List
+- https://www.informit.com/articles/article.aspx?p=2952392&seqNum=5
+  - tópicos: 22-code-smells
+  - embasa: Global Data
+- https://www.informit.com/articles/article.aspx?p=2952392&seqNum=6
+  - tópicos: 22-code-smells
+  - embasa: Mutable Data
+- https://www.informit.com/articles/article.aspx?p=2952392&seqNum=7
+  - tópicos: 22-code-smells
+  - embasa: Divergent Change
+- https://www.informit.com/articles/article.aspx?p=2952392&seqNum=8
+  - tópicos: 22-code-smells
+  - embasa: Shotgun Surgery
+- https://www.informit.com/articles/article.aspx?p=2952392&seqNum=9
+  - tópicos: 22-code-smells
+  - embasa: Feature Envy
+- https://www.informit.com/articles/article.aspx?p=2952392&seqNum=11
+  - tópicos: 22-code-smells
+  - embasa: Primitive Obsession
+- https://www.informit.com/articles/article.aspx?p=2952392&seqNum=12
+  - tópicos: 22-code-smells
+  - embasa: Repeated Switches
+- https://www.informit.com/articles/article.aspx?p=2952392&seqNum=13
+  - tópicos: 22-code-smells
+  - embasa: Loops
+- https://www.informit.com/articles/article.aspx?p=2952392&seqNum=14
+  - tópicos: 22-code-smells
+  - embasa: Lazy Element
+- https://www.informit.com/articles/article.aspx?p=2952392&seqNum=15
+  - tópicos: 22-code-smells
+  - embasa: Speculative Generality
+- https://www.informit.com/articles/article.aspx?p=2952392&seqNum=17
+  - tópicos: 22-code-smells
+  - embasa: Message Chains
+- https://www.informit.com/articles/article.aspx?p=2952392&seqNum=18
+  - tópicos: 22-code-smells
+  - embasa: Middle Man
+- https://www.informit.com/articles/article.aspx?p=2952392&seqNum=19
+  - tópicos: 22-code-smells
+  - embasa: Insider Trading
+- https://www.informit.com/articles/article.aspx?p=2952392&seqNum=20
+  - tópicos: 22-code-smells
+  - embasa: Large Class
+- https://www.informit.com/articles/article.aspx?p=2952392&seqNum=22
+  - tópicos: 22-code-smells
+  - embasa: Data Class
+- https://www.informit.com/articles/article.aspx?p=2952392&seqNum=23
+  - tópicos: 22-code-smells
+  - embasa: Refused Bequest
+- https://courses.cs.duke.edu/compsci307d/current/readings/CodeSmells.pdf
+  - tópicos: 22-code-smells
+  - embasa: Rascunho do cap. 3 da 1ª ed.: junto o que muda junto, exceção Strategy/Visitor
+- https://shop.elsevier.com/books/refactoring-for-software-design-smells/suryanarayana/978-0-12-801397-7
+  - tópicos: 22-code-smells
+  - embasa: Página oficial: 25 smells de design em 4 princípios
+- https://www.slideshare.net/slideshow/refactoring-for-software-design-smells-icse-2014-tutorial/35564821
+  - tópicos: 22-code-smells
+  - embasa: Slides do tutorial dos autores: definições dos smells de design
+- https://martinfowler.com/books/refactoring.html
+  - tópicos: 23-refatoracao
+  - embasa: Página oficial de Refactoring 2ª ed.: escopo, estrutura, mecânica
+- https://ptgmedia.pearsoncmg.com/images/0321213351/samplechapter/kerievsky_ch02.pdf
+  - tópicos: 23-refatoracao
+  - embasa: Refactoring to Patterns cap. 2 (amostra): definição, passos pequenos, refatoração composta
+- https://henrikwarne.com/2024/01/10/tidy-first/
+  - tópicos: 23-refatoracao
+  - embasa: Resenha de Tidy First? (Beck): arrumar antes ou depois, estrutura x comportamento
+- https://lethain.com/notes-on-tidy-first/
+  - tópicos: 23-refatoracao
+  - embasa: Notas sobre Tidy First?: quando arrumar, pedidos separados
+- https://www.methodsandtools.com/archive/mikado.php
+  - tópicos: 23-refatoracao
+  - embasa: Excerto de The Mikado Method: objetivo, experimento, visualização, desfazer
+- https://archive.org/details/working-effectively-with-legacy-code
+  - tópicos: 24-codigo-legado-e-costuras
+  - embasa: Ficha do livro de Feathers (24 técnicas de quebra de dependência); texto não aberto
+- https://pragprog.com/titles/atevol/software-design-x-rays/
+  - tópicos: 24-codigo-legado-e-costuras
+  - embasa: Sumário de Tornhill: pontos quentes, acoplamento temporal
+- https://livebook.manning.com/book/the-mikado-method/chapter-3
+  - tópicos: 24-codigo-legado-e-costuras
+  - embasa: Diretrizes do método Mikado (só títulos)
+- https://books.google.com/books?id=jSVhzgEACAAJ
+  - tópicos: 26-calibragem-do-design-ao-contexto
+  - embasa: Registro do livro Learning Domain-Driven Design (sem texto)
+
+## Artigos (54)
+
+- https://cse.sc.edu/~mgv/csce330f24/ParnasCriteria.pdf
+  - tópicos: 01-fundamentos-de-design-de-codigo, 20-modularizacao-em-pacotes
+  - embasa: Parnas 1972: decomposição por fluxograma x ocultação de informação, KWIC, critérios, interface mínima, não decompor por ordem temporal
+- https://worrydream.com/refs/Brooks-NoSilverBullet.pdf
+  - tópicos: 01-fundamentos-de-design-de-codigo
+  - embasa: Brooks 1986: essência x acidente, quatro propriedades inerentes, argumento dos 9/10
+- https://curtclifton.net/papers/MoseleyMarks06a.pdf
+  - tópicos: 01-fundamentos-de-design-de-codigo, 08-paradigma-funcional-e-imutabilidade
+  - embasa: Out of the Tar Pit: essencial/acidental relativo ao usuário, estado e controle como fontes de complexidade, contaminação, limites do teste
+- https://bengravell.github.io/knowledge-base/papers/1974_dijkstra_on_the_role_of/
+  - tópicos: 01-fundamentos-de-design-de-codigo
+  - embasa: Resumo secundário do EWD447: definição de separação de interesses
+- https://www.artima.com/articles/orthogonality-and-the-dry-principle
+  - tópicos: 04-abstracao-duplicacao-e-simplicidade
+  - embasa: DRY como conhecimento com representação autoritativa única
+- https://blogs.mathworks.com/steve/2009/08/27/knuth-on-go-to-1974/
+  - tópicos: 04-abstracao-duplicacao-e-simplicidade
+  - embasa: Citação de Knuth sobre 97%/3% e medição
+- https://c2.com/doc/oopsla89/paper.html
+  - tópicos: 05-fundamentos-de-orientacao-a-objetos
+  - embasa: Cartões CRC e atribuição de responsabilidades por cenário
+- https://www.cs.cornell.edu/projects/tpls/papers/20140905.shtml
+  - tópicos: 05-fundamentos-de-orientacao-a-objetos
+  - embasa: Metadados e resumo do artigo de Cook
+- https://users.dcc.uchile.cl/~etanter/ooplai/adt-oo.html
+  - tópicos: 05-fundamentos-de-orientacao-a-objetos
+  - embasa: Objetos x TAD e problema da expressão (baseado em Cook)
+- https://bibtex.github.io/ECOOP-1998-MikhajlovS.html
+  - tópicos: 05-fundamentos-de-orientacao-a-objetos
+  - embasa: Ficha bibliográfica de Mikhajlov e Sekerinski sobre a classe base frágil
+- https://www.cs.cmu.edu/~wing/publications/LiskovWing94.pdf
+  - tópicos: 06-principios-solid
+  - embasa: Subtipagem comportamental: regras de assinatura, métodos, invariante e restrição de histórico
+- https://courses.cs.duke.edu/compsci307d/current/readings/ocp.pdf
+  - tópicos: 06-principios-solid
+  - embasa: Martin 1996, OCP: abstração como chave, fechamento estratégico
+- https://courses.cs.duke.edu/compsci307d/current/readings/lsp.pdf
+  - tópicos: 06-principios-solid
+  - embasa: Martin 1996, LSP: retângulo e quadrado, validade não intrínseca
+- https://courses.cs.duke.edu/compsci307d/current/readings/isp.pdf
+  - tópicos: 06-principios-solid
+  - embasa: Martin 1996, ISP: interfaces gordas, poluição, delegação e herança múltipla
+- https://courses.cs.duke.edu/compsci307d/current/readings/dip.pdf
+  - tópicos: 06-principios-solid
+  - embasa: Martin 1996, DIP: enunciado, exemplo da cópia, camadas
+- http://accu.org/conf-docs/PDFs_2012/Kevlin_SOLID_Deconstruction.pdf
+  - tópicos: 06-principios-solid
+  - embasa: Henney: SRP como coesão, definição original de Meyer, lista como violação de LSP, coesão de interfaces
+- https://www.accu.org/journals/overload/22/122/oldwood_1957
+  - tópicos: 06-principios-solid
+  - embasa: Crítica: reduzir SOLID a separação de preocupações e programar para uma interface
+- https://www.cs.kent.ac.uk/people/staff/dat/miranda/whyfp90.pdf
+  - tópicos: 08-paradigma-funcional-e-imutabilidade
+  - embasa: Hughes: modularidade por funções de ordem superior e composição, transparência referencial
+- https://homepages.inf.ed.ac.uk/wadler/papers/expression/expression.txt
+  - tópicos: 08-paradigma-funcional-e-imutabilidade
+  - embasa: Problema da expressão: casos x operações; funcional x OO
+- https://homepages.inf.ed.ac.uk/wadler/papers/marktoberdorf/baastad.pdf
+  - tópicos: 08-paradigma-funcional-e-imutabilidade
+  - embasa: Monads: exceção, estado e saída; fluxo de dados explícito; leis
+- https://martinfowler.com/articles/injection.html
+  - tópicos: 09-injecao-de-dependencia, 10-padroes-de-projeto-gof
+  - embasa: IoC, formas de injeção, localizador x injeção, construtor como padrão, separar configuração de uso
+- http://www.laputan.org/drc/drc.html
+  - tópicos: 09-injecao-de-dependencia
+  - embasa: Origem da inversão de controle em frameworks
+- https://norvig.com/design-patterns/design-patterns.pdf
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Norvig: 16 dos 23 padrões invisíveis ou mais simples, tabela por recurso de linguagem
+- https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf
+  - tópicos: 12-entidades-e-objetos-de-valor, 14-servicos-de-dominio-fabricas-e-especificacoes
+  - embasa: Evans, DDD Reference: Entity, Value Object, Service, Module, Factory; funções sem efeito colateral
+- https://dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_1.pdf
+  - tópicos: 12-entidades-e-objetos-de-valor
+  - embasa: Vernon: substituição integral, valores como partes de agregado
+- https://qconlondon.com/london-2009/qconlondon.com/dl/qcon-london-2009/slides/DanBerghJohnsson_ThePowerOfValuePowerUseOfValueObjectsInDomainDrivenDesign.pdf
+  - tópicos: 12-entidades-e-objetos-de-valor
+  - embasa: Complexidade de cálculo migrando para valores, valores compostos
+- https://www.dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_1.pdf
+  - tópicos: 13-agregados
+  - embasa: Vernon, Effective Aggregate Design I: invariantes verdadeiras, agregados pequenos, coleções ilimitadas
+- https://www.dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_2.pdf
+  - tópicos: 13-agregados
+  - embasa: Vernon II: referência por identidade, consistência eventual, de quem é o trabalho
+- https://www.dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_3.pdf
+  - tópicos: 13-agregados
+  - embasa: Vernon III: estimativa de custo, divisão alternativa, carga tardia como exceção
+- https://www.ics.uci.edu/~cs223/papers/cidr07p15.pdf
+  - tópicos: 13-agregados
+  - embasa: Helland: transações atômicas não atravessam entidades, mensagens at-least-once, idempotência
+- https://www.martinfowler.com/apsupp/spec.pdf
+  - tópicos: 14-servicos-de-dominio-fabricas-e-especificacoes, 18-repository
+  - embasa: Especificação: codificada/parametrizada/composta, subsunção, quando não usar, seleção em repositório
+- https://martinfowler.com/eaaDev/DomainEvent.html
+  - tópicos: 15-eventos-de-dominio-no-codigo
+  - embasa: Definição, dados imutáveis, dois tempos, eventos de correção
+- https://reflectoring.io/spring-hexagonal/
+  - tópicos: 16-servicos-de-aplicacao-e-objetos-de-transferencia
+  - embasa: Caso de uso como classe, comando validado na construção, custo do mapeamento
+- https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html
+  - tópicos: 16-servicos-de-aplicacao-e-objetos-de-transferencia
+  - embasa: Atribuição em massa, DTO com campos permitidos, não substitui autorização
+- https://www.odbms.org/wp-content/uploads/2013/11/031.01-Neward-The-Vietnam-of-Computer-Science-June-2006.pdf
+  - tópicos: 17-padroes-de-mapeamento-objeto-relacional-no-codigo
+  - embasa: Neward: problemas do descompasso, objeto parcial, propriedade do esquema
+- http://agiledata.org/essays/mappingObjects.html
+  - tópicos: 17-padroes-de-mapeamento-objeto-relacional-no-codigo
+  - embasa: Ambler: informação de sombra, herança, relacionamentos
+- https://staff.cs.utu.fi/~jounsmed/doos_06/material/Granularity.pdf
+  - tópicos: 20-modularizacao-em-pacotes
+  - embasa: REP, CRP, CCP, ADP, quebra de ciclos por inversão ou novo pacote
+- https://staff.cs.utu.fi/~jounsmed/doos_06/material/Stability.pdf
+  - tópicos: 20-modularizacao-em-pacotes
+  - embasa: SDP, SAP, Ca/Ce/I/A, sequência principal, distância
+- https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/32713.pdf
+  - tópicos: 21-design-de-interfaces-de-modulos-e-bibliotecas
+  - embasa: Bloch: regras de uma boa API, regra dos três, mínima, falhar cedo
+- https://www.se.rit.edu/~swen-440/reading/Henning%20-%202009%20-%20API%20design%20matters.pdf
+  - tópicos: 21-design-de-interfaces-de-modulos-e-bibliotecas
+  - embasa: Henning: custo multiplicado pelos chamadores, não passar a batata, documentar antes
+- https://www.aristeia.com/Papers/IEEE_Software_JulAug_2004_revised.htm
+  - tópicos: 21-design-de-interfaces-de-modulos-e-bibliotecas
+  - embasa: Meyers: fácil de usar certo e difícil de usar errado, tipos distintos
+- https://people.lu.usi.ch/bavotg/papers/icse2015_badSmells.pdf
+  - tópicos: 22-code-smells
+  - embasa: Tufano et al.: quando e por que smells são introduzidos
+- https://fpalomba.github.io/pdf/Journals/J9.pdf
+  - tópicos: 22-code-smells
+  - embasa: Palomba et al.: difusão de smells e propensão a mudança e defeito
+- https://uhra.herts.ac.uk/id/eprint/4627/
+  - tópicos: 22-code-smells
+  - embasa: Hall et al.: efeito pequeno de smells sobre defeitos
+- https://cms.simula.no/sites/default/files/publications/Simula.simula.1460.pdf
+  - tópicos: 22-code-smells
+  - embasa: Sjøberg et al.: smells e esforço de manutenção
+- https://mmantyla.github.io/wiki/Subjective+Evaluation+of+Software+Evolvability+Using+Code+Smells+-++An+Empirical+Study.html
+  - tópicos: 22-code-smells
+  - embasa: Mäntylä e Lassenius: avaliação subjetiva versus métricas
+- https://ar5iv.labs.arxiv.org/html/2203.08877
+  - tópicos: 22-code-smells
+  - embasa: Smells em código funcional; 20 de 22 smells clássicos se aplicam
+- https://www.eecs.yorku.ca/course_archive/2007-08/F/6431/Mens.pdf
+  - tópicos: 23-refatoracao
+  - embasa: Mens e Tourwé, A Survey of Software Refactoring (2004): origem do termo, refatoração primitiva e composta
+- https://people.scs.carleton.ca/~jeanpier/Fall2021/Topic%204-%20About%20Smells%20and%20Refactoring/5-%20HowWeRefactor-icse09.pdf
+  - tópicos: 23-refatoracao
+  - embasa: Murphy-Hill et al., How We Refactor (ICSE 2009): manual x automatizada, intercalação
+- https://www.industriallogic.com/papers/StopOverEngineering.pdf
+  - tópicos: 23-refatoracao
+  - embasa: Kerievsky, Stop Over-Engineering!: superengenharia e subengenharia
+- https://www.sonarsource.com/docs/CognitiveComplexity.pdf
+  - tópicos: 25-metricas-e-analise-estatica-de-codigo
+  - embasa: Definição, regras e incrementos da complexidade cognitiva; limites da ciclomática
+- https://arxiv.org/pdf/2007.12520
+  - tópicos: 25-metricas-e-analise-estatica-de-codigo
+  - embasa: Meta-análise: cognitiva x tempo de compreensão (r≈0,54)
+- https://www.st.cs.uni-saarland.de/edu/recommendation-systems/papers/ICSE05Churn.pdf
+  - tópicos: 25-metricas-e-analise-estatica-de-codigo
+  - embasa: Churn relativo prevê densidade de defeitos; absoluto não
+- https://www.cs.umd.edu/~basili/publications/technical/T102.pdf
+  - tópicos: 25-metricas-e-analise-estatica-de-codigo
+  - embasa: Validação empírica das métricas OO como preditores de classes propensas a falhas
+
+## Blogs (120)
+
+- https://www.joelonsoftware.com/2002/11/11/the-law-of-leaky-abstractions/
+  - tópicos: 01-fundamentos-de-design-de-codigo
+  - embasa: Lei das abstrações com vazamento, exemplos e consequências
+- https://martinfowler.com/bliki/DesignStaminaHypothesis.html
+  - tópicos: 01-fundamentos-de-design-de-codigo, 04-abstracao-duplicacao-e-simplicidade, 26-calibragem-do-design-ao-contexto
+  - embasa: Hipótese de resistência do design, linha de retorno do design, curvas com/sem design
+- https://thoughtbot.com/blog/connascence-as-a-vocabulary-to-discuss-coupling
+  - tópicos: 02-coesao-e-acoplamento
+  - embasa: Conversão de conascência forte em fraca, heurística de custo
+- https://practicingruby.com/articles/connascence
+  - tópicos: 02-coesao-e-acoplamento
+  - embasa: Nome, tipo, significado, posição, algoritmo e refatorações
+- https://khalilstemmler.com/wiki/coupling-cohesion-connascence/
+  - tópicos: 02-coesao-e-acoplamento
+  - embasa: Tensão coesão e acoplamento, direção de refatoração
+- https://haacked.com/archive/2009/07/14/law-of-demeter-dot-counting.aspx
+  - tópicos: 02-coesao-e-acoplamento
+  - embasa: Deméter não é contagem de pontos
+- https://www.yegor256.com/2015/12/08/temporal-coupling-between-method-calls
+  - tópicos: 02-coesao-e-acoplamento
+  - embasa: Acoplamento temporal e correção
+- https://martinfowler.com/bliki/CommandQuerySeparation.html
+  - tópicos: 03-legibilidade-nomes-e-funcoes
+  - embasa: Comando x consulta, origem em Meyer, exceção da retirada de pilha
+- https://martinfowler.com/bliki/FlagArgument.html
+  - tópicos: 03-legibilidade-nomes-e-funcoes
+  - embasa: Preferir funções explícitas a parâmetro de sinalização e as exceções
+- https://martinfowler.com/bliki/FunctionLength.html
+  - tópicos: 03-legibilidade-nomes-e-funcoes
+  - embasa: Intenção x implementação em vez de contagem de linhas
+- https://martinfowler.com/bliki/TwoHardThings.html
+  - tópicos: 03-legibilidade-nomes-e-funcoes
+  - embasa: Nomear como problema difícil (dito atribuído a Karlton)
+- https://dubroy.com/blog/2009/03/09/method-length-are-short-methods-actually-worse/
+  - tópicos: 03-legibilidade-nomes-e-funcoes
+  - embasa: Estudos empíricos antigos sobre tamanho de rotina e sua contestação
+- https://blog.pragmaticengineer.com/a-philosophy-of-software-design-review/
+  - tópicos: 03-legibilidade-nomes-e-funcoes
+  - embasa: Comentários, nomes como sinal de design, consistência
+- https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction
+  - tópicos: 04-abstracao-duplicacao-e-simplicidade
+  - embasa: Sequência da abstração errada, duplicação mais barata, remédio de reversão
+- https://martinfowler.com/bliki/Yagni.html
+  - tópicos: 04-abstracao-duplicacao-e-simplicidade, 26-calibragem-do-design-ao-contexto
+  - embasa: Quatro custos de funcionalidade presumida, limites de YAGNI, arquitetura habilitadora
+- https://martinfowler.com/bliki/BeckDesignRules.html
+  - tópicos: 04-abstracao-duplicacao-e-simplicidade
+  - embasa: Quatro regras do design simples e ordem de prioridade
+- https://martinfowler.com/articles/designDead.html
+  - tópicos: 04-abstracao-duplicacao-e-simplicidade, 10-padroes-de-projeto-gof, 26-calibragem-do-design-ao-contexto
+  - embasa: Design evolutivo, YAGNI, flexibilidade especulativa, padrões em excesso, reversibilidade
+- https://overreacted.io/goodbye-clean-code/
+  - tópicos: 04-abstracao-duplicacao-e-simplicidade
+  - embasa: Custo de abstração por eliminar duplicação e limpeza como meio
+- https://blog.jbrains.ca/permalink/clarifying-the-rule-of-three-in-refactoring
+  - tópicos: 04-abstracao-duplicacao-e-simplicidade
+  - embasa: Regra de três e posição minoritária de extrair cedo
+- https://martinfowler.com/bliki/TellDontAsk.html
+  - tópicos: 05-fundamentos-de-orientacao-a-objetos
+  - embasa: Diga, não pergunte, atribuição a Hunt/Thomas, ressalvas de Fowler
+- https://martinfowler.com/bliki/GetterEradicator.html
+  - tópicos: 05-fundamentos-de-orientacao-a-objetos
+  - embasa: Encapsulamento como ocultação de decisões, getters, classe de dados
+- https://martinfowler.com/bliki/AnemicDomainModel.html
+  - tópicos: 05-fundamentos-de-orientacao-a-objetos, 11-organizacao-da-logica-de-negocio, 14-servicos-de-dominio-fabricas-e-especificacoes
+  - embasa: Modelo anêmico como roteiro de transação, risco e camada de serviços fina
+- https://toolshed.com/articles/1998-07-01-TellDontAsk.html
+  - tópicos: 05-fundamentos-de-orientacao-a-objetos
+  - embasa: Enunciado original de diga-não-pergunte, Demeter, comando/consulta
+- https://thoughtbot.com/ruby-science/tell-dont-ask.html
+  - tópicos: 05-fundamentos-de-orientacao-a-objetos
+  - embasa: Exemplo antes/depois e smells relacionados
+- https://blog.cleancoder.com/uncle-bob/2014/05/08/SingleReponsibilityPrinciple.html
+  - tópicos: 06-principios-solid
+  - embasa: SRP: princípio sobre pessoas, ator, exemplo do funcionário, Parnas e coesão
+- https://blog.cleancoder.com/uncle-bob/2014/05/12/TheOpenClosedPrinciple.html
+  - tópicos: 06-principios-solid
+  - embasa: OCP: definição de Meyer, reformulação, plug-ins, cirurgia em vários pontos
+- https://blog.cleancoder.com/uncle-bob/2020/10/18/Solid-Relevance.html
+  - tópicos: 06-principios-solid
+  - embasa: Relevância atual, LSP para subtipos e duck types, ISP e DIP, aplicação fora de OO
+- https://dannorth.net/blog/cupid-for-joyful-coding/
+  - tópicos: 06-principios-solid
+  - embasa: Propriedades CUPID e crítica ao SRP
+- https://dannorth.net/blog/cupid-the-back-story/
+  - tópicos: 06-principios-solid
+  - embasa: Crítica de North a cada um dos cinco princípios
+- https://www.entropywins.wtf/blog/2017/02/17/why-every-single-argument-of-dan-north-is-wrong/
+  - tópicos: 06-principios-solid
+  - embasa: Réplicas por princípio às críticas de North
+- https://blog.ploeh.dk/2013/12/03/layers-onions-ports-adapters-its-all-the-same/
+  - tópicos: 06-principios-solid
+  - embasa: DIP: domínio dono da abstração, detalhes como adaptadores
+- https://codeblog.jonskeet.uk/2013/03/15/the-open-closed-principle-in-review/
+  - tópicos: 06-principios-solid
+  - embasa: Crítica ao OCP: redação, variação protegida, custo de prever demais ou de menos
+- https://martinfowler.com/bliki/RoleInterface.html
+  - tópicos: 06-principios-solid
+  - embasa: Interface por papel contra interface-cabeçalho, relação com ISP
+- https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/
+  - tópicos: 07-contratos-invariantes-e-modelagem-com-tipos
+  - embasa: Análise em vez de validação, fortalecer o argumento, análise na fronteira
+- https://fsharpforfunandprofit.com/posts/designing-with-types-making-illegal-states-unrepresentable/
+  - tópicos: 07-contratos-invariantes-e-modelagem-com-tipos
+  - embasa: Exemplo do contato com e-mail ou endereço postal e tipo soma que elimina estado inválido
+- https://blog.janestreet.com/effective-ml-revisited/
+  - tópicos: 07-contratos-invariantes-e-modelagem-com-tipos
+  - embasa: Origem de "make illegal states unrepresentable", variantes por estado no lugar de campos opcionais
+- https://www.destroyallsoftware.com/captions/talks/boundaries.vtt
+  - tópicos: 08-paradigma-funcional-e-imutabilidade
+  - embasa: Bernhardt, Boundaries: núcleo funcional e casca imperativa, valores como fronteira
+- https://blog.ploeh.dk/2020/03/02/impureim-sandwich/
+  - tópicos: 08-paradigma-funcional-e-imutabilidade, 09-injecao-de-dependencia
+  - embasa: Sanduíche impuro-puro-impuro: estrutura, justificativa e limites
+- https://blog.ploeh.dk/2017/02/02/dependency-rejection/
+  - tópicos: 08-paradigma-funcional-e-imutabilidade, 09-injecao-de-dependencia
+  - embasa: Rejeição de dependência: entradas e saídas indiretas viram diretas; sanduíche
+- https://github.com/matthiasn/talk-transcripts/blob/master/Hickey_Rich/ValueOfValues.md
+  - tópicos: 08-paradigma-funcional-e-imutabilidade
+  - embasa: Hickey, The Value of Values: valor x lugar, reprodutibilidade
+- https://martinfowler.com/bliki/InversionOfControl.html
+  - tópicos: 09-injecao-de-dependencia
+  - embasa: Princípio de Hollywood, framework x biblioteca
+- https://blog.ploeh.dk/2011/07/28/CompositionRoot/
+  - tópicos: 09-injecao-de-dependencia
+  - embasa: Raiz de composição: definição, localização, regras e armadilhas
+- https://blog.ploeh.dk/2010/02/03/ServiceLocatorisanAnti-Pattern/
+  - tópicos: 09-injecao-de-dependencia
+  - embasa: Localizador de serviços como antipadrão
+- https://blog.ploeh.dk/2014/06/10/pure-di/
+  - tópicos: 09-injecao-de-dependencia
+  - embasa: Definição de DI pura
+- https://blog.ploeh.dk/2012/11/06/WhentouseaDIContainer/
+  - tópicos: 09-injecao-de-dependencia
+  - embasa: DI pura x contêiner, registro explícito x convenção, ciclos de vida
+- https://blog.ploeh.dk/2014/06/02/captive-dependency/
+  - tópicos: 09-injecao-de-dependencia
+  - embasa: Dependência cativa
+- https://blog.ploeh.dk/2014/06/03/compile-time-lifetime-matching/
+  - tópicos: 09-injecao-de-dependencia
+  - embasa: Regras de ciclo de vida na montagem manual
+- https://blog.ploeh.dk/2018/08/27/on-constructor-over-injection/
+  - tópicos: 09-injecao-de-dependencia
+  - embasa: Construtor inchado como sintoma; decoradores, fachadas, divisão
+- https://blog.ploeh.dk/2010/01/20/RebuttalConstructorover-injectionanti-pattern/
+  - tópicos: 09-injecao-de-dependencia
+  - embasa: Debate sobre sobre-injeção: instância compartilhada e carga preguiçosa
+- https://blog.ploeh.dk/2017/01/30/partial-application-is-dependency-injection/
+  - tópicos: 09-injecao-de-dependencia
+  - embasa: Aplicação parcial equivale à injeção por construtor
+- https://blog.ploeh.dk/2017/01/27/from-dependency-injection-to-dependency-rejection/
+  - tópicos: 09-injecao-de-dependencia
+  - embasa: Panorama da série sobre DI em estilo funcional
+- https://dev.to/abdullahth/stable-vs-volatile-dependencies-2382
+  - tópicos: 09-injecao-de-dependencia
+  - embasa: Critérios de dependência volátil e estável
+- https://blog.ploeh.dk/2017/10/04/from-design-patterns-to-category-theory/
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Padrões e abstrações com leis (Composite como monoide, Null Object, Visitor como soma)
+- https://blog.ploeh.dk/2018/06/25/visitor-as-a-sum-type/
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Equivalência entre Visitor e tipo soma
+- https://martinfowler.com/bliki/PresentationDomainDataLayering.html
+  - tópicos: 11-organizacao-da-logica-de-negocio
+  - embasa: Separação em apresentação, domínio e dados; testabilidade
+- https://lostechies.com/jimmybogard/2009/12/03/persistence-model-and-domain-anemia
+  - tópicos: 11-organizacao-da-logica-de-negocio
+  - embasa: Modelo de persistência como anemia deliberada
+- https://lostechies.com/jimmybogard/2010/02/04/strengthening-your-domain-a-primer/
+  - tópicos: 11-organizacao-da-logica-de-negocio
+  - embasa: Mover comportamento para as entidades, sinais de comportamento deslocado
+- https://dev.to/milanjovanovictech/from-transaction-scripts-to-domain-models-a-refactoring-journey-3i0e
+  - tópicos: 11-organizacao-da-logica-de-negocio
+  - embasa: Passos de migração gradual e sinais de esgotamento dos roteiros
+- https://www.endpointdev.com/blog/2026/04/implementing-business-logic-ddd-part-2/
+  - tópicos: 11-organizacao-da-logica-de-negocio, 26-calibragem-do-design-ao-contexto
+  - embasa: Escolha entre roteiro, registro ativo e modelo de domínio pela complexidade (resumo de Khononov)
+- https://martinfowler.com/bliki/ValueObject.html
+  - tópicos: 12-entidades-e-objetos-de-valor
+  - embasa: Igualdade por valor x identidade, imutabilidade, aliasing, primitivos substituídos
+- https://martinfowler.com/bliki/EvansClassification.html
+  - tópicos: 12-entidades-e-objetos-de-valor
+  - embasa: Classificação entidade, valor e serviço
+- https://enterprisecraftsmanship.com/posts/entity-vs-value-object-the-ultimate-list-of-differences/
+  - tópicos: 12-entidades-e-objetos-de-valor
+  - embasa: Três tipos de igualdade, imutabilidade, valor sem tabela própria
+- https://enterprisecraftsmanship.com/posts/value-objects-explained/
+  - tópicos: 12-entidades-e-objetos-de-valor
+  - embasa: Igualdade por atributos escolhidos, persistência no dono
+- https://enterprisecraftsmanship.com/posts/is-entity-same-as-value-object/
+  - tópicos: 12-entidades-e-objetos-de-valor
+  - embasa: Preservação de histórico como diferença entre entidade e valor
+- https://markhneedham.com/blog/2009/03/15/qcon-london-2009-the-power-of-value-power-use-of-value-objects-in-domain-driven-design-dan-bergh-johnsson
+  - tópicos: 12-entidades-e-objetos-de-valor
+  - embasa: Onde procurar valores, valor não é DTO
+- https://martinfowler.com/bliki/DDD_Aggregate.html
+  - tópicos: 13-agregados
+  - embasa: Fowler: definição, raiz, transações não atravessam agregados
+- https://enterprisecraftsmanship.com/posts/email-uniqueness-as-aggregate-invariant/
+  - tópicos: 13-agregados
+  - embasa: Regra entre instâncias vai para serviço
+- https://enterprisecraftsmanship.com/posts/classes-internal-to-an-aggregate-entities-or-value-objects/
+  - tópicos: 13-agregados
+  - embasa: Identidade local das partes internas, preferência por valores
+- https://enterprisecraftsmanship.com/posts/domain-vs-application-services/
+  - tópicos: 14-servicos-de-dominio-fabricas-e-especificacoes
+  - embasa: Critérios para distinguir serviço de domínio e de aplicação
+- https://lostechies.com/jimmybogard/2010/03/30/strengthening-your-domain-the-double-dispatch-pattern/
+  - tópicos: 14-servicos-de-dominio-fabricas-e-especificacoes
+  - embasa: Duplo despacho entre agregado e serviço
+- https://xebia.com/blog/domain-driven-design-part-2-application-services-and-domain-services/
+  - tópicos: 14-servicos-de-dominio-fabricas-e-especificacoes
+  - embasa: Papéis de serviço de domínio e de aplicação
+- https://abp.io/community/articles/app-services-vs-domain-services-4dvau41u
+  - tópicos: 14-servicos-de-dominio-fabricas-e-especificacoes
+  - embasa: Armadilhas de serviço de domínio e critérios de decisão
+- https://academy.threedots.tech/knowledge/factory-pattern/
+  - tópicos: 14-servicos-de-dominio-fabricas-e-especificacoes
+  - embasa: Fábrica x construtor, criação x reconstituição
+- https://kindatechnical.com/domain-driven-design/lesson-56-factory-patterns-creating-complex-aggregates-and-reconstitution.html
+  - tópicos: 14-servicos-de-dominio-fabricas-e-especificacoes
+  - embasa: Invariante em ponto único, reconstituição sem regras de criação
+- https://hhko.github.io/Functorium/guides/domain/09-domain-services/
+  - tópicos: 14-servicos-de-dominio-fabricas-e-especificacoes
+  - embasa: Estado x pureza em serviços de domínio
+- https://udidahan.com/2009/06/14/domain-events-salvation/
+  - tópicos: 15-eventos-de-dominio-no-codigo
+  - embasa: Motivação, descoberta pelo "quando", manipuladores na mesma transação
+- https://lostechies.com/jimmybogard/2014/05/13/a-better-domain-events-pattern/
+  - tópicos: 15-eventos-de-dominio-no-codigo
+  - embasa: Registrar x despachar, despacho diferido
+- https://devblogs.microsoft.com/cesardelatorre/domain-events-vs-integration-events-in-domain-driven-design-and-microservices-architectures/
+  - tópicos: 15-eventos-de-dominio-no-codigo
+  - embasa: Evento de domínio x integração, publicar após persistir, idempotência
+- https://martinfowler.com/bliki/LocalDTO.html
+  - tópicos: 16-servicos-de-aplicacao-e-objetos-de-transferencia
+  - embasa: DTO em contexto local é custo sem benefício; exceções
+- https://www.jimmybogard.com/vertical-slice-architecture/
+  - tópicos: 16-servicos-de-aplicacao-e-objetos-de-transferencia
+  - embasa: Requisição como caso de uso, comandos e consultas
+- https://lostechies.com/jimmybogard/2013/12/19/put-your-controllers-on-a-diet-posts-and-commands
+  - tópicos: 16-servicos-de-aplicacao-e-objetos-de-transferencia
+  - embasa: Comando e manipulador, controlador fino
+- https://martinfowler.com/bliki/OrmHate.html
+  - tópicos: 17-padroes-de-mapeamento-objeto-relacional-no-codigo
+  - embasa: Ferramentas de mapeamento vs solução caseira, leitura direta e CQRS
+- https://blog.codinghorror.com/object-relational-mapping-is-the-vietnam-of-computer-science/
+  - tópicos: 17-padroes-de-mapeamento-objeto-relacional-no-codigo
+  - embasa: Atwood: posição minoritária de escolher um lado
+- https://lostechies.com/jimmybogard/2009/09/03/ddd-repository-implementation-patterns
+  - tópicos: 18-repository
+  - embasa: Três desenhos de interface de repositório e desvantagens
+- https://dev.to/jayfreestone/you-might-not-need-the-repository-pattern-46b
+  - tópicos: 18-repository
+  - embasa: Repositório que vira DAO, vazamento de transação, quando não se paga
+- https://rchoffardet.github.io/articles/4-stop-using-generic-repository/
+  - tópicos: 18-repository
+  - embasa: Críticas ao repositório genérico
+- https://milanjovanovic.tech/blog/transactions-clean-architecture
+  - tópicos: 19-unidade-de-trabalho-e-fronteira-transacional
+  - embasa: Transação na camada de aplicação, um commit por caso de uso, chamadas externas dentro da transação
+- https://vladmihalcea.com/spring-transaction-connection-management/
+  - tópicos: 19-unidade-de-trabalho-e-fronteira-transacional
+  - embasa: Chamada remota dentro da transação prende a conexão
+- https://www.goodreads.com/author_blog_posts/14401770-layers-hexagons-features-and-components
+  - tópicos: 20-modularizacao-em-pacotes
+  - embasa: Pacote por componente, interface pública única, visibilidade restrita
+- https://blog.cleancoder.com/uncle-bob/2011/09/30/Screaming-Architecture.html
+  - tópicos: 20-modularizacao-em-pacotes
+  - embasa: Estrutura de topo que revela o propósito do sistema
+- https://github.com/matthiasn/talk-transcripts/blob/master/Hickey_Rich/Spec_ulation.md
+  - tópicos: 21-design-de-interfaces-de-modulos-e-bibliotecas
+  - embasa: Hickey: crescer x quebrar, nome novo em vez de mudar significado
+- https://martinfowler.com/bliki/FluentInterface.html
+  - tópicos: 21-design-de-interfaces-de-modulos-e-bibliotecas
+  - embasa: Interface fluente, custo de projeto, nomes em contexto
+- https://martinfowler.com/bliki/CodeSmell.html
+  - tópicos: 22-code-smells
+  - embasa: Smell como indício, não defeito
+- https://www.infoq.com/news/2017/04/tornhill-prioritise-tech-debt
+  - tópicos: 22-code-smells, 24-codigo-legado-e-costuras, 25-metricas-e-analise-estatica-de-codigo
+  - embasa: Priorização por pontos quentes (churn x complexidade), juro do débito, acoplamento temporal
+- https://www.joelonsoftware.com/2000/04/06/things-you-should-never-do-part-i/
+  - tópicos: 23-refatoracao
+  - embasa: Spolsky: contra reescrita total, conhecimento embutido no código antigo
+- https://martinfowler.com/bliki/OpportunisticRefactoring.html
+  - tópicos: 23-refatoracao
+  - embasa: Refatoração oportunista, regra do acampamento, buraco de coelho
+- https://martinfowler.com/articles/preparatory-refactoring-example.html
+  - tópicos: 23-refatoracao
+  - embasa: Refatoração preparatória, dois chapéus
+- https://martinfowler.com/bliki/RefactoringMalapropism.html
+  - tópicos: 23-refatoracao
+  - embasa: Uso estrito do termo refatoração
+- https://martinfowler.com/bliki/DefinitionOfRefactoring.html
+  - tópicos: 23-refatoracao
+  - embasa: Definições nominal e verbal de refatoração
+- https://martinfowler.com/bliki/BranchByAbstraction.html
+  - tópicos: 23-refatoracao
+  - embasa: Cinco passos da abstração de ramificação
+- https://martinfowler.com/bliki/ParallelChange.html
+  - tópicos: 23-refatoracao
+  - embasa: Expandir, migrar, contrair
+- https://martinfowler.com/articles/workflowsOfRefactoring/
+  - tópicos: 23-refatoracao
+  - embasa: Taxonomia de fluxos de refatoração (só títulos legíveis)
+- https://newsletter.kentbeck.com/p/structure-and-behavior-prs
+  - tópicos: 23-refatoracao
+  - embasa: Separar PRs de estrutura e de comportamento
+- https://matthiasnoback.nl/2021/02/refactoring-the-mikado-method/
+  - tópicos: 23-refatoracao
+  - embasa: Passos e princípios do método Mikado, com exemplo
+- https://www.infoq.com/articles/book-review-refactoring-second-edition
+  - tópicos: 23-refatoracao
+  - embasa: Entrevista de Fowler sobre a 2ª edição
+- https://www.martinfowler.com/articles/refactoring-2nd-ed.html
+  - tópicos: 23-refatoracao
+  - embasa: Motivação da 2ª edição, refatoração como retrabalho contínuo
+- https://martinfowler.com/articles/refactoring-2nd-changes.html
+  - tópicos: 23-refatoracao
+  - embasa: Mudanças da 2ª edição, estrutura do catálogo
+- https://understandlegacycode.com/blog/key-points-of-working-effectively-with-legacy-code/
+  - tópicos: 24-codigo-legado-e-costuras
+  - embasa: Dilema, receita de cinco passos, costura de objeto, broto e embrulho, refatoração de rascunho
+- https://martinfowler.com/bliki/LegacySeam.html
+  - tópicos: 24-codigo-legado-e-costuras
+  - embasa: Costura e ponto de habilitação, exemplos por linguagem
+- https://understandlegacycode.com/blog/characterization-tests-or-approval-tests/
+  - tópicos: 24-codigo-legado-e-costuras
+  - embasa: Passos de caracterização, instantâneo, atualização cega
+- https://understandlegacycode.com/blog/a-process-to-do-safe-changes-in-a-complex-codebase/
+  - tópicos: 24-codigo-legado-e-costuras
+  - embasa: Passos do método Mikado, tentativa com limite de tempo
+- https://understandlegacycode.com/blog/demine-codebase-with-exploratory-refactoring
+  - tópicos: 24-codigo-legado-e-costuras
+  - embasa: Refatoração exploratória com janela de tempo e descarte
+- https://understandlegacycode.com/blog/ai-prompts-to-understand-legacy-code
+  - tópicos: 24-codigo-legado-e-costuras
+  - embasa: Lentes, projeções, respostas como hipóteses
+- https://understandlegacycode.com/blog/what-is-legacy-code-is-it-code-without-tests/
+  - tópicos: 24-codigo-legado-e-costuras
+  - embasa: Três definições de legado e ressalva sobre testes ruins
+- https://accu.org/journals/overload/21/117/tornhill_1835
+  - tópicos: 25-metricas-e-analise-estatica-de-codigo
+  - embasa: Pontos quentes, acoplamento de mudança, limiares e limites
+- https://martinfowler.com/bliki/CannotMeasureProductivity.html
+  - tópicos: 25-metricas-e-analise-estatica-de-codigo
+  - embasa: Medidas falsas pioram a gestão; incentivo à manipulação
+- https://www.sonarsource.com/blog/cognitive-complexity-because-testability-understandability/
+  - tópicos: 25-metricas-e-analise-estatica-de-codigo
+  - embasa: Ciclomática para teste, cognitiva para compreensão
+- https://martinfowler.com/bliki/SacrificialArchitecture.html
+  - tópicos: 26-calibragem-do-design-ao-contexto
+  - embasa: Arquitetura sacrificial, modularidade, qualidade interna
+- https://martinfowler.com/bliki/TechnicalDebtQuadrant.html
+  - tópicos: 26-calibragem-do-design-ao-contexto
+  - embasa: Dívida prudente x imprudente
+- https://www.endpointdev.com/blog/2026/05/applying-it-in-practice-ddd-part-4/
+  - tópicos: 26-calibragem-do-design-ao-contexto
+  - embasa: Migração entre padrões e estratégia de testes por padrão
+
+## Sites (128)
+
+- https://en.wikipedia.org/wiki/Separation_of_concerns
+  - tópicos: 01-fundamentos-de-design-de-codigo
+  - embasa: Aplicações da separação de interesses e relação com modularidade
+- https://connascence.io/
+  - tópicos: 02-coesao-e-acoplamento, 10-padroes-de-projeto-gof
+  - embasa: Formas estáticas e dinâmicas de conascência; força, grau, localidade
+- https://en.wikipedia.org/wiki/Cohesion_(computer_science)
+  - tópicos: 02-coesao-e-acoplamento
+  - embasa: Sete níveis de coesão
+- https://en.wikipedia.org/wiki/Coupling_(computer_programming)
+  - tópicos: 02-coesao-e-acoplamento
+  - embasa: Níveis de acoplamento, temporal, lógico, fan-in/fan-out
+- https://en.wikipedia.org/wiki/Law_of_Demeter
+  - tópicos: 02-coesao-e-acoplamento, 05-fundamentos-de-orientacao-a-objetos
+  - embasa: Formulação da Lei de Deméter, custo dos delegadores, referências originais
+- https://en.wikipedia.org/wiki/Connascent_software_components
+  - tópicos: 02-coesao-e-acoplamento
+  - embasa: Definição de conascência, estática/dinâmica
+- https://en.wikipedia.org/wiki/GRASP_(object-oriented_design)
+  - tópicos: 02-coesao-e-acoplamento, 05-fundamentos-de-orientacao-a-objetos
+  - embasa: Padrões GRASP de alocação de responsabilidade
+- https://refactoring.com/catalog/replaceNestedConditionalWithGuardClauses.html
+  - tópicos: 03-legibilidade-nomes-e-funcoes
+  - embasa: Cláusulas de guarda no lugar de condicionais aninhadas
+- https://github.com/johnousterhout/aposd-vs-clean-code
+  - tópicos: 03-legibilidade-nomes-e-funcoes
+  - embasa: Debate Ousterhout x Martin sobre decomposição, comentários e nomes
+- https://google.github.io/styleguide/cppguide.html
+  - tópicos: 03-legibilidade-nomes-e-funcoes
+  - embasa: Sem limite rígido de tamanho de função, alarme perto de 40 linhas, consistência como critério
+- https://www.infoq.com/presentations/Simple-Made-Easy/
+  - tópicos: 04-abstracao-duplicacao-e-simplicidade
+  - embasa: Simples x fácil e entrelaçamento (resumo da palestra)
+- https://en.wikipedia.org/wiki/Don%27t_repeat_yourself
+  - tópicos: 04-abstracao-duplicacao-e-simplicidade
+  - embasa: Enunciado de DRY, WET e AHA
+- https://en.wikipedia.org/wiki/Rule_of_three_(computer_programming)
+  - tópicos: 04-abstracao-duplicacao-e-simplicidade
+  - embasa: Regra de três e ressalvas
+- https://en.wikipedia.org/wiki/Fragile_base_class
+  - tópicos: 05-fundamentos-de-orientacao-a-objetos
+  - embasa: Classe base frágil, recursão aberta, mitigações, citação de Bloch
+- https://en.wikipedia.org/wiki/Responsibility-driven_design
+  - tópicos: 05-fundamentos-de-orientacao-a-objetos
+  - embasa: Projeto dirigido por responsabilidade, papéis, estilos de controle (Wirfs-Brock)
+- https://en.wikipedia.org/wiki/Composition_over_inheritance
+  - tópicos: 05-fundamentos-de-orientacao-a-objetos
+  - embasa: Composição sobre herança, custo de repasse, quando herança é preferível
+- https://en.wikipedia.org/wiki/Null_object_pattern
+  - tópicos: 05-fundamentos-de-orientacao-a-objetos
+  - embasa: Objeto nulo, riscos e limites
+- https://en.wikipedia.org/wiki/Object-oriented_programming
+  - tópicos: 05-fundamentos-de-orientacao-a-objetos
+  - embasa: Mensagens, polimorfismo, delegação e críticas
+- https://refactoring.guru/replace-conditional-with-polymorphism
+  - tópicos: 05-fundamentos-de-orientacao-a-objetos, 23-refatoracao
+  - embasa: Passos e benefícios de substituir condicional por polimorfismo
+- https://refactoring.guru/smells/data-class
+  - tópicos: 05-fundamentos-de-orientacao-a-objetos, 22-code-smells
+  - embasa: Smell data class e tratamento
+- https://martinfowler.com/eaaCatalog/specialCase.html
+  - tópicos: 05-fundamentos-de-orientacao-a-objetos
+  - embasa: Padrão Special Case como generalização do objeto nulo
+- https://en.wikipedia.org/wiki/Interface_segregation_principle
+  - tópicos: 06-principios-solid
+  - embasa: ISP: enunciado, origem, interfaces por papel
+- https://en.wikipedia.org/wiki/Dependency_inversion_principle
+  - tópicos: 06-principios-solid
+  - embasa: DIP: duas partes, política dona das abstrações, relação com injeção de dependência
+- https://en.wikipedia.org/wiki/Open%E2%80%93closed_principle
+  - tópicos: 06-principios-solid
+  - embasa: OCP: leituras de Meyer e polimórfica, Larman e variação protegida
+- https://www.eiffel.org/doc/solutions/Design_by_Contract_and_Assertions
+  - tópicos: 07-contratos-invariantes-e-modelagem-com-tipos
+  - embasa: Definições de pré-condição e pós-condição
+- https://mostly-adequate.gitbook.io/mostly-adequate-guide/ch03
+  - tópicos: 08-paradigma-funcional-e-imutabilidade
+  - embasa: Funções puras, efeitos colaterais, transparência referencial
+- https://mostly-adequate.gitbook.io/mostly-adequate-guide/ch05
+  - tópicos: 08-paradigma-funcional-e-imutabilidade
+  - embasa: Composição, associatividade, estilo sem pontos
+- https://mostly-adequate.gitbook.io/mostly-adequate-guide/ch08
+  - tópicos: 08-paradigma-funcional-e-imutabilidade
+  - embasa: Functor, tipo opcional, curto-circuito no caso negativo
+- https://fsharpforfunandprofit.com/series/thinking-functionally/
+  - tópicos: 08-paradigma-funcional-e-imutabilidade
+  - embasa: Currying, composição, aplicação parcial, assinaturas de tipo
+- https://fsharpforfunandprofit.com/posts/partial-application/
+  - tópicos: 08-paradigma-funcional-e-imutabilidade
+  - embasa: Ordem de parâmetros e aplicação parcial para fixar dependência
+- https://fsharpforfunandprofit.com/posts/discriminated-unions/
+  - tópicos: 08-paradigma-funcional-e-imutabilidade
+  - embasa: Tipos soma com casos etiquetados e casamento de padrões
+- https://fsharpforfunandprofit.com/posts/match-expression/
+  - tópicos: 08-paradigma-funcional-e-imutabilidade
+  - embasa: Exaustividade, curinga que enfraquece a verificação
+- https://fsharpforfunandprofit.com/posts/is-your-language-unreasonable/
+  - tópicos: 08-paradigma-funcional-e-imutabilidade
+  - embasa: Raciocínio local, imutabilidade por padrão, ausência de efeitos escondidos
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/imstrat.html
+  - tópicos: 08-paradigma-funcional-e-imutabilidade
+  - embasa: Regras de classe imutável
+- https://clojure.org/reference/data_structures
+  - tópicos: 08-paradigma-funcional-e-imutabilidade
+  - embasa: Coleções persistentes, compartilhamento estrutural
+- https://clojure.org/reference/transients
+  - tópicos: 08-paradigma-funcional-e-imutabilidade
+  - embasa: Mutação local para construir coleções grandes, retorno a persistente
+- https://testing.googleblog.com/2008/11/guide-to-writing-testable-code.html
+  - tópicos: 09-injecao-de-dependencia
+  - embasa: Só contexto: a página aberta trouxe título e comentários, sem o corpo do guia
+- https://en.wikipedia.org/wiki/Design_Patterns
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Lista dos 23 padrões, dois princípios, crítica de linguagem, retrospectiva dos autores
+- https://en.wikipedia.org/wiki/Pattern_language
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Definição alexandrina (problema, contexto, forças, solução)
+- https://en.wikipedia.org/wiki/Software_design_pattern
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Crítica, padrão x idioma, complexidade e classificação
+- https://en.wikipedia.org/wiki/Singleton_pattern
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Críticas ao Singleton e injeção de dependência como alternativa
+- https://refactoring.guru/design-patterns/catalog
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Classificação do catálogo
+- https://refactoring.guru/design-patterns/strategy
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Strategy e relações com State, Bridge, Command, Template Method, Decorator
+- https://refactoring.guru/design-patterns/state
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: State e relação com Strategy
+- https://refactoring.guru/design-patterns/decorator
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Decorator e relações com Adapter, Proxy, Composite, Strategy, Chain
+- https://refactoring.guru/design-patterns/proxy
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Tipos de proxy e relações
+- https://refactoring.guru/design-patterns/adapter
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Adapter e relações com Facade, Proxy, Decorator, Bridge
+- https://refactoring.guru/design-patterns/facade
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Facade e relações com Adapter, Mediator, Proxy, Singleton
+- https://refactoring.guru/design-patterns/singleton
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Singleton: intenção, custos e relações
+- https://refactoring.guru/design-patterns/observer
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Observer e relação com Mediator, Chain, Command
+- https://refactoring.guru/design-patterns/factory-method
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Factory Method e relações com Abstract Factory, Prototype, Template Method, Builder
+- https://refactoring.guru/design-patterns/abstract-factory
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Abstract Factory e relações
+- https://refactoring.guru/design-patterns/builder
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Builder, construtor telescópico e relações
+- https://refactoring.guru/design-patterns/prototype
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Prototype, referências circulares, relação com Memento
+- https://refactoring.guru/design-patterns/flyweight
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Flyweight, estado intrínseco e extrínseco
+- https://refactoring.guru/design-patterns/composite
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Composite e relações
+- https://refactoring.guru/design-patterns/bridge
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Bridge e relações com Adapter, State, Strategy
+- https://refactoring.guru/design-patterns/chain-of-responsibility
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Chain of Responsibility e relações
+- https://refactoring.guru/design-patterns/mediator
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Mediator e relação com Observer e Facade
+- https://refactoring.guru/design-patterns/memento
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Memento e relações com Command, Iterator, Prototype
+- https://refactoring.guru/design-patterns/template-method
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Template Method, ganchos e relação com Strategy
+- https://refactoring.guru/design-patterns/visitor
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Visitor e despacho duplo
+- https://refactoring.guru/design-patterns/iterator
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Iterator e relações
+- https://refactoring.guru/design-patterns/command
+  - tópicos: 10-padroes-de-projeto-gof
+  - embasa: Command e relações com Memento, Strategy, Chain, Observer
+- https://martinfowler.com/eaaCatalog/transactionScript.html
+  - tópicos: 11-organizacao-da-logica-de-negocio, 26-calibragem-do-design-ao-contexto
+  - embasa: Definição do roteiro de transação
+- https://martinfowler.com/eaaCatalog/domainModel.html
+  - tópicos: 11-organizacao-da-logica-de-negocio, 26-calibragem-do-design-ao-contexto
+  - embasa: Definição do modelo de domínio
+- https://martinfowler.com/eaaCatalog/tableModule.html
+  - tópicos: 11-organizacao-da-logica-de-negocio
+  - embasa: Definição do módulo de tabela
+- https://martinfowler.com/eaaCatalog/serviceLayer.html
+  - tópicos: 11-organizacao-da-logica-de-negocio, 16-servicos-de-aplicacao-e-objetos-de-transferencia
+  - embasa: Definição da camada de serviço, papel na transação, fronteira de operações
+- https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/domain-events-design-implementation
+  - tópicos: 15-eventos-de-dominio-no-codigo
+  - embasa: Manipuladores, antes x depois da confirmação, uma transação por agregado
+- https://github.com/kgrzybek/modular-monolith-with-ddd
+  - tópicos: 15-eventos-de-dominio-no-codigo
+  - embasa: Despacho pela unidade de trabalho, integração assíncrona, caixa de saída e entrada
+- https://rob-richardson.gitbook.io/software-engineering/implementing-domain-driven-design/8-domain-events/modeling-events
+  - tópicos: 15-eventos-de-dominio-no-codigo
+  - embasa: Propriedades, identidade e imutabilidade do evento (resumo de terceiro de Vernon)
+- https://martinfowler.com/eaaCatalog/activeRecord.html
+  - tópicos: 17-padroes-de-mapeamento-objeto-relacional-no-codigo
+  - embasa: Definição do registro ativo
+- https://martinfowler.com/eaaCatalog/dataMapper.html
+  - tópicos: 17-padroes-de-mapeamento-objeto-relacional-no-codigo, 18-repository
+  - embasa: Definição do mapeador de dados; base do repositório
+- https://martinfowler.com/eaaCatalog/identityMap.html
+  - tópicos: 17-padroes-de-mapeamento-objeto-relacional-no-codigo, 19-unidade-de-trabalho-e-fronteira-transacional
+  - embasa: Problema e escopo do mapa de identidade
+- https://martinfowler.com/eaaCatalog/lazyLoad.html
+  - tópicos: 17-padroes-de-mapeamento-objeto-relacional-no-codigo
+  - embasa: Quatro variantes de carga tardia
+- https://martinfowler.com/eaaCatalog/tableDataGateway.html
+  - tópicos: 17-padroes-de-mapeamento-objeto-relacional-no-codigo
+  - embasa: Gateway de tabela
+- https://martinfowler.com/eaaCatalog/rowDataGateway.html
+  - tópicos: 17-padroes-de-mapeamento-objeto-relacional-no-codigo
+  - embasa: Gateway de linha
+- https://martinfowler.com/eaaCatalog/queryObject.html
+  - tópicos: 17-padroes-de-mapeamento-objeto-relacional-no-codigo
+  - embasa: Objeto de consulta
+- https://learn.microsoft.com/en-us/dotnet/standard/microservices-architecture/microservice-ddd-cqrs-patterns/infrastructure-persistence-layer-design
+  - tópicos: 18-repository
+  - embasa: Um repositório por raiz, interface no domínio, leitura fora do domínio
+- https://academy.threedots.tech/knowledge/repository-pattern/
+  - tópicos: 18-repository
+  - embasa: Repositório com objetos de domínio, repositório por tabela como erro, testes em memória
+- https://abp.io/docs/latest/framework/architecture/best-practices/repositories
+  - tópicos: 18-repository
+  - embasa: Repositório só para raiz, não expor consulta composável
+- https://martinfowler.com/eaaCatalog/unitOfWork.html
+  - tópicos: 19-unidade-de-trabalho-e-fronteira-transacional
+  - embasa: Definição da unidade de trabalho
+- https://www.martinfowler.com/eaaCatalog/optimisticOfflineLock.html
+  - tópicos: 19-unidade-de-trabalho-e-fronteira-transacional
+  - embasa: Bloqueio otimista offline para transação de negócio
+- https://www.martinfowler.com/eaaCatalog/implicitLock.html
+  - tópicos: 19-unidade-de-trabalho-e-fronteira-transacional
+  - embasa: Travas aplicadas automaticamente pela infraestrutura
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+  - tópicos: 19-unidade-de-trabalho-e-fronteira-transacional
+  - embasa: Armadilhas da demarcação declarativa: autochamada, visibilidade, precedência
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html
+  - tópicos: 19-unidade-de-trabalho-e-fronteira-transacional
+  - embasa: Regras de rollback por tipo de exceção
+- https://docs.spring.io/spring-boot/reference/data/sql.html
+  - tópicos: 19-unidade-de-trabalho-e-fronteira-transacional
+  - embasa: Contexto de persistência aberto durante a renderização ativo por padrão
+- https://www.hyrumslaw.com/
+  - tópicos: 21-design-de-interfaces-de-modulos-e-bibliotecas
+  - embasa: Enunciado da Lei de Hyrum, interface implícita
+- https://semver.org/
+  - tópicos: 21-design-de-interfaces-de-modulos-e-bibliotecas
+  - embasa: Declarar superfície pública; maior, menor e correção; obsolescência
+- https://learn.microsoft.com/en-us/dotnet/core/compatibility/library-change-rules
+  - tópicos: 21-design-de-interfaces-de-modulos-e-bibliotecas
+  - embasa: Quais mudanças quebram qual compatibilidade
+- https://learn.microsoft.com/en-us/dotnet/core/compatibility/categories
+  - tópicos: 21-design-de-interfaces-de-modulos-e-bibliotecas
+  - embasa: Definições de compatibilidade de fonte, binária, comportamental
+- https://learn.microsoft.com/en-us/dotnet/standard/library-guidance/breaking-changes
+  - tópicos: 21-design-de-interfaces-de-modulos-e-bibliotecas
+  - embasa: Tipos de quebra, correção de defeito como quebra, chave de adesão
+- https://refactoring.guru/refactoring/smells
+  - tópicos: 22-code-smells
+  - embasa: Cinco famílias e seus smells
+- https://refactoring.guru/smells/long-method
+  - tópicos: 22-code-smells
+  - embasa: Função longa: sintoma, causa, tratamento
+- https://refactoring.guru/smells/shotgun-surgery
+  - tópicos: 22-code-smells
+  - embasa: Cirurgia com espingarda
+- https://refactoring.guru/smells/divergent-change
+  - tópicos: 22-code-smells
+  - embasa: Mudança divergente
+- https://refactoring.guru/smells/feature-envy
+  - tópicos: 22-code-smells
+  - embasa: Inveja de recursos, exceção Strategy/Visitor
+- https://refactoring.guru/smells/primitive-obsession
+  - tópicos: 22-code-smells
+  - embasa: Obsessão por primitivos
+- https://refactoring.guru/smells/switch-statements
+  - tópicos: 22-code-smells
+  - embasa: Switches e exceções
+- https://refactoring.guru/smells/refused-bequest
+  - tópicos: 22-code-smells
+  - embasa: Herança recusada
+- https://refactoring.guru/smells/inappropriate-intimacy
+  - tópicos: 22-code-smells
+  - embasa: Intimidade inadequada
+- https://refactoring.guru/smells/speculative-generality
+  - tópicos: 22-code-smells
+  - embasa: Generalidade especulativa e exceção de framework
+- https://courses.cs.duke.edu/compsci308/spring23/resources/Code_Smells_Taxonomy.pdf
+  - tópicos: 22-code-smells
+  - embasa: Taxonomia de Mäntylä em cinco famílias
+- https://scg.unibe.ch/wiki/alumni/stefanreichhart/testsmells/testsmellsinanutshell
+  - tópicos: 22-code-smells
+  - embasa: Catálogo de smells de teste
+- https://github.com/lucasvegi/Elixir-Code-Smells/blob/main/README.md
+  - tópicos: 22-code-smells
+  - embasa: Smells de design e baixo nível de ecossistema funcional
+- https://gist.github.com/paseaf/dd53cca0cbd9870edfe87738eaba1eac
+  - tópicos: 22-code-smells
+  - embasa: Tabela smell x refatorações da 2ª ed. (fonte secundária)
+- https://refactoring.com/
+  - tópicos: 23-refatoracao
+  - embasa: Definição de refatoração, benefícios
+- https://refactoring.com/catalog/
+  - tópicos: 23-refatoracao
+  - embasa: Lista de nomes das refatorações do catálogo
+- https://refactoring.guru/refactoring/how-to
+  - tópicos: 23-refatoracao
+  - embasa: Critérios para refatorar bem; testes de baixo nível
+- https://refactoring.guru/refactoring/when
+  - tópicos: 23-refatoracao
+  - embasa: Regra de três, refatorar ao acrescentar funcionalidade
+- https://refactoring.guru/extract-method
+  - tópicos: 23-refatoracao
+  - embasa: Mecânica de Extrair Função
+- https://refactoring.guru/move-method
+  - tópicos: 23-refatoracao
+  - embasa: Mecânica de Mover Função
+- https://refactoring.guru/encapsulate-collection
+  - tópicos: 23-refatoracao
+  - embasa: Mecânica de Encapsular Coleção
+- https://refactoring.guru/replace-data-value-with-object
+  - tópicos: 23-refatoracao
+  - embasa: Mecânica de Substituir Primitivo por Objeto
+- https://refactoring.guru/replace-nested-conditional-with-guard-clauses
+  - tópicos: 23-refatoracao
+  - embasa: Mecânica das cláusulas de guarda
+- https://refactoring.guru/introduce-parameter-object
+  - tópicos: 23-refatoracao
+  - embasa: Mecânica de Introduzir Objeto de Parâmetro
+- https://refactoring.guru/separate-query-from-modifier
+  - tópicos: 23-refatoracao
+  - embasa: Mecânica de Separar Consulta de Modificador
+- https://refactoring.guru/rename-method
+  - tópicos: 23-refatoracao
+  - embasa: Mecânica de renomear com delegação e obsolescência
+- https://refactoring.guru/replace-type-code-with-subclasses
+  - tópicos: 23-refatoracao
+  - embasa: Mecânica de Substituir Código de Tipo por Subclasses
+- https://refactoring.guru/pull-up-method
+  - tópicos: 23-refatoracao
+  - embasa: Mecânica de Subir Função
+- https://refactoring.guru/replace-inheritance-with-delegation
+  - tópicos: 23-refatoracao
+  - embasa: Mecânica e custos de Substituir Superclasse por Delegado
+- https://gist.github.com/jeremy-w/6986692
+  - tópicos: 24-codigo-legado-e-costuras
+  - embasa: Notas dos caps. 11, 15, 17 e 20 de Feathers
+- https://gist.github.com/jkone27/2587bdd8d0816b4bf74263f3c1a1287a
+  - tópicos: 24-codigo-legado-e-costuras
+  - embasa: Notas dos caps. 1-8, 14, 16, 17: tipos de costura, broto e embrulho
+- https://raw.githubusercontent.com/wondelai/skills/main/working-with-legacy-code/SKILL.md
+  - tópicos: 24-codigo-legado-e-costuras
+  - embasa: Resumo de técnicas de quebra de dependência, passos de caracterização
+- https://uknow.drew.edu/confluence/x/Io_S
+  - tópicos: 24-codigo-legado-e-costuras
+  - embasa: Quando algo não é costura, obstáculos comuns, objetos falsos
+- https://en.wikipedia.org/wiki/Cyclomatic_complexity
+  - tópicos: 25-metricas-e-analise-estatica-de-codigo
+  - embasa: Fórmula, tetos 10/15, relação com testes
+- https://en.wikipedia.org/wiki/Goodhart%27s_law
+  - tópicos: 25-metricas-e-analise-estatica-de-codigo
+  - embasa: Formulações da lei de Goodhart e de Campbell
+- https://www.spinellis.gr/sw/ckjm/doc/metric.html
+  - tópicos: 25-metricas-e-analise-estatica-de-codigo
+  - embasa: Definições das métricas CK, Ca, Ce, NPM
