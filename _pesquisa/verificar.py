@@ -19,8 +19,13 @@ for f in sorted(glob.glob(base + '/**/*.md', recursive=True)):
     grupos = {m.group(1): len(re.findall(r'^\s*[-*] ', m.group(2), re.M)) for m in re.finditer(r'\*\*(Livros|Artigos/papers|Blogs|Sites/guias de referência)\*\*(.*?)(?=\*\*(?:Livros|Artigos/papers|Blogs|Sites/guias de referência)\*\*|\Z)', refs, re.S)}
     tot, tipos, livros = sum(grupos.values()), sum(1 for v in grupos.values() if v), grupos.get('Livros', 0)
     links = re.findall(r'\]\((\.{1,2}/[^)#\s]+)', t)
-    ruins = sorted({l for l in links if l.startswith('../') and re.match(r'\.\./([a-z0-9-]+)/', l) and re.match(r'\.\./([a-z0-9-]+)/', l).group(1) not in slugs | {assunto}}
-                   | {l for l in links if re.match(r'\.\.?/[^/]+\.md$', l) and not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(f), l)))})
+    def ruim(l):
+        alvo = os.path.normpath(os.path.join(os.path.dirname(f), l))
+        if os.path.exists(alvo):
+            return False
+        m = re.fullmatch(r'(?:\.\./)+([a-z0-9-]+)/?', l)
+        return not (m and m.group(1) in slugs and m.group(1) != assunto)
+    ruins = sorted({l for l in links if ruim(l)})
     ok = not miss and fm and tot >= 4 and tipos >= 3 and livros >= 1 and not prods and not ruins
     falhas += not ok
     print(('OK ' if ok else 'ERR'), nome[:48].ljust(49), f'refs={tot} tipos={tipos} livros={livros}',
