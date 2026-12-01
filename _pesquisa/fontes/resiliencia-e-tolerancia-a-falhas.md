@@ -1,0 +1,385 @@
+---
+assunto: resiliencia-e-tolerancia-a-falhas
+tipo: registro bruto de fontes
+---
+
+# Fontes abertas: resiliencia-e-tolerancia-a-falhas
+
+Registro das URLs abertas na pesquisa dos 21 tópicos, sem duplicatas, agrupadas por tipo. "Tópicos" lista os números dos tópicos que usaram a fonte. Várias fontes foram abertas só em parte (resumo, sumário ou página da editora); ver as ressalvas em cada tópico. Livros como Release It!, Designing Data-Intensive Applications e Understanding Distributed Systems foram em geral citados por conhecimento consolidado, sem abertura do texto.
+
+## Livros (18)
+
+- https://sre.google/sre-book/introduction/
+  - Tópicos: 01, 14
+  - Embasa: MTTF/MTTR, automação e roteiros reduzem MTTR, 100% é meta errada, mudança como fonte de ~70% das interrupções; cerca de 70% das interrupções vêm de mudanças; automação de rollouts progressivos e rollback seguro
+- https://sre.google/sre-book/embracing-risk/
+  - Tópicos: 01, 15
+  - Embasa: nove a nove, custo não linear, disponibilidade por requisições, orçamento de erro; custo crescente de cada nove, redundância como custo, disponibilidade como teto
+- https://pragprog.com/titles/mnee2/release-it-second-edition/
+  - Tópicos: 01, 13, 21
+  - Embasa: sumário de Release It!: antipadrões, padrões de estabilidade, cascata (só página da editora); sumário de Release It! 2ª ed. com os padrões de estabilidade (capítulo não aberto); catálogo de antipadrões e padrões de estabilidade (só índice aberto)
+- https://sre.google/sre-book/addressing-cascading-failures/
+  - Tópicos: 02, 03, 04, 05, 12, 13, 17, 21
+  - Embasa: tipos de esgotamento de recursos e dependência lenta esgotando pool; cascata, esgotamento de recursos, retentativas, degradação, mitigações imediatas; prazo absoluto propagado, margem, cancelamento, retentativas em camadas e orçamento de retentativas; backoff exponencial randomizado, limite de retentativas, amplificação entre camadas (64x), classificação de erros, sinal de sobrecarga; filas, LIFO, prazos, testes de sobrecarga, autoscaling; degradação vs load shedding, caminho raramente usado, testar modos degradados, desligamento rápido; partida lenta e cache frio, laços de reinício, verificação de vida versus de aptidão, redução de tráfego e rampa, recomendações de recuperação; retentativas, prazos, descarte, degradação, teste até falha
+- https://github.com/nishantsbi/notes/blob/master/%5Bbook%5D%20release_it.md
+  - Tópicos: 04
+  - Embasa: anotações sobre os padrões Timeouts e Fail Fast do Release It!
+- https://sre.google/sre-book/handling-overload/
+  - Tópicos: 05, 07, 11, 12
+  - Embasa: orçamento por requisição (3) e por cliente (10%), amplificação ~1,1x, sinal 'não retente', camada única, retentativa imediata em outra instância; limitação adaptativa no cliente (K, tentativas/aceitas) e limites; limites por cliente, limitação adaptativa, orçamentos de retentativa, criticidade; criticidade, limitação adaptativa no cliente, sinais de utilização, orçamento de retentativas
+- https://google.github.io/building-secure-and-reliable-systems/raw/ch08.html
+  - Tópicos: 09
+  - Embasa: cap. 8 de Building Secure and Reliable Systems: raio de impacto por compartimentos, domínios de falha, isolamento de dados, custos e armadilhas de redundância
+- https://bytebytego.com/courses/system-design-interview/design-a-rate-limiter
+  - Tópicos: 10
+  - Embasa: resumo do capítulo de rate limiter de Alex Xu: algoritmos, prós e contras, contador ponderado, condição de corrida e sincronização
+- https://sre.google/sre-book/automation-at-google/
+  - Tópicos: 14
+  - Embasa: riscos da automação: escopo, limites de taxa, idempotência, humano no circuito, perda de habilidade manual
+- https://google.github.io/building-secure-and-reliable-systems/raw/ch09.html
+  - Tópicos: 14
+  - Embasa: dependências circulares, partida a frio, dependências ocultas de recuperação, melhor estado conhecido, mecanismo separado de política
+- https://sre.google/sre-book/software-engineering-in-sre/
+  - Tópicos: 15
+  - Embasa: N+2 como requisito priorizável, planejamento de capacidade por intenção
+- https://martinfowler.com/articles/patterns-of-distributed-systems/heartbeat.html
+  - Tópicos: 16
+  - Embasa: padrão HeartBeat (Patterns of Distributed Systems): intervalo maior que RTT, prazo múltiplo do intervalo (página truncada)
+- https://sre.google/sre-book/table-of-contents/
+  - Tópicos: 16
+  - Embasa: sumário do SRE book (caps. 21 e 22); só sumário aberto
+- https://sre.google/sre-book/load-balancing-frontend/
+  - Tópicos: 18
+  - Embasa: balanceamento por nome, anycast, limitações de resolvedores e TTL, destino por capacidade e saúde
+- https://sre.google/sre-book/load-balancing-datacenter/
+  - Tópicos: 18
+  - Embasa: capacidade efetiva limitada pela instância mais carregada, drenagem graciosa, margem para desbalanceamento
+- https://sre.google/sre-book/data-integrity/
+  - Tópicos: 19
+  - Embasa: replicação versus cópia de segurança, tipos de perda de dados, defesa em camadas, testes de recuperação de ponta a ponta
+- https://sre.google/sre-book/testing-reliability/
+  - Tópicos: 20
+  - Embasa: testes em produção, estresse, canário, caos aleatório com semente registrada
+- https://sre.google/sre-book/launch-checklist/
+  - Tópicos: 21
+  - Embasa: perguntas de revisão de prontidão
+
+## Artigos e papers (28)
+
+- https://sre.google/static/pdf/calculus_of.pdf
+  - Tópicos: 01
+  - Embasa: fórmulas de disponibilidade, regra do nove extra, dependências únicas, três alavancas, exemplo numérico
+- https://how.complexsystems.fail/
+  - Tópicos: 01, 21
+  - Embasa: operação degradada, sem causa raiz única, segurança sistêmica; princípios de falha em sistemas complexos
+- https://drum.lib.umd.edu/handle/1903/6459?show=full
+  - Tópicos: 01
+  - Embasa: atributos e meios da dependabilidade (só resumo)
+- https://www.microsoft.com/en-us/research/wp-content/uploads/2017/06/paper-1.pdf
+  - Tópicos: 02, 16
+  - Embasa: definição de falha cinzenta, observabilidade diferencial, redundância que prejudica, recuperação que mata; falha cinza e observabilidade diferencial
+- https://www.usenix.org/system/files/conference/fast18/fast18-gunawi.pdf
+  - Tópicos: 02
+  - Embasa: hardware fail-slow, conversão entre modos de falha, causas externas, detecção demorada
+- https://www.usenix.org/system/files/osdi18-alquraan.pdf
+  - Tópicos: 02
+  - Embasa: partições completa, parcial e simplex, percentuais e impacto
+- https://sigops.org/s/conferences/hotos/2021/papers/hotos21-s11-bronson.pdf
+  - Tópicos: 03, 05, 14
+  - Embasa: definição e exemplos de metaestabilidade, estados, métrica característica; PDF abriu, mas o texto não foi extraído; só metadados lidos; definição de falha metaestável, gatilho versus efeito sustentador, amplificação de trabalho, cache e retentativas
+- https://www.usenix.org/system/files/osdi22-huang-lexiang.pdf
+  - Tópicos: 03
+  - Embasa: estatísticas de gatilhos, sustentadores e recuperação
+- https://ee.lbl.gov/papers/congavoid.pdf
+  - Tópicos: 03
+  - Embasa: colapso por congestionamento, conservação de pacotes, recuo exponencial
+- https://research.google/pubs/the-tail-at-scale/
+  - Tópicos: 04, 05
+  - Embasa: contexto da cauda de latência (só o resumo); apenas o resumo: tolerância à latência de cauda reaproveitando recursos de tolerância a falhas
+- https://mail.vldb.org/cidrdb/papers/2019/cidr2019_161.pdf
+  - Tópicos: 06
+  - Embasa: idempotência subjetiva, dependência de identidade, exemplo do cheque com prazo
+- https://arxiv.org/pdf/0909.1788
+  - Tópicos: 06
+  - Embasa: retentativa por timer exige idempotência, uniquifier, identidade atribuída na entrada
+- https://docs.aws.amazon.com/pdfs/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/reducing-scope-of-impact-with-cell-based-architecture.pdf
+  - Tópicos: 09
+  - Embasa: whitepaper de arquitetura celular: partição, roteador, dimensionamento, posicionamento, migração, implantação, observabilidade
+- https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/what-is-a-cell-based-architecture.html
+  - Tópicos: 09
+  - Embasa: definição de célula, roteador, plano de controle, contenção de poison pills e deploys defeituosos
+- https://www.rfc-editor.org/rfc/rfc2697
+  - Tópicos: 10
+  - Embasa: marcador de taxa única de três cores: baldes CBS e EBS com transbordo
+- https://www.rfc-editor.org/rfc/rfc2698
+  - Tópicos: 10
+  - Embasa: marcador de taxa dupla de três cores: baldes de pico e comprometido
+- https://blog.acolyer.org/2015/11/19/fail-at-scale-controlling-queue-delay/
+  - Tópicos: 11
+  - Embasa: resumo de Fail at Scale: concorrência no cliente, controlled delay, LIFO adaptativo
+- https://ar5iv.labs.arxiv.org/html/1806.04075
+  - Tópicos: 12
+  - Embasa: DAGOR: atraso de fila como sinal, prioridade de negócio e de usuário, admissão colaborativa, sobrecarga subsequente
+- https://users.ece.cmu.edu/%7Eadrian/731-sp04/readings/FB-cap.pdf
+  - Tópicos: 13
+  - Embasa: harvest e yield, decomposição em subsistemas, mecanismos ortogonais
+- https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/control-planes-and-data-planes.html
+  - Tópicos: 14
+  - Embasa: definições de plano de controle e de dados e assimetria de complexidade e disponibilidade
+- https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/static-stability.html
+  - Tópicos: 15
+  - Embasa: pré-provisionamento, estabilidade estática, recuperação sem plano de controle
+- https://dspace.jaist.ac.jp/dspace/bitstream/10119/4784/1/IS-RR-2004-010.pdf
+  - Tópicos: 16
+  - Embasa: φ accrual: nível de suspeita contínuo, limiares escalonados, janela deslizante
+- https://www.cs.cornell.edu/projects/Quicksilver/public_pdfs/SWIM.pdf
+  - Tópicos: 16
+  - Embasa: SWIM: custo quadrático do batimento, sondagem aleatória, suspeição, separação detecção/disseminação
+- https://www.usenix.org/legacy/events/hotos03/tech/full_papers/candea/candea.pdf
+  - Tópicos: 17
+  - Embasa: definição de crash-only, propriedades de componentes, arrendamentos, requisições com prazo e idempotência, rejuvenescimento
+- https://www.usenix.org/legacy/events/osdi04/tech/full_papers/candea/candea.pdf
+  - Tópicos: 17
+  - Embasa: microrreinício, política recursiva, externalização de estado de sessão, redução de ~98% das requisições falhas
+- https://research.facebook.com/publications/maelstrom-mitigating-datacenter-level-disasters-by-draining-interdependent-traffic-safely-and-efficiently/
+  - Tópicos: 18
+  - Embasa: evacuação de datacenter com dependências codificadas, primitivas reutilizáveis, paralelismo, realimentação de saúde, testes de drenagem
+- https://arxiv.org/abs/1702.05843
+  - Tópicos: 20
+  - Embasa: definição da disciplina (apenas resumo lido)
+- https://mwhittaker.github.io/papers/html/alvaro2015lineage.html
+  - Tópicos: 20
+  - Embasa: injeção guiada por linhagem: abordagem e limites (notas de terceiro)
+
+## Blogs (33)
+
+- https://builder.aws.com/content/3F08f7GPFiZMCgXD8gny6OjxR0Z/challenges-with-distributed-systems
+  - Tópicos: 01
+  - Embasa: falhas independentes, resultado desconhecido, bugs latentes, testar combinações de falhas
+- https://aphyr.com/posts/288-the-network-is-reliable
+  - Tópicos: 02
+  - Embasa: evidência de partições reais, split-brain e recuperação que agrava
+- https://builder.aws.com/content/3Ev2H7t3l2eZa9xBXiZcAjz12JK/minimizing-correlated-failures-in-distributed-systems
+  - Tópicos: 02, 15
+  - Embasa: fontes de falha correlacionada, zonas, células, jitter, implantação faseada; independência, causas comuns, deploy escalonado, células, shuffle sharding, jitter
+- https://sookocheff.com/post/architecture/stability-antipatterns/
+  - Tópicos: 02
+  - Embasa: resumo dos antipadrões de estabilidade de Nygard (pontos de integração, lentidão, inversão de SLA)
+- https://brooker.co.za/blog/2021/05/24/metastable.html
+  - Tópicos: 03
+  - Embasa: vazão útil, laço sustentador, margem
+- https://builder.aws.com/content/3Eun1EEyX6p2e3VYNyRLSJzLuMV/using-load-shedding-to-avoid-overload
+  - Tópicos: 03, 11, 12
+  - Embasa: vazão útil, filas ocultas, rejeição cedo; load shedding versus throttling, teste de carga, custo da rejeição; vazão útil, custo da rejeição, testes, métricas, prazos, filas, autoscaling
+- https://builder.aws.com/content/3EuRcgkTP1MI0c7zM8W6HL3WIqA/avoiding-insurmountable-queue-backlogs
+  - Tópicos: 03, 17
+  - Embasa: acúmulo de fila, drenagem, shuffle sharding; acúmulo de fila, comportamento bimodal, medição da idade da mensagem, desvio de tráfego antigo, prioridade ao novo
+- https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter
+  - Tópicos: 04, 05, 21
+  - Embasa: escolha de timeout por percentil, timeouts de conexão e de requisição, multiplicação de retentativas e idempotência; retentativa egoísta, camada única (243x), idempotência por token, teto e limite, jitter em temporizadores, jitter determinístico por instância; amplificação em camadas (243x), timeout por percentil, quando não retentar
+- https://brooker.co.za/blog/2022/02/28/retries.html
+  - Tópicos: 05, 07, 21
+  - Embasa: amplificação 1+N, balde de fichas (0,1 por sucesso), breaker só de retentativas, limites com muitos clientes; comportamento modal, piora de falha parcial, orçamento de retentativas; orçamento de retentativas por balde de fichas e circuito protegendo retentativas
+- https://brooker.co.za/blog/2022/08/11/backoff.html
+  - Tópicos: 05
+  - Embasa: backoff não reduz carga sustentada com muitos clientes independentes; uso com política de retentativa
+- https://brooker.co.za/blog/2015/03/21/backoff.html
+  - Tópicos: 05
+  - Embasa: ideia de que a aleatoriedade quebra a sincronização
+- https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/
+  - Tópicos: 06
+  - Embasa: identificador do cliente, registro atômico, resposta equivalente, janela de retenção, parâmetros divergentes
+- https://stripe.com/blog/idempotency
+  - Tópicos: 06
+  - Embasa: três pontos de falha, idempotência natural, chave do cliente, backoff com jitter
+- https://martinfowler.com/bliki/CircuitBreaker.html
+  - Tópicos: 07
+  - Embasa: estados, limiares, o que conta como falha, monitoramento
+- https://builder.aws.com/content/3Eupj3d2bo4fEvlzYbICMZNhQ3B/fairness-in-multi-tenant-systems
+  - Tópicos: 08, 11
+  - Embasa: separação de cargas por prioridade, cotas, admissão e empréstimo de capacidade; justiça, chave, custo ponderado, contador distribuído, cotas versus capacidade
+- https://builder.aws.com/content/3F06NpJ8YeoIGP8VHTw4n81pFn8/workload-isolation-using-shuffle-sharding
+  - Tópicos: 09
+  - Embasa: shuffle sharding: combinatória, contenção de poison pill, clientes tolerantes a falha
+- https://slack.engineering/slacks-migration-to-a-cellular-architecture/
+  - Tópicos: 09
+  - Embasa: célula por zona, siloing, drenagem de tráfego, falha cinza, custos da replicação por zona
+- https://stripe.com/blog/rate-limiters
+  - Tópicos: 10, 11
+  - Embasa: balde de fichas, limitador de concorrência, falhar aberto, modo observação, chave de desligamento; quatro limitadores, falhar aberto, dark launch, kill switch
+- https://blog.cloudflare.com/counting-things-a-lot-of-different-things/
+  - Tópicos: 10
+  - Embasa: contador deslizante ponderado, medição de erro, contagem assíncrona, marcador de mitigação, isolamento por ponto de presença
+- https://www.figma.com/blog/an-alternative-approach-to-rate-limiting/
+  - Tópicos: 10
+  - Embasa: condição de corrida no balde de fichas, sub-janelas, memória registro versus contadores
+- https://brandur.org/rate-limiting
+  - Tópicos: 10
+  - Embasa: GCRA com valor único (TAT), vantagem sobre balde furado com processo de fundo, relógio do armazenamento
+- https://builder.aws.com/content/3EukISjbJAGNdrxjKaN6RG0wlHG/avoiding-overload-in-distributed-systems-by-putting-the-smaller-service-in-control
+  - Tópicos: 11, 14
+  - Embasa: inversão de escala, serviço menor controla o ritmo; razão de escala, quem inicia as chamadas, push, pull e intermediário, load shedding no controle
+- https://www.uber.com/blog/cinnamon-using-century-old-tech-to-build-a-mean-load-shedder/
+  - Tópicos: 12
+  - Embasa: rejeitor PID, fila de prioridade, limite em andamento autoajustável
+- https://www.uber.com/blog/cinnamon-auto-tuner-adaptive-concurrency-in-the-wild/
+  - Tópicos: 12
+  - Embasa: limites estáticos falham, limite adaptativo baseado em atraso, armadilhas
+- https://www.infoq.com/news/2024/11/netflix-load-shedding/
+  - Tópicos: 12
+  - Embasa: descarte priorizado no nível de serviço, classes de prioridade, CPU e autoscaling (fonte secundária)
+- https://builder.aws.com/content/3EuS9Sakq7L3VLQIF3qzfMfke1Y/avoiding-fallback-in-distributed-systems
+  - Tópicos: 13
+  - Embasa: perigos do fallback, caso da cache com fallback ao banco, alternativas
+- https://brooker.co.za/blog/2014/10/12/harvest-yield/
+  - Tópicos: 13
+  - Embasa: crítica ao modelo harvest/yield (nota minoritária)
+- https://builder.aws.com/content/3K9SiqiJ369TGkkGzqPM95BuYWI/static-stability-using-availability-zones
+  - Tópicos: 14, 15, 18
+  - Embasa: estabilidade estática, pré-provisionamento, evitar o plano de controle na recuperação, custos; conta de 3 zonas com cerca de 50% de reserva, ativo-ativo e ativo-standby, chamadas zonais versus regionais; capacidade pré-provisionada, plano de controle versus plano de dados, sobre-provisionamento de 50% para três domínios
+- https://builder.aws.com/content/3F05oqNtNUWxHJ5r6L6I2HrH4rI/reliability-constant-work-and-a-good-cup-of-coffee
+  - Tópicos: 14
+  - Embasa: padrão de trabalho constante, ausência de modos, estruturas de tamanho fixo, autocorreção
+- https://builder.aws.com/content/3Ev53O39izHCtWLzp4XU6t8PC1O/implementing-health-checks
+  - Tópicos: 16
+  - Embasa: níveis de verificação, falha aberta, remoção em massa, zumbis
+- https://blog.github.com/news-insights/company-news/oct21-post-incident-analysis/
+  - Tópicos: 16
+  - Embasa: failover automático entre regiões, escritas divergentes, integridade sobre recuperação
+- https://cloud.google.com/blog/products/management-tools/sre-principles-in-practice-for-business-continuity/
+  - Tópicos: 19
+  - Embasa: exercícios regulares de recuperação de desastre, começar com testes pequenos, papéis e comunicação
+- https://blog.acolyer.org/2015/03/26/lineage-driven-fault-injection/
+  - Tópicos: 20
+  - Embasa: funcionamento e limites da LDFI, comparação com injeção aleatória
+
+## Sites e documentação (40)
+
+- https://learn.microsoft.com/en-us/azure/well-architected/reliability/principles
+  - Tópicos: 01
+  - Embasa: princípios de projeto: requisitos por fluxo, caminho crítico, redundância, recuperação, simplicidade
+- https://baerbak.cs.au.dk/c/msdo-ecsa/slides/pdf/W10-1%20Stability%20Antipatterns.pptx.pdf
+  - Tópicos: 03
+  - Embasa: resumo de curso dos antipadrões de Release It!
+- https://grpc.io/docs/guides/deadlines/
+  - Tópicos: 04
+  - Embasa: prazo versus timeout, propagação do tempo restante, cancelamento no servidor
+- https://learn.microsoft.com/en-us/azure/architecture/best-practices/transient-faults
+  - Tópicos: 04
+  - Embasa: timeout antes da retentativa, tempo total dentro do SLO, orçamento de retentativas, idempotência
+- https://gist.github.com/bric3/2e6616c851614d2bd0fda330d24a6117
+  - Tópicos: 05
+  - Embasa: fórmulas de jitter total, igual e descorrelacionado
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/retry
+  - Tópicos: 05
+  - Embasa: estratégias cancelar/imediata/com espera, idempotência, retentativa só onde há contexto, logs informativos, quando não usar
+- https://learn.microsoft.com/en-us/azure/architecture/antipatterns/retry-storm/
+  - Tópicos: 05
+  - Embasa: tempestade de retentativas, limitar tentativas e duração, respeitar indicação de espera, não retentar erro de requisição inválida
+- https://www.rfc-editor.org/rfc/rfc9110.html
+  - Tópicos: 06
+  - Embasa: definição de método idempotente, mesmo efeito pretendido, regras de retentativa automática
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/rel04-bp04.md
+  - Tópicos: 06
+  - Embasa: estado por identificador, TTL, antipadrões, propagação do token
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker
+  - Tópicos: 07
+  - Embasa: relação com retentativa, sondagem, granularidade, quando não usar
+- https://microservices.io/patterns/reliability/circuit-breaker.html
+  - Tópicos: 07
+  - Embasa: contexto de chamadas síncronas e dificuldade de escolher timeouts
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead
+  - Tópicos: 08
+  - Embasa: definição, bulkhead de consumidor e de serviço, níveis de isolamento, granularidade, quando usar e não usar
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling
+  - Tópicos: 08
+  - Embasa: filas como amortecedor e crescimento ilimitado quando o produtor excede o consumidor
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_fault_isolation_use_bulkhead.html
+  - Tópicos: 08
+  - Embasa: partição por chave, tamanho máximo de célula, rollout escalonado, sem estado compartilhado
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/use-fault-isolation-to-protect-your-workload.html
+  - Tópicos: 08
+  - Embasa: fronteiras de isolamento de falha como limite de impacto
+- https://github.com/Netflix/Hystrix/wiki/How-it-Works
+  - Tópicos: 08
+  - Embasa: pool por dependência, pool x semáforo, overhead medido, rejeição ao encher e limite de timeout sem cancelamento
+- https://resilience4j.readme.io/docs/bulkhead
+  - Tópicos: 08
+  - Embasa: semáforo x pool com fila limitada, espera máxima e monitoramento por eventos
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/deployment-stamp
+  - Tópicos: 09
+  - Embasa: estampas de implantação: quando usar ou não, custos, roteamento, movimentação entre estampas, deriva de configuração
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/rate-limiting-pattern
+  - Tópicos: 10
+  - Embasa: partições de capacidade com lease distribuído, limite de concorrência quando o gargalo não é taxa
+- https://docs.cloud.google.com/architecture/rate-limiting-strategies-techniques
+  - Tópicos: 10, 11
+  - Embasa: enquadramento geral de quotas e proteção; não detalha algoritmos; motivação e tipos de cota
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling
+  - Tópicos: 11
+  - Embasa: throttling como laço de controle, gargalo, adaptativo com teto, propagar sinais
+- https://github.com/Netflix/concurrency-limits
+  - Tópicos: 12
+  - Embasa: limites de concorrência adaptativos, lei de Little, particionamento
+- https://en.wikipedia.org/wiki/CoDel
+  - Tópicos: 12
+  - Embasa: fila boa e ruim, alvo e intervalo do controle de atraso de fila
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_mitigate_interaction_failure_graceful_degradation.html
+  - Tópicos: 13
+  - Embasa: dependências duras para suaves, anti-padrões, defaults embarcados
+- https://learn.microsoft.com/en-us/azure/well-architected/reliability/self-preservation
+  - Tópicos: 13
+  - Embasa: modo de degradação graciosa, notificação ao usuário, caminhos alternativos
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_withstand_component_failures_static_stability.html
+  - Tópicos: 14
+  - Embasa: comportamento bimodal, antipadrões, custo versus benefício, configuração em cadência fixa
+- https://docs.aws.amazon.com/en_us/wellarchitected/2022-03-31/framework/rel_withstand_component_failures_static_stability.html
+  - Tópicos: 15
+  - Embasa: comportamento bimodal e capacidade por zona
+- https://learn.microsoft.com/en-us/azure/well-architected/reliability/redundancy
+  - Tópicos: 15
+  - Embasa: reserva morna e fria, ativo-ativo, exemplo de duas réplicas a 60%, trade-offs, proteção contra exclusão
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring
+  - Tópicos: 16
+  - Embasa: verificação rasa vs profunda, cascata por sondas profundas, cache e custo
+- https://docs.aws.amazon.com/prescriptive-guidance/latest/aws-multi-region-fundamentals/aws-multi-region-fundamentals.html
+  - Tópicos: 18
+  - Embasa: três motivações para multi-região, várias zonas bastam na maioria dos casos, risco de reduzir disponibilidade
+- https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/global-services.html
+  - Tópicos: 18
+  - Embasa: serviços globais com plano de controle em uma região, operações de escopo global, não usar no caminho de recuperação
+- https://learn.microsoft.com/azure/architecture/patterns/geodes
+  - Tópicos: 18
+  - Embasa: nós geográficos intercambiáveis, consistência, dimensionamento dos sobreviventes, teste de failover, quando não usar
+- https://learn.microsoft.com/azure/architecture/patterns/deployment-stamp
+  - Tópicos: 18
+  - Embasa: unidades independentes, roteamento usuário→unidade, mínimo de duas unidades, residência de dados
+- https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html
+  - Tópicos: 19
+  - Embasa: quatro estratégias de DR, plano de controle versus plano de dados, replicação versus cópia, failover manual versus automático
+- https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-is-different-in-the-cloud.html
+  - Tópicos: 19
+  - Embasa: HA versus DR, tipos de desastre, cópia para outra região
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_dr_tested.html
+  - Tópicos: 19
+  - Embasa: testar regularmente o failover e manter poucos caminhos de recuperação
+- https://docs.cloud.google.com/architecture/dr-scenarios-planning-guide
+  - Tópicos: 19
+  - Embasa: RTO e RPO, BIA, padrões frio, morno e quente, conteúdo do plano, dependências e testes
+- https://principlesofchaos.org/
+  - Tópicos: 20
+  - Embasa: definição, processo em quatro passos e cinco princípios avançados
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_testing_resiliency_failure_injection_resiliency.html
+  - Tópicos: 20
+  - Embasa: hipótese, priorização, progressão de ambientes, aborto, reversão, game days, regressão em pipeline
+- https://learn.microsoft.com/en-us/azure/well-architected/reliability/failure-mode-analysis
+  - Tópicos: 21
+  - Embasa: processo de FMA, dependências fortes/fracas, priorização
+
+## Fontes citadas e não abertas
+
+- Release It! (Nygard), cap. 3 e 4: citado por conhecimento consolidado; confirmado por fontes abertas.
+- Designing Data-Intensive Applications (Kleppmann), cap. 8 a 12: citado por conhecimento consolidado.
+- Understanding Distributed Systems (Vitillo): citado como leitura complementar.
+- ACM Queue e CACM (Fail at Scale, Network is Reliable, Weathering the Unexpected, Calculus of Service Availability): 403 na abertura; usadas versões alternativas ou resumos de terceiros.
+- Avizienis et al. (taxonomia de dependabilidade): só resumo aberto.

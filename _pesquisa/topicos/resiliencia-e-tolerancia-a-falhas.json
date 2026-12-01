@@ -1,0 +1,1126 @@
+{
+ "topicos": [
+  {
+   "ordem": 1,
+   "slug": "fundamentos-de-resiliencia-e-confiabilidade",
+   "titulo": "Fundamentos de resiliência e confiabilidade",
+   "escopo": "Vocabulário e modelo mental da tolerância a falhas: distinção entre defeito, erro e falha; confiabilidade, disponibilidade, robustez e resiliência; aritmética de disponibilidade (composição em série e em paralelo, efeito de dependências, tempo médio entre falhas e tempo médio de reparo); por que reduzir o tempo de recuperação costuma render mais que evitar toda falha; projetar assumindo que a falha é o estado normal; visão sociotécnica de sistemas complexos que operam sempre parcialmente degradados.",
+   "perguntas_chave": [
+    "Qual é a diferença entre defeito, erro e falha, e por que ela importa no projeto?",
+    "Como calcular a disponibilidade de um sistema a partir da disponibilidade de suas dependências em série e em paralelo?",
+    "Quando compensa investir em reduzir o tempo de recuperação em vez de aumentar o tempo entre falhas?",
+    "O que distingue um sistema robusto de um sistema resiliente?",
+    "Que metas de disponibilidade são realistas dado o número e a qualidade das dependências críticas?",
+    "Quais princípios de projeto decorrem de assumir que a falha é inevitável?"
+   ],
+   "nao_cobre": [
+    "Definição e operação de SLI, SLO e error budget (12)",
+    "Gestão de incidentes e postmortem (12)",
+    "Levantamento de atributos de qualidade e cenários (1)",
+    "Taxonomia detalhada dos modos de falha (tópico modos-de-falha-em-sistemas-distribuidos)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Release It! Design and Deploy Production-Ready Software (Michael T. Nygard, 2ª ed.)",
+     "Site Reliability Engineering: How Google Runs Production Systems (Beyer, Jones, Petoff, Murphy)",
+     "Designing Data-Intensive Applications (Martin Kleppmann), cap. 1 e 8",
+     "Understanding Distributed Systems (Roberto Vitillo)",
+     "Resilience Engineering: Concepts and Precepts (Hollnagel, Woods, Leveson)"
+    ],
+    "artigos": [
+     "Basic Concepts and Taxonomy of Dependable and Secure Computing (Avizienis, Laprie, Randell, Landwehr, 2004)",
+     "Why Do Computers Stop and What Can Be Done About It? (Jim Gray, 1985)",
+     "How Complex Systems Fail (Richard I. Cook)",
+     "On Designing and Deploying Internet-Scale Services (James Hamilton, LISA 2007)",
+     "The Calculus of Service Availability (Treynor, Dahlin, Rau, Beyer, ACM Queue 2017)"
+    ],
+    "blogs": [
+     "Amazon Builders' Library: Challenges with distributed systems",
+     "Marc Brooker's Blog (brooker.co.za)"
+    ],
+    "sites": [
+     "sre.google (livros de SRE on-line)",
+     "AWS Well-Architected Framework: Reliability Pillar",
+     "Azure Architecture Center: Reliability design principles"
+    ]
+   },
+   "termos_busca": [
+    "fault error failure taxonomy dependability",
+    "availability math serial parallel dependencies",
+    "MTBF MTTR availability",
+    "resilience vs robustness software",
+    "design for failure principles",
+    "aritmética de disponibilidade dependências",
+    "tolerância a falhas fundamentos",
+    "confiabilidade e resiliência de software"
+   ]
+  },
+  {
+   "ordem": 2,
+   "slug": "modos-de-falha-em-sistemas-distribuidos",
+   "titulo": "Modos de falha em sistemas distribuídos",
+   "escopo": "Catálogo dos modos de falha que o projeto precisa antecipar: parada total, falha parcial, lentidão (respostas lentas piores que erro), falhas cinzentas percebidas de forma diferente por observadores distintos, falhas intermitentes, partições de rede e seus efeitos na aplicação, falhas correlacionadas e de modo comum, esgotamento de recursos (conexões, threads, memória, descritores, disco), falhas induzidas por configuração e por dados envenenados, e pontos de integração como principal origem de instabilidade.",
+   "perguntas_chave": [
+    "Por que uma dependência lenta é mais perigosa que uma dependência fora do ar?",
+    "O que é falha cinzenta e por que a verificação de saúde comum não a detecta?",
+    "Quais recursos finitos costumam se esgotar primeiro e como isso se manifesta?",
+    "Como falhas correlacionadas invalidam a suposição de independência usada no cálculo de redundância?",
+    "Que tipos de falha de rede a aplicação precisa tratar explicitamente?",
+    "Como catalogar os modos de falha de cada ponto de integração de um sistema?"
+   ],
+   "nao_cobre": [
+    "Modelos formais de falha, consenso e partições sob a ótica de consistência (7)",
+    "Taxonomia de erros de aplicação e tratamento de exceções (16)",
+    "Dinâmica de cascata e metaestabilidade (tópico falhas-em-cascata-sobrecarga-e-metaestabilidade)",
+    "Mensagens envenenadas em filas e dead letter queue (8)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Release It! Design and Deploy Production-Ready Software (Michael T. Nygard, 2ª ed.), parte sobre antipadrões de estabilidade",
+     "Designing Data-Intensive Applications (Martin Kleppmann), cap. 8",
+     "Understanding Distributed Systems (Roberto Vitillo)"
+    ],
+    "artigos": [
+     "Gray Failure: The Achilles' Heel of Cloud-Scale Systems (Huang et al., HotOS 2017)",
+     "The Network is Reliable (Bailis, Kingsbury, ACM Queue 2014)",
+     "Simple Testing Can Prevent Most Critical Failures (Yuan et al., OSDI 2014)",
+     "An Analysis of Network-Partitioning Failures in Cloud Systems (Alquraan et al., OSDI 2018)",
+     "Fail-Slow at Scale: Evidence of Hardware Performance Faults in Large Production Systems (Gunawi et al., FAST 2018)"
+    ],
+    "blogs": [
+     "Amazon Builders' Library: Minimizing correlated failures in distributed systems",
+     "Jepsen (jepsen.io) analyses"
+    ],
+    "sites": [
+     "sre.google",
+     "AWS Well-Architected Framework: Reliability Pillar"
+    ]
+   },
+   "termos_busca": [
+    "gray failure",
+    "partial failure distributed systems",
+    "fail-slow fault",
+    "correlated failures common mode",
+    "resource exhaustion connection pool threads",
+    "integration points stability antipatterns",
+    "falha parcial sistemas distribuídos",
+    "falha cinzenta",
+    "falhas correlacionadas"
+   ]
+  },
+  {
+   "ordem": 3,
+   "slug": "falhas-em-cascata-sobrecarga-e-metaestabilidade",
+   "titulo": "Falhas em cascata, sobrecarga e metaestabilidade",
+   "escopo": "Dinâmica pela qual uma falha local derruba o sistema inteiro: propagação por esgotamento de recursos compartilhados, amplificação de carga por retentativas, laços de realimentação positiva, colapso por congestionamento (trabalho útil cai enquanto a carga sobe), estados metaestáveis que persistem após a remoção do gatilho, efeito manada na recuperação, e os princípios gerais de prevenção e de saída desses estados.",
+   "perguntas_chave": [
+    "Quais mecanismos transformam uma falha local em falha sistêmica?",
+    "O que caracteriza uma falha metaestável e por que remover o gatilho não restaura o sistema?",
+    "Como retentativas em várias camadas multiplicam a carga sobre a dependência mais profunda?",
+    "Qual é a diferença entre vazão e vazão útil sob sobrecarga?",
+    "Que sinais antecipam a entrada em colapso por congestionamento?",
+    "Quais ações de operação tiram um sistema de um estado metaestável?"
+   ],
+   "nao_cobre": [
+    "Teoria de filas e leis de escalabilidade como fundamento (5)",
+    "Stampede de cache (5)",
+    "Detalhe de cada mecanismo de proteção (tópicos próprios: retentativas, circuit breaker, load shedding)",
+    "Back-pressure em filas e consumidores assíncronos (8)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Site Reliability Engineering (Beyer et al.), cap. Addressing Cascading Failures e Handling Overload",
+     "Release It! (Michael T. Nygard, 2ª ed.)"
+    ],
+    "artigos": [
+     "Metastable Failures in Distributed Systems (Bronson, Aghayev, Charapko, Zhu, HotOS 2021)",
+     "Metastable Failures in the Wild (Huang et al., OSDI 2022)",
+     "Fail at Scale (Ben Maurer, ACM Queue 2015)",
+     "Congestion Avoidance and Control (Van Jacobson, SIGCOMM 1988)"
+    ],
+    "blogs": [
+     "Marc Brooker's Blog: Metastability and Distributed Systems",
+     "Amazon Builders' Library: Avoiding insurmountable queue backlogs",
+     "Amazon Builders' Library: Using load shedding to avoid overload"
+    ],
+    "sites": [
+     "sre.google/sre-book/addressing-cascading-failures"
+    ]
+   },
+   "termos_busca": [
+    "cascading failures",
+    "metastable failures",
+    "congestion collapse goodput",
+    "retry storm amplification",
+    "thundering herd recovery",
+    "positive feedback loop overload",
+    "falha em cascata",
+    "falha metaestável",
+    "colapso por sobrecarga"
+   ]
+  },
+  {
+   "ordem": 4,
+   "slug": "timeouts-e-propagacao-de-prazos",
+   "titulo": "Timeouts e propagação de prazos",
+   "escopo": "Limitar a espera em toda chamada que cruza processo: tipos de timeout (conexão, leitura, requisição total, ociosidade), como escolher valores a partir de percentis de latência, coerência de timeouts ao longo da cadeia de chamadas, prazo absoluto propagado entre serviços, cancelamento de trabalho já sem interessado, e os erros comuns (ausência de timeout, timeout maior no chamado que no chamador, timeout por tentativa versus total).",
+   "perguntas_chave": [
+    "Como escolher o valor de um timeout com base na distribuição de latência observada?",
+    "Qual é a diferença entre timeout por tentativa e prazo total da operação?",
+    "Como propagar um prazo absoluto por uma cadeia de serviços e o que cada serviço faz com ele?",
+    "Por que o timeout do chamador deve ser coerente com o dos serviços a jusante?",
+    "Como cancelar trabalho em andamento quando o chamador já desistiu?",
+    "O que acontece com o estado quando o timeout estoura mas a operação foi concluída no destino?"
+   ],
+   "nao_cobre": [
+    "Orçamento de latência como técnica de desempenho (5)",
+    "Latência de cauda e percentis como fundamento (5)",
+    "Configuração de pool de conexões de banco (4)",
+    "Mecanismos de cancelamento em modelos de concorrência (15)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Release It! (Michael T. Nygard, 2ª ed.), padrão Timeouts",
+     "Site Reliability Engineering (Beyer et al.), cap. Addressing Cascading Failures (deadlines)",
+     "Understanding Distributed Systems (Roberto Vitillo)"
+    ],
+    "artigos": [
+     "The Tail at Scale (Dean, Barroso, CACM 2013)",
+     "Fail at Scale (Ben Maurer, ACM Queue 2015)"
+    ],
+    "blogs": [
+     "Amazon Builders' Library: Timeouts, retries, and backoff with jitter (Marc Brooker)"
+    ],
+    "sites": [
+     "grpc.io: guia Deadlines",
+     "Azure Architecture Center: Cloud Design Patterns",
+     "sre.google"
+    ]
+   },
+   "termos_busca": [
+    "timeout best practices distributed systems",
+    "deadline propagation",
+    "request cancellation propagation",
+    "connect timeout read timeout total timeout",
+    "choosing timeout values percentile",
+    "propagação de prazo entre serviços",
+    "timeouts em chamadas remotas",
+    "cancelamento de requisição"
+   ]
+  },
+  {
+   "ordem": 5,
+   "slug": "retentativas-backoff-e-jitter",
+   "titulo": "Retentativas com backoff e jitter",
+   "escopo": "Quando e como repetir uma operação que falhou: classificação de falhas repetíveis e não repetíveis, backoff exponencial com teto, variantes de jitter e por que evitam sincronização, limite de tentativas, orçamento de retentativas por cliente e por serviço, retentar em uma única camada, sinalização de sobrecarga pelo servidor para suprimir retentativas, relação obrigatória com idempotência e com o prazo total, e requisições de reserva como variante limitada.",
+   "perguntas_chave": [
+    "Quais falhas devem ser retentadas e quais nunca?",
+    "Por que backoff exponencial sem jitter ainda produz picos sincronizados?",
+    "Quais são as variantes de jitter e como se comparam em carga e tempo de conclusão?",
+    "O que é um orçamento de retentativas e como ele impede a amplificação de carga?",
+    "Em que camada da pilha a retentativa deve ocorrer?",
+    "Como o servidor sinaliza ao cliente que não deve retentar?"
+   ],
+   "nao_cobre": [
+    "Redelivery e retentativa em consumidores de fila, dead letter queue (8)",
+    "Idempotency keys HTTP (9)",
+    "Requisições de reserva como técnica de redução de latência de cauda (5)",
+    "Cabeçalhos de contrato para limite e espera (9)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Site Reliability Engineering (Beyer et al.), cap. Handling Overload e Addressing Cascading Failures",
+     "Release It! (Michael T. Nygard, 2ª ed.)",
+     "Understanding Distributed Systems (Roberto Vitillo)"
+    ],
+    "artigos": [
+     "The Tail at Scale (Dean, Barroso, CACM 2013)",
+     "Metastable Failures in Distributed Systems (Bronson et al., HotOS 2021)"
+    ],
+    "blogs": [
+     "AWS Architecture Blog: Exponential Backoff And Jitter (Marc Brooker)",
+     "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+     "Marc Brooker's Blog: Fixing retries with token buckets and circuit breakers"
+    ],
+    "sites": [
+     "Azure Architecture Center: Retry pattern e Retry Storm antipattern",
+     "sre.google"
+    ]
+   },
+   "termos_busca": [
+    "exponential backoff jitter",
+    "full jitter decorrelated jitter",
+    "retry budget",
+    "retry storm",
+    "retry amplification layers",
+    "retryable vs non-retryable errors",
+    "retentativa com backoff exponencial",
+    "jitter em retentativas",
+    "orçamento de retentativas"
+   ]
+  },
+  {
+   "ordem": 6,
+   "slug": "idempotencia-conceito",
+   "titulo": "Idempotência como conceito de resiliência",
+   "escopo": "Idempotência como pré-condição para retentar com segurança: definição precisa, distinção entre operação naturalmente idempotente e operação tornada idempotente, efeitos colaterais externos, semântica de pelo menos uma vez versus no máximo uma vez do ponto de vista de quem chama, estratégias conceituais (operações de atribuição em vez de incremento, identificador de operação gerado pelo cliente, verificação de estado antes de agir, escrita condicional), janela de validade e limites da garantia.",
+   "perguntas_chave": [
+    "O que exatamente significa uma operação ser idempotente e o que não significa?",
+    "Como transformar uma operação com efeito cumulativo em idempotente?",
+    "Por que retentativa sem idempotência gera duplicidade após timeout?",
+    "Quais efeitos colaterais externos quebram a idempotência mesmo com estado interno protegido?",
+    "Como raciocinar sobre concorrência entre a tentativa original e a repetição?",
+    "Onde termina o conceito e começam os mecanismos específicos de protocolo e de mensageria?"
+   ],
+   "nao_cobre": [
+    "Idempotency keys HTTP: cabeçalho, armazenamento e contrato (9)",
+    "Deduplicação no consumidor e consumidores idempotentes (8)",
+    "Ilusão do exactly-once, saga e outbox (7)",
+    "Transações distribuídas (7)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann), cap. 11 e 12",
+     "Understanding Distributed Systems (Roberto Vitillo)",
+     "Enterprise Integration Patterns (Hohpe, Woolf), Idempotent Receiver"
+    ],
+    "artigos": [
+     "Idempotence Is Not a Medical Condition (Pat Helland, ACM Queue 2012)",
+     "Life beyond Distributed Transactions: an Apostate's Opinion (Pat Helland)"
+    ],
+    "blogs": [
+     "Amazon Builders' Library: Making retries safe with idempotent APIs (Malcolm Featonby)",
+     "Stripe Blog: Designing robust and predictable APIs with idempotency (Brandur Leach)"
+    ],
+    "sites": [
+     "RFC 9110 (HTTP Semantics), seção sobre métodos idempotentes",
+     "Azure Architecture Center: Cloud Design Patterns"
+    ]
+   },
+   "termos_busca": [
+    "idempotency distributed systems concept",
+    "idempotent operations safe retries",
+    "at-least-once vs at-most-once caller semantics",
+    "making operations idempotent",
+    "idempotência conceito",
+    "operação idempotente retentativa segura",
+    "duplicidade após timeout"
+   ]
+  },
+  {
+   "ordem": 7,
+   "slug": "circuit-breaker",
+   "titulo": "Circuit breaker",
+   "escopo": "Interromper chamadas a uma dependência que está falhando para falhar rápido e dar espaço à recuperação: máquina de estados (fechado, aberto, meio aberto), critérios de abertura (contagem, taxa de erro em janela, latência), sondagem de recuperação, granularidade (por dependência, por instância, por operação), o que conta como falha, comportamento com o circuito aberto, problemas conhecidos (abertura em bloco, oscilação, mascarar falha parcial) e alternativas como limitação adaptativa no cliente.",
+   "perguntas_chave": [
+    "Que problema o circuit breaker resolve que timeout e retentativa não resolvem?",
+    "Quais critérios e janelas usar para abrir e fechar o circuito?",
+    "Qual granularidade evita cortar tráfego saudável junto com o defeituoso?",
+    "Como testar a recuperação sem reintroduzir a sobrecarga?",
+    "Quais erros devem e não devem contar para a abertura?",
+    "Em que situações o circuit breaker piora a disponibilidade?"
+   ],
+   "nao_cobre": [
+    "Estratégias de fallback e degradação em detalhe (tópico degradacao-graciosa-e-fallbacks)",
+    "Implementação em gateway de API e malha de serviços (26)",
+    "Alertas e métricas do estado do circuito (12)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Release It! (Michael T. Nygard, 2ª ed.), padrão Circuit Breaker",
+     "Building Microservices (Sam Newman, 2ª ed.), cap. sobre resiliência",
+     "Site Reliability Engineering (Beyer et al.), cap. Handling Overload (client-side throttling)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "martinfowler.com: CircuitBreaker (Martin Fowler)",
+     "Netflix Tech Blog: Fault Tolerance in a High Volume, Distributed System",
+     "Marc Brooker's Blog: Fixing retries with token buckets and circuit breakers"
+    ],
+    "sites": [
+     "Azure Architecture Center: Circuit Breaker pattern",
+     "microservices.io: Circuit Breaker"
+    ]
+   },
+   "termos_busca": [
+    "circuit breaker pattern",
+    "circuit breaker half-open state",
+    "circuit breaker thresholds sliding window",
+    "client-side throttling adaptive",
+    "circuit breaker granularity per host",
+    "padrão circuit breaker",
+    "disjuntor de circuito microsserviços",
+    "falhar rápido"
+   ]
+  },
+  {
+   "ordem": 8,
+   "slug": "bulkhead-e-isolamento-de-recursos",
+   "titulo": "Bulkhead e isolamento de recursos",
+   "escopo": "Compartimentar recursos para que a falha ou a saturação de uma parte não consuma tudo: pools separados por dependência ou por classe de tráfego, limites de concorrência por chamada a jusante, isolamento por processo, por instância e por implantação, separação entre tráfego crítico e não crítico, filas limitadas, custo da compartimentação em eficiência, e como dimensionar cada compartimento.",
+   "perguntas_chave": [
+    "Quais recursos compartilhados transformam uma dependência lenta em parada geral?",
+    "Em que nível isolar: pool, processo, instância ou implantação?",
+    "Como dimensionar os compartimentos sem desperdiçar capacidade?",
+    "Quando limitar por semáforo de concorrência e quando por pool dedicado?",
+    "Como separar cargas críticas de cargas de menor prioridade?",
+    "Qual é o trade-off entre isolamento e utilização de recursos?"
+   ],
+   "nao_cobre": [
+    "Isolamento entre tenants e vizinho barulhento (22)",
+    "Dimensionamento de pools de threads e modelos de concorrência (15)",
+    "Pool de conexões de banco (4)",
+    "Células e shuffle sharding (tópico arquitetura-celular-e-reducao-do-raio-de-impacto)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Release It! (Michael T. Nygard, 2ª ed.), padrão Bulkheads",
+     "Building Microservices (Sam Newman, 2ª ed.)",
+     "Understanding Distributed Systems (Roberto Vitillo)"
+    ],
+    "artigos": [
+     "Fail at Scale (Ben Maurer, ACM Queue 2015)"
+    ],
+    "blogs": [
+     "Netflix Tech Blog: Fault Tolerance in a High Volume, Distributed System",
+     "Amazon Builders' Library: Fairness in multi-tenant systems"
+    ],
+    "sites": [
+     "Azure Architecture Center: Bulkhead pattern",
+     "AWS Well-Architected Framework: Reliability Pillar (fault isolation)"
+    ]
+   },
+   "termos_busca": [
+    "bulkhead pattern",
+    "thread pool isolation semaphore isolation",
+    "concurrency limit per dependency",
+    "fault isolation resource partitioning",
+    "critical vs non-critical traffic isolation",
+    "padrão bulkhead",
+    "isolamento de recursos por dependência",
+    "compartimentação de falhas"
+   ]
+  },
+  {
+   "ordem": 9,
+   "slug": "arquitetura-celular-e-reducao-do-raio-de-impacto",
+   "titulo": "Arquitetura celular e redução do raio de impacto",
+   "escopo": "Limitar quantos usuários uma falha atinge: conceito de raio de impacto, fronteiras de isolamento de falha, células independentes com camada fina de roteamento, critérios de particionamento e tamanho de célula, shuffle sharding e sua matemática combinatória, contenção de requisições e clientes venenosos, implantação gradual por célula como contenção, migração entre células, e custos operacionais do modelo.",
+   "perguntas_chave": [
+    "Como medir e limitar o raio de impacto de uma falha?",
+    "O que define uma célula e o que não pode ser compartilhado entre células?",
+    "Como escolher a chave de particionamento e o tamanho máximo de uma célula?",
+    "Como shuffle sharding reduz a probabilidade de dois clientes compartilharem todo o destino?",
+    "Como evitar que a camada de roteamento vire ponto único de falha?",
+    "Quando o custo operacional de células não se justifica?"
+   ],
+   "nao_cobre": [
+    "Sharding de banco de dados (4)",
+    "Modelos de isolamento de tenant (22)",
+    "Hash consistente e distribuição de chaves (5)",
+    "Estratégias de deploy canário e progressivo (13)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Site Reliability Engineering (Beyer et al.)",
+     "Building Secure and Reliable Systems (Adkins et al.), cap. sobre compartimentação e raio de impacto"
+    ],
+    "artigos": [
+     "AWS Well-Architected: Reducing the Scope of Impact with Cell-Based Architecture (whitepaper)",
+     "AWS Fault Isolation Boundaries (whitepaper)"
+    ],
+    "blogs": [
+     "Amazon Builders' Library: Workload isolation using shuffle-sharding (Colm MacCárthaigh)",
+     "Slack Engineering: Slack's Migration to a Cellular Architecture"
+    ],
+    "sites": [
+     "Azure Architecture Center: Deployment Stamps pattern",
+     "AWS Well-Architected Framework: Reliability Pillar"
+    ]
+   },
+   "termos_busca": [
+    "cell-based architecture",
+    "blast radius reduction",
+    "shuffle sharding",
+    "fault isolation boundaries",
+    "deployment stamps",
+    "poison pill request containment",
+    "arquitetura celular",
+    "raio de impacto de falha",
+    "isolamento por células"
+   ]
+  },
+  {
+   "ordem": 10,
+   "slug": "algoritmos-de-rate-limiting",
+   "titulo": "Algoritmos de rate limiting",
+   "escopo": "Funcionamento, propriedades e trade-offs dos algoritmos de limitação de taxa: token bucket, leaky bucket (como medidor e como fila), janela fixa, janela deslizante por registro e por contador ponderado, algoritmo genérico de taxa de células, limite de concorrência versus limite de taxa; comportamento em rajadas, precisão, custo de memória e de processamento por chave, e implementação distribuída (contador central, contagem local com sincronização aproximada, atomicidade e condições de corrida).",
+   "perguntas_chave": [
+    "Como cada algoritmo trata rajadas e qual taxa efetiva ele garante?",
+    "Qual é o problema de borda da janela fixa e como as janelas deslizantes o corrigem?",
+    "Quanto de memória e processamento cada algoritmo custa por chave limitada?",
+    "Quando limitar concorrência em vez de taxa?",
+    "Como manter um limite global coerente entre várias instâncias?",
+    "Que imprecisão é aceitável em troca de menor latência no caminho da requisição?"
+   ],
+   "nao_cobre": [
+    "Contrato de rate limiting: cabeçalhos, códigos de resposta e quotas por cliente (9)",
+    "Quotas por tenant (22)",
+    "Onde posicionar e que política aplicar (tópico rate-limiting-como-protecao)",
+    "Load shedding (tópico load-shedding)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Computer Networks (Andrew S. Tanenbaum), seção sobre traffic shaping, leaky bucket e token bucket",
+     "System Design Interview: An Insider's Guide (Alex Xu), cap. Design a Rate Limiter",
+     "Understanding Distributed Systems (Roberto Vitillo)"
+    ],
+    "artigos": [
+     "RFC 2697: A Single Rate Three Color Marker",
+     "RFC 2698: A Two Rate Three Color Marker"
+    ],
+    "blogs": [
+     "Stripe Blog: Scaling your API with rate limiters (Paul Tarjan)",
+     "Cloudflare Blog: How we built rate limiting capable of scaling to millions of domains",
+     "Figma Blog: An alternative approach to rate limiting"
+    ],
+    "sites": [
+     "Azure Architecture Center: Rate Limiting pattern e Throttling pattern",
+     "Google Cloud Architecture Center: Rate-limiting strategies and techniques"
+    ]
+   },
+   "termos_busca": [
+    "token bucket algorithm",
+    "leaky bucket algorithm",
+    "sliding window log vs sliding window counter",
+    "fixed window rate limiting boundary problem",
+    "GCRA generic cell rate algorithm",
+    "distributed rate limiter design",
+    "algoritmos de rate limiting",
+    "balde de fichas",
+    "janela deslizante limitação de taxa"
+   ]
+  },
+  {
+   "ordem": 11,
+   "slug": "rate-limiting-como-protecao",
+   "titulo": "Rate limiting como proteção do sistema",
+   "escopo": "Uso de limitação de taxa para proteger a capacidade e garantir justiça entre chamadores: objetivos (proteção contra abuso acidental, justiça, proteção de dependência frágil), escolha da chave de limitação, camadas onde aplicar (borda, serviço, cliente), limites estáticos versus derivados da capacidade medida, limitação no lado do cliente para proteger o servidor, comportamento quando o próprio limitador falha (aberto ou fechado), interação com retentativas e diferenças em relação a load shedding.",
+   "perguntas_chave": [
+    "Qual é a diferença de objetivo entre rate limiting e load shedding?",
+    "Por qual identidade limitar e o que fazer com tráfego não identificado?",
+    "Em quais camadas o limite deve existir e como evitar limites contraditórios?",
+    "Como derivar o valor do limite a partir da capacidade real do serviço?",
+    "O limitador deve falhar aberto ou fechado quando seu armazenamento cai?",
+    "Como impedir que clientes limitados gerem ainda mais carga ao retentar?"
+   ],
+   "nao_cobre": [
+    "Contrato, cabeçalhos e comunicação do limite ao cliente (9)",
+    "Quotas e planos por tenant (22)",
+    "Defesa contra ataque, abuso e fraude (10)",
+    "Detalhe dos algoritmos (tópico algoritmos-de-rate-limiting)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Site Reliability Engineering (Beyer et al.), cap. Handling Overload",
+     "Release It! (Michael T. Nygard, 2ª ed.)",
+     "Building Secure and Reliable Systems (Adkins et al.)"
+    ],
+    "artigos": [
+     "Fail at Scale (Ben Maurer, ACM Queue 2015)"
+    ],
+    "blogs": [
+     "Stripe Blog: Scaling your API with rate limiters (Paul Tarjan)",
+     "Amazon Builders' Library: Fairness in multi-tenant systems",
+     "Amazon Builders' Library: Avoiding overload in distributed systems by putting the smaller service in control"
+    ],
+    "sites": [
+     "Azure Architecture Center: Throttling pattern",
+     "Google Cloud Architecture Center: Rate-limiting strategies and techniques"
+    ]
+   },
+   "termos_busca": [
+    "rate limiting as protection",
+    "throttling pattern",
+    "rate limiter fail open fail closed",
+    "client-side rate limiting",
+    "rate limit key selection fairness",
+    "rate limiting vs load shedding",
+    "rate limiting como proteção",
+    "limitação de taxa justiça entre clientes",
+    "throttling de serviços"
+   ]
+  },
+  {
+   "ordem": 12,
+   "slug": "load-shedding",
+   "titulo": "Load shedding e controle de admissão",
+   "escopo": "Recusar deliberadamente parte do trabalho para preservar a vazão útil sob sobrecarga: controle de admissão na entrada, rejeição barata e precoce, sinais de sobrecarga (concorrência em andamento, tempo em fila, uso de recursos), priorização por criticidade e por classe de requisição, descarte de requisições cujo prazo já venceu, disciplina de fila sob sobrecarga (fila limitada, ordem invertida, controle de atraso), limites de concorrência adaptativos, propagação do sinal de sobrecarga na cadeia, e interação com autoscaling e com retentativas dos clientes.",
+   "perguntas_chave": [
+    "Por que rejeitar parte das requisições aumenta o total de requisições bem-sucedidas?",
+    "Qual sinal usar para decidir que o serviço está sobrecarregado?",
+    "Como classificar requisições por criticidade e descartar primeiro as menos importantes?",
+    "Por que atender primeiro as requisições mais recentes pode ser melhor sob sobrecarga?",
+    "Como funcionam os limites de concorrência adaptativos e quando preferi-los a limites fixos?",
+    "Como evitar que o descarte mascare a necessidade de escalar ou dispare tempestade de retentativas?"
+   ],
+   "nao_cobre": [
+    "Back-pressure em filas, streams e consumidores (8)",
+    "Autoscaling e capacity planning (5)",
+    "Contrato de resposta de limite excedido (9)",
+    "Algoritmos de rate limiting (tópico algoritmos-de-rate-limiting)"
+   ],
+   "cobre_obrigatorios": [
+    "load shedding"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Site Reliability Engineering (Beyer et al.), cap. Handling Overload e Addressing Cascading Failures",
+     "Release It! (Michael T. Nygard, 2ª ed.), padrões Shed Load e Back Pressure",
+     "Understanding Distributed Systems (Roberto Vitillo)"
+    ],
+    "artigos": [
+     "Overload Control for Scaling WeChat Microservices (Zhou et al., SoCC 2018)",
+     "Controlling Queue Delay (Nichols, Jacobson, ACM Queue 2012)",
+     "Fail at Scale (Ben Maurer, ACM Queue 2015)",
+     "SEDA: An Architecture for Well-Conditioned, Scalable Internet Services (Welsh, Culler, Brewer, SOSP 2001)"
+    ],
+    "blogs": [
+     "Amazon Builders' Library: Using load shedding to avoid overload (David Yanacek)",
+     "Netflix Tech Blog: Performance Under Load",
+     "Netflix Tech Blog: Keeping Netflix Reliable Using Prioritized Load Shedding",
+     "Uber Engineering Blog: Cinnamon: Using Century Old Tech to Build a Mean Load Shedder"
+    ],
+    "sites": [
+     "sre.google/sre-book/handling-overload"
+    ]
+   },
+   "termos_busca": [
+    "load shedding",
+    "admission control overload",
+    "prioritized load shedding criticality",
+    "adaptive concurrency limits",
+    "CoDel adaptive LIFO queue",
+    "overload control microservices",
+    "descarte de carga",
+    "controle de admissão sobrecarga",
+    "limite de concorrência adaptativo"
+   ]
+  },
+  {
+   "ordem": 13,
+   "slug": "degradacao-graciosa-e-fallbacks",
+   "titulo": "Degradação graciosa e fallbacks",
+   "escopo": "Manter o serviço útil com capacidades reduzidas quando partes falham: classificação de dependências em críticas e opcionais, níveis de degradação planejados, respostas alternativas (valor padrão, dado em cache possivelmente desatualizado, resultado parcial, funcionalidade desligada), troca entre completude e taxa de resposta, riscos do fallback (caminho raramente exercitado, carga bimodal, falha escondida), falhar fechado versus aberto conforme o risco, e comunicação do estado degradado ao usuário e ao chamador.",
+   "perguntas_chave": [
+    "Como decidir quais dependências podem falhar sem derrubar a funcionalidade principal?",
+    "Quais tipos de resposta alternativa existem e quando cada um é aceitável?",
+    "Por que um caminho de fallback pode ser mais perigoso que o erro?",
+    "Quando o correto é falhar fechado em vez de degradar?",
+    "Como garantir que os modos degradados são exercitados antes do incidente?",
+    "Como informar ao usuário e aos sistemas chamadores que a resposta está degradada?"
+   ],
+   "nao_cobre": [
+    "Feature flags como mecanismo de entrega e de desligamento (13)",
+    "Estratégias de cache e servir conteúdo desatualizado (5)",
+    "Experiência do usuário em estados de erro e offline (19 e 27)",
+    "Formato e taxonomia de erro (9 e 16)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Release It! (Michael T. Nygard, 2ª ed.)",
+     "Site Reliability Engineering (Beyer et al.), cap. Addressing Cascading Failures",
+     "Building Microservices (Sam Newman, 2ª ed.)"
+    ],
+    "artigos": [
+     "Harvest, Yield, and Scalable Tolerant Systems (Fox, Brewer, HotOS 1999)",
+     "On Designing and Deploying Internet-Scale Services (James Hamilton, LISA 2007)"
+    ],
+    "blogs": [
+     "Amazon Builders' Library: Avoiding fallback in distributed systems (Jacob Gabrielson)",
+     "Netflix Tech Blog: Fault Tolerance in a High Volume, Distributed System"
+    ],
+    "sites": [
+     "AWS Well-Architected Framework: Reliability Pillar (graceful degradation)",
+     "Azure Architecture Center: Cloud Design Patterns"
+    ]
+   },
+   "termos_busca": [
+    "graceful degradation",
+    "fallback strategies distributed systems",
+    "avoiding fallback",
+    "harvest and yield",
+    "hard dependency vs soft dependency",
+    "fail open vs fail closed",
+    "degradação graciosa",
+    "estratégias de fallback",
+    "dependências críticas e opcionais"
+   ]
+  },
+  {
+   "ordem": 14,
+   "slug": "estabilidade-estatica-e-planos-de-controle-e-de-dados",
+   "titulo": "Estabilidade estática e separação entre plano de controle e plano de dados",
+   "escopo": "Projetar para que o sistema continue operando sem precisar reagir durante a falha: separação entre plano de controle e plano de dados e suas metas distintas de disponibilidade, estabilidade estática (continuar com o último estado conhecido, capacidade já provisionada em vez de provisionada na crise), trabalho constante em vez de trabalho proporcional à mudança, evitar comportamento bimodal, dependências circulares e de inicialização, e cuidado com automação de recuperação que amplifica o problema.",
+   "perguntas_chave": [
+    "O que é estabilidade estática e que decisões de capacidade ela impõe?",
+    "Por que o plano de dados não deve depender do plano de controle para continuar servindo?",
+    "Como o padrão de trabalho constante elimina modos de operação raramente testados?",
+    "O que é comportamento bimodal e por que ele é um risco de confiabilidade?",
+    "Como identificar dependências circulares que impedem a partida a frio?",
+    "Quando a automação de recuperação deve ser limitada ou exigir confirmação humana?"
+   ],
+   "nao_cobre": [
+    "Configuração em runtime e service discovery como mecanismo (26)",
+    "Autoscaling e capacity planning como técnica (5)",
+    "Custo de capacidade ociosa (20)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Site Reliability Engineering (Beyer et al.)",
+     "Building Secure and Reliable Systems (Adkins et al.)"
+    ],
+    "artigos": [
+     "AWS Fault Isolation Boundaries (whitepaper)",
+     "Metastable Failures in Distributed Systems (Bronson et al., HotOS 2021)"
+    ],
+    "blogs": [
+     "Amazon Builders' Library: Static stability using Availability Zones (Becky Weiss, Mike Furr)",
+     "Amazon Builders' Library: Reliability, constant work, and a good cup of coffee (Colm MacCárthaigh)",
+     "Amazon Builders' Library: Avoiding overload in distributed systems by putting the smaller service in control"
+    ],
+    "sites": [
+     "AWS Well-Architected Framework: Reliability Pillar"
+    ]
+   },
+   "termos_busca": [
+    "static stability",
+    "control plane data plane separation availability",
+    "constant work pattern",
+    "bimodal behavior reliability",
+    "circular dependencies cold start",
+    "estabilidade estática",
+    "plano de controle e plano de dados",
+    "trabalho constante confiabilidade"
+   ]
+  },
+  {
+   "ordem": 15,
+   "slug": "redundancia-e-dominios-de-falha",
+   "titulo": "Redundância e domínios de falha",
+   "escopo": "Eliminar pontos únicos de falha com cópias independentes: identificação de pontos únicos de falha (inclusive os ocultos e os humanos), domínios de falha em vários níveis (instância, rack, zona, região, fornecedor), modelos de redundância (reserva ativa, morna e fria; N+1 e N+2; ativo-ativo e ativo-passivo dentro de uma região), cálculo de capacidade de reserva para sobreviver à perda de um domínio, independência real versus aparente, redundância de dependências externas e o custo de complexidade que a redundância introduz.",
+   "perguntas_chave": [
+    "Como localizar pontos únicos de falha que não aparecem no diagrama?",
+    "Quanta capacidade de reserva é necessária para perder um domínio de falha sem degradar?",
+    "Qual é a diferença prática entre reserva ativa, morna e fria?",
+    "Quando duas réplicas não são de fato independentes?",
+    "Em que nível de domínio de falha a redundância deve ser aplicada para cada meta de disponibilidade?",
+    "Quando a redundância reduz a disponibilidade em vez de aumentá-la?"
+   ],
+   "nao_cobre": [
+    "Replicação de banco e réplicas de leitura (4)",
+    "Quóruns e consenso (7)",
+    "Balanceamento de carga como técnica (5)",
+    "Redundância entre regiões (tópico arquitetura-multi-regiao)",
+    "Custo da capacidade redundante (20)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Site Reliability Engineering (Beyer et al.)",
+     "The Site Reliability Workbook (Beyer et al.)",
+     "Designing Data-Intensive Applications (Martin Kleppmann)",
+     "Release It! (Michael T. Nygard, 2ª ed.)"
+    ],
+    "artigos": [
+     "Why Do Computers Stop and What Can Be Done About It? (Jim Gray, 1985)",
+     "The Calculus of Service Availability (Treynor et al., ACM Queue 2017)",
+     "AWS Fault Isolation Boundaries (whitepaper)"
+    ],
+    "blogs": [
+     "Amazon Builders' Library: Static stability using Availability Zones",
+     "Amazon Builders' Library: Minimizing correlated failures in distributed systems"
+    ],
+    "sites": [
+     "AWS Well-Architected Framework: Reliability Pillar",
+     "Azure Architecture Center: Reliability",
+     "Google Cloud Architecture Framework: Reliability"
+    ]
+   },
+   "termos_busca": [
+    "single point of failure elimination",
+    "fault domains availability zones",
+    "N+1 N+2 redundancy",
+    "hot warm cold standby",
+    "active-active active-passive redundancy",
+    "redundância e pontos únicos de falha",
+    "domínios de falha",
+    "capacidade de reserva"
+   ]
+  },
+  {
+   "ordem": 16,
+   "slug": "deteccao-de-falhas-e-failover",
+   "titulo": "Detecção de falhas e failover",
+   "escopo": "Perceber que um componente falhou e transferir o trabalho com segurança: detecção por batimento, por sondagem ativa e por observação passiva do tráfego, compromisso entre rapidez e falso positivo, detectores adaptativos, verificações rasas e profundas e o risco de remoção em massa, failover automático versus manual, promoção de reserva, risco de dupla atividade e necessidade de cerca, redirecionamento de clientes, retorno ao primário, oscilação e exercício regular do mecanismo.",
+   "perguntas_chave": [
+    "Como equilibrar tempo de detecção e taxa de falsos positivos?",
+    "Por que uma verificação de saúde profunda pode derrubar a frota inteira?",
+    "Quando o failover deve ser automático e quando deve exigir decisão humana?",
+    "Como evitar dois nós ativos ao mesmo tempo após um failover?",
+    "Como os clientes descobrem o novo destino e quanto tempo isso leva?",
+    "Como planejar o retorno ao primário sem causar segunda interrupção?"
+   ],
+   "nao_cobre": [
+    "Eleição de líder e consenso (7)",
+    "Locks distribuídos, leases e fencing tokens como mecanismo (15)",
+    "Endpoints de saúde e prontidão no ciclo de vida do processo (26)",
+    "Failover de banco e promoção de réplica em detalhe (4)",
+    "Alertas e monitoramento (12)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann), cap. 5 e 8",
+     "Database Internals (Alex Petrov), cap. Failure Detection",
+     "Patterns of Distributed Systems (Unmesh Joshi), HeartBeat",
+     "Site Reliability Engineering (Beyer et al.)"
+    ],
+    "artigos": [
+     "Unreliable Failure Detectors for Reliable Distributed Systems (Chandra, Toueg, JACM 1996)",
+     "The φ Accrual Failure Detector (Hayashibara et al., SRDS 2004)",
+     "SWIM: Scalable Weakly-consistent Infection-style Process Group Membership Protocol (Das, Gupta, Motivala, 2002)",
+     "Gray Failure: The Achilles' Heel of Cloud-Scale Systems (Huang et al., HotOS 2017)"
+    ],
+    "blogs": [
+     "Amazon Builders' Library: Implementing health checks (David Yanacek)",
+     "GitHub Blog: October 21 post-incident analysis (2018)"
+    ],
+    "sites": [
+     "Azure Architecture Center: Health Endpoint Monitoring pattern",
+     "AWS Well-Architected Framework: Reliability Pillar"
+    ]
+   },
+   "termos_busca": [
+    "failure detection heartbeat timeout",
+    "phi accrual failure detector",
+    "health check shallow vs deep",
+    "automatic failover vs manual failover",
+    "split brain failover fencing",
+    "failback strategy",
+    "detecção de falhas",
+    "failover automático",
+    "dupla atividade após failover"
+   ]
+  },
+  {
+   "ordem": 17,
+   "slug": "recuperacao-rapida-e-software-crash-only",
+   "titulo": "Recuperação rápida, reinício e software crash-only",
+   "escopo": "Projetar para recuperar depressa em vez de nunca falhar: computação orientada à recuperação, software em que parar e reiniciar são o único caminho de desligamento e de partida, deixar falhar com supervisão, reinício em granularidade fina, partida a frio e aquecimento, entrada gradual de tráfego após reinício, efeito manada na volta de uma dependência, recuperação de estado após queda, laços de reinício e limites de automação.",
+   "perguntas_chave": [
+    "O que muda no projeto quando reiniciar passa a ser o mecanismo normal de recuperação?",
+    "Como reduzir o tempo de partida e de aquecimento de um serviço?",
+    "Como reintroduzir tráfego em uma instância ou dependência recém-recuperada sem derrubá-la de novo?",
+    "Quando deixar o processo falhar é melhor que tentar tratar o erro no local?",
+    "Como evitar laços de reinício que escondem ou agravam o defeito?",
+    "Que estado precisa sobreviver a uma queda e como validá-lo na volta?"
+   ],
+   "nao_cobre": [
+    "Desligamento gracioso e ciclo de vida do processo (26)",
+    "Modelo de atores e supervisão como modelo de concorrência (15)",
+    "Aquecimento de cache (5)",
+    "Recuperação de banco e durabilidade (4)",
+    "Fail fast como princípio de tratamento de erro (16)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Release It! (Michael T. Nygard, 2ª ed.), padrões Fail Fast e Let It Crash",
+     "Site Reliability Engineering (Beyer et al.), cap. Addressing Cascading Failures (slow startup e cold caching)"
+    ],
+    "artigos": [
+     "Crash-Only Software (Candea, Fox, HotOS 2003)",
+     "Microreboot: A Technique for Cheap Recovery (Candea et al., OSDI 2004)",
+     "Recovery-Oriented Computing (ROC): Motivation, Definition, Techniques, and Case Studies (Patterson et al., 2002)",
+     "Making reliable distributed systems in the presence of software errors (Joe Armstrong, tese, 2003)"
+    ],
+    "blogs": [
+     "Amazon Builders' Library: Avoiding insurmountable queue backlogs"
+    ],
+    "sites": [
+     "sre.google/sre-book/addressing-cascading-failures"
+    ]
+   },
+   "termos_busca": [
+    "crash-only software",
+    "recovery-oriented computing",
+    "let it crash supervision",
+    "microreboot",
+    "cold start slow start after restart",
+    "thundering herd on recovery",
+    "software crash-only",
+    "recuperação rápida após falha",
+    "partida a frio e aquecimento"
+   ]
+  },
+  {
+   "ordem": 18,
+   "slug": "arquitetura-multi-regiao",
+   "titulo": "Arquitetura multi-região",
+   "escopo": "Distribuir um sistema por regiões geográficas para disponibilidade, latência e conformidade: motivações e custo real, topologias ativo-passivo e ativo-ativo e variantes intermediárias, roteamento geográfico do tráfego (por nome, por endereço compartilhado, por latência, por jurisdição), afinidade de usuário a uma região e particionamento por região de origem, evacuação e redirecionamento de uma região inteira, capacidade de reserva para absorver uma região perdida, serviços e dependências globais como ponto único de falha, residência de dados sob a ótica de arquitetura (fixação de dados e de processamento por jurisdição, separação entre dados regionais e globais), e operação e teste do modelo.",
+   "perguntas_chave": [
+    "Quando multi-região se justifica e quando múltiplas zonas em uma região bastam?",
+    "Quais são as diferenças de complexidade, custo e tempo de recuperação entre ativo-passivo e ativo-ativo?",
+    "Como rotear cada usuário para a região certa e quanto tempo leva redirecionar o tráfego em uma falha?",
+    "Como dimensionar as regiões restantes para absorver a perda de uma delas?",
+    "Como atender requisitos de residência de dados sem fragmentar o sistema em instalações independentes?",
+    "Quais componentes globais ocultos anulam a independência entre regiões?",
+    "Como exercitar a evacuação de uma região de forma rotineira?"
+   ],
+   "nao_cobre": [
+    "Replicação de dados entre regiões como mecanismo de banco (4)",
+    "Quóruns, resolução de conflitos multi-líder e modelos de consistência (7)",
+    "Obrigações legais de privacidade e transferência internacional (10 e 17)",
+    "CDN e cache de borda (5)",
+    "DNS e rede como infraestrutura (26)",
+    "Custo de operar múltiplas regiões (20)"
+   ],
+   "cobre_obrigatorios": [
+    "arquitetura multi-região: ativo-ativo, roteamento geográfico, residência de dados"
+   ],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Site Reliability Engineering (Beyer et al.), cap. Load Balancing at the Frontend",
+     "Designing Data-Intensive Applications (Martin Kleppmann), cap. 5 e 9",
+     "The Site Reliability Workbook (Beyer et al.)",
+     "Architecting for Scale (Lee Atchison)"
+    ],
+    "artigos": [
+     "Maelstrom: Mitigating Datacenter-level Disasters by Draining Interdependent Traffic Safely and Efficiently (Veeraraghavan et al., OSDI 2018)",
+     "Kraken: Leveraging Live Traffic Tests to Identify and Resolve Resource Utilization Bottlenecks in Large Scale Web Services (Veeraraghavan et al., OSDI 2016)",
+     "AWS Multi-Region Fundamentals (whitepaper)",
+     "AWS Fault Isolation Boundaries (whitepaper)"
+    ],
+    "blogs": [
+     "Netflix Tech Blog: Active-Active for Multi-Regional Resiliency",
+     "Netflix Tech Blog: Global Cloud – Active-Active and Beyond",
+     "Amazon Builders' Library: Static stability using Availability Zones"
+    ],
+    "sites": [
+     "AWS Well-Architected Framework: Reliability Pillar",
+     "Azure Architecture Center: Geode pattern e Deployment Stamps pattern",
+     "Google Cloud Architecture Center: guias de implantação multirregional"
+    ]
+   },
+   "termos_busca": [
+    "multi-region architecture active-active",
+    "active-passive multi-region failover",
+    "geographic routing geo DNS anycast latency-based routing",
+    "region evacuation traffic drain",
+    "data residency architecture region pinning",
+    "global dependencies single point of failure",
+    "arquitetura multi-região ativo-ativo",
+    "roteamento geográfico",
+    "residência de dados arquitetura"
+   ]
+  },
+  {
+   "ordem": 19,
+   "slug": "recuperacao-de-desastre-rto-e-rpo",
+   "titulo": "Recuperação de desastre, RTO e RPO",
+   "escopo": "Planejar a volta do serviço após perda grave de infraestrutura ou de dados: diferença entre alta disponibilidade e recuperação de desastre, objetivos de tempo e de ponto de recuperação derivados do impacto no negócio, classificação de sistemas por criticidade, estratégias em ordem de custo e rapidez (restauração a partir de cópia, ambiente mínimo pré-montado, reserva morna, operação em múltiplos locais), cenários a cobrir (perda de local, corrupção lógica, exclusão acidental, ataque destrutivo, perda de fornecedor), ordem de recuperação e dependências, plano documentado, exercícios periódicos e medição do tempo real obtido.",
+   "perguntas_chave": [
+    "Como derivar os objetivos de tempo e de ponto de recuperação a partir do impacto no negócio?",
+    "Qual estratégia de recuperação atende a cada combinação de objetivos e a que custo?",
+    "Por que replicação não substitui cópia de segurança em cenários de corrupção lógica?",
+    "Em que ordem os sistemas precisam voltar e quais dependências bloqueiam a recuperação?",
+    "Como comprovar que os objetivos declarados são alcançáveis na prática?",
+    "O que um plano de recuperação precisa conter para ser executável sob pressão?"
+   ],
+   "nao_cobre": [
+    "Política de backup, retenção e teste de restore (17)",
+    "Backup e recuperação pontual do banco como operação (4)",
+    "Gestão de incidentes, runbooks e comunicação (12)",
+    "Topologias multi-região em detalhe (tópico arquitetura-multi-regiao)",
+    "Infraestrutura como código para reconstrução de ambientes (26)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Site Reliability Engineering (Beyer et al.), cap. Data Integrity: What You Read Is What You Wrote",
+     "The Site Reliability Workbook (Beyer et al.)",
+     "Building Secure and Reliable Systems (Adkins et al.), cap. sobre recuperação e planejamento de desastres"
+    ],
+    "artigos": [
+     "Disaster Recovery of Workloads on AWS: Recovery in the Cloud (whitepaper)",
+     "NIST SP 800-34 Rev. 1: Contingency Planning Guide for Federal Information Systems",
+     "Weathering the Unexpected (Kripa Krishnan, ACM Queue 2012)"
+    ],
+    "blogs": [
+     "AWS Architecture Blog: série Disaster Recovery (DR) Architecture on AWS"
+    ],
+    "sites": [
+     "ISO 22301 (gestão de continuidade de negócios)",
+     "AWS Well-Architected Framework: Reliability Pillar",
+     "Google Cloud Architecture Center: Disaster recovery planning guide",
+     "Azure Architecture Center: Reliability"
+    ]
+   },
+   "termos_busca": [
+    "disaster recovery RTO RPO",
+    "backup and restore pilot light warm standby multi-site",
+    "business impact analysis recovery objectives",
+    "disaster recovery testing drills",
+    "logical corruption recovery replication vs backup",
+    "recuperação de desastre RTO RPO",
+    "plano de recuperação de desastre",
+    "continuidade de negócios sistemas"
+   ]
+  },
+  {
+   "ordem": 20,
+   "slug": "chaos-engineering",
+   "titulo": "Chaos engineering e injeção de falhas",
+   "escopo": "Verificar experimentalmente a resiliência: princípios da disciplina, hipótese de estado estável baseada em métricas de negócio, desenho de experimentos, tipos de falha injetada (parada de instância, latência, erro, partição, esgotamento de recurso, perda de zona ou região), controle do raio de impacto e condições de aborto, progressão de ambientes de teste para produção, exercícios planejados com a equipe, automação e execução contínua, pré-requisitos de maturidade e o que fazer com as descobertas.",
+   "perguntas_chave": [
+    "O que diferencia um experimento de caos de um teste de falha comum?",
+    "Como definir a hipótese de estado estável e as métricas que a comprovam?",
+    "Como limitar o raio de impacto e quando abortar um experimento?",
+    "Quais pré-requisitos de observabilidade e de resiliência a organização precisa ter antes de começar?",
+    "Quando faz sentido experimentar em produção e quando não?",
+    "Como priorizar quais falhas injetar primeiro?"
+   ],
+   "nao_cobre": [
+    "Estratégia geral de testes e testes em produção (11)",
+    "Testes de carga e de desempenho (5 e 11)",
+    "Métricas, tracing e alertas necessários para observar o experimento (12)",
+    "Exercícios de recuperação de desastre (tópico recuperacao-de-desastre-rto-e-rpo)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Chaos Engineering: System Resiliency in Practice (Casey Rosenthal, Nora Jones)",
+     "Chaos Engineering: Site reliability through controlled disruption (Mikolaj Pawlikowski)",
+     "Learning Chaos Engineering (Russ Miles)",
+     "Site Reliability Engineering (Beyer et al.), cap. Testing for Reliability"
+    ],
+    "artigos": [
+     "Chaos Engineering (Basiri et al., IEEE Software 2016)",
+     "Lineage-driven Fault Injection (Alvaro, Rosen, Hellerstein, SIGMOD 2015)",
+     "Automating Failure Testing Research at Internet Scale (Alvaro et al., SoCC 2016)",
+     "Resilience Engineering: Learning to Embrace Failure (Robbins, Krishnan, Allspaw, Limoncelli, ACM Queue 2012)",
+     "Simple Testing Can Prevent Most Critical Failures (Yuan et al., OSDI 2014)"
+    ],
+    "blogs": [
+     "Netflix Tech Blog: The Netflix Simian Army",
+     "Netflix Tech Blog: ChAP: Chaos Automation Platform",
+     "Netflix Tech Blog: Fault Injection Testing"
+    ],
+    "sites": [
+     "principlesofchaos.org",
+     "AWS Well-Architected Framework: Reliability Pillar (test reliability)"
+    ]
+   },
+   "termos_busca": [
+    "chaos engineering principles",
+    "fault injection testing",
+    "steady state hypothesis",
+    "game day exercise",
+    "blast radius chaos experiment",
+    "lineage-driven fault injection",
+    "engenharia do caos",
+    "injeção de falhas",
+    "experimentos de resiliência em produção"
+   ]
+  },
+  {
+   "ordem": 21,
+   "slug": "analise-de-modos-de-falha-e-composicao-de-padroes",
+   "titulo": "Análise de modos de falha e composição dos padrões de resiliência",
+   "escopo": "Aplicar o conjunto de técnicas a um projeto concreto: análise de modos de falha e efeitos por componente e por dependência, mapeamento de dependências e de seu caráter crítico ou opcional, revisão de resiliência de um desenho, ordem e interação correta entre timeout, retentativa, circuit breaker, bulkhead, limitação e descarte (e as combinações que se anulam ou se amplificam), escolha do nível de resiliência proporcional ao risco e ao custo, antipadrões recorrentes e lista de verificação de prontidão.",
+   "perguntas_chave": [
+    "Como conduzir uma análise de modos de falha de um desenho antes de construí-lo?",
+    "Em que ordem os padrões de resiliência devem ser encadeados em uma chamada remota?",
+    "Quais combinações de padrões produzem efeitos indesejados quando mal configuradas?",
+    "Como decidir quanto de resiliência cada parte do sistema merece?",
+    "Quais antipadrões de estabilidade aparecem com mais frequência em revisões de arquitetura?",
+    "Que perguntas uma revisão de prontidão para produção deve fazer sobre tolerância a falhas?"
+   ],
+   "nao_cobre": [
+    "Análise de trade-offs arquiteturais e gestão de riscos em geral (1)",
+    "Registros de decisão de arquitetura (18)",
+    "Revisão de prontidão operacional: alertas, runbooks e on-call (12)",
+    "Custo da resiliência (20)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Release It! (Michael T. Nygard, 2ª ed.)",
+     "The Site Reliability Workbook (Beyer et al.)",
+     "Building Secure and Reliable Systems (Adkins et al.)",
+     "Building Microservices (Sam Newman, 2ª ed.)"
+    ],
+    "artigos": [
+     "On Designing and Deploying Internet-Scale Services (James Hamilton, LISA 2007)",
+     "How Complex Systems Fail (Richard I. Cook)",
+     "Fail at Scale (Ben Maurer, ACM Queue 2015)"
+    ],
+    "blogs": [
+     "Amazon Builders' Library (coleção de artigos sobre resiliência)",
+     "Marc Brooker's Blog: Fixing retries with token buckets and circuit breakers"
+    ],
+    "sites": [
+     "AWS Well-Architected Framework: Reliability Pillar",
+     "Azure Architecture Center: Failure mode analysis",
+     "Google Cloud Architecture Framework: Reliability",
+     "sre.google"
+    ]
+   },
+   "termos_busca": [
+    "failure mode and effects analysis software FMEA",
+    "resilience patterns composition order timeout retry circuit breaker",
+    "stability antipatterns",
+    "production readiness review reliability",
+    "dependency mapping critical dependencies",
+    "análise de modos de falha",
+    "composição de padrões de resiliência",
+    "revisão de resiliência de arquitetura"
+   ]
+  }
+ ]
+}
