@@ -1,0 +1,821 @@
+---
+assunto: arquitetura-e-estilos
+tipo: registro bruto de fontes
+---
+
+# Fontes abertas: arquitetura-e-estilos
+
+Registro das URLs abertas na pesquisa dos 21 tópicos, sem duplicatas, agrupadas por tipo. "Tópicos" lista os números dos tópicos que usaram a fonte (06, 14 e 16 são subpastas). Cada URL aparece uma vez, no tipo atribuído pela primeira pesquisa que a abriu. Livros foram em geral abertos só pela página oficial, sumário, resenha ou resumo de terceiros, sem leitura de capítulo (as páginas da editora O'Reilly responderam 403); ver ressalvas em cada tópico.
+
+## Livros
+
+- https://www.sei.cmu.edu/library/software-architecture-in-practice-third-edition/
+  - Tópicos: 01
+  - Embasa: Descrição oficial de Software Architecture in Practice (escopo)
+- https://www.pearson.com/en-us/subject-catalog/p/software-architecture-in-practice/P200000000111/9780137468218
+  - Tópicos: 01
+  - Embasa: Sumário oficial da 4ª ed. (padrões e táticas, estruturas e visões)
+- https://danlebrero.com/2021/11/17/fundamentals-of-software-architecture-summary/
+  - Tópicos: 01, 05
+  - Embasa: Resumo por capítulo de Fundamentals of Software Architecture: estilos, partição técnica x domínio, quantum, conascência
+- https://romerogabriel.github.io/mastering-software-architecture/arch_characteristics/scope
+  - Tópicos: 01
+  - Embasa: Notas do cap. 7 de Fundamentals: quantum e escopo de características
+- https://the-evise.github.io/fundamentals-of-software-architecture/chapter-7-scope-of-architecture-characteristics.html
+  - Tópicos: 01
+  - Embasa: Quantum, banco compartilhado, acoplamento estático e dinâmico
+- https://martinfowler.com/books/eaa.html
+  - Tópicos: 02, 06
+  - Embasa: Página do livro Patterns of Enterprise Application Architecture: camadas, lógica de domínio, capítulo 14 (texto não aberto)
+- https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf
+  - Tópicos: 02
+  - Embasa: Evans, DDD Reference, Layered Architecture: isolar a lógica de domínio, dependência só para baixo
+- https://martinfowler.com/eaaCatalog/serviceLayer.html
+  - Tópicos: 02
+  - Embasa: Padrão Service Layer do PoEAA: fronteira da aplicação, operações, coordenação e transações
+- https://leanpub.com/get-your-hands-dirty-on-clean-architecture
+  - Tópicos: 03, 04
+  - Embasa: Sumário e descrição do livro de Hombergs: caso de uso, adaptadores, testes, mapeamento, montagem, atalhos conscientes
+- https://www.manning.com/preview/clean-applications-with-hexagonal-architecture/chapter-2
+  - Tópicos: 03
+  - Embasa: Portas de entrada e saída, estratégias de mapeamento, teste de arquitetura, raiz de composição, migração em cinco fases
+- https://www.cosmicpython.com/book/chapter_04_service_layer.html
+  - Tópicos: 04
+  - Embasa: Camada de serviço como casos de uso, orquestração x domínio, prós e contras
+- https://www.cosmicpython.com/book/chapter_13_dependency_injection.html
+  - Tópicos: 04
+  - Embasa: Raiz de composição, injeção manual, testes com dublês
+- https://www.cosmicpython.com/book/preface.html
+  - Tópicos: 04
+  - Embasa: Contexto de complexidade em que a arquitetura se paga
+- https://www.milanjovanovic.tech/blog/clean-architecture-the-missing-chapter
+  - Tópicos: 05
+  - Embasa: Resenha do capítulo de Simon Brown em Clean Architecture: pacote por camada, por funcionalidade e por componente
+- https://leanpub.com/software-architecture-for-developers
+  - Tópicos: 05
+  - Embasa: Página do livro Software Architecture for Developers; só contexto do autor, sem conteúdo de empacotamento
+- https://eddmann.com/posts/notes-monolith-to-microservices-by-sam-newman/
+  - Tópicos: 07
+  - Embasa: Resumo por seção de Monolith to Microservices: monolito modular, banco compartilhado, transações, extração
+- https://samnewman.io/books/monolith-to-microservices/
+  - Tópicos: 07, 09, 13
+  - Embasa: Sumário e descrição oficiais de Monolith to Microservices (texto do livro não aberto)
+- https://www.bennadel.com/blog/3733-monolith-to-microservices-evolutionary-patterns-to-transform-your-monolith-by-sam-newman.htm
+  - Tópicos: 07
+  - Embasa: Resenha: equipes que pararam no monolito modular, banco por contexto
+- https://www.google.com/books/feeds/volumes?q=%22service-based+architecture%22+%22federated+shared+libraries%22
+  - Tópicos: 08
+  - Embasa: Trecho da prévia pública de Richards e Ford sobre banco único e bibliotecas compartilhadas federadas
+- https://www.informit.com/articles/article.aspx?p=2755721
+  - Tópicos: 08
+  - Embasa: Resumo da editora dos princípios de orientação a serviços de Erl
+- https://microservices.io/book
+  - Tópicos: 09
+  - Embasa: Página do livro Microservices Patterns (sumário e texto não abertos)
+- https://samnewman.io/books/building_microservices_2nd_edition/
+  - Tópicos: 09, 12
+  - Embasa: Sumário e escopo de Building Microservices, 2ª ed. (cap. 4 estilos de comunicação, cap. 6 workflow); texto não aberto
+- https://www.google.com/books/feeds/volumes?q="independent+deployability"+microservices+newman
+  - Tópicos: 09
+  - Embasa: Trecho do livro de Newman com a definição de implantação independente
+- https://www.thoughtworks.com/en-us/insights/podcasts/technology-podcasts/software-service-granularity-getting-it-right
+  - Tópicos: 10
+  - Embasa: Hard Parts cap. 7 via podcast do editor: desintegradores, integradores, grãos de areia, design iterativo
+- https://www.infoq.com/podcasts/balancing-coupling-software-design
+  - Tópicos: 10
+  - Embasa: Khononov, Balancing Coupling in Software Design, via entrevista do autor: força de integração, distância, volatilidade
+- https://www.thoughtworks.com/content/dam/thoughtworks/documents/books/bk_building-microservices-chapter-5_en.pdf
+  - Tópicos: 11, 13
+  - Embasa: Amostra oficial de Building Microservices (1ª ed.), Splitting the Monolith: costuras, ordem por dependências, chaves estrangeiras, transações, dados estáticos, tabelas compartilhadas, banco de relatórios
+- https://study-notes-dge.pages.dev/system-design/software-architecture---the-hard-parts/chapters/ch09-data-ownership-distributed-transactions
+  - Tópicos: 11
+  - Embasa: Resenha de terceiros do cap. 9 do Hard Parts: tipos de propriedade de dados e técnicas de propriedade conjunta
+- https://study-notes-dge.pages.dev/system-design/software-architecture---the-hard-parts/chapters/ch10-distributed-data-access
+  - Tópicos: 11
+  - Embasa: Resenha de terceiros do cap. 10 do Hard Parts: as quatro opções de acesso a dados distribuídos
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/Messaging.html
+  - Tópicos: 12
+  - Embasa: Invocação remota síncrona exige disponibilidade simultânea; mensageria como alternativa assíncrona
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/RequestReply.html
+  - Tópicos: 12, 14
+  - Embasa: Requisição-resposta com canais separados e correlação
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/PublishSubscribeChannel.html
+  - Tópicos: 12
+  - Embasa: Publicação-assinatura: cópia por assinante e visibilidade por escuta
+- https://www.thoughtworks.com/en-us/insights/books/software-architecture-hard-parts
+  - Tópicos: 13
+  - Embasa: Descrição dos capítulos de decomposição por componentes e de dados do Hard Parts (texto não aberto)
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/EventMessage.html
+  - Tópicos: 14
+  - Embasa: Event Message: evento x documento, conteúdo secundário
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/CommandMessage.html
+  - Tópicos: 14
+  - Embasa: Command Message: mensagem que invoca procedimento em outra aplicação
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/CorrelationIdentifier.html
+  - Tópicos: 14
+  - Embasa: Correlation Identifier: associação de resposta e requisição
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/ReturnAddress.html
+  - Tópicos: 14
+  - Embasa: Return Address: endereço de resposta no cabeçalho da requisição
+- https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/domain-events-design-implementation
+  - Tópicos: 14
+  - Embasa: Livro eletrônico gratuito da editora: eventos de domínio x de integração, despacho antes ou depois do commit, evento x comando
+- https://learn.microsoft.com/en-us/previous-versions/msp-n-p/jj591573(v=pandp.10)
+  - Tópicos: 15
+  - Embasa: CQRS Journey, referência cap. 2: definição, CQS, escopo por contexto, quando usar e evitar, dado desatualizado
+- https://learn.microsoft.com/en-us/previous-versions/msp-n-p/jj554200(v=pandp.10)
+  - Tópicos: 15
+  - Embasa: Página do livro Exploring CQRS and Event Sourcing: índice e estrutura
+- https://learn.microsoft.com/en-us/previous-versions/msp-n-p/jj591577(v=pandp.10)
+  - Tópicos: 15, 16
+  - Embasa: Referência cap. 4: consistência eventual, versão para concorrência otimista, mensagens duplicadas e fora de ordem, snapshots, versionamento de eventos, idempotência
+- https://learn.microsoft.com/en-us/previous-versions/msp-n-p/jj591559(v=pandp.10)
+  - Tópicos: 16
+  - Embasa: Referência cap. 3: definição de evento, benefícios, preocupações, reconstrução do lado de leitura, armazém
+- https://learn.microsoft.com/en-us/previous-versions/msp-n-p/jj591568(v=pandp.10)
+  - Tópicos: 16
+  - Embasa: Journey 8, lições aprendidas: event sourcing x registro de transações, esforço de infraestrutura, critérios de uso
+- https://leanpub.com/esversioning/read
+  - Tópicos: 16
+  - Embasa: Greg Young, Versioning in an Event Sourced System; só o sumário abriu
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/PipesAndFilters.html
+  - Tópicos: 17
+  - Embasa: Trecho de Hohpe e Woolf: definição de filtro, duto e porta, benefícios de composição e reordenação
+- https://www.google.com/books/feeds/volumes?q=%22Pipes+and+Filters%22+%22Buschmann%22+%22Pattern-Oriented+Software+Architecture%22
+  - Tópicos: 17
+  - Embasa: Metadados e trechos confirmando a existência e o escopo de POSA1 (texto não aberto)
+- https://www.google.com/books/feeds/volumes?q=%22pipeline+architecture%22+%22producer%22+%22transformer%22+%22tester%22+%22consumer%22
+  - Tópicos: 17
+  - Embasa: Metadados e trechos confirmando os quatro tipos de filtro em Richards e Ford
+- https://aosabook.org/en/v1/eclipse.html
+  - Tópicos: 18
+  - Embasa: Plug-ins com manifesto, pontos de extensão, registro, ativação preguiçosa, API pública x interna, versionamento, dependências
+- https://romerogabriel.github.io/mastering-software-architecture/arch_styles/microkernel_arch
+  - Tópicos: 18
+  - Embasa: Resumo do capítulo Microkernel de Richards e Ford: núcleo e plug-ins, registro, contratos, quantum único
+- https://www.manning.com/books/serverless-architectures-on-aws-second-edition
+  - Tópicos: 19
+  - Embasa: Página oficial do livro de Sbarski, Cui e Nair (só descrição)
+- https://www.infoq.com/articles/reactive-messaging-patterns-with-actor-model-book-review
+  - Tópicos: 20
+  - Embasa: Resenha do livro de Vernon: modelo de atores, atores como agregados, relação com eventos
+- https://danlebrero.com/2022/03/30/software-architecture-the-hard-parts-book-summary/
+  - Tópicos: 21
+  - Embasa: Resenha por capítulo do Hard Parts: desintegradores e integradores, acoplamento como fator decisivo, trade-offs
+- https://www.infoq.com/articles/fairbanks-jesa
+  - Tópicos: 21
+  - Embasa: Trecho e entrevista de Just Enough Software Architecture: modelo guiado por risco, estilos como técnicas que mitigam riscos
+
+## Artigos e papers
+
+- https://www.ics.uci.edu/~fielding/pubs/dissertation/software_arch.htm
+  - Tópicos: 01
+  - Embasa: Definições de arquitetura, componente, conector, estilo, padrão de projeto; estilo como restrições
+- https://www.ics.uci.edu/~fielding/pubs/dissertation/net_arch_styles.htm
+  - Tópicos: 01
+  - Embasa: Classificação de estilos por propriedades induzidas; leitura de tabelas com +, -, ±
+- http://www.laputan.org/mud/
+  - Tópicos: 01
+  - Embasa: Grande bola de lama: definição, forças, padrões relacionados, remédios
+- https://www.cs.cmu.edu/afs/cs/project/able/ftp/intro_softarch/intro_softarch.pdf
+  - Tópicos: 01, 17
+  - Embasa: Garlan e Shaw: definição de estilo, componentes e conectores, combinação de estilos; invariantes do pipeline, caso degenerado em lotes, estudos de caso
+- https://webhome.csc.uvic.ca/~hausi/480/papers/perry.pdf
+  - Tópicos: 01
+  - Embasa: Perry e Wolf: elementos, forma, justificativa; estilo como abstração; contínuo estilo-arquitetura
+- https://arxiv.org/pdf/2112.01644
+  - Tópicos: 02
+  - Embasa: Belle et al.: definição do padrão em camadas, camada x tier, estrita x relaxada, violações, grafo acíclico
+- https://www.goodreads.com/author_blog_posts/14401770-layers-hexagons-features-and-components
+  - Tópicos: 05
+  - Embasa: Post de Simon Brown reproduzido na página: camadas, hexagonal, funcionalidade e componente; pacotes só viram fronteira com visibilidade restrita
+- https://www.wildcrest.com/Potel/Portfolio/mvp.pdf
+  - Tópicos: 06
+  - Embasa: Origem do MVP: separação modelo x apresentação, seleções, comandos, interactors, apresentador
+- https://ics.uci.edu/~dfredmil/ics227-SQ04/papers/KrasnerPope88.pdf
+  - Tópicos: 06
+  - Embasa: MVC original: papéis, mecanismo de dependentes, par visão-controlador, árvore de visões
+- https://learn.microsoft.com/en-us/archive/msdn-magazine/2009/february/patterns-wpf-apps-with-the-model-view-viewmodel-design-pattern
+  - Tópicos: 06
+  - Embasa: MVVM: modelo de visão sem referência à visão, comandos, código por trás vazio, validação, teste sem objetos de interface
+- https://discmaster.textfiles.com/file/6326/BURKS_AUG97.ISO/BURKS/LANGUAGE/SMALTALK/MVC.HTM
+  - Tópicos: 06
+  - Embasa: MVC no Smalltalk-80: modelo passivo x ativo, um controlador por visão, mecanismo de dependentes (texto arquivado, autoria não visível)
+- https://zenodo.org/records/3676092
+  - Tópicos: 06
+  - Embasa: Metadados da nota de Reenskaug de 1979 (conteúdo do PDF não lido)
+- https://wstomv.win.tue.nl/edu/2ip30/references/criteria_for_modularization.pdf
+  - Tópicos: 07
+  - Embasa: Parnas 1972, páginas 1053 a 1058: ocultação de informação, módulo como atribuição de responsabilidade, benefícios
+- https://www.slideshare.net/slideshow/microservicesvssoa/60796689
+  - Tópicos: 08
+  - Embasa: Apresentação de Richards: taxonomia da SOA, ESB, orquestração, reuso e acoplamento, comparação com microsserviços
+- https://www.redhat.com/es/engage/microservices-vs-service-oriented-architecture
+  - Tópicos: 08
+  - Embasa: Página de divulgação do relatório de Richards
+- https://learn.microsoft.com/en-us/archive/blogs/shycohen/ontology-and-taxonomy-of-services-in-a-service-oriented-architecture
+  - Tópicos: 08
+  - Embasa: Taxonomias alternativas de serviços
+- https://martinfowler.com/articles/microservice-trade-offs.html
+  - Tópicos: 09, 21
+  - Embasa: Ganhos e custos de microsserviços, quando usar, fatores humanos, espaço de projeto entre monolito e microsserviços
+- https://arxiv.org/abs/1606.04036
+  - Tópicos: 09
+  - Embasa: Dragoni et al., situação do estilo como evolução da computação orientada a serviços (só resumo)
+- https://microservices.io/microservices/antipatterns/-/the/series/2019/06/18/microservices-adoption-antipatterns.html
+  - Tópicos: 09
+  - Embasa: Sete antipadrões de adoção
+- https://cse.sc.edu/~mgv/csce330f24/ParnasCriteria.pdf
+  - Tópicos: 10
+  - Embasa: Parnas 1972: decompor por decisões prováveis de mudar, crítica ao fluxograma
+- https://arxiv.org/pdf/2306.02036
+  - Tópicos: 10
+  - Embasa: Acoplamento lógico entre microsserviços por co-mudança e métricas estruturais (relatório registrado)
+- https://www.cidrdb.org/cidr2005/papers/P12.pdf
+  - Tópicos: 11
+  - Embasa: Helland: dado interior e exterior, dado de referência versionado, coleções com dono único, identificadores não reutilizados
+- https://www.ics.uci.edu/~cs223/papers/cidr07p15.pdf
+  - Tópicos: 11
+  - Embasa: Helland: transação atômica restrita a uma entidade, atividade por parceiro, idempotência
+- https://martinfowler.com/articles/patterns-legacy-displacement/
+  - Tópicos: 13
+  - Embasa: Esteira de substituição inacabada, decompor por capacidade, entrega incremental, risco de paridade e corte único
+- https://www.cs.princeton.edu/courses/archive/spr17/cos598D/PublishSubscribe03.pdf
+  - Tópicos: 14
+  - Embasa: Eugster et al., The Many Faces of Publish/Subscribe: desacoplamento em espaço, tempo e sincronização
+- https://complexevents.com/2006/07/21/event-driven-architecture-overview/
+  - Tópicos: 14
+  - Embasa: Michelson: trecho introdutório, definição de evento como ocorrência notável
+- https://cqrs.wordpress.com/documents/events-as-storage-mechanism/
+  - Tópicos: 16
+  - Embasa: Greg Young (CQRS Documents; página sem autor): estado derivado, eventos como fatos, snapshots
+- https://ar5iv.labs.arxiv.org/html/2104.01146
+  - Tópicos: 16
+  - Embasa: Overeem et al. 2021: cinco desafios, estratégias de evolução de esquema, projeções lentas, privacidade
+- https://www.hillside.net/plop/2011/papers/B-10-Hanmer.pdf
+  - Tópicos: 17
+  - Embasa: Hanmer, PLoP 2011: passos de implementação, variantes push e pull, formato uniforme, ilusão de paralelismo, tratamento de erro
+- https://danluu.com/mcilroy-unix/
+  - Tópicos: 17
+  - Embasa: Transcrição comentada do prefácio de McIlroy, Pinson e Tague (1978)
+- https://eclipse.org/articles/Article-Plug-in-architecture/plugin_architecture.html
+  - Tópicos: 18
+  - Embasa: Hospedeiro e extensor, pontos de extensão tipados, contrato bilateral, registro, ativação preguiçosa
+- https://ar5iv.labs.arxiv.org/html/1812.03651
+  - Tópicos: 19
+  - Embasa: Hellerstein et al.: limitações da primeira geração sem servidor, medições de latência e custo
+- https://arxiv.org/abs/1902.03383
+  - Tópicos: 19
+  - Embasa: Definição do estilo e posição de que as limitações são solucionáveis (só resumo)
+- https://www.cs.unc.edu/~stotts/COMP590-059-f21/slides/lindaGenerative.pdf
+  - Tópicos: 20
+  - Embasa: Gelernter, Generative Communication in Linda (PDF escaneado, ilegível; conteúdo confirmado por resumo)
+- https://usenix.org/conference/hotos15/workshop-program/presentation/mcsherry
+  - Tópicos: 21
+  - Embasa: Resumo do artigo Scalability! But at what COST?: métrica COST e achados
+- https://dsrg.pdos.csail.mit.edu/2016/06/26/scalability-cost
+  - Tópicos: 21
+  - Embasa: Discussão do artigo COST: linha de base em máquina única, exceções
+
+## Blogs
+
+- https://martinfowler.com/bliki/MonolithFirst.html
+  - Tópicos: 01, 07, 09, 13, 21
+  - Embasa: Prêmio da distribuição, monolito primeiro, fronteiras erradas caras, extração pelas bordas, contra-argumento, monolito sacrificial
+- https://martinfowler.com/architecture/
+  - Tópicos: 01
+  - Embasa: Arquitetura como o importante; qualidade interna e velocidade; custos da distribuição
+- https://martinfowler.com/bliki/FirstLaw.html
+  - Tópicos: 01
+  - Embasa: Enunciado da primeira lei de objetos distribuídos
+- https://www.besthub.dev/articles/architecture-quantum-defining-the-scope-of-architectural-characteristics-in-distributed-systems-5f2f090c96f7
+  - Tópicos: 01
+  - Embasa: Acoplamento estático e dinâmico do quantum; síncrono funde quanta
+- https://martinfowler.com/bliki/PresentationDomainDataLayering.html
+  - Tópicos: 02, 05
+  - Embasa: Três camadas, direção das dependências, camadas x tiers, módulo de topo por domínio, times por camada como antipadrão
+- https://martinfowler.com/bliki/AnemicDomainModel.html
+  - Tópicos: 02
+  - Embasa: Modelo de domínio anêmico, custo sem benefício, serviço fino e domínio com comportamento
+- https://herbertograca.com/2017/11/16/explicit-architecture-01-ddd-hexagonal-onion-clean-cqrs-how-i-put-it-all-together/
+  - Tópicos: 03, 04
+  - Embasa: Adaptadores primários e secundários, portas moldadas pelo núcleo, equivalência hexagonal, onion e clean, camada de aplicação, componentes
+- https://reflectoring.io/spring-hexagonal/
+  - Tópicos: 03
+  - Embasa: Caso de uso, comando com validação, portas de saída, transação no caso de uso, mapeamento, custos
+- https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html
+  - Tópicos: 04
+  - Embasa: Regra de dependência, anéis, dados nas fronteiras, inversão de dependência
+- https://blog.cleancoder.com/uncle-bob/2011/09/30/Screaming-Architecture.html
+  - Tópicos: 04, 05
+  - Embasa: Arquitetura que revela intenção, frameworks como ferramentas, estrutura de topo deve revelar o propósito do sistema
+- https://jeffreypalermo.com/2008/07/the-onion-architecture-part-1/
+  - Tópicos: 04
+  - Embasa: Princípios do onion, diferença para camadas tradicionais
+- https://jeffreypalermo.com/2008/07/the-onion-architecture-part-2/
+  - Tópicos: 04
+  - Embasa: Interfaces no núcleo, implementações na borda, montagem por contêiner
+- https://dev.to/marcolenzo/the-clean-architecture-trap-241k
+  - Tópicos: 04
+  - Embasa: Críticas de produção: camadas vazias, excesso de classes e mapeamentos, começar simples
+- https://www.jimmybogard.com/vertical-slice-architecture/
+  - Tópicos: 05, 15
+  - Embasa: Definição do estilo, regra de acoplamento, nível de domínio por fatia, comandos e consultas como requisições
+- https://www.milanjovanovic.tech/blog/vertical-slice-architecture-where-does-the-shared-logic-live
+  - Tópicos: 05
+  - Embasa: Três níveis de compartilhamento, regra dos três usos, evitar pastas genéricas
+- https://codeopinion.com/organizing-code-by-feature-using-vertical-slices/
+  - Tópicos: 05
+  - Embasa: Camadas dentro da fatia e dependências escopadas por fatia
+- https://codeopinion.com/restructuring-to-a-vertical-slice-architecture/
+  - Tópicos: 05
+  - Embasa: Acesso a dados no formato da fatia, domínio e ponto de entrada compartilhados
+- https://blog.ndepend.com/vertical-slice-architecture-in-asp-net-core/
+  - Tópicos: 05
+  - Embasa: Custos do estilo, localidade de código, degradação por dependência entre fatias
+- https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction
+  - Tópicos: 05
+  - Embasa: Duplicação custa menos que abstração errada; inlinar de volta
+- https://martinfowler.com/eaaDev/uiArchs.html
+  - Tópicos: 06
+  - Embasa: GUI Architectures: MVC como princípios, sincronização por observador x por fluxo, MVP, comparação de testabilidade
+- https://martinfowler.com/eaaDev/PassiveScreen.html
+  - Tópicos: 06
+  - Embasa: Visão passiva: recarga grosseira, interface de acesso para dublê, testabilidade e custos
+- https://martinfowler.com/eaaDev/SupervisingPresenter.html
+  - Tópicos: 06
+  - Embasa: Controlador supervisor: ligação declarativa na visão, lógica complexa no controlador
+- https://martinfowler.com/eaaDev/PresentationModel.html
+  - Tópicos: 06
+  - Embasa: Modelo de apresentação: estado e comportamento da visão fora dos controles, relação com MVVM
+- https://martinfowler.com/eaaDev/SeparatedPresentation.html
+  - Tópicos: 06
+  - Embasa: Regra de dependência apresentação para domínio e teste da interface alternativa
+- https://martinfowler.com/bliki/HumbleObject.html
+  - Tópicos: 06
+  - Embasa: Objeto humilde: reduzir o código difícil de testar ao mínimo
+- https://learn.microsoft.com/id-id/archive/blogs/johngossman/introduction-to-modelviewviewmodel-pattern-for-building-wpf-apps
+  - Tópicos: 06
+  - Embasa: MVVM: três papéis, seleção no modelo de visão, conversores e comandos
+- https://staltz.com/unidirectional-user-interface-architectures.html
+  - Tópicos: 06
+  - Embasa: Taxonomia de arquiteturas unidirecionais, ciclo evento, ação, estado, saída, e MVI
+- https://www.kamilgrzybek.com/blog/posts/modular-monolith-primer
+  - Tópicos: 07
+  - Embasa: Definição de monolito modular, requisitos do módulo, interface pública como contrato
+- https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity
+  - Tópicos: 07
+  - Embasa: Componentização por negócio, violações de fronteira, medição, motivos para não usar serviços
+- https://microservices.io/post/architecture/2023/07/31/how-modular-can-your-monolith-go-part-1.html
+  - Tópicos: 07
+  - Embasa: Organização por domínio e não por camadas
+- https://microservices.io/post/architecture/2023/08/20/how-modular-can-your-monolith-go-part-2.html
+  - Tópicos: 07
+  - Embasa: API fina, acoplamento por entidades, ciclos
+- https://microservices.io/post/architecture/2023/09/12/how-modular-can-your-monolith-go-part-4-physical-design.html
+  - Tópicos: 07
+  - Embasa: Acoplamento em tempo de build, módulos de API, tempo de pipeline
+- https://microservices.io/post/architecture/2023/10/30/how-modular-can-your-monolith-go-part-5-domain-observers.html
+  - Tópicos: 07
+  - Embasa: Observador como inversão de dependência, evento x chamada direta
+- https://microservices.io/post/architecture/2023/11/13/how-modular-can-your-monolith-go-part-6-transactional-commands.html
+  - Tópicos: 07
+  - Embasa: Três estratégias de transação entre domínios, observadores dentro da transação
+- https://microservices.io/post/architecture/2024/05/13/how-modular-can-your-monolith-go-part-7-no-such-thing-as-a-modular-monolith.html
+  - Tópicos: 07
+  - Embasa: Desalinhamento de camadas com subdomínios e times
+- https://microservices.io/post/architecture/2024/09/09/modular-monolith-patterns-for-fast-flow.html
+  - Tópicos: 07
+  - Embasa: API de módulo de domínio e módulo de build da API
+- https://signalvnoise.com/the-majestic-monolith/
+  - Tópicos: 07
+  - Embasa: Posição minoritária: monolito integrado e custo da distribuição
+- https://dev.to/milanjovanovictech/modular-monolith-data-isolation-13jp
+  - Tópicos: 07
+  - Embasa: Níveis de isolamento de dados, regras de junção e chave estrangeira
+- https://dev.to/milanjovanovictech/internal-vs-public-apis-in-modular-monoliths-3b58
+  - Tópicos: 07
+  - Embasa: API pública por casos de uso, credencial por módulo, modelo de leitura
+- https://www.infoq.com/news/2020/05/monolith-decomposition-newman/
+  - Tópicos: 07
+  - Embasa: Visão de Newman: banco por módulo, ocultação de informação, microsserviços não como padrão
+- https://www.infoq.com/articles/monolith-defense-part-1
+  - Tópicos: 07
+  - Embasa: Vantagens e limites do monolito modular, quando considerar serviços
+- https://martinfowler.com/articles/microservices.html
+  - Tópicos: 08, 09, 10
+  - Embasa: Extremidades inteligentes e canais simples, nove características, governança e dados descentralizados, APIs mais grossas, disponibilidade composta, lições da SOA
+- https://martinfowler.com/bliki/ServiceOrientedAmbiguity.html
+  - Tópicos: 08
+  - Embasa: Ambiguidade do termo SOA e seus significados
+- https://www.infoq.com/presentations/webber-guerilla-soa
+  - Tópicos: 08
+  - Embasa: Crítica de Webber ao ESB e preferência por inteligência fora da rede
+- https://www.infoq.com/news/2008/06/soa-without-esb
+  - Tópicos: 08
+  - Embasa: Fowler e Webber: ESB grande demais, rede simples e extremidades inteligentes
+- https://learn.microsoft.com/en-us/archive/blogs/ukadc/design-soa-taxonomy-an-object-oriented-approach
+  - Tópicos: 08
+  - Embasa: Falta de organização de serviços como causa de fracasso de iniciativas SOA
+- https://dev.to/dorneanu/book-summary-building-microservices-2nd-edition-2bm0
+  - Tópicos: 08
+  - Embasa: Resumo de Building Microservices: banco compartilhado como acoplamento comum, microsserviços como tipo de SOA
+- https://martinfowler.com/bliki/MicroservicePrerequisites.html
+  - Tópicos: 09
+  - Embasa: Quatro pré-requisitos de adoção
+- https://martinfowler.com/bliki/MicroservicePremium.html
+  - Tópicos: 09, 10, 21
+  - Embasa: Prêmio de complexidade, quando se paga, monólito modularizado como padrão
+- https://samnewman.io/patterns/architectural/bff/
+  - Tópicos: 09
+  - Embasa: Back-end por tipo de cliente: propriedade, variantes, pitfalls
+- https://www.twilio.com/en-us/blog/developers/best-practices/goodbye-microservices/
+  - Tópicos: 09
+  - Embasa: Caso de retorno ao monolito: biblioteca compartilhada, testes frágeis, perdas aceitas
+- https://changelog.com/news/e9MA
+  - Tópicos: 09
+  - Embasa: Posição minoritária: monolitos como futuro, monolito distribuído
+- https://infoq.com/news/2023/05/prime-ec2-ecs-saves-costs
+  - Tópicos: 09
+  - Embasa: Caso de consolidação de etapas em um processo e ressalva sobre o rótulo monolito
+- https://www.innoq.com/en/blog/2016/11/the-perils-of-shared-code
+  - Tópicos: 09
+  - Embasa: Riscos e recomendações sobre código compartilhado
+- https://www.infoq.com/news/2015/01/microservices-sharing-code
+  - Tópicos: 09
+  - Embasa: Não compartilhar bibliotecas, esquemas ou bancos
+- https://michaelnygard.com/blog/2017/12/the-entity-service-antipattern/
+  - Tópicos: 10
+  - Embasa: Antipadrão do serviço de entidade: acoplamento operacional e semântico
+- https://www.michaelnygard.com/blog/2018/01/services-by-lifecycle/
+  - Tópicos: 10
+  - Embasa: Decomposição por responsabilidade e ciclo de vida do processo
+- https://dev.to/saeedhbi/three-signs-your-microservices-are-actually-a-distributed-monolith-177j
+  - Tópicos: 10
+  - Embasa: Sinais de monolito distribuído, propriedades de fronteira, fusão como correção
+- https://vfunction.com/blog/distributed-monolith-architecture/
+  - Tópicos: 10
+  - Embasa: Sintomas, causas, indicadores e caminhos de correção do monolito distribuído
+- https://martinfowler.com/bliki/IntegrationDatabase.html
+  - Tópicos: 11
+  - Embasa: Definição de banco de integração, custos de acoplamento
+- https://martinfowler.com/bliki/ReportingDatabase.html
+  - Tópicos: 11
+  - Embasa: Banco de relatórios separado, formas de alimentação e cautela com tempo real
+- https://martin.kleppmann.com/2015/03/04/turning-the-database-inside-out.html
+  - Tópicos: 11
+  - Embasa: Índices, caches e visões materializadas como dados derivados mantidos por um registro ordenado de mudanças
+- https://cnblogs.com/rongfengliang/p/10351171.html
+  - Tópicos: 12
+  - Embasa: Repost do artigo de Bernd Ruecker: coreografia entre serviços, orquestração dentro do serviço, estado do fluxo
+- https://martinfowler.com/articles/201701-event-driven.html
+  - Tópicos: 12, 14, 16
+  - Embasa: Quatro padrões (notificação, transferência de estado, event sourcing, CQRS); comando disfarçado de evento; perda de visibilidade do fluxo
+- https://camunda.com/blog/2019/09/developers-should-become-choreographers/
+  - Tópicos: 12
+  - Embasa: Arquitetura pinball, latência e disponibilidade pioram sem coordenação deliberada
+- https://www.ben-morris.com/orchestration-vs-choreography-for-microservice-workflows/
+  - Tópicos: 12
+  - Embasa: Risco do orquestrador deus, visibilidade e erro em cada estilo, orquestrar no contexto e coreografar entre sistemas
+- https://martinfowler.com/articles/break-monolith-into-microservices.html
+  - Tópicos: 13
+  - Embasa: Critérios do primeiro candidato, reaproveitar x reescrever, divisão vertical com dados, passos atômicos, armadilhas
+- https://www.martinfowler.com/articles/dont-start-monolith.html
+  - Tópicos: 13, 21
+  - Embasa: Posição minoritária de Tilkov: começar com partes independentes quando o domínio é conhecido
+- https://particular.net/blog/putting-your-events-on-a-diet
+  - Tópicos: 14
+  - Embasa: Posição minoritária: eventos grandes são cheiro de projeto
+- https://event-driven.io/en/internal_external_events/
+  - Tópicos: 14, 16
+  - Embasa: Eventos internos x externos, evento resumo, mapeamento com estado no ponto do fluxo
+- https://codeopinion.com/should-you-publish-domain-events-or-integration-events/
+  - Tópicos: 14
+  - Embasa: Critérios para publicar eventos de domínio externamente
+- https://codeopinion.com/beware-anti-patterns-in-event-driven-architecture/
+  - Tópicos: 14
+  - Embasa: Vazamento de internos, eventos CRUD, comandos x eventos, custo da ordem
+- https://cloudstreet-dev.github.io/Event-Driven-Architecture/ch09-anti-patterns.html
+  - Tópicos: 14
+  - Embasa: Catálogo de antipadrões: evento deus, sopa de eventos, serviços tagarelas, adoção por modismo
+- https://thirstyexplorer.substack.com/p/understanding-event-driven-architecture
+  - Tópicos: 14
+  - Embasa: Topologias broker e mediador: erro, observabilidade, tradeoffs, abordagem híbrida (fonte secundária)
+- https://docs.proteanhq.com/patterns/eventual-consistency-in-uis/
+  - Tópicos: 14
+  - Embasa: Padrões de interface para consistência eventual: estado pendente, atualização otimista, reconciliação
+- https://martinfowler.com/bliki/CQRS.html
+  - Tópicos: 15
+  - Embasa: Definição, variantes, risco de complexidade, contexto delimitado
+- https://martinfowler.com/bliki/CommandQuerySeparation.html
+  - Tópicos: 15
+  - Embasa: Definição de Meyer do CQS, exceção da pilha
+- https://www.udidahan.com/2009/12/09/clarified-cqrs/
+  - Tópicos: 15
+  - Embasa: Colaboração e desatualização, comandos x entrada de dados, validação, rejeição
+- https://www.udidahan.com/2011/04/22/when-to-avoid-cqrs/
+  - Tópicos: 15
+  - Embasa: Quando evitar, domínios não colaborativos, argumento de escalabilidade, adoção em excesso
+- https://event-driven.io/en/cqrs_facts_and_myths_explained/
+  - Tópicos: 15
+  - Embasa: Níveis de separação, CQRS sem event sourcing, sem mensageria e sem dois bancos
+- https://event-driven.io/en/projections_and_read_models_in_event_driven_architecture
+  - Tópicos: 15
+  - Embasa: Projeções síncronas e assíncronas, idempotência, ordem, ponto de controle, atraso
+- https://event-driven.io/en/rebuilding_event_driven_read_models
+  - Tópicos: 15, 16
+  - Embasa: Reconstrução no lugar e lado a lado, checkpoints, versionamento, bloqueio de trabalhadores
+- https://martinfowler.com/eaaDev/EventSourcing.html
+  - Tópicos: 16
+  - Embasa: Definição, log como registro, reversão por diferença, efeitos externos em replay, bitemporal
+- https://thinkbeforecoding.com/post/2021/12/17/functional-event-sourcing-decider
+  - Tópicos: 16
+  - Embasa: Padrão decider (decide, evolve, estado inicial), versão esperada, snapshots versionados
+- https://martin.kleppmann.com/2015/01/29/stream-processing-event-sourcing-reactive-cep.html
+  - Tópicos: 16
+  - Embasa: Eventos imutáveis como forma de escrita, estado derivado, leitura como cache do log
+- https://event-driven.io/en/optimistic_concurrency_for_pessimistic_times/
+  - Tópicos: 16
+  - Embasa: Versão esperada, rejeição em conflito, premissa de conflito raro
+- https://event-driven.io/en/how_to_do_snapshots_in_marten/
+  - Tópicos: 16
+  - Embasa: Snapshot como otimização, custo na escrita, alternativas
+- https://kurrentdb.kurrent.io/blog/how-to-model-event-sourced-systems-efficiently/
+  - Tópicos: 16
+  - Embasa: Fluxos curtos, modelagem temporal, fechamento de período, unicidade, arquivamento
+- https://event-driven.io/en/event_streaming_is_not_event_sourcing/
+  - Tópicos: 16
+  - Embasa: Armazém de eventos x broker, ausência de concorrência otimista em broker
+- https://event-driven.io/en/simple_events_versioning_patterns/
+  - Tópicos: 16
+  - Embasa: Padrões de versionamento: campo opcional, padrão, renomeação, upcasting, downcasting, migração
+- https://event-driven.io/en/gdpr_in_event_driven_architecture/
+  - Tópicos: 16
+  - Embasa: Fragmentação criptográfica, separação de dados pessoais, anonimização, retenção obrigatória
+- https://thirstyexplorer.substack.com/p/understanding-pipeline-architecture
+  - Tópicos: 17
+  - Embasa: Resumo secundário do capítulo de Richards e Ford: tipos de filtro e avaliação qualitativa
+- https://romerogabriel.github.io/mastering-software-architecture/arch_styles/pipeline_arch
+  - Tópicos: 17
+  - Embasa: Resumo secundário: quatro tipos de filtro, exemplo de telemetria, dutos ponto a ponto
+- https://martinfowler.com/eaaCatalog/plugin.html
+  - Tópicos: 18
+  - Embasa: Ligação de implementações por configuração, evitar condicionais por ambiente
+- https://martinfowler.com/articles/serverless.html
+  - Tópicos: 19
+  - Embasa: Definição (BaaS e FaaS), estado externo, duração, partida a frio, concorrência, cobrança, testes, dependência do provedor
+- https://blog.acolyer.org/2015/02/17/generative-communication-in-linda/
+  - Tópicos: 20
+  - Embasa: Primitivas do espaço de tuplas, casamento por conteúdo, desacoplamento no espaço e no tempo
+- https://codinginterviewsmadesimple.substack.com/p/understanding-space-based-architecture
+  - Tópicos: 20
+  - Embasa: Componentes do estilo, vantagens e desvantagens, domínios de uso
+- https://martinfowler.com/bliki/SacrificialArchitecture.html
+  - Tópicos: 21
+  - Embasa: Arquitetura sacrificial, manter modularidade, substituir por partes
+- https://boringtechnology.club/
+  - Tópicos: 21
+  - Embasa: Capacidade limitada de inovação, custo contínuo de tecnologia nova
+- https://architectelevator.com/gregors-law
+  - Tópicos: 21
+  - Embasa: Complexidade como punição por indecisão e custo de manter opções abertas
+- https://www.thoughtworks.com/insights/blog/microservices/modular-monolith-better-way-build-software
+  - Tópicos: 21
+  - Embasa: Quando escolher monolito modular e sinais para evoluir a microsserviços
+
+## Sites e guias
+
+- https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing
+  - Tópicos: 01
+  - Embasa: Oito falácias e a nona
+- https://connascence.io/
+  - Tópicos: 01, 10
+  - Embasa: Dimensões da conascência (força, grau, localidade) e tipos
+- https://connascence.io/name.html
+  - Tópicos: 01
+  - Embasa: Conascência de nome
+- https://connascence.io/meaning.html
+  - Tópicos: 01
+  - Embasa: Conascência de significado
+- https://connascence.io/timing.html
+  - Tópicos: 01
+  - Embasa: Conascência de tempo
+- https://connascence.io/value.html
+  - Tópicos: 01
+  - Embasa: Conascência de valor
+- https://en.wikipedia.org/wiki/Architectural_pattern
+  - Tópicos: 01
+  - Embasa: Padrão arquitetural x estilo x padrão de projeto
+- https://en.wikipedia.org/wiki/Pattern-Oriented_Software_Architecture
+  - Tópicos: 01
+  - Embasa: Três níveis de padrões do POSA vol. 1
+- https://www.developertoarchitect.com/
+  - Tópicos: 01
+  - Embasa: Página inicial aberta; sem conteúdo específico sobre o tópico
+- https://learn.microsoft.com/en-us/previous-versions/msp-n-p/ff650258(v=pandp.10)
+  - Tópicos: 02
+  - Embasa: Camadas estritas e relaxadas, comunicação para cima por eventos, fachada de camada, benefícios e passivos
+- https://www.ida.liu.se/~TDDC88/openup/core.tech.common.extend_supp/guidances/guidelines/layering_F169CF07.html
+  - Tópicos: 02
+  - Embasa: Número de camadas, agrupar por causa de mudança, relaxada sem cadeia de repasse
+- https://the-evise.github.io/fundamentals-of-software-architecture/chapter-10-layered-architecture-style.html
+  - Tópicos: 02
+  - Embasa: Guia de estudo do cap. 10 de Fundamentals: partição técnica, camadas abertas e fechadas, sumidouro, 80/20
+- https://romerogabriel.github.io/mastering-software-architecture/arch_styles/layered_arch
+  - Tópicos: 02
+  - Embasa: Camadas abertas para utilitários, diretriz 80/20, prós, contras e quando usar
+- https://alistair.cockburn.us/hexagonal-architecture/
+  - Tópicos: 03
+  - Embasa: Cockburn: definição de porta e adaptador, lados primário e secundário, número e nomeação das portas, testes com dublês
+- https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/hexagonal-architecture.html
+  - Tópicos: 03
+  - Embasa: Intenção, aplicabilidade, custo de manutenção e latência, relação com DDD
+- https://www.destroyallsoftware.com/talks/boundaries
+  - Tópicos: 04
+  - Embasa: Valores simples como fronteira, testes isolados
+- https://www.destroyallsoftware.com/screencasts/catalog/functional-core-imperative-shell
+  - Tópicos: 04
+  - Embasa: Apenas o nome e a existência do padrão (corpo inacessível)
+- https://martinfowler.com/eaaCatalog/modelViewController.html
+  - Tópicos: 06
+  - Embasa: Catálogo PEAA: Model View Controller, origem do padrão
+- https://martinfowler.com/eaaCatalog/pageController.html
+  - Tópicos: 06
+  - Embasa: Catálogo PEAA: Page Controller
+- https://martinfowler.com/eaaCatalog/frontController.html
+  - Tópicos: 06
+  - Embasa: Catálogo PEAA: Front Controller, ponto único de entrada
+- https://martinfowler.com/eaaCatalog/templateView.html
+  - Tópicos: 06
+  - Embasa: Catálogo PEAA: Template View
+- https://martinfowler.com/eaaCatalog/applicationController.html
+  - Tópicos: 06
+  - Embasa: Catálogo PEAA: Application Controller, navegação e fluxo de telas
+- https://facebookarchive.github.io/flux/docs/in-depth-overview
+  - Tópicos: 06
+  - Embasa: Flux: origem no problema de cascata de atualizações, despachante, armazéns, fluxo unidirecional
+- https://redux.js.org/understanding/thinking-in-redux/three-principles
+  - Tópicos: 06
+  - Embasa: Fonte única de verdade, estado somente leitura, redutores puros, rastreabilidade e repetição
+- https://guide.elm-lang.org/architecture/
+  - Tópicos: 06
+  - Embasa: Elm Architecture: modelo, visão e atualização por mensagens
+- https://developer.android.com/topic/architecture/ui-layer
+  - Tópicos: 06
+  - Embasa: Guia de camada de interface: estado de tela imutável e único, estado desce e eventos sobem, navegação
+- https://github.com/kgrzybek/modular-monolith-with-ddd
+  - Tópicos: 07
+  - Embasa: Posição minoritária: eventos em memória, esquema por módulo, sem transação entre módulos, testes de arquitetura
+- https://the-evise.github.io/fundamentals-of-software-architecture/chapter-14-service-based-architecture-style.html
+  - Tópicos: 08
+  - Embasa: Notas sobre o estilo baseado em serviços: topologia, banco, bibliotecas, governança
+- https://derekw.vercel.app/posts/architecture-service-based
+  - Tópicos: 08
+  - Embasa: Variantes de topologia do estilo baseado em serviços
+- https://romerogabriel.github.io/mastering-software-architecture/arch_styles/orchestration_arch
+  - Tópicos: 08
+  - Embasa: SOA orientada a orquestração: ESB como gargalo, problema de reuso e acoplamento
+- https://en.wikipedia.org/wiki/Service-orientation_design_principles
+  - Tópicos: 08
+  - Embasa: Lista dos oito princípios de orientação a serviços de Erl
+- https://microservices.io/patterns/microservices.html
+  - Tópicos: 09
+  - Embasa: Definição, forças e consequências do estilo
+- https://microservices.io/patterns/monolithic.html
+  - Tópicos: 09
+  - Embasa: Contraste com o monolito e mitigações
+- https://microservices.io/post/architecture/2023/03/28/microservice-architecture-essentials-loose-coupling.html
+  - Tópicos: 09
+  - Embasa: Acoplamento de execução e de projeto
+- https://microservices.io/post/architecture/2025/02/18/wrong-reasons-to-adopt-microservices.html
+  - Tópicos: 09
+  - Embasa: Motivos errados de adoção
+- https://microservices.io/patterns/microservice-chassis.html
+  - Tópicos: 09
+  - Embasa: Chassi e modelo de serviço
+- https://microservices.io/patterns/ui/server-side-page-fragment-composition.html
+  - Tópicos: 09
+  - Embasa: Composição de interface no servidor
+- https://microservices.io/patterns/ui/client-side-ui-composition.html
+  - Tópicos: 09
+  - Embasa: Composição de interface no cliente
+- https://microservices.io/patterns/index.html
+  - Tópicos: 09
+  - Embasa: Catálogo de padrões
+- https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/microservices
+  - Tópicos: 09, 21
+  - Embasa: Componentes, benefícios, desafios, boas práticas e antipadrões do estilo
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/sidecar
+  - Tópicos: 09
+  - Embasa: Carro lateral e quando não usar
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/backends-for-frontends
+  - Tópicos: 09
+  - Embasa: BFF: considerações e quando usar
+- https://microservices.io/patterns/decomposition/decompose-by-business-capability.html
+  - Tópicos: 10
+  - Embasa: Decomposição por capacidade de negócio e forças associadas
+- https://microservices.io/patterns/data/database-per-service.html
+  - Tópicos: 11
+  - Embasa: Tabelas, esquema ou servidor por serviço, credenciais separadas como barreira
+- https://microservices.io/patterns/data/shared-database.html
+  - Tópicos: 11
+  - Embasa: Benefícios do banco compartilhado e acoplamento em desenvolvimento e execução
+- https://microservices.io/patterns/data/api-composition.html
+  - Tópicos: 11
+  - Embasa: Composição de consulta em memória e sua ineficiência com grandes volumes
+- https://microservices.io/patterns/data/cqrs.html
+  - Tópicos: 11
+  - Embasa: Visão materializada alimentada por eventos e atraso de réplica
+- https://learn.microsoft.com/en-us/dotnet/architecture/microservices/architect-microservice-container-applications/data-sovereignty-per-microservice
+  - Tópicos: 11
+  - Embasa: Dono dos dados por serviço, contexto delimitado, consistência eventual em vez de integridade distribuída
+- https://docs.aws.amazon.com/prescriptive-guidance/latest/modernization-data-persistence/shared-database.html
+  - Tópicos: 11
+  - Embasa: Condições em que o banco compartilhado é aceitável, tabelas quentes, mudanças retrocompatíveis
+- https://microservices.io/patterns/communication-style/messaging.html
+  - Tópicos: 12
+  - Embasa: Acoplamento síncrono em tempo de execução, estilos de interação por mensagem
+- https://microservices.io/patterns/data/saga.html
+  - Tópicos: 12
+  - Embasa: Coordenação por coreografia e por orquestração
+- https://www.infoq.com/presentations/moving-request-reply
+  - Tópicos: 12
+  - Embasa: Acoplamento temporal, disponibilidade e latência de cadeias síncronas, comando x evento por intenção
+- https://software-architecture-guild.com/guide/architecture/boundaries/managing-distributed-workflows/
+  - Tópicos: 12
+  - Embasa: Comparação por dimensão, front controller, coreografia sem estado, critérios de escolha
+- https://study-notes-dge.pages.dev/system-design/software-architecture---the-hard-parts/chapters/ch04-architectural-decomposition
+  - Tópicos: 13
+  - Embasa: Resenha secundária do cap. 4 do Hard Parts: métricas, decomponibilidade, componentes x bifurcação tática
+- https://study-notes-dge.pages.dev/system-design/software-architecture---the-hard-parts/chapters/ch05-component-decomposition-patterns
+  - Tópicos: 13
+  - Embasa: Resenha secundária do cap. 5 do Hard Parts: seis padrões de decomposição por componentes
+- https://study-notes-dge.pages.dev/system-design/software-architecture---the-hard-parts/chapters/ch06-pulling-apart-operational-data
+  - Tópicos: 13
+  - Embasa: Resenha secundária do cap. 6 do Hard Parts: processo de cinco passos para dividir dados
+- https://microservices.io/refactoring/index.html
+  - Tópicos: 13
+  - Embasa: Duas estratégias de refatoração: nova funcionalidade como serviço e extração incremental
+- https://microservices.io/refactoring/extract-service-delivery-service-step-2.html
+  - Tópicos: 13
+  - Embasa: Divisão do banco na extração, sincronização temporária bidirecional e suas lacunas
+- https://docs.aws.amazon.com/prescriptive-guidance/latest/database-decomposition/joins.html
+  - Tópicos: 13
+  - Embasa: Alternativas a junções: desnormalização, referência por chave, modelo de leitura, eventos
+- https://www.thoughtworks.com/en-au/radar/techniques/tactical-forking
+  - Tópicos: 13
+  - Embasa: Bifurcação tática como alternativa à modularização prévia
+- https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/event-driven
+  - Tópicos: 14, 19
+  - Embasa: Topologias broker e mediador, benefícios e desafios, payload completo x só chaves, erro, observabilidade; consequências do desenho por eventos
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs
+  - Tópicos: 15
+  - Embasa: Modelos separados no mesmo armazenamento e em distintos, comandos como tarefas, saída transacional
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing
+  - Tópicos: 16
+  - Embasa: Concorrência otimista, snapshots, versionamento, upcasting, idempotência, dados pessoais, quando usar
+- https://microservices.io/patterns/data/event-sourcing.html
+  - Tópicos: 16
+  - Embasa: Benefícios e custos do padrão (página de catálogo)
+- https://eventmodeling.org/posts/what-is-event-modeling/
+  - Tópicos: 16
+  - Embasa: Linha do tempo de fatos, comandos, visões e padrões de tradução
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/pipes-and-filters
+  - Tópicos: 17
+  - Embasa: Contrato do filtro, composição, vazão, contrapressão, ordem, idempotência, erro, quarentena, compensação
+- https://learn.microsoft.com/en-us/aspnet/core/fundamentals/middleware/
+  - Tópicos: 17
+  - Embasa: Cadeia de interceptadores: lógica antes e depois do próximo, curto-circuito, tratamento de exceção no início
+- https://john.cs.olemiss.edu/~hcc/docs/Patterns/Pipes/Pipes.html
+  - Tópicos: 17
+  - Embasa: Notas de curso que seguem POSA1: contexto, problema, forças, solução, filtros ativos e passivos
+- https://aosabook.org/en/index.html
+  - Tópicos: 18
+  - Embasa: Índice de projetos reais com arquitetura de extensão
+- https://docs.aws.amazon.com/wellarchitected/latest/serverless-applications-lens/general-design-principles.html
+  - Tópicos: 19
+  - Embasa: Princípios de projeto: funções curtas, concorrência, nada compartilhado, máquina de estados, eventos, idempotência
+- https://romerogabriel.github.io/mastering-software-architecture/arch_styles/space_based_arch
+  - Tópicos: 20
+  - Embasa: Resumo do capítulo de Richards e Ford: componentes, bomba, escritor e leitor de dados, fórmula de colisão, armadilhas
+- https://www.reactivemanifesto.org/
+  - Tópicos: 20
+  - Embasa: Princípios responsivo, resiliente, elástico e orientado a mensagens
+- https://en.wikipedia.org/wiki/Tuple_space
+  - Tópicos: 20
+  - Embasa: Definição de espaço de tuplas, memória associativa
+- https://en.wikipedia.org/wiki/Space-based_architecture
+  - Tópicos: 20
+  - Embasa: Definição do estilo, unidade de escala, middleware virtualizado
+- https://en.wikipedia.org/wiki/Actor_model
+  - Tópicos: 20
+  - Embasa: Definição de ator, ausência de estado global
+- https://ignite.apache.org/docs/ignite2/latest/data-modeling/data-partitioning
+  - Tópicos: 20
+  - Embasa: Modo particionado x replicado, cópias de reserva, promoção de backup
+- https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/
+  - Tópicos: 21
+  - Embasa: Estilo como restrições, tabela de estilos por domínio, escolha por atributos priorizados
+- https://www.thoughtworks.com/insights/podcasts/technology-podcasts/three-new-fallacies-distributed-computing
+  - Tópicos: 21
+  - Embasa: 2ª edição de Fundamentals: escolha por características, monolito modular como etapa ou destino
