@@ -39,10 +39,10 @@ relacionados: [banco-de-dados/08-armazenamento-interno-e-motores, banco-de-dados
 |---|---|---|---|
 | Árvore ordenada | folhas ordenadas e encadeadas | igualdade, intervalo, ordenação, prefixo de texto | padrão; sufixo (`%x`) não usa |
 | Hash | tabela de dispersão da chave | só igualdade | sem intervalo nem ordenação; benefício sobre a árvore costuma ser pequeno |
-| Invertido (GIN) | chave de elemento → lista de linhas | pertinência em arrays, documentos semi-estruturados, termos de texto | escrita cara (muitas entradas por linha); não permite leitura só pelo índice |
-| Generalizado/espacial (GiST, árvores espaciais) | infraestrutura para hierarquias de regiões | geometria, intervalos, sobreposição, vizinho mais próximo | operadores dependem da classe de operadores |
-| Particionado por espaço (SP-GiST) | árvores não balanceadas (quadtree, k-d, trie) | pontos, prefixos | nicho |
-| Faixa de blocos (BRIN) | resumo (mín/máx) por grupo de páginas físicas | tabelas enormes cuja coluna correlaciona com a ordem física (datas em tabela de inserção cronológica) | com perdas; inútil com valores espalhados; minúsculo |
+| Invertido | chave de elemento → lista de linhas | pertinência em arrays, documentos semi-estruturados, termos de texto | escrita cara (muitas entradas por linha); não permite leitura só pelo índice |
+| Generalizado/espacial (árvores espaciais) | infraestrutura para hierarquias de regiões | geometria, intervalos, sobreposição, vizinho mais próximo | operadores dependem da classe de operadores |
+| Particionado por espaço | árvores não balanceadas (quadtree, k-d, trie) | pontos, prefixos | nicho |
+| Faixa de blocos (resumo por bloco) | resumo (mín/máx) por grupo de páginas físicas | tabelas enormes cuja coluna correlaciona com a ordem física (datas em tabela de inserção cronológica) | com perdas; inútil com valores espalhados; minúsculo |
 | Bitmap | um mapa de bits por valor distinto | colunas de baixa cardinalidade em cargas analíticas leitura-pesada | escrita concorrente cara; existe em poucas engines. Ver [21-oltp-olap-e-armazenamento-colunar](./21-oltp-olap-e-armazenamento-colunar.md) |
 
 **Combinação de índices.** Alguns otimizadores varrem vários índices de uma coluna, montam mapas de bits de linhas e os combinam com E/OU antes de ler a tabela. Perdem a ordem (força ordenação extra) e cada varredura soma custo; um composto bem escolhido costuma vencer para o padrão conjunto.
@@ -83,7 +83,7 @@ relacionados: [banco-de-dados/08-armazenamento-interno-e-motores, banco-de-dados
 | Predicado aplica função à coluna (minúsculas, data truncada) | Reescrever o predicado para coluna nua, ou índice por expressão idêntica | Coluna materializada com a expressão indexada |
 | Coluna de texto precisa de busca por prefixo | Índice ordenado com a classe/collation adequada | Sufixo ou "contém": índice invertido de trigramas ou motor de busca ([componentes-comuns-de-produto](../componentes-comuns-de-produto/)) |
 | Arrays, tags ou campos semi-estruturados com pergunta de pertinência | Índice invertido na coluna inteira; ou índice invertido na chave extraída, se só uma chave é consultada | Chave extraída consultada por igualdade ou intervalo: índice ordenado na expressão ou coluna gerada |
-| Dados geométricos, intervalos com sobreposição, vizinho mais próximo | Índice generalizado/espacial | Só intervalos de data/número em tabela correlacionada: BRIN ou ordenado |
+| Dados geométricos, intervalos com sobreposição, vizinho mais próximo | Índice generalizado/espacial | Só intervalos de data/número em tabela correlacionada: faixa de blocos ou ordenado |
 | Tabela enorme, append-only, consultas por faixa em coluna que cresce com a inserção | Índice por faixa de blocos | Valores sem correlação com a ordem física: árvore ordenada |
 | Coluna de baixa cardinalidade em carga analítica de leitura | Armazenamento colunar ou bitmap onde existir | Em carga transacional, evite bitmap pela contenção de escrita |
 | Carga em massa grande | Carregar e criar o índice depois | Se a tabela já serve tráfego, medir o custo e usar criação sem bloqueio |

@@ -1,45 +1,605 @@
 {
   "assuntos": [
-    {"n": 1, "slug": "planejamento-e-requisitos", "escopo": ["atributos de qualidade e requisitos não funcionais", "análise de trade-offs", "DDD estratégico: bounded contexts, linguagem ubíqua, context mapping", "MVP (minimum viable product) e arquitetura mínima viável", "roadmap incremental"], "topicos_obrigatorios": ["event storming", "critérios de aceite e BDD", "estimativa"], "nao_cobre": ["estilos arquiteturais (2)", "processo ágil e UX research (27)"]},
-    {"n": 2, "slug": "arquitetura-e-estilos", "escopo": ["camadas", "hexagonal (ports & adapters)", "clean e onion", "padrões de apresentação MVC, MVP (Model-View-Presenter) e MVVM", "monolito modular × microsserviços", "event-driven", "CQRS"], "topicos_obrigatorios": ["event sourcing"], "nao_cobre": ["padrões de código (3)", "ADRs e C4 (18)"]},
-    {"n": 3, "slug": "design-de-codigo", "escopo": ["SOLID", "clean code", "design patterns GoF", "coesão e acoplamento", "DDD tático: entidades, value objects, agregados, serviços de domínio", "refatoração e code smells"], "topicos_obrigatorios": [], "nao_cobre": ["tratamento de erros (16)", "débito técnico (18)"]},
-    {"n": 4, "slug": "banco-de-dados", "escopo": ["modelagem conceitual, lógica e física", "normalização e desnormalização consciente", "chaves e integridade referencial", "índices", "otimização de consultas", "migrations de schema", "particionamento", "sharding", "replicação e réplicas de leitura", "escolha do modelo de dados (relacional, documento, chave-valor, colunar, grafo)", "OLTP × OLAP"], "topicos_obrigatorios": ["níveis de isolamento e transações", "CDC (change data capture)"], "nao_cobre": ["consistência distribuída entre serviços, saga e outbox (7)", "retenção, arquivamento e anonimização (17)", "cache de aplicação (5)", "expand/contract coordenado com deploy (13)", "concorrência na aplicação (15)"]},
-    {"n": 5, "slug": "escalabilidade-e-performance", "escopo": ["escala vertical e horizontal", "serviços stateless", "cache: camadas, invalidação, stampede", "balanceamento de carga", "CDN", "capacity planning (técnica)", "profiling", "orçamento de latência"], "topicos_obrigatorios": [], "nao_cobre": ["filas (8)", "custo de capacidade (20)"]},
-    {"n": 6, "slug": "resiliencia-e-tolerancia-a-falhas", "escopo": ["timeouts", "retry com backoff e jitter", "circuit breaker", "bulkhead", "idempotência (conceito)", "degradação graciosa", "failover e redundância", "chaos engineering", "recuperação de desastre, RTO e RPO", "rate limiting como proteção"], "topicos_obrigatorios": ["load shedding"], "nao_cobre": ["transações distribuídas (7)", "idempotency keys HTTP (9)", "deduplicação no consumidor (8)"]},
-    {"n": 7, "slug": "sistemas-distribuidos-e-consistencia", "escopo": ["CAP e PACELC", "modelos de consistência e consistência eventual", "saga", "outbox", "ordenação", "relógios lógicos e físicos", "consenso", "a ilusão do exactly-once"], "topicos_obrigatorios": ["sincronização offline, CRDTs e resolução de conflitos", "métodos formais para protocolos distribuídos (TLA+ como exemplo, uso pragmático)"], "nao_cobre": ["brokers e filas (8)", "replicação de banco (4)"]},
-    {"n": 8, "slug": "mensageria-e-processamento-assincrono", "escopo": ["filas × streams", "semânticas de entrega e at-least-once", "dead letter queue", "back-pressure", "jobs em background", "agendamento", "consumidores idempotentes e deduplicação"], "topicos_obrigatorios": ["workflows de longa duração e execução durável", "ETL e pipelines de dados"], "nao_cobre": ["saga e outbox (7)"]},
-    {"n": 9, "slug": "apis-e-contratos", "escopo": ["estilos de API: recurso, RPC, eventos", "versionamento", "paginação", "formato de erro", "idempotency keys", "compatibilidade retroativa e evolução de schema", "contract testing", "rate limiting como contrato"], "topicos_obrigatorios": ["webhooks de saída", "rate limiting e quotas por cliente", "deprecação e sunset", "design de SDK e CLI"], "nao_cobre": ["autenticação (10)", "integração com legado e terceiros (25)"]},
-    {"n": 10, "slug": "seguranca-por-design", "escopo": ["threat modeling", "autenticação e autorização", "menor privilégio", "gestão de segredos", "criptografia", "supply chain", "privacidade by design e LGPD", "trilha de auditoria de segurança", "validação como defesa contra ataque"], "topicos_obrigatorios": ["autorização fina: RBAC, ABAC e ReBAC", "OWASP Top 10", "sessões", "abuso e fraude", "segurança de uploads", "frameworks de conformidade"], "nao_cobre": ["retenção e direitos do titular (17)", "validação de forma e semântica (16)"]},
-    {"n": 11, "slug": "testes-e-qualidade", "escopo": ["estratégia de testes: pirâmide e troféu", "TDD", "testabilidade", "testes de contrato", "testes de propriedade", "testes de mutação", "testes de carga"], "topicos_obrigatorios": ["code review", "dados de teste", "testes flaky", "testes em produção"], "nao_cobre": ["chaos engineering (6)"]},
-    {"n": 12, "slug": "observabilidade-e-operacao", "escopo": ["logs estruturados", "métricas", "tracing distribuído", "SLI, SLO e error budget", "alertas", "runbooks", "postmortem"], "topicos_obrigatorios": ["gestão de incidentes: papéis, severidade, comunicação", "on-call", "toil", "debugging em produção"], "nao_cobre": ["deploy (13)"]},
-    {"n": 13, "slug": "entrega-continua", "escopo": ["CI/CD", "trunk-based development", "feature flags", "deploy blue/green e canary", "migrations sem downtime: expand/contract coordenado com deploy"], "topicos_obrigatorios": ["rollback", "versionamento de artefatos", "descomissionamento de sistemas"], "nao_cobre": ["IaC e ambientes (26)", "débito técnico (18)", "refatoração (3)"]},
-    {"n": 14, "slug": "tempo-dinheiro-e-identificadores", "escopo": ["fusos horários e datas", "precisão decimal", "moeda e arredondamento", "estratégias de ID: sequencial, aleatório, ordenável", "formatação por locale"], "topicos_obrigatorios": [], "nao_cobre": ["i18n de texto, plural e RTL (19)"]},
-    {"n": 15, "slug": "concorrencia-e-estado", "escopo": ["race conditions", "locking otimista e pessimista na aplicação", "máquinas de estado explícitas e transições válidas", "idempotência local"], "topicos_obrigatorios": [], "nao_cobre": ["níveis de isolamento de banco (4)"]},
-    {"n": 16, "slug": "erros-e-validacao", "escopo": ["taxonomia de erros", "fail fast", "validação nas fronteiras (forma e semântica)", "exceções × tipos resultado", "mensagens de erro que não vazam dados"], "topicos_obrigatorios": [], "nao_cobre": ["validação como defesa contra ataque (10)"]},
-    {"n": 17, "slug": "ciclo-de-vida-dos-dados", "escopo": ["retenção", "arquivamento", "auditoria de dados", "soft delete × hard delete", "backup com restore testado", "anonimização e pseudonimização", "direitos do titular"], "topicos_obrigatorios": [], "nao_cobre": ["trilha de auditoria de segurança (10)", "recuperação de desastre (6)"]},
-    {"n": 18, "slug": "decisoes-e-documentacao", "escopo": ["ADRs", "modelo C4", "fitness functions", "arquitetura evolutiva", "débito técnico", "critérios de escolha de dependências"], "topicos_obrigatorios": [], "nao_cobre": ["refatoração (3)"]},
-    {"n": 19, "slug": "arquitetura-de-clientes", "escopo": ["componentização", "gerência de estado no cliente", "performance web e mobile", "acessibilidade", "i18n de texto: plural e RTL", "fronteira com o back-end"], "topicos_obrigatorios": [], "nao_cobre": ["sincronização offline (7)"]},
-    {"n": 20, "slug": "custo-e-eficiencia", "escopo": ["custo como requisito de arquitetura", "dimensionamento do ponto de vista do custo", "trade-off custo × desempenho", "desperdício"], "topicos_obrigatorios": ["sustentabilidade e carbono"], "nao_cobre": ["capacity planning técnico (5)", "custo por token de IA (24)"]},
-    {"n": 21, "slug": "sociotecnico", "escopo": ["Lei de Conway", "Team Topologies", "ownership e fronteiras de times"], "topicos_obrigatorios": ["experiência do desenvolvedor: feedback rápido, ambiente local, onboarding", "ética de software: impacto, viés, dark patterns, responsabilidade profissional"], "nao_cobre": ["IA responsável (24)"]},
-    {"n": 22, "slug": "multi-tenancy", "escopo": ["modelos de isolamento: banco, schema, linha", "noisy neighbor", "dados por tenant"], "topicos_obrigatorios": ["quotas por tenant"], "nao_cobre": ["rate limiting de API (9)"]},
-    {"n": 23, "slug": "componentes-comuns-de-produto", "escopo": ["busca e indexação de texto", "arquivos e blobs: upload direto, varredura, ciclo de vida", "notificações e e-mail: entregabilidade, preferências, fan-out", "importação e exportação em lote", "relatórios", "eventos de analytics de produto"], "topicos_obrigatorios": [], "nao_cobre": ["segurança de uploads (10)", "filas (8)"]},
-    {"n": 24, "slug": "ia-como-componente", "escopo": ["não determinismo", "evals", "RAG", "guardrails e prompt injection", "fallback", "custo por token", "IA responsável"], "topicos_obrigatorios": [], "nao_cobre": []},
-    {"n": 25, "slug": "integracao-e-legado", "escopo": ["padrões de integração empresarial (EIP)", "camada anticorrupção", "strangler fig", "APIs de terceiros: sandbox, indisponibilidade, reconciliação", "integração por arquivo e batch"], "topicos_obrigatorios": [], "nao_cobre": ["design das próprias APIs (9)", "ETL (8)"]},
-    {"n": 26, "slug": "infraestrutura-e-runtime", "escopo": ["12-factor", "infraestrutura imutável e IaC", "ambientes e paridade", "configuração em runtime", "rede: DNS, TLS, proxies, service discovery", "segmentação de rede"], "topicos_obrigatorios": [], "nao_cobre": ["gestão de segredos (10)", "pipeline de deploy (13)"]},
-    {"n": 27, "slug": "produto-ux-e-processo", "escopo": ["descoberta de produto e UX research", "processo ágil: fluxo, cadência, definição de pronto", "métricas de produto ligadas a decisões técnicas"], "topicos_obrigatorios": [], "nao_cobre": ["requisitos e critérios de aceite (1)"]},
-    {"n": 28, "slug": "dominios-especializados", "escopo": ["sistemas de tempo real: soft/hard, determinismo, latência de cauda", "embarcados e IoT: recursos limitados, atualização OTA, conectividade intermitente", "jogos e simulação: game loop, sincronização de estado em rede, ECS"], "topicos_obrigatorios": [], "nao_cobre": []}
+    {
+      "n": 1,
+      "slug": "planejamento-e-requisitos",
+      "escopo": [
+        "atributos de qualidade e requisitos não funcionais",
+        "análise de trade-offs",
+        "DDD estratégico: bounded contexts, linguagem ubíqua, context mapping",
+        "MVP (minimum viable product) e arquitetura mínima viável",
+        "roadmap incremental"
+      ],
+      "topicos_obrigatorios": [
+        "event storming",
+        "critérios de aceite e BDD",
+        "estimativa"
+      ],
+      "nao_cobre": [
+        "estilos arquiteturais (2)",
+        "processo ágil e UX research (27)"
+      ]
+    },
+    {
+      "n": 2,
+      "slug": "arquitetura-e-estilos",
+      "escopo": [
+        "camadas",
+        "hexagonal (ports & adapters)",
+        "clean e onion",
+        "padrões de apresentação MVC, MVP (Model-View-Presenter) e MVVM",
+        "monolito modular × microsserviços",
+        "event-driven",
+        "CQRS"
+      ],
+      "topicos_obrigatorios": [
+        "event sourcing"
+      ],
+      "nao_cobre": [
+        "padrões de código (3)",
+        "ADRs e C4 (18)"
+      ]
+    },
+    {
+      "n": 3,
+      "slug": "design-de-codigo",
+      "escopo": [
+        "SOLID",
+        "clean code",
+        "design patterns GoF",
+        "coesão e acoplamento",
+        "DDD tático: entidades, value objects, agregados, serviços de domínio",
+        "refatoração e code smells",
+        "padrão Repository e acesso a dados no código de domínio"
+      ],
+      "topicos_obrigatorios": [],
+      "nao_cobre": [
+        "tratamento de erros (16)",
+        "débito técnico (18)"
+      ]
+    },
+    {
+      "n": 4,
+      "slug": "banco-de-dados",
+      "escopo": [
+        "modelagem conceitual, lógica e física",
+        "normalização e desnormalização consciente",
+        "chaves e integridade referencial",
+        "índices",
+        "otimização de consultas",
+        "migrations de schema",
+        "particionamento",
+        "sharding",
+        "replicação e réplicas de leitura",
+        "escolha do modelo de dados (relacional, documento, chave-valor, colunar, grafo)",
+        "OLTP × OLAP",
+        "armazenamento interno e motores",
+        "acesso a dados pela aplicação: pool de conexões, N+1, ORM, paginação",
+        "locks e contenção no banco (inclui bloqueio otimista e pessimista de linha)",
+        "lógica no banco: constraints, views, funções, triggers",
+        "operação e saúde do banco",
+        "modelagem dimensional",
+        "padrões de modelagem recorrentes"
+      ],
+      "topicos_obrigatorios": [
+        "níveis de isolamento e transações",
+        "CDC (change data capture)"
+      ],
+      "nao_cobre": [
+        "consistência distribuída entre serviços, saga e outbox (7)",
+        "retenção, arquivamento e anonimização (17)",
+        "cache de aplicação (5)",
+        "expand/contract coordenado com deploy (13)",
+        "concorrência na aplicação (15)"
+      ]
+    },
+    {
+      "n": 5,
+      "slug": "escalabilidade-e-performance",
+      "escopo": [
+        "escala vertical e horizontal",
+        "serviços stateless",
+        "cache: camadas, invalidação, stampede",
+        "balanceamento de carga",
+        "CDN",
+        "capacity planning (técnica)",
+        "profiling",
+        "orçamento de latência"
+      ],
+      "topicos_obrigatorios": [],
+      "nao_cobre": [
+        "filas (8)",
+        "custo de capacidade (20)"
+      ]
+    },
+    {
+      "n": 6,
+      "slug": "resiliencia-e-tolerancia-a-falhas",
+      "escopo": [
+        "timeouts",
+        "retry com backoff e jitter",
+        "circuit breaker",
+        "bulkhead",
+        "idempotência (conceito)",
+        "degradação graciosa",
+        "failover e redundância",
+        "chaos engineering",
+        "recuperação de desastre, RTO e RPO",
+        "rate limiting como proteção",
+        "arquitetura multi-região: ativo-ativo e ativo-passivo",
+        "algoritmos de rate limiting (token bucket, leaky bucket, janela deslizante)"
+      ],
+      "topicos_obrigatorios": [
+        "load shedding"
+      ],
+      "nao_cobre": [
+        "transações distribuídas (7)",
+        "idempotency keys HTTP (9)",
+        "deduplicação no consumidor (8)"
+      ]
+    },
+    {
+      "n": 7,
+      "slug": "sistemas-distribuidos-e-consistencia",
+      "escopo": [
+        "CAP e PACELC",
+        "modelos de consistência e consistência eventual",
+        "saga",
+        "outbox",
+        "ordenação",
+        "relógios lógicos e físicos",
+        "consenso",
+        "a ilusão do exactly-once"
+      ],
+      "topicos_obrigatorios": [
+        "sincronização offline, CRDTs e resolução de conflitos",
+        "métodos formais para protocolos distribuídos (TLA+ como exemplo, uso pragmático)"
+      ],
+      "nao_cobre": [
+        "brokers e filas (8)",
+        "replicação de banco (4)"
+      ]
+    },
+    {
+      "n": 8,
+      "slug": "mensageria-e-processamento-assincrono",
+      "escopo": [
+        "filas × streams",
+        "semânticas de entrega e at-least-once",
+        "dead letter queue",
+        "back-pressure",
+        "jobs em background",
+        "agendamento",
+        "consumidores idempotentes e deduplicação",
+        "processamento de streams: janelas, estado, watermark"
+      ],
+      "topicos_obrigatorios": [
+        "workflows de longa duração e execução durável",
+        "ETL e pipelines de dados"
+      ],
+      "nao_cobre": [
+        "saga e outbox (7)"
+      ]
+    },
+    {
+      "n": 9,
+      "slug": "apis-e-contratos",
+      "escopo": [
+        "estilos de API: recurso, RPC, eventos",
+        "versionamento",
+        "paginação",
+        "formato de erro",
+        "idempotency keys",
+        "compatibilidade retroativa e evolução de schema",
+        "contract testing",
+        "rate limiting como contrato"
+      ],
+      "topicos_obrigatorios": [
+        "webhooks de saída",
+        "rate limiting e quotas por cliente",
+        "deprecação e sunset",
+        "design de SDK e CLI"
+      ],
+      "nao_cobre": [
+        "autenticação (10)",
+        "integração com legado e terceiros (25)"
+      ]
+    },
+    {
+      "n": 10,
+      "slug": "seguranca-por-design",
+      "escopo": [
+        "threat modeling",
+        "autenticação e autorização",
+        "menor privilégio",
+        "gestão de segredos",
+        "criptografia",
+        "supply chain",
+        "privacidade by design e LGPD",
+        "trilha de auditoria de segurança",
+        "validação como defesa contra ataque",
+        "segurança da camada de dados: criptografia em repouso, privilégios no banco, mascaramento"
+      ],
+      "topicos_obrigatorios": [
+        "autorização fina: RBAC, ABAC e ReBAC",
+        "OWASP Top 10",
+        "sessões",
+        "abuso e fraude",
+        "segurança de uploads",
+        "frameworks de conformidade"
+      ],
+      "nao_cobre": [
+        "retenção e direitos do titular (17)",
+        "validação de forma e semântica (16)"
+      ]
+    },
+    {
+      "n": 11,
+      "slug": "testes-e-qualidade",
+      "escopo": [
+        "estratégia de testes: pirâmide e troféu",
+        "TDD",
+        "testabilidade",
+        "testes de contrato",
+        "testes de propriedade",
+        "testes de mutação",
+        "testes de carga"
+      ],
+      "topicos_obrigatorios": [
+        "code review",
+        "dados de teste",
+        "testes flaky",
+        "testes em produção"
+      ],
+      "nao_cobre": [
+        "chaos engineering (6)"
+      ]
+    },
+    {
+      "n": 12,
+      "slug": "observabilidade-e-operacao",
+      "escopo": [
+        "logs estruturados",
+        "métricas",
+        "tracing distribuído",
+        "SLI, SLO e error budget",
+        "alertas",
+        "runbooks",
+        "postmortem"
+      ],
+      "topicos_obrigatorios": [
+        "gestão de incidentes: papéis, severidade, comunicação",
+        "on-call",
+        "toil",
+        "debugging em produção"
+      ],
+      "nao_cobre": [
+        "deploy (13)"
+      ]
+    },
+    {
+      "n": 13,
+      "slug": "entrega-continua",
+      "escopo": [
+        "CI/CD",
+        "trunk-based development",
+        "feature flags",
+        "deploy blue/green e canary",
+        "migrations sem downtime: expand/contract coordenado com deploy"
+      ],
+      "topicos_obrigatorios": [
+        "rollback",
+        "versionamento de artefatos",
+        "descomissionamento de sistemas"
+      ],
+      "nao_cobre": [
+        "IaC e ambientes (26)",
+        "débito técnico (18)",
+        "refatoração (3)"
+      ]
+    },
+    {
+      "n": 14,
+      "slug": "tempo-dinheiro-e-identificadores",
+      "escopo": [
+        "fusos horários e datas",
+        "precisão decimal",
+        "moeda e arredondamento",
+        "estratégias de ID: sequencial, aleatório, ordenável",
+        "formatação por locale"
+      ],
+      "topicos_obrigatorios": [],
+      "nao_cobre": [
+        "i18n de texto, plural e RTL (19)",
+        "LGPD é só exemplo regulatório, não escopo (10, 17)"
+      ]
+    },
+    {
+      "n": 15,
+      "slug": "concorrencia-e-estado",
+      "escopo": [
+        "race conditions",
+        "concorrência na aplicação: modelos (threads, atores, async/event loop), primitivas de sincronização",
+        "locks distribuídos e leases",
+        "máquinas de estado explícitas e transições válidas",
+        "deduplicação e idempotência dentro de um processo"
+      ],
+      "topicos_obrigatorios": [],
+      "nao_cobre": [
+        "níveis de isolamento de banco (4)"
+      ]
+    },
+    {
+      "n": 16,
+      "slug": "erros-e-validacao",
+      "escopo": [
+        "taxonomia de erros",
+        "fail fast",
+        "validação nas fronteiras (forma e semântica)",
+        "exceções × tipos resultado",
+        "mensagens de erro que não vazam dados"
+      ],
+      "topicos_obrigatorios": [],
+      "nao_cobre": [
+        "validação como defesa contra ataque (10)"
+      ]
+    },
+    {
+      "n": 17,
+      "slug": "ciclo-de-vida-dos-dados",
+      "escopo": [
+        "retenção",
+        "arquivamento",
+        "auditoria de dados",
+        "soft delete × hard delete",
+        "backup com restore testado",
+        "anonimização e pseudonimização",
+        "direitos do titular"
+      ],
+      "topicos_obrigatorios": [],
+      "nao_cobre": [
+        "trilha de auditoria de segurança (10)",
+        "recuperação de desastre (6)"
+      ]
+    },
+    {
+      "n": 18,
+      "slug": "decisoes-e-documentacao",
+      "escopo": [
+        "ADRs",
+        "modelo C4",
+        "fitness functions",
+        "arquitetura evolutiva",
+        "débito técnico",
+        "critérios de escolha de dependências"
+      ],
+      "topicos_obrigatorios": [],
+      "nao_cobre": [
+        "refatoração (3)"
+      ]
+    },
+    {
+      "n": 19,
+      "slug": "arquitetura-de-clientes",
+      "escopo": [
+        "componentização",
+        "gerência de estado no cliente",
+        "performance web e mobile",
+        "acessibilidade",
+        "i18n de texto: plural e RTL",
+        "fronteira com o back-end"
+      ],
+      "topicos_obrigatorios": [],
+      "nao_cobre": [
+        "sincronização offline (7)"
+      ]
+    },
+    {
+      "n": 20,
+      "slug": "custo-e-eficiencia",
+      "escopo": [
+        "custo como requisito de arquitetura",
+        "dimensionamento do ponto de vista do custo",
+        "trade-off custo × desempenho",
+        "desperdício"
+      ],
+      "topicos_obrigatorios": [
+        "sustentabilidade e carbono"
+      ],
+      "nao_cobre": [
+        "capacity planning técnico (5)",
+        "custo por token de IA (24)"
+      ]
+    },
+    {
+      "n": 21,
+      "slug": "sociotecnico",
+      "escopo": [
+        "Lei de Conway",
+        "Team Topologies",
+        "ownership e fronteiras de times"
+      ],
+      "topicos_obrigatorios": [
+        "experiência do desenvolvedor: feedback rápido, ambiente local, onboarding",
+        "ética de software: impacto, viés, dark patterns, responsabilidade profissional"
+      ],
+      "nao_cobre": [
+        "IA responsável (24)"
+      ]
+    },
+    {
+      "n": 22,
+      "slug": "multi-tenancy",
+      "escopo": [
+        "modelos de isolamento: banco, schema, linha",
+        "noisy neighbor",
+        "dados por tenant"
+      ],
+      "topicos_obrigatorios": [
+        "quotas por tenant"
+      ],
+      "nao_cobre": [
+        "rate limiting de API (9)"
+      ]
+    },
+    {
+      "n": 23,
+      "slug": "componentes-comuns-de-produto",
+      "escopo": [
+        "busca e indexação de texto",
+        "arquivos e blobs: upload direto, varredura, ciclo de vida",
+        "notificações e e-mail: entregabilidade, preferências, fan-out",
+        "importação e exportação em lote",
+        "relatórios",
+        "eventos de analytics de produto"
+      ],
+      "topicos_obrigatorios": [],
+      "nao_cobre": [
+        "segurança de uploads (10)",
+        "filas (8)"
+      ]
+    },
+    {
+      "n": 24,
+      "slug": "ia-como-componente",
+      "escopo": [
+        "não determinismo",
+        "evals",
+        "RAG",
+        "guardrails e prompt injection",
+        "fallback",
+        "custo por token",
+        "IA responsável"
+      ],
+      "topicos_obrigatorios": [],
+      "nao_cobre": []
+    },
+    {
+      "n": 25,
+      "slug": "integracao-e-legado",
+      "escopo": [
+        "padrões de integração empresarial (EIP)",
+        "camada anticorrupção",
+        "strangler fig",
+        "APIs de terceiros: sandbox, indisponibilidade, reconciliação",
+        "integração por arquivo e batch"
+      ],
+      "topicos_obrigatorios": [],
+      "nao_cobre": [
+        "design das próprias APIs (9)",
+        "ETL (8)"
+      ]
+    },
+    {
+      "n": 26,
+      "slug": "infraestrutura-e-runtime",
+      "escopo": [
+        "12-factor",
+        "infraestrutura imutável e IaC",
+        "ambientes e paridade",
+        "configuração em runtime",
+        "rede: DNS, TLS, proxies, service discovery",
+        "segmentação de rede"
+      ],
+      "topicos_obrigatorios": [],
+      "nao_cobre": [
+        "gestão de segredos (10)",
+        "pipeline de deploy (13)"
+      ]
+    },
+    {
+      "n": 27,
+      "slug": "produto-ux-e-processo",
+      "escopo": [
+        "descoberta de produto e UX research",
+        "processo ágil: fluxo, cadência, definição de pronto",
+        "métricas de produto ligadas a decisões técnicas"
+      ],
+      "topicos_obrigatorios": [],
+      "nao_cobre": [
+        "requisitos e critérios de aceite (1)"
+      ]
+    },
+    {
+      "n": 28,
+      "slug": "dominios-especializados",
+      "escopo": [
+        "sistemas de tempo real: soft/hard, determinismo, latência de cauda",
+        "embarcados e IoT: recursos limitados, atualização OTA, conectividade intermitente",
+        "jogos e simulação: game loop, sincronização de estado em rede, ECS"
+      ],
+      "topicos_obrigatorios": [],
+      "nao_cobre": []
+    }
   ],
   "fronteiras": [
-    {"tema": "idempotência", "dono": "conceito em 6; mecanismo HTTP (idempotency keys) em 9; deduplicação no consumidor em 8"},
-    {"tema": "migrations", "dono": "técnica de schema em 4; expand/contract coordenado com deploy em 13"},
-    {"tema": "locking", "dono": "isolamento de banco em 4; concorrência na aplicação em 15"},
-    {"tema": "validação", "dono": "forma e semântica em 16; defesa contra ataque em 10"},
-    {"tema": "auditoria e LGPD", "dono": "trilha de segurança e privacy by design em 10; retenção, direitos do titular e anonimização em 17"},
-    {"tema": "rate limiting", "dono": "contrato em 9; proteção em 6; quota por tenant em 22"},
-    {"tema": "capacity planning", "dono": "técnica em 5; custo em 20"},
-    {"tema": "réplicas de leitura", "dono": "4"},
-    {"tema": "saga e outbox", "dono": "7"},
-    {"tema": "cache", "dono": "5"},
-    {"tema": "segredos e configuração", "dono": "segredos em 10; configuração em runtime em 26"}
+    {
+      "tema": "idempotência",
+      "dono": "conceito em 6; mecanismo HTTP (idempotency keys) em 9; deduplicação no consumidor em 8"
+    },
+    {
+      "tema": "migrations",
+      "dono": "técnica de schema em 4; expand/contract coordenado com deploy em 13"
+    },
+    {
+      "tema": "validação",
+      "dono": "forma e semântica em 16; defesa contra ataque em 10"
+    },
+    {
+      "tema": "auditoria e LGPD",
+      "dono": "trilha de segurança e privacy by design em 10; retenção, direitos do titular e anonimização em 17"
+    },
+    {
+      "tema": "capacity planning",
+      "dono": "técnica em 5; custo em 20"
+    },
+    {
+      "tema": "saga e outbox",
+      "dono": "7"
+    },
+    {
+      "tema": "cache",
+      "dono": "5"
+    },
+    {
+      "tema": "segredos e configuração",
+      "dono": "segredos em 10; configuração em runtime em 26"
+    },
+    {
+      "tema": "locking",
+      "dono": "locks de banco, incluindo bloqueio otimista e pessimista de linha, em 4; concorrência em memória, locks distribuídos e leases em 15"
+    },
+    {
+      "tema": "replicação",
+      "dono": "replicação de um banco, réplicas de leitura e roteamento de leituras em 4; quóruns, resolução de conflitos multi-líder e garantias de sessão como modelo de consistência em 7"
+    },
+    {
+      "tema": "rate limiting",
+      "dono": "contrato e cabeçalhos em 9; algoritmos e proteção em 6; quota por tenant em 22"
+    },
+    {
+      "tema": "testes de contrato",
+      "dono": "contratos e evolução de schema em 9; técnica e ferramentas de teste em 11"
+    },
+    {
+      "tema": "eventos",
+      "dono": "event-driven como estilo em 2; design e versionamento do schema do evento em 9; transporte e entrega em 8; consistência, ordenação e outbox em 7; CDC em 4"
+    },
+    {
+      "tema": "lote e ETL",
+      "dono": "ETL e pipelines de dados em 8; importação e exportação feita pelo usuário em 23; integração por arquivo com terceiros e legado em 25; modelagem dimensional e OLAP em 4"
+    },
+    {
+      "tema": "saga × workflows duráveis",
+      "dono": "saga como padrão de consistência em 7; mecanismo de execução durável e orquestração de longa duração em 8"
+    },
+    {
+      "tema": "multi-região",
+      "dono": "arquitetura multi-região em 6; replicação de dados entre regiões em 4 e 7"
+    },
+    {
+      "tema": "Repository",
+      "dono": "3"
+    }
   ]
 }

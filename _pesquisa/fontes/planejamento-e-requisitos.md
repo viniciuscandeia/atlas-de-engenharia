@@ -1,0 +1,878 @@
+---
+assunto: planejamento-e-requisitos
+tipo: registro bruto de fontes
+---
+
+# Fontes abertas: planejamento-e-requisitos
+
+Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (283 URLs), agrupadas por tipo. "Tópicos" lista os números dos tópicos que usaram a fonte (02 = subpasta atributos-de-qualidade). Livros foram em geral abertos só por página da editora, sumário, trecho, resenha ou material do autor, sem leitura de capítulo completo; ver ressalvas em cada tópico. Quando um tópico classificou a mesma URL em tipo diferente, vale o tipo mais frequente.
+
+## Livros (50)
+
+- https://www.informit.com/articles/article.aspx?p=1152528&seqNum=4
+  - Tópicos: 01
+  - Embasa: Critérios de requisito individual e de conjunto, palavras vagas, relação atômico/rastreável (trecho do livro de Zielczynski)
+- https://www.informit.com/articles/article.aspx?p=3128836&seqNum=3
+  - Tópicos: 01, 03
+  - Embasa: Funcionais x atributos de qualidade, ASRs, cenários estímulo/resposta/medida, trade-offs (trecho de Erder, Pureur e Woods); Trecho de Continuous Architecture in Practice: partes do cenário, medida como faixa, cerca de dez cenários significativos
+- https://www.informit.com/articles/article.aspx?p=2738304&seqNum=4
+  - Tópicos: 01
+  - Embasa: Definição e componentes dos drivers arquiteturais, objetivos de negócio, priorização por importância x risco técnico (trecho de Cervantes e Kazman)
+- https://www.pearson.com/en-au/subject-catalog/p/software-requirements/P200000000686/9780735679627
+  - Tópicos: 01
+  - Embasa: Sumário de Software Requirements (Wiegers e Beatty), só estrutura da disciplina
+- https://learn.microsoft.com/en-us/archive/blogs/microsoft_press/review-software-requirements-third-edition
+  - Tópicos: 01
+  - Embasa: Resenha de Glass: ordem de grandeza do custo de retrabalho (30-50%; 70-85% ligado a requisitos)
+- https://www.pearson.com/en-us/subject-catalog/p/software-architecture-in-practice/P200000000111/9780137468218
+  - Tópicos: 02
+  - Embasa: Sumário de Bass, Clements, Kazman (4ª ed.): atributos como capítulos, implantabilidade, eficiência energética, proteção, método de ASRs e ATAM
+- https://api.pageplace.de/preview/DT0400.9781492043423_A49444423/preview-9781492043423_A49444423.pdf
+  - Tópicos: 02
+  - Embasa: Prévia da editora de Richards e Ford: sumário (cap. 4 a 6), características como "-ilidades" ortogonais à função
+- https://people.computing.clemson.edu/~johnmc/courses/cpsc881/Chap04.pdf
+  - Tópicos: 02
+  - Embasa: Material de aula do SEI sobre Bass cap. 4: classes de qualidades, definições e mecanismos, qualidades de negócio, a arquitetura permite mas não garante
+- https://www.informit.com/store/software-architecture-in-practice-9780136886099
+  - Tópicos: 03
+  - Embasa: Bass, Clements, Kazman, SAiP 4ª ed.: sumário (cap. 3 e 19); texto não aberto, citado por conhecimento consolidado
+- https://sre.google/sre-book/monitoring-distributed-systems/
+  - Tópicos: 03
+  - Embasa: Livro SRE cap. 6: média esconde a cauda, percentis, baldes, latência de sucesso e erro separadas
+- https://www.informit.com/articles/article.aspx?p=3192420&seqNum=2
+  - Tópicos: 04
+  - Embasa: Excerto oficial da editora do livro de Srinath Perera: opções têm custo, flexibilidade tem preço, exemplo numérico de custo esperado (150% contra 125%)
+- https://www.georgefairbanks.com/software-architecture/risk-driven-model/
+  - Tópicos: 05
+  - Embasa: Página do autor de Just Enough Software Architecture: regra de fazer arquitetura até o risco técnico cair abaixo do não técnico
+- https://eeskildsen.github.io/posts/just-enough-software-architecture-chapter-3
+  - Tópicos: 05
+  - Embasa: Resumo do capítulo 3 de Fairbanks: passos do modelo, técnicas, projeto evolutivo × planejado, aplicação em processos ágeis
+- https://www.informit.com/articles/article.aspx?p=2123314&seqNum=2
+  - Tópicos: 05
+  - Embasa: Trecho da editora de Waltzing with Bears: risco como problema que ainda não aconteceu, gestão de risco × de crise
+- https://www.informit.com/articles/article.aspx?p=2123314&seqNum=3
+  - Tópicos: 05
+  - Embasa: Waltzing with Bears: transição de risco e indicadores de transição
+- https://www.informit.com/articles/article.aspx?p=2123314&seqNum=4
+  - Tópicos: 05
+  - Embasa: Waltzing with Bears: mitigação antes do ponto de transição
+- https://www.informit.com/articles/article.aspx?p=2123314&seqNum=5
+  - Tópicos: 05
+  - Embasa: Waltzing with Bears: passos da gestão de risco (descobrir, analisar, triar, indicador, mitigação, exposição, descoberta contínua)
+- https://www.informit.com/articles/article.aspx?p=1944876&seqNum=3
+  - Tópicos: 06
+  - Embasa: Capítulo de amostra da editora de Vernon, Implementing DDD: construção da linguagem, glossário, fala e código como registro, cenários, testes, uma linguagem por contexto
+- https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf
+  - Tópicos: 06, 07, 08, 09
+  - Embasa: Evans, DDD Reference: dialetos e tradução, mudança de linguagem é mudança de modelo, uso da linguagem em fala, escrita e diagramas (lido com pdftotext); Evans, padrões de destilação (resumo oficial do livro publicado pelo autor, aberto via pdftotext); Evans, DDD (versão de referência do autor): definição de bounded context, integração contínua, bola de lama; Definições e intenção de cada padrão (Evans, Domain-Driven Design Reference): context map, partnership, shared kernel, customer/supplier, conformist, ACL, OHS, PL, separate ways, big ball of mud
+- https://www.wardleymaps.com/book-passages/wardley-on-evolution
+  - Tópicos: 07
+  - Embasa: Wardley Maps, estágios de evolução e ação por estágio
+- https://www.web-developpeur.com/en/library/learning-domain-driven-design/
+  - Tópicos: 08
+  - Embasa: Khononov, Learning DDD, resumo por capítulo (texto do livro não aberto): contexto como fronteira de linguagem, um time por contexto, descoberto versus projetado
+- https://www.thoughtworks.com/content/dam/thoughtworks/documents/books/bk_building-microservices-chapter-5_en.pdf
+  - Tópicos: 08
+  - Embasa: Newman, Building Microservices, capítulo de amostra oficial: contexto como costura, pacotes por contexto, análise de dependências
+- https://www.wantedly.com/companies/bebit/post_articles/962082
+  - Tópicos: 09
+  - Embasa: Resumo por terceiros do cap. 4 de Khononov, Learning DDD: categorias, critérios de uso e de evitar, guia de decisão
+- https://leanpub.com/introducing_eventstorming
+  - Tópicos: 10
+  - Embasa: Sumário do livro de Brandolini: preparação, fases do big picture, descoberta de bounded contexts, processo, design, remoto, antipadrões (só o sumário; texto citado por conhecimento consolidado)
+- https://leanpub.com/eventstorming_handbook
+  - Tópicos: 10
+  - Embasa: Sumário e descrição do livro de Rayner: ingredientes, receitas, presencial ou virtual, estrutura progressiva (só o sumário)
+- https://juejin.cn/post/7330178014134255626
+  - Tópicos: 10
+  - Embasa: Resumo por capítulo do cap. 12 do livro de Khononov: 10 passos, participantes, variantes, quando usar, limites de grupo remoto (texto do livro não aberto)
+- https://domainstorytelling.org/book
+  - Tópicos: 11
+  - Embasa: Autoria e escopo do livro Domain Storytelling; capítulos 9 a 12 por conhecimento consolidado, confirmados por páginas do site
+- https://gojko.net/books/impact-mapping
+  - Tópicos: 11
+  - Embasa: Origem, público e uso do livro Impact Mapping (texto não aberto, citado por conhecimento consolidado)
+- https://www.manning.com/books/collaborative-software-design
+  - Tópicos: 11
+  - Embasa: Técnicas cobertas, facilitação, poder, viés cognitivo e documentação pós-oficina (texto não aberto, citado por conhecimento consolidado)
+- https://learn.microsoft.com/en-us/archive/blogs/microsoft_press/new-book-visual-models-for-software-requirements
+  - Tópicos: 12
+  - Embasa: Trecho do cap. 16 de Beatty e Chen: estrutura da tabela de decisão, completude, exclusividade, simplificação, tabela versus árvore
+- https://www.informit.com/store/software-requirements-9780735679665
+  - Tópicos: 12
+  - Embasa: Sumário de Wiegers e Beatty, Software Requirements 3ª ed. (somente sumário, texto dos capítulos não aberto)
+- https://www.uxmatters.com/mt/archives/2017/04/book-review-user-story-mapping.php
+  - Tópicos: 13
+  - Embasa: Resenha técnica detalhada de User Story Mapping (Patton): espinha, fatias, MVP, fases de abertura, meio e fim
+- https://gojko.net/books/fifty-quick-ideas-to-improve-your-user-stories
+  - Tópicos: 13
+  - Embasa: Página oficial dos autores de Fifty Quick Ideas: escopo do livro sobre dividir histórias, requisitos não funcionais e preocupações transversais
+- https://www.infoq.com/articles/50-ideas-user-stories
+  - Tópicos: 13
+  - Embasa: Resumo de Fifty Quick Ideas: dividir para aprender rápido, não fatiar só por camada, esqueleto sobre muletas
+- https://www.manning.com/books/specification-by-example
+  - Tópicos: 14
+  - Embasa: Specification by Example (Adzic): sete padrões, documentação viva (só a página da editora)
+- https://livebook.manning.com/book/specification-by-example/chapter-2
+  - Tópicos: 14
+  - Embasa: Cap. 2 de Specification by Example: lista de padrões (só introdução e títulos das seções)
+- https://www.infoq.com/articles/specification-by-example-book
+  - Tópicos: 14
+  - Embasa: Resumo de regras práticas de Specification by Example: exemplos precisos, refinamento, NFRs, automação
+- https://leanpub.com/bddbooks-formulation
+  - Tópicos: 14
+  - Embasa: The BDD Books: Formulation (Rose e Nagy): só a descrição; livro retirado de venda e incorporado ao livro da Manning
+- https://www.leanessays.com/2004/02/incremental-funding.html
+  - Tópicos: 15
+  - Embasa: Software by Numbers: MMF com retorno próprio, financiamento incremental, MMF para decidir o que e quando entregar (texto sobre o livro)
+- http://accu.org/bookreviews/2004/roberts_275/
+  - Tópicos: 15
+  - Embasa: Resenha técnica de Software by Numbers: MMF, ordenação por ROI e limitações do modelo
+- https://growing-object-oriented-software.com/toc.html
+  - Tópicos: 16
+  - Embasa: Sumário oficial do livro de Freeman e Pryce: capítulos 4 e 10 dedicados ao walking skeleton (texto dos capítulos não aberto)
+- https://www.microsoftpressstore.com/articles/article.aspx?p=2191414
+  - Tópicos: 17
+  - Embasa: McConnell, Software Estimation cap. 1: definições de estimativa, meta e compromisso
+- https://leanpub.com/read/leprechauns/leanpub-auto-chapter-2-the-cone-of-uncertainty
+  - Tópicos: 17
+  - Embasa: Bossavit, Leprechauns cap. 2: origem subjetiva e crítica do cone da incerteza
+- https://s3.amazonaws.com/samples.leanpub.com/aamfp-10th-sample.pdf
+  - Tópicos: 17
+  - Embasa: Vacanti, Actionable Agile Metrics, amostra do cap. 1: previsibilidade, premissas de estabilidade, idade do WIP
+- https://leanpub.com/whenwillitbedone
+  - Tópicos: 17
+  - Embasa: Vacanti, When Will It Be Done?: sumário, percentis, avisos contra médias e Lei de Little como previsão
+- https://www.slideshare.net/slideshow/the-principles-of-product-development-flow-a-summary/72489409
+  - Tópicos: 18
+  - Embasa: Reinertsen, Principles of Product Development Flow (resumo de terceiros dos slides, livro não aberto): CoD como medida central, WSJF/CD3, custo afundado, dispersão de estimativas intuitivas, filas e lotes
+- https://www.google.com/books/feeds/volumes?q=isbn:9780131479418
+  - Tópicos: 18
+  - Embasa: Cohn, Agile Estimating and Planning: apenas metadados, sem prévia (não aberto: citado por conhecimento consolidado, confirmado pelo blog de Cohn)
+- https://courses.cs.northwestern.edu/394/slides/spr12/Patton%20Building%20Better%20Products%20Using.pdf
+  - Tópicos: 19
+  - Embasa: Material de curso do autor de User Story Mapping: fatiar releases, roadmap por propósito e benefício, tempo e custo fixos com escopo variável, incrementar versus iterar, abertura/meio/fim, cortar a cauda de valor
+- https://www.mountaingoatsoftware.com/agile/agile-planning-and-forecasting/fixed-date-planning
+  - Tópicos: 19
+  - Embasa: Páginas do autor de Agile Estimating and Planning: previsão em faixas, bandas entra/pode entrar/fora, folga para desconhecido, previsão não é compromisso
+- https://www.mountaingoatsoftware.com/agile/agile-planning-and-forecasting/fixed-scope-planning
+  - Tópicos: 19
+  - Embasa: Faixa de datas para escopo fixo, fração de escopo visível, atualização a cada ciclo
+
+## Artigos e papers (60)
+
+- https://files.ifi.uzh.ch/rerg/amadeus/publications/papers/RE07_Glinz.pdf
+  - Tópicos: 01
+  - Embasa: Taxonomia por preocupação (funcional, desempenho, qualidade específica, restrição), ordem das perguntas de classificação, tipo x representação x satisfação x papel
+- https://arxiv.org/pdf/1611.08868
+  - Tópicos: 01
+  - Embasa: Nota minoritária: 75% de 530 NFRs de 11 especificações industriais descrevem comportamento (leitura parcial por extração local do PDF)
+- https://www.sei.cmu.edu/library/relating-business-goals-to-architecturally-significant-requirements-for-software-systems/
+  - Tópicos: 01
+  - Embasa: Qualidades derivam de objetivos de negócio; especificações capturam mal as qualidades (só o resumo)
+- https://researcher.itu.dk/en/publications/characterizing-architecturally-significant-requirements/
+  - Tópicos: 01
+  - Embasa: Existência e método do framework de ASRs de Chen, Babar e Nuseibeh (só o resumo)
+- https://ewh.ieee.org/r2/southern_nj/BarbacciOct03.pdf
+  - Tópicos: 02
+  - Embasa: Barbacci (SEI): listas IEEE 1061/ISO 9126, taxonomias de desempenho, dependabilidade, modificabilidade, usabilidade; desempenho é previsibilidade
+- https://people.computing.clemson.edu/~johnmc/courses/cpsc875/resources/qaw.pdf
+  - Tópicos: 03
+  - Embasa: Relatório SEI QAW 3ª ed.: oito passos, 5 a 30 participantes, três tipos de cenário, votos de 30%, consolidação, refinamento em seis partes, saídas
+- https://www.sei.cmu.edu/documents/2191/2010_004_001_15179.pdf
+  - Tópicos: 03
+  - Embasa: SEI TN-018: cenário de objetivo de negócio, sujeito e objeto da meta, linhagem e valor, derivação de requisitos de qualidade, "por que 40 ms e não 60 ms"
+- https://accu.org/journals/overload/13/70/gilb_299
+  - Tópicos: 03
+  - Embasa: Gilb: escala, medidor, passado, falha, meta, desejo, decomposição, quantificar não é medir
+- https://www.infoq.com/articles/add-nfrs
+  - Tópicos: 03
+  - Embasa: Facetas de atributos, cenários, árvore de utilidade com importância e complexidade, rastreabilidade
+- https://www.sei.cmu.edu/documents/629/2000_005_001_13706.pdf
+  - Tópicos: 04
+  - Embasa: SEI CMU/SEI-2000-TR-004 (ATAM): definições de ponto de sensibilidade, ponto de trade-off, risco e não-risco; três tipos de cenário; árvore de utilidade; duração do método
+- https://www.sei.cmu.edu/library/atam-method-for-architecture-evaluation
+  - Tópicos: 04
+  - Embasa: Página oficial do SEI com o resumo do relatório ATAM de 2000
+- https://www.sei.cmu.edu/documents/696/2002_005_001_14084.pdf
+  - Tópicos: 04
+  - Embasa: SEI CMU/SEI-2002-TR-035 (CBAM): passos, utilidade, retorno, incerteza, triagem e custo do próprio método
+- https://www.sei.cmu.edu/library/making-architecture-design-decisions-an-economic-approach
+  - Tópicos: 04
+  - Embasa: Página oficial do SEI com o resumo do CBAM e a relação com o ATAM
+- https://www.sei.cmu.edu/library/the-architecture-tradeoff-analysis-method/
+  - Tópicos: 04
+  - Embasa: Resumo do relatório SEI de 1998: atributos interagem e processo em espiral
+- https://www.sec.gov/Archives/edgar/data/1018724/000119312516530910/d168744dex991.htm
+  - Tópicos: 04
+  - Embasa: Carta aos acionistas (anexo ao relatório anual, 2015): decisões Tipo 1 (mão única) e Tipo 2 (mão dupla)
+- https://arxiv.org/pdf/2502.04011
+  - Tópicos: 04
+  - Embasa: Estudo de debiasing: ancoragem, confirmação e otimismo; técnicas de listar alternativas, desvantagens e riscos
+- https://hbr.org/2007/09/performing-a-project-premortem
+  - Tópicos: 05
+  - Embasa: Resumo do pre-mortem de Klein (projeto assumido como falho, razões geradas)
+- https://comprobo24.github.io/assignments/performing_a_project_premortem.pdf
+  - Tópicos: 05
+  - Embasa: Texto completo da reimpressão: procedimento do pre-mortem, retrospectiva do futuro, rodadas de leitura, exemplos
+- https://www.methodsandtools.com/archive/agilearchi.html
+  - Tópicos: 05, 16
+  - Embasa: Artigo de Fairbanks: três passos, risco percebido, riscos de engenharia × gestão, técnicas, quanto basta, parada; Modelo orientado a risco de Fairbanks: três passos, risco como probabilidade vezes impacto, esforço proporcional ao risco, projeto incompleto
+- https://www.infoq.com/articles/fairbanks-jesa
+  - Tópicos: 05, 16
+  - Embasa: Entrevista com Fairbanks: partir das preocupações, modelos parciais, esforço de horas ou dias dentro da iteração; Exemplos de riscos, projeto antecipado de horas a dias, modelos parciais, aplicar todas as técnicas volta ao big design up front
+- https://sloanreview.mit.edu/article/reducing-unwelcome-surprises-in-project-management
+  - Tópicos: 05
+  - Embasa: Incógnitas conhecidas × desconhecidas, reconhecimento dirigido e suas práticas
+- https://www.infoq.com/articles/architecture-skeptics-guide
+  - Tópicos: 05
+  - Embasa: Testar premissas arquiteturais, requisitos como hipóteses, PoC de fatia representativa, resultado negativo, custo do desajuste tardio
+- https://learn.microsoft.com/en-us/azure/architecture/microservices/model/domain-analysis
+  - Tópicos: 07, 08
+  - Embasa: Identificação de subdomínios e classificação em núcleo, suporte e genérico; Análise de domínio, mesma entidade com modelos diferentes, alinhamento de times e fronteiras
+- https://www.infoq.com/news/2019/06/bounded-context-eric-evans
+  - Tópicos: 08
+  - Embasa: Evans: definição, contexto versus subdomínio, quatro formas de contexto com microsserviços
+- https://www.infoq.com/news/2020/02/bounded-contexts-ddd-europe/
+  - Tópicos: 08
+  - Embasa: Tune: fronteiras evoluem, linguagem acima de fronteira
+- https://learn.microsoft.com/en-us/azure/architecture/microservices/model/microservice-boundaries
+  - Tópicos: 08
+  - Embasa: Critérios de validação de fronteiras e começar grosso
+- https://learn.microsoft.com/dotnet/architecture/microservices/architect-microservice-container-applications/identify-microservice-domain-model-boundaries
+  - Tópicos: 08
+  - Embasa: Critério de tamanho por autonomia, mesma identidade com atributos diferentes
+- https://www.infoq.com/articles/ddd-contextmapping/
+  - Tópicos: 09
+  - Embasa: Critérios para separar contextos, mapa informal, marcação de ambiguidades, custo ACL versus cooperação, organização revelada pelo mapa
+- https://ziobrando.blogspot.com/2013/11/introducing-event-storming.html
+  - Tópicos: 10
+  - Embasa: Formato original de 2013: eventos primeiro, comandos, agregados de fora para dentro, materiais, grupo pequeno, incompletude aceita
+- https://agilealliance.org/the-power-of-eventstorming
+  - Tópicos: 10
+  - Embasa: Formatos, fluxo da sessão, priorização por votos, papel do facilitador e dificuldades iniciais
+- https://xebia.com/blog/making-the-most-out-of-remote-eventstorming/
+  - Tópicos: 10
+  - Embasa: Orientações para sessões remotas: duração, tamanho do grupo, check-in, edição em mob, erros comuns
+- https://eventmodeling.org/posts/what-is-event-modeling/
+  - Tópicos: 11
+  - Embasa: Blocos, sete passos, completude e dado-quando-então do event modeling
+- https://eventmodeling.org/posts/event-modeling-cheatsheet/
+  - Tópicos: 11
+  - Embasa: Quatro blocos, quatro padrões e fatias
+- https://www.infoq.com/articles/most-impact-mapping
+  - Tópicos: 11
+  - Embasa: Uso do impact mapping para limitar escopo, premissas visíveis e mapa inicial como hipótese
+- https://www.modernanalyst.com/Resources/Articles/tabid/115/ID/2068/How-Detailed-Should-Requirements-Be--Part-1.aspx
+  - Tópicos: 12
+  - Embasa: Princípios, fatores e riscos para calibrar o detalhe de requisitos
+- https://www.modernanalyst.com/Resources/Articles/tabid/115/ID/2069/How-Detailed-Should-Requirements-Be-Part-2--When-Less-Requirements-Detail-Is-Appropriate.aspx
+  - Tópicos: 12
+  - Embasa: Circunstâncias em que menos detalhe é apropriado
+- https://www.modernanalyst.com/Resources/Articles/tabid/115/ID/2070/How-Detailed-Should-Requirements-Be-Part-3--When-More-Requirements-Detail-Is-Advisable.aspx
+  - Tópicos: 12
+  - Embasa: Circunstâncias em que mais detalhe é aconselhável
+- https://xp123.com/invest-in-good-stories-and-smart-tasks/
+  - Tópicos: 13
+  - Embasa: Definição de cada letra do INVEST, fatiar por todas as camadas, spike, requisitos não funcionais testáveis
+- https://xp123.com/twenty-ways-to-split-stories/
+  - Tópicos: 13
+  - Embasa: Cortes por atributos de qualidade, manual/automático, comprar/construir, 0-1-muitos
+- https://ronjeffries.com/xprog/articles/expcardconversationconfirmation/
+  - Tópicos: 13
+  - Embasa: Três Cs: cartão, conversa, confirmação
+- https://www.humanizingwork.com/the-humanizing-work-guide-to-splitting-user-stories/
+  - Tópicos: 13
+  - Embasa: Nove padrões de divisão, metapadrão e critérios para escolher divisões
+- https://cucumber.io/blog/bdd/example-mapping-introduction/
+  - Tópicos: 14
+  - Embasa: Example mapping: cartões, passos, 25 min, sinais de história não pronta, participantes
+- https://dannorth.net/blog/introducing-bdd/
+  - Tópicos: 14
+  - Embasa: Origem do BDD, comportamento no lugar de teste, critérios de aceite como cenários Given-When-Then
+- https://www.mdpi.com/2674-113X/3/3/14
+  - Tópicos: 14
+  - Embasa: NFRs de desempenho como cenários Given-When-Then com carga e limites numéricos (estudo de caso único)
+- https://techcrunch.com/2011/10/19/dropbox-minimal-viable-product
+  - Tópicos: 15
+  - Embasa: MVP em vídeo de demonstração, medir comportamento (cadastros) em vez de opinião, MVP não é o menor produto possível
+- https://www.infoq.com/articles/minimum-viable-architecture
+  - Tópicos: 16
+  - Embasa: Duas leituras de AMV, relação MVP/AMV, teste de inclusão por custo de reversão, QAR conhecidos, monitoramento como QAR
+- https://www.infoq.com/articles/mva-enough-architecture
+  - Tópicos: 16
+  - Embasa: Metáfora da corda, decidir cedo versus adiar, gatilhos de revisão, deriva da AMV, dívida do MVP
+- https://www.infoq.com/articles/three-questions-better-architecture
+  - Tópicos: 16
+  - Embasa: Três perguntas para dimensionar a AMV (valor, performance/escala, manutenibilidade); segurança fora do trade-off
+- https://www.infoq.com/articles/mvp-mva-legacy/
+  - Tópicos: 16
+  - Embasa: Gatilhos de MVA em contexto de legado, suspeita contra reescrita total, cada release como novo MVP com AMV
+- https://martinfowler.com/bliki/Yagni.html
+  - Tópicos: 16
+  - Embasa: Quatro custos do YAGNI, funcionalidade presuntiva, YAGNI não contra refactoring
+- https://arxiv.org/pdf/1302.3642
+  - Tópicos: 17
+  - Embasa: Flyvbjerg: falácia do planejamento, visão de fora, três passos do reference class forecasting, exemplo do currículo
+- https://cms.simula.no/sites/default/files/publications/SE.4.Joergensen.2004.c.pdf
+  - Tópicos: 17
+  - Embasa: Jørgensen: 12 princípios de estimativa por especialistas, ancoragem, excesso de confiança em intervalos, top-down e bottom-up independentes
+- https://www.cs.hmc.edu/~markk/SWE_copies/prioritizing.html
+  - Tópicos: 18
+  - Embasa: Wiegers, First Things First: escala 3 níveis, matriz valor/custo/risco com fórmula e exemplo, tudo é alta, papéis, inegociáveis
+- https://en.wikipedia.org/wiki/Kano_model
+  - Tópicos: 18
+  - Embasa: Kano: cinco categorias, questionário funcional/disfuncional, dinâmica no tempo, limites
+- https://en.wikipedia.org/wiki/Requirement_prioritization
+  - Tópicos: 18
+  - Embasa: Par a par (AHP), custo-valor, ICE e RICE, lista de técnicas
+- https://en.wikipedia.org/wiki/Outcome-Driven_Innovation
+  - Tópicos: 18
+  - Embasa: Fórmula de opportunity scoring e lacunas
+- https://mosaicprojects.com.au/PDF-Gen/History_of_Iterative_and_Incremental_Development.pdf
+  - Tópicos: 19
+  - Embasa: Larman e Basili: ciclos de tempo fixo, iterações guiadas por risco, requisitos fechados na última etapa, incrementos pequenos com requisitos mutáveis
+- https://www.methodsandtools.com/archive/decomp.html
+  - Tópicos: 19
+  - Embasa: Gilb: passos pequenos (poucos por cento de orçamento e prazo), ordenação por benefício/custo, divisão por valor e por risco, andaimes temporários
+- https://www.infoq.com/articles/getting-tech-debt-on-roadmap
+  - Tópicos: 19
+  - Embasa: Colocar dívida técnica e trabalho de plataforma no roadmap com a mesma régua das funcionalidades, reenquadrando em problema de negócio e usando dados
+- https://www.infoq.com/articles/lean-enterprise
+  - Tópicos: 19
+  - Embasa: Resultados em vários horizontes, apostas menores com decisões frequentes, crítica a planos anuais de longo alcance
+
+## Blogs (75)
+
+- https://www.informit.com/articles/article.aspx?p=3199770
+  - Tópicos: 01
+  - Embasa: Solução disfarçada, justificativa por "por quê?" repetido, critério de aceitação
+- https://martinfowler.com/architecture/
+  - Tópicos: 01, 02
+  - Embasa: Arquitetura como o que é importante; apoio indireto e fraco ao tema de requisitos; Qualidade interna acelera entrega; custos dos estilos arquiteturais
+- https://www.productplan.com/glossary/implicit-requirements
+  - Tópicos: 01
+  - Embasa: Definição e exemplos de requisitos implícitos
+- https://github.com/pkardas/notes/blob/master/books/fundamentals-of-architecture.md
+  - Tópicos: 02
+  - Embasa: Notas dos caps. 4 e 5 de Richards e Ford: listas operacionais/estruturais/transversais, tabela preocupação->características, top três, menos pior
+- https://synchronium.github.io/software-architecture-wiki/concepts/architecture-characteristics.html
+  - Tópicos: 02
+  - Embasa: Critérios de característica arquitetural, escalabilidade x elasticidade, conflitos, lista curta
+- https://re-magazine.ireb.org/articles/discover-quality-requirements-with-the-mini-qaw
+  - Tópicos: 03
+  - Embasa: Mini-QAW: agenda, tempos, teia de atributos, mapa de empatia, votação n/3+1, refinamento, ressalvas
+- https://dev.to/frosnerd/quality-attributes-in-software-1ha9
+  - Tópicos: 03
+  - Embasa: Cenário bruto de uma frase, refinamento em seis partes, papel do ambiente
+- https://modernanalyst.com/Resources/Articles/tabid/115/ID/2926/Specifying-Quality-Requirements-With-Planguage.aspx
+  - Tópicos: 03
+  - Embasa: Exemplo de Planguage com escala, medidor, meta, alvo ampliado, desejo e variante em que meta é o mínimo
+- https://architectelevator.com/architecture/architecture-options/
+  - Tópicos: 04
+  - Embasa: Arquitetura como venda de opções; valor da opção e incerteza
+- https://architectelevator.com/architecture/architects-shades-of-gray/
+  - Tópicos: 04
+  - Embasa: Custo total esperado de flexibilidade e decomposição de decisões binárias
+- https://architectelevator.com/architecture/important-decisions/
+  - Tópicos: 04
+  - Embasa: Identificação de decisões importantes e decisões estruturantes ocultas
+- https://martinfowler.com/articles/designDead.html
+  - Tópicos: 04, 16
+  - Embasa: Arquitetura como decisões difíceis de mudar, reversibilidade, curva de custo de mudança, YAGNI; Projeto planejado versus evolutivo, práticas habilitadoras, arquitetura como o difícil de mudar, simplicidade
+- https://martinfowler.com/articles/is-quality-worth-cost.html
+  - Tópicos: 04
+  - Embasa: Qualidade interna como falso trade-off contra velocidade
+- https://blog.codinghorror.com/the-last-responsible-moment/
+  - Tópicos: 04
+  - Embasa: Definição e riscos do último momento responsável
+- https://riskstorming.com/
+  - Tópicos: 05
+  - Embasa: Passos do risk storming, pontuação probabilidade × impacto, famílias de risco, saídas e mitigação
+- https://www.mountaingoatsoftware.com/blog/spikes
+  - Tópicos: 05
+  - Embasa: Spike: definição, tempo fixo, uso com parcimônia, backlog
+- https://services.blog.gov.uk/2022/11/03/prioritise-the-riskiest-assumptions-in-big-problem-spaces
+  - Tópicos: 05
+  - Embasa: Pontuação de premissas: impacto × (10 − confiança), testar primeiro a mais arriscada
+- https://martinfowler.com/bliki/UbiquitousLanguage.html
+  - Tópicos: 06
+  - Embasa: Definição, linguagem fundada no modelo, fala como teste, evolução
+- https://martinfowler.com/bliki/BoundedContext.html
+  - Tópicos: 06, 08
+  - Embasa: Polissemia, uma linguagem por contexto, mudança de linguagem como sinal de fronteira; Definição, polissemia, inviabilidade de unificação total, fronteiras por linguagem e razões humanas
+- https://blogs.vmware.com/tanzu/blog-the-importance-of-ubiquitous-language/
+  - Tópicos: 06
+  - Embasa: Telefone sem fio, custo da tradução, negociação de termos, desenhos como teste, glossário
+- https://blog.codeminer42.com/ddd-studies-between-fishermen-and-developers/
+  - Tópicos: 06
+  - Embasa: Perguntas de confirmação de significado, sinônimos entre papéis, glossário vivo, isolamento de termos de legado
+- https://dev.to/lukaszreszke/subdomains-and-bounded-contexts-16b1
+  - Tópicos: 07
+  - Embasa: Subdomínio versus bounded context e evolução do núcleo
+- https://vladikk.com/2018/01/21/bounded-contexts-vs-microservices/
+  - Tópicos: 07
+  - Embasa: Subdomínios podem ser decompostos mais, logo não derivam serviços diretamente
+- https://vaadin.com/learn/tutorials/ddd
+  - Tópicos: 07
+  - Embasa: Tipos de subdomínio dependem do contexto do negócio, prioridade de talento, começar com um núcleo e um contexto
+- https://speakerdeck.com/vladikk/bounded-contexts-microservices-and-everything-in-between
+  - Tópicos: 08
+  - Embasa: Heurísticas de Khononov: contexto como maior monolito válido, consistência, razões de mudança
+- https://ralch.com/blog/managing-domain-complexity-with-bounded-contexts/
+  - Tópicos: 08
+  - Embasa: Sinais de fronteira errada, relação com times e subdomínios
+- https://www.globalapptesting.com/engineering/domain-cartographers-how-to-draw-a-context-map
+  - Tópicos: 09
+  - Embasa: Processo prático de desenhar o mapa, relações vistas dos dois lados, simplificação, mapas filtrados, propriedade incerta
+- https://blog.allegro.tech/2022/07/event-storming-workshops.html
+  - Tópicos: 10
+  - Embasa: Preparação, convidados, fases do big picture, notação, dicas de facilitação e antipadrões
+- https://www.eventstormingjournal.com/big%20picture/step-by-step-guide-to-run-your-big-picture-event-storming/
+  - Tópicos: 10
+  - Embasa: Roteiro do big picture com narrativa e narrativa reversa, hotspots, primeiro glossário e encerramento com dono
+- https://xebia.com/blog/my-eventstorming-learning-use-visual-anchors-before-the-discover-of-bounded-contexts/
+  - Tópicos: 10
+  - Embasa: Âncoras visuais, sinais de bounded contexts e risco de estrutura precoce
+- https://xebia.com/blog/eventstorming-core-concepts-glossary-and-legend/
+  - Tópicos: 10
+  - Embasa: Glossário por nível, sobreposição de cores e legenda visível
+- https://barkingiguana.com/writing/the-workshop-event-storming-a-domain/
+  - Tópicos: 10
+  - Embasa: Visão de um praticante sobre big picture: escopo bem-formado, eventos pivotais, votação pela linha de frente, antipadrões e saídas em 24 h
+- https://techleadjournal.dev/episodes/75/
+  - Tópicos: 11
+  - Embasa: História como cenário concreto, as-is e to-be, granularidade, comparação com event storming, dicas de oficina, pontos de falha
+- https://thoughtworks.com/radar/techniques/domain-storytelling
+  - Tópicos: 11
+  - Embasa: Domain storytelling como alternativa ou complemento ao event storming
+- https://www.mountaingoatsoftware.com/blog/job-stories-offer-a-viable-alternative-to-user-stories
+  - Tópicos: 12
+  - Embasa: Formato quando/quero/para poder e critério de escolha entre história de usuário e job story
+- https://www.microtool.de/en/knowledge-base/how-use-case-2-0-works/
+  - Tópicos: 12
+  - Embasa: Use-Case 2.0: fatia, fluxo básico primeiro, caso de teste por fatia, refatiar fatia grande, três critérios
+- https://martinfowler.com/bliki/UseCase.html
+  - Tópicos: 12
+  - Embasa: Valor do texto, casos de uso curtos e legíveis, pouco valor do diagrama
+- https://www.mountaingoatsoftware.com/agile/user-stories/story-splitting-how-to-split-user-stories-so-teams-can-finish
+  - Tópicos: 13
+  - Embasa: Fatiar por camada como erro, fatia vertical, pronto versus liberado, quando dividir
+- https://www.mountaingoatsoftware.com/blog/stories-epics-and-themes
+  - Tópicos: 13
+  - Embasa: Épico, tema e feature como rótulos; dividir épico perto do uso
+- https://www.mountaingoatsoftware.com/agile/user-stories
+  - Tópicos: 13
+  - Embasa: Formato, qualidades de uma boa história, trabalho técnico fora do formato de história
+- https://www.mountaingoatsoftware.com/blog/non-functional-requirements-as-user-stories
+  - Tópicos: 13
+  - Embasa: Requisitos não funcionais como restrição com motivo explícito
+- https://mountaingoatsoftware.com/blog/five-simple-but-powerful-ways-to-split-user-stories
+  - Tópicos: 13
+  - Embasa: SPIDR: spike, caminho, interface, dados, regras
+- https://www.jpattonassociates.com/the-new-backlog/
+  - Tópicos: 13
+  - Embasa: Falha da lista plana, espinha, esqueleto funcional, fatias de release, priorizar variações
+- https://www.jpattonassociates.com/wp-content/uploads/2015/03/story_mapping.pdf
+  - Tópicos: 13
+  - Embasa: Material do autor sobre mapa de histórias: atividades, tarefas, espinha e processo em cinco passos
+- https://alistaircockburn.com/Elephant-Carpaccio
+  - Tópicos: 13
+  - Embasa: Fatias finas guiadas pelo negócio
+- https://docs.google.com/document/d/1TCuuu-8Mm14oxsOnlk8DqfZAA1cvtYu9WGv67Yj_sSk/pub
+  - Tópicos: 13
+  - Embasa: Regras de fatia válida, tamanho de 2 a 6 minutos, debrief do exercício elephant carpaccio
+- https://lizkeogh.com/2011/09/22/conversational-patterns-in-bdd/
+  - Tópicos: 14
+  - Embasa: Questionamento de contexto e de resultado; BDD como conversa
+- https://www.mountaingoatsoftware.com/blog/the-dangers-of-a-definition-of-ready
+  - Tópicos: 14
+  - Embasa: Crítica da DoR como portão e alternativa por diretrizes
+- https://paulhammant.com/2017/08/28/bdd-acceptance-criteria-pay-for-themselves-multiple-times/
+  - Tópicos: 14
+  - Embasa: Critérios Given-When-Then mesmo sem automação; glossário e guia de estilo
+- https://www.infoq.com/news/2016/09/bdd-anti-patterns
+  - Tópicos: 14
+  - Embasa: Antipadrões de BDD: cenários após o código, via interface, ruidosos, abuso de esquemas
+- https://blog.crisp.se/2016/01/25/henrikkniberg/making-sense-of-mvp
+  - Tópicos: 15
+  - Embasa: Confusão do termo MVP, earliest testable/usable/lovable, metáfora do skateboard, evitar entrega em big bang
+- https://www.startuplessonslearned.com/2009/08/minimum-viable-product-guide.html
+  - Tópicos: 15
+  - Embasa: Definição de MVP por aprendizado validado, julgamento contextual, custo de aprender deliberadamente, smoke tests
+- https://www.goodreads.com/author_blog_posts/6851051-how-to-identify-your-riskiest-business-model-assumptions?tab=book
+  - Tópicos: 15
+  - Embasa: Testar primeiro a premissa mais arriscada e crítica a escolhê-la por intuição ou lista padrão
+- https://martinfowler.com/bliki/MonolithFirst.html
+  - Tópicos: 16
+  - Embasa: Monolito modular primeiro, fronteiras difíceis de acertar cedo, posição minoritária de serviços desde o início
+- https://gojko.net/2014/06/09/forget-the-walking-skeleton-put-it-on-crutches/
+  - Tópicos: 16
+  - Embasa: Definição de walking skeleton, dancing skeleton, alternativa minoritária das muletas
+- https://wirfs-brock.com/rebecca/blog/2011/01/18/agile-architecture-myths-2-architecture-decisions-should-be-made-at-the-last-responsible-moment/
+  - Tópicos: 16
+  - Embasa: Momento mais responsável versus último momento responsável; quais decisões tomar cedo
+- https://dev.to/simonbrown/software-architecture-isn-t-about-big-design-up-front-4hol
+  - Tópicos: 16
+  - Embasa: Nem projeto antecipado enorme nem nenhum; critérios de parada; decisões significativas por custo de mudança; timebox
+- https://martinfowler.com/bliki/PurposeOfEstimation.html
+  - Tópicos: 17
+  - Embasa: Fowler: propósito da estimativa, decisões, expectativas, validade
+- https://stevemcconnell.com/17-theses-software-estimation-expanded/
+  - Tópicos: 17
+  - Embasa: McConnell: 17 teses, estimar vs planejar, crítica a #NoEstimates
+- https://www.ronjeffries.com/articles/2015-07-03-estimation-again/
+  - Tópicos: 17
+  - Embasa: Jeffries: posição de reduzir estimativas e questionar cada elemento do processo
+- https://www.mountaingoatsoftware.com/agile/agile-estimation-estimating-with-story-points
+  - Tópicos: 17
+  - Embasa: Cohn: story points, estimativa relativa, velocidade, limitações
+- https://www.scrum.org/resources/blog/create-faster-and-more-accurate-forecasts-using-probabilities
+  - Tópicos: 17
+  - Embasa: Passos do Monte Carlo com vazão histórica, percentis, reprevisão
+- https://blackswanfarming.com/cost-of-delay/
+  - Tópicos: 18
+  - Embasa: Definição de custo do atraso, valor mais urgência
+- https://blackswanfarming.com/cost-of-delay-divided-by-duration/
+  - Tópicos: 18
+  - Embasa: CD3, premissas, foco no numerador, lotes menores
+- https://blackswanfarming.com/comparing-cost-of-delay-approaches
+  - Tópicos: 18
+  - Embasa: Crítica a MoSCoW, à fórmula aditiva de framework de escala, a classes de serviço; recomendação de quantificar
+- https://blackswanfarming.com/urgency-profiles/
+  - Tópicos: 18
+  - Embasa: Perfis de urgência e último início viável
+- https://www.mountaingoatsoftware.com/blog/5-key-factors-for-effective-product-backlog-prioritization
+  - Tópicos: 18
+  - Embasa: Valor, custo, aprendizado, risco, dependências; sem fórmula combinada
+- https://www.mountaingoatsoftware.com/blog/needs-wants-and-wishes-on-your-product-backlog
+  - Tópicos: 18
+  - Embasa: Necessidades, desejos e aspirações com teste de abandono
+- https://www.intercom.com/blog/rice-simple-prioritization-for-product-managers/
+  - Tópicos: 18
+  - Embasa: RICE: fórmula, escalas, exemplo, ressalvas
+- https://www.prodpad.com/blog/invented-now-next-later-roadmap/
+  - Tópicos: 19
+  - Embasa: Formato agora-próximo-depois, certeza distribuída no tempo, roadmap sem datas por padrão, priorizar problemas, ligar a objetivos
+- https://www.svpg.com/the-alternative-to-roadmaps/
+  - Tópicos: 19
+  - Embasa: Roadmap como promessa implícita, compromissos de alta integridade, resultado versus saída; posição minoritária de abolir o roadmap
+- https://gojko.net/2007/12/04/waterfall-trap
+  - Tópicos: 19
+  - Embasa: Confundir entrega incremental com iterativa recria a armadilha da cascata; qualidade construída por ciclos
+- https://industriallogic.com/blog/evolution-cupcakes-and-skeletons
+  - Tópicos: 19
+  - Embasa: Pergunta da primeira versão, cortes verticais em vez de camadas, equilíbrio entre riscos e valor para escolher o que evoluir
+- https://blog.mozilla.org/ux/2019/05/the-11-secrets-of-iterative-and-incremental-product-development-a-lightining-talk/
+  - Tópicos: 19
+  - Embasa: Núcleo robusto primeiro, iterações curtas, definição divergente de incremental
+- https://www.infoq.com/news/2008/01/iterating-and-incrementing
+  - Tópicos: 19
+  - Embasa: Iteração precisa ser planejada; incremento permite liberar o que existe se o prazo estourar
+
+## Sites e documentação (98)
+
+- https://hub.ireb.org/legacy/hub-download/media/pages/downloads/cpre-glossary/510f672cfd-1760005471/ireb_cpre_glossary_en_2.2.pdf
+  - Tópicos: 01
+  - Embasa: Definições de requisito, funcional, qualidade, restrição, não funcional, níveis, rastreabilidade, linha de base, pedido de mudança (lido por extração local do PDF)
+- https://www.volere.org/templates/volere-requirements-specification-template/
+  - Tópicos: 01
+  - Embasa: Tipos de requisito do template e critério de aceitação (fit criterion)
+- https://en.wikipedia.org/wiki/Architecturally_significant_requirements
+  - Tópicos: 01
+  - Embasa: Definição de ASR, características e indicadores de Chen et al. (2013)
+- https://www.sei.cmu.edu/library/attribute-driven-design-create-software-architectures-using-architecturally-significant-requirements
+  - Tópicos: 01
+  - Embasa: ASRs incluem requisitos funcionais, de qualidade e restrições
+- https://people.computing.clemson.edu/~johnmc/courses/Publish/openup/guidances/checklists/good_requirements_594ACCBD.html
+  - Tópicos: 01
+  - Embasa: Checklist de qualidades de bons requisitos
+- https://iso25000.com/index.php/en/iso-25000-standards/iso-25010
+  - Tópicos: 02
+  - Embasa: ISO/IEC 25010: características e subcaracterísticas (também ?start=1, 2, 3)
+- https://quality.arc42.org/dimensions
+  - Tópicos: 02
+  - Embasa: Nove dimensões do modelo arc42, não ortogonais
+- https://quality.arc42.org/tag-flexible
+  - Tópicos: 02
+  - Embasa: Definição ISO 2023 de flexibilidade e lista de qualidades flexíveis
+- https://quality.arc42.org/tag-safe
+  - Tópicos: 02
+  - Embasa: Definição ISO 2023 de proteção (safety) e subqualidades
+- https://quality.arc42.org/qualities/availability
+  - Tópicos: 02
+  - Embasa: Definição de disponibilidade e qualidades relacionadas
+- https://quality.arc42.org/qualities/scalability
+  - Tópicos: 02
+  - Embasa: Definição de escalabilidade
+- https://quality.arc42.org/qualities/deployability
+  - Tópicos: 02
+  - Embasa: Definição de implantabilidade
+- https://quality.arc42.org/qualities/operability
+  - Tópicos: 02
+  - Embasa: Definição de operabilidade
+- https://quality.arc42.org/
+  - Tópicos: 02, 03
+  - Embasa: Visão geral do catálogo arc42 (191 qualidades, exemplos e abordagens); Catálogo de requisitos de qualidade como cenários
+- https://en.wikipedia.org/wiki/FURPS
+  - Tópicos: 02
+  - Embasa: Categorias e origem do FURPS+
+- https://en.wikipedia.org/wiki/ISO/IEC_25010
+  - Tópicos: 02
+  - Embasa: Mudanças de ISO 9126 para 25010 e cadeia qualidade interna, externa e em uso
+- https://en.wikipedia.org/wiki/List_of_system_quality_attributes
+  - Tópicos: 02
+  - Embasa: Sinônimos, subconjuntos (RASUI, dependabilidade, agilidade) e atributos internos e externos
+- https://docs.arc42.org/section-10/
+  - Tópicos: 03
+  - Embasa: Seção 10: cenários de uso, mudança e falha, forma curta e longa
+- https://quality.arc42.org/articles/specify-quality-requirements
+  - Tópicos: 03
+  - Embasa: Duas camadas de especificação, propriedades de critério mensurável, armadilhas
+- https://dmccreary.github.io/atam/chapters/07-utility-trees-prioritization/
+  - Tópicos: 03
+  - Embasa: Estrutura da árvore de utilidade, notas A/M/B, matriz de priorização, heurísticas de tamanho
+- https://dmccreary.github.io/atam/chapters/10-risk-analysis-atam-reporting/
+  - Tópicos: 04
+  - Embasa: Curso aberto sobre ATAM (autoria não verificada): trade-off versus risco, severidade e probabilidade, temas de risco, não-risco com evidência
+- https://dmccreary.github.io/atam/
+  - Tópicos: 04
+  - Embasa: Índice do curso aberto de ATAM; confirmou que não descreve variante leve
+- https://en.wikipedia.org/wiki/Architecture_tradeoff_analysis_method
+  - Tópicos: 04
+  - Embasa: Nove etapas do ATAM, fases e uso cedo no ciclo
+- https://en.wikipedia.org/wiki/Architectural_decision
+  - Tópicos: 04
+  - Embasa: Decisão arquitetural, problema perverso, decisões pendentes, riscos de decisão em grupo
+- https://en.wikipedia.org/wiki/Weighted_sum_model
+  - Tópicos: 04
+  - Embasa: Soma ponderada exige unidades comensuráveis; pesos contestáveis
+- https://en.wikipedia.org/wiki/Spiral_model
+  - Tópicos: 05
+  - Embasa: Modelo em espiral de Boehm: ciclo dirigido por risco, esforço determinado por risco, concepções erradas
+- https://en.wikipedia.org/wiki/Spike_(software_development)
+  - Tópicos: 05
+  - Embasa: Spike técnico × funcional, tempo limitado, uso com parcimônia, abuso como evitação de decisão
+- https://teaching.csse.uwa.edu.au/units/CITS5502//lectures/wk03/Lec05.pdf
+  - Tópicos: 05
+  - Embasa: Exposição e alavancagem de risco, dez maiores riscos de Boehm e técnicas associadas
+- https://github.com/ddd-crew/bounded-context-canvas
+  - Tópicos: 06, 08
+  - Embasa: Seção de linguagem ubíqua do canvas de contexto; Campos do Bounded Context Canvas, dicas de oficina, métricas de verificação
+- https://noti.st/punkstarman/WLhpbe/slides
+  - Tópicos: 06
+  - Embasa: Opções de idioma do domínio vs código, regra prática e opção minoritária
+- https://github.com/ddd-crew/core-domain-charts
+  - Tópicos: 07
+  - Embasa: Eixos, pistas de complexidade e de diferenciação, variantes de uso do gráfico
+- https://github.com/ddd-crew/ddd-starter-modelling-process
+  - Tópicos: 07, 11
+  - Embasa: Lugar da decomposição e da estratégia no processo de modelagem; Os oito passos do roteiro, técnicas por passo e variações
+- https://www.wardleymaps.com/evolution
+  - Tópicos: 07
+  - Embasa: Quatro estágios de evolução e construir versus terceirizar por estágio
+- https://www.wardleymaps.com/glossary/evolution-stages
+  - Tópicos: 07, 11
+  - Embasa: Características e foco estratégico por estágio; Quatro estágios de evolução e implicações de construir, comprar e terceirizar
+- https://en.wikipedia.org/wiki/Business_capability_model
+  - Tópicos: 07
+  - Embasa: Mapa de capacidades, mapa de calor e separação entre capacidades centrais e terceirizáveis
+- https://www.educative.io/courses/domain-driven-design/my4wB71NWNE
+  - Tópicos: 07
+  - Embasa: Exemplo dos três tipos de subdomínio
+- https://github.com/ddd-crew/context-mapping
+  - Tópicos: 09
+  - Embasa: Nove padrões e três relações de times, mapas pequenos por pergunta, explicar padrões antes de desenhar
+- https://contextmapper.org/docs/context-map/
+  - Tópicos: 09
+  - Embasa: Relações simétricas e assimétricas, papéis upstream/downstream, mapas as-is/to-be e organizacionais, poder do downstream
+- https://contextmapper.org/docs/partnership/
+  - Tópicos: 09
+  - Embasa: Simetria de partnership
+- https://contextmapper.org/docs/shared-kernel/
+  - Tópicos: 09
+  - Embasa: Simetria de shared kernel
+- https://innoq.com/ch/talks/2020/02/context-map-talk-dddeurope-2020
+  - Tópicos: 09
+  - Embasa: Mapa expõe a dinâmica organizacional e política implícita
+- https://academy.threedots.tech/knowledge/context-mapping
+  - Tópicos: 09
+  - Embasa: O que registrar em cada ponto de integração e quando fazer o mapa
+- https://github.com/ddd-crew/eventstorming-glossary-cheat-sheet
+  - Tópicos: 10
+  - Embasa: Notação por nível, definições de política, comando, informação e restrição/agregado, hotspots, fluxo da sessão
+- https://www.eventstorming.com/
+  - Tópicos: 10
+  - Embasa: Estilos (melhorar, vislumbrar, explorar, desenhar) e propósito da oficina
+- https://github.com/mariuszgil/awesome-eventstorming
+  - Tópicos: 10
+  - Embasa: Panorama de recursos, extensões de notação e recursos de sessão remota
+- https://en.wikipedia.org/wiki/Event_storming
+  - Tópicos: 10
+  - Embasa: Sequência evento, comando, agregado, e papéis de ator e sistema externo
+- https://github.com/ContextMapper/contextmapper.github.io/blob/master/_docs/tutorials/event-storming.md
+  - Tópicos: 10
+  - Embasa: Passagem de comandos, eventos e agregados do mural para contextos delimitados e subdomínios
+- https://domainstorytelling.org/
+  - Tópicos: 11
+  - Embasa: Propósito do método, recursos e ferramenta aberta de apoio
+- https://domainstorytelling.org/quick-start-guide
+  - Tópicos: 11
+  - Embasa: Notação pictográfica, regras de frase, eixos de escopo, papéis e passos da oficina
+- https://domainstorytelling.org/requirements
+  - Tópicos: 11
+  - Embasa: De histórias a requisitos e backlog
+- https://domainstorytelling.org/domain-driven-design
+  - Tópicos: 11
+  - Embasa: Linguagem ubíqua, fronteiras de contextos e ponte para o modelo tático
+- https://domainstorytelling.org/articles
+  - Tópicos: 11
+  - Embasa: Existência de material sobre comunicação entre contextos e comparação com notações de processo
+- https://www.impactmapping.org/
+  - Tópicos: 11
+  - Embasa: Elementos do impact map, priorização e condução da sessão
+- https://github.com/ddd-crew/domain-message-flow-modelling
+  - Tópicos: 11
+  - Embasa: Notação, passos e faixa de 5 a 9 mensagens do fluxo de mensagens de domínio
+- https://en.wikipedia.org/wiki/Wardley_map
+  - Tópicos: 11
+  - Embasa: Eixos do mapa, movimento dos componentes e crítica sobre premissas
+- https://alistairmavin.com/ears/
+  - Tópicos: 12
+  - Embasa: Seis padrões EARS, ordem fixa de cláusulas, contagem de pré-condições, gatilho, sistema e respostas
+- https://cdn.jsdelivr.net/npm/usecases-skill@0.1.0/skills/usecases/use-case-guide.md
+  - Tópicos: 12
+  - Embasa: Resumo secundário das regras do livro de Cockburn: níveis, formatos, 3 a 9 passos, extensões, garantias, erros comuns
+- https://www.businessrulesgroup.org/brmanifesto.htm
+  - Tópicos: 12
+  - Embasa: Business Rules Manifesto: regras separadas de processos, declarativas, bem formadas, de propriedade do negócio
+- https://en.wikipedia.org/wiki/Use_case
+  - Tópicos: 12
+  - Embasa: Estrutura do caso de uso, limites da técnica e equívocos comuns
+- https://www.ibm.com/docs/en/SSZGQX/com.ibm.di.get.started/topics/con_logictut_task1.html
+  - Tópicos: 12
+  - Embasa: Completude e consistência de tabelas de regras, verificação por grade
+- https://www.agilealliance.org/glossary/user-stories/
+  - Tópicos: 13
+  - Embasa: Definição de história, INVEST como checklist, detalhe crescente com a proximidade da implementação
+- https://martinfowler.com/bliki/UserStory.html
+  - Tópicos: 13
+  - Embasa: História como fatia de comportamento, origem em XP, INVEST
+- https://framework.scaledagile.com/story/
+  - Tópicos: 13
+  - Embasa: História como fatia vertical pequena, histórias habilitadoras
+- https://framework.scaledagile.com/enablers
+  - Tópicos: 13
+  - Embasa: Tipos de enablers como itens de backlog de primeira classe
+- https://cucumber.io/docs/bdd/
+  - Tópicos: 14
+  - Embasa: Três práticas do BDD (descoberta, formulação, automação), conversa, exemplos e regras
+- https://cucumber.io/docs/bdd/better-gherkin/
+  - Tópicos: 14
+  - Embasa: Declarativo x imperativo, detalhes na automação, teste de reescrita
+- https://cucumber.io/docs/bdd/who-does-what/
+  - Tópicos: 14
+  - Embasa: Três amigos, papéis, quem escreve os cenários, passos atômicos
+- https://cucumber.io/docs/gherkin/reference/
+  - Tópicos: 14
+  - Embasa: Semântica de Given/When/Then, regra, exemplo, contexto compartilhado, esquema com tabela de exemplos
+- https://cucumber.io/docs/guides/anti-patterns/
+  - Tópicos: 14
+  - Embasa: Passos acoplados à funcionalidade e passos com conjunção
+- https://martinfowler.com/bliki/GivenWhenThen.html
+  - Tópicos: 14
+  - Embasa: Given-When-Then como estilo; relação com Arrange-Act-Assert e teste em quatro fases
+- https://martinfowler.com/bliki/SpecificationByExample.html
+  - Tópicos: 14
+  - Embasa: Exemplos como especificação e suas limitações
+- https://www.agilealliance.org/glossary/bdd/
+  - Tópicos: 14
+  - Embasa: BDD como síntese de TDD e ATDD, foco em valor de negócio, linguagem comum
+- https://agilealliance.org/glossary/acceptance
+  - Tópicos: 14
+  - Embasa: Teste de aceitação binário, riscos de detalhe técnico, controvérsia de custo
+- https://www.agilealliance.org/glossary/definition-of-done/
+  - Tópicos: 14
+  - Embasa: DoD como acordo explícito, enxuto e visível
+- https://scrumguides.org/scrum-guide.html
+  - Tópicos: 14
+  - Embasa: DoD como compromisso de qualidade do incremento; refinamento contínuo
+- https://www.scrum.org/node/12275
+  - Tópicos: 14
+  - Embasa: Níveis de pronto (história x incremento) e a armadilha de reduzir a DoD aos critérios de aceite
+- https://cucumber-diseases.github.io/smells
+  - Tópicos: 14
+  - Embasa: Smells em cenários: Then ausente, coletor de dados, When intermediário, efeito colateral no Then
+- https://www.agilealliance.org/glossary/mvp/
+  - Tópicos: 15
+  - Embasa: Definição de MVP, "viável" como qualidade suficiente para medir demanda, contraste com MMF/MMP, armadilhas comuns
+- https://www.syncdev.com/minimum-viable-product/
+  - Tópicos: 15
+  - Embasa: MVP centrado no público-alvo, equilíbrio entre retorno e risco, só funcionalidades essenciais, custo de funcionalidades extras
+- https://theleanstartup.com/principles
+  - Tópicos: 15
+  - Embasa: Construir-medir-aprender, aprendizado validado, contabilidade de inovação, pivô
+- https://www.ionos.com/digitalguide/startup/grow-your-business/minimum-viable-product-mvp/
+  - Tópicos: 15
+  - Embasa: Atribuição do termo a Frank Robinson e armadilhas comuns de MVP
+- https://continuousarchitecture.com/continuous-architecture-principles/
+  - Tópicos: 16
+  - Embasa: Seis princípios de arquitetura contínua: atributos de qualidade, adiar decisões, projetar para mudança, build/test/deploy/operar, equipes
+- https://www.artima.com/articles/tracer-bullets-and-prototypes
+  - Tópicos: 16
+  - Embasa: Entrevista com Hunt e Thomas: tracer code de ponta a ponta e permanente versus protótipo descartável; uma funcionalidade por vez
+- https://agilealliance.org/glossary/planning-poker
+  - Tópicos: 17
+  - Embasa: Procedimento e origem do planning poker, consenso não obrigatório
+- https://en.wikipedia.org/wiki/Three-point_estimation
+  - Tópicos: 17
+  - Embasa: Fórmulas PERT e triangular, soma de variâncias, limitações
+- https://en.wikipedia.org/wiki/Hofstadter%27s_law
+  - Tópicos: 17
+  - Embasa: Enunciado e origem da lei de Hofstadter
+- https://framework.scaledagile.com/wsjf/
+  - Tópicos: 18
+  - Embasa: WSJF como CoD relativo ÷ duração relativa, três componentes, custo afundado (conteúdo parcial por login)
+- https://en.wikipedia.org/wiki/Cost_of_delay
+  - Tópicos: 18
+  - Embasa: CoD como derivada do valor, unidade valor/tempo, CD3/WSJF
+- https://www.productplan.com/glossary/moscow-prioritization/
+  - Tópicos: 18
+  - Embasa: MoSCoW: definições, não ordena dentro de baldes, vieses
+- https://www.productplan.com/glossary/kano-model/
+  - Tópicos: 18
+  - Embasa: Kano em roadmap, limitação
+- https://www.productplan.com/glossary/cost-of-delay/
+  - Tópicos: 18
+  - Embasa: Cálculo simplificado de CoD
+- https://airfocus.com/glossary/what-is-100-dollar-test-prioritization/
+  - Tópicos: 18
+  - Embasa: Método dos 100 pontos, vantagens e vieses
+- https://www.agilealliance.org/glossary/incremental-development/
+  - Tópicos: 19
+  - Embasa: Incremento como versão utilizável e vertical, não camada técnica; incremental e iterativo não são idênticos
+- https://en.wikipedia.org/wiki/Iterative_and_incremental_development
+  - Tópicos: 19
+  - Embasa: Definições combinadas, lista de controle de tarefas, fases de abertura/elaboração/construção/transição, análise e projeto uma iteração à frente
+- https://en.wikipedia.org/wiki/Rolling-wave_planning
+  - Tópicos: 19
+  - Embasa: Planejamento em ondas: curto prazo sobre premissas de alto nível que se refinam ao longo do projeto
+- https://home.iscte-iul.pt/~hro/RUPSmallProjects/core.base_rup/guidances/concepts/lifecycle_objectives_9E53DCF8.html
+  - Tópicos: 19
+  - Embasa: Marco como ponto de decisão com critérios (escopo, estimativas, requisitos, riscos com mitigação), valores aproximados refinados depois
+- https://www.productplan.com/learn/outcome-driven-roadmaps/
+  - Tópicos: 19
+  - Embasa: Roadmap por resultados versus por funcionalidades, objetivo mais meta com prazo, temas ligados a resultado mensurável
+- https://leaddev.com/process/how-craft-realistic-technology-roadmap
+  - Tópicos: 19
+  - Embasa: Roadmap técnico derivado do de produto, roadmap versus plano técnico, bloqueio em fila, dívida arquitetural, envolver engenharia cedo
+
+## Fontes tentadas e não usadas
+
+- Páginas da O'Reilly (livros de Bass, Richards e Ford, Khononov, Vernon, Newman, Patton, Cohn, Wiegers, Reinertsen, Freeman e Pryce, Hohpe e outros), DTIC e vários PDFs do SEI: 403 ou conteúdo ilegível; não citados como abertos.
+- Google Books: prévias bloqueadas por verificação anti-robô ou sem texto; não contornado.
+- Texto integral de livros não aberto em nenhum tópico; os livros aparecem nos tópicos como "(não aberto: citado por conhecimento consolidado)" quando citados sem leitura, e a lista acima traz só o que de fato abriu (sumário, trecho, resenha, material do autor ou do curso).
+- Normas ISO/IEC/IEEE 29148 e 25010 (texto): não abertas; usados resumos, catálogos e páginas de terceiros.
+- Cópias de capítulos de livros comerciais em sites de universidades: lidas em um caso, não citadas por dúvida de autorização.
+- Medium (Nick Tune, Wardley), jpattonassociates (ensaio original), agilealliance (alguns verbetes), pmi.org: 403 ou 404; não citados.

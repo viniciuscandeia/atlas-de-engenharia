@@ -64,8 +64,8 @@ O banco só garante atomicidade do teste-e-escrita; quem interpreta "0 linhas af
 **Transação ociosa.** Transação aberta sem executar nada (cliente esperando input, bug de vazamento de conexão, job externo lento) segura seus locks e também fixa o snapshot, impedindo a limpeza de versões antigas de linhas. O efeito secundário é inchaço de tabela e índice e lentidão progressiva em tabelas de alta rotatividade (filas).
 
 **Timeouts relevantes** (nomes genéricos):
-- `lock_timeout`: aborta o comando que espera mais que N por um lock; vale por tentativa de aquisição e cobre locks explícitos e implícitos.
-- `statement_timeout`: limita a duração total do comando. Se for menor ou igual ao `lock_timeout`, o de lock nunca dispara.
+- timeout de espera por lock: aborta o comando que espera mais que N por um lock; vale por tentativa de aquisição e cobre locks explícitos e implícitos.
+- timeout de comando: limita a duração total do comando. Se for menor ou igual ao timeout de espera por lock, o de lock nunca dispara.
 - `idle_in_transaction_timeout`: encerra a sessão ociosa dentro de transação.
 - `transaction_timeout`: limita a duração total da transação.
 - tempo de espera para disparar a detecção de deadlock: normalmente 1 s; também define quando o log de espera por lock registra.
@@ -75,8 +75,8 @@ O banco só garante atomicidade do teste-e-escrita; quem interpreta "0 linhas af
 1. **DEVE** adquirir locks de linhas e tabelas sempre na mesma ordem global em todas as transações (ex.: ordenar ids ascendente antes de atualizar um lote; mesma sequência de tabelas). Porque: ordem consistente elimina o ciclo de espera, que é a causa de quase todo deadlock.
 2. **DEVE** tratar falha por deadlock e por serialização como evento normal: repetir a transação **inteira** (não só o comando), com limite de tentativas e espera com jitter. Porque: a vítima é imprevisível e a lógica correta ainda assim pode ser abortada.
 3. **DEVE** manter transações curtas: nada de chamada de rede, input de usuário ou processamento pesado entre `BEGIN` e `COMMIT`. Porque: locks duram até o fim da transação; duração é o multiplicador de toda contenção.
-4. **DEVE** configurar `idle_in_transaction_timeout` e `statement_timeout` por papel/serviço (não só globalmente no arquivo do servidor). Porque: transação ociosa segura locks e impede a limpeza de versões antigas.
-5. **DEVE** definir `lock_timeout` curto (centenas de ms a poucos segundos) na sessão que executa DDL em tabela com tráfego, e repetir com backoff exponencial quando estourar. Porque: o DDL esperando é amplificador da fila; falhar rápido libera os pedidos enfileirados.
+4. **DEVE** configurar `idle_in_transaction_timeout` e timeout de comando por papel/serviço (não só globalmente no arquivo do servidor). Porque: transação ociosa segura locks e impede a limpeza de versões antigas.
+5. **DEVE** definir timeout de espera por lock curto (centenas de ms a poucos segundos) na sessão que executa DDL em tabela com tráfego, e repetir com backoff exponencial quando estourar. Porque: o DDL esperando é amplificador da fila; falhar rápido libera os pedidos enfileirados.
 6. **DEVE** ter índice nas colunas de `WHERE` de `UPDATE`, `DELETE` e `SELECT ... FOR UPDATE`. Porque: sem índice a varredura trava (ou toca) registros e intervalos demais, ampliando conflito e deadlock.
 7. **DEVE** pedir o modo de lock mais forte necessário **na primeira vez** que tocar o recurso (ex.: `FOR UPDATE` direto, em vez de ler com lock compartilhado e depois atualizar). Porque: a promoção compartilhado→exclusivo entre duas transações é um deadlock clássico.
 8. **DEVE** conferir o número de linhas afetadas em toda atualização condicional por versão e tratar zero como conflito. Porque: ignorar o resultado reintroduz o lost update silenciosamente.
@@ -102,12 +102,12 @@ O banco só garante atomicidade do teste-e-escrita; quem interpreta "0 linhas af
 | Cálculo é uma única expressão sobre a linha | Atualização atômica no comando, sem lock explícito | Ler-modificar-escrever com versão ou `FOR UPDATE` |
 | Vários consumidores tiram itens de uma tabela-fila | `FOR UPDATE SKIP LOCKED ... LIMIT n` em transação curta; marcar como em processamento e commitar logo | Se precisa de ordem estrita global, um único consumidor ou partição por chave |
 | Item de fila precisa de processamento longo | Reivindicar (status + dono + prazo) em transação curta, processar fora, concluir em outra transação, recuperar prazos vencidos | Manter o lock por todo o processamento só se for curto e o motor tolerar |
-| Operação pode ser pulada ou recusada se ocupada | `NOWAIT`, responder "ocupado" | `lock_timeout` com repetição |
+| Operação pode ser pulada ou recusada se ocupada | `NOWAIT`, responder "ocupado" | timeout de espera por lock com repetição |
 | Exclusão mútua de tarefa lógica sem linha natural | Lock advisory de transação | Linha-semáforo com `FOR UPDATE` quando precisa de auditoria/estado |
 | Atualização em lote de várias linhas | Ordenar chaves e atualizar na mesma ordem; lotes pequenos | Se a ordem for impossível, aceitar e repetir após deadlock |
 | Precisa travar intervalo para evitar inserção (unicidade lógica) | Preferir constraint única/exclusão no banco | Lock de intervalo ou nível serializável |
 | Varreduras com lock tocam registros demais | Criar/ajustar índice na condição | Reescrever consulta para chave exata |
-| DDL em tabela com tráfego | `lock_timeout` curto + repetição com backoff; olhar transações longas antes | Janela de manutenção |
+| DDL em tabela com tráfego | timeout de espera por lock curto + repetição com backoff; olhar transações longas antes | Janela de manutenção |
 | Transação longa de relatório | Rodar em réplica dedicada ou com timeout; nunca na tabela quente em escrita | Aceitar só com limite de duração |
 | Fila de lock crescendo | Achar a raiz da cadeia (quem bloqueia o bloqueador) e tratá-la, em vez de matar vítimas na ponta | Cancelar a sessão raiz se sem impacto |
 | Deadlocks frequentes | Habilitar log de todos os deadlocks, comparar as duas instruções do ciclo | Reordenar, encurtar, indexar |
@@ -122,7 +122,7 @@ O banco só garante atomicidade do teste-e-escrita; quem interpreta "0 linhas af
 - [ ] Mapeei quais recursos cada transação toca e em que ordem; defini uma ordem canônica (por tabela e por chave).
 - [ ] Escolhi explicitamente pessimista, otimista (versão) ou atômico por comando para cada caso de escrita concorrente.
 - [ ] Tabelas atualizadas por concorrência têm coluna de versão quando o fluxo é leitura-modifica-escreve com janela.
-- [ ] Defini `lock_timeout`, `statement_timeout`, timeout de transação ociosa e de transação por serviço/papel.
+- [ ] Defini timeout de espera por lock, timeout de comando, timeout de transação ociosa e de transação por serviço/papel.
 - [ ] Há política de repetição (limite, backoff, jitter) para deadlock, serialização e timeout de lock.
 - [ ] Nenhuma chamada externa dentro da transação.
 - [ ] Fila no banco: índice parcial/ordenado na coluna de seleção, lote pequeno, estado explícito, recuperação de itens abandonados.
@@ -133,7 +133,7 @@ O banco só garante atomicidade do teste-e-escrita; quem interpreta "0 linhas af
 - [ ] Toda atualização condicional por versão confere linhas afetadas.
 - [ ] Nenhum `FOR UPDATE` sem índice de apoio na condição.
 - [ ] Lotes ordenados antes de atualizar; sem leitura compartilhada seguida de promoção.
-- [ ] Nenhum `LOCK TABLE`/DDL sem `lock_timeout` e repetição em caminho com tráfego.
+- [ ] Nenhum `LOCK TABLE`/DDL sem timeout de espera por lock e repetição em caminho com tráfego.
 - [ ] Consumidor de fila não segura transação durante o trabalho longo.
 - [ ] Nenhuma sessão fica "ociosa em transação" por mais que o limite; pool não vaza conexão com transação aberta.
 - [ ] Locks advisory por sessão não são usados com pool de conexões sem liberação garantida.
@@ -144,7 +144,7 @@ O banco só garante atomicidade do teste-e-escrita; quem interpreta "0 linhas af
 | Sinal observável | Correção |
 |---|---|
 | Picos de "deadlock detected" entre duas rotas que atualizam as mesmas tabelas | Alinhar ordem de acesso; ordenar chaves do lote; encurtar transação |
-| Tudo trava durante migration; pool esgotado; causa raiz é uma consulta longa antiga | `lock_timeout` + repetição; matar/limitar transação longa; checar antes de rodar DDL |
+| Tudo trava durante migration; pool esgotado; causa raiz é uma consulta longa antiga | timeout de espera por lock + repetição; matar/limitar transação longa; checar antes de rodar DDL |
 | Muitas sessões "ociosas em transação" | Timeout de ociosidade; corrigir vazamento de transação/conexão na aplicação |
 | Consumidores de fila todos esperando a mesma linha | `SKIP LOCKED` com lote pequeno |
 | Fila fica lenta com o tempo apesar de poucas linhas vivas | Matar transações longas, limpeza de versões mortas, índice com predicado, mover itens em lote |
@@ -167,14 +167,14 @@ Esquema neutro: `conta(id, saldo, versao)` e `tarefa(id, status, dono, prazo, cr
 funcao transferir(origem, destino, valor):
   repetir ate 5 vezes com backoff exponencial + jitter:
     BEGIN
-    SET LOCAL lock_timeout = '2s'
+    definir timeout de espera por lock = 2s (escopo da transação)
     ids = ordenar_ascendente([origem, destino])
     SELECT id FROM conta WHERE id IN (ids) ORDER BY id FOR UPDATE   -- sempre mesma ordem
     UPDATE conta SET saldo = saldo - valor WHERE id = origem AND saldo >= valor
     se linhas_afetadas = 0: ROLLBACK; erro("saldo insuficiente")
     UPDATE conta SET saldo = saldo + valor WHERE id = destino
     COMMIT; retorna ok
-  se falha = deadlock | serializacao | lock_timeout: ROLLBACK; continua o laco
+  se falha = deadlock | serializacao | timeout_de_lock: ROLLBACK; continua o laco
   senao: ROLLBACK; propaga
 ```
 
@@ -216,9 +216,9 @@ UPDATE tarefa SET status = 'pendente', dono = NULL
 
 ```
 repetir ate N vezes:
-  SET lock_timeout = '1s'
+  definir timeout de espera por lock = 1s
   tentar: ALTER TABLE conta ADD COLUMN apelido texto      -- exige lock exclusivo
-  se estourou lock_timeout: esperar(backoff); continuar
+  se estourou o timeout de espera por lock: esperar(backoff); continuar
   senao: parar
 -- se continua falhando: investigar quem segura lock (transação longa)
 ```
@@ -236,13 +236,13 @@ repetir ate N vezes:
 
 **Blogs**
 - Brandur Leach, "Postgres Queues" (brandur.org) — https://brandur.org/postgres-queues — embasa: efeito de transações longas e versões mortas sobre tabelas-fila, mitigações (predicado, jitter, lotes) e monitoramento.
-- Xata, "Schema changes and the Postgres lock queue" — https://xata.io/blog/migrations-and-exclusive-locks — embasa: fila de locks, DDL como amplificador, `lock_timeout` curto e repetição com backoff, diagnóstico por bloqueadores.
-- Citus Data, "When Postgres blocks: 7 tips for dealing with locks" — https://www.citusdata.com/blog/2018/02/22/seven-tips-for-dealing-with-postgres-locks/ — embasa: `lock_timeout` antes de DDL, ordenação consistente contra deadlock, criação concorrente de índice, evitar locks agressivos.
+- Xata, "Schema changes and the Postgres lock queue" — https://xata.io/blog/migrations-and-exclusive-locks — embasa: fila de locks, DDL como amplificador, timeout de espera por lock curto e repetição com backoff, diagnóstico por bloqueadores.
+- Citus Data, "When Postgres blocks: 7 tips for dealing with locks" — https://www.citusdata.com/blog/2018/02/22/seven-tips-for-dealing-with-postgres-locks/ — embasa: timeout de espera por lock antes de DDL, ordenação consistente contra deadlock, criação concorrente de índice, evitar locks agressivos.
 
 **Sites/guias de referência**
 - Documentação do PostgreSQL, Explicit Locking — https://www.postgresql.org/docs/current/explicit-locking.html — embasa: modos e conflitos de lock de tabela e de linha, deadlocks e práticas, advisory locks (sessão vs transação, armadilha com LIMIT).
 - Documentação do PostgreSQL, SELECT (Locking Clause) — https://www.postgresql.org/docs/current/sql-select.html — embasa: `NOWAIT`, `SKIP LOCKED`, restrições, ordem e `LIMIT` com locking.
-- Documentação do PostgreSQL, Client Connection Defaults — https://www.postgresql.org/docs/current/runtime-config-client.html — embasa: `lock_timeout`, `statement_timeout`, `idle_in_transaction_session_timeout`, `transaction_timeout`.
+- Documentação do PostgreSQL, Client Connection Defaults — https://www.postgresql.org/docs/current/runtime-config-client.html — embasa: timeout de espera por lock, timeout de comando, `idle_in_transaction_session_timeout`, `transaction_timeout`.
 - Documentação do PostgreSQL, Lock Management — https://www.postgresql.org/docs/current/runtime-config-locks.html — embasa: `deadlock_timeout` e `max_locks_per_transaction`.
 - Documentação do MySQL 8.0, InnoDB Locking — https://dev.mysql.com/doc/refman/8.0/en/innodb-locking.html — embasa: locks de intenção e matriz, record/gap/next-key/insert intention locks, gap lock desligado em leitura confirmada.
 - Documentação do MySQL 8.0, Deadlocks in InnoDB — https://dev.mysql.com/doc/refman/8.0/en/innodb-deadlocks.html — embasa: causas de deadlock, detecção, log de todos os deadlocks e minimização.

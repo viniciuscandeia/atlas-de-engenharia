@@ -1,0 +1,1095 @@
+{
+  "slug": "planejamento-e-requisitos",
+  "topicos": [
+    {
+      "ordem": 1,
+      "slug": "fundamentos-de-requisitos",
+      "titulo": "Fundamentos de requisitos: funcionais, não funcionais, restrições e drivers arquiteturais",
+      "escopo": "Classificação de requisitos (funcionais, não funcionais/atributos de qualidade, restrições técnicas, de negócio e regulatórias), níveis de requisito (negócio, usuário, sistema), requisitos arquiteturalmente significativos (ASRs) e drivers arquiteturais, qualidades de um bom requisito (não ambíguo, verificável, rastreável), requisitos implícitos e esquecidos, premissas, rastreabilidade e gestão de mudança de requisitos.",
+      "perguntas_chave": [
+        "Qual a diferença prática entre requisito funcional, atributo de qualidade e restrição, e por que isso muda o projeto?",
+        "Como identificar quais requisitos são arquiteturalmente significativos?",
+        "Quais requisitos costumam ficar implícitos e só aparecem em produção?",
+        "Como escrever um requisito verificável e sem ambiguidade?",
+        "Como distinguir requisito de solução disfarçada de requisito?",
+        "Como manter rastreabilidade entre objetivo de negócio, requisito e decisão de projeto?"
+      ],
+      "nao_cobre": [
+        "Taxonomia detalhada de atributos de qualidade (tópico atributos-de-qualidade)",
+        "Cenários mensuráveis de qualidade (tópico cenarios-de-atributos-de-qualidade)",
+        "Descoberta de produto, entrevistas e UX research (assunto 27)",
+        "Registro de decisões em ADRs (assunto 18)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Karl Wiegers, Joy Beatty — Software Requirements (3rd ed.)",
+          "Len Bass, Paul Clements, Rick Kazman — Software Architecture in Practice (capítulos sobre architecturally significant requirements)",
+          "Suzanne Robertson, James Robertson — Mastering the Requirements Process",
+          "Ian Sommerville — Software Engineering (capítulos de engenharia de requisitos)",
+          "Michael Keeling — Design It! From Programmer to Software Architect"
+        ],
+        "artigos": [
+          "Lianping Chen, Muhammad Ali Babar, Bashar Nuseibeh — Characterizing Architecturally Significant Requirements (IEEE Software)",
+          "Martin Glinz — On Non-Functional Requirements"
+        ],
+        "blogs": [
+          "martinfowler.com"
+        ],
+        "sites": [
+          "ISO/IEC/IEEE 29148 — Requirements engineering",
+          "SEI (Software Engineering Institute) Digital Library",
+          "IREB CPRE Glossary e Syllabus",
+          "Volere Requirements Specification Template"
+        ]
+      },
+      "termos_busca": [
+        "architecturally significant requirements",
+        "functional vs non-functional requirements",
+        "architectural drivers",
+        "requirements engineering fundamentals",
+        "constraints vs requirements",
+        "requisitos funcionais e não funcionais",
+        "requisitos arquiteturalmente significativos",
+        "engenharia de requisitos",
+        "restrições de projeto de software"
+      ]
+    },
+    {
+      "ordem": 2,
+      "slug": "atributos-de-qualidade",
+      "titulo": "Atributos de qualidade: taxonomia e significado de cada um",
+      "escopo": "Catálogo dos atributos de qualidade e o que cada um exige do sistema: desempenho, escalabilidade, disponibilidade, confiabilidade, segurança, manutenibilidade, modificabilidade, testabilidade, implantabilidade, observabilidade, usabilidade, interoperabilidade, portabilidade, compatibilidade, eficiência de custo. Modelos de qualidade (ISO/IEC 25010, FURPS+), qualidades de execução versus de evolução, qualidades internas versus externas, como atributos conflitam ou se reforçam, e como selecionar os poucos atributos prioritários de um sistema.",
+      "perguntas_chave": [
+        "Quais atributos de qualidade existem e como cada um se define com precisão?",
+        "Como escolher os três a cinco atributos que realmente dirigem a arquitetura?",
+        "Quais atributos entram em conflito entre si e quais se reforçam?",
+        "Qual a diferença entre qualidades de tempo de execução e de tempo de evolução?",
+        "Como o modelo ISO/IEC 25010 organiza características e subcaracterísticas?",
+        "Que atributos costumam ser esquecidos (implantabilidade, operabilidade, custo)?"
+      ],
+      "nao_cobre": [
+        "Como escrever cenários mensuráveis (tópico cenarios-de-atributos-de-qualidade)",
+        "Táticas para alcançar cada atributo: escalabilidade (5), resiliência (6), segurança (10), observabilidade (12)",
+        "Custo como requisito em profundidade (assunto 20)",
+        "Fitness functions (assunto 18)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": true,
+      "fontes_sugeridas": {
+        "livros": [
+          "Len Bass, Paul Clements, Rick Kazman — Software Architecture in Practice (parte sobre quality attributes)",
+          "Mark Richards, Neal Ford — Fundamentals of Software Architecture (capítulos sobre architecture characteristics)",
+          "Nick Rozanski, Eoin Woods — Software Systems Architecture (perspectives)",
+          "Lawrence Chung, Brian Nixon, Eric Yu, John Mylopoulos — Non-Functional Requirements in Software Engineering"
+        ],
+        "artigos": [
+          "Mario Barbacci et al. — Quality Attributes (SEI Technical Report)",
+          "Robert Grady — FURPS model (Practical Software Metrics for Project Management and Process Improvement)"
+        ],
+        "blogs": [
+          "martinfowler.com",
+          "developertoarchitect.com (Mark Richards)"
+        ],
+        "sites": [
+          "ISO/IEC 25010 — iso25000.com",
+          "arc42 Quality Model — quality.arc42.org",
+          "SEI Digital Library — Quality Attributes",
+          "Wikipedia — List of system quality attributes"
+        ]
+      },
+      "termos_busca": [
+        "software quality attributes",
+        "architecture characteristics",
+        "ISO 25010 quality model",
+        "FURPS+",
+        "ilities software architecture",
+        "atributos de qualidade de software",
+        "requisitos não funcionais",
+        "modelo de qualidade ISO 25010",
+        "características arquiteturais"
+      ]
+    },
+    {
+      "ordem": 3,
+      "slug": "cenarios-de-atributos-de-qualidade",
+      "titulo": "Cenários de atributos de qualidade e quantificação de requisitos não funcionais",
+      "escopo": "Como transformar atributos vagos em requisitos mensuráveis e testáveis: cenário de seis partes do SEI (fonte, estímulo, ambiente, artefato, resposta, medida da resposta), utility tree, Quality Attribute Workshop, mini-QAW, Planguage de Tom Gilb, escolha de métricas e limiares, percentis em vez de médias, carga e contexto do cenário, priorização de cenários por valor e dificuldade, e como derivar metas de NFR a partir de objetivos de negócio.",
+      "perguntas_chave": [
+        "Como reescrever 'o sistema deve ser rápido' como um cenário verificável?",
+        "Quais são as seis partes de um cenário de atributo de qualidade?",
+        "Como montar e priorizar uma utility tree?",
+        "Como conduzir um Quality Attribute Workshop com stakeholders?",
+        "Que métrica e que limiar usar para cada atributo?",
+        "Como evitar NFRs irreais ou sem dono?"
+      ],
+      "nao_cobre": [
+        "Definição e operação de SLOs e error budgets (assunto 12)",
+        "Testes de carga e verificação automatizada (assunto 11)",
+        "Capacity planning (assunto 5)",
+        "RTO e RPO como técnica de DR (assunto 6)",
+        "Fitness functions (assunto 18)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Len Bass, Paul Clements, Rick Kazman — Software Architecture in Practice (quality attribute scenarios e utility tree)",
+          "Tom Gilb — Competitive Engineering",
+          "Michael Keeling — Design It! (mini-QAW e cenários)",
+          "Humberto Cervantes, Rick Kazman — Designing Software Architectures: A Practical Approach"
+        ],
+        "artigos": [
+          "Mario Barbacci et al. — Quality Attribute Workshops (QAWs), SEI Technical Report",
+          "Len Bass, Mark Klein, Felix Bachmann — Quality Attribute Design Primitives and the Attribute Driven Design Method"
+        ],
+        "blogs": [
+          "Michael Keeling — neverletdown.net"
+        ],
+        "sites": [
+          "SEI Digital Library — Quality Attribute Workshop",
+          "arc42 — seção 10 Quality Requirements",
+          "quality.arc42.org"
+        ]
+      },
+      "termos_busca": [
+        "quality attribute scenario",
+        "utility tree",
+        "quality attribute workshop",
+        "mini-QAW",
+        "Planguage Gilb",
+        "measurable non-functional requirements",
+        "cenários de atributos de qualidade",
+        "árvore de utilidade",
+        "requisitos não funcionais mensuráveis",
+        "quantificação de requisitos de qualidade"
+      ]
+    },
+    {
+      "ordem": 4,
+      "slug": "analise-de-trade-offs",
+      "titulo": "Análise de trade-offs arquiteturais",
+      "escopo": "Raciocínio e métodos para decidir entre alternativas que trocam um atributo por outro: pontos de sensibilidade e pontos de trade-off, ATAM e versões leves, CBAM e análise custo-benefício, matriz de decisão ponderada, reversibilidade de decisões (portas de mão única e de mão dupla), último momento responsável, opções reais, custo de adiar versus custo de errar, 'a opção menos pior', e vieses comuns em decisões técnicas.",
+      "perguntas_chave": [
+        "Como estruturar a comparação entre alternativas arquiteturais?",
+        "O que são pontos de sensibilidade, pontos de trade-off, riscos e não-riscos no ATAM?",
+        "Como conduzir uma avaliação leve de arquitetura sem um ATAM completo?",
+        "Como diferenciar decisões reversíveis de irreversíveis e ajustar o rigor?",
+        "Quando adiar uma decisão e quando decidir cedo?",
+        "Como incorporar custo e benefício econômico à decisão?"
+      ],
+      "nao_cobre": [
+        "Formato e registro de decisões em ADRs (assunto 18)",
+        "Comparação entre estilos arquiteturais específicos (assunto 2)",
+        "Trade-offs de consistência como CAP e PACELC (assunto 7)",
+        "Gestão de risco e incerteza (tópico riscos-premissas-e-incertezas)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Paul Clements, Rick Kazman, Mark Klein — Evaluating Software Architectures: Methods and Case Studies",
+          "Neal Ford, Mark Richards, Pramod Sadalage, Zhamak Dehghani — Software Architecture: The Hard Parts",
+          "Mark Richards, Neal Ford — Fundamentals of Software Architecture",
+          "Gregor Hohpe — The Software Architect Elevator",
+          "Len Bass, Paul Clements, Rick Kazman — Software Architecture in Practice (avaliação de arquitetura)"
+        ],
+        "artigos": [
+          "Rick Kazman, Mark Klein, Paul Clements — ATAM: Method for Architecture Evaluation (SEI Technical Report)",
+          "Rick Kazman, Jai Asundi, Mark Klein — Making Architecture Design Decisions: An Economic Approach (CBAM)",
+          "Jeff Bezos — carta aos acionistas da Amazon sobre decisões Type 1 e Type 2"
+        ],
+        "blogs": [
+          "Gregor Hohpe — architectelevator.com (opções e arquitetura)",
+          "martinfowler.com — Is Design Dead? e textos sobre irreversibilidade"
+        ],
+        "sites": [
+          "SEI — Architecture Tradeoff Analysis Method",
+          "Wikipedia — Architecture tradeoff analysis method"
+        ]
+      },
+      "termos_busca": [
+        "architecture trade-off analysis",
+        "ATAM",
+        "CBAM cost benefit analysis method",
+        "sensitivity points tradeoff points",
+        "one-way door two-way door decisions",
+        "last responsible moment",
+        "real options software architecture",
+        "análise de trade-offs arquiteturais",
+        "avaliação de arquitetura de software",
+        "decisões reversíveis e irreversíveis"
+      ]
+    },
+    {
+      "ordem": 5,
+      "slug": "riscos-premissas-e-incertezas",
+      "titulo": "Riscos, premissas e incertezas no planejamento técnico",
+      "escopo": "Planejamento dirigido por risco: identificar e priorizar riscos técnicos, modelo risk-driven para dosar quanto de arquitetura fazer, registro de premissas e como validá-las, spikes, provas de conceito e protótipos descartáveis, pre-mortem, risk storming, incógnitas conhecidas e desconhecidas, estudo de viabilidade técnica, e critérios para saber quando parar de planejar e começar a construir.",
+      "perguntas_chave": [
+        "Como identificar os riscos técnicos que merecem atenção antes de construir?",
+        "Quanto de projeto antecipado é suficiente para um dado nível de risco?",
+        "Quando fazer um spike ou prova de conceito e como delimitá-lo?",
+        "Como registrar e validar premissas que sustentam o plano?",
+        "Como conduzir um pre-mortem ou risk storming?",
+        "Como lidar com incógnitas desconhecidas no plano?"
+      ],
+      "nao_cobre": [
+        "Threat modeling e riscos de segurança (assunto 10)",
+        "Chaos engineering e DR (assunto 6)",
+        "Débito técnico (assunto 18)",
+        "Incerteza de prazo e previsão (tópico estimativa)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "George Fairbanks — Just Enough Software Architecture: A Risk-Driven Approach",
+          "Tom DeMarco, Timothy Lister — Waltzing with Bears: Managing Risk on Software Projects",
+          "Simon Brown — Software Architecture for Developers (risk storming)",
+          "Barry Boehm — Software Risk Management",
+          "Michael Keeling — Design It!"
+        ],
+        "artigos": [
+          "Barry Boehm — A Spiral Model of Software Development and Enhancement",
+          "Barry Boehm — Software Risk Management: Principles and Practices (IEEE Software)",
+          "Gary Klein — Performing a Project Premortem (Harvard Business Review)"
+        ],
+        "blogs": [
+          "George Fairbanks — georgefairbanks.com",
+          "Simon Brown — riskstorming.com"
+        ],
+        "sites": [
+          "riskstorming.com",
+          "Agile Alliance Glossary — Spike",
+          "SEI — Risk Management"
+        ]
+      },
+      "termos_busca": [
+        "risk-driven architecture",
+        "technical risk identification",
+        "risk storming",
+        "project premortem",
+        "spike proof of concept",
+        "assumptions log",
+        "arquitetura dirigida por risco",
+        "gestão de riscos técnicos",
+        "prova de conceito",
+        "premissas de projeto"
+      ]
+    },
+    {
+      "ordem": 6,
+      "slug": "linguagem-ubiqua",
+      "titulo": "Linguagem ubíqua",
+      "escopo": "Construção e manutenção de um vocabulário compartilhado entre especialistas de domínio e time técnico: como extrair termos, resolver sinônimos e homônimos, glossário vivo, linguagem presente no código, nos testes e na conversa, sinais de linguagem fraturada, relação entre linguagem e fronteira de contexto, tradução entre idioma do negócio e idioma do código, e evolução da linguagem ao longo do tempo.",
+      "perguntas_chave": [
+        "O que é linguagem ubíqua e por que ela reduz defeitos de entendimento?",
+        "Como descobrir e consolidar os termos do domínio?",
+        "Como tratar um mesmo termo com significados diferentes em áreas distintas?",
+        "Como manter a linguagem refletida em código, testes e documentação?",
+        "Quais sinais indicam que a linguagem está se degradando?",
+        "Como lidar com domínio em português e código em inglês?"
+      ],
+      "nao_cobre": [
+        "Delimitação de bounded contexts (tópico bounded-contexts)",
+        "Modelagem tática: entidades, value objects, agregados (assunto 3)",
+        "Convenções de nomes de código em geral (assunto 3)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Eric Evans — Domain-Driven Design: Tackling Complexity in the Heart of Software (Ubiquitous Language)",
+          "Vaughn Vernon — Implementing Domain-Driven Design",
+          "Vlad Khononov — Learning Domain-Driven Design",
+          "Vaughn Vernon — Domain-Driven Design Distilled"
+        ],
+        "artigos": [
+          "Eric Evans — Domain-Driven Design Reference"
+        ],
+        "blogs": [
+          "Martin Fowler — bliki UbiquitousLanguage",
+          "Vladik Khononov — vladikk.com"
+        ],
+        "sites": [
+          "domainlanguage.com",
+          "DDD Crew — github.com/ddd-crew",
+          "Virtual DDD — virtualddd.com"
+        ]
+      },
+      "termos_busca": [
+        "ubiquitous language",
+        "domain-driven design ubiquitous language",
+        "domain glossary",
+        "shared vocabulary domain experts",
+        "linguagem ubíqua",
+        "linguagem onipresente DDD",
+        "glossário de domínio"
+      ]
+    },
+    {
+      "ordem": 7,
+      "slug": "subdominios-e-destilacao-do-dominio",
+      "titulo": "Subdomínios e destilação: núcleo, suporte e genérico",
+      "escopo": "Análise do espaço do problema: decomposição do negócio em subdomínios, classificação em core, supporting e generic, destilação do core domain, core domain charts, declaração de visão do domínio, onde investir esforço de modelagem, decisão de construir, comprar ou terceirizar por tipo de subdomínio, evolução do tipo de subdomínio ao longo do tempo e mapeamento de capacidades de negócio.",
+      "perguntas_chave": [
+        "Como decompor um negócio em subdomínios?",
+        "Como distinguir subdomínio core, de suporte e genérico?",
+        "Como o tipo de subdomínio orienta construir, comprar ou terceirizar?",
+        "Como usar um core domain chart?",
+        "Onde vale investir modelagem rica e onde basta solução simples?",
+        "Qual a diferença entre subdomínio (problema) e bounded context (solução)?"
+      ],
+      "nao_cobre": [
+        "Fronteiras do modelo no espaço da solução (tópico bounded-contexts)",
+        "Gestão de dependências de terceiros (assunto 18) e integração com fornecedores (assunto 25)",
+        "Estrutura de times e ownership (assunto 21)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Eric Evans — Domain-Driven Design (parte IV, Distillation)",
+          "Vlad Khononov — Learning Domain-Driven Design (capítulos sobre subdomínios)",
+          "Vaughn Vernon — Implementing Domain-Driven Design (Domains, Subdomains, and Bounded Contexts)",
+          "Simon Wardley — Wardley Maps"
+        ],
+        "artigos": [
+          "Eric Evans — Domain-Driven Design Reference"
+        ],
+        "blogs": [
+          "Nick Tune — medium.com/nick-tune-tech-strategy-blog (Core Domain Patterns)",
+          "Vladik Khononov — vladikk.com"
+        ],
+        "sites": [
+          "DDD Crew — Core Domain Charts (github.com/ddd-crew/core-domain-charts)",
+          "DDD Crew — DDD Starter Modelling Process",
+          "learnwardleymapping.com"
+        ]
+      },
+      "termos_busca": [
+        "core domain supporting generic subdomain",
+        "strategic domain-driven design",
+        "core domain chart",
+        "domain distillation",
+        "build vs buy subdomain",
+        "business capability mapping",
+        "subdomínios DDD",
+        "domínio principal suporte genérico",
+        "destilação do domínio",
+        "construir ou comprar"
+      ]
+    },
+    {
+      "ordem": 8,
+      "slug": "bounded-contexts",
+      "titulo": "Bounded contexts: delimitação de fronteiras de modelo",
+      "escopo": "Conceito de bounded context como fronteira de consistência de um modelo e de uma linguagem; heurísticas para encontrar fronteiras (divergência de linguagem, capacidades de negócio, fluxo de processo, ritmo de mudança, autonomia de decisão, requisitos de qualidade distintos); tamanho do contexto; relação entre contexto, subdomínio, módulo, serviço e time; bounded context canvas; sinais de fronteira errada; como e quando redesenhar fronteiras.",
+      "perguntas_chave": [
+        "O que define um bounded context e o que fica dentro dele?",
+        "Quais heurísticas ajudam a encontrar boas fronteiras?",
+        "Qual a relação entre bounded context, módulo, microsserviço e time?",
+        "Como saber se um contexto está grande ou pequeno demais?",
+        "Quais sinais indicam fronteira mal posicionada?",
+        "Como usar o bounded context canvas?"
+      ],
+      "nao_cobre": [
+        "Relações entre contextos (tópico context-mapping)",
+        "Monolito modular versus microsserviços (assunto 2)",
+        "Agregados, entidades e repositórios (assunto 3)",
+        "Lei de Conway e Team Topologies (assunto 21)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Eric Evans — Domain-Driven Design (capítulo Maintaining Model Integrity)",
+          "Vaughn Vernon — Implementing Domain-Driven Design",
+          "Vlad Khononov — Learning Domain-Driven Design",
+          "Sam Newman — Building Microservices (modelagem de fronteiras)",
+          "Scott Millett, Nick Tune — Patterns, Principles, and Practices of Domain-Driven Design"
+        ],
+        "artigos": [
+          "Eric Evans — Domain-Driven Design Reference"
+        ],
+        "blogs": [
+          "Martin Fowler — bliki BoundedContext",
+          "Nick Tune — medium.com/nick-tune-tech-strategy-blog",
+          "Vladik Khononov — Bounded Contexts are NOT Microservices"
+        ],
+        "sites": [
+          "DDD Crew — Bounded Context Canvas (github.com/ddd-crew/bounded-context-canvas)",
+          "DDD Heuristics — dddheuristics.com",
+          "domainlanguage.com"
+        ]
+      },
+      "termos_busca": [
+        "bounded context",
+        "bounded context canvas",
+        "finding service boundaries",
+        "bounded context heuristics",
+        "bounded context vs subdomain",
+        "contexto delimitado DDD",
+        "fronteiras de contexto",
+        "como definir bounded contexts"
+      ]
+    },
+    {
+      "ordem": 9,
+      "slug": "context-mapping",
+      "titulo": "Context mapping: relações entre contextos",
+      "escopo": "Mapa de contextos como ferramenta de planejamento: padrões de relacionamento (partnership, shared kernel, customer-supplier, conformist, anticorruption layer, open host service, published language, separate ways, big ball of mud), relações upstream e downstream, dinâmica de poder entre times, como desenhar e manter o mapa, escolha do padrão conforme o contexto organizacional, e uso do mapa para identificar riscos de integração e dependências do roadmap.",
+      "perguntas_chave": [
+        "Quais são os padrões de context mapping e quando cada um se aplica?",
+        "Como identificar quem é upstream e quem é downstream?",
+        "Como o mapa revela riscos de integração e gargalos organizacionais?",
+        "Quando aceitar ser conformista e quando proteger o modelo?",
+        "Como desenhar e manter atualizado um context map?",
+        "Quando 'separate ways' é a melhor escolha?"
+      ],
+      "nao_cobre": [
+        "Implementação da camada anticorrupção e strangler fig (assunto 25)",
+        "Contratos e versionamento de API (assunto 9)",
+        "Team Topologies e Conway (assunto 21)",
+        "Diagramas C4 (assunto 18)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Eric Evans — Domain-Driven Design (capítulo Maintaining Model Integrity)",
+          "Vaughn Vernon — Implementing Domain-Driven Design (Context Maps)",
+          "Vlad Khononov — Learning Domain-Driven Design (Integrating Bounded Contexts)",
+          "Vaughn Vernon — Domain-Driven Design Distilled"
+        ],
+        "artigos": [
+          "Eric Evans — Domain-Driven Design Reference",
+          "Alberto Brandolini — Strategic Domain Driven Design with Context Mapping (InfoQ)"
+        ],
+        "blogs": [
+          "Nick Tune — medium.com/nick-tune-tech-strategy-blog",
+          "Michael Plöd — textos e palestras sobre context mapping"
+        ],
+        "sites": [
+          "DDD Crew — Context Mapping (github.com/ddd-crew/context-mapping)",
+          "Context Mapper — contextmapper.org",
+          "domainlanguage.com"
+        ]
+      },
+      "termos_busca": [
+        "context mapping",
+        "context map patterns",
+        "upstream downstream DDD",
+        "customer supplier conformist",
+        "shared kernel open host service published language",
+        "mapa de contextos",
+        "mapeamento de contextos DDD",
+        "padrões de relacionamento entre contextos"
+      ]
+    },
+    {
+      "ordem": 10,
+      "slug": "event-storming",
+      "titulo": "Event storming",
+      "escopo": "Oficina colaborativa de descoberta de domínio baseada em eventos: formatos big picture, process modeling e software design; notação (eventos de domínio, comandos, atores, políticas, read models, sistemas externos, hotspots, agregados); preparação, facilitação presencial e remota; exploração caótica, linha do tempo, eventos pivotais e raias; como extrair bounded contexts, linguagem e backlog do resultado; armadilhas comuns e quando não usar.",
+      "perguntas_chave": [
+        "O que é event storming e quais são seus três níveis?",
+        "Qual o significado de cada cor e elemento da notação?",
+        "Como preparar e facilitar uma sessão big picture?",
+        "Como derivar bounded contexts e hotspots a partir do mural?",
+        "Como passar do nível de processo para o nível de design?",
+        "Quais erros de facilitação comprometem o resultado?"
+      ],
+      "nao_cobre": [
+        "Outras oficinas de modelagem (tópico domain-storytelling-e-modelagem-colaborativa)",
+        "Arquitetura event-driven e event sourcing (assunto 2)",
+        "Projeto de agregados (assunto 3)",
+        "Mensageria (assunto 8)"
+      ],
+      "cobre_obrigatorios": [
+        "event storming"
+      ],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Alberto Brandolini — Introducing EventStorming (Leanpub)",
+          "Vlad Khononov — Learning Domain-Driven Design (capítulo EventStorming)",
+          "Vaughn Vernon — Domain-Driven Design Distilled",
+          "Paul Rayner — The EventStorming Handbook (Leanpub)"
+        ],
+        "artigos": [
+          "Alberto Brandolini — Introducing Event Storming (post original em ziobrando.blogspot.com)"
+        ],
+        "blogs": [
+          "Alberto Brandolini — ziobrando.blogspot.com",
+          "Mariusz Gil — Awesome EventStorming",
+          "Kenny Baas-Schwegler — baasie.com"
+        ],
+        "sites": [
+          "eventstorming.com",
+          "DDD Crew — EventStorming Glossary & Cheat Sheet (github.com/ddd-crew/eventstorming-glossary-cheat-sheet)",
+          "github.com/mariuszgil/awesome-eventstorming",
+          "Virtual DDD — virtualddd.com"
+        ]
+      },
+      "termos_busca": [
+        "event storming",
+        "big picture event storming",
+        "process level event storming",
+        "design level event storming",
+        "event storming facilitation",
+        "domain events workshop",
+        "event storming como fazer",
+        "oficina de event storming",
+        "eventos de domínio descoberta"
+      ]
+    },
+    {
+      "ordem": 11,
+      "slug": "domain-storytelling-e-modelagem-colaborativa",
+      "titulo": "Domain storytelling e outras técnicas de modelagem colaborativa",
+      "escopo": "Técnicas complementares ao event storming para descobrir e alinhar o domínio: domain storytelling (atores, objetos de trabalho, atividades, escopo as-is e to-be), event modeling, domain message flow modelling, impact mapping, Wardley mapping aplicado a estratégia de domínio, business model e product canvas como entrada, e o DDD Starter Modelling Process como roteiro que encadeia as técnicas; critérios para escolher a técnica conforme objetivo e público.",
+      "perguntas_chave": [
+        "Como funciona domain storytelling e quando preferi-lo ao event storming?",
+        "O que é event modeling e o que ele acrescenta?",
+        "Como modelar fluxo de mensagens entre contextos antes de implementar?",
+        "Como o impact mapping liga objetivo de negócio a escopo?",
+        "Como encadear as técnicas num processo de modelagem do início ao fim?",
+        "Como escolher a oficina certa para cada situação?"
+      ],
+      "nao_cobre": [
+        "Event storming (tópico próprio)",
+        "UX research, entrevistas e jornadas de usuário (assunto 27)",
+        "User story mapping (tópico historias-de-usuario-e-fatiamento)",
+        "Diagramas C4 (assunto 18)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Stefan Hofer, Henning Schwentner — Domain Storytelling: A Collaborative, Visual, and Agile Way to Build Domain-Driven Software",
+          "Gojko Adzic — Impact Mapping",
+          "Kenny Baas-Schwegler, Evelyn van Kelle, Gien Verschatse — Collaborative Software Design",
+          "Simon Wardley — Wardley Maps"
+        ],
+        "artigos": [
+          "Adam Dymitruk — Event Modeling: What is it? (eventmodeling.org)"
+        ],
+        "blogs": [
+          "Nick Tune — medium.com/nick-tune-tech-strategy-blog",
+          "Kenny Baas-Schwegler — baasie.com"
+        ],
+        "sites": [
+          "domainstorytelling.org",
+          "eventmodeling.org",
+          "impactmapping.org",
+          "DDD Crew — DDD Starter Modelling Process (github.com/ddd-crew/ddd-starter-modelling-process)",
+          "DDD Crew — Domain Message Flow Modelling"
+        ]
+      },
+      "termos_busca": [
+        "domain storytelling",
+        "event modeling",
+        "domain message flow modelling",
+        "impact mapping",
+        "collaborative modeling",
+        "DDD starter modelling process",
+        "modelagem colaborativa de domínio",
+        "oficinas de modelagem de domínio",
+        "mapeamento de impacto"
+      ]
+    },
+    {
+      "ordem": 12,
+      "slug": "casos-de-uso-e-especificacao-funcional",
+      "titulo": "Casos de uso e especificação funcional",
+      "escopo": "Técnicas para especificar comportamento funcional com precisão: casos de uso (ator, objetivo, fluxo principal, extensões, níveis de objetivo), Use-Case 2.0 e fatias de caso de uso, regras de negócio e tabelas de decisão, sintaxe EARS para requisitos textuais, especificação de fluxos de exceção e casos de borda, job stories, e quanto de especificação é suficiente em cada contexto.",
+      "perguntas_chave": [
+        "Como escrever um caso de uso útil e no nível de objetivo certo?",
+        "Como capturar fluxos alternativos e de exceção sem inflar o documento?",
+        "Como separar regra de negócio de fluxo de interação?",
+        "Quando usar tabelas de decisão?",
+        "Como a sintaxe EARS reduz ambiguidade?",
+        "Quanta especificação escrita é suficiente antes de construir?"
+      ],
+      "nao_cobre": [
+        "Histórias de usuário e fatiamento (tópico historias-de-usuario-e-fatiamento)",
+        "Critérios de aceite e BDD (tópico próprio)",
+        "Máquinas de estado (assunto 15)",
+        "Validação e taxonomia de erros (assunto 16)",
+        "Contratos de API (assunto 9)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Alistair Cockburn — Writing Effective Use Cases",
+          "Ivar Jacobson, Ian Spence, Kurt Bittner — Use-Case 2.0 (ebook)",
+          "Karl Wiegers, Joy Beatty — Software Requirements (3rd ed.)",
+          "Ronald G. Ross — Business Rule Concepts"
+        ],
+        "artigos": [
+          "Alistair Mavin et al. — Easy Approach to Requirements Syntax (EARS)",
+          "Alan Klement — Replacing the User Story with the Job Story"
+        ],
+        "blogs": [
+          "Alistair Cockburn — alistair.cockburn.us",
+          "martinfowler.com — UseCase e UserStory"
+        ],
+        "sites": [
+          "alistairmavin.com/ears",
+          "Ivar Jacobson International — Use-Case 2.0",
+          "Business Rules Manifesto — businessrulesgroup.org"
+        ]
+      },
+      "termos_busca": [
+        "writing effective use cases",
+        "use case 2.0 slices",
+        "EARS requirements syntax",
+        "business rules decision table",
+        "functional specification",
+        "casos de uso",
+        "especificação funcional",
+        "regras de negócio tabela de decisão",
+        "especificação de requisitos funcionais"
+      ]
+    },
+    {
+      "ordem": 13,
+      "slug": "historias-de-usuario-e-fatiamento",
+      "titulo": "Histórias de usuário, fatiamento vertical e user story mapping",
+      "escopo": "Histórias de usuário como unidade de escopo: os três Cs (cartão, conversa, confirmação), INVEST, épicos e temas, padrões de divisão de histórias, fatias verticais de ponta a ponta versus fatias horizontais por camada, elephant carpaccio, user story mapping (espinha dorsal, atividades, fatias de release) como ponte entre requisitos, MVP e roadmap, e tratamento de histórias técnicas e de requisitos não funcionais no backlog.",
+      "perguntas_chave": [
+        "O que torna uma história de usuário boa segundo INVEST?",
+        "Quais padrões existem para dividir uma história grande?",
+        "Por que fatiar verticalmente e como fazer isso na prática?",
+        "Como construir um user story map e extrair releases dele?",
+        "Como representar requisitos não funcionais e trabalho técnico no backlog?",
+        "Quais antipadrões de histórias atrapalham a entrega?"
+      ],
+      "nao_cobre": [
+        "Cerimônias, Scrum e Kanban (assunto 27)",
+        "Descoberta de produto e pesquisa com usuários (assunto 27)",
+        "Critérios de aceite e BDD (tópico próprio)",
+        "Priorização (tópico priorizacao-de-escopo)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Mike Cohn — User Stories Applied: For Agile Software Development",
+          "Jeff Patton — User Story Mapping",
+          "Gojko Adzic, David Evans — Fifty Quick Ideas to Improve Your User Stories",
+          "Dean Leffingwell — Agile Software Requirements"
+        ],
+        "artigos": [
+          "Bill Wake — INVEST in Good Stories, and SMART Tasks",
+          "Ron Jeffries — Essential XP: Card, Conversation, Confirmation",
+          "Richard Lawrence — Patterns for Splitting User Stories"
+        ],
+        "blogs": [
+          "Mike Cohn — mountaingoatsoftware.com/blog",
+          "Jeff Patton — jpattonassociates.com",
+          "Richard Lawrence — humanizingwork.com",
+          "Alistair Cockburn — Elephant Carpaccio"
+        ],
+        "sites": [
+          "Agile Alliance Glossary — User Stories, INVEST, Story Mapping",
+          "humanizingwork.com — Guide to Splitting User Stories",
+          "martinfowler.com — UserStory"
+        ]
+      },
+      "termos_busca": [
+        "user stories INVEST",
+        "story splitting patterns",
+        "vertical slicing",
+        "user story mapping",
+        "elephant carpaccio",
+        "card conversation confirmation",
+        "histórias de usuário",
+        "fatiamento de histórias",
+        "fatia vertical",
+        "mapeamento de histórias de usuário"
+      ]
+    },
+    {
+      "ordem": 14,
+      "slug": "criterios-de-aceite-e-bdd",
+      "titulo": "Critérios de aceite, especificação por exemplos e BDD",
+      "escopo": "Como definir 'pronto' de forma verificável: critérios de aceite em formato de regras e de cenários, Given-When-Then e Gherkin, especificação por exemplos, example mapping, os três amigos, descoberta-formulação-automação, cenários declarativos versus imperativos, documentação viva, critérios de aceite para requisitos não funcionais, definition of ready e definition of done, e antipadrões (cenários acoplados à interface, excesso de cenários, BDD usado só como ferramenta de teste).",
+      "perguntas_chave": [
+        "Como escrever critérios de aceite claros, testáveis e sem prescrever solução?",
+        "O que é BDD além de Gherkin e ferramentas?",
+        "Como conduzir uma sessão de example mapping?",
+        "Como escolher bons exemplos e cobrir regras e casos de borda?",
+        "Qual a diferença entre critério de aceite e definition of done?",
+        "Quais antipadrões tornam cenários frágeis e inúteis?"
+      ],
+      "nao_cobre": [
+        "Estratégia de testes, pirâmide e TDD (assunto 11)",
+        "Automação de testes de aceitação e frameworks (assunto 11)",
+        "Contract testing (assuntos 9 e 11)",
+        "Cerimônias ágeis (assunto 27)"
+      ],
+      "cobre_obrigatorios": [
+        "critérios de aceite e BDD"
+      ],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Gojko Adzic — Specification by Example",
+          "Gojko Adzic — Bridging the Communication Gap",
+          "John Ferguson Smart — BDD in Action",
+          "Seb Rose, Gáspár Nagy — The BDD Books: Discovery",
+          "Seb Rose, Gáspár Nagy — The BDD Books: Formulation",
+          "Matt Wynne, Aslak Hellesøy — The Cucumber Book",
+          "Ken Pugh — Lean-Agile Acceptance Test-Driven Development"
+        ],
+        "artigos": [
+          "Dan North — Introducing BDD",
+          "Dan North — What's in a Story?",
+          "Matt Wynne — Introducing Example Mapping"
+        ],
+        "blogs": [
+          "Dan North — dannorth.net",
+          "Cucumber Blog — cucumber.io/blog",
+          "Gojko Adzic — gojko.net",
+          "Liz Keogh — lizkeogh.com"
+        ],
+        "sites": [
+          "cucumber.io/docs/bdd",
+          "cucumber.io/docs/gherkin/reference",
+          "Agile Alliance Glossary — Acceptance Criteria, BDD, Definition of Done",
+          "martinfowler.com — GivenWhenThen, SpecificationByExample"
+        ]
+      },
+      "termos_busca": [
+        "acceptance criteria",
+        "behavior-driven development",
+        "specification by example",
+        "example mapping",
+        "given when then Gherkin",
+        "three amigos",
+        "definition of done",
+        "critérios de aceite",
+        "critérios de aceitação",
+        "BDD desenvolvimento guiado por comportamento",
+        "especificação por exemplos"
+      ]
+    },
+    {
+      "ordem": 15,
+      "slug": "mvp-produto-minimo-viavel",
+      "titulo": "MVP: produto mínimo viável e definição de escopo mínimo",
+      "escopo": "MVP como instrumento de aprendizado e de corte de escopo: ciclo construir-medir-aprender, hipótese mais arriscada, tipos de MVP (concierge, mágico de Oz, landing page, fake door, single-feature), distinções entre MVP, protótipo, prova de conceito, MMF, MMP e earliest testable/usable/lovable product, critérios para decidir o que entra e o que fica fora, qualidade mínima inegociável mesmo no MVP, e erros comuns (MVP grande demais, MVP sem hipótese, MVP que vira produto sem replanejamento).",
+      "perguntas_chave": [
+        "O que é de fato um MVP e o que ele não é?",
+        "Como identificar a hipótese mais arriscada a validar primeiro?",
+        "Quais tipos de MVP existem e quando usar cada um?",
+        "Como decidir o corte de escopo sem comprometer a validade do teste?",
+        "Que requisitos de qualidade não podem ser cortados nem num MVP?",
+        "Qual a diferença entre MVP, PoC, protótipo e MMF?"
+      ],
+      "nao_cobre": [
+        "Métricas de produto e experimentação A/B (assunto 27)",
+        "Descoberta de produto e UX research (assunto 27)",
+        "Aspectos arquiteturais do MVP (tópico arquitetura-minima-viavel)",
+        "Padrão de apresentação Model-View-Presenter (assunto 2)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Eric Ries — The Lean Startup",
+          "Ash Maurya — Running Lean",
+          "Steve Blank — The Four Steps to the Epiphany",
+          "Jeff Patton — User Story Mapping (capítulos sobre MVP e fatias de release)",
+          "Mark Denne, Jane Cleland-Huang — Software by Numbers (minimum marketable feature)"
+        ],
+        "artigos": [
+          "Henrik Kniberg — Making sense of MVP (Minimum Viable Product) – and why I prefer Earliest Testable/Usable/Lovable",
+          "Frank Robinson — definição original de Minimum Viable Product (SyncDev)",
+          "Eric Ries — Minimum Viable Product: a guide"
+        ],
+        "blogs": [
+          "Henrik Kniberg — blog.crisp.se",
+          "Eric Ries — startuplessonslearned.com",
+          "Steve Blank — steveblank.com"
+        ],
+        "sites": [
+          "Agile Alliance Glossary — Minimum Viable Product, Minimum Marketable Feature",
+          "theleanstartup.com/principles",
+          "syncdev.com/minimum-viable-product"
+        ]
+      },
+      "termos_busca": [
+        "minimum viable product",
+        "MVP types concierge wizard of oz",
+        "riskiest assumption test",
+        "build measure learn",
+        "minimum marketable feature",
+        "earliest testable product",
+        "produto mínimo viável",
+        "MVP escopo mínimo",
+        "hipótese mais arriscada"
+      ]
+    },
+    {
+      "ordem": 16,
+      "slug": "arquitetura-minima-viavel",
+      "titulo": "Arquitetura mínima viável e walking skeleton",
+      "escopo": "Quanto de arquitetura decidir no início: minimum viable architecture, just enough architecture, walking skeleton e tracer bullets, primeira fatia de ponta a ponta implantável, quais decisões precisam ser tomadas cedo (difíceis de reverter) e quais podem ser adiadas, YAGNI versus preparação mínima para evoluir, pontos de extensão baratos, evitar big design up front e também o extremo oposto, critérios para escolher o ponto de partida mais simples que não bloqueia o crescimento, e gatilhos para rever a arquitetura conforme o produto valida.",
+      "perguntas_chave": [
+        "O que é arquitetura mínima viável e como definir seu conteúdo?",
+        "Quais decisões arquiteturais não podem ser adiadas num produto novo?",
+        "Como construir um walking skeleton e o que ele deve incluir?",
+        "Como equilibrar YAGNI com a necessidade de evoluir depois?",
+        "Quais gatilhos indicam que é hora de investir mais em arquitetura?",
+        "Quais erros de arquitetura no MVP custam mais caro para corrigir?"
+      ],
+      "nao_cobre": [
+        "Arquitetura evolutiva e fitness functions (assunto 18)",
+        "Débito técnico e sua gestão (assunto 18)",
+        "Escolha entre estilos arquiteturais (assunto 2)",
+        "Pipeline de CI/CD e implantação (assunto 13)",
+        "ADRs (assunto 18)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "George Fairbanks — Just Enough Software Architecture: A Risk-Driven Approach",
+          "Steve Freeman, Nat Pryce — Growing Object-Oriented Software, Guided by Tests (walking skeleton)",
+          "Andrew Hunt, David Thomas — The Pragmatic Programmer (Tracer Bullets)",
+          "Alistair Cockburn — Crystal Clear (Walking Skeleton)",
+          "Murat Erder, Pierre Pureur, Eoin Woods — Continuous Architecture in Practice",
+          "Simon Brown — Software Architecture for Developers (just enough up front design)"
+        ],
+        "artigos": [
+          "Pierre Pureur, Kurt Bittner — série de artigos sobre Minimum Viable Architecture na InfoQ",
+          "Martin Fowler — Is Design Dead?",
+          "Martin Fowler — Yagni",
+          "Martin Fowler — MonolithFirst",
+          "Randy Shoup — Minimum Viable Architecture (palestra)"
+        ],
+        "blogs": [
+          "martinfowler.com",
+          "InfoQ — Architecture & Design",
+          "continuousarchitecture.com"
+        ],
+        "sites": [
+          "Agile Alliance Glossary — Walking Skeleton (se disponível)",
+          "c2 wiki — WalkingSkeleton",
+          "continuousarchitecture.com"
+        ]
+      },
+      "termos_busca": [
+        "minimum viable architecture",
+        "walking skeleton",
+        "tracer bullet development",
+        "just enough architecture",
+        "big design up front vs emergent design",
+        "YAGNI architecture",
+        "arquitetura mínima viável",
+        "esqueleto ambulante",
+        "arquitetura suficiente",
+        "decisões arquiteturais iniciais"
+      ]
+    },
+    {
+      "ordem": 17,
+      "slug": "estimativa",
+      "titulo": "Estimativa e previsão de esforço e prazo",
+      "escopo": "Fundamentos e técnicas de estimativa de software: diferença entre estimativa, meta e compromisso; cone da incerteza; estimativa por analogia, decomposição e três pontos (PERT); estimativa relativa, story points, planning poker e T-shirt sizing; contagem e métodos paramétricos; previsão probabilística com throughput, cycle time e simulação de Monte Carlo; reference class forecasting e falácia do planejamento; lei de Hofstadter; buffers e contingência; #NoEstimates e seus argumentos; como comunicar estimativas como faixas com nível de confiança e reestimar com dados reais.",
+      "perguntas_chave": [
+        "Qual a diferença entre estimativa, meta e compromisso?",
+        "Como o cone da incerteza afeta o que se pode prometer em cada fase?",
+        "Quando usar estimativa relativa, três pontos ou previsão por throughput?",
+        "Como fazer uma previsão probabilística com Monte Carlo?",
+        "Quais vieses distorcem estimativas e como mitigá-los?",
+        "Como comunicar incerteza de prazo a stakeholders?",
+        "Quando faz sentido não estimar?"
+      ],
+      "nao_cobre": [
+        "Capacity planning de infraestrutura (assunto 5)",
+        "Estimativa de custo de nuvem (assunto 20)",
+        "Cerimônias de planejamento ágil (assunto 27)",
+        "Sequenciamento de entregas (tópico roadmap-incremental)"
+      ],
+      "cobre_obrigatorios": [
+        "estimativa"
+      ],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Steve McConnell — Software Estimation: Demystifying the Black Art",
+          "Mike Cohn — Agile Estimating and Planning",
+          "Daniel Vacanti — Actionable Agile Metrics for Predictability",
+          "Daniel Vacanti — When Will It Be Done?",
+          "Frederick Brooks — The Mythical Man-Month",
+          "Vasco Duarte — NoEstimates",
+          "Barry Boehm — Software Engineering Economics",
+          "Douglas Hubbard — How to Measure Anything",
+          "Bent Flyvbjerg, Dan Gardner — How Big Things Get Done"
+        ],
+        "artigos": [
+          "Daniel Kahneman, Amos Tversky — Intuitive Prediction: Biases and Corrective Procedures (falácia do planejamento)",
+          "Bent Flyvbjerg — From Nobel Prize to Project Management: Getting Risks Right (reference class forecasting)",
+          "Magne Jørgensen — A Review of Studies on Expert Estimation of Software Development Effort",
+          "Todd Little — Schedule Estimation and Uncertainty Surrounding the Cone of Uncertainty (IEEE Software)",
+          "James Grenning — Planning Poker"
+        ],
+        "blogs": [
+          "Mike Cohn — mountaingoatsoftware.com/blog",
+          "Troy Magennis — focusedobjective.com",
+          "Martin Fowler — PurposeOfEstimation",
+          "Ron Jeffries — ronjeffries.com (story points e NoEstimates)"
+        ],
+        "sites": [
+          "construx.com — Cone of Uncertainty",
+          "Agile Alliance Glossary — Estimation, Planning Poker, Relative Estimation",
+          "actionableagile.com",
+          "focusedobjective.com — planilhas de forecasting"
+        ]
+      },
+      "termos_busca": [
+        "software estimation",
+        "cone of uncertainty",
+        "story points planning poker",
+        "three-point estimation PERT",
+        "Monte Carlo forecasting throughput",
+        "reference class forecasting",
+        "planning fallacy",
+        "NoEstimates",
+        "estimativa de software",
+        "estimativa de esforço e prazo",
+        "previsão probabilística de entrega",
+        "cone da incerteza"
+      ]
+    },
+    {
+      "ordem": 18,
+      "slug": "priorizacao-de-escopo",
+      "titulo": "Priorização de escopo e de requisitos",
+      "escopo": "Técnicas para ordenar o que construir: MoSCoW, modelo Kano, RICE, valor versus esforço, custo do atraso e CD3, WSJF, priorização por risco e por aprendizado, 100 pontos e comparação par a par, opportunity scoring; como priorizar requisitos não funcionais e trabalho técnico ao lado de funcionalidades; dependências técnicas que restringem a ordem; e armadilhas (pontuação com falsa precisão, tudo é 'must', priorização por quem grita mais).",
+      "perguntas_chave": [
+        "Quais técnicas de priorização existem e para que tipo de decisão cada uma serve?",
+        "Como calcular e usar custo do atraso e WSJF?",
+        "Como priorizar requisitos não funcionais e trabalho de plataforma contra funcionalidades?",
+        "Como o risco e a necessidade de aprendizado alteram a ordem?",
+        "Como evitar falsa precisão em modelos de pontuação?",
+        "Como tratar dependências técnicas na priorização?"
+      ],
+      "nao_cobre": [
+        "Métricas de produto e OKRs (assunto 27)",
+        "Descoberta de oportunidades e pesquisa (assunto 27)",
+        "Priorização de débito técnico (assunto 18)",
+        "Montagem do roadmap (tópico roadmap-incremental)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Donald Reinertsen — The Principles of Product Development Flow",
+          "Mike Cohn — Agile Estimating and Planning (parte sobre priorização)",
+          "Karl Wiegers, Joy Beatty — Software Requirements (Setting Requirement Priorities)",
+          "Dean Leffingwell — Agile Software Requirements",
+          "Mark Denne, Jane Cleland-Huang — Software by Numbers"
+        ],
+        "artigos": [
+          "Noriaki Kano et al. — Attractive Quality and Must-Be Quality",
+          "Sean McBride — RICE: Simple prioritization for product managers (Intercom)",
+          "Karl Wiegers — First Things First: Prioritizing Requirements"
+        ],
+        "blogs": [
+          "Joshua Arnold — blackswanfarming.com (Cost of Delay)",
+          "Intercom Blog — RICE",
+          "Mike Cohn — mountaingoatsoftware.com/blog"
+        ],
+        "sites": [
+          "Agile Business Consortium — DSDM MoSCoW Prioritisation",
+          "Scaled Agile Framework — WSJF",
+          "blackswanfarming.com/cost-of-delay"
+        ]
+      },
+      "termos_busca": [
+        "requirements prioritization techniques",
+        "cost of delay",
+        "WSJF weighted shortest job first",
+        "MoSCoW prioritization",
+        "Kano model",
+        "RICE scoring",
+        "priorização de requisitos",
+        "priorização de backlog",
+        "custo do atraso",
+        "modelo Kano"
+      ]
+    },
+    {
+      "ordem": 19,
+      "slug": "roadmap-incremental",
+      "titulo": "Roadmap incremental e planejamento de entregas",
+      "escopo": "Como sequenciar a construção de um sistema em incrementos: desenvolvimento iterativo versus incremental, roadmap por resultados versus por funcionalidades e datas, formato agora-depois-futuro, horizontes de planejamento e rolling wave, release planning, marcos e critérios de saída, sequenciamento por risco, valor e dependência, primeira fatia de ponta a ponta, encaixe de trabalho técnico e de requisitos não funcionais no roadmap, roadmap técnico e de arquitetura alinhado ao de produto, tratamento de incerteza e replanejamento, e antipadrões (roadmap como promessa de datas, big bang, fases por camada).",
+      "perguntas_chave": [
+        "Qual a diferença entre entrega iterativa e incremental e por que combinar as duas?",
+        "Como estruturar um roadmap que suporte incerteza sem perder direção?",
+        "Como sequenciar incrementos considerando risco, valor e dependências?",
+        "Como incluir evolução arquitetural e requisitos não funcionais no roadmap?",
+        "Como definir marcos e critérios de saída verificáveis?",
+        "Quando e como replanejar?",
+        "Quais antipadrões transformam o roadmap em lista de promessas?"
+      ],
+      "nao_cobre": [
+        "Processo ágil, sprints e cerimônias (assunto 27)",
+        "Estratégias de release, feature flags e canary (assunto 13)",
+        "Migração incremental de legado e strangler fig (assunto 25)",
+        "Arquitetura evolutiva (assunto 18)",
+        "Técnicas de estimativa (tópico estimativa)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "C. Todd Lombardo, Bruce McCarthy, Evan Ryan, Michael Connors — Product Roadmaps Relaunched",
+          "Mike Cohn — Agile Estimating and Planning (release planning)",
+          "Jeff Patton — User Story Mapping",
+          "Craig Larman — Agile and Iterative Development: A Manager's Guide",
+          "Tom Gilb — Principles of Software Engineering Management (entrega evolutiva)",
+          "Donald Reinertsen — The Principles of Product Development Flow",
+          "Jez Humble, Joanne Molesky, Barry O'Reilly — Lean Enterprise"
+        ],
+        "artigos": [
+          "Craig Larman, Victor Basili — Iterative and Incremental Development: A Brief History (IEEE Computer)",
+          "Jeff Patton — Don't Know What I Want, But I Know How to Get It (iterativo versus incremental)",
+          "Janna Bastow — Now-Next-Later roadmap"
+        ],
+        "blogs": [
+          "Jeff Patton — jpattonassociates.com",
+          "ProdPad Blog — Now-Next-Later",
+          "Henrik Kniberg — blog.crisp.se",
+          "Gojko Adzic — gojko.net"
+        ],
+        "sites": [
+          "Agile Alliance Glossary — Incremental Development, Iterative Development",
+          "prodpad.com — Now-Next-Later",
+          "martinfowler.com"
+        ]
+      },
+      "termos_busca": [
+        "incremental roadmap",
+        "iterative and incremental development",
+        "now next later roadmap",
+        "outcome-based roadmap",
+        "release planning",
+        "rolling wave planning",
+        "technical roadmap architecture",
+        "roadmap incremental",
+        "planejamento de entregas incrementais",
+        "desenvolvimento iterativo e incremental",
+        "roadmap técnico"
+      ]
+    }
+  ]
+}

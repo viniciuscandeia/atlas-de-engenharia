@@ -215,7 +215,7 @@ Cenário: dividir `cliente.nome_completo` em `primeiro_nome` e `sobrenome` numa 
 
 ```text
 -- Migration 0101 (EXPANSÃO, metadado-apenas, retrocompatível)
-SET lock_timeout = '3s'; SET statement_timeout = '60s'
+definir timeout_espera_lock = 3s; definir timeout_comando = 60s
 ALTER TABLE cliente ADD COLUMN primeiro_nome TEXT;        -- nula, sem default
 ALTER TABLE cliente ADD COLUMN sobrenome TEXT;
 

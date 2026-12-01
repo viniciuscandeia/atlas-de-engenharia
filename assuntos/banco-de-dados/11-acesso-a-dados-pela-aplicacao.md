@@ -274,10 +274,10 @@ pool_total_do_banco ≈ 8*2 + 0 = 16  -> ponto de partida; validar com teste de 
 instancias_da_aplicacao = 4  -> pool por instância = 4
 espera_maxima_por_conexao = 2 s
 
-papel interativo:   statement_timeout = 5 s,   lock_timeout = 1 s,   idle_in_transaction_timeout = 15 s
-papel job/lote:     statement_timeout = 60 s,  lock_timeout = 5 s,   idle_in_transaction_timeout = 60 s
-papel relatório:    statement_timeout = 300 s (réplica de leitura), idle_in_transaction_timeout = 60 s
-papel migration:    lock_timeout = 2 s, com retentativa
+papel interativo:   timeout_comando = 5 s,   timeout_espera_lock = 1 s,   timeout_transacao_ociosa = 15 s
+papel job/lote:     timeout_comando = 60 s,  timeout_espera_lock = 5 s,   timeout_transacao_ociosa = 60 s
+papel relatório:    timeout_comando = 300 s (réplica de leitura), timeout_transacao_ociosa = 60 s
+papel migration:    timeout_espera_lock = 2 s, com retentativa
 ```
 
 ## Referências
@@ -298,7 +298,7 @@ papel migration:    lock_timeout = 2 s, com retentativa
 **Sites/guias de referência**
 - Brett Wooldridge, wiki do HikariCP, "About Pool Sizing" — https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing — embasa: fórmula de dimensionamento, pool pequeno com fila, exemplo de redução de 2048 para 96 conexões, mínimo anti-deadlock do pool, separar pools.
 - Documentação do PgBouncer, "Features" — https://www.pgbouncer.org/features.html — embasa: modos de pooling por sessão, transação e comando; recursos que quebram em modo por transação.
-- Documentação do PostgreSQL, parâmetros de cliente (statement_timeout, lock_timeout, idle_in_transaction_session_timeout, idle_session_timeout, transaction_timeout) — https://www.postgresql.org/docs/current/runtime-config-client.html — embasa: semântica e avisos dos timeouts.
+- Documentação do PostgreSQL, parâmetros de cliente (timeout_comando, timeout_espera_lock, idle_in_transaction_session_timeout, idle_session_timeout, transaction_timeout) — https://www.postgresql.org/docs/current/runtime-config-client.html — embasa: semântica e avisos dos timeouts.
 - Documentação do PostgreSQL, conexões (`max_connections`) — https://www.postgresql.org/docs/current/runtime-config-connection.html — embasa: o servidor aloca recursos com base no máximo de conexões, relação com standby.
 - Documentação do PostgreSQL, `PREPARE` — https://www.postgresql.org/docs/current/sql-prepare.html — embasa: parse uma vez e execução repetida, plano genérico × customizado, vida do statement na sessão.
 - Documentação do PostgreSQL, `INSERT` — https://www.postgresql.org/docs/current/sql-insert.html — embasa: inserção multilinha, upsert atômico, violação de cardinalidade com chave repetida no lote.

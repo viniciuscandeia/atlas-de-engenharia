@@ -221,7 +221,7 @@ criar evento_novo (particionada) + partições
 copiar evento -> evento_novo em lotes de 10 mil, pausa entre lotes
 atualizar_estatísticas(evento_novo)
 BEGIN
-  SET lock_timeout curto
+  definir timeout curto de espera por lock
   renomear evento -> evento_aposentada
   renomear evento_novo -> evento
 COMMIT
