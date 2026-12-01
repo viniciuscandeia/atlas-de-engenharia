@@ -1,0 +1,59 @@
+---
+resumo: Base de conhecimento de técnicas de engenharia de sistemas, agnóstica a tecnologia, para agentes de IA que projetam e constroem sistemas.
+quando_ler: antes de planejar, projetar, revisar ou evoluir qualquer sistema; use como porta de entrada para chegar ao assunto e ao tópico certos.
+---
+# Base de conhecimento: engenharia de sistemas
+
+## Como usar
+1. Identifique o assunto na tabela abaixo pela coluna "Leia quando".
+2. Abra o `INDICE.md` do assunto: ele traz as regras-núcleo, o mapa de tópicos e a ordem de leitura por cenário.
+3. Abra só os tópicos necessários. Cada tópico tem Conceitos, Regras (DEVE/DEVERIA/EVITAR), Decisões, Checklist, Antipadrões, Exemplo agnóstico e Referências.
+4. Siga os links `relacionados` quando a decisão cruzar assuntos.
+
+Os nomes de tecnologia aparecem apenas nas Referências. As regras valem para qualquer stack.
+
+## Sequência sugerida para planejar um sistema novo
+1. Planejamento e requisitos: atributos de qualidade, domínio e escopo mínimo viável.
+2. Arquitetura e estilos, depois decisões e documentação (registre as escolhas em ADRs).
+3. Banco de dados, tempo, dinheiro e identificadores, e ciclo de vida dos dados.
+4. APIs e contratos, mensageria e sistemas distribuídos, quando houver mais de um processo.
+5. Resiliência, escalabilidade, segurança e multi-tenancy.
+6. Testes, entrega contínua, infraestrutura, observabilidade e custo.
+
+## Assuntos
+
+Legenda de status: ✅ pronto · ⏳ pendente
+
+| # | Assunto | Leia quando | Status |
+|---|---|---|---|
+| 1 | planejamento-e-requisitos | for definir requisitos, atributos de qualidade, domínio ou MVP | ⏳ |
+| 2 | arquitetura-e-estilos | for escolher camadas, hexagonal, clean, MVC/MVP/MVVM, monolito ou microsserviços | ⏳ |
+| 3 | design-de-codigo | for estruturar código: SOLID, patterns, DDD tático, refatoração | ⏳ |
+| 4 | [banco-de-dados](assuntos/banco-de-dados/INDICE.md) | for modelar, indexar, otimizar, migrar, particionar ou replicar dados | ✅ |
+| 5 | escalabilidade-e-performance | a carga crescer ou a latência importar | ⏳ |
+| 6 | resiliencia-e-tolerancia-a-falhas | o sistema chamar dependências ou precisar sobreviver a falhas | ⏳ |
+| 7 | sistemas-distribuidos-e-consistencia | houver estado em mais de um nó ou serviço | ⏳ |
+| 8 | mensageria-e-processamento-assincrono | houver filas, eventos, jobs ou pipelines | ⏳ |
+| 9 | apis-e-contratos | expuser ou consumir APIs, webhooks, SDKs | ⏳ |
+| 10 | seguranca-por-design | sempre: autenticação, autorização, segredos, privacidade | ⏳ |
+| 11 | testes-e-qualidade | for definir estratégia de testes e revisão | ⏳ |
+| 12 | observabilidade-e-operacao | o sistema for para produção | ⏳ |
+| 13 | entrega-continua | for configurar pipeline, deploy, rollback | ⏳ |
+| 14 | tempo-dinheiro-e-identificadores | lidar com datas, valores monetários ou IDs | ⏳ |
+| 15 | concorrencia-e-estado | houver acesso concorrente ou ciclo de vida de entidades | ⏳ |
+| 16 | erros-e-validacao | for tratar erros e validar entradas | ⏳ |
+| 17 | ciclo-de-vida-dos-dados | houver retenção, auditoria, backup ou dados pessoais | ⏳ |
+| 18 | decisoes-e-documentacao | tomar decisão arquitetural ou gerir débito técnico | ⏳ |
+| 19 | arquitetura-de-clientes | construir front-end web ou mobile | ⏳ |
+| 20 | custo-e-eficiencia | custo for restrição ou critério | ⏳ |
+| 21 | sociotecnico | definir times, ownership, experiência do desenvolvedor | ⏳ |
+| 22 | multi-tenancy | atender múltiplos clientes na mesma instalação | ⏳ |
+| 23 | componentes-comuns-de-produto | precisar de busca, arquivos, notificações, import/export, relatórios | ⏳ |
+| 24 | ia-como-componente | usar LLM ou ML dentro do sistema | ⏳ |
+| 25 | integracao-e-legado | integrar com sistemas legados ou terceiros | ⏳ |
+| 26 | infraestrutura-e-runtime | definir ambientes, configuração, rede, IaC | ⏳ |
+| 27 | produto-ux-e-processo | ligar descoberta de produto e processo às decisões técnicas | ⏳ |
+| 28 | dominios-especializados | construir sistema de tempo real, embarcado/IoT ou jogo | ⏳ |
+
+## Bastidores
+`_pesquisa/` guarda a lista de assuntos e fronteiras (`assuntos.json`), o modelo de tópico, os tópicos definidos por assunto e o registro de todas as fontes abertas. O agente consumidor não precisa ler essa pasta.

@@ -1,0 +1,889 @@
+---
+assunto: banco-de-dados
+tipo: registro bruto de fontes
+---
+
+# Fontes abertas: banco-de-dados
+
+Registro das URLs abertas na pesquisa dos 24 tópicos, sem duplicatas, agrupadas por tipo. "Tópicos" lista os números dos tópicos que usaram a fonte. Livros foram em geral abertos só pela página oficial ou sumário, sem leitura de capítulo; ver ressalvas em cada tópico.
+
+## Livros (32)
+
+- https://www.db-book.com/
+  - Tópicos: 01, 03
+  - Embasa: Página oficial de Database System Concepts; terminologia canônica (só a página, não os capítulos); Página oficial de Database System Concepts
+- https://www.pearson.com/en-us/subject-catalog/p/fundamentals-of-database-systems/P200000003546/9780137503827
+  - Tópicos: 02
+  - Embasa: Escopo de Elmasri e Navathe, caps. 3 e 4 (só página do livro)
+- https://martinfowler.com/books/ap.html
+  - Tópicos: 02
+  - Embasa: Analysis Patterns, modelos conceituais reutilizáveis (só página do livro)
+- https://www.db-book.com/slides-dir/PDF-dir/ch7.pdf
+  - Tópicos: 03
+  - Embasa: Cap. 7 (slides): DFs, lossless, BCNF, 3FN, 4FN
+- https://cs.purdue.edu/homes/bb/cs448_Fall2016/lecture-files/pdf/ch07-Relational%20Database%20Design%20by%20ER-%20and%20EERR-to-Relational%20Mapping.pdf
+  - Tópicos: 03
+  - Embasa: Slides do cap. 7 de Elmasri e Navathe: mapeamento ER/EER, opções 8A a 8D
+- https://pragprog.com/titles/bksap1/sql-antipatterns-volume-1/
+  - Tópicos: 04, 05, 06, 07, 14
+  - Embasa: Sumário de SQL Antipatterns: ID Required, Keyless Entry, FK polimórfica; Rounding Errors e 31 Flavors; Catálogo de antipadrões; sem tratamento explícito de dados derivados; Antipadrões de projeto lógico e solução de cada um; Sumário: stored procedures, consulta espaguete
+- https://dataintensive.net/
+  - Tópicos: 06, 08, 12, 13, 16, 17, 18, 19, 20, 21, 23
+  - Embasa: Descrição do DDIA (capítulos não lidos); Indicação do DDIA; Página do DDIA (cap. 7); sumário não aberto; Página do livro de Kleppmann (sem sumário); Página do DDIA (cap. 6); Página do livro (sem sumário); Página do DDIA (sumário não exibido); Página do DDIA (cap. 2 de conhecimento prévio); Página do DDIA (só descrição); Descrição do DDIA (sumário indisponível); Página do DDIA (sem sumário)
+- https://shop.elsevier.com/books/joe-celkos-trees-and-hierarchies-in-sql-for-smarties/celko/978-0-12-387733-8
+  - Tópicos: 07
+  - Embasa: Panorama dos modelos de hierarquia de Celko
+- https://martinfowler.com/eaaCatalog/singleTableInheritance.html
+  - Tópicos: 07
+  - Embasa: Single Table Inheritance (PoEAA)
+- https://martinfowler.com/eaaCatalog/classTableInheritance.html
+  - Tópicos: 07
+  - Embasa: Class Table Inheritance (PoEAA)
+- https://martinfowler.com/eaaCatalog/concreteTableInheritance.html
+  - Tópicos: 07
+  - Embasa: Concrete Table Inheritance (PoEAA)
+- https://www.interdb.jp/pg/pgsql01.html
+  - Tópicos: 08
+  - Embasa: Índice e escopo de The Internals of PostgreSQL
+- https://www.interdb.jp/pg/pgsql09/07.html
+  - Tópicos: 08
+  - Embasa: Passos do checkpoint, REDO point
+- https://www.interdb.jp/pg/pgsql09/08.html
+  - Tópicos: 08
+  - Embasa: Recuperação por reaplicação, LSN
+- https://www.interdb.jp/pg/pgsql09.html
+  - Tópicos: 08
+  - Embasa: Motivação do WAL
+- https://www.interdb.jp/pg/pgsql06.html
+  - Tópicos: 08
+  - Embasa: Vacuum, visibility map, freeze, autovacuum
+- https://www.interdb.jp/pg/pgsql08.html
+  - Tópicos: 08
+  - Embasa: Gerenciador de buffers (introdução)
+- https://www.databass.dev/
+  - Tópicos: 08, 17, 18
+  - Embasa: Sumário de Database Internals, Storage Engines; Parte II de Database Internals; Página de Database Internals
+- https://sql-performance-explained.com/
+  - Tópicos: 09, 10
+  - Embasa: Sumário e escopo do livro de Winand; Estrutura do livro de Winand
+- https://use-the-index-luke.com/sql/anatomy
+  - Tópicos: 09
+  - Embasa: Anatomia do índice
+- https://use-the-index-luke.com/sql/where-clause/the-equals-operator/concatenated-keys
+  - Tópicos: 09
+  - Embasa: Prefixo à esquerda, ordem das colunas
+- https://use-the-index-luke.com/sql/clustering/index-only-scan-covering-index
+  - Tópicos: 09
+  - Embasa: Cobertura e riscos
+- https://use-the-index-luke.com/sql/dml
+  - Tópicos: 09
+  - Embasa: Custo de índices em escrita
+- https://vladmihalcea.com/books/high-performance-java-persistence/
+  - Tópicos: 11
+  - Embasa: Sumário: pool, batching, fetching, N+1
+- https://martinfowler.com/eaaCatalog/lazyLoad.html
+  - Tópicos: 11
+  - Embasa: Lazy Load (PoEAA)
+- https://use-the-index-luke.com/sql/partial-results/fetch-next-page
+  - Tópicos: 11
+  - Embasa: Seek method, comparação de tupla
+- https://databaserefactoring.com/
+  - Tópicos: 14, 15
+  - Embasa: Refactoring Databases: views, triggers de transição; Catálogo de refatorações de banco
+- https://martinfowler.com/books/refactoringDatabases.html
+  - Tópicos: 15
+  - Embasa: Refactoring Databases
+- https://www.martinfowler.com/books/nosql.html
+  - Tópicos: 19
+  - Embasa: NoSQL Distilled: tese poliglota
+- https://martinfowler.com/books/nosql.html
+  - Tópicos: 20
+  - Embasa: NoSQL Distilled (só visão geral)
+- https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/books/data-warehouse-dw-toolkit/
+  - Tópicos: 21, 22
+  - Embasa: Página do Data Warehouse Toolkit; Escopo da 3ª ed. (SCD, pontes, barramento, ETL)
+- https://www.barnesandnoble.com/w/database-reliability-engineering-laine-campbell/1123868710
+  - Tópicos: 24
+  - Embasa: Descrição de Database Reliability Engineering (sem sumário)
+
+## Artigos e papers (26)
+
+- https://db.in.tum.de/~birler/papers/inpred.pdf
+  - Tópicos: 01
+  - Embasa: IN/NOT IN com NULL, lógica de três valores, custo quadrático
+- https://www.csc.lsu.edu/~chen/pdf/erd-5-pages.pdf
+  - Tópicos: 02
+  - Embasa: Chen 1976: níveis de visão, entidade, relacionamento, papel (trecho inicial legível)
+- https://www.bkent.net/Doc/simple5.htm
+  - Tópicos: 03
+  - Embasa: 1FN a 5FN, anomalias, 4FN e 5FN
+- https://blog.jooq.org/the-cost-of-useless-surrogate-keys-in-relationship-tables/
+  - Tópicos: 04
+  - Embasa: PK composta em tabelas associativas
+- https://docs.gitlab.com/development/database/ordering_table_columns/
+  - Tópicos: 05
+  - Embasa: Ordem de colunas por alinhamento
+- https://vldb.org/dblp/db/journals/debu/GuptaM95.html
+  - Tópicos: 06
+  - Embasa: Registro e resumo de Gupta e Mumick (manutenção de visões); texto completo inacessível
+- https://www.cs.umb.edu/~poneil/lsmtree.pdf
+  - Tópicos: 08
+  - Embasa: LSM-tree: motivação e funcionamento
+- https://www.vldb.org/pvldb/vol9/p204-leis.pdf
+  - Tópicos: 10
+  - Embasa: Erro de cardinalidade dominante, independência, correlações
+- https://blog.codinghorror.com/object-relational-mapping-is-the-vietnam-of-computer-science/
+  - Tópicos: 11
+  - Embasa: Resumo do ensaio de Neward (alternativas ao ORM)
+- https://arxiv.org/pdf/cs/0701157
+  - Tópicos: 12
+  - Embasa: Critique of ANSI SQL Isolation Levels
+- https://www.vldb.org/pvldb/vol5/p1850_danrkports_vldb2012.pdf
+  - Tópicos: 12
+  - Embasa: SSI: estrutura perigosa rw, SIREAD, retry
+- https://mwhittaker.github.io/papers/html/gray1976granularity.html
+  - Tópicos: 13
+  - Embasa: Resumo comentado de Gray et al. (1976): granularidade, intenção
+- https://martinfowler.com/articles/dblogic.html
+  - Tópicos: 14
+  - Embasa: SQL x transaction script x domain model
+- https://research.google/pubs/online-asynchronous-schema-change-in-f1/
+  - Tópicos: 15
+  - Embasa: Mudança de esquema online (só resumo)
+- https://muratbuffalo.blogspot.com/2024/09/ddia-chp-6-partitioning.html
+  - Tópicos: 16
+  - Embasa: Resenha do cap. 6: intervalo x hash, skew, índices
+- https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
+  - Tópicos: 17, 20
+  - Embasa: Quórum, relógios vetoriais, anti-entropia; Chave-valor sem operações multi-item
+- https://www.cs.cornell.edu/courses/cs734/2000fa/cached%20papers/SessionGuaranteesPDIS_1.html
+  - Tópicos: 17
+  - Embasa: Quatro garantias de sessão
+- https://www.amazon.science/publications/amazon-aurora-design-considerations-for-high-throughput-cloud-native-relational-databases
+  - Tópicos: 17
+  - Embasa: Replicação via armazenamento de redo (só resumo)
+- https://www.read.seas.harvard.edu/~kohler/class/08w-dsi/decandia07dynamo.pdf
+  - Tópicos: 18
+  - Embasa: Dynamo: anel consistente, nós virtuais
+- https://www.cs.princeton.edu/courses/archive/fall09/cos518/papers/chash.pdf
+  - Tópicos: 18
+  - Embasa: Definição de hash consistente (abstract e introdução)
+- https://db.cs.cmu.edu/papers/2024/whatgoesaround-sigmodrec2024.pdf
+  - Tópicos: 19
+  - Embasa: Dominância do relacional, convergência NoSQL
+- https://cs.brown.edu/~ugur/fits_all.pdf
+  - Tópicos: 19
+  - Embasa: Posição minoritária de motores especializados (abstract e introdução)
+- https://research.google/pubs/bigtable-a-distributed-storage-system-for-structured-data/
+  - Tópicos: 20
+  - Embasa: Bigtable (só resumo)
+- https://arxiv.org/abs/2304.05028
+  - Tópicos: 21
+  - Embasa: Codificação por dicionário, compressão em bloco
+- https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf
+  - Tópicos: 21
+  - Embasa: Paper Lakehouse (texto não extraído; só título)
+- https://arxiv.org/abs/2010.12597
+  - Tópicos: 23
+  - Embasa: DBLog: snapshot incremental por marcas d'água
+
+## Blogs (66)
+
+- https://modern-sql.com/concept/null
+  - Tópicos: 01
+  - Embasa: Semântica de NULL, agregações, IS DISTINCT FROM, COALESCE
+- https://www.jooq.org/doc/dev/manual/reference/dont-do-this/dont-do-this-sql-not-in
+  - Tópicos: 01
+  - Embasa: Armadilha do NOT IN com NULL, alternativa NOT EXISTS
+- https://thoughtbot.com/blog/referential-integrity-with-foreign-keys
+  - Tópicos: 04
+  - Embasa: Integridade na aplicação x banco, órfãos
+- https://www.percona.com/blog/uuids-are-popular-but-bad-for-performance-lets-discuss/
+  - Tópicos: 05
+  - Embasa: Custo de UUID aleatório como chave clusterizada
+- https://www.percona.com/blog/postgresql-column-alignment-and-padding-how-to-improve-performance-with-smarter-table-design/
+  - Tópicos: 05
+  - Embasa: Alinhamento e padding com medição
+- https://martin.kleppmann.com/2015/03/04/turning-the-database-inside-out.html
+  - Tópicos: 06
+  - Embasa: Índices, caches e visões como dados derivados
+- https://www.infoq.com/news/2007/08/denormalization
+  - Tópicos: 06
+  - Embasa: Argumento de Helland: dado imutável dispensa normalização (fonte secundária)
+- https://www.percona.com/blog/implementing-efficient-counters-with-mysql/
+  - Tópicos: 06
+  - Embasa: Tabela de contadores separada, log, agregação em lote
+- https://www.percona.com/blog/why-select-count-from-table-is-sometimes-very-slow-in-mysql-or-mariadb/
+  - Tópicos: 06
+  - Embasa: Custo de COUNT sob MVCC
+- https://martinfowler.com/articles/bitemporal-history.html
+  - Tópicos: 07
+  - Embasa: Tempo efetivo e de registro, bitemporal
+- https://martinfowler.com/eaaDev/timeNarrative.html
+  - Tópicos: 07
+  - Embasa: Padrões temporais
+- https://www.red-gate.com/simple-talk/databases/sql-server/t-sql-programming-sql-server/sql-server-closure-tables/
+  - Tópicos: 07
+  - Embasa: Tabela de fechamento
+- https://www.slideshare.net/slideshow/models-for-hierarchical-data/4179181
+  - Tópicos: 07
+  - Embasa: Comparação dos quatro modelos de árvore
+- https://hashrocket.com/blog/posts/modeling-polymorphic-associations-in-a-relational-database
+  - Tópicos: 07
+  - Embasa: Polimórfica x arco exclusivo x referência invertida
+- https://tapoueh.org/blog/2018/03/database-modelization-anti-patterns/
+  - Tópicos: 07
+  - Embasa: Crítica ao EAV e a listas delimitadas
+- http://smalldatum.blogspot.com/2015/11/read-write-space-amplification-pick-2_23.html
+  - Tópicos: 08
+  - Embasa: Amplificações de leitura, escrita e espaço
+- https://postgres.ai/docs/postgres-howtos/performance-optimization/indexing/how-to-find-unused-indexes
+  - Tópicos: 09
+  - Embasa: Índices não usados
+- https://postgres.ai/docs/postgres-howtos/performance-optimization/indexing/how-to-find-redundent-indexes
+  - Tópicos: 09
+  - Embasa: Duplicados e sobrepostos
+- https://www.percona.com/blog/useful-queries-for-postgresql-index-maintenance/
+  - Tópicos: 09
+  - Embasa: Manutenção de índices
+- https://use-the-index-luke.com/sql/where-clause/obfuscation
+  - Tópicos: 10
+  - Embasa: Predicados que escondem índice
+- https://use-the-index-luke.com/sql/where-clause/functions/case-insensitive-search
+  - Tópicos: 10
+  - Embasa: Função em coluna, índice sobre expressão
+- https://use-the-index-luke.com/sql/join
+  - Tópicos: 10
+  - Embasa: Algoritmos e ordem de junção
+- https://use-the-index-luke.com/sql/join/nested-loops-join-n1-problem
+  - Tópicos: 10
+  - Embasa: Laço aninhado e N+1
+- https://use-the-index-luke.com/sql/join/hash-join-partial-objects
+  - Tópicos: 10
+  - Embasa: Junção por hash e indexação
+- https://www.brentozar.com/archive/2018/03/why-multiple-plans-for-one-query-are-bad/
+  - Tópicos: 10
+  - Embasa: Múltiplos planos, sensibilidade a parâmetros
+- https://pganalyze.com/docs/explain
+  - Tópicos: 10
+  - Embasa: Padrões de diagnóstico em planos
+- https://use-the-index-luke.com/no-offset
+  - Tópicos: 11
+  - Embasa: Por que offset degrada, keyset é estável
+- https://vladmihalcea.com/n-plus-1-query-problem/
+  - Tópicos: 11
+  - Embasa: Mecanismo do N+1
+- https://martinfowler.com/bliki/OrmHate.html
+  - Tópicos: 11
+  - Embasa: Valor e limites do ORM
+- https://martin.kleppmann.com/2014/11/25/hermitage-testing-the-i-in-acid.html
+  - Tópicos: 12
+  - Embasa: Nomes de nível enganosos, necessidade de testar
+- https://vladmihalcea.com/optimistic-locking-version-property-jpa-hibernate/
+  - Tópicos: 13
+  - Embasa: Bloqueio otimista por versão
+- https://brandur.org/postgres-queues
+  - Tópicos: 13
+  - Embasa: Transações longas e filas
+- https://xata.io/blog/migrations-and-exclusive-locks
+  - Tópicos: 13
+  - Embasa: Fila de locks com DDL
+- https://www.citusdata.com/blog/2018/02/22/seven-tips-for-dealing-with-postgres-locks/
+  - Tópicos: 13
+  - Embasa: lock_timeout, ordenação, índice concorrente
+- https://www.enterprisedb.com/blog/when-use-server-side-logic
+  - Tópicos: 14
+  - Embasa: Idas e voltas de rede, consistência
+- https://www.brentozar.com/?p=338254
+  - Tópicos: 14
+  - Embasa: Funções escalares impedem paralelismo
+- https://martinfowler.com/articles/evodb.html
+  - Tópicos: 15
+  - Embasa: Design evolutivo de banco
+- https://martinfowler.com/bliki/ParallelChange.html
+  - Tópicos: 15
+  - Embasa: Expand, migrate, contract
+- https://stripe.com/blog/online-migrations
+  - Tópicos: 15
+  - Embasa: Dual write, backfill, troca
+- https://github.blog/news-insights/company-news/gh-ost-github-s-online-migration-tool-for-mysql/
+  - Tópicos: 15
+  - Embasa: Tabela sombra por log
+- https://www.percona.com/blog/mysql-partitioning-can-save-you-or-kill-you/
+  - Tópicos: 16
+  - Embasa: Ganhos e custos, scatter-gather
+- https://www.percona.com/blog/what-is-mysql-partitioning/
+  - Tópicos: 16
+  - Embasa: Tipos, pruning, purga
+- https://hatchet.run/blog/postgres-partitioning
+  - Tópicos: 16
+  - Embasa: Estatísticas do pai, desanexação, teste de carga
+- https://github.com/ankane/pgslice
+  - Tópicos: 16
+  - Embasa: Migração com tabela intermediária
+- https://github.blog/engineering/infrastructure/mysql-high-availability-at-github/
+  - Tópicos: 17
+  - Embasa: Líder único, semissíncrono, promoção, split-brain
+- https://www.notion.com/blog/sharding-postgres-at-notion
+  - Tópicos: 18
+  - Embasa: Gatilhos, chave por workspace, shards lógicos, dupla escrita
+- https://www.figma.com/blog/how-figmas-databases-team-lived-to-tell-the-scale/
+  - Tópicos: 18
+  - Embasa: Partição vertical antes, shard lógico via views
+- https://martinfowler.com/bliki/PolyglotPersistence.html
+  - Tópicos: 19
+  - Embasa: Custos e quando adotar persistência poliglota
+- https://mcfunley.com/choose-boring-technology
+  - Tópicos: 19
+  - Embasa: Orçamento de inovação
+- https://martinfowler.com/bliki/AggregateOrientedDatabase.html
+  - Tópicos: 20
+  - Embasa: Agregado como unidade
+- https://www.alexdebrie.com/posts/dynamodb-single-table/
+  - Tópicos: 20
+  - Embasa: Quando usar e evitar tabela única
+- https://www.alexdebrie.com/posts/dynamodb-one-to-many/
+  - Tópicos: 20
+  - Embasa: Cinco estratégias para 1:N
+- https://www.mongodb.com/company/blog/building-with-patterns-the-schema-versioning-pattern
+  - Tópicos: 20
+  - Embasa: Versionamento de esquema
+- https://www.mongodb.com/company/blog/building-with-patterns-the-extended-reference-pattern
+  - Tópicos: 20
+  - Embasa: Referência estendida
+- https://www.mongodb.com/company/blog/building-with-patterns-the-bucket-pattern
+  - Tópicos: 20
+  - Embasa: Padrão bucket
+- https://www.mongodb.com/company/blog/building-with-patterns-a-summary
+  - Tópicos: 20
+  - Embasa: Catálogo de padrões
+- https://www.databricks.com/blog/2020/01/30/what-is-a-data-lakehouse.html
+  - Tópicos: 21
+  - Embasa: Definição de lakehouse
+- https://duckdb.org/why_duckdb.html
+  - Tópicos: 21
+  - Embasa: Motor analítico embutido, colunar-vetorizado
+- https://docs.getdbt.com/blog/kimball-dimensional-model
+  - Tópicos: 22
+  - Embasa: Processo de projeto, chaves por hash, testes
+- https://www.holistics.io/books/setup-analytics/kimball-s-dimensional-data-modeling/
+  - Tópicos: 22
+  - Embasa: 4 passos, SCD 1-3, críticas modernas
+- https://martin.kleppmann.com/2015/05/27/logs-for-data-infrastructure.html
+  - Tópicos: 23
+  - Embasa: Escrita dupla, CDC, log ordenado
+- https://martin.kleppmann.com/2015/11/05/database-inside-out-at-oredev.html
+  - Tópicos: 23
+  - Embasa: Banco como log de fatos
+- https://debezium.io/blog/2020/02/25/lessons-learned-running-debezium-with-postgresql-on-rds/
+  - Tópicos: 23
+  - Embasa: Acúmulo de log, heartbeat, slot
+- https://debezium.io/blog/2019/02/19/reliable-microservices-data-exchange-with-the-outbox-pattern/
+  - Tópicos: 23
+  - Embasa: Tabela x domínio, ao menos uma vez
+- https://blog.sentry.io/transaction-id-wraparound-in-postgres
+  - Tópicos: 24
+  - Embasa: Incidente de esgotamento de IDs de transação
+- https://techcommunity.microsoft.com/blog/adforpostgresql/debugging-postgres-autovacuum-problems-13-tips/3582930
+  - Tópicos: 24
+  - Embasa: Diagnóstico de autovacuum
+
+## Sites e documentação (164)
+
+- https://www.postgresql.org/docs/current/functions-comparison.html
+  - Tópicos: 01
+  - Embasa: Comparação com NULL, IS DISTINCT FROM
+- https://www.postgresql.org/docs/current/functions-logical.html
+  - Tópicos: 01
+  - Embasa: Tabelas-verdade com NULL
+- https://www.postgresql.org/docs/current/functions-aggregate.html
+  - Tópicos: 01
+  - Embasa: Agregados com NULL e conjunto vazio
+- https://www.postgresql.org/docs/current/queries-union.html
+  - Tópicos: 01
+  - Embasa: UNION/INTERSECT/EXCEPT e ALL
+- https://www.postgresql.org/docs/current/queries-table-expressions.html
+  - Tópicos: 01
+  - Embasa: Junções, ON x WHERE, anti-junção
+- https://www.postgresql.org/docs/current/ddl-constraints.html
+  - Tópicos: 01, 04
+  - Embasa: NOT NULL, CHECK e UNIQUE com NULL, chaves, FK e MATCH; Constraints, ações referenciais, MATCH, EXCLUDE
+- https://15445.courses.cs.cmu.edu/fall2024/schedule.html
+  - Tópicos: 01, 08, 10
+  - Embasa: Cronograma CMU 15-445; notas da Lecture 01 (modelo relacional e álgebra); Calendário do curso; Escopo: junções, execução, otimização
+- https://en.wikipedia.org/wiki/Relational_algebra
+  - Tópicos: 01
+  - Embasa: Operadores, junções externas, bags
+- https://en.wikipedia.org/wiki/Relational_model
+  - Tópicos: 01
+  - Embasa: Cabeçalho/corpo, tupla como proposição, desvios do SQL
+- https://www.cs.ucdavis.edu/~ludaesch/ECS-165A-FQ13/handouts/2-er.pdf
+  - Tópicos: 02
+  - Embasa: Notas de curso: ER/EER, cardinalidade, participação, especialização, passos de projeto
+- https://15415.courses.cs.cmu.edu/spring2014/slides/02ERdiagrams.pdf
+  - Tópicos: 02
+  - Embasa: Slides CMU: entidades fracas, ternário x binário, cobertura
+- https://www.comp.nus.edu.sg/~lingtw/normalization.pdf
+  - Tópicos: 03
+  - Embasa: Decomposição binária, Heath, síntese 3FN
+- https://www2.cs.sfu.ca/CourseCentral/354/zaiane/material/notes/Chap6/node12.html
+  - Tópicos: 03
+  - Embasa: BCNF x 3FN
+- https://learn.microsoft.com/en-us/office/troubleshoot/access/database-normalization-description
+  - Tópicos: 03
+  - Embasa: Exemplos 1FN a 3FN (rótulo incorreto de 4FN como BCNF)
+- https://15445.courses.cs.cmu.edu/fall2024/notes/
+  - Tópicos: 03
+  - Embasa: Listagem aberta; sem nota de normalização, não embasa regras
+- https://www.postgresql.org/docs/current/sql-set-constraints.html
+  - Tópicos: 04
+  - Embasa: Constraints adiáveis
+- https://www.postgresql.org/docs/current/indexes-unique.html
+  - Tópicos: 04
+  - Embasa: NULLs em UNIQUE
+- https://www.postgresql.org/docs/current/indexes-partial.html
+  - Tópicos: 04, 09
+  - Embasa: Índice único parcial; Índices parciais
+- https://www.postgresql.org/docs/current/rangetypes.html
+  - Tópicos: 04, 07
+  - Embasa: Exclusão de intervalos sobrepostos; Intervalos semiabertos, restrição de exclusão
+- https://dev.mysql.com/doc/refman/8.4/en/create-table-foreign-keys.html
+  - Tópicos: 04
+  - Embasa: FKs: índice exigido, limitações
+- https://docs.gitlab.com/ee/development/database/foreign_keys.html
+  - Tópicos: 04
+  - Embasa: FK em larga escala, validação posterior, FK lógica
+- https://www.postgresql.org/docs/current/storage-toast.html
+  - Tópicos: 05
+  - Embasa: Armazenamento fora da linha
+- https://www.postgresql.org/docs/current/ddl-generated-columns.html
+  - Tópicos: 05, 14
+  - Embasa: Colunas geradas
+- https://www.postgresql.org/docs/current/datatype-numeric.html
+  - Tópicos: 05
+  - Embasa: Tipos numéricos e identidade
+- https://www.postgresql.org/docs/current/datatype-json.html
+  - Tópicos: 05, 07, 09, 19
+  - Embasa: json x jsonb; JSON binário, indexação, granularidade; Indexação de documentos; Relacional com JSON
+- https://wiki.postgresql.org/wiki/Don't_Do_This
+  - Tópicos: 05, 07
+  - Embasa: Tipos a evitar; Fuso em instantes, BETWEEN em tempo, herança de tabela
+- https://dev.mysql.com/doc/refman/8.0/en/innodb-index-types.html
+  - Tópicos: 05
+  - Embasa: Índice clusterizado e secundários
+- https://dev.mysql.com/doc/refman/8.0/en/enum.html
+  - Tópicos: 05
+  - Embasa: ENUM
+- https://www.postgresql.org/docs/current/rules-materializedviews.html
+  - Tópicos: 06
+  - Embasa: Visões materializadas e defasagem
+- https://www.postgresql.org/docs/current/sql-refreshmaterializedview.html
+  - Tópicos: 06
+  - Embasa: Refresh completo x concorrente
+- https://www.postgresql.org/docs/current/sql-creatematerializedview.html
+  - Tópicos: 06
+  - Embasa: Criação de visão materializada
+- https://wiki.postgresql.org/wiki/Incremental_View_Maintenance
+  - Tópicos: 06
+  - Embasa: Manutenção incremental, imediata x adiada
+- http://www.agiledata.org/essays/databaseRefactoringCatalog.html
+  - Tópicos: 06
+  - Embasa: Nomes de refatorações de coluna calculada e trigger
+- https://learn.microsoft.com/en-us/previous-versions/commerce-server/dd451254(v=cs.90)
+  - Tópicos: 06
+  - Embasa: Snapshot histórico: preço unitário no pedido
+- https://www.postgresql.org/docs/current/queries-with.html
+  - Tópicos: 07, 10
+  - Embasa: Consultas recursivas, detecção de ciclo; Materialização de CTE
+- https://www.postgresql.org/docs/current/ltree.html
+  - Tópicos: 07
+  - Embasa: Caminho materializado nativo
+- https://docs.gitlab.com/development/database/polymorphic_associations/
+  - Tópicos: 07
+  - Embasa: Custos da associação polimórfica
+- https://www.postgresql.org/docs/current/wal-reliability.html
+  - Tópicos: 08
+  - Embasa: Cadeia de caches, torn pages, full page writes
+- https://www.postgresql.org/docs/current/wal-async-commit.html
+  - Tópicos: 08
+  - Embasa: Commit assíncrono
+- https://www.postgresql.org/docs/current/routine-vacuuming.html
+  - Tópicos: 08, 24
+  - Embasa: Bloat, wraparound, autovacuum; Limpeza, bloat, wraparound
+- https://www.postgresql.org/docs/current/storage-page-layout.html
+  - Tópicos: 08
+  - Embasa: Layout de página, LSN, CTID
+- https://www.postgresql.org/docs/current/runtime-config-resource.html
+  - Tópicos: 08, 10, 24
+  - Embasa: Buffer pool e cache do SO; Memória de trabalho e paralelismo; Memória
+- https://github.com/facebook/rocksdb/wiki/RocksDB-Overview
+  - Tópicos: 08
+  - Embasa: Memtable, WAL, SST, compactação
+- https://github.com/facebook/rocksdb/wiki/RocksDB-Tuning-Guide
+  - Tópicos: 08
+  - Embasa: Amplificações, compactação em níveis, Bloom
+- https://15445.courses.cs.cmu.edu/fall2024/notes/04-storage2.pdf
+  - Tópicos: 08
+  - Embasa: Armazenamento em log, tabela organizada por índice
+- https://15445.courses.cs.cmu.edu/fall2024/notes/05-storage3.pdf
+  - Tópicos: 08
+  - Embasa: NSM, DSM, PAX
+- https://15445.courses.cs.cmu.edu/fall2024/notes/20-logging.pdf
+  - Tópicos: 08
+  - Embasa: Steal/force, WAL, checkpoints
+- https://www.postgresql.org/docs/current/indexes-types.html
+  - Tópicos: 09
+  - Embasa: Tipos de índice
+- https://www.postgresql.org/docs/current/indexes-multicolumn.html
+  - Tópicos: 09
+  - Embasa: Índices multicoluna
+- https://www.postgresql.org/docs/current/indexes-bitmap-scans.html
+  - Tópicos: 09
+  - Embasa: Combinação de índices
+- https://www.postgresql.org/docs/current/indexes-ordering.html
+  - Tópicos: 09
+  - Embasa: Ordenação
+- https://www.postgresql.org/docs/current/indexes-expressional.html
+  - Tópicos: 09
+  - Embasa: Índices por expressão
+- https://www.postgresql.org/docs/current/indexes-index-only-scans.html
+  - Tópicos: 09
+  - Embasa: Index-only scan e INCLUDE
+- https://www.postgresql.org/docs/current/sql-createindex.html
+  - Tópicos: 09, 15
+  - Embasa: Criação sem bloqueio; Índice concorrente e inválido
+- https://www.postgresql.org/docs/current/gin.html
+  - Tópicos: 09
+  - Embasa: Índice invertido
+- https://www.postgresql.org/docs/current/brin.html
+  - Tópicos: 09
+  - Embasa: Índice por faixa de blocos
+- https://www.postgresql.org/docs/current/monitoring-stats.html
+  - Tópicos: 09, 24
+  - Embasa: Contadores de uso (trecho do índice fora do lido); Visões de monitoramento
+- https://wiki.postgresql.org/wiki/Index_Maintenance
+  - Tópicos: 09
+  - Embasa: Manutenção de índices
+- https://dev.mysql.com/doc/refman/8.4/en/innodb-index-types.html
+  - Tópicos: 09
+  - Embasa: Clusterizado x secundário
+- https://dev.mysql.com/doc/refman/8.4/en/multiple-column-indexes.html
+  - Tópicos: 09
+  - Embasa: Prefixo à esquerda
+- https://dev.mysql.com/doc/refman/8.4/en/invisible-indexes.html
+  - Tópicos: 09
+  - Embasa: Índices invisíveis
+- https://www.postgresql.org/docs/current/using-explain.html
+  - Tópicos: 10
+  - Embasa: Leitura de plano
+- https://www.postgresql.org/docs/current/planner-stats.html
+  - Tópicos: 10
+  - Embasa: Estatísticas e estendidas
+- https://www.postgresql.org/docs/current/runtime-config-query.html
+  - Tópicos: 10
+  - Embasa: Constantes de custo, plano genérico/personalizado
+- https://www.postgresql.org/docs/current/pgstatstatements.html
+  - Tópicos: 10, 24
+  - Embasa: Priorização por tempo total; Estatísticas por consulta
+- https://dev.mysql.com/doc/refman/8.4/en/optimization.html
+  - Tópicos: 10
+  - Embasa: Visão geral de otimização
+- https://dev.mysql.com/doc/refman/8.4/en/subquery-optimization.html
+  - Tópicos: 10
+  - Embasa: Semi-junção, anti-junção, tabelas derivadas
+- https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing
+  - Tópicos: 11
+  - Embasa: Dimensionamento de pool
+- https://www.pgbouncer.org/features.html
+  - Tópicos: 11
+  - Embasa: Modos de pooling e limitações
+- https://www.postgresql.org/docs/current/runtime-config-client.html
+  - Tópicos: 11, 13, 15
+  - Embasa: Cinco timeouts do banco; Timeouts; lock_timeout, statement_timeout
+- https://www.postgresql.org/docs/current/runtime-config-connection.html
+  - Tópicos: 11
+  - Embasa: max_connections
+- https://www.postgresql.org/docs/current/sql-prepare.html
+  - Tópicos: 11
+  - Embasa: Prepared statements, plano genérico
+- https://www.postgresql.org/docs/current/sql-insert.html
+  - Tópicos: 11
+  - Embasa: INSERT multilinha, upsert
+- https://www.postgresql.org/docs/current/populate.html
+  - Tópicos: 11
+  - Embasa: Carga em massa
+- https://docs.gitlab.com/development/database/batching_best_practices/
+  - Tópicos: 11
+  - Embasa: Lotes por keyset, pausas, idempotência
+- https://www.postgresql.org/docs/current/transaction-iso.html
+  - Tópicos: 12
+  - Embasa: Fenômenos e níveis
+- https://www.postgresql.org/docs/current/explicit-locking.html
+  - Tópicos: 12, 13, 15
+  - Embasa: FOR UPDATE contra lost update; Modos de lock, deadlocks, advisory; Lock exclusivo
+- https://wiki.postgresql.org/wiki/SSI
+  - Tópicos: 12
+  - Embasa: Write skew e retry sob SSI
+- https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html
+  - Tópicos: 12
+  - Embasa: Níveis com bloqueio de intervalo
+- https://github.com/ept/hermitage
+  - Tópicos: 12
+  - Embasa: Catálogo de anomalias por banco
+- https://jepsen.io/consistency/models/snapshot-isolation
+  - Tópicos: 12
+  - Embasa: Definição de snapshot isolation
+- https://www.postgresql.org/docs/current/sql-select.html
+  - Tópicos: 13
+  - Embasa: NOWAIT, SKIP LOCKED
+- https://www.postgresql.org/docs/current/runtime-config-locks.html
+  - Tópicos: 13
+  - Embasa: deadlock_timeout, max_locks_per_transaction
+- https://dev.mysql.com/doc/refman/8.0/en/innodb-locking.html
+  - Tópicos: 13
+  - Embasa: Locks de intenção, gap, next-key
+- https://dev.mysql.com/doc/refman/8.0/en/innodb-deadlocks.html
+  - Tópicos: 13
+  - Embasa: Causas e minimização de deadlock
+- https://wiki.postgresql.org/wiki/Lock_Monitoring
+  - Tópicos: 13
+  - Embasa: Consultas de sessões bloqueadas
+- https://www.postgresql.org/docs/current/trigger-datachanges.html
+  - Tópicos: 14
+  - Embasa: Visibilidade de dados por tipo de trigger
+- https://www.postgresql.org/docs/current/trigger-definition.html
+  - Tópicos: 14
+  - Embasa: Ordem de disparo, WHEN, tabelas de transição
+- https://www.postgresql.org/docs/current/rules-views.html
+  - Tópicos: 14
+  - Embasa: Expansão de views, views atualizáveis
+- https://www.postgresql.org/docs/current/xfunc-volatility.html
+  - Tópicos: 14
+  - Embasa: Volatilidade de funções
+- https://pgtap.org/
+  - Tópicos: 14
+  - Embasa: Testes unitários de banco em SQL
+- https://documentation.red-gate.com/fd/migrations-271585107.html
+  - Tópicos: 14
+  - Embasa: Migrações versionadas e repetíveis
+- https://www.postgresql.org/docs/current/sql-altertable.html
+  - Tópicos: 15
+  - Embasa: Locks, reescrita, NOT VALID
+- https://dev.mysql.com/doc/refman/8.4/en/innodb-online-ddl-operations.html
+  - Tópicos: 15
+  - Embasa: DDL online
+- https://docs.percona.com/percona-toolkit/pt-online-schema-change.html
+  - Tópicos: 15
+  - Embasa: Sombra com triggers
+- https://github.com/ankane/strong_migrations
+  - Tópicos: 15
+  - Embasa: Operações perigosas e alternativas
+- https://documentation.red-gate.com/flyway/flyway-concepts/migrations/versioned-migrations
+  - Tópicos: 15
+  - Embasa: Versionadas, checksum
+- https://atlasgo.io/concepts/declarative-vs-versioned
+  - Tópicos: 15
+  - Embasa: Declarativo x versionado
+- https://www.postgresql.org/docs/current/ddl-partitioning.html
+  - Tópicos: 16
+  - Embasa: Métodos, unicidade, pruning, anexo
+- https://dev.mysql.com/doc/refman/8.4/en/partitioning.html
+  - Tópicos: 16
+  - Embasa: Visão geral
+- https://dev.mysql.com/doc/refman/8.4/en/partitioning-limitations-partitioning-keys-unique-keys.html
+  - Tópicos: 16
+  - Embasa: Chaves únicas com chave de partição
+- https://dev.mysql.com/doc/refman/8.4/en/partitioning-limitations.html
+  - Tópicos: 16
+  - Embasa: FK, limite de partições
+- https://dev.mysql.com/doc/refman/8.4/en/partitioning-pruning.html
+  - Tópicos: 16
+  - Embasa: Condições de pruning
+- https://github.com/pgpartman/pg_partman/blob/master/doc/pg_partman.md
+  - Tópicos: 16
+  - Embasa: Automação de criação e retenção
+- https://www.postgresql.org/docs/current/high-availability.html
+  - Tópicos: 17
+  - Embasa: Primário/standby
+- https://www.postgresql.org/docs/current/warm-standby.html
+  - Tópicos: 17
+  - Embasa: Streaming, commit síncrono, slots
+- https://www.postgresql.org/docs/current/hot-standby.html
+  - Tópicos: 17
+  - Embasa: Conflitos de consulta na réplica
+- https://www.postgresql.org/docs/current/logical-replication.html
+  - Tópicos: 17
+  - Embasa: Lógica x física
+- https://dev.mysql.com/doc/refman/8.4/en/replication.html
+  - Tópicos: 17
+  - Embasa: Formatos e modos de replicação
+- https://dev.mysql.com/doc/refman/8.4/en/replication-semisync.html
+  - Tópicos: 17
+  - Embasa: Semissíncrono
+- https://patroni.readthedocs.io/en/latest/replication_modes.html
+  - Tópicos: 17
+  - Embasa: Modos síncrono estrito e por quórum
+- https://vitess.io/docs/reference/features/vindexes/
+  - Tópicos: 18
+  - Embasa: Vindex, lookup, roteamento
+- https://vitess.io/docs/reference/vreplication/reshard/
+  - Tópicos: 18
+  - Embasa: Resharding online
+- https://www.mongodb.com/docs/manual/core/sharding-shard-key/
+  - Tópicos: 18
+  - Embasa: Hashed x ranged, cardinalidade
+- https://docs.citusdata.com/en/stable/sharding/data_modeling.html
+  - Tópicos: 18
+  - Embasa: Co-localização, tabelas de referência
+- https://docs.citusdata.com/en/stable/admin_guide/cluster_management.html
+  - Tópicos: 18
+  - Embasa: Rebalanceamento, isolamento de tenant
+- https://docs.cockroachlabs.com/docs/stable/architecture/overview
+  - Tópicos: 18
+  - Embasa: SQL distribuído: faixas, consenso
+- https://jepsen.io/analyses
+  - Tópicos: 19
+  - Embasa: Avaliação independente de consistência e durabilidade
+- https://dbdb.io/
+  - Tópicos: 19
+  - Embasa: Catálogo de bancos por modelo de dados
+- https://www.mongodb.com/docs/manual/data-modeling/
+  - Tópicos: 20
+  - Embasa: Modelar conforme acesso
+- https://www.mongodb.com/docs/manual/data-modeling/best-practices/
+  - Tópicos: 20
+  - Embasa: Embutir x referenciar, duplicação
+- https://www.mongodb.com/docs/manual/data-modeling/design-antipatterns/
+  - Tópicos: 20
+  - Embasa: Antipadrões de esquema
+- https://www.mongodb.com/docs/manual/data-modeling/design-patterns/
+  - Tópicos: 20
+  - Embasa: Padrões de projeto
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-modeling-nosql.html
+  - Tópicos: 20
+  - Embasa: Padrões de acesso antes do esquema
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/data-modeling-foundations.html
+  - Tópicos: 20
+  - Embasa: Tabela única x múltiplas
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html
+  - Tópicos: 20
+  - Embasa: Limites de vazão por partição
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-uniform-load.html
+  - Tópicos: 20
+  - Embasa: Uniformidade da chave
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-sharding.html
+  - Tópicos: 20
+  - Embasa: Write sharding
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-indexes-general.html
+  - Tópicos: 20
+  - Embasa: Custo de índices, projeções
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-gsi-overloading.html
+  - Tópicos: 20
+  - Embasa: Sobrecarga de índice
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-adjacency-graphs.html
+  - Tópicos: 20
+  - Embasa: Lista de adjacência
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis.html
+  - Tópicos: 20
+  - Embasa: Transações multi-item
+- https://cassandra.apache.org/doc/latest/cassandra/developing/data-modeling/intro.html
+  - Tópicos: 20
+  - Embasa: Modelagem guiada por consulta
+- https://neo4j.com/docs/getting-started/data-modeling/
+  - Tópicos: 20
+  - Embasa: Modelagem de grafo por casos de uso
+- https://neo4j.com/docs/getting-started/data-modeling/modeling-designs/
+  - Tópicos: 20
+  - Embasa: Nós intermediários, listas encadeadas
+- https://parquet.apache.org/docs/concepts/
+  - Tópicos: 21
+  - Embasa: Grupo de linhas, bloco de coluna, página
+- https://clickhouse.com/docs/en/concepts/why-clickhouse-is-so-fast
+  - Tópicos: 21
+  - Embasa: Poda, inserção em lote, vetorização
+- https://clickhouse.com/docs/faq/general/columnar-database
+  - Tópicos: 21
+  - Embasa: Leitura só das colunas necessárias
+- https://15721.courses.cs.cmu.edu/spring2024/schedule.html
+  - Tópicos: 21
+  - Embasa: Leituras sobre formatos, compressão, vetorização
+- https://en.wikipedia.org/wiki/Column-oriented_DBMS
+  - Tópicos: 21
+  - Embasa: Layout colunar, bitmap, RLE
+- https://en.wikipedia.org/wiki/Online_analytical_processing
+  - Tópicos: 21
+  - Embasa: OLTP x OLAP
+- https://en.wikipedia.org/wiki/Hybrid_transactional/analytical_processing
+  - Tópicos: 21
+  - Embasa: HTAP
+- https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/
+  - Tópicos: 22
+  - Embasa: Catálogo oficial de técnicas e SCD
+- http://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/grain/
+  - Tópicos: 22
+  - Embasa: Declaração do grão
+- http://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-2
+  - Tópicos: 22
+  - Embasa: SCD 2
+- http://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-4-mini-dimension
+  - Tópicos: 22
+  - Embasa: Minidimensão
+- http://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-6
+  - Tópicos: 22
+  - Embasa: SCD 6 híbrido
+- http://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/additive-semi-additive-non-additive-fact
+  - Tópicos: 22
+  - Embasa: Aditividade e razões
+- http://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/accumulating-snapshot-fact-table
+  - Tópicos: 22
+  - Embasa: Snapshot acumulado
+- http://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/periodic-snapshot-fact-table
+  - Tópicos: 22
+  - Embasa: Snapshot periódico
+- http://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/conformed-dimension
+  - Tópicos: 22
+  - Embasa: Dimensões conformadas
+- http://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/late-arriving-fact
+  - Tópicos: 22
+  - Embasa: Fato tardia
+- https://en.wikipedia.org/wiki/Star_schema
+  - Tópicos: 22
+  - Embasa: Estrela x floco de neve
+- https://www.postgresql.org/docs/current/logicaldecoding-explanation.html
+  - Tópicos: 23
+  - Embasa: Slots, retenção, identidade de réplica
+- https://www.postgresql.org/docs/current/logical-replication-publication.html
+  - Tópicos: 23
+  - Embasa: Publicações e operações
+- https://debezium.io/documentation/reference/stable/connectors/postgresql.html
+  - Tópicos: 23
+  - Embasa: Modos de snapshot, envelope, DDL
+- https://debezium.io/documentation/reference/stable/connectors/mysql.html
+  - Tópicos: 23
+  - Embasa: Histórico de schema, locks de snapshot
+- https://dev.mysql.com/doc/refman/8.0/en/binary-log.html
+  - Tópicos: 23
+  - Embasa: Log de transações, formatos, retenção
+- https://www.postgresql.org/docs/current/routine-reindex.html
+  - Tópicos: 24
+  - Embasa: Reindexação
+- https://www.postgresql.org/docs/current/pgupgrade.html
+  - Tópicos: 24
+  - Embasa: Upgrade de versão maior
+- https://wiki.postgresql.org/wiki/Number_Of_Database_Connections
+  - Tópicos: 24
+  - Embasa: Dimensionamento de conexões
+- https://dev.mysql.com/doc/refman/8.4/en/slow-query-log.html
+  - Tópicos: 24
+  - Embasa: Log de consultas lentas
+- https://dev.mysql.com/doc/refman/8.4/en/optimize-table.html
+  - Tópicos: 24
+  - Embasa: Reconstrução de tabela
+- https://dev.mysql.com/doc/refman/8.4/en/performance-schema-quick-start.html
+  - Tópicos: 24
+  - Embasa: Instrumentação interna
+
+## Fontes tentadas e não usadas
+
+- Codd (1970), Date, Hellerstein e outros: PDF ilegível, 403 ou erro de certificado; não citados nos tópicos.
+- Páginas da O'Reilly (DDIA, High Performance MySQL, Database Reliability Engineering): 403.

@@ -1,0 +1,1381 @@
+{
+  "slug": "banco-de-dados",
+  "topicos": [
+    {
+      "ordem": 1,
+      "slug": "fundamentos-do-modelo-relacional",
+      "titulo": "Fundamentos do modelo relacional e semântica de SQL",
+      "escopo": "Base teórica que sustenta todo o resto: relações, tuplas, domínios, álgebra relacional, chaves candidatas, semântica de conjuntos × bags em SQL, NULL e lógica de três valores, e as armadilhas práticas que decorrem disso (agregações com NULL, NOT IN, junções externas). Estabelece o vocabulário usado nos demais tópicos.",
+      "perguntas_chave": [
+        "O que o modelo relacional garante e o que SQL efetivamente implementa de diferente?",
+        "Como NULL e a lógica de três valores alteram o resultado de filtros, junções e agregações?",
+        "Quando permitir NULL em uma coluna e quais alternativas de modelagem existem?",
+        "Qual a diferença entre chave candidata, superchave e dependência funcional?",
+        "Por que pensar em conjuntos (e não em laços linha a linha) muda a qualidade das consultas?"
+      ],
+      "nao_cobre": [
+        "Formas normais e processo de normalização (tópico modelagem-logica-e-normalizacao)",
+        "Planos de execução e otimização (tópico otimizacao-de-consultas)",
+        "Sintaxe de um SGBD específico"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "C. J. Date — An Introduction to Database Systems",
+          "C. J. Date — SQL and Relational Theory",
+          "Silberschatz, Korth, Sudarshan — Database System Concepts (capítulos sobre modelo relacional e SQL)",
+          "Ramakrishnan, Gehrke — Database Management Systems",
+          "Garcia-Molina, Ullman, Widom — Database Systems: The Complete Book"
+        ],
+        "artigos": [
+          "E. F. Codd — A Relational Model of Data for Large Shared Data Banks (CACM, 1970)"
+        ],
+        "blogs": [
+          "Markus Winand — modern-sql.com"
+        ],
+        "sites": [
+          "Documentação do PostgreSQL — The SQL Language",
+          "CMU 15-445/645 Intro to Database Systems (Andy Pavlo) — notas e aulas"
+        ]
+      },
+      "termos_busca": [
+        "relational model fundamentals",
+        "relational algebra",
+        "SQL three-valued logic NULL pitfalls",
+        "set semantics vs bag semantics SQL",
+        "functional dependency candidate key",
+        "modelo relacional fundamentos",
+        "álgebra relacional",
+        "lógica de três valores NULL SQL",
+        "dependência funcional chave candidata"
+      ]
+    },
+    {
+      "ordem": 2,
+      "slug": "modelagem-conceitual",
+      "titulo": "Modelagem conceitual de dados (entidades e relacionamentos)",
+      "escopo": "Como capturar o domínio em um modelo independente de tecnologia: entidades, atributos, relacionamentos, cardinalidade e participação, entidades fracas, generalização/especialização, entidades associativas, notações (Chen, pé de galinha, UML) e o processo de extrair o modelo a partir de requisitos e da linguagem do domínio.",
+      "perguntas_chave": [
+        "Como identificar entidades, atributos e relacionamentos a partir de requisitos?",
+        "Como decidir cardinalidade e opcionalidade e quais erros isso evita depois?",
+        "Quando um relacionamento deve virar entidade associativa?",
+        "Como representar generalização e especialização no nível conceitual?",
+        "Que sinais indicam um modelo conceitual errado antes de qualquer tabela existir?"
+      ],
+      "nao_cobre": [
+        "Tradução para tabelas e normalização (tópico modelagem-logica-e-normalizacao)",
+        "DDD estratégico e contextos delimitados (assunto 1)",
+        "DDD tático, agregados e entidades de código (assunto 3)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Elmasri, Navathe — Fundamentals of Database Systems (capítulos de modelo ER e EER)",
+          "Carlos Alberto Heuser — Projeto de Banco de Dados",
+          "Graeme Simsion, Graham Witt — Data Modeling Essentials",
+          "Steve Hoberman — Data Modeling Made Simple",
+          "David C. Hay — Data Model Patterns: Conventions of Thought"
+        ],
+        "artigos": [
+          "Peter Chen — The Entity-Relationship Model: Toward a Unified View of Data (ACM TODS, 1976)"
+        ],
+        "blogs": [
+          "Martin Fowler — martinfowler.com (textos sobre modelos conceituais e Analysis Patterns)"
+        ],
+        "sites": []
+      },
+      "termos_busca": [
+        "conceptual data modeling",
+        "entity relationship model",
+        "ER diagram cardinality",
+        "crow's foot notation",
+        "generalization specialization EER",
+        "modelagem conceitual de dados",
+        "modelo entidade-relacionamento",
+        "cardinalidade e participação",
+        "diagrama ER"
+      ]
+    },
+    {
+      "ordem": 3,
+      "slug": "modelagem-logica-e-normalizacao",
+      "titulo": "Modelagem lógica e normalização",
+      "escopo": "Tradução do modelo conceitual para o esquema relacional e a teoria que o valida: mapeamento ER para tabelas, dependências funcionais, formas normais (1FN a 5FN, BCNF), anomalias de inserção/atualização/remoção, decomposição sem perda e critérios práticos para saber até onde normalizar.",
+      "perguntas_chave": [
+        "Como mapear relacionamentos 1:1, 1:N e N:N e hierarquias para tabelas?",
+        "Que anomalias cada forma normal elimina, com exemplos concretos?",
+        "Qual a diferença prática entre 3FN e BCNF e quando ela importa?",
+        "Como reconhecer violações de normalização em um esquema existente?",
+        "Qual o nível de normalização padrão para um sistema OLTP e por quê?"
+      ],
+      "nao_cobre": [
+        "Desnormalização e dados derivados (tópico desnormalizacao-consciente)",
+        "Tipos de dados e decisões físicas (tópico modelagem-fisica-e-tipos-de-dados)",
+        "Modelagem dimensional para análise (tópico modelagem-dimensional)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "C. J. Date — Database Design and Relational Theory: Normal Forms and All That Jazz",
+          "Elmasri, Navathe — Fundamentals of Database Systems (capítulos de dependências funcionais e normalização)",
+          "Silberschatz, Korth, Sudarshan — Database System Concepts (capítulo de projeto relacional)",
+          "Carlos Alberto Heuser — Projeto de Banco de Dados",
+          "Michael J. Hernandez — Database Design for Mere Mortals"
+        ],
+        "artigos": [
+          "E. F. Codd — Further Normalization of the Data Base Relational Model (1971)",
+          "William Kent — A Simple Guide to Five Normal Forms in Relational Database Theory (CACM, 1983)"
+        ],
+        "blogs": [],
+        "sites": [
+          "CMU 15-445/645 Intro to Database Systems — notas de aula"
+        ]
+      },
+      "termos_busca": [
+        "database normalization normal forms",
+        "BCNF vs 3NF",
+        "functional dependencies decomposition",
+        "ER to relational mapping",
+        "update anomalies",
+        "normalização de banco de dados",
+        "formas normais 1FN 2FN 3FN",
+        "modelagem lógica relacional",
+        "anomalias de atualização"
+      ]
+    },
+    {
+      "ordem": 4,
+      "slug": "chaves-e-integridade-referencial",
+      "titulo": "Chaves, constraints e integridade referencial",
+      "escopo": "Como fazer o banco garantir invariantes: chave primária natural × substituta, chaves compostas, unicidade, chaves estrangeiras e ações referenciais (cascade, restrict, set null), CHECK, NOT NULL, constraints de exclusão, constraints adiáveis, e a decisão sobre o que validar no banco × na aplicação, incluindo o custo e o que se perde ao abrir mão de FKs.",
+      "perguntas_chave": [
+        "Quando usar chave natural, substituta ou composta, e quais as consequências para junções e índices?",
+        "Quais ações referenciais usar em cada tipo de relacionamento e quais são perigosas em produção?",
+        "Que invariantes devem ser garantidas por constraint e quais ficam na aplicação?",
+        "Qual o custo de FKs em escrita e bloqueio, e o que acontece quando são removidas por performance ou sharding?",
+        "Como garantir unicidade condicional (índice único parcial) e regras de intervalo sem sobreposição?"
+      ],
+      "nao_cobre": [
+        "Estratégias de geração de identificadores como UUID, ULID e sequências distribuídas (assunto 14)",
+        "Validação de entrada nas fronteiras da aplicação (assunto 16)",
+        "Soft delete × hard delete (assunto 17)",
+        "Adição de constraints sem bloqueio em tabela grande (tópico migrations-de-schema)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Bill Karwin — SQL Antipatterns (capítulos ID Required e Keyless Entry)",
+          "C. J. Date — SQL and Relational Theory (capítulos sobre integridade)",
+          "Joe Celko — SQL for Smarties",
+          "Elmasri, Navathe — Fundamentals of Database Systems"
+        ],
+        "artigos": [],
+        "blogs": [
+          "Markus Winand — use-the-index-luke.com e modern-sql.com",
+          "Brandur Leach — brandur.org (textos sobre constraints e Postgres)"
+        ],
+        "sites": [
+          "Documentação do PostgreSQL — Constraints",
+          "Documentação do MySQL — FOREIGN KEY Constraints"
+        ]
+      },
+      "termos_busca": [
+        "natural key vs surrogate key",
+        "foreign key constraints on delete cascade",
+        "referential integrity",
+        "check constraint exclusion constraint",
+        "deferrable constraints",
+        "partial unique index",
+        "chave natural vs chave substituta",
+        "integridade referencial",
+        "chave estrangeira cascade",
+        "constraints no banco ou na aplicação"
+      ]
+    },
+    {
+      "ordem": 5,
+      "slug": "modelagem-fisica-e-tipos-de-dados",
+      "titulo": "Modelagem física e escolha de tipos de dados",
+      "escopo": "Decisões que ligam o esquema lógico ao armazenamento real: escolha de tipos (inteiros, numéricos exatos, texto, data e hora, booleanos, enums, binários, JSON), tamanho e alinhamento de linhas, tabela heap × tabela organizada por índice (clustered), ordem de colunas, colunas geradas, compressão, armazenamento de valores grandes fora da linha e convenções de nomenclatura.",
+      "perguntas_chave": [
+        "Como a escolha de tipo afeta correção, espaço e desempenho?",
+        "Qual a diferença entre tabela heap e tabela clusterizada e como isso orienta a escolha da chave primária?",
+        "Quando usar enum, tabela de domínio ou CHECK para valores fixos?",
+        "Como valores grandes (texto longo, JSON, blobs) são armazenados e que impacto têm nas consultas?",
+        "Que convenções de nomes e padrões de colunas evitam dor futura?"
+      ],
+      "nao_cobre": [
+        "Semântica de dinheiro, fusos horários e precisão decimal (assunto 14)",
+        "Armazenamento de arquivos e blobs fora do banco (assunto 23)",
+        "Estruturas internas de página, WAL e MVCC (tópico armazenamento-interno-e-motores)",
+        "Criptografia de dados em repouso (assunto 10)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Baron Schwartz, Peter Zaitsev, Vadim Tkachenko — High Performance MySQL (capítulo de otimização de schema e tipos de dados)",
+          "Bill Karwin — SQL Antipatterns (capítulos Rounding Errors e 31 Flavors)",
+          "Sam Lightstone, Toby Teorey, Tom Nadeau — Physical Database Design",
+          "Hans-Jürgen Schönig — Mastering PostgreSQL"
+        ],
+        "artigos": [],
+        "blogs": [
+          "Percona Blog",
+          "Crunchy Data Blog",
+          "Cybertec PostgreSQL Blog"
+        ],
+        "sites": [
+          "Documentação do PostgreSQL — Data Types e Database Physical Storage (TOAST)",
+          "PostgreSQL Wiki — Don't Do This",
+          "Documentação do MySQL — InnoDB Clustered and Secondary Indexes"
+        ]
+      },
+      "termos_busca": [
+        "physical database design",
+        "choosing data types schema design",
+        "clustered index vs heap table",
+        "TOAST large values storage",
+        "enum vs lookup table",
+        "generated columns",
+        "modelagem física de banco de dados",
+        "escolha de tipos de dados",
+        "tabela heap vs índice clusterizado",
+        "convenções de nomenclatura de tabelas"
+      ]
+    },
+    {
+      "ordem": 6,
+      "slug": "desnormalizacao-consciente",
+      "titulo": "Desnormalização consciente e dados derivados",
+      "escopo": "Quando e como quebrar a normalização de propósito: colunas redundantes, contadores e agregados pré-calculados, tabelas de resumo, visões materializadas e sua atualização, snapshots de valores históricos (preço no momento da venda), e os mecanismos para manter a redundância correta (triggers, mesma transação, reprocessamento, reconciliação).",
+      "perguntas_chave": [
+        "Que evidência justifica desnormalizar e quais alternativas tentar antes?",
+        "Como manter dados redundantes consistentes e detectar divergência?",
+        "Qual a diferença entre redundância por desempenho e cópia histórica legítima de um valor?",
+        "Como atualizar visões materializadas (completa, incremental, concorrente) e qual a defasagem aceitável?",
+        "Como registrar a decisão para que a redundância não vire bug silencioso?"
+      ],
+      "nao_cobre": [
+        "Cache de aplicação e invalidação (assunto 5)",
+        "Modelos de leitura de CQRS como estilo arquitetural (assunto 2)",
+        "Esquema estrela e data warehouse (tópico modelagem-dimensional)",
+        "Propagação entre serviços via eventos e outbox (assunto 7)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Martin Kleppmann — Designing Data-Intensive Applications (capítulos sobre modelos de dados e dados derivados)",
+          "Baron Schwartz et al. — High Performance MySQL (seções sobre tabelas de resumo e cache)",
+          "Bill Karwin — SQL Antipatterns",
+          "Pramod Sadalage, Scott Ambler — Refactoring Databases"
+        ],
+        "artigos": [
+          "Pat Helland — Normalization Is for Sissies (apresentação/ensaio)",
+          "Ashish Gupta, Inderpal Singh Mumick — Maintenance of Materialized Views: Problems, Techniques, and Applications (1995)"
+        ],
+        "blogs": [
+          "Martin Kleppmann — martin.kleppmann.com",
+          "Percona Blog"
+        ],
+        "sites": [
+          "Documentação do PostgreSQL — Materialized Views"
+        ]
+      },
+      "termos_busca": [
+        "denormalization trade-offs",
+        "materialized view refresh strategies",
+        "summary tables counter cache",
+        "derived data consistency",
+        "incremental view maintenance",
+        "desnormalização consciente",
+        "visão materializada",
+        "tabelas de resumo e contadores",
+        "dados derivados consistência"
+      ]
+    },
+    {
+      "ordem": 7,
+      "slug": "padroes-de-modelagem-recorrentes",
+      "titulo": "Padrões e antipadrões de modelagem recorrentes",
+      "escopo": "Soluções conhecidas para estruturas que o modelo relacional não expressa de forma direta: hierarquias e árvores (lista de adjacência, caminho materializado, nested sets, closure table), herança (tabela única, por classe, por classe concreta), associações polimórficas, atributos dinâmicos (EAV × colunas JSON), dados temporais e bitemporais, histórico e versionamento de linhas, máquinas de estado persistidas, listas ordenadas e grafos em SQL.",
+      "perguntas_chave": [
+        "Qual representação de árvore usar conforme o padrão de leitura e escrita?",
+        "Como mapear herança para tabelas e qual o custo de cada estratégia?",
+        "Quando EAV ou coluna JSON é aceitável e quando é antipadrão?",
+        "Como modelar validade temporal e histórico sem perder integridade?",
+        "Por que associações polimórficas quebram a integridade referencial e quais as alternativas?"
+      ],
+      "nao_cobre": [
+        "Trilha de auditoria e soft delete como política de dados (assunto 17)",
+        "Estratégias de dados por tenant (assunto 22)",
+        "Modelagem em bancos de documento e grafo nativos (tópico modelagem-nao-relacional)",
+        "Máquinas de estado na aplicação (assunto 15)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": true,
+      "fontes_sugeridas": {
+        "livros": [
+          "Bill Karwin — SQL Antipatterns: Avoiding the Pitfalls of Database Programming",
+          "Joe Celko — Trees and Hierarchies in SQL for Smarties",
+          "Martin Fowler — Patterns of Enterprise Application Architecture (padrões de mapeamento objeto-relacional: Single Table, Class Table e Concrete Table Inheritance)",
+          "Richard Snodgrass — Developing Time-Oriented Database Applications in SQL",
+          "Tom Johnston — Managing Time in Relational Databases",
+          "Len Silverston — The Data Model Resource Book"
+        ],
+        "artigos": [],
+        "blogs": [
+          "Martin Fowler — martinfowler.com (Temporal Patterns, bitemporal history)",
+          "Markus Winand — modern-sql.com (WITH RECURSIVE, tabelas temporais)"
+        ],
+        "sites": [
+          "Documentação do PostgreSQL — JSON Types, Range Types e WITH Queries",
+          "PostgreSQL Wiki — Don't Do This"
+        ]
+      },
+      "termos_busca": [
+        "SQL antipatterns",
+        "hierarchical data closure table nested sets materialized path",
+        "table inheritance mapping single table class table",
+        "entity attribute value vs JSONB",
+        "polymorphic associations",
+        "bitemporal data modeling",
+        "antipadrões de modelagem SQL",
+        "hierarquia em banco relacional",
+        "modelagem temporal bitemporal",
+        "herança em tabelas"
+      ]
+    },
+    {
+      "ordem": 8,
+      "slug": "armazenamento-interno-e-motores",
+      "titulo": "Armazenamento interno e motores de banco de dados",
+      "escopo": "Como um banco armazena e recupera dados por dentro, no nível necessário para tomar boas decisões: páginas e buffer pool, B-tree × LSM-tree e seus trade-offs de leitura, escrita e espaço, write-ahead log, durabilidade e fsync, recuperação após falha, checkpoints, visão geral de MVCC no armazenamento, armazenamento orientado a linha × coluna, e amplificação de escrita.",
+      "perguntas_chave": [
+        "Por que B-tree e LSM-tree têm perfis diferentes e qual escolher para cada carga?",
+        "O que o WAL garante e que configurações trocam durabilidade por desempenho?",
+        "Como o buffer pool e o cache do sistema operacional afetam a latência?",
+        "Como o banco se recupera de uma queda e o que pode ser perdido?",
+        "Como versões de linha (MVCC) geram bloat e trabalho de limpeza?"
+      ],
+      "nao_cobre": [
+        "Projeto e uso de índices (tópico indices)",
+        "Semântica de isolamento vista pela aplicação (tópico transacoes-e-niveis-de-isolamento)",
+        "Formatos colunares analíticos em detalhe (tópico oltp-olap-e-armazenamento-colunar)",
+        "Consenso e replicação distribuída (assunto 7 e tópico replicacao-e-replicas-de-leitura)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Alex Petrov — Database Internals (parte I: Storage Engines)",
+          "Martin Kleppmann — Designing Data-Intensive Applications (capítulo Storage and Retrieval)",
+          "Jim Gray, Andreas Reuter — Transaction Processing: Concepts and Techniques",
+          "Hironobu Suzuki — The Internals of PostgreSQL",
+          "Garcia-Molina, Ullman, Widom — Database Systems: The Complete Book"
+        ],
+        "artigos": [
+          "Patrick O'Neil et al. — The Log-Structured Merge-Tree (LSM-Tree) (1996)",
+          "C. Mohan et al. — ARIES: A Transaction Recovery Method Supporting Fine-Granularity Locking and Partial Rollbacks Using Write-Ahead Logging (1992)",
+          "Douglas Comer — The Ubiquitous B-Tree (1979)",
+          "Hellerstein, Stonebraker, Hamilton — Architecture of a Database System (2007)",
+          "Goetz Graefe — Modern B-Tree Techniques (2011)"
+        ],
+        "blogs": [
+          "Andy Pavlo — CMU Database Group",
+          "Mark Callaghan — Small Datum"
+        ],
+        "sites": [
+          "interdb.jp — The Internals of PostgreSQL",
+          "CMU 15-445/645 e 15-721 — aulas e notas",
+          "RocksDB Wiki"
+        ]
+      },
+      "termos_busca": [
+        "storage engine internals",
+        "B-tree vs LSM-tree trade-offs",
+        "write-ahead logging durability fsync",
+        "buffer pool page layout",
+        "crash recovery ARIES",
+        "write amplification",
+        "motor de armazenamento banco de dados",
+        "B-tree vs LSM-tree",
+        "write-ahead log durabilidade",
+        "recuperação após falha"
+      ]
+    },
+    {
+      "ordem": 9,
+      "slug": "indices",
+      "titulo": "Índices: estruturas, projeto e manutenção",
+      "escopo": "Tudo sobre indexação voltada a decisões de projeto: tipos de estrutura (B-tree, hash, GIN/invertido, GiST/espacial, BRIN, bitmap), índices compostos e ordem das colunas, seletividade e cardinalidade, índices de cobertura e index-only scan, índices parciais e por expressão, índice clusterizado × secundário, custo em escrita e espaço, índices não usados e redundantes, e criação sem bloqueio.",
+      "perguntas_chave": [
+        "Como escolher as colunas e a ordem de um índice composto para um conjunto de consultas?",
+        "Por que um índice existente não é usado pelo otimizador?",
+        "Quando índices parciais, por expressão ou de cobertura compensam?",
+        "Qual o custo de cada índice adicional em escrita, espaço e manutenção?",
+        "Como encontrar índices faltantes, duplicados e mortos em produção?",
+        "Qual tipo de índice usar para texto, intervalos, JSON e dados geoespaciais?"
+      ],
+      "nao_cobre": [
+        "Leitura de planos de execução e junções (tópico otimizacao-de-consultas)",
+        "Busca textual como componente de produto e motores de busca (assunto 23)",
+        "Índices vetoriais para RAG (assunto 24)",
+        "Índices locais × globais em tabelas particionadas (tópico particionamento)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": true,
+      "fontes_sugeridas": {
+        "livros": [
+          "Markus Winand — SQL Performance Explained",
+          "Baron Schwartz et al. — High Performance MySQL (capítulo Indexing for High Performance)",
+          "Tapio Lahdenmäki, Mike Leach — Relational Database Index Design and the Optimizers",
+          "Alex Petrov — Database Internals (capítulos de B-tree)",
+          "Henrietta Dombrovskaya et al. — PostgreSQL Query Optimization"
+        ],
+        "artigos": [
+          "Douglas Comer — The Ubiquitous B-Tree (1979)",
+          "Goetz Graefe — Modern B-Tree Techniques (2011)"
+        ],
+        "blogs": [
+          "Markus Winand — use-the-index-luke.com",
+          "Percona Blog",
+          "pganalyze Blog",
+          "Cybertec PostgreSQL Blog"
+        ],
+        "sites": [
+          "Use The Index, Luke — use-the-index-luke.com",
+          "Documentação do PostgreSQL — Indexes",
+          "Documentação do MySQL — Optimization and Indexes"
+        ]
+      },
+      "termos_busca": [
+        "database index design",
+        "composite index column order",
+        "covering index index-only scan",
+        "partial index expression index",
+        "index selectivity cardinality",
+        "unused redundant indexes",
+        "GIN GiST BRIN index types",
+        "projeto de índices banco de dados",
+        "índice composto ordem das colunas",
+        "índice de cobertura",
+        "seletividade de índice"
+      ]
+    },
+    {
+      "ordem": 10,
+      "slug": "otimizacao-de-consultas",
+      "titulo": "Otimização de consultas e planos de execução",
+      "escopo": "Como o banco executa uma consulta e como diagnosticar e corrigir lentidão: otimizador baseado em custo, estatísticas e estimativa de cardinalidade, métodos de acesso e algoritmos de junção (nested loop, hash, merge), leitura de EXPLAIN, predicados sargáveis, reescrita de consultas, subconsultas × junções, CTEs, funções de janela, ordenação e memória de trabalho, paralelismo, cache e regressão de planos, e metodologia de tuning guiada por medição.",
+      "perguntas_chave": [
+        "Como ler um plano de execução e identificar o gargalo real?",
+        "Por que estimativas de cardinalidade erram e como corrigir as estatísticas?",
+        "Quando cada algoritmo de junção é escolhido e quando a escolha é ruim?",
+        "Que construções impedem o uso de índices e como reescrevê-las?",
+        "Como evitar e detectar regressão de plano após mudanças de dados ou versão?",
+        "Qual o processo para priorizar quais consultas otimizar em produção?"
+      ],
+      "nao_cobre": [
+        "Projeto de índices em si (tópico indices)",
+        "N+1, ORM e pooling de conexões (tópico acesso-a-dados-pela-aplicacao)",
+        "Profiling da aplicação e orçamento de latência (assunto 5)",
+        "Testes de carga (assunto 11)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": true,
+      "fontes_sugeridas": {
+        "livros": [
+          "Markus Winand — SQL Performance Explained",
+          "Henrietta Dombrovskaya, Boris Novikov, Anna Bailliekova — PostgreSQL Query Optimization",
+          "Baron Schwartz et al. — High Performance MySQL (capítulo Query Performance Optimization)",
+          "Dan Tow — SQL Tuning",
+          "Grant Fritchey — SQL Server Execution Plans",
+          "Silberschatz, Korth, Sudarshan — Database System Concepts (capítulos de processamento e otimização de consultas)"
+        ],
+        "artigos": [
+          "P. Griffiths Selinger et al. — Access Path Selection in a Relational Database Management System (SIGMOD, 1979)",
+          "Viktor Leis et al. — How Good Are Query Optimizers, Really? (VLDB, 2015)",
+          "Goetz Graefe — Query Evaluation Techniques for Large Databases (ACM Computing Surveys, 1993)"
+        ],
+        "blogs": [
+          "Markus Winand — use-the-index-luke.com",
+          "Brent Ozar — brentozar.com",
+          "pganalyze Blog",
+          "Percona Blog",
+          "Hubert depesz Lubaczewski — depesz.com"
+        ],
+        "sites": [
+          "Documentação do PostgreSQL — Using EXPLAIN e Performance Tips",
+          "Documentação do MySQL — Optimizing SELECT Statements e EXPLAIN",
+          "explain.depesz.com",
+          "CMU 15-445/645 — aulas de execução e otimização de consultas"
+        ]
+      },
+      "termos_busca": [
+        "query optimization execution plan",
+        "EXPLAIN ANALYZE how to read",
+        "cardinality estimation statistics",
+        "join algorithms nested loop hash merge",
+        "sargable predicates",
+        "query plan regression",
+        "cost-based optimizer",
+        "otimização de consultas SQL",
+        "plano de execução EXPLAIN",
+        "estimativa de cardinalidade estatísticas",
+        "consulta lenta diagnóstico"
+      ]
+    },
+    {
+      "ordem": 11,
+      "slug": "acesso-a-dados-pela-aplicacao",
+      "titulo": "Padrões de acesso a dados pela aplicação",
+      "escopo": "A fronteira entre código e banco e os erros que nascem nela: problema N+1 e carregamento ansioso × preguiçoso, uso consciente de ORM e descompasso objeto-relacional, operações em lote (bulk insert, upsert), paginação por offset × por keyset no nível da consulta, consultas parametrizadas e prepared statements, pool de conexões (dimensionamento, modos de pooling, proxies), timeouts de statement e de transação, e roteamento de leituras e escritas.",
+      "perguntas_chave": [
+        "Como detectar e eliminar N+1 e consultas excessivas geradas por ORM?",
+        "Como dimensionar um pool de conexões e por que mais conexões pioram o desempenho?",
+        "Por que paginação por offset degrada e como implementar keyset?",
+        "Como fazer cargas e atualizações em lote sem travar o banco?",
+        "Que timeouts configurar do lado do banco para proteger o sistema?",
+        "Quando sair do ORM para SQL explícito?"
+      ],
+      "nao_cobre": [
+        "Contrato de paginação exposto em API (assunto 9)",
+        "Padrão Repository e design de código de persistência (assunto 3)",
+        "Timeouts, retry e circuit breaker como padrão geral de resiliência (assunto 6)",
+        "Prevenção de SQL injection como controle de segurança (assunto 10)",
+        "Cache de consultas na aplicação (assunto 5)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Vlad Mihalcea — High-Performance Java Persistence",
+          "Martin Fowler — Patterns of Enterprise Application Architecture (padrões de fonte de dados e mapeamento objeto-relacional)",
+          "Markus Winand — SQL Performance Explained (capítulos sobre paginação e Top-N)",
+          "Baron Schwartz et al. — High Performance MySQL"
+        ],
+        "artigos": [
+          "Ted Neward — The Vietnam of Computer Science (ensaio sobre descompasso objeto-relacional)"
+        ],
+        "blogs": [
+          "Vlad Mihalcea — vladmihalcea.com",
+          "Markus Winand — use-the-index-luke.com (No Offset)",
+          "Brandur Leach — brandur.org",
+          "Martin Fowler — martinfowler.com (OrmHate)",
+          "PlanetScale Blog"
+        ],
+        "sites": [
+          "HikariCP Wiki — About Pool Sizing",
+          "Documentação do PgBouncer",
+          "Documentação do PostgreSQL — Connection settings e statement_timeout"
+        ]
+      },
+      "termos_busca": [
+        "N+1 query problem",
+        "ORM pitfalls impedance mismatch",
+        "connection pool sizing",
+        "keyset pagination vs offset",
+        "bulk insert upsert batch",
+        "prepared statements",
+        "statement timeout idle in transaction",
+        "problema N+1",
+        "pool de conexões dimensionamento",
+        "paginação keyset",
+        "operações em lote no banco"
+      ]
+    },
+    {
+      "ordem": 12,
+      "slug": "transacoes-e-niveis-de-isolamento",
+      "titulo": "Transações e níveis de isolamento",
+      "escopo": "Garantias transacionais de um único banco e o que cada nível realmente protege: ACID, anomalias (dirty read, non-repeatable read, phantom, lost update, write skew, read skew), níveis do padrão SQL × implementações reais, snapshot isolation e MVCC, serializable snapshot isolation, bloqueio em duas fases, diferenças de padrão entre SGBDs, escolha de nível por caso de uso, tratamento de falha de serialização com nova tentativa, savepoints e delimitação correta de transações.",
+      "perguntas_chave": [
+        "Que anomalias cada nível de isolamento permite, com exemplos reproduzíveis?",
+        "O que o nível padrão do meu banco garante de fato e como difere do padrão SQL?",
+        "Como write skew e lost update ocorrem sob snapshot isolation e como prevenir?",
+        "Quando usar serializable e como lidar com abortos por conflito?",
+        "Onde delimitar a transação e por que transações longas são perigosas?",
+        "Como testar se o código é correto sob concorrência no banco?"
+      ],
+      "nao_cobre": [
+        "Transações distribuídas, saga, outbox e 2PC entre serviços (assunto 7)",
+        "Locking e controle de concorrência na aplicação (assunto 15)",
+        "Bloqueios explícitos, deadlocks e contenção (tópico locks-e-contencao-no-banco)",
+        "Consistência entre réplicas (tópico replicacao-e-replicas-de-leitura)"
+      ],
+      "cobre_obrigatorios": [
+        "níveis de isolamento e transações"
+      ],
+      "provavel_subpasta": true,
+      "fontes_sugeridas": {
+        "livros": [
+          "Martin Kleppmann — Designing Data-Intensive Applications (capítulo Transactions)",
+          "Jim Gray, Andreas Reuter — Transaction Processing: Concepts and Techniques",
+          "Gerhard Weikum, Gottfried Vossen — Transactional Information Systems",
+          "Bernstein, Hadzilacos, Goodman — Concurrency Control and Recovery in Database Systems",
+          "Alex Petrov — Database Internals (capítulo Transaction Processing and Recovery)"
+        ],
+        "artigos": [
+          "Hal Berenson et al. — A Critique of ANSI SQL Isolation Levels (SIGMOD, 1995)",
+          "Atul Adya, Barbara Liskov, Patrick O'Neil — Generalized Isolation Level Definitions (ICDE, 2000)",
+          "Michael Cahill, Uwe Röhm, Alan Fekete — Serializable Isolation for Snapshot Databases (SIGMOD, 2008)",
+          "Dan Ports, Kevin Grittner — Serializable Snapshot Isolation in PostgreSQL (VLDB, 2012)",
+          "Peter Bailis et al. — Highly Available Transactions: Virtues and Limitations (VLDB, 2014)",
+          "Theo Härder, Andreas Reuter — Principles of Transaction-Oriented Database Recovery (1983)"
+        ],
+        "blogs": [
+          "Kyle Kingsbury — jepsen.io (análises e página Consistency Models)",
+          "Martin Kleppmann — Hermitage: Testing the I in ACID",
+          "Peter Bailis — bailis.org/blog",
+          "Vlad Mihalcea — vladmihalcea.com"
+        ],
+        "sites": [
+          "Documentação do PostgreSQL — Transaction Isolation e Concurrency Control",
+          "Documentação do MySQL — InnoDB Transaction Isolation Levels",
+          "jepsen.io/consistency",
+          "github.com/ept/hermitage"
+        ]
+      },
+      "termos_busca": [
+        "transaction isolation levels",
+        "ACID transactions",
+        "snapshot isolation write skew",
+        "lost update phantom read",
+        "serializable snapshot isolation",
+        "MVCC multiversion concurrency control",
+        "serialization failure retry",
+        "níveis de isolamento de transação",
+        "transações ACID",
+        "anomalias de concorrência banco de dados",
+        "isolamento por snapshot"
+      ]
+    },
+    {
+      "ordem": 13,
+      "slug": "locks-e-contencao-no-banco",
+      "titulo": "Bloqueios, deadlocks e contenção no banco",
+      "escopo": "Mecânica de bloqueio do SGBD e como conviver com ela em produção: modos e granularidade de lock (linha, página, tabela, metadados), SELECT FOR UPDATE e variações (NOWAIT, SKIP LOCKED), gap e next-key locks, advisory locks, coluna de versão como mecanismo de banco para bloqueio otimista, detecção e prevenção de deadlocks, filas de lock e bloqueio em cadeia, efeito de transações longas e ociosas, e diagnóstico de contenção.",
+      "perguntas_chave": [
+        "Que locks cada tipo de comando adquire e quais conflitam entre si?",
+        "Como deadlocks surgem e que práticas de ordenação e escopo os evitam?",
+        "Quando usar bloqueio pessimista explícito e quando verificação otimista por versão?",
+        "Como implementar uma fila de trabalho no banco com SKIP LOCKED sem contenção?",
+        "Como uma transação longa ou um DDL bloqueia o sistema inteiro e como diagnosticar?",
+        "Que lock_timeout usar e como reagir quando ele estoura?"
+      ],
+      "nao_cobre": [
+        "Race conditions, locks distribuídos e locking na aplicação (assunto 15)",
+        "Semântica de níveis de isolamento (tópico transacoes-e-niveis-de-isolamento)",
+        "Filas e jobs como arquitetura de mensageria (assunto 8)",
+        "DDL seguro em migrations (tópico migrations-de-schema)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Martin Kleppmann — Designing Data-Intensive Applications (capítulo Transactions, seções sobre locks)",
+          "Jim Gray, Andreas Reuter — Transaction Processing: Concepts and Techniques",
+          "Baron Schwartz et al. — High Performance MySQL",
+          "Vlad Mihalcea — High-Performance Java Persistence (capítulos de concorrência)",
+          "Hironobu Suzuki — The Internals of PostgreSQL"
+        ],
+        "artigos": [
+          "Jim Gray et al. — Granularity of Locks and Degrees of Consistency in a Shared Data Base (1976)"
+        ],
+        "blogs": [
+          "Vlad Mihalcea — vladmihalcea.com",
+          "Brandur Leach — brandur.org",
+          "Percona Blog",
+          "Cybertec PostgreSQL Blog",
+          "2ndQuadrant/EDB Blog (SKIP LOCKED e filas)"
+        ],
+        "sites": [
+          "Documentação do PostgreSQL — Explicit Locking",
+          "Documentação do MySQL — InnoDB Locking",
+          "PostgreSQL Wiki — Lock Monitoring"
+        ]
+      },
+      "termos_busca": [
+        "database locking deadlock prevention",
+        "SELECT FOR UPDATE SKIP LOCKED",
+        "row-level locks lock modes",
+        "gap lock next-key lock InnoDB",
+        "advisory locks",
+        "optimistic locking version column",
+        "lock contention long running transaction",
+        "bloqueios em banco de dados",
+        "deadlock como evitar",
+        "contenção de locks",
+        "bloqueio otimista vs pessimista no banco"
+      ]
+    },
+    {
+      "ordem": 14,
+      "slug": "logica-no-banco",
+      "titulo": "Lógica no banco: views, triggers, procedures e funções",
+      "escopo": "O que colocar dentro do banco e o que deixar fora: views como camada de abstração e contrato, funções e stored procedures, triggers e seus riscos, colunas e valores gerados, regras de negócio no banco × na aplicação, testabilidade e versionamento desse código, impacto em desempenho e em acoplamento, e critérios para decidir.",
+      "perguntas_chave": [
+        "Que tipos de regra se beneficiam de viver no banco e quais não?",
+        "Quais os riscos de triggers (efeitos ocultos, cascata, desempenho) e como mitigá-los?",
+        "Como views ajudam a evoluir o esquema sem quebrar consumidores?",
+        "Como versionar, testar e implantar código de banco com o mesmo rigor da aplicação?",
+        "Quando procedures reduzem idas e voltas de rede e quando viram gargalo de manutenção?"
+      ],
+      "nao_cobre": [
+        "Constraints declarativas (tópico chaves-e-integridade-referencial)",
+        "Visões materializadas para desempenho (tópico desnormalizacao-consciente)",
+        "Regras de domínio no código e DDD tático (assunto 3)",
+        "Triggers usados para captura de mudanças (tópico cdc-captura-de-mudancas)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Bill Karwin — SQL Antipatterns",
+          "Joe Celko — SQL for Smarties",
+          "Scott Ambler, Pramod Sadalage — Refactoring Databases",
+          "Martin Fowler — Patterns of Enterprise Application Architecture (Transaction Script, Domain Model e discussão sobre lógica em SQL)"
+        ],
+        "artigos": [],
+        "blogs": [
+          "Martin Fowler — martinfowler.com (Domain Logic and SQL)",
+          "Cybertec PostgreSQL Blog",
+          "Brent Ozar — brentozar.com"
+        ],
+        "sites": [
+          "Documentação do PostgreSQL — Triggers, PL/pgSQL e Rules/Views",
+          "pgTAP — framework de testes para PostgreSQL"
+        ]
+      },
+      "termos_busca": [
+        "business logic in database vs application",
+        "stored procedures trade-offs",
+        "database triggers pitfalls",
+        "views as abstraction layer",
+        "testing database code",
+        "lógica de negócio no banco de dados",
+        "stored procedures vantagens e desvantagens",
+        "triggers riscos",
+        "views como contrato"
+      ]
+    },
+    {
+      "ordem": 15,
+      "slug": "migrations-de-schema",
+      "titulo": "Migrations e evolução de schema",
+      "escopo": "Como mudar o esquema de um banco vivo com segurança: migrations versionadas × baseadas em estado, ferramentas e fluxo no repositório, idempotência e ordenação, DDL que bloqueia × DDL online, técnicas de online schema change (tabela sombra, triggers, replicação), adição segura de colunas, constraints e índices em tabelas grandes, backfill em lotes, migrações de dados, reversão × avanço corretivo, verificação em CI e catálogo de refatorações de banco.",
+      "perguntas_chave": [
+        "Que operações de DDL bloqueiam leitura ou escrita e quais as alternativas seguras em cada SGBD?",
+        "Como alterar uma tabela grande sem indisponibilidade?",
+        "Como fazer backfill de dados sem saturar o banco nem a replicação?",
+        "Rollback de migration é viável? Quando preferir correção para frente?",
+        "Como validar migrations automaticamente antes de produção?",
+        "Como organizar migrations com vários times e branches paralelos?"
+      ],
+      "nao_cobre": [
+        "Coordenação expand/contract com versões de aplicação e pipeline de deploy (assunto 13)",
+        "Evolução de schema de APIs e eventos (assunto 9)",
+        "Migração de sistemas legados e strangler fig (assunto 25)",
+        "Mecânica de locks em geral (tópico locks-e-contencao-no-banco)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": true,
+      "fontes_sugeridas": {
+        "livros": [
+          "Scott Ambler, Pramod Sadalage — Refactoring Databases: Evolutionary Database Design",
+          "Jez Humble, David Farley — Continuous Delivery (capítulo Managing Data)",
+          "Laine Campbell, Charity Majors — Database Reliability Engineering",
+          "Baron Schwartz et al. — High Performance MySQL"
+        ],
+        "artigos": [
+          "Ian Rae et al. — Online, Asynchronous Schema Change in F1 (VLDB, 2013)"
+        ],
+        "blogs": [
+          "Martin Fowler, Pramod Sadalage — Evolutionary Database Design (martinfowler.com)",
+          "GitHub Engineering — gh-ost: GitHub's online schema migration tool for MySQL",
+          "Stripe Engineering — Online migrations at scale",
+          "Braintree — Safe Operations For High Volume PostgreSQL",
+          "Brandur Leach — brandur.org",
+          "PlanetScale Blog"
+        ],
+        "sites": [
+          "Documentação do PostgreSQL — ALTER TABLE e CREATE INDEX CONCURRENTLY",
+          "Documentação do MySQL — Online DDL Operations",
+          "Documentação de Flyway, Liquibase e Atlas",
+          "strong_migrations (README com catálogo de operações perigosas)",
+          "Percona Toolkit — pt-online-schema-change"
+        ]
+      },
+      "termos_busca": [
+        "database schema migration best practices",
+        "zero downtime schema change",
+        "online schema change gh-ost pt-online-schema-change",
+        "safe DDL lock timeout large table",
+        "backfill in batches",
+        "evolutionary database design",
+        "versioned vs state-based migrations",
+        "migrations de banco de dados",
+        "alteração de schema sem downtime",
+        "evolução de schema",
+        "backfill em lotes"
+      ]
+    },
+    {
+      "ordem": 16,
+      "slug": "particionamento",
+      "titulo": "Particionamento de tabelas",
+      "escopo": "Divisão de uma tabela em partes dentro do mesmo banco: particionamento horizontal por intervalo, lista e hash, subparticionamento, particionamento vertical, escolha da chave de partição, partition pruning, índices locais × globais, restrições de unicidade e de chaves estrangeiras, criação e descarte de partições, migração de tabela existente para particionada e os limites e custos da técnica.",
+      "perguntas_chave": [
+        "Que problema o particionamento resolve e quando ele não ajuda ou atrapalha?",
+        "Como escolher a chave e a estratégia de partição a partir dos padrões de consulta?",
+        "Como garantir que o pruning aconteça e o que o impede?",
+        "Que restrições o particionamento impõe a chaves únicas, FKs e índices?",
+        "Como automatizar a criação e a rotação de partições?",
+        "Como particionar uma tabela grande já existente sem indisponibilidade?"
+      ],
+      "nao_cobre": [
+        "Distribuição entre vários servidores (tópico sharding)",
+        "Políticas de retenção e arquivamento (assunto 17) — aqui só a mecânica de descartar partições",
+        "Particionamento de tópicos em brokers (assunto 8)",
+        "Isolamento de dados por tenant (assunto 22)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Martin Kleppmann — Designing Data-Intensive Applications (capítulo Partitioning)",
+          "Baron Schwartz et al. — High Performance MySQL (seções sobre tabelas particionadas)",
+          "Sam Lightstone, Toby Teorey, Tom Nadeau — Physical Database Design",
+          "Hans-Jürgen Schönig — Mastering PostgreSQL"
+        ],
+        "artigos": [],
+        "blogs": [
+          "Crunchy Data Blog",
+          "Cybertec PostgreSQL Blog",
+          "Percona Blog",
+          "pganalyze Blog"
+        ],
+        "sites": [
+          "Documentação do PostgreSQL — Table Partitioning",
+          "Documentação do MySQL — Partitioning",
+          "Documentação do pg_partman"
+        ]
+      },
+      "termos_busca": [
+        "table partitioning strategies range list hash",
+        "partition pruning",
+        "partition key selection",
+        "local vs global index partitioned table",
+        "partition maintenance drop partition",
+        "vertical partitioning",
+        "particionamento de tabelas",
+        "particionamento por intervalo lista hash",
+        "chave de partição",
+        "poda de partições"
+      ]
+    },
+    {
+      "ordem": 17,
+      "slug": "replicacao-e-replicas-de-leitura",
+      "titulo": "Replicação e réplicas de leitura",
+      "escopo": "Cópias do banco em vários nós e suas consequências: líder-seguidor, multi-líder e sem líder, replicação síncrona, assíncrona e semissíncrona, replicação física × lógica, atraso de replicação e as anomalias de leitura que ele causa (read-your-writes, leituras monotônicas), roteamento de leituras, quóruns, resolução de conflitos de escrita, promoção de réplica e split-brain do ponto de vista do banco, e topologias multi-região.",
+      "perguntas_chave": [
+        "Que garantias de durabilidade e consistência cada modo de replicação oferece?",
+        "Como a aplicação deve tratar atraso de réplica para não exibir dados antigos?",
+        "Que leituras podem ir para réplicas e quais precisam do primário?",
+        "Como promover uma réplica com segurança e evitar split-brain e perda de escritas?",
+        "Quando multi-líder ou sem líder se justificam e como resolver conflitos?",
+        "Como monitorar atraso e saúde da replicação?"
+      ],
+      "nao_cobre": [
+        "CAP, PACELC, consenso e teoria de consistência (assunto 7)",
+        "Estratégia de failover, DR, RTO e RPO (assunto 6)",
+        "Backup e restore (assunto 17)",
+        "Captura de mudanças para outros sistemas (tópico cdc-captura-de-mudancas)",
+        "Balanceamento de carga genérico (assunto 5)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": true,
+      "fontes_sugeridas": {
+        "livros": [
+          "Martin Kleppmann — Designing Data-Intensive Applications (capítulo Replication)",
+          "Alex Petrov — Database Internals (parte II: Distributed Systems, capítulos de replicação e consistência)",
+          "Baron Schwartz et al. — High Performance MySQL (capítulo Replication)",
+          "Laine Campbell, Charity Majors — Database Reliability Engineering",
+          "Tamer Özsu, Patrick Valduriez — Principles of Distributed Database Systems"
+        ],
+        "artigos": [
+          "Giuseppe DeCandia et al. — Dynamo: Amazon's Highly Available Key-value Store (SOSP, 2007)",
+          "Jim Gray et al. — The Dangers of Replication and a Solution (SIGMOD, 1996)",
+          "Douglas Terry et al. — Session Guarantees for Weakly Consistent Replicated Data (1994)",
+          "Robbert van Renesse, Fred Schneider — Chain Replication for Supporting High Throughput and Availability (OSDI, 2004)",
+          "Alexandre Verbitski et al. — Amazon Aurora: Design Considerations for High Throughput Cloud-Native Relational Databases (SIGMOD, 2017)"
+        ],
+        "blogs": [
+          "Kyle Kingsbury — jepsen.io",
+          "GitHub Engineering — textos sobre alta disponibilidade de MySQL e Orchestrator",
+          "Percona Blog",
+          "Martin Kleppmann — martin.kleppmann.com"
+        ],
+        "sites": [
+          "Documentação do PostgreSQL — High Availability, Load Balancing, and Replication",
+          "Documentação do MySQL — Replication",
+          "Documentação do Patroni"
+        ]
+      },
+      "termos_busca": [
+        "database replication leader follower",
+        "synchronous vs asynchronous replication",
+        "replication lag read-your-writes",
+        "read replicas routing",
+        "logical vs physical replication",
+        "multi-leader conflict resolution",
+        "split brain failover promotion",
+        "replicação de banco de dados",
+        "réplicas de leitura",
+        "atraso de replicação",
+        "replicação síncrona e assíncrona"
+      ]
+    },
+    {
+      "ordem": 18,
+      "slug": "sharding",
+      "titulo": "Sharding e bancos distribuídos horizontalmente",
+      "escopo": "Distribuição dos dados entre vários servidores: quando sharding é necessário e o que tentar antes, escolha da chave de shard, estratégias (intervalo, hash, hash consistente, diretório/lookup, por entidade ou tenant), hot spots e desbalanceamento, consultas e junções entre shards, transações entre shards, índices secundários globais, rebalanceamento e resharding online, roteamento, e a alternativa de SQL distribuído (NewSQL).",
+      "perguntas_chave": [
+        "Que sinais indicam que sharding é inevitável e quais alternativas esgotar antes?",
+        "Como escolher uma chave de shard que distribua carga e mantenha as consultas locais?",
+        "O que se perde em junções, transações, unicidade e FKs ao shardear?",
+        "Como rebalancear e dividir shards sem indisponibilidade?",
+        "Como lidar com shards quentes e entidades desproporcionalmente grandes?",
+        "Quando adotar um banco de SQL distribuído em vez de sharding na aplicação?"
+      ],
+      "nao_cobre": [
+        "Particionamento dentro de um único servidor (tópico particionamento)",
+        "Consenso, relógios e transações distribuídas em teoria (assunto 7)",
+        "Modelos de isolamento por tenant (assunto 22)",
+        "Geração de IDs globalmente únicos (assunto 14)",
+        "Escala horizontal da camada de aplicação (assunto 5)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Martin Kleppmann — Designing Data-Intensive Applications (capítulo Partitioning)",
+          "Tamer Özsu, Patrick Valduriez — Principles of Distributed Database Systems",
+          "Baron Schwartz et al. — High Performance MySQL (capítulo Scaling MySQL)",
+          "Alex Petrov — Database Internals (parte II)",
+          "Laine Campbell, Charity Majors — Database Reliability Engineering"
+        ],
+        "artigos": [
+          "David Karger et al. — Consistent Hashing and Random Trees (STOC, 1997)",
+          "James Corbett et al. — Spanner: Google's Globally-Distributed Database (OSDI, 2012)",
+          "Fay Chang et al. — Bigtable: A Distributed Storage System for Structured Data (OSDI, 2006)",
+          "Giuseppe DeCandia et al. — Dynamo: Amazon's Highly Available Key-value Store (SOSP, 2007)",
+          "Jeff Shute et al. — F1: A Distributed SQL Database That Scales (VLDB, 2013)",
+          "Rebecca Taft et al. — CockroachDB: The Resilient Geo-Distributed SQL Database (SIGMOD, 2020)"
+        ],
+        "blogs": [
+          "Notion Engineering — Herding elephants: lessons learned from sharding Postgres at Notion",
+          "Figma Engineering — textos sobre escala horizontal de Postgres",
+          "Instagram Engineering — Sharding & IDs at Instagram",
+          "Pinterest Engineering — Sharding Pinterest: How we scaled our MySQL fleet",
+          "PlanetScale Blog",
+          "Citus Data Blog"
+        ],
+        "sites": [
+          "Documentação do Vitess",
+          "Documentação do Citus",
+          "Documentação do CockroachDB — Architecture",
+          "Documentação do MongoDB — Sharding"
+        ]
+      },
+      "termos_busca": [
+        "database sharding strategies",
+        "shard key selection",
+        "consistent hashing",
+        "resharding rebalancing online",
+        "cross-shard queries transactions",
+        "hot shard hot partition",
+        "distributed SQL NewSQL",
+        "sharding de banco de dados",
+        "chave de shard",
+        "hash consistente",
+        "rebalanceamento de shards"
+      ]
+    },
+    {
+      "ordem": 19,
+      "slug": "escolha-do-modelo-de-dados",
+      "titulo": "Escolha do modelo de dados e do tipo de banco",
+      "escopo": "Critérios para decidir entre relacional, documento, chave-valor, colunar largo (wide-column), grafo e modelos especializados (séries temporais, busca, vetorial), com base em padrões de acesso, forma dos dados, requisitos de consistência, escala e custo operacional. Inclui persistência poliglota e seus custos, bancos multimodelo, o relacional como padrão sensato, e um roteiro de decisão.",
+      "perguntas_chave": [
+        "Que perguntas sobre os dados e os padrões de acesso determinam o modelo adequado?",
+        "Quais as forças e limites reais de cada família de banco?",
+        "Quando o relacional com JSON resolve e dispensa um banco de documentos?",
+        "Qual o custo operacional e de consistência de adotar vários bancos?",
+        "Que sinais indicam que o modelo escolhido está errado para a carga?",
+        "Como avaliar um banco candidato além do marketing (garantias, testes independentes, maturidade)?"
+      ],
+      "nao_cobre": [
+        "Como modelar dentro de cada família não relacional (tópico modelagem-nao-relacional)",
+        "Bancos analíticos e colunar para OLAP (tópico oltp-olap-e-armazenamento-colunar)",
+        "CAP e PACELC em teoria (assunto 7)",
+        "Motores de busca como componente de produto (assunto 23)",
+        "Bancos vetoriais e RAG (assunto 24)",
+        "Dimensionamento por custo (assunto 20)",
+        "Registro da decisão em ADR (assunto 18)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Martin Kleppmann — Designing Data-Intensive Applications (capítulo Data Models and Query Languages)",
+          "Pramod Sadalage, Martin Fowler — NoSQL Distilled",
+          "Eric Redmond, Jim Wilson — Seven Databases in Seven Weeks",
+          "Ian Robinson, Jim Webber, Emil Eifrem — Graph Databases",
+          "Alex Petrov — Database Internals"
+        ],
+        "artigos": [
+          "Michael Stonebraker, Uğur Çetintemel — \"One Size Fits All\": An Idea Whose Time Has Come and Gone (ICDE, 2005)",
+          "Michael Stonebraker, Joseph Hellerstein — What Goes Around Comes Around (2005)",
+          "Michael Stonebraker, Andrew Pavlo — What Goes Around Comes Around... And Around... (SIGMOD Record, 2024)",
+          "Rick Cattell — Scalable SQL and NoSQL Data Stores (SIGMOD Record, 2010)",
+          "Giuseppe DeCandia et al. — Dynamo (2007)",
+          "Fay Chang et al. — Bigtable (2006)"
+        ],
+        "blogs": [
+          "Martin Fowler — martinfowler.com (PolyglotPersistence, NosqlDefinition)",
+          "Kyle Kingsbury — jepsen.io",
+          "Andy Pavlo — retrospectivas anuais de bancos de dados",
+          "Dan McKinley — Choose Boring Technology"
+        ],
+        "sites": [
+          "db-engines.com",
+          "dbdb.io — Database of Databases (CMU)",
+          "jepsen.io/analyses"
+        ]
+      },
+      "termos_busca": [
+        "choosing a database data model",
+        "relational vs document vs key-value vs graph vs wide-column",
+        "polyglot persistence trade-offs",
+        "SQL vs NoSQL decision criteria",
+        "multi-model database",
+        "escolha do modelo de dados",
+        "relacional vs documento vs chave-valor vs grafo",
+        "persistência poliglota",
+        "SQL vs NoSQL quando usar"
+      ]
+    },
+    {
+      "ordem": 20,
+      "slug": "modelagem-nao-relacional",
+      "titulo": "Modelagem em bancos não relacionais",
+      "escopo": "Como modelar depois de escolher um modelo não relacional: projeto orientado a padrões de acesso, agregados como unidade, embutir × referenciar em documentos, projeto de chaves em chave-valor, chave de partição e de ordenação em wide-column, single-table design, índices secundários e seus limites, modelagem de grafos de propriedades, evolução de esquema implícito (schema-on-read) e consistência entre itens.",
+      "perguntas_chave": [
+        "Como partir da lista de consultas para chegar ao modelo, em vez de partir das entidades?",
+        "Quando embutir e quando referenciar em um banco de documentos?",
+        "Como projetar chaves de partição e ordenação que evitem partições quentes e gigantes?",
+        "Como lidar com relacionamentos N:N e consultas não previstas?",
+        "Como versionar e migrar documentos sem esquema imposto pelo banco?",
+        "Como modelar nós, arestas e propriedades para travessias eficientes?"
+      ],
+      "nao_cobre": [
+        "Critérios para escolher a família de banco (tópico escolha-do-modelo-de-dados)",
+        "Uso de chave-valor como cache (assunto 5)",
+        "Consistência eventual e resolução de conflitos em teoria (assunto 7)",
+        "Colunas JSON dentro de banco relacional (tópico padroes-de-modelagem-recorrentes)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": true,
+      "fontes_sugeridas": {
+        "livros": [
+          "Pramod Sadalage, Martin Fowler — NoSQL Distilled (capítulos sobre modelos de dados agregados)",
+          "Alex DeBrie — The DynamoDB Book",
+          "Ian Robinson, Jim Webber, Emil Eifrem — Graph Databases",
+          "Martin Kleppmann — Designing Data-Intensive Applications (capítulo Data Models and Query Languages)",
+          "Jeff Carpenter, Eben Hewitt — Cassandra: The Definitive Guide (capítulo de modelagem de dados)",
+          "Daniel Coupal et al. — MongoDB Data Modeling and Schema Design"
+        ],
+        "artigos": [
+          "Giuseppe DeCandia et al. — Dynamo: Amazon's Highly Available Key-value Store (2007)",
+          "Fay Chang et al. — Bigtable: A Distributed Storage System for Structured Data (2006)",
+          "Artem Chebotko et al. — A Big Data Modeling Methodology for Apache Cassandra (2015)"
+        ],
+        "blogs": [
+          "Alex DeBrie — alexdebrie.com",
+          "MongoDB Blog — série Building with Patterns",
+          "Rick Houlihan — palestras AWS re:Invent sobre modelagem avançada em DynamoDB",
+          "Martin Fowler — martinfowler.com (AggregateOrientedDatabase)"
+        ],
+        "sites": [
+          "Documentação do MongoDB — Data Modeling",
+          "Documentação do Amazon DynamoDB — Best Practices for Designing and Architecting",
+          "Documentação do Apache Cassandra — Data Modeling",
+          "Documentação do Neo4j — Graph Data Modeling"
+        ]
+      },
+      "termos_busca": [
+        "NoSQL data modeling access patterns",
+        "document database embed vs reference",
+        "DynamoDB single-table design",
+        "partition key sort key design wide-column",
+        "Cassandra query-first data modeling",
+        "graph data modeling property graph",
+        "schema-on-read schema versioning",
+        "modelagem de dados NoSQL",
+        "modelagem orientada a padrões de acesso",
+        "embutir ou referenciar documentos",
+        "modelagem de grafos"
+      ]
+    },
+    {
+      "ordem": 21,
+      "slug": "oltp-olap-e-armazenamento-colunar",
+      "titulo": "OLTP × OLAP e armazenamento colunar",
+      "escopo": "As duas cargas fundamentais e por que pedem arquiteturas diferentes: características de transacional × analítico, por que consultas analíticas degradam o banco transacional, armazenamento orientado a coluna, compressão e execução vetorizada, MPP, separação entre armazenamento e computação, data warehouse × data lake × lakehouse em nível conceitual, HTAP, e as opções para atender análise sem prejudicar o OLTP (réplica dedicada, extração, banco analítico).",
+      "perguntas_chave": [
+        "O que distingue cargas OLTP de OLAP em padrão de acesso, volume e latência?",
+        "Por que o armazenamento colunar é ordens de grandeza mais eficiente para agregações?",
+        "Em que ponto relatórios no banco transacional deixam de ser viáveis e quais os próximos passos?",
+        "Quais as opções arquiteturais para separar análise de transação e seus custos?",
+        "Quando HTAP ou uma réplica analítica bastam?"
+      ],
+      "nao_cobre": [
+        "Projeto do esquema analítico (tópico modelagem-dimensional)",
+        "Mecanismo de alimentação por captura de mudanças (tópico cdc-captura-de-mudancas)",
+        "Relatórios e analytics como funcionalidade de produto (assunto 23)",
+        "Integração em lote e ETL com legado (assunto 25)",
+        "Processamento de streams (assunto 8)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Martin Kleppmann — Designing Data-Intensive Applications (capítulo Storage and Retrieval, seção sobre análise e armazenamento colunar)",
+          "Ralph Kimball, Margy Ross — The Data Warehouse Toolkit",
+          "Joe Reis, Matt Housley — Fundamentals of Data Engineering",
+          "William Inmon — Building the Data Warehouse"
+        ],
+        "artigos": [
+          "Mike Stonebraker et al. — C-Store: A Column-oriented DBMS (VLDB, 2005)",
+          "Daniel Abadi, Samuel Madden, Nabil Hachem — Column-Stores vs. Row-Stores: How Different Are They Really? (SIGMOD, 2008)",
+          "Peter Boncz, Marcin Zukowski, Niels Nes — MonetDB/X100: Hyper-Pipelining Query Execution (CIDR, 2005)",
+          "Sergey Melnik et al. — Dremel: Interactive Analysis of Web-Scale Datasets (VLDB, 2010)",
+          "Benoit Dageville et al. — The Snowflake Elastic Data Warehouse (SIGMOD, 2016)",
+          "Michael Armbrust et al. — Lakehouse: A New Generation of Open Platforms (CIDR, 2021)",
+          "Daniel Abadi et al. — The Design and Implementation of Modern Column-Oriented Database Systems (2013)"
+        ],
+        "blogs": [
+          "ClickHouse Blog",
+          "DuckDB Blog",
+          "Andy Pavlo — CMU Database Group"
+        ],
+        "sites": [
+          "CMU 15-721 Advanced Database Systems — aulas",
+          "Documentação do ClickHouse — conceitos de armazenamento colunar",
+          "Documentação do Apache Parquet"
+        ]
+      },
+      "termos_busca": [
+        "OLTP vs OLAP differences",
+        "column-oriented storage columnar database",
+        "vectorized execution compression",
+        "data warehouse vs data lake vs lakehouse",
+        "HTAP hybrid transactional analytical",
+        "analytical queries on transactional database",
+        "OLTP vs OLAP diferenças",
+        "banco de dados colunar",
+        "armazenamento orientado a colunas",
+        "data warehouse conceitos"
+      ]
+    },
+    {
+      "ordem": 22,
+      "slug": "modelagem-dimensional",
+      "titulo": "Modelagem dimensional e analítica",
+      "escopo": "Projeto de esquemas para análise: fatos e dimensões, granularidade, esquema estrela × floco de neve, tipos de tabela fato (transacional, snapshot periódico, snapshot acumulado), dimensões conformadas, dimensões de alteração lenta (SCD tipos 1, 2 e demais), chaves substitutas em dimensões, medidas aditivas e não aditivas, Data Vault e One Big Table como alternativas, e erros comuns.",
+      "perguntas_chave": [
+        "Como definir a granularidade de uma tabela fato e por que ela é a decisão central?",
+        "Quando usar estrela, floco de neve, Data Vault ou tabela larga única?",
+        "Como tratar mudanças históricas em dimensões (SCD) sem distorcer análises?",
+        "Como garantir que métricas sejam somáveis e consistentes entre áreas?",
+        "Como derivar o modelo dimensional a partir do modelo transacional?"
+      ],
+      "nao_cobre": [
+        "Motores e armazenamento colunar (tópico oltp-olap-e-armazenamento-colunar)",
+        "Métricas de produto e sua definição (assunto 27)",
+        "Relatórios e dashboards como funcionalidade (assunto 23)",
+        "Modelagem temporal no OLTP (tópico padroes-de-modelagem-recorrentes)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Ralph Kimball, Margy Ross — The Data Warehouse Toolkit: The Definitive Guide to Dimensional Modeling",
+          "Ralph Kimball et al. — The Data Warehouse Lifecycle Toolkit",
+          "William Inmon — Building the Data Warehouse",
+          "Daniel Linstedt, Michael Olschimke — Building a Scalable Data Warehouse with Data Vault 2.0",
+          "Christopher Adamson — Star Schema: The Complete Reference",
+          "Lawrence Corr, Jim Stagnitto — Agile Data Warehouse Design"
+        ],
+        "artigos": [
+          "Ralph Kimball — A Dimensional Modeling Manifesto (DBMS Magazine, 1997)"
+        ],
+        "blogs": [
+          "Kimball Group — Design Tips",
+          "dbt Labs Blog",
+          "Holistics Blog — The Analytics Setup Guidebook"
+        ],
+        "sites": [
+          "kimballgroup.com — Dimensional Modeling Techniques",
+          "Documentação do dbt — guias de boas práticas de modelagem"
+        ]
+      },
+      "termos_busca": [
+        "dimensional modeling star schema",
+        "fact table grain",
+        "slowly changing dimensions SCD type 2",
+        "conformed dimensions",
+        "data vault modeling",
+        "snowflake schema vs star schema",
+        "one big table",
+        "modelagem dimensional",
+        "esquema estrela",
+        "tabela fato e dimensão",
+        "dimensão de alteração lenta"
+      ]
+    },
+    {
+      "ordem": 23,
+      "slug": "cdc-captura-de-mudancas",
+      "titulo": "CDC (change data capture) e propagação de mudanças",
+      "escopo": "Como extrair do banco o fluxo de alterações e entregá-lo a outros sistemas: abordagens (consulta por timestamp, triggers, leitura do log de transações), log-based CDC e decodificação lógica, snapshot inicial e passagem para o fluxo contínuo, garantias de ordenação e entrega, tratamento de mudanças de schema, slots de replicação e risco de acúmulo de log, formato dos eventos de mudança, casos de uso (alimentar warehouse, índices de busca, caches, réplicas heterogêneas) e operação.",
+      "perguntas_chave": [
+        "Quais as abordagens de CDC e por que a baseada em log é preferida?",
+        "Como fazer o snapshot inicial e emendar com o fluxo sem perder nem duplicar mudanças?",
+        "Que garantias de ordem e entrega o CDC oferece e o que o consumidor precisa tratar?",
+        "Como mudanças de schema na origem afetam o pipeline e como se proteger?",
+        "Que riscos operacionais o CDC traz ao banco de origem (slots, retenção de log, carga)?",
+        "Qual a diferença entre expor mudanças de tabela e publicar eventos de domínio?"
+      ],
+      "nao_cobre": [
+        "Padrão outbox e saga (assunto 7) — aqui só a menção de que CDC pode servir de transporte",
+        "Brokers, streams e consumidores idempotentes (assunto 8)",
+        "Evolução de schema de eventos como contrato (assunto 9)",
+        "Replicação entre nós do mesmo banco (tópico replicacao-e-replicas-de-leitura)",
+        "Integração em lote e ETL com legado (assunto 25)",
+        "Trilha de auditoria de dados (assunto 17)"
+      ],
+      "cobre_obrigatorios": [
+        "CDC (change data capture)"
+      ],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Martin Kleppmann — Designing Data-Intensive Applications (capítulo Stream Processing, seção Change Data Capture)",
+          "Martin Kleppmann — Making Sense of Stream Processing",
+          "Joe Reis, Matt Housley — Fundamentals of Data Engineering",
+          "Ralph Kimball, Joe Caserta — The Data Warehouse ETL Toolkit"
+        ],
+        "artigos": [
+          "Jay Kreps — The Log: What every software engineer should know about real-time data's unifying abstraction (LinkedIn Engineering, 2013)",
+          "Shirshanka Das et al. — All Aboard the Databus! LinkedIn's Scalable Consistent Change Data Capture Platform (SoCC, 2012)",
+          "Andreas Andreakis et al. — DBLog: A Watermark Based Change-Data-Capture Framework (Netflix, 2020)"
+        ],
+        "blogs": [
+          "Debezium Blog",
+          "Gunnar Morling — morling.dev",
+          "Martin Kleppmann — Turning the database inside-out",
+          "Netflix Tech Blog — DBLog: A Generic Change-Data-Capture Framework",
+          "Confluent Blog"
+        ],
+        "sites": [
+          "Documentação do Debezium",
+          "Documentação do PostgreSQL — Logical Decoding e Logical Replication",
+          "Documentação do MySQL — The Binary Log"
+        ]
+      },
+      "termos_busca": [
+        "change data capture CDC",
+        "log-based CDC logical decoding",
+        "Debezium architecture",
+        "CDC initial snapshot incremental snapshot",
+        "replication slot WAL retention",
+        "CDC vs dual writes",
+        "change events ordering",
+        "captura de mudanças de dados",
+        "CDC baseado em log",
+        "propagação de mudanças do banco",
+        "CDC snapshot inicial"
+      ]
+    },
+    {
+      "ordem": 24,
+      "slug": "operacao-e-saude-do-banco",
+      "titulo": "Operação e saúde do banco em produção",
+      "escopo": "Conhecimento operacional específico de banco que o projetista precisa antecipar: limpeza de versões mortas (vacuum) e bloat, atualização de estatísticas, reindexação, esgotamento de identificadores de transação, crescimento de tabelas e de log, limites de conexões e de memória, análise de consultas lentas e de carga, métricas e sinais específicos de banco, atualização de versão do SGBD, e dimensionamento básico de recursos.",
+      "perguntas_chave": [
+        "Que tarefas de manutenção um banco exige e o que acontece quando são negligenciadas?",
+        "Como bloat e versões mortas degradam o desempenho e como controlar?",
+        "Que métricas e visões internas indicam problemas antes do incidente?",
+        "Como identificar as consultas que mais consomem recursos?",
+        "Como planejar atualização de versão maior com risco mínimo?",
+        "Que decisões de projeto reduzem carga operacional futura?"
+      ],
+      "nao_cobre": [
+        "Observabilidade genérica, SLOs e alertas (assunto 12)",
+        "Backup, restore e retenção (assunto 17)",
+        "DR, RTO e RPO (assunto 6)",
+        "Capacity planning como técnica geral (assunto 5) e custo (assunto 20)",
+        "Controle de acesso e segredos do banco (assunto 10)",
+        "Provisionamento e IaC (assunto 26)"
+      ],
+      "cobre_obrigatorios": [],
+      "provavel_subpasta": false,
+      "fontes_sugeridas": {
+        "livros": [
+          "Laine Campbell, Charity Majors — Database Reliability Engineering",
+          "Baron Schwartz et al. — High Performance MySQL",
+          "Gregory Smith — PostgreSQL High Performance",
+          "Hironobu Suzuki — The Internals of PostgreSQL (capítulos de vacuum)",
+          "Hans-Jürgen Schönig — Mastering PostgreSQL"
+        ],
+        "artigos": [],
+        "blogs": [
+          "Percona Blog",
+          "pganalyze Blog",
+          "Crunchy Data Blog",
+          "Cybertec PostgreSQL Blog",
+          "Brent Ozar — brentozar.com",
+          "Sentry Engineering — Transaction ID Wraparound in Postgres"
+        ],
+        "sites": [
+          "Documentação do PostgreSQL — Routine Database Maintenance Tasks e Monitoring Database Activity",
+          "Documentação do MySQL — Performance Schema e Slow Query Log",
+          "PostgreSQL Wiki — Performance Optimization",
+          "Documentação do pg_stat_statements"
+        ]
+      },
+      "termos_busca": [
+        "database reliability engineering",
+        "vacuum bloat autovacuum tuning",
+        "transaction id wraparound",
+        "slow query log pg_stat_statements",
+        "database monitoring key metrics",
+        "major version upgrade database",
+        "manutenção de banco de dados",
+        "vacuum e bloat PostgreSQL",
+        "monitoramento de banco de dados",
+        "consultas lentas diagnóstico"
+      ]
+    }
+  ]
+}
