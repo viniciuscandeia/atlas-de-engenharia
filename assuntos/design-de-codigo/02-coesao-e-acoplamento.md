@@ -152,6 +152,7 @@ Critérios de atribuição de responsabilidade, em ordem de prioridade:
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Cada módulo novo tem uma frase de propósito sem "e"/"ou", e dados e comportamento que o servem estão no mesmo módulo.
 - [ ] O dono de cada regra de negócio está definido; a regra não está duplicada em dois módulos.
 - [ ] Toda dependência externa (relógio, configuração, armazenamento, outros módulos) é recebida explicitamente.
@@ -161,6 +162,7 @@ Critérios de atribuição de responsabilidade, em ordem de prioridade:
 - [ ] Objetos são entregues prontos para uso (sem protocolo "construir, depois inicializar").
 
 **Ao revisar**
+
 - [ ] O nome do módulo descreve uma coisa; não termina em "Utils", "Helper", "Manager", "Common".
 - [ ] Nenhum método passa indicador de modo que ramifica o comportamento principal do chamado.
 - [ ] Nenhum chamador navega a estrutura interna de um objeto com comportamento (cadeias de acessos).
@@ -246,6 +248,7 @@ Mapeamento das correções: (1) duas operações nomeadas em vez de indicador de
 ## Referências
 
 **Livros**
+
 - Vlad Khononov, *Balancing Coupling in Software Design*, introdução e capítulos sobre força de integração, distância e volatilidade — https://www.infoq.com/podcasts/balancing-coupling-software-design (entrevista com o autor) e https://coupling.dev/ (página do autor sobre o modelo) — embasa: força de integração (intrusiva, funcional, de modelo, de contrato), distância, volatilidade, regra de equilíbrio, coesão como "bom acoplamento", quando o acoplamento é aceitável. O texto do livro não foi aberto; os níveis e a regra foram confirmados na entrevista e no material do autor.
 - Steve Freeman, Nat Pryce, *Growing Object-Oriented Software, Guided by Tests*, seção sobre "Tell, Don't Ask" — https://www.informit.com/articles/article.aspx?p=1400614&seqNum=4 (trecho da editora) — embasa: "diga, não pergunte", cadeias de acessos (train wrecks), operação com nome de intenção em vez de cadeia.
 - Edward Yourdon, Larry Constantine, *Structured Design* (1979) (não aberto: citado por conhecimento consolidado), capítulos sobre coesão e acoplamento — embasa: níveis clássicos de coesão e acoplamento; confirmado pela página https://en.wikipedia.org/wiki/Cohesion_(computer_science) (que cita McConnell, *Code Complete*, e Stevens/Myers/Constantine) e https://en.wikipedia.org/wiki/Coupling_(computer_programming).
@@ -253,11 +256,13 @@ Mapeamento das correções: (1) duas operações nomeadas em vez de indicador de
 - Craig Larman, *Applying UML and Patterns* (não aberto: citado por conhecimento consolidado), capítulos sobre GRASP — embasa: especialista na informação, baixo acoplamento, alta coesão, fabricação pura, indireção, variações protegidas; confirmado por https://en.wikipedia.org/wiki/GRASP_(object-oriented_design).
 
 **Artigos/papers**
+
 - W. P. Stevens, G. J. Myers, L. L. Constantine, "Structured Design", *IBM Systems Journal*, 1974 (não aberto: citado por conhecimento consolidado; referenciado em https://en.wikipedia.org/wiki/Cohesion_(computer_science)) — embasa: origem dos níveis de coesão e acoplamento.
 - Karl Lieberherr, Ian Holland, "Assuring Good Style for Object-Oriented Programs", *IEEE Software*, 1989 (não aberto: referenciado em https://en.wikipedia.org/wiki/Law_of_Demeter) — embasa: formulação original da Lei de Deméter. Os slides do grupo de Lieberherr (https://khoury.northeastern.edu/home/lieber/courses/se-courses/cs5500/sp11/lectures/Kurt-LoD.pdf) foram abertos, mas o conteúdo era ilegível e não foi usado.
 - Lei de Deméter — https://en.wikipedia.org/wiki/Law_of_Demeter — embasa: formulação (self, parâmetros, criados, atributos, globais), relação com ocultação de informação e menor privilégio, custo dos delegadores.
 
 **Blogs**
+
 - Phil Haacked, "The Law of Demeter Is Not A Dot Counting Exercise" — https://haacked.com/archive/2009/07/14/law-of-demeter-dot-counting.aspx — embasa: Deméter não é contagem de pontos, estruturas públicas, guia e não lei absoluta.
 - Yegor Bugayenko, "Temporal Coupling Between Method Calls" — https://www.yegor256.com/2015/12/08/temporal-coupling-between-method-calls — embasa: definição de acoplamento temporal, por que a ordem escondida é perigosa, correção por composição em vez de procedimentos sobre estado compartilhado.
 - thoughtbot, "Connascence as a vocabulary to discuss coupling" — https://thoughtbot.com/blog/connascence-as-a-vocabulary-to-discuss-coupling — embasa: nome, posição, significado, conversão de forte para fraca, heurística força × grau ÷ localidade.
@@ -265,6 +270,7 @@ Mapeamento das correções: (1) duas operações nomeadas em vez de indicador de
 - Khalil Stemmler, "Coupling, Cohesion & Connascence" — https://khalilstemmler.com/wiki/coupling-cohesion-connascence/ — embasa: tensão entre alta coesão e baixo acoplamento; refatorar na direção de conascência mais fraca.
 
 **Sites/guias de referência**
+
 - connascence.io — https://connascence.io/ — embasa: formas estáticas e dinâmicas, força, grau, localidade, uso como vocabulário e métrica imperfeita. (A página lista as formas sem defini-las; as definições vêm das demais fontes.)
 - Conascência — https://en.wikipedia.org/wiki/Connascent_software_components — embasa: definição de conascência, distinção estática/dinâmica, nome mais resiliente que posição.
 - Coesão — https://en.wikipedia.org/wiki/Cohesion_(computer_science) — embasa: os sete níveis de coesão e exemplos.

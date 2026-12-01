@@ -88,6 +88,7 @@ Escopo: **escolher** quais atributos dirigem a arquitetura. Escrever cada um com
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Os candidatos vieram de um modelo de qualidade (checklist) e de entrevistas.
 - [ ] Cada preocupação de negócio foi traduzida em atributos.
 - [ ] Atributos implícitos (segurança, privacidade, disponibilidade, operabilidade, implantabilidade, custo, legal) foram perguntados.
@@ -99,6 +100,7 @@ Escopo: **escolher** quais atributos dirigem a arquitetura. Escrever cada um com
 - [ ] Cada driver tem cenário mensurável (próximo passo).
 
 **Ao revisar**
+
 - [ ] A lista cabe em uma página e explica por que cada driver existe.
 - [ ] Nenhum driver foi escolhido para justificar um estilo arquitetural previamente decidido.
 - [ ] Atributos de evolução e de operação estão avaliados, não só os de execução.
@@ -160,18 +162,22 @@ gatilhos de revisão: >2x de clientes; incidente de cobrança; nova lei
 ## Referências
 
 **Livros**
+
 - Mark Richards, Neal Ford, *Fundamentals of Software Architecture*, prévia da editora com sumário (capítulo 5: extrair características de preocupações de domínio e de requisitos; explícitas e implícitas) — https://api.pageplace.de/preview/DT0400.9781492043423_A49444423/preview-9781492043423_A49444423.pdf — embasa: estrutura do tema (preocupações de domínio, requisitos, explícitas, implícitas, trade-offs e "menos pior"). O conteúdo dos capítulos vem das notas de leitura abaixo; o texto do capítulo não foi aberto (citado por conhecimento consolidado, confirmado por duas fontes abertas).
 - Len Bass, Paul Clements, Rick Kazman, *Software Architecture in Practice*, 4ª ed., sumário (capítulo 19, "Gathering ASRs"; capítulo 21, avaliação de arquitetura) — https://www.pearson.com/en-us/subject-catalog/p/software-architecture-in-practice/P200000000111/9780137468218 — embasa: existência de capítulo próprio para requisitos arquiteturalmente significativos e de método de avaliação por cenários; qualidades de negócio vêm do material de aula do SEI abaixo (a árvore de utilidade é citada por conhecimento consolidado, não aberta).
 - Bass, Clements, Kazman, *Software Architecture in Practice*, capítulo 4 (material de aula oficial do SEI) — https://people.computing.clemson.edu/~johnmc/courses/cpsc881/Chap04.pdf — embasa: qualidades de negócio (custo e cronograma, tempo de chegada, vida útil, uso de legado, adequação à organização) e qualidades da arquitetura.
 
 **Artigos/papers**
+
 - Mario Barbacci, *Software Quality Attributes and Architecture Tradeoffs*, material do SEI (2003) — https://ewh.ieee.org/r2/southern_nj/BarbacciOct03.pdf — embasa: qualidade, custo e cronograma como tríade de características do produto; qualidade ruim afeta custo e prazo; atributos relativos a contexto e ameaça.
 
 **Blogs**
+
 - Wiki de arquitetura de software, "Architecture Characteristics" — https://synchronium.github.io/software-architecture-wiki/concepts/architecture-characteristics.html — embasa: três critérios de característica arquitetural, lista curta (teto informal), três principais pelos interessados, explícitas e implícitas, anti-padrão do excesso de ambição, tradução de preocupação em vários atributos.
 - Notas de leitura sobre Richards e Ford, capítulos 4 e 5 — https://github.com/pkardas/notes/blob/master/books/fundamentals-of-architecture.md — embasa: tabela de preocupação de domínio para características, escolha dos três principais, "menos pior".
 
 **Sites/guias de referência**
+
 - Modelo de qualidade arc42 — https://quality.arc42.org/ — embasa: catálogo de requisitos de qualidade como exemplos e abordagens associadas a cada qualidade, para consultar ao montar cenários.
 - ISO/IEC 25010, iso25000.com — https://iso25000.com/index.php/en/iso-25000-standards/iso-25010 — embasa: lista de características usada como checklist de candidatos.
 - Perfis típicos por tipo de sistema: síntese própria, consolidada de experiência geral da área (não aberta como fonte única); servem de hipótese inicial.

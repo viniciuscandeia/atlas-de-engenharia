@@ -16,6 +16,7 @@ relacionados: [planejamento-e-requisitos/01-fundamentos-de-requisitos, planejame
 **Linguagem e modelo são a mesma coisa.** A linguagem é a expressão verbal do modelo de domínio. Mudar uma palavra do vocabulário é mudar o modelo; mudar o modelo exige mudar as palavras, os nomes no código e os testes. Por isso a linguagem funciona como teste do modelo: se uma frase natural do especialista fica desajeitada ou impossível de dizer com os termos do modelo, o modelo está errado ou incompleto. Software tolera mal ambiguidade, então a linguagem precisa ser mais precisa que a fala de negócio cotidiana.
 
 **Propriedades exigidas do vocabulário.**
+
 - Reflete o modelo mental dos especialistas sobre o funcionamento do negócio, não a conveniência técnica.
 - Clara e consistente: um termo, um significado, dentro do contexto.
 - Livre de suposições implícitas e de detalhes irrelevantes.
@@ -24,6 +25,7 @@ relacionados: [planejamento-e-requisitos/01-fundamentos-de-requisitos, planejame
 **Escopo: uma linguagem por contexto delimitado.** A linguagem é consistente dentro de um contexto, não na empresa inteira. O mesmo termo pode ter significados legítimos diferentes em contextos diferentes (homônimo), e unificar o modelo de uma organização grande é inviável ou antieconômico. A mudança de significado de uma palavra é um dos sinais mais confiáveis de que existe uma fronteira de modelo. Como delimitar contextos está em [./08-bounded-contexts.md](./08-bounded-contexts.md); como traduzir entre linguagens de contextos vizinhos está em [./09-context-mapping.md](./09-context-mapping.md).
 
 **Meios de captura.**
+
 - Fala e código são os registros duráveis. Documentos envelhecem e podem ser descartados quando custam mais que valem.
 - Glossário: lista de termos com definição curta, sinônimos rejeitados e motivo da rejeição. É apoio para consulta e onboarding, não a fonte da verdade; a fonte é o uso real no código e na conversa.
 - Esboços informais do domínio, com nomes de coisas e ações rotulados.
@@ -74,6 +76,7 @@ relacionados: [planejamento-e-requisitos/01-fundamentos-de-requisitos, planejame
 ## Checklist
 
 **Ao planejar**
+
 - [ ] O contexto cuja linguagem será construída está identificado ([./08-bounded-contexts.md](./08-bounded-contexts.md))?
 - [ ] Os especialistas de domínio que validam os termos estão nomeados e disponíveis?
 - [ ] Há um representante de cada disciplina nas sessões de descoberta?
@@ -84,6 +87,7 @@ relacionados: [planejamento-e-requisitos/01-fundamentos-de-requisitos, planejame
 - [ ] Há plano para renomear no código e nos testes quando o vocabulário mudar?
 
 **Ao revisar**
+
 - [ ] Os nomes de conceitos de negócio no código, nos testes, nas telas e nas mensagens coincidem com os termos do glossário?
 - [ ] Um especialista consegue ler os nomes dos testes e reconhecer as regras?
 - [ ] Cada termo tem um só significado no contexto, e há registro dos sinônimos rejeitados?
@@ -173,19 +177,23 @@ test "locação já encerrada não pode ser encerrada de novo":
 ## Referências
 
 **Livros**
+
 - Vaughn Vernon, *Implementing Domain-Driven Design*, capítulo 1 (capítulo de amostra da editora, seção "How To Do DDD") — https://www.informit.com/articles/article.aspx?p=1944876&seqNum=3 — embasa: construção da linguagem por consenso entre especialistas e desenvolvedores, glossário com alternativas rejeitadas, fala e código como registro durável, cenários mapeados a casos de uso, testes na linguagem, uma linguagem por contexto delimitado.
 - Eric Evans, *Domain-Driven Design: Tackling Complexity in the Heart of Software*, capítulo 2 "Communication and the Use of Language" (não aberto: citado por conhecimento consolidado) — embasa: origem do conceito e do princípio de que mudança de linguagem é mudança de modelo; confirmado pelo texto aberto do Domain-Driven Design Reference (Artigos) e por Fowler (Blogs).
 - Vlad Khononov, *Learning Domain-Driven Design*, capítulo 2 "Discovering Domain Knowledge" (não aberto: citado por conhecimento consolidado; páginas da editora retornaram acesso negado) — embasa: linguagem clara, consistente, livre de ambiguidade e de suposições implícitas, que reflete o modelo mental dos especialistas, usada em conversa, documentação, código e testes; confirmado, quanto à clareza e ao uso por todo o time, pelas fontes abertas de Fowler e do blog da Tanzu.
 
 **Artigos/papers**
+
 - Eric Evans, *Domain-Driven Design Reference: Definitions and Pattern Summaries* (2015), seção "Ubiquitous Language" e "Continuous Integration" (lido com extração de texto do PDF) — https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf — embasa: dialetos separados e tradução como perda de conhecimento; objeções de especialistas e atenção dos desenvolvedores à ambiguidade; experimentar expressões alternativas e refatorar; mudança de linguagem é mudança de modelo; uso da mesma linguagem em diagramas, escrita e fala; fragmentação do modelo em times maiores.
 
 **Blogs**
+
 - Martin Fowler, "Ubiquitous Language" (bliki) — https://martinfowler.com/bliki/UbiquitousLanguage.html — embasa: definição, linguagem fundada no modelo, fala como teste do modelo, responsabilidade compartilhada, evolução com o entendimento.
 - Martin Fowler, "Bounded Context" (bliki) — https://martinfowler.com/bliki/BoundedContext.html — embasa: polissemia, impraticabilidade de um modelo único em organização grande, uma linguagem por contexto, mudança de linguagem como sinal de fronteira.
 - VMware Tanzu, "The Importance of Ubiquitous Language" — https://blogs.vmware.com/tanzu/blog-the-importance-of-ubiquitous-language/ — embasa: telefone sem fio entre etapas, custo da camada de tradução, negociação coletiva de termos, uso de desenhos como teste de linguagem, glossário.
 - Codeminer42, "DDD Studies: Between Fishermen and Developers" — https://blog.codeminer42.com/ddd-studies-between-fishermen-and-developers/ — embasa: perguntas para confirmar significado, sinônimos entre papéis, glossário vivo, nomes de código derivados do modelo, isolamento de termos de legado.
 
 **Sites/guias de referência**
+
 - DDD Crew, *Bounded Context Canvas* — https://github.com/ddd-crew/bounded-context-canvas — embasa: seção de linguagem ubíqua como lista dos termos centrais do contexto com seus significados.
 - Noti.st, "When the Ubiquitous Language Isn't English" (slides) — https://noti.st/punkstarman/WLhpbe/slides — embasa: opções de idioma (tudo em inglês, termos de negócio no idioma nativo com código em inglês, camada de glossário de tradução), regra prática dominante e a opção minoritária.

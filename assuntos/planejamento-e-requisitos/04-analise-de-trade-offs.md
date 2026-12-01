@@ -114,6 +114,7 @@ Regras da avaliação leve: raciocínio qualitativo ou de ordem de grandeza é s
 ## Checklist
 
 **Ao planejar**
+
 - [ ] A decisão está formulada como pergunta com alternativas (não como "usar X")?
 - [ ] Há pelo menos duas alternativas reais, incluindo "não fazer nada" ou "adiar" quando cabível?
 - [ ] Os atributos em disputa estão escritos como cenários mensuráveis, com medida e limite?
@@ -128,6 +129,7 @@ Regras da avaliação leve: raciocínio qualitativo ou de ordem de grandeza é s
 - [ ] O esforço da própria análise é proporcional ao custo de errar?
 
 **Ao revisar**
+
 - [ ] A recomendação aparece como resultado de cenários, não de preferência ou de moda?
 - [ ] Houve alternativa descartada sem análise? Por quê?
 - [ ] Cada trade-off aceito aparece como escolha aprovada, e não como efeito colateral descoberto depois?
@@ -244,6 +246,7 @@ aceite:            responsavel pelo produto aceita o acrescimo de latencia
 ## Referências
 
 **Livros**
+
 - Perera, Srinath, *Software Architecture and Decision-Making*, trecho "How to Design a System" (excerto oficial da editora) — https://www.informit.com/articles/article.aspx?p=3192420&seqNum=2 — embasa: opções têm custo e só valem às vezes; exemplo numérico de custo esperado de portabilidade (150% contra 125%) usado no exemplo 2; flexibilidade tem preço e o remédio não pode ser pior que o problema.
 - Clements, Paul; Kazman, Rick; Klein, Mark, *Evaluating Software Architectures: Methods and Case Studies*, caps. sobre ATAM (não aberto: citado por conhecimento consolidado; as definições e etapas foram confirmadas no relatório técnico aberto abaixo) — embasa: vocabulário de pontos de sensibilidade, pontos de trade-off, riscos e não-riscos; árvore de utilidade; temas de risco.
 - Bass, Len; Clements, Paul; Kazman, Rick, *Software Architecture in Practice*, capítulos de avaliação de arquitetura, seção de avaliação leve (não aberto: citado por conhecimento consolidado; a composição da avaliação leve deste tópico é síntese das etapas do relatório técnico aberto, e não reprodução do capítulo) — embasa: existência de variante leve de avaliação.
@@ -251,6 +254,7 @@ aceite:            responsavel pelo produto aceita o acrescimo de latencia
 - Hohpe, Gregor, *The Software Architect Elevator*, cap. 9 "Architecture Is Selling Options" (não aberto: citado por conhecimento consolidado; o argumento foi confirmado nos textos abertos do mesmo autor abaixo) — embasa: arquitetura como venda de opções.
 
 **Artigos/papers**
+
 - Kazman, Rick; Klein, Mark; Clements, Paul, *ATAM: Method for Architecture Evaluation*, CMU/SEI-2000-TR-004, Software Engineering Institute — https://www.sei.cmu.edu/documents/629/2000_005_001_13706.pdf (página da biblioteca: https://www.sei.cmu.edu/library/atam-method-for-architecture-evaluation) — embasa: definições de ponto de sensibilidade, ponto de trade-off, risco e não-risco; documentação de risco (decisão, resposta de atributo, justificativa); três tipos de cenário (uso, crescimento, exploratório); árvore de utilidade e prioridade (importância, dificuldade); tamanho dos grupos; raciocínio qualitativo que deve ser previsível e repetível; duração de cerca de três dias.
 - Kazman, Rick; Asundi, Jai; Klein, Mark, *Making Architecture Design Decisions: An Economic Approach*, CMU/SEI-2002-TR-035 — https://www.sei.cmu.edu/documents/696/2002_005_001_14084.pdf (página: https://www.sei.cmu.edu/library/making-architecture-design-decisions-an-economic-approach) — embasa: passos da análise de custo e benefício, pesos por votação, utilidade de 0 a 100, benefício, retorno (benefício/custo), formato da curva de utilidade, tratamento de incerteza com faixas e probabilidade de inversão do ranking, triagem de cenários e custo do próprio método.
 - Kazman, Rick; Klein, Mark; Barbacci, Mario; Longstaff, Thomas; Lipson, Howard; Carriere, Jeromy, *The Architecture Tradeoff Analysis Method*, CMU/SEI-98-TR-008 (página com resumo) — https://www.sei.cmu.edu/library/the-architecture-tradeoff-analysis-method/ — embasa: atributos de qualidade interagem e melhorar um piora outro; processo em espiral de arquitetura candidata, análise e mitigação de risco.
@@ -258,6 +262,7 @@ aceite:            responsavel pelo produto aceita o acrescimo de latencia
 - *Debiasing Architectural Decision-Making: An Experiment With Students and Practitioners* (arXiv 2502.04011) — https://arxiv.org/pdf/2502.04011 — embasa: vieses de ancoragem, confirmação e otimismo; técnicas de listar múltiplas alternativas, listar ao menos uma desvantagem e ao menos um risco; redução significativa de ancoragem e otimismo; profissionais mais suscetíveis que estudantes.
 
 **Blogs**
+
 - Hohpe, Gregor, "Architecture is selling options" — https://architectelevator.com/architecture/architecture-options/ — embasa: opção como decisão adiada; valor da opção vem de decidir com mais informação; incerteza alta aumenta o valor; custo de exercer depois deve ser previsível.
 - Hohpe, Gregor, "Architect's shades of gray" — https://architectelevator.com/architecture/architects-shades-of-gray/ — embasa: custo total = investimento inicial + probabilidade de troca vezes custo de troca; mínimo entre os extremos; opções discretas; modelo qualitativo ainda supera intuição; decomposição de decisão binária em várias.
 - Hohpe, Gregor, "Important decisions" — https://architectelevator.com/architecture/important-decisions/ — embasa: decisão não trivial como escolha entre alternativas com trade-offs; premissas não declaradas; decisão estruturante oculta; limite de planilhas de comparação finais.
@@ -267,6 +272,7 @@ aceite:            responsavel pelo produto aceita o acrescimo de latencia
 - Curso aberto *ATAM* (publicado em dmccreary.github.io; autoria não verificada) (capítulo 10, análise de risco e relatórios) — https://dmccreary.github.io/atam/chapters/10-risk-analysis-atam-reporting/ (índice: https://dmccreary.github.io/atam/) — embasa: trade-off que só é risco se não aprovado; risco com severidade (julgamento de negócio) e probabilidade (julgamento técnico); não-risco com mesma exigência de evidência; temas de risco; dívida arquitetural como risco aceito. (Material didático de terceiros; o índice não descreve variante leve.)
 
 **Sites/guias de referência**
+
 - Wikipedia, "Architecture tradeoff analysis method" — https://en.wikipedia.org/wiki/Architecture_tradeoff_analysis_method — embasa: nove etapas do ATAM, duas fases, uso cedo no ciclo quando mudar é barato, ciclo iterativo do geral ao específico.
 - Wikipedia, "Architectural decision" — https://en.wikipedia.org/wiki/Architectural_decision — embasa: decisão arquitetural como difícil de tomar, cara de mudar ou ambos; problema perverso; lista de decisões pendentes; riscos de decisão em grupo (omissões, pensamento de grupo).
 - Wikipedia, "Weighted sum model" — https://en.wikipedia.org/wiki/Weighted_sum_model — embasa: soma ponderada exige unidades comensuráveis; pesos difíceis e contestáveis que determinam o ranking.

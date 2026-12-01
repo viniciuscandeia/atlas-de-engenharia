@@ -5,6 +5,7 @@ quando_ler: antes de planejar, projetar, revisar ou evoluir qualquer sistema; us
 # Base de conhecimento: engenharia de sistemas
 
 ## Como usar
+
 1. Identifique o assunto na tabela abaixo pela coluna "Leia quando".
 2. Abra o `INDICE.md` do assunto: ele traz as regras-núcleo, o mapa de tópicos e a ordem de leitura por cenário.
 3. Abra só os tópicos necessários. Cada tópico tem Conceitos, Regras (DEVE/DEVERIA/EVITAR), Decisões, Checklist, Antipadrões, Exemplo agnóstico e Referências.
@@ -13,6 +14,7 @@ quando_ler: antes de planejar, projetar, revisar ou evoluir qualquer sistema; us
 Os nomes de tecnologia aparecem apenas nas Referências. As regras valem para qualquer stack.
 
 ## Sequência sugerida para planejar um sistema novo
+
 1. Planejamento e requisitos: atributos de qualidade, domínio e escopo mínimo viável.
 2. Arquitetura e estilos, depois decisões e documentação (registre as escolhas em ADRs).
 3. Banco de dados, tempo, dinheiro e identificadores, e ciclo de vida dos dados.

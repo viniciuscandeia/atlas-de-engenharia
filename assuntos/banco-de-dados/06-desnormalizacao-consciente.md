@@ -121,6 +121,7 @@ A atualização concorrente pode ser mais rápida quando poucas linhas mudam; a 
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Existe medição (consulta, plano, frequência, meta) que justifica desnormalizar?
 - [ ] Índice, reescrita, cobertura e visão comum foram tentados e descartados com evidência?
 - [ ] Cada coluna redundante está classificada: derivado ou snapshot histórico?
@@ -135,6 +136,7 @@ A atualização concorrente pode ser mais rápida quando poucas linhas mudam; a 
 - [ ] Para visões materializadas: defasagem máxima, agenda de atualização, índice único (se concorrente), período incompleto excluído?
 
 **Ao revisar**
+
 - [ ] A redundância tem constraint que impede gravação direta ou valores impossíveis?
 - [ ] Nenhum código atualiza o snapshot histórico a partir do cadastro?
 - [ ] Nenhuma decisão crítica (dinheiro, autorização, estoque) lê o derivado em vez da fonte?
@@ -274,19 +276,23 @@ pedido.qtd_itens
 ## Referências
 
 **Livros**
+
 - Martin Kleppmann, *Designing Data-Intensive Applications*, capítulos sobre modelos de dados e dados derivados — https://dataintensive.net/ — embasa: tratamento de índices, caches e visões como dados derivados da fonte da verdade (a página oficial não traz o sumário; o conteúdo dos capítulos não foi lido, só a descrição e o ensaio do mesmo autor abaixo).
 - Bill Karwin, *SQL Antipatterns, Volume 1* (Pragmatic Bookshelf) — https://pragprog.com/titles/bksap1/sql-antipatterns-volume-1/ — embasa: catálogo de antipatrões de modelagem (atributos multicoluna, ausência de constraints) que a regra "impor com constraint" e a lista de antipadrões pressupõem. A página não trata de dados derivados explicitamente.
 
 **Artigos/papers**
+
 - Ashish Gupta e Inderpal Singh Mumick, *Maintenance of Materialized Views: Problems, Techniques, and Applications*, IEEE Data Engineering Bulletin 18(2), 1995 — https://vldb.org/dblp/db/journals/debu/GuptaM95.html — embasa: taxonomia de manutenção de visões (classe de visões, recursos, tipos de modificação). Apenas o registro bibliográfico e o resumo foram abertos; o texto completo não foi acessível.
 
 **Blogs**
+
 - Martin Kleppmann, *Turning the database inside out* — https://martin.kleppmann.com/2015/03/04/turning-the-database-inside-out.html — embasa: índices, caches e visões como dados derivados; riscos de defasagem e divergência; posição minoritária de derivar tudo de um log.
 - InfoQ, cobertura do ensaio *Normalization is for Sissies* (Pat Helland) — https://www.infoq.com/news/2007/08/denormalization — embasa: normalização para evitar anomalias de atualização, dado imutável dispensa normalização, desnormalização como último recurso em escala e custo de consistência na lógica da aplicação. O ensaio original de Helland não foi aberto; é fonte secundária.
 - Percona, *Implementing efficient counters with MySQL* — https://www.percona.com/blog/implementing-efficient-counters-with-mysql/ — embasa: tabela de contadores separada e estreita, acúmulo em log e agregação em lote, trade-off de durabilidade.
 - Percona, *Why SELECT COUNT(*) from table is sometimes very slow* — https://www.percona.com/blog/why-select-count-from-table-is-sometimes-very-slow-in-mysql-or-mariadb/ — embasa: custo de contagem completa sob controle de concorrência multiversão (motivo para contador pré-calculado). Não trata de tabelas de resumo.
 
 **Sites/guias de referência**
+
 - PostgreSQL, *Materialized Views* — https://www.postgresql.org/docs/current/rules-materializedviews.html — embasa: visão materializada armazena resultado, defasagem até a atualização, indexável, não gravável diretamente, exclusão do período incompleto.
 - PostgreSQL, *REFRESH MATERIALIZED VIEW* — https://www.postgresql.org/docs/current/sql-refreshmaterializedview.html — embasa: atualização completa versus concorrente, requisito de índice único, uma atualização por vez, estado sem dados.
 - PostgreSQL, *CREATE MATERIALIZED VIEW* — https://www.postgresql.org/docs/current/sql-creatematerializedview.html — embasa: criação com ou sem dados, consulta armazenada, restrições.

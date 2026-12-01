@@ -14,6 +14,7 @@ relacionados: [planejamento-e-requisitos/01-fundamentos-de-requisitos, planejame
 **Definição operacional adotada.** MVP é a versão de um produto (ou de um experimento que o substitui) que permite à equipe coletar a maior quantidade de aprendizado validado sobre os clientes com o menor esforço. O critério de sucesso é o que se aprendeu, não o que se entregou. Consequência direta: sem hipótese declarada e sem medição planejada, o que existe não é um MVP, é uma primeira versão pequena.
 
 **Ciclo construir-medir-aprender.** O MVP é o passo "construir" de um ciclo de três etapas:
+
 1. *Construir* o mínimo necessário para testar uma hipótese.
 2. *Medir* o comportamento observável de pessoas reais (cadastro, uso, pagamento, retorno), não opiniões declaradas.
 3. *Aprender* e decidir: **perseverar** (a hipótese se sustenta), **pivotar** (mudar uma hipótese central do produto, da estratégia ou do canal) ou **abandonar**.
@@ -21,6 +22,7 @@ relacionados: [planejamento-e-requisitos/01-fundamentos-de-requisitos, planejame
 O ciclo deve ser o mais curto possível; todo processo que acelera o ciclo ajuda, todo processo que o alonga atrapalha.
 
 **Hipótese de salto de fé.** Toda ideia de produto repousa em poucas premissas das quais o resto depende. Costumam cair em três famílias:
+
 - *Desejabilidade*: o problema existe, é relevante e o público-alvo se importa o bastante para mudar de comportamento.
 - *Viabilidade (de negócio)*: o público pagará, ou gerará valor, a um custo que sustenta o negócio; o canal de aquisição funciona.
 - *Exequibilidade (técnica)*: é possível construir a solução com o custo, a latência e a qualidade exigidos.
@@ -104,6 +106,7 @@ Regra de leitura: MVP responde "devemos construir isto, e para quem?"; PoC respo
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Existe uma frase de hipótese falseável ("Acreditamos que <público> fará <comportamento> porque <motivo>")?
 - [ ] A hipótese testada é a de maior risco (impacto × falta de evidência), com justificativa?
 - [ ] O público-alvo do teste é específico e acessível (quem, quantos, como chegar)?
@@ -119,6 +122,7 @@ Regra de leitura: MVP responde "devemos construir isto, e para quem?"; PoC respo
 - [ ] Os atalhos conscientes estão registrados como dívida, com quem decide quando pagá-los?
 
 **Ao revisar**
+
 - [ ] O escopo cresceu desde a definição inicial? Cada acréscimo tem ligação com a hipótese?
 - [ ] O MVP pode ser reduzido a um tipo mais barato sem perder a validade do teste?
 - [ ] A medição mostra comportamento ou apenas opinião?
@@ -204,20 +208,24 @@ para cada item do backlog:
 ## Referências
 
 **Livros**
+
 - Eric Ries, *The Lean Startup*, cap. 6 ("Test") e cap. 7 ("Measure") — https://theleanstartup.com/principles — embasa: ciclo construir-medir-aprender, aprendizado validado e pivô (princípios publicados pelo próprio autor; o texto do livro não foi aberto: citado por conhecimento consolidado, e a regra está confirmada pelas demais fontes abertas desta lista).
 - Mark Denne e Jane Cleland-Huang, *Software by Numbers: Low-Risk, High-Return Development*, cap. sobre Minimum Marketable Features — http://accu.org/bookreviews/2004/roberts_275/ — embasa: definição de MMF como menor unidade que entrega retorno mensurável, ordenação por ROI e crítica de limitações do modelo (resenha técnica; texto do livro não aberto).
 - Mark Denne e Jane Cleland-Huang, *Software by Numbers* (visão geral da metodologia de financiamento incremental) — https://www.leanessays.com/2004/02/incremental-funding.html — embasa: financiamento incremental, MMF com retorno próprio e uso do MMF para decidir o que e quando entregar.
 - Jeff Patton, *User Story Mapping*, capítulos sobre MVP e fatias de release — (não aberto: citado por conhecimento consolidado) — embasa: derivar o release mínimo de um mapa de histórias por resultados desejados; regra confirmada também por Kniberg e pelas demais fontes abertas.
 
 **Artigos/papers**
+
 - Techcrunch, "Dropbox minimal viable product" (Eric Ries) — https://techcrunch.com/2011/10/19/dropbox-minimal-viable-product — embasa: MVP como vídeo de demonstração, teste de comportamento (cadastros) em vez de opinião, MVP como ferramenta de aprendizado e não como "menor produto possível".
 - Eric Ries, "Minimum Viable Product: a guide" — https://www.startuplessonslearned.com/2009/08/minimum-viable-product-guide.html — embasa: definição de MVP por aprendizado validado, necessidade de julgamento contextual, custo do MVP (aprender deliberadamente) e uso de testes baratos (smoke tests).
 
 **Blogs**
+
 - Henrik Kniberg, "Making sense of MVP (Minimum Viable Product) – and why I prefer Earliest Testable/Usable/Lovable" — https://blog.crisp.se/2016/01/25/henrikkniberg/making-sense-of-mvp — embasa: confusão do termo, nomes testável/utilizável/amável, metáfora do skateboard, entrega pequena e incremental em vez de big bang.
 - Ash Maurya (LEANSTACK), "How to identify your riskiest business model assumptions" — https://www.goodreads.com/author_blog_posts/6851051-how-to-identify-your-riskiest-business-model-assumptions?tab=book — embasa: testar primeiro a premissa de maior risco, e a crítica a escolher o risco por intuição ou lista padrão; (a página não define MVP).
 
 **Sites/guias de referência**
+
 - Agile Alliance, Glossário: Minimum Viable Product — https://www.agilealliance.org/glossary/mvp/ — embasa: definição de MVP por aprendizado, "viável" como qualidade suficiente para medir demanda, contraste com MMF/MMP (aprender × ganhar), armadilhas (MVP como só o menor conjunto de funcionalidades, baixa qualidade, não agir sobre o feedback).
 - SyncDev, "Minimum Viable Product" — https://www.syncdev.com/minimum-viable-product/ — embasa: MVP centrado em público-alvo e no equilíbrio entre retorno e risco, funcionalidades essenciais apenas, complexidade e custo de QA que as extras acrescentam (a página não cita Robinson; a atribuição vem de fontes secundárias).
 - The Lean Startup, Princípios — https://theleanstartup.com/principles — embasa: construir-medir-aprender, aprendizado validado, contabilidade de inovação e pivô.

@@ -22,12 +22,14 @@ Este arquivo fixa o vocabulário e o critério de uso. O catálogo detalhado est
 **Catálogo de padrões.** O conjunto clássico de vinte e três padrões de projeto orientado a objetos é um *catálogo*, não uma *linguagem de padrões*: os padrões são descritos de forma independente, com pouca ligação formal entre si. Quem usa o catálogo precisa compor sozinho o caminho de um padrão a outro.
 
 **Dois princípios que sustentam o catálogo.**
+
 1. *Programar para uma interface, não para uma implementação*: o cliente conhece o contrato, não a classe concreta.
 2. *Preferir composição de objetos a herança de classes*: herança expõe a subclasse a detalhes do pai e é estática; composição e delegação dão reuso de caixa-preta e troca em tempo de execução.
 
 Quase todo padrão estrutural e comportamental é uma aplicação desses dois princípios: um objeto delega a um colaborador que obedece a uma interface comum.
 
 **Padrão não é.**
+
 - *Algoritmo*: um algoritmo tem passos definidos e resultado determinado; um padrão é "informe" até ser aplicado a um problema, e cada aplicação difere.
 - *Idioma de linguagem*: receita local de uma só linguagem, sem abstração nova. Padrão descreve relação entre objetos; idioma costuma caber dentro de uma classe ou função.
 - *Biblioteca ou componente*: o padrão precisa ser reimplementado em cada uso. Quando uma linguagem permite empacotá-lo como recurso reutilizável, ele deixa de ser padrão e vira vocabulário da linguagem (ver [07](./07-padroes-e-recursos-de-linguagem.md)).
@@ -103,6 +105,7 @@ Quase todo padrão estrutural e comportamental é uma aplicação desses dois pr
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Escrevi a força (variação, acoplamento, duplicação) que justifica o padrão e onde ela aparece hoje no código.
 - [ ] Verifiquei se função, tipo soma, módulo ou iteração nativa resolvem sem classes novas.
 - [ ] Listei as consequências: que classes e arquivos surgem, que fluxo deixa de ser linear, que teste fica mais fácil e qual fica mais difícil.
@@ -110,6 +113,7 @@ Quase todo padrão estrutural e comportamental é uma aplicação desses dois pr
 - [ ] Defini o menor conjunto de participantes que cumpre o papel.
 
 **Ao revisar**
+
 - [ ] Cada nome de padrão no código corresponde à estrutura e à intenção reais.
 - [ ] Toda interface criada pelo padrão tem, ou terá em breve, mais de uma implementação real (ou existe fronteira que a justifica).
 - [ ] O padrão paga o próprio custo: dá para apontar a variação que ele isola.
@@ -151,17 +155,21 @@ A ficha obriga a nomear a força e a considerar a alternativa mais simples antes
 ## Referências
 
 **Livros**
+
 - Erich Gamma, Richard Helm, Ralph Johnson, John Vlissides, *Design Patterns: Elements of Reusable Object-Oriented Software*, introdução e capítulos 3 a 5 — https://www.informit.com/store/design-patterns-elements-of-reusable-object-oriented-9780201633610 — embasa: estrutura do catálogo (três categorias), preocupação com aplicabilidade e consequências em cada padrão (página oficial e sumário abertos; texto do livro não aberto: citado por conhecimento consolidado, e os dois princípios foram confirmados na página de verbete listada abaixo).
 - Robert Nystrom, *Game Programming Patterns*, introdução — https://gameprogrammingpatterns.com/introduction.html — embasa: padrão como ideia sem forma até ser aplicada (noção alexandrina) e crítica ao uso mecânico de padrões.
 - Joshua Kerievsky, *Refactoring to Patterns*, capítulo 3 (Patterns) — https://www.industriallogic.com/xp/refactoring/ — embasa: padrões como destino de refatoração e contraste com o uso antecipado.
 
 **Artigos/papers**
+
 - Peter Norvig, *Design Patterns in Dynamic Languages* (apresentação, 1996) — https://norvig.com/design-patterns/design-patterns.pdf — embasa: níveis de implementação de um padrão (invisível, informal, formal) e a relação entre padrão e limitação de linguagem.
 
 **Blogs**
+
 - Martin Fowler, *Is Design Dead?* — https://martinfowler.com/articles/designDead.html — embasa: padrões são frequentemente usados em excesso, aplicar tarde e remover o padrão que não paga o próprio custo.
 
 **Sites/guias de referência**
+
 - Wikipedia, *Design Patterns (book)* — https://en.wikipedia.org/wiki/Design_Patterns — embasa: lista dos vinte e três padrões por categoria, os dois princípios do catálogo e a crítica de que padrões compensam limitações de linguagem.
 - Wikipedia, *Pattern language* — https://en.wikipedia.org/wiki/Pattern_language — embasa: definição de padrão (problema, contexto, forças, solução) e distinção entre catálogo e linguagem de padrões.
 - Wikipedia, *Software design pattern* — https://en.wikipedia.org/wiki/Software_design_pattern — embasa: padrão como molde e não código, distinção entre padrão e idioma, custo de indireção.

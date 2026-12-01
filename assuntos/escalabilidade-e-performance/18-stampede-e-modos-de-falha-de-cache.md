@@ -28,6 +28,7 @@ relacionados: [escalabilidade-e-performance/15-fundamentos-e-camadas-de-cache, e
 **Mecânica do stampede.** O padrão ingênuo é "lê do cache; se faltar, calcula e grava". O tamanho do stampede não depende só da taxa de requisições, mas do tempo de recomputação: uma chave lida 10 vezes por segundo e recomputada em 3 segundos faz 30 requisições recomputarem o mesmo valor. As recomputações concorrentes lentificam umas às outras, o que alonga a janela e atrai mais requisições para o stampede: é um laço de reforço, por isso o stampede é uma porta de entrada típica de falha em cascata.
 
 **Famílias de defesa.**
+
 1. *Impedir a falta*: renovar antes de expirar (em segundo plano ou por expiração antecipada probabilística).
 2. *Não duplicar o trabalho*: coalescência em voo único dentro do processo; trava ou lease entre processos.
 3. *Tolerar a falta*: servir o valor obsoleto enquanto um único ator revalida, ou enquanto a origem falha.
@@ -116,6 +117,7 @@ agora - delta * beta * ln(aleatorio_em_(0,1]) >= instante_de_expiracao
 ## Checklist
 
 **Ao planejar**
+
 - [ ] O cache foi classificado como de latência ou de capacidade, e a decisão está registrada?
 - [ ] A origem foi dimensionada, ou protegida por limite de admissão, para o cenário de cache vazio?
 - [ ] Há estimativa do tempo de aquecimento e da carga na origem durante esse tempo?
@@ -129,6 +131,7 @@ agora - delta * beta * ln(aleatorio_em_(0,1]) >= instante_de_expiracao
 - [ ] Todas as chamadas à origem têm limite de concorrência e de tempo?
 
 **Ao revisar**
+
 - [ ] A recomputação concorrente da mesma chave é coalescida dentro do processo?
 - [ ] Se há trava, ela tem TTL maior que a recomputação, token do dono e caminho para quem não a obtém (esperar com limite, servir obsoleto ou falhar rápido)?
 - [ ] Se há expiração antecipada, o tempo da recomputação (`delta`) é medido e guardado com o valor?
@@ -240,15 +243,18 @@ Dimensionamento de checagem: `carga_origem_sem_cache = taxa_total_de_leitura * c
 ## Referências
 
 **Livros**
+
 - Betsy Beyer, Chris Jones, Jennifer Petoff, Niall Richard Murphy (orgs.), *Site Reliability Engineering*, capítulo "Addressing Cascading Failures" (seções sobre partida lenta e cache frio, cache de latência × capacidade, ramp-up gradual e sobredimensionamento) — https://sre.google/sre-book/addressing-cascading-failures/ — embasa: classificação cache de latência × capacidade, cache como dependência rígida, ramp-up de tráfego, origem dimensionada para cache frio.
 - Michael T. Nygard, *Release It!*, 2ª ed., capítulo "Stability Antipatterns" (antipadrões Dogpile, Cascading Failures, Unbalanced Capacities, Slow Responses) — https://pragprog.com/titles/mnee2/release-it-second-edition/ — embasa: existência e enquadramento do Dogpile como antipadrão de estabilidade (página oficial e sumário abertos; o texto do capítulo não foi aberto: conteúdo do capítulo citado por conhecimento consolidado, corroborado pelo capítulo do SRE acima e pelos artigos abaixo).
 
 **Artigos/papers**
+
 - Andrea Vattani, Flavio Chierichetti, Keegan Lowenstein, *Optimal Probabilistic Cache Stampede Prevention* (VLDB 2015) — https://www.vldb.org/pvldb/vol8/p886-vattani.pdf — embasa: definição de stampede e do tamanho em função da taxa e do tempo de recomputação, comparação entre travas, recomputação externa e expiração antecipada, algoritmo exponencial (XFetch), otimalidade, comparação com distribuição uniforme, valores numéricos citados.
 - Rajesh Nishtala et al., *Scaling Memcache at Facebook* (NSDI 2013) — https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf — embasa: leases contra manada e gravação obsoleta (pico de 17 mil/s para 1,3 mil/s), valores obsoletos aceitáveis, pool de reserva (Gutter, cerca de 1% da frota, 99% de falhas visíveis a menos), risco de remapear chave quente (20% de um servidor), réplicas e pools regionais, aquecimento de cluster frio por cluster quente (horas em vez de dias).
 - IETF RFC 5861, *HTTP Cache-Control Extensions for Stale Content* — https://www.rfc-editor.org/rfc/rfc5861 — embasa: semântica de servir obsoleto durante revalidação e em caso de erro, janela, limites com tráfego esparso.
 
 **Blogs**
+
 - Amazon Web Services, *Caching challenges and strategies* (Builders' Library) — https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies — embasa: comportamento modal, cache como dependência, partida a frio, TTL suave e rígido, servir obsoleto, cache negativo, testar com cache desabilitado, cache local × externo, coalescência.
 - Marc Brooker, *Caches, Modes, and Unstable Systems* — https://brooker.co.za/blog/2021/08/27/caches/ — embasa: dois regimes estáveis, caches de laço aberto, premissas de localidade não verificadas, limite dos testes de carga uniformes.
 - Marc Brooker, *Metastability and Distributed Systems* — https://brooker.co.za/blog/2021/05/24/metastable/ — embasa: cache como gatilho de falha metaestável e foco no laço de realimentação sustentador.
@@ -256,6 +262,7 @@ Dimensionamento de checagem: `carga_origem_sem_cache = taxa_total_de_leitura * c
 - Alibaba Cloud, *Struggling with Poor Responsiveness? Unlock the Power of Caching* — https://www.alibabacloud.com/blog/struggling-with-poor-responsiveness-unlock-the-power-of-caching_596214 — embasa: taxonomia penetração/quebra/avalanche, filtro de existência, cache de nulos com TTL curto, TTL aleatório, validação de parâmetros, hot key com cache local e descoberta de hotspots.
 
 **Sites/guias de referência**
+
 - Documentação do pacote de voo único (`golang.org/x/sync/singleflight`) — https://pkg.go.dev/golang.org/x/sync/singleflight — embasa: coalescência de chamadas duplicadas por chave, compartilhamento de resultado e erro, esquecimento da chave.
 - Microsoft Azure Architecture Center, *Caching guidance* — https://learn.microsoft.com/en-us/azure/architecture/best-practices/caching — embasa: não introduzir dependência crítica no cache, fallback com disjuntor, origem inundada na recuperação do cache, cache local mais compartilhado, semeadura inicial como carga súbita na origem.
 - Guia de prevenção de stampede (redis.antirez.com), *Cache Stampede Prevention* — https://redis.antirez.com/fundamental/cache-stampede-prevention.html — embasa: trava com TTL e token do dono, armadilha de liberar trava alheia, expiração probabilística em chaves de tráfego muito alto, combinação trava mais expiração antecipada.

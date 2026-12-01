@@ -21,6 +21,7 @@ relacionados: [design-de-codigo/18-repository, design-de-codigo/17-padroes-de-ma
 4. **Decisão única de confirmar**: os repositórios deixam de decidir quando gravar; quem decide é a camada de cima, uma vez, no fim do caso de uso. Sem isso, cada repositório abre e fecha a sua transação e a atomicidade entre eles desaparece.
 
 **Registro das mudanças**, três variantes clássicas:
+
 - *Registro pelo chamador*: o código que altera o objeto avisa a unidade ("este mudou"). Simples, frágil: esquecer o aviso perde a gravação.
 - *Registro pelo objeto*: o próprio objeto avisa a unidade ao mudar (ou nasce já registrado). Exige instrumentar o objeto de domínio ou uma classe base.
 - *Controlador de unidade de trabalho*: a leitura dos objetos passa por um controlador que os registra na unidade automaticamente; quem altera não precisa avisar. Uma forma comum de implementá-lo é guardar uma cópia (instantâneo) de cada objeto lido e, no commit, comparar o estado atual com o instantâneo para deduzir o que mudou. É o chamado **rastreamento implícito** de mudanças (detecção de alterações por comparação).
@@ -87,6 +88,7 @@ relacionados: [design-de-codigo/18-repository, design-de-codigo/17-padroes-de-ma
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Cada caso de uso de escrita tem a fronteira transacional definida na camada de aplicação, com a lista de agregados que ele altera.
 - [ ] Está decidido, por caso de uso, que mudanças precisam ser atômicas e quais aceitam consistência eventual.
 - [ ] Está definido onde o commit acontece (uma única chamada por caso de uso) e como a unidade é criada e descartada (por requisição, comando ou mensagem).
@@ -97,6 +99,7 @@ relacionados: [design-de-codigo/18-repository, design-de-codigo/17-padroes-de-ma
 - [ ] Está definido o que acontece com a mensagem ou requisição quando o commit falha (repetir, devolver erro, descartar).
 
 **Ao revisar**
+
 - [ ] Nenhum repositório chama commit; nenhuma entidade ou serviço de domínio toca transação.
 - [ ] Existe um único commit por caso de uso, no fim, e a saída por exceção descarta.
 - [ ] Nenhuma chamada remota, envio de mensagem ou espera de usuário ocorre com a transação aberta.
@@ -196,19 +199,23 @@ com uow = fabrica.nova():
 ## Referências
 
 **Livros**
+
 - Harry Percival e Bob Gregory, *Architecture Patterns with Python* (online em cosmicpython.com), capítulo 6 "Unit of Work Pattern" — https://www.cosmicpython.com/book/chapter_06_uow.html — embasa: unidade como fronteira atômica do caso de uso, commit explícito e descarte por padrão, acesso a repositórios pela unidade, unidade falsa em testes, prós e contras da abstração.
 - Harry Percival e Bob Gregory, *Architecture Patterns with Python*, capítulo 7 "Aggregates and Consistency Boundaries" — https://www.cosmicpython.com/book/chapter_07_aggregate.html — embasa: um agregado por transação, repositório por agregado, número de versão para concorrência otimista e nova tentativa após conflito.
 - Harry Percival e Bob Gregory, *Architecture Patterns with Python*, capítulo 8 "Events and the Message Bus" — https://www.cosmicpython.com/book/chapter_08_events_and_message_bus.html — embasa: unidade coletando eventos dos agregados, efeitos colaterais (e-mail) fora do modelo, custos de comportamento oculto no commit.
 - Martin Fowler, *Patterns of Enterprise Application Architecture*, cap. 11 (Unit of Work, Identity Map) e cap. 16 (Offline Concurrency Patterns) — (não aberto: citado por conhecimento consolidado; o capítulo estava bloqueado para leitura; as regras de registro pelo chamador, pelo objeto e controlador de unidade de trabalho, a lista de gravações ordenadas e a distinção transação de negócio × de sistema foram confirmadas apenas parcialmente nas páginas do catálogo listadas abaixo) — embasa: variantes de registro de mudanças, ordenação das gravações, transação de negócio dividida em transações de sistema.
 
 **Artigos/papers**
+
 - Não usados nesta versão (nenhum artigo ou paper aberto).
 
 **Blogs**
+
 - Milan Jovanović, "Where Do Transactions Belong in Clean Architecture?" — https://milanjovanovic.tech/blog/transactions-clean-architecture — embasa: transação na camada de aplicação, um commit por caso de uso, repositórios não confirmam, rejeição de transação por requisição, custos de envolver tudo em transação automática, chamadas externas dentro da transação, escritores fora da conexão da unidade, eventos antes do commit com registro de saída na mesma transação.
 - Vlad Mihalcea, "Spring Transaction and Connection Management" — https://vladmihalcea.com/spring-transaction-connection-management/ — embasa: chamada remota dentro de transação mantém a conexão ocupada; manter chamadas remotas fora da fronteira transacional; transação somente leitura e níveis de isolamento afetam a aquisição de conexão; recomendação contra carga preguiçosa durante a renderização.
 
 **Sites/guias de referência**
+
 - Martin Fowler, catálogo PoEAA: Unit of Work — https://martinfowler.com/eaaCatalog/unitOfWork.html — embasa: definição (lista de objetos afetados por uma transação de negócio, gravação conjunta, tratamento de concorrência), problema de múltiplas idas ao banco.
 - Martin Fowler, catálogo PoEAA: Identity Map — https://martinfowler.com/eaaCatalog/identityMap.html — embasa: um objeto por registro por transação de negócio, correção e desempenho.
 - Martin Fowler, catálogo PoEAA: Optimistic Offline Lock — https://www.martinfowler.com/eaaCatalog/optimisticOfflineLock.html — embasa: detecção de conflito entre transações de negócio que abrangem várias transações de sistema; validação e atualização na mesma transação de sistema; uso quando o conflito é raro.

@@ -12,11 +12,13 @@ relacionados: [arquitetura-e-estilos/11-dados-em-arquiteturas-de-servicos, arqui
 "Orientado a eventos" nomeia pelo menos quatro padrões diferentes, com custos diferentes. Misturá-los é fonte comum de projetos mal avaliados: uma equipe atribui à comunicação assíncrona a complexidade que vem de outro padrão. Nenhum dos quatro exige, por definição, comunicação assíncrona.
 
 **1. Notificação de evento.** O produtor avisa que algo aconteceu; não espera resposta e não se importa muito com a reação. A lógica que emite fica separada da lógica que reage.
+
 - Ganho: baixo acoplamento e implementação simples. Um novo interessado se inscreve sem alterar o produtor.
 - Custo: o fluxo lógico que atravessa várias notificações não aparece em nenhum trecho de código. Costuma ser descoberto só observando o sistema em produção, o que dificulta depurar e mudar o fluxo ([03](./03-topologias-fluxo-erros-e-requisicao-resposta.md)).
 - Conteúdo típico: mínimo, com identificador e instante, talvez uma referência ao produtor. Quando o receptor precisa de detalhes, consulta o produtor de volta, o que reintroduz um acoplamento de disponibilidade e de tempo.
 
 **2. Transferência de estado carregada pelo evento.** O evento leva os dados que mudaram, e o consumidor atualiza uma cópia local, sem consultar a origem.
+
 - Ganhos: o consumidor continua funcionando se o produtor estiver fora do ar; não há latência de chamada remota; a origem recebe menos carga.
 - Custos: muitos dados em trânsito e muitas cópias; o consumidor fica mais complexo porque mantém estado; surgem vários sistemas de registro aparentes, com risco de divergência; contrato e versionamento ficam mais pesados; dados pessoais se espalham.
 - Exigências: ordem ou controle de versão para não sobrescrever dado novo com evento antigo; estratégia para criar a cópia inicial (carga completa e depois eventos); a cópia é de leitura, e o dono do dado continua sendo o produtor ([11 — dados em arquiteturas de serviços](../11-dados-em-arquiteturas-de-servicos.md)).
@@ -26,6 +28,7 @@ relacionados: [arquitetura-e-estilos/11-dados-em-arquiteturas-de-servicos, arqui
 **4. Eventos como fonte de verdade.** O registro de eventos é o armazenamento primário e o estado atual é derivado dele (reprodução, instantâneos). Fica fora do escopo deste tópico: [16 — event sourcing](../16-event-sourcing/INDICE.md). Separar leitura e escrita em modelos distintos, costumeiramente alimentado por eventos, é [15 — CQRS](../15-cqrs.md). O que importa aqui: event sourcing e CQRS são decisões independentes entre si e independentes de usar mensageria entre serviços; usar eventos para integrar serviços **não** exige armazenar estado como eventos.
 
 **Eventos enxutos versus completos.** Dois extremos de conteúdo:
+
 - *Enxuto*: só identificadores (e talvez o instante em que a informação era válida). O consumidor busca o resto junto ao dono do dado.
 - *Completo*: carrega todos os atributos de que os consumidores precisam.
 
@@ -75,6 +78,7 @@ A escolha é de tradeoff, não de preferência estética, e pode variar por cons
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Cada evento tem o padrão de uso declarado (notificação, transferência de estado, evento resumo).
 - [ ] Para cada consumidor está definido por que precisa dos dados e se tolera consultar o produtor.
 - [ ] Eventos com dados trazem versão ou instante e há plano de carga inicial da cópia.
@@ -82,6 +86,7 @@ A escolha é de tradeoff, não de preferência estética, e pode variar por cons
 - [ ] O dono de cada dado replicado está explícito.
 
 **Ao revisar**
+
 - [ ] Nenhum consumidor consulta o produtor a cada evento recebido.
 - [ ] Nenhum consumidor reconstrói o total ou o estado somando eventos granulares de outro contexto.
 - [ ] Nenhum evento externo reexpõe estruturas internas do modelo.
@@ -127,18 +132,22 @@ PedidoConfirmado.v2 {
 ## Referências
 
 **Livros**
+
 - Cesar de la Torre e outros, *.NET Microservices: Architecture for Containerized .NET Applications* (livro eletrônico gratuito da editora), capítulo sobre eventos de domínio — https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/domain-events-design-implementation — embasa: eventos de integração propagam transações já persistidas; consistência eventual entre agregados.
 - Gregor Hohpe, Bobby Woolf, *Enterprise Integration Patterns*, padrão Event Message — https://www.enterpriseintegrationpatterns.com/patterns/messaging/EventMessage.html (site de padrões do próprio livro) — embasa: conteúdo de evento é secundário e muitos eventos são vazios; evento versus documento.
 - Mark Richards, Neal Ford, *Fundamentals of Software Architecture*, capítulo sobre o estilo orientado a eventos (não aberto: citado por conhecimento consolidado) — embasa: eventos como unidade de reação assíncrona; confirmado pelo guia de arquitetura listado abaixo.
 
 **Artigos/papers**
+
 - Patrick Eugster, Pascal Felber, Rachid Guerraoui, Anne-Marie Kermarrec, *The Many Faces of Publish/Subscribe*, ACM Computing Surveys, 2003 — https://www.cs.princeton.edu/courses/archive/spr17/cos598D/PublishSubscribe03.pdf — embasa: interação orientada a eventos como desacoplamento entre produtores e consumidores.
 
 **Blogs**
+
 - Martin Fowler, *What do you mean by "Event-Driven"?* — https://martinfowler.com/articles/201701-event-driven.html — embasa: os quatro padrões (notificação, transferência de estado, event sourcing, CQRS), seus tradeoffs e a confusão entre eles.
 - Particular Software, *Putting your events on a diet* — https://particular.net/blog/putting-your-events-on-a-diet — embasa: posição de eventos enxutos, acoplamento de eventos inflados e dados entregues antes por comandos (posição minoritária registrada).
 - Oskar Dudycz, *Internal and external events, or how to design event-driven API* — https://event-driven.io/en/internal_external_events/ — embasa: evento resumo, eventos externos enriquecidos, perguntas para dimensionar o contrato.
 - Derek Comartin, *Should you publish Domain Events or Integration Events?* — https://codeopinion.com/should-you-publish-domain-events-or-integration-events/ — embasa: propagação de dados (eventos grandes) versus notificação como propósitos do evento.
 
 **Sites/guias de referência**
+
 - Microsoft Azure Architecture Center, *Event-driven architecture style* — https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/event-driven — embasa: duas formas de estruturar a carga (todos os atributos ou só chaves) e seus tradeoffs de consistência, banda, acoplamento e versionamento.

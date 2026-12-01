@@ -76,6 +76,7 @@ relacionados: [escalabilidade-e-performance/05-profiling/01-escolha-do-perfil-e-
 ## Checklist
 
 **Ao planejar**
+
 - [ ] A técnica (amostragem, instrumentação, híbrida) está justificada pela pergunta.
 - [ ] A frequência não é múltipla de periodicidades do sistema e o custo foi estimado em coleta curta.
 - [ ] O build preserva ponteiro de quadro, ou há plano de desenrolamento alternativo.
@@ -83,6 +84,7 @@ relacionados: [escalabilidade-e-performance/05-profiling/01-escolha-do-perfil-e-
 - [ ] O runtime gerenciado tem amostrador sem ponto seguro configurado.
 
 **Ao revisar**
+
 - [ ] O perfil não tem quadros desconhecidos nas posições relevantes nem torres cortadas.
 - [ ] O trecho apontado não depende só de uma linha atribuída ao primeiro ponto com metadados.
 - [ ] Houve repetição e os primeiros itens são estáveis; foi checada a divergência entre ferramentas.
@@ -125,18 +127,22 @@ funcao perfil_confiavel(c, perdidas, total):
 ## Referências
 
 **Livros**
+
 - Brendan Gregg, *BPF Performance Tools: Linux System and Application Observability*, caps. 6 (CPUs), 12 (Languages) e 18 (Tips and Tricks) — https://www.brendangregg.com/bpf-performance-tools-book.html — embasa: existência de cobertura de amostragem, de execução compilada, JIT e interpretada, e de problemas de pilhas e símbolos em produção (página oficial e sumário lidos). Amostra oficial do *Systems Performance*, 2ª ed. (sumário detalhado, prefácio e capítulo 3): https://ptgmedia.pearsoncmg.com/images/9780136820154/samplepages/9780136820154_Sample.pdf — embasa: o prefácio informa que o perf é incluído nos capítulos pela amostragem e pela análise de contadores de hardware, e o sumário lista seções de CPU Profiling e Frequency Sampling.
 
 **Artigos/papers**
+
 - Humphrey Burchell, Octave Larose, Sophie Kaleba, Stefan Marr, *Don't Trust Your Profiler* (MPLR 2023) — https://stefan-marr.de/downloads/mplr23-burchell-et-al-dont-trust-your-profiler.pdf — embasa: efeito do observador, viés de ponto seguro e seu alívio parcial, discordância entre profilers, variação de mais de 15 pontos, sobrecarga de 1% a 5,4% (pior caso 7,8%), sobrecarga negativa. O artigo de 2010 de Mytkowicz et al. (*Evaluating the Accuracy of Java Profilers*, PLDI 2010) é citado aqui apenas conforme relatado nesse estudo de 2023; o texto original não foi aberto.
 - Google-Wide Profiling (Ren et al., IEEE Micro, 2010) — https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/36575.pdf — embasa: dificuldade de simbolização, binários sem símbolos em produção, guarda de binários com símbolos por identificador, código gerado em tempo de execução, resolução fora das máquinas.
 
 **Blogs**
+
 - Jean-Philippe Bempel, *It's All Relative* — https://jpbempel.github.io/2022/06/22/debug-non-safepoints.html — embasa: viés residual da última linha, metadados fora dos pontos seguros, inlining atribuído ao chamador, efeito dos laços sem ponto seguro.
 - Brendan Gregg, *The Return of the Frame Pointers* — https://www.brendangregg.com/blog/2024-03-17/the-return-of-the-frame-pointers.html — embasa: custo do ponteiro de quadro (menos de 1% em geral, até 10% em casos), alternativas e suas limitações.
 - Brendan Gregg, *CPU Flame Graphs* — https://www.brendangregg.com/FlameGraphs/cpuflamegraphs.html — embasa: frequência ímpar, quadros ausentes sem ponteiro de quadro, símbolos de código gerado, pilhas quebradas.
 - Stefan Marr, *Don't (blindly) trust your profiler* — https://stefan-marr.de/2023/09/dont-blindly-trust-your-profiler/ — embasa: resultado de 30 execuções, diferenças de mais de 15 pontos percentuais entre execuções e discordância entre as seis ferramentas.
 
 **Sites/guias de referência**
+
 - Brendan Gregg, *Linux perf Examples* — https://www.brendangregg.com/perf.html — embasa: frequência 99 Hz, métodos de desenrolamento e seus limites, custo de gravar amostras brutas, deslize em amostragem por evento, comparação de custo com interceptação de chamadas.
 - Manual do gprof (GNU binutils), *Implementation of Profiling* — https://sourceware.org/binutils/docs/gprof/Implementation.html — embasa: técnica híbrida (contagem de arestas instrumentada e amostragem do contador de programa), tempo medido só durante a execução.

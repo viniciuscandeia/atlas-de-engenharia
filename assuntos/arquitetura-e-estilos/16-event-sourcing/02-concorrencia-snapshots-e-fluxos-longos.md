@@ -16,6 +16,7 @@ relacionados: [arquitetura-e-estilos/16-event-sourcing/01-eventos-fluxos-e-reidr
 **Valores especiais de expectativa.** Além de "versão N": "o fluxo não deve existir" (cria-se a instância, com unicidade garantida pelo identificador do fluxo), "o fluxo deve existir" e "qualquer versão" (sem verificação). O primeiro é a forma de impor unicidade (por exemplo, um único turno aberto por posto); o último desliga a proteção e só serve para eventos sem invariante.
 
 **Dois tipos de conflito, dois tratamentos.**
+
 - *Conflito técnico de tentativa*: dois comandos disputaram o mesmo fluxo. Tratamento automático: recarregar, redecidir, repetir poucas vezes.
 - *Conflito de edição com base em dado visto pelo usuário*: a tela mostrou uma versão e, ao enviar o comando, o fluxo já avançou. Tratamento: a leitura devolve a versão do fluxo junto com os dados, o comando a carrega de volta, e a divergência é devolvida ao usuário, que decide. Repetir sozinho aqui aplicaria a ação do usuário sobre um estado que ele não viu.
 
@@ -26,11 +27,13 @@ relacionados: [arquitetura-e-estilos/16-event-sourcing/01-eventos-fluxos-e-reidr
 **Snapshot.** Cópia serializada do estado do agregado em uma versão do fluxo. Para reidratar, carrega-se o snapshot mais recente e dobram-se só os eventos posteriores. É uma otimização de leitura: o fluxo de eventos continua sendo a fonte de verdade, e todo snapshot pode ser descartado e regerado. Tem custo: ocupa armazenamento, atrasa a escrita se gerado no mesmo momento do anexar, fica obsoleto quando a função `evolve` ou a forma do estado muda, e precisa ser consistente com os eventos.
 
 **Alternativas ao snapshot.**
+
 - *Medir antes*: armazéns de eventos carregam dezenas e até centenas de eventos de um fluxo em tempo desprezível; o problema costuma ser hipotético.
 - *Cache em memória do agregado*: manter a instância carregada e, a cada comando, ler só os eventos novos (versão maior que a em memória). Só a primeira carga após reinício lê tudo.
 - *Fluxos curtos por ciclo de vida*: a alternativa estrutural, descrita abaixo.
 
 **Fluxos de vida longa e fechamento de período.** Fluxos longos custam mais do que a leitura: mantêm vivos esquemas antigos de evento, exigem manter snapshots, aumentam a chance de conflito (um agregado que acumula histórico tende a acumular responsabilidade) e tornam o conjunto difícil de entender. A modelagem temporal procura os ciclos naturais do domínio (turno de caixa, dia de operação de uma clínica, mês ou ano contábil, pregão) e limita o fluxo ao período ativo.
+
 - *Fechamento*: um evento de fechamento carrega o resumo de que o próximo período precisa (saldo final, divergências declaradas), não o histórico inteiro. O próximo período abre com um evento de abertura que contém esse resumo. O evento de fechamento é um fato do negócio (resultado de uma operação verificada), não uma cópia técnica de estado como o snapshot.
 - *Fluxo corrente único* (o mesmo identificador, sempre o período atual): operação simples, correções em períodos fechados mais difíceis.
 - *Fluxo por período* (identificador inclui o número do período): períodos fechados ficam imutáveis e endereçáveis; exige orquestração para que só um período esteja ativo.
@@ -75,6 +78,7 @@ relacionados: [arquitetura-e-estilos/16-event-sourcing/01-eventos-fluxos-e-reidr
 ## Checklist
 
 **Ao planejar**
+
 - [ ] O armazém oferece anexar condicional por versão esperada (ou há chave única `(fluxo_id, versao)`).
 - [ ] Cada comando define o que fazer em conflito: repetir, devolver ao usuário ou reconciliar.
 - [ ] A leitura para telas devolve a versão do fluxo.
@@ -84,6 +88,7 @@ relacionados: [arquitetura-e-estilos/16-event-sourcing/01-eventos-fluxos-e-reidr
 - [ ] Política de arquivamento de períodos fechados e de correção em período fechado definida.
 
 **Ao revisar**
+
 - [ ] Nenhum anexar usa "qualquer versão" em fluxo com invariante.
 - [ ] O laço de repetição tem limite de tentativas e recarrega o estado a cada tentativa.
 - [ ] Snapshots trazem versão do fluxo e versão do esquema do estado, e são regeráveis.
@@ -137,13 +142,16 @@ decide(AbrirTurno{posto_id}, estado):                 // fluxo "Turno-{posto}-{n
 ## Referências
 
 **Livros**
+
 - Betts et al. (Microsoft patterns & practices), *Exploring CQRS and Event Sourcing*, Reference 4 "A CQRS and ES Deep Dive" — https://learn.microsoft.com/en-us/previous-versions/msp-n-p/jj591577(v=pandp.10) — embasa: versão do agregado e modos otimista e pessimista, número de versão no modelo de leitura e no comando, fila por instância de agregado, snapshots só úteis com muitos eventos, cache em memória como alternativa.
 - Betts et al., *Exploring CQRS and Event Sourcing*, Reference 3 "Introducing Event Sourcing" — https://learn.microsoft.com/en-us/previous-versions/msp-n-p/jj591559(v=pandp.10) — embasa: snapshot como opção que se mede (ex.: a cada 100 eventos), cache em memória como alternativa, chave de evento por identificador de agregado e ordem.
 
 **Artigos/papers**
+
 - Greg Young, *Events as a Storage Mechanism* (atribuição segundo o livro acima) — https://cqrs.wordpress.com/documents/events-as-storage-mechanism/ — embasa: snapshot como cópia do estado em um instante, snapshots assíncronos, o fluxo permanece a verdade.
 
 **Blogs**
+
 - Oskar Dudycz, *Optimistic concurrency for pessimistic times* — https://event-driven.io/en/optimistic_concurrency_for_pessimistic_times/ — embasa: versão esperada na escrita, rejeição em conflito, premissa de conflito raro, versão não numérica possível.
 - Oskar Dudycz, *How to do snapshots in Marten* — https://event-driven.io/en/how_to_do_snapshots_in_marten/ — embasa: snapshot como otimização e não padrão, custo na escrita, alternativas (fluxo curto, fechamento de período).
 - Kurrent, *How to model event sourced systems efficiently* — https://kurrentdb.kurrent.io/blog/how-to-model-event-sourced-systems-efficiently/ — embasa: problemas de fluxos longos, modelagem temporal, fechamento de período, resumo de passagem, fluxo único versus por período, unicidade por "fluxo não deve existir", arquivamento.
@@ -151,4 +159,5 @@ decide(AbrirTurno{posto_id}, estado):                 // fluxo "Turno-{posto}-{n
 - Jérémie Chassaing, *Functional Event Sourcing Decider* — https://thinkbeforecoding.com/post/2021/12/17/functional-event-sourcing-decider — embasa: ciclo carregar, decidir, anexar com versão esperada, repetição após conflito, snapshot indexado pela implementação de `evolve`.
 
 **Sites/guias de referência**
+
 - Microsoft Azure Architecture Center, *Event Sourcing pattern* — https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing — embasa: concorrência otimista (rejeita, recarrega, reavalia, repete), snapshots como otimização regenerável, conflito entre fluxos tratado por reconciliação, idempotência.

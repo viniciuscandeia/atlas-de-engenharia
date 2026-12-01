@@ -63,6 +63,7 @@ relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-co
 ## Checklist
 
 **Ao planejar**
+
 - [ ] O objetivo está dito em termos de estrutura ("a regra de preço fica em um só lugar") e não de funcionalidade.
 - [ ] Há verificador automático rápido cobrindo o trecho; se não há, o plano começa por criá-lo.
 - [ ] A sequência de passos está escrita e cada passo termina em estado verde.
@@ -70,6 +71,7 @@ relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-co
 - [ ] A alteração de comportamento que motivou a refatoração (se houver) está planejada para depois, em mudança separada.
 
 **Ao revisar**
+
 - [ ] Nenhum teste existente foi alterado, exceto por renomeação mecânica; se foi, a razão está explicada.
 - [ ] A mudança não mistura correção de defeito, funcionalidade ou otimização.
 - [ ] Cada commit (ou passo) deixa o sistema verde.
@@ -120,18 +122,22 @@ Em nenhum momento um teste existente foi editado; o comportamento visível da ro
 ## Referências
 
 **Livros**
+
 - Martin Fowler, *Refactoring: Improving the Design of Existing Code*, 2ª ed. (2018), cap. 1 e 2 — https://martinfowler.com/books/refactoring.html — embasa: escopo do livro (motivação, mecânica e exemplo por refatoração; passos pequenos). Página oficial aberta; o texto do capítulo 2 não foi aberto: citado por conhecimento consolidado (definição, dois chapéus), confirmado pelas fontes abertas abaixo.
 - Joshua Kerievsky, *Refactoring to Patterns*, cap. 2 "Refactoring" (capítulo de amostra da editora) — https://ptgmedia.pearsoncmg.com/images/0321213351/samplechapter/kerievsky_ch02.pdf — embasa: definição, passos pequenos e "barra verde como giroscópio", refatoração composta, refatoração guiada por teste.
 
 **Artigos/papers**
+
 - Tom Mens, Tom Tourwé, "A Survey of Software Refactoring", IEEE Transactions on Software Engineering, 30(2), 2004 — https://www.eecs.yorku.ca/course_archive/2007-08/F/6431/Mens.pdf — embasa: origem do termo, refatoração primitiva e composta, preservação de comportamento (pré-condições, noções fracas, indecidibilidade).
 - Joshua Kerievsky, "Stop Over-Engineering!", Software Development, abr. 2002 — https://www.industriallogic.com/papers/StopOverEngineering.pdf — embasa: definição de refatoração como transformação que preserva comportamento e uso contínuo.
 
 **Blogs**
+
 - Martin Fowler, "Refactoring Malapropism" — https://martinfowler.com/bliki/RefactoringMalapropism.html — embasa: uso estrito do termo; sistema quebrado por mais que alguns minutos indica que não é refatoração.
 - Martin Fowler, "Definition of Refactoring" — https://martinfowler.com/bliki/DefinitionOfRefactoring.html — embasa: definições nominal e verbal.
 - Martin Fowler, "Preparatory refactoring example" — https://martinfowler.com/articles/preparatory-refactoring-example.html — embasa: dois chapéus; refatorar com testes verdes antes de acrescentar o comportamento.
 
 **Sites/guias de referência**
+
 - refactoring.com — https://refactoring.com/ — embasa: definição, "série de pequenas transformações que preservam comportamento", benefícios.
 - refactoring.guru, "How to refactor" — https://refactoring.guru/refactoring/how-to — embasa: critérios de refatoração bem feita (código mais limpo, sem funcionalidade nova, testes existentes passam; teste de baixo nível demais deve ser reescrito).

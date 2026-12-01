@@ -12,6 +12,7 @@ relacionados: [escalabilidade-e-performance/15-fundamentos-e-camadas-de-cache, e
 **Problema.** Um cache tem capacidade finita e o universo de chaves não. Quando cheio, cada inserção exige decidir quem sai (política de substituição ou evicção) e, em políticas modernas, se o recém-chegado merece entrar (política de admissão). A qualidade dessas duas decisões, mais o tamanho total, determina a taxa de acerto. Todo o resto (latência média, carga no backend, custo) deriva dela.
 
 **Vocabulário mínimo.**
+
 - **Taxa de acerto** (*hit ratio*) = acertos / acessos. **Taxa de erro** = 1 − acerto. A carga no backend é proporcional à taxa de **erro**, não à de acerto: subir de 95% para 97,5% de acerto corta pela metade o tráfego ao backend.
 - **Taxa de acerto por bytes** (*byte hit ratio*): fração dos bytes servidos pelo cache. Difere da taxa por objetos quando os itens têm tamanhos diferentes.
 - **Evicção**: remoção forçada por falta de espaço. **Expiração**: remoção por fim de validade (TTL). **Invalidação**: remoção por mudança da fonte (ver [17](./17-invalidacao-e-consistencia-de-cache.md)). São mecanismos distintos, com contadores distintos; confundi-los impede o diagnóstico.
@@ -43,6 +44,7 @@ relacionados: [escalabilidade-e-performance/15-fundamentos-e-camadas-de-cache, e
 **Por que tanta política.** Nenhuma domina todas as cargas. As diferenças práticas dependem do padrão de acesso, do tamanho do cache em relação ao conjunto de trabalho e do custo por operação (concorrência no caminho de acerto, memória de metadados).
 
 **Padrões de acesso e o que quebram.**
+
 - *Enviesado estável* (poucos itens muito quentes, cauda longa): frequência vence recência; LFU com envelhecimento e admissão por frequência ganham.
 - *Recência e rajadas* (itens novos recebem vários acessos curtos e esfriam): LRU e janela de recência ganham; filtro de frequência puro rejeita o item novo antes que ele acumule contagem.
 - *Varredura* (leitura sequencial única de muitos itens): enche o cache de itens de acesso único e expulsa o conjunto quente em LRU. SLRU, 2Q, ARC, S3-FIFO e admissão por frequência limitam o dano.
@@ -53,6 +55,7 @@ relacionados: [escalabilidade-e-performance/15-fundamentos-e-camadas-de-cache, e
 **Admissão × evicção.** Em política só de evicção, todo erro de leitura insere o item novo, o que obriga remover alguém. Se o item novo for de acesso único, o cache troca um item possivelmente valioso por um inútil. Com admissão, o candidato só entra se sua frequência histórica estimada superar a da vítima. Em cargas enviesadas, esse filtro costuma render mais taxa de acerto do que trocar LRU por outra política de evicção.
 
 **Filtro de frequência compacto (TinyLFU).**
+
 - Estima a frequência de acesso de uma grande amostra recente de chaves com sketch de contagem (vários contadores pequenos indexados por hash). A frequência é estimada para chaves que já saíram, sem guardá-las.
 - **Frescor**: a cada W incrementos (W = tamanho da amostra), divide todos os contadores por 2 (*reset*). Esquece o passado em custo amortizado constante e aumenta a acurácia dos itens frequentes.
 - **Contadores pequenos**: para cache de capacidade C, só interessa saber se o candidato é mais popular que a vítima; basta limitar o contador a W/C. Com W/C = 8, 3 bits por contador bastam.
@@ -64,12 +67,14 @@ relacionados: [escalabilidade-e-performance/15-fundamentos-e-camadas-de-cache, e
 **Evicção por amostragem.** Manter uma lista LRU exata custa dois ponteiros por item e um lock global. Alternativa: ao precisar de espaço, sortear N itens, calcular a "idade" ou a frequência de cada um e remover o pior da amostra; manter um pequeno *pool* de melhores candidatos entre rodadas melhora o resultado. Amostras pequenas (da ordem de 5) já dão aproximação útil; amostras maiores (da ordem de 10) aproximam LRU exato ao custo de CPU. Em acesso enviesado por lei de potência a diferença para LRU exato é mínima. Frequência pode ser aproximada com contador probabilístico de poucos bits (contador de Morris) com decaimento periódico, para o conjunto quente poder mudar.
 
 **Evicção × expiração.**
+
 - Expiração remove por tempo, evicção por falta de espaço. TTL bem escolhido faz muitas chaves expirarem antes de pressionar a memória; TTL curto demais derruba a taxa de acerto sem que a política seja culpada.
 - Item expirado ainda ocupa espaço até ser reclamado. Estratégias: remoção preguiçosa no acesso, varredura periódica, roda de temporizadores hierárquica. Sem reclamação ativa, o cache enche de mortos e evicta vivos.
 - Atribuir TTL a cada item custa memória de metadados. Políticas que só consideram itens com TTL misturam cache e dados persistentes na mesma instância; separar as instâncias é preferível.
 - Diagnóstico: evicções altas e acertos baixos sugerem política ou tamanho errado; evicções baixas e expirações altas sugerem TTL curto demais.
 
 **Dimensionamento.**
+
 - A taxa de acerto cresce com a capacidade com retornos decrescentes em cargas enviesadas, mas a curva pode ter **joelhos e degraus**: dobrar o cache pode mudar pouco ou muito. Heurísticas (por exemplo "10% do banco") não capturam o perfil de localidade temporal.
 - Para política LRU, a MRC sai de um histograma de distâncias de reuso: para cada acesso, calcular a profundidade do item na pilha de recência, contar no histograma e levá-lo ao topo. A taxa de erro para capacidade C é a fração de acessos com distância ≥ C. O algoritmo clássico custa O(N·M) em tempo e O(M) em espaço (N acessos, M itens distintos) e desce a O(N log M) com árvore balanceada; ainda é pesado para produção.
 - **Amostragem espacial**: escolher por hash determinístico uma fração R das chaves (por exemplo 0,1%), calcular a MRC só sobre elas e reescalar as distâncias por 1/R. Com R pequeno, o erro médio absoluto relatado fica abaixo de 0,02 na taxa de erro, com memória até quatro ordens de grandeza menor. Vale para LRU; políticas mais complexas podem ser simuladas com um cache em escala reduzida (capacidade × R) sobre o mesmo fluxo amostrado.
@@ -77,6 +82,7 @@ relacionados: [escalabilidade-e-performance/15-fundamentos-e-camadas-de-cache, e
 - Regra de campo: se um subconjunto quente cabe no cache e responde por 75% dos acessos, espere taxa de acerto perto de 75%; resultado bem abaixo indica política errada, TTL curto ou subdimensionamento.
 
 **Cache pequeno demais.**
+
 - Itens saem antes de serem reusados: o cache vira filtro ineficaz que paga o custo de escrever e remover sem ganhar acertos.
 - Em laço ou varredura maior que o cache, LRU e FIFO caem para perto de zero de acerto (*thrashing*), com taxa de evicção quase igual à taxa de inserção.
 - Política com admissão por frequência pode rejeitar itens que só aparecem duas vezes perto um do outro; política com fila de entrada pequena (S3-FIFO, 2Q, LIRS) falha no segundo acesso se ele chegar depois que o objeto saiu da fila, e isso importa sobretudo com cache muito pequeno (milhares de objetos).
@@ -84,6 +90,7 @@ relacionados: [escalabilidade-e-performance/15-fundamentos-e-camadas-de-cache, e
 - Monotonicidade não é garantida: LRU tem propriedade de pilha (mais capacidade nunca reduz acertos), mas FIFO e algumas outras políticas podem ter taxa de acerto que cai quando a capacidade sobe (anomalia de Bélády). Em simulações com acesso aleatório e distribuição enviesada o fenômeno é raro (menos de 0,2% dos casos) e pequeno, mas explica MRCs não monotônicas e impede extrapolar de dois pontos.
 
 **Itens de tamanhos muito diferentes.**
+
 - Limite por **contagem** de itens trata um objeto de 100 bytes e um de 10 MB como iguais: a memória real oscila e estoura. Limite por **custo** (peso por item, tipicamente bytes) é o limite correto quando os tamanhos variam.
 - O peso é calculado na criação ou atualização do item e é estático depois; precisa refletir memória real, não só o *payload* (ver estimativa abaixo).
 - Para admitir um item grande, a política precisa remover muitos pequenos; um item grande que não será reusado pode apagar centenas de itens úteis. A taxa de acerto por objetos e a por bytes divergem: otimizar uma não otimiza a outra. Definir qual métrica importa (custo de erro por objeto ou por byte).
@@ -92,6 +99,7 @@ relacionados: [escalabilidade-e-performance/15-fundamentos-e-camadas-de-cache, e
 
 **Estimativa de memória por item.**
 `memória_item = chave + valor_serializado + cabeçalho_do_item + metadados_da_política + arredondamento_do_alocador + estrutura_do_índice`
+
 - Cabeçalho do item: dezenas de bytes (ponteiros, tempos, contadores, versão); acrescente o custo por TTL e por contador de frequência.
 - Índice (tabela hash) e buffers por conexão somam alguns por cento acima do limite configurado.
 - Sketch de frequência: cerca de 8 bytes por entrada; listas fantasma: só chaves, de 1× a 2× a capacidade de entradas conforme a política.
@@ -100,6 +108,7 @@ relacionados: [escalabilidade-e-performance/15-fundamentos-e-camadas-de-cache, e
 - **Medir, não calcular**: encher o cache com amostra real de itens e comparar memória do processo com a soma dos *payloads*. A razão (fator de sobrecarga) entra na fórmula de dimensionamento.
 
 **Cache local e coletor de lixo.**
+
 - Entradas de longa vida em cache em processo migram para as gerações antigas do coletor; o tempo de pausa e o custo de marcação crescem com o conjunto vivo. Um cache grande em memória gerenciada tensiona a folga do processo.
 - Cada evicção, atualização e embrulho de entrada gera lixo de vida curta; estruturas de buffer de tamanho fixo e anéis reduzem esse lixo.
 - Referências fracas ou brandas ao coletor como mecanismo de evicção têm custo de desempenho e comparam por identidade; limite explícito por contagem ou peso é preferível.
@@ -109,6 +118,7 @@ relacionados: [escalabilidade-e-performance/15-fundamentos-e-camadas-de-cache, e
 **Fora deste tópico.** Buffer pool e cache de páginas de banco: ver [../banco-de-dados/INDICE.md](../banco-de-dados/INDICE.md). Topologia e particionamento de cache distribuído: [20](./20-cache-distribuido.md). Custo financeiro de memória: [../custo-e-eficiencia/](../custo-e-eficiencia/). Gerência de memória do processo em geral: [08](./08-eficiencia-de-processamento-e-memoria.md).
 
 ## Regras
+
 1. **DEVE** limitar o cache por custo (bytes estimados) quando os tamanhos dos itens variam mais que uma ordem de grandeza, e por contagem só quando são homogêneos. Porque: limite por contagem permite que poucos itens grandes consumam a memória e estourem o processo.
 2. **DEVE** estimar a memória real por item (chave, valor, cabeçalho, metadados da política, arredondamento) medindo com amostra real. Porque: a soma de *payloads* subestima o uso de forma sistemática, e o limite configurado vira ficção.
 3. **DEVE** deixar folga de memória além do limite do cache para índice, buffers de replicação ou persistência, picos de inserção e coletor de lixo. Porque: o limite em geral cobre só os dados, e inserções grandes ultrapassam o limite temporariamente.
@@ -131,6 +141,7 @@ relacionados: [escalabilidade-e-performance/15-fundamentos-e-camadas-de-cache, e
 20. **EVITAR** afinar parâmetros (tamanho de amostra, janela, decaimento) sem medir efeito sobre taxa de acerto e CPU. Porque: valores padrão foram validados em cargas amplas e mudanças cegas costumam piorar.
 
 ## Decisões
+
 | Se | Faça | Senão |
 |---|---|---|
 | Acesso enviesado estável (poucos itens quentes) e cache bem menor que o universo | Política com admissão por frequência e janela de recência (classe W-TinyLFU) | LRU com amostragem se não há implementação madura |
@@ -155,6 +166,7 @@ relacionados: [escalabilidade-e-performance/15-fundamentos-e-camadas-de-cache, e
 
 ## Checklist
 **Ao planejar**
+
 - [ ] Qual é a métrica de sucesso: taxa de acerto por objetos, por bytes ou carga residual no backend? Qual o alvo numérico?
 - [ ] Foi estimado o conjunto de trabalho (itens distintos reacessados por janela) e comparado com a capacidade planejada?
 - [ ] Existe traço real de acessos (chave, tamanho, tempo) ou estimativa de distribuição para construir a MRC?
@@ -168,6 +180,7 @@ relacionados: [escalabilidade-e-performance/15-fundamentos-e-camadas-de-cache, e
 - [ ] Há plano para redimensionar e trocar de política sem reiniciar?
 
 **Ao revisar**
+
 - [ ] Acertos, erros, evicções e expirações são métricas separadas, por classe de chave (e de tamanho)?
 - [ ] A taxa de acerto observada bate com a esperada pelo conjunto quente? Se não, a causa foi classificada (política, tamanho, TTL, varredura)?
 - [ ] Há medição de tempo de permanência dos itens evictados e de quantos eram recentes (evicção prematura)?
@@ -180,6 +193,7 @@ relacionados: [escalabilidade-e-performance/15-fundamentos-e-camadas-de-cache, e
 - [ ] Há tratamento para colisões maliciosas ou varreduras de rastreadores?
 
 ## Antipadrões
+
 | Sinal observável | Correção |
 |---|---|
 | Taxa de acerto cai a quase zero durante job em lote ou exportação | Isolar a varredura em cache próprio ou política resistente a varredura; não inserir leituras de varredura |
@@ -291,19 +305,23 @@ Leitura: evicção alta + acerto baixo + sombra 2× muito melhor → aumentar ca
 
 ## Referências
 **Livros**
+
 - Alex Petrov, *Database Internals*, cap. 5 (gerência de buffer e evicção de páginas: pinagem, LRU, CLOCK, LRU-K, 2Q) — https://www.databass.dev/ — embasa: a existência e o enquadramento de políticas de substituição de páginas em engines de armazenamento (a página aberta traz só descrição e sumário da obra; **(não aberto: citado por conhecimento consolidado)**, capítulo 5). As regras sobre CLOCK, SLRU, LFU e LRU foram confirmadas pela página de políticas de substituição e pelos artigos abertos abaixo.
 
 **Artigos/papers**
+
 - Nimrod Megiddo, Dharmendra S. Modha, *ARC: A Self-Tuning, Low Overhead Replacement Cache*, FAST 2003 — https://www.usenix.org/legacy/events/fast03/tech/full_papers/megiddo/megiddo.pdf — embasa: ARC (listas de recência e frequência com listas fantasma, diretório de 2× a capacidade, autoajuste sem parâmetros, resistência a varredura, complexidade constante contra LRU-2 e LRFU logarítmicos).
 - Gil Einziger, Roy Friedman, Ben Manes, *TinyLFU: A Highly Efficient Cache Admission Policy*, 2015/ACM TOS 2017 — https://arxiv.org/abs/1512.00727 e https://arxiv.org/pdf/1512.00727 — embasa: admissão por frequência, sketch, reset por divisão por 2 a cada W incrementos, teto de contador em W/C, porteiro (Bloom), janela de 1% e região principal segmentada em W-TinyLFU, fraqueza em rajadas esparsas.
 - Juncheng Yang, Yazhuo Zhang, Ziyue Qiu, Yao Yue, K. V. Rashmi, *FIFO Queues are All You Need for Cache Eviction*, SOSP 2023 — https://jasony.me/publication/sosp23-s3fifo.pdf e https://s3fifo.com/ — embasa: S3-FIFO (fila pequena ~10%, principal, fantasma, contador de 2 bits), fração de objetos de acesso único (26% no traço, 72% em janela de 10% dos objetos), comparação com 12 algoritmos em 6.594 traços, vazão 6× em 16 threads, carga adversarial (segundo acesso tardio), comparação com 2Q (fila de entrada de 25%), SLRU, LIRS e TinyLFU.
 - Carl A. Waldspurger, Nohhyun Park, Alexander Garthwaite, Irfan Ahmad, *Efficient MRC Construction with SHARDS*, FAST 2015 — https://www.usenix.org/conference/fast15/technical-sessions/presentation/waldspurger e https://waldspurger.org/carl/papers/shards-fast15.pdf — embasa: distância de reuso, algoritmo de Mattson (1970) e seu custo, MRC para dimensionamento, amostragem espacial por hash, erro e economia de memória, extensão a políticas não LRU por simulação em escala reduzida.
 
 **Blogs**
+
 - Marc Brooker, post sobre a anomalia de Bélády (23/06/2023) — https://brooker.co.za/blog/2023/06/23/belady.html — embasa: anomalia de Bélády (FIFO sim, LRU não, LFU e ARC possíveis), raridade em simulação (menos de 0,175%) e implicação para o projeto.
 - Marc Brooker, post sobre SIEVE (15/12/2023) — https://brooker.co.za/blog/2023/12/15/sieve.html — embasa: SIEVE como FIFO com bit de visita, varreduras e itens de acesso único, ausência de reordenação no acerto, variante com contador.
 
 **Sites/guias de referência**
+
 - Wiki do Caffeine, *Efficiency* — https://github.com/ben-manes/caffeine/wiki/Efficiency — embasa: comparação W-TinyLFU, ARC, LRU e LIRS em traços diversos, custo de memória (sketch ~8 bytes por entrada; ARC ~2× e LIRS ~3× o cache).
 - Wiki do Caffeine, *Design* — https://github.com/ben-manes/caffeine/wiki/Design — embasa: janela e região principal, ajuste da janela por hill climbing, mitigação de colisões maliciosas, filas de acesso e roda de temporizadores para expiração, buffers para reduzir lixo.
 - Wiki do Caffeine, *Eviction* — https://github.com/ben-manes/caffeine/wiki/Eviction — embasa: limite por contagem × por peso, peso estático, expiração não imediata, referências fracas e brandas e seu custo.

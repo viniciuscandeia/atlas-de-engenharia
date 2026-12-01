@@ -101,6 +101,7 @@ Resultado das simulações de contenção (clientes disputando um mesmo recurso)
 ## Checklist
 
 **Ao planejar**
+
 - [ ] A operação é idempotente ou terá chave de idempotência antes de ser retentada?
 - [ ] Lista de falhas retentáveis e não retentáveis definida e documentada por dependência.
 - [ ] Camada única de retentativa escolhida; as outras desativadas ou configuradas para falhar rápido.
@@ -112,6 +113,7 @@ Resultado das simulações de contenção (clientes disputando um mesmo recurso)
 - [ ] Temporizadores periódicos e tarefas agendadas têm jitter.
 
 **Ao revisar**
+
 - [ ] Nenhum laço de retentativa sem limite de tentativas e de tempo.
 - [ ] Nenhuma retentativa sem espera com jitter (exceto a única imediata justificada).
 - [ ] Nenhuma retentativa de erro de cliente, autenticação ou validação.
@@ -208,21 +210,25 @@ ao receber requisicao:
 ## Referências
 
 **Livros**
+
 - Beyer, Jones, Petoff, Murphy (orgs.), *Site Reliability Engineering*, cap. 21 "Handling Overload" — https://sre.google/sre-book/handling-overload/ — embasa: retentativa imediata em outra instância para sobrecarga local, orçamento de 3 tentativas por requisição e 10% por cliente (amplificação ~1,1x), sinal "overloaded; don't retry", histogramas de tentativas, retentativa só na camada imediatamente acima.
 - Beyer, Jones, Petoff, Murphy (orgs.), *Site Reliability Engineering*, cap. 22 "Addressing Cascading Failures" — https://sre.google/sre-book/addressing-cascading-failures/ — embasa: backoff exponencial randomizado sempre, limite de retentativas por requisição, orçamento por processo, amplificação entre camadas (64 chamadas), distinção retentável/não retentável, sinal de sobrecarga específico.
 - Michael T. Nygard, *Release It!* (2ª ed.), capítulos de padrões de estabilidade (Timeouts, Circuit Breaker, Fail Fast) — (não aberto: citado por conhecimento consolidado) — embasa: retentativa e timeout como parte de um conjunto de padrões de estabilidade; a regra de falhar rápido, confirmada pelas fontes abertas acima.
 - Roberto Vitillo, *Understanding Distributed Systems* (cap. sobre resiliência, retentativas e backoff) — (não aberto: citado por conhecimento consolidado) — embasa: backoff exponencial com jitter e retentativas por camada, confirmados pelas fontes abertas acima.
 
 **Artigos/papers**
+
 - Dean, Barroso, "The Tail at Scale", CACM 2013 — https://research.google/pubs/the-tail-at-scale/ — embasa: tolerância à latência de cauda reaproveitando recursos de tolerância a falhas (apenas o resumo foi aberto; requisição de reserva é citada como variante limitada, sem detalhe extraído da fonte).
 - Bronson et al., "Metastable Failures in Distributed Systems", HotOS 2021 — https://sigops.org/s/conferences/hotos/2021/papers/hotos21-s11-bronson.pdf — embasa: o PDF abriu mas o texto não foi extraído; a síntese (retentativa como efeito sustentador de falha metaestável) vem de resultados de busca (https://usenix.org/node/281493 e https://brooker.co.za/blog/2021/05/24/metastable/) e deve ser conferida no original.
 
 **Blogs**
+
 - Marc Brooker, "Fixing retries with token buckets and circuit breakers" — https://brooker.co.za/blog/2022/02/28/retries.html — embasa: amplificação (1+N), balde de fichas (0,1 por sucesso, 1 por retentativa), breaker só de retentativas e sua modalidade, limites com muitos clientes.
 - Marc Brooker, "Will it help? Backoff, jitter, and retry policy" (blog, 2022-08-11) — https://brooker.co.za/blog/2022/08/11/backoff.html — embasa: backoff ajuda em picos curtos, não reduz carga sustentada com muitos clientes independentes; uso combinado de backoff, jitter e política de retentativa.
 - Marc Brooker, "Timeouts, retries, and backoff with jitter" (Amazon Builders' Library) — https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter — embasa: retentativa egoísta, camada única (3^5 = 243x), classificação 4xx/5xx, idempotência por token, teto e limite de tentativas, jitter também em temporizadores, jitter determinístico por instância, preferência por limites locais em vez de circuit breaker.
 - Fórmulas de jitter total, igual e descorrelacionado — https://gist.github.com/bric3/2e6616c851614d2bd0fda330d24a6117 — embasa: as três fórmulas (derivadas do artigo "Exponential Backoff And Jitter", da AWS Architecture Blog, cuja página não pôde ser lida; a comparação de trabalho total e tempo de conclusão da seção Conceitos vem de conhecimento consolidado desse artigo e do blog de Brooker em https://brooker.co.za/blog/2015/03/21/backoff.html, que cita a ideia de que o acaso quebra a sincronização).
 
 **Sites/guias de referência**
+
 - Azure Architecture Center, "Retry pattern" — https://learn.microsoft.com/en-us/azure/architecture/patterns/retry — embasa: estratégias cancelar/imediata/com espera, impacto em desempenho (interativo vs lote), idempotência, retentativa só onde há contexto completo, logs informativos para falhas intermediárias, quando não usar.
 - Azure Architecture Center, "Retry Storm antipattern" — https://learn.microsoft.com/en-us/azure/architecture/antipatterns/retry-storm/ — embasa: thundering herd, limitar tentativas e duração, backoff, respeitar indicação de espera, não retentar erro de requisição inválida, sinalização do servidor, detecção.

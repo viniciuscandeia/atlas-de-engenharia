@@ -127,6 +127,7 @@ Classificação de atributos comuns:
 ## Checklist
 
 **Ao planejar**
+
 - [ ] O modelo de qualidade do projeto está escolhido e registrado.
 - [ ] Há tabela de mapeamento entre o modelo local e o exigido por contrato ou norma.
 - [ ] Cada atributo candidato está classificado (execução ou evolução; explícito ou implícito; alcance).
@@ -134,6 +135,7 @@ Classificação de atributos comuns:
 - [ ] Os implícitos mais comuns (segurança, privacidade, disponibilidade, operabilidade, implantabilidade, custo) foram perguntados.
 
 **Ao revisar**
+
 - [ ] Nenhum atributo aparece sem definição operacional ou sem cenário associado.
 - [ ] Atributos com o mesmo significado têm um nome canônico único.
 - [ ] Atributos de adequação funcional não foram misturados aos drivers arquiteturais.
@@ -176,18 +178,22 @@ classificação:
 ## Referências
 
 **Livros**
+
 - Len Bass, Paul Clements, Rick Kazman, *Software Architecture in Practice*, 4ª ed., sumário (parte II, capítulos 3 a 14, incluindo "Working with Other Quality Attributes") — https://www.pearson.com/en-us/subject-catalog/p/software-architecture-in-practice/P200000000111/9780137468218 — embasa: lista de atributos tratados como capítulo (disponibilidade, implantabilidade, eficiência energética, integrabilidade, modificabilidade, desempenho, proteção, segurança, testabilidade, usabilidade) e a existência de método para atributos adicionais.
 - Mark Richards, Neal Ford, *Fundamentals of Software Architecture*, prévia da editora com sumário (capítulos 4 e 5) — https://api.pageplace.de/preview/DT0400.9781492043423_A49444423/preview-9781492043423_A49444423.pdf — embasa: características arquiteturais como "-ilidades", critério de sucesso ortogonal à funcionalidade, organização operacional/estrutural/transversal. As listas completas de cada grupo vêm das notas de leitura abaixo.
 - Bass, Clements, Kazman, *Software Architecture in Practice*, capítulo 4 (material de aula oficial do SEI) — https://people.computing.clemson.edu/~johnmc/courses/cpsc881/Chap04.pdf — embasa: quatro classes de qualidades, funcionalidade quase ortogonal à estrutura, "a arquitetura permite, não garante".
 
 **Artigos/papers**
+
 - Mario Barbacci, *Software Quality Attributes and Architecture Tradeoffs*, material do SEI (2003) — https://ewh.ieee.org/r2/southern_nj/BarbacciOct03.pdf — embasa: listas equivalentes de atributos (IEEE 1061, ISO 9126), comunidades com vocabulários próprios, valores de atributo não absolutos, definição de qualidade.
 
 **Blogs**
+
 - Notas de leitura sobre Richards e Ford, capítulos 4 e 5 — https://github.com/pkardas/notes/blob/master/books/fundamentals-of-architecture.md — embasa: listas de características operacionais, estruturais e transversais da 1ª edição.
 - Wiki de arquitetura de software, "Architecture Characteristics" — https://synchronium.github.io/software-architecture-wiki/concepts/architecture-characteristics.html — embasa: três critérios para uma qualidade virar característica arquitetural.
 
 **Sites/guias de referência**
+
 - ISO/IEC 25010, iso25000.com — https://iso25000.com/index.php/en/iso-25000-standards/iso-25010 (e `?start=1`, `?start=2`, `?start=3`) — embasa: características e subcaracterísticas de adequação funcional, desempenho, compatibilidade, capacidade de interação, confiabilidade, segurança, manutenibilidade.
 - Modelo de qualidade arc42, dimensões — https://quality.arc42.org/dimensions e https://quality.arc42.org/tag-flexible e https://quality.arc42.org/tag-safe — embasa: nove dimensões não ortogonais, definição de flexibilidade e de proteção (safety) da edição 2023 e a lista de subqualidades de proteção.
 - Wikipedia, FURPS — https://en.wikipedia.org/wiki/FURPS — embasa: categorias do FURPS+ e origem.

@@ -20,6 +20,7 @@ relacionados: [planejamento-e-requisitos/06-linguagem-ubiqua, planejamento-e-req
 **Descoberto versus projetado.** Subdomínios são descobertos no negócio (ver [Subdomínios e destilação](./07-subdominios-e-destilacao-do-dominio.md)); bounded contexts são projetados: o time decide onde ficam os muros, com base na linguagem, na forma dos times, em restrições técnicas e em quais modelos precisam permanecer consistentes entre si. Idealmente contexto e subdomínio coincidem; na prática muitas vezes não. Um subdomínio pequeno e coeso pode ter um contexto; um subdomínio pode conter vários contextos quando modelar o mesmo conceito de formas diferentes tem valor real. Reorganizações do negócio mudam subdomínios sem mudar contextos, e os dois desalinham.
 
 **Contexto, módulo, serviço, time.**
+
 - *Contexto* é fronteira de modelo e linguagem (conceitual e de propriedade).
 - *Módulo* é fronteira de código dentro de um processo; um contexto pode ser um módulo, vários módulos ou ser implantado como monolito.
 - *Serviço* (inclusive microsserviço) é fronteira de implantação. Um contexto pode ser composto por vários serviços; o inverso, um serviço misturando modelos conflitantes, é o erro. Contexto é o maior limite válido para um monolito; microsserviço é o menor limite válido de serviço. Todo microsserviço bem desenhado cabe num contexto, mas nem todo contexto precisa ser um microsserviço. Equiparar os dois é simplificação excessiva.
@@ -130,6 +131,7 @@ Formato alternativo: organizar a comunicação por sequência (mensagem de entra
 **Quando redesenhar.** Fronteiras não são fixas. Redesenhe quando: o conhecimento do domínio mudou; a linguagem mudou ou divergiu; o negócio se reorganizou; uma métrica de verificação mostra custo de mudança ou integração acima do esperado; requisitos de qualidade novos separam ou unem partes; um subdomínio mudou de classificação (genérico que virou diferencial). Um subdomínio central não é estável para sempre.
 
 **Como redesenhar.**
+
 1. Reúna evidência (métricas, mudanças que atravessaram contextos, termos em conflito) antes de mexer.
 2. Reabra a linguagem: confirme com especialistas onde os significados divergem.
 3. Proponha a nova fronteira no canvas dos contextos afetados e simule mover elementos; compare comunicação, regras e suposições.
@@ -143,6 +145,7 @@ Contextos maduros construídos sobre conceitos centrais ultrapassados são caros
 ## Checklist
 
 **Ao planejar**
+
 - [ ] O propósito do modelo de cada contexto está escrito em linguagem de negócio.
 - [ ] Termos polissêmicos foram listados e atribuídos a contextos.
 - [ ] Cada candidato a contexto tem apoio de pelo menos três heurísticas independentes (linguagem, capacidade, autonomia, ritmo de mudança, qualidade, consistência).
@@ -155,6 +158,7 @@ Contextos maduros construídos sobre conceitos centrais ultrapassados são caros
 - [ ] Contextos legados sujos foram cercados e rotulados.
 
 **Ao revisar**
+
 - [ ] Nenhum serviço ou módulo mistura modelos de contextos distintos.
 - [ ] O mesmo termo não tem dois significados dentro do contexto; prefixos de contexto não existem só no código.
 - [ ] Operações típicas não exigem juntar dados de vários contextos.
@@ -248,11 +252,13 @@ Os limiares são decisões de cada organização; registrá-los na seção de m�
 ## Referências
 
 **Livros**
+
 - Eric Evans, *Domain-Driven Design: Tackling Complexity in the Heart of Software*, parte IV (Maintaining Model Integrity) e parte I (Bounded Context), via a versão de referência do autor — https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf — embasa: definição de bounded context, fronteiras em termos de time, aplicação e manifestação física, integração contínua, risco de fragmentação com três ou quatro pessoas, perda de coerência com contextos cada vez menores, bola de lama e contenção.
 - Vlad Khononov, *Learning Domain-Driven Design*, caps. 3 e 4 — https://www.web-developpeur.com/en/library/learning-domain-driven-design/ (resumo por capítulo; texto do livro não aberto) — embasa: contexto como fronteira de língua, "subdomínios são descobertos, contextos são projetados", um time por contexto, não há regra de tamanho, contexto versus subdomínio, anticorruption e open host. (Livro não aberto no texto integral; regra confirmada por Evans, Fowler e Microsoft.)
 - Sam Newman, *Building Microservices*, cap. sobre divisão do monólito (amostra oficial da editora) — https://www.thoughtworks.com/content/dam/thoughtworks/documents/books/bk_building-microservices-chapter-5_en.pdf — embasa: bounded context como costura de serviço, agrupar código em pacotes por contexto, código que sobra revela contextos esquecidos, análise de dependências entre pacotes.
 
 **Artigos/papers**
+
 - Eric Evans (palestra reportada), "bounded context", InfoQ — https://www.infoq.com/news/2019/06/bounded-context-eric-evans — embasa: definição como parte do software onde termos e regras valem de forma consistente, contexto versus subdomínio, quatro formas de contexto com microsserviços, riscos de contexto compartilhado e de legado.
 - Nick Tune (palestra reportada), "Bounded contexts" em DDD Europe, InfoQ — https://www.infoq.com/news/2020/02/bounded-contexts-ddd-europe/ — embasa: fronteiras evoluem, linguagem acima de fronteira, domínios central e genérico mudam.
 - Microsoft, "Use domain analysis to model microservices" — https://learn.microsoft.com/en-us/azure/architecture/microservices/model/domain-analysis — embasa: mesma entidade com modelos diferentes por contexto, passos de análise, alinhamento de times e fronteiras, revisão quando um time possui contextos sem relação.
@@ -260,9 +266,11 @@ Os limiares são decisões de cada organização; registrá-los na seção de m�
 - Microsoft, "Identifying domain-model boundaries for each microservice" — https://learn.microsoft.com/dotnet/architecture/microservices/architect-microservice-container-applications/identify-microservice-domain-model-boundaries — embasa: não unificar termos, mesma identidade com atributos diferentes, critério de tamanho por autonomia e poucas relações, tamanho como processo iterativo.
 
 **Blogs**
+
 - Martin Fowler, "Bounded Context" — https://martinfowler.com/bliki/BoundedContext.html — embasa: necessidade de modelo unificado dentro do contexto, inviabilidade da unificação total, polissemia, linguagem como fator dominante, fronteiras por razões históricas ou humanas, "bubble context".
 - Vladik Khononov, "Bounded Contexts, Microservices, and Everything In Between" (slides) — https://speakerdeck.com/vladikk/bounded-contexts-microservices-and-everything-in-between — embasa: contexto como fronteira de consistência do modelo, "maior monolito válido", heurísticas sobre subdomínios, consistência, razões de mudança e interface mínima.
 - Autor não identificado na página, "Managing Domain Complexity with Bounded Contexts" — https://ralch.com/blog/managing-domain-complexity-with-bounded-contexts/ — embasa: sinais de fronteira errada, contexto não exige serviço separado, um subdomínio com vários contextos.
 
 **Sites/guias de referência**
+
 - DDD Crew, "Bounded Context Canvas" — https://github.com/ddd-crew/bounded-context-canvas — embasa: campos do canvas, classificação estratégica, dicas de oficina, teste de mover elemento, métricas de verificação e perguntas em aberto.

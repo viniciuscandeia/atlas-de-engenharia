@@ -156,6 +156,7 @@ Este tópico assume que a família de banco já foi escolhida; os critérios de 
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Lista de padrões de acesso com entrada, saída, ordenação, frequência, volume e consistência.
 - [ ] Padrões classificados por criticidade; os raros marcados como candidatos a cópia assíncrona ou lote.
 - [ ] Limites do produto levantados (tamanho de item, vazão por partição, número de índices, tamanho de transação).
@@ -168,6 +169,7 @@ Este tópico assume que a família de banco já foi escolhida; os critérios de 
 - [ ] Padrões sem suporte declarados e destino das análises definido.
 
 **Ao revisar**
+
 - [ ] Nenhuma lista embutida sem limite superior.
 - [ ] Nenhum índice sem padrão de acesso associado; projeções mínimas.
 - [ ] Nenhuma consulta de varredura no caminho quente.
@@ -266,15 +268,18 @@ consulta: Pessoa A -> Emprego -> Empresa <- Emprego <- Pessoa B, com sobreposiç
 ## Referências
 
 **Livros**
+
 - Pramod J. Sadalage e Martin Fowler, *NoSQL Distilled*, parte sobre modelos de dados orientados a agregados — https://martinfowler.com/books/nosql.html — embasa: agregado como unidade de armazenamento, distribuição e persistência poliglota (página oficial do livro; sumário completo não consta nela).
 - Martin Kleppmann, *Designing Data-Intensive Applications*, capítulo "Data Models and Query Languages" — https://dataintensive.net/ — embasa: página oficial do livro, usada apenas como indicação do tratamento de modelos de dados e de esquema na leitura (sem conteúdo de capítulo na página).
 - Alex DeBrie, *The DynamoDB Book* — https://www.alexdebrie.com/posts/dynamodb-single-table/ e https://www.alexdebrie.com/posts/dynamodb-one-to-many/ — embasa: estratégias de modelagem 1:N, tabela única e quando não usá-la (artigos do autor derivados do livro).
 
 **Artigos/papers**
+
 - Giuseppe DeCandia et al., *Dynamo: Amazon's Highly Available Key-value Store* (SOSP 2007) — https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf — embasa: modelo chave-valor com valores opacos (objetos pequenos), sem operações que atravessem itens, e versões divergentes reconciliadas com relógios vetoriais.
 - Fay Chang et al., *Bigtable: A Distributed Storage System for Structured Data* (2006) — https://research.google/pubs/bigtable-a-distributed-storage-system-for-structured-data/ — embasa: apenas o resumo (modelo simples com controle dinâmico de layout e formato); o texto completo não foi lido.
 
 **Blogs**
+
 - Martin Fowler, *AggregateOrientedDatabase* — https://martinfowler.com/bliki/AggregateOrientedDatabase.html — embasa: definição de banco orientado a agregados, vantagens, limites em consultas entre agregados, relação com DDD.
 - MongoDB Blog, *Building with Patterns: The Schema Versioning Pattern* — https://www.mongodb.com/company/blog/building-with-patterns-the-schema-versioning-pattern — embasa: marcador de versão, tratadores por versão, estratégias de migração, índices duplicados.
 - MongoDB Blog, *Building with Patterns: The Extended Reference Pattern* — https://www.mongodb.com/company/blog/building-with-patterns-the-extended-reference-pattern — embasa: referência estendida e seus trade-offs.
@@ -282,6 +287,7 @@ consulta: Pessoa A -> Emprego -> Empresa <- Emprego <- Pessoa B, com sobreposiç
 - MongoDB Blog, *Building with Patterns: A Summary* — https://www.mongodb.com/company/blog/building-with-patterns-a-summary — embasa: catálogo de padrões (subset, computed, outlier, polimórfico, árvore, versionamento de documento).
 
 **Sites/guias de referência**
+
 - Documentação do MongoDB, *Data Modeling* — https://www.mongodb.com/docs/manual/data-modeling/ — embasa: modelar conforme padrões de acesso, dados acessados juntos ficam juntos.
 - Documentação do MongoDB, *Data Modeling Best Practices* — https://www.mongodb.com/docs/manual/data-modeling/best-practices/ — embasa: critérios embutir × referenciar, classes de dado duplicado, atomicidade por documento, custo de índices, validação de esquema.
 - Documentação do MongoDB, *Schema Design Anti-Patterns* — https://www.mongodb.com/docs/manual/data-modeling/design-antipatterns/ — embasa: arrays ilimitados, muitas coleções, índices desnecessários, documentos inchados.

@@ -29,6 +29,7 @@ Requisito mínimo para um cenário ser útil: estímulo claro e resposta com med
 **Cenário geral e cenário concreto.** Um cenário geral é um modelo independente de sistema, com listas de valores possíveis para cada parte, por atributo. Serve como lista de verificação para provocar cenários. Um cenário concreto é específico do sistema em questão e é o que entra no requisito.
 
 **Três tipos de cenário.**
+
 - Uso: usos previstos do sistema (consulta, pagamento, relatório).
 - Crescimento (mudança): modificações previstas (trocar um componente, acrescentar um tipo de documento, suportar 10 vezes mais volume).
 - Exploratório: estresses não previstos, de uso ou de mudança (falha em cascata, surto de carga, ataque).
@@ -98,6 +99,7 @@ Uma lista só de cenários de uso deixa modificabilidade e resiliência sem requ
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Há uma lista de direcionadores arquiteturais (objetivos de negócio, restrições, atributos) antes de gerar cenários.
 - [ ] Os stakeholders cobrem negócio, operação, desenvolvimento e usuário; para quem está ausente, usou-se mapa de empatia ou entrevista.
 - [ ] Há uma taxonomia ou lista de cenários gerais como provocação, adaptada ao domínio.
@@ -113,6 +115,7 @@ Uma lista só de cenários de uso deixa modificabilidade e resiliência sem requ
 - [ ] Cada cenário crítico declara o que acontece quando o limiar é violado.
 
 **Ao revisar**
+
 - [ ] Nenhum critério de aceite contém adjetivo sem número.
 - [ ] Nenhuma meta aparece sem carga ou ambiente.
 - [ ] Nenhum percentil aparece sem janela e população.
@@ -274,6 +277,7 @@ pergunta de validação: por que 900 ms e não 1.200 ms?
 ## Referências
 
 **Livros**
+
 - Len Bass, Paul Clements, Rick Kazman, *Software Architecture in Practice*, 4ª ed., cap. 3 (Understanding Quality Attributes, cenários de atributo de qualidade e cenários gerais) e cap. 19 (Architecturally Significant Requirements, utility tree) — https://www.informit.com/store/software-architecture-in-practice-9780136886099 — embasa: seis partes do cenário, cenário geral, árvore de utilidade com importância e dificuldade; só a página da editora com sumário foi aberta (não aberto: citado por conhecimento consolidado), e as regras foram confirmadas pelas fontes abertas abaixo (relatório do QAW, artigo de ADD e notas do método de avaliação).
 - Murat Erder, Pierre Pureur, Eoin Woods, *Continuous Architecture in Practice*, trecho publicado pela editora "Why Software Architecture is Important and Essential Activities" — https://www.informit.com/articles/article.aspx?p=3128836&seqNum=3 — embasa: partes estímulo, resposta, medida e ambiente; medida pode ser faixa; cerca de dez cenários significativos; escopo "arquiteturalmente significativo".
 - Betsy Beyer et al. (org.), *Site Reliability Engineering*, cap. 6 "Monitoring Distributed Systems", publicado abertamente pelo Google — https://sre.google/sre-book/monitoring-distributed-systems/ — embasa: média esconde a cauda, percentis, baldes de histograma, separar latência de sucesso e de erro, composição de cauda entre serviços.
@@ -281,17 +285,20 @@ pergunta de validação: por que 900 ms e não 1.200 ms?
 - Tom Gilb, *Competitive Engineering* (não aberto: citado por conhecimento consolidado) — sem URL aberta — embasa: Planguage, escala, medidor, níveis; confirmado pelo artigo do próprio autor abaixo.
 
 **Artigos/papers**
+
 - Mario Barbacci, Robert Ellison, Anthony Lattanze, Judith Stafford, Charles Weinstock, William Wood, *Quality Attribute Workshops (QAWs), Third Edition*, CMU/SEI-2003-TR-016 — https://people.computing.clemson.edu/~johnmc/courses/cpsc875/resources/qaw.pdf — embasa: oito passos do QAW, 5 a 30 participantes, três tipos de cenário, votos de 30%, consolidação, refinamento em seis partes, saídas. (Cópia do relatório do SEI hospedada em site de curso; lida via extração de texto do PDF.)
 - Paul Clements, Len Bass, *Relating Business Goals to Architecturally Significant Requirements for Software Systems*, CMU/SEI-2010-TN-018 — https://www.sei.cmu.edu/documents/2191/2010_004_001_15179.pdf — embasa: cenário de objetivo de negócio, sujeito e objeto da meta, linhagem e valor, derivação de requisitos de qualidade, pergunta "por que 40 ms e não 60 ms". (Lido por download direto e extração de texto.)
 - Tom Gilb, "How to Quantify Quality: Finding Scales of Measure", *Overload* 70 — https://accu.org/journals/overload/13/70/gilb_299 — embasa: escala, medidor, passado, falha, meta, desejo, decomposição de atributo, "quantificar não é medir", reuso de escalas.
 - Artigo sobre Attribute-Driven Design e requisitos não funcionais — https://www.infoq.com/articles/add-nfrs — embasa: decomposição de atributo em facetas, cenários, árvore de utilidade com importância e complexidade, rastreabilidade, validação por protótipo.
 
 **Blogs**
+
 - Thijmen de Gooijer, Michael Keeling, Will Chaparro, "Discover Quality Requirements with the Mini-QAW", *RE Magazine* (IREB) — https://re-magazine.ireb.org/articles/discover-quality-requirements-with-the-mini-qaw — embasa: agenda e tempos do mini-QAW, teia de atributos, mapa de empatia, votação n/3+1, refinamento, revisão posterior, ressalvas.
 - Resumo comunitário sobre atributos de qualidade e mini-QAW — https://dev.to/frosnerd/quality-attributes-in-software-1ha9 — embasa: cenário bruto de uma frase, refinamento em seis partes, a importância do ambiente para a futura meta de serviço.
 - Artigo introdutório sobre Planguage — https://modernanalyst.com/Resources/Articles/tabid/115/ID/2926/Specifying-Quality-Requirements-With-Planguage.aspx — embasa: exemplo com etiqueta, ambição, escala, medidor, meta, alvo ampliado e desejo, plataforma-base definida; variante em que "meta" é o mínimo.
 
 **Sites/guias de referência**
+
 - arc42, seção 10 "Quality Requirements" — https://docs.arc42.org/section-10/ — embasa: árvore de qualidade, cenários de uso, mudança e falha, forma curta e forma longa, cenários como critério de aceite.
 - arc42 Quality Model, artigo "Specify quality requirements" — https://quality.arc42.org/articles/specify-quality-requirements — embasa: duas camadas (curta e longa), propriedades de um critério mensurável, armadilhas (adjetivos, sem unidade, sem carga, sem caminho de falha).
 - arc42 Quality Model (visão geral do catálogo de qualidades e requisitos de exemplo) — https://quality.arc42.org/ — embasa: catálogo de requisitos de qualidade escritos como cenários.

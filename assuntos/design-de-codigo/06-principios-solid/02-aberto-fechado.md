@@ -10,6 +10,7 @@ relacionados: [design-de-codigo/04-abstracao-duplicacao-e-simplicidade, design-d
 ## Conceitos
 
 **Origem e duas leituras.**
+
 - *Meyer (1988).* Um módulo deve ser aberto e fechado. **Fechado**: outros módulos já podem usá-lo, porque tem interface estável e bem definida e seus clientes não são afetados por serviços novos de que não precisam. **Aberto**: ainda é possível estendê-lo, pois não há garantia de que todo serviço útil esteja presente desde o início. A solução de Meyer usava herança de implementação: classe pronta muda só para corrigir erro; o novo comportamento entra em uma subclasse.
 - *Leitura polimórfica (Martin, 1996 em diante).* "Entidades de software (classes, módulos, funções) devem ser abertas para extensão e fechadas para modificação." O código-fonte do módulo fica intocado; o comportamento se estende acrescentando código novo. A abstração é a chave: o módulo depende de uma abstração fixa, e o conjunto ilimitado de comportamentos possíveis é representado por todas as implementações dela. A interface é o que fica fechado; as implementações ficam abertas. É a leitura dominante.
 - *Leitura por variação protegida.* "Fechado em relação a X" significa que os clientes não são afetados se X mudar (Larman, a partir de Cockburn). Descreve uma relação entre trechos de código, não uma propriedade isolada de um módulo, e é a formulação mais clara.
@@ -52,12 +53,14 @@ relacionados: [design-de-codigo/04-abstracao-duplicacao-e-simplicidade, design-d
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Quais variações o negócio já tem ou já pediu? Só para essas há ponto de extensão?
 - [ ] Quais mudanças são prováveis e caras (fronteiras entre equipes, fornecedores, formatos)? O núcleo está fechado contra elas?
 - [ ] A escolha da variante concentra-se em um ponto de criação?
 - [ ] Os extensores têm um contrato claro a cumprir?
 
 **Ao revisar**
+
 - [ ] A mesma decisão por tipo aparece em mais de um lugar?
 - [ ] Adicionar um tipo novo exige editar funções antigas e testadas?
 - [ ] Existe abstração com uma única implementação e sem motivo de fronteira?
@@ -126,18 +129,22 @@ funcao processar(itens, regraDeDesconto)    // regraDeDesconto: Item -> Valor
 ## Referências
 
 **Livros**
+
 - Bertrand Meyer, *Object-Oriented Software Construction*, 2ª ed., cap. 3 "Modularity" — (não aberto: citado por conhecimento consolidado; a definição foi confirmada pelas citações de Martin e Henney abaixo e a estrutura de capítulos pela página enciclopédica https://en.wikipedia.org/wiki/Object-Oriented_Software_Construction, aberta) — embasa: definição original de aberto e fechado, solução por herança.
 - Robert C. Martin, *Agile Software Development: Principles, Patterns, and Practices*, cap. 9 — (não aberto: citado por conhecimento consolidado; a mesma exposição está no artigo de 1996 abaixo, aberto) — embasa: formulação polimórfica e fechamento estratégico.
 
 **Artigos/papers**
+
 - Robert C. Martin, "The Open-Closed Principle" (C++ Report, 1996) — https://courses.cs.duke.edu/compsci307d/current/readings/ocp.pdf — embasa: enunciado, abstração como chave, exemplo da decisão por código de tipo, fechamento estratégico, abordagem por tabela de dados, convenções de encapsulamento e de dados globais como casos do princípio.
 - Kevlin Henney, "SOLID Deconstruction" (slides, ACCU 2012) — http://accu.org/conf-docs/PDFs_2012/Kevlin_SOLID_Deconstruction.pdf — embasa: citação da definição original de Meyer (fechado para os clientes, aberto para novos serviços).
 
 **Blogs**
+
 - Robert C. Martin, "The Open-Closed Principle" (The Clean Code Blog, 2014) — https://blog.cleancoder.com/uncle-bob/2014/05/12/TheOpenClosedPrinciple.html — embasa: reformulação "estender sem modificar", cirurgia em vários pontos, sistemas de plug-ins, dependências invertidas nas fronteiras.
 - Jon Skeet, "The Open/Closed Principle, in review" — https://codeblog.jonskeet.uk/2013/03/15/the-open-closed-principle-in-review/ — embasa: crítica à redação, variação protegida, custo de prever demais e de prever de menos, extensão por parâmetros, callbacks e eventos.
 - Dan North, "CUPID — the back story" — https://dannorth.net/blog/cupid-the-back-story/ — embasa: crítica de que o princípio vem de um tempo em que mudar código era caro.
 - Entropy Wins, "Why every single argument of Dan North is wrong" — https://www.entropywins.wtf/blog/2017/02/17/why-every-single-argument-of-dan-north-is-wrong/ — embasa: réplica (diretriz ponderada, composição e funções de ordem superior satisfazem o princípio).
 
 **Sites/guias de referência**
+
 - Wikipédia, "Open–closed principle" — https://en.wikipedia.org/wiki/Open%E2%80%93closed_principle — embasa: leituras de Meyer e polimórfica, ligação de Larman com variação protegida e informação oculta.

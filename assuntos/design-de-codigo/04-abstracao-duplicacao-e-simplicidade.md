@@ -16,6 +16,7 @@ relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-co
 **DRY (Don't Repeat Yourself)** enuncia: todo pedaço de conhecimento do sistema deve ter uma representação única, não ambígua e autoritativa. O alvo é **conhecimento** (uma regra de negócio, um formato, uma constante de domínio, um esquema), não texto. Dois trechos idênticos que codificam decisões independentes não violam DRY. Um mesmo conhecimento expresso em formas diferentes (regra de validação no cliente e no servidor, esquema de dados e classe que o espelha, documentação que repete o código) viola DRY mesmo sem nenhuma linha parecida. O benefício esperado: quando um conhecimento do domínio muda, um só lugar do sistema muda.
 
 **Duplicação real × acidental.**
+
 - *Real*: as duas ocorrências representam o mesmo conhecimento e **devem mudar juntas**. Divergir é um defeito. Exemplo: a regra que calcula o valor final de um pedido aparece em dois fluxos.
 - *Acidental (coincidente)*: as ocorrências são parecidas hoje porque as necessidades hoje coincidem, mas **têm motivos independentes para mudar**. Exemplo: duas telas formatam um nome de forma idêntica, mas por exigências de produtos diferentes.
 - Teste prático: "se a regra mudar para um dos lados, o outro deve mudar também?" Sim = real. Não, ou não sei = acidental ou ainda indeterminada.
@@ -25,6 +26,7 @@ relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-co
 **A abstração errada.** Sequência típica: alguém extrai duplicação aparente; chega um requisito que "quase" cabe; outro desenvolvedor mantém a abstração e acrescenta um parâmetro e um condicional; repetido várias vezes, o código compartilhado vira um emaranhado de ramificações em que cada chamador usa um subconjunto, e a coisa fica difícil de entender e de mudar. A pressão para manter vem do custo já investido e da aparência de "código reaproveitado". A afirmação central: **duplicação custa menos que a abstração errada**, porque duplicação é local e barata de corrigir, e a abstração errada é compartilhada e cara de desfazer.
 
 **YAGNI (You Aren't Gonna Need It)** diz para não construir capacidade que não é exigida agora. O custo de uma funcionalidade presumida tem quatro parcelas:
+
 - *construção*: esforço de analisar, codificar e testar algo que pode nunca ser usado;
 - *atraso*: o que deixou de ser entregue enquanto isso era feito;
 - *carregamento*: a complexidade extra que desacelera toda mudança posterior, até a funcionalidade ser usada ou removida;
@@ -37,6 +39,7 @@ Dados de experimentação de produto indicam que apenas cerca de um terço das i
 **Simples × fácil.** *Simples* (de "uma dobra") é propriedade do artefato: poucas coisas entrelaçadas, cada parte com uma função. O oposto é *complexo* (entrelaçado): preocupações que não deveriam depender umas das outras estão acopladas. *Fácil* (de "próximo") é relação com quem constrói: familiar, à mão, já conhecido. Fácil é relativo à pessoa; simples é verificável no artefato. Escolher o fácil acelera o começo e acumula entrelaçamento até o projeto travar; escolher o simples custa mais reflexão no início e mantém o ritmo. A pergunta de design é "isto entrelaça preocupações?", não "isto é conveniente de escrever?". Ferramentas de segurança (testes, tipos, refatoração) reduzem o risco, mas não tornam o artefato simples.
 
 **As quatro regras do design simples** (em ordem de prioridade; o design é simples se, e somente se):
+
 1. passa em todos os testes;
 2. revela a intenção (quem lê entende o propósito);
 3. não tem duplicação (cada decisão em um só lugar: "uma vez e somente uma");
@@ -100,6 +103,7 @@ A ordem importa: duplicação eliminada à custa de intenção obscura viola a r
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Cada funcionalidade e ponto de extensão planejado tem requisito atual que o exija; os demais foram retirados do escopo.
 - [ ] As decisões de difícil reversão (contrato público, formato de dado persistido, protocolo) foram identificadas e tratadas separadamente das reversíveis.
 - [ ] Para cada conhecimento de domínio relevante, existe uma única fonte autoritativa definida (esquema, regra, tabela).
@@ -107,6 +111,7 @@ A ordem importa: duplicação eliminada à custa de intenção obscura viola a r
 - [ ] Metas de desempenho que justificam complexidade estão expressas e mensuráveis; o resto é implementado da forma mais simples.
 
 **Ao revisar**
+
 - [ ] Cada abstração nova tem pelo menos duas ou três ocorrências reais, ou protege conhecimento de domínio de alto dano.
 - [ ] A duplicação removida era real (mudaria junto), e não coincidência de forma.
 - [ ] O nome da abstração descreve o conceito do domínio, não o comportamento atual.
@@ -195,15 +200,18 @@ Exemplo de YAGNI: um requisito pede exportar relatório em um formato. Não cria
 ## Referências
 
 **Livros**
+
 - Andrew Hunt, David Thomas, *The Pragmatic Programmer* (2ª ed.), seções "DRY — The Evils of Duplication", "Orthogonality", "Reversibility" — https://pragprog.com/titles/tpp20/the-pragmatic-programmer-20th-anniversary-edition/ — embasa: existência e posição da seção DRY (a página da editora lista o sumário e o extrato gratuito; o texto do enunciado vem da entrevista abaixo e de verbete de enciclopédia).
 - Sandi Metz, Katrina Owen, TJ Stankus, *99 Bottles of OOP* (2ª ed.), cap. 1 e 2 (amostra oficial) — https://sandimetz.com/99bottles-sample-js — embasa: "Shameless Green", custo de abstrações precoces, "mais barato gerenciar duplicação temporária que se recuperar de abstração errada", DRY como troca entre custo de entendimento e custo de mudança, e que as Flocking Rules existem para refatoração passo a passo (as regras em si não foram lidas nesta amostra).
 - Sandi Metz et al., *99 Bottles of OOP*, página do livro — https://sandimetz.com/99bottles — embasa: confirmação do tema "Flocking Rules" e refatoração segura.
 - Kent Beck, *Extreme Programming Explained* — (não aberto: citado por conhecimento consolidado), caps. sobre design incremental — embasa: as quatro regras do design simples; confirmadas na fonte aberta de Fowler abaixo.
 
 **Artigos/papers**
+
 - Donald E. Knuth, "Structured Programming with go to Statements", *Computing Surveys* 6(4), 1974 — https://blogs.mathworks.com/steve/2009/08/27/knuth-on-go-to-1974/ (comentário com citação do trecho; o PDF original não pôde ser lido) — embasa: pequenas eficiências ignoradas na maior parte dos casos, a exceção do trecho crítico (cerca de 3%), e identificação por medição porque a intuição falha.
 
 **Blogs**
+
 - Sandi Metz, "The Wrong Abstraction" — https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction — embasa: sequência de formação da abstração errada, "duplicação custa muito menos que a abstração errada", falácia do custo afundado e remédio (inline, podar, apagar, reabstrair).
 - Martin Fowler, "Yagni" — https://martinfowler.com/bliki/Yagni.html — embasa: os quatro custos (construção, atraso, carregamento, reparo), o que YAGNI não significa, dependência de código maleável.
 - Martin Fowler, "Beck Design Rules" — https://martinfowler.com/bliki/BeckDesignRules.html — embasa: as quatro regras do design simples em ordem, e a relação entre eliminar duplicação e revelar intenção.
@@ -214,5 +222,6 @@ Exemplo de YAGNI: um requisito pede exportar relatório em um formato. Não cria
 - Bill Venners, entrevista com Dave Thomas e Andy Hunt, "Orthogonality and the DRY Principle" — https://www.artima.com/articles/orthogonality-and-the-dry-principle — embasa: DRY como conhecimento do sistema com representação autoritativa única, além do código (esquema, testes, build, documentação), e relação com ortogonalidade.
 
 **Sites/guias de referência**
+
 - Verbete "Don't repeat yourself" — https://en.wikipedia.org/wiki/Don%27t_repeat_yourself — embasa: enunciado de DRY, origem, WET e a posição "AHA" (evitar abstrações apressadas).
 - Verbete "Rule of three (computer programming)" — https://en.wikipedia.org/wiki/Rule_of_three_(computer_programming) — embasa: formulação e atribuição da regra de três, racional (custo de manutenção de três cópias) e ressalva de extração precoce travar abstração errada.

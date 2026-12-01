@@ -96,6 +96,7 @@ Exemplos: com `n = 8` e `k = 2`, há `C(8,2) = 28` shards; partição fixa em 4 
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Meta numérica de raio de impacto definida (por exemplo, percentual máximo de clientes por falha).
 - [ ] Chave de partição escolhida, presente na maioria das chamadas, com plano para clientes que excedem uma célula.
 - [ ] Limite máximo da célula derivado de teste de carga (TPS, inquilinos, dados), com folga operacional.
@@ -111,6 +112,7 @@ Exemplos: com `n = 8` e `k = 2`, há `C(8,2) = 28` shards; partição fixa em 4 
 - [ ] Mínimo de duas células desde o início (a atual como célula zero, em caso de migração).
 
 **Ao revisar**
+
 - [ ] Nenhuma dependência compartilhada de caminho quente entre células (dados, filas, caches, configuração, certificados).
 - [ ] Nenhuma chamada direta célula-a-célula; fluxos multicélula passam pelo roteador.
 - [ ] Roteador sem lógica de negócio; seu limite e seu comportamento sob falha foram testados.
@@ -225,15 +227,19 @@ reprova se: qualquer outra célula degradar (há dependência oculta compartilha
 ## Referências
 
 **Livros**
+
 - Adkins, Beyer, Blankinship, Lewandowski, Oprea, Stubblefield (org.), *Building Secure and Reliable Systems*, cap. 8 "Design for Resilience" (seções "Controlling the Blast Radius" e "Failure Domains and Redundancies") — https://google.github.io/building-secure-and-reliable-systems/raw/ch08.html — embasa: conceito de raio de impacto por compartimentos, separação de função, localização e tempo, domínios de falha como cópias funcionalmente isoladas, isolamento de dados, última configuração boa, custos operacionais de domínios, armadilhas de redundância e failover.
 
 **Artigos/papers**
+
 - Amazon Web Services, *Reducing the Scope of Impact with Cell-Based Architecture* (whitepaper do Well-Architected) — https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/reducing-scope-of-impact-with-cell-based-architecture.html (versão PDF lida: https://docs.aws.amazon.com/pdfs/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/reducing-scope-of-impact-with-cell-based-architecture.pdf) — embasa: definição de célula e componentes, chave de partição e grão, algoritmos de mapeamento (completo, faixas, módulo, hash consistente), tabela de override, roteador mínimo e resiliência do roteador, dimensionamento de célula, posicionamento, migração em fases, implantação em ondas, observabilidade por célula, boas práticas (célula zero, várias células e migração desde o início), célula não é domínio de failover.
 - Amazon Web Services, *What is a cell-based architecture?* — https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/what-is-a-cell-based-architecture.html — embasa: analogia de anteparas, isolamento de poison pills e deploys defeituosos, exemplo de 10 células e 90% preservado.
 
 **Blogs**
+
 - Colm MacCárthaigh, *Workload isolation using shuffle-sharding*, Amazon Builders' Library — https://builder.aws.com/content/3F06NpJ8YeoIGP8VHTw4n81pFn8/workload-isolation-using-shuffle-sharding (redirecionado de https://aws.amazon.com/builders-library/workload-isolation-using-shuffle-sharding/) — embasa: shuffle sharding, exemplo de 8 workers e 28 combinações, 2048 servidores de nomes com 4 por domínio, contenção de poison pill e inundação, necessidade de clientes tolerantes a falha, ausência de custo adicional.
 - Slack Engineering, *Slack's Migration to a Cellular Architecture* — https://slack.engineering/slacks-migration-to-a-cellular-architecture/ — embasa: falha cinza como motivação, célula por zona de disponibilidade com serviços isolados (siloing), drenagem de tráfego com roteamento ponderado, custo de replicar serviços e de dimensionar cada zona para todo o tráfego, mitigação genérica sem diagnóstico.
 
 **Sites/guias de referência**
+
 - Microsoft, *Deployment Stamps pattern*, Azure Architecture Center — https://learn.microsoft.com/en-us/azure/architecture/patterns/deployment-stamp — embasa: estampas como células, quando usar e quando não, custo, mínimo de duas estampas, movimentação entre estampas, roteamento com serviço de resolução inquilino→estampa e sua alta disponibilidade, deriva de configuração, capacidade por estampa, anéis de implantação.

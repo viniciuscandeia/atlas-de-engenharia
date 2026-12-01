@@ -79,6 +79,7 @@ Peças e o que cada uma é:
 ## Checklist
 
 **Ao planejar**
+
 - [ ] A regra é invariante de dados, regra de domínio ou otimização de volume? Foi classificada antes de escolher onde ela vive?
 - [ ] Constraint declarativa ou coluna gerada resolvem? Só depois considerar view, função, procedure ou trigger.
 - [ ] Quantos clientes escrevem no banco hoje e quantos poderão escrever? Se um só, a aplicação pode ser dona da regra.
@@ -90,6 +91,7 @@ Peças e o que cada uma é:
 - [ ] Há política de privilégios: quem escreve direto nas tabelas e quem só chama procedures?
 
 **Ao revisar**
+
 - [ ] Toda função declara volatilidade correta; nenhuma "imutável" lê tabela ou depende de configuração de sessão.
 - [ ] Nenhuma função escalar aparece em predicado, coluna calculada, constraint de verificação ou view muito consumida sem medição.
 - [ ] Triggers: tem cláusula de disparo, usa `OLD`/`NEW` para filtrar, não faz chamada externa, não escreve em tabela com trigger que a reescreva (sem ciclos).
@@ -191,17 +193,21 @@ Implantação (ver [15](./15-migrations-de-schema.md)): objetos com estado (tabe
 ## Referências
 
 **Livros**
+
 - Bill Karwin, *SQL Antipatterns, Volume 1*, sumário (antipadrões Spaghetti Query, Standard Operating Procedures/stored procedures, Diplomatic Immunity) — https://pragprog.com/titles/bksap1/sql-antipatterns-volume-1/ — embasa: a lógica de banco como parte do código com qualidade própria (versionar, testar, revisar) e o cuidado com procedures e consultas monolíticas. A página não detalha triggers e views, portanto essas regras vêm das outras fontes.
 - Scott Ambler e Pramod Sadalage, *Refactoring Databases*, página oficial do livro — https://databaserefactoring.com/ — embasa: refatoração de esquema com views como camada de encapsulamento (encapsular tabela com view), triggers como mecanismo de transição e catálogo de refatorações evolutivas; base da regra de período de transição.
 
 **Artigos/papers**
+
 - Martin Fowler, *Domain Logic and SQL* — https://martinfowler.com/articles/dblogic.html — embasa: comparação transaction script, domain model e SQL complexo; ganho de desempenho de consulta de conjunto, risco de duplicação resolvido por view, testabilidade, portabilidade e critérios de decisão.
 
 **Blogs**
+
 - Bruce Momjian, *When to Use Server-Side Logic* (EDB) — https://www.enterprisedb.com/blog/when-use-server-side-logic — embasa: idas e voltas de rede, consistência com múltiplos clientes, custo de constraints e posição de meio-termo.
 - Brent Ozar, *How Scalar User-Defined Functions Slow Down Queries* — https://www.brentozar.com/?p=338254 — embasa: função escalar de usuário impede paralelismo, esconde o motivo no plano e é remediada por expansão manual, expansão automática parcial ou uso reduzido.
 
 **Sites/guias de referência**
+
 - Documentação do PostgreSQL, *Triggers (visibilidade de mudanças de dados)* — https://www.postgresql.org/docs/current/trigger-datachanges.html — embasa: o que cada tipo de trigger enxerga e a sensibilidade à volatilidade da função.
 - Documentação do PostgreSQL, *Overview of Trigger Behavior / Trigger Definition* — https://www.postgresql.org/docs/current/trigger-definition.html — embasa: ordem de disparo, retorno nulo, ordem alfabética entre triggers, cláusula de filtro, tabelas de transição, triggers de restrição adiáveis e cuidados com cascata, upsert, partições e colunas geradas.
 - Documentação do PostgreSQL, *Views and the Rule System* — https://www.postgresql.org/docs/current/rules-views.html — embasa: expansão de views pelo reescritor, views atualizáveis (regras, trigger no lugar de, atualização automática), views como abstração.

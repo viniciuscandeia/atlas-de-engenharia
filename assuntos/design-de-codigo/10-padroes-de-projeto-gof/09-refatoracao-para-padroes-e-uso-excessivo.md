@@ -14,6 +14,7 @@ Mecânica de refatoração (passos pequenos, testes, ferramentas) está em [23](
 **Padrão como destino, não como ponto de partida.** A tese central: aplicar padrões para melhorar um projeto *existente* funciona melhor do que aplicá-los cedo em um projeto novo. Refatorar *para*, *em direção a* ou *para longe de* um padrão, por sequências de refatorações pequenas que preservam o comportamento. Os padrões documentam estruturas de propriedades conhecidas e são bons destinos: a refatoração precisa ter para onde ir.
 
 **Por que tarde costuma ser melhor.**
+
 - A força (variação real, duplicação real) só fica nítida depois de duas ou três ocorrências; antes disso, o padrão é palpite.
 - Flexibilidade construída para um caso que não vem tem custo de esforço imediato e complexidade permanente, e pode tornar a mudança mais difícil em todas as direções, menos na que foi prevista.
 - Trabalhar na solução errada cedo é mais desperdício que trabalhar na certa cedo.
@@ -41,6 +42,7 @@ Mecânica de refatoração (passos pequenos, testes, ferramentas) está em [23](
 | Singleton que atrapalha teste | Inline Singleton (eliminar o acesso global) | Ver [08](./08-instancia-unica-global-e-alternativas.md) |
 
 **Percurso típico (condicional a estratégia).**
+
 1. Teste de caracterização cobrindo o comportamento atual.
 2. Extraia o corpo de cada ramo para um método (nomeie pela intenção).
 3. Se os ramos diferem só na regra e não têm estado, mova cada regra para uma função e substitua a condicional por mapa de funções; se têm estado ou várias operações, extraia interface e classes.
@@ -48,6 +50,7 @@ Mecânica de refatoração (passos pequenos, testes, ferramentas) está em [23](
 5. Remova o que ficou sem uso. Se a variação não cresceu, volte à condicional (refatorar *para longe do padrão* é legítimo).
 
 **Sinais de uso excessivo.**
+
 - Muitas aplicações de padrões em poucas linhas de código (mais de uma dezena em algumas dezenas de linhas); um padrão para cada coisa simples (decidir com `if` em vez de Strategy).
 - Interface com uma só implementação sem fronteira que a justifique.
 - Fábrica que devolve sempre a mesma classe; Strategy com uma estratégia; Observer com um só assinante fixo; Decorator que nunca é empilhado.
@@ -95,6 +98,7 @@ Mecânica de refatoração (passos pequenos, testes, ferramentas) está em [23](
 ## Checklist
 
 **Ao planejar**
+
 - [ ] A dor é real e repetida (mais de uma ocorrência) ou só hipotética?
 - [ ] Existe teste de caracterização cobrindo o comportamento a refatorar?
 - [ ] Qual sintoma (smell) estou tratando e qual o destino provável?
@@ -102,6 +106,7 @@ Mecânica de refatoração (passos pequenos, testes, ferramentas) está em [23](
 - [ ] Registrei a força e como reavaliar mais tarde?
 
 **Ao revisar**
+
 - [ ] Cada interface criada tem ou terá mais de uma implementação, ou protege uma fronteira instável.
 - [ ] Não há camada que só repassa chamadas.
 - [ ] O fluxo da operação é seguível sem abrir mais arquivos que o necessário.
@@ -151,17 +156,21 @@ Cada etapa só é dada quando o sintoma da anterior aparece; o padrão é o resu
 ## Referências
 
 **Livros**
+
 - Joshua Kerievsky, *Refactoring to Patterns* — https://www.industriallogic.com/xp/refactoring/ e https://www.informit.com/store/refactoring-to-patterns-9780321213358 — embasa: padrões como destinos da refatoração (para, em direção a, para longe de), catálogo de refatorações para padrões (Creation, Simplification, Generalization, Protection, Accumulation, Utilities), code smells que motivam cada uma, crítica a aplicar padrões cedo (páginas oficiais e resumo do editor abertos; texto do livro não aberto).
 - Robert Nystrom, *Game Programming Patterns*, introdução — https://gameprogrammingpatterns.com/introduction.html — embasa: padrão como ideia sem forma própria, crítica ao pouco cuidado com arquitetura e à fixação em um só padrão.
 - Erich Gamma, Richard Helm, Ralph Johnson, John Vlissides, *Design Patterns: Elements of Reusable Object-Oriented Software* — https://www.informit.com/store/design-patterns-elements-of-reusable-object-oriented-9780201633610 — embasa: aplicabilidade e consequências de cada padrão (página oficial aberta; texto do livro não aberto: citado por conhecimento consolidado, com as regras confirmadas pelas demais fontes).
 
 **Artigos/papers**
+
 - Peter Norvig, *Design Patterns in Dynamic Languages* — https://norvig.com/design-patterns/design-patterns.pdf — embasa: padrões "informais" reimplementados a cada uso e a diferença entre padrão como prosa e como construção da linguagem.
 
 **Blogs**
+
 - Martin Fowler, *Is Design Dead?* — https://martinfowler.com/articles/designDead.html — embasa: padrões frequentemente usados em excesso, aplicar tarde, forma mais simples primeiro, remover padrão que não paga custo, flexibilidade especulativa e refatorar o excesso de projeto.
 
 **Sites/guias de referência**
+
 - Wikipedia, *Software design pattern* — https://en.wikipedia.org/wiki/Software_design_pattern — embasa: padrões mal aplicados acrescentam complexidade e indireção, com custo de desempenho.
 - Refactoring Guru, *Strategy* — https://refactoring.guru/design-patterns/strategy — embasa: o custo de Strategy é injustificado quando há poucos algoritmos que quase não mudam.
 - Refactoring Guru, *State* — https://refactoring.guru/design-patterns/state — embasa: o custo de State é excessivo para máquinas de poucos estados.

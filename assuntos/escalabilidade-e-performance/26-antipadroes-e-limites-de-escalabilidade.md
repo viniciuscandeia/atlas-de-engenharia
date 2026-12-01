@@ -85,6 +85,7 @@ A esses se soma uma quarta família, **decisão errada de otimização:** gastar
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Cada operação crítica tem a ordem de crescimento escrita (por dados, por itens, por usuários, por nós).
 - [ ] Os recursos compartilhados únicos estão listados com capacidade máxima e plano para superá-la.
 - [ ] A distribuição esperada de acesso por chave foi estimada, com atenção ao topo (chaves quentes, grandes clientes, conteúdo viral).
@@ -99,31 +100,38 @@ A esses se soma uma quarta família, **decisão errada de otimização:** gastar
 **Ao revisar**
 
 *Cliente e borda*
+
 - [ ] Um cliente pode causar N chamadas para uma ação (lista com detalhe por item)? Os clientes sincronizam seus relógios (polling, expiração de token, reconexão)?
 - [ ] Há limite por cliente e por tenant? Um cliente grande consegue consumir a capacidade dos demais (ver [multi-tenancy](../multi-tenancy/))?
 
 *Balanceamento e rede*
+
 - [ ] O balanceador tem afinidade que concentra carga? Há limite de conexões ou de portas de saída? As conexões são reutilizadas?
 - [ ] A comunicação entre componentes é em lote ou em muitas chamadas pequenas ([rede e comunicação](./09-desempenho-de-rede-e-comunicacao.md))?
 
 *Aplicação*
+
 - [ ] Alguma operação bloqueia thread em E/S? Há seção crítica global, mutex singleton ou lock coarse-grained no caminho comum?
 - [ ] Algum laço faz E/S ou chamada remota? Algum objeto compartilhável é criado a cada uso?
 - [ ] O trabalho de CPU pesado está no caminho de atendimento ou em consumidores separados?
 - [ ] Há estrutura quadrática oculta (busca linear dentro de laço, concatenação repetida, comparação todos-com-todos, serialização repetida)?
 
 *Cache*
+
 - [ ] O sistema sobrevive a 0% de acerto durante o tempo de reaquecimento? A carga do armazenamento sem cache é conhecida?
 - [ ] O cache esconde um custo que poderia ser eliminado (consulta sem índice, N+1)? A taxa de acerto é medida?
 
 *Dados*
+
 - [ ] Consultas sem limite, sem índice ou que varrem o total? Agregação feita no cliente sobre dados extraídos? Colunas desnecessárias?
 - [ ] Chave de inserção monotônica? Partição ou chave quente? Dados de uso diferente no mesmo armazenamento? Detalhes em [Acesso a dados](../banco-de-dados/11-acesso-a-dados-pela-aplicacao.md) e [Sharding](../banco-de-dados/18-sharding.md).
 
 *Mensageria e trabalho assíncrono*
+
 - [ ] Fila sem teto de profundidade e sem consumidor dimensionado? Quem consome tem capacidade para o ritmo de quem produz?
 
 *Plataforma e operação*
+
 - [ ] O autoscaling consegue ultrapassar o limite do recurso compartilhado, ou só aumenta a pressão sobre ele ([elasticidade](./23-elasticidade-e-autoscaling.md))?
 - [ ] O que acontece quando se acrescentam 10 vezes mais instâncias? Que limite aparece primeiro?
 - [ ] Existe operação administrativa (reindexação, verificação, arquivamento, campanha de envio) que pode saturar o sistema que ela mesma mantém? O crescimento lento dos dados é monitorado?
@@ -219,21 +227,25 @@ carga sem cache (pior caso) ______       ______                                 
 ## Referências
 
 **Livros**
+
 - Michael T. Nygard, *Release It!* (2ª ed.), Parte 1, cap. 4 (antipadrões de estabilidade) — https://pragprog.com/titles/mnee2/release-it-second-edition/ — embasa: lista de antipadrões Integration Points, Blocked Threads, Self-Denial Attacks, Scaling Effects, Unbalanced Capacities, Unbounded Result Sets (a página abriu só o sumário e os títulos; o conteúdo de Scaling Effects, Unbalanced Capacities e Unbounded Result Sets não foi aberto: citado por conhecimento consolidado, cap. 4; as regras 4, 7 e 22 estão confirmadas em fontes abertas listadas abaixo).
 - Martin L. Abbott e Michael T. Fisher, *Scalability Rules* (2ª ed.), cap. 1 "Reduce the Equation", cap. 7 "Distribute Your Work", regra 19 (relaxar restrições temporais) — https://www.bennadel.com/blog/3158-scalability-rules-50-principles-for-scaling-web-sites-by-martin-l-abbott-and-michael-t-fisher.htm — embasa: regra de relaxar restrições temporais, prioridade dos eixos X/Y/Z do cubo de escala; as regras 1 a 3 (não superengenhar, projetar para 20x/implementar para 3x/provisionar 1,5x) não foram abertas: citado por conhecimento consolidado, cap. 1, confirmado por Lampson (manter simples) e pelo guia de arquitetura de nuvem abaixo.
 - Martin Kleppmann, *Designing Data-Intensive Applications*, cap. 6 (seção sobre cargas assimétricas e alívio de pontos quentes) — https://books.google.com.br/books?id=zFheDgAAQBAJ&pg=PA205&dq=%22skewed+workloads+and+relieving+hot+spots%22&redir_esc=y — embasa: chave quente sob particionamento por hash e divisão da chave em subchaves; a prévia abriu vazia (não aberto: citado por conhecimento consolidado, cap. 6), confirmado pelo artigo de Brooker sobre chaves quentes e pelo One Lane Bridge de Smith e Williams (chaves monotônicas).
 
 **Artigos/papers**
+
 - Connie U. Smith e Lloyd G. Williams, *Software Performance AntiPatterns* (WOSP 2000) — https://www.perfeng.com/papers/antipat.pdf — embasa: definição de antipadrão de desempenho; One Lane Bridge (serialização, chave monotônica, tempo de residência S/(1−λS)); Circuitous Treasure Hunt (cadeia de consultas, custo multiplicado pelo número de níveis); Excessive Dynamic Allocation (pool e compartilhamento); Blob/god class.
 - Frank McSherry, Michael Isard, Derek G. Murray, *Scalability! But at what COST?* (HotOS 2015) — https://files.usenix.org/s3fs-public/cdn/hotos15-paper-mcsherry.pdf — embasa: a escala pode paralelizar sobrecarga; métrica COST; otimização que melhora o absoluto e piora a curva de speed-up; estrutura de dados trocada (tabela hash por vetor) mudando COST de ~100 para ~10 núcleos.
 - Butler W. Lampson, *Hints for Computer System Design* (1983) — https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/acrobat-17.pdf — embasa: manter simples; tratar o caso normal e o pior caso separadamente; dividir recursos de forma fixa em vez de compartilhar; descartar carga (shed load).
 
 **Blogs**
+
 - Bruce Dawson, *O(n^2) again, now in WMI* — https://randomascii.wordpress.com/2019/12/08/on2-again-now-in-wmi/ — embasa: operação quadrática acidental que só aparece quando os dados crescem lentamente; detecção por plotagem de tempo contra tamanho; custo quadrático sob lock bloqueando terceiros; teste com entradas grandes.
 - Marc Brooker, *Hot keys* — https://brooker.co.za/blog/2023/02/07/hot-keys/ — embasa: chave quente limita a escalabilidade do particionamento; o dimensionamento depende da cabeça da distribuição; para expoentes de assimetria altos o teto é limitado mesmo com infinitas chaves.
 - Marc Brooker, *Metastable failures* — https://brooker.co.za/blog/2021/05/24/metastable.html — embasa: realimentação sustentadora (retry, cache, caminhos de erro lentos) como causa-raiz e operação perto do limite de estabilidade por otimização de eficiência (detalhes em resiliência).
 
 **Sites/guias de referência**
+
 - Microsoft Azure Architecture Center, *Performance antipatterns for cloud applications* (índice) — https://learn.microsoft.com/en-us/azure/architecture/antipatterns/ — embasa: catálogo de antipadrões e a ideia de que testes não revelam problemas de carga real.
 - Microsoft Azure Architecture Center, *Busy Front End* — https://learn.microsoft.com/en-us/azure/architecture/antipatterns/busy-front-end/ — embasa: trabalho intensivo em threads de fundo do atendimento; fila e consumidores separados; ressalva sobre o custo da fila.
 - Microsoft Azure Architecture Center, *Improper Instantiation* — https://learn.microsoft.com/en-us/azure/architecture/antipatterns/improper-instantiation/ — embasa: reutilização de clientes compartilháveis; esgotamento de soquetes; ressalvas sobre objetos não seguros para concorrência.

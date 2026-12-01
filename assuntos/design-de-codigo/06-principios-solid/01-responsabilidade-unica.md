@@ -16,6 +16,7 @@ relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-co
 **Relação com coesão.** O princípio é uma aplicação da coesão ([02-coesao-e-acoplamento](../02-coesao-e-acoplamento.md)): a coesão é a força que mantém junto o código que serve ao mesmo ator. Em escala maior ele reaparece como critério de agrupamento de módulos que mudam juntos ([20-modularizacao-em-pacotes](../20-modularizacao-em-pacotes.md)) e, em escala de arquitetura, como eixo de mudança que orienta onde traçar fronteiras. "Fazer uma coisa só" não é o princípio: uma classe com um único método pode violá-lo, e uma classe com dez métodos coesos pode obedecê-lo.
 
 **Dois sintomas de violação.**
+
 1. *Duplicação acidental.* Um comportamento de dois atores compartilha um trecho de código (por exemplo, o cálculo de horas excedentes usado tanto por um cálculo de pagamento quanto por um relatório de horas). Um ator pede ajuste no cálculo; a mudança altera silenciosamente o resultado do outro, que não sabia da dependência.
 2. *Conflitos de integração.* Vários desenvolvedores ou equipes, atendendo atores diferentes, editam o mesmo arquivo e geram conflitos frequentes.
 
@@ -50,12 +51,14 @@ relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-co
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Os atores do módulo estão identificados (quem pede mudança nele)?
 - [ ] Cada comportamento tem um ator dono?
 - [ ] Algoritmos compartilhados entre atores diferentes têm dono explícito ou foram duplicados de propósito?
 - [ ] A divisão proposta protege um ator real, e não apenas "uma coisa por classe"?
 
 **Ao revisar**
+
 - [ ] Há classe com métodos que servem a áreas de negócio diferentes (pagamento, relatório, persistência na mesma classe)?
 - [ ] O histórico mostra o mesmo arquivo alterado por pedidos de origens diferentes ou com conflitos recorrentes?
 - [ ] Uma mudança pedida por um ator já alterou, sem querer, o resultado de outro?
@@ -115,17 +118,21 @@ class Funcionario                      // fachada: um ponto de entrada
 ## Referências
 
 **Livros**
+
 - Robert C. Martin, *Clean Architecture*, cap. 7 "SRP: The Single Responsibility Principle" — https://rob-richardson.gitbook.io/software-engineering/clean-architecture/part-3-design-principles/7-single-responsibility-principle (resumo por capítulo de terceiros) — embasa: formulação por ator, sintomas de duplicação acidental e conflitos de integração, soluções por separação e fachada, extensão aos níveis de componente e arquitetura.
 - Robert C. Martin, *Agile Software Development: Principles, Patterns, and Practices*, cap. 8 — (não aberto: citado por conhecimento consolidado; a formulação histórica confirmada pelo blog abaixo) — embasa: origem da formulação "um motivo para mudar".
 
 **Artigos/papers**
+
 - Kevlin Henney, "SOLID Deconstruction" (slides, ACCU 2012) — http://accu.org/conf-docs/PDFs_2012/Kevlin_SOLID_Deconstruction.pdf — embasa: leitura do princípio como coesão ("reúna o que muda pelo mesmo motivo") e a relação com a ideia de ferramentas pequenas combináveis.
 
 **Blogs**
+
 - Robert C. Martin, "The Single Responsibility Principle" (The Clean Code Blog, 2014) — https://blog.cleancoder.com/uncle-bob/2014/05/08/SingleReponsibilityPrinciple.html — embasa: "o princípio trata de pessoas", ator, exemplo do funcionário com três executivos, ligação com Parnas, Dijkstra, coesão e acoplamento.
 - Dan North, "CUPID — for joyful coding" — https://dannorth.net/blog/cupid-for-joyful-coding/ — embasa: crítica de que o motivo único é arbitrário, de costuras artificiais e de pastas por categoria técnica.
 - Dan North, "CUPID — the back story" — https://dannorth.net/blog/cupid-the-back-story/ — embasa: crítica de vagueza do princípio e a alternativa "código que cabe na cabeça".
 - Entropy Wins, "Why every single argument of Dan North is wrong" — https://www.entropywins.wtf/blog/2017/02/17/why-every-single-argument-of-dan-north-is-wrong/ — embasa: réplica de que o princípio separa o que muda por motivos diferentes sem exigir prever o futuro.
 
 **Sites/guias de referência**
+
 - Wikipédia, "Object-Oriented Software Construction" — https://en.wikipedia.org/wiki/Object-Oriented_Software_Construction — embasa: apenas a estrutura de capítulos do livro de Meyer (modularidade; princípios de projeto de classes), citado como possível origem do nome do princípio pelo blog de Martin.

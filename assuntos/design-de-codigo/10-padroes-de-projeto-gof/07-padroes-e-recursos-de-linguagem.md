@@ -12,6 +12,7 @@ relacionados: [design-de-codigo/05-fundamentos-de-orientacao-a-objetos, design-d
 **A tese.** Um padrão descreve uma solução que se reimplementa a cada uso porque a linguagem não tem como expressá-la uma vez. Quando a linguagem ganha um recurso que a expressa, o padrão encolhe, vira parte do idioma ou desaparece. Em 1996, um estudo do catálogo clássico concluiu que, em linguagens dinâmicas com tipos como valores, funções de primeira classe, macros, combinação de métodos, despacho múltiplo e módulos, **16 dos 23 padrões têm implementação qualitativamente mais simples, ou invisível, para pelo menos alguns dos seus usos** em comparação com a linguagem estática e baseada em classes para a qual o catálogo foi escrito. A formulação exata importa: *alguns usos*, não todos; e a comparação é com uma linguagem específica da época, não com as linguagens de hoje.
 
 **Três níveis de implementação de um padrão** (mesma fonte):
+
 - *Invisível*: tão incorporado à linguagem que ninguém nota (por exemplo, o antigo padrão de encapsular dados em classe sumiu quando a classe passou a substituir a estrutura de dados simples).
 - *Informal*: descrito em prosa, referido pelo nome, reimplementado do zero a cada uso.
 - *Formal*: implementado no próprio programa como construção reutilizável (em geral com macros ou funções de ordem superior), instanciado a cada uso.
@@ -34,6 +35,7 @@ relacionados: [design-de-codigo/05-fundamentos-de-orientacao-a-objetos, design-d
 **Os sete fora da lista** do estudo de 1996 são Prototype, Singleton, Adapter, Bridge, Composite, Decorator e Memento. Isso não os torna imunes: Singleton, por exemplo, foi tratado nos mesmos slides como implementável por memoização ou por despacho sobre constantes; Prototype e Memento ganham muito de valores imutáveis; Decorator e Composite têm formulações funcionais (composição de funções; monoide). A lista é um ponto de partida, e o que decide é cada uso.
 
 **Equivalências formais úteis.**
+
 - *Visitor ≅ tipo soma.* Os dois representam um valor que é exatamente um entre vários casos. Com soma e casamento de padrões, as operações são funções externas; com Visitor, a mesma garantia de tratamento exaustivo vem de uma pequena hierarquia, útil em linguagem orientada a objetos sem soma.
 - *Composite ≅ monoide.* Quem usaria um Composite pode reconhecê-lo como uma operação binária associativa com elemento neutro.
 - *Null Object ≅ elemento neutro.* O objeto nulo é o elemento neutro da operação (ou o valor "ausente" tratado como valor).
@@ -76,6 +78,7 @@ Essas equivalências dão precisão (têm leis que se verificam) em troca de abs
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Listei o padrão pretendido e verifiquei o recurso equivalente da linguagem.
 - [ ] A variante é uma operação (função) ou exige estado e várias operações (objeto)?
 - [ ] Os casos são fixos (soma) ou crescem (polimorfismo)?
@@ -83,6 +86,7 @@ Essas equivalências dão precisão (têm leis que se verificam) em troca de abs
 - [ ] A equipe domina o recurso (soma, fecho, composição de funções)?
 
 **Ao revisar**
+
 - [ ] Não há interface de um método com classes triviais onde uma função bastaria.
 - [ ] Não há fábrica com hierarquia paralela onde o tipo ou a função de criação bastam.
 - [ ] O tipo soma é casado sem curinga, para que o compilador acuse casos novos.
@@ -139,17 +143,21 @@ O desenho continua a ser o mesmo (isolar o que varia, escolher fora do contexto)
 ## Referências
 
 **Livros**
+
 - Erich Gamma, Richard Helm, Ralph Johnson, John Vlissides, *Design Patterns: Elements of Reusable Object-Oriented Software* — https://www.informit.com/store/design-patterns-elements-of-reusable-object-oriented-9780201633610 — embasa: catálogo de vinte e três padrões escritos para linguagem baseada em classes (página oficial aberta; texto do livro não aberto: citado por conhecimento consolidado, e a posição do catálogo é confirmada pelo estudo de Norvig e pelo verbete abaixo).
 - Robert Nystrom, *Game Programming Patterns*, capítulos Command e Observer — https://gameprogrammingpatterns.com/command.html e https://gameprogrammingpatterns.com/observer.html — embasa: comando e observador como funções e fechos em linguagens que os têm, e quando a classe continua preferível.
 
 **Artigos/papers**
+
 - Peter Norvig, *Design Patterns in Dynamic Languages* (1996) — https://norvig.com/design-patterns/design-patterns.pdf — embasa: 16 dos 23 padrões invisíveis ou mais simples (tipos de primeira classe: Abstract Factory, Flyweight, Factory Method, State, Proxy, Chain of Responsibility; funções de primeira classe: Command, Strategy, Template Method, Visitor; macros: Interpreter, Iterator; combinação de métodos: Mediator, Observer; despacho múltiplo: Builder; módulos: Facade), níveis invisível, informal e formal, Singleton por memoização.
 
 **Blogs**
+
 - Mark Seemann, *From design patterns to category theory* — https://blog.ploeh.dk/2017/10/04/from-design-patterns-to-category-theory/ — embasa: correspondências entre padrões e abstrações com leis (Composite e Builder como monoide, Null Object como elemento neutro, Visitor como soma, State como mônada de estado).
 - Mark Seemann, *Visitor as a sum type* — https://blog.ploeh.dk/2018/06/25/visitor-as-a-sum-type/ — embasa: Visitor e tipo soma são isomorfos; soma com casamento é mais curto quando a linguagem a oferece.
 
 **Sites/guias de referência**
+
 - Wikipedia, *Design Patterns (book)* — https://en.wikipedia.org/wiki/Design_Patterns — embasa: crítica de que os padrões compensam limitações de linguagem, estudo de Norvig e retrospectiva dos autores.
 - Wikipedia, *Software design pattern* — https://en.wikipedia.org/wiki/Software_design_pattern — embasa: padrões que dependem de estado mutável e adequação ao paradigma.
 - Refactoring Guru, *Strategy* — https://refactoring.guru/design-patterns/strategy — embasa: em linguagens com recursos funcionais, as variantes podem ser funções anônimas.

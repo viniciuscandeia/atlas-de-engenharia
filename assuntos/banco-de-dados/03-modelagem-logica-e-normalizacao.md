@@ -160,6 +160,7 @@ Se devolve linhas, a DF não vale (a regra existe como ideia, mas os dados a con
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Lista de DFs escrita a partir das regras de negócio, com identificadores únicos definidos para cada entidade.
 - [ ] Chaves candidatas identificadas para cada relação; chave primária escolhida entre elas.
 - [ ] Cada relacionamento classificado em 1:1, 1:N ou N:N, com participação (total ou parcial) anotada.
@@ -168,6 +169,7 @@ Se devolve linhas, a DF não vale (a regra existe como ideia, mas os dados a con
 - [ ] Meta de forma normal declarada (padrão BCNF, mínimo 3FN) e exceções previstas.
 
 **Ao revisar**
+
 - [ ] Nenhuma coluna numerada, lista em coluna ou grupo repetido (1FN).
 - [ ] Nenhuma coluna não prima depende de parte de chave composta (2FN).
 - [ ] Nenhuma coluna não prima depende de outra coluna não prima (3FN).
@@ -280,17 +282,21 @@ Caso de 3FN sem BCNF (resolvido em Decisões): `orientacao(aluno, orientador, de
 ## Referências
 
 **Livros**
+
 - Silberschatz, Korth, Sudarshan, *Database System Concepts*, 7ª ed., capítulo 7 (Normalization): página oficial do livro — https://www.db-book.com/ ; slides oficiais do capítulo — https://www.db-book.com/slides-dir/PDF-dir/ch7.pdf — embasa: boas características de projeto, DFs, decomposição com e sem perda, BCNF, 3FN, preservação de dependências, comparação BCNF versus 3FN, anomalias da BCNF sem 4FN.
 - Elmasri, Navathe, *Fundamentals of Database Systems*, capítulo 7 (mapeamento ER e EER para relacional), slides do livro — https://cs.purdue.edu/homes/bb/cs448_Fall2016/lecture-files/pdf/ch07-Relational%20Database%20Design%20by%20ER-%20and%20EERR-to-Relational%20Mapping.pdf — embasa: passos de mapeamento de entidades fortes e fracas, 1:1 (três abordagens), 1:N, N:N, multivalorados, n-ários e as opções de mapeamento de hierarquia.
 - C. J. Date, *Database Design and Relational Theory: Normal Forms and All That Jazz* — páginas do livro (O'Reilly e Springer) retornaram acesso negado na leitura; o livro foi consultado apenas por resultados de busca com descrição do sumário (formas normais até a 6FN), sem embasar regras específicas deste texto.
 
 **Artigos/papers**
+
 - William Kent, *A Simple Guide to Five Normal Forms in Relational Database Theory*, CACM, 1983 — https://www.bkent.net/Doc/simple5.htm — embasa: definições e exemplos de 1FN a 5FN, anomalias, dependência funcional, 4FN com fatos multivalorados independentes, 5FN com decomposição em três partes, observação de que normalização total não é obrigatória e de que a redundância entre relações não é detectada pelas formas normais.
 
 **Blogs**
+
 - (nenhuma fonte de blog aberta nesta pesquisa)
 
 **Sites/guias de referência**
+
 - Stéphane Bressan (baseado em Ling Tok Wang), *6. Normalization*, NUS CS 4221 — https://www.comp.nus.edu.sg/~lingtw/normalization.pdf — embasa: critérios de decomposição (perda, preservação, redundância global), teorema de Heath, projeção de DFs, algoritmo de decomposição binária, síntese de 3FN com cobertura mínima, limitações da decomposição em BCNF.
 - Notas de aula SFU CMPT 354, *Comparison of BCNF and 3NF* — https://www2.cs.sfu.ca/CourseCentral/354/zaiane/material/notes/Chap6/node12.html — embasa: ordem de preferência de metas (BCNF sem perda e com preservação; senão 3FN) e custo de junção da decomposição.
 - Guia de normalização para iniciantes (Microsoft Learn, arquivado) — https://learn.microsoft.com/en-us/office/troubleshoot/access/database-normalization-description — embasa: exemplos de 1FN a 3FN, posição prática de que a 3FN costuma bastar, ressalva sobre desempenho de muitas tabelas pequenas; contém rótulo incorreto de 4FN como BCNF.

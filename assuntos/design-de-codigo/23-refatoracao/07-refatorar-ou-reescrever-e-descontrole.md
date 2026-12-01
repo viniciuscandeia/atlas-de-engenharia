@@ -43,6 +43,7 @@ Sinais, por ordem de gravidade:
 **Contenção.** Reverter ao último verde e refazer em passos menores; limitar o escopo por escrito (objetivo estrutural e área); anotar o excedente em vez de segui-lo; separar mudanças por tipo; integrar com frequência; usar o grafo de pré-requisitos quando o escopo é incerto ([06](./06-mudancas-de-grande-porte-no-codigo.md)); e aceitar parar: um estado intermediário integrado e verde é melhor que um estado final perfeito jamais alcançado.
 
 **Riscos específicos da refatoração.**
+
 - *Regressão silenciosa* por falta de testes ou por testes que não cobrem o caso tocado.
 - *Falsa sensação de segurança* pela ferramenta automatizada (pontos que a análise estática não vê, [05](./05-ferramentas-e-separacao-no-historico.md)).
 - *Superengenharia:* criar flexibilidade ou padrões que ninguém pediu. A refatoração deve levar ao design mais simples que atenda às necessidades atuais; padrões entram quando a necessidade aparece, não antes ([10/09](../10-padroes-de-projeto-gof/09-refatoracao-para-padroes-e-uso-excessivo.md)).
@@ -83,6 +84,7 @@ Sinais, por ordem de gravidade:
 ## Checklist
 
 **Ao planejar**
+
 - [ ] A queixa que motiva a reescrita está classificada (arquitetura, desempenho, feiura) e o remédio localizado foi considerado.
 - [ ] O comportamento a preservar está especificado por testes antes de qualquer reescrita de trecho.
 - [ ] O trecho a reescrever está atrás de uma fronteira e pode ser trocado por etapas.
@@ -90,6 +92,7 @@ Sinais, por ordem de gravidade:
 - [ ] Há critério de parada e de reversão acordado.
 
 **Ao revisar**
+
 - [ ] A mudança não cresceu além do objetivo escrito.
 - [ ] Nenhum teste foi editado para "acompanhar" o código.
 - [ ] Nada de especulativo (camadas, interfaces de uma só implementação) foi introduzido.
@@ -135,16 +138,20 @@ poucos minutos, reverter ao último verde e refatiar
 ## Referências
 
 **Livros**
+
 - Joshua Kerievsky, *Refactoring to Patterns*, cap. 2 "Refactoring" (capítulo de amostra) — https://ptgmedia.pearsoncmg.com/images/0321213351/samplechapter/kerievsky_ch02.pdf — embasa: refatoração guiada por teste para substituir código (Substituir Algoritmo), passos pequenos, "barra vermelha por mais de poucos minutos", evolução da arquitetura em vez de reescrita total.
 - Martin Fowler, *Refactoring*, 2ª ed. — https://www.martinfowler.com/articles/refactoring-2nd-ed.html — embasa: refatoração como técnica de reelaboração contínua para manter o código saudável (artigo da edição, aberto); o capítulo do livro sobre problemas na refatoração e sobre reescrita não foi aberto: citado por conhecimento consolidado, confirmado por Spolsky e Fowler abaixo.
 
 **Artigos/papers**
+
 - Joel Spolsky, "Things You Should Never Do, Part I" (2000) — https://www.joelonsoftware.com/2000/04/06/things-you-should-never-do-part-i/ — embasa: argumento contra a reescrita total, conhecimento embutido em código "feio", as três queixas (arquitetura, desempenho, feiura) e seus remédios.
 - Joshua Kerievsky, "Stop Over-Engineering!", Software Development, abr. 2002 — https://www.industriallogic.com/papers/StopOverEngineering.pdf — embasa: superengenharia e subengenharia, ritmo "rápido, lento, mais lento", refatoração contínua.
 
 **Blogs**
+
 - Martin Fowler, "Refactoring Malapropism" — https://martinfowler.com/bliki/RefactoringMalapropism.html — embasa: sistema quebrado por mais que alguns minutos indica que não é refatoração; reestruturação demorada é outra coisa.
 - Martin Fowler, "Opportunistic Refactoring" — https://martinfowler.com/bliki/OpportunisticRefactoring.html — embasa: buraco de coelho; desânimo diante de refatoração pequena como alerta; atrito de propriedade rígida e ramificações longas.
 
 **Sites/guias de referência**
+
 - refactoring.guru, "How to refactor" — https://refactoring.guru/refactoring/how-to — embasa: se o código está tão confuso que passos pequenos não o melhoram, considerar reescrever partes, mas só depois de acrescentar testes e reservar tempo suficiente; testes de baixo nível devem ser reescritos.

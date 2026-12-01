@@ -74,6 +74,7 @@ Pontos que definem o estilo:
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Os candidatos a serviço correspondem a domínios de negócio, não a camadas técnicas.
 - [ ] A contagem de serviços está dentro da faixa de referência e cada serviço tem dono e capacidade claros.
 - [ ] Está definido onde fica a orquestração entre serviços (interface, camada de API ou gateway) e que ela não contém regra de domínio.
@@ -85,6 +86,7 @@ Pontos que definem o estilo:
 - [ ] Cada serviço declara seu contrato e quem o consome.
 
 **Ao revisar**
+
 - [ ] Nenhum par de serviços se chama em cadeia como fluxo normal de requisição.
 - [ ] Nenhuma tabela tem mais de um serviço escrevendo nela.
 - [ ] Um serviço não lê tabelas de outro domínio de dados fora da visão ou API combinada.
@@ -179,15 +181,18 @@ Regra de promoção: se Cobrança precisar escalar de forma independente, extrai
 ## Referências
 
 **Livros**
+
 - Mark Richards e Neal Ford, *Fundamentals of Software Architecture* (capítulo sobre o estilo baseado em serviços, cap. 13 na 1ª edição; capítulo sobre SOA orientada a orquestração, cap. 17 na 2ª edição) — (não aberto: citado por conhecimento consolidado); apenas o trecho de busca da prévia pública foi aberto: https://www.google.com/books/feeds/volumes?q=%22service-based+architecture%22+%22federated+shared+libraries%22 — embasa: o acoplamento de um banco único e as bibliotecas compartilhadas federadas; a faixa de 4 a 12 serviços foi confirmada por notas de estudo abertas (abaixo).
 - Thomas Erl, *Service-Oriented Architecture: Concepts, Technology, and Design* e *SOA Principles of Service Design* — (não aberto: citado por conhecimento consolidado); resumo dos princípios abertos em https://www.informit.com/articles/article.aspx?p=2755721 e https://en.wikipedia.org/wiki/Service-orientation_design_principles — embasa: os oito princípios de orientação a serviços (contrato padronizado, baixo acoplamento, abstração, reusabilidade, autonomia, ausência de estado, descobribilidade, composabilidade).
 - Sam Newman, *Building Microservices* (2ª edição), cap. 1 — (não aberto: citado por conhecimento consolidado); resumo aberto: https://dev.to/dorneanu/book-summary-building-microservices-2nd-edition-2bm0 — embasa: banco compartilhado como acoplamento comum, microsserviços como forma de SOA.
 
 **Artigos/papers**
+
 - Mark Richards, *Microservices vs. Service-Oriented Architecture* (relatório O'Reilly, 2016), apresentação do autor com o mesmo conteúdo — https://www.slideshare.net/slideshow/microservicesvssoa/60796689 (lido apenas até cerca de 100.000 caracteres do texto) — embasa: taxonomia da SOA (serviços de negócio, corporativos, de aplicação e de infraestrutura), papel do ESB, orquestração central, reuso e acoplamento, propriedade dividida, comparação com microsserviços. Página de divulgação do relatório: https://www.redhat.com/es/engage/microservices-vs-service-oriented-architecture
 - Shy Cohen, *Ontology and Taxonomy of Services in a Service-Oriented Architecture* (resumo arquivado) — https://learn.microsoft.com/en-us/archive/blogs/shycohen/ontology-and-taxonomy-of-services-in-a-service-oriented-architecture — embasa: existência de taxonomias alternativas de serviços (mensageria, utilitário, entidade, capacidade, atividade, processo).
 
 **Blogs**
+
 - James Lewis e Martin Fowler, *Microservices* — https://martinfowler.com/articles/microservices.html — embasa: extremidades inteligentes e canais simples, lições herdadas da SOA, ESB como lugar de lógica, gestão descentralizada de dados, granularidade grossa das APIs remotas, custos dos serviços distribuídos.
 - Martin Fowler, *ServiceOrientedAmbiguity* — https://martinfowler.com/bliki/ServiceOrientedAmbiguity.html — embasa: os vários significados de "SOA", inclusive o que lembra o estilo baseado em serviços.
 - Jim Webber, *Guerrilla SOA* (palestra, resumo) — https://www.infoq.com/presentations/webber-guerilla-soa — embasa: crítica do ESB como "verniz fino sobre uma bagunça existente" e preferência por inteligência fora da rede.
@@ -195,6 +200,7 @@ Regra de promoção: se Cobrança precisar escalar de forma independente, extrai
 - Salvador (Microsoft UK ADC), *Design: SOA Taxonomy, an object oriented approach* — https://learn.microsoft.com/en-us/archive/blogs/ukadc/design-soa-taxonomy-an-object-oriented-approach — embasa: falta de organização de serviços como causa do abandono de iniciativas SOA.
 
 **Sites/guias de referência**
+
 - Notas de estudo sobre o estilo baseado em serviços — https://the-evise.github.io/fundamentals-of-software-architecture/chapter-14-service-based-architecture-style.html — embasa: topologia, serviços grossos, orquestração fora dos serviços, banco compartilhado e suas mitigações, bibliotecas por domínio, governança, quando usar (notas sobre o livro, não o texto do livro).
 - Notas de estudo sobre arquitetura baseada em serviços — https://derekw.vercel.app/posts/architecture-service-based — embasa: variantes de topologia (várias interfaces, camada de API, banco dividido).
 - Notas de estudo sobre a SOA orientada a orquestração — https://romerogabriel.github.io/mastering-software-architecture/arch_styles/orchestration_arch — embasa: contexto histórico, barramento como gargalo e força política, problema de reuso e acoplamento (exemplo do serviço canônico de cliente).

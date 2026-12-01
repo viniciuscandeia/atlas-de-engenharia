@@ -12,6 +12,7 @@ Estes seis padrões tratam de quem fala com quem (Observer, Mediator, Chain of R
 ## Conceitos
 
 **Observer (observador, publicar-assinar local).**
+
 - *Intenção*: adicionar um mecanismo de inscrição para que vários objetos sejam notificados de eventos do objeto observado (publicador ou sujeito), sem que este conheça os assinantes concretos.
 - *Estrutura*: Publicador (guarda a lista de assinantes, com `inscrever`/`cancelar` e `notificar`), interface Assinante (em geral um método `atualizar`), Assinantes concretos, Cliente que cria e registra. O publicador pode enviar os dados no evento ou enviar a si mesmo para que o assinante consulte.
 - *Usos*: a mudança em um objeto exige reação de outros cujo conjunto é desconhecido ou muda em tempo de execução; interfaces de usuário (cliente anexa seus tratadores a um botão); acoplamento só durante um período.
@@ -25,6 +26,7 @@ Estes seis padrões tratam de quem fala com quem (Observer, Mediator, Chain of R
 - *Bom ajuste*: comunicação frouxa entre sistemas largamente independentes, mantidos por pessoas diferentes. *Mau ajuste*: código estreitamente relacionado dentro de uma funcionalidade; caminhos críticos de desempenho; trabalho síncrono lento.
 
 **Mediator (mediador).**
+
 - *Intenção*: reduzir dependências caóticas entre objetos, restringindo a comunicação direta e fazendo-os colaborar por meio de um mediador.
 - *Estrutura*: interface do Mediador, Mediador concreto (conhece os componentes e coordena), Componentes (conhecem só o mediador).
 - *Usos*: classes acopladas a muitas outras e difíceis de mudar; componente que não se reaproveita fora do programa por depender de seus pares; evitar subclasses de componentes só para reaproveitar comportamento básico.
@@ -32,6 +34,7 @@ Estes seis padrões tratam de quem fala com quem (Observer, Mediator, Chain of R
 - *Confusões*: Observer cria vínculos dinâmicos *unidirecionais* (assinantes seguem o publicador); Mediator remove as dependências mútuas, todas apontam para o mediador. Uma implementação comum de Mediator usa Observer (o mediador publica e os componentes assinam). Se todo componente vira publicador e liga-se dinamicamente aos outros, não resta mediador central: sobra uma rede distribuída de observadores. Facade não acrescenta funcionalidade e não centraliza a comunicação.
 
 **Chain of Responsibility (cadeia de responsabilidade).**
+
 - *Intenção*: desacoplar o remetente de uma requisição dos receptores, dando a vários objetos a chance de tratá-la, passando-a por uma cadeia de tratadores. Cada passo de processamento (autenticação, validação, cache) é um tratador independente de interface comum.
 - *Estrutura*: interface Tratador (`tratar`, referência ao próximo), tratadores concretos (tratam e/ou repassam; podem *interromper* a cadeia), Cliente que monta a cadeia.
 - *Usos*: requisições de tipos variados cujo tratamento e sequência não se conhecem de antemão; tratadores que precisam rodar em ordem; conjunto ou ordem de tratadores alterado em tempo de execução.
@@ -39,6 +42,7 @@ Estes seis padrões tratam de quem fala com quem (Observer, Mediator, Chain of R
 - *Confusões*: Decorator tem estrutura parecida, mas decoradores estendem e não interrompem o fluxo; tratadores podem executar operações independentes e parar a propagação. Com Composite, a cadeia sobe pelos pais até a raiz. Command pode ser o tratador ou a própria requisição.
 
 **Iterator (iterador).**
+
 - *Intenção*: mover a lógica de percorrer para fora da coleção, em um objeto separado, para que o cliente acesse os elementos sem conhecer a representação.
 - *Estrutura*: interface Iterator (`temProximo`, `proximo`), iteradores concretos, interface de coleção que cria o iterador, Cliente.
 - *Usos*: estrutura interna complexa (árvore, grafo) com acesso simples; tirar a travessia da lógica de negócio; trabalhar com estruturas variadas por interfaces comuns.
@@ -46,6 +50,7 @@ Estes seis padrões tratam de quem fala com quem (Observer, Mediator, Chain of R
 - *Nas linguagens de hoje*: iteração é recurso embutido (laço "para cada", geradores) e coleções com funções de ordem superior (mapear, filtrar, dobrar) a substituem; raramente se escreve a classe do padrão. O iterador *interno* (passa-se uma operação que é aplicada a cada elemento) é mais simples que o externo; o externo continua necessário para percorrer várias coleções em paralelo ou pausar.
 
 **Visitor (visitante).**
+
 - *Intenção*: separar algoritmos dos objetos sobre os quais operam; novas operações viram classes de visitante, sem alterar as classes dos elementos.
 - *Estrutura*: Visitante (um método `visitar` por classe de elemento), visitantes concretos, Elemento (método `aceitar(visitante)`, que chama o método correspondente à própria classe), estrutura de objetos (em geral Composite).
 - *Despacho duplo*: escolher o método pelo tipo de *dois* objetos exige duas chamadas: `aceitar` (polimorfismo no elemento) e `visitar` (escolhido pelo elemento pelo seu tipo concreto). Sobrecarga não resolve, pois o compilador a escolhe pelos tipos estáticos.
@@ -54,6 +59,7 @@ Estes seis padrões tratam de quem fala com quem (Observer, Mediator, Chain of R
 - *Equivalência com tipo soma*: um tipo soma (um valor é exatamente um entre casos fixos) com casamento de padrões é a mesma ideia e é a forma mais curta e declarativa quando a linguagem a oferece; o Visitor é a forma de obter a mesma garantia (todos os casos tratados) em linguagem orientada a objetos sem soma, ao custo de uma pequena hierarquia (ver [07](./07-padroes-e-recursos-de-linguagem.md)). O eixo de extensão decide: Visitor e soma tornam barato *acrescentar operações* e caro *acrescentar casos*; polimorfismo comum faz o inverso.
 
 **Interpreter (interpretador).**
+
 - *Intenção*: dada uma linguagem, definir uma representação de sua gramática e um interpretador que usa a representação para avaliar sentenças.
 - *Estrutura*: uma classe por tipo de expressão, com método `interpretar`; contexto com o estado global; cliente que recebe a árvore já analisada. O padrão não cuida da análise sintática.
 - *Usos*: regras, filtros ou expressões pequenas, de gramática simples e estável, avaliadas muitas vezes.
@@ -92,6 +98,7 @@ Estes seis padrões tratam de quem fala com quem (Observer, Mediator, Chain of R
 ## Checklist
 
 **Ao planejar**
+
 - [ ] O emissor precisa mesmo desconhecer os receptores?
 - [ ] A notificação é local e síncrona, ou o caso exige entrega assíncrona e durável?
 - [ ] Defini quem cancela inscrições e quando.
@@ -99,6 +106,7 @@ Estes seis padrões tratam de quem fala com quem (Observer, Mediator, Chain of R
 - [ ] A gramática é pequena e estável?
 
 **Ao revisar**
+
 - [ ] Nenhum assinante lento ou que lança exceção afeta os demais ou o publicador.
 - [ ] Nenhum código depende da ordem de notificação.
 - [ ] O mediador não acumulou regra de negócio.
@@ -156,17 +164,21 @@ A versão com Visitor equivale a essa: cada função vira uma classe de visitant
 ## Referências
 
 **Livros**
+
 - Robert Nystrom, *Game Programming Patterns*, capítulo Observer — https://gameprogrammingpatterns.com/observer.html — embasa: armadilhas do Observer (síncrono, ouvinte esquecido, referências pendentes, fluxo difícil de seguir), versão com funções e critério de bom e mau ajuste.
 - Erich Gamma, Richard Helm, Ralph Johnson, John Vlissides, *Design Patterns: Elements of Reusable Object-Oriented Software*, capítulo 5 — https://www.informit.com/store/design-patterns-elements-of-reusable-object-oriented-9780201633610 — embasa: catálogo comportamental, incluindo Interpreter (página oficial aberta; texto do livro não aberto: citado por conhecimento consolidado, com as regras confirmadas pelas fontes abertas abaixo).
 - Joshua Kerievsky, *Refactoring to Patterns*, capítulos de generalização e acumulação — https://www.informit.com/store/refactoring-to-patterns-9780321213358 — embasa: Replace Hard-Coded Notifications with Observer, Replace Implicit Language with Interpreter, Move Accumulation to Visitor.
 
 **Artigos/papers**
+
 - Peter Norvig, *Design Patterns in Dynamic Languages* — https://norvig.com/design-patterns/design-patterns.pdf — embasa: Observer e Mediator por combinação de métodos, Iterator interno com fechos, Interpreter por macros e Visitor por funções de primeira classe.
 
 **Blogs**
+
 - Mark Seemann, *Visitor as a sum type* — https://blog.ploeh.dk/2018/06/25/visitor-as-a-sum-type/ — embasa: equivalência entre Visitor e tipo soma e a escolha entre os dois.
 
 **Sites/guias de referência**
+
 - Refactoring Guru, *Observer* — https://refactoring.guru/design-patterns/observer — embasa: estrutura, passos e relação com Mediator, Chain of Responsibility e Command.
 - Refactoring Guru, *Mediator* — https://refactoring.guru/design-patterns/mediator — embasa: intenção, objeto-deus e relação com Observer e Facade.
 - Refactoring Guru, *Chain of Responsibility* — https://refactoring.guru/design-patterns/chain-of-responsibility — embasa: tratadores em ordem, interrupção e relação com Decorator.

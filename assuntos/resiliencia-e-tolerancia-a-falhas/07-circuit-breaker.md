@@ -12,6 +12,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/03-falhas-em-cascata-sobrecarga
 **Definição.** Circuit breaker (disjuntor) é um proxy em torno de uma chamada a uma dependência que observa os resultados recentes e, quando a dependência parece estar falhando, passa a rejeitar chamadas localmente, sem executá-las. Ao rejeitar, o chamador recebe erro imediato em vez de esperar o timeout.
 
 **Problema que resolve (e que timeout e retentativa não resolvem).**
+
 - Timeout limita a espera de *uma* chamada, mas cada chamada ainda gasta o orçamento inteiro de espera. Com dependência lenta ou morta e tráfego constante, todas as requisições esperam até o timeout e retêm threads, conexões e memória até esgotar o recurso compartilhado. Ver [timeouts e propagação de prazos](./04-timeouts-e-propagacao-de-prazos.md).
 - Retentativa assume que a falha é transitória e tenta de novo. Contra falha persistente ou sobrecarga, multiplica a carga sobre a dependência já degradada. Ver [retentativas](./05-retentativas-backoff-e-jitter.md) e [falhas em cascata](./03-falhas-em-cascata-sobrecarga-e-metaestabilidade.md).
 - O circuit breaker adiciona **memória**: lembra que a dependência falhou há pouco e deixa de tentar. Retentativa é otimista (vai funcionar); o disjuntor é pessimista (provavelmente não vai funcionar, não gaste recurso).
@@ -29,6 +30,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/03-falhas-em-cascata-sobrecarga
 O estado deriva de dois dados: o contador/taxa de falhas e o tempo desde a abertura.
 
 **Critérios de abertura.**
+
 - *Falhas consecutivas*: simples, reage a queda total; ignora falha parcial.
 - *Contagem em janela*: N falhas em T segundos. Evita que falhas esparsas acumuladas abram o circuito.
 - *Taxa de erro em janela, com volume mínimo*: erros/total acima de X% com pelo menos M chamadas na janela. É o critério dominante em tráfego variável. O volume mínimo impede abertura por 1 erro em 2 chamadas.
@@ -39,6 +41,7 @@ O estado deriva de dois dados: o contador/taxa de falhas e o tempo desde a abert
 **Janelas.** Por contagem (últimas N chamadas) reage na mesma velocidade qualquer que seja o tráfego, mas com tráfego baixo olha para um passado distante. Por tempo (últimos T segundos) é previsível em duração, mas precisa de volume mínimo. Contador que zera periodicamente é a versão mais simples; janela deslizante em baldes é mais suave e evita efeito de borda.
 
 **Granularidade.** O disjuntor deve cobrir o menor conjunto de chamadas que compartilha a mesma causa de falha:
+
 - Por dependência lógica inteira: simples, mas corta tráfego saudável quando só parte falha.
 - Por instância/endpoint de rede da dependência: uma réplica ruim não derruba o acesso às boas.
 - Por operação ou rota: uma operação cara ou com bug não contamina as baratas.
@@ -48,6 +51,7 @@ Granularidade muito fina dá amostra estatística pequena e muitos circuitos par
 **Onde mora o estado.** Estado local por processo é o padrão: sem dependência extra, sem latência, mas cada instância aprende sozinha e com amostra pequena. Estado compartilhado entre instâncias converge mais rápido, mas cria nova dependência e novo ponto de falha; raramente compensa.
 
 **O que conta como falha.**
+
 - Conta: timeout, conexão recusada/resetada, erro de infraestrutura da dependência, indicação explícita de indisponibilidade ou sobrecarga, resposta lenta além do limiar.
 - Não conta: erros de negócio (recurso não encontrado, validação, conflito), erros causados pelo chamador (requisição malformada, não autorizado), cancelamento feito pelo próprio cliente. Esses refletem resultado normal da lógica, não saúde da dependência. Contá-los abre o circuito por culpa de entrada ruim e transforma um usuário defeituoso em indisponibilidade para todos.
 - Caso ambíguo: sinal de limitação de taxa pela dependência. Indica que o chamador deve reduzir volume; conta como falha para fins de abertura e, de preferência, abre com tempo mínimo indicado pela dependência.
@@ -59,6 +63,7 @@ Granularidade muito fina dá amostra estatística pequena e muitos circuitos par
 **Alternativa: limitação adaptativa no cliente.** Em vez de um corte binário, cada cliente mantém, numa janela de poucos minutos, o total de requisições que tentou enviar e o total que a dependência aceitou. Enquanto tentativas ≤ K × aceitas, envia tudo. Acima disso, descarta localmente cada nova requisição com probabilidade que cresce com a razão. O descarte local não conta como aceito, então a razão continua alta enquanto a dependência rejeita. Resultado: o tráfego converge suavemente para algo próximo do que a dependência aceita, sem oscilar entre tudo e nada, sem dependência adicional e sem latência extra. K menor é mais agressivo; K próximo de 2 propaga mais rápido a volta da dependência. Limita-se quando rejeitar custa quase o mesmo que processar (reduzir K) e quando o cliente envia tráfego esparso (visão pobre do estado). Variante relacionada: reservar um orçamento de retentativas (balde que enche com sucessos e esvazia a cada retentativa), que também degrada de forma contínua. Ver também [load shedding](./12-load-shedding.md) para o lado do servidor.
 
 **Problemas conhecidos.**
+
 - *Comportamento modal e oscilação*: abre, fecha, reabre. O sistema alterna entre dois regimes em vez de modular a carga.
 - *Abertura em bloco*: muitos clientes, cada um com sua amostra local, abrem quase juntos e fecham quase juntos; a dependência vê carga desaparecer e voltar em rajada.
 - *Piora de falha parcial*: se 20% das chamadas falham e o disjuntor abre, 80% de chamadas que dariam certo são cortadas. A disponibilidade percebida cai abaixo da disponibilidade real da dependência.
@@ -113,6 +118,7 @@ Granularidade muito fina dá amostra estatística pequena e muitos circuitos par
 ## Checklist
 
 **Ao planejar**
+
 - [ ] A chamada tem timeout curto e coerente com o prazo total do pedido.
 - [ ] Foi definida a lista de erros que contam e a lista dos que não contam.
 - [ ] Foi escolhido o critério de abertura (consecutivas, contagem em janela, taxa com volume mínimo, lentidão) com justificativa.
@@ -126,6 +132,7 @@ Granularidade muito fina dá amostra estatística pequena e muitos circuitos par
 - [ ] Verificado se rede, gateway ou malha já fazem circuit breaking, para evitar duplicação.
 
 **Ao revisar**
+
 - [ ] Erros de negócio e de entrada não alimentam o contador.
 - [ ] Volume mínimo impede abertura por amostra pequena.
 - [ ] O meio aberto não libera tráfego integral.
@@ -219,16 +226,20 @@ função enviar(req):
 ## Referências
 
 **Livros**
+
 - Michael T. Nygard, *Release It!*, 2ª ed., padrão Circuit Breaker (capítulo Stability Patterns) — (não aberto: citado por conhecimento consolidado) — embasa: origem do padrão, uso junto com timeout, falhar rápido e proteção contra falha em cascata; confirmado pelas fontes abertas abaixo.
 - Beyer, Jones, Petoff, Murphy (org.), *Site Reliability Engineering*, cap. 21 "Handling Overload" — https://sre.google/sre-book/handling-overload/ — embasa: limitação adaptativa no cliente (contadores de tentativas e aceitas, multiplicador K, rejeição local probabilística) e seus limites.
 
 **Artigos/papers**
+
 - Nenhum aberto.
 
 **Blogs**
+
 - Martin Fowler, "CircuitBreaker" — https://martinfowler.com/bliki/CircuitBreaker.html — embasa: três estados, limiar por contagem e taxa, o que conta como falha, registro e alerta de mudanças de estado, controle manual, reação do cliente (fallback/enfileirar).
 - Marc Brooker, "Fixing retries with token buckets and circuit breakers" — https://brooker.co.za/blog/2022/02/28/retries.html — embasa: comportamento modal, abertura precoce com muitos clientes, piora de falha parcial, orçamento de retentativas e variante só para retentativas.
 
 **Sites/guias de referência**
+
 - Azure Architecture Center, "Circuit Breaker pattern" — https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker — embasa: relação com retentativa, tipos de exceção, recuperabilidade, sondagem por verificação de saúde, diferenciação de recursos (shards), abertura acelerada, quando não usar.
 - microservices.io, "Pattern: Circuit Breaker" — https://microservices.io/patterns/reliability/circuit-breaker.html — embasa: contexto de chamadas síncronas entre serviços, esgotamento de threads e dificuldade de escolher timeouts sem falsos positivos.

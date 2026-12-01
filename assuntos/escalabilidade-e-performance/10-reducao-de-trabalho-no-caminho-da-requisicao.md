@@ -34,6 +34,7 @@ relacionados: [escalabilidade-e-performance/02-latencia-percentis-e-cauda, escal
 **Resposta parcial ou "boa o bastante".** Quando um fator de incerteza ou lentidão impede a resposta completa a tempo, devolver o que já se tem, sinalizado como incompleto, pode servir melhor ao usuário do que esperar o mais lento componente. Isso é uma técnica de redução de latência da cauda por abandono de trabalho, distinta de hedging e requisições atadas, que adicionam trabalho (ver [02](./02-latencia-percentis-e-cauda.md)).
 
 **Fronteiras deste tópico.**
+
 - Filas, jobs em background e agendamento como mecanismo: ver [../mensageria-e-processamento-assincrono/](../mensageria-e-processamento-assincrono/).
 - CQRS e modelos de leitura como estilo arquitetural: ver [../arquitetura-e-estilos/](../arquitetura-e-estilos/).
 - Views materializadas, desnormalização e paginação dentro do banco: ver [../banco-de-dados/06-desnormalizacao-consciente.md](../banco-de-dados/06-desnormalizacao-consciente.md) e [../banco-de-dados/11-acesso-a-dados-pela-aplicacao.md](../banco-de-dados/11-acesso-a-dados-pela-aplicacao.md).
@@ -129,6 +130,7 @@ relacionados: [escalabilidade-e-performance/02-latencia-percentis-e-cauda, escal
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Cada passo do caminho da requisição foi classificado em antes, depois, só se necessário, uma vez só ou nunca.
 - [ ] A razão entre leituras e escritas do resultado foi estimada, e a escolha escrita × leitura está justificada com número.
 - [ ] A defasagem máxima aceitável de cada resultado pré-computado foi acordada com o dono do requisito.
@@ -142,6 +144,7 @@ relacionados: [escalabilidade-e-performance/02-latencia-percentis-e-cauda, escal
 - [ ] Nenhum valor monetário, de estoque ou de autorização depende de resultado aproximado.
 
 **Ao revisar**
+
 - [ ] O volume lido da fonte por requisição é compatível com o volume devolvido ao cliente (razão próxima de 1).
 - [ ] Nenhum filtro, projeção ou agregação é feito na aplicação quando a fonte poderia fazê-lo.
 - [ ] Trabalho "adiado" não roda na mesma capacidade que atende as requisições sem limite de concorrência.
@@ -259,19 +262,23 @@ search(q, deadline):
 ## Referências
 
 **Livros**
+
 - Martin L. Abbott, Michael T. Fisher, *Scalability Rules: Principles for Scaling Web Sites*, 2ª ed., amostra oficial da editora (sumário, prefácio e capítulo 2) — https://ptgmedia.pearsoncmg.com/images/9780134431604/samplepages/9780134431604.pdf — embasa: existência e título das regras "Reduce Objects Where Possible" (5), "Don't Check Your Work" (17), "Relax Temporal Constraints" (19), "Don't Select Everything" (35) e "Communicate Asynchronously as Much as Possible" (43), usadas como alinhamento de rotulagem; o corpo das regras 17, 19 e 35 não foi lido no trecho aberto (não aberto: citado por conhecimento consolidado, capítulos 5, 6 e 10 da 2ª edição) — as regras de trabalho evitável aqui estão confirmadas por outras fontes abertas.
 - Martin Kleppmann, *Designing Data-Intensive Applications*, capítulo 1 (exemplo de linha do tempo: consulta na leitura × linha do tempo mantida por escrita × híbrido para contas de grande audiência) e capítulo 11 (processamento derivado e atualização incremental) — (não aberto: citado por conhecimento consolidado) — embasa: escolha entre calcular na escrita ou na leitura e o híbrido por audiência; confirmado por fonte aberta secundária abaixo (https://learning-software-engineering.github.io/Topics/System_Design/Twitter_System_Design.html), que descreve as duas abordagens, o custo de escrita proporcional ao número de seguidores e o tratamento diferenciado de contas de grande audiência.
 
 **Artigos/papers**
+
 - Butler W. Lampson, *Hints for Computer System Design* (1983) — https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/acrobat-17.pdf — embasa: "tornar rápido" em vez de geral, tratar caso normal e pior caso separadamente ("o normal deve ser rápido, o pior deve progredir"), cache de respostas de cálculos caros com invalidação por atualização incremental, dicas verificáveis, computar em segundo plano ("fazer o mínimo de trabalho antes de responder"), força bruta quando em dúvida e descarte de carga para controlar a demanda.
 - Burton H. Bloom, *Space/Time Trade-offs in Hash Coding with Allowable Errors* (CACM, 1970) — https://www.cs.princeton.edu/courses/archive/spr05/cos598E/bib/p422-bloom.pdf — embasa: troca de espaço por uma pequena fração de erros de comissão, útil quando a grande maioria dos testes é de não membros; o exemplo de hifenização em que regras simples resolvem a maior parte e um dicionário em disco só é consultado para os casos que o filtro não rejeita, com redução de cerca de 84% nos acessos ao disco no exemplo numérico do artigo.
 - Jeffrey Dean, Luiz André Barroso, *The Tail at Scale* (CACM, 2013) — https://www.andrew.cmu.edu/user/gaurij/18-847F-Readings/tail_at_scale.pdf — embasa: respostas "boas o bastante" (devolver resultados ligeiramente incompletos após uma fração suficiente de respostas, porque a chance de um componente específico ter o melhor resultado é pequena), requisições canário contra caminhos de código não testados em consultas de alta distribuição, e o enquadramento de hedging e requisições atadas (só mencionadas e delegadas ao tópico 02).
 
 **Blogs**
+
 - Marc Brooker, *Caches, Modes, and Unstable Systems* — https://brooker.co.za/blog/2021/08/27/caches.html — embasa: um cache cria dois modos estáveis (cheio e vazio) e pode manter o sistema preso no modo ruim; boas estratégias têm retroalimentação (contrapressão, concorrência limitada); posição minoritária sobre dependência de cache para sustentar carga.
 - Adrian Colyer (The Morning Paper), *The Tail at Scale – Dean and Barroso 2013* — https://blog.acolyer.org/2015/01/15/the-tail-at-scale/ — embasa: resumo secundário das técnicas do artigo original (hedged requests com cerca de 5% de carga extra, requisições atadas, respostas boas o bastante, canário).
 
 **Sites/guias de referência**
+
 - Microsoft Azure Architecture Center, *Extraneous Fetching antipattern* — https://learn.microsoft.com/en-us/azure/architecture/antipatterns/extraneous-fetching/ — embasa: buscar mais dados do que a operação precisa, projeção de campos e agregação onde o dado reside, paginação para consultas sem limite, e a razão volume lido ÷ volume devolvido como sintoma.
 - Microsoft Azure Architecture Center, *Busy Front End antipattern* — https://learn.microsoft.com/en-us/azure/architecture/antipatterns/busy-front-end/ — embasa: mover trabalho pesado para outra thread do mesmo processo ainda consome recursos e degrada as demais requisições; solução com camada de execução separada e concorrência controlada.
 - Microsoft Azure Architecture Center, *Materialized View pattern* — https://learn.microsoft.com/en-us/azure/architecture/patterns/materialized-view — embasa: visão pré-populada e descartável, estratégias de refresh, defasagem, publicação atômica de nova versão, monitoramento da idade e custo de refresh.

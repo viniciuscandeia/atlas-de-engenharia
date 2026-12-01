@@ -12,6 +12,7 @@ relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-co
 **Ideia central.** Um modelo é correto quando só consegue representar situações que o domínio permite. Há duas famílias de técnica para obter isso no código: (a) **contratos**, que declaram o que cada operação exige, garante e preserva e são verificados em execução ou por análise; (b) **tipos**, que fazem o compilador (ou o construtor do objeto) recusar o que é inválido antes de qualquer lógica rodar. A segunda é preferível sempre que for expressável, porque falha mais cedo, não depende de execução e não pode ser desligada. A primeira cobre o que os tipos não alcançam.
 
 **Design por contrato.** Cada operação tem um contrato entre quem chama (cliente) e quem implementa (fornecedor):
+
 - **Pré-condição**: o que deve ser verdade antes da chamada. É obrigação do cliente e benefício do fornecedor. Se for falsa, o corpo da operação não deve executar e a falha é culpa do cliente.
 - **Pós-condição**: o que o fornecedor garante ao terminar, desde que a pré-condição tenha valido. Se for falsa, a culpa é do fornecedor.
 - **Invariante de classe**: propriedade do estado interno que vale sempre que um cliente puder observar o objeto: depois da construção e antes e depois de cada operação pública. Dentro de uma operação ela pode ficar temporariamente violada, desde que seja restabelecida antes de devolver o controle.
@@ -25,6 +26,7 @@ relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-co
 **Objeto sempre válido.** Todo objeto, desde o fim do construtor até o descarte, satisfaz sua invariante. Consequências de projeto: não existe construtor que deixe o objeto "incompleto para ser preenchido depois"; não há método de alteração que viole a invariante nem que a deixe quebrada entre duas chamadas; o estado interno mutável não vaza (coleções e objetos internos são copiados ou expostos só como leitura). Quem recebe o objeto não precisa revalidá-lo.
 
 **Estados ilegais irrepresentáveis.** Em vez de aceitar qualquer combinação de campos e proibi-la por validação, escolhe-se uma estrutura de dados em que a combinação inválida não pode ser escrita. Vocabulário mínimo:
+
 - **Tipo produto** (registro, tupla): "A **e** B". O número de estados é o produto dos estados dos campos. Dois campos opcionais independentes dão quatro combinações; se o domínio só admite três, o tipo mente.
 - **Tipo soma** (união discriminada, variante, hierarquia fechada): "A **ou** B **ou** C", cada alternativa com seus próprios dados. Cada estado carrega só os campos que existem naquele estado.
 - Regra de projeto: conte os estados que o tipo admite e compare com os que o domínio admite. A diferença é a superfície de bugs.
@@ -42,6 +44,7 @@ relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-co
 **Programação defensiva × confiança em contratos internos.** Defensiva: cada módulo protege-se de qualquer entrada, mesmo redundante. Por contrato: o módulo declara o que exige e os clientes cumprem. Em uma fronteira de confiança (entrada externa, outro processo, biblioteca pública sem controle dos chamadores) a defesa é obrigatória, e é *análise* de entrada, tratada em [erros e validação](../erros-e-validacao/). Entre componentes que a mesma equipe controla e que passaram pela fronteira, repetir checagens é ruído: gera código morto, testes de caminhos impossíveis e a falsa impressão de que a pré-condição é opcional.
 
 **Linguagens sem tipos algébricos ou de tipagem dinâmica.** As ideias valem, o mecanismo muda:
+
 - Sem tipos soma: hierarquia fechada (classe base selada ou conjunto fixo de subclasses) com uma subclasse por estado, ou um objeto com um discriminador e construtores nomeados que só produzem combinações válidas; e uma checagem de exaustividade por teste ou análise estática.
 - Sem encapsulamento forte: convenção de construtor privado, fábrica única e imutabilidade por contrato.
 - Tipagem dinâmica: o tipo específico continua existindo como classe de valor com construtor que valida, mas a garantia só é aplicada em tempo de execução, na construção. Nada impede que um valor de tipo errado seja passado adiante; por isso os testes e uma camada de anotações de tipo verificadas por ferramenta (quando disponível) assumem o papel do compilador. Contratos em execução (asserções) são relativamente mais valiosos aqui.
@@ -102,6 +105,7 @@ relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-co
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Listei as invariantes do conceito em linguagem de domínio (o que nunca pode ser verdade ou deixar de ser) antes de escolher a estrutura de dados.
 - [ ] Contei os estados que o tipo admite e comparei com os que o domínio admite; os excedentes viraram tipo soma, construtor validante ou contrato.
 - [ ] Identifiquei os conceitos com regra, unidade ou risco de troca e decidi quais viram tipo específico (e quais ficam primitivos, com justificativa).
@@ -114,6 +118,7 @@ relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-co
 - [ ] Verifiquei o que a linguagem alvo permite (tipos soma, tipos opacos, construtor privado) e escolhi o mecanismo equivalente.
 
 **Ao revisar**
+
 - [ ] Todo construtor público deixa o objeto válido; não há construção em duas fases nem setter que quebre a invariante.
 - [ ] Estado interno mutável não vaza (coleções devolvidas como cópia ou leitura; argumentos mutáveis copiados na entrada).
 - [ ] Nenhum registro tem flag + campos opcionais que só valem em certos valores da flag.
@@ -245,15 +250,18 @@ Leitura: o primeiro esboço admite combinações que o domínio proíbe e exige 
 ## Referências
 
 **Livros**
+
 - Scott Wlaschin, *Domain Modeling Made Functional* (Pragmatic Bookshelf, 2018), capítulos "Domain Modeling with Types" e "Integrity and Consistency in the Domain" — https://pragprog.com/titles/swdddf/domain-modeling-made-functional/ — embasa: modelagem de valores simples, aplicação de invariantes com o sistema de tipos, regras de negócio como tipos, estados ilegais irrepresentáveis (consultada a página oficial com descrição e sumário; o texto dos capítulos não foi aberto, regras confirmadas pelos blogs do mesmo autor e pelo texto de Yaron Minsky abaixo).
 - Bertrand Meyer, *Object-Oriented Software Construction*, 2ª ed., capítulo 11 "Design by Contract: building reliable software" e capítulo 16 sobre herança e subcontrato (não aberto: citado por conhecimento consolidado) — embasa: pré-condição, pós-condição, invariante, tolerante × exigente, princípio da não redundância, regras de subcontrato; confirmado por Eiffel Software (guia oficial) e pela Wikipédia abaixo, e pelo resultado de busca sobre o princípio da não redundância (fonte secundária, não aberta diretamente).
 - Joshua Bloch, *Effective Java* (não aberto: citado por conhecimento consolidado), itens sobre validar parâmetros, cópias defensivas e minimizar a mutabilidade — embasa: copiar na entrada e na saída para não vazar estado interno; confirmado pelo conceito de aliasing em Fowler (ValueObject), abaixo.
 
 **Artigos/papers**
+
 - Bertrand Meyer, "Applying 'Design by Contract'", *IEEE Computer*, 1992 — https://se.inf.ethz.ch/~meyer/publications/computer/contract.pdf — embasa: a descrição da programação defensiva como proteção redundante de cada módulo e a motivação para o subcontrato; só um fragmento do PDF foi legível, os demais pontos vieram do guia oficial abaixo.
 - C. A. R. Hoare, "An Axiomatic Basis for Computer Programming", *CACM*, 1969 — https://www.cs.cmu.edu/~crary/819-f09/Hoare69.pdf — embasa: origem da tripla pré-condição/programa/pós-condição (a abertura retornou só imagem de PDF; a notação foi confirmada pela Wikipédia abaixo).
 
 **Blogs**
+
 - Alexis King, "Parse, don't validate" — https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/ — embasa: análise × validação, fortalecer o argumento em vez de enfraquecer o retorno, análise na fronteira, "shotgun parsing", tipos abstratos com construtores inteligentes, custo em linguagens dinâmicas.
 - Scott Wlaschin, "Designing with types: Making illegal states unrepresentable" — https://fsharpforfunandprofit.com/posts/designing-with-types-making-illegal-states-unrepresentable/ — embasa: exemplo do contato com e-mail ou endereço, tipo soma como documentação da regra, quebra de compilação quando a regra muda.
 - Scott Wlaschin, "Designing with types: Single-case union types" — https://fsharpforfunandprofit.com/posts/designing-with-types-single-case-dus/ — embasa: envoltórios de primitivos, tipos restritos com construtor inteligente, construtor privado, quando empacotar e desempacotar, custos de cerimônia e duplicação.
@@ -262,5 +270,6 @@ Leitura: o primeiro esboço admite combinações que o domínio proíbe e exige 
 - Martin Fowler, "Replace Primitive with Object" — https://refactoring.com/catalog/replacePrimitiveWithObject.html — embasa: o exemplo antes/depois em que a comparação passa do chamador para o objeto (só o exemplo foi legível; a motivação não).
 
 **Sites/guias de referência**
+
 - Eiffel Software, "Design by Contract and Assertions" — https://www.eiffel.org/doc/solutions/Design_by_Contract_and_Assertions — embasa: definições de pré, pós e invariante, culpa do cliente × fornecedor, regra de herança (pré só enfraquece, pós só fortalece), visão de contrato, contrato × programação defensiva, monitoramento de asserções e ordem de desligamento.
 - Wikipédia, "Design by contract" — https://en.wikipedia.org/wiki/Design_by_contract — embasa: equivalência com tripla de Hoare, regras de subtipagem comportamental, programação ofensiva × defensiva, checagens em desenvolvimento e desligadas em produção, relação com testes.

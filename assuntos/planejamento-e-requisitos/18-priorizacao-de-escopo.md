@@ -154,6 +154,7 @@ Um modelo de pontuação produz um número com casas decimais a partir de entrad
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Objetivo do ciclo e critérios de decisão escritos antes de pontuar.
 - [ ] Decidido qual decisão é a que se toma agora: corte, ordem ou ranking dentro de balde.
 - [ ] Lista com nível de granularidade único e em quantidade administrável.
@@ -170,6 +171,7 @@ Um modelo de pontuação produz um número com casas decimais a partir de entrad
 - [ ] Capacidade reservada para habilitadores e requisitos não funcionais definida.
 
 **Ao revisar**
+
 - [ ] Cada número tem fonte, premissa e confiança registradas.
 - [ ] Itens empatados dentro da faixa de erro foram decididos por risco, aprendizado ou dependência, não pela casa decimal.
 - [ ] Os "must" somam esforço aceitável; nenhuma lista tem a maioria dos itens na categoria mais alta.
@@ -322,17 +324,20 @@ item: "Isolar o módulo de cobrança em serviço próprio"
 ## Referências
 
 **Livros**
+
 - Donald G. Reinertsen, *The Principles of Product Development Flow*, caps. sobre economia e sequenciamento (WSJF, CD3, custo do atraso, filas) — https://www.slideshare.net/slideshow/the-principles-of-product-development-flow-a-summary/72489409 (resumo de terceiros dos slides do livro; o livro em si não foi aberto: citado por conhecimento consolidado, com as regras confirmadas por Arnold e pela Wikipedia nas demais referências) — embasa: custo do atraso como medida central, ordem por CoD ÷ duração, ignorar custo afundado, estimativas intuitivas de CoD divergentes, filas e lotes pequenos.
 - Mike Cohn, *Agile Estimating and Planning*, caps. 9 e 10 (Prioritizing Themes; fatores: valor financeiro, custo, aprendizado, risco) — https://www.google.com/books/feeds/volumes?q=isbn:9780131479418 (apenas metadados: sem prévia disponível) (não aberto: citado por conhecimento consolidado; capítulo 10) — confirmado em texto aberto por https://www.mountaingoatsoftware.com/blog/5-key-factors-for-effective-product-backlog-prioritization — embasa: valor e custo primeiro, risco, aprendizado e dependência como ajustes, sem fórmula combinada.
 - Karl Wiegers e Joy Beatty, *Software Requirements*, cap. 16 (Setting Requirement Priorities) — (não aberto: citado por conhecimento consolidado; página da editora retornou acesso negado) — confirmado em texto aberto pelo artigo precursor do mesmo autor, listado abaixo — embasa: pesos relativos de valor, custo e risco; papéis de quem estima.
 
 **Artigos/papers**
+
 - Karl E. Wiegers, "First Things First: Prioritizing Requirements" — https://www.cs.hmc.edu/~markk/SWE_copies/prioritizing.html — embasa: escala alto/médio/baixo definida, granularidade única, matriz de valor/custo/risco com fórmula e exemplo numérico, "tudo é alta prioridade" (cerca de 85% alta), descope tardio, papéis (clientes valor; desenvolvedores custo e risco), inegociáveis fora da pontuação.
 - Noriaki Kano et al., modelo Kano (qualidade atrativa e obrigatória), 1984 — https://en.wikipedia.org/wiki/Kano_model (resumo enciclopédico; o artigo original não foi aberto) — embasa: cinco categorias (obrigatório, unidimensional, atrativo, indiferente, reverso), questionário funcional e disfuncional, tabela de avaliação, dinâmica ao longo do tempo, limites e termos instáveis.
 - Wikipedia, "Requirement prioritization" — https://en.wikipedia.org/wiki/Requirement_prioritization — embasa: comparação par a par (AHP) com razões de valor, abordagem custo-valor com diagrama, ICE e RICE, lista de técnicas (100 pontos, MoSCoW).
 - Wikipedia, "Outcome-Driven Innovation" — https://en.wikipedia.org/wiki/Outcome-Driven_Innovation — embasa: fórmula de opportunity scoring (importância + max(importância − satisfação, 0)), levantamento de importância e satisfação, lacunas (limiar não definido, duas formas da fórmula).
 
 **Blogs**
+
 - Joshua Arnold, Black Swan Farming, "Cost of Delay" — https://blackswanfarming.com/cost-of-delay/ — embasa: definição de CoD (derivada do valor em relação ao tempo), combinação de valor e urgência, tempo de espera dominando o ciclo, exemplo de custo de atrasar item de alto CoD.
 - Joshua Arnold, "Cost of Delay Divided by Duration" — https://blackswanfarming.com/cost-of-delay-divided-by-duration/ — embasa: CD3, premissas (recurso escasso, entrega sequencial, CoD como taxa semanal), foco no numerador, CD3 premia lotes menores, limites.
 - Joshua Arnold, "Comparing Cost of Delay approaches" — https://blackswanfarming.com/comparing-cost-of-delay-approaches — embasa: crítica a MoSCoW (empurra para "must"), à fórmula aditiva de framework de escala, a classes de serviço (urgência necessária mas não suficiente), à matriz 3×3, e recomendação de quantificar.
@@ -342,6 +347,7 @@ item: "Isolar o módulo de cobrança em serviço próprio"
 - Sean McBride, Intercom, "RICE: Simple prioritization for product managers" — https://www.intercom.com/blog/rice-simple-prioritization-for-product-managers/ — embasa: fórmula RICE, escalas de impacto e confiança, esforço em pessoa-mês, exemplo de três projetos, ressalvas (dependências, requisitos de entrada, desvio visível).
 
 **Sites/guias de referência**
+
 - Agile Business Consortium, MoSCoW (via página de produto equivalente) — https://www.productplan.com/glossary/moscow-prioritization/ — embasa: definições de must, should, could e won't, necessidade de acordo prévio sobre desempate e percentuais, MoSCoW não ordena dentro de baldes, vieses. A regra de "must" em até ~60% do esforço e "could" ~20% vem de https://www.agilebusiness.org/ (conhecimento consolidado; página oficial retornou erro) e foi relatada por fonte secundária na busca.
 - Scaled Agile Framework, WSJF — https://framework.scaledagile.com/wsjf/ — embasa: WSJF como CoD relativo ÷ duração relativa, três componentes do CoD, reordenação contínua, ignorar custo afundado, citação de Reinertsen sobre quantificar o CoD. A escala de Fibonacci modificada e o procedimento de dar 1 ao menor item vêm de descrição secundária (conhecimento consolidado; a página oficial limita o conteúdo).
 - Wikipedia, "Cost of delay" — https://en.wikipedia.org/wiki/Cost_of_delay — embasa: CoD como derivada do valor esperado total em relação ao tempo, unidade valor/tempo, relação com WSJF e CD3, dispersão de estimativas intuitivas relatada por Reinertsen.

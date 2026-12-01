@@ -142,6 +142,7 @@ relacionados: [escalabilidade-e-performance/01-fundamentos-de-desempenho-e-escal
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Operações críticas listadas e cada uma com orçamento (cauda e recurso), dono e origem do número.
 - [ ] Distinção feita entre métricas determinísticas (gate no pipeline) e métricas de tempo (estatística).
 - [ ] Funil definido: o que roda por mudança, o que roda contínuo no mainline, o que roda em liberação gradual e o que roda em produção.
@@ -155,6 +156,7 @@ relacionados: [escalabilidade-e-performance/01-fundamentos-de-desempenho-e-escal
 - [ ] Anotação de versões, flags, configuração e mudanças de dados na série temporal.
 
 **Ao revisar**
+
 - [ ] A mudança toca caminho crítico? Há evidência de medição antes/depois com incerteza?
 - [ ] A mudança altera complexidade em função do tamanho dos dados, acessos por requisição, chamadas remotas em laço, alocação ou tamanho de resposta?
 - [ ] Orçamentos afetados continuam cumpridos? Se foi estourado, a exceção está registrada?
@@ -284,11 +286,13 @@ se projecao(metrica, 90 dias) > orcamento: abrir_acao("antes de violar")
 ## Referências
 
 **Livros**
+
 - Brendan Gregg, *Systems Performance: Enterprise and the Cloud* (2ª ed.), caps. 2 (Metodologia) e 12 (Benchmarking) — https://www.brendangregg.com/systems-performance-2nd-edition-book.html — embasa: estrutura do livro (metodologia, benchmarking, observabilidade); conteúdo dos capítulos não aberto: citado por conhecimento consolidado para o uso de benchmark como forma de comparar escolhas e identificar regressões antes da produção; a regra é confirmada pelas fontes abertas abaixo.
 - Connie U. Smith, Lloyd G. Williams, *Performance Solutions: A Practical Guide to Creating Responsive, Scalable Software* (não aberto: citado por conhecimento consolidado), capítulos sobre o processo de engenharia de desempenho de software, princípios e modelos de desempenho — embasa: revisão de desempenho no projeto e uso de modelos simples cedo no ciclo de vida (regra 41); confirmada pelos relatos de Daly et al. e da Netflix, que mostram o custo de descobrir regressões tardiamente.
 - Autor não identificado na página, *Fast by Default*, cap. 6 — https://livebook.manning.com/book/fast-by-default/chapter-6 — embasa: orçamentos como limites aplicáveis a mudanças de código, objetivo versus orçamento, granularidade global versus por equipe ou funcionalidade, dono, exceções, revisão de orçamentos (regras 1 a 8). Obs.: a página aberta continha principalmente títulos de seção.
 
 **Artigos/papers**
+
 - David Daly, William Brown, Henrik Ingo, Jim O'Leary, David Bradford, *The Use of Change Point Detection to Identify Software Performance Regressions in a Continuous Integration System* (ICPE 2020) — https://arxiv.org/pdf/2003.00584 — embasa: limiar fixo e seus problemas, decomposição do ruído em plataforma, software e gerador de carga, detecção de mudança de nível, retroatividade e atraso de dias, triagem com gravidade em log da razão, testes controle, ruído correlacionado, bisseção do intervalo suspeito, números de eficácia (regras 10, 14, 17, 18, 20, 21, 31, 32, 44).
 - David Daly, *Creating a Virtuous Cycle in Performance Testing at MongoDB* (ICPE 2021) — https://arxiv.org/pdf/2101.10231 — embasa: equipe dedicada de triagem, mais de uma métrica por teste e percentis, descartar resultados suspeitos com teste controle e o custo do mecanismo de repetição, comparação entre versões arbitrárias com filtro de dois desvios (regras 13, 16, 22, 43; nota minoritária).
 - Michael Lindon, Chris Sanden, Vaché Shirikian, *Rapid Regression Detection in Software Deployments through Sequential Testing* (2022) — https://arxiv.org/pdf/2205.14762 — embasa: canário como experimento controlado, risco de "olhar repetidamente" testes de amostra fixa, testes sequenciais com controle de falso positivo, regressão além da média (cauda), regra de parada para aceitar equivalência aproximada (regras 25 a 28).
@@ -296,9 +300,11 @@ se projecao(metrica, 90 dias) > orcamento: abrir_acao("antes de violar")
 - Gang Ren et al., *Google-Wide Profiling: A Continuous Profiling Infrastructure for Data Centers* (IEEE Micro, 2010) — https://research.google/pubs/google-wide-profiling-a-continuous-profiling-infrastructure-for-data-centers/ — embasa: perfil contínuo em produção com custo desprezível (regra 29). Obs.: apenas o resumo foi aberto.
 
 **Blogs**
+
 - Angus Croll, Netflix Technology Blog, *Fixing Performance Regressions Before they Happen* (jan. 2022) — https://noise.getoto.net/2022/01/24/fixing-performance-regressions-before-they-happen/ — embasa: testes por pull request e na integração, três repetições, resumo por métrica, limiar de anomalia sobre janela de resultados, mudança de nível como aviso, queda de alertas. Obs.: o original no site do autor retornou acesso negado; foi aberta uma cópia sindicada do mesmo post (regras 11, 19, 24, 45).
 - Engineering at Meta, *Preventing performance regressions with Health Compass and Incident Tracker* (2020) — https://engineering.fb.com/developer-tools/incident-tracker/ — embasa: funil de detecção por estágio com trade-offs, cenário de desempenho único, análise semana a semana e entre liberações alinhada pelo tempo desde o lançamento, filtro por intervalo de confiança, subpopulações e percentis, consolidação de alertas, coleta automática de evidências (regras 22, 30, 33, 34 e funil de detecção).
 - Dan Luu, *Reading performance: tracing* — https://danluu.com/perf-tracing/ — embasa: percentis altos em vez de média, captura contínua de baixo custo para casos raros, problemas de causa comum entre componentes, um caso de degradação que durou anos sem detecção (regras 3 e 29).
 
 **Sites/guias de referência**
+
 - web.dev, *Performance budgets 101* — https://web.dev/articles/performance-budgets-101 — embasa: conceito de orçamento, métricas de quantidade e de marco temporal combinadas, orçamento por tipo de página, aplicação no build, três opções ao estourar o limite, acompanhamento ao longo do tempo (regras 4, 7). Aplicação específica ao cliente: ver [arquitetura de clientes](../arquitetura-de-clientes/).

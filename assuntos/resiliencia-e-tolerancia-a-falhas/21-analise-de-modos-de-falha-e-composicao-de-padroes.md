@@ -97,6 +97,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/01-fundamentos-de-resiliencia-e
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Fluxos de usuário e de sistema listados e ordenados por criticidade, com objetivo de nível de serviço de cada um.
 - [ ] Desenho decomposto por camada; fluxos sobrepostos aos componentes; pontos únicos de falha marcados.
 - [ ] Dependências internas e externas, incluindo escondidas (nomes, relógio, certificados, configuração, autenticação, descoberta), com dono e comportamento sob falha.
@@ -111,6 +112,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/01-fundamentos-de-resiliencia-e
 - [ ] Nível de resiliência por fluxo justificado por risco e custo; falhas aceitas registradas com dono.
 
 **Ao revisar**
+
 - [ ] Alguma chamada remota sem timeout, ou com timeout padrão da biblioteca nunca verificado?
 - [ ] Soma do pior caso (tentativas × timeout + backoff + espera de fila) cabe no prazo da camada superior?
 - [ ] Há retentativa em mais de uma camada do mesmo caminho?
@@ -213,16 +215,20 @@ Perguntas de revisão de prontidão para este fluxo (resposta registrada, com do
 ## Referências
 
 **Livros**
+
 - Michael T. Nygard, *Release It! Design and Deploy Production-Ready Software*, 2ª ed., Parte "Create Stability" (antipadrões e padrões de estabilidade) e Parte "Design for Production" — https://pragprog.com/titles/mnee2/release-it-second-edition/ — embasa: catálogo de antipadrões (pontos de integração, reação em cadeia, falha em cascata, threads bloqueadas, autoataque, efeitos de escala, capacidades desbalanceadas, efeito manada, multiplicador de força, respostas lentas, resultados ilimitados) e padrões (timeouts, circuit breaker, bulkheads, fail fast, descarte de carga, contrapressão, governor). Só o índice oficial foi aberto; o texto dos capítulos não foi aberto: citado por conhecimento consolidado (capítulos 4 e 5), com confirmação pelas fontes abertas abaixo.
 - Beyer, Jones, Petoff, Murphy (orgs.), *Site Reliability Engineering*, cap. 22 "Addressing Cascading Failures" — https://sre.google/sre-book/addressing-cascading-failures/ — embasa: limite e orçamento de retentativas, evitar retentativas em camadas, prazos e propagação, descarte de carga, degradação graciosa, teste até a falha, partida a frio e dependências não críticas fora do caminho crítico.
 - Beyer, Jones, Petoff, Murphy (orgs.), *Site Reliability Engineering*, cap. 27 "Reliable Product Launches at Scale" (lista de verificação de lançamento) — https://sre.google/sre-book/launch-checklist/ — embasa: perguntas de revisão de prontidão sobre arquitetura, dependências, capacidade, modos de falha e liberação.
 
 **Artigos/papers**
+
 - Richard I. Cook, *How Complex Systems Fail* — https://how.complexsystems.fail/ — embasa: acidentes sem causa raiz única, defeitos latentes, defesas em camadas, segurança como propriedade emergente, mudança como fonte de novos modos de falha.
 
 **Blogs**
+
 - Marc Brooker, *Fixing retries with token buckets and circuit breakers* — https://brooker.co.za/blog/2022/02/28/retries.html — embasa: amplificação por retentativa (1+N), orçamento por balde de fichas, disjuntor protegendo apenas retentativas, comportamento modal e limitações com muitos clientes pequenos.
 - Amazon Builders' Library, *Timeouts, retries, and backoff with jitter* — https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter — embasa: multiplicação de carga por retentativas em várias camadas (243x), retentativa em um único ponto, escolha do timeout por percentil, jitter, quando não retentar, ressalvas sobre disjuntores.
 
 **Sites/guias de referência**
+
 - Microsoft Azure Well-Architected Framework, Reliability, *Architecture strategies for performing failure mode analysis* — https://learn.microsoft.com/en-us/azure/well-architected/reliability/failure-mode-analysis — embasa: processo de FMA (fluxos, decomposição, dependências, pontos de falha, mitigação, detecção, documentação), distinção entre falha e erro, dependências fortes e fracas, priorização por severidade e probabilidade, tabela de exemplo.

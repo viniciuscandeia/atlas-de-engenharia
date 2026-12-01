@@ -27,6 +27,7 @@ Matriz de compatibilidade em nível de tabela (mesma lógica da hierarquia clás
 | IS | não | sim | sim | sim |
 
 **O que cada comando costuma adquirir** (varia por motor; confirme no manual do motor adotado):
+
 - Leitura simples consistente (snapshot): em motores com versionamento de linhas, não toma lock de linha; toma no máximo um lock de tabela que só conflita com DDL pesado.
 - `UPDATE`/`DELETE`: lock exclusivo de linha nas linhas afetadas, mais lock de tabela de intenção de escrita (compatível entre escritores).
 - `SELECT ... FOR UPDATE` / `FOR SHARE`: lock de linha explícito exclusivo/compartilhado nas linhas retornadas.
@@ -37,6 +38,7 @@ Matriz de compatibilidade em nível de tabela (mesma lógica da hierarquia clás
 **Locks de linha em motores com versionamento.** Bloqueiam só escritores e outros bloqueadores da mesma linha, nunca leitores simples. Podem não ter limite de memória (a marca fica na própria linha, o que gera escrita em disco ao fazer `FOR UPDATE`). Já o lock de tabela vive numa tabela de locks em memória de tamanho limitado.
 
 **Gap lock e next-key lock.** Em motores que implementam isolamento repetível por travamento de índice, uma varredura com lock trava também os **intervalos entre registros do índice** (gap) e o registro mais o intervalo anterior (next-key), para impedir fantasmas. Consequências práticas:
+
 - `SELECT ... WHERE c BETWEEN 10 AND 20 FOR UPDATE` impede inserir 15 mesmo que 15 não exista.
 - Igualdade em índice único sobre linha existente trava só o registro. Coluna sem índice ou com índice não único trava também o intervalo anterior; sem índice utilizável, a varredura toca (e trava) muito mais registros.
 - Gap locks só inibem inserção: dois gap locks sobre o mesmo intervalo não conflitam entre si. O conflito aparece quando outro `INSERT` (que adquire um lock de "intenção de inserção" no intervalo) tenta entrar.
@@ -64,6 +66,7 @@ O banco só garante atomicidade do teste-e-escrita; quem interpreta "0 linhas af
 **Transação ociosa.** Transação aberta sem executar nada (cliente esperando input, bug de vazamento de conexão, job externo lento) segura seus locks e também fixa o snapshot, impedindo a limpeza de versões antigas de linhas. O efeito secundário é inchaço de tabela e índice e lentidão progressiva em tabelas de alta rotatividade (filas).
 
 **Timeouts relevantes** (nomes genéricos):
+
 - timeout de espera por lock: aborta o comando que espera mais que N por um lock; vale por tentativa de aquisição e cobre locks explícitos e implícitos.
 - timeout de comando: limita a duração total do comando. Se for menor ou igual ao timeout de espera por lock, o de lock nunca dispara.
 - `idle_in_transaction_timeout`: encerra a sessão ociosa dentro de transação.
@@ -119,6 +122,7 @@ O banco só garante atomicidade do teste-e-escrita; quem interpreta "0 linhas af
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Mapeei quais recursos cada transação toca e em que ordem; defini uma ordem canônica (por tabela e por chave).
 - [ ] Escolhi explicitamente pessimista, otimista (versão) ou atômico por comando para cada caso de escrita concorrente.
 - [ ] Tabelas atualizadas por concorrência têm coluna de versão quando o fluxo é leitura-modifica-escreve com janela.
@@ -130,6 +134,7 @@ O banco só garante atomicidade do teste-e-escrita; quem interpreta "0 linhas af
 - [ ] Locks advisory têm namespace documentado e variante por transação.
 
 **Ao revisar**
+
 - [ ] Toda atualização condicional por versão confere linhas afetadas.
 - [ ] Nenhum `FOR UPDATE` sem índice de apoio na condição.
 - [ ] Lotes ordenados antes de atualizar; sem leitura compartilhada seguida de promoção.
@@ -228,18 +233,22 @@ repetir ate N vezes:
 ## Referências
 
 **Livros**
+
 - Martin Kleppmann, *Designing Data-Intensive Applications*, capítulo sobre transações (locks, lost update, isolamento) — https://dataintensive.net/ — embasa: referência de livro sobre bloqueio otimista/pessimista e controle de concorrência (a página oficial aberta não lista o sumário; o conteúdo específico do capítulo não foi lido).
 
 **Artigos/papers**
+
 - Jim Gray, Raymond Lorie, Gianfranco Putzolu, Irving Traiger, *Granularity of Locks and Degrees of Consistency in a Shared Data Base* (1976), resumo comentado — https://mwhittaker.github.io/papers/html/gray1976granularity.html — embasa: hierarquia de granularidade, modos IS/IX/S/SIX/X, matriz de compatibilidade e protocolo de locks de intenção.
 - Vlad Mihalcea, "Optimistic locking with a version property" — https://vladmihalcea.com/optimistic-locking-version-property-jpa-hibernate/ — embasa: `UPDATE ... WHERE versao = ?` e contagem de linhas afetadas como detecção de conflito.
 
 **Blogs**
+
 - Brandur Leach, "Postgres Queues" (brandur.org) — https://brandur.org/postgres-queues — embasa: efeito de transações longas e versões mortas sobre tabelas-fila, mitigações (predicado, jitter, lotes) e monitoramento.
 - Xata, "Schema changes and the Postgres lock queue" — https://xata.io/blog/migrations-and-exclusive-locks — embasa: fila de locks, DDL como amplificador, timeout de espera por lock curto e repetição com backoff, diagnóstico por bloqueadores.
 - Citus Data, "When Postgres blocks: 7 tips for dealing with locks" — https://www.citusdata.com/blog/2018/02/22/seven-tips-for-dealing-with-postgres-locks/ — embasa: timeout de espera por lock antes de DDL, ordenação consistente contra deadlock, criação concorrente de índice, evitar locks agressivos.
 
 **Sites/guias de referência**
+
 - Documentação do PostgreSQL, Explicit Locking — https://www.postgresql.org/docs/current/explicit-locking.html — embasa: modos e conflitos de lock de tabela e de linha, deadlocks e práticas, advisory locks (sessão vs transação, armadilha com LIMIT).
 - Documentação do PostgreSQL, SELECT (Locking Clause) — https://www.postgresql.org/docs/current/sql-select.html — embasa: `NOWAIT`, `SKIP LOCKED`, restrições, ordem e `LIMIT` com locking.
 - Documentação do PostgreSQL, Client Connection Defaults — https://www.postgresql.org/docs/current/runtime-config-client.html — embasa: timeout de espera por lock, timeout de comando, `idle_in_transaction_session_timeout`, `transaction_timeout`.

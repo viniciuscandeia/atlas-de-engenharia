@@ -14,6 +14,7 @@ A separação entre modelos de escrita e leitura em geral (por que separar, quan
 **Projeção.** Função que consome os eventos em ordem e mantém um modelo de leitura: `aplicar(estado_de_leitura, evento) -> estado_de_leitura`. O modelo pode ser uma tabela, um documento, um índice de busca, um agregado em memória. Ele é **derivado**: não é fonte de verdade, pode ser apagado e refeito a partir dos eventos. Um mesmo log alimenta quantas projeções o negócio precisar, cada uma na forma ideal para sua consulta. O armazém de eventos serve para ler um fluxo por identificador; consulta por conteúdo ("pedidos acima de X") é sempre projeção.
 
 **Projeção em linha versus assíncrona.**
+
 - *Em linha*: atualizada na mesma transação do anexar. Dá consistência imediata para aquela leitura, mas alonga a transação de escrita, impede escrita em lote e deixa uma projeção defeituosa bloquear a gravação de eventos. Serve a casos simples, de um só fluxo.
 - *Assíncrona*: um processador lê o log a partir de um ponto e atualiza o modelo depois. É o padrão para projeções complexas, entre fluxos ou com muita carga. Traz **consistência eventual**: entre anexar e projetar há atraso, e novos eventos podem chegar nesse intervalo.
 
@@ -22,11 +23,13 @@ A separação entre modelos de escrita e leitura em geral (por que separar, quan
 **Consistência eventual e leitura do próprio efeito.** O modelo de leitura pode estar atrás do armazém. O que o negócio vê muda: após um comando aceito, a tela pode ainda mostrar o estado anterior. Estratégias: devolver a versão ou posição produzida pelo comando e consultar apenas quando o checkpoint da projeção a alcançar; atualizar a tela otimisticamente; avisar que a atualização está em curso. Nunca decidir comandos com base no modelo de leitura.
 
 **Projeção versus reação.** Duas coisas diferentes consomem eventos:
+
 - *Projeção*: determinística, sem efeito externo, reproduzível. Pode ser refeita quantas vezes for preciso.
 - *Reação (tratador com efeito)*: envia mensagem, cobra, chama serviço. Não deve repetir em reprocessamento: o sistema externo não distingue reenvio de ação nova.
 Separe os dois em componentes distintos. A reprodução de eventos passados deve rodar em modo que suprima efeitos externos (os efeitos ficam atrás de um ponto único de saída, que sabe se está em reprodução) ou os efeitos ficam em tratadores que só avançam, sem rebobinar.
 
 **Estratégias de reconstrução.**
+
 - *No lugar*: apaga o modelo e reprocessa tudo. Simples; durante a reconstrução as consultas retornam vazio ou desatualizado, o que implica indisponibilidade ou leitura defasada.
 - *Azul e verde*: cria a nova versão da projeção em paralelo (nova tabela, novo índice), processa o histórico em segundo plano enquanto a antiga atende, e troca o destino das consultas quando a nova alcança o log (ou chega a um limite de atraso aceito). Evita a janela vazia e permite voltar atrás.
 - *Novo modelo de leitura*: para uma consulta nova, um processador assíncrono preenche o modelo a partir de todo o histórico.
@@ -80,6 +83,7 @@ A decisão padrão é criar um modelo novo para um requisito novo, em vez de alt
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Cada consulta tem um modelo de leitura dedicado e conhecido seu consumidor.
 - [ ] Definido se a projeção é em linha ou assíncrona, e por quê.
 - [ ] Há checkpoint por projeção, gravado com o efeito.
@@ -89,6 +93,7 @@ A decisão padrão é criar um modelo novo para um requisito novo, em vez de alt
 - [ ] A UI sabe como lidar com atraso entre comando e leitura.
 
 **Ao revisar**
+
 - [ ] Nenhum comando decide a partir de modelo de leitura.
 - [ ] Tratadores toleram reentrega do mesmo evento.
 - [ ] Reprocessamento não dispara cobrança, e-mail ou chamada externa.
@@ -146,17 +151,21 @@ reagir(evento PedidoEntregue):
 ## Referências
 
 **Livros**
+
 - Betts et al. (Microsoft patterns & practices), *Exploring CQRS and Event Sourcing*, Reference 3 "Introducing Event Sourcing" — https://learn.microsoft.com/en-us/previous-versions/msp-n-p/jj591559(v=pandp.10) — embasa: eventos que sincronizam o lado de leitura, reconstrução do lado de leitura por reprocessamento, cuidado com outros contextos que assinam os mesmos eventos, consulta por conteúdo feita no lado de leitura, histórico para consultas temporais e diagnóstico.
 - Betts et al., *Exploring CQRS and Event Sourcing*, Reference 4 "A CQRS and ES Deep Dive" — https://learn.microsoft.com/en-us/previous-versions/msp-n-p/jj591577(v=pandp.10) — embasa: projeções para o lado de leitura, versão do agregado no modelo de leitura e no comando, idempotência de mensagens, detecção de ordem por números de sequência.
 
 **Artigos/papers**
+
 - Michiel Overeem, Marten Spoor, Slinger Jansen, Sjaak Brinkkemper, *An Empirical Characterization of Event Sourced Systems and Their Schema Evolution — Lessons from Industry* — https://ar5iv.labs.arxiv.org/html/2104.01146 — embasa: reconstrução de projeções como gargalo e as mitigações relatadas por engenheiros, consistência eventual como principal dificuldade de aprendizado, erro de decidir a partir de consultas atrasadas.
 
 **Blogs**
+
 - Oskar Dudycz, *Rebuilding Event-Driven Read Models in a safe and resilient way* — https://event-driven.io/en/rebuilding_event_driven_read_models — embasa: checkpoints, reconstrução no lugar versus azul e verde versus novo modelo, projeção em linha versus assíncrona, concorrência na reconstrução, posse única, estado persistente que sobrevive a queda.
 - Martin Fowler, *Event Sourcing* — https://martinfowler.com/eaaDev/EventSourcing.html — embasa: reprodução completa, consulta temporal, efeitos externos (suprimir em reprodução, registrar respostas de consultas externas), bitemporal como complicação a evitar, replicação de leitura por fluxo.
 - Martin Kleppmann, *Stream processing, Event sourcing, Reactive, CEP… and making sense of it all* — https://martin.kleppmann.com/2015/01/29/stream-processing-event-sourcing-reactive-cep.html — embasa: leitura como visão em cache do log, reconstrução de qualquer cache por reprocessamento, múltiplas visões derivadas.
 - Kurrent, *How to model event sourced systems efficiently* — https://kurrentdb.kurrent.io/blog/how-to-model-event-sourced-systems-efficiently/ — embasa: eventos arquivados em reconstrução chegam fora de ordem, tratadores idempotentes, horário e identificadores de negócio nos dados do evento.
 
 **Sites/guias de referência**
+
 - Microsoft Azure Architecture Center, *Event Sourcing pattern* — https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing — embasa: visões materializadas como projeções, consistência eventual, idempotência de consumidores, entrega ao menos uma vez, regeneração de estado a qualquer momento.

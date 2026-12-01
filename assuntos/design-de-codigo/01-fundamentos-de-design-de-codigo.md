@@ -134,6 +134,7 @@ O detalhamento de tipos de coesão e de acoplamento e as métricas correspondent
 ## Checklist
 
 **Ao planejar**
+
 - [ ] A lista de decisões prováveis de mudar foi feita e cada uma tem um único módulo dono.
 - [ ] A decomposição não segue a ordem de execução; se seguir, há justificativa registrada.
 - [ ] Cada módulo tem uma frase que descreve seu segredo (o que ele sabe e os outros não).
@@ -145,6 +146,7 @@ O detalhamento de tipos de coesão e de acoplamento e as métricas correspondent
 - [ ] O horizonte de vida do código foi estimado e o nível de investimento em design é coerente com ele.
 
 **Ao revisar**
+
 - [ ] Mudar uma decisão (formato, armazenamento, regra) tocaria um só módulo? Teste mentalmente três mudanças prováveis.
 - [ ] Há alguma decisão conhecida por mais de um módulo (inclusive "pela porta dos fundos", como dois módulos que assumem o mesmo formato)?
 - [ ] Algum módulo é raso: interface quase do tamanho da implementação, métodos que só delegam, vários envoltórios para o caso comum?
@@ -247,18 +249,22 @@ garantirAusente(chave)    // sucesso tanto se existia quanto se não existia
 ## Referências
 
 **Livros**
+
 - John Ousterhout, *A Philosophy of Software Design*, caps. 1 a 11 (complexidade e sintomas, programação tática × estratégica, módulos profundos, ocultação de informação, camadas, puxar complexidade para baixo, erros, projetar duas vezes) — https://web.stanford.edu/~ouster/cgi-bin/book.php (página do autor, aberta) — resumo por capítulo: https://dev.to/carstenbehrens/summary-of-a-philosophy-of-software-design-by-john-ousterhout-c52 e notas: https://lethain.com/notes-philosophy-software-design/ (resumos abertos; o texto integral do livro não foi aberto) — embasa: definição de complexidade, os três sintomas e as duas causas, tática × estratégica e a faixa de 10% a 20%, módulos profundos × rasos, excesso de classes, vazamento de informação, definir erros fora de existência, projetar duas vezes, lista de sinais de alerta.
 - Steve McConnell, *Code Complete*, 2ª ed., cap. 5 (Design in Construction: complexidade como imperativo técnico primário, ocultação de informação como heurística de projeto) — (não aberto: citado por conhecimento consolidado; as regras de ocultação de informação e de gestão de complexidade estão confirmadas por Parnas e Ousterhout acima) — embasa: o enquadramento de gestão de complexidade e ocultação como heurística de design.
 
 **Artigos/papers**
+
 - D. L. Parnas, *On the Criteria To Be Used in Decomposing Systems into Modules*, Communications of the ACM, 1972 — https://cse.sc.edu/~mgv/csce330f24/ParnasCriteria.pdf — embasa: comparação entre decomposição por fluxograma e por ocultação de informação, critério "módulo = decisão escondida", decisões prováveis de mudar, interface mínima, não decompor por ordem temporal, benefícios esperados da modularização.
 - Frederick P. Brooks Jr., *No Silver Bullet: Essence and Accident in Software Engineering*, 1986 (reimpresso em *The Mythical Man-Month*, ed. de aniversário) — https://worrydream.com/refs/Brooks-NoSilverBullet.pdf — embasa: essência × acidente, as quatro propriedades inerentes (complexidade, conformidade, mutabilidade, invisibilidade), o argumento dos 9/10, hierarquia como corte de ligações.
 - Ben Moseley, Peter Marks, *Out of the Tar Pit*, 2006 — https://curtclifton.net/papers/MoseleyMarks06a.pdf — embasa: complexidade como causa raiz, definição de essencial e acidental relativa ao problema do usuário, estado mutável e controle como fontes de complexidade acidental, efeito do estado sobre testes.
 - Edsger W. Dijkstra, *On the Role of Scientific Thought* (EWD447), 1974 — https://bengravell.github.io/knowledge-base/papers/1974_dijkstra_on_the_role_of/ (página de resumo, aberta; o texto original não foi aberto) — embasa: origem e definição da separação de interesses; confirmado em https://en.wikipedia.org/wiki/Separation_of_concerns (aberta) — embasa: aplicações (por tempo, qualidade, visão, módulo), relação com modularidade e interesses transversais.
 
 **Blogs**
+
 - Joel Spolsky, *The Law of Leaky Abstractions*, 2002 — https://www.joelonsoftware.com/2002/11/11/the-law-of-leaky-abstractions/ — embasa: toda abstração não trivial vaza, exemplos de vazamento (transporte confiável, memória virtual, consultas equivalentes, arquivos remotos) e consequências para quem as usa.
 - Martin Fowler, *Design Stamina Hypothesis*, 2007 — https://martinfowler.com/bliki/DesignStaminaHypothesis.html — embasa: curvas sem design × bom design, linha de retorno do design, caráter conjectural e implicação para trocar design por velocidade.
 
 **Sites/guias de referência**
+
 - Wikipedia, *Separation of concerns* — https://en.wikipedia.org/wiki/Separation_of_concerns — embasa: formas de aplicar a separação de interesses, relação com modularidade e limite da separação perfeita (fonte secundária).

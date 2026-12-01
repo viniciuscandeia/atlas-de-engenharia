@@ -74,6 +74,7 @@ Leia primeiro as regras-núcleo. Abra o tópico indicado só quando a tarefa toc
 ## Bibliografia essencial
 
 Livros (a maioria só por página oficial, trecho ou resenha; ver ressalvas em cada tópico):
+
 - Ousterhout, A Philosophy of Software Design. https://web.stanford.edu/~ouster/cgi-bin/book.php (01, 03, 21, 26)
 - Fowler, Refactoring, 2ª ed. https://martinfowler.com/books/refactoring.html e trecho https://www.informit.com/articles/article.aspx?p=2952392 (22, 23)
 - Fowler, Patterns of Enterprise Application Architecture (catálogo). https://martinfowler.com/eaaCatalog/ (11, 16, 17, 18, 19)
@@ -89,6 +90,7 @@ Livros (a maioria só por página oficial, trecho ou resenha; ver ressalvas em c
 - Tornhill, Software Design X-Rays. https://pragprog.com/titles/atevol/software-design-x-rays/ (24, 25)
 
 Artigos e papers:
+
 - Parnas, On the Criteria To Be Used in Decomposing Systems into Modules. https://cse.sc.edu/~mgv/csce330f24/ParnasCriteria.pdf (01, 20)
 - Brooks, No Silver Bullet. https://worrydream.com/refs/Brooks-NoSilverBullet.pdf (01)
 - Moseley e Marks, Out of the Tar Pit. https://curtclifton.net/papers/MoseleyMarks06a.pdf (01, 08)
@@ -105,6 +107,7 @@ Artigos e papers:
 - Nagappan e Ball, Use of relative code churn measures. https://www.st.cs.uni-saarland.de/edu/recommendation-systems/papers/ICSE05Churn.pdf (25)
 
 Blogs e artigos de referência:
+
 - Fowler, Is Design Dead?. https://martinfowler.com/articles/designDead.html (04, 10, 26)
 - Fowler, Inversion of Control Containers and the Dependency Injection pattern. https://martinfowler.com/articles/injection.html (09, 10)
 - Fowler, Yagni. https://martinfowler.com/bliki/Yagni.html (04, 26)

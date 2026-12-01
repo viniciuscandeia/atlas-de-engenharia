@@ -22,6 +22,7 @@ relacionados: [banco-de-dados/01-fundamentos-do-modelo-relacional, banco-de-dado
 **Custo é unidade arbitrária.** O custo do plano é uma soma ponderada de páginas lidas (sequenciais e aleatórias) e tuplas processadas em CPU. Só compara planos da mesma consulta no mesmo banco; não é tempo. Dois números por nó: custo de partida (antes da primeira linha) e custo total.
 
 **Estatísticas.** O otimizador não olha os dados na hora de planejar; consulta estatísticas coletadas por amostragem:
+
 - contagem aproximada de linhas e páginas por tabela e índice;
 - por coluna: fração de nulos, largura média, número de valores distintos, lista de valores mais comuns com frequências, histograma de faixas com população aproximadamente igual para o restante;
 - opcionalmente, estatísticas estendidas entre colunas (dependência funcional, distintos combinados, combinações mais comuns).
@@ -129,6 +130,7 @@ A varredura sequencial não é um defeito: ler 30% de uma tabela por índice (ac
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Defini quais consultas são críticas (volume × latência) e o orçamento de tempo de cada uma.
 - [ ] Habilitei estatísticas por consulta normalizada (tempo total, chamadas, linhas, buffers) em produção.
 - [ ] Habilitei o log de plano de consultas lentas com limite de duração.
@@ -140,6 +142,7 @@ A varredura sequencial não é um defeito: ler 30% de uma tabela por índice (ac
 - [ ] Planejei a rotina de atualização de estatísticas após cargas em massa.
 
 **Ao revisar**
+
 - [ ] Capturei o plano real com tempo, linhas, execuções e buffers, não só o estimado.
 - [ ] Comparei estimado × real em cada nó e achei o primeiro desvio grande.
 - [ ] Multipliquei tempo por número de execuções nos nós internos de laço.
@@ -201,6 +204,7 @@ WHERE DATE(p.criado_em) = CURRENT_DATE
 ```
 
 **Diagnóstico.** Plano real: varredura sequencial em `pedido` (rows estimated=200, actual=1.800.000), laço aninhado com 1.800.000 execuções de busca em `cliente`. Leitura:
+
 1. Erro de cardinalidade no primeiro nó: o predicado com função impede o uso do histograma da coluna, então a estimativa cai para um palpite fixo (muito baixo).
 2. Com 200 linhas estimadas, o laço aninhado parece barato; com o real, é o gargalo.
 3. A varredura descarta quase tudo o que lê.
@@ -218,6 +222,7 @@ WHERE p.criado_em >= :inicio_do_dia
 ```
 
 Com o índice `(status, criado_em)`, o otimizador agora estima corretamente a faixa a partir do histograma e escolhe, conforme o volume:
+
 - poucas linhas (centenas): varredura por índice + laço aninhado com busca por chave em `cliente`;
 - muitas linhas (centenas de milhares): varredura por bitmap em `pedido` + junção por hash com `cliente` (só as colunas necessárias na tabela hash).
 
@@ -268,12 +273,15 @@ ORDER BY criado_em DESC, id DESC LIMIT 50;
 ## Referências
 
 **Livros**
+
 - Markus Winand, *SQL Performance Explained*, sumário e descrição oficial (indexação, cláusula WHERE, junções, ordenação e agrupamento, resultados parciais, planos de execução) — https://sql-performance-explained.com/ — embasa: a organização do tópico (predicados que escondem o uso do índice, algoritmos de junção, top-N e paginação, planos de execução) e a postura de otimizar guiado por uso real do índice.
 
 **Artigos/papers**
+
 - Viktor Leis, Andrey Gubichev, Atanas Mirchev, Peter Boncz, Alfons Kemper, Thomas Neumann, *How Good Are Query Optimizers, Really?*, PVLDB 9(3), 2015 — https://www.vldb.org/pvldb/vol9/p204-leis.pdf — embasa: erro de cardinalidade como fator dominante, suposições de independência e uniformidade, subestimação crescente com o número de junções, correlações que atravessam junções, impacto menor do modelo de custo, risco do laço aninhado sem índice e de tabela hash subdimensionada, benefício da enumeração exaustiva.
 
 **Blogs**
+
 - Markus Winand, *Use The Index, Luke!* — Obfuscated Conditions — https://use-the-index-luke.com/sql/where-clause/obfuscation — embasa: classes de predicado que impedem o uso de índice (datas, tipos misturados, colunas combinadas, lógica "esperta", aritmética).
 - Markus Winand, *Use The Index, Luke!* — Case-Insensitive Search / função em coluna — https://use-the-index-luke.com/sql/where-clause/functions/case-insensitive-search — embasa: função em coluna como caixa preta para o otimizador; índice sobre expressão ou coluna gerada como correção.
 - Markus Winand, *Use The Index, Luke!* — Joins — https://use-the-index-luke.com/sql/join — embasa: junção sempre em pares, ordem de junção afeta desempenho e não resultado, os três algoritmos.
@@ -283,6 +291,7 @@ ORDER BY criado_em DESC, id DESC LIMIT 50;
 - pganalyze, documentação de EXPLAIN — https://pganalyze.com/docs/explain — embasa: padrões de diagnóstico (estimativa errada, varredura que descarta muito, ordenação e hash em disco, estatística velha, deslocamento grande).
 
 **Sites/guias de referência**
+
 - Documentação do PostgreSQL, *Using EXPLAIN* — https://www.postgresql.org/docs/current/using-explain.html — embasa: estrutura do plano, unidades de custo, nós de varredura e junção, tempo real por execução e loops, buffers, spills, plano paralelo, execução real de comandos que alteram dados.
 - Documentação do PostgreSQL, *Statistics Used by the Planner* — https://www.postgresql.org/docs/current/planner-stats.html — embasa: estatísticas por coluna, valores mais comuns, histograma, distintos, precisão de estatística, estatísticas estendidas (dependência, distintos combinados, combinações mais comuns).
 - Documentação do PostgreSQL, *Query Planning (configuração)* — https://www.postgresql.org/docs/current/runtime-config-query.html — embasa: constantes de custo, parâmetros de desativação de algoritmos como ferramenta temporária, limites de reordenação de junção, busca genética, modos de plano genérico e personalizado.

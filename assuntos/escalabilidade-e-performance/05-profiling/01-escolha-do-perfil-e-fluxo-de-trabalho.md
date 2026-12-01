@@ -32,6 +32,7 @@ relacionados: [escalabilidade-e-performance/04-metodologias-de-analise-de-desemp
 **O gargalo muda de lugar.** Depois de uma correção, o perfil seguinte costuma ser dominado por outra coisa. Em exemplo clássico, trocar uma estrutura associativa por uma sequência cortou o tempo pela metade e deslocou o domínio para alocação e coleta de lixo. O fluxo é um laço, não uma passada única.
 
 **Fluxo de trabalho.**
+
 1. Formular hipótese a partir do sintoma e das métricas (qual recurso limita).
 2. Medir a linha de base com a métrica de negócio ou de latência.
 3. Coletar o perfil do tipo que responde à hipótese, sob carga representativa.
@@ -73,6 +74,7 @@ relacionados: [escalabilidade-e-performance/04-metodologias-de-analise-de-desemp
 ## Checklist
 
 **Ao planejar**
+
 - [ ] O sintoma está descrito com métrica (latência em percentil, vazão, memória residente) e com a carga que o reproduz.
 - [ ] O recurso limitante foi identificado por utilização, saturação e erros.
 - [ ] O tipo de perfil foi escolhido pela tabela de decisão e está registrado com a hipótese.
@@ -80,6 +82,7 @@ relacionados: [escalabilidade-e-performance/04-metodologias-de-analise-de-desemp
 - [ ] Há como coletar o perfil sem reiniciar o sistema e com sobrecarga estimada.
 
 **Ao revisar**
+
 - [ ] O perfil foi coletado sob carga representativa, com número de amostras suficiente e repetido ao menos uma vez.
 - [ ] Valor próprio e cumulativo foram lidos; o trecho escolhido está no caminho da requisição.
 - [ ] Cada mudança teve nova medição e novo perfil, e o ganho medido é compatível com a fração atacada.
@@ -121,17 +124,21 @@ funcao investigar(sintoma, carga):
 ## Referências
 
 **Livros**
+
 - Brendan Gregg, *Systems Performance: Enterprise and the Cloud*, 2ª ed., caps. 2, 4, 6 e 7 — https://www.brendangregg.com/systems-performance-2nd-edition-book.html — embasa: existência e escopo dos capítulos de metodologia, observabilidade, CPUs e memória (página oficial, sumário e capítulos de amostra do índice completo; o texto dos capítulos 2, 4, 6 e 7 não foi aberto). Amostra oficial da editora (prefácio, sumário detalhado e capítulo 3): https://ptgmedia.pearsoncmg.com/images/9780136820154/samplepages/9780136820154_Sample.pdf — embasa: o sumário lista seções de Profiling (1.7.2, 2.3.13, 6.5.4) e de CPU Profiling (5.4.1).
 
 **Artigos/papers**
+
 - Humphrey Burchell, Octave Larose, Sophie Kaleba, Stefan Marr, *Don't Trust Your Profiler: An Empirical Study on the Precision and Accuracy of Java Profilers* (MPLR 2023) — https://stefan-marr.de/downloads/mplr23-burchell-et-al-dont-trust-your-profiler.pdf — embasa: perfis são probabilísticos, coletas distintas podem apontar itens diferentes como mais quentes e ferramentas discordam entre si.
 
 **Blogs**
+
 - Brendan Gregg, *CPU Utilization is Wrong* — https://www.brendangregg.com/blog/2017-05-09/cpu-utilization-is-wrong.html — embasa: utilização conta ciclos parados como ocupados, instruções por ciclo e o limiar 1,0 como heurística.
 - Equipe da linguagem Go, *Profiling Go Programs* — https://go.dev/blog/pprof — embasa: valor próprio e cumulativo, limite de 100 quadros por pilha, laço de perfil e correção com deslocamento do gargalo para alocação.
 - Stefan Marr, *Don't (blindly) trust your profiler* — https://stefan-marr.de/2023/09/dont-blindly-trust-your-profiler/ — embasa: não agir sobre um único perfil e comparar ferramentas.
 
 **Sites/guias de referência**
+
 - Brendan Gregg, *Off-CPU Analysis* — https://www.brendangregg.com/offcpuanalysis.html — embasa: CPU e fora da CPU cobrem o tempo da thread; latência exige olhar o tempo bloqueado.
 - Documentação de diagnósticos da linguagem Go — https://go.dev/doc/diagnostics — embasa: tipos de perfil (CPU, memória, bloqueio, contenção, pilhas de tarefas), interferência entre perfis e coleta de um perfil por vez.
 - Documentação da ferramenta pprof — https://github.com/google/pprof/blob/main/doc/README.md — embasa: definição de valor próprio e cumulativo e contagem única em recursão.

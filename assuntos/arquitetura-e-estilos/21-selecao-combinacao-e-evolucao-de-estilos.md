@@ -64,6 +64,7 @@ Equipe, comunicação com especialistas do domínio e maturidade operacional cos
 
 ### Começar simples
 Dois argumentos sustentam preferir a opção mais simples até haver evidência contrária:
+
 1. **Custo da distribuição (prêmio).** Cada unidade implantável adicional traz chamadas remotas que falham e demoram, consistência eventual, implantação automatizada obrigatória, observabilidade distribuída e versionamento de contratos. Esse custo só se paga quando a complexidade do sistema o supera.
 2. **Fronteiras desconhecidas.** Fronteiras de serviço são difíceis de mudar; mover funcionalidade entre serviços custa muito mais que refatorar dentro de um monolito. Quem decide fronteiras antes de conhecer o domínio as decide errado e as congela.
 
@@ -75,6 +76,7 @@ Um sistema híbrido combina estilos de eixos diferentes ou usa estilos diferente
 ## Regras
 
 ### Processo de seleção
+
 1. **DEVE** partir de um conjunto curto (3 a 5) de atributos prioritários já definidos e ordenados, e de restrições de contexto declaradas (equipe, operação, prazo, orçamento, regulação). Porque: sem critério explícito a escolha vira preferência, moda ou hábito.
 2. **DEVE** tratar a escolha como trade-off e registrar o que se sacrifica, não só o que se ganha. Porque: todo estilo sacrifica algo; um benefício listado sem custo indica análise incompleta.
 3. **DEVE** escolher por eixo (topologia, estrutura interna, interação e dados) e por parte do sistema, não "um estilo para tudo". Porque: partes diferentes têm atributos e incertezas diferentes.
@@ -85,6 +87,7 @@ Um sistema híbrido combina estilos de eixos diferentes ou usa estilos diferente
 8. **DEVE** reavaliar a escolha quando uma variável de contexto mudar de forma material (tamanho da equipe, carga, requisito, domínio conhecido). Porque: a análise de trade-offs vale para o contexto em que foi feita.
 
 ### Começar simples
+
 9. **DEVE** adotar por padrão um monolito modular (unidade única de implantação com módulos de fronteira nítida) para sistema novo ou de domínio ainda em descoberta. Porque: entrega mais rápido, custa menos para operar e deixa as fronteiras amadurecerem antes de virarem contratos de rede.
 10. **DEVE** justificar por evidência a passagem a uma topologia com mais unidades implantáveis: necessidade de escala heterogênea, contenção real entre equipes, requisitos de implantação ou isolamento independentes, tecnologias distintas por parte. Porque: o prêmio de distribuição é certo; o benefício só existe se houver o problema que ele resolve.
 11. **DEVE** medir antes de distribuir por desempenho: comparar com uma implementação simples e eficiente em uma única máquina e distribuir apenas se a carga ou os requisitos de disponibilidade de fato não couberem. Porque: sistemas distribuídos escalam bem em curva e mal em tempo absoluto quando a linha de base é fraca.
@@ -92,6 +95,7 @@ Um sistema híbrido combina estilos de eixos diferentes ou usa estilos diferente
 13. **DEVERIA** aceitar que o estilo inicial pode ser sacrificial (planejado para ser substituído em partes) desde que a modularidade interna seja mantida. Porque: substituir módulos é barato quando as fronteiras existem; qualidade interna sacrificada cobra juros mais rápido que a substituição.
 
 ### Combinação e estilos distintos por parte
+
 14. **DEVE** definir para cada parte quatro coisas: o estilo da topologia, o estilo interno, o modelo de interação nas fronteiras e o modelo de dados. Porque: isso evita que um estilo escolhido para uma parte se espalhe por inércia às outras.
 15. **DEVE** expor entre partes de estilos diferentes apenas contratos explícitos (interface, evento, mensagem), nunca a estrutura interna. Porque: o estilo interno é detalhe da parte e precisa poder mudar sem arrastar os vizinhos.
 16. **DEVERIA** usar estrutura interna pesada (hexagonal, clean) apenas onde há lógica de domínio rica e variação de infraestrutura a isolar; em partes de cadastro simples usar camadas finas ou fatias verticais. Porque: cerimônia sem problema a resolver é custo de manutenção.
@@ -100,6 +104,7 @@ Um sistema híbrido combina estilos de eixos diferentes ou usa estilos diferente
 19. **EVITAR** combinar estilos cujas restrições se contradizem sem um mecanismo explícito de reconciliação (ver "Combinações" em Decisões). Porque: a soma costuma gerar complexidade sem o benefício de nenhum dos dois.
 
 ### Preservar a evolução
+
 20. **DEVE** manter fronteiras de módulo com interface pública explícita, dependências sem ciclos e verificação automática dessas regras desde o primeiro dia. Porque: são o único ativo que torna a divisão futura uma extração, não uma reescrita.
 21. **DEVE** manter a propriedade de dados por módulo (cada módulo é o único que escreve em suas estruturas; sem junções nem chaves estrangeiras entre módulos; acesso a dados alheios pela interface do dono). Porque: dados compartilhados são o principal obstáculo à separação posterior.
 22. **DEVERIA** evitar transações que cruzem módulos e tratar fluxos entre módulos de forma que já tolere consistência eventual quando a fronteira for candidata a virar serviço. Porque: transação entre módulos é o acoplamento que mais custa desfazer.
@@ -109,12 +114,14 @@ Um sistema híbrido combina estilos de eixos diferentes ou usa estilos diferente
 26. **DEVE** tratar a evolução entre estilos como migração incremental com o sistema entregando valor, não como reescrita total. A mecânica está em [decomposição de monolito em serviços](./13-decomposicao-de-monolito-em-servicos.md). Porque: reescritas totais acumulam risco e atrasam a validação.
 
 ### Sinais de que o estilo deixou de servir
+
 27. **DEVE** definir, junto com a escolha, os sinais mensuráveis que indicariam o esgotamento do estilo ("gatilhos"), e observá-los. Porque: sem gatilho a mudança acontece tarde (por crise) ou cedo (por moda).
 28. **DEVE** tratar a decisão de sair de um estilo com o mesmo rigor da de entrar, inclusive no sentido inverso (consolidar serviços finos demais em unidades maiores). Porque: a granularidade excessiva é tão real quanto o monolito grande demais ([granularidade](./10-granularidade-de-servicos-e-monolito-distribuido.md)).
 
 ## Decisões
 
 ### Escolha da topologia
+
 | Se | Faça | Senão |
 |---|---|---|
 | Domínio em descoberta, equipe única ou pequena, prazo curto | Monolito modular com verificação de fronteiras | Avance na linha abaixo se houver evidência de limite real |
@@ -127,6 +134,7 @@ Um sistema híbrido combina estilos de eixos diferentes ou usa estilos diferente
 | Produto com variações estáveis por cliente ou por regra | Microkernel no módulo configurável | Parâmetros e regras em dados |
 
 ### Escolha do modelo de interação e de dados
+
 | Se | Faça | Senão |
 |---|---|---|
 | Interações exigem resposta imediata e consistência forte, poucas partes | Chamada síncrona local ou remota, transação local | Avalie assíncrono para o que tolera atraso |
@@ -137,6 +145,7 @@ Um sistema híbrido combina estilos de eixos diferentes ou usa estilos diferente
 | Fluxo entre serviços é complexo, com compensação e regras de erro | Orquestração explícita | Coreografia para fluxos curtos e estáveis |
 
 ### Combinações
+
 | Combinação | Avaliação | Condição ou correção |
 |---|---|---|
 | Monolito modular + hexagonal ou fatias verticais por módulo | Funciona bem | Estrutura interna proporcional à complexidade do módulo |
@@ -154,6 +163,7 @@ Um sistema híbrido combina estilos de eixos diferentes ou usa estilos diferente
 | Hexagonal completa em módulos de cadastro simples | Cerimônia sem benefício | Camadas finas ou fatias verticais |
 
 ### Quando mudar de estilo (gatilhos)
+
 | Sinal em produção ou no desenvolvimento | Leitura | Ação |
 |---|---|---|
 | Uma unidade de trabalho típica altera muitos módulos ou serviços, e as mesmas unidades mudam sempre juntas | Fronteiras erradas (acoplamento de mudança) | Redesenhar fronteiras ou consolidar; não dividir mais |
@@ -170,6 +180,7 @@ Um sistema híbrido combina estilos de eixos diferentes ou usa estilos diferente
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Os 3 a 5 atributos prioritários estão ordenados e há pelo menos uma restrição eliminatória declarada?
 - [ ] Os fatores de contexto (domínio, incerteza, equipe, maturidade, capacidade operacional, dados, prazo) foram avaliados e registrados?
 - [ ] A opção mais simples que atende aos atributos atuais foi identificada e, se foi rejeitada, há evidência registrada?
@@ -182,6 +193,7 @@ Um sistema híbrido combina estilos de eixos diferentes ou usa estilos diferente
 - [ ] A decisão e os trade-offs foram registrados conforme [decisoes-e-documentacao](../decisoes-e-documentacao/)?
 
 **Ao revisar**
+
 - [ ] A proposta se apoia em requisitos e restrições do sistema, não em casos de organizações de escala ou contexto muito diferentes?
 - [ ] Existe verificação automática das dependências entre módulos ou serviços?
 - [ ] Há estilos adotados cujo problema correspondente nunca foi observado?
@@ -267,15 +279,18 @@ Revisar quando: algum gatilho disparar ou a equipe, a carga ou os requisitos mud
 ## Referências
 
 **Livros**
+
 - Mark Richards, Neal Ford, *Fundamentals of Software Architecture* (2ª ed.), capítulo "Choosing the Appropriate Architecture Style" (não aberto: citado por conhecimento consolidado) — embasa: escolha de estilo a partir de características, domínio, dados e contexto organizacional; estrutura comum dos capítulos de estilo na 2ª edição confirmada pela conversa dos autores listada em Sites/guias.
 - Neal Ford, Mark Richards, Pramod Sadalage, Zhamak Dehghani, *Software Architecture: The Hard Parts* — resumo por capítulo — https://danlebrero.com/2022/03/30/software-architecture-the-hard-parts-book-summary/ — embasa: razões para dividir (time to market, escala, disponibilidade, tolerância a falhas) e razões para manter junto (transações, fluxo, dados e código compartilhado), "desintegradores" e "integradores", acoplamento como fator decisivo, método de trade-offs em três passos.
 - George Fairbanks, *Just Enough Software Architecture: A Risk-Driven Approach* — trecho oficial e entrevista — https://www.infoq.com/articles/fairbanks-jesa — embasa: modelo guiado por risco, estilos como técnicas candidatas que mitigam riscos específicos, pouca arquitetura quando não há riscos relevantes.
 
 **Artigos/papers**
+
 - Frank McSherry, Michael Isard, Derek G. Murray, "Scalability! But at what COST?" (HotOS 2015) — resumo do artigo — https://usenix.org/conference/hotos15/workshop-program/presentation/mcsherry — embasa: a métrica COST (configuração necessária para superar uma implementação eficiente de uma única linha de execução).
 - Discussão do artigo em grupo de leitura — https://dsrg.pdos.csail.mit.edu/2016/06/26/scalability-cost — embasa: escalabilidade isolada engana, comparar com linha de base simples em máquina única, e a exceção de cargas com muitos leitores concorrentes e metas de latência estritas.
 
 **Blogs**
+
 - Martin Fowler, "MonolithFirst" — https://martinfowler.com/bliki/MonolithFirst.html — embasa: começar por monolito, fronteiras difíceis de acertar cedo, contra-argumento da equipe experiente, monolito possivelmente sacrificial.
 - Martin Fowler, "MicroservicePremium" — https://martinfowler.com/bliki/MicroservicePremium.html — embasa: prêmio de produtividade só se paga com complexidade suficiente; fatores que justificam microsserviços.
 - Martin Fowler, "Microservice Trade-Offs" — https://martinfowler.com/articles/microservice-trade-offs.html — embasa: custos de distribuição, consistência eventual e operação; benefícios de fronteiras fortes; fatores humanos pesam mais que a escolha de estilo; monolito e microsserviços como regiões de um espaço de projeto.
@@ -286,6 +301,7 @@ Revisar quando: algum gatilho disparar ou a equipe, a carga ou os requisitos mud
 - Thoughtworks, "Modular monolith: a better way to build software" — https://www.thoughtworks.com/insights/blog/microservices/modular-monolith-better-way-build-software — embasa: quando escolher o monolito modular e sinais para evoluir a microsserviços.
 
 **Sites/guias de referência**
+
 - Microsoft Azure Architecture Center, "Architecture styles" — https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/ — embasa: estilo como conjunto de restrições, tabela de estilos por tipo de domínio, escolha guiada por atributos priorizados, revisão contínua e relaxar restrições em vez de buscar pureza.
 - Microsoft Azure Architecture Center, "Microservices architecture style" — https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/microservices — embasa: benefícios, desafios (complexidade, consistência, gestão, habilidades) e antipadrões como domínio mal compreendido e dados compartilhados.
 - Thoughtworks, conversa com Neal Ford e Mark Richards sobre a 2ª edição de *Fundamentals of Software Architecture* — https://www.thoughtworks.com/insights/podcasts/technology-podcasts/three-new-fallacies-distributed-computing — embasa: escolher estilos a partir de características, monolito modular como etapa ou destino, e reavaliar decisões porque a análise de trade-offs não se faz uma única vez.

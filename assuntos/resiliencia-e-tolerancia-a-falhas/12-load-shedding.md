@@ -76,6 +76,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/03-falhas-em-cascata-sobrecarga
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Definir a capacidade medida (não estimada) de cada serviço e o comportamento desejado a 2×, 5× e 10× essa capacidade.
 - [ ] Definir classes de criticidade (por exemplo, crítica, padrão, descartável, em lote) e quem as atribui na borda.
 - [ ] Escolher o sinal de sobrecarga por serviço e o limiar; registrar por que não CPU ou latência de resposta, quando for o caso.
@@ -87,6 +88,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/03-falhas-em-cascata-sobrecarga
 - [ ] Levantar todas as filas implícitas (pools de threads, executores, buffers de socket, filas de balanceador).
 
 **Ao revisar**
+
 - [ ] Toda fila tem limite de tamanho e de idade, e a idade é verificada ao desenfileirar.
 - [ ] A rejeição ocorre antes de trabalho caro e não gera log síncrono por requisição rejeitada.
 - [ ] Requisições com prazo vencido são descartadas sem processamento.
@@ -182,17 +184,21 @@ Prioridade composta na borda: `prioridade = (classe_de_negocio, hash(usuario, se
 ## Referências
 
 **Livros**
+
 - Beyer, Jones, Petoff, Murphy (orgs.), *Site Reliability Engineering*, cap. 21 "Handling Overload" — https://sre.google/sre-book/handling-overload/ — embasa: criticidade em quatro níveis, limitação adaptativa no cliente (fator K ≈ 2), sinais de utilização e carga do executor, orçamento de retentativas (3 por requisição, ~10% por cliente), erro "não tentar de novo", conexões como carga.
 - Beyer, Jones, Petoff, Murphy (orgs.), *Site Reliability Engineering*, cap. 22 "Addressing Cascading Failures" — https://sre.google/sre-book/addressing-cascading-failures/ — embasa: descarte e degradação graciosa, gestão de filas (tamanho, LIFO, controle de atraso), propagação de prazos, testes de sobrecarga, interação com escalonamento automático.
 
 **Artigos/papers**
+
 - Zhou et al., "Overload Control for Scaling WeChat Microservices", SoCC 2018 (versão HTML do arXiv 1806.04075) — https://ar5iv.labs.arxiv.org/html/1806.04075 — embasa: sobrecarga subsequente, atraso de fila como sinal (limiar 20 ms), prioridade de negócio e de usuário com hash rotacionado, ajuste adaptativo dos níveis de admissão (−5% / +1%), controle de admissão colaborativo, comparação com controle de atraso de fila e com SEDA.
 **Blogs**
+
 - Yanacek, "Using load shedding to avoid overload", Amazon Builders' Library — https://builder.aws.com/content/3Eun1EEyX6p2e3VYNyRLSJzLuMV/using-load-shedding-to-avoid-overload — embasa: vazão total × vazão útil, laço de retroalimentação da sobrecarga, custo da rejeição, testes além da ruptura, métricas, priorização (saúde, humano × rastreador), prazos, filas por idade, interação com escalonamento e folga de zona.
 - Uber Engineering, "Cinnamon: Using Century Old Tech to Build a Mean Load Shedder" — https://www.uber.com/blog/cinnamon-using-century-old-tech-to-build-a-mean-load-shedder/ — embasa: rejeitor com controlador PID guiado por fila, fila de prioridade (6 camadas × 128 coortes), limite em andamento autoajustável, timeout de fila de ~1/3 do prazo, resultados de vazão útil frente a controle de atraso de fila.
 - Uber Engineering, "Cinnamon Auto-Tuner: Adaptive Concurrency in the Wild" — https://www.uber.com/blog/cinnamon-auto-tuner-adaptive-concurrency-in-the-wild/ — embasa: por que limites estáticos falham, algoritmo adaptativo baseado em atraso, amostra P90 suavizada, limites mínimo e máximo, armadilhas de produção.
 - InfoQ, resumo de "Service-level prioritized load shedding" (Netflix) — https://www.infoq.com/news/2024/11/netflix-load-shedding/ — embasa: classes (crítica, degradada, melhor esforço, em lote), usuário × pré-busca, limitador de concorrência, descarte só após o alvo de CPU do escalonador, resultado em incidente real (pré-busca a 20% e usuário acima de 99,4%). Fonte secundária; o post original do autor retornou erro 403.
 
 **Sites/guias de referência**
+
 - Verbete "CoDel" — https://en.wikipedia.org/wiki/CoDel — embasa: fila boa × fila ruim, alvo de 5 ms e intervalo de 100 ms, atraso mínimo por janela (apoio ao artigo de Nichols e Jacobson, ACM Queue 2012, que retornou 403 e não foi aberto).
 - Netflix, repositório "concurrency-limits" — https://github.com/Netflix/concurrency-limits — embasa: limite de concorrência pela lei de Little, algoritmos baseados em atraso e em gradiente, particionamento por classe (por exemplo, 90% tráfego ativo, 10% lote), aplicação no servidor (rejeição) e no cliente (bloqueio/falha rápida).

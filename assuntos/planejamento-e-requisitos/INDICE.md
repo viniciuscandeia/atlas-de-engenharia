@@ -68,6 +68,7 @@ Leia primeiro as regras-núcleo. Abra o tópico indicado só quando a tarefa toc
 ## Bibliografia essencial
 
 Livros:
+
 - Bass, Clements, Kazman, Software Architecture in Practice (4ª ed.). https://www.pearson.com/en-us/subject-catalog/p/software-architecture-in-practice/P200000000111/9780137468218 (01, 02, 03, 04, 16)
 - Wiegers e Beatty, Software Requirements (3ª ed.). https://www.pearson.com/en-au/subject-catalog/p/software-requirements/P200000000686/9780735679627 (01, 12, 18)
 - Erder, Pureur, Woods, Continuous Architecture in Practice. https://www.informit.com/articles/article.aspx?p=3128836&seqNum=3 (01, 03, 16)
@@ -85,6 +86,7 @@ Livros:
 - Cohn, Agile Estimating and Planning (páginas do autor). https://www.mountaingoatsoftware.com/agile/agile-estimation-estimating-with-story-points (13, 17, 18, 19)
 
 Artigos e papers:
+
 - Glinz, On Non-Functional Requirements. https://files.ifi.uzh.ch/rerg/amadeus/publications/papers/RE07_Glinz.pdf (01)
 - SEI, Quality Attribute Workshops. https://people.computing.clemson.edu/~johnmc/courses/cpsc875/resources/qaw.pdf (03)
 - SEI, The Architecture Tradeoff Analysis Method. https://www.sei.cmu.edu/documents/629/2000_005_001_13706.pdf (04)
@@ -99,6 +101,7 @@ Artigos e papers:
 - Wiegers, First Things First (priorização). https://www.cs.hmc.edu/~markk/SWE_copies/prioritizing.html (18)
 
 Sites e documentação:
+
 - IREB CPRE Glossary. https://hub.ireb.org/legacy/hub-download/media/pages/downloads/cpre-glossary/510f672cfd-1760005471/ireb_cpre_glossary_en_2.2.pdf (01)
 - ISO/IEC 25010 (catálogo de características). https://iso25000.com/index.php/en/iso-25000-standards/iso-25010 (02)
 - arc42, catálogo de qualidades. https://quality.arc42.org/ (02, 03)

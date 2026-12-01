@@ -119,6 +119,7 @@ relacionados: [design-de-codigo/05-fundamentos-de-orientacao-a-objetos, design-d
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Cada conceito candidato foi classificado como entidade, valor ou serviço, com a razão registrada.
 - [ ] Os candidatos a entidade passaram pelo teste: precisa de rastreio ao longo do tempo, de histórico ou de referência externa?
 - [ ] Os candidatos a valor foram listados a partir de primitivos com formato, faixa ou unidade, e de dados que viajam juntos.
@@ -128,6 +129,7 @@ relacionados: [design-de-codigo/05-fundamentos-de-orientacao-a-objetos, design-d
 - [ ] Coleções de valores têm limite de tamanho esperado; coleção grande foi reavaliada.
 
 **Ao revisar**
+
 - [ ] Nenhum valor tem setter, campo mutável público, referência mutável devolvida ou construtor que guarda coleção do chamador sem copiar.
 - [ ] Igualdade e hash de cada valor usam os mesmos atributos, e os atributos escolhidos fazem sentido.
 - [ ] Igualdade da entidade usa só o identificador de domínio e o tipo; campos técnicos ficaram de fora.
@@ -267,16 +269,19 @@ pedido_item(
 ## Referências
 
 **Livros**
+
 - Eric Evans, *Domain-Driven Design: Tackling Complexity in the Heart of Software*, cap. 5 (Entities, Value Objects, Designing Value Objects) — https://ptgmedia.pearsoncmg.com/images/9780321125217/samplepages/0321125215.pdf — embasa: sumário e localização das seções ENTITIES e VALUE OBJECTS na edição; o texto integral dos capítulos não foi aberto (citado por conhecimento consolidado, e as regras são confirmadas pela Evans Reference, por Fowler e por Vernon abaixo).
 - Vaughn Vernon, *Implementing Domain-Driven Design*, cap. 5 (Entities) e cap. 6 (Value Objects) — não aberto: citado por conhecimento consolidado (ênfase em preferir valores, valor como todo conceitual, substituição por inteiro, igualdade por tipo e atributos); confirmado pelo ensaio do mesmo autor listado em Artigos.
 - E-book de TDD publicado online na Leanpub, capítulo "Aspects of value objects design" (autoria não exibida no trecho aberto) — https://leanpub.com/read/tdd-ebook/leanpub-auto-aspects-of-value-objects-design — embasa: hash instável de chave mutável, aliasing por getter de objeto mutável, cópia defensiva de coleções no construtor, classe não extensível, variabilidade por parâmetro, constantes de valor, valores compostos de valores, coleções imutáveis dentro de valores.
 
 **Artigos/papers**
+
 - Eric Evans, *Domain-Driven Design Reference: Definitions and Pattern Summaries* (2015) — https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf — embasa: definições de Entity e Value Object, identidade definida pelo modelo, valor imutável com funções sem efeitos colaterais, fechamento de operações aplicada a valores, serviço quando a operação não pertence a entidade ou valor.
 - Vaughn Vernon, *Effective Aggregate Design, Part I* — https://dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_1.pdf — embasa: critério "pode ser inteiramente substituída?", preferir valores como partes de agregado, valores serializados com a raiz e menos junções, valores menores e mais fáceis de testar, mudar valor muda a raiz.
 - Dan Bergh Johnsson, *The Power of Value: Power Use of Value Objects in Domain Driven Design* (slides, QCon London 2009) — https://qconlondon.com/london-2009/qconlondon.com/dl/qcon-london-2009/slides/DanBerghJohnsson_ThePowerOfValuePowerUseOfValueObjectsInDomainDrivenDesign.pdf — embasa: complexidade de cálculo migrando de serviços e entidades para valores, valores compostos, ganho em testabilidade e concorrência.
 
 **Blogs**
+
 - Martin Fowler, *ValueObject* — https://martinfowler.com/bliki/ValueObject.html — embasa: igualdade por valor versus por identidade, imutabilidade e aliasing, primitivos substituídos por valores, dependência de contexto.
 - Martin Fowler, *EvansClassification* — https://martinfowler.com/bliki/EvansClassification.html — embasa: classificação entidade, valor, serviço; valores sobrescrevem igualdade; substituição em vez de alteração; sobrecarga do termo "entidade".
 - Vladimir Khorikov, *Entity vs Value Object: the ultimate list of differences* — https://enterprisecraftsmanship.com/posts/entity-vs-value-object-the-ultimate-list-of-differences/ — embasa: três tipos de igualdade, imutabilidade como consequência da ausência de identidade, valor sem tabela própria, dependência de contexto, refatorar entidade em valor, lógica em valores.
@@ -285,4 +290,5 @@ pedido_item(
 - Mark Needham, resumo da palestra de Dan Bergh Johnsson (QCon London 2009) — https://markhneedham.com/blog/2009/03/15/qcon-london-2009-the-power-of-value-power-use-of-value-objects-in-domain-driven-design-dan-bergh-johnsson — embasa: onde procurar valores (texto com formato, inteiros com limites, argumentos e retornos de serviços), validação com especialistas, valor não é DTO.
 
 **Sites/guias de referência**
+
 - domainlanguage.com, página de hospedagem da *DDD Reference* de Evans (mesmo PDF listado em Artigos) — https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf — embasa: guia de referência da comunidade para as definições dos padrões.

@@ -72,6 +72,7 @@ Leia primeiro as regras-núcleo. Abra o tópico indicado só quando a tarefa toc
 ## Bibliografia essencial
 
 Livros (a maioria só por página oficial, sumário ou resenha; ver ressalvas em cada tópico):
+
 - Richards e Ford, Fundamentals of Software Architecture. Resumo por capítulo: https://danlebrero.com/2021/11/17/fundamentals-of-software-architecture-summary/ (01, 02, 05, 08, 17, 18, 20)
 - Ford, Richards, Sadalage e Dehghani, Software Architecture: The Hard Parts. https://www.thoughtworks.com/en-us/insights/books/software-architecture-hard-parts (10, 11, 12, 13, 21)
 - Newman, Monolith to Microservices. https://samnewman.io/books/monolith-to-microservices/ (07, 09, 13)
@@ -86,6 +87,7 @@ Livros (a maioria só por página oficial, sumário ou resenha; ver ressalvas em
 - Richardson, Microservices Patterns. https://microservices.io/book (09)
 
 Artigos e papers:
+
 - Fielding, Architectural Styles and the Design of Network-based Software Architectures, caps. 1 e 3. https://www.ics.uci.edu/~fielding/pubs/dissertation/software_arch.htm (01)
 - Garlan e Shaw, An Introduction to Software Architecture. https://www.cs.cmu.edu/afs/cs/project/able/ftp/intro_softarch/intro_softarch.pdf (01, 17)
 - Parnas, On the Criteria To Be Used in Decomposing Systems into Modules. https://wstomv.win.tue.nl/edu/2ip30/references/criteria_for_modularization.pdf (07, 10)
@@ -97,6 +99,7 @@ Artigos e papers:
 - Overeem et al., desafios de event sourcing. https://ar5iv.labs.arxiv.org/html/2104.01146 (16)
 
 Artigos de referência de engenharia:
+
 - Cockburn, Hexagonal Architecture. https://alistair.cockburn.us/hexagonal-architecture/ (03)
 - Martin, The Clean Architecture. https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html (04)
 - Fowler, Microservices (com Lewis). https://martinfowler.com/articles/microservices.html (08, 09, 10)

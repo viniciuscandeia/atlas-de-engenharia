@@ -33,6 +33,7 @@ A forma "oportunista" é a posição dominante: refatorar quando a oportunidade 
 **Quanto arrumar antes.** Arrumação preparatória deve ser o mínimo que facilita a mudança seguinte. Mais de cerca de uma hora de arrumação seguida antes de tocar o comportamento sugere que se perdeu o fio do mínimo necessário.
 
 **Quando não refatorar.** Não se refatora:
+
 - sistema que não funciona (não há comportamento a preservar; conserte primeiro);
 - código sem teste e sem costura: crie a rede antes ([24](../24-codigo-legado-e-costuras.md));
 - código estável que ninguém vai alterar, ou código descartável;
@@ -74,6 +75,7 @@ A forma "oportunista" é a posição dominante: refatorar quando a oportunidade 
 ## Checklist
 
 **Ao planejar**
+
 - [ ] A tarefa é difícil por causa da estrutura atual? Se sim, qual é o menor ajuste que a tornaria fácil?
 - [ ] A refatoração preparatória é uma mudança separada da funcionalidade.
 - [ ] Há testes verdes cobrindo o trecho a refatorar.
@@ -81,6 +83,7 @@ A forma "oportunista" é a posição dominante: refatorar quando a oportunidade 
 - [ ] O que não couber ficou anotado com responsável e data, em vez de ser feito agora.
 
 **Ao revisar**
+
 - [ ] A limpeza incluída é pequena e está na área da mudança.
 - [ ] A mudança não cresceu por seguir problemas laterais.
 - [ ] A refatoração preparatória está separada da mudança de comportamento ([05](./05-ferramentas-e-separacao-no-historico.md)).
@@ -125,17 +128,21 @@ durante a mudança 2 apareceu outro incômodo (tabela com nomes ambíguos)
 ## Referências
 
 **Livros**
+
 - Martin Fowler, *Refactoring: Improving the Design of Existing Code*, 2ª ed. (2018), cap. 2 "Principles in Refactoring" (seções sobre quando refatorar) — https://martinfowler.com/books/refactoring.html — embasa: formas de refatoração e regra de três. Página oficial aberta; texto do capítulo não aberto: citado por conhecimento consolidado, confirmado pelas fontes abertas abaixo (taxonomia e regra de três).
 - Joshua Kerievsky, *Refactoring to Patterns*, cap. 2 "Refactoring" (capítulo de amostra) — https://ptgmedia.pearsoncmg.com/images/0321213351/samplechapter/kerievsky_ch02.pdf — embasa: motivações (facilitar a adição de código, melhorar o design, entender o código), refatoração contínua que convive com prioridades de negócio, entregar primeiro sob prazo.
 - Kent Beck, *Tidy First?* (2023) — resenha detalhada https://henrikwarne.com/2024/01/10/tidy-first/ e notas por capítulo https://lethain.com/notes-on-tidy-first/ — embasa: arrumar antes, depois, mais tarde ou nunca; economia de opções contra dinheiro hoje; acoplamento e custo de mudar. O texto do livro não foi aberto (página do editor devolveu acesso negado): regra do limite de cerca de uma hora citada por conhecimento consolidado (cap. 19).
 
 **Artigos/papers**
+
 - Joshua Kerievsky, "Stop Over-Engineering!", Software Development, abr. 2002 — https://www.industriallogic.com/papers/StopOverEngineering.pdf — embasa: refatoração contínua, "não agende pequenas melhorias de design, faça-as quando o código precisa", sub e superengenharia.
 
 **Blogs**
+
 - Martin Fowler, "Opportunistic Refactoring" — https://martinfowler.com/bliki/OpportunisticRefactoring.html — embasa: regra do acampamento, quando refatorar, buraco de coelho, "outro dia não chega", atrito de propriedade rígida e ramificações longas, planejada como exceção.
 - Martin Fowler, "Preparatory refactoring example" — https://martinfowler.com/articles/preparatory-refactoring-example.html — embasa: refatoração preparatória e a máxima "torne a mudança fácil, depois faça a mudança fácil".
 - Martin Fowler, "Workflows of Refactoring" (títulos das seções) — https://martinfowler.com/articles/workflowsOfRefactoring/ — embasa: taxonomia (dois chapéus, guiada por TDD, pega-lixo, compreensão, preparatória, planejada, longo prazo); a página aberta lista só os títulos.
 
 **Sites/guias de referência**
+
 - refactoring.guru, "When to refactor" — https://refactoring.guru/refactoring/when — embasa: regra de três, refatorar ao acrescentar funcionalidade, corrigir defeito e em revisão de código.

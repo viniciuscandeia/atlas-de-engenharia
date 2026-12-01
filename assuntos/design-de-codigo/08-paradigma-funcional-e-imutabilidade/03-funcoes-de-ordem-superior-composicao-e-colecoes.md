@@ -16,6 +16,7 @@ Processamento contínuo de fluxos de dados (streams em escala) é tema de [engen
 **Função de ordem superior.** Função que recebe ou devolve função. Padrão de construção: pegue uma função concreta, identifique a parte que varia e promova-a a parâmetro. O que sobra é um padrão geral de recursão ou de iteração, reutilizável. A dobra é o exemplo central: ela substitui cada construtor de lista por uma função e o fim da lista por um valor; somar, multiplicar, contar, concatenar, quantificar e até copiar listas são instâncias dela.
 
 **Transformações declarativas de coleções.** Em vez de laço com índice e acumulador mutável, declara-se *o quê*:
+
 - *mapear*: aplica uma função a cada elemento (1 entrada → 1 saída, mesmo tamanho);
 - *filtrar*: mantém os elementos que satisfazem um predicado;
 - *dobrar (reduzir)*: combina os elementos em um único valor, com valor inicial e função de combinação;
@@ -68,11 +69,13 @@ Cada operação nomeia a intenção; o laço manual obriga o leitor a decifrá-l
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Identifiquei os padrões de iteração repetidos e a parte que varia em cada um.
 - [ ] Defini a ordem dos parâmetros pensando em aplicação parcial.
 - [ ] Decidi o limite de tamanho de cadeia aceito pela equipe.
 
 **Ao revisar**
+
 - [ ] Funções passadas a mapear, filtrar e dobrar são puras.
 - [ ] Nenhuma operação de transformação grava, registra ou altera estado externo.
 - [ ] Lambdas longas viraram funções nomeadas.
@@ -127,16 +130,20 @@ ordenar(clientes, (a, b) -> comparar(a.nome, b.nome))
 ## Referências
 
 **Livros**
+
 - Eric Normand, *Grokking Simplicity* (página oficial da editora) — https://www.manning.com/books/grokking-simplicity — embasa: funções de ordem superior para código reutilizável e componível; aplicabilidade a linguagens correntes.
 - Paul Chiusano, Rúnar Bjarnason, *Functional Programming in Scala* (página oficial da editora) — https://www.manning.com/books/functional-programming-in-scala — embasa: estilo cujas funções não dependem do estado do programa, com ganhos de teste, reuso e paralelização (a página oficial não detalha capítulos).
 
 **Artigos/papers**
+
 - John Hughes, *Why Functional Programming Matters* — https://www.cs.kent.ac.uk/people/staff/dat/miranda/whyfp90.pdf — embasa: funções de ordem superior como cola de modularização; derivação da dobra a partir da soma; mapear, composição e dobra sobre árvores; colar programas inteiros por composição. Leitura por extração local de texto do PDF.
 
 **Blogs**
+
 - Mark Seemann, *Impureim sandwich* — https://blog.ploeh.dk/2020/03/02/impureim-sandwich/ — embasa: a composição pura fica no meio; efeitos nas bordas.
 
 **Sites/guias de referência**
+
 - *Mostly Adequate Guide to Functional Programming*, cap. 5 (composição) — https://mostly-adequate.gitbook.io/mostly-adequate-guide/ch05 — embasa: associatividade da composição, identidade, estilo sem pontos como faca de dois gumes, necessidade de aplicação parcial ao compor funções de mais de um argumento, observação intermediária impura apenas para diagnóstico.
 - Scott Wlaschin, *Partial application* — https://fsharpforfunandprofit.com/posts/partial-application/ — embasa: ordem dos parâmetros (o que varia menos primeiro, o dado por último) e aplicação parcial como forma de fixar dependência.
 - Scott Wlaschin, série *Thinking functionally* — https://fsharpforfunandprofit.com/series/thinking-functionally/ — embasa: currying, composição, combinadores; assinaturas de tipo como comunicação de intenção.

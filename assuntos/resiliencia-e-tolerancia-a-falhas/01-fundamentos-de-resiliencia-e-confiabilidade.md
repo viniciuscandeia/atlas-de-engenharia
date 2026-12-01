@@ -187,6 +187,7 @@ Pontos de partida para escolher uma meta:
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Os fluxos críticos de usuário estão listados, com definição de serviço correto (incluindo latência)?
 - [ ] A meta de disponibilidade por fluxo foi negociada com o dono do produto, com custo e complexidade explícitos?
 - [ ] As dependências críticas únicas foram listadas (incluindo transitivas) e contadas uma vez cada?
@@ -199,6 +200,7 @@ Pontos de partida para escolher uma meta:
 - [ ] O que acontece com cada dependência indisponível está definido (falhar fechado, aberto, degradar)?
 
 **Ao revisar**
+
 - [ ] Nenhuma chamada remota assume sucesso: há prazo, tratamento de resultado desconhecido e política de retentativa?
 - [ ] O failover, o detector e o balanceador foram tratados como dependências críticas no cálculo?
 - [ ] Existe mitigação sem diagnóstico (rollback, desvio, reinício, capacidade) para os incidentes mais prováveis?
@@ -284,16 +286,20 @@ Os padrões usados no esqueleto (prazo, retentativa, disjuntor, degradação) s�
 ## Referências
 
 **Livros**
+
 - Beyer, Jones, Petoff, Murphy (orgs.), *Site Reliability Engineering: How Google Runs Production Systems*, caps. "Introduction" e "Embracing Risk" — https://sre.google/sre-book/introduction/ e https://sre.google/sre-book/embracing-risk/ — embasa: MTTF/MTTR como determinantes da confiabilidade; automação e roteiros reduzem o MTTR; 100% como meta errada; custo não linear de cada nove; disponibilidade por requisições; mudança como fonte dominante de interrupções (~70%); orçamento de erro como decisão de produto.
 - Nygard, *Release It! Design and Deploy Production-Ready Software*, 2ª ed., parte "Create Stability" — https://pragprog.com/titles/mnee2/release-it-second-edition/ — embasa: catálogo de antipadrões de estabilidade e falhas em cascata como tema central; padrões de estabilidade (timeouts, bulkheads, fail-fast, load shedding) citados no sumário. Só a página da editora foi aberta; o conteúdo dos capítulos é citado por conhecimento consolidado (não aberto: citado por conhecimento consolidado, caps. 3 e 4), e as regras aqui derivadas dele coincidem com as demais fontes abertas.
 
 **Artigos/papers**
+
 - Treynor, Dahlin, Rau, Beyer, "The Calculus of Service Availability", ACM Queue, 2017 — https://sre.google/static/pdf/calculus_of.pdf (cópia oficial do PDF, aberta via https://static.googleusercontent.com/media/sre.google/en//static/pdf/calculus_of.pdf) — embasa: A = MTTF/(MTTF+MTTR); regra do nove extra; contagem de dependências críticas únicas (1/N); as três alavancas (frequência, escopo, duração); exemplo numérico de 99,99%; capacidade de cache e degradação como mitigação.
 - Cook, "How Complex Systems Fail" — https://how.complexsystems.fail/ — embasa: operação permanentemente degradada, defeitos latentes, ausência de causa raiz única, viés retrospectivo, segurança como propriedade sistêmica e adaptação humana.
 - Avizienis, Laprie, Randell, Landwehr, "Basic Concepts and Taxonomy of Dependable and Secure Computing", IEEE TDSC, 2004 — https://drum.lib.umd.edu/handle/1903/6459?show=full (registro com resumo; texto integral não acessível nas cópias testadas) — embasa: atributos da dependabilidade e os quatro meios (prevenção, tolerância, remoção e previsão de defeitos); as definições de defeito, erro e falha, com defeito dormante ou ativo e a recursividade da cadeia, seguem o conhecimento consolidado do artigo e coincidem com o resumo aberto.
 
 **Blogs**
+
 - Amazon Builders' Library, "Challenges with distributed systems" — https://builder.aws.com/content/3F08f7GPFiZMCgXD8gny6OjxR0Z/challenges-with-distributed-systems (redirecionamento de https://aws.amazon.com/builders-library/challenges-with-distributed-systems/) — embasa: falhas independentes de cliente, servidor e rede; resultado desconhecido de chamadas remotas; bugs latentes que se propagam pela rede; testar combinações de falhas; saúde por correção e não só por velocidade.
 
 **Sites/guias de referência**
+
 - Azure Architecture Center / Well-Architected, "Reliability design principles" — https://learn.microsoft.com/en-us/azure/well-architected/reliability/principles — embasa: projetar para requisitos de negócio por fluxo crítico, distinguir caminho crítico de componentes degradáveis, redundância em camadas, projetar para recuperação, autocura, simular falhas, simplicidade.

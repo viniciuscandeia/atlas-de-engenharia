@@ -172,6 +172,7 @@ Na réplica física a aplicação do fluxo não pode ser pulada. Se uma consulta
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Objetivo da replicação declarado: durabilidade, escala de leitura, latência regional, ou mais de um.
 - [ ] Perda máxima aceitável de escrita por tipo de dado definida e mapeada ao modo de confirmação.
 - [ ] Comportamento ao faltar réplica exigida definido (bloquear ou recuar), com dono de negócio.
@@ -187,6 +188,7 @@ Na réplica física a aplicação do fluxo não pode ser pulada. Se uma consulta
 - [ ] Retenção máxima de log no líder por réplica lenta configurada.
 
 **Ao revisar**
+
 - [ ] Nenhuma leitura de decisão de escrita vai a réplica.
 - [ ] Nenhuma transação mistura nós.
 - [ ] Telas pós-gravação leem do líder, token de posição ou esperam a réplica.
@@ -278,18 +280,22 @@ Monitoramento mínimo por réplica: atraso em bytes de log (líder − aplicado)
 ## Referências
 
 **Livros**
+
 - Martin Kleppmann, *Designing Data-Intensive Applications*, capítulo 5 (Replication) — https://dataintensive.net/ — embasa: página oficial do livro (apenas descrição geral; os detalhes de topologias, atraso, anomalias de leitura e conflitos de escrita seguem a estrutura reconhecida do capítulo, não foram lidos nesta pesquisa)
 - Alex Petrov, *Database Internals*, parte II (Distributed Systems) — https://www.databass.dev/ — embasa: página oficial; confirma que a replicação é abordada no contexto de modelos de consistência, eleição de líder e consenso (detalhe de capítulos não disponível na página)
 
 **Artigos/papers**
+
 - Giuseppe DeCandia et al., *Dynamo: Amazon's Highly Available Key-value Store*, SOSP 2007 — https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf — embasa: quórum R + W > N, quórum frouxo e entrega por dica, relógios vetoriais, reconciliação semântica, reparo na leitura, anti-entropia com árvores de hash
 - Douglas Terry et al., *Session Guarantees for Weakly Consistent Replicated Data*, 1994 — https://www.cs.cornell.edu/courses/cs734/2000fa/cached%20papers/SessionGuaranteesPDIS_1.html — embasa: definições de ler as próprias escritas, leituras monotônicas, escritas seguem leituras, escritas monotônicas e implementação por vetores de versão
 - Alexandre Verbitski et al., *Amazon Aurora: Design Considerations for High Throughput Cloud-Native Relational Databases*, SIGMOD 2017 — https://www.amazon.science/publications/amazon-aurora-design-considerations-for-high-throughput-cloud-native-relational-databases — embasa: apenas o resumo (replicação via armazenamento compartilhado de redo e failover sem perda); detalhes do corpo não foram lidos
 
 **Blogs**
+
 - GitHub Engineering, *MySQL High Availability at GitHub* — https://github.blog/engineering/infrastructure/mysql-high-availability-at-github/ — embasa: líder único com réplicas assíncronas de leitura, semissíncrono com timeout e recuo, promoção com candidatos preferenciais, descoberta por proxy em vez de VIP/DNS, evitar dependência do nó falho, divisão de cérebro residual
 
 **Sites/guias de referência**
+
 - Documentação do PostgreSQL, *High Availability, Load Balancing, and Replication* — https://www.postgresql.org/docs/current/high-availability.html — embasa: primário/standby, warm × hot standby, síncrono × assíncrono e seu custo
 - Documentação do PostgreSQL, *Log-Shipping Standby Servers* — https://www.postgresql.org/docs/current/warm-standby.html — embasa: replicação por streaming, níveis de commit síncrono (on, remote_write, remote_apply), FIRST/ANY n, slots de replicação e risco de encher disco, monitoramento de atraso por posição, ler as próprias escritas por espera de posição
 - Documentação do PostgreSQL, *Hot Standby* — https://www.postgresql.org/docs/current/hot-standby.html — embasa: conflitos de consulta na réplica, tolerância de atraso de aplicação, feedback de réplica e inchaço, consultas permitidas, requisitos de parâmetros

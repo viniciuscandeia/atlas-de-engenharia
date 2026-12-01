@@ -12,11 +12,13 @@ relacionados: [arquitetura-e-estilos/12-interacao-entre-servicos-orquestracao-e-
 **Elementos do estilo.** Produtores geram eventos; consumidores escutam; canais (intermediários de eventos) os transportam. A entrega é quase em tempo real, e os consumidores independem uns dos outros: no modelo de publicação e assinatura, cada assinante vê todos os eventos; no modelo de fluxo, os eventos ficam em um registro durável e cada cliente lê da posição que quiser. Diferenças entre fila, fluxo, semântica de entrega e contrapressão: [mensageria-e-processamento-assincrono](../../mensageria-e-processamento-assincrono/).
 
 **Topologia com intermediário simples.** Não há coordenador. Um componente produz um evento inicial; os processadores interessados o consomem, e cada um pode publicar novos eventos que desencadeiam os próximos passos. O fluxo emerge das assinaturas.
+
 - Ganhos: alta agilidade (novo comportamento é ligar um processador a um canal existente, como uma trilha de auditoria), alto paralelismo e vazão, ótima escalabilidade, tolerância a falha por componente.
 - Custos: ninguém é dono do estado de uma transação de negócio de várias etapas, nem sabe que uma etapa falhou; não há mecanismo embutido de reinício ou reprodução; a coordenação é diluída; a observabilidade é difícil; a carga cognitiva é alta; transações distribuídas são arriscadas e a topologia é fonte de inconsistência de dados.
 - Indicada quando o fluxo é relativamente simples e não exige orquestração central.
 
 **Topologia com mediador.** Um componente central, o mediador, conhece o fluxo do negócio: recebe o evento inicial, mantém o estado do processo, despacha **comandos** a canais dedicados de cada processador, acompanha as respostas e trata erro e reinício.
+
 - Ganhos: coordenação e sequenciamento mais simples; tratamento de erro distribuído centralizado; consistência mais próxima de transacional; fluxo explícito em um só lugar.
 - Custos: mais acoplamento entre mediador e processadores; evoluir exige mudar dois lugares (processador e mediador); o mediador vira gargalo, ponto de falha e, se concentrar o fluxo de todos, um centro de decisão que a equipe responsável pode transformar em gargalo organizacional.
 - Observação: no mediador, o que circula do mediador para o processador é **comando** (um destinatário, uma execução), não evento. Isso é coerente, não um erro de modelagem ([01](./01-eventos-comandos-consultas-e-mensagens.md)).
@@ -36,6 +38,7 @@ Distinção entre coreografia e orquestração entre serviços, com critérios d
 **Híbrido.** É comum e saudável usar mediador (ou orquestrador) em processos que exigem sequência, pontos de verificação e compensação, e intermediário simples em ramificações de fan-out de alto volume ou de extensão (auditoria, notificação, indexação). O mediador deve ser por processo ou por domínio, não um único coordenador global.
 
 **Manter o fluxo visível e depurável.** Em uma chamada síncrona, a pilha de chamadas mostra o caminho. Em um sistema orientado a eventos não há contexto de chamada compartilhado: uma transação de negócio atravessa produtores, canais e consumidores independentes. A visibilidade precisa ser projetada desde o início, pois instrumentar depois é muito mais difícil.
+
 - **Identificador de correlação** em todo evento, propagado por todo consumidor que publica evento ou comando derivado; **identificador de causação** (qual evento originou este) permite reconstruir a árvore.
 - **Catálogo de eventos**: para cada evento, dono, esquema, produtores, consumidores conhecidos e processo de negócio a que pertence. Pode ser gerado a partir de metadados e mantido junto ao código.
 - **Mapa do fluxo** por processo de negócio, mantido como documento vivo (diagrama gerado ou revisado a cada mudança), porque o fluxo não existe em nenhum arquivo de código.
@@ -45,6 +48,7 @@ Distinção entre coreografia e orquestração entre serviços, com critérios d
 - Observabilidade em geral: [observabilidade-e-operacao](../../observabilidade-e-operacao/).
 
 **Tratamento de erro.** A comunicação assíncrona torna o erro assíncrono: o produtor já seguiu adiante quando o consumidor falha.
+
 - **Falha técnica** (consumidor indisponível, exceção transitória): retentativa com limite e espera crescente. **Falha permanente** (mensagem inválida, regra violada): vai a um fluxo de erro para inspeção (fila de mensagens mortas, detalhes em [mensageria-e-processamento-assincrono](../../mensageria-e-processamento-assincrono/)). Reenvio após correção pode reordenar eventos.
 - **Falha de negócio** é fato, não exceção: o processo que não pode seguir publica `PagamentoRecusado`, `EstoqueInsuficiente`, e os interessados reagem (cancelar, avisar, compensar). Modelar o desfecho negativo como evento é o que torna o fluxo completo.
 - **Compensação**: quando um processo atravessa vários serviços, uma etapa posterior que falha exige desfazer logicamente as anteriores (sagas: [sistemas-distribuidos-e-consistencia](../../sistemas-distribuidos-e-consistencia/)).
@@ -52,6 +56,7 @@ Distinção entre coreografia e orquestração entre serviços, com critérios d
 - **Quem trata**: no intermediário simples, cada consumidor mais um processador de erro dedicado; no mediador, o próprio mediador.
 
 **Requisição e resposta sobre canais assíncronos.** Às vezes o produtor precisa de um resultado imediato de um consumidor (por exemplo, elegibilidade do cliente antes de seguir). Sobre mensageria isso se faz com um par de mensagens: o solicitante envia a requisição a um canal de requisição, e o respondedor devolve a resposta a um canal de resposta.
+
 - **Endereço de retorno**: a requisição informa onde a resposta deve ser enviada, no cabeçalho; o respondedor não precisa conhecer o canal de antemão.
 - **Identificador de correlação**: o solicitante gera um identificador na requisição, e o respondedor o copia para a resposta, para o solicitante associar resposta e requisição.
 - O canal de requisição pode ser ponto a ponto ou de publicação e assinatura; o de resposta quase sempre é ponto a ponto, pois transmitir respostas a todos raramente faz sentido.
@@ -91,6 +96,7 @@ Distinção entre coreografia e orquestração entre serviços, com critérios d
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Cada processo de várias etapas tem dono, desfecho positivo e negativo modelados como eventos, e prazo de conclusão.
 - [ ] A topologia foi escolhida e justificada por processo (encadeado, mediador ou híbrido).
 - [ ] Identificador de correlação e de causação definidos e propagados.
@@ -99,6 +105,7 @@ Distinção entre coreografia e orquestração entre serviços, com critérios d
 - [ ] Requisições e respostas sobre canal têm endereço de retorno, correlação e prazo.
 
 **Ao revisar**
+
 - [ ] É possível descrever o fluxo de cada processo sem executar o sistema, usando só o catálogo e o mapa.
 - [ ] Todo processo parado é detectado por métrica ou temporizador.
 - [ ] Nenhum consumidor engole exceção de negócio; o desfecho negativo é publicado.
@@ -145,17 +152,21 @@ Resposta   { correlacaoId: "r-91", resultado: Elegivel }
 ## Referências
 
 **Livros**
+
 - Gregor Hohpe, Bobby Woolf, *Enterprise Integration Patterns*, padrões Request-Reply, Return Address e Correlation Identifier — https://www.enterpriseintegrationpatterns.com/patterns/messaging/RequestReply.html, https://www.enterpriseintegrationpatterns.com/patterns/messaging/ReturnAddress.html e https://www.enterpriseintegrationpatterns.com/patterns/messaging/CorrelationIdentifier.html (site de padrões do próprio livro) — embasa: par de mensagens em canais de requisição e resposta, endereço de retorno, correlação e os dois modos de espera.
 - Mark Richards, Neal Ford, *Fundamentals of Software Architecture*, capítulo sobre o estilo orientado a eventos (não aberto: citado por conhecimento consolidado) — embasa: as topologias de intermediário simples e de mediador; confirmado pelo guia de arquitetura aberto listado abaixo.
 - Cesar de la Torre e outros, *.NET Microservices: Architecture for Containerized .NET Applications* (livro eletrônico gratuito da editora), capítulo sobre eventos de domínio — https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/domain-events-design-implementation — embasa: ações compensatórias em consistência eventual.
 
 **Artigos/papers**
+
 - Patrick Eugster, Pascal Felber, Rachid Guerraoui, Anne-Marie Kermarrec, *The Many Faces of Publish/Subscribe*, ACM Computing Surveys, 2003 — https://www.cs.princeton.edu/courses/archive/spr17/cos598D/PublishSubscribe03.pdf — embasa: desacoplamento de espaço, tempo e sincronização entre publicador e assinante.
 
 **Blogs**
+
 - Martin Fowler, *What do you mean by "Event-Driven"?* — https://martinfowler.com/articles/201701-event-driven.html — embasa: fluxo lógico que não aparece em nenhum trecho de código e só se descobre monitorando a produção.
 - Resumo técnico de topologias de eventos, *Understanding Event-Driven Architecture* — https://thirstyexplorer.substack.com/p/understanding-event-driven-architecture — embasa: comparação de tratamento de erro, observabilidade e tradeoffs entre as duas topologias, e a abordagem híbrida (fonte secundária; a regra vem confirmada pelo guia de arquitetura).
 - CloudStreet, capítulo de antipadrões do livro aberto *Event-Driven Architecture* — https://cloudstreet-dev.github.io/Event-Driven-Architecture/ch09-anti-patterns.html — embasa: síncrono disfarçado de assíncrono, cadeias sequenciais como monólito distribuído, fluxo de erro (posição minoritária sobre requisição e resposta).
 
 **Sites/guias de referência**
+
 - Microsoft Azure Architecture Center, *Event-driven architecture style* — https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/event-driven — embasa: topologias de intermediário e de mediador, processador de erro, perda de dados e reconhecimento, observabilidade com correlação, requisição e resposta sobre canais.

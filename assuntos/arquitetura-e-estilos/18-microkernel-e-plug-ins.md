@@ -209,6 +209,7 @@ Resposta: extrair cada regra específica para plug-in, mover o ponto de extensã
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Há variação real de comportamento (mais de uma variante, ou variante concreta esperada) que justifique o estilo? Caso contrário, a estrutura mais simples serve.
 - [ ] O núcleo está definido por três critérios (necessário para operar, invariante, ritmo de mudança estável) e a lista do que fica fora do núcleo está escrita?
 - [ ] Cada ponto de extensão tem papel único, contrato de dados, cardinalidade, momento de chamada, tempo máximo, tratamento de erro e ordem documentados?
@@ -225,6 +226,7 @@ Resposta: extrair cada regra específica para plug-in, mover o ponto de extensã
 - [ ] Observabilidade por plug-in (métricas, logs com identidade e versão) prevista?
 
 **Ao revisar**
+
 - [ ] O núcleo contém alguma regra específica de cliente, região, produto ou nome de plug-in concreto?
 - [ ] Algum plug-in acessa internos do núcleo ou de outro plug-in? A verificação automática de fronteira existe e passa?
 - [ ] Todos os pontos de extensão têm consumidor real e testes de conformidade?
@@ -327,6 +329,7 @@ Por que está correto: o núcleo não nomeia nenhuma jurisdição; incluir uma n
 ## Referências
 
 **Livros**
+
 - Mark Richards, Neal Ford, *Fundamentals of Software Architecture*, capítulo "Microkernel Architecture Style" (não aberto: citado por conhecimento consolidado; o conteúdo das regras sobre núcleo mínimo, registro, contratos, adaptadores para contratos de terceiros, plug-ins em compilação ou em execução, acesso remoto como arquitetura distribuída e único quantum foi confirmado pela página abaixo) — embasa: definição do estilo, núcleo e plug-ins, registro, contratos, ligação em compilação e em execução, plug-ins fora de processo e sua consequência distribuída.
 - Mark Richards, Neal Ford, *Fundamentals of Software Architecture*, resumo do capítulo — https://romerogabriel.github.io/mastering-software-architecture/arch_styles/microkernel_arch — embasa: núcleo × plug-ins, registro (mapa interno ou ferramenta de descoberta), contratos e adaptadores para terceiros, plug-ins independentes entre si, exemplo de regras por jurisdição, remotos como arquitetura distribuída de um só quantum.
 - Amy Brown, Greg Wilson (org.), *The Architecture of Open Source Applications, Volume 1*, capítulo "Eclipse" — https://aosabook.org/en/v1/eclipse.html — embasa: "tudo é plug-in", manifesto declarativo, pontos de extensão e extensões, registro em memória, ativação preguiçosa, API pública × interna, regras de versionamento por segmentos, dependências com faixas de versão, resolução de restrições na instalação, custo e valor da compatibilidade, simplificação precoce da API.
@@ -334,10 +337,13 @@ Por que está correto: o núcleo não nomeia nenhuma jurisdição; incluir uma n
 - Frank Buschmann et al., *Pattern-Oriented Software Architecture, Volume 1*, padrão Microkernel (não aberto: citado por conhecimento consolidado) — embasa: origem do padrão (núcleo mínimo, servidores internos e externos, adaptadores) e a ideia de separar serviços estáveis de serviços variáveis; cada regra usada aqui aparece também nas fontes abertas.
 
 **Artigos/papers**
+
 - Azad Bolour, *Notes on the Eclipse Plug-in Architecture*, Eclipse Corner Article, 2003 — https://eclipse.org/articles/Article-Plug-in-architecture/plugin_architecture.html — embasa: papéis de hospedeiro e extensor, pontos de extensão tipados com esquema, contrato bilateral (obrigações do hospedeiro e do extensor), registro em memória, ativação preguiçosa por proxy, compromisso entre desempenho de partida e detecção tardia de erros de configuração, dependências em tempo de execução e de compilação, extensão do microkernel com plug-ins extensíveis.
 
 **Blogs**
+
 - Martin Fowler, *Plugin* (Patterns of Enterprise Application Architecture, cap. 18, de David Rice e Matt Foemmel) — https://martinfowler.com/eaaCatalog/plugin.html — embasa: ligação de implementações por configuração e não por compilação, centralização da configuração em um ponto, evitar condicionais espalhadas em fábricas por ambiente, interface separada como base do plug-in.
 
 **Sites/guias de referência**
+
 - The Architecture of Open Source Applications (índice) — https://aosabook.org/en/index.html — embasa: localização dos capítulos de projetos reais com arquitetura de extensão (Eclipse, LLVM, Mercurial, Selenium WebDriver).

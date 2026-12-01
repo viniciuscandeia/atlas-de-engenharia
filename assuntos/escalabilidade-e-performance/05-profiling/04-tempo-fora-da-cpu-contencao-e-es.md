@@ -12,12 +12,14 @@ relacionados: [escalabilidade-e-performance/05-profiling/01-escolha-do-perfil-e-
 **Tempo fora da CPU.** Tempo em que uma thread está bloqueada, fora da CPU: esperando E/S, um lock, um temporizador, paginação ou simplesmente uma vaga na fila de execução. Um perfil de CPU não enxerga nada disso. Qualquer saída da CPU durante o tratamento síncrono de uma requisição vira latência, seja qual for a causa; o perfil fora da CPU captura todos os tipos de espera de qualquer aplicação de uma vez, porque observa o agendador, e não funções específicas.
 
 **Como medir.**
+
 - **Rastreamento de trocas de contexto:** registra o instante em que a thread sai da CPU e calcula a duração quando ela volta, com a pilha. É exato, e o custo cresce com a taxa de trocas.
 - **Amostragem de tempo de relógio:** amostra todas as threads em intervalos regulares, no estado em que estiverem. O filtro por estado separa o que executa do que espera.
 - **Princípio útil:** a pilha de uma thread bloqueada não muda enquanto ela espera. Uma captura ao fim da espera descreve a espera inteira.
 - **Resumo na origem:** agregar por pilha dentro do núcleo do sistema, sem exportar cada evento, baixa muito o custo. Não elimina; estimar antes de produção.
 
 **Custo e ruído.**
+
 - Em uma máquina de 16 núcleos, amostragem de CPU gera em torno de 1,6 mil amostras por segundo. Rastrear trocas de contexto pode gerar de 100 mil a 1 milhão de eventos por segundo, valores indicados pelo autor da fonte como ordem de grandeza.
 - Gravar cada evento em arquivo se torna problemático antes de 100 mil eventos por segundo, com CPU extra e eventos perdidos.
 - Threads de pool esperando trabalho dominam o gráfico por existirem em grande número e estarem sempre bloqueadas; o filtro correto é o caminho síncrono da requisição (por exemplo, o tempo dentro de um comando de banco).
@@ -27,6 +29,7 @@ relacionados: [escalabilidade-e-performance/05-profiling/01-escolha-do-perfil-e-
 - A pilha de quem bloqueia nem sempre explica a espera. A causa pode estar em quem **acordou** a thread: o perfil de despertar mostra a pilha de quem a liberou, e o perfil combinado (bloqueio mais despertar) mostra as duas. Se quem despertou também estava bloqueado, a cadeia continua e uma pilha só não basta.
 
 **Perfil de contenção de locks.** Mede quanto tempo as threads esperam por um lock e a quem atribuir. Duas leituras convivem nas implementações:
+
 - **Perfil de bloqueio:** tempo acumulado bloqueado em primitivas de sincronização (locks, variáveis de condição, esperas de grupo, canais), com a pilha de onde o bloqueio ocorreu.
 - **Perfil de contenção:** tempo acumulado de espera de outras threads em um lock, com a pilha no fim da seção crítica (onde o lock é liberado). Um lock mantido por 1 segundo com 5 threads esperando contabiliza 5 segundos de contenção. Mostra **quem segura** o lock por tempo demais, enquanto o perfil de bloqueio mostra **quem espera**.
 - Ambos dependem de taxa de amostragem configurável e, em geral, vêm desligados por padrão por custo.
@@ -66,6 +69,7 @@ relacionados: [escalabilidade-e-performance/05-profiling/01-escolha-do-perfil-e-
 ## Checklist
 
 **Ao planejar**
+
 - [ ] O sintoma é latência sem CPU saturada, ou escalabilidade ruim com mais núcleos.
 - [ ] Existe filtro para o caminho síncrono da requisição e exclusão de threads ociosas.
 - [ ] As pilhas funcionam em bibliotecas de baixo nível (ponteiro de quadro).
@@ -73,6 +77,7 @@ relacionados: [escalabilidade-e-performance/05-profiling/01-escolha-do-perfil-e-
 - [ ] Perfis de contenção e de bloqueio podem ser ligados e desligados sem reiniciar.
 
 **Ao revisar**
+
 - [ ] A largura foi lida como tempo acumulado de todas as threads, comparado ao relógio.
 - [ ] O perfil de despertar foi consultado onde a pilha de bloqueio era insuficiente.
 - [ ] O perfil de contenção (quem segura) foi cruzado com o de bloqueio (quem espera).
@@ -115,17 +120,21 @@ ao liberar(lock, tempo_total_de_espera_dos_demais):
 ## Referências
 
 **Livros**
+
 - Brendan Gregg, *BPF Performance Tools: Linux System and Application Observability*, caps. 6 (CPUs), 8 (File Systems), 9 (Disk I/O) e 13 (Applications) — https://www.brendangregg.com/bpf-performance-tools-book.html — embasa: existência de cobertura de rastreamento de CPU, E/S e aplicações, com ressalvas de produção (apenas a página oficial e o sumário foram lidos).
 
 **Artigos/papers**
+
 - Google-Wide Profiling (Ren et al., IEEE Micro, 2010) — https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/36575.pdf — embasa: perfis de contenção de locks coletados como parte do perfil contínuo, junto com tempo de CPU e de relógio e alocação.
 
 **Blogs**
+
 - Brendan Gregg, *Linux eBPF Off-CPU Flame Graph* — https://www.brendangregg.com/blog/2016-01-20/ebpf-offcpu-flame-graph.html — embasa: ordem de grandeza de eventos (1,6 mil amostras por segundo contra 100 mil a 1 milhão de eventos), problemas de gravar eventos em arquivo, ruído de esperas ociosas, soma de esperas paralelas, limitação da pilha de bloqueio sozinha.
 - Brendan Gregg, *Linux Wakeup and Off-Wake Profiling* — https://www.brendangregg.com/blog/2016-02-01/linux-wakeup-offwake-profiling.html — embasa: perfil de despertar e combinado, limite quando o despertador também espera.
 - Brendan Gregg, *CPU Utilization is Wrong* — https://www.brendangregg.com/blog/2017-05-09/cpu-utilization-is-wrong.html — embasa: laços de espera ativa e ciclos parados contam como CPU ocupada.
 
 **Sites/guias de referência**
+
 - Brendan Gregg, *Off-CPU Analysis* — https://www.brendangregg.com/offcpuanalysis.html — embasa: tempo bloqueado, métodos de medição, princípio de captura única da pilha, fila de execução, trocas involuntárias, filtro do caminho da requisição.
 - Documentação do pacote de perfis da linguagem Go (`runtime/pprof`) — https://pkg.go.dev/runtime/pprof — embasa: perfil de bloqueio versus perfil de contenção, atribuição ao fim da seção crítica, exemplo de 1 s com 5 esperando, perfil de pilhas de tarefas.
 - Documentação de diagnósticos da linguagem Go — https://go.dev/doc/diagnostics — embasa: perfis de bloqueio e contenção desligados por padrão, interferência entre perfis.

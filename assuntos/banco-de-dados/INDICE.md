@@ -73,6 +73,7 @@ Leia primeiro as regras-núcleo. Abra o tópico indicado só quando a tarefa toc
 ## Bibliografia essencial
 
 Livros:
+
 - Kleppmann, Designing Data-Intensive Applications. https://dataintensive.net/ (tópicos 08, 12, 13, 16, 17, 18, 19, 20, 21, 23)
 - Karwin, SQL Antipatterns, Volume 1. https://pragprog.com/titles/bksap1/sql-antipatterns-volume-1/ (04, 05, 06, 07, 14)
 - Winand, SQL Performance Explained e Use The Index, Luke. https://use-the-index-luke.com/ (09, 10, 11)
@@ -84,6 +85,7 @@ Livros:
 - Suzuki, The Internals of PostgreSQL. https://www.interdb.jp/pg/ (08)
 
 Artigos e papers:
+
 - Berenson et al., A Critique of ANSI SQL Isolation Levels. https://arxiv.org/pdf/cs/0701157 (12)
 - Ports e Grittner, Serializable Snapshot Isolation in PostgreSQL. https://www.vldb.org/pvldb/vol5/p1850_danrkports_vldb2012.pdf (12)
 - Leis et al., How Good Are Query Optimizers, Really? https://www.vldb.org/pvldb/vol9/p204-leis.pdf (10)
@@ -95,6 +97,7 @@ Artigos e papers:
 - Birler e Neumann, IN/NOT IN com NULL. https://db.in.tum.de/~birler/papers/inpred.pdf (01)
 
 Documentação e artigos de engenharia de referência:
+
 - Documentação oficial de bancos relacionais, em especial https://www.postgresql.org/docs/current/ e https://dev.mysql.com/doc/refman/8.4/en/ (quase todos os tópicos).
 - Fowler, Patterns of Enterprise Application Architecture e artigos sobre dados temporais. https://martinfowler.com/articles/bitemporal-history.html (07, 14, 15)
 - Hermitage e Jepsen, testes independentes de isolamento. https://github.com/ept/hermitage e https://jepsen.io/analyses (12, 19)

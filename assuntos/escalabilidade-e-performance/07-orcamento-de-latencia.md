@@ -134,6 +134,7 @@ O cancelamento acompanha o prazo: ao expirar, o chamador falha a chamada e o rec
 ## Checklist
 
 **Ao planejar**
+
 - [ ] A meta de ponta a ponta está derivada de um limiar de percepção ou de um prazo do chamador, com percentil, janela e carga declarados.
 - [ ] O feedback imediato está no cliente; o servidor está orçado contra o limiar de ~1 s.
 - [ ] As parcelas não controláveis (cliente, rede no percentil real, reserva de retorno) foram descontadas primeiro.
@@ -147,6 +148,7 @@ O cancelamento acompanha o prazo: ao expirar, o chamador falha a chamada e o rec
 - [ ] A estratégia para quando a soma não fecha está escolhida (paralelizar, cachear, pré-computar, assíncrono, reduzir saltos).
 
 **Ao revisar**
+
 - [ ] A mudança adiciona dependência síncrona, salto ou ramo de fan-out? Se sim, o orçamento foi atualizado.
 - [ ] Os traços mostram duração por trecho no caminho crítico e a comparação com a fatia orçada.
 - [ ] Nenhuma chamada a jusante usa timeout fixo desligado do prazo restante.
@@ -274,15 +276,18 @@ em cada mudança que adiciona salto, ramo ou dependência:
 ## Referências
 
 **Livros**
+
 - Betsy Beyer et al., *Site Reliability Engineering*, capítulo "Addressing Cascading Failures" (seção sobre deadlines e propagação) — https://sre.google/sre-book/addressing-cascading-failures/ — embasa: definir prazo no topo da cadeia, propagar o tempo restante, descontar margem de trânsito, rejeitar trabalho com prazo expirado, propagar cancelamento.
 - Betsy Beyer et al., *Site Reliability Engineering*, capítulo "Service Level Objectives" — https://sre.google/sre-book/service-level-objectives/ — embasa: percentis em vez de média para latência, metas distintas por classe de requisição.
 - Ilya Grigorik, *High Performance Browser Networking*, capítulo "Primer on Latency and Bandwidth" — https://hpbn.co/primer-on-latency-and-bandwidth/ — embasa: componentes da latência de rede, piso físico por distância, RTT em fibra, latência do último trecho, limiares de percepção.
 
 **Artigos/papers**
+
 - Jeffrey Dean, Luiz André Barroso, *The Tail at Scale*, Communications of the ACM, 2013 — https://www.andrew.cmu.edu/user/gaurij/18-847F-Readings/tail_at_scale.pdf (texto integral) e https://research.google/pubs/the-tail-at-scale/ (resumo) — embasa: efeito do fan-out na cauda (63% com 100 ramos em p99; ~1 em 5 com 2.000 servidores em p99,99), requisições redundantes com atraso (~5% de carga extra), exemplo de leitura de 1.000 chaves reduzindo o p99,9 de 1.800 ms para 74 ms com 2% de requisições a mais, resposta suficiente.
 - Jakob Nielsen, *Response Times: The 3 Important Limits*, Nielsen Norman Group — https://www.nngroup.com/articles/response-times-3-important-limits/ — embasa: limiares de 0,1 s, 1 s e 10 s e o tratamento de feedback e progresso.
 
 **Blogs**
+
 - Marc Brooker, *Serial, Parallel, and Quorum Latencies* — https://brooker.co.za/blog/2021/10/20/simulation.html — embasa: composição em série, paralelo e quórum e efeito nos percentis.
 - Marc Brooker, *Tail Latency Might Matter More Than You Think* — https://brooker.co.za/blog/2021/04/19/latency.html — embasa: exposição do usuário à cauda quando uma ação faz várias chamadas; fan-out de 10 ramos em p99 gera ~10% de requisições lentas.
 - Marc Brooker, *Latency Sneaks Up On You* — https://brooker.co.za/blog/2021/08/05/utilization.html — embasa: crescimento abrupto da latência com a utilização e fragilidade do orçamento perto da saturação; percentis altos como indicador antecipado.
@@ -290,5 +295,6 @@ em cada mudança que adiciona salto, ramo ou dependência:
 - OneUptime Blog, *How to Divide an End-to-End Deadline Across a Microservice Call Chain* — https://oneuptime.com/blog/post/2026-07-28-divide-end-to-end-deadline-microservice-call-chain/view — embasa: fatia por chamada como mínimo entre teto local e tempo restante menos reserva de retorno, tempo de fila no orçamento, ramos opcionais com teto menor, repetição com prazo restante, requisição redundante com o mesmo prazo. Fonte única para a fórmula exata; ver regra 14 do tópico, também confirmada pelo livro de SRE.
 
 **Sites/guias de referência**
+
 - Documentação do gRPC, *Deadlines* — https://grpc.io/docs/guides/deadlines/ — embasa: prazo absoluto versus timeout relativo, propagação do tempo restante (evita problemas de relógio), cancelamento que não interrompe sozinho o trabalho já iniciado, ausência de prazo padrão e calibração por teste de carga.
 - web.dev, *Measure performance with the RAIL model* — https://web.dev/articles/rail — embasa: 100 ms para resposta visível, 50 ms para tratamento de entrada, 16 ms por quadro, fatias ociosas de até 50 ms.

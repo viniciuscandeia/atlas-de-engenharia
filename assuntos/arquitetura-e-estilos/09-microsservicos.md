@@ -13,6 +13,7 @@ relacionados: [arquitetura-e-estilos/01-fundamentos-de-estilos-arquiteturais, ar
 Microsserviços são um estilo arquitetural em que o sistema é uma coleção de serviços pequenos, autônomos e fracamente acoplados, cada um executado em seu próprio processo, comunicando-se por interfaces explícitas pela rede. O que define o estilo não é o tamanho nem a tecnologia de transporte, e sim quatro propriedades que, juntas, produzem autonomia de entrega. Uma divisão em processos que não tenha essas propriedades paga o custo da distribuição sem receber o benefício (ver [monolito distribuído](./10-granularidade-de-servicos-e-monolito-distribuido.md)).
 
 ### As quatro propriedades definidoras
+
 1. **Implantação independente.** Uma mudança em um serviço pode ser construída, testada, implantada e liberada aos usuários sem implantar nenhum outro serviço e sem coordenar janela com outro time. É a propriedade central: se dois serviços precisam ser liberados juntos, na prática são um só componente.
 2. **Modelagem em torno do domínio.** Cada serviço implementa uma capacidade de negócio dentro de um contexto delimitado, com modelo próprio. Fronteiras seguem o padrão de mudança do negócio ("o que muda junto fica junto"), não camadas técnicas (um serviço de "banco", um de "regras", um de "tela").
 3. **Dono do próprio estado.** O serviço persiste seus dados em armazenamento privado e os expõe só pela sua interface. Nenhum outro serviço lê ou escreve nas suas tabelas. Detalhes em [dados em arquiteturas de serviços](./11-dados-em-arquiteturas-de-servicos.md).
@@ -21,6 +22,7 @@ Microsserviços são um estilo arquitetural em que o sistema é uma coleção de
 Corolários frequentes nas definições clássicas: equipes pequenas e multifuncionais donas do serviço durante todo o ciclo de vida ("você constrói, você opera"), endpoints inteligentes e canais simples (a lógica de negócio fica nos serviços, não no meio de transporte), automação total de infraestrutura, projeto para falha e projeto evolutivo (serviços são substituíveis, não eternos).
 
 ### O que o estilo compra
+
 | Ganho | Mecanismo | Condição para realmente ocorrer |
 |---|---|---|
 | Autonomia de entrega | Implantação independente + dono único | Pipeline automatizado por serviço; contratos estáveis; sem mudanças em lockstep |
@@ -31,6 +33,7 @@ Corolários frequentes nas definições clássicas: equipes pequenas e multifunc
 | Fronteira de segurança e conformidade | Dados e permissões segregados por serviço | Controle de acesso por serviço implementado |
 
 ### O que o estilo cobra
+
 | Custo | Origem |
 |---|---|
 | Complexidade operacional | Muitas unidades implantáveis: provisionamento, configuração, monitoramento, rollback, certificados e segredos por serviço |
@@ -44,6 +47,7 @@ A síntese usada pela literatura é o **prêmio do microsserviço**: um custo fi
 
 ### Tensão de fundo: o que separar e o que manter junto
 Cada decisão de dividir ou manter junto equilibra forças opostas. A favor de separar: componentes simples, autonomia de time, pipeline rápido, tecnologias distintas, características distintas (escala, disponibilidade, segurança). A favor de manter junto: interações locais simples, eficiência, transação ACID em vez de consistência eventual, menos acoplamento de execução (disponibilidade e latência) e menos acoplamento de projeto (mudanças em lockstep). Duas formas de acoplamento importam:
+
 - **Acoplamento de execução:** a operação depende de outro serviço estar no ar; reduz disponibilidade e aumenta latência.
 - **Acoplamento de projeto:** dois serviços mudam pelo mesmo motivo; exige mudanças em lockstep e coordenação entre times, destruindo a autonomia.
 
@@ -67,6 +71,7 @@ Cada decisão de dividir ou manter junto equilibra forças opostas. A favor de s
 Camadas: borda (entrada e preocupações transversais, sem conhecimento de domínio), back-end por cliente (experiência), serviços de domínio (regra de negócio), dados por serviço (estado privado), canal assíncrono (propagação de eventos) e plataforma (capacidades de entrega e operação compartilhadas como serviço interno). Entrada, descoberta e malha: ver [infraestrutura e runtime](../infraestrutura-e-runtime/).
 
 ### Padrões estruturais em nível de estilo
+
 - **Back-end por tipo de cliente (BFF).** Uma camada de servidor por experiência de usuário (web, móvel, parceiro externo), entre o cliente e os serviços. Agrega chamadas, executa as independentes em paralelo, adapta o formato e degrada com elegância (omite o bloco indisponível em vez de falhar a resposta inteira; o cliente precisa aceitar resposta parcial). Pertence ao time que constrói a interface. Regra de decisão: "uma experiência, um back-end". Resolve o gargalo de um back-end único de propósito geral disputado por vários clientes. Contém só lógica específica da experiência; regra de negócio recorrente sobe para um serviço de domínio.
 - **Composição de interface.** Quando uma tela exibe dados de vários serviços, cada time entrega o fragmento da sua região, e um time de página os monta: no servidor (fragmentos HTML montados por inclusão) ou no cliente (componentes de interface por serviço montados no navegador). Preserva a propriedade do time sobre a fatia vertical inteira, inclusive a interface. Contraponto: a agregação centralizada no BFF concentra o acoplamento em um ponto. Detalhes de clientes: ver [arquitetura de clientes](../arquitetura-de-clientes/).
 - **Carro lateral (sidecar).** Processo ou contêiner implantado junto de cada instância do serviço, com o mesmo ciclo de vida, que cuida de preocupações periféricas (proxy de rede, telemetria, configuração, criptografia de transporte, abstração de dependências) de forma independente da linguagem do serviço. Dá interface uniforme a serviços heterogêneos e dispensa uma biblioteca por linguagem. Custos: latência adicional, recursos por instância, mais um componente para operar. Não serve para comunicação muito frequente entre componente e serviço, aplicação pequena ou componente que precise escalar independentemente (nesse caso vira serviço).
@@ -75,6 +80,7 @@ Camadas: borda (entrada e preocupações transversais, sem conhecimento de domí
 
 ### Código comum: compartilhar ou duplicar
 Compartilhar código entre serviços cria acoplamento: atualizações de biblioteca em lockstep, conflitos de dependências transitivas, amarração a uma linguagem e a um ciclo de liberação. Princípio "não se repita" trata de conhecimento, não de texto: dentro de um serviço vale integralmente; entre serviços, código parecido em contextos distintos deve poder divergir. Três categorias:
+
 - **Modelo de domínio e esquemas compartilhados:** pior caso; derrota a ocultação de informação. Evitar; cada serviço mantém seu modelo e traduz nas bordas.
 - **Abstrações de infraestrutura** (acesso a dados, mensageria, serialização, cliente de interface gerado): aceitáveis se pequenas, com mínimas dependências, de adoção opcional, compatíveis para trás e para frente, e extraídas depois que o padrão se provou em vários serviços (de baixo para cima, não desenhadas por decreto).
 - **Preocupações transversais de plataforma:** preferir chassi/modelo, carro lateral ou capacidade da plataforma a uma biblioteca obrigatória.
@@ -84,6 +90,7 @@ Times escolhem ferramentas por serviço; o que se padroniza é o mínimo que tor
 
 ### Pré-requisitos antes de adotar
 Capacidades mínimas, em ordem de impacto:
+
 1. **Provisionamento rápido:** criar ambiente/servidor novo em horas, com automação crescente.
 2. **Monitoramento básico:** falhas em produção são detectadas rápido (erros, disponibilidade, e sinais de negócio como queda súbita de pedidos), com rollback rápido possível.
 3. **Implantação rápida e repetível:** pipeline que leva um serviço a teste e produção em horas ou menos; manual no início, automatizado em seguida.
@@ -95,6 +102,7 @@ Ver [entrega contínua](../entrega-continua/) e [observabilidade e operação](.
 
 ### Retornos ao monolito: o que ensinam
 Relatos publicados de times que consolidaram serviços convergem em causas, não em condenação do estilo:
+
 - **Granularidade por unidade de variação errada.** Um serviço por destino/integração, com lógica quase idêntica e biblioteca comum, gerou dezenas de repositórios, versões divergentes, testes lentos e frágeis e escala difícil de afinar; consolidar em um único serviço e repositório, com testes determinísticos, devolveu produtividade. Em contrapartida perdeu-se isolamento de falha (uma falha derruba todos) e eficácia de caches locais, e o monolito só se sustenta com suíte de testes automatizados forte.
 - **Fronteira de rede no meio de um fluxo de dados intenso e acoplado.** Uma análise em tempo real dividida em etapas, orquestradas remotamente e trocando dados pesados por armazenamento intermediário, esbarrou em custo por transição de estado e em transferência de dados; mover as etapas para um único processo reduziu custos em ordem de grandeza, mantendo escala horizontal por replicação do processo. Foi tratado como adequação a uma carga específica, não como refutação do estilo. Há dúvida legítima se o resultado é "um monolito" ou "um serviço grande".
 - **Padrão comum:** o custo da distribuição superou o benefício de autonomia porque os componentes mudavam juntos, compartilhavam dados e tinham o mesmo dono. Lição: a unidade de divisão deve ser a unidade de mudança e de dono, e a divisão deve responder a um problema observado.
@@ -102,6 +110,7 @@ Relatos publicados de times que consolidaram serviços convergem em causas, não
 > Nota (posição minoritária): uma corrente mais radical sustenta que monolitos são o destino padrão e que microsserviços resolvem raramente os problemas que se alega; o consenso dominante é mais moderado: monolito modular primeiro e divisão quando houver problema concreto. A posição oposta (começar já distribuído para treinar o time e alinhar times a fronteiras) é defendida em cenários de substituição de sistema com fronteiras já estáveis.
 
 ## Regras
+
 1. **DEVE** tratar implantação independente como o critério de aceitação de cada serviço: uma mudança interna deve poder ir a produção sem implantar outro serviço. Porque: sem isso o sistema é um monolito distribuído, com todos os custos do estilo e nenhum ganho.
 2. **DEVE** adotar microsserviços como resposta a um problema diagnosticado (gargalo de entrega por muitos times, escala ou isolamento seletivos, necessidade de tecnologias distintas), nunca como objetivo ou padrão de partida. Porque: sem problema concreto, o prêmio de complexidade é puro custo.
 3. **DEVE** verificar os pré-requisitos (provisionamento, monitoramento, implantação rápida, cultura integrada, fundamentos de testes) antes de dividir. Porque: a falta de qualquer um transforma cada serviço adicional em passivo operacional.
@@ -130,6 +139,7 @@ Relatos publicados de times que consolidaram serviços convergem em causas, não
 26. **EVITAR** automatizar o custo de uma divisão errada com mais infraestrutura (mais plataforma, mais ferramentas). Porque: infraestrutura não corrige decomposição ruim nem falta de disciplina de engenharia.
 
 ## Decisões
+
 | Se | Faça | Senão |
 |---|---|---|
 | Sistema simples ou time único e pequeno, domínio ainda em descoberta | Monolito modular com fronteiras explícitas | Avalie dividir apenas o que tem problema concreto |
@@ -151,6 +161,7 @@ Relatos publicados de times que consolidaram serviços convergem em causas, não
 
 ## Checklist
 **Ao planejar**
+
 - [ ] O problema que justifica o estilo está escrito e mensurável (gargalo de entrega, escala, isolamento, tecnologia, conformidade)?
 - [ ] Alternativa mais simples (monolito modular, escala horizontal do monolito) foi considerada e descartada com motivo?
 - [ ] Pré-requisitos presentes: provisionamento, monitoramento básico, implantação rápida, cultura integrada, fundamentos de testes?
@@ -165,6 +176,7 @@ Relatos publicados de times que consolidaram serviços convergem em causas, não
 - [ ] Linha de base de métricas de entrega registrada para comparar depois?
 
 **Ao revisar**
+
 - [ ] Teste de implantação independente: dá para liberar um serviço sem liberar outro? Quando foi a última vez que alguém fez isso?
 - [ ] Algum serviço lê ou escreve no armazenamento de outro?
 - [ ] Algum par de serviços muda quase sempre junto (histórico de commits e PRs)?
@@ -179,6 +191,7 @@ Relatos publicados de times que consolidaram serviços convergem em causas, não
 - [ ] A borda e o back-end por cliente estão livres de regra de negócio?
 
 ## Antipadrões
+
 | Sinal observável | Correção |
 |---|---|
 | Monolito distribuído: serviços que precisam ser implantados em conjunto, mudanças em lockstep | Redesenhar fronteiras ou fundir; ver [granularidade e monolito distribuído](./10-granularidade-de-servicos-e-monolito-distribuido.md) |
@@ -257,18 +270,21 @@ senão: S e o consumidor que quebrou compartilham fronteira errada → reavaliar
 
 ## Referências
 **Livros**
+
 - Sam Newman, *Building Microservices*, 2ª ed., cap. 1 (O que são microsserviços; implantação independente, modelagem por domínio, estado próprio, tamanho, flexibilidade), cap. 2 (ocultação de informação, acoplamento e coesão), cap. 14 (interfaces de usuário, back-end por cliente) e cap. 15 (estruturas organizacionais) — https://samnewman.io/books/building_microservices_2nd_edition/ (página oficial do autor aberta: sumário e descrição; texto dos capítulos não aberto: citado por conhecimento consolidado, confirmado por Fowler e Richardson abaixo) — embasa: definição por propriedades, ocultação de informação como base da implantação independente, escopo do estilo.
 - Sam Newman, *Monolith to Microservices*, cap. 2 (Planejando uma migração: por que escolher e quando pode ser má ideia), cap. 5 (dores de crescimento) — https://samnewman.io/books/monolith-to-microservices/ (página oficial aberta: sumário e escopo; texto não aberto: citado por conhecimento consolidado, confirmado por artigos abertos) — embasa: critérios de adoção, trade-offs, pré-requisitos organizacionais, dores com mais serviços.
 - Chris Richardson, *Microservices Patterns*, cap. 1 (Escapando do inferno monolítico) — https://microservices.io/book (página do autor aberta; sumário e texto não abertos: citado por conhecimento consolidado, confirmado pelas páginas de padrões do mesmo autor abaixo) — embasa: estilo como resposta a problema, abordagem balanceada de benefícios e custos.
 - Sam Newman, *Building Microservices*, listagem de busca em livros (trecho oficial: "independent deployability is the idea that we can make a change to a microservice, deploy it...") — https://www.google.com/books/feeds/volumes?q="independent+deployability"+microservices+newman (feed de metadados e trecho aberto) — embasa: definição de implantação independente.
 
 **Artigos/papers**
+
 - James Lewis, Martin Fowler, "Microservices: a definition of this new architectural term" — https://martinfowler.com/articles/microservices.html — embasa: nove características, endpoints inteligentes e canais simples, governança descentralizada, dados descentralizados, projeto para falha, projeto evolutivo, ressalvas sobre refatoração e deslocamento de complexidade.
 - Martin Fowler, "Microservice Trade-Offs" — https://martinfowler.com/articles/microservice-trade-offs.html — embasa: fronteiras fortes, implantação independente, diversidade tecnológica; custos de distribuição, consistência eventual e operação; quando usar e quando não usar.
 - Nicola Dragoni et al., "Microservices: Yesterday, Today, and Tomorrow" (arXiv:1606.04036) — https://arxiv.org/abs/1606.04036 (apenas o resumo aberto) — embasa: situação do estilo como evolução da computação orientada a serviços.
 - Chris Richardson, "Microservices adoption anti-patterns" (série) — https://microservices.io/microservices/antipatterns/-/the/series/2019/06/18/microservices-adoption-antipatterns.html — embasa: antipadrões de adoção (solução mágica, microsserviços como objetivo, adoção dispersa, voar antes de andar, foco em tecnologia, quanto mais melhor, lei do sinal vermelho).
 
 **Blogs**
+
 - Martin Fowler, "Microservice Prerequisites" — https://martinfowler.com/bliki/MicroservicePrerequisites.html — embasa: provisionamento rápido, monitoramento básico, implantação rápida, cultura de desenvolvimento e operação.
 - Martin Fowler, "Microservice Premium" — https://martinfowler.com/bliki/MicroservicePremium.html — embasa: custo fixo de complexidade, quando se paga, "não use se o sistema é simples".
 - Martin Fowler, "Monolith First" — https://martinfowler.com/bliki/MonolithFirst.html — embasa: argumentos para começar por monolito, contra-argumento e posição minoritária.
@@ -280,6 +296,7 @@ senão: S e o consumidor que quebrou compartilham fronteira errada → reavaliar
 - InfoQ, "Microservices: Sharing Code" — https://www.infoq.com/news/2015/01/microservices-sharing-code — embasa: princípio de não repetir como conhecimento, não texto; não compartilhar bibliotecas, esquemas ou bancos entre fronteiras.
 
 **Sites/guias de referência**
+
 - Chris Richardson, padrão "Microservice Architecture" — https://microservices.io/patterns/microservices.html — embasa: definição, forças de separação e de coesão (energia escura e matéria escura), benefícios e riscos.
 - Chris Richardson, padrão "Monolithic Architecture" — https://microservices.io/patterns/monolithic.html — embasa: contraste, benefícios e custos do monolito e mitigações por fatias verticais.
 - Chris Richardson, "Loose coupling" (acoplamento de execução e de projeto) — https://microservices.io/post/architecture/2023/03/28/microservice-architecture-essentials-loose-coupling.html — embasa: dois tipos de acoplamento e como reduzi-los.

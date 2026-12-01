@@ -112,6 +112,7 @@ Pesos: com `score = −peso / ln(u)`, onde `u` é o hash normalizado em (0,1), a
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Definido o que se perde quando uma chave muda de nó (cache frio, estado em memória, dado local) e o custo disso.
 - [ ] Definido com que frequência o conjunto de nós muda (autoscaling, falha, implantação gradual) e quantos nós mudam por evento.
 - [ ] Variante escolhida com base no eixo dominante (retenção, equilíbrio, simplicidade, memória) e registrada com a justificativa.
@@ -126,6 +127,7 @@ Pesos: com `score = −peso / ln(u)`, onde `u` é o hash normalizado em (0,1), a
 - [ ] Decidido se carga limitada é necessária e com qual ε.
 
 **Ao revisar**
+
 - [ ] Nenhum `hash mod n` com n variável.
 - [ ] Testes de movimento: ao adicionar e remover um nó, a fração de chaves remapeadas fica próxima de 1/n (ou do limite da variante).
 - [ ] Testes de equilíbrio: pico/média e coeficiente de variação medidos com n, V e distribuição de chaves reais.
@@ -222,10 +224,12 @@ Quando usar tabela explícita (partições fixas): `partição = H(chave) mod Q`
 ## Referências
 
 **Livros**
+
 - Alex Xu, *System Design Interview: An Insider's Guide*, capítulo "Design Consistent Hashing" (página de amostra oficial da ByteByteGo) — https://bytebytego.com/courses/system-design-interview/design-consistent-hashing — embasa: problema do rehash por módulo, anel, nós virtuais, desvio padrão da carga (5% a 10% da média com 200 a 100 nós virtuais), chaves afetadas ao adicionar e remover servidor.
 - Martin Kleppmann, *Designing Data-Intensive Applications*, capítulo 6 (Partitioning), via resenha técnica detalhada do capítulo — https://muratbuffalo.blogspot.com/2024/09/ddia-chp-6-partitioning.html — embasa: hash de chave espalha dados mas não elimina chave quente, sufixo aleatório em chave quente com leitura em todas as partições, partições fixas, particionamento dinâmico, formas de roteamento de requisições (qualquer nó com encaminhamento, camada de roteamento, clientes cientes das partições, serviço de coordenação). O livro em si não foi aberto; o conteúdo vem da resenha e deve ser lido junto com o capítulo.
 
 **Artigos/papers**
+
 - David Karger et al., *Consistent Hashing and Random Trees: Distributed Caching Protocols for Relieving Hot Spots on the World Wide Web* (STOC 1997) — https://www.cs.princeton.edu/courses/archive/fall09/cos518/papers/chash.pdf — embasa: definições de equilíbrio, monotonicidade, espalhamento e carga; construção com Θ(log C) pontos por balde; custo O(log C) de consulta numa árvore de busca balanceada; motivação de pontos quentes e visões inconsistentes.
 - Giuseppe DeCandia et al., *Dynamo: Amazon's Highly Available Key-value Store* (SOSP 2007) — https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf — embasa: nós virtuais por heterogeneidade e uniformidade, as três estratégias de particionamento (T tokens aleatórios, partições iguais com T tokens, Q/S tokens com partições iguais), custo de bootstrapping e de arquivamento, redução da informação de membership em três ordens de grandeza.
 - John Lamping, Eric Veach, *A Fast, Minimal Memory, Consistent Hash Algorithm* (2014) — https://arxiv.org/abs/1406.2294 — embasa: hash por salto (poucas linhas, sem armazenamento, mais uniforme que o anel clássico, baldes numerados sequencialmente; só o resumo foi aberto, o algoritmo e a complexidade esperada vêm da comparação em outras fontes).
@@ -234,10 +238,12 @@ Quando usar tabela explícita (partições fixas): `partição = H(chave) mod Q`
 - Daniel E. Eisenbud et al., *Maglev: A Fast and Reliable Software Network Load Balancer* (NSDI 2016) — https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/44824.pdf — embasa: tabela de consulta por permutação (deslocamento e passo, M primo, rodízio), comparação de equilíbrio com anel e rendezvous (superdimensionamento de 29,7% e 49,5% com M = 65537; 10,3% e 12,3% com M = 655373), troca de equilíbrio por resiliência.
 
 **Blogs**
+
 - Google Research Blog, *Consistent Hashing with Bounded Loads* (2017) — https://research.google/blog/consistent-hashing-with-bounded-loads/ — embasa: papel do parâmetro ε (equilíbrio versus consistência), algoritmo do anel com capacidade, uso em produção e relato de adoção em balanceador de código aberto com redução de largura de banda de cache.
 - Damian Gryski, *Consistent Hashing: Algorithmic Tradeoffs* (apresentação publicada em slides; o texto do blog retornou acesso negado) — https://www.slideshare.net/slideshow/consistent-hashing-algorithmic-tradeoffs/93248669 — embasa: comparação de memória, tempo de consulta e restrições de remoção entre anel com nós virtuais (100 nós virtuais ≈ 10% de desvio; faixa 0,76× a 1,28×; ~4 MB para 1000 nós), rendezvous, salto, multi-sonda e tabela por permutação.
 
 **Sites/guias de referência**
+
 - Documentação do Envoy, *Load Balancers* (ring hash e Maglev) — https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/load_balancers — embasa: anel com tamanho mínimo/máximo e entradas proporcionais ao peso, tabela de 65537 entradas, tabela por permutação cerca de 10× mais rápida para construir e 5× para consultar, remapeia cerca de 2× mais chaves que o anel ao remover nós, dependência de um valor de hash fornecido pelo roteamento.
 - Wikipedia, *Rendezvous hashing* — https://en.wikipedia.org/wiki/Rendezvous_hashing — embasa: algoritmo de maior peso, custo O(n), variante ponderada logarítmica, variante hierárquica O(log n), relação com hash consistente e movimento mínimo.
 - *Hot spots and hot key mitigation*, guia de engenharia de backend — https://alivedise.github.io/backend-engineering-essentials/distributed-systems/hot-spots-and-hot-key-mitigation — embasa: detecção, cache local de TTL curto, divisão de chave por sufixo com N determinístico, particionamento de escrita, coalescência de requisições, escrita agregada em lote, contadores que se combinam sem coordenação (guia secundário, não acadêmico).

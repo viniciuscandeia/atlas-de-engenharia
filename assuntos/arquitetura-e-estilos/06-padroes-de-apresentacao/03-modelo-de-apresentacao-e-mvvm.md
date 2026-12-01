@@ -28,6 +28,7 @@ O mecanismo central é a **ligação de dados**: a visão liga propriedades de s
 **Relação entre os nomes.** Modelo de apresentação e MVVM são o mesmo padrão com ênfases diferentes: o primeiro enfatiza uma abstração de visão independente de plataforma; o segundo, o uso de recursos padronizados de ligação e comandos de uma plataforma. Em MVC de interface gráfica essa abstração aparece como "modelo da aplicação" entre o domínio e os widgets.
 
 **Sincronização entre visão e modelo de visão.** É necessária, repetitiva e mais fina que a do domínio (nível de campo). Há duas formas de implementá-la:
+
 1. *A visão referencia o modelo de visão e contém o código de sincronização* (ou uma ligação declarativa o faz). O teste foca o modelo de visão; o que a visão tem de lógica é mínimo. É a forma de MVVM.
 2. *O modelo de visão observa a visão por interface e contém o código de sincronização.* A visão fica fina e a sincronização é testável, ao custo de acoplamento e de dublês.
 Sincronizar grosseiramente (salvar a tela inteira, recarregar a tela inteira) é comum e exige guarda contra laços de atualização infinitos (atualizar propriedade dispara evento que atualiza propriedade).
@@ -67,6 +68,7 @@ Sincronizar grosseiramente (salvar a tela inteira, recarregar a tela inteira) é
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Listei o estado de visão da tela (seleção, modos, habilitações, mensagens) e o atribuí ao modelo de visão.
 - [ ] Defini os comandos e a condição de habilitação de cada um.
 - [ ] Defini conversões de tipo entre modelo e visão e onde ficam.
@@ -74,6 +76,7 @@ Sincronizar grosseiramente (salvar a tela inteira, recarregar a tela inteira) é
 - [ ] Defini onde a validação acontece e como erros chegam à visão ([05](./05-estado-validacao-navegacao-testabilidade-e-escolha.md)).
 
 **Ao revisar**
+
 - [ ] O modelo de visão não importa tipos de interface gráfica nem de navegação concreta.
 - [ ] Há testes do modelo de visão sem criar nenhum objeto de interface.
 - [ ] O código por trás da visão está vazio ou é boilerplate.
@@ -135,15 +138,19 @@ teste "não permite salvar sem editar":
 ## Referências
 
 **Livros**
+
 - Martin Fowler et al., *Patterns of Enterprise Application Architecture*, cap. 14 — https://martinfowler.com/books/eaa.html — embasa: contexto dos padrões de apresentação; o modelo de apresentação como padrão aparece em texto separado de Fowler (aberto abaixo) (não aberto: citado por conhecimento consolidado; confirmado pelas fontes abertas).
 
 **Artigos/papers**
+
 - Josh Smith, *Patterns: WPF Apps With The Model-View-ViewModel Design Pattern*, MSDN Magazine, fev. 2009 — https://learn.microsoft.com/en-us/archive/msdn-magazine/2009/february/patterns-wpf-apps-with-the-model-view-viewmodel-design-pattern — embasa: modelo de visão sem referência à visão, ligação e comandos, código por trás vazio, teste sem objetos de interface, validação delegada ao modelo e acrescida no modelo de visão, hierarquia de classes base para capacidades comuns, equivalência com modelo de apresentação.
 
 **Blogs**
+
 - John Gossman, *Introduction to Model/View/ViewModel pattern for building WPF apps* — https://learn.microsoft.com/id-id/archive/blogs/johngossman/introduction-to-modelviewviewmodel-pattern-for-building-wpf-apps — embasa: definição dos três papéis, motivo do modelo de visão (tipos que não mapeiam, operações específicas, estado de visão), seleção como estado de modelo de visão, conversores e comandos.
 - Martin Fowler, *Presentation Model* — https://martinfowler.com/eaaDev/PresentationModel.html — embasa: estado e comportamento da visão fora dos controles, formas de sincronização, onde fica o código de sincronização, custos e relação com modelo da aplicação e MVVM.
 - Martin Fowler, *GUI Architectures* — https://martinfowler.com/eaaDev/uiArchs.html — embasa: modelo da aplicação como antecessor, comparação com MVP e com a visão humilde.
 
 **Sites/guias de referência**
+
 - Guia de arquitetura da camada de interface para a plataforma móvel de um fornecedor — https://developer.android.com/topic/architecture/ui-layer — embasa: estado de tela como valor único e imutável, objeto de estado único para dados relacionados, modelo de visão como detentor de estado de tela.

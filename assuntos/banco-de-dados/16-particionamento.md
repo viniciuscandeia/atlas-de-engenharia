@@ -12,6 +12,7 @@ relacionados: [banco-de-dados/04-chaves-e-integridade-referencial, banco-de-dado
 **Particionamento** divide uma tabela lógica em várias tabelas físicas menores (partições) dentro do mesmo servidor. A aplicação enxerga uma tabela só; o banco roteia cada linha para a partição correta com base na **chave de partição**. A tabela particionada em si não guarda dados: as partições são tabelas comuns, cada uma com seus próprios índices e armazenamento.
 
 **Estratégias horizontais** (cada partição guarda um subconjunto de linhas):
+
 - **Intervalo (range):** cada partição cobre uma faixa contígua da chave, com limite inferior inclusivo e superior exclusivo, sem sobreposição. Típico para datas e ids sequenciais.
 - **Lista (list):** cada partição enumera explicitamente os valores da chave (região, status, categoria).
 - **Hash:** `hash(chave) mod N` decide a partição. Espalha dados e carga de modo uniforme, ao custo de perder localidade para consultas por faixa.
@@ -20,6 +21,7 @@ relacionados: [banco-de-dados/04-chaves-e-integridade-referencial, banco-de-dado
 **Particionamento vertical:** separar colunas de uma tabela em tabelas distintas ligadas pela mesma chave (colunas quentes e estreitas de um lado, colunas largas ou raramente lidas de outro, como blobs e textos longos). Não é recurso declarativo dos bancos em geral: é decisão de modelagem, feita com tabelas 1:1. Ver [desnormalização consciente](./06-desnormalizacao-consciente.md) e [modelagem física](./05-modelagem-fisica-e-tipos-de-dados.md).
 
 **Benefícios reais, em ordem de frequência:**
+
 1. **Manutenção de ciclo de vida:** descartar ou desanexar uma partição inteira remove milhões de linhas sem `DELETE` linha a linha, sem inchar a tabela e sem custo de limpeza posterior.
 2. **Localidade de dados quentes:** quando a escrita se concentra nas partições recentes, os índices e páginas quentes ficam pequenos e cabem em memória.
 3. **Pruning:** consultas que filtram pela chave leem só as partições relevantes.
@@ -93,6 +95,7 @@ Chave por intervalo sobre valor monotônico concentra toda a escrita na última 
 Na maioria dos bancos relacionais, uma tabela comum **não pode ser convertida in place** em particionada. Duas rotas:
 
 **Rota A: anexar a tabela existente como partição.**
+
 1. Criar a tabela particionada nova com a mesma estrutura (e a chave primária ajustada para conter a chave de partição).
 2. Na tabela antiga, adicionar restrição de verificação equivalente aos limites da partição e validá-la (sem bloqueio forte, em duas fases quando o banco permitir).
 3. Em transação curta, com limite de tempo de bloqueio: renomear a antiga, renomear a nova para o nome original, anexar a antiga como partição cobrindo o intervalo existente.
@@ -100,6 +103,7 @@ Na maioria dos bancos relacionais, uma tabela comum **não pode ser convertida i
 5. Exige bloqueio forte breve no passo 3; o tempo depende de a restrição ter sido validada antes.
 
 **Rota B: cópia em lotes com troca.**
+
 1. Criar a tabela intermediária particionada com as partições passadas e futuras necessárias.
 2. Copiar os dados em lotes pequenos, com pausa entre lotes para não saturar I/O e replicação.
 3. Atualizar estatísticas.
@@ -123,6 +127,7 @@ Em ambas: testar o tempo de bloqueio em cópia do banco, ter plano de reversão 
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Objetivo do particionamento escrito e mensurável (descarte, localidade, pruning, manutenção)
 - [ ] Consultas dominantes listadas, com a chave de partição presente em seus filtros
 - [ ] Linha de base medida (latência, planos, tamanho de índices) para comparar depois
@@ -136,6 +141,7 @@ Em ambas: testar o tempo de bloqueio em cópia do banco, ter plano de reversão 
 - [ ] Teste de carga com muitas partições populadas e junções realistas
 
 **Ao revisar**
+
 - [ ] Plano de execução das consultas dominantes mostra só as partições esperadas (pruning efetivo)
 - [ ] Consultas com parâmetros preparados ou subconsultas também podam em tempo de execução
 - [ ] Nenhum filtro aplica função sobre a coluna de partição
@@ -232,18 +238,22 @@ copiar resíduo (linhas de evento_aposentada com id > último copiado)
 ## Referências
 
 **Livros**
+
 - Martin Kleppmann, *Designing Data-Intensive Applications*, capítulo 6 (Partitioning) — https://dataintensive.net/ — embasa: página oficial do livro e do capítulo; conceitos de partição por intervalo e por hash, skew e partições quentes, índices secundários locais e globais. O detalhe do capítulo foi cruzado com a resenha técnica abaixo, pois a página do editor bloqueou leitura automática.
 
 **Artigos/papers**
+
 - Murat Demirbas, "DDIA: Chp 6. Partitioning" (resenha técnica detalhada do capítulo) — https://muratbuffalo.blogspot.com/2024/09/ddia-chp-6-partitioning.html — embasa: intervalo versus hash, skew e sufixo em chave quente, índices locais (scatter-gather) versus globais (escrita em várias partições, atualização assíncrona).
 
 **Blogs**
+
 - Peter Zaitsev, "MySQL Partitioning can save you or kill you", Percona — https://www.percona.com/blog/mysql-partitioning-can-save-you-or-kill-you/ — embasa: ganho de localidade de escrita, scatter-gather em consulta fora da chave, ausência de índice global, particionar só com objetivo claro.
 - Percona, "The Ultimate Guide to MySQL Partitions" — https://www.percona.com/blog/what-is-mysql-partitioning/ — embasa: tipos de partição, pruning exige a chave no filtro, chave de partição na chave primária, descarte de partições para purga, riscos de skew.
 - Hatchet, "Postgres partitioning" (relato de problemas reais) — https://hatchet.run/blog/postgres-partitioning — embasa: estatísticas da tabela pai não atualizadas automaticamente, desanexação concorrente e finalização, criação antecipada de partições, testes de carga realistas.
 - Andrew Kane, pgslice (README) — https://github.com/ankane/pgslice — embasa: fluxo de migração com tabela intermediária (prep, preencher em lotes, analisar, trocar em transação curta, preencher resíduo, desfazer) e agendamento de partições futuras.
 
 **Sites/guias de referência**
+
 - Documentação do PostgreSQL, "Table Partitioning" — https://www.postgresql.org/docs/current/ddl-partitioning.html — embasa: métodos intervalo, lista e hash; limites inclusivo/exclusivo; restrição de unicidade e de exclusão com a chave de partição; pruning em planejamento e execução; anexo com restrição prévia; partição padrão; bloqueios de anexar, desanexar e descartar; limitações; boas práticas sobre número de partições.
 - Documentação do MySQL 8.4, "Partitioning" — https://dev.mysql.com/doc/refman/8.4/en/partitioning.html — embasa: visão geral dos tipos, gerenciamento, motores suportados.
 - Documentação do MySQL 8.4, "Partitioning Keys, Primary Keys, and Unique Keys" — https://dev.mysql.com/doc/refman/8.4/en/partitioning-limitations-partitioning-keys-unique-keys.html — embasa: toda chave única deve conter as colunas da expressão de partição; casos sem solução; mesma regra ao particionar tabela existente.

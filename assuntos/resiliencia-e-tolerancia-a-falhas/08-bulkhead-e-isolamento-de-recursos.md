@@ -14,6 +14,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/02-modos-de-falha-em-sistemas-d
 **Mecanismo de dano que o padrão combate.** Toda chamada síncrona segura recursos enquanto espera: uma thread, uma conexão, um slot de requisição em andamento, memória de buffer, um descritor de arquivo. Quando uma dependência fica lenta (não morta), cada chamada segura seus recursos por muito mais tempo. Pela Lei de Little, a concorrência necessária é `concorrência = taxa de chegada × tempo de permanência`. Se o tempo de permanência sobe 10x e a taxa continua, a concorrência exigida sobe 10x até bater no teto do recurso compartilhado. A partir daí, chamadas para dependências **saudáveis** também ficam sem recurso e o serviço inteiro para. Lentidão é pior que erro rápido: erro libera o recurso imediatamente, lentidão o retém.
 
 **Recursos compartilhados que transformam uma dependência lenta em parada geral** (inventário a revisar em todo serviço):
+
 - pool de threads ou de workers de requisição único para todos os tipos de trabalho;
 - pool de conexões de saída (para outro serviço ou para armazenamento) compartilhado entre dependências;
 - limite global de requisições em voo do processo ou do balanceador;
@@ -37,6 +38,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/02-modos-de-falha-em-sistemas-d
 **Bulkhead de consumidor × bulkhead de serviço.** No lado do **chamador**, particiona-se o que é usado para chamar (pool por dependência). No lado do **chamado**, particiona-se quem atende (instâncias ou filas dedicadas por cliente ou por classe de tráfego), de forma que um cliente abusivo derrube só a sua parcela.
 
 **Semáforo × pool dedicado.**
+
 - *Semáforo de concorrência*: contador de permissões; a chamada executa na thread do chamador. Limita a concorrência e rejeita o excesso, mas **não permite desistir** de uma chamada lenta: o chamador fica bloqueado até o timeout do cliente de rede. Overhead desprezível.
 - *Pool dedicado com fila limitada*: a chamada executa em threads próprias; o chamador pode abandonar a espera ao estourar o prazo e liberar a sua thread. Protege contra código cliente que trava ou ignora interrupção, ao custo de enfileiramento e troca de contexto (medido em poucos milissegundos nos percentis altos em um caso publicado).
 
@@ -122,6 +124,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/02-modos-de-falha-em-sistemas-d
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Lista dos recursos compartilhados (pools de execução, conexões, filas, memória, cotas) e das dependências que os consomem.
 - [ ] Para cada dependência: perfil de latência, criticidade e confiabilidade; decisão de compartimento própria ou agrupada.
 - [ ] Nível de isolamento escolhido por compartimento (semáforo, pool, processo, instância, implantação) com justificativa.
@@ -134,6 +137,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/02-modos-de-falha-em-sistemas-d
 - [ ] Teste de falha planejado: dependência lenta, dependência fora, rajada de carga não crítica.
 
 **Ao revisar**
+
 - [ ] Existe algum pool, fila ou limite compartilhado entre dependências sem teto por dependência?
 - [ ] Alguma fila é ilimitada ou sem idade máxima?
 - [ ] Rejeições aparecem em carga normal (limite baixo demais) ou nunca aparecem no teste de falha (limite alto demais)?
@@ -231,16 +235,20 @@ simular(estoque.latencia = 10x):
 ## Referências
 
 **Livros**
+
 - Michael T. Nygard, *Release It!*, 2ª ed., capítulo de padrões de estabilidade, padrão Bulkheads — página de catálogo sem texto completo; trecho inicial confirmado apenas na busca de metadados (não aberto: citado por conhecimento consolidado) — embasa: definição do padrão como partição de recursos, escolha de granularidade e custo em utilização; confirmado pelas fontes abertas abaixo.
 - Sam Newman, *Building Microservices*, 2ª ed., capítulo sobre resiliência (não aberto: citado por conhecimento consolidado) — embasa: bulkhead como isolamento de recursos por dependência, em conjunto com timeouts e circuit breaker; confirmado pelas fontes abertas abaixo.
 
 **Artigos/papers**
+
 - Ben Maurer, "Fail at Scale", ACM Queue, 2015 (não aberto: acesso retornou 403; citado por conhecimento consolidado, apenas como direção para filas controladas e limite de concorrência por cliente; nenhuma regra acima depende só dele).
 
 **Blogs**
+
 - Amazon Builders' Library, "Fairness in multi-tenant systems" — https://builder.aws.com/content/3Eupj3d2bo4fEvlzYbICMZNhQ3B/fairness-in-multi-tenant-systems — embasa: separação entre cargas de alta e baixa prioridade, cotas por cliente, admissão que protege quem está dentro do uso planejado, empréstimo de capacidade que cede ao dono.
 
 **Sites/guias de referência**
+
 - Microsoft, Azure Architecture Center, "Bulkhead pattern" — https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead — embasa: problema (esgotamento de pool por serviço lento), bulkhead de consumidor e de serviço, níveis de isolamento (processos, pools, semáforos, contêineres, filas separadas), granularidade, combinação com retry, circuit breaker e throttling, uso de controles da plataforma, quando não usar (eficiência de recursos).
 - Microsoft, Azure Architecture Center, "Queue-Based Load Leveling pattern" — https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling — embasa: fila como amortecedor, crescimento ilimitado quando produtor excede consumidor, necessidade de limitar a taxa agregada a jusante.
 - AWS Well-Architected Framework, Reliability Pillar, REL10-BP03 "Use bulkhead architectures to limit scope of impact" — https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_fault_isolation_use_bulkhead.html — embasa: partição por chave, tamanho máximo de compartimento, rollout escalonado, não compartilhar estado entre compartimentos.

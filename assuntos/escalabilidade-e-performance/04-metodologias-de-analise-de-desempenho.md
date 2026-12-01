@@ -14,6 +14,7 @@ relacionados: [escalabilidade-e-performance/01-fundamentos-de-desempenho-e-escal
 **Gargalo (restrição)** é o recurso ou etapa que limita a vazão ou a latência do sistema como um todo. Todo sistema em carga tem um gargalo dominante; poucos têm mais de dois ou três relevantes ao mesmo tempo. Melhorar qualquer parte que não seja o gargalo não altera o resultado ponta a ponta. Ao ampliar o gargalo, ele deixa de limitar e outro componente assume o papel: o gargalo se desloca. Por isso a análise é um ciclo, não um evento.
 
 **Vocabulário mínimo**
+
 - **Recurso**: componente físico ou lógico que atende trabalho e tem capacidade finita (processador, memória, interface de rede, dispositivo de armazenamento, pool de threads, trava, pool de conexões, descritores de arquivo).
 - **Utilização**: fração do tempo em que o recurso esteve ocupado atendendo trabalho (ou fração da capacidade em uso). 100% significa que não aceita mais trabalho.
 - **Saturação**: trabalho extra que o recurso não consegue atender, normalmente visível como fila (comprimento da fila ou tempo de espera).
@@ -22,11 +23,13 @@ relacionados: [escalabilidade-e-performance/01-fundamentos-de-desempenho-e-escal
 - **Duração (duration)**: tempo que as requisições levam, tratado como distribuição, não como média (ver [Latência: distribuições, percentis e cauda](./02-latencia-percentis-e-cauda.md)).
 
 **Duas famílias de métodos, dois pontos de vista**
+
 - **Orientados a recurso** perguntam "esta máquina, disco, rede ou pool está saudável?": método USE (utilização, saturação, erros por recurso).
 - **Orientados a serviço/requisição** perguntam "o usuário está sendo bem atendido?": método RED (taxa, erros, duração por serviço) e os quatro sinais dourados (latência, tráfego, erros, saturação). Os sinais dourados equivalem ao RED mais saturação.
 - São complementares: o RED reflete a experiência do usuário; o USE reflete a saúde da infraestrutura. Um serviço lento no RED aponta para qual recurso investigar com o USE.
 
 **Os dois eixos de análise**
+
 - **Análise de carga** (de cima para baixo): quem gera a carga, por quê, qual é a carga e como muda no tempo. Pode revelar que o problema é a carga aplicada (cliente com laço de repetição, consulta nova mal formada), não o sistema.
 - **Análise de recurso** (de baixo para cima): examina cada recurso e procura limites. Pode revelar que o recurso está subdimensionado ou mal configurado.
 - Os dois levam a duas famílias de correção diferentes: reduzir/ajustar a carga, ou aumentar/ajustar o recurso. Sempre decida qual antes de agir.
@@ -34,6 +37,7 @@ relacionados: [escalabilidade-e-performance/01-fundamentos-de-desempenho-e-escal
 **Tempo em CPU × fora de CPU.** O tempo decorrido de uma operação em uma thread é a soma do tempo executando em processador (on-CPU) com o tempo fora do processador (off-CPU): bloqueada em I/O, esperando trava, esperando memória, esperando agendamento ou dormindo. Perfilamento por amostragem de processador só enxerga a primeira parcela. Uma operação com 50 s decorridos pode ter 12 s de processador e 38 s esperando armazenamento; otimizar o código executado não tocaria nesses 38 s. A distinção define qual ferramenta usar e para onde olhar (detalhe de ferramentas em [Profiling](./05-profiling/INDICE.md)).
 
 **Análise por estados da thread (TSA).** Divide o tempo de cada thread de interesse em estados exclusivos e investiga o maior primeiro:
+
 - **Executando**: no processador; separa tempo de usuário e de sistema; o caminho quente de código é o alvo.
 - **Executável**: pronta, esperando processador; indica saturação de processador, limites impostos por cota ou afinidade.
 - **Paginação/troca anônima**: esperando memória residente; indica pressão de memória.
@@ -107,6 +111,7 @@ Os quatro estados de espera (executável, paginação, dormindo, trava) são os 
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Declaração do problema escrita (sintoma, histórico, mudanças recentes, escopo de afetados, ambiente).
 - [ ] Alvo definido em percentil e janela.
 - [ ] Lista de recursos físicos e lógicos do caminho crítico montada.
@@ -119,6 +124,7 @@ Os quatro estados de espera (executável, paginação, dormindo, trava) são os 
 - [ ] Orçamento de sobrecarga da própria observação definido.
 
 **Ao revisar**
+
 - [ ] A investigação seguiu método (não foi poste de luz, mudança aleatória nem culpa externa).
 - [ ] Cada hipótese tem previsão e resultado registrados.
 - [ ] Tempo foi decomposto em CPU/fora de CPU ou por estado antes de escolher a correção.
@@ -220,21 +226,25 @@ repetir:
 ## Referências
 
 **Livros**
+
 - Betsy Beyer et al. (org.), *Site Reliability Engineering*, capítulo "Monitoring Distributed Systems" — https://sre.google/sre-book/monitoring-distributed-systems/ — embasa: quatro sinais dourados, latência de sucesso × falha, saturação, sintoma × causa, cauda e histogramas.
 - Brendan Gregg, *Systems Performance: Enterprise and the Cloud*, 2ª ed., capítulo 2 "Methodology" — https://www.brendangregg.com/systems-performance-2nd-edition-book.html (página de apresentação e lista de capítulos aberta; texto do capítulo não aberto: citado por conhecimento consolidado; o conteúdo equivalente foi confirmado nas páginas do autor listadas abaixo) — embasa: catálogo de metodologias e antimétodos, USE como método de partida.
 - Raj Jain, *The Art of Computer Systems Performance Analysis*, capítulo 3 "Common Mistakes and How To Avoid Them" e capítulo 10 "Capacity Planning and Benchmarking" — https://www.cse.wustl.edu/~jain/books/perf_toc.htm (apenas sumário aberto; texto não aberto: citado por conhecimento consolidado) — embasa: abordagem sistemática, erros comuns de avaliação (sem objetivos, metodologia não sistemática, ignorar variabilidade).
 - Eliyahu M. Goldratt, *The Goal* (não aberto: citado por conhecimento consolidado; confirmado pela fonte aberta de teoria das restrições abaixo) — embasa: cinco passos de foco e deslocamento da restrição.
 
 **Artigos/papers**
+
 - Nenhum artigo foi aberto diretamente. O artigo de John Ousterhout, "Always Measure One Level Deeper" (Communications of the ACM, 2018), teve o acesso ao texto negado (HTTP 403) e foi usado só pelo resumo secundário listado em Blogs (regra: medir um nível abaixo, confrontar camadas).
 
 **Blogs**
+
 - Tom Wilkie, "The RED Method: how to instrument your services" (Grafana Labs) — https://grafana.com/blog/2018/08/02/the-red-method-how-to-instrument-your-services/ — embasa: definição de RED, complementaridade com USE, relação com os sinais dourados.
 - Dan Luu, "The container throttling problem" — https://danluu.com/cgroup-throttling/ — embasa: utilização média baixa escondendo estrangulamento por cota e latência de cauda; histogramas em janela curta; linhas executáveis × cores reservados.
 - Henry Zhu, resumo de "Always Measure One Level Deeper" — https://engineered.at/articles/always-measure-one-level-deeper — embasa: medir um nível abaixo, validar medições, desconfiar de médias e do melhor resultado.
 - Brendan Gregg, "Off-CPU Analysis" — https://www.brendangregg.com/offcpuanalysis.html — embasa: tempo decorrido = em CPU + fora de CPU, estados bloqueados, limites (tempo ocioso, preempção, cadeias de despertar, sobrecarga).
 
 **Sites/guias de referência**
+
 - Brendan Gregg, "The USE Method" — https://www.brendangregg.com/usemethod.html — embasa: utilização/saturação/erros por recurso, lista de recursos, limiares, caso de média baixa com rajadas, recursos de software, limitações.
 - Brendan Gregg, "Performance Methodology" — https://www.brendangregg.com/methodology.html — embasa: antimétodos (poste de luz, mudança aleatória, culpar outro), declaração do problema, método científico, caracterização de carga, drill-down, divisão de tempo, método R, processo de capacity planning.
 - Brendan Gregg, "The TSA Method" — https://www.brendangregg.com/tsamethod.html — embasa: seis estados de thread e priorização dos estados de latência.

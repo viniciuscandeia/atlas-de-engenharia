@@ -12,6 +12,7 @@ Escopo: técnicas de design para alterar código existente, sem testes, no níve
 ## Conceitos
 
 **Código legado.** Três definições coexistem, e as três são úteis.
+
 - Definição original: código sem testes. É operacional: sem testes você não sabe se a mudança preservou o comportamento.
 - Definição por medo: código valioso que se tem receio de alterar.
 - Definição por compreensão: código que precisa mudar e que quem vai mudá-lo não entende. Teste ruim não resolve isso: teste frágil e acoplado à implementação pode tornar o código mais difícil de alterar do que se não houvesse teste.
@@ -23,18 +24,21 @@ Consequência: o foco do trabalho é **reduzir o risco de uma mudança específi
 **Costura.** Lugar onde se altera o comportamento do programa sem editar o código naquele lugar. Toda costura tem um **ponto de habilitação**: o lugar onde se decide qual comportamento vai valer. Uma costura sem ponto de habilitação alcançável pelo teste é inútil.
 
 Tipos, do mais ao menos desejável:
+
 - **Costura de objeto.** Uma chamada polimórfica pode ser desviada para outra implementação (subtipo de teste, implementação alternativa de uma interface). O ponto de habilitação é onde o objeto é criado ou recebido (construtor, parâmetro, atributo substituível). É a mais limpa e a mais comum em linguagens orientadas a objetos. Chamar um método sobre um objeto criado na mesma função **não** é costura: nada ali pode ser trocado.
 - **Costura de ligação.** A implementação é trocada na ligação ou no carregamento (caminho de bibliotecas, configuração de build, substituição de módulo carregado). O ponto de habilitação é a configuração de build ou de carga. Risco: a diferença fica enterrada em scripts; torne-a explícita.
 - **Costura de pré-processamento.** Macros e compilação condicional reescrevem o código antes de compilar. É a mais bruta: use por último, em linguagens que não oferecem outra opção.
 - Em linguagens dinâmicas e funcionais, as costuras equivalentes são: função recebida por parâmetro, módulo cujo ponto de exportação é substituível, atributo de instância ou de classe reatribuível, fábrica injetada. O mecanismo certo depende da linguagem, do arcabouço e do estilo do sistema legado, e pode diferir do que se escolheria num sistema novo.
 
 **Por que quebrar dependências: sensoriamento e separação.**
+
 - **Separação:** executar o trecho em um ambiente de teste sem seus colaboradores reais (banco, rede, relógio, interface, hardware).
 - **Sensoriamento:** observar valores ou efeitos que o trecho produz e que o teste não consegue ler de fora (chamadas feitas a um colaborador, estado privado, saída gravada).
 
 Quase toda técnica de quebra de dependência serve a um dos dois objetivos.
 
 **Algoritmo de mudança em código legado** (cinco passos; os dois primeiros são os mais difíceis):
+
 1. Identificar os pontos de mudança.
 2. Encontrar os pontos de teste (onde os efeitos da mudança podem ser observados).
 3. Quebrar dependências.
@@ -44,6 +48,7 @@ Quase toda técnica de quebra de dependência serve a um dos dois objetivos.
 Escrever o código novo é o penúltimo passo. A maior parte do esforço está em entender e em escolher onde mexer para minimizar risco e custo de teste. O passo de refatorar é o mais fácil de pular e não deve ser pulado.
 
 **Pontos de teste e análise de efeitos.**
+
 - **Esboço de efeitos:** desenhe bolhas para o que pode mudar e setas para o que influencia o quê. Parta do código que vai mudar e avance para o que o consome. Efeitos propagam-se por valores de retorno, argumentos mutáveis e dados globais ou estáticos, e incluem superclasses e subclasses. Esboço que cresce demais é sinal de código ruim, não de ferramenta ruim.
 - **Ponto de estrangulamento:** lugar estreito por onde os efeitos de muitas mudanças passam. Um teste ali cobre vários métodos, é o melhor investimento e frequentemente aparece depois de extrair código duplicado para uma função comum.
 - **Ponto de interceptação:** qualquer lugar onde um teste pode detectar o efeito de uma mudança; o estrangulamento é o melhor deles.
@@ -54,6 +59,7 @@ Procedimento clássico: coloque o trecho em um ambiente de teste, afirme algo qu
 O teste de caracterização não julga: se o comportamento atual parece um defeito, fixe-o com comentário e registro, e corrija em mudança separada, porque consumidores podem depender dele.
 
 **Broto e embrulho.** Técnicas para acrescentar comportamento quando o trecho hospedeiro não pode ser colocado sob teste agora.
+
 - **Método broto:** escreva a lógica nova em um método novo, testado de forma isolada (de preferência por teste primeiro), e chame-o de uma única linha no código antigo.
 - **Classe broto:** o mesmo, em uma classe nova. Use quando a classe hospedeira não pode ser instanciada em teste. Favorece composição.
 - **Método de embrulho:** renomeie o método existente, crie um novo método com o nome e a assinatura originais, que chama o renomeado e acrescenta o comportamento novo antes ou depois. O método renomeado vira uma costura.
@@ -62,12 +68,14 @@ O teste de caracterização não julga: se o comportamento atual parece um defei
 - Custo: o hospedeiro continua sem teste, e os nomes do embrulho podem ficar ruins. Trate cada broto como dívida e cubra o hospedeiro na próxima vez em que ele mudar.
 
 **Exploração para entender.**
+
 - **Refatoração de rascunho (exploratória):** em janela de tempo curta, renomeie, extraia e simplifique à vontade, ignorando se continua correto, e **descarte tudo** ao final. O produto é o entendimento, não o código. Depois recomece com testes.
 - **Esboço de características:** setas dos métodos para os atributos que usam; agrupamentos indicam responsabilidades escondidas, e clusters de métodos privados indicam uma classe que quer nascer.
 - **Lentes e projeções:** descrever o trecho em N responsabilidades (5, depois 3), ou em outra forma (diagrama de estados, outro paradigma), expõe estrutura. Ferramentas generativas podem produzir essas visões, mas a resposta é hipótese a verificar, não fato.
 - Entrar por uma borda (ponto de entrada, saída, fronteira com infraestrutura) e subir é mais produtivo que ler do início ao fim.
 
 **Método Mikado.** Processo para mudanças maiores que cabem mal em um passo, mantendo o código sempre integrável:
+
 1. Escreva o objetivo.
 2. Tente a mudança ingenuamente, com limite de tempo curto.
 3. Se quebrou: **reverta tudo**, anote o que faltava como subobjetivo ligado ao objetivo e repita no subobjetivo.
@@ -135,6 +143,7 @@ Reverter é o que dá segurança; o grafo é a memória do que descobriu. Cada f
 ## Checklist
 
 **Ao planejar**
+
 - [ ] O ponto de mudança está identificado (onde editar) e separado do ponto de teste (onde o efeito aparece).
 - [ ] Há esboço de efeitos ou, ao menos, lista de consumidores do trecho alterado, incluindo herança e dados globais.
 - [ ] Os obstáculos ao teste estão listados (construtor pesado, estático, global, interface, relógio, rede) e cada um tem a técnica menos invasiva escolhida.
@@ -145,6 +154,7 @@ Reverter é o que dá segurança; o grafo é a memória do que descobriu. Cada f
 - [ ] Os candidatos a investimento foram cruzados com frequência de mudança, não só com incômodo estético.
 
 **Ao revisar**
+
 - [ ] As edições de preparação para teste não mudam comportamento em produção e usam padrão de produção.
 - [ ] Assinaturas públicas foram preservadas ou todos os chamadores foram verificados.
 - [ ] Os testes de caracterização podem falhar e estão sem dados voláteis.
@@ -253,14 +263,17 @@ classe FaturaDeTeste estende Fatura:
 ## Referências
 
 **Livros**
+
 - Michael C. Feathers, *Working Effectively with Legacy Code*, caps. 1-4 (dilema, sensoriamento e separação, modelo de costuras), 6 (broto e embrulho), 11 (esboço de efeitos e pontos de teste), 13 (caracterização), 20 (responsabilidades) e 25 (técnicas de quebra de dependência) — https://archive.org/details/working-effectively-with-legacy-code — embasa: ficha do livro (autor, 2005, catálogo de vinte e quatro técnicas de quebra de dependência); o conteúdo foi confirmado pelas fontes abertas abaixo, que resumem os capítulos (texto integral não aberto: citado por conhecimento consolidado, quanto ao catálogo completo do cap. 25 e aos pontos de estrangulamento e de interceptação do cap. 11).
 - Adam Tornhill, *Software Design X-Rays*, partes e capítulos sobre pontos quentes, acoplamento temporal e tendências de complexidade — https://pragprog.com/titles/atevol/software-design-x-rays/ — embasa: priorização de débito por pontos quentes, acoplamento temporal, o padrão de decomposição de código congestionado (descrição e sumário da editora abertos; texto dos capítulos não aberto).
 - Ola Ellnestam e Daniel Brolund, *The Mikado Method*, cap. 3 (metas, grafos e diretrizes) — https://livebook.manning.com/book/the-mikado-method/chapter-3 — embasa: diretrizes (começar pela meta, experimentar, reverter, focar nas folhas); página de amostra aberta com os títulos, o detalhamento do processo vem da fonte de blog abaixo.
 
 **Artigos/papers**
+
 - InfoQ, cobertura da palestra de Adam Tornhill sobre priorização de débito técnico — https://www.infoq.com/news/2017/04/tornhill-prioritise-tech-debt — embasa: pontos quentes como sobreposição de complexidade e frequência de mudança, juro do débito dependente do tempo gasto no código, cauda longa de mudanças, uso de histórico de versões para churn.
 
 **Blogs**
+
 - Nicolas Carlo, "The key points of Working Effectively with Legacy Code" — https://understandlegacycode.com/blog/key-points-of-working-effectively-with-legacy-code/ — embasa: dilema, receita de cinco passos, costura de objeto, broto e embrulho, refatoração de rascunho, testes rápidos e isolados, encapsular bibliotecas de terceiros.
 - Martin Fowler, "Legacy Seam" — https://martinfowler.com/bliki/LegacySeam.html — embasa: definição de costura e de ponto de habilitação, exemplos por parâmetro, localizador e módulo substituível, costuras para sondas de observação e para deslocamento gradual de funcionalidade, dependência da linguagem.
 - Nicolas Carlo, "Characterization tests or approval tests" — https://understandlegacycode.com/blog/characterization-tests-or-approval-tests/ — embasa: passos de caracterização, impressor que filtra ruído, mestre dourado e instantâneo, cuidados ao atualizar instantâneos.
@@ -270,6 +283,7 @@ classe FaturaDeTeste estende Fatura:
 - Nicolas Carlo, "What is legacy code? Is it code without tests?" — https://understandlegacycode.com/blog/what-is-legacy-code-is-it-code-without-tests/ — embasa: três definições de legado e a ressalva sobre testes ruins.
 
 **Sites/guias de referência**
+
 - Notas de leitura de *Working Effectively with Legacy Code* (capítulos 11, 15, 17 e 20) — https://gist.github.com/jeremy-w/6986692 — embasa: esboços de efeitos, pele e embrulho, extração por responsabilidade, broto, refatoração de rascunho, esboço de características.
 - Notas de leitura (capítulos 1-8, 14, 16 e 17) — https://gist.github.com/jkone27/2587bdd8d0816b4bf74263f3c1a1287a — embasa: costuras de pré-processamento, de ligação e de objeto, pontos de habilitação, sensoriamento e separação, variantes de broto e embrulho e quando usar cada uma.
 - Resumo de práticas de legado — https://raw.githubusercontent.com/wondelai/skills/main/working-with-legacy-code/SKILL.md — embasa: catálogo resumido de técnicas de quebra de dependência e quando usar cada uma, passos de caracterização, registro de defeitos descobertos.

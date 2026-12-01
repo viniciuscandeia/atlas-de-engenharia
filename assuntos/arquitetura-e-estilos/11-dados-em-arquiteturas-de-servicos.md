@@ -20,6 +20,7 @@ relacionados: [arquitetura-e-estilos/08-arquitetura-baseada-em-servicos-e-soa, a
 **Banco de integração.** Banco único que serve de armazenamento comum a várias aplicações e, assim, de mecanismo de integração entre elas. Seu esquema precisa atender a todos os clientes e tende a unir modelos que deveriam ser separados; costuma ser controlado por uma equipe à parte, e cada mudança é negociada entre todas as equipes que o usam. O banco vira o ponto de acoplamento mais profundo do sistema. Em arquiteturas de serviços é o antipadrão central deste tópico.
 
 **Propriedade de tabela: três situações.**
+
 - **Única:** apenas um serviço escreve na tabela; os demais, no máximo, leem por API. Não há problema a resolver: atribua a tabela ao serviço que escreve.
 - **Comum:** a maioria ou todos os serviços precisam escrever na mesma tabela (exemplo típico: trilha de auditoria). Resolve-se criando um serviço dono dedicado e fazendo os demais enviarem seus registros a ele, em geral de forma assíncrona.
 - **Conjunta:** dois ou poucos serviços precisam escrever na mesma tabela, porque o modelo mistura mais de um conceito de domínio. É o caso mais difícil.
@@ -27,6 +28,7 @@ relacionados: [arquitetura-e-estilos/08-arquitetura-baseada-em-servicos-e-soa, a
 **Quatro técnicas para propriedade conjunta.** (a) *Divisão de tabela:* separar a tabela por colunas, cada parte com um dono, ligadas por uma chave comum. (b) *Domínio de dados:* os serviços envolvidos compartilham um esquema delimitado, aberto apenas a eles. (c) *Delegação:* um serviço é o dono e o outro pede as escritas a ele pela API. (d) *Consolidação:* fundir os serviços, porque a necessidade de escrever o mesmo dado indica que eram um só.
 
 **Quatro opções para ler dado que não é seu.**
+
 - **Chamada entre serviços:** o consumidor pede o dado ao dono em tempo de execução. Sempre atual e sem cópia, mas acopla disponibilidade e latência ao dono.
 - **Replicação de colunas:** o consumidor mantém no próprio banco uma cópia somente leitura das poucas colunas de que precisa, alimentada por eventos, lote ou captura de mudanças. Leitura local e rápida; consistência eventual e manutenção do mecanismo de sincronização.
 - **Cache replicado:** cópia em memória distribuída, populada e invalidada a partir do dono. Latência mínima para leitura muito quente; invalidação difícil e operação cara.
@@ -131,6 +133,7 @@ relacionados: [arquitetura-e-estilos/08-arquitetura-baseada-em-servicos-e-soa, a
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Cada dado tem um dono único que escreve e impõe invariantes, registrado em uma matriz serviço × dado.
 - [ ] Para cada dado, está definido quem apenas lê e por qual canal (chamada, cópia, cache, evento, relatório).
 - [ ] Cada serviço tem esquema próprio e credencial própria, com permissão apenas sobre o que é dele.
@@ -145,6 +148,7 @@ relacionados: [arquitetura-e-estilos/08-arquitetura-baseada-em-servicos-e-soa, a
 - [ ] Exceções de compartilhamento têm escopo, equipe responsável e prazo ou condição de revisão.
 
 **Ao revisar**
+
 - [ ] Nenhum serviço lê ou escreve nas tabelas de outro, nem por consulta administrativa "provisória".
 - [ ] As permissões do banco impedem o acesso entre esquemas, conforme o desenho.
 - [ ] Não há duas rotas de escrita para o mesmo dado (nem a cópia recebe escritas do consumidor).
@@ -253,19 +257,23 @@ e aceita receber a versão 18 sem reiniciar; a 16 ainda é válida para dados an
 ## Referências
 
 **Livros**
+
 - Neal Ford, Mark Richards, Pramod Sadalage, Zhamak Dehghani, *Software Architecture: The Hard Parts*, caps. 9 (propriedade de dados e transações distribuídas) e 10 (acesso a dados distribuídos) — (não aberto: citado por conhecimento consolidado) — embasa: tipos de propriedade de tabela (única, comum, conjunta), técnicas de propriedade conjunta e as quatro opções de acesso a dados alheios; confirmado, quanto à taxonomia, por resenhas de terceiros: https://study-notes-dge.pages.dev/system-design/software-architecture---the-hard-parts/chapters/ch09-data-ownership-distributed-transactions e https://study-notes-dge.pages.dev/system-design/software-architecture---the-hard-parts/chapters/ch10-distributed-data-access
 - Sam Newman, *Building Microservices* (1ª ed., 2015), cap. "Splitting the Monolith" (trecho de amostra oficial da editora) — https://www.thoughtworks.com/content/dam/thoughtworks/documents/books/bk_building-microservices-chapter-5_en.pdf — embasa: perda de chaves estrangeiras e de transações ao separar esquemas, dados estáticos compartilhados (duplicar, tratar como código ou serviço), tabelas e dados compartilhados mutáveis, separar o esquema antes do serviço, banco de relatórios, bomba de dados mantida pela equipe do serviço, bomba de dados por eventos, chamadas de serviço para relatório.
 
 **Artigos/papers**
+
 - Pat Helland, *Data on the Outside versus Data on the Inside*, CIDR 2005 — https://www.cidrdb.org/cidr2005/papers/P12.pdf — embasa: dado interior × exterior, dado exterior como instantâneo imutável e versionado, dados de referência com um serviço publicador e versões crescentes, coleções compartilhadas com dono único, identificadores que não se reutilizam.
 - Pat Helland, *Life beyond Distributed Transactions: an Apostate's Opinion*, CIDR 2007 — https://www.ics.uci.edu/~cs223/papers/cidr07p15.pdf — embasa: transações atômicas restritas a uma entidade, atividade por parceiro, idempotência diante de entrega pelo menos uma vez.
 
 **Blogs**
+
 - Martin Fowler, *IntegrationDatabase* — https://martinfowler.com/bliki/IntegrationDatabase.html — embasa: definição do banco de integração, custos de acoplamento e a posição de evitá-lo.
 - Martin Fowler, *ReportingDatabase* — https://martinfowler.com/bliki/ReportingDatabase.html — embasa: banco de relatórios separado, formas de alimentação (lote, mensagens, visões replicadas), cautela com "tempo real".
 - Martin Kleppmann, *Turning the database inside out* — https://martin.kleppmann.com/2015/03/04/turning-the-database-inside-out.html — embasa: índices, caches e visões materializadas como dados derivados mantidos a partir de um registro ordenado de mudanças.
 
 **Sites/guias de referência**
+
 - Chris Richardson, *Pattern: Database per service* — https://microservices.io/patterns/data/database-per-service.html — embasa: tabelas, esquema ou servidor por serviço, credenciais separadas como barreira, vantagens e desvantagens.
 - Chris Richardson, *Pattern: Shared database* — https://microservices.io/patterns/data/shared-database.html — embasa: benefícios (transação ACID, operação simples) e acoplamento em desenvolvimento e execução.
 - Chris Richardson, *Pattern: API Composition* — https://microservices.io/patterns/data/api-composition.html — embasa: composição de consulta em memória e sua ineficiência com grandes volumes.

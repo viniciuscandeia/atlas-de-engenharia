@@ -156,6 +156,7 @@ Escopo: o que cada atributo **significa** e **exige do sistema**. Táticas para 
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Para cada atributo de execução relevante há fluxo, estímulo, resposta e medida.
 - [ ] A carga esperada (volume, picos, crescimento) está declarada.
 - [ ] O modelo de falhas e os objetivos de tempo e de perda de dado estão definidos por fluxo crítico.
@@ -165,6 +166,7 @@ Escopo: o que cada atributo **significa** e **exige do sistema**. Táticas para 
 - [ ] Há avaliação de risco a pessoas para decidir se proteção (safety) é atributo.
 
 **Ao revisar**
+
 - [ ] Nenhum requisito usa "rápido", "disponível" ou "seguro" sem medida.
 - [ ] Desempenho aparece em percentis e com condição de carga.
 - [ ] Disponibilidade e confiabilidade não estão confundidas.
@@ -219,16 +221,20 @@ usabilidade:
 ## Referências
 
 **Livros**
+
 - Len Bass, Paul Clements, Rick Kazman, *Software Architecture in Practice*, 4ª ed., sumário (capítulos 3 a 14: disponibilidade, implantabilidade, eficiência energética, integrabilidade, modificabilidade, desempenho, proteção, segurança, testabilidade, usabilidade) — https://www.pearson.com/en-us/subject-catalog/p/software-architecture-in-practice/P200000000111/9780137468218 — embasa: a lista de atributos como capítulos próprios, incluindo proteção (safety) e eficiência energética.
 - Bass, Clements, Kazman, *Software Architecture in Practice*, capítulo 4 (material de aula oficial do SEI) — https://people.computing.clemson.edu/~johnmc/courses/cpsc881/Chap04.pdf — embasa: definições de desempenho, segurança, disponibilidade (tempo até falha, tempo de reparo), usabilidade (cinco aspectos), interoperabilidade e as medidas e mecanismos associados.
 
 **Artigos/papers**
+
 - Mario Barbacci, *Software Quality Attributes and Architecture Tradeoffs*, material do SEI (2003) — https://ewh.ieee.org/r2/southern_nj/BarbacciOct03.pdf — embasa: taxonomias de desempenho (latência, vazão, capacidade, modos), dependabilidade (falta, erro, falha; confiabilidade como continuidade) e usabilidade; "desempenho não é velocidade, previsibilidade vem primeiro"; atributos relativos à ameaça.
 
 **Blogs**
+
 - Wiki de arquitetura de software, "Architecture Characteristics" — https://synchronium.github.io/software-architecture-wiki/concepts/architecture-characteristics.html — embasa: escalabilidade não é elasticidade.
 
 **Sites/guias de referência**
+
 - ISO/IEC 25010, iso25000.com — https://iso25000.com/index.php/en/iso-25000-standards/iso-25010 (e `?start=1`, `?start=2`) — embasa: definições e subcaracterísticas de desempenho, compatibilidade, capacidade de interação, confiabilidade e segurança.
 - Modelo de qualidade arc42, disponibilidade — https://quality.arc42.org/qualities/availability — embasa: definição de disponibilidade da edição 2023 e qualidades relacionadas.
 - Modelo de qualidade arc42, escalabilidade — https://quality.arc42.org/qualities/scalability — embasa: definição de escalabilidade da edição 2023.

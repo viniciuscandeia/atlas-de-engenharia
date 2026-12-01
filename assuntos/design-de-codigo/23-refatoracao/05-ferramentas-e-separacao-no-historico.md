@@ -68,12 +68,14 @@ Misturá-las tem três custos: a revisão fica mais lenta (o revisor precisa sep
 ## Checklist
 
 **Ao planejar**
+
 - [ ] A tarefa foi dividida em mudança estrutural e mudança comportamental, na ordem.
 - [ ] Está definido se cada parte vai em pedido próprio ou em commits distintos.
 - [ ] A ferramenta de refatoração cobre os passos mecânicos; os demais passos manuais estão listados.
 - [ ] Há testes cobrindo os pontos que a análise estática não alcança.
 
 **Ao revisar**
+
 - [ ] O pedido está rotulado como estrutural ou comportamental; não mistura.
 - [ ] Os testes existentes passam sem edição na mudança estrutural.
 - [ ] O diff da mudança mecânica em grande volume tem padrão verificável (mesmo renome, mesmo movimento) e nenhuma lógica nova.
@@ -114,16 +116,20 @@ se B precisar ser revertido por defeito:
 ## Referências
 
 **Livros**
+
 - Kent Beck, *Tidy First?* (2023) — resenha detalhada https://henrikwarne.com/2024/01/10/tidy-first/ e notas por capítulo https://lethain.com/notes-on-tidy-first/ — embasa: separar mudanças estruturais e comportamentais em commits ou pedidos distintos; opções quando já saíram emaranhadas (entregar, desembaraçar, descartar e refazer); revisão leve para arrumações onde há confiança. O texto do livro não foi aberto (página do editor negada): a sugestão de pedidos distintos, "o menor número possível de arrumações por pedido", vem das resenhas e de busca web, não do texto lido.
 - Martin Fowler, *Refactoring: Improving the Design of Existing Code*, 2ª ed. (2018) — https://martinfowler.com/books/refactoring.html — embasa: o autor menciona que ferramentas ajudam mas não são obrigatórias (entrevista citada abaixo); texto do livro não aberto.
 
 **Artigos/papers**
+
 - Emerson Murphy-Hill, Chris Parnin, Andrew P. Black, "How We Refactor, and How We Know It", ICSE 2009 — https://people.scs.carleton.ca/~jeanpier/Fall2021/Topic%204-%20About%20Smells%20and%20Refactoring/5-%20HowWeRefactor-icse09.pdf — embasa: quatro conjuntos de dados (mais de 13.000 programadores, 240.000 refatorações com ferramenta, 3.400 commits); renomear é o mais feito com ferramenta; cerca de 40% em lote; cerca de 90% das configurações padrão inalteradas; mensagens de commit não indicam refatoração de forma confiável; programadores intercalam refatoração com outras mudanças; quase 90% das refatorações são feitas à mão.
 - Tom Mens, Tom Tourwé, "A Survey of Software Refactoring", IEEE Transactions on Software Engineering, 30(2), 2004 — https://www.eecs.yorku.ca/course_archive/2007-08/F/6431/Mens.pdf — embasa: pré-condições de refatoração, preservação de comportamento e limites da verificação estática.
 
 **Blogs**
+
 - Kent Beck, "Structure and Behavior PRs" (boletim) — https://newsletter.kentbeck.com/p/structure-and-behavior-prs — embasa: separar estrutura e comportamento em pedidos distintos, estrutura reversível e comportamento não; experimento de uma semana com rótulo por pedido; pedidos menores, aprovação rápida dos estruturais, desembaraço dos mistos.
 - Martin Fowler / InfoQ, entrevista sobre a 2ª edição — https://www.infoq.com/articles/book-review-refactoring-second-edition — embasa: ferramentas ajudam mas não são necessárias; passos pequenos mantêm o código funcionando.
 
 **Sites/guias de referência**
+
 - refactoring.guru, "How to refactor" — https://refactoring.guru/refactoring/how-to — embasa: manter refatoração e funcionalidade separadas, ao menos em commits distintos; testes existentes devem passar depois.

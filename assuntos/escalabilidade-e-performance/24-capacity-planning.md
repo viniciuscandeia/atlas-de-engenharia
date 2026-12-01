@@ -12,10 +12,12 @@ relacionados: [escalabilidade-e-performance/01-fundamentos-de-desempenho-e-escal
 **Capacity planning** é o método que mantém a capacidade do sistema maior que a demanda prevista, com folga explícita e com antecedência igual ao prazo de obter os recursos. A pergunta que ele responde: "quanto de cada recurso, em cada camada e em cada local, precisamos ter daqui a N meses para atender a demanda com o nível de serviço prometido, mesmo com falhas e picos?"
 
 **Provisionamento × planejamento.** São duas perguntas distintas e complementares:
+
 - *Provisionamento de recursos* (tático): quanto é preciso para operar bem **agora**, dado o pico atual, a redundância exigida e a utilização-alvo.
 - *Planejamento de capacidade* (estratégico): quanto será preciso em **vários pontos do futuro** (3, 6, 12 meses), somando crescimento orgânico, lançamentos e prazo de entrega dos recursos.
 
 **Vocabulário.**
+
 - **Demanda**: trabalho que chega, medido em unidades de negócio (usuários ativos, pedidos, uploads) e depois convertido em **carga** técnica (requisições por segundo, bytes por segundo, operações de disco por segundo).
 - **Capacidade**: carga máxima que uma unidade ou conjunto sustenta dentro do objetivo de latência e de erro. Capacidade sem o objetivo de latência junto não significa nada (ver [./02-latencia-percentis-e-cauda.md](./02-latencia-percentis-e-cauda.md)).
 - **Utilização**: fração do recurso em uso. **Utilização-alvo (ou máxima de pico)**: a maior utilização de uma classe de recurso em que o serviço ainda se comporta bem. Quase nunca é 100%: coleta de lixo, filas e contenção degradam antes disso.
@@ -160,6 +162,7 @@ meta de negócio
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Meta de negócio com número e prazo registrada, convertida em demanda e depois em carga com cada premissa e unidade escritas.
 - [ ] Taxa de pico (não média) estimada, com razão pico/média justificada por dados ou rotulada como premissa.
 - [ ] Fan-out por componente calculado, com o efeito de cache e de retentativas.
@@ -177,6 +180,7 @@ meta de negócio
 - [ ] Cadência de revisão do plano definida e dono nomeado.
 
 **Ao revisar**
+
 - [ ] Previsto × observado comparado para carga de pico, capacidade por unidade, utilização, crescimento de dados e razão pico/média; modelo corrigido onde divergiu.
 - [ ] Capacidade por unidade remedida após mudança relevante de código, configuração ou perfil.
 - [ ] O recurso limitante continua o mesmo? Se mudou, o modelo foi atualizado.
@@ -274,6 +278,7 @@ se desvio > limiar: corrigir premissas e refazer os passos 1 a 6
 ## Referências
 
 **Livros**
+
 - John Allspaw, *The Art of Capacity Planning*, capítulos sobre metas e processo, medição, previsão de tendências e implantação — (não aberto: citado por conhecimento consolidado; a regra de ceiling × fator de segurança, a medição ligada ao negócio e a capacidade como requisito de lançamento estão confirmadas pela entrevista do autor em https://highscalability.com/how-to-succeed-at-capacity-planning-without-really-trying-an/) — embasa: processo rotineiro, teto por componente, folga como fator sobre o teto, previsão a partir de histórico.
 - Betsy Beyer et al. (orgs.), *Site Reliability Engineering*, capítulo "Software Engineering in SRE" (planejamento de capacidade por intenção) — https://sre.google/sre-book/software-engineering-in-sre/ — embasa: planejamento por intenção, demanda por dependências, métricas de desempenho, prioridade, N+2 por região e a fragilidade do planejamento manual.
 - Betsy Beyer et al. (orgs.), *Site Reliability Engineering*, capítulo "Reliable Product Launches at Scale" — https://sre.google/sre-book/reliable-product-launches/ — embasa: planejamento de capacidade para lançamentos, erros de previsão de até 15x, fan-out e carga de clientes automáticos, liberação gradual, cotas e dependências, sobrecarga.
@@ -281,13 +286,16 @@ se desvio > limiar: corrigir premissas e refazer os passos 1 a 6
 - Alex Xu, *System Design Interview: An Insider's Guide*, capítulo "Back-of-the-envelope Estimation" — https://bytebytego.com/courses/system-design-interview/back-of-the-envelope-estimation — embasa: potências de dois, ordens de grandeza de latência, estimativa de taxa de pico (2x a média) e de armazenamento, dicas de arredondamento e de registro de premissas.
 
 **Artigos/papers**
+
 - Luis Quesada Torres e Doug Colish, "SRE Best Practices for Capacity Management", *;login:* vol. 45 n. 4 (inverno de 2020) — https://static.googleusercontent.com/media/sre.google/en//static/pdf/login_winter20_10_torres.pdf — embasa: provisionamento × planejamento, utilização-alvo, N+x e custo da redundância (3 × 5 réplicas), tráfego replicado × distribuído, fórmula de valores de capacidade, extrapolação só entre unidades idênticas, reserva para o desconhecido, métricas de monitoramento e reserva compartilhada.
 - Kaushik Veeraraghavan et al., "Kraken: Leveraging Live Traffic Tests to Identify and Resolve Resource Utilization Bottlenecks in Large Scale Web Services", OSDI 2016 — https://files.usenix.org/s3fs-public/cdn/osdi16-veeraraghavan.pdf (resumo: https://www.usenix.org/conference/osdi16/technical-sessions/presentation/veeraraghavan) — embasa: medição da capacidade com tráfego real desviado em escada, métricas de saúde para parar o teste, diferença entre capacidade empírica e teórica, metas de 90% a 93% da capacidade teórica, limites do modelo analítico em sistemas em evolução, premissas (serviço sem estado, carga controlável por roteamento).
 
 **Blogs**
+
 - Entrevista com John Allspaw, "How to Succeed at Capacity Planning Without Really Trying", High Scalability — https://highscalability.com/how-to-succeed-at-capacity-planning-without-really-trying-an/ — embasa: capacidade como processo rotineiro e requisito de lançamento, medição ligada ao negócio, teto testado em produção, folga como fator de segurança, uso de chaves de funcionalidade para emergências.
 
 **Sites/guias de referência**
+
 - AWS Well-Architected Framework, Reliability Pillar, REL01-BP01 "Aware of service quotas and constraints" — https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_manage_service_limits_aware_quotas_and_constraints.html — embasa: cotas × restrições de recurso, antipadrões (supor que não há limite, supor aumento automático, ignorar o prazo do pedido), teste no pico, revisão de cotas antes de produção.
 - AWS Well-Architected Framework, Reliability Pillar, REL01-BP04 "Monitor and manage quotas" — https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_manage_service_limits_monitor_manage_limits.html — embasa: monitorar uso de cota inclusive de limites fixos, ter processo de resposta ao alerta, comparar cotas entre regiões, prazo do aumento de cota.
 - AWS Well-Architected Framework, Reliability Pillar, REL01-BP06 "Ensure that a sufficient gap exists between the current quotas and the maximum usage to accommodate failover" — https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_manage_service_limits_suff_buffer_limits.html — embasa: folga entre cota e uso máximo para failover (exemplo de 15%), recursos inacessíveis que continuam contando na cota, reserva antecipada de capacidade.

@@ -29,6 +29,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/01-fundamentos-de-resiliencia-e
 **Metaestabilidade**: falha que ocorre em sistema aberto (fonte de carga não controlada) em que um gatilho leva o sistema a um estado ruim que **persiste depois que o gatilho é removido**. Nesse estado a vazão útil é inutilizável e há um **efeito de sustentação**, em geral amplificação de trabalho ou queda de eficiência. Sair exige empurrão corretivo forte (reduzir carga drasticamente, reiniciar, mudar política). Falhas que se resolvem quando o gatilho some (ataque de negação de serviço, travamento transitório) não são metaestáveis.
 
 Os três estados:
+
 1. **Estável**: a carga está abaixo de um limiar implícito; mesmo com gatilho, o sistema se recupera.
 2. **Vulnerável**: carga acima do limiar; o sistema está saudável, mas qualquer gatilho pode empurrá-lo ao estado metaestável. Não é sobrecarga. Muitos sistemas operam aqui permanentemente porque é mais eficiente (menos capacidade ociosa), por meses ou anos.
 3. **Metaestável**: laço de realimentação sustenta a falha; só sai com carga reduzida abaixo do limiar de recuperação (normalmente bem menor que o limiar que causou a entrada, o que é histerese).
@@ -40,6 +41,7 @@ Os três estados:
 **Sustentadores observados**: a política de retentativa sustenta mais de 50% dos incidentes estudados; seguem custo de tratamento de erro, contenção em travas, instabilidade de eleição de líder, cache perdido, filas acumuladas. Interrupções duraram de 1,5 a mais de 70 horas, sendo 4 a 10 horas o mais comum.
 
 **Exemplos canônicos de laço sustentador**:
+
 - *Retentativas*: serviço com dependência que responde rápido até 300 req/s e dez vezes pior acima disso; cada requisição faz uma retentativa após 1 s. Operando a 280 req/s, uma queda de rede de 10 s causa rajada de reenvio na volta; a latência sobe, a carga efetiva vira ~560 req/s, toda consulta expira e a vazão útil é zero. Só sai reduzindo a carga abaixo de ~150 req/s ou limitando retentativas a menos de ~20 req/s.
 - *Cache lateral* (aplicação preenche o cache): com 90% de acerto o sistema suporta 10x o que o banco suportaria; perder o cache impõe 10x de carga ao banco; as consultas expiram, a aplicação desiste e nunca preenche o cache, que continua vazio. Cache "read-through" evita o laço porque preenche mesmo se o cliente desistiu.
 - *Fila acumulada*: pico faz a fila crescer; clientes expiram e reenviam; o servidor processa itens já abandonados; vazão alta, vazão útil nula; persiste indefinidamente.
@@ -99,6 +101,7 @@ Os três estados:
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Mapeei o grafo de chamadas e a amplificação máxima de pior caso (produto das tentativas por camada).
 - [ ] Retentativa em uma camada só (a mais próxima da borda ou a mais barata), com orçamento global.
 - [ ] Todo cliente e todo servidor têm prazo, propagam o restante e cancelam trabalho abandonado.
@@ -113,6 +116,7 @@ Os três estados:
 - [ ] Documentei no runbook a sequência de saída de estado metaestável (ver Decisões).
 
 **Ao revisar**
+
 - [ ] Teste de carga passou do ponto de saturação e a vazão útil ficou plana, não caiu.
 - [ ] Teste de impulso (pico súbito) e de retorno à carga nominal; sistema voltou sozinho.
 - [ ] Teste de perda de cache e de dependência lenta ou apagada (blackhole), incluindo dependências não críticas.
@@ -191,18 +195,22 @@ every 10s:
 ## Referências
 
 **Livros**
+
 - Beyer, Jones, Petoff, Murphy (orgs.), *Site Reliability Engineering*, cap. 22 "Addressing Cascading Failures" — https://sre.google/sre-book/addressing-cascading-failures/ — embasa: definição de falha em cascata, esgotamento de CPU/memória/threads/descritores, laços de reinício, prevenção por teste de carga, rejeição, degradação, orçamento de retentativas, propagação de prazos, partida fria, ações imediatas (reverter, parar reinício por saúde, reduzir a ~1%, rampa).
 - Nygard, *Release It!* (2ª ed.), caps. sobre antipadrões de estabilidade (Integration Points, Chain Reactions, Cascading Failures, Blocked Threads, Self-Denial Attacks, Slow Responses) (não aberto: citado por conhecimento consolidado). Confirmado por material de curso aberto: https://baerbak.cs.au.dk/c/msdo-ecsa/slides/pdf/W10-1%20Stability%20Antipatterns.pptx.pdf — embasa: reação em cadeia entre réplicas, falha que "pula" de camada, threads bloqueadas e respostas lentas como causa de cascata, autoataque.
 
 **Artigos/papers**
+
 - Bronson, Aghayev, Charapko, Zhu, "Metastable Failures in Distributed Systems", HotOS 2021 — https://sigops.org/s/conferences/hotos/2021/papers/hotos21-s11-bronson.pdf — embasa: definição, três estados (estável, vulnerável, metaestável), gatilho × sustentação, exemplos (retentativas com números, cache lateral, tratamento lento de erro, desequilíbrio de enlaces), mudança de política, métrica característica, incentivos organizacionais.
 - Huang et al., "Metastable Failures in the Wild", OSDI 2022 — https://www.usenix.org/system/files/osdi22-huang-lexiang.pdf — embasa: estatísticas de gatilhos (~45% erro de engenharia, ~35% pico de carga), retentativa como sustentador em >50% dos casos, duração de 1,5 a 73 h, recuperação por redução de carga em >55% dos casos, modelo com gatilho de pico e de queda de capacidade.
 - Jacobson, "Congestion Avoidance and Control", SIGCOMM 1988 (versão revisada) — https://ee.lbl.gov/papers/congavoid.pdf — embasa: colapso por congestionamento, conservação de pacotes, retransmissão de itens apenas atrasados como causa, necessidade de recuo exponencial para estabilidade, detecção precoce porque a congestão cresce exponencialmente.
 
 **Blogs**
+
 - Brooker, "Metastability and Distributed Systems" — https://brooker.co.za/blog/2021/05/24/metastable.html — embasa: estado "no ar mas inútil", vazão × vazão útil, atacar o laço e não o gatilho, margem de capacidade, retentativas que reduzem erro de rotina e aumentam fragilidade.
 - Amazon Builders' Library, "Using load shedding to avoid overload" — https://builder.aws.com/content/3Eun1EEyX6p2e3VYNyRLSJzLuMV/using-load-shedding-to-avoid-overload — embasa: vazão × vazão útil, filas ocultas, rejeição cedo e barata, priorização, falso positivo zero, teste além do platô, interação com escala automática.
 - Amazon Builders' Library, "Avoiding insurmountable queue backlogs" — https://builder.aws.com/content/3EuRcgkTP1MI0c7zM8W6HL3WIqA/avoiding-insurmountable-queue-backlogs — embasa: acúmulo de fila como estado difícil de sair, tempo de drenagem, lei de Little, filas separadas e shuffle sharding, descarte e desvio de itens velhos, idade na retirada da fila.
 
 **Sites/guias de referência**
+
 - SRE Book (site oficial, mesmo conteúdo do livro acima) — https://sre.google/sre-book/addressing-cascading-failures/ — embasa: lista de gatilhos, testes, mitigações imediatas.

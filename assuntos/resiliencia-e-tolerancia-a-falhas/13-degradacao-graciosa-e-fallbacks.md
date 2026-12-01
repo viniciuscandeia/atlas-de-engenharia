@@ -14,6 +14,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/01-fundamentos-de-resiliencia-e
 **Dependência crítica (dura)**: sem ela a função principal não pode ser cumprida com correção. Exemplo: a autorização de um pagamento em um fluxo de compra. **Dependência opcional (suave)**: sem ela a função principal ainda entrega valor, só que menos. Exemplo: recomendações personalizadas em uma página inicial. A classificação é uma decisão de negócio tanto quanto técnica: pergunta-se o que deve acontecer quando nem todos os requisitos podem ser cumpridos e qual deles é abandonado primeiro. Uma dependência classificada como crítica no desenho pode ser rebaixada a opcional se existir uma resposta alternativa aceitável; o objetivo do desenho é **converter dependências duras em suaves** onde o negócio permitir.
 
 **Colheita e rendimento (harvest e yield).** Duas métricas descrevem o que o usuário recebe sob falha:
+
 - *Rendimento (yield)*: probabilidade de uma requisição ser completada (o que se chama de disponibilidade).
 - *Colheita (harvest)*: fração dos dados que a resposta realmente reflete (completude).
 
@@ -32,6 +33,7 @@ Sob falha, o sistema escolhe entre não responder (reduz o rendimento) e respond
 Cada nível tem gatilho, comportamento, limite de duração e condição de retorno definidos antes do incidente.
 
 **Tipos de resposta alternativa**
+
 1. **Valor padrão**: constante segura ou configuração embarcada. Aceitável quando o padrão é conhecido como correto o bastante (ex.: parâmetros de configuração com defaults versionados).
 2. **Dado em cache possivelmente desatualizado**: última resposta boa. Aceitável quando a defasagem tem limite conhecido e o consumidor tolera. As estratégias de cache e de servir conteúdo desatualizado são tratadas em [escalabilidade-e-performance](../escalabilidade-e-performance/).
 3. **Resultado parcial**: parte da resposta, com indicação do que falta. Aceitável quando as partes são independentes.
@@ -43,6 +45,7 @@ Cada nível tem gatilho, comportamento, limite de duração e condição de reto
 **Degradação por falha versus degradação por carga.** Há dois gatilhos distintos. Na degradação por falha, uma dependência ficou indisponível e o serviço contorna. Na degradação por carga, o serviço, perto da saturação, reduz o trabalho por requisição para sustentar mais requisições. Ambas usam as mesmas respostas alternativas. Descartar uma fração do tráfego é [load shedding](./12-load-shedding.md); degradar vai além e reduz a qualidade de cada resposta.
 
 **O problema central do fallback.** Um fallback é um segundo caminho de código, executado só quando o primeiro falha. Isso cria um **modo operacional** em que o sistema entra apenas nos momentos de maior estresse, com as seguintes propriedades perigosas:
+
 - É raramente exercitado, logo bugs latentes sobrevivem meses ou anos; quem escreveu pode já ter saído da equipe.
 - É difícil de testar: reproduzir sobrecarga, exaustão de memória e combinações de falhas em muitas máquinas é caro.
 - Costuma ser mais lento, mais caro ou menos capaz, e pode piorar o serviço quando ativado em massa.
@@ -92,6 +95,7 @@ A conclusão não é "nunca degradar". É: **o caminho alternativo deve ser mais
 | Aplicação em uma única máquina que provavelmente está falhando de qualquer forma | Falhar rápido e reiniciar ([crash-only](./17-recuperacao-rapida-e-software-crash-only.md)) | Fallback apenas se for exercitado e simples |
 
 **Falhar aberto versus fechado.** *Fechado*: na dúvida, negar, recusar ou parar. *Aberto*: na dúvida, permitir ou prosseguir. O critério é o **custo do erro em cada direção**:
+
 - Controle de autorização, validação antifraude em operação de valor, limites regulatórios, verificação de integridade antes de aplicar mudança: **fechado**. Permitir indevidamente custa mais que negar indevidamente.
 - Recomendação, personalização, telemetria, limitação de abuso de baixo risco, mecanismos de proteção que, se caírem fechados, derrubam o serviço inteiro: **aberto**, com alarme.
 - Configuração de segurança que não pode ser lida: usar a última configuração válida conhecida e, se ela não existir, fechar.
@@ -103,6 +107,7 @@ A conclusão não é "nunca degradar". É: **o caminho alternativo deve ser mais
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Listei todas as dependências da funcionalidade (síncronas, assíncronas, de configuração, de observabilidade).
 - [ ] Classifiquei cada uma como crítica ou opcional, com a justificativa de negócio.
 - [ ] Defini o núcleo e confirmei que nenhuma dependência opcional está no caminho dele.
@@ -115,6 +120,7 @@ A conclusão não é "nunca degradar". É: **o caminho alternativo deve ser mais
 - [ ] Planejei como o caminho alternativo será exercitado continuamente.
 
 **Ao revisar**
+
 - [ ] Toda chamada a dependência opcional tem prazo curto, isolamento e tratamento de erro explícito.
 - [ ] Nenhum erro de dependência opcional propaga como erro da requisição principal.
 - [ ] Existe métrica e alerta de proporção de respostas degradadas por tipo e dependência.
@@ -204,16 +210,20 @@ Observações: o saldo não tem fallback (valor errado é pior que erro); cada b
 ## Referências
 
 **Livros**
+
 - Nygard, M. T., *Release It! Design and Deploy Production-Ready Software*, 2ª ed., parte "Stability Patterns" (Timeouts, Circuit Breaker, Bulkheads, Steady State, Fail Fast, Let It Crash, Handshaking, Decoupling Middleware, Shed Load, Back Pressure, Governor) — https://pragprog.com/titles/mnee2/release-it-second-edition/ — embasa: o conjunto de padrões que sustenta a degradação (isolamento, prazo, falhar rápido, recusa). Apenas o sumário foi aberto (não aberto: citado por conhecimento consolidado, cap. 5, para a doutrina de que falha parcial deve ser contida e a função essencial preservada); a regra sobre dependências opcionais foi confirmada nas demais fontes abertas.
 - Beyer, B. et al. (org.), *Site Reliability Engineering*, cap. 22 "Addressing Cascading Failures", seção "Load Shedding and Graceful Degradation" — https://sre.google/sre-book/addressing-cascading-failures/ — embasa: degradação como redução do trabalho por requisição, perguntas de projeto (gatilho, automático ou manual, camada), caminho raramente usado que falha, monitorar e poder desligar a degradação, testar com subconjunto perto da saturação.
 
 **Artigos/papers**
+
 - Fox, A.; Brewer, E. A., "Harvest, Yield, and Scalable Tolerant Systems", HotOS 1999 — https://users.ece.cmu.edu/%7Eadrian/731-sp04/readings/FB-cap.pdf — embasa: definição de colheita e rendimento, troca de colheita por rendimento, decomposição da aplicação em subsistemas que falham de forma independente, mecanismos simples e ortogonais.
 
 **Blogs**
+
 - Gabrielson, J., "Avoiding fallback in distributed systems", Amazon Builders' Library — https://builder.aws.com/content/3EuS9Sakq7L3VLQIF3qzfMfke1Y/avoiding-fallback-in-distributed-systems — embasa: fallback como modo operacional raro e difícil de testar, caso da cache com fallback ao banco, alternativas (fortalecer o primário, empurrar dados, retentativas pelo chamador, converter fallback em failover, monitorar retentativas).
 - Brooker, M., "Harvest, Yield, and Scalable Tolerant Systems" (crítica) — https://brooker.co.za/blog/2014/10/12/harvest-yield/ — embasa: nota de posição minoritária sobre as três ideias misturadas em "colheita" e a relação com CAP.
 
 **Sites/guias de referência**
+
 - AWS Well-Architected Framework, Reliability Pillar, REL05-BP01 "Implement graceful degradation to transform applicable hard dependencies into soft dependencies" — https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_mitigate_interaction_failure_graceful_degradation.html — embasa: conversão de dependências duras em suaves, decisão de negócio sobre o que abandonar, resultados parciais, defaults embarcados, anti-padrões (não identificar o núcleo, invalidar estado local ao falhar a atualização), caminhos de falha mais simples que o primário.
 - Microsoft Azure Well-Architected Framework, Reliability, "Architecture strategies for self-healing and self-preservation" (seção "Implement a graceful degradation mode") — https://learn.microsoft.com/en-us/azure/well-architected/reliability/self-preservation — embasa: modo degradado como fluxo distinto com detecção e acionamento automáticos, notificação ao usuário do que mudou, caminhos alternativos para funções essenciais (modo somente leitura com cache).

@@ -27,10 +27,12 @@ relacionados: [arquitetura-e-estilos/01-fundamentos-de-estilos-arquiteturais, ar
 ### Eventos internos não são o contrato externo
 
 **Dois públicos, duas granularidades.**
+
 - *Eventos internos*: do fluxo do agregado. Granulares, com a forma que o modelo de domínio precisa, mudam com o código. Quem os consome precisa conhecer o funcionamento interno (por exemplo, que o total do carrinho depende de itens adicionados e removidos).
 - *Eventos externos*: publicados para outros módulos e sistemas. Enriquecidos, estáveis, em termos do que o consumidor precisa para agir, sem expor como o módulo funciona (ex.: `StatusDoPedidoAlterado` em lugar de cinco eventos internos que mudam o status). São uma API.
 
 **Por que não expor os internos.**
+
 - *Acoplamento*: o consumidor vaza a lógica do produtor; qualquer mudança em evento interno vira negociação com todos os consumidores.
 - *Falha silenciosa*: um consumidor que reconstrói o total do carrinho ignorando o evento de remoção cobra a mais; a falha é do desenho exposto.
 - *Monolito distribuído*: serviços que conhecem os eventos internos uns dos outros mudam juntos ([10-granularidade-de-servicos-e-monolito-distribuido](../10-granularidade-de-servicos-e-monolito-distribuido.md)).
@@ -41,6 +43,7 @@ relacionados: [arquitetura-e-estilos/01-fundamentos-de-estilos-arquiteturais, ar
 ### Quando compensa
 
 Sinais de domínio em que o padrão tende a compensar:
+
 - O **histórico e a intenção têm valor de negócio**: contabilidade e razão financeira (o registro de lançamentos é naturalmente um log de eventos), reservas, logística e rastreamento, conformidade e domínios regulados, processos com várias etapas e reversões.
 - A **auditoria completa** é requisito, com a necessidade de dizer quem fez o quê e por quê.
 - Há **alta contenção colaborativa** na escrita e a necessidade de reduzir conflitos de atualização no mesmo registro.
@@ -50,6 +53,7 @@ Sinais de domínio em que o padrão tende a compensar:
 - Regras de negócio mudam muito e é valioso reinterpretar o passado.
 
 Sinais de que **não** compensa:
+
 - CRUD simples sem requisito de histórico, auditoria ou reprodução; dados de referência e cadastros estáticos; configuração.
 - Domínio ainda em descoberta, com conceitos instáveis: reeventar o modelo depois de gravar eventos custa caro.
 - Protótipo, MVP ou sistema de vida curta: o investimento em modelagem de eventos, evolução e projeções não retorna.
@@ -113,6 +117,7 @@ Sinais de que **não** compensa:
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Benefício de event sourcing para este componente escrito e verificável (histórico, intenção, auditoria, reprodução, consulta temporal, contenção).
 - [ ] Alternativas consideradas (estado com auditoria, CDC, orientação a eventos) e motivo da escolha.
 - [ ] Domínio explorado com especialistas; eventos propostos revisados por eles.
@@ -122,6 +127,7 @@ Sinais de que **não** compensa:
 - [ ] Decisão registrada em ADR.
 
 **Ao revisar**
+
 - [ ] Event sourcing não foi estendido ao sistema inteiro sem justificativa por componente.
 - [ ] Nenhum consumidor externo lê diretamente o fluxo interno.
 - [ ] Os eventos externos são enriquecidos, estáveis e não expõem a estrutura interna.
@@ -175,19 +181,23 @@ tratador_externo(evento_interno):
 ## Referências
 
 **Livros**
+
 - Betts et al. (Microsoft patterns & practices), *Exploring CQRS and Event Sourcing*, Journey 8 "Epilogue: Lessons Learned" — https://learn.microsoft.com/en-us/previous-versions/msp-n-p/jj591568(v=pandp.10) — embasa: diferença entre event sourcing e registro de transações (intenção), esforço de infraestrutura do armazém, curva e consistência eventual, critérios para CQRS em domínios colaborativos e de alta contenção, eventos que carregam dados úteis ao assinante.
 - Betts et al., *Exploring CQRS and Event Sourcing*, Reference 3 "Introducing Event Sourcing" — https://learn.microsoft.com/en-us/previous-versions/msp-n-p/jj591559(v=pandp.10) — embasa: benefícios (auditoria, histórico, diagnóstico, testes), preocupações (desempenho, versionamento, consulta), o aviso de que ES e CQRS não se implicam, dados estruturais que não valem como eventos.
 
 **Artigos/papers**
+
 - Michiel Overeem, Marten Spoor, Slinger Jansen, Sjaak Brinkkemper, *An Empirical Characterization of Event Sourced Systems and Their Schema Evolution — Lessons from Industry* — https://ar5iv.labs.arxiv.org/html/2104.01146 — embasa: cinco desafios relatados por 25 engenheiros (evolução de esquema, curva de aprendizado, ferramentas, reconstrução de projeções, privacidade), eventos técnicos mudam mais, separação entre eventos internos e externos, evitar adoção com domínio instável.
 
 **Blogs**
+
 - Oskar Dudycz, *Internal vs external events* — https://event-driven.io/en/internal_external_events/ — embasa: eventos internos granulares versus externos enriquecidos, acoplamento e falha silenciosa por vazamento de abstração, mapeamento com estado no ponto do fluxo, evento com um consumidor que espera resposta como comando disfarçado.
 - Oskar Dudycz, *Event streaming is not event sourcing* — https://event-driven.io/en/event_streaming_is_not_event_sourcing/ — embasa: armazém de eventos versus broker, ausência de anexar condicional e leitura por entidade em broker, integração entre os dois.
 - Martin Fowler, *What do you mean by "Event-Driven"?* — https://martinfowler.com/articles/201701-event-driven.html — embasa: os quatro padrões distintos (notificação, transferência de estado, event sourcing, CQRS), CQRS não é sobre eventos, auditoria e replay, replay problemático com sistemas externos, snapshots e mudança de esquema.
 - Martin Fowler, *Event Sourcing* — https://martinfowler.com/eaaDev/EventSourcing.html — embasa: quando usar (auditoria, depuração, contabilidade), armadilhas (interface pouco familiar, sistemas externos, evolução de código, consistência eventual, dificuldade de retrofit).
 
 **Sites/guias de referência**
+
 - Microsoft Azure Architecture Center, *Event Sourcing pattern* — https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing — embasa: quando usar e quando não usar, aplicação seletiva a partes do sistema, custo de migração e restrição de decisões futuras, armazém versus broker, eventos de baixo nível versus eventos de integração.
 - Chris Richardson, *Pattern: Event sourcing* (microservices.io) — https://microservices.io/patterns/data/event-sourcing.html — embasa: benefícios (publicação confiável, auditoria, consulta temporal) e custos (estilo pouco familiar, consulta difícil, CQRS e consistência eventual); fonte da nota minoritária sobre o armazém como broker.
 - Event Modeling, *What is Event Modeling?* — https://eventmodeling.org/posts/what-is-event-modeling/ — embasa: linha do tempo de fatos, comandos, visões e padrões de tradução como método para modelar eventos com o negócio.

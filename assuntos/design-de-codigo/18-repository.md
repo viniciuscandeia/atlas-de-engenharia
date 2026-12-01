@@ -12,6 +12,7 @@ relacionados: [design-de-codigo/09-injecao-de-dependencia, design-de-codigo/11-o
 **Definição.** Repository é um objeto que dá ao código de negócio a ilusão de uma coleção de agregados em memória. O cliente adiciona, obtém e remove agregados como faria com uma coleção; o código por trás da interface decide como isso vira leitura e escrita no armazenamento. Ele fica entre o domínio e o mapeamento de dados e mantém a dependência em um único sentido: o armazenamento conhece o domínio, o domínio não conhece o armazenamento.
 
 **Problema que resolve.**
+
 1. Sem ele, o código de negócio mistura regra com consultas e detalhes de persistência, e a mesma consulta se duplica em vários pontos.
 2. O domínio fica preso à tecnologia de armazenamento, o que impede testar regra sem infraestrutura.
 3. Sem um ponto único de carga e gravação, nada garante que o agregado seja sempre carregado inteiro e consistente. O repositório é o guardião dessa fronteira (ver [agregados](./13-agregados.md)).
@@ -90,6 +91,7 @@ Se o objeto que se chama "repositório" tem um método por operação de tabela,
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Os agregados e suas raízes estão definidos ([13](./13-agregados.md)) antes de criar qualquer repositório.
 - [ ] Há exatamente um repositório por raiz, e nenhum por tabela ou entidade interna.
 - [ ] A interface está no domínio, na linguagem do negócio, com métodos de intenção.
@@ -100,6 +102,7 @@ Se o objeto que se chama "repositório" tem um método por operação de tabela,
 - [ ] Há plano de implementação em memória para testes de regra e de teste de integração para a real.
 
 **Ao revisar**
+
 - [ ] Nenhum método devolve linha, registro, entidade de mapeamento ou estrutura de persistência ao domínio.
 - [ ] Nenhuma consulta composável ou construto do mecanismo de acesso atravessa a interface.
 - [ ] Nenhuma regra de negócio mora no repositório.
@@ -175,20 +178,24 @@ A implementação da consulta pode juntar tabelas livremente, devolve objetos ac
 ## Referências
 
 **Livros**
+
 - Harry Percival, Bob Gregory, *Architecture Patterns with Python*, cap. 2 (Repository Pattern) — https://www.cosmicpython.com/book/chapter_02_repository.html — embasa: repositório como ilusão de coleção em memória, interface abstrata e adaptadores, repositório fake em memória e sinal de que "se é difícil de fazer o fake, a abstração é complicada", custos e benefícios, uso sem domínio rico, confirmação fora do repositório.
 - Martin Fowler, *Patterns of Enterprise Application Architecture*, entrada Repository do catálogo (página oficial do autor) — https://martinfowler.com/eaaCatalog/repository.html — embasa: definição (intermediário entre domínio e mapeamento com interface de coleção), consultas declarativas, uso com modelo de domínio complexo; entrada Data Mapper — https://martinfowler.com/eaaCatalog/dataMapper.html — embasa: o repositório se apoia em uma camada de mapeamento.
 - Eric Evans, *Domain-Driven Design: Tackling Complexity in the Heart of Software*, cap. 6 (Repositories) (não aberto: citado por conhecimento consolidado) — embasa: repositório só para raízes de agregado, ilusão de coleção, interface na linguagem do domínio; confirmado pelo guia da Microsoft e pela página da Three Dots abaixo.
 - Vaughn Vernon, *Implementing Domain-Driven Design*, cap. 12 (Repositories) (não aberto: citado por conhecimento consolidado; a distinção repositório sobre agregados × DAO sobre tabelas aparece no texto de Freestone abaixo) — embasa: estilo orientado a coleção × orientado a persistência.
 
 **Artigos/papers**
+
 - Eric Evans, Martin Fowler, *Specifications* — https://martinfowler.com/apsupp/spec.pdf — embasa: especificação como critério booleano (`isSatisfiedBy`) usado para validação, seleção e construção sob encomenda; estratégias de implementação (codificada, parametrizada, composta); desacoplar a declaração do critério do objeto selecionado.
 
 **Blogs**
+
 - Jimmy Bogard, *DDD: Repository Implementation Patterns* — https://lostechies.com/jimmybogard/2009/09/03/ddd-repository-implementation-patterns — embasa: três desenhos de interface (genérica por tipo, método genérico, por papel), perda de intenção e exposição de operações indevidas, tendência de repositório por papel a virar objeto de consulta.
 - Jay Freestone, *You might not need the repository pattern* — https://dev.to/jayfreestone/you-might-not-need-the-repository-pattern-46b — embasa: repositório que vira DAO em roupa de DDD, vazamento de transação, métodos fora do escopo do agregado, quando o repositório sobre biblioteca de mapeamento não se paga, alternativas.
 - R. Choffardet, *Stop using generic repository* — https://rchoffardet.github.io/articles/4-stop-using-generic-repository/ — embasa: repositório genérico reinventa a biblioteca de mapeamento com menos recursos e cresce em parâmetros e exceções.
 
 **Sites/guias de referência**
+
 - Microsoft Learn, *Designing the infrastructure persistence layer* — https://learn.microsoft.com/en-us/dotnet/standard/microservices-architecture/microservice-ddd-cqrs-patterns/infrastructure-persistence-layer-design — embasa: um repositório por raiz de agregado e nunca por tabela, interface no domínio e implementação na infraestrutura, base genérica restrita a raízes, diferença para a camada de acesso a dados, testes sem banco, leitura por consultas fora do domínio, repositório não obrigatório (com a objeção de Bogard).
 - Three Dots Labs, *Repository Pattern* — https://academy.threedots.tech/knowledge/repository-pattern/ — embasa: repositório trabalha com objetos de domínio e não com linhas, repositório por tabela como erro comum, implementação em memória para testes de regra e banco real para integração.
 - ABP Framework, *Repositories — best practices* — https://abp.io/docs/latest/framework/architecture/best-practices/repositories — embasa: repositório só para raiz de agregado, interface na camada de domínio, não expor consulta composável à aplicação, evitar projeções parciais e classes compostas.

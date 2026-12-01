@@ -131,6 +131,7 @@ Regra de bolso: cachear o menor pedaço **reutilizado por muitas requisições**
 ## Checklist
 
 **Ao planejar**
+
 - [ ] A origem de cada dado cacheado e o dono da escrita estão identificados.
 - [ ] A tolerância a obsolescência está declarada por tipo de dado e aceita pelo negócio.
 - [ ] O padrão foi escolhido pelo perfil leitura/escrita e pela tolerância, não por familiaridade.
@@ -144,6 +145,7 @@ Regra de bolso: cachear o menor pedaço **reutilizado por muitas requisições**
 - [ ] Métricas previstas: acerto, miss, latências, carga na origem, evicção, profundidade e idade da fila.
 
 **Ao revisar**
+
 - [ ] Escrita grava a origem antes de invalidar o cache e trata a falha da invalidação (retentativa ou TTL curto).
 - [ ] Toda entrada tem TTL; nenhuma memoização é ilimitada.
 - [ ] Não há dupla escrita sem tratamento do erro da segunda.
@@ -259,19 +261,23 @@ funcao ler(chave):
 ## Referências
 
 **Livros**
+
 - Martin L. Abbott e Michael T. Fisher, *Scalability Rules: Principles for Scaling Web Sites*, 2ª ed., cap. 6 "Use Caching Aggressively" (regras 24 a 26: caches de aplicação, caches de objetos e camada própria para o cache de objetos) — https://www.informit.com/store/scalability-rules-principles-for-scaling-web-sites-9780134431604 — embasa: lista de regras do capítulo de cache (sumário aberto); o texto das regras não foi aberto (não aberto: citado por conhecimento consolidado), e o conteúdo usado aqui (cache de objetos como camada própria, cache de aplicação) está confirmado pelas demais fontes abertas.
 - Martin Kleppmann, *Designing Data-Intensive Applications*, cap. 11 (dados derivados e caches como visão derivada da fonte de verdade) — (não aberto: citado por conhecimento consolidado) — embasa: o cache como cópia derivada e as armadilhas de escritas duplas; confirmado pelas fontes abertas abaixo.
 
 **Artigos/papers**
+
 - Rajesh Nishtala et al., *Scaling Memcache at Facebook*, NSDI 2013 — https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf — embasa: cache look-aside carregado sob demanda; escrita grava a origem e apaga a entrada porque apagar é idempotente; cache não autoritativo; tokens de lease contra gravações obsoletas e rebanho; pool de reserva contra falha de nós; marcadores remotos para ler da origem enquanto a réplica está atrasada; invalidação derivada do log de confirmação do banco.
 - Nathan Bronson et al., *TAO: Facebook's Distributed Data Store for the Social Graph*, USENIX ATC 2013 — https://files.usenix.org/s3fs-public/cdn/atc13-bronson.pdf — embasa: limites do cache look-aside (lógica de controle distribuída em clientes, mais modos de falha) e a alternativa de cache em linha em dois níveis, com seguidores que encaminham miss e escritas a um líder que serializa escritas, coalesce consultas à origem e envia mensagens de invalidação e recarga.
 
 **Blogs**
+
 - AWS Builders' Library, *Caching challenges and strategies* — https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies — embasa: cache lateral × em linha, cache local × externo, dois níveis, validade brando/duro, cache negativo, comportamento bimodal, carga com cache desligado, formatos versionados, riscos de segurança.
 - Documentação de estratégias de cache do serviço gerenciado de cache em memória da AWS (carga sob demanda, write-through, TTL) — https://docs.aws.amazon.com/whitepapers/latest/database-caching-strategies-using-redis/caching-patterns.html — embasa: custo de miss em três idas, dados ausentes em nó novo no write-through, poluição do cache e combinação com TTL.
 - Redis, *How to use Redis for Cache Prefetching Strategy* — https://redis.io/learn/howtos/solutions/caching-architecture/common-caching/write-behind-vs-write-through — embasa: pré-carga de dados mestres e comparação entre pré-carga, cache-aside e write-through.
 
 **Sites/guias de referência**
+
 - Microsoft Azure Architecture Center, *Cache-Aside pattern* — https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside — embasa: fluxo do cache-aside, ordem de gravar a origem antes de invalidar, falta de garantia de consistência, cache local privado, quando não usar, comparação com write-through.
 - Documentação do Hazelcast, *Working with an external data store* (read-through, write-through, write-behind) — https://docs.hazelcast.com/hazelcast/5.1/data-structures/working-with-external-data — embasa: carregador e escritor no cache, atraso e coalescência de escrita atrasada, lote, capacidade da fila, repetição em falha do armazenamento, carga inicial e réplica das entradas sujas.
 - Documentação do Hazelcast 3.5, *Loading and storing persistent data* — https://docs.hazelcast.org/docs/3.5/manual/html/map-persistence.html — embasa: evicção força a gravação das entradas sujas, fila por nó e leitura que aciona o carregador.

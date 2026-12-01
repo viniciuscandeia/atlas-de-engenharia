@@ -18,6 +18,7 @@ relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-co
 **Entradas e saídas implícitas.** Entrada implícita é tudo que a função lê e que não aparece na lista de parâmetros (estado global, relógio, campo de objeto mutável, variável de ambiente). Saída implícita é tudo que ela produz fora do valor de retorno (gravação, mutação de argumento, exceção). Tornar entradas e saídas explícitas é o mecanismo de purificação: a entrada vira parâmetro e a saída vira valor devolvido.
 
 **Dado, cálculo e ação.** Classificação operacional do código:
+
 - *Dado*: informação registrada, inerte.
 - *Cálculo*: transforma dados em dados; não depende de quando nem de quantas vezes roda. É puro.
 - *Ação*: depende de quando ou de quantas vezes roda, ou muda o mundo. Contaminação: quem chama uma ação é uma ação; quem chama só cálculos continua cálculo. Por isso uma única leitura escondida de estado contamina toda a cadeia de chamadores.
@@ -25,6 +26,7 @@ relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-co
 **Por que existe.** Estado mutável compartilhado multiplica o número de situações a considerar (cada bit de estado dobra o espaço de estados possíveis) e torna a ordem de execução relevante. Teste cobre só as entradas exercitadas; com estado, cobre ainda menos, porque o mesmo teste depende do estado de partida. Funções puras eliminam o estado como variável do raciocínio: o comportamento se lê no próprio código, sem consultar o resto do sistema.
 
 **Garantias que a pureza dá.**
+
 - *Testável*: o teste fornece entradas e compara a saída; sem simulação (mock), sem preparar nem restaurar estado.
 - *Compreensível*: a assinatura mostra tudo que a função usa e produz; dependências são explícitas.
 - *Cacheável*: como o resultado depende só dos argumentos, pode ser memorizado por eles.
@@ -63,11 +65,13 @@ relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-co
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Listei as entradas implícitas da regra (relógio, aleatório, configuração, estado global).
 - [ ] Separei no desenho o que decide (cálculo) do que executa (ação).
 - [ ] Defini o que a função devolve para cada caso, inclusive inválido, sem depender de exceção.
 
 **Ao revisar**
+
 - [ ] A assinatura mostra tudo que a função consome e produz.
 - [ ] Nenhum cálculo chama ação (log, rede, banco, relógio) diretamente.
 - [ ] Nenhum argumento é alterado.
@@ -125,16 +129,20 @@ afirma decidirCancelamentos([pedidoAberto(criado=dia 1)], dia 40, 30 dias)
 ## Referências
 
 **Livros**
+
 - Harold Abelson, Gerald Jay Sussman, *Structure and Interpretation of Computer Programs*, seção 3.1.3 (custos de introduzir atribuição) — https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/6515/sicp.zip/full-text/book/book-Z-H-20.html — embasa: atribuição quebra o modelo de substituição e a transparência referencial; aliasing; ordem de atribuições passa a importar.
 - Eric Normand, *Grokking Simplicity* (página oficial da editora) — https://www.manning.com/books/grokking-simplicity — embasa: separação entre ação e cálculo, entradas e saídas implícitas, aplicação a linguagens correntes.
 
 **Artigos/papers**
+
 - John Hughes, *Why Functional Programming Matters* — https://www.cs.kent.ac.uk/people/staff/dat/miranda/whyfp90.pdf — embasa: ausência de efeitos faz a ordem de execução irrelevante e os programas referencialmente transparentes; o valor real é a modularidade, não a "falta de atribuição". Leitura por extração local de texto do PDF.
 - Ben Moseley, Peter Marks, *Out of the Tar Pit* — https://curtclifton.net/papers/MoseleyMarks06a.pdf — embasa: estado como principal causa de complexidade; crescimento exponencial dos estados; contaminação de procedimentos sem estado por chamadas a procedimentos com estado; limites do teste. Leitura por extração local de texto do PDF.
 
 **Blogs**
+
 - Mark Seemann, *Dependency rejection* — https://blog.ploeh.dk/2017/02/02/dependency-rejection/ — embasa: função pura não tem dependência; entrada indireta vira entrada direta e saída indireta vira saída direta; testes sem simulação.
 
 **Sites/guias de referência**
+
 - *Mostly Adequate Guide to Functional Programming*, cap. 3 (funções puras) — https://mostly-adequate.gitbook.io/mostly-adequate-guide/ch03 — embasa: definição de função pura e efeito colateral; benefícios (cache, portabilidade, teste, compreensão, paralelismo); transparência referencial.
 - Scott Wlaschin, *Is your programming language unreasonable?* — https://fsharpforfunandprofit.com/posts/is-your-language-unreasonable/ — embasa: "raciocinável" como prever o comportamento só pelo código à vista; imutabilidade e ausência de efeitos como pares.

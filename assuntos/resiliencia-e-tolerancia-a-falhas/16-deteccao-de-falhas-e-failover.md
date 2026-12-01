@@ -111,6 +111,7 @@ phi(agora) = -log10( P(próximo batimento chegar depois de (agora - ultimo_batim
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Tempo máximo de detecção e taxa tolerável de falsos positivos definidos por componente.
 - [ ] Sinais de pelo menos duas famílias (batimento, sondagem, observação passiva) e um sinal do ponto de vista do cliente.
 - [ ] Níveis de verificação (vivacidade, local, dependência, anomalia) mapeados a quem age em cada um.
@@ -126,6 +127,7 @@ phi(agora) = -log10( P(próximo batimento chegar depois de (agora - ultimo_batim
 - [ ] Exercício periódico agendado.
 
 **Ao revisar**
+
 - [ ] A verificação de saúde exercita o mesmo caminho do cliente? Existe cenário em que o batimento vive e o atendimento não?
 - [ ] O que acontece quando a dependência compartilhada fica lenta: a frota é removida?
 - [ ] Teste de falha parcial (lentidão, 50% de erro) feito, não só falha total.
@@ -220,19 +222,23 @@ failback(antigo_primario):
 ## Referências
 
 **Livros**
+
 - Unmesh Joshi, *Patterns of Distributed Systems*, cap. 7 (HeartBeat) — https://martinfowler.com/articles/patterns-of-distributed-systems/heartbeat.html (abri a página do padrão publicada pelo autor; o texto aberto foi truncado, então detalhes de intervalo/timeout vêm do conhecimento consolidado, confirmados pelos artigos abaixo) — embasa: batimento periódico, intervalo maior que o tempo de ida e volta, prazo como múltiplo do intervalo.
 - Martin Kleppmann, *Designing Data-Intensive Applications*, caps. 5 e 8 (não aberto: citado por conhecimento consolidado) — embasa: failover com replicação assíncrona, perda de escritas, dupla atividade, falha de prazo não distingue nó lento de morto; regra confirmada por GitHub (incidente) e SWIM.
 - Alex Petrov, *Database Internals*, cap. Failure Detection (não aberto: citado por conhecimento consolidado) — embasa: detectores por batimento, sondagem, φ accrual e gossip; confirmado por Hayashibara et al. e Das et al.
 - Beyer et al., *Site Reliability Engineering*, caps. 21 e 22 (apenas sumário aberto: https://sre.google/sre-book/table-of-contents/; conteúdo citado por conhecimento consolidado) — embasa: sobrecarga e falhas em cascata causadas por reações automáticas.
 
 **Artigos/papers**
+
 - Hayashibara, Défago, Yared, Katayama, *The φ Accrual Failure Detector* (SRDS 2004; relatório JAIST IS-RR-2004-010) — https://dspace.jaist.ac.jp/dspace/bitstream/10119/4784/1/IS-RR-2004-010.pdf — embasa: nível de suspeita contínuo, limiares múltiplos com reação escalonada, janela deslizante, compromisso entre detecção rápida e erro.
 - Das, Gupta, Motivala, *SWIM: Scalable Weakly-consistent Infection-style Process Group Membership Protocol* (2002) — https://www.cs.cornell.edu/projects/Quicksilver/public_pdfs/SWIM.pdf — embasa: custo quadrático do batimento todos-para-todos, sondagem aleatória com carga constante, suspeição antes de declarar falha, separação entre detecção e disseminação, impossibilidade de acurácia e completude simultâneas.
 - Huang et al., *Gray Failure: The Achilles' Heel of Cloud-Scale Systems* (HotOS 2017) — https://www.microsoft.com/en-us/research/wp-content/uploads/2017/06/paper-1.pdf — embasa: observabilidade diferencial, módulo de batimento vivo com atendimento travado, recuperação que piora o problema, redundância que reduz disponibilidade com fan-out alto.
 
 **Blogs**
+
 - David Yanacek, *Implementing health checks* (Amazon Builders' Library) — https://builder.aws.com/content/3Ev53O39izHCtWLzp4XU6t8PC1O/implementing-health-checks — embasa: níveis vivacidade, local, dependência e anomalia; falha aberta; automação rápida só para falhas locais; verificação com capacidade reservada; zumbis e relógio.
 - GitHub Engineering, *October 21 post-incident analysis* (2018) — https://blog.github.com/news-insights/company-news/oct21-post-incident-analysis/ — embasa: failover automático entre regiões após partição de 43 segundos, escritas divergentes dos dois lados, decisão de priorizar integridade de dados sobre tempo de recuperação, restrição de promoção entre regiões.
 
 **Sites/guias de referência**
+
 - Microsoft, *Health Endpoint Monitoring pattern* (Azure Architecture Center) — https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring — embasa: verificação rasa × profunda, cascata causada por sondas profundas, estado degradado, cache do resultado e TTL, custo da sonda, segurança do endpoint, TTL de nomes como atraso de redirecionamento.

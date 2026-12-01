@@ -166,6 +166,7 @@ Leituras que um projetista deve internalizar:
 ## Checklist
 
 **Ao planejar**
+
 - [ ] O parâmetro de carga que cresce está nomeado, com faixa e horizonte?
 - [ ] A carga está caracterizada: taxa média e de pico, mistura de operações, leitura/escrita, tamanhos, distribuição de acesso, concorrência?
 - [ ] As dimensões de crescimento relevantes (usuários, requisições, dados, complexidade, geografia) estão listadas e priorizadas?
@@ -177,6 +178,7 @@ Leituras que um projetista deve internalizar:
 - [ ] Decisões estruturais difíceis de reverter foram avaliadas quanto a desempenho?
 
 **Ao revisar**
+
 - [ ] A queixa foi classificada como desempenho ou escalabilidade antes da solução?
 - [ ] Há medição (perfil, métrica por recurso) apontando o gargalo, e re-medição após a mudança?
 - [ ] Os números citam unidade, janela, data e ambiente?
@@ -254,14 +256,17 @@ L_consultar = 800 * W_consultar                         # = 16 pedidos em andame
 ## Referências
 
 **Livros**
+
 - Martin Kleppmann, *Designing Data-Intensive Applications*, cap. 1 (Reliable, Scalable, and Maintainable Applications) — https://dataintensive.net/ — embasa: escopo do livro e sua tese sobre sistemas confiáveis, escaláveis e sustentáveis (página oficial aberta). O texto do capítulo não foi aberto (não aberto: citado por conhecimento consolidado: cap. 1, seções "Describing Load", "Describing Performance", "Approaches for Coping with Load"); as regras sobre parâmetros de carga, resposta como distribuição e escala vertical × horizontal foram confirmadas pelas notas de leitura listadas em Blogs.
 - Brendan Gregg, *Systems Performance: Enterprise and the Cloud*, 2ª ed., caps. 1 e 2 — https://www.brendangregg.com/systems-performance-2nd-edition-book.html — embasa: definição de desempenho de sistemas, objetivos (preço/desempenho e redução de outliers de latência) e ênfase em metodologia; o texto dos capítulos não foi aberto (não aberto: citado por conhecimento consolidado: caps. 1 e 2), e o conteúdo metodológico foi confirmado nas páginas de metodologia do autor listadas abaixo.
 
 **Artigos/papers**
+
 - Donald Knuth, "Structured Programming with go to Statements", ACM Computing Surveys, vol. 6, nº 4, 1974 — https://Www.Gwern.net/doc/cs/algorithm/1974-knuth.pdf — embasa: otimização prematura, medir antes de otimizar, 97%/3% de código crítico, intuição falha sem ferramentas de medição.
 - John Ousterhout, "Always Measure One Level Deeper", Communications of the ACM, vol. 61, nº 7, jul. 2018 — https://rcs.uwaterloo.ca/~ali/cs854-f23/papers/onelevel.pdf — embasa: medir também os mecanismos internos para explicar o resultado; medições superficiais enganam (apenas a primeira página do texto foi lida).
 
 **Blogs**
+
 - Marc Brooker, "Utilization" — https://brooker.co.za/blog/2021/08/05/utilization.html — embasa: ρ = λ/μ, número médio no sistema ρ/(1−ρ), joelho da curva, eficiência reduz ρ, percentis altos como indicador antecipado, média para medir eficiência.
 - Marc Brooker, "Little's Law" — https://brooker.co.za/blog/2018/06/20/littles-law.html — embasa: L = λW, dimensionamento por concorrência, premissas e limites (média, estacionariedade, realimentação).
 - Brendan Gregg, "The USE Method" — https://www.brendangregg.com/usemethod.html — embasa: definições de utilização, saturação e erros; média esconde rajadas.
@@ -270,6 +275,7 @@ L_consultar = 800 * W_consultar                         # = 16 pedidos em andame
 - Notas de leitura do capítulo 1 de Kleppmann — https://schatzopoulos.github.io/docs/reliable-scalable-maintainable — embasa: parâmetros de carga, escalabilidade relativa a um tipo de crescimento, resposta como distribuição, escala vertical × horizontal, arquitetura específica da carga (fonte secundária).
 
 **Sites/guias de referência**
+
 - "Latency Numbers Every Programmer Should Know" (versão pública mantida pela comunidade) — https://gist.github.com/jboner/2841832 — embasa: ordens de grandeza de custo de operações (valores de cerca de 2012).
 - Google, *Site Reliability Engineering*, "Monitoring Distributed Systems" — https://sre.google/sre-book/monitoring-distributed-systems/ — embasa: quatro sinais (latência, tráfego, erros, saturação), separar latência de erros e sucessos, média escondendo cauda, latência alta como sinal antecipado de saturação.
 - Google, *Site Reliability Engineering*, "Service Best Practices" — https://sre.google/sre-book/service-best-practices/ — embasa: não confundir carga do dia do lançamento com carga em regime, retentativas amplificando carga, medir latência onde o usuário a percebe, teste de carga para fixar razão recurso/capacidade.

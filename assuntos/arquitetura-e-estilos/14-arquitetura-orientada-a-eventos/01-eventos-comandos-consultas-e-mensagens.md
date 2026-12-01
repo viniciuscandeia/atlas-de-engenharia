@@ -19,6 +19,7 @@ relacionados: [arquitetura-e-estilos/09-microsservicos, arquitetura-e-estilos/12
 | **Documento** | Aqui estão estes dados | Substantivo: `ExtratoMensal` | Um ou mais | Depende | Nada específico |
 
 **Evento.** Registro imutável de algo relevante que já aconteceu no negócio ou no sistema. Três propriedades o definem:
+
 - **É fato passado.** Não se pede ao receptor que faça algo; informa-se que algo ocorreu. Não existe "recusar" um fato; o receptor pode ignorá-lo, mas não desfazê-lo.
 - **É imutável.** Corrigir um fato é publicar outro fato (`PedidoCancelado`), nunca editar o anterior.
 - **O produtor não sabe quem escuta nem se alguém escuta.** Essa ignorância é a fonte do desacoplamento e também a causa dos riscos tratados em [04](./04-acoplamento-residual-e-consistencia-eventual.md).
@@ -30,6 +31,7 @@ relacionados: [arquitetura-e-estilos/09-microsservicos, arquitetura-e-estilos/12
 **Evento versus documento.** A diferença está no tempo e no conteúdo. O documento existe para transferir dados e pode ser lido a qualquer momento. O evento existe para ser reagido logo; seu conteúdo costuma ser secundário, e muitos eventos são quase vazios porque a simples ocorrência já indica ao observador que deve agir. O quanto o evento carrega é uma decisão de projeto: [02](./02-padroes-de-uso-e-conteudo-do-evento.md).
 
 **Por que confundir gera acoplamento oculto.**
+
 - *Evento que é comando disfarçado* (publicado esperando que um consumidor específico aja): o produtor passa a depender, em tempo de execução, de que alguém reaja. O código não mostra isso; remover ou atrasar o consumidor quebra o processo sem erro no produtor. Não há tratador de falha porque ninguém "devia" nada formalmente.
 - *Comando enviado por publicação com vários assinantes*: dois consumidores executam o mesmo pedido, ou nenhum o faz, e a responsabilidade pelo resultado some.
 - *Evento sem informação de causa* (`ClienteAlterado`): o consumidor infere o motivo a partir dos dados e infere errado; cada consumidor reimplementa uma regra de negócio que pertencia ao produtor.
@@ -82,6 +84,7 @@ Eventos de domínio servem para tornar explícitos os efeitos colaterais de uma 
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Cada interação foi classificada como comando, consulta, evento ou documento antes de escolher o canal.
 - [ ] Todo evento tem nome no passado e descreve um fato de negócio, não uma operação sobre dados.
 - [ ] Está definido o que é evento interno e o que é evento externo, e o caminho de promoção.
@@ -89,6 +92,7 @@ Eventos de domínio servem para tornar explícitos os efeitos colaterais de uma 
 - [ ] O momento de emissão em relação ao commit está decidido e não admite divergência.
 
 **Ao revisar**
+
 - [ ] Nenhum evento é publicado esperando que um consumidor específico aja ou responda.
 - [ ] Nenhum comando é publicado em canal com múltiplos assinantes.
 - [ ] Nenhum nome é genérico (`Atualizado`, `Alterado`, `Mudou`).
@@ -130,18 +134,22 @@ EventoDeIntegracao PedidoConfirmado.v1 {
 ## Referências
 
 **Livros**
+
 - Gregor Hohpe, Bobby Woolf, *Enterprise Integration Patterns*, padrões Message, Command Message e Event Message — https://www.enterpriseintegrationpatterns.com/patterns/messaging/CommandMessage.html e https://www.enterpriseintegrationpatterns.com/patterns/messaging/EventMessage.html (site de padrões do próprio livro) — embasa: comando como mensagem que invoca procedimento em outra aplicação; evento como notificação assíncrona cuja diferença para documento está no tempo e no conteúdo.
 - Cesar de la Torre e outros, *.NET Microservices: Architecture for Containerized .NET Applications* (livro eletrônico gratuito da editora), capítulo sobre eventos de domínio — https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/domain-events-design-implementation — embasa: eventos de domínio versus de integração, despacho antes ou depois do commit, evento processado zero ou n vezes versus comando uma vez, nomeação no passado e imutabilidade.
 - Mark Richards, Neal Ford, *Fundamentals of Software Architecture*, capítulo sobre o estilo orientado a eventos (não aberto: citado por conhecimento consolidado) — embasa: o estilo como conjunto de componentes que reagem assincronamente a eventos; confirmado pelo guia de arquitetura aberto listado abaixo.
 
 **Artigos/papers**
+
 - Brenda Michelson, *Event-Driven Architecture Overview* (trecho introdutório da página) — https://complexevents.com/2006/07/21/event-driven-architecture-overview/ — embasa: definição de evento como ocorrência notável dentro ou fora do negócio que pode acionar serviços.
 
 **Blogs**
+
 - Martin Fowler, *What do you mean by "Event-Driven"?* — https://martinfowler.com/articles/201701-event-driven.html — embasa: evento usado como "comando passivo-agressivo" e a confusão entre padrões.
 - Oskar Dudycz, *Internal and external events, or how to design event-driven API* — https://event-driven.io/en/internal_external_events/ — embasa: eventos internos granulares versus externos enriquecidos, canais separados, evento como API.
 - Derek Comartin, *Should you publish Domain Events or Integration Events?* — https://codeopinion.com/should-you-publish-domain-events-or-integration-events/ — embasa: critérios de estabilidade, entendimento e requisito do consumidor para expor eventos de domínio.
 - Derek Comartin, *Beware of Anti-Patterns in Event Driven Architecture* — https://codeopinion.com/beware-anti-patterns-in-event-driven-architecture/ — embasa: comandos invocam comportamento com um consumidor, eventos notificam; eventos CRUD e vazamento de internos.
 
 **Sites/guias de referência**
+
 - Microsoft Azure Architecture Center, *Event-driven architecture style* — https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/event-driven — embasa: produtores, consumidores e canais; produtor desconhece consumidores.

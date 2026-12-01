@@ -117,6 +117,7 @@ O custo dos extremos: no fino demais, explosão de artefatos, de permissões e d
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Perfil de carga caracterizado (média, pico, ociosidade, percentil de latência exigido) e comparado com o perfil de adequação do estilo.
 - [ ] Custo por unidade de trabalho estimado nos dois modelos (função e capacidade dedicada) para o volume esperado e para 10× o volume.
 - [ ] Todo estado durável mapeado para um serviço externo; nenhuma função depende de memória ou disco local.
@@ -131,6 +132,7 @@ O custo dos extremos: no fino demais, explosão de artefatos, de permissões e d
 - [ ] Estratégia de correlação, métricas, alarmes e teto de gasto definidos antes do primeiro deploy.
 
 **Ao revisar**
+
 - [ ] Nenhuma função chama outra de forma síncrona e espera a resposta (exceto com justificativa de implantação e escala independentes).
 - [ ] Nenhuma função aciona, direta ou indiretamente, o próprio gatilho (mesma origem e destino de eventos); há alarme de invocação anômala.
 - [ ] Toda função é idempotente; chave de idempotência e armazenamento dela identificados.
@@ -202,16 +204,20 @@ Pontos do exemplo: o recebimento responde sem esperar (sem espera ociosa paga); 
 ## Referências
 
 **Livros**
+
 - Peter Sbarski, Yan Cui, Ajay Nair, *Serverless Architectures on AWS*, 2ª ed., Manning — https://www.manning.com/books/serverless-architectures-on-aws-second-edition — embasa: escopo do estilo (princípios de projeto sem servidor, padrões e trade-offs); somente a página oficial foi aberta, sem o texto dos capítulos (não aberto: citado por conhecimento consolidado, capítulos sobre princípios de projeto e padrões de arquitetura); as regras que dependem dele foram confirmadas pelas fontes abertas abaixo.
 - Sam Newman, *Building Microservices*, 2ª ed., seção sobre funções como serviço — não aberto: citado por conhecimento consolidado, capítulo sobre modelos de implantação; usado apenas para a ideia de que FaaS é uma opção de implantação com limites e dependência do provedor, confirmada por Roberts (abaixo).
 
 **Artigos/papers**
+
 - Joseph M. Hellerstein et al., *Serverless Computing: One Step Forward, Two Steps Back* (CIDR 2019) — https://ar5iv.labs.arxiv.org/html/1812.03651 — embasa: limites de duração, funções não endereçáveis, comunicação por armazenamento lento, ausência de hardware especializado, medições de latência e de custo em cargas intensivas em dados e em coordenação, e as direções propostas (agentes endereçáveis, colocação flexível de código e dados).
 - Eric Jonas et al., *Cloud Programming Simplified: A Berkeley View on Serverless Computing* — https://arxiv.org/abs/1902.03383 — embasa: definição do estilo como transferência da administração de sistema ao provedor, e a posição de que as limitações são solucionáveis (resumo lido; texto integral não aberto).
 
 **Blogs**
+
 - Mike Roberts, *Serverless Architectures*, martinfowler.com — https://martinfowler.com/articles/serverless.html — embasa: definição (BaaS e FaaS), estado externalizado, duração, partida a frio, concorrência, cobrança, benefícios e desvantagens, concorrência compartilhada e isolamento de ambientes, dificuldade de teste e depuração, dependência do provedor, sobre-ambição do gateway de API, "não é sem operação", escolha por perfil de carga.
 
 **Sites/guias de referência**
+
 - AWS Well-Architected Framework, *Serverless Applications Lens* (princípios gerais de projeto) — https://docs.aws.amazon.com/wellarchitected/latest/serverless-applications-lens/general-design-principles.html — embasa: funções curtas e de propósito único, pensar em concorrência, nada compartilhado, sem afinidade de hardware, orquestrar com máquina de estados e não com funções, acionar por eventos, projetar para falhas e duplicatas.
 - Microsoft Azure Architecture Center, *Event-driven architecture style* — https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/event-driven — embasa: consequências do desenho orientado a eventos sobre funções acionadas por eventos (correlação, idempotência, consistência eventual, tratamento de erro e mensagens não processadas, ordem, observabilidade) e critérios de adequação.

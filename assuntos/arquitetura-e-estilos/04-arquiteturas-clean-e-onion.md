@@ -95,6 +95,7 @@ Conclusão operacional: são **a mesma ideia** (isolar o núcleo por inversão d
 ## Checklist
 
 **Ao planejar**
+
 - [ ] O domínio justifica a estrutura completa? (regras não triviais, vida longa, mais de uma forma de entrega ou de persistência previstas)
 - [ ] Quais módulos são cadastro puro e ficam na versão reduzida?
 - [ ] Cada fronteira tem motivo escrito (o que ela protege e de quê)?
@@ -106,6 +107,7 @@ Conclusão operacional: são **a mesma ideia** (isolar o núcleo por inversão d
 - [ ] Os atalhos previstos estão registrados com critério de revisão?
 
 **Ao revisar**
+
 - [ ] Nenhum import de anel externo aparece em anel interno (domínio e casos de uso sem referência a transporte, persistência ou biblioteca de infraestrutura)?
 - [ ] Interfaces consumidas pelo interior estão declaradas no interior?
 - [ ] Nenhuma linha de banco, objeto de requisição ou tipo de framework atravessa para dentro?
@@ -225,14 +227,17 @@ procedimento emitirFatura(idPedido):
 ## Referências
 
 **Livros**
+
 - Robert C. Martin, *Clean Architecture: A Craftsman's Guide to Software Structure and Design*, caps. 17 (fronteiras), 20 (regras de negócio), 21 (arquitetura que grita), 22 (a arquitetura limpa), 23 (apresentadores e objetos humildes), 24 (fronteiras parciais), 28 (a fronteira de teste) — não aberto: citado por conhecimento consolidado; as regras de dependência, anéis, dados nas fronteiras e arquitetura que revela intenção estão confirmadas nos artigos do mesmo autor abaixo; fronteiras parciais e objeto humilde foram confirmados apenas em trecho de índice e resumo secundário — embasa: regra de dependência, anéis, fronteiras, fronteiras parciais, objeto humilde.
 - Tom Hombergs, *Get Your Hands Dirty on Clean Architecture* (2ª ed.), sumário e descrição oficial: caps. 2 (problemas das camadas), 3 (inversão de dependências), 5 (implementando um caso de uso), 9 (mapeamento entre fronteiras), 11 (atalhos conscientes), 12 (impor fronteiras), 15 (escolher o estilo) — https://leanpub.com/get-your-hands-dirty-on-clean-architecture — embasa: casos de uso explícitos, modelos de entrada e saída por caso de uso, quatro estratégias de mapeamento (sem mapeamento, duas vias, completo, via única), atalhos conscientes, imposição de fronteiras, "depende" na escolha do estilo.
 - Harry Percival e Bob Gregory, *Architecture Patterns with Python*, cap. 4 (camada de serviço), cap. 13 (injeção de dependências, raiz de composição) e prefácio — https://www.cosmicpython.com/book/chapter_04_service_layer.html — https://www.cosmicpython.com/book/chapter_13_dependency_injection.html — https://www.cosmicpython.com/book/preface.html — embasa: camada de serviço como orquestração e definição de casos de uso, risco de modelo anêmico, introdução da camada quando a orquestração vaza para controladores, raiz de composição, testes com dublês em memória.
 
 **Artigos/papers**
+
 - Gary Bernhardt, *Boundaries* (palestra, SCNA 2012), página oficial — https://www.destroyallsoftware.com/talks/boundaries — embasa: valores simples como fronteira entre componentes, testes isolados, ponte para a ideia de núcleo funcional com casca imperativa. A página descreve a palestra; os detalhes do padrão de núcleo funcional vieram de resumos secundários (não confirmados no primário).
 
 **Blogs**
+
 - Robert C. Martin, *The Clean Architecture* (2012) — https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html — embasa: regra de dependência, os quatro anéis, dados nas fronteiras, inversão de dependência no cruzamento de fronteira, lista de estilos relacionados (hexagonal, onion, screaming, DCI, BCE).
 - Robert C. Martin, *Screaming Architecture* (2011) — https://blog.cleancoder.com/uncle-bob/2011/09/30/Screaming-Architecture.html — embasa: estrutura que revela o propósito do sistema, frameworks como ferramentas, adiar decisões de framework e banco, teste de casos de uso sem infraestrutura.
 - Jeffrey Palermo, *The Onion Architecture: part 1* (2008) — https://jeffreypalermo.com/2008/07/the-onion-architecture-part-1/ — embasa: acoplamento só para o centro, modelo de domínio no centro, infraestrutura nas bordas, diferença para o estilo em camadas tradicional.
@@ -241,4 +246,5 @@ procedimento emitirFatura(idPedido):
 - Autor marcolenzo (perfil na plataforma), *The Clean Architecture Trap* (dev.to) — https://dev.to/marcolenzo/the-clean-architecture-trap-241k — embasa: crítica de produção (camadas vazias, excesso de classes e mapeamentos em CRUD, estrutura completa em serviços pequenos), recomendação de começar simples e justificar cada camada. É opinião de praticante, não medição.
 
 **Sites/guias de referência**
+
 - Destroy All Software, *Functional Core, Imperative Shell* (página do episódio) — https://www.destroyallsoftware.com/screencasts/catalog/functional-core-imperative-shell — embasa apenas o nome e a existência do padrão; o corpo do texto não foi acessível, então a descrição do padrão neste tópico se apoia na página da palestra *Boundaries* e em resumos secundários.

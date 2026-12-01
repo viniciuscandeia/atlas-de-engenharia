@@ -28,6 +28,7 @@ Uma quarta dimensão, a **consistência** (atômica ou eventual), interage com a
 > Síncrono e assíncrono descrevem **espera**, não o protocolo. Uma chamada sobre um protocolo de requisição e resposta pode ser assíncrona (aceita agora, resultado depois por retorno de chamada ou consulta); um canal de mensagens pode ser usado de forma quase síncrona (o remetente bloqueia até a resposta). Avalie sempre se o chamador fica bloqueado e se a disponibilidade do receptor condiciona o sucesso do chamador.
 
 **Formas de colaboração.**
+
 - **Requisição-resposta:** o remetente precisa de um resultado para continuar. Pode ser síncrona ou assíncrona (requisição, depois resposta em canal separado, com identificador de correlação).
 - **Mensagem unidirecional:** o remetente não espera resposta (notificação ou comando sem retorno). Reduz espera, mas o remetente passa a ignorar se a ação ocorreu.
 - **Publicação-assinatura:** a mensagem vai a zero ou mais destinatários que o remetente não conhece; cada assinante recebe sua própria cópia. É a forma natural de propagar fatos ocorridos. Topologias e tipos de evento: [14 — orientada a eventos](./14-arquitetura-orientada-a-eventos/INDICE.md).
@@ -51,6 +52,7 @@ Esse é o teto ideal; na prática a latência de cauda e a lentidão pioram o qu
 **Coordenação por coreografia.** Não há coordenador. Cada participante reage a **eventos** publicados por outros, executa sua parte e publica novos eventos. O fluxo é uma **propriedade emergente** da soma das reações; nenhum artefato único o descreve. Cada participante conhece os eventos que consome e produz.
 
 **Dois equívocos recorrentes.**
+
 - *Orquestração não implica coordenador central de toda a organização.* Pode ser **local**: um serviço usa uma máquina de estados interna para gerir o seu processo (por exemplo, o ciclo de vida de um pedido), enquanto fala com os demais por mensagens. O que se evita é um coordenador **compartilhado** que dirige serviços de domínios distintos.
 - *Coreografia não implica baixo acoplamento.* Quando um participante reage a um evento que só existe para ele (comando disfarçado), ou quando cada nova regra de negócio obriga a alterar vários consumidores, o acoplamento é alto, só que implícito.
 
@@ -64,6 +66,7 @@ Esse é o teto ideal; na prática a latência de cauda e a lentidão pioram o qu
 | Coreografia com estado carregado na mensagem | Dentro da própria mensagem, acrescentado a cada passo | Sem armazenamento central; mensagens maiores e acoplamento de formato entre participantes |
 
 **Quem responde pelos erros.**
+
 - *Orquestração:* o orquestrador. Novas tentativas, esperas, compensações e a decisão de falhar o fluxo ficam em um lugar, com o histórico de passos concluídos. Custo: precisa ser construído e operado com esse nível de responsabilidade.
 - *Coreografia:* cada participante trata o que lhe diz respeito e precisa saber a quem avisar. Erros que exigem desfazer passos anteriores obrigam a novos eventos de volta e a mais caminhos de comunicação entre serviços; sem identificador de correlação e rastreamento, o diagnóstico é difícil. Padrões de compensação: [sistemas-distribuidos-e-consistencia](../sistemas-distribuidos-e-consistencia/).
 
@@ -147,6 +150,7 @@ Regra prática: **atomicidade e coreografia são tensões opostas**; quanto mais
 ## Checklist
 
 **Ao planejar**
+
 - [ ] O fluxo de negócio está desenhado de ponta a ponta, com participantes, passos, resultados esperados e o que acontece em cada falha?
 - [ ] Para cada interação: o chamador precisa bloquear? Quem fica indisponível se o receptor cair?
 - [ ] Disponibilidade e latência do caminho síncrono crítico foram calculadas (produto e soma, com a cauda)?
@@ -159,6 +163,7 @@ Regra prática: **atomicidade e coreografia são tensões opostas**; quanto mais
 - [ ] A consistência exigida em cada passo (atômica ou eventual) é compatível com a comunicação e a coordenação escolhidas?
 
 **Ao revisar**
+
 - [ ] Existe cadeia síncrona com mais de 2 ou 3 elos no caminho de uma requisição do usuário?
 - [ ] Algum evento é, na prática, um comando para um consumidor específico?
 - [ ] O orquestrador contém regra de negócio dos participantes, validações de invariantes alheios ou acesso a dados alheios?
@@ -248,6 +253,7 @@ Leitura comparativa do exemplo 3: pagamento depende de quem emite `EstoqueReserv
 ## Referências
 
 **Livros**
+
 - Neal Ford, Mark Richards, Pramod Sadalage, Zhamak Dehghani, *Software Architecture: The Hard Parts*, caps. 11 (gerenciamento de fluxos de trabalho distribuídos) e 12 (sagas transacionais) — https://www.oreilly.com/library/view/software-architecture-the/9781492086888/ — embasa: escolha de orquestração × coreografia como trade-off e não regra, controlador de entrada, combinação das dimensões comunicação, consistência e coordenação (não aberto: citado por conhecimento consolidado; confirmado pelos resumos abertos em software-architecture-guild.com e ben-morris.com, listados abaixo)
 - Sam Newman, *Building Microservices*, 2ª ed., cap. 4 (estilos de comunicação) e cap. 6 (fluxo de trabalho) — https://samnewman.io/books/building_microservices_2nd_edition/ — embasa: síncrono × assíncrono, requisição-resposta × colaboração orientada a eventos (aberta apenas a página do autor com sumário e descrição; conteúdo dos capítulos não aberto: citado por conhecimento consolidado)
 - Gregor Hohpe, Bobby Woolf, *Enterprise Integration Patterns* — https://www.enterpriseintegrationpatterns.com/patterns/messaging/Messaging.html — embasa: invocação remota síncrona exige disponibilidade simultânea; mensageria como alternativa assíncrona
@@ -255,15 +261,18 @@ Leitura comparativa do exemplo 3: pagamento depende de quem emite `EstoqueReserv
 - Gregor Hohpe, Bobby Woolf, *Enterprise Integration Patterns* — https://www.enterpriseintegrationpatterns.com/patterns/messaging/PublishSubscribeChannel.html — embasa: publicação-assinatura, cópia por assinante e visibilidade por escuta
 
 **Artigos/papers**
+
 - (nenhum aberto)
 
 **Blogs**
+
 - Bernd Ruecker, *Why service collaboration needs choreography AND orchestration* (cópia reproduzida; original em blog do autor não acessível) — https://cnblogs.com/rongfengliang/p/10351171.html — embasa: coreografia entre serviços e orquestração dentro do serviço, tradução de evento em comando, estado do fluxo de longa duração dentro do serviço dono, problemas de cadeias de eventos
 - Martin Fowler, *What do you mean by "Event-Driven"?* — https://martinfowler.com/articles/201701-event-driven.html — embasa: notificação de evento, perda de visibilidade do fluxo, comando disfarçado de evento
 - Bernd Ruecker (Camunda), *Developers should become choreographers* — https://camunda.com/blog/2019/09/developers-should-become-choreographers/ — embasa: arquitetura "pinball", latência e disponibilidade que pioram sem coordenação deliberada
 - Ben Morris, *Orchestration vs choreography for microservice workflows* — https://www.ben-morris.com/orchestration-vs-choreography-for-microservice-workflows/ — embasa: risco do orquestrador deus, visibilidade e erro em cada estilo, orquestrar dentro do contexto e coreografar entre sistemas
 
 **Sites/guias de referência**
+
 - Chris Richardson, microservices.io, padrão *Messaging* — https://microservices.io/patterns/communication-style/messaging.html — embasa: forças do acoplamento síncrono em tempo de execução, estilos de interação por mensagem, benefícios e custos
 - Chris Richardson, microservices.io, padrão *Saga* — https://microservices.io/patterns/data/saga.html — embasa: definição de coordenação por coreografia e por orquestração
 - Bernd Ruecker, palestra *Moving from request/reply to event-driven* (InfoQ) — https://www.infoq.com/presentations/moving-request-reply — embasa: acoplamento temporal, disponibilidade e latência de cadeias síncronas, responsabilidade por falha, comando × evento por intenção

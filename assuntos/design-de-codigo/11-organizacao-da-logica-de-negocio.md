@@ -79,6 +79,7 @@ Os quatro padrões de referência (Fowler, catálogo de padrões de aplicações
 | ...é uma regra com valor de integridade em nível de dado (unicidade, chave estrangeira) | Banco, além da verificação amigável na aplicação | Última linha de defesa contra concorrência |
 
 **Uma regra pertence ao objeto, ao serviço de domínio ou ao caso de uso?** Pergunte, em ordem:
+
 1. A regra só precisa dos dados de um objeto? **Objeto.**
 2. Ela precisa de vários objetos de domínio, não tem dono natural, é conceito do negócio e não tem estado próprio? **Serviço de domínio.**
 3. Ela é uma decisão de negócio ou um passo do fluxo (carregar, persistir, transacionar, notificar)? Se é decisão, volte à 1 ou 2; se é passo de fluxo, **caso de uso**.
@@ -94,6 +95,7 @@ Os quatro padrões de referência (Fowler, catálogo de padrões de aplicações
 | Domínio é anêmico por escolha | A "camada de serviço" é, na prática, o próprio roteiro de transação: assuma isso e organize por caso de uso | Evite fingir que há modelo por trás |
 
 **Sinais de que roteiros de transação cresceram além do sustentável** (qualquer combinação justifica reavaliar):
+
 - Regra nova obriga a editar vários roteiros, ou a mesma regra existe com pequenas variações em mais de um.
 - Roteiros chamam outros roteiros para reaproveitar lógica.
 - Uma mudança numa regra tem efeito colateral em outra operação.
@@ -133,6 +135,7 @@ Para o cotidiano da refatoração e dos testes de caracterização, ver [23-refa
 ## Checklist
 
 **Ao planejar**
+
 - [ ] A complexidade da lógica foi avaliada (quantidade de regras, variedade por tipo/contexto, frequência de mudança) e o padrão escolhido por ela, não pelo tamanho do esquema de dados?
 - [ ] Está registrado por que se escolheu o padrão e qual sinal obrigaria a revisão?
 - [ ] A equipe tem prática com o padrão escolhido, ou há plano de capacitação (modelo de domínio exige prática)?
@@ -143,6 +146,7 @@ Para o cotidiano da refatoração e dos testes de caracterização, ver [23-refa
 - [ ] As áreas centrais do domínio receberão o modelo rico e as periféricas, abordagem simples?
 
 **Ao revisar**
+
 - [ ] Controladores só adaptam entrada e saída e chamam uma operação? Não contêm `se` de negócio?
 - [ ] Consultas de leitura não tomam decisões de negócio que o domínio também toma?
 - [ ] Cada invariante vale por construção (no objeto), ou depende de que cada chamador "lembre" de aplicá-la?
@@ -253,15 +257,18 @@ teste "pedido enviado não pode ser cancelado":
 ## Referências
 
 **Livros**
+
 - Martin Fowler, *Patterns of Enterprise Application Architecture*, cap. 9 (Domain Logic Patterns: Transaction Script, Domain Model, Table Module) e Service Layer — https://www.informit.com/articles/article.aspx?p=1398617 e https://www.informit.com/articles/article.aspx?p=1398617&seqNum=2 e https://www.informit.com/articles/article.aspx?p=1398617&seqNum=3 (trechos oficiais da editora, reproduzidos do livro) — embasa: definição de roteiro de transação, modelo de domínio simples × rico, critério pela complexidade da lógica, custo e dificuldade de migrar, aprendizado da equipe, módulo de tabela com conjuntos de registros e relação com modelo de domínio e registro ativo. Complementam as páginas do catálogo: https://martinfowler.com/eaaCatalog/transactionScript.html, https://martinfowler.com/eaaCatalog/domainModel.html, https://martinfowler.com/eaaCatalog/tableModule.html e https://martinfowler.com/eaaCatalog/serviceLayer.html — embasa: definições dos quatro padrões e papel da camada de serviço (operações, coordenação, controle de transação). (Capítulo completo não aberto; passagens que dependem do texto integral estão confirmadas pelos trechos e páginas acima.)
 - Harry Percival e Bob Gregory, *Architecture Patterns with Python* (livro gratuito online), cap. 1 (Domain Modeling), cap. 4 (Service Layer) e prefácio — https://www.cosmicpython.com/book/chapter_04_service_layer.html, https://www.cosmicpython.com/book/chapter_01_domain_model.html, https://www.cosmicpython.com/book/preface.html — embasa: separação entre orquestração e regra de negócio, o que fica em ponto de entrada, camada de serviço e domínio, diferença entre serviço de aplicação e serviço de domínio, riscos de serviço gordo levar a domínio anêmico, momento de introduzir a camada de serviço, e a justificativa da modelagem de domínio pela complexidade.
 - Vlad Khononov, *Learning Domain-Driven Design*, cap. 5 e 6 (roteiro de transação, registro ativo e modelo de domínio) — https://www.web-developpeur.com/en/library/learning-domain-driven-design/ (resenha técnica; o capítulo em si não foi aberto: citado por conhecimento consolidado quanto às subseções "quando usar" de cada padrão) — embasa: papel de roteiro de transação e registro ativo para lógica simples, modelo de domínio para regras entrelaçadas, risco de "agregados em todo lugar" e de regra duplicada entre aplicação e banco. A heurística simples/dados complexos/lógica complexa vem do artigo abaixo.
 - Eric Evans, *Domain-Driven Design: Tackling Complexity in the Heart of Software*, partes sobre arquitetura em camadas (camada de aplicação fina) e modelo de domínio (não aberto: citado por conhecimento consolidado) — embasa: camada de aplicação fina que delega a objetos de domínio com as regras; a mesma posição é confirmada pela página de Fowler sobre o modelo anêmico e pelo livro gratuito acima.
 
 **Artigos/papers**
+
 - Nenhum artigo acadêmico foi aberto para este tópico. O texto "Framework Design Guidelines: Domain Logic Patterns" (InformIT, 2009) é excerto do livro de Fowler e está listado em Livros.
 
 **Blogs**
+
 - Martin Fowler, "Anemic Domain Model" — https://martinfowler.com/bliki/AnemicDomainModel.html — embasa: definição de modelo anêmico, por que é antipadrão (custo do modelo sem benefício), relação com roteiro de transação, camada de serviço fina sobre domínio rico, regra de que a lógica no domínio não autoriza misturar persistência/apresentação.
 - Martin Fowler, "Presentation Domain Data Layering" — https://martinfowler.com/bliki/PresentationDomainDataLayering.html — embasa: separação de apresentação, domínio e dados; redução do escopo de atenção, substituibilidade (várias apresentações sobre o mesmo domínio) e testabilidade.
 - Jimmy Bogard, "Persistence model and domain anemia" — https://lostechies.com/jimmybogard/2009/12/03/persistence-model-and-domain-anemia — embasa: modelo de persistência como anemia deliberada, quando é aceitável (sistemas de formulário e registros, equipe sem prática, sem acesso a especialista, prazo apertado) e traços que distinguem os dois.
@@ -270,4 +277,5 @@ teste "pedido enviado não pode ser cancelado":
 - Endpoint, "Implementing business logic (DDD) — part 2" — https://www.endpointdev.com/blog/2026/04/implementing-business-logic-ddd-part-2/ — embasa: escolha por complexidade da lógica (simples: roteiro; dados complexos: registro ativo; lógica complexa: modelo de domínio), riscos do registro ativo e a ideia de "não usar padrão mais pesado do que a lógica exige".
 
 **Sites/guias de referência**
+
 - Catálogo de padrões de aplicações corporativas (Fowler): https://martinfowler.com/eaaCatalog/transactionScript.html, https://martinfowler.com/eaaCatalog/domainModel.html, https://martinfowler.com/eaaCatalog/tableModule.html, https://martinfowler.com/eaaCatalog/serviceLayer.html — embasa: definições canônicas dos quatro padrões.

@@ -10,6 +10,7 @@ relacionados: [design-de-codigo/04-abstracao-duplicacao-e-simplicidade, design-d
 ## Conceitos
 
 **Dois eixos de extensão.** Imagine uma tabela: linhas = *casos* (variantes de um tipo de dado), colunas = *operações* sobre o tipo.
+
 - No estilo funcional, o tipo é declarado por seus casos (soma) e as operações são funções externas que casam sobre eles. Acrescentar **operação** é fácil (nova função, sem tocar nada); acrescentar **caso** é difícil (todas as funções existentes precisam ser revistas).
 - No estilo orientado a objetos, o tipo é uma interface com operações e cada caso é uma classe que as implementa. Acrescentar **caso** é fácil (nova classe); acrescentar **operação** é difícil (toda classe existente precisa implementá-la).
 Esse é o **problema da expressão**: acrescentar casos e operações sem alterar código existente, sem recompilar o que já existe e sem perder segurança de tipos. Nenhum dos dois estilos o resolve por padrão; há soluções (visitantes generalizados, tipos abertos, classes de tipos) com custo em complexidade.
@@ -19,16 +20,19 @@ Esse é o **problema da expressão**: acrescentar casos e operações sem altera
 **Estilo híbrido (a prática dominante).** Orientação a objetos nas bordas e na composição de módulos; funcional no cálculo. Em concreto: valores imutáveis e funções puras no núcleo ([05](./05-nucleo-funcional-e-casca-imperativa.md)); objetos com identidade e ciclo de vida onde há estado a proteger (entidades, agregados em [13](../13-agregados.md)); objetos de valor imutáveis ([12](../12-entidades-e-objetos-de-valor.md)); transformações de coleção e composição para o fluxo de dados ([03](./03-funcoes-de-ordem-superior-composicao-e-colecoes.md)). As ideias funcionais não pertencem a linguagens específicas; aplicam-se em linguagens correntes.
 
 **Dois critérios práticos de escolha.**
+
 1. *O que cresce mais rápido neste ponto do sistema: variantes ou operações?* Variantes → polimorfismo por método (estratégia, comando). Operações → soma e funções (compiladores, regras fiscais, relatórios, validações).
 2. *Há estado com ciclo de vida e invariantes a proteger?* Sim → objeto encapsulado. Não, é transformação de dados → funções puras.
 
 **Benefícios que sustentam a adoção.**
+
 - *Teste*: núcleo puro testado com valores ([05](./05-nucleo-funcional-e-casca-imperativa.md)).
 - *Raciocínio*: assinatura revela entradas e saídas; imutabilidade garante que o valor é o que foi recebido ([01](./01-funcoes-puras-e-efeitos.md), [02](./02-imutabilidade-e-estruturas-persistentes.md)).
 - *Concorrência*: dados imutáveis e funções puras eliminam corridas de dados na origem; sincronização para o que sobra está em [concorrência e estado](../../concorrencia-e-estado/).
 - *Modularidade*: funções de ordem superior e composição como cola ([03](./03-funcoes-de-ordem-superior-composicao-e-colecoes.md)).
 
 **Armadilhas conhecidas.**
+
 - *Abstração excessiva*: contêineres gerais, transformadores empilhados, combinadores e estilo sem pontos para o que um laço de três linhas resolveria. O custo de aprendizado recai sobre toda a equipe.
 - *Desempenho*: custo constante de estruturas persistentes, alocação de muitos objetos pequenos, cadeias que percorrem a coleção várias vezes, recursão profunda sem otimização, dobras que copiam o acumulador. Medir antes de abandonar o estilo.
 - *Legibilidade para a equipe*: cadeias longas sem nomes, lambdas anônimas grandes, composição densa. A medida é o novo contribuidor entender sem ajuda.
@@ -73,12 +77,14 @@ Esse é o **problema da expressão**: acrescentar casos e operações sem altera
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Identifiquei por módulo o que cresce: variantes ou operações.
 - [ ] Separei entidades com ciclo de vida (mutáveis encapsuladas) de valores e cálculos (imutáveis e puros).
 - [ ] Defini o degrau de adoção e as abstrações permitidas.
 - [ ] Previ medição de desempenho antes de qualquer otimização.
 
 **Ao revisar**
+
 - [ ] A fronteira entre mutável e imutável é visível no módulo.
 - [ ] Nenhuma abstração geral entrou sem caso concreto.
 - [ ] Cadeias e lambdas respeitam o limite de legibilidade combinado.
@@ -134,17 +140,21 @@ classe Conta:                                       // identidade, ciclo de vida
 ## Referências
 
 **Livros**
+
 - Eric Normand, *Grokking Simplicity* (página oficial da editora) — https://www.manning.com/books/grokking-simplicity — embasa: ideias funcionais aplicáveis a linguagens correntes; distinguir ação de cálculo como habilidade central; manter a complexidade perto do mínimo inerente.
 - Chris Okasaki, *Purely Functional Data Structures* — tese que originou o livro — https://www.cs.cmu.edu/~rwh/students/okasaki.pdf — embasa: custo e viabilidade de estruturas funcionais; lacuna de estruturas eficientes como obstáculo à adoção; limites inferiores teóricos em alguns problemas. Leitura por extração local de texto do PDF.
 
 **Artigos/papers**
+
 - Philip Wadler, *The Expression Problem* — https://homepages.inf.ed.ac.uk/wadler/papers/expression/expression.txt — embasa: tabela casos × operações; fácil acrescentar operação no estilo funcional e caso no orientado a objetos; requisitos de uma solução (extensão sem alterar código, sem recompilar, sem perder segurança de tipos).
 - John Hughes, *Why Functional Programming Matters* — https://www.cs.kent.ac.uk/people/staff/dat/miranda/whyfp90.pdf — embasa: a vantagem real do estilo é modularidade, não a "falta" de recursos; argumento por benefícios positivos. Leitura por extração local de texto do PDF.
 - Ben Moseley, Peter Marks, *Out of the Tar Pit* — https://curtclifton.net/papers/MoseleyMarks06a.pdf — embasa: estado e controle como fontes de complexidade; limites do teste; simplicidade como investimento. Leitura por extração local de texto do PDF.
 
 **Blogs**
+
 - Gary Bernhardt, *Boundaries* (legendas oficiais) — https://www.destroyallsoftware.com/captions/talks/boundaries.vtt — embasa: estilo híbrido: núcleo funcional, casca com estado e dependências.
 
 **Sites/guias de referência**
+
 - *Mostly Adequate Guide to Functional Programming*, cap. 5 — https://mostly-adequate.gitbook.io/mostly-adequate-guide/ch05 — embasa: estilo sem pontos como faca de dois gumes; subordinar o estilo à legibilidade.
 - Scott Wlaschin, *Is your programming language unreasonable?* — https://fsharpforfunandprofit.com/posts/is-your-language-unreasonable/ — embasa: "raciocinável" como critério; imutabilidade por padrão; ressalva do autor de que o artigo não trata de custo de desempenho e de que o paradigma não é melhor em tudo.

@@ -22,6 +22,7 @@ Relação: o DIP diz que a dependência deve apontar para uma abstração; a DI 
 **Problema que resolve.** Sem DI, uma classe instancia ou localiza suas dependências e fica presa a implementações concretas, a configuração específica de ambiente e a efeitos externos. Isso impede substituição (testes, variações de implantação, decoradores), esconde dependências e espalha decisões de montagem pela base. A DI separa **uso** de **configuração/montagem**: a classe declara o que precisa; outro lugar decide qual implementação entregar. Esta separação é o ganho central; a escolha entre as técnicas é secundária.
 
 **Formas de injeção**
+
 - **Por construtor**: dependências obrigatórias chegam ao criar o objeto. O objeto nasce válido, os campos podem ser imutáveis, as dependências ficam visíveis na assinatura.
 - **Por método**: a dependência chega como argumento da operação. Serve quando o colaborador varia a cada chamada ou é, na prática, dado de contexto da operação.
 - **Por propriedade (setter)**: a dependência é atribuída depois da construção. Serve a dependência **opcional** com padrão local seguro; cria acoplamento temporal (objeto utilizável antes de configurado).
@@ -32,10 +33,12 @@ Relação: o DIP diz que a dependência deve apontar para uma abstração; a DI 
 **DI pura × contêiner.** *DI pura* é montar o grafo à mão no código, usando os princípios e padrões de DI sem biblioteca de contêiner. *Contêiner* é uma biblioteca que resolve o grafo a partir de registros (explícitos ou por convenção) e gere ciclos de vida.
 
 **Dependência volátil × estável.**
+
 - *Volátil*: exige configurar ambiente de execução (processo externo, arquivo, rede, banco), tem comportamento não determinístico (hora, aleatoriedade), ou ainda está em desenvolvimento/pode ser substituída. Deve ser injetada atrás de abstração.
 - *Estável*: determinística, já existente, sem expectativa de mudança incompatível (por exemplo, funções puras de biblioteca padrão, tipos de valor, estruturas de dados). Pode ser usada diretamente; injetar é cerimônia sem retorno. A estabilidade é por exclusão: o que não é volátil é estável. Um tipo que depende de uma dependência volátil torna-se volátil também.
 
 **Ciclos de vida (lifestyles).**
+
 - *Único (singleton)*: uma instância para todo o processo; deve ser segura para uso concorrente.
 - *Por escopo (por requisição/unidade de trabalho)*: uma instância por escopo lógico, compartilhada dentro dele.
 - *Transitório*: nova instância para cada consumidor; nunca compartilhada.
@@ -50,6 +53,7 @@ Relação: o DIP diz que a dependência deve apontar para uma abstração; a DI 
 ## Regras
 
 ### Formas de injeção
+
 1. **DEVE** usar injeção por construtor como forma padrão para dependências obrigatórias. Porque: o objeto nasce válido, campos podem ser imutáveis e as dependências ficam visíveis na assinatura, o que dá feedback em tempo de compilação a consumidores e mantenedores.
 2. **DEVE** limitar o construtor a verificar argumentos (rejeitar nulo) e guardá-los em campos; **sem lógica, sem E/S, sem criar objetos colaboradores**. Porque: o construtor que faz trabalho real impede criar o objeto em teste e torna a montagem custosa e imprevisível.
 3. **DEVERIA** usar injeção por método quando a dependência (ou o dado de contexto) varia a cada chamada ou pertence à operação, não ao ciclo de vida do objeto. Porque: evita campo que muda de significado entre chamadas e evita manter estado por chamada.
@@ -58,6 +62,7 @@ Relação: o DIP diz que a dependência deve apontar para uma abstração; a DI 
 6. **EVITAR** construtor sobrecarregado com implementação padrão concreta de outro módulo ("injeção bastarda"). Porque: prende o consumidor ao módulo do padrão, impede que o montador conheça todas as dependências e esconde decisões de composição.
 
 ### Raiz de composição
+
 7. **DEVE** montar o grafo de objetos em um único lugar, o mais próximo possível do ponto de entrada do processo. Porque: compor cedo limita opções futuras; o código de aplicação só deve depender de injeção, nunca compor.
 8. **DEVE** manter a referência ao contêiner (se houver) **apenas** na raiz de composição. Porque: módulo que conhece o contêiner vira localizador de serviços e acopla-se a ele.
 9. **DEVE** dar raiz de composição só a aplicações; bibliotecas e frameworks **NÃO DEVEM** ter raiz, nem registrar seus próprios tipos em contêiner do consumidor. Porque: o consumidor precisa poder escolher implementações e decoradores; auto-registro acopla módulos entre si e ao contêiner.
@@ -67,17 +72,20 @@ Relação: o DIP diz que a dependência deve apontar para uma abstração; a DI 
 13. **EVITAR** compor cedo para economizar recursos; usar construção preguiçosa (decorador ou proxy de carga tardia) para dependências caras e raramente usadas, ainda dentro da raiz. Porque: o custo de composição raramente importa e a inicialização preguiçosa preserva a montagem centralizada.
 
 ### Contêiner × injeção manual
+
 14. **DEVERIA** começar por DI pura e adotar contêiner quando o uso for sofisticado, baseado em **convenções** (registro automático por varredura). Porque: DI pura é simples, totalmente tipada e dá erro em compilação; contêiner traz manutenção baixa em bases grandes, ao custo de curva de aprendizado e erros em runtime.
 15. **EVITAR** registro explícito tipo a tipo num contêiner. Porque: é mais verboso que DI pura, exige conhecer a API do contêiner, e perde a verificação em compilação, sem a vantagem das convenções.
 16. **DEVERIA** executar a verificação do grafo (resolver todos os raízes e checar ciclos de vida) em teste ou na partida quando houver contêiner. Porque: misconfiguração só aparece em runtime e deve falhar cedo.
 
 ### Ciclos de vida
+
 17. **DEVE** garantir que um componente nunca retenha dependência de vida mais curta que a sua (única → por escopo/transitório não seguro; por escopo → transitório compartilhado). Porque: gera dependência cativa, com estado compartilhado indevido, erros de concorrência e vazamento de recursos.
 18. **DEVERIA** reduzir o ciclo de vida do consumidor, ampliar o da dependência (se for segura para concorrência) ou injetar uma fábrica quando houver incompatibilidade. Porque: são as três saídas legítimas; esconder o problema com exceção de configuração não resolve.
 19. **DEVERIA** preferir poucos ciclos de vida (único e transitório) e projetar componentes não descartáveis quando possível. Porque: reduz a superfície de erros de descarte e de escopo.
 20. **DEVE** tornar seguro para concorrência todo componente registrado com vida única. Porque: ele será usado por múltiplas threads/requisições simultâneas.
 
 ### Antipadrões e sinais de projeto
+
 21. **EVITAR** localizador de serviços (consulta a um repositório global ou injetado de "tudo", pedindo `resolver(Tipo)` no corpo dos métodos). Porque: esconde as dependências, falha em runtime (não em compilação), torna impossível saber se uma mudança quebra código existente e exige reiniciar estado estático entre testes.
 22. **EVITAR** contexto ambiente (acessor estático global para relógio, usuário atual, registro de logs). Porque: é dependência oculta com estado global, acoplamento temporal e testes que interferem entre si; **injete** o relógio, o provedor de usuário etc. Exceção estreita: preocupação transversal genuína onde injetar polui tudo, com padrão seguro e sem estado mutável compartilhado.
 23. **EVITAR** o "controle obsessivo" (control freak): criar dependências voláteis com `novo`, chamar fábricas estáticas ou ter construtor alternativo que cria padrão concreto, dentro do consumidor. Porque: a classe retém o controle da escolha e fica impossível substituir.
@@ -87,6 +95,7 @@ Relação: o DIP diz que a dependência deve apontar para uma abstração; a DI 
 27. **DEVERIA**, em lógica de decisão pura, preferir receber dados e devolver decisões em vez de injetar dependências impuras. Porque: separa decisão de efeito, simplifica testes (valores em vez de dublês) e deixa visível onde ocorrem efeitos.
 
 ### Testes e configuração
+
 28. **DEVERIA** deixar as costuras de substituição para testes serem as mesmas da produção (os parâmetros do construtor), sem construtor ou propriedade criados só para teste. Porque: construtor "para teste" é design degradado e deixa a produção sem cobertura da composição real.
 29. **DEVERIA** preferir montagem em código como base e, se for preciso, camada opcional de configuração externa por cima. Porque: código é mais claro, refatorável e verificável pelo compilador; arquivos por componente proliferam e saem de sincronia.
 30. **DEVE** separar configuração (escolha das implementações) de uso (lógica de negócio). Porque: é o princípio mais importante da técnica; permite implantações diferentes sem tocar nas classes.
@@ -116,6 +125,7 @@ Relação: o DIP diz que a dependência deve apontar para uma abstração; a DI 
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Identificadas as dependências voláteis (E/S, hora, aleatoriedade, serviços externos, módulos ainda inexistentes) e estáveis.
 - [ ] Cada dependência volátil tem abstração pertencente ao consumidor ([SOLID](./06-principios-solid/INDICE.md)).
 - [ ] Definido o ponto de entrada de cada processo e, nele, a raiz de composição.
@@ -125,6 +135,7 @@ Relação: o DIP diz que a dependência deve apontar para uma abstração; a DI 
 - [ ] Decidido como lidar com dados de runtime (argumento de método ou fábrica).
 
 **Ao revisar**
+
 - [ ] Nenhuma classe fora da raiz de composição usa `novo` para criar dependência volátil.
 - [ ] Nenhuma classe fora da raiz referencia o contêiner nem recebe localizador.
 - [ ] Construtores só guardam e validam argumentos; sem E/S ou lógica.
@@ -246,13 +257,16 @@ confirmarPedido(id, meio) {
 ## Referências
 
 **Livros**
+
 - Mark Seemann e Steven van Deursen, *Dependency Injection Principles, Practices, and Patterns*, cap. 1 (o que injetar e o que não injetar: dependências estáveis e voláteis), cap. 5 (antipadrões: Control Freak, Service Locator, Ambient Context, Constrained Construction), cap. 6 (refatorações de DI, sobre-injeção), cap. 8 (ciclos de vida, dependências cativas) — https://www.manning.com/books/dependency-injection-principles-practices-patterns e https://livebook.manning.com/book/dependency-injection-principles-practices-patterns — embasa: estrutura do tratamento (regras 21 a 26); as páginas abertas mostram apenas descrição e sumário (não aberto: citado por conhecimento consolidado, texto dos capítulos 1, 5, 6 e 8), e as regras foram confirmadas pelos posts do mesmo autor listados em Blogs.
 
 **Artigos/papers**
+
 - Martin Fowler, *Inversion of Control Containers and the Dependency Injection pattern* — https://martinfowler.com/articles/injection.html — embasa: IoC como termo genérico, formas de injeção (construtor, setter, interface), localizador × injeção, construtor como padrão, código × arquivos de configuração, separar configuração de uso.
 - Ralph E. Johnson e Brian Foote, *Designing Reusable Classes* — http://www.laputan.org/drc/drc.html — embasa: origem da noção de inversão de controle em frameworks (o framework chama o código da aplicação).
 
 **Blogs**
+
 - Mark Seemann, *Composition Root* — https://blog.ploeh.dk/2011/07/28/CompositionRoot/ — embasa: definição, localização, uma por aplicação, contêiner só na raiz, bibliotecas sem raiz, armadilhas.
 - Mark Seemann, *Service Locator is an Anti-Pattern* — https://blog.ploeh.dk/2010/02/03/ServiceLocatorisanAnti-Pattern/ — embasa: dependências ocultas, erros em runtime, impacto em consumidores e mantenedores.
 - Mark Seemann, *Pure DI* — https://blog.ploeh.dk/2014/06/10/pure-di/ — embasa: definição de DI pura e que contêiner é opcional; DI não é pureza funcional.
@@ -268,4 +282,5 @@ confirmarPedido(id, meio) {
 - dev.to (artigo comunitário), *Stable vs Volatile Dependencies* — https://dev.to/abdullahth/stable-vs-volatile-dependencies-2382 — embasa: critérios de dependência volátil (fora do processo, não determinística, em desenvolvimento) e propagação da volatilidade.
 
 **Sites/guias de referência**
+
 - Testing Blog (Miško Hevery), *Guide to Writing Testable Code* — https://testing.googleblog.com/2008/11/guide-to-writing-testable-code.html — embasa: apenas contexto (a página aberta trouxe somente título e comentários; as recomendações de pedir colaboradores em vez de procurá-los e evitar estado global vêm de conhecimento consolidado, confirmadas em Fowler e Seemann acima).

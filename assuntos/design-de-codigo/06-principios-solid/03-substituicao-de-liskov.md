@@ -28,6 +28,7 @@ relacionados: [design-de-codigo/05-fundamentos-de-orientacao-a-objetos, design-d
 A regra de Meyer é a mesma dos métodos: ao redefinir uma rotina, só se pode trocar a pré-condição por uma mais fraca e a pós-condição por uma mais forte. A técnica geral de contratos (pré, pós, invariantes) está em [07-contratos-invariantes-e-modelagem-com-tipos](../07-contratos-invariantes-e-modelagem-com-tipos.md); aqui interessa só o que a substituição exige.
 
 **Casos canônicos do artigo de Liskov e Wing.**
+
 - Uma pilha limitada é subtipo de uma coleção limitada ("bag"): o método de retirada da coleção é não determinístico (retira um elemento qualquer) e o da pilha, determinístico, é um dos comportamentos permitidos.
 - Um conjunto de inteiros que cresce e encolhe **não** é subtipo de um conjunto que só cresce: viola a restrição de histórico (a propriedade "só cresce" deixa de valer).
 - Um par imutável tem como subtipos o trio imutável e o trio semimutável cujo terceiro elemento pode ser substituído, porque a mutação é invisível por meio dos métodos do par. Um subtipo mutável de um supertipo imutável é possível se a mutação for invisível pelos métodos do supertipo.
@@ -70,11 +71,13 @@ A regra de Meyer é a mesma dos métodos: ao redefinir uma rotina, só se pode t
 ## Checklist
 
 **Ao planejar**
+
 - [ ] O contrato do supertipo (pré, pós, invariantes, exceções, histórico) está escrito?
 - [ ] O que o cliente do supertipo supõe, e o subtipo planejado preserva isso?
 - [ ] A herança é para substituir ou só para reaproveitar código?
 
 **Ao revisar**
+
 - [ ] Algum cliente verifica o tipo concreto ou captura exceção "não suportado"?
 - [ ] Alguma sobrescrita rejeita entrada que a base aceitava, devolve menos, ou esvazia a operação?
 - [ ] O subtipo altera o estado de modo que quebra uma propriedade que o supertipo garantia (invariante ou histórico)?
@@ -149,15 +152,18 @@ para cada implementacao em [ColecaoA, ColecaoB, ColecaoC]
 ## Referências
 
 **Livros**
+
 - Robert C. Martin, *Agile Software Development: Principles, Patterns, and Practices*, cap. 10 — (não aberto: citado por conhecimento consolidado; a mesma exposição está no artigo de 1996 abaixo, aberto) — embasa: exemplo do retângulo e do quadrado, projeto por contrato e conjunto persistente.
 - Bertrand Meyer, *Object-Oriented Software Construction*, 2ª ed., cap. 11 e cap. 16 — (não aberto: citado por conhecimento consolidado; a regra de redefinição é citada, página 256 da 1ª ed., no artigo de Martin abaixo, aberto) — embasa: pré-condição só mais fraca, pós-condição só mais forte.
 
 **Artigos/papers**
+
 - Barbara Liskov e Jeannette Wing, "A Behavioral Notion of Subtyping", ACM TOPLAS 16(6), 1994 — https://www.cs.cmu.edu/~wing/publications/LiskovWing94.pdf — embasa: requisito do subtipo, regras de assinatura, de métodos e de propriedades (invariante e restrição de histórico), exemplos de pilha e coleção, conjunto que cresce e encolhe, par e trio imutáveis.
 - Robert C. Martin, "The Liskov Substitution Principle" (C++ Report, 1996) — https://courses.cs.duke.edu/compsci307d/current/readings/lsp.pdf — embasa: citação da formulação de Liskov, retângulo e quadrado, "validade não é intrínseca", regra de Meyer, caso do conjunto persistente e a separação de hierarquias; a citação de Liskov, "Data Abstraction and Hierarchy" (1987/88), só é conhecida por esta fonte.
 - Kevlin Henney, "SOLID Deconstruction" (slides, ACCU 2012) — http://accu.org/conf-docs/PDFs_2012/Kevlin_SOLID_Deconstruction.pdf — embasa: o exemplo de lista de usados recentemente herdando de lista comum (pré e pós-condições de `adicionar`) como violação.
 
 **Blogs**
+
 - Robert C. Martin, "SOLID Relevance" (The Clean Code Blog, 2020) — https://blog.cleancoder.com/uncle-bob/2020/10/18/Solid-Relevance.html — embasa: princípio vale para subtipos e duck types, não só herança.
 - Dan North, "CUPID — the back story" — https://dannorth.net/blog/cupid-the-back-story/ — embasa: crítica de confusão entre subtipo e subclasse.
 - Entropy Wins, "Why every single argument of Dan North is wrong" — https://www.entropywins.wtf/blog/2017/02/17/why-every-single-argument-of-dan-north-is-wrong/ — embasa: réplica de que o princípio é sobre subtipagem e polimorfismo.

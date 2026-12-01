@@ -12,6 +12,7 @@ relacionados: [arquitetura-e-estilos/14-arquitetura-orientada-a-eventos, arquite
 **Inversão da fonte de verdade.** Em um sistema com estado como fonte, a linha ou o documento atual é o registro oficial e o histórico, se existir, é um subproduto. Em event sourcing a ordem se inverte: a fonte de verdade é a sequência ordenada e imutável de eventos de domínio; o estado atual é uma consequência calculada, que pode ser descartada e refeita a qualquer momento. Toda mudança de estado nasce de um evento; nenhuma mudança acontece por atribuição direta.
 
 **Evento de domínio.** Registro de um fato que já aconteceu no negócio. Propriedades que definem o evento:
+
 - Está no passado e é imutável: não se altera nem se desfaz; só um evento posterior pode anular ou corrigir o efeito de um anterior.
 - Descreve a **intenção de negócio**, não a mudança de dado: "dois assentos foram reservados para a participante X" carrega o porquê; "campo `assentos_livres` passou a 42" só carrega o resultado.
 - Carrega os parâmetros que descrevem o fato (quem, o quê, quanto, em que condição), nos termos da linguagem do domínio.
@@ -22,11 +23,13 @@ relacionados: [arquitetura-e-estilos/14-arquitetura-orientada-a-eventos, arquite
 **Reidratação.** O estado de uma instância é obtido por dobra: parte-se de um estado inicial e aplica-se cada evento, em ordem, a uma função que devolve o novo estado. Rebuild completo, estado em um instante passado e depuração por reprodução são a mesma operação com pontos de parada diferentes.
 
 **Separação entre decidir e aplicar.** O tratamento de um comando tem duas funções distintas, que podem ser puras:
+
 - `decide(comando, estado) -> lista de eventos`: aplica as regras de negócio. Pode devolver lista vazia (comando repetido e idempotente) ou sinalizar rejeição.
 - `evolve(estado, evento) -> estado`: apenas registra o efeito do fato. Não valida, não consulta, não tem efeito colateral, porque os eventos já aconteceram e precisam ser aplicados sem falhar, hoje e daqui a anos.
 - Completam o conjunto um `estado inicial` explícito e, quando existe, um `é terminal` (estado final, que permite descarregar da memória e arquivar o fluxo). Esse conjunto é o "decider".
 
 **Ciclo de um comando.**
+
 1. Carregar os eventos do fluxo (ou o último snapshot mais os eventos posteriores) e reidratar o estado; guardar a versão do fluxo lida.
 2. Chamar `decide` com o comando e o estado.
 3. Anexar os eventos produzidos ao fluxo, de forma condicional à versão lida (controle de concorrência: [02](./02-concorrencia-snapshots-e-fluxos-longos.md)).
@@ -80,6 +83,7 @@ relacionados: [arquitetura-e-estilos/14-arquitetura-orientada-a-eventos, arquite
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Cada fluxo corresponde a um limite de consistência com identificador estável.
 - [ ] Eventos têm nome no passado, em termos do negócio, validados com especialistas.
 - [ ] Cada evento responde "o que aconteceu e por quê", não "o que mudou no campo".
@@ -89,6 +93,7 @@ relacionados: [arquitetura-e-estilos/14-arquitetura-orientada-a-eventos, arquite
 - [ ] Há estimativa de tamanho de fluxo por instância e ciclo de vida (abertura e fechamento) definido.
 
 **Ao revisar**
+
 - [ ] `evolve` não valida, não consulta e não tem efeito colateral.
 - [ ] `decide` não lê relógio, armazenamento nem serviços; recebe tudo pelo comando ou estado.
 - [ ] Nenhuma decisão usa modelo de leitura como entrada.
@@ -165,16 +170,20 @@ CREATE TABLE eventos (
 ## Referências
 
 **Livros**
+
 - Dominic Betts, Julián Domínguez, Grigori Melnik, Fernando Simonazzi, Mani Subramanian (Microsoft patterns & practices), *Exploring CQRS and Event Sourcing*, Reference 3 "Introducing Event Sourcing" — https://learn.microsoft.com/en-us/previous-versions/msp-n-p/jj591559(v=pandp.10) — embasa: definição de evento (passado, imutável, intenção de negócio), fluxo por agregado, comparação com persistência por ORM, requisitos mínimos do armazém, persistir antes de publicar.
 - Betts et al., *Exploring CQRS and Event Sourcing*, Reference 4 "A CQRS and ES Deep Dive" — https://learn.microsoft.com/en-us/previous-versions/msp-n-p/jj591577(v=pandp.10) — embasa: eventos que capturam intenção, agregado que cria evento em vez de alterar estado, reidratação por reaplicação, comandos orientados a comportamento.
 
 **Artigos/papers**
+
 - Greg Young, *Events as a Storage Mechanism* (CQRS Documents; autoria atribuída pelo livro acima, a página aberta não traz autor) — https://cqrs.wordpress.com/documents/events-as-storage-mechanism/ — embasa: estado derivado por reaplicação, eventos como fatos no passado, armazenamento somente de anexação, partição por identificador de agregado.
 
 **Blogs**
+
 - Martin Fowler, *Event Sourcing* — https://martinfowler.com/eaaDev/EventSourcing.html — embasa: definição, log como registro do sistema, reversão por eventos de diferença, lógica de seleção no evento (nota minoritária), efeitos externos em replay.
 - Jérémie Chassaing, *Functional Event Sourcing Decider* — https://thinkbeforecoding.com/post/2021/12/17/functional-event-sourcing-decider — embasa: `decide`, `evolve`, estado inicial, `é terminal`, função pura, rejeição explícita, testabilidade.
 - Martin Kleppmann, *Stream processing, Event sourcing, Reactive, CEP… and making sense of it all* — https://martin.kleppmann.com/2015/01/29/stream-processing-event-sourcing-reactive-cep.html — embasa: eventos imutáveis como forma ideal de escrita, estado como agregação derivada do histórico.
 
 **Sites/guias de referência**
+
 - Microsoft Azure Architecture Center, *Event Sourcing pattern* — https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing — embasa: fluxo por entidade, reidratação, eventos de intenção em vez de estado, separação entre armazenamento e distribuição.

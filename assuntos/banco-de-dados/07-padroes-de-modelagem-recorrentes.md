@@ -14,6 +14,7 @@ Este tópico cobre estruturas que o modelo relacional não expressa de forma dir
 **Critério geral.** O modelo relacional representa fatos como linhas com colunas tipadas e vínculos por chave estrangeira. Hierarquia, herança, variação de atributos e tempo exigem uma convenção sobre esse modelo. Cada convenção troca algo: integridade declarativa, simplicidade de escrita, desempenho de leitura ou número de tabelas. A escolha correta depende do padrão de acesso, não da elegância do desenho. Preserve a integridade declarativa (chave estrangeira, `CHECK`, unicidade, exclusão) sempre que o custo for razoável, porque o banco aplica essas regras para todos os clientes e a aplicação não.
 
 **Hierarquias e árvores.** Quatro modelos clássicos:
+
 - *Lista de adjacência*: cada nó guarda a referência do pai (`parent_id`). Uma tabela, integridade referencial nativa, escrita trivial. Subárvore e ancestrais exigem consulta recursiva.
 - *Caminho materializado (enumeração de caminho)*: cada nó guarda a sequência de ancestrais (`/1/4/9/`). Subárvore e breadcrumb viram consulta por prefixo. Não há integridade referencial sobre o caminho e mover subárvore reescreve os caminhos dos descendentes.
 - *Conjuntos aninhados (nested sets)*: cada nó guarda `esq` e `dir`, intervalo que contém os intervalos dos descendentes. Subárvore é consulta de intervalo sem recursão. Inserir, mover e remover renumeram muitas linhas, e não há integridade referencial.
@@ -36,6 +37,7 @@ Comparativo (fácil/difícil):
 Consulta recursiva (`WITH RECURSIVE`, padrão SQL) torna a lista de adjacência utilizável: um termo não recursivo (âncora), `UNION ALL` e um termo recursivo que referencia o próprio resultado. Ela é avaliada de forma iterativa. A ordem de visita é indefinida, então ordenação em profundidade ou largura exige coluna calculada (caminho como array, ou profundidade). Ciclos em dados fazem a recursão não terminar; a defesa é acumular o caminho percorrido e parar quando o nó se repete (ou a cláusula `CYCLE` do padrão, quando existe).
 
 **Herança.** Banco relacional não tem herança de tipo. Três mapeamentos (de padrões de mapeamento objeto-relacional):
+
 - *Tabela única*: todos os campos de toda a hierarquia numa tabela, com coluna discriminadora. Zero junções. Muitas colunas anuláveis, constraints de obrigatoriedade por subtipo só via `CHECK` condicional, tabela larga.
 - *Tabela por classe*: uma tabela para a raiz com campos comuns e uma por subtipo, ligada pela mesma chave primária (que também é chave estrangeira para a raiz). Estrutura limpa, colunas não anuláveis, referências podem apontar para a raiz ou para o subtipo. Exige junção para ler uma entidade completa.
 - *Tabela por classe concreta*: uma tabela completa por subtipo concreto, sem tabela da raiz. Sem junção para ler um subtipo. Sem tabela comum, então referenciar "qualquer subtipo" por chave estrangeira não é possível e consulta sobre o supertipo exige união; mudança em campo comum replica em todas as tabelas.
@@ -43,10 +45,12 @@ Consulta recursiva (`WITH RECURSIVE`, padrão SQL) torna a lista de adjacência 
 **Associações polimórficas.** Uma coluna de tipo mais uma coluna de id apontando para tabelas diferentes (`dono_tipo`, `dono_id`). O banco não pode declarar chave estrangeira para "uma de várias tabelas", portanto a integridade referencial se perde.
 
 **Atributos dinâmicos.** Duas formas:
+
 - *EAV (entidade-atributo-valor)*: tabela `(entidade_id, atributo, valor)` com valor em texto. Sem tipos, sem constraints por atributo, nome de atributo livre (erro de digitação cria atributo novo), reconstruir uma entidade exige uma junção por atributo.
 - *Coluna de documento semiestruturado (JSON binário)*: um documento por linha, com índices por chave ou por conteúdo. Mantém o conjunto de colunas estável e aceita atributos raros. Estrutura não é validada pelo banco por padrão, comparação é sensível a tipo, atualização trava a linha inteira (documento grande aumenta contenção) e não há `ENUM`/domínio por chave sem `CHECK` explícito.
 
 **Dados temporais.** Duas dimensões independentes:
+
 - *Tempo válido (efetivo, de mundo real)*: quando o fato era verdade na realidade.
 - *Tempo de transação (de registro)*: quando o banco passou a acreditar nele.
 Tabela *temporal de tempo válido* guarda um intervalo de validade por linha. Tabela *de histórico por transação* é só de acréscimo; nova crença substitui a antiga sem apagá-la. Tabela *bitemporal* tem os dois intervalos e responde "o que acreditávamos em T2 sobre o que valia em T1". Padrões de modelagem de objetos no tempo: log de auditoria (barato, difícil de consultar), efetividade (objeto com período de validade explícito), propriedade temporal (acessor que recebe data), snapshot (visão do objeto numa data).
@@ -124,6 +128,7 @@ Intervalos usam convenção semiaberta `[início, fim)`: dois períodos adjacent
 ## Checklist
 
 **Ao planejar**
+
 - [ ] A estrutura é de fato uma árvore, DAG ou grafo? Há ciclos possíveis? Qual a profundidade máxima esperada?
 - [ ] Listou as operações dominantes (filhos, subárvore, ancestrais, mover, apagar) e sua frequência relativa de leitura e escrita?
 - [ ] O modelo de hierarquia escolhido mantém ou perde integridade referencial, e o dado perdido é verificado de outra forma?
@@ -136,6 +141,7 @@ Intervalos usam convenção semiaberta `[início, fim)`: dois períodos adjacent
 - [ ] Listas com ordem têm esquema de posição escolhido conforme a taxa de reordenação?
 
 **Ao revisar**
+
 - [ ] Nenhum par (tipo, id) aponta para tabelas diferentes sem alternativa com integridade.
 - [ ] Nenhuma coluna guarda lista delimitada de ids ou valores; há tabela de interseção.
 - [ ] Nenhuma tabela EAV com valor em texto genérico para atributos de domínio.
@@ -340,6 +346,7 @@ CREATE TABLE playlist_item (
 ## Referências
 
 **Livros**
+
 - Bill Karwin, *SQL Antipatterns: Avoiding the Pitfalls of Database Programming*, capítulos de projeto lógico (Naive Trees, Entity-Attribute-Value, Polymorphic Associations, Multicolumn Attributes, Metadata Tribbles, Jaywalking) — https://pragprog.com/titles/bksap1/sql-antipatterns-volume-1/ — embasa: lista dos antipadrões de projeto lógico e a solução geral de cada um (modelos alternativos de árvore, subtipos explícitos, tabela de interseção, tabela dependente, particionar em vez de clonar).
 - Joe Celko, *Joe Celko's Trees and Hierarchies in SQL for Smarties*, 2ª ed. — https://shop.elsevier.com/books/joe-celkos-trees-and-hierarchies-in-sql-for-smarties/celko/978-0-12-387733-8 — embasa: panorama dos modelos de hierarquia (lista de adjacência, enumeração de caminho, conjuntos aninhados, árvores de inserção frequente, aninhados lineares, binárias, híbridos, codificações hierárquicas).
 - Martin Fowler, *Patterns of Enterprise Application Architecture*, cap. 12, padrão Single Table Inheritance — https://martinfowler.com/eaaCatalog/singleTableInheritance.html — embasa: tabela única para toda a hierarquia, redução de junções.
@@ -347,9 +354,11 @@ CREATE TABLE playlist_item (
 - Martin Fowler, *Patterns of Enterprise Application Architecture*, padrão Concrete Table Inheritance — https://martinfowler.com/eaaCatalog/concreteTableInheritance.html — embasa: uma tabela por classe concreta, um objeto por linha.
 
 **Artigos/papers**
+
 - (nenhum artigo acadêmico foi aberto; a cobertura de tipos de fonte usa livros, blogs e sites de documentação.)
 
 **Blogs**
+
 - Martin Fowler, "Bitemporal History" — https://martinfowler.com/articles/bitemporal-history.html — embasa: tempo efetivo × tempo de registro, três modos de modelar (amostras, intervalos, eventos), histórico de registro só de acréscimo, armadilhas e custo.
 - Martin Fowler, "Temporal Patterns" — https://martinfowler.com/eaaDev/timeNarrative.html — embasa: log de auditoria, efetividade, propriedade temporal e snapshot, e quando escolher cada um.
 - Red Gate Simple Talk, "SQL Server Closure Tables" — https://www.red-gate.com/simple-talk/databases/sql-server/t-sql-programming-sql-server/sql-server-closure-tables/ — embasa: esquema da tabela de fechamento, pares reflexivos, inserção, movimentação e remoção em transação, consultas, custo de armazenamento, arestas com datas.
@@ -358,6 +367,7 @@ CREATE TABLE playlist_item (
 - Dimitri Fontaine, "Database Modelization Anti-Patterns" — https://tapoueh.org/blog/2018/03/database-modelization-anti-patterns/ — embasa: crítica ao EAV, listas delimitadas em coluna, uso de documento como ponto de extensão.
 
 **Sites/guias de referência**
+
 - Documentação do PostgreSQL, "WITH Queries" (consultas recursivas) — https://www.postgresql.org/docs/current/queries-with.html — embasa: forma da consulta recursiva, `UNION` × `UNION ALL`, ordem de busca, detecção de ciclo por caminho e cláusula `CYCLE`.
 - Documentação do PostgreSQL, "JSON Types" — https://www.postgresql.org/docs/current/datatype-json.html — embasa: JSON binário × texto, indexação, bloqueio de linha inteira, granularidade do documento, estrutura não imposta pelo banco.
 - Documentação do PostgreSQL, "Range Types" — https://www.postgresql.org/docs/current/rangetypes.html — embasa: intervalos semiabertos, restrição de exclusão contra sobreposição, vigência de preço.

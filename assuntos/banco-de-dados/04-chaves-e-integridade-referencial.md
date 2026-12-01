@@ -120,6 +120,7 @@ relacionados: [banco-de-dados/01-fundamentos-do-modelo-relacional, banco-de-dado
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Cada tabela tem PK e cada chave candidata tem UNIQUE.
 - [ ] Cada coluna obrigatória é NOT NULL; as anuláveis têm justificativa.
 - [ ] Cada relacionamento tem FK, com ação `ON DELETE` escolhida pela semântica (posse × referência).
@@ -132,6 +133,7 @@ relacionados: [banco-de-dados/01-fundamentos-do-modelo-relacional, banco-de-dado
 - [ ] A tabela é multi-inquilino? A chave do inquilino está nas PKs/FKs compostas.
 
 **Ao revisar**
+
 - [ ] Nenhum `ON DELETE CASCADE` em pai independente ou com volume ilimitado de filhas.
 - [ ] Nenhum SET NULL em coluna NOT NULL ou parte da PK.
 - [ ] FK composta com colunas anuláveis: MATCH FULL ou NOT NULL decidido.
@@ -246,15 +248,19 @@ except ViolacaoDeConstraint as e:
 ## Referências
 
 **Livros**
+
 - Bill Karwin, *SQL Antipatterns, Volume 1*, sumário (ID Required, Keyless Entry, Polymorphic Associations, mini-antipadrões de chave estrangeira) — https://pragprog.com/titles/bksap1/sql-antipatterns-volume-1/ — embasa: lista de antipadrões de chave (PK obrigatória por convenção, ausência de constraints, FK polimórfica, órfãos e tipos incompatíveis em FK). Só o sumário foi lido; o texto dos capítulos não foi aberto.
 
 **Artigos/papers**
+
 - Lukas Eder, "The Cost of Useless Surrogate Keys in Relationship Tables" (artigo técnico com benchmark) — https://blog.jooq.org/the-cost-of-useless-surrogate-keys-in-relationship-tables/ — embasa: PK composta em tabelas associativas e efeito do agrupamento pela PK em consultas por chave secundária.
 
 **Blogs**
+
 - thoughtbot, "Referential Integrity with Foreign Keys" — https://thoughtbot.com/blog/referential-integrity-with-foreign-keys — embasa: integridade na aplicação não protege operações em lote, órfãos, cascata no banco evita N+1, NOT NULL ainda necessário.
 
 **Sites/guias de referência**
+
 - Documentação do PostgreSQL, Constraints — https://www.postgresql.org/docs/current/ddl-constraints.html — embasa: CHECK/NOT NULL/UNIQUE/PK/FK, ações referenciais, MATCH, EXCLUDE, índice na coluna referenciadora, limites de CHECK.
 - Documentação do PostgreSQL, SET CONSTRAINTS — https://www.postgresql.org/docs/current/sql-set-constraints.html — embasa: constraints adiáveis, quais tipos são adiáveis, NOT NULL e CHECK sempre imediatos.
 - Documentação do PostgreSQL, Unique Indexes — https://www.postgresql.org/docs/current/indexes-unique.html — embasa: NULLs distintos por padrão e opção de tratá-los como iguais.

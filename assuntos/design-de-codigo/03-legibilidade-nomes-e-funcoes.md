@@ -113,6 +113,7 @@ relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-co
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Existe guia de estilo da equipe, curto e vigente, com regras de nomeação e vocabulário do domínio.
 - [ ] O vocabulário do domínio está listado (um termo por conceito) e o código o usa.
 - [ ] As operações públicas do módulo foram classificadas como comando ou consulta antes de implementar.
@@ -120,6 +121,7 @@ relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-co
 - [ ] Os limites de alarme da equipe (linhas por função, parâmetros, aninhamento) estão escritos como alarme, não como regra absoluta.
 
 **Ao revisar**
+
 - [ ] Cada nome responde a "o que é" ou "o que faz" sem consultar a declaração; nenhum nome genérico fora de escopo trivial.
 - [ ] O mesmo conceito tem o mesmo termo em todo o diff; termos novos não colidem com existentes.
 - [ ] Unidades, formatos e restrições que o tipo não expressa aparecem no nome ou no contrato.
@@ -216,6 +218,7 @@ Contraexemplo de fragmentação excessiva: dividir `calcularTotal` em `somarIten
 ## Referências
 
 **Livros**
+
 - John Ousterhout, *A Philosophy of Software Design*, caps. 12 a 14, 17 e 18 (comentários, nomes, consistência, código óbvio) — https://dev.to/markadel/a-philosophy-of-software-design-summary-pk9 — embasa: resumo por capítulo (não é o texto do livro); comentários como registro do que o código não expressa, nomes precisos, consistência, código óbvio, e a divergência com a visão de que comentário é falha.
 - Robert C. Martin, *Clean Code*, cap. 3 (Funções) — https://nicolecarpenter.github.io/2016/03/07/clean-code-chapter-3-functions.html — embasa: notas de leitura do capítulo (não é o texto do livro); funções pequenas, uma coisa só, níveis de abstração, poucos parâmetros, ausência de efeitos colaterais, separação comando × consulta.
 - Dustin Boswell e Trevor Foucher, *The Art of Readable Code*, caps. 2 a 4 (nomes que carregam informação, nomes sem ambiguidade, estética) (não aberto: citado por conhecimento consolidado) — embasa: nomes com unidade e informação embutida, booleanos legíveis, formatação como pista de estrutura; confirmado nas regras equivalentes do guia de estilo e no resumo de Ousterhout acima.
@@ -223,9 +226,11 @@ Contraexemplo de fragmentação excessiva: dividir `calcularTotal` em `somarIten
 - Bertrand Meyer, *Object-Oriented Software Construction*, princípio Command-Query Separation (não aberto: citado por conhecimento consolidado) — embasa: origem da separação comando × consulta; confirmada pelo texto de Fowler abaixo.
 
 **Artigos/papers**
+
 - Não aberto diretamente. A discussão de estudos empíricos sobre tamanho de rotina (Basili e Perricone, Selby e Basili, El Emam e outros) aparece apenas como relatada no blog de Dubroy, listado em Blogs.
 
 **Blogs**
+
 - Martin Fowler, "CommandQuerySeparation" — https://martinfowler.com/bliki/CommandQuerySeparation.html — embasa: definição de consulta e modificador, origem em Meyer, valor de poder reordenar consultas, exceção da retirada de pilha, dificuldade de verificação automática.
 - Martin Fowler, "FlagArgument" — https://martinfowler.com/bliki/FlagArgument.html — embasa: preferir funções explícitas a parâmetro de sinalização; exceções (lógica entrelaçada, flag derivável, valor vindo direto de dados).
 - Martin Fowler, "FunctionLength" — https://martinfowler.com/bliki/FunctionLength.html — embasa: critério de separação entre intenção e implementação em vez de contagem de linhas; o autor prefere funções muito pequenas, mas subordina o tamanho ao nome que separa o "o quê" do "como".
@@ -235,6 +240,7 @@ Contraexemplo de fragmentação excessiva: dividir `calcularTotal` em `somarIten
 - Gergely Orosz, "A Philosophy of Software Design: My Take (and a Book Review)" — https://blog.pragmaticengineer.com/a-philosophy-of-software-design-review/ — embasa: comentários como indício para refatorar, mas aceitos para o que o código não expressa; nomes difíceis como sinal de design; consistência de nomes.
 
 **Sites/guias de referência**
+
 - John Ousterhout e Robert C. Martin, debate público "A Philosophy of Software Design × Clean Code" — https://github.com/johnousterhout/aposd-vs-clean-code — embasa: posições opostas sobre tamanho de função e decomposição excessiva, comentários e nomes longos; pontos de acordo e a revisão pelo autor do livro clássico.
 - Google Style Guides, índice — https://google.github.io/styleguide/ — embasa: valor da consistência de estilo em bases grandes; guias de estilo como conjunto de convenções por projeto.
 - Google C++ Style Guide — https://google.github.io/styleguide/cppguide.html — embasa: ausência de limite rígido de tamanho de função com alarme na casa de 40 linhas; consistência com o código existente como critério de desempate e como motivo para escolher uma convenção e encerrar a discussão. (Trechos sobre nomes e comentários do guia não foram lidos.)

@@ -14,12 +14,14 @@ Injeção de dependência e raiz de composição, que são a alternativa princip
 **O padrão.** Singleton garante que uma classe tenha uma só instância e fornece um ponto de acesso global a ela. Implementação típica: construtor privado e método estático (`obterInstancia`) que cria a instância na primeira chamada (inicialização preguiçosa) e a devolve nas seguintes. O catálogo clássico o lista entre os criacionais, e hoje ele é amplamente criticado como antipadrão.
 
 **Duas responsabilidades empacotadas.** O padrão resolve dois problemas juntos:
+
 1. *Limitar o número de instâncias* (um recurso que só pode existir uma vez: um arquivo, um dispositivo).
 2. *Dar acesso global conveniente* a essa instância.
 
 O problema real costuma ser o segundo (conveniência); o primeiro vira restrição de projeto imposta a todo chamador. O termo "singleton" hoje é aplicado até a coisas que resolvem apenas um dos dois.
 
 **Por que é problemático.**
+
 - **É estado global encapsulado.** Esconder a variável global atrás de um método não elimina os problemas do estado global; funciona mais como placebo do que como remédio.
 - **Acoplamento oculto.** Qualquer módulo pode usar a instância sem declarar a dependência na assinatura: a dependência só aparece lendo o corpo. O módulo de física que passa a incluir o de áudio é o exemplo clássico. Quem controla o acesso às instâncias controla o acoplamento.
 - **Teste difícil.** Construtor privado e método estático impedem substituir a dependência por um dublê; testes passam a depender da ordem e do estado deixado pelo anterior, e surgem métodos "reinicializar" só para teste.
@@ -45,6 +47,7 @@ O problema real costuma ser o segundo (conveniência); o primeiro vira restriç�
 **Se o recurso é realmente único** (um dispositivo, um arquivo de bloqueio): a unicidade é decisão do recurso, e o código que o administra pode ser instanciado uma vez na inicialização, falhando de forma clara se uma segunda instância for criada, e entregue a quem precisa.
 
 **Como sair de um Singleton existente (refatoração).**
+
 1. Extraia uma interface com as operações usadas (se o chamador depende da classe concreta).
 2. Faça o chamador receber a interface por construtor ou parâmetro.
 3. Na raiz de composição, crie a instância uma vez e entregue-a.
@@ -85,6 +88,7 @@ A refatoração catalogada para o sentido inverso (limitar instanciação) e par
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Separei "só uma instância" de "acesso global"?
 - [ ] Quem cria a instância e quando (inicialização, raiz de composição)?
 - [ ] O objeto precisa mesmo ser compartilhado, ou o comportamento pertence aos objetos atendidos?
@@ -92,6 +96,7 @@ A refatoração catalogada para o sentido inverso (limitar instanciação) e par
 - [ ] Como o teste substitui essa dependência?
 
 **Ao revisar**
+
 - [ ] Nenhum código de domínio chama `obterInstancia()` ou equivalente.
 - [ ] A dependência aparece na assinatura (construtor ou parâmetro).
 - [ ] Não há métodos de reinicialização só para teste.
@@ -161,18 +166,22 @@ A conexão continua sendo única, mas por decisão de quem monta a aplicação, 
 ## Referências
 
 **Livros**
+
 - Robert Nystrom, *Game Programming Patterns*, capítulo Singleton — https://gameprogrammingpatterns.com/singleton.html — embasa: estado global encapsulado, acoplamento, concorrência, duas responsabilidades empacotadas, inicialização preguiçosa e as alternativas (dissolver a classe, limitar instâncias sem acesso global, passar parâmetro, classe base, objeto global, localizador de serviços, classe estática).
 - Joshua Kerievsky, *Refactoring to Patterns*, capítulos Creation e Protection — https://www.informit.com/store/refactoring-to-patterns-9780321213358 — embasa: refatorações Inline Singleton e Limit Instantiation with Singleton.
 - Erich Gamma, Richard Helm, Ralph Johnson, John Vlissides, *Design Patterns: Elements of Reusable Object-Oriented Software*, capítulo 3 — https://www.informit.com/store/design-patterns-elements-of-reusable-object-oriented-9780201633610 — embasa: definição original do Singleton entre os criacionais (página oficial aberta; texto do livro não aberto: citado por conhecimento consolidado; as críticas são confirmadas pelas fontes abertas abaixo).
 
 **Artigos/papers**
+
 - Peter Norvig, *Design Patterns in Dynamic Languages* — https://norvig.com/design-patterns/design-patterns.pdf — embasa: Singleton como memoização e despacho sobre constantes (instância única sem acesso global por classe).
 
 **Blogs**
+
 - Martin Fowler, *Inversion of Control Containers and the Dependency Injection pattern* — https://martinfowler.com/articles/injection.html — embasa: visibilidade das dependências (injeção) versus busca pelas chamadas ao localizador, e a posição de que, em aplicações controladas, as duas formas são quase equivalentes.
 - Martin Fowler, *Is Design Dead?* — https://martinfowler.com/articles/designDead.html — embasa: remover o padrão que não paga o próprio custo e preferir a forma mais simples.
 
 **Sites/guias de referência**
+
 - Refactoring Guru, *Singleton* — https://refactoring.guru/design-patterns/singleton — embasa: intenção, dois problemas resolvidos juntos, e desvantagens (responsabilidade única, mascara mau design, multithreading, teste difícil), relação com Flyweight e Facade.
 - Wikipedia, *Singleton pattern* — https://en.wikipedia.org/wiki/Singleton_pattern — embasa: crítica (estado global, teste, concorrência, responsabilidade única) e injeção de dependência como alternativa, incluindo o sentido de "escopo único" em contêiner.
 - Wikipedia, *Design Patterns (book)* — https://en.wikipedia.org/wiki/Design_Patterns — embasa: retrospectiva de um dos autores sobre remover o Singleton.

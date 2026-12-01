@@ -48,12 +48,14 @@ A visão e o núcleo destacado **orientam** mas não alteram código. Subdomíni
 Instrumento de conversa que posiciona cada subdomínio (ou capacidade, ou bounded context) em dois eixos: **complexidade** (julgada principalmente por engenharia) e **diferenciação de negócio** (julgada principalmente por produto e negócio). Ambos são estimativas subjetivas: estratégia é uma aposta sobre o futuro, e o valor do gráfico é tornar as crenças explícitas e discutíveis entre disciplinas.
 
 Pistas de complexidade:
+
 - **Essencial**: dificuldade de modelar o conceito e de construir e manter o software.
 - **Acidental técnica**: a solução atual é mais complicada que a funcionalidade exige.
 - **Operacional**: processos, cálculos ou decisões complexos acontecem fora do software.
 - Subpistas: dificuldade de descobrir valor novo, de projetar regras e fluxos, escala exigida, necessidade de especialistas escassos, tempo para um recém-chegado ficar produtivo.
 
 Pistas de diferenciação:
+
 - Dificuldade de um entrante ou concorrente igualar ou superar a capacidade.
 - Vantagem que o subdomínio dá hoje (receita, marca, engajamento) e a que poderia dar.
 - Dano à marca se houver falhas graves ou recorrentes naquele subdomínio.
@@ -77,6 +79,7 @@ Variantes de uso: portfólio de subdomínios ou contextos; mapa de contextos com
 Todo componente de uma cadeia de valor passa por estágios previsíveis de maturidade de mercado: **gênese** (novo, incerto, raro), **construção sob medida** (mais compreendido, ainda escasso e valioso), **produto** (estável, vários fornecedores, competição por funcionalidades e preço) e **commodity** (ubíquo, padronizado, tipo utilidade). Componentes tendem a migrar para commodity. A heurística associada: diferenciar-se nos estágios iniciais e otimizar nos finais; construir ou investir em gênese e sob medida; adotar ou terceirizar produto e commodity.
 
 Isto explica por que o **tipo do subdomínio muda**:
+
 - Núcleo vira suporte ou genérico quando o diferencial é igualado, o mercado cria produtos equivalentes ou o negócio muda de estratégia. Então a implementação pode ser trocada por solução pronta ou terceirizada.
 - Suporte vira núcleo quando otimizá-lo passa a reduzir custo ou gerar lucro relevante; o sintoma típico é a lógica de negócio ficar cada vez mais complexa.
 - Genérico vira suporte quando um produto pronto deixa de servir; um genérico construído internamente pode, com o tempo, tornar-se núcleo (e isso pode ser tanto oportunidade quanto armadilha).
@@ -131,6 +134,7 @@ Cada decisão de construir ou comprar tem custo, risco e acoplamento além do ti
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Os subdomínios foram identificados no espaço do problema, com especialistas de domínio, antes de definir contextos ou serviços.
 - [ ] Cada subdomínio tem tipo (núcleo, suporte, genérico) e justificativa baseada em vantagem, complexidade, volatilidade e solução pronta.
 - [ ] O núcleo é pequeno e todos concordam sobre quais subdomínios o compõem; discordâncias entre negócio e engenharia estão registradas.
@@ -143,6 +147,7 @@ Cada decisão de construir ou comprar tem custo, risco e acoplamento além do ti
 - [ ] A relação entre subdomínios e bounded contexts foi tratada como decisão posterior e explícita.
 
 **Ao revisar**
+
 - [ ] Algum subdomínio classificado como núcleo é apenas grande, caro ou tecnicamente interessante, sem diferenciação demonstrável?
 - [ ] Existe construção própria de genérico sem justificativa registrada?
 - [ ] O núcleo está identificável no repositório (marcação, módulo, documento)?
@@ -252,20 +257,24 @@ Declaração de visão do domínio (modelo de uma página): a quem serve; que va
 ## Referências
 
 **Livros**
+
 - Eric Evans, *Domain-Driven Design: Tackling Complexity in the Heart of Software*, parte IV (Strategic Design) e capítulo 15 (Distillation) — https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf — embasa: padrões de destilação (domínio núcleo, subdomínios genéricos, declaração de visão, núcleo destacado, mecanismos coesos, núcleo segregado, núcleo abstrato). Observação: a página aberta é o resumo oficial de padrões publicado pelo próprio autor, não o texto integral do livro.
 - Vlad Khononov, *Learning Domain-Driven Design*, capítulo 1 (Analyzing Business Domains) e capítulo 11 (Evolving Design Decisions) (não aberto: citado por conhecimento consolidado) — embasa: tabela de comparação dos três tipos (vantagem competitiva, complexidade, volatilidade, abordagem de implementação, natureza do problema) e mudança de tipo ao longo do tempo. Confirmado por fontes abertas: Vaadin, Microsoft Learn e dev.to (abaixo).
 - Simon Wardley, *Wardley Maps* (livro aberto do autor), capítulo "Exploring the Map" — https://www.wardleymaps.com/book-passages/wardley-on-evolution — embasa: estágios de evolução (gênese, sob medida, produto, commodity), diferenciar nos iniciais e otimizar nos finais, migração para commodity.
 
 **Artigos/papers**
+
 - Eric Evans, *Domain-Driven Design Reference: Definitions and Pattern Summaries* — https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf — embasa: definição textual de cada padrão de destilação, tamanhos sugeridos para visão (cerca de uma página) e núcleo destacado (três a sete páginas), política de alocação de talento.
 - Microsoft Learn, *Use domain analysis to model microservices* — https://learn.microsoft.com/en-us/azure/architecture/microservices/model/domain-analysis — embasa: como identificar subdomínios mapeando funções de negócio e dependências, classificação em núcleo, suporte e genérico para priorizar esforço de projeto, exemplo de classificação.
 
 **Blogs**
+
 - Łukasz Reszke, *Subdomains and bounded contexts* — https://dev.to/lukaszreszke/subdomains-and-bounded-contexts-16b1 — embasa: subdomínio no espaço do problema e contexto no da solução; mudança do núcleo ao longo do tempo; genérico interno que pode virar núcleo.
 - Vladik Khononov, *Bounded Contexts are NOT Microservices* — https://vladikk.com/2018/01/21/bounded-contexts-vs-microservices/ — embasa: subdomínios também podem ser decompostos mais, logo não se deduz serviços diretamente deles.
 - Vaadin, *Domain-Driven Design* (guia) — https://vaadin.com/learn/tutorials/ddd — embasa: a mesma área é núcleo ou genérica conforme o negócio; núcleo recebe prioridade e melhores desenvolvedores; suporte pode partir de solução pronta adaptada; começar com um núcleo e um contexto.
 
 **Sites/guias de referência**
+
 - DDD Crew, *Core Domain Charts* — https://github.com/ddd-crew/core-domain-charts — embasa: eixos de complexidade e diferenciação, pistas de complexidade e de diferenciação, variantes de uso, natureza subjetiva das estimativas.
 - DDD Crew, *DDD Starter Modelling Process* — https://github.com/ddd-crew/ddd-starter-modelling-process — embasa: posição da decomposição e da estratégia no processo (entender, descobrir, decompor, estratégia, conectar, organizar, definir contextos, codificar) e uso da classificação para decidir rigor e construir, comprar ou terceirizar.
 - Wardley Maps, *Evolution Stages* — https://www.wardleymaps.com/evolution e https://www.wardleymaps.com/glossary/evolution-stages — embasa: características e foco estratégico de cada estágio de evolução, construir ou terceirizar por estágio.

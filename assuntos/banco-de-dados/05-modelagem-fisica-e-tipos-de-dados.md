@@ -16,6 +16,7 @@ relacionados: [banco-de-dados/03-modelagem-logica-e-normalizacao, banco-de-dados
 **Custo se propaga.** Cada byte de uma coluna aparece na tabela, em cada índice que a contém, no cache de páginas, nos logs de gravação, nas réplicas e nos backups. Chaves primárias e estrangeiras são as colunas mais replicadas: o tipo escolhido para elas é a decisão de tipo mais cara do esquema.
 
 **Organização da tabela.** Há dois modelos dominantes:
+
 - **Tabela heap**: linhas ficam em páginas sem ordem imposta; todo índice (incluindo o da chave primária) aponta para a localização física da linha. Inserção é sempre "onde couber"; a chave primária é um índice comum.
 - **Tabela clusterizada (organizada por índice)**: as linhas vivem dentro da árvore do índice da chave de clusterização, normalmente a chave primária, e ficam fisicamente ordenadas por ela. Índices secundários guardam a chave de clusterização como ponteiro para a linha. Consequências: busca por chave primária é um único percurso; varredura por faixa da chave é sequencial; a chave primária é **copiada em todos os índices secundários**, então chave longa infla todos; inserções com chave aleatória caem no meio de páginas já cheias, provocam divisões de página, fragmentação e leituras aleatórias.
 
@@ -93,6 +94,7 @@ Qual modelo o motor usa é propriedade do motor ([08](./08-armazenamento-interno
 ## Checklist
 
 **Ao planejar**
+
 - [ ] O motor usa tabela heap ou clusterizada? A chave primária foi escolhida de acordo?
 - [ ] Cada coluna tem o menor tipo que cobre o domínio com folga? O crescimento de 5 anos cabe no tipo da chave?
 - [ ] Valores monetários ou exatos usam tipo exato? Pontos no tempo usam tipo com fuso?
@@ -105,6 +107,7 @@ Qual modelo o motor usa é propriedade do motor ([08](./08-armazenamento-interno
 - [ ] Colunas derivadas viraram colunas geradas e não duplicação mantida por código?
 
 **Ao revisar**
+
 - [ ] Nenhum identificador aleatório em texto como chave de clusterização.
 - [ ] Nenhuma coluna de ponto flutuante armazena dinheiro ou quantidade contável.
 - [ ] Nenhum texto de largura fixa com preenchimento, nem texto sem restrição para domínio fechado.
@@ -199,16 +202,20 @@ senão (heap):
 ## Referências
 
 **Livros**
+
 - Bill Karwin, *SQL Antipatterns: Avoiding the Pitfalls of Database Programming*, parte "Physical Database Design" (capítulos Rounding Errors, 31 Flavors, Phantom Files, Index Shotgun) — https://pragprog.com/titles/bksap1/sql-antipatterns-volume-1/ — embasa: uso de tipo numérico exato em vez de ponto flutuante, valores permitidos em dados (tabela de domínio) e não na definição da coluna, e arquivos fora do banco.
 
 **Artigos/papers**
+
 - GitLab, *Ordering Table Columns in PostgreSQL* (guia de engenharia, com medição de economia por linha) — https://docs.gitlab.com/development/database/ordering_table_columns/ — embasa: ordem de colunas por alinhamento, tipos variáveis ao final, escala do ganho (8 bytes por linha, ao menos 610 MB em 80 milhões de linhas).
 
 **Blogs**
+
 - Percona, *UUIDs are Popular, but Bad for Performance — Let's Discuss* — https://www.percona.com/blog/uuids-are-popular-but-bad-for-performance-lets-discuss/ — embasa: custo de identificador aleatório como chave de clusterização, duplicação da chave em índices secundários, formato binário compacto e alternativas ordenáveis.
 - Percona, *PostgreSQL Column Alignment and Padding: How to Improve Performance with Smarter Table Design* — https://www.percona.com/blog/postgresql-column-alignment-and-padding-how-to-improve-performance-with-smarter-table-design/ — embasa: classes de alinhamento, preenchimento e exemplo medido (10 bytes por linha de diferença).
 
 **Sites/guias de referência**
+
 - Documentação do PostgreSQL, *TOAST (Out-of-Line Storage)* — https://www.postgresql.org/docs/current/storage-toast.html — embasa: limiar de ~2 kB, estratégias por coluna (plain, extended, external, main), compressão, efeitos em consultas e atualizações.
 - Documentação do PostgreSQL, *Generated Columns* — https://www.postgresql.org/docs/current/ddl-generated-columns.html — embasa: colunas geradas virtuais e armazenadas, restrições e diferença para valor padrão.
 - Documentação do PostgreSQL, *Numeric Types* — https://www.postgresql.org/docs/current/datatype-numeric.html — embasa: tamanhos de inteiro, numérico exato versus ponto flutuante, colunas de identidade e lacunas de sequência.

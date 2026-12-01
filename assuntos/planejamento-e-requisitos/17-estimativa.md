@@ -10,6 +10,7 @@ relacionados: [planejamento-e-requisitos/01-fundamentos-de-requisitos, planejame
 ## Conceitos
 
 **Estimativa, meta e compromisso são coisas diferentes.**
+
 - **Estimativa**: previsão de quanto tempo ou custo o trabalho vai consumir. É uma afirmação sobre a realidade, sujeita a erro. Não depende do que se deseja.
 - **Meta**: objetivo de negócio desejável (data de uma feira, exigência regulatória, janela de mercado). Existe independentemente da estimativa e pode ser inalcançável.
 - **Compromisso**: promessa de entregar funcionalidade definida, com nível de qualidade definido, até uma data. Pode ser igual à estimativa, mais agressivo ou mais conservador. É decisão de negócio tomada *a partir* da estimativa e do risco aceito.
@@ -22,6 +23,7 @@ relacionados: [planejamento-e-requisitos/01-fundamentos-de-requisitos, planejame
 **Estimativas são sistematicamente otimistas.** O erro não é aleatório: é enviesado para baixo. Causas: *falácia do planejamento* (planejadores olham os detalhes do próprio plano, a "visão de dentro", e ignoram a distribuição de resultados de projetos parecidos), ancoragem em valores convenientes, excesso de confiança, pressão para agradar (representação estratégica) e a lei de Hofstadter: sempre leva mais tempo do que se espera, mesmo considerando a lei. Saber do viés não o elimina: a correção tem de ser de método (dados, faixas, visão de fora).
 
 **Visão de dentro × visão de fora.**
+
 - *Visão de dentro*: decompor o trabalho específico e somar. Útil para entender o trabalho, tende ao otimismo.
 - *Visão de fora*: perguntar como terminaram trabalhos semelhantes e posicionar este nessa distribuição. É o remédio contra a falácia do planejamento e é mais forte em trabalho não rotineiro, onde o otimismo é maior.
 
@@ -45,6 +47,7 @@ relacionados: [planejamento-e-requisitos/01-fundamentos-de-requisitos, planejame
 **Três pontos (PERT).** Para cada item, três valores: otimista (a), provável (m), pessimista (b). Média esperada `E = (a + 4m + b) / 6` e desvio padrão `DP = (b − a) / 6`. Para um conjunto de itens não correlacionados: `E_total = soma(E_i)` e `DP_total = raiz(soma(DP_i²))`. Limites: a precisão não supera a das três entradas; somar variâncias supõe independência (na prática, atrasos são correlacionados: mesma equipe, mesma dependência); a aproximação normal pede dezenas de itens e estimativas individuais não enviesadas.
 
 **Previsão probabilística por vazão.** Em vez de estimar cada item, mede-se o que o sistema realmente entrega.
+
 - *Vazão (throughput)*: itens concluídos por período.
 - *Tempo de ciclo*: tempo entre iniciar e concluir um item.
 - *Trabalho em andamento*: itens iniciados e não concluídos.
@@ -108,6 +111,7 @@ A **simulação de Monte Carlo** sorteia, milhares de vezes, valores da vazão h
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Está claro se o pedido é estimativa, meta ou compromisso, e quem decide o compromisso?
 - [ ] A decisão que a estimativa apoia está nomeada, com a precisão necessária?
 - [ ] Escopo, premissas, exclusões e data-base estão escritos?
@@ -122,6 +126,7 @@ A **simulação de Monte Carlo** sorteia, milhares de vezes, valores da vazão h
 - [ ] Está definido quando e com que gatilho a estimativa será refeita?
 
 **Ao revisar**
+
 - [ ] A estimativa é apresentada como faixa com confiança, e não como número único?
 - [ ] Há histórico (previsto × realizado) usado para calibrar? A razão média real/estimado foi calculada?
 - [ ] Previsão por vazão: o histórico é recente, representativo e inclui períodos de vazão zero? Os itens têm tamanho de mesma ordem?
@@ -221,6 +226,7 @@ a cada ciclo:
 ## Referências
 
 **Livros**
+
 - Steve McConnell, *Software Estimation: Demystifying the Black Art*, cap. 1 ("What Is an Estimate?") — https://www.microsoftpressstore.com/articles/article.aspx?p=2191414 — embasa: definições de estimativa, meta e compromisso; dica de distinguir os três.
 - Laurent Bossavit, *The Leprechauns of Software Engineering*, cap. 2 (cone da incerteza) — https://leanpub.com/read/leprechauns/leanpub-auto-chapter-2-the-cone-of-uncertainty — embasa: origem subjetiva do cone, simetria, crítica de que ele não se estreita sozinho e o contraponto dos dados empíricos posteriores.
 - Daniel Vacanti, *Actionable Agile Metrics for Predictability* (10ª ed.), amostra do cap. 1 — https://s3.amazonaws.com/samples.leanpub.com/aamfp-10th-sample.pdf — embasa: definição de processo previsível, premissas de estabilidade, idade do trabalho em andamento como fator dominante, previsão como resposta a "quando ficará pronto?".
@@ -228,10 +234,12 @@ a cada ciclo:
 - Mike Cohn, *Agile Estimating and Planning*, caps. sobre estimativa relativa e planning poker (não aberto: citado por conhecimento consolidado) — embasa: estimativa relativa, velocidade, planning poker; confirmado pelas páginas abertas do mesmo autor e do glossário abaixo.
 
 **Artigos/papers**
+
 - Bent Flyvbjerg, "From Nobel Prize to Project Management: Getting Risks Right", *Project Management Journal*, 2006 — https://arxiv.org/pdf/1302.3642 — embasa: falácia do planejamento, visão de dentro × de fora, três passos do reference class forecasting, acréscimos por percentil, exemplo do currículo (estimativa 18–30 meses, classe de referência 7–10 anos, 40% desistiram, realizado em 8 anos).
 - Magne Jørgensen, "A Review of Studies on Expert Estimation of Software Development Effort", *Journal of Systems and Software*, 2004 — https://cms.simula.no/sites/default/files/publications/SE.4.Joergensen.2004.c.pdf — embasa: 12 princípios de estimativa por especialistas, estimar de cima para baixo e de baixo para cima de forma independente, ancoragem, excesso de confiança em intervalos (acerto de ~60% com 90% pedido; menos de 50% em projetos industriais), elicitação com proporções fixas (50% a 200%), combinação de estimativas, pressão de avaliação.
 
 **Blogs**
+
 - Martin Fowler, "PurposeOfEstimation" — https://martinfowler.com/bliki/PurposeOfEstimation.html — embasa: estimativa vale quando apoia decisão significativa; usos (alocação, coordenação, linha de base, conversa); expectativas; estimativa envelhece.
 - Steve McConnell, "17 Theses on Software Estimation (Expanded)" — https://stevemcconnell.com/17-theses-software-estimation-expanded/ — embasa: estimar ≠ planejar, estimativa e controle juntos, contextos em que estimar agrega pouco, crítica a #NoEstimates, previsibilidade como valor de negócio.
 - Ron Jeffries, "More on Estimation" — https://www.ronjeffries.com/articles/2015-07-03-estimation-again/ — embasa: posição minoritária de reduzir ou eliminar estimativas e perguntar se cada elemento do processo cumpre seu papel.
@@ -239,6 +247,7 @@ a cada ciclo:
 - Scrum.org, "Create Faster and More Accurate Forecasts Using Probabilities" — https://www.scrum.org/resources/blog/create-faster-and-more-accurate-forecasts-using-probabilities — embasa: passos da simulação de Monte Carlo a partir de vazão histórica, leitura de percentis (inversão para quantidade de itens), condição de que o futuro se pareça com o passado, reprevisão contínua.
 
 **Sites/guias de referência**
+
 - Agile Alliance, Glossary: "Planning Poker" — https://agilealliance.org/glossary/planning-poker — embasa: procedimento do planning poker, não forçar consenso, origem (Delphi em banda larga, Grenning, Cohn).
 - Wikipedia, "Three-point estimation" — https://en.wikipedia.org/wiki/Three-point_estimation — embasa: fórmulas triangular e PERT, soma de variâncias, intervalos de confiança, limitações.
 - Wikipedia, "Hofstadter's law" — https://en.wikipedia.org/wiki/Hofstadter%27s_law — embasa: enunciado e origem da lei de Hofstadter, vínculo com a falácia do planejamento.

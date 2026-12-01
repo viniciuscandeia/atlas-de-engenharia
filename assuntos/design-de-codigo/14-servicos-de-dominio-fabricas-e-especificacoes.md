@@ -12,6 +12,7 @@ relacionados: [design-de-codigo/05-fundamentos-de-orientacao-a-objetos, design-d
 Este tópico cobre os blocos que sobram depois de entidades ([12](./12-entidades-e-objetos-de-valor.md)) e agregados ([13](./13-agregados.md)). Todos existem para uma finalidade: manter a regra de negócio dentro do modelo, expressa na linguagem do domínio, sem forçá-la para onde ela não pertence.
 
 **Serviço de domínio.** Operação significativa do domínio que não é responsabilidade natural de nenhuma entidade ou valor. Forçar a operação em um objeto distorce a definição dele ou cria um objeto artificial sem significado. A saída é declarar a operação como interface autônoma, com nome e contrato escritos na linguagem ubíqua do contexto delimitado. Características de um bom serviço de domínio:
+
 - a operação corresponde a um conceito do domínio, não a uma peça técnica;
 - a interface é definida em termos de outros elementos do modelo (recebe e devolve entidades, valores, agregados);
 - não guarda estado mutável entre chamadas (sem estado não significa sem leitura: significa que o resultado depende só dos argumentos e do estado do modelo, não de memória do próprio serviço);
@@ -26,10 +27,12 @@ Este tópico cobre os blocos que sobram depois de entidades ([12](./12-entidades
 | Serviço de infraestrutura | Borda técnica | Implementa capacidade técnica: enviar mensagem, chamar sistema externo, gravar arquivo | Não |
 
 **Fábrica.** Objeto ou método responsável por criar objetos complexos ou agregados inteiros, escondendo a montagem. A criação pode ser uma operação grande em si, e a montagem complexa não é responsabilidade do objeto criado. Se o cliente conduz a construção, ele se acopla à estrutura interna e às classes concretas. A fábrica cria o agregado inteiro como uma peça, impondo as invariantes. Existem dois caminhos de vida distintos, com regras distintas:
+
 - **criação** de objeto novo: aplica todas as regras de criação, gera identidade, define padrões;
 - **reconstituição** de objeto já existente (vindo de armazenamento): restaura estado, não reaplica regras de criação nem dispara eventos de criação.
 
 **Especificação.** Predicado nomeado, em forma de objeto, que diz se um candidato satisfaz um critério. Separa a declaração de como casar um candidato do candidato que será casado. Três usos: **validação** (este objeto serve para este fim?), **seleção** (quais objetos satisfazem o critério?) e **construção sob encomenda** (descrever o que um objeto deve fazer, sem dizer como, de forma que um candidato possa ser construído para cumprir). O contrato central é `satisfeitaPor(candidato): booleano`. Três estratégias de implementação, em ordem crescente de flexibilidade e custo:
+
 1. **Codificada** (um código fixo por critério; é uma aplicação de Strategy, ver [10](./10-padroes-de-projeto-gof/INDICE.md)): simples, expressiva, inflexível.
 2. **Parametrizada**: atributos para os valores que variam; flexível só nos parâmetros previstos.
 3. **Composta**: folhas atômicas combinadas por `e`, `ou`, `não` (é um interpretador). Muito flexível, exige investir em um pequeno arcabouço.
@@ -108,6 +111,7 @@ Extensões: **subsunção** (comparar duas especificações para saber se uma é
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Para cada operação nova, perguntei se ela é método de entidade ou valor antes de pensar em serviço.
 - [ ] Nomeei o serviço de domínio com termo da linguagem ubíqua e escrevi o contrato (pré e pós-condições) no vocabulário do domínio.
 - [ ] Defini a fronteira entre serviço de domínio, de aplicação e de infraestrutura para o caso de uso.
@@ -118,6 +122,7 @@ Extensões: **subsunção** (comparar duas especificações para saber se uma é
 - [ ] Nomeei os módulos com conceitos do domínio.
 
 **Ao revisar**
+
 - [ ] O serviço de domínio não tem campos mutáveis nem estado entre chamadas.
 - [ ] Nenhum serviço de domínio recebe DTO, usuário corrente, nem controla transação.
 - [ ] Não há serviço de domínio que só encadeia chamadas; essa lógica está na aplicação.
@@ -256,15 +261,18 @@ A política é passada ao agregado (duplo despacho) e a regra de atraso muda sem
 ## Referências
 
 **Livros**
+
 - Eric Evans, *Domain-Driven Design: Tackling Complexity in the Heart of Software*, caps. 5 (Services, Modules), 6 (Factories), 9 e 10 (Specification, Strategy/Policy, Supple Design) (não aberto: citado por conhecimento consolidado); confirmado pela síntese do próprio autor em https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf e pela explicação de Khorikov abaixo — embasa: definição de serviço, módulos, fábricas, contrato e linguagem ubíqua, política como estratégia nomeada.
 - Vaughn Vernon, *Implementing Domain-Driven Design*, cap. 7 (Services) e cap. 11 (Factories) (não aberto: citado por conhecimento consolidado; páginas da editora retornaram acesso negado); confirmado por Khorikov e Xebia abaixo — embasa: serviço de aplicação carrega o agregado e obtém serviços de domínio, serviço de domínio sem estado, interface separada.
 - Scott Millett, Nick Tune, *Patterns, Principles, and Practices of Domain-Driven Design*, caps. 17 (Domain Services) e 20 (Factories) (não aberto: citado por conhecimento consolidado; páginas da editora retornaram acesso negado) — embasa: serviço de domínio e fábrica como blocos de baixo uso necessário.
 
 **Artigos/papers**
+
 - Eric Evans e Martin Fowler, *Specifications* — https://www.martinfowler.com/apsupp/spec.pdf — embasa: usos (validação, seleção, construção sob encomenda), estratégias codificada/parametrizada/composta, composição lógica, subsunção, parcialmente satisfeita, quando não usar, desempenho em consulta.
 - Eric Evans, *Domain-Driven Design Reference: Definitions and Pattern Summaries* — https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf — embasa: definição de Service, Module, Factory, funções sem efeito colateral e interfaces que revelam intenção.
 
 **Blogs**
+
 - Vladimir Khorikov, *Domain services vs Application services* — https://enterprisecraftsmanship.com/posts/domain-vs-application-services/ — embasa: critérios práticos (encadear operações não é regra de negócio; decisão dependente de dado externo; serviço puro × impuro; entidades não recebem serviço impuro).
 - Jimmy Bogard, *Strengthening your domain: The double dispatch pattern* — https://lostechies.com/jimmybogard/2010/03/30/strengthening-your-domain-the-double-dispatch-pattern/ — embasa: duplo despacho entre agregado e serviço, parâmetro em vez de injeção, serviço sem efeito colateral.
 - Xebia, *Domain-Driven Design part 2: application services and domain services* — https://xebia.com/blog/domain-driven-design-part-2-application-services-and-domain-services/ — embasa: papéis de serviço de domínio e de aplicação, domínio serve vários agregados.
@@ -274,4 +282,5 @@ A política é passada ao agregado (duplo despacho) e a regra de atraso muda sem
 - Functorium, *Domain Services* — https://hhko.github.io/Functorium/guides/domain/09-domain-services/ — embasa: estado versus pureza (Evans exige ausência de estado, não ausência de E/S), serviço de domínio entre vários agregados.
 
 **Sites/guias de referência**
+
 - Martin Fowler, *Anemic Domain Model* — https://martinfowler.com/bliki/AnemicDomainModel.html — embasa: risco de esvaziar o modelo ao concentrar lógica em serviços; camada de serviços fina.

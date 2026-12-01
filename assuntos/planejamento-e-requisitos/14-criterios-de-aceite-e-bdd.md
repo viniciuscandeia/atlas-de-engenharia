@@ -95,6 +95,7 @@ Critérios de aceite atendidos são condição necessária, não suficiente, par
 ## Checklist
 
 **Ao planejar**
+
 - [ ] O objetivo de negócio da história está escrito e é a base dos critérios.
 - [ ] Participam da conversa ao menos negócio/produto, desenvolvimento e teste.
 - [ ] Há um facilitador ou, no mínimo, alguém registrando tudo o que é dito em cartões ou tópicos (história, regras, exemplos, perguntas).
@@ -107,6 +108,7 @@ Critérios de aceite atendidos são condição necessária, não suficiente, par
 - [ ] A DoD está escrita e é conhecida; os critérios do item não a repetem.
 
 **Ao revisar**
+
 - [ ] Cada critério é binário e verificável; não contém adjetivos vagos.
 - [ ] Nenhum critério prescreve interface, tecnologia ou implementação.
 - [ ] Cada cenário tem um único Quando, um propósito claro no nome e um resultado coerente.
@@ -241,22 +243,26 @@ PREFERIR
 ## Referências
 
 **Livros**
+
 - Gojko Adzic, *Specification by Example*, Manning, 2011, cap. 2 "Key process patterns" (não aberto: citado por conhecimento consolidado; abertas só a página oficial e a introdução do capítulo com a lista de seções) — https://www.manning.com/books/specification-by-example e https://livebook.manning.com/book/specification-by-example/chapter-2 — embasa: sete padrões do processo, definição de padrão, documentação viva.
 - Gojko Adzic, *Specification by Example*, resumo dos padrões em artigo do InfoQ (regras práticas: exemplos precisos, realistas, completos e fáceis de entender; automatizar sem alterar a especificação; NFRs ilustrados) — https://www.infoq.com/articles/specification-by-example-book — embasa: regras sobre exemplos precisos, testabilidade, vocabulário, verificação abaixo da interface, NFRs e abstração, e a seção de antipadrões de organização da documentação.
 - Seb Rose e Gáspár Nagy, *The BDD Books: Formulation* (hoje incorporado a *Effective Behavior-Driven Development*, Manning), página oficial — https://leanpub.com/bddbooks-formulation — embasa: formulação transforma exemplos de descoberta em cenários legíveis por negócio; documentação viva; envolvimento de todos os papéis (só a página de descrição foi aberta; não o texto do livro).
 
 **Artigos/papers**
+
 - Dan North, "Introducing BDD" — https://dannorth.net/blog/introducing-bdd/ — embasa: origem do BDD, comportamento no lugar de teste, linguagem ubíqua, critérios de aceite como conjunto de cenários Dado-Quando-Então, valor da história.
 - Matt Wynne, "Introducing Example Mapping", Cucumber Blog — https://cucumber.io/blog/bdd/example-mapping-introduction/ — embasa: cartões (história, regras, exemplos, perguntas), sessão de ~25 min, sinais de história não pronta, participantes, Gherkin fora da sessão.
 - Liz Keogh, "Conversational Patterns in BDD" — https://lizkeogh.com/2011/09/22/conversational-patterns-in-bdd/ — embasa: questionamento de contexto e de resultado, BDD como conversa.
 - Santos et al., "Using Behavior-Driven Development (BDD) for Non-Functional Requirements", *Software* 3(3), 2024 — https://www.mdpi.com/2674-113X/3/3/14 — embasa: NFRs de desempenho como cenários Dado-Quando-Então com carga, duração e limites numéricos (estudo de caso único, evidência qualitativa).
 
 **Blogs**
+
 - Mike Cohn, "Definition of Ready: What It Is and Why It's Dangerous", Mountain Goat Software — https://www.mountaingoatsoftware.com/blog/the-dangers-of-a-definition-of-ready — embasa: crítica da DoR como portão e alternativa por diretrizes.
 - Paul Hammant, "BDD acceptance criteria pay for themselves multiple times" — https://paulhammant.com/2017/08/28/bdd-acceptance-criteria-pay-for-themselves-multiple-times/ — embasa: escrever critérios no formato Dado-Quando-Então mesmo sem automatizar; glossário e guia de estilo (evidência apenas experiencial).
 - InfoQ, "BDD anti-patterns" (discussão com os criadores do Cucumber) — https://www.infoq.com/news/2016/09/bdd-anti-patterns — embasa: antipadrões (cenários após o código, escritos isoladamente, via interface, ruidosos, abuso de esquemas, regras misturadas, nomes ruins, detalhe incidental, vagos).
 
 **Sites/guias de referência**
+
 - Cucumber, "BDD" — https://cucumber.io/docs/bdd/ — embasa: três práticas (descoberta, formulação, automação), regras e exemplos, documentação verificada.
 - Cucumber, "Writing better Gherkin" — https://cucumber.io/docs/bdd/better-gherkin/ — embasa: declarativo × imperativo, detalhes na automação, teste de reescrita.
 - Cucumber, "Who does what?" — https://cucumber.io/docs/bdd/who-does-what/ — embasa: três amigos e seus papéis, quem escreve os cenários, passos atômicos, cenário em uma frase.

@@ -12,6 +12,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/01-fundamentos-de-resiliencia-e
 **Redundância** é manter várias instâncias equivalentes de um componente para que a falha de uma não interrompa o serviço. Ela só protege contra falhas **independentes**: se uma única causa derruba todas as cópias, a redundância não rende nada.
 
 **Ponto único de falha (SPOF)** é qualquer elemento cuja falha, sozinha, interrompe um fluxo crítico. Há quatro famílias:
+
 - **Visíveis**: a instância única, o banco único, o balanceador único no diagrama.
 - **Ocultos**: resolução de nomes, emissão e renovação de certificados, relógio e sincronização de tempo, serviço de identidade, repositório de artefatos e de configuração, sistema de segredos, o canal de deploy, a saída de rede (NAT, firewall), a cota de uma conta ou contrato, o domínio registrado, o fornecedor único.
 - **Humanos**: uma única pessoa que sabe operar o sistema, uma única credencial de emergência, um único procedimento manual sem substituto, um único aprovador.
@@ -49,6 +50,7 @@ Os domínios lógicos são os mais traiçoeiros: réplicas em zonas diferentes r
 **Por que a redundância custa complexidade.** Cada cópia exige distribuição de carga, sincronização de estado, detecção de falha, mecanismo de troca, coordenação de deploys e testes. Esses mecanismos também falham, e uma redundância mal projetada pode ter disponibilidade menor que o componente único.
 
 **Disponibilidade composta (modelo mental).**
+
 - Dependências críticas em série multiplicam: `A = a1 × a2 × ... × an`. O serviço não pode ser mais disponível que a interseção de suas dependências críticas.
 - Réplicas independentes em paralelo: `A = 1 − (1 − a)^n`. Duas réplicas de 99% dão 99,99% **somente** se forem de fato independentes.
 - Com causa comum de probabilidade `c`, o teto passa a ser aproximadamente `1 − c`, não importa quantas réplicas existam.
@@ -108,6 +110,7 @@ Os domínios lógicos são os mais traiçoeiros: réplicas em zonas diferentes r
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Cada fluxo crítico tem meta de disponibilidade e o domínio de falha contra o qual deve sobreviver.
 - [ ] O caminho completo de uma requisição foi percorrido para achar SPOFs visíveis, ocultos, humanos e de dados.
 - [ ] Dependências críticas externas e internas foram listadas com sua disponibilidade e plano (redundância, fallback, remoção do caminho crítico ou meta reduzida).
@@ -120,6 +123,7 @@ Os domínios lógicos são os mais traiçoeiros: réplicas em zonas diferentes r
 - [ ] O mecanismo de troca (health check, roteamento, promoção) é mais simples e disponível que o componente protegido.
 
 **Ao revisar**
+
 - [ ] Os deploys percorrem um domínio por vez, com pausa e verificação.
 - [ ] A perda de um domínio foi testada em produção ou em ambiente equivalente, com medição da capacidade restante.
 - [ ] A utilização por domínio em operação normal permanece abaixo do limite `(D − k)/D`; alertas existem para o excesso.
@@ -169,6 +173,7 @@ D=3, k=2  ->  fator 3,00 (33,3%)   # N+2 por domínio
 ```
 
 Exemplo: pico de 900 requisições/s, capacidade validada de 400 req/s por instância, 3 zonas, perda de 1 zona.
+
 - Instâncias para o pico: 900 / 400 = 2,25, arredonda para 3 (N).
 - Com 3 zonas e tolerância a 1 zona: duas zonas devem atender o pico, então cada zona precisa de `ceil(2,25 / 2) = 2` instâncias. Total: 6 instâncias; utilização normal de 900 / (6 × 400) = 37,5%; após perder uma zona, 900 / (4 × 400) = 56%.
 - Com 2 zonas: a zona restante deve atender 900, então cada uma precisa de 3 instâncias. Total: 6, igual ao caso de 3 zonas neste arredondamento, mas sem margem para manutenção simultânea. Sem o arredondamento (carga contínua), 3 zonas custam 3,4 instâncias-equivalentes contra 4,5 de 2 zonas.
@@ -217,20 +222,24 @@ falha do teste se: houve criação de capacidade, ação manual ou aumento de er
 ## Referências
 
 **Livros**
+
 - Beyer et al., *Site Reliability Engineering*, cap. 3 "Embracing Risk" — https://sre.google/sre-book/embracing-risk/ — embasa: custo crescente de cada "9" a mais, redundância como custo, disponibilidade como ceiling e não só floor, camadas com redundância diferente.
 - Beyer et al., *Site Reliability Engineering*, cap. 18 "Software Engineering in SRE" — https://sre.google/sre-book/software-engineering-in-sre/ — embasa: N+2 como requisito de redundância priorizável, planejamento de capacidade por intenção, redundância sujeita a restrições de posicionamento.
 - Martin Kleppmann, *Designing Data-Intensive Applications*, cap. 1 "Reliable, Scalable, and Maintainable Applications" e cap. 8 "The Trouble with Distributed Systems" (não aberto: citado por conhecimento consolidado) — embasa: falhas de hardware tendem a ser independentes, mas erros de software e de operação são correlacionados; a redundância de hardware não protege contra defeitos sistemáticos. Confirmado pelas fontes abertas abaixo sobre falha correlacionada e causa comum.
 - Michael T. Nygard, *Release It!*, 2ª ed., cap. "Stability Antipatterns" (Single Points of Failure, Unbalanced Capacities, Cascading Failures) (não aberto: citado por conhecimento consolidado) — embasa: SPOFs ocultos e capacidades desbalanceadas; ver também o ponto de dependência crítica das fontes abertas.
 
 **Artigos/papers**
+
 - AWS, *Fault Isolation Boundaries* (whitepaper), seção "Static stability" — https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/static-stability.html — embasa: pré-provisionamento, evitar dependência do plano de controle na recuperação, manter o estado existente, interação assíncrona com filas limitadas, inicialização independente.
 - Treynor, Dahlin, Rau, Beyer, *The Calculus of Service Availability*, ACM Queue, 2017 — https://sre.google/static/pdf/calculus_of.pdf — embasa: regra de uma casa "9" a mais para dependências críticas e o limite da disponibilidade pela interseção das dependências (conteúdo obtido por resumo de busca; o PDF baixado não pôde ser lido como texto).
 - Jim Gray, *Why Do Computers Stop and What Can Be Done About It?*, 1985 (não aberto: tentativa de acesso falhou; citado por conhecimento consolidado) — embasa: operação e software como causas principais de parada, falhas independentes de hardware e modularidade com pares de processos.
 
 **Blogs**
+
 - Amazon Builders' Library, *Static stability using Availability Zones* — https://builder.aws.com/content/3K9SiqiJ369TGkkGzqPM95BuYWI/static-stability-using-availability-zones — embasa: conta de 3 zonas com cerca de 50% de sobreprovisionamento, ativo-ativo e ativo-standby pré-provisionados, plano de controle versus plano de dados, chamadas zonais versus regionais (probabilidade de evitar a zona ruim), implantação alinhada às zonas.
 - Amazon Builders' Library, *Minimizing correlated failures in distributed systems* — https://builder.aws.com/content/3Ev2H7t3l2eZa9xBXiZcAjz12JK/minimizing-correlated-failures-in-distributed-systems — embasa: redundância depende de independência, causas comuns (energia, rede, DNS, lote de hardware, ações de operadores), implantação escalonada por zona, limites de velocidade nas ferramentas, células, software idêntico como fraqueza compartilhada, shuffle sharding, jitter com semente estável.
 
 **Sites/guias de referência**
+
 - AWS Well-Architected Framework, Reliability Pillar, REL11-BP05 *Use static stability to prevent bimodal behavior* — https://docs.aws.amazon.com/en_us/wellarchitected/2022-03-31/framework/rel_withstand_component_failures_static_stability.html — embasa: definição de comportamento bimodal, provisionar o suficiente em cada zona para perder uma, mais zonas reduzem a capacidade adicional, não permitir que clientes contornem o cache em falha.
 - Azure Architecture Center / Well-Architected, *Designing for redundancy* (RE:05) — https://learn.microsoft.com/en-us/azure/well-architected/reliability/redundancy — embasa: redundância em níveis, exemplo de duas réplicas a 60% (sobrecarga de 120% na falha), reserva morna versus fria, ativo-ativo em capacidade versus sobreprovisionado, carimbos de implantação, trade-offs de custo, desempenho e complexidade, proteção contra exclusão.

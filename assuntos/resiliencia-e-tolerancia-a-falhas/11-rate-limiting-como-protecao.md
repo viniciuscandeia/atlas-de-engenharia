@@ -12,6 +12,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/03-falhas-em-cascata-sobrecarga
 **Rate limiting (limitação de taxa)** é a rejeição deliberada, por chamador, do tráfego que excede um limite pré-definido. O limite é uma propriedade do par (chamador, recurso), não do estado instantâneo do servidor. O objetivo é que o excesso de um chamador não degrade os demais nem esgote a capacidade. Os termos *throttling* e *limitação de taxa* são usados quase como sinônimos; neste tópico, "limitar" abrange tanto limites de taxa (requisições por unidade de tempo) quanto de concorrência (requisições em andamento ao mesmo tempo).
 
 **Objetivos legítimos** (cada um leva a decisões de projeto diferentes):
+
 1. **Proteger contra abuso acidental**: script descontrolado, bug de cliente que entra em laço, reconexão em massa, retentativa sem controle. É o caso mais frequente e o mais importante para resiliência. Defesa contra abuso intencional e fraude pertence a [seguranca-por-design](../seguranca-por-design/) e ao tópico de abuso (assunto de segurança); aqui só interessa o tráfego legítimo que se excede.
 2. **Garantir justiça (fairness)**: cada chamador deve perceber o serviço como se fosse o único (experiência "single-tenant"). Como as cargas dos chamadores são em geral não correlacionadas, um pico súbito costuma vir de um só chamador, e limitar por chamador rejeita apenas o excesso dele.
 3. **Proteger uma dependência frágil**: o limite é aplicado nas chamadas de saída, para que o sistema não inunde uma dependência lenta ou com erros (ver "limitação no lado do cliente").
@@ -93,6 +94,7 @@ Coerência entre camadas: limite da borda **maior ou igual** ao do serviço para
 | Cliente grande ou crescimento esperado | Cota inicial com burst generoso e aumento automático conforme uso | Cota fixa quando o chamador depende dela (controle de custo, produto) |
 
 **Como derivar o valor do limite (procedimento)**
+
 1. Meça capacidade em recurso real (CPU, memória, conexões, I/O) por unidade de frota, não em requisições/s, porque o custo por requisição muda.
 2. Teste de carga **além** do ponto de quebra; o desejável é que o goodput (trabalho útil) se mantenha plano perto da saturação. Meça disponibilidade e latência vistas pelo cliente.
 3. Defina a capacidade utilizável (com margem para falha de uma unidade de isolamento e para o tempo de escalar).
@@ -145,6 +147,7 @@ O risco central: rejeitar não é gratuito, e um cliente rejeitado tende a tenta
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Objetivo de cada limitador declarado (abuso acidental, justiça, dependência frágil, previsibilidade de custo).
 - [ ] Gargalo que satura primeiro identificado por camada (taxa, concorrência, fila, CPU, dependência) e limite escolhido nessa dimensão.
 - [ ] Chave definida (identidade, operação, custo); política para tráfego sem identidade decidida.
@@ -157,6 +160,7 @@ O risco central: rejeitar não é gratuito, e um cliente rejeitado tende a tenta
 - [ ] Relação entre cota e autoescala definida (limitar enquanto a capacidade escala; limitar não substitui escalar).
 
 **Ao revisar**
+
 - [ ] Todo limitador novo passou por observação antes de bloquear e tem alerta de frequência de disparo.
 - [ ] Rejeição ocorre no início do pipeline e o caminho de rejeição foi testado sob carga.
 - [ ] Erro de cota é distinguível do erro de indisponibilidade e orienta a retentativa.
@@ -261,19 +265,23 @@ funcao chamar(dependencia, req):
 ## Referências
 
 **Livros**
+
 - Beyer, Jones, Petoff, Murphy (orgs.), *Site Reliability Engineering*, cap. 21 "Handling Overload" — https://sre.google/sre-book/handling-overload/ — embasa: limites por cliente derivados de capacidade em recursos reais (não em consultas por segundo), sobre-assinatura de cotas, limitação adaptativa no cliente, criticidade, orçamentos de retentativa, sinais de utilização e retentativa apenas na camada imediatamente acima.
 - Nygard, *Release It!*, 2ª ed. (Pragmatic Bookshelf), padrões de estabilidade (Steady State, Fail Fast, Bulkheads) e antipadrões de capacidade — (não aberto: citado por conhecimento consolidado) — embasa: rejeitar cedo e limitar entradas como proteção contra esgotamento de recursos; confirmado pelas fontes abertas acima.
 - Adkins et al., *Building Secure and Reliable Systems*, cap. sobre design para resiliência (limitação de taxa, graceful degradation, controles por cliente) — (não aberto: citado por conhecimento consolidado) — embasa: aplicar controles de cota por cliente e limites de saída como defesa de disponibilidade; confirmado por *Site Reliability Engineering* e pelas fontes abertas acima.
 
 **Artigos/papers**
+
 - Maurer, "Fail at Scale", ACM Queue / Communications of the ACM, 2015 — resumo aberto em https://blog.acolyer.org/2015/11/19/fail-at-scale-controlling-queue-delay/ (a página original, https://cacm.acm.org/practice/fail-at-scale, retornou 403 e não foi aberta) — embasa: limite de concorrência no cliente por serviço de destino (requisição acima do limite é marcada como erro imediatamente), controlled delay e LIFO adaptativo no servidor, alerta de que mudanças de configuração implantadas rapidamente são causa comum de incidente.
 
 **Blogs**
+
 - Tarjan, "Scaling your API with rate limiters", Stripe Blog — https://stripe.com/blog/rate-limiters — embasa: os quatro mecanismos (taxa por usuário, concorrência, load shedder por frota com reserva para tráfego crítico, load shedder por utilização de workers), falhar aberto, kill switches, alertas, lançamento em modo de observação (dark launch) e início pelo limitador de taxa.
 - Amazon Builders' Library, "Fairness in multi-tenant systems" — https://builder.aws.com/content/3Eupj3d2bo4fEvlzYbICMZNhQ3B/fairness-in-multi-tenant-systems — embasa: justiça como experiência single-tenant, chave por conta ou recurso, custo ponderado, chaves de alta cardinalidade, contador distribuído (divisão, hash consistente, compartilhamento assíncrono), cotas versus capacidade, relação com load shedding, comportamento de chamadores síncronos e assíncronos, avaliação segura de regras.
 - Amazon Builders' Library, "Using load shedding to avoid overload" — https://builder.aws.com/content/3Eun1EEyX6p2e3VYNyRLSJzLuMV/using-load-shedding-to-avoid-overload — embasa: diferença entre load shedding e throttling, teste de carga além do ponto de quebra, falso positivo zero, custo da rejeição, métrica de latência separada, amplificação de retentativas.
 - Amazon Builders' Library, "Avoiding overload in distributed systems by putting the smaller service in control" — https://builder.aws.com/content/3EukISjbJAGNdrxjKaN6RG0wlHG/avoiding-overload-in-distributed-systems-by-putting-the-smaller-service-in-control — embasa: inversão de escala (razão ~100×), serviço menor controla o ritmo, estabilidade estática, conexões invertidas.
 
 **Sites/guias de referência**
+
 - Azure Architecture Center, "Throttling pattern" — https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling — embasa: throttling como laço de controle, alinhar limite ao componente que satura primeiro, escolha de algoritmo, contador local versus central, rejeição barata, propagar sinais de dependências, limites adaptativos com teto, configuração em tempo de execução, controles de borda versus limitação interna, cache não substitui limite.
 - Google Cloud Architecture Center, "Rate-limiting strategies and techniques" — https://docs.cloud.google.com/architecture/rate-limiting-strategies-techniques — embasa: motivação (carga súbita, erro de configuração de cliente, custo), cotas de recurso e de taxa, escopo zonal/regional/global; a página não detalha chave, camadas nem política de falha, que vêm das demais fontes.

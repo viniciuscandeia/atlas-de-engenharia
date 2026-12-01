@@ -14,6 +14,7 @@ relacionados: [planejamento-e-requisitos/05-riscos-premissas-e-incertezas, plane
 **Duas dimensões em cada aresta.** Toda relação tem (a) um lado técnico: onde os modelos se tocam, qual contrato atravessa a fronteira, como a tradução é feita; e (b) um lado organizacional: quem controla cada lado, quem pode mudar o contrato, quem depende de quem. O mapa só serve ao planejamento quando registra as duas.
 
 **Relações entre times (classificação de partida).**
+
 - **Mutuamente dependentes:** as entregas de ambos só funcionam juntas. Aponta para *partnership*.
 - **Upstream/downstream:** as ações do upstream afetam o downstream; as do downstream não afetam de modo significativo o upstream. O upstream pode ter sucesso independentemente do destino do downstream. A influência (código, calendário, capacidade de resposta a mudanças) flui do upstream ao downstream, nunca o contrário.
 - **Livres:** mudanças no outro contexto não afetam o sucesso nem o fracasso. Sem vínculo técnico ou organizacional. Aponta para *separate ways*.
@@ -133,6 +134,7 @@ relacionados: [planejamento-e-requisitos/05-riscos-premissas-e-incertezas, plane
 ## Checklist
 
 **Ao planejar**
+
 - [ ] A pergunta que o mapa deve responder está escrita (por exemplo, "onde a entrega X depende de outro time?").
 - [ ] Os bounded contexts do escopo estão listados, nomeados e com dono (ou com a propriedade marcada como incerta).
 - [ ] Os sistemas externos e legados com que se integra estão incluídos como contextos.
@@ -146,6 +148,7 @@ relacionados: [planejamento-e-requisitos/05-riscos-premissas-e-incertezas, plane
 - [ ] Há dono do mapa e gatilhos de revisão definidos.
 
 **Ao revisar**
+
 - [ ] Cada aresta foi descrita por ambos os lados e as divergências foram resolvidas ou registradas.
 - [ ] Nenhuma relação assume padrão de cooperação sem a cadência de comunicação correspondente.
 - [ ] Todo conformista foi escolhido de propósito e o custo para o design foi aceito; não é conformidade por omissão.
@@ -263,17 +266,21 @@ revisar quando:
 ## Referências
 
 **Livros**
+
 - Eric Evans, *Domain-Driven Design Reference: Definitions and Pattern Summaries* (texto do autor, resumo dos padrões do livro *Domain-Driven Design*, parte "Maintaining Model Integrity"), seções Context Map, Partnership, Shared Kernel, Customer/Supplier, Conformist, Anticorruption Layer, Open-host Service, Published Language, Separate Ways e Big Ball of Mud — https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf — embasa: definições e intenção de cada padrão, o enunciado do context map, upstream/downstream, o cuidado com o veto do downstream e a promessa sem incentivo do upstream.
 - Vlad Khononov, *Learning Domain-Driven Design*, cap. 4 "Integrating Bounded Contexts" — https://www.wantedly.com/companies/bebit/post_articles/962082 (resumo do capítulo por terceiros; a página da editora, https://www.oreilly.com/library/view/learning-domain-driven-design/9781098100124/ch04.html, não pôde ser aberta: acesso negado) — embasa: agrupamento em cooperação, customer/supplier e separate ways; critérios de uso e de evitar; guia de decisão (comunicação, poder, tipo de subdomínio, estabilidade do modelo, duplicação versus coordenação); implementação de shared kernel com testes de integração; OHS e linguagem publicada versionada.
 - Vaughn Vernon, *Implementing Domain-Driven Design*, cap. 3 "Context Maps" (não aberto: citado por conhecimento consolidado; a página da editora retornou acesso negado). Confirmado em fonte aberta: a ideia de começar mapeando a situação atual do projeto e os relacionamentos de integração, e o conjunto de padrões (partnership, shared kernel, customer-supplier, conformist, ACL, OHS, PL), que também aparecem em https://contextmapper.org/docs/context-map/ — embasa: mapear o estado atual antes de desenhar o futuro.
 
 **Artigos/papers**
+
 - Alberto Brandolini, *Strategic Domain Driven Design with Context Mapping*, InfoQ — https://www.infoq.com/articles/ddd-contextmapping/ — embasa: critérios para separar contextos (homônimos, mesmo conceito com usos diferentes, sistemas externos, legado), mapa como instrumento "fuzzy" de trabalho, marcação de áreas ambíguas, custo comparado de ACL versus cooperação, time como maior unidade de compartilhamento de modelo, mapa que revela a organização contra o projeto.
 
 **Blogs**
+
 - Global App Testing Engineering, *Domain Cartographers: how to draw a Context Map* — https://www.globalapptesting.com/engineering/domain-cartographers-how-to-draw-a-context-map — embasa: processo prático de desenhar o mapa (candidatos, escrutínio, relações vistas dos dois lados, simplificação, mapas filtrados por tipo), a ilegibilidade do mapa completo, a propriedade incerta em organizações pequenas e o uso do mapa em planejamento técnico e revisões de código.
 
 **Sites/guias de referência**
+
 - DDD Crew, *Context Mapping* — https://github.com/ddd-crew/context-mapping — embasa: nove padrões e três relações de times (mutuamente dependentes, upstream-downstream, livres), mapas pequenos por pergunta, múltiplas perspectivas, explicar os padrões antes de desenhar.
 - Context Mapper, *Context Map* — https://contextmapper.org/docs/context-map/ — embasa: relações simétricas (partnership, shared kernel) e assimétricas (upstream-downstream, customer-supplier), papéis upstream (OHS, PL) e downstream (conformist, ACL), mapas as-is e to-be, mapas de sistemas e organizacionais, atributo de poder do downstream.
 - Context Mapper, *Partnership* — https://contextmapper.org/docs/partnership/ e *Shared Kernel* — https://contextmapper.org/docs/shared-kernel/ — embasa: simetria dessas duas relações.

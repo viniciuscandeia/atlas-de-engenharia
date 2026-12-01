@@ -12,17 +12,20 @@ relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-co
 **Calibrar** é ajustar a quantidade e a sofisticação das técnicas de design de código ao problema real de cada módulo. Nenhuma técnica do assunto é boa ou má em si: cada uma troca cerimônia (mais classes, mais indireção, mais convenções) por capacidade de absorver mudança ou complexidade. O erro simétrico é pagar a cerimônia onde não há o que absorver, ou recusá-la onde a complexidade já está cobrando juros.
 
 **Modelo mental de custo.** Toda técnica tem quatro custos além de escrever o código:
+
 - **Cerimônia**: arquivos, camadas, tipos e mapeamentos extras por mudança simples.
 - **Curva de aprendizado**: quanto tempo uma pessoa nova leva para mudar o módulo com segurança.
 - **Rastreabilidade**: quantos saltos entre a entrada (requisição, evento) e o efeito (gravação, saída). Indireção demais esconde o fluxo.
 - **Custo de carregar**: o código extra complica toda modificação futura enquanto existir, usado ou não.
 
 **Duas complexidades distintas.**
+
 - *Complexidade essencial* vem do problema de negócio: regras, exceções, estados, invariantes. Não some, só se organiza.
 - *Complexidade acidental* vem das escolhas de solução: camadas sem função, abstrações especulativas, configuração demais. Pode e deve ser removida.
 O design adequado dimensiona a estrutura pela complexidade essencial e elimina a acidental. Excesso de engenharia é complexidade acidental adicionada por antecipação; falta de engenharia é complexidade essencial desorganizada.
 
 **Eixos que guiam a dose de design.**
+
 1. *Complexidade do domínio*: quantidade e interdependência de regras de negócio.
 2. *Volatilidade*: frequência com que as regras mudam.
 3. *Valor estratégico*: o módulo diferencia o produto (subdomínio central), apoia o negócio sem diferenciar (suporte) ou resolve problema comum já bem resolvido (genérico). A classificação em si é técnica de descoberta, tratada em `../planejamento-e-requisitos/`; aqui ela é consumida como entrada.
@@ -39,6 +42,7 @@ O design adequado dimensiona a estrutura pela complexidade essencial e elimina a
 **YAGNI e custos de antecipar.** Capacidade construída para uso futuro presumido ("funcionalidade presuntiva") paga quatro custos: construir (pode nunca ser usada), atraso (esforço tirado do que importa hoje), carregar (complexidade permanente) e reparar (implementada cedo, com menos informação, costuma sair errada). YAGNI não proíbe práticas que mantêm o código maleável (testes, refatoração, integração frequente): elas são o que torna seguro adiar decisões.
 
 **Reversibilidade.** A complexidade de um sistema cresce com a irreversibilidade das decisões. Decisões baratas de reverter podem ser tomadas rápido, com o que se sabe; decisões caras merecem investigação e alternativas comparadas antes. Reversibilidade no nível de código, do mais barato ao mais caro:
+
 - *Muito barata* (renomear, extrair função, mover dentro do módulo, introduzir objeto de valor interno): refatoração local assistida por ferramenta e testes.
 - *Barata* (trocar algoritmo atrás de interface estável, trocar estrutura de dados interna): alterações confinadas a um módulo.
 - *Média* (assinatura de interface pública entre módulos da mesma base, divisão de um módulo em dois): toca chamadores, mas todos estão no mesmo repositório e testáveis juntos.
@@ -155,6 +159,7 @@ O design adequado dimensiona a estrutura pela complexidade essencial e elimina a
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Classifiquei o módulo (central, suporte, genérico, descartável) e registrei a hipótese de volatilidade?
 - [ ] Escolhi o degrau mais simples que dá conta das regras conhecidas e anotei os sintomas que disparam a promoção?
 - [ ] Listei as decisões do módulo por custo de reverter e separei as caras das baratas?
@@ -166,6 +171,7 @@ O design adequado dimensiona a estrutura pela complexidade essencial e elimina a
 - [ ] Conferi o custo em cerimônia, aprendizado e rastreabilidade da técnica que vou usar para a equipe real?
 
 **Ao revisar**
+
 - [ ] O diff segue o estilo do entorno, ou a divergência está justificada por defeito, risco ou bloqueio?
 - [ ] Alguma interface, fábrica, camada ou injeção existe sem segunda implementação e sem necessidade de teste?
 - [ ] Há abstração criada a partir de um único caso de uso?
@@ -243,20 +249,24 @@ Tentação a recusar: criar para o módulo A interface de repositório, fábrica
 ## Referências
 
 **Livros**
+
 - John Ousterhout, *A Philosophy of Software Design*, caps. 1, 3, 9, 11, 16, 17, 19 (complexidade, programação estratégica e tática, investimento de 10% a 20%, projetar duas vezes, consistência, tendências) — https://dev.to/carstenbehrens/summary-of-a-philosophy-of-software-design-by-john-ousterhout-c52 (resumo por capítulo, não é o livro) e https://lethain.com/notes-philosophy-software-design/ (notas) — embasa: investimento contínuo em design, "projetar duas vezes", consistência com limite, ressalva para produtos muito iniciais. (livro não aberto: citado por conhecimento consolidado; regras confirmadas por duas resenhas abertas)
 - Vlad Khononov, *Learning Domain-Driven Design*, caps. 5, 6 e 10 (padrões de lógica de negócio e heurísticas de design) — https://books.google.com/books?id=jSVhzgEACAAJ (registro do livro, sem texto) e resumo do capítulo em https://www.endpointdev.com/blog/2026/04/implementing-business-logic-ddd-part-2/ e https://www.endpointdev.com/blog/2026/05/applying-it-in-practice-ddd-part-4/ — embasa: escala roteiro de transação, registro ativo, modelo de domínio e eventos conforme complexidade; migração entre degraus; teste alinhado ao padrão. (livro não aberto: o texto do editor retornou acesso negado; citado por conhecimento consolidado, capítulo 10, e confirmado por fontes abertas acima. A associação explícita padrão × tipo de subdomínio é inferência dessas fontes, não citação.)
 - Martin Fowler, *Patterns of Enterprise Application Architecture*, cap. 9 (organização da lógica de domínio) — https://martinfowler.com/eaaCatalog/transactionScript.html e https://martinfowler.com/eaaCatalog/domainModel.html (verbetes do catálogo; o critério de escolha detalhado está no capítulo, não aberto) — embasa: definição dos padrões roteiro de transação e modelo de domínio, e a associação do modelo de domínio a lógica complexa.
 - Kent Beck, *Extreme Programming Explained*, e *Tidy First?* — (não aberto: citado por conhecimento consolidado; cap. de projeto incremental, e a ideia de separar arrumação da mudança funcional) — embasa: a regra de separar melhoria oportunista da mudança de comportamento; o princípio de projeto incremental é confirmado pelos artigos abertos abaixo.
 
 **Artigos/papers**
+
 - Martin Fowler, "Is Design Dead?" — https://martinfowler.com/articles/designDead.html — embasa: design planejado × evolutivo, custo de mudança, práticas habilitadoras, YAGNI, ponto de partida arquitetural amplo, reversibilidade, vontade de projetar, quais temas são difíceis de refatorar.
 - Frederick P. Brooks, "No Silver Bullet: Essence and Accidents of Software Engineering" — (não aberto: o PDF foi baixado mas o texto não foi extraível; citado por conhecimento consolidado) — embasa: distinção entre complexidade essencial e acidental usada em Conceitos.
 
 **Blogs**
+
 - Martin Fowler, bliki, "Design Stamina Hypothesis" — https://martinfowler.com/bliki/DesignStaminaHypothesis.html — embasa: curva com e sem design, ponto de cruzamento, "semanas, não meses".
 - Martin Fowler, bliki, "Yagni" — https://martinfowler.com/bliki/Yagni.html — embasa: quatro custos de funcionalidade presuntiva, distinção para arquitetura habilitadora, ressalvas.
 - Martin Fowler, bliki, "Sacrificial Architecture" — https://martinfowler.com/bliki/SacrificialArchitecture.html — embasa: aceitar substituição, modularidade como condição, qualidade interna não sacrificada, quem decide descartar.
 - Martin Fowler, bliki, "Technical Debt Quadrant" — https://martinfowler.com/bliki/TechnicalDebtQuadrant.html — embasa: dívida prudente × imprudente, deliberada × inadvertida.
 
 **Sites/guias de referência**
+
 - (nenhum além dos acima)

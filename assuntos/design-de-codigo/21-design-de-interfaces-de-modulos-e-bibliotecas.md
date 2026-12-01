@@ -191,6 +191,7 @@ A compatibilidade comportamental é a mais frequente e a mais difícil de avalia
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Os casos de uso dos consumidores estão escritos, com código de exemplo do lado do consumidor, antes de implementar.
 - [ ] Há uma especificação de uma página e pelo menos uma pessoa que não a conhece a revisou.
 - [ ] A superfície pública está declarada de forma explícita e verificada por ferramenta; tudo mais é privado.
@@ -205,6 +206,7 @@ A compatibilidade comportamental é a mais frequente e a mais difícil de avalia
 - [ ] Há plano de evolução: quem é dono, como se saberá quem usa, como se migrará.
 
 **Ao revisar**
+
 - [ ] A mudança foi classificada por compatibilidade de código-fonte, binária e comportamental; nenhuma quebra passou sem decisão consciente.
 - [ ] Nada foi removido ou teve significado alterado; se foi, o nome novo coexiste e o antigo está marcado com instrução de migração.
 - [ ] Nenhum parâmetro foi renomeado, reordenado ou teve o padrão alterado sem avaliação.
@@ -331,6 +333,7 @@ interface CanalDeEntrega            // para IMPLEMENTADORES; separada da API de 
 ## Referências
 
 **Livros**
+
 - Titus Winters, Tom Manshreck, Hyrum Wright, *Software Engineering at Google*, cap. 1 (What Is Software Engineering?) — https://abseil.io/resources/swe-book/html/ch01.html — embasa: Lei de Hyrum e sua mitigação sem eliminação, sustentabilidade, Churn Rule e responsabilidade do provedor por migrar consumidores, ordem de iteração como dependência não prometida.
 - Titus Winters, Tom Manshreck, Hyrum Wright, *Software Engineering at Google*, cap. 15 (Deprecation) — https://abseil.io/resources/swe-book/html/ch15.html — embasa: obsolescência consultiva × compulsória, dono e marcos, avisos acionáveis, bloqueio de novos usos por lista de visibilidade, projetar para o substituto.
 - Titus Winters, Tom Manshreck, Hyrum Wright, *Software Engineering at Google*, cap. 22 (Large-Scale Changes) — https://abseil.io/resources/swe-book/html/ch22.html — embasa: migração conduzida por quem é dono da interface, mudança automática em fatias testáveis, apelidos de tipo e funções que encaminham para convivência, análise estática contra regressão.
@@ -340,15 +343,18 @@ interface CanalDeEntrega            // para IMPLEMENTADORES; separada da API de 
 - Jaroslav Tulach, *Practical API Design: Confessions of a Java Framework Architect* (separação entre API de consumo e interface de provedor, evolução de interfaces) (não aberto: citado por conhecimento consolidado); a distinção consumidor × implementador é confirmada pelos slides de Bloch (SPI e regra dos três) e pela documentação sobre quebra ao acrescentar membro a interface implementada por terceiros, abaixo.
 
 **Artigos/papers**
+
 - Joshua Bloch, *How to Design a Good API and Why it Matters* (palestra, slides) — https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/32713.pdf — embasa: características de uma boa API, escrever contra a API cedo, regra dos três para plug-ins, "pequena como possível mas não menor", não deixar a implementação vazar, visibilidade mínima, nomes, documentar, menor surpresa, falhar cedo, acesso programático a dados em texto, sobrecarga, parâmetros, retornos vazios, projeto para herança.
 - Michi Henning, *API Design Matters*, ACM Queue/Communications of the ACM, 2009 (reimpressão) — https://www.se.rit.edu/~swen-440/reading/Henning%20-%202009%20-%20API%20design%20matters.pdf — embasa: custo de APIs ruins ser multiplicado pelos chamadores, projetar do ponto de vista de quem chama, "não passar a batata", documentar antes de implementar e testar com quem não conhece, completar a documentação do comportamento em erro, consistência e transferência de aprendizado, compatibilidade que acumula resíduo.
 - Scott Meyers, *The Most Important Design Guideline?*, IEEE Software, 2004 — https://www.aristeia.com/Papers/IEEE_Software_JulAug_2004_revised.htm — embasa: "fácil de usar certo e difícil de usar errado", responsabilidade do projetista pelo uso errado, tipos distintos para dia/mês/ano, restrição de valores, e as ressalvas (restringir não garante correção e pode atrapalhar o uso correto).
 
 **Blogs**
+
 - Rich Hickey, *Spec-ulation* (transcrição da palestra) — https://github.com/matthiasn/talk-transcripts/blob/master/Hickey_Rich/Spec_ulation.md — embasa: crescer × quebrar, exigir menos e fornecer mais como acréscimo, nome novo em vez de mudar o significado, remoção como quebra, crítica ao número de versão maior (posição minoritária).
 - Martin Fowler, *FluentInterface* — https://martinfowler.com/bliki/FluentInterface.html — embasa: interface fluente como qualidade de linguagem de domínio, custo de projeto, nomes só fazem sentido em contexto, relação com separação comando-consulta.
 
 **Sites/guias de referência**
+
 - Hyrum's Law — https://www.hyrumslaw.com/ — embasa: enunciado da lei, interface implícita convergindo para a implementação, "compatibilidade bug a bug".
 - Versionamento Semântico 2.0.0 — https://semver.org/ — embasa: declarar a superfície pública, versão maior/menor/correção, obsolescência em versão menor antes da remoção, 0.y.z como instável.
 - Microsoft Learn, *.NET API changes that affect compatibility* — https://learn.microsoft.com/en-us/dotnet/core/compatibility/library-change-rules — embasa: quais mudanças são permitidas ou proibidas por tipo de compatibilidade (tabela de revisão), valor padrão como parte do contrato, nova sobrecarga que muda resolução, nova exceção em caminho antigo, mudar síncrono/assíncrono, ordem e número de eventos.

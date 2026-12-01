@@ -12,6 +12,7 @@ relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-co
 **Smell** (cheiro de código) é uma estrutura observável no código que sugere, com frequência, um problema de design mais profundo. É um **indício, não um defeito**: não prova bug, não é violação de regra e pode ser a escolha correta no contexto. O termo foi cunhado por Kent Beck e popularizado no catálogo de Fowler e Beck. A utilidade do conceito está em dar nome e critério a algo que antes era "estética vaga": um bom smell é fácil de farejar rápido e aponta para uma refatoração conhecida.
 
 Três propriedades definem o uso correto:
+
 - **Indício.** Detectar o smell abre uma investigação; a decisão de agir depende de custo, frequência de mudança e contexto.
 - **Heurística humana.** O catálogo original recusa critérios numéricos precisos: não há métrica que supere a intuição informada de quem lê o código. Limiares numéricos (tamanho, número de campos) ajudam a *triar*, não a decidir ([25](./25-metricas-e-analise-estatica-de-codigo.md)).
 - **Remédio nomeado.** Cada smell se associa a refatorações-padrão. A mecânica dessas refatorações está em [23](./23-refatoracao/INDICE.md); aqui só se indica *qual* aplicar.
@@ -218,6 +219,7 @@ O código de teste tem o seu catálogo (código, comportamento e projeto), e o c
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Já identifiquei os hotspots (mudança frequente x complexidade) antes de escolher alvos de refatoração.
 - [ ] Para cada alvo, escrevi qual smell explica a dificuldade e qual refatoração o trata (vocabulário do catálogo).
 - [ ] Classifiquei o smell por coesão, acoplamento, dispersão ou indireção inútil.
@@ -227,6 +229,7 @@ O código de teste tem o seu catálogo (código, comportamento e projeto), e o c
 - [ ] Incluí na verificação de entrada (revisão, passo antes do commit) o checklist de smells, para barrar na criação.
 
 **Ao revisar**
+
 - [ ] A mudança introduziu função longa, classe grande, lista longa de parâmetros ou ramificação repetida?
 - [ ] O novo código acessa dados alheios demais (inveja), navega cadeias ou conhece internos de outra unidade?
 - [ ] Uma mudança conceitual exigiu tocar muitos arquivos (cirurgia com espingarda)? A mesma unidade mudou por razões diferentes (divergência)?
@@ -300,6 +303,7 @@ Critério de parada: um país novo vira uma classe e uma linha na fábrica (muda
 ## Referências
 
 **Livros**
+
 - Martin Fowler (com Kent Beck), *Refactoring: Improving the Design of Existing Code*, 2ª ed., cap. 3 "Bad Smells in Code" — https://www.informit.com/articles/article.aspx?p=2952392 (e páginas seguintes `&seqNum=2` a `&seqNum=23`, trechos oficiais da editora) — embasa: definição de smell, ausência de métricas precisas, e para cada smell a descrição, as refatorações e as ressalvas de Duplicated Code, Long Function, Long Parameter List, Global Data, Mutable Data, Divergent Change, Shotgun Surgery, Feature Envy, Primitive Obsession, Repeated Switches, Loops, Lazy Element, Speculative Generality, Message Chains, Middle Man, Insider Trading, Large Class, Data Class, Refused Bequest.
 - Fowler e Beck, *Refactoring*, 1ª ed., cap. 3 — https://courses.cs.duke.edu/compsci307d/current/readings/CodeSmells.pdf (rascunho de pré-publicação em material de curso; os nomes diferem do livro publicado) — embasa: motivação do conceito ("when" da refatoração), regra "coloque junto o que muda junto", exceção de Strategy e Visitor para Feature Envy, a ressalva sobre Long Parameter List (evitar dependência) e o papel de Comments como desodorante.
 - Girish Suryanarayana, Ganesh Samarthyam e Tushar Sharma, *Refactoring for Software Design Smells* — https://shop.elsevier.com/books/refactoring-for-software-design-smells/suryanarayana/978-0-12-801397-7 (página oficial) e https://www.slideshare.net/slideshow/refactoring-for-software-design-smells-icse-2014-tutorial/35564821 (slides do tutorial dos autores) — embasa: 25 smells de design em quatro princípios (abstração, encapsulamento, modularização, hierarquia) e as definições resumidas na tabela.
@@ -307,6 +311,7 @@ Critério de parada: um país novo vira uma classe e uma linha na fábrica (muda
 - William C. Wake, *Refactoring Workbook*; William J. Brown et al., *AntiPatterns*; Arthur J. Riel, *Object-Oriented Design Heuristics*; Lanza e Marinescu, *Object-Oriented Metrics in Practice* — (não abertos: sugeridos pelo curador; nenhuma afirmação deste tópico depende exclusivamente deles).
 
 **Artigos/papers**
+
 - Michele Tufano et al., "When and Why Your Code Starts to Smell Bad", ICSE 2015 — https://people.lu.usi.ch/bavotg/papers/icse2015_badSmells.pdf — embasa: 200 projetos de código aberto, 579.671 commits, 9.164 commits de introdução de smell analisados manualmente; a maioria dos smells nasce com o arquivo; 60% a 66% dos commits introdutores são de aprimoramento (mais de 80% somando novas funcionalidades), 6% a 16% de correção de defeito, 4% a 11% de refatoração (394 casos de refatoração que introduziram smell); introdução concentrada no último mês antes de release; introdutores são os donos do arquivo, sob carga de trabalho alta; só cinco smells estudados.
 - Fabio Palomba et al., "On the Diffuseness and the Impact on Maintainability of Code Smells: A Large Scale Empirical Investigation", *Empirical Software Engineering*, 2018 — https://fpalomba.github.io/pdf/Journals/J9.pdf — embasa: 395 releases de 30 projetos, 17.350 instâncias validadas manualmente de 13 smells; os mais difusos têm código longo ou complexo; Feature Envy, Lazy Class, Message Chain e Middle Man são pouco difusos; classes com smell têm mudança (efeito grande) e defeito (efeito médio) maiores, e mais smells implicam mais mudança e defeito; remover o smell ajuda a propensão a mudar, mas a ligação com defeitos é em muitos casos co-ocorrência, não causa direta.
 - Tracy Hall, Min Zhang, David Bowes e Yi Sun, "Some Code Smells Have a Significant but Small Effect on Faults", *ACM TOSEM*, 2014 — https://uhra.herts.ac.uk/id/eprint/4627/ — embasa: cinco smells (Data Clumps, Switch Statements, Speculative Generality, Message Chains, Middle Man) em três sistemas; efeito sobre defeitos sempre abaixo de 10%, às vezes redutor, variando por sistema; refatoração arbitrária provavelmente não reduz defeitos.
@@ -315,10 +320,12 @@ Critério de parada: um país novo vira uma classe e uma linha na fábrica (muda
 - Lucas Vegi e Marco Túlio Valente, "Code Smells in Elixir: Early Results from a Grey Literature Review" — https://ar5iv.labs.arxiv.org/html/2203.08877 — embasa: 20 dos 22 smells clássicos se aplicam a código funcional (herança recusada e hierarquias paralelas não); smells próprios de ecossistema funcional.
 
 **Blogs**
+
 - Martin Fowler, bliki "CodeSmell" — https://martinfowler.com/bliki/CodeSmell.html — embasa: smell como sinal de superfície que aponta problema mais profundo, não é defeito em si; critério de ser "farejável" rápido.
 - InfoQ, cobertura da palestra de Adam Tornhill sobre priorização de dívida técnica — https://www.infoq.com/news/2017/04/tornhill-prioritise-tech-debt — embasa: hotspots (churn x tamanho/complexidade) como taxa de juros do débito; mudança concentrada em poucas áreas; acompanhar tendência de complexidade.
 
 **Sites/guias de referência**
+
 - Refactoring.Guru, "Code Smells" — https://refactoring.guru/refactoring/smells e páginas por smell (https://refactoring.guru/smells/long-method, .../shotgun-surgery, .../divergent-change, .../feature-envy, .../primitive-obsession, .../switch-statements, .../refused-bequest, .../inappropriate-intimacy, .../speculative-generality, .../data-class) — embasa: as cinco famílias e seus membros; sintomas, causas, tratamento e exceções (switch em fábrica, Strategy/Visitor, framework com generalidade).
 - Mäntylä, "A Taxonomy for Bad Code Smells" (cópia em material de curso) — https://courses.cs.duke.edu/compsci308/spring23/resources/Code_Smells_Taxonomy.pdf — embasa: agrupamento em cinco famílias e a discussão de cada uma (inchaços, abusadores de OO, inibidores de mudança, dispensáveis, acopladores).
 - Stefan Reichhart, "TestSmells in a Nutshell" — https://scg.unibe.ch/wiki/alumni/stefanreichhart/testsmells/testsmellsinanutshell — embasa: catálogo de smells de teste (código, comportamento, sensibilidade, projeto).

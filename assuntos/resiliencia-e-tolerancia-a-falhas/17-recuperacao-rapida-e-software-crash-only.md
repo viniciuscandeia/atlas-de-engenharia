@@ -99,6 +99,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/01-fundamentos-de-resiliencia-e
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Todo estado importante está identificado, classificado (transacional, sessão, derivável, descartável) e vive em repositório próprio.
 - [ ] Cada componente tem uma única operação de parar (externa) e uma única de partir (recuperação).
 - [ ] Operações repetíveis têm chave de idempotência ou sequência; quais não são repetíveis está documentado.
@@ -113,6 +114,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/01-fundamentos-de-resiliencia-e
 - [ ] Há plano de reinício em massa (implantação, volta de manutenção) com lotes.
 
 **Ao revisar**
+
 - [ ] Matar o processo em momento arbitrário durante teste de carga não perde nem corrompe dado.
 - [ ] Reiniciar toda a frota em ambiente representativo não causa falha em cascata.
 - [ ] Contador de reinícios por instância e por janela é observado e alarmado; não há reinício silencioso.
@@ -214,15 +216,19 @@ chamador:
 ## Referências
 
 **Livros**
+
 - Beyer, Jones, Petoff, Murphy (orgs.), *Site Reliability Engineering*, cap. 22 "Addressing Cascading Failures" (seções sobre partida lenta, cache frio, comportamento de reinício, laços de reinício, saída por redução de tráfego) — https://sre.google/sre-book/addressing-cascading-failures/ — embasa: partida a frio, cache de latência versus de capacidade, laço de reinício, reinício como remédio e como agravante, verificação de vida versus de aptidão, redução de tráfego e rampa, recomendações de recuperação.
 - Nygard, *Release It!* (2ª ed.), padrões de estabilidade, em especial "Fail Fast" e a discussão de deixar falhar e supervisão (não aberto: citado por conhecimento consolidado; capítulos de padrões de estabilidade) — embasa: reinício como mecanismo normal e limite de tempo; confirmado pelas fontes abertas acima.
 
 **Artigos/papers**
+
 - Candea, Fox, "Crash-Only Software", HotOS IX, 2003 — https://www.usenix.org/legacy/events/hotos03/tech/full_papers/candea/candea.pdf — embasa: definição `parar = falhar` e `partir = recuperar`, propriedades intra e inter-componente, estado em repositórios dedicados, timeouts, arrendamentos, requisições autodescritivas, "tente após N", rejuvenescimento e reinício de componentes apenas suspeitos.
 - Candea et al., "Microreboot — A Technique for Cheap Recovery", OSDI 2004 — https://www.usenix.org/legacy/events/osdi04/tech/full_papers/candea/candea.pdf — embasa: microrreinício, externalização de estado de sessão, política recursiva, idempotência para retentativa, tolerância a falsos positivos, redução de ~98% em requisições falhas e limiar de ~8 s de percepção do usuário (conferido no texto extraído do PDF).
 
 **Blogs**
+
 - Amazon Builders' Library, "Avoiding insurmountable queue backlogs" — https://builder.aws.com/content/3EuRcgkTP1MI0c7zM8W6HL3WIqA/avoiding-insurmountable-queue-backlogs (redirecionamento a partir de https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs/) — embasa: modos bimodais, tempo de drenagem de acúmulo, medição da idade da mensagem na primeira tentativa, desvio de tráfego antigo ou excedente, prioridade ao novo, arrendamento (visibilidade) e batimento.
 
 **Sites/guias de referência**
+
 - Google SRE, capítulo "Addressing Cascading Failures" (mesma URL do livro acima, usado como guia aberto de recuperação em cascata) — https://sre.google/sre-book/addressing-cascading-failures/ — embasa: sequência de ações de recuperação (reverter mudanças, aumentar recursos, desligar verificações que matam, reiniciar com cuidado, derrubar tráfego, modo degradado, eliminar carga em lote).

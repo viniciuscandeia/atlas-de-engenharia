@@ -50,6 +50,7 @@ Há ainda a visão de "estilos" por finalidade: melhorar uma organização, visl
 > Fora de escopo deste tópico: outras oficinas de modelagem colaborativa ([domain storytelling e modelagem colaborativa](./11-domain-storytelling-e-modelagem-colaborativa.md)); arquitetura orientada a eventos e event sourcing ([arquitetura e estilos](../arquitetura-e-estilos/)); projeto detalhado de agregados ([design de código](../design-de-codigo/)); transporte de eventos ([mensageria e processamento assíncrono](../mensageria-e-processamento-assincrono/)).
 
 **O que o mural entrega para o resto do planejamento.**
+
 - Vocabulário: termos disputados e definições registrados (insumo de [linguagem ubíqua](./06-linguagem-ubiqua.md)).
 - Candidatos a fronteiras: eventos pivotais, rupturas de vocabulário, raias verticais e grupos de eventos indicam bounded contexts emergentes (insumo de [bounded contexts](./08-bounded-contexts.md), [subdomínios](./07-subdominios-e-destilacao-do-dominio.md) e [context mapping](./09-context-mapping.md)).
 - Hotspots: dúvidas, riscos e premissas a validar (insumo de [riscos, premissas e incertezas](./05-riscos-premissas-e-incertezas.md)).
@@ -105,6 +106,7 @@ Há ainda a visão de "estilos" por finalidade: melhorar uma organização, visl
 ### Como executar: preparação
 
 **Antes de convidar**
+
 - Definir objetivo e a pergunta que a saída responde ("onde devem ficar as fronteiras dos times?", "onde está o gargalo do pedido ao pagamento?").
 - Definir escopo em uma frase e a abordagem (exploratória ou delimitada por evento inicial/final).
 - Escolher o nível. Se o escopo for amplo e a decisão for sobre times, big picture; se for sobre um processo, processo; se for sobre construir, design.
@@ -112,11 +114,13 @@ Há ainda a visão de "estilos" por finalidade: melhorar uma organização, visl
 - Escolher o narrador do percurso: alguém que sabe muito, mas não tudo, e que não seja a pessoa mais sênior.
 
 **Sala e material**
+
 - Parede longa (6 a 8 m no big picture), papel de rolo fixado com fita, notas em várias cores e formatos, um marcador preto de ponta fina por participante mais reservas, fita crepe, mesa de material fora do centro, legenda visível, sem cadeiras, janelas abertas e comida por perto.
 - Para remoto: quadro virtual com legenda, modelos de nota prontos, dois monitores por participante (vídeo e quadro), temporizador visível.
 - Praticar a sessão num grupo seguro antes de levar à alta gestão.
 
 **Convite**
+
 - Dizer o objetivo, o que é event storming e que não é reunião de status. Informar horário sem interrupções e que laptops ficam fechados.
 
 ### Como executar: facilitação passo a passo (big picture)
@@ -159,6 +163,7 @@ Há ainda a visão de "estilos" por finalidade: melhorar uma organização, visl
 ### Como executar: derivar bounded contexts, linguagem e backlog do mural
 
 **Bounded contexts.** Sinais no mural, em ordem de confiança:
+
 1. Mesmo termo com significados diferentes em regiões do mural (hotspot de linguagem). É o sinal mais forte: modelos diferentes convivem.
 2. Eventos pivotais: pontos em que a fase, o responsável ou o vocabulário muda.
 3. Lacunas e rupturas visuais: um grupo denso de eventos, poucos eventos, outro grupo denso.
@@ -177,6 +182,7 @@ Procedimento: desenhar fronteiras provisórias (fita ou contorno, claramente mar
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Objetivo, escopo (uma frase) e pergunta de saída definidos e escritos.
 - [ ] Nível escolhido (big picture, processo ou design) e abordagem (exploratória ou delimitada).
 - [ ] Convidados dos dois grupos, cobrindo todas as fatias do escopo; sponsor definido; narrador escolhido.
@@ -187,6 +193,7 @@ Procedimento: desenhar fronteiras provisórias (fita ou contorno, claramente mar
 - [ ] Plano de saída: quem transcreve, em quanto tempo, quem decide os próximos passos.
 
 **Ao facilitar**
+
 - [ ] Legenda visível; evento definido e testado ("registraria à mão?").
 - [ ] Exploração silenciosa até o ritmo cair.
 - [ ] Linha do tempo imposta sem estrutura precoce; discordâncias viraram hotspots.
@@ -197,6 +204,7 @@ Procedimento: desenhar fronteiras provisórias (fita ou contorno, claramente mar
 - [ ] Todos participaram; quietos foram convidados por perguntas sobre o estado do modelo.
 
 **Ao revisar (pós-sessão)**
+
 - [ ] Fotos, listas de eventos/sistemas/hotspots e glossário entregues em até 24 h.
 - [ ] Cada hotspot tem dono, ação ou adiamento explícito.
 - [ ] Contextos candidatos listados com termos próprios e eventos de fronteira.
@@ -247,6 +255,7 @@ Trecho de um mural de nível de processo para um domínio de pedidos (notação 
 ```
 
 Leitura do trecho como saída de oficina:
+
 - Pivotal "Pagamento aprovado" separa duas fases com vocabulário diferente.
 - O hotspot de "Cliente" é candidato a fronteira: dois contextos (venda e entrega) com significados distintos.
 - Políticas mostram reação automática (reserva de estoque) e manual (aviso ao atendimento).
@@ -271,16 +280,19 @@ sessao:
 ## Referências
 
 **Livros**
+
 - Alberto Brandolini, *Introducing EventStorming*, sumário completo (preparação, fases do big picture, descoberta de bounded contexts, processo, design, remoto, padrões e antipadrões, de papel a código) — https://leanpub.com/introducing_eventstorming — embasa: estrutura dos três níveis, fases do big picture, existência de capítulo específico para bounded contexts e antipadrões (apenas sumário aberto; texto não aberto: citado por conhecimento consolidado para os capítulos "Running a Big Picture Workshop" e "Discovering Bounded Contexts with EventStorming", confirmado em outras fontes abertas).
 - Paul Rayner, *The EventStorming Handbook*, sumário e descrição (ingredientes, receitas, presencial ou virtual) — https://leanpub.com/eventstorming_handbook — embasa: abordagem por ingredientes e receitas, estrutura progressiva, narrativa, política, valor, oportunidade e linguagem; (apenas sumário aberto).
 - Vlad Khononov, *Learning Domain-Driven Design*, cap. 12 (EventStorming), via resumo por capítulo — https://juejin.cn/post/7330178014134255626 — embasa: sequência de 10 passos, participantes e materiais, variantes (passos 1 a 4 para o quadro geral, completo por processo), quando usar e quando não usar, dicas de facilitação, limites de grupo remoto (texto do livro não aberto diretamente; página da editora retornou acesso negado).
 
 **Artigos/papers**
+
 - Alberto Brandolini, "Introducing Event Storming" (2013) — https://ziobrando.blogspot.com/2013/11/introducing-event-storming.html — embasa: formato original, eventos primeiro, comandos, agregados de fora para dentro, materiais, grupo pequeno, incompletude aceita, alvos bônus (subdomínios, contextos, testes de aceite).
 - Agile Alliance, "The Power of EventStorming" — https://agilealliance.org/the-power-of-eventstorming — embasa: formatos big picture e de arquitetura, fluxo de sessão, priorização por votos, papel do facilitador (nudges), dificuldades iniciais.
 - Kenny Baas-Schwegler, "Making the most out of remote EventStorming" — https://xebia.com/blog/making-the-most-out-of-remote-eventstorming/ — embasa: orientações remotas (duração, tamanho, check-in, edição em mob, erros comuns).
 
 **Blogs**
+
 - Allegro Tech, "How to facilitate EventStorming workshops" — https://blog.allegro.tech/2022/07/event-storming-workshops.html — embasa: preparação, convidados (quem tem perguntas e quem tem respostas), fases do big picture, dicas de facilitação, anti-padrões e saídas.
 - EventStorming Journal, "Step by Step Guide to run your Big Picture Event Storming" — https://www.eventstormingjournal.com/big%20picture/step-by-step-guide-to-run-your-big-picture-event-storming/ — embasa: roteiro com narrativa e narrativa reversa, ordenação como lugar do conflito, hotspots como "problem", primeiro rascunho de linguagem e encerramento com dono.
 - Kenny Baas-Schwegler, "My EventStorming learning: use visual anchors before the discovery of bounded contexts" — https://xebia.com/blog/my-eventstorming-learning-use-visual-anchors-before-the-discover-of-bounded-contexts/ — embasa: âncoras visuais quando fronteiras não emergem; sinais de bounded contexts; risco de estrutura precoce.
@@ -288,6 +300,7 @@ sessao:
 - The Barking Iguana, "The Workshop: Event Storming a Domain" — https://barkingiguana.com/writing/the-workshop-event-storming-a-domain/ — embasa (como visão de um praticante, não consenso): escopo bem-formado, volume de eventos, eventos pivotais cedo, votação por quem está na linha de frente, antipadrões de dominância hierárquica e saídas em 24 h.
 
 **Sites/guias de referência**
+
 - DDD Crew, EventStorming Glossary & Cheat Sheet — https://github.com/ddd-crew/eventstorming-glossary-cheat-sheet — embasa: notação por nível, definições de política, comando, informação e restrição/agregado, hotspots, fluxo da sessão e dicas de facilitação.
 - EventStorming (site oficial) — https://www.eventstorming.com/ — embasa: estilos (melhorar, vislumbrar, explorar, desenhar) e propósito da oficina.
 - Mariusz Gil, Awesome EventStorming — https://github.com/mariuszgil/awesome-eventstorming — embasa: panorama de recursos, extensões de notação, recursos de sessão remota.

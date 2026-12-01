@@ -14,6 +14,7 @@ relacionados: [design-de-codigo/11-organizacao-da-logica-de-negocio, design-de-c
 **Fronteira de consistência.** A fronteira do agregado delimita o que é garantidamente consistente ao fim de cada transação. Tudo que está dentro obedece às suas invariantes depois de qualquer operação; a consistência do que está fora é irrelevante para o agregado. Na prática, "agregado" é sinônimo de **fronteira de consistência transacional**: é o conjunto mínimo de dados que precisa ser lido, validado e gravado junto para que uma regra seja imposta de forma atômica.
 
 **Invariante verdadeira.** Regra de negócio que precisa valer a cada transação, sem janela de inconsistência tolerável. É diferente de:
+
 - regra que o negócio tolera ver atrasada por segundos, minutos ou dias (consistência eventual);
 - **invariante falsa**: restrição imposta pelo desenvolvedor por conveniência de composição ("não permitir remover o pai se houver filhos") sem que o negócio exija atomicidade.
 
@@ -120,6 +121,7 @@ Dimensione com contas de ordem de grandeza, não com intuição: quantos objetos
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Liste as invariantes verdadeiras e descarte as falsas; para cada uma, anote quem é responsável por manter a consistência.
 - [ ] Cada agregado candidato tem uma raiz clara e identidade global; as partes internas têm identidade local ou são valores.
 - [ ] Cada caso de uso altera exatamente um agregado; os que alteram vários foram questionados com o negócio.
@@ -132,6 +134,7 @@ Dimensione com contas de ordem de grandeza, não com intuição: quantos objetos
 - [ ] Os eventos entre agregados carregam identidades e são tratados de forma idempotente.
 
 **Ao revisar**
+
 - [ ] Nenhum método retorna coleção interna mutável ou entidade interna que permita alterar o estado sem a raiz.
 - [ ] Nenhum campo guarda referência direta a outro agregado (exceto exceção documentada).
 - [ ] Nenhum serviço de aplicação grava dois agregados na mesma transação.
@@ -241,17 +244,20 @@ comando alterarEmail(usuarioId, novoEmail) {
 ## Referências
 
 **Livros**
+
 - Eric Evans, *Domain-Driven Design: Tackling Complexity in the Heart of Software*, cap. 6 (agregados) (não aberto: citado por conhecimento consolidado) — definição de agregado como unidade para alteração de dados, raiz, regra de que regras entre agregados não precisam estar atualizadas a todo instante (citada por Vernon, p. 128 da obra) — confirmado por Vernon, partes I e II, e pelo capítulo 7 de Percival e Gregory.
 - Vaughn Vernon, *Implementing Domain-Driven Design*, cap. 10 (agregados) (não aberto: citado por conhecimento consolidado; o conteúdo equivalente foi lido nos artigos do mesmo autor abaixo) — regras de projeto de agregados — confirmado pelos artigos de Vernon.
 - Harry Percival, Bob Gregory, *Architecture Patterns with Python*, cap. 7 "Aggregates and Consistency Boundaries" — https://www.cosmicpython.com/book/chapter_07_aggregate.html — embasa: agregado como fronteira de consistência, um repositório por agregado, escolha de agregado por invariantes, controle de versão no modelo, concorrência e tamanho estimado do agregado, custos e benefícios.
 
 **Artigos/papers**
+
 - Vaughn Vernon, *Effective Aggregate Design, Part I: Modeling a Single Aggregate* — https://www.dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_1.pdf — embasa: invariantes verdadeiras e falsas, agregados pequenos, valores como partes internas, falhas de transação por contenção, custo de coleções ilimitadas, "não confiar em todo caso de uso".
 - Vaughn Vernon, *Effective Aggregate Design, Part II: Making Aggregates Work Together* — https://www.dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_2.pdf — embasa: referência por identidade, navegação resolvida pelo serviço de aplicação, consistência eventual por eventos de domínio com nova tentativa, pergunta "de quem é o trabalho?", razões para quebrar a regra.
 - Vaughn Vernon, *Effective Aggregate Design, Part III: Gaining Insight Through Discovery* — https://www.dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_3.pdf — embasa: estimativa de custo do agregado por contas de ordem de grandeza, alternativa de dividir com consistência eventual, decisão de manter o agregado e deixar a divisão em reserva, exceção de referência direta com carga tardia.
 - Pat Helland, *Life beyond Distributed Transactions: an Apostate's Opinion* — https://www.ics.uci.edu/~cs223/papers/cidr07p15.pdf — embasa: entidade (equivalente ao agregado) com chave única como escopo de serialização, dados disjuntos entre entidades, transações atômicas não atravessam entidades, mensagens endereçadas por chave com entrega ao menos uma vez e processamento idempotente.
 
 **Blogs**
+
 - Martin Fowler, *DDD_Aggregate* — https://martinfowler.com/bliki/DDD_Aggregate.html — embasa: agregado como unidade tratada em conjunto, acesso externo só pela raiz, transações não atravessam agregados, carga e gravação do agregado inteiro.
 - Vladimir Khorikov, *Email uniqueness as an aggregate invariant* — https://enterprisecraftsmanship.com/posts/email-uniqueness-as-aggregate-invariant/ — embasa: agregado deve possuir apenas invariantes confinadas aos seus dados; invariantes entre instâncias ficam num serviço.
 - Vladimir Khorikov, *Classes internal to an aggregate: entities or value objects?* — https://enterprisecraftsmanship.com/posts/classes-internal-to-an-aggregate-entities-or-value-objects/ — embasa: identidade local das partes internas e preferência por mover lógica para objetos de valor.

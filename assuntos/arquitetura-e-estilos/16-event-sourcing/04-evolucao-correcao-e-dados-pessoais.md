@@ -16,6 +16,7 @@ Os três temas respondem à mesma pergunta: o armazém é um registro imutável,
 **Por que não "só atualizar".** Eventos gravados são o registro permanente; consumidores, auditoria e a capacidade de reconstruir dependem de que o passado não mude. Ao mesmo tempo, o código muda e o formato dos eventos evolui. Por isso é preciso suportar vários formatos do mesmo evento por muito tempo. Pesquisa com engenheiros mostra que evolução de esquema é a maior dor de sistemas com event sourcing em produção.
 
 **Tipos de mudança.**
+
 - *Compatível*: acrescentar campo opcional (valor ausente nos eventos antigos), dar valor padrão a campo novo, ignorar campo removido na leitura, renomear campo mantendo o nome gravado e mapeando na leitura.
 - *Estrutural*: aninhar campos, dividir ou fundir eventos, mudar o tipo de um campo.
 - *Semântica*: o significado do evento muda. Isso é um **tipo novo de evento**, não uma versão do antigo.
@@ -48,6 +49,7 @@ Os três temas respondem à mesma pergunta: o armazém é um registro imutável,
 **Princípio.** Um erro no registro não se apaga; corrige-se com um novo evento. Como na contabilidade, onde o lançamento errado permanece e um lançamento de estorno ou ajuste o corrige. O histórico mostra o erro e a correção, o que é um benefício de auditoria que um sistema de estado atual não oferece.
 
 **Tipos de evento de correção.**
+
 - *Reversão*: desfaz o efeito de um evento específico (`ReservaCancelada` reverte `AssentosReservados`). Fica simples quando o evento original é descrito por diferença.
 - *Correção*: substitui um dado errado por um certo (`EnderecoCorrigido`), distinto de uma mudança real (`EnderecoAlterado`).
 - *Ajuste*: registra a diferença que reconcilia o resultado.
@@ -65,6 +67,7 @@ Os três temas respondem à mesma pergunta: o armazém é um registro imutável,
 **Conflito.** Leis de proteção de dados exigem apagar ou anonimizar dados pessoais mediante pedido (direito ao esquecimento). O armazém é de somente anexação; apagar eventos quebra a integridade do fluxo e a reidratação. Deve-se projetar isso desde o início, não depois do primeiro pedido. A política (quando apagar, quais dados, prazos, retenção obrigatória que se sobrepõe) é do assunto [ciclo-de-vida-dos-dados](../../ciclo-de-vida-dos-dados/); aqui estão os mecanismos técnicos.
 
 **Mecanismos, em ordem de preferência.**
+
 1. *Não gravar dado pessoal no evento*: manter os dados pessoais em armazenamento mutável separado e gravar no evento apenas um identificador (ou URN) que o referencia. A exclusão acontece no armazenamento separado, sem tocar o fluxo. Riscos: corridas, cópias em cache nos leitores, perda de controle sobre cópias, e leitores que ficam sem o dado (devem tratar ausência como valor válido).
 2. *Fragmentação criptográfica (crypto-shredding)*: quando não é possível separar, cifrar os campos pessoais com uma chave por titular; excluir a chave torna os dados irrecuperáveis e mantém a estrutura dos eventos. Custos: cifra e decifra em toda escrita e leitura, gestão robusta de chaves (serviço de gestão de chaves, rotação), risco de longo prazo para algoritmos. Chave ausente na leitura: tratar como dado indisponível ou devolver valor anonimizado. Apagar a chave elimina o dado também nos backups, sem restaurá-los.
 3. *Evento de remoção ou anonimização (marcador de lápide)*: registrar a remoção com identificador e data, ou um evento-resumo sem dados pessoais (ou com dados anonimizados) para manter as decisões do negócio.
@@ -117,6 +120,7 @@ Os três temas respondem à mesma pergunta: o armazém é um registro imutável,
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Cada evento tem versão do esquema e tipo registrado por nome explícito.
 - [ ] Estratégia de evolução escolhida (compatível, upcasting, cópia e transformação) e documentada.
 - [ ] Teste que lê amostras de eventos de cada versão antiga em CI.
@@ -126,6 +130,7 @@ Os três temas respondem à mesma pergunta: o armazém é um registro imutável,
 - [ ] Gestão de chaves definida: onde ficam, rotação, quem apaga, comportamento com chave ausente.
 
 **Ao revisar**
+
 - [ ] Nenhum evento gravado foi alterado no lugar sem decisão explícita registrada.
 - [ ] Toda mudança semântica criou tipo novo.
 - [ ] A conversão é aplicada em todos os caminhos de leitura.
@@ -196,17 +201,21 @@ atender_exclusao(titular_id):
 ## Referências
 
 **Livros**
+
 - Betts et al. (Microsoft patterns & practices), *Exploring CQRS and Event Sourcing*, Reference 4 "A CQRS and ES Deep Dive", seção sobre mudanças e versionamento de eventos — https://learn.microsoft.com/en-us/previous-versions/msp-n-p/jj591577(v=pandp.10) — embasa: eventos redundantes continuam tratáveis, novo tipo sem impacto, mudança de definição, mudança semântica vira novo tipo, converter versões na leitura versus suportar várias versões no domínio, mesma tradução em todo ponto de entrada.
 - Betts et al., *Exploring CQRS and Event Sourcing*, Reference 3 "Introducing Event Sourcing" — https://learn.microsoft.com/en-us/previous-versions/msp-n-p/jj591559(v=pandp.10) — embasa: lançamentos corretivos ou de reversão em vez de alteração (contabilidade), versionamento como preocupação, correção de defeito por reprocessamento do histórico.
 - Greg Young, *Versioning in an Event Sourced System*, Leanpub — https://leanpub.com/esversioning/read — embasa: apenas a estrutura de capítulos (por que versionar, por que não atualizar um evento, esquema fraco, correção por ações compensatórias, cópia e substituição, modelos internos versus externos). (não aberto: apenas o sumário carregou; citado por conhecimento consolidado, capítulos "Why can't I update an event?", "Copy and Replace", "Internal vs External Models"; as regras acima estão confirmadas pelas demais fontes abertas.)
 
 **Artigos/papers**
+
 - Michiel Overeem, Marten Spoor, Slinger Jansen, Sjaak Brinkkemper, *An Empirical Characterization of Event Sourced Systems and Their Schema Evolution — Lessons from Industry* — https://ar5iv.labs.arxiv.org/html/2104.01146 — embasa: eventos versionados, esquema fraco, upcasting, transformação no lugar, cópia e transformação e seus custos; ordem prática (versionados e esquema fraco, depois upcasting, depois cópia, no lugar só sem auditoria); privacidade de dados com separação, anonimização e reescrita; mover eventos obsoletos a armazenamento frio. (O artigo de 2017 do mesmo grupo, "The Dark Side of Event Sourcing: Managing Data Conversion", não foi aberto.)
 
 **Blogs**
+
 - Oskar Dudycz, *Simple patterns for events schema versioning* — https://event-driven.io/en/simple_events_versioning_patterns/ — embasa: campo opcional e obrigatório com padrão, renomeação por mapeamento do nome gravado, upcasting, downcasting, registro de transformações, transformação de fluxo N para M com correlação, migração por cópia, preferir mudança não quebrante e implantação em duas fases.
 - Oskar Dudycz, *GDPR in event-driven architecture* — https://event-driven.io/en/gdpr_in_event_driven_architecture/ — embasa: fragmentação criptográfica com chave por titular, separação de dados pessoais, dado pessoal fora de identificadores de fluxo, eventos de anonimização, fluxos curtos e arquivamento, retenção obrigatória que se sobrepõe, custo da cifra.
 - Martin Fowler, *Event Sourcing* — https://martinfowler.com/eaaDev/EventSourcing.html — embasa: eventos de reversão e de diferença, correção de defeito por reprocessamento, regras por data no modelo de domínio, bitemporal como complicação, eventos retroativos.
 
 **Sites/guias de referência**
+
 - Microsoft Azure Architecture Center, *Event Sourcing pattern* — https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing — embasa: evento compensatório, desserialização tolerante, versão no envelope, upcasting encadeável, migração no lugar como último recurso, dados pessoais fora do armazém ou com chave por titular.

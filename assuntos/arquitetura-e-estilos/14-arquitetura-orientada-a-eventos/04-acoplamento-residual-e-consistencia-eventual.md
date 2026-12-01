@@ -10,6 +10,7 @@ relacionados: [arquitetura-e-estilos/09-microsservicos, arquitetura-e-estilos/10
 ## Conceitos
 
 **O que a inversão resolve.** O estilo desacopla produtor e consumidor em três dimensões:
+
 - **Espaço**: nenhum conhece o outro nem sabe quantos existem. O produtor não mantém referência a consumidores; um novo consumidor entra sem alterar o produtor nem os demais.
 - **Tempo**: não precisam estar ativos ao mesmo tempo. O produtor publica enquanto o consumidor está fora; o consumidor processa depois.
 - **Sincronização**: o produtor não bloqueia ao publicar, e o consumidor é notificado fora do fluxo principal do produtor.
@@ -83,6 +84,7 @@ A causa de chamados de suporte e ações repetidas é ignorar a lacuna entre ace
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Para cada fluxo está dito quais invariantes são fortes (dentro de uma fronteira) e quais são eventuais, com a janela aceita em número.
 - [ ] Cada evento externo tem contrato (campos, garantias semânticas, versão, dono) e registro de consumidores.
 - [ ] A interface foi desenhada com os estados pendente, concluído e falhou, e com tratamento de falha tardia.
@@ -90,6 +92,7 @@ A causa de chamados de suporte e ações repetidas é ignorar a lacuna entre ace
 - [ ] Há plano de convivência de versões e de depreciação.
 
 **Ao revisar**
+
 - [ ] Nenhuma invariante forte cruza fronteira de serviço por eventos.
 - [ ] Nenhum consumidor assume ordem global ou entrega única.
 - [ ] A latência de propagação é medida e há alarme quando passa do prazo.
@@ -132,17 +135,21 @@ tela do pedido:
 ## Referências
 
 **Livros**
+
 - Cesar de la Torre e outros, *.NET Microservices: Architecture for Containerized .NET Applications* (livro eletrônico gratuito da editora), capítulo sobre eventos de domínio — https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/domain-events-design-implementation — embasa: transação única versus consistência eventual entre agregados, regra de uma transação por agregado, compensação em caso de falha.
 - Gregor Hohpe, Bobby Woolf, *Enterprise Integration Patterns*, padrão Event Message — https://www.enterpriseintegrationpatterns.com/patterns/messaging/EventMessage.html (site de padrões do próprio livro) — embasa: evento como notificação cuja relevância é temporal, tratada logo pelo observador.
 - Mark Richards, Neal Ford, *Fundamentals of Software Architecture*, capítulo sobre o estilo orientado a eventos (não aberto: citado por conhecimento consolidado) — embasa: consistência eventual e tratamento de erro como custos do estilo; confirmado pelo guia de arquitetura listado abaixo.
 
 **Artigos/papers**
+
 - Patrick Eugster, Pascal Felber, Rachid Guerraoui, Anne-Marie Kermarrec, *The Many Faces of Publish/Subscribe*, ACM Computing Surveys, 2003 — https://www.cs.princeton.edu/courses/archive/spr17/cos598D/PublishSubscribe03.pdf — embasa: desacoplamento em espaço, tempo e sincronização; definição de cada dimensão.
 
 **Blogs**
+
 - Oskar Dudycz, *Internal and external events, or how to design event-driven API* — https://event-driven.io/en/internal_external_events/ — embasa: acoplamento semântico e temporal ao expor eventos internos, risco de monólito distribuído, eventos como API.
 - Derek Comartin, *Beware of Anti-Patterns in Event Driven Architecture* — https://codeopinion.com/beware-anti-patterns-in-event-driven-architecture/ — embasa: vazamento de estrutura interna em eventos como acoplamento de esquema, eventos como API pública, custo da ordem.
 - Protean, *Eventual consistency in UIs* — https://docs.proteanhq.com/patterns/eventual-consistency-in-uis/ — embasa: estado pendente, atualização otimista, reconciliação, leitura das próprias escritas, consulta por versão e antipadrões de ignorar a lacuna (guia de um projeto específico; os padrões são práticas correntes, não norma).
 
 **Sites/guias de referência**
+
 - Microsoft Azure Architecture Center, *Event-driven architecture style* — https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/event-driven — embasa: consistência eventual como troca deliberada, janela de divergência, consumidores tolerantes a dado defasado, esquema e versionamento, exposição de informação em eventos.

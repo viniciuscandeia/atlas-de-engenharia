@@ -55,12 +55,14 @@ relacionados: [design-de-codigo/02-coesao-e-acoplamento, design-de-codigo/05-fun
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Os clientes da interface estão nomeados e as operações de cada um listadas?
 - [ ] A interface é nomeada pelo papel do cliente?
 - [ ] O objeto que a implementa precisa realmente de todas as operações?
 - [ ] Existe um segundo cliente, ou a segregação é só por simetria?
 
 **Ao revisar**
+
 - [ ] Alguma implementação deixa operação vazia ou lança "não suportado"?
 - [ ] Uma mudança pedida por um cliente obriga a recompilar, reimplantar ou revalidar clientes que não usam a operação?
 - [ ] Cada classe tem uma interface espelho de todas as operações públicas e uma só implementação?
@@ -130,18 +132,22 @@ Temporizador      aoEsgotarTempo
 ## Referências
 
 **Livros**
+
 - Robert C. Martin, *Agile Software Development: Principles, Patterns, and Practices*, cap. 12 — (não aberto: citado por conhecimento consolidado; a mesma exposição está no artigo de 1996 abaixo, aberto, e o enunciado é citado na página enciclopédica aberta) — embasa: enunciado, interface poluída, interface por papel.
 - Robert C. Martin, *Clean Architecture*, cap. 10 — (não aberto: citado por conhecimento consolidado; confirmado pelo blog de 2020 abaixo) — embasa: motivo concreto de dependência em tempo de compilação.
 
 **Artigos/papers**
+
 - Robert C. Martin, "The Interface Segregation Principle" (C++ Report, 1996) — https://courses.cs.duke.edu/compsci307d/current/readings/isp.pdf — embasa: enunciado, interfaces gordas e não coesas, poluição, força inversa dos clientes, separação por delegação e por herança múltipla, ligação com a substituição.
 - Kevlin Henney, "SOLID Deconstruction" (slides, ACCU 2012) — http://accu.org/conf-docs/PDFs_2012/Kevlin_SOLID_Deconstruction.pdf — embasa: "a dependência deve ser da interface inteira e só dela" e a coesão de interfaces.
 
 **Blogs**
+
 - Martin Fowler, "Role Interface" — https://martinfowler.com/bliki/RoleInterface.html — embasa: interface por papel contra interface-cabeçalho e a relação com o princípio.
 - Robert C. Martin, "SOLID Relevance" (The Clean Code Blog, 2020) — https://blog.cleancoder.com/uncle-bob/2020/10/18/Solid-Relevance.html — embasa: custo de dependência em tempo de compilação, efeito menor, mas não nulo, em ambientes dinâmicos.
 - Dan North, "CUPID — the back story" — https://dannorth.net/blog/cupid-the-back-story/ — embasa: crítica de que o princípio é um padrão e a alternativa de classes pequenas por papel.
 - Entropy Wins, "Why every single argument of Dan North is wrong" — https://www.entropywins.wtf/blog/2017/02/17/why-every-single-argument-of-dan-north-is-wrong/ — embasa: "interface" como conceito e não palavra-chave; aplicação a linguagens dinâmicas.
 
 **Sites/guias de referência**
+
 - Wikipédia, "Interface segregation principle" — https://en.wikipedia.org/wiki/Interface_segregation_principle — embasa: enunciado, origem (classe de tarefas grande e a solução por interfaces por cliente com inversão de dependência), relação com coesão e com interfaces por papel.

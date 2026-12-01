@@ -85,6 +85,7 @@ Escolha a estratégia mais barata que mantém a dependência apontando para dent
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Lista de casos de uso nomeados como verbos do ator, cada um com entrada, saída e falhas possíveis.
 - [ ] Decidido se a camada é fina (fachada sobre domínio rico) ou de roteiro, com justificativa por módulo.
 - [ ] Decidido o formato de organização (manipulador por caso ou serviço agrupado) e o critério para mudar de um para o outro.
@@ -96,6 +97,7 @@ Escolha a estratégia mais barata que mantém a dependência apontando para dent
 - [ ] Definido como os efeitos externos (eventos, mensagens) saem em relação ao commit.
 
 **Ao revisar**
+
 - [ ] Nenhuma condição de negócio (`if` sobre estado do domínio, cálculo, transição de estado) dentro do serviço de aplicação.
 - [ ] O caso de uso não importa tipos de requisição/resposta HTTP, de mensagem, de sessão ou de tela.
 - [ ] Nenhuma entidade ou agregado sai da camada de aplicação para uma interface externa.
@@ -181,6 +183,7 @@ Observações do exemplo: o identificador do cliente vem da identidade do chamad
 ## Referências
 
 **Livros**
+
 - Martin Fowler, *Patterns of Enterprise Application Architecture*, cap. 9 (Service Layer) — https://martinfowler.com/eaaCatalog/serviceLayer.html — embasa: definição de camada de serviço, fronteira de operações, controle transacional e coordenação de resposta (resumo do catálogo; detalhes das variantes e da segurança estão no capítulo e não foram abertos).
 - Martin Fowler, *Patterns of Enterprise Application Architecture*, cap. 15 (Data Transfer Object) — https://martinfowler.com/eaaCatalog/dataTransferObject.html — embasa: propósito do DTO (reduzir chamadas remotas, encapsular serialização), montador separado, histórico do nome.
 - Martin Fowler, *Patterns of Enterprise Application Architecture*, cap. 15 (Remote Facade) — https://martinfowler.com/eaaCatalog/remoteFacade.html — embasa: fachada de grão grosso sem lógica de domínio sobre objetos de grão fino.
@@ -190,13 +193,16 @@ Observações do exemplo: o identificador do cliente vem da identidade do chamad
 - Robert C. Martin, *Clean Architecture*, caps. sobre casos de uso e fronteiras (não aberto: citado por conhecimento consolidado; confirmado pelo artigo de Hombergs) — embasa: caso de uso como interator com modelos de entrada e saída simples que cruzam a fronteira.
 
 **Artigos/papers**
+
 - OWASP, *Mass Assignment Cheat Sheet* — https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html — embasa: risco de vincular entrada a objetos de domínio, uso de DTOs com lista de campos permitidos, e que isso não substitui autorização.
 - Tom Hombergs, *Hexagonal Architecture with Spring Boot* (artigo) — https://reflectoring.io/spring-hexagonal/ — embasa: caso de uso como classe, comando de entrada com validação na construção, saída definida pelo caso de uso, custo do mapeamento entre modelos e a ressalva de que a arquitetura é sobrecarga em CRUD simples.
 
 **Blogs**
+
 - Martin Fowler, bliki *LocalDTO* — https://martinfowler.com/bliki/LocalDTO.html — embasa: DTOs em contexto local são custo sem benefício; exceções (descompasso de apresentação, mensagens entre áreas isoladas); posição minoritária sobre devolver objetos de domínio a clientes locais.
 - Jimmy Bogard, *Vertical Slice Architecture* — https://www.jimmybogard.com/vertical-slice-architecture/ — embasa: tratar cada requisição como caso de uso, separação em comandos e consultas, abstrações compartilhadas mínimas, lógica começando como roteiro e movendo-se ao domínio quando surgem sinais.
 - Jimmy Bogard, *Put your controllers on a diet: POSTs and commands* — https://lostechies.com/jimmybogard/2013/12/19/put-your-controllers-on-a-diet-posts-and-commands — embasa: comando + manipulador com semântica "modelo entra, modelo sai", controlador fino, validação e autorização como preocupações separadas, ressalva de não aplicar em todo lugar.
 
 **Sites/guias de referência**
+
 - Catálogo de padrões de arquitetura de aplicações corporativas de Fowler — https://martinfowler.com/eaaCatalog/serviceLayer.html e https://martinfowler.com/eaaCatalog/dataTransferObject.html — embasa: definições canônicas citadas acima.

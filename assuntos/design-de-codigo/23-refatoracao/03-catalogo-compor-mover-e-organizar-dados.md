@@ -18,26 +18,32 @@ O sinal de uso de cada refatoração vem de um **code smell** ([22](../22-code-s
 Sinal geral: função longa, comentário explicando um bloco, expressão que exige decifrar, variável temporária que carrega valor derivado.
 
 **Extrair Função (Extract Function)** — inversa: Internalizar Função.
+
 - Motivação: separar a intenção (o nome) da implementação (o corpo); funções pequenas e bem nomeadas dispensam comentário e podem ser reutilizadas. Um bloco que exige comentário para dizer o que faz é candidato.
 - Mecânica: (1) crie a função nova com nome que diga o propósito; (2) copie o trecho para ela; variáveis declaradas só dentro do trecho viram locais; (3) variáveis lidas e declaradas antes viram parâmetros (ou elimine-as com Substituir Temporária por Consulta); (4) se o trecho altera uma variável local que a rotina original ainda usa, devolva o valor; (5) substitua o trecho original pela chamada; (6) rode os testes.
 
 **Internalizar Função (Inline Function)** — inversa de Extrair Função.
+
 - Motivação: o corpo é tão claro quanto o nome; excesso de delegação; reorganizar um conjunto de funções mal divididas antes de extrair de novo.
 - Mecânica: confirme que a função não é polimórfica; localize todos os chamadores; substitua cada chamada pelo corpo, um chamador por vez, com testes; remova a definição.
 
 **Extrair Variável (Extract Variable)** / **Internalizar Variável (Inline Variable)**
+
 - Motivação: dar nome a uma subexpressão complexa; a inversa vale quando o nome não diz mais que a expressão.
 - Mecânica: garanta que a expressão não tem efeito colateral; declare variável imutável com a expressão; substitua o trecho; teste.
 
 **Substituir Temporária por Consulta (Replace Temp with Query)**
+
 - Motivação: variável temporária que guarda um valor derivado impede extrair o trecho (precisa ser parâmetro); transformá-la em função que calcula o valor libera a extração e remove duplicação.
 - Mecânica: confirme que a variável é atribuída uma só vez; extraia a expressão para função; substitua as leituras da variável pela chamada; remova a variável.
 
 **Separar Fase (Split Phase)**
+
 - Motivação: um bloco faz duas coisas em sequência com dados intermediários (interpretar entrada, depois calcular); separar em duas fases, ligadas por uma estrutura de dados intermediária, deixa cada uma compreensível e testável.
 - Mecânica: extraia a segunda fase em função; introduza o objeto intermediário e passe-o à segunda fase; mova o que pertence à primeira fase para seu início; extraia a primeira fase como função que devolve o intermediário.
 
 **Separar Laço (Split Loop)** e **Deslizar Instruções (Slide Statements)**
+
 - Separar Laço: um laço que faz duas tarefas vira dois laços de uma tarefa cada; preparar extração. Custo de desempenho costuma ser desprezível; meça se importar.
 - Deslizar Instruções: aproximar declaração e uso, ou agrupar código relacionado; verifique que a ordem não altera resultado (efeitos colaterais, dependências).
 
@@ -46,18 +52,22 @@ Sinal geral: função longa, comentário explicando um bloco, expressão que exi
 Sinal geral: inveja de característica (função usa mais dados de outra unidade do que da sua), mudança divergente, mudança em tiro de espingarda (muda um conceito, edita muitos lugares), classe com responsabilidades demais ou de menos.
 
 **Mover Função (Move Function)** — também chamada de Mover Método.
+
 - Motivação: melhorar coesão (a função mora com os dados que mais usa) e reduzir acoplamento (a unidade de origem pode deixar de depender da de destino).
 - Mecânica: (1) examine tudo o que a função usa na unidade de origem; o que só ela usa deve ir junto; verifique se há versões em superclasses ou subclasses (mover sem polimorfismo pode ser inseguro); (2) declare a função na unidade de destino, com nome adequado ao novo papel; (3) arranje o acesso ao objeto de destino (campo existente, parâmetro, método); (4) faça a original delegar à nova, ou apague-a e atualize os chamadores; (5) teste.
 
 **Mover Campo (Move Field)**
+
 - Motivação: o dado é mais usado ou alterado em outra unidade; ao mover campo, move-se junto o comportamento que o usa.
 - Mecânica: encapsule o campo (acesso só por funções); crie o campo no destino; faça os acessores da origem delegarem; teste; ajuste chamadores; remova o campo antigo.
 
 **Extrair Classe (Extract Class)** / **Internalizar Classe (Inline Class)**
+
 - Motivação: classe com duas responsabilidades coesas por conjuntos distintos de dados e métodos deve ser dividida; a inversa funde classe que ficou sem papel claro.
 - Mecânica de extração: defina a responsabilidade a separar; crie a classe nova; ligue-a à antiga; mova campo por campo e função por função (Mover Campo, Mover Função), testando a cada movimento; decida se a nova classe é exposta ou fica oculta; revise nomes e relações.
 
 **Ocultar Delegado (Hide Delegate)** / **Remover Intermediário (Remove Middle Man)**
+
 - Ocultar Delegado: o cliente navega por uma cadeia de objetos (`a.b.c`); criar uma função na unidade do meio que esconde a cadeia reduz acoplamento a cada elo.
 - Remover Intermediário: quando a unidade só repassa chamadas, a delegação é custo sem retorno; deixe o cliente falar com o delegado. As duas são inversas; a medida certa é a que torna a mudança de estrutura mais barata.
 
@@ -66,26 +76,32 @@ Sinal geral: inveja de característica (função usa mais dados de outra unidade
 Sinal geral: campo público, coleção exposta, primitivo que acumulou regras, variável que muda de papel, valores derivados guardados e desatualizados.
 
 **Encapsular Variável (Encapsulate Variable)**
+
 - Motivação: dado acessado de muitos lugares é difícil de mudar; centralizar o acesso permite validar, observar e mudar a representação.
 - Mecânica: crie funções de leitura e escrita; substitua os acessos diretos, um a um, com testes; restrinja a visibilidade da variável.
 
 **Encapsular Coleção (Encapsulate Collection)**
+
 - Motivação: devolver a coleção pela leitura direta deixa clientes alterá-la sem o dono saber; setter que troca a coleção inteira tira o controle sobre inclusões e remoções individuais.
 - Mecânica: crie operações de incluir e remover elemento; inicialize a coleção vazia no construtor; troque os usos do setter pelas novas operações (ou faça o setter delegar a elas); troque quem altera o resultado da leitura pelas operações novas; faça a leitura devolver visão somente leitura (ou cópia); mova para dentro da classe a lógica que os clientes faziam sobre a coleção.
 
 **Substituir Primitivo por Objeto (Replace Primitive with Object)**
+
 - Motivação: um número ou texto que ganhou regras (formatação, validação, comparação, unidade) e se repete em várias classes merece tipo próprio; o tipo concentra as regras, evita misturar unidades e permite que o compilador impeça erros ([07](../07-contratos-invariantes-e-modelagem-com-tipos.md), [12](../12-entidades-e-objetos-de-valor.md)).
 - Mecânica: se o campo é acessado diretamente dentro da classe, encapsule-o antes; crie a classe do valor, com construtor que recebe o valor simples e sem setter (cada novo valor é um objeto novo); troque o tipo do campo; faça a leitura devolver o valor do objeto; faça a escrita criar o objeto novo; teste; mova para o novo tipo a lógica que lhe pertence.
 
 **Dividir Variável (Split Variable)**
+
 - Motivação: variável atribuída mais de uma vez com papéis diferentes (e que não é acumulador nem índice de laço) engana o leitor; uma variável por papel.
 - Mecânica: renomeie na declaração e nos usos até a atribuição seguinte; torne imutável; teste; repita para a próxima atribuição.
 
 **Substituir Variável Derivada por Consulta (Replace Derived Variable with Query)**
+
 - Motivação: dado derivado guardado pode ficar fora de sincronia com a fonte; calcular sob demanda elimina a classe de erro. Exceção: o dado derivado de uma fonte imutável pode ser guardado.
 - Mecânica: identifique todas as atualizações da variável; crie função que calcula o valor; substitua as leituras; remova a variável e as atualizações.
 
 **Trocar Referência por Valor (Change Reference to Value)** / **Trocar Valor por Referência (Change Value to Reference)**
+
 - Motivação: objeto imutável compara-se por conteúdo e circula sem coordenação; entidade com identidade e estado compartilhado deve existir uma só vez e ser referenciada. A escolha é de modelagem ([12](../12-entidades-e-objetos-de-valor.md)).
 
 ## Regras
@@ -123,12 +139,14 @@ Sinal geral: campo público, coleção exposta, primitivo que acumulou regras, v
 ## Checklist
 
 **Ao planejar**
+
 - [ ] O sintoma e a refatoração escolhida estão ligados (smell → técnica).
 - [ ] Está claro quem chama a função ou lê o campo a mover, incluindo subtipos.
 - [ ] A sequência de passos está definida, com teste a cada um.
 - [ ] Há plano para migrar chamadores e remover a estrutura antiga.
 
 **Ao revisar**
+
 - [ ] A função extraída tem nome de intenção e um só nível de abstração.
 - [ ] Nenhuma coleção interna é devolvida mutável.
 - [ ] O primitivo substituído não ganhou setter nem mutação.
@@ -182,16 +200,20 @@ depois
 ## Referências
 
 **Livros**
+
 - Martin Fowler, *Refactoring: Improving the Design of Existing Code*, 2ª ed. (2018), catálogo de refatorações — https://martinfowler.com/books/refactoring.html e https://martinfowler.com/articles/refactoring-2nd-changes.html — embasa: nomes, escopo do catálogo, motivação e mecânica por entrada, refatorações renomeadas e acrescentadas na 2ª edição. Texto das entradas não aberto: as mecânicas de Extrair Função, Mover Função, Encapsular Coleção e Substituir Primitivo por Objeto foram confirmadas pelo site abaixo; as de Internalizar Função, Extrair Classe, Separar Fase, Dividir Variável e as demais citadas por conhecimento consolidado desse capítulo.
 - Joshua Kerievsky, *Refactoring to Patterns*, cap. 2 "Refactoring" (capítulo de amostra) — https://ptgmedia.pearsoncmg.com/images/0321213351/samplechapter/kerievsky_ch02.pdf — embasa: Extrair Método, Mover Método, Extrair Classe como refatorações de nível baixo que se compõem.
 
 **Artigos/papers**
+
 - Tom Mens, Tom Tourwé, "A Survey of Software Refactoring", IEEE Transactions on Software Engineering, 30(2), 2004 — https://www.eecs.yorku.ca/course_archive/2007-08/F/6431/Mens.pdf — embasa: refatorações primitivas (mover método, extrair método, subir método) como blocos de composição.
 
 **Blogs**
+
 - Martin Fowler, "Second Edition of Refactoring" — https://www.martinfowler.com/articles/refactoring-2nd-ed.html — embasa: mecânica não é o único caminho, mas funciona na maioria dos casos; refatorações menos centradas em classes.
 
 **Sites/guias de referência**
+
 - refactoring.com, catálogo — https://refactoring.com/catalog/ — embasa: lista de refatorações por nome (66 na página aberta), nomes em inglês de cada entrada citada.
 - refactoring.guru, Extract Method — https://refactoring.guru/extract-method — embasa: problema, solução, passos e inversa (Inline Method).
 - refactoring.guru, Move Method — https://refactoring.guru/move-method — embasa: mecânica e motivação de Mover Função.

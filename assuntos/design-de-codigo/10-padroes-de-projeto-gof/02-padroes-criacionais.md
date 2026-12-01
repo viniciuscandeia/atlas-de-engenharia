@@ -12,6 +12,7 @@ Padrões criacionais isolam *quem decide qual classe concreta criar* e *como o o
 ## Conceitos
 
 **Ponto de partida: criação sem padrão.** Antes de qualquer padrão criacional, três recursos simples resolvem a maior parte dos casos:
+
 - *Construtor comum*, quando a classe concreta é conhecida e a montagem é trivial.
 - *Método ou função de criação nomeado* (por exemplo, `Pedido.vazio()`, `Duracao.deMinutos(n)`), quando o construtor é ambíguo, tem sobrecargas que confundem ou precisa expressar intenção. Não exige hierarquia.
 - *Função que devolve o objeto*, quando a escolha da variante depende de dados e não precisa de subclasses.
@@ -19,6 +20,7 @@ Padrões criacionais isolam *quem decide qual classe concreta criar* e *como o o
 Os padrões abaixo entram quando esses recursos deixam de bastar.
 
 **Factory Method (método de fábrica).**
+
 - *Intenção*: definir, numa classe base, um método de criação que as subclasses sobrescrevem para decidir o tipo concreto do produto; a lógica da classe base trabalha só com a interface do produto.
 - *Estrutura*: Criador (declara o método de criação, tem lógica que usa o produto), Criadores concretos (sobrescrevem), Produto (interface), Produtos concretos.
 - *Variações*: método de criação parametrizado, com condicional que escolhe o tipo (útil para evitar subclasse por produto); método com implementação padrão; método de criação usado como um passo dentro de um Template Method.
@@ -27,6 +29,7 @@ Os padrões abaixo entram quando esses recursos deixam de bastar.
 - *Confusões*: não é a "fábrica simples" (função estática que escolhe o tipo, sem herança; não é padrão do catálogo). É uma especialização do Template Method (o método de criação é um passo do algoritmo). Projetos costumam evoluir de Factory Method para Abstract Factory, Prototype ou Builder quando precisam de mais flexibilidade.
 
 **Abstract Factory (fábrica abstrata).**
+
 - *Intenção*: criar *famílias* de objetos relacionados sem nomear suas classes concretas, garantindo que os produtos de uma mesma fábrica sejam compatíveis entre si.
 - *Estrutura*: Fábrica abstrata (um método de criação por tipo de produto), Fábricas concretas (uma por família), Produtos abstratos, Produtos concretos de cada família.
 - *Variações*: fábrica implementada como conjunto de Factory Methods; fábrica que compõe seus métodos de criação com Prototype; fábrica escolhida uma única vez, na inicialização, e injetada.
@@ -35,6 +38,7 @@ Os padrões abaixo entram quando esses recursos deixam de bastar.
 - *Confusões*: Factory Method cria *um* produto por herança; Abstract Factory cria *família* por composição de objetos. Pode substituir um Facade quando o único objetivo é esconder *como* os objetos do subsistema são criados. Combina bem com Bridge quando algumas abstrações só funcionam com certas implementações.
 
 **Builder (construtor passo a passo).**
+
 - *Intenção*: construir objeto complexo em passos, com o mesmo processo de construção capaz de gerar representações diferentes. O Diretor (opcional) guarda uma sequência fixa de passos.
 - *Estrutura*: Construtor (interface de passos), Construtores concretos, Produto, Diretor (opcional), Cliente.
 - *Variações*: Builder fluente (encadeia chamadas e termina em `construir()`), usado só para evitar lista longa de parâmetros; Builder recursivo para montar árvores (Composite), em que cada passo pode ser chamado recursivamente; o objeto parcial nunca é exposto ao cliente.
@@ -43,6 +47,7 @@ Os padrões abaixo entram quando esses recursos deixam de bastar.
 - *Confusões*: Abstract Factory devolve o produto imediatamente e especializa-se em famílias; Builder permite passos extras antes de entregar o produto e foca na montagem de *um* objeto complexo.
 
 **Prototype (protótipo).**
+
 - *Intenção*: criar objetos copiando uma instância existente por meio de uma interface comum (`clonar()`), sem acoplar o código à classe concreta.
 - *Estrutura*: interface Prototype com `clonar`, protótipos concretos, Cliente (e, opcionalmente, um registro de protótipos pré-configurados).
 - *Usos*: copiar objetos cuja classe concreta é desconhecida (recebidos por interface); substituir subclasses que só diferem na inicialização por protótipos pré-configurados.
@@ -84,6 +89,7 @@ Os padrões abaixo entram quando esses recursos deixam de bastar.
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Há variação real de classe concreta, ou o construtor comum basta?
 - [ ] A variação precisa ser escolhida em tempo de execução ou só em teste e configuração?
 - [ ] Quem decide a família ou o tipo? O ponto de decisão é único?
@@ -91,6 +97,7 @@ Os padrões abaixo entram quando esses recursos deixam de bastar.
 - [ ] Se for Prototype, a semântica de cópia (rasa ou profunda) está definida?
 
 **Ao revisar**
+
 - [ ] A fábrica tem pelo menos duas variantes reais ou um ponto de extensão que a justifique.
 - [ ] O Builder valida invariantes e não entrega objeto incompleto.
 - [ ] O produto devolvido pelo Factory Method é usado pela interface, sem testar o tipo concreto depois.
@@ -148,16 +155,20 @@ O passo 1 resolve enquanto o problema é "escolher entre duas classes". O passo 
 ## Referências
 
 **Livros**
+
 - Erich Gamma, Richard Helm, Ralph Johnson, John Vlissides, *Design Patterns: Elements of Reusable Object-Oriented Software*, capítulo 3 (padrões criacionais) — https://www.informit.com/store/design-patterns-elements-of-reusable-object-oriented-9780201633610 — embasa: lista e divisão dos padrões criacionais (página oficial e sumário abertos; texto do livro não aberto: citado por conhecimento consolidado, com as regras confirmadas pelas páginas de referência abaixo).
 - Joshua Kerievsky, *Refactoring to Patterns*, capítulo de criação — https://www.informit.com/store/refactoring-to-patterns-9780321213358 — embasa: refatorações de criação (Replace Constructors with Creation Methods, Move Creation Knowledge to Factory, Encapsulate Classes with Factory, Introduce Polymorphic Creation with Factory Method, Encapsulate Composite with Builder).
 
 **Artigos/papers**
+
 - Peter Norvig, *Design Patterns in Dynamic Languages* — https://norvig.com/design-patterns/design-patterns.pdf — embasa: classes como valores de primeira classe dispensam a hierarquia dupla de Abstract Factory e Factory Method; Builder simplifica com despacho múltiplo.
 
 **Blogs**
+
 - Martin Fowler, *Is Design Dead?* — https://martinfowler.com/articles/designDead.html — embasa: custo de flexibilidade antecipada e aplicação tardia de padrões.
 
 **Sites/guias de referência**
+
 - Refactoring Guru, *Factory Method* — https://refactoring.guru/design-patterns/factory-method — embasa: intenção, aplicabilidade, passos de implementação e relação com Template Method.
 - Refactoring Guru, *Abstract Factory* — https://refactoring.guru/design-patterns/abstract-factory — embasa: famílias de produtos, vantagens e relação com Factory Method, Builder, Facade e Bridge.
 - Refactoring Guru, *Builder* — https://refactoring.guru/design-patterns/builder — embasa: construtor telescópico, Builder recursivo para árvores e diferença para Abstract Factory.

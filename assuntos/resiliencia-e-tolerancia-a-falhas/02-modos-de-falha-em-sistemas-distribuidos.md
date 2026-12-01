@@ -31,6 +31,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/01-fundamentos-de-resiliencia-e
 **Falha cinzenta e observabilidade diferencial.** Falha cinzenta é a condição em que ao menos um cliente (aplicação, usuário, operador) observa o sistema como defeituoso, enquanto o observador interno do próprio sistema (verificação de saúde, batimento, monitor) o considera saudável. Em resumo: o componente "está de pé" para quem verifica e "está quebrado" para quem usa. As causas típicas são verificação grossa demais, que não exercita o caminho que o usuário usa (batimento por canal local enquanto a rede externa do nó está quebrada), perda aleatória e silenciosa de pacotes, degradação de desempenho severa, E/S instável, thrashing de memória, pressão de capacidade e exceções não fatais. O padrão temporal costuma ser: falha latente suprimida, depois modo degradado visível ao usuário e invisível ao detector, depois falha total, quando o detector finalmente percebe, tarde demais. Em falhas intermitentes essa transição repete-se.
 
 **Efeitos contraintuitivos da falha cinzenta.**
+
 - *Mais redundância pode reduzir disponibilidade.* Se cada requisição faz fan-out para muitos back-ends e espera quase todos, a probabilidade de a requisição tocar um componente intermediário degradado tende a 100% quando o fan-out cresce. Quanto mais componentes de rede ou nós, maior a chance de ao menos um estar cinzento, e todos os pedidos sofrem.
 - *Recuperação que mata em vez de curar.* Um nó degradado que o gerenciador não percebe continua recebendo escrita, cai, reinicia, volta a receber escrita e cai de novo. Quando o detector enfim o retira, a capacidade total diminui e os nós restantes degradam pelo mesmo caminho.
 - *Disputa de culpa.* A falha de armazenamento ou rede aparece como falha de computação; sem evidência, equipes atribuem a causa umas às outras.
@@ -38,6 +39,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/01-fundamentos-de-resiliencia-e
 **Falhas de hardware lentas.** Todo tipo de hardware (disco, SSD, CPU, memória, rede) pode degradar sem parar: vazão de disco cai por ordens de grandeza, SSD trava por segundos, memória e CPU rodam a fração da velocidade, placa de rede cai a quilobits por perda e retransmissão. Características observadas em campo: falhas de parada, parciais e transitórias convertem-se em lentidão (mascaramento frequente de erros custa desempenho); sintomas variam (lentidão permanente, intermitente, parcial ou paradas transitórias); a cadeia de causas pode ser longa (um ventilador falha, os outros aceleram, a vibração degrada o disco); cerca de 39% das causas são fatores externos (configuração, ambiente, temperatura, energia), então o diagnóstico precisa ser online; o impacto pode colapsar o cluster (uma placa de rede degradada faz tarefas reterem recursos em máquinas sadias); e a detecção leva de horas a meses por falta de visibilidade de ponta a ponta.
 
 **Partições de rede.** Três formas:
+
 1. *Completa*: o conjunto de nós se divide em dois grupos que não se comunicam.
 2. *Parcial*: dois grupos não se alcançam entre si, mas ambos alcançam um terceiro. Os nós discordam se um servidor está no ar. Parte do sistema segue operação normal enquanto outra parte executa rotinas de tolerância a falhas, e essa mistura é pouco testada.
 3. *Em um só sentido (*simplex*)*: o tráfego flui em uma direção apenas. Exemplo clássico: um nó que envia batimentos mas não recebe requisições continua "saudável" para o monitor.
@@ -47,6 +49,7 @@ Estudo de falhas por partição de rede em sistemas distribuídos amplamente usa
 A rede também "particiona" por software: pausa de coleta de lixo, estalo de E/S, contenção de CPU, reinício de driver ou firmware que descarta pacotes só em um sentido produzem o mesmo efeito que um cabo cortado, porque o par declara o outro morto. Dois efeitos recorrentes: *split-brain* (dois nós ativos, ambos aceitando escrita, em arranjos de dois nós, quórum mal configurado ou failover disparado por batimento perdido) e recuperação que agrava (ressincronização simultânea de todas as réplicas, mecanismos que desligam o par que acreditam estar morto e acabam desligando ambos).
 
 **Falhas correlacionadas e de modo comum.** A redundância só eleva a disponibilidade quando as falhas são independentes. Uma falha correlacionada é aquela em que vários componentes independentes caem pela mesma causa. Fontes:
+
 - infraestrutura física compartilhada (energia, rede, refrigeração de um datacenter; lote de hardware com defeito latente; envelhecimento simultâneo);
 - dependências comuns (resolução de nomes, autenticação, relógio, controle de configuração);
 - ações de operador ou automação aplicadas à frota inteira de uma vez;
@@ -56,6 +59,7 @@ A rede também "particiona" por software: pausa de coleta de lixo, estalo de E/S
 Consequência de cálculo: a disponibilidade de N réplicas é ≈ 1 − (1 − a)^N apenas sob independência. Qualquer causa comum entra em série com o conjunto, e seu limite domina o resultado. Réplicas na mesma zona, versão, configuração, dependência, ou sob a mesma automação de implantação, compartilham causas comuns.
 
 **Esgotamento de recursos.** Recursos finitos que se esgotam primeiro, em geral na ordem em que a carga ou a lentidão os pressiona:
+
 - *Threads e processos de trabalho*: starvation produz erros diretos e falha de verificação de saúde; criação sob demanda consome memória; no extremo acaba o espaço de identificadores de processo.
 - *Conexões* (de saída para um banco ou serviço, de entrada): pool pequeno vira fila; pool grande transfere o esgotamento ao destino.
 - *Memória*: despejo ou queda do processo; coleta de lixo em espiral (mais coleta consome CPU, que alonga requisições, que retêm mais memória); caches menores reduzem a taxa de acerto e jogam tráfego no back-end.
@@ -116,6 +120,7 @@ Os sintomas se alimentam mutuamente, de modo que o efeito secundário aparenta s
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Cada ponto de integração está listado, com protocolo, dono, SLA conhecido, criticidade e comportamento desejado quando ele falhar (ver Exemplo).
 - [ ] Para cada ponto, os modos de falha foram percorridos: parada, lentidão, intermitência, resposta inválida, resposta correta porém atrasada, desfecho desconhecido, partição, esgotamento do próprio recurso, mudança de contrato.
 - [ ] O cálculo de disponibilidade lista as causas comuns (zona, versão, configuração, dependências compartilhadas, automação, operador, certificados, relógio).
@@ -126,6 +131,7 @@ Os sintomas se alimentam mutuamente, de modo que o efeito secundário aparenta s
 - [ ] Existe plano de teste por injeção de falhas cobrindo lentidão e partição parcial.
 
 **Ao revisar**
+
 - [ ] Nenhuma chamada remota, aquisição de conexão ou bloqueio está sem prazo.
 - [ ] Nenhuma fila, cache, pool, buffer, log ou consulta está sem limite superior.
 - [ ] Pools são separados por dependência; a lentidão de uma não esgota os recursos das demais.
@@ -208,19 +214,23 @@ modos_de_falha:
 ## Referências
 
 **Livros**
+
 - Michael T. Nygard, *Release It! Design and Deploy Production-Ready Software*, 2ª ed., parte "Stability" (antipadrões de estabilidade: pontos de integração, threads bloqueadas, respostas lentas, conjuntos de resultados sem limite, inversão de SLA, usuários, autonegação) — (não aberto: citado por conhecimento consolidado, capítulo "Stability Antipatterns"; confirmado pelo resumo secundário aberto em https://sookocheff.com/post/architecture/stability-antipatterns/) — embasa: pontos de integração como principal origem de instabilidade, lentidão pior que erro, threads bloqueadas, inversão de SLA.
 - Martin Kleppmann, *Designing Data-Intensive Applications*, cap. 8 "The Trouble with Distributed Systems" — (não aberto: citado por conhecimento consolidado, capítulo 8; a página da editora devolveu 403; confirmado por https://aphyr.com/posts/288-the-network-is-reliable e pelo artigo sobre partições listado abaixo) — embasa: falha parcial, desfecho desconhecido de chamadas remotas, pausas de processo, atraso não limitado.
 - Roberto Vitillo, *Understanding Distributed Systems* — (não aberto: citado por conhecimento consolidado, capítulos sobre dependências e resiliência) — embasa: apenas leitura complementar; nenhuma regra depende exclusivamente dele.
 
 **Artigos/papers**
+
 - Huang et al., "Gray Failure: The Achilles' Heel of Cloud-Scale Systems", HotOS 2017 — https://www.microsoft.com/en-us/research/wp-content/uploads/2017/06/paper-1.pdf — embasa: definição de falha cinzenta, observabilidade diferencial, evolução temporal, redundância que reduz disponibilidade com fan-out, recuperação que mata, monitoramento multidimensional.
 - Gunawi et al., "Fail-Slow at Scale: Evidence of Hardware Performance Faults in Large Production Systems", FAST 2018 — https://www.usenix.org/system/files/conference/fast18/fast18-gunawi.pdf — embasa: lentidão de hardware, conversão entre modos de falha, causas externas (39%), cadeias de causa, detecção demorada.
 - Alquraan et al., "An Analysis of Network-Partitioning Failures in Cloud Systems", OSDI 2018 — https://www.usenix.org/system/files/osdi18-alquraan.pdf — embasa: tipos de partição (completa, parcial, simplex), percentuais, impacto catastrófico, estado errado persistente, testabilidade.
 - Kingsbury, Bailis, "The Network is Reliable" (versão em blog) — https://aphyr.com/posts/288-the-network-is-reliable — embasa: evidência de partições em produção, partições de nível de aplicação (pausas, contenção), split-brain, recuperação que agrava. (A versão da ACM Queue, https://queue.acm.org/detail.cfm?id=2655736, devolveu 403 e não foi aberta.)
 
 **Blogs**
+
 - Amazon Builders' Library, "Minimizing correlated failures in distributed systems" — https://builder.aws.com/content/3Ev2H7t3l2eZa9xBXiZcAjz12JK/minimizing-correlated-failures-in-distributed-systems — embasa: fontes de falha correlacionada, zonas, células, shuffle sharding, jitter, implantação faseada, comportamento sincronizado de clientes.
 - Kevin Sookocheff, "Stability Antipatterns" (resumo do livro de Nygard) — https://sookocheff.com/post/architecture/stability-antipatterns/ — embasa: pontos de integração, threads bloqueadas, respostas lentas, conjuntos de resultados sem limite, inversão de SLA, autonegação, reações em cadeia.
 
 **Sites/guias de referência**
+
 - Google SRE, "Addressing Cascading Failures" — https://sre.google/sre-book/addressing-cascading-failures/ — embasa: tipos de esgotamento de recursos (CPU, memória, threads, descritores), espiral de coleta de lixo, dependência lenta esgotando pool, prazos próximos da latência normal.

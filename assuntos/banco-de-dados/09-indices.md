@@ -12,6 +12,7 @@ relacionados: [banco-de-dados/08-armazenamento-interno-e-motores, banco-de-dados
 **O que é um índice.** Estrutura redundante e separada da tabela, mantida pelo banco, que guarda uma cópia ordenada (ou agrupada) das colunas indexadas mais um ponteiro para a linha. Não altera os dados; só muda o caminho de acesso. Existe para trocar custo de escrita e espaço por leitura seletiva rápida.
 
 **Modelo mental do índice ordenado em árvore balanceada** (o tipo padrão em praticamente todo banco relacional):
+
 - Folhas formam uma lista encadeada ordenada pelas colunas-chave. Uma busca desce a árvore (custo proporcional à altura, poucos níveis mesmo com bilhões de linhas) e depois percorre folhas adjacentes.
 - Duas fases de custo: **descida** (barata, quase constante) e **varredura de folhas** (proporcional ao número de entradas lidas). Depois vem o **acesso à tabela** por ponteiro, que costuma ser a parte mais cara quando muitas linhas casam, porque cada ponteiro pode apontar para uma página diferente.
 - Como a ordem das entradas é definida pelas colunas, o índice serve a igualdade, a intervalos, a ordenação e a prefixos, mas só na ordem em que foi construído.
@@ -21,6 +22,7 @@ relacionados: [banco-de-dados/08-armazenamento-interno-e-motores, banco-de-dados
 **Seletividade e cardinalidade.** Cardinalidade é o número de valores distintos de uma coluna. Seletividade é a fração de linhas que um predicado retorna. Predicado muito seletivo (poucas linhas) favorece índice; predicado que retorna fração grande da tabela (em geral acima de algumas unidades percentuais) favorece leitura sequencial, e o otimizador a escolhe corretamente.
 
 **Clusterizado × secundário.**
+
 - *Clusterizado* (ou tabela organizada por índice): as linhas vivem dentro da própria estrutura do índice, ordenadas pela chave. Existe um por tabela. Busca pela chave chega direto à linha.
 - *Secundário*: aponta para a linha. Em engines clusterizadas, o ponteiro é a própria chave do índice clusterizado, copiada em cada entrada de todo índice secundário; chave primária larga infla todos os secundários. Em engines com heap, o ponteiro é um identificador físico de linha.
 - Detalhes de armazenamento em [08-armazenamento-interno-e-motores](./08-armazenamento-interno-e-motores.md).
@@ -101,6 +103,7 @@ relacionados: [banco-de-dados/08-armazenamento-interno-e-motores, banco-de-dados
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Levantei as consultas críticas (predicados, ordenação, projeção, frequência, volume esperado de linhas retornadas).
 - [ ] Defini para cada consulta qual é o ganho esperado e como medir (plano, tempo, leituras).
 - [ ] Verifiquei se um índice existente serve por prefixo antes de criar outro.
@@ -113,6 +116,7 @@ relacionados: [banco-de-dados/08-armazenamento-interno-e-motores, banco-de-dados
 - [ ] Defini a chave do índice clusterizado curta e estável, se a engine copia essa chave nos secundários.
 
 **Ao revisar**
+
 - [ ] O índice novo está sendo usado nas consultas que o motivaram (plano com o dado de volume realista).
 - [ ] Nenhum índice novo duplica outro ou é prefixo de outro sem razão (unicidade, cobertura, ordem diferente).
 - [ ] O custo em escrita foi medido (taxa de inserções/atualizações) em tabelas quentes.
@@ -217,18 +221,22 @@ listar também: mesma lista de colunas/ordem/predicado repetida (duplicado);
 ## Referências
 
 **Livros**
+
 - Markus Winand, *SQL Performance Explained*, sumário e descrição oficial — https://sql-performance-explained.com/ — embasa: estrutura do tema (anatomia do índice, cláusula WHERE, índices parciais, ofuscação, cobertura, ordenação, impacto em escrita) e a organização desta base.
 - Markus Winand, *SQL Performance Explained* (conteúdo aberto no site companheiro), capítulos "Anatomy of an Index", "Concatenated Keys", "Obfuscated Conditions", "Index-Only Scan / Covering Index" e "Insert, Delete and Update" — https://use-the-index-luke.com/sql/anatomy ; https://use-the-index-luke.com/sql/where-clause/the-equals-operator/concatenated-keys ; https://use-the-index-luke.com/sql/clustering/index-only-scan-covering-index ; https://use-the-index-luke.com/sql/dml — embasa: estrutura de folhas e árvore, prefixo à esquerda, ordem das colunas, custo de ampliar índice de cobertura, custo de escrita por índice.
 
 **Artigos/papers**
+
 - Nenhum paper pôde ser aberto nesta sessão (os survey de Comer 1979 e Graefe 2011 retornaram acesso negado). Não há URL de paper citada.
 
 **Blogs**
+
 - postgres.ai, "How to find unused indexes" — https://postgres.ai/docs/postgres-howtos/performance-optimization/indexing/how-to-find-unused-indexes — embasa: método de auditoria de índices não usados, janela de observação, réplicas, exclusão de únicos, remoção sem bloqueio.
 - postgres.ai, "How to find redundant indexes" — https://postgres.ai/docs/postgres-howtos/performance-optimization/indexing/how-to-find-redundent-indexes — embasa: definição de duplicado e sobreposto por prefixo, revisão manual, remoção gradual.
 - Percona Blog, "Useful queries for PostgreSQL index maintenance" — https://www.percona.com/blog/useful-queries-for-postgresql-index-maintenance/ — embasa: unicidade mascarando índices de uso baixo, duplicados, reconstrução sem bloqueio de índices inchados.
 
 **Sites/guias de referência**
+
 - Documentação do PostgreSQL, tipos de índice — https://www.postgresql.org/docs/current/indexes-types.html — embasa: operadores e usos de árvore ordenada, hash, GiST, SP-GiST, GIN, BRIN.
 - Documentação do PostgreSQL, índices multicoluna — https://www.postgresql.org/docs/current/indexes-multicolumn.html — embasa: regras do composto, condição em colunas líderes, varredura por saltos, limite de colunas, uso com moderação.
 - Documentação do PostgreSQL, combinação de índices — https://www.postgresql.org/docs/current/indexes-bitmap-scans.html — embasa: mapas de bits E/OU, perda de ordem, comparação composto × separados.

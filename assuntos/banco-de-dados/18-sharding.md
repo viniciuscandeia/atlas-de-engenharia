@@ -12,11 +12,13 @@ relacionados: [banco-de-dados/16-particionamento, banco-de-dados/17-replicacao-e
 **Sharding** é dividir o conjunto de dados em subconjuntos disjuntos (shards), cada um hospedado por um servidor ou grupo de réplicas independente, de modo que escrita, armazenamento e consulta escalem somando servidores. Cada shard é um banco completo para o seu subconjunto. É o único meio de ultrapassar o teto de escrita e de armazenamento de um único primário; réplicas de leitura ([17-replicacao-e-replicas-de-leitura](./17-replicacao-e-replicas-de-leitura.md)) só escalam leitura.
 
 Diferenças que evitam confusão:
+
 - **Particionamento local** ([16-particionamento](./16-particionamento.md)) divide dados dentro de um servidor: ajuda manutenção e poda de dados, mas não adiciona capacidade de escrita. Sharding adiciona. Os dois combinam: shard por tenant, partição por tempo dentro do shard.
 - **Replicação** copia o mesmo dado; sharding separa dados diferentes. Em produção cada shard costuma ser também replicado.
 - **Shard lógico** é a unidade de dados (um schema, um intervalo de chaves, um bucket). **Shard físico** é o servidor que hospeda um ou muitos shards lógicos. Separar os dois é a decisão estrutural mais valiosa: mover um shard lógico entre servidores é barato; reclassificar linhas entre shards lógicos é caro.
 
 Componentes de todo sistema com shards:
+
 1. **Chave de shard**: coluna (ou combinação) cujo valor decide onde a linha mora.
 2. **Função de distribuição**: mapeia valor da chave para shard lógico (intervalo, hash, diretório).
 3. **Mapa de shards**: tabela shard lógico → servidor físico, pequena, replicada e versionada.
@@ -39,6 +41,7 @@ Na prática os sistemas maduros combinam: hash (ou valor opaco) da chave de tena
 ### O que muda quando se shardeia
 
 Perde-se, ou passa a custar caro, tudo que atravessa shards:
+
 - **Junções entre shards**: sem co-localização exigem várias consultas e combinação na aplicação ou em um nó coordenador, com tráfego de rede proporcional ao volume.
 - **Transações multi-shard**: atomicidade exige protocolo de confirmação em duas fases ou consenso (teoria fora do escopo; ver assunto de sistemas distribuídos). Mais latência, mais falhas parciais, menos disponibilidade. Sem esse protocolo, o resultado é commit parcial.
 - **Unicidade e FKs**: o banco de cada shard só enforça constraint local. Unicidade global só existe se a coluna única incluir a chave de shard ou houver estrutura global separada. FK entre shards não existe ([04-chaves-e-integridade-referencial](./04-chaves-e-integridade-referencial.md)).
@@ -114,6 +117,7 @@ Bancos SQL distribuídos movem para dentro do banco o que no sharding manual é 
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Gargalo medido (escrita, volume, conexões) e alternativas sem sharding documentadas como esgotadas.
 - [ ] Separação vertical avaliada.
 - [ ] Lista das consultas e transações do caminho crítico, com a coluna de cada uma que serviria de chave.
@@ -129,6 +133,7 @@ Bancos SQL distribuídos movem para dentro do banco o que no sharding manual é 
 - [ ] Alternativa de banco distribuído comparada em custo, latência e operação.
 
 **Ao revisar**
+
 - [ ] Toda consulta do caminho quente traz a chave de shard.
 - [ ] Nenhum código de domínio escolhe shard; só a camada de acesso.
 - [ ] Chaves primárias e únicas das tabelas shardeadas contêm a chave de shard.
@@ -210,18 +215,22 @@ Isolar um tenant grande: criar entrada de diretório `tenant_shard(tenant_id -> 
 ## Referências
 
 **Livros**
+
 - Martin Kleppmann, *Designing Data-Intensive Applications*, capítulo 6 (Partitioning) — https://dataintensive.net/ — embasa: página oficial do livro (autor, formato, termos de destaque); a estrutura do capítulo (partição por intervalo e hash, índices secundários local e global, rebalanceamento, roteamento de requisições) é conhecimento geral sobre o livro, não confirmada no texto da página.
 - Alex Petrov, *Database Internals*, parte II (Sistemas distribuídos) — https://www.databass.dev/ — embasa: página oficial; confirma o escopo da parte II (falhas, consenso, consistência); não confirma capítulo sobre particionamento.
 
 **Artigos/papers**
+
 - Giuseppe DeCandia et al., *Dynamo: Amazon's Highly Available Key-value Store*, SOSP 2007, seções 4.2 e 6.2 — https://www.read.seas.harvard.edu/~kohler/class/08w-dsi/decandia07dynamo.pdf — embasa: anel de hash consistente, nós virtuais, problemas da atribuição aleatória, estratégias de partição (tokens aleatórios; partições de tamanho igual; Q/S tokens por nó), desacoplamento entre particionamento e posicionamento.
 - David Karger et al., *Consistent Hashing and Random Trees*, STOC 1997 — https://www.cs.princeton.edu/courses/archive/fall09/cos518/papers/chash.pdf — embasa: definição de função hash consistente (muda minimamente quando o intervalo de saída muda) e uso contra hot spots.
 
 **Blogs**
+
 - Notion Engineering, *Herding elephants: lessons learned from sharding Postgres at Notion* — https://www.notion.com/blog/sharding-postgres-at-notion — embasa: gatilhos (picos de CPU, vacuum, risco de esgotamento de ID de transação), chave por workspace, 480 shards lógicos em 32 servidores, dupla escrita com audit log, backfill, verificação e leituras sombra, lição de começar cedo.
 - Figma Engineering, *How Figma's databases team lived to tell the scale* — https://www.figma.com/blog/how-figmas-databases-team-lived-to-tell-the-scale/ — embasa: partição vertical antes da horizontal, grupos co-localizados, hash da chave contra hot spots, shard lógico (views) antes do físico, limitações (sem transação atômica entre shards, sem FK nem unicidade global, scatter-gather).
 
 **Sites/guias de referência**
+
 - Documentação do Vitess, *Vindexes* — https://vitess.io/docs/reference/features/vindexes/ — embasa: vindex primário e secundário, unicidade, hash funcional vs lookup, roteamento de consultas.
 - Documentação do Vitess, *Reshard* — https://vitess.io/docs/reference/vreplication/reshard/ — embasa: fluxo de resharding online (criar, copiar, verificar, trocar tráfego, replicação reversa, concluir) e cuidados.
 - Documentação do MongoDB, *Shard Keys* — https://www.mongodb.com/docs/manual/core/sharding-shard-key/ — embasa: hashed vs ranged, cardinalidade, frequência, monotonicidade, chunks indivisíveis, consulta direcionada vs scatter-gather, refinar e refazer chave.

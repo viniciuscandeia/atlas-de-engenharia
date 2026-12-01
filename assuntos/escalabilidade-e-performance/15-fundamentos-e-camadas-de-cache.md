@@ -209,6 +209,7 @@ Um cache justifica-se quando **reduz carga na origem ou latência de forma mensu
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Há medida de latência, carga e custo da origem, e a origem já foi otimizada no que for corrigível.
 - [ ] A distribuição de acesso por chave foi estimada (concentração, repetição) e a taxa de acerto esperada foi calculada.
 - [ ] A defasagem máxima aceita por tipo de dado está escrita e o TTL deriva dela.
@@ -221,6 +222,7 @@ Um cache justifica-se quando **reduz carga na origem ou latência de forma mensu
 - [ ] Estão previstas as métricas por camada e por categoria de chave, com alarmes.
 
 **Ao revisar**
+
 - [ ] A taxa de acerto real, por categoria de chave, justifica o cache; categorias abaixo do limite foram removidas.
 - [ ] Teste de carga com cache vazio e com cache desligado foi executado e a origem sobreviveu ou degrada de forma controlada.
 - [ ] Teste cruzado: o mesmo recurso pedido por usuários/inquilinos distintos nunca devolve dado do outro.
@@ -322,16 +324,20 @@ teste "sem vazamento entre inquilinos":
 ## Referências
 
 **Livros**
+
 - Martin L. Abbott, Michael T. Fisher, *Scalability Rules: 50 Principles for Scaling Web Sites*, cap. 6 "Use Caching Aggressively" (caches de página, de objeto, de aplicação, distribuído, borda e cabeçalhos de expiração) — https://ptgmedia.pearsoncmg.com/images/9780321753885/samplepages/0321753887.pdf — embasa: existência e escopo das regras de cache por camada (amostra oficial da editora: sumário, prefácio e índice; o corpo do capítulo 6 não consta na amostra aberta e foi citado por conhecimento consolidado, confirmado pelas fontes abertas abaixo) — (não aberto: capítulo 6 citado por conhecimento consolidado).
 
 **Artigos/papers**
+
 - Lee Breslau, Pei Cao, Li Fan, Graham Phillips, Scott Shenker, *Web Caching and Zipf-like Distributions: Evidence and Implications* (INFOCOM 1999) — https://pages.cs.wisc.edu/~cao/papers/zipf-implications.html (seções abertas: https://pages.cs.wisc.edu/~cao/papers/zipf-implication/node4.html, https://pages.cs.wisc.edu/~cao/papers/zipf-implication/node5.html, https://pages.cs.wisc.edu/~cao/papers/zipf-implication/node6.html) — embasa: crescimento logarítmico da taxa de acerto com o tamanho do cache e com o número de requisições sob popularidade Zipf; efeito das modificações de documentos sobre a taxa de acerto.
 - Rajesh Nishtala et al., *Scaling Memcache at Facebook* (NSDI 2013) — https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf — embasa: cache de consulta sob demanda ao lado do armazenamento (leitura, depois preenchimento; escrita e depois remoção por ser idempotente); cache como não autoritativo; protocolo de concessão (lease) contra leituras defasadas e rajadas (pico de 17 mil para 1,3 mil consultas/s no banco); pool de reserva (cerca de 1% dos servidores) que protege a origem de falhas de nós; pools separados por rotatividade e custo de miss; probabilidade de ler dado velho tratada como parâmetro; aquecimento de cluster frio.
 
 **Blogs**
+
 - Marc Brooker, *Caches, Modes, and Unstable Systems* — https://brooker.co.za/blog/2021/08/27/caches.html — embasa: comportamento modal, estado ruim persistente (metaestabilidade), cache como dependência crítica e não como otimização, suposições de localidade e de distribuição não uniforme de chaves.
 - AWS Builders' Library, *Caching challenges and strategies* — https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies — embasa: quando não cachear, cache local × externo, comportamento modal e dependência, coalescência de requisições, cache de erros com TTL próprio, segurança de caches (criptografia, envenenamento, canal lateral por tempo), versionamento de formato, métricas de monitoramento.
 
 **Sites/guias de referência**
+
 - Microsoft Azure Architecture Center, *Caching guidance* — https://learn.microsoft.com/en-us/azure/architecture/best-practices/caching — embasa: cache privado × compartilhado; decidir o que cachear (leitura frequente, escrita rara); cache como armazenamento transitório que pode desaparecer; granularidade parcial de entidades; cache local como amortecedor do compartilhado; não criar dependência crítica do serviço de cache; falha do cache sobrecarregando a origem.
 - OWASP, *Web Cache Security Cheat Sheet* — https://cheatsheetseries.owasp.org/cheatsheets/Web_Cache_Security_Cheat_Sheet.html — embasa: projeto de chaves (versionadas e com inquilino/usuário derivados de contexto autenticado, sem segredos), entradas não chaveadas, caches de aplicação que vazam dados sem cache HTTP, autorização antes de devolver dado de cache, teste cruzado entre usuários e inquilinos.

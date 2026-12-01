@@ -14,6 +14,7 @@ relacionados: [arquitetura-e-estilos/01-fundamentos-de-estilos-arquiteturais, ar
 **Assimetria central: dentro versus fora.** O estilo não trata a aplicação como uma pilha de cima para baixo. Há um interior (a aplicação, que contém a regra de negócio) e um exterior (tudo que conversa com ela). A regra única: código do interior não conhece nada do exterior; o exterior conhece o interior. O hexágono é só um recurso de desenho que dá espaço para várias portas; o número seis não tem significado.
 
 **Definições.**
+
 - **Aplicação (núcleo):** regra de negócio, casos de uso e modelo de domínio. Não sabe quem a chama nem o que há atrás das suas saídas.
 - **Porta:** uma conversa com propósito entre a aplicação e o mundo externo. É um contrato (interface, às vezes com tipos de dados associados) definido pelo propósito da conversa, nunca pela API de uma tecnologia. Pertence ao núcleo.
 - **Adaptador:** componente externo que traduz entre o contrato de uma porta e os sinais de uma tecnologia específica, nos dois sentidos. Uma porta pode ter vários adaptadores (por exemplo, protocolo de requisição e resposta e também fila de mensagens; banco real, banco em memória, arquivo).
@@ -90,6 +91,7 @@ Regra de partida: comece pela estratégia mais simples que não deixe tipo de in
 ### Montagem na borda
 
 A **raiz de composição** (ponto de entrada da aplicação) é o único lugar que conhece núcleo e adaptadores concretos. Ela:
+
 - instancia adaptadores secundários, injeta-os nos casos de uso por construtor, e injeta os casos de uso (por sua porta de entrada) nos adaptadores primários;
 - lê configuração e decide qual adaptador vai a cada porta (banco real, memória, arquivo);
 - é o ponto que testes de sistema trocam para usar dublês.
@@ -140,6 +142,7 @@ Montagem por código explícito é a mais legível e dá erro de compilação qu
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Listar atores que dirigem a aplicação (pessoas, programas, agendador, testes) e sistemas que ela dirige (banco, mensageria, serviços externos).
 - [ ] Agrupar por propósito e definir as portas, poucas, com nomes de domínio.
 - [ ] Decidir onde ficam transação, validação de comando e tradução de erros.
@@ -150,6 +153,7 @@ Montagem por código explícito é a mais legível e dá erro de compilação qu
 - [ ] Para sistema existente: definir primeiro caso de uso a migrar e a verificação de equivalência.
 
 **Ao revisar**
+
 - [ ] O núcleo não importa nada de adaptador, driver, protocolo ou framework de entrega.
 - [ ] Nenhuma porta tem nome ou assinatura de tecnologia (tabela, tópico, verbo de protocolo).
 - [ ] Nenhuma regra de negócio em adaptador; nenhuma consulta com regra embutida.
@@ -260,6 +264,7 @@ teste "recusa transferência com saldo insuficiente":
 ```
 
 **Migração gradual a partir de um sistema em camadas** (um caso de uso por vez; a versão antiga permanece disponível até a nova ser verificada):
+
 1. **Extrair:** localizar a regra espalhada em controlador, serviço e consulta; testes de caracterização do comportamento atual.
 2. **Definir:** declarar a porta de entrada do caso de uso e as portas de saída de que ele precisa, pelo vocabulário de negócio.
 3. **Embrulhar:** o código antigo vira o primeiro adaptador das portas de saída; o controlador passa a chamar a porta de entrada.
@@ -271,6 +276,7 @@ Priorize módulos com regra rica e mudança frequente. Em módulos de cadastro, 
 ## Referências
 
 **Livros**
+
 - Tom Hombergs, *Get Your Hands Dirty on Clean Architecture*, caps. 3 a 11 (inversão de dependências, caso de uso, adaptadores web e de persistência, testes, mapeamento entre fronteiras, montagem, atalhos conscientes) — https://leanpub.com/get-your-hands-dirty-on-clean-architecture — embasa: estrutura de portas de entrada e saída, onde a transação e o mapeamento ficam, testes por elemento arquitetural, atalhos conscientes. O sumário e a descrição foram abertos; o texto dos capítulos de mapeamento e de atalhos não foi aberto: citado por conhecimento consolidado (cap. 9, quatro estratégias de mapeamento; cap. 11, atalhos), confirmado pela página do livro de Manning abaixo e pelo artigo do mesmo autor.
 - Alistair Cockburn, Juan Manuel Garrido de Paz, *Hexagonal Architecture Explained* — não aberto: citado por conhecimento consolidado, caps. 1 e 2 (definição do estilo), cap. 6 (configurador); a definição do estilo foi confirmada no artigo original aberto abaixo — embasa: porta, adaptador, configurador, assimetria dentro versus fora.
 - Vaughn Vernon, *Implementing Domain-Driven Design*, cap. Architecture — não aberto: citado por conhecimento consolidado — embasa: posição do núcleo de domínio em relação à arquitetura hexagonal; a mesma relação é confirmada nas fontes abertas de Graça e do guia de padrões em nuvem.
@@ -278,11 +284,14 @@ Priorize módulos com regra rica e mudança frequente. Em módulos de cadastro, 
 - Livro sobre aplicações limpas com arquitetura hexagonal (Manning, capítulo 2 da prévia) — https://www.manning.com/preview/clean-applications-with-hexagonal-architecture/chapter-2 — embasa: portas de entrada e saída em termos do núcleo, adaptadores primários e secundários, quatro estratégias de mapeamento, teste de arquitetura automatizado, raiz de composição, migração em cinco fases, erros mais comuns (regra em adaptador e portas desenhadas pela infraestrutura).
 
 **Artigos/papers**
+
 - Alistair Cockburn, *Hexagonal architecture (Ports and Adapters)*, artigo original — https://alistair.cockburn.us/hexagonal-architecture/ — embasa: intenção, problema de vazamento, definição de porta e adaptador, lados primário e secundário, número de portas (poucas), nomeação por propósito, injeção por construtor e fábrica, testes com dublês.
 
 **Blogs**
+
 - Herberto Graça, *Explicit Architecture #01: DDD, Hexagonal, Onion, Clean, CQRS, How I Put It All Together* — https://herbertograca.com/2017/11/16/explicit-architecture-01-ddd-hexagonal-onion-clean-cqrs-how-i-put-it-all-together/ — embasa: adaptadores primários envolvem a porta e chamam o núcleo, secundários implementam a porta, portas feitas para as necessidades do núcleo, camada de aplicação com casos de uso, serviços de domínio, eventos de aplicação, organização por componente, barramentos de comando e consulta.
 - Tom Hombergs, *Hexagonal Architecture with Java and Spring* (artigo do blog do autor) — https://reflectoring.io/spring-hexagonal/ — embasa: caso de uso como unidade de aplicação, comando com validação própria, portas de saída moldadas pelo caso de uso, transação no serviço do caso de uso, mapeamento entre modelo de domínio e de armazenamento, custos e quando não compensa (CRUD).
 
 **Sites/guias de referência**
+
 - AWS Prescriptive Guidance, *Hexagonal architecture pattern* — https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/hexagonal-architecture.html — embasa: intenção, aplicabilidade, custo de manutenção e latência da camada extra, relação com DDD, fábrica que monta portas e adaptadores.

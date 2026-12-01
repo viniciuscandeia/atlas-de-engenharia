@@ -114,6 +114,7 @@ Um acesso que falha em todos os caches equivale ao tempo de executar centenas de
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Há métrica primária definida (CPU por requisição, pico de memória, percentil de latência) e limiar de sucesso antes de começar.
 - [ ] Há estimativa de ordem de grandeza (dados × passes × custo de acesso) para o caminho candidato.
 - [ ] O tamanho máximo de cada entrada, resultado e coleção em memória está definido e validado na borda.
@@ -124,6 +125,7 @@ Um acesso que falha em todos os caches equivale ao tempo de executar centenas de
 - [ ] O perfil de produção ou de carga representativa está disponível (CPU, alocação, memória), não só testes unitários.
 
 **Ao revisar**
+
 - [ ] A otimização cita o perfil que a motivou e a medição posterior (antes × depois, com intervalo).
 - [ ] A medição inclui dados frios e valores de cauda, não só média e caso quente.
 - [ ] Nenhuma coleção ilimitada, corpo de requisição ou arquivo é lido inteiro em memória.
@@ -211,20 +213,24 @@ sobrecarga_cpu     = 0,4 / 4 = 10%
 ## Referências
 
 **Livros**
+
 - Randal E. Bryant e David R. O'Hallaron, *Computer Systems: A Programmer's Perspective*, 3ª ed., capítulos "Optimizing Program Performance" e "The Memory Hierarchy" — https://csapp.cs.cmu.edu/ — embasa: hierarquia de memória, localidade e otimização guiada por medição. (não aberto: citado por conhecimento consolidado; abri apenas a página oficial do livro, que confirma o escopo; as regras de localidade são confirmadas pelas fontes abertas abaixo)
 - Richard Jones, Antony Hosking e Eliot Moss, *The Garbage Collection Handbook*, 2ª ed. — https://gchandbook.org/ — embasa: coletores concorrentes, paralelos e geracionais e a tensão entre vazão e pausa. (não aberto: citado por conhecimento consolidado; abri apenas a página oficial; confirmado pelas fontes abertas de Shipilëv, Thompson e do guia de coleta abaixo)
 - Brendan Gregg, *Systems Performance: Enterprise and the Cloud*, 2ª ed., capítulos 6 (CPUs) e 7 (Memory) — https://www.brendangregg.com/systems-performance-2nd-edition-book.html — embasa: metodologia de CPU e memória em sistemas reais. (não aberto: citado por conhecimento consolidado; abri a página oficial, com índice de capítulos e amostra de figura; o conteúdo dos capítulos não foi lido; confirmado pelas demais fontes abertas)
 
 **Artigos/papers**
+
 - Ulrich Drepper, *What Every Programmer Should Know About Memory*, partes 1 e 2 (2007) — https://lwn.net/Articles/250967/ e https://lwn.net/Articles/252125/ — embasa: hierarquia de memória, linha de cache, custos em ciclos, prefetch, efeito do conjunto de trabalho e acesso aleatório × sequencial, coerência entre threads.
 - Donald Knuth, *Structured Programming with go to Statements* (1974) — https://dl.acm.org/doi/10.1145/356635.356640 — embasa: otimizar só o trecho crítico apontado por medição. (não aberto: citado por conhecimento consolidado; as duas tentativas de acesso retornaram bloqueio ou PDF ilegível; o princípio é confirmado pela fonte aberta de metodologia de medição do Abseil)
 
 **Blogs**
+
 - Martin Thompson, *Mechanical Sympathy* — https://mechanical-sympathy.blogspot.com/ — embasa: linha de cache de 64 bytes, perda de ~500 instruções por falta de cache, acesso sequencial e prefetch, alocação por avanço de ponteiro com frequência de coleta proporcional à taxa de alocação, folga de memória de 2 a 3 vezes o conjunto vivo, compromisso vazão × latência × footprint em coleta, reuso de objetos nem sempre vantajoso.
 - Aleksey Shipilëv, *JVM Anatomy Quarks* — https://shipilev.net/jvm/anatomy-quarks/ , https://shipilev.net/jvm/anatomy-quarks/3-gc-design-and-pauses/ e https://shipilev.net/jvm/anatomy-quarks/4-tlab-allocation/ — embasa: coletores paralelos × concorrentes e pausas, alocação em buffer local da thread (~10 instruções), custo de alocação junto ao de coleta.
 - Daniel Lemire, blog — https://lemire.me/blog/ — embasa: custo de parsing, leitura apenas dos campos necessários, ordens de grandeza entre implementações de decodificação, dependências entre instruções.
 
 **Sites/guias de referência**
+
 - Abseil, *Performance Hints / Fast Tips* — https://abseil.io/fast/ , https://abseil.io/fast/62 , https://abseil.io/fast/83 e https://abseil.io/fast/88 — embasa: largura de banda de memória e linhas de cache, indireções, estruturas contíguas, separar campos quentes de frios, dados quentes × frios, metodologia de medição definida antes dos dados.
 - Guia de coleta de lixo da linguagem Go — https://tip.golang.org/doc/gc-guide — embasa: modelo de custo de coleta (memória × CPU), dobrar a folga reduz CPU de coleta à metade, limite de memória brando, risco de espiral de coleta, perfil de alocação antes de ajustar.
 - Documentação do núcleo Linux, controle de largura de banda de CPU — https://www.kernel.org/doc/html/latest/scheduler/sched-bwc.html — embasa: cota e período, estrangulamento, consumo paralelo da cota, contadores de estrangulamento.

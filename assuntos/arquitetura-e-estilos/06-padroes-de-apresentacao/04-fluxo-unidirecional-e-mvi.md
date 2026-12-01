@@ -28,6 +28,7 @@ evento do usuário ou do mundo
 ```
 
 **O que isso resolve e os padrões bidirecionais não resolvem.** Em arranjos com observação ou ligação em duas vias entre muitos objetos, uma ação do usuário pode alterar um objeto, que notifica outros, que alteram outros, em cadeia. Marcar uma mensagem como lida, por exemplo, atualiza o item, depois a contagem de não lidas, depois o título da aba. A ordem das atualizações e a origem de cada mudança ficam implícitas, e o resultado pode ser imprevisível. O fluxo unidirecional elimina isso por três propriedades:
+
 - **Fonte única de verdade**: o estado inteiro (ou de cada tela) vive em um lugar; dados derivados são calculados a partir dele, não copiados.
 - **Estado somente leitura para a visão**: só ações o mudam. Não há escrita escondida em callbacks de visão ou de rede.
 - **Mudanças por função pura e em ordem**: dado o mesmo estado e a mesma ação, o resultado é o mesmo. Mudanças acontecem uma a uma, em ordem estrita; isso reduz condições de corrida de atualização.
@@ -35,6 +36,7 @@ evento do usuário ou do mundo
 Consequências práticas: toda mudança é rastreável até uma ação; ações são dados simples e podem ser registradas, serializadas, repetidas (depuração e teste); desfazer e refazer ficam triviais quando o estado é imutável e único; o estado pode ser persistido e restaurado.
 
 **Variações (do mais leve ao mais formal).**
+
 1. **Fluxo unidirecional com detentor de estado** (a forma mais comum em plataformas modernas): um detentor de estado por tela expõe um valor de estado observável e recebe chamadas de eventos como métodos; internamente ele atualiza o estado e o republica. Não há ação como objeto nem redutor formal, mas o sentido do fluxo é o mesmo e o estado é um instantâneo imutável.
 2. **Estado único com ações e redutor**: ações são objetos; um redutor puro calcula o novo estado; um armazém de estado guarda e publica. Efeitos colaterais (rede, disco, relógio) ficam fora do redutor, em camada de efeitos que recebe ações e emite novas ações.
 3. **Despachante central com armazéns por domínio**: ações passam por um despachante, vários armazéns reagem; armazéns podem depender uns dos outros em hierarquia estrita declarada. Evita ligação em duas vias.
@@ -42,6 +44,7 @@ Consequências práticas: toda mudança é rastreável até uma ação; ações 
 5. **MVI (modelo, visão, intenção)**: formulação em fluxos reativos: *intenção* converte eventos de interface em intenções do usuário; *modelo* converte intenções em estado; *visão* converte estado em saída. É um ciclo fechado de fluxos observáveis; efeitos de entrada e saída são tratados como fluxos.
 
 **Taxonomia útil (para escolher).**
+
 - *Reativa ou passiva*: dados empurrados por fluxos reativos ou passados por funções.
 - *Fractal ou não fractal*: o arranjo se repete em cada componente (um componente pode ser embalado e usado dentro de outro) ou depende de orquestradores globais (despachante, armazém único).
 - *Funções puras*: redutor, atualização e visão como funções puras facilitam teste e reprodução.
@@ -84,6 +87,7 @@ Consequências práticas: toda mudança é rastreável até uma ação; ações 
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Defini o estado de cada tela como um valor único com todas as variantes (carregando, erro, vazio, dados).
 - [ ] Listei as ações como intenções do usuário e eventos externos (resposta de rede, relógio).
 - [ ] Decidi o grau do padrão (detentor de estado, redutor, MVI) e o motivo.
@@ -91,6 +95,7 @@ Consequências práticas: toda mudança é rastreável até uma ação; ações 
 - [ ] Defini como efeitos de uma vez (navegação, mensagem) sobrevivem à recriação da tela.
 
 **Ao revisar**
+
 - [ ] A visão só lê estado e emite ações; não há escrita direta.
 - [ ] A função de atualização é pura e tem teste de tabela (estado, ação, estado esperado).
 - [ ] Não há duas cópias do mesmo dado em estados diferentes.
@@ -154,16 +159,20 @@ teste "falha limpa carregando":
 ## Referências
 
 **Livros**
+
 - Martin Fowler et al., *Patterns of Enterprise Application Architecture*, cap. 14 — https://martinfowler.com/books/eaa.html — embasa: papel do controlador de entrada e da separação entre entrada, lógica e visão que o fluxo unidirecional reorganiza; o capítulo não foi aberto (não aberto: citado por conhecimento consolidado); a distinção entre sincronização por observador e por fluxo vem de *GUI Architectures*, aberto abaixo.
 
 **Artigos/papers**
+
 - Glenn E. Krasner, Stephen T. Pope, *A Cookbook for Using the Model-View-Controller User Interface Paradigm in Smalltalk-80* — https://ics.uci.edu/~dfredmil/ics227-SQ04/papers/KrasnerPope88.pdf — embasa: o mecanismo de notificação a dependentes que, quando encadeado, origina as cascatas que o fluxo unidirecional evita.
 
 **Blogs**
+
 - André Staltz, *Unidirectional User Interface Architectures* — https://staltz.com/unidirectional-user-interface-architectures.html — embasa: taxonomia (fractal, passiva ou reativa, funções puras), ciclo comum evento, ação, estado, saída, e a formulação MVI.
 - Martin Fowler, *GUI Architectures* — https://martinfowler.com/eaaDev/uiArchs.html — embasa: sincronização por observador versus por fluxo e o custo de comportamento implícito.
 
 **Sites/guias de referência**
+
 - Documentação do Flux, visão aprofundada — https://facebookarchive.github.io/flux/docs/in-depth-overview — embasa: origem do padrão no problema de cascata de atualizações em MVC, despachante, armazéns, regras (fluxo em um só sentido, estado só em armazéns, dependência entre armazéns em hierarquia estrita, controladores de visão no topo).
 - Documentação do Redux, três princípios — https://redux.js.org/understanding/thinking-in-redux/three-principles — embasa: fonte única de verdade, estado somente leitura mudado por ações, mudanças por redutores puros, rastreabilidade, repetição e desfazer.
 - Guia do Elm, arquitetura — https://guide.elm-lang.org/architecture/ — embasa: modelo, visão e atualização, mensagens, e a nota de que esse arranjo inspirou o Redux.

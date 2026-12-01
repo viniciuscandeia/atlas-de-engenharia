@@ -29,6 +29,7 @@ relacionados: [arquitetura-e-estilos/07-monolito-modular, arquitetura-e-estilos/
 **O banco é a parte difícil.** A base compartilhada é o acoplamento dominante. Dividir o código sem dividir os dados produz um monolito distribuído ([10](./10-granularidade-de-servicos-e-monolito-distribuido.md)). Perdem-se junções, chaves estrangeiras e transações atômicas entre os dados separados, e essa perda deve ser tratada como decisão de negócio, não só técnica.
 
 **Fora do escopo deste tópico (apenas apontado):**
+
 - Padrão strangler fig e camada anticorrupção como técnicas de integração com legado: ver [../integracao-e-legado/](../integracao-e-legado/).
 - Migrations de schema, backfill e expand/contract: ver [../banco-de-dados/15-migrations-de-schema.md](../banco-de-dados/15-migrations-de-schema.md).
 - Refatoração de código e code smells: ver [../design-de-codigo/](../design-de-codigo/).
@@ -151,6 +152,7 @@ relacionados: [arquitetura-e-estilos/07-monolito-modular, arquitetura-e-estilos/
 ## Checklist
 
 **Ao planejar**
+
 - [ ] O objetivo de negócio/engenharia está escrito com métrica observável e linha de base medida?
 - [ ] Alternativas mais baratas (monolito modular, melhoria de entrega) foram descartadas com evidência?
 - [ ] Prontidão operacional verificada (ambientes, pipeline por serviço, observabilidade, segurança entre serviços)?
@@ -167,6 +169,7 @@ relacionados: [arquitetura-e-estilos/07-monolito-modular, arquitetura-e-estilos/
 - [ ] Equipe e processo de entrega capazes de manter o monolito liberável durante a migração?
 
 **Ao revisar**
+
 - [ ] Cada incremento foi concluído de ponta a ponta (novo serviço, consumidores redirecionados, código antigo removido)?
 - [ ] O serviço extraído não depende do monolito por chamadas de retorno (ou usa camada de isolamento)?
 - [ ] Nenhum serviço lê ou escreve tabela de outro dono?
@@ -262,6 +265,7 @@ Passo D. Só então mover o esquema de Finanças para outro servidor, com execu�
 ## Referências
 
 **Livros**
+
 - Sam Newman, *Building Microservices* (1ª ed.), amostra de capítulo "Splitting the Monolith" distribuída pela editora — https://www.thoughtworks.com/content/dam/thoughtworks/documents/books/bk_building-microservices-chapter-5_en.pdf — embasa: costuras e contextos delimitados, ordem por dependências, mapeamento de código e banco, chaves estrangeiras, dados estáticos, dado compartilhado mutável, tabela compartilhada, separar esquema antes do serviço, transações e consistência eventual, relatórios (bomba de dados, bomba de eventos), custo de mudança, desenho em quadro.
 - Sam Newman, *Monolith to Microservices*, sumário e descrição do autor (capítulos 2 a 5) — https://samnewman.io/books/monolith-to-microservices/ — embasa: planejamento da migração, padrões de divisão do código, decomposição do banco (divisão de tabela, mover chave estrangeira para o código), transações e sagas. Texto dos capítulos não aberto: citado por conhecimento consolidado; as regras de banco e ordem foram confirmadas pela fonte aberta acima, pela do site de microsserviços e pela de orientação de nuvem.
 - Neal Ford, Mark Richards, Pramod Sadalage, Zhamak Dehghani, *Software Architecture: The Hard Parts*, caps. 4 a 6 — https://www.thoughtworks.com/en-us/insights/books/software-architecture-hard-parts — embasa: descrição dos capítulos de decomposição (padrões baseados em componentes e processo de cinco passos para dados). Texto não aberto (a editora bloqueou o acesso): conteúdo dos capítulos citado por conhecimento consolidado e conferido em resenhas por capítulo (abaixo).
@@ -270,14 +274,17 @@ Passo D. Só então mover o esquema de Finanças para outro servidor, com execu�
 - Resenha por capítulo (fonte secundária, não oficial) de *The Hard Parts*, cap. 6 — https://study-notes-dge.pages.dev/system-design/software-architecture---the-hard-parts/chapters/ch06-pulling-apart-operational-data — embasa: forças a favor e contra dividir os dados, processo de cinco passos, chaves estrangeiras entre domínios, tabelas compartilhadas, separação lógica antes da física.
 
 **Artigos/papers**
+
 - Ian Cartwright, Rob Horn, James Lewis, "Patterns of Legacy Displacement" — https://martinfowler.com/articles/patterns-legacy-displacement/ — embasa: esteira de substituição inacabada, entender resultados antes, decompor por capacidade, entrega incremental, paridade de funções e corte único como risco, custo de arquitetura transitória.
 
 **Blogs**
+
 - Zhamak Dehghani, "How to break a Monolith into Microservices" — https://martinfowler.com/articles/break-monolith-into-microservices.html — embasa: critérios do primeiro candidato, dependências de volta ao monolito, conceitos pegajosos, reaproveitar × reescrever, divisão vertical com dados, macro antes de micro, passos atômicos, armadilhas.
 - Martin Fowler, "MonolithFirst" — https://martinfowler.com/bliki/MonolithFirst.html — embasa: monolito primeiro, extração pelas bordas, serviços de grão grosso antes dos finos, limite de que nem todo sistema se divide, posição contrária.
 - Stefan Tilkov, "Don't start with a monolith" — https://www.martinfowler.com/articles/dont-start-monolith.html — embasa: posição minoritária de começar com partes independentes, ressalva de que monolitos existentes raramente se dividem bem.
 
 **Sites/guias de referência**
+
 - Chris Richardson, microservices.io, "Refactoring a monolith to microservices" — https://microservices.io/refactoring/index.html — embasa: duas estratégias (nova funcionalidade como serviço; extrair módulos), extração incremental como único caminho para eliminar o monolito.
 - microservices.io, "Extracting the Delivery Service, step 2: split the database" — https://microservices.io/refactoring/extract-service-delivery-service-step-2.html — embasa: separar o banco com migrações, cópia inicial, sincronização bidirecional temporária e suas lacunas.
 - AWS Prescriptive Guidance, "Decoupling table relationships during database decomposition" — https://docs.aws.amazon.com/prescriptive-guidance/latest/database-decomposition/joins.html — embasa: desnormalização, referência por chave, modelo de leitura por eventos, começar pelas leituras, escrita dupla transitória, reconciliação.

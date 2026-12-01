@@ -10,6 +10,7 @@ relacionados: [design-de-codigo/02-coesao-e-acoplamento, design-de-codigo/05-fun
 ## Conceitos
 
 **Enunciado em duas partes.**
+
 - A. Módulos de alto nível não devem depender de módulos de baixo nível. Ambos devem depender de abstrações.
 - B. Abstrações não devem depender de detalhes. Detalhes devem depender de abstrações.
 
@@ -62,6 +63,7 @@ relacionados: [design-de-codigo/02-coesao-e-acoplamento, design-de-codigo/05-fun
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Quais são as políticas e quais os detalhes (voláteis ou externos)?
 - [ ] Para cada fronteira entre política e detalhe: quem é o dono da abstração? É o cliente?
 - [ ] A abstração fala a linguagem da política e não vaza o detalhe?
@@ -69,6 +71,7 @@ relacionados: [design-de-codigo/02-coesao-e-acoplamento, design-de-codigo/05-fun
 - [ ] Há motivo real de variação, de propriedade ou de teste para cada inversão?
 
 **Ao revisar**
+
 - [ ] O pacote da política importa algum pacote de detalhe?
 - [ ] Alguma interface mora ao lado da sua única implementação e é usada pelo detalhe, não pela política?
 - [ ] Alguma abstração expõe tipos de tecnologia nas assinaturas?
@@ -143,17 +146,21 @@ depois:  negocio  <----  detalhe        (as abstrações ficam em negocio)
 ## Referências
 
 **Livros**
+
 - Robert C. Martin, *Agile Software Development: Principles, Patterns, and Practices*, cap. 11 — (não aberto: citado por conhecimento consolidado; a mesma exposição está no artigo de 1996 abaixo, aberto, e o enunciado é citado pelo blog de Seemann e pela página enciclopédica abertos) — embasa: enunciado em duas partes e o exemplo do botão e da lâmpada.
 - Robert C. Martin, *Clean Architecture*, caps. 11 e 22 — (não aberto: citado por conhecimento consolidado; confirmado pelo blog de 2014 aberto e pelo blog de Seemann) — embasa: política no centro e detalhes na borda.
 
 **Artigos/papers**
+
 - Robert C. Martin, "The Dependency Inversion Principle" (C++ Report, 1996) — https://courses.cs.duke.edu/compsci307d/current/readings/dip.pdf — embasa: enunciado, rigidez, fragilidade e imobilidade, exemplo da cópia de caracteres, versão sem classes por abstração de entrada e saída independente de dispositivo, camadas e dependência transitiva, exemplo do botão e da lâmpada.
 
 **Blogs**
+
 - Mark Seemann, "Layers, Onions, Ports, Adapters: it's all the same" — https://blog.ploeh.dk/2013/12/03/layers-onions-ports-adapters-its-all-the-same/ — embasa: inversão da dependência entre domínio e acesso a dados; domínio como dono da abstração e detalhes como adaptadores nas bordas.
 - Dan North, "CUPID — the back story" — https://dannorth.net/blog/cupid-the-back-story/ — embasa: crítica de desperdício, interfaces de implementação única e "inversão de opção".
 - Robert C. Martin, "SOLID Relevance" (The Clean Code Blog, 2020) — https://blog.cleancoder.com/uncle-bob/2020/10/18/Solid-Relevance.html — embasa: dependências de código-fonte apontam para abstrações de alto nível para isolar regras de negócio de detalhes.
 - Entropy Wins, "Why every single argument of Dan North is wrong" — https://www.entropywins.wtf/blog/2017/02/17/why-every-single-argument-of-dan-north-is-wrong/ — embasa: réplica (o princípio trata de dependências e acoplamento; aplicação sem contêiner).
 
 **Sites/guias de referência**
+
 - Wikipédia, "Dependency inversion principle" — https://en.wikipedia.org/wiki/Dependency_inversion_principle — embasa: formulação em duas partes, política dona das abstrações, relação com injeção de dependência e outros modos de fornecer a implementação.

@@ -12,12 +12,14 @@ relacionados: [escalabilidade-e-performance/15-fundamentos-e-camadas-de-cache, e
 **O que é o problema.** Um cache guarda uma cópia derivada de um dado cuja fonte de verdade está em outro lugar. A cópia não participa da transação da fonte. Toda escrita na fonte cria uma janela em que a cópia pode estar errada, e toda técnica deste tópico existe para limitar essa janela ou para torná-la explícita. Não existe cache "sempre correto" com custo de leitura próximo de zero: existe cache com **obsolescência máxima declarada** e mecanismos que a cumprem.
 
 **Obsolescência (staleness).** Tempo durante o qual uma leitura pode devolver um valor que já não é o da fonte. Duas classes se comportam de forma diferente:
+
 - **Transitória:** o cache vai convergir quando a invalidação chegar. É o custo normal do desenho e é limitada pelo atraso de propagação.
 - **Presa (indefinida):** o cache nunca converge sozinho, porque a invalidação foi perdida, aplicada na ordem errada ou sobrescrita por um preenchimento antigo. Só a expiração por tempo, se existir, encerra o problema. É o defeito a eliminar; a transitória é o preço a negociar.
 
 **Invariante a proteger.** "Toda mudança confirmada na fonte resulta, em tempo finito, em uma invalidação entregue e processada, e nenhum preenchimento calculado a partir de um estado anterior pode sobrescrever um estado posterior." Os dois lados importam: perder a invalidação e aceitar um preenchimento antigo produzem o mesmo sintoma.
 
 **Mecanismos de invalidação**
+
 - **Expiração por tempo (TTL):** a entrada vale por uma duração fixa. Não exige acoplamento com a escrita; a obsolescência é limitada pelo TTL. Tem duas variantes úteis: TTL "suave" (a entrada ainda é servida, mas dispara renovação) e TTL "duro" (a entrada é descartada); entre os dois, pode-se continuar servindo o valor se a fonte falhar.
 - **Invalidação explícita na escrita:** o escritor, após gravar na fonte, apaga (ou atualiza) a entrada. Janela transitória mínima, mas o escritor precisa saber todas as chaves afetadas, e a falha da invalidação deixa dado preso.
 - **Invalidação orientada a eventos / captura de mudanças:** um processo lê a sequência ordenada de mudanças confirmadas da fonte e invalida as entradas afetadas. Cobre escritas que a aplicação não enxerga (escritas condicionais em várias linhas, ferramentas administrativas, outros serviços). Mecanismo da captura em [banco-de-dados/23](../banco-de-dados/23-cdc-captura-de-mudancas.md); transporte em [mensageria-e-processamento-assincrono](../mensageria-e-processamento-assincrono/).
@@ -37,6 +39,7 @@ leitor:   grava K=v1 no cache      // v1 fica preso até o TTL
 Variantes com a mesma raiz: (a) invalidar *antes* de gravar na fonte; (b) preencher a partir de uma réplica ainda atrasada, que ainda tem v1 mesmo depois da invalidação; (c) duas atualizações da entrada (em vez de apagar) que chegam ao cache em ordem inversa à da fonte; (d) preenchimento de um cache "frio" a partir de um cache "quente" que ainda não recebeu a invalidação; (e) escrita dupla (fonte e cache) sem ordem global, que diverge sem erro visível. A causa comum é que **o cache aceita gravações sem saber se elas são mais novas que o estado atual da fonte**.
 
 **Defesas contra a corrida**, da mais forte para a mais fraca:
+
 1. **Concessão (lease) com ficha:** no miss, o cache entrega ao leitor uma ficha vinculada à chave; o leitor só consegue gravar apresentando a ficha; uma invalidação da chave anula as fichas emitidas. Equivale a um "load-linked/store-conditional" no cache. Como efeito colateral, o cache pode limitar a emissão de fichas por chave e fazer os demais leitores esperarem ou receberem um valor obsoleto marcado, o que também reduz o efeito manada (detalhes em [18](./18-stampede-e-modos-de-falha-de-cache.md)).
 2. **Versão comparada:** o valor leva a versão gerada pela fonte; a gravação só vale se a versão for maior que a presente (incluindo um marcador de invalidação que guarda a versão). Protege contra reordenação de atualizações e de preenchimentos.
 3. **Marcador de preenchimento em andamento (placeholder):** antes de ler a fonte, o leitor grava um marcador local; se uma invalidação chegar antes da resposta, o marcador é removido e a resposta é descartada. Útil em cache local de processo.
@@ -53,6 +56,7 @@ Variantes com a mesma raiz: (a) invalidar *antes* de gravar na fonte; (b) preenc
 **Cache negativo.** Guardar também a ausência ("não existe") evita que consultas repetidas a chaves inexistentes atravessem o cache. Exige um valor sentinela que distinga "ausência conhecida" de "nada em cache", TTL bem menor que o das entradas positivas (a chave pode ser criada em seguida) e invalidação na criação. Uma criação logo após uma leitura negativa é a origem clássica de "o usuário criou e não vê". Não protege de chaves aleatórias ilimitadas; para isso, filtro probabilístico de existência ou limitação de taxa.
 
 **Leitura das próprias escritas (read-your-writes) com cache no caminho.** O cache quebra a garantia porque devolve o valor antigo logo após a escrita do próprio usuário. Técnicas, da mais barata à mais cara:
+
 1. Após gravar, o escritor **atualiza ou apaga sincronicamente** a entrada antes de responder; assim o próprio escritor (e quem compartilha aquele cache) já lê o novo valor.
 2. **Versão mínima por sessão:** a resposta da escrita devolve a versão confirmada; a sessão a guarda e, ao ler, só aceita entradas com versão maior ou igual; se a entrada for mais antiga, lê da fonte líder.
 3. **Roteamento estável:** manter a sessão no mesmo conjunto de caches; trocar de conjunto no meio (failover) pode ler antes de a invalidação chegar.
@@ -125,6 +129,7 @@ A teoria das garantias de sessão fica em [sistemas-distribuidos-e-consistencia]
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Existe um número de obsolescência máxima por tipo de dado, com a consequência de negócio escrita.
 - [ ] Cada dado tem um mecanismo principal de invalidação e um segundo como rede (evento ou TTL).
 - [ ] Toda entrada tem TTL, com jitter, e o TTL está justificado pelo orçamento.
@@ -139,6 +144,7 @@ A teoria das garantias de sessão fica em [sistemas-distribuidos-e-consistencia]
 - [ ] Dados cujo erro é inaceitável estão fora do cache.
 
 **Ao revisar**
+
 - [ ] Nenhuma invalidação ocorre antes da escrita na fonte.
 - [ ] O caminho de preenchimento não aceita valor sem verificar ficha ou versão.
 - [ ] Falha de invalidação é registrada, repetida e não derruba a escrita.
@@ -254,15 +260,18 @@ fora_do_cache:   permissões de acesso (leitura crítica na fonte)
 ## Referências
 
 **Livros**
+
 - Martin Kleppmann, *Designing Data-Intensive Applications*, cap. 5 (réplicas e garantias de leitura das próprias escritas), cap. 11 (manter sistemas derivados sincronizados, captura de mudanças, escrita dupla) e cap. 12 (derivação de dados) (não aberto: citado por conhecimento consolidado; confirmado pela fonte aberta do próprio autor listada a seguir e por Nishtala et al.) — embasa: cache como dado derivado, perigo da escrita dupla, leitura das próprias escritas com réplicas assíncronas.
 - Material do mesmo autor que sintetiza o capítulo 11: Martin Kleppmann, "Using logs to build a solid data infrastructure (or: why dual writes are a bad idea)" — https://martin.kleppmann.com/2015/05/27/logs-for-data-infrastructure.html — embasa: corrida de escrita dupla que diverge em silêncio, derivar caches de um log ordenado, perda de leitura das próprias escritas em derivados assíncronos.
 
 **Artigos/papers**
+
 - Rajesh Nishtala et al., "Scaling Memcache at Facebook", NSDI 2013 — https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf (texto extraído do PDF) — embasa: apagar em vez de atualizar por idempotência; concessões contra escrita antiga e efeito manada; valor obsoleto marcado após apagar; retenção da chave apagada ao aquecer um cache frio; marcador remoto e invalidação a partir do log de transações em várias regiões; reenvio de invalidações em falha.
 - Nathan Bronson et al., "TAO: Facebook's Distributed Data Store for the Social Graph", USENIX ATC 2013 — https://files.usenix.org/s3fs-public/cdn/atc13-bronson.pdf (texto extraído do PDF) — embasa: versão comparada contra reordenação de atualizações, volta no tempo por evicção, leitura das próprias escritas por atualização síncrona no escritor, leitura crítica na primária, invalidação em massa por fragmento, violação de leitura das próprias escritas em failover de camada.
 - Cary G. Gray e David R. Cheriton, "Leases: An Efficient Fault-Tolerant Mechanism for Distributed File Cache Consistency", SOSP 1989 — lido apenas por resenha técnica: https://blog.acolyer.org/2014/10/31/leases-an-efficient-fault-tolerant-mechanism-for-distributed-file-cache-consistency/ — embasa: concessão com prazo, escolha do prazo (custo de renovação × falso compartilhamento), consistência tolerante a falha e dependência de relógios.
 
 **Blogs**
+
 - Engineering at Meta, "Cache made consistent" — https://engineering.fb.com/2022/06/08/core-infra/cache-made-consistent/ — embasa: corrida entre preenchimento e invalidação; versão por valor e a lacuna quando a versão nova é evictada; observador independente e métrica "N noves em M minutos"; caso em que versões iguais escondiam conteúdo divergente.
 - Engenharia da Uber, "How Uber Serves over 150 Million Reads per Second from Integrated Cache with Stronger Consistency Guarantees" — https://www.uber.com/us/en/blog/how-uber-serves-over-150-million-reads/ — embasa: TTL + captura de mudanças insuficientes; invalidação síncrona no caminho da escrita com carimbos de commit; marcadores de invalidação em vez de apagar; falha de invalidação não derruba a escrita; staleness medida com atraso induzido; TTL maior com consistência medida; cache negativo e leitura das próprias escritas.
 - AWS Builders' Library, "Caching challenges and strategies" — https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies — embasa: TTL escolhido pela tolerância e métricas; TTL suave e duro; cache negativo com TTL próprio; cuidado com invalidação em massa; coerência de cache local × externo.
@@ -270,6 +279,7 @@ fora_do_cache:   permissões de acesso (leitura crítica na fonte)
 - OneUptime, "How to Implement Negative Caching in Redis" — https://oneuptime.com/blog/post/2026-03-31-redis-negative-caching/view — embasa: sentinela para ausência, TTL negativo menor, limpeza na criação (somente conceitos gerais de cache negativo).
 
 **Sites/guias de referência**
+
 - Microsoft Azure Architecture Center, "Caching guidance" — https://learn.microsoft.com/en-us/azure/architecture/best-practices/caching — embasa: expiração, invalidar na escrita × write-through, concorrência otimista e pessimista, cache local com compartilhado, obsolescência e consistência eventual.
 - Microsoft Azure Architecture Center, "Cache-Aside pattern" — https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside — embasa: ordem "atualizar a fonte antes de remover do cache", preenchimento a partir de réplica atrasada, cache local.
 - Documentação do Redis, "Client-side caching reference" — https://redis.io/docs/latest/develop/reference/client-side-caching/ — embasa: invalidação com rastreamento de chaves lidas, corrida entre resposta e invalidação e marcador de preenchimento, descarte do cache ao perder o canal, TTL máximo e limite de memória.

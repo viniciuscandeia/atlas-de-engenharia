@@ -61,12 +61,14 @@ relacionados: [design-de-codigo/05-fundamentos-de-orientacao-a-objetos, design-d
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Classifiquei os tipos: valor (imutável), entidade (mutável encapsulada) ou acumulador local.
 - [ ] Defini onde ficam as fronteiras que só aceitam valores imutáveis (mensagens, eventos, parâmetros públicos).
 - [ ] Considerei o tamanho das coleções e a frequência de atualização antes de escolher cópia total ou estrutura persistente.
 - [ ] Previ o caminho de adoção gradual (bordas primeiro).
 
 **Ao revisar**
+
 - [ ] Nenhum setter público em tipo de valor.
 - [ ] Campos de coleção não são mutáveis alcançáveis de fora; cópia defensiva onde necessário.
 - [ ] Laços não reatribuem coleção grande a cada passo.
@@ -117,17 +119,21 @@ desfazer = v1               // desfazer é guardar a versão anterior
 ## Referências
 
 **Livros**
+
 - Chris Okasaki, *Purely Functional Data Structures* — tese de doutorado que originou o livro; lidos o resumo e a seção 1.1 — https://www.cs.cmu.edu/~rwh/students/okasaki.pdf — embasa: persistente × efêmera; toda estrutura funcional é persistente; estruturas funcionais podem alcançar eficiência assintótica comparável; amortização exige avaliação preguiçosa quando há persistência; limites inferiores teóricos em alguns problemas. Leitura por extração local de texto do PDF; a tese não é o livro publicado.
 - Harold Abelson, Gerald Jay Sussman, *Structure and Interpretation of Computer Programs*, seção 3.1.3 — https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/6515/sicp.zip/full-text/book/book-Z-H-20.html — embasa: custos da atribuição (identidade, aliasing, dependência de ordem).
 - Joshua Bloch, *Effective Java*, capítulo 4 (classes e interfaces), item "Minimize mutability" — (não aberto: citado por conhecimento consolidado) — embasa: receita de classe imutável e benefícios (segurança entre linhas de execução, uso como chave, simplicidade); confirmada pela fonte aberta abaixo.
 
 **Artigos/papers**
+
 - Ben Moseley, Peter Marks, *Out of the Tar Pit* — https://curtclifton.net/papers/MoseleyMarks06a.pdf — embasa: estado como causa principal de complexidade e a conveniência de limitá-lo e gerenciá-lo. Leitura por extração local de texto do PDF.
 
 **Blogs**
+
 - Rich Hickey, *The Value of Values* (transcrição da palestra) — https://github.com/matthiasn/talk-transcripts/blob/master/Hickey_Rich/ValueOfValues.md — embasa: valor × lugar; reprodutibilidade; ausência de política de bloqueio para valores; valores como interface entre componentes.
 
 **Sites/guias de referência**
+
 - Tutorial oficial da plataforma Java, *A Strategy for Defining Immutable Objects* — https://docs.oracle.com/javase/tutorial/essential/concurrency/imstrat.html — embasa: quatro regras de classe imutável (sem setters, campos privados de atribuição única, classe não estendível, cópia de componentes mutáveis).
 - Documentação de referência de Clojure, *Data Structures* — https://clojure.org/reference/data_structures — embasa: coleções persistentes com compartilhamento estrutural, garantias de desempenho para uso persistente, acesso por índice em log₃₂ n.
 - Documentação de referência de Clojure, *Transients* — https://clojure.org/reference/transients — embasa: mutação local para acelerar construção de coleções grandes, retorno a persistente em O(1), restrição a uma única linha de execução e inutilização após o retorno.

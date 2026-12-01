@@ -12,6 +12,7 @@ relacionados: [banco-de-dados/04-chaves-e-integridade-referencial, banco-de-dado
 **Migration**: unidade versionada, pequena e imutável que leva o banco do estado N ao estado N+1. Contém DDL (esquema), DML de dados de referência ou correção, e eventualmente código de banco (visões, funções). Cada banco registra em uma **tabela de histórico** quais migrations aplicou, com identificador, checksum e instante. O histórico faz cada banco (local, CI, homologação, produção) informar a própria versão.
 
 **Dois modelos de controle**
+
 - **Versionado (baseado em mudança)**: o repositório guarda a sequência de scripts. Todos os ambientes executam os mesmos arquivos, na mesma ordem. É determinístico, auditável e não exige inspecionar o banco alvo. O autor planeja cada passo.
 - **Declarativo (baseado em estado)**: o repositório guarda o esquema desejado e uma ferramenta calcula o plano de diferenças contra o banco alvo. É ágil em desenvolvimento local, mas o SQL executado é gerado na hora de aplicar, varia por contexto e exige revisão do plano em tempo real. Não sabe distinguir renomear de remover+criar, nem expressar backfill.
 - **Híbrido**: declarativo no desenvolvimento local, geração de arquivo versionado (diff) revisado e commitado, e só o versionado chega a ambientes compartilhados.
@@ -19,11 +20,13 @@ relacionados: [banco-de-dados/04-chaves-e-integridade-referencial, banco-de-dado
 **Esquema, dados e código evoluem juntos.** Uma refatoração de banco tem três partes: a mudança do esquema, a migração dos dados e a atualização do código de acesso. Tratar só a primeira quebra produção.
 
 **Por que DDL é perigoso em banco vivo.** Três mecanismos:
+
 1. **Lock exclusivo**: muitas formas de `ALTER TABLE` exigem o lock mais forte da tabela, que bloqueia leitura e escrita.
 2. **Reescrita da tabela**: algumas mudanças copiam todas as linhas e índices (tempo proporcional ao tamanho, até 2× de disco, bloqueio durante a cópia).
 3. **Fila de locks**: um DDL que espera um lock conflitante faz todas as consultas posteriores esperarem atrás dele. O estrago começa antes de o DDL rodar. Uma transação longa aberta, mesmo parada, basta para formar a fila.
 
 **Três famílias de técnica**
+
 1. **DDL metadado-apenas ou online nativo**: o motor altera o catálogo (ou constrói índice sem bloquear escritas) sem reescrever dados ou sem bloquear DML.
 2. **Online schema change externo (tabela sombra)**: cria cópia da tabela com o novo esquema, copia linhas em pedaços, mantém a cópia sincronizada com as escritas em andamento, e troca as tabelas com um rename atômico. A sincronização usa **triggers** na tabela original ou **leitura do log de replicação** (assíncrona, sem custo na transação, pausável).
 3. **Parallel change (expand → migrate → contract)** na camada de dados: adiciona a estrutura nova ao lado da velha, migra dados e leitores, remove a velha depois. Para mudanças incompatíveis (renomear, trocar tipo, dividir tabela). A coordenação com versões de aplicação e pipeline de deploy está em `../entrega-continua/` (não coberta aqui).
@@ -160,6 +163,7 @@ relacionados: [banco-de-dados/04-chaves-e-integridade-referencial, banco-de-dado
 ## Checklist
 
 **Ao planejar**
+
 - [ ] A mudança é aditiva (expand) ou destrutiva (contract)? Cada uma está em migration/entrega separada?
 - [ ] Consultei a matriz de lock e reescrita do motor para cada operação (lock, rewrite, DML concorrente)?
 - [ ] Qual o tamanho da tabela em produção e o tempo esperado? Há tráfego alto nela?
@@ -173,6 +177,7 @@ relacionados: [banco-de-dados/04-chaves-e-integridade-referencial, banco-de-dado
 - [ ] Atraso de réplicas e CDC suportam a carga da migration e do backfill?
 
 **Ao revisar**
+
 - [ ] Migration pequena, uma intenção, nome e versão sem conflito com outros ramos?
 - [ ] Nenhuma migration aplicada foi editada? Checksum do histórico válido?
 - [ ] Linter de DDL perigoso passou ou há exceção justificada?
@@ -257,19 +262,23 @@ Se em vez disso a operação exigisse reescrita (trocar tipo do identificador), 
 ## Referências
 
 **Livros**
+
 - Scott W. Ambler e Pramod J. Sadalage, *Refactoring Databases: Evolutionary Database Design* — https://martinfowler.com/books/refactoringDatabases.html — embasa: refatoração de banco em três partes (esquema, dados, código de acesso), esquema em "movimento constante mas controlado"
 - Scott W. Ambler e Pramod J. Sadalage, catálogo de refatorações (site do livro) — https://databaserefactoring.com/ — embasa: categorias de refatoração (arquitetural, estrutural, qualidade de dados, integridade referencial, transformação) e exemplos (rename, split, replace column)
 
 **Artigos/papers**
+
 - Ian Rae et al., *Online, Asynchronous Schema Change in F1* (VLDB 2013) — https://research.google/pubs/online-asynchronous-schema-change-in-f1/ — embasa: mudança online e assíncrona exige decompor em passos seguros com servidores no máximo uma versão de esquema atrás
 
 **Blogs**
+
 - Martin Fowler e Pramod Sadalage, *Evolutionary Database Design* — https://martinfowler.com/articles/evodb.html — embasa: tudo como migration, histórico de versões, banco por desenvolvedor, integração contínua, fase de transição
 - Martin Fowler, *Parallel Change* — https://martinfowler.com/bliki/ParallelChange.html — embasa: expand → migrate → contract
 - Stripe Engineering, *Online migrations at scale* — https://stripe.com/blog/online-migrations — embasa: dual write, backfill offline, troca de leituras e escritas, verificação por comparação em produção, remoção
 - GitHub Engineering, *gh-ost: GitHub's online schema migration tool for MySQL* — https://github.blog/news-insights/company-news/gh-ost-github-s-online-migration-tool-for-mysql/ — embasa: tabela sombra por log de replicação, limitações de triggers, throttling, corte controlado, teste em réplica
 
 **Sites/guias de referência**
+
 - PostgreSQL, *ALTER TABLE* — https://www.postgresql.org/docs/current/sql-altertable.html — embasa: níveis de lock por subcomando, regras de reescrita, default não volátil sem reescrita, NOT VALID/VALIDATE, SET NOT NULL com check válido
 - PostgreSQL, *CREATE INDEX* — https://www.postgresql.org/docs/current/sql-createindex.html — embasa: construção concorrente (duas varreduras, índice inválido em falha, fora de transação, partições)
 - PostgreSQL, *Client Connection Defaults* — https://www.postgresql.org/docs/current/runtime-config-client.html — embasa: tempos limite de lock, de comando e de transação ociosa

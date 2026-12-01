@@ -136,6 +136,7 @@ Qualidades de evolução só valem o custo quando há **mudança esperada** que 
 ## Checklist
 
 **Ao planejar**
+
 - [ ] As cinco mudanças mais prováveis estão listadas, com frequência e responsável.
 - [ ] Meta de implantação (frequência, tempo, reversão) está definida.
 - [ ] Persona do operador e tarefas operacionais críticas estão levantadas.
@@ -145,6 +146,7 @@ Qualidades de evolução só valem o custo quando há **mudança esperada** que 
 - [ ] Portabilidade e reuso só aparecem com consumidor ou migração concreta.
 
 **Ao revisar**
+
 - [ ] Nenhum atributo de evolução está sem cenário de mudança ou medida.
 - [ ] Implantabilidade, operabilidade e observabilidade estão no levantamento.
 - [ ] A reversão de cada implantação é testável.
@@ -196,18 +198,22 @@ custo:
 ## Referências
 
 **Livros**
+
 - Len Bass, Paul Clements, Rick Kazman, *Software Architecture in Practice*, 4ª ed., sumário (capítulos Implantabilidade, Eficiência Energética, Integrabilidade, Modificabilidade, Testabilidade) — https://www.pearson.com/en-us/subject-catalog/p/software-architecture-in-practice/P200000000111/9780137468218 — embasa: implantabilidade e eficiência energética como atributos próprios e a existência de capítulos de integrabilidade, modificabilidade e testabilidade.
 - Bass, Clements, Kazman, *Software Architecture in Practice*, capítulo 4 (material de aula oficial do SEI) — https://people.computing.clemson.edu/~johnmc/courses/cpsc881/Chap04.pdf — embasa: definições de modificabilidade (localidade), portabilidade, reusabilidade, integrabilidade, testabilidade e qualidades de negócio (custo, prazo, vida útil, equipe).
 
 **Artigos/papers**
+
 - Mario Barbacci, *Software Quality Attributes and Architecture Tradeoffs*, material do SEI (2003) — https://ewh.ieee.org/r2/southern_nj/BarbacciOct03.pdf — embasa: taxonomia de modificabilidade (extensibilidade, simplificação, reestruturação, tempo de implantação, escalabilidade e flexibilidade funcionais) e definições de manutenibilidade e flexibilidade.
 
 **Blogs**
+
 - Martin Fowler, página de arquitetura — https://martinfowler.com/architecture/ — embasa: alta qualidade interna acelera a entrega; arquitetura como "as partes importantes".
 - Wiki de arquitetura de software, "Architecture Characteristics" — https://synchronium.github.io/software-architecture-wiki/concepts/architecture-characteristics.html — embasa: implantabilidade e custo como trade-offs, métricas de governança.
 - Notas de leitura sobre Richards e Ford, capítulos 4 e 5 — https://github.com/pkardas/notes/blob/master/books/fundamentals-of-architecture.md — embasa: características estruturais (configurabilidade, atualizabilidade, suportabilidade) e transversais (arquivabilidade, legal, privacidade).
 
 **Sites/guias de referência**
+
 - ISO/IEC 25010, iso25000.com — https://iso25000.com/index.php/en/iso-25000-standards/iso-25010?start=3 — embasa: manutenibilidade e suas cinco subcaracterísticas.
 - Modelo de qualidade arc42, implantabilidade — https://quality.arc42.org/qualities/deployability — embasa: definição de implantabilidade (tempo e esforço previsíveis, reversão limitada) e qualidades relacionadas.
 - Modelo de qualidade arc42, operabilidade — https://quality.arc42.org/qualities/operability — embasa: definição de operabilidade da edição 2023.

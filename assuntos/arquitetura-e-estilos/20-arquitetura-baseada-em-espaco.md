@@ -100,6 +100,7 @@ Exemplo-base: N=5, TA=20/s, S=50.000 linhas, LR=0,1 s dá 0,004 colisões/s, ou 
 ## Checklist
 
 **Ao planejar**
+
 - [ ] O pico projetado de concorrência foi medido ou estimado e comparado com o limite do banco escalado e com cache?
 - [ ] Foi descartada, com número, a alternativa de serviços sem estado com cache e escala do banco?
 - [ ] A perda máxima aceitável (janela da bomba) foi acordada com o negócio?
@@ -114,6 +115,7 @@ Exemplo-base: N=5, TA=20/s, S=50.000 linhas, LR=0,1 s dá 0,004 colisões/s, ou 
 - [ ] Consultas analíticas e históricas ficam fora da grade?
 
 **Ao revisar**
+
 - [ ] Nenhuma unidade consulta o banco no fluxo normal da transação?
 - [ ] Atualizações concorrentes da mesma chave têm regra definida (dono único, versão ou reconciliação)?
 - [ ] A fila da bomba é monitorada (atraso, tamanho, mensagens mortas)?
@@ -194,18 +196,22 @@ Neste desenho a reserva nunca toca o banco no caminho síncrono; a perda máxima
 ## Referências
 
 **Livros**
+
 - Mark Richards, Neal Ford, *Fundamentals of Software Architecture*, capítulo "Space-Based Architecture Style" (cap. 15 na 1ª edição, 16 na 2ª) — https://www.oreilly.com/library/view/fundamentals-of-software/9781492043447/ch15.html — (não aberto: citado por conhecimento consolidado; a página da editora retornou 403) — embasa: componentes, topologia replicada versus distribuída, colisões de dados, quando usar. Confirmado pela fonte aberta de resumo do capítulo em https://romerogabriel.github.io/mastering-software-architecture/arch_styles/space_based_arch (aberta) — embasa: componentes, bomba/escritor/leitor de dados, fórmula e exemplos de colisão, comparação replicada x distribuída, armadilhas.
 - Vaughn Vernon, *Reactive Messaging Patterns with the Actor Model*, caps. 1 a 3 — https://www.infoq.com/articles/reactive-messaging-patterns-with-actor-model-book-review — (resenha técnica aberta; texto do livro não aberto) — embasa: modelo de atores como alternativa de estado em memória distribuído, atores como fronteiras transacionais (agregados), relação com orientação a eventos e event sourcing.
 
 **Artigos/papers**
+
 - David Gelernter, *Generative Communication in Linda*, ACM TOPLAS 7(1), 1985 — https://www.cs.unc.edu/~stotts/COMP590-059-f21/slides/lindaGenerative.pdf — (PDF aberto mas ilegível, imagem escaneada; conteúdo confirmado pelo resumo em https://blog.acolyer.org/2015/02/17/generative-communication-in-linda/, aberto) — embasa: espaço de tuplas, primitivas de escrita, retirada e leitura, casamento por conteúdo, desacoplamento no espaço e no tempo.
 - Carl Hewitt, Peter Bishop, Richard Steiger, *A Universal Modular ACTOR Formalism for Artificial Intelligence*, IJCAI 1973 — (não aberto: citado por conhecimento consolidado; confirmado pela página aberta https://en.wikipedia.org/wiki/Actor_model) — embasa: definição de ator, respostas a uma mensagem, ausência de estado global.
 
 **Blogs**
+
 - Adrian Colyer, *The Morning Paper: Generative Communication in Linda* — https://blog.acolyer.org/2015/02/17/generative-communication-in-linda/ — embasa: operações do espaço de tuplas, estrutura de nomeação por casamento, desacoplamento, limites.
 - *Understanding Space Based Architecture* (Coding Interviews Made Simple) — https://codinginterviewsmadesimple.substack.com/p/understanding-space-based-architecture — embasa: componentes do estilo, vantagens e desvantagens, domínios de uso.
 
 **Sites/guias de referência**
+
 - The Reactive Manifesto, v2.0 — https://www.reactivemanifesto.org/ — embasa: princípios responsivo, resiliente, elástico e orientado a mensagens; transparência de localização; ausência de pontos centrais de contenção.
 - Wikipédia, *Tuple space* — https://en.wikipedia.org/wiki/Tuple_space — embasa: definição de espaço de tuplas, memória associativa, metáfora do quadro-negro, origem (Gelernter e Carriero, Yale), implementações em várias linguagens.
 - Wikipédia, *Space-based architecture* — https://en.wikipedia.org/wiki/Space-based_architecture — embasa: definição do estilo como troca de entradas em espaços compartilhados, unidade de escala, middleware virtualizado, container orientado a SLA.

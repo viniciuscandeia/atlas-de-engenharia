@@ -101,6 +101,7 @@ Relógio: em estado central, usar o relógio do próprio armazenamento, não o d
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Taxa sustentada, rajada e unidade de custo definidas e justificadas pela capacidade do recurso protegido.
 - [ ] Pior caso por intervalo calculado e comparado à capacidade.
 - [ ] Algoritmo escolhido conforme a tabela de decisão, com a razão registrada.
@@ -113,6 +114,7 @@ Relógio: em estado central, usar o relógio do próprio armazenamento, não o d
 - [ ] Plano de lançamento em modo observação antes de aplicar.
 
 **Ao revisar**
+
 - [ ] Nenhum fluxo ler-calcular-gravar sem atomicidade.
 - [ ] Reabastecimento preguiçoso, sem tarefas de fundo por chave.
 - [ ] Estado de chaves inativas expira.
@@ -185,19 +187,23 @@ Cálculo de exemplo: `r = 10/s`, `B = 20`. Em 3 s o máximo admitido é `20 + 10
 ## Referências
 
 **Livros**
+
 - Alex Xu, *System Design Interview: An Insider's Guide*, cap. "Design a Rate Limiter" — https://bytebytego.com/courses/system-design-interview/design-a-rate-limiter — embasa: parâmetros, prós e contras de balde de fichas, balde furado, janela fixa, registro e contador deslizante; fórmula do contador ponderado; condição de corrida e sincronização distribuída (página do curso do próprio autor, resumo do capítulo).
 - Andrew S. Tanenbaum, *Computer Networks*, seção sobre traffic shaping (leaky bucket e token bucket) — (não aberto: citado por conhecimento consolidado) — embasa: balde furado como suavizador de saída e balde de fichas como permissão de rajada; confirmado também pelas RFC 2697/2698 abertas abaixo.
 
 **Artigos/papers**
+
 - IETF, RFC 2697, *A Single Rate Three Color Marker* — https://www.rfc-editor.org/rfc/rfc2697 — embasa: dois baldes (CBS, EBS) com transbordo, cores verde/amarelo/vermelho.
 - IETF, RFC 2698, *A Two Rate Three Color Marker* — https://www.rfc-editor.org/rfc/rfc2698 — embasa: baldes de pico e comprometido, decisão por cor.
 
 **Blogs**
+
 - Paul Tarjan, Stripe Blog, *Scaling your API with rate limiters* — https://stripe.com/blog/rate-limiters — embasa: balde de fichas, limitador de concorrência, falhar aberto, chave de desligamento, lançamento em modo observação.
 - Cloudflare Blog, *How we built rate limiting capable of scaling to millions of domains* — https://blog.cloudflare.com/counting-things-a-lot-of-different-things/ — embasa: contador deslizante ponderado, exemplo numérico, medição de erro, contagem assíncrona fora do caminho da requisição, marcador de mitigação em cache, isolamento por ponto de presença.
 - Figma Blog, *An alternative approach to rate limiting* — https://www.figma.com/blog/an-alternative-approach-to-rate-limiting/ — embasa: condição de corrida no balde de fichas, sub-janelas, estimativa de memória registro versus contadores, rejeição silenciosa (nota minoritária).
 - Brandur Leach, *Rate Limiting, Cells, and GCRA* — https://brandur.org/rate-limiting — embasa: GCRA com um valor (TAT), vantagem sobre balde furado com processo de fundo, relógio do armazenamento contra desvio.
 
 **Sites/guias de referência**
+
 - Azure Architecture Center, *Rate Limiting pattern* — https://learn.microsoft.com/en-us/azure/architecture/patterns/rate-limiting-pattern — embasa: partições de capacidade com lease distribuído, limite de concorrência quando o gargalo não é a taxa, coordenação com retentativas.
 - Google Cloud Architecture Center, *Rate-limiting strategies and techniques* — https://docs.cloud.google.com/architecture/rate-limiting-strategies-techniques — embasa apenas o enquadramento geral (quotas por projeto, proteção contra sobrecarga e custo); a página não detalha os algoritmos.

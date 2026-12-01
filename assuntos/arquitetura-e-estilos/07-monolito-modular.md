@@ -141,6 +141,7 @@ Nem todo problema de produtividade é de arquitetura: o monolito modular também
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Os módulos foram derivados de contextos/subdomínios de negócio, e não de camadas?
 - [ ] Cada módulo tem uma frase dizendo qual decisão de projeto ou área de negócio ele esconde?
 - [ ] O grafo de dependências entre módulos foi desenhado, com direção, e é acíclico?
@@ -152,6 +153,7 @@ Nem todo problema de produtividade é de arquitetura: o monolito modular também
 - [ ] Os módulos têm responsável (time) definido?
 
 **Ao revisar**
+
 - [ ] Algum módulo importa tipo, repositório ou entidade de outro que não esteja na interface pública?
 - [ ] Existe chave estrangeira, junção ou consulta direta entre estruturas de módulos diferentes?
 - [ ] Existe ciclo de dependência entre módulos (inclusive por entidades ou por associação bidirecional)?
@@ -263,14 +265,17 @@ Quando o módulo `clientes` virar candidato à extração, a operação muda par
 ## Referências
 
 **Livros**
+
 - Sam Newman, *Monolith to Microservices*, capítulos 1 a 4 localizados por seção (Monoliths; Planning a Migration, "The Good Choice" e "The Bad Choice"; Refactoring the Monolith > Modular Monolith; Decomposing the Database, no cap. 4 segundo o sumário) — https://eddmann.com/posts/notes-monolith-to-microservices-by-sam-newman/ (resumo por seção, de terceiro) e sumário oficial em https://samnewman.io/books/monolith-to-microservices/ — embasa: definição de monolito modular como processo único com módulos implantados juntos, passo intermediário antes de serviços, estado compartilhado/banco como principal desafio, alternativas mais simples a serviços para cada motivação (incluindo robustez e escala), fronteira por contexto, transações ACID restritas a um serviço depois da divisão.
 - Sam Newman, *Monolith to Microservices*, resenha técnica com relato de equipes que pararam no monolito modular e do banco por contexto — https://www.bennadel.com/blog/3733-monolith-to-microservices-evolutionary-patterns-to-transform-your-monolith-by-sam-newman.htm — embasa: o monolito modular costuma resolver a maior parte dos problemas; banco por contexto como preparação opcional.
 - Neal Ford, Mark Richards, Pramod Sadalage, Zhamak Dehghani, *Software Architecture: The Hard Parts* (não aberto: citado por conhecimento consolidado; capítulo sobre modularidade e granularidade) — embasa apenas o contexto geral de modularidade versus implantação; nenhuma regra deste tópico depende só dele.
 
 **Artigos/papers**
+
 - David L. Parnas, "On the Criteria To Be Used in Decomposing Systems into Modules", *Communications of the ACM*, 15(12), 1972 — https://wstomv.win.tue.nl/edu/2ip30/references/criteria_for_modularization.pdf (cópia digitalizada, lida nas páginas 1053 a 1058) — embasa: ocultação de informação como critério de decomposição, módulo como atribuição de responsabilidade, interface que revela o mínimo, comparação entre decompor por fluxograma e por decisões prováveis de mudar, benefícios (prazo, flexibilidade, compreensibilidade), estrutura hierárquica independente da boa decomposição.
 
 **Blogs**
+
 - Martin Fowler, "MonolithFirst" — https://martinfowler.com/bliki/MonolithFirst.html — embasa: começar como monolito, custo de entrada de serviços, fronteiras erradas caras de corrigir, modularidade de APIs e de armazenamento no monolito, disciplina necessária, nem todo sistema é decomponível depois.
 - Chris Richardson, série "How modular can your monolith go?", partes 1, 2, 4, 5, 6 e 7 — https://microservices.io/post/architecture/2023/07/31/how-modular-can-your-monolith-go-part-1.html ; https://microservices.io/post/architecture/2023/08/20/how-modular-can-your-monolith-go-part-2.html ; https://microservices.io/post/architecture/2023/09/12/how-modular-can-your-monolith-go-part-4-physical-design.html ; https://microservices.io/post/architecture/2023/10/30/how-modular-can-your-monolith-go-part-5-domain-observers.html ; https://microservices.io/post/architecture/2023/11/13/how-modular-can-your-monolith-go-part-6-transactional-commands.html ; https://microservices.io/post/architecture/2024/05/13/how-modular-can-your-monolith-go-part-7-no-such-thing-as-a-modular-monolith.html — embasa: organização por domínio em vez de camadas, API grossa e acoplamento por entidades/repositórios, ciclos, acoplamento em tempo de build e módulos de API, observador como inversão de dependência, três estratégias de transação entre domínios, desalinhamento de camadas com subdomínios e times.
 - Chris Richardson, "Architectural patterns for modular monoliths that enable fast flow" — https://microservices.io/post/architecture/2024/09/09/modular-monolith-patterns-for-fast-flow.html — embasa: módulo de domínio com API estilo fachada que esconde o esquema, módulo de build da API.
@@ -282,4 +287,5 @@ Quando o módulo `clientes` virar candidato à extração, a operação muda par
 - InfoQ, artigo em defesa do monolito (parte 1) — https://www.infoq.com/articles/monolith-defense-part-1 — embasa: vantagens (transação do banco, integridade referencial, custo operacional), limites (escala, cesta única, build lento, erosão), regras de dependência verificadas no pipeline, quando considerar serviços.
 
 **Sites/guias de referência**
+
 - Kamil Grzybek, repositório "Modular Monolith with DDD" (README) — https://github.com/kgrzybek/modular-monolith-with-ddd — embasa: posição minoritária (comunicação só por eventos em memória, esquema por módulo, sem transação entre módulos, registro de saída e entrada), testes de arquitetura no pipeline, visibilidade restrita por módulo.

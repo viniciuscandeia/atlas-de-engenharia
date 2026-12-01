@@ -115,6 +115,7 @@ Um requisito EARS tem zero ou mais pré-condições, zero ou um gatilho, um nome
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Atores e objetivos listados (ator, objetivo, nível) antes de detalhar qualquer caso de uso.
 - [ ] Escopo do sistema definido (o que está dentro e fora da caixa-preta).
 - [ ] Cada objetivo de usuário priorizado por valor e risco; só os críticos escolhidos para formato completo.
@@ -124,6 +125,7 @@ Um requisito EARS tem zero ou mais pré-condições, zero ou um gatilho, um nome
 - [ ] Termos do domínio alinhados à linguagem ubíqua antes de escrever (ver [06-linguagem-ubiqua](./06-linguagem-ubiqua.md)).
 
 **Ao revisar**
+
 - [ ] Título é um objetivo do ator em verbo ativo; nível e escopo estão claros.
 - [ ] Ator primário nomeado; o objetivo é alcançável numa sessão (nível de usuário).
 - [ ] Stakeholders e interesses cobertos pelo cenário principal e pelas extensões.
@@ -254,6 +256,7 @@ Cada fatia atravessa todas as camadas e traz seus testes.
 ## Referências
 
 **Livros**
+
 - Alistair Cockburn, *Writing Effective Use Cases*, caps. 1–3 e 5–10 (contrato de comportamento, escopo, níveis de objetivo, stakeholders e interesses, cenário principal, extensões) (não aberto: citado por conhecimento consolidado). A regra é confirmada por fontes abertas: resumo detalhado das regras do livro em https://cdn.jsdelivr.net/npm/usecases-skill@0.1.0/skills/usecases/use-case-guide.md, resumo do verbete em https://en.wikipedia.org/wiki/Use_case e a recomendação de Fowler em https://martinfowler.com/bliki/UseCase.html — embasa: níveis de objetivo, formatos breve/casual/completo, 3 a 9 passos, extensões numeradas, garantias, erros comuns.
 - Joy Beatty e Anthony Chen, *Visual Models for Software Requirements*, cap. 16 "Decision Table" (trecho oficial da editora) — https://learn.microsoft.com/en-us/archive/blogs/microsoft_press/new-book-visual-models-for-software-requirements — embasa: estrutura de tabela de decisão, escolhas exaustivas e mutuamente exclusivas, simplificação com traço, tabela versus árvore.
 - Karl Wiegers e Joy Beatty, *Software Requirements*, 3ª ed., caps. 8 (Understanding user requirements), 9 (Playing by the rules), 10–11 (documentar e escrever bons requisitos) — sumário aberto em https://www.informit.com/store/software-requirements-9780735679665 (apenas sumário e descrição; texto dos capítulos não aberto: citado por conhecimento consolidado) — embasa: onde casos de uso, regras de negócio e redação de requisitos se situam no processo.
@@ -261,15 +264,18 @@ Cada fatia atravessa todas as camadas e traz seus testes.
 - Ivar Jacobson, Ian Spence e Kurt Bittner, *Use-Case 2.0* (e-book) (não aberto: página da editora recusou acesso; conteúdo confirmado por fontes abertas abaixo) — embasa: história de caso de uso, fatia, fluxo básico primeiro.
 
 **Artigos/papers**
+
 - Alistair Mavin et al., "Easy Approach to Requirements Syntax (EARS)", síntese oficial em https://alistairmavin.com/ears/ — embasa: seis padrões EARS, ordem fixa de cláusulas, contagem de pré-condições, gatilho, sistema e respostas.
 - Alan Klement, "Replacing the User Story with the Job Story" (texto original não aberto); formato e uso descritos em https://www.mountaingoatsoftware.com/blog/job-stories-offer-a-viable-alternative-to-user-stories — embasa: formato quando/quero/para poder e critério de escolha entre história de usuário e job story.
 - Business Rules Group, *Business Rules Manifesto* v2.0 — https://www.businessrulesgroup.org/brmanifesto.htm — embasa: regras separadas de processos, declarativas, bem formadas, de propriedade do negócio.
 
 **Blogs**
+
 - Karl Wiegers, "How Detailed Should Requirements Be?", partes 1, 2 e 3 — https://www.modernanalyst.com/Resources/Articles/tabid/115/ID/2068/How-Detailed-Should-Requirements-Be--Part-1.aspx ; https://www.modernanalyst.com/Resources/Articles/tabid/115/ID/2069/How-Detailed-Should-Requirements-Be-Part-2--When-Less-Requirements-Detail-Is-Appropriate.aspx ; https://www.modernanalyst.com/Resources/Articles/tabid/115/ID/2070/How-Detailed-Should-Requirements-Be-Part-3--When-More-Requirements-Detail-Is-Advisable.aspx — embasa: fatores a favor de mais e menos detalhe, riscos de cada extremo, quem decide.
 - Martin Fowler, "Use Case" — https://martinfowler.com/bliki/UseCase.html — embasa: valor do texto, casos de uso curtos e legíveis, pouco valor do diagrama.
 - Use-Case 2.0, "How Use Case 2.0 Works" (microtool) — https://www.microtool.de/en/knowledge-base/how-use-case-2-0-works/ — embasa: fatia, fluxo básico primeiro, caso de teste por fatia, refatiar fatia grande, três critérios de fatia.
 
 **Sites/guias de referência**
+
 - Wikipedia, "Use case" — https://en.wikipedia.org/wiki/Use_case — embasa: estrutura do caso de uso, limites da técnica (requisitos não interativos), equívocos comuns.
 - Guia de regras de decisão, "Task 1: Making decisions with single rules" — https://www.ibm.com/docs/en/SSZGQX/com.ibm.di.get.started/topics/con_logictut_task1.html — embasa: completude e consistência (sobreposição) de tabelas de regras, verificação por grade.

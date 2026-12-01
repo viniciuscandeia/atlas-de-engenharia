@@ -13,6 +13,7 @@ relacionados: [arquitetura-e-estilos/01-fundamentos-de-estilos-arquiteturais, ar
 Estilo em que o sistema é uma composição de **filtros** (componentes que leem dados de entrada, aplicam uma transformação local e escrevem dados de saída) ligados por **dutos** (conectores que apenas transportam dados de uma saída para a próxima entrada). Toda a lógica está nos filtros; os dutos não têm regra de negócio.
 
 Invariantes do estilo (formulação clássica):
+
 - Filtros são entidades independentes e **não compartilham estado** entre si.
 - Um filtro **não conhece a identidade** dos filtros vizinhos. Sua especificação pode restringir o que aparece na entrada e garantir o que aparece na saída, mas não nomeia quem produz ou consome.
 - A **correção do resultado não depende da ordem de escalonamento** dos filtros (supondo escalonamento justo).
@@ -35,6 +36,7 @@ Taxonomia usada na literatura de estilos de arquitetura para o pipeline:
 Um filtro pode combinar operações (por exemplo, testar e depois transformar). A separação em tipos serve para nomear responsabilidades, não é regra rígida.
 
 ### Modos de ativação dos filtros
+
 - **Ativo**: roda em seu próprio fluxo de execução (processo ou thread), lê da entrada e escreve na saída em laço. Permite concorrência real entre estágios.
 - **Passivo por empurrão (push)**: é chamado como procedimento pelo estágio anterior, que lhe entrega o dado.
 - **Passivo por puxão (pull)**: é chamado como função pelo estágio seguinte, que lhe pede o dado.
@@ -43,6 +45,7 @@ Um filtro pode combinar operações (por exemplo, testar e depois transformar). 
 Push combina com fonte que gera dados continuamente. Pull combina com consumidor que controla o ritmo (a quantidade de dado precisa ser administrada). Fonte e sumidouro também podem ser ativos ou passivos.
 
 ### Escalas em que a mesma ideia aparece
+
 - **Entre processos**: programas pequenos de propósito único ligados por um interpretador de comandos, com texto em linhas como formato comum.
 - **Dentro de um compilador**: análise léxica, sintática, semântica, otimização, geração de código. Historicamente organizado como passes completos (sequencial em lotes); a visão incremental e a visão de repositório compartilhado (tabelas de símbolos, árvore) surgiram porque os estágios precisam de contexto comum.
 - **Dentro de uma aplicação**: **cadeia de interceptadores** (middleware) de processamento de requisição: autenticação, registro, compressão, tratamento de exceção, roteamento. Veja a seção sobre diferenças do estilo puro.
@@ -51,12 +54,14 @@ Push combina com fonte que gera dados continuamente. Pull combina com consumidor
 
 ### Cadeia de interceptadores: o que difere do estilo puro
 A cadeia de interceptadores é o estilo aplicado em processo, mas com três diferenças que o projetista deve tratar como decisão e não como detalhe:
+
 1. **Bidirecional**: cada interceptador executa lógica **antes e depois** de chamar o próximo, e o resultado volta pela cadeia em ordem inversa (modelo "cebola"). No duto puro o dado só avança.
 2. **Curto-circuito**: um interceptador pode **não chamar o próximo** e responder sozinho (cache, autenticação negada, arquivo estático). Equivale a um testador que desvia para o fim.
 3. **Ordem é significativa e implícita**: o tratamento de exceção precisa ficar no começo para capturar falhas dos estágios seguintes; a autenticação precisa vir antes da autorização. A reordenação não é livre.
 Também há **ramificação** (desvio por caminho ou por predicado, com ou sem reencontro do fluxo principal). Isso já foge do pipeline linear e aproxima o estilo de uma rede de filtros com roteamento.
 
 ### Fora do escopo deste tópico
+
 - Pipelines de dados (carga, transformação, streams): [engenharia de dados e analítica](../engenharia-de-dados-e-analitica/).
 - Roteamento de mensagens e padrões de integração empresarial: [integração e legado](../integracao-e-legado/).
 - Filas, contrapressão e semânticas de entrega: [mensageria e processamento assíncrono](../mensageria-e-processamento-assincrono/).
@@ -71,6 +76,7 @@ Resolve o problema de um processamento complexo e sequencial que, concentrado nu
 Descreve o dado que aceita, o dado que produz **e os efeitos que causa em outros sistemas**. Esquemas compatíveis não tornam etapas intercambiáveis: preservar dependências de dado e regras de negócio ao reordenar. Exemplo: publicar antes de validar expõe dado inválido.
 
 ## Regras
+
 1. **DEVE** manter cada filtro com uma única responsabilidade e um contrato explícito de entrada, saída e efeitos externos. Porque: é o que torna a etapa testável isoladamente e substituível.
 2. **DEVE** impedir que filtros se conheçam: nenhum filtro referencia, importa ou assume a identidade de vizinhos; a composição é feita por um ponto externo (montador do pipeline). Porque: sem isso não há reordenação, reuso nem substituição.
 3. **DEVE** proibir estado compartilhado entre filtros (variáveis globais, objetos mutáveis comuns, canais laterais). O que o próximo estágio precisa viaja no próprio dado. Porque: estado comum cria acoplamento invisível e quebra a independência da ordem de execução.
@@ -120,6 +126,7 @@ Descreve o dado que aceita, o dado que produz **e os efeitos que causa em outros
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Cada etapa tem uma responsabilidade, entrada e saída definidas, e o contrato lista os efeitos externos.
 - [ ] O formato de dados de cada duto está definido, versionado e com marca de fim de entrada.
 - [ ] Os filtros não compartilham estado nem se conhecem; existe um montador externo.
@@ -133,6 +140,7 @@ Descreve o dado que aceita, o dado que produz **e os efeitos que causa em outros
 - [ ] Decidido se os filtros compartilham processo ou ficam em hospedagens separadas, com justificativa de escala e isolamento.
 
 **Ao revisar**
+
 - [ ] Nenhum filtro importa, nomeia ou chama outro diretamente.
 - [ ] Nenhuma variável global ou objeto mutável comum entre filtros; contexto viaja no dado.
 - [ ] Reprocessar o mesmo item não duplica efeito (teste de reentrega).
@@ -222,20 +230,24 @@ Pontos a observar: a confirmação só ocorre após a saída durável; reentrega
 ## Referências
 
 **Livros**
+
 - Gregor Hohpe, Bobby Woolf, *Enterprise Integration Patterns*, padrão "Pipes and Filters" — https://www.enterpriseintegrationpatterns.com/patterns/messaging/PipesAndFilters.html (página oficial dos autores aberta; é um trecho: omite forças completas e consequências) — embasa: definição de filtro, duto e porta, problema (independência e flexibilidade), benefícios (mesma interface externa, adicionar, remover e reordenar filtros).
 - Frank Buschmann et al., *Pattern-Oriented Software Architecture, Volume 1: A System of Patterns*, padrão "Pipes and Filters" (cap. 2) — https://www.google.com/books/feeds/volumes?q=%22Pipes+and+Filters%22+%22Buschmann%22+%22Pattern-Oriented+Software+Architecture%22 (feed de busca aberto: apenas metadados e trechos; texto do livro não aberto: citado por conhecimento consolidado, confirmado pelas notas de curso de Cunningham e pelo artigo de Hanmer abaixo, que descrevem os mesmos passos de implementação, variantes, benefícios e riscos) — embasa: passos de implementação, ativo e passivo, push e pull, tratamento de erro, benefícios e passivos.
 - Mark Richards, Neal Ford, *Fundamentals of Software Architecture*, capítulo "Pipeline Architecture Style" (cap. 11 na 1ª ed.; cap. 12 na 2ª ed.) — https://www.google.com/books/feeds/volumes?q=%22pipeline+architecture%22+%22producer%22+%22transformer%22+%22tester%22+%22consumer%22 (feed de busca aberto: apenas metadados e trechos; texto do capítulo não aberto, páginas da editora retornaram acesso negado: citado por conhecimento consolidado, confirmado pelos dois resumos em blog abaixo) — embasa: taxonomia produtor, transformador, testador, consumidor; topologia de dutos unidirecionais ponto a ponto; leitura monolítica do estilo e suas características.
 
 **Artigos/papers**
+
 - David Garlan, Mary Shaw, "An Introduction to Software Architecture" (CMU, 1994), seção 3.1 "Pipes and Filters" e estudos de caso (KWIC, instrumentação, compiladores) — https://www.cs.cmu.edu/afs/cs/project/able/ftp/intro_softarch/intro_softarch.pdf (PDF aberto e lido por extração de texto) — embasa: invariantes (sem estado compartilhado, vizinhos anônimos, independência de ordem), especializações (pipeline, duto limitado, duto tipado), caso degenerado em lotes, propriedades boas e ruins (interatividade, correspondência entre fluxos, menor denominador comum de formato), tipos de duto na instrumentação.
 - Robert Hanmer, "Pipes and Filters Redux" (PLoP 2011) — https://www.hillside.net/plop/2011/papers/B-10-Hanmer.pdf (PDF aberto e lido por extração de texto) — embasa: seis passos de implementação, variantes push, pull e híbrida, ilusão de ganho paralelo, estado compartilhado difícil, erro difícil de tratar, formato uniforme e custo de conversão, absorver o item errado, inadequação a sistemas interativos.
 - M. D. McIlroy, E. N. Pinson, B. A. Tague, "UNIX Time-Sharing System: Foreword", Bell System Technical Journal, 1978 — https://danluu.com/mcilroy-unix/ (transcrição com comentário aberta, não o fac-símile original) — embasa: máximas de fazer uma coisa bem, tratar a saída de todo programa como futura entrada de outro, saída sem enfeites e sem exigência de entrada interativa.
 
 **Blogs**
+
 - "Understanding Pipeline Architecture" (Thirsty Explorer) — https://thirstyexplorer.substack.com/p/understanding-pipeline-architecture — embasa (como resumo secundário do capítulo de Richards e Ford): tipos de filtro e portas; avaliação qualitativa de simplicidade, modularidade, testabilidade, agilidade (altas) e de implantação, escalabilidade e desempenho (baixas); comunicação só unidirecional.
 - Gabriel Romero, "Pipeline Architecture", em *Mastering Software Architecture* — https://romerogabriel.github.io/mastering-software-architecture/arch_styles/pipeline_arch — embasa (resumo secundário): definição dos quatro tipos de filtro, comparação com mapeamento e redução funcionais, exemplo de telemetria com testadores e transformadores, dutos ponto a ponto e reuso composicional.
 
 **Sites/guias de referência**
+
 - Microsoft, Azure Architecture Center, "Pipes and Filters pattern" — https://learn.microsoft.com/en-us/azure/architecture/patterns/pipes-and-filters — embasa: contrato do filtro, composição, reordenação condicionada a dependências, vazão limitada pelo elo mais lento, contrapressão, ordem de mensagens, tamanho de carga e cheque de retirada, controle de acesso por filtro, idempotência, contexto e estado, tolerância a campos desconhecidos, tratamento de erro com tentativas, quarentena e identificador de rastreio, compensação, quando usar e quando não.
 - Microsoft, "ASP.NET Core middleware" — https://learn.microsoft.com/en-us/aspnet/core/fundamentals/middleware/ — embasa: cadeia de interceptadores como pipeline de requisição, lógica antes e depois do próximo, curto-circuito e interceptador terminal, ramificação com ou sem reencontro, tratamento de exceção no começo, não alterar a resposta depois de iniciada.
 - Notas de curso (H. Conrad Cunningham, Universidade do Mississippi), "Notes on Software Patterns: Pipes and Filters" — https://john.cs.olemiss.edu/~hcc/docs/Patterns/Pipes/Pipes.html — embasa: contexto, problema, forças e solução do padrão do livro de Buschmann et al., filtros ativos e passivos, formato de dados e marca de fim, tamanho de buffer, tratamento de erro, benefícios e passivos.

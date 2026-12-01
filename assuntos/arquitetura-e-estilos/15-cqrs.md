@@ -14,6 +14,7 @@ relacionados: [arquitetura-e-estilos/01-fundamentos-de-estilos-arquiteturais, ar
 **CQRS.** Extensão do CQS para o nível de componente: onde havia um modelo único para ler e escrever, passa a haver dois (ou mais): um **modelo de escrita** (processa comandos, aplica regras, protege invariantes) e um ou mais **modelos de leitura** (respondem consultas, sem regra de negócio, formatados para o consumidor). A definição mínima é "dois objetos onde havia um", separados pela natureza da operação. Tudo além disso (bancos distintos, mensageria, eventos) é uma escolha de implementação, não parte do padrão.
 
 **Problema que resolve.** Um modelo único tenta servir duas cargas com forças opostas:
+
 - *Escrita*: regras complexas, transações curtas, normalização, proteção de invariantes, concorrência entre vários atores sobre os mesmos dados.
 - *Leitura*: formato sob medida para a tela ou relatório, junções e agregações caras, volume muitas vezes ordens de grandeza maior, tolerância a algum atraso.
 Quando o mesmo modelo serve a ambas, aparecem: incompatibilidade de representação (campos exigidos na escrita que a leitura não usa e vice-versa), contenção de bloqueios entre leituras pesadas e escritas, consultas complexas sobre estrutura normalizada, entidades de domínio contaminadas com preocupações de apresentação e dificuldade de aplicar permissões distintas a leitura e escrita.
@@ -46,6 +47,7 @@ Quando o mesmo modelo serve a ambas, aparecem: incompatibilidade de representaç
 **Escopo.** CQRS não é arquitetura de topo. Aplica-se dentro de um contexto delimitado (ou componente de negócio), não ao sistema inteiro. O topo costuma ser outro estilo (serviços, eventos, monolito modular) e cada contexto decide seu próprio nível de modelagem. Partes simples seguem CRUD.
 
 **O que CQRS não é.**
+
 - Não é event sourcing (que armazena fatos em vez de estado) nem exige armazenamento de eventos.
 - Não exige mensageria, barramento ou fila: um modelo de leitura pode ser alimentado por visão no banco, por tabela atualizada na mesma transação, por fila em memória ou por captura de mudanças.
 - Não exige dois bancos, nem consistência eventual (só aparece quando a propagação é assíncrona).
@@ -56,6 +58,7 @@ Quando o mesmo modelo serve a ambas, aparecem: incompatibilidade de representaç
 ## Regras
 
 ### Decisão de adotar
+
 1. **DEVE** partir de um problema mensurável ou de domínio (leituras e escritas em conflito, colaboração com regras complexas, telas que exigem formatos muito diferentes do modelo de domínio, cargas de leitura e escrita com escalas distintas) antes de separar modelos. Porque: adotar por padrão multiplica código, infraestrutura e carga cognitiva sem retorno.
 2. **DEVE** escolher o menor nível do espectro que resolve o problema e subir só com evidência. Porque: cada nível acrescenta peças móveis e, a partir do nível 2 assíncrono, atraso de leitura.
 3. **DEVE** aplicar o padrão por contexto delimitado ou componente, não ao sistema todo. Porque: a maioria das partes é simples ou não colaborativa e não paga o custo.
@@ -64,6 +67,7 @@ Quando o mesmo modelo serve a ambas, aparecem: incompatibilidade de representaç
 6. **EVITAR** adotar CQRS e event sourcing como pacote único. Porque: são decisões independentes; juntá-las eleva o custo e o risco sem que o problema exija as duas.
 
 ### Comandos e interface
+
 7. **DEVE** modelar comandos como tarefas de negócio na linguagem do domínio, no imperativo, com granularidade que reduza conflito entre atores (um comando por intenção, não um "salvar tudo"). Porque: captura a intenção, reduz colisões e permite regra específica por tarefa.
 8. **DEVE** validar em três camadas: estrutura do comando (bem formado ou não, independe de contexto), regras de negócio (dependem do estado atual) e invariantes no modelo de escrita. A validação no cliente é conveniência; o servidor sempre valida de novo. Porque: o cliente vê dados possivelmente desatualizados e pode ser contornado.
 9. **DEVE** tratar a rejeição por regra de negócio como resultado esperado e comunicável, e falhas de infraestrutura (deadlock, indisponibilidade momentânea) com reversão e nova tentativa, sem expô-las ao usuário. Porque: o usuário só pode agir sobre a primeira categoria.
@@ -75,6 +79,7 @@ Quando o mesmo modelo serve a ambas, aparecem: incompatibilidade de representaç
 15. **EVITAR** expor comandos CRUD genéricos ("atualizar entidade com este objeto") como interface de escrita. Porque: voltam ao modelo único e perdem intenção, validação específica e controle de conflito.
 
 ### Manipuladores e modelos
+
 16. **DEVE** manter manipuladores de consulta livres de efeitos colaterais: sem escrita, sem regra de domínio, sem carregar agregados. Efeitos como "marcar como lido" são comandos separados. Porque: garante que consultas são seguras para repetir, reordenar, armazenar em cache e escalar.
 17. **DEVE** impedir que manipuladores de comando decidam com base no modelo de leitura. A decisão usa o modelo de escrita, que é a fonte da verdade e consistente. Porque: o modelo de leitura pode estar desatualizado.
 18. **DEVERIA** manter manipuladores independentes entre si e agrupados por funcionalidade (uma fatia por caso de uso), sem reutilizar um manipulador dentro de outro. Porque: preserva a evolução e o versionamento por comando (ver [Fatias verticais](./05-fatias-verticais.md)).
@@ -84,6 +89,7 @@ Quando o mesmo modelo serve a ambas, aparecem: incompatibilidade de representaç
 22. **EVITAR** dividir o modelo de escrita em "agregado + entidades filhas" apenas por simetria com a leitura. Porque: com a leitura fora do caminho, o modelo de escrita precisa de menos relações; modele só o que protege as invariantes (ver [Agregados](../design-de-codigo/)).
 
 ### Projeções
+
 23. **DEVE** escolher o modo de atualização por tela, não globalmente: síncrono (mesma transação da escrita) onde o usuário precisa ver o resultado imediatamente e o armazenamento é o mesmo; assíncrono onde o atraso é tolerável ou o armazenamento é distinto. Porque: síncrono dá leitura imediata ao custo de acoplamento e latência na escrita; assíncrono desacopla ao custo de atraso.
 24. **DEVE** tornar projeções idempotentes e tolerantes a reentrega. Opções: gravar estado resultante em vez de deltas (upsert), comparar versão ou posição do evento e ignorar o já visto, ou guardar posição processada (ponto de controle) junto com o dado na mesma transação. Porque: entrega ao-menos-uma-vez repete mensagens.
 25. **DEVE** garantir atomicidade entre a mudança de estado na escrita e o registro do que alimenta a projeção (evento, linha de saída ou registro de mudança), na mesma transação local. Porque: sem isso, uma falha entre os dois deixa a leitura permanentemente divergente (detalhes de entrega em [Mensageria e processamento assíncrono](../mensageria-e-processamento-assincrono/)).
@@ -94,12 +100,14 @@ Quando o mesmo modelo serve a ambas, aparecem: incompatibilidade de representaç
 30. **EVITAR** projeção que consulta o armazenamento de escrita a cada evento para completar dados. Porque: reacopla leitura e escrita e cria carga e falha cruzada; o evento ou a linha alterada deve carregar o necessário.
 
 ### Atraso entre escrita e leitura
+
 31. **DEVE** definir, com o negócio, quanto atraso cada leitura tolera, usando linguagem de domínio ("pode estar alguns segundos desatualizado") em vez de "consistência eventual". Porque: o termo "consistência" soa como "dado errado"; "desatualizado" é entendido.
 32. **DEVE** escolher uma técnica explícita para o usuário ver o que acabou de escrever (ver tabela em Decisões) em cada fluxo em que ele volta a uma tela de leitura logo após um comando. Porque: sem técnica, o usuário vê o dado antigo, repete o comando e cria duplicidade.
 33. **DEVERIA** começar com a opção mais barata de UX (navegar para uma tela que não depende da projeção, estado local otimista, confirmação textual do resultado) e só usar espera ativa por posição quando necessário. Porque: espera ativa adiciona latência e acoplamento entre consulta e processo de projeção.
 34. **EVITAR** esconder o atraso com atualização periódica cega ou nova tentativa infinita na tela. Porque: mascara projeções paradas; use limite de tempo e mensagem honesta de "ainda processando".
 
 ### Reconstrução e correção
+
 35. **DEVE** definir, antes de produção, a fonte de reconstrução de cada modelo de leitura: o armazenamento de escrita (estado atual), uma saída de registros de mudança retida ou um log de eventos. Porque: sem fonte confiável e completa, não há como corrigir divergência.
 36. **DEVERIA** reconstruir *lado a lado*: criar nova versão do modelo, alimentá-la a partir da fonte e do ponto de controle, comparar o atraso com o limite aceitável e só então redirecionar consultas, descartando a antiga. Porque: a consulta continua atendida sem janela de indisponibilidade.
 37. **DEVERIA** usar reconstrução *no lugar* (limpar e reprocessar) só quando indisponibilidade ou dado parcial for aceitável. Porque: durante o reprocessamento a leitura devolve dados incompletos.
@@ -107,6 +115,7 @@ Quando o mesmo modelo serve a ambas, aparecem: incompatibilidade de representaç
 39. **DEVERIA** executar reconciliação periódica (contagens, somas de verificação ou amostragem entre escrita e leitura) para detectar divergência silenciosa. Porque: mensagem perdida ou bug de projeção só se manifesta quando um usuário reclama.
 
 ### Operação e organização
+
 40. **DEVERIA** versionar comandos e consultas como contratos (campos novos opcionais, remoção planejada). Porque: clientes e processos assíncronos de versões diferentes coexistem.
 41. **DEVERIA** aproveitar a separação para permissões distintas (escrita restrita ao modelo de escrita; leitura somente leitura). Porque: reduz exposição de dado em contexto indevido.
 
@@ -162,6 +171,7 @@ Garantias formais de sessão ("ler as próprias escritas", leitura monotônica) 
 ## Checklist
 
 **Ao planejar**
+
 - [ ] O problema concreto que justifica a separação está escrito (carga, colaboração, formato de tela, regras) e medido ou evidenciado.
 - [ ] O escopo é um contexto ou componente, não o sistema inteiro; as demais partes seguem CRUD.
 - [ ] O nível do espectro foi escolhido como o menor que resolve o problema, com critério para subir.
@@ -175,6 +185,7 @@ Garantias formais de sessão ("ler as próprias escritas", leitura monotônica) 
 - [ ] A decisão sobre event sourcing foi tomada separadamente; mensageria só entra se a projeção assíncrona exigir.
 
 **Ao revisar**
+
 - [ ] Nenhuma consulta altera estado, aplica regra de domínio ou carrega agregados.
 - [ ] Nenhum manipulador de comando decide com base no modelo de leitura.
 - [ ] Comandos são tarefas, não "atualizar tudo"; clientes enviam a versão vista e recebem conflito quando divergente.
@@ -296,14 +307,17 @@ Pontos a observar: o comando decide só com o modelo de escrita; a tela envia a 
 ## Referências
 
 **Livros**
+
 - Dominic Betts, Julián Domínguez, Grigori Melnik, Fernando Simonazzi e Mani Subramanian, *Exploring CQRS and Event Sourcing: A Journey into High Scalability, Availability, and Maintainability* (Microsoft patterns & practices, 2012), página do livro, índice e referência cap. 2 "Introducing the Command Query Responsibility Segregation Pattern" — https://learn.microsoft.com/en-us/previous-versions/msp-n-p/jj591573(v=pandp.10) e https://learn.microsoft.com/en-us/previous-versions/msp-n-p/jj554200(v=pandp.10) — embasa: definição, CQS e CQRS, escopo por contexto delimitado, quando usar e evitar, colaboração e dado desatualizado, task-based UI, comando × evento.
 - Betts et al., *Exploring CQRS and Event Sourcing*, referência cap. 4 "A CQRS and ES Deep Dive" — https://learn.microsoft.com/en-us/previous-versions/msp-n-p/jj591577(v=pandp.10) — embasa: consistência eventual, otimização do lado de leitura, comandos e concorrência otimista por versão, mensagens duplicadas, perdidas e fora de ordem, UI por tarefas.
 - Bertrand Meyer, *Object-Oriented Software Construction*, 2ª ed., cap. sobre projeto de classes e o princípio de separação comando-consulta (não aberto: citado por conhecimento consolidado; a definição é confirmada por Fowler e pelo guia da Microsoft acima) — embasa: CQS como princípio de nível de método.
 
 **Artigos/papers**
+
 - Nenhum artigo aberto diretamente. O texto original de Greg Young ("CQRS Documents") não pôde ser lido (PDF ilegível pela ferramenta); a definição de Young e a conversa Young-Dahan sobre CQRS não ser arquitetura de topo foram obtidas pela citação no guia da Microsoft listado em Livros.
 
 **Blogs**
+
 - Martin Fowler, "CQRS" — https://martinfowler.com/bliki/CQRS.html — embasa: definição, variantes (mesmo banco ou separado), risco de complexidade, aplicação restrita a um contexto delimitado, relação com eventos, consistência eventual.
 - Martin Fowler, "CommandQuerySeparation" — https://martinfowler.com/bliki/CommandQuerySeparation.html — embasa: definição de Meyer, exceção da pilha, racional de segurança das consultas.
 - Udi Dahan, "Clarified CQRS" — https://www.udidahan.com/2009/12/09/clarified-cqrs/ — embasa: colaboração e desatualização, comandos × entrada de dados, validação, rejeição de comando, atualização da leitura por eventos, componentes autônomos.
@@ -314,4 +328,5 @@ Pontos a observar: o comando decide só com o modelo de escrita; a tela envia a 
 - Jimmy Bogard, "Vertical Slice Architecture" — https://www.jimmybogard.com/vertical-slice-architecture/ — embasa: requisições naturalmente divididas em comandos e consultas dentro de fatias verticais.
 
 **Sites/guias de referência**
+
 - Microsoft Azure Architecture Center, "CQRS pattern" — https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs — embasa: modelos separados no mesmo armazenamento e em armazenamentos distintos, comandos como tarefas, saída transacional e consumidor idempotente, quando usar e não usar.

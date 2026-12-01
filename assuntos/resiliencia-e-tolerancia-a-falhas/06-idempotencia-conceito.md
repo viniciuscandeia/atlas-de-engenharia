@@ -12,6 +12,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/02-modos-de-falha-em-sistemas-d
 **Definição.** Uma operação é idempotente quando executá-la várias vezes com a mesma entrada deixa o sistema no mesmo estado, do ponto de vista do solicitante, que executá-la uma vez. A propriedade é sobre o **efeito pretendido**, não sobre cada byte de estado nem sobre cada resposta. Registros de auditoria, métricas, histórico de revisões e contadores internos de tentativas podem mudar a cada execução sem violar a idempotência, desde que fiquem fora do plano de abstração que o chamador observa. Idempotência é, portanto, uma propriedade subjetiva: depende de qual efeito o contrato promete.
 
 **O que não significa.**
+
 - Não significa que a resposta seja idêntica. Uma repetição pode devolver um estado mais avançado do mesmo recurso (por exemplo, "em criação" na primeira resposta, "ativo" na segunda). O que se exige é resposta **semanticamente equivalente**: mesmo significado para o chamador.
 - Não significa ausência de efeitos colaterais. Significa que os efeitos colaterais relevantes para o contrato não se acumulam.
 - Não significa segurança (ausência de efeito). Uma leitura pura é segura e idempotente; uma atribuição de valor é idempotente e não é segura.
@@ -21,6 +22,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/02-modos-de-falha-em-sistemas-d
 **Por que existe: a ambiguidade do timeout.** Quando o chamador envia um pedido e não recebe resposta, há três possibilidades indistinguíveis do seu lado: (a) o pedido nunca chegou ao receptor; (b) o receptor falhou no meio do processamento; (c) o receptor concluiu o trabalho e a resposta se perdeu ou atrasou. Em (a) retentar é seguro; em (c) retentar duplica o efeito; em (b) depende de a falha ter deixado trabalho parcial. O chamador não sabe em qual caso está (ver [modos de falha](./02-modos-de-falha-em-sistemas-distribuidos.md) e [timeouts](./04-timeouts-e-propagacao-de-prazos.md)). Duas saídas existem: não retentar (aceitar perda do pedido, semântica **no máximo uma vez**) ou retentar até confirmar (semântica **pelo menos uma vez**). Resiliência exige a segunda; ela só é correta se a operação tolerar duplicatas. Logo: **retentativa sem idempotência converte falha de comunicação em duplicidade de negócio**.
 
 **Semântica vista de quem chama.**
+
 | Semântica | O chamador faz | Risco | Exige |
 |---|---|---|---|
 | No máximo uma vez | Envia uma vez, não retenta | Perda silenciosa de pedido em falha ou timeout | Nada do receptor; chamador tolera perda |
@@ -30,11 +32,13 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/02-modos-de-falha-em-sistemas-d
 "Exatamente uma vez" como entrega é inalcançável sobre canal que falha; o que se obtém é **efeito** uma vez por composição de reenvio com supressão de duplicatas. Detalhes em [ilusão do exactly-once](../sistemas-distribuidos-e-consistencia/) e [mensageria](../mensageria-e-processamento-assincrono/).
 
 **Operação naturalmente idempotente × tornada idempotente.**
+
 - *Naturalmente idempotente*: o efeito é função do estado-alvo declarado, não do estado anterior. Exemplos: atribuir valor a um campo, definir o estado de um recurso para X, apagar um recurso por identificador (a segunda remoção encontra o recurso ausente e continua com o mesmo resultado final), inserir com chave primária determinística e ignorar conflito, leituras.
 - *Cumulativa (não idempotente)*: o efeito depende do estado anterior. Exemplos: incrementar contador, anexar item a lista, debitar valor, criar recurso com identificador gerado pelo receptor, enviar notificação, emitir documento numerado.
 - *Tornada idempotente*: operação cumulativa à qual se acrescenta identidade e memória, de modo que a repetição seja reconhecida e colapsada.
 
 **Identidade da operação.** Detectar repetição exige saber que "este pedido é o mesmo daquele". Há três fontes de identidade, em ordem de preferência:
+
 1. **Identificador gerado pelo cliente** por intenção (não por tentativa), enviado em todas as retentativas. O cliente é o único que sabe se duas chamadas idênticas são a mesma intenção ou duas intenções iguais (duas compras idênticas legítimas).
 2. **Chave natural de negócio** que já identifica a intenção (número de pedido, número de cheque, par origem-destino-data).
 3. **Identidade derivada** (resumo criptográfico do conteúdo). É frágil: trata duas intenções legítimas idênticas como uma e quebra se um campo irrelevante varia entre tentativas. Usar só quando o conteúdo completo define de fato a intenção.
@@ -42,6 +46,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/02-modos-de-falha-em-sistemas-d
 Identidade atrelada a uma conexão ou sessão falha quando o cliente retenta em nova sessão: a identidade deve sobreviver à sessão.
 
 **Tipos de estratégia (resumo; ver Regras e Exemplo).**
+
 1. *Atribuição em vez de incremento*: reformular "some 10" como "defina o total como 110 a partir da versão N".
 2. *Identificador de operação com registro atômico*: grava-se o identificador junto com o efeito na mesma unidade atômica.
 3. *Verificação de estado antes de agir*: consultar o estado e só então agir. Sozinha é insuficiente sob concorrência (verificar-e-agir não atômico), então se combina com 4.
@@ -100,6 +105,7 @@ Identidade atrelada a uma conexão ou sessão falha quando o cliente retenta em 
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Listar toda operação de escrita e classificá-la: natural, tornada idempotente, não retentável.
 - [ ] Para cada operação cumulativa, avaliar a reformulação por estado-alvo antes de criar memória de identificadores.
 - [ ] Definir quem gera a identidade, em que granularidade (por intenção) e como ela chega a cada salto.
@@ -111,6 +117,7 @@ Identidade atrelada a uma conexão ou sessão falha quando o cliente retenta em 
 - [ ] Alinhar com a política de retentativa: quais erros são retentados e por quem.
 
 **Ao revisar**
+
 - [ ] Existe caminho de retentativa (cliente, proxy, fila, recuperação) sobre operação não idempotente?
 - [ ] O identificador é gerado uma vez por intenção e reutilizado em todas as tentativas?
 - [ ] Identificador e efeito são gravados atomicamente? A reserva do identificador é atômica sob concorrência?
@@ -220,16 +227,20 @@ Variante sem memória: em vez de "debite 10", enviar "defina o saldo da conta A 
 ## Referências
 
 **Livros**
+
 - Martin Kleppmann, *Designing Data-Intensive Applications*, cap. 11 (Stream Processing: tolerância a falhas, supressão de duplicatas e idempotência) e cap. 12 (argumento de ponta a ponta para identificador de operação) — (não aberto: citado por conhecimento consolidado; acesso ao texto negado pela página da editora, resposta 403, e a prévia de livros foi bloqueada) — embasa: o efeito exatamente uma vez como composição de pelo-menos-uma-vez com processamento idempotente, e o identificador de operação ponta a ponta; a regra foi confirmada pelas fontes abertas abaixo.
 
 **Artigos/papers**
+
 - Pat Helland, *The I's Have It: Identity, Immutability, Idempotence, and Interchangeability Form the Backbone of Distributed Computing* (CIDR 2019) — https://mail.vldb.org/cidrdb/papers/2019/cidr2019_161.pdf — embasa: definição de idempotência como subjetiva e que ignora efeitos fora do plano de abstração, dependência de identidade da operação, identidade presa à sessão falhando em nova sessão, exemplo de número de cheque com prazo de validade limitando a memória.
 - Pat Helland e Dave Campbell, *Building on Quicksand* (CIDR 2009) — https://arxiv.org/pdf/0909.1788 — embasa: retentativa por timer exige trabalho idempotente, "uniquifier" por requisição ou resumo do pedido, atribuição do identificador na entrada do sistema, coordenação para trabalho com efeitos colaterais.
 
 **Blogs**
+
 - Malcolm Featonby, *Making retries safe with idempotent APIs* (Amazon Builders' Library) — https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/ — embasa: identificador do cliente em vez de resumo de parâmetros, registro atômico do identificador e dos efeitos, resposta semanticamente equivalente em vez de erro de "já existe", erro para parâmetros divergentes, janela de retenção e retentativa tardia.
 - Brandur Leach, *Designing robust and predictable APIs with idempotency* (Stripe Blog) — https://stripe.com/blog/idempotency — embasa: três pontos de falha (conexão, meio da operação, resposta perdida), idempotência natural de atribuições e remoções, chave gerada pelo cliente, retentativa com espera crescente e jitter.
 
 **Sites/guias de referência**
+
 - IETF, *RFC 9110: HTTP Semantics*, seção 9.2.2 (Idempotent Methods) — https://www.rfc-editor.org/rfc/rfc9110.html — embasa: definição por mesmo efeito pretendido, efeitos colaterais como registro permitidos, retentativa automática somente de requisições idempotentes após falha de conexão, proibição de retentativa automática de não idempotentes por proxy.
 - AWS Well-Architected Framework, *REL04-BP04 Make mutating operations idempotent* — https://docs.aws.amazon.com/wellarchitected/latest/framework/rel04-bp04.md — embasa: estado por identificador (pendente, concluído, falho), controle de concorrência na gravação atômica, expiração por TTL, antipadrões (marca de tempo como chave, armazenar o corpo inteiro, chaves inconsistentes), propagação do identificador às dependências, idempotência só onde necessário.

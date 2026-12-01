@@ -12,6 +12,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/01-fundamentos-de-resiliencia-e
 **Desastre** é um evento que torna o serviço, ou os dados dele, indisponível ou perdido por um período e em uma extensão que as defesas de alta disponibilidade não absorvem. Exemplos: perda de um local físico ou lógico inteiro (zona, região, datacenter), corrupção lógica de dados, exclusão acidental ou maliciosa, ataque destrutivo (criptografia hostil, apagamento), perda de fornecedor ou de conta, falha de um componente compartilhado do qual tudo depende.
 
 **Alta disponibilidade (HA) versus recuperação de desastre (DR).**
+
 - HA mascara falhas de componentes dentro do domínio de falha previsto, de forma automática, com interrupção pequena ou nula. Ver [redundância e domínios de falha](./15-redundancia-e-dominios-de-falha.md) e [detecção de falhas e failover](./16-deteccao-de-falhas-e-failover.md).
 - DR trata o caso em que a redundância foi excedida, correlacionada ou corrompida junto com o dado: aceita-se uma interrupção declarada e uma perda de dados limitada, e o objetivo é voltar a operar em um ambiente alternativo ou a partir de uma cópia independente.
 - HA influencia RTO e RPO (um sistema multizona tem desastres menos frequentes de nível local), mas não os substitui. HA protege contra a falha do equipamento; DR protege contra a falha do que HA assume ser independente.
@@ -106,6 +107,7 @@ Terminologia alternativa: frio, morno e quente descrevem o mesmo espectro pela p
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Os impactos de interrupção e de perda de dados foram estimados por função de negócio (BIA), com custo por unidade de tempo?
 - [ ] Cada sistema tem nível de criticidade, RTO, RPO e cenários cobertos e não cobertos registrados?
 - [ ] O ponto de partida da contagem do RTO e do RPO está definido?
@@ -120,6 +122,7 @@ Terminologia alternativa: frio, morno e quente descrevem o mesmo espectro pela p
 - [ ] O calendário de exercícios está definido, com escalonamento de risco e responsável?
 
 **Ao revisar**
+
 - [ ] O último exercício mediu RTO e RPO reais e os comparou com os declarados?
 - [ ] As ações corretivas dos exercícios e incidentes anteriores foram fechadas?
 - [ ] A replicação está dentro do RPO e há alerta quando passa dele?
@@ -231,15 +234,19 @@ mensal:       conferir acesso de emergencia, contatos e versao do plano
 ## Referências
 
 **Livros**
+
 - Betsy Beyer, Chris Jones, Jennifer Petoff, Niall Richard Murphy (orgs.), *Site Reliability Engineering*, cap. 26 "Data Integrity: What You Read Is What You Wrote" — https://sre.google/sre-book/data-integrity/ — embasa: replicação não substitui cópia de segurança, tipos de perda de dados (causa, escopo, taxa), defesa em camadas (exclusão reversível, cópias em camadas, validação precoce), necessidade de exercitar a recuperação de ponta a ponta, exemplos reais de restauração.
 
 **Artigos/papers**
+
 - (Nenhum artigo foi aberto de fato; a ACM Queue e o PDF do NIST SP 800-34 Rev. 1 não puderam ser lidos. Itens sugeridos pelo curador ficam fora desta lista por não terem sido abertos.)
 
 **Blogs**
+
 - Google Cloud Blog, "SRE principles in practice for business continuity" — https://cloud.google.com/blog/products/management-tools/sre-principles-in-practice-for-business-continuity/ — embasa: exercícios regulares coordenados de recuperação de desastre, começo por testes pequenos por serviço, "esperança não é estratégia", papéis e comunicação em incidentes, teste que revela pontos cegos.
 
 **Sites/guias de referência**
+
 - AWS, *Disaster Recovery of Workloads on AWS: Recovery in the Cloud* (whitepaper), "Disaster recovery options in the cloud" — https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html — embasa: quatro estratégias (backup e restauração, luz piloto, reserva morna, ativo-ativo), plano de controle versus plano de dados no failover, replicação não protege contra corrupção e exclusão, cópias entre contas, failover automático versus manual, estratégias de escrita em múltiplos locais.
 - AWS, *Disaster Recovery of Workloads on AWS*, "Disaster recovery is different in the cloud" — https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-is-different-in-the-cloud.html — embasa: HA em múltiplas zonas versus DR, tipos de desastre, cópia para outra região como forma barata de ampliar o escopo.
 - AWS Well-Architected Framework, Reliability Pillar, REL13-BP03 "Test disaster recovery implementation to validate the implementation" — https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_dr_tested.html — embasa: testar regularmente o failover, caminho de recuperação raramente exercitado falha, poucos caminhos de recuperação, uso dos runbooks para registrar problemas.

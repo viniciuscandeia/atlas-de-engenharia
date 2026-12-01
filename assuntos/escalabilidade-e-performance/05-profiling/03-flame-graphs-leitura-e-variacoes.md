@@ -22,6 +22,7 @@ relacionados: [escalabilidade-e-performance/05-profiling/01-escolha-do-perfil-e-
 | Cor | No padrão, aleatória, só para separar quadros vizinhos; variações usam cor por tipo de código ou por uma segunda dimensão |
 
 **Formas recorrentes.**
+
 - **Plateau:** retângulo largo cujo topo está livre. É código que executou diretamente por aquela fração das amostras. É o candidato de maior valor próprio.
 - **Torre larga:** subárvore estreita e alta, ou larga e alta, com muitos níveis. Mostra cumulativo grande atribuído a uma cadeia de chamadas; o custo pode estar em qualquer nível acima.
 - **Cabelo:** muitas pilhas finas e distintas. Costuma indicar carga distribuída (interrupções, rotinas curtas de origens variadas) que não aparece como plateau enquanto as pilhas estão separadas. A visualização invertida junta esse custo pela função folha.
@@ -40,12 +41,14 @@ relacionados: [escalabilidade-e-performance/05-profiling/01-escolha-do-perfil-e-
 | Ciclos parados | Cor ou largura por ciclos de espera de memória | Ver onde a CPU está ocupada sem progredir |
 
 **Diferencial.**
+
 - Duas populações de pilhas (antes e depois). O desenho usa a largura do perfil escolhido (normalmente o "depois") e colore cada quadro pela diferença de valor entre os dois: vermelho para aumento, azul para redução, com saturação proporcional à mudança. A cor reflete o valor próprio do quadro, não o dos filhos.
 - Limite: pilhas que existiam no "antes" e sumiram no "depois" não têm retângulo para pintar de azul. A versão com sinal invertido (perfis trocados) usa a largura do "antes" e mostra o que desapareceu, mas então não mostra o que é novo. Gerar as duas e lê-las juntas.
 - Cargas diferentes pintam quase tudo de vermelho ou azul. Normalizar o total do primeiro perfil ao do segundo antes de subtrair. Endereços instáveis entre execuções (sem símbolos) geram diferenças falsas: remover os endereços dos nomes antes de comparar.
 - Em ferramentas interativas de perfil, a comparação por base usa percentuais relativos ao total da base, podendo haver valores negativos; subtrair um perfil cumulativo anterior de um posterior do mesmo programa mantém valores positivos.
 
 **O que o flame graph não mostra.**
+
 - Ordem temporal e duração de execuções individuais (a fusão apaga a sequência).
 - Número de chamadas: um quadro largo pode ser uma chamada cara ou muitas baratas.
 - Tempo bloqueado, no flame graph de CPU.
@@ -86,12 +89,14 @@ relacionados: [escalabilidade-e-performance/05-profiling/01-escolha-do-perfil-e-
 ## Checklist
 
 **Ao planejar**
+
 - [ ] O tipo de perfil que alimenta o gráfico é o do sintoma (CPU, fora da CPU, memória).
 - [ ] As pilhas e símbolos estão completos ([02](./02-amostragem-instrumentacao-vieses-e-pilhas.md)).
 - [ ] Para diferencial, as duas coletas usam cargas equivalentes, mesma duração e mesma frequência.
 - [ ] O ruído ocioso será filtrado.
 
 **Ao revisar**
+
 - [ ] A leitura usou largura como fração, não como tempo; não foi lida ordem no eixo horizontal.
 - [ ] Os suspeitos foram confirmados com busca por padrão e, se preciso, com contagem de chamadas.
 - [ ] O diferencial foi normalizado e verificado nos dois sentidos; endereços instáveis removidos.
@@ -137,16 +142,20 @@ funcao cor(par):
 ## Referências
 
 **Livros**
+
 - Brendan Gregg, *Systems Performance: Enterprise and the Cloud*, 2ª ed., cap. 6 (CPUs) e cap. 2 (Methodology) — https://www.brendangregg.com/systems-performance-2nd-edition-book.html — embasa: existência de visualização por flame graphs e de metodologias de análise no livro (apenas a página oficial e o sumário foram lidos).
 
 **Artigos/papers**
+
 - Google-Wide Profiling (Ren et al., IEEE Micro, 2010) — https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/36575.pdf — embasa: perfis agregados por pilhas em escala de frota, consulta e agregação de perfis por nome de função e por arquivo, uso comparativo entre versões de binários.
 
 **Blogs**
+
 - Brendan Gregg, *Differential Flame Graphs* — https://www.brendangregg.com/blog/2014-11-09/differential-flame-graphs.html — embasa: vermelho e azul, largura do perfil escolhido, versão com sinal invertido, normalização, remoção de endereços instáveis, regressões abaixo de 5%.
 - Brendan Gregg, *CPU Flame Graphs* — https://www.brendangregg.com/FlameGraphs/cpuflamegraphs.html — embasa: leitura de plateaus, largura como contagem de amostras, cor sem significado, cabelo e fusão pela folha, amostras superiores ao tempo em multithread.
 - Brendan Gregg, *Linux Wakeup and Off-Wake Profiling* — https://www.brendangregg.com/blog/2016-02-01/linux-wakeup-offwake-profiling.html — embasa: eixo horizontal alfabético também nas variações de tempo.
 
 **Sites/guias de referência**
+
 - Brendan Gregg, *Flame Graphs* — https://www.brendangregg.com/flamegraphs.html — embasa: eixos, largura, cor, diferença entre flame graph, icicle e flame chart, variações de CPU, memória e diferencial.
 - Documentação da ferramenta pprof — https://github.com/google/pprof/blob/main/doc/README.md — embasa: visualização em flame graph e grafo, comparação por base com valores relativos, normalização e vermelho para aumento no modo diferencial.

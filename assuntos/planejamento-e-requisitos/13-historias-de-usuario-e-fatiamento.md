@@ -12,11 +12,13 @@ relacionados: [planejamento-e-requisitos/01-fundamentos-de-requisitos, planejame
 **História de usuário.** Unidade pequena de escopo que descreve um incremento de comportamento do sistema com valor reconhecível para alguém (usuário, cliente, operador, o próprio negócio). Não é documento de requisitos: é um token que promete uma conversa. O texto existe para identificar o requisito, lembrar o time do que foi discutido e permitir planejar; o detalhe nasce da conversa e é fixado em exemplos e testes.
 
 **Os três Cs.**
+
 - **Cartão**: descrição curta (um cartão físico ou um item de backlog). Serve para identificar, ordenar, estimar e anotar prioridade e custo. Formato usual: "Como <papel>, quero <capacidade>, para <benefício>". O formato é ferramenta de raciocínio, não regra: o "para" é a parte que ancora o valor.
 - **Conversa**: troca contínua entre quem conhece o negócio e quem constrói. É onde objetivos, trade-offs, casos de borda e regras de negócio são decididos. Ocorre na estimativa, no planejamento da entrega e de novo quando a história entra em desenvolvimento.
 - **Confirmação**: testes de aceitação que removem a incerteza residual e provam que a história está pronta. Exemplos concretos valem mais que prosa. Detalhe em [Critérios de aceite e BDD](./14-criterios-de-aceite-e-bdd.md).
 
 **INVEST.** Checklist de qualidade de uma história:
+
 | Letra | Critério | Significa na prática |
 |---|---|---|
 | I | Independent | Pouca sobreposição conceitual; pode ser agendada em qualquer ordem. Dependências residuais são aceitas e declaradas. |
@@ -33,6 +35,7 @@ relacionados: [planejamento-e-requisitos/01-fundamentos-de-requisitos, planejame
 **Elephant carpaccio.** Exercício e metáfora: cortar uma iniciativa em fatias tão finas (na versão do exercício, 2 a 6 minutos cada, 10 a 20 fatias) que cada uma ainda é visivelmente diferente da anterior, tem interface, entrada e saída, e entrega mais valor ou reduz mais risco que a anterior. Ensina que o corte deve ser guiado pela situação de negócio, não pela tecnologia. Ressalva do próprio criador: empilhar fatias não produz o todo automaticamente; a disciplina de qualidade interna (testes, refatoração) precisa acompanhar cada fatia.
 
 **User story mapping.** Técnica de Jeff Patton que organiza histórias em um modelo bidimensional em vez de uma lista plana:
+
 - **Eixo horizontal (narrativa)**: ordem em que se contaria o uso do sistema. Linha superior: **atividades** (grandes objetivos de usuário, "gerenciar pedidos"); abaixo, **tarefas** de usuário (verbos curtos, "criar pedido", "cancelar pedido") em nível de objetivo comparável. Atividades e tarefas formam a **espinha dorsal (backbone)**.
 - **Eixo vertical (prioridade e detalhe)**: sob cada tarefa, histórias, variações, exceções e detalhes. Quanto mais alto, mais necessário. As "costelas" pendem da espinha.
 - **Fatias de release**: linhas horizontais que cortam o mapa de ponta a ponta. A fatia superior é o menor conjunto de tarefas que permite ao usuário-alvo atingir seu objetivo (candidata a **esqueleto funcional**, walking skeleton, e a MVP). As seguintes aumentam riqueza e completude.
@@ -98,6 +101,7 @@ relacionados: [planejamento-e-requisitos/01-fundamentos-de-requisitos, planejame
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Os requisitos funcionais e os não funcionais relevantes estão levantados ([Fundamentos de requisitos](./01-fundamentos-de-requisitos.md)) e há um enquadramento (quem, o quê, por quê) para o que se vai mapear.
 - [ ] O mapa de histórias cobre ponta a ponta o uso do sistema por cada papel crítico, com atividades e tarefas em nível de objetivo comparável.
 - [ ] Variações, exceções e outros papéis foram explorados antes de decidir o corte.
@@ -108,6 +112,7 @@ relacionados: [planejamento-e-requisitos/01-fundamentos-de-requisitos, planejame
 - [ ] O que ficou de fora de cada fatia está registrado como histórias seguintes ou como corte explícito.
 
 **Ao revisar**
+
 - [ ] A história atende INVEST; se falha em V, é tarefa ou componente e foi agrupada.
 - [ ] Atravessa todas as camadas necessárias e pode ser demonstrada sozinha.
 - [ ] Tem o "para quê" e um papel concreto (não "o sistema" ou "o usuário" genérico).
@@ -164,11 +169,13 @@ TAREFAS:      buscar | ver detalhe   | adicionar | revisar  | informar | confirm
 ```
 
 **2. Fatia 1, cada história vertical (interface, regra, persistência, integração, teste):**
+
 - "Cliente busca produto por nome e vê resultado" (um critério, dados de teste carregados à mão).
 - "Cliente compra 1 unidade de 1 produto com 1 meio de pagamento e vê confirmação" (sem frete, sem cupom, estoque fixo).
 - "Cliente consulta o status do pedido" (status fixo: confirmado).
 
 **3. Divisões aplicadas.**
+
 - Pagar → por **caminhos**: um meio de pagamento por história; o primeiro carrega a integração (**maior esforço primeiro**).
 - Buscar → por **dados**: nome, depois categoria, depois filtros.
 - Estoque → **manual versus automático**: planilha atualizada à mão na fatia 1; sincronização automática depois.
@@ -193,17 +200,20 @@ Fora desta fatia (histórias seguintes): 2º meio, quantidade >1, frete, cupom, 
 ## Referências
 
 **Livros**
+
 - Jeff Patton (com Peter Economy), *User Story Mapping: Discover the Whole Story, Build the Right Product*, caps. sobre fatiar releases/MVP e estratégia de desenvolvimento — https://www.uxmatters.com/mt/archives/2017/04/book-review-user-story-mapping.php (resenha técnica detalhada, aberta; o texto do livro em si não foi aberto, página da editora retornou acesso negado) — embasa: espinha dorsal, narrativa, fatias por resultado, MVP derivado de linhas horizontais, fases abertura/intermediária/final, conversa e três cs.
 - Mike Cohn, *User Stories Applied: For Agile Software Development* (2004), caps. sobre escrever histórias, épicos e dividir histórias — (não aberto: citado por conhecimento consolidado; texto do livro não acessado por via legítima; as regras de épico, tema e divisão aqui são confirmadas pelas páginas do autor listadas em Blogs) — embasa: formato, épico como história grande, três Cs.
 - Gojko Adzic e David Evans, *Fifty Quick Ideas to Improve Your User Stories* (2014) — https://gojko.net/books/fifty-quick-ideas-to-improve-your-user-stories (página oficial dos autores) e https://www.infoq.com/articles/50-ideas-user-stories (resumo) — embasa: dividir para aprender rápido, não fatiar só por camada, esqueleto sobre muletas, histórias como experimentos pequenos, tratamento de requisitos não funcionais e preocupações transversais.
 
 **Artigos/papers**
+
 - Bill Wake, *INVEST in Good Stories, and SMART Tasks* — https://xp123.com/invest-in-good-stories-and-smart-tasks/ — embasa: definição de cada letra do INVEST, fatiar por todas as camadas, spike quando não estimável, requisitos não funcionais testáveis.
 - Bill Wake, *Twenty Ways to Split Stories* — https://xp123.com/twenty-ways-to-split-stories/ — embasa: cortes por qualidade (estático/dinâmico, tratar erros, escala), manual/automático, lote/interativo, comprar/construir, 0-1-muitos.
 - Ron Jeffries, *Essential XP: Card, Conversation, Confirmation* — https://ronjeffries.com/xprog/articles/expcardconversationconfirmation/ — embasa: três Cs, cartão como token, confirmação como teste de aceitação.
 - Richard Lawrence, *The Humanizing Work Guide to Splitting User Stories* — https://www.humanizingwork.com/the-humanizing-work-guide-to-splitting-user-stories/ — embasa: nove padrões de divisão, metapadrão (achar a complexidade e reduzir variações), duas regras para escolher entre divisões, pré-requisito de INVEST antes de dividir.
 
 **Blogs**
+
 - Mike Cohn, *Story Splitting: How to Split User Stories So Teams Can Finish* — https://www.mountaingoatsoftware.com/agile/user-stories/story-splitting-how-to-split-user-stories-so-teams-can-finish — embasa: erro de fatiar por camada, fatia vertical, "pronto" versus "liberado", quando dividir, o que fazer se não há divisão.
 - Mike Cohn, *Epics, Features and User Stories* — https://www.mountaingoatsoftware.com/blog/stories-epics-and-themes — embasa: épico, tema e feature como rótulos, dividir épico perto do uso.
 - Mike Cohn, *User Stories* — https://www.mountaingoatsoftware.com/agile/user-stories — embasa: formato, qualidades de uma boa história, trabalho técnico fora do formato de história.
@@ -215,6 +225,7 @@ Fora desta fatia (histórias seguintes): 2º meio, quantidade >1, frete, cupom, 
 - Henrik Kniberg e Alistair Cockburn, *Elephant Carpaccio exercise* (guia de facilitação) — https://docs.google.com/document/d/1TCuuu-8Mm14oxsOnlk8DqfZAA1cvtYu9WGv67Yj_sSk/pub — embasa: regras de uma fatia válida, tamanho de 2 a 6 minutos, número de fatias, debrief sobre qualidade.
 
 **Sites/guias de referência**
+
 - Agile Alliance, *User Stories* — https://www.agilealliance.org/glossary/user-stories/ — embasa: história como incremento funcional, INVEST como checklist, detalhe crescente conforme a proximidade da implementação.
 - Martin Fowler, *UserStory* — https://martinfowler.com/bliki/UserStory.html — embasa: história como fatia de comportamento para planejar, origem como alternativa à especificação longa, INVEST.
 - Scaled Agile Framework, *Story* e *Enablers* — https://framework.scaledagile.com/story/ e https://framework.scaledagile.com/enablers — embasa: história como fatia vertical pequena, itens habilitadores (exploração, arquitetura, infraestrutura, conformidade) como itens de backlog de primeira classe.

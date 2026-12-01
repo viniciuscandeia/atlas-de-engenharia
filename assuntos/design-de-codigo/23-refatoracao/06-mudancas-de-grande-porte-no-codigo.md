@@ -90,6 +90,7 @@ Chegar a um padrão de projeto por refatoração (da solução simples ao padrã
 ## Checklist
 
 **Ao planejar**
+
 - [ ] O objetivo da mudança está escrito em termos de estrutura final (o que não existirá mais).
 - [ ] A técnica foi escolhida pelo tipo de incerteza (interface, fornecedor, dependências desconhecidas).
 - [ ] O ponto de coexistência está definido, com dono e plano de remoção.
@@ -97,6 +98,7 @@ Chegar a um padrão de projeto por refatoração (da solução simples ao padrã
 - [ ] Há forma de acompanhar o progresso (lista de clientes migrados, grafo).
 
 **Ao revisar**
+
 - [ ] A etapa não mistura limpeza não relacionada nem mudança de comportamento.
 - [ ] A versão antiga está marcada como obsoleta, com prazo.
 - [ ] Os testes cobrem o fornecedor atrás da abstração.
@@ -143,17 +145,21 @@ se no meio descobre-se um uso oculto do antigo (por nome, por configuração):
 ## Referências
 
 **Livros**
+
 - Ola Ellnestam, Daniel Brolund, *The Mikado Method* (2014) — excerto de revista especializada https://www.methodsandtools.com/archive/mikado.php — embasa: quatro ideias (objetivo, experimento, visualização, desfazer), grafo, passos, princípios, quando funciona bem e cuidados. O excerto não contém a receita completa; o livro (editora) não foi aberto.
 - Joshua Kerievsky, *Refactoring to Patterns*, cap. 2 "Refactoring" (capítulo de amostra), seção "Evolving a New Architecture" — https://ptgmedia.pearsoncmg.com/images/0321213351/samplechapter/kerievsky_ch02.pdf — embasa: evoluir arquitetura por refatoração com uma só equipe, estrutura comum conduzida pela necessidade da aplicação; refatorações grandes feitas em passos pequenos.
 - Martin Fowler, *Refactoring* — https://martinfowler.com/books/refactoring.html — embasa: contexto das refatorações grandes que a 2ª edição publica fora do livro (artigos da web), conforme o artigo de mudanças da edição https://martinfowler.com/articles/refactoring-2nd-changes.html (aberto).
 
 **Artigos/papers**
+
 - Tom Mens, Tom Tourwé, "A Survey of Software Refactoring", IEEE Transactions on Software Engineering, 30(2), 2004 — https://www.eecs.yorku.ca/course_archive/2007-08/F/6431/Mens.pdf — embasa: refatorações compostas como sequência de primitivas (exemplo com mais de vinte passos primitivos para introduzir um padrão).
 
 **Blogs**
+
 - Martin Fowler, "Branch By Abstraction" — https://martinfowler.com/bliki/BranchByAbstraction.html — embasa: os cinco passos, quando usar, cuidados (substituir todos os clientes de uma vez, subdividir o fornecedor, cada estado intermediário entregável).
 - Martin Fowler, "Parallel Change" — https://martinfowler.com/bliki/ParallelChange.html — embasa: expandir, migrar, contrair; quando usar; cuidados (duas versões, confusão sobre qual é a antiga, contração indispensável; abstração de ramificação para muitos clientes).
 - Matthias Noback, "Successful refactoring projects: the Mikado Method" — https://matthiasnoback.nl/2021/02/refactoring-the-mikado-method/ — embasa: tentar o objetivo, falhar, anotar pré-requisitos, reverter, tratar as folhas e integrar; parar a qualquer hora; limpezas não relacionadas fora do plano.
 
 **Sites/guias de referência**
+
 - refactoring.com, catálogo — https://refactoring.com/catalog/ — embasa: Mudar Declaração de Função como refatoração base da mudança paralela de assinatura.

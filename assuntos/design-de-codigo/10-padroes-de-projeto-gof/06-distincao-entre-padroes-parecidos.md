@@ -42,10 +42,12 @@ relacionados: [design-de-codigo/02-coesao-e-acoplamento, design-de-codigo/05-fun
 Nota prática: cache, registro e autorização aparecem nos dois lados. Se o cliente compõe livremente e as camadas se empilham, é Decorator; se a camada gerencia o ciclo de vida do serviço (cria sob demanda, protege, representa remoto), é Proxy.
 
 **Decorator × Composite × Chain of Responsibility.**
+
 - Decorator e Composite usam composição recursiva. O decorador envolve *exatamente um* filho e *acrescenta* responsabilidade. O composto contém *vários* filhos e *combina* resultados.
 - Decorator e Chain of Responsibility passam a chamada adiante. O decorador não rompe o fluxo (estende e delega); o tratador da cadeia pode agir de forma independente e *interromper* a propagação.
 
 **Observer × Mediator (e Facade).**
+
 - Observer: vínculo dinâmico *unidirecional*; assinantes seguem um publicador.
 - Mediator: dependências *mútuas* removidas; todos conhecem só o mediador, que coordena.
 - Facade: simplifica o acesso a um subsistema, sem acrescentar função; os objetos do subsistema continuam falando entre si.
@@ -105,11 +107,13 @@ Em ordem de flexibilidade e custo crescentes, projetos costumam evoluir de Facto
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Descrevi o problema em uma frase antes de escolher o nome do padrão.
 - [ ] Respondi: muda a interface? Quem controla a troca? Quantos colaboradores? O que cada um sabe do outro?
 - [ ] Escolhi o padrão pela resposta, e não pela primeira estrutura que lembra o caso.
 
 **Ao revisar**
+
 - [ ] O nome da classe condiz com a intenção (adaptador converte, decorador acrescenta, proxy controla, fachada simplifica).
 - [ ] State e Strategy não foram trocados (quem controla a transição?).
 - [ ] O Decorator mantém a interface; o Proxy não muda o significado da operação.
@@ -168,16 +172,20 @@ A estrutura "um objeto que guarda outro e delega" é a mesma nas quatro primeira
 ## Referências
 
 **Livros**
+
 - Erich Gamma, Richard Helm, Ralph Johnson, John Vlissides, *Design Patterns: Elements of Reusable Object-Oriented Software* — https://www.informit.com/store/design-patterns-elements-of-reusable-object-oriented-9780201633610 — embasa: a descrição de cada padrão pela intenção, aplicabilidade e consequências (página oficial aberta; texto do livro não aberto: citado por conhecimento consolidado, com as distinções confirmadas nas páginas de referência abaixo).
 - Robert Nystrom, *Game Programming Patterns*, capítulo State — https://gameprogrammingpatterns.com/state.html — embasa: distinção entre State (muda o delegado) e Strategy (desacopla comportamento).
 
 **Artigos/papers**
+
 - Peter Norvig, *Design Patterns in Dynamic Languages* — https://norvig.com/design-patterns/design-patterns.pdf — embasa: padrões "invisíveis" quando a linguagem os absorve, o que apaga diferenças de estrutura.
 
 **Blogs**
+
 - Mark Seemann, *From design patterns to category theory* — https://blog.ploeh.dk/2017/10/04/from-design-patterns-to-category-theory/ — embasa: padrões como vocabulário ambíguo e leitores que só o reconhecem se já o conhecem.
 
 **Sites/guias de referência**
+
 - Refactoring Guru, *Strategy* — https://refactoring.guru/design-patterns/strategy — embasa: Strategy × State × Bridge, Command, Decorator, Template Method.
 - Refactoring Guru, *State* — https://refactoring.guru/design-patterns/state — embasa: State como extensão de Strategy.
 - Refactoring Guru, *Decorator* — https://refactoring.guru/design-patterns/decorator — embasa: Decorator × Adapter, Proxy, Composite, Strategy, Chain.

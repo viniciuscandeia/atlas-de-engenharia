@@ -14,6 +14,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/01-fundamentos-de-resiliencia-e
 **Experimento, não teste.** Um teste de falha comum verifica uma afirmação conhecida e binária ("se a instância X cair, o failover ocorre") em ambiente controlado, com resultado esperado e critério de aprovação fixo. Um experimento de caos é uma investigação sobre o comportamento observável do sistema inteiro: parte de uma hipótese sobre uma saída mensurável, compara um grupo de controle com um grupo experimental sob tráfego real e procura **refutar** a hipótese. Descobre o que não se sabe, inclusive o que ninguém pensou em escrever como caso de teste. Os dois se complementam: testes de resiliência validam comportamento esperado conhecido; experimentos exploram "desconhecidos conhecidos" (coisas que se sabe existir, mas não se entende por completo) e "desconhecidos desconhecidos".
 
 **Ciclo (método científico).**
+
 1. Definir o **estado estável**: uma saída mensurável que indica comportamento normal (vazão, taxa de erro, percentis de latência, métricas de negócio como pedidos concluídos por minuto), não atributos internos. Verifica-se que o sistema funciona, não como funciona.
 2. Formular a **hipótese**: o estado estável se mantém tanto no grupo de controle quanto no experimental.
 3. **Variar eventos do mundo real**: injetar falhas que imitam o que acontece (parada de instância, latência, erro, partição de rede, esgotamento de recurso, perda de zona ou região, resposta malformada, pico de tráfego).
@@ -25,6 +26,7 @@ Quanto mais difícil perturbar o estado estável, maior a confiança.
 **Cinco princípios avançados.** (1) Hipótese baseada em comportamento de estado estável. (2) Variar eventos do mundo real, priorizados por impacto potencial ou frequência estimada. (3) Executar em produção, porque o padrão real de tráfego é difícil de reproduzir e amostrar tráfego real é a forma confiável de capturar o caminho das requisições. (4) Automatizar para rodar continuamente, pois experimento manual é trabalhoso e insustentável. (5) Minimizar o raio de impacto: admite-se impacto negativo curto, mas o engenheiro de caos é responsável por mantê-lo mínimo e contido.
 
 **Tipos de falha injetada.**
+
 | Classe | Exemplos genéricos |
 |---|---|
 | Recurso de computação | encerramento de instância, de contêiner ou de nó; reinício; esgotamento de CPU, memória, disco, descritores |
@@ -88,6 +90,7 @@ Quanto mais difícil perturbar o estado estável, maior a confiança.
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Observabilidade de saída (taxa de sucesso, latência, vazão, métrica de negócio) existe e foi confirmada como confiável.
 - [ ] Mitigações de resiliência relevantes estão projetadas; sabe-se o comportamento esperado do sistema.
 - [ ] Estado estável definido numericamente, com sistema saudável na linha de base.
@@ -102,6 +105,7 @@ Quanto mais difícil perturbar o estado estável, maior a confiança.
 - [ ] Local e forma de registro dos resultados definidos.
 
 **Ao revisar**
+
 - [ ] A hipótese era refutável e as métricas capturaram a diferença entre controle e experimento?
 - [ ] Os limites de aborto dispararam como esperado (ou foram validados em ambiente não produtivo)?
 - [ ] Os alertas dispararam no prazo e as pessoas certas foram notificadas?
@@ -192,17 +196,21 @@ Progressão sugerida para a mesma falha: (1) ambiente não produtivo realista, v
 ## Referências
 
 **Livros**
+
 - Beyer et al. (org.), *Site Reliability Engineering*, cap. 17 "Testing for Reliability" — https://sre.google/sre-book/testing-reliability/ — embasa: testes em produção, de configuração, de estresse e canário; testes estatísticos e de caos aleatório com semente ou sequência registrada para reprodução; sondas em produção.
 - Casey Rosenthal e Nora Jones, *Chaos Engineering: System Resiliency in Practice*, cap. 3 "Overview of Principles" (páginas do livro na editora retornaram acesso negado; título, capítulos e definição de princípios corroborados por resultado de busca e pelo site dos princípios) (não aberto: citado por conhecimento consolidado) — embasa: distinção entre experimento e teste, cinco princípios avançados, conceito de desconhecidos conhecidos e desconhecidos; a regra vem confirmada também pelo site dos princípios e pelo guia de confiabilidade abaixo.
 
 **Artigos/papers**
+
 - Basiri et al., *Chaos Engineering*, IEEE Software, 2016 — https://arxiv.org/abs/1702.05843 — embasa: definição da disciplina como experimentação para verificar a confiabilidade de sistemas distribuídos (lido apenas o resumo).
 - Alvaro, Rosen, Hellerstein, *Lineage-driven Fault Injection*, SIGMOD 2015 — https://mwhittaker.github.io/papers/html/alvaro2015lineage.html (notas de leitura de terceiro, não o paper original) — embasa: raciocínio de trás para frente a partir do resultado correto, provenance, resolução por satisfatibilidade, garantia limitada ao modelo de falhas e à profundidade.
 
 **Blogs**
+
 - Adrian Colyer, *The Morning Paper*, "Lineage-driven Fault Injection" — https://blog.acolyer.org/2015/03/26/lineage-driven-fault-injection/ — embasa: ciclo de passos direto e reverso, comparação com injeção aleatória (ordem de grandeza menos execuções) e limites (linguagem, profundidade limitada, termination).
 
 **Sites/guias de referência**
+
 - Principles of Chaos Engineering — https://principlesofchaos.org/ — embasa: definição, processo experimental em quatro passos, cinco princípios avançados.
 - AWS Well-Architected Framework, Reliability Pillar, REL12-BP04 "Test resiliency using chaos engineering" — https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_testing_resiliency_failure_injection_resiliency.html — embasa: anti-padrões, formato da hipótese, priorização por frequência e impacto, progressão de ambientes, canário com controle e experimento, condições de aborto, reversão, comunicação, registro de resultados, regressão no pipeline, game days.
 

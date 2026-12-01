@@ -12,6 +12,7 @@ relacionados: [design-de-codigo/13-agregados, design-de-codigo/11-organizacao-da
 **Evento de domínio** é o registro imutável de algo que aconteceu no domínio e que os especialistas de negócio consideram relevante. É um elemento do modelo, escrito na linguagem ubíqua, e não um mecanismo técnico. Um evento afirma um fato consumado: não pede nada a ninguém, não pode ser recusado e não pode ser desfeito (uma correção é um novo evento, não a edição do antigo).
 
 **O que qualifica um acontecimento como evento de domínio**
+
 - Os especialistas do domínio o nomeiam e se importam com ele ("pedido confirmado", "estoque esgotado").
 - Já aconteceu: o nome está no passado e o estado que o causou já foi alterado e validado pelo agregado.
 - Tem consequência no modelo ou no negócio: alguém, em algum lugar, precisa reagir (ou seria útil registrar para auditoria).
@@ -20,6 +21,7 @@ relacionados: [design-de-codigo/13-agregados, design-de-codigo/11-organizacao-da
 **Heurística de descoberta.** Requisitos no formato "quando X acontecer, então Y" apontam para eventos. O "X" é o evento, o "Y" é o efeito secundário tratado por quem reage. Se o requisito descreve uma sequência obrigatória e ordenada dentro do mesmo caso de uso, talvez o "Y" seja só uma etapa do caso de uso e não um efeito a desacoplar.
 
 **Evento × comando × exceção**
+
 | Elemento | Tempo verbal | Pode ser recusado | Destinatários |
 |---|---|---|---|
 | Comando | imperativo ("confirmar pedido") | sim | exatamente um |
@@ -29,6 +31,7 @@ relacionados: [design-de-codigo/13-agregados, design-de-codigo/11-organizacao-da
 Usar evento no lugar de exceção para sinalizar rejeição de negócio é cheiro: misturar os dois no mesmo fluxo confunde quem lê. Se a operação não pôde ser feita e o chamador precisa saber, retorne erro ou levante exceção; reserve o evento para fatos que de fato ocorreram (inclusive um fato negativo que é conceito do domínio, como "estoque esgotado", quando o negócio pede reação).
 
 **Estrutura mínima do evento**
+
 - Nome no passado, na linguagem ubíqua, específico (evite "pedido atualizado").
 - Identidade do agregado de origem e identidades de outros agregados envolvidos.
 - Valores necessários para os consumidores não precisarem consultar de volta o agregado de origem (principalmente quando o tratamento é posterior à transação).
@@ -37,6 +40,7 @@ Usar evento no lugar de exceção para sinalizar rejeição de negócio é cheir
 - Imutável: construído com estado completo e só leitura depois.
 
 **Criar × despachar.** São duas responsabilidades separadas:
+
 - **Criar (registrar):** o agregado, no momento em que a mudança de estado acontece, acrescenta o evento a uma lista interna. Não chama manipulador algum. O agregado não conhece quem reage nem usa infraestrutura.
 - **Despachar:** um mecanismo fora do modelo (camada de aplicação ou infraestrutura de persistência) recolhe os eventos dos agregados envolvidos na operação e os entrega, em memória, a zero ou mais manipuladores.
 
@@ -45,6 +49,7 @@ Separar as duas coisas mantém o agregado testável (assere-se sobre a lista de 
 **Despacho imediato × diferido.** No despacho imediato o agregado chama um despachador global no instante em que o fato ocorre, e os manipuladores rodam no meio do método do agregado. Isso dificulta o teste do agregado, esconde a ordem de execução e faz o código do modelo ser interrompido por lógica de outros agregados. O padrão dominante é o diferido: registrar e despachar só quando o caso de uso termina a lógica do modelo.
 
 **Momento do despacho em relação à transação**
+
 | Momento | Efeito | Custo |
 |---|---|---|
 | Imediato (no meio do método) | efeitos ocorrem antes de o agregado terminar | acopla modelo a efeitos, teste difícil |
@@ -54,12 +59,14 @@ Separar as duas coisas mantém o agregado testável (assere-se sobre a lista de 
 **Manipuladores.** Um manipulador reage a um tipo de evento. Pode haver zero, um ou vários por evento, e a lista deve poder crescer sem alterar o código que cria o evento (aberto para extensão). Diferente de um comando, que é processado uma vez, um evento pode ser tratado por N consumidores independentes com propósitos diferentes. Manipuladores ficam na camada de aplicação (eles carregam repositórios e coordenam agregados), não dentro do modelo. Ver [serviços de aplicação](./16-servicos-de-aplicacao-e-objetos-de-transferencia.md).
 
 **Usos legítimos**
+
 1. **Desacoplar efeitos secundários** do caso de uso principal (notificar, atualizar projeção, registrar auditoria) para que o caso de uso não cresça a cada nova reação.
 2. **Coordenar agregados**: o evento de um agregado dispara a mudança em outro, cada um na sua transação, com consistência eventual (ver [agregados](./13-agregados.md)).
 3. **Tornar uma regra explícita**: "quando o cliente vira preferencial, enviar boas-vindas" passa a existir como um evento e um manipulador nomeados, em vez de estar escondida no meio de um serviço.
 4. **Ponto de partida para integração**: um manipulador traduz o evento de domínio em evento de integração.
 
 **Evento de domínio × evento de integração**
+
 | Aspecto | Evento de domínio | Evento de integração |
 |---|---|---|
 | Escopo | dentro do mesmo contexto delimitado e do mesmo processo | entre contextos, módulos, serviços ou sistemas externos |
@@ -79,6 +86,7 @@ Semanticamente ambos são notificações de algo que aconteceu; o que muda é o 
 **Fora do escopo deste tópico:** arquitetura orientada a eventos e event sourcing como estilo ([arquitetura-e-estilos](../arquitetura-e-estilos/)), descoberta de eventos por workshop ([planejamento-e-requisitos](../planejamento-e-requisitos/)) e o padrão Observer em geral ([10-padroes-de-projeto-gof](./10-padroes-de-projeto-gof/INDICE.md)). Um barramento em memória é uma aplicação específica de publicador-assinante; aqui interessa só o uso para eventos do domínio.
 
 ## Regras
+
 1. **DEVE** nomear o evento no passado, com termos da linguagem ubíqua e específico ao que aconteceu. Porque: o nome é a regra de negócio tornada explícita; nomes como "atualizado" não dizem nada ao leitor nem ao consumidor.
 2. **DEVE** criar o evento dentro do agregado, no ponto em que a mudança de estado válida acontece, e apenas registrá-lo (acrescentar a uma lista interna). Porque: o agregado conhece o fato, mas não deve conhecer manipuladores nem infraestrutura.
 3. **DEVE** despachar os eventos fora do modelo, depois que a lógica do caso de uso terminou, e não no meio do método do agregado. Porque: despacho imediato esconde a ordem de execução e impede testar o agregado isoladamente.
@@ -101,6 +109,7 @@ Semanticamente ambos são notificações de algo que aconteceu; o que muda é o 
 20. **EVITAR** usar a mesma classe como evento de domínio e como contrato público. Porque: obriga o modelo a congelar para não quebrar consumidores externos.
 
 ## Decisões
+
 | Se | Faça | Senão |
 |---|---|---|
 | O efeito precisa ser atômico com a mudança original (ou ambos falham, ou ambos acontecem) e mexe no mesmo armazenamento transacional | Despachar antes da confirmação, na mesma transação, com manipulador sem I/O externo | Despachar depois da confirmação e aceitar consistência eventual |
@@ -122,6 +131,7 @@ Semanticamente ambos são notificações de algo que aconteceu; o que muda é o 
 
 ## Checklist
 **Ao planejar**
+
 - [ ] O acontecimento é um fato do domínio que os especialistas reconhecem, e não um detalhe técnico?
 - [ ] O nome está no passado e é específico?
 - [ ] Qual agregado cria o evento, e em que ponto exato da mudança de estado?
@@ -134,6 +144,7 @@ Semanticamente ambos são notificações de algo que aconteceu; o que muda é o 
 - [ ] Uma chamada direta resolveria com mais clareza?
 
 **Ao revisar**
+
 - [ ] O agregado apenas registra o evento; nenhum manipulador é chamado dentro do modelo?
 - [ ] O despachador roda em um ponto único e previsível (fim do caso de uso ou confirmação da transação)?
 - [ ] Os eventos são imutáveis e têm identificador e instante de ocorrência?
@@ -146,6 +157,7 @@ Semanticamente ambos são notificações de algo que aconteceu; o que muda é o 
 - [ ] Nenhum estado global é usado para despacho?
 
 ## Antipadrões
+
 | Sinal observável | Correção |
 |---|---|
 | Nome como "pedido atualizado" ou "dados alterados" | Renomear para o fato de negócio ("endereço de entrega corrigido") ou não criar o evento |
@@ -222,20 +234,24 @@ Leitura do exemplo: o agregado só registra; o despacho está em um ponto único
 
 ## Referências
 **Livros**
+
 - Harry Percival, Bob Gregory, *Architecture Patterns with Python*, cap. 8 (Events and the Message Bus) — https://www.cosmicpython.com/book/chapter_08_events_and_message_bus.html — embasa: eventos como dataclasses nomeados na linguagem do domínio, modelo registra e infraestrutura despacha, três formas de coletar eventos (serviço, serviço com eventos próprios, unidade de trabalho), barramento em memória síncrono, custos (fluxo difícil de seguir, ciclos, magia no commit), eventos para coordenar agregados com consistência eventual.
 - Harry Percival, Bob Gregory, *Architecture Patterns with Python*, cap. 11 (Event-Driven Architecture: Using Events to Integrate Microservices) — https://www.cosmicpython.com/book/chapter_11_external_events.html — embasa: distinção entre eventos internos e externos, confiabilidade de entrega e idempotência como preocupações que saem do design de código.
 - Vaughn Vernon, *Implementing Domain-Driven Design*, cap. 8 (Domain Events) (não aberto: citado por conhecimento consolidado) — embasa: nomeação no passado, imutabilidade, identificador para deduplicação, publicação a partir de agregados, repasse a contextos remotos; confirmado pela síntese em https://rob-richardson.gitbook.io/software-engineering/implementing-domain-driven-design/8-domain-events/modeling-events e pelo trecho de Vernon e Evans reproduzido na página da Microsoft Learn listada abaixo.
 - Scott Millett, Nick Tune, *Patterns, Principles, and Practices of Domain-Driven Design*, cap. 18 (Domain Events) (não aberto: acesso negado à página de prévia; citado por conhecimento consolidado) — embasa: evento de domínio como elemento tático do modelo; regra confirmada pelas demais fontes abertas.
 
 **Artigos/papers**
+
 - Martin Fowler, *Domain Event* (Development of Further Patterns of Enterprise Application Architecture) — https://martinfowler.com/eaaDev/DomainEvent.html — embasa: definição de evento como registro do que aconteceu, dados de origem imutáveis, dois tempos (ocorrência e conhecimento), eventos de correção, e as ressalvas sobre custo do modelo mental.
 
 **Blogs**
+
 - Udi Dahan, *Domain Events – Salvation* — https://udidahan.com/2009/06/14/domain-events-salvation/ — embasa: motivação (modelo encapsulado sem dependências), descoberta pelo "quando" dos requisitos, manipuladores na mesma transação, evitar bloqueio por I/O no manipulador, riscos do estado estático.
 - Jimmy Bogard, *A better domain events pattern* — https://lostechies.com/jimmybogard/2014/05/13/a-better-domain-events-pattern/ — embasa: agregado registra e infraestrutura despacha, despacho imediato × diferido, despacho síncrono antes da confirmação ou assíncrono persistido, passar colaborador como argumento quando o efeito é imediato.
 - Cesar de la Torre, *Domain Events vs. Integration Events in Domain-Driven Design and microservices architectures* — https://devblogs.microsoft.com/cesardelatorre/domain-events-vs-integration-events-in-domain-driven-design-and-microservices-architectures/ — embasa: tabela evento de domínio × evento de integração, publicar integração só depois da persistência, marcar eventos como prontos na mesma transação, idempotência por duplicatas.
 
 **Sites/guias de referência**
+
 - Microsoft Learn, *Domain events: Design and implementation* — https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/domain-events-design-implementation — embasa: manipuladores na camada de aplicação, evento como classe imutável no passado, despacho antes ou depois da confirmação e suas consequências, uma transação por agregado × transação única (Evans, Vernon, Bogard), compensação de inconsistências, evento de integração gerado por manipulador.
 - Kamil Grzybek, *Modular Monolith with DDD* (README) — https://github.com/kgrzybek/modular-monolith-with-ddd — embasa: agregado registra eventos, despacho pela unidade de trabalho ao confirmar, comunicação entre módulos só por eventos de integração assíncronos, caixa de saída e de entrada para entrega ao menos uma vez.
 - Rob Richardson, notas de estudo de *Implementing Domain-Driven Design*, "Modeling Events" — https://rob-richardson.gitbook.io/software-engineering/implementing-domain-driven-design/8-domain-events/modeling-events — embasa: propriedades do evento (instante, identidades, identificador para deduplicação), imutabilidade, nome no passado (resumo de terceiro sobre o livro de Vernon).

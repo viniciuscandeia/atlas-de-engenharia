@@ -12,6 +12,7 @@ Modelar o domínio de modo que estados inválidos não possam ser construídos �
 ## Conceitos
 
 **Tipos algébricos.** Tipos compostos por duas operações:
+
 - *Produto* (registro, tupla): um valor contém **todos** os campos juntos. Número de valores possíveis = produto dos de cada campo.
 - *Soma* (união discriminada, variante): um valor é **exatamente um** dos casos nomeados, cada um com sua carga de dados própria. Número de valores = soma dos casos.
 Combinando os dois descrevem-se dados com precisão: um pagamento é *cartão (número, validade)* ou *transferência (conta)* ou *boleto (código)*.
@@ -67,11 +68,13 @@ Combinando os dois descrevem-se dados com precisão: um pagamento é *cartão (n
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Os formatos alternativos do dado são uma soma, com um nome por caso.
 - [ ] Defini onde a ausência é normal e onde é erro, e qual tipo carrega cada uma.
 - [ ] Decidi o nível de abstração funcional aceitável para a equipe.
 
 **Ao revisar**
+
 - [ ] Casamento sem curinga em soma aberta a crescimento.
 - [ ] Nenhuma função devolve nulo para "não achei".
 - [ ] O contêiner é "aberto" uma vez, na borda.
@@ -132,17 +135,21 @@ casar r com
 ## Referências
 
 **Livros**
+
 - Scott Wlaschin, *Domain Modeling Made Functional* (página oficial da editora) — https://pragprog.com/titles/swdddf/domain-modeling-made-functional/ — embasa: tipos modelam o domínio; fluxos como pipelines de funções com entradas e saídas tipadas; erros por tipo resultado; efeitos nas bordas.
 - Paul Chiusano, Rúnar Bjarnason, *Functional Programming in Scala* (página oficial da editora) — https://www.manning.com/books/functional-programming-in-scala — embasa: livro-texto de introdução ao estilo funcional por tipos e funções (a página oficial não detalha capítulos).
 
 **Artigos/papers**
+
 - Philip Wadler, *Monads for Functional Programming* — https://homepages.inf.ed.ac.uk/wadler/papers/marktoberdorf/baastad.pdf — embasa: monad como estrutura para simular exceção, estado e saída num avaliador; fluxo de dados explícito como vantagem e fardo ao mesmo tempo; as leis; mesma estrutura serve vários efeitos. Leitura por extração local de texto do PDF.
 - Philip Wadler, *The Expression Problem* — https://homepages.inf.ed.ac.uk/wadler/papers/expression/expression.txt — embasa: eixo casos × funções; em soma é fácil acrescentar funções e difícil acrescentar casos, e o inverso na hierarquia de classes.
 
 **Blogs**
+
 - Mark Seemann, *Dependency rejection* — https://blog.ploeh.dk/2017/02/02/dependency-rejection/ — embasa: decisão devolvida como valor opcional (ex.: reserva ou nada), em vez de efetuada dentro da função.
 
 **Sites/guias de referência**
+
 - Scott Wlaschin, *Discriminated unions* — https://fsharpforfunandprofit.com/posts/discriminated-unions/ — embasa: tipos soma com casos etiquetados, acesso à carga só pelo casamento, uniões de um caso para distinguir tipos idênticos.
 - Scott Wlaschin, *Match expressions* — https://fsharpforfunandprofit.com/posts/match-expression/ — embasa: verificação de exaustividade, curinga que enfraquece a verificação, aviso de padrões inalcançáveis.
 - *Mostly Adequate Guide to Functional Programming*, cap. 8 — https://mostly-adequate.gitbook.io/mostly-adequate-guide/ch08 — embasa: functor como contêiner que mapeia; opcional e tipo com dois casos como substituto de verificações de nulo e de lançamento; curto-circuito no primeiro caso negativo; aninhamento exige composição de contêineres.

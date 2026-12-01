@@ -117,6 +117,7 @@ relacionados: [banco-de-dados/01-fundamentos-do-modelo-relacional, banco-de-dado
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Listei as 5 a 10 consultas e escritas mais importantes, com frequência, latência alvo e volume.
 - [ ] Estimei volume de dados e taxa de escrita para 1 e 3 anos, com os números e a premissa de cada um.
 - [ ] Declarei os requisitos de consistência: transação multi-registro, integridade referencial, leitura desatualizada tolerada e por quanto tempo.
@@ -131,6 +132,7 @@ relacionados: [banco-de-dados/01-fundamentos-do-modelo-relacional, banco-de-dado
 - [ ] Registrei a decisão com alternativas descartadas e gatilhos de revisão.
 
 **Ao revisar**
+
 - [ ] O número de tecnologias de armazenamento está justificado por requisito, e cada uma tem dono.
 - [ ] Nenhum dado tem duas fontes de verdade.
 - [ ] Os stores derivados são reconstruíveis e a reconstrução foi testada.
@@ -220,18 +222,22 @@ revisar_se:
 ## Referências
 
 **Livros**
+
 - Martin Kleppmann, *Designing Data-Intensive Applications*, cap. 2 "Data Models and Query Languages" (página oficial do livro; o sumário completo fica no site da editora, cuja página não pôde ser lida) — https://dataintensive.net/ — embasa: o livro compara modelos de dados e sistemas de armazenamento com seus trade-offs para apoiar a escolha por caso de uso; o conteúdo do capítulo 2 aqui citado (modelos relacional, documento e grafo, impedância objeto-relacional) vem do conhecimento do livro, não da página aberta.
 - Pramod Sadalage e Martin Fowler, *NoSQL Distilled* (página oficial) — https://www.martinfowler.com/books/nosql.html — embasa: tese de persistência poliglota, ausência de árvore de decisão universal, critérios de desempenho, escalabilidade, facilidade de programação e compromissos de consistência.
 
 **Artigos/papers**
+
 - Michael Stonebraker e Andrew Pavlo, "What Goes Around Comes Around... And Around...", SIGMOD Record 53(2), 2024 — https://db.cs.cmu.edu/papers/2024/whatgoesaround-sigmodrec2024.pdf — embasa: o modelo relacional continua dominante; chave-valor, documento, colunar largo, busca, vetorial e grafo servem nichos ou convergem para o relacional; documento e colunar largo trocam junção e independência de dados por conveniência; grafo é sempre emulável por tabelas; relacional emula chave-valor e a conversão inversa é difícil.
 - Michael Stonebraker e Uğur Çetintemel, "One Size Fits All: An Idea Whose Time Has Come and Gone", ICDE 2005 — https://cs.brown.edu/~ugur/fits_all.pdf — embasa: a posição minoritária de que cargas específicas (fluxos de eventos, armazéns de dados) são mais bem atendidas por motores especializados do que pelo motor de uso geral.
 
 **Blogs**
+
 - Martin Fowler, "PolyglotPersistence" — https://martinfowler.com/bliki/PolyglotPersistence.html — embasa: definição de persistência poliglota, custos (nova interface, desempenho exige conhecimento, consistência em cluster, perda da fonte única transacional), motivos para adotar e ressalva de que a maioria dos projetos ainda se beneficia do relacional.
 - Dan McKinley, "Choose Boring Technology" — https://mcfunley.com/choose-boring-technology — embasa: orçamento de inovação, custo de operação e manutenção sobre o de construção, otimização pelo sistema inteiro e processo para adotar tecnologia nova.
 
 **Sites/guias de referência**
+
 - Documentação do PostgreSQL, "JSON Types" — https://www.postgresql.org/docs/current/datatype-json.html — embasa: relacional e documento coexistem na mesma aplicação; formato binário indexável versus texto; indexação do conteúdo e de expressões; recomendação de estrutura relativamente fixa; trava de linha inteira em qualquer atualização e, portanto, documentos pequenos.
 - Jepsen, "Analyses" — https://jepsen.io/analyses — embasa: avaliação independente de garantias de consistência e durabilidade por testes com falhas de rede, relógio e nó; limitação de que ausência de achados não prova correção.
 - Database of Databases (CMU), dbdb.io — https://dbdb.io/ — embasa: catálogo de bancos por modelo de dados (relacional, chave-valor, documento, grafo e outros), usado para mapear candidatos por família.

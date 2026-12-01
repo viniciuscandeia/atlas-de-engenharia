@@ -12,6 +12,7 @@ relacionados: [escalabilidade-e-performance/10-reducao-de-trabalho-no-caminho-da
 **Cache HTTP** é qualquer componente que guarda respostas HTTP e as reutiliza para requisições futuras, obedecendo regras do protocolo, não regras do desenvolvedor da aplicação. A origem controla o comportamento apenas por **cabeçalhos da resposta**; ela não consegue apagar uma cópia já guardada em cache que não administra. Por isso a decisão de cabeçalho é, na prática, irreversível até a cópia expirar: o desenho precisa prever como o conteúdo muda **antes** de publicá-lo.
 
 **Tipos de cache**
+
 - **Privado**: serve um único usuário (o do navegador ou cliente HTTP). Pode guardar resposta personalizada.
 - **Compartilhado**: serve vários usuários (proxy intermediário, proxy reverso, borda de distribuição). Só pode guardar resposta que seja segura para todos.
 - **Gerenciado**: cache compartilhado que a organização implanta e configura (proxy reverso, rede de entrega de conteúdo). Pode ter regras próprias que sobrescrevem cabeçalhos; ver [22-cdn](./22-cdn.md). Caches de proxy fora do controle da organização (provedor de acesso, rede corporativa) seguem só o protocolo.
@@ -19,6 +20,7 @@ relacionados: [escalabilidade-e-performance/10-reducao-de-trabalho-no-caminho-da
 **Fresco e obsoleto.** Uma resposta guardada é *fresca* enquanto `tempo_de_vida_de_frescor > idade_atual`. Fresca: pode ser servida sem contato com a origem. Obsoleta (*stale*): só pode ser servida após **validação** bem-sucedida, ou se uma regra explícita permitir (ver extensões abaixo).
 
 **Tempo de vida de frescor** (primeira regra aplicável vence):
+
 1. `s-maxage` (só caches compartilhados);
 2. `max-age`;
 3. `Expires` menos `Date` (formato absoluto, frágil por depender de relógios; ignorado quando `max-age` existe; valor inválido, inclusive `0`, significa já expirado);
@@ -29,6 +31,7 @@ relacionados: [escalabilidade-e-performance/10-reducao-de-trabalho-no-caminho-da
 **Quando a resposta pode ser armazenada** (RFC 9111, §3): método entendido pelo cache (na prática só GET e HEAD); status final; ausência de `no-store`; em cache compartilhado, ausência de `private` e, se a requisição tinha `Authorization`, presença de `public`, `s-maxage` ou `must-revalidate`; e ao menos um sinal de que é cacheável (`public`, `private` para cache privado, `max-age`, `s-maxage`, `Expires` ou status heuristicamente cacheável). Cookie (`Set-Cookie`) **não** impede armazenamento.
 
 **Diretivas de resposta** (obrigatórias para o cache)
+
 | Diretiva | Efeito |
 |---|---|
 | `max-age=N` | Fresca por N segundos desde a geração. |
@@ -48,6 +51,7 @@ relacionados: [escalabilidade-e-performance/10-reducao-de-trabalho-no-caminho-da
 **Diretivas de requisição** (`max-age`, `max-stale`, `min-fresh`, `no-cache`, `no-store`, `only-if-cached`) são **consultivas**: o cache pode ignorá-las. Recarregar normal no navegador envia `max-age=0` com validadores condicionais; recarregar forçado envia `no-cache` e traz resposta completa. Não basear regra de negócio em diretiva de requisição.
 
 **Validação condicional.** Cache obsoleto pergunta à origem se a cópia ainda vale, enviando o validador guardado:
+
 - `ETag` → `If-None-Match`. Opaco, entre aspas; prefixo `W/` marca *fraco*.
 - `Last-Modified` → `If-Modified-Since`. Granularidade de 1 s; implicitamente fraco.
 - Se ambos chegam, `If-None-Match` prevalece e `If-Modified-Since` é ignorado.
@@ -120,6 +124,7 @@ relacionados: [escalabilidade-e-performance/10-reducao-de-trabalho-no-caminho-da
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Cada recurso ou rota está classificado em versionado, mutável compartilhado, personalizado ou sensível?
 - [ ] Existe política padrão explícita (`no-cache`) e exceções declaradas por rota?
 - [ ] O nome dos arquivos estáticos leva a impressão digital do conteúdo e o documento raiz é revalidado?
@@ -132,6 +137,7 @@ relacionados: [escalabilidade-e-performance/10-reducao-de-trabalho-no-caminho-da
 - [ ] O que acontece quando a origem cai (obsoleto aceitável ou erro) está decidido e declarado com `stale-if-error`?
 
 **Ao revisar**
+
 - [ ] Nenhuma resposta sem `Cache-Control` explícito (heurística de `Last-Modified` não deve ser o plano).
 - [ ] Nenhuma resposta com dado de usuário sem `private`/`no-store` em rota atrás de cache compartilhado.
 - [ ] Nenhum `Vary: Cookie`, `Vary: User-Agent` ou `Vary: *`.
@@ -251,10 +257,12 @@ Bruto (valores livres) => variantes por cliente => acerto ~0
 ## Referências
 
 **Livros**
+
 - Ilya Grigorik, *High Performance Browser Networking*, cap. "Optimizing Application Delivery" (seção "Caching Resources on the Client") — https://hpbn.co/optimizing-application-delivery/ — embasa: definir tempo de vida e método de validação para cada recurso; economia de transferências redundantes; "a requisição mais rápida é a que não acontece".
 - David Gourley, Brian Totty et al., *HTTP: The Definitive Guide*, cap. 7 "Caches" (não aberto: citado por conhecimento consolidado; o acesso ao texto pelo editor retornou 403) — embasa: modelo de acerto, erro, revalidação e taxa de acerto; deve ser lido junto com as RFC abaixo, que têm precedência sobre o livro por serem mais recentes.
 
 **Artigos/papers**
+
 - IETF, RFC 9111 — HTTP Caching — https://www.rfc-editor.org/rfc/rfc9111.html — embasa: condições de armazenamento, reutilização, frescor, idade, heurística, validação, invalidação por método não seguro, diretivas de requisição e resposta, `Authorization` em cache compartilhado, `Set-Cookie`, considerações de segurança.
 - IETF, RFC 9110 — HTTP Semantics (§8.8, §9.2.3, §12.5.5, §13, §15.1, §15.4.5) — https://www.rfc-editor.org/rfc/rfc9110.html — embasa: validadores fortes e fracos, comparação de ETag, precedência de `If-None-Match`, `Vary`, lista de status heuristicamente cacheáveis, cabeçalhos obrigatórios no 304.
 - IETF, RFC 5861 — HTTP Cache-Control Extensions for Stale Content — https://www.rfc-editor.org/rfc/rfc5861.html — embasa: `stale-while-revalidate` e `stale-if-error`, janelas e limites.
@@ -262,11 +270,13 @@ Bruto (valores livres) => variantes por cliente => acerto ~0
 - IETF, RFC 9211 — The Cache-Status HTTP Response Header Field — https://www.rfc-editor.org/rfc/rfc9211.html — embasa: parâmetros e motivos de encaminhamento para diagnóstico de cache.
 
 **Blogs**
+
 - Mark Nottingham, *Caching Tutorial for Web Authors and Webmasters* — https://www.mnot.net/cache_docs/ — embasa: validadores, URL única por conteúdo, limite de cookie, conteúdo gerado por script, impossibilidade de forçar expiração (tutorial antigo; as RFC vigentes prevalecem em HTTPS e autenticação).
 - Jake Archibald, *Caching best practices & max-age gotchas* — https://jakearchibald.com/2016/caching-best-practices/ — embasa: padrões de conteúdo imutável e de conteúdo sempre revalidado, risco de `max-age` em recursos interdependentes, `must-revalidate` só atua após expirar.
 - Fastly, *Best practices for using the Vary header* — https://www.fastly.com/blog/best-practices-for-using-the-vary-header/ — embasa: `Vary` como parte da chave, normalização de codificação, cabeçalhos de alta cardinalidade (agente de usuário, referenciador, cookie), `Vary: *`.
 
 **Sites/guias de referência**
+
 - MDN Web Docs, *HTTP caching* — https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching — embasa: caches privado e compartilhado, cache gerenciado, heurística, versionamento por impressão digital, valores recomendados por classe, `no-cache` como padrão, autenticação e `public`, recarga normal e forçada, colapso de requisições, armadilhas.
 - web.dev, *Prevent unnecessary network requests with the HTTP Cache* — https://web.dev/articles/http-cache — embasa: política por tipo de recurso (versionado, revalidado, privado, não armazenado) e ETag como validador preferido.
 - Cloudflare, *Revalidation* (documentação de cache) — https://developers.cloudflare.com/cache/concepts/revalidation/ — embasa: revalidação assíncrona em cache gerenciado, bloqueio de entrega de obsoleto por `must-revalidate`, `no-cache` e `s-maxage`, comparação fraca de ETag.

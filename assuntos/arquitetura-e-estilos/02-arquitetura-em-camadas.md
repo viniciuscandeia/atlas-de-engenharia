@@ -14,6 +14,7 @@ relacionados: [arquitetura-e-estilos/01-fundamentos-de-estilos-arquiteturais, ar
 **Problema que resolve.** Sem separação, regra de negócio, código de interface e código de acesso a dados se misturam, porque é o caminho mais curto no curto prazo. O efeito é que a lógica de negócio fica difusa, mudanças superficiais na interface alteram regras, mudar uma regra exige rastrear código de tela e de banco, e testar fica difícil. Camadas concentram cada preocupação em um lugar e permitem trabalhar uma camada por vez, trocar implementações (outra interface sobre o mesmo domínio, outro armazenamento) e testar a lógica sem a interface.
 
 **Camada lógica × camada física (tier).**
+
 - **Camada** é uma unidade lógica de organização do código: uma visão estática, ligada por chamadas de procedimento, normalmente reunida em tempo de compilação ou de configuração. Responde "onde fica este código e quem pode depender dele".
 - **Tier** é um nó físico de processamento: uma visão dinâmica de execução. Componentes em tiers diferentes se comunicam pela rede, podem ser implantados e escalados separadamente e falham separadamente.
 - As duas coisas são ortogonais. Todas as camadas podem rodar em um único processo; apresentação e domínio podem rodar em uma máquina e o banco em outra; um sistema multi-tier pode ter cada componente internamente em camadas.
@@ -31,12 +32,14 @@ relacionados: [arquitetura-e-estilos/01-fundamentos-de-estilos-arquiteturais, ar
 Camadas extras (serviço, modelo de apresentação, mapeador) não quebram o estilo desde que as separações centrais sejam mantidas. Um backend dedicado a uma interface específica conta como parte da camada de apresentação, pois serve a uma única opção de apresentação.
 
 **Responsabilidades de cada camada (variante de quatro por responsabilidade).**
+
 - **Apresentação:** receber entrada, validar sintaxe e formato, chamar um caso de uso, formatar a saída. Não decide regra de negócio.
 - **Aplicação (camada de serviço):** define as operações disponíveis para os clientes do sistema, controla transações, autorização de nível de caso de uso e a ordem das chamadas. Deve ser **fina**: coordena e delega, não guarda regra de negócio.
 - **Domínio:** estado do negócio e regras: validações semânticas, cálculos, invariantes. Independe de interface e trata o acesso a dados como funções abstratas de ler e gravar.
 - **Persistência / infraestrutura:** mapeia o domínio para o armazenamento e fala com sistemas externos.
 
 **Camadas fechadas e abertas.**
+
 - **Fechada:** uma requisição precisa passar pela camada imediatamente inferior; não pode saltá-la. Esse é o mecanismo das **camadas de isolamento**: uma mudança dentro de uma camada não se propaga às outras enquanto o contrato entre elas for mantido, e uma camada pode ser substituída (um mecanismo de interface, um armazenamento) se seu contrato for estável.
 - **Aberta:** a camada pode ser pulada. Ganha-se eficiência e evita-se repasse inútil; paga-se com acoplamento: a camada de cima passa a conhecer os detalhes de uma camada mais distante, e trocar a camada de baixo deixa de ser local.
 - Equivalentes na literatura: *camada estrita* (só a imediatamente inferior) e *camada relaxada* (qualquer camada inferior). A relaxada é a prática corrente para atenuar desempenho e flexibilidade, mas gera violações de salto de chamada. Estudos empíricos mostram que a estrita raramente é imposta, com saltos frequentes e chamadas para cima raras.
@@ -54,6 +57,7 @@ Camadas extras (serviço, modelo de apresentação, mapeador) não quebram o est
 **Vazamento de lógica.** Regra de negócio que migra para a apresentação (validação duplicada, decisão em evento de tela, cálculo em formatação) ou para o banco (regra em gatilho ou procedimento armazenado sem espelho no domínio). Resultado: a regra existe em vários lugares, muda em um e não no outro, e o teste da lógica exige a interface ou o banco.
 
 **Quando o estilo continua certo.**
+
 - Sistema pequeno ou simples, restrição de custo ou prazo, requisitos ainda incertos, equipe pequena que entrega ponta a ponta.
 - Primeira versão de um produto cujo domínio ainda não tem fronteiras claras: começar em camadas, manter hierarquias rasas e migrar para organização por domínio quando as fronteiras ficarem claras.
 - Como organização **interna** de cada módulo de um sistema maior organizado por assunto de negócio (ver [monolito modular](./07-monolito-modular.md) e [fatias verticais](./05-fatias-verticais.md)).
@@ -61,6 +65,7 @@ Camadas extras (serviço, modelo de apresentação, mapeador) não quebram o est
 **Quando deixa de bastar.** Sistema grande, vários times mexendo ao mesmo tempo nas mesmas camadas, necessidade de implantar partes em ritmos diferentes, necessidade de escalar ou isolar falhas por assunto, domínio complexo em que o desenho por assunto é central. Os sinais estão em Antipadrões. A saída não é "mais camadas": é mudar o corte do nível superior para assuntos de negócio e manter camadas dentro de cada um; ver [seleção, combinação e evolução de estilos](./21-selecao-combinacao-e-evolucao-de-estilos.md).
 
 **Fora do escopo deste tópico.**
+
 - Inverter a dependência para que a infraestrutura dependa do domínio: ver [arquitetura hexagonal](./03-arquitetura-hexagonal.md) e [arquiteturas clean e onion](./04-arquiteturas-clean-e-onion.md).
 - Padrões para organizar a lógica de domínio no código e desenho tático de domínio: ver [design de código](../design-de-codigo/).
 - Padrões de acesso a dados (repositório, unidade de trabalho): ver [design de código](../design-de-codigo/) e [banco de dados](../banco-de-dados/INDICE.md).
@@ -112,6 +117,7 @@ Camadas extras (serviço, modelo de apresentação, mapeador) não quebram o est
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Listei as camadas, a responsabilidade de cada uma e o que ela proíbe.
 - [ ] Defini a direção das dependências e quais camadas são abertas, com justificativa escrita.
 - [ ] Decidi a implantação (tiers) separadamente das camadas e justifiquei cada fronteira de rede.
@@ -123,6 +129,7 @@ Camadas extras (serviço, modelo de apresentação, mapeador) não quebram o est
 - [ ] Avaliei se o tamanho do sistema e da equipe justifica organizar por assunto em vez de só por camada.
 
 **Ao revisar**
+
 - [ ] Nenhuma camada importa de uma camada acima; não há ciclos entre camadas.
 - [ ] Todo salto de camada está documentado e é limitado a casos sem regra de negócio.
 - [ ] A camada de aplicação só coordena: sem cálculos, sem condições de negócio.
@@ -227,19 +234,23 @@ Sinal de que o corte técnico está no limite: contar, nas últimas N mudanças 
 ## Referências
 
 **Livros**
+
 - Eric Evans, *Domain-Driven Design: Tackling Complexity in the Heart of Software*, seção Layered Architecture (síntese publicada pelo próprio autor em DDD Reference) — https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf — embasa: concentrar a lógica de domínio em uma camada isolada de interface, aplicação e infraestrutura, dependência só para baixo, objetivo de isolamento e possibilidade de padrões como a arquitetura hexagonal.
 - Martin Fowler, *Patterns of Enterprise Application Architecture*, página do livro e catálogo (padrão Service Layer) — https://martinfowler.com/books/eaa.html e https://martinfowler.com/eaaCatalog/serviceLayer.html — embasa: tema da divisão em camadas de aplicações corporativas e o papel da camada de serviço (fronteira da aplicação, operações disponíveis, coordenação e controle de transações). O texto do capítulo 1 (Layering) não foi aberto; a regra sobre camadas é confirmada pelas fontes abertas abaixo.
 - Mark Richards e Neal Ford, *Fundamentals of Software Architecture*, cap. 10 (Layered Architecture Style) (não aberto: citado por conhecimento consolidado) — embasa: topologia técnica em camadas, camadas abertas e fechadas, camadas de isolamento, sumidouro, regra 80/20, classificação de características; confirmado pelos guias abertos https://the-evise.github.io/fundamentals-of-software-architecture/chapter-10-layered-architecture-style.html e https://romerogabriel.github.io/mastering-software-architecture/arch_styles/layered_arch
 - Frank Buschmann et al., *Pattern-Oriented Software Architecture, Volume 1*, padrão Layers (não aberto: citado por conhecimento consolidado) — embasa: construir do nível mais baixo de abstração para o mais alto, camadas estritas e relaxadas; confirmado pela síntese em https://learn.microsoft.com/en-us/previous-versions/msp-n-p/ff650258(v=pandp.10)
 
 **Artigos/papers**
+
 - Alvine B. Belle et al., *Systematically reviewing the layered architectural pattern principles and their use to reconstruct software architectures* — https://arxiv.org/pdf/2112.01644 — embasa: definição do padrão, distinção entre camada (visão estática) e tier (visão dinâmica, física), estrita × relaxada, violações de salto de chamada e de chamada para cima, grafo acíclico, ausência de construto de camada nas linguagens, estudo empírico de que a estrita raramente é imposta.
 
 **Blogs**
+
 - Martin Fowler, *PresentationDomainDataLayering* — https://martinfowler.com/bliki/PresentationDomainDataLayering.html — embasa: três camadas, direção das dependências, lógica no domínio, camadas lógicas e não tiers, não usar apresentação-domínio-dados como módulo de topo em sistemas grandes, times por camada como antipadrão.
 - Martin Fowler, *AnemicDomainModel* — https://martinfowler.com/bliki/AnemicDomainModel.html — embasa: definição de modelo de domínio anêmico, custo sem benefício, camada de serviço fina e domínio com comportamento.
 
 **Sites/guias de referência**
+
 - *Layered Application*, guia de padrões da Microsoft (patterns & practices, arquivado) — https://learn.microsoft.com/en-us/previous-versions/msp-n-p/ff650258(v=pandp.10) — embasa: camadas estritas e relaxadas, dependência só para baixo, comunicação de baixo para cima por eventos e callbacks, fachada de camada, tratamento de erros entre camadas, benefícios e passivos (desempenho, mudanças que percolam).
 - *Layering*, guia de práticas do OpenUP (material do curso TDDC88, Linköping) — https://www.ida.liu.se/~TDDC88/openup/core.tech.common.extend_supp/guidances/guidelines/layering_F169CF07.html — embasa: número de camadas (começar com poucas; acima de dez, escrutínio), critério de agrupar por frequência e causa de mudança, relaxada sem cadeia de repasse.
 - *Chapter 10: Layered Architecture Style* (guia de estudo de *Fundamentals of Software Architecture*) — https://the-evise.github.io/fundamentals-of-software-architecture/chapter-10-layered-architecture-style.html — embasa: partição técnica × domínio, camadas abertas e fechadas, sumidouro, 80/20, fragilidade do isolamento, quando serve e quando aperta, teste de arquitetura como governança.

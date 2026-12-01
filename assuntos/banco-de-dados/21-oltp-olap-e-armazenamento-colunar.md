@@ -33,6 +33,7 @@ relacionados: [banco-de-dados/08-armazenamento-interno-e-motores, banco-de-dados
 O resultado é aumento de latência em cauda para usuários, não só lentidão do relatório.
 
 **Armazenamento por linha × por coluna.**
+
 - Por linha: os valores de todas as colunas de uma linha ficam contíguos. Ler ou gravar uma linha inteira é uma operação de localidade perfeita. É o layout natural do OLTP (ver [armazenamento interno e motores](./08-armazenamento-interno-e-motores.md)).
 - Por coluna: os valores de uma mesma coluna, de muitas linhas, ficam contíguos. Uma consulta que usa 3 colunas de uma tabela de 100 lê aproximadamente 3% dos bytes. Reconstruir uma linha exige juntar valores de várias colunas pela mesma posição ordinal.
 
@@ -44,6 +45,7 @@ O resultado é aumento de latência em cauda para usuários, não só lentidão 
 4. **Poda por metadados:** cada bloco guarda estatísticas (mínimo, máximo, contagem de nulos, às vezes filtros probabilísticos). Um filtro descarta blocos inteiros sem lê-los. Ordenar a tabela por colunas de filtro frequentes (por exemplo, data) torna essa poda muito eficaz. A regra é: a leitura mais rápida é a que não acontece.
 
 **Custos do colunar.**
+
 - Leitura de linha inteira, busca pontual por chave e atualização individual são caras: tocam todas as colunas, e blocos comprimidos não são alterados no lugar.
 - Escrita é eficiente em lotes grandes: cada lote vira um bloco imutável ordenado e comprimido, e uma rotina em segundo plano funde blocos pequenos em maiores. Inserções unitárias frequentes geram muitos blocos pequenos e degradam leitura e metadados.
 - Atualização e remoção são tratadas como anexação de nova versão ou marcação de exclusão, com reconciliação posterior.
@@ -52,11 +54,13 @@ O resultado é aumento de latência em cauda para usuários, não só lentidão 
 **Formatos de arquivo colunares.** O mesmo princípio existe fora de servidores de banco, como arquivos autodescritivos: o arquivo é dividido em grupos de linhas (partição horizontal), cada grupo tem um bloco por coluna (partição vertical), cada bloco é dividido em páginas, que são a unidade de codificação e compressão, e o rodapé guarda esquema e estatísticas. Qualquer motor compatível lê o arquivo. Isso torna o formato um contrato de armazenamento aberto.
 
 **Arquitetura de motores analíticos.**
+
 - **MPP (processamento massivamente paralelo):** a tabela é distribuída (por hash de uma chave, ou replicada se pequena) entre nós; cada nó processa seu pedaço e um nó coordenador combina resultados. O custo central é a movimentação de dados entre nós em junções e agregações com chaves não alinhadas à distribuição.
 - **Separação entre armazenamento e computação:** os dados residem em armazenamento de objetos barato e durável, e clusters de computação elásticos os leem e mantêm cache local. Vantagens: escalar e desligar computação independente do volume, vários clusters isolados sobre o mesmo dado. Custos: latência maior no primeiro acesso, dependência de cache, e custo de transferência e de requisições.
 - **Motor embutido (em processo):** motor colunar vetorizado executado dentro da aplicação, lendo arquivos locais ou remotos. Adequado a volumes que cabem em uma máquina, sem servidor para operar.
 
 **Data warehouse × data lake × lakehouse (nível conceitual).**
+
 - *Data warehouse:* repositório analítico curado, com esquema imposto na escrita (schema-on-write), dados integrados de várias origens, modelado para consulta, com garantias transacionais e desempenho previsível. Custo: carga e modelagem prévias, formatos fechados e menor aptidão para dados não estruturados.
 - *Data lake:* armazenamento barato de arquivos brutos em formatos abertos, esquema aplicado na leitura (schema-on-read). Flexível e barato, mas sem transações, sem imposição de qualidade e com leituras e anexações concorrentes inseguras. Sem governança vira repositório inutilizável.
 - *Lakehouse:* arquivos colunares abertos em armazenamento de objetos, acrescidos de uma camada de metadados transacional (log de versões de arquivos, esquema, estatísticas) que dá atomicidade, isolamento por snapshot, evolução de esquema e viagem no tempo. Um único repositório atende BI, ciência de dados e fluxo contínuo, ao custo de maior complexidade operacional e de desempenho que depende da organização e compactação dos arquivos.
@@ -121,6 +125,7 @@ A alimentação contínua por captura de mudanças é tratada em [CDC](./23-cdc-
 ## Checklist
 
 **Ao planejar**
+
 - [ ] A carga foi classificada (transacional ou analítica) e a forma dos acessos descrita: linhas por consulta, colunas lidas, frequência, concorrência.
 - [ ] Volume atual e projeção de crescimento foram estimados em linhas e bytes por tabela.
 - [ ] A atualidade máxima aceitável (atraso) foi acordada por relatório.
@@ -132,6 +137,7 @@ A alimentação contínua por captura de mudanças é tratada em [CDC](./23-cdc-
 - [ ] Existe plano de reconstrução do dado analítico a partir da origem.
 
 **Ao revisar**
+
 - [ ] Nenhuma consulta de relatório roda contra o primário em produção sem limites.
 - [ ] Consultas analíticas listam colunas explícitas e filtram pela chave de ordenação ou partição.
 - [ ] Cargas no colunar são em lote, sem inserções unitárias frequentes.
@@ -204,18 +210,22 @@ Decisão para este caso: relatório mensal ocasional e volume de poucos milhões
 ## Referências
 
 **Livros**
+
 - Martin Kleppmann, *Designing Data-Intensive Applications*, cap. 3 (Storage and Retrieval: transactional × analytic, armazenamento colunar) — https://dataintensive.net/ — embasa: descrição oficial do livro e enquadramento do tema (conteúdo do capítulo não estava na página; o sumário da editora retornou acesso negado, então os detalhes do capítulo vêm de conhecimento geral e das demais fontes abaixo).
 - Ralph Kimball e Margy Ross, *The Data Warehouse Toolkit*, 3ª ed. — https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/books/data-warehouse-dw-toolkit/ — embasa: página oficial do livro; ligação com o esquema analítico dimensional e com os subsistemas de ETL.
 
 **Artigos/papers**
+
 - Xinyu Zeng et al., *An Empirical Evaluation of Columnar Storage Formats* (VLDB 2023) — https://arxiv.org/abs/2304.05028 — embasa: dicionário como padrão, velocidade de decodificação sobre taxa de compressão, compressão em bloco opcional.
 - Michael Armbrust et al., *Lakehouse: A New Generation of Open Platforms* (CIDR 2021) — https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf — embasa: arquitetura lakehouse (PDF binário; o texto não pôde ser extraído, usado apenas como referência de existência e título; o conteúdo conceitual foi extraído do blog abaixo).
 
 **Blogs**
+
 - Databricks, *What is a Data Lakehouse?* — https://www.databricks.com/blog/2020/01/30/what-is-a-data-lakehouse.html — embasa: limitações de lake e warehouse, camada transacional, formatos abertos.
 - DuckDB, *Why DuckDB* — https://duckdb.org/why_duckdb.html — embasa: motor analítico embutido, colunar-vetorizado, contraste com motores por linha.
 
 **Sites/guias de referência**
+
 - Apache Parquet, *Concepts* — https://parquet.apache.org/docs/concepts/ — embasa: hierarquia grupo de linhas, bloco de coluna e página como unidade de codificação e compressão.
 - ClickHouse, *Why is ClickHouse so fast?* — https://clickhouse.com/docs/en/concepts/why-clickhouse-is-so-fast — embasa: poda de dados, inserção em lote com fusão em segundo plano, execução vetorizada e paralela, compressão.
 - ClickHouse, *What is a columnar database?* — https://clickhouse.com/docs/faq/general/columnar-database — embasa: leitura apenas das colunas necessárias e custo de operações por linha.

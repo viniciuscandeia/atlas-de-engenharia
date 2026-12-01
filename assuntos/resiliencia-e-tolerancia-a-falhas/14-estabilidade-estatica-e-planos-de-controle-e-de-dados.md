@@ -20,6 +20,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/03-falhas-em-cascata-sobrecarga
 **Estabilidade estática.** Propriedade de um sistema que continua operando corretamente diante da falha de uma dependência **usando o estado que já possui**, sem precisar reagir (criar infraestrutura, mudar roteamento, consultar o plano de controle). Pode parar de receber atualizações durante a falha, mas o comportamento existente permanece. A ideia é preparar-se para a falha antes dela acontecer, não recuperar depois.
 
 Duas consequências concretas:
+
 - **Último estado conhecido.** Cada nó do plano de dados mantém localmente a configuração, as rotas e os dados de decisão de que precisa. Se o plano de controle some, o nó segue com a última versão válida.
 - **Capacidade pré-provisionada.** Para tolerar a perda de um domínio de falha (zona, célula, região), os domínios restantes já rodam com folga suficiente para absorver a carga. Não se conta com lançar capacidade nova durante a crise, pois isso depende do plano de controle e de recursos disponíveis exatamente quando todos os clientes disputam o mesmo estoque.
 
@@ -82,6 +83,7 @@ Duas consequências concretas:
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Os planos de controle e de dados estão identificados e têm metas de disponibilidade distintas e escritas.
 - [ ] Para cada requisição de dados: lista de dependências, marcando as que são de plano de controle.
 - [ ] Para cada dependência de plano de controle no caminho de dados: removida, ou substituída por estado local com validade definida.
@@ -96,6 +98,7 @@ Duas consequências concretas:
 - [ ] Automação de recuperação com escopo, limite de taxa, tratamento de entrada vazia e ponto de parada humano definidos.
 
 **Ao revisar**
+
 - [ ] Derrubar o plano de controle em teste: o plano de dados continua servindo sem erro e sem aumento de latência?
 - [ ] Derrubar um domínio de falha em teste: o tráfego redireciona sem criação de recursos e sem exceder 100% da capacidade testada dos demais?
 - [ ] Existe algum `if (falha) { modo diferente }` no caminho de dados? Cada um foi eliminado ou testado regularmente?
@@ -197,17 +200,21 @@ funcao reiniciar_nos(lista, max_por_janela, janela):
 ## Referências
 
 **Livros**
+
 - Betsy Beyer et al. (org.), *Site Reliability Engineering*, cap. 7 "The Evolution of Automation at Google" (e cap. 1 "Introduction") — https://sre.google/sre-book/automation-at-google/ e https://sre.google/sre-book/introduction/ — embasa: riscos da automação (limite de escopo, limites de taxa, idempotência, humano no circuito, perda de habilidade manual), e a observação de que a maior parte das interrupções vem de mudanças em sistema ativo.
 - Heather Adkins et al., *Building Secure and Reliable Systems*, cap. 9 "Design for Recovery" — https://google.github.io/building-secure-and-reliable-systems/raw/ch09.html — embasa: dependências circulares e partida a frio, dependências ocultas de recuperação (relógio, identidade), uso do melhor estado conhecido na falha, mecanismo separado de política (limites de taxa), reconstrução do zero.
 
 **Artigos/papers**
+
 - Nathan Bronson, Abutalib Aghayev, Aleksey Charapko, Timothy Zhu, *Metastable Failures in Distributed Systems*, HotOS 2021 — https://sigops.org/s/conferences/hotos/2021/papers/hotos21-s11-bronson.pdf — embasa: definição de falha metaestável (gatilho vs efeito sustentador, amplificação de trabalho), caches e retentativas como fontes, priorização e política de sobrecarga.
 - AWS, *Fault Isolation Boundaries* (whitepaper), seção "Control planes and data planes" — https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/control-planes-and-data-planes.html — embasa: definições de plano de controle e de dados, assimetria de complexidade e disponibilidade.
 
 **Blogs**
+
 - Becky Weiss, Mike Furr, *Static stability using Availability Zones*, Amazon Builders' Library — https://builder.aws.com/content/3K9SiqiJ369TGkkGzqPM95BuYWI/static-stability-using-availability-zones — embasa: definição de estabilidade estática, pré-provisionamento (cerca de 50% de excesso com 3 zonas), evitar plano de controle na recuperação, projeto zonal vs regional e custos.
 - Colm MacCárthaigh, *Reliability, constant work, and a good cup of coffee*, Amazon Builders' Library — https://builder.aws.com/content/3F05oqNtNUWxHJ5r6L6I2HrH4rI/reliability-constant-work-and-a-good-cup-of-coffee — embasa: padrão de trabalho constante, ausência de modos, estruturas de tamanho máximo fixo, autocorreção, desperdício como compromisso.
 - *Avoiding overload in distributed systems by putting the smaller service in control*, Amazon Builders' Library — https://builder.aws.com/content/3EukISjbJAGNdrxjKaN6RG0wlHG/avoiding-overload-in-distributed-systems-by-putting-the-smaller-service-in-control — embasa: razão de escala, quem inicia as chamadas, pull/push/intermediário, load shedding no controle e jitter no plano de dados.
 
 **Sites/guias de referência**
+
 - AWS Well-Architected Framework, Reliability Pillar, REL11-BP05 "Use static stability to prevent bimodal behavior" — https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_withstand_component_failures_static_stability.html — embasa: definição de comportamento bimodal, antipadrões (provisionar durante a falha, estabilidade só para computação), custo vs benefício, exemplo de atualização de configuração em cadência fixa com uso do último valor em cache.

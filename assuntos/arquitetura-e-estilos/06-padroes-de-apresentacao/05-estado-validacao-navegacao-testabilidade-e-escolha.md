@@ -10,11 +10,13 @@ relacionados: [arquitetura-e-estilos/06-padroes-de-apresentacao/01-apresentacao-
 ## Conceitos
 
 **Tipos de lógica que uma tela mistura.**
+
 - *Lógica de negócio*: implementa requisitos sobre os dados (marcar favorito, calcular total, aplicar desconto). Vive no domínio, nunca na camada de apresentação.
 - *Lógica de apresentação* (de comportamento de interface): como exibir mudanças de estado (que texto mostrar, quando habilitar um botão, quando exibir "vazio"). Vive no intermediário (apresentador, modelo de visão ou detentor de estado).
 - *Lógica de interface gráfica pura* (que depende do kit de widgets): obter recursos de plataforma, abrir diálogo nativo, animar. Vive na visão ou em objeto auxiliar acoplado ao ciclo de vida da visão. Um detentor de estado simples, que acompanha o ciclo de vida da interface, pode abrigar lógica dependente de plataforma; o intermediário de vida longa não deve.
 
 **Estado de tela.** Tudo o que a tela precisa para renderizar: dados a exibir, indicadores (carregando, enviando), erros e mensagens, seleção, modo, campos de formulário em edição. Dois tempos de vida:
+
 - *Estado efêmero de interface* (posição de rolagem, foco, animação em curso): pertence à visão.
 - *Estado de tela* (o que o usuário vê como resultado de dados e interações): pertence ao intermediário, e deve sobreviver à recriação da visão (mudança de orientação, tema, idioma, retorno de segundo plano) quando a plataforma recria telas.
 - *Estado durável* (dados do usuário que persistem): pertence ao domínio e à persistência, não à tela.
@@ -34,6 +36,7 @@ relacionados: [arquitetura-e-estilos/06-padroes-de-apresentacao/01-apresentacao-
 **Estado de formulário.** Cinco coisas que costumam ser esquecidas: valor atual de cada campo (rascunho), valor original (para saber se mudou), erros por campo, flags de interação (tocado, enviando) e condição de envio derivada. Tudo isso é estado de tela, não do domínio. O rascunho só atinge o modelo no envio bem-sucedido.
 
 **Navegação.** Dois sub-problemas: *decidir para onde ir* (regra: após salvar vai à lista; sem permissão vai ao login) e *executar a transição* (mecanismo de plataforma). Decidir é lógica de apresentação e deve ser testável; executar é da visão. Formas:
+
 - *Intenção emitida*: o intermediário diz "ir para detalhe do item 7" por uma interface ou por um valor; a visão traduz em transição.
 - *Estado*: um campo de estado "destino pendente" consumido e limpo pela visão.
 - *Coordenador ou controlador de aplicação*: objeto que conhece o grafo de telas e as regras de fluxo; as telas só pedem "concluí" ou "cancelei". Indicado quando o fluxo é condicional ou em etapas; quando a mesma lógica de "qual vem depois" se repetiria em muitas telas ([01](./01-apresentacao-separada-e-mvc.md)).
@@ -53,6 +56,7 @@ relacionados: [arquitetura-e-estilos/06-padroes-de-apresentacao/01-apresentacao-
 > Nota (posição minoritária): a vantagem de testabilidade de uma variação sobre outra (visão passiva versus modelo de apresentação versus controlador supervisor) é descrita nas fontes como "julgamento"; a diferença real depende de quanto mapeamento ficaria na visão e de o time testar a ligação por teste de interface. Para a maioria dos casos, as três dão cobertura equivalente da lógica que importa.
 
 **Critérios de escolha.**
+
 - *Mecanismo de ligação de dados confiável e declarativo*: modelo de visão ou controlador supervisor.
 - *Sem ligação ou com ligação frágil*: visão passiva.
 - *Interface por página gerada no servidor*: MVC web.
@@ -94,6 +98,7 @@ Padrões não são excludentes: é comum um modelo de visão cujo estado é um v
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Escolhi o padrão pela plataforma, pelo mecanismo de ligação e pela complexidade de estado.
 - [ ] Listei o estado de tela, o efêmero e o durável, e atribuí cada um ao seu dono.
 - [ ] Defini onde cada nível de validação roda e como o erro é descrito.
@@ -101,6 +106,7 @@ Padrões não são excludentes: é comum um modelo de visão cujo estado é um v
 - [ ] Defini como efeitos de uma vez sobrevivem à recriação da tela.
 
 **Ao revisar**
+
 - [ ] Toda regra de negócio está no domínio; a de apresentação no intermediário; a de interface pura na visão.
 - [ ] Invariantes validadas também no domínio.
 - [ ] Rascunho do formulário só chega ao domínio no envio.
@@ -162,17 +168,21 @@ teste "envio ok decide navegação":
 ## Referências
 
 **Livros**
+
 - Martin Fowler et al., *Patterns of Enterprise Application Architecture*, cap. 14 — https://martinfowler.com/books/eaa.html — embasa: controlador de aplicação para navegação e fluxo, controlador de entrada no MVC web (não aberto: citado por conhecimento consolidado; confirmado pelas páginas de catálogo abertas abaixo).
 
 **Artigos/papers**
+
 - Josh Smith, *Patterns: WPF Apps With The Model-View-ViewModel Design Pattern*, MSDN Magazine, fev. 2009 — https://learn.microsoft.com/en-us/archive/msdn-magazine/2009/february/patterns-wpf-apps-with-the-model-view-viewmodel-design-pattern — embasa: validação no modelo de visão com delegação ao modelo e regras próprias de tela, comando de salvar com condição de habilitação, navegação por espaços de trabalho no modelo de visão principal, teste sem objetos de interface.
 
 **Blogs**
+
 - Martin Fowler, *GUI Architectures* — https://martinfowler.com/eaaDev/uiArchs.html — embasa: quadro de quem trata entrada, quem tem lógica de interface e quem atualiza a visão; comparação de testabilidade e risco residual de cada variante de visão humilde.
 - Martin Fowler, *Humble Object* — https://martinfowler.com/bliki/HumbleObject.html — embasa: critério de testabilidade (minimizar o código sem teste).
 - Martin Fowler, *Passive View* e *Supervising Controller* — https://martinfowler.com/eaaDev/PassiveScreen.html e https://martinfowler.com/eaaDev/SupervisingPresenter.html — embasa: julgamento sobre testabilidade e dependência de suporte de ligação de dados.
 
 **Sites/guias de referência**
+
 - Guia da camada de interface da plataforma móvel Android — https://developer.android.com/topic/architecture/ui-layer — embasa: tipos de lógica (negócio versus de interface), lógica de interface dependente de plataforma em detentor de estado de vida curta, navegação como evento consumido por componente próprio, mensagens de erro como estado.
 - Martin Fowler, catálogo PEAA: *Application Controller* — https://martinfowler.com/eaaCatalog/applicationController.html — embasa: ponto central de navegação e fluxo de telas, para evitar lógica repetida em controladores.
 - Martin Fowler, catálogo PEAA: *Front Controller* — https://martinfowler.com/eaaCatalog/frontController.html — embasa: ponto único de entrada no MVC web.

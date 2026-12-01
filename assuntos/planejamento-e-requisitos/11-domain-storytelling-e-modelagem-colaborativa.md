@@ -30,6 +30,7 @@ Este tópico cobre as técnicas de oficina que complementam o event storming ([.
 Técnica de duas partes: uma **notação pictográfica** e um **formato de oficina**. Funcionam melhor juntos. Especialistas contam como trabalham; um moderador desenha a história enquanto ela é contada, e todos veem e corrigem o desenho na hora.
 
 Elementos da notação:
+
 - **Ator:** pessoa, grupo de pessoas ou sistema de software que age. Aparece uma só vez por história. Sistemas só viram atores quando têm papel ativo no processo.
 - **Objeto de trabalho:** documento, coisa física, objeto digital ou informação sobre eles. O mesmo objeto pode mudar de ícone ao mudar de meio (impresso, enviado por mensagem eletrônica).
 - **Atividade:** seta rotulada com **verbo do vocabulário do domínio**. Atores e objetos são substantivos.
@@ -41,6 +42,7 @@ Elementos da notação:
 Uma **história é um cenário concreto**, do início ao fim, sem ramificação nem "se". Começa pelo caminho feliz do caso mais comum (os "80%"). Alternativas importantes viram histórias separadas; variações menores viram anotação. Duas ou três histórias costumam bastar por assunto.
 
 Os três eixos de escopo, que devem ser declarados antes de começar:
+
 - **Granularidade:** visão grossa (a empresa inteira como um ator) a visão fina (um passo vira sub-história; sistemas, telas e serviços aparecem como atores).
 - **Momento:** **as-is** (como é hoje; serve para entender e achar problemas) ou **to-be** (como poderia ser; serve para projetar o efeito do software novo).
 - **Pureza:** **pura** (sem software, só o trabalho) ou **digitalizada** (inclui o software).
@@ -54,6 +56,7 @@ Alimenta: linguagem ubíqua ([./06-linguagem-ubiqua.md](./06-linguagem-ubiqua.md
 ### Event modeling
 
 Método de projeto de sistemas de informação como **linha do tempo de eventos que mudam estado**. Detalha comportamento e já gera unidades de trabalho. Blocos:
+
 - **Gatilho:** o que inicia um caso de uso (pessoa via tela, sistema externo via interface pública, processo automático).
 - **Comando:** intenção de mudar o estado, com parâmetros.
 - **Evento:** fato de negócio persistido, na ordem do tempo, com nome do negócio e dados realistas. É a peça central.
@@ -76,6 +79,7 @@ Notação leve para mostrar o fluxo de **mensagens** (comandos, eventos, consult
 ### Impact mapping
 
 Técnica leve de planejamento que liga **comportamento de pessoas** a objetivo de negócio e a entregáveis. Estrutura (mapa mental ou lista hierárquica):
+
 1. **Por quê (objetivo):** o resultado de negócio que define sucesso, não só utilidade.
 2. **Quem (atores):** personas e categorias que podem produzir ou impedir o resultado.
 3. **Como (impactos):** mudanças de comportamento desses atores que fariam grande diferença.
@@ -163,6 +167,7 @@ Técnica sozinha não basta. A modelagem colaborativa falha por hierarquia, vié
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Pergunta da oficina escrita em uma frase (por quê, onde competir, quem faz o quê, que fatos, comportamento e fatias, interação entre contextos).
 - [ ] Técnica escolhida a partir da pergunta, do público e da maturidade do domínio.
 - [ ] Especialistas que executam o trabalho convidados, de todas as áreas envolvidas.
@@ -174,6 +179,7 @@ Técnica sozinha não basta. A modelagem colaborativa falha por hierarquia, vié
 - [ ] Passos do roteiro de oito passos relevantes identificados, sem obrigação de percorrer todos.
 
 **Ao revisar**
+
 - [ ] Cada história domain storytelling é um cenário concreto, sem ramificação, com número em cada atividade.
 - [ ] Atividades usam verbos do domínio; atores únicos por história; cada atividade com seu objeto de trabalho.
 - [ ] Variações pequenas viraram anotação, alternativas relevantes viraram história própria.
@@ -282,20 +288,24 @@ Objetivo: reduzir a zero as reservas perdidas por falta de resposta em 2 trimest
 ## Referências
 
 **Livros**
+
 - Stefan Hofer, Henning Schwentner, *Domain Storytelling: A Collaborative, Visual, and Agile Way to Build Domain-Driven Software*, caps. 9 a 12 (linguagem, fronteiras de subdomínio, requisitos com story mapping, modelo de objetos) (não aberto: citado por conhecimento consolidado; confirmado pelas páginas abertas do site do método) — https://domainstorytelling.org/book — embasa: autoria, escopo do livro, como histórias viram requisitos, fronteiras e modelo.
 - Gojko Adzic, *Impact Mapping: Making a Big Impact with Software Products and Projects* (não aberto: citado por conhecimento consolidado; confirmado pelo site do método) — https://gojko.net/books/impact-mapping — embasa: origem da técnica, público e uso em planejamento iterativo.
 - Evelyn van Kelle, Gien Verschatse, Kenny Baas-Schwegler, *Collaborative Software Design: How to facilitate domain modeling decisions*, caps. 2, 6, 7 e 12 (texto não aberto: citado por conhecimento consolidado; confirmado pela página da editora e por outras fontes abertas) — https://www.manning.com/books/collaborative-software-design — embasa: técnicas cobertas, facilitação, poder, viés cognitivo, documentação pós-oficina.
 
 **Artigos/papers**
+
 - Adam Dymitruk e colaboradores, *What is Event Modeling?* — https://eventmodeling.org/posts/what-is-event-modeling/ — embasa: blocos, sete passos, completude, dado-quando-então.
 - *Event Modeling Cheatsheet* — https://eventmodeling.org/posts/event-modeling-cheatsheet/ — embasa: os quatro blocos e os quatro padrões, fatias.
 - Impact mapping: *Most impact mapping* (InfoQ) — https://www.infoq.com/articles/most-impact-mapping — embasa: uso do impact mapping para limitar escopo, premissas visíveis, mapa inicial como hipótese.
 
 **Blogs**
+
 - Entrevista com Stefan Hofer (Tech Lead Journal, episódio 75) — https://techleadjournal.dev/episodes/75/ — embasa: história como cenário concreto, as-is e to-be, granularidade, comparação com event storming, dicas de oficina e de oficina remota, pontos de falha, de histórias a modelo.
 - Thoughtworks Technology Radar, *Domain storytelling* — https://thoughtworks.com/radar/techniques/domain-storytelling — embasa: domain storytelling como alternativa ou complemento ao event storming.
 
 **Sites/guias de referência**
+
 - Domain Storytelling (site do método) — https://domainstorytelling.org/ — embasa: propósito, recursos e ferramenta aberta de apoio.
 - Domain Storytelling, guia rápido — https://domainstorytelling.org/quick-start-guide — embasa: notação, regras de frase, eixos de escopo, papéis e passos da oficina.
 - Domain Storytelling para requisitos — https://domainstorytelling.org/requirements — embasa: de histórias a requisitos e backlog.

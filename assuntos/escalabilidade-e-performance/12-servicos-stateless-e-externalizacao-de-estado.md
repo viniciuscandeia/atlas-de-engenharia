@@ -14,6 +14,7 @@ relacionados: [escalabilidade-e-performance/11-escala-vertical-e-horizontal, esc
 Stateless não significa "sem estado no sistema". O estado do sistema continua existindo, mas é deslocado para fronteiras onde é tratado de forma deliberada: o cliente, um armazenamento durável compartilhado, ou um componente stateful dedicado. A camada de aplicação vira computação pura sobre dados trazidos de fora. O estado "sai" do meio, onde dificulta escala, e fica nas bordas, onde há ferramentas específicas para replicar, particionar e recuperar.
 
 **Por que a técnica existe.** Escala horizontal (ver [escala vertical e horizontal](./11-escala-vertical-e-horizontal.md)) só funciona se acrescentar uma instância aumentar a capacidade de forma proporcional. Estado local quebra isso por três vias:
+
 1. **Roteamento forçado:** se a requisição N+1 precisa da instância que viu a requisição N, o balanceador perde liberdade e a carga fica desigual.
 2. **Perda na falha:** se a instância morre, o estado morre junto; a falha de um nó vira falha visível ao usuário.
 3. **Imobilidade operacional:** não se pode escalar para dentro, implantar com substituição contínua ou mover instâncias sem destruir estado de alguém.
@@ -71,6 +72,7 @@ Posição dominante: token autocontido de **vida curta** para autorização roti
 Afinidade roteia as requisições de um mesmo cliente à mesma instância, por hash de endereço de origem ou por marcador aplicativo (cookie). Resolve o sintoma (estado local passa a ser achado) sem tratar a causa.
 
 Efeitos negativos:
+
 - **Carga desigual:** usuários pesados concentram-se numa instância; a distribuição deixa de ser controlada pelo balanceador.
 - **Escala para fora ineficaz:** instâncias novas recebem pouco ou nenhum tráfego, porque os clientes existentes continuam presos às antigas; o autoscaling "reage" sem aliviar o gargalo.
 - **Falha sem failover transparente:** quando a instância some, todas as sessões presas nela somem; o cliente cai em outra instância e perde o estado.
@@ -86,6 +88,7 @@ Quando é aceitável: como **otimização** (aumentar taxa de acerto de cache lo
 Distinção central: **estado local descartável** pode ser perdido, estar ausente ou desatualizado sem mudar a resposta correta, só a velocidade. **Estado local que causa incorreção** é aquele sem o qual a resposta é errada. Teste: apague o estado local de uma instância a qualquer momento; o resultado das próximas requisições muda além da latência? Se sim, é estado de verdade, não otimização.
 
 Condições para um cache local ser descartável:
+
 1. Tem **fonte de verdade externa** de onde pode ser recarregado.
 2. A **obsolescência é tolerada** e delimitada (expiração curta, versão, invalidação por evento), e a divergência entre instâncias é aceitável pelo requisito de negócio.
 3. Sua **ausência na partida** não impede o serviço de ficar pronto nem sobrecarrega a fonte (aquecimento controlado, proteção contra avalanche; ver [stampede e modos de falha de cache](./18-stampede-e-modos-de-falha-de-cache.md)).
@@ -96,6 +99,7 @@ Fundamentos de cache em [camadas de cache](./15-fundamentos-e-camadas-de-cache.m
 ### Arquivos, uploads e temporários
 
 Memória e disco locais podem servir de espaço de trabalho **dentro de uma única requisição ou tarefa** (baixar, processar, gravar resultado em armazenamento externo e descartar). Não podem ser lugar onde algo "fica para depois". Regras práticas:
+
 - Dado definitivo vai para **armazenamento de objetos** (ou sistema de arquivos compartilhado) acessível a todas as instâncias.
 - Upload grande: o cliente envia **direto ao armazenamento** com credencial temporária e restrita emitida pelo serviço; o serviço só recebe a notificação ou verifica o objeto depois. Isso tira bytes volumosos do caminho da aplicação.
 - Upload em partes retomável: o **estado do upload** (partes recebidas, identificador, expiração) mora no armazenamento compartilhado, não na instância que recebeu a primeira parte.
@@ -112,6 +116,7 @@ Memória e disco locais podem servir de espaço de trabalho **dentro de uma úni
 ### Conexões de longa duração
 
 Uma conexão persistente (bidirecional, stream, assinatura) é, por definição, ligada ao processo que a mantém. Não dá para torná-la "stateless", mas dá para separar três coisas:
+
 1. **Estado de conexão** (o soquete, o buffer, a lista de assinaturas ativas): inevitavelmente local, tratado como **descartável e reconstruível**. O cliente reconecta e reassina.
 2. **Estado de sessão/aplicação** (quem é o usuário, o que já recebeu, mensagens pendentes): **externo**, para que reconectar em outra instância retome do ponto certo.
 3. **Distribuição de mensagens entre instâncias:** quando o destinatário está conectado em outra instância, uma **malha de publicação/assinatura** (barramento compartilhado) entrega ao nó certo. Esse barramento entrega, em geral, no máximo uma vez e sem contrapressão; mensagens que não podem ser perdidas devem ser gravadas em armazenamento durável e entregues na reconexão, com o barramento só acelerando a entrega em tempo real.
@@ -136,6 +141,7 @@ No raciocínio de Helland, o estado de uma entidade é atômico e identificado p
 ### Custos da externalização
 
 Externalizar não é grátis:
+
 - **Latência:** cada leitura de estado externo adiciona um salto de rede ao caminho crítico; entra no [orçamento de latência](./07-orcamento-de-latencia.md).
 - **Novo ponto de falha e de capacidade:** o armazenamento de sessão/estado passa a ser dependência crítica; precisa de replicação, dimensionamento e plano de degradação (por exemplo, o que acontece se estiver indisponível: negar acesso, ou degradar para sessão mínima assinada no cliente).
 - **Consistência:** leituras de réplica podem ver sessão defasada; escritas concorrentes na mesma sessão (duas abas) precisam de política (última escrita vence, versão otimista).
@@ -194,6 +200,7 @@ Externalizar não é grátis:
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Inventariou o estado do serviço: sessão, caches, arquivos, tarefas em andamento, agendamentos, contadores, conexões, identidade da instância.
 - [ ] Para cada item, decidiu: externo durável, externo com expiração, cliente, local descartável, ou "stateful por natureza" isolado.
 - [ ] Decidiu o mecanismo de sessão (cliente, armazenamento compartilhado, banco) e documentou o custo de latência e a capacidade do armazenamento.
@@ -206,6 +213,7 @@ Externalizar não é grátis:
 - [ ] Revisou o impacto no balanceamento e na drenagem em implantações.
 
 **Ao revisar**
+
 - [ ] Nenhuma leitura de arquivo local, mapa global ou variável de processo cuja ausência mude o resultado.
 - [ ] Nenhum temporizador interno que dispare trabalho sem coordenação entre instâncias.
 - [ ] Nenhum limite ou contador local apresentado como global.
@@ -312,17 +320,21 @@ verificar: nenhum passo falhou; resposta idêntica; nenhuma tarefa perdida; nenh
 ## Referências
 
 **Livros**
+
 - Brendan Burns, *Designing Distributed Systems*, cap. 5 "Replicated Load-Balanced Services" (serviços stateless, probes de prontidão, serviços com rastreamento de sessão, consistência de hash, camada de cache e quebra de afinidade por IP) — https://azure.microsoft.com/mediahandler/files/resourcefiles/designing-distributed-systems/Designing_Distributed_Systems.pdf — embasa: definição de serviço stateless, réplicas para redundância e escala, afinidade por IP × por marcador aplicativo, efeito de caches intermediários sobre a afinidade.
 - Martin L. Abbott e Michael T. Fisher, *Scalability Rules*, cap. 10 "Avoid or Distribute State" (regras 40 a 42: buscar ausência de estado, manter sessão no navegador quando possível, usar cache distribuído para estado) — https://www.infoq.com/articles/scalability-rules-review (resenha aberta, que apenas menciona as estratégias de estado) — embasa: lista de regras do capítulo (não aberto: citado por conhecimento consolidado; capítulo 10, regras 40-42). Confirmado por outras fontes abertas (12factor.net, Burns, Fielding).
 
 **Artigos/papers**
+
 - Roy T. Fielding, *Architectural Styles and the Design of Network-based Software Architectures*, seção 5.1.3 "Stateless" — https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm — embasa: restrição stateless, propriedades induzidas (visibilidade, confiabilidade, escalabilidade) e custos (sobrecarga por interação, perda de controle do servidor).
 - Pat Helland, *Life beyond Distributed Transactions: an Apostate's Opinion* (CIDR 2007) — https://www.ics.uci.edu/~cs223/papers/cidr07p15.pdf — embasa: entidades com chave, camada de aplicação sem estado que busca a entidade pela chave, mensagens com entrega ao-menos-uma-vez e processamento idempotente.
 
 **Blogs**
+
 - Ably, *When and how to load balance WebSockets at scale* — https://ably.com/topic/when-and-how-to-load-balance-websockets-at-scale — embasa: afinidade frequentemente necessária para conexões persistentes, risco de carga desigual, necessidade de estado de sessão sobreviver à reconexão em outra instância. Fonte de fornecedor; usada só como apoio.
 
 **Sites/guias de referência**
+
 - The Twelve-Factor App, fator VI "Processes" — https://12factor.net/processes — embasa: processos stateless e sem compartilhamento, memória e disco como espaço de trabalho de uma transação, proibição de sessão pegajosa, sessão em armazenamento com expiração, compilação de ativos na construção.
 - AWS Well-Architected Framework, REL05-BP06 "Make systems stateless where possible" — https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_mitigate_interaction_failure_stateless.html — embasa: servidores substituíveis à vontade, dados do usuário desacoplados, sessão em armazenamento externo, benefício para escala horizontal.
 - Heroku Dev Center, *Session Affinity* — https://devcenter.heroku.com/articles/session-affinity — embasa: afinidade como otimização e não como substituto de tratamento correto de estado, afinidade quebra em falha, reinício e escala, dependência de suporte a cookies.

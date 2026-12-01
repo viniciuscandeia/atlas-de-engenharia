@@ -176,6 +176,7 @@ Com o tempo, um cache que "só acelera" vira requisito: o serviço passa a opera
 ## Checklist
 
 **Ao planejar**
+
 - [ ] A razão para sair do cache local está registrada (carga na origem, implantações, divergência, tamanho do conjunto).
 - [ ] Defasagem máxima tolerada por tipo de dado definida; defasagem somada das camadas (local + propagação + remoto) cabe nela.
 - [ ] Topologia escolhida (cliente, fatias no servidor ou proxy) com a origem da lista de nós e o mecanismo de atualização únicos.
@@ -194,6 +195,7 @@ Com o tempo, um cache que "só acelera" vira requisito: o serviço passa a opera
 - [ ] Painel e alarmes definidos para os sinais operacionais.
 
 **Ao revisar**
+
 - [ ] Existe teste de carga com o cache desligado e com um nó frio, e o resultado cabe na capacidade da origem.
 - [ ] O timeout do cache é muito menor que o da requisição e há limite de concorrência separado.
 - [ ] Erros de leitura não gravam valor no cache.
@@ -288,19 +290,23 @@ funcao escrever(chave, valor):
 ## Referências
 
 **Livros**
+
 - Martin Kleppmann, *Designing Data-Intensive Applications*, capítulos 5 (Replication) e 6 (Partitioning) — https://dataintensive.net/ — (não aberto: citado por conhecimento consolidado) — embasa: partição de chaves (hash × intervalo), hot spots e chaves quentes, rebalanceamento com número fixo de partições e roteamento de requisições, replicação assíncrona e janela de perda de escritas; confirmado pelo artigo do Dynamo e pela documentação de cluster abaixo.
 
 **Artigos/papers**
+
 - Rajesh Nishtala et al., *Scaling Memcache at Facebook*, NSDI 2013 — https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf — embasa: cache look-aside, lotes e paralelismo por DAG de dependências, janela de requisições em voo contra incast, protocolo de transporte para leitura × escrita, leases, pools por churn, replicação dentro de pool, pool de transbordo (Gutter), pools regionais, aquecimento de cluster frio com janela de retenção, invalidação em lote, marcador remoto e invalidação ligada à replicação do banco entre regiões, números citados.
 - Juncheng Yang, Yao Yue, K. V. Rashmi, *A Large Scale Analysis of Hundreds of In-memory Cache Clusters at Twitter*, OSDI 2020 — https://files.usenix.org/s3fs-public/cdn/osdi20-yang.pdf — embasa: clusters por serviço (isolamento), predominância de itens pequenos, distribuição de tamanho que muda no tempo, TTL como parâmetro central e jitter de TTL, picos de requisições que nem sempre são chaves quentes, risco de miss ratio muito baixo, FIFO vs. LRU.
 - Giuseppe DeCandia et al., *Dynamo: Amazon's Highly Available Key-value Store*, SOSP 2007 — https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf — embasa: nós virtuais (carga de nó que sai dispersa entre os restantes; nó que entra recebe de todos; capacidade heterogênea), lista de preferência com mais de N nós, roteamento por biblioteca ciente da partição × balanceador genérico.
 - Brad Fitzpatrick, *Distributed Caching with Memcached*, Linux Journal, 2004 — https://www.linuxjournal.com/article/7451 — embasa: servidores independentes sem comunicação entre si, escolha do nó no cliente, falha de nó como miss, roteamento ao redor de nó morto pode servir dado velho, cache como dado descartável.
 
 **Blogs**
+
 - AWS Builders' Library, *Caching challenges and strategies* — https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies — embasa: local × externo, inconsistência entre cópias locais, partida a frio em implantações, comportamento modal do cache como dependência, queda para a origem e proteção (coalescência, limite de taxa, TTL suave e duro, cache negativo), teste com cache desligado, métricas e hash consistente para escalar sem invalidação em massa.
 - Netflix Technology Blog / InfoQ, *Netflix EVCache Cross-Region Replication* — https://infoq.com/articles/netflix-global-cache — embasa: replicação entre regiões por eventos assíncronos de chave, TTL e instante (sem o valor), filtragem de eventos de baixo valor, retentativas de mutações falhas, compressão em lote, consistência eventual.
 
 **Sites/guias de referência**
+
 - Documentação do Redis, *Scale with Redis Cluster* — https://redis.io/docs/latest/operate/oss_and_stack/management/scaling/ — embasa: espaço dividido em fatias fixas, replicação assíncrona e perda de escritas confirmadas, janela de perda em partição, operações de várias chaves só com co-localização por marcador no nome.
 - Documentação do Redis, *Redis cluster specification* — https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/ — embasa: 16384 fatias, tempo limite de nó para detecção de falha e promoção (segundos), minoria recusa escritas após a janela, redirecionamentos durante migração online, leitura em réplicas.
 - Documentação do Hazelcast, *Near Cache* — https://docs.hazelcast.com/hazelcast/5.4/cluster-performance/near-cache — embasa: cache próximo para dados de leitura predominante e tamanho pequeno a médio, consistência eventual, invalidação assíncrona que pode se perder com detecção e reconciliação, invalidação em lote, TTL e evicção configurados na camada local, leitura do próprio escrito por política de atualização local, pré-carga de chaves após reinício.

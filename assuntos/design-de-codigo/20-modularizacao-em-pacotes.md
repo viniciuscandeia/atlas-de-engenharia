@@ -112,6 +112,7 @@ Em todas, o que decide a qualidade é o encapsulamento real (visibilidade), não
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Listei as decisões prováveis de mudar e atribuí cada uma a um pacote que a esconde.
 - [ ] O topo da estrutura comunica o propósito do sistema (capacidades ou casos de uso), não só o framework ou as camadas.
 - [ ] Defini para cada pacote: propósito em uma frase, API pública, dependências permitidas.
@@ -123,6 +124,7 @@ Em todas, o que decide a qualidade é o encapsulamento real (visibilidade), não
 - [ ] Não criei pacote "utilitários" sem dono; todo código compartilhado tem pacote nomeado e coeso.
 
 **Ao revisar**
+
 - [ ] Nenhum ciclo entre pacotes foi introduzido (a ferramenta de análise passou).
 - [ ] Nenhum tipo novo é público sem consumidor externo real.
 - [ ] A mudança tocou um só pacote, ou os pacotes tocados são os que deveriam mudar juntos; se não, reavalie o CCP.
@@ -232,20 +234,24 @@ Contornar para o repositorio nao compila.
 ## Referências
 
 **Livros**
+
 - Robert C. Martin, *Clean Architecture: A Craftsman's Guide to Software Structure and Design*, caps. 13 (Component Cohesion) e 14 (Component Coupling) — https://www.oreilly.com/library/view/clean-architecture-a/9780134494272/ch13.xhtml — (não aberto: citado por conhecimento consolidado; o acesso retornou 403) — embasa: REP, CCP, CRP, ADP, SDP, SAP, métricas; confirmado por Martin, "Granularity" e "Stability" (abertos abaixo).
 - John Lakos, *Large-Scale C++ Software Design* (caps. 3 a 7: componentes, hierarquia física, levelização, pacotes) — https://www.informit.com/title/0201633620 — aberto: página da editora com descrição e sumário; o texto dos capítulos não foi aberto — embasa: dependências físicas acíclicas, níveis, técnicas de levelização (escalonamento, rebaixamento, ponteiros opacos, callbacks, classes gerenciadoras), custo de compilação e teste em isolamento.
 - Kirk Knoernschild, *Java Application Architecture: Modularity Patterns with Examples Using OSGi*, partes I e II — (não aberto: citado por conhecimento consolidado; as páginas da editora retornaram 403) — embasa: padrões de relacionamentos acíclicos, reúso de módulo, coesão e módulos de build por fronteira de pacote; a regra concorda com Martin (aberto) e Lakos (sumário aberto).
 - Simon Brown, "The Missing Chapter", em Robert C. Martin, *Clean Architecture*, cap. 34 — (não aberto como texto de editora; os pontos sobre pacote por camada, funcionalidade, hexagonal e componente foram confirmados no post do próprio autor listado em Blogs) — embasa: visibilidade como mecanismo real de encapsulamento.
 
 **Artigos/papers**
+
 - Robert C. Martin, "Granularity", C++ Report, 1996 — https://staff.cs.utu.fi/~jounsmed/doos_06/material/Granularity.pdf — embasa: REP, CRP, CCP, ADP, efeito dos ciclos, quebra por inversão ou novo pacote, estrutura de pacotes não projetada de cima para baixo.
 - Robert C. Martin, "Stability", C++ Report, 1997 — https://staff.cs.utu.fi/~jounsmed/doos_06/material/Stability.pdf — embasa: SDP, SAP, Ca, Ce, I, A, sequência principal, zonas de exclusão, distância, ressalva contra dogma das métricas.
 - D. L. Parnas, "On the Criteria To Be Used in Decomposing Systems into Modules", Communications of the ACM, 1972 — https://cse.sc.edu/~mgv/csce330f24/ParnasCriteria.pdf — embasa: decomposição por decisão a esconder, não por fluxograma.
 
 **Blogs**
+
 - Martin Fowler, "PresentationDomainDataLayering" — https://martinfowler.com/bliki/PresentationDomainDataLayering.html — embasa: camadas no topo só em sistemas pequenos; módulos orientados ao domínio, internamente em camadas, quando crescem.
 - Simon Brown, "Layers, hexagons, features and components" — https://www.goodreads.com/author_blog_posts/14401770-layers-hexagons-features-and-components — embasa: pacote por componente, interface pública única, visibilidade restrita, compilador como imposição.
 - Robert C. Martin, "Screaming Architecture" — https://blog.cleancoder.com/uncle-bob/2011/09/30/Screaming-Architecture.html — embasa: estrutura de topo que revela o propósito do sistema, framework como detalhe.
 
 **Sites/guias de referência**
+
 - (nenhum aberto)

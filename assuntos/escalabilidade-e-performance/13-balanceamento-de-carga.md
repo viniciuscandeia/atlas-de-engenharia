@@ -145,6 +145,7 @@ Regra de ouro: **conexão longa e multiplexada** (muitas requisições sobre uma
 ## Checklist
 
 **Ao planejar**
+
 - [ ] A camada (L4/L7) foi escolhida pela necessidade de roteamento por conteúdo, retry e métricas, e pela vida das conexões?
 - [ ] As conexões longas/multiplexadas têm estratégia (balanceamento por requisição ou renovação periódica)?
 - [ ] O algoritmo foi escolhido pela homogeneidade de custo e de capacidade, e há justificativa para não usar escolha entre duas?
@@ -156,6 +157,7 @@ Regra de ouro: **conexão longa e multiplexada** (muitas requisições sobre uma
 - [ ] O próprio balanceador tem redundância, folga N-1 e plano de mudança gradual?
 
 **Ao revisar**
+
 - [ ] Razão entre utilização máxima e média por instância está monitorada?
 - [ ] Erros são contados na decisão (sem sumidouro)?
 - [ ] Deploys não produzem picos de erro nem de latência?
@@ -240,18 +242,22 @@ Observação: com vários balanceadores independentes, cada um mantém `ativas` 
 ## Referências
 
 **Livros**
+
 - Betsy Beyer et al., *Site Reliability Engineering*, capítulo "Load Balancing in the Datacenter" — https://sre.google/sre-book/load-balancing-datacenter/ — embasa: subconjuntos determinísticos e aleatórios, estado lame duck e drenagem, limites do rodízio e do menos carregado, pesos dinâmicos por utilização reportada, sumidouro por falha rápida.
 - Betsy Beyer et al., *Site Reliability Engineering*, capítulo "Load Balancing at the Frontend" — https://sre.google/sre-book/load-balancing-frontend/ — embasa: limites da resolução de nomes, endereço virtual, balanceador de rede, hash consistente com rastreio de conexão, encapsulamento e MTU, endereço compartilhado.
 - Michael T. Nygard, *Release It!* (2ª ed.); Brendan Burns, *Designing Distributed Systems* — (não aberto: citado por conhecimento consolidado; capítulos sobre padrões de estabilidade e sobre réplicas e balanceamento) — não são fonte única de nenhuma regra acima.
 
 **Artigos/papers**
+
 - Eisenbud et al., "Maglev: A Fast and Reliable Software Network Load Balancer" (NSDI 2016), página de pesquisa — https://research.google/pubs/maglev-a-fast-and-reliable-software-network-load-balancer/ — embasa: balanceador de rede em software em máquinas comuns, distribuição por roteamento de custo igual, rastreio de conexão e hash consistente (apenas o resumo foi lido).
 - Michael Mitzenmacher, "The Power of Two Choices in Randomized Load Balancing" (2001), https://www.eecs.harvard.edu/~michaelm/postscripts/tpds2001.pdf — (não aberto: o PDF foi baixado mas não pôde ser lido; citado por conhecimento consolidado) — embasa: redução da carga máxima de log n / log log n para log log n com duas escolhas; confirmada pelo blog de Brooker abaixo.
 
 **Blogs**
+
 - Marc Brooker, "Two Random Choices" — https://brooker.co.za/blog/2012/01/17/two-random.html — embasa: informação defasada gera efeito manada, simulação mostrando melhor de duas superior ao melhor-de-todos e ao aleatório em faixa ampla de defasagem.
 
 **Sites/guias de referência**
+
 - Documentação do Envoy, "Load balancing: overview" — https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/overview — embasa: balanceamento distribuído, pesos e prioridades por localidade.
 - Documentação do Envoy, "Supported load balancers" — https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/load_balancers — embasa: rodízio ponderado, menos requisições com escolha entre duas e viés de requisições ativas, hash em anel, tabela de lookup, aleatório.
 - Documentação do Envoy, "Panic threshold" — https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/panic_threshold — embasa: limiar de pânico e opção de falhar rápido.

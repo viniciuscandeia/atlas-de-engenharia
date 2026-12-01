@@ -14,6 +14,7 @@ relacionados: [seguranca-por-design/, apis-e-contratos/, resiliencia-e-toleranci
 **Descompasso objeto-relacional.** O banco armazena conjuntos de tuplas com chaves e junções. A aplicação manipula grafos de objetos em memória. Sincronizar as duas representações é um problema difícil por natureza: as mudanças podem ocorrer nos dois lados, há concorrência e normalmente não se mantém transação aberta enquanto o objeto é manipulado em memória. Um mapeador objeto-relacional (ORM) resolve a maior parte do trabalho repetitivo (cerca de 80–90% segundo a posição dominante), mas a parte restante exige conhecimento do modelo relacional. O mapeador é uma abstração que vaza: ignorar o SQL que ele gera é a origem dos problemas abaixo.
 
 **Carregamento ansioso × preguiçoso.**
+
 - *Ansioso (eager):* a associação vem junto com a entidade principal, mesmo que nunca seja usada. Custo: dados e junções desnecessários.
 - *Preguiçoso (lazy):* a associação só é carregada no primeiro acesso, por proxy, marcador ou objeto fantasma. Custo: cada acesso pode disparar uma consulta, e o acesso fora do contexto/transação que carregou o objeto falha.
 
@@ -24,11 +25,13 @@ relacionados: [seguranca-por-design/, apis-e-contratos/, resiliencia-e-toleranci
 **Pool de conexões.** Abrir uma conexão é caro (rede, autenticação, processo/thread e memória no servidor). O pool mantém um conjunto pequeno de conexões abertas e as empresta às requisições. O banco só executa de fato um número limitado de consultas em paralelo (limitado por núcleos de CPU e I/O); conexões acima disso não geram vazão, geram troca de contexto e contenção. Por isso o pool deve ser pequeno e as threads da aplicação esperam na fila do pool, não dentro do banco.
 
 **Modos de pooling em proxy externo.**
+
 - *Por sessão:* a conexão do servidor fica com o cliente enquanto ele estiver conectado. Compatível com tudo, mas multiplexa pouco.
 - *Por transação:* a conexão do servidor é atribuída só durante uma transação. Multiplexa muito (milhares de clientes sobre dezenas de conexões), mas quebra recursos de estado de sessão: variáveis de sessão alteradas com `SET`, tabelas temporárias persistentes, cursores que sobrevivem ao commit, locks de sessão, `LISTEN`, e prepared statements em nível de sessão (a menos que o proxy os suporte no protocolo).
 - *Por comando:* como o anterior, mas proíbe transação com vários comandos (força autocommit).
 
 **Timeouts do lado do banco.** Cinco limites distintos, todos desabilitados por padrão:
+
 - *statement timeout:* aborta um comando que passe do tempo.
 - *lock timeout:* aborta um comando que espere por lock além do tempo.
 - *idle-in-transaction timeout:* encerra a sessão parada dentro de uma transação aberta.
@@ -38,6 +41,7 @@ relacionados: [seguranca-por-design/, apis-e-contratos/, resiliencia-e-toleranci
 Transação aberta e ociosa segura locks e impede a limpeza de versões antigas de linhas (inchaço de tabela), por isso é o caso mais perigoso.
 
 **Paginação no nível da consulta.**
+
 - *Offset:* `LIMIT n OFFSET k`. O banco precisa produzir e descartar as k linhas anteriores; o custo cresce linearmente com a profundidade. Sem contexto da última linha vista, inserções concorrentes deslocam as páginas e geram linhas repetidas ou perdidas.
 - *Keyset (método de busca, "seek"):* guarda-se o valor da chave da última linha vista e filtra-se pelo que vem depois dela (`WHERE chave > :ultima`). Com índice na ordenação, o banco vai direto ao ponto de partida: custo constante por página e estável sob inserções. Limitação: não existe "ir à página 50"; navegação para trás exige inverter comparação e ordenação.
 
@@ -50,6 +54,7 @@ Transação aberta e ociosa segura locks e impede a limpeza de versões antigas 
 ## Regras
 
 ### N+1, carregamento e ORM
+
 1. **DEVE** tornar o carregamento preguiçoso o padrão para associações e declarar explicitamente, por caso de uso, o que buscar junto (junção, busca em lote ou projeção). Porque: carregamento ansioso fixo traz dados que o caso de uso não usa e ainda não elimina N+1 em consultas escritas à mão.
 2. **DEVE** contar as consultas por requisição em testes automatizados dos caminhos críticos e falhar acima de um teto (ex.: 5 consultas numa listagem). Porque: cada consulta de N+1 é rápida e invisível ao log de consultas lentas; só a contagem a revela.
 3. **DEVE** resolver N+1 com uma de três técnicas: junção na própria consulta, busca em lote por lista de chaves (`WHERE chave IN (...)`, uma consulta por associação, não por linha) ou projeção direta para um objeto de leitura. Porque: reduz de N+1 para 1 ou 2 consultas, independentemente de N.
@@ -62,6 +67,7 @@ Transação aberta e ociosa segura locks e impede a limpeza de versões antigas 
 10. **EVITAR** esconder acesso ao banco atrás de propriedades que parecem atributos simples. Porque: um laço sobre uma coleção preguiçosa vira N consultas sem que o código pareça acessar o banco.
 
 ### Consultas parametrizadas
+
 11. **DEVE** passar todo valor variável como parâmetro, nunca por concatenação no texto SQL. Porque: o valor é tratado como dado, o servidor reaproveita parse/plano e elimina a classe mais comum de injeção.
 12. **DEVE** parametrizar valores, mas não identificadores (nomes de tabela, coluna, direção de ordenação): para esses, validar contra lista fechada. Porque: parâmetros só substituem valores; identificadores dinâmicos são vetor de injeção.
 13. **DEVERIA** reaproveitar prepared statements (cache de statements no cliente) em caminhos quentes. Porque: poupa parse e análise repetidos quando a mesma sessão executa muitas consultas parecidas.
@@ -69,6 +75,7 @@ Transação aberta e ociosa segura locks e impede a limpeza de versões antigas 
 15. **EVITAR** listas de `IN` com número variável de itens gerando um texto SQL diferente a cada chamada. Porque: cada variante é um statement distinto, que polui o cache de statements e planos; padronize em tamanhos fixos (1, 2, 4, 8, 16...) ou use parâmetro de array/tabela temporária.
 
 ### Pool de conexões
+
 16. **DEVE** dimensionar o pool pelo hardware do banco, não pelo número de usuários, threads ou instâncias de aplicação. Ponto de partida: `conexões ≈ (núcleos físicos × 2) + discos efetivos` (zero quando os dados ativos cabem em cache), validado por teste de carga variando em torno do valor. Porque: o banco executa em paralelo só o que seus núcleos e discos sustentam; o excedente só adiciona troca de contexto e contenção.
 17. **DEVE** somar os pools de todas as instâncias da aplicação (e de jobs, migrations, ferramentas de BI) e garantir que o total fique abaixo do máximo de conexões do banco, com folga para administração e réplicas. Porque: escalar a aplicação horizontalmente multiplica o pool; o total é o que o banco enxerga.
 18. **DEVE** definir tempo máximo de espera por conexão no pool (falhar rápido, na casa de segundos) e métricas de ocupação, espera e tempo de empréstimo. Porque: sem limite, a espera na fila do pool vira acúmulo de requisições presas e queda em cascata.
@@ -81,6 +88,7 @@ Transação aberta e ociosa segura locks e impede a limpeza de versões antigas 
 25. **EVITAR** reconexão por requisição sem pool e "pools dentro de pools" (pool da aplicação somado a pool de proxy sem planejamento). Porque: o primeiro paga o custo de abertura a cada chamada; o segundo cria filas em camadas difíceis de diagnosticar.
 
 ### Timeouts
+
 26. **DEVE** definir statement timeout por papel/conexão (valores diferentes para interativo, job e relatório) e não como padrão global do servidor. Porque: o mesmo limite não serve a todas as cargas, e um global afeta também manutenção e migrations.
 27. **DEVE** definir idle-in-transaction timeout para conexões da aplicação (na ordem de segundos a poucos minutos). Porque: transação ociosa segura locks e impede a limpeza de versões antigas de linhas, causando inchaço e bloqueios em cadeia.
 28. **DEVE** definir lock timeout (valor baixo) em sessões que executam DDL ou manutenção, e usar tentativas com recuo. Porque: o comando de manutenção que espera por um lock bloqueia atrás de si todas as sessões que chegam depois (ver [./13-locks-e-contencao-no-banco.md](./13-locks-e-contencao-no-banco.md)).
@@ -89,6 +97,7 @@ Transação aberta e ociosa segura locks e impede a limpeza de versões antigas 
 31. **DEVE** tratar o erro de timeout no código: reverter, liberar a conexão e decidir entre falhar ou repetir (a política geral de retry e resiliência está em [../resiliencia-e-tolerancia-a-falhas/](../resiliencia-e-tolerancia-a-falhas/)). Porque: timeout sem tratamento vira erro opaco ou conexão quebrada devolvida ao pool.
 
 ### Paginação
+
 32. **DEVE** usar paginação por keyset em listagens grandes, infinitas ou percorridas até o fim (exportações, feeds, varreduras de jobs). Porque: custo constante por página e resultado estável sob inserções e remoções concorrentes.
 33. **DEVE** ordenar de forma determinística: acrescentar ao `ORDER BY` uma coluna única (normalmente a chave primária) como desempate e usar a mesma sequência de colunas no índice e na condição de keyset. Porque: sem desempate, linhas com valor de ordenação repetido são puladas ou repetidas entre páginas.
 34. **DEVE** escrever a condição de keyset com comparação de tupla quando o banco a suporta como predicado de acesso a índice (`(a, b) < (:a, :b)`), ou com a forma expandida equivalente (`a < :a OR (a = :a AND b < :b)`) mais uma condição redundante `a <= :a` para viabilizar o índice, quando não suporta. Porque: a forma errada pode produzir resultado correto, mas varrer o índice inteiro.
@@ -98,6 +107,7 @@ Transação aberta e ociosa segura locks e impede a limpeza de versões antigas 
 38. **EVITAR** paginar junto com junção de coleção (um-para-muitos) aplicando o limite na memória da aplicação. Porque: o banco devolve todas as linhas e a aplicação descarta a maioria; pagine primeiro as chaves da entidade principal e depois busque as associações dessas chaves.
 
 ### Operações em lote
+
 39. **DEVE** agrupar escritas em lotes (várias linhas por comando ou por viagem), com tamanho calibrado por medição, em geral dezenas a poucos milhares de linhas por lote. Porque: reduz viagens de rede e commits sem criar transações longas.
 40. **DEVE** processar grandes volumes de atualização ou remoção em lotes limitados por chave (percorrendo a chave primária ou o índice com keyset), com transação curta por lote e pequena pausa entre lotes. Porque: um único comando gigante segura locks, infla o log, atrasa réplicas e pode escalar locks.
 41. **DEVE** tornar o processamento em lote idempotente e retomável (guardar o último cursor processado). Porque: o processo pode ser interrompido por timeout, deploy ou falha, e deve continuar de onde parou sem duplicar efeito.
@@ -109,6 +119,7 @@ Transação aberta e ociosa segura locks e impede a limpeza de versões antigas 
 47. **EVITAR** lotes executados dentro de requisições web de vida curta; prefira jobs em segundo plano com limite de tempo e de linhas por execução. Porque: requisição tem timeout; job pode continuar do cursor.
 
 ### Roteamento leitura/escrita
+
 48. **DEVE** enviar ao primário toda leitura que acompanha uma escrita do mesmo fluxo e que precise ver o próprio efeito (ler o que acabou de escrever). Porque: réplicas têm defasagem e a leitura pode não enxergar a escrita recém-confirmada.
 49. **DEVERIA** rotear para réplicas apenas leituras que toleram defasagem (relatórios, listagens, buscas) e escolher o destino por caso de uso, de forma explícita, e não por heurística global. Porque: roteamento implícito por tipo de comando falha em casos de leitura-após-escrita e dentro de transação.
 50. **DEVERIA** manter dentro de uma transação todas as operações no mesmo nó. Porque: dividir uma transação entre nós quebra o isolamento esperado.
@@ -146,6 +157,7 @@ Transação aberta e ociosa segura locks e impede a limpeza de versões antigas 
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Para cada caso de uso de leitura, definido o conjunto exato de dados (colunas e associações) e o tipo de consulta (junção, lote por chave, projeção).
 - [ ] Listagens com limite máximo de linhas e tipo de paginação escolhido (keyset ou offset com teto), com índice correspondente à ordenação.
 - [ ] Ordenação com desempate por coluna única.
@@ -157,6 +169,7 @@ Transação aberta e ociosa segura locks e impede a limpeza de versões antigas 
 - [ ] Definido onde o código sai do mapeador para SQL explícito.
 
 **Ao revisar**
+
 - [ ] Nenhuma consulta dentro de laço; contagem de consultas por requisição dentro do teto em teste automatizado.
 - [ ] O SQL gerado pelo mapeador foi lido e os planos das consultas principais foram inspecionados.
 - [ ] Nenhum valor concatenado no texto SQL; identificadores dinâmicos validados por lista fechada.
@@ -283,19 +296,23 @@ papel migration:    timeout_espera_lock = 2 s, com retentativa
 ## Referências
 
 **Livros**
+
 - Vlad Mihalcea, *High-Performance Java Persistence*, sumário (cap. 2 gerenciamento de conexões e planejamento de capacidade, cap. 3 batch updates, cap. 4 statement caching, cap. 5 fetching, cap. 13–14 batching e fetching/N+1 em mapeador, parte jOOQ com upsert e keyset) — https://vladmihalcea.com/books/high-performance-java-persistence/ — embasa: escopo das regras de pool, lote, statement cache, fetching e N+1.
 - Martin Fowler, *Patterns of Enterprise Application Architecture*, cap. 11 (Lazy Load), via página do catálogo — https://martinfowler.com/eaaCatalog/lazyLoad.html — embasa: variantes de carregamento preguiçoso (inicialização preguiçosa, proxy virtual, value holder, ghost).
 - Markus Winand, *SQL Performance Explained* (conteúdo correspondente publicado em linha: seek method e "No Offset") — https://use-the-index-luke.com/sql/partial-results/fetch-next-page — embasa: sintaxe de keyset com comparação de tupla, desempate determinístico, índice na ordem do `ORDER BY`, suporte por banco e desvantagens.
 
 **Artigos/papers**
+
 - Jeff Atwood, "Object-Relational Mapping is the Vietnam of Computer Science" (resumo do ensaio de Ted Neward, *The Vietnam of Computer Science*) — https://blog.codinghorror.com/object-relational-mapping-is-the-vietnam-of-computer-science/ — embasa: descompasso objeto-relacional, alternativas (aceitar limitações do ORM, mapeamento manual) e o "segundo esquema". Aberto apenas o comentário de Atwood, não o ensaio original.
 
 **Blogs**
+
 - Vlad Mihalcea, "N+1 query problem with JPA and Hibernate" — https://vladmihalcea.com/n-plus-1-query-problem/ — embasa: mecanismo do N+1, detecção em testes, ansioso × preguiçoso, junção como correção.
 - Markus Winand, "Paging Through Results / No Offset" — https://use-the-index-luke.com/no-offset — embasa: por que offset degrada (descarte de linhas, deslocamento por inserção) e por que keyset é estável, limitações e impacto na pilha.
 - Martin Fowler, "OrmHate" — https://martinfowler.com/bliki/OrmHate.html — embasa: valor e limite do ORM (80–90% resolvido, saídas para SQL), natureza do descompasso e posição dominante.
 
 **Sites/guias de referência**
+
 - Brett Wooldridge, wiki do HikariCP, "About Pool Sizing" — https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing — embasa: fórmula de dimensionamento, pool pequeno com fila, exemplo de redução de 2048 para 96 conexões, mínimo anti-deadlock do pool, separar pools.
 - Documentação do PgBouncer, "Features" — https://www.pgbouncer.org/features.html — embasa: modos de pooling por sessão, transação e comando; recursos que quebram em modo por transação.
 - Documentação do PostgreSQL, parâmetros de cliente (timeout_comando, timeout_espera_lock, idle_in_transaction_session_timeout, idle_session_timeout, transaction_timeout) — https://www.postgresql.org/docs/current/runtime-config-client.html — embasa: semântica e avisos dos timeouts.

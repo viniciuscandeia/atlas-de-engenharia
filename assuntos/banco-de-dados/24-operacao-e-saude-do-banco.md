@@ -72,6 +72,7 @@ Este tópico cobre o que o banco exige de manutenção por conta da sua própria
 > Nota (posição minoritária): a fórmula 2 × núcleos + discos para tamanho de pool não foi validada para armazenamento em SSD/NVMe. Use como ponto de partida e meça.
 
 **Decisões de projeto que reduzem carga operacional futura**
+
 - Não use a mesma linha como contador ou estado atualizado centenas de vezes por segundo. Agregue em memória e grave em lote, ou use estrutura própria para contadores.
 - Particione tabelas de eventos/log por tempo e descarte partições antigas em vez de apagar linhas. Reduz limpeza, bloat e custo de reindexação.
 - Evite índices que não são usados: cada um aumenta custo de escrita, de limpeza e de reindexação. Ver [09-indices](./09-indices.md).
@@ -84,6 +85,7 @@ Este tópico cobre o que o banco exige de manutenção por conta da sua própria
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Limpeza automática ligada, com log de execuções longas e alerta de tabela sem limpeza há muito tempo.
 - [ ] Alerta de idade de ID de transação por banco e por tabela (e de travas compartilhadas, se existir) com 2 níveis, muito antes do limiar do motor.
 - [ ] Timeouts de transação longa e de ociosidade em transação definidos no servidor ou por papel de aplicação.
@@ -98,6 +100,7 @@ Este tópico cobre o que o banco exige de manutenção por conta da sua própria
 - [ ] Previsão de crescimento de disco por tabela e por índice, com alerta de espaço livre.
 
 **Ao revisar**
+
 - [ ] Alguma tabela cresce sem teto (log, fila, auditoria) sem partição ou retenção?
 - [ ] Existem linhas atualizadas com frequência extrema (contadores, filas, estado)?
 - [ ] Transações da aplicação abrem e ficam esperando chamada externa com a transação aberta?
@@ -204,16 +207,20 @@ Roteiro de upgrade de versão maior:
 ## Referências
 
 **Livros**
+
 - Laine Campbell, Charity Majors, *Database Reliability Engineering: Designing and Operating Resilient Database Systems*, O'Reilly — https://www.barnesandnoble.com/w/database-reliability-engineering-laine-campbell/1123868710 — embasa: enquadramento da operação de banco como disciplina de engenharia (público, escopo e abordagem do livro). Obs.: a página aberta é a descrição da editora/livraria, sem sumário; os capítulos não foram lidos.
 
 **Artigos/papers**
+
 - Nenhum artigo acadêmico foi aberto neste tópico.
 
 **Blogs**
+
 - David Cramer, "Transaction ID Wraparound in Postgres" (Sentry Engineering, 2015) — https://blog.sentry.io/transaction-id-wraparound-in-postgres — embasa: relato de incidente de esgotamento de IDs de transação, causas (limpeza frouxa, falha silenciosa sem log), recuperação e lições de configuração.
 - Microsoft Azure Database for PostgreSQL Blog, "Debugging Postgres autovacuum problems: 13 tips" — https://techcommunity.microsoft.com/blog/adforpostgresql/debugging-postgres-autovacuum-problems-13-tips/3582930 — embasa: diagnóstico de limpeza que não dispara, é lenta ou não remove linhas mortas; horizonte preso por transação longa, ociosa, preparada, réplica e slot; fatores de escala.
 
 **Sites/guias de referência**
+
 - PostgreSQL Documentation, "Routine Vacuuming" — https://www.postgresql.org/docs/current/routine-vacuuming.html — embasa: objetivos da limpeza, bloat, estatísticas, esgotamento de IDs de transação e multixact (limiares de 100 milhões e 3 milhões), gatilhos e parâmetros da limpeza automática, recuperação.
 - PostgreSQL Documentation, "Routine Reindexing" — https://www.postgresql.org/docs/current/routine-reindex.html — embasa: bloat de índice de árvore balanceada e reindexação online.
 - PostgreSQL Documentation, "pg_stat_statements" — https://www.postgresql.org/docs/current/pgstatstatements.html — embasa: estatísticas por consulta normalizada, colunas, reinício, custo e parâmetros.

@@ -28,6 +28,7 @@ relacionados: [banco-de-dados/02-modelagem-conceitual, banco-de-dados/03-modelag
 **Proposição e mundo fechado.** Cada tupla afirma um fato ("o pedido 10 pertence ao cliente 3"). Uma relação é o conjunto de fatos verdadeiros para um predicado. Sob a *suposição de mundo fechado*, o que não está na relação é falso. Essa leitura explica por que duplicatas não acrescentam informação, por que chave violada permite contradição (duas afirmações incompatíveis sobre a mesma entidade) e por que `NOT EXISTS` expressa "não há fato correspondente".
 
 **Chaves e dependências funcionais.**
+
 - *Dependência funcional* (DF) `X → Y`: em todo estado válido, duas tuplas com o mesmo valor de `X` têm o mesmo valor de `Y`. É uma propriedade do **significado** dos dados, não de uma amostra: ver que `X → Y` vale hoje nos dados não prova a DF.
 - *Superchave*: conjunto de atributos `K` tal que `K → todos os atributos`. Identifica uma tupla de forma única.
 - *Chave candidata*: superchave **minimal** (remover qualquer atributo a desfaz). Uma relação pode ter várias.
@@ -67,6 +68,7 @@ Equivalências de reescrita (ex.: aplicar seleção antes da junção) preservam
 Operações de conjunto em SQL: `UNION`, `INTERSECT`, `EXCEPT` eliminam duplicatas por padrão (semântica de conjunto); as versões `ALL` seguem semântica de bag: `UNION ALL` soma contagens, `INTERSECT ALL` usa o mínimo das contagens, `EXCEPT ALL` usa `max(0, contagem1 − contagem2)`. Identidades válidas para conjuntos podem falhar em bags (ex.: `(R ∪ S) − T` ≠ `(R − T) ∪ (S − T)` para `UNION ALL`/`EXCEPT ALL`), o que importa ao reescrever consultas.
 
 **NULL e lógica de três valores (3VL).**
+
 - NULL é um **marcador de ausência**, não um valor. Não informa *por quê* falta (desconhecido, não aplicável, ainda não informado). Não é zero, não é texto vazio e não é igual a nada, nem a outro NULL.
 - Qualquer comparação (`=`, `<>`, `<`, `>`) com NULL em um dos lados resulta em **desconhecido**, não em falso. `x = NULL` nunca é verdadeiro, inclusive quando `x` é NULL.
 - `WHERE` e `ON` mantêm a linha **somente** se o predicado for verdadeiro; falso e desconhecido descartam. `CHECK`, ao contrário, aceita a linha se o predicado for verdadeiro **ou desconhecido**.
@@ -79,6 +81,7 @@ Operações de conjunto em SQL: `UNION`, `INTERSECT`, `EXCEPT` eliminam duplicat
 | D | D | D | D |
 
 `NOT D = D`. Logo `D AND F = F` e `D OR V = V`: o desconhecido some quando o outro operando decide o resultado.
+
 - Operadores e funções escalares propagam NULL (`1 + NULL`, concatenação com NULL → NULL), com exceções explícitas (`COALESCE`, `NULLIF`, `CASE`, predicados de teste).
 - **Testes sensíveis a NULL**: `IS NULL`, `IS NOT NULL`, `IS [NOT] DISTINCT FROM` (compara tratando dois NULLs como iguais e NULL como distinto de qualquer valor não nulo; o predicado nunca devolve desconhecido). Suporte a `IS DISTINCT FROM` é opcional no padrão e varia entre motores.
 - **Agrupamento usa outra relação de igualdade**: `GROUP BY`, `DISTINCT`, `UNION` e `PARTITION BY` consideram todos os NULLs **iguais entre si** (um único grupo). Já `=` considera desconhecido. Essa assimetria é intencional e causa surpresas.
@@ -90,6 +93,7 @@ Operações de conjunto em SQL: `UNION`, `INTERSECT`, `EXCEPT` eliminam duplicat
 **Pensar em conjuntos.** Uma consulta descreve **uma relação resultado** em função de outras, não um laço com estado. Consequências: (1) o motor pode reordenar, paralelizar e escolher algoritmo (junção por hash, ordenação, índice), o que um laço na aplicação impede; (2) uma operação sobre N linhas custa uma ida ao banco, não N (ver [11-acesso-a-dados-pela-aplicacao](./11-acesso-a-dados-pela-aplicacao.md)); (3) a correção depende de propriedades do resultado (unicidade, ausência de NULL, cardinalidade da junção), que você deve raciocinar antes de rodar.
 
 ## Regras
+
 1. **DEVE** tratar toda tabela como bag: se o resultado precisa de linhas únicas, garanta por chave/`DISTINCT`/agrupamento conscientemente, não por acaso. Porque: junções e projeções geram duplicatas que somam em agregações (contagem e soma infladas).
 2. **DEVE** declarar uma chave (primária ou candidata única e não nula) em toda tabela. Porque: sem chave não existe identidade de linha, e duplicatas indistinguíveis impedem atualizar, excluir ou reconciliar com precisão.
 3. **DEVE** declarar **toda** chave candidata do significado do negócio (primária + restrições de unicidade nas alternativas). Porque: a unicidade só é garantida pelo banco se estiver declarada; checagem só na aplicação perde para concorrência.
@@ -113,6 +117,7 @@ Operações de conjunto em SQL: `UNION`, `INTERSECT`, `EXCEPT` eliminam duplicat
 21. **EVITAR** `x NOT IN (lista)` com lista dinâmica sem filtro de NULL, e `NOT IN` com colunas múltiplas nuláveis. Porque: semântica de três valores e, nos motores, custo potencialmente quadrático.
 
 ## Decisões
+
 | Se | Faça | Senão |
 |---|---|---|
 | Coluna sempre tem valor no negócio | `NOT NULL` (+ `DEFAULT` se houver valor natural) | Permita NULL e documente o significado da ausência |
@@ -136,6 +141,7 @@ Operações de conjunto em SQL: `UNION`, `INTERSECT`, `EXCEPT` eliminam duplicat
 
 ## Checklist
 **Ao planejar**
+
 - [ ] Cada tabela tem chave candidata declarada; chaves alternativas têm restrição de unicidade.
 - [ ] Cada coluna é `NOT NULL` ou tem justificativa escrita do que o NULL significa.
 - [ ] Dependências funcionais do domínio listadas (quem determina quem); nenhuma inferida só de amostra.
@@ -146,6 +152,7 @@ Operações de conjunto em SQL: `UNION`, `INTERSECT`, `EXCEPT` eliminam duplicat
 - [ ] Normalização e chaves estrangeiras tratadas nos tópicos próprios ([03](./03-modelagem-logica-e-normalizacao.md), [04](./04-chaves-e-integridade-referencial.md)).
 
 **Ao revisar**
+
 - [ ] Nenhum `= NULL`/`<> NULL`; testes de ausência usam `IS [NOT] NULL` ou `IS [NOT] DISTINCT FROM`.
 - [ ] Nenhum `NOT IN (subconsulta)` sobre coluna anulável; substituído por `NOT EXISTS`/anti-junção.
 - [ ] Filtros sobre o lado opcional de `LEFT/RIGHT JOIN` estão no `ON` (ou há intenção explícita de junção interna).
@@ -158,6 +165,7 @@ Operações de conjunto em SQL: `UNION`, `INTERSECT`, `EXCEPT` eliminam duplicat
 - [ ] Nenhum laço aplicação-banco por linha onde uma consulta de conjunto resolve.
 
 ## Antipadrões
+
 | Sinal observável | Correção |
 |---|---|
 | Consulta com `NOT IN (subconsulta)` retorna 0 linhas "sem erro" | Há NULL na lista: usar `NOT EXISTS` ou filtrar `IS NOT NULL` na subconsulta |
@@ -274,16 +282,20 @@ O motor pode aplicar a seleção antes da junção sem mudar o resultado.
 
 ## Referências
 **Livros**
+
 - Silberschatz, Korth, Sudarshan, *Database System Concepts*, 7ª ed. (McGraw-Hill, 2019), partes sobre modelo relacional, álgebra relacional, SQL e projeto — https://www.db-book.com/ — embasa: página oficial do livro (sumário, capítulos, material de apoio) como base canônica para a terminologia de relação, tupla, chaves, álgebra e SQL; o texto do capítulo não foi lido, apenas a página oficial.
 
 **Artigos/papers**
+
 - A. Birler, T. Neumann, *On the Vexing Difficulty of Evaluating IN Predicates*, CIDR 2026 — https://db.in.tum.de/~birler/papers/inpred.pdf — embasa: `IN`/`NOT IN` com NULL seguem a lógica de três valores, comportam-se como semijunção apenas sem NULL, e a avaliação conforme o padrão pode ser quadrática (regras 5 e 21).
 
 **Blogs**
+
 - Markus Winand, *modern-sql.com: NULL* — https://modern-sql.com/concept/null — embasa: NULL como marcador de ausência, propagação, `AND`/`OR`, agregações que ignoram NULL, `DISTINCT`/`GROUP BY` tratando NULLs como iguais, `IS [NOT] DISTINCT FROM`, `COALESCE`/`NULLIF`, variação entre motores na ordenação e em unicidade.
 - jOOQ, *Don't do this: NOT IN* — https://www.jooq.org/doc/dev/manual/reference/dont-do-this/dont-do-this-sql-not-in — embasa: `NOT IN` com NULL reduz a desconhecido e devolve vazio; `NOT EXISTS` como alternativa (regra 5, exemplo 1).
 
 **Sites/guias de referência**
+
 - Documentação do PostgreSQL, *Comparison Functions and Operators* — https://www.postgresql.org/docs/current/functions-comparison.html — embasa: comparações com NULL resultam em desconhecido; `IS [NOT] DISTINCT FROM`; `IS [NOT] NULL`.
 - Documentação do PostgreSQL, *Logical Operators* — https://www.postgresql.org/docs/current/functions-logical.html — embasa: tabelas-verdade de `AND`, `OR`, `NOT` com NULL.
 - Documentação do PostgreSQL, *Aggregate Functions* — https://www.postgresql.org/docs/current/functions-aggregate.html — embasa: agregados ignoram NULL; `count(*)` × `count(expr)`; agregados sobre conjunto vazio.

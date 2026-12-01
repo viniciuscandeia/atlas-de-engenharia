@@ -147,6 +147,7 @@ Um mecanismo de failover não exercitado deve ser tratado como inexistente. Test
 ## Checklist
 
 **Ao planejar**
+
 - [ ] O requisito que motiva multi-região está escrito (disponibilidade, latência ou jurisdição) com RTO/RPO numéricos.
 - [ ] Foi demonstrado que várias zonas em uma região não bastam.
 - [ ] Topologia escolhida, com custo e complexidade explícitos.
@@ -160,6 +161,7 @@ Um mecanismo de failover não exercitado deve ser tratado como inexistente. Test
 - [ ] Calendário de exercícios de evacuação e failback.
 
 **Ao revisar**
+
 - [ ] Nenhuma chamada síncrona entre regiões no caminho normal de requisição.
 - [ ] Nada no caminho de failover exige o plano de controle de um serviço global ou da região afetada.
 - [ ] Endpoints regionais usados em vez de endpoints globais onde existirem.
@@ -236,16 +238,20 @@ agendar mensal: evacuar(R_sorteada); medir RTO, RPO, erro, capacidade; restaurar
 ## Referências
 
 **Livros**
+
 - Beyer, Jones, Petoff, Murphy (orgs.), *Site Reliability Engineering*, cap. "Load Balancing at the Frontend" — https://sre.google/sre-book/load-balancing-frontend/ — embasa: balanceamento por nome, anycast, limitações de resolvedores e de TTL, escolha de destino por capacidade e saúde.
 - Beyer, Jones, Petoff, Murphy (orgs.), *Site Reliability Engineering*, cap. "Load Balancing in the Datacenter" — https://sre.google/sre-book/load-balancing-datacenter/ — embasa: capacidade efetiva limitada pela instância mais carregada, saída graciosa com drenagem e margem para desbalanceamento.
 
 **Artigos/papers**
+
 - Veeraraghavan et al., "Maelstrom: Mitigating Datacenter-level Disasters by Draining Interdependent Traffic Safely and Efficiently" (OSDI 2018), página de resumo — https://research.facebook.com/publications/maelstrom-mitigating-datacenter-level-disasters-by-draining-interdependent-traffic-safely-and-efficiently/ — embasa: evacuação com dependências codificadas, primitivas reutilizáveis, paralelismo, realimentação de saúde e testes de drenagem em produção.
 
 **Blogs**
+
 - Amazon Builders' Library, "Static stability using Availability Zones" — https://builder.aws.com/content/3K9SiqiJ369TGkkGzqPM95BuYWI/static-stability-using-availability-zones — embasa: capacidade pré-provisionada, separação entre plano de controle e plano de dados, sobre-provisionamento de 50% para três domínios, não depender de plano de controle durante a falha.
 
 **Sites/guias de referência**
+
 - AWS, "AWS multi-Region fundamentals" (Prescriptive Guidance) — https://docs.aws.amazon.com/prescriptive-guidance/latest/aws-multi-region-fundamentals/aws-multi-region-fundamentals.html — embasa: três motivações para multi-região, resiliência de várias zonas bastando na maioria dos casos, risco de reduzir disponibilidade se mal construída.
 - AWS, "Fault Isolation Boundaries: Global services" — https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/global-services.html — embasa: planos de controle globais em uma região, operações de escopo global, endpoints globais, serviços de região única e a regra de não colocá-los no caminho de recuperação.
 - Azure Architecture Center, "Geode pattern" — https://learn.microsoft.com/azure/architecture/patterns/geodes — embasa: nós geográficos intercambiáveis, consistência entre regiões, dimensionamento da capacidade restante, teste de failover e failback, quando não usar (residência de dados, estado preso a uma região).

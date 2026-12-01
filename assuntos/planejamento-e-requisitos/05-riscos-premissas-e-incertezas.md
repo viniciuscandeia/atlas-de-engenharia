@@ -169,6 +169,7 @@ O modelo em espiral de Boehm já trata risco como motor do processo: cada ciclo 
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Existe lista de riscos do projeto, cobrindo pessoas, processo e tecnologia, com cenário de falha testável por risco de engenharia?
 - [ ] Os riscos foram levantados por mais de uma pessoa e mais de uma técnica (risk storming, pre-mortem, varredura de premissas)?
 - [ ] Cada risco tem probabilidade, impacto, ordem de prioridade e dono?
@@ -184,6 +185,7 @@ O modelo em espiral de Boehm já trata risco como motor do processo: cada ciclo 
 - [ ] O plano tolera surpresa (entregas curtas, decisões reversíveis, folga)?
 
 **Ao revisar**
+
 - [ ] A lista de riscos foi revisada no último marco, e riscos novos e retirados foram atualizados?
 - [ ] Os riscos de maior exposição ainda têm ação em curso, e a exposição caiu?
 - [ ] Algum indicador de transição disparou? A contingência foi acionada?
@@ -303,11 +305,13 @@ iniciar_construcao_com_monitoramento(indicadores_de_transicao)
 ## Referências
 
 **Livros**
+
 - George Fairbanks, *Just Enough Software Architecture: A Risk-Driven Approach*, caps. 2 e 3 (modelo dirigido por risco, aplicação, técnicas) — https://eeskildsen.github.io/posts/just-enough-software-architecture-chapter-3 (resumo detalhado do capítulo 3, lido em lugar do texto; o texto do livro em si não foi aberto) e https://www.georgefairbanks.com/software-architecture/risk-driven-model/ (página do autor sobre o modelo) — embasa: ciclo de passos do modelo, definição de risco, critério de parada, dosagem de projeto antecipado, escolha de técnicas (achar × provar, afinidades, custo de oportunidade).
 - Tom DeMarco e Timothy Lister, *Waltzing with Bears: Managing Risk on Software Projects*, cap. 2 "Risk Management Is Project Management for Adults" (trecho da editora) — https://www.informit.com/articles/article.aspx?p=2123314&seqNum=2 (também seqNum=3, 4 e 5) — embasa: risco como problema que ainda não aconteceu, gestão de risco × gestão de crise, indicador de transição, mitigação antes do ponto de transição, passos (descobrir, analisar, triar, indicador, mitigação, exposição, descoberta contínua), "lista não está completa porque o brainstorming secou".
 - Barry Boehm, *Software Risk Management*, caps. de identificação, análise e planejamento de risco e lista dos dez maiores riscos — (não aberto: citado por conhecimento consolidado; confirmado pelas notas de aula abertas abaixo) — embasa: exposição ao risco e alavancagem, lista dos dez riscos e técnicas associadas.
 
 **Artigos/papers**
+
 - Gary Klein, "Performing a Project Premortem", *Harvard Business Review*, setembro de 2007 — https://hbr.org/2007/09/performing-a-project-premortem (resumo) e texto completo da reimpressão em https://comprobo24.github.io/assignments/performing_a_project_premortem.pdf — embasa: procedimento do pre-mortem, retrospectiva do futuro (prospective hindsight), rodadas de leitura, exemplos.
 - MIT Sloan Management Review, "Reducing Unwelcome Surprises in Project Management" — https://sloanreview.mit.edu/article/reducing-unwelcome-surprises-in-project-management — embasa: incógnitas conhecidas × desconhecidas, reconhecimento dirigido e suas práticas.
 - George Fairbanks, "A Risk-Driven Model for Agile Software Architecture", *Methods & Tools* — https://www.methodsandtools.com/archive/agilearchi.html — embasa: três passos do modelo, risco percebido = probabilidade × impacto, risco de engenharia × gestão, exemplos de técnicas, limites do tema "quanto basta", critério de parada e argumento de parada.
@@ -316,10 +320,12 @@ iniciar_construcao_com_monitoramento(indicadores_de_transicao)
 - Barry Boehm, modelo em espiral (descrição consolidada e invariantes) — https://en.wikipedia.org/wiki/Spiral_model — embasa: ciclo dirigido por risco, esforço determinado por risco, concepções erradas comuns, caso de cascata e incremental como casos particulares.
 
 **Blogs**
+
 - Simon Brown, *Risk-storming* — https://riskstorming.com/ — embasa: quatro passos, participantes, pontuação probabilidade × impacto, famílias de risco, saídas e mitigação.
 - Mike Cohn (Mountain Goat Software), "Spikes" — https://www.mountaingoatsoftware.com/blog/spikes — embasa: definição de spike, tempo fixo, uso com parcimônia, itens de backlog.
 - Government Digital Service (Reino Unido), "Prioritise the riskiest assumptions in big problem spaces" — https://services.blog.gov.uk/2022/11/03/prioritise-the-riskiest-assumptions-in-big-problem-spaces — embasa: pontuação de impacto e confiança, risco = impacto × (10 − confiança), testar primeiro a premissa mais arriscada.
 
 **Sites/guias de referência**
+
 - Wikipedia, "Spike (software development)" — https://en.wikipedia.org/wiki/Spike_(software_development) — embasa: spike técnico × funcional, tempo limitado, uso com parcimônia, abuso como evitação de decisão.
 - University of Western Australia, CITS5502, aula 5 "Risk Management" — https://teaching.csse.uwa.edu.au/units/CITS5502//lectures/wk03/Lec05.pdf — embasa: exposição e alavancagem de risco, lista dos dez riscos de Boehm e técnicas associadas, tipos de risco, tabela de risco.

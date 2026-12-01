@@ -121,6 +121,7 @@ A coluna "Particionamento típico" e a coluna de topologia descrevem o caso comu
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Os atributos de qualidade prioritários estão definidos (ver [planejamento e requisitos](../planejamento-e-requisitos/)).
 - [ ] O sistema foi classificado nos eixos: particionamento, topologia, comunicação, propriedade dos dados.
 - [ ] Os quanta foram contados considerando banco compartilhado e comunicação síncrona.
@@ -132,6 +133,7 @@ A coluna "Particionamento típico" e a coluna de topologia descrevem o caso comu
 - [ ] Existe plano para manter a estrutura sob verificação automática.
 
 **Ao revisar**
+
 - [ ] O que se chama de "serviço independente" é implantável sozinho de fato?
 - [ ] Há banco compartilhado ou chamada síncrona em cadeia que funde quanta?
 - [ ] Uma mudança de negócio típica toca quantos componentes e quantos artefatos?
@@ -208,6 +210,7 @@ Leitura do resultado: `relatorios` lendo o armazenamento de `pedidos` viola R1 e
 ## Referências
 
 **Livros**
+
 - Mark Richards, Neal Ford, *Fundamentals of Software Architecture* (2ª ed., cap. de estilos, partição e quantum; 1ª ed., caps. 7 e 8) — https://danlebrero.com/2021/11/17/fundamentals-of-software-architecture-summary/ — embasa: estilo × padrão (segundo Richards e Ford), catálogo de estilos, partição técnica × domínio, monólito × distribuído, definição de quantum, conascência e suas regras de grau e localidade. Fonte aberta: resumo detalhado por capítulo (o livro em si não foi aberto).
 - Mark Richards, Neal Ford, *Fundamentals of Software Architecture*, cap. 7 — https://romerogabriel.github.io/mastering-software-architecture/arch_characteristics/scope — embasa: quantum como escopo de características, independência de implantação, coesão funcional, comunicação síncrona (anotações de leitura, abertas; o texto original não foi aberto).
 - Neal Ford, Mark Richards, Pramod Sadalage, Zhamak Dehghani, *Software Architecture: The Hard Parts*, cap. 2 (acoplamento estático e dinâmico; definição de quantum) — (não aberto: citado por conhecimento consolidado); redação do quantum e separação estático/dinâmico confirmadas nas fontes abertas https://www.besthub.dev/articles/architecture-quantum-defining-the-scope-of-architectural-characteristics-in-distributed-systems-5f2f090c96f7 e https://the-evise.github.io/fundamentals-of-software-architecture/chapter-7-scope-of-architecture-characteristics.html — embasa: acoplamento estático, acoplamento dinâmico, banco compartilhado fundindo quanta, comunicação síncrona × assíncrona entre quanta.
@@ -216,6 +219,7 @@ Leitura do resultado: `relatorios` lendo o armazenamento de `pedidos` viola R1 e
 - Mary Shaw, David Garlan, *Software Architecture: Perspectives on an Emerging Discipline* — (não aberto: citado por conhecimento consolidado; cap. 2 e 3); o conteúdo equivalente foi confirmado no artigo de Garlan e Shaw listado abaixo.
 
 **Artigos/papers**
+
 - David Garlan, Mary Shaw, *An Introduction to Software Architecture* (CMU-CS-94-166, 1994), seções 3 e 3.8 — https://www.cs.cmu.edu/afs/cs/project/able/ftp/intro_softarch/intro_softarch.pdf — embasa: componentes e conectores como grafo, definição de estilo (vocabulário e restrições), perguntas para descrever um estilo, combinação de estilos (hierarquia, múltiplos conectores, elaboração em outro estilo), comparação de estilos por trade-off.
 - Dewayne Perry, Alexander Wolf, *Foundations for the Study of Software Architecture* (1992), seção 3 — https://webhome.csc.uvic.ca/~hausi/480/papers/perry.pdf — embasa: elementos, forma e justificativa; estilo como abstração que restringe elementos e relações; contínuo entre estilo e arquitetura.
 - Roy Fielding, *Architectural Styles and the Design of Network-based Software Architectures*, cap. 1 — https://www.ics.uci.edu/~fielding/pubs/dissertation/software_arch.htm — embasa: definições de arquitetura, componente, conector, configuração, estilo, padrão de projeto; estilo como conjunto de restrições que induz propriedades.
@@ -223,11 +227,13 @@ Leitura do resultado: `relatorios` lendo o armazenamento de `pedidos` viola R1 e
 - Brian Foote, Joseph Yoder, *Big Ball of Mud* — http://www.laputan.org/mud/ — embasa: definição, forças causais, padrões relacionados e remédios.
 
 **Blogs**
+
 - Martin Fowler, *Monolith First* — https://martinfowler.com/bliki/MonolithFirst.html — embasa: prêmio da distribuição, dificuldade de acertar fronteiras, monólito modular antes da divisão, ressalvas e contra-argumento.
 - Martin Fowler, *Software Architecture Guide* — https://martinfowler.com/architecture/ — embasa: arquitetura como "o que é importante", relação entre qualidade interna e velocidade de entrega, custos da distribuição.
 - Martin Fowler, *First Law of Distributed Object Design* — https://martinfowler.com/bliki/FirstLaw.html — embasa: apenas o enunciado "não distribua seus objetos".
 
 **Sites/guias de referência**
+
 - Fallacies of distributed computing — https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing — embasa: lista das oito falácias e a nona.
 - Connascence — https://connascence.io/ , https://connascence.io/name.html , https://connascence.io/meaning.html , https://connascence.io/timing.html , https://connascence.io/value.html — embasa: dimensões (força, grau, localidade) e definições das formas de nome, significado, tempo e valor.
 - Architectural pattern — https://en.wikipedia.org/wiki/Architectural_pattern — embasa: padrão arquitetural × estilo × padrão de projeto e a nota sobre fronteira difusa.

@@ -34,6 +34,7 @@ Vocabulário:
 **Relacionamento não tem chave própria**: ele é identificado pelas chaves das entidades que participa. Atributo de relacionamento é o que só faz sentido no contexto da associação (data, quantidade, preço da oferta).
 
 **Notações**: o conteúdo semântico é o mesmo; muda o desenho.
+
 - Chen: retângulo (entidade), losango (relacionamento), elipse (atributo), retângulo duplo e losango duplo (fraca e identificadora). Expressa bem relacionamentos de grau alto e atributos de relacionamento.
 - Pé de galinha: entidades como caixas, relacionamentos como linhas com símbolos nas pontas (um, muitos, zero ou um, um ou muitos). Compacto; é a notação dominante em ferramentas de modelagem.
 - Diagrama de classes (UML): multiplicidades `0..1`, `1`, `0..*`, `1..*` nas pontas das associações; herança como seta triangular; classe de associação para entidade associativa.
@@ -107,6 +108,7 @@ Escolha a notação que o time e a ferramenta suportam, mas registre sempre card
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Os requisitos, o glossário e documentos reais do negócio estão reunidos, com os termos ambíguos listados.
 - [ ] Há ao menos um especialista de domínio disponível para validar o modelo em frases.
 - [ ] Está definido o escopo: quais processos e dados entram neste modelo e quais ficam fora.
@@ -115,6 +117,7 @@ Escolha a notação que o time e a ferramenta suportam, mas registre sempre card
 - [ ] As fronteiras com o DDD estratégico e com o modelo de objetos do código estão claras.
 
 **Ao revisar**
+
 - [ ] Cada entidade tem nome do domínio, definição de uma frase, grão e identificador.
 - [ ] Cada relacionamento tem nome, papéis, cardinalidade e participação nas duas pontas, e lê-se como frase correta nos dois sentidos.
 - [ ] Nenhum N:M com atributo ficou sem entidade associativa.
@@ -189,15 +192,19 @@ Decisões visíveis: preço vive em OFERTA porque depende de fornecedor, produto
 ## Referências
 
 **Livros**
+
 - Ramez Elmasri e Shamkant Navathe, *Fundamentals of Database Systems* (7ª ed.), Parte 2, Cap. 3 (modelo ER) e Cap. 4 (modelo EER) — https://www.pearson.com/en-us/subject-catalog/p/fundamentals-of-database-systems/P200000003546/9780137503827 — embasa: escopo do livro (capítulos de ER e EER como base da modelagem conceitual); definições detalhadas foram conferidas na fonte de curso abaixo, não no texto do livro.
 - Martin Fowler, *Analysis Patterns: Reusable Object Models* — https://martinfowler.com/books/ap.html — embasa: modelos conceituais reutilizáveis extraídos de domínios reais (saúde, finanças, contabilidade); a página oficial só descreve o livro, e o conteúdo dos padrões não foi lido.
 
 **Artigos/papers**
+
 - Peter P.-S. Chen, *The Entity-Relationship Model: Toward a Unified View of Data*, ACM TODS 1(1), 1976 — https://www.csc.lsu.edu/~chen/pdf/erd-5-pages.pdf — embasa: origem do modelo; níveis de visão dos dados (conceitual antes do estrutural); definição de entidade, conjunto de entidades, relacionamento, papel; observação de que o que é entidade e o que é relacionamento depende de decisão do administrador do domínio. Só o trecho inicial legível (resumo, introdução, seções 2.1 e 2.2) foi lido; as seções posteriores não foram verificadas.
 
 **Blogs**
+
 - Nenhum blog aberto para este tópico.
 
 **Sites/guias de referência**
+
 - Notas de curso UC Davis ECS-165A, *2. Conceptual Modeling using the Entity-Relationship Model*, UC Davis ECS-165A — https://www.cs.ucdavis.edu/~ludaesch/ECS-165A-FQ13/handouts/2-er.pdf — embasa: definições de entidade, atributo, domínio, chaves, relacionamento, papel, atributo de relacionamento, razão de cardinalidade, participação total e parcial, restrições mín-máx, escolhas de projeto (atributo × entidade × relacionamento), especialização e generalização com restrições disjunta/sobreposta e total/parcial, e os sete passos de projeto de um esquema ER.
 - Christos Faloutsos e Andy Pavlo, slides de ER (CMU 15-415/615) — https://15415.courses.cs.cmu.edu/spring2014/slides/02ERdiagrams.pdf — embasa: entidades fracas (chave parcial, relacionamento identificador), escolhas entidade × atributo (cônjuge, dependentes), entidade × relacionamento, ternário × binário (exemplo de apólice com restrição de unicidade e de contrato fornecedor-peça-departamento), cobertura e sobreposição em especialização.

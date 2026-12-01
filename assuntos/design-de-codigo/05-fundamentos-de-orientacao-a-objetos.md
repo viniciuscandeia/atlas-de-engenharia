@@ -16,6 +16,7 @@ relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-co
 **Encapsulamento.** Esconder **decisões de projeto que podem mudar** (layout interno dos dados, algoritmo, protocolo com um armazenamento externo), e com isso proteger as **invariantes** do objeto: as condições que precisam valer sempre. Não é "campo privado": um objeto com campo privado e um acessor público para cada campo expõe a mesma coisa que campos públicos. A pergunta útil não é "estou expondo dados?", e sim "qual variabilidade estou escondendo e por quê?".
 
 **Como o encapsulamento é quebrado sem que se perceba.**
+
 - Acessor que devolve referência mutável ao estado interno (coleção, estrutura aninhada): o cliente altera o objeto sem passar por ele.
 - Modificador (setter) que permite estado inválido ou isolado: invariantes entre campos deixam de ser garantidas.
 - Um acessor por campo: a representação interna vira contrato público; mudar um campo quebra clientes.
@@ -28,6 +29,7 @@ relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-co
 **Estilos de controle.** *Centralizado* (poucos objetos decidem tudo: fácil de seguir, mas a lógica de controle incha); *delegado* (decisões repartidas entre vizinhos: mais reutilizável e mais fácil de mudar); *disperso* (sem centro reconhecível: evitar).
 
 **Heurísticas de atribuição (GRASP, Larman).** Nove, divididas entre alocar responsabilidade e avaliar o resultado:
+
 - *Especialista na informação*: dê a responsabilidade à classe que tem a informação necessária.
 - *Criador*: B cria A se B contém/agrega A, registra A, usa A de perto ou tem os dados para inicializá-lo; quanto mais condições, melhor.
 - *Controlador*: o primeiro objeto fora da interface do usuário que recebe um evento de sistema; representa o sistema ou o caso de uso e **delega** em vez de fazer o trabalho.
@@ -42,11 +44,13 @@ relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-co
 **Polimorfismo.** Mesmo nome de mensagem, comportamento próprio de cada receptor. Substitui condicionais sobre o tipo/estado: cada variante carrega seu ramo; o ponto de uso apenas envia a mensagem. A condicional sobrevive uma única vez, onde o objeto é escolhido/criado.
 
 **Interface × classe abstrata × classe concreta.**
+
 - *Interface* (papel): contrato puro, sem estado nem implementação. Cliente depende de **comportamento**, não de identidade. Permite que classes sem parentesco desempenhem o mesmo papel.
 - *Classe abstrata*: contrato mais implementação parcial (esqueleto/*template method*: o algoritmo na base, ganchos nas subclasses). Só faz sentido se há uma abstração real compartilhada e a base for projetada para extensão.
 - *Classe concreta*: implementação completa. É a coisa mais instável de que um cliente pode depender: depender de abstrações que mudam menos que você reduz o custo de mudança.
 
 **Herança × composição.**
+
 - *Herança de implementação* = delegação automática de mensagens para a superclasse + dependência embutida no código dela. É "é-um" e fixa a relação em tempo de compilação.
 - *Composição* = o objeto guarda outro e delega explicitamente (sem acesso a detalhes internos). É "tem-um"/"se comporta como", troca-se em execução, e custa código de repasse.
 - *Composição × agregação*: na composição o interno não tem sentido fora do contêiner; na agregação, tem.
@@ -126,6 +130,7 @@ relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-co
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Listei os cenários de uso e distribuí responsabilidades por cenário (cartão CRC ou equivalente), em vez de começar pelos campos.
 - [ ] Cada objeto tem uma descrição de uma frase sem "e/ou".
 - [ ] Para cada responsabilidade, justifiquei o dono (especialista, criador, controlador, fabricação pura).
@@ -137,6 +142,7 @@ relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-co
 - [ ] Separei objetos de domínio (com comportamento) de objetos de fronteira (apenas dados).
 
 **Ao revisar**
+
 - [ ] Nenhuma classe expõe referência mutável a estado interno.
 - [ ] Nenhum objeto pode ser colocado em estado inválido por chamadas públicas (setters, ordem de chamadas, construtor).
 - [ ] Todo getter tem usuário legítimo; nenhum cliente decide pelo objeto com base em estado que ele expõe.
@@ -267,6 +273,7 @@ classe ConjuntoContador implementa Conjunto
 ## Referências
 
 **Livros**
+
 - Steve Freeman, Nat Pryce, *Growing Object-Oriented Software, Guided by Tests*, trecho publicado pela editora sobre "diga, não pergunte" e papéis — https://www.informit.com/articles/article.aspx?p=1400614&seqNum=4 — embasa: objetos colaboram por papéis, cadeias de chamadas expõem estrutura interna, nomear as interações.
 - Sandi Metz, *Practical Object-Oriented Design* (2ª ed.), caps. 2 a 8 — https://gist.github.com/serodriguez68/1de298b98ff9d2b98bbd996ab19cb3cc (resumo por capítulo de terceiros; o livro em si não foi aberto) — embasa: responsabilidade única como pergunta ao objeto, depender de comportamento e não de dados, mensagens antes de classes, Demeter como guia, tipos pato/papéis, hierarquias rasas e estreitas, composição como padrão, template method.
 - Joshua Bloch, *Effective Java*, itens 18 e 19 (favorecer composição sobre herança; projetar e documentar para herança ou proibi-la) (não aberto: citado por conhecimento consolidado) — embasa: autouso de métodos sobrescritíveis, classe de repasse + decorator, limite em arcabouços de *callback*; confirmado por https://en.wikipedia.org/wiki/Fragile_base_class (citação "design and document for inheritance or else prohibit it").
@@ -276,12 +283,14 @@ classe ConjuntoContador implementa Conjunto
 - Martin Fowler, *Refactoring*, catálogo de refatorações, via https://refactoring.guru/replace-conditional-with-polymorphism e https://refactoring.guru/smells/data-class — embasa: substituir condicional por polimorfismo (gatilho, passos, benefício) e o smell *data class* (tratamento).
 
 **Artigos/papers**
+
 - Kent Beck, Ward Cunningham, *A Laboratory for Teaching Object-Oriented Thinking* (OOPSLA 1989) — https://c2.com/doc/oopsla89/paper.html — embasa: cartões CRC, responsabilidades como verbos, colaboradores, partir de cenários e não antecipar necessidades.
 - William R. Cook, *On Understanding Data Abstraction, Revisited* (2009) — texto original indisponível no momento da pesquisa; abertos: página do seminário https://www.cs.cornell.edu/projects/tpls/papers/20140905.shtml e capítulo de curso de Éric Tanter baseado no artigo, https://users.dcc.uchile.cl/~etanter/ooplai/adt-oo.html — embasa: objetos × TAD, problema da expressão, extensibilidade × análise.
 - Leonid Mikhajlov, Emil Sekerinski, *A Study of the Fragile Base Class Problem* (ECOOP 1998) — somente a ficha bibliográfica foi aberta: https://bibtex.github.io/ECOOP-1998-MikhajlovS.html; o resumo veio de busca e do verbete https://en.wikipedia.org/wiki/Fragile_base_class — embasa: definição do problema e existência de restrições de herança que o evitam.
 - Barbara Liskov, *Data Abstraction and Hierarchy* (OOPSLA 1987) (não aberto: o PDF disponível era digitalização sem texto; citado por conhecimento consolidado, capítulo/seção: argumento de subtipo × herança de implementação) — embasa: herança de implementação quebra o encapsulamento; substituibilidade de comportamento; confirmado por Wikipedia (Fragile base class) e Metz (cap. 7, contrato de Liskov).
 
 **Blogs**
+
 - Martin Fowler, *TellDontAsk* — https://martinfowler.com/bliki/TellDontAsk.html — embasa: princípio, atribuição a Hunt e Thomas, ressalvas de Fowler.
 - Martin Fowler, *GetterEradicator* — https://martinfowler.com/bliki/GetterEradicator.html — embasa: encapsulamento é esconder decisões, não dados; regra de Kent Beck sobre chamadas múltiplas; classe de dados como alerta; coisas que mudam juntas ficam juntas.
 - Martin Fowler, *AnemicDomainModel* — https://martinfowler.com/bliki/AnemicDomainModel.html — embasa: modelo anêmico, serviço fino, custo sem benefício.
@@ -289,6 +298,7 @@ classe ConjuntoContador implementa Conjunto
 - thoughtbot, *Ruby Science: Tell, Don't Ask* — https://thoughtbot.com/ruby-science/tell-dont-ask.html — embasa: exemplo "antes/depois", interface pública como passivo, relação com os cheiros *feature envy* e *shotgun surgery*.
 
 **Sites/guias de referência**
+
 - Wikipedia, *Composition over inheritance* — https://en.wikipedia.org/wiki/Composition_over_inheritance — embasa: definição, benefícios, custo de repasse, quando herança é preferível, estudo empírico.
 - Wikipedia, *Null object pattern* — https://en.wikipedia.org/wiki/Null_object_pattern — embasa: intenção, estrutura, risco de esconder erros, não usar só para tirar verificações.
 - Wikipedia, *Law of Demeter* — https://en.wikipedia.org/wiki/Law_of_Demeter — embasa: enunciado formal, custo de métodos de repasse.

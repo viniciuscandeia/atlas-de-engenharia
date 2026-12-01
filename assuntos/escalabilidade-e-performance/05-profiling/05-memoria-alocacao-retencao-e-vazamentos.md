@@ -19,6 +19,7 @@ relacionados: [escalabilidade-e-performance/05-profiling/01-escolha-do-perfil-e-
 **Custo de coleta de lixo e taxa de alocação.** Em coletores por rastreamento, o custo por ciclo cresce com o heap vivo (marcação e varredura), e a frequência de ciclos cresce com a taxa de alocação dividida pela folga de heap permitida. Quando se compõem as duas relações em regime estável, o heap vivo quase se cancela: o custo total de coleta fica proporcional à taxa de alocação, dividida pelo fator de folga do heap, vezes o custo por byte. Em exemplo numérico de um guia de runtime, 10 MiB/s de alocação com 10 MiB vivos dá cerca de 10% de CPU em coleta com heap total de 20 MiB; dobrar a folga reduz a CPU à metade (cerca de 5%) e eleva o heap total para 30 MiB. É modelo simplificado, mas explica por que reduzir alocação costuma ser a otimização de maior retorno nesses runtimes.
 
 **Como o perfil de memória é construído.**
+
 - Perfis de alocação são **amostrados por bytes**: em média, uma alocação a cada N bytes (por exemplo, a cada meio megabyte) é registrada com a pilha. Os totais por pilha são estimativas. Pilhas de alocações pequenas e frequentes aparecem com precisão menor em coletas curtas.
 - O perfil de memória retida reflete o estado da **última coleta de lixo concluída** e omite alocações recentes para não enviesar em direção ao que ainda é lixo. Sem nenhuma coleta, mostra tudo.
 - Um mesmo perfil costuma oferecer quatro vistas: bytes e objetos, cada uma em uso (retidos) ou alocados desde o início. A vista de contagem de objetos pode divergir da de bytes: em um exemplo, a maior parte das alocações vinha de um caminho de código e a maior parte dos bytes, de outro.
@@ -72,6 +73,7 @@ relacionados: [escalabilidade-e-performance/05-profiling/01-escolha-do-perfil-e-
 ## Checklist
 
 **Ao planejar**
+
 - [ ] O sintoma foi classificado: taxa de alocação ou retenção.
 - [ ] Há perfil de retenção e de alocação disponíveis em produção a custo baixo.
 - [ ] A coleta de perfis de retenção ocorre após ciclos de coleta de lixo.
@@ -79,6 +81,7 @@ relacionados: [escalabilidade-e-performance/05-profiling/01-escolha-do-perfil-e-
 - [ ] Rastreamento integral do alocador está limitado a ambiente de teste.
 
 **Ao revisar**
+
 - [ ] Foram comparados ao menos dois perfis separados no tempo.
 - [ ] O crescimento é contínuo e não um aquecimento de cache.
 - [ ] Bytes e objetos foram vistos; o caminho apontado é o de maior retenção em bytes.
@@ -123,17 +126,21 @@ depois: buffer = obter_de_pool(); processar(buffer); devolver(buffer)   // medir
 ## Referências
 
 **Livros**
+
 - Brendan Gregg, *Systems Performance: Enterprise and the Cloud*, 2ª ed., cap. 7 (Memory) — https://www.brendangregg.com/systems-performance-2nd-edition-book.html — embasa: existência de capítulo dedicado a memória e a técnicas de análise (apenas a página oficial e o sumário foram lidos). Amostra oficial da editora: https://ptgmedia.pearsoncmg.com/images/9780136820154/samplepages/9780136820154_Sample.pdf — embasa: o índice remissivo lista flame graphs de bytes de alocação e de falhas de página.
 - Brendan Gregg, *BPF Performance Tools*, cap. 7 (Memory) — https://www.brendangregg.com/bpf-performance-tools-book.html — embasa: existência de ferramentas de rastreamento de memória; apenas a página oficial e o sumário foram lidos.
 
 **Artigos/papers**
+
 - Google-Wide Profiling (Ren et al., IEEE Micro, 2010) — https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/36575.pdf — embasa: coleta contínua de perfis de alocação de heap por processo, junto com CPU e contenção, e uso de perfis para comparação ao longo do tempo.
 
 **Blogs**
+
 - Brendan Gregg, *Memory Flame Graphs* (Memory Leak and Growth Flame Graphs) — https://www.brendangregg.com/FlameGraphs/memoryflamegraphs.html — embasa: quatro técnicas de rastreamento e seu custo (4 vezes mais lento, perda de 33% de vazão), memória virtual contra residente, bytes contra contagem, comparação com instância saudável, linhas de base diárias.
 - Equipe da linguagem Go, *Profiling Go Programs* — https://go.dev/blog/pprof — embasa: amostragem de alocação por bytes (uma a cada cerca de meio megabyte), vistas de objetos e bytes, laço de reduzir alocações e medir.
 
 **Sites/guias de referência**
+
 - Eclipse Memory Analyzer, *Finding a Memory Leak* — https://help.eclipse.org/latest/topic/org.eclipse.mat.ui.help/reference/findingmemoryleak.html — embasa: roteiro de análise (visão geral, grandes blocos, conteúdo, quem os mantém vivos), árvore de dominância ordenada por tamanho retido, agrupamento por tipo, pontos de acúmulo, caminhos até as raízes.
 - Perfetto, *Heap Dump Explorer* — https://perfetto.dev/docs/visualization/heap-dump-explorer — embasa: tamanho retido, árvore de dominância, caminho mais curto a partir de uma raiz, despejo como instantâneo sem sítio de alocação, contra perfil de alocação.
 - Guia do coletor de lixo da linguagem Go — https://go.dev/doc/gc-guide — embasa: relação entre taxa de alocação, folga de heap e custo de coleta, exemplo numérico, heurísticas de 15% e 5%, análise de escape.

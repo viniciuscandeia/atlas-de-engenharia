@@ -80,6 +80,7 @@ Cada implementação cobre um subconjunto dessas fases; algumas não incluem res
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Toda chamada que cruza processo tem timeout de conexão, de resposta/total e de espera por recurso local.
 - [ ] O prazo absoluto é definido na borda do sistema, a partir do orçamento de tempo da requisição do usuário ou do SLO.
 - [ ] Existe mecanismo (nativo ou cabeçalho/metadado) para propagar o tempo restante a todo serviço da cadeia.
@@ -91,6 +92,7 @@ Cada implementação cobre um subconjunto dessas fases; algumas não incluem res
 - [ ] Conexões e pools são estabelecidos na inicialização, antes de aceitar tráfego.
 
 **Ao revisar**
+
 - [ ] Nenhum cliente usa timeout padrão da biblioteca sem confirmação do valor e do que ele cobre.
 - [ ] Nenhum timeout de jusante excede o de seu chamador; não há valores fixos copiados entre serviços.
 - [ ] Laços de retentativa checam o prazo total antes de cada tentativa.
@@ -167,15 +169,19 @@ Cálculo do valor base: se o p99,9 do banco, medido dentro da região, é 120 ms
 ## Referências
 
 **Livros**
+
 - Michael T. Nygard, *Release It!* (2ª ed.), padrões Timeouts, Fail Fast e Circuit Breaker, capítulo de padrões de estabilidade (não aberto: citado por conhecimento consolidado; trechos corroborados por anotações de leitura em https://github.com/nishantsbi/notes/blob/master/%5Bbook%5D%20release_it.md e pela fonte aberta do SRE book abaixo) — embasa: timeouts em todo ponto de integração, falha rápida quando o SLA não pode ser cumprido, timeout como sinal para o circuit breaker, esperas ilimitadas em threads de requisição como causa próxima de falhas em cascata.
 - Betsy Beyer et al. (org.), *Site Reliability Engineering*, cap. "Addressing Cascading Failures" — https://sre.google/sre-book/addressing-cascading-failures/ — embasa: sempre definir prazo, prazo absoluto propagado com tempo restante decrescente, margem de centenas de milissegundos, evitar prazos fixos no jusante, cancelamento propagado pela árvore de chamadas e de cópias redundantes, evitar prazos muito acima da latência média, retentativa em várias camadas multiplica tentativas (4 por 3 camadas = 64), orçamento de retentativas, exceção do ponto de verificação.
 
 **Artigos/papers**
+
 - Jeffrey Dean, Luiz André Barroso, "The Tail at Scale", CACM, 2013 (página de resumo; texto completo não obtido) — https://research.google/pubs/the-tail-at-scale/ — embasa: contexto de que a cauda de latência cresce com a escala e é tratada com técnicas tolerantes à cauda que reaproveitam recursos de tolerância a falhas; fundamento para o uso de percentis (e não médias) na escolha de timeouts. Detalhes de requisições redundantes com cancelamento vêm do SRE book acima.
 
 **Blogs**
+
 - Marc Brooker, "Timeouts, retries, and backoff with jitter", Amazon Builders' Library — https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter — embasa: timeout em toda chamada entre processos, escolha por taxa de falso timeout (exemplo 0,1% → p99,9), exceções (latência de rede, distribuição estreita), timeouts de conexão e de requisição separados e o que o timer cobre (resolução de nome, handshake de segurança), caso de timeout curto estourando após implantação e correção por conexões antecipadas, retentativa em um único ponto (3^5 = 243), timeout não implica falha do efeito colateral e necessidade de idempotência. O artigo não trata de propagação de prazo (isso vem do SRE book e do guia de RPC).
 
 **Sites/guias de referência**
+
 - grpc.io, guia "Deadlines" — https://grpc.io/docs/guides/deadlines/ — embasa: prazo como instante versus timeout como duração, ausência de prazo por padrão, cancelamento no servidor ao vencer o prazo, aplicação deve parar o trabalho, propagação do prazo do chamador original, envio do tempo restante para evitar problema de relógio dessincronizado, validar prazo com teste de carga.
 - Azure Architecture Center, "Transient fault handling" — https://learn.microsoft.com/en-us/azure/architecture/best-practices/transient-faults — embasa: definir timeout em toda chamada de saída antes de implementar retentativa, tempo total = timeouts + esperas + número de tentativas dentro do SLO, imediata no máximo uma vez, orçamento de retentativas, evitar retentativas em cascata entre camadas, idempotência em operações repetidas.

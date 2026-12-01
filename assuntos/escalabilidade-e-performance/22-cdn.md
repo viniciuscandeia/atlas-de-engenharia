@@ -25,6 +25,7 @@ usuário -> PoP de borda (nível inferior) -> [PoP escudo / nível superior] -> 
 ```
 
 **Classes de conteúdo.**
+
 | Classe | Exemplo | Tratamento |
 |---|---|---|
 | Estático versionado | arquivos com hash do conteúdo no nome | TTL muito longo, imutável, nunca purgar |
@@ -102,6 +103,7 @@ Estudo de uma pilha real de entrega de fotos mostrou a divisão do tráfego por 
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Classificar o conteúdo nas classes (estático versionado, não versionado, dinâmico público, parcial, personalizado, mídia grande) e decidir o que vai atrás da CDN.
 - [ ] Definir a chave de cache por classe: o que entra, o que sai, que cabeçalhos variam e seus valores normalizados.
 - [ ] Definir TTL de borda e TTL de navegador separadamente, e a política de servir obsoleto (revalidação e erro).
@@ -115,6 +117,7 @@ Estudo de uma pilha real de entrega de fotos mostrou a divisão do tráfego por 
 - [ ] Definir métricas e alertas por classe de conteúdo.
 
 **Ao revisar**
+
 - [ ] Nenhuma resposta personalizada ou autenticada é armazenável em cache compartilhado; verificar com amostras de contas diferentes.
 - [ ] Nenhuma resposta pública emite cookie de sessão ou de rastreamento.
 - [ ] Toda entrada que altera o corpo está na chave ou a resposta é privada.
@@ -223,10 +226,12 @@ se PoP ou CDN indisponível:
 ## Referências
 
 **Livros**
+
 - Ilya Grigorik, *High Performance Browser Networking*, caps. 1 (latência e largura de banda), 2 (TCP), 4 (TLS), 12 (HTTP/2) e 13 (otimização da entrega) — https://hpbn.co/ — embasa: por que terminar a conexão perto do usuário e reutilizar conexões com a origem reduz latência (aberto o sumário e a indicação de texto completo online; as regras sobre handshakes e conexões persistentes foram confirmadas pelo artigo de Nygren e outros e pelo guia web.dev; nota: o sumário não cita CDN, a aplicação a CDN é inferência).
 - Alex Xu, *System Design Interview: An Insider's Guide* (volume 1), capítulo "Scale From Zero to Millions of Users", seção de CDN — (não aberto: citado por conhecimento consolidado) — embasa: CDN como camada para estáticos, TTL e invalidação por URL versionada; confirmado também por https://web.dev/articles/content-delivery-networks.
 
 **Artigos/papers**
+
 - Erik Nygren, Ramesh K. Sitaraman, Jennifer Sun, *The Akamai Network: A Platform for High-Performance Internet Applications*, ACM SIGOPS OSR, 2010 — https://groups.cs.umass.edu/wp-content/uploads/sites/3/2019/12/The-akamai-network-a-platform-for-high-performance-internet-applications.pdf — embasa: mapeamento do usuário ao servidor, distribuição em camadas (offload na casa de 90% altos, origem gerencia dezenas de conexões de pais em vez de milhares), conexões persistentes e sobreposição de rotas (30% a 50% de ganho em transações pequenas), pré-busca de recursos embutidos, filosofia de que falhas são normais.
 - Qi Huang et al., *An Analysis of Facebook Photo Caching*, SOSP 2013 — https://www.cs.cornell.edu/~qhuang/papers/sosp_fbanalysis.pdf — embasa: divisão do tráfego por camada (65,5% / 20,0% / 4,6% / 9,9%), acertos por camada (58,0% na borda, 31,8% na origem), popularidade Zipf e acerto quase total no topo, redirecionamento para PoPs remotos reduzindo acerto, ganho potencial de coordenar bordas e de políticas de evicção melhores.
 - David Karger et al., *Consistent Hashing and Random Trees: Distributed Caching Protocols for Relieving Hot Spots on the World Wide Web*, STOC 1997 — https://cs.brown.edu/courses/csci2950-u/f09/papers/chash97stoc.pdf — embasa: pontos quentes de conteúdo, árvore de caches que coalesce requisições, hash consistente para distribuir objetos entre caches com visões divergentes e remapeamento mínimo.
@@ -234,11 +239,13 @@ se PoP ou CDN indisponível:
 - M. Nottingham (RFC 5861), *HTTP Cache-Control Extensions for Stale Content* — https://www.rfc-editor.org/rfc/rfc5861.html — embasa: servir obsoleto durante revalidação e em caso de erro, com janelas limitadas.
 
 **Blogs**
+
 - Blog da Cloudflare, *Introducing Regional Tiered Cache* — https://blog.cloudflare.com/introducing-regional-tiered-cache/ — embasa: trade-off entre poucos níveis superiores (menos conexões na origem, maior acerto) e muitos (menor latência de cauda), nível regional intermediário (melhora de 50 a 100 ms na cauda de acertos).
 - Netflix, *How Netflix works with ISPs around the globe to deliver a great viewing experience* — https://about.netflix.com/en/news/how-netflix-works-with-isps-around-the-globe-to-deliver-a-great-viewing-experience — embasa: servidores de cache dentro das redes de acesso, preenchimento fora do pico, pré-posicionamento orientado por modelos de popularidade, tráfego servido perto do usuário.
 - Mark Nottingham, *Caching Tutorial for Web Authors and Webmasters* — https://www.mnot.net/cache_docs/ — embasa: URLs consistentes, mudança de URL como forma mais eficaz de invalidar, cookies dificultando cache, validadores.
 
 **Sites/guias de referência**
+
 - web.dev, *Content delivery networks (CDNs)* — https://web.dev/articles/content-delivery-networks — embasa: como a CDN reduz RTT e carga, meta de ~90% de acerto, fatores que fragmentam a chave (parâmetros, ordem, `Vary`, cookies), TTLs por tipo, purga por etiqueta, "hold-till-told", otimizações de conexão e compressão.
 - Documentação da Cloudflare, *Cache keys* — https://developers.cloudflare.com/cache/how-to/cache-keys/ — embasa: componentes da chave padrão, fragmentar × consolidar, normalização de URL alinhada à origem, risco de envenenamento e de queda do acerto com chave customizada.
 - Documentação da Cloudflare, *Tiered Cache* — https://developers.cloudflare.com/cache/how-to/tiered-cache/ — embasa: níveis inferior e superior, apenas o superior busca na origem, topologias e seus efeitos em acerto e latência.

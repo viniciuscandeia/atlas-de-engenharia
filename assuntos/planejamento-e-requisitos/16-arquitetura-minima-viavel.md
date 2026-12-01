@@ -143,6 +143,7 @@ A diferença operacional entre tracer e protótipo: se não for possível jogar 
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Os requisitos de qualidade conhecidos estão escritos como cenários mensuráveis e priorizados (ver [03-cenarios-de-atributos-de-qualidade](./03-cenarios-de-atributos-de-qualidade.md))?
 - [ ] Os cinco ou seis maiores riscos de engenharia estão listados como cenários de falha, com a técnica de mitigação escolhida e a decisão de parar?
 - [ ] Para cada decisão fundamental candidata, o teste de inclusão foi aplicado (viabilidade/sustentabilidade ou reversão antieconômica)?
@@ -157,6 +158,7 @@ A diferença operacional entre tracer e protótipo: se não for possível jogar 
 - [ ] As práticas que mantêm a mudança barata (testes, integração contínua, refactoring) existem desde o primeiro dia?
 
 **Ao revisar**
+
 - [ ] O esqueleto está verde, implantável por automação e é o ponto de partida dos novos desenvolvedores?
 - [ ] Algum código de protótipo ou spike foi promovido sem reescrita?
 - [ ] Existe abstração ou parâmetro sem pedido concreto que o justifique?
@@ -243,12 +245,14 @@ passos do esqueleto (ordem):
 ## Referências
 
 **Livros**
+
 - George Fairbanks, *Just Enough Software Architecture: A Risk-Driven Approach*, cap. 3 (modelo orientado a risco) — (não aberto: citado por conhecimento consolidado); o modelo foi confirmado por duas fontes abertas do próprio autor listadas em Artigos/papers — embasa: modelo orientado a risco, esforço proporcional ao risco, modelos parciais, projeto incompleto aceitável.
 - Steve Freeman e Nat Pryce, *Growing Object-Oriented Software, Guided by Tests*, cap. 4 ("Kick-Starting the Test-Driven Cycle") e cap. 10 ("The Walking Skeleton") — sumário oficial: https://growing-object-oriented-software.com/toc.html — embasa: o esqueleto ambulante como primeiro passo, decidir sua forma, construir fontes de feedback, expor incerteza cedo (não aberto: citado por conhecimento consolidado; só o sumário foi aberto; a definição foi confirmada pela fonte aberta de Gojko Adzic em Blogs).
 - Andrew Hunt e David Thomas, *The Pragmatic Programmer*, tópico sobre tracer bullets — (não aberto: citado por conhecimento consolidado); confirmado pela entrevista dos autores listada em Sites/guias de referência — embasa: tracer code como linha fina de execução de ponta a ponta, permanente, versus protótipo descartável; construir o esqueleto e acrescentar uma funcionalidade por vez.
 - Murat Erder, Pierre Pureur e Eoin Woods, *Continuous Architecture in Practice*, princípios de arquitetura contínua — (não aberto: citado por conhecimento consolidado); os princípios foram confirmados no site oficial dos autores, listado em Sites/guias de referência — embasa: focar em atributos de qualidade, adiar decisões de projeto até serem necessárias, projetar para mudança, para construir/testar/implantar/operar e alinhar equipes ao sistema.
 
 **Artigos/papers**
+
 - Pierre Pureur e Kurt Bittner, "A Minimum Viable Product Needs a Minimum Viable Architecture" (InfoQ) — https://www.infoq.com/articles/minimum-viable-architecture — embasa: duas leituras de AMV, relação MVP/AMV, teste de inclusão, QAR conhecidos, monitoramento como QAR.
 - Pierre Pureur e Kurt Bittner, artigo sobre "enough architecture" no MVA (InfoQ) — https://www.infoq.com/articles/mva-enough-architecture — embasa: metáfora da corda, decidir cedo versus adiar, gatilhos de revisão, deriva da AMV, dívida do MVP.
 - Pierre Pureur e Kurt Bittner, artigo das três perguntas para uma arquitetura melhor (InfoQ) — https://www.infoq.com/articles/three-questions-better-architecture — embasa: três perguntas (vale a pena a ideia? quanta performance e escala? quanta manutenibilidade?), segurança fora do trade-off.
@@ -259,11 +263,13 @@ passos do esqueleto (ordem):
 - Martin Fowler, "Yagni" — https://martinfowler.com/bliki/Yagni.html — embasa: custos de construção, atraso, carga e reparo; funcionalidade presuntiva; YAGNI não contra refactoring; práticas habilitadoras.
 
 **Blogs**
+
 - Martin Fowler, "MonolithFirst" — https://martinfowler.com/bliki/MonolithFirst.html — embasa: começar com unidade única modular, fronteiras difíceis de acertar cedo, posição minoritária de começar com serviços.
 - Gojko Adzic, "Forget the walking skeleton, put it on crutches" — https://gojko.net/2014/06/09/forget-the-walking-skeleton-put-it-on-crutches/ — embasa: definição do walking skeleton atribuída ao livro de Cockburn (pequena implementação ponta a ponta que liga os principais componentes), dancing skeleton, alternativa minoritária das muletas.
 - Rebecca Wirfs-Brock, "Agile Architecture Myths #2: architecture decisions should be made at the last responsible moment" — https://wirfs-brock.com/rebecca/blog/2011/01/18/agile-architecture-myths-2-architecture-decisions-should-be-made-at-the-last-responsible-moment/ — embasa: "momento mais responsável", quais decisões tomar cedo, custo de atrasar.
 - Simon Brown, "Software Architecture isn't about Big Design Up-Front" (artigo do autor; o livro dele, *Software Architecture for Developers*, não foi aberto) — https://dev.to/simonbrown/software-architecture-isn-t-about-big-design-up-front-4hol — embasa: nem projeto antecipado enorme nem nenhum; critérios de parada; decisões significativas definidas pelo custo de mudança; timebox de horas a semanas.
 
 **Sites/guias de referência**
+
 - Continuous Architecture (site dos autores) — https://continuousarchitecture.com/continuous-architecture-principles/ — embasa: seis princípios de arquitetura contínua usados nas regras de adiar e de projetar para mudança.
 - Artima, "Tracer Bullets and Prototypes" (entrevista com Hunt e Thomas) — https://www.artima.com/articles/tracer-bullets-and-prototypes — embasa: tracer versus protótipo, esqueleto de ponta a ponta, uma funcionalidade por vez.

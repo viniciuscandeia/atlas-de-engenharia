@@ -12,6 +12,7 @@ relacionados: [banco-de-dados/04-chaves-e-integridade-referencial, banco-de-dado
 **Transação** é uma sequência de operações que o banco trata como uma unidade lógica: ou todas têm efeito (commit), ou nenhuma tem (rollback/abort). Existe para que a aplicação não precise raciocinar sobre falhas parciais, quedas no meio de uma escrita e execuções simultâneas intercaladas.
 
 **ACID** descreve quatro propriedades, de peso muito desigual:
+
 - **Atomicidade**: tudo ou nada. É sobre abortar e descartar escritas parciais, não sobre concorrência.
 - **Consistência**: a aplicação define invariantes (saldo não negativo, soma de itens igual ao total) e o banco só ajuda a mantê-las. É propriedade da aplicação; atomicidade, isolamento e constraints são os meios. Invariantes que o banco consegue declarar (unicidade, chave estrangeira, CHECK) devem ser declaradas; ver [chaves e integridade referencial](./04-chaves-e-integridade-referencial.md).
 - **Isolamento**: transações concorrentes não enxergam estados intermediários umas das outras. O ideal teórico é a **serializabilidade**: o resultado equivale a alguma execução uma por vez. Na prática bancos oferecem níveis mais fracos por desempenho, e "mais fraco" significa que anomalias específicas são permitidas.
@@ -47,6 +48,7 @@ O padrão define quatro níveis em termos de três fenômenos (dirty read, non-r
 | serializable | não | não | não |
 
 Limitações que a aplicação precisa conhecer:
+
 - A tabela é **piso mínimo**, não implementação. Um banco pode oferecer mais do que o nível declara (por exemplo, repeatable read que também impede phantom).
 - A definição por três fenômenos é incompleta: ignora dirty write, lost update, read skew e write skew. Um nível "serializable" que apenas impeça os três fenômenos ainda pode produzir resultados não serializáveis.
 - O nome **repeatable read** é usado com significados diferentes: em um banco é snapshot isolation (que permite write skew); em outro, bloqueio que impede lost update mas pode ter comportamento diferente em leituras só de leitura; em outro ainda, equivale a serializable. Nunca presuma garantia pelo nome.
@@ -63,6 +65,7 @@ Limitações que a aplicação precisa conhecer:
 **Serializable snapshot isolation (SSI).** Mantém SI e adiciona monitoramento: registra o que cada transação leu (marcas de leitura, não bloqueantes) e detecta antidependências rw. Toda anomalia de SI contém uma "estrutura perigosa" de duas arestas rw consecutivas; o banco aborta uma transação do trio quando detecta essa estrutura. Detecção é conservadora: há **falsos positivos** (aborta execuções que seriam serializáveis). Não bloqueia leitores, não gera deadlock por essas marcas, e a primeira transação a commitar normalmente vence. Leituras só de leitura declaradas podem usar **snapshot seguro** e nunca abortar.
 
 **Escolha de implementação por categoria:**
+
 - Otimista (SI/SSI): conflito vira aborto; exige nova tentativa; melhor com muito mais leitura que escrita e baixa contenção.
 - Pessimista (2PL): conflito vira espera; sem abortos de serialização, mas com deadlocks; melhor com alta contenção sobre poucos itens.
 
@@ -116,6 +119,7 @@ Em SI e SSI o banco pode abortar uma transação válida porque ela conflita com
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Listar as invariantes de negócio que envolvem mais de uma linha ou mais de uma tabela.
 - [ ] Para cada invariante, marcar o mecanismo de proteção: constraint declarativa, atualização atômica, bloqueio, versão otimista ou serializable.
 - [ ] Registrar nível de isolamento padrão do banco e o que ele de fato garante (testado, não presumido).
@@ -126,6 +130,7 @@ Em SI e SSI o banco pode abortar uma transação válida porque ela conflita com
 - [ ] Definir timeouts de transação ociosa, de espera por bloqueio e de duração máxima.
 
 **Ao revisar**
+
 - [ ] Nenhuma leitura-modificação-escrita sem defesa explícita contra lost update.
 - [ ] Nenhum padrão "checar e agir" sobre conjunto de linhas abaixo de serializable sem linha-guarda ou constraint.
 - [ ] Nenhuma chamada de rede, espera de usuário ou tarefa pesada dentro da transação.
@@ -261,16 +266,20 @@ ESPERADO sob garantia X: S2 falha com 40001 ou fica bloqueada, e o estado final 
 ## Referências
 
 **Livros**
+
 - Martin Kleppmann, *Designing Data-Intensive Applications*, cap. 7 (Transactions) — https://dataintensive.net/ — embasa: tratamento de ACID, anomalias, snapshot isolation, lost update, write skew, serializabilidade (a página oficial apresenta o livro; o sumário detalhado fica no editor, não aberto por bloqueio de acesso) e a lista de anomalias e vocabulário adotados.
 
 **Artigos/papers**
+
 - Hal Berenson, Phil Bernstein, Jim Gray, Jim Melton, Elizabeth O'Neil, Patrick O'Neil, *A Critique of ANSI SQL Isolation Levels*, SIGMOD 1995 — https://arxiv.org/pdf/cs/0701157 — embasa: crítica das definições do padrão, dirty write (P0), lost update (P4), read skew (A5A), write skew (A5B), definição de snapshot isolation e sua incomparabilidade com repeatable read.
 - Dan R. K. Ports, Kevin Grittner, *Serializable Snapshot Isolation in PostgreSQL*, VLDB 2012 — https://www.vldb.org/pvldb/vol5/p1850_danrkports_vldb2012.pdf — embasa: estrutura perigosa de duas antidependências rw, marcas de leitura (SIREAD) não bloqueantes, falsos positivos, snapshot seguro e regra de nova tentativa.
 
 **Blogs**
+
 - Martin Kleppmann, *Hermitage: Testing the "I" in ACID* — https://martin.kleppmann.com/2014/11/25/hermitage-testing-the-i-in-acid.html — embasa: nomes de nível enganosos entre bancos, níveis padrão que não previnem todas as corridas, necessidade de testar o comportamento.
 
 **Sites/guias de referência**
+
 - Documentação do PostgreSQL, *Transaction Isolation* — https://www.postgresql.org/docs/current/transaction-iso.html — embasa: fenômenos do padrão, read committed com reavaliação de linhas, repeatable read como snapshot isolation com erro de serialização, serializable com SSI e conselhos de nova tentativa e transações curtas.
 - Documentação do PostgreSQL, *Explicit Locking* — https://www.postgresql.org/docs/current/explicit-locking.html — embasa: bloqueio de leitura para escrita (FOR UPDATE) contra lost update e seus limites sob repeatable read e serializable.
 - PostgreSQL Wiki, *SSI* — https://wiki.postgresql.org/wiki/SSI — embasa: exemplos de write skew, relatório em lote, nova tentativa e não determinismo de qual transação falha.

@@ -38,6 +38,7 @@ relacionados: [design-de-codigo/11-organizacao-da-logica-de-negocio, design-de-c
 | Campo de identidade, mapeamento de chave estrangeira | Técnicas estruturais para guardar a chave no objeto e trocar referências por chaves e vice-versa. |
 
 **Registro ativo.** Aplica-se quando o domínio é simples e as classes correspondem quase 1:1 às tabelas. A vantagem é a economia de indireção: quem lê a classe vê dados, regras e persistência. As restrições que ele impõe ao modelo:
+
 - A forma da classe segue a forma da tabela (uma classe por tabela, campos por coluna). O modelo não pode ser fatiado em classes menores livremente.
 - A herança de domínio e padrões que dependem dela (estratégia, polimorfismo) esbarram na ausência de herança no banco.
 - A lógica de domínio só é testável com banco ou com substitutos do acesso a dados embutidos no próprio objeto.
@@ -53,6 +54,7 @@ relacionados: [design-de-codigo/11-organizacao-da-logica-de-negocio, design-de-c
 **Mapa de identidade.** Sem ele, ler a mesma linha por dois caminhos produz dois objetos independentes; atualizar ambos e gravar faz uma gravação sobrescrever a outra e deixa o código com duas verdades sobre o mesmo dado. O mapa guarda, por tipo e chave, cada objeto lido; toda leitura consulta o mapa primeiro e só vai ao banco se não encontrar. Escopo correto: uma transação de negócio (uma requisição, um caso de uso, uma unidade de trabalho). Seu propósito primário é a correção da identidade; a economia de leituras é efeito colateral. Um mapa de vida longa e compartilhado entre operações vira cache com dados vencidos e problemas de concorrência: isso é decisão de cache (assunto 5), não de identidade. Consultas ainda vão ao banco; o resultado é que passa pelo mapa para devolver a instância já conhecida.
 
 **Carga tardia.** Existe porque carregar um objeto com todas as suas referências pode puxar um grafo enorme. A carga tardia deixa um marcador no lugar e só busca os dados quando alguém segue o elo. Efeitos sobre o design:
+
 - *Encapsulamento*: o objeto passa a ter I/O oculto dentro de um acesso a campo ou coleção; o chamador não vê onde o banco é tocado.
 - *Fronteiras*: o grafo de objetos fica aberto para o banco por trás dos limites do modelo. Um objeto que escapa do escopo em que foi carregado pode falhar ou devolver dados incompletos ao ser navegado depois.
 - *Previsibilidade*: o custo de uma função passa a depender de quais campos o chamador acessa; consultas surgem em laços, em serialização e em exibição. O padrão de falha típico (muitas consultas pequenas) é tratado no assunto de banco de dados.
@@ -66,6 +68,7 @@ Variantes: inicialização tardia (um valor especial como nulo indica "não carr
 **Ignorância de persistência.** É o grau em que as classes de domínio são objetos comuns, focados no problema de negócio, sem código acrescentado por razão de infraestrutura. Teste prático: o módulo de domínio importa bibliotecas de acesso a dados ou de mapeamento? Se sim, há infraestrutura dentro do núcleo. É um espectro, não um binário. O ganho: domínio testável sem banco, evolução independente do esquema e da tecnologia, foco no negócio. O custo: mapeamento mantido à parte, mais código, mais indireção para quem não conhece o padrão, perda de atalhos da ferramenta, e restrições práticas (alguns recursos de carga tardia ou de rastreio de mudanças exigem concessões no modelo). O custo só compensa quando o domínio é complexo o bastante; em CRUD simples nem o modelo rico nem o isolamento se pagam.
 
 **Modelo de domínio separado do modelo de persistência.** Há três posições, em ordem crescente de isolamento e custo:
+
 1. *Uma só classe, com anotação ou herança de ferramenta*: o modelo depende do mecanismo de mapeamento. Barato; o domínio fica acoplado.
 2. *Uma só classe, mapeamento externo*: o domínio fica puro e o mapeamento, em arquivo ou código à parte, referencia o domínio (a dependência aponta para o domínio). O melhor custo-benefício para domínios ricos.
 3. *Duas classes (domínio e registro de persistência) mais tradutor*: isolamento máximo; campos duplicados, código de tradução e risco de divergência. Só quando o modelo limpo não pode ser mapeado diretamente, o esquema é imposto por terceiros ou o armazenamento é muito diferente do modelo.
@@ -119,6 +122,7 @@ Regra de partida: modele o domínio sem copiar o esquema e trate o esquema como 
 | Muitas classes sem comportamento, CRUD sobre tabelas | Registro ativo ou gateway; não pagar por isolamento | Domínio rico real: mapeador |
 
 **Sinais de que o registro ativo atrapalha** (qualquer dois justificam migrar):
+
 - Classe de domínio precisa ser dividida em duas ou mais classes por tabela ou a mesma tabela alimenta várias classes.
 - Regra de domínio precisa de polimorfismo ou estratégia e a hierarquia não cabe nas tabelas.
 - Teste de uma regra exige banco, ou o objeto precisa de um substituto do acesso a dados embutido nele.
@@ -131,6 +135,7 @@ Regra de partida: modele o domínio sem copiar o esquema e trate o esquema como 
 ## Checklist
 
 **Ao planejar**
+
 - [ ] O padrão de organização da lógica (roteiro, módulo de tabela, modelo de domínio) está decidido e o padrão de acesso combina com ele.
 - [ ] Está definido quem é dono do esquema e se ele pode evoluir com o modelo.
 - [ ] Foi decidido se o domínio será isolado do mapeamento e em que grau (posição 1, 2 ou 3).
@@ -142,6 +147,7 @@ Regra de partida: modele o domínio sem copiar o esquema e trate o esquema como 
 - [ ] Existe plano de testes: domínio sem banco, mapeamento com banco.
 
 **Ao revisar**
+
 - [ ] Todo SQL está atrás de gateway, mapeador, buscador ou objeto de consulta.
 - [ ] Nenhum gateway contém regra de domínio.
 - [ ] Um único padrão persiste o modelo (sem mistura de registro ativo e mapeador para as mesmas classes).
@@ -279,20 +285,24 @@ retorne linhas.mapear(ResumoPedidoDto)
 ## Referências
 
 **Livros**
+
 - Martin Fowler, *Patterns of Enterprise Application Architecture*, cap. 3 (Mapping to Relational Databases) e cap. 10 (Data Source Architectural Patterns) — https://ptgmedia.pearsoncmg.com/images/0321127420/samplechapter/fowlerch03.pdf (capítulo de amostra aberto) — embasa: escolha entre gateways, registro ativo e mapeador conforme a lógica de domínio, problema comportamental, mapa de identidade, carga tardia, campo de identidade, mapeamento de chave estrangeira, construção do modelo antes do banco com iterações curtas, não misturar padrões.
 - Martin Fowler, *Patterns of Enterprise Application Architecture*, cap. 10 (trecho publicado) — https://informit.com/articles/article.aspx?p=30661 — embasa: limites do registro ativo, quando gateways não servem a um modelo de domínio, mapeador como isolamento completo, gateway para interfaces externas.
 - Harry Percival e Bob Gregory, *Architecture Patterns with Python* (publicado abertamente online), caps. 1 e 2 — https://www.cosmicpython.com/book/chapter_02_repository.html e https://www.cosmicpython.com/book/chapter_01_domain_model.html — embasa: inversão de dependência no mapeamento, ignorância de persistência, custos e benefícios do mapeamento externo, retorno do isolamento condicionado à complexidade do domínio.
 - Jimmy Nilsson, *Applying Domain-Driven Design and Patterns*, cap. 6 (Preparing for Infrastructure; trecho aberto) — https://www.infoq.com/articles/Nilsson-Domain-Driven-Design — embasa: definição de ignorância de persistência e teste prático da dependência do domínio em bibliotecas de infraestrutura.
 
 **Artigos/papers**
+
 - Ted Neward, *The Vietnam of Computer Science* (2006) — https://www.odbms.org/wp-content/uploads/2013/11/031.01-Neward-The-Vietnam-of-Computer-Science-June-2006.pdf — embasa: lista dos problemas do descompasso (herança, associações, identidade, esquema de dois lados, propriedade do esquema, objeto parcial e paradoxo do momento de carga, linguagens de consulta).
 - Scott W. Ambler, *Mapping Objects to Relational Databases: O/R Mapping In Detail* — http://agiledata.org/essays/mappingObjects.html — embasa: informação de sombra (chaves e marcadores de concorrência), estratégias de herança, mapeamento de relacionamentos, regras de partida (uma classe por tabela, uma tabela por hierarquia), esquema como restrição e não como determinante.
 
 **Blogs**
+
 - Martin Fowler, *OrmHate* — https://martinfowler.com/bliki/OrmHate.html — embasa: por que a ferramenta de mapeamento costuma superar a solução caseira, limites de 80 a 90%, leitura por consulta direta e CQRS, SQL como saída, opções para evitar o descompasso.
 - Jeff Atwood, *Object-Relational Mapping is the Vietnam of Computer Science* — https://blog.codinghorror.com/object-relational-mapping-is-the-vietnam-of-computer-science/ — embasa: posição minoritária de escolher um lado e a lista de opções de Neward.
 
 **Sites/guias de referência**
+
 - Catálogo de padrões de Fowler: Active Record — https://martinfowler.com/eaaCatalog/activeRecord.html — embasa: definição do registro ativo.
 - Data Mapper — https://martinfowler.com/eaaCatalog/dataMapper.html — embasa: isolamento mútuo entre objetos e banco.
 - Identity Map — https://martinfowler.com/eaaCatalog/identityMap.html — embasa: problema da dupla carga e escopo por transação de negócio.

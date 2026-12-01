@@ -12,6 +12,7 @@ relacionados: [escalabilidade-e-performance/01-fundamentos-de-desempenho-e-escal
 **A rede não é gratuita nem instantânea.** Quatro das oito falácias da computação distribuída ("a rede é confiável", "a latência é zero", "a largura de banda é infinita", "o custo de transporte é zero") são a origem da maioria dos problemas de desempenho entre componentes. Uma chamada remota se parece com uma chamada local no código, mas custa de centenas de microssegundos a centenas de milissegundos, falha parcialmente e tem variância alta.
 
 **Componentes da latência de uma troca de mensagens.**
+
 - *Propagação*: distância dividida pela velocidade do sinal. Em fibra, a regra prática é ~200.000 km/s; só depende de distância e meio, e não se reduz com mais banda. Ordens de grandeza de ida e volta (RTT) ideal: ~42 ms entre costa leste e oeste dos EUA, ~56 ms entre Nova York e Londres, ~160 ms entre Nova York e Sydney (na prática 200 a 300 ms).
 - *Transmissão*: tamanho do payload dividido pela taxa do enlace. Domina em payloads grandes e links lentos.
 - *Processamento*: serialização, desserialização, criptografia, tratamento no destino.
@@ -28,6 +29,7 @@ relacionados: [escalabilidade-e-performance/01-fundamentos-de-desempenho-e-escal
 **Reutilização e multiplexação.** Reutilizar uma conexão elimina o handshake e a partida lenta nas requisições seguintes: com N requisições sequenciais, economiza-se (N−1) × RTT de estabelecimento. Em protocolos sem multiplexação, uma conexão atende uma resposta por vez; para paralelismo é preciso abrir várias conexões (custo de memória, CPU e janelas independentes). Em protocolos com multiplexação, várias requisições concorrentes viajam intercaladas em uma única conexão, cada uma em seu fluxo, com controle de fluxo por crédito por fluxo e por conexão.
 
 **Bloqueio de cabeça de fila (head-of-line blocking, HOL).** Ocorre quando um item atrasado impede que itens atrás dele, que já poderiam ser entregues, avancem. Existe em dois níveis:
+
 - *Nível de aplicação*: em uma conexão sem multiplexação, uma resposta lenta atrasa todas as seguintes na mesma conexão (e enviar várias requisições em fila, "pipelining", não resolve, pois as respostas ainda saem em ordem). A multiplexação resolve este nível.
 - *Nível de transporte*: o transporte confiável e ordenado entrega bytes em ordem; um segmento perdido atrasa todos os fluxos multiplexados naquela conexão até a retransmissão, e a perda reduz a janela de congestionamento da conexão inteira. Multiplexar muitos fluxos sobre uma única conexão ordenada troca o HOL de aplicação pelo HOL de transporte. Transportes modernos com fluxos independentes (sobre datagramas) entregam cada fluxo sem esperar os demais, e combinam o handshake de transporte com o de criptografia em 1 RTT (e 0 RTT em retomada, sem proteção contra repetição de mensagem, logo só para operações idempotentes).
 
@@ -38,11 +40,13 @@ relacionados: [escalabilidade-e-performance/01-fundamentos-de-desempenho-e-escal
 **Paralelização de chamadas independentes.** Se as chamadas não dependem uma da outra, emiti-las em paralelo faz a latência ser `max(latências)` em vez de `soma(latências)`. O custo: mais carga instantânea no destino, e a latência do conjunto passa a ser a do mais lento (ver fan-out).
 
 **Fan-out e amplificação de carga.** Fan-out é uma requisição de entrada gerar N requisições internas. Efeitos:
+
 - *Amplificação de carga*: 1 requisição externa vira N internas, e as dependências sofrem N vezes a taxa de entrada (e, com camadas encadeadas, N × M).
 - *Amplificação da cauda*: se cada chamada tem probabilidade `p` de ser lenta, a probabilidade de uma requisição que espera N chamadas ser lenta é `1 − (1 − p)^N`. Com p = 1% e N = 100, 63% das requisições ficam lentas (resultado do artigo "The Tail at Scale"). Mesmo com p = 0,01% e N = 2.000, quase 1 em 5 ficam lentas. Com N = 1, a cauda aparece 1% das vezes; com N = 10, cerca de 10%.
 - *Cadeias seriais*: a latência é a soma, e a variância das somas cresce; cada salto acrescenta RTT, fila e cauda.
 
 **Payload, formato e compressão.**
+
 - Tamanho de payload entra em dois termos: transmissão (bytes/banda) e partida lenta (mais bytes = mais RTTs de janela em conexões novas ou frias). Cabeçalhos textuais repetidos podem dominar: em um exemplo de HTTP/1.x, 352 bytes de cabeçalho para 15 bytes de corpo (~96% de sobrecarga); cabeçalhos típicos têm 500 a 800 bytes sem contar credenciais e cookies. Compressão de cabeçalhos com tabela de estado compartilhada por conexão elimina boa parte disso, ao custo de estado por conexão.
 - *Compressão de corpo*: algoritmos de uso geral reduzem texto estruturado (HTML, CSS, script, dados textuais) em 60 a 80%; não ajudam em dados já comprimidos (imagem, áudio, vídeo, arquivos compactados), e comprimir duas vezes pode aumentar o tamanho. Custa CPU na compressão (proporcional ao nível) e, em menor grau, na descompressão, além de latência de buffer se for preciso comprimir antes de enviar. Compensa quando `tempo_de_transmissão_economizado > tempo_de_CPU_gasto` (links lentos, longa distância, payload grande e compressível); não compensa em LAN rápida com payloads pequenos ou já densos.
 - *Formato binário com esquema* × *textual autodescritivo*: o binário é menor e mais rápido de analisar e serializar; o textual é legível, depurável e dispensa esquema compartilhado. O binário exige esquema versionado para ser interpretado e regras de evolução (nunca reutilizar identificador de campo removido); formatos binários de mensagem assumem mensagem pequena a média (cabendo em memória), e não substituem compressão em dados grandes. Antes de trocar de formato, medir: em muitos sistemas o custo dominante é o RTT, não a serialização.
@@ -106,6 +110,7 @@ relacionados: [escalabilidade-e-performance/01-fundamentos-de-desempenho-e-escal
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Mapear, para cada operação crítica, o grafo de chamadas: quantas são sequenciais, quantas paralelas, qual o N de fan-out.
 - [ ] Obter o RTT real entre cada par de componentes (mesma zona, entre zonas, entre regiões) e calcular `idas_e_voltas × RTT` no orçamento de latência.
 - [ ] Decidir a localização dos componentes pela intensidade de conversa, não só por organização de equipes.
@@ -117,6 +122,7 @@ relacionados: [escalabilidade-e-performance/01-fundamentos-de-desempenho-e-escal
 - [ ] Prever amplificação: taxa de entrada × fan-out × retentativas = carga nas dependências; compare com a capacidade (ver [capacity planning](./24-capacity-planning.md)).
 
 **Ao revisar**
+
 - [ ] Não existem laços com chamada remota por item (N+1), inclusive escondidos em camadas de acesso a dados ou em bibliotecas cliente.
 - [ ] Chamadas independentes estão em paralelo, com limite de concorrência e deadline.
 - [ ] Conexões são reutilizadas; nenhuma abertura por requisição; ociosidade e fechamento tratados.
@@ -220,6 +226,7 @@ N = 100: 1 - 0,99^100 = ~63%  das operações veem uma chamada lenta
 ## Referências
 
 **Livros**
+
 - Ilya Grigorik, *High Performance Browser Networking*, caps. "Primer on Latency and Bandwidth", "Building Blocks of TCP", "HTTP/1.X", "HTTP/2", "Optimizing Application Delivery" (livro publicado abertamente online pelo autor) — https://hpbn.co/ — embasa: componentes de latência, custo do handshake, partida lenta e janela inicial, BDP, HOL em TCP e em HTTP/1.x e HTTP/2, reutilização de conexões, pipelining, compressão e sobrecarga de cabeçalhos.
 - Ilya Grigorik, *High Performance Browser Networking*, cap. "Building Blocks of TCP" — https://hpbn.co/building-blocks-of-tcp/ — embasa: 1 RTT por conexão nova, IW10, exemplo de 264 ms (nova) × 96 ms (reutilizada), janela × BDP, reinício de partida lenta após ociosidade.
 - Ilya Grigorik, *High Performance Browser Networking*, cap. "HTTP/1.X" — https://hpbn.co/http1x/ — embasa: economia de (N−1) × RTT com keep-alive, limite de seis conexões por origem, custos do sharding de hosts, concatenação e sobrecarga de cabeçalhos (352 bytes para 15 de corpo).
@@ -228,17 +235,20 @@ N = 100: 1 - 0,99^100 = ~63%  das operações veem uma chamada lenta
 - Ilya Grigorik, *High Performance Browser Networking*, cap. "Optimizing Application Delivery" — https://hpbn.co/optimizing-application-delivery/ — embasa: compressão de 60 a 80% em texto, reutilização de conexões, redução de requisições, custo de cookies/cabeçalhos.
 
 **Artigos/papers**
+
 - Jeffrey Dean e Luiz André Barroso, "The Tail at Scale", *Communications of the ACM* 56(2), 2013 (PDF aberto: https://www.barroso.org/publications/TheTailAtScale.pdf; página: https://research.google/pubs/the-tail-at-scale/) — embasa: amplificação da cauda por fan-out (63% com 100 servidores), requisições de segurança após o p95 (~5% de carga extra; exemplo de 1,8 s para 74 ms com 2% de requisições adicionais), requisições amarradas, partições pequenas, requisições canário, resposta "boa o suficiente".
 - M. Thomson e C. Benfield (eds.), RFC 9113 — HTTP/2 — https://www.rfc-editor.org/rfc/rfc9113.html — embasa: fluxos multiplexados em uma conexão, controle de fluxo por crédito (janela inicial de 65.535 octetos), compressão de cabeçalhos com estado por conexão, limite de fluxos concorrentes (recomendação ≥ 100), declaração de que o HOL de TCP não é resolvido.
 - J. Iyengar e M. Thomson (eds.), RFC 9000 — QUIC — https://www.rfc-editor.org/rfc/rfc9000.html — embasa: fluxos independentes sobre datagramas sem HOL entre fluxos, handshake combinado de transporte e criptografia (1 RTT, 0 RTT sem proteção contra repetição), controle de fluxo por fluxo e por conexão, migração de conexão.
 - Peter Deutsch et al., "The Eight Fallacies of Distributed Computing" (resumo e origem em https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing) — embasa: falácias de latência zero, banda infinita e custo de transporte zero, e sua origem.
 
 **Blogs**
+
 - Marc Brooker, post sobre latência de cauda em chamadas paralelas e seriais — https://brooker.co.za/blog/2021/04/19/latency.html — embasa: cauda em chamadas paralelas (1% com 1 chamada, ~10% com 10) e em cadeias seriais de microsserviços.
 - Marc Brooker, post sobre média, percentis e lei de Little — https://brooker.co.za/blog/2017/12/28/mean.html — embasa: relação entre latência média, vazão e lei de Little; retentativas por timeout aumentam a taxa de chegada quando a latência sobe.
 - Cloudflare, "The Road to QUIC" — https://blog.cloudflare.com/the-road-to-quic/ — embasa: HOL de HTTP/2 sobre TCP, fluxos independentes, handshake de 1 RTT, menos rampa de janela, desafios de NAT, balanceamento e offload.
 
 **Sites/guias de referência**
+
 - MDN Web Docs, "Connection management in HTTP/1.x" — https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Connection_management_in_HTTP_1.x — embasa: conexões curtas × persistentes, pipelining e por que não foi adotado, sharding obsoleto, limite de seis conexões por domínio.
 - MDN Web Docs, "Compression in HTTP" — https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Compression — embasa: compressão ponta a ponta × salto a salto, negociação de algoritmo, não comprimir conteúdo já comprimido, redução de até ~70% em alguns documentos.
 - Microsoft Learn (Azure Architecture Center), "Chatty I/O antipattern" — https://learn.microsoft.com/en-us/azure/architecture/antipatterns/chatty-io/ — embasa: interface tagarela e N+1, correção por agregação e lote, trade-off de respostas maiores, sintomas e diagnóstico (caso de 45 consultas por operação; vazão de 410 para 3.970 requisições por minuto após agregação).

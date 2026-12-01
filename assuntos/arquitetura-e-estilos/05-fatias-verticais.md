@@ -14,6 +14,7 @@ relacionados: [arquitetura-e-estilos/01-fundamentos-de-estilos-arquiteturais, ar
 **Eixo de mudança.** Código muda junto por funcionalidade, não por camada. O particionamento por camada (técnico) agrupa por papel técnico; o particionamento por funcionalidade (de domínio) agrupa pelo que muda junto. A regra de acoplamento do estilo: **minimizar o acoplamento entre fatias e maximizar o acoplamento dentro de cada fatia**. Em termos de projeto, o critério é coesão: o que muda junto fica junto.
 
 **Problema que o estilo resolve.** No particionamento por camada:
+
 - uma mudança de funcionalidade atravessa todas as camadas (tela, serviço, repositório, modelos), então o custo de mudar é espalhado por várias pastas e vários módulos;
 - o domínio fica diluído em todas as camadas;
 - as regras de dependência impõem abstrações que não precisam existir (um controlador que só pode chamar um serviço, que só pode chamar um repositório), mesmo quando a requisição é uma leitura simples;
@@ -21,6 +22,7 @@ relacionados: [arquitetura-e-estilos/01-fundamentos-de-estilos-arquiteturais, ar
 - a estrutura de pastas diz qual tecnologia foi usada e não o que o sistema faz (ver "arquitetura que grita" nas Referências).
 
 **Anatomia de uma fatia.**
+
 - Contrato de entrada e de saída próprios da fatia (não reutilizados de outras fatias).
 - Validação da entrada.
 - Orquestração do caso de uso e regras específicas dele.
@@ -32,6 +34,7 @@ relacionados: [arquitetura-e-estilos/01-fundamentos-de-estilos-arquiteturais, ar
 **Nível de sofisticação por fatia.** Cada fatia escolhe seu próprio padrão interno. Começa-se pelo mais simples (um roteiro procedural de transação) e evolui-se para um modelo de domínio rico apenas quando cheiros de código na regra de negócio justificarem. Padrões emergem de refatoração, não de decisão antecipada. Pré-requisito: a equipe reconhecer cheiros e refatorar; sem isso, fatias degeneram em código procedural duplicado.
 
 **Relações com outros estilos e práticas.**
+
 - *Empacotamento por funcionalidade:* é a mesma ideia aplicada à estrutura de pastas e pacotes. Fatia vertical é o estilo; empacotar por funcionalidade é uma de suas expressões. A mecânica de pacotes, visibilidade e módulos é tratada no assunto de design de código (ver [design-de-codigo](../design-de-codigo/)).
 - *Empacotamento por componente:* granularidade mais grossa. Um componente é um grupo coeso de funcionalidade com interface pública pequena; o restante é invisível por fora. Funcionalidades ficam dentro do componente. Ver [07-monolito-modular](./07-monolito-modular.md).
 - *CQRS em nível de aplicação:* organizar por requisição separa naturalmente comandos (escritas) de consultas (leituras), cada um tratado do seu jeito, sem exigir modelos ou armazenamentos separados. O estilo CQRS completo é assunto de [15-cqrs](./15-cqrs.md).
@@ -40,6 +43,7 @@ relacionados: [arquitetura-e-estilos/01-fundamentos-de-estilos-arquiteturais, ar
 - *Domínio:* fatias coexistem com um modelo de domínio compartilhado. Elas dividem o mesmo domínio e o mesmo ponto de entrada; o que difere é a forma de uso (uma fatia usa o modelo rico, outra acessa dados diretamente).
 
 ## Regras
+
 1. **DEVE** nomear o primeiro nível da estrutura pelo que o sistema faz (funcionalidades, capacidades de negócio), não pela tecnologia ou pelo papel técnico. Porque: a estrutura deve comunicar o propósito do sistema e localizar mudanças.
 2. **DEVE** manter dentro da fatia tudo o que muda junto com ela: contrato de entrada e saída, validação, regra específica, acesso a dados e testes. Porque: o custo de uma mudança cai quando ela cabe em um lugar só.
 3. **DEVE** fazer cada fatia ter seus próprios modelos de requisição e resposta. Porque: modelos aparentemente idênticos divergem com o tempo, e um modelo compartilhado acaba forçando campos opcionais confusos.
@@ -59,6 +63,7 @@ relacionados: [arquitetura-e-estilos/01-fundamentos-de-estilos-arquiteturais, ar
 17. **EVITAR** adotar o estilo sem competência da equipe em reconhecer cheiros de código e refatorar. Porque: sem isso, a liberdade vira duplicação sem critério e regra de negócio espalhada.
 
 ## Decisões
+
 | Se | Faça | Senão |
 |---|---|---|
 | Muitas funcionalidades pequenas e independentes que compartilham pouco código | Fatias verticais com pasta por funcionalidade | Se há poucas operações, uniformes e quase sem regra, camadas simples bastam |
@@ -74,6 +79,7 @@ relacionados: [arquitetura-e-estilos/01-fundamentos-de-estilos-arquiteturais, ar
 | Domínio forte, regras transversais densas, muitas fatias mexendo nas mesmas entidades | Fortalecer o domínio compartilhado; considerar módulos com fronteira ([07-monolito-modular](./07-monolito-modular.md)) | Se o domínio é fino, manter fatias com regra local |
 
 Sinais de que uma **fatia cresceu demais** (heurísticas de aplicação, não regras das fontes):
+
 - a fatia atende mais de um caso de uso ou tem ramificações por modo, tipo ou perfil de chamador;
 - há mais de um motivo para mudar (regra de preço e regra de entrega na mesma fatia);
 - a fatia tem muitos arquivos internos e começa a precisar de suas próprias camadas;
@@ -82,6 +88,7 @@ Sinais de que uma **fatia cresceu demais** (heurísticas de aplicação, não re
 Ação: dividir em fatias menores por caso de uso e mover a regra comum para o domínio.
 
 Sinais de que **várias fatias devem virar um módulo**:
+
 - um grupo de fatias sempre muda junto e compartilha uma área local crescente de código de domínio;
 - as fatias do grupo giram em torno das mesmas entidades e invariantes;
 - outras partes do sistema só precisam de uma interface pequena desse grupo;
@@ -94,6 +101,7 @@ Ação: criar o módulo com interface pública, esconder o interior e testar a f
 
 ## Checklist
 **Ao planejar**
+
 - [ ] A estrutura de primeiro nível nomeia funcionalidades ou capacidades de negócio?
 - [ ] Cada caso de uso foi mapeado para uma fatia, com contrato de entrada e saída próprios?
 - [ ] Está definido onde moram: infraestrutura compartilhada, domínio compartilhado, área local de funcionalidade?
@@ -104,6 +112,7 @@ Ação: criar o módulo com interface pública, esconder o interior e testar a f
 - [ ] Foi avaliado se as funcionalidades merecem agrupamento em módulos com fronteira?
 
 **Ao revisar**
+
 - [ ] A mudança coube em uma só fatia (mais domínio, se houver regra nova)?
 - [ ] Nenhuma fatia importa tipo interno de outra?
 - [ ] Código novo na área compartilhada tem pelo menos três usos reais e estáveis, ou é infraestrutura?
@@ -114,6 +123,7 @@ Ação: criar o módulo com interface pública, esconder o interior e testar a f
 - [ ] Testes da fatia estão com a fatia e rodam sem depender de outras fatias?
 
 ## Antipadrões
+
 | Sinal observável | Correção |
 |---|---|
 | Fatia importa serviço ou modelo interno de outra fatia | Mover a regra para o domínio ou trocar por evento/fachada pública; adicionar teste de arquitetura |
@@ -204,15 +214,18 @@ falha o pipeline se qualquer regra for violada
 
 ## Referências
 **Livros**
+
 - Mark Richards, Neal Ford, *Fundamentals of Software Architecture*, capítulo sobre estilos de arquitetura (particionamento técnico × por domínio) — https://danlebrero.com/2021/11/17/fundamentals-of-software-architecture-summary/ (resumo por capítulo; livro em si não aberto: citado por conhecimento consolidado, regra confirmada pelo resumo e por Fowler e Brown abaixo) — embasa: definição de particionamento técnico (domínio espalhado em todas as camadas, bom para apps pequenos, degrada com a complexidade) versus particionamento por domínio.
 - Simon Brown, "O capítulo que faltava" em Robert C. Martin, *Clean Architecture* (empacotar por camada, por funcionalidade, por componente, e portas e adaptadores) — https://www.milanjovanovic.tech/blog/clean-architecture-the-missing-chapter (resenha técnica do capítulo; livro não aberto: citado por conhecimento consolidado, confirmado pelo post do mesmo autor abaixo) — embasa: pacote por camada vira "bola de lama" quando tudo é público; pacote por funcionalidade mantém o relacionado junto; componente é mais grosso, com interface pública e interior oculto; testes de arquitetura para impor fronteiras.
 - Simon Brown, *Software Architecture for Developers* — https://leanpub.com/software-architecture-for-developers (página aberta; não trata de empacotamento) — embasa: apenas contexto do autor.
 
 **Artigos/papers**
+
 - Martin Fowler, "PresentationDomainDataLayering" — https://martinfowler.com/bliki/PresentationDomainDataLayering.html — embasa: em escala, dividir primeiro por módulos de domínio e deixar camadas dentro; mudanças raramente ficam em uma só camada; troca da camada de dados é rara; equipes por camada criam atrito.
 - Simon Brown, "Layers, hexagons, features and components" (reproduzido em https://www.goodreads.com/author_blog_posts/14401770-layers-hexagons-features-and-components) — embasa: com tudo público, pacotes são apenas pastas; pacote por funcionalidade fatia por funcionalidade; componente com interface pública única e implementação oculta; regras que dependem de revisão erodem.
 
 **Blogs**
+
 - Jimmy Bogard, "Vertical Slice Architecture" — https://www.jimmybogard.com/vertical-slice-architecture/ — embasa: crítica às camadas, uma fatia por requisição, regra "minimizar acoplamento entre fatias e maximizar dentro da fatia", nível de domínio por fatia e refatoração como origem dos padrões, limite de equipes sem prática de refatoração.
 - Milan Jovanović, "Vertical Slice Architecture: Where Does the Shared Logic Live?" — https://www.milanjovanovic.tech/blog/vertical-slice-architecture-where-does-the-shared-logic-live — embasa: três níveis de compartilhamento (infraestrutura, domínio, local da funcionalidade), regra dos três usos, evitar pastas genéricas, modelos próprios por funcionalidade.
 - Derek Comartin, "Organizing Code by Feature using Vertical Slices" — https://codeopinion.com/organizing-code-by-feature-using-vertical-slices/ — embasa: camadas continuam dentro da fatia, dependências escopadas por fatia, migração incremental.
@@ -222,4 +235,5 @@ falha o pipeline se qualquer regra for violada
 - Sandi Metz, "The Wrong Abstraction" — https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction — embasa: duplicação custa menos que abstração errada, sequência de parâmetros e condicionais, inlinar de volta.
 
 **Sites/guias de referência**
+
 - Nenhum site de guia puro aberto; as fontes acima cobrem os tipos livro, artigo e blog.

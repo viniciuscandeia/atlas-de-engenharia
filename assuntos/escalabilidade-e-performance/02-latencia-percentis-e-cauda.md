@@ -12,6 +12,7 @@ relacionados: [escalabilidade-e-performance/01-fundamentos-de-desempenho-e-escal
 **Latência não é um número, é uma distribuição.** Cada requisição produz uma amostra. Resumir milhões de amostras em um único valor descarta justamente o que importa: a forma da distribuição. Distribuições reais de latência são assimétricas, de cauda longa e frequentemente multimodais (um modo para acerto de cache, outro para falha, outro para retransmissão). Não seguem distribuição normal, então média e desvio padrão não descrevem o comportamento e não permitem extrapolar para extremos.
 
 **Termos usados aqui.**
+
 - *Tempo de resposta*: o que o cliente observa, do instante em que a requisição foi (ou deveria ter sido) enviada até o recebimento da resposta. Inclui espera em filas, rede, estabelecimento de conexão e processamento.
 - *Tempo de serviço*: só o tempo de processamento depois que a requisição começou a ser atendida.
 - *Latência* (sentido estrito): tempo em que a requisição aguarda para ser atendida. Na prática, "latência" costuma ser usada como sinônimo de tempo de resposta; sempre declare qual intervalo está medindo.
@@ -22,6 +23,7 @@ relacionados: [escalabilidade-e-performance/01-fundamentos-de-desempenho-e-escal
 **Por que a média engana.** A média mistura o caso comum com os raros e não corresponde a nenhuma experiência real. Se 99% das requisições levam 1 ms e 1% leva 1 s, a média é cerca de 11 ms: nenhuma requisição levou 11 ms, e o 1% lento fica invisível. Além disso, 1% das requisições 50 vezes mais lentas que a média implica que as outras 99% são cerca de duas vezes mais rápidas que a média. Supor que a média representa a maioria é esperança, não medição.
 
 **Por que a cauda importa mais que a proporção sugere.**
+
 1. *Usuários e sessões*: um usuário faz muitas requisições por sessão. Com 20 requisições independentes e 1% de chance de lentidão cada, a probabilidade de ao menos uma lenta é 1 − 0,99^20 ≈ 18%.
 2. *Fan-out*: ver a aritmética abaixo.
 3. *Valor desigual*: clientes com mais dados ou mais atividade tendem a sofrer as requisições mais lentas e costumam ser os mais valiosos.
@@ -124,6 +126,7 @@ A omissão coordenada ocorre também fora de ferramentas de carga: sondas de mon
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Declarou qual intervalo "latência" mede (cliente × borda × servidor; com ou sem fila).
 - [ ] Listou percentis alvo por tipo de requisição e justificou (fan-out, requisições por sessão, valor do cliente).
 - [ ] Calculou P(lenta) = 1 − (1 − p)^N e o percentil exigido do componente para cada fan-out.
@@ -135,6 +138,7 @@ A omissão coordenada ocorre também fora de ferramentas de carga: sondas de mon
 - [ ] Previu classes de serviço, filas curtas e agenda de tarefas de fundo.
 
 **Ao revisar**
+
 - [ ] Nenhum painel ou alerta média ou soma percentis entre instâncias ou janelas.
 - [ ] O cronômetro começa no instante pretendido de envio, inclusive antes de obter conexão do pool.
 - [ ] Teste de carga não é fechado sem justificativa; há correção de omissão coordenada ou gerador aberto.
@@ -220,14 +224,17 @@ func carga_aberta(taxa, duracao):
 ## Referências
 
 **Livros**
+
 - Betsy Beyer et al., *Site Reliability Engineering*, capítulo "Monitoring Distributed Systems" (livro publicado abertamente pelos autores) — https://sre.google/sre-book/monitoring-distributed-systems/ — embasa: média esconde a cauda (1% das requisições levando 5 s com média de 100 ms), o p99 de um backend virar a mediana do frontend, janela curta para sinal precoce de saturação, histogramas com buckets de espaçamento aproximadamente exponencial, não filtrar a latência de erros.
 - Martin Kleppmann, *Designing Data-Intensive Applications*, capítulo 1, seção "Describing Performance" (não aberto: citado por conhecimento consolidado) — embasa: distinção entre tempo de resposta e latência, percentis em vez de média, amplificação de latência de cauda em chamadas paralelas, bloqueio na cabeça da fila, "média de percentis não faz sentido: some histogramas". As regras de agregação e de fan-out deste tópico também se apoiam nas fontes abertas abaixo.
 
 **Artigos/papers**
+
 - Jeffrey Dean e Luiz André Barroso, *The Tail at Scale*, Communications of the ACM 56(2), 2013 — https://www.andrew.cmu.edu/user/gaurij/18-847F-Readings/tail_at_scale.pdf (texto lido); resumo em https://research.google/pubs/the-tail-at-scale/ — embasa: causas de variabilidade, aritmética do fan-out (63%, ~18%), medições de 10 ms/70 ms/140 ms, requisições protegidas (1.800 ms para 74 ms com 2% extra), requisições amarradas (−16% mediana, −38% p99,9), micropartições (~20 por máquina), replicação seletiva, quarentena por latência, boas o suficiente, requisições canário, redução de variabilidade por classes de serviço e filas curtas.
 - Bianca Schroeder, Adam Wierman e Mor Harchol-Balter, *Open Versus Closed: A Cautionary Tale*, NSDI 2006 — https://www.usenix.org/legacy/events/nsdi06/tech/full_papers/schroeder/schroeder_html/index.html — embasa: diferença de ordens de grandeza entre modelos aberto e fechado, convergência lenta com o número de usuários, modelo parcialmente aberto e limiares de requisições por sessão, recomendação de geradores de carga que suportem os três modelos.
 
 **Blogs**
+
 - Marc Brooker, post de 2021-04-19 sobre latência de cauda — https://brooker.co.za/blog/2021/04/19/latency/ — embasa: fan-out em paralelo e cadeias em série, rara lentidão vira comum, monitorar percentis altos e latência ponta a ponta, cautela com médias aparadas.
 - Marc Brooker, post de 2017-12-28 sobre a utilidade da média — https://brooker.co.za/blog/2017/12/28/mean.html — embasa: posição minoritária de que a média continua útil para vazão em série, Lei de Little e totais; exemplo de 1% a 1 s e 99% a 1 ms (média 10,99 ms).
 - Gil Tene, mensagem "Coordinated Omission" no grupo mechanical-sympathy — https://groups.google.com/g/mechanical-sympathy/c/icNZJejUHfE/m/BfDekfBEs_sJ — embasa: definição de omissão coordenada, exemplo numérico de amostras omitidas, remédios (correção por intervalo esperado, geradores sem bloqueio, comparar dados com e sem correção, lacunas de timestamp).
@@ -235,6 +242,7 @@ func carga_aberta(taxa, duracao):
 - Adrian Colyer, resumo de *The Tail at Scale* — https://blog.acolyer.org/2015/01/15/the-tail-at-scale/ — embasa: confirmação dos números e técnicas do artigo.
 
 **Sites/guias de referência**
+
 - HdrHistogram — http://hdrhistogram.github.io/HdrHistogram/ — embasa: histograma de alto alcance dinâmico com memória fixa e registro em tempo constante, precisão por dígitos significativos (3 dígitos ≈ 0,1% de erro relativo).
 - Repositório HdrHistogram — https://github.com/HdrHistogram/HdrHistogram — embasa: histogramas aditivos (somar, depois calcular percentis), correção de omissão coordenada por intervalo esperado (exemplo: 99,99% ≤ 1 ms sem correção contra ~50% com correção), gravadores por thread agregados por uma thread de relatório.
 - OpenTelemetry, "Why Histograms?" — https://opentelemetry.io/blog/2023/why-histograms/index.md — embasa: percentis pré-calculados não são agregáveis entre hosts, histogramas permitem mudar consultas sobre dados já coletados, histogramas exponenciais com baixo erro relativo.

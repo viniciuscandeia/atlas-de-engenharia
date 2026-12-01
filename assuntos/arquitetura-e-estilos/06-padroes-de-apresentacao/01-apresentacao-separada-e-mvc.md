@@ -22,6 +22,7 @@ relacionados: [arquitetura-e-estilos/02-arquitetura-em-camadas, arquitetura-e-es
 | Controlador | Interpreta entrada (mouse, teclado) e comanda o modelo e/ou a visão | O modelo e a sua visão |
 
 Propriedades que definem o MVC original:
+
 - Cada visão tem exatamente um controlador e vice-versa; ambos referenciam o mesmo modelo. A unidade de aplicação é o widget (cada caixa de seleção, campo de texto, lista), não a tela. Uma tela é uma árvore de trios modelo-visão-controlador; o controle de entrada desce pela árvore de visões até a visão sob o cursor.
 - O controlador altera o **modelo**, não a visão. A visão se atualiza porque observa o modelo. Visão e controlador quase não se falam: comunicam-se por meio do modelo.
 - O modelo notifica por um mecanismo de dependentes: "mudei, possivelmente com indicação do aspecto que mudou". Cada dependente então **consulta** o modelo e se redesenha se necessário. A notificação carrega aviso, não dado.
@@ -30,11 +31,13 @@ Propriedades que definem o MVC original:
 - Limite conhecido: lógica puramente de apresentação (mapear categoria para cor, habilitar um botão por estado de outro campo) não tem lugar natural. Colocá-la no modelo é um compromisso "impuro"; colocá-la em visão e controlador a espalha pelos widgets. É essa lacuna que MVP e modelo de apresentação preenchem ([02](./02-mvp-visao-passiva-e-controlador-supervisor.md), [03](./03-modelo-de-apresentacao-e-mvvm.md)).
 
 **Sincronização por observador versus por fluxo.**
+
 - *Por observador*: controladores mudam o modelo e quem observa se atualiza. Quem muda não precisa saber quem exibe. Custo: o comportamento é implícito e difícil de rastrear lendo o código; cascatas de notificação aparecem quando há dados derivados.
 - *Por fluxo*: o código de fluxo da aplicação atualiza explicitamente cada controle em pontos conhecidos (abrir tela, salvar). Custo: o fluxo precisa conhecer todas as telas que dependem do dado. Benefício: legível e depurável.
 O padrão Observer em si é assunto de [design-de-codigo](../../design-de-codigo/).
 
 **MVC praticado em aplicações web no servidor.** O ciclo é requisição e resposta, sem estado de tela vivo entre interações. Isso muda três coisas em relação ao MVC original:
+
 1. **Não existe visão observando o modelo.** A visão é gerada uma vez por requisição, a partir de um instantâneo de dados, e descartada. Notificação de mudança some; quem decide "o que exibir agora" é o controlador ao montar a resposta.
 2. **O controlador é um controlador de entrada da requisição**, não de gestos de mouse. Ele extrai parâmetros, chama o domínio, escolhe a visão e entrega os dados a ela. Duas formas: *controlador de página* (um controlador por página lógica; o mapeamento caminho para tratador é simples de entender) e *controlador frontal* (um único ponto recebe todas as requisições, executa comportamento comum como segurança, localização e escolha de visão por perfil, e despacha para comandos específicos).
 3. **A visão é um modelo de página (template).** HTML escrito normalmente, com marcadores resolvidos por chamada que recupera os dados. A visão não deve conter lógica de negócio nem acesso a dados; lógica condicional na visão fica restrita a decisões de exibição.
@@ -74,12 +77,14 @@ Quando a navegação entre telas é complexa (assistentes, telas condicionais, e
 ## Checklist
 
 **Ao planejar**
+
 - [ ] A interface é de requisição e resposta ou de estado vivo? Escolhi o MVC correspondente.
 - [ ] Listei o que é apresentação e o que é domínio e apliquei o teste da interface alternativa.
 - [ ] Defini onde ficam o comportamento transversal de requisição e a lógica de fluxo de telas.
 - [ ] Defini o objeto de dados que cada visão recebe.
 
 **Ao revisar**
+
 - [ ] O domínio não importa nada de apresentação (verificado por ferramenta, não por convenção).
 - [ ] Controladores não contêm regra de negócio nem consulta direta a banco.
 - [ ] Visões não contêm regra de negócio, consulta a banco nem chamada a serviço.
@@ -136,19 +141,23 @@ controlador BotaoMais(modelo):
 ## Referências
 
 **Livros**
+
 - Martin Fowler et al., *Patterns of Enterprise Application Architecture*, cap. 14 (Web Presentation) — https://martinfowler.com/books/eaa.html — embasa: existência e escopo do catálogo de padrões de apresentação web (Page Controller, Front Controller, Template View, Application Controller). O texto do capítulo não foi aberto (não aberto: citado por conhecimento consolidado); as regras acima sobre controlador de página, frontal e visão por modelo de página foram confirmadas pelas páginas de catálogo listadas abaixo.
 
 **Artigos/papers**
+
 - Glenn E. Krasner, Stephen T. Pope, *A Cookbook for Using the Model-View-Controller User Interface Paradigm in Smalltalk-80* — https://ics.uci.edu/~dfredmil/ics227-SQ04/papers/KrasnerPope88.pdf — embasa: papéis, mecanismo de dependentes (aviso de mudança e consulta posterior), par visão-controlador, árvore de visões.
 - Descrição do MVC no Smalltalk-80 (texto arquivado sem autoria visível na página) — https://discmaster.textfiles.com/file/6326/BURKS_AUG97.ISO/BURKS/LANGUAGE/SMALTALK/MVC.HTM — embasa: modelo passivo versus ativo, um controlador por visão, controlador comandando o modelo, modelo sem acesso direto a visão e controlador.
 - Trygve Reenskaug, nota técnica de 10/12/1979 sobre modelo, visão e controlador — https://zenodo.org/records/3676092 — embasa: apenas a data, a autoria e o título da nota original; o conteúdo do PDF não foi lido.
 
 **Blogs**
+
 - Martin Fowler, *GUI Architectures* — https://martinfowler.com/eaaDev/uiArchs.html — embasa: MVC como conjunto de princípios, sincronização por observador versus por fluxo, controlador mudando o modelo e não a visão, lacuna de lógica de apresentação.
 - Martin Fowler, *Separated Presentation* — https://martinfowler.com/eaaDev/SeparatedPresentation.html — embasa: regra de dependência apresentação para domínio e teste da interface alternativa.
 - John Gossman, *Introduction to Model/View/ViewModel pattern for building WPF apps* — https://learn.microsoft.com/id-id/archive/blogs/johngossman/introduction-to-modelviewviewmodel-pattern-for-building-wpf-apps — embasa: a posição de que o controlador "foi para o segundo plano" em plataformas declarativas.
 
 **Sites/guias de referência**
+
 - Martin Fowler, catálogo PEAA: *Model View Controller* — https://martinfowler.com/eaaCatalog/modelViewController.html — embasa: origem do padrão e remissão ao capítulo 14.
 - Martin Fowler, catálogo PEAA: *Page Controller* — https://martinfowler.com/eaaCatalog/pageController.html — embasa: um controlador por página lógica.
 - Martin Fowler, catálogo PEAA: *Front Controller* — https://martinfowler.com/eaaCatalog/frontController.html — embasa: ponto único de entrada com comportamento comum e despacho para comandos.

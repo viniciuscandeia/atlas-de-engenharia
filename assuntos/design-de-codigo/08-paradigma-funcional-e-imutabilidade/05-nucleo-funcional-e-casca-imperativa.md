@@ -62,11 +62,13 @@ Event sourcing e fluxos de eventos como estilo de armazenamento estão em [arqui
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Listei as leituras e gravações do caso de uso e a decisão entre elas.
 - [ ] Defini o valor de entrada do núcleo e o valor que descreve a decisão.
 - [ ] Decidi onde vive o estado e quem o substitui.
 
 **Ao revisar**
+
 - [ ] O núcleo não importa nada de infraestrutura.
 - [ ] O núcleo é testado só com valores, sem simulação.
 - [ ] A casca não contém regras (ramos sobre conteúdo).
@@ -125,17 +127,21 @@ laço:
 ## Referências
 
 **Livros**
+
 - Eric Normand, *Grokking Simplicity* (página oficial da editora) — https://www.manning.com/books/grokking-simplicity — embasa: separar ações e cálculos; transformar ações em cálculos reduz complexidade; entradas e saídas implícitas como fonte de complexidade.
 - Scott Wlaschin, *Domain Modeling Made Functional* (página oficial da editora) — https://pragprog.com/titles/swdddf/domain-modeling-made-functional/ — embasa: fluxos de negócio como pipelines de funções; efeitos empurrados para as bordas; persistência na fronteira; arquitetura em camadas e hexagonal como consequência.
 
 **Artigos/papers**
+
 - Ben Moseley, Peter Marks, *Out of the Tar Pit* — https://curtclifton.net/papers/MoseleyMarks06a.pdf — embasa: limitar e gerenciar o estado; contaminação por procedimento com estado; testar um sistema com estado depende do estado de partida. Leitura por extração local de texto do PDF.
 
 **Blogs**
+
 - Gary Bernhardt, *Boundaries* (legendas oficiais da palestra) — https://www.destroyallsoftware.com/captions/talks/boundaries.vtt — embasa: núcleo funcional com muitos caminhos e poucas dependências; casca imperativa com poucos caminhos e muitas dependências; valores como fronteira; testes sem simulação; estado na casca; mensagens-valor facilitam paralelismo. (A página do screencast que dá nome ao padrão não pôde ser lida.)
 - Mark Seemann, *Impureim sandwich* — https://blog.ploeh.dk/2020/03/02/impureim-sandwich/ — embasa: estrutura impuro-puro-impuro; por que o ponto de entrada é impuro; o padrão é frequentemente possível, não universal; ciclos de leitura em cascata como limite.
 - Mark Seemann, *Dependency rejection* — https://blog.ploeh.dk/2017/02/02/dependency-rejection/ — embasa: injeção de dependência torna a unidade impura; entradas e saídas indiretas viram diretas; testes mais simples; o que o sanduíche deixa sem teste unitário.
 - Rich Hickey, *The Value of Values* (transcrição) — https://github.com/matthiasn/talk-transcripts/blob/master/Hickey_Rich/ValueOfValues.md — embasa: valores como interfaces e como forma de mover componentes entre threads, linguagens e máquinas.
 
 **Sites/guias de referência**
+
 - *Mostly Adequate Guide to Functional Programming*, cap. 3 — https://mostly-adequate.gitbook.io/mostly-adequate-guide/ch03 — embasa: efeitos não são ruins por si; devem ser separados do código puro e controlados.

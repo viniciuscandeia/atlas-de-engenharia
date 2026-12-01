@@ -12,6 +12,7 @@ relacionados: [arquitetura-e-estilos/01-fundamentos-de-estilos-arquiteturais, ar
 **Estilo orientado a eventos.** Produtores geram eventos, consumidores reagem, canais transportam. O estilo troca simplicidade de raciocínio por flexibilidade: o fluxo deixa de estar escrito em código e passa a emergir das assinaturas; o estado deixa de ser atômico e passa a ser eventual; o erro deixa de voltar ao chamador. Quem adota deve ganhar algo que compense essa troca.
 
 **Quando é indicado.** O guia de referência aponta as seguintes condições:
+
 - Vários subsistemas precisam processar os mesmos eventos (fan-out).
 - É preciso reagir com o mínimo de atraso, em quase tempo real.
 - Há processamento de eventos complexo (padrões, agregação em janelas de tempo; ver [engenharia-de-dados-e-analitica](../../engenharia-de-dados-e-analitica/)).
@@ -21,6 +22,7 @@ relacionados: [arquitetura-e-estilos/01-fundamentos-de-estilos-arquiteturais, ar
 Em termos práticos, vale quando: novos interessados surgem com frequência e o produtor não deve mudar a cada um; picos precisam ser absorvidos por um canal; equipes autônomas integram por fatos de negócio; há valor em reconstruir ou auditar o que aconteceu; ou uma etapa lenta e opcional não pode atrasar a operação principal.
 
 **Quando é complexidade desnecessária.**
+
 - O fluxo é simples, de requisição e resposta, e a chamada síncrona atende latência e vazão: o custo operacional do intermediário, do erro assíncrono e da consistência eventual não se justifica.
 - A transação de negócio exige consistência forte entre serviços: a janela de divergência trabalha contra o requisito.
 - A equipe não tem experiência em operar sistemas assíncronos distribuídos: depuração, monitoramento e recuperação de erro são substancialmente diferentes e a curva de aprendizado afeta o prazo.
@@ -62,6 +64,7 @@ Em termos práticos, vale quando: novos interessados surgem com frequência e o 
 ## Checklist
 
 **Ao planejar**
+
 - [ ] O ganho do estilo está nomeado por fluxo e comparado com a alternativa de chamada direta.
 - [ ] A equipe tem plano de observabilidade, tratamento de erro e teste de fluxo antes do primeiro evento em produção.
 - [ ] Fluxo piloto escolhido, com critério de sucesso e critério de recuo.
@@ -69,6 +72,7 @@ Em termos práticos, vale quando: novos interessados surgem com frequência e o 
 - [ ] Decisão registrada com alternativas descartadas.
 
 **Ao revisar**
+
 - [ ] Nenhum evento é comando disfarçado, nem tem nome genérico de alteração.
 - [ ] Nenhum consumidor consulta o produtor a cada evento.
 - [ ] Nenhum processo depende de uma cadeia que ninguém consiga descrever sem rodar o sistema.
@@ -93,6 +97,7 @@ Em termos práticos, vale quando: novos interessados surgem com frequência e o 
 | **Event sourcing ou CQRS adotados por arrasto** | Decidir cada um só com motivo próprio ([15](../15-cqrs.md), [16](../16-event-sourcing/INDICE.md)) |
 
 **Sinais de que uma chamada direta bastaria**
+
 - Cada evento tem um único consumidor e o produtor depende do resultado dele.
 - O produtor usa correlação e prazo para esperar uma reação.
 - Os consumidores só leem o identificador e chamam o produtor.
@@ -127,18 +132,22 @@ publica PedidoConfirmado.v1 { pedidoId, clienteId, valorTotal, ocorridoEm, corre
 ## Referências
 
 **Livros**
+
 - Mark Richards, Neal Ford, *Fundamentals of Software Architecture*, capítulo sobre o estilo orientado a eventos (não aberto: citado por conhecimento consolidado) — embasa: o estilo como adequado a fluxos assíncronos com fan-out e custo em consistência e teste; confirmado pelo guia de arquitetura aberto listado abaixo.
 - Gregor Hohpe, Bobby Woolf, *Enterprise Integration Patterns*, padrões Command Message e Event Message — https://www.enterpriseintegrationpatterns.com/patterns/messaging/CommandMessage.html e https://www.enterpriseintegrationpatterns.com/patterns/messaging/EventMessage.html (site de padrões do próprio livro) — embasa: comando para invocar procedimento em outra aplicação versus evento como notificação.
 - Cesar de la Torre e outros, *.NET Microservices: Architecture for Containerized .NET Applications* (livro eletrônico gratuito da editora), capítulo sobre eventos de domínio — https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/domain-events-design-implementation — embasa: eventos de domínio dentro do contexto como degrau, abertos a novos tratadores sem alterar o código.
 
 **Artigos/papers**
+
 - Patrick Eugster, Pascal Felber, Rachid Guerraoui, Anne-Marie Kermarrec, *The Many Faces of Publish/Subscribe*, ACM Computing Surveys, 2003 — https://www.cs.princeton.edu/courses/archive/spr17/cos598D/PublishSubscribe03.pdf — embasa: desacoplamento em espaço, tempo e sincronização como o ganho que justifica o estilo.
 
 **Blogs**
+
 - Martin Fowler, *What do you mean by "Event-Driven"?* — https://martinfowler.com/articles/201701-event-driven.html — embasa: evento como comando passivo-agressivo, fluxo invisível, notificação com consulta de volta.
 - Derek Comartin, *Beware of Anti-Patterns in Event Driven Architecture* — https://codeopinion.com/beware-anti-patterns-in-event-driven-architecture/ — embasa: comandos versus eventos, eventos CRUD por entidade e por propriedade, vazamento de internos.
 - CloudStreet, capítulo de antipadrões do livro aberto *Event-Driven Architecture* — https://cloudstreet-dev.github.io/Event-Driven-Architecture/ch09-anti-patterns.html — embasa: evento deus, sopa de eventos, serviços tagarelas, monólito distribuído, adoção por modismo, síncrono disfarçado de assíncrono.
 - Oskar Dudycz, *Internal and external events, or how to design event-driven API* — https://event-driven.io/en/internal_external_events/ — embasa: perigo de expor eventos internos, evento que sempre exige uma ação de um consumidor provavelmente é comando.
 
 **Sites/guias de referência**
+
 - Microsoft Azure Architecture Center, *Event-driven architecture style* — https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/event-driven — embasa: condições em que o estilo é indicado e em que não é, desafios do estilo, número adequado de eventos, combinação com outros estilos.

@@ -239,6 +239,7 @@ O registro das decisões e de sua justificativa pertence a [../decisoes-e-docume
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Objetivos de negócio listados e mensuráveis (qual resultado e até quando).
 - [ ] Stakeholders identificados, incluindo operação, suporte, jurídico e segurança, não só usuários finais.
 - [ ] Requisitos classificados por tipo (funcional, desempenho, qualidade específica, restrição) com a classificação justificada.
@@ -254,6 +255,7 @@ O registro das decisões e de sua justificativa pertence a [../decisoes-e-docume
 - [ ] Fora de escopo registrado de forma explícita.
 
 **Ao revisar**
+
 - [ ] Nenhum requisito usa adjetivo ou quantificador vago, nem "etc." ou "a definir".
 - [ ] Nenhum requisito contém duas exigências (procurar "e", "ou", "mas").
 - [ ] Nenhum requisito prescreve solução sem estar marcado como restrição com origem.
@@ -335,6 +337,7 @@ Análise de impacto: se OBJ-03 mudar, a consulta aponta REQ-0010, REQ-0042, as d
 ## Referências
 
 **Livros**
+
 - Karl Wiegers e Joy Beatty, *Software Requirements*, 3ª ed., sumário (cap. 1, 5, 8, 11, 14, 16, 27 a 29) — https://www.pearson.com/en-au/subject-catalog/p/software-requirements/P200000000686/9780735679627 — embasa: estrutura da disciplina (negócio, usuário, funcional, "além da funcionalidade", priorização, gestão de mudança e vínculos de rastreabilidade); a definição de níveis de requisito vem de (não aberto: citado por conhecimento consolidado) cap. 1 e 5, confirmada pelo glossário do IREB.
 - Robert L. Glass, resenha de *Software Requirements*, 3ª ed. (Wiegers e Beatty) — https://learn.microsoft.com/en-us/archive/blogs/microsoft_press/review-software-requirements-third-edition — embasa: ordem de grandeza do custo de retrabalho (30% a 50% do custo do projeto; 70% a 85% do retrabalho ligado a requisitos) e escopo do livro.
 - Peter Zielczynski, *Requirements Management Using IBM Rational RequisitePro* (2008), trecho "qualidades de bons requisitos" — https://www.informit.com/articles/article.aspx?p=1152528&seqNum=4 — embasa: critérios individuais (inequívoco, testável, atômico, necessário, independente de implementação) e de conjunto (consistente, não redundante, completo); palavras vagas; relação atômico/rastreável.
@@ -343,16 +346,19 @@ Análise de impacto: se OBJ-03 mudar, a consulta aponta REQ-0010, REQ-0042, as d
 - Len Bass, Paul Clements e Rick Kazman, *Software Architecture in Practice*, capítulos sobre qualidades e requisitos arquiteturalmente significativos — (não aberto: citado por conhecimento consolidado) cap. "Understanding Quality Attributes" e "Architecturally Significant Requirements"; a regra de que qualidades derivam de objetivos de negócio e se expressam em cenários é confirmada por Clements e Bass (SEI) e por Erder et al. abaixo.
 
 **Artigos/papers**
+
 - Martin Glinz, "On Non-Functional Requirements", RE 2007 — https://files.ifi.uzh.ch/rerg/amadeus/publications/papers/RE07_Glinz.pdf — embasa: problemas do termo "não funcional", taxonomia por preocupação (funcional, desempenho, qualidade específica, restrição), ordem das perguntas de classificação, tipo x representação x satisfação x papel, anexação aspectual de qualidades.
 - Jonas Eckhardt, Andreas Vogelsang e Daniel Méndez Fernández, "Are 'Non-functional' Requirements really Non-functional?", ICSE 2016 — https://arxiv.org/pdf/1611.08868 — embasa: nota minoritária (75% dos NFRs de 530 analisados descrevem comportamento; implicações para tratá-los como funcionais).
 - Paul Clements e Len Bass, "Relating Business Goals to Architecturally Significant Requirements for Software Systems", SEI CMU/SEI-2010-TN-018 — https://www.sei.cmu.edu/library/relating-business-goals-to-architecturally-significant-requirements-for-software-systems/ — embasa: qualidades derivam de objetivos de negócio; especificações focam em funcionalidade e capturam mal qualidades; ligação objetivo → requisito de qualidade.
 - Lianping Chen, Muhammad Ali Babar e Bashar Nuseibeh, "Characterizing Architecturally Significant Requirements", IEEE Software 30(2), 2013 — https://researcher.itu.dk/en/publications/characterizing-architecturally-significant-requirements/ — embasa: existência do framework empírico (90 profissionais, teoria fundamentada); só o resumo foi aberto, e os indicadores de ASR citados no texto vêm do resumo do artigo em https://en.wikipedia.org/wiki/Architecturally_significant_requirements.
 
 **Blogs**
+
 - Martin Fowler, guia de arquitetura de software — https://martinfowler.com/architecture/ — embasa: arquitetura como "o que é importante" cuja negligência causa problemas graves; boa arquitetura sustenta a evolução (justifica priorizar ASRs).
 - ProductPlan, glossário "Implicit requirements" — https://www.productplan.com/glossary/implicit-requirements — embasa: definição e exemplos de requisitos implícitos e dificuldade de testá-los.
 
 **Sites/guias de referência**
+
 - IREB, *CPRE Glossary* 2.2 — https://hub.ireb.org/legacy/hub-download/media/pages/downloads/cpre-glossary/510f672cfd-1760005471/ireb_cpre_glossary_en_2.2.pdf — embasa: definições de requisito (três sentidos), requisito funcional, de qualidade, restrição, "não funcional" como guarda-chuva, requisitos de negócio, stakeholder, usuário e sistema, rastreabilidade (origem, projeto/código/teste, dependências), linha de base e pedido de mudança.
 - Volere, *Requirements Specification Template* — https://www.volere.org/templates/volere-requirements-specification-template/ — embasa: tipos de requisito (propósito, restrições mandatórias, funcionais, não funcionais por categoria, questões em aberto e riscos) e critério de aceitação (fit criterion) como medida de teste.
 - InformIT, "Write a Requirement, not a Solution" (técnica Volere de descrição, justificativa e critério de aceitação) — https://www.informit.com/articles/article.aspx?p=3199770 — embasa: solução disfarçada, justificativa por "por quê?" repetido, critério de aceitação.

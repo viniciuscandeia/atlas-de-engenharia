@@ -143,6 +143,7 @@ O erro mais comum é pesar só a coluna da esquerda. Cada divisão tem custo (ch
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Cada serviço proposto tem ao menos um desintegrador nomeado e, se possível, medido.
 - [ ] Os integradores foram examinados (transação, conversa, dados, código compartilhado) e a lista de pares com acoplamento forte está registrada.
 - [ ] O corte segue capacidade de negócio, subdomínio ou ciclo de vida, não entidade nem camada.
@@ -155,6 +156,7 @@ O erro mais comum é pesar só a coluna da esquerda. Cada divisão tem custo (ch
 - [ ] Os times estão alinhados às fronteiras (ver [sociotecnico](../sociotecnico/)).
 
 **Ao revisar**
+
 - [ ] Nenhum par de serviços é alterado junto de forma recorrente acima do limite calibrado.
 - [ ] Cada serviço pode ser implantado e testado sozinho; nenhuma ordem de implantação é obrigatória.
 - [ ] Não há banco compartilhado, chave estrangeira entre fronteiras nem leitura direta de dado alheio.
@@ -257,15 +259,18 @@ RUIM (por entidade)                 RECOMENDADO (por capacidade de negócio)
 ## Referências
 
 **Livros**
+
 - Neal Ford, Mark Richards, Pramod Sadalage, Zhamak Dehghani, *Software Architecture: The Hard Parts*, cap. 7 (Service Granularity) — https://www.thoughtworks.com/en-us/insights/podcasts/technology-podcasts/software-service-granularity-getting-it-right — embasa: distinção entre modularidade e granularidade, desintegradores e integradores, o antipadrão de grãos de areia, o ciclo de "elástico", a medição de volatilidade e o design iterativo. A página aberta é o episódio de podcast do próprio editor sobre o capítulo; o PDF de amostra do capítulo não abriu (erro 503), então a lista completa de extensibilidade e de código compartilhado vem do livro (não aberto: citado por conhecimento consolidado, cap. 7), confirmada em parte pelo episódio.
 - Vlad Khononov, *Balancing Coupling in Software Design*, caps. 7 a 11 (força de integração, distância, volatilidade, equilíbrio, rebalanceamento) — https://www.infoq.com/podcasts/balancing-coupling-software-design — embasa: níveis de força de integração (intrusiva, funcional, de modelo, de contrato), distância, volatilidade essencial e acidental, regra de balanço e a leitura do monolito distribuído como distância aumentada sem reduzir conhecimento compartilhado. A página aberta é entrevista do autor sobre o livro; o texto do livro não foi aberto.
 - Sam Newman, *Building Microservices*, 2ª ed., caps. 2 e 3 — (não aberto: citado por conhecimento consolidado, caps. 2 e 3) — embasa: começar com serviços mais grossos e dividir à medida que se aprende; confirmado por Fowler e pelo episódio de podcast acima.
 
 **Artigos/papers**
+
 - D. L. Parnas, *On the Criteria To Be Used in Decomposing Systems into Modules*, Communications of the ACM, dez. 1972 — https://cse.sc.edu/~mgv/csce330f24/ParnasCriteria.pdf — embasa: decompor por decisões de projeto difíceis ou propensas a mudar, cada módulo escondendo uma decisão, e a crítica à decomposição por fluxograma.
 - Amoroso d'Aragona et al., *On the Empirical Evidence of Microservice Logical Coupling: A Registered Report* — https://arxiv.org/pdf/2306.02036 — embasa: acoplamento lógico por co-mudança, heurística de mais de 5 co-mudanças, limitação da medida simples, necessidade de calibrar o limiar por projeto, e métricas estruturais (importância, dependência, fator de acoplamento, média de conexões). É um relatório registrado: descreve o desenho do estudo, não resultados finais.
 
 **Blogs**
+
 - Michael Nygard, *The Entity Service Antipattern* — https://michaelnygard.com/blog/2017/12/the-entity-service-antipattern/ — embasa: definição de serviço de entidade, acoplamento operacional (conjunto de serviços ativados, domínio de falha comum) e semântico.
 - Michael Nygard, *Services by Lifecycle* — https://www.michaelnygard.com/blog/2018/01/services-by-lifecycle/ — embasa: decomposição por responsabilidade e por ciclo de vida do processo, em vez de dados.
 - Martin Fowler, *MicroservicePremium* — https://martinfowler.com/bliki/MicroservicePremium.html — embasa: custo e risco adicionais, a maioria dos sistemas como monólito modularizado, adoção prematura.
@@ -274,5 +279,6 @@ RUIM (por entidade)                 RECOMENDADO (por capacidade de negócio)
 - vFunction, *Distributed monolith architecture: what it is, why it happens, and how to fix it* — https://vfunction.com/blog/distributed-monolith-architecture/ — embasa: lista de sintomas e causas (corte pelo código, banco compartilhado, bibliotecas compartilhadas, estrutura de times), indicadores observáveis e caminhos de correção.
 
 **Sites/guias de referência**
+
 - microservices.io, *Decompose by business capability* — https://microservices.io/patterns/decomposition/decompose-by-business-capability.html — embasa: decomposição por capacidade de negócio, forças (estabilidade, coesão, times autônomos de 6 a 10 pessoas) e alternativa por subdomínio.
 - connascence.io — https://connascence.io/ — embasa: tipos de conascência (estática e dinâmica) e as propriedades de força, grau e localidade.

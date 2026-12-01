@@ -12,6 +12,7 @@ Fronteiras: filas de mensagens, brokers e back-pressure ficam em [mensageria e p
 ## Conceitos
 
 ### Notação comum
+
 - **λ** (lambda): taxa média de chegada de requisições (req/s). **μ** (mu): taxa média de atendimento de um servidor (req/s). **S = 1/μ**: tempo médio de serviço.
 - **ρ = λ/μ** (um servidor) ou **ρ = λ/(cμ)** (c servidores idênticos): utilização, fração do tempo em que o servidor está ocupado. Só existe regime estável com **ρ < 1**; com ρ ≥ 1 a fila cresce sem limite.
 - **W**: tempo médio no sistema (espera + serviço). **Wq**: tempo médio só de espera. **L**: número médio de requisições no sistema (em atendimento + na fila).
@@ -125,6 +126,7 @@ Filas independentes por servidor (cada requisição fixa o servidor ao chegar) d
 > Nota (posição minoritária): a regra "fila única vence" vale para trabalho **fungível** (qualquer servidor atende qualquer requisição). Quando o trabalho é **pré-comprometido** com um tipo de servidor (classes de requisição que não são intercambiáveis, p. ex. consultas curtas e operações longas), a fila única causa bloqueio na cabeça da fila: o item na frente que precisa de um recurso ocupado impede os de trás, mesmo com outros recursos livres. Nesse caso filas separadas por classe podem ter desempenho melhor.
 
 ### Sistemas abertos × fechados
+
 - **Aberto**: chegadas independentes das conclusões, taxa λ imposta de fora (tráfego público). A carga não cede quando o sistema piora; a fila pode crescer sem limite.
 - **Fechado**: população fixa de N clientes; cada um só emite nova requisição depois da resposta anterior (+ tempo de reflexão). Autolimitado: a carga cai quando a latência sobe.
 - **Parcialmente aberto**: sessões chegam de fora (aberto) e cada sessão faz uma sequência de requisições. Com poucas requisições por sessão (≲ 5) comporta-se como aberto; com muitas (≳ 10) como fechado; os limiares variam de ~5 a ~20 com a variabilidade do serviço.
@@ -133,6 +135,7 @@ Filas independentes por servidor (cada requisição fixa o servidor ao chegar) d
 - Modelar com o tipo errado subestima gravemente a latência e o benefício de escalonamento. Think time não deve decidir o tipo; o que decide é se as chegadas dependem de conclusões.
 
 ## Regras
+
 1. **DEVE** tratar a lei de Amdahl como teto, não como previsão: ganho máximo = 1/(1 − p). Medir ou estimar a fração serial antes de prometer escala por paralelismo. Porque: p = 0,95 limita a 20× mesmo com milhares de unidades.
 2. **DEVE** usar a Lei Universal de Escalabilidade (e não Amdahl) quando a medição mostrar vazão que satura e depois cai. Porque: só um termo de coerência (β) produz retrogradação; Amdahl só satura.
 3. **DEVE** distinguir problema de tamanho fixo (Amdahl) de problema que cresce com a capacidade (Gustafson) antes de escolher o modelo. Porque: a mesma serialização limita o primeiro e é tolerável no segundo, e escolher errado superestima ou subestima o ganho.
@@ -157,6 +160,7 @@ Filas independentes por servidor (cada requisição fixa o servidor ao chegar) d
 22. **EVITAR** retentativas imediatas e sem limite em modelo aberto. Porque: elas aumentam λ justamente quando μ efetivo caiu, empurrando ρ acima de 1 e impedindo a recuperação (mitigação em [resiliência e tolerância a falhas](../resiliencia-e-tolerancia-a-falhas/)).
 
 ## Decisões
+
 | Se | Faça | Senão |
 |---|---|---|
 | Problema de tamanho fixo e fração serial conhecida | Estime teto com Amdahl: 1/(1 − p) | Se o problema cresce com os recursos, use Gustafson: S = N − s(N − 1) |
@@ -178,6 +182,7 @@ Filas independentes por servidor (cada requisição fixa o servidor ao chegar) d
 
 ## Checklist
 **Ao planejar**
+
 - [ ] Definido se o problema é de tamanho fixo (Amdahl) ou escalado (Gustafson).
 - [ ] Estimada ou medida a fração serial e identificados os pontos de serialização e de comunicação entre pares.
 - [ ] Definido o tipo de carga: aberta, fechada ou parcialmente aberta, com base na origem das chegadas.
@@ -188,6 +193,7 @@ Filas independentes por servidor (cada requisição fixa o servidor ao chegar) d
 - [ ] Teste de carga em malha aberta quando a produção é aberta.
 
 **Ao revisar**
+
 - [ ] Little usado com a mesma fronteira para L, λ e W, e com λ efetivo.
 - [ ] Média apenas para Little e modelos de média; percentis para meta de latência.
 - [ ] Ajuste da LUE tem resíduos examinados; parâmetros α, β, γ e N_pico reportados com intervalo de confiança quando possível.
@@ -198,6 +204,7 @@ Filas independentes por servidor (cada requisição fixa o servidor ao chegar) d
 - [ ] Mudança de μ (regressão de desempenho) simulada na fórmula perto da saturação.
 
 ## Antipadrões
+
 | Sinal observável | Correção |
 |---|---|
 | Promessa de "10× com 10× mais nós" sem medição | Medir X(N), ajustar LUE, reportar eficiência X(N)/(N·X(1)); aplicar Amdahl como teto |
@@ -256,15 +263,18 @@ função prob_espera_erlang_c(c, rho):
 
 ## Referências
 **Livros**
+
 - Mor Harchol-Balter, *Performance Modeling and Design of Computer Systems: Queueing Theory in Action* (Cambridge University Press, 2013), sumário completo: Parte III cap. 6 (Lei de Little e outras leis operacionais) e cap. 7 (análise what-if para sistemas fechados); Parte IV cap. 13 (M/M/1); Parte V cap. 14 e 15 (M/M/k e provisionamento de capacidade); Parte VI cap. 20 e 23 (alta variabilidade, caudas pesadas, M/G/1); cap. 2 (sistemas abertos e fechados) — https://www.cs.cmu.edu/%7Eharchol/PerformanceModeling/book.html (aberta apenas a página do autor com o sumário; o texto dos capítulos não foi lido) — embasa: onde cada tópico (Little, abertos × fechados, M/M/1, M/M/k, variabilidade) é tratado em profundidade; o conteúdo das regras vem das demais fontes abertas.
 - Neil J. Gunther, *Guerrilla Capacity Planning* (Springer, 2007), cap. 4 a 6 (Lei Universal de Escalabilidade) — (não aberto: citado por conhecimento consolidado; a página da editora exigiu autenticação) — embasa: LUE como método prático de planejamento; fórmula e interpretação confirmadas na página do autor e no artigo de divulgação abaixo.
 
 **Artigos/papers**
+
 - Neil J. Gunther, *A General Theory of Computational Scalability Based on Rational Functions* (2008) — https://arxiv.org/abs/0808.1431 (aberto apenas o resumo) — embasa: LUE como função racional, equivalência ao limite síncrono de um modelo de fila fechado (reparador de máquinas) e Amdahl e Gustafson como casos particulares.
 - Bianca Schroeder, Adam Wierman, Mor Harchol-Balter, *Open Versus Closed: A Cautionary Tale* (NSDI 2006) — https://www.usenix.org/legacy/event/nsdi06/tech/full_papers/schroeder/schroeder_html/index.html — embasa: definições de sistema aberto, fechado e parcialmente aberto; diferenças de tempo de resposta, efeito da variabilidade e limiares de escolha do modelo.
 - Gene M. Amdahl (1967), John L. Gustafson (1988) e John D. C. Little (1961) são os artigos originais; **não foram abertos**. As fórmulas acima vêm das páginas de referência abaixo.
 
 **Blogs**
+
 - Marc Brooker, post sobre utilização e latência — https://brooker.co.za/blog/2021/08/05/utilization.html — embasa: ρ = λ/μ, L = ρ/(1 − ρ) para M/M/1, não linearidade e conclusão de que latência de percentil alto é bom indicador antecipado de sobrecarga; o post não fixa utilização-alvo.
 - Marc Brooker, post sobre a lei de Little — https://brooker.co.za/blog/2018/06/20/littles-law.html — embasa: concorrência = taxa de chegada × tempo médio, observabilidade, e ressalvas (latência depende da carga, chegada depende da latência, médias escondem cauda, não estacionariedade).
 - Marc Brooker, post sobre sistemas abertos e fechados — https://brooker.co.za/blog/2023/05/10/open-closed/ — embasa: tempos de resposta menores em fechado, caudas maiores em aberto, omissão coordenada, colapso em sobrecarga com retentativas, malha aberta em testes.
@@ -272,6 +282,7 @@ função prob_espera_erlang_c(c, rho):
 - Marc Brooker, post sobre fila única × duas filas — http://brooker.co.za/blog/2025/03/25/two-queues/ — embasa: fila única × filas separadas; vence a fila única com trabalho fungível, perde com trabalho pré-comprometido.
 
 **Sites/guias de referência**
+
 - Performance Dynamics, *Universal Scalability Law* — http://www.perfdynamics.com/Manifesto/USLscalability.html — embasa: fórmulas C(N) e X(N) com α, β, γ; N_pico = √((1 − α)/β); retrogradação; ajuste por regressão não linear com pelo menos 6 pontos; redução a Amdahl com β = 0 e γ = 1.
 - High Scalability, *Guerrilla Capacity Planning and the Law of Universal Scalability* — https://highscalability.com/guerrilla-capacity-planning-and-the-law-of-universal-scalabi/ — embasa: LUE sem necessidade de tempos de serviço de baixo nível; parâmetros de contenção e atraso de coerência.
 - Wikipedia, *Amdahl's law* — https://en.wikipedia.org/wiki/Amdahl%27s_law — embasa: fórmula 1/((1 − p) + p/s), tetos numéricos, premissas e ressalvas (memória e E/S).

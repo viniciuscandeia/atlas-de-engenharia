@@ -16,17 +16,20 @@ relacionados: [banco-de-dados/03-modelagem-logica-e-normalizacao, banco-de-dados
 **Esquema estrela**: uma fato no centro, cada dimensão desnormalizada em uma única tabela larga, ligada à fato por uma chave. **Floco de neve**: as dimensões são normalizadas em várias tabelas encadeadas. A estrela é o caso base; o floco de neve é exceção justificada.
 
 **Tipos de tabela fato**
+
 - **Transacional**: uma linha por evento no instante em que ocorre. Grão mais atômico, esparsa (só há linha quando houve evento), nunca atualizada depois de gravada.
 - **Snapshot periódico**: uma linha por entidade por período fixo (dia, mês), com o estado ou o total do período. Densa: costuma haver linha mesmo sem atividade, com zero ou nulo nas medidas.
 - **Snapshot acumulado**: uma linha por instância de um processo com início, etapas padrão e fim (pedido até a entrega). A linha é inserida na criação e **atualizada** a cada marco, com uma chave de data por marco, medidas de intervalo entre marcos e contadores de conclusão. É o único tipo cuja linha é revisitada.
 - **Sem medidas (factless)**: registra a ocorrência de um evento ou a elegibilidade de uma combinação de dimensões, sem número associado (presença em aula, produto em promoção). Responde por contagem.
 
 **Aditividade das medidas**
+
 - **Aditiva**: soma válida em qualquer dimensão (quantidade vendida, valor do item).
 - **Semiaditiva**: soma válida em algumas dimensões, não no tempo (saldo, estoque, número de contas ativas). No tempo use média, último valor ou máximo.
 - **Não aditiva**: razões, percentuais, preços unitários. Guarde os componentes aditivos (numerador e denominador) na fato e calcule a razão depois da agregação.
 
 **Dimensões: peças recorrentes**
+
 - **Chave substituta**: inteiro (ou hash determinístico) sem significado, gerado no carregamento, que desacopla a dimensão das chaves naturais do sistema de origem e permite várias versões da mesma entidade.
 - **Dimensão conformada**: mesmos nomes de coluna e mesmo domínio de valores em todas as fato que a usam. Permite combinar fatos de processos diferentes em uma análise (drill-across) alinhando linhas pelos mesmos atributos. É a essência da integração corporativa.
 - **Matriz de barramento**: planilha de planejamento com processos de negócio nas linhas e dimensões conformadas nas colunas.
@@ -38,6 +41,7 @@ relacionados: [banco-de-dados/03-modelagem-logica-e-normalizacao, banco-de-dados
 - **Minidimensão**: separa de uma dimensão grande os atributos que mudam rápido.
 
 **Dimensões de alteração lenta (SCD)**: estratégias para quando um atributo muda no mundo real.
+
 | Tipo | Mecanismo | Efeito no histórico |
 |---|---|---|
 | 0 | mantém o valor original, ignora mudanças | histórico congelado |
@@ -50,6 +54,7 @@ relacionados: [banco-de-dados/03-modelagem-logica-e-normalizacao, banco-de-dados
 | 7 | fato carrega a chave substituta (versão) e a chave durável; duas visões da dimensão (histórica e corrente) | duas leituras sem duplicar fatos |
 
 **Alternativas à estrela**
+
 - **Data Vault**: camada de integração historizada com três estruturas: **hubs** (apenas chave de negócio, carimbo de carga e origem), **links** (relações entre hubs) e **satélites** (atributos descritivos com histórico, cada um ligado a um hub ou link). Carga paralela e auditável por fonte; não é feito para consulta direta. Consumo se dá por **marts de informação**, geralmente em estrela.
 - **Tabela larga única (OBT)**: a fato já unida a todas as dimensões em uma só tabela. Consulta sem junções, ao custo de duplicação, menor reuso de dimensão conformada e manutenção difícil quando uma dimensão muda.
 
@@ -110,6 +115,7 @@ relacionados: [banco-de-dados/03-modelagem-logica-e-normalizacao, banco-de-dados
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Processo de negócio nomeado e perguntas-alvo listadas.
 - [ ] Grão declarado em uma frase, o mais atômico possível, e aprovado pelo negócio.
 - [ ] Tipo de tabela fato escolhido (transacional, snapshot periódico, acumulado, sem medidas).
@@ -124,6 +130,7 @@ relacionados: [banco-de-dados/03-modelagem-logica-e-normalizacao, banco-de-dados
 - [ ] Origem de cada coluna mapeada no modelo transacional, com regra de transformação.
 
 **Ao revisar**
+
 - [ ] Toda linha da fato tem o mesmo significado (um grão só).
 - [ ] Nenhuma medida pergunta sentido apenas em um grão diferente (ex.: valor do cabeçalho repetido em cada linha).
 - [ ] Soma de medidas aditivas confere com a origem.
@@ -237,16 +244,20 @@ fato_pedido_acumulado(
 ## Referências
 
 **Livros**
+
 - Ralph Kimball e Margy Ross, *The Data Warehouse Toolkit: The Definitive Guide to Dimensional Modeling* (3ª ed., Wiley, 2013), página oficial com descrição e capítulos — https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/books/data-warehouse-dw-toolkit/ — embasa: escopo da obra (SCD tipos 0 a 7, tabelas ponte, matriz de barramento, aditividade, subsistemas de carga).
 
 **Artigos/papers**
+
 - Nenhum artigo ou paper foi aberto para este tópico.
 
 **Blogs**
+
 - dbt Labs, "Building a Kimball dimensional model with dbt" — https://docs.getdbt.com/blog/kimball-dimensional-model — embasa: processo de projeto (processo, grão, dimensões, medidas), chaves substitutas por hash, materialização de dimensões e fatos, testes, camada semântica versus tabela larga única.
 - Holistics, *The Analytics Setup Guidebook*, "Kimball's Dimensional Data Modeling" — https://www.holistics.io/books/setup-analytics/kimball-s-dimensional-data-modeling/ — embasa: 4 passos de Kimball, SCD tipos 1 a 3, críticas modernas (custo de computação e armazenamento, ELT, modelagem sob demanda).
 
 **Sites/guias de referência**
+
 - Kimball Group, "Dimensional Modeling Techniques" (índice) — https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/ — embasa: catálogo oficial de técnicas e tipos de SCD.
 - Kimball Group, "Grain" — http://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/grain/ — embasa: declaração do grão, grão atômico, um grão por tabela.
 - Kimball Group, "Type 2" — http://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-2 — embasa: mecânica do SCD 2 (nova linha, chave substituta, datas de vigência, indicador corrente).

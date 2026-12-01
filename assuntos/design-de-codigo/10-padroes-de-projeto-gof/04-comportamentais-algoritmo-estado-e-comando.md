@@ -12,6 +12,7 @@ Estes cinco padrões distribuem *comportamento* entre objetos. Quatro deles (Str
 ## Conceitos
 
 **Strategy (estratégia).**
+
 - *Intenção*: definir uma família de algoritmos, colocar cada um num objeto próprio e torná-los intercambiáveis.
 - *Estrutura*: Contexto (guarda uma estratégia e delega), interface Strategy (um método de execução), Estratégias concretas, Cliente (escolhe e injeta; pode trocar em tempo de execução).
 - *Usos*: trocar algoritmo em tempo de execução; várias classes que só diferem em um comportamento; isolar detalhes do algoritmo da lógica de negócio; substituir `if`/`switch` extenso sobre variantes de algoritmo.
@@ -19,6 +20,7 @@ Estes cinco padrões distribuem *comportamento* entre objetos. Quatro deles (Str
 - *Versão funcional*: quando o comportamento é uma única operação sem estado, a estratégia é uma função passada como parâmetro ou guardada num campo; o padrão "some". Classes continuam úteis se a estratégia tem estado, várias operações ou dados nomeados.
 
 **State (estado).**
+
 - *Intenção*: permitir que um objeto mude de comportamento quando seu estado interno muda; de fora, parece que ele trocou de classe.
 - *Problema típico*: o objeto se comporta como máquina de estados finitos, e cada método tem um `if`/`switch` sobre um campo de estado; ao crescer o número de estados, mudar uma transição obriga a editar condicionais em vários métodos.
 - *Estrutura*: Contexto (guarda o estado atual e delega o que depende do estado), interface State (só os métodos que variam com o estado), Estados concretos (um por estado, com o código correspondente). As transições podem ser disparadas pelo contexto, pelos estados ou pelo cliente; quem as dispara depende das classes concretas.
@@ -28,6 +30,7 @@ Estes cinco padrões distribuem *comportamento* entre objetos. Quatro deles (Str
 - *Confusões*: com Strategy, ver abaixo e em [06](./06-distincao-entre-padroes-parecidos.md).
 
 **Template Method (método-modelo).**
+
 - *Intenção*: definir na superclasse o esqueleto de um algoritmo e deixar subclasses sobrescreverem passos específicos sem mudar a estrutura.
 - *Estrutura*: método-modelo (não sobrescrevível, de preferência), passos *abstratos* (toda subclasse implementa), passos *opcionais* com implementação padrão e *ganchos* (passos opcionais de corpo vazio, que são pontos de extensão).
 - *Usos*: clientes devem estender só certos passos; classes com algoritmos quase idênticos, com diferenças pequenas (duplicação puxada para a superclasse).
@@ -35,6 +38,7 @@ Estes cinco padrões distribuem *comportamento* entre objetos. Quatro deles (Str
 - *Confusões*: Strategy usa composição, atua no nível de objeto e pode trocar em tempo de execução; Template Method usa herança, atua no nível de classe e é estático. Factory Method é uma especialização de Template Method. Com funções de primeira classe, o passo variável vira parâmetro função da rotina comum.
 
 **Command (comando).**
+
 - *Intenção*: transformar uma requisição em um objeto autônomo que guarda todas as informações dela, para passar como argumento, adiar, enfileirar, registrar e desfazer. Em outras palavras, é uma chamada de método tornada objeto, uma versão orientada a objetos de função de retorno de chamada.
 - *Estrutura*: Comando (interface `executar`, e `desfazer` quando aplicável), Comandos concretos (guardam o receptor e os parâmetros), Receptor, Invocador (guarda e dispara comandos), Cliente.
 - *Usos*: parametrizar objetos com operações (configuração de entradas, itens de menu trocáveis); enfileirar, agendar, serializar e executar remotamente ou depois; operações reversíveis (histórico de comandos com ponteiro para o "atual" permite várias camadas de desfazer e refazer); desacoplar atores de controladores, com comandos que qualquer ator executa; repetição (replay) por registro de comandos.
@@ -44,6 +48,7 @@ Estes cinco padrões distribuem *comportamento* entre objetos. Quatro deles (Str
 - *Confusões*: Command descreve *uma* operação como objeto (adiar, enfileirar, registrar); Strategy descreve *formas diferentes de fazer a mesma coisa*. Comando nulo (objeto que não faz nada) evita testes de ausência em botões não atribuídos.
 
 **Memento (lembrança).**
+
 - *Intenção*: salvar e restaurar o estado anterior de um objeto sem expor seus detalhes internos.
 - *Estrutura*: Originador (cria o snapshot e restaura a partir dele), Memento (opaco para o resto do código), Zelador (guarda o histórico, sem ler o conteúdo).
 - *Usos*: desfazer, reverter uma transação que falhou, snapshots quando getters e setters quebrariam o encapsulamento.
@@ -85,6 +90,7 @@ Estes cinco padrões distribuem *comportamento* entre objetos. Quatro deles (Str
 ## Checklist
 
 **Ao planejar**
+
 - [ ] A variação é real (duas ou mais variantes, ou crescimento previsível), e não só hipotética?
 - [ ] A variante é uma operação sem estado (função) ou exige objeto?
 - [ ] No State, listei estados, eventos e transições antes de escrever classes?
@@ -92,6 +98,7 @@ Estes cinco padrões distribuem *comportamento* entre objetos. Quatro deles (Str
 - [ ] Para desfazer, escolhi entre estado alterado, operação inversa e snapshot?
 
 **Ao revisar**
+
 - [ ] A estratégia injetada é escolhida em um só lugar, fora do contexto.
 - [ ] Os estados cobrem todas as combinações de evento e estado (inclusive as ignoradas de propósito).
 - [ ] O método-modelo não é sobrescrito e os ganchos têm uso.
@@ -165,17 +172,21 @@ desfazerUltimo():  se atual > 0: historico[--atual].desfazer()
 ## Referências
 
 **Livros**
+
 - Robert Nystrom, *Game Programming Patterns*, capítulos Command e State — https://gameprogrammingpatterns.com/command.html e https://gameprogrammingpatterns.com/state.html — embasa: comando como chamada de método reificada, desfazer guardando estado alterado, fecho como comando simples, e State com enumeração versus classes, estados estáticos e instanciados e ações de entrada.
 - Erich Gamma, Richard Helm, Ralph Johnson, John Vlissides, *Design Patterns: Elements of Reusable Object-Oriented Software*, capítulo 5 (padrões comportamentais) — https://www.informit.com/store/design-patterns-elements-of-reusable-object-oriented-9780201633610 — embasa: catálogo comportamental (página oficial aberta; texto do livro não aberto: citado por conhecimento consolidado, com as regras confirmadas pelas páginas de referência).
 - Joshua Kerievsky, *Refactoring to Patterns*, capítulo de simplificação — https://www.informit.com/store/refactoring-to-patterns-9780321213358 — embasa: Replace Conditional Logic with Strategy, Replace State-Altering Conditionals with State, Replace Conditional Dispatcher with Command, Form Template Method.
 
 **Artigos/papers**
+
 - Peter Norvig, *Design Patterns in Dynamic Languages* — https://norvig.com/design-patterns/design-patterns.pdf — embasa: Strategy "invisível" com funções de primeira classe e State simplificado com tipos de primeira classe.
 
 **Blogs**
+
 - Martin Fowler, *Is Design Dead?* — https://martinfowler.com/articles/designDead.html — embasa: preferir a condicional simples a um padrão até a necessidade aparecer.
 
 **Sites/guias de referência**
+
 - Refactoring Guru, *Strategy* — https://refactoring.guru/design-patterns/strategy — embasa: intenção, passos, custos e relação com State, Command, Template Method e Decorator.
 - Refactoring Guru, *State* — https://refactoring.guru/design-patterns/state — embasa: transições, passos de implementação e relação com Strategy.
 - Refactoring Guru, *Template Method* — https://refactoring.guru/design-patterns/template-method — embasa: ganchos, custos e relação com Strategy e Factory Method.

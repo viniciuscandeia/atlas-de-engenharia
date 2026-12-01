@@ -12,16 +12,19 @@ relacionados: [planejamento-e-requisitos/01-fundamentos-de-requisitos, planejame
 **O que é.** Roadmap é o plano de direção e de sequência de um sistema: que resultados serão perseguidos, em que ordem aproximada e com que grau de certeza. Não é contrato de datas nem lista de funcionalidades prometidas. Seu trabalho é responder "o que vem primeiro e por quê", manter todos alinhados à direção e permitir mudar a ordem sem perder o fio.
 
 **Incremental e iterativo são duas ideias distintas.**
+
 - *Incremental* trata do **que** cada entrega contém: versões sucessivas, cada uma utilizável e com funcionalidade visível ao usuário. O incremento é **vertical** (atravessa todas as camadas técnicas de uma capacidade), nunca uma camada técnica completa (todo o banco, depois toda a regra, depois toda a interface).
 - *Iterativo* trata do **como** o trabalho se repete: constrói-se uma versão aproximada, avalia-se com uso real ou com especialistas, e revisita-se a mesma área para corrigir e elevar a qualidade. Começa por uma visão difusa do todo e a torna nítida por ciclos.
 - Combinadas, formam o desenvolvimento iterativo e incremental: o roadmap define a sequência de incrementos; dentro de cada capacidade, ciclos curtos refinam o que foi construído. Só incremento sem iteração exige ideia totalmente formada de antemão e estimativa exata; só iteração sem incremento nunca entrega valor utilizável.
 
 **Roadmap por resultados × por funcionalidades × por datas.**
+
 - *Por funcionalidades e datas*: lista de itens numa linha do tempo. Mostra o quê e quando, não o porquê. Cada item listado é lido como promessa, e entregar o item passa a contar como sucesso mesmo que o problema continue.
 - *Por resultados*: cada item de nível alto é um problema a resolver ou um resultado mensurável a atingir (mudança de comportamento do usuário, redução de risco, capacidade operacional). Soluções ficam abertas até o momento de decidir.
 - *Por temas*: agrupamento de problemas por foco de um período. Só serve quando ligado a um resultado mensurável; um tema sozinho agrupa desejos.
 
 **Horizontes e certeza decrescente.** O roadmap distribui certeza no tempo, em três faixas com nomes agora, próximo e depois:
+
 - *Agora*: trabalho em andamento, bem definido, quebrado em tarefas, com maior confiança.
 - *Próximo*: começa quando o agora acabar, menos detalhado, pode depender do que o agora revelar.
 - *Depois*: problemas maiores e vagos, mantidos à vista sem comprometer solução. Ganham detalhe ao se aproximar.
@@ -33,6 +36,7 @@ relacionados: [planejamento-e-requisitos/01-fundamentos-de-requisitos, planejame
 **Marco e critério de saída.** Marco é ponto de decisão (continuar, ajustar, parar), não data de entrega. Tem critério de saída verificável: um conjunto de afirmações que se confirmam ou não por inspeção ou medição. Marcos de abertura típicos verificam concordância sobre escopo e estimativas aproximadas, riscos identificados com mitigação e requisitos certos entendidos. Marcos de elaboração verificam que existe arquitetura executável que endereça os maiores riscos e os requisitos de qualidade críticos.
 
 **Sequenciamento.** Três forças ordenam incrementos, e nenhuma domina sozinha:
+
 - *Valor*: benefício para usuário e negócio por custo; o mais valioso primeiro, de modo que o final do roadmap possa ser cortado se o orçamento ou o prazo acabar.
 - *Risco*: o que ameaça a viabilidade (técnico, de mercado, de equipe, de integração) é testado cedo, antes de se investir em escala.
 - *Dependência*: o que outros itens exigem vem antes; evita-se bloqueio em fila (item posterior parado esperando item anterior inacabado).
@@ -40,6 +44,7 @@ relacionados: [planejamento-e-requisitos/01-fundamentos-de-requisitos, planejame
 **Primeira fatia ponta a ponta.** O primeiro incremento é a menor travessia utilizável por todas as camadas que prove os componentes principais conectados (ver [arquitetura mínima viável](./16-arquitetura-minima-viavel.md) e [MVP](./15-mvp-produto-minimo-viavel.md)). A pergunta de planejamento deixa de ser "o que queremos na versão 1" e passa a ser "o que é o mínimo que afeta usuários ou o nosso aprendizado".
 
 **Forma da curva de uma entrega.** Dentro de uma entrega, o trabalho se organiza em três etapas:
+
 1. *Abertura*: construir as necessidades essenciais de ponta a ponta, em versão mínima. A incerteza é máxima; o objetivo é aprender e descartar hipóteses ruins barato.
 2. *Meio*: acrescentar flexibilidade, segurança e aplicação de regras de negócio, quando o formato do produto já foi confirmado.
 3. *Fim*: refinar interface, desempenho e conforto, aproveitando o que foi aprendido. Reserva-se parte do tempo final (ordem de um terço) para adições e adaptações imprevistas.
@@ -101,6 +106,7 @@ O valor marginal das histórias decresce com o tempo; quando a curva achata, é 
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Cada item de nível alto do roadmap tem problema ou resultado mensurável, e não só nome de funcionalidade.
 - [ ] Existe primeira fatia ponta a ponta definida, com os componentes principais conectados e critério de aceite.
 - [ ] Incrementos são verticais; nenhum é "camada pronta".
@@ -117,6 +123,7 @@ O valor marginal das histórias decresce com o tempo; quando a curva achata, é 
 - [ ] Roadmap técnico e de produto compartilham itens e foram escritos juntos.
 
 **Ao revisar**
+
 - [ ] O que foi entregue no período atingiu o resultado que o justificava? Quantos itens não atingiram e por quê?
 - [ ] A ordem real seguiu a ordem planejada? Se não, qual evidência motivou a mudança e ela foi registrada?
 - [ ] Algum item "pronto" depende de camada ou componente ainda não entregue?
@@ -208,18 +215,21 @@ Leitura: I1 é fatia vertical, de risco e arquitetura significativa; T1 é item 
 ## Referências
 
 **Livros**
+
 - Patton, J. *User Story Mapping* — material de curso do próprio autor ("Building Better Products Using User Story Mapping") — https://courses.cs.northwestern.edu/394/slides/spr12/Patton%20Building%20Better%20Products%20Using.pdf — embasa: fatiar releases em fatias valiosas, roadmap com propósito e benefício por release, fixar tempo e custo e variar escopo, diferença entre incrementar e iterar, abertura/meio/fim e tempo reservado ao final, cortar a cauda de valor modesto.
 - Cohn, M. *Agile Estimating and Planning*, cap. 13 "Release Planning Essentials" — páginas do autor sobre planejamento de data fixa e de escopo fixo (não é o texto do capítulo) — https://www.mountaingoatsoftware.com/agile/agile-planning-and-forecasting/fixed-date-planning e https://www.mountaingoatsoftware.com/agile/agile-planning-and-forecasting/fixed-scope-planning — embasa: previsão em faixas, bandas entra/pode entrar/fora, folga para trabalho desconhecido, previsão não é compromisso, atualização a cada ciclo.
 - Gilb, T. *Principles of Software Engineering Management* (1988), capítulos sobre entrega evolutiva — (não aberto: citado por conhecimento consolidado); a regra de passos pequenos, ordenação por valor e risco e entrega frequente a stakeholders está confirmada pelo artigo do próprio autor e pelo histórico de Larman e Basili listados abaixo.
 - Lombardo, C. T.; McCarthy, B.; Ryan, E.; Connors, M. *Product Roadmaps Relaunched*, caps. 2 e 5 (componentes do roadmap, temas e resultados) — (não aberto: citado por conhecimento consolidado); a regra de roadmap por resultados e temas ligados a objetivos está confirmada por Bastow (ProdPad) e pelo guia de roadmaps por resultados listados abaixo.
 
 **Artigos/papers**
+
 - Larman, C.; Basili, V. R. "Iterative and Incremental Development: A Brief History", *IEEE Computer*, 36(6), 2003 — https://mosaicprojects.com.au/PDF-Gen/History_of_Iterative_and_Incremental_Development.pdf — embasa: ciclos de tempo fixo de semanas, risco avaliado a cada iteração e atenção cedo a risco e arquitetura central, requisitos que só se fecham na última etapa de construção, incrementos pequenos em projetos grandes com requisitos mutáveis.
 - Gilb, T. "Decomposition of Software Development Projects: How to Design Small Incremental Steps" — https://www.methodsandtools.com/archive/decomp.html — embasa: passos limitados a poucos por cento do orçamento e do prazo, ordenação por benefício/custo, divisão por valor e por risco, andaimes temporários, entrega a stakeholders reais, resultados mensuráveis.
 - Hartshorne, B. "Getting Tech Debt onto the Product Roadmap", InfoQ — https://www.infoq.com/articles/getting-tech-debt-on-roadmap — embasa: justificar trabalho técnico com a mesma régua das funcionalidades, reenquadrar em problema de negócio, usar dados (objetivos de nível de serviço, incidentes), fechar o ciclo mostrando a restrição removida.
 - "Lean Enterprise", InfoQ (artigo sobre o livro de Humble, Molesky e O'Reilly) — https://www.infoq.com/articles/lean-enterprise — embasa: resultados mensuráveis em vários horizontes, apostas menores com decisões de financiamento mais frequentes, crítica a planos anuais de longo alcance, resultados em vez de saída.
 
 **Blogs**
+
 - Bastow, J. "Now-Next-Later roadmap", ProdPad — https://www.prodpad.com/blog/invented-now-next-later-roadmap/ — embasa: colunas agora/próximo/depois, certeza distribuída no tempo, roadmap sem datas por padrão com prazos só onde são sensíveis ao tempo, priorizar problemas, ligar iniciativa a objetivo, definir o que cada horizonte significa.
 - Cagan, M. "The Alternative to Roadmaps", SVPG — https://www.svpg.com/the-alternative-to-roadmaps/ — embasa: itens de roadmap viram promessas implícitas, compromissos de alta integridade só quando necessários, medir resultado e não saída, revisar o roadmap do ano anterior; é também a fonte da posição minoritária de abolir o roadmap.
 - Adzic, G. "Waterfall trap", gojko.net — https://gojko.net/2007/12/04/waterfall-trap — embasa: confundir entrega incremental com desenvolvimento iterativo recria o problema do desenvolvimento em cascata, qualidade construída por ciclos, estratégias sob data fixa.
@@ -228,6 +238,7 @@ Leitura: I1 é fatia vertical, de risco e arquitetura significativa; T1 é item 
 - Patton, J., via InfoQ, "Iterating and Incrementing" — https://www.infoq.com/news/2008/01/iterating-and-incrementing — embasa: iteração precisa ser planejada, incremento permite liberar o que existe se o prazo estourar, iteração serve para achar a solução certa.
 
 **Sites/guias de referência**
+
 - Agile Alliance, Glossary: "Incremental Development" — https://www.agilealliance.org/glossary/incremental-development/ — embasa: incremento como versão utilizável com funcionalidade visível, vertical e não por camada técnica; incremental e iterativo não são idênticos.
 - Wikipedia, "Iterative and incremental development" — https://en.wikipedia.org/wiki/Iterative_and_incremental_development — embasa: definições combinadas, lista de controle de tarefas revisada continuamente, fases de abertura, elaboração (arquitetura que ataca os maiores riscos e requisitos não funcionais), construção e transição, análise e projeto uma iteração à frente.
 - Wikipedia, "Rolling-wave planning" — https://en.wikipedia.org/wiki/Rolling-wave_planning — embasa: planejamento em ondas, curto prazo sobre premissas de alto nível que se tornam mais detalhadas e confiáveis ao longo do projeto.

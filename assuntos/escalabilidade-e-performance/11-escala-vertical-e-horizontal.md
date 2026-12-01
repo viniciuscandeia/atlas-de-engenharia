@@ -12,11 +12,13 @@ relacionados: [escalabilidade-e-performance/01-fundamentos-de-desempenho-e-escal
 **Capacidade** é a carga máxima que um sistema atende dentro do objetivo de latência e de erros. **Escalar** é aumentar essa capacidade. Há duas famílias de estratégia, e todo o resto do tópico é variação delas.
 
 **Escala vertical (scale up)**: dar mais recursos à mesma unidade (mais núcleos, memória, disco, banda). O sistema continua sendo "uma coisa". Propriedades:
+
 - Nenhuma mudança de arquitetura costuma ser necessária: o software enxerga memória compartilhada e uma única fonte de verdade local.
 - Há teto físico (a maior máquina disponível) e retornos decrescentes: o custo cresce mais que linearmente e, por gargalos internos (contenção de travas, banda de memória, escalonamento), dobrar o hardware não dobra a vazão.
 - A unidade continua sendo um ponto único de falha, e trocar o tamanho pode exigir janela de indisponibilidade (reinício ou migração para a máquina maior).
 
 **Escala horizontal (scale out)**: acrescentar mais unidades do mesmo tipo e repartir o trabalho entre elas. Propriedades:
+
 - Não tem teto prático no número de unidades, e permite hardware de porte médio e remover capacidade quando a carga cai.
 - Cada unidade adicional custa **coordenação**: balancear carga, descobrir instâncias, sincronizar ou evitar estado compartilhado, operar mais peças.
 - Só entrega ganho se o trabalho for divisível. Acrescentar réplicas na infraestrutura não garante que a aplicação consiga usá-las.
@@ -24,6 +26,7 @@ relacionados: [escalabilidade-e-performance/01-fundamentos-de-desempenho-e-escal
 **Speedup e scaleup** (vocabulário de medição). *Speedup*: mesmo problema, sistema N vezes maior, tempo dividido por N. *Scaleup*: problema N vezes maior, sistema N vezes maior, mesmo tempo. Ambos ideais são lineares. Três barreiras impedem a linearidade: **inicialização** (custo de iniciar a operação paralela), **interferência** (cada unidade nova atrapalha as demais ao disputar recurso compartilhado) e **assimetria/skew** (quando o trabalho é dividido finamente demais, a variação entre fatias faz a mais lenta ditar o tempo total). Uma interferência de apenas 1% por unidade adicional limita o ganho máximo a algo em torno de 37 vezes, por maior que seja o número de unidades. A formalização matemática disso está em [Leis de escalabilidade e teoria de filas aplicada](./03-leis-de-escalabilidade-e-teoria-de-filas.md).
 
 **Arquitetura de compartilhamento** (taxonomia clássica de sistemas multiprocessados e bancos paralelos):
+
 | Modelo | O que é compartilhado | Efeito na escala |
 |---|---|---|
 | Memória compartilhada | Memória global e todos os discos, sob um único sistema operacional | Programação simples e balanceamento fácil; teto de dezenas de processadores; é a escala vertical |
@@ -33,6 +36,7 @@ relacionados: [escalabilidade-e-performance/01-fundamentos-de-desempenho-e-escal
 Sem compartilhamento trafega pela rede só pedidos e respostas filtradas, não dados brutos, o que reduz a pressão na interconexão. É o modelo-alvo da escala horizontal.
 
 **Cubo de escala**: modelo de três eixos para nomear as formas de dividir um sistema. O ponto de partida é uma arquitetura única e monolítica de dados (nenhuma divisão). Os eixos são combináveis.
+
 - **Eixo X, clonar**: várias cópias idênticas de serviço (ou de dados) atrás de um distribuidor. Aumenta capacidade de transações e disponibilidade. Não reduz o tamanho do conjunto de dados que cada cópia carrega, não escala a organização.
 - **Eixo Y, dividir coisas diferentes**: separar por função (verbo) ou recurso (substantivo). Escala transações, conjuntos grandes de dados e equipes, e melhora a taxa de acerto de cache porque cada parte trabalha com dados mais homogêneos.
 - **Eixo Z, dividir coisas parecidas**: várias cópias do mesmo software, cada uma dona de uma fatia dos dados, escolhida por atributo do requisitante (cliente, geografia, módulo ou hash de um identificador). Escala conjuntos de dados muito grandes e permite isolar grupos de clientes.
@@ -93,6 +97,7 @@ Sem compartilhamento trafega pela rede só pedidos e respostas filtradas, não d
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Parâmetros de carga levantados (requisições por segundo, relação leitura:escrita, tamanho e crescimento do conjunto de dados, pico, itens por usuário) e meta de latência e disponibilidade definidas.
 - [ ] Recurso saturado identificado por medição, não por suposição.
 - [ ] Linha de base de uma unidade otimizada e medida (incluindo uma versão simples) antes de decidir multiplicar.
@@ -106,6 +111,7 @@ Sem compartilhamento trafega pela rede só pedidos e respostas filtradas, não d
 - [ ] Teste de carga planejado para o sistema inteiro, com o número de instâncias-alvo, em ambiente semelhante ao de produção.
 
 **Ao revisar**
+
 - [ ] Alguma instância guarda estado que outra precisaria (sessão, arquivo, cache de usuário)? Existe afinidade de sessão?
 - [ ] Instâncias × conexões por instância cabe no limite da dependência no tamanho máximo planejado?
 - [ ] Algum recurso é compartilhado por todas as unidades (travas, tabela única, serviço global)? Qual a capacidade dele?
@@ -191,19 +197,23 @@ crescer():
 ## Referências
 
 **Livros**
+
 - Martin L. Abbott e Michael T. Fisher, *Scalability Rules: Principles for Scaling Web Sites*, 2ª ed., sumário e capítulo 2 "Distribute Your Work" (regras 7, 8 e 9, cubo de escala), amostra oficial da editora — https://ptgmedia.pearsoncmg.com/images/9780134431604/samplepages/9780134431604.pdf — embasa: eixos X, Y e Z (quando usar, como usar, custos), ponto de partida monolítico, réplicas de leitura com relação leitura:escrita alta, preferência por um único escritor, um eixo bastar por anos. A regra "Design Your Solution to Scale Out, Not Just Up" (capítulo 3) consta só do sumário; seu texto não foi aberto: citado por conhecimento consolidado, confirmado pela fonte aberta da Microsoft listada abaixo e pelo artigo de DeWitt e Gray.
 - Martin Kleppmann (com Chris Riccomini), *Designing Data-Intensive Applications*, 2ª ed., trecho sobre escalabilidade (reproduzido em blog do ScyllaDB) — https://www.scylladb.com/2026/08/04/ddia-2nd-edition-excerpt-on-scalability/ — embasa: escala vertical e custo superlinear, memória compartilhada × disco compartilhado × sem compartilhamento, separação entre armazenamento e computação, parâmetros de carga, não exagerar na engenharia e repensar a arquitetura a cada ordem de grandeza.
 - Resenha técnica de *Scalability Rules* (InfoQ) — https://www.infoq.com/articles/scalability-rules-review — embasa: estrutura do livro, cubo como método de comparar abordagens (clonar, dividir coisas diferentes, dividir coisas parecidas), modelo de risco-benefício das regras.
 
 **Artigos/papers**
+
 - Frank McSherry, Michael Isard, Derek G. Murray, "Scalability! But at what COST?", HotOS 2015 — https://files.usenix.org/s3fs-public/cdn/hotos15-paper-mcsherry.pdf — embasa: definição de COST, escala sem eficiência, sobrecarga paralelizável, lições sobre modelos de programação e hardware de cluster.
 - David J. DeWitt e Jim Gray, "Parallel Database Systems: The Future of High Performance Database Processing", Communications of the ACM, 1992 — https://courses.cs.washington.edu/courses/cse444/25wi/papers/dewitt-cacm92.pdf — embasa: speedup e scaleup, barreiras (inicialização, interferência, skew), taxonomia memória compartilhada × disco compartilhado × sem compartilhamento e o argumento de interferência. O artigo original de Michael Stonebraker, "The Case for Shared Nothing" (1986), não foi aberto (o servidor recusou o acesso); a taxonomia foi lida na apresentação de DeWitt e Gray e na página de blog listada abaixo.
 
 **Blogs**
+
 - AKF Partners, "The AKF Scale Cube" — https://akfpartners.com/growth-blog/scale-cube — embasa: eixos X, Y e Z, quando aplicar, riscos de cada um e combinação dos eixos.
 - LeanXcale, "The Case for Shared Nothing" — https://blog.leanxcale.com/distributed-database-concepts/the-case-for-shared-nothing/ — embasa: definições dos três modelos de compartilhamento, argumentos de Stonebraker, limites (particionar dados, redistribuir ao crescer, tolerância a falhas por réplica, escrita transacional difícil).
 
 **Sites/guias de referência**
+
 - Microsoft, Azure Well-Architected Framework, "Architecture strategies for optimizing scaling and partitioning" (aberto em https://learn.microsoft.com/en-us/azure/architecture/framework/scalability/design-scale, que apresenta o conteúdo canônico da página de escala e particionamento) — https://learn.microsoft.com/en-us/azure/architecture/framework/scalability/design-scale — embasa: quando escalar para cima × para fora, unidade de escala, evitar pontos únicos, projetar a aplicação para escalar (sem estado, sem afinidade), limites e incrementos de escala, dependências com estado como causa comum de gargalo, particionamento horizontal, vertical e funcional e seus riscos (skew, consultas entre partições).
 - Amazon Web Services, Well-Architected, "Reducing the Scope of Impact with Cell-Based Architecture": "What is a cell-based architecture?" — https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/what-is-a-cell-based-architecture.html — embasa: célula, chave de partição alinhada ao grão do serviço, roteador mínimo, plano de controle.
 - Amazon Web Services, mesma série, "Cell sizing" — https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/cell-sizing.html — embasa: tamanho máximo e uniforme da célula, forças opostas de dimensionamento, capacidade conhecida da célula (pedidos por segundo, clientes, dados). Essas páginas tratam principalmente de isolamento de falhas; aqui só foram usadas para a célula como unidade de crescimento.

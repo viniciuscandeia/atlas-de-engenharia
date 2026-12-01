@@ -12,6 +12,7 @@ Padrões estruturais descrevem como compor objetos e classes em estruturas maior
 ## Conceitos
 
 **Adapter (adaptador, também "wrapper").**
+
 - *Intenção*: fazer um objeto de interface incompatível trabalhar com o código cliente, traduzindo chamadas e dados entre os dois lados.
 - *Estrutura*: Cliente depende de uma interface de cliente; o Adaptador a implementa, guarda o serviço (adaptado) e traduz. Variante de objeto (composição, aplicável em qualquer linguagem) e variante de classe (herança múltipla, só onde existe). Alguns adaptadores são bidirecionais.
 - *Usos*: classe legada ou de terceiros que não se pode ou não se deve alterar; camada intermediária que isola o código de uma interface externa desajeitada; reuso de várias subclasses que carecem de uma função comum.
@@ -19,6 +20,7 @@ Padrões estruturais descrevem como compor objetos e classes em estruturas maior
 - *Confusões*: muda a interface (Proxy mantém; Decorator mantém ou amplia). Costuma envolver um único objeto (Facade cobre um subsistema). É aplicado a algo que já existe; Bridge é projetado de antemão.
 
 **Bridge (ponte).**
+
 - *Intenção*: dividir uma classe, ou um conjunto de classes muito relacionadas, em duas hierarquias independentes, *abstração* (lógica de alto nível) e *implementação* (operações primitivas), ligadas por composição.
 - *Problema típico*: estender uma classe em duas dimensões independentes por herança (forma e cor) gera produto cartesiano de subclasses. A ponte extrai uma dimensão para uma hierarquia própria; a classe original guarda uma referência a ela e delega.
 - *Estrutura*: Abstração (guarda a referência à implementação), Abstrações refinadas, Implementação (interface), Implementações concretas, Cliente que as liga, em geral pelo construtor.
@@ -27,6 +29,7 @@ Padrões estruturais descrevem como compor objetos e classes em estruturas maior
 - *Confusões*: "abstração" e "implementação" aqui não são interface e classe da linguagem; são camada de controle e camada de plataforma. Estruturalmente parecido com Strategy e State; a diferença é de intenção (projetado de antemão para evoluir em dois eixos).
 
 **Composite (composto).**
+
 - *Intenção*: organizar objetos em árvore para que cliente trate folha e contêiner pela mesma interface.
 - *Estrutura*: Componente (interface comum), Folha (faz o trabalho), Contêiner/Composto (guarda filhos do tipo Componente, delega e combina resultados), Cliente.
 - *Usos*: o modelo central é uma árvore (pedido com itens e caixas de itens, menus, diretórios, expressões); o cliente não deve diferenciar simples de composto.
@@ -34,6 +37,7 @@ Padrões estruturais descrevem como compor objetos e classes em estruturas maior
 - *Confusões*: Decorator tem estrutura parecida (composição recursiva), mas envolve um só filho e *acrescenta* responsabilidade; Composite tem muitos filhos e *combina* resultados. Os dois combinam: decorar um nó de uma árvore composta. Visitor percorre a árvore; Iterator a percorre linearmente; Builder a constrói; Flyweight pode compartilhar folhas.
 
 **Decorator (decorador).**
+
 - *Intenção*: acrescentar comportamento a um objeto envolvendo-o em outro que implementa a mesma interface e delega ao envolvido.
 - *Problema típico*: combinar variantes por herança gera explosão combinatória de classes (canais de notificação combináveis); herança é estática e de pai único.
 - *Estrutura*: Componente (interface), Componente concreto, Decorador base (guarda o componente e repassa), Decoradores concretos (agem antes e/ou depois da delegação), Cliente que empilha as camadas.
@@ -42,6 +46,7 @@ Padrões estruturais descrevem como compor objetos e classes em estruturas maior
 - *Confusões*: muda a "pele" do objeto, Strategy muda as "entranhas". Diferente de Chain of Responsibility: lá o tratador pode interromper o fluxo; o decorador não rompe o fluxo, estende. Diferente de Proxy: o cliente controla a composição dos decoradores e o proxy costuma gerenciar o ciclo de vida do serviço.
 
 **Facade (fachada).**
+
 - *Intenção*: oferecer interface simples, restrita ao que o cliente usa, sobre um subsistema complexo.
 - *Estrutura*: Fachada (conhece e coordena as classes do subsistema), classes do subsistema (não conhecem a fachada e continuam acessíveis), Cliente.
 - *Usos*: usar só uma parte de uma biblioteca ou subsistema grande; criar atalhos para os casos comuns; dividir sistema em camadas, com uma fachada por camada, para reduzir acoplamento.
@@ -49,6 +54,7 @@ Padrões estruturais descrevem como compor objetos e classes em estruturas maior
 - *Confusões*: Adapter torna utilizável uma interface existente (um objeto); Facade define interface nova e simplificada sobre vários objetos. Mediator centraliza a *comunicação* e os componentes só conhecem o mediador; Facade não acrescenta funcionalidade e o subsistema pode continuar a conversar diretamente. Proxy tem a mesma interface do serviço; Facade, interface diferente e mais simples. Em linguagens com módulos, a fachada se reduz a exportar só os nomes que formam a interface (ver [07](./07-padroes-e-recursos-de-linguagem.md)).
 
 **Flyweight (peso-mosca).**
+
 - *Intenção*: caber mais objetos na memória compartilhando a parte comum do estado, em vez de repeti-la em cada objeto.
 - *Conceitos*: *estado intrínseco* (constante, imutável, compartilhado: aparência, tabela de dados do tipo) e *estado extrínseco* (específico do contexto: posição, velocidade; guardado pelo cliente ou passado nas chamadas). Partes: Flyweight, Contexto, Fábrica de flyweights (reuso por pool), Cliente.
 - *Usos*: só quando há um número enorme de objetos parecidos pressionando a memória e o estado duplicado pode ser extraído.
@@ -56,6 +62,7 @@ Padrões estruturais descrevem como compor objetos e classes em estruturas maior
 - *Confusões*: parece um Singleton quando todo o estado compartilhado é um só objeto; Singleton tem exatamente uma instância e pode ser mutável, Flyweight tem muitas instâncias de estado intrínseco diferente e é imutável. Pode compartilhar folhas de um Composite.
 
 **Proxy (procurador).**
+
 - *Intenção*: oferecer um substituto, com a mesma interface do serviço, que controla o acesso ao objeto real e executa lógica antes ou depois da requisição.
 - *Tipos*: *virtual* (adia a criação de objeto caro até ser necessário); *de proteção* (repassa só se as credenciais atendem a critérios); *remoto* (representante local de um objeto em outro processo ou máquina; trata a comunicação); *de cache* (guarda resultados de requisições, com chave pelos parâmetros); *de referência inteligente* (conta clientes e libera recursos quando nenhum resta); *de registro* (anota cada chamada).
 - *Consequências*: controla o serviço sem que o cliente saiba; gerencia o ciclo de vida; funciona mesmo com o serviço ainda indisponível. Custo: muitas classes; respostas podem atrasar.
@@ -94,6 +101,7 @@ Padrões estruturais descrevem como compor objetos e classes em estruturas maior
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Defini o que o invólucro muda: interface, comportamento, acesso ou complexidade exposta.
 - [ ] A interface do adaptador pertence ao cliente (domínio), não ao fornecedor.
 - [ ] Em Decorator e Proxy, o contrato do invólucro é idêntico ao do envolvido.
@@ -101,6 +109,7 @@ Padrões estruturais descrevem como compor objetos e classes em estruturas maior
 - [ ] Em Flyweight, há medição de memória, e o estado compartilhado é imutável.
 
 **Ao revisar**
+
 - [ ] O nome do padrão corresponde à intenção (o "adaptador" realmente converte, o "proxy" realmente controla).
 - [ ] A fachada não contém regra de negócio nem cresce sem fim.
 - [ ] A ordem de empilhamento de decoradores está documentada ou testada quando importa.
@@ -163,16 +172,20 @@ O chamador depende só de `TabelaDePrecos`. A ordem (registro por fora do cache)
 ## Referências
 
 **Livros**
+
 - Erich Gamma, Richard Helm, Ralph Johnson, John Vlissides, *Design Patterns: Elements of Reusable Object-Oriented Software*, capítulo 4 (padrões estruturais) — https://www.informit.com/store/design-patterns-elements-of-reusable-object-oriented-9780201633610 — embasa: lista e agrupamento dos padrões estruturais (página oficial e sumário abertos; texto do livro não aberto: citado por conhecimento consolidado, com as regras confirmadas nas páginas de referência abaixo).
 - Robert Nystrom, *Game Programming Patterns*, capítulo State (estados estáticos como Flyweight) — https://gameprogrammingpatterns.com/state.html — embasa: estados sem dados por instância como instância compartilhada (Flyweight) e uso de função quando o estado tem um só método.
 
 **Artigos/papers**
+
 - Peter Norvig, *Design Patterns in Dynamic Languages* — https://norvig.com/design-patterns/design-patterns.pdf — embasa: Facade invisível com módulos, Proxy e Flyweight simplificados por tipos como valores de primeira classe.
 
 **Blogs**
+
 - Mark Seemann, *From design patterns to category theory* — https://blog.ploeh.dk/2017/10/04/from-design-patterns-to-category-theory/ — embasa: Composite correspondendo a um monoide e a ambiguidade dos padrões como vocabulário.
 
 **Sites/guias de referência**
+
 - Refactoring Guru, *Adapter* — https://refactoring.guru/design-patterns/adapter — embasa: intenção, variantes de objeto e de classe, relação com Facade, Proxy, Decorator e Bridge.
 - Refactoring Guru, *Bridge* — https://refactoring.guru/design-patterns/bridge — embasa: explosão de subclasses em duas dimensões, abstração e implementação, relação com Strategy, State e Adapter.
 - Refactoring Guru, *Composite* — https://refactoring.guru/design-patterns/composite — embasa: árvore de folhas e contêineres, tensão com segregação de interfaces, relação com Decorator, Visitor, Iterator e Flyweight.

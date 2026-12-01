@@ -20,6 +20,7 @@ relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-co
 | Inversão de dependência | A política é dona da abstração e o detalhe depende dela? | [05](./05-inversao-de-dependencia.md) |
 
 **Como os princípios se encadeiam.**
+
 - *Aberto-fechado é o objetivo; abstração e polimorfismo são o mecanismo.* O módulo fechado depende de uma abstração fixa e é estendido por novas implementações.
 - *Substituição de Liskov garante que o aberto-fechado se sustente.* Se um derivado não cumpre o contrato, o cliente precisa verificar o tipo concreto, e o módulo deixa de estar fechado.
 - *Inversão de dependência é a consequência estrutural dos dois.* A estrutura que resulta do aberto-fechado e da substituição aplicados com rigor é a política dependendo de abstrações das quais o detalhe também depende.
@@ -39,6 +40,7 @@ OCP    resultado: extensão por nova implementação, sem editar o cliente
 ```
 
 **Fora de linguagens orientadas a objetos.** Os princípios descrevem a estrutura do software, não classes. Aplicações:
+
 - *Responsabilidade única*: coesão de módulo, de função e de serviço. Um conjunto de serviços pequenos pode ser tão emaranhado quanto um monólito se cada serviço mistura código que muda por motivos diferentes.
 - *Aberto-fechado*: funções de ordem superior (comportamento passado como argumento), tabelas de dados, eventos e tratadores registrados, sistemas de extensão. Composição de funções satisfaz o princípio sem herança ([08-paradigma-funcional-e-imutabilidade](../08-paradigma-funcional-e-imutabilidade/INDICE.md)).
 - *Substituição*: vale para todo subtipo, inclusive objetos de tipagem dinâmica com interface implícita, funções passadas no lugar de outras (mesma assinatura e mesmo contrato) e versões de contratos de serviço.
@@ -60,6 +62,7 @@ OCP    resultado: extensão por nova implementação, sem editar o cliente
 | "Escreva código simples" resolve | North | Como meta | Sem princípios que guiem, o conselho é incompleto (Martin); os princípios servem à simplicidade |
 
 **Excessos comuns.**
+
 1. *Interface para tudo.* Uma interface por classe, com um único implementador e criada por padrão, só para ligação ou dublê. Não reduz acoplamento a operações não usadas e duplica a manutenção.
 2. *Classes minúsculas.* Uma classe por "responsabilidade" imaginada, com a lógica espalhada em dezenas de arquivos que só fazem sentido lidos juntos. Aumenta a carga cognitiva sem proteger nenhum ator.
 3. *Extensão especulativa.* Ganchos, parâmetros e estratégias para variações que ninguém tem.
@@ -97,12 +100,14 @@ OCP    resultado: extensão por nova implementação, sem editar o cliente
 ## Checklist
 
 **Ao planejar**
+
 - [ ] A decisão de design cita a mudança concreta que facilita, e não o nome do princípio?
 - [ ] Cada abstração tem motivo (variação, fronteira, propriedade, teste)?
 - [ ] A direção das dependências e o dono de cada abstração estão decididos?
 - [ ] Em estilo sem classes, a intenção foi traduzida para funções, módulos e contratos?
 
 **Ao revisar**
+
 - [ ] Há interface por classe sem fronteira que a justifique?
 - [ ] Há classes minúsculas cuja lógica só faz sentido lida junto?
 - [ ] Há extensão especulativa (parâmetros, ganchos) nunca usada?
@@ -160,10 +165,12 @@ fecharPedido(pedido, regras[pedido.cliente.tipo])   // escolha no ponto de compo
 ## Referências
 
 **Livros**
+
 - Robert C. Martin, *Agile Software Development: Principles, Patterns, and Practices*, caps. 8 a 12 — (não aberto: citado por conhecimento consolidado; a exposição dos cinco princípios e de suas relações está nos artigos de 1996 abertos, listados nos arquivos anteriores) — embasa: ordem e relação entre os princípios.
 - Robert C. Martin, *Clean Architecture*, caps. 7 a 11 — (não aberto: citado por conhecimento consolidado; resumo do cap. 7 em https://rob-richardson.gitbook.io/software-engineering/clean-architecture/part-3-design-principles/7-single-responsibility-principle, aberto, resumo por capítulo de terceiros) — embasa: extensão do princípio da responsabilidade única aos níveis de componente e de arquitetura.
 
 **Artigos/papers**
+
 - Robert C. Martin, "The Dependency Inversion Principle" (C++ Report, 1996) — https://courses.cs.duke.edu/compsci307d/current/readings/dip.pdf — embasa: o princípio como consequência estrutural do aberto-fechado e da substituição; inversão sem classes.
 - Robert C. Martin, "The Interface Segregation Principle" (C++ Report, 1996) — https://courses.cs.duke.edu/compsci307d/current/readings/isp.pdf — embasa: ligação entre segregação, inversão e substituição.
 - Robert C. Martin, "The Liskov Substitution Principle" (C++ Report, 1996) — https://courses.cs.duke.edu/compsci307d/current/readings/lsp.pdf — embasa: a violação da substituição como violação do aberto-fechado.
@@ -171,6 +178,7 @@ fecharPedido(pedido, regras[pedido.cliente.tipo])   // escolha no ponto de compo
 - Overload (ACCU), "KISSing SOLID Goodbye" — https://www.accu.org/journals/overload/22/122/oldwood_1957 — embasa: redução a separação de preocupações e programar para uma interface, mau uso literal da responsabilidade única e do aberto-fechado.
 
 **Blogs**
+
 - Dan North, "CUPID — for joyful coding" — https://dannorth.net/blog/cupid-for-joyful-coding/ — embasa: propriedades CUPID (composável, de propósito claro, previsível, idiomático, baseado no domínio), "princípios criam regras; propriedades definem um centro", críticas ao princípio da responsabilidade única.
 - Dan North, "CUPID — the back story" — https://dannorth.net/blog/cupid-the-back-story/ — embasa: crítica a cada princípio (vagueza, código caro de mudar, subtipo confundido com subclasse, padrão e não princípio, desperdício na inversão).
 - Entropy Wins, "Why every single argument of Dan North is wrong" — https://www.entropywins.wtf/blog/2017/02/17/why-every-single-argument-of-dan-north-is-wrong/ — embasa: réplicas por princípio e a objeção a "escreva código simples" como resposta única.
@@ -178,4 +186,5 @@ fecharPedido(pedido, regras[pedido.cliente.tipo])   // escolha no ponto de compo
 - Mark Seemann, "Layers, Onions, Ports, Adapters: it's all the same" — https://blog.ploeh.dk/2013/12/03/layers-onions-ports-adapters-its-all-the-same/ — embasa: inversão de dependência como estrutura de arquitetura.
 
 **Sites/guias de referência**
+
 - Martin Fowler, "Role Interface" — https://martinfowler.com/bliki/RoleInterface.html — embasa: interface por papel contra interface-cabeçalho como excesso.

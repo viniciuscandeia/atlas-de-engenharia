@@ -14,6 +14,7 @@ relacionados: [banco-de-dados/09-indices, banco-de-dados/12-transacoes-e-niveis-
 **Hierarquia de custo.** Leitura em memória custa nanossegundos; em disco, de dezenas de microssegundos (SSD) a milissegundos (HDD). A unidade de I/O é o bloco, não o byte: alterar 1 byte obriga a ler e depois gravar um bloco inteiro. Quase todo projeto de motor existe para (a) evitar I/O, (b) transformar I/O aleatório em sequencial e (c) provar que o dado confirmado sobrevive a uma queda.
 
 **Página.** Unidade fixa de armazenamento e de transferência (tipicamente 4 a 16 KiB, múltipla do bloco do dispositivo). Tabelas e índices são sequências de páginas. Layout comum, a *página com slots*:
+
 - cabeçalho (inclui o número de sequência do último registro de log que alterou a página, o LSN, e opcionalmente checksum);
 - array de ponteiros de item (deslocamento + tamanho) crescendo do início;
 - espaço livre no meio;
@@ -36,6 +37,7 @@ O endereço estável de uma linha é (número da página, índice do slot). Como
 | Custo oculto | Escrita aleatória e grande amplificação por página | Compactação consome I/O e CPU contínuos; picos podem causar travamentos de escrita |
 
 **Amplificações** (três métricas que não se otimizam juntas):
+
 - *Amplificação de escrita*: bytes gravados no dispositivo ÷ bytes lógicos gravados pela aplicação.
 - *Amplificação de leitura*: leituras físicas por consulta lógica.
 - *Amplificação de espaço*: bytes ocupados em disco ÷ bytes de dados úteis.
@@ -43,6 +45,7 @@ O endereço estável de uma linha é (número da página, índice do slot). Como
 Regra empírica: é possível otimizar bem duas das três; a terceira paga. A compactação é o botão que move o motor entre esses extremos. Em B-tree, o custo de leitura da página é pago na hora da escrita; em LSM, o custo é adiado e desacoplado (compactação em segundo plano). Dispositivos de memória flash acrescentam amplificação própria (coleta de lixo interna), e o custo por GB faz o espaço pesar mais.
 
 **Write-ahead log (WAL).** Regra central de recuperação: o registro de log que descreve uma mudança vai para armazenamento estável antes da página alterada. O log é sequencial (barato), e as páginas sujas descem ao disco quando convier. Isso corresponde às políticas *steal* (página com dado não confirmado pode ser gravada) e *no-force* (o commit não exige gravar as páginas, só o log). Registro típico: identificador da transação, objeto, valor anterior (para desfazer) e/ou valor posterior (para refazer), mais checksum. Três esquemas de conteúdo:
+
 - *físico*: bytes alterados em posição exata;
 - *lógico*: a operação de alto nível (mais compacto, difícil de reaplicar com concorrência);
 - *fisiológico*: alvo é uma página, a posição é dada pelo slot (híbrido; o mais comum, permite reorganizar a página).
@@ -56,6 +59,7 @@ Regra empírica: é possível otimizar bem duas das três; a terceira paga. A co
 **Checkpoint.** O log não pode crescer sem limite e a recuperação não pode reaplicar tudo desde o início. Periodicamente o motor: (1) anota o ponto de refazer (posição do log em que o checkpoint começou), (2) descarrega páginas sujas de forma gradual para não parar o sistema, (3) grava um registro de checkpoint no log, (4) atualiza um arquivo de controle com a localização. Segmentos de log anteriores ao ponto de refazer podem ser reciclados ou arquivados. Checkpoint frequente = recuperação rápida, mais I/O e mais imagens completas de página no log; checkpoint raro = o oposto. A variante simples (bloqueante: para novas transações e espera as ativas) é fácil, mas inaceitável em produção.
 
 **Recuperação após queda.** Ao subir, o motor lê o arquivo de controle; se o estado não é "desligado limpo", entra em recuperação:
+
 1. Parte do ponto de refazer do último checkpoint.
 2. Reaplica registros em ordem. Para cada registro de página sem imagem completa, só reaplica se o LSN do registro for maior que o LSN gravado na página (a reaplicação não é idempotente sem essa checagem). Imagens completas sobrescrevem a página e são idempotentes.
 3. Desfaz o efeito de transações que não confirmaram. Motores com versões de linha (ver abaixo) podem tratar isso como "ignorar versões de transações não confirmadas" em vez de reescrever dados.
@@ -64,6 +68,7 @@ O tempo de recuperação é proporcional ao log entre o ponto de refazer e o fim
 **Alternativas ao WAL.** Cópia na escrita de páginas (*shadow paging*: nova versão da árvore, troca atômica da raiz) dispensa refazer e desfazer, mas gera escritas aleatórias, fragmentação, coleta de lixo e um escritor por vez. Arquivo de diário (copiar a página original antes de sobrescrever) é simples; foi largamente substituído por WAL. Motores de LSM usam o próprio log + memória: a tabela em memória é reconstruída reexecutando o log após reiniciar, e um manifesto registra quais arquivos existem.
 
 **Versões de linha (MVCC) no armazenamento.** Para que leitores não bloqueiem escritores, uma atualização não sobrescreve a linha: cria uma nova versão, e a antiga permanece enquanto alguma transação ainda possa vê-la. Cada versão carrega marcas de quem a criou e de quem a removeu/substituiu, e um ponteiro para a versão mais nova. A visibilidade é decidida comparando essas marcas com o instantâneo da transação (semântica de isolamento: ver [transações e níveis de isolamento](./12-transacoes-e-niveis-de-isolamento.md)). Consequências físicas:
+
 - versões mortas ocupam espaço em tabela e em índices (inchaço, *bloat*);
 - um processo de limpeza (vacuum/purge/compactação) precisa recuperar o espaço, marcar páginas todas-visíveis e "congelar" identificadores de transação antigos;
 - a limpeza só avança até a transação ativa mais antiga: transações longas, sessões ociosas dentro de transação, transações preparadas esquecidas e slots de replicação parados seguram o horizonte e provocam inchaço mesmo com limpeza ativa;
@@ -120,6 +125,7 @@ Alternativas de projeto: guardar a nova versão no lugar e mover a antiga para u
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Perfil de carga caracterizado: proporção leitura/escrita, ponto x faixa, tamanho de linha, taxa de ingestão, padrão de chaves (ordenadas, aleatórias).
 - [ ] Estrutura escolhida (atualização no lugar x árvore de logs) com justificativa pelos trade-offs de leitura, escrita e espaço.
 - [ ] Meta de durabilidade (RPO) e de tempo de recuperação (RTO) definidas e traduzidas em: modo de commit, intervalo de checkpoint, necessidade de réplica síncrona.
@@ -131,6 +137,7 @@ Alternativas de projeto: guardar a nova versão no lugar e mover a antiga para u
 - [ ] Verificado que índice/tipos de chave não criam padrão de inserção aleatória larga em estrutura de atualização no lugar.
 
 **Ao revisar**
+
 - [ ] Sincronização ligada; commit assíncrono restrito a transações explicitamente toleráveis.
 - [ ] Proteção contra páginas parciais ligada; checksums ligados, se disponíveis.
 - [ ] Monitoramento: idade do identificador de transação mais antigo, tuplas mortas por tabela, tamanho vs. tamanho esperado, última execução da limpeza, transações mais antigas, slots/transações preparadas parados.
@@ -238,17 +245,21 @@ processo compactar():                   # em segundo plano
 ## Referências
 
 **Livros**
+
 - Hironobu Suzuki, *The Internals of PostgreSQL* (online, autoral), cap. 1 (layout de heap), 5 (controle de concorrência), 6 (VACUUM), 8 (gerenciador de buffers), 9 (WAL) — https://www.interdb.jp/pg/pgsql01.html (índice do livro), https://www.interdb.jp/pg/pgsql09.html, https://www.interdb.jp/pg/pgsql09/07.html, https://www.interdb.jp/pg/pgsql09/08.html, https://www.interdb.jp/pg/pgsql06.html, https://www.interdb.jp/pg/pgsql08.html — embasa: estrutura de capítulos do tema, motivação do WAL, passos de checkpoint (ponto de refazer, descarga, registro, arquivo de controle), recuperação por reaplicação com comparação de LSN e imagens completas idempotentes, papel e modos do vacuum. Observação: as páginas de capítulo abertas trouxeram principalmente introdução e índice; os detalhes de checkpoint e recuperação vêm das subpáginas 9.7 e 9.8.
 - Alex Petrov, *Database Internals* (parte I, Storage Engines), página oficial — https://www.databass.dev/ — embasa: taxonomia (linha x coluna, memória x disco, atualização no lugar x imutável), B-tree e variantes, WAL e gerenciamento de buffer como estruturas auxiliares, armazenamento em log (LSM). Observação: só o sumário foi aberto, não o texto dos capítulos.
 - Martin Kleppmann, *Designing Data-Intensive Applications*, cap. 3 (Storage and Retrieval), página oficial — https://dataintensive.net/ — consultado apenas como indicação do livro (a página não detalha o capítulo); não embasa regras específicas deste tópico.
 
 **Artigos/papers**
+
 - Patrick O'Neil, Edward Cheng, Dieter Gawlick, Elizabeth O'Neil, *The Log-Structured Merge-Tree (LSM-Tree)*, Acta Informatica (1996) — https://www.cs.umb.edu/~poneil/lsmtree.pdf — embasa: motivação (B-tree dobra o custo de I/O de indexação de tabelas de histórico com muitas inserções), componente em memória + componentes em disco fundidos em lote, redução de movimento de cabeça de disco, perda de eficiência em buscas com resposta imediata (útil quando inserções superam leituras).
 
 **Blogs**
+
 - Mark Callaghan, *Read, write and space amplification: pick 2* (Small Datum) — http://smalldatum.blogspot.com/2015/11/read-write-space-amplification-pick-2_23.html — embasa: definições de amplificação de leitura, escrita e espaço; B-tree com menor amplificação de leitura e LSM com menor de escrita; custo de leitura da página adiado na LSM; amplificação extra de flash; filtros probabilísticos não ajudam em faixa.
 
 **Sites/guias de referência**
+
 - Documentação do PostgreSQL, *Reliability and the Write-Ahead Log* (cap. 28.1) — https://www.postgresql.org/docs/current/wal-reliability.html — embasa: cadeia de caches (SO, controladora, disco), bateria/capacitor, páginas parcialmente gravadas e imagens completas de página, checksums de registros e de páginas, o que se perde em queda de energia.
 - Documentação do PostgreSQL, *Asynchronous Commit* (cap. 28.4) — https://www.postgresql.org/docs/current/wal-async-commit.html — embasa: commit assíncrono (consistência e ordem preservadas, janela de perda de até 3 vezes o intervalo do escritor de log), diferença para desligar a sincronização, group commit.
 - Documentação do PostgreSQL, *Routine Vacuuming* — https://www.postgresql.org/docs/current/routine-vacuuming.html — embasa: motivos da limpeza, inchaço, reorganização completa com bloqueio exclusivo, esgotamento de identificadores de transação e congelamento, limiares de autolimpeza, transações longas/slots/transações preparadas segurando o horizonte.

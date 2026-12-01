@@ -65,12 +65,14 @@ O **modelo de apresentação** ([03](./03-modelo-de-apresentacao-e-mvvm.md)) é 
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Defini a interface da visão em termos de intenção da tela, sem tipos de widget.
 - [ ] Decidi a variação (passiva ou supervisora) e registrei o motivo: ligação disponível, testabilidade exigida.
 - [ ] Defini quando o apresentador é criado, anexado, desanexado e destruído.
 - [ ] Defini que parte da lógica mora no apresentador e que parte vai para o domínio.
 
 **Ao revisar**
+
 - [ ] O apresentador não importa tipos do kit de widgets.
 - [ ] Há teste do apresentador com dublê da visão cobrindo: estado inicial, evento válido, evento inválido, erro do domínio.
 - [ ] A visão não contém `se`, laços nem cálculo além de formatação trivial.
@@ -123,13 +125,16 @@ teste "habilita envio só com os dois campos preenchidos":
 ## Referências
 
 **Livros**
+
 - Martin Fowler et al., *Patterns of Enterprise Application Architecture*, cap. 14 — https://martinfowler.com/books/eaa.html — embasa: contexto do catálogo de padrões de apresentação; as variações de MVP desta página vêm dos textos de Fowler abertos abaixo (não aberto: citado por conhecimento consolidado; confirmado pelas fontes abertas).
 
 **Artigos/papers**
+
 - Mike Potel, *MVP: Model-View-Presenter, The Taligent Programming Model for C++ and Java* (Taligent, 1996) — https://www.wildcrest.com/Potel/Portfolio/mvp.pdf — embasa: origem do MVP, separação modelo versus apresentação, seleções, comandos, interactors e o apresentador como controlador elevado ao nível da aplicação.
 - Josh Smith, *Patterns: WPF Apps With The Model-View-ViewModel Design Pattern*, MSDN Magazine, fev. 2009 — https://learn.microsoft.com/en-us/archive/msdn-magazine/2009/february/patterns-wpf-apps-with-the-model-view-viewmodel-design-pattern — embasa: descrição de MVP como "o apresentador liga visão e modelo, preenche a visão, reage à entrada e valida" e a diferença para o modelo de visão, que não referencia a visão.
 
 **Blogs**
+
 - Martin Fowler, *Passive View* — https://martinfowler.com/eaaDev/PassiveScreen.html — embasa: visão totalmente passiva, recarga grosseira, interface de acesso (gateway) para dublê, testabilidade, custo em código.
 - Martin Fowler, *Supervising Controller* — https://martinfowler.com/eaaDev/SupervisingPresenter.html — embasa: divisão entre ligação declarativa na visão e lógica complexa no controlador, comparação com visão passiva.
 - Martin Fowler, *GUI Architectures* — https://martinfowler.com/eaaDev/uiArchs.html — embasa: variações de MVP, apresentador no nível da tela, comparação de testabilidade das três opções de visão humilde.

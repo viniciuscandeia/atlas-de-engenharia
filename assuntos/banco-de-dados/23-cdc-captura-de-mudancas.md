@@ -27,6 +27,7 @@ relacionados: [banco-de-dados/17-replicacao-e-replicas-de-leitura, banco-de-dado
 **Log-based em detalhe.** O motor grava o log para recuperação de falha e replicação física, no nível de armazenamento. A **decodificação lógica** traduz esse log para tuplas/linhas de nível de aplicação, por meio de um **plugin de saída** que define o formato. O consumidor se registra por um **slot (ou posição nomeada)**: marcador persistente e durável a prova de falha que registra até onde aquele consumidor já leu e impede o motor de descartar o log ainda necessário. Cada slot pertence a um único banco lógico e tem um único consumidor ativo por vez.
 
 **Formato do evento de mudança.** O formato dominante (envelope) contém:
+
 - **chave**: colunas da chave primária da linha alterada;
 - **antes** (`before`): estado da linha antes da mudança (nulo em inserção);
 - **depois** (`after`): estado após a mudança (nulo em remoção);
@@ -91,6 +92,7 @@ Quanto da imagem "antes" aparece depende da **identidade de réplica** da tabela
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Definido o problema: cópia técnica (warehouse, busca, cache, réplica heterogênea) ou integração de domínio entre serviços?
 - [ ] Confirmado que o motor e o plano permitem leitura do log (nível de log lógico, privilégio, limite de slots/conexões de replicação).
 - [ ] Escolhida a abordagem (log-based como padrão) e documentado o motivo se não for.
@@ -106,6 +108,7 @@ Quanto da imagem "antes" aparece depende da **identidade de réplica** da tabela
 - [ ] Definido o formato dos eventos e se o contrato é de tabela ou de domínio.
 
 **Ao revisar**
+
 - [ ] Nenhum slot órfão; slots de ambientes extintos removidos.
 - [ ] Alarmes em atraso do slot, bytes de log retidos e uso de disco do log.
 - [ ] Heartbeat ativo para bancos de baixa escrita em instância compartilhada.
@@ -215,18 +218,22 @@ para cada faixa de chaves:
 ## Referências
 
 **Livros**
+
 - Martin Kleppmann, *Designing Data-Intensive Applications*, capítulo de processamento de fluxos, seção sobre captura de mudanças — https://dataintensive.net/ — embasa: página oficial do livro (autoria, escopo e edição); a posição sobre CDC, ordem de log e consistência eventual vem dos textos do autor listados em Blogs, pois a página não detalha o sumário.
 
 **Artigos/papers**
+
 - Andreas Andreakis, Ioannis Papapanagiotou, *DBLog: A Watermark Based Change-Data-Capture Framework* (Netflix, 2020) — https://arxiv.org/abs/2010.12597 — embasa: snapshot incremental por chunks entrelaçado com eventos do log por marcas d'água, sem locks e com impacto mínimo na origem.
 
 **Blogs**
+
 - Martin Kleppmann, *Using logs to build a solid data infrastructure (or: why dual writes are a bad idea)* — https://martin.kleppmann.com/2015/05/27/logs-for-data-infrastructure.html — embasa: problemas da escrita dupla (corrida, falha parcial), CDC como alternativa, consistência eventual, log totalmente ordenado e posição do consumidor.
 - Martin Kleppmann, *Turning the database inside-out* (abstract da palestra) — https://martin.kleppmann.com/2015/11/05/database-inside-out-at-oredev.html — embasa: visão do banco como log de fatos imutáveis a partir do qual derivados são construídos.
 - Debezium Blog, *Lessons learned running Debezium with PostgreSQL on RDS* — https://debezium.io/blog/2020/02/25/lessons-learned-running-debezium-with-postgresql-on-rds/ — embasa: acúmulo de log em bancos de baixo tráfego, heartbeat, monitoramento de atraso de slot e uso de disco do log.
 - Debezium Blog, *Reliable Microservices Data Exchange With the Outbox Pattern* — https://debezium.io/blog/2019/02/19/reliable-microservices-data-exchange-with-the-outbox-pattern/ — embasa: schema interno vazando como contrato, eventos de domínio versus mudanças de tabela, CDC como transporte, entrega ao menos uma vez e deduplicação.
 
 **Sites/guias de referência**
+
 - Documentação do PostgreSQL, *Logical Decoding Concepts* — https://www.postgresql.org/docs/current/logicaldecoding-explanation.html — embasa: slots, retenção de log e catálogo por slots, persistência da posição apenas em checkpoints, snapshot exportado na criação do slot, plugins de saída, slots sincronizados em failover, identidade de réplica.
 - Documentação do PostgreSQL, *Logical Replication — Publications* — https://www.postgresql.org/docs/current/logical-replication-publication.html — embasa: operações publicadas, requisito de identidade de réplica para atualização/remoção, DDL fora do escopo.
 - Documentação do Debezium, *Connector for PostgreSQL* — https://debezium.io/documentation/reference/stable/connectors/postgresql.html — embasa: modos de snapshot, snapshot incremental por marcas d'água e chunks, envelope do evento (antes/depois/op/origem), metadados de transação, DDL não decodificado, troca de chave primária e ordem por posição de log.

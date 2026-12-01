@@ -14,6 +14,7 @@ relacionados: [escalabilidade-e-performance/01-fundamentos-de-desempenho-e-escal
 **Fora do escopo deste tópico** (apenas apontado): testes de carga, estresse e resistência como prática de teste estão em [../testes-e-qualidade/](../testes-e-qualidade/); detecção automática de regressão no pipeline, em [25-prevencao-de-regressoes-de-desempenho](./25-prevencao-de-regressoes-de-desempenho.md); uso das medições para dimensionar capacidade, em [24-capacity-planning](./24-capacity-planning.md); percentis e omissão coordenada em detalhe, em [02-latencia-percentis-e-cauda](./02-latencia-percentis-e-cauda.md).
 
 **Tipos, do mais isolado ao mais realista**
+
 - **Microbenchmark**: mede uma operação pequena (uma função, uma estrutura de dados, uma chamada) isolada do resto. Alta resolução e baixo ruído, mas alta distância da produção. Responde "qual implementação desta operação é mais barata em condições idealizadas". Não responde "o sistema ficará mais rápido".
 - **Macrobenchmark / benchmark de sistema**: exercita o sistema (ou um serviço inteiro) com carga sintética ou reproduzida. Mede o efeito agregado, com mais ruído e mais fatores.
 - **Replay**: reaplica tráfego capturado da produção. Boa representatividade; exige cuidado com estado, dados sensíveis e dependências externas.
@@ -22,6 +23,7 @@ relacionados: [escalabilidade-e-performance/01-fundamentos-de-desempenho-e-escal
 **Três componentes que podem falsear o resultado**: o SUT, o **gerador de carga** (que também consome recursos, pode ser mono-thread, pode ser o gargalo) e o **ambiente** (vizinhos, rede, frequência de CPU, temperatura, cache de disco). Um benchmark que atinge um limite do gerador de carga mede o gerador.
 
 **Erro sistemático (viés) × erro aleatório**
+
 - Erro aleatório muda de medida para medida, não tem direção e é tratável com repetição e intervalos de confiança.
 - Erro sistemático desloca todas as medidas na mesma direção e **nenhuma repetição o remove**: ordem de ligação do binário, tamanho do ambiente de execução do processo, layout de memória, versão diferente do cliente, dados pequenos que cabem em cache. Estatística rigorosa sobre medidas enviesadas produz conclusão errada com aparência de confiável. A única defesa é controlar ou **randomizar a configuração do experimento** e variar fatores deliberadamente.
 
@@ -32,6 +34,7 @@ relacionados: [escalabilidade-e-performance/01-fundamentos-de-desempenho-e-escal
 **Medida central.** A média é o alvo padrão da estatística clássica (intervalo de confiança da média, testes t, análise de variância). Em microbenchmarks de CPU, onde o ruído só acrescenta tempo, o mínimo é defendido como estimador do melhor caso. Ver Nota minoritária. Para latência de serviços, o que importa é a distribuição, não a média: ver [02-latencia-percentis-e-cauda](./02-latencia-percentis-e-cauda.md).
 
 **Regime de carga: fechado, aberto e parcialmente aberto**
+
 - **Fechado**: população fixa de N clientes; cada um envia uma requisição, espera a resposta, "pensa" e repete. Uma nova requisição só nasce quando a anterior termina. A carga é regulada por N e pelo tempo de reflexão.
 - **Aberto**: requisições chegam a uma taxa λ independente do sistema; a conclusão de uma não dispara outra. A carga é taxa de chegada × demanda de serviço.
 - **Parcialmente aberto**: sessões chegam a uma taxa λ; após cada requisição, o usuário continua com probabilidade p ou sai. Requisições por sessão = 1/(1−p).
@@ -45,6 +48,7 @@ Por que importa: num sistema fechado, se o SUT desacelera, o gerador **para de e
 ## Regras
 
 **Desenho do experimento**
+
 1. **DEVE** começar por uma pergunta escrita, a métrica que a responde e o critério de decisão antes de medir (por exemplo "adotar B se p95 cair ao menos 5% com confiança de 95% na carga X"). Porque: metas definidas depois dos dados viram racionalização, e objetivos enviesados ("mostrar que o nosso é melhor") invalidam o experimento.
 2. **DEVE** escolher a técnica de acordo com a pergunta: microbenchmark para escolher entre implementações de uma operação; macrobenchmark ou replay para decidir sobre o sistema; modelo analítico quando o sistema não existe. Porque: técnica errada responde outra pergunta.
 3. **DEVE** listar os parâmetros que afetam o desempenho (do sistema e da carga) e escolher quais variar como fatores. Fatores omitidos viram viés oculto. Porque: tamanho de dados, concorrência, tamanho de heap/memória, quantidade de núcleos e hardware mudam conclusões, até a ponto de inverter a ordem entre alternativas.
@@ -53,6 +57,7 @@ Por que importa: num sistema fechado, se o SUT desacelera, o gerador **para de e
 6. **DEVE** configurar o SUT com o mesmo cuidado para todas as alternativas, inclusive a concorrente ou a antiga. Porque: tunar só a sua versão é viés de confirmação; configuração errada da outra ("fogo amigo" ou "benchmarking da concorrência") produz resultado sem credibilidade.
 
 **Execução e ambiente**
+
 7. **DEVE** isolar o ambiente: máquina dedicada ou ao menos sem outras cargas, sem execuções de manutenção (backup, indexação), frequência de CPU fixa quando possível, sem economia de energia nem limitação térmica, rede conhecida. Registrar tudo isso. Porque: perturbações externas são a causa mais comum de ruído; em nuvem, vizinhos e limites de recurso por software contaminam as medidas.
 8. **DEVE** executar tempo suficiente e em estado estacionário: o teste mais curto que se sustenta é da ordem de segundos apenas para microbenchmarks controlados; para sistemas, de minutos a horas. Porque: execuções de menos de ~1 s são dominadas por perturbações, e ciclos periódicos (descarga de escrita, compactação, coleta de lixo) só aparecem em janelas longas.
 9. **DEVE** separar e descartar a fase de aquecimento, definindo o critério de saída por dados (por exemplo, o coeficiente de variação de uma janela de k iterações cai abaixo de 0,01 a 0,02) e conferindo por gráficos, não apenas por limiar fixo. Porque: números de aquecimento e de regime são populações diferentes; misturá-las inflaciona a variância e desloca a média.
@@ -63,6 +68,7 @@ Por que importa: num sistema fechado, se o SUT desacelera, o gerador **para de e
 14. **DEVERIA** usar uma ferramenta de benchmark consolidada para microbenchmarks em vez de laços e cronômetros artesanais. Porque: ela já trata chamadas, repetições, aquecimento, consumo de resultado e isolamento de processo.
 
 **Armadilhas de microbenchmark**
+
 15. **DEVE** garantir que o resultado do código medido seja consumido (retornado ou entregue a um "sumidouro"), e conferir o código gerado ou o desmonte quando a medida parecer boa demais. Porque: o compilador elimina código morto e pré-computa constantes; o benchmark passa a medir o vazio (custos por operação abaixo do que o hardware consegue são sinal disso).
 16. **DEVE** variar as entradas (ou ao menos impedir que sejam constantes conhecidas em tempo de compilação), sem que a geração delas entre na medida. Porque: entrada constante permite dobra de constantes e içamento para fora do laço.
 17. **EVITAR** laços escritos à mão dentro do código medido para "amortizar o custo da chamada". Porque: o otimizador desenrola, intercala e iça trabalho para fora do laço, e o custo medido por operação deixa de ser o da operação. Deixe a infraestrutura de medição controlar a repetição, ou confira se cada iteração realmente executa o trabalho.
@@ -73,6 +79,7 @@ Por que importa: num sistema fechado, se o SUT desacelera, o gerador **para de e
 22. **EVITAR** extrapolar microbenchmark para o sistema. Porque: o desempenho não é composicional e o ambiente idealizado do microbenchmark não existe na produção; confirme o efeito com macrobenchmark ou replay.
 
 **Estatística**
+
 23. **DEVE** repetir o experimento no nível independente mais alto onde há variação aleatória (execuções de processo, não só iterações), com contagem de repetições definida **antes** de olhar os resultados. Porque: iterações dentro do mesmo processo são correlacionadas; escolher a contagem depois permite parar quando o resultado agrada.
 24. **DEVE** usar, como piso, 10 repetições independentes (20 é melhor) para comparações A/B; 20 a 30 por nível em experimento exploratório de variância. Porque: com poucas medidas o intervalo é largo ou não calculável, e intervalos de confiança derivados de poucas medidas exigem a distribuição t.
 25. **DEVE** reportar média (ou mediana) **com intervalo de confiança**, o tamanho da amostra e o nível de confiança. Para n ≥ 30 vale a aproximação normal; para n < 30 use a distribuição t de Student com n−1 graus de liberdade. Porque: o intervalo expressa a incerteza; um número sem intervalo não permite saber se uma diferença é real.
@@ -85,6 +92,7 @@ Por que importa: num sistema fechado, se o SUT desacelera, o gerador **para de e
 32. **DEVE** analisar variância **de entrada e de saída**: variar semente, tamanho e distribuição de dados, e verificar sensibilidade do resultado a parâmetros. Porque: resultado sensível a um parâmetro não controlado é frágil.
 
 **Carga representativa e regime**
+
 33. **DEVE** derivar a carga da produção: mix de operações, distribuição de tamanhos, distribuição de chaves (inclusive chaves quentes), proporção leitura/escrita, simultaneidade, dados com cardinalidade e volume realistas, estados de cache realistas. Porque: carga irreal mede algo que o sistema real nunca faz (dados que cabem em memória, chaves uniformes, ausência de rajadas).
 34. **DEVE** representar variabilidade e rajadas, não apenas taxa média constante. Porque: média constante esconde filas, descargas periódicas e contenção que só aparecem em picos.
 35. **DEVE** escolher o regime do gerador pela forma como os clientes reais chegam: aberto se as chegadas são independentes do sistema (muitos usuários, poucas requisições por sessão); fechado se a população é limitada e cada cliente espera a resposta (poucos clientes, muitas requisições por sessão, por exemplo trabalhadores internos em lote); parcialmente aberto no intervalo intermediário ou quando a variabilidade da demanda é alta. Porque: o regime errado distorce latência e o ganho de otimizações.
@@ -93,12 +101,14 @@ Por que importa: num sistema fechado, se o SUT desacelera, o gerador **para de e
 38. **EVITAR** gerador mono-thread ou na mesma máquina do SUT sem comprovar que ele não é o limite. Porque: o gerador satura antes do SUT e o teste mede o gerador.
 
 **Relato e reprodutibilidade**
+
 39. **DEVE** publicar: pergunta, hipótese, versão do SUT e do gerador, configuração completa, hardware e topologia, parâmetros da carga e dos dados, número de repetições, método estatístico, dados brutos (ou histograma completo), e **limitações e premissas**. Porque: sem isso o resultado não é reproduzível nem auditável.
 40. **DEVE** reportar a distribuição ou percentis relevantes quando a métrica é latência, e a variância entre execuções quando a métrica é vazão. Porque: o resumo por um só número esconde a cauda.
 41. **DEVE** apresentar resultados com análise e interpretação (o que limitou, o que muda a conclusão), preferindo gráficos a tabelas de números soltos. Porque: números sem análise costumam estar errados; investigar um resultado por menos de uma semana de trabalho é sinal de resultado não entendido.
 42. **EVITAR** relato enganoso: omitir preço, tamanho do sistema, ou o fato de o teste não ser realista, é mentir por omissão. **EVITAR** projetar o produto para pontuar bem no benchmark em vez de servir a carga real. Porque: perde credibilidade e otimiza a métrica errada.
 
 **Leitura de benchmark de terceiros**
+
 43. **DEVE** exigir, antes de usar um benchmark publicado como evidência: o objetivo e quem o financiou; a carga e se ela se parece com a sua; o regime (aberto/fechado); como a latência foi medida e a partir de quando; erros e rejeições; número de repetições e intervalos de confiança; configuração de cada alternativa; versões e hardware; se houve benchmarking ativo (por que o resultado é X e não 2X); se os dados brutos e os scripts estão disponíveis; se o resultado reproduz em outro dia ou máquina. Porque: a maioria dos defeitos (carga irreal, ambiente perturbado, configuração assimétrica) só é visível nesses itens.
 44. **DEVE** reproduzir na sua carga e no seu ambiente antes de decidir com base em benchmark alheio. Porque: o resultado de terceiros é hipótese, não medida.
 
@@ -129,6 +139,7 @@ Por que importa: num sistema fechado, se o SUT desacelera, o gerador **para de e
 ## Checklist
 
 **Ao planejar**
+
 - [ ] A pergunta, a métrica e o critério de decisão estão escritos antes de medir.
 - [ ] A técnica (micro, macro, replay, modelo) corresponde à pergunta.
 - [ ] Fatores e parâmetros listados; um fator varia por vez; o resto está fixo e registrado.
@@ -141,6 +152,7 @@ Por que importa: num sistema fechado, se o SUT desacelera, o gerador **para de e
 - [ ] Plano de observação paralela (benchmarking ativo): quais recursos serão monitorados.
 
 **Ao revisar**
+
 - [ ] O resultado é afirmação com intervalo de confiança e tamanho de amostra, não número solto.
 - [ ] A comparação usa o intervalo da diferença ou teste adequado, não só olho em médias.
 - [ ] Houve intercalação de A e B ou outro controle de deriva do ambiente.
@@ -253,22 +265,26 @@ repetir execucoes em processos separados:
 ## Referências
 
 **Livros**
+
 - Raj Jain, *The Art of Computer Systems Performance Analysis*, cap. 2 ("Common Mistakes and How to Avoid Them") — material de curso do próprio autor, slides 2017 — https://classes.engineering.wustl.edu/~jain/cse567-17/ftp/k_02mst.pdf — embasa: lista de 22 erros comuns (metas enviesadas, carga não representativa, métrica errada, parâmetros omitidos, ignorar variabilidade e erros de entrada, tratamento de outliers, apresentação e omissão de premissas) e checklist de 23 perguntas. O livro em si não foi aberto; o conteúdo vem das aulas do próprio autor.
 - Brendan Gregg, *Systems Performance: Enterprise and the Cloud*, cap. 12 (Benchmarking), trecho publicado pela editora "13 benchmarking sins" (1ª edição) — https://www.computerworld.com/article/1509591/13-benchmarking-sins.html — embasa: erros de benchmarking (casual, fé na ferramenta, números sem análise, testar a coisa errada, ignorar erros, ignorar perturbações, mudar vários fatores, benchmarking da concorrência, fogo amigo, benchmarks enganosos, "specials"). Trecho da 1ª edição; o capítulo da 2ª edição não foi acessível.
 - David J. Lilja, *Measuring Computer Performance: A Practitioner's Guide* — (não aberto: citado por conhecimento consolidado) — cap. 4 (técnicas de medição) e cap. 5-7 (estatística para desempenho) — embasa apenas a prática geral de intervalos de confiança e comparação estatística, também coberta pelos artigos abertos abaixo.
 
 **Artigos/papers**
+
 - Andy Georges, Dries Buytaert, Lieven Eeckhout, *Statistically Rigorous Java Performance Evaluation*, OOPSLA 2007 — https://dri.es/files/oopsla07-georges.pdf — embasa: metodologia de múltiplas execuções independentes com várias iterações, critério de estado estacionário por CoV de k iterações (0,01 a 0,02), intervalos de confiança (normal para n ≥ 30, t de Student para n < 30), comparação de duas alternativas pelo IC da diferença e de mais de duas por análise de variância com Tukey, e a crítica aos métodos prevalentes ("melhor", "segunda execução").
 - Tomas Kalibera, Richard Jones, *Rigorous Benchmarking in Reasonable Time*, ISMM 2013 — https://kar.kent.ac.uk/id/document/3127886 — embasa: níveis de repetição, estado independente × inicializado e verificação por autocorrelação, dimensionamento do número de repetições por nível a partir de variâncias e custos, 20 a 30 repetições no experimento inicial, intervalo de Fieller para razões de desempenho, e a crítica aos detectores automáticos de estado estacionário.
 - Todd Mytkowicz, Amer Diwan, Matthias Hauswirth, Peter F. Sweeney, *Producing Wrong Data Without Doing Anything Obviously Wrong!*, ASPLOS 2009 — https://sape.inf.usi.ch/publications/asplos09 — embasa: viés de medição por aspecto aparentemente inócuo da configuração, levantamento de 133 artigos nenhum dos quais o tratava de forma adequada, análise causal e randomização da configuração. Foi aberta apenas a página de resumo do artigo.
 - Bianca Schroeder, Adam Wierman, Mor Harchol-Balter, *Open Versus Closed: A Cautionary Tale*, NSDI 2006 — https://www.usenix.org/legacy/event/nsdi06/tech/full_papers/schroeder/schroeder_html/index.html — embasa: definições de sistema fechado, aberto e parcialmente aberto, diferença de tempo de resposta médio entre eles, convergência lenta do fechado ao aberto, efeito da variabilidade, e critérios (requisições por sessão) para escolher o modelo. Os limiares numéricos vêm de traces de sites web e valem como ordem de grandeza.
 
 **Blogs**
+
 - Brendan Gregg, *Active Benchmarking* — https://www.brendangregg.com/activebenchmarking.html — embasa: benchmarking ativo × passivo, lista de problemas comuns (perturbação, throttling por software, rede, cliente mono-thread, versões diferentes, carga irreal) e a ordem "análise primeiro, estatística depois".
 - Daniel Lemire, *Microbenchmarking calls for idealized conditions* — https://lemire.me/blog/2018/01/16/microbenchmarking-calls-for-idealized-conditions/ — embasa: condições idealizadas para microbenchmarks de CPU, uso do mínimo como estimador do melhor caso (posição minoritária), verificação da média frente ao mínimo e ressalvas.
 - Aleksey Shipilëv, *Nanotrusting the Nanotime* — https://shipilev.net/blog/2014/nanotrusting-nanotime/ — embasa: custo, granularidade e escalabilidade do relógio de alta resolução, e o princípio de que desempenho não é composicional.
 
 **Sites/guias de referência**
+
 - Exemplos de armadilhas da infraestrutura de microbenchmark JMH (eliminação de código morto, laços, processos separados): https://raw.githubusercontent.com/openjdk/jmh/master/jmh-samples/src/main/java/org/openjdk/jmh/samples/JMHSample_08_DeadCode.java, https://raw.githubusercontent.com/openjdk/jmh/master/jmh-samples/src/main/java/org/openjdk/jmh/samples/JMHSample_11_Loops.java e https://raw.githubusercontent.com/openjdk/jmh/master/jmh-samples/src/main/java/org/openjdk/jmh/samples/JMHSample_12_Forking.java — embasa: consumo do resultado, perigo de laços manuais (desenrolar e içar) e isolamento por processo (poluição de perfil).
 - Documentação do pacote `testing` da linguagem Go, seção Benchmarks — https://pkg.go.dev/testing#hdr-Benchmarks — embasa: estrutura de benchmark com laço controlado pelo framework, exclusão do setup da medida, argumentos e resultados mantidos vivos para evitar eliminação pelo compilador, e a indicação de comparação estatística A/B.
 - Documentação da ferramenta `benchstat` — https://pkg.go.dev/golang.org/x/perf/cmd/benchstat — embasa: mínimo de 10 execuções (ideal 20) com contagem fixada de antemão, mediana com IC 95% e teste de Mann-Whitney, intercalação de execuções antes/depois, e o aviso contra repetir até obter significância (teste múltiplo).

@@ -38,6 +38,7 @@ Diferença prática:
 | Validação empírica | associada a tamanho; relação com defeitos inconclusiva ao controlar o tamanho | correlação positiva com tempo de compreensão (r ponderado ≈ 0,54 em meta-análise) e com avaliação subjetiva; resultados mistos para correção das respostas |
 
 **Métricas de orientação a objetos (suíte de seis métricas por classe)**
+
 - **Métodos ponderados por classe**: soma da complexidade dos métodos (na prática muitas ferramentas atribuem 1 por método, e a métrica vira contagem de métodos).
 - **Profundidade de herança**: nível da classe na hierarquia.
 - **Número de filhos**: subclasses imediatas.
@@ -52,6 +53,7 @@ Diferença prática:
 **Duplicação**: mede cópia sintática (blocos idênticos ou quase idênticos). Capta só um tipo de duplicação de conhecimento; não detecta lógica equivalente escrita de forma diferente, e nem toda duplicação sintática é duplicação de conhecimento (ver [Abstração, duplicação e simplicidade](./04-abstracao-duplicacao-e-simplicidade.md)).
 
 **Análise estática**: exame automático do código sem executá-lo. Subtipos relevantes aqui:
+
 - **Formatador**: reescreve o código para um estilo único, sem debate; zero decisão humana.
 - **Linter**: aponta padrões suspeitos, violações de convenção e armadilhas de linguagem por regras.
 - **Analisador de qualidade**: calcula métricas, detecta duplicação e *code smells*, rastreia tendência e aplica portões.
@@ -62,6 +64,7 @@ Diferença prática:
 **Lei de Goodhart / lei de Campbell**: quando uma medida vira meta, deixa de ser uma boa medida. A pressão de controle destrói a relação estatística que tornava a métrica informativa.
 
 **Evidência sobre métricas e defeitos (síntese)**
+
 - Tamanho é o confundidor dominante: muitas métricas de complexidade correlacionam com defeitos principalmente porque correlacionam com linhas de código; ao controlar o tamanho, o resultado é inconclusivo para a complexidade ciclomática.
 - Em estudo controlado de oito sistemas com requisitos idênticos, cinco das seis métricas de orientação a objetos previram a propensão a falhas da classe; a falta de coesão não foi significativa; o número de filhos teve efeito contrário ao esperado (classes com mais filhos eram mais reutilizadas e tinham menos falhas). Os resultados são de um contexto específico e não se generalizam automaticamente.
 - Medidas de processo (histórico de mudança) costumam prever defeitos melhor que medidas do produto. Em estudo industrial de grande escala, o *churn* **absoluto** previu mal a densidade de defeitos, mas medidas de *churn* **relativo** (linhas alteradas ÷ tamanho total, linhas removidas ÷ tamanho total, arquivos alterados ÷ arquivos totais, e razões entre elas) discriminaram binários propensos a defeito com 89% de acurácia.
@@ -119,6 +122,7 @@ Diferença prática:
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Para cada métrica proposta, está escrito qual decisão ela informa e quem age sobre ela.
 - [ ] Há uma métrica de complexidade de fluxo por função (cognitiva preferida) e uma de tamanho; não mais que umas poucas outras.
 - [ ] Formatador com configuração única versionada e verificação na integração.
@@ -131,6 +135,7 @@ Diferença prática:
 - [ ] Decidido explicitamente que métricas não entram em avaliação individual.
 
 **Ao revisar**
+
 - [ ] O achado alto foi investigado por causa (essencial ou acidental), não corrigido só para baixar o número.
 - [ ] A correção reduziu complexidade sem criar fragmentação artificial (funções sem coesão, parâmetros de passagem em cadeia).
 - [ ] Nenhuma supressão nova sem justificativa; supressões antigas ainda se aplicam.
@@ -210,11 +215,13 @@ supressão = { regra, local, motivo (obrigatório), responsável, remover_até (
 ## Referências
 
 **Livros**
+
 - Michele Lanza, Radu Marinescu, *Object-Oriented Metrics in Practice*, caps. de estratégias de detecção (métricas combinadas com limiares derivados de sistemas de referência) (não aberto: citado por conhecimento consolidado). A estrutura de "estratégia de detecção" por conjunção de métricas (acessos a dados alheios, complexidade ponderada, coesão) foi confirmada por resultado de busca e por material de curso, mas os valores numéricos dos limiares não foram verificados e por isso não constam do texto — embasa: combinar métricas em vez de limiar isolado; limiares estatísticos de sistemas de referência.
 - Adam Tornhill, *Your Code as a Crime Scene*, caps. sobre pontos quentes, complexidade, acoplamento temporal (não aberto o texto integral: citado por conhecimento consolidado; a página do capítulo na editora retornou 403) — confirmado pelo artigo do próprio autor e pela cobertura da palestra abaixo — embasa: definição de ponto quente, acoplamento de mudança, priorização por frequência × complexidade.
 - Norman Fenton, James Bieman, *Software Metrics: A Rigorous and Practical Approach* (não aberto: citado por conhecimento consolidado, cap. sobre validação de métricas) — embasa: métrica como indicador que exige validação (consistente com as fontes abertas sobre validação empírica).
 
 **Artigos/papers**
+
 - G. Ann Campbell, *Cognitive Complexity: A New Way of Measuring Understandability* (v1.7, 2023) — https://www.sonarsource.com/docs/CognitiveComplexity.pdf — embasa: três regras, tipos de incremento, tratamento de `switch`, operadores lógicos, recursão, aninhamento, limitações da ciclomática, ausência de sentido da soma de ciclomática por classe.
 - Marvin Muñoz Barón, Marvin Wyrich, Stefan Wagner, *An Empirical Validation of Cognitive Complexity as a Measure of Source Code Understandability* (ESEM 2020) — https://arxiv.org/pdf/2007.12520 — embasa: meta-análise de 10 estudos, 427 trechos, ~24.000 avaliações; correlação positiva com tempo de compreensão (r ponderado ≈ 0,54) e avaliação subjetiva; resultados mistos para correção; poucas métricas de ferramentas são validadas.
 - Nachiappan Nagappan, Thomas Ball, *Use of Relative Code Churn Measures to Predict System Defect Density* (ICSE 2005) — https://www.st.cs.uni-saarland.de/edu/recommendation-systems/papers/ICSE05Churn.pdf — embasa: churn absoluto prevê mal, churn relativo prevê bem; 89,0% de acurácia na discriminação de binários propensos a defeito; medidas de processo vs produto.
@@ -223,12 +230,14 @@ supressão = { regra, local, motivo (obrigatório), responsável, remover_até (
 - Shyam Chidamber, Chris Kemerer, *A Metrics Suite for Object Oriented Design* (1994) (não aberto: página da editora retornou 403) — definições confirmadas pela documentação aberta da ferramenta abaixo e pelo relatório de Basili et al. — embasa: definições das seis métricas.
 
 **Blogs**
+
 - Adam Tornhill, *Code as a Crime Scene* (ACCU Overload nº 117, 2013) — https://accu.org/journals/overload/21/117/tornhill_1835 — embasa: frequência de mudança, complexidade, acoplamento de mudança (limiar de 30%, janela de dois a três meses), priorização por atividade, limites (juízo humano, janela, ajuste de limiares).
 - Cobertura da palestra de Adam Tornhill (QCon Londres 2017), InfoQ — https://www.infoq.com/news/2017/04/tornhill-prioritise-tech-debt — embasa: concentração de mudança em pequena parte do código, tendência de complexidade, acoplamento temporal em serviços como sinal de fronteira errada, limite das métricas estáticas.
 - Martin Fowler, *CannotMeasureProductivity* — https://martinfowler.com/bliki/CannotMeasureProductivity.html — embasa: medidas falsas pioram a gestão; linhas de código e pontos de função como medidas de produção enganosas; incentivo ao copiar-e-colar.
 - SonarSource, *Cognitive Complexity, because testability != understandability* — https://www.sonarsource.com/blog/cognitive-complexity-because-testability-understandability/ — embasa: ciclomática para esforço de teste, cognitiva para compreensão; exemplo de `switch` (4 vs 1) e de laços aninhados (4 vs 7).
 
 **Sites/guias de referência**
+
 - Wikipedia, *Cyclomatic complexity* — https://en.wikipedia.org/wiki/Cyclomatic_complexity — embasa: fórmula, teto 10 (McCabe) e 15 (NIST com justificativa), relação com casos de teste, correlação com tamanho, evidência inconclusiva sobre defeitos ao controlar o tamanho.
 - Wikipedia, *Goodhart's law* — https://en.wikipedia.org/wiki/Goodhart%27s_law — embasa: formulações de Goodhart, Strathern e Campbell; exemplos de manipulação sob meta.
 - Diomidis Spinellis, documentação de métricas da ferramenta de métricas CK — https://www.spinellis.gr/sw/ckjm/doc/metric.html — embasa: definições de WMC, DIT, NOC, CBO, RFC, LCOM, Ca, Ce, NPM e a observação de que WMC vira contagem de métodos quando cada método pesa 1.

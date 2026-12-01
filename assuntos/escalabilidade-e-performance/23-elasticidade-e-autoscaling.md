@@ -132,6 +132,7 @@ Exemplo numérico: joelho em 80%, rampa de 5% por minuto, `T` = 8 min: `U_alvo �
 ## Checklist
 
 **Ao planejar**
+
 - [ ] A camada a escalar é clonável sem estado local, e o tempo de inicialização foi medido.
 - [ ] `T_reação` medido ponta a ponta e comparado à pior rampa esperada de carga.
 - [ ] Sinal de escala escolhido porque varia inversamente com o número de unidades; normalizado por unidade quando necessário.
@@ -144,6 +145,7 @@ Exemplo numérico: joelho em 80%, rampa de 5% por minuto, `T` = 8 min: `U_alvo �
 - [ ] Interação com descarte seletivo, balanceador, cache e pool de conexões analisada.
 
 **Ao revisar**
+
 - [ ] Teste de carga com rampa realista mostrou a frota crescendo a tempo, sem estourar latência nem erro.
 - [ ] Teste de pico instantâneo (degrau) mostrou o que absorve o intervalo antes da escala: folga, fila ou descarte.
 - [ ] Teste de queda (pico, depois recuo e novo pico) mostrou ausência de oscilação e de remoção precoce.
@@ -233,20 +235,24 @@ Teste obrigatório antes de produção: degrau de 5% por minuto por 20 min (frot
 ## Referências
 
 **Livros**
+
 - Betsy Beyer, Niall Murphy, David Rensin, Kent Kawahara, Stephen Thorne (orgs.), *The Site Reliability Workbook*, cap. 11 "Managing Load" — https://sre.google/workbook/managing-load/ — embasa: armadilhas do autoscaling (instâncias doentes distorcendo a média, dependência que escala menos, descontrole por defeito, laço de realimentação com balanceamento e descarte), práticas recomendadas (sinal observado pelo balanceador, limites mínimo e máximo, interruptor, análise de dependências, limiar de descarte acima do de escala, rebalanceamento entre zonas) e a distinção escala × descarte.
 - Betsy Beyer, Chris Jones, Jennifer Petoff, Niall Murphy (orgs.), *Site Reliability Engineering*, cap. 21 "Handling Overload" — https://sre.google/sre-book/handling-overload/ — embasa: medir capacidade em recursos (CPU) e não em requisições por segundo, prazo e limite de tentativas contra amplificação por retentativa. O capítulo não trata autoscaling.
 
 **Artigos/papers**
+
 - Tania Lorido-Botran, Jose Miguel-Alonso, Jose A. Lozano, *A Review of Auto-scaling Techniques for Elastic Applications in Cloud Environments* (Journal of Grid Computing, 2014) — https://www3.cs.stonybrook.edu/~anshul/courses/cse591_s16/autoscaling_survey.pdf (cópia de pré-publicação distribuída em material de curso) — embasa: taxonomia (limiar, controle, aprendizado por reforço, teoria de filas, séries temporais), definição de regras por limiar com persistência e inércia, cooldown contra oscilação, atraso de aquisição de máquina (valor de 2014), reativa × proativa.
 - Krzysztof Rzadca et al., *Autopilot: Workload Autoscaling at Google* (EuroSys 2020) — https://homepages.dcc.ufmg.br/~cunha/teaching/20221/cloudcomp/readings/10-readings/rzadca20autopilot.pdf (cópia em material de curso) — embasa: escala horizontal e vertical combinadas, recomendação bruta por utilização-alvo, suavização (descida diferida pelo máximo recomendado na janela, decaimento lento, adiamento de mudanças pequenas, limite de crescimento pela fração de unidades inicializando), janela de descida de dias na prática, trade-off entre folga e estouro de memória.
 
 **Blogs**
+
 - Amazon Builders' Library, *Using load shedding to avoid overload* — https://builder.aws.com/content/3Eun1EEyX6p2e3VYNyRLSJzLuMV/using-load-shedding-to-avoid-overload — embasa: descarte mal configurado pode desligar a escala reativa; CPU deixa de indicar distância do limite quando há descarte; limites dimensionados para perder uma zona; amplificação por retentativas.
 - Marc Brooker, *Metastability and Distributed Systems* — https://brooker.co.za/blog/2021/05/24/metastable.html — embasa: laço sustentador de falha (sobrecarga, retentativa, cache), folga como proteção.
 - Marc Brooker, *Resource Management in Aurora Serverless* — https://brooker.co.za/blog/2024/07/29/aurora-serverless.html — embasa: escala vertical no próprio local, sinais de pressão (CPU, memória, conjunto de trabalho), controle por unidade de quão rápido cada carga cresce, previsibilidade acima de escala máxima, degradação graciosa quando o otimizador global não responde.
 - Marc Brooker, *Lambda Snapstart, and snapshots as a tool for system builders* — https://brooker.co.za/blog/2022/11/29/snapstart.html — embasa: componentes da partida a frio e retomada a partir de imagem da memória, com os cuidados com aleatoriedade, conexões e movimentação de dados.
 
 **Sites/guias de referência**
+
 - Documentação do Kubernetes, *Horizontal Pod Autoscaling* — https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/ — embasa: laço periódico (padrão de 15 s), fórmula proporcional, tolerância padrão de 10%, tratamento de unidades não prontas e de métrica ausente, janela de estabilização da descida (padrão de 300 s), políticas de taxa de mudança, escala a zero com métrica externa ou de objeto, oscilação.
 - AWS, *Target tracking scaling policies for Amazon EC2 Auto Scaling* — https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html — embasa: critério de métrica (proporcional à capacidade), métricas que não funcionam (contagem no balanceador, latência, tamanho absoluto de fila), aquecimento, arredondamento, descida mais gradual, composição de várias políticas, ausência de dados.
 - AWS, *Scaling cooldowns for Amazon EC2 Auto Scaling* — https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scaling-cooldowns.html — embasa: cooldown × aquecimento, bloqueio de descida durante subida, atrasos por drenagem e por ganchos de ciclo de vida.
