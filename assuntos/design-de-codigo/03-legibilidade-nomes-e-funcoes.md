@@ -1,8 +1,8 @@
 ---
-assunto: design-de-codigo
-topico: legibilidade-nomes-e-funcoes
-resumo: Práticas de código limpo no nível de linha, função e arquivo: nomes, tamanho e abstração de funções, comando × consulta, flags, guardas, comentários, formatação e a crítica às regras rígidas.
-quando_ler: ao escrever ou revisar funções, nomes e comentários; ao decidir se uma função deve ser dividida; ao definir convenções de estilo de uma equipe.
+assunto: "design-de-codigo"
+topico: "legibilidade-nomes-e-funcoes"
+resumo: "Práticas de código limpo no nível de linha, função e arquivo: nomes, tamanho e abstração de funções, comando × consulta, flags, guardas, comentários, formatação e a crítica às regras rígidas."
+quando_ler: "ao escrever ou revisar funções, nomes e comentários; ao decidir se uma função deve ser dividida; ao definir convenções de estilo de uma equipe."
 relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-codigo/02-coesao-e-acoplamento, design-de-codigo/04-abstracao-duplicacao-e-simplicidade, design-de-codigo/07-contratos-invariantes-e-modelagem-com-tipos, design-de-codigo/22-code-smells, design-de-codigo/23-refatoracao, design-de-codigo/25-metricas-e-analise-estatica-de-codigo]
 ---
 # Código limpo: legibilidade, nomes, funções e comentários

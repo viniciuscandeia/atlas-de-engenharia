@@ -1,8 +1,8 @@
 ---
-assunto: resiliencia-e-tolerancia-a-falhas
-topico: retentativas-backoff-e-jitter
-resumo: Quando e como repetir uma operação que falhou sem amplificar a carga: classificação de falhas, backoff exponencial com teto, jitter, limites, orçamento de retentativas, camada única e sinal de sobrecarga.
-quando_ler: ao projetar ou revisar qualquer chamada remota que possa falhar de forma transitória, ao definir política padrão de cliente, ou ao investigar tempestade de retentativas
+assunto: "resiliencia-e-tolerancia-a-falhas"
+topico: "retentativas-backoff-e-jitter"
+resumo: "Quando e como repetir uma operação que falhou sem amplificar a carga: classificação de falhas, backoff exponencial com teto, jitter, limites, orçamento de retentativas, camada única e sinal de sobrecarga."
+quando_ler: "ao projetar ou revisar qualquer chamada remota que possa falhar de forma transitória, ao definir política padrão de cliente, ou ao investigar tempestade de retentativas"
 relacionados: [resiliencia-e-tolerancia-a-falhas/03-falhas-em-cascata-sobrecarga-e-metaestabilidade, resiliencia-e-tolerancia-a-falhas/04-timeouts-e-propagacao-de-prazos, resiliencia-e-tolerancia-a-falhas/06-idempotencia-conceito, resiliencia-e-tolerancia-a-falhas/07-circuit-breaker, resiliencia-e-tolerancia-a-falhas/12-load-shedding, resiliencia-e-tolerancia-a-falhas/21-analise-de-modos-de-falha-e-composicao-de-padroes]
 ---
 # Retentativas com backoff e jitter

@@ -1,8 +1,8 @@
 ---
-assunto: design-de-codigo
-topico: servicos-de-dominio-fabricas-e-especificacoes
-resumo: Blocos táticos de DDD que complementam entidades, valores e agregados: serviço de domínio, fábrica, especificação, política como objeto, módulos nomeados pela linguagem do domínio e duplo despacho.
-quando_ler: ao decidir onde colocar uma regra de negócio que não cabe em uma entidade ou valor, ao encapsular criação complexa de agregados, ao expressar critérios combináveis de validação ou seleção, ou ao ver o modelo virar um conjunto de serviços sobre estruturas de dados.
+assunto: "design-de-codigo"
+topico: "servicos-de-dominio-fabricas-e-especificacoes"
+resumo: "Blocos táticos de DDD que complementam entidades, valores e agregados: serviço de domínio, fábrica, especificação, política como objeto, módulos nomeados pela linguagem do domínio e duplo despacho."
+quando_ler: "ao decidir onde colocar uma regra de negócio que não cabe em uma entidade ou valor, ao encapsular criação complexa de agregados, ao expressar critérios combináveis de validação ou seleção, ou ao ver o modelo virar um conjunto de serviços sobre estruturas de dados."
 relacionados: [design-de-codigo/05-fundamentos-de-orientacao-a-objetos, design-de-codigo/07-contratos-invariantes-e-modelagem-com-tipos, design-de-codigo/09-injecao-de-dependencia, design-de-codigo/10-padroes-de-projeto-gof, design-de-codigo/11-organizacao-da-logica-de-negocio, design-de-codigo/12-entidades-e-objetos-de-valor, design-de-codigo/13-agregados, design-de-codigo/16-servicos-de-aplicacao-e-objetos-de-transferencia, design-de-codigo/18-repository, design-de-codigo/20-modularizacao-em-pacotes]
 ---
 # DDD tático: serviços de domínio, fábricas e especificações

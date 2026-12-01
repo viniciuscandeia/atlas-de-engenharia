@@ -1,8 +1,8 @@
 ---
-assunto: design-de-codigo
-topico: 10-padroes-de-projeto-gof
-resumo: O catálogo clássico de vinte e três padrões de projeto e seu uso criterioso: natureza do padrão, criacionais, estruturais e comportamentais, distinção entre padrões parecidos, absorção por recursos de linguagem, o problema da instância única global e a refatoração para padrões como antídoto ao uso excessivo.
-quando_ler: ao pensar em aplicar um padrão do catálogo, ao escolher entre padrões parecidos, ao revisar código com padrões, ao decidir se a linguagem já oferece o recurso, ao enfrentar acesso global a uma instância compartilhada, ou ao suspeitar de excesso de padrões
+assunto: "design-de-codigo"
+topico: "10-padroes-de-projeto-gof"
+resumo: "O catálogo clássico de vinte e três padrões de projeto e seu uso criterioso: natureza do padrão, criacionais, estruturais e comportamentais, distinção entre padrões parecidos, absorção por recursos de linguagem, o problema da instância única global e a refatoração para padrões como antídoto ao uso excessivo."
+quando_ler: "ao pensar em aplicar um padrão do catálogo, ao escolher entre padrões parecidos, ao revisar código com padrões, ao decidir se a linguagem já oferece o recurso, ao enfrentar acesso global a uma instância compartilhada, ou ao suspeitar de excesso de padrões"
 relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-codigo/02-coesao-e-acoplamento, design-de-codigo/04-abstracao-duplicacao-e-simplicidade, design-de-codigo/05-fundamentos-de-orientacao-a-objetos, design-de-codigo/06-principios-solid, design-de-codigo/08-paradigma-funcional-e-imutabilidade, design-de-codigo/09-injecao-de-dependencia, design-de-codigo/22-code-smells, design-de-codigo/23-refatoracao, design-de-codigo/26-calibragem-do-design-ao-contexto, arquitetura-e-estilos]
 ---
 # Padrões de projeto GoF

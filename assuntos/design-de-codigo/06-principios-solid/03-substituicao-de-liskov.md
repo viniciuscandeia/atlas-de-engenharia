@@ -1,8 +1,8 @@
 ---
-assunto: design-de-codigo
-topico: 06-principios-solid/03-substituicao-de-liskov
-resumo: Substituição de Liskov como subtipagem comportamental: as regras que um subtipo deve obedecer (assinatura, pré e pós-condição, invariante, restrição de histórico), como violações aparecem em produção e como corrigi-las.
-quando_ler: ao criar subclasse ou nova implementação de interface existente, ao ver verificação de tipo ou erro de "operação não suportada" em código cliente, ao revisar hierarquias "é-um" ou ao desenhar contratos de substituição entre versões
+assunto: "design-de-codigo"
+topico: "06-principios-solid/03-substituicao-de-liskov"
+resumo: "Substituição de Liskov como subtipagem comportamental: as regras que um subtipo deve obedecer (assinatura, pré e pós-condição, invariante, restrição de histórico), como violações aparecem em produção e como corrigi-las."
+quando_ler: "ao criar subclasse ou nova implementação de interface existente, ao ver verificação de tipo ou erro de \"operação não suportada\" em código cliente, ao revisar hierarquias \"é-um\" ou ao desenhar contratos de substituição entre versões"
 relacionados: [design-de-codigo/05-fundamentos-de-orientacao-a-objetos, design-de-codigo/06-principios-solid/02-aberto-fechado, design-de-codigo/06-principios-solid/04-segregacao-de-interfaces, design-de-codigo/06-principios-solid/06-relacao-criticas-e-excessos, design-de-codigo/07-contratos-invariantes-e-modelagem-com-tipos, design-de-codigo/22-code-smells, testes-e-qualidade, apis-e-contratos]
 ---
 # Princípio da substituição de Liskov (LSP)

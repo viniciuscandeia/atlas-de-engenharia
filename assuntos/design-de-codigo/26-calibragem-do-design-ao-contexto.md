@@ -1,8 +1,8 @@
 ---
-assunto: design-de-codigo
-topico: calibragem-do-design-ao-contexto
-resumo: Como escolher e dosar as técnicas de design de código conforme o problema: complexidade do domínio, volatilidade, custo de reverter, estilo existente e sintomas de excesso ou falta de engenharia.
-quando_ler: ao decidir quanto design aplicar a um módulo novo ou existente, ao escolher entre roteiro de transação e modelo de domínio, ou ao suspeitar de excesso ou falta de engenharia numa base de código.
+assunto: "design-de-codigo"
+topico: "calibragem-do-design-ao-contexto"
+resumo: "Como escolher e dosar as técnicas de design de código conforme o problema: complexidade do domínio, volatilidade, custo de reverter, estilo existente e sintomas de excesso ou falta de engenharia."
+quando_ler: "ao decidir quanto design aplicar a um módulo novo ou existente, ao escolher entre roteiro de transação e modelo de domínio, ou ao suspeitar de excesso ou falta de engenharia numa base de código."
 relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-codigo/04-abstracao-duplicacao-e-simplicidade, design-de-codigo/11-organizacao-da-logica-de-negocio, design-de-codigo/12-entidades-e-objetos-de-valor, design-de-codigo/13-agregados, design-de-codigo/22-code-smells, design-de-codigo/23-refatoracao, design-de-codigo/24-codigo-legado-e-costuras, design-de-codigo/25-metricas-e-analise-estatica-de-codigo]
 ---
 # Calibragem do design ao contexto: quanto design aplicar e quando

@@ -1,8 +1,8 @@
 ---
-assunto: design-de-codigo
-topico: 10-padroes-de-projeto-gof/04-comportamentais-algoritmo-estado-e-comando
-resumo: Strategy, State, Template Method, Command e Memento: como variar algoritmos, comportamento por estado, esqueletos de processo, requisições como objetos e snapshots de estado, com consequências, confusões e a alternativa por função quando a linguagem permite.
-quando_ler: ao trocar uma condicional grande por variantes, ao modelar objeto que muda de comportamento conforme o estado, ao fixar um processo com passos extensíveis, ao implementar desfazer, fila ou registro de operações, ou ao guardar e restaurar estado
+assunto: "design-de-codigo"
+topico: "10-padroes-de-projeto-gof/04-comportamentais-algoritmo-estado-e-comando"
+resumo: "Strategy, State, Template Method, Command e Memento: como variar algoritmos, comportamento por estado, esqueletos de processo, requisições como objetos e snapshots de estado, com consequências, confusões e a alternativa por função quando a linguagem permite."
+quando_ler: "ao trocar uma condicional grande por variantes, ao modelar objeto que muda de comportamento conforme o estado, ao fixar um processo com passos extensíveis, ao implementar desfazer, fila ou registro de operações, ou ao guardar e restaurar estado"
 relacionados: [design-de-codigo/05-fundamentos-de-orientacao-a-objetos, design-de-codigo/06-principios-solid, design-de-codigo/08-paradigma-funcional-e-imutabilidade, design-de-codigo/09-injecao-de-dependencia, design-de-codigo/10-padroes-de-projeto-gof/06-distincao-entre-padroes-parecidos, design-de-codigo/10-padroes-de-projeto-gof/07-padroes-e-recursos-de-linguagem, concorrencia-e-estado]
 ---
 # Padrões comportamentais: algoritmo, estado e comando

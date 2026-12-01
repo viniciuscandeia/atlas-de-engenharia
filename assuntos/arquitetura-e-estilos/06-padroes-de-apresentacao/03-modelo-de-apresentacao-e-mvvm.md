@@ -1,8 +1,8 @@
 ---
-assunto: arquitetura-e-estilos
-topico: 06-padroes-de-apresentacao/03-modelo-de-apresentacao-e-mvvm
-resumo: Modelo de apresentação e MVVM: abstração da tela independente de widgets, com estado de visão, comandos e conversores, ligada à visão por ligação de dados; custos de sincronização e o risco do modelo de visão que vira depósito.
-quando_ler: ao projetar telas em plataformas com ligação de dados, ao decidir onde fica seleção, modo de edição e habilitação de botões, ou ao revisar um modelo de visão que cresceu demais
+assunto: "arquitetura-e-estilos"
+topico: "06-padroes-de-apresentacao/03-modelo-de-apresentacao-e-mvvm"
+resumo: "Modelo de apresentação e MVVM: abstração da tela independente de widgets, com estado de visão, comandos e conversores, ligada à visão por ligação de dados; custos de sincronização e o risco do modelo de visão que vira depósito."
+quando_ler: "ao projetar telas em plataformas com ligação de dados, ao decidir onde fica seleção, modo de edição e habilitação de botões, ou ao revisar um modelo de visão que cresceu demais"
 relacionados: [arquitetura-e-estilos/06-padroes-de-apresentacao/01-apresentacao-separada-e-mvc, arquitetura-e-estilos/06-padroes-de-apresentacao/02-mvp-visao-passiva-e-controlador-supervisor, arquitetura-e-estilos/06-padroes-de-apresentacao/04-fluxo-unidirecional-e-mvi, arquitetura-e-estilos/06-padroes-de-apresentacao/05-estado-validacao-navegacao-testabilidade-e-escolha, arquitetura-de-clientes, erros-e-validacao]
 ---
 # Modelo de apresentação e MVVM

@@ -1,8 +1,8 @@
 ---
-assunto: escalabilidade-e-performance
-topico: escala-vertical-e-horizontal
-resumo: Como aumentar capacidade: escala vertical (máquina maior) × horizontal (mais unidades), os três eixos do cubo de escala (clonar, dividir por função, dividir por dados), arquitetura sem compartilhamento, leitura × escrita, computação × estado, unidade de escala e a ordem de adoção.
-quando_ler: ao decidir como o sistema vai crescer além de uma máquina, ao escolher o eixo de divisão depois que a primeira instância saturou, ao definir a unidade replicável de capacidade, ao descobrir que escalar a computação deslocou o gargalo para um recurso compartilhado
+assunto: "escalabilidade-e-performance"
+topico: "escala-vertical-e-horizontal"
+resumo: "Como aumentar capacidade: escala vertical (máquina maior) × horizontal (mais unidades), os três eixos do cubo de escala (clonar, dividir por função, dividir por dados), arquitetura sem compartilhamento, leitura × escrita, computação × estado, unidade de escala e a ordem de adoção."
+quando_ler: "ao decidir como o sistema vai crescer além de uma máquina, ao escolher o eixo de divisão depois que a primeira instância saturou, ao definir a unidade replicável de capacidade, ao descobrir que escalar a computação deslocou o gargalo para um recurso compartilhado"
 relacionados: [escalabilidade-e-performance/01-fundamentos-de-desempenho-e-escalabilidade, escalabilidade-e-performance/03-leis-de-escalabilidade-e-teoria-de-filas, escalabilidade-e-performance/04-metodologias-de-analise-de-desempenho, escalabilidade-e-performance/12-servicos-stateless-e-externalizacao-de-estado, escalabilidade-e-performance/13-balanceamento-de-carga, escalabilidade-e-performance/14-hash-consistente-e-distribuicao-de-chaves, escalabilidade-e-performance/23-elasticidade-e-autoscaling, escalabilidade-e-performance/24-capacity-planning, escalabilidade-e-performance/26-antipadroes-e-limites-de-escalabilidade, banco-de-dados/16-particionamento, banco-de-dados/17-replicacao-e-replicas-de-leitura, banco-de-dados/18-sharding, arquitetura-e-estilos, resiliencia-e-tolerancia-a-falhas, concorrencia-e-estado, custo-e-eficiencia]
 ---
 # Escala vertical e horizontal e dimensões de escalabilidade

@@ -1,8 +1,8 @@
 ---
-assunto: design-de-codigo
-topico: padroes-de-mapeamento-objeto-relacional-no-codigo
-resumo: Como ligar objetos a dados armazenados pelo lado do código: gateways, registro ativo, mapeador de dados, mapa de identidade, carga tardia, objeto de consulta, ignorância de persistência e como escolher conforme a complexidade da lógica.
-quando_ler: ao decidir como os objetos de domínio serão lidos e gravados no banco, ao escolher entre registro ativo e mapeador de dados, ou ao ver identidade duplicada, carga tardia imprevisível ou modelo de domínio moldado pelo esquema.
+assunto: "design-de-codigo"
+topico: "padroes-de-mapeamento-objeto-relacional-no-codigo"
+resumo: "Como ligar objetos a dados armazenados pelo lado do código: gateways, registro ativo, mapeador de dados, mapa de identidade, carga tardia, objeto de consulta, ignorância de persistência e como escolher conforme a complexidade da lógica."
+quando_ler: "ao decidir como os objetos de domínio serão lidos e gravados no banco, ao escolher entre registro ativo e mapeador de dados, ou ao ver identidade duplicada, carga tardia imprevisível ou modelo de domínio moldado pelo esquema."
 relacionados: [design-de-codigo/11-organizacao-da-logica-de-negocio, design-de-codigo/12-entidades-e-objetos-de-valor, design-de-codigo/13-agregados, design-de-codigo/14-servicos-de-dominio-fabricas-e-especificacoes, design-de-codigo/16-servicos-de-aplicacao-e-objetos-de-transferencia, design-de-codigo/18-repository, design-de-codigo/19-unidade-de-trabalho-e-fronteira-transacional, design-de-codigo/09-injecao-de-dependencia, design-de-codigo/26-calibragem-do-design-ao-contexto, banco-de-dados/11-acesso-a-dados-pela-aplicacao, banco-de-dados/03-modelagem-logica-e-normalizacao]
 ---
 # Padrões de acesso a dados no código: registro ativo, mapeador de dados e gateways

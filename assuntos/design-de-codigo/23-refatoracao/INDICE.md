@@ -1,8 +1,8 @@
 ---
-assunto: design-de-codigo
-topico: 23-refatoracao
-resumo: Refatoração como disciplina: definição estrita (mudar estrutura sem mudar comportamento observável), passos pequenos com verificação, quando refatorar e quando não, catálogo por grupo com mecânica, ferramentas e separação no histórico, mudanças de grande porte dentro da base e a escolha entre refatorar e reescrever.
-quando_ler: ao decidir se e quando arrumar um código antes de mudá-lo, ao planejar a sequência de passos de uma reestruturação, ao escolher a refatoração certa para um sintoma, ao trocar um fornecedor ou interface usado em muitos pontos, ou ao ouvir a proposta de reescrever
+assunto: "design-de-codigo"
+topico: "23-refatoracao"
+resumo: "Refatoração como disciplina: definição estrita (mudar estrutura sem mudar comportamento observável), passos pequenos com verificação, quando refatorar e quando não, catálogo por grupo com mecânica, ferramentas e separação no histórico, mudanças de grande porte dentro da base e a escolha entre refatorar e reescrever."
+quando_ler: "ao decidir se e quando arrumar um código antes de mudá-lo, ao planejar a sequência de passos de uma reestruturação, ao escolher a refatoração certa para um sintoma, ao trocar um fornecedor ou interface usado em muitos pontos, ou ao ouvir a proposta de reescrever"
 relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-codigo/02-coesao-e-acoplamento, design-de-codigo/03-legibilidade-nomes-e-funcoes, design-de-codigo/04-abstracao-duplicacao-e-simplicidade, design-de-codigo/06-principios-solid, design-de-codigo/10-padroes-de-projeto-gof, design-de-codigo/22-code-smells, design-de-codigo/24-codigo-legado-e-costuras, design-de-codigo/25-metricas-e-analise-estatica-de-codigo, design-de-codigo/26-calibragem-do-design-ao-contexto, testes-e-qualidade, entrega-continua, decisoes-e-documentacao, integracao-e-legado]
 ---
 # Refatoração

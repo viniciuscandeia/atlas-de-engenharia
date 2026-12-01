@@ -1,7 +1,7 @@
 ---
-assunto: planejamento-e-requisitos
-resumo: Do pedido vago ao plano: requisitos, atributos de qualidade e cenários, trade-offs, riscos, modelagem de domínio (linguagem, subdomínios, contextos), especificação, histórias, critérios de aceite, MVP, arquitetura mínima, estimativa, priorização e roadmap.
-quando_ler: Antes de projetar ou construir algo novo, ao receber requisito, backlog ou prazo, ao decidir o que entra na primeira entrega, ao dividir um domínio em partes, ao comparar alternativas arquiteturais ou ao montar o plano de entregas.
+assunto: "planejamento-e-requisitos"
+resumo: "Do pedido vago ao plano: requisitos, atributos de qualidade e cenários, trade-offs, riscos, modelagem de domínio (linguagem, subdomínios, contextos), especificação, histórias, critérios de aceite, MVP, arquitetura mínima, estimativa, priorização e roadmap."
+quando_ler: "Antes de projetar ou construir algo novo, ao receber requisito, backlog ou prazo, ao decidir o que entra na primeira entrega, ao dividir um domínio em partes, ao comparar alternativas arquiteturais ou ao montar o plano de entregas."
 ---
 
 # Planejamento e requisitos: índice para agentes

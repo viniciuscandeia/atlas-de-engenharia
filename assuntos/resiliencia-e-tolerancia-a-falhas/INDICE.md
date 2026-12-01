@@ -1,7 +1,7 @@
 ---
-assunto: resiliencia-e-tolerancia-a-falhas
-resumo: Como projetar sistemas distribuídos que continuam úteis sob falha: modos de falha, cascata e sobrecarga, timeouts, retentativas, idempotência, isolamento, redundância, failover, recuperação, multi-região, desastre e verificação por experimento.
-quando_ler: Ao definir meta de disponibilidade, projetar ou revisar chamadas entre serviços (timeout, retentativa, circuit breaker, bulkhead), proteger contra sobrecarga, dimensionar redundância e reserva, planejar failover, recuperação de desastre ou multi-região, investigar incidente em cascata ou planejar teste de falhas.
+assunto: "resiliencia-e-tolerancia-a-falhas"
+resumo: "Como projetar sistemas distribuídos que continuam úteis sob falha: modos de falha, cascata e sobrecarga, timeouts, retentativas, idempotência, isolamento, redundância, failover, recuperação, multi-região, desastre e verificação por experimento."
+quando_ler: "Ao definir meta de disponibilidade, projetar ou revisar chamadas entre serviços (timeout, retentativa, circuit breaker, bulkhead), proteger contra sobrecarga, dimensionar redundância e reserva, planejar failover, recuperação de desastre ou multi-região, investigar incidente em cascata ou planejar teste de falhas."
 ---
 
 # Resiliência e tolerância a falhas: índice para agentes

@@ -1,8 +1,8 @@
 ---
-assunto: arquitetura-e-estilos
-topico: arquitetura-baseada-em-servicos-e-soa
-resumo: Estilos distribuídos de granularidade grossa: poucos serviços de domínio com banco compartilhado ou particionado, e a SOA clássica com barramento central, com as lições que cada um deixou.
-quando_ler: ao decidir entre monolito, poucos serviços grandes e muitos serviços pequenos, ao herdar um sistema com barramento corporativo, ou ao desenhar o banco compartilhado entre serviços de domínio
+assunto: "arquitetura-e-estilos"
+topico: "arquitetura-baseada-em-servicos-e-soa"
+resumo: "Estilos distribuídos de granularidade grossa: poucos serviços de domínio com banco compartilhado ou particionado, e a SOA clássica com barramento central, com as lições que cada um deixou."
+quando_ler: "ao decidir entre monolito, poucos serviços grandes e muitos serviços pequenos, ao herdar um sistema com barramento corporativo, ou ao desenhar o banco compartilhado entre serviços de domínio"
 relacionados: [arquitetura-e-estilos/01-fundamentos-de-estilos-arquiteturais, arquitetura-e-estilos/07-monolito-modular, arquitetura-e-estilos/09-microsservicos, arquitetura-e-estilos/10-granularidade-de-servicos-e-monolito-distribuido, arquitetura-e-estilos/11-dados-em-arquiteturas-de-servicos, arquitetura-e-estilos/12-interacao-entre-servicos-orquestracao-e-coreografia, arquitetura-e-estilos/13-decomposicao-de-monolito-em-servicos, arquitetura-e-estilos/21-selecao-combinacao-e-evolucao-de-estilos, apis-e-contratos, integracao-e-legado, infraestrutura-e-runtime]
 ---
 # Arquitetura baseada em serviços e SOA

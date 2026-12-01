@@ -1,8 +1,8 @@
 ---
-assunto: design-de-codigo
-topico: 08-paradigma-funcional-e-imutabilidade
-resumo: Técnicas do estilo funcional aplicáveis a qualquer linguagem: funções puras, imutabilidade e estruturas persistentes, funções de ordem superior e composição, tipos soma e ausência de valor, núcleo funcional com casca imperativa, e a relação com orientação a objetos, com adoção e armadilhas.
-quando_ler: ao separar lógica de negócio de efeitos, ao tornar tipos imutáveis, ao substituir laços e nulos por transformações e tipos opcionais, ao escolher entre soma com funções e hierarquia com métodos, ou ao decidir quanto do estilo funcional adotar em uma equipe
+assunto: "design-de-codigo"
+topico: "08-paradigma-funcional-e-imutabilidade"
+resumo: "Técnicas do estilo funcional aplicáveis a qualquer linguagem: funções puras, imutabilidade e estruturas persistentes, funções de ordem superior e composição, tipos soma e ausência de valor, núcleo funcional com casca imperativa, e a relação com orientação a objetos, com adoção e armadilhas."
+quando_ler: "ao separar lógica de negócio de efeitos, ao tornar tipos imutáveis, ao substituir laços e nulos por transformações e tipos opcionais, ao escolher entre soma com funções e hierarquia com métodos, ou ao decidir quanto do estilo funcional adotar em uma equipe"
 relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-codigo/03-legibilidade-nomes-e-funcoes, design-de-codigo/05-fundamentos-de-orientacao-a-objetos, design-de-codigo/07-contratos-invariantes-e-modelagem-com-tipos, design-de-codigo/09-injecao-de-dependencia, design-de-codigo/11-organizacao-da-logica-de-negocio, design-de-codigo/12-entidades-e-objetos-de-valor, testes-e-qualidade, concorrencia-e-estado, erros-e-validacao]
 ---
 # Paradigma funcional e imutabilidade

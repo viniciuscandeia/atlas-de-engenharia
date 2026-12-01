@@ -1,8 +1,8 @@
 ---
-assunto: escalabilidade-e-performance
-topico: fundamentos-de-desempenho-e-escalabilidade
-resumo: Vocabulário e modelo mental de desempenho e escalabilidade: latência, tempo de resposta, vazão, utilização, saturação, caracterização de carga, ordens de grandeza de custo e disciplina de medir antes de otimizar.
-quando_ler: ao começar qualquer decisão de arquitetura que mencione "rápido", "escala" ou "aguenta N usuários"; ao descrever a carga de um sistema; ao diagnosticar lentidão sem saber se é desempenho ou escalabilidade
+assunto: "escalabilidade-e-performance"
+topico: "fundamentos-de-desempenho-e-escalabilidade"
+resumo: "Vocabulário e modelo mental de desempenho e escalabilidade: latência, tempo de resposta, vazão, utilização, saturação, caracterização de carga, ordens de grandeza de custo e disciplina de medir antes de otimizar."
+quando_ler: "ao começar qualquer decisão de arquitetura que mencione \"rápido\", \"escala\" ou \"aguenta N usuários\"; ao descrever a carga de um sistema; ao diagnosticar lentidão sem saber se é desempenho ou escalabilidade"
 relacionados: [escalabilidade-e-performance/02-latencia-percentis-e-cauda, escalabilidade-e-performance/03-leis-de-escalabilidade-e-teoria-de-filas, escalabilidade-e-performance/04-metodologias-de-analise-de-desempenho, escalabilidade-e-performance/05-profiling, escalabilidade-e-performance/06-benchmarking-e-medicao-de-desempenho, escalabilidade-e-performance/07-orcamento-de-latencia, escalabilidade-e-performance/11-escala-vertical-e-horizontal, escalabilidade-e-performance/24-capacity-planning, planejamento-e-requisitos, custo-e-eficiencia]
 ---
 # Fundamentos de desempenho e escalabilidade

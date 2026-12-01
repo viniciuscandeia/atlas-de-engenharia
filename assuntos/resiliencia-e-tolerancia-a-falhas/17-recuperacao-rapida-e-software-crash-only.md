@@ -1,8 +1,8 @@
 ---
-assunto: resiliencia-e-tolerancia-a-falhas
-topico: recuperacao-rapida-e-software-crash-only
-resumo: Projetar para recuperar depressa em vez de nunca falhar: parar e partir pelo mesmo caminho (crash-only), reinício em granularidade fina, partida a frio, reentrada gradual de tráfego e limites da automação de reinício.
-quando_ler: ao definir como um serviço é reiniciado, ao projetar partida, aquecimento e reentrada de tráfego, ao configurar supervisão e reinício automático, ou ao decidir que estado precisa sobreviver a uma queda
+assunto: "resiliencia-e-tolerancia-a-falhas"
+topico: "recuperacao-rapida-e-software-crash-only"
+resumo: "Projetar para recuperar depressa em vez de nunca falhar: parar e partir pelo mesmo caminho (crash-only), reinício em granularidade fina, partida a frio, reentrada gradual de tráfego e limites da automação de reinício."
+quando_ler: "ao definir como um serviço é reiniciado, ao projetar partida, aquecimento e reentrada de tráfego, ao configurar supervisão e reinício automático, ou ao decidir que estado precisa sobreviver a uma queda"
 relacionados: [resiliencia-e-tolerancia-a-falhas/01-fundamentos-de-resiliencia-e-confiabilidade, resiliencia-e-tolerancia-a-falhas/03-falhas-em-cascata-sobrecarga-e-metaestabilidade, resiliencia-e-tolerancia-a-falhas/04-timeouts-e-propagacao-de-prazos, resiliencia-e-tolerancia-a-falhas/05-retentativas-backoff-e-jitter, resiliencia-e-tolerancia-a-falhas/06-idempotencia-conceito, resiliencia-e-tolerancia-a-falhas/07-circuit-breaker, resiliencia-e-tolerancia-a-falhas/08-bulkhead-e-isolamento-de-recursos, resiliencia-e-tolerancia-a-falhas/09-arquitetura-celular-e-reducao-do-raio-de-impacto, resiliencia-e-tolerancia-a-falhas/12-load-shedding, resiliencia-e-tolerancia-a-falhas/13-degradacao-graciosa-e-fallbacks, resiliencia-e-tolerancia-a-falhas/16-deteccao-de-falhas-e-failover, resiliencia-e-tolerancia-a-falhas/19-recuperacao-de-desastre-rto-e-rpo, resiliencia-e-tolerancia-a-falhas/20-chaos-engineering]
 ---
 # Recuperação rápida, reinício e software crash-only

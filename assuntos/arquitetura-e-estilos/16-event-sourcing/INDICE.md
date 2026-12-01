@@ -1,8 +1,8 @@
 ---
-assunto: arquitetura-e-estilos
-topico: 16-event-sourcing
-resumo: Event sourcing: persistir o estado como sequência imutável de eventos de domínio, com concorrência por versão esperada, projeções, evolução de eventos, exclusão de dados pessoais e critérios para saber quando o padrão compensa.
-quando_ler: ao decidir se um componente deve guardar eventos como fonte de verdade, ao modelar eventos e fluxos, ou ao operar um sistema que já usa o padrão (concorrência, snapshots, projeções, versionamento, privacidade)
+assunto: "arquitetura-e-estilos"
+topico: "16-event-sourcing"
+resumo: "Event sourcing: persistir o estado como sequência imutável de eventos de domínio, com concorrência por versão esperada, projeções, evolução de eventos, exclusão de dados pessoais e critérios para saber quando o padrão compensa."
+quando_ler: "ao decidir se um componente deve guardar eventos como fonte de verdade, ao modelar eventos e fluxos, ou ao operar um sistema que já usa o padrão (concorrência, snapshots, projeções, versionamento, privacidade)"
 relacionados: [arquitetura-e-estilos/01-fundamentos-de-estilos-arquiteturais, arquitetura-e-estilos/09-microsservicos, arquitetura-e-estilos/14-arquitetura-orientada-a-eventos, arquitetura-e-estilos/15-cqrs, arquitetura-e-estilos/21-selecao-combinacao-e-evolucao-de-estilos, design-de-codigo, banco-de-dados/23-cdc-captura-de-mudancas, sistemas-distribuidos-e-consistencia, mensageria-e-processamento-assincrono, apis-e-contratos, ciclo-de-vida-dos-dados, engenharia-de-dados-e-analitica, decisoes-e-documentacao]
 ---
 # Event sourcing

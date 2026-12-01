@@ -1,8 +1,8 @@
 ---
-assunto: arquitetura-e-estilos
-topico: 16-event-sourcing/01-eventos-fluxos-e-reidratacao
-resumo: Como o estado deixa de ser a fonte de verdade e vira derivação do histórico: modelagem de eventos de domínio, fluxo por agregado, reidratação por dobra de eventos e decisão de comando por função pura.
-quando_ler: ao modelar eventos e fluxos de um domínio, ao desenhar o ciclo carregar, decidir e anexar de um comando, ou ao revisar um "event sourcing" cujos eventos são só registros de mudança de campo
+assunto: "arquitetura-e-estilos"
+topico: "16-event-sourcing/01-eventos-fluxos-e-reidratacao"
+resumo: "Como o estado deixa de ser a fonte de verdade e vira derivação do histórico: modelagem de eventos de domínio, fluxo por agregado, reidratação por dobra de eventos e decisão de comando por função pura."
+quando_ler: "ao modelar eventos e fluxos de um domínio, ao desenhar o ciclo carregar, decidir e anexar de um comando, ou ao revisar um \"event sourcing\" cujos eventos são só registros de mudança de campo"
 relacionados: [arquitetura-e-estilos/14-arquitetura-orientada-a-eventos, arquitetura-e-estilos/15-cqrs, arquitetura-e-estilos/16-event-sourcing/02-concorrencia-snapshots-e-fluxos-longos, arquitetura-e-estilos/16-event-sourcing/03-projecoes-e-modelos-de-leitura, arquitetura-e-estilos/16-event-sourcing/05-quando-usar-limites-e-armadilhas, design-de-codigo, banco-de-dados/04-chaves-e-integridade-referencial, decisoes-e-documentacao]
 ---
 # Eventos, fluxos e reidratação

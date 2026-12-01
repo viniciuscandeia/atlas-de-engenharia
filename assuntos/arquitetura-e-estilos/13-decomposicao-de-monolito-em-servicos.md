@@ -1,8 +1,8 @@
 ---
-assunto: arquitetura-e-estilos
-topico: decomposicao-de-monolito-em-servicos
-resumo: Como decidir, planejar e conduzir a migração incremental de um monolito para serviços: avaliar decomponibilidade, escolher a estratégia, ordenar extrações, dividir o banco, conviver com o legado e parar no estágio certo.
-quando_ler: ao avaliar se um monolito existente deve virar serviços, ao planejar a ordem de extração, ou ao dividir o banco de dados de um sistema que precisa continuar em produção
+assunto: "arquitetura-e-estilos"
+topico: "decomposicao-de-monolito-em-servicos"
+resumo: "Como decidir, planejar e conduzir a migração incremental de um monolito para serviços: avaliar decomponibilidade, escolher a estratégia, ordenar extrações, dividir o banco, conviver com o legado e parar no estágio certo."
+quando_ler: "ao avaliar se um monolito existente deve virar serviços, ao planejar a ordem de extração, ou ao dividir o banco de dados de um sistema que precisa continuar em produção"
 relacionados: [arquitetura-e-estilos/07-monolito-modular, arquitetura-e-estilos/08-arquitetura-baseada-em-servicos-e-soa, arquitetura-e-estilos/09-microsservicos, arquitetura-e-estilos/10-granularidade-de-servicos-e-monolito-distribuido, arquitetura-e-estilos/11-dados-em-arquiteturas-de-servicos, arquitetura-e-estilos/12-interacao-entre-servicos-orquestracao-e-coreografia, arquitetura-e-estilos/21-selecao-combinacao-e-evolucao-de-estilos, banco-de-dados/15-migrations-de-schema, banco-de-dados/04-chaves-e-integridade-referencial, banco-de-dados/23-cdc-captura-de-mudancas, integracao-e-legado]
 ---
 # Decomposição de monolito em serviços

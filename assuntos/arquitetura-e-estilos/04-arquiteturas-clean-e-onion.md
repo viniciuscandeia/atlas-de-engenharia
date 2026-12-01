@@ -1,8 +1,8 @@
 ---
-assunto: arquitetura-e-estilos
-topico: arquiteturas-clean-e-onion
-resumo: Estilos concêntricos centrados no domínio: regra de dependência apontando só para dentro, anéis de entidades, casos de uso, adaptadores e infraestrutura, e o custo real de aplicá-los.
-quando_ler: ao decidir como o código de regras de negócio se relaciona com banco, web e frameworks; ao desenhar a estrutura inicial de um sistema com domínio relevante; ao avaliar se a cerimônia de camadas se paga.
+assunto: "arquitetura-e-estilos"
+topico: "arquiteturas-clean-e-onion"
+resumo: "Estilos concêntricos centrados no domínio: regra de dependência apontando só para dentro, anéis de entidades, casos de uso, adaptadores e infraestrutura, e o custo real de aplicá-los."
+quando_ler: "ao decidir como o código de regras de negócio se relaciona com banco, web e frameworks; ao desenhar a estrutura inicial de um sistema com domínio relevante; ao avaliar se a cerimônia de camadas se paga."
 relacionados: [arquitetura-e-estilos/01-fundamentos-de-estilos-arquiteturais, arquitetura-e-estilos/02-arquitetura-em-camadas, arquitetura-e-estilos/03-arquitetura-hexagonal, arquitetura-e-estilos/05-fatias-verticais, arquitetura-e-estilos/07-monolito-modular, arquitetura-e-estilos/21-selecao-combinacao-e-evolucao-de-estilos, design-de-codigo, testes-e-qualidade]
 ---
 # Arquiteturas clean e onion

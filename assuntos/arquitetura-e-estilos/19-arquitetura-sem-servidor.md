@@ -1,8 +1,8 @@
 ---
-assunto: arquitetura-e-estilos
-topico: arquitetura-sem-servidor
-resumo: Estilo sem servidor: funções efêmeras e sem estado acionadas por eventos, combinadas com serviços gerenciados de back-end; o que ele impõe ao desenho e onde falha.
-quando_ler: ao decidir se um sistema ou componente deve ser desenhado como funções acionadas por eventos, ou ao revisar um desenho que já usa funções efêmeras e serviços gerenciados
+assunto: "arquitetura-e-estilos"
+topico: "arquitetura-sem-servidor"
+resumo: "Estilo sem servidor: funções efêmeras e sem estado acionadas por eventos, combinadas com serviços gerenciados de back-end; o que ele impõe ao desenho e onde falha."
+quando_ler: "ao decidir se um sistema ou componente deve ser desenhado como funções acionadas por eventos, ou ao revisar um desenho que já usa funções efêmeras e serviços gerenciados"
 relacionados: [arquitetura-e-estilos/01-fundamentos-de-estilos-arquiteturais, arquitetura-e-estilos/03-arquitetura-hexagonal, arquitetura-e-estilos/09-microsservicos, arquitetura-e-estilos/12-interacao-entre-servicos-orquestracao-e-coreografia, arquitetura-e-estilos/14-arquitetura-orientada-a-eventos, arquitetura-e-estilos/17-estilo-pipeline, arquitetura-e-estilos/18-microkernel-e-plug-ins, arquitetura-e-estilos/21-selecao-combinacao-e-evolucao-de-estilos]
 ---
 # Estilo sem servidor

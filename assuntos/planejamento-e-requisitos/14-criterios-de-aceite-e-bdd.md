@@ -1,8 +1,8 @@
 ---
-assunto: planejamento-e-requisitos
-topico: criterios-de-aceite-e-bdd
-resumo: Como definir "pronto" de forma verificável: critérios de aceite como regras e exemplos concretos descobertos em conversa (três amigos, example mapping), formulados em cenários Dado-Quando-Então declarativos e, só então, automatizados como documentação viva; inclui NFRs, definition of ready/done e antipadrões.
-quando_ler: ao detalhar uma história ou requisito antes de implementar, ao escrever ou revisar critérios de aceite e cenários, ao conduzir uma conversa de refinamento com negócio, desenvolvimento e teste, ao decidir como expressar um requisito não funcional como critério verificável, ao notar cenários frágeis, redundantes ou usados só como script de teste
+assunto: "planejamento-e-requisitos"
+topico: "criterios-de-aceite-e-bdd"
+resumo: "Como definir \"pronto\" de forma verificável: critérios de aceite como regras e exemplos concretos descobertos em conversa (três amigos, example mapping), formulados em cenários Dado-Quando-Então declarativos e, só então, automatizados como documentação viva; inclui NFRs, definition of ready/done e antipadrões."
+quando_ler: "ao detalhar uma história ou requisito antes de implementar, ao escrever ou revisar critérios de aceite e cenários, ao conduzir uma conversa de refinamento com negócio, desenvolvimento e teste, ao decidir como expressar um requisito não funcional como critério verificável, ao notar cenários frágeis, redundantes ou usados só como script de teste"
 relacionados: [planejamento-e-requisitos/01-fundamentos-de-requisitos, planejamento-e-requisitos/03-cenarios-de-atributos-de-qualidade, planejamento-e-requisitos/06-linguagem-ubiqua, planejamento-e-requisitos/10-event-storming, planejamento-e-requisitos/12-casos-de-uso-e-especificacao-funcional, planejamento-e-requisitos/13-historias-de-usuario-e-fatiamento, planejamento-e-requisitos/15-mvp-produto-minimo-viavel, testes-e-qualidade/, apis-e-contratos/, decisoes-e-documentacao/, produto-ux-e-processo/]
 ---
 # Critérios de aceite, especificação por exemplos e BDD

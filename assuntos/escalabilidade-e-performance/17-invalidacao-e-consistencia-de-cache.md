@@ -1,8 +1,8 @@
 ---
-assunto: escalabilidade-e-performance
-topico: invalidacao-e-consistencia-de-cache
-resumo: Como manter um cache correto o bastante: expiração, invalidação explícita e por eventos, chaves versionadas, etiquetas, corridas entre leitura e escrita, várias camadas e regiões, cache negativo, leitura das próprias escritas e orçamento de obsolescência.
-quando_ler: ao decidir como um dado em cache deixa de valer depois de uma escrita, ao investigar dado antigo preso no cache, ao colocar cache em frente a réplicas ou várias regiões, ou ao negociar com o negócio quanto atraso é aceitável.
+assunto: "escalabilidade-e-performance"
+topico: "invalidacao-e-consistencia-de-cache"
+resumo: "Como manter um cache correto o bastante: expiração, invalidação explícita e por eventos, chaves versionadas, etiquetas, corridas entre leitura e escrita, várias camadas e regiões, cache negativo, leitura das próprias escritas e orçamento de obsolescência."
+quando_ler: "ao decidir como um dado em cache deixa de valer depois de uma escrita, ao investigar dado antigo preso no cache, ao colocar cache em frente a réplicas ou várias regiões, ou ao negociar com o negócio quanto atraso é aceitável."
 relacionados: [escalabilidade-e-performance/15-fundamentos-e-camadas-de-cache, escalabilidade-e-performance/16-padroes-de-leitura-e-escrita-em-cache, escalabilidade-e-performance/18-stampede-e-modos-de-falha-de-cache, escalabilidade-e-performance/20-cache-distribuido, escalabilidade-e-performance/21-cache-http, escalabilidade-e-performance/22-cdn, banco-de-dados/17-replicacao-e-replicas-de-leitura, banco-de-dados/23-cdc-captura-de-mudancas, sistemas-distribuidos-e-consistencia, mensageria-e-processamento-assincrono]
 ---
 # Invalidação e consistência de cache

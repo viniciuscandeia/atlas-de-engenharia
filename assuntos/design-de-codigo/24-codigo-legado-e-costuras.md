@@ -1,8 +1,8 @@
 ---
-assunto: design-de-codigo
-topico: codigo-legado-e-costuras
-resumo: Como alterar com segurança código sem testes e difícil de entender, no nível de classe e módulo: costuras e pontos de habilitação, quebra de dependências, testes de caracterização, métodos e classes broto e de embrulho, exploração por refatoração descartável, método Mikado e priorização por pontos quentes.
-quando_ler: ao receber a tarefa de alterar código sem testes, ao precisar testar uma classe que cria suas dependências por dentro, ao acrescentar comportamento a uma rotina grande e arriscada, ao ter de entender rapidamente um trecho desconhecido ou ao decidir em que partes de uma base antiga investir primeiro.
+assunto: "design-de-codigo"
+topico: "codigo-legado-e-costuras"
+resumo: "Como alterar com segurança código sem testes e difícil de entender, no nível de classe e módulo: costuras e pontos de habilitação, quebra de dependências, testes de caracterização, métodos e classes broto e de embrulho, exploração por refatoração descartável, método Mikado e priorização por pontos quentes."
+quando_ler: "ao receber a tarefa de alterar código sem testes, ao precisar testar uma classe que cria suas dependências por dentro, ao acrescentar comportamento a uma rotina grande e arriscada, ao ter de entender rapidamente um trecho desconhecido ou ao decidir em que partes de uma base antiga investir primeiro."
 relacionados: [design-de-codigo/02-coesao-e-acoplamento, design-de-codigo/03-legibilidade-nomes-e-funcoes, design-de-codigo/05-fundamentos-de-orientacao-a-objetos, design-de-codigo/06-principios-solid, design-de-codigo/08-paradigma-funcional-e-imutabilidade, design-de-codigo/09-injecao-de-dependencia, design-de-codigo/10-padroes-de-projeto-gof, design-de-codigo/22-code-smells, design-de-codigo/23-refatoracao, design-de-codigo/25-metricas-e-analise-estatica-de-codigo, design-de-codigo/26-calibragem-do-design-ao-contexto, testes-e-qualidade, integracao-e-legado, sociotecnico]
 ---
 # Trabalho com código legado: costuras e quebra de dependências

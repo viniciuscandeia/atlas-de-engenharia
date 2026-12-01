@@ -1,8 +1,8 @@
 ---
-assunto: escalabilidade-e-performance
-topico: reducao-de-trabalho-no-caminho-da-requisicao
-resumo: Padrões que tornam uma operação rápida fazendo menos trabalho na hora do pedido: pré-computar, adiar, responder antes de concluir, carregar sob demanda, aproximar, filtrar trabalho inútil, deduplicar, otimizar o caso comum e impor teto de trabalho por requisição.
-quando_ler: ao projetar ou revisar um endpoint lento ou caro, ao decidir entre calcular na escrita ou na leitura, ao dimensionar o que uma única requisição pode custar, ou ao escolher entre resposta exata, aproximada ou parcial
+assunto: "escalabilidade-e-performance"
+topico: "reducao-de-trabalho-no-caminho-da-requisicao"
+resumo: "Padrões que tornam uma operação rápida fazendo menos trabalho na hora do pedido: pré-computar, adiar, responder antes de concluir, carregar sob demanda, aproximar, filtrar trabalho inútil, deduplicar, otimizar o caso comum e impor teto de trabalho por requisição."
+quando_ler: "ao projetar ou revisar um endpoint lento ou caro, ao decidir entre calcular na escrita ou na leitura, ao dimensionar o que uma única requisição pode custar, ou ao escolher entre resposta exata, aproximada ou parcial"
 relacionados: [escalabilidade-e-performance/02-latencia-percentis-e-cauda, escalabilidade-e-performance/04-metodologias-de-analise-de-desempenho, escalabilidade-e-performance/07-orcamento-de-latencia, escalabilidade-e-performance/15-fundamentos-e-camadas-de-cache, escalabilidade-e-performance/16-padroes-de-leitura-e-escrita-em-cache, escalabilidade-e-performance/17-invalidacao-e-consistencia-de-cache, escalabilidade-e-performance/18-stampede-e-modos-de-falha-de-cache, escalabilidade-e-performance/26-antipadroes-e-limites-de-escalabilidade, banco-de-dados/06-desnormalizacao-consciente, banco-de-dados/11-acesso-a-dados-pela-aplicacao, mensageria-e-processamento-assincrono, arquitetura-e-estilos, resiliencia-e-tolerancia-a-falhas, apis-e-contratos]
 ---
 # Redução de trabalho no caminho da requisição

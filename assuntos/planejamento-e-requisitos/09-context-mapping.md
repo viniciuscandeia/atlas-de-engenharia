@@ -1,8 +1,8 @@
 ---
-assunto: planejamento-e-requisitos
-topico: context-mapping
-resumo: Mapa de contextos como ferramenta de planejamento: padrões de relacionamento entre bounded contexts, direção upstream/downstream, dinâmica de poder entre times, como desenhar, manter e usar o mapa para achar riscos de integração e dependências de roadmap.
-quando_ler: ao integrar dois ou mais bounded contexts ou times, ao planejar dependências de roadmap, ao escolher entre aceitar o modelo de outro contexto, traduzi-lo ou separar caminhos, ou ao herdar um sistema cujas fronteiras ninguém sabe descrever.
+assunto: "planejamento-e-requisitos"
+topico: "context-mapping"
+resumo: "Mapa de contextos como ferramenta de planejamento: padrões de relacionamento entre bounded contexts, direção upstream/downstream, dinâmica de poder entre times, como desenhar, manter e usar o mapa para achar riscos de integração e dependências de roadmap."
+quando_ler: "ao integrar dois ou mais bounded contexts ou times, ao planejar dependências de roadmap, ao escolher entre aceitar o modelo de outro contexto, traduzi-lo ou separar caminhos, ou ao herdar um sistema cujas fronteiras ninguém sabe descrever."
 relacionados: [planejamento-e-requisitos/05-riscos-premissas-e-incertezas, planejamento-e-requisitos/06-linguagem-ubiqua, planejamento-e-requisitos/07-subdominios-e-destilacao-do-dominio, planejamento-e-requisitos/08-bounded-contexts, planejamento-e-requisitos/10-event-storming, planejamento-e-requisitos/17-estimativa, planejamento-e-requisitos/18-priorizacao-de-escopo, planejamento-e-requisitos/19-roadmap-incremental]
 ---
 # Context mapping: relações entre contextos

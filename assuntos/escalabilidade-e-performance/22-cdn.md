@@ -1,8 +1,8 @@
 ---
-assunto: escalabilidade-e-performance
-topico: cdn
-resumo: Como usar uma rede de entrega pela borda como camada de escala e latência: o que colocar atrás dela, chave de cache e normalização, hierarquia e escudo de origem, purga, conteúdo dinâmico, computação na borda, dimensionamento da origem e comportamento em falha.
-quando_ler: ao decidir o que servir pela borda, desenhar a chave de cache da CDN, escolher a estratégia de invalidação, dimensionar a origem atrás de uma CDN, adicionar lógica na borda ou planejar o que acontece se a CDN ou a origem falharem.
+assunto: "escalabilidade-e-performance"
+topico: "cdn"
+resumo: "Como usar uma rede de entrega pela borda como camada de escala e latência: o que colocar atrás dela, chave de cache e normalização, hierarquia e escudo de origem, purga, conteúdo dinâmico, computação na borda, dimensionamento da origem e comportamento em falha."
+quando_ler: "ao decidir o que servir pela borda, desenhar a chave de cache da CDN, escolher a estratégia de invalidação, dimensionar a origem atrás de uma CDN, adicionar lógica na borda ou planejar o que acontece se a CDN ou a origem falharem."
 relacionados: [escalabilidade-e-performance/02-latencia-percentis-e-cauda, escalabilidade-e-performance/07-orcamento-de-latencia, escalabilidade-e-performance/09-desempenho-de-rede-e-comunicacao, escalabilidade-e-performance/10-reducao-de-trabalho-no-caminho-da-requisicao, escalabilidade-e-performance/13-balanceamento-de-carga, escalabilidade-e-performance/14-hash-consistente-e-distribuicao-de-chaves, escalabilidade-e-performance/15-fundamentos-e-camadas-de-cache, escalabilidade-e-performance/17-invalidacao-e-consistencia-de-cache, escalabilidade-e-performance/18-stampede-e-modos-de-falha-de-cache, escalabilidade-e-performance/21-cache-http, escalabilidade-e-performance/23-elasticidade-e-autoscaling, escalabilidade-e-performance/24-capacity-planning]
 ---
 # CDN e entrega pela borda

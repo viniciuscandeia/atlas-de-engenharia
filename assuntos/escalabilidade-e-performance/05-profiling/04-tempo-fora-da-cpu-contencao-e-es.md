@@ -1,8 +1,8 @@
 ---
-assunto: escalabilidade-e-performance
-topico: 05-profiling/04-tempo-fora-da-cpu-contencao-e-es
-resumo: Perfis de tempo fora da CPU, de tempo de relógio, de contenção de locks e de E/S: o que medem, como coletar com custo controlado, como filtrar ruído e como achar quem causa a espera.
-quando_ler: ao investigar latência alta com CPU ociosa, vazão que não escala com mais núcleos, suspeita de contenção de lock ou de espera por E/S
+assunto: "escalabilidade-e-performance"
+topico: "05-profiling/04-tempo-fora-da-cpu-contencao-e-es"
+resumo: "Perfis de tempo fora da CPU, de tempo de relógio, de contenção de locks e de E/S: o que medem, como coletar com custo controlado, como filtrar ruído e como achar quem causa a espera."
+quando_ler: "ao investigar latência alta com CPU ociosa, vazão que não escala com mais núcleos, suspeita de contenção de lock ou de espera por E/S"
 relacionados: [escalabilidade-e-performance/05-profiling/01-escolha-do-perfil-e-fluxo-de-trabalho, escalabilidade-e-performance/05-profiling/02-amostragem-instrumentacao-vieses-e-pilhas, escalabilidade-e-performance/05-profiling/03-flame-graphs-leitura-e-variacoes, escalabilidade-e-performance/04-metodologias-de-analise-de-desempenho, escalabilidade-e-performance/26-antipadroes-e-limites-de-escalabilidade, banco-de-dados/13-locks-e-contencao-no-banco, concorrencia-e-estado, observabilidade-e-operacao]
 ---
 # Tempo fora da CPU, contenção e E/S

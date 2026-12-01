@@ -1,8 +1,8 @@
 ---
-assunto: design-de-codigo
-topico: unidade-de-trabalho-e-fronteira-transacional
-resumo: Como o código delimita o que é gravado junto: unidade de trabalho, rastreamento de mudanças, camada onde demarcar a transação, armadilhas da demarcação declarativa, efeitos externos dentro da unidade e operações de negócio que atravessam várias requisições.
-quando_ler: ao decidir quem abre e confirma a transação de um caso de uso, ao introduzir ou revisar uma abstração de unidade de trabalho, ao encontrar chamadas remotas ou publicação de mensagens dentro de uma transação, ou ao projetar uma edição que dura mais de uma requisição.
+assunto: "design-de-codigo"
+topico: "unidade-de-trabalho-e-fronteira-transacional"
+resumo: "Como o código delimita o que é gravado junto: unidade de trabalho, rastreamento de mudanças, camada onde demarcar a transação, armadilhas da demarcação declarativa, efeitos externos dentro da unidade e operações de negócio que atravessam várias requisições."
+quando_ler: "ao decidir quem abre e confirma a transação de um caso de uso, ao introduzir ou revisar uma abstração de unidade de trabalho, ao encontrar chamadas remotas ou publicação de mensagens dentro de uma transação, ou ao projetar uma edição que dura mais de uma requisição."
 relacionados: [design-de-codigo/18-repository, design-de-codigo/17-padroes-de-mapeamento-objeto-relacional-no-codigo, design-de-codigo/16-servicos-de-aplicacao-e-objetos-de-transferencia, design-de-codigo/13-agregados, design-de-codigo/15-eventos-de-dominio-no-codigo, design-de-codigo/11-organizacao-da-logica-de-negocio, design-de-codigo/09-injecao-de-dependencia, banco-de-dados/11-acesso-a-dados-pela-aplicacao, banco-de-dados/12-transacoes-e-niveis-de-isolamento, banco-de-dados/13-locks-e-contencao-no-banco, sistemas-distribuidos-e-consistencia, mensageria-e-processamento-assincrono, concorrencia-e-estado, resiliencia-e-tolerancia-a-falhas]
 ---
 # Unit of Work e demarcação de transações no código

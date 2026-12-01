@@ -1,8 +1,8 @@
 ---
-assunto: design-de-codigo
-topico: contratos-invariantes-e-modelagem-com-tipos
-resumo: Como fazer o próprio código garantir a correção do modelo: contratos (pré, pós, invariantes), objetos sempre válidos, tipos específicos de domínio e estados ilegais irrepresentáveis.
-quando_ler: ao modelar um tipo de domínio novo, ao decidir onde validar um dado, ao revisar código com primitivos soltos, flags booleanas e campos opcionais correlacionados, ou ao escolher entre checar em quem chama e em quem é chamado.
+assunto: "design-de-codigo"
+topico: "contratos-invariantes-e-modelagem-com-tipos"
+resumo: "Como fazer o próprio código garantir a correção do modelo: contratos (pré, pós, invariantes), objetos sempre válidos, tipos específicos de domínio e estados ilegais irrepresentáveis."
+quando_ler: "ao modelar um tipo de domínio novo, ao decidir onde validar um dado, ao revisar código com primitivos soltos, flags booleanas e campos opcionais correlacionados, ou ao escolher entre checar em quem chama e em quem é chamado."
 relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-codigo/05-fundamentos-de-orientacao-a-objetos, design-de-codigo/06-principios-solid, design-de-codigo/08-paradigma-funcional-e-imutabilidade, design-de-codigo/12-entidades-e-objetos-de-valor, design-de-codigo/13-agregados, design-de-codigo/16-servicos-de-aplicacao-e-objetos-de-transferencia, design-de-codigo/21-design-de-interfaces-de-modulos-e-bibliotecas, design-de-codigo/22-code-smells, design-de-codigo/26-calibragem-do-design-ao-contexto, erros-e-validacao, concorrencia-e-estado, testes-e-qualidade, banco-de-dados/04-chaves-e-integridade-referencial]
 ---
 # Contratos, invariantes e modelagem com tipos

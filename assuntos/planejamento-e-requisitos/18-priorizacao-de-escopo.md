@@ -1,8 +1,8 @@
 ---
-assunto: planejamento-e-requisitos
-topico: priorizacao-de-escopo
-resumo: Como ordenar e cortar o que construir sob capacidade limitada: técnicas de categorização, pontuação e custo do atraso, ajustes por risco, aprendizado e dependência, e como incluir requisitos não funcionais e trabalho técnico na mesma fila.
-quando_ler: ao decidir a ordem de construção de funcionalidades e requisitos não funcionais, ao cortar escopo para caber em prazo ou capacidade, ou ao escolher e calibrar um modelo de pontuação
+assunto: "planejamento-e-requisitos"
+topico: "priorizacao-de-escopo"
+resumo: "Como ordenar e cortar o que construir sob capacidade limitada: técnicas de categorização, pontuação e custo do atraso, ajustes por risco, aprendizado e dependência, e como incluir requisitos não funcionais e trabalho técnico na mesma fila."
+quando_ler: "ao decidir a ordem de construção de funcionalidades e requisitos não funcionais, ao cortar escopo para caber em prazo ou capacidade, ou ao escolher e calibrar um modelo de pontuação"
 relacionados: [planejamento-e-requisitos/01-fundamentos-de-requisitos, planejamento-e-requisitos/03-cenarios-de-atributos-de-qualidade, planejamento-e-requisitos/04-analise-de-trade-offs, planejamento-e-requisitos/05-riscos-premissas-e-incertezas, planejamento-e-requisitos/13-historias-de-usuario-e-fatiamento, planejamento-e-requisitos/15-mvp-produto-minimo-viavel, planejamento-e-requisitos/16-arquitetura-minima-viavel, planejamento-e-requisitos/17-estimativa, planejamento-e-requisitos/19-roadmap-incremental]
 ---
 # Priorização de escopo e de requisitos

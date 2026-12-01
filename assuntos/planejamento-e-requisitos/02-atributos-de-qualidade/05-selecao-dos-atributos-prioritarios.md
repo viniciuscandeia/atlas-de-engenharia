@@ -1,8 +1,8 @@
 ---
-assunto: planejamento-e-requisitos
-topico: atributos-de-qualidade/selecao-dos-atributos-prioritarios
-resumo: Procedimento para escolher os três a cinco atributos de qualidade que dirigem a arquitetura: levantar candidatos, traduzir preocupações de negócio, extrair implícitos, cortar o que não muda estrutura, priorizar com os interessados e registrar o que ficou de fora.
-quando_ler: ao fechar a lista de drivers arquiteturais de um sistema novo, ao revisar a lista quando o contexto muda, ou quando "tudo é prioridade".
+assunto: "planejamento-e-requisitos"
+topico: "atributos-de-qualidade/selecao-dos-atributos-prioritarios"
+resumo: "Procedimento para escolher os três a cinco atributos de qualidade que dirigem a arquitetura: levantar candidatos, traduzir preocupações de negócio, extrair implícitos, cortar o que não muda estrutura, priorizar com os interessados e registrar o que ficou de fora."
+quando_ler: "ao fechar a lista de drivers arquiteturais de um sistema novo, ao revisar a lista quando o contexto muda, ou quando \"tudo é prioridade\"."
 relacionados: [planejamento-e-requisitos/01-fundamentos-de-requisitos, planejamento-e-requisitos/03-cenarios-de-atributos-de-qualidade, planejamento-e-requisitos/04-analise-de-trade-offs, planejamento-e-requisitos/18-priorizacao-de-escopo, arquitetura-e-estilos, decisoes-e-documentacao]
 ---
 # Seleção dos atributos prioritários

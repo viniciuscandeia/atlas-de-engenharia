@@ -1,8 +1,8 @@
 ---
-assunto: design-de-codigo
-topico: 06-principios-solid/04-segregacao-de-interfaces
-resumo: Segregação de interfaces: dimensionar cada interface pelo papel do cliente que a consome, evitando interfaces gordas, poluídas e implementações vazias, e saber quando não segregar.
-quando_ler: ao definir uma interface nova, ao ver implementações com métodos vazios ou "não suportado", ao notar que uma mudança num cliente força recompilação ou nova versão de clientes não relacionados, ao projetar contrato de módulo ou de serviço
+assunto: "design-de-codigo"
+topico: "06-principios-solid/04-segregacao-de-interfaces"
+resumo: "Segregação de interfaces: dimensionar cada interface pelo papel do cliente que a consome, evitando interfaces gordas, poluídas e implementações vazias, e saber quando não segregar."
+quando_ler: "ao definir uma interface nova, ao ver implementações com métodos vazios ou \"não suportado\", ao notar que uma mudança num cliente força recompilação ou nova versão de clientes não relacionados, ao projetar contrato de módulo ou de serviço"
 relacionados: [design-de-codigo/02-coesao-e-acoplamento, design-de-codigo/05-fundamentos-de-orientacao-a-objetos, design-de-codigo/06-principios-solid/03-substituicao-de-liskov, design-de-codigo/06-principios-solid/05-inversao-de-dependencia, design-de-codigo/06-principios-solid/06-relacao-criticas-e-excessos, design-de-codigo/10-padroes-de-projeto-gof, design-de-codigo/21-design-de-interfaces-de-modulos-e-bibliotecas, design-de-codigo/24-codigo-legado-e-costuras, apis-e-contratos]
 ---
 # Princípio da segregação de interfaces (ISP)

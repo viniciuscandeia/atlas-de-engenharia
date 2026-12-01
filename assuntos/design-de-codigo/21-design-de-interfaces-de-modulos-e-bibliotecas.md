@@ -1,8 +1,8 @@
 ---
-assunto: design-de-codigo
-topico: design-de-interfaces-de-modulos-e-bibliotecas
-resumo: Como projetar a interface programática que um módulo ou biblioteca interna oferece a outros trechos de código: superfície mínima, difícil de usar errado, com contrato documentado, pontos de extensão deliberados e evolução compatível sob a Lei de Hyrum.
-quando_ler: ao criar um módulo ou biblioteca interna que outras equipes ou módulos vão consumir, ao decidir o que expor e o que esconder, ao alterar uma interface que já tem consumidores, ao oferecer ponto de extensão ou ao revisar uma interface com muitos parâmetros, booleanos ou comportamento não documentado.
+assunto: "design-de-codigo"
+topico: "design-de-interfaces-de-modulos-e-bibliotecas"
+resumo: "Como projetar a interface programática que um módulo ou biblioteca interna oferece a outros trechos de código: superfície mínima, difícil de usar errado, com contrato documentado, pontos de extensão deliberados e evolução compatível sob a Lei de Hyrum."
+quando_ler: "ao criar um módulo ou biblioteca interna que outras equipes ou módulos vão consumir, ao decidir o que expor e o que esconder, ao alterar uma interface que já tem consumidores, ao oferecer ponto de extensão ou ao revisar uma interface com muitos parâmetros, booleanos ou comportamento não documentado."
 relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-codigo/02-coesao-e-acoplamento, design-de-codigo/03-legibilidade-nomes-e-funcoes, design-de-codigo/04-abstracao-duplicacao-e-simplicidade, design-de-codigo/05-fundamentos-de-orientacao-a-objetos, design-de-codigo/06-principios-solid, design-de-codigo/07-contratos-invariantes-e-modelagem-com-tipos, design-de-codigo/08-paradigma-funcional-e-imutabilidade, design-de-codigo/09-injecao-de-dependencia, design-de-codigo/20-modularizacao-em-pacotes, design-de-codigo/22-code-smells, design-de-codigo/23-refatoracao, design-de-codigo/26-calibragem-do-design-ao-contexto, apis-e-contratos, entrega-continua, decisoes-e-documentacao, erros-e-validacao, testes-e-qualidade]
 ---
 # Design de interfaces de módulos e bibliotecas internas

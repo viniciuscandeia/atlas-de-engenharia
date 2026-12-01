@@ -1,8 +1,8 @@
 ---
-assunto: design-de-codigo
-topico: 06-principios-solid/02-aberto-fechado
-resumo: Princípio aberto-fechado (estender sem modificar o que já funciona): origem, mecanismo por abstração, fechamento estratégico e critério de custo para decidir onde criar pontos de extensão e onde isso vira especulação.
-quando_ler: ao ver a mesma decisão por tipo repetida em vários pontos do código, ao decidir se vale criar um ponto de extensão, ao projetar biblioteca ou sistema de plug-ins ou ao questionar uma abstração "para o futuro"
+assunto: "design-de-codigo"
+topico: "06-principios-solid/02-aberto-fechado"
+resumo: "Princípio aberto-fechado (estender sem modificar o que já funciona): origem, mecanismo por abstração, fechamento estratégico e critério de custo para decidir onde criar pontos de extensão e onde isso vira especulação."
+quando_ler: "ao ver a mesma decisão por tipo repetida em vários pontos do código, ao decidir se vale criar um ponto de extensão, ao projetar biblioteca ou sistema de plug-ins ou ao questionar uma abstração \"para o futuro\""
 relacionados: [design-de-codigo/04-abstracao-duplicacao-e-simplicidade, design-de-codigo/05-fundamentos-de-orientacao-a-objetos, design-de-codigo/06-principios-solid/03-substituicao-de-liskov, design-de-codigo/06-principios-solid/05-inversao-de-dependencia, design-de-codigo/06-principios-solid/06-relacao-criticas-e-excessos, design-de-codigo/08-paradigma-funcional-e-imutabilidade, design-de-codigo/10-padroes-de-projeto-gof, design-de-codigo/23-refatoracao, design-de-codigo/26-calibragem-do-design-ao-contexto, arquitetura-e-estilos]
 ---
 # Princípio aberto-fechado (OCP)

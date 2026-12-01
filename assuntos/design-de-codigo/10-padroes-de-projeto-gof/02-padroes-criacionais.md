@@ -1,8 +1,8 @@
 ---
-assunto: design-de-codigo
-topico: 10-padroes-de-projeto-gof/02-padroes-criacionais
-resumo: Factory Method, Abstract Factory, Builder e Prototype (e métodos de criação simples como etapa anterior): intenção, estrutura, variações, consequências e confusões, com critério para escolher entre eles. Singleton está em arquivo próprio.
-quando_ler: ao isolar a escolha de classe concreta, ao criar famílias de objetos compatíveis, ao enfrentar construtores com muitos parâmetros opcionais, ao copiar objetos sem conhecer o tipo concreto, ou ao revisar fábricas e construtores de objetos
+assunto: "design-de-codigo"
+topico: "10-padroes-de-projeto-gof/02-padroes-criacionais"
+resumo: "Factory Method, Abstract Factory, Builder e Prototype (e métodos de criação simples como etapa anterior): intenção, estrutura, variações, consequências e confusões, com critério para escolher entre eles. Singleton está em arquivo próprio."
+quando_ler: "ao isolar a escolha de classe concreta, ao criar famílias de objetos compatíveis, ao enfrentar construtores com muitos parâmetros opcionais, ao copiar objetos sem conhecer o tipo concreto, ou ao revisar fábricas e construtores de objetos"
 relacionados: [design-de-codigo/05-fundamentos-de-orientacao-a-objetos, design-de-codigo/09-injecao-de-dependencia, design-de-codigo/14-servicos-de-dominio-fabricas-e-especificacoes, design-de-codigo/10-padroes-de-projeto-gof/01-natureza-do-padrao-e-catalogo, design-de-codigo/10-padroes-de-projeto-gof/06-distincao-entre-padroes-parecidos, design-de-codigo/10-padroes-de-projeto-gof/08-instancia-unica-global-e-alternativas, design-de-codigo/22-code-smells]
 ---
 # Padrões criacionais

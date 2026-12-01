@@ -1,8 +1,8 @@
 ---
-assunto: design-de-codigo
-topico: 10-padroes-de-projeto-gof/03-padroes-estruturais
-resumo: Adapter, Bridge, Composite, Decorator, Facade, Flyweight e Proxy: intenção, estrutura, variações, consequências e confusões, com o critério de escolha entre os que se parecem (todos delegam a um colaborador).
-quando_ler: ao integrar uma interface incompatível, ao evitar explosão de subclasses em duas dimensões, ao modelar árvores, ao acrescentar comportamento sem herança, ao esconder um subsistema complexo, ao reduzir memória com muitos objetos parecidos ou ao controlar acesso a um objeto
+assunto: "design-de-codigo"
+topico: "10-padroes-de-projeto-gof/03-padroes-estruturais"
+resumo: "Adapter, Bridge, Composite, Decorator, Facade, Flyweight e Proxy: intenção, estrutura, variações, consequências e confusões, com o critério de escolha entre os que se parecem (todos delegam a um colaborador)."
+quando_ler: "ao integrar uma interface incompatível, ao evitar explosão de subclasses em duas dimensões, ao modelar árvores, ao acrescentar comportamento sem herança, ao esconder um subsistema complexo, ao reduzir memória com muitos objetos parecidos ou ao controlar acesso a um objeto"
 relacionados: [design-de-codigo/02-coesao-e-acoplamento, design-de-codigo/05-fundamentos-de-orientacao-a-objetos, design-de-codigo/06-principios-solid, design-de-codigo/20-modularizacao-em-pacotes, design-de-codigo/21-design-de-interfaces-de-modulos-e-bibliotecas, design-de-codigo/10-padroes-de-projeto-gof/06-distincao-entre-padroes-parecidos, design-de-codigo/10-padroes-de-projeto-gof/07-padroes-e-recursos-de-linguagem, integracao-e-legado, resiliencia-e-tolerancia-a-falhas]
 ---
 # Padrões estruturais

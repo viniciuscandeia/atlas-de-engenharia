@@ -1,8 +1,8 @@
 ---
-assunto: design-de-codigo
-topico: fundamentos-de-design-de-codigo
-resumo: Base conceitual do design de código: complexidade (essencial × acidental e seus sintomas), decomposição em módulos por ocultação de informação, interface × implementação, módulos profundos, abstração e seu vazamento, separação de interesses e o equilíbrio entre design e entrega.
-quando_ler: Antes de decompor um sistema ou componente em módulos, ao avaliar se um design reduz ou aumenta o custo de mudança, e ao precisar do vocabulário comum (complexidade, módulo profundo, vazamento de informação) usado pelos demais tópicos de design de código.
+assunto: "design-de-codigo"
+topico: "fundamentos-de-design-de-codigo"
+resumo: "Base conceitual do design de código: complexidade (essencial × acidental e seus sintomas), decomposição em módulos por ocultação de informação, interface × implementação, módulos profundos, abstração e seu vazamento, separação de interesses e o equilíbrio entre design e entrega."
+quando_ler: "Antes de decompor um sistema ou componente em módulos, ao avaliar se um design reduz ou aumenta o custo de mudança, e ao precisar do vocabulário comum (complexidade, módulo profundo, vazamento de informação) usado pelos demais tópicos de design de código."
 relacionados: [design-de-codigo/02-coesao-e-acoplamento, design-de-codigo/03-legibilidade-nomes-e-funcoes, design-de-codigo/04-abstracao-duplicacao-e-simplicidade, design-de-codigo/05-fundamentos-de-orientacao-a-objetos, design-de-codigo/07-contratos-invariantes-e-modelagem-com-tipos, design-de-codigo/08-paradigma-funcional-e-imutabilidade, design-de-codigo/20-modularizacao-em-pacotes, design-de-codigo/21-design-de-interfaces-de-modulos-e-bibliotecas, design-de-codigo/22-code-smells, design-de-codigo/26-calibragem-do-design-ao-contexto, arquitetura-e-estilos, planejamento-e-requisitos, decisoes-e-documentacao]
 ---
 # Fundamentos de design de código: complexidade, modularidade e ocultação de informação

@@ -1,8 +1,8 @@
 ---
-assunto: planejamento-e-requisitos
-topico: arquitetura-minima-viavel
-resumo: Quanto de arquitetura decidir antes de validar um produto novo: o conjunto mínimo de escolhas fundamentais, o esqueleto ambulante (walking skeleton) como primeira fatia de ponta a ponta, o que decidir cedo e o que adiar, e os gatilhos para investir mais.
-quando_ler: ao iniciar um produto ou módulo novo, ao decidir o que entra na primeira entrega técnica, ao escolher entre "projetar tudo antes" e "projetar nada", ao ser tentado a construir infraestrutura para escala hipotética, ou ao decidir se é hora de rever a arquitetura depois do MVP.
+assunto: "planejamento-e-requisitos"
+topico: "arquitetura-minima-viavel"
+resumo: "Quanto de arquitetura decidir antes de validar um produto novo: o conjunto mínimo de escolhas fundamentais, o esqueleto ambulante (walking skeleton) como primeira fatia de ponta a ponta, o que decidir cedo e o que adiar, e os gatilhos para investir mais."
+quando_ler: "ao iniciar um produto ou módulo novo, ao decidir o que entra na primeira entrega técnica, ao escolher entre \"projetar tudo antes\" e \"projetar nada\", ao ser tentado a construir infraestrutura para escala hipotética, ou ao decidir se é hora de rever a arquitetura depois do MVP."
 relacionados: [planejamento-e-requisitos/01-fundamentos-de-requisitos, planejamento-e-requisitos/02-atributos-de-qualidade, planejamento-e-requisitos/03-cenarios-de-atributos-de-qualidade, planejamento-e-requisitos/04-analise-de-trade-offs, planejamento-e-requisitos/05-riscos-premissas-e-incertezas, planejamento-e-requisitos/08-bounded-contexts, planejamento-e-requisitos/13-historias-de-usuario-e-fatiamento, planejamento-e-requisitos/15-mvp-produto-minimo-viavel, planejamento-e-requisitos/17-estimativa, planejamento-e-requisitos/18-priorizacao-de-escopo, planejamento-e-requisitos/19-roadmap-incremental, arquitetura-e-estilos, decisoes-e-documentacao, entrega-continua, observabilidade-e-operacao, seguranca-por-design, testes-e-qualidade, multi-tenancy, tempo-dinheiro-e-identificadores, integracao-e-legado, sociotecnico, banco-de-dados]
 ---
 # Arquitetura mínima viável e walking skeleton

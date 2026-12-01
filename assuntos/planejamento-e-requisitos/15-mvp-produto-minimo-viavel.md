@@ -1,8 +1,8 @@
 ---
-assunto: planejamento-e-requisitos
-topico: mvp-produto-minimo-viavel
-resumo: MVP como experimento de aprendizado e instrumento de corte de escopo: hipótese mais arriscada, tipos de MVP, distinção entre MVP, protótipo, PoC, MMF e earliest testable/usable/lovable, critérios de corte e qualidade mínima inegociável.
-quando_ler: ao receber um pedido de "primeira versão" ou "MVP", ao definir o que entra e o que fica fora do primeiro release, ao notar que o escopo inicial é grande demais para validar algo, ou quando um MVP está prestes a virar produto sem replanejamento.
+assunto: "planejamento-e-requisitos"
+topico: "mvp-produto-minimo-viavel"
+resumo: "MVP como experimento de aprendizado e instrumento de corte de escopo: hipótese mais arriscada, tipos de MVP, distinção entre MVP, protótipo, PoC, MMF e earliest testable/usable/lovable, critérios de corte e qualidade mínima inegociável."
+quando_ler: "ao receber um pedido de \"primeira versão\" ou \"MVP\", ao definir o que entra e o que fica fora do primeiro release, ao notar que o escopo inicial é grande demais para validar algo, ou quando um MVP está prestes a virar produto sem replanejamento."
 relacionados: [planejamento-e-requisitos/01-fundamentos-de-requisitos, planejamento-e-requisitos/04-analise-de-trade-offs, planejamento-e-requisitos/05-riscos-premissas-e-incertezas, planejamento-e-requisitos/13-historias-de-usuario-e-fatiamento, planejamento-e-requisitos/14-criterios-de-aceite-e-bdd, planejamento-e-requisitos/16-arquitetura-minima-viavel, planejamento-e-requisitos/17-estimativa, planejamento-e-requisitos/18-priorizacao-de-escopo, planejamento-e-requisitos/19-roadmap-incremental, produto-ux-e-processo, seguranca-por-design, testes-e-qualidade, decisoes-e-documentacao]
 ---
 # MVP: produto mínimo viável e definição de escopo mínimo

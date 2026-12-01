@@ -1,8 +1,8 @@
 ---
-assunto: escalabilidade-e-performance
-topico: prevencao-de-regressoes-de-desempenho
-resumo: Como impedir que o desempenho se degrade aos poucos: orçamentos por operação e recurso, verificações no pipeline, benchmarks contínuos com tratamento de ruído, detecção estatística de mudança de nível, comparação em produção, atribuição à mudança causadora e crescimento de dados como fonte silenciosa de regressão.
-quando_ler: ao definir como o desempenho será protegido ao longo da vida do sistema, ao desenhar verificações de desempenho no pipeline ou em produção, ao decidir limites por operação, ao investigar uma degradação gradual sem causa óbvia, ou quando alertas de desempenho do time estão sendo ignorados por excesso de falsos positivos.
+assunto: "escalabilidade-e-performance"
+topico: "prevencao-de-regressoes-de-desempenho"
+resumo: "Como impedir que o desempenho se degrade aos poucos: orçamentos por operação e recurso, verificações no pipeline, benchmarks contínuos com tratamento de ruído, detecção estatística de mudança de nível, comparação em produção, atribuição à mudança causadora e crescimento de dados como fonte silenciosa de regressão."
+quando_ler: "ao definir como o desempenho será protegido ao longo da vida do sistema, ao desenhar verificações de desempenho no pipeline ou em produção, ao decidir limites por operação, ao investigar uma degradação gradual sem causa óbvia, ou quando alertas de desempenho do time estão sendo ignorados por excesso de falsos positivos."
 relacionados: [escalabilidade-e-performance/01-fundamentos-de-desempenho-e-escalabilidade, escalabilidade-e-performance/02-latencia-percentis-e-cauda, escalabilidade-e-performance/04-metodologias-de-analise-de-desempenho, escalabilidade-e-performance/05-profiling, escalabilidade-e-performance/06-benchmarking-e-medicao-de-desempenho, escalabilidade-e-performance/07-orcamento-de-latencia, escalabilidade-e-performance/24-capacity-planning, escalabilidade-e-performance/26-antipadroes-e-limites-de-escalabilidade, entrega-continua, testes-e-qualidade, observabilidade-e-operacao, arquitetura-de-clientes]
 ---
 # Prevenção de regressões de desempenho

@@ -1,8 +1,8 @@
 ---
-assunto: design-de-codigo
-topico: entidades-e-objetos-de-valor
-resumo: Os dois blocos básicos do modelo de domínio: entidade (identidade e ciclo de vida) e objeto de valor (igualdade por atributos, imutável, com comportamento sem efeitos colaterais), com critérios de escolha, persistência e erros comuns.
-quando_ler: ao modelar um conceito novo do domínio e decidir se ele tem identidade, ao ver primitivos soltos (texto, número) carregando regra de negócio, ao ver tabela ou entidade criada "por reflexo" para um conceito sem identidade, ao definir igualdade, hash e imutabilidade de uma classe de domínio, ou ao mapear o modelo para armazenamento.
+assunto: "design-de-codigo"
+topico: "entidades-e-objetos-de-valor"
+resumo: "Os dois blocos básicos do modelo de domínio: entidade (identidade e ciclo de vida) e objeto de valor (igualdade por atributos, imutável, com comportamento sem efeitos colaterais), com critérios de escolha, persistência e erros comuns."
+quando_ler: "ao modelar um conceito novo do domínio e decidir se ele tem identidade, ao ver primitivos soltos (texto, número) carregando regra de negócio, ao ver tabela ou entidade criada \"por reflexo\" para um conceito sem identidade, ao definir igualdade, hash e imutabilidade de uma classe de domínio, ou ao mapear o modelo para armazenamento."
 relacionados: [design-de-codigo/05-fundamentos-de-orientacao-a-objetos, design-de-codigo/07-contratos-invariantes-e-modelagem-com-tipos, design-de-codigo/08-paradigma-funcional-e-imutabilidade, design-de-codigo/11-organizacao-da-logica-de-negocio, design-de-codigo/13-agregados, design-de-codigo/14-servicos-de-dominio-fabricas-e-especificacoes, design-de-codigo/17-padroes-de-mapeamento-objeto-relacional-no-codigo, design-de-codigo/18-repository, design-de-codigo/22-code-smells, planejamento-e-requisitos, tempo-dinheiro-e-identificadores, concorrencia-e-estado, banco-de-dados/03-logica-e-normalizacao, banco-de-dados/04-chaves-e-integridade-referencial, banco-de-dados/07-padroes-de-modelagem-recorrentes]
 ---
 # DDD tático: entidades e objetos de valor

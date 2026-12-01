@@ -1,8 +1,8 @@
 ---
-assunto: design-de-codigo
-topico: 23-refatoracao/06-mudancas-de-grande-porte-no-codigo
-resumo: Como conduzir uma mudança estrutural grande dentro de uma base de código sem interromper as entregas: mudança paralela (expandir, migrar, contrair), abstração de ramificação, método Mikado, refatoração de longo prazo e os critérios para escolher entre elas.
-quando_ler: ao trocar uma biblioteca ou camada usada em muitos pontos, ao mudar assinatura ou contrato interno com muitos chamadores, ao planejar uma reestruturação que não cabe em um dia, ou ao descobrir no meio do caminho que a mudança planejada quebra dezenas de pontos
+assunto: "design-de-codigo"
+topico: "23-refatoracao/06-mudancas-de-grande-porte-no-codigo"
+resumo: "Como conduzir uma mudança estrutural grande dentro de uma base de código sem interromper as entregas: mudança paralela (expandir, migrar, contrair), abstração de ramificação, método Mikado, refatoração de longo prazo e os critérios para escolher entre elas."
+quando_ler: "ao trocar uma biblioteca ou camada usada em muitos pontos, ao mudar assinatura ou contrato interno com muitos chamadores, ao planejar uma reestruturação que não cabe em um dia, ou ao descobrir no meio do caminho que a mudança planejada quebra dezenas de pontos"
 relacionados: [design-de-codigo/02-coesao-e-acoplamento, design-de-codigo/09-injecao-de-dependencia, design-de-codigo/10-padroes-de-projeto-gof, design-de-codigo/20-modularizacao-em-pacotes, design-de-codigo/21-design-de-interfaces-de-modulos-e-bibliotecas, design-de-codigo/23-refatoracao/01-definicao-e-passos-seguros, design-de-codigo/23-refatoracao/04-catalogo-condicionais-interfaces-e-heranca, design-de-codigo/23-refatoracao/07-refatorar-ou-reescrever-e-descontrole, design-de-codigo/24-codigo-legado-e-costuras, entrega-continua, integracao-e-legado, arquitetura-e-estilos, banco-de-dados]
 ---
 # Mudanças de grande porte dentro da base de código

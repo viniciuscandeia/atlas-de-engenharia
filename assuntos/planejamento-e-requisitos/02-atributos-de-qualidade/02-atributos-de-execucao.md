@@ -1,8 +1,8 @@
 ---
-assunto: planejamento-e-requisitos
-topico: atributos-de-qualidade/atributos-de-execucao
-resumo: Catálogo dos atributos observáveis com o sistema rodando (desempenho, escalabilidade, elasticidade, disponibilidade, confiabilidade, segurança, proteção, usabilidade, interoperabilidade, compatibilidade, adequação funcional): definição precisa, o que cada um exige do sistema, perguntas de descoberta e medidas típicas.
-quando_ler: ao descobrir ou definir atributos de tempo de execução de um sistema novo, ou ao conferir se uma definição de requisito está precisa.
+assunto: "planejamento-e-requisitos"
+topico: "atributos-de-qualidade/atributos-de-execucao"
+resumo: "Catálogo dos atributos observáveis com o sistema rodando (desempenho, escalabilidade, elasticidade, disponibilidade, confiabilidade, segurança, proteção, usabilidade, interoperabilidade, compatibilidade, adequação funcional): definição precisa, o que cada um exige do sistema, perguntas de descoberta e medidas típicas."
+quando_ler: "ao descobrir ou definir atributos de tempo de execução de um sistema novo, ou ao conferir se uma definição de requisito está precisa."
 relacionados: [planejamento-e-requisitos/03-cenarios-de-atributos-de-qualidade, planejamento-e-requisitos/04-analise-de-trade-offs, escalabilidade-e-performance, resiliencia-e-tolerancia-a-falhas, seguranca-por-design, produto-ux-e-processo, apis-e-contratos]
 ---
 # Atributos de execução

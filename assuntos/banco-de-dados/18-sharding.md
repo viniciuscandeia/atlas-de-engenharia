@@ -1,8 +1,8 @@
 ---
-assunto: banco-de-dados
-topico: sharding
-resumo: Como distribuir dados entre vários servidores independentes (sharding): quando é inevitável, escolha da chave de shard, estratégias, custos em junções, transações e unicidade, rebalanceamento online e a alternativa de SQL distribuído.
-quando_ler: ao suspeitar que um único servidor de escrita não vai mais bastar, ao escolher chave de distribuição, ao desenhar roteamento entre bancos ou ao planejar resharding
+assunto: "banco-de-dados"
+topico: "sharding"
+resumo: "Como distribuir dados entre vários servidores independentes (sharding): quando é inevitável, escolha da chave de shard, estratégias, custos em junções, transações e unicidade, rebalanceamento online e a alternativa de SQL distribuído."
+quando_ler: "ao suspeitar que um único servidor de escrita não vai mais bastar, ao escolher chave de distribuição, ao desenhar roteamento entre bancos ou ao planejar resharding"
 relacionados: [banco-de-dados/16-particionamento, banco-de-dados/17-replicacao-e-replicas-de-leitura, banco-de-dados/12-transacoes-e-niveis-de-isolamento, banco-de-dados/09-indices, banco-de-dados/04-chaves-e-integridade-referencial, banco-de-dados/15-migrations-de-schema, banco-de-dados/11-acesso-a-dados-pela-aplicacao, banco-de-dados/19-escolha-do-modelo-de-dados, banco-de-dados/20-modelagem-nao-relacional, banco-de-dados/21-oltp-olap-e-armazenamento-colunar]
 ---
 # Sharding e bancos distribuídos horizontalmente

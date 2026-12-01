@@ -1,8 +1,8 @@
 ---
-assunto: design-de-codigo
-topico: 06-principios-solid/05-inversao-de-dependencia
-resumo: Inversão de dependência como princípio de código: políticas não dependem de detalhes, ambos dependem de abstrações pertencentes à política; por que a propriedade da abstração muda a direção do acoplamento e quando não inverter.
-quando_ler: ao decidir a direção de dependência entre regra de negócio e mecanismo (banco, rede, formato, relógio), ao criar uma interface para um colaborador, ao ver regra de negócio importando código de acesso a detalhe ou ao ver interfaces de implementação única criadas só para ligação
+assunto: "design-de-codigo"
+topico: "06-principios-solid/05-inversao-de-dependencia"
+resumo: "Inversão de dependência como princípio de código: políticas não dependem de detalhes, ambos dependem de abstrações pertencentes à política; por que a propriedade da abstração muda a direção do acoplamento e quando não inverter."
+quando_ler: "ao decidir a direção de dependência entre regra de negócio e mecanismo (banco, rede, formato, relógio), ao criar uma interface para um colaborador, ao ver regra de negócio importando código de acesso a detalhe ou ao ver interfaces de implementação única criadas só para ligação"
 relacionados: [design-de-codigo/02-coesao-e-acoplamento, design-de-codigo/05-fundamentos-de-orientacao-a-objetos, design-de-codigo/06-principios-solid/02-aberto-fechado, design-de-codigo/06-principios-solid/04-segregacao-de-interfaces, design-de-codigo/06-principios-solid/06-relacao-criticas-e-excessos, design-de-codigo/08-paradigma-funcional-e-imutabilidade, design-de-codigo/09-injecao-de-dependencia, design-de-codigo/20-modularizacao-em-pacotes, design-de-codigo/26-calibragem-do-design-ao-contexto, arquitetura-e-estilos]
 ---
 # Princípio da inversão de dependência (DIP)

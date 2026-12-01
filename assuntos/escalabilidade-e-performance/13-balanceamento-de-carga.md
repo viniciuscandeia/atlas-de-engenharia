@@ -1,8 +1,8 @@
 ---
-assunto: escalabilidade-e-performance
-topico: balanceamento-de-carga
-resumo: Como distribuir requisições entre instâncias: camada, topologia, algoritmo, sinais de saúde e carga, partida e drenagem, localidade e o balanceador como ponto de falha.
-quando_ler: ao colocar mais de uma instância atrás de um ponto de entrada, ao escolher algoritmo ou camada de balanceamento, ao investigar desequilíbrio de carga, picos de erro em deploys ou tráfego concentrado em uma instância
+assunto: "escalabilidade-e-performance"
+topico: "balanceamento-de-carga"
+resumo: "Como distribuir requisições entre instâncias: camada, topologia, algoritmo, sinais de saúde e carga, partida e drenagem, localidade e o balanceador como ponto de falha."
+quando_ler: "ao colocar mais de uma instância atrás de um ponto de entrada, ao escolher algoritmo ou camada de balanceamento, ao investigar desequilíbrio de carga, picos de erro em deploys ou tráfego concentrado em uma instância"
 relacionados: [escalabilidade-e-performance/02-latencia-percentis-e-cauda, escalabilidade-e-performance/09-desempenho-de-rede-e-comunicacao, escalabilidade-e-performance/11-escala-vertical-e-horizontal, escalabilidade-e-performance/12-servicos-stateless-e-externalizacao-de-estado, escalabilidade-e-performance/14-hash-consistente-e-distribuicao-de-chaves, escalabilidade-e-performance/23-elasticidade-e-autoscaling, escalabilidade-e-performance/26-antipadroes-e-limites-de-escalabilidade, resiliencia-e-tolerancia-a-falhas, infraestrutura-e-runtime]
 ---
 # Balanceamento de carga

@@ -1,8 +1,8 @@
 ---
-assunto: arquitetura-e-estilos
-topico: 16-event-sourcing/04-evolucao-correcao-e-dados-pessoais
-resumo: O que fazer quando o registro imutável precisa mudar: evolução do esquema de eventos gravados, correção de erros por eventos compensatórios e exclusão de dados pessoais por separação e fragmentação criptográfica.
-quando_ler: ao alterar o formato ou o significado de um evento já em produção, ao corrigir dado ou decisão errada sem reescrever a história, ou ao atender pedido de exclusão de dados pessoais em armazém de eventos
+assunto: "arquitetura-e-estilos"
+topico: "16-event-sourcing/04-evolucao-correcao-e-dados-pessoais"
+resumo: "O que fazer quando o registro imutável precisa mudar: evolução do esquema de eventos gravados, correção de erros por eventos compensatórios e exclusão de dados pessoais por separação e fragmentação criptográfica."
+quando_ler: "ao alterar o formato ou o significado de um evento já em produção, ao corrigir dado ou decisão errada sem reescrever a história, ou ao atender pedido de exclusão de dados pessoais em armazém de eventos"
 relacionados: [arquitetura-e-estilos/16-event-sourcing/01-eventos-fluxos-e-reidratacao, arquitetura-e-estilos/16-event-sourcing/02-concorrencia-snapshots-e-fluxos-longos, arquitetura-e-estilos/16-event-sourcing/03-projecoes-e-modelos-de-leitura, arquitetura-e-estilos/16-event-sourcing/05-quando-usar-limites-e-armadilhas, apis-e-contratos, ciclo-de-vida-dos-dados, seguranca-por-design, banco-de-dados/15-migrations-de-schema]
 ---
 # Evolução de eventos, correção e dados pessoais

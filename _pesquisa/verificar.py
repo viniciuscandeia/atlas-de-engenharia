@@ -1,5 +1,6 @@
 """Verifica um assunto gerado: template, fontes, agnosticismo e links. Uso: python3 _pesquisa/verificar.py <assunto>"""
 import re, os, sys, glob, json
+import yaml
 SEC = ['## Conceitos', '## Regras', '## Decisões', '## Checklist', '## Antipadrões', '## Exemplo agnóstico', '## Referências']
 PROD = r'\b(PostgreSQL|Postgres|MySQL|MariaDB|Oracle|SQL Server|MongoDB|Cassandra|DynamoDB|Redis|Kafka|RabbitMQ|Debezium|Elasticsearch|Snowflake|BigQuery|Redshift|ClickHouse|InnoDB|AWS|Azure|GCP|Google Cloud|Aurora|Kubernetes|Docker|Terraform|Jira|Miro|Cucumber|Gherkin|SpecFlow|Hibernate|Django|Rails|Spring|React|Angular|Vue|Neo4j|GIN|GiST|BRIN|lock_timeout|pg_\w+)\b'
 raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -14,6 +15,10 @@ for f in sorted(glob.glob(base + '/**/*.md', recursive=True)):
     nome = os.path.relpath(f, base)
     miss = [s for s in SEC if s not in t]
     fm = t.startswith('---') and all(k in t.split('---')[1] for k in ['assunto:', 'topico:', 'resumo:', 'quando_ler:', 'relacionados:'])
+    try:
+        yaml.safe_load(t.split('---')[1])
+    except yaml.YAMLError:
+        fm = False  # GitHub não renderiza frontmatter inválido
     corpo, _, refs = t.partition('## Referências')
     prods = sorted(set(re.findall(PROD, corpo)))
     grupos = {m.group(1): len(re.findall(r'^\s*[-*] ', m.group(2), re.M)) for m in re.finditer(r'\*\*(Livros|Artigos/papers|Blogs|Sites/guias de referência)\*\*(.*?)(?=\*\*(?:Livros|Artigos/papers|Blogs|Sites/guias de referência)\*\*|\Z)', refs, re.S)}

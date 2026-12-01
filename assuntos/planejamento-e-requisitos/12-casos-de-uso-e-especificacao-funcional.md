@@ -1,8 +1,8 @@
 ---
-assunto: planejamento-e-requisitos
-topico: casos-de-uso-e-especificacao-funcional
-resumo: Como especificar comportamento funcional com precisão suficiente para construir: casos de uso por objetivo, fatias, regras de negócio, tabelas de decisão, EARS, job stories e medida de detalhe.
-quando_ler: ao transformar uma necessidade em comportamento a construir, ao escrever fluxos com exceções, ao extrair regras de negócio de um fluxo, ao redigir requisitos textuais ou ao decidir quanto detalhar antes de implementar
+assunto: "planejamento-e-requisitos"
+topico: "casos-de-uso-e-especificacao-funcional"
+resumo: "Como especificar comportamento funcional com precisão suficiente para construir: casos de uso por objetivo, fatias, regras de negócio, tabelas de decisão, EARS, job stories e medida de detalhe."
+quando_ler: "ao transformar uma necessidade em comportamento a construir, ao escrever fluxos com exceções, ao extrair regras de negócio de um fluxo, ao redigir requisitos textuais ou ao decidir quanto detalhar antes de implementar"
 relacionados: [planejamento-e-requisitos/01-fundamentos-de-requisitos, planejamento-e-requisitos/06-linguagem-ubiqua, planejamento-e-requisitos/13-historias-de-usuario-e-fatiamento, planejamento-e-requisitos/14-criterios-de-aceite-e-bdd, planejamento-e-requisitos/03-cenarios-de-atributos-de-qualidade, planejamento-e-requisitos/15-mvp-produto-minimo-viavel]
 ---
 # Casos de uso e especificação funcional

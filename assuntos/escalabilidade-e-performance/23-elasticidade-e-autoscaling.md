@@ -1,8 +1,8 @@
 ---
-assunto: escalabilidade-e-performance
-topico: elasticidade-e-autoscaling
-resumo: Como ajustar capacidade à demanda de forma automática: laço de controle, escala reativa, por rastreamento de alvo, agendada, preditiva e por evento; escolha da métrica, tempo de reação × rampa de carga, estabilização contra oscilação, folga fixa, escala a zero, dependências que não escalam e falhas típicas.
-quando_ler: ao decidir se e como o sistema vai crescer e encolher sozinho, ao escolher a métrica que dirige a escala, ao dimensionar a folga fixa e os limites mínimo e máximo, ao ver o autoscaling oscilar ou reagir tarde, ao descobrir que escalar a camada de computação sobrecarregou o banco ou outra dependência
+assunto: "escalabilidade-e-performance"
+topico: "elasticidade-e-autoscaling"
+resumo: "Como ajustar capacidade à demanda de forma automática: laço de controle, escala reativa, por rastreamento de alvo, agendada, preditiva e por evento; escolha da métrica, tempo de reação × rampa de carga, estabilização contra oscilação, folga fixa, escala a zero, dependências que não escalam e falhas típicas."
+quando_ler: "ao decidir se e como o sistema vai crescer e encolher sozinho, ao escolher a métrica que dirige a escala, ao dimensionar a folga fixa e os limites mínimo e máximo, ao ver o autoscaling oscilar ou reagir tarde, ao descobrir que escalar a camada de computação sobrecarregou o banco ou outra dependência"
 relacionados: [escalabilidade-e-performance/01-fundamentos-de-desempenho-e-escalabilidade, escalabilidade-e-performance/03-leis-de-escalabilidade-e-teoria-de-filas, escalabilidade-e-performance/07-orcamento-de-latencia, escalabilidade-e-performance/11-escala-vertical-e-horizontal, escalabilidade-e-performance/12-servicos-stateless-e-externalizacao-de-estado, escalabilidade-e-performance/13-balanceamento-de-carga, escalabilidade-e-performance/15-fundamentos-e-camadas-de-cache, escalabilidade-e-performance/18-stampede-e-modos-de-falha-de-cache, escalabilidade-e-performance/24-capacity-planning, escalabilidade-e-performance/26-antipadroes-e-limites-de-escalabilidade, resiliencia-e-tolerancia-a-falhas, mensageria-e-processamento-assincrono, custo-e-eficiencia, infraestrutura-e-runtime, observabilidade-e-operacao, banco-de-dados/17-replicacao-e-replicas-de-leitura]
 ---
 # Elasticidade e autoscaling

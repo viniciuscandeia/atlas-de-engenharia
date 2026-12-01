@@ -1,8 +1,8 @@
 ---
-assunto: design-de-codigo
-topico: agregados
-resumo: Agregado como fronteira de consistência transacional: raiz, invariantes verdadeiras, agregados pequenos, referência por identidade, consistência eventual entre agregados e sintomas de fronteira errada.
-quando_ler: ao decidir quais entidades e objetos de valor formam uma unidade de gravação, ao modelar uma regra que envolve mais de um objeto, ou ao diagnosticar contenção, conflitos de versão e transações que tocam vários objetos de domínio
+assunto: "design-de-codigo"
+topico: "agregados"
+resumo: "Agregado como fronteira de consistência transacional: raiz, invariantes verdadeiras, agregados pequenos, referência por identidade, consistência eventual entre agregados e sintomas de fronteira errada."
+quando_ler: "ao decidir quais entidades e objetos de valor formam uma unidade de gravação, ao modelar uma regra que envolve mais de um objeto, ou ao diagnosticar contenção, conflitos de versão e transações que tocam vários objetos de domínio"
 relacionados: [design-de-codigo/11-organizacao-da-logica-de-negocio, design-de-codigo/12-entidades-e-objetos-de-valor, design-de-codigo/14-servicos-de-dominio-fabricas-e-especificacoes, design-de-codigo/15-eventos-de-dominio-no-codigo, design-de-codigo/16-servicos-de-aplicacao-e-objetos-de-transferencia, design-de-codigo/18-repository, design-de-codigo/19-unidade-de-trabalho-e-fronteira-transacional, design-de-codigo/07-contratos-invariantes-e-modelagem-com-tipos, banco-de-dados/12-transacoes-e-niveis-de-isolamento, banco-de-dados/13-locks-e-contencao-no-banco]
 ---
 # DDD tático: agregados

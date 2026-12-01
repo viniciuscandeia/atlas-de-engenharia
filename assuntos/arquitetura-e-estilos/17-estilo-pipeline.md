@@ -1,8 +1,8 @@
 ---
-assunto: arquitetura-e-estilos
-topico: estilo-pipeline
-resumo: Estilo de dutos e filtros: etapas independentes que só conhecem um formato de entrada e um de saída, ligadas por canais; o que garante a componibilidade, como tratar erro no meio do duto, onde o estilo serve e onde vira camisa de força.
-quando_ler: ao decompor um processamento sequencial de dados em etapas reutilizáveis, ao projetar uma cadeia de interceptadores de requisição, ao decidir entre pipeline e outros estilos, ou ao revisar um pipeline que perde, duplica ou reordena trabalho.
+assunto: "arquitetura-e-estilos"
+topico: "estilo-pipeline"
+resumo: "Estilo de dutos e filtros: etapas independentes que só conhecem um formato de entrada e um de saída, ligadas por canais; o que garante a componibilidade, como tratar erro no meio do duto, onde o estilo serve e onde vira camisa de força."
+quando_ler: "ao decompor um processamento sequencial de dados em etapas reutilizáveis, ao projetar uma cadeia de interceptadores de requisição, ao decidir entre pipeline e outros estilos, ou ao revisar um pipeline que perde, duplica ou reordena trabalho."
 relacionados: [arquitetura-e-estilos/01-fundamentos-de-estilos-arquiteturais, arquitetura-e-estilos/14-arquitetura-orientada-a-eventos, arquitetura-e-estilos/18-microkernel-e-plug-ins, arquitetura-e-estilos/19-arquitetura-sem-servidor, arquitetura-e-estilos/21-selecao-combinacao-e-evolucao-de-estilos, mensageria-e-processamento-assincrono, engenharia-de-dados-e-analitica, integracao-e-legado, erros-e-validacao, concorrencia-e-estado, design-de-codigo, entrega-continua]
 ---
 # Estilo pipeline (dutos e filtros)

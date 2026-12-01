@@ -1,8 +1,8 @@
 ---
-assunto: escalabilidade-e-performance
-topico: benchmarking-e-medicao-de-desempenho
-resumo: Como produzir números de desempenho válidos, repetíveis e comparáveis: desenho do experimento, armadilhas, estatística, carga aberta × fechada e leitura crítica de benchmarks alheios.
-quando_ler: ao comparar duas implementações ou configurações por desempenho, ao escrever um microbenchmark, ao desenhar um gerador de carga, ao reportar números de desempenho ou ao avaliar um benchmark publicado por terceiros.
+assunto: "escalabilidade-e-performance"
+topico: "benchmarking-e-medicao-de-desempenho"
+resumo: "Como produzir números de desempenho válidos, repetíveis e comparáveis: desenho do experimento, armadilhas, estatística, carga aberta × fechada e leitura crítica de benchmarks alheios."
+quando_ler: "ao comparar duas implementações ou configurações por desempenho, ao escrever um microbenchmark, ao desenhar um gerador de carga, ao reportar números de desempenho ou ao avaliar um benchmark publicado por terceiros."
 relacionados: [escalabilidade-e-performance/01-fundamentos-de-desempenho-e-escalabilidade, escalabilidade-e-performance/02-latencia-percentis-e-cauda, escalabilidade-e-performance/03-leis-de-escalabilidade-e-teoria-de-filas, escalabilidade-e-performance/04-metodologias-de-analise-de-desempenho, escalabilidade-e-performance/05-profiling, escalabilidade-e-performance/08-eficiencia-de-processamento-e-memoria, escalabilidade-e-performance/24-capacity-planning, escalabilidade-e-performance/25-prevencao-de-regressoes-de-desempenho, testes-e-qualidade]
 ---
 # Benchmarking e medição rigorosa de desempenho

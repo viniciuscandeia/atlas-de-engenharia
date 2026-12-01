@@ -1,8 +1,8 @@
 ---
-assunto: escalabilidade-e-performance
-topico: eficiencia-de-processamento-e-memoria
-resumo: Técnicas guiadas por medição para reduzir CPU e memória de uma instância: algoritmo e estrutura de dados, localidade, alocações e coleta de lixo, cópia e serialização, fluxo × carga integral, memoização, aquecimento e limites do ambiente.
-quando_ler: ao otimizar uso de CPU ou memória de um serviço, ao investigar pausas, picos de memória ou estrangulamento de CPU, ao escolher estrutura de dados para caminho quente, ao processar volumes grandes de dados em uma instância
+assunto: "escalabilidade-e-performance"
+topico: "eficiencia-de-processamento-e-memoria"
+resumo: "Técnicas guiadas por medição para reduzir CPU e memória de uma instância: algoritmo e estrutura de dados, localidade, alocações e coleta de lixo, cópia e serialização, fluxo × carga integral, memoização, aquecimento e limites do ambiente."
+quando_ler: "ao otimizar uso de CPU ou memória de um serviço, ao investigar pausas, picos de memória ou estrangulamento de CPU, ao escolher estrutura de dados para caminho quente, ao processar volumes grandes de dados em uma instância"
 relacionados: [escalabilidade-e-performance/01-fundamentos-de-desempenho-e-escalabilidade, escalabilidade-e-performance/02-latencia-percentis-e-cauda, escalabilidade-e-performance/04-metodologias-de-analise-de-desempenho, escalabilidade-e-performance/05-profiling, escalabilidade-e-performance/06-benchmarking-e-medicao-de-desempenho, escalabilidade-e-performance/09-desempenho-de-rede-e-comunicacao, escalabilidade-e-performance/10-reducao-de-trabalho-no-caminho-da-requisicao, escalabilidade-e-performance/15-fundamentos-e-camadas-de-cache, escalabilidade-e-performance/23-elasticidade-e-autoscaling, escalabilidade-e-performance/26-antipadroes-e-limites-de-escalabilidade]
 ---
 # Eficiência de processamento e memória no processo

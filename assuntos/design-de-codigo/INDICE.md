@@ -1,7 +1,7 @@
 ---
-assunto: design-de-codigo
-resumo: Design de código agnóstico: complexidade, coesão e acoplamento, legibilidade, SOLID, tipos e contratos, estilo funcional, injeção de dependência, padrões GoF, DDD tático, acesso a dados, pacotes, interfaces, smells, refatoração, legado, métricas e calibragem.
-quando_ler: ao estruturar, revisar ou evoluir código: dividir módulos, decidir onde uma regra mora, escolher abstrações e padrões, modelar o domínio no código, organizar pacotes, refatorar ou alterar código legado, e dosar quanto design aplicar.
+assunto: "design-de-codigo"
+resumo: "Design de código agnóstico: complexidade, coesão e acoplamento, legibilidade, SOLID, tipos e contratos, estilo funcional, injeção de dependência, padrões GoF, DDD tático, acesso a dados, pacotes, interfaces, smells, refatoração, legado, métricas e calibragem."
+quando_ler: "ao estruturar, revisar ou evoluir código: dividir módulos, decidir onde uma regra mora, escolher abstrações e padrões, modelar o domínio no código, organizar pacotes, refatorar ou alterar código legado, e dosar quanto design aplicar."
 ---
 
 # Design de código: índice para agentes

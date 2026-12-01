@@ -1,8 +1,8 @@
 ---
-assunto: arquitetura-e-estilos
-topico: 06-padroes-de-apresentacao/04-fluxo-unidirecional-e-mvi
-resumo: Fluxo unidirecional de dados (estado, ação, redutor) e MVI: a tela como função do estado, mudanças só por ações, e o que isso resolve nas cascatas de atualização dos padrões bidirecionais.
-quando_ler: ao projetar telas com muitos dados derivados ou assíncronos, ao depurar atualizações em cascata de ligação de dados, ou ao escolher entre modelo de visão com ligação e estado único com ações
+assunto: "arquitetura-e-estilos"
+topico: "06-padroes-de-apresentacao/04-fluxo-unidirecional-e-mvi"
+resumo: "Fluxo unidirecional de dados (estado, ação, redutor) e MVI: a tela como função do estado, mudanças só por ações, e o que isso resolve nas cascatas de atualização dos padrões bidirecionais."
+quando_ler: "ao projetar telas com muitos dados derivados ou assíncronos, ao depurar atualizações em cascata de ligação de dados, ou ao escolher entre modelo de visão com ligação e estado único com ações"
 relacionados: [arquitetura-e-estilos/06-padroes-de-apresentacao/01-apresentacao-separada-e-mvc, arquitetura-e-estilos/06-padroes-de-apresentacao/03-modelo-de-apresentacao-e-mvvm, arquitetura-e-estilos/06-padroes-de-apresentacao/05-estado-validacao-navegacao-testabilidade-e-escolha, arquitetura-de-clientes, arquitetura-e-estilos/16-event-sourcing, design-de-codigo]
 ---
 # Fluxo unidirecional de dados e MVI

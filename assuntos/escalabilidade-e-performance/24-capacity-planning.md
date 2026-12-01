@@ -1,8 +1,8 @@
 ---
-assunto: escalabilidade-e-performance
-topico: capacity-planning
-resumo: Método para ter capacidade suficiente antes que a demanda chegue: da meta de negócio à carga por componente, capacidade medida de uma unidade, recurso limitante, folga e redundância, previsão, cotas externas, prazos de provisionamento, revisão contra a realidade e preparação de picos com data marcada.
-quando_ler: ao dimensionar um sistema novo (estimativa de ordem de grandeza), ao traduzir uma projeção de negócio em recursos, ao definir folga e redundância por zona, ao planejar crescimento de dados e de tráfego, ao preparar um lançamento ou evento de pico, ao revisar periodicamente o plano de capacidade
+assunto: "escalabilidade-e-performance"
+topico: "capacity-planning"
+resumo: "Método para ter capacidade suficiente antes que a demanda chegue: da meta de negócio à carga por componente, capacidade medida de uma unidade, recurso limitante, folga e redundância, previsão, cotas externas, prazos de provisionamento, revisão contra a realidade e preparação de picos com data marcada."
+quando_ler: "ao dimensionar um sistema novo (estimativa de ordem de grandeza), ao traduzir uma projeção de negócio em recursos, ao definir folga e redundância por zona, ao planejar crescimento de dados e de tráfego, ao preparar um lançamento ou evento de pico, ao revisar periodicamente o plano de capacidade"
 relacionados: [escalabilidade-e-performance/01-fundamentos-de-desempenho-e-escalabilidade, escalabilidade-e-performance/02-latencia-percentis-e-cauda, escalabilidade-e-performance/03-leis-de-escalabilidade-e-teoria-de-filas, escalabilidade-e-performance/04-metodologias-de-analise-de-desempenho, escalabilidade-e-performance/06-benchmarking-e-medicao-de-desempenho, escalabilidade-e-performance/11-escala-vertical-e-horizontal, escalabilidade-e-performance/23-elasticidade-e-autoscaling, escalabilidade-e-performance/25-prevencao-de-regressoes-de-desempenho, escalabilidade-e-performance/26-antipadroes-e-limites-de-escalabilidade, custo-e-eficiencia, testes-e-qualidade, resiliencia-e-tolerancia-a-falhas, multi-tenancy, banco-de-dados]
 ---
 # Capacity planning: técnica de planejamento de capacidade

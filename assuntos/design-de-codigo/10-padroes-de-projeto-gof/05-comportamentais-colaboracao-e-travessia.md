@@ -1,8 +1,8 @@
 ---
-assunto: design-de-codigo
-topico: 10-padroes-de-projeto-gof/05-comportamentais-colaboracao-e-travessia
-resumo: Observer, Mediator, Chain of Responsibility, Iterator, Visitor e Interpreter: como objetos se notificam, se coordenam, encadeiam tratadores, percorrem estruturas e ganham operações novas, com armadilhas e as alternativas por tipo soma e função.
-quando_ler: ao desacoplar emissor e receptores de eventos, ao reduzir dependências entre componentes, ao montar uma cadeia de tratadores, ao percorrer estruturas sem expor sua representação, ao adicionar operações a uma hierarquia estável ou ao avaliar uma linguagem pequena
+assunto: "design-de-codigo"
+topico: "10-padroes-de-projeto-gof/05-comportamentais-colaboracao-e-travessia"
+resumo: "Observer, Mediator, Chain of Responsibility, Iterator, Visitor e Interpreter: como objetos se notificam, se coordenam, encadeiam tratadores, percorrem estruturas e ganham operações novas, com armadilhas e as alternativas por tipo soma e função."
+quando_ler: "ao desacoplar emissor e receptores de eventos, ao reduzir dependências entre componentes, ao montar uma cadeia de tratadores, ao percorrer estruturas sem expor sua representação, ao adicionar operações a uma hierarquia estável ou ao avaliar uma linguagem pequena"
 relacionados: [design-de-codigo/02-coesao-e-acoplamento, design-de-codigo/05-fundamentos-de-orientacao-a-objetos, design-de-codigo/07-contratos-invariantes-e-modelagem-com-tipos, design-de-codigo/08-paradigma-funcional-e-imutabilidade, design-de-codigo/15-eventos-de-dominio-no-codigo, design-de-codigo/10-padroes-de-projeto-gof/06-distincao-entre-padroes-parecidos, design-de-codigo/10-padroes-de-projeto-gof/07-padroes-e-recursos-de-linguagem, mensageria-e-processamento-assincrono, concorrencia-e-estado]
 ---
 # Padrões comportamentais: colaboração e travessia

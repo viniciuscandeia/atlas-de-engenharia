@@ -1,8 +1,8 @@
 ---
-assunto: arquitetura-e-estilos
-topico: 06-padroes-de-apresentacao/02-mvp-visao-passiva-e-controlador-supervisor
-resumo: MVP e suas duas variações de tela (visão passiva e controlador supervisor): o apresentador no nível da tela, a visão reduzida a uma interface, e o preço em código e em testabilidade de cada variação.
-quando_ler: ao projetar telas interativas sem mecanismo de ligação de dados, ao decidir quanto da sincronização fica na visão, ou ao tornar testável a lógica de uma tela que hoje só roda com a interface gráfica
+assunto: "arquitetura-e-estilos"
+topico: "06-padroes-de-apresentacao/02-mvp-visao-passiva-e-controlador-supervisor"
+resumo: "MVP e suas duas variações de tela (visão passiva e controlador supervisor): o apresentador no nível da tela, a visão reduzida a uma interface, e o preço em código e em testabilidade de cada variação."
+quando_ler: "ao projetar telas interativas sem mecanismo de ligação de dados, ao decidir quanto da sincronização fica na visão, ou ao tornar testável a lógica de uma tela que hoje só roda com a interface gráfica"
 relacionados: [arquitetura-e-estilos/06-padroes-de-apresentacao/01-apresentacao-separada-e-mvc, arquitetura-e-estilos/06-padroes-de-apresentacao/03-modelo-de-apresentacao-e-mvvm, arquitetura-e-estilos/06-padroes-de-apresentacao/05-estado-validacao-navegacao-testabilidade-e-escolha, testes-e-qualidade, design-de-codigo]
 ---
 # MVP: visão passiva e controlador supervisor

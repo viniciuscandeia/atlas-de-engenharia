@@ -1,8 +1,8 @@
 ---
-assunto: banco-de-dados
-topico: migrations-de-schema
-resumo: Como mudar o esquema de um banco vivo sem indisponibilidade: migrations versionadas, DDL que bloqueia × online, tabela sombra, backfill em lotes, avanço corretivo e verificação em CI.
-quando_ler: ao criar ou alterar tabelas, colunas, índices ou constraints em banco com dados e tráfego, ou ao desenhar o fluxo de migrations de um repositório
+assunto: "banco-de-dados"
+topico: "migrations-de-schema"
+resumo: "Como mudar o esquema de um banco vivo sem indisponibilidade: migrations versionadas, DDL que bloqueia × online, tabela sombra, backfill em lotes, avanço corretivo e verificação em CI."
+quando_ler: "ao criar ou alterar tabelas, colunas, índices ou constraints em banco com dados e tráfego, ou ao desenhar o fluxo de migrations de um repositório"
 relacionados: [banco-de-dados/04-chaves-e-integridade-referencial, banco-de-dados/05-modelagem-fisica-e-tipos-de-dados, banco-de-dados/09-indices, banco-de-dados/12-transacoes-e-niveis-de-isolamento, banco-de-dados/13-locks-e-contencao-no-banco, banco-de-dados/16-particionamento, banco-de-dados/17-replicacao-e-replicas-de-leitura, banco-de-dados/23-cdc-captura-de-mudancas]
 ---
 # Migrations e evolução de schema

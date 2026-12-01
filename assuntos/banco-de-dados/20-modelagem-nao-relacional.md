@@ -1,8 +1,8 @@
 ---
-assunto: banco-de-dados
-topico: modelagem-nao-relacional
-resumo: Como modelar dados depois de escolher um banco não relacional: partir dos padrões de acesso, agregados como unidade, embutir × referenciar, chaves de partição e ordenação, single-table, índices secundários, grafos de propriedades, evolução de esquema implícito e consistência entre itens.
-quando_ler: ao projetar o modelo de um banco de documentos, chave-valor, wide-column ou grafo já escolhido, antes de criar coleções, tabelas, chaves ou índices.
+assunto: "banco-de-dados"
+topico: "modelagem-nao-relacional"
+resumo: "Como modelar dados depois de escolher um banco não relacional: partir dos padrões de acesso, agregados como unidade, embutir × referenciar, chaves de partição e ordenação, single-table, índices secundários, grafos de propriedades, evolução de esquema implícito e consistência entre itens."
+quando_ler: "ao projetar o modelo de um banco de documentos, chave-valor, wide-column ou grafo já escolhido, antes de criar coleções, tabelas, chaves ou índices."
 relacionados: [banco-de-dados/19-escolha-do-modelo-de-dados, banco-de-dados/06-desnormalizacao-consciente, banco-de-dados/07-padroes-de-modelagem-recorrentes, banco-de-dados/09-indices, banco-de-dados/12-transacoes-e-niveis-de-isolamento, banco-de-dados/15-migrations-de-schema, banco-de-dados/16-particionamento, banco-de-dados/18-sharding, banco-de-dados/23-cdc-captura-de-mudancas]
 ---
 # Modelagem em bancos não relacionais

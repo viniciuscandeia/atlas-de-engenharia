@@ -1,8 +1,8 @@
 ---
-assunto: arquitetura-e-estilos
-topico: 14-arquitetura-orientada-a-eventos
-resumo: Estilo orientado a eventos: evento versus comando, consulta e mensagem; eventos de domínio e de integração; padrões de uso e conteúdo do evento; topologias com intermediário simples e com mediador; acoplamento que permanece, consistência eventual, erro e visibilidade do fluxo; antipadrões e critérios de adoção.
-quando_ler: ao decidir se um sistema ou fluxo deve usar eventos, ao projetar ou revisar o contrato de um evento, ao escolher a topologia de um processo de várias etapas ou quando um sistema orientado a eventos ficou difícil de entender e depurar
+assunto: "arquitetura-e-estilos"
+topico: "14-arquitetura-orientada-a-eventos"
+resumo: "Estilo orientado a eventos: evento versus comando, consulta e mensagem; eventos de domínio e de integração; padrões de uso e conteúdo do evento; topologias com intermediário simples e com mediador; acoplamento que permanece, consistência eventual, erro e visibilidade do fluxo; antipadrões e critérios de adoção."
+quando_ler: "ao decidir se um sistema ou fluxo deve usar eventos, ao projetar ou revisar o contrato de um evento, ao escolher a topologia de um processo de várias etapas ou quando um sistema orientado a eventos ficou difícil de entender e depurar"
 relacionados: [arquitetura-e-estilos/01-fundamentos-de-estilos-arquiteturais, arquitetura-e-estilos/07-monolito-modular, arquitetura-e-estilos/08-arquitetura-baseada-em-servicos-e-soa, arquitetura-e-estilos/09-microsservicos, arquitetura-e-estilos/10-granularidade-de-servicos-e-monolito-distribuido, arquitetura-e-estilos/11-dados-em-arquiteturas-de-servicos, arquitetura-e-estilos/12-interacao-entre-servicos-orquestracao-e-coreografia, arquitetura-e-estilos/15-cqrs, arquitetura-e-estilos/16-event-sourcing, arquitetura-e-estilos/21-selecao-combinacao-e-evolucao-de-estilos, mensageria-e-processamento-assincrono, apis-e-contratos, sistemas-distribuidos-e-consistencia, observabilidade-e-operacao]
 ---
 # Arquitetura orientada a eventos

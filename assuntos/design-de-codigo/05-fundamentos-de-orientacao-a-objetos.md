@@ -1,8 +1,8 @@
 ---
-assunto: design-de-codigo
-topico: fundamentos-de-orientacao-a-objetos
-resumo: Mecanismos e heurísticas de design com objetos: encapsulamento, responsabilidades, mensagens, polimorfismo, composição × herança, delegação, objeto de caso especial e o equilíbrio entre dados e comportamento.
-quando_ler: ao decidir onde colocar uma regra ou comportamento, ao escolher entre herança, composição e interface, ao revisar classes que só têm getters/setters ou que concentram tudo, ou ao trocar condicionais por polimorfismo.
+assunto: "design-de-codigo"
+topico: "fundamentos-de-orientacao-a-objetos"
+resumo: "Mecanismos e heurísticas de design com objetos: encapsulamento, responsabilidades, mensagens, polimorfismo, composição × herança, delegação, objeto de caso especial e o equilíbrio entre dados e comportamento."
+quando_ler: "ao decidir onde colocar uma regra ou comportamento, ao escolher entre herança, composição e interface, ao revisar classes que só têm getters/setters ou que concentram tudo, ou ao trocar condicionais por polimorfismo."
 relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-codigo/02-coesao-e-acoplamento, design-de-codigo/03-legibilidade-nomes-e-funcoes, design-de-codigo/04-abstracao-duplicacao-e-simplicidade, design-de-codigo/06-principios-solid, design-de-codigo/07-contratos-invariantes-e-modelagem-com-tipos, design-de-codigo/08-paradigma-funcional-e-imutabilidade, design-de-codigo/09-injecao-de-dependencia, design-de-codigo/10-padroes-de-projeto-gof, design-de-codigo/11-organizacao-da-logica-de-negocio, design-de-codigo/12-entidades-e-objetos-de-valor, design-de-codigo/16-servicos-de-aplicacao-e-objetos-de-transferencia, design-de-codigo/22-code-smells, design-de-codigo/23-refatoracao, design-de-codigo/26-calibragem-do-design-ao-contexto]
 ---
 # Fundamentos do design orientado a objetos

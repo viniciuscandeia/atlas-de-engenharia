@@ -1,8 +1,8 @@
 ---
-assunto: design-de-codigo
-topico: 08-paradigma-funcional-e-imutabilidade/05-nucleo-funcional-e-casca-imperativa
-resumo: Como separar decisão de efeito: núcleo funcional com a lógica de negócio pura, casca imperativa fina que lê, chama o núcleo e executa, sanduíche impuro-puro-impuro, valores como fronteira, e testes sem simulação.
-quando_ler: ao estruturar um caso de uso que lê dados, decide e grava; ao refatorar lógica de negócio presa a repositório e serviços externos; ao decidir onde fica o estado; ou ao escolher entre injeção de dependência e passar valores
+assunto: "design-de-codigo"
+topico: "08-paradigma-funcional-e-imutabilidade/05-nucleo-funcional-e-casca-imperativa"
+resumo: "Como separar decisão de efeito: núcleo funcional com a lógica de negócio pura, casca imperativa fina que lê, chama o núcleo e executa, sanduíche impuro-puro-impuro, valores como fronteira, e testes sem simulação."
+quando_ler: "ao estruturar um caso de uso que lê dados, decide e grava; ao refatorar lógica de negócio presa a repositório e serviços externos; ao decidir onde fica o estado; ou ao escolher entre injeção de dependência e passar valores"
 relacionados: [design-de-codigo/02-coesao-e-acoplamento, design-de-codigo/08-paradigma-funcional-e-imutabilidade/01-funcoes-puras-e-efeitos, design-de-codigo/08-paradigma-funcional-e-imutabilidade/02-imutabilidade-e-estruturas-persistentes, design-de-codigo/09-injecao-de-dependencia, design-de-codigo/11-organizacao-da-logica-de-negocio, design-de-codigo/16-servicos-de-aplicacao-e-objetos-de-transferencia, arquitetura-e-estilos, testes-e-qualidade, concorrencia-e-estado]
 ---
 # Núcleo funcional, casca imperativa

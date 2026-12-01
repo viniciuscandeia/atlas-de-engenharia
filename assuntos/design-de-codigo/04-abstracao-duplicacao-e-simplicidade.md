@@ -1,8 +1,8 @@
 ---
-assunto: design-de-codigo
-topico: abstracao-duplicacao-e-simplicidade
-resumo: Regras para decidir quanta abstração criar: DRY como unicidade de conhecimento, duplicação acidental × real, regra de três, YAGNI, design simples em ordem de prioridade e reversão de abstrações erradas.
-quando_ler: ao decidir entre duplicar e extrair código, ao adicionar flexibilidade "para o futuro", ao revisar uma abstração que acumula parâmetros e condicionais, ou ao escolher entre duas soluções de complexidade diferente.
+assunto: "design-de-codigo"
+topico: "abstracao-duplicacao-e-simplicidade"
+resumo: "Regras para decidir quanta abstração criar: DRY como unicidade de conhecimento, duplicação acidental × real, regra de três, YAGNI, design simples em ordem de prioridade e reversão de abstrações erradas."
+quando_ler: "ao decidir entre duplicar e extrair código, ao adicionar flexibilidade \"para o futuro\", ao revisar uma abstração que acumula parâmetros e condicionais, ou ao escolher entre duas soluções de complexidade diferente."
 relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-codigo/02-coesao-e-acoplamento, design-de-codigo/03-legibilidade-nomes-e-funcoes, design-de-codigo/06-principios-solid, design-de-codigo/22-code-smells, design-de-codigo/23-refatoracao, design-de-codigo/26-calibragem-do-design-ao-contexto, planejamento-e-requisitos, escalabilidade-e-performance, decisoes-e-documentacao]
 ---
 # Abstração, duplicação e simplicidade: DRY, KISS, YAGNI e design simples
