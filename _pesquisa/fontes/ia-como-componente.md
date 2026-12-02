@@ -1,0 +1,698 @@
+---
+assunto: ia-como-componente
+tipo: registro-bruto-de-fontes
+resumo: "URLs abertas na pesquisa do assunto, agrupadas por tipo, com os tópicos que as usaram e o que embasam."
+---
+# Fontes do assunto ia-como-componente
+
+Total de URLs únicas: 226. Tópicos referenciados por número (arquivos em `assuntos/ia-como-componente/`). Páginas de livros marcadas como resumo, descrição ou resenha não tiveram o texto integral aberto.
+
+## Livros (24)
+
+- <https://aiden-jeon.github.io/blog/p/chapter-9.-continual-learning-and-test-in-production>
+  - Tópicos: 27
+  - Embasa: Resumo do cap. 9 de Huyen: sombra, A/B, canário, bandit
+- <https://aima.cs.berkeley.edu/>
+  - Tópicos: 14
+  - Embasa: Página oficial de AIMA, caps. 2 e 11 (texto não aberto)
+- <https://alexstrick.com/posts/2025-01-22-notes-on-ai-engineering-chip-huyen-chapter-4.html>
+  - Tópicos: 06, 08
+  - Embasa: Resenha do cap. 4 de AI Engineering: seleção de modelo, TCO build vs buy / Resenha por capítulo do cap. 4 de AI Engineering
+- <https://alexstrick.com/posts/2025-02-09-ai-eg-chapter-10.html>
+  - Tópicos: 23, 24
+  - Embasa: Resenha do cap. 10 de AI Engineering: monitoramento, deriva, feedback / Resumo do cap. 10 de AI Engineering: tipos e limitações de feedback
+- <https://books.google.com.br/books?id=YLbT0AEACAAJ&redir_esc=y>
+  - Tópicos: 25
+  - Embasa: Huyen, AI Engineering: só página de descrição
+- <https://books.google.com.br/books?vid=ISBN9781098166304&redir_esc=y>
+  - Tópicos: 18
+  - Embasa: Descrição oficial do livro AI Engineering
+- <https://christophm.github.io/interpretable-ml-book/>
+  - Tópicos: 30
+  - Embasa: Sumário de Interpretable Machine Learning
+- <https://christophm.github.io/interpretable-ml-book/interpretability.html>
+  - Tópicos: 30
+  - Embasa: Interpretabilidade, boas explicações e limites
+- <https://christophm.github.io/interpretable-ml-book/shap.html>
+  - Tópicos: 30
+  - Embasa: Propriedades e limites de SHAP
+- <https://experimentguide.com/>
+  - Tópicos: 10
+  - Embasa: Existência e escopo do livro de Kohavi, Tang e Xu (texto não aberto)
+- <https://fairmlbook.org/>
+  - Tópicos: 30
+  - Embasa: Sumário de Fairness and Machine Learning
+- <https://fairmlbook.org/classification.html>
+  - Tópicos: 30
+  - Embasa: Independência, separação e suficiência, incompatibilidades
+- <https://github.com/HandsOnLLM/Hands-On-Large-Language-Models>
+  - Tópicos: 12
+  - Embasa: Repositório oficial do Hands-On LLMs, lista de capítulos
+- <https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md>
+  - Tópicos: 16
+  - Embasa: Resumo oficial de capítulos de AI Engineering
+- <https://github.com/chiphuyen/dmls-book/blob/main/summary.md>
+  - Tópicos: 01
+  - Embasa: Resumo oficial por capítulo de Designing Machine Learning Systems
+- <https://github.com/serodriguez68/designing-ml-systems-summary/blob/main/06-model-development-and-offline-evaluation.md>
+  - Tópicos: 06
+  - Embasa: Resumo do cap. 6 de Designing ML Systems: baseline simples, avaliação por fatias
+- <https://huyenchip.com/books/>
+  - Tópicos: 01, 03, 05, 07, 10, 12, 14, 19, 21, 22, 31
+  - Embasa: Escopo de Designing Machine Learning Systems e AI Engineering / AI Engineering (página oficial, só descrição) / Existência e escopo de AI Engineering (cap. 5 não aberto) / Página oficial de AI Engineering (escopo) / Escopo de Designing ML Systems e AI Engineering (texto não aberto) / Página do livro AI Engineering (sem texto de capítulo) / Página oficial de AI Engineering (capítulo de agentes não aberto) / Página oficial de AI Engineering (sem sumário) / Página oficial de AI Engineering (cap. 9 não aberto) / Página oficial de AI Engineering (sem capítulos)
+- <https://pragprog.com/titles/mnee2/release-it-second-edition/>
+  - Tópicos: 20
+  - Embasa: Sumário dos padrões de estabilidade de Release It! (só sumário)
+- <https://research.google/pubs/machine-learning-design-patterns/>
+  - Tópicos: 27
+  - Embasa: Página oficial de ML Design Patterns: Transform e Keyed Predictions
+- <https://vionwinnie.github.io/engineering/ai-engineering-ch3-evaluation>
+  - Tópicos: 08
+  - Embasa: Resenha por capítulo do cap. 3 de AI Engineering
+- <https://vionwinnie.github.io/engineering/ai-engineering-ch5-prompt-engineering>
+  - Tópicos: 18
+  - Embasa: Resumo do cap. 5 de AI Engineering: tipologia de ataques e defesas
+- <https://www.cambridge.org/core/books/introduction-to-information-retrieval/669D108D20F556C5C30957D63B5AB65C>
+  - Tópicos: 11
+  - Embasa: Descrição do livro IIR (capítulos não abertos)
+- <https://www.google.com/books/feeds/volumes?q=isbn:9781098166304>
+  - Tópicos: 09
+  - Embasa: Ficha bibliográfica de AI Engineering (texto não aberto)
+- <https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/>
+  - Tópicos: 29
+  - Embasa: Huyen cap. 9: não aberto (403), citado por conhecimento consolidado
+
+## Artigos (82)
+
+- <http://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf>
+  - Tópicos: 12
+  - Embasa: Fórmula e constante da fusão por posição recíproca
+- <https://ar5iv.labs.arxiv.org/html/2007.06299>
+  - Tópicos: 28
+  - Embasa: Feedback atrasado, outliers vs drift, múltiplos testes
+- <https://arxiv.org/abs/1503.02531>
+  - Tópicos: 06, 21
+  - Embasa: Destilação de conhecimento para modelo menor / Destilação de conhecimento (só resumo)
+- <https://arxiv.org/abs/1602.04938>
+  - Tópicos: 30
+  - Embasa: Explicação local de predições (LIME)
+- <https://arxiv.org/abs/1603.09320>
+  - Tópicos: 11
+  - Embasa: HNSW: grafo multicamadas, complexidade logarítmica
+- <https://arxiv.org/abs/1609.05807>
+  - Tópicos: 30
+  - Embasa: Impossibilidade de satisfazer condições de equidade simultaneamente
+- <https://arxiv.org/abs/1610.05820>
+  - Tópicos: 25
+  - Embasa: Inferência de pertencimento contra modelos como serviço
+- <https://arxiv.org/abs/1612.03079>
+  - Tópicos: 22, 27
+  - Embasa: Clipper: agrupamento e cache em serving de baixa latência / Clipper: camada de serving com cache, batching, seleção adaptativa
+- <https://arxiv.org/abs/1702.08734>
+  - Tópicos: 11
+  - Embasa: Busca em escala de bilhões, PQ
+- <https://arxiv.org/abs/1705.07874>
+  - Tópicos: 30
+  - Embasa: Atribuição aditiva de importância (SHAP)
+- <https://arxiv.org/abs/1706.03762>
+  - Tópicos: 03
+  - Embasa: Arquitetura de atenção (resumo)
+- <https://arxiv.org/abs/1706.04599>
+  - Tópicos: 02
+  - Embasa: Calibração de redes modernas
+- <https://arxiv.org/abs/1803.09010>
+  - Tópicos: 30
+  - Embasa: Ficha de dados para conjuntos de dados
+- <https://arxiv.org/abs/1810.03993>
+  - Tópicos: 07, 30
+  - Embasa: Model cards como documentação que acompanha o modelo / Conteúdo do cartão de modelo
+- <https://arxiv.org/abs/1810.11953>
+  - Tópicos: 28
+  - Embasa: Failing Loudly: detecção com testes de duas amostras (só abstract)
+- <https://arxiv.org/abs/1908.10084>
+  - Tópicos: 11
+  - Embasa: Bi-encoder SBERT, cosseno
+- <https://arxiv.org/abs/2001.00973>
+  - Tópicos: 30
+  - Embasa: Auditoria interna ao longo do ciclo de desenvolvimento
+- <https://arxiv.org/abs/2004.04906>
+  - Tópicos: 12
+  - Embasa: Ganho da recuperação densa sobre lexical (resumo)
+- <https://arxiv.org/abs/2005.04118>
+  - Tópicos: 08
+  - Embasa: CheckList: resumo e achados
+- <https://arxiv.org/abs/2005.11401>
+  - Tópicos: 06, 12
+  - Embasa: RAG: memória paramétrica vs não paramétrica / Definição de RAG (resumo)
+- <https://arxiv.org/abs/2005.14165>
+  - Tópicos: 05
+  - Embasa: Few-shot em contexto
+- <https://arxiv.org/abs/2012.07805>
+  - Tópicos: 18, 25
+  - Embasa: Extração de dados de treino / Extração de dados de treino, inclusive dado pessoal
+- <https://arxiv.org/abs/2106.09685>
+  - Tópicos: 06
+  - Embasa: LoRA: ajuste fino eficiente sem latência extra
+- <https://arxiv.org/abs/2201.11903>
+  - Tópicos: 05
+  - Embasa: Cadeia de pensamento e dependência de escala
+- <https://arxiv.org/abs/2203.11171>
+  - Tópicos: 02
+  - Embasa: Autoconsistência e votação
+- <https://arxiv.org/abs/2205.02302>
+  - Tópicos: 26
+  - Embasa: Definição e arquitetura de MLOps (resumo)
+- <https://arxiv.org/abs/2205.13147>
+  - Tópicos: 11
+  - Embasa: Matryoshka: embeddings truncáveis
+- <https://arxiv.org/abs/2209.09125>
+  - Tópicos: 10, 23, 26
+  - Embasa: Ciclo contínuo de coleta, experimentação, avaliação e monitoramento / Operação de ML como ciclo contínuo (só resumo) / Velocidade, validação, versionamento (resumo)
+- <https://arxiv.org/abs/2210.03629>
+  - Tópicos: 13, 14
+  - Embasa: ReAct: raciocínio intercalado com ação / Laço de raciocínio e ação
+- <https://arxiv.org/abs/2211.09527>
+  - Tópicos: 18
+  - Embasa: Sequestro de objetivo e vazamento de prompt
+- <https://arxiv.org/abs/2211.17192>
+  - Tópicos: 22
+  - Embasa: Decodificação especulativa
+- <https://arxiv.org/abs/2302.04761>
+  - Tópicos: 13
+  - Embasa: Toolformer: modelos aprendem a usar ferramentas
+- <https://arxiv.org/abs/2302.12173>
+  - Tópicos: 18
+  - Embasa: Injeção indireta
+- <https://arxiv.org/abs/2303.11366>
+  - Tópicos: 14
+  - Embasa: Reflexão verbal
+- <https://arxiv.org/abs/2303.16634>
+  - Tópicos: 09
+  - Embasa: Avaliação com raciocínio; viés a favor de texto gerado por modelo
+- <https://arxiv.org/abs/2304.03442>
+  - Tópicos: 15
+  - Embasa: Generative Agents: fluxo de memória, reflexão
+- <https://arxiv.org/abs/2305.05176>
+  - Tópicos: 20, 21
+  - Embasa: Cascata de modelos FrugalGPT (resumo) / FrugalGPT: cascata, aproximação, adaptação de prompt, preços
+- <https://arxiv.org/abs/2306.05685>
+  - Tópicos: 09
+  - Embasa: Vieses de posição, verbosidade e autoavaliação; concordância acima de 80%
+- <https://arxiv.org/abs/2307.03172>
+  - Tópicos: 02, 05
+  - Embasa: Efeito da posição da informação em contextos longos / Perda de informação no meio de contextos longos
+- <https://arxiv.org/abs/2307.09009>
+  - Tópicos: 02, 07
+  - Embasa: Deriva de comportamento do modelo ao longo do tempo / Mudança de comportamento do mesmo serviço de LLM ao longo do tempo
+- <https://arxiv.org/abs/2307.09702>
+  - Tópicos: 04
+  - Embasa: Geração guiada por autômato, baixa sobrecarga
+- <https://arxiv.org/abs/2308.08155>
+  - Tópicos: 16
+  - Embasa: AutoGen: agentes conversáveis, humano no laço
+- <https://arxiv.org/abs/2309.02427>
+  - Tópicos: 15
+  - Embasa: CoALA: tipos de memória e ações
+- <https://arxiv.org/abs/2309.06180>
+  - Tópicos: 22
+  - Embasa: Gestão do cache de chaves e valores em blocos e ganho de vazão
+- <https://arxiv.org/abs/2310.03714>
+  - Tópicos: 05
+  - Embasa: Pipelines declarativos e otimização por métrica
+- <https://arxiv.org/abs/2310.08560>
+  - Tópicos: 15
+  - Embasa: MemGPT: contexto virtual e hierarquia de memória
+- <https://arxiv.org/abs/2310.10501>
+  - Tópicos: 19
+  - Embasa: NeMo Guardrails: rails, moderação, fundamentação por entailment
+- <https://arxiv.org/abs/2312.06674>
+  - Tópicos: 19
+  - Embasa: Llama Guard: classificação de pedido vs resposta, taxonomia, limitações
+- <https://arxiv.org/abs/2404.12272>
+  - Tópicos: 09
+  - Embasa: Deriva de critério e validação de avaliadores contra notas humanas
+- <https://arxiv.org/abs/2407.01502>
+  - Tópicos: 14, 31
+  - Embasa: Avaliação com custo, holdout, reprodutibilidade / AI Agents That Matter: custo+acurácia, holdout
+- <https://arxiv.org/abs/2411.00640>
+  - Tópicos: 08
+  - Embasa: Barras de erro em evals
+- <https://arxiv.org/abs/2411.02355>
+  - Tópicos: 22
+  - Embasa: Custo em qualidade da quantização
+- <https://arxiv.org/abs/2503.13657>
+  - Tópicos: 16
+  - Embasa: Taxonomia de 14 modos de falha de sistemas multiagente
+- <https://arxiv.org/abs/2503.18813>
+  - Tópicos: 18
+  - Embasa: Fluxo de controle/dados separado e procedência
+- <https://arxiv.org/abs/2506.09501>
+  - Tópicos: 02
+  - Embasa: Ruído numérico de inferência e reprodutibilidade frágil
+- <https://arxiv.org/abs/2507.23158>
+  - Tópicos: 10
+  - Embasa: Feedback implícito em diálogos com LLM: útil para entender usuários, ruidoso como sinal de aprendizado
+- <https://arxiv.org/html/2005.04118v1>
+  - Tópicos: 08
+  - Embasa: Testes MFT, INV, DIR, capacidades, templates
+- <https://arxiv.org/html/2309.02427v3>
+  - Tópicos: 15
+  - Embasa: CoALA: memória procedimental, ciclo de decisão
+- <https://arxiv.org/html/2310.08560v2>
+  - Tópicos: 15
+  - Embasa: MemGPT: camadas, limiares de pressão, resumo recursivo
+- <https://arxiv.org/html/2408.02442v3>
+  - Tópicos: 04
+  - Embasa: Efeito da restrição de formato por tarefa, ordem dos campos
+- <https://arxiv.org/html/2411.00640v1>
+  - Tópicos: 08
+  - Embasa: Erro-padrão, agrupamento, pareamento, poder e tamanho de amostra
+- <https://arxiv.org/html/2503.03704v5>
+  - Tópicos: 15
+  - Embasa: Injeção de memória por consulta e limites das defesas
+- <https://arxiv.org/html/2503.13657>
+  - Tópicos: 16
+  - Embasa: Prevalências por modo de falha e intervenções
+- <https://arxiv.org/html/2506.08837v3>
+  - Tópicos: 18
+  - Embasa: Padrões de projeto de agentes seguros
+- <https://arxiv.org/pdf/2309.15217>
+  - Tópicos: 12
+  - Embasa: RAGAS: fundamentação, relevância da resposta e do contexto
+- <https://arxiv.org/pdf/2312.10997>
+  - Tópicos: 12
+  - Embasa: RAG ingênuo/avançado/modular, RAG vs ajuste fino, métricas
+- <https://arxiv.org/pdf/2401.05856>
+  - Tópicos: 12
+  - Embasa: Sete pontos de falha de RAG e lições
+- <https://blog.acolyer.org/2020/01/08/ironies-of-automation/>
+  - Tópicos: 17
+  - Embasa: Ironias da automação de Bainbridge (resumo)
+- <https://eprints.bournemouth.ac.uk/22491/>
+  - Tópicos: 28
+  - Embasa: Survey de concept drift (apenas resultado de busca)
+- <https://erichorvitz.com/chi99horvitz.pdf>
+  - Tópicos: 24
+  - Embasa: Iniciativa mista, utilidade esperada, limiares de agir/perguntar/silenciar
+- <https://hai.stanford.edu/assets/files/hai-issue-brief-data-privacy-and-foundation-models.pdf>
+  - Tópicos: 25
+  - Embasa: Uso de chats para treino, memorização, limites do desaprendizado
+- <https://papers.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf>
+  - Tópicos: 31
+  - Embasa: Categorias de dívida técnica em ML (só resumo legível)
+- <https://papers.nips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf>
+  - Tópicos: 01, 26, 27
+  - Embasa: Dívida técnica de ML (CACE, cascatas de correção, consumidores não declarados, dependências de dados, laços de realimentação, código de cola, configuração, monitoramento) / Categorias de dívida técnica (apenas resumo legível) / Consumidores não declarados, laços de realimentação (só resumo)
+- <https://papers.nips.cc/paper_files/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html>
+  - Tópicos: 07, 29
+  - Embasa: Dívida técnica em ML: entrelaçamento e configuração (apenas resumo) / Laços de realimentação ocultos e dívida técnica (só resumo)
+- <https://proceedings.mlr.press/v81/buolamwini18a.html>
+  - Tópicos: 30
+  - Embasa: Disparidade interseccional de erro e viés de composição de bases
+- <https://research.google/pubs/hidden-technical-debt-in-machine-learning-systems/>
+  - Tópicos: 01
+  - Embasa: Identificação bibliográfica do paper (página sem corpo do texto)
+- <https://research.google/pubs/the-ml-test-score-a-rubric-for-ml-production-readiness-and-technical-debt-reduction/>
+  - Tópicos: 08, 26, 28, 31
+  - Embasa: ML Test Score: rubrica de 28 testes (só resumo) / Rubrica de 28 testes (resumo) / Rubrica de 28 testes (só abstract) / ML Test Score, 28 testes (só resumo)
+- <https://research.google/pubs/the-tail-at-scale/>
+  - Tópicos: 22
+  - Embasa: Resumo da ideia central da latência de cauda
+- <https://www.barroso.org/publications/TheTailAtScale.pdf>
+  - Tópicos: 22
+  - Embasa: Latência de cauda, fan-out, hedged e tied requests
+- <https://www.edpb.europa.eu/system/files/2024-12/edpb_opinion_202428_ai-models_en.pdf>
+  - Tópicos: 25
+  - Embasa: Parecer 28/2024 do EDPB: anonimato de modelos, testes contra ataques
+- <https://www.microsoft.com/en-us/research/publication/guidelines-for-human-ai-interaction/>
+  - Tópicos: 17, 24
+  - Embasa: Resumo do artigo de Amershi et al. (18 diretrizes não lidas) / Resumo das 18 diretrizes de interação humano-IA
+- <https://www.slideshare.net/slideshow/psw-67316430/67316430>
+  - Tópicos: 17
+  - Embasa: Níveis de automação de Parasuraman, Sheridan e Wickens (parcial)
+
+## Blogs (51)
+
+- <https://anthropic.com/engineering/claude-code-auto-mode>
+  - Tópicos: 17
+  - Embasa: Aceite de pedidos, espectro de modos, classificador, escalada
+- <https://applied-llms.org/>
+  - Tópicos: 01, 02, 04, 07, 08, 10, 20, 21, 22, 24, 31
+  - Embasa: Começar simples, construir vs comprar, modelo não é o produto, fixar versões, humano no circuito / Variação de saída, planos determinísticos, cache, guardrails, taxa-base de alucinação, fixação de versão / Saída estruturada, asserções, skew de formato, guardrails genéricos / Pin de versão, pipeline sombra, prompts não portáveis, regressão em migração, evals / Asserções a partir de amostras reais, anotação binária, lei de Goodhart, retenção / Feedback explícito/implícito, revisão diária, pipeline em sombra, flywheel / Fixar versões, prompts não migram, sombra, cache, latência de cauda / Cache, modelos menores, ajuste fino, custo versus contexto e saída / Latência e tamanho da saída, modelos menores, cache / Sugerir, validar e coletar; humano no circuito; taxa-base de inconsistência factual / Ordem de complexidade, antipadrões, demo vs produto
+- <https://blog.dottxt.ai/say-what-you-mean.html>
+  - Tópicos: 04
+  - Embasa: Réplica metodológica e recomendações de prompt
+- <https://cognition.com/blog/dont-build-multi-agents>
+  - Tópicos: 16
+  - Embasa: Posição minoritária: agente único linear
+- <https://dylancastillo.co/posts/say-what-you-mean-sometimes.html>
+  - Tópicos: 04
+  - Embasa: Replicação independente, efeito dependente de modelo e tarefa
+- <https://embracethered.com/blog/posts/2023/bing-chat-data-exfiltration-poc-and-fix/>
+  - Tópicos: 18
+  - Embasa: Exfiltração por imagem markdown
+- <https://eugeneyan.com/writing/llm-evaluators/>
+  - Tópicos: 09
+  - Embasa: Vieses, kappa, par a par versus direto, painel de juízes, custo
+- <https://eugeneyan.com/writing/llm-patterns/>
+  - Tópicos: 01, 03, 04, 06, 08, 12, 19, 21, 24
+  - Embasa: Padrões de sistemas com modelos de linguagem e ciclo de dados / Decomposição, evals, cache, guardrails, UX defensiva / Categorias de guardrails e regeneração após falha / Evals primeiro, RAG vs ajuste fino, cache semântico / Métricas por tipo de tarefa e limites das métricas de sobreposição / Híbrida, metadados, cache semântico, guardrails, avaliação, RAG vs ajuste fino / Tipos de guardrail e verificação de factualidade / Riscos do cache semântico, chaves estruturadas, pré-computação / UX defensiva: expectativas, dispensa eficiente, atribuição e familiaridade
+- <https://eugeneyan.com/writing/system-design-for-discovery/>
+  - Tópicos: 11
+  - Embasa: Arquitetura offline/online e dois estágios
+- <https://hamel.dev/blog/posts/evals/>
+  - Tópicos: 06, 07, 08, 10, 23, 31
+  - Embasa: Evals por tarefa, quando ajustar fino, dados a partir de traços / Métricas junto às versões de prompts, evals a cada mudança / Níveis de avaliação, asserções, dados sintéticos, manutenção / Traços, leitura de dados reais, calibração do avaliador / Reduzir atrito para olhar dados, rótulos binários, traces / Ausência de evals como causa-raiz, três níveis
+- <https://hamel.dev/blog/posts/field-guide/>
+  - Tópicos: 08
+  - Embasa: Análise de erros, rótulo binário, geração de entradas
+- <https://hamel.dev/blog/posts/llm-judge/>
+  - Tópicos: 09
+  - Embasa: Juiz binário, especialista, dev/teste, TPR/TNR, tamanhos de amostra
+- <https://huggingface.co/blog/embedding-quantization>
+  - Tópicos: 11
+  - Embasa: Quantização int8/binária e reordenação
+- <https://huggingface.co/blog/mteb>
+  - Tópicos: 11
+  - Embasa: MTEB e escolha de modelo
+- <https://huyenchip.com/2022/01/02/real-time-machine-learning-challenges-and-solutions.html>
+  - Tópicos: 10, 27, 29
+  - Embasa: A/B, bandits, ciclos de feedback / Lote x online x fluxo, atributos por frescor, skew, feature store / Treino com e sem estado, frequência, avaliação em produção
+- <https://huyenchip.com/2022/02/07/data-distribution-shifts-and-monitoring.html>
+  - Tópicos: 28, 29
+  - Embasa: Tipos de shift, causas internas, rótulos atrasados, alertas / Janela de dados, retreino vs ajuste, frequência
+- <https://huyenchip.com/2023/05/02/rlhf.html>
+  - Tópicos: 02
+  - Embasa: Causas de alucinação e limites do prompt "diga que não sabe"
+- <https://huyenchip.com/2024/07/25/genai-platform.html>
+  - Tópicos: 03, 06, 08, 09, 12, 19, 20, 21, 23
+  - Embasa: Gateway de modelos, fallback, cache, guardrails vs streaming, métricas / Gateway de modelos, roteamento, API vs self-hosting / Métricas de falha, custo, latência, fatiamento, inspeção diária / Juízes em guardrails, amostragem, mudança de critério / Lexical como base, híbrida, reescrita de consulta, contexto / Guardrails de entrada e saída, retry, escalonamento, streaming / Gateway, roteador, fallback, retentativas, streaming / Roteador, gateway, cache exato e semântico, limites de uso / Métricas de sistema e de modelo, logs, traces por etapa, amostragem
+- <https://huyenchip.com/2025/01/07/agents.html>
+  - Tópicos: 13, 14, 15, 16, 17
+  - Embasa: Inventário de ferramentas, modos de falha, paralelismo / Planejamento, erro composto, falhas e avaliação / Seção Agents de AI Engineering adaptada pela autora / Ferramentas, planejamento, reflexão, modos de falha / Erro composto, ações de escrita, aprovação humana
+- <https://huyenchip.com/2025/01/16/ai-engineering-pitfalls.html>
+  - Tópicos: 05, 08, 31
+  - Embasa: Prompts antes de ajuste fino, revisão manual, juízes de IA / Validação de juízes, revisão humana por amostra / Pitfalls de AI engineering
+- <https://laszlo.substack.com/p/article-review-the-ml-test-score>
+  - Tópicos: 26
+  - Embasa: Lista dos 28 testes por grupo
+- <https://lilianweng.github.io/posts/2023-03-15-prompt-engineering/>
+  - Tópicos: 05
+  - Embasa: Vieses de few-shot, seleção e ordem de exemplos, prompt automático
+- <https://lilianweng.github.io/posts/2023-06-23-agent/>
+  - Tópicos: 13, 14, 15
+  - Embasa: MRKL, TALM, API-Bank, desafios de contexto / Componentes, reflexão, limites de agentes / Tipos de memória, ANN, pontuação de recuperação, reflexão
+- <https://martinfowler.com/articles/cd4ml.html>
+  - Tópicos: 07, 26, 29
+  - Embasa: Código, modelo e dados como eixos de mudança; artefatos reproduzíveis / CD4ML, versionamento, padrões de implantação, testes pré-promoção / Validação automatizada, sombra/A-B, reversão, viés de realimentação
+- <https://qdrant.tech/articles/vector-search-filtering/>
+  - Tópicos: 11
+  - Embasa: Estratégias de filtragem
+- <https://simonwillison.net/2023/Apr/14/worst-that-can-happen/>
+  - Tópicos: 25
+  - Embasa: Exfiltração via plugins e renderização de markdown
+- <https://simonwillison.net/2023/Apr/25/dual-llm-pattern/>
+  - Tópicos: 18
+  - Embasa: Padrão de dois modelos e controlador
+- <https://simonwillison.net/2023/Dec/14/ai-trust-crisis/>
+  - Tópicos: 25
+  - Embasa: Declarações de não treinar com dados do cliente são difíceis de verificar
+- <https://simonwillison.net/2023/May/2/prompt-injection-explained/>
+  - Tópicos: 18
+  - Embasa: Por que não há correção análoga à injeção em consultas
+- <https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/>
+  - Tópicos: 17, 18, 25
+  - Embasa: Trifeta letal de dado privado, conteúdo não confiável e saída externa / Trifeta letal, canais de exfiltração, falha de filtros 95% / Combinação dado privado, conteúdo não confiável e comunicação externa
+- <https://simonwillison.net/tags/llms/>
+  - Tópicos: 03
+  - Embasa: Custo por tokens de raciocínio, endpoints compatíveis
+- <https://stackoverflow.blog/2026/10/07/part-4-safety-and-governance-for-llm-systems-guardrails-pii-audit-and-memory/>
+  - Tópicos: 19
+  - Embasa: Camadas, falhar fechado, parar no primeiro bloqueio
+- <https://tianpan.co/blog/2026-04-12-human-feedback-latency-the-30-day-gap-killing-your-ai-improvement-loop>
+  - Tópicos: 10
+  - Embasa: Latência do feedback explícito, sinais implícitos, sombra depois canário
+- <https://truefoundry.com/blog/llm-failover-load-balancing-provider-outages>
+  - Tópicos: 20
+  - Embasa: Classificação de falhas, ordem do fallback, hedging, equivalência
+- <https://vllm.ai/blog/struct-decode-intro>
+  - Tópicos: 04
+  - Embasa: Máscara de tokens, custos e limites de suporte
+- <https://workos.com/blog/approval-fatigue-agent-governance.md>
+  - Tópicos: 17
+  - Embasa: Fadiga de aprovação, portões por consequência, métricas
+- <https://www.anthropic.com/engineering/building-effective-agents>
+  - Tópicos: 13, 14, 16, 17, 31
+  - Embasa: Interface agente-computador, poka-yoke / Fluxos vs agentes, 5 padrões, parada, guardrails / Workflows vs agentes, paralelização, avaliador-otimizador / Checkpoints humanos, condições de parada, sandbox / Workflows vs agentes, ordem de complexidade, antipadrões
+- <https://www.anthropic.com/engineering/claude-code-sandboxing>
+  - Tópicos: 17
+  - Embasa: Isolamento de arquivos e rede, menos pedidos de permissão
+- <https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents>
+  - Tópicos: 05, 15
+  - Embasa: Engenharia de contexto, compactação, notas, subagentes, recuperação sob demanda / Context rot, compactação, notas, subagentes, recuperação justo-a-tempo
+- <https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents>
+  - Tópicos: 15
+  - Embasa: Retomada entre sessões: progresso, lista de requisitos, git
+- <https://www.anthropic.com/engineering/multi-agent-research-system>
+  - Tópicos: 16
+  - Embasa: Orquestrador-trabalhadores, briefing de delegação, custo 4x/15x, checkpoints
+- <https://www.anthropic.com/engineering/writing-tools-for-agents>
+  - Tópicos: 13
+  - Embasa: Consolidação, nomes, descrições, formato de resposta, limites de tokens, erros
+- <https://www.anthropic.com/news/contextual-retrieval>
+  - Tópicos: 12
+  - Embasa: Contextualização de trechos, híbrida, reordenação
+- <https://www.anyscale.com/blog/continuous-batching-llm-inference>
+  - Tópicos: 22
+  - Embasa: Agrupamento contínuo, prefill/decode, trade-off sob carga
+- <https://www.digitalocean.com/blog/llm-inference-benchmarking>
+  - Tópicos: 22
+  - Embasa: TTFT/TPOT/ITL, varredura de concorrência
+- <https://www.evidentlyai.com/blog/retrain-or-not-retrain>
+  - Tópicos: 29
+  - Embasa: Frequência por decaimento, atraso de rótulos, custo, janela
+- <https://www.evidentlyai.com/ml-in-production/data-drift>
+  - Tópicos: 28
+  - Embasa: Data vs concept drift, testes vs distâncias, triagem
+- <https://www.evidentlyai.com/ml-in-production/model-monitoring>
+  - Tópicos: 28
+  - Embasa: Camadas, proxies, segmentos, alertas
+- <https://www.honeycomb.io/blog/observability-vs-monitoring-for-ai-systems>
+  - Tópicos: 23
+  - Embasa: Falhas imprevistas, registro rico por requisição, reprodução
+- <https://www.pinecone.io/learn/series/faiss/product-quantization/>
+  - Tópicos: 11
+  - Embasa: Product quantization e IVF
+- <https://www.uber.com/blog/michelangelo-machine-learning-platform/>
+  - Tópicos: 27
+  - Embasa: Serving em lote/online, feature store, empacotamento, rollout
+
+## Sites e guias (69)
+
+- <https://a2a-protocol.org/latest/topics/what-is-a2a/>
+  - Tópicos: 16
+  - Embasa: Protocolo aberto entre agentes: cartão, tarefas, artefatos, autenticação
+- <https://ann-benchmarks.com/>
+  - Tópicos: 11
+  - Embasa: Revocação vs QPS
+- <https://artificialintelligenceact.eu/annex/3/>
+  - Tópicos: 30
+  - Embasa: Áreas de alto risco do anexo III
+- <https://artificialintelligenceact.eu/article/14/>
+  - Tópicos: 30
+  - Embasa: Supervisão humana e viés de automação
+- <https://artificialintelligenceact.eu/article/50/>
+  - Tópicos: 30
+  - Embasa: Obrigações de transparência
+- <https://artificialintelligenceact.eu/article/6/>
+  - Tópicos: 30
+  - Embasa: Classificação de alto risco e exceções
+- <https://artificialintelligenceact.eu/article/86/>
+  - Tópicos: 30
+  - Embasa: Direito a explicação de decisão individual
+- <https://csrc.nist.gov/pubs/ai/100/2/e2025/final>
+  - Tópicos: 18
+  - Embasa: Taxonomia adversarial do NIST (sem detalhe de prompt injection)
+- <https://developer.apple.com/design/human-interface-guidelines/generative-ai.md>
+  - Tópicos: 24
+  - Embasa: Transparência, refazer e desfazer, espera, recusa
+- <https://developer.apple.com/design/human-interface-guidelines/machine-learning.md>
+  - Tópicos: 24
+  - Embasa: Erros, correções, confiança, atribuição, limitações, feedback
+- <https://developer.atlassian.com/platform/forge/runtime-reference/forge-llms-api-errors/>
+  - Tópicos: 20
+  - Embasa: Fluxo incompleto e continuação
+- <https://developers.google.com/machine-learning/guides/rules-of-ml>
+  - Tópicos: 01, 29, 31
+  - Embasa: Lançar sem ML, heurísticas como entrada, teste de infraestrutura, skew treino-serving, monitoramento / Frescor, treinar como serve, retenção sem filtro, viés de posição, divisão temporal / Lançar sem ML, métricas primeiro, simplicidade
+- <https://developers.openai.com/api/docs/deprecations>
+  - Tópicos: 07
+  - Embasa: Estados do ciclo de vida, prazos de depreciação, snapshots, migração
+- <https://developers.openai.com/api/docs/guides/function-calling>
+  - Tópicos: 13
+  - Embasa: Modo estrito, chamadas paralelas, resultados por id
+- <https://developers.openai.com/api/docs/guides/latency-optimization>
+  - Tópicos: 22
+  - Embasa: Princípios de otimização de latência para consumidores
+- <https://developers.openai.com/api/docs/guides/rate-limits>
+  - Tópicos: 03
+  - Embasa: Limites de taxa, backoff, lote
+- <https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning>
+  - Tópicos: 07, 26, 27, 29
+  - Embasa: Registro de modelos, metadados, ponteiro para modelo anterior, linhagem / Níveis de maturidade, validação, metadados, gatilhos, testes CI/CD / Níveis MLOps, skew, verificações pré-deploy, canário/A-B / Gatilhos, etapas do pipeline, validação, rollout e reversão
+- <https://docs.langchain.com/oss/python/langgraph/persistence>
+  - Tópicos: 15
+  - Embasa: Checkpoints por thread vs armazenamento entre threads
+- <https://docs.litellm.ai/docs/routing>
+  - Tópicos: 20
+  - Embasa: Fallbacks por ordem, resfriamento, retentativas, concorrência
+- <https://docs.nvidia.com/nim/benchmarking/llm/latest/metrics.html>
+  - Tópicos: 22
+  - Embasa: Definições e fórmulas das métricas de inferência
+- <https://docs.together.ai/learn/structured-outputs>
+  - Tópicos: 04
+  - Embasa: Probabilidade zero para tokens inválidos, saída de escape
+- <https://en.wikipedia.org/wiki/Inter-rater_reliability>
+  - Tópicos: 09
+  - Embasa: Medidas de concordância entre avaliadores e limitações
+- <https://genai.owasp.org/llm-top-10/>
+  - Tópicos: 19, 31
+  - Embasa: Riscos OWASP LLM 2025 mitigados por guardrails (só títulos) / OWASP Top 10 LLM 2025
+- <https://genai.owasp.org/llmrisk/llm01-prompt-injection/>
+  - Tópicos: 18
+  - Embasa: Tipos, impactos e mitigações de prompt injection
+- <https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/>
+  - Tópicos: 25
+  - Embasa: OWASP LLM02:2025: vazamento, sanitização, controle de acesso
+- <https://genai.owasp.org/llmrisk/llm062025-excessive-agency/>
+  - Tópicos: 17
+  - Embasa: Causas-raiz e mitigações de agência excessiva
+- <https://github.com/facebookresearch/faiss/wiki/Guidelines-to-choose-an-index>
+  - Tópicos: 11
+  - Embasa: Escolha de índice por escala e memória
+- <https://github.com/open-telemetry/semantic-conventions-genai>
+  - Tópicos: 23
+  - Embasa: Convenções semânticas de IA generativa (em desenvolvimento)
+- <https://github.com/pgvector/pgvector>
+  - Tópicos: 11
+  - Embasa: Parâmetros, pós-filtro, quantização, limites de dimensão
+- <https://hai.stanford.edu/ai-index/2025-ai-index-report>
+  - Tópicos: 06
+  - Embasa: Queda de custo de inferência e distância entre modelos abertos e fechados
+- <https://huggingface.co/docs/transformers/main/en/llm_optims>
+  - Tópicos: 22
+  - Embasa: Cache de chaves e valores, decodificação especulativa, quantização
+- <https://json-schema.org/understanding-json-schema/>
+  - Tópicos: 04
+  - Embasa: Tipos, enumerações, composição, anotações
+- <https://json-schema.org/understanding-json-schema/reference/conditionals>
+  - Tópicos: 04
+  - Embasa: Validação condicional e dependências
+- <https://json-schema.org/understanding-json-schema/reference/object>
+  - Tópicos: 04
+  - Embasa: required, propriedades extras, limites do esquema
+- <https://madewithml.com/courses/mlops/monitoring/>
+  - Tópicos: 29
+  - Embasa: Janelas deslizantes, rótulos atrasados, drift como sinal antecipado
+- <https://ml-ops.org/content/mlops-principles>
+  - Tópicos: 26, 28
+  - Embasa: Versionamento, testes, reprodutibilidade, monitoramento / Checagem de esquema, idade do modelo, gatilhos de retreino
+- <https://modelcontextprotocol.io/specification/2025-06-18/server/tools>
+  - Tópicos: 13
+  - Embasa: Protocolo de ferramentas, canais de erro, esquema de saída, segurança
+- <https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf>
+  - Tópicos: 30
+  - Embasa: Funções Govern/Map/Measure/Manage, trocas, tolerância a risco
+- <https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf>
+  - Tópicos: 19, 25
+  - Embasa: NIST AI 600-1, ações MG-2.2, comparação de saída e monitoramento / Riscos de privacidade e propriedade intelectual, memorização, avaliação de fornecedores
+- <https://oecd.ai/en/ai-principles>
+  - Tópicos: 30
+  - Embasa: Princípios da OCDE para IA
+- <https://openfga.dev/docs/modeling/agents/rag-authorization>
+  - Tópicos: 12
+  - Embasa: Pré-filtro vs pós-filtro de permissões em RAG
+- <https://opentelemetry.io/docs/specs/semconv/gen-ai/>
+  - Tópicos: 23
+  - Embasa: Página antiga que redireciona para convenções de IA generativa
+- <https://pair.withgoogle.com/chapter/errors-failing/>
+  - Tópicos: 24
+  - Embasa: Tipos de erro, falha graciosa e recuperação
+- <https://pair.withgoogle.com/chapter/explainability-trust/>
+  - Tópicos: 24, 30
+  - Embasa: Calibração de confiança e formatos de exibição de confiança / Quando e como explicar, tipos de explicação
+- <https://pair.withgoogle.com/chapter/feedback-controls/>
+  - Tópicos: 24
+  - Embasa: Feedback implícito e explícito, controle versus automação
+- <https://pair.withgoogle.com/chapter/mental-models/>
+  - Tópicos: 24
+  - Embasa: Expectativas, onboarding em etapas, antropomorfismo
+- <https://pair.withgoogle.com/chapter/user-needs/>
+  - Tópicos: 24
+  - Embasa: Quando usar IA e automação versus aumento
+- <https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools>
+  - Tópicos: 13
+  - Embasa: Descrições, exemplos de entrada, escolha de ferramenta
+- <https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool>
+  - Tópicos: 15
+  - Embasa: Memória em arquivos, proteção de caminho, padrão multissessão
+- <https://platform.claude.com/docs/en/api/rate-limits>
+  - Tópicos: 20
+  - Embasa: Cotas, balde de fichas, limite de crescimento, teto de gasto
+- <https://platform.claude.com/docs/en/build-with-claude/batch-processing>
+  - Tópicos: 21
+  - Embasa: Lote assíncrono com desconto (só o início lido)
+- <https://platform.claude.com/docs/en/build-with-claude/context-windows>
+  - Tópicos: 03
+  - Embasa: Janela de contexto, estouro, compactação, contagem de tokens
+- <https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons>
+  - Tópicos: 03
+  - Embasa: Motivos de término e tratamento de recusa/truncamento
+- <https://platform.claude.com/docs/en/build-with-claude/prompt-caching>
+  - Tópicos: 21
+  - Embasa: Reaproveitamento de prefixo, invalidação, multiplicadores, TTL
+- <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices>
+  - Tópicos: 05
+  - Embasa: Motivo nas instruções, exemplos, delimitadores, dados longos no topo, encadeamento
+- <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview>
+  - Tópicos: 05
+  - Embasa: Critérios de sucesso e avaliação antes de otimizar
+- <https://platform.claude.com/docs/en/build-with-claude/streaming>
+  - Tópicos: 03
+  - Embasa: Eventos de fluxo, erros no meio do fluxo, saídas longas
+- <https://qdrant.tech/documentation/tutorials-operations/embedding-model-migration/>
+  - Tópicos: 11
+  - Embasa: Migração de modelo azul-verde
+- <https://raw.githubusercontent.com/open-telemetry/semantic-conventions-genai/main/docs/gen-ai/client-inference.md>
+  - Tópicos: 23
+  - Embasa: Atributos do span de inferência, conteúdo opt-in, tokens e cache
+- <https://raw.githubusercontent.com/open-telemetry/semantic-conventions-genai/main/docs/gen-ai/client-invoke-agent.md>
+  - Tópicos: 23
+  - Embasa: Span de invocação de agente, aviso contra contagem dupla de tokens
+- <https://raw.githubusercontent.com/open-telemetry/semantic-conventions-genai/main/docs/gen-ai/execute-tool.md>
+  - Tópicos: 23
+  - Embasa: Span de execução de ferramenta, argumentos e resultado sensíveis
+- <https://raw.githubusercontent.com/open-telemetry/semantic-conventions-genai/main/docs/gen-ai/gen-ai-metrics.md>
+  - Tópicos: 23
+  - Embasa: Métricas de duração, TTFT e tempo por token
+- <https://www.microsoft.com/en-us/haxtoolkit/library/>
+  - Tópicos: 24
+  - Embasa: Lista das 18 diretrizes com títulos
+- <https://www.nist.gov/itl/ai-risk-management-framework>
+  - Tópicos: 25, 30
+  - Embasa: Moldura de gestão de risco de IA e perfil para IA generativa / Página oficial do NIST AI RMF
+- <https://www.pinecone.io/learn/rag-access-control/>
+  - Tópicos: 12
+  - Embasa: Controle de acesso em RAG, filtro por ids, vazamento
+- <https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm>
+  - Tópicos: 30
+  - Embasa: LGPD art. 20, revisão de decisões automatizadas
+- <https://www.promptingguide.ai/introduction/tips>
+  - Tópicos: 05
+  - Embasa: Dicas de projeto de prompts
+- <https://www.promptingguide.ai/techniques/prompt_chaining>
+  - Tópicos: 05
+  - Embasa: Encadeamento de prompts
+- <https://www.tensorflow.org/tfx/serving/architecture>
+  - Tópicos: 27
+  - Embasa: Servíveis, versões simultâneas, políticas de versão, batcher

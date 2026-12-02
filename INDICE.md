@@ -51,7 +51,7 @@ Legenda de status: ✅ pronto · ⏳ pendente
 | 21 | [sociotecnico](assuntos/sociotecnico/INDICE.md) | definir times, ownership, experiência do desenvolvedor | ✅ |
 | 22 | [multi-tenancy](assuntos/multi-tenancy/INDICE.md) | atender múltiplos clientes na mesma instalação | ✅ |
 | 23 | [componentes-comuns-de-produto](assuntos/componentes-comuns-de-produto/INDICE.md) | precisar de busca, arquivos, notificações, import/export, relatórios | ✅ |
-| 24 | ia-como-componente | usar LLM ou ML dentro do sistema | ⏳ |
+| 24 | [ia-como-componente](assuntos/ia-como-componente/INDICE.md) | usar LLM ou ML dentro do sistema | ✅ |
 | 25 | integracao-e-legado | integrar com sistemas legados ou terceiros | ⏳ |
 | 26 | infraestrutura-e-runtime | definir ambientes, configuração, rede, IaC | ⏳ |
 | 27 | produto-ux-e-processo | ligar descoberta de produto e processo às decisões técnicas | ⏳ |

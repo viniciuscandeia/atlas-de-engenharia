@@ -1,0 +1,1588 @@
+{
+ "topicos": [
+  {
+   "ordem": 1,
+   "slug": "fundamentos-de-ia-como-componente",
+   "titulo": "Fundamentos de IA como componente de sistema",
+   "escopo": "O que muda quando um componente do sistema é um modelo estatístico em vez de código determinístico: comportamento aprendido e não especificado, contrato probabilístico, dependência de dados e de fornecedor. Critérios para decidir quando usar IA, quando usar regras ou heurísticas e quando combinar os dois. Panorama dos tipos de componente (modelo preditivo clássico, modelo de linguagem, modelo de embeddings) e de onde cada um se encaixa numa arquitetura. Dívida técnica específica de sistemas com IA e mapa do restante do assunto.",
+   "perguntas_chave": [
+    "Quando um problema justifica um modelo em vez de regras determinísticas?",
+    "Que propriedades de um componente de IA quebram premissas usuais de engenharia de software?",
+    "Quais formas de dívida técnica são próprias de sistemas com aprendizado de máquina?",
+    "Como isolar o componente de IA atrás de uma fronteira para poder trocá-lo ou desligá-lo?",
+    "Que perguntas fazer antes de colocar um modelo no caminho crítico de um produto?"
+   ],
+   "nao_cobre": [
+    "detalhes de cada técnica (tópicos seguintes)",
+    "teoria e algoritmos de treinamento de modelos",
+    "atributos de qualidade e análise de trade-offs em geral (planejamento-e-requisitos)",
+    "estilos de arquitetura (arquitetura-e-estilos)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Chip Huyen — Designing Machine Learning Systems",
+     "Chip Huyen — AI Engineering",
+     "Andriy Burkov — Machine Learning Engineering",
+     "Emmanuel Ameisen — Building Machine Learning Powered Applications"
+    ],
+    "artigos": [
+     "Sculley et al. — Hidden Technical Debt in Machine Learning Systems",
+     "Amershi et al. — Software Engineering for Machine Learning: A Case Study",
+     "Martin Zinkevich — Rules of Machine Learning: Best Practices for ML Engineering"
+    ],
+    "blogs": [
+     "Eugene Yan — Patterns for Building LLM-based Systems & Products",
+     "Yan, Bischof, Frye, Husain, Liu, Shankar — What We Learned from a Year of Building with LLMs"
+    ],
+    "sites": [
+     "Google — Rules of Machine Learning (developers.google.com/machine-learning/guides/rules-of-ml)",
+     "ml-ops.org"
+    ]
+   },
+   "termos_busca": [
+    "AI as a system component",
+    "when to use machine learning vs rules",
+    "hidden technical debt machine learning",
+    "AI engineering fundamentals",
+    "quando usar IA ou regras determinísticas",
+    "dívida técnica em sistemas de aprendizado de máquina",
+    "IA como componente de software"
+   ]
+  },
+  {
+   "ordem": 2,
+   "slug": "nao-determinismo-e-modos-de-falha-de-modelos",
+   "titulo": "Não determinismo e modos de falha de modelos",
+   "escopo": "Origens da variabilidade de saída (amostragem, mudanças silenciosas do modelo, sensibilidade a pequenas variações de entrada) e o que é e o que não é controlável. Modos de falha característicos: alucinação, erro plausível, excesso de confiança, recusa indevida, perda de instruções em contextos longos, inconsistência entre chamadas. Técnicas de projeto para conviver com isso: reprodutibilidade parcial, tolerância a variação, verificação posterior, votação e autoconsistência, idempotência de efeitos quando a geração é repetida.",
+   "perguntas_chave": [
+    "De onde vem o não determinismo e quanto dele pode ser reduzido?",
+    "Como projetar o restante do sistema para tolerar respostas diferentes à mesma entrada?",
+    "Quais modos de falha são silenciosos e como torná-los detectáveis?",
+    "Como estimar ou sinalizar a incerteza de uma resposta?",
+    "O que muda em testes, cache e retentativas quando a saída não é reprodutível?"
+   ],
+   "nao_cobre": [
+    "metodologia de avaliação (avaliacao-de-sistemas-de-ia)",
+    "idempotência como conceito geral (resiliencia-e-tolerancia-a-falhas)",
+    "testes flaky em geral (testes-e-qualidade)",
+    "validação de formato da saída (saidas-estruturadas-e-validacao-de-respostas)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Chip Huyen — AI Engineering"
+    ],
+    "artigos": [
+     "Chen, Zaharia, Zou — How Is ChatGPT's Behavior Changing over Time?",
+     "Liu et al. — Lost in the Middle: How Language Models Use Long Contexts",
+     "Wang et al. — Self-Consistency Improves Chain of Thought Reasoning in Language Models",
+     "Guo et al. — On Calibration of Modern Neural Networks"
+    ],
+    "blogs": [
+     "Yan, Bischof, Frye, Husain, Liu, Shankar — What We Learned from a Year of Building with LLMs",
+     "Simon Willison's Weblog"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "LLM non-determinism",
+    "hallucination failure modes",
+    "model calibration uncertainty",
+    "self-consistency LLM",
+    "reproducibility language model outputs",
+    "não determinismo em modelos de linguagem",
+    "alucinação em LLM modos de falha",
+    "calibração e incerteza de modelos"
+   ]
+  },
+  {
+   "ordem": 3,
+   "slug": "integracao-com-modelos-de-linguagem",
+   "titulo": "Integração com modelos de linguagem como dependência",
+   "escopo": "O contrato de chamada a um modelo de linguagem visto como dependência externa: mensagens e papéis, tokens e janela de contexto, limites de saída, parâmetros de amostragem, respostas em fluxo, motivos de término, limites de taxa do provedor. Camada de abstração e adaptador para isolar o provedor, gestão do histórico de conversa e do orçamento de contexto, chamadas síncronas, em fluxo e em lote, e tratamento de respostas truncadas ou recusadas.",
+   "perguntas_chave": [
+    "Que elementos do contrato de chamada o arquiteto precisa modelar explicitamente?",
+    "Como isolar o provedor de modelo para permitir troca sem reescrever o domínio?",
+    "Como administrar a janela de contexto e o histórico em conversas longas?",
+    "Quando usar resposta em fluxo, chamada síncrona ou processamento em lote?",
+    "Como tratar truncamento, recusa e término inesperado da geração?"
+   ],
+   "nao_cobre": [
+    "redação de prompts (engenharia-de-prompts-e-de-contexto)",
+    "saída estruturada (saidas-estruturadas-e-validacao-de-respostas)",
+    "mecânica genérica de timeouts, retentativas e circuit breaker (resiliencia-e-tolerancia-a-falhas)",
+    "contrato e cabeçalhos de rate limiting de APIs próprias (apis-e-contratos)",
+    "camada anticorrupção e APIs de terceiros em geral (integracao-e-legado)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Chip Huyen — AI Engineering",
+     "Jay Alammar, Maarten Grootendorst — Hands-On Large Language Models"
+    ],
+    "artigos": [
+     "Vaswani et al. — Attention Is All You Need"
+    ],
+    "blogs": [
+     "Eugene Yan — Patterns for Building LLM-based Systems & Products",
+     "Simon Willison's Weblog"
+    ],
+    "sites": [
+     "Documentação pública de APIs de provedores de modelos de linguagem (guias de mensagens, tokens e streaming)"
+    ]
+   },
+   "termos_busca": [
+    "LLM API integration patterns",
+    "context window management",
+    "token counting streaming responses",
+    "LLM provider abstraction layer",
+    "conversation history truncation summarization",
+    "integração com modelos de linguagem",
+    "janela de contexto e tokens",
+    "abstração de provedor de LLM"
+   ]
+  },
+  {
+   "ordem": 4,
+   "slug": "saidas-estruturadas-e-validacao-de-respostas",
+   "titulo": "Saídas estruturadas e validação de respostas",
+   "escopo": "Como obter de um modelo generativo uma saída que código consegue consumir: esquemas de saída, geração restrita por gramática ou esquema, análise tolerante, validação de forma e de semântica, ciclo de reparo e nova tentativa com o erro realimentado. Trade-offs entre restringir a geração e a qualidade do conteúdo, tratamento de campos ausentes e valores inventados, e uso de modelos para extração e classificação com contrato explícito.",
+   "perguntas_chave": [
+    "Quais técnicas garantem conformidade de formato e quais apenas a tornam provável?",
+    "Como validar a semântica além do formato da saída?",
+    "Quando reparar, repetir ou falhar diante de uma saída inválida?",
+    "Que efeito a restrição de formato tem sobre a qualidade da resposta?",
+    "Como desenhar esquemas de saída que reduzem erro do modelo?"
+   ],
+   "nao_cobre": [
+    "validação de entrada em geral e taxonomia de erros (erros-e-validacao)",
+    "definição de ferramentas para agentes (uso-de-ferramentas-por-modelos)",
+    "filtros de segurança de conteúdo (guardrails-de-entrada-e-saida)",
+    "evolução de schema de APIs (apis-e-contratos)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Chip Huyen — AI Engineering"
+    ],
+    "artigos": [
+     "Willard, Louf — Efficient Guided Generation for Large Language Models"
+    ],
+    "blogs": [
+     "Yan, Bischof, Frye, Husain, Liu, Shankar — What We Learned from a Year of Building with LLMs",
+     "Eugene Yan — Patterns for Building LLM-based Systems & Products"
+    ],
+    "sites": [
+     "JSON Schema (json-schema.org)"
+    ]
+   },
+   "termos_busca": [
+    "structured output LLM",
+    "constrained decoding grammar",
+    "JSON schema guided generation",
+    "LLM output validation retry repair",
+    "saída estruturada de modelo de linguagem",
+    "geração restrita por esquema",
+    "validação de resposta de LLM"
+   ]
+  },
+  {
+   "ordem": 5,
+   "slug": "engenharia-de-prompts-e-de-contexto",
+   "titulo": "Engenharia de prompts e de contexto",
+   "escopo": "Projeto de instruções e do contexto fornecido ao modelo como artefato de engenharia: estrutura de instruções de sistema, exemplos, decomposição de tarefas em cadeias de chamadas, raciocínio explícito antes da resposta, separação entre instruções e dados, seleção e ordenação do que entra no contexto, compactação e sumarização. Prompts como modelos parametrizados mantidos em código, otimização sistemática guiada por avaliação e antipadrões comuns.",
+   "perguntas_chave": [
+    "Que estrutura de prompt produz comportamento estável e fácil de manter?",
+    "Quando quebrar uma tarefa em várias chamadas encadeadas em vez de um prompt único?",
+    "Como decidir o que entra no contexto e em que ordem?",
+    "Como separar instruções confiáveis de dados não confiáveis no prompt?",
+    "Como evoluir prompts de forma sistemática e não por tentativa e erro?"
+   ],
+   "nao_cobre": [
+    "versionamento e rollout de prompts (versionamento-de-prompts-e-modelos)",
+    "recuperação de conhecimento externo (geracao-aumentada-por-recuperacao)",
+    "defesa contra injeção (prompt-injection-e-seguranca-de-aplicacoes-com-modelos)",
+    "contexto e memória de agentes (memoria-e-estado-de-agentes)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Chip Huyen — AI Engineering",
+     "Jay Alammar, Maarten Grootendorst — Hands-On Large Language Models"
+    ],
+    "artigos": [
+     "Wei et al. — Chain-of-Thought Prompting Elicits Reasoning in Large Language Models",
+     "Brown et al. — Language Models are Few-Shot Learners",
+     "Khattab et al. — DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines",
+     "Liu et al. — Lost in the Middle: How Language Models Use Long Contexts"
+    ],
+    "blogs": [
+     "Lilian Weng — Prompt Engineering (Lil'Log)",
+     "Anthropic — Effective context engineering for AI agents"
+    ],
+    "sites": [
+     "Guias públicos de engenharia de prompts de provedores de modelos",
+     "Prompt Engineering Guide (promptingguide.ai)"
+    ]
+   },
+   "termos_busca": [
+    "prompt engineering best practices",
+    "context engineering",
+    "few-shot prompting chain of thought",
+    "prompt chaining decomposition",
+    "prompt templates as code",
+    "engenharia de prompts",
+    "engenharia de contexto",
+    "encadeamento de prompts"
+   ]
+  },
+  {
+   "ordem": 6,
+   "slug": "escolha-e-adaptacao-de-modelos",
+   "titulo": "Escolha e adaptação de modelos",
+   "escopo": "Como escolher o modelo e o grau de adaptação adequados a uma tarefa: critérios de seleção (qualidade na tarefa, latência, custo, janela de contexto, licença, residência de dados), escada de adaptação do mais barato ao mais caro (prompt, exemplos, recuperação, ajuste fino, destilação), modelo hospedado por terceiro versus modelo operado internamente, modelos pequenos especializados versus modelos gerais, e risco de dependência de fornecedor.",
+   "perguntas_chave": [
+    "Que critérios usar para selecionar um modelo além de rankings públicos?",
+    "Quando prompt e recuperação bastam e quando o ajuste fino se justifica?",
+    "Quais os trade-offs entre consumir um modelo por API e operá-lo internamente?",
+    "Quando um modelo pequeno especializado supera um modelo geral maior?",
+    "Como reduzir o custo de trocar de modelo ou de fornecedor no futuro?"
+   ],
+   "nao_cobre": [
+    "pipelines de dados de treino (engenharia-de-dados-e-analitica)",
+    "versionamento e migração entre versões (versionamento-de-prompts-e-modelos)",
+    "custo de infraestrutura geral (custo-e-eficiencia)",
+    "critérios gerais de escolha de dependências (decisoes-e-documentacao)",
+    "operação de serving (serving-de-modelos-em-producao)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Chip Huyen — AI Engineering",
+     "Chip Huyen — Designing Machine Learning Systems"
+    ],
+    "artigos": [
+     "Hu et al. — LoRA: Low-Rank Adaptation of Large Language Models",
+     "Hinton, Vinyals, Dean — Distilling the Knowledge in a Neural Network",
+     "Lewis et al. — Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks"
+    ],
+    "blogs": [
+     "Eugene Yan — Patterns for Building LLM-based Systems & Products",
+     "Hamel Husain — blog (hamel.dev)"
+    ],
+    "sites": [
+     "Stanford HAI — AI Index Report"
+    ]
+   },
+   "termos_busca": [
+    "model selection criteria LLM",
+    "fine-tuning vs RAG vs prompting",
+    "self-hosted vs API model trade-offs",
+    "model distillation production",
+    "build vs buy AI model",
+    "escolha de modelo de linguagem",
+    "ajuste fino ou RAG",
+    "modelo próprio ou API de terceiros"
+   ]
+  },
+  {
+   "ordem": 7,
+   "slug": "versionamento-de-prompts-e-modelos",
+   "titulo": "Versionamento de prompts e modelos",
+   "escopo": "Tratar prompt, modelo, parâmetros de geração, definições de ferramentas e índices de recuperação como uma configuração versionada única e rastreável. Fixação de versão de modelo, depreciação e aposentadoria por parte do provedor, migração entre versões com avaliação de regressão, registro de prompts e de modelos, promoção entre ambientes, liberação gradual e reversão de mudanças de comportamento, e reprodutibilidade de uma resposta passada a partir das versões registradas.",
+   "perguntas_chave": [
+    "O que precisa ser versionado em conjunto para reproduzir um comportamento?",
+    "Como se proteger de mudanças silenciosas e de depreciações do provedor de modelo?",
+    "Como migrar para uma nova versão de modelo sem regressão percebida pelo usuário?",
+    "Prompts devem viver no código, em configuração ou em um registro próprio?",
+    "Como liberar e reverter uma mudança de prompt com a mesma disciplina de um deploy?"
+   ],
+   "nao_cobre": [
+    "mecânica genérica de CI/CD, feature flags e canary (entrega-continua)",
+    "versionamento de APIs (apis-e-contratos)",
+    "metodologia de avaliação usada como portão (avaliacao-de-sistemas-de-ia)",
+    "configuração em runtime em geral (infraestrutura-e-runtime)"
+   ],
+   "cobre_obrigatorios": [
+    "versionamento de prompts e modelos"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Chip Huyen — AI Engineering",
+     "Chip Huyen — Designing Machine Learning Systems",
+     "Lakshmanan, Robinson, Munn — Machine Learning Design Patterns"
+    ],
+    "artigos": [
+     "Chen, Zaharia, Zou — How Is ChatGPT's Behavior Changing over Time?",
+     "Mitchell et al. — Model Cards for Model Reporting",
+     "Sculley et al. — Hidden Technical Debt in Machine Learning Systems"
+    ],
+    "blogs": [
+     "Yan, Bischof, Frye, Husain, Liu, Shankar — What We Learned from a Year of Building with LLMs",
+     "Hamel Husain — blog (hamel.dev)"
+    ],
+    "sites": [
+     "Google Cloud — MLOps: Continuous delivery and automation pipelines in machine learning",
+     "Páginas públicas de depreciação de modelos de provedores"
+    ]
+   },
+   "termos_busca": [
+    "prompt versioning",
+    "model version pinning deprecation",
+    "prompt registry management",
+    "model registry",
+    "LLM model migration regression",
+    "versionamento de prompts",
+    "versionamento de modelos",
+    "migração de versão de modelo de linguagem"
+   ]
+  },
+  {
+   "ordem": 8,
+   "slug": "avaliacao-de-sistemas-de-ia",
+   "titulo": "Avaliação de sistemas de IA (evals)",
+   "escopo": "Avaliação como substituto e complemento de testes para componentes não determinísticos: definição de critérios de qualidade por tarefa, construção e curadoria de conjuntos de avaliação e casos dourados, análise de erros como ponto de partida, métricas por tipo de tarefa (classificação, extração, geração, recuperação), verificações determinísticas por asserção, avaliação de regressão em integração contínua com limiares, significância com amostras pequenas e manutenção do conjunto ao longo do tempo.",
+   "perguntas_chave": [
+    "Como transformar 'a resposta está boa' em critérios mensuráveis?",
+    "Como montar e manter um conjunto de avaliação representativo?",
+    "Que métricas servem a cada tipo de tarefa e quais enganam?",
+    "Como usar avaliações como portão de regressão no pipeline de entrega?",
+    "Qual o papel da análise manual de erros antes de automatizar?"
+   ],
+   "nao_cobre": [
+    "modelo como juiz e avaliação humana em profundidade (modelo-como-juiz-e-avaliacao-humana)",
+    "avaliação online e feedback (avaliacao-online-e-feedback-em-producao)",
+    "avaliação específica de recuperação (geracao-aumentada-por-recuperacao)",
+    "estratégia geral de testes e testes de regressão convencionais (testes-e-qualidade)",
+    "avaliação de trajetórias de agentes (arquiteturas-de-agentes)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Chip Huyen — AI Engineering",
+     "Chip Huyen — Designing Machine Learning Systems"
+    ],
+    "artigos": [
+     "Ribeiro et al. — Beyond Accuracy: Behavioral Testing of NLP Models with CheckList",
+     "Breck et al. — The ML Test Score: A Rubric for ML Production Readiness and Technical Debt Reduction",
+     "Shankar et al. — Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human Preferences"
+    ],
+    "blogs": [
+     "Hamel Husain — Your AI Product Needs Evals",
+     "Eugene Yan — blog (eugeneyan.com)",
+     "Yan, Bischof, Frye, Husain, Liu, Shankar — What We Learned from a Year of Building with LLMs"
+    ],
+    "sites": [
+     "Guias públicos de avaliação de provedores de modelos"
+    ]
+   },
+   "termos_busca": [
+    "LLM evals",
+    "evaluation dataset golden set",
+    "error analysis LLM applications",
+    "eval-driven development",
+    "regression evals CI",
+    "avaliação de modelos de linguagem",
+    "conjunto de avaliação casos dourados",
+    "evals em integração contínua"
+   ]
+  },
+  {
+   "ordem": 9,
+   "slug": "modelo-como-juiz-e-avaliacao-humana",
+   "titulo": "Modelo como juiz e avaliação humana",
+   "escopo": "Avaliação de saídas abertas, para as quais não existe resposta única: uso de um modelo como avaliador, desenho de rubricas e critérios binários, comparação par a par, vieses conhecidos de juízes automáticos, calibração do juiz contra rótulos humanos, medidas de concordância, protocolos de anotação humana, amostragem para revisão e custo do processo de avaliação.",
+   "perguntas_chave": [
+    "Quando um modelo pode servir de juiz e como validar que ele concorda com humanos?",
+    "Que vieses afetam juízes automáticos e como mitigá-los?",
+    "Como escrever rubricas que produzem julgamentos consistentes?",
+    "Como organizar anotação humana com concordância mensurável?",
+    "Quanto de revisão humana é necessário manter depois de automatizar?"
+   ],
+   "nao_cobre": [
+    "conjuntos de avaliação e métricas básicas (avaliacao-de-sistemas-de-ia)",
+    "aprovação humana de ações em tempo de execução (supervisao-humana-e-controle-de-autonomia)",
+    "code review (testes-e-qualidade)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Chip Huyen — AI Engineering"
+    ],
+    "artigos": [
+     "Zheng et al. — Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+     "Shankar et al. — Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human Preferences",
+     "Liu et al. — G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment"
+    ],
+    "blogs": [
+     "Hamel Husain — Creating a LLM-as-a-Judge That Drives Business Results",
+     "Eugene Yan — Evaluating the Effectiveness of LLM-Evaluators (aka LLM-as-Judge)"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "LLM as a judge",
+    "pairwise comparison evaluation",
+    "evaluation rubric design",
+    "inter-annotator agreement",
+    "human evaluation protocol LLM",
+    "modelo como juiz",
+    "avaliação humana de respostas de IA",
+    "concordância entre anotadores"
+   ]
+  },
+  {
+   "ordem": 10,
+   "slug": "avaliacao-online-e-feedback-em-producao",
+   "titulo": "Avaliação online e feedback em produção",
+   "escopo": "Medição de qualidade com tráfego real: sinais explícitos e implícitos de feedback do usuário, amostragem de interações para revisão, execução em sombra e comparação entre variantes de prompt ou modelo, métricas substitutas ligadas a resultado de negócio, e o ciclo que leva falhas observadas em produção de volta ao conjunto de avaliação e ao aprimoramento do sistema.",
+   "perguntas_chave": [
+    "Que sinais de produção indicam qualidade quando não há gabarito?",
+    "Como comparar duas variantes de modelo ou prompt com tráfego real e com segurança?",
+    "Como transformar falhas de produção em casos de avaliação?",
+    "Como evitar otimizar uma métrica substituta que diverge do valor para o usuário?",
+    "Como capturar feedback sem atrapalhar a experiência nem violar privacidade?"
+   ],
+   "nao_cobre": [
+    "estatística e desenho de testes A/B (produto-ux-e-processo)",
+    "feature flags e canary como mecanismo (entrega-continua)",
+    "testes em produção em geral (testes-e-qualidade)",
+    "telemetria e tracing das chamadas (observabilidade-de-aplicacoes-de-ia)",
+    "eventos de analytics de produto (componentes-comuns-de-produto)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Chip Huyen — Designing Machine Learning Systems",
+     "Chip Huyen — AI Engineering",
+     "Kohavi, Tang, Xu — Trustworthy Online Controlled Experiments"
+    ],
+    "artigos": [
+     "Shankar et al. — Operationalizing Machine Learning: An Interview Study"
+    ],
+    "blogs": [
+     "Hamel Husain — Your AI Product Needs Evals",
+     "Yan, Bischof, Frye, Husain, Liu, Shankar — What We Learned from a Year of Building with LLMs"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "online evaluation LLM",
+    "implicit user feedback signals",
+    "shadow deployment model comparison",
+    "data flywheel AI product",
+    "production feedback loop evals",
+    "avaliação online de modelos",
+    "feedback de usuário em produtos de IA",
+    "execução em sombra de modelos"
+   ]
+  },
+  {
+   "ordem": 11,
+   "slug": "embeddings-e-busca-vetorial",
+   "titulo": "Embeddings e busca vetorial",
+   "escopo": "Representações vetoriais como bloco de construção: o que um embedding captura, medidas de similaridade, escolha de dimensão e de modelo de embedding, busca aproximada de vizinhos mais próximos e seus índices, trade-off entre revocação, latência e memória, filtragem por metadados, quantização, atualização do índice e reindexação quando o modelo de embedding muda. Usos além de recuperação: agrupamento, deduplicação, classificação e detecção de anomalias.",
+   "perguntas_chave": [
+    "O que determina a qualidade de um embedding para um dado domínio?",
+    "Como funcionam os índices de vizinhos aproximados e que parâmetros regem seus trade-offs?",
+    "Como combinar filtro por metadados com busca por similaridade?",
+    "O que acontece com o índice quando o modelo de embedding é trocado?",
+    "Quando um banco vetorial dedicado é necessário e quando uma extensão do banco existente basta?"
+   ],
+   "nao_cobre": [
+    "busca e indexação de texto por palavras-chave (componentes-comuns-de-produto)",
+    "pipeline completo de recuperação e geração (geracao-aumentada-por-recuperacao)",
+    "escolha do modelo de dados e índices de banco em geral (banco-de-dados)",
+    "sincronização e reindexação de índices de busca textual (componentes-comuns-de-produto)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Manning, Raghavan, Schütze — Introduction to Information Retrieval",
+     "Jay Alammar, Maarten Grootendorst — Hands-On Large Language Models",
+     "Chip Huyen — AI Engineering"
+    ],
+    "artigos": [
+     "Malkov, Yashunin — Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs",
+     "Johnson, Douze, Jégou — Billion-scale similarity search with GPUs",
+     "Reimers, Gurevych — Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks",
+     "Jégou, Douze, Schmid — Product Quantization for Nearest Neighbor Search"
+    ],
+    "blogs": [
+     "Eugene Yan — blog (eugeneyan.com)"
+    ],
+    "sites": [
+     "ANN Benchmarks (ann-benchmarks.com)",
+     "MTEB — Massive Text Embedding Benchmark"
+    ]
+   },
+   "termos_busca": [
+    "text embeddings similarity search",
+    "approximate nearest neighbor index HNSW",
+    "vector database trade-offs",
+    "embedding model migration reindex",
+    "metadata filtering vector search",
+    "embeddings e busca vetorial",
+    "vizinhos mais próximos aproximados",
+    "banco de dados vetorial"
+   ]
+  },
+  {
+   "ordem": 12,
+   "slug": "geracao-aumentada-por-recuperacao",
+   "titulo": "Geração aumentada por recuperação (RAG)",
+   "escopo": "Arquitetura de sistemas que fundamentam a geração em conhecimento externo: ingestão e preparação de documentos, estratégias de segmentação, enriquecimento com metadados, recuperação densa, lexical e híbrida, reescrita e expansão de consulta, reordenação, montagem do contexto, citação de fontes e fundamentação da resposta, atualização e frescor do índice, controle de acesso aos documentos recuperados e avaliação separada da recuperação e da geração. Inclui variações como recuperação iterativa e uso de grafos de conhecimento.",
+   "perguntas_chave": [
+    "Como segmentar e preparar documentos para que a recuperação funcione?",
+    "Quando usar recuperação lexical, densa ou híbrida, e quando reordenar?",
+    "Como avaliar separadamente a recuperação e a resposta gerada?",
+    "Como garantir que o usuário só receba conteúdo que tem permissão de ver?",
+    "Quais modos de falha são típicos de RAG e como diagnosticar em que etapa ocorrem?",
+    "Quando RAG não é a solução e um contexto longo ou ajuste fino serve melhor?"
+   ],
+   "nao_cobre": [
+    "índices vetoriais e embeddings em profundidade (embeddings-e-busca-vetorial)",
+    "busca textual, relevância e experiência de busca de produto (componentes-comuns-de-produto)",
+    "ETL e pipelines de dados em geral (engenharia-de-dados-e-analitica)",
+    "modelos de autorização (identidade-e-acesso)",
+    "injeção indireta por documentos recuperados (prompt-injection-e-seguranca-de-aplicacoes-com-modelos)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Chip Huyen — AI Engineering",
+     "Manning, Raghavan, Schütze — Introduction to Information Retrieval",
+     "Jay Alammar, Maarten Grootendorst — Hands-On Large Language Models"
+    ],
+    "artigos": [
+     "Lewis et al. — Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+     "Karpukhin et al. — Dense Passage Retrieval for Open-Domain Question Answering",
+     "Gao et al. — Retrieval-Augmented Generation for Large Language Models: A Survey",
+     "Es et al. — RAGAS: Automated Evaluation of Retrieval Augmented Generation",
+     "Robertson, Zaragoza — The Probabilistic Relevance Framework: BM25 and Beyond",
+     "Cormack, Clarke, Büttcher — Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods",
+     "Barnett et al. — Seven Failure Points When Engineering a Retrieval Augmented Generation System"
+    ],
+    "blogs": [
+     "Eugene Yan — Patterns for Building LLM-based Systems & Products",
+     "Jason Liu — blog (jxnl.co)",
+     "Anthropic — Introducing Contextual Retrieval"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "retrieval augmented generation architecture",
+    "chunking strategies",
+    "hybrid search reranking",
+    "RAG evaluation faithfulness context relevance",
+    "query rewriting retrieval",
+    "RAG access control documents",
+    "geração aumentada por recuperação",
+    "segmentação de documentos para RAG",
+    "busca híbrida e reordenação"
+   ]
+  },
+  {
+   "ordem": 13,
+   "slug": "uso-de-ferramentas-por-modelos",
+   "titulo": "Uso de ferramentas por modelos",
+   "escopo": "O mecanismo pelo qual um modelo solicita a execução de funções do sistema: declaração de ferramentas com nome, descrição e esquema de parâmetros, ciclo de solicitação, execução e devolução do resultado, chamadas paralelas, validação dos argumentos gerados, tratamento e comunicação de erros ao modelo, tamanho e formato dos resultados, idempotência e efeitos colaterais de ferramentas, e protocolos padronizados para expor ferramentas e contexto a modelos. Projeto de ferramentas pensado para o modelo como consumidor.",
+   "perguntas_chave": [
+    "Como projetar o nome, a descrição e os parâmetros de uma ferramenta para que o modelo a use corretamente?",
+    "Como validar e executar com segurança argumentos produzidos por um modelo?",
+    "Como devolver erros e resultados grandes de forma que o modelo consiga prosseguir?",
+    "Que garantias de idempotência e reversibilidade uma ferramenta com efeito colateral precisa oferecer?",
+    "Quantas ferramentas um modelo consegue usar bem e como organizar um catálogo grande?"
+   ],
+   "nao_cobre": [
+    "laço de controle e planejamento de agentes (arquiteturas-de-agentes)",
+    "permissões e aprovação de ações (supervisao-humana-e-controle-de-autonomia)",
+    "design de APIs para consumidores humanos e sistemas (apis-e-contratos)",
+    "idempotency keys HTTP (apis-e-contratos)",
+    "saída estruturada sem execução de ferramenta (saidas-estruturadas-e-validacao-de-respostas)"
+   ],
+   "cobre_obrigatorios": [
+    "agentes e uso de ferramentas"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Chip Huyen — AI Engineering"
+    ],
+    "artigos": [
+     "Schick et al. — Toolformer: Language Models Can Teach Themselves to Use Tools",
+     "Yao et al. — ReAct: Synergizing Reasoning and Acting in Language Models"
+    ],
+    "blogs": [
+     "Anthropic — Building effective agents",
+     "Anthropic — Writing effective tools for agents",
+     "Lilian Weng — LLM Powered Autonomous Agents (Lil'Log)"
+    ],
+    "sites": [
+     "Model Context Protocol — especificação (modelcontextprotocol.io)",
+     "Guias públicos de uso de ferramentas de provedores de modelos"
+    ]
+   },
+   "termos_busca": [
+    "LLM tool use function calling",
+    "tool design for agents",
+    "tool schema description best practices",
+    "tool result error handling agent",
+    "model context protocol",
+    "uso de ferramentas por LLM",
+    "chamada de funções por modelos",
+    "projeto de ferramentas para agentes"
+   ]
+  },
+  {
+   "ordem": 14,
+   "slug": "arquiteturas-de-agentes",
+   "titulo": "Arquiteturas de agentes",
+   "escopo": "Do fluxo de trabalho com passos predefinidos ao agente autônomo: critérios para escolher o grau de autonomia, padrões de composição (encadeamento, roteamento, paralelização, orquestrador e executores, avaliador e otimizador), laço de raciocínio e ação, planejamento e replanejamento, condições de parada, orçamento de passos, de tempo e de custo, recuperação de erros dentro do laço, acúmulo de erro em tarefas longas, e avaliação de trajetórias e de resultado final.",
+   "perguntas_chave": [
+    "Quando um fluxo predefinido é melhor que um agente autônomo?",
+    "Quais padrões de composição existem e que problema cada um resolve?",
+    "Como limitar um agente em passos, tempo e custo sem cortar tarefas legítimas?",
+    "Como um agente deve reagir a erros de ferramenta e a becos sem saída?",
+    "Como avaliar um agente quando há muitos caminhos válidos para o mesmo resultado?"
+   ],
+   "nao_cobre": [
+    "mecânica de declaração e execução de ferramentas (uso-de-ferramentas-por-modelos)",
+    "memória e persistência (memoria-e-estado-de-agentes)",
+    "vários agentes cooperando (sistemas-multiagente)",
+    "execução durável e orquestração de longa duração como mecanismo (mensageria-e-processamento-assincrono)",
+    "máquinas de estado explícitas em geral (concorrencia-e-estado)"
+   ],
+   "cobre_obrigatorios": [
+    "agentes e uso de ferramentas"
+   ],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Chip Huyen — AI Engineering",
+     "Russell, Norvig — Artificial Intelligence: A Modern Approach"
+    ],
+    "artigos": [
+     "Yao et al. — ReAct: Synergizing Reasoning and Acting in Language Models",
+     "Shinn et al. — Reflexion: Language Agents with Verbal Reinforcement Learning",
+     "Kapoor et al. — AI Agents That Matter"
+    ],
+    "blogs": [
+     "Anthropic — Building effective agents",
+     "Lilian Weng — LLM Powered Autonomous Agents (Lil'Log)",
+     "Chip Huyen — Agents (huyenchip.com)"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "agent architecture patterns",
+    "workflows vs agents",
+    "ReAct loop planning",
+    "orchestrator workers evaluator optimizer",
+    "agent evaluation trajectory",
+    "agent step budget stopping condition",
+    "arquitetura de agentes de IA",
+    "fluxo de trabalho ou agente autônomo",
+    "laço de raciocínio e ação"
+   ]
+  },
+  {
+   "ordem": 15,
+   "slug": "memoria-e-estado-de-agentes",
+   "titulo": "Memória e estado de agentes",
+   "escopo": "Como um agente mantém continuidade além de uma chamada: memória de trabalho na janela de contexto, compactação e sumarização do histórico, memória persistente entre sessões (episódica, semântica, procedimental), anotações externas e arquivos como memória, recuperação seletiva do que lembrar, esquecimento e correção de memórias erradas, pontos de retomada de tarefas longas, isolamento de memória entre usuários e riscos de contaminação e envenenamento.",
+   "perguntas_chave": [
+    "O que manter no contexto, o que resumir e o que mover para armazenamento externo?",
+    "Que tipos de memória persistente existem e quando cada um compensa?",
+    "Como evitar que memórias erradas ou maliciosas contaminem execuções futuras?",
+    "Como retomar uma tarefa longa após interrupção ou falha?",
+    "Como isolar a memória entre usuários e entre tenants?"
+   ],
+   "nao_cobre": [
+    "gestão básica de histórico de conversa (integracao-com-modelos-de-linguagem)",
+    "mecanismo de execução durável (mensageria-e-processamento-assincrono)",
+    "isolamento de dados por tenant em geral (multi-tenancy)",
+    "retenção e direitos do titular (ciclo-de-vida-dos-dados)"
+   ],
+   "cobre_obrigatorios": [
+    "agentes e uso de ferramentas"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Chip Huyen — AI Engineering"
+    ],
+    "artigos": [
+     "Packer et al. — MemGPT: Towards LLMs as Operating Systems",
+     "Park et al. — Generative Agents: Interactive Simulacra of Human Behavior",
+     "Sumers et al. — Cognitive Architectures for Language Agents"
+    ],
+    "blogs": [
+     "Lilian Weng — LLM Powered Autonomous Agents (Lil'Log)",
+     "Anthropic — Effective context engineering for AI agents"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "agent memory architecture",
+    "long-term memory LLM agents",
+    "context compaction summarization",
+    "agent state checkpoint resume",
+    "memory poisoning agents",
+    "memória de agentes de IA",
+    "compactação de contexto",
+    "estado e retomada de agentes"
+   ]
+  },
+  {
+   "ordem": 16,
+   "slug": "sistemas-multiagente",
+   "titulo": "Sistemas multiagente",
+   "escopo": "Quando e como dividir o trabalho entre vários agentes: motivos legítimos (isolamento de contexto, paralelismo, especialização, separação de privilégios) e custos (coordenação, consumo multiplicado, propagação de erro). Topologias de coordenação, delegação com instruções autossuficientes, passagem de contexto e de resultados, agregação e verificação de saídas, confiança entre agentes e protocolos de comunicação entre agentes.",
+   "perguntas_chave": [
+    "Que critérios justificam mais de um agente em vez de um agente com mais ferramentas?",
+    "Que topologias de coordenação existem e quais são seus modos de falha?",
+    "Como escrever a delegação para que o subagente tenha contexto suficiente?",
+    "Como verificar e consolidar resultados de agentes paralelos?",
+    "Como tratar a saída de outro agente do ponto de vista de confiança?"
+   ],
+   "nao_cobre": [
+    "padrões de um único agente (arquiteturas-de-agentes)",
+    "modelo de atores e concorrência na aplicação (concorrencia-e-estado)",
+    "sagas e coordenação transacional (sistemas-distribuidos-e-consistencia)",
+    "filas e transporte de mensagens (mensageria-e-processamento-assincrono)"
+   ],
+   "cobre_obrigatorios": [
+    "agentes e uso de ferramentas"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Chip Huyen — AI Engineering"
+    ],
+    "artigos": [
+     "Wu et al. — AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation",
+     "Cemri et al. — Why Do Multi-Agent LLM Systems Fail?"
+    ],
+    "blogs": [
+     "Anthropic — How we built our multi-agent research system",
+     "Anthropic — Building effective agents"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "multi-agent systems LLM",
+    "orchestrator subagents delegation",
+    "multi-agent coordination failure modes",
+    "agent to agent communication protocol",
+    "sistemas multiagente",
+    "orquestração de subagentes",
+    "delegação entre agentes de IA"
+   ]
+  },
+  {
+   "ordem": 17,
+   "slug": "supervisao-humana-e-controle-de-autonomia",
+   "titulo": "Supervisão humana e controle de autonomia",
+   "escopo": "Como limitar o que um sistema com IA pode fazer sozinho: classificação de ações por risco e reversibilidade, menor privilégio aplicado a ferramentas e credenciais do agente, pontos de aprovação humana, modos de permissão graduais, execução em ambiente isolado, simulação antes do efeito real, trilha de ações do agente, interrupção e reversão, e fadiga de aprovação como modo de falha. Vale tanto para agentes quanto para decisões automatizadas de modelos preditivos.",
+   "perguntas_chave": [
+    "Que ações exigem aprovação humana e quais podem ser autônomas?",
+    "Como aplicar menor privilégio às ferramentas e credenciais de um agente?",
+    "Como desenhar pontos de aprovação que não degeneram em aceite automático?",
+    "Como registrar, interromper e desfazer o que um agente fez?",
+    "Como aumentar a autonomia gradualmente com base em evidência?"
+   ],
+   "nao_cobre": [
+    "princípio de menor privilégio e isolamento em geral (seguranca-por-design)",
+    "modelos de autorização e identidade entre serviços (identidade-e-acesso)",
+    "ataques de injeção (prompt-injection-e-seguranca-de-aplicacoes-com-modelos)",
+    "trilha de auditoria de segurança em geral (seguranca-por-design)",
+    "intervenções manuais em produção (observabilidade-e-operacao)"
+   ],
+   "cobre_obrigatorios": [
+    "agentes e uso de ferramentas"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Chip Huyen — AI Engineering"
+    ],
+    "artigos": [
+     "Amershi et al. — Guidelines for Human-AI Interaction",
+     "Parasuraman, Sheridan, Wickens — A Model for Types and Levels of Human Interaction with Automation",
+     "Bainbridge — Ironies of Automation"
+    ],
+    "blogs": [
+     "Anthropic — Building effective agents",
+     "Simon Willison's Weblog"
+    ],
+    "sites": [
+     "OWASP — Top 10 for Large Language Model Applications (Excessive Agency)",
+     "NIST — AI Risk Management Framework"
+    ]
+   },
+   "termos_busca": [
+    "human in the loop AI agents",
+    "agent permissions least privilege",
+    "excessive agency",
+    "approval fatigue automation",
+    "agent sandboxing",
+    "levels of automation human oversight",
+    "supervisão humana de agentes",
+    "aprovação humana de ações de IA",
+    "controle de autonomia de agentes"
+   ]
+  },
+  {
+   "ordem": 18,
+   "slug": "prompt-injection-e-seguranca-de-aplicacoes-com-modelos",
+   "titulo": "Prompt injection e segurança de aplicações com modelos",
+   "escopo": "Modelo de ameaças próprio de sistemas com modelos de linguagem: injeção direta e indireta por conteúdo não confiável (documentos, páginas, resultados de ferramentas), quebra de restrições, vazamento de instruções de sistema, exfiltração de dados por canais laterais, combinação perigosa de dados privados, conteúdo não confiável e canal de saída, envenenamento de memória e de índices. Defesas arquiteturais: separação de privilégios, isolamento do modelo que lê conteúdo não confiável, rastreamento da origem dos dados, restrição de ações após contato com conteúdo externo, e por que filtros probabilísticos sozinhos não bastam.",
+   "perguntas_chave": [
+    "Por que a injeção de prompt não tem correção análoga à da injeção de SQL?",
+    "Como a injeção indireta chega ao modelo e quais canais permitem exfiltração?",
+    "Que desenhos de arquitetura limitam o dano mesmo quando a injeção tem sucesso?",
+    "Como tratar resultados de ferramentas e documentos recuperados como dados e não como instruções?",
+    "Como testar adversarialmente uma aplicação com modelo de linguagem?"
+   ],
+   "nao_cobre": [
+    "modelagem de ameaças e validação como defesa em geral (seguranca-por-design)",
+    "filtros de conteúdo e políticas de saída (guardrails-de-entrada-e-saida)",
+    "aprovação humana e permissões de agente (supervisao-humana-e-controle-de-autonomia)",
+    "SSRF e controle de saída de rede (seguranca-por-design)",
+    "segurança da cadeia de suprimentos em geral (seguranca-por-design)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Chip Huyen — AI Engineering"
+    ],
+    "artigos": [
+     "Greshake et al. — Not What You've Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection",
+     "Debenedetti et al. — Defeating Prompt Injections by Design",
+     "Perez, Ribeiro — Ignore Previous Prompt: Attack Techniques For Language Models",
+     "Carlini et al. — Extracting Training Data from Large Language Models"
+    ],
+    "blogs": [
+     "Simon Willison — série sobre prompt injection (simonwillison.net)",
+     "Simon Willison — The Dual LLM pattern for building AI assistants that can resist prompt injection",
+     "Simon Willison — The lethal trifecta for AI agents"
+    ],
+    "sites": [
+     "OWASP — Top 10 for Large Language Model Applications",
+     "MITRE ATLAS",
+     "NIST — Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations"
+    ]
+   },
+   "termos_busca": [
+    "prompt injection",
+    "indirect prompt injection",
+    "LLM data exfiltration",
+    "dual LLM pattern privilege separation",
+    "jailbreak defenses",
+    "LLM red teaming",
+    "injeção de prompt",
+    "injeção indireta de prompt",
+    "segurança de aplicações com LLM"
+   ]
+  },
+  {
+   "ordem": 19,
+   "slug": "guardrails-de-entrada-e-saida",
+   "titulo": "Guardrails de entrada e de saída",
+   "escopo": "Camadas de controle em torno do modelo: verificações de entrada (escopo do assunto, conteúdo abusivo, dados pessoais), verificações de saída (conteúdo proibido, vazamento de dados, fundamentação em fontes, aderência a política e a tom), verificadores determinísticos versus classificadores versus um segundo modelo, posicionamento síncrono ou assíncrono, impacto em latência e em respostas em fluxo, comportamento ao bloquear, taxas de falso positivo e de falso negativo, e defesa em profundidade.",
+   "perguntas_chave": [
+    "Que verificações cabem na entrada, na saída e ao redor de ferramentas?",
+    "Quando usar regra determinística, classificador ou outro modelo como verificador?",
+    "Como conciliar verificação de saída com resposta em fluxo?",
+    "O que o sistema deve fazer quando um guardrail dispara?",
+    "Como medir e calibrar falsos positivos e falsos negativos de um guardrail?"
+   ],
+   "nao_cobre": [
+    "ataques e defesas arquiteturais contra injeção (prompt-injection-e-seguranca-de-aplicacoes-com-modelos)",
+    "validação de formato da saída (saidas-estruturadas-e-validacao-de-respostas)",
+    "abuso e fraude em geral (seguranca-por-design)",
+    "mascaramento de dados na camada de dados (seguranca-por-design)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Chip Huyen — AI Engineering"
+    ],
+    "artigos": [
+     "Inan et al. — Llama Guard: LLM-based Input-Output Safeguard for Human-AI Conversations",
+     "Rebedea et al. — NeMo Guardrails: A Toolkit for Controllable and Safe LLM Applications with Programmable Rails"
+    ],
+    "blogs": [
+     "Eugene Yan — Patterns for Building LLM-based Systems & Products",
+     "Chip Huyen — Building A Generative AI Platform (huyenchip.com)"
+    ],
+    "sites": [
+     "OWASP — Top 10 for Large Language Model Applications",
+     "NIST — AI Risk Management Framework: Generative AI Profile"
+    ]
+   },
+   "termos_busca": [
+    "LLM guardrails",
+    "input output filtering LLM",
+    "content moderation classifier",
+    "groundedness check hallucination detection",
+    "PII detection LLM pipeline",
+    "guardrails streaming latency",
+    "guardrails de IA",
+    "filtros de entrada e saída de LLM",
+    "moderação de conteúdo gerado"
+   ]
+  },
+  {
+   "ordem": 20,
+   "slug": "fallback-roteamento-e-confiabilidade-de-inferencia",
+   "titulo": "Fallback, roteamento e confiabilidade de inferência",
+   "escopo": "O que é específico de modelos na hora de manter o serviço de pé: cadeia de fallback entre modelos e entre provedores, equivalência imperfeita de comportamento entre modelos alternativos, degradação para caminho determinístico ou para resposta sem IA, roteamento por complexidade da tarefa, limites de taxa e de capacidade do provedor, filas e priorização de requisições, repetição de chamadas não determinísticas, respostas em fluxo interrompidas e camada intermediária de acesso a modelos como ponto de controle.",
+   "perguntas_chave": [
+    "Como projetar uma cadeia de fallback entre modelos que não se comportam de forma idêntica?",
+    "Qual é o comportamento do produto quando nenhum modelo está disponível?",
+    "Como lidar com limites de taxa e de capacidade impostos pelo provedor?",
+    "Que responsabilidades concentrar em uma camada intermediária de acesso a modelos?",
+    "O que muda em retentativas quando a operação é cara, lenta e não determinística?"
+   ],
+   "nao_cobre": [
+    "mecânica genérica de timeouts, retentativas, circuit breaker e degradação graciosa (resiliencia-e-tolerancia-a-falhas)",
+    "algoritmos de rate limiting (resiliencia-e-tolerancia-a-falhas)",
+    "roteamento com objetivo de custo (custo-por-token-e-economia-de-inferencia)",
+    "indisponibilidade de APIs de terceiros em geral (integracao-e-legado)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Chip Huyen — AI Engineering",
+     "Michael Nygard — Release It!"
+    ],
+    "artigos": [
+     "Chen, Zaharia, Zou — FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance"
+    ],
+    "blogs": [
+     "Chip Huyen — Building A Generative AI Platform (huyenchip.com)",
+     "Yan, Bischof, Frye, Husain, Liu, Shankar — What We Learned from a Year of Building with LLMs"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "LLM fallback strategy",
+    "model routing gateway",
+    "provider rate limits handling",
+    "multi-provider failover LLM",
+    "graceful degradation AI feature",
+    "fallback entre modelos",
+    "roteamento de modelos",
+    "confiabilidade de inferência"
+   ]
+  },
+  {
+   "ordem": 21,
+   "slug": "custo-por-token-e-economia-de-inferencia",
+   "titulo": "Custo por token e economia de inferência",
+   "escopo": "Modelo de custo de chamadas a modelos: tokens de entrada e de saída, efeito do tamanho do contexto e do número de passos de um agente, custo por requisição, por usuário e por resultado útil. Alavancas de redução: reaproveitamento de prefixo de prompt, cache de respostas exato e semântico, cascata e roteamento do modelo mais barato ao mais caro, processamento em lote não interativo, redução de contexto, limitação de saída, destilação para modelo menor. Orçamentos, cotas por usuário ou tenant, atribuição de custo e proteção contra consumo descontrolado.",
+   "perguntas_chave": [
+    "Como estimar e atribuir o custo por requisição, usuário e funcionalidade?",
+    "Quais alavancas reduzem custo e o que cada uma sacrifica em qualidade ou latência?",
+    "Quando o cache semântico é seguro e quando devolve resposta errada?",
+    "Como impedir que um laço de agente ou um usuário abusivo estoure o orçamento?",
+    "Em que volume operar o próprio modelo fica mais barato que pagar por token?"
+   ],
+   "nao_cobre": [
+    "custo de infraestrutura geral, FinOps e economia unitária (custo-e-eficiencia)",
+    "cache em geral: camadas, invalidação, stampede (escalabilidade-e-performance)",
+    "quota por tenant como mecanismo (multi-tenancy)",
+    "otimização de latência (latencia-e-vazao-de-inferencia)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Chip Huyen — AI Engineering"
+    ],
+    "artigos": [
+     "Chen, Zaharia, Zou — FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance",
+     "Hinton, Vinyals, Dean — Distilling the Knowledge in a Neural Network"
+    ],
+    "blogs": [
+     "Yan, Bischof, Frye, Husain, Liu, Shankar — What We Learned from a Year of Building with LLMs",
+     "Eugene Yan — Patterns for Building LLM-based Systems & Products"
+    ],
+    "sites": [
+     "Páginas públicas de preços e de cache de prompt de provedores de modelos",
+     "FinOps Foundation — FinOps for AI"
+    ]
+   },
+   "termos_busca": [
+    "LLM cost optimization",
+    "token cost per request",
+    "prompt caching",
+    "semantic cache",
+    "model cascade routing cost",
+    "token budget quota per user",
+    "custo por token",
+    "otimização de custo de LLM",
+    "cache semântico"
+   ]
+  },
+  {
+   "ordem": 22,
+   "slug": "latencia-e-vazao-de-inferencia",
+   "titulo": "Latência e vazão de inferência",
+   "escopo": "Desempenho de componentes de IA do ponto de vista de quem os consome e de quem os opera: tempo até o primeiro token e taxa de geração, relação entre tamanho de saída e latência, resposta em fluxo, paralelização de chamadas, execução especulativa, redução de passos, escolha de modelo menor para etapas simples. Do lado da operação: agrupamento dinâmico de requisições, quantização, aceleradores, concorrência por réplica e trade-off entre vazão e latência.",
+   "perguntas_chave": [
+    "Que métricas de latência importam para geração de texto e como medi-las?",
+    "Quais técnicas reduzem a latência percebida sem reduzir a latência total?",
+    "Como reestruturar um fluxo de várias chamadas para ficar mais rápido?",
+    "Como o agrupamento de requisições troca latência por vazão em serving?",
+    "Qual o custo em qualidade de quantizar ou trocar por um modelo menor?"
+   ],
+   "nao_cobre": [
+    "orçamento de latência, profiling e escala em geral (escalabilidade-e-performance)",
+    "custo (custo-por-token-e-economia-de-inferencia)",
+    "padrões de serving de modelos clássicos (serving-de-modelos-em-producao)",
+    "experiência de streaming na interface (experiencia-de-produto-com-ia)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Chip Huyen — AI Engineering",
+     "Chip Huyen — Designing Machine Learning Systems"
+    ],
+    "artigos": [
+     "Kwon et al. — Efficient Memory Management for Large Language Model Serving with PagedAttention",
+     "Crankshaw et al. — Clipper: A Low-Latency Online Prediction Serving System",
+     "Dean, Barroso — The Tail at Scale"
+    ],
+    "blogs": [
+     "Yan, Bischof, Frye, Husain, Liu, Shankar — What We Learned from a Year of Building with LLMs"
+    ],
+    "sites": [
+     "Guias públicos de otimização de latência de provedores de modelos"
+    ]
+   },
+   "termos_busca": [
+    "LLM latency optimization",
+    "time to first token",
+    "tokens per second throughput",
+    "dynamic batching inference",
+    "model quantization serving",
+    "parallel LLM calls",
+    "latência de inferência",
+    "tempo até o primeiro token",
+    "vazão de serving de modelos"
+   ]
+  },
+  {
+   "ordem": 23,
+   "slug": "observabilidade-de-aplicacoes-de-ia",
+   "titulo": "Observabilidade de aplicações de IA",
+   "escopo": "O que instrumentar a mais quando há modelos no caminho: rastreio de cada chamada com versão de prompt e de modelo, entradas, saídas, tokens, custo e latência; rastreio de cadeias, recuperações e passos de agente; registro de prompts e respostas com proteção de dados pessoais e política de retenção; indicadores de qualidade em produção; detecção de degradação silenciosa; ferramentas para inspecionar e reproduzir uma interação problemática; e definição de objetivos de nível de serviço que incluem qualidade.",
+   "perguntas_chave": [
+    "Que atributos registrar em cada chamada a modelo para depurar e auditar depois?",
+    "Como rastrear uma execução de agente com muitos passos e ferramentas?",
+    "Como registrar prompts e respostas sem expor dados pessoais?",
+    "Como perceber queda de qualidade quando não há erro técnico?",
+    "Como reproduzir uma interação que deu errado em produção?"
+   ],
+   "nao_cobre": [
+    "logs, métricas, tracing, SLO e alertas em geral (observabilidade-e-operacao)",
+    "monitoramento de drift de modelos preditivos (drift-e-monitoramento-de-modelos)",
+    "sinais de feedback e comparação de variantes (avaliacao-online-e-feedback-em-producao)",
+    "retenção e anonimização como política (ciclo-de-vida-dos-dados)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Chip Huyen — AI Engineering",
+     "Majors, Fong-Jones, Miranda — Observability Engineering"
+    ],
+    "artigos": [
+     "Shankar et al. — Operationalizing Machine Learning: An Interview Study"
+    ],
+    "blogs": [
+     "Hamel Husain — Your AI Product Needs Evals",
+     "Chip Huyen — Building A Generative AI Platform (huyenchip.com)"
+    ],
+    "sites": [
+     "OpenTelemetry — Semantic Conventions for Generative AI"
+    ]
+   },
+   "termos_busca": [
+    "LLM observability",
+    "LLM tracing spans",
+    "prompt and response logging privacy",
+    "agent trace debugging",
+    "generative AI semantic conventions telemetry",
+    "observabilidade de LLM",
+    "rastreamento de chamadas de modelo",
+    "monitoramento de qualidade de IA em produção"
+   ]
+  },
+  {
+   "ordem": 24,
+   "slug": "experiencia-de-produto-com-ia",
+   "titulo": "Experiência de produto com IA e projeto sob incerteza",
+   "escopo": "Decisões de produto e de interface que tornam um componente falível utilizável: comunicar que há IA e quais são seus limites, expor confiança e fontes, facilitar correção, edição e desfazer, escolher entre sugerir e agir, tratar espera e resposta em fluxo, lidar com recusa e com resposta errada, calibrar a confiança do usuário para evitar tanto dependência excessiva quanto rejeição, e desenhar a coleta de feedback dentro do fluxo de uso.",
+   "perguntas_chave": [
+    "Como a interface deve comunicar incerteza e limites do sistema?",
+    "Quando o sistema deve sugerir e quando deve agir por conta própria?",
+    "Como tornar barato para o usuário corrigir um erro do modelo?",
+    "Como evitar que o usuário confie demais em respostas plausíveis?",
+    "Que padrões de interação tornam a espera por geração aceitável?"
+   ],
+   "nao_cobre": [
+    "descoberta de produto e UX research em geral (produto-ux-e-processo)",
+    "componentização, estado e acessibilidade no cliente (arquitetura-de-clientes)",
+    "aprovação de ações de agentes (supervisao-humana-e-controle-de-autonomia)",
+    "análise dos sinais coletados (avaliacao-online-e-feedback-em-producao)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Chip Huyen — AI Engineering",
+     "Emmanuel Ameisen — Building Machine Learning Powered Applications"
+    ],
+    "artigos": [
+     "Amershi et al. — Guidelines for Human-AI Interaction",
+     "Horvitz — Principles of Mixed-Initiative User Interfaces",
+     "Lee, See — Trust in Automation: Designing for Appropriate Reliance"
+    ],
+    "blogs": [
+     "Yan, Bischof, Frye, Husain, Liu, Shankar — What We Learned from a Year of Building with LLMs"
+    ],
+    "sites": [
+     "Google PAIR — People + AI Guidebook",
+     "Microsoft — HAX Toolkit (Human-AI eXperience)",
+     "Apple — Human Interface Guidelines: Machine Learning"
+    ]
+   },
+   "termos_busca": [
+    "human-AI interaction guidelines",
+    "designing for AI uncertainty",
+    "trust calibration automation",
+    "AI UX patterns confidence citations",
+    "mixed-initiative interfaces",
+    "experiência do usuário com IA",
+    "interação humano-IA",
+    "projeto de produto sob incerteza"
+   ]
+  },
+  {
+   "ordem": 25,
+   "slug": "privacidade-e-governanca-de-dados-em-ia",
+   "titulo": "Privacidade e governança de dados em componentes de IA",
+   "escopo": "Riscos e controles de dados próprios de sistemas com modelos: que dados podem ser enviados a um modelo de terceiros, uso de dados de clientes para treinamento, retenção pelo provedor, residência de dados, minimização e mascaramento antes da chamada, memorização e regurgitação de dados de treino, vazamento entre usuários por contexto, cache ou memória compartilhados, propriedade intelectual de entradas e saídas, e cláusulas contratuais a verificar em provedores.",
+   "perguntas_chave": [
+    "Que dados não devem sair para um provedor de modelo e como impor isso tecnicamente?",
+    "Como mascarar ou minimizar dados pessoais antes da chamada sem destruir a utilidade?",
+    "Por quais caminhos dados de um usuário podem vazar para outro em um sistema com IA?",
+    "Que perguntas contratuais e de residência fazer a um provedor de modelo?",
+    "Como atender a pedidos de exclusão quando o dado entrou em índice, memória ou ajuste fino?"
+   ],
+   "nao_cobre": [
+    "privacidade por design e criptografia em geral (seguranca-por-design)",
+    "retenção, direitos do titular e anonimização como técnica (ciclo-de-vida-dos-dados)",
+    "isolamento por tenant em geral (multi-tenancy)",
+    "pipelines de dados de treino (engenharia-de-dados-e-analitica)",
+    "residência de dados em arquitetura multi-região (resiliencia-e-tolerancia-a-falhas)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Chip Huyen — AI Engineering"
+    ],
+    "artigos": [
+     "Carlini et al. — Extracting Training Data from Large Language Models",
+     "Shokri et al. — Membership Inference Attacks Against Machine Learning Models",
+     "Gebru et al. — Datasheets for Datasets"
+    ],
+    "blogs": [
+     "Simon Willison's Weblog"
+    ],
+    "sites": [
+     "NIST — AI Risk Management Framework",
+     "OWASP — Top 10 for Large Language Model Applications (Sensitive Information Disclosure)",
+     "ICO — Guidance on AI and data protection"
+    ]
+   },
+   "termos_busca": [
+    "LLM data privacy",
+    "PII redaction before LLM call",
+    "training data memorization extraction",
+    "data residency AI provider",
+    "cross-user data leakage LLM",
+    "privacidade de dados em IA",
+    "mascaramento de dados pessoais antes do modelo",
+    "governança de dados em aplicações de IA"
+   ]
+  },
+  {
+   "ordem": 26,
+   "slug": "ciclo-de-vida-de-modelos-de-aprendizado-de-maquina",
+   "titulo": "Ciclo de vida de modelos de aprendizado de máquina em produção",
+   "escopo": "Visão de sistema do aprendizado de máquina clássico: o modelo como artefato derivado de código e de dados, etapas do ciclo (formulação do problema, treinamento, validação, empacotamento, implantação, monitoramento, retreinamento), níveis de maturidade de automação, registro de modelos, rastreio de experimentos, reprodutibilidade, validação antes da promoção, prontidão para produção e testes específicos de sistemas com aprendizado de máquina.",
+   "perguntas_chave": [
+    "Quais são as etapas do ciclo de vida e os artefatos que cada uma produz?",
+    "O que precisa ser registrado para reproduzir e auditar um modelo em produção?",
+    "Que testes e verificações antecedem a promoção de um modelo?",
+    "Como avaliar a maturidade de automação de um sistema de aprendizado de máquina?",
+    "Que responsabilidades cabem a quem treina e a quem opera o modelo?"
+   ],
+   "nao_cobre": [
+    "pipelines de dados de treino (engenharia-de-dados-e-analitica)",
+    "algoritmos e teoria de treinamento",
+    "serving em detalhe (serving-de-modelos-em-producao)",
+    "drift (drift-e-monitoramento-de-modelos)",
+    "CI/CD em geral (entrega-continua)",
+    "fronteiras de times (sociotecnico)"
+   ],
+   "cobre_obrigatorios": [
+    "aprendizado de máquina clássico em produção: serving, drift, retreinamento"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Chip Huyen — Designing Machine Learning Systems",
+     "Lakshmanan, Robinson, Munn — Machine Learning Design Patterns",
+     "Andriy Burkov — Machine Learning Engineering",
+     "Chen, Murphy, Parisa, Sculley, Underwood — Reliable Machine Learning",
+     "Treveil et al. — Introducing MLOps"
+    ],
+    "artigos": [
+     "Sculley et al. — Hidden Technical Debt in Machine Learning Systems",
+     "Breck et al. — The ML Test Score: A Rubric for ML Production Readiness and Technical Debt Reduction",
+     "Kreuzberger, Kühl, Hirschl — Machine Learning Operations (MLOps): Overview, Definition, and Architecture",
+     "Baylor et al. — TFX: A TensorFlow-Based Production-Scale Machine Learning Platform",
+     "Shankar et al. — Operationalizing Machine Learning: An Interview Study"
+    ],
+    "blogs": [
+     "Martin Fowler (Sato, Wider, Windheuser) — Continuous Delivery for Machine Learning",
+     "Chip Huyen — blog (huyenchip.com)"
+    ],
+    "sites": [
+     "Google Cloud — MLOps: Continuous delivery and automation pipelines in machine learning",
+     "ml-ops.org",
+     "Made With ML (madewithml.com)"
+    ]
+   },
+   "termos_busca": [
+    "MLOps lifecycle",
+    "model registry experiment tracking",
+    "ML production readiness",
+    "continuous delivery for machine learning",
+    "ML test score",
+    "ciclo de vida de modelos de machine learning",
+    "MLOps em produção",
+    "registro de modelos e reprodutibilidade"
+   ]
+  },
+  {
+   "ordem": 27,
+   "slug": "serving-de-modelos-em-producao",
+   "titulo": "Serving de modelos em produção",
+   "escopo": "Como entregar predições a quem precisa delas: predição em lote, online e por fluxo; modelo embutido na aplicação versus serviço de inferência dedicado; pré-computação de predições; inferência na borda ou no dispositivo; consistência entre atributos de treino e de inferência e o papel de um repositório de atributos; empacotamento e formato do modelo; estratégias de implantação específicas (sombra, canário, disputa entre variantes); reversão; e contrato de entrada e saída do modelo.",
+   "perguntas_chave": [
+    "Quando predizer em lote, online ou por fluxo?",
+    "Como garantir que os atributos usados na inferência são os mesmos do treino?",
+    "Embutir o modelo na aplicação ou servi-lo como serviço separado?",
+    "Como implantar um novo modelo com risco controlado e reverter rapidamente?",
+    "Que contrato um serviço de predição deve expor a seus consumidores?"
+   ],
+   "nao_cobre": [
+    "mecânica genérica de blue/green e canary (entrega-continua)",
+    "escala horizontal e balanceamento em geral (escalabilidade-e-performance)",
+    "processamento de streams como técnica (engenharia-de-dados-e-analitica)",
+    "otimizações de latência de inferência (latencia-e-vazao-de-inferencia)",
+    "pipelines de dados de treino (engenharia-de-dados-e-analitica)"
+   ],
+   "cobre_obrigatorios": [
+    "aprendizado de máquina clássico em produção: serving, drift, retreinamento"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Chip Huyen — Designing Machine Learning Systems",
+     "Lakshmanan, Robinson, Munn — Machine Learning Design Patterns",
+     "Andriy Burkov — Machine Learning Engineering",
+     "Chen, Murphy, Parisa, Sculley, Underwood — Reliable Machine Learning"
+    ],
+    "artigos": [
+     "Crankshaw et al. — Clipper: A Low-Latency Online Prediction Serving System",
+     "Olston et al. — TensorFlow-Serving: Flexible, High-Performance ML Serving",
+     "Sculley et al. — Hidden Technical Debt in Machine Learning Systems"
+    ],
+    "blogs": [
+     "Chip Huyen — Real-time machine learning: challenges and solutions",
+     "Uber Engineering — Meet Michelangelo: Uber's Machine Learning Platform"
+    ],
+    "sites": [
+     "Google Cloud — MLOps: Continuous delivery and automation pipelines in machine learning",
+     "Made With ML (madewithml.com)"
+    ]
+   },
+   "termos_busca": [
+    "model serving patterns",
+    "batch vs online prediction",
+    "training-serving skew",
+    "feature store",
+    "shadow deployment model",
+    "model deployment strategies",
+    "serving de modelos",
+    "predição em lote ou online",
+    "inconsistência entre treino e inferência"
+   ]
+  },
+  {
+   "ordem": 28,
+   "slug": "drift-e-monitoramento-de-modelos",
+   "titulo": "Drift e monitoramento de modelos",
+   "escopo": "Por que modelos degradam e como perceber: tipos de mudança de distribuição (nos atributos, nos rótulos, na relação entre eles), causas comuns incluindo falhas de dados a montante e laços de realimentação, métodos estatísticos de detecção, monitoramento de entradas, de predições e de desempenho real, atraso na chegada de rótulos e métricas substitutas, monitoramento por segmento, definição de limiares e alertas acionáveis, e distinção entre mudança real do mundo e defeito de pipeline.",
+   "perguntas_chave": [
+    "Que tipos de drift existem e que efeito cada um tem sobre o modelo?",
+    "Como detectar degradação quando os rótulos verdadeiros chegam tarde ou nunca?",
+    "Que testes estatísticos e janelas usar e como evitar alarmes falsos?",
+    "Como distinguir mudança do mundo de quebra no pipeline de dados?",
+    "O que monitorar por segmento para não esconder degradação localizada?"
+   ],
+   "nao_cobre": [
+    "métricas, alertas e SLO em geral (observabilidade-e-operacao)",
+    "qualidade e contratos de dados como disciplina (engenharia-de-dados-e-analitica)",
+    "resposta ao drift por retreinamento (retreinamento-e-aprendizado-continuo)",
+    "telemetria de chamadas a modelos de linguagem (observabilidade-de-aplicacoes-de-ia)"
+   ],
+   "cobre_obrigatorios": [
+    "aprendizado de máquina clássico em produção: serving, drift, retreinamento"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Chip Huyen — Designing Machine Learning Systems",
+     "Chen, Murphy, Parisa, Sculley, Underwood — Reliable Machine Learning",
+     "Quiñonero-Candela et al. — Dataset Shift in Machine Learning"
+    ],
+    "artigos": [
+     "Gama et al. — A Survey on Concept Drift Adaptation",
+     "Rabanser, Günnemann, Lipton — Failing Loudly: An Empirical Study of Methods for Detecting Dataset Shift",
+     "Klaise et al. — Monitoring and explainability of models in production",
+     "Polyzotis et al. — Data Validation for Machine Learning",
+     "Breck et al. — The ML Test Score: A Rubric for ML Production Readiness and Technical Debt Reduction"
+    ],
+    "blogs": [
+     "Chip Huyen — Data Distribution Shifts and Monitoring",
+     "Evidently AI — blog",
+     "Shreya Shankar — blog (sh-reya.com)"
+    ],
+    "sites": [
+     "Made With ML (madewithml.com)",
+     "ml-ops.org"
+    ]
+   },
+   "termos_busca": [
+    "data drift concept drift",
+    "dataset shift detection",
+    "model monitoring production",
+    "delayed labels monitoring",
+    "covariate shift label shift",
+    "feedback loops machine learning",
+    "drift de dados e de conceito",
+    "monitoramento de modelos em produção",
+    "degradação de modelo"
+   ]
+  },
+  {
+   "ordem": 29,
+   "slug": "retreinamento-e-aprendizado-continuo",
+   "titulo": "Retreinamento e aprendizado contínuo",
+   "escopo": "Como manter um modelo atualizado com segurança: gatilhos de retreinamento (agenda, volume de dados, queda de desempenho, drift), treinamento do zero versus incremental, escolha da janela de dados, automação do pipeline de retreinamento com portões de validação, comparação do candidato com o modelo vigente, promoção e reversão, coleta e qualidade de rótulos, laços de realimentação e viés induzido pelo próprio modelo, esquecimento, e custo e frequência adequados.",
+   "perguntas_chave": [
+    "Que gatilho deve iniciar um retreinamento e com que frequência compensa?",
+    "Como validar automaticamente um modelo candidato antes de promovê-lo?",
+    "Como evitar que o modelo aprenda com seus próprios erros via laço de realimentação?",
+    "Quando treinar do zero e quando atualizar incrementalmente?",
+    "Como obter rótulos confiáveis de forma contínua?"
+   ],
+   "nao_cobre": [
+    "pipelines de dados de treino (engenharia-de-dados-e-analitica)",
+    "detecção de drift (drift-e-monitoramento-de-modelos)",
+    "agendamento e jobs em background como mecanismo (mensageria-e-processamento-assincrono)",
+    "ajuste fino de modelos de linguagem como escolha (escolha-e-adaptacao-de-modelos)",
+    "custo de infraestrutura geral (custo-e-eficiencia)"
+   ],
+   "cobre_obrigatorios": [
+    "aprendizado de máquina clássico em produção: serving, drift, retreinamento"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Chip Huyen — Designing Machine Learning Systems",
+     "Lakshmanan, Robinson, Munn — Machine Learning Design Patterns",
+     "Chen, Murphy, Parisa, Sculley, Underwood — Reliable Machine Learning",
+     "Andriy Burkov — Machine Learning Engineering"
+    ],
+    "artigos": [
+     "Gama et al. — A Survey on Concept Drift Adaptation",
+     "Sculley et al. — Hidden Technical Debt in Machine Learning Systems",
+     "Baylor et al. — TFX: A TensorFlow-Based Production-Scale Machine Learning Platform",
+     "Martin Zinkevich — Rules of Machine Learning: Best Practices for ML Engineering"
+    ],
+    "blogs": [
+     "Chip Huyen — Real-time machine learning: challenges and solutions",
+     "Martin Fowler (Sato, Wider, Windheuser) — Continuous Delivery for Machine Learning"
+    ],
+    "sites": [
+     "Google Cloud — MLOps: Continuous delivery and automation pipelines in machine learning",
+     "Made With ML (madewithml.com)"
+    ]
+   },
+   "termos_busca": [
+    "model retraining strategy",
+    "continual learning production",
+    "continuous training pipeline",
+    "retraining triggers",
+    "champion challenger model",
+    "feedback loop bias labels",
+    "retreinamento de modelos",
+    "aprendizado contínuo",
+    "treinamento contínuo em MLOps"
+   ]
+  },
+  {
+   "ordem": 30,
+   "slug": "ia-responsavel",
+   "titulo": "IA responsável",
+   "escopo": "Práticas de engenharia para que um sistema com IA seja justo, explicável, transparente e passível de responsabilização: identificação de usos de alto risco, avaliação de impacto, medidas de equidade e seus conflitos, detecção e mitigação de viés em dados e em resultados, técnicas de explicabilidade e seus limites, documentação de modelos e de conjuntos de dados, transparência ao usuário sobre uso de IA, direito a revisão humana de decisões automatizadas, contestação, e estruturas de gestão de risco e regulações usadas como exemplos de regime.",
+   "perguntas_chave": [
+    "Como identificar se um uso de IA é de alto risco e o que isso exige do projeto?",
+    "Que definições de equidade existem e por que não podem ser satisfeitas todas ao mesmo tempo?",
+    "Que técnicas de explicabilidade são confiáveis e para que público servem?",
+    "O que documentar sobre um modelo e seus dados para permitir responsabilização?",
+    "Como estruturar revisão humana e contestação de decisões automatizadas?",
+    "Como incorporar gestão de risco de IA ao ciclo de desenvolvimento sem torná-la burocracia?"
+   ],
+   "nao_cobre": [
+    "privacidade de dados enviados a modelos (privacidade-e-governanca-de-dados-em-ia)",
+    "segurança contra ataques (prompt-injection-e-seguranca-de-aplicacoes-com-modelos)",
+    "frameworks de conformidade em geral (seguranca-por-design)",
+    "direitos do titular e anonimização (ciclo-de-vida-dos-dados)",
+    "sustentabilidade e carbono (custo-e-eficiencia)",
+    "aprovação de ações em tempo de execução (supervisao-humana-e-controle-de-autonomia)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Barocas, Hardt, Narayanan — Fairness and Machine Learning: Limitations and Opportunities",
+     "Christoph Molnar — Interpretable Machine Learning",
+     "Cathy O'Neil — Weapons of Math Destruction",
+     "Chip Huyen — Designing Machine Learning Systems"
+    ],
+    "artigos": [
+     "Mitchell et al. — Model Cards for Model Reporting",
+     "Gebru et al. — Datasheets for Datasets",
+     "Ribeiro, Singh, Guestrin — \"Why Should I Trust You?\": Explaining the Predictions of Any Classifier",
+     "Lundberg, Lee — A Unified Approach to Interpreting Model Predictions",
+     "Kleinberg, Mullainathan, Raghavan — Inherent Trade-Offs in the Fair Determination of Risk Scores",
+     "Buolamwini, Gebru — Gender Shades: Intersectional Accuracy Disparities in Commercial Gender Classification",
+     "Raji et al. — Closing the AI Accountability Gap: Defining an End-to-End Framework for Internal Algorithmic Auditing"
+    ],
+    "blogs": [
+     "Google PAIR — People + AI Research"
+    ],
+    "sites": [
+     "NIST — AI Risk Management Framework",
+     "OECD — AI Principles",
+     "ISO/IEC 42001 — Artificial intelligence management system",
+     "Regulamento europeu de inteligência artificial (EU AI Act) — texto oficial",
+     "ANPD — publicações sobre inteligência artificial e decisões automatizadas"
+    ]
+   },
+   "termos_busca": [
+    "responsible AI engineering practices",
+    "algorithmic fairness metrics",
+    "model explainability interpretability",
+    "model cards datasheets",
+    "AI risk management framework",
+    "algorithmic impact assessment",
+    "IA responsável",
+    "equidade algorítmica e viés",
+    "explicabilidade de modelos",
+    "decisão automatizada revisão humana"
+   ]
+  },
+  {
+   "ordem": 31,
+   "slug": "antipadroes-e-criterios-de-decisao-em-ia",
+   "titulo": "Antipadrões e critérios de decisão em sistemas com IA",
+   "escopo": "Síntese transversal do assunto: antipadrões recorrentes (IA onde uma regra bastaria, demonstração que não vira produto, ausência de avaliação, agente quando um fluxo fixo serviria, complexidade prematura de recuperação ou de múltiplos agentes, confiança em filtro probabilístico como controle de segurança, dependência não versionada de modelo), heurísticas de escolha entre as técnicas dos tópicos anteriores e lista de verificação de prontidão para produção de uma funcionalidade com IA.",
+   "perguntas_chave": [
+    "Quais sinais indicam que a IA está sendo aplicada ao problema errado?",
+    "Por que tantas demonstrações não chegam à qualidade de produção e o que fecha essa distância?",
+    "Em que ordem introduzir complexidade: prompt, recuperação, ferramentas, agentes, ajuste fino?",
+    "Que itens verificar antes de liberar uma funcionalidade com IA a usuários reais?",
+    "Que decisões de IA merecem registro formal de decisão de arquitetura?"
+   ],
+   "nao_cobre": [
+    "detalhamento das técnicas (tópicos anteriores)",
+    "ADRs e fitness functions como prática (decisoes-e-documentacao)",
+    "revisão de prontidão para produção em geral (observabilidade-e-operacao)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Chip Huyen — AI Engineering",
+     "Chip Huyen — Designing Machine Learning Systems",
+     "Chen, Murphy, Parisa, Sculley, Underwood — Reliable Machine Learning"
+    ],
+    "artigos": [
+     "Sculley et al. — Hidden Technical Debt in Machine Learning Systems",
+     "Breck et al. — The ML Test Score: A Rubric for ML Production Readiness and Technical Debt Reduction",
+     "Martin Zinkevich — Rules of Machine Learning: Best Practices for ML Engineering",
+     "Kapoor et al. — AI Agents That Matter"
+    ],
+    "blogs": [
+     "Yan, Bischof, Frye, Husain, Liu, Shankar — What We Learned from a Year of Building with LLMs",
+     "Anthropic — Building effective agents",
+     "Hamel Husain — Your AI Product Needs Evals"
+    ],
+    "sites": [
+     "OWASP — Top 10 for Large Language Model Applications",
+     "Google — Rules of Machine Learning"
+    ]
+   },
+   "termos_busca": [
+    "LLM application anti-patterns",
+    "AI production readiness checklist",
+    "demo to production gap AI",
+    "when not to use agents",
+    "machine learning anti-patterns",
+    "antipadrões em sistemas com IA",
+    "checklist de produção para funcionalidades de IA",
+    "critérios de decisão em arquitetura de IA"
+   ]
+  }
+ ]
+}
