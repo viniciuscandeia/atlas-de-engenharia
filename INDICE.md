@@ -49,7 +49,7 @@ Legenda de status: ✅ pronto · ⏳ pendente
 | 19 | [arquitetura-de-clientes](assuntos/arquitetura-de-clientes/INDICE.md) | construir front-end web ou mobile | ✅ |
 | 20 | [custo-e-eficiencia](assuntos/custo-e-eficiencia/INDICE.md) | custo for restrição ou critério | ✅ |
 | 21 | [sociotecnico](assuntos/sociotecnico/INDICE.md) | definir times, ownership, experiência do desenvolvedor | ✅ |
-| 22 | multi-tenancy | atender múltiplos clientes na mesma instalação | ⏳ |
+| 22 | [multi-tenancy](assuntos/multi-tenancy/INDICE.md) | atender múltiplos clientes na mesma instalação | ✅ |
 | 23 | componentes-comuns-de-produto | precisar de busca, arquivos, notificações, import/export, relatórios | ⏳ |
 | 24 | ia-como-componente | usar LLM ou ML dentro do sistema | ⏳ |
 | 25 | integracao-e-legado | integrar com sistemas legados ou terceiros | ⏳ |

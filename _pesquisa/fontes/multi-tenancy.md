@@ -1,0 +1,275 @@
+---
+assunto: multi-tenancy
+tipo: registro bruto de fontes
+---
+
+# Fontes abertas: multi-tenancy
+
+Registro das URLs abertas na pesquisa dos 13 tópicos, sem duplicatas, agrupadas por tipo. "Tópicos" lista os números dos tópicos que usaram a fonte. O livro de Golding não teve o texto aberto (só páginas de catálogo); o SRE book foi lido online; ver ressalvas em cada tópico.
+
+## Livros (5)
+
+- https://books.google.com.br/books?id=HZcm0AEACAAJ&redir_esc=y
+  - Tópicos: 01
+  - Embasa: Página de descrição do livro de Golding; texto do capítulo não acessível
+- https://www.google.com/books/feeds/volumes?q=isbn:9781098140632
+  - Tópicos: 02, 03
+  - Embasa: Golding, Building Multi-Tenant SaaS Architectures (só descrição aberta; conteúdo por conhecimento consolidado); Registro de catálogo do livro de Golding (só descrição; texto dos capítulos não aberto)
+- https://sre.google/sre-book/handling-overload/
+  - Tópicos: 05, 06
+  - Embasa: Quotas por cliente, throttling adaptativo, criticidade, retentativas; Quotas por cliente que somam acima da capacidade, quotas globais, criticidade, rejeitar versus degradar, custo de rejeitar (SRE book, cap. 21)
+- http://books.google.com/books?id=bBsEEQAAQBAJ
+  - Tópicos: 11
+  - Embasa: Ficha do livro de Golding (feed de metadados; texto não aberto)
+- https://www.oreilly.com/library/view/building-multi-tenant-saas/9781098140632/
+  - Tópicos: 13
+  - Embasa: Livro de Golding citado por conhecimento consolidado; página retornou 403
+
+## Artigos (10)
+
+- https://docs.citusdata.com/en/v8.0/_static/mt-data-arch.pdf
+  - Tópicos: 01
+  - Embasa: Isolamento como continuum e critérios de escolha (Chong, Carraro, Wolter, 2006)
+- https://research.tudelft.nl/en/publications/multi-tenant-saas-applications-maintenance-dream-or-nightmare
+  - Tópicos: 01, 09
+  - Embasa: Apenas metadados do paper de Bezemer e Zaidman; não sustenta regra; Dados bibliográficos do paper de Bezemer e Zaidman (texto integral não acessado)
+- https://learn.microsoft.com/en-us/previous-versions/msp-n-p/hh534480(v=pandp.10)
+  - Tópicos: 02
+  - Embasa: Opções de partição de dados, extensão por tenant, isolamento por credencial restrita
+- https://architect.salesforce.com/fundamentals/platform-multitenant-architecture
+  - Tópicos: 02
+  - Embasa: Esquema único com identificador de tenant, tabela universal, tabelas de apoio de índice, particionamento por tenant
+- https://www.usenix.org/conference/osdi12/technical-sessions/presentation/shue
+  - Tópicos: 05
+  - Embasa: Justiça ponderada por tenant (Pisces), filas justas ponderadas (só resumo)
+- https://www.usenix.org/system/files/atc22-elhemali.pdf
+  - Tópicos: 05
+  - Embasa: Evolução do controle de admissão, rajada, capacidade adaptativa, admissão global
+- https://blog.cloudflare.com/counting-things-a-lot-of-different-things/
+  - Tópicos: 06
+  - Embasa: Janela deslizante aproximada, contagem assíncrona fora do caminho crítico, precisão versus custo
+- https://www.vldb.org/pvldb/vol4/p494-das.pdf
+  - Tópicos: 07
+  - Embasa: Albatross: fases de instantâneo, cópia iterativa e handover atômico, indisponibilidade de cerca de 300 ms
+- https://cs.brown.edu/courses/csci2270/archives/2012/papers/migration/zephyr.pdf
+  - Tópicos: 07
+  - Embasa: Zephyr: modos init, dual e finish, puxada sob demanda, correção com falhas
+- https://repository.tudelft.nl/record/uuid:d2e87722-f370-4a38-8d8c-adf686a12bf5
+  - Tópicos: 13
+  - Embasa: Resumo do trabalho de reengenharia de aplicação de tenant único em multi-tenant; só resumo e metadados abertos
+
+## Blogs (22)
+
+- https://aws.amazon.com/blogs/architecture/lets-architect-multi-tenant-saas-architectures/
+  - Tópicos: 01
+  - Embasa: Corpo truncado; só confirma a existência da série
+- https://www.citusdata.com/blog/2016/10/03/designing-your-saas-database-for-high-scalability/
+  - Tópicos: 02
+  - Embasa: Limites de banco por tenant, migração, tabelas compartilhadas
+- https://dev.to/software_mvp-factory/postgresql-multitenancy-without-row-level-security-526p
+  - Tópicos: 02
+  - Embasa: Catálogo em schema por tenant, migração em lotes, conexões (limites são estimativas do autor)
+- https://scalemind.dev/java/concurrency/threadlocal-pitfalls-and-context-propagation-in-java
+  - Tópicos: 03
+  - Embasa: Vazamento de contexto em threads reaproveitadas e propagação para tarefas assíncronas
+- https://www.citusdata.com/blog/2018/04/04/raw-sql-access-with-row-level-security/
+  - Tópicos: 04
+  - Embasa: RLS por papel de tenant para acesso bruto, cautela com desempenho
+- https://cockroachlabs.com/blog/6-takeaways-multitenancy-saas-webinar
+  - Tópicos: 04
+  - Embasa: Necessidades de isolamento variam; construção central de emissão de credenciais por tenant
+- https://builder.aws.com/content/3Eupj3d2bo4fEvlzYbICMZNhQ3B/fairness-in-multi-tenant-systems
+  - Tópicos: 05, 06
+  - Embasa: Justiça, quotas, capacidade empilhada, quota por custo, balde de fichas, admissão distribuída; Tipos de quota, limites rígidos e flexíveis, aplicação distribuída, custo variável por operação, aumento de limite, paradoxo da quota
+- https://builder.aws.com/content/3F06NpJ8YeoIGP8VHTw4n81pFn8/workload-isolation-using-shuffle-sharding
+  - Tópicos: 05
+  - Embasa: Shuffle sharding, matemática do raio de impacto, requisitos
+- https://builder.aws.com/content/3EuRcgkTP1MI0c7zM8W6HL3WIqA/avoiding-insurmountable-queue-backlogs
+  - Tópicos: 05
+  - Embasa: Filas por tenant, transbordo, backlog, lei de Little, idade da fila
+- https://stripe.com/blog/rate-limiters
+  - Tópicos: 06
+  - Embasa: Quatro tipos de limitador, lançamento em modo de observação, falha aberta, kill switch, mensagens acionáveis
+- https://www.notion.com/blog/sharding-postgres-at-notion
+  - Tópicos: 07
+  - Embasa: Chave de partição por workspace, 480 partições lógicas, roteamento na aplicação, escrita dupla, backfill, verificação, corte
+- https://www.notion.com/blog/the-great-re-shard
+  - Tópicos: 07
+  - Embasa: Re-shard por replicação lógica, corte em 4 etapas, replicação reversa, pausa de cerca de 1 segundo
+- https://www.citusdata.com/blog/2017/03/15/a-look-at-isolating-tenants/
+  - Tópicos: 07
+  - Embasa: Isolamento de tenant grande em shard próprio e depois mudança de nó
+- https://www.citusdata.com/blog/2022/09/19/citus-11-1-shards-postgres-tables-without-interruption/
+  - Tópicos: 07
+  - Embasa: Isolamento e rebalanceamento por replicação lógica sem bloquear escritas
+- https://www.bytebase.com/blog/multi-tenant-database-architecture-patterns-explained/
+  - Tópicos: 08
+  - Embasa: Provisionamento por esquema ou banco, registro central de tenants, complexidade de backup com esquemas separados
+- https://builder.aws.com/content/3ErTKQOTKc5NIw031UePBPxTQ6I/automating-safe-hands-off-deployments
+  - Tópicos: 09
+  - Embasa: Ondas, one-box, bake time, rollback automático por alarme, bloqueio por alarme ativo, janelas
+- https://turso.tech/blog/how-to-deploy-schema-changes-to-a-million-databases
+  - Tópicos: 09
+  - Embasa: Posição minoritária: migração preguiçosa (pull) por catálogo de scripts
+- https://multi-tenancy.blogspot.com/2010
+  - Tópicos: 09
+  - Embasa: Tese do autor: manutenção multi-tenant depende de implementação correta em camadas
+- https://learn.microsoft.com/en-nz/archive/blogs/gianpaolo/saas-simple-maturity-model
+  - Tópicos: 10
+  - Embasa: Níveis de maturidade de SaaS e personalização por configuração
+- https://www.honeycomb.io/blog/so-you-want-to-build-an-observability-tool
+  - Tópicos: 11
+  - Embasa: Definição de cardinalidade, tenant em eventos largos, limite de métricas
+- https://workos.com/blog/cryptographic-key-isolation-multi-tenant-saas
+  - Tópicos: 12
+  - Embasa: Isolamento criptográfico, envelope KEK/DEK, rotação por reembrulho, chave do cliente, revogação, limites
+- https://dev.to/kazuya_dev/aws-reinvent-2025-byok-the-key-to-meeting-enterprise-saas-security-demands-isv405-ao5
+  - Tópicos: 12
+  - Embasa: Padrões de chave do cliente, permissões mínimas, cache e revogação, modos de falha, telemetria própria
+
+## Sites e guias (48)
+
+- https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/overview
+  - Tópicos: 01
+  - Embasa: Tenant distinto de usuário; B2B, B2C e plataforma interna
+- https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/tenancy-models
+  - Tópicos: 01, 02, 13
+  - Embasa: Tenant versus implantação, espectro de isolamento, modelos e partições, hospedagem e operação, critérios; Espectro de isolamento, híbrido, tenants versus implantações; Tenant lógico versus implantação, modelos vertical e horizontalmente particionados, custo de vários modelos e preservação da identidade lógica ao mudar de modelo
+- https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/control-planes
+  - Tópicos: 01, 08
+  - Embasa: Responsabilidades, escopo e isolamento do plano de controle; planos global, por célula e por tenant; Plano de controle, orquestração de operações longas com política de falha por passo, componentes compartilhados, remoção de domínio no offboarding
+- https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/tenant-life-cycle
+  - Tópicos: 01, 08
+  - Embasa: Estado comercial versus técnico, mover, fundir e dividir tenants, tenants de teste; Estados comercial e técnico, trial, onboarding, suspensão e reativação, offboarding, retenção, eventos duplicados e fora de ordem
+- https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/identity
+  - Tópicos: 01, 10
+  - Embasa: Usuário em vários tenants, identidade única, direitos de uso por escopo; Escopos e autoridade de entitlements
+- https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/map-requests
+  - Tópicos: 01, 03
+  - Embasa: Mapear requisição a tenant e validar autorização; Fontes de resolução, proxy reverso, validação mesmo com host indicando tenant, desempenho e migração
+- https://docs.aws.amazon.com/wellarchitected/latest/saas-lens/silo-pool-and-bridge-models.html
+  - Tópicos: 01
+  - Embasa: Definições de silo, pool e ponte
+- https://docs.aws.amazon.com/whitepapers/latest/saas-architecture-fundamentals/control-plane-vs.-application-plane.html
+  - Tópicos: 01
+  - Embasa: Plano de controle versus plano de aplicação
+- https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/approaches/storage-data
+  - Tópicos: 02, 10, 13
+  - Embasa: Antipadrões, compartilhado/shard/dedicado, restauração, objetos; Personalização do modelo de dados e antipadrões de coluna ou tabela por tenant; Antipadrões de dados (tabela ou coluna por tenant, mudança manual de esquema, dependência de uma versão única de esquema) e ressalva sobre a complexidade da segurança por linha
+- https://learn.microsoft.com/en-us/azure/azure-sql/database/saas-tenancy-app-design-patterns
+  - Tópicos: 02
+  - Embasa: Escala por modelo, tenant líder da PK, híbrido, PITR por tenant
+- https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/service/postgresql
+  - Tópicos: 02
+  - Embasa: Comparação servidor/schema/tabelas, contexto por transação, política de linha, backup
+- https://docs.citusdata.com/en/stable/use_cases/multi_tenant.html
+  - Tópicos: 02
+  - Embasa: Chaves compostas, filtro por tenant, jsonb, isolar tenant grande
+- https://docs.citusdata.com/en/stable/sharding/data_modeling.html
+  - Tópicos: 02
+  - Embasa: Tenant em toda tabela, PK liderada por tenant, unicidade
+- https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html
+  - Tópicos: 03, 04, 12
+  - Embasa: Seletor x autorização, falha fechada, limpeza de contexto, filas, cache, acesso administrativo e auditoria; Contexto verificado, falhar fechado, RLS forçada, cache, arquivos, logs, IDs, credenciais, testes; Chave por tenant quando exigido, condição para apagar chave, auditoria e testes de isolamento
+- https://docs.aws.amazon.com/wellarchitected/latest/saas-lens/identity-and-access-management.html
+  - Tópicos: 03
+  - Embasa: Identidade de SaaS e propagação do token entre serviços
+- https://docs.aws.amazon.com/whitepapers/latest/saas-architecture-fundamentals/saas-identity.html
+  - Tópicos: 03
+  - Embasa: Token com usuário e tenant; evitar mapeamento separado
+- https://www.postgresql.org/docs/current/ddl-rowsecurity.html
+  - Tópicos: 04
+  - Embasa: Default deny, USING/WITH CHECK, bypass por dono e papéis, canais laterais de integridade referencial
+- https://docs.aws.amazon.com/whitepapers/latest/saas-architecture-fundamentals/tenant-isolation.html
+  - Tópicos: 04
+  - Embasa: Isolamento distinto de autenticação e autorização
+- https://docs.aws.amazon.com/wellarchitected/latest/saas-lens/tenant-isolation.html
+  - Tópicos: 04
+  - Embasa: Isolamento como requisito fundamental; fronteira cruzada é evento grave
+- https://learn.microsoft.com/en-us/azure/architecture/antipatterns/noisy-neighbor/noisy-neighbor
+  - Tópicos: 05, 13
+  - Embasa: Formas de ocorrência, ações de cliente e provedor, detecção, restrição de operações, QoS; Sinais de contenção, governança de recursos, medição por tenant e remanejamento de tenants
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling
+  - Tópicos: 06
+  - Embasa: Limite na dimensão que satura primeiro, localização do contador, rejeição barata, configuração em tempo de execução, degradação e priorização
+- https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/measure-consumption
+  - Tópicos: 06, 11
+  - Embasa: Métricas indicativas, transacionais e por requisição, estimativa versus exatidão, armazenamento confiável da medição; Métricas indicativas, transação, por requisição, estimativa, aviso sobre amostragem
+- https://docs.cloud.google.com/architecture/rate-limiting-strategies-techniques
+  - Tópicos: 06
+  - Embasa: Distinção entre quota de recurso e quota de taxa; pedido de aumento de quota
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/deployment-stamp
+  - Tópicos: 07, 09
+  - Embasa: Stamps, capacidade por proxy, mínimo de dois stamps, roteamento tenant para stamp, dificuldade de mover tenant entre stamps; Célula como unidade de implantação e de anel, cadências distintas, drift de governança
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding
+  - Tópicos: 07
+  - Embasa: Estratégias lookup/hash/geográfica, partições virtuais, mapa com cache, passos de movimentação por tenant, tenants de alto valor em shards dedicados
+- https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/approaches/overview
+  - Tópicos: 07
+  - Embasa: Stamps de tenant único ou multitenant, custo e automação da frota
+- https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/cell-routing.html
+  - Tópicos: 07
+  - Embasa: Roteador de células simples, sem lógica de negócio, mapeamento chave de partição para célula
+- https://docs.aws.amazon.com/wellarchitected/latest/saas-lens/operate.html
+  - Tópicos: 08, 11
+  - Embasa: OPS 3: onboarding automatizado, serviço de registro orquestrando administrador, tenant, cobrança e infraestrutura; Visões operacionais por tenant e plano, drill-down, tenant e plano em logs
+- https://wa.aws.amazon.com/saas.question.OPS_3.en.html
+  - Tópicos: 08
+  - Embasa: Processo único de onboarding, registro de progresso, smoke test, falha de cobrança tolerada
+- https://learn.microsoft.com/en-us/azure/azure-sql/database/saas-dbpertenant-restore-single-tenant?view=azuresql
+  - Tópicos: 08
+  - Embasa: Restauração de tenant em paralelo ou no lugar no modelo banco por tenant e a limitação em banco compartilhado
+- https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/updates
+  - Tópicos: 09, 10
+  - Embasa: Política de versões, adiamento com teto, anéis canário/adotante antecipado/usuários, visibilidade de versão por tenant; Feature flags para exposição progressiva e custo de versões por tenant
+- https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/approaches/deployment-configuration
+  - Tópicos: 09, 10, 13
+  - Embasa: Tenant como dado no catálogo, antipadrão de forks por tenant, flag não é diferença permanente; Flags versus configuração e entitlements; bifurcação por tenant; Antipadrões de implantação manual e de ramificação por tenant; lista de tenants como configuração ou como dado
+- https://alivedise.github.io/backend-engineering-essentials/multi-tenancy/schema-migrations-in-multi-tenant-systems
+  - Tópicos: 09
+  - Embasa: Catálogo, fila, paralelismo limitado, disjuntor, catch-up em ordem, skew, snapshot de provisionamento
+- https://learn.microsoft.com/en-in/azure/azure-sql/database/saas-multitenantdb-schema-management?view=azuresql
+  - Tópicos: 09
+  - Embasa: Execução de mudanças em grupo de bancos e banco-modelo para provisionamento
+- https://atlasgo.io/use-cases/database-per-tenant
+  - Tópicos: 09
+  - Embasa: Visão de frota, drift, agrupamento, canário e paralelismo (material de fornecedor)
+- https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/customization
+  - Tópicos: 10
+  - Embasa: Classificação de requisitos, limites de configuração, governança, testes de variantes e antipadrões
+- https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/approaches/integration
+  - Tópicos: 10
+  - Embasa: Webhooks, gateway de API, componentes compostos, camada anticorrupção
+- https://architect.salesforce.com/fundamentals/platform-multitenant-architecture
+  - Tópicos: 10
+  - Embasa: Arquitetura dirigida por metadados, colunas flexíveis, tabelas de índice dinâmicas, limites de governança
+- https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/approaches/cost-management-allocation
+  - Tópicos: 11
+  - Embasa: Propósito da medição, etiquetas por grupo, pipeline próprio, agregação assíncrona, antipadrões
+- https://opentelemetry.io/docs/concepts/signals/baggage/
+  - Tópicos: 11
+  - Embasa: Propagação de tenant e riscos do contexto propagado
+- https://prometheus.io/docs/practices/naming/
+  - Tópicos: 11
+  - Embasa: Rótulos criam séries; evitar valores ilimitados
+- https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/approaches/governance-compliance
+  - Tópicos: 12
+  - Embasa: Fronteiras de conformidade, linha de base comum, evidências, restrição de pessoal, ciclo de vida
+- https://docs.aws.amazon.com/wellarchitected/latest/saas-lens/silo-isolation.html
+  - Tópicos: 12
+  - Embasa: Silo para conformidade, prós e contras de custo e escala
+- https://docs.aws.amazon.com/wellarchitected/latest/saas-lens/tier-based-isolation.html
+  - Tópicos: 12
+  - Embasa: Isolamento como camada premium, mesma versão do ambiente compartilhado
+- https://cloudsecurityalliance.org/research/cloud-controls-matrix
+  - Tópicos: 12
+  - Embasa: Catálogo de controles, questionário padronizado, responsabilidade compartilhada
+- https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/checklist
+  - Tópicos: 13
+  - Embasa: Lista de prontidão para produção, acesso de suporte com menor privilégio, teste contínuo de isolamento e automação do ciclo de vida do tenant
+- https://docs.aws.amazon.com/whitepapers/latest/saas-architecture-fundamentals/saas-migration.html
+  - Tópicos: 13
+  - Embasa: Migração guiada pelo negócio e serviços compartilhados na frente da aplicação, mesmo em silo
+- https://docs.aws.amazon.com/wellarchitected/latest/saas-lens/saas-lens.html
+  - Tópicos: 13
+  - Embasa: Revisão de prontidão por pilares; aberta só a introdução

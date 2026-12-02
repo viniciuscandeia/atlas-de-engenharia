@@ -1,0 +1,631 @@
+{
+ "topicos": [
+  {
+   "ordem": 1,
+   "slug": "fundamentos-e-modelos-de-tenancy",
+   "titulo": "Fundamentos de multi-tenancy e modelos de implantação (silo, pool, híbrido)",
+   "escopo": "O que é um tenant e o que distingue multi-tenancy de multi-instância e de multiusuário. Espectro de compartilhamento por camada (computação, dados, rede, plano de controle): silo, pool, ponte e híbrido por faixa de plano. Hierarquia de tenants (organização, subcontas, workspaces), relação usuário-tenant (um para um, um usuário em vários tenants). Critérios de escolha: isolamento exigido, custo por tenant, número e tamanho dos tenants, exigências regulatórias, esforço operacional. Separação entre plano de controle e plano de aplicação.",
+   "perguntas_chave": [
+    "O que conta como tenant neste sistema e qual é a unidade de isolamento?",
+    "Quando compartilhar tudo, quando dedicar tudo e quando misturar por faixa de cliente?",
+    "Quais critérios objetivos orientam a escolha do modelo e como ela varia por camada?",
+    "Como modelar hierarquias de tenants e usuários que pertencem a vários tenants?",
+    "Quais decisões iniciais são caras de reverter depois?"
+   ],
+   "nao_cobre": [
+    "detalhe dos modelos de isolamento de dados (tópico próprio deste assunto)",
+    "monolito modular × microsserviços (arquitetura-e-estilos)",
+    "modelo de custo e precificação (custo-e-eficiencia)",
+    "autenticação e autorização de usuários (identidade-e-acesso)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Tod Golding, Building Multi-Tenant SaaS Architectures (O'Reilly, 2024)"
+    ],
+    "artigos": [
+     "Chong, Carraro, Wolter, Multi-Tenant Data Architecture (Microsoft, 2006)",
+     "Bezemer, Zaidman, Multi-Tenant SaaS Applications: Maintenance Dream or Nightmare? (IWPSE-EVOL 2010)"
+    ],
+    "blogs": [
+     "AWS Architecture Blog (série sobre SaaS)"
+    ],
+    "sites": [
+     "AWS Well-Architected Framework, SaaS Lens",
+     "Azure Architecture Center, Architect multitenant solutions"
+    ]
+   },
+   "termos_busca": [
+    "multi-tenancy fundamentals",
+    "silo pool bridge model SaaS",
+    "tenancy models trade-offs",
+    "control plane application plane SaaS",
+    "modelos de multi-tenancy",
+    "arquitetura multi-inquilino",
+    "tenant hierarquia organização workspace"
+   ]
+  },
+  {
+   "ordem": 2,
+   "slug": "modelos-de-isolamento-de-dados",
+   "titulo": "Modelos de isolamento de dados: banco, schema e linha",
+   "escopo": "Os três modelos clássicos de isolamento de dados (banco por tenant, schema por tenant, linhas compartilhadas com discriminador de tenant) e suas variantes híbridas. Para cada um: força do isolamento, custo por tenant, limites de escala (número de bancos, schemas, objetos de catálogo, conexões), impacto em pool de conexões, backup e restauração por tenant, migração de schema, consultas entre tenants e relatórios agregados. Modelagem no modelo compartilhado: coluna de tenant em todas as tabelas, chaves compostas com tenant, unicidade e integridade referencial por tenant, índices liderados pelo tenant. Aplicação do mesmo raciocínio a armazenamentos não relacionais, caches, índices de busca, filas e armazenamento de objetos.",
+   "perguntas_chave": [
+    "Quais são as garantias e os custos de cada modelo de isolamento?",
+    "A partir de quantos tenants o modelo de banco ou schema dedicado deixa de escalar, e por quê?",
+    "Como modelar chaves, unicidade e índices quando o tenant é uma coluna?",
+    "Como o modelo escolhido afeta backup, restauração e migração por tenant?",
+    "Como combinar modelos (compartilhado para pequenos, dedicado para grandes) sem duplicar o código?",
+    "Como isolar dados fora do banco relacional: cache, busca, fila, objetos?"
+   ],
+   "nao_cobre": [
+    "técnica geral de sharding e particionamento (banco-de-dados)",
+    "níveis de isolamento de transação (banco-de-dados)",
+    "mecanismos de garantia e prevenção de vazamento em runtime (tópico próprio deste assunto)",
+    "roteamento e posicionamento de tenants (tópico próprio deste assunto)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Tod Golding, Building Multi-Tenant SaaS Architectures (O'Reilly, 2024)",
+     "Martin Kleppmann, Designing Data-Intensive Applications (O'Reilly, 2017)"
+    ],
+    "artigos": [
+     "Chong, Carraro, Wolter, Multi-Tenant Data Architecture (Microsoft, 2006)",
+     "Aulbach, Grust, Jacobs, Kemper, Rittinger, Multi-Tenant Databases for Software as a Service: Schema-Mapping Techniques (SIGMOD 2008)",
+     "Weissman, Bobrowski, The Design of the Force.com Multitenant Internet Application Development Platform (SIGMOD 2009)"
+    ],
+    "blogs": [
+     "Citus Data blog (multi-tenant data modeling)",
+     "AWS Database Blog (multi-tenant data isolation)"
+    ],
+    "sites": [
+     "Azure Architecture Center, Multitenant SaaS database tenancy patterns",
+     "AWS Whitepaper, SaaS Storage Strategies"
+    ]
+   },
+   "termos_busca": [
+    "database per tenant vs schema per tenant vs shared schema",
+    "multi-tenant data model tenant_id",
+    "tenant discriminator column composite key",
+    "schema per tenant scalability limits",
+    "isolamento de dados por tenant",
+    "banco por tenant schema por tenant linha",
+    "modelagem multi-tenant chave composta"
+   ]
+  },
+  {
+   "ordem": 3,
+   "slug": "resolucao-e-propagacao-do-contexto-de-tenant",
+   "titulo": "Resolução do tenant e propagação do contexto",
+   "escopo": "Como identificar o tenant de cada operação e levar essa identidade até o último ponto de acesso a dados. Fontes de resolução: subdomínio ou domínio próprio, caminho, cabeçalho, claim do token, credencial de API. Regra de confiar apenas em fonte autenticada e nunca em parâmetro livre do cliente. Contexto de tenant como objeto explícito × contexto implícito do fluxo de execução; propagação entre serviços, em mensagens e eventos, jobs em background, tarefas agendadas e execuções assíncronas; riscos de vazamento de contexto em pools de threads e de conexões. Operações sem tenant (sistema) e operações entre tenants (administração, suporte, personificação) com trilha explícita.",
+   "perguntas_chave": [
+    "De onde vem a identidade do tenant e qual fonte é confiável?",
+    "Como garantir que o contexto chegue a jobs, consumidores de mensagens e chamadas entre serviços?",
+    "Como evitar que o contexto de um tenant vaze para outra requisição em recursos reutilizados?",
+    "Como tratar operações de sistema e acessos de suporte que cruzam tenants?",
+    "O que deve acontecer quando o contexto está ausente: falhar ou assumir um padrão?"
+   ],
+   "nao_cobre": [
+    "protocolos de autenticação e emissão de tokens (identidade-e-acesso)",
+    "modelos de autorização RBAC, ABAC, ReBAC (identidade-e-acesso)",
+    "propagação de contexto de tracing (observabilidade-e-operacao)",
+    "DNS, TLS e proxies (infraestrutura-e-runtime)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Tod Golding, Building Multi-Tenant SaaS Architectures (O'Reilly, 2024)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "AWS Architecture Blog (série sobre SaaS)"
+    ],
+    "sites": [
+     "AWS Well-Architected Framework, SaaS Lens",
+     "Azure Architecture Center, Map requests to tenants in a multitenant solution",
+     "OWASP Cheat Sheet Series, Multi Tenant Security Cheat Sheet"
+    ]
+   },
+   "termos_busca": [
+    "tenant resolution subdomain header token claim",
+    "tenant context propagation",
+    "tenant context background jobs async",
+    "map requests to tenants",
+    "resolução de tenant",
+    "propagação de contexto de tenant",
+    "identificação do tenant na requisição"
+   ]
+  },
+  {
+   "ordem": 4,
+   "slug": "garantia-de-isolamento-e-prevencao-de-vazamento",
+   "titulo": "Garantia do isolamento e prevenção de vazamento entre tenants",
+   "escopo": "Mecanismos que impedem, por construção, que um tenant leia ou altere dados de outro. Escopo obrigatório por padrão na camada de acesso a dados (filtro automático, negar por padrão quando não há tenant), políticas de segurança em nível de linha no banco, credenciais e papéis de acesso restritos por tenant emitidos em runtime, defesa em profundidade combinando aplicação e armazenamento. Pontos de vazamento típicos: chaves de cache sem tenant, índices de busca, arquivos e URLs, logs e mensagens de erro, exportações, consultas brutas que fogem do filtro, referência direta a identificador de outro tenant, canais laterais (tempo, contagem, unicidade global). Verificação: testes automatizados de isolamento entre tenants, tenants canário, análise estática e revisão das rotas de fuga.",
+   "perguntas_chave": [
+    "Como tornar impossível, e não apenas improvável, esquecer o filtro de tenant?",
+    "Quando usar políticas no banco, filtro na aplicação ou ambos?",
+    "Quais são os pontos de vazamento fora do banco principal?",
+    "Como testar isolamento de forma contínua e automatizada?",
+    "Como restringir o alcance de uma credencial ao tenant da requisição?",
+    "Quais canais laterais revelam dados ou a existência de outro tenant?"
+   ],
+   "nao_cobre": [
+    "threat modeling e menor privilégio em geral (seguranca-por-design)",
+    "modelos de autorização dentro do tenant (identidade-e-acesso)",
+    "estratégia geral de testes (testes-e-qualidade)",
+    "mensagens de erro que não vazam dados em geral (erros-e-validacao)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Tod Golding, Building Multi-Tenant SaaS Architectures (O'Reilly, 2024)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "AWS Database Blog (multi-tenant data isolation with row level security)",
+     "Citus Data blog"
+    ],
+    "sites": [
+     "OWASP Cheat Sheet Series, Multi Tenant Security Cheat Sheet",
+     "OWASP Top 10, Broken Access Control",
+     "AWS Whitepaper, SaaS Tenant Isolation Strategies",
+     "PostgreSQL Documentation, Row Security Policies"
+    ]
+   },
+   "termos_busca": [
+    "tenant isolation enforcement",
+    "row level security multi-tenant",
+    "cross-tenant data leak prevention",
+    "tenant isolation testing",
+    "default deny tenant scoping",
+    "vazamento de dados entre tenants",
+    "segurança em nível de linha multi-tenant",
+    "teste de isolamento de tenant"
+   ]
+  },
+  {
+   "ordem": 5,
+   "slug": "noisy-neighbor",
+   "titulo": "Noisy neighbor: contenção de recursos compartilhados e justiça entre tenants",
+   "escopo": "O problema do vizinho barulhento visto pela ótica do tenant: como a carga de um tenant degrada os demais em cada recurso compartilhado (CPU, memória, E/S, conexões de banco, locks, cache, filas, workers, dependências externas). Causas típicas: tenant muito maior que a média, consultas caras, lotes e importações, picos sincronizados. Detecção e atribuição por tenant. Mitigações: filas e pools por tenant ou por classe, escalonamento justo, limites de concorrência por tenant, priorização por plano, shuffle sharding aplicado a tenants, separação de cargas interativas e em lote, promoção de tenants grandes para recursos dedicados. Trade-off entre eficiência de compartilhamento e previsibilidade.",
+   "perguntas_chave": [
+    "Quais recursos compartilhados permitem que um tenant afete os outros?",
+    "Como detectar e atribuir a degradação a um tenant específico?",
+    "Como garantir justiça em filas e workers compartilhados?",
+    "Quando limitar, quando isolar e quando mover o tenant para recursos dedicados?",
+    "Como evitar que um tenant esgote o pool de conexões ou o cache de todos?",
+    "Como lidar com a distribuição desigual de tamanho entre tenants?"
+   ],
+   "nao_cobre": [
+    "padrão bulkhead e arquitetura celular em geral (resiliencia-e-tolerancia-a-falhas)",
+    "algoritmos de rate limiting e load shedding (resiliencia-e-tolerancia-a-falhas)",
+    "prioridade e justiça genérica em filas (mensageria-e-processamento-assincrono)",
+    "definição e aplicação de quotas (tópico próprio deste assunto)",
+    "capacity planning (escalabilidade-e-performance)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Tod Golding, Building Multi-Tenant SaaS Architectures (O'Reilly, 2024)",
+     "Betsy Beyer et al., Site Reliability Engineering (O'Reilly, 2016)"
+    ],
+    "artigos": [
+     "Verbitski et al., Amazon Aurora: Design Considerations for High Throughput Cloud-Native Relational Databases (SIGMOD 2017)",
+     "Shue, Freedman, Shaikh, Performance Isolation and Fairness for Multi-Tenant Cloud Storage (OSDI 2012)",
+     "Elhemali et al., Amazon DynamoDB: A Scalable, Predictably Performant, and Fully Managed NoSQL Database Service (USENIX ATC 2022)"
+    ],
+    "blogs": [
+     "Amazon Builders' Library, Fairness in multi-tenant systems",
+     "Amazon Builders' Library, Workload isolation using shuffle-sharding",
+     "Amazon Builders' Library, Avoiding insurmountable queue backlogs"
+    ],
+    "sites": [
+     "Azure Architecture Center, Noisy Neighbor antipattern"
+    ]
+   },
+   "termos_busca": [
+    "noisy neighbor multi-tenant",
+    "fairness in multi-tenant systems",
+    "per-tenant fair queuing",
+    "shuffle sharding tenants",
+    "performance isolation multi-tenant",
+    "vizinho barulhento",
+    "justiça entre tenants",
+    "isolamento de desempenho por tenant"
+   ]
+  },
+  {
+   "ordem": 6,
+   "slug": "quotas-por-tenant",
+   "titulo": "Quotas e limites por tenant",
+   "escopo": "Quota como contrato de consumo por tenant, distinta do rate limiting de proteção. Tipos: taxa (requisições ou operações por tempo), concorrência, volume acumulado (armazenamento, registros, usuários, itens) e orçamento por período. Limites rígidos × flexíveis, avisos antecipados, tolerância e rajada, comportamento ao exceder (rejeitar, enfileirar, degradar, cobrar excedente). Definição por plano com sobrescrita por tenant e hierarquia de limites (tenant, subconta, usuário, chave). Medição de uso: contadores exatos × aproximados, contagem distribuída e consistência do contador, reconciliação, janela e reinício de período. Onde aplicar a verificação (borda, serviço, recurso), custo da verificação no caminho crítico e comportamento quando o serviço de quota falha. Limites de serviço internos como proteção do sistema, processo de aumento de limite e transparência do consumo para o tenant.",
+   "perguntas_chave": [
+    "Quais dimensões de consumo precisam de quota e qual tipo de limite cabe em cada uma?",
+    "Como definir limites por plano e permitir exceções por tenant sem código especial?",
+    "Como medir uso de forma distribuída com precisão suficiente e custo baixo?",
+    "O que fazer quando o tenant excede: bloquear, degradar, avisar ou cobrar?",
+    "A verificação de quota deve falhar aberta ou fechada quando o medidor está indisponível?",
+    "Como expor consumo e limites ao tenant e tratar pedidos de aumento?"
+   ],
+   "nao_cobre": [
+    "rate limiting de API: contrato, cabeçalhos e códigos de resposta (apis-e-contratos)",
+    "algoritmos de rate limiting e rate limiting como proteção (resiliencia-e-tolerancia-a-falhas)",
+    "cobrança e faturamento do uso (componentes-comuns-de-produto e custo-e-eficiencia)",
+    "autorização por funcionalidade do plano (identidade-e-acesso)"
+   ],
+   "cobre_obrigatorios": [
+    "quotas por tenant"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Tod Golding, Building Multi-Tenant SaaS Architectures (O'Reilly, 2024)",
+     "Betsy Beyer et al., Site Reliability Engineering (O'Reilly, 2016)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Amazon Builders' Library, Fairness in multi-tenant systems",
+     "Stripe Engineering Blog, Scaling your API with rate limiters",
+     "Google Cloud Blog (quotas and rate limiting strategies)"
+    ],
+    "sites": [
+     "Google Cloud Architecture Center, Rate-limiting strategies and techniques",
+     "Azure Architecture Center, Throttling pattern",
+     "AWS Well-Architected Framework, SaaS Lens"
+    ]
+   },
+   "termos_busca": [
+    "per-tenant quotas",
+    "tenant usage limits hard soft quota",
+    "quota enforcement distributed counters",
+    "usage metering multi-tenant",
+    "service limits quota increase",
+    "quotas por tenant",
+    "limites de uso por plano",
+    "medição de consumo por tenant"
+   ]
+  },
+  {
+   "ordem": 7,
+   "slug": "posicionamento-e-roteamento-de-tenants",
+   "titulo": "Posicionamento, roteamento e movimentação de tenants",
+   "escopo": "Como decidir onde cada tenant mora e como chegar até lá. Catálogo de tenants como fonte da verdade do mapeamento tenant para unidade de implantação (banco, shard, célula, região); roteamento na borda e na camada de dados, cache do mapeamento e sua invalidação. Estratégias de posicionamento: por tamanho, por plano, por região, por afinidade; densidade e empacotamento de tenants; tratamento de tenants muito grandes. Rebalanceamento e movimentação de um tenant entre unidades ou entre modelos (compartilhado para dedicado e o inverso) com mínimo de indisponibilidade: cópia, sincronização, corte e reversão. Residência de dados por tenant como restrição de posicionamento.",
+   "perguntas_chave": [
+    "Onde fica registrado em qual unidade cada tenant está e quem consulta esse registro?",
+    "Quais critérios definem o posicionamento de um tenant novo?",
+    "Como mover um tenant entre unidades sem parar o serviço nem perder dados?",
+    "Como promover um tenant do modelo compartilhado para o dedicado?",
+    "Como atender exigência de residência de dados por tenant?",
+    "O que acontece quando o catálogo de tenants fica indisponível?"
+   ],
+   "nao_cobre": [
+    "técnica de sharding, hash consistente e particionamento (banco-de-dados e escalabilidade-e-performance)",
+    "arquitetura celular e raio de impacto como padrão de resiliência (resiliencia-e-tolerancia-a-falhas)",
+    "arquitetura multi-região e replicação entre regiões (resiliencia-e-tolerancia-a-falhas, banco-de-dados)",
+    "service discovery e DNS (infraestrutura-e-runtime)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Tod Golding, Building Multi-Tenant SaaS Architectures (O'Reilly, 2024)",
+     "Martin Kleppmann, Designing Data-Intensive Applications (O'Reilly, 2017)"
+    ],
+    "artigos": [
+     "Das, Nishimura, Agrawal, El Abbadi, Albatross: Lightweight Elasticity in Shared Storage Databases for the Cloud using Live Data Migration (VLDB 2011)",
+     "Elmore, Das, Agrawal, El Abbadi, Zephyr: Live Migration in Shared Nothing Databases for Elastic Cloud Platforms (SIGMOD 2011)"
+    ],
+    "blogs": [
+     "Slack Engineering blog",
+     "Notion blog (sharding Postgres)",
+     "Citus Data blog (tenant isolation and shard rebalancing)"
+    ],
+    "sites": [
+     "Azure Architecture Center, Deployment Stamps pattern",
+     "Azure Architecture Center, Sharding pattern",
+     "AWS Well-Architected, Reducing the Scope of Impact with Cell-Based Architecture"
+    ]
+   },
+   "termos_busca": [
+    "tenant placement strategy",
+    "tenant catalog routing",
+    "tenant to shard mapping",
+    "live tenant migration",
+    "deployment stamps multi-tenant",
+    "data residency per tenant",
+    "roteamento de tenants",
+    "migração de tenant entre shards",
+    "catálogo de tenants"
+   ]
+  },
+  {
+   "ordem": 8,
+   "slug": "ciclo-de-vida-do-tenant",
+   "titulo": "Ciclo de vida do tenant: provisionamento, suspensão e encerramento",
+   "escopo": "Estados de um tenant e suas transições: cadastro, provisionamento automatizado e idempotente de recursos, ativação, período de teste, mudança de plano, suspensão, reativação, encerramento e remoção. Provisionamento como fluxo de várias etapas com falha parcial e compensação. Dados iniciais e configuração padrão. Operações por tenant sobre os dados: exportação completa, portabilidade, restauração isolada de um único tenant, clonagem para ambiente de teste, remoção verificável em todos os armazenamentos (banco, cache, busca, arquivos, backups). Tenants de teste, de demonstração e internos.",
+   "perguntas_chave": [
+    "Quais estados um tenant tem e o que o sistema permite em cada um?",
+    "Como tornar o provisionamento automático, idempotente e recuperável após falha parcial?",
+    "Como restaurar ou exportar os dados de um único tenant em cada modelo de isolamento?",
+    "Como garantir que o encerramento remove os dados do tenant de todos os lugares?",
+    "Como tratar suspensão por inadimplência sem perder dados?",
+    "Como mudar o plano de um tenant em uso?"
+   ],
+   "nao_cobre": [
+    "política de retenção, soft delete e direitos do titular (ciclo-de-vida-dos-dados)",
+    "estratégia geral de backup e restore (ciclo-de-vida-dos-dados)",
+    "máquinas de estado como técnica (concorrencia-e-estado)",
+    "saga e execução durável (sistemas-distribuidos-e-consistencia, mensageria-e-processamento-assincrono)",
+    "ciclo de vida de contas de usuário (identidade-e-acesso)",
+    "infraestrutura como código (infraestrutura-e-runtime)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Tod Golding, Building Multi-Tenant SaaS Architectures (O'Reilly, 2024)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "AWS Architecture Blog (série sobre SaaS, tenant onboarding)"
+    ],
+    "sites": [
+     "AWS Well-Architected Framework, SaaS Lens",
+     "Azure Architecture Center, Tenant lifecycle considerations in a multitenant solution"
+    ]
+   },
+   "termos_busca": [
+    "tenant onboarding automation",
+    "tenant provisioning idempotent",
+    "tenant offboarding data deletion",
+    "per-tenant backup restore",
+    "tenant lifecycle states",
+    "provisionamento de tenant",
+    "ciclo de vida do tenant",
+    "exclusão de dados do tenant"
+   ]
+  },
+  {
+   "ordem": 9,
+   "slug": "evolucao-de-schema-e-versoes-entre-tenants",
+   "titulo": "Evolução de schema e de versão em muitos tenants",
+   "escopo": "O que muda em migrações e implantações quando há N bancos, schemas ou unidades por tenant. Execução de migração em leque: orquestração, paralelismo controlado, retomada, registro de versão por tenant, tratamento de tenants que falham e de divergência de schema. Convivência de versões de schema e de aplicação entre tenants; versão única para todos × tenants fixados em versão. Implantação progressiva por tenant: anéis, tenants canário, ordem por risco e por plano, janelas de manutenção por tenant. Impacto de migrações pesadas no modelo compartilhado sobre todos os tenants.",
+   "perguntas_chave": [
+    "Como aplicar uma migração em milhares de bancos ou schemas com segurança e retomada?",
+    "Como detectar e corrigir divergência de schema entre tenants?",
+    "Vale permitir tenants em versões diferentes, e qual é o custo?",
+    "Como escolher a ordem de tenants numa implantação progressiva?",
+    "Como evitar que uma migração no modelo compartilhado degrade todos os tenants?"
+   ],
+   "nao_cobre": [
+    "técnica de migração de schema, DDL online, backfill e expand/contract (banco-de-dados)",
+    "ordem de implantação entre schema e aplicação, canary e blue/green em geral (entrega-continua)",
+    "feature flags como mecanismo (entrega-continua)",
+    "versionamento de API (apis-e-contratos)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Tod Golding, Building Multi-Tenant SaaS Architectures (O'Reilly, 2024)"
+    ],
+    "artigos": [
+     "Bezemer, Zaidman, Multi-Tenant SaaS Applications: Maintenance Dream or Nightmare? (IWPSE-EVOL 2010)"
+    ],
+    "blogs": [
+     "Amazon Builders' Library, Automating safe, hands-off deployments"
+    ],
+    "sites": [
+     "Azure Architecture Center, Considerations for updating a multitenant solution",
+     "Azure Architecture Center, Deployment Stamps pattern"
+    ]
+   },
+   "termos_busca": [
+    "schema migration across tenants",
+    "database per tenant migrations at scale",
+    "tenant-by-tenant rollout deployment rings",
+    "schema drift multi-tenant",
+    "canary tenant",
+    "migração de schema em múltiplos tenants",
+    "implantação progressiva por tenant"
+   ]
+  },
+  {
+   "ordem": 10,
+   "slug": "configuracao-e-personalizacao-por-tenant",
+   "titulo": "Configuração, personalização e extensibilidade por tenant",
+   "escopo": "Como atender diferenças entre tenants sem ramificar o código. Configuração por tenant com herança de padrões (global, plano, tenant) e seu armazenamento, cache e validação. Habilitação de funcionalidades por plano e por tenant (entitlements). Extensão do modelo de dados: campos personalizados por colunas reservadas, tabela de atributos, documento semiestruturado ou metadados, com seus efeitos em consulta, índice e validação. Fluxos, regras e identidade visual configuráveis; domínios próprios. Pontos de extensão e execução de código ou lógica fornecida pelo tenant com isolamento e limites. Risco de explosão de combinações e de o produto virar um conjunto de variações por cliente.",
+   "perguntas_chave": [
+    "Como modelar configuração por tenant com padrões e sobrescritas?",
+    "Quais são as opções para campos personalizados e o custo de cada uma em consulta e índice?",
+    "Como separar o que o plano permite do que o tenant configurou?",
+    "Até onde permitir personalização antes de comprometer a manutenção?",
+    "Como executar lógica fornecida pelo tenant com segurança?",
+    "Como testar um produto com muitas combinações de configuração?"
+   ],
+   "nao_cobre": [
+    "feature flags para entrega e experimentação (entrega-continua)",
+    "configuração em runtime da infraestrutura (infraestrutura-e-runtime)",
+    "autorização e papéis dentro do tenant (identidade-e-acesso)",
+    "modelagem e desnormalização em geral (banco-de-dados)",
+    "arquitetura de plugins como estilo (arquitetura-e-estilos)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Tod Golding, Building Multi-Tenant SaaS Architectures (O'Reilly, 2024)",
+     "Bill Karwin, SQL Antipatterns (Pragmatic Bookshelf, 2010)"
+    ],
+    "artigos": [
+     "Weissman, Bobrowski, The Design of the Force.com Multitenant Internet Application Development Platform (SIGMOD 2009)",
+     "Aulbach, Grust, Jacobs, Kemper, Rittinger, Multi-Tenant Databases for Software as a Service: Schema-Mapping Techniques (SIGMOD 2008)",
+     "Chong, Carraro, Architecture Strategies for Catching the Long Tail (Microsoft, 2006)"
+    ],
+    "blogs": [],
+    "sites": [
+     "AWS Well-Architected Framework, SaaS Lens",
+     "Azure Architecture Center, Architect multitenant solutions"
+    ]
+   },
+   "termos_busca": [
+    "per-tenant configuration",
+    "tenant customization custom fields",
+    "metadata-driven multi-tenant architecture",
+    "entitlements per plan tenant",
+    "extensible schema EAV JSON custom fields",
+    "configuração por tenant",
+    "campos personalizados multi-tenant",
+    "personalização por cliente SaaS"
+   ]
+  },
+  {
+   "ordem": 11,
+   "slug": "observabilidade-e-medicao-por-tenant",
+   "titulo": "Observabilidade, medição de consumo e operação por tenant",
+   "escopo": "A visão por tenant sobre o que o sistema já mede. Dimensão de tenant em logs, métricas e traces e o problema de cardinalidade; saúde e nível de serviço por tenant e por plano; identificação dos maiores consumidores. Medição de consumo por tenant em recursos compartilhados como insumo para quotas, cobrança e atribuição de custo: o que medir, onde instrumentar, rateio de recursos compartilhados. Operação e suporte: console administrativo de tenants, acesso de suporte com escopo e trilha, diagnóstico de incidente restrito a um tenant, comunicação de incidente por tenant afetado.",
+   "perguntas_chave": [
+    "Como incluir o tenant na telemetria sem explodir a cardinalidade?",
+    "Como saber se um tenant específico está saudável, e não só a média?",
+    "Como medir o consumo de cada tenant em recursos compartilhados?",
+    "Quais ferramentas de operação e suporte por tenant são necessárias desde cedo?",
+    "Como identificar rapidamente quais tenants um incidente afetou?"
+   ],
+   "nao_cobre": [
+    "logs, métricas, tracing, SLO e alertas em geral (observabilidade-e-operacao)",
+    "alocação e atribuição de custo como prática financeira (custo-e-eficiencia)",
+    "trilha de auditoria de segurança (seguranca-por-design)",
+    "eventos de analytics de produto (componentes-comuns-de-produto)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Tod Golding, Building Multi-Tenant SaaS Architectures (O'Reilly, 2024)",
+     "Charity Majors, Liz Fong-Jones, George Miranda, Observability Engineering (O'Reilly, 2022)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "AWS Architecture Blog (série sobre SaaS, cost per tenant)",
+     "Honeycomb blog (high cardinality)"
+    ],
+    "sites": [
+     "AWS Well-Architected Framework, SaaS Lens",
+     "Azure Architecture Center, Measure the consumption of each tenant"
+    ]
+   },
+   "termos_busca": [
+    "tenant-aware observability",
+    "per-tenant metrics high cardinality",
+    "per-tenant SLO",
+    "tenant consumption metering",
+    "cost per tenant shared resources",
+    "observabilidade por tenant",
+    "medição de consumo por tenant",
+    "custo por tenant"
+   ]
+  },
+  {
+   "ordem": 12,
+   "slug": "criptografia-e-conformidade-por-tenant",
+   "titulo": "Chaves, criptografia e exigências de conformidade por tenant",
+   "escopo": "Requisitos de isolamento que vêm de contrato e regulação e se resolvem por tenant. Chave de criptografia por tenant e hierarquia de chaves, chave gerenciada pelo cliente e revogação, remoção de dados por descarte de chave. Segregação exigida por clientes regulados: quando o isolamento lógico basta e quando se exige o físico. Identidade e conexão corporativa por tenant como requisito de isolamento (federação e rede privada por tenant) no nível de decisão de arquitetura. Evidências de isolamento para auditorias e questionários de clientes. Impacto dessas exigências na escolha do modelo de tenancy e no custo.",
+   "perguntas_chave": [
+    "Quando usar chave por tenant e o que isso garante de fato?",
+    "Como oferecer chave controlada pelo cliente e lidar com a revogação?",
+    "Quais exigências regulatórias ou contratuais forçam isolamento dedicado?",
+    "Como demonstrar a um cliente ou auditor que o isolamento funciona?",
+    "Como essas exigências alteram o modelo de tenancy e o custo por tenant?"
+   ],
+   "nao_cobre": [
+    "algoritmos, gestão e rotação de chaves em geral (seguranca-por-design)",
+    "protocolos de federação e autenticação (identidade-e-acesso)",
+    "privacidade by design e regimes legais (seguranca-por-design)",
+    "direitos do titular, retenção e anonimização (ciclo-de-vida-dos-dados)",
+    "segmentação de rede em geral (infraestrutura-e-runtime)",
+    "residência de dados como critério de posicionamento (tópico próprio deste assunto)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Tod Golding, Building Multi-Tenant SaaS Architectures (O'Reilly, 2024)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "AWS Security Blog (multi-tenant encryption strategies)"
+    ],
+    "sites": [
+     "OWASP Cheat Sheet Series, Multi Tenant Security Cheat Sheet",
+     "AWS Whitepaper, SaaS Tenant Isolation Strategies",
+     "Azure Architecture Center, Architectural approaches for governance and compliance in multitenant solutions",
+     "Cloud Security Alliance, Cloud Controls Matrix"
+    ]
+   },
+   "termos_busca": [
+    "per-tenant encryption keys",
+    "customer managed keys multi-tenant",
+    "crypto shredding tenant deletion",
+    "tenant isolation compliance evidence",
+    "bring your own key SaaS",
+    "chave de criptografia por tenant",
+    "conformidade multi-tenant",
+    "isolamento exigido por regulação"
+   ]
+  },
+  {
+   "ordem": 13,
+   "slug": "antipadroes-e-evolucao-da-arquitetura-multi-tenant",
+   "titulo": "Antipadrões e evolução de uma arquitetura multi-tenant",
+   "escopo": "Erros recorrentes e caminhos de evolução. Antipadrões: tenant acrescentado depois sem coluna ou contexto, filtro de tenant manual em cada consulta, código ramificado por cliente, instância dedicada por cliente tratada como multi-tenancy, tenant gigante não previsto, unicidade global que vaza existência, ausência de ferramentas por tenant. Conversão de sistema de tenant único em multi-tenant: introdução do identificador de tenant, preenchimento retroativo, consolidação de instâncias. Evolução entre modelos conforme o número e o perfil de tenants mudam. Lista de verificação de prontidão para produção de um sistema multi-tenant.",
+   "perguntas_chave": [
+    "Quais erros de multi-tenancy só aparecem em escala ou no primeiro incidente?",
+    "Como converter um sistema de tenant único em multi-tenant de forma incremental?",
+    "Quais sinais indicam que o modelo de tenancy atual precisa mudar?",
+    "Como consolidar instâncias dedicadas num ambiente compartilhado?",
+    "O que verificar antes de colocar um sistema multi-tenant em produção?"
+   ],
+   "nao_cobre": [
+    "strangler fig e migração de legado em geral (integracao-e-legado)",
+    "backfill e migração de schema como técnica (banco-de-dados)",
+    "débito técnico e arquitetura evolutiva em geral (decisoes-e-documentacao)",
+    "antipadrões gerais de escalabilidade (escalabilidade-e-performance)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Tod Golding, Building Multi-Tenant SaaS Architectures (O'Reilly, 2024)"
+    ],
+    "artigos": [
+     "Bezemer, Zaidman, Multi-Tenant SaaS Applications: Maintenance Dream or Nightmare? (IWPSE-EVOL 2010)",
+     "Bezemer, Zaidman et al., Enabling Multi-Tenancy: An Industrial Experience Report (ICSM 2010)"
+    ],
+    "blogs": [
+     "AWS Architecture Blog (série sobre SaaS, migration to multi-tenant)"
+    ],
+    "sites": [
+     "AWS Well-Architected Framework, SaaS Lens",
+     "Azure Architecture Center, Multitenancy checklist",
+     "Azure Architecture Center, Noisy Neighbor antipattern"
+    ]
+   },
+   "termos_busca": [
+    "multi-tenant antipatterns",
+    "migrate single-tenant to multi-tenant",
+    "retrofit tenant_id existing application",
+    "multi-tenancy pitfalls production",
+    "multitenancy checklist",
+    "antipadrões multi-tenant",
+    "migrar de single-tenant para multi-tenant",
+    "armadilhas de multi-tenancy"
+   ]
+  }
+ ]
+}
