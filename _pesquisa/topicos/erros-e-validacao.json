@@ -1,0 +1,1076 @@
+{
+ "topicos": [
+  {
+   "ordem": 1,
+   "slug": "fundamentos-de-erros-e-validacao",
+   "titulo": "Fundamentos de erros e validação",
+   "escopo": "Vocabulário e modelo mental do assunto: distinção entre falta, erro e falha; diferença entre defeito de programação, falha esperada do ambiente e rejeição legítima de uma entrada; tratamento de erros como preocupação de design e não como detalhe de implementação; custo do caminho de erro (código pouco exercitado, estado inconsistente, diagnóstico difícil); relação entre validação e tratamento de erro; mapa dos demais tópicos do assunto.",
+   "perguntas_chave": [
+    "Qual a diferença entre falta, erro e falha, e por que essa distinção muda a decisão de tratamento?",
+    "O que separa um defeito de programação de uma falha esperada e de uma entrada inválida?",
+    "Por que o código de tratamento de erro concentra tantos incidentes graves em produção?",
+    "Quais propriedades um bom tratamento de erros deve ter (visibilidade, preservação de invariantes, diagnosticabilidade, ação possível)?",
+    "Como validação e tratamento de erros se dividem e se complementam?"
+   ],
+   "nao_cobre": [
+    "Modos de falha de sistemas distribuídos e padrões de resiliência (6)",
+    "Contratos e invariantes como técnica de modelagem de código (3)",
+    "Validação como defesa contra ataque (10)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "John Ousterhout — A Philosophy of Software Design",
+     "Steve McConnell — Code Complete",
+     "Michael Nygard — Release It!",
+     "Andrew Hunt e David Thomas — The Pragmatic Programmer"
+    ],
+    "artigos": [
+     "Avizienis, Laprie, Randell e Landwehr — Basic Concepts and Taxonomy of Dependable and Secure Computing",
+     "Yuan et al. — Simple Testing Can Prevent Most Critical Failures (OSDI 2014)",
+     "John B. Goodenough — Exception Handling: Issues and a Proposed Notation",
+     "Flaviu Cristian — Exception Handling and Software Fault Tolerance"
+    ],
+    "blogs": [
+     "Joe Duffy — The Error Model"
+    ],
+    "sites": [
+     "OWASP Cheat Sheet Series — Error Handling Cheat Sheet"
+    ]
+   },
+   "termos_busca": [
+    "fault error failure taxonomy",
+    "error handling design principles",
+    "bug vs expected failure",
+    "error handling as design concern",
+    "falta erro e falha diferença",
+    "fundamentos de tratamento de erros"
+   ]
+  },
+  {
+   "ordem": 2,
+   "slug": "taxonomia-de-erros",
+   "titulo": "Taxonomia de erros",
+   "escopo": "Eixos de classificação de erros e como cada eixo orienta a decisão de tratamento: erro de domínio, erro técnico ou de infraestrutura e defeito de programação; recuperável e irrecuperável; transitório e permanente; culpa de quem chamou ou de quem foi chamado; esperado e inesperado; quem pode agir sobre o erro (usuário, chamador, operador, desenvolvedor). Critérios para classificar um erro como retentável e como construir e manter uma taxonomia própria do sistema.",
+   "perguntas_chave": [
+    "Quais eixos de classificação existem e qual decisão cada um orienta?",
+    "Como distinguir erro de domínio, erro técnico e defeito de programação em casos ambíguos?",
+    "Que critérios tornam um erro retentável, e quem deve declarar isso?",
+    "Como a taxonomia interna se relaciona com categorias de status expostas a clientes?",
+    "Como evitar que a taxonomia cresça sem controle ou vire uma categoria genérica única?"
+   ],
+   "nao_cobre": [
+    "Mecanismo de retentativa, backoff e jitter (6)",
+    "Formato de erro e catálogo de códigos no contrato da API (9)",
+    "Modos de falha em sistemas distribuídos (6)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Joshua Bloch — Effective Java",
+     "Michael Nygard — Release It!",
+     "Lee e Anderson — Fault Tolerance: Principles and Practice"
+    ],
+    "artigos": [
+     "Avizienis, Laprie, Randell e Landwehr — Basic Concepts and Taxonomy of Dependable and Secure Computing",
+     "Gunawi et al. — What Bugs Live in the Cloud? A Study of 3000+ Issues in Cloud Systems"
+    ],
+    "blogs": [
+     "Eric Lippert — Vexing exceptions",
+     "Joe Duffy — The Error Model"
+    ],
+    "sites": [
+     "Google AIP-193 — Errors",
+     "Microsoft Learn — Best practices for exceptions"
+    ]
+   },
+   "termos_busca": [
+    "error taxonomy",
+    "recoverable vs unrecoverable errors",
+    "transient vs permanent errors",
+    "domain error vs technical error",
+    "operational error vs programmer error",
+    "taxonomia de erros",
+    "erro de negócio versus erro técnico"
+   ]
+  },
+  {
+   "ordem": 3,
+   "slug": "fail-fast-assercoes-e-programacao-defensiva",
+   "titulo": "Fail fast, asserções e programação defensiva",
+   "escopo": "Princípio de falhar cedo e de forma visível: detecção do erro o mais perto possível da causa, verificação de pré-condições na entrada de funções e módulos, asserções e checagens de invariantes em tempo de execução, quando abortar o processo em vez de seguir com estado corrompido. Tensão entre programação defensiva, programação ofensiva e robustez; quando falhar rápido prejudica a disponibilidade e como conciliar com tolerância a falhas; asserções ligadas ou desligadas em produção.",
+   "perguntas_chave": [
+    "Por que falhar cedo e visivelmente produz sistemas mais robustos do que mascarar o problema?",
+    "Onde verificar pré-condições e o que fazer quando elas são violadas?",
+    "Quando abortar o processo é a resposta correta e quando é excessivo?",
+    "Qual a diferença entre asserção, verificação de argumento e validação de entrada externa?",
+    "Asserções devem permanecer ativas em produção?",
+    "Quando a programação defensiva esconde defeitos em vez de proteger?"
+   ],
+   "nao_cobre": [
+    "Design por contrato e invariantes como técnica de modelagem com tipos (3)",
+    "Software crash-only e recuperação rápida (6)",
+    "Validação de entrada externa na fronteira (tópicos de validação deste assunto)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Andrew Hunt e David Thomas — The Pragmatic Programmer",
+     "Steve McConnell — Code Complete",
+     "Bertrand Meyer — Object-Oriented Software Construction"
+    ],
+    "artigos": [
+     "Jim Shore — Fail Fast (IEEE Software, 2004)",
+     "Joe Armstrong — Making reliable distributed systems in the presence of software errors",
+     "Candea e Fox — Crash-Only Software"
+    ],
+    "blogs": [
+     "Joe Duffy — The Error Model",
+     "martinfowler.com — Fail Fast (texto de Jim Shore)"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "fail fast principle",
+    "assertions in production",
+    "defensive programming vs offensive programming",
+    "precondition checks guard clauses",
+    "let it crash",
+    "falhar rápido",
+    "programação defensiva asserções"
+   ]
+  },
+  {
+   "ordem": 4,
+   "slug": "mecanismos-de-sinalizacao-de-erros",
+   "titulo": "Mecanismos de sinalização de erros: exceções, tipos resultado e códigos de retorno",
+   "escopo": "Comparação dos mecanismos pelos quais uma operação comunica que falhou: exceções verificadas e não verificadas, tipos resultado e composição encadeada de operações que podem falhar, códigos de retorno e valores de erro, valores sentinela, e aborto ou pânico. Propriedades de cada um (visibilidade na assinatura, obrigatoriedade de tratamento, custo, composição, fluxo de controle oculto), critérios de escolha por tipo de erro e por fronteira, e convivência de mais de um mecanismo na mesma base de código.",
+   "perguntas_chave": [
+    "Quais os trade-offs entre exceções e tipos resultado em visibilidade, composição e ergonomia?",
+    "Quando um erro deve aparecer na assinatura da função e quando não?",
+    "Qual a crítica às exceções verificadas e o que se aprendeu com ela?",
+    "Que tipo de erro combina com cada mecanismo (domínio esperado, falha técnica, defeito)?",
+    "Como compor operações falíveis em sequência sem esconder o fluxo de erro?",
+    "Como misturar mecanismos na mesma base de código sem criar inconsistência?"
+   ],
+   "nao_cobre": [
+    "Representação de ausência de valor (tópico próprio)",
+    "Design dos tipos e códigos de erro (tópico próprio)",
+    "Paradigma funcional em geral (3)",
+    "Formato de erro no contrato da API (9)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Joshua Bloch — Effective Java",
+     "Scott Wlaschin — Domain Modeling Made Functional",
+     "Robert C. Martin — Clean Code",
+     "Bjarne Stroustrup — The C++ Programming Language"
+    ],
+    "artigos": [
+     "John B. Goodenough — Exception Handling: Issues and a Proposed Notation",
+     "Weimer e Necula — Exceptional Situations and Program Reliability",
+     "Garcia, Rubira, Romanovsky e Xu — A comparative study of exception handling mechanisms for building dependable object-oriented software"
+    ],
+    "blogs": [
+     "Joe Duffy — The Error Model",
+     "Scott Wlaschin — Railway Oriented Programming",
+     "Scott Wlaschin — Against Railway-Oriented Programming",
+     "Rob Pike — Errors are values",
+     "Joel Spolsky — Exceptions",
+     "Raymond Chen — Cleaner, more elegant, and wrong"
+    ],
+    "sites": [
+     "The Rust Programming Language — Error Handling",
+     "The Go Blog — Error handling and Go"
+    ]
+   },
+   "termos_busca": [
+    "exceptions vs result types",
+    "checked vs unchecked exceptions",
+    "railway oriented programming",
+    "error codes vs exceptions",
+    "Either Result type error handling",
+    "exceções versus tipo resultado",
+    "exceções verificadas e não verificadas"
+   ]
+  },
+  {
+   "ordem": 5,
+   "slug": "ausencia-de-valor-e-nulos",
+   "titulo": "Ausência de valor e nulos",
+   "escopo": "Como representar que um valor pode não existir sem confundir ausência com erro: referência nula e seus problemas, tipos opcionais, objeto nulo, valores padrão e sentinelas. Distinções entre ausente, desconhecido, não aplicável e vazio; quando a ausência é resultado legítimo e quando é erro; propagação de ausência ao longo de uma cadeia de chamadas; convenções de coleções vazias e de busca que não encontra.",
+   "perguntas_chave": [
+    "Por que a referência nula é fonte recorrente de defeitos e que alternativas existem?",
+    "Quando não encontrar algo é ausência legítima e quando é erro?",
+    "Quais os trade-offs entre tipo opcional, objeto nulo e valor padrão?",
+    "Como distinguir ausente, desconhecido, não aplicável e vazio no modelo?",
+    "Em que pontos converter ausência em erro explícito?"
+   ],
+   "nao_cobre": [
+    "Semântica de nulo no banco de dados e lógica de três valores (4)",
+    "Convenções de campo ausente versus nulo na representação da API (9)",
+    "Padrões de projeto em geral (3)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Joshua Bloch — Effective Java",
+     "Robert C. Martin — Clean Code",
+     "Martin Fowler — Refactoring"
+    ],
+    "artigos": [
+     "Bobby Woolf — Null Object (Pattern Languages of Program Design 3)"
+    ],
+    "blogs": [
+     "Tony Hoare — Null References: The Billion Dollar Mistake (palestra)",
+     "martinfowler.com — Special Case"
+    ],
+    "sites": [
+     "The Rust Programming Language — Option"
+    ]
+   },
+   "termos_busca": [
+    "null reference billion dollar mistake",
+    "option type vs null",
+    "null object pattern",
+    "absence vs error not found",
+    "null safety",
+    "referência nula tipo opcional",
+    "ausência de valor versus erro"
+   ]
+  },
+  {
+   "ordem": 6,
+   "slug": "design-de-tipos-e-codigos-de-erro",
+   "titulo": "Design de tipos, hierarquias e códigos de erro",
+   "escopo": "Como projetar os erros que um módulo expõe: granularidade (um tipo por causa ou por reação possível), hierarquias versus conjuntos fechados de variantes, códigos estáveis legíveis por máquina separados da mensagem legível por humanos, dados estruturados anexados ao erro, encadeamento de causa, erros como parte da interface pública de um módulo e sua evolução sem quebrar quem os trata.",
+   "perguntas_chave": [
+    "O erro deve ser modelado pela causa ou pela ação que o chamador pode tomar?",
+    "Quando usar hierarquia de tipos e quando um conjunto fechado de variantes?",
+    "Que informações um erro deve carregar (código, contexto, causa, classificação)?",
+    "Por que separar código estável de mensagem e como nomear códigos?",
+    "Como evoluir os erros de um módulo sem quebrar os chamadores?",
+    "Como evitar tanto o erro genérico único quanto a explosão de tipos?"
+   ],
+   "nao_cobre": [
+    "Envelope e catálogo de erros no contrato da API (9)",
+    "Design de interfaces de módulos em geral (3)",
+    "Texto das mensagens de erro (tópico próprio)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Joshua Bloch — Effective Java",
+     "John Ousterhout — A Philosophy of Software Design",
+     "Scott Wlaschin — Domain Modeling Made Functional"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Dave Cheney — Don't just check errors, handle them gracefully",
+     "Joe Duffy — The Error Model"
+    ],
+    "sites": [
+     "The Go Blog — Working with Errors in Go 1.13",
+     "Google AIP-193 — Errors",
+     "Microsoft Learn — Best practices for exceptions"
+    ]
+   },
+   "termos_busca": [
+    "error type design",
+    "exception hierarchy design",
+    "error codes vs messages",
+    "error cause chaining wrapping",
+    "custom exception design guidelines",
+    "hierarquia de exceções",
+    "códigos de erro estáveis"
+   ]
+  },
+  {
+   "ordem": 7,
+   "slug": "propagacao-traducao-e-contexto-entre-camadas",
+   "titulo": "Propagação, tradução e enriquecimento de erros entre camadas",
+   "escopo": "O que acontece com o erro no caminho entre a origem e quem o trata: propagar sem alterar, embrulhar com contexto, traduzir para o vocabulário da camada superior, evitar vazamento de abstração de camadas inferiores, preservar a causa original e o rastro de pilha. Mapeamento de erros de domínio e técnicos para categorias de resposta na borda do sistema e tradução de erros recebidos de dependências.",
+   "perguntas_chave": [
+    "Quando propagar o erro como está, quando embrulhar e quando traduzir?",
+    "Que contexto acrescentar em cada camada sem duplicar nem perder a causa raiz?",
+    "Como impedir que detalhes de infraestrutura vazem para o domínio e para o cliente?",
+    "Onde fica e como se organiza o mapeamento de erros internos para categorias de resposta externas?",
+    "Como tratar erros vindos de uma dependência cujo vocabulário é diferente do seu?"
+   ],
+   "nao_cobre": [
+    "Estrutura do corpo de erro e códigos de status no contrato (9)",
+    "Camada anticorrupção para sistemas de terceiros (25)",
+    "Propagação de contexto de rastreamento distribuído (12)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Joshua Bloch — Effective Java",
+     "John Ousterhout — A Philosophy of Software Design",
+     "Robert C. Martin — Clean Code"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Dave Cheney — Don't just check errors, handle them gracefully",
+     "Joe Duffy — The Error Model"
+    ],
+    "sites": [
+     "The Go Blog — Working with Errors in Go 1.13",
+     "Google AIP-193 — Errors"
+    ]
+   },
+   "termos_busca": [
+    "exception translation layers",
+    "error wrapping context",
+    "leaky abstraction exceptions",
+    "mapping domain errors to HTTP status",
+    "error propagation across layers",
+    "tradução de exceções entre camadas",
+    "propagação de erros"
+   ]
+  },
+  {
+   "ordem": 8,
+   "slug": "pontos-de-tratamento-e-estrategias-de-recuperacao",
+   "titulo": "Pontos de tratamento e estratégias de recuperação",
+   "escopo": "Onde e como um erro deve ser efetivamente tratado: tratar só onde há decisão a tomar, opções disponíveis (recuperar, compensar, substituir por padrão, propagar, traduzir, abortar a operação ou o processo), tratadores globais na borda de requisições, tarefas e processos, fronteiras de erro que contêm o dano, erros engolidos e capturas genéricas, e preservação de invariantes quando a operação é abandonada no meio.",
+   "perguntas_chave": [
+    "Qual o nível correto para tratar cada classe de erro?",
+    "Que opções existem ao capturar um erro e como escolher entre elas?",
+    "Qual o papel de um tratador global e o que ele não deve fazer?",
+    "Por que engolir erros e capturar de forma genérica é tão danoso e como detectar isso?",
+    "Como garantir que o sistema fica em estado válido quando uma operação é abortada no meio?",
+    "Quando encerrar o processo é melhor do que tentar continuar?"
+   ],
+   "nao_cobre": [
+    "Retentativas, circuit breaker e fallbacks como padrões de resiliência (6)",
+    "Compensação entre serviços e sagas (7)",
+    "Limpeza de recursos e garantias de segurança a exceções (tópico próprio)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "John Ousterhout — A Philosophy of Software Design",
+     "Joshua Bloch — Effective Java",
+     "Michael Nygard — Release It!",
+     "Steve McConnell — Code Complete"
+    ],
+    "artigos": [
+     "Yuan et al. — Simple Testing Can Prevent Most Critical Failures (OSDI 2014)",
+     "Joe Armstrong — Making reliable distributed systems in the presence of software errors",
+     "Weimer e Necula — Exceptional Situations and Program Reliability"
+    ],
+    "blogs": [
+     "Eric Lippert — Vexing exceptions",
+     "Joe Duffy — The Error Model"
+    ],
+    "sites": [
+     "Microsoft Learn — Best practices for exceptions"
+    ]
+   },
+   "termos_busca": [
+    "where to handle exceptions",
+    "global exception handler",
+    "swallowed exceptions empty catch",
+    "error boundary",
+    "catch and rethrow vs handle",
+    "onde tratar exceções",
+    "exceções engolidas"
+   ]
+  },
+  {
+   "ordem": 9,
+   "slug": "limpeza-de-recursos-e-garantias-de-seguranca-a-excecoes",
+   "titulo": "Limpeza de recursos e garantias de segurança diante de erros",
+   "escopo": "Como manter recursos e estado íntegros quando uma operação falha no meio: liberação determinística de recursos por escopo, blocos de finalização, erros ocorridos durante a própria limpeza e erro suprimido, níveis de garantia (básica, forte e sem falha), técnica de preparar tudo antes de efetivar a mudança, e operações de múltiplos passos que precisam desfazer efeitos parciais dentro de um mesmo processo.",
+   "perguntas_chave": [
+    "Quais são os níveis de garantia diante de erro e quando cada um é exigível?",
+    "Como assegurar a liberação de recursos em todos os caminhos de saída?",
+    "O que fazer quando a própria limpeza falha?",
+    "Como estruturar uma operação para que ela ou se complete ou não deixe efeito?",
+    "Quais vazamentos e estados inconsistentes típicos surgem em caminhos de erro?"
+   ],
+   "nao_cobre": [
+    "Transações de banco e fronteira transacional (4 e 3)",
+    "Compensação distribuída e sagas (7)",
+    "Cancelamento e escopos em código assíncrono (15)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Bjarne Stroustrup — The C++ Programming Language",
+     "Herb Sutter — Exceptional C++",
+     "Joshua Bloch — Effective Java"
+    ],
+    "artigos": [
+     "David Abrahams — Exception-Safety in Generic Components",
+     "Weimer e Necula — Exceptional Situations and Program Reliability"
+    ],
+    "blogs": [
+     "Raymond Chen — Cleaner, more elegant, and wrong"
+    ],
+    "sites": [
+     "C++ Core Guidelines — Error handling"
+    ]
+   },
+   "termos_busca": [
+    "exception safety guarantees",
+    "basic strong nothrow guarantee",
+    "resource cleanup on error",
+    "RAII try finally",
+    "suppressed exceptions cleanup",
+    "garantias de segurança a exceções",
+    "liberação de recursos em caso de erro"
+   ]
+  },
+  {
+   "ordem": 10,
+   "slug": "erros-em-codigo-assincrono-e-concorrente",
+   "titulo": "Erros em código assíncrono e concorrente",
+   "escopo": "Particularidades do tratamento de erros quando o trabalho não roda na pilha de quem o iniciou: erros não observados em tarefas em segundo plano, propagação de erro de tarefas filhas para a tarefa mãe, agregação de múltiplos erros simultâneos, cancelamento e estouro de prazo como categorias próprias de erro, erros em fluxos e callbacks, perda de rastro de pilha e de contexto, e política para erro em uma de várias operações paralelas.",
+   "perguntas_chave": [
+    "Como um erro em tarefa em segundo plano chega a alguém que possa tratá-lo?",
+    "Como representar e tratar vários erros ocorridos ao mesmo tempo?",
+    "Cancelamento e estouro de prazo devem ser tratados como erros comuns?",
+    "Que política aplicar quando uma de várias operações paralelas falha?",
+    "Como preservar contexto e causalidade do erro entre fronteiras assíncronas?"
+   ],
+   "nao_cobre": [
+    "Modelos de concorrência, concorrência estruturada e primitivas (15)",
+    "Timeouts e propagação de prazos como técnica de resiliência (6)",
+    "Retentativa de mensagens e mensagens venenosas no consumidor (8)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Brian Goetz et al. — Java Concurrency in Practice",
+     "Joe Armstrong — Programming Erlang"
+    ],
+    "artigos": [
+     "Joe Armstrong — Making reliable distributed systems in the presence of software errors"
+    ],
+    "blogs": [
+     "Nathaniel J. Smith — Notes on structured concurrency, or: Go statement considered harmful",
+     "Joe Duffy — The Error Model"
+    ],
+    "sites": [
+     "MDN Web Docs — Using promises (tratamento de erros)",
+     "Microsoft Learn — Exception handling (Task Parallel Library)"
+    ]
+   },
+   "termos_busca": [
+    "async error handling",
+    "unhandled promise rejection unobserved task exception",
+    "aggregate exception multiple errors",
+    "cancellation as error",
+    "structured concurrency error propagation",
+    "erros em código assíncrono",
+    "exceções em tarefas concorrentes"
+   ]
+  },
+  {
+   "ordem": 11,
+   "slug": "falha-parcial-em-operacoes-em-lote",
+   "titulo": "Falha parcial e erros por item em operações em lote",
+   "escopo": "Como modelar o resultado de uma operação que age sobre vários itens e pode ter sucesso em alguns e falhar em outros: tudo ou nada versus melhor esforço, resultado por item, limiar de erros para abortar, continuação após erro, relato agregado, e implicações para reexecução. Vale para comandos em lote dentro da aplicação e para processamento de coleções.",
+   "perguntas_chave": [
+    "Quando exigir tudo ou nada e quando aceitar sucesso parcial?",
+    "Como representar o resultado por item de forma que o chamador consiga agir?",
+    "Quando interromper o lote e quando seguir adiante após erros?",
+    "Como permitir reexecutar só o que falhou sem duplicar o que deu certo?",
+    "Como resumir muitos erros sem perder o detalhe necessário?"
+   ],
+   "nao_cobre": [
+    "Representação de resultado de lote no contrato da API (9)",
+    "Importação e exportação feita pelo usuário (23)",
+    "ETL e pipelines de dados (30)",
+    "Idempotência como conceito e deduplicação no consumidor (6 e 8)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Michael Nygard — Release It!",
+     "Gregor Hohpe e Bobby Woolf — Enterprise Integration Patterns"
+    ],
+    "artigos": [],
+    "blogs": [],
+    "sites": [
+     "Google AIP-233 a AIP-235 — Batch methods",
+     "Microsoft Learn — Azure Architecture Center (padrões de design de nuvem)"
+    ]
+   },
+   "termos_busca": [
+    "partial failure batch operations",
+    "per-item error results",
+    "all-or-nothing vs best effort batch",
+    "bulk operation error handling",
+    "partial success response",
+    "falha parcial em lote",
+    "erros por item processamento em lote"
+   ]
+  },
+  {
+   "ordem": 12,
+   "slug": "fundamentos-de-validacao-e-camadas",
+   "titulo": "Fundamentos de validação: tipos, camadas e responsabilidades",
+   "escopo": "Modelo geral de validação: níveis sucessivos (origem, tamanho, forma léxica e sintática, semântica, regra de negócio dependente de estado), ordem mais barata primeiro, o que cada camada do sistema deve validar (borda, aplicação, domínio, armazenamento), fronteiras de confiança entre componentes, validação única versus revalidação, e diferença entre validar uma entrada e proteger uma invariante.",
+   "perguntas_chave": [
+    "Quais são os níveis de validação e em que ordem aplicá-los?",
+    "Qual camada é responsável por cada tipo de regra?",
+    "Onde ficam as fronteiras de confiança e o que pode ser assumido válido depois delas?",
+    "Quando revalidar dados que já passaram por validação é necessário e quando é ruído?",
+    "Qual a diferença entre validação de entrada e invariante do modelo?"
+   ],
+   "nao_cobre": [
+    "Validação como defesa contra ataque e classes de injeção (10)",
+    "Invariantes de agregados e modelagem tática (3)",
+    "Restrições e integridade referencial no banco (4)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Dan Bergh Johnsson, Daniel Deogun e Daniel Sawano — Secure by Design",
+     "Eric Evans — Domain-Driven Design",
+     "Vaughn Vernon — Implementing Domain-Driven Design",
+     "Scott Wlaschin — Domain Modeling Made Functional"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Alexis King — Parse, don't validate",
+     "Vladimir Khorikov — Enterprise Craftsmanship (validação e DDD)"
+    ],
+    "sites": [
+     "OWASP Cheat Sheet Series — Input Validation Cheat Sheet"
+    ]
+   },
+   "termos_busca": [
+    "input validation layers",
+    "syntactic vs semantic validation",
+    "validation vs business rules",
+    "trust boundary validation",
+    "where to put validation DDD",
+    "validação de forma e semântica",
+    "camadas de validação"
+   ]
+  },
+  {
+   "ordem": 13,
+   "slug": "validacao-de-forma-e-parsing-na-fronteira",
+   "titulo": "Validação de forma e parsing na fronteira",
+   "escopo": "Validação estrutural da entrada no ponto em que ela entra no sistema: verificação por schema declarativo, tipos, obrigatoriedade, faixas, tamanhos, formatos e enumerações; conversão da entrada bruta em tipos confiáveis que carregam a prova de validade, em vez de validar e continuar com o dado bruto; tipos de primitivos de domínio; separação entre o modelo de entrada e o modelo interno; limites de tamanho e profundidade como proteção de recursos.",
+   "perguntas_chave": [
+    "Por que converter a entrada em tipos confiáveis é melhor do que apenas checá-la?",
+    "Que regras pertencem à validação de forma e quais não pertencem?",
+    "Quais os trade-offs entre schema declarativo e validação escrita em código?",
+    "Como evitar que dado não validado circule pelo interior do sistema?",
+    "Por que manter modelo de entrada separado do modelo interno?",
+    "Que limites estruturais toda entrada deve ter?"
+   ],
+   "nao_cobre": [
+    "Linguagens de descrição formal de contrato e evolução de schema (9)",
+    "Injeção, codificação de saída e sanitização (10)",
+    "Objetos de valor e modelagem com tipos como técnica geral (3)",
+    "Interpretação de datas, números e texto por locale (14)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Dan Bergh Johnsson, Daniel Deogun e Daniel Sawano — Secure by Design",
+     "Scott Wlaschin — Domain Modeling Made Functional"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Alexis King — Parse, don't validate",
+     "Scott Wlaschin — Designing with types",
+     "Yaron Minsky — Effective ML (make illegal states unrepresentable)"
+    ],
+    "sites": [
+     "JSON Schema — especificação e guia",
+     "OWASP Cheat Sheet Series — Input Validation Cheat Sheet"
+    ]
+   },
+   "termos_busca": [
+    "parse don't validate",
+    "schema validation at the boundary",
+    "domain primitives",
+    "structural validation input",
+    "smart constructors",
+    "validação de schema na fronteira",
+    "validação estrutural de entrada"
+   ]
+  },
+  {
+   "ordem": 14,
+   "slug": "rigor-tolerancia-e-normalizacao-de-entrada",
+   "titulo": "Rigor, tolerância e normalização de entrada",
+   "escopo": "Política de quão estrita a aceitação de entrada deve ser: princípio da robustez e suas críticas, rejeitar versus corrigir silenciosamente, campos desconhecidos, coerção implícita de tipos, valores padrão, espaços e caixa, forma canônica antes de validar e de comparar, leitor tolerante em consumidores, e o efeito de longo prazo da tolerância sobre a evolução e a interoperabilidade.",
+   "perguntas_chave": [
+    "Ser liberal no que se aceita ainda é um bom princípio, e em que condições?",
+    "Quando normalizar a entrada e quando rejeitá-la?",
+    "O que fazer com campos desconhecidos e tipos quase corretos?",
+    "Por que canonicalizar antes de validar e de comparar?",
+    "Como a tolerância excessiva vira um contrato implícito difícil de remover?",
+    "Quando o consumidor deve ser tolerante mesmo que o produtor seja rigoroso?"
+   ],
+   "nao_cobre": [
+    "Normalização Unicode e comparação de texto (14)",
+    "Regras de compatibilidade e evolução de schema (9)",
+    "Canonicalização como defesa contra evasão de filtros (10)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Dan Bergh Johnsson, Daniel Deogun e Daniel Sawano — Secure by Design"
+    ],
+    "artigos": [
+     "Eric Allman — The Robustness Principle Reconsidered (ACM Queue)",
+     "RFC 9413 — Maintaining Robust Protocols"
+    ],
+    "blogs": [
+     "martinfowler.com — Tolerant Reader"
+    ],
+    "sites": [
+     "OWASP Cheat Sheet Series — Input Validation Cheat Sheet"
+    ]
+   },
+   "termos_busca": [
+    "robustness principle Postel's law criticism",
+    "strict vs lenient input validation",
+    "tolerant reader",
+    "input normalization canonicalization",
+    "unknown fields type coercion validation",
+    "princípio da robustez",
+    "normalização de entrada"
+   ]
+  },
+  {
+   "ordem": 15,
+   "slug": "validacao-semantica-e-regras-de-negocio",
+   "titulo": "Validação semântica e regras dependentes de estado",
+   "escopo": "Validação que vai além da forma: coerência entre campos, regras que dependem do contexto de quem chama, regras que dependem do estado atual do sistema (existência, unicidade, saldo, transições de estado permitidas), regras que dependem de serviços externos, e o problema de validar e depois agir quando o estado pode mudar entre as duas etapas. Onde colocar essas regras, como compô-las e como distinguir rejeição de negócio de entrada malformada.",
+   "perguntas_chave": [
+    "O que diferencia validação semântica de validação de forma e de regra de negócio?",
+    "Onde implementar regras que dependem do estado atual ou de outros agregados?",
+    "Como lidar com a janela entre validar e efetivar a operação?",
+    "Como validar regras que dependem de serviços externos lentos ou indisponíveis?",
+    "Como compor regras sem espalhá-las nem duplicá-las?",
+    "Como modelar transições de estado inválidas como erro?"
+   ],
+   "nao_cobre": [
+    "Restrições, unicidade e integridade garantidas pelo banco (4)",
+    "Controle otimista e pessimista de concorrência (4 e 15)",
+    "Especificações e serviços de domínio como padrões táticos (3)",
+    "Autorização (29)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Eric Evans — Domain-Driven Design",
+     "Vaughn Vernon — Implementing Domain-Driven Design",
+     "Scott Wlaschin — Domain Modeling Made Functional",
+     "Dan Bergh Johnsson, Daniel Deogun e Daniel Sawano — Secure by Design"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Vladimir Khorikov — Enterprise Craftsmanship (validação e DDD)",
+     "martinfowler.com — Specification (Evans e Fowler)"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "semantic validation business rules",
+    "cross-field validation",
+    "stateful validation uniqueness check race",
+    "validation vs invariants DDD",
+    "time of check to time of use validation",
+    "validação semântica",
+    "validação de regras de negócio"
+   ]
+  },
+  {
+   "ordem": 16,
+   "slug": "acumulacao-e-relato-de-erros-de-validacao",
+   "titulo": "Acumulação e relato de erros de validação",
+   "escopo": "Como coletar e devolver o resultado de uma validação: parar no primeiro erro versus acumular todos, padrão de notificação em vez de exceção para entrada inválida, composição aplicativa de validações independentes, estrutura interna do resultado (caminho do campo, código da regra, parâmetros da regra, severidade), erros de campo versus erros do objeto inteiro, avisos que não bloqueiam, e limite de quantidade de erros relatados.",
+   "perguntas_chave": [
+    "Quando parar no primeiro erro e quando acumular todos?",
+    "Por que entrada inválida normalmente não deve ser sinalizada por exceção?",
+    "Que estrutura um erro de validação precisa para ser útil a quem o recebe?",
+    "Como endereçar erros em estruturas aninhadas e em listas?",
+    "Como tratar avisos e validações não bloqueantes?",
+    "Como compor validações dependentes e independentes?"
+   ],
+   "nao_cobre": [
+    "Serialização de erros por campo no contrato da API (9)",
+    "Exibição de erros em formulários no cliente (19)",
+    "Texto e tom das mensagens (tópico próprio)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Scott Wlaschin — Domain Modeling Made Functional",
+     "Martin Fowler — Patterns of Enterprise Application Architecture"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Martin Fowler — Replacing Throwing Exceptions with Notification in Validations",
+     "martinfowler.com — Notification",
+     "Scott Wlaschin — Railway Oriented Programming",
+     "Mark Seemann — blog.ploeh.dk (validação aplicativa)"
+    ],
+    "sites": [
+     "JSON Schema — formatos de saída de validação"
+    ]
+   },
+   "termos_busca": [
+    "notification pattern validation",
+    "accumulating validation errors applicative",
+    "fail fast vs collect all validation errors",
+    "validation result object field path",
+    "validation errors vs exceptions",
+    "acumular erros de validação",
+    "padrão notificação validação"
+   ]
+  },
+  {
+   "ordem": 17,
+   "slug": "consistencia-de-regras-entre-cliente-servidor-e-armazenamento",
+   "titulo": "Consistência das regras de validação entre cliente, servidor e armazenamento",
+   "escopo": "Como manter a mesma regra coerente nos vários lugares onde ela precisa existir: validação no cliente como conveniência e no servidor como autoridade, restrições no armazenamento como última linha, fonte única de verdade para regras (schema compartilhado, geração a partir de definição única), divergência entre versões implantadas, e o que fazer com dados já armazenados quando a regra fica mais restrita.",
+   "perguntas_chave": [
+    "Qual o papel de cada camada quando a mesma regra aparece em três lugares?",
+    "Como evitar que as regras do cliente e do servidor divirjam com o tempo?",
+    "Quando vale compartilhar ou gerar regras a partir de uma definição única, e quais os limites disso?",
+    "Que regras devem obrigatoriamente existir também no armazenamento?",
+    "Como endurecer uma regra sem invalidar dados e clientes existentes?"
+   ],
+   "nao_cobre": [
+    "Mecanismos de restrição e integridade no banco (4)",
+    "Compatibilidade e evolução de contrato (9)",
+    "Validação de formulário e experiência no cliente (19)",
+    "Migração e backfill de dados (4)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Dan Bergh Johnsson, Daniel Deogun e Daniel Sawano — Secure by Design",
+     "Martin Kleppmann — Designing Data-Intensive Applications"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Vladimir Khorikov — Enterprise Craftsmanship (validação e DDD)"
+    ],
+    "sites": [
+     "OWASP Cheat Sheet Series — Input Validation Cheat Sheet",
+     "MDN Web Docs — Client-side form validation",
+     "JSON Schema — especificação e guia"
+    ]
+   },
+   "termos_busca": [
+    "client-side vs server-side validation",
+    "single source of truth validation rules",
+    "shared validation schema client server",
+    "database constraints vs application validation",
+    "tightening validation existing data",
+    "validação no cliente e no servidor",
+    "duplicação de regras de validação"
+   ]
+  },
+  {
+   "ordem": 18,
+   "slug": "validacao-de-entradas-que-nao-sao-requisicoes",
+   "titulo": "Validação de configuração, respostas de dependências, mensagens e dados armazenados",
+   "escopo": "Validação nas fronteiras que costumam ser esquecidas: configuração verificada na inicialização com falha imediata, respostas de serviços e de terceiros tratadas como não confiáveis, mensagens e eventos consumidos e destino das inválidas, arquivos recebidos, e dados lidos do próprio armazenamento que podem ter sido gravados por versões antigas ou por outros caminhos. Checagens de sanidade de saída antes de emitir dados para fora.",
+   "perguntas_chave": [
+    "Por que validar a configuração na partida e o que verificar nela?",
+    "Até onde confiar na resposta de uma dependência interna ou de um terceiro?",
+    "O que fazer com uma mensagem consumida que é inválida?",
+    "Como lidar com dados armazenados que não satisfazem as regras atuais?",
+    "Quando faz sentido validar a própria saída antes de enviá-la?"
+   ],
+   "nao_cobre": [
+    "Gestão de configuração em runtime (26) e segredos (10)",
+    "Dead letter queue e mensagens venenosas como mecanismo (8)",
+    "Integração por arquivo e APIs de terceiros (25)",
+    "Qualidade de dados em pipelines (30)",
+    "Leitura de dados antigos em migrações (4)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Michael Nygard — Release It!",
+     "Gregor Hohpe e Bobby Woolf — Enterprise Integration Patterns",
+     "Betsy Beyer et al. — Site Reliability Engineering"
+    ],
+    "artigos": [
+     "Xu et al. — Early Detection of Configuration Errors to Reduce Failure Damage (OSDI 2016)",
+     "Xu et al. — Do Not Blame Users for Misconfigurations (SOSP 2013)",
+     "Yuan et al. — Simple Testing Can Prevent Most Critical Failures (OSDI 2014)"
+    ],
+    "blogs": [
+     "martinfowler.com — Tolerant Reader"
+    ],
+    "sites": [
+     "The Twelve-Factor App — Config"
+    ]
+   },
+   "termos_busca": [
+    "configuration validation at startup",
+    "validate third-party API responses",
+    "invalid message handling consumer",
+    "misconfiguration failures study",
+    "validating data read from storage",
+    "validação de configuração na inicialização",
+    "validar respostas de serviços externos"
+   ]
+  },
+  {
+   "ordem": 19,
+   "slug": "mensagens-de-erro-por-audiencia",
+   "titulo": "Mensagens de erro por audiência e sem vazamento de dados",
+   "escopo": "Redação e conteúdo das mensagens de erro conforme quem as lê: usuário final, desenvolvedor integrador e operador. O que cada audiência precisa (o que aconteceu, por quê, o que fazer), mensagem acionável, separação entre mensagem externa genérica e detalhe interno completo, o que nunca expor (rastros de pilha, estrutura interna, dados pessoais, existência de recursos), identificador de correlação que liga a mensagem externa ao registro interno, e mensagens preparadas para tradução.",
+   "perguntas_chave": [
+    "Que informação cada audiência precisa em uma mensagem de erro?",
+    "O que torna uma mensagem de erro acionável?",
+    "Que detalhes nunca devem sair do sistema e por quê?",
+    "Como oferecer diagnóstico ao suporte sem expor detalhes ao cliente?",
+    "Quando uma mensagem deliberadamente vaga é a escolha correta?",
+    "Como estruturar mensagens para que possam ser traduzidas?"
+   ],
+   "nao_cobre": [
+    "Campos de mensagem e detalhe no contrato da API (9)",
+    "Enumeração de contas e respostas uniformes como controle de segurança (10 e 29)",
+    "Tradução, plural e direção de texto (19)",
+    "Apresentação visual de erros na interface (19)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Jakob Nielsen — Usability Engineering",
+     "John Ousterhout — A Philosophy of Software Design"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Nielsen Norman Group — Error-Message Guidelines",
+     "Nielsen Norman Group — 10 Usability Heuristics for User Interface Design"
+    ],
+    "sites": [
+     "OWASP Cheat Sheet Series — Error Handling Cheat Sheet",
+     "Google Developers — Writing helpful error messages (curso de technical writing)",
+     "Microsoft Writing Style Guide — Error messages",
+     "Google AIP-193 — Errors"
+    ]
+   },
+   "termos_busca": [
+    "writing good error messages",
+    "actionable error messages",
+    "information leakage error messages",
+    "error message guidelines UX",
+    "error correlation id support",
+    "mensagens de erro úteis",
+    "vazamento de informação em mensagens de erro"
+   ]
+  },
+  {
+   "ordem": 20,
+   "slug": "registro-e-agregacao-de-erros",
+   "titulo": "Registro, agrupamento e acompanhamento de erros",
+   "escopo": "O que fazer com o erro do ponto de vista de diagnóstico: registrar uma única vez no ponto de tratamento, nível de severidade conforme a taxonomia, contexto mínimo necessário para reproduzir, remoção de dados sensíveis do registro, agrupamento de ocorrências do mesmo erro por assinatura, distinção entre erro esperado (não alerta) e inesperado (alerta), e uso da taxa de erro por categoria como sinal de qualidade.",
+   "perguntas_chave": [
+    "Onde registrar o erro para não duplicar nem perder ocorrências?",
+    "Que contexto um registro de erro precisa conter?",
+    "Como evitar que dados sensíveis cheguem ao registro de erros?",
+    "Como agrupar ocorrências do mesmo problema?",
+    "Quais erros devem gerar alerta e quais são apenas contabilizados?",
+    "Como a taxonomia de erros se reflete em níveis e métricas?"
+   ],
+   "nao_cobre": [
+    "Logs estruturados, métricas e pipeline de telemetria como técnica (12)",
+    "Alertas e SLO (12)",
+    "Trilha de auditoria de segurança (10)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Betsy Beyer et al. — Site Reliability Engineering",
+     "Michael Nygard — Release It!"
+    ],
+    "artigos": [
+     "Yuan et al. — Simple Testing Can Prevent Most Critical Failures (OSDI 2014)"
+    ],
+    "blogs": [
+     "Dave Cheney — Don't just check errors, handle them gracefully"
+    ],
+    "sites": [
+     "OWASP Cheat Sheet Series — Logging Cheat Sheet",
+     "OWASP Cheat Sheet Series — Error Handling Cheat Sheet",
+     "Sentry Docs — Issue Grouping"
+    ]
+   },
+   "termos_busca": [
+    "log and rethrow antipattern",
+    "error logging best practices",
+    "error grouping fingerprinting",
+    "expected vs unexpected errors alerting",
+    "scrubbing sensitive data from error reports",
+    "registro de erros",
+    "log de exceções boas práticas"
+   ]
+  },
+  {
+   "ordem": 21,
+   "slug": "reducao-de-casos-de-erro-por-design",
+   "titulo": "Redução de casos de erro por design",
+   "escopo": "Técnicas para eliminar erros em vez de tratá-los: redefinir a semântica da operação para que a condição deixe de ser erro, operações idempotentes por definição, mascarar o erro em nível baixo, agregar o tratamento em um ponto, tornar estados inválidos impossíveis de representar, interfaces difíceis de usar errado, valores padrão seguros, e limites dessa abordagem quando ela passa a esconder problemas reais.",
+   "perguntas_chave": [
+    "Como redefinir uma operação para que um caso de erro deixe de existir?",
+    "Quando mascarar um erro em nível baixo é legítimo e quando esconde problema?",
+    "Como o desenho de tipos e de interfaces reduz a quantidade de erros possíveis?",
+    "Qual o custo de cada caso de erro exposto na interface de um módulo?",
+    "Onde está o limite entre simplificar o tratamento e engolir erros?"
+   ],
+   "nao_cobre": [
+    "Modelagem com tipos e invariantes em profundidade (3)",
+    "Design de interfaces de módulos em geral (3)",
+    "Idempotência como conceito de resiliência (6)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "John Ousterhout — A Philosophy of Software Design",
+     "Joshua Bloch — Effective Java",
+     "Scott Wlaschin — Domain Modeling Made Functional"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Yaron Minsky — Effective ML (make illegal states unrepresentable)",
+     "Scott Wlaschin — Designing with types",
+     "Alexis King — Parse, don't validate"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "define errors out of existence",
+    "make illegal states unrepresentable",
+    "exception masking aggregation",
+    "API hard to misuse",
+    "reducing error cases by design",
+    "eliminar erros por design",
+    "estados inválidos irrepresentáveis"
+   ]
+  },
+  {
+   "ordem": 22,
+   "slug": "verificacao-dos-caminhos-de-erro",
+   "titulo": "Verificação dos caminhos de erro e da validação",
+   "escopo": "Como garantir que o tratamento de erros e a validação funcionam, dado que são os trechos menos exercitados: quais caminhos de erro merecem teste, simulação de falhas de dependências no nível do código, casos de fronteira e entradas inválidas para regras de validação, verificação de que mensagens e registros não vazam dados, revisão de código focada em tratadores de erro, e detecção estática de erros ignorados.",
+   "perguntas_chave": [
+    "Por que caminhos de erro concentram defeitos e como priorizar o que testar?",
+    "Como provocar falhas de dependências de forma controlada em testes?",
+    "Como cobrir sistematicamente as regras de validação com casos válidos e inválidos?",
+    "Como verificar que o sistema fica em estado consistente depois de um erro?",
+    "Que verificações automáticas detectam erros ignorados ou tratadores vazios?"
+   ],
+   "nao_cobre": [
+    "Técnicas gerais de projeto de casos de teste, dublês e testes de propriedade (11)",
+    "Chaos engineering (6)",
+    "Testes de segurança e fuzzing como prática de segurança (10)",
+    "Análise estática em geral (3)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Michael Nygard — Release It!",
+     "Steve McConnell — Code Complete"
+    ],
+    "artigos": [
+     "Yuan et al. — Simple Testing Can Prevent Most Critical Failures (OSDI 2014)",
+     "Weimer e Necula — Exceptional Situations and Program Reliability",
+     "Gunawi et al. — What Bugs Live in the Cloud? A Study of 3000+ Issues in Cloud Systems"
+    ],
+    "blogs": [],
+    "sites": []
+   },
+   "termos_busca": [
+    "testing error handling code",
+    "fault injection unit tests",
+    "error path coverage",
+    "testing validation rules boundary cases",
+    "unchecked error static analysis",
+    "testar tratamento de erros",
+    "testes de caminhos de erro"
+   ]
+  },
+  {
+   "ordem": 23,
+   "slug": "antipadroes-e-criterios-de-escolha-em-erros-e-validacao",
+   "titulo": "Antipadrões e critérios de escolha em erros e validação",
+   "escopo": "Síntese transversal do assunto: catálogo de antipadrões recorrentes (erro engolido, captura genérica, exceção como fluxo de controle, registrar e relançar, erro genérico único, validação espalhada ou duplicada, validar e descartar a prova, mensagem que vaza ou que não ajuda, programação defensiva paranoica) com sintoma, causa e correção, e um roteiro de decisão que liga tipo de erro, mecanismo de sinalização, ponto de tratamento, camada de validação e mensagem, calibrado ao contexto do sistema.",
+   "perguntas_chave": [
+    "Quais antipadrões de tratamento de erros e de validação mais aparecem em produção e como reconhecê-los?",
+    "Que perguntas responder para definir a política de erros de um sistema novo?",
+    "Como escolher mecanismo de sinalização e ponto de tratamento a partir do tipo de erro?",
+    "Quanto rigor de validação e de tratamento é proporcional ao risco do contexto?",
+    "Que convenções de equipe precisam estar escritas para manter consistência?"
+   ],
+   "nao_cobre": [
+    "Antipadrões de resiliência (6), de API (9) e de testes (11)",
+    "Code smells em geral (3)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "John Ousterhout — A Philosophy of Software Design",
+     "Joshua Bloch — Effective Java",
+     "Robert C. Martin — Clean Code",
+     "Michael Nygard — Release It!"
+    ],
+    "artigos": [
+     "Yuan et al. — Simple Testing Can Prevent Most Critical Failures (OSDI 2014)"
+    ],
+    "blogs": [
+     "Joe Duffy — The Error Model",
+     "Eric Lippert — Vexing exceptions",
+     "Alexis King — Parse, don't validate"
+    ],
+    "sites": [
+     "Microsoft Learn — Best practices for exceptions",
+     "OWASP Cheat Sheet Series — Error Handling Cheat Sheet"
+    ]
+   },
+   "termos_busca": [
+    "error handling antipatterns",
+    "exception handling best practices",
+    "exceptions as control flow",
+    "validation antipatterns",
+    "error handling strategy guidelines",
+    "antipadrões de tratamento de erros",
+    "boas práticas de exceções e validação"
+   ]
+  }
+ ]
+}

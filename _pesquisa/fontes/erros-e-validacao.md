@@ -1,0 +1,380 @@
+---
+assunto: erros-e-validacao
+tipo: registro bruto de fontes
+---
+
+# Fontes abertas: erros-e-validacao
+
+Registro das URLs abertas na pesquisa dos 23 tópicos, sem duplicatas, agrupadas por tipo. "Tópicos" lista os números dos tópicos que usaram a fonte. Várias fontes foram abertas só em parte (resumo, sumário, prévia ou página da editora); ver as ressalvas em cada tópico. Livros como Effective Java, Release It!, Code Complete e Domain Modeling Made Functional foram em geral citados por conhecimento consolidado, sem abertura do texto.
+
+## Livros (28)
+
+- https://lamb.github.io/a-philosophy-of-software-design/define-errors-out-of-existence.html
+  - Tópicos: 01, 06, 08
+  - Embasa: cap. 10 de Ousterhout (resumo): definir erros fora da existência, mascarar, agregar, abortar, exagero
+- https://lethain.com/notes-philosophy-software-design/
+  - Tópicos: 01
+  - Embasa: resumo por capítulo de Ousterhout: exceções e complexidade de interface
+- https://yingang.github.io/aposd-zh/en/ch10.html
+  - Tópicos: 07, 08, 23
+  - Embasa: cap. 10 de Ousterhout (renderização parcial): eliminar casos de erro por design, mascarar, agregar
+- https://madplay.github.io/en/effectivejava-chapter10-exceptions
+  - Tópicos: 02, 06
+  - Embasa: Effective Java cap. 10 (resumo por item): recuperável x erro de programação, API de verificação de estado, erros padrão, tradução, encadeamento, informação de falha
+- https://dev.to/kylec32/effective-java-throw-exceptions-appropriate-to-the-abstraction-1d4e
+  - Tópicos: 07
+  - Embasa: Effective Java Item 73 (resumo): tradução de exceção, encadeamento, exceção como API
+- https://dev.to/kylec32/effective-java-return-empty-collections-or-arrays-not-nulls-1ik6
+  - Tópicos: 05
+  - Embasa: resenha do item de Effective Java sobre coleções vazias
+- https://dev.to/kylec32/effective-java-return-optionals-judiciously-129o
+  - Tópicos: 05
+  - Embasa: resenha do item de Effective Java sobre retorno opcional
+- https://www.informit.com/articles/article.aspx?p=2982114
+  - Tópicos: 03
+  - Embasa: The Pragmatic Programmer (capítulo de amostra): crash early, contratos e limites das asserções
+- https://erlang.org/download/armstrong_thesis_2003.pdf (também em https://www.erlang.org/download/armstrong_thesis_2003.pdf)
+  - Tópicos: 08, 10
+  - Embasa: tese de Armstrong: supervisores, links, monitores, sinais de saída, let it crash, contra programação defensiva (lida via pdftotext)
+- https://www.manning.com/preview/secure-by-design/chapter-4
+  - Tópicos: 12
+  - Embasa: Secure by Design cap. 4: níveis de validação (origem, tamanho, léxico, sintaxe, semântica), ordem do mais barato ao mais caro
+- https://livebook.manning.com/book/secure-by-design/chapter-4/
+  - Tópicos: 15
+  - Embasa: ordem das verificações de validação (apenas sumário do capítulo)
+- https://livebook.manning.com/book/secure-by-design/chapter-5
+  - Tópicos: 13
+  - Embasa: sumário do cap. 5: primitivos de domínio, invariantes, fronteiras de contexto
+- https://www.manning.com/preview/secure-by-design/chapter-5
+  - Tópicos: 14, 17
+  - Embasa: Secure by Design cap. 5 (prévia): tipo validado na construção, imutável, válido por definição, falha cedo; domain primitives, DTO para domínio
+- https://www.manning.com/books/secure-by-design
+  - Tópicos: 15
+  - Embasa: página oficial do livro Secure by Design
+- https://www.slideshare.net/slideshow/domain-primitives-in-action-datatjej-2018/88099531
+  - Tópicos: 13
+  - Embasa: slides dos autores: definição de primitivo de domínio, validação no construtor, conversão na fronteira, ressalvas de desempenho
+- https://martinfowler.com/eaaDev/Notification.html
+  - Tópicos: 16
+  - Embasa: padrão Notification (PoEAA, rascunho)
+- https://pragprog.com/titles/swdddf/domain-modeling-made-functional/
+  - Tópicos: 16, 21
+  - Embasa: tipo resultado, etapa de validação e tipos restritos (só página da editora)
+- https://pragprog.com/titles/mnee2/release-it-second-edition/
+  - Tópicos: 22
+  - Embasa: Release It!: Create Stability, Integration Points, Test Harnesses (só página da editora)
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/Sequencer.html
+  - Tópicos: 11
+  - Embasa: Splitter (EIP, página dos autores)
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/Aggregator.html
+  - Tópicos: 11
+  - Embasa: Aggregator: completude, timeout, mensagem ausente
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/InvalidMessageChannel.html
+  - Tópicos: 18
+  - Embasa: destino separado para mensagens inválidas
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/DeadLetterChannel.html
+  - Tópicos: 18
+  - Embasa: distinção entre falha de entrega e mensagem inválida
+- https://sre.google/sre-book/data-integrity/
+  - Tópicos: 18
+  - Embasa: validadores independentes, detecção precoce, confiar mas verificar o armazenamento
+- https://sre.google/workbook/configuration-design/
+  - Tópicos: 18
+  - Embasa: validação semântica de configuração no commit, padrões seguros, implantação gradual
+- https://sre.google/sre-book/introduction/
+  - Tópicos: 18
+  - Embasa: mudanças, incluindo configuração, como fonte de interrupções
+- https://sre.google/sre-book/monitoring-distributed-systems/
+  - Tópicos: 20
+  - Embasa: alertar só o que exige humano, sintomas sobre causas, erros como sinal dourado, fadiga de alerta
+- https://sre.google/sre-book/practical-alerting/
+  - Tópicos: 20
+  - Embasa: alerta por razão agregada de erros, duração mínima sustentada, roteamento por severidade
+- https://www.nngroup.com/books/usability-engineering/
+  - Tópicos: 19
+  - Embasa: existência do cap. 5 "Good Error Messages" de Nielsen (só página do catálogo; texto citado por conhecimento consolidado)
+
+## Artigos (20)
+
+- https://www.eecg.utoronto.ca/~stumm/Papers/Yuan-OSDI-14.pdf
+  - Tópicos: 01, 08
+  - Embasa: 92% das falhas catastróficas por tratamento de erro incorreto; 77% reproduzíveis por teste unitário; padrões triviais 35%; aborto por over-catch 8%
+- https://www.usenix.org/conference/osdi14/technical-sessions/presentation/yuan
+  - Tópicos: 08, 18, 20, 22, 23
+  - Embasa: página oficial do paper de Yuan et al.: tratamento de erro como última linha de defesa, registros úteis à reprodução, ferramenta Aspirator
+- https://drum.lib.umd.edu/items/6b297ffc-373b-404f-be3a-70cc849e21fd
+  - Tópicos: 01
+  - Embasa: existência e escopo da taxonomia de dependabilidade (metadados e resumo)
+- https://drum.lib.umd.edu/handle/1903/6459
+  - Tópicos: 02
+  - Embasa: vocabulário falta, erro e falha e meios de tratar faltas (só resumo)
+- https://martinfowler.com/ieeeSoftware/failFast.pdf
+  - Tópicos: 03
+  - Embasa: Jim Shore, Fail Fast: definição, asserções, mensagens, produção, manipulador global
+- https://www.usenix.org/legacy/events/hotos03/tech/full_papers/candea/candea.pdf
+  - Tópicos: 03
+  - Embasa: Candea e Fox, Crash-Only Software: modelo de falha simples, reinício, estado protegido
+- https://cmu-sei.github.io/secure-coding-standards/sei-cert-oracle-coding-standard-for-java/recommendations/methods-met/met55-j
+  - Tópicos: 05
+  - Embasa: coleção vazia em vez de nulo; nulo como indicador na faixa do dado
+- https://en.wikipedia.org/wiki/Exception_chaining
+  - Tópicos: 07
+  - Embasa: definição de exception chaining e preservação da causa e do rastro
+- https://boost.org/doc/libs/1_34_0/more/generic_exception_safety.html
+  - Tópicos: 09
+  - Embasa: garantias básica, forte e sem falha; confirmar-ou-reverter; troca como efetivação
+- https://peps.python.org/pep-0654/
+  - Tópicos: 10
+  - Embasa: motivação do erro composto, except* por tipo, limite do primeiro-erro-vence
+- https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/domain-model-layer-validations
+  - Tópicos: 12, 17
+  - Embasa: validações como invariantes, entidades sempre válidas, validação em duas etapas
+- https://martinfowler.com/bliki/ParallelChange.html
+  - Tópicos: 17
+  - Embasa: expandir, migrar, contrair
+- https://www.rfc-editor.org/rfc/rfc9413.html
+  - Tópicos: 14
+  - Embasa: três leituras do princípio da robustez, tolerância como contrato de fato, tolerância temporária com plano de remoção
+- https://www.rfc-editor.org/rfc/rfc9457.html
+  - Tópicos: 19
+  - Embasa: title/detail/instance, não fazer parsing do detail, não expor pilha
+- https://cwe.mitre.org/data/definitions/209.html
+  - Tópicos: 19
+  - Embasa: mensagem mínima, detalhe em registro protegido, remoção de depuração
+- https://www.usenix.org/conference/osdi16/technical-sessions/presentation/xu
+  - Tópicos: 18
+  - Embasa: erros latentes de configuração e checagem na inicialização
+- https://sigops.org/s/conferences/sosp/2013/papers/p244-xu.pdf
+  - Tópicos: 18
+  - Embasa: falhas silenciosas por configuração, erro de configuração como defeito do sistema
+- https://www.infoq.com/articles/API-Design-Joshua-Bloch
+  - Tópicos: 21
+  - Embasa: fácil de usar, difícil de usar errado; falhar cedo; vazio em vez de nulo
+- https://www.microsoft.com/en-us/research/?p=184193
+  - Tópicos: 22
+  - Embasa: Weimer e Necula: análise de obrigações em caminhos excepcionais (resumo)
+- https://www.usenix.org/publications/login/aug15/gunawi
+  - Tópicos: 22
+  - Embasa: escopo do estudo de bugs em nuvem (sem percentuais)
+
+## Blogs (31)
+
+- https://joeduffyblog.com/2016/02/07/the-error-model/
+  - Tópicos: 01, 02, 03, 04, 06, 07, 08, 10, 23
+  - Embasa: bug x erro recuperável, abandono, limites de códigos de retorno e exceções, contratos, versionamento de falhas, isolamento
+- https://blog.acolyer.org/2016/10/06/simple-testing-can-prevent-most-critical-failures/
+  - Tópicos: 01, 22
+  - Embasa: números (92%, 77%) e três padrões triviais do estudo de Yuan et al.; recomendações
+- https://ericlippert.com/2008/09/10/vexing-exceptions/
+  - Tópicos: 02, 08, 23
+  - Embasa: categorias fatal, boneheaded, vexing e exógena e a política de captura
+- https://www.artima.com/articles/programming-defensively
+  - Tópicos: 03
+  - Embasa: asserções x entrada de usuário, calibrar verificação, excesso de asserções
+- https://www.artima.com/articles/the-trouble-with-checked-exceptions
+  - Tópicos: 04
+  - Embasa: crítica às exceções verificadas
+- https://fsharpforfunandprofit.com/posts/recipe-part2/
+  - Tópicos: 04, 16
+  - Embasa: modelo de duas trilhas, composição, fail fast x coleta
+- https://fsharpforfunandprofit.com/posts/against-railway-oriented-programming/
+  - Tópicos: 04
+  - Embasa: limites do resultado, três classes de erro
+- https://go.dev/blog/errors-are-values
+  - Tópicos: 04
+  - Embasa: erro como valor, verificação adiada
+- https://www.joelonsoftware.com/2003/10/13/13/
+  - Tópicos: 04
+  - Embasa: posição minoritária contra exceções
+- https://devblogs.microsoft.com/oldnewthing/20050114-00/?p=36693
+  - Tópicos: 04, 09
+  - Embasa: dificuldade de escrever e verificar código correto com exceções; limpeza em caminhos de erro
+- https://devblogs.microsoft.com/oldnewthing/20040422-00/?p=39683
+  - Tópicos: 09
+  - Embasa: estado pela metade após falha entre passos; ordem dos passos; adiar o commit
+- https://www.infoq.com/presentations/Null-References-The-Billion-Dollar-Mistake-Tony-Hoare/
+  - Tópicos: 05
+  - Embasa: origem e custo da referência nula, alternativas (página da palestra)
+- https://martinfowler.com/eaaCatalog/specialCase.html
+  - Tópicos: 05
+  - Embasa: Special Case / objeto nulo
+- https://dave.cheney.net/2016/04/27/dont-just-check-errors-handle-them-gracefully
+  - Tópicos: 06, 07, 20
+  - Embasa: erros opacos, comportamento em vez de tipo, anotar contexto, tratar uma vez, não registrar e retornar
+- https://vorpus.org/blog/notes-on-structured-concurrency-or-go-statement-considered-harmful/
+  - Tópicos: 10
+  - Embasa: escopo estruturado, propagação ao pai, cancelamento de irmãs, erro descartado em tarefa de fundo
+- https://github.com/aws-powertools/powertools-lambda-typescript/discussions/1785
+  - Tópicos: 11
+  - Embasa: falha total x parcial, observabilidade
+- https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/
+  - Tópicos: 12, 13, 21, 23
+  - Embasa: parsear em vez de validar, shotgun parsing, fortalecer a entrada, parsear na fronteira
+- https://enterprisecraftsmanship.com/posts/validation-and-ddd/
+  - Tópicos: 12, 15
+  - Embasa: invariantes x validação de entrada, formas de colocar validação, pré-condição com consulta separada
+- https://enterprisecraftsmanship.com/posts/domain-model-purity-completeness/
+  - Tópicos: 15
+  - Embasa: trilema pureza/completude/desempenho, unicidade fora do modelo
+- https://martinfowler.com/bliki/ContextualValidation.html
+  - Tópicos: 15
+  - Embasa: validade depende da ação
+- https://enterprisecraftsmanship.com/posts/always-valid-domain-model/
+  - Tópicos: 17
+  - Embasa: validação de entrada e invariantes como mesma regra, dados históricos
+- https://enterprisecraftsmanship.com/posts/database-always-valid-domain-model/
+  - Tópicos: 17
+  - Embasa: armazenamento na fronteira de confiança (posição minoritária)
+- https://fsharpforfunandprofit.com/posts/designing-with-types-single-case-dus/
+  - Tópicos: 13
+  - Embasa: tipos de caso único, construtor inteligente, construtor bruto inacessível
+- https://fsharpforfunandprofit.com/posts/designing-with-types-making-illegal-states-unrepresentable/
+  - Tópicos: 13, 21
+  - Embasa: estados ilegais irrepresentáveis, tipo soma no lugar de campos opcionais
+- https://martinfowler.com/bliki/TolerantReader.html
+  - Tópicos: 14, 18
+  - Embasa: leitor tolerante: ler só o necessário, centralizar a leitura, ressalvas sobre validação de schema
+- https://martinfowler.com/articles/replaceThrowWithNotification.html
+  - Tópicos: 16
+  - Embasa: exceção x notificação, acumulação
+- https://blog.ploeh.dk/2018/11/05/applicative-validation/
+  - Tópicos: 16
+  - Embasa: validação aplicativa
+- https://www.ybrikman.com/blog/2016/11/20/release-it/
+  - Tópicos: 18
+  - Embasa: resenha superficial de Release It!
+- https://www.nngroup.com/articles/error-message-guidelines/
+  - Tópicos: 19
+  - Embasa: tom, linguagem humana, precisão, ação construtiva, prevenção
+- https://www.nngroup.com/articles/ten-usability-heuristics/
+  - Tópicos: 19
+  - Embasa: heurísticas 9 e 5
+- https://blog.janestreet.com/effective-ml-revisited/
+  - Tópicos: 21
+  - Embasa: estados ilegais irrepresentáveis
+
+## Sites (41)
+
+- https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html
+  - Tópicos: 01, 19, 20, 23
+  - Embasa: tratamento global, resposta genérica, detalhes só no servidor, 4xx x 5xx, 5xx monitorado
+- https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
+  - Tópicos: 12, 13, 14, 17
+  - Embasa: sintaxe x semântica, lista de permissão, validar no servidor e nas fronteiras, limites antes do parsing, atribuição em massa, ReDoS, rejeitar em vez de sanitizar
+- https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
+  - Tópicos: 20
+  - Embasa: campos de contexto, severidade, dados a excluir, injeção em logs, falha do registro
+- https://google.aip.dev/193
+  - Tópicos: 02, 06, 07, 19
+  - Embasa: status canônico, razão e domínio estáveis, metadados estruturados, mensagem separada do código, permissão antes de existência
+- https://google.aip.dev/194
+  - Tópicos: 02
+  - Embasa: categorias retentáveis e não retentáveis, condições de repetição
+- https://google.aip.dev/233
+  - Tópicos: 11
+  - Embasa: batch create: atomicidade, mapa índice-erro, falha total, limites
+- https://google.aip.dev/234
+  - Tópicos: 11
+  - Embasa: batch update: correlação por índice, opt-in para parcial
+- https://google.aip.dev/235
+  - Tópicos: 11
+  - Embasa: batch delete: atomicidade e relato parcial
+- https://learn.microsoft.com/en-us/dotnet/standard/exceptions/best-practices-for-exceptions
+  - Tópicos: 02, 06, 08, 23
+  - Embasa: tratar só o recuperável, evitar exceção em condição comum, restaurar estado, repropagar preservando pilha, tipos predefinidos
+- https://doc.rust-lang.org/book/ch09-00-error-handling.html
+  - Tópicos: 04
+  - Embasa: recuperável x irrecuperável
+- https://doc.rust-lang.org/book/ch09-03-to-panic-or-not-to-panic.html
+  - Tópicos: 04
+  - Embasa: quando abortar, contratos, validade em tipos
+- https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html
+  - Tópicos: 04
+  - Embasa: propagação e conversão de erro
+- https://go.dev/blog/error-handling-and-go
+  - Tópicos: 04
+  - Embasa: erro como interface, tipos com dados
+- https://go.dev/blog/go1.13-errors
+  - Tópicos: 06, 07
+  - Embasa: encadeamento de causa, embrulhar como compromisso de API
+- https://en.wikipedia.org/wiki/Defensive_programming
+  - Tópicos: 03
+  - Embasa: defensiva x ofensiva, fronteira de confiança, risco de ocultar defeitos
+- https://www.doc.ic.ac.uk/~dcw/PSD/article2/
+  - Tópicos: 03
+  - Embasa: resenha do Pragmatic Programmer: dead program causa menos dano que um aleijado
+- https://doc.rust-lang.org/std/option/
+  - Tópicos: 05
+  - Embasa: tipo opcional, combinadores, política de extração
+- https://kotlinlang.org/docs/null-safety.html
+  - Tópicos: 05
+  - Embasa: tipos anuláveis, chamada segura, fallback
+- https://refactoring.guru/introduce-null-object
+  - Tópicos: 05
+  - Embasa: mecânica e custo do objeto nulo
+- https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines
+  - Tópicos: 09
+  - Embasa: seção E: RAII, dono direto não lança, destruição e troca não falham
+- https://docs.oracle.com/javase/tutorial/essential/exceptions/tryResourceClose.html
+  - Tópicos: 09
+  - Embasa: fechamento em ordem inversa, vazamento no finally manual, exceções suprimidas
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises
+  - Tópicos: 10
+  - Embasa: promessa flutuante, rejeição não tratada, combinações de promessas
+- https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/exception-handling-task-parallel-library
+  - Tópicos: 10
+  - Embasa: erro agregado, achatamento, filtragem, cancelamento cooperativo
+- https://cmu-sei.github.io/secure-coding-standards/sei-cert-oracle-coding-standard-for-java/rules/thread-pools-tps/tps03-j
+  - Tópicos: 10
+  - Embasa: falha silenciosa em pool, formas de observar
+- https://kotlinlang.org/docs/exception-handling.html
+  - Tópicos: 10
+  - Embasa: filha cancela pai, primeira falha vence com suprimidas, supervisão
+- https://docs.spring.io/spring-batch/reference/step/chunk-oriented-processing/configuring-skip.html
+  - Tópicos: 11
+  - Embasa: skip limit, scan mode item a item
+- https://docs.aws.amazon.com/powertools/python/latest/utilities/batch/
+  - Tópicos: 11
+  - Embasa: relato de falhas por item, idempotência, ordem por grupo
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction
+  - Tópicos: 11
+  - Embasa: compensação, progresso registrado, passos idempotentes
+- https://json-schema.org/understanding-json-schema/reference/type
+  - Tópicos: 13
+  - Embasa: vocabulário de validação estrutural e limites do schema
+- https://json-schema.org/understanding-json-schema/about
+  - Tópicos: 17
+  - Embasa: limites do schema declarativo e fase semântica em código
+- https://json-schema.org/draft/2020-12/json-schema-core
+  - Tópicos: 16
+  - Embasa: formatos de saída de validação e campos de localização
+- https://cwe.mitre.org/data/definitions/367.html
+  - Tópicos: 15
+  - Embasa: TOCTOU e mitigações
+- https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Form_validation
+  - Tópicos: 17
+  - Embasa: cliente como conveniência, servidor obrigatório
+- https://www.postgresql.org/docs/current/sql-altertable.html
+  - Tópicos: 17
+  - Embasa: restrição não retroativa e validação posterior
+- https://12factor.net/config
+  - Tópicos: 18
+  - Embasa: configuração separada do código
+- https://docs.sentry.io/concepts/data-management/event-grouping/
+  - Tópicos: 20
+  - Embasa: assinatura por frames próprios, exceção e mensagem; regras personalizadas; mesclar e desmesclar
+- https://docs.sentry.io/platforms/javascript/data-management/sensitive-data/
+  - Tópicos: 20
+  - Embasa: filtro antes do envio e no servidor, identificadores internos em vez de e-mail
+- https://wiki.tcl-lang.org/page/Define+Errors+Out+of+Existence
+  - Tópicos: 21
+  - Embasa: estratégia de Ousterhout e ressalvas
+- https://en.wikipedia.org/wiki/Boundary-value_analysis
+  - Tópicos: 22
+  - Embasa: análise de valor limite e partições
+- https://en.wikipedia.org/wiki/Fault_injection
+  - Tópicos: 22
+  - Embasa: injeção de falhas e risco de falso positivo
+- https://github.com/kisielk/errcheck
+  - Tópicos: 22
+  - Embasa: detecção estática de erros ignorados e uso em CI
