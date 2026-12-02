@@ -1,0 +1,488 @@
+---
+assunto: tempo-dinheiro-e-identificadores
+tipo: registro bruto de fontes
+---
+
+# Fontes abertas: tempo-dinheiro-e-identificadores
+
+Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (154 URLs), agrupadas por tipo. "Tópicos" lista os números dos tópicos que usaram a fonte. Livros foram em geral abertos só pela página oficial, sumário ou resumo de terceiros, sem leitura de capítulo; ver ressalvas em cada tópico. Quando o tipo divergia entre tópicos, prevaleceu o mais frequente.
+
+## Livros (23)
+
+- https://en.wikipedia.org/wiki/Calendrical_Calculations
+  - Tópicos: 01, 04
+  - Embasa: Visão geral de Calendrical Calculations: contagem fixa de dias comum, calendários aritméticos e astronômicos (texto do livro não aberto); Descrição do livro de Dershowitz e Reingold: contador linear de dias e calendários não gregorianos; texto não aberto
+- https://martinfowler.com/eaaDev/TimePoint.html
+  - Tópicos: 01
+  - Embasa: Precisão, ancoragem e indireção do relógio (rascunho do autor)
+- https://martinfowler.com/eaaDev/Range.html
+  - Tópicos: 01
+  - Embasa: Padrão Range: extremos, intervalos abertos, comparação de intervalos
+- https://www.cambridge.org/core/books/abs/calendrical-calculations/time-and-astronomy/95615ED27B30317A9342558075292479
+  - Tópicos: 02
+  - Embasa: Página de resumo do cap. 14 (Time and Astronomy) de Calendrical Calculations; texto não lido
+- https://dataintensive.net/
+  - Tópicos: 03
+  - Embasa: Página oficial de Designing Data-Intensive Applications; texto do cap. 8 não acessível, citado por conhecimento consolidado
+- https://martinfowler.com/apsupp/recurring.pdf
+  - Tópicos: 04
+  - Embasa: Capítulo sobre eventos recorrentes (Fowler); PDF comprimido, só a estrutura legível
+- https://candost.blog/books/the-trouble-with-distributed-systems
+  - Tópicos: 05
+  - Embasa: Notas do cap. 8 de DDIA (Unreliable Clocks): parede versus monotônico, desvio, LWW; livro em si não aberto
+- https://cs.stanford.edu/~knuth/taocp.html
+  - Tópicos: 06
+  - Embasa: Página oficial do autor, só edições; Vol. 2 cap. 4 citado por conhecimento
+- https://martinfowler.com/eaaCatalog/money.html
+  - Tópicos: 07, 08, 09, 19
+  - Embasa: Padrão Money: arredondar à menor unidade e perda de centavos (só a página do catálogo); Padrão Money de PEAA (cap. 18): problema de moeda e arredondamento; texto do capítulo não aberto; Padrão Money (PoEAA cap. 18): moeda junto da quantia, arredondamento centralizado; só o resumo do padrão foi aberto; Fowler, PEAA, padrão Money: valor + moeda, proibição de misturar moedas, arredondamento para a menor unidade
+- https://martinfowler.com/books/eaa.html
+  - Tópicos: 08
+  - Embasa: Página oficial de PEAA, sem trecho do capítulo
+- https://domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf
+  - Tópicos: 10
+  - Embasa: Evans, padrão Entities: identidade acima de atributos, identificador externo ou arbitrário atribuído, risco de identidade confundida
+- https://www.goodreads.com/notes/34626431-designing-data-intensive-applications/67383211-nikhil-goyal?page=9
+  - Tópicos: 11
+  - Embasa: DDIA cap. 9: geradores por nó, relógios físicos, Lamport (anotações de leitores)
+- https://www.google.com/books/feeds/volumes?q=isbn:9781492040347
+  - Tópicos: 12
+  - Embasa: Apenas metadados de Database Internals; texto não aberto
+- https://stevesuave.github.io/ddia-wiki-quartz/unreliable-clocks
+  - Tópicos: 13
+  - Embasa: Kleppmann, DDIA cap. 8: relógio de parede pode retroceder e divergir, timestamp não é ordem causal (resumo de capítulo de terceiros)
+- https://ir.cwi.nl/pub/13045
+  - Tópicos: 14
+  - Embasa: Verhoeff, Error Detecting Decimal Codes (página do repositório; PDF não aberto)
+- https://unicodebook.readthedocs.io/definitions.html
+  - Tópicos: 15
+  - Embasa: Mojibake, definições (Stinner)
+- https://unicodebook.readthedocs.io/issues.html
+  - Tópicos: 15
+  - Embasa: Sobrelongos, substitutos, validar depois de decodificar
+- https://unicodebook.readthedocs.io/
+  - Tópicos: 15
+  - Embasa: Índice dos capítulos
+- https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/
+  - Tópicos: 15
+  - Embasa: UTF-8 bem formado, escalar, substituição por subparte máxima
+- https://www.unicode.org/versions/Unicode18.0.0/core-spec/chapter-3/
+  - Tópicos: 16
+  - Embasa: Seção 3.13 do The Unicode Standard: toCasefold e casamento sem caixa canônico, de compatibilidade e de identificador (D145 a D147)
+- https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-5/
+  - Tópicos: 17
+  - Embasa: The Unicode Standard cap. 5, seções 5.16 e 5.17: ordem binária não é linguística, comparação em vários níveis, quando usar ordem binária
+- https://books.google.com.br/books?id=wn5sXG8bEAcC&redir_esc=y
+  - Tópicos: 18
+  - Embasa: Unicode Demystified (Gillam): página da editora e sumário parcial; sem capítulo de formatação por locale
+- https://pragprog.com/titles/bksqla/sql-antipatterns/
+  - Tópicos: 19
+  - Embasa: Karwin, SQL Antipatterns: sumário oficial (Rounding Errors, ID Required, Pseudokey Neat-Freak, Phantom Files); só a lista de capítulos
+
+## Artigos e normas (34)
+
+- https://www.rfc-editor.org/rfc/rfc3339
+  - Tópicos: 01, 03
+  - Embasa: Deslocamento, segundos intercalares, hora sem deslocamento inaceitável, ordenação de carimbos; Offsets, Z e -00:00, segundo intercalar, ordenação lexicográfica, aviso contra hora local
+- https://data.iana.org/time-zones/theory.html
+  - Tópicos: 02
+  - Embasa: Definição de zona, nomes, abreviações ambíguas, natureza política, recomendação de guardar ID de zona para eventos futuros
+- https://www.rfc-editor.org/rfc/rfc6557.html
+  - Tópicos: 02
+  - Embasa: Manutenção e cadência da base de fusos, consenso local, distribuição assinada
+- https://www.rfc-editor.org/rfc/rfc9557.html
+  - Tópicos: 02, 03
+  - Embasa: Sufixo de zona, consistência offset/zona, limites para horas locais futuras, Z como offset local desconhecido; Sufixo de zona, marca crítica, inconsistência offset e zona
+- https://datatracker.ietf.org/doc/html/rfc5545
+  - Tópicos: 04
+  - Embasa: Semântica de recorrência: início como primeira ocorrência, datas inexistentes ignoradas, exclusões e adições, tipo do limite, hora local com fuso nomeado
+- https://en.wikipedia.org/wiki/ISO_week_date
+  - Tópicos: 04
+  - Embasa: Semana 1 contém a primeira quinta, 52 ou 53 semanas, ano de semana distinto do civil
+- https://www.rfc-editor.org/rfc/rfc8633
+  - Tópicos: 05
+  - Embasa: Segundo intercalar, diluição, não misturar fontes, saltos de tempo
+- https://www.rfc-editor.org/rfc/rfc7519#section-4.1.4
+  - Tópicos: 05
+  - Embasa: Semântica de exp/nbf e folga por desvio de relógio
+- https://lwn.net/SubscriberLink/504744/074ea424231333a8/
+  - Tópicos: 05
+  - Embasa: Bug de timers do kernel no segundo intercalar de 2012
+- https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html
+  - Tópicos: 06, 19
+  - Embasa: Erro de representação, ulp, cancelamento, valores especiais, comparação; Goldberg 1991: 0,1 sem representação binária exata, erro de arredondamento, cancelamento, exemplo de juros diários
+- https://www.rfc-editor.org/rfc/rfc7493
+  - Tópicos: 06
+  - Embasa: Inteiros seguros 2^53-1 e cadeia de caracteres para valores grandes
+- https://www.rfc-editor.org/rfc/rfc8259
+  - Tópicos: 06
+  - Embasa: Números em intercâmbio textual, binary64, NaN/Infinity proibidos
+- https://en.wikipedia.org/wiki/IEEE_754
+  - Tópicos: 07
+  - Embasa: Cinco regras de arredondamento e operação corretamente arredondada
+- https://www.betterment.com/engineering/penny-precise-allocation-functions
+  - Tópicos: 08
+  - Embasa: Maior resto em aritmética inteira, conservação do total, desempate determinístico
+- https://lawplayer.com/eu/act/31997R1103
+  - Tópicos: 09
+  - Embasa: Regulamento 1103/97 art. 4: seis cifras significativas, sem arredondar a taxa, proibição de taxas inversas, conversão via euro
+- https://hillside.net/plop/2015/papers/proceedings/papers/rubis-1.pdf
+  - Tópicos: 09
+  - Embasa: Padrão multimoeda (PLoP 2015); PDF ilegível, só metadados abertos; apoio secundário
+- https://www.rfc-editor.org/rfc/rfc9562.html
+  - Tópicos: 10, 12, 13, 14, 19
+  - Embasa: Formato de 128 bits, versões, preferência pela ordenável por tempo, armazenamento binário, privacidade, opacidade, não usar como capacidade de segurança; 122 bits aleatórios, colisão, CSPRNG, não usar como capacidade de segurança, armazenamento binário; Layout do UUID v7, contadores monotônicos, estouro, retrocesso, estado do gerador, nó, segurança, localidade de índice; UUID baseado em nome, namespaces, aviso contra chave primária; IDs opacos, não usar como capacidade de segurança, aleatório versus ordenável por tempo, localidade em índice, evitar ID derivado de nome como chave primária
+- https://www.rfc-editor.org/rfc/rfc4086.html
+  - Tópicos: 12
+  - Embasa: Qualidade da fonte, semente pequena, min-entropia
+- https://www.rfc-editor.org/rfc/rfc4648
+  - Tópicos: 14
+  - Embasa: Base64 segura para URL, base32, padding canônico, segurança
+- https://www.w3.org/TR/CoolURIs/
+  - Tópicos: 14
+  - Embasa: Estabilidade de identificadores
+- https://www.rfc-editor.org/rfc/rfc3629
+  - Tópicos: 15
+  - Embasa: Estrutura UTF-8, sobrelongos, BOM
+- https://www.unicode.org/reports/tr29/
+  - Tópicos: 15
+  - Embasa: Grafemas, regras GB
+- https://www.w3.org/TR/charmod/
+  - Tópicos: 15
+  - Embasa: Modelo de caractere, declaração de codificação
+- https://unicode.org/reports/tr15/
+  - Tópicos: 16
+  - Embasa: Formas de normalização, não fechamento sob concatenação, estabilidade, exemplos
+- https://www.unicode.org/reports/tr39/
+  - Tópicos: 16
+  - Embasa: Esqueleto de confundíveis, níveis de restrição, perfil de identificador
+- https://www.rfc-editor.org/rfc/rfc8265
+  - Tópicos: 16
+  - Embasa: Perfis de username e de senha opaca, ordem das regras, migração de NFKC para NFC
+- https://www.rfc-editor.org/rfc/rfc8264
+  - Tópicos: 16
+  - Embasa: Classes de identificador e texto livre, idempotência com três passes, homógrafos
+- https://www.w3.org/TR/charmod-norm/
+  - Tópicos: 16
+  - Embasa: Casamento de strings, posição minoritária de sensível a caixa sem normalização, invisíveis
+- https://www.unicode.org/reports/tr10/
+  - Tópicos: 17
+  - Embasa: UTS #10: níveis, chave de ordenação, contrações, variáveis, determinismo e estabilidade, versionamento, busca
+- https://unicode.org/reports/tr35/tr35-collation.html
+  - Tópicos: 17
+  - Embasa: UTS #35 parte 5: opções de força, caixa, numérico, reordenação, tipos por idioma, versão
+- https://www.unicode.org/reports/tr35/tr35.html
+  - Tópicos: 18
+  - Embasa: Identificador de locale, extensões, subtags prováveis, canonicalização
+- https://datatracker.ietf.org/doc/html/rfc4647
+  - Tópicos: 18
+  - Embasa: Filtragem, lookup e padrão explícito
+- https://www.rfc-editor.org/rfc/rfc5646.html
+  - Tópicos: 18
+  - Embasa: Estrutura e escolha de subtags de idioma
+- https://tc39.es/ecma402/
+  - Tópicos: 18
+  - Embasa: Formatos definidos pela implementação, dados mutáveis
+
+## Blogs (27)
+
+- https://codeblog.jonskeet.uk/2019/03/27/storing-utc-is-not-a-silver-bullet/
+  - Tópicos: 01, 02, 03, 19
+  - Embasa: Fonte versus derivado, eventos futuros como hora local e zona; Hora local + zona para eventos futuros, UTC derivado, recálculo após mudança de regra; Hora civil mais zona como dado de origem, UTC derivado, falha para eventos futuros; Compromissos futuros devem guardar hora local + zona; UTC é derivado; política para hora ambígua e inexistente
+- https://www.creativedeletion.com/2015/01/28/falsehoods-programmers-date-time-zones.html
+  - Tópicos: 01
+  - Embasa: Equívocos sobre tempo: dia variável, segundos intercalares, hora inexistente e ambígua
+- https://zachholman.com/talk/utc-is-enough-for-everyone-right
+  - Tópicos: 02
+  - Embasa: Irregularidade dos fusos, guardar nome de zona, datas flutuantes, servidor em UTC (posição minoritária registrada)
+- https://codeblog.jonskeet.uk/2010/12/01/the-joys-of-date-time-arithmetic/
+  - Tópicos: 04
+  - Embasa: Truncamento, não reversibilidade, ordem das unidades, diferença que não ultrapassa o destino
+- https://learn.microsoft.com/en-us/archive/msdn-magazine/2013/march/the-working-programmer-noda-time
+  - Tópicos: 04
+  - Embasa: Separação de tipos temporais, data versus dia de nascimento, relógio injetável
+- https://blog.cloudflare.com/how-and-why-the-leap-second-affected-cloudflare-dns/
+  - Tópicos: 05
+  - Embasa: Duração negativa por relógio de parede e correção
+- https://martinfowler.com/bliki/ClockWrapper.html
+  - Tópicos: 05
+  - Embasa: Encapsular o relógio para testes
+- https://randomascii.wordpress.com/2012/02/25/comparing-floating-point-numbers-2012-edition/
+  - Tópicos: 06
+  - Embasa: Tolerância absoluta, relativa, ulps
+- https://www.taxjar.com/blog/file/rounding-issues-sales-tax-returns
+  - Tópicos: 07
+  - Embasa: Arredondar por linha versus por total e a divergência em centavos
+- https://martinfowler.com/bliki/ValueObject.html
+  - Tópicos: 08
+  - Embasa: Objeto de valor: igualdade por valor, imutabilidade, dinheiro como exemplo
+- https://www.jobsity.com/blog/what-financial-software-martin-fowler-uncle-bob-alexander-hamilton-have-in-common
+  - Tópicos: 08
+  - Embasa: Confirmação secundária da alocação por maior resto de Hamilton
+- https://www.daxpatterns.com/currency-conversion/
+  - Tópicos: 09
+  - Embasa: Granularidade da tabela de taxas, conversão por data e moeda, falha explícita sem taxa, convenção de direção
+- https://brandur.org/nanoglyphs/026-ids
+  - Tópicos: 10, 11, 12
+  - Embasa: Sequência versus ID aleatório: tamanho, localidade de índice, vazamento de volume e enumeração, geração distribuída, prefixos de tipo; Sequência vs UUID, vazamento de volume, ordem, 64 bits; Trocas sequência versus UUID, UUID híbrido
+- https://code.flickr.net/2010/02/08/ticket-servers-distributed-unique-primary-keys-on-the-cheap/
+  - Tópicos: 10, 11
+  - Embasa: Unicidade global em dados particionados, serviço dedicado de IDs, sequências por tipo, alta disponibilidade e limitações; Ticket server, geradores pares/ímpares, ponto único de coordenação
+- https://vladmihalcea.com/the-hilo-algorithm/
+  - Tópicos: 11
+  - Embasa: Alocação em blocos hi/lo
+- https://dev.to/yugabyte/no-gap-sequence-in-postgresql-and-yugabytedb-3feo
+  - Tópicos: 11
+  - Embasa: Numeração sem lacunas, contador transacional, custo de serialização, ordem de commit
+- https://www.percona.com/blog/uuids-are-popular-but-bad-for-performance-lets-discuss/
+  - Tópicos: 12
+  - Embasa: Divisão de página, tamanho 36/22/16 bytes, índices secundários, comparação lenta
+- https://pganalyze.com/blog/5mins-postgres-uuid-vs-serial-primary-keys
+  - Tópicos: 12
+  - Embasa: Amplificação de log de escrita, inchaço de índice
+- https://buildkite.engineering/goodbye-integers-hello-uuids/
+  - Tópicos: 13
+  - Embasa: Motivação de chave ordenada por tempo, queda de cerca de 50% na taxa de log de escrita, quebra de validadores de versão, custo de 128 bits
+- https://aphyr.com/posts/299-the-trouble-with-timestamps
+  - Tópicos: 13
+  - Embasa: Retrocesso de relógio, perda de escrita por timestamp menor, geradores estilo snowflake sem ordem consistente entre nós, monotonicidade por sessão
+- https://dev.to/stripe/designing-apis-for-humans-object-ids-3o5a
+  - Tópicos: 14
+  - Embasa: Prefixos de tipo e ambiente, duplo clique, armazenamento
+- https://www.joelonsoftware.com/2003/10/08/the-absolute-minimum-every-software-developer-absolutely-positively-must-know-about-unicode-and-character-sets-no-excuses/
+  - Tópicos: 15, 19
+  - Embasa: Não existe texto simples; Não existe texto simples sem codificação declarada; ponto de código distinto de codificação
+- https://tonsky.me/blog/unicode/
+  - Tópicos: 15
+  - Embasa: Contagens divergentes, versões
+- https://hsivonen.fi/string-length/
+  - Tópicos: 15
+  - Embasa: Unidade nativa, não persistir grafemas
+- https://www.kalzumeus.com/2010/06/17/falsehoods-programmers-believe-about-names/
+  - Tópicos: 16, 19
+  - Embasa: Não validar nomes por repertório estreito, não impor estrutura, alfabeto, tamanho ou unicidade a nomes; Não impor estrutura, alfabeto, tamanho ou unicidade a nomes; usar identificador próprio
+- https://inside.java/2024/03/29/quality-heads-up/
+  - Tópicos: 18
+  - Embasa: Mudança de dados de locale quebrando composição e parsing de texto localizado
+- https://www.unicode.org/mail-arch/unicode-ml/y2018-m09/0069.html
+  - Tópicos: 18
+  - Embasa: Mudança do caractere de espaço do separador de grupo por versão de dados
+
+## Sites e documentação (70)
+
+- https://nodatime.org/3.1.x/userguide/concepts
+  - Tópicos: 01
+  - Embasa: Instante, duração, período, tipos locais, com deslocamento e com zona
+- https://docs.oracle.com/javase/8/docs/api/java/time/package-summary.html
+  - Tópicos: 01
+  - Embasa: Escolha entre tipos, ano-mês e mês-dia, preferir o tipo mais simples
+- https://tc39.es/proposal-temporal/docs/
+  - Tópicos: 01, 03
+  - Embasa: Tipos exatos versus planos, duração versus campos de calendário; Separação instante, civil e zonado; serialização
+- https://www.w3.org/TR/timezone/
+  - Tópicos: 01, 02, 03
+  - Embasa: Quando guardar timestamp, zona, tempo flutuante e eventos recorrentes; Timestamp por padrão, hora flutuante, eventos futuros com ID de zona, seleção de fuso pelo usuário, recorrência; UTC como padrão, zona para futuro, tipos flutuantes
+- https://nodatime.org/3.2.x/api/NodaTime.TimeZones.Resolvers.html
+  - Tópicos: 02
+  - Embasa: Políticas de resolução de hora ambígua e inexistente, resolvedor estrito vs leniente
+- https://nodatime.org/3.2.x/userguide/core-types
+  - Tópicos: 02
+  - Embasa: Offset não é fuso; data-hora com fuso; offset distingue sobreposição
+- https://nodatime.org/3.2.x/userguide/tzdb
+  - Tópicos: 02
+  - Embasa: Base de fusos versionada e atualizável sem trocar a biblioteca
+- https://data.iana.org/time-zones/tzdb/NEWS
+  - Tópicos: 02
+  - Embasa: Exemplos reais de mudanças de regra (México 2022, Egito 2023, Groenlândia, Paraguai 2025)
+- https://cldr.unicode.org/translation/time-zones-and-city-names
+  - Tópicos: 02
+  - Embasa: Nomes de exibição (metazonas, cidades de exemplo) separados dos identificadores
+- https://en.wikipedia.org/wiki/Year_2038_problem
+  - Tópicos: 03
+  - Embasa: Limites de 32 bits, 2038 e 2106, mitigação com 64 bits
+- https://www.postgresql.org/docs/current/datatype-datetime.html
+  - Tópicos: 03
+  - Embasa: Semântica do tipo com fuso, resolução, sessão e literal que ignora offset
+- https://dev.mysql.com/doc/refman/8.4/en/datetime.html
+  - Tópicos: 03
+  - Embasa: Conversão pela sessão, limite de 2038, faixa do tipo de hora literal
+- https://nodatime.org/3.1.x/userguide/arithmetic
+  - Tópicos: 04
+  - Embasa: Duração versus período, truncamento, ordem das unidades, assimetria de Between, aritmética em valores locais
+- https://www.unicode.org/reports/tr35/tr35-dates.html
+  - Tópicos: 04, 18
+  - Embasa: Dados de semana (firstDay, minDays, fim de semana), preferência de calendário por território, padrões, esqueletos, ciclo de horas; Padrões, esqueletos, ciclo de horas, primeiro dia da semana, calendários
+- https://tc39.es/proposal-temporal/docs/calendar-review.html
+  - Tópicos: 04
+  - Embasa: Aritmética no calendário do valor e código seguro para vários calendários
+- https://tc39.es/proposal-temporal/docs/duration.html
+  - Tópicos: 04
+  - Embasa: Unidades de calendário exigem data de referência para comparar, arredondar e totalizar
+- https://developers.google.com/time/smear
+  - Tópicos: 05
+  - Embasa: Diluição linear de 24 h e desvio máximo de cerca de 0,5 s
+- https://man7.org/linux/man-pages/man2/clock_gettime.2.html
+  - Tópicos: 05
+  - Embasa: Semântica de relógio de parede, monotônico e com suspensão
+- https://doc.rust-lang.org/std/time/struct.Instant.html
+  - Tópicos: 05
+  - Embasa: Monotonicidade salvo defeitos, saturação, suspensão
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Clock.html
+  - Tópicos: 05
+  - Embasa: Relógio como parâmetro, fixo e deslocado em testes
+- https://nodatime.org/3.0.x/userguide/testing
+  - Tópicos: 05
+  - Embasa: Relógio injetado e relógio falso
+- https://speleotrove.com/decimal/damodel.html
+  - Tópicos: 06, 07
+  - Embasa: Modelo coeficiente/expoente, representações distintas, algoritmos de arredondamento decimal; Oito algoritmos de arredondamento decimal, contexto de precisão e modo
+- https://speleotrove.com/decimal/daops.html
+  - Tópicos: 06, 07
+  - Embasa: Regras de expoente em soma, multiplicação, divisão, precisão intermediária; Precisão intermediária de até o dobro, estados do resto
+- https://speleotrove.com/decimal/decifaq1.html
+  - Tópicos: 06
+  - Embasa: Por que decimal para dinheiro, zeros à direita
+- https://floating-point-gui.de/basic/
+  - Tópicos: 06
+  - Embasa: Por que 0,1 não é exato
+- https://floating-point-gui.de/formats/exact/
+  - Tópicos: 06
+  - Embasa: Tipos exatos e custos
+- https://en.wikipedia.org/wiki/Rounding
+  - Tópicos: 07
+  - Embasa: Modos e vieses, soma dos arredondados versus arredondado da soma, difusão de erro, múltiplos, dupla arredondagem, deriva por truncamento
+- https://www.unicode.org/reports/tr35/tr35-numbers.html
+  - Tópicos: 07, 08, 18
+  - Embasa: Casas por moeda, incremento de arredondamento e arredondamento de caixa; Dígitos e arredondamento por moeda, espécie, vigência por datas; Numeração, agrupamento, moeda, percentual, parsing, arredondamento
+- https://www.w3.org/TR/payment-request/#dom-paymentcurrencyamount
+  - Tópicos: 08
+  - Embasa: Par (moeda, valor) com valor em texto decimal e regex do valor
+- https://en.wikipedia.org/wiki/ISO_4217
+  - Tópicos: 08, 09
+  - Embasa: Expoentes 0/2/3/4, subunidades não decimais, mudanças históricas; Códigos X, escalas 0, 2, 3 e 4, mudanças de código por revalorização
+- https://www.six-group.com/en/products-services/financial-information/market-reference-data/data-standards.html
+  - Tópicos: 08
+  - Embasa: Listas do padrão de moedas com expoente
+- https://jcp.org/en/jsr/detail?id=354
+  - Tópicos: 08, 09
+  - Embasa: Tipo próprio de moeda e valor, núcleo imutável; Aritmética entre moedas e câmbio como funcionalidade explícita, classes imutáveis
+- https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html
+  - Tópicos: 09
+  - Embasa: Taxa de referência diária, base fixa, uso informativo, cotação suspensa, precisão variável
+- https://www.six-group.com/en/products-services/financial-information/data-standards.html
+  - Tópicos: 09
+  - Embasa: Listas ISO 4217 corrente e histórica, emendas, unidade menor
+- https://cldr.unicode.org/translation/currency-names-and-symbols
+  - Tópicos: 09
+  - Embasa: Moeda nova recebe código novo, moeda corrente versus obsoleta com datas
+- https://docs.stripe.com/currencies/conversions
+  - Tópicos: 09
+  - Embasa: Moeda de apresentação versus de liquidação, conversão na liquidação, moedas que mudaram de escala
+- https://google.aip.dev/122
+  - Tópicos: 10
+  - Embasa: Nomes hierárquicos de recurso, formato e caracteres, campo de nome somente de saída, aliases, persistência entre versões
+- https://www.postgresql.org/docs/current/functions-sequence.html
+  - Tópicos: 11
+  - Embasa: Lacunas, rollback, sequências não servem para numeração sem lacunas
+- https://en.wikipedia.org/wiki/German_tank_problem
+  - Tópicos: 11
+  - Embasa: Estimador de volume a partir de números sequenciais
+- https://en.wikipedia.org/wiki/Birthday_problem
+  - Tópicos: 12, 14
+  - Embasa: Fórmula e tabela de colisão, aproximação de colisão; Aproximação de colisão e tabela
+- https://en.wikipedia.org/wiki/Universally_unique_identifier
+  - Tópicos: 12
+  - Embasa: 2,71e18 para 50%, 103 trilhões para 1e-9, versões
+- https://github.com/ulid/spec
+  - Tópicos: 13
+  - Embasa: Layout do ULID, base 32, ordenação lexicográfica, monotonicidade no mesmo ms, erro no estouro
+- https://docs.cloud.google.com/spanner/docs/schema-design
+  - Tópicos: 13
+  - Embasa: Ponto quente com chaves monotônicas e mitigações (ordem da chave, aleatório, bits invertidos, prefixo de hash)
+- https://en.wikipedia.org/wiki/Snowflake_ID
+  - Tópicos: 13
+  - Embasa: Layout 1+41+10+12, época própria, divisão do nó, variante com 13 bits de fragmento
+- https://www.crockford.com/base32.html
+  - Tópicos: 14
+  - Embasa: Alfabeto Crockford, ambíguos, verificador mod 37
+- https://sqids.org/
+  - Tópicos: 14
+  - Embasa: Ofuscação não é cifra
+- https://sqids.org/faq
+  - Tópicos: 14
+  - Embasa: Lista de bloqueio, validação por recodificação
+- https://en.wikipedia.org/wiki/Luhn_algorithm
+  - Tópicos: 14
+  - Embasa: Cobertura e limites do Luhn
+- https://en.wikipedia.org/wiki/Verhoeff_algorithm
+  - Tópicos: 14
+  - Embasa: Cobertura do Verhoeff
+- https://en.wikipedia.org/wiki/Damm_algorithm
+  - Tópicos: 14
+  - Embasa: Quasigrupo, cobertura
+- https://en.wikipedia.org/wiki/ISO/IEC_7064
+  - Tópicos: 14
+  - Embasa: Classes de erro de sistemas de caractere de verificação
+- https://www.w3.org/Provider/Style/URI
+  - Tópicos: 14
+  - Embasa: O que deixar fora da URL
+- https://utf8everywhere.org/
+  - Tópicos: 15, 19
+  - Embasa: UTF-8 padrão, limites, byte, ponto de código e grafema, truncamento; UTF-8 único; byte, ponto de código e grafema; limites em unidades de codificação; truncamento
+- https://www.unicode.org/faq/utf_bom.html
+  - Tópicos: 15
+  - Embasa: BOM, substitutos, não caracteres
+- https://encoding.spec.whatwg.org/
+  - Tópicos: 15
+  - Embasa: UTF-8 obrigatório, BOM, decodificação
+- https://www.unicode.org/Public/UCD/latest/ucd/CaseFolding.txt
+  - Tópicos: 16
+  - Embasa: Status C/F/S/T, ß, sigma final, İ
+- https://www.unicode.org/Public/UCD/latest/ucd/SpecialCasing.txt
+  - Tópicos: 16
+  - Embasa: Mapeamentos condicionais e dependentes de idioma
+- https://unicode-org.github.io/icu/userguide/collation/
+  - Tópicos: 17
+  - Embasa: Variação por idioma, comparação direta contra chaves
+- https://unicode-org.github.io/icu/userguide/collation/customization/
+  - Tópicos: 17
+  - Embasa: Opções e defaults de força, caixa, alternativo, numérico, reordenação e custos
+- https://unicode-org.github.io/icu/userguide/collation/architecture.html
+  - Tópicos: 17
+  - Embasa: Custo de chaves, tamanho, instabilidade entre versões, versão guardada com a chave
+- https://www.postgresql.org/docs/current/collation.html
+  - Tópicos: 17
+  - Embasa: Collations determinísticas e não determinísticas, ordem binária estável, dependência da versão da biblioteca
+- https://www.postgresql.org/docs/current/sql-altercollation.html
+  - Tópicos: 17
+  - Embasa: Divergência de versão, reconstruir antes de atualizar o registro, versão do sistema como aproximação
+- https://wiki.postgresql.org/wiki/Locale_data_changes
+  - Tópicos: 17
+  - Embasa: Efeitos reais de mudança de dados de ordenação: busca que perde linhas, duplicatas, partições erradas, remédio
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Collator
+  - Tópicos: 17
+  - Embasa: Ordem por idioma, opções de caixa e sensibilidade, retorno do comparador não especificado
+- https://tc39.es/ecma402/#collator-objects
+  - Tópicos: 17
+  - Embasa: Dados de collation dependem da implementação e mudam com o tempo (seção 4.4)
+- https://cldr.unicode.org/
+  - Tópicos: 18
+  - Embasa: Escopo e cadência de lançamentos dos dados de locale
+- https://unicode-org.github.io/icu/userguide/format_parse/
+  - Tópicos: 18
+  - Embasa: Guardar invariante e formatar só para exibição; parsing localizado desaconselhado
+- https://unicode-org.github.io/icu/userguide/format_parse/numbers/skeletons.html
+  - Tópicos: 18
+  - Embasa: Configuração de formatação neutra em locale
+- https://www.w3.org/International/questions/qa-choosing-language-tags
+  - Tópicos: 18
+  - Embasa: Escolha de tags de idioma e região
+- https://www.w3.org/International/quicktips/
+  - Tópicos: 19
+  - Embasa: UTF-8 declarado, formatos regionais, não concatenar fragmentos de frase
+
+## Fontes tentadas e não usadas
+
+- Texto de Calendrical Calculations, DDIA, PEAA, Unicode Demystified e outros livros: Google Books com CAPTCHA, O'Reilly 403, Cambridge 500; citados por conhecimento consolidado e marcados como não abertos nos tópicos.
+- Instagram Engineering (IDs), anúncio do Snowflake (blog.x.com), Stripe docs de IDs (404), Falsehoods about time de Sussman (404/403), trojansource.codes, Unicode Stability Policy (404), W3C i18n techniques (403), EUR-Lex (vazio), iso.org (403), moneyphp.org (bloqueado), Cybertec sobre lacunas (403): não abertos ou não citados.
+- Noda Time (googlecode antigo, zoneddatetime, trouble-with-datetime): 404.

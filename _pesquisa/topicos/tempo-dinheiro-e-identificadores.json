@@ -1,0 +1,1017 @@
+{
+ "topicos": [
+  {
+   "ordem": 1,
+   "slug": "modelo-de-tempo-e-tipos-temporais",
+   "titulo": "Modelo de tempo: instante, data e hora civil, duração, período e intervalo",
+   "escopo": "Os conceitos temporais distintos e os tipos que os representam: instante na linha do tempo, data civil, hora do dia, data e hora local sem fuso, data e hora com deslocamento, data e hora com zona, duração exata, período de calendário e intervalo. Escalas de tempo (tempo universal coordenado, tempo atômico, época de referência), convenção de intervalo semiaberto, e como escolher o tipo certo para cada fato do domínio (aniversário, vencimento, registro de ocorrência, horário de funcionamento). Erros de modelagem por usar um único tipo para tudo.",
+   "perguntas_chave": [
+    "Qual a diferença entre um instante e uma data e hora civil, e quando cada um é o fato do domínio?",
+    "Por que duração exata e período de calendário não são intercambiáveis?",
+    "Quando uma data sem hora (ou hora sem data) é o tipo correto e o que quebra ao forçá-la a ser um instante?",
+    "Por que intervalos semiabertos evitam erros de fronteira?",
+    "Como mapear cada conceito do domínio para um tipo temporal sem perder informação?"
+   ],
+   "nao_cobre": [
+    "Regras de fuso e horário de verão (tópico de fusos horários)",
+    "Sincronização e incerteza de relógios físicos, relógios lógicos (7)",
+    "Tipos de coluna e armazenamento físico no banco (4)",
+    "Histórico de linhas e modelagem temporal de tabelas (4)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Calendrical Calculations (Dershowitz, Reingold)",
+     "Designing Data-Intensive Applications (Kleppmann)",
+     "Analysis Patterns (Fowler)"
+    ],
+    "artigos": [
+     "ISO 8601 Date and time — Representations for information interchange",
+     "RFC 3339 Date and Time on the Internet: Timestamps"
+    ],
+    "blogs": [
+     "Jon Skeet's coding blog (posts sobre data e hora)",
+     "Falsehoods programmers believe about time (Noah Sussman)",
+     "Martin Fowler bliki: Range, TimePoint"
+    ],
+    "sites": [
+     "Noda Time documentation: Core concepts",
+     "TC39 Temporal proposal documentation",
+     "JSR 310 Date and Time API (java.time) documentation",
+     "W3C Working with Time and Time Zones"
+    ]
+   },
+   "termos_busca": [
+    "instant vs local date time",
+    "civil time vs absolute time",
+    "duration vs period date time",
+    "half-open interval time range",
+    "date time type modeling",
+    "modelagem de data e hora",
+    "instante versus data civil",
+    "duração versus período",
+    "falsehoods programmers believe about time"
+   ]
+  },
+  {
+   "ordem": 2,
+   "slug": "fusos-horarios-e-horario-de-verao",
+   "titulo": "Fusos horários, deslocamentos e horário de verão",
+   "escopo": "Diferença entre deslocamento fixo e zona com regras; a base pública de regras de fuso, sua natureza política e mutável e a necessidade de atualizá-la em todos os componentes; transições com hora inexistente (lacuna) e hora ambígua (sobreposição) e políticas de resolução; conversão entre hora civil e instante; identificação da zona do usuário, do recurso e do evento; fronteiras de dia por fuso (relatórios diários, cortes, cobranças); divergência de versões da base de fusos entre servidor, banco e cliente.",
+   "perguntas_chave": [
+    "Por que um deslocamento não é um fuso e o que se perde ao guardar só o deslocamento?",
+    "Como resolver horas locais inexistentes ou ambíguas nas transições?",
+    "O que acontece com dados já gravados quando um governo muda a regra de fuso?",
+    "De quem é o fuso relevante: do usuário, do local do evento, da organização ou do servidor?",
+    "Como manter a base de regras de fuso consistente entre componentes e o que quebra quando divergem?",
+    "Como definir o 'dia' de um relatório ou cobrança em um sistema com vários fusos?"
+   ],
+   "nao_cobre": [
+    "Formatação de datas para exibição por locale (tópico de formatação por locale)",
+    "Sincronização de relógios entre máquinas (7)",
+    "Agendamento e execução de jobs (8); aqui só a semântica temporal"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Calendrical Calculations (Dershowitz, Reingold)"
+    ],
+    "artigos": [
+     "Theory and pragmatics of the tz code and data (IANA tz database)",
+     "RFC 6557 Procedures for Maintaining the Time Zone Database",
+     "RFC 9557 Date and Time on the Internet: Timestamps with Additional Information"
+    ],
+    "blogs": [
+     "Jon Skeet: Storing UTC is not a silver bullet",
+     "Zach Holman: UTC is enough for everyone, right?"
+    ],
+    "sites": [
+     "IANA Time Zone Database",
+     "W3C Working with Time and Time Zones",
+     "Unicode CLDR: time zone names and metazones",
+     "Noda Time documentation: time zones"
+    ]
+   },
+   "termos_busca": [
+    "time zone vs offset",
+    "daylight saving time gap overlap",
+    "tz database updates",
+    "ambiguous local time resolution",
+    "time zone rule changes stored data",
+    "fuso horário versus deslocamento",
+    "horário de verão hora inexistente ambígua",
+    "base de dados de fusos IANA",
+    "day boundary time zone reporting"
+   ]
+  },
+  {
+   "ordem": 3,
+   "slug": "persistencia-e-transporte-de-tempo",
+   "titulo": "Persistência e transporte de valores temporais",
+   "escopo": "Regras para gravar e trafegar tempo sem perda: normalizar para tempo universal quando o fato é um instante passado; guardar hora civil mais zona quando o fato é um compromisso futuro; guardar zona de origem quando ela importa; precisão e truncamento (segundos, milissegundos, micro, nano) e perda silenciosa entre camadas; limites de faixa e estouro de época; formatos textuais padronizados e ordenáveis; números de época e suas unidades ambíguas; conversões implícitas feitas por drivers, serializadores e configuração de sessão; comparação e igualdade de valores com precisões diferentes.",
+   "perguntas_chave": [
+    "Quando gravar em tempo universal basta e quando ele destrói informação necessária?",
+    "Como armazenar eventos futuros para sobreviver a mudanças de regra de fuso?",
+    "Que perdas de precisão ocorrem ao atravessar linguagem, serialização e armazenamento, e como detectá-las?",
+    "Quais conversões implícitas de fuso acontecem em drivers e sessões e como eliminá-las?",
+    "Quais são os limites de faixa de representações por época e quando eles estouram?",
+    "Que formato textual escolher para ordenação lexicográfica e interoperabilidade?"
+   ],
+   "nao_cobre": [
+    "Escolha de tipo de coluna e modelagem física (4)",
+    "Convenção de datas no contrato de API (9); aqui a técnica de representação, lá a regra do contrato",
+    "Marca de tempo de evento versus de processamento e watermarks (30)",
+    "Retenção e expiração de dados (17)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Kleppmann)"
+    ],
+    "artigos": [
+     "RFC 3339 Date and Time on the Internet: Timestamps",
+     "RFC 9557 Date and Time on the Internet: Timestamps with Additional Information",
+     "ISO 8601 Date and time — Representations for information interchange"
+    ],
+    "blogs": [
+     "Jon Skeet: Storing UTC is not a silver bullet",
+     "Falsehoods programmers believe about time (Noah Sussman)"
+    ],
+    "sites": [
+     "W3C Working with Time and Time Zones",
+     "TC39 Temporal proposal documentation",
+     "Wikipedia: Year 2038 problem"
+    ]
+   },
+   "termos_busca": [
+    "store timestamps UTC best practices",
+    "storing future datetimes time zone",
+    "timestamp precision truncation microseconds",
+    "epoch seconds vs milliseconds ambiguity",
+    "year 2038 problem",
+    "timestamp with time zone semantics",
+    "armazenar data e hora em UTC",
+    "persistência de eventos futuros fuso",
+    "perda de precisão de timestamp"
+   ]
+  },
+  {
+   "ordem": 4,
+   "slug": "aritmetica-de-calendario-e-recorrencia",
+   "titulo": "Aritmética de calendário, recorrência e prazos de negócio",
+   "escopo": "Operações sobre datas civis e suas armadilhas: somar meses e anos com fim de mês e dia bissexto, não associatividade e não reversibilidade; diferença entre datas em unidades de calendário; numeração de semanas e início de semana; idade e aniversário; dias úteis, feriados e calendários de negócio como dado versionado; prazos, vencimentos e horário de corte; regras de recorrência (expansão, exceções, fim de série, recorrência atravessando transições de fuso); períodos fiscais e de faturamento, pró-rata por tempo; calendários não gregorianos como existência a considerar.",
+   "perguntas_chave": [
+    "Qual o resultado correto de somar um mês a 31 de janeiro e como tornar a regra explícita?",
+    "Por que aritmética de calendário não é reversível e que bugs isso gera?",
+    "Como modelar dias úteis e feriados de forma que mudem sem alterar código?",
+    "Como representar e expandir recorrências preservando a hora local através de mudanças de fuso?",
+    "Como definir horário de corte e vencimento sem ambiguidade de fuso e de fronteira?",
+    "Como calcular pró-rata de um período com meses de tamanhos diferentes?"
+   ],
+   "nao_cobre": [
+    "Mecanismo de agendamento e disparo de jobs (8)",
+    "Cobrança, assinaturas e razão contábil (23)",
+    "Janelas de processamento de streams (30)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Calendrical Calculations (Dershowitz, Reingold)",
+     "Analysis Patterns (Fowler)"
+    ],
+    "artigos": [
+     "RFC 5545 Internet Calendaring and Scheduling Core Object Specification (iCalendar)",
+     "ISO 8601 (week dates)",
+     "Martin Fowler: Recurring Events for Calendars"
+    ],
+    "blogs": [
+     "Jon Skeet's coding blog (date arithmetic)"
+    ],
+    "sites": [
+     "Noda Time documentation: Arithmetic",
+     "TC39 Temporal proposal documentation: calendar arithmetic",
+     "Unicode CLDR: week data and calendars"
+    ]
+   },
+   "termos_busca": [
+    "date arithmetic end of month",
+    "add months leap year edge cases",
+    "recurrence rule expansion",
+    "business days calendar holidays modeling",
+    "ISO week numbering",
+    "proration billing period",
+    "aritmética de datas fim de mês",
+    "dias úteis e feriados modelagem",
+    "regra de recorrência calendário",
+    "horário de corte vencimento"
+   ]
+  },
+  {
+   "ordem": 5,
+   "slug": "relogio-como-dependencia",
+   "titulo": "O relógio como dependência: parede, monotônico e tempo testável",
+   "escopo": "O uso do tempo corrente pelo código de aplicação: relógio de parede versus monotônico e qual usar para rótulo, medição, prazo e expiração; saltos, ajustes e retrocesso do relógio; segundo intercalar e diluição do segundo; relógio do cliente não confiável e tempo de autoridade do servidor; relógio injetável e tempo controlado em testes; tempo corrente único por requisição ou transação; expiração e validade calculadas com tolerância; testes de datas-limite (viradas de dia, mês, ano, transições de fuso).",
+   "perguntas_chave": [
+    "Quando usar relógio de parede e quando usar monotônico?",
+    "Como o código deve se comportar quando o relógio salta para frente ou para trás?",
+    "Como o segundo intercalar é tratado na prática e que incidentes ele já causou?",
+    "Por que injetar o relógio e como testar lógica dependente de tempo de forma determinística?",
+    "Quando a hora do cliente pode ser usada e quando só a do servidor vale?",
+    "Como evitar que uma mesma operação observe dois 'agoras' diferentes?"
+   ],
+   "nao_cobre": [
+    "Sincronização de relógios, incerteza e limites de erro entre máquinas (7)",
+    "Relógios lógicos e ordenação causal (7)",
+    "Timeouts, prazos propagados e retentativas (6)",
+    "Leases e fencing tokens (15)",
+    "Técnicas gerais de teste e testes flaky (11)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Kleppmann)",
+     "Growing Object-Oriented Software, Guided by Tests (Freeman, Pryce)"
+    ],
+    "artigos": [
+     "RFC 8633 Network Time Protocol Best Current Practices"
+    ],
+    "blogs": [
+     "Cloudflare: How and why the leap second affected Cloudflare DNS",
+     "Martin Fowler bliki: ClockWrapper"
+    ],
+    "sites": [
+     "Google Public NTP: Leap Smear",
+     "IERS Bulletins (leap seconds)",
+     "Noda Time documentation: testing with a fake clock"
+    ]
+   },
+   "termos_busca": [
+    "monotonic clock vs wall clock",
+    "leap second handling leap smear",
+    "injectable clock testing time",
+    "clock jump backwards bug",
+    "fake clock deterministic tests",
+    "relógio monotônico versus relógio de parede",
+    "segundo intercalar",
+    "testar código dependente de tempo",
+    "client clock untrusted server time"
+   ]
+  },
+  {
+   "ordem": 6,
+   "slug": "representacao-numerica-e-precisao-decimal",
+   "titulo": "Representação numérica e precisão decimal",
+   "escopo": "Como números são representados e onde isso falha: ponto flutuante binário e erro de representação de frações decimais; decimal de ponto fixo, decimal de ponto flutuante e precisão arbitrária; inteiro escalado; precisão e escala, propagação de escala em multiplicação e divisão; estouro e faixa de inteiros; limite de inteiro exato em formatos de intercâmbio baseados em ponto flutuante duplo; comparação e igualdade (tolerância, zeros à direita, valores especiais); conversões implícitas entre tipos numéricos nas camadas; critérios de escolha por tipo de grandeza (contagem, medida física, valor monetário, taxa).",
+   "perguntas_chave": [
+    "Por que frações decimais simples não são exatas em ponto flutuante binário e quando isso importa?",
+    "Quais as alternativas (decimal fixo, decimal flutuante, inteiro escalado, racional) e seus custos?",
+    "Como a escala se propaga nas operações e onde se perde precisão silenciosamente?",
+    "Que inteiros deixam de ser exatos ao atravessar formatos de intercâmbio e como proteger?",
+    "Como comparar números decimais e de ponto flutuante corretamente?",
+    "Que tipo numérico usar para cada grandeza do domínio?"
+   ],
+   "nao_cobre": [
+    "Tipos de coluna numéricos e armazenamento físico (4)",
+    "Convenção de números no contrato de API (9)",
+    "Modos e políticas de arredondamento (tópico de arredondamento)",
+    "Análise numérica e computação científica"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Handbook of Floating-Point Arithmetic (Muller et al.)",
+     "The Art of Computer Programming, Volume 2: Seminumerical Algorithms (Knuth)",
+     "Accuracy and Stability of Numerical Algorithms (Higham)"
+    ],
+    "artigos": [
+     "What Every Computer Scientist Should Know About Floating-Point Arithmetic (Goldberg, 1991)",
+     "IEEE 754 Standard for Floating-Point Arithmetic",
+     "Decimal Floating-Point: Algorism for Computers (Cowlishaw, 2003)",
+     "RFC 8259 The JavaScript Object Notation (JSON) Data Interchange Format",
+     "RFC 7493 The I-JSON Message Format"
+    ],
+    "blogs": [
+     "Bruce Dawson: Random ASCII (série sobre ponto flutuante)"
+    ],
+    "sites": [
+     "General Decimal Arithmetic (speleotrove.com/decimal)",
+     "The Floating-Point Guide (floating-point-gui.de)"
+    ]
+   },
+   "termos_busca": [
+    "floating point vs decimal",
+    "binary floating point representation error",
+    "arbitrary precision decimal",
+    "fixed point scaled integer",
+    "precision and scale decimal arithmetic",
+    "JSON large integer precision loss",
+    "integer overflow",
+    "ponto flutuante versus decimal",
+    "precisão decimal",
+    "erro de representação ponto flutuante"
+   ]
+  },
+  {
+   "ordem": 7,
+   "slug": "arredondamento",
+   "titulo": "Arredondamento: modos, momento e erro acumulado",
+   "escopo": "Modos de arredondamento (metade para cima, metade para par, truncamento, teto, piso e variantes) e seu viés estatístico; onde arredondar na cadeia de cálculo (por item, por linha, no total) e a divergência entre soma dos arredondados e arredondado da soma; precisão intermediária e dígitos de guarda; arredondamento como regra de negócio ou regra legal explícita e documentada; arredondamento para incrementos (múltiplos de unidade de caixa, casas por moeda); reprodutibilidade do mesmo cálculo entre componentes, linguagens e camadas; exibição arredondada versus valor armazenado.",
+   "perguntas_chave": [
+    "Que modos de arredondamento existem e qual o viés de cada um em grande volume?",
+    "Em que ponto do cálculo arredondar e por que a ordem muda o resultado?",
+    "Como garantir que dois componentes calculem o mesmo valor ao centavo?",
+    "Quanta precisão manter em valores intermediários?",
+    "Como tratar a diferença entre o valor exibido e o valor usado em cálculo?",
+    "Quem decide a regra de arredondamento e como registrá-la?"
+   ],
+   "nao_cobre": [
+    "Distribuição de resto ao dividir um valor monetário (tópico de modelagem de dinheiro)",
+    "Arredondamento em conversão de moeda (tópico de câmbio)",
+    "Formatação numérica por locale (tópico de formatação)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Handbook of Floating-Point Arithmetic (Muller et al.)",
+     "Accuracy and Stability of Numerical Algorithms (Higham)",
+     "Patterns of Enterprise Application Architecture (Fowler)"
+    ],
+    "artigos": [
+     "IEEE 754 Standard for Floating-Point Arithmetic (rounding-direction attributes)",
+     "Decimal Floating-Point: Algorism for Computers (Cowlishaw, 2003)"
+    ],
+    "blogs": [],
+    "sites": [
+     "General Decimal Arithmetic: rounding modes (speleotrove.com/decimal)",
+     "Wikipedia: Rounding",
+     "Unicode CLDR: currency rounding and cash rounding data"
+    ]
+   },
+   "termos_busca": [
+    "rounding modes half even bankers rounding",
+    "rounding bias",
+    "sum of rounded vs rounded sum",
+    "rounding error accumulation",
+    "cash rounding increments",
+    "intermediate precision guard digits",
+    "modos de arredondamento",
+    "arredondamento bancário",
+    "erro acumulado de arredondamento",
+    "arredondar por item ou no total"
+   ]
+  },
+  {
+   "ordem": 8,
+   "slug": "modelagem-de-dinheiro",
+   "titulo": "Modelagem de dinheiro: valor, moeda e alocação",
+   "escopo": "Dinheiro como objeto de valor composto de quantia e moeda; unidade mínima e número de casas por moeda (zero, duas, três casas, e mudanças ao longo do tempo); representação em unidade mínima inteira versus decimal; proibição de operar moedas diferentes sem conversão explícita; alocação e rateio sem perder nem criar centavos (distribuição do resto, maior resto); percentuais, descontos, juros e impostos sobre valores monetários; preço unitário com mais casas que a moeda; valores negativos, zero e sinal; invariantes de soma (partes somam o todo); transporte e persistência de quantia mais código de moeda.",
+   "perguntas_chave": [
+    "Por que dinheiro deve ser um tipo próprio e não um número solto?",
+    "Unidade mínima inteira ou decimal: quais os compromissos de cada representação?",
+    "Como dividir um valor em partes sem que sobre ou falte um centavo?",
+    "Como tratar moedas com número de casas decimais diferente ou que muda?",
+    "Como aplicar percentuais e impostos mantendo a soma das partes igual ao total?",
+    "Como representar preços unitários de precisão maior que a unidade mínima da moeda?"
+   ],
+   "nao_cobre": [
+    "Razão contábil de partidas dobradas, cobrança e assinaturas (23)",
+    "Conversão entre moedas e taxas de câmbio (tópico de câmbio)",
+    "Reserva e reconciliação entre serviços (7)",
+    "Convenção de dinheiro no contrato de API (9)",
+    "Regras fiscais específicas de um país"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Patterns of Enterprise Application Architecture (Fowler) — padrão Money",
+     "Analysis Patterns (Fowler) — Quantity",
+     "Domain-Driven Design (Evans) — Value Objects"
+    ],
+    "artigos": [
+     "ISO 4217 Currency codes"
+    ],
+    "blogs": [
+     "Martin Fowler bliki: Money",
+     "Martin Fowler: Quantity pattern (EAA Dev)"
+    ],
+    "sites": [
+     "JSR 354 Money and Currency API specification",
+     "Unicode CLDR: currency data (digits and rounding)",
+     "W3C Payment Request API: PaymentCurrencyAmount"
+    ]
+   },
+   "termos_busca": [
+    "money pattern value object",
+    "store money as integer minor units",
+    "money allocation remainder distribution",
+    "largest remainder method",
+    "currency minor unit decimals",
+    "never use float for money",
+    "modelagem de dinheiro",
+    "rateio sem perder centavos",
+    "valor monetário e moeda objeto de valor",
+    "ISO 4217 minor unit"
+   ]
+  },
+  {
+   "ordem": 9,
+   "slug": "multiplas-moedas-e-cambio",
+   "titulo": "Múltiplas moedas e conversão cambial",
+   "escopo": "Sistemas que operam em mais de uma moeda: moeda da transação, de liquidação, de apresentação e de relatório; taxa de câmbio como dado com par, direção, data e hora de vigência, fonte e precisão; taxa inversa e triangulação; arredondamento na conversão e não reversibilidade (ida e volta não fecham); registrar o valor original e a taxa aplicada em vez de recalcular; diferenças de câmbio entre momento de cotação, autorização e liquidação; agregação e relatórios em moeda comum; moedas extintas, redenominadas e códigos não nacionais.",
+   "perguntas_chave": [
+    "Que atributos uma taxa de câmbio precisa ter para ser auditável?",
+    "Por que guardar o valor original, a taxa e o valor convertido em vez de reconverter depois?",
+    "Como tratar a diferença entre taxa cotada e taxa efetivamente liquidada?",
+    "Por que converter ida e volta não devolve o valor inicial e como lidar com isso?",
+    "Como somar e relatar valores de moedas diferentes sem distorcer o histórico?",
+    "Como tratar moedas que mudam de código, de casas decimais ou deixam de existir?"
+   ],
+   "nao_cobre": [
+    "Razão contábil e reconhecimento de ganho ou perda cambial (23)",
+    "Integração com provedores de pagamento e de cotação (25)",
+    "Modelagem básica de quantia e moeda (tópico de modelagem de dinheiro)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Patterns of Enterprise Application Architecture (Fowler) — padrão Money",
+     "Analysis Patterns (Fowler) — conversion ratio"
+    ],
+    "artigos": [
+     "ISO 4217 Currency codes",
+     "Council Regulation (EC) No 1103/97 on certain provisions relating to the introduction of the euro (regras de conversão e arredondamento)"
+    ],
+    "blogs": [
+     "Martin Fowler bliki: Money"
+    ],
+    "sites": [
+     "European Central Bank: Euro foreign exchange reference rates",
+     "JSR 354 Money and Currency API specification (currency conversion)",
+     "Unicode CLDR: currency data"
+    ]
+   },
+   "termos_busca": [
+    "multi-currency system design",
+    "exchange rate modeling effective date source",
+    "currency conversion rounding",
+    "store original amount and exchange rate",
+    "presentment vs settlement currency",
+    "currency triangulation",
+    "sistema multimoeda",
+    "taxa de câmbio modelagem",
+    "conversão de moeda arredondamento",
+    "moeda de liquidação e de apresentação"
+   ]
+  },
+  {
+   "ordem": 10,
+   "slug": "propriedades-e-criterios-de-identificadores",
+   "titulo": "Identificadores: propriedades e critérios de escolha",
+   "escopo": "O que um identificador de entidade precisa garantir e o espaço de decisão: escopo de unicidade (tabela, tenant, sistema, global); quem gera (banco, aplicação, cliente) e quando; opacidade versus significado embutido; previsibilidade e enumeração; ordenabilidade; tamanho e custo de armazenamento e de índice; estabilidade e imutabilidade ao longo da vida da entidade; identificador interno versus identificador público, e múltiplos identificadores para a mesma entidade; identificadores naturais versus atribuídos sob a ótica da aplicação; geração offline e antes da persistência; migração de um esquema de ID para outro.",
+   "perguntas_chave": [
+    "Quais propriedades um ID pode ter e quais delas conflitam entre si?",
+    "Quando o ID deve ser gerado pela aplicação ou pelo cliente em vez do banco?",
+    "Por que separar ID interno de ID público e o que isso custa?",
+    "Que informação um ID vaza (volume, ordem, momento de criação) e quando isso é problema?",
+    "Por que IDs com significado embutido envelhecem mal?",
+    "Como trocar a estratégia de ID de um sistema em produção?"
+   ],
+   "nao_cobre": [
+    "Chave primária, substituta versus natural e integridade referencial como modelagem de banco (4)",
+    "Identidade de usuários, contas e credenciais (29)",
+    "Chaves de idempotência (9) e deduplicação no consumidor (8)",
+    "Identificadores de correlação e de rastreamento (12)",
+    "Controle de acesso a objetos por ID como defesa (10)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Kleppmann)",
+     "Domain-Driven Design (Evans) — identidade de entidades",
+     "Implementing Domain-Driven Design (Vernon) — geração de identidade"
+    ],
+    "artigos": [
+     "RFC 9562 Universally Unique IDentifiers (UUIDs)"
+    ],
+    "blogs": [
+     "Brandur Leach: Identity Crisis: Sequence v. UUID as Primary Key",
+     "Flickr Engineering: Ticket Servers: Distributed Unique Primary Keys on the Cheap",
+     "Instagram Engineering: Sharding & IDs at Instagram"
+    ],
+    "sites": [
+     "Google AIP-122 Resource names",
+     "Google AIP-148 Standard fields (identificadores)"
+    ]
+   },
+   "termos_busca": [
+    "identifier design tradeoffs",
+    "ID generation strategies",
+    "client-generated IDs",
+    "opaque identifiers",
+    "internal vs public ID",
+    "surrogate vs natural identifier application",
+    "estratégias de geração de ID",
+    "identificador opaco",
+    "ID interno versus ID público",
+    "unicidade global de identificadores"
+   ]
+  },
+  {
+   "ordem": 11,
+   "slug": "identificadores-sequenciais",
+   "titulo": "Identificadores sequenciais e numeração sem lacunas",
+   "escopo": "Geração de IDs por contador: sequências e autoincremento, lacunas por transação desfeita e por cache de valores, ordem de alocação versus ordem de confirmação; ponto único de coordenação e contenção; alocação em blocos e faixas por nó; exaustão de faixa e migração de largura; vazamento de volume e de ordem por IDs contíguos e enumeração; numeração sem lacunas exigida por regra de negócio ou norma (documentos fiscais, pedidos) como problema distinto de identidade, com seu custo de serialização; sequências por escopo (por tenant, por série, por ano).",
+   "perguntas_chave": [
+    "Por que sequências têm lacunas e por que isso normalmente é aceitável?",
+    "Por que a ordem dos IDs sequenciais não é a ordem de confirmação das transações?",
+    "Como distribuir geração sequencial entre nós sem coordenação a cada ID?",
+    "Como implementar numeração realmente sem lacunas e qual o custo em concorrência?",
+    "O que um ID sequencial exposto revela a um observador externo?",
+    "Como detectar e tratar a exaustão da faixa antes que vire incidente?"
+   ],
+   "nao_cobre": [
+    "Mecânica de sequências e travas no banco (4)",
+    "Sharding e distribuição de chaves (4)",
+    "Defesa contra enumeração e acesso indevido a objetos (10)",
+    "IDs ordenáveis por tempo gerados sem coordenação (tópico próprio)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Kleppmann)",
+     "SQL Antipatterns (Karwin)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Flickr Engineering: Ticket Servers: Distributed Unique Primary Keys on the Cheap",
+     "Brandur Leach: Identity Crisis: Sequence v. UUID as Primary Key"
+    ],
+    "sites": [
+     "Wikipedia: German tank problem",
+     "PostgreSQL documentation: Sequence Manipulation Functions (comportamento de lacunas)"
+    ]
+   },
+   "termos_busca": [
+    "sequential ID gaps",
+    "auto increment drawbacks",
+    "gapless sequence numbering",
+    "hi-lo algorithm ID block allocation",
+    "integer primary key exhaustion",
+    "German tank problem sequential IDs",
+    "identificador sequencial lacunas",
+    "numeração sem lacunas",
+    "alocação de IDs em blocos",
+    "enumeração de IDs sequenciais"
+   ]
+  },
+  {
+   "ordem": 12,
+   "slug": "identificadores-aleatorios",
+   "titulo": "Identificadores aleatórios: entropia, colisão e localidade",
+   "escopo": "IDs gerados por aleatoriedade sem coordenação: bits de entropia e probabilidade de colisão (paradoxo do aniversário), dimensionamento do tamanho para a escala esperada; qualidade da fonte de aleatoriedade e falhas por fonte fraca ou estado duplicado (clones, processos derivados); identificadores universalmente únicos padronizados e suas versões; impacto de valores aleatórios na localidade de estruturas ordenadas (fragmentação, amplificação de escrita, cache) e em compressão; representação binária versus textual e custo de armazenamento; quando imprevisibilidade é requisito e quando um ID aleatório não substitui autorização.",
+   "perguntas_chave": [
+    "Quantos bits aleatórios são necessários para um dado volume e risco de colisão?",
+    "Que falhas reais de colisão ocorrem e de onde vêm (fonte fraca, estado clonado)?",
+    "Por que IDs aleatórios degradam estruturas de índice ordenadas e quanto isso custa?",
+    "Como armazenar e trafegar IDs aleatórios com o menor custo?",
+    "Quando a imprevisibilidade do ID é um requisito e quando ela é falsa segurança?",
+    "É preciso tratar colisão em código ou a probabilidade a torna desprezível?"
+   ],
+   "nao_cobre": [
+    "Estrutura interna de índices e escolha de chave de agrupamento (4)",
+    "Tokens de sessão, segredos e geração criptográfica como controle de segurança (10, 29)",
+    "IDs ordenáveis por tempo (tópico próprio)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Kleppmann)",
+     "Database Internals (Petrov)"
+    ],
+    "artigos": [
+     "RFC 9562 Universally Unique IDentifiers (UUIDs)",
+     "RFC 4086 Randomness Requirements for Security"
+    ],
+    "blogs": [
+     "Percona Blog: Storing UUID Values in MySQL",
+     "Brandur Leach: Identity Crisis: Sequence v. UUID as Primary Key"
+    ],
+    "sites": [
+     "Wikipedia: Birthday problem",
+     "Wikipedia: Universally unique identifier (collisions)"
+    ]
+   },
+   "termos_busca": [
+    "random ID collision probability birthday paradox",
+    "UUID v4 entropy",
+    "random UUID index fragmentation",
+    "random primary key write amplification",
+    "UUID storage binary vs text",
+    "unguessable identifiers",
+    "identificador aleatório colisão",
+    "paradoxo do aniversário UUID",
+    "UUID aleatório fragmentação de índice",
+    "entropia de identificadores"
+   ]
+  },
+  {
+   "ordem": 13,
+   "slug": "identificadores-ordenaveis-por-tempo",
+   "titulo": "Identificadores ordenáveis por tempo",
+   "escopo": "IDs que combinam marca de tempo, identificador de nó ou aleatoriedade e contador para obter unicidade sem coordenação e ordem aproximada de criação: anatomia e distribuição de bits; ordenação lexicográfica e binária; monotonicidade dentro do mesmo instante; comportamento com retrocesso de relógio e com relógios divergentes entre nós; atribuição e esgotamento de identificadores de nó; limite de taxa por unidade de tempo e esgotamento da época; a ordem é aproximada e não causal; vazamento do momento de criação; concentração de escrita no fim do índice e em partições; uso como cursor de paginação e chave de particionamento por tempo.",
+   "perguntas_chave": [
+    "Como um ID ordenável por tempo é composto e que compromissos cada campo impõe?",
+    "O que o gerador deve fazer quando o relógio retrocede?",
+    "Por que a ordem desses IDs não pode ser usada como ordem causal de eventos?",
+    "Como atribuir identificadores de nó sem colisão em ambientes elásticos?",
+    "Quando a ordenação por tempo cria ponto quente de escrita e como mitigar?",
+    "Que informação o ID vaza e quando isso impede expô-lo?"
+   ],
+   "nao_cobre": [
+    "Relógios lógicos, híbridos e ordenação causal (7)",
+    "Sincronização de relógios (7)",
+    "Contrato de paginação por cursor (9)",
+    "Particionamento e sharding (4)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Kleppmann)"
+    ],
+    "artigos": [
+     "RFC 9562 Universally Unique IDentifiers (UUIDs) — versões ordenadas por tempo"
+    ],
+    "blogs": [
+     "Twitter Engineering: Announcing Snowflake",
+     "Instagram Engineering: Sharding & IDs at Instagram",
+     "Buildkite: Goodbye integers. Hello UUIDv7!"
+    ],
+    "sites": [
+     "ULID specification (github.com/ulid/spec)",
+     "Google Cloud Spanner documentation: schema design best practices (chaves monotônicas e pontos quentes)"
+    ]
+   },
+   "termos_busca": [
+    "time-ordered unique identifiers",
+    "snowflake ID design",
+    "UUID v7",
+    "ULID specification",
+    "k-sortable IDs",
+    "clock rollback ID generator",
+    "worker ID assignment",
+    "identificador ordenável por tempo",
+    "ID ordenável lexicograficamente",
+    "retrocesso de relógio gerador de ID"
+   ]
+  },
+  {
+   "ordem": 14,
+   "slug": "identificadores-expostos-e-legiveis",
+   "titulo": "Identificadores expostos, legíveis e derivados",
+   "escopo": "A forma do ID quando sai do sistema: codificações textuais (alfabetos, sensibilidade a maiúsculas, caracteres ambíguos, segurança em endereços e nomes de arquivo); prefixos de tipo e de ambiente; dígitos e algoritmos de verificação para detectar erro de digitação; códigos curtos e de referência para humanos (ditar, copiar, imprimir) e seu espaço de colisão; ofuscação reversível de IDs internos e seus limites; slugs e identificadores derivados de texto, sua estabilidade e redirecionamento; identificadores derivados de conteúdo ou de nome (determinísticos); evitar palavras ofensivas; validação e análise de IDs recebidos.",
+   "perguntas_chave": [
+    "Que alfabeto e codificação usar para IDs que humanos leem, ditam ou digitam?",
+    "Quando vale adicionar prefixo de tipo e dígito verificador?",
+    "Como dimensionar um código curto para humanos sem colisão nem adivinhação fácil?",
+    "Ofuscar um ID sequencial é suficiente? Quais os limites?",
+    "Como manter slugs estáveis quando o texto de origem muda?",
+    "Quando usar um ID determinístico derivado do conteúdo ou de um nome?"
+   ],
+   "nao_cobre": [
+    "Convenção de identificadores opacos no contrato de API (9)",
+    "Encurtamento e roteamento de endereços como componente de produto",
+    "Controle de acesso por objeto (10, 29)",
+    "Endereçamento por conteúdo em armazenamento de blobs (23)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [],
+    "artigos": [
+     "RFC 4648 The Base16, Base32, and Base64 Data Encodings",
+     "RFC 9562 Universally Unique IDentifiers (UUIDs) — versões baseadas em nome",
+     "ISO/IEC 7812 Identification cards — Identification of issuers (algoritmo de Luhn)",
+     "ISO 7064 Check character systems"
+    ],
+    "blogs": [
+     "Stripe Dev Blog: Designing APIs for humans: Object IDs"
+    ],
+    "sites": [
+     "Douglas Crockford: Base 32 Encoding",
+     "Sqids (sqids.org)",
+     "Wikipedia: Luhn algorithm",
+     "Wikipedia: Verhoeff algorithm"
+    ]
+   },
+   "termos_busca": [
+    "human-readable identifiers",
+    "prefixed object IDs",
+    "check digit algorithms Luhn Verhoeff",
+    "Crockford base32",
+    "short codes collision",
+    "ID obfuscation hashids",
+    "URL slug stability",
+    "content-derived identifiers name-based UUID",
+    "identificador legível por humanos",
+    "dígito verificador",
+    "código curto de referência"
+   ]
+  },
+  {
+   "ordem": 15,
+   "slug": "unicode-e-codificacao-de-texto",
+   "titulo": "Texto: Unicode, codificação e unidades de texto",
+   "escopo": "Fundamentos de texto em software: repertório, ponto de código, plano, unidade de código e formas de codificação de largura variável e fixa; ordem de bytes e marca de ordem; par substituto; agrupamento de grafemas e por que 'caractere' é ambíguo; comprimento, índice, fatiamento e truncamento seguros em cada unidade (bytes, unidades de código, pontos de código, grafemas); limites de tamanho de campo coerentes entre camadas; sequências inválidas, bytes malformados e política de erro ou substituição; detecção e declaração de codificação, texto corrompido por dupla decodificação; caracteres de controle, de largura zero e invisíveis; versões do padrão e caracteres não atribuídos.",
+   "perguntas_chave": [
+    "Qual a diferença entre byte, unidade de código, ponto de código e grafema, e qual usar para cada operação?",
+    "Como truncar ou limitar texto sem quebrar um caractere visível?",
+    "Como alinhar limites de tamanho entre interface, aplicação e armazenamento?",
+    "O que fazer ao receber bytes inválidos: rejeitar, substituir ou preservar?",
+    "Como surge texto corrompido por codificação errada e como preveni-lo nas fronteiras?",
+    "Que caracteres invisíveis ou de controle precisam ser tratados na entrada?"
+   ],
+   "nao_cobre": [
+    "Normalização, comparação e ordenação (tópicos seguintes)",
+    "Direção de texto, plural e tradução (19)",
+    "Renderização, fontes e composição tipográfica",
+    "Injeção e validação como defesa contra ataque (10)",
+    "Conjuntos de caracteres e collation como configuração de banco (4)"
+   ],
+   "cobre_obrigatorios": [
+    "texto: Unicode, codificação, normalização, ordenação e comparação"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "The Unicode Standard (Unicode Consortium) — capítulos 2 e 3",
+     "Unicode Explained (Korpela)",
+     "Unicode Demystified (Gillam)",
+     "Programming with Unicode (Victor Stinner)"
+    ],
+    "artigos": [
+     "RFC 3629 UTF-8, a transformation format of ISO 10646",
+     "Unicode Standard Annex #29: Unicode Text Segmentation",
+     "W3C Character Model for the World Wide Web: Fundamentals"
+    ],
+    "blogs": [
+     "Joel Spolsky: The Absolute Minimum Every Software Developer Absolutely, Positively Must Know About Unicode and Character Sets",
+     "Nikita Prokopov (tonsky.me): The Absolute Minimum Every Software Developer Must Know About Unicode in 2023",
+     "Henri Sivonen: It's Not Wrong that the length of a facepalm emoji is 7"
+    ],
+    "sites": [
+     "UTF-8 Everywhere (utf8everywhere.org)",
+     "Unicode FAQ: UTF-8, UTF-16, UTF-32 & BOM",
+     "WHATWG Encoding Standard"
+    ]
+   },
+   "termos_busca": [
+    "unicode code point vs code unit vs grapheme cluster",
+    "UTF-8 vs UTF-16",
+    "string length unicode",
+    "truncate string grapheme safe",
+    "invalid UTF-8 handling replacement character",
+    "mojibake double encoding",
+    "byte order mark",
+    "codificação de texto Unicode",
+    "ponto de código e grafema",
+    "truncar texto sem quebrar caractere"
+   ]
+  },
+  {
+   "ordem": 16,
+   "slug": "normalizacao-e-comparacao-de-texto",
+   "titulo": "Texto: normalização, igualdade e comparação",
+   "escopo": "Quando dois textos são 'o mesmo': equivalência canônica e de compatibilidade e as formas de normalização; onde normalizar (na entrada, na comparação, na chave) e preservar o original; dobra de caixa versus conversão para minúsculas e casos dependentes de idioma; comparação insensível a caixa, a acento e a largura; unicidade de identificadores textuais (nomes de usuário, endereços de e-mail, códigos, rótulos) com chave canônica derivada; caracteres confundíveis e homógrafos, mistura de escritas; espaços em branco, caracteres invisíveis e limpeza de bordas; perfis padronizados de preparação de identificadores e senhas; estabilidade da normalização entre versões do padrão; casamento de texto para busca simples.",
+   "perguntas_chave": [
+    "Que formas de normalização existem e qual usar para armazenamento, comparação e identificadores?",
+    "Por que converter para minúsculas não basta para comparar sem distinção de caixa?",
+    "Como garantir unicidade de nomes e identificadores textuais sem bloquear usuários legítimos?",
+    "Deve-se normalizar na gravação ou só na comparação, e o que guardar?",
+    "Como tratar caracteres visualmente idênticos de escritas diferentes?",
+    "Como normalizar senhas e segredos textuais antes de derivar o resumo?"
+   ],
+   "nao_cobre": [
+    "Ordenação por idioma (tópico de collation)",
+    "Busca textual, indexação, radicalização e relevância (23)",
+    "Phishing e homógrafos como ameaça e sua defesa (10)",
+    "Validação de forma e semântica em geral (16)",
+    "Nomes de pessoas e endereços como modelagem de domínio"
+   ],
+   "cobre_obrigatorios": [
+    "texto: Unicode, codificação, normalização, ordenação e comparação"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "The Unicode Standard (Unicode Consortium) — capítulos 3 e 5",
+     "Unicode Explained (Korpela)",
+     "Unicode Demystified (Gillam)"
+    ],
+    "artigos": [
+     "Unicode Standard Annex #15: Unicode Normalization Forms",
+     "Unicode Technical Standard #39: Unicode Security Mechanisms",
+     "Unicode Technical Report #36: Unicode Security Considerations",
+     "Unicode Standard Annex #31: Unicode Identifiers and Syntax",
+     "RFC 8264 PRECIS Framework",
+     "RFC 8265 PRECIS: Usernames and Passwords",
+     "W3C Character Model for the World Wide Web: String Matching"
+    ],
+    "blogs": [
+     "Falsehoods Programmers Believe About Names (Patrick McKenzie)"
+    ],
+    "sites": [
+     "Unicode FAQ: Normalization",
+     "Unicode Character Database: CaseFolding.txt and SpecialCasing.txt",
+     "Unicode confusables data (UTS #39)"
+    ]
+   },
+   "termos_busca": [
+    "unicode normalization NFC NFD NFKC",
+    "case folding vs lowercase",
+    "Turkish i problem",
+    "case-insensitive comparison unicode",
+    "username uniqueness canonicalization",
+    "confusable characters homoglyphs",
+    "PRECIS usernames passwords",
+    "normalização Unicode",
+    "comparação de texto sem distinção de caixa e acento",
+    "unicidade de nome de usuário"
+   ]
+  },
+  {
+   "ordem": 17,
+   "slug": "ordenacao-de-texto",
+   "titulo": "Texto: ordenação por idioma (collation)",
+   "escopo": "Como ordenar texto para humanos: por que ordem binária ou por ponto de código não serve; algoritmo de ordenação em níveis (base, acento, caixa, variantes) e forças de comparação; adaptações por idioma e ordens alternativas; ordenação numérica natural dentro de texto; chaves de ordenação pré-computadas e seu custo; ordenação determinística e desempate estável; divergência entre a ordem da aplicação, do armazenamento e do cliente; mudança de versão das regras de ordenação e seu efeito sobre índices e dados já ordenados; ordenação multilíngue quando não há um idioma único; relação entre ordem e igualdade (o que a ordenação considera igual).",
+   "perguntas_chave": [
+    "Por que a ordem binária produz listas erradas para pessoas e quando ela ainda é a escolha certa?",
+    "Como funcionam os níveis de comparação e que força usar em cada caso?",
+    "Como ordenar listas de usuários de idiomas diferentes?",
+    "O que acontece com índices e paginação quando as regras de ordenação mudam de versão?",
+    "Quando pré-computar chaves de ordenação compensa?",
+    "Como garantir que aplicação, armazenamento e cliente ordenem igual?"
+   ],
+   "nao_cobre": [
+    "Configuração de collation e índices no banco (4); aqui o conceito e o risco",
+    "Contrato de ordenação e paginação na API (9)",
+    "Relevância e ranqueamento de busca (23)",
+    "Tradução e direção de texto (19)"
+   ],
+   "cobre_obrigatorios": [
+    "texto: Unicode, codificação, normalização, ordenação e comparação"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "The Unicode Standard (Unicode Consortium) — capítulo 5",
+     "Unicode Demystified (Gillam)",
+     "CJKV Information Processing (Lunde)"
+    ],
+    "artigos": [
+     "Unicode Technical Standard #10: Unicode Collation Algorithm",
+     "Unicode Technical Standard #35: Unicode Locale Data Markup Language (LDML) — Part 5: Collation",
+     "ISO/IEC 14651 International string ordering and comparison"
+    ],
+    "blogs": [],
+    "sites": [
+     "ICU Documentation: Collation",
+     "Unicode CLDR: collation charts",
+     "PostgreSQL documentation: Collation Support (versões de collation)",
+     "ECMA-402 ECMAScript Internationalization API Specification (Intl.Collator)"
+    ]
+   },
+   "termos_busca": [
+    "unicode collation algorithm",
+    "locale-aware sorting",
+    "collation strength levels",
+    "sort key generation",
+    "natural sort order numeric",
+    "collation version change index corruption",
+    "binary vs linguistic sort",
+    "ordenação de texto por idioma",
+    "collation Unicode",
+    "ordenação alfabética com acentos"
+   ]
+  },
+  {
+   "ordem": 18,
+   "slug": "formatacao-e-interpretacao-por-locale",
+   "titulo": "Formatação e interpretação de valores por locale",
+   "escopo": "Apresentar e ler números, datas, horas, moedas, percentuais, unidades e listas conforme o locale: separadores decimal e de milhar, agrupamento de dígitos, sistemas de numeração; padrões de data e hora, esqueletos e ordem dos campos, relógio de 12 ou 24 horas, primeiro dia da semana, calendários; símbolo, posição e casas de moeda; locale, fuso horário, moeda e idioma como dimensões independentes; negociação e fallback de locale e identificadores de locale; separação estrita entre formato de máquina (estável, invariante) e formato de exibição; interpretação de entrada digitada por usuários e ambiguidade; dados de locale versionados e saídas que mudam com atualização; onde formatar (servidor, cliente, documentos, e-mails, exportações).",
+   "perguntas_chave": [
+    "Por que locale, fuso, moeda e idioma não podem ser derivados uns dos outros?",
+    "Como garantir que formato de exibição nunca seja usado como formato de armazenamento ou de troca?",
+    "Como interpretar com segurança números e datas digitados em formatos locais?",
+    "Como negociar o locale e qual a cadeia de fallback?",
+    "O que quebra quando os dados de locale são atualizados e como se proteger (testes, comparações de texto)?",
+    "Onde formatar quando o conteúdo é gerado fora da sessão do usuário (e-mail, relatório, exportação)?"
+   ],
+   "nao_cobre": [
+    "Tradução de mensagens, plural e direção da escrita (19)",
+    "Arquitetura de internacionalização do cliente (19)",
+    "Regras de fuso (tópico de fusos) e de arredondamento (tópico de arredondamento)",
+    "Geração de relatórios e exportações como componente (23)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "The Unicode Standard (Unicode Consortium)",
+     "Unicode Demystified (Gillam)"
+    ],
+    "artigos": [
+     "Unicode Technical Standard #35: Unicode Locale Data Markup Language (LDML) — Numbers, Dates, General",
+     "RFC 5646 Tags for Identifying Languages (BCP 47)",
+     "RFC 4647 Matching of Language Tags",
+     "ECMA-402 ECMAScript Internationalization API Specification"
+    ],
+    "blogs": [],
+    "sites": [
+     "Unicode CLDR (cldr.unicode.org)",
+     "ICU Documentation: Formatting and Parsing",
+     "W3C Internationalization: Language tags and locale identifiers",
+     "W3C Internationalization techniques"
+    ]
+   },
+   "termos_busca": [
+    "locale-aware number date currency formatting",
+    "CLDR locale data",
+    "locale negotiation fallback BCP 47",
+    "parsing localized numbers dates",
+    "invariant culture vs display format",
+    "decimal separator locale bug",
+    "formatação por locale",
+    "formatação de moeda e número por região",
+    "interpretar data digitada formato local",
+    "locale independente de fuso e moeda"
+   ]
+  },
+  {
+   "ordem": 19,
+   "slug": "antipadroes-e-criterios-de-escolha",
+   "titulo": "Antipadrões e critérios de escolha em tempo, dinheiro, identificadores e texto",
+   "escopo": "Síntese transversal para decisão e revisão: catálogo dos erros recorrentes (hora local sem zona gravada, deslocamento tratado como fuso, ponto flutuante para dinheiro, arredondamento implícito e divergente entre componentes, ID sequencial exposto, ID com significado embutido, comparação de texto por bytes, truncamento por bytes, formato de exibição usado como dado); tabelas de decisão por tipo de fato (qual tipo temporal, qual representação numérica, qual estratégia de ID, qual forma de normalização); lista de verificação para revisão de projeto e de código; casos-limite obrigatórios em testes (viradas de calendário, transições de fuso, moedas sem casas decimais, valores extremos, texto com grafemas compostos); estratégias de correção de dados já gravados incorretamente.",
+   "perguntas_chave": [
+    "Quais são os erros mais frequentes e caros neste assunto e como reconhecê-los em revisão?",
+    "Dada uma necessidade (instante, compromisso futuro, valor monetário, chave pública), qual é a escolha padrão e quando desviar?",
+    "Que casos-limite todo conjunto de testes deve cobrir para tempo, dinheiro, IDs e texto?",
+    "Como corrigir dados históricos gravados com fuso, precisão ou codificação errados?",
+    "Que decisões deste assunto são difíceis de reverter e merecem registro formal?"
+   ],
+   "nao_cobre": [
+    "Detalhamento de cada técnica (tópicos anteriores)",
+    "Técnicas de teste em si: propriedade, mutação, dados de teste (11)",
+    "Registro de decisões de arquitetura (18)",
+    "Backfill e migração de dados no banco (4)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Kleppmann)",
+     "Patterns of Enterprise Application Architecture (Fowler)",
+     "SQL Antipatterns (Karwin)"
+    ],
+    "artigos": [
+     "What Every Computer Scientist Should Know About Floating-Point Arithmetic (Goldberg, 1991)"
+    ],
+    "blogs": [
+     "Falsehoods programmers believe about time (Noah Sussman)",
+     "Falsehoods Programmers Believe About Names (Patrick McKenzie)",
+     "Joel Spolsky: The Absolute Minimum Every Software Developer Absolutely, Positively Must Know About Unicode and Character Sets",
+     "Jon Skeet: Storing UTC is not a silver bullet"
+    ],
+    "sites": [
+     "Awesome Falsehoods (lista curada de 'falsehoods programmers believe')",
+     "UTF-8 Everywhere (utf8everywhere.org)",
+     "W3C Internationalization: Quick tips and checklists"
+    ]
+   },
+   "termos_busca": [
+    "date time antipatterns",
+    "money handling mistakes software",
+    "falsehoods programmers believe",
+    "ID strategy decision guide UUID vs sequence",
+    "unicode common bugs",
+    "time zone bugs checklist",
+    "antipadrões de data e hora",
+    "erros comuns com dinheiro em software",
+    "como escolher estratégia de ID",
+    "casos-limite testes data moeda texto"
+   ]
+  }
+ ]
+}
