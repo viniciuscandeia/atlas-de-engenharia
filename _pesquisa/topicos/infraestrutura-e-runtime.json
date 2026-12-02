@@ -1,0 +1,1530 @@
+{
+ "topicos": [
+  {
+   "ordem": 1,
+   "slug": "fundamentos-de-infraestrutura-e-runtime",
+   "titulo": "Fundamentos de infraestrutura e runtime",
+   "escopo": "Mapa mental do assunto: camadas entre o código e o hardware (aplicação, runtime da linguagem, sistema operacional, isolamento, rede, plataforma), fronteira de responsabilidade entre aplicação e plataforma, modelo de responsabilidade compartilhada com o provedor, servidores descartáveis versus servidores cuidados individualmente, modelo declarativo de estado desejado com laço de reconciliação versus modelo imperativo, e vocabulário comum usado pelos demais tópicos.",
+   "perguntas_chave": [
+    "Quais camadas existem entre o código e o hardware e quem responde por cada uma?",
+    "O que muda no desenho da aplicação quando a instância é descartável e substituível a qualquer momento?",
+    "Como funciona o modelo de estado desejado com reconciliação contínua e por que ele é preferível a sequências imperativas de passos?",
+    "Que requisitos a aplicação impõe à plataforma e que contrato a plataforma impõe à aplicação?",
+    "Como o nível de abstração escolhido desloca responsabilidade operacional entre o time e o provedor?"
+   ],
+   "nao_cobre": [
+    "estabilidade estática e separação entre plano de controle e plano de dados como técnica de resiliência (resiliência e tolerância a falhas)",
+    "plataforma interna como produto e topologia de times (sociotécnico)",
+    "comparação detalhada dos modelos de computação (tópico próprio)",
+    "economia dos modelos de execução (custo e eficiência)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Cloud Native Infrastructure — Justin Garrison, Kris Nova",
+     "Cloud Native Patterns — Cornelia Davis",
+     "Site Reliability Engineering — Betsy Beyer et al.",
+     "Infrastructure as Code — Kief Morris"
+    ],
+    "artigos": [
+     "Borg, Omega, and Kubernetes — Burns, Grant, Oppenheimer, Brewer, Wilkes (ACM Queue, 2016)",
+     "The NIST Definition of Cloud Computing — NIST SP 800-145"
+    ],
+    "blogs": [
+     "Randy Bias — The History of Pets vs Cattle and How to Use the Analogy Properly",
+     "martinfowler.com — SnowflakeServer"
+    ],
+    "sites": [
+     "CNCF Cloud Native Glossary (glossary.cncf.io)",
+     "AWS Well-Architected Framework",
+     "Google Cloud Architecture Framework"
+    ]
+   },
+   "termos_busca": [
+    "cloud native infrastructure fundamentals",
+    "pets vs cattle servers",
+    "desired state reconciliation loop",
+    "declarative vs imperative infrastructure",
+    "shared responsibility model cloud",
+    "fundamentos de infraestrutura nativa de nuvem",
+    "estado desejado e reconciliação",
+    "modelo de responsabilidade compartilhada"
+   ]
+  },
+  {
+   "ordem": 2,
+   "slug": "aplicacao-de-doze-fatores",
+   "titulo": "Aplicação de doze fatores e o contrato entre aplicação e plataforma",
+   "escopo": "Os doze fatores como contrato entre a aplicação e o ambiente de execução: base de código única, dependências declaradas e isoladas, configuração no ambiente, serviços de apoio como recursos anexados, separação entre construção, liberação e execução, processos sem estado e descartáveis, exposição por porta, concorrência por processos, paridade entre ambientes, logs como fluxo de eventos e processos administrativos pontuais. Inclui a leitura crítica: fatores adicionados depois, pontos envelhecidos e onde a metodologia não se aplica.",
+   "perguntas_chave": [
+    "O que cada fator exige da aplicação e que problema operacional ele evita?",
+    "Quais fatores continuam válidos, quais precisam de reinterpretação e quais foram acrescentados depois?",
+    "Como auditar uma aplicação existente contra os fatores e priorizar as lacunas?",
+    "Onde seguir o fator ao pé da letra piora o sistema (cargas com estado, configuração complexa, processos administrativos)?",
+    "Como os fatores se relacionam com descartabilidade, escala horizontal e implantação automatizada?"
+   ],
+   "nao_cobre": [
+    "técnica de serviços sem estado e externalização de estado em profundidade (escalabilidade e performance)",
+    "logs estruturados e pipeline de telemetria (observabilidade e operação)",
+    "pipeline de construção e liberação (entrega contínua)",
+    "detalhe de configuração em runtime e de paridade de ambientes (tópicos próprios)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Beyond the Twelve-Factor App — Kevin Hoffman",
+     "Cloud Native Patterns — Cornelia Davis",
+     "Release It! (2ª edição) — Michael T. Nygard"
+    ],
+    "artigos": [],
+    "blogs": [
+     "The Twelve-Factor App — Adam Wiggins (12factor.net)"
+    ],
+    "sites": [
+     "12factor.net",
+     "CNCF Cloud Native Glossary"
+    ]
+   },
+   "termos_busca": [
+    "twelve-factor app",
+    "beyond the twelve-factor app",
+    "12 factor critique",
+    "disposability stateless processes",
+    "backing services attached resources",
+    "aplicação de doze fatores",
+    "metodologia doze fatores",
+    "crítica aos doze fatores"
+   ]
+  },
+  {
+   "ordem": 3,
+   "slug": "modelos-de-computacao-e-criterios-de-escolha",
+   "titulo": "Modelos de computação e critérios de escolha",
+   "escopo": "Taxonomia dos modelos de execução e a decisão entre eles: servidor físico, máquina virtual, contêiner em orquestrador, contêiner gerenciado sem gestão de nós, plataforma como serviço, funções sem servidor e execução na borda. Eixos de comparação: unidade de implantação, densidade, tempo de partida, modelo de escala, limites de duração e de estado, controle sobre o ambiente, carga operacional, portabilidade e acoplamento ao fornecedor. Critérios de escolha por perfil de carga, maturidade do time e requisitos não funcionais, e combinação de modelos no mesmo sistema.",
+   "perguntas_chave": [
+    "Quais são os modelos de execução disponíveis e o que cada um abstrai?",
+    "Que características da carga (duração, picos, estado, latência de partida, tráfego) apontam para cada modelo?",
+    "Quanto de carga operacional e de competência o time precisa para sustentar cada modelo?",
+    "Quando combinar modelos e como evitar a fragmentação operacional resultante?",
+    "Quais sinais indicam que o modelo escolhido deixou de servir e como migrar?"
+   ],
+   "nao_cobre": [
+    "mecanismos internos de isolamento e virtualização (tópico próprio)",
+    "funcionamento do orquestrador e mecânica de runtime das funções sem servidor (tópicos próprios)",
+    "estilo arquitetural sem servidor (arquitetura e estilos)",
+    "ponto de equilíbrio financeiro entre modelos de execução e serviços gerenciados (custo e eficiência)",
+    "elasticidade e autoscaling (escalabilidade e performance)"
+   ],
+   "cobre_obrigatorios": [
+    "modelos de computação: máquina virtual, contêiner orquestrado, funções sem servidor, e critérios de escolha"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Building Microservices (2ª edição) — Sam Newman",
+     "Cloud Native Infrastructure — Justin Garrison, Kris Nova",
+     "Fundamentals of Software Architecture — Mark Richards, Neal Ford"
+    ],
+    "artigos": [
+     "Cloud Programming Simplified: A Berkeley View on Serverless Computing — Jonas et al. (2019)",
+     "Serverless Computing: One Step Forward, Two Steps Back — Hellerstein et al. (CIDR 2019)",
+     "Large-scale cluster management at Google with Borg — Verma et al. (EuroSys 2015)"
+    ],
+    "blogs": [
+     "martinfowler.com — Serverless Architectures (Mike Roberts)"
+    ],
+    "sites": [
+     "AWS Well-Architected Framework",
+     "Azure Architecture Center — guia de escolha de serviço de computação",
+     "Google Cloud Architecture Framework"
+    ]
+   },
+   "termos_busca": [
+    "choosing compute model VM vs containers vs serverless",
+    "compute decision tree",
+    "platform as a service vs container orchestration",
+    "serverless vs containers trade-offs",
+    "edge computing runtime",
+    "máquina virtual versus contêiner versus função sem servidor",
+    "critérios de escolha de modelo de computação",
+    "plataforma como serviço"
+   ]
+  },
+  {
+   "ordem": 4,
+   "slug": "isolamento-e-virtualizacao",
+   "titulo": "Isolamento e virtualização: como máquinas virtuais e contêineres funcionam",
+   "escopo": "Mecanismos que sustentam os modelos de computação: hipervisores e virtualização assistida por hardware, isolamento por recursos do núcleo do sistema operacional (espaços de nomes, grupos de controle, capacidades, filtros de chamadas de sistema), micromáquinas virtuais e runtimes em sandbox, força relativa de cada fronteira de isolamento, sobrecarga de desempenho e implicações para densidade, tempo de partida e execução de código não confiável.",
+   "perguntas_chave": [
+    "O que exatamente um contêiner isola e o que ele compartilha com o hospedeiro?",
+    "Em que a fronteira de uma máquina virtual difere da de um contêiner e quando isso importa?",
+    "O que são micromáquinas virtuais e runtimes em sandbox e que problema resolvem?",
+    "Qual é o custo de desempenho e de partida de cada mecanismo?",
+    "Que nível de isolamento é necessário para executar cargas de terceiros ou de múltiplos inquilinos?"
+   ],
+   "nao_cobre": [
+    "princípio de menor privilégio e contenção como controle de segurança (segurança por design)",
+    "isolamento de dados e de recursos entre tenants (multi-tenancy)",
+    "limites e reservas de recursos do processo (tópico próprio)",
+    "construção de imagens (tópico próprio)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Container Security — Liz Rice",
+     "The Linux Programming Interface — Michael Kerrisk",
+     "Systems Performance (2ª edição) — Brendan Gregg"
+    ],
+    "artigos": [
+     "Xen and the Art of Virtualization — Barham et al. (SOSP 2003)",
+     "Formal Requirements for Virtualizable Third Generation Architectures — Popek, Goldberg (1974)",
+     "Firecracker: Lightweight Virtualization for Serverless Applications — Agache et al. (NSDI 2020)",
+     "Application Container Security Guide — NIST SP 800-190"
+    ],
+    "blogs": [
+     "LWN.net — Namespaces in operation (série de Michael Kerrisk)",
+     "Julia Evans (jvns.ca) — textos sobre contêineres"
+    ],
+    "sites": [
+     "Open Container Initiative — especificações de runtime e de imagem",
+     "Documentação do gVisor",
+     "Páginas de manual do Linux: namespaces(7), cgroups(7)"
+    ]
+   },
+   "termos_busca": [
+    "linux namespaces cgroups explained",
+    "hypervisor vs container isolation",
+    "microVM sandboxed container runtime",
+    "container isolation security boundary",
+    "virtualization overhead",
+    "isolamento de contêineres namespaces cgroups",
+    "hipervisor e virtualização",
+    "micromáquina virtual"
+   ]
+  },
+  {
+   "ordem": 5,
+   "slug": "imagens-de-conteiner",
+   "titulo": "Imagens de contêiner: construção e desenho",
+   "escopo": "A imagem como unidade imutável de execução: modelo de camadas e endereçamento por conteúdo, construção em múltiplos estágios, imagens mínimas, ordenação de camadas para aproveitar cache, reprodutibilidade, usuário sem privilégio e sistema de arquivos somente leitura, o que entra e o que não entra na imagem (configuração, segredos, dados), referência por resumo imutável versus rótulo mutável, tamanho e tempo de download como fator de partida, e compatibilidade entre arquiteturas de processador.",
+   "perguntas_chave": [
+    "Como estruturar a construção para obter imagens pequenas, reprodutíveis e rápidas de construir?",
+    "O que nunca deve ser embutido na imagem e como isso é fornecido em execução?",
+    "Por que referenciar imagens por resumo imutável e não por rótulo mutável?",
+    "Como o tamanho e a composição da imagem afetam partida, escala e superfície de ataque?",
+    "Como escolher a imagem base e mantê-la atualizada?"
+   ],
+   "nao_cobre": [
+    "versionamento, promoção e retenção de artefatos (entrega contínua)",
+    "assinatura, proveniência, inventário de componentes e varredura de vulnerabilidades (segurança por design, cadeia de suprimentos)",
+    "mecanismos de isolamento do contêiner (tópico próprio)",
+    "pipeline de construção (entrega contínua)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Docker Deep Dive — Nigel Poulton",
+     "Container Security — Liz Rice",
+     "Kubernetes Patterns (2ª edição) — Bilgin Ibryam, Roland Huß"
+    ],
+    "artigos": [
+     "Application Container Security Guide — NIST SP 800-190"
+    ],
+    "blogs": [
+     "Itamar Turner-Trauring (pythonspeed.com) — artigos sobre empacotamento em contêiner"
+    ],
+    "sites": [
+     "Open Container Initiative — Image Specification",
+     "Docker Docs — boas práticas de construção de imagens",
+     "OWASP Docker Security Cheat Sheet",
+     "Reproducible Builds (reproducible-builds.org)"
+    ]
+   },
+   "termos_busca": [
+    "container image best practices",
+    "multi-stage build minimal image",
+    "distroless images",
+    "image digest vs tag immutability",
+    "reproducible container builds",
+    "boas práticas de imagem de contêiner",
+    "construção em múltiplos estágios",
+    "imagem mínima sem privilégio"
+   ]
+  },
+  {
+   "ordem": 6,
+   "slug": "orquestracao-de-conteineres",
+   "titulo": "Orquestração de contêineres: agendamento, reconciliação e tipos de carga",
+   "escopo": "Como um orquestrador transforma uma declaração em cargas em execução: controladores e laço de reconciliação, agendamento e posicionamento (afinidade, antiafinidade, espalhamento por domínio de falha, prioridade e preempção), tipos de carga (serviço de longa duração, tarefa até a conclusão, tarefa periódica, agente por nó, carga com identidade estável), padrões de composição de contêineres (auxiliar acoplado, inicializador, embaixador, adaptador), agrupamento lógico e limites de cota, extensão por controladores próprios, e quando um orquestrador é excesso.",
+   "perguntas_chave": [
+    "Como o orquestrador decide onde executar cada carga e como influenciar essa decisão?",
+    "Que tipo de carga do orquestrador corresponde a cada necessidade da aplicação?",
+    "Quando usar um contêiner auxiliar acoplado ou um inicializador em vez de embutir a função na aplicação?",
+    "Como espalhar réplicas entre domínios de falha e garantir prioridade das cargas críticas?",
+    "Que complexidade operacional o orquestrador traz e quando ela não se paga?"
+   ],
+   "nao_cobre": [
+    "reservas, limites e qualidade de serviço de recursos (tópico próprio)",
+    "verificações de saúde e desligamento gracioso (tópicos próprios)",
+    "volumes e cargas com estado (tópico próprio)",
+    "descoberta de serviços e rede do agrupamento (tópicos próprios)",
+    "atualização de nós e interrupções voluntárias (tópico de manutenção da plataforma)",
+    "semântica de jobs em background e agendamento de tarefas (mensageria e processamento assíncrono)",
+    "estratégias de implantação e implantação declarativa (entrega contínua)",
+    "autoscaling (escalabilidade e performance)",
+    "eleição de líder na aplicação (concorrência e estado)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Kubernetes: Up and Running — Brendan Burns, Joe Beda, Kelsey Hightower",
+     "Kubernetes Patterns (2ª edição) — Bilgin Ibryam, Roland Huß",
+     "Designing Distributed Systems — Brendan Burns",
+     "Production Kubernetes — Josh Rosso et al.",
+     "Kubernetes in Action — Marko Lukša"
+    ],
+    "artigos": [
+     "Large-scale cluster management at Google with Borg — Verma et al. (EuroSys 2015)",
+     "Borg, Omega, and Kubernetes — Burns et al. (ACM Queue, 2016)",
+     "Design patterns for container-based distributed systems — Burns, Oppenheimer (HotCloud 2016)",
+     "Omega: flexible, scalable schedulers for large compute clusters — Schwarzkopf et al. (EuroSys 2013)"
+    ],
+    "blogs": [
+     "Kubernetes Blog (kubernetes.io/blog)",
+     "learnk8s.io"
+    ],
+    "sites": [
+     "Documentação do Kubernetes — Concepts",
+     "Azure Architecture Center — padrões Sidecar e Ambassador",
+     "CNCF Cloud Native Glossary"
+    ]
+   },
+   "termos_busca": [
+    "container orchestration scheduling",
+    "reconciliation loop controller pattern",
+    "pod affinity anti-affinity topology spread",
+    "sidecar init container pattern",
+    "workload types deployment job daemon stateful",
+    "orquestração de contêineres",
+    "agendamento e posicionamento de cargas",
+    "padrão sidecar"
+   ]
+  },
+  {
+   "ordem": 7,
+   "slug": "gestao-de-recursos-do-processo",
+   "titulo": "Gestão de recursos do processo: reservas, limites e contenção",
+   "escopo": "Como a carga declara e recebe processador, memória, disco efêmero e descritores: reserva versus limite, classes de qualidade de serviço, estrangulamento de processador e seu efeito na latência, encerramento por falta de memória, despejo sob pressão no nó, adequação do runtime da linguagem aos limites do contêiner (tamanho de heap, número de threads, coletor de lixo), dimensionamento a partir de medição, vizinhos ruidosos no mesmo nó e limites do sistema operacional que surpreendem em produção.",
+   "perguntas_chave": [
+    "Qual é a diferença entre reserva e limite e o que acontece quando cada um é ultrapassado?",
+    "Por que limites de processador causam picos de latência e quando faz sentido não usá-los?",
+    "Como configurar o runtime da linguagem para respeitar os limites do contêiner?",
+    "Como dimensionar reservas e limites a partir de dados reais de uso?",
+    "Quais limites do sistema operacional (descritores de arquivo, portas efêmeras, processos) costumam derrubar serviços?"
+   ],
+   "nao_cobre": [
+    "dimensionamento orientado a custo e desperdício (custo e eficiência)",
+    "capacity planning e autoscaling (escalabilidade e performance)",
+    "eficiência de processamento e memória no código, e profiling (escalabilidade e performance)",
+    "bulkhead e isolamento de recursos como padrão de resiliência (resiliência e tolerância a falhas)",
+    "vizinho ruidoso entre tenants (multi-tenancy)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Systems Performance (2ª edição) — Brendan Gregg",
+     "Production Kubernetes — Josh Rosso et al.",
+     "Kubernetes Best Practices — Brendan Burns et al."
+    ],
+    "artigos": [
+     "Large-scale cluster management at Google with Borg — Verma et al. (EuroSys 2015)"
+    ],
+    "blogs": [
+     "Indeed Engineering — Unthrottled: Fixing CPU Limits in the Cloud",
+     "Brendan Gregg (brendangregg.com)"
+    ],
+    "sites": [
+     "Documentação do Kubernetes — Resource Management for Pods and Containers",
+     "Documentação do núcleo Linux — cgroup v2"
+    ]
+   },
+   "termos_busca": [
+    "resource requests vs limits",
+    "CPU throttling CFS quota latency",
+    "OOM killed container memory limit",
+    "container-aware JVM heap sizing",
+    "quality of service classes eviction",
+    "reservas e limites de recursos em contêiner",
+    "estrangulamento de CPU",
+    "encerramento por falta de memória"
+   ]
+  },
+  {
+   "ordem": 8,
+   "slug": "mecanica-de-execucao-sem-servidor",
+   "titulo": "Mecânica de execução sem servidor",
+   "escopo": "O que acontece por baixo de funções e contêineres sob demanda: ciclo de vida do ambiente de execução (criação, reuso, congelamento, descarte), partida a frio e técnicas de mitigação, modelo de concorrência por instância, limites de duração, memória e tamanho de carga, estado local não confiável entre invocações, reuso de conexões e esgotamento de conexões com dependências, invocação síncrona versus assíncrona e suas retentativas implícitas, e rede e armazenamento disponíveis ao ambiente.",
+   "perguntas_chave": [
+    "O que compõe a partida a frio e quais técnicas a reduzem de fato?",
+    "O que pode e o que não pode ser assumido sobre estado em memória e em disco entre invocações?",
+    "Como o modelo de concorrência por instância afeta conexões com bancos e serviços dependentes?",
+    "Quais limites de plataforma (duração, memória, carga) condicionam o desenho da função?",
+    "Como as retentativas implícitas da plataforma interagem com a idempotência do código?"
+   ],
+   "nao_cobre": [
+    "estilo arquitetural sem servidor e decomposição em funções (arquitetura e estilos)",
+    "economia de pagamento por uso (custo e eficiência)",
+    "decisão de escala a zero no autoscaling (escalabilidade e performance)",
+    "pool de conexões com o banco (banco de dados)",
+    "conceito de idempotência (resiliência e tolerância a falhas)",
+    "critérios de escolha entre modelos de computação (tópico próprio)"
+   ],
+   "cobre_obrigatorios": [
+    "modelos de computação: máquina virtual, contêiner orquestrado, funções sem servidor, e critérios de escolha"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Serverless Architectures on AWS (2ª edição) — Peter Sbarski, Yan Cui, Ajay Nair",
+     "Building Microservices (2ª edição) — Sam Newman"
+    ],
+    "artigos": [
+     "Firecracker: Lightweight Virtualization for Serverless Applications — Agache et al. (NSDI 2020)",
+     "Peeking Behind the Curtains of Serverless Platforms — Wang et al. (USENIX ATC 2018)",
+     "Cloud Programming Simplified: A Berkeley View on Serverless Computing — Jonas et al. (2019)",
+     "Serverless Computing: One Step Forward, Two Steps Back — Hellerstein et al. (CIDR 2019)"
+    ],
+    "blogs": [
+     "martinfowler.com — Serverless Architectures (Mike Roberts)",
+     "Yan Cui (theburningmonk.com)"
+    ],
+    "sites": [
+     "AWS Lambda — documentação do ambiente de execução",
+     "Documentação do Knative",
+     "Google Cloud Run — documentação de ciclo de vida da instância"
+    ]
+   },
+   "termos_busca": [
+    "serverless cold start mitigation",
+    "function execution environment lifecycle",
+    "serverless concurrency model connection exhaustion",
+    "function as a service limits timeout",
+    "scale to zero container",
+    "partida a frio em funções sem servidor",
+    "ciclo de vida do ambiente de execução",
+    "limites de funções sem servidor"
+   ]
+  },
+  {
+   "ordem": 9,
+   "slug": "inicializacao-do-processo-e-sinais",
+   "titulo": "Inicialização do processo, sinais e processo raiz",
+   "escopo": "A primeira metade do ciclo de vida do processo: sequência de partida (carregar e validar configuração, falhar cedo, abrir dependências, aquecer, só então aceitar tráfego), ordenação de dependências na partida e o risco de travamento circular, o papel do processo raiz do contêiner (repasse de sinais e coleta de processos órfãos), semântica dos sinais de término e de interrupção, códigos de saída e políticas de reinício com recuo, laço de falha na partida, e tempo de partida como propriedade de projeto.",
+   "perguntas_chave": [
+    "Em que ordem o processo deve inicializar e quando deve falhar em vez de subir degradado?",
+    "O que fazer quando uma dependência não está disponível na partida: esperar, tentar de novo ou subir sem ela?",
+    "Por que o processo raiz do contêiner precisa repassar sinais e coletar processos órfãos?",
+    "Como códigos de saída e políticas de reinício interagem e como evitar laços de reinício?",
+    "Como medir e reduzir o tempo de partida e por que ele importa para escala e recuperação?"
+   ],
+   "nao_cobre": [
+    "verificações de saúde e prontidão (tópico próprio)",
+    "desligamento gracioso (tópico próprio)",
+    "software crash-only e recuperação rápida como estratégia de resiliência (resiliência e tolerância a falhas)",
+    "fontes e validação de configuração em profundidade (tópico de configuração em runtime)",
+    "partida a frio em funções (tópico de mecânica sem servidor)"
+   ],
+   "cobre_obrigatorios": [
+    "ciclo de vida do processo: verificações de saúde e prontidão, desligamento gracioso"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "The Linux Programming Interface — Michael Kerrisk",
+     "Release It! (2ª edição) — Michael T. Nygard",
+     "Kubernetes Patterns (2ª edição) — Bilgin Ibryam, Roland Huß",
+     "Advanced Programming in the UNIX Environment — W. Richard Stevens, Stephen Rago"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Phusion Blog — Docker and the PID 1 zombie reaping problem",
+     "The Twelve-Factor App — fator Disposability"
+    ],
+    "sites": [
+     "Páginas de manual do Linux: signal(7)",
+     "Documentação do Kubernetes — Pod Lifecycle",
+     "Documentação do systemd — unidades de serviço"
+    ]
+   },
+   "termos_busca": [
+    "PID 1 zombie reaping signal forwarding container",
+    "process startup sequence fail fast",
+    "crash loop backoff restart policy",
+    "SIGTERM SIGKILL semantics",
+    "startup dependency ordering",
+    "inicialização do processo em contêiner",
+    "repasse de sinais processo raiz",
+    "política de reinício e laço de falha"
+   ]
+  },
+  {
+   "ordem": 10,
+   "slug": "verificacoes-de-saude-e-prontidao",
+   "titulo": "Verificações de saúde e prontidão",
+   "escopo": "Desenho das verificações que a plataforma faz sobre o processo: distinção entre vivacidade, prontidão e partida, o que cada uma deve e não deve testar, verificação rasa versus profunda e o risco de incluir dependências, limiares, intervalos e tempos de espera, consequência de cada falha (reiniciar versus retirar do tráfego), falha em massa de verificações e o comportamento de falhar aberto, prontidão durante aquecimento e durante o desligamento, e verificações para cargas que não atendem requisições (consumidores e tarefas).",
+   "perguntas_chave": [
+    "Qual a diferença entre vivacidade, prontidão e partida e que ação cada uma dispara?",
+    "O que uma verificação de vivacidade nunca deve testar e por quê?",
+    "Quando incluir dependências na verificação de prontidão e como evitar retirar toda a frota de uma vez?",
+    "Como calibrar intervalos, limiares e tempos de espera para não reiniciar processos lentos nem manter processos mortos?",
+    "Como verificar a saúde de consumidores de fila e tarefas sem porta de entrada?"
+   ],
+   "nao_cobre": [
+    "detecção de falhas e failover entre réplicas e regiões (resiliência e tolerância a falhas)",
+    "uso dos sinais de saúde pelo balanceador de carga (escalabilidade e performance)",
+    "monitoramento sintético e de caixa-preta (observabilidade e operação)",
+    "saúde do banco de dados (banco de dados)",
+    "alertas e indicadores de nível de serviço (observabilidade e operação)"
+   ],
+   "cobre_obrigatorios": [
+    "ciclo de vida do processo: verificações de saúde e prontidão, desligamento gracioso"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Kubernetes Patterns (2ª edição) — Bilgin Ibryam, Roland Huß",
+     "Release It! (2ª edição) — Michael T. Nygard",
+     "Site Reliability Engineering — Betsy Beyer et al.",
+     "Building Microservices (2ª edição) — Sam Newman"
+    ],
+    "artigos": [
+     "Amazon Builders' Library — Implementing health checks (David Yanacek)"
+    ],
+    "blogs": [
+     "Colin Breck — Kubernetes Liveness and Readiness Probes: How to Avoid Shooting Yourself in the Foot",
+     "Kubernetes Blog"
+    ],
+    "sites": [
+     "Documentação do Kubernetes — Configure Liveness, Readiness and Startup Probes",
+     "microservices.io — Health Check API pattern",
+     "Azure Architecture Center — Health Endpoint Monitoring pattern"
+    ]
+   },
+   "termos_busca": [
+    "liveness vs readiness vs startup probe",
+    "health check design deep vs shallow",
+    "health check dependency cascading failure",
+    "fail open health checks",
+    "health endpoint pattern",
+    "verificação de saúde e prontidão",
+    "sonda de vivacidade e de prontidão",
+    "health check profundo versus raso"
+   ]
+  },
+  {
+   "ordem": 11,
+   "slug": "desligamento-gracioso",
+   "titulo": "Desligamento gracioso e drenagem de conexões",
+   "escopo": "A segunda metade do ciclo de vida: sequência correta ao receber o pedido de término (deixar de anunciar prontidão, aguardar a propagação da retirada, parar de aceitar, concluir o que está em curso, fechar dependências, sair), a corrida entre a retirada do roteamento e o término do processo, prazo de carência e término forçado, drenagem de conexões persistentes e de longa duração, desligamento de consumidores de fila e de tarefas em lote com devolução ou conclusão do trabalho, ganchos de pré-término, e como verificar que o desligamento não gera erros.",
+   "perguntas_chave": [
+    "Qual é a sequência correta de desligamento e o que quebra quando a ordem é trocada?",
+    "Por que requisições falham durante a substituição de instâncias mesmo com tratamento do sinal de término?",
+    "Como dimensionar o prazo de carência frente à maior requisição e ao tempo de propagação da retirada?",
+    "Como encerrar conexões persistentes, fluxos contínuos e consumidores de fila sem perder trabalho?",
+    "Como testar e medir que substituições de instância acontecem sem erro visível ao cliente?"
+   ],
+   "nao_cobre": [
+    "estratégias de implantação e substituição progressiva (entrega contínua)",
+    "drenagem no balanceador de carga como algoritmo (escalabilidade e performance)",
+    "semântica de confirmação e reentrega de mensagens (mensageria e processamento assíncrono)",
+    "software crash-only (resiliência e tolerância a falhas)",
+    "interrupções voluntárias e drenagem de nós (tópico de manutenção da plataforma)"
+   ],
+   "cobre_obrigatorios": [
+    "ciclo de vida do processo: verificações de saúde e prontidão, desligamento gracioso"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Kubernetes Patterns (2ª edição) — Bilgin Ibryam, Roland Huß",
+     "Release It! (2ª edição) — Michael T. Nygard",
+     "Kubernetes in Action — Marko Lukša"
+    ],
+    "artigos": [],
+    "blogs": [
+     "learnk8s.io — Graceful shutdown and zero downtime deployments in Kubernetes",
+     "Google Cloud Blog — Kubernetes best practices: terminating with grace",
+     "The Twelve-Factor App — fator Disposability"
+    ],
+    "sites": [
+     "Documentação do Kubernetes — Pod Lifecycle (Termination of Pods)",
+     "Documentação do Envoy — draining"
+    ],
+    "sites_extra": []
+   },
+   "termos_busca": [
+    "graceful shutdown SIGTERM",
+    "connection draining zero downtime",
+    "termination grace period preStop hook",
+    "endpoint removal race condition shutdown",
+    "graceful shutdown queue consumer",
+    "desligamento gracioso",
+    "drenagem de conexões",
+    "prazo de carência de término"
+   ]
+  },
+  {
+   "ordem": 12,
+   "slug": "armazenamento-no-runtime",
+   "titulo": "Armazenamento no runtime: efêmero, persistente e cargas com estado",
+   "escopo": "O disco visto pelo processo: sistema de arquivos efêmero e o que se perde na substituição da instância, sistema de arquivos somente leitura e diretórios temporários, volumes persistentes e seu ciclo de vida independente da instância, modos de acesso e vínculo a zona, armazenamento em bloco, em arquivo e em objeto do ponto de vista do runtime, execução de cargas com estado em orquestrador (identidade estável, ordem de partida, operadores) e a decisão entre operar o estado na plataforma ou delegar a serviço gerenciado.",
+   "perguntas_chave": [
+    "O que acontece com dados gravados em disco local quando a instância é substituída?",
+    "Quando um volume persistente é a resposta certa e quais restrições ele impõe a escala e posicionamento?",
+    "Como escolher entre bloco, arquivo e objeto para uma necessidade da aplicação?",
+    "O que muda ao executar uma carga com estado em orquestrador e quando isso vale a pena?",
+    "Como evitar que disco efêmero cheio derrube o processo ou o nó?"
+   ],
+   "nao_cobre": [
+    "escolha, modelagem e replicação de bancos de dados (banco de dados)",
+    "backup, retenção e arquivamento (ciclo de vida dos dados)",
+    "externalização de estado de sessão (escalabilidade e performance)",
+    "custo de armazenamento (custo e eficiência)",
+    "recuperação de desastre (resiliência e tolerância a falhas)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Kubernetes Patterns (2ª edição) — Bilgin Ibryam, Roland Huß",
+     "Production Kubernetes — Josh Rosso et al.",
+     "Designing Data-Intensive Applications — Martin Kleppmann"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Kubernetes Blog"
+    ],
+    "sites": [
+     "Documentação do Kubernetes — Storage e StatefulSets",
+     "Container Storage Interface — especificação",
+     "The Twelve-Factor App — fator Processes"
+    ]
+   },
+   "termos_busca": [
+    "ephemeral vs persistent storage containers",
+    "stateful workloads on orchestrator",
+    "persistent volume access modes zone",
+    "block vs file vs object storage",
+    "read-only root filesystem",
+    "armazenamento efêmero e persistente",
+    "cargas com estado em contêineres",
+    "volume persistente"
+   ]
+  },
+  {
+   "ordem": 13,
+   "slug": "configuracao-em-runtime",
+   "titulo": "Configuração em runtime",
+   "escopo": "Como a aplicação recebe e consome configuração sem reconstrução: separação estrita entre código e configuração, fontes (variáveis de ambiente, arquivos montados, serviço central de configuração) e ordem de precedência, esquema tipado e validação na partida com falha rápida, valores padrão seguros, configuração estática versus dinâmica com recarga a quente, propagação e consistência entre instâncias, distinção entre configuração de ambiente, parâmetro operacional, feature flag e segredo, observabilidade da configuração efetiva e erros de configuração como causa de incidentes.",
+   "perguntas_chave": [
+    "De quais fontes a aplicação deve ler configuração e como resolver conflitos entre elas?",
+    "Como validar a configuração na partida e o que fazer quando ela é inválida?",
+    "Quando vale suportar recarga dinâmica e que riscos ela introduz?",
+    "Como distinguir configuração, parâmetro operacional, feature flag e segredo, e por que tratá-los de forma diferente?",
+    "Como saber qual configuração está de fato em vigor em cada instância?"
+   ],
+   "nao_cobre": [
+    "gestão de segredos: armazenamento, rotação e injeção segura (segurança por design)",
+    "feature flags (entrega contínua)",
+    "entrega de mudança de configuração como implantação, com revisão e reversão (entrega contínua)",
+    "configuração e personalização por tenant (multi-tenancy)",
+    "validação de entrada de usuário (erros e validação)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "The Site Reliability Workbook — Betsy Beyer et al. (capítulos de desenho e especificidades de configuração)",
+     "Release It! (2ª edição) — Michael T. Nygard",
+     "Cloud Native Patterns — Cornelia Davis",
+     "Beyond the Twelve-Factor App — Kevin Hoffman"
+    ],
+    "artigos": [
+     "Holistic Configuration Management at Facebook — Tang et al. (SOSP 2015)",
+     "Early Detection of Configuration Errors to Reduce Failure Damage — Xu et al. (OSDI 2016)"
+    ],
+    "blogs": [
+     "The Twelve-Factor App — fator Config"
+    ],
+    "sites": [
+     "12factor.net/config",
+     "Documentação do Kubernetes — ConfigMaps",
+     "Azure Architecture Center — External Configuration Store pattern"
+    ]
+   },
+   "termos_busca": [
+    "runtime configuration management",
+    "configuration validation at startup fail fast",
+    "dynamic configuration hot reload",
+    "external configuration store pattern",
+    "config precedence environment variables files",
+    "configuração em runtime",
+    "configuração externalizada",
+    "recarga dinâmica de configuração"
+   ]
+  },
+  {
+   "ordem": 14,
+   "slug": "ambientes-e-paridade",
+   "titulo": "Ambientes e paridade",
+   "escopo": "Quais ambientes existir e quão parecidos devem ser: finalidade de cada ambiente (desenvolvimento, integração, homologação, produção), dimensões de paridade (tempo, pessoas, ferramentas, topologia, dados, escala, configuração) e onde a diferença é aceitável, ambientes efêmeros por mudança, ambientes compartilhados e a disputa por eles, isolamento entre ambientes (contas, redes, credenciais), dados para ambientes não produtivos, deriva entre ambientes e sua detecção, custo de manter réplicas fiéis e alternativas quando a paridade total é inviável.",
+   "perguntas_chave": [
+    "Quantos ambientes o sistema precisa e para que serve cada um?",
+    "Quais diferenças entre ambientes costumam esconder defeitos e quais são toleráveis?",
+    "Quando ambientes efêmeros por mudança substituem um ambiente de homologação compartilhado?",
+    "Como isolar ambientes para que um erro fora de produção não alcance produção?",
+    "Como popular ambientes não produtivos com dados realistas sem expor dados reais?"
+   ],
+   "nao_cobre": [
+    "promoção de artefatos entre ambientes no pipeline (entrega contínua)",
+    "testes em produção e estratégia de testes por ambiente (testes e qualidade)",
+    "ambiente de desenvolvimento local (sociotécnico)",
+    "anonimização e mascaramento de dados (ciclo de vida dos dados e segurança por design)",
+    "sandbox de integrações com terceiros (integração e legado)",
+    "custo de ambientes ociosos (custo e eficiência)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Continuous Delivery — Jez Humble, David Farley",
+     "Infrastructure as Code (2ª edição) — Kief Morris",
+     "Beyond the Twelve-Factor App — Kevin Hoffman",
+     "Building Microservices (2ª edição) — Sam Newman"
+    ],
+    "artigos": [],
+    "blogs": [
+     "The Twelve-Factor App — fator Dev/prod parity",
+     "Increment Magazine — edição Testing (I test in prod, Charity Majors)"
+    ],
+    "sites": [
+     "12factor.net/dev-prod-parity",
+     "AWS Well-Architected Framework — pilar de excelência operacional"
+    ]
+   },
+   "termos_busca": [
+    "dev prod parity",
+    "ephemeral preview environments",
+    "environment drift staging vs production",
+    "environment isolation accounts",
+    "staging environment strategy",
+    "paridade entre ambientes",
+    "ambientes efêmeros por mudança",
+    "deriva entre ambientes"
+   ]
+  },
+  {
+   "ordem": 15,
+   "slug": "infraestrutura-como-codigo",
+   "titulo": "Infraestrutura como código",
+   "escopo": "Definir e mudar infraestrutura por código versionado: abordagem declarativa versus imperativa, idempotência e convergência, modelo de estado e seu armazenamento, bloqueio e isolamento, planejamento e revisão da mudança antes de aplicar, detecção e correção de deriva, estrutura de projetos (módulos, pilhas, camadas, tamanho do raio de impacto por pilha), parametrização por ambiente sem duplicação, testes de infraestrutura, política como código, importação de recursos criados à mão, dependências entre pilhas e operações destrutivas com proteção.",
+   "perguntas_chave": [
+    "Quais são as abordagens de infraestrutura como código e em que diferem quanto a estado e convergência?",
+    "Como dividir a definição em pilhas e módulos para limitar o raio de impacto de uma mudança?",
+    "Como detectar e tratar deriva entre o código e o que existe de fato?",
+    "Como testar e revisar mudanças de infraestrutura antes de aplicá-las?",
+    "Como reaproveitar a mesma definição entre ambientes sem copiar e colar?",
+    "Como proteger recursos com dados contra destruição acidental?"
+   ],
+   "nao_cobre": [
+    "pipeline que aplica a mudança, aprovação e implantação declarativa contínua de aplicações (entrega contínua)",
+    "segredos usados pela automação (segurança por design)",
+    "infraestrutura imutável e substituição de servidores (tópico próprio)",
+    "organização de contas e hierarquia de recursos (tópico próprio)",
+    "governança de mudanças (entrega contínua)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Infrastructure as Code (2ª edição) — Kief Morris",
+     "Terraform: Up and Running — Yevgeniy Brikman",
+     "Continuous Delivery — Jez Humble, David Farley",
+     "The Site Reliability Workbook — Betsy Beyer et al."
+    ],
+    "artigos": [
+     "Why Order Matters: Turing Equivalence in Automated Systems Administration — Traugott, Brown (LISA 2002)",
+     "Bootstrapping an Infrastructure — Traugott, Huddleston (LISA 1998)"
+    ],
+    "blogs": [
+     "martinfowler.com — InfrastructureAsCode",
+     "Gruntwork Blog (Yevgeniy Brikman)",
+     "infrastructure-as-code.com (Kief Morris)"
+    ],
+    "sites": [
+     "Documentação do Terraform / OpenTofu",
+     "Documentação do Open Policy Agent",
+     "AWS Well-Architected Framework",
+     "Documentação do Pulumi — conceitos"
+    ]
+   },
+   "termos_busca": [
+    "infrastructure as code patterns",
+    "declarative vs imperative IaC idempotency",
+    "IaC state management drift detection",
+    "infrastructure stack module structure blast radius",
+    "policy as code infrastructure testing",
+    "infraestrutura como código",
+    "deriva de configuração",
+    "política como código"
+   ]
+  },
+  {
+   "ordem": 16,
+   "slug": "infraestrutura-imutavel",
+   "titulo": "Infraestrutura imutável",
+   "escopo": "Substituir em vez de modificar: servidores imutáveis e servidores fênix, deriva de configuração e servidores floco de neve como problema de origem, preparar a imagem na construção versus configurar na partida, gerenciamento de configuração convergente como alternativa e seus limites, correção de segurança e atualização por substituição, acesso interativo a instâncias como exceção, onde ficam dados e estado quando a instância é descartável, e os custos e limites da imutabilidade.",
+   "perguntas_chave": [
+    "Que problemas a modificação de servidores em uso causa e como a substituição os elimina?",
+    "Quanto embutir na imagem e quanto deixar para a partida da instância?",
+    "Como aplicar correções de segurança e atualizações quando nada é modificado no lugar?",
+    "Onde vivem estado e dados quando toda instância é descartável?",
+    "Em que casos a imutabilidade estrita não compensa e qual é a alternativa?"
+   ],
+   "nao_cobre": [
+    "construção e desenho de imagens de contêiner (tópico próprio)",
+    "estratégias de implantação azul/verde e canário (entrega contínua)",
+    "ferramental e estado de infraestrutura como código (tópico próprio)",
+    "acesso humano controlado a produção (segurança por design e observabilidade e operação)",
+    "rollback (entrega contínua)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Infrastructure as Code (2ª edição) — Kief Morris",
+     "Continuous Delivery — Jez Humble, David Farley",
+     "Cloud Native Infrastructure — Justin Garrison, Kris Nova"
+    ],
+    "artigos": [
+     "Why Order Matters: Turing Equivalence in Automated Systems Administration — Traugott, Brown (LISA 2002)"
+    ],
+    "blogs": [
+     "martinfowler.com — ImmutableServer (Kief Morris)",
+     "martinfowler.com — PhoenixServer",
+     "martinfowler.com — SnowflakeServer",
+     "Chad Fowler — Trash Your Servers and Burn Your Code: Immutable Infrastructure and Disposable Components"
+    ],
+    "sites": [
+     "martinfowler.com/bliki",
+     "AWS Well-Architected Framework"
+    ]
+   },
+   "termos_busca": [
+    "immutable infrastructure",
+    "phoenix server snowflake server",
+    "configuration drift",
+    "bake vs fry machine image",
+    "patching by replacement",
+    "infraestrutura imutável",
+    "servidor fênix e servidor floco de neve",
+    "substituir em vez de modificar"
+   ]
+  },
+  {
+   "ordem": 17,
+   "slug": "organizacao-de-recursos-na-nuvem",
+   "titulo": "Organização de recursos na nuvem: contas, hierarquia e convenções",
+   "escopo": "A fundação sobre a qual os sistemas são provisionados: contas ou projetos como fronteira de isolamento e de raio de impacto, hierarquia de recursos e herança de política, separação por ambiente e por carga, convenções de nomes e de rótulos, cotas e limites do provedor como restrição de projeto, escolha de regiões e zonas do ponto de vista de provisionamento, barreiras de proteção preventivas e detectivas, e a base padronizada entregue antes de qualquer carga.",
+   "perguntas_chave": [
+    "Como dividir cargas e ambientes entre contas ou projetos e que isolamento isso dá?",
+    "Que convenções de nomes e rótulos precisam existir desde o primeiro dia?",
+    "Como cotas e limites do provedor afetam o desenho e como acompanhá-los?",
+    "Que barreiras de proteção aplicar no nível da organização em vez de em cada recurso?",
+    "O que compõe a base mínima que deve existir antes de provisionar a primeira carga?"
+   ],
+   "nao_cobre": [
+    "alocação e atribuição de custo por rótulo (custo e eficiência)",
+    "políticas de identidade e menor privilégio (segurança por design e identidade e acesso)",
+    "arquitetura multi-região e domínios de falha (resiliência e tolerância a falhas)",
+    "frameworks de conformidade (segurança por design)",
+    "isolamento por tenant (multi-tenancy)",
+    "segmentação de rede (tópico próprio)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Infrastructure as Code (2ª edição) — Kief Morris",
+     "Cloud Native Infrastructure — Justin Garrison, Kris Nova"
+    ],
+    "artigos": [],
+    "blogs": [],
+    "sites": [
+     "AWS Well-Architected Framework",
+     "AWS Prescriptive Guidance — estratégia de múltiplas contas",
+     "Microsoft Cloud Adoption Framework — landing zones",
+     "Google Cloud Architecture Framework — hierarquia de recursos"
+    ]
+   },
+   "termos_busca": [
+    "cloud landing zone",
+    "multi-account strategy",
+    "resource hierarchy organization policy",
+    "tagging naming conventions cloud",
+    "service quotas limits design",
+    "organização de contas na nuvem",
+    "zona de aterrissagem",
+    "convenção de nomes e rótulos de recursos"
+   ]
+  },
+  {
+   "ordem": 18,
+   "slug": "fundamentos-de-rede-para-aplicacoes",
+   "titulo": "Fundamentos de rede para quem constrói aplicações",
+   "escopo": "O mínimo de rede que o projetista precisa dominar: camadas e a diferença prática entre camada de transporte e de aplicação, endereçamento, sub-redes e roteamento, tradução de endereços, ciclo de vida de uma conexão, conexões persistentes, tempo ocioso e sondas de manutenção, esgotamento de portas efêmeras, tamanho máximo de unidade de transmissão, rede de sobreposição em agrupamentos de contêineres, e método de diagnóstico de problemas de conectividade.",
+   "perguntas_chave": [
+    "O que acontece, passo a passo, entre a chamada do cliente e a chegada ao processo de destino?",
+    "Qual a diferença prática entre operar na camada de transporte e na camada de aplicação?",
+    "Como tempo ocioso de conexão em intermediários causa erros intermitentes e como alinhá-lo?",
+    "O que é esgotamento de portas efêmeras e de tabela de tradução e como evitá-lo?",
+    "Como diagnosticar de forma sistemática uma falha de conectividade?"
+   ],
+   "nao_cobre": [
+    "desempenho de rede e escolha de protocolo de comunicação (escalabilidade e performance)",
+    "timeouts e retentativas como padrão de resiliência (resiliência e tolerância a falhas)",
+    "DNS, TLS, proxies e descoberta de serviços (tópicos próprios)",
+    "protocolos de API (APIs e contratos)",
+    "custo de transferência de dados (custo e eficiência)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Computer Networking: A Top-Down Approach — James Kurose, Keith Ross",
+     "TCP/IP Illustrated, Volume 1 — W. Richard Stevens",
+     "High Performance Browser Networking — Ilya Grigorik",
+     "Networking and Kubernetes — James Strong, Vallery Lancey",
+     "Systems Performance (2ª edição) — Brendan Gregg"
+    ],
+    "artigos": [
+     "End-to-End Arguments in System Design — Saltzer, Reed, Clark (1984)"
+    ],
+    "blogs": [
+     "Julia Evans (jvns.ca) — textos e zines sobre rede",
+     "Cloudflare Blog",
+     "Envoy Proxy Blog — Introduction to modern network load balancing and proxying (Matt Klein)"
+    ],
+    "sites": [
+     "hpbn.co (High Performance Browser Networking, edição online)",
+     "Documentação do Kubernetes — Cluster Networking",
+     "IETF RFC 9293 (TCP)"
+    ]
+   },
+   "termos_busca": [
+    "networking fundamentals for developers",
+    "layer 4 vs layer 7",
+    "TCP keepalive idle timeout connection reset",
+    "ephemeral port exhaustion NAT",
+    "container overlay network",
+    "fundamentos de rede para desenvolvedores",
+    "camada de transporte versus camada de aplicação",
+    "esgotamento de portas efêmeras"
+   ]
+  },
+  {
+   "ordem": 19,
+   "slug": "dns",
+   "titulo": "DNS na prática",
+   "escopo": "Resolução de nomes como dependência crítica: hierarquia e delegação, resolvedor recursivo versus servidor autoritativo, tipos de registro relevantes para aplicações, tempo de vida e as várias camadas de cache (incluindo o cache do runtime da linguagem e de conexões persistentes), cache negativo, propagação de mudanças, roteamento por DNS (ponderado, por latência, por geografia, com verificação de saúde) e seus limites, zonas privadas e resolução dividida, DNS interno do agrupamento, e modos de falha típicos.",
+   "perguntas_chave": [
+    "Como uma consulta é resolvida e onde ela pode ser armazenada em cache ao longo do caminho?",
+    "Como escolher o tempo de vida e por que clientes continuam usando o endereço antigo após a mudança?",
+    "Quais são os limites do DNS como mecanismo de failover e de distribuição de tráfego?",
+    "Como organizar zonas públicas e privadas e a resolução entre redes?",
+    "Quais falhas de DNS derrubam sistemas e como reduzir essa dependência?"
+   ],
+   "nao_cobre": [
+    "balanceamento global e roteamento geográfico como arquitetura multi-região (resiliência e tolerância a falhas)",
+    "CDN (escalabilidade e performance)",
+    "descoberta de serviços por registro dedicado (tópico próprio)",
+    "failover e detecção de falhas (resiliência e tolerância a falhas)",
+    "entregabilidade de e-mail e registros associados (componentes comuns de produto)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "DNS and BIND — Cricket Liu, Paul Albitz",
+     "Computer Networking: A Top-Down Approach — James Kurose, Keith Ross",
+     "High Performance Browser Networking — Ilya Grigorik"
+    ],
+    "artigos": [
+     "IETF RFC 1034 — Domain Names: Concepts and Facilities",
+     "IETF RFC 1035 — Domain Names: Implementation and Specification",
+     "IETF RFC 2308 — Negative Caching of DNS Queries"
+    ],
+    "blogs": [
+     "Julia Evans (jvns.ca) — série sobre DNS",
+     "Cloudflare Blog — artigos sobre DNS"
+    ],
+    "sites": [
+     "Cloudflare Learning Center — DNS",
+     "howdns.works",
+     "Documentação do Kubernetes — DNS for Services and Pods"
+    ]
+   },
+   "termos_busca": [
+    "DNS resolution caching TTL",
+    "DNS failover limitations",
+    "DNS negative caching",
+    "split-horizon private DNS zone",
+    "DNS client cache stale connection",
+    "resolução de nomes DNS",
+    "tempo de vida e cache de DNS",
+    "roteamento por DNS"
+   ]
+  },
+  {
+   "ordem": 20,
+   "slug": "tls-e-gestao-de-certificados",
+   "titulo": "TLS e gestão de certificados em operação",
+   "escopo": "TLS do ponto de vista de quem opera o sistema: visão do aperto de mãos e do que ele garante, cadeia de confiança e autoridades certificadoras públicas e privadas, onde terminar a criptografia (borda, passagem direta, recriptografia até o destino), autenticação mútua como mecanismo de transporte, emissão e renovação automatizadas, certificados de curta duração, expiração como causa recorrente de incidente e seu monitoramento, revogação, indicação de nome do servidor e múltiplos domínios, política de versões e suítes, e rotação sem interrupção.",
+   "perguntas_chave": [
+    "Onde terminar TLS em cada trecho do caminho e quais as consequências de cada opção?",
+    "Como automatizar emissão e renovação para que certificados nunca expirem em produção?",
+    "Quando usar autoridade certificadora privada e como distribuir a confiança?",
+    "O que a autenticação mútua exige operacionalmente e quando ela se justifica?",
+    "Como trocar certificados e políticas de protocolo sem interromper clientes?"
+   ],
+   "nao_cobre": [
+    "fundamentos de criptografia aplicada e escolha de algoritmos (segurança por design)",
+    "gestão de chaves criptográficas e de segredos (segurança por design)",
+    "identidade entre serviços e políticas de autorização entre cargas (identidade e acesso)",
+    "cabeçalhos e proteções de segurança no navegador (segurança por design)",
+    "malha de serviços como meio de aplicar autenticação mútua (tópico próprio)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Bulletproof TLS and PKI — Ivan Ristić",
+     "High Performance Browser Networking — Ilya Grigorik",
+     "Zero Trust Networks — Evan Gilman, Doug Barth"
+    ],
+    "artigos": [
+     "IETF RFC 8446 — The Transport Layer Security (TLS) Protocol Version 1.3",
+     "IETF RFC 8555 — Automatic Certificate Management Environment (ACME)",
+     "IETF RFC 5280 — Internet X.509 Public Key Infrastructure Certificate and CRL Profile"
+    ],
+    "blogs": [
+     "Cloudflare Blog — artigos sobre TLS",
+     "Smallstep Blog — Everything you should know about certificates and PKI but are too afraid to ask"
+    ],
+    "sites": [
+     "Mozilla — Server Side TLS (recomendações de configuração)",
+     "Documentação do Let's Encrypt",
+     "The Illustrated TLS 1.3 Connection (tls13.xargs.org)",
+     "OWASP Transport Layer Security Cheat Sheet"
+    ]
+   },
+   "termos_busca": [
+    "TLS termination passthrough re-encryption",
+    "certificate lifecycle automation ACME",
+    "certificate expiry outage monitoring",
+    "mutual TLS operations",
+    "private certificate authority short-lived certificates",
+    "terminação TLS",
+    "gestão e renovação automática de certificados",
+    "autenticação mútua TLS"
+   ]
+  },
+  {
+   "ordem": 21,
+   "slug": "proxies-e-proxy-reverso",
+   "titulo": "Proxies: direto, reverso e auxiliar acoplado",
+   "escopo": "O intermediário de rede como bloco de construção: proxy direto versus reverso, operação na camada de transporte versus na de aplicação, funções típicas (terminação de criptografia, roteamento por nome e caminho, reuso e multiplexação de conexões, armazenamento temporário de requisição e resposta, compressão, reescrita), preservação da identidade do cliente por cabeçalhos de encaminhamento e protocolo de proxy, confiança nesses cabeçalhos, alinhamento de tempos de espera e de ociosidade entre saltos, limites de tamanho, tratamento de conexões de longa duração, e topologias (borda, intermediário, por nó, acoplado à instância).",
+   "perguntas_chave": [
+    "Que funções um proxy reverso assume e quais devem permanecer na aplicação?",
+    "Como preservar e confiar no endereço e no protocolo originais do cliente através de vários saltos?",
+    "Como alinhar tempos de espera e de ociosidade entre cliente, proxies e aplicação para evitar erros intermitentes?",
+    "Como o proxy afeta conexões de longa duração, fluxos contínuos e cargas grandes?",
+    "Em que ponto da topologia posicionar cada proxy e qual o custo de cada salto?"
+   ],
+   "nao_cobre": [
+    "algoritmos e estratégias de balanceamento de carga (escalabilidade e performance)",
+    "cache HTTP e CDN (escalabilidade e performance)",
+    "gateway de API e malha de serviços (tópicos próprios)",
+    "filtragem de aplicação contra ataques e controle de saída contra requisições forjadas (segurança por design)",
+    "rate limiting (resiliência e tolerância a falhas; APIs e contratos)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "High Performance Browser Networking — Ilya Grigorik",
+     "Site Reliability Engineering — Betsy Beyer et al. (capítulos de balanceamento na borda e no centro de dados)",
+     "Release It! (2ª edição) — Michael T. Nygard"
+    ],
+    "artigos": [
+     "IETF RFC 7239 — Forwarded HTTP Extension",
+     "IETF RFC 9110 — HTTP Semantics",
+     "Maglev: A Fast and Reliable Software Network Load Balancer — Eisenbud et al. (NSDI 2016)"
+    ],
+    "blogs": [
+     "Envoy Proxy Blog — Introduction to modern network load balancing and proxying (Matt Klein)",
+     "Cloudflare Blog",
+     "NGINX Blog"
+    ],
+    "sites": [
+     "Documentação do Envoy",
+     "Documentação do HAProxy — PROXY protocol",
+     "MDN Web Docs — cabeçalhos X-Forwarded-For e Forwarded"
+    ]
+   },
+   "termos_busca": [
+    "reverse proxy vs forward proxy",
+    "X-Forwarded-For trust proxy protocol",
+    "proxy idle timeout mismatch 502",
+    "layer 7 proxy connection pooling",
+    "sidecar proxy topology",
+    "proxy reverso",
+    "cabeçalhos de encaminhamento",
+    "alinhamento de timeouts entre proxies"
+   ]
+  },
+  {
+   "ordem": 22,
+   "slug": "entrada-de-trafego-e-borda",
+   "titulo": "Entrada de tráfego e borda",
+   "escopo": "O caminho de fora para dentro: composição da borda (resolução de nome, rede de distribuição, proteção volumétrica, balanceador de borda, controlador de entrada, serviço), exposição de serviços internos ao exterior e seus modos, roteamento por domínio e caminho, endereços fixos e domínios próprios, terminação de criptografia na borda, tráfego norte-sul versus leste-oeste, origem protegida contra acesso direto, limites aplicados na borda (tamanho, taxa, conexões) e a borda como ponto único de falha e de configuração.",
+   "perguntas_chave": [
+    "Quais componentes formam o caminho de entrada e qual a função de cada um?",
+    "Como expor um serviço interno ao exterior e quais as opções em um agrupamento orquestrado?",
+    "Como impedir que a origem seja acessada contornando a borda?",
+    "Que controles pertencem à borda e quais devem ficar na aplicação?",
+    "Como evitar que a borda vire ponto único de falha ou gargalo de mudança?"
+   ],
+   "nao_cobre": [
+    "algoritmos de balanceamento e balanceamento global (escalabilidade e performance)",
+    "CDN e cache na borda (escalabilidade e performance)",
+    "proteção contra abuso, filtragem de aplicação e negação de serviço como controle de segurança (segurança por design)",
+    "gateway de API (tópico próprio)",
+    "roteamento geográfico multi-região (resiliência e tolerância a falhas)",
+    "implantação canário por divisão de tráfego (entrega contínua)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Site Reliability Engineering — Betsy Beyer et al. (Load Balancing at the Frontend)",
+     "Production Kubernetes — Josh Rosso et al.",
+     "Networking and Kubernetes — James Strong, Vallery Lancey",
+     "Kubernetes Patterns (2ª edição) — Bilgin Ibryam, Roland Huß"
+    ],
+    "artigos": [
+     "Maglev: A Fast and Reliable Software Network Load Balancer — Eisenbud et al. (NSDI 2016)"
+    ],
+    "blogs": [
+     "Cloudflare Blog",
+     "Netflix Technology Blog — artigos sobre o gateway de borda"
+    ],
+    "sites": [
+     "Documentação do Kubernetes — Ingress e Gateway API",
+     "AWS Well-Architected Framework",
+     "Azure Architecture Center"
+    ]
+   },
+   "termos_busca": [
+    "ingress controller traffic entry",
+    "edge architecture north-south traffic",
+    "exposing services externally",
+    "origin protection bypass edge",
+    "gateway API ingress",
+    "entrada de tráfego na borda",
+    "controlador de entrada",
+    "tráfego norte-sul e leste-oeste"
+   ]
+  },
+  {
+   "ordem": 23,
+   "slug": "descoberta-de-servicos",
+   "titulo": "Descoberta de serviços",
+   "escopo": "Como um chamador encontra instâncias que mudam o tempo todo: descoberta no lado do cliente versus no lado do servidor, registro de serviços e modos de registro (autorregistro, registro por terceiro, pela plataforma), descoberta por nomes e endereço virtual estável, consistência e defasagem do registro, remoção de instâncias mortas, comportamento quando o registro está indisponível (cache local, último estado conhecido), descoberta entre agrupamentos, redes e ambientes, e nomenclatura estável de serviços.",
+   "perguntas_chave": [
+    "Quais são os modelos de descoberta e o que cada um exige do cliente e da plataforma?",
+    "Como instâncias entram e saem do registro e quanto tempo o chamador enxerga dados defasados?",
+    "O que acontece com as chamadas quando o registro fica indisponível?",
+    "Quando a descoberta nativa da plataforma basta e quando um registro dedicado se justifica?",
+    "Como descobrir serviços que vivem em outro agrupamento, rede ou ambiente?"
+   ],
+   "nao_cobre": [
+    "algoritmos de balanceamento entre as instâncias descobertas (escalabilidade e performance)",
+    "protocolos epidêmicos e associação ao grupo (sistemas distribuídos e consistência)",
+    "consenso que sustenta o registro (sistemas distribuídos e consistência)",
+    "detecção de falhas e failover (resiliência e tolerância a falhas)",
+    "malha de serviços (tópico próprio)",
+    "detalhes de resolução de nomes (tópico de DNS)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Building Microservices (2ª edição) — Sam Newman",
+     "Microservices Patterns — Chris Richardson",
+     "Kubernetes Patterns (2ª edição) — Bilgin Ibryam, Roland Huß",
+     "Site Reliability Engineering — Betsy Beyer et al."
+    ],
+    "artigos": [
+     "The Chubby lock service for loosely-coupled distributed systems — Burrows (OSDI 2006)"
+    ],
+    "blogs": [
+     "NGINX Blog — Service Discovery in a Microservices Architecture (Chris Richardson)",
+     "Netflix Technology Blog"
+    ],
+    "sites": [
+     "microservices.io — padrões Service Registry, Client-side discovery, Server-side discovery, Self Registration",
+     "Documentação do Kubernetes — Services",
+     "Documentação do Consul — service discovery"
+    ]
+   },
+   "termos_busca": [
+    "service discovery client-side vs server-side",
+    "service registry pattern",
+    "self registration third-party registration",
+    "stale service registry endpoints",
+    "multi-cluster service discovery",
+    "descoberta de serviços",
+    "registro de serviços",
+    "descoberta no lado do cliente e do servidor"
+   ]
+  },
+  {
+   "ordem": 24,
+   "slug": "gateway-de-api",
+   "titulo": "Gateway de API",
+   "escopo": "O ponto único de entrada para consumidores de API: responsabilidades (roteamento, terminação, verificação de credenciais, aplicação de limites e cotas, transformação, agregação, observação), padrões de roteamento, agregação e descarregamento de funções transversais, gateway por tipo de cliente, topologias (único, por domínio, em camadas), propriedade e fluxo de mudança da configuração, o risco de lógica de negócio no gateway, o gateway como gargalo e ponto único de falha, e distinção frente a proxy reverso, controlador de entrada e malha de serviços.",
+   "perguntas_chave": [
+    "Que funções transversais devem ir para o gateway e quais nunca devem?",
+    "Quando um gateway único basta e quando separar por domínio ou por tipo de cliente?",
+    "Quem é dono da configuração do gateway e como evitar que ele vire gargalo de entrega?",
+    "Como evitar que o gateway se torne ponto único de falha ou acumule lógica de negócio?",
+    "Em que o gateway difere de um proxy reverso e de uma malha, e quando usar os dois juntos?"
+   ],
+   "nao_cobre": [
+    "desenho, versionamento e governança de APIs (APIs e contratos)",
+    "contrato e cabeçalhos de rate limiting (APIs e contratos); algoritmos de rate limiting (resiliência e tolerância a falhas); quotas por tenant (multi-tenancy)",
+    "protocolos de autenticação e modelos de autorização (identidade e acesso)",
+    "camada de backend por cliente como decisão de arquitetura de clientes (arquitetura de clientes)",
+    "malha de serviços (tópico próprio)",
+    "portal e experiência do desenvolvedor (APIs e contratos)"
+   ],
+   "cobre_obrigatorios": [
+    "gateway de API e malha de serviços"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Building Microservices (2ª edição) — Sam Newman",
+     "Microservices Patterns — Chris Richardson",
+     "Mastering API Architecture — James Gough, Daniel Bryant, Matthew Auburn"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Sam Newman — Pattern: Backends For Frontends",
+     "Netflix Technology Blog — artigos sobre o gateway de borda",
+     "Christian Posta (blog.christianposta.com) — textos sobre gateway de API e malha"
+    ],
+    "sites": [
+     "microservices.io — API Gateway pattern",
+     "Azure Architecture Center — padrões Gateway Routing, Gateway Aggregation e Gateway Offloading",
+     "Documentação do Kubernetes — Gateway API"
+    ]
+   },
+   "termos_busca": [
+    "API gateway pattern responsibilities",
+    "gateway routing aggregation offloading",
+    "API gateway vs service mesh vs reverse proxy",
+    "backends for frontends gateway",
+    "API gateway anti-patterns business logic",
+    "gateway de API",
+    "padrão gateway de API",
+    "gateway de API versus malha de serviços"
+   ]
+  },
+  {
+   "ordem": 25,
+   "slug": "malha-de-servicos",
+   "titulo": "Malha de serviços",
+   "escopo": "Mover a comunicação entre serviços para a infraestrutura: plano de dados e plano de controle da malha, modelos de implantação (proxy acoplado a cada instância, proxy por nó, sem proxy via núcleo do sistema ou biblioteca), funções entregues (gestão de tráfego, criptografia e autenticação mútua transparentes, política de comunicação, telemetria uniforme), custo em latência, recursos e complexidade operacional, modos de falha próprios, adoção incremental, malha entre agrupamentos, comparação com bibliotecas na aplicação e critérios para decidir se a malha é necessária.",
+   "perguntas_chave": [
+    "Que problemas a malha resolve e quais continuam sendo da aplicação?",
+    "Quais são os modelos de implantação do plano de dados e seus custos?",
+    "Quanto a malha custa em latência, recursos e complexidade, e que falhas novas ela introduz?",
+    "Quando bibliotecas na aplicação ou recursos da plataforma bastam e a malha é excesso?",
+    "Como adotar a malha de forma incremental e operá-la com segurança durante atualizações?"
+   ],
+   "nao_cobre": [
+    "padrões de timeout, retentativa e circuit breaker em si (resiliência e tolerância a falhas)",
+    "identidade entre serviços e políticas de autorização (identidade e acesso)",
+    "tracing distribuído e propagação de contexto (observabilidade e operação)",
+    "algoritmos de balanceamento (escalabilidade e performance)",
+    "implantação canário e entrega progressiva (entrega contínua)",
+    "gateway de API (tópico próprio)"
+   ],
+   "cobre_obrigatorios": [
+    "gateway de API e malha de serviços"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Istio in Action — Christian Posta, Rinor Maloku",
+     "Building Microservices (2ª edição) — Sam Newman",
+     "Production Kubernetes — Josh Rosso et al.",
+     "Mastering API Architecture — James Gough, Daniel Bryant, Matthew Auburn"
+    ],
+    "artigos": [
+     "Design patterns for container-based distributed systems — Burns, Oppenheimer (HotCloud 2016)"
+    ],
+    "blogs": [
+     "Buoyant Blog — What's a service mesh? And why do I need one? (William Morgan)",
+     "Phil Calçado — Pattern: Service Mesh",
+     "Envoy Proxy Blog — Service mesh data plane vs. control plane (Matt Klein)",
+     "Christian Posta (blog.christianposta.com)"
+    ],
+    "sites": [
+     "Documentação do Istio — Concepts",
+     "Documentação do Linkerd",
+     "Documentação do Envoy",
+     "SPIFFE (spiffe.io)",
+     "CNCF Cloud Native Glossary — Service Mesh"
+    ]
+   },
+   "termos_busca": [
+    "service mesh pattern",
+    "service mesh data plane control plane",
+    "sidecar vs sidecarless ambient mesh",
+    "do you need a service mesh trade-offs",
+    "service mesh latency overhead",
+    "malha de serviços",
+    "plano de dados e plano de controle da malha",
+    "quando usar malha de serviços"
+   ]
+  },
+  {
+   "ordem": 26,
+   "slug": "segmentacao-de-rede",
+   "titulo": "Segmentação de rede",
+   "escopo": "Limitar quem alcança o quê na rede: redes virtuais isoladas, sub-redes públicas e privadas, camadas e zonas, regras de filtragem com e sem estado, negação por padrão, microssegmentação entre cargas por política de rede, segmentação por perímetro versus por identidade da carga, rede de confiança zero como princípio de desenho de rede, planejamento de faixas de endereços sem sobreposição, separação entre rede de gestão e rede de dados, e validação e auditoria das regras.",
+   "perguntas_chave": [
+    "Como dividir a rede em segmentos e o que deve ficar em sub-rede pública ou privada?",
+    "Como aplicar negação por padrão sem paralisar a entrega?",
+    "Quando a segmentação por perímetro é insuficiente e a microssegmentação por política se justifica?",
+    "Como planejar faixas de endereços para permitir crescimento e interligação futura?",
+    "Como verificar que as regras em vigor correspondem à intenção?"
+   ],
+   "nao_cobre": [
+    "modelagem de ameaças e princípio de menor privilégio (segurança por design)",
+    "controle de saída contra requisições forjadas pelo servidor (segurança por design)",
+    "identidade entre serviços e autorização (identidade e acesso)",
+    "isolamento de rede por tenant (multi-tenancy)",
+    "conectividade privada entre redes e saída para a internet (tópico próprio)",
+    "frameworks de conformidade (segurança por design)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Zero Trust Networks — Evan Gilman, Doug Barth",
+     "Building Secure and Reliable Systems — Heather Adkins et al.",
+     "Networking and Kubernetes — James Strong, Vallery Lancey",
+     "Container Security — Liz Rice"
+    ],
+    "artigos": [
+     "Zero Trust Architecture — NIST SP 800-207",
+     "BeyondCorp: A New Approach to Enterprise Security — Ward, Beyer (;login:, 2014)"
+    ],
+    "blogs": [
+     "Cloudflare Blog",
+     "Google Cloud Blog — série BeyondProd"
+    ],
+    "sites": [
+     "Documentação do Kubernetes — Network Policies",
+     "AWS Well-Architected Framework — pilar de segurança",
+     "Google Cloud — BeyondProd",
+     "CISA — Zero Trust Maturity Model"
+    ]
+   },
+   "termos_busca": [
+    "network segmentation microsegmentation",
+    "public private subnet design",
+    "default deny network policy",
+    "zero trust networking",
+    "IP address planning CIDR overlap",
+    "segmentação de rede",
+    "microssegmentação",
+    "sub-rede pública e privada"
+   ]
+  },
+  {
+   "ordem": 27,
+   "slug": "conectividade-privada-e-trafego-de-saida",
+   "titulo": "Conectividade privada e tráfego de saída",
+   "escopo": "Interligar redes e sair delas de forma controlada: emparelhamento e roteamento em concentrador, túneis cifrados e enlaces dedicados para redes locais e de parceiros, pontos de acesso privados a serviços gerenciados, saída para a internet por tradução de endereços e seus limites, endereços de saída estáveis para listas de permissão de terceiros, proxy de saída como ponto de controle operacional, sobreposição de faixas de endereços entre redes, resolução de nomes entre redes interligadas e modos de falha da conectividade híbrida.",
+   "perguntas_chave": [
+    "Quais são as opções para interligar redes e quando cada uma se aplica?",
+    "Como dar a cargas privadas acesso de saída e quais limites esse caminho tem?",
+    "Como fornecer endereço de saída estável quando um terceiro exige lista de permissão?",
+    "Como acessar serviços gerenciados sem trafegar pela internet pública?",
+    "O que fazer quando as faixas de endereços das redes a interligar se sobrepõem?"
+   ],
+   "nao_cobre": [
+    "controle de saída como defesa contra requisições forjadas e exfiltração (segurança por design)",
+    "custo de transferência de dados (custo e eficiência)",
+    "consumo de APIs e indisponibilidade de terceiros (integração e legado)",
+    "arquitetura multi-região (resiliência e tolerância a falhas)",
+    "regras de segmentação dentro da rede (tópico próprio)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Computer Networking: A Top-Down Approach — James Kurose, Keith Ross",
+     "Zero Trust Networks — Evan Gilman, Doug Barth"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Cloudflare Blog",
+     "AWS Networking & Content Delivery Blog"
+    ],
+    "sites": [
+     "AWS Well-Architected Framework",
+     "Azure Architecture Center — topologia hub-spoke",
+     "Google Cloud Architecture Framework — rede híbrida e multinuvem"
+    ]
+   },
+   "termos_busca": [
+    "private connectivity peering hub and spoke",
+    "NAT gateway egress limits",
+    "static egress IP allowlist",
+    "private endpoint managed services",
+    "hybrid connectivity VPN dedicated link",
+    "conectividade privada entre redes",
+    "tráfego de saída e tradução de endereços",
+    "endereço de saída fixo"
+   ]
+  },
+  {
+   "ordem": 28,
+   "slug": "manutencao-e-atualizacao-da-plataforma-de-execucao",
+   "titulo": "Manutenção e atualização da plataforma de execução",
+   "escopo": "Manter a base atualizada sem derrubar as cargas: interrupções voluntárias versus involuntárias, orçamento de interrupção por carga, isolamento e drenagem de nós, substituição progressiva de nós e de imagens de máquina, atualização do plano de controle e compatibilidade de versões, descontinuação de interfaces da plataforma, capacidade de sobra durante a manutenção, instâncias interrompíveis pelo provedor e avisos de retirada, janelas de manutenção, e o que a aplicação precisa garantir para tolerar a rotatividade contínua de instâncias.",
+   "perguntas_chave": [
+    "Como atualizar nós e plano de controle sem interromper as cargas?",
+    "O que é um orçamento de interrupção e como defini-lo por carga?",
+    "Que capacidade extra é necessária durante a manutenção e como garanti-la?",
+    "Como lidar com instâncias que o provedor pode retirar com aviso curto?",
+    "Que propriedades a aplicação precisa ter para suportar substituição frequente de instâncias?"
+   ],
+   "nao_cobre": [
+    "implantação de versões da aplicação e rollback (entrega contínua)",
+    "gestão de vulnerabilidades e priorização de correções (segurança por design)",
+    "toil, runbooks e automação operacional (observabilidade e operação)",
+    "desligamento gracioso do processo (tópico próprio)",
+    "economia de instâncias interrompíveis (custo e eficiência)",
+    "redundância e domínios de falha (resiliência e tolerância a falhas)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Production Kubernetes — Josh Rosso et al.",
+     "Kubernetes Best Practices — Brendan Burns et al.",
+     "Site Reliability Engineering — Betsy Beyer et al.",
+     "Infrastructure as Code (2ª edição) — Kief Morris"
+    ],
+    "artigos": [
+     "Large-scale cluster management at Google with Borg — Verma et al. (EuroSys 2015)"
+    ],
+    "blogs": [
+     "Kubernetes Blog",
+     "learnk8s.io"
+    ],
+    "sites": [
+     "Documentação do Kubernetes — Disruptions e Safely Drain a Node",
+     "Documentação do Kubernetes — Version Skew Policy",
+     "AWS Well-Architected Framework — pilar de confiabilidade"
+    ]
+   },
+   "termos_busca": [
+    "node drain pod disruption budget",
+    "cluster upgrade strategy zero downtime",
+    "voluntary vs involuntary disruption",
+    "spot preemptible instance interruption handling",
+    "rolling node replacement",
+    "atualização de agrupamento sem interrupção",
+    "orçamento de interrupção",
+    "drenagem de nós"
+   ]
+  },
+  {
+   "ordem": 29,
+   "slug": "antipadroes-e-criterios-de-escolha-em-infraestrutura",
+   "titulo": "Antipadrões e critérios de escolha em infraestrutura e runtime",
+   "escopo": "Síntese transversal do assunto: antipadrões recorrentes (servidor floco de neve, mudança manual em produção, orquestrador sem necessidade, malha adotada cedo demais, verificação de saúde que derruba a frota, configuração embutida no artefato, ambientes divergentes, rede plana, certificado que expira, gateway com lógica de negócio), heurísticas de proporcionalidade entre complexidade da plataforma e porte do sistema e do time, ordem recomendada de adoção das práticas, e lista de verificação de prontidão de infraestrutura para um sistema novo.",
+   "perguntas_chave": [
+    "Quais erros de infraestrutura e runtime mais se repetem e como reconhecê-los cedo?",
+    "Como dimensionar a complexidade da plataforma ao porte do sistema e do time?",
+    "Em que ordem adotar as práticas do assunto partindo do zero?",
+    "Que perguntas responder antes de introduzir orquestrador, gateway ou malha?",
+    "O que verificar na infraestrutura antes de considerar um sistema pronto para produção?"
+   ],
+   "nao_cobre": [
+    "revisão de prontidão para produção como processo operacional (observabilidade e operação)",
+    "antipadrões de entrega, de escalabilidade, de resiliência e de custo (assuntos respectivos)",
+    "seleção de estilos arquiteturais (arquitetura e estilos)",
+    "registro de decisões de arquitetura (decisões e documentação)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Release It! (2ª edição) — Michael T. Nygard",
+     "Infrastructure as Code (2ª edição) — Kief Morris",
+     "Building Microservices (2ª edição) — Sam Newman",
+     "Site Reliability Engineering — Betsy Beyer et al.",
+     "Production Kubernetes — Josh Rosso et al."
+    ],
+    "artigos": [
+     "Borg, Omega, and Kubernetes — Burns et al. (ACM Queue, 2016)"
+    ],
+    "blogs": [
+     "martinfowler.com — SnowflakeServer",
+     "k8s.af — coletânea de relatos de falhas em agrupamentos orquestrados"
+    ],
+    "sites": [
+     "AWS Well-Architected Framework",
+     "Google Cloud Architecture Framework",
+     "Azure Architecture Center — antipadrões de nuvem",
+     "ThoughtWorks Technology Radar"
+    ]
+   },
+   "termos_busca": [
+    "infrastructure anti-patterns",
+    "do you need kubernetes",
+    "cloud architecture anti-patterns",
+    "production readiness infrastructure checklist",
+    "premature service mesh adoption",
+    "antipadrões de infraestrutura",
+    "critérios de escolha de plataforma",
+    "lista de verificação de prontidão de infraestrutura"
+   ]
+  }
+ ]
+}
