@@ -1,0 +1,1313 @@
+{
+ "topicos": [
+  {
+   "ordem": 1,
+   "slug": "fundamentos-de-observabilidade-e-operabilidade",
+   "titulo": "Fundamentos de observabilidade e operabilidade",
+   "escopo": "Vocabulário e modelo mental do assunto: monitoramento (perguntas conhecidas) versus observabilidade (perguntas novas sem novo código), sinais de telemetria e o que cada um responde, caixa-preta versus caixa-branca, incógnitas conhecidas e desconhecidas, operabilidade como requisito não funcional definido no projeto, ciclo detectar-diagnosticar-mitigar-aprender, e mapa de como os demais tópicos se encaixam.",
+   "perguntas_chave": [
+    "Qual a diferença prática entre monitorar e observar um sistema?",
+    "Que pergunta cada sinal (log, métrica, trace, perfil, evento) responde melhor e onde cada um falha?",
+    "Como especificar operabilidade como requisito desde o projeto?",
+    "Quais propriedades um sistema precisa ter para ser diagnosticável por quem não o escreveu?",
+    "Quais críticas existem ao modelo dos três pilares?"
+   ],
+   "nao_cobre": [
+    "detalhe de cada sinal (tópicos próprios deste assunto)",
+    "fundamentos de confiabilidade e modos de falha (6)",
+    "requisitos não funcionais em geral (1)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Observability Engineering (Charity Majors, Liz Fong-Jones, George Miranda)",
+     "Distributed Systems Observability (Cindy Sridharan)",
+     "Site Reliability Engineering (Beyer, Jones, Petoff, Murphy)",
+     "Release It! (Michael Nygard)",
+     "Team Guide to Software Operability (Matthew Skelton, Alex Moore, Rob Thatcher)"
+    ],
+    "artigos": [
+     "How Complex Systems Fail (Richard Cook)",
+     "On the Criteria To Be Used in Decomposing Systems? não se aplica; usar: Monitoring Distributed Systems (capítulo do SRE Book, Rob Ewaschuk)"
+    ],
+    "blogs": [
+     "charity.wtf (Charity Majors)",
+     "Monitoring and Observability (Cindy Sridharan, Medium)",
+     "Metrics, tracing, and logging (Peter Bourgon)"
+    ],
+    "sites": [
+     "sre.google",
+     "opentelemetry.io (conceitos)",
+     "AWS Well-Architected: pilar de excelência operacional"
+    ]
+   },
+   "termos_busca": [
+    "observability vs monitoring",
+    "three pillars of observability critique",
+    "unknown unknowns observability",
+    "operability non-functional requirement",
+    "observabilidade versus monitoramento",
+    "operabilidade como requisito",
+    "pilares da observabilidade"
+   ]
+  },
+  {
+   "ordem": 2,
+   "slug": "instrumentacao-de-aplicacoes",
+   "titulo": "Instrumentação de aplicações",
+   "escopo": "Como e onde instrumentar código: pontos obrigatórios (entrada, saída para dependências, filas, limites de recursos, decisões de negócio), instrumentação automática versus manual, instrumentação em bibliotecas e middleware, convenções semânticas e nomenclatura estável de atributos, atributos de recurso (serviço, versão, ambiente, região), custo e sobrecarga, falha segura da telemetria (nunca derrubar o caminho da requisição), testabilidade da instrumentação e evolução do esquema de telemetria.",
+   "perguntas_chave": [
+    "O que todo serviço deve emitir por padrão antes de ir a produção?",
+    "Quando usar instrumentação automática e quando escrever a manual?",
+    "Como padronizar nomes e atributos entre times sem acoplar a um fornecedor?",
+    "Como limitar a sobrecarga e garantir que falha da telemetria não vire falha do sistema?",
+    "Como testar e revisar instrumentação como parte do código?"
+   ],
+   "nao_cobre": [
+    "formato e conteúdo de logs (tópico de logs)",
+    "modelo de métricas e cardinalidade (tópico de métricas)",
+    "profiling e seus vieses (5)",
+    "observabilidade no cliente web e móvel (19)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Observability Engineering (Majors, Fong-Jones, Miranda)",
+     "Learning OpenTelemetry (Ted Young, Austin Parker)",
+     "Distributed Tracing in Practice (Parker, Spoonhower, Mace, Sigelman, Isaacs)",
+     "Site Reliability Engineering (Beyer et al.)"
+    ],
+    "artigos": [
+     "Instrumenting distributed systems for operational visibility (David Yanacek, Amazon Builders' Library)"
+    ],
+    "blogs": [
+     "Honeycomb blog",
+     "Brendan Gregg's blog"
+    ],
+    "sites": [
+     "opentelemetry.io: especificação e convenções semânticas",
+     "prometheus.io: Instrumentation best practices"
+    ]
+   },
+   "termos_busca": [
+    "application instrumentation best practices",
+    "semantic conventions telemetry",
+    "auto instrumentation vs manual instrumentation",
+    "telemetry overhead",
+    "instrumentação de aplicações",
+    "convenções semânticas de telemetria",
+    "o que instrumentar em um serviço"
+   ]
+  },
+  {
+   "ordem": 3,
+   "slug": "logs-estruturados",
+   "titulo": "Logs estruturados e eventos",
+   "escopo": "Log como evento estruturado com esquema: campos obrigatórios, identificadores de correlação, níveis e sua semântica, evento largo único por unidade de trabalho versus muitas linhas, logs de erro úteis (contexto, causa, pilha uma única vez), mensagens estáveis e pesquisáveis, o que nunca registrar (segredos, dados pessoais) e técnicas de redação, logs como fluxo e não como arquivo, mudança dinâmica de nível, limitação de taxa e amostragem de logs, logs de auditoria operacional versus logs de diagnóstico, antipadrões.",
+   "perguntas_chave": [
+    "Que campos todo evento de log deve ter?",
+    "Quando emitir um evento largo por requisição em vez de várias linhas?",
+    "Como definir níveis de log de modo que cada nível tenha uma ação associada?",
+    "Como impedir que segredos e dados pessoais cheguem aos logs?",
+    "Como controlar volume sem perder o que importa no diagnóstico?",
+    "Que erros de logging mais atrapalham investigação de falhas?"
+   ],
+   "nao_cobre": [
+    "trilha de auditoria de segurança (10)",
+    "retenção legal e direitos do titular (17)",
+    "mensagens de erro ao usuário e taxonomia de erros (16)",
+    "log como estrutura de dados de replicação ou de mensageria (7, 8)",
+    "coleta, transporte e armazenamento (tópico de pipeline)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Observability Engineering (Majors, Fong-Jones, Miranda)",
+     "Logging and Log Management (Chuvakin, Schmidt, Phillips)",
+     "Distributed Systems Observability (Cindy Sridharan)",
+     "Release It! (Michael Nygard)"
+    ],
+    "artigos": [
+     "Simple Testing Can Prevent Most Critical Failures (Yuan et al., OSDI 2014)",
+     "Be Conservative: Enhancing Failure Diagnosis with Proactive Logging (Yuan et al., OSDI 2012)",
+     "Characterizing Logging Practices in Open-Source Software (Yuan, Park, Zhou, ICSE 2012)"
+    ],
+    "blogs": [
+     "Canonical Log Lines (Brandur Leach)",
+     "Fast and flexible observability with canonical log lines (Stripe engineering blog)",
+     "charity.wtf"
+    ],
+    "sites": [
+     "12factor.net/logs",
+     "OWASP Logging Cheat Sheet",
+     "RFC 5424 (syslog)",
+     "opentelemetry.io: modelo de dados de logs"
+    ]
+   },
+   "termos_busca": [
+    "structured logging best practices",
+    "canonical log lines",
+    "wide events observability",
+    "log levels semantics",
+    "sensitive data redaction logs",
+    "logs estruturados",
+    "níveis de log",
+    "dados sensíveis em logs"
+   ]
+  },
+  {
+   "ordem": 4,
+   "slug": "metricas-tipos-modelo-e-cardinalidade",
+   "titulo": "Métricas: tipos, modelo de dados e cardinalidade",
+   "escopo": "Séries temporais como modelo: contador, medidor, histograma e resumo, quando usar cada um; coleta por puxar versus empurrar; temporalidade cumulativa versus delta; taxas e reinícios de contador; rótulos e dimensões, explosão de cardinalidade e como contê-la; histogramas e esboços para percentis agregáveis, escolha de faixas; resolução, agregação e downsampling; nomenclatura e unidades; exemplares ligando métrica a trace; métricas derivadas de logs e de traces; erros comuns de agregação.",
+   "perguntas_chave": [
+    "Qual tipo de métrica usar para cada pergunta?",
+    "Por que média de percentis é errada e como agregar latência corretamente?",
+    "Como estimar e limitar a cardinalidade antes de criar um rótulo?",
+    "Quais as consequências de coletar por puxar ou por empurrar?",
+    "Como nomear métricas e unidades de forma consistente?",
+    "Quando uma dimensão pertence a métrica e quando pertence a evento ou trace?"
+   ],
+   "nao_cobre": [
+    "teoria de percentis e cauda de latência (5)",
+    "escolha de quais sinais monitorar (tópico seguinte)",
+    "SLI e SLO (tópicos próprios)",
+    "métricas de produto e analytics (23, 27)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Prometheus: Up & Running (Brian Brazil)",
+     "Site Reliability Engineering (Beyer et al.)",
+     "The Site Reliability Workbook (Beyer et al.)",
+     "Practical Monitoring (Mike Julian)",
+     "Observability Engineering (Majors, Fong-Jones, Miranda)"
+    ],
+    "artigos": [
+     "Gorilla: A Fast, Scalable, In-Memory Time Series Database (Pelkonen et al., VLDB 2015)",
+     "Monarch: Google's Planet-Scale In-Memory Time Series Database (Adams et al., VLDB 2020)",
+     "DDSketch: A Fast and Fully-Mergeable Quantile Sketch with Relative-Error Guarantees (Masson, Rim, Lee, VLDB 2019)",
+     "Statistics for Engineers (Heinrich Hartmann, ACM Queue 2016)"
+    ],
+    "blogs": [
+     "Robust Perception blog (Brian Brazil)",
+     "Brendan Gregg's blog"
+    ],
+    "sites": [
+     "prometheus.io: Metric and label naming; Histograms and summaries",
+     "opentelemetry.io: modelo de dados de métricas",
+     "OpenMetrics (especificação)",
+     "hdrhistogram.org"
+    ]
+   },
+   "termos_busca": [
+    "metric types counter gauge histogram",
+    "high cardinality metrics",
+    "push vs pull monitoring",
+    "histogram bucket percentile aggregation",
+    "metric naming conventions",
+    "cardinalidade de métricas",
+    "tipos de métricas",
+    "séries temporais monitoramento"
+   ]
+  },
+  {
+   "ordem": 5,
+   "slug": "selecao-de-sinais-de-monitoramento",
+   "titulo": "Seleção de sinais: o que medir em cada componente",
+   "escopo": "Métodos para decidir o que monitorar: sinais dourados (latência, tráfego, erros, saturação), método taxa-erros-duração para serviços e utilização-saturação-erros para recursos aplicados como padrão de painel e alerta, métricas de negócio como sinal de saúde, sinais de trabalho versus sinais de recurso, medição do ponto de vista do cliente e do servidor, indicadores antecedentes (filas, idade do item mais antigo, margens até limites e cotas, expiração de certificados), o que não vale a pena medir.",
+   "perguntas_chave": [
+    "Quais sinais mínimos todo serviço, fila, job e recurso deve expor?",
+    "Como distinguir erros do cliente, do servidor e de dependência na medição?",
+    "Que métricas de negócio revelam falha que métricas técnicas não mostram?",
+    "Quais indicadores antecipam esgotamento antes do impacto?",
+    "Como evitar coletar tudo e não olhar nada?"
+   ],
+   "nao_cobre": [
+    "os mesmos métodos como metodologia de análise de desempenho (5)",
+    "capacity planning (5)",
+    "formalização como SLI (tópico próprio)",
+    "saúde específica de banco de dados (4)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Site Reliability Engineering (Beyer et al.), cap. Monitoring Distributed Systems",
+     "The Site Reliability Workbook (Beyer et al.), cap. Monitoring",
+     "Systems Performance (Brendan Gregg)",
+     "Practical Monitoring (Mike Julian)",
+     "The Art of Monitoring (James Turnbull)"
+    ],
+    "artigos": [
+     "Fail at Scale (Ben Maurer, ACM Queue 2015)"
+    ],
+    "blogs": [
+     "The USE Method (Brendan Gregg)",
+     "The RED Method (Tom Wilkie)"
+    ],
+    "sites": [
+     "sre.google",
+     "Amazon Builders' Library"
+    ]
+   },
+   "termos_busca": [
+    "four golden signals",
+    "RED method",
+    "USE method monitoring",
+    "leading indicators saturation",
+    "business metrics monitoring",
+    "sinais dourados",
+    "o que monitorar em um serviço",
+    "método RED e USE"
+   ]
+  },
+  {
+   "ordem": 6,
+   "slug": "tracing-distribuido",
+   "titulo": "Tracing distribuído",
+   "escopo": "Modelo de trace e span: relações pai-filho e de ligação, atributos, eventos e estado de erro em spans, granularidade e nomeação, representação de chamadas síncronas, mensagens assíncronas, lotes e fan-out, leitura de traces (cascata, caminho crítico, comparação entre bons e ruins), análise agregada de traces, mapa de dependências derivado, usos além de latência (propagação de erro, descoberta de arquitetura), limitações e antipadrões.",
+   "perguntas_chave": [
+    "Que perguntas só um trace responde?",
+    "Como decidir a granularidade e os nomes dos spans?",
+    "Como modelar filas, lotes e processamento assíncrono em um trace?",
+    "Como ler um trace para localizar onde o tempo foi gasto?",
+    "Como extrair valor agregado de muitos traces e não só de um?",
+    "Quais erros de modelagem tornam traces inúteis?"
+   ],
+   "nao_cobre": [
+    "propagação de contexto (tópico seguinte)",
+    "amostragem (tópico próprio)",
+    "profiling por requisição (5)",
+    "orçamento de latência e propagação de prazos (5, 6)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Distributed Tracing in Practice (Parker, Spoonhower, Mace, Sigelman, Isaacs)",
+     "Mastering Distributed Tracing (Yuri Shkuro)",
+     "Observability Engineering (Majors, Fong-Jones, Miranda)",
+     "Distributed Systems Observability (Cindy Sridharan)"
+    ],
+    "artigos": [
+     "Dapper, a Large-Scale Distributed Systems Tracing Infrastructure (Sigelman et al., 2010)",
+     "X-Trace: A Pervasive Network Tracing Framework (Fonseca et al., NSDI 2007)",
+     "Canopy: An End-to-End Performance Tracing and Analysis System (Kaldor et al., SOSP 2017)",
+     "The Mystery Machine: End-to-end Performance Analysis of Large-scale Internet Services (Chow et al., OSDI 2014)",
+     "Pivot Tracing: Dynamic Causal Monitoring for Distributed Systems (Mace, Roelke, Fonseca, SOSP 2015)"
+    ],
+    "blogs": [
+     "Netflix Technology Blog",
+     "Uber Engineering blog"
+    ],
+    "sites": [
+     "opentelemetry.io: especificação de traces",
+     "W3C Trace Context"
+    ]
+   },
+   "termos_busca": [
+    "distributed tracing span model",
+    "trace analysis critical path",
+    "tracing asynchronous messaging span links",
+    "distributed tracing anti-patterns",
+    "tracing distribuído",
+    "modelo de spans",
+    "rastreamento distribuído"
+   ]
+  },
+  {
+   "ordem": 7,
+   "slug": "propagacao-de-contexto-e-correlacao-de-sinais",
+   "titulo": "Propagação de contexto e correlação entre sinais",
+   "escopo": "Como o contexto de execução atravessa fronteiras: identificadores de trace e de requisição, cabeçalhos padronizados, bagagem e seus riscos, propagação dentro do processo (threads, pools, tarefas assíncronas) e entre processos (chamadas, filas, jobs agendados, lotes), fronteiras de confiança e contexto vindo de fora, quebras de propagação e como detectá-las; correlação de logs, métricas e traces por identificadores comuns e exemplares; identificadores de negócio (tenant, pedido, usuário) como eixo de investigação.",
+   "perguntas_chave": [
+    "Como garantir que o identificador de correlação sobreviva a filas, retentativas e tarefas assíncronas?",
+    "O que propagar e o que nunca propagar como bagagem?",
+    "Como tratar contexto recebido de clientes e parceiros não confiáveis?",
+    "Como navegar de um alerta para um trace e dele para os logs?",
+    "Como detectar e corrigir traces quebrados?"
+   ],
+   "nao_cobre": [
+    "modelo de spans (tópico anterior)",
+    "contexto de segurança e identidade do chamador (29)",
+    "propagação de prazos e cancelamento (6)",
+    "identificadores e sua geração (14)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Distributed Tracing in Practice (Parker et al.)",
+     "Mastering Distributed Tracing (Yuri Shkuro)",
+     "Learning OpenTelemetry (Ted Young, Austin Parker)"
+    ],
+    "artigos": [
+     "Dapper, a Large-Scale Distributed Systems Tracing Infrastructure (Sigelman et al., 2010)",
+     "Pivot Tracing: Dynamic Causal Monitoring for Distributed Systems (Mace et al., SOSP 2015)"
+    ],
+    "blogs": [
+     "Honeycomb blog"
+    ],
+    "sites": [
+     "W3C Trace Context",
+     "W3C Baggage",
+     "opentelemetry.io: context propagation"
+    ]
+   },
+   "termos_busca": [
+    "context propagation distributed tracing",
+    "correlation id logging",
+    "trace context baggage",
+    "exemplars metrics traces",
+    "log trace correlation",
+    "propagação de contexto",
+    "id de correlação",
+    "correlação de logs métricas e traces"
+   ]
+  },
+  {
+   "ordem": 8,
+   "slug": "amostragem-e-controle-de-volume-de-telemetria",
+   "titulo": "Amostragem e controle de volume e custo de telemetria",
+   "escopo": "Técnicas para reduzir volume preservando valor: amostragem na cabeça e na cauda, probabilística, por taxa-alvo, por chave e dinâmica, retenção garantida de erros e de casos lentos, consistência da decisão ao longo do trace, registro da taxa de amostragem para reponderar agregados, agregação antes do envio, descarte e limitação de taxa, orçamento de telemetria por time, valor por sinal versus custo, impacto da amostragem em métricas derivadas e em SLIs.",
+   "perguntas_chave": [
+    "Quando amostrar na cabeça e quando na cauda?",
+    "Como garantir que erros e eventos raros não sejam descartados?",
+    "Como manter estatísticas corretas depois de amostrar?",
+    "Como atribuir e limitar custo de telemetria por serviço ou time?",
+    "Que sinais nunca devem ser amostrados?"
+   ],
+   "nao_cobre": [
+    "custo de infraestrutura em geral (20)",
+    "retenção legal de dados (17)",
+    "amostragem de profiling (5)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Observability Engineering (Majors, Fong-Jones, Miranda), capítulos de amostragem",
+     "Distributed Tracing in Practice (Parker et al.)",
+     "Mastering Distributed Tracing (Yuri Shkuro)"
+    ],
+    "artigos": [
+     "Dapper, a Large-Scale Distributed Systems Tracing Infrastructure (Sigelman et al., 2010)",
+     "Canopy: An End-to-End Performance Tracing and Analysis System (Kaldor et al., SOSP 2017)"
+    ],
+    "blogs": [
+     "Honeycomb blog (série sobre sampling)"
+    ],
+    "sites": [
+     "opentelemetry.io: sampling"
+    ]
+   },
+   "termos_busca": [
+    "head sampling vs tail sampling",
+    "dynamic sampling telemetry",
+    "telemetry cost control",
+    "observability cost high cardinality",
+    "amostragem de traces",
+    "custo de observabilidade",
+    "controle de volume de logs"
+   ]
+  },
+  {
+   "ordem": 9,
+   "slug": "pipeline-de-telemetria",
+   "titulo": "Pipeline de telemetria: coleta, transporte, armazenamento e retenção",
+   "escopo": "Arquitetura do caminho da telemetria: agentes e coletores, buffer e contrapressão, processamento em trânsito (enriquecimento, redação, roteamento), desacoplamento entre emissão e destino, armazenamento por tipo de sinal e compromissos de consulta, camadas quente e fria, política de retenção e resolução, multi-inquilino e controle de acesso à telemetria, independência do monitoramento em relação ao sistema monitorado, monitoramento do próprio monitoramento, comportamento durante incidentes (pico de volume justamente quando mais importa).",
+   "perguntas_chave": [
+    "Como evitar que a telemetria falhe junto com o sistema que observa?",
+    "Onde redigir e enriquecer dados no caminho?",
+    "Quanto tempo reter cada sinal e em que resolução?",
+    "Como o pipeline deve se comportar sob pico durante um incidente?",
+    "Como saber que o monitoramento parou de funcionar?",
+    "Quem pode consultar quais dados de telemetria?"
+   ],
+   "nao_cobre": [
+    "pipelines de dados analíticos e ETL (30)",
+    "transporte de mensagens em geral (8)",
+    "retenção e anonimização como política de dados (17)",
+    "IaC do ambiente (26)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Observability Engineering (Majors, Fong-Jones, Miranda)",
+     "The Art of Monitoring (James Turnbull)",
+     "Practical Monitoring (Mike Julian)",
+     "Cloud Native Observability with OpenTelemetry (Alex Boten)"
+    ],
+    "artigos": [
+     "Scuba: Diving into Data at Facebook (Abraham et al., VLDB 2013)",
+     "Monarch: Google's Planet-Scale In-Memory Time Series Database (VLDB 2020)",
+     "Gorilla: A Fast, Scalable, In-Memory Time Series Database (VLDB 2015)"
+    ],
+    "blogs": [
+     "Netflix Technology Blog (Lessons from Building Observability Tools at Netflix)",
+     "Slack Engineering blog"
+    ],
+    "sites": [
+     "opentelemetry.io: Collector",
+     "sre.google"
+    ]
+   },
+   "termos_busca": [
+    "telemetry pipeline architecture",
+    "observability data retention",
+    "meta-monitoring",
+    "log aggregation architecture",
+    "telemetry collector backpressure",
+    "pipeline de telemetria",
+    "retenção de logs e métricas",
+    "monitorar o monitoramento"
+   ]
+  },
+  {
+   "ordem": 10,
+   "slug": "dashboards-e-visualizacao-operacional",
+   "titulo": "Dashboards e visualização operacional",
+   "escopo": "Projeto de painéis para operar: hierarquia do geral ao detalhe, painel por serviço padronizado, público e pergunta de cada painel, escolha de gráfico para séries temporais e distribuições (mapa de calor, percentis), escalas e eixos que enganam, anotações de mudanças (implantações, alterações de configuração, flags) sobre os gráficos, painéis como código, painéis de incidente versus de tendência, exploração ad hoc versus painel fixo, proliferação e abandono de painéis.",
+   "perguntas_chave": [
+    "Que painéis um serviço precisa e para quem?",
+    "Como organizar a navegação do sintoma até a causa?",
+    "Como visualizar latência sem esconder a cauda?",
+    "Como marcar mudanças no tempo para acelerar o diagnóstico?",
+    "Quando um painel fixo atrapalha e a consulta exploratória é melhor?",
+    "Como evitar o acúmulo de painéis que ninguém mantém?"
+   ],
+   "nao_cobre": [
+    "visualização para usuário final e relatórios de produto (23)",
+    "mecanismo de implantação que gera as anotações (13)",
+    "flame graphs (5)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Information Dashboard Design (Stephen Few)",
+     "Practical Monitoring (Mike Julian)",
+     "The Site Reliability Workbook (Beyer et al.), cap. Monitoring",
+     "Observability Engineering (Majors, Fong-Jones, Miranda)"
+    ],
+    "artigos": [
+     "Building dashboards for operational visibility (John O'Shea, Amazon Builders' Library)"
+    ],
+    "blogs": [
+     "Brendan Gregg's blog (latency heat maps)",
+     "charity.wtf"
+    ],
+    "sites": [
+     "grafana.com/docs: dashboard best practices",
+     "sre.google"
+    ]
+   },
+   "termos_busca": [
+    "operational dashboard design",
+    "dashboards as code",
+    "latency heatmap",
+    "deployment annotations dashboard",
+    "dashboard sprawl",
+    "projeto de dashboards operacionais",
+    "visualização de métricas",
+    "painéis de monitoramento"
+   ]
+  },
+  {
+   "ordem": 11,
+   "slug": "indicadores-de-nivel-de-servico",
+   "titulo": "SLI: indicadores de nível de serviço",
+   "escopo": "Como definir o que é serviço bom do ponto de vista do usuário: jornadas críticas, SLI como razão de eventos bons sobre válidos, tipos de SLI por tipo de sistema (requisição-resposta, pipeline de dados, armazenamento: disponibilidade, latência, qualidade, frescor, corretude, cobertura, durabilidade), ponto de medição (cliente, borda, servidor, sintético) e seus vieses, eventos a excluir, SLI baseado em requisições versus em janelas de tempo, ponderação por usuário, validação do SLI contra incidentes reais.",
+   "perguntas_chave": [
+    "Como escolher poucos SLIs que representem a experiência do usuário?",
+    "Onde medir cada SLI e que distorção cada ponto introduz?",
+    "Que SLIs usar para pipelines, jobs e armazenamento?",
+    "Como tratar tráfego inválido, robôs e erros do cliente?",
+    "Como verificar se o SLI se move quando os usuários sofrem?"
+   ],
+   "nao_cobre": [
+    "meta, janela e error budget (tópico seguinte)",
+    "alertas sobre SLO (tópico próprio)",
+    "métricas de experiência no cliente (19)",
+    "qualidade de dados em pipelines analíticos (30)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Implementing Service Level Objectives (Alex Hidalgo)",
+     "The Site Reliability Workbook (Beyer et al.), cap. Implementing SLOs",
+     "Site Reliability Engineering (Beyer et al.), cap. Service Level Objectives"
+    ],
+    "artigos": [
+     "Meaningful Availability (Hauer, Hoffmann, Lunney, Ardelean, Diwan, NSDI 2020)",
+     "The Calculus of Service Availability (Treynor, Dahlin, Rau, Beyer, ACM Queue 2017)"
+    ],
+    "blogs": [
+     "Google Cloud blog (série CRE Life Lessons)"
+    ],
+    "sites": [
+     "sre.google (The Art of SLOs)",
+     "OpenSLO (especificação)"
+    ]
+   },
+   "termos_busca": [
+    "service level indicator definition",
+    "SLI good events valid events",
+    "critical user journey SLI",
+    "SLI for data pipelines freshness",
+    "indicador de nível de serviço",
+    "como definir SLI",
+    "jornada crítica do usuário"
+   ]
+  },
+  {
+   "ordem": 12,
+   "slug": "slo-e-error-budget",
+   "titulo": "SLO, SLA e error budget",
+   "escopo": "Metas e seu uso para decidir: escolha do alvo (por que não cem por cento, custo de cada nove, teto imposto por dependências), janela móvel versus calendário, SLO versus SLA versus meta interna, error budget como moeda entre confiabilidade e velocidade, política de error budget e suas consequências, SLO composto e de dependências, SLO por classe de cliente ou de requisição, revisão periódica, documentação do SLO, adoção gradual, armadilhas (meta nunca violada, meta sem dono, jogar com a métrica).",
+   "perguntas_chave": [
+    "Como escolher a meta inicial e a janela?",
+    "O que acontece, concretamente, quando o orçamento acaba?",
+    "Como a confiabilidade das dependências limita o SLO possível?",
+    "Como diferenciar SLO interno de SLA contratual?",
+    "Como introduzir SLOs em sistema que nunca os teve?",
+    "Quando revisar ou abandonar um SLO?"
+   ],
+   "nao_cobre": [
+    "definição do indicador (tópico anterior)",
+    "alertas por taxa de queima (tópico próprio)",
+    "cláusulas contratuais e penalidades como tema jurídico",
+    "requisitos de disponibilidade no levantamento inicial (1)",
+    "RTO e RPO (6)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Implementing Service Level Objectives (Alex Hidalgo)",
+     "Site Reliability Engineering (Beyer et al.), caps. Embracing Risk e Service Level Objectives",
+     "The Site Reliability Workbook (Beyer et al.), caps. Implementing SLOs e SLO Engineering Case Studies",
+     "Seeking SRE (David Blank-Edelman, org.)"
+    ],
+    "artigos": [
+     "The Calculus of Service Availability (Treynor et al., ACM Queue 2017)",
+     "Meaningful Availability (Hauer et al., NSDI 2020)"
+    ],
+    "blogs": [
+     "Google Cloud blog (CRE Life Lessons)"
+    ],
+    "sites": [
+     "sre.google (exemplo de error budget policy)",
+     "OpenSLO"
+    ]
+   },
+   "termos_busca": [
+    "service level objective error budget",
+    "error budget policy",
+    "SLO vs SLA vs SLI",
+    "choosing SLO target",
+    "composite SLO dependencies",
+    "orçamento de erro",
+    "objetivo de nível de serviço",
+    "política de error budget"
+   ]
+  },
+  {
+   "ordem": 13,
+   "slug": "principios-de-alertas",
+   "titulo": "Princípios de alertas",
+   "escopo": "Projeto de alertas que merecem acordar alguém: sintoma versus causa, todo alerta acionável e urgente, classes de notificação (página, chamado, registro), limiares estáticos, duração e histerese, alertas de ausência de sinal, previsão de esgotamento, detecção de anomalia e sazonalidade e seus limites, agrupamento, inibição, deduplicação e silenciamento, roteamento por dono, conteúdo da notificação (impacto, link para painel e runbook), fadiga de alertas, revisão periódica e remoção de alertas, alertas como código e testes de alertas.",
+   "perguntas_chave": [
+    "Que condições justificam interromper uma pessoa?",
+    "Como reduzir ruído sem perder detecção?",
+    "Quando alertar sobre causa é aceitável?",
+    "O que toda notificação deve conter?",
+    "Como medir e combater fadiga de alertas?",
+    "Como detectar que um sinal parou de chegar?"
+   ],
+   "nao_cobre": [
+    "alertas por taxa de queima de SLO (tópico seguinte)",
+    "organização do plantão e escalonamento (tópico de on-call)",
+    "detecção de intrusão e alertas de segurança (10)",
+    "detecção de falhas para failover automático (6)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Site Reliability Engineering (Beyer et al.), caps. Monitoring Distributed Systems e Practical Alerting from Time-Series Data",
+     "Practical Monitoring (Mike Julian)",
+     "Effective Monitoring and Alerting (Slawek Ligus)",
+     "Anomaly Detection for Monitoring (Preetam Jinka, Baron Schwartz)"
+    ],
+    "artigos": [
+     "My Philosophy on Alerting (Rob Ewaschuk)"
+    ],
+    "blogs": [
+     "charity.wtf",
+     "Increment (edição On-Call)"
+    ],
+    "sites": [
+     "sre.google",
+     "prometheus.io: Alerting best practices",
+     "response.pagerduty.com"
+    ]
+   },
+   "termos_busca": [
+    "alerting philosophy symptom based",
+    "alert fatigue",
+    "actionable alerts",
+    "alert deduplication grouping inhibition",
+    "dead man's switch alert",
+    "fadiga de alertas",
+    "alertas acionáveis",
+    "alerta por sintoma"
+   ]
+  },
+  {
+   "ordem": 14,
+   "slug": "alertas-baseados-em-slo-e-taxa-de-queima",
+   "titulo": "Alertas baseados em SLO e taxa de queima",
+   "escopo": "Derivação de alertas a partir do orçamento de erro: taxa de queima, janelas múltiplas e múltiplas taxas, compromisso entre precisão, revocação, tempo de detecção e tempo de reinício, queima rápida que gera página e queima lenta que gera chamado, serviços de baixo tráfego e seus problemas estatísticos, SLO de latência, cálculo de limiares a partir da meta e da janela, relação com alertas de causa remanescentes.",
+   "perguntas_chave": [
+    "Como transformar um SLO em regras de alerta?",
+    "Que combinação de janelas e taxas equilibra detecção rápida e baixo ruído?",
+    "Como alertar em serviço com poucas requisições?",
+    "Quanto do orçamento pode ser consumido antes da detecção?",
+    "Quais alertas antigos podem ser removidos ao adotar alertas por SLO?"
+   ],
+   "nao_cobre": [
+    "definição de SLI e SLO (tópicos anteriores)",
+    "princípios gerais e roteamento (tópico anterior)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "The Site Reliability Workbook (Beyer et al.), cap. Alerting on SLOs",
+     "Implementing Service Level Objectives (Alex Hidalgo)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Google Cloud blog (CRE Life Lessons)"
+    ],
+    "sites": [
+     "sre.google/workbook/alerting-on-slos"
+    ]
+   },
+   "termos_busca": [
+    "burn rate alerting",
+    "multiwindow multi-burn-rate alerts",
+    "SLO based alerting",
+    "low traffic SLO alerting",
+    "taxa de queima do error budget",
+    "alertas baseados em SLO"
+   ]
+  },
+  {
+   "ordem": 15,
+   "slug": "monitoramento-sintetico-e-de-caixa-preta",
+   "titulo": "Monitoramento sintético e de caixa-preta",
+   "escopo": "Verificação ativa de fora para dentro: sondas de disponibilidade, transações sintéticas de jornadas críticas, pontos de observação múltiplos e consenso para evitar falso positivo, frequência e custo, dados e contas de teste em produção e sua identificação, exclusão do tráfego sintético de métricas de negócio, verificação de certificados, DNS e dependências externas, sondagem em sistemas de baixo tráfego, complementaridade com medição de usuários reais e com telemetria de caixa-branca.",
+   "perguntas_chave": [
+    "O que só a sondagem externa detecta?",
+    "Que jornadas merecem transação sintética?",
+    "Como evitar falsos alarmes causados pela própria sonda?",
+    "Como isolar dados e efeitos colaterais de transações sintéticas?",
+    "Como combinar sintético, usuário real e caixa-branca?"
+   ],
+   "nao_cobre": [
+    "verificações de saúde e prontidão consumidas pelo orquestrador ou balanceador (26)",
+    "testes em produção como estratégia de teste (11)",
+    "medição de usuário real no cliente (19)",
+    "testes de carga (11)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Site Reliability Engineering (Beyer et al.), cap. Monitoring Distributed Systems",
+     "The Site Reliability Workbook (Beyer et al.), cap. Monitoring",
+     "Practical Monitoring (Mike Julian)"
+    ],
+    "artigos": [
+     "Meaningful Availability (Hauer et al., NSDI 2020)"
+    ],
+    "blogs": [
+     "Google Cloud blog (CRE Life Lessons)"
+    ],
+    "sites": [
+     "sre.google",
+     "Amazon Builders' Library"
+    ]
+   },
+   "termos_busca": [
+    "synthetic monitoring",
+    "black box monitoring probes",
+    "synthetic transactions production",
+    "blackbox vs whitebox monitoring",
+    "monitoramento sintético",
+    "monitoramento caixa-preta",
+    "sondas de disponibilidade"
+   ]
+  },
+  {
+   "ordem": 16,
+   "slug": "observabilidade-de-dependencias-e-processamento-assincrono",
+   "titulo": "Observabilidade de dependências, filas e trabalho em segundo plano",
+   "escopo": "Aplicação genérica da observabilidade ao que não é requisição-resposta: dependências externas e terceiros (medição do lado do chamador, atribuição de falha), armazenamentos vistos pelo cliente, filas e streams (atraso, idade do mais antigo, taxa de entrada e saída, fila de mensagens mortas), jobs agendados e em lote (batimento, conclusão esperada, duração, registros processados, falha silenciosa por não execução), workflows de longa duração, pools e limites de recursos, mapa de dependências e criticidade.",
+   "perguntas_chave": [
+    "Como saber que um job agendado não rodou?",
+    "Que sinais indicam que um consumidor está ficando para trás?",
+    "Como observar um terceiro que não expõe telemetria?",
+    "Como atribuir uma falha à dependência certa?",
+    "Que SLIs fazem sentido para processamento assíncrono e em lote?"
+   ],
+   "nao_cobre": [
+    "métricas internas e diagnóstico específico de banco de dados (4)",
+    "semânticas de entrega, DLQ e back-pressure como mecanismo (8)",
+    "qualidade e linhagem de dados (30)",
+    "integração com terceiros como padrão (25)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "The Site Reliability Workbook (Beyer et al.), caps. Monitoring e Data Processing Pipelines",
+     "Site Reliability Engineering (Beyer et al.), caps. Distributed Periodic Scheduling with Cron e Data Processing Pipelines",
+     "Database Reliability Engineering (Laine Campbell, Charity Majors)",
+     "Release It! (Michael Nygard)"
+    ],
+    "artigos": [
+     "Instrumenting distributed systems for operational visibility (David Yanacek, Amazon Builders' Library)",
+     "Avoiding insurmountable queue backlogs (David Yanacek, Amazon Builders' Library)"
+    ],
+    "blogs": [
+     "Brendan Gregg's blog",
+     "Netflix Technology Blog"
+    ],
+    "sites": [
+     "sre.google",
+     "opentelemetry.io: convenções semânticas de mensageria"
+    ]
+   },
+   "termos_busca": [
+    "queue lag monitoring",
+    "cron job monitoring heartbeat",
+    "batch job observability",
+    "third party dependency monitoring",
+    "consumer lag oldest message age",
+    "monitoramento de filas",
+    "monitoramento de jobs agendados",
+    "observabilidade de dependências externas"
+   ]
+  },
+  {
+   "ordem": 17,
+   "slug": "on-call",
+   "titulo": "On-call: plantão sustentável",
+   "escopo": "Organização do plantão: modelos de rotação e tamanho mínimo da escala, primário e secundário, escalonamento e tempos de resposta, passagem de turno, quem opera o que constrói, carga aceitável e sua medição (páginas por turno, interrupções fora de hora), compensação e descanso, preparação e treinamento de novos plantonistas (acompanhamento, simulações), autoridade do plantonista para mitigar, segurança psicológica, saúde do plantão como métrica e gatilho de trabalho de engenharia.",
+   "perguntas_chave": [
+    "Quantas pessoas e que formato de rotação tornam o plantão sustentável?",
+    "O que o plantonista pode decidir sozinho durante um evento?",
+    "Como preparar alguém para o primeiro plantão?",
+    "Que limites de carga indicam que o plantão está doente?",
+    "Como dividir plantão entre quem desenvolve e quem opera?",
+    "Como fazer uma boa passagem de turno?"
+   ],
+   "nao_cobre": [
+    "projeto dos alertas que geram páginas (tópicos de alertas)",
+    "condução do incidente depois de declarado (tópico de gestão de incidentes)",
+    "ownership e desenho de times (21)",
+    "legislação trabalhista"
+   ],
+   "cobre_obrigatorios": [
+    "on-call"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Site Reliability Engineering (Beyer et al.), cap. Being On-Call",
+     "The Site Reliability Workbook (Beyer et al.), cap. On-Call",
+     "Seeking SRE (David Blank-Edelman, org.)",
+     "Operations Anti-Patterns, DevOps Solutions (Jeffery Smith)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "charity.wtf (On Call Shouldn't Suck: A Guide For Managers)",
+     "Increment (edição On-Call)"
+    ],
+    "sites": [
+     "sre.google",
+     "response.pagerduty.com (Being On-Call)",
+     "Atlassian Incident Management Handbook"
+    ]
+   },
+   "termos_busca": [
+    "on-call rotation best practices",
+    "sustainable on-call",
+    "on-call escalation policy",
+    "on-call handoff",
+    "on-call onboarding shadowing",
+    "plantão de engenharia",
+    "escala de sobreaviso",
+    "rotação de on-call"
+   ]
+  },
+  {
+   "ordem": 18,
+   "slug": "gestao-de-incidentes",
+   "titulo": "Gestão de incidentes: papéis, severidade e comunicação",
+   "escopo": "Resposta coordenada a incidentes: definição e critério de declaração, níveis de severidade e o que cada um aciona, papéis (comando do incidente, operações, comunicação, registro) e separação de funções, ciclo de vida (detecção, triagem, mitigação, resolução, encerramento), mitigar antes de diagnosticar, mitigações genéricas, canal e documento do incidente, linha do tempo, passagem de comando, comunicação interna, com liderança e com clientes (página de status, cadência, linguagem), incidentes com vários times e com terceiros, treinos e simulações, fadiga e duração prolongada.",
+   "perguntas_chave": [
+    "Quando declarar um incidente e com que severidade?",
+    "Que papéis existem e por que quem comanda não deve depurar?",
+    "Quais mitigações devem estar prontas antes de qualquer incidente?",
+    "O que comunicar, a quem e com que frequência?",
+    "Como coordenar vários times e fornecedores no mesmo incidente?",
+    "Como treinar a resposta sem esperar um incidente real?",
+    "Como encerrar e transferir para o pós-incidente?"
+   ],
+   "nao_cobre": [
+    "resposta a incidentes de segurança e notificação de violação (10)",
+    "recuperação de desastre, RTO e RPO (6)",
+    "rollback e reversão de implantação como mecanismo (13)",
+    "análise pós-incidente (tópico de postmortem)",
+    "técnicas de diagnóstico (tópico de debugging em produção)",
+    "game days de injeção de falha (6)"
+   ],
+   "cobre_obrigatorios": [
+    "gestão de incidentes: papéis, severidade, comunicação"
+   ],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Site Reliability Engineering (Beyer et al.), caps. Managing Incidents e Emergency Response",
+     "The Site Reliability Workbook (Beyer et al.), cap. Incident Response",
+     "Incident Management for Operations (Rob Schnepp, Ron Vidal, Chris Hawley)",
+     "Building Secure and Reliable Systems (Adkins et al.)",
+     "Seeking SRE (David Blank-Edelman, org.)"
+    ],
+    "artigos": [
+     "STELLA: Report from the SNAFUcatchers Workshop on Coping With Complexity (David Woods, org., 2017)",
+     "How Complex Systems Fail (Richard Cook)",
+     "Debugging Incidents in Google's Distributed Systems (Charisma Chan, Beth Cooper, ACM Queue 2020)"
+    ],
+    "blogs": [
+     "Slack Engineering blog",
+     "Google Cloud blog (Shrinking the time to mitigate production incidents)",
+     "Learning from Incidents (learningfromincidents.io)"
+    ],
+    "sites": [
+     "response.pagerduty.com",
+     "Atlassian Incident Management Handbook",
+     "sre.google",
+     "FEMA: Incident Command System (ICS)"
+    ]
+   },
+   "termos_busca": [
+    "incident management roles incident commander",
+    "incident severity levels",
+    "incident communication status page",
+    "incident response process SRE",
+    "generic mitigations",
+    "gestão de incidentes",
+    "comandante de incidente",
+    "níveis de severidade de incidentes",
+    "comunicação durante incidentes"
+   ]
+  },
+  {
+   "ordem": 19,
+   "slug": "runbooks-e-automacao-operacional",
+   "titulo": "Runbooks e automação operacional",
+   "escopo": "Conhecimento operacional executável: runbook por alerta versus guia de serviço, estrutura (sintoma, impacto, verificação, mitigação, escalonamento, reversão), passos seguros, verificáveis e idempotentes, manutenção e teste de runbooks, escada de automação (documento, roteiro assistido, botão, remediação automática), limites e riscos da remediação automática, ironias da automação e perda de habilidade, quando um runbook indica defeito a corrigir no sistema, documentação operacional mínima de um serviço.",
+   "perguntas_chave": [
+    "O que um runbook deve conter para ser útil às três da manhã?",
+    "Como manter runbooks corretos ao longo do tempo?",
+    "Quando automatizar um procedimento e até que nível?",
+    "Que salvaguardas a remediação automática exige?",
+    "Quando a resposta certa é eliminar o alerta em vez de escrever o runbook?"
+   ],
+   "nao_cobre": [
+    "eliminação de toil como programa (tópico próprio)",
+    "pipeline de implantação e IaC (13, 26)",
+    "ADRs e documentação de arquitetura (18)",
+    "planos de recuperação de desastre (6)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Site Reliability Engineering (Beyer et al.), cap. The Evolution of Automation at Google",
+     "The Site Reliability Workbook (Beyer et al.)",
+     "The Practice of Cloud System Administration (Limoncelli, Chalup, Hogan)",
+     "The Checklist Manifesto (Atul Gawande)",
+     "Team Guide to Software Operability (Skelton, Moore, Thatcher)"
+    ],
+    "artigos": [
+     "Ironies of Automation (Lisanne Bainbridge, Automatica, 1983)"
+    ],
+    "blogs": [
+     "Do-nothing scripting: the key to gradual automation (Dan Slimmon)",
+     "Increment (edição On-Call)"
+    ],
+    "sites": [
+     "sre.google",
+     "response.pagerduty.com",
+     "AWS Well-Architected: pilar de excelência operacional"
+    ]
+   },
+   "termos_busca": [
+    "runbook best practices",
+    "playbook alert runbook structure",
+    "auto remediation risks",
+    "runbook automation",
+    "ironies of automation",
+    "runbooks operacionais",
+    "automação de procedimentos operacionais",
+    "remediação automática"
+   ]
+  },
+  {
+   "ordem": 20,
+   "slug": "debugging-em-producao",
+   "titulo": "Debugging em produção",
+   "escopo": "Diagnóstico de sistemas vivos: método (delimitar o problema, formar e refutar hipóteses, bisseção, correlação com mudanças recentes), comparação entre casos bons e ruins por dimensão, investigação guiada por eventos de alta cardinalidade, do sintoma agregado ao caso individual, técnicas de baixo risco (leitura de telemetria, aumento temporário de detalhe, instrumentação dinâmica, captura de estado e de despejos, espelhamento e reprodução de tráfego, isolamento de uma instância), problemas difíceis (intermitentes, só sob carga, dependentes de dados, entre serviços, cauda de latência), segurança e privacidade do acesso de diagnóstico, vieses cognitivos, registro da investigação.",
+   "perguntas_chave": [
+    "Como estruturar uma investigação quando não há hipótese?",
+    "Como encontrar a dimensão que separa requisições boas das ruins?",
+    "Que técnicas permitem inspecionar produção sem ampliar o dano?",
+    "Como diagnosticar falhas intermitentes e não reproduzíveis fora de produção?",
+    "Quando parar de diagnosticar e apenas mitigar?",
+    "Que vieses mais desviam uma investigação?",
+    "Como obter mais detalhe temporariamente com segurança?"
+   ],
+   "nao_cobre": [
+    "profiling e análise de desempenho (5)",
+    "depuração em ambiente local e de desenvolvimento (3, 21)",
+    "testes em produção (11)",
+    "condução e comunicação do incidente (tópico de gestão de incidentes)",
+    "diagnóstico específico de consultas e locks de banco (4)",
+    "controle de acesso privilegiado como política (10, 29)"
+   ],
+   "cobre_obrigatorios": [
+    "debugging em produção"
+   ],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Site Reliability Engineering (Beyer et al.), cap. Effective Troubleshooting",
+     "Observability Engineering (Majors, Fong-Jones, Miranda)",
+     "Debugging: The 9 Indispensable Rules for Finding Even the Most Elusive Software and Hardware Problems (David Agans)",
+     "Why Programs Fail (Andreas Zeller)",
+     "Systems Performance (Brendan Gregg)",
+     "BPF Performance Tools (Brendan Gregg)"
+    ],
+    "artigos": [
+     "Debugging Incidents in Google's Distributed Systems (Chan, Cooper, ACM Queue 2020)",
+     "Simple Testing Can Prevent Most Critical Failures (Yuan et al., OSDI 2014)",
+     "Pivot Tracing: Dynamic Causal Monitoring for Distributed Systems (Mace et al., SOSP 2015)",
+     "Scuba: Diving into Data at Facebook (VLDB 2013)",
+     "The Tail at Scale (Dean, Barroso, CACM 2013)"
+    ],
+    "blogs": [
+     "Julia Evans (jvns.ca)",
+     "Brendan Gregg's blog",
+     "charity.wtf",
+     "Honeycomb blog",
+     "Netflix Technology Blog (Linux Performance Analysis in 60,000 Milliseconds)"
+    ],
+    "sites": [
+     "sre.google"
+    ]
+   },
+   "termos_busca": [
+    "debugging in production",
+    "production troubleshooting methodology",
+    "debugging distributed systems",
+    "dynamic instrumentation production",
+    "core dump analysis production",
+    "intermittent failure diagnosis",
+    "depuração em produção",
+    "diagnóstico de falhas em produção",
+    "troubleshooting de sistemas distribuídos"
+   ]
+  },
+  {
+   "ordem": 21,
+   "slug": "postmortem-e-aprendizado-com-incidentes",
+   "titulo": "Postmortem e aprendizado com incidentes",
+   "escopo": "Análise pós-incidente: cultura sem culpa e cultura justa, critérios de quando escrever, estrutura do documento (impacto, linha do tempo, fatores contribuintes, o que funcionou, ações), crítica à causa raiz única e ao erro humano como explicação, técnicas de análise (perguntas sucessivas, fatores contribuintes, entrevistas, reconstrução do contexto de decisão), vieses de retrospecto e de resultado, reunião de revisão e facilitação, ações corretivas com dono e prazo e seu acompanhamento, análise de quase incidentes, compartilhamento e repositório de aprendizados, postmortem público.",
+   "perguntas_chave": [
+    "O que torna um postmortem sem culpa na prática e não só no nome?",
+    "Por que causa raiz única é uma simplificação perigosa?",
+    "Como reconstruir por que as decisões fizeram sentido no momento?",
+    "Como garantir que as ações saiam do papel?",
+    "Que incidentes e quase incidentes merecem análise?",
+    "Como espalhar o aprendizado além do time afetado?",
+    "O que publicar para clientes?"
+   ],
+   "nao_cobre": [
+    "condução do incidente (tópico de gestão de incidentes)",
+    "análise de modos de falha preventiva (6)",
+    "retrospectivas de processo de desenvolvimento (27)",
+    "ADRs (18)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "The Field Guide to Understanding 'Human Error' (Sidney Dekker)",
+     "Site Reliability Engineering (Beyer et al.), cap. Postmortem Culture: Learning from Failure",
+     "The Site Reliability Workbook (Beyer et al.), cap. Postmortem Culture",
+     "Behind Human Error (Woods, Dekker, Cook, Johannesen, Sarter)",
+     "Drift into Failure (Sidney Dekker)",
+     "Just Culture (Sidney Dekker)"
+    ],
+    "artigos": [
+     "How Complex Systems Fail (Richard Cook)",
+     "Blameless PostMortems and a Just Culture (John Allspaw, Etsy Code as Craft)",
+     "The Infinite Hows (John Allspaw)",
+     "STELLA: Report from the SNAFUcatchers Workshop on Coping With Complexity (2017)",
+     "Etsy Debriefing Facilitation Guide (Allspaw, Evans, Schauenberg)"
+    ],
+    "blogs": [
+     "Learning from Incidents (learningfromincidents.io)",
+     "Adaptive Capacity Labs blog",
+     "Surfing Complexity (Lorin Hochstein)",
+     "Dan Luu (Postmortem lessons)"
+    ],
+    "sites": [
+     "postmortems.pagerduty.com",
+     "sre.google (exemplo de postmortem)",
+     "github.com/danluu/post-mortems",
+     "Howie: The Post-Incident Guide (Jeli)",
+     "The VOID (Verica Open Incident Database)"
+    ]
+   },
+   "termos_busca": [
+    "blameless postmortem",
+    "post-incident review",
+    "root cause analysis critique",
+    "contributing factors incident analysis",
+    "hindsight bias incidents",
+    "learning from incidents",
+    "postmortem sem culpa",
+    "análise pós-incidente",
+    "análise de causa raiz"
+   ]
+  },
+  {
+   "ordem": 22,
+   "slug": "toil",
+   "titulo": "Toil: identificação, medição e eliminação",
+   "escopo": "Trabalho operacional repetitivo: definição e critérios (manual, repetitivo, automatizável, tático, sem valor duradouro, cresce com o serviço), distinção de sobrecarga administrativa e de trabalho de engenharia, medição (tempo por categoria, tíquetes, interrupções), teto de toil e o que fazer ao ultrapassá-lo, estratégias de redução (eliminar a origem, autosserviço, automação, mudança de projeto), cálculo de retorno da automação, toil invisível e toil aceitável, efeito sobre moral e retenção, armadilhas da automação que vira novo toil.",
+   "perguntas_chave": [
+    "O que é toil e o que não é?",
+    "Como medir toil de forma barata e confiável?",
+    "Que limite adotar e qual a consequência de excedê-lo?",
+    "Como priorizar o que eliminar primeiro?",
+    "Quando automatizar não compensa?",
+    "Como evitar que a automação gere mais trabalho operacional?"
+   ],
+   "nao_cobre": [
+    "escrita de runbooks e escada de automação por procedimento (tópico de runbooks)",
+    "débito técnico (18)",
+    "experiência do desenvolvedor (21)",
+    "automação de pipeline de entrega (13)"
+   ],
+   "cobre_obrigatorios": [
+    "toil"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Site Reliability Engineering (Beyer et al.), cap. Eliminating Toil",
+     "The Site Reliability Workbook (Beyer et al.), cap. Eliminating Toil",
+     "Seeking SRE (David Blank-Edelman, org.)",
+     "The Practice of Cloud System Administration (Limoncelli, Chalup, Hogan)"
+    ],
+    "artigos": [
+     "Ironies of Automation (Lisanne Bainbridge, 1983)"
+    ],
+    "blogs": [
+     "Google Cloud blog (Identifying and tracking toil using SRE principles)"
+    ],
+    "sites": [
+     "sre.google"
+    ]
+   },
+   "termos_busca": [
+    "toil SRE definition",
+    "eliminating toil",
+    "measuring toil",
+    "toil budget",
+    "automation return on investment operations",
+    "toil em SRE",
+    "trabalho operacional repetitivo",
+    "redução de toil"
+   ]
+  },
+  {
+   "ordem": 23,
+   "slug": "intervencoes-manuais-seguras-em-producao",
+   "titulo": "Intervenções manuais seguras em produção",
+   "escopo": "Como agir à mão sobre um sistema vivo sem causar o próximo incidente: ferramentas administrativas com salvaguardas (simulação, confirmação, limite de alcance, limite de velocidade), mudanças progressivas e reversíveis, revisão por segunda pessoa, acesso emergencial com registro, correções de dados em produção e seus riscos, registro de mudanças operacionais como evento observável, botões de parada e controles operacionais projetados de antemão, congelamentos e janelas de mudança, lições de incidentes causados por comandos de operador.",
+   "perguntas_chave": [
+    "Que salvaguardas toda ferramenta operacional deve ter?",
+    "Como limitar o raio de impacto de um comando manual?",
+    "Como fazer correção de dados em produção com segurança?",
+    "Que controles operacionais (desligar funcionalidade, drenar, limitar) devem existir antes de precisar deles?",
+    "Como registrar ações manuais para que apareçam no diagnóstico?"
+   ],
+   "nao_cobre": [
+    "mecanismos de implantação, canary e rollback (13)",
+    "feature flags como técnica (13)",
+    "menor privilégio e gestão de acesso (10, 29)",
+    "migrations e backfill (4)",
+    "configuração em runtime como mecanismo (26)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Site Reliability Engineering (Beyer et al.)",
+     "Building Secure and Reliable Systems (Adkins et al.)",
+     "The Site Reliability Workbook (Beyer et al.), cap. Configuration Design and Best Practices",
+     "Release It! (Michael Nygard)",
+     "The Practice of Cloud System Administration (Limoncelli, Chalup, Hogan)"
+    ],
+    "artigos": [
+     "Why Do Internet Services Fail, and What Can Be Done About It? (Oppenheimer, Ganapathi, Patterson, USITS 2003)",
+     "Ironies of Automation (Lisanne Bainbridge, 1983)"
+    ],
+    "blogs": [
+     "Dan Luu (Postmortem lessons)"
+    ],
+    "sites": [
+     "github.com/danluu/post-mortems",
+     "Amazon Builders' Library",
+     "sre.google"
+    ]
+   },
+   "termos_busca": [
+    "safe operational tooling",
+    "operator error outage",
+    "break glass access production",
+    "production data fix safety",
+    "dry run blast radius operational commands",
+    "operação segura em produção",
+    "erro de operador",
+    "correção de dados em produção"
+   ]
+  },
+  {
+   "ordem": 24,
+   "slug": "revisao-de-prontidao-para-producao",
+   "titulo": "Revisão de prontidão para produção",
+   "escopo": "Critérios e processo para declarar um serviço operável: lista de verificação de prontidão (telemetria, SLOs, alertas, painéis, runbooks, plantão, dependências e modos de falha conhecidos, capacidade, controles operacionais, plano de reversão), revisão no lançamento e revisões periódicas, níveis de criticidade e exigência proporcional, dono identificado e catálogo de serviços, transferência de operação entre times, critérios de devolução, prontidão como portão automatizável versus revisão humana.",
+   "perguntas_chave": [
+    "O que um serviço precisa ter antes de receber tráfego real?",
+    "Como graduar a exigência conforme a criticidade?",
+    "Quem aprova e como evitar que vire burocracia?",
+    "Que itens podem ser verificados automaticamente?",
+    "Como manter a prontidão depois do lançamento?"
+   ],
+   "nao_cobre": [
+    "pipeline e portões de implantação (13)",
+    "fitness functions de arquitetura (18)",
+    "revisão de segurança (10)",
+    "testes de carga e de aceitação (11)",
+    "verificações de saúde e desligamento gracioso (26)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Production-Ready Microservices (Susan Fowler)",
+     "Site Reliability Engineering (Beyer et al.), caps. The Evolving SRE Engagement Model e Reliable Product Launches at Scale",
+     "The Site Reliability Workbook (Beyer et al.)",
+     "Team Guide to Software Operability (Skelton, Moore, Thatcher)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Google Cloud blog (CRE Life Lessons)"
+    ],
+    "sites": [
+     "sre.google (launch checklist)",
+     "AWS Well-Architected: Operational Readiness Reviews"
+    ]
+   },
+   "termos_busca": [
+    "production readiness review",
+    "operational readiness checklist",
+    "launch checklist SRE",
+    "service ownership catalog",
+    "prontidão para produção",
+    "checklist de produção",
+    "revisão de prontidão operacional"
+   ]
+  },
+  {
+   "ordem": 25,
+   "slug": "metricas-operacionais-e-antipadroes",
+   "titulo": "Métricas da operação e antipadrões de observabilidade",
+   "escopo": "Como avaliar a própria operação e o que evitar: tempos de detecção, de mitigação e de recuperação e por que médias desses tempos enganam, contagem de incidentes como meta e seus efeitos perversos, métricas de entrega e estabilidade, saúde do plantão, cobertura de SLO, proporção de alertas acionáveis, maturidade de observabilidade, catálogo de antipadrões (monitorar só infraestrutura, painel como parede, alertar em tudo, logar tudo sem estrutura, telemetria sem dono, ferramenta antes de pergunta, teatro de confiabilidade) e sinais de alerta em revisão de projeto.",
+   "perguntas_chave": [
+    "Que métricas operacionais realmente informam decisão?",
+    "Por que tempo médio de recuperação é estatisticamente frágil?",
+    "Como medir se a observabilidade está melhorando?",
+    "Quais antipadrões são mais comuns e como reconhecê-los?",
+    "Que metas operacionais produzem comportamento indesejado?"
+   ],
+   "nao_cobre": [
+    "métricas de produtividade de times (21)",
+    "métricas de pipeline de entrega como prática (13)",
+    "antipadrões de escalabilidade e de resiliência (5, 6)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Accelerate (Nicole Forsgren, Jez Humble, Gene Kim)",
+     "Observability Engineering (Majors, Fong-Jones, Miranda)",
+     "Practical Monitoring (Mike Julian)",
+     "Implementing Service Level Objectives (Alex Hidalgo)",
+     "Operations Anti-Patterns, DevOps Solutions (Jeffery Smith)"
+    ],
+    "artigos": [
+     "Incident Metrics in SRE: Critically Evaluating MTTR and Friends (Štěpán Davidovič, Google, 2021)",
+     "How Complex Systems Fail (Richard Cook)"
+    ],
+    "blogs": [
+     "Surfing Complexity (Lorin Hochstein)",
+     "charity.wtf",
+     "Learning from Incidents (learningfromincidents.io)"
+    ],
+    "sites": [
+     "dora.dev",
+     "The VOID (Verica Open Incident Database)",
+     "sre.google"
+    ]
+   },
+   "termos_busca": [
+    "MTTR misleading incident metrics",
+    "observability maturity model",
+    "monitoring anti-patterns",
+    "DORA metrics stability",
+    "incident metrics critique",
+    "antipadrões de monitoramento",
+    "métricas de incidentes",
+    "maturidade de observabilidade"
+   ]
+  }
+ ]
+}
