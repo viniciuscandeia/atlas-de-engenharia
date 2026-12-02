@@ -1,0 +1,1488 @@
+{
+ "topicos": [
+  {
+   "ordem": 1,
+   "slug": "fundamentos-de-produto-e-processo",
+   "titulo": "Fundamentos de produto, UX e processo para quem projeta sistemas",
+   "escopo": "Conceitos de base que ligam trabalho de produto a decisões de engenharia: resultado versus entrega, os quatro riscos de produto (valor, usabilidade, viabilidade técnica e viabilidade de negócio), o ciclo construir-medir-aprender, descoberta e entrega como trilhas paralelas e contínuas, o papel da engenharia na descoberta e o vocabulário comum usado no restante do assunto.",
+   "perguntas_chave": [
+    "Qual a diferença entre entregar funcionalidades e produzir resultados, e como isso muda o que o time mede?",
+    "Quais riscos de produto precisam ser reduzidos antes de investir em construção?",
+    "Como descoberta e entrega convivem no mesmo time sem virar fases sequenciais?",
+    "Que participação a engenharia deve ter na descoberta, e que informação técnica muda a decisão de produto?",
+    "Quais sinais indicam um time que funciona como fábrica de funcionalidades?"
+   ],
+   "nao_cobre": [
+    "Requisitos, histórias de usuário e critérios de aceite (assunto 1)",
+    "MVP, priorização de escopo e roadmap (assunto 1)",
+    "Estrutura e topologia de times (assunto 21)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Inspired (Marty Cagan)",
+     "Empowered (Marty Cagan e Chris Jones)",
+     "The Lean Startup (Eric Ries)",
+     "Escaping the Build Trap (Melissa Perri)",
+     "Lean UX (Jeff Gothelf e Josh Seiden)"
+    ],
+    "artigos": [
+     "Marty Cagan — The Four Big Risks",
+     "Marty Cagan — Product vs. Feature Teams",
+     "Jeff Patton — Dual Track Development is not Duel Track"
+    ],
+    "blogs": [
+     "Silicon Valley Product Group (svpg.com)",
+     "John Cutler — The Beautiful Mess",
+     "Martin Fowler (martinfowler.com)"
+    ],
+    "sites": [
+     "svpg.com/articles",
+     "jpattonassociates.com"
+    ]
+   },
+   "termos_busca": [
+    "product discovery vs delivery",
+    "outcomes over outputs",
+    "four product risks value usability feasibility viability",
+    "dual-track agile",
+    "feature factory",
+    "descoberta de produto e entrega",
+    "resultado versus entrega produto",
+    "riscos de produto valor usabilidade viabilidade"
+   ]
+  },
+  {
+   "ordem": 2,
+   "slug": "descoberta-continua-e-mapeamento-de-oportunidades",
+   "titulo": "Descoberta contínua e mapeamento de oportunidades",
+   "escopo": "Como estruturar a descoberta como hábito semanal e não como fase: definição do resultado desejado, árvore de oportunidades e soluções, separação entre problema e solução, levantamento e classificação de premissas, escolha do que testar primeiro e registro das decisões de descoberta.",
+   "perguntas_chave": [
+    "Como ligar um resultado de negócio a oportunidades do usuário e a soluções candidatas?",
+    "Como distinguir uma oportunidade de uma solução disfarçada?",
+    "Como levantar as premissas de uma ideia e decidir qual testar primeiro?",
+    "Qual a cadência mínima de contato com usuários para a descoberta ser contínua?",
+    "Como comparar várias soluções em vez de validar uma só?"
+   ],
+   "nao_cobre": [
+    "Técnicas de entrevista em detalhe (tópico de pesquisa qualitativa)",
+    "Técnicas de teste de hipótese antes de construir (tópico de validação de hipóteses)",
+    "Priorização de escopo e custo do atraso (assunto 1)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Continuous Discovery Habits (Teresa Torres)",
+     "Inspired (Marty Cagan)",
+     "Testing Business Ideas (David J. Bland e Alexander Osterwalder)",
+     "The Right It (Alberto Savoia)"
+    ],
+    "artigos": [
+     "Teresa Torres — Opportunity Solution Trees: Visualize Your Discovery to Stay Aligned and Drive Outcomes",
+     "Teresa Torres — Assumption Testing"
+    ],
+    "blogs": [
+     "Product Talk (producttalk.org)",
+     "Silicon Valley Product Group (svpg.com)"
+    ],
+    "sites": [
+     "producttalk.org"
+    ]
+   },
+   "termos_busca": [
+    "continuous discovery habits",
+    "opportunity solution tree",
+    "assumption mapping",
+    "assumption testing product",
+    "product trio",
+    "descoberta contínua de produto",
+    "árvore de oportunidades e soluções",
+    "mapeamento de premissas"
+   ]
+  },
+  {
+   "ordem": 3,
+   "slug": "modelos-de-usuario-e-jornada",
+   "titulo": "Modelos de usuário, necessidades e jornada",
+   "escopo": "Artefatos que sintetizam quem é o usuário e o que ele tenta fazer: trabalhos a realizar, personas baseadas em evidência, mapas de empatia, mapas de jornada, blueprint de serviço e mapeamento de histórias como visão de ponta a ponta. Inclui como cada artefato é derivado de pesquisa, quando ajuda e quando vira ficção.",
+   "perguntas_chave": [
+    "Quando usar trabalhos a realizar e quando usar personas?",
+    "Como construir uma persona a partir de dados e evitar estereótipo inventado?",
+    "O que um mapa de jornada revela que uma lista de funcionalidades não revela?",
+    "Como um blueprint de serviço expõe processos de bastidor e dependências de sistema?",
+    "Como manter esses artefatos atualizados e ligados a decisões?"
+   ],
+   "nao_cobre": [
+    "Fatiamento de histórias de usuário e critérios de aceite (assunto 1)",
+    "Event storming e modelagem de domínio (assunto 1)",
+    "Coleta de dados de pesquisa (tópicos de pesquisa qualitativa e quantitativa)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Competing Against Luck (Clayton Christensen et al.)",
+     "The Jobs To Be Done Playbook (Jim Kalbach)",
+     "Mapping Experiences (Jim Kalbach)",
+     "About Face (Alan Cooper et al.)",
+     "User Story Mapping (Jeff Patton)",
+     "The Inmates Are Running the Asylum (Alan Cooper)"
+    ],
+    "artigos": [
+     "Clayton Christensen et al. — Know Your Customers' Jobs to Be Done (Harvard Business Review, 2016)",
+     "Anthony Ulwick — Turn Customer Input into Innovation (Harvard Business Review, 2002)",
+     "G. Lynn Shostack — Designing Services That Deliver (Harvard Business Review, 1984)"
+    ],
+    "blogs": [
+     "Nielsen Norman Group (nngroup.com/articles)",
+     "JTBD.info"
+    ],
+    "sites": [
+     "nngroup.com",
+     "servicedesigntools.org"
+    ]
+   },
+   "termos_busca": [
+    "jobs to be done framework",
+    "data-driven personas",
+    "customer journey map",
+    "service blueprint",
+    "empathy map",
+    "user story mapping",
+    "trabalhos a realizar JTBD",
+    "mapa de jornada do usuário",
+    "blueprint de serviço"
+   ]
+  },
+  {
+   "ordem": 4,
+   "slug": "pesquisa-qualitativa-com-usuarios",
+   "titulo": "Pesquisa qualitativa com usuários",
+   "escopo": "Métodos qualitativos de pesquisa generativa: entrevista em profundidade, investigação contextual, observação em campo, estudo de diário. Inclui formulação de roteiro, perguntas sobre comportamento passado em vez de opinião, vieses do entrevistador e do entrevistado, tamanho de amostra qualitativa, e síntese por codificação temática e diagrama de afinidade.",
+   "perguntas_chave": [
+    "Como formular perguntas que revelam comportamento real em vez de intenção declarada?",
+    "Quantos participantes são suficientes em pesquisa qualitativa e por quê?",
+    "Quais vieses contaminam uma entrevista e como reduzi-los?",
+    "Quando observar em contexto vale mais do que entrevistar?",
+    "Como transformar notas brutas em achados acionáveis e rastreáveis?"
+   ],
+   "nao_cobre": [
+    "Testes de usabilidade (tópico próprio)",
+    "Questionários e métricas de atitude (tópico de pesquisa quantitativa)",
+    "Recrutamento, consentimento e repositório de achados (tópico de operação de pesquisa)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "The Mom Test (Rob Fitzpatrick)",
+     "Interviewing Users (Steve Portigal)",
+     "Just Enough Research (Erika Hall)",
+     "Contextual Design (Karen Holtzblatt e Hugh Beyer)",
+     "Observing the User Experience (Elizabeth Goodman, Mike Kuniavsky e Andrea Moed)",
+     "Thinking, Fast and Slow (Daniel Kahneman)"
+    ],
+    "artigos": [
+     "Virginia Braun e Victoria Clarke — Using thematic analysis in psychology (2006)",
+     "Greg Guest, Arwen Bunce e Laura Johnson — How Many Interviews Are Enough? (Field Methods, 2006)"
+    ],
+    "blogs": [
+     "Nielsen Norman Group (nngroup.com/articles)",
+     "Product Talk (producttalk.org)"
+    ],
+    "sites": [
+     "nngroup.com",
+     "usability.gov"
+    ]
+   },
+   "termos_busca": [
+    "user interview techniques",
+    "contextual inquiry",
+    "diary study",
+    "thematic analysis qualitative research",
+    "affinity diagram synthesis",
+    "generative research",
+    "entrevista com usuários",
+    "pesquisa qualitativa UX",
+    "investigação contextual"
+   ]
+  },
+  {
+   "ordem": 5,
+   "slug": "pesquisa-quantitativa-e-questionarios",
+   "titulo": "Pesquisa quantitativa de UX e questionários",
+   "escopo": "Métodos quantitativos de atitude e percepção: desenho de questionário, redação de itens e escalas, amostragem e viés de resposta, instrumentos padronizados de usabilidade e satisfação, métricas de recomendação e de esforço, margem de erro, e triangulação entre dados de atitude e dados de comportamento.",
+   "perguntas_chave": [
+    "Como redigir itens de questionário sem induzir a resposta?",
+    "Que viés de amostragem e de não resposta distorce o resultado e como detectar?",
+    "Quando usar um instrumento padronizado de usabilidade e como interpretar a pontuação?",
+    "Quais as limitações conhecidas das métricas de recomendação e de satisfação?",
+    "Como combinar o que o usuário diz com o que ele faz?"
+   ],
+   "nao_cobre": [
+    "Análise de comportamento por funil e coorte (tópico próprio)",
+    "Estatística de experimentos controlados (tópicos de experimentação)",
+    "Instrumentação de eventos de analytics (assunto 23)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Quantifying the User Experience (Jeff Sauro e James R. Lewis)",
+     "Measuring the User Experience (Tom Tullis e Bill Albert)",
+     "Surveys That Work (Caroline Jarrett)",
+     "Just Enough Research (Erika Hall)"
+    ],
+    "artigos": [
+     "John Brooke — SUS: A Quick and Dirty Usability Scale (1996)",
+     "Frederick Reichheld — The One Number You Need to Grow (Harvard Business Review, 2003)",
+     "Christian Rohrer — When to Use Which User-Experience Research Methods (Nielsen Norman Group)"
+    ],
+    "blogs": [
+     "MeasuringU (measuringu.com/blog)",
+     "Nielsen Norman Group (nngroup.com/articles)"
+    ],
+    "sites": [
+     "measuringu.com",
+     "nngroup.com"
+    ]
+   },
+   "termos_busca": [
+    "survey design UX",
+    "system usability scale interpretation",
+    "net promoter score criticism",
+    "customer effort score",
+    "response bias sampling survey",
+    "attitudinal vs behavioral research",
+    "questionário de pesquisa com usuários",
+    "escala de usabilidade SUS",
+    "pesquisa quantitativa UX"
+   ]
+  },
+  {
+   "ordem": 6,
+   "slug": "testes-de-usabilidade-e-avaliacao-de-interface",
+   "titulo": "Testes de usabilidade e avaliação de interface",
+   "escopo": "Métodos de avaliação de uma solução com ou sem usuários: teste de usabilidade moderado e não moderado, presencial e remoto, protocolo de pensar em voz alta, desenho de tarefas, medidas de eficácia, eficiência e satisfação, classificação de severidade de problemas, avaliação heurística, percurso cognitivo, e testes de arquitetura de informação como ordenação de cartões e teste de árvore.",
+   "perguntas_chave": [
+    "Como desenhar tarefas de teste que não entregam a resposta ao participante?",
+    "Quantos participantes revelam a maioria dos problemas e em que condições essa regra falha?",
+    "Quando uma avaliação por especialista substitui ou complementa o teste com usuários?",
+    "Como classificar a severidade de um problema de usabilidade e priorizar a correção?",
+    "Como validar a estrutura de navegação antes de construir a interface?"
+   ],
+   "nao_cobre": [
+    "Acessibilidade e sua verificação (assunto 19)",
+    "Estados de interface, formulários e componentes (assunto 19)",
+    "Testes exploratórios e de aceitação de software (assunto 11)",
+    "Padrões enganosos (assunto 21)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Rocket Surgery Made Easy (Steve Krug)",
+     "Don't Make Me Think (Steve Krug)",
+     "Handbook of Usability Testing (Jeffrey Rubin e Dana Chisnell)",
+     "Usability Engineering (Jakob Nielsen)",
+     "The Design of Everyday Things (Don Norman)",
+     "Measuring the User Experience (Tom Tullis e Bill Albert)"
+    ],
+    "artigos": [
+     "Jakob Nielsen — 10 Usability Heuristics for User Interface Design",
+     "Jakob Nielsen e Thomas Landauer — A Mathematical Model of the Finding of Usability Problems (INTERCHI 1993)",
+     "Jakob Nielsen — Why You Only Need to Test with 5 Users",
+     "Cathleen Wharton et al. — The Cognitive Walkthrough Method: A Practitioner's Guide (1994)"
+    ],
+    "blogs": [
+     "Nielsen Norman Group (nngroup.com/articles)",
+     "MeasuringU (measuringu.com/blog)"
+    ],
+    "sites": [
+     "nngroup.com",
+     "usability.gov",
+     "ISO 9241-11 (definição de usabilidade)"
+    ]
+   },
+   "termos_busca": [
+    "usability testing moderated unmoderated",
+    "think aloud protocol",
+    "heuristic evaluation",
+    "cognitive walkthrough",
+    "card sorting tree testing",
+    "usability severity rating",
+    "teste de usabilidade",
+    "avaliação heurística",
+    "percurso cognitivo"
+   ]
+  },
+  {
+   "ordem": 7,
+   "slug": "prototipacao-e-validacao-de-hipoteses",
+   "titulo": "Prototipação e validação de hipóteses antes de construir",
+   "escopo": "Técnicas baratas para testar valor, usabilidade e viabilidade antes do investimento em software de produção: protótipos de baixa e alta fidelidade, protótipo de viabilidade técnica, porta falsa, teste de fumaça com página de apresentação, concierge, mágico de Oz, pré-venda. Inclui formulação de hipótese falseável com critério de sucesso definido antes do teste, força da evidência de cada técnica e descarte do protótipo.",
+   "perguntas_chave": [
+    "Qual técnica de teste corresponde a cada tipo de risco de produto?",
+    "Como escrever uma hipótese com critério de sucesso definido antes de ver os dados?",
+    "Qual a força da evidência de cada técnica e quando escalar para uma mais forte?",
+    "Que nível de fidelidade de protótipo é suficiente para cada pergunta?",
+    "Como evitar que código de protótipo vire código de produção por inércia?"
+   ],
+   "nao_cobre": [
+    "Definição e escopo de MVP e arquitetura mínima viável (assunto 1)",
+    "Experimentos controlados em produção (tópicos de experimentação)",
+    "Mecanismo de feature flags (assunto 13)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Testing Business Ideas (David J. Bland e Alexander Osterwalder)",
+     "The Right It (Alberto Savoia)",
+     "Sprint (Jake Knapp, John Zeratsky e Braden Kowitz)",
+     "Lean UX (Jeff Gothelf e Josh Seiden)",
+     "The Lean Startup (Eric Ries)",
+     "Inspired (Marty Cagan)"
+    ],
+    "artigos": [
+     "Marty Cagan — Flavors of Prototypes",
+     "Alberto Savoia — Pretotype It"
+    ],
+    "blogs": [
+     "Silicon Valley Product Group (svpg.com)",
+     "Product Talk (producttalk.org)",
+     "Strategyzer blog"
+    ],
+    "sites": [
+     "gv.com/sprint",
+     "pretotyping.org"
+    ]
+   },
+   "termos_busca": [
+    "fake door test",
+    "wizard of oz prototype",
+    "concierge test",
+    "pretotyping",
+    "prototype fidelity",
+    "hypothesis driven development",
+    "design sprint",
+    "teste de porta falsa",
+    "validação de hipóteses de produto",
+    "prototipação baixa fidelidade"
+   ]
+  },
+  {
+   "ordem": 8,
+   "slug": "operacao-de-pesquisa-e-gestao-de-achados",
+   "titulo": "Operação de pesquisa e gestão de achados",
+   "escopo": "Infraestrutura e governança que tornam a pesquisa repetível: recrutamento e triagem de participantes, painel de usuários, incentivos, consentimento informado e tratamento de dados dos participantes, plano de pesquisa, repositório de achados rastreáveis até a evidência, comunicação de resultados, escolha do método conforme a pergunta e democratização da pesquisa entre não especialistas.",
+   "perguntas_chave": [
+    "Como recrutar participantes representativos sem enviesar a amostra?",
+    "Que consentimento e cuidados com dados pessoais uma sessão de pesquisa exige?",
+    "Como armazenar achados de forma que possam ser reencontrados e reutilizados?",
+    "Como escolher o método de pesquisa a partir da pergunta e do estágio do produto?",
+    "Como permitir que engenheiros e gerentes de produto façam pesquisa sem perder rigor?"
+   ],
+   "nao_cobre": [
+    "Retenção, anonimização e direitos do titular como política geral de dados (assunto 17)",
+    "Execução de cada método de pesquisa (tópicos próprios)",
+    "Ética profissional geral (assunto 21)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Just Enough Research (Erika Hall)",
+     "Observing the User Experience (Elizabeth Goodman, Mike Kuniavsky e Andrea Moed)",
+     "Research That Scales (Kate Towsey)"
+    ],
+    "artigos": [
+     "Christian Rohrer — When to Use Which User-Experience Research Methods (Nielsen Norman Group)",
+     "Tomer Sharon — Democratizing UX"
+    ],
+    "blogs": [
+     "Nielsen Norman Group (nngroup.com/articles)",
+     "ResearchOps Community"
+    ],
+    "sites": [
+     "researchops.community",
+     "nngroup.com"
+    ]
+   },
+   "termos_busca": [
+    "research operations ResearchOps",
+    "participant recruitment screener",
+    "research repository atomic research",
+    "informed consent user research",
+    "democratizing user research",
+    "which UX research method",
+    "operação de pesquisa com usuários",
+    "recrutamento de participantes pesquisa",
+    "repositório de achados de pesquisa"
+   ]
+  },
+  {
+   "ordem": 9,
+   "slug": "feedback-continuo-de-usuarios-em-producao",
+   "titulo": "Feedback contínuo de usuários em produção",
+   "escopo": "Canais de sinal qualitativo depois do lançamento: chamados de suporte como fonte de pesquisa, feedback dentro do produto, programas beta e de acesso antecipado, conselho de clientes, avaliações públicas, pedidos de funcionalidade. Inclui classificação e agregação do feedback, ligação entre feedback e decisões de backlog, fechamento do ciclo com quem reportou e o viés de quem reclama mais alto.",
+   "perguntas_chave": [
+    "Como transformar chamados de suporte em insumo sistemático de produto?",
+    "Como classificar e quantificar feedback sem tratá-lo como votação?",
+    "Como estruturar um programa beta que produza aprendizado e não só exposição?",
+    "Como compensar o viés de representatividade de quem dá feedback espontâneo?",
+    "Como informar ao usuário o que foi feito com o que ele reportou?"
+   ],
+   "nao_cobre": [
+    "Ferramentas de backoffice e suporte (assunto 23)",
+    "Liberação gradual e canário (assunto 13)",
+    "Observabilidade no cliente e relatos de erro (assuntos 19 e 12)",
+    "Gestão de defeitos (assunto 11)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Continuous Discovery Habits (Teresa Torres)",
+     "Inspired (Marty Cagan)",
+     "Obviously Awesome (April Dunford)"
+    ],
+    "artigos": [
+     "Intercom — Intercom on Product Management",
+     "Marty Cagan — Customer Discovery Programs"
+    ],
+    "blogs": [
+     "Intercom blog",
+     "Silicon Valley Product Group (svpg.com)",
+     "Nielsen Norman Group (nngroup.com/articles)"
+    ],
+    "sites": [
+     "svpg.com/articles"
+    ]
+   },
+   "termos_busca": [
+    "voice of customer program",
+    "closing the feedback loop product",
+    "beta program design",
+    "customer advisory board",
+    "support tickets as product insight",
+    "feature request management",
+    "feedback de usuários em produção",
+    "programa beta de produto",
+    "voz do cliente"
+   ]
+  },
+  {
+   "ordem": 10,
+   "slug": "metricas-de-produto-e-arvore-de-metricas",
+   "titulo": "Métricas de produto: modelos, hierarquia e definição",
+   "escopo": "Como escolher e definir o que medir: métrica norte e métricas de entrada, árvore de métricas que decompõe um resultado em alavancas, modelos de categorias de métricas (aquisição, ativação, retenção, receita, indicação; felicidade, engajamento, adoção, retenção, sucesso de tarefa), indicadores antecedentes e consequentes, métricas de vaidade, definição operacional precisa de cada métrica e efeitos perversos de metas numéricas.",
+   "perguntas_chave": [
+    "Como escolher uma métrica norte que reflita valor entregue e não só atividade?",
+    "Como decompor um resultado em métricas de entrada que um time consegue mover?",
+    "O que torna uma definição de métrica precisa o bastante para duas pessoas calcularem o mesmo número?",
+    "Como reconhecer uma métrica de vaidade?",
+    "Como uma métrica vira alvo e deixa de medir o que media?"
+   ],
+   "nao_cobre": [
+    "Instrumentação e esquema de eventos de analytics (assunto 23)",
+    "Indicadores de nível de serviço e métricas operacionais (assunto 12)",
+    "Métricas do fluxo de entrega de software (assunto 13)",
+    "Pipelines e qualidade de dados (assunto 30)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Lean Analytics (Alistair Croll e Benjamin Yoskovitz)",
+     "How to Measure Anything (Douglas Hubbard)",
+     "Trustworthy Online Controlled Experiments (Ron Kohavi, Diane Tang e Ya Xu)",
+     "Measure What Matters (John Doerr)"
+    ],
+    "artigos": [
+     "Kerry Rodden, Hilary Hutchinson e Xin Fu — Measuring the User Experience on a Large Scale: User-Centered Metrics for Web Applications (CHI 2010)",
+     "Dave McClure — Startup Metrics for Pirates",
+     "Amplitude — The North Star Playbook",
+     "Marilyn Strathern — 'Improving Ratings': Audit in the British University System (origem da formulação da lei de Goodhart)"
+    ],
+    "blogs": [
+     "Amplitude blog",
+     "Reforge blog",
+     "Lenny's Newsletter",
+     "John Cutler — The Beautiful Mess"
+    ],
+    "sites": [
+     "amplitude.com/north-star"
+    ]
+   },
+   "termos_busca": [
+    "north star metric",
+    "input metrics output metrics",
+    "metric tree KPI tree",
+    "HEART framework",
+    "AARRR pirate metrics",
+    "leading lagging indicators",
+    "vanity metrics",
+    "Goodhart's law",
+    "métrica norte",
+    "árvore de métricas",
+    "métricas de vaidade"
+   ]
+  },
+  {
+   "ordem": 11,
+   "slug": "analise-de-comportamento-de-uso",
+   "titulo": "Análise de comportamento de uso: funis, coortes e retenção",
+   "escopo": "Técnicas de leitura do comportamento agregado dos usuários: funil de conversão, análise de coortes, curvas de retenção e suas definições, ativação e momento de valor, segmentação, frequência e profundidade de uso, taxa de cancelamento, e armadilhas de interpretação como viés de sobrevivência, paradoxo de Simpson, sazonalidade e confusão entre correlação e causa.",
+   "perguntas_chave": [
+    "Como definir retenção para um produto com frequência de uso natural diferente de diária?",
+    "Como achar o comportamento inicial que prediz retenção sem confundir correlação com causa?",
+    "O que uma análise de coortes mostra que uma média agregada esconde?",
+    "Como montar um funil cujas etapas reflitam o caminho real do usuário?",
+    "Quais erros de interpretação aparecem com mais frequência em análises de produto?"
+   ],
+   "nao_cobre": [
+    "Projeto e taxonomia de eventos de analytics (assunto 23)",
+    "Armazém de dados, pipelines e qualidade de dados (assunto 30)",
+    "Inferência causal por experimento (tópicos de experimentação)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Lean Analytics (Alistair Croll e Benjamin Yoskovitz)",
+     "Hacking Growth (Sean Ellis e Morgan Brown)",
+     "Thinking, Fast and Slow (Daniel Kahneman)"
+    ],
+    "artigos": [
+     "Amplitude — Mastering Retention (playbook)",
+     "Brian Balfour — série sobre retenção e ativação (Reforge)"
+    ],
+    "blogs": [
+     "Amplitude blog",
+     "Reforge blog",
+     "Andrew Chen (andrewchen.com)",
+     "Lenny's Newsletter"
+    ],
+    "sites": [
+     "amplitude.com/blog"
+    ]
+   },
+   "termos_busca": [
+    "cohort analysis retention curve",
+    "funnel analysis conversion",
+    "activation metric aha moment",
+    "churn analysis",
+    "Simpson's paradox product analytics",
+    "survivorship bias analytics",
+    "análise de coortes",
+    "curva de retenção",
+    "funil de conversão"
+   ]
+  },
+  {
+   "ordem": 12,
+   "slug": "metricas-de-produto-e-decisoes-tecnicas",
+   "titulo": "Métricas de produto ligadas a decisões técnicas",
+   "escopo": "Como traduzir atributos técnicos em impacto de produto e vice-versa: relação entre latência e conversão, entre confiabilidade e retenção, entre qualidade percebida e uso; métricas de experiência do usuário derivadas de sinais técnicos; métricas de proteção que impedem ganho de produto à custa de degradação técnica; como justificar investimento técnico com evidência de produto; e como metas de produto informam requisitos não funcionais e orçamentos de desempenho.",
+   "perguntas_chave": [
+    "Como estimar o efeito de uma mudança de desempenho ou confiabilidade sobre uma métrica de negócio?",
+    "Quais métricas de proteção técnicas devem acompanhar toda mudança de produto?",
+    "Como argumentar por trabalho técnico usando evidência de impacto no usuário?",
+    "Como uma meta de produto se converte em alvo mensurável de qualidade técnica?",
+    "Quando a correlação entre métrica técnica e métrica de produto engana?"
+   ],
+   "nao_cobre": [
+    "Definição e cálculo de SLI, SLO e error budget (assunto 12)",
+    "Técnicas de otimização de performance (assuntos 5 e 19)",
+    "Cenários de atributos de qualidade (assunto 1)",
+    "Custo como requisito (assunto 20)",
+    "Gestão de débito técnico (assunto 18)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Trustworthy Online Controlled Experiments (Ron Kohavi, Diane Tang e Ya Xu)",
+     "Accelerate (Nicole Forsgren, Jez Humble e Gene Kim)",
+     "Site Reliability Engineering (Betsy Beyer et al.)"
+    ],
+    "artigos": [
+     "Ron Kohavi et al. — Online Controlled Experiments at Large Scale (KDD 2013)",
+     "Jake Brutlag — Speed Matters for Google Web Search (2009)",
+     "Eric Schurman e Jake Brutlag — Performance Related Changes and their User Impact (Velocity 2009)",
+     "Ioannis Arapakis, Xiao Bai e B. Barla Cambazoglu — Impact of Response Latency on User Behavior in Web Search (SIGIR 2014)"
+    ],
+    "blogs": [
+     "web.dev (estudos de caso de desempenho e negócio)",
+     "Microsoft Experimentation Platform blog",
+     "Netflix Technology Blog"
+    ],
+    "sites": [
+     "wpostats.com",
+     "web.dev/case-studies"
+    ]
+   },
+   "termos_busca": [
+    "latency impact on conversion",
+    "performance business impact case study",
+    "guardrail metrics",
+    "reliability and user retention",
+    "performance budget business metric",
+    "slowdown experiment",
+    "impacto da latência na conversão",
+    "métricas de proteção",
+    "métricas de produto e requisitos não funcionais"
+   ]
+  },
+  {
+   "ordem": 13,
+   "slug": "metas-e-alinhamento-por-resultados",
+   "titulo": "Metas e alinhamento por resultados",
+   "escopo": "Mecanismos para direcionar times por resultado em vez de lista de entregas: objetivos e resultados-chave, redação de resultados mensuráveis, cadência de definição e revisão, cascata versus alinhamento, relação entre metas e autonomia do time, e modos de falha como metas que são tarefas disfarçadas, excesso de metas e vínculo com avaliação individual.",
+   "perguntas_chave": [
+    "Como redigir um resultado-chave que mede mudança de comportamento e não entrega?",
+    "Como alinhar metas entre níveis sem cascatear tarefas?",
+    "Com que cadência metas devem ser definidas, acompanhadas e revistas?",
+    "Como trabalho técnico e de plataforma entra em metas orientadas a resultado?",
+    "Quais sinais mostram que o sistema de metas virou teatro?"
+   ],
+   "nao_cobre": [
+    "Roadmap incremental e priorização de escopo (assunto 1)",
+    "Escolha e definição de métricas (tópico de métricas de produto)",
+    "Liderança técnica e estrutura de times (assunto 21)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Measure What Matters (John Doerr)",
+     "Radical Focus (Christina Wodtke)",
+     "High Output Management (Andrew Grove)",
+     "Outcomes Over Output (Josh Seiden)",
+     "Empowered (Marty Cagan e Chris Jones)"
+    ],
+    "artigos": [
+     "Marty Cagan — Team Objectives (série)",
+     "Google re:Work — Guide: Set goals with OKRs"
+    ],
+    "blogs": [
+     "Silicon Valley Product Group (svpg.com)",
+     "John Cutler — The Beautiful Mess",
+     "Christina Wodtke (cwodtke.com)"
+    ],
+    "sites": [
+     "rework.withgoogle.com",
+     "whatmatters.com"
+    ]
+   },
+   "termos_busca": [
+    "OKR objectives and key results",
+    "outcome based goals",
+    "OKR anti-patterns",
+    "team objectives empowered teams",
+    "outcomes over output",
+    "objetivos e resultados-chave",
+    "metas por resultado",
+    "antipadrões de OKR"
+   ]
+  },
+  {
+   "ordem": 14,
+   "slug": "fundamentos-de-experimentacao-e-testes-a-b",
+   "titulo": "Fundamentos de experimentação e desenho de testes A/B",
+   "escopo": "Base conceitual e desenho de um experimento controlado em produto: por que randomizar, hipótese e critério de decisão definidos antes da execução, grupo de controle e tratamento, unidade de randomização e unidade de análise, critério geral de avaliação, métricas de sucesso, de proteção e de diagnóstico, tamanho mínimo de efeito detectável, tamanho de amostra, poder e duração, teste A/A e variantes múltiplas.",
+   "perguntas_chave": [
+    "Por que só a randomização permite afirmar causa?",
+    "Como escolher a unidade de randomização e o que acontece quando ela difere da unidade de análise?",
+    "Como calcular tamanho de amostra e duração a partir do efeito mínimo de interesse?",
+    "Como definir o critério geral de avaliação e as métricas de proteção de um experimento?",
+    "Para que serve um teste A/A?",
+    "Quando um teste A/B não é a ferramenta adequada?"
+   ],
+   "nao_cobre": [
+    "Mecanismo de feature flags (assunto 13)",
+    "Testes em produção como verificação de software (assunto 11)",
+    "Implantação canário e verificação pós-implantação (assunto 13)",
+    "Análise estatística em detalhe (tópico seguinte)"
+   ],
+   "cobre_obrigatorios": [
+    "experimentação e testes A/B"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing (Ron Kohavi, Diane Tang e Ya Xu)",
+     "Statistical Methods in Online A/B Testing (Georgi Georgiev)",
+     "Field Experiments: Design, Analysis, and Interpretation (Alan Gerber e Donald Green)",
+     "Experimentation Works (Stefan Thomke)"
+    ],
+    "artigos": [
+     "Ron Kohavi, Roger Longbotham, Dan Sommerfield e Randal Henne — Controlled Experiments on the Web: Survey and Practical Guide (Data Mining and Knowledge Discovery, 2009)",
+     "Ron Kohavi et al. — Online Controlled Experiments at Large Scale (KDD 2013)",
+     "Ron Kohavi e Stefan Thomke — The Surprising Power of Online Experiments (Harvard Business Review, 2017)",
+     "Diane Tang et al. — Overlapping Experiment Infrastructure: More, Better, Faster Experimentation (KDD 2010)"
+    ],
+    "blogs": [
+     "Microsoft Experimentation Platform blog",
+     "Netflix Technology Blog (série sobre experimentação)",
+     "Evan Miller (evanmiller.org)",
+     "Spotify Engineering"
+    ],
+    "sites": [
+     "exp-platform.com",
+     "experimentguide.com",
+     "evanmiller.org/ab-testing"
+    ]
+   },
+   "termos_busca": [
+    "online controlled experiments",
+    "A/B test design",
+    "randomization unit",
+    "overall evaluation criterion OEC",
+    "minimum detectable effect sample size",
+    "statistical power A/B test",
+    "A/A test",
+    "teste A/B",
+    "experimento controlado online",
+    "tamanho de amostra teste A/B"
+   ]
+  },
+  {
+   "ordem": 15,
+   "slug": "analise-estatistica-de-experimentos",
+   "titulo": "Análise estatística de experimentos",
+   "escopo": "Interpretação correta dos resultados de um experimento: teste de hipótese, valor-p e intervalo de confiança, erros do tipo I e II, significância estatística versus relevância prática, espiada nos resultados e testes sequenciais, comparações múltiplas e correção, métricas de razão e método delta, redução de variância com covariáveis pré-experimento, tratamento de valores extremos, abordagem bayesiana versus frequentista e análise por segmento sem garimpo de dados.",
+   "perguntas_chave": [
+    "O que um valor-p afirma e o que ele não afirma?",
+    "Por que olhar o resultado antes do fim infla falsos positivos e como testar sequencialmente de forma válida?",
+    "Como controlar erro quando há muitas métricas, variantes ou segmentos?",
+    "Como reduzir a variância para detectar efeitos menores com a mesma amostra?",
+    "Como analisar uma métrica de razão quando a unidade de análise difere da de randomização?",
+    "Quando a abordagem bayesiana muda a decisão na prática?"
+   ],
+   "nao_cobre": [
+    "Desenho do experimento e tamanho de amostra (tópico anterior)",
+    "Infraestrutura de atribuição (tópico seguinte)",
+    "Avaliação de modelos de IA (assunto 24)"
+   ],
+   "cobre_obrigatorios": [
+    "experimentação e testes A/B"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Trustworthy Online Controlled Experiments (Ron Kohavi, Diane Tang e Ya Xu)",
+     "Statistical Methods in Online A/B Testing (Georgi Georgiev)",
+     "Statistical Rethinking (Richard McElreath)",
+     "Causal Inference: The Mixtape (Scott Cunningham)"
+    ],
+    "artigos": [
+     "Alex Deng, Ya Xu, Ron Kohavi e Toby Walker — Improving the Sensitivity of Online Controlled Experiments by Utilizing Pre-Experiment Data (WSDM 2013)",
+     "Ramesh Johari, Pete Koomen, Leonid Pekelis e David Walsh — Peeking at A/B Tests: Why It Matters, and What to Do About It (KDD 2017)",
+     "Alex Deng, Ulf Knoblich e Jiannan Lu — Applying the Delta Method in Metric Analytics: A Practical Guide with Novel Ideas (KDD 2018)",
+     "Ronald Wasserstein e Nicole Lazar — The ASA Statement on p-Values: Context, Process, and Purpose (2016)",
+     "Evan Miller — How Not To Run an A/B Test"
+    ],
+    "blogs": [
+     "Evan Miller (evanmiller.org)",
+     "Microsoft Experimentation Platform blog",
+     "Netflix Technology Blog",
+     "Booking.com Data Science blog"
+    ],
+    "sites": [
+     "evanmiller.org/ab-testing",
+     "exp-platform.com"
+    ]
+   },
+   "termos_busca": [
+    "peeking problem A/B testing",
+    "sequential testing always valid p-values",
+    "CUPED variance reduction",
+    "multiple comparisons correction experiments",
+    "delta method ratio metrics",
+    "bayesian vs frequentist A/B testing",
+    "espiada em teste A/B",
+    "significância estatística versus relevância prática",
+    "redução de variância em experimentos"
+   ]
+  },
+  {
+   "ordem": 16,
+   "slug": "infraestrutura-de-experimentacao",
+   "titulo": "Infraestrutura de experimentação: atribuição, exposição e análise",
+   "escopo": "Arquitetura de um sistema de experimentos: atribuição determinística e estável de unidades a variantes, registro de exposição no ponto certo, identidade entre sessões e dispositivos, experimentos simultâneos por camadas e exclusão mútua, interação entre experimentos, grupos de retenção de longo prazo, rampa gradual, desligamento automático por métrica de proteção, cálculo de métricas, verificação de desbalanceamento de proporção amostral e limpeza das variantes perdedoras do código.",
+   "perguntas_chave": [
+    "Como garantir que a mesma unidade sempre receba a mesma variante sem estado central?",
+    "Em que ponto registrar a exposição para não diluir nem enviesar o efeito?",
+    "Como rodar muitos experimentos ao mesmo tempo sem contaminação entre eles?",
+    "O que é desbalanceamento de proporção amostral, quais as causas técnicas e por que invalida o resultado?",
+    "Como a atribuição no servidor, na borda e no cliente muda consistência e desempenho?",
+    "Como remover do código as variantes de experimentos encerrados?"
+   ],
+   "nao_cobre": [
+    "Mecanismo, ciclo de vida e operação de feature flags (assunto 13)",
+    "Esquema e coleta de eventos de analytics (assunto 23)",
+    "Pipelines de dados e processamento de streams (assunto 30)",
+    "Estratégias de implantação (assunto 13)"
+   ],
+   "cobre_obrigatorios": [
+    "experimentação e testes A/B"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Trustworthy Online Controlled Experiments (Ron Kohavi, Diane Tang e Ya Xu)"
+    ],
+    "artigos": [
+     "Diane Tang, Ashish Agarwal, Deirdre O'Brien e Mike Meyer — Overlapping Experiment Infrastructure: More, Better, Faster Experimentation (KDD 2010)",
+     "Eytan Bakshy, Dean Eckles e Michael Bernstein — Designing and Deploying Online Field Experiments (WWW 2014)",
+     "Aleksander Fabijan et al. — Diagnosing Sample Ratio Mismatch in Online Controlled Experiments: A Taxonomy and Rules of Thumb for Practitioners (KDD 2019)",
+     "Ya Xu et al. — From Infrastructure to Culture: A/B Testing Challenges in Large Scale Social Networks (KDD 2015)",
+     "Somit Gupta et al. — The Anatomy of a Large-Scale Experimentation Platform (ICSA 2018)"
+    ],
+    "blogs": [
+     "Microsoft Experimentation Platform blog",
+     "Netflix Technology Blog",
+     "Spotify Engineering",
+     "Uber Engineering blog",
+     "LinkedIn Engineering blog",
+     "Airbnb Tech Blog"
+    ],
+    "sites": [
+     "exp-platform.com",
+     "Martin Fowler — Feature Toggles (martinfowler.com)"
+    ]
+   },
+   "termos_busca": [
+    "experimentation platform architecture",
+    "deterministic bucketing hash assignment",
+    "exposure logging triggering",
+    "sample ratio mismatch",
+    "overlapping experiments layers",
+    "holdout group long-term",
+    "plataforma de experimentação",
+    "atribuição determinística de variantes",
+    "desbalanceamento de proporção amostral"
+   ]
+  },
+  {
+   "ordem": 17,
+   "slug": "validade-e-armadilhas-de-experimentos",
+   "titulo": "Validade e armadilhas de experimentos",
+   "escopo": "Ameaças que tornam o resultado de um experimento enganoso mesmo com estatística correta: efeito de novidade e de primazia, interferência entre unidades e efeitos de rede, vazamento entre variantes, canibalização, efeitos de longo prazo diferentes dos de curto prazo, sazonalidade e ciclos semanais, viés de seleção por filtro pós-atribuição, regressão à média, maldição do vencedor, resultados bons demais e a validade externa do que foi medido.",
+   "perguntas_chave": [
+    "Como distinguir efeito real de efeito de novidade?",
+    "O que fazer quando o tratamento de um usuário afeta o resultado de outro?",
+    "Por que filtrar usuários depois da atribuição enviesa a comparação?",
+    "Por que o efeito medido no experimento tende a encolher depois do lançamento?",
+    "Que verificações de confiabilidade devem rodar antes de acreditar em qualquer resultado?",
+    "Como estimar efeitos de longo prazo com experimentos curtos?"
+   ],
+   "nao_cobre": [
+    "Erros de cálculo estatístico (tópico de análise estatística)",
+    "Causas de infraestrutura do desbalanceamento amostral (tópico de infraestrutura)",
+    "Desenhos alternativos para contornar interferência (tópico seguinte)"
+   ],
+   "cobre_obrigatorios": [
+    "experimentação e testes A/B"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Trustworthy Online Controlled Experiments (Ron Kohavi, Diane Tang e Ya Xu)",
+     "Field Experiments: Design, Analysis, and Interpretation (Alan Gerber e Donald Green)"
+    ],
+    "artigos": [
+     "Ron Kohavi et al. — Trustworthy Online Controlled Experiments: Five Puzzling Outcomes Explained (KDD 2012)",
+     "Ron Kohavi et al. — Seven Rules of Thumb for Web Site Experimenters (KDD 2014)",
+     "Thomas Crook et al. — Seven Pitfalls to Avoid when Running Controlled Experiments on the Web (KDD 2009)",
+     "Pavel Dmitriev et al. — A Dirty Dozen: Twelve Common Metric Interpretation Pitfalls in Online Controlled Experiments (KDD 2017)",
+     "Henning Hohnhold, Deirdre O'Brien e Diane Tang — Focusing on the Long-term: It's Good for Users and Business (KDD 2015)",
+     "Ron Kohavi, Alex Deng e Lukas Vermeer — A/B Testing Intuition Busters (KDD 2022)"
+    ],
+    "blogs": [
+     "Microsoft Experimentation Platform blog",
+     "Booking.com Data Science blog",
+     "LinkedIn Engineering blog"
+    ],
+    "sites": [
+     "exp-platform.com",
+     "experimentguide.com"
+    ]
+   },
+   "termos_busca": [
+    "novelty effect primacy effect A/B test",
+    "network effects interference experiments SUTVA",
+    "A/B testing pitfalls",
+    "winner's curse experiments",
+    "Twyman's law",
+    "long-term effects experiments",
+    "efeito de novidade em teste A/B",
+    "interferência entre unidades em experimentos",
+    "armadilhas de testes A/B"
+   ]
+  },
+  {
+   "ordem": 18,
+   "slug": "alternativas-ao-teste-a-b-classico",
+   "titulo": "Alternativas ao teste A/B clássico",
+   "escopo": "Desenhos para quando a randomização por usuário é impossível, insuficiente ou cara: randomização por grupo ou por região, alternância no tempo, intercalação para ordenação e busca, algoritmos de bandido de múltiplos braços e bandidos contextuais, e quase-experimentos como diferença em diferenças, controle sintético, descontinuidade de regressão e séries temporais interrompidas. Inclui o que cada desenho assume e que força de evidência oferece.",
+   "perguntas_chave": [
+    "Que desenho usar em mercados de dois lados ou com efeito de rede?",
+    "Quando um bandido de múltiplos braços é preferível a um teste de alocação fixa e o que se perde?",
+    "Como avaliar uma mudança que foi lançada para todos sem grupo de controle?",
+    "Que premissas sustentam cada método quase-experimental e como checá-las?",
+    "Como comparar algoritmos de ordenação com pouco tráfego?"
+   ],
+   "nao_cobre": [
+    "Estatística básica de experimentos (tópico de análise estatística)",
+    "Avaliação de modelos e sistemas de IA (assunto 24)",
+    "Sistemas de recomendação como componente (assuntos 23 e 24)"
+   ],
+   "cobre_obrigatorios": [
+    "experimentação e testes A/B"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Causal Inference: The Mixtape (Scott Cunningham)",
+     "Mostly Harmless Econometrics (Joshua Angrist e Jörn-Steffen Pischke)",
+     "Causal Inference for the Brave and True (Matheus Facure)",
+     "Bandit Algorithms (Tor Lattimore e Csaba Szepesvári)",
+     "Trustworthy Online Controlled Experiments (Ron Kohavi, Diane Tang e Ya Xu)"
+    ],
+    "artigos": [
+     "Olivier Chapelle, Thorsten Joachims, Filip Radlinski e Yisong Yue — Large-Scale Validation and Analysis of Interleaved Search Evaluation (ACM TOIS, 2012)",
+     "Lihong Li, Wei Chu, John Langford e Robert Schapire — A Contextual-Bandit Approach to Personalized News Article Recommendation (WWW 2010)",
+     "Kay Brodersen et al. — Inferring Causal Impact Using Bayesian Structural Time-Series Models (Annals of Applied Statistics, 2015)",
+     "Alberto Abadie, Alexis Diamond e Jens Hainmueller — Synthetic Control Methods for Comparative Case Studies (JASA, 2010)",
+     "Iavor Bojinov, David Simchi-Levi e Jinglong Zhao — Design and Analysis of Switchback Experiments (Management Science, 2023)"
+    ],
+    "blogs": [
+     "Netflix Technology Blog",
+     "DoorDash Engineering blog",
+     "Uber Engineering blog",
+     "Lyft Engineering blog"
+    ],
+    "sites": [
+     "mixtape.scunning.com",
+     "matheusfacure.github.io/python-causality-handbook"
+    ]
+   },
+   "termos_busca": [
+    "switchback experiment",
+    "cluster randomized experiment marketplace",
+    "interleaving search evaluation",
+    "multi-armed bandit vs A/B test",
+    "difference in differences product",
+    "synthetic control causal impact",
+    "quasi-experiment",
+    "bandido de múltiplos braços",
+    "quase-experimento",
+    "diferença em diferenças"
+   ]
+  },
+  {
+   "ordem": 19,
+   "slug": "programa-de-experimentacao-governanca-e-etica",
+   "titulo": "Programa de experimentação: governança, cultura e ética",
+   "escopo": "Como a organização sustenta a experimentação: modelo de maturidade, revisão de desenho antes da execução, pré-registro de hipótese e critério de decisão, repositório de experimentos e de aprendizados, taxa esperada de ideias que não funcionam, decisão quando o resultado é inconclusivo, e limites éticos de experimentar com pessoas, incluindo consentimento, risco ao participante, preço e tratamento desigual.",
+   "perguntas_chave": [
+    "Que revisão um experimento deve receber antes de ir a produção?",
+    "Como registrar e reaproveitar o aprendizado de experimentos passados, inclusive os que falharam?",
+    "O que decidir quando o experimento é inconclusivo?",
+    "Quais experimentos exigem revisão ética e que critérios aplicar?",
+    "Como evitar que a opinião de quem tem mais autoridade se sobreponha ao resultado?",
+    "Como a maturidade de experimentação evolui e o que destrava cada estágio?"
+   ],
+   "nao_cobre": [
+    "Ética profissional geral, viés e padrões enganosos (assunto 21)",
+    "Privacidade e proteção de dados pessoais (assuntos 10 e 17)",
+    "Governança de mudanças em produção (assunto 13)"
+   ],
+   "cobre_obrigatorios": [
+    "experimentação e testes A/B"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Experimentation Works (Stefan Thomke)",
+     "Trustworthy Online Controlled Experiments (Ron Kohavi, Diane Tang e Ya Xu)"
+    ],
+    "artigos": [
+     "Aleksander Fabijan, Pavel Dmitriev, Helena Holmström Olsson e Jan Bosch — The Evolution of Continuous Experimentation in Software Product Development (ICSE 2017)",
+     "Ron Kohavi e Stefan Thomke — The Surprising Power of Online Experiments (Harvard Business Review, 2017)",
+     "Adam Kramer, Jamie Guillory e Jeffrey Hancock — Experimental Evidence of Massive-Scale Emotional Contagion Through Social Networks (PNAS, 2014) e a nota editorial de preocupação associada",
+     "Michelle Meyer et al. — Objecting to Experiments that Compare Two Unobjectionable Policies or Treatments (PNAS, 2019)",
+     "Stefan Thomke e Daniel Beyersdorfer — Booking.com (estudo de caso da Harvard Business School)"
+    ],
+    "blogs": [
+     "Microsoft Experimentation Platform blog",
+     "Booking.com Data Science blog",
+     "Spotify Engineering"
+    ],
+    "sites": [
+     "exp-platform.com",
+     "The Belmont Report (hhs.gov)"
+    ]
+   },
+   "termos_busca": [
+    "experimentation maturity model",
+    "experimentation culture HiPPO",
+    "experiment review board",
+    "ethics of online experiments",
+    "pre-registration A/B test",
+    "experiment knowledge repository",
+    "cultura de experimentação",
+    "ética em experimentos online",
+    "governança de experimentos"
+   ]
+  },
+  {
+   "ordem": 20,
+   "slug": "fundamentos-de-agilidade-e-pensamento-lean",
+   "titulo": "Fundamentos de agilidade e pensamento lean",
+   "escopo": "Princípios que sustentam o processo: controle empírico de processo, desenvolvimento iterativo e incremental, ciclos curtos de feedback, valores e princípios ágeis, pensamento lean aplicado a software (valor, fluxo, puxar, desperdícios), economia do desenvolvimento de produto, e a distinção entre adotar práticas e obter agilidade. Inclui mapa comparativo dos métodos mais usados e o que cada um prescreve.",
+   "perguntas_chave": [
+    "Por que processo empírico funciona melhor que plano detalhado em trabalho com incerteza?",
+    "Qual a diferença entre iterativo e incremental e por que os dois importam?",
+    "Quais desperdícios o pensamento lean identifica no desenvolvimento de software?",
+    "O que cada método ágil prescreve e o que deixa em aberto?",
+    "Como reconhecer adoção ritual de práticas sem os princípios?"
+   ],
+   "nao_cobre": [
+    "Estimativa, roadmap e priorização (assunto 1)",
+    "Práticas técnicas como integração contínua e TDD (assuntos 13 e 11)",
+    "Estrutura de times (assunto 21)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Lean Software Development: An Agile Toolkit (Mary e Tom Poppendieck)",
+     "The Principles of Product Development Flow (Donald Reinertsen)",
+     "Extreme Programming Explained (Kent Beck)",
+     "Agile Software Development: The Cooperative Game (Alistair Cockburn)",
+     "The Toyota Way (Jeffrey Liker)",
+     "Accelerate (Nicole Forsgren, Jez Humble e Gene Kim)"
+    ],
+    "artigos": [
+     "Manifesto for Agile Software Development (2001)",
+     "Ken Schwaber e Jeff Sutherland — The Scrum Guide",
+     "Hirotaka Takeuchi e Ikujiro Nonaka — The New New Product Development Game (Harvard Business Review, 1986)",
+     "Martin Fowler — The State of Agile Software in 2018",
+     "Dave Thomas — Agile is Dead (Long Live Agility)"
+    ],
+    "blogs": [
+     "Martin Fowler (martinfowler.com)",
+     "Ron Jeffries (ronjeffries.com)",
+     "Mountain Goat Software blog"
+    ],
+    "sites": [
+     "agilemanifesto.org",
+     "scrumguides.org",
+     "martinfowler.com/agile.html"
+    ]
+   },
+   "termos_busca": [
+    "agile principles empirical process control",
+    "iterative vs incremental development",
+    "lean software development wastes",
+    "agile industrial complex",
+    "scrum vs kanban vs XP comparison",
+    "princípios ágeis",
+    "pensamento lean em software",
+    "desenvolvimento iterativo e incremental"
+   ]
+  },
+  {
+   "ordem": 21,
+   "slug": "gestao-de-fluxo-e-limite-de-trabalho-em-progresso",
+   "titulo": "Gestão de fluxo e limite de trabalho em progresso",
+   "escopo": "Como fazer o trabalho fluir: visualização do fluxo de trabalho, sistema puxado, limite de trabalho em progresso, teoria das filas aplicada a desenvolvimento, relação entre trabalho em progresso, vazão e tempo de ciclo, tamanho de lote, custo da troca de contexto, gargalos e teoria das restrições, classes de serviço, bloqueios e dependências, e eficiência de fluxo versus eficiência de recursos.",
+   "perguntas_chave": [
+    "Por que limitar o trabalho em progresso reduz o tempo de entrega?",
+    "Como definir e ajustar limites de trabalho em progresso na prática?",
+    "Por que alta utilização de pessoas aumenta filas e atrasos?",
+    "Como identificar e tratar o gargalo de um fluxo de trabalho?",
+    "Como lidar com urgências e tipos diferentes de trabalho sem destruir a previsibilidade?",
+    "Por que lotes menores reduzem risco e tempo de ciclo?"
+   ],
+   "nao_cobre": [
+    "Custo do atraso como técnica de priorização (assunto 1)",
+    "Fluxo do pipeline de implantação (assunto 13)",
+    "Coordenação e dependências entre times (assunto 21)",
+    "Filas de mensagens (assunto 8)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Kanban: Successful Evolutionary Change for Your Technology Business (David J. Anderson)",
+     "The Principles of Product Development Flow (Donald Reinertsen)",
+     "Making Work Visible (Dominica DeGrandis)",
+     "The Goal (Eliyahu Goldratt)",
+     "This Is Lean (Niklas Modig e Pär Åhlström)",
+     "Essential Kanban Condensed (David J. Anderson e Andy Carmichael)",
+     "Actionable Agile Metrics for Predictability (Daniel Vacanti)"
+    ],
+    "artigos": [
+     "Daniel Vacanti e John Coleman — The Kanban Guide",
+     "Henrik Kniberg e Mattias Skarin — Kanban and Scrum: Making the Most of Both"
+    ],
+    "blogs": [
+     "Martin Fowler (martinfowler.com)",
+     "Kanban University blog",
+     "ProKanban.org"
+    ],
+    "sites": [
+     "kanbanguides.org",
+     "prokanban.org"
+    ]
+   },
+   "termos_busca": [
+    "work in progress limits",
+    "Little's law software development",
+    "queueing theory product development",
+    "batch size reduction",
+    "theory of constraints software",
+    "flow efficiency vs resource efficiency",
+    "classes of service kanban",
+    "limite de trabalho em progresso",
+    "gestão de fluxo kanban",
+    "teoria das filas desenvolvimento de software"
+   ]
+  },
+  {
+   "ordem": 22,
+   "slug": "metricas-de-fluxo-de-trabalho",
+   "titulo": "Métricas de fluxo de trabalho",
+   "escopo": "Medição do fluxo de itens de trabalho no time: tempo de ciclo, tempo de entrega, vazão, trabalho em progresso e idade do item, diagrama de fluxo cumulativo, gráfico de dispersão de tempo de ciclo e percentis, expectativa de nível de serviço, leitura de estabilidade do sistema, e mau uso de métricas como velocidade usada como meta ou comparação entre times.",
+   "perguntas_chave": [
+    "Quais são as métricas básicas de fluxo e como se relacionam?",
+    "Como ler um diagrama de fluxo cumulativo e o que cada deformação indica?",
+    "Por que percentis descrevem tempo de ciclo melhor que médias?",
+    "Como usar a idade dos itens em andamento para agir antes do atraso?",
+    "O que acontece quando uma métrica de fluxo vira meta individual ou de time?"
+   ],
+   "nao_cobre": [
+    "Técnicas de estimativa e previsão por vazão (assunto 1)",
+    "Métricas do fluxo de entrega de software, como frequência de implantação e tempo de recuperação (assunto 13)",
+    "Medição da experiência do desenvolvedor (assunto 21)",
+    "Métricas operacionais (assunto 12)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Actionable Agile Metrics for Predictability (Daniel Vacanti)",
+     "When Will It Be Done? (Daniel Vacanti)",
+     "Kanban: Successful Evolutionary Change for Your Technology Business (David J. Anderson)",
+     "Understanding Variation (Donald Wheeler)",
+     "Accelerate (Nicole Forsgren, Jez Humble e Gene Kim)"
+    ],
+    "artigos": [
+     "Daniel Vacanti e John Coleman — The Kanban Guide (medidas de fluxo)",
+     "Martin Fowler — CannotMeasureProductivity",
+     "Troy Magennis — artigos sobre métricas de fluxo (Focused Objective)"
+    ],
+    "blogs": [
+     "ProKanban.org",
+     "Martin Fowler (martinfowler.com)",
+     "Focused Objective (focusedobjective.com)"
+    ],
+    "sites": [
+     "kanbanguides.org",
+     "actionableagile.com"
+    ]
+   },
+   "termos_busca": [
+    "flow metrics cycle time throughput work item age",
+    "cumulative flow diagram interpretation",
+    "cycle time scatterplot percentiles",
+    "service level expectation kanban",
+    "velocity anti-pattern",
+    "métricas de fluxo",
+    "tempo de ciclo e vazão",
+    "diagrama de fluxo cumulativo"
+   ]
+  },
+  {
+   "ordem": 23,
+   "slug": "cadencias-e-ritos-do-time",
+   "titulo": "Cadências e ritos do time",
+   "escopo": "Ritmo de trabalho do time: iteração de duração fixa versus fluxo contínuo, planejamento, sincronização diária, revisão com interessados, cadência de reposição e de entrega, desacoplamento entre cadência de planejamento e cadência de implantação, meta da iteração, custo de reuniões e critérios para criar, encurtar ou eliminar um rito.",
+   "perguntas_chave": [
+    "Quando iterações de duração fixa ajudam e quando atrapalham?",
+    "Qual o propósito de cada rito e como saber se ele está cumprindo esse propósito?",
+    "Como desacoplar a cadência de planejamento da cadência de implantação?",
+    "Como conduzir a sincronização diária com foco no fluxo de trabalho e não em relato de status?",
+    "Como ajustar cadências para times distribuídos em fusos diferentes?"
+   ],
+   "nao_cobre": [
+    "Retrospectivas (tópico de melhoria contínua)",
+    "Refinamento de backlog (tópico próprio)",
+    "Comunicação assíncrona e trabalho distribuído em geral (assunto 21)",
+    "Gestão de releases (assunto 13)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Essential Scrum (Kenneth Rubin)",
+     "Scrum and XP from the Trenches (Henrik Kniberg)",
+     "Extreme Programming Explained (Kent Beck)",
+     "Kanban: Successful Evolutionary Change for Your Technology Business (David J. Anderson)",
+     "Shape Up (Ryan Singer)"
+    ],
+    "artigos": [
+     "Ken Schwaber e Jeff Sutherland — The Scrum Guide",
+     "Jason Yip — It's Not Just Standing Up: Patterns for Daily Standup Meetings (martinfowler.com)",
+     "Henrik Kniberg e Mattias Skarin — Kanban and Scrum: Making the Most of Both"
+    ],
+    "blogs": [
+     "Martin Fowler (martinfowler.com)",
+     "Mountain Goat Software blog",
+     "Scrum.org blog"
+    ],
+    "sites": [
+     "scrumguides.org",
+     "basecamp.com/shapeup"
+    ]
+   },
+   "termos_busca": [
+    "sprint vs continuous flow",
+    "daily standup patterns",
+    "sprint review stakeholders",
+    "kanban cadences",
+    "decouple release from sprint",
+    "timeboxed iteration",
+    "cadência de iteração",
+    "ritos ágeis",
+    "reunião diária padrões"
+   ]
+  },
+  {
+   "ordem": 24,
+   "slug": "gestao-e-refinamento-de-backlog",
+   "titulo": "Gestão e refinamento de backlog",
+   "escopo": "Como manter a fila de trabalho saudável: backlog como lista ordenada e finita, refinamento progressivo com detalhe proporcional à proximidade, entendimento compartilhado entre produto, design e engenharia, alocação de capacidade entre funcionalidade, defeito, débito técnico e trabalho operacional, tratamento de itens antigos e descarte, trabalho não planejado e a ligação entre itens de backlog e hipóteses de descoberta.",
+   "perguntas_chave": [
+    "Quanto detalhe um item precisa ter a cada distância da execução?",
+    "Como reservar capacidade para trabalho técnico e operacional sem negociação caso a caso?",
+    "Como conduzir refinamento que gere entendimento compartilhado e não só documentação?",
+    "Quando descartar itens antigos do backlog e como fazê-lo?",
+    "Como absorver trabalho não planejado sem perder previsibilidade?"
+   ],
+   "nao_cobre": [
+    "Histórias de usuário e fatiamento (assunto 1)",
+    "Critérios de aceite e BDD (assunto 1)",
+    "Técnicas de priorização e custo do atraso (assunto 1)",
+    "Estimativa (assunto 1)",
+    "Gestão de débito técnico (assunto 18)",
+    "Gestão de defeitos (assunto 11)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Essential Scrum (Kenneth Rubin)",
+     "User Story Mapping (Jeff Patton)",
+     "Agile Estimating and Planning (Mike Cohn)",
+     "Shape Up (Ryan Singer)",
+     "Specification by Example (Gojko Adzic)"
+    ],
+    "artigos": [
+     "Ken Schwaber e Jeff Sutherland — The Scrum Guide (seção sobre backlog do produto)",
+     "Roman Pichler — The DEEP Product Backlog",
+     "Matt Wynne — Introducing Example Mapping"
+    ],
+    "blogs": [
+     "Roman Pichler (romanpichler.com)",
+     "Mountain Goat Software blog",
+     "Martin Fowler (martinfowler.com)"
+    ],
+    "sites": [
+     "scrumguides.org",
+     "basecamp.com/shapeup"
+    ]
+   },
+   "termos_busca": [
+    "product backlog refinement",
+    "DEEP backlog",
+    "capacity allocation tech debt features",
+    "three amigos",
+    "backlog pruning",
+    "unplanned work management",
+    "refinamento de backlog",
+    "gestão de backlog do produto",
+    "alocação de capacidade para débito técnico"
+   ]
+  },
+  {
+   "ordem": 25,
+   "slug": "definicao-de-pronto-e-politicas-explicitas",
+   "titulo": "Definição de pronto e políticas explícitas",
+   "escopo": "Acordos que tornam o estado do trabalho verificável: definição de pronto como critério de saída comum a todos os itens, definição de preparado como critério de entrada, políticas explícitas por etapa do fluxo, acordos de trabalho do time, distinção entre pronto, implantado e validado em uso, evolução gradual da definição e sua ligação com automação e portões de qualidade.",
+   "perguntas_chave": [
+    "O que deve constar de uma definição de pronto e o que não deve?",
+    "Qual a diferença entre definição de pronto e critérios de aceite de um item?",
+    "Quando uma definição de preparado ajuda e quando vira barreira burocrática?",
+    "Pronto deve significar implantado em produção, e validado com dados de uso?",
+    "Como endurecer a definição de pronto aos poucos sem paralisar o time?",
+    "Quais itens da definição devem virar verificação automática?"
+   ],
+   "nao_cobre": [
+    "Redação de critérios de aceite e BDD (assunto 1)",
+    "Portões do pipeline de implantação (assunto 13)",
+    "Revisão de prontidão para produção (assunto 12)",
+    "Code review (assunto 11)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Essential Scrum (Kenneth Rubin)",
+     "Kanban: Successful Evolutionary Change for Your Technology Business (David J. Anderson)",
+     "Continuous Delivery (Jez Humble e David Farley)",
+     "Agile Testing (Lisa Crispin e Janet Gregory)"
+    ],
+    "artigos": [
+     "Ken Schwaber e Jeff Sutherland — The Scrum Guide (Definition of Done)",
+     "Daniel Vacanti e John Coleman — The Kanban Guide (definição de fluxo de trabalho)",
+     "Mike Cohn — The Dangers of a Definition of Ready"
+    ],
+    "blogs": [
+     "Mountain Goat Software blog",
+     "Scrum.org blog",
+     "Martin Fowler (martinfowler.com)"
+    ],
+    "sites": [
+     "scrumguides.org",
+     "kanbanguides.org",
+     "Agile Alliance — Glossary: Definition of Done"
+    ]
+   },
+   "termos_busca": [
+    "definition of done",
+    "definition of ready dangers",
+    "explicit policies kanban",
+    "team working agreements",
+    "done means released",
+    "definição de pronto",
+    "definição de preparado",
+    "acordos de trabalho do time"
+   ]
+  },
+  {
+   "ordem": 26,
+   "slug": "retrospectivas-e-melhoria-continua",
+   "titulo": "Retrospectivas e melhoria contínua",
+   "escopo": "Como o time melhora o próprio processo: estrutura e facilitação de retrospectivas, uso de dados e não só de opinião, ciclo de planejar, executar, verificar e agir, rotina de melhoria com condição-alvo e experimentos, mudança de processo tratada como hipótese com critério de avaliação, acompanhamento de ações e causas de retrospectivas que não produzem mudança.",
+   "perguntas_chave": [
+    "Como estruturar uma retrospectiva que termine em poucas ações concretas?",
+    "Como tratar uma mudança de processo como experimento com critério de sucesso?",
+    "Como usar métricas de fluxo e de qualidade como insumo de retrospectiva?",
+    "Por que ações de retrospectiva não são executadas e como corrigir isso?",
+    "Como variar o formato sem perder o propósito?"
+   ],
+   "nao_cobre": [
+    "Postmortem de incidentes (assunto 12)",
+    "Segurança psicológica e cultura de engenharia (assunto 21)",
+    "Métricas de fluxo em si (tópico próprio)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Agile Retrospectives: Making Good Teams Great (Esther Derby e Diana Larsen)",
+     "Project Retrospectives (Norman Kerth)",
+     "Toyota Kata (Mike Rother)",
+     "Out of the Crisis (W. Edwards Deming)",
+     "The Toyota Way (Jeffrey Liker)"
+    ],
+    "artigos": [
+     "Norman Kerth — The Retrospective Prime Directive",
+     "Martin Fowler — Iteration Retrospective (bliki)"
+    ],
+    "blogs": [
+     "Esther Derby (estherderby.com)",
+     "Martin Fowler (martinfowler.com)"
+    ],
+    "sites": [
+     "retrospectivewiki.org",
+     "retromat.org"
+    ]
+   },
+   "termos_busca": [
+    "agile retrospective structure facilitation",
+    "toyota kata improvement kata",
+    "PDCA cycle software team",
+    "retrospective action items follow-through",
+    "process change as experiment",
+    "retrospectiva ágil",
+    "melhoria contínua kaizen",
+    "ciclo PDCA"
+   ]
+  },
+  {
+   "ordem": 27,
+   "slug": "antipadroes-e-criterios-de-escolha-em-produto-e-processo",
+   "titulo": "Antipadrões e critérios de escolha em produto, UX e processo",
+   "escopo": "Síntese transversal do assunto: catálogo de antipadrões recorrentes (fábrica de funcionalidades, teatro de descoberta, pesquisa usada só para confirmar decisão tomada, teatro de experimentação, métricas de vaidade, processo ritual, cascata disfarçada em iterações) e guias de decisão: que método de pesquisa para que pergunta, quando experimentar e quando só lançar, que rigor de processo para que tamanho e estágio de time e de produto.",
+   "perguntas_chave": [
+    "Quais sinais observáveis identificam cada antipadrão?",
+    "Dada uma pergunta de produto, que método de evidência escolher?",
+    "Quando o custo de um experimento controlado supera o valor da informação?",
+    "Quanto processo é proporcional ao tamanho do time e ao risco do produto?",
+    "Que práticas mínimas adotar em produto novo com poucos usuários?"
+   ],
+   "nao_cobre": [
+    "Antipadrões sociotécnicos e de estrutura de times (assunto 21)",
+    "Antipadrões de entrega e de testes (assuntos 13 e 11)",
+    "Detalhe de cada técnica (tópicos próprios deste assunto)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Escaping the Build Trap (Melissa Perri)",
+     "Inspired (Marty Cagan)",
+     "Just Enough Research (Erika Hall)",
+     "Trustworthy Online Controlled Experiments (Ron Kohavi, Diane Tang e Ya Xu)",
+     "Continuous Discovery Habits (Teresa Torres)"
+    ],
+    "artigos": [
+     "John Cutler — 12 Signs You're Working in a Feature Factory",
+     "Christian Rohrer — When to Use Which User-Experience Research Methods (Nielsen Norman Group)",
+     "Martin Fowler — The State of Agile Software in 2018",
+     "Marty Cagan — Product Fail"
+    ],
+    "blogs": [
+     "John Cutler — The Beautiful Mess",
+     "Silicon Valley Product Group (svpg.com)",
+     "Nielsen Norman Group (nngroup.com/articles)",
+     "Martin Fowler (martinfowler.com)"
+    ],
+    "sites": [
+     "svpg.com/articles",
+     "nngroup.com"
+    ]
+   },
+   "termos_busca": [
+    "feature factory signs",
+    "product discovery anti-patterns",
+    "experimentation theater",
+    "cargo cult agile",
+    "when not to A/B test",
+    "choosing UX research method",
+    "antipadrões de produto",
+    "antipadrões ágeis",
+    "quando não fazer teste A/B"
+   ]
+  }
+ ]
+}

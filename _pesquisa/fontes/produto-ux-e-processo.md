@@ -1,0 +1,256 @@
+# Fontes abertas: produto-ux-e-processo
+
+Registro bruto das URLs abertas na pesquisa dos 27 tópicos. Formato: URL; tópicos que a usaram; o que embasa. URLs repetidas foram unidas e ficam no tipo da primeira ocorrência. Livros listados aqui são páginas oficiais, resenhas, trechos ou resumos de terceiros; o texto integral não foi aberto, salvo indicação.
+
+## Livros
+
+- https://www.melissaperri.com/book; 01; tese de resultado versus entrega e armadilha da construção (página oficial)
+- https://theleanstartup.com/principles; 01; laço construir-medir-aprender e aprendizado validado (página oficial)
+- https://www.producttalk.org/continuous-discovery-habits/; 02; página oficial do livro (capítulos não acessíveis)
+- https://www.uxmatters.com/mt/archives/2020/05/book-excerpt-the-jobs-to-be-done-playbook.php; 03; trecho do JTBD Playbook: outcome statements, job map, pontuação de oportunidade
+- https://www.uxmatters.com/mt/archives/2020/07/book-review-the-jobs-to-be-done-playbook.php; 03; resenha técnica: gramática do job statement, escolas de JTBD
+- https://www.jpattonassociates.com/user-story-mapping/; 03; mapa de histórias como visão do sistema inteiro
+- https://mtlynch.io/book-reports/the-mom-test/; 04; regras do Mom Test via resenha detalhada
+- https://www.momtestbook.com/; 04; página oficial do livro, sem detalhe de regras
+- https://www.slideshare.net/cjforms/surveys-that-work-an-introduction-to-using-total-survey-error-in-practice; 05; slides da autora: processo, erro total de survey, quadro amostral
+- https://sensible.com/rocket-surgery-made-easy/; 06; teste leve com 3 participantes (detalhes por conhecimento consolidado)
+- https://csweb.wooster.edu/dguarnera/cs320/presentations/CS320-RSME.pdf; 06; índice de slides do método de Krug
+- https://www.strategyzer.com/library/testing-business-ideas-book-summary; 07; resumo oficial: tipos de hipótese, critério prévio, força de evidência
+- https://www.gv.com/sprint/; 07; processo de cinco dias, protótipo fake it, teste na sexta-feira
+- https://abookapart.com/products/just-enough-research; 08, 27; escopo de Just Enough Research (página oficial)
+- https://www.nngroup.com/articles/researchops-kate-towsey/; 08; oito áreas de ResearchOps (entrevista da autora de Research That Scales)
+- https://grahammann.net/book-notes/inspired-marty-cagan; 09; resumo por capítulo de Inspired: programa de descoberta com clientes de referência
+- https://raw.githubusercontent.com/wondelai/skills/main/lean-analytics/SKILL.md; 10; resumo de Lean Analytics: boa métrica, OMTM, estágios
+- https://experimentguide.com/ (e variante sem barra final); 10, 14, 15, 16, 17, 18; página oficial de Trustworthy Online Controlled Experiments (sem capítulos); em 17 e 18 foi classificada como site
+- https://www.howtomeasureanything.com/3rd-edition/; 10; página oficial de Hubbard (conteúdo não aberto)
+- https://grahammann.net/book-notes/hacking-growth-sean-ellis; 11; Hacking Growth via resumo por tema
+- https://sre.google/sre-book/introduction/; 12; 100% é alvo errado; orçamento de erro
+- https://sre.google/sre-book/service-level-objectives/; 12; alvos derivados da necessidade do usuário
+- https://www.shortform.com/summary/outcomes-over-output-summary-joshua-seiden; 13; resumo por capítulo de Outcomes Over Output
+- https://www.goodreads.com/work/quotes/69909429; 13; três perguntas de Seiden
+- https://assets.cambridge.org/97811087/24265/excerpt/9781108724265_excerpt.pdf; 14, 17; capítulo 1 de Kohavi, Tang e Xu: OEC, unidade de randomização, resultados bons demais
+- https://assets.cambridge.org/97811087/24265/frontmatter/9781108724265_frontmatter.pdf; 14; sumário do livro
+- https://tor-lattimore.com/downloads/book/book.pdf; 18; bandido como alternativa ao A/B
+- https://mixtape.scunning.com/09-difference_in_differences; 18; diferença em diferenças, tendências paralelas, falseamento
+- https://matheusfacure.github.io/python-causality-handbook/15-Synthetic-Control.html; 18; controle sintético
+- https://matheusfacure.github.io/python-causality-handbook/16-Regression-Discontinuity-Design.html; 18; descontinuidade na regressão
+- https://www.infoq.com/minibooks/kanban-scrum-minibook/; 21; sumário de Kanban and Scrum (Kniberg e Skarin)
+- https://www.informit.com/articles/article.aspx?p=2928185&seqNum=6; 21; resumo de Reinertsen: utilização, WIP, curva em U do lote
+- https://www.thoughtworks.com/en-sg/insights/blog/book-review-actionable-agile-metrics-predictability; 22; escopo do livro de Vacanti (resenha)
+- https://basecamp.com/shapeup; 23; ciclo de seis semanas, apetite (sumário e glossário)
+- https://basecamp.com/shapeup/2.2-chapter-08; 23; mesa de apostas, disjuntor, folga de ciclo
+- https://www.infoq.com/minibooks/scrum-xp-from-the-trenches; 23; página da editora de Scrum and XP from the Trenches
+- https://basecamp.com/shapeup/2.1-chapter-07; 24; apostas em vez de backlog
+- https://www.thoughtworks.com/en-us/insights/books/continuous-delivery; 25; página de apresentação de Continuous Delivery
+- https://blog.planview.com/make-process-policies-explicit/; 25; política explícita no Kanban (resumo de terceiro)
+- https://public.websites.umich.edu/~jmondisa/TK/KATA_Files/IK_Reference_Guide.pdf; 26; guia do Improvement Kata (Rother)
+- https://www.informit.com/articles/article.aspx?p=2916288&seqNum=3; 26; fases do modelo de retrospectiva de Derby e Larsen
+- https://lethain.com/notes-escaping-the-build-trap/; 27; resenha de Escaping the Build Trap
+- https://www.cambridge.org/core/books/trustworthy-online-controlled-experiments/D97B26382EB0EB2DC2019A7A7B518F59; 27; sumário oficial do livro de Kohavi, Tang e Xu
+
+## Artigos
+
+- https://www.svpg.com/four-big-risks/; 01, 02; quatro riscos de produto e responsáveis típicos
+- https://www.svpg.com/product-vs-feature-teams/; 01; time de produto versus time de funcionalidades
+- https://www.jpattonassociates.com/dual-track-development/; 01; trilhas paralelas de descoberta e entrega
+- https://www.producttalk.org/opportunity-solution-tree/; 02; árvore de oportunidades e soluções, solução disfarçada
+- https://www.producttalk.org/assumption-testing/; 02; cinco categorias de premissa, priorização
+- https://www.producttalk.org/opportunity-mapping/; 02; estrutura mãe/filha da árvore
+- https://www.producttalk.org/2021/08/product-outcomes/; 02; resultado de negócio versus de produto
+- https://hbr.org/2016/09/know-your-customers-jobs-to-be-done; 03; premissa de JTBD (só introdução)
+- https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/; 06; regra dos 5 usuários
+- https://www.nngroup.com/articles/ten-usability-heuristics/; 06; 10 heurísticas
+- https://www.nngroup.com/articles/how-to-rate-the-severity-of-usability-problems/; 06; severidade 0-4
+- https://www.nngroup.com/articles/how-to-conduct-a-heuristic-evaluation/; 06; avaliação heurística
+- https://www.nngroup.com/articles/cognitive-walkthroughs/; 06; percurso cognitivo
+- https://www.nngroup.com/articles/thinking-aloud-the-1-usability-tool/; 06; pensar em voz alta
+- https://www.nngroup.com/articles/usability-testing-101/; 06; elementos do teste
+- https://www.nngroup.com/articles/task-scenarios-usability-testing/; 06; desenho de tarefas
+- https://www.nngroup.com/articles/tree-testing/; 06; teste de árvore
+- https://www.nngroup.com/articles/card-sorting-definition/; 06; ordenação de cartões
+- https://www.nngroup.com/articles/remote-usability-tests/; 06; moderado x não moderado remoto
+- https://www.svpg.com/flavors-of-prototypes/; 07; tipos de protótipo e risco que cada um reduz
+- https://www.nngroup.com/articles/wizard-of-oz/; 07; mágico de Oz
+- https://nngroup.com/articles/ux-prototype-hi-lo-fidelity; 07; dimensões de fidelidade
+- https://www.nngroup.com/articles/which-ux-research-methods/ (e variantes); 05, 08, 27; atitudinal/comportamental, qualitativo/quantitativo, métodos por estágio
+- https://www.nngroup.com/articles/ux-research-cheat-sheet/; 27; descobrir, explorar, testar, escutar
+- https://nngroup.com/articles/informed-consent; 08; consentimento informado, gravação separada, menores
+- https://www.nngroup.com/articles/screening-participants/; 08; screener e participantes profissionais
+- https://www.nngroup.com/articles/recruiting-screening-research-candidates; 08; vieses por canal de recrutamento, incentivos
+- https://www.nngroup.com/articles/democratize-user-research/; 08; riscos e níveis da democratização
+- https://www.pragmaticinstitute.com/resources/articles/product/building-a-better-beta/; 09; desenho de beta, critérios de saída
+- https://alistapart.com/column/managing-feature-requests; 09; problema por trás do pedido, comunicar decisões
+- https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/36299.pdf; 10; HEART, PULSE e metas-sinais-métricas (lido integralmente)
+- https://www.slideshare.net/dmc500hats/startup-metrics-for-pirates-long-version; 10; AARRR
+- https://amplitude.com/blog/retention-lifecycle-framework; 11; novos, atuais e ressuscitados, razão de crescimento
+- https://amplitude.com/books/mastering-retention/what-to-do-next-put-your-retention-work-into-action-to-get-results; 11; só introdução e sumário do playbook
+- https://amplitude.com/blog/fallacies-ruining-analytics; 11; Simpson, coortes comportamentais
+- https://uxcam.com/blog/why-most-teams-have-the-wrong-aha-moment/; 11; validação causal do momento de valor
+- https://exp-platform.com/large-scale/; 12; experimentos negativos e cuidados de confiança em escala
+- https://services.google.com/fh/files/blogs/google_delayexp.pdf; 12; experimento de atraso em busca (PDF ilegível; números de resumo secundário)
+- https://www.svpg.com/team-objectives-overview/; 13; metas de time, posição minoritária
+- https://www.martinfowler.com/bliki/OutcomeOverOutput.html; 13; entrega versus resultado
+- https://exp-platform.com/Documents/GuideControlledExperiments.pdf; 14; Kohavi et al. 2009: causalidade, OEC, A/A, 50/50, semanas inteiras
+- https://exp-platform.com/Documents/2013%20controlledExperimentsAtScale.pdf; 14; KDD 2013: OEC, múltiplos tratamentos
+- https://hbr.org/2017/09/the-surprising-power-of-online-experiments; 14, 19; dificuldade de prever o valor de ideias (só introdução)
+- https://www.exp-platform.com/Documents/2013-02-CUPED-ImprovingSensitivityOfControlledExperiments.pdf; 15; CUPED
+- https://arxiv.org/pdf/1512.04922; 15; inferência sempre válida, mSPRT
+- https://alexdeng.github.io/public/files/kdd2018-dm.pdf; 15; método delta
+- https://www.amstat.org/asa/files/pdfs/p-valuestatement.pdf; 15; seis princípios da ASA sobre valor-p
+- https://research.google.com/pubs/archive/36500.pdf; 16; Tang et al. (KDD 2010): domínios, camadas, camadas de lançamento
+- https://research.google/pubs/overlapping-experiment-infrastructure-more-better-faster-experimentation/; 16; resumo do artigo de Tang et al.
+- https://arxiv.org/pdf/1409.3174; 16; Bakshy, Eckles e Bernstein: hash com sal, namespaces
+- https://arxiv.org/pdf/2212.08771; 16; algoritmo de atribuição, rampa monotônica, SRM por atribuição ingênua
+- https://arxiv.org/pdf/1910.03878; 16; plataforma de análise (texto parcial)
+- https://www.exp-platform.com/Documents/2014%20experimentersRulesOfThumb.pdf; 17; Lei de Twyman, novidade e primazia, duas semanas
+- https://www.microsoft.com/en-us/research/uploads/prod/2020/08/2017-08-KDDMetricInterpretationPitfalls.pdf; 17; SRM por métrica, Simpson, outliers e bots
+- https://www.gwern.net/doc/economics/advertising/2015-hohnhold.pdf; 17; efeito de curto versus longo prazo (cópia hospedada, autorização não confirmada)
+- https://arxiv.org/pdf/2212.11366.pdf; 17; SUTVA, interferência por rede e mercado
+- https://arxiv.org/abs/2009.00148; 18; switchback: desenho ótimo e carryover
+- https://arxiv.org/abs/2406.06768; 18; compromisso viés-variância da frequência de alternância
+- https://research.google/pubs/inferring-causal-impact-using-bayesian-structural-time-series-models/; 18; impacto causal bayesiano
+- https://arxiv.org/abs/1003.0146; 18; bandido contextual e avaliação offline
+- https://www.microsoft.com/en-us/research/?p=162219; 18; intercalação em busca (resumo)
+- https://arxiv.org/abs/2104.12222; 18; viés e variância em mercados de dois lados
+- https://arxiv.org/abs/2012.08724; 18; orçamento dividido em mercados
+- https://research.chalmers.se/en/publication/251573; 19; modelo de evolução da experimentação (ICSE 2017)
+- https://pmc.ncbi.nlm.nih.gov/articles/PMC6561206; 19; efeito A/B, consentimento, objeção legítima
+- https://pmc.ncbi.nlm.nih.gov/articles/PMC7007661; 19; taxas de ideias que falham, ética em tecnologia versus medicina
+- https://scrumguides.org/scrum-guide.html; 20, 23, 24, 25; pilares empíricos, eventos, backlog, DoD, meta da iteração
+- https://martinfowler.com/articles/agile-aus-2018.html; 20, 27; semântica diluída, falso ágil, excelência técnica
+- https://hbr.org/1986/01/the-new-new-product-development-game; 20; origem do enquadramento (só introdução)
+- https://www.se.rit.edu/~swen-256/resources/UsingBothIncrementalandIterativeDevelopment-AlistairCockburn.pdf; 20; incremental versus iterativo (PDF sem texto extraível)
+- https://martinfowler.com/bliki/CannotMeasureProductivity.html; 22; limites da medição de produtividade
+- https://martinfowler.com/articles/itsNotJustStandingUp.html; 23; padrões e antipadrões da sincronização diária
+- https://cucumber.io/blog/bdd/example-mapping-introduction/; 24; Example Mapping e sinais de item pronto
+- https://www.scrum.org/node/14580; 25; evolução da DoD até dados de uso
+- https://arxiv.org/pdf/1910.08763; 26; problemas recorrentes de retrospectivas
+- https://www.svpg.com/product-fail/; 27; antipadrões do modelo de projeto
+
+## Blogs
+
+- https://www.svpg.com/product-discovery/; 01; descoberta versus entrega, papel da engenharia
+- https://www.producttalk.org/2021/05/continuous-discovery/; 02; definição e contato semanal
+- https://www.producttalk.org/product-trio/; 02; trio de produto
+- https://www.ybrikman.com/blog/2023/03/02/continuous-discovery-habits/; 02; resenha detalhada do livro de Torres
+- https://alistapart.com/article/jobs-to-be-done/; 03; job story, níveis de necessidade
+- https://www.nngroup.com/articles/customer-journey-mapping/; 03; zonas do mapa de jornada
+- https://www.nngroup.com/articles/service-blueprints-definition/; 03; camadas e linhas do blueprint
+- https://www.nngroup.com/articles/persona/; 03; construção de personas com dados
+- https://www.nngroup.com/articles/persona-types/; 03; tipos de persona
+- https://www.nngroup.com/articles/empathy-mapping/; 03; quadrantes, rastreabilidade
+- https://www.nngroup.com/articles/interviewing-users/; 04; usos e limites da entrevista, vieses
+- https://www.nngroup.com/articles/why-user-interviews-fail/; 04; perguntas abertas, sondagens neutras
+- https://www.nngroup.com/articles/field-studies/; 04; campo e investigação contextual
+- https://www.nngroup.com/articles/diary-studies/; 04; estudo de diário
+- https://www.nngroup.com/articles/interview-sample-size/; 04; amostra e saturação
+- https://www.nngroup.com/articles/thematic-analysis/; 04; codificação e análise temática
+- https://www.nngroup.com/articles/affinity-diagram/; 04; diagrama de afinidade
+- https://measuringu.com/sus/; 05, 06; pontuação do SUS, média 68, percentis, limitações
+- https://measuringu.com/report-card-for-the-nps/; 05; confiabilidade e validade preditiva do NPS
+- https://measuringu.com/?p=561; 05; histórico e versões do CES
+- https://measuringu.com/ci-five-steps/; 05; margem de erro para médias e proporções
+- https://measuringu.com/five-users/; 06; crítica à regra dos 5 usuários
+- https://measuringu.com/usability-metrics/; 06; métricas de usabilidade
+- https://www.producttalk.org/2023/11/assumption-testing/; 07; teste de suposições, critério prévio
+- https://www.strategyzer.com/library/how-strong-is-your-innovation-evidence; 07; dizer versus fazer, força da evidência
+- https://www.userinterviews.com/ux-research-field-guide-chapter/atomic-research-nuggets; 08; nuggets, cadeia fato-insight-recomendação
+- https://dscout.com/people-nerds/democratize-research-panel; 08; ponto de controle e treino na democratização
+- https://www.intercom.com/blog/how-to-run-a-successful-beta; 09; metas e métricas do beta, recrutamento
+- https://www.atlassian.com/blog/jira-product-discovery/lesson-from-building-feedback-system; 09; canais, taxonomia, fechamento do ciclo
+- https://www.pendo.io/pendo-blog/product-advisory-program/; 09; conselho de clientes
+- https://amplitude.com/blog/support-data-powers-better-products; 09; chamados de suporte como insumo
+- https://www.amplitude.com/blog/good-bad-north-star-metric; 10; critérios de métrica norte
+- https://amplitude.com/blog/product-metric-pitfalls; 10; vaidade, só consequentes, razões
+- https://www.mountaingoatsoftware.com/agile/are-vanity-metrics-really-all-that-bad; 10; vaidade como antecedente fraco
+- https://www.nngroup.com/articles/campbells-law/; 10; Goodhart/Campbell
+- https://alexakimenko.github.io/experiments/2023/10/02/experiments-part1-metrics; 10; metas, direcionamento e proteção (resumo de Kohavi)
+- https://amplitude.com/blog/measure-user-retention; 11; retenção limitada, ilimitada e em faixa
+- https://mixpanel.com/blog/avoiding-data-fallacies-and-biases-simpsons-paradox-and-the-importance-of-segmenting-data/; 11; exemplo numérico de Simpson
+- https://blog.acolyer.org/2017/09/26/seven-rules-of-thumb-for-web-site-experimenters/; 12; experimento de lentidão, lei de Twyman
+- https://www.webperformance.com/load-testing-tools/blog/2009/06/velocity-conference-business-impact-of-performance/; 12; atraso controlado (Velocity 2009)
+- https://www.intercom.com/blog/podcasts/josh-seiden-on-why-product-teams-should-focus-on-outcome-vs-output; 13; definição de resultado, modelo lógico
+- https://cwodtke.com/; 13; Radical Focus e tema BAU
+- https://www.evanmiller.org/how-not-to-run-an-ab-test.html; 14, 15; amostra fixa, problema de espiar, 16σ²/δ²
+- https://statsig.com/blog/what-are-guardrail-metrics-in-ab-tests; 14; métricas de proteção (fornecedor)
+- https://www.evanmiller.org/sequential-ab-testing.html; 15; teste sequencial por passeio aleatório
+- https://www.microsoft.com/en-us/research/articles/deep-dive-into-variance-reduction/; 15; CUPED como regressão ajustada
+- https://www.microsoft.com/en-us/research/articles/diagnosing-sample-ratio-mismatch-in-a-b-testing/; 16; taxonomia de SRM, qui-quadrado
+- https://engineering.atspotify.com/2020/11/spotifys-new-experimentation-platform-part-2/; 16; sal e buckets, holdbacks, SRM, guardrails
+- https://engineering.atspotify.com/2021/03/spotifys-new-experimentation-coordination-strategy/; 16; reuso de buckets, experimentos exclusivos
+- https://www.microsoft.com/en-us/research/articles/a-b-testing-infrastructure-changes-at-microsoft-exp/; 16; guardrails de produto, desligamento por flag
+- https://www.linkedin.com/blog/engineering/ab-testing-experimentation/detecting-interference-an-a-b-test-of-a-b-tests; 17; detecção de interferência de rede
+- https://www.unofficialgoogledatascience.com/2015/10/experiment-design-and-modeling-for-long.html; 17; pós-período e redistribuição diária
+- https://statsig.com/blog/marketplace-challenges-in-ab-testing; 18; alternativas em mercados (fornecedor)
+- https://blog.acolyer.org/2017/09/29/the-evolution-of-continuous-experimentation-in-software-product-development/; 19; estágios crawl/walk/run/fly
+- https://www.lukasvermeer.nl/publications/2021/01/01/it-takes-a-flywheel-to-fly.html; 19; volante, previsões antes do teste
+- https://www.microsoft.com/en-us/research/articles/it-takes-a-flywheel-to-fly-kickstarting-and-keeping-the-a-b-testing-momentum/; 19; primeiros testes, A/A, guardas
+- https://pragdave.me/thoughts/active/2014-03-04-time-to-kill-agile.html; 20; agilidade como ciclo de quatro passos
+- https://martinfowler.com/agile.html; 20; agilidade adaptativa, métricas e práticas técnicas
+- https://www.scrum.org/resources/blog/batches-scrum; 20; lote, fila, WIP, custo de transação
+- https://www.scrum.org/node/97097; 21; lei de Little e estabilidade
+- https://www.scrum.org/resources/blog/classes-service-kanban-what-are-they; 21; classes de serviço
+- https://www.scrum.org/resources/blog/getting-85-agile-metrics-actionableagile-part-2; 22; CFD e percentil 85
+- https://blog.scottlogic.com/2020/02/29/agile-progress-and-quality-reporting.html; 22; deformações do CFD
+- https://www.scrum.org/resources/blog/gaming-velocity-how-not-measure-success-and-what-avoid; 22; Goodhart e velocidade
+- https://www.mountaingoatsoftware.com/agile/agile-leadership/dont-compare-team-velocities; 22; comparação de velocidade entre times
+- https://blog.crisp.se/2009/12/21/henrikkniberg/1261410240000; 23; anúncio do livro Kanban and Scrum (conteúdo mínimo)
+- https://www.mountaingoatsoftware.com/agile/product-backlog/refinement; 24; limiar de refinamento, rodízio
+- https://www.mountaingoatsoftware.com/blog/make-the-product-backlog-deep; 24; atributos DEEP
+- https://www.mountaingoatsoftware.com/blog/rethink-the-refinement-session-less-time-better-outcomes; 24; sessões curtas
+- https://www.mountaingoatsoftware.com/agile/product-backlog/product-backlog-health; 24; sinais de problema, descarte
+- https://martinfowler.com/bliki/TechnicalDebt.html; 24; débito como juros
+- https://martinfowler.com/bliki/TradableQualityHypothesis.html; 24; qualidade interna e velocidade
+- https://www.mountaingoatsoftware.com/blog/the-dangers-of-a-definition-of-ready; 25; perigos do DoR como portão
+- https://www.mountaingoatsoftware.com/agile/scrum/artifacts/definition-of-done; 25; exemplos e evolução da DoD
+- https://www.scrum.org/resources/blog/definition-done-vs-acceptance-criteria-explained; 25; DoD versus critérios de aceite
+- https://www.scrum.org/resources/blog/definition-workflow-kanban; 25; políticas explícitas, SLE
+- https://martinfowler.com/bliki/ContinuousDelivery.html; 25; pronto crível quando implantado
+- https://www.scrum.org/resources/blog/ditch-unfinished-action-items; 26; causas e correções de ações não concluídas
+- https://retromat.org/blog/retrospective-fatigue-how-to-increase-follow-through-on-action-items/; 26; follow-through de ações
+- https://www.infoq.com/news/2014/02/retrospective-actions-done; 26; acompanhamento no ritual diário
+- https://www.linux.com/news/12-signs-youre-working-feature-factory/; 27; primeiro sinal de fábrica de funcionalidades
+- https://amplitude.com/blog/12-signs-youre-working-in-a-feature-factory-3-years-later.md; 27; reflexões de Cutler
+- https://mindtheproduct.com/break-free-feature-factory-john-cutler; 27; confiança e segurança psicológica
+- https://www.svpg.com/experimentation-ai-and-the-product-model/; 27; experimentação por tipo de trabalho
+- https://www.svpg.com/build-to-learn-vs-build-to-earn/; 27; descoberta versus entrega
+
+## Sites
+
+- https://www.servicedesigntools.org/tools/service-blueprint; 03; blueprint por matriz atores x etapas
+- https://www.gov.uk/guidance/contextual-inquiry; 04; condução e limites da investigação contextual
+- https://www.pretotyping.org/; 07; definição de pretotyping e estratégias
+- https://www.gov.uk/service-manual/user-research/getting-users-consent-for-research; 08; folha de informação, prova de consentimento
+- https://www.gov.uk/service-manual/user-research/find-user-research-participants; 08; fontes de recrutamento, incentivos
+- https://researchops.community; 08; definição de ResearchOps
+- https://www.productplan.com/learn/tracking-feature-requests; 09; registro canônico, estados, fechamento do ciclo
+- https://amplitude.com/north-star; 10; estrutura do North Star Playbook (só página inicial)
+- https://articles.sequoiacap.com/retention; 11; formatos de curva, janela pelo ritmo de uso
+- https://amplitude.com/explore/analytics/cohort-analysis; 11; coortes de aquisição e comportamentais
+- https://web.dev/articles/site-speed-and-business-metrics; 12; relacionar velocidade e métricas de negócio
+- https://web.dev/case-studies/farfetch.md.txt; 12; orçamentos de desempenho por jornada
+- https://wpostats.com/; 12; estudos de caso de desempenho e negócio (como hipótese)
+- https://www.whatmatters.com/faqs/okr-meaning-definition-example; 13; definição, tipos, notas, KPI vs OKR
+- https://rework.withgoogle.com/en/guides/set-goals-with-okrs; 13; redação, nota, cadência, alinhamento
+- https://www.evanmiller.org/ab-testing/sample-size.html; 14; MDE, poder e significância
+- https://www.evanmiller.org/bayesian-ab-testing.html; 15; fórmulas bayesianas Beta
+- https://martinfowler.com/articles/feature-toggles.html; 16; experiment toggles, remoção de toggles
+- https://exp-platform.com/seven-pitfalls/; 17; pitfalls do KDD 2009 (só a página)
+- https://matheusfacure.github.io/python-causality-handbook/landing-page.html; 18; mapa de capítulos de causalidade
+- https://exp-platform.com; 19; índice sobre cultura e HiPPO
+- https://www.unr.edu/research-integrity/human-research/human-research-protection-policy-manual/50-ethical-foundation-the-belmont-report; 19; princípios do Belmont cópia institucional
+- https://agilemanifesto.org/principles.html; 20; os 12 princípios ágeis
+- https://agilealliance.org/glossary/iterative-development/; 20; iterativo versus incremental
+- https://en.wikipedia.org/wiki/Lean_software_development; 20; sete princípios lean e desperdícios
+- https://kanbanguides.org/english/ (e https://kanbanguides.org/); 21, 22, 25; fluxo, WIP, sistema puxado, medidas de fluxo, SLE
+- https://prokanban.org/; 21; previsão por vazão, prioridades por política
+- https://en.wikipedia.org/wiki/Theory_of_constraints; 21; cinco passos de foco
+- https://www.actionableagile.com/resources/; 22; existência de material de treinamento
+- https://kanban.university/kanban-cadences/; 23; cadências de reposição, entrega e revisão
+- https://www.scrum.org/node/87061; 23; times distribuídos entre fusos (alto nível)
+- https://www.agilealliance.org/glossary/definition-of-done/; 25; DoD como checklist visível
+- https://en.wikipedia.org/wiki/Usability; 06; definição ISO 9241-11
+- https://digital.gov/topics/usability/; 06; definição de teste de usabilidade, plano e consentimento
+- https://retrospectivewiki.org/index.php?title=The_Prime_Directive; 26; Diretiva Primordial de Kerth
+- https://www.svpg.com/articles/; 27; índice de artigos SVPG
+- https://www.svpg.com/product-discovery-principles/; 02; contexto geral, cobertura limitada
