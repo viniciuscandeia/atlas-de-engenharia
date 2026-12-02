@@ -1,0 +1,942 @@
+{
+ "topicos": [
+  {
+   "ordem": 1,
+   "slug": "fundamentos-de-custo-como-requisito-de-arquitetura",
+   "titulo": "Fundamentos de custo como requisito de arquitetura",
+   "escopo": "Custo tratado como atributo de qualidade e restrição de projeto, no mesmo nível de desempenho e disponibilidade. Cobre o vocabulário base: custo fixo e variável, despesa de capital e operacional, custo total de propriedade, custo marginal, custo de oportunidade, custo de pessoas versus custo de infraestrutura, direcionadores de custo de um sistema e a ideia de que cada decisão de arquitetura é também uma decisão de gasto. Inclui como expressar requisitos de custo de forma verificável (teto de gasto, custo por unidade de negócio, margem alvo) e como o custo evolui com a escala e com a fase do produto.",
+   "perguntas_chave": [
+    "O que significa tratar custo como requisito não funcional e como escrevê-lo de forma mensurável?",
+    "Quais são os direcionadores de custo típicos de um sistema em produção e como identificá-los cedo?",
+    "Qual a diferença entre custo fixo, variável, marginal e total de propriedade, e por que isso muda decisões de projeto?",
+    "Como o peso relativo do custo muda entre um produto em validação e um produto em escala?",
+    "Quais custos ficam fora da fatura de infraestrutura (pessoas, operação, complexidade, saída) e como considerá-los?"
+   ],
+   "nao_cobre": [
+    "Atributos de qualidade em geral e método de análise de trade-offs (assunto 1)",
+    "Estimativa de esforço de desenvolvimento (assunto 1)",
+    "Construir versus comprar e licenças (assunto 18)",
+    "Técnica de capacity planning (assunto 5)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Cloud FinOps (J.R. Storment, Mike Fuller)",
+     "Software Architecture in Practice (Bass, Clements, Kazman)",
+     "Software Engineering Economics (Barry Boehm)",
+     "Cloud Strategy (Gregor Hohpe)",
+     "Cloudonomics (Joe Weinman)"
+    ],
+    "artigos": [
+     "Above the Clouds: A Berkeley View of Cloud Computing (Armbrust et al., 2009)",
+     "The Cost of Cloud, a Trillion Dollar Paradox (Sarah Wang, Martin Casado, 2021)"
+    ],
+    "blogs": [
+     "The Frugal Architect (Werner Vogels)",
+     "The Architect Elevator (Gregor Hohpe)",
+     "All Things Distributed (Werner Vogels)"
+    ],
+    "sites": [
+     "FinOps Foundation Framework (finops.org)",
+     "AWS Well-Architected Framework: Cost Optimization Pillar",
+     "Azure Well-Architected Framework: Cost Optimization",
+     "Google Cloud Architecture Framework: Cost optimization"
+    ]
+   },
+   "termos_busca": [
+    "cost as architecture requirement",
+    "cost as non-functional requirement",
+    "frugal architecture",
+    "total cost of ownership software",
+    "cost-aware architecture",
+    "custo como requisito não funcional",
+    "custo total de propriedade software",
+    "arquitetura frugal"
+   ]
+  },
+  {
+   "ordem": 2,
+   "slug": "modelos-de-cobranca-e-compromisso-de-capacidade",
+   "titulo": "Modelos de cobrança e compromisso de capacidade",
+   "escopo": "Como os recursos computacionais são cobrados e como isso molda a arquitetura: pagamento por uso, capacidade provisionada, compromisso de uso de longo prazo com desconto, capacidade interruptível de baixo preço, cobrança por requisição, por tempo de execução, por volume armazenado e por dado trafegado, faixas de preço e descontos por volume. Cobre a decisão de quanto da carga cobrir com compromisso, o risco de comprometer demais ou de menos, requisitos que a carga precisa atender para usar capacidade interruptível, e a comparação com infraestrutura própria ou alugada de forma fixa.",
+   "perguntas_chave": [
+    "Quais são os modelos de cobrança usuais e que comportamento de arquitetura cada um incentiva?",
+    "Como decidir que fração da carga cobrir com compromisso de uso e que fração deixar sob demanda?",
+    "Que propriedades uma carga precisa ter para rodar em capacidade interruptível com segurança?",
+    "Quais são os riscos de comprometimento excessivo e como medir cobertura e utilização do compromisso?",
+    "Quando infraestrutura própria ou de custo fixo passa a ser mais barata que pagamento por uso?"
+   ],
+   "nao_cobre": [
+    "Critérios técnicos de escolha do modelo de computação (assunto 26)",
+    "Tolerância a interrupções como mecanismo de resiliência (assunto 6)",
+    "Dependência de fornecedor e estratégia de saída (assunto 18)",
+    "Preço por token de modelos de IA (assunto 24)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Cloud FinOps (J.R. Storment, Mike Fuller)",
+     "Cloudonomics (Joe Weinman)",
+     "Cloud Strategy (Gregor Hohpe)"
+    ],
+    "artigos": [
+     "Above the Clouds: A Berkeley View of Cloud Computing (Armbrust et al., 2009)",
+     "The Cost of Cloud, a Trillion Dollar Paradox (Sarah Wang, Martin Casado, 2021)"
+    ],
+    "blogs": [
+     "Last Week in AWS / The Duckbill Group (Corey Quinn)",
+     "37signals Dev: Why we're leaving the cloud (David Heinemeier Hansson)"
+    ],
+    "sites": [
+     "FinOps Foundation Framework: Rate Optimization capability (finops.org)",
+     "AWS Well-Architected Framework: Cost Optimization Pillar",
+     "Google Cloud Architecture Framework: Cost optimization"
+    ]
+   },
+   "termos_busca": [
+    "cloud pricing models",
+    "commitment based discounts",
+    "reserved capacity vs on-demand",
+    "spot preemptible workloads design",
+    "commitment coverage utilization",
+    "cloud repatriation economics",
+    "modelos de precificação em nuvem",
+    "desconto por compromisso de uso",
+    "instâncias interruptíveis"
+   ]
+  },
+  {
+   "ordem": 3,
+   "slug": "modelagem-e-previsao-de-custo",
+   "titulo": "Modelagem e previsão de custo",
+   "escopo": "Construção de modelos de custo de um sistema antes e depois de ele existir: decomposição por componente e por direcionador (requisições, usuários, dados armazenados, dados trafegados), estimativa em ordem de grandeza, curvas de custo em função da carga, análise de sensibilidade, pontos de equilíbrio entre alternativas de arquitetura, cenários de crescimento e previsão de gasto. Inclui como validar o modelo contra o gasto real, como comparar alternativas de projeto em termos de custo e benefício e como lidar com incerteza nas premissas.",
+   "perguntas_chave": [
+    "Como estimar o custo de uma arquitetura que ainda não foi construída?",
+    "Quais variáveis de carga devem alimentar o modelo e como descobrir quais dominam o custo?",
+    "Como calcular o ponto de equilíbrio entre duas alternativas de arquitetura?",
+    "Como projetar o gasto ao longo do crescimento e detectar custo que cresce mais rápido que a receita?",
+    "Como reconciliar o modelo com a fatura real e corrigir premissas?"
+   ],
+   "nao_cobre": [
+    "Modelagem de capacidade e teste de carga (assunto 5)",
+    "Estimativa de esforço e prazo (assunto 1)",
+    "Registro formal de decisões (assunto 18)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Cloud FinOps (J.R. Storment, Mike Fuller)",
+     "Software Architecture in Practice (Bass, Clements, Kazman)",
+     "Software Engineering Economics (Barry Boehm)",
+     "Cloudonomics (Joe Weinman)"
+    ],
+    "artigos": [
+     "Quantifying the Costs and Benefits of Architectural Decisions (Kazman, Asundi, Klein, ICSE 2001)"
+    ],
+    "blogs": [
+     "The Frugal Architect (Werner Vogels)",
+     "Last Week in AWS / The Duckbill Group (Corey Quinn)"
+    ],
+    "sites": [
+     "FinOps Foundation Framework: Forecasting e Planning & Estimating (finops.org)",
+     "AWS Well-Architected Framework: Cost Optimization Pillar",
+     "SEI: Cost Benefit Analysis Method (CBAM)"
+    ]
+   },
+   "termos_busca": [
+    "cloud cost modeling",
+    "cost estimation architecture",
+    "cost forecasting FinOps",
+    "break-even analysis architecture",
+    "CBAM cost benefit analysis method",
+    "back of the envelope cost estimation",
+    "modelagem de custo de arquitetura",
+    "previsão de gastos em nuvem",
+    "ponto de equilíbrio de custo"
+   ]
+  },
+  {
+   "ordem": 4,
+   "slug": "economia-unitaria",
+   "titulo": "Economia unitária e métricas de custo",
+   "escopo": "Custo expresso por unidade de valor de negócio: custo por requisição, por transação, por usuário ativo, por cliente e por funcionalidade; custo de servir e sua relação com margem bruta e preço. Cobre a escolha da unidade certa, a construção da métrica a partir de dados de custo e de uso, a leitura das curvas (custo unitário caindo, estável ou subindo com a escala), o uso dessas métricas como metas e como alinhar o modelo de custo ao modelo de receita do produto.",
+   "perguntas_chave": [
+    "Como escolher a unidade de negócio que melhor explica o custo do sistema?",
+    "Como calcular custo por cliente ou por transação quando há recursos compartilhados?",
+    "O que a evolução do custo unitário revela sobre a saúde da arquitetura?",
+    "Como relacionar custo de servir com precificação e margem do produto?",
+    "Quais métricas de eficiência (utilização, custo por unidade, desperdício) devem ser acompanhadas continuamente?"
+   ],
+   "nao_cobre": [
+    "Mecanismo de alocação e rotulagem de recursos (tópico de alocação deste assunto)",
+    "Quotas e medição de uso por tenant (assunto 22)",
+    "Analytics de produto (assunto 23)",
+    "Custo por token de IA (assunto 24)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Cloud FinOps (J.R. Storment, Mike Fuller)"
+    ],
+    "artigos": [
+     "The Cost of Cloud, a Trillion Dollar Paradox (Sarah Wang, Martin Casado, 2021)"
+    ],
+    "blogs": [
+     "The Frugal Architect (Werner Vogels)",
+     "Last Week in AWS / The Duckbill Group (Corey Quinn)"
+    ],
+    "sites": [
+     "FinOps Foundation Framework: Unit Economics capability (finops.org)",
+     "AWS Well-Architected Framework: SaaS Lens",
+     "AWS Well-Architected Framework: Cost Optimization Pillar"
+    ]
+   },
+   "termos_busca": [
+    "cloud unit economics",
+    "cost per transaction",
+    "cost per customer",
+    "cost to serve SaaS",
+    "unit cost metrics FinOps",
+    "economia unitária em nuvem",
+    "custo por transação",
+    "custo de servir",
+    "margem bruta software"
+   ]
+  },
+  {
+   "ordem": 5,
+   "slug": "alocacao-e-atribuicao-de-custo",
+   "titulo": "Alocação e atribuição de custo",
+   "escopo": "Como atribuir cada gasto a quem o causa: estratégia de rotulagem e hierarquia de contas ou projetos, atribuição por serviço, time, ambiente, produto e cliente, tratamento de custos compartilhados e de plataforma (rateio proporcional, fixo ou por uso medido), custos não alocáveis, exibição do custo ao time responsável e cobrança interna. Inclui instrumentação da aplicação para medir consumo por funcionalidade ou cliente quando o recurso é compartilhado, normalização de dados de cobrança e qualidade da cobertura de rotulagem.",
+   "perguntas_chave": [
+    "Quais dimensões de atribuição são necessárias e como garanti-las desde a criação do recurso?",
+    "Como ratear custos compartilhados, como plataforma, rede e banco multi-inquilino?",
+    "Qual a diferença entre apenas mostrar o custo ao time e cobrá-lo internamente, e quando usar cada abordagem?",
+    "Como medir consumo por cliente ou funcionalidade em recursos compartilhados?",
+    "Como medir e melhorar a fração do gasto que está corretamente atribuída?"
+   ],
+   "nao_cobre": [
+    "Modelos de isolamento e quotas por tenant (assunto 22)",
+    "Infraestrutura como código como técnica (assunto 26)",
+    "Fronteiras e ownership de times (assunto 21)",
+    "Cardinalidade e modelo de métricas (assunto 12)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Cloud FinOps (J.R. Storment, Mike Fuller)"
+    ],
+    "artigos": [
+     "FinOps for Kubernetes: Unpacking container cost allocation and optimization (CNCF e FinOps Foundation)"
+    ],
+    "blogs": [
+     "Last Week in AWS / The Duckbill Group (Corey Quinn)"
+    ],
+    "sites": [
+     "FinOps Foundation Framework: Allocation e Invoicing & Chargeback (finops.org)",
+     "FinOps Open Cost and Usage Specification - FOCUS (focus.finops.org)",
+     "OpenCost Specification (opencost.io)",
+     "AWS Well-Architected Framework: SaaS Lens"
+    ]
+   },
+   "termos_busca": [
+    "cloud cost allocation",
+    "tagging strategy cost",
+    "showback vs chargeback",
+    "shared cost allocation",
+    "container cost allocation",
+    "per-tenant cost attribution",
+    "alocação de custos em nuvem",
+    "rateio de custos compartilhados",
+    "estratégia de rotulagem de recursos"
+   ]
+  },
+  {
+   "ordem": 6,
+   "slug": "visibilidade-orcamentos-e-anomalias-de-custo",
+   "titulo": "Visibilidade, orçamentos e anomalias de custo",
+   "escopo": "Custo como sinal operacional observado continuamente: painéis de gasto por dono, orçamentos e limites, alertas por valor absoluto, por previsão e por desvio do padrão, detecção de anomalias, tempo de atraso dos dados de cobrança e como compensá-lo com métricas de uso, resposta a incidentes de custo, mecanismos de contenção contra gasto descontrolado (limites rígidos, tetos de escala, interruptores) e proteção contra laços e abusos que geram fatura. Inclui o que fazer quando o limite é atingido sem derrubar o serviço.",
+   "perguntas_chave": [
+    "Que visões de custo cada papel (engenharia, produto, finanças) precisa e com que frequência?",
+    "Como definir orçamentos e alertas que avisem antes do estouro e não apenas depois?",
+    "Como detectar anomalias de gasto dado o atraso dos dados de cobrança?",
+    "Quais salvaguardas técnicas evitam gasto descontrolado causado por bug, laço ou ataque?",
+    "Como conduzir a resposta e o aprendizado após um incidente de custo?"
+   ],
+   "nao_cobre": [
+    "Princípios gerais de alertas, dashboards e postmortem (assunto 12)",
+    "Controle de volume e amostragem de telemetria (assunto 12)",
+    "Algoritmos de rate limiting e proteção contra sobrecarga (assunto 6)",
+    "Quotas por tenant (assunto 22)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Cloud FinOps (J.R. Storment, Mike Fuller)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Last Week in AWS / The Duckbill Group (Corey Quinn)",
+     "The Frugal Architect (Werner Vogels)"
+    ],
+    "sites": [
+     "FinOps Foundation Framework: Anomaly Management, Budgeting e Reporting & Analytics (finops.org)",
+     "AWS Well-Architected Framework: Cost Optimization Pillar",
+     "Azure Well-Architected Framework: Cost Optimization"
+    ]
+   },
+   "termos_busca": [
+    "cloud cost anomaly detection",
+    "cost budgets and alerts",
+    "cost observability",
+    "runaway cloud bill prevention",
+    "denial of wallet",
+    "cost incident response",
+    "detecção de anomalias de custo",
+    "orçamento e alertas de gastos em nuvem",
+    "observabilidade de custos"
+   ]
+  },
+  {
+   "ordem": 7,
+   "slug": "pratica-e-governanca-de-finops",
+   "titulo": "Prática e governança de gestão financeira de nuvem",
+   "escopo": "Modelo operacional que torna o custo uma responsabilidade compartilhada entre engenharia, produto e finanças: princípios, fases de maturidade (informar, otimizar, operar), papéis, cadência de revisão, metas e incentivos, custo na revisão de projeto e no processo de decisão, políticas e salvaguardas automatizadas, e verificação de custo no fluxo de entrega. Cobre também como priorizar iniciativas sem transformar a economia em gargalo de entrega e os sinais de uma cultura de custo disfuncional.",
+   "perguntas_chave": [
+    "Quem é responsável pelo custo de um sistema e como distribuir essa responsabilidade?",
+    "Quais são as fases e capacidades de uma prática madura de gestão de custo?",
+    "Como incluir custo em revisões de arquitetura e em decisões do dia a dia sem burocracia excessiva?",
+    "Que políticas podem ser automatizadas para prevenir gasto indevido?",
+    "Como definir metas de eficiência que não incentivem cortes que prejudiquem confiabilidade?"
+   ],
+   "nao_cobre": [
+    "Governança de arquitetura e ADRs (assunto 18)",
+    "Topologia e ownership de times (assunto 21)",
+    "Pipeline de entrega como mecanismo (assunto 13)",
+    "Fitness functions como técnica (assunto 18)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Cloud FinOps (J.R. Storment, Mike Fuller)",
+     "Cloud Strategy (Gregor Hohpe)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "The Frugal Architect (Werner Vogels)",
+     "Last Week in AWS / The Duckbill Group (Corey Quinn)"
+    ],
+    "sites": [
+     "FinOps Foundation Framework: princípios, fases, domínios e personas (finops.org)",
+     "AWS Well-Architected Framework: Cost Optimization Pillar (Practice Cloud Financial Management)",
+     "Azure Well-Architected Framework: Cost Optimization"
+    ]
+   },
+   "termos_busca": [
+    "FinOps framework",
+    "FinOps maturity model crawl walk run",
+    "cloud financial management",
+    "cost governance guardrails",
+    "shift left cost",
+    "cost in architecture review",
+    "prática de FinOps",
+    "governança de custos em nuvem",
+    "cultura de custo em engenharia"
+   ]
+  },
+  {
+   "ordem": 8,
+   "slug": "dimensionamento-orientado-a-custo",
+   "titulo": "Dimensionamento orientado a custo",
+   "escopo": "Ajuste do tamanho dos recursos ao uso real sob a ótica financeira: metas de utilização, custo da folga de segurança, superdimensionamento crônico e suas causas, análise de uso histórico por percentis, escolha de tamanho e família de recurso pela relação preço-desempenho, requisições e limites em plataformas compartilhadas, densidade de empacotamento e sobrealocação, dimensionamento de bancos e de serviços com estado, e ciclo contínuo de revisão. Inclui o risco de subdimensionar e como validar a mudança com segurança.",
+   "perguntas_chave": [
+    "Qual utilização alvo é razoável para cada tipo de recurso e quanto custa a folga?",
+    "Como usar dados históricos de uso para recomendar um tamanho sem causar degradação?",
+    "Como comparar opções de recurso pela relação preço-desempenho para uma carga específica?",
+    "Como a densidade de empacotamento e a sobrealocação reduzem custo e que riscos introduzem?",
+    "Como tornar o redimensionamento um processo contínuo e não um mutirão esporádico?"
+   ],
+   "nao_cobre": [
+    "Técnica de capacity planning, modelagem de demanda e teste de carga (assunto 5)",
+    "Mecanismo de autoscaling (assunto 5)",
+    "Profiling e eficiência de processamento e memória (assunto 5)",
+    "Noisy neighbor e isolamento (assuntos 6 e 22)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Cloud FinOps (J.R. Storment, Mike Fuller)",
+     "The Datacenter as a Computer (Barroso, Clidaras, Hölzle)",
+     "Systems Performance (Brendan Gregg)"
+    ],
+    "artigos": [
+     "Autopilot: Workload Autoscaling at Google (Rzadca et al., EuroSys 2020)",
+     "Large-scale cluster management at Google with Borg (Verma et al., EuroSys 2015)",
+     "Resource Central: Understanding and Predicting Workloads for Improved Resource Management in Large Cloud Platforms (Cortez et al., SOSP 2017)",
+     "Heterogeneity and Dynamicity of Clouds at Scale: Google Trace Analysis (Reiss et al., SoCC 2012)"
+    ],
+    "blogs": [
+     "Brendan Gregg's Blog",
+     "Last Week in AWS / The Duckbill Group (Corey Quinn)"
+    ],
+    "sites": [
+     "FinOps Foundation Framework: Workload Optimization (finops.org)",
+     "AWS Well-Architected Framework: Cost Optimization Pillar",
+     "Google Cloud Architecture Framework: Cost optimization"
+    ]
+   },
+   "termos_busca": [
+    "rightsizing cloud resources",
+    "resource utilization targets",
+    "overprovisioning cost",
+    "price performance instance selection",
+    "bin packing overcommit cost",
+    "container requests limits rightsizing",
+    "dimensionamento correto de recursos",
+    "superprovisionamento",
+    "utilização de recursos e custo"
+   ]
+  },
+  {
+   "ordem": 9,
+   "slug": "elasticidade-e-capacidade-ociosa-sob-otica-de-custo",
+   "titulo": "Elasticidade e capacidade ociosa sob a ótica de custo",
+   "escopo": "Como fazer o gasto acompanhar a demanda: custo da capacidade ociosa fora do pico, escala até zero, desligamento programado, ambientes efêmeros e sob demanda, custo de ambientes não produtivos e de infraestrutura de build e teste, combinação de base comprometida com pico elástico, custo de manter capacidade de reserva para recuperação de desastre, e limites econômicos da elasticidade (tempo de aquecimento, granularidade de cobrança, estado). Trata a decisão financeira, não o mecanismo de escalonamento.",
+   "perguntas_chave": [
+    "Quanto custa a capacidade ociosa de uma carga com pico e vale e como reduzi-la?",
+    "Quando escalar até zero compensa e que custos ocultos traz (partida a frio, estado, complexidade)?",
+    "Como reduzir o gasto de ambientes de desenvolvimento, teste e homologação sem perder paridade?",
+    "Como combinar capacidade base comprometida com capacidade elástica para minimizar o custo total?",
+    "Quanto custa cada estratégia de capacidade de reserva para contingência?"
+   ],
+   "nao_cobre": [
+    "Políticas e mecanismo de autoscaling (assunto 5)",
+    "Estratégias de recuperação de desastre e multi-região (assunto 6)",
+    "Ambientes e paridade como técnica (assunto 26)",
+    "Pipeline de entrega (assunto 13)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Cloud FinOps (J.R. Storment, Mike Fuller)",
+     "Cloudonomics (Joe Weinman)",
+     "The Datacenter as a Computer (Barroso, Clidaras, Hölzle)"
+    ],
+    "artigos": [
+     "Above the Clouds: A Berkeley View of Cloud Computing (Armbrust et al., 2009)",
+     "Cloud Programming Simplified: A Berkeley View on Serverless Computing (Jonas et al., 2019)"
+    ],
+    "blogs": [
+     "The Frugal Architect (Werner Vogels)",
+     "Last Week in AWS / The Duckbill Group (Corey Quinn)"
+    ],
+    "sites": [
+     "AWS Well-Architected Framework: Cost Optimization Pillar (Manage demand and supply resources)",
+     "Azure Well-Architected Framework: Cost Optimization",
+     "FinOps Foundation Framework: Workload Optimization (finops.org)"
+    ]
+   },
+   "termos_busca": [
+    "cost of idle capacity",
+    "scale to zero economics",
+    "scheduled shutdown non-production",
+    "ephemeral environments cost",
+    "elasticity cost savings",
+    "standby capacity cost disaster recovery",
+    "capacidade ociosa custo",
+    "escalar a zero",
+    "custo de ambientes não produtivos"
+   ]
+  },
+  {
+   "ordem": 10,
+   "slug": "trade-off-custo-desempenho-e-confiabilidade",
+   "titulo": "Trade-off entre custo, desempenho e confiabilidade",
+   "escopo": "Raciocínio econômico sobre níveis de qualidade: retornos decrescentes, custo marginal de cada milissegundo de latência e de cada nove de disponibilidade, custo da redundância e da replicação, custo de reduzir a cauda de latência, valor de negócio do desempenho, níveis de serviço diferenciados por criticidade, degradação deliberada para economizar e definição de um nível suficiente. Inclui como usar objetivos de nível de serviço como freio contra o excesso de engenharia e como apresentar o trade-off a quem decide.",
+   "perguntas_chave": [
+    "Como estimar o custo marginal de melhorar latência ou disponibilidade em um degrau?",
+    "Como decidir o nível de desempenho e confiabilidade que é suficiente para cada parte do sistema?",
+    "Quanto custa cada padrão de redundância e quando o risco evitado não paga o gasto?",
+    "Como diferenciar níveis de serviço por criticidade para gastar onde importa?",
+    "Como quantificar o valor de negócio do desempenho para comparar com o custo?"
+   ],
+   "nao_cobre": [
+    "Definição de SLI, SLO e error budget (assunto 12)",
+    "Padrões de redundância, multi-região e recuperação de desastre como técnica (assunto 6)",
+    "Orçamento de latência e técnicas de otimização (assunto 5)",
+    "Método geral de análise de trade-offs (assunto 1)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Site Reliability Engineering (Beyer, Jones, Petoff, Murphy) - capítulo Embracing Risk",
+     "Software Architecture in Practice (Bass, Clements, Kazman)",
+     "Software Architecture: The Hard Parts (Ford, Richards, Sadalage, Dehghani)",
+     "The Datacenter as a Computer (Barroso, Clidaras, Hölzle)"
+    ],
+    "artigos": [
+     "The Tail at Scale (Dean, Barroso, CACM 2013)",
+     "Quantifying the Costs and Benefits of Architectural Decisions (Kazman, Asundi, Klein, ICSE 2001)"
+    ],
+    "blogs": [
+     "The Frugal Architect (Werner Vogels)",
+     "All Things Distributed (Werner Vogels)"
+    ],
+    "sites": [
+     "AWS Well-Architected Framework: Cost Optimization Pillar e Reliability Pillar",
+     "Google Cloud Architecture Framework",
+     "web.dev: estudos de caso sobre valor de negócio do desempenho"
+    ]
+   },
+   "termos_busca": [
+    "cost performance trade-off",
+    "cost of availability nines",
+    "diminishing returns reliability",
+    "cost of redundancy",
+    "business value of performance",
+    "good enough architecture",
+    "trade-off custo desempenho",
+    "custo da disponibilidade",
+    "retornos decrescentes confiabilidade"
+   ]
+  },
+  {
+   "ordem": 11,
+   "slug": "retorno-da-otimizacao-e-priorizacao-de-iniciativas-de-custo",
+   "titulo": "Retorno da otimização e priorização de iniciativas de custo",
+   "escopo": "Quando vale otimizar: comparação entre custo de engenharia e economia obtida, prazo de retorno, custo de oportunidade, eficiência de software como alavanca financeira (trabalho por unidade de recurso), escolha de arquitetura de processador e de hardware pela relação preço-desempenho, ordenação das iniciativas por impacto e esforço, diferença entre reduzir preço pago e reduzir consumo, medição da economia realizada versus estimada e risco de otimização prematura ou de economia que aumenta custo operacional.",
+   "perguntas_chave": [
+    "Como calcular se uma otimização paga o tempo de engenharia investido?",
+    "Em que ordem atacar as oportunidades: preço, desperdício, dimensionamento ou reescrita?",
+    "Quando melhorar a eficiência do código rende mais do que ajustar a infraestrutura?",
+    "Como medir a economia efetivamente realizada após a mudança?",
+    "Quais otimizações de custo costumam sair mais caras do que a economia que geram?"
+   ],
+   "nao_cobre": [
+    "Técnicas de profiling e de eficiência de processamento e memória (assunto 5)",
+    "Gestão de débito técnico (assunto 18)",
+    "Estimativa de esforço (assunto 1)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Cloud FinOps (J.R. Storment, Mike Fuller)",
+     "Systems Performance (Brendan Gregg)",
+     "Software Engineering Economics (Barry Boehm)"
+    ],
+    "artigos": [
+     "Energy Efficiency across Programming Languages (Pereira et al., SLE 2017)",
+     "The Cost of Cloud, a Trillion Dollar Paradox (Sarah Wang, Martin Casado, 2021)"
+    ],
+    "blogs": [
+     "Brendan Gregg's Blog",
+     "Prime Video Tech: Scaling up the Prime Video audio/video monitoring service and reducing costs by 90%",
+     "Last Week in AWS / The Duckbill Group (Corey Quinn)"
+    ],
+    "sites": [
+     "FinOps Foundation Framework: Workload Optimization e Rate Optimization (finops.org)",
+     "AWS Well-Architected Framework: Cost Optimization Pillar (Optimize over time)"
+    ]
+   },
+   "termos_busca": [
+    "cost optimization ROI",
+    "engineering time vs cloud cost",
+    "prioritizing cost optimization",
+    "performance engineering cost savings",
+    "price performance processor architecture",
+    "realized savings measurement",
+    "retorno de otimização de custo",
+    "priorização de redução de custos",
+    "custo de engenharia versus infraestrutura"
+   ]
+  },
+  {
+   "ordem": 12,
+   "slug": "custo-de-armazenamento-e-de-dados",
+   "titulo": "Custo de armazenamento e de dados",
+   "escopo": "Economia dos dados em repouso e em uso: classes de armazenamento por frequência de acesso e seus custos de recuperação e de permanência mínima, políticas de transição automática entre classes, compressão, deduplicação, formatos e codificação por apagamento versus replicação, custo de cópias, réplicas, índices, backups e instantâneos, custo de operações e de consultas cobradas por volume lido, custo de bancos gerenciados e de capacidade provisionada de entrada e saída, e crescimento não limitado de dados como direcionador de gasto.",
+   "perguntas_chave": [
+    "Como escolher a classe de armazenamento a partir do padrão de acesso e do custo de recuperação?",
+    "Quanto custa cada cópia adicional do dado (réplica, índice, backup, instantâneo) e como controlar esse multiplicador?",
+    "Como compressão, formato e codificação por apagamento alteram o custo por unidade armazenada?",
+    "Como evitar custo excessivo em modelos cobrados por volume de dados lido ou por operação?",
+    "Como projetar para que o custo de dados não cresça indefinidamente com o tempo?"
+   ],
+   "nao_cobre": [
+    "Política de retenção, arquivamento e expurgo como requisito (assunto 17)",
+    "Estratégia de backup e restore (assunto 17)",
+    "Modelagem, índices e particionamento como técnica de banco (assunto 4)",
+    "Data warehouse, lakehouse e pipelines (assunto 30)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann)",
+     "Cloud FinOps (J.R. Storment, Mike Fuller)",
+     "The Datacenter as a Computer (Barroso, Clidaras, Hölzle)"
+    ],
+    "artigos": [
+     "f4: Facebook's Warm BLOB Storage System (Muralidhar et al., OSDI 2014)"
+    ],
+    "blogs": [
+     "Last Week in AWS / The Duckbill Group (Corey Quinn)",
+     "All Things Distributed (Werner Vogels)"
+    ],
+    "sites": [
+     "AWS Well-Architected Framework: Cost Optimization Pillar",
+     "Google Cloud Architecture Framework: Cost optimization (storage)",
+     "Azure Well-Architected Framework: Cost Optimization"
+    ]
+   },
+   "termos_busca": [
+    "storage cost optimization",
+    "storage tiering economics",
+    "hot warm cold storage cost",
+    "erasure coding vs replication cost",
+    "snapshot backup cost sprawl",
+    "pay per scan query cost",
+    "database cost optimization",
+    "custo de armazenamento em nuvem",
+    "classes de armazenamento por frequência de acesso",
+    "custo de banco de dados gerenciado"
+   ]
+  },
+  {
+   "ordem": 13,
+   "slug": "custo-de-rede-e-transferencia-de-dados",
+   "titulo": "Custo de rede e transferência de dados",
+   "escopo": "Custos de tráfego que raramente aparecem no desenho: saída de dados para a internet, tráfego entre zonas e entre regiões, tráfego por intermediários cobrados por volume (tradução de endereços, balanceadores, conexões privadas), gravidade dos dados, efeito da topologia e da localização dos componentes no gasto, comunicação tagarela entre serviços, compressão e formatos compactos, uso de borda e cache para reduzir saída, e o custo de transferência como barreira de saída de um fornecedor.",
+   "perguntas_chave": [
+    "Quais fluxos de dados são cobrados e como mapeá-los em um diagrama de arquitetura?",
+    "Como a distribuição entre zonas e regiões multiplica o custo de tráfego?",
+    "Que decisões de topologia e de localização reduzem transferência cobrada?",
+    "Como o padrão de comunicação entre serviços afeta o custo de rede?",
+    "Como considerar o custo de saída de dados em decisões de migração e de múltiplos fornecedores?"
+   ],
+   "nao_cobre": [
+    "Desempenho de rede e protocolos (assunto 5)",
+    "CDN e cache como técnica (assunto 5)",
+    "DNS, proxies e segmentação de rede (assunto 26)",
+    "Arquitetura multi-região (assunto 6)",
+    "Estratégia de saída de fornecedor (assunto 18)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Cloud FinOps (J.R. Storment, Mike Fuller)",
+     "The Datacenter as a Computer (Barroso, Clidaras, Hölzle)"
+    ],
+    "artigos": [
+     "The Cost of a Cloud: Research Problems in Data Center Networks (Greenberg et al., SIGCOMM CCR 2009)"
+    ],
+    "blogs": [
+     "The Cloudflare Blog: AWS's Egregious Egress",
+     "Last Week in AWS / The Duckbill Group (Corey Quinn)"
+    ],
+    "sites": [
+     "AWS Well-Architected Framework: Cost Optimization Pillar (data transfer)",
+     "Google Cloud Architecture Framework: Cost optimization (networking)"
+    ]
+   },
+   "termos_busca": [
+    "data transfer cost",
+    "egress fees",
+    "cross-zone traffic cost",
+    "inter-region data transfer cost",
+    "NAT gateway cost",
+    "data gravity",
+    "custo de transferência de dados",
+    "taxa de saída de dados",
+    "custo de tráfego entre zonas"
+   ]
+  },
+  {
+   "ordem": 14,
+   "slug": "economia-de-modelos-de-execucao-e-servicos-gerenciados",
+   "titulo": "Economia de modelos de execução e serviços gerenciados",
+   "escopo": "Comparação financeira entre formas de executar a mesma carga: recurso dedicado sempre ligado, plataforma compartilhada de contêineres, execução sob demanda cobrada por invocação e serviço totalmente gerenciado. Cobre curvas de custo por volume, ponto de equilíbrio entre cobrança por uso e capacidade provisionada, sobrepreço de serviço gerenciado versus custo operacional de operar por conta própria, custo de plataforma interna e sua amortização, e casos em que consolidar ou desagregar componentes muda a fatura em ordem de grandeza.",
+   "perguntas_chave": [
+    "A partir de que volume a cobrança por invocação fica mais cara que capacidade provisionada?",
+    "Como comparar o sobrepreço de um serviço gerenciado com o custo de pessoas para operar o equivalente?",
+    "Como a granularidade da decomposição em serviços afeta o custo total?",
+    "Quando uma plataforma compartilhada interna compensa e como amortizar seu custo?",
+    "Quais sinais indicam que o modelo de execução escolhido deixou de ser o mais econômico?"
+   ],
+   "nao_cobre": [
+    "Critérios técnicos de escolha entre máquina virtual, contêiner e funções (assunto 26)",
+    "Construir versus comprar e dependência de fornecedor (assunto 18)",
+    "Estilos arquiteturais e decomposição (assunto 2)",
+    "Custo por token de IA (assunto 24)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Cloud Strategy (Gregor Hohpe)",
+     "Cloud FinOps (J.R. Storment, Mike Fuller)",
+     "Cloudonomics (Joe Weinman)"
+    ],
+    "artigos": [
+     "Cloud Programming Simplified: A Berkeley View on Serverless Computing (Jonas et al., 2019)",
+     "Serverless Computing: One Step Forward, Two Steps Back (Hellerstein et al., CIDR 2019)",
+     "Serverless Applications: Why, When, and How? (Eismann et al., IEEE Software 2021)"
+    ],
+    "blogs": [
+     "Prime Video Tech: Scaling up the Prime Video audio/video monitoring service and reducing costs by 90%",
+     "37signals Dev: Why we're leaving the cloud (David Heinemeier Hansson)",
+     "The Architect Elevator (Gregor Hohpe)"
+    ],
+    "sites": [
+     "AWS Well-Architected Framework: Serverless Applications Lens",
+     "AWS Well-Architected Framework: Cost Optimization Pillar"
+    ]
+   },
+   "termos_busca": [
+    "serverless vs containers cost break-even",
+    "managed service premium vs self-hosted cost",
+    "pay per invocation economics",
+    "platform cost amortization",
+    "microservices cost overhead",
+    "economia de serverless",
+    "custo de serviço gerenciado versus operar por conta própria",
+    "ponto de equilíbrio serverless"
+   ]
+  },
+  {
+   "ordem": 15,
+   "slug": "padroes-de-arquitetura-orientada-a-custo",
+   "titulo": "Padrões de arquitetura orientada a custo",
+   "escopo": "Decisões de projeto que reduzem o custo estrutural do sistema: alinhar o custo ao uso e à receita, processamento em lote e assíncrono para cargas adiáveis, agrupamento de operações, consolidação e compartilhamento de recursos com maior densidade, camadas de serviço diferenciadas por criticidade, limitação e modelagem de demanda, eliminação de trabalho desnecessário, processamento próximo ao dado, escolha consciente do que não construir e arquitetura capaz de evoluir quando o perfil de custo muda. Trata cada padrão pelo efeito econômico e pelos riscos que introduz.",
+   "perguntas_chave": [
+    "Quais padrões de projeto fazem o custo crescer proporcionalmente ao valor entregue?",
+    "Quando adiar, agrupar ou tornar assíncrono um trabalho reduz custo sem prejudicar o usuário?",
+    "Como a densidade e o compartilhamento de recursos reduzem custo e quais limites de isolamento impõem?",
+    "Como projetar componentes para que possam ser trocados quando deixarem de ser econômicos?",
+    "Quais funcionalidades ou garantias custam desproporcionalmente e podem ser simplificadas?"
+   ],
+   "nao_cobre": [
+    "Cache como técnica (assunto 5)",
+    "Filas e mensageria como mecanismo (assunto 8)",
+    "Modelos de isolamento multi-tenant (assunto 22)",
+    "Arquitetura evolutiva e fitness functions (assunto 18)",
+    "Estilos arquiteturais (assunto 2)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Cloud Strategy (Gregor Hohpe)",
+     "Fundamentals of Software Architecture (Mark Richards, Neal Ford)",
+     "Building Green Software (Anne Currie, Sarah Hsu, Sara Bergman)"
+    ],
+    "artigos": [
+     "Above the Clouds: A Berkeley View of Cloud Computing (Armbrust et al., 2009)"
+    ],
+    "blogs": [
+     "The Frugal Architect (Werner Vogels)",
+     "All Things Distributed (Werner Vogels)",
+     "Prime Video Tech: Scaling up the Prime Video audio/video monitoring service and reducing costs by 90%"
+    ],
+    "sites": [
+     "AWS Well-Architected Framework: Cost Optimization Pillar (Cost-effective resources)",
+     "Azure Well-Architected Framework: Cost Optimization design principles e tradeoffs",
+     "Google Cloud Architecture Framework: Cost optimization"
+    ]
+   },
+   "termos_busca": [
+    "cost-aware architecture patterns",
+    "frugal architecture laws",
+    "cost optimization design patterns",
+    "align cost to revenue architecture",
+    "demand shaping batching cost",
+    "resource consolidation density",
+    "padrões de arquitetura para redução de custo",
+    "arquitetura frugal",
+    "projeto orientado a custo"
+   ]
+  },
+  {
+   "ordem": 16,
+   "slug": "desperdicio-de-recursos",
+   "titulo": "Desperdício de recursos: identificação e eliminação",
+   "escopo": "Taxonomia e tratamento do gasto que não gera valor: recursos ociosos, órfãos e esquecidos, superdimensionados, duplicados, ambientes abandonados, dados e cópias sem dono, versões e artefatos acumulados, capacidade comprometida não utilizada, trabalho computacional inútil (retentativas em excesso, sondagem, reprocessamento, tarefas sem consumidor) e funcionalidades sem uso. Cobre detecção por inventário e métricas de uso, política de expiração e ciclo de vida de recursos, rotina de limpeza segura, prevenção na origem e medição da taxa de desperdício.",
+   "perguntas_chave": [
+    "Quais são as categorias de desperdício mais comuns e como detectar cada uma?",
+    "Como distinguir um recurso ocioso de um recurso raramente usado mas necessário?",
+    "Como remover recursos com segurança, com dono identificado e possibilidade de reversão?",
+    "Que políticas de ciclo de vida impedem o acúmulo de recursos órfãos?",
+    "Como identificar trabalho computacional que consome recursos sem produzir resultado útil?"
+   ],
+   "nao_cobre": [
+    "Toil e trabalho manual repetitivo (assunto 12)",
+    "Expurgo e retenção de dados como política (assunto 17)",
+    "Débito técnico (assunto 18)",
+    "Retentativas e backoff como mecanismo (assunto 6)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Cloud FinOps (J.R. Storment, Mike Fuller)",
+     "Lean Software Development: An Agile Toolkit (Mary Poppendieck, Tom Poppendieck)",
+     "Building Green Software (Anne Currie, Sarah Hsu, Sara Bergman)"
+    ],
+    "artigos": [
+     "Large-scale cluster management at Google with Borg (Verma et al., EuroSys 2015)"
+    ],
+    "blogs": [
+     "Last Week in AWS / The Duckbill Group (Corey Quinn)",
+     "The Frugal Architect (Werner Vogels)"
+    ],
+    "sites": [
+     "FinOps Foundation Framework: Workload Optimization (finops.org)",
+     "AWS Well-Architected Framework: Cost Optimization Pillar",
+     "Green Software Foundation: Green Software Patterns (patterns.greensoftware.foundation)"
+    ]
+   },
+   "termos_busca": [
+    "cloud waste",
+    "idle resources detection",
+    "orphaned resources cleanup",
+    "zombie resources",
+    "resource lifecycle expiration policy",
+    "wasted compute work",
+    "desperdício em nuvem",
+    "recursos ociosos e órfãos",
+    "limpeza de recursos não utilizados"
+   ]
+  },
+  {
+   "ordem": 17,
+   "slug": "sustentabilidade-e-carbono",
+   "titulo": "Sustentabilidade e carbono em software",
+   "escopo": "Impacto ambiental como requisito de arquitetura. Cobre fundamentos (energia, potência, proporcionalidade energética, eficiência de instalações, carbono operacional e incorporado no hardware, escopos de emissão, intensidade de carbono da eletricidade), medição e estimativa da pegada de um sistema com métricas por unidade funcional e suas limitações, e técnicas de redução: eficiência energética, aumento de utilização e vida útil do hardware, deslocamento de carga no tempo e no espaço conforme a intensidade de carbono, modelagem de demanda, redução de dados trafegados e armazenados, impacto no dispositivo do usuário. Inclui a relação e os conflitos entre reduzir custo e reduzir carbono, e a comunicação honesta dos resultados.",
+   "perguntas_chave": [
+    "Quais são as fontes de emissão de um sistema de software e como se dividem entre operação e hardware?",
+    "Como medir ou estimar a pegada de carbono por unidade de trabalho e quais as limitações dos dados disponíveis?",
+    "Que decisões de arquitetura reduzem mais as emissões: eficiência, utilização, localização ou horário de execução?",
+    "Como projetar cargas que se adaptam à intensidade de carbono da rede elétrica?",
+    "Onde reduzir custo e reduzir carbono coincidem e onde entram em conflito?",
+    "Como incluir metas de sustentabilidade em requisitos e revisões sem cair em alegações enganosas?"
+   ],
+   "nao_cobre": [
+    "Ética de software e responsabilidade profissional em geral (assunto 21)",
+    "Consumo de energia e impacto de modelos de IA em detalhe (assunto 24)",
+    "Técnicas de eficiência de processamento e memória (assunto 5)",
+    "Desempenho e arquitetura do lado do cliente (assunto 19)"
+   ],
+   "cobre_obrigatorios": [
+    "sustentabilidade e carbono"
+   ],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Building Green Software (Anne Currie, Sarah Hsu, Sara Bergman)",
+     "The Datacenter as a Computer (Barroso, Clidaras, Hölzle)",
+     "Sustainable Web Design (Tom Greenwood)",
+     "Designing for Sustainability (Tim Frick)"
+    ],
+    "artigos": [
+     "The Case for Energy-Proportional Computing (Barroso, Hölzle, IEEE Computer 2007)",
+     "Recalibrating global data center energy-use estimates (Masanet et al., Science 2020)",
+     "Chasing Carbon: The Elusive Environmental Footprint of Computing (Gupta et al., HPCA 2021)",
+     "Carbon-Aware Computing for Datacenters (Radovanović et al., IEEE Transactions on Power Systems)",
+     "Let's Wait Awhile: How Temporal Workload Shifting Can Reduce Carbon Emissions in the Cloud (Wiesner et al., Middleware 2021)",
+     "Energy Efficiency across Programming Languages (Pereira et al., SLE 2017)"
+    ],
+    "blogs": [
+     "Green Software Foundation Blog",
+     "Adrian Cockcroft (blog pessoal, textos sobre sustentabilidade em nuvem)",
+     "All Things Distributed (Werner Vogels)"
+    ],
+    "sites": [
+     "Green Software Foundation: Software Carbon Intensity Specification (ISO/IEC 21031)",
+     "Green Software Foundation: Green Software Practitioner (learn.greensoftware.foundation)",
+     "Green Software Foundation: Green Software Patterns",
+     "AWS Well-Architected Framework: Sustainability Pillar",
+     "Greenhouse Gas Protocol: Corporate Accounting and Reporting Standard",
+     "W3C Web Sustainability Guidelines",
+     "Cloud Carbon Footprint: metodologia (cloudcarbonfootprint.org)",
+     "Electricity Maps"
+    ]
+   },
+   "termos_busca": [
+    "green software engineering",
+    "software carbon intensity SCI",
+    "carbon-aware computing",
+    "energy proportional computing",
+    "embodied carbon hardware",
+    "carbon intensity electricity grid workload shifting",
+    "GreenOps",
+    "sustainable software architecture",
+    "software verde",
+    "pegada de carbono de software",
+    "computação consciente de carbono",
+    "sustentabilidade em arquitetura de software"
+   ]
+  },
+  {
+   "ordem": 18,
+   "slug": "antipadroes-e-criterios-de-decisao-em-custo-e-eficiencia",
+   "titulo": "Antipadrões e critérios de decisão em custo e eficiência",
+   "escopo": "Síntese transversal do assunto: erros recorrentes (custo ignorado até a fatura chegar, economia que degrada confiabilidade, otimização prematura, compromisso de capacidade mal calibrado, alocação inexistente, metas de custo sem unidade de negócio, complexidade adicionada para economizar pouco, corte linear de gasto, transferência de custo para outro time ou para o usuário) e um roteiro de decisão que indica qual técnica aplicar conforme fase do produto, perfil de carga e maior direcionador de gasto. Inclui lista de verificação de custo para revisão de arquitetura.",
+   "perguntas_chave": [
+    "Quais antipadrões de custo aparecem com mais frequência e como reconhecê-los cedo?",
+    "Como decidir por onde começar a redução de custo em um sistema existente?",
+    "Que perguntas de custo devem constar em uma revisão de arquitetura?",
+    "Quando uma economia é falsa por deslocar o custo para operação, confiabilidade ou outro time?",
+    "Como adaptar o rigor de gestão de custo à fase e ao porte do produto?"
+   ],
+   "nao_cobre": [
+    "Antipadrões de escalabilidade e desempenho (assunto 5)",
+    "Antipadrões de decisão e documentação (assunto 18)",
+    "Revisão de prontidão para produção (assunto 12)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Cloud FinOps (J.R. Storment, Mike Fuller)",
+     "Cloud Strategy (Gregor Hohpe)",
+     "Software Architecture: The Hard Parts (Ford, Richards, Sadalage, Dehghani)"
+    ],
+    "artigos": [
+     "The Cost of Cloud, a Trillion Dollar Paradox (Sarah Wang, Martin Casado, 2021)"
+    ],
+    "blogs": [
+     "The Frugal Architect (Werner Vogels)",
+     "Last Week in AWS / The Duckbill Group (Corey Quinn)",
+     "37signals Dev: Why we're leaving the cloud (David Heinemeier Hansson)"
+    ],
+    "sites": [
+     "AWS Well-Architected Framework: Cost Optimization Pillar",
+     "Azure Well-Architected Framework: Cost Optimization (checklist e tradeoffs)",
+     "FinOps Foundation Framework (finops.org)"
+    ]
+   },
+   "termos_busca": [
+    "cloud cost anti-patterns",
+    "cost optimization mistakes",
+    "cost optimization checklist architecture review",
+    "false economy cloud savings",
+    "FinOps anti-patterns",
+    "antipadrões de custo em nuvem",
+    "checklist de custo para revisão de arquitetura",
+    "erros comuns de otimização de custos"
+   ]
+  }
+ ]
+}

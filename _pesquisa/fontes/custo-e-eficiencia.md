@@ -1,0 +1,365 @@
+---
+assunto: custo-e-eficiencia
+tipo: registro bruto de fontes
+---
+
+# Fontes abertas: custo-e-eficiencia
+
+Registro das URLs abertas na pesquisa dos 18 tópicos, sem duplicatas, agrupadas por tipo. "Tópicos" lista os números dos tópicos que usaram a fonte. Livros foram em geral abertos só por página da editora, descrição ou metadados, sem leitura de capítulo; os livros Cloud FinOps, Cloudonomics, Software Architecture in Practice e Cloud Strategy foram citados por conhecimento consolidado. Páginas de finops.org e das editoras retornaram 403; ver ressalvas em cada tópico.
+
+## Livros (14)
+
+- https://www.google.com/books/feeds/volumes?q=intitle:cloud+finops+storment
+  - Tópicos: 01
+  - Embasa: Só metadados de Cloud FinOps; texto não acessado
+- https://www.oreilly.com/library/view/software-architecture-in/0321154959/ch12.html
+  - Tópicos: 03
+  - Embasa: Introdução do cap. 12 (CBAM) de Software Architecture in Practice
+- https://www.google.com/books/feeds/volumes?q=isbn:9781492054627
+  - Tópicos: 05
+  - Embasa: Só metadados de Cloud FinOps; conteúdo por conhecimento consolidado
+- https://courses.cs.washington.edu/courses/cse550/21au/papers/CSE550.DCAsAComputer.pdf
+  - Tópicos: 08
+  - Embasa: The Datacenter as a Computer (1ª ed., 2009): utilização de 10%-50%, tamanho de servidor, potência encalhada
+- https://oreilly.com/library/view/cloud-finops-2nd/9781492098348
+  - Tópicos: 08
+  - Embasa: Cloud FinOps 2ª ed.: só sumário em resultado de busca
+- https://research.google/pubs/the-datacenter-as-a-computer-an-introduction-to-the-design-of-warehouse-scale-machines-second-edition/
+  - Tópicos: 09
+  - Embasa: Página de resumo de The Datacenter as a Computer (texto não lido)
+- https://sre.google/sre-book/embracing-risk/
+  - Tópicos: 10
+  - Embasa: Custo não linear, valor marginal de um nove, níveis diferenciados, meta como piso e teto
+- https://books.google.com.br/books?id=WXD0zgEACAAJ&redir_esc=y
+  - Tópicos: 11
+  - Embasa: Cloud FinOps: custo tende a subir sem gestão ativa; só a descrição foi lida
+- https://www.google.com/books/feeds/volumes?q=isbn:9781449373320
+  - Tópicos: 12
+  - Embasa: DDIA: só descrição aberta; capítulos citados por conhecimento consolidado
+- https://www.google.com/books/feeds/volumes?q=isbn:9781492054610
+  - Tópicos: 12, 18
+  - Embasa: Cloud FinOps: só descrição aberta; Metadados de Cloud FinOps; texto não aberto
+- https://livebook.manning.com/book/practical-finops/chapter-9
+  - Tópicos: 13
+  - Embasa: Padrões caros de rede, caminhos privados, compressão e co-localização (só sumário e introdução)
+- https://architectelevator.com/book/
+  - Tópicos: 15
+  - Embasa: Página de Cloud Strategy (Hohpe); só descrição
+- https://en.wikipedia.org/wiki/Lean_software_development
+  - Tópicos: 16
+  - Embasa: Tabela 1.1 de Poppendieck: desperdícios da manufatura mapeados a software
+- https://sites.google.com/view/strategicallygreen/chapter-5-carbon-awareness
+  - Tópicos: 17
+  - Embasa: Resumo do cap. 5 de Building Green Software: carbono-consciência, deslocamento no tempo e no espaço
+
+## Artigos (24)
+
+- https://www2.eecs.berkeley.edu/Pubs/TechRpts/2009/EECS-2009-28.pdf
+  - Tópicos: 01, 02, 09, 15
+  - Embasa: Elasticidade, risco, fator 1,7, utilização de 60% a 80%, capex versus pagar por uso; Pagamento por uso como transferência de risco, utilização 5 a 20%, pico 2 a 10 vezes a média; Exemplo 500/100/300 (fator 1,7), utilização 5-20%, pico 2-10x média; Elasticidade, pico/média, teto de utilização de 60% a 80%
+- https://a16z.com/the-cost-of-cloud-a-trillion-dollar-paradox/
+  - Tópicos: 01, 02, 04, 11, 18
+  - Embasa: Custo por fase do produto, margem bruta e portabilidade; Economia de repatriação e repatriação incremental (posição minoritária); Peso da infraestrutura no custo da receita e margem bruta; nota minoritária de repatriação; Peso da infraestrutura na margem bruta, repatriação parcial, ganhos de 10% a 40% com otimização contínua; Custo na margem, momento tardio, gasto como KPI, posição minoritária de repatriação
+- https://csiac.dtic.mil/articles/cloudonomics-a-rigorous-approach-to-cloud-benefit-quantification/2
+  - Tópicos: 02, 09
+  - Embasa: Fórmula P/A > U e regra híbrida 1/U (Weinman); Regra P/A > U, regra de faixas f vs 1/U, ocioso da capacidade dimensionada no pico
+- https://www.sei.cmu.edu/library/making-architecture-design-decisions-an-economic-approach
+  - Tópicos: 03
+  - Embasa: CBAM: custo, benefício, cronograma e risco (Kazman, Asundi, Klein)
+- https://services.google.com/fh/files/misc/cloud_finops_shared_services_cost_allocation_whitepaper.pdf
+  - Tópicos: 05
+  - Embasa: Showback vs chargeback, custo direto vs compartilhado, métodos de rateio, categorias de rótulos
+- https://arxiv.org/html/2508.19284v1
+  - Tópicos: 06
+  - Embasa: Negação de carteira: variantes de ataque, contramedidas e trade-offs
+- https://se-radio.net/2023/02/episode-550-j-r-storment-and-mike-fuller-on-cloud-finops-financial-operations/
+  - Tópicos: 07
+  - Embasa: Entrevista dos autores de Cloud FinOps: cultura, papéis, evolução do time (podcast)
+- https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/43438.pdf
+  - Tópicos: 08, 16
+  - Embasa: Borg: reserva e reclamação de recursos, requisição versus limite, empacotamento; Borg: reclamação de recursos, recursos presos, margem de segurança
+- https://homepages.dcc.ufmg.br/~cunha/teaching/20221/cloudcomp/readings/10-readings/rzadca20autopilot.pdf
+  - Tópicos: 08
+  - Embasa: Autopilot: folga 46%-60% versus 23%-31%, meia-vida, percentis, margem 10%-15%
+- https://research.google/pubs/autopilot-workload-autoscaling-at-google-scale/
+  - Tópicos: 08
+  - Embasa: Resumo do Autopilot: folga e redução de casos de falta de memória
+- https://www2.eecs.berkeley.edu/Pubs/TechRpts/2019/EECS-2019-3.pdf
+  - Tópicos: 09
+  - Embasa: Escala até zero, cobrança fina, partida a frio, limites de estado
+- https://research.google/pubs/the-tail-at-scale/
+  - Tópicos: 10
+  - Embasa: Tolerância à cauda reaproveitando recursos de tolerância a falhas (só resumo)
+- https://haslab.github.io/SAFER/scp21.pdf
+  - Tópicos: 11
+  - Embasa: Tempo e energia correlacionados mas não proporcionais entre linguagens
+- https://ar5iv.labs.arxiv.org/html/1308.1887
+  - Tópicos: 12
+  - Embasa: Replicação vs apagamento: sobrecarga, reconstrução, latência
+- https://www.microsoft.com/en-us/research/publication/the-cost-of-a-cloud-research-problems-in-data-center-networks/
+  - Tópicos: 13
+  - Embasa: Custo de rede de data center, recursos encalhados (só abstract)
+- https://www.asecib.ase.ro/cc/articole/Inevitability%20of%20Cloud.pdf
+  - Tópicos: 14
+  - Embasa: Regra pico-média > sobrepreço e híbrido quando pico < 1/sobrepreço (Weinman)
+- https://arxiv.org/pdf/1812.03651
+  - Tópicos: 14
+  - Embasa: Custos de passagem de dados por armazenamento e fila em funções (Hellerstein et al.)
+- https://arxiv.org/pdf/2009.08173
+  - Tópicos: 14
+  - Embasa: Adoção de serverless por custo, carga em rajadas, redução de custo contestada (Eismann et al.)
+- https://research.google/pubs/large-scale-cluster-management-at-google-with-borg/
+  - Tópicos: 16
+  - Embasa: Resumo do Borg: utilização alta por admission control e empacotamento
+- https://www.barroso.org/publications/ieee_computer07.pdf
+  - Tópicos: 17
+  - Embasa: Proporcionalidade energética: utilização de 10% a 50%
+- https://arxiv.org/abs/2011.02839
+  - Tópicos: 17
+  - Embasa: Carbono incorporado domina a pegada de equipamentos modernos
+- https://arxiv.org/abs/2110.13234
+  - Tópicos: 17
+  - Embasa: Deslocamento temporal de cargas tolerantes a atraso
+- https://arxiv.org/html/2306.06502v2
+  - Tópicos: 17
+  - Embasa: Limites práticos do deslocamento temporal e espacial
+- https://www.mccormick.northwestern.edu/news/articles/2020/02/data-centers-use-less-energy-than-you-think.html
+  - Tópicos: 17
+  - Embasa: Masanet et al. 2020: consumo de data centers estável apesar da demanda (nota de divulgação)
+
+## Blogs (18)
+
+- https://thefrugalarchitect.com/laws/
+  - Tópicos: 01, 03, 04, 07, 09, 10, 15, 16, 18
+  - Embasa: Sete leis, custo como requisito não funcional, alinhamento ao negócio, camadas de criticidade; Sete leis: custo como requisito, alinhamento à receita, trade-offs, observabilidade; Alinhar custo à dimensão de receita; Sete leis do arquiteto frugal; Leis do Frugal Architect, camadas de criticidade e controles de custo; Custo como requisito não funcional, trade-offs, camadas de criticidade; Sete leis: custo como requisito, alinhamento à receita, camadas por criticidade; Leis IV a VII: observabilidade de custo, controles por criticidade, otimização incremental; Sete leis: custo como requisito, trade-offs, controles por criticidade
+- https://basecamp.com/cloud-exit
+  - Tópicos: 02
+  - Embasa: Caso de saída da nuvem, economia projetada e ressalvas
+- https://www.datadoghq.com/blog/cloud-unit-economics.md
+  - Tópicos: 04
+  - Embasa: Definições, piso de preço, metas, leitura de tendência, armadilhas
+- https://www.infoq.com/news/2025/08/denial-of-wallet-attack-cloud
+  - Tópicos: 06
+  - Embasa: Teto de escala, alertas acionáveis, debate entre teto monetário e disponibilidade
+- https://vercel.com/blog/mitigating-denial-of-wallet-risks-with-vercel
+  - Tópicos: 06
+  - Embasa: Monitoramento de uso em tempo real, limite de taxa, filtro de robôs
+- https://www.thefrugalarchitect.com/
+  - Tópicos: 06, 07
+  - Embasa: Leis IV e V: observabilidade de custo e controles em camadas de criticidade; Títulos das leis
+- https://www.brendangregg.com/blog/2025-08-04/when-to-hire-a-computer-performance-engineering-team-2025-part1.html
+  - Tópicos: 11
+  - Embasa: Meta de 5% a 10% de economia anual composta, análise que evitou reescrita
+- https://infoq.com/news/2023/05/prime-ec2-ecs-saves-costs
+  - Tópicos: 11, 14, 15
+  - Embasa: Caso Prime Video: custo causado pela sobrecarga da arquitetura, consolidação em um processo; Caso Prime Video: custo dominado por armazenamento intermediário e orquestração; Consolidação de etapas em um processo com dados em memória, ressalvas
+- https://blog.acolyer.org/2014/12/16/f4-facebooks-warm-blob-storage-system/
+  - Tópicos: 12
+  - Embasa: f4: temperatura por idade, fator de replicação 3,6 para 2,8 e 2,1
+- https://blog.cloudflare.com/aws-egregious-egress/
+  - Tópicos: 13
+  - Embasa: Cobrança por volume sobre custo de trânsito, assimetria entrada e saída, tarifa de saída como retenção
+- https://cloud.google.com/blog/products/networking/networking-cost-optimization-best-practices
+  - Tópicos: 13
+  - Embasa: Registros de fluxo, tarifa por região, tráfego intrazona, zona única versus disponibilidade
+- https://www.duckbillhq.com/blog/understanding-data-transfer-in-aws/
+  - Tópicos: 13
+  - Embasa: Complexidade do mapa de preços de transferência (só introdução)
+- https://world.hey.com/dhh/why-we-re-leaving-the-cloud-654b47e0
+  - Tópicos: 14, 18
+  - Embasa: Posição minoritária: saída da nuvem para carga estável; afirmações não auditadas; Posição minoritária sobre hospedagem própria
+- https://www.allthingsdistributed.com/2023/05/monoliths-are-not-dinosaurs.html
+  - Tópicos: 14
+  - Embasa: Revisar arquitetura a cada ordem de grandeza; combinar serviços com mesmos requisitos
+- https://www.infoq.com/articles/architect-software-for-greener-future/
+  - Tópicos: 15
+  - Embasa: Moldagem de demanda, utilização, mistura de cargas
+- https://www.infoq.com/articles/cloud-waste-management
+  - Tópicos: 16
+  - Embasa: Definição de desperdício, categorias, causas, detecção por política, tags, métricas
+- https://www.techtarget.com/searchcloudcomputing/tip/Experts-share-7-real-world-FinOps-mistakes-to-avoid
+  - Tópicos: 18
+  - Embasa: Erros de FinOps: projeto pontual, cultura, visibilidade sem automação, tags
+- https://www.prosperops.com/blog/8-cloud-commitment-mistakes-to-avoid-for-effective-rate-optimization
+  - Tópicos: 18
+  - Embasa: Erros de compromisso de capacidade
+
+## Sites (59)
+
+- https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/principles
+  - Tópicos: 01, 15, 18
+  - Embasa: Modelo de custo, orçamento, guardrails, ambientes, monitoramento; Princípios, densidade, ativo-ativo, custo otimizado não é custo baixo; Princípios e trade-offs de custo
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html
+  - Tópicos: 01, 02, 03, 10, 12, 15, 16, 18
+  - Embasa: Definição de otimização de custo, áreas de prática; Seleção de modelo de preço como parte do pilar de custo (só índice); Visão geral do pilar de custo: custo esperado antes de rodar, metas; Melhor razão custo/valor, otimização contínua; Custo como prática contínua e equilíbrio custo-valor; Áreas do pilar de custo e custo ótimo; Ciclo de vida de recursos, otimização contínua; Áreas do pilar de custo e razão custo/valor
+- https://docs.cloud.google.com/architecture/framework/cost-optimization
+  - Tópicos: 01, 08, 15
+  - Embasa: Quatro princípios de otimização de custo; Provisionar só o necessário e otimizar continuamente; Quatro princípios do pilar de custo
+- https://learn.microsoft.com/en-us/cloud-computing/finops/framework/quantify/unit-economics
+  - Tópicos: 01, 04
+  - Embasa: Economia unitária, unidade de negócio, uso não atribuível; Definição, telemetria, rateio por utilização, uso não mapeado
+- https://learn.microsoft.com/en-us/cloud-computing/finops/framework/optimize/rates
+  - Tópicos: 02
+  - Embasa: Otimização de taxa: compromisso por uso vs por gasto, riscos, alertas
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-best-practices.html
+  - Tópicos: 02
+  - Embasa: Requisitos de carga para capacidade interruptível, diversificação
+- https://discuss.google.dev/t/cloud-finops-a-guide-to-cloud-financial-forecasting/163918
+  - Tópicos: 03
+  - Embasa: Métodos de previsão por categoria, granularidade, cadência, limiar de variância
+- https://docs.aws.amazon.com/wellarchitected/latest/saas-lens/expenditure-awareness.html
+  - Tópicos: 04, 05
+  - Embasa: Consumo por tenant, custo por tenant por plano, correlação com receita; Medição de consumo por inquilino e junção com custo
+- https://learn.microsoft.com/en-us/cloud-computing/finops/framework/understand/allocation
+  - Tópicos: 05
+  - Embasa: Alocação, hierarquia, rótulos, enforcement, herança, KPIs
+- https://www.opencost.io/docs/specification
+  - Tópicos: 05
+  - Embasa: Custo de carga max(reservado, usado), ocioso, distribuição de compartilhado
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/cost_monitor_usage_config_tools.html
+  - Tópicos: 06
+  - Embasa: Painéis por perfil, orçamentos por escopo, alertas sobre realizado e previsto
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/cost_cloud_financial_management_usage_report.html
+  - Tópicos: 06
+  - Embasa: Períodos de orçamento, ações automáticas ou aprovadas, ciclo de revisão
+- https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-best-practices.html
+  - Tópicos: 06
+  - Embasa: Atraso dos dados de cobrança, alertas únicos versus repetíveis, armadilha da escala automática
+- https://docs.aws.amazon.com/cost-management/latest/userguide/manage-ad.html
+  - Tópicos: 06
+  - Embasa: Anomalia com sazonalidade, causa raiz por dimensão, atraso de até 24 horas
+- https://learn.microsoft.com/en-us/cloud-computing/finops/framework/understand/anomalies
+  - Tópicos: 06
+  - Embasa: Gestão de anomalias, KPIs do processo e fluxos de resposta
+- https://microsoft.github.io/Threat-Matrix-for-Cloud-Web-Applications/techniques/Denial%20of%20wallet/
+  - Tópicos: 06
+  - Embasa: Mitigações: limite de taxa, guardas de custo, cotas e limites de concorrência
+- https://learn.microsoft.com/en-us/cloud-computing/finops/framework/finops-framework
+  - Tópicos: 07
+  - Embasa: Princípios, fases, personas, capacidades e maturidade da FinOps Foundation
+- https://learn.microsoft.com/en-us/cloud-computing/finops/framework/manage/governance
+  - Tópicos: 07
+  - Embasa: Política e governança automatizada, auditoria antes de bloqueio
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/practice-cloud-financial-management.html
+  - Tópicos: 07
+  - Embasa: Pilares ver/economizar/planejar/operar e práticas COST01
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/cost_cloud_financial_management_function.html
+  - Tópicos: 07
+  - Embasa: Função central, modelos de propriedade, patrocínio, cadência
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/cost_cloud_financial_management_cost_awareness.html
+  - Tópicos: 07
+  - Embasa: Custo em gestão de mudança e incidentes
+- https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/
+  - Tópicos: 07
+  - Embasa: Estrutura do pilar de custo
+- https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/create-culture-financial-responsibility
+  - Tópicos: 07
+  - Embasa: Cultura, transparência, incentivos, treinamento
+- https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/set-spending-guardrails
+  - Tópicos: 07
+  - Embasa: Salvaguardas, portas de liberação, estimativa em IaC
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/select-the-correct-resource-type-size-and-number.html
+  - Tópicos: 08
+  - Embasa: Dimensionamento iterativo ou pontual conforme custo do esforço
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/cost_type_size_number_resources_cost_modeling.html
+  - Tópicos: 08
+  - Embasa: Modelagem de custo, percentil alto em vez de média, janela que cubra ciclos
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/cost_type_size_number_resources_data.html
+  - Tópicos: 08
+  - Embasa: Seleção de tipo e tamanho baseada em dados
+- https://docs.aws.amazon.com/whitepapers/latest/cost-optimization-right-sizing/tips-for-right-sizing-your-workloads.html
+  - Tópicos: 08
+  - Embasa: Classificação super/subdimensionado, risco de desempenho (retornou página do serviço de recomendação)
+- https://docs.aws.amazon.com/whitepapers/latest/cost-optimization-right-sizing/identifying-opportunities-to-right-size.html
+  - Tópicos: 08
+  - Embasa: Métricas analisadas, coleta de memória (retornou página do serviço de recomendação)
+- https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
+  - Tópicos: 08
+  - Embasa: Requisição versus limite, estrangulamento de CPU, encerramento por memória
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/manage-demand-and-supply-resources.html
+  - Tópicos: 09
+  - Embasa: Buffer/throttle, oferta justo a tempo vs folga para falha
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/cost_manage_demand_resources_dynamic.html
+  - Tópicos: 09
+  - Embasa: Oferta por demanda vs por tempo, agendado/preditivo, ambientes por horário
+- https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/optimize-environment-costs
+  - Tópicos: 09
+  - Embasa: Ambientes pré-produção, desligamento, efêmeros, reserva fria/morna/quente
+- https://web.dev/case-studies/milliseconds-make-millions
+  - Tópicos: 10
+  - Embasa: Valor de negócio quantificado de 0,1 s de ganho de velocidade
+- https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html
+  - Tópicos: 10
+  - Embasa: Escala de estratégias de recuperação por custo, metas de tempo e perda
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/optimize-over-time.html
+  - Tópicos: 11
+  - Embasa: Revisar decisões ao longo do tempo, custo do esforço operacional
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/cost_evaluate_new_services_review_workload.html
+  - Tópicos: 11
+  - Embasa: Custo da mudança, linha de base antes e custo por saída depois
+- https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/optimize-data-costs
+  - Tópicos: 12
+  - Embasa: Componentes de custo, camadas, ciclo de vida, compressão, deduplicação, replicação, backups
+- https://aws.amazon.com/s3/storage-classes/
+  - Tópicos: 12
+  - Embasa: Classes por padrão de acesso, recuperação, permanência mínima
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html
+  - Tópicos: 12
+  - Embasa: Objetos pequenos, remoção antecipada, metadados por objeto
+- https://aws.amazon.com/s3/pricing/
+  - Tópicos: 12
+  - Embasa: Dimensões de cobrança: capacidade, requisições, recuperação, transição
+- https://docs.cloud.google.com/bigquery/docs/best-practices-costs
+  - Tópicos: 12
+  - Embasa: Controle de custo em cobrança por volume varrido, retenção de histórico
+- https://cloud.google.com/vpc/network-pricing
+  - Tópicos: 13
+  - Embasa: Categorias de tarifa de rede; leitura truncada
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/select-the-service-to-reduce-data-transfer-costs.html
+  - Tópicos: 13
+  - Embasa: Orientação do pilar de custo (só título e resumo)
+- https://www.infoq.com/news/2012/06/datagravity-formula
+  - Tópicos: 13
+  - Embasa: Conceito de gravidade dos dados
+- https://docs.aws.amazon.com/wellarchitected/latest/serverless-applications-lens/cost-optimization.html
+  - Tópicos: 14
+  - Embasa: Trade-off velocidade versus custo, serverless não cobra ocioso
+- https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/checklist
+  - Tópicos: 15, 18
+  - Embasa: Checklist de otimização de fluxos, escala, componentes, dados, consolidação; Checklist de custo para revisão
+- https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/consolidation
+  - Tópicos: 15
+  - Embasa: Consolidação, densidade, riscos e trade-offs
+- https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/optimize-flow-costs
+  - Tópicos: 15
+  - Embasa: Priorização de fluxos, separar dissimilares, combinar similares
+- https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/optimize-scaling-costs
+  - Tópicos: 15
+  - Embasa: Nivelamento por fila, limitação de taxa, teto de oferta
+- https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/optimize-component-costs
+  - Tópicos: 15
+  - Embasa: Remover/reinvestir/monetizar funcionalidades, modelos de recuperação de desastre
+- https://docs.cloud.google.com/architecture/framework/sustainability/energy-efficient-software
+  - Tópicos: 16
+  - Embasa: Eliminar funcionalidades em excesso, sondagem por evento, evitar trabalho repetido
+- https://patterns.greensoftware.foundation/
+  - Tópicos: 16, 17
+  - Embasa: Padrões de operações: apagar armazenamento não usado, retenção, desligar ambientes ociosos; Catálogo de padrões de software verde
+- https://sci.greensoftware.foundation/
+  - Tópicos: 17
+  - Embasa: Fórmula de intensidade de carbono de software, fronteira, unidade funcional
+- https://docs.aws.amazon.com/wellarchitected/latest/sustainability-pillar/design-principles-for-sustainability-in-the-cloud.html
+  - Tópicos: 17
+  - Embasa: Princípios de projeto de sustentabilidade
+- https://docs.aws.amazon.com/wellarchitected/latest/sustainability-pillar/alignment-to-demand.html
+  - Tópicos: 17
+  - Embasa: Alinhamento à demanda
+- https://www.cloudcarbonfootprint.org/docs/methodology/
+  - Tópicos: 17
+  - Embasa: Metodologia de estimativa e suas limitações
+- https://www.electricitymaps.com/methodology
+  - Tópicos: 17
+  - Embasa: Intensidade da rede: consumo versus produção, ciclo de vida, previsão
+- https://ghgprotocol.org/corporate-standard
+  - Tópicos: 17
+  - Embasa: Escopos 2 e 3 e objetivos do inventário
