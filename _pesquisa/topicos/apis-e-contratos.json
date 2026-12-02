@@ -1,0 +1,1363 @@
+{
+ "topicos": [
+  {
+   "ordem": 1,
+   "slug": "fundamentos-de-design-de-api-e-contrato",
+   "titulo": "Fundamentos de design de API e contrato",
+   "escopo": "O que é uma API como contrato entre partes que evoluem em ritmos diferentes: contrato explícito e contrato implícito (todo comportamento observável vira dependência), API como produto, design orientado ao consumidor, abordagem contrato-primeiro versus código-primeiro, e as qualidades de uma boa API (consistência, previsibilidade, mínima surpresa, facilidade de uso correto e dificuldade de uso incorreto). Diferenças entre APIs públicas, de parceiros e internas quanto ao custo de mudança.",
+   "perguntas_chave": [
+    "O que faz parte do contrato de uma API além do que está documentado?",
+    "Quando projetar o contrato antes do código e quando derivá-lo do código?",
+    "Como partir das necessidades do consumidor em vez do modelo interno de dados?",
+    "Por que o custo de corrigir um erro de design cresce com o número de consumidores?",
+    "Quais critérios objetivos permitem avaliar a qualidade de um design de API?"
+   ],
+   "nao_cobre": [
+    "design de interfaces de módulos e bibliotecas dentro do código (3)",
+    "testes de contrato: técnica e ferramentas (11)",
+    "autenticação e autorização (29)",
+    "gateway de API e malha de serviços (26)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "The Design of Web APIs — Arnaud Lauret",
+     "API Design Patterns — JJ Geewax",
+     "Principles of Web API Design — James Higginbotham",
+     "Patterns for API Design — Olaf Zimmermann, Mirko Stocker, Daniel Lübke, Uwe Zdun, Cesare Pautasso",
+     "Designing Web APIs — Brenda Jin, Saurabh Sahni, Amir Shevat"
+    ],
+    "artigos": [
+     "How to Design a Good API and Why it Matters — Joshua Bloch",
+     "Data on the Outside versus Data on the Inside — Pat Helland",
+     "A Note on Distributed Computing — Jim Waldo et al."
+    ],
+    "blogs": [
+     "Hyrum's Law (hyrumslaw.com)",
+     "APIs You Won't Hate (apisyouwonthate.com)",
+     "martinfowler.com"
+    ],
+    "sites": [
+     "Google Cloud API Design Guide",
+     "Microsoft REST API Guidelines",
+     "Zalando RESTful API Guidelines"
+    ]
+   },
+   "termos_busca": [
+    "API design principles",
+    "API as a product",
+    "design-first vs code-first API",
+    "Hyrum's Law implicit contract",
+    "consumer-driven API design",
+    "princípios de design de API",
+    "API como produto",
+    "contrato de API",
+    "contrato implícito de API"
+   ]
+  },
+  {
+   "ordem": 2,
+   "slug": "estilos-de-api-e-criterios-de-escolha",
+   "titulo": "Estilos de API e critérios de escolha",
+   "escopo": "Panorama comparativo dos estilos de interação: orientado a recursos, chamada de procedimento remoto, consulta em grafo e orientado a eventos. Para cada estilo, o modelo mental, as restrições, o acoplamento que cria entre cliente e servidor e o perfil de uso em que se sai melhor; critérios para escolher e para combinar estilos em um mesmo sistema (API externa versus comunicação interna, cliente web e móvel versus servidor a servidor).",
+   "perguntas_chave": [
+    "Quais forças (tipo de consumidor, latência, evolução, ferramental) determinam a escolha do estilo?",
+    "Que tipo de acoplamento cada estilo cria entre cliente e servidor?",
+    "Quando faz sentido expor mais de um estilo sobre o mesmo domínio?",
+    "Quais são os erros comuns ao imitar um estilo sem respeitar suas restrições?"
+   ],
+   "nao_cobre": [
+    "event-driven e event sourcing como estilo arquitetural (2)",
+    "transporte e entrega de mensagens (8)",
+    "detalhamento de cada estilo (tópicos próprios deste assunto)",
+    "gateway de API (26)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Patterns for API Design — Olaf Zimmermann et al.",
+     "Designing Web APIs — Brenda Jin, Saurabh Sahni, Amir Shevat",
+     "Building Microservices (2ª edição) — Sam Newman",
+     "Mastering API Architecture — James Gough, Daniel Bryant, Matthew Auburn"
+    ],
+    "artigos": [
+     "Architectural Styles and the Design of Network-based Software Architectures — Roy Fielding (tese)",
+     "Implementing Remote Procedure Calls — Birrell e Nelson",
+     "Convenience Over Correctness — Steve Vinoski"
+    ],
+    "blogs": [
+     "APIs You Won't Hate — comparações REST, RPC e GraphQL (Phil Sturgeon)",
+     "martinfowler.com"
+    ],
+    "sites": [
+     "Google Cloud API Design Guide",
+     "graphql.org",
+     "grpc.io",
+     "asyncapi.com"
+    ]
+   },
+   "termos_busca": [
+    "REST vs RPC vs GraphQL",
+    "API architectural styles comparison",
+    "choosing an API style",
+    "resource-oriented vs RPC API",
+    "estilos de API",
+    "REST versus RPC versus GraphQL",
+    "como escolher estilo de API"
+   ]
+  },
+  {
+   "ordem": 3,
+   "slug": "apis-orientadas-a-recursos",
+   "titulo": "APIs orientadas a recursos e semântica do protocolo",
+   "escopo": "Modelagem de recursos e coleções, identificadores e hierarquia de endereços, interface uniforme, semântica dos métodos (seguros, idempotentes), uso correto de códigos de status, negociação de conteúdo, hipermídia e níveis de maturidade. Como mapear ações que não se encaixam em operações de criação, leitura, atualização e remoção (métodos customizados, recursos de ação, sub-recursos, recursos singleton).",
+   "perguntas_chave": [
+    "Como identificar recursos a partir do domínio sem expor o modelo de tabelas?",
+    "Quais garantias cada método do protocolo promete e o que quebra quando são violadas?",
+    "Como escolher o código de status correto e quais distinções realmente importam para o cliente?",
+    "Como representar ações e transições de estado que não são operações sobre um recurso simples?",
+    "Quando a hipermídia compensa seu custo?"
+   ],
+   "nao_cobre": [
+    "cache HTTP (5)",
+    "autenticação (29)",
+    "formato de erro (tópico próprio)",
+    "paginação e filtragem (tópicos próprios)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "RESTful Web APIs — Leonard Richardson, Mike Amundsen",
+     "REST in Practice — Jim Webber, Savas Parastatidis, Ian Robinson",
+     "RESTful Web Services Cookbook — Subbu Allamaraju",
+     "REST API Design Rulebook — Mark Massé",
+     "API Design Patterns — JJ Geewax"
+    ],
+    "artigos": [
+     "Architectural Styles and the Design of Network-based Software Architectures — Roy Fielding",
+     "RFC 9110 — HTTP Semantics",
+     "RFC 8288 — Web Linking"
+    ],
+    "blogs": [
+     "Richardson Maturity Model — Martin Fowler",
+     "REST APIs must be hypertext-driven — Roy Fielding",
+     "Best Practices for Designing a Pragmatic RESTful API — Vinay Sahni"
+    ],
+    "sites": [
+     "Google AIP (aip.dev) — resource-oriented design",
+     "Microsoft REST API Guidelines",
+     "Zalando RESTful API Guidelines",
+     "MDN Web Docs — HTTP"
+    ]
+   },
+   "termos_busca": [
+    "resource-oriented API design",
+    "REST resource modeling",
+    "HTTP method semantics safe idempotent",
+    "HTTP status codes API best practices",
+    "HATEOAS hypermedia",
+    "Richardson maturity model",
+    "custom methods REST",
+    "modelagem de recursos REST",
+    "semântica dos métodos HTTP",
+    "códigos de status HTTP em API"
+   ]
+  },
+  {
+   "ordem": 4,
+   "slug": "apis-rpc-e-linguagens-de-definicao-de-interface",
+   "titulo": "APIs RPC e linguagens de definição de interface",
+   "escopo": "Chamada de procedimento remoto como estilo de API: definição de serviços e mensagens em linguagem de definição de interface, geração de stubs, serialização binária versus textual, modelo de erros e códigos de status próprios, prazos e cancelamento como parte do contrato, e modos de streaming (do servidor, do cliente, bidirecional). As falácias da transparência de localização e o que o contrato precisa expor por causa delas.",
+   "perguntas_chave": [
+    "O que uma linguagem de definição de interface garante e o que ela não garante?",
+    "Como projetar serviços e mensagens RPC de granularidade adequada?",
+    "Como expressar erros, prazos e cancelamento em um contrato RPC?",
+    "Quando usar streaming RPC em vez de chamadas unárias?",
+    "Como expor um mesmo serviço em RPC e em estilo de recursos?"
+   ],
+   "nao_cobre": [
+    "timeouts e propagação de prazos como técnica de resiliência (6)",
+    "regras de evolução de schema (tópico de compatibilidade)",
+    "desempenho de rede e serialização (5)",
+    "malha de serviços (26)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "gRPC: Up and Running — Kasun Indrasiri, Danesh Kuruppu",
+     "Designing Data-Intensive Applications — Martin Kleppmann (cap. 4)",
+     "API Design Patterns — JJ Geewax"
+    ],
+    "artigos": [
+     "Implementing Remote Procedure Calls — Birrell e Nelson",
+     "A Note on Distributed Computing — Jim Waldo et al.",
+     "Convenience Over Correctness — Steve Vinoski"
+    ],
+    "blogs": [
+     "Google Cloud Blog — série sobre design de APIs gRPC e REST"
+    ],
+    "sites": [
+     "grpc.io — guias e conceitos",
+     "protobuf.dev — Proto Best Practices e API Best Practices",
+     "Google AIP (aip.dev)",
+     "Documentação do Apache Thrift e do Apache Avro"
+    ]
+   },
+   "termos_busca": [
+    "RPC API design",
+    "interface definition language IDL",
+    "gRPC API design best practices",
+    "protobuf service design",
+    "streaming RPC",
+    "RPC error model status codes",
+    "design de API RPC",
+    "linguagem de definição de interface",
+    "chamada de procedimento remoto"
+   ]
+  },
+  {
+   "ordem": 5,
+   "slug": "apis-de-consulta-em-grafo",
+   "titulo": "APIs de consulta em grafo",
+   "escopo": "APIs em que o cliente declara a forma dos dados que deseja sobre um schema tipado: design de schema (tipos, nulabilidade, mutações, conexões), resolução de campos e o problema de consultas em cascata, agrupamento de carregamentos, limites de complexidade e profundidade de consulta, consultas persistidas, tratamento de erros parciais, evolução sem versões e composição de schemas de vários serviços.",
+   "perguntas_chave": [
+    "Como desenhar um schema em grafo orientado ao domínio e não às telas ou às tabelas?",
+    "Como evitar a explosão de consultas ao resolver campos aninhados?",
+    "Como limitar o custo de consultas arbitrárias enviadas pelo cliente?",
+    "Como representar erros parciais e nulabilidade de forma útil ao cliente?",
+    "Como evoluir e depreciar campos sem versionar o schema inteiro?"
+   ],
+   "nao_cobre": [
+    "N+1 e ORM no acesso ao banco (4)",
+    "cache (5)",
+    "autorização fina (29)",
+    "gerência de estado no cliente (19)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Production Ready GraphQL — Marc-André Giroux",
+     "Learning GraphQL — Eve Porcello, Alex Banks"
+    ],
+    "artigos": [
+     "GraphQL Specification",
+     "GraphQL Cursor Connections Specification (Relay)"
+    ],
+    "blogs": [
+     "Principled GraphQL (principledgraphql.com)",
+     "Engineering blogs de Shopify e GitHub sobre design de schema GraphQL"
+    ],
+    "sites": [
+     "graphql.org — Best Practices",
+     "Shopify GraphQL Design Tutorial (GitHub)"
+    ]
+   },
+   "termos_busca": [
+    "GraphQL schema design",
+    "GraphQL N+1 dataloader batching",
+    "query complexity limiting",
+    "persisted queries",
+    "GraphQL error handling nullability",
+    "schema federation",
+    "design de schema GraphQL",
+    "API de consulta em grafo",
+    "limite de complexidade de consulta"
+   ]
+  },
+  {
+   "ordem": 6,
+   "slug": "descricao-formal-de-contratos",
+   "titulo": "Descrição formal de contratos e especificações legíveis por máquina",
+   "escopo": "Descrever a API em um artefato formal que serve de fonte única da verdade: especificações para APIs de requisição e resposta e para APIs assíncronas, schemas de dados, geração de código, documentação e simuladores a partir da especificação, validação de requisições e respostas contra o contrato, lint automatizado e guias de estilo aplicados como regras, e a especificação como artefato versionado e revisado.",
+   "perguntas_chave": [
+    "Quais artefatos podem ser derivados de uma especificação formal e quais não devem ser?",
+    "Como manter especificação e implementação sem divergência?",
+    "Como transformar um guia de estilo de API em regras verificáveis automaticamente?",
+    "Como organizar e modularizar especificações grandes?",
+    "Quais limitações das especificações formais exigem documentação complementar?"
+   ],
+   "nao_cobre": [
+    "testes de contrato: técnica e ferramentas (11)",
+    "pipeline de entrega (13)",
+    "validação de forma e semântica como técnica (16)",
+    "documentação voltada ao desenvolvedor (tópico próprio)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "The Design of Web APIs — Arnaud Lauret",
+     "Continuous API Management — Mehdi Medjaoui, Erik Wilde, Ronnie Mitra, Mike Amundsen",
+     "Principles of Web API Design — James Higginbotham"
+    ],
+    "artigos": [
+     "OpenAPI Specification",
+     "AsyncAPI Specification",
+     "JSON Schema Specification"
+    ],
+    "blogs": [
+     "APIs You Won't Hate (Phil Sturgeon) — API design-first e lint",
+     "Blog da OpenAPI Initiative"
+    ],
+    "sites": [
+     "learn.openapis.org",
+     "json-schema.org",
+     "asyncapi.com",
+     "Zalando RESTful API Guidelines (regras de lint associadas)"
+    ]
+   },
+   "termos_busca": [
+    "OpenAPI specification best practices",
+    "API description language",
+    "API linting style guide",
+    "spec-driven development API",
+    "schema validation request response",
+    "especificação de API",
+    "descrição formal de contrato de API",
+    "lint de API",
+    "contrato-primeiro"
+   ]
+  },
+  {
+   "ordem": 7,
+   "slug": "convencoes-de-representacao-de-dados",
+   "titulo": "Convenções de representação de dados no contrato",
+   "escopo": "Decisões transversais sobre a forma das mensagens: nomenclatura de campos e recursos, consistência de vocabulário, ausência versus nulo versus valor padrão, enumerações abertas e fechadas, tipos numéricos e limites de precisão em formatos textuais, representação no fio de datas, valores monetários e identificadores opacos, envelopes versus corpo direto, metadados em cabeçalhos versus corpo, polimorfismo e uniões discriminadas, e identificador de requisição para suporte e correlação.",
+   "perguntas_chave": [
+    "Quais convenções precisam ser fixadas no primeiro dia porque não podem ser mudadas depois?",
+    "Como distinguir campo ausente, nulo e vazio de forma que sobreviva à evolução?",
+    "Como projetar enumerações que possam ganhar valores sem quebrar clientes?",
+    "Por que identificadores devem ser opacos para o cliente e como representá-los?",
+    "Quando usar envelope na resposta e quando ele atrapalha?"
+   ],
+   "nao_cobre": [
+    "estratégias de geração de ID, fusos, precisão decimal e arredondamento (14)",
+    "Unicode e normalização de texto (14)",
+    "validação de forma e semântica (16)",
+    "tracing distribuído (12)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "API Design Patterns — JJ Geewax",
+     "REST API Design Rulebook — Mark Massé",
+     "Build APIs You Won't Hate — Phil Sturgeon"
+    ],
+    "artigos": [
+     "RFC 8259 — The JavaScript Object Notation (JSON) Data Interchange Format",
+     "RFC 3339 — Date and Time on the Internet: Timestamps",
+     "JSON:API Specification"
+    ],
+    "blogs": [
+     "Best Practices for Designing a Pragmatic RESTful API — Vinay Sahni",
+     "HTTP API Design Guide (Heroku/interagent)"
+    ],
+    "sites": [
+     "Google AIP (aip.dev) — naming, enums, field behavior",
+     "Microsoft REST API Guidelines",
+     "Zalando RESTful API Guidelines",
+     "protobuf.dev — Proto Best Practices"
+    ]
+   },
+   "termos_busca": [
+    "API naming conventions",
+    "null vs absent field API",
+    "open enums API forward compatibility",
+    "opaque identifiers API",
+    "response envelope API",
+    "JSON number precision API",
+    "convenções de nomenclatura de API",
+    "representação de dados em API",
+    "campo nulo versus ausente"
+   ]
+  },
+  {
+   "ordem": 8,
+   "slug": "filtragem-ordenacao-e-projecao",
+   "titulo": "Filtragem, ordenação, busca e projeção de campos",
+   "escopo": "Contrato de leitura de coleções além da paginação: parâmetros de filtro e linguagens de filtro, ordenação por múltiplos campos, busca textual como parâmetro do contrato, seleção parcial de campos, expansão de recursos relacionados, visões resumida e completa, e os limites que protegem o servidor (campos filtráveis declarados, profundidade de expansão, custo máximo).",
+   "perguntas_chave": [
+    "Quando parâmetros simples bastam e quando uma linguagem de filtro se justifica?",
+    "Como oferecer seleção e expansão de campos sem expor o modelo interno nem abrir consultas ilimitadas?",
+    "Como declarar no contrato quais campos são filtráveis e ordenáveis?",
+    "Como a escolha de filtros e ordenação interage com a paginação e com os índices disponíveis?"
+   ],
+   "nao_cobre": [
+    "busca e indexação de texto (23)",
+    "índices e planos de consulta (4)",
+    "paginação (tópico próprio)",
+    "APIs de consulta em grafo (tópico próprio)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "API Design Patterns — JJ Geewax",
+     "Patterns for API Design — Olaf Zimmermann et al.",
+     "RESTful Web Services Cookbook — Subbu Allamaraju"
+    ],
+    "artigos": [
+     "JSON:API Specification — sparse fieldsets, inclusão, ordenação e filtro",
+     "OData Protocol (OASIS) — opções de consulta"
+    ],
+    "blogs": [
+     "APIs You Won't Hate",
+     "Best Practices for Designing a Pragmatic RESTful API — Vinay Sahni"
+    ],
+    "sites": [
+     "Google AIP (aip.dev) — filtering, ordering, partial responses",
+     "Microsoft REST API Guidelines — collections",
+     "Zalando RESTful API Guidelines"
+    ]
+   },
+   "termos_busca": [
+    "API filtering sorting design",
+    "sparse fieldsets partial response",
+    "field selection expansion API",
+    "filter query language REST",
+    "resource expansion embedding",
+    "filtragem e ordenação em API",
+    "seleção de campos em API",
+    "expansão de recursos relacionados"
+   ]
+  },
+  {
+   "ordem": 9,
+   "slug": "paginacao",
+   "titulo": "Paginação",
+   "escopo": "Técnicas de paginação de coleções e seus compromissos: por deslocamento, por número de página, por conjunto de chaves e por cursor opaco; estabilidade dos resultados sob escritas concorrentes, ordenação determinística e critério de desempate, tamanho de página padrão e máximo, contagem total e seu custo, links de navegação, expiração de cursores, paginação bidirecional e migração de uma técnica para outra sem quebrar clientes.",
+   "perguntas_chave": [
+    "Por que a paginação por deslocamento degrada e produz duplicatas ou saltos sob escrita concorrente?",
+    "O que deve estar codificado em um cursor e por que ele deve ser opaco?",
+    "Como garantir ordenação total e estável para paginar corretamente?",
+    "Quando oferecer contagem total e quais alternativas mais baratas existem?",
+    "Como introduzir paginação em um endpoint que nasceu sem ela?"
+   ],
+   "nao_cobre": [
+    "índices e planos de consulta no banco (4)",
+    "exportação em lote feita pelo usuário (23)",
+    "listas virtualizadas e rolagem infinita no cliente (19)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "API Design Patterns — JJ Geewax",
+     "Patterns for API Design — Olaf Zimmermann et al.",
+     "SQL Performance Explained — Markus Winand"
+    ],
+    "artigos": [
+     "GraphQL Cursor Connections Specification (Relay)",
+     "RFC 8288 — Web Linking",
+     "JSON:API Specification — pagination"
+    ],
+    "blogs": [
+     "Evolving API Pagination at Slack — Slack Engineering",
+     "Use The Index, Luke — No Offset / paginação por conjunto de chaves (Markus Winand)"
+    ],
+    "sites": [
+     "Google AIP (aip.dev) — pagination",
+     "Documentação de API da Stripe — pagination",
+     "Microsoft REST API Guidelines — paginação de coleções"
+    ]
+   },
+   "termos_busca": [
+    "cursor pagination vs offset pagination",
+    "keyset pagination",
+    "seek method pagination",
+    "opaque cursor API",
+    "pagination consistency concurrent writes",
+    "paginação por cursor",
+    "paginação por deslocamento",
+    "paginação por conjunto de chaves",
+    "paginação em API"
+   ]
+  },
+  {
+   "ordem": 10,
+   "slug": "formato-de-erro",
+   "titulo": "Formato de erro no contrato",
+   "escopo": "Como a API comunica falhas ao consumidor: estrutura padronizada do corpo de erro, códigos de erro estáveis e legíveis por máquina separados da mensagem para humanos, relação entre código de status do protocolo e código de erro da aplicação, erros por campo em falhas de validação, múltiplos erros, indicação de retentável ou não, identificador de correlação, localização de mensagens, erros em operações em lote e em fluxos de streaming, e evolução do catálogo de erros como parte do contrato.",
+   "perguntas_chave": [
+    "Quais campos um corpo de erro precisa ter para ser acionável por máquina e por humano?",
+    "Como desenhar um catálogo de códigos de erro estável e extensível?",
+    "Como sinalizar ao cliente se vale a pena tentar de novo e quando?",
+    "Como reportar erros de validação de vários campos de forma estruturada?",
+    "Adicionar um novo código de erro é uma mudança incompatível?"
+   ],
+   "nao_cobre": [
+    "taxonomia e tratamento de erros (16)",
+    "mensagens de erro que não vazam dados (16)",
+    "retentativas, backoff e jitter (6)",
+    "validação de forma e semântica (16)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "API Design Patterns — JJ Geewax",
+     "Patterns for API Design — Olaf Zimmermann et al. (Error Report)",
+     "Build APIs You Won't Hate — Phil Sturgeon"
+    ],
+    "artigos": [
+     "RFC 9457 — Problem Details for HTTP APIs",
+     "RFC 9110 — HTTP Semantics (códigos de status)",
+     "JSON:API Specification — error objects"
+    ],
+    "blogs": [
+     "APIs You Won't Hate — artigos sobre erros em APIs"
+    ],
+    "sites": [
+     "Google AIP (aip.dev) — errors",
+     "Google Cloud API Design Guide — Errors",
+     "Microsoft REST API Guidelines — error responses",
+     "Documentação de API da Stripe — errors"
+    ]
+   },
+   "termos_busca": [
+    "API error response format",
+    "problem details for HTTP APIs",
+    "machine-readable error codes",
+    "validation error response field errors",
+    "retryable errors API contract",
+    "formato de erro em API",
+    "códigos de erro de API",
+    "resposta de erro padronizada"
+   ]
+  },
+  {
+   "ordem": 11,
+   "slug": "contrato-de-escrita-e-concorrencia",
+   "titulo": "Contrato de escrita: atualização parcial, concorrência e operações em lote",
+   "escopo": "Semântica das operações de modificação: substituição total versus atualização parcial e seus formatos, máscaras de campos, criação com identificador escolhido pelo cliente ou pelo servidor, upsert, remoção lógica e seu reflexo no contrato, controle de concorrência exposto ao cliente por validadores de versão e requisições condicionais (detecção de atualização perdida), e operações em lote na mesma requisição com semântica atômica ou de sucesso parcial.",
+   "perguntas_chave": [
+    "Como distinguir, em uma atualização parcial, campo não enviado de campo a ser limpo?",
+    "Como o contrato evita atualizações perdidas entre clientes concorrentes?",
+    "Quando oferecer operações em lote e como reportar sucesso parcial?",
+    "Quais são os compromissos entre os formatos de atualização parcial?",
+    "O que a resposta de uma escrita deve devolver?"
+   ],
+   "nao_cobre": [
+    "bloqueio otimista e pessimista de linha no banco (4)",
+    "cache HTTP e validação de cache (5)",
+    "importação e exportação em lote feita pelo usuário (23)",
+    "idempotency keys (tópico próprio)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "API Design Patterns — JJ Geewax",
+     "RESTful Web Services Cookbook — Subbu Allamaraju",
+     "REST in Practice — Jim Webber, Savas Parastatidis, Ian Robinson"
+    ],
+    "artigos": [
+     "RFC 9110 — HTTP Semantics (requisições condicionais)",
+     "RFC 5789 — PATCH Method for HTTP",
+     "RFC 7396 — JSON Merge Patch",
+     "RFC 6902 — JavaScript Object Notation (JSON) Patch"
+    ],
+    "blogs": [
+     "APIs You Won't Hate — PUT versus PATCH"
+    ],
+    "sites": [
+     "Google AIP (aip.dev) — update, field masks, batch methods, soft delete, resource freshness validation",
+     "Microsoft REST API Guidelines",
+     "MDN Web Docs — HTTP conditional requests"
+    ]
+   },
+   "termos_busca": [
+    "partial update PATCH merge patch",
+    "field mask update",
+    "optimistic concurrency ETag If-Match",
+    "lost update problem API",
+    "batch operations API partial success",
+    "atualização parcial em API",
+    "concorrência otimista em API",
+    "requisição condicional",
+    "operações em lote em API"
+   ]
+  },
+  {
+   "ordem": 12,
+   "slug": "idempotency-keys",
+   "titulo": "Idempotency keys",
+   "escopo": "Mecanismo de contrato que torna seguras as retentativas de operações não idempotentes: chave gerada pelo cliente, escopo da chave (por cliente, por operação), impressão digital da requisição e detecção de reuso com conteúdo diferente, armazenamento e reprodução da resposta original, tratamento de requisições concorrentes com a mesma chave, janela de retenção, quais erros são gravados e quais liberam nova tentativa, atomicidade entre o registro da chave e o efeito de negócio, e alternativas naturais (identificador escolhido pelo cliente, requisições condicionais).",
+   "perguntas_chave": [
+    "Quem gera a chave, com qual escopo e por quanto tempo ela vale?",
+    "O que o servidor faz quando chega uma segunda requisição com a mesma chave ainda em processamento?",
+    "Como garantir que o registro da chave e o efeito de negócio sejam atômicos?",
+    "Quais respostas de erro devem ser reproduzidas e quais devem permitir nova execução?",
+    "Como lidar com efeitos colaterais externos no meio de uma operação com chave?"
+   ],
+   "nao_cobre": [
+    "idempotência como conceito (6)",
+    "consumidores idempotentes e deduplicação de mensagens (8)",
+    "retentativas, backoff e jitter (6)",
+    "ilusão do exactly-once (7)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "API Design Patterns — JJ Geewax (request deduplication)",
+     "Designing Data-Intensive Applications — Martin Kleppmann",
+     "Patterns for API Design — Olaf Zimmermann et al."
+    ],
+    "artigos": [
+     "The Idempotency-Key HTTP Header Field — IETF HTTPAPI Working Group (Internet-Draft)",
+     "RFC 9110 — HTTP Semantics (métodos idempotentes)"
+    ],
+    "blogs": [
+     "Designing robust and predictable APIs with idempotency — Stripe Engineering",
+     "Implementing Stripe-like Idempotency Keys in Postgres — Brandur Leach",
+     "Making retries safe with idempotent APIs — Amazon Builders' Library"
+    ],
+    "sites": [
+     "Documentação de API da Stripe — idempotent requests",
+     "Google AIP (aip.dev) — request identification"
+    ]
+   },
+   "termos_busca": [
+    "idempotency key API",
+    "Idempotency-Key header",
+    "safe retries POST",
+    "request deduplication API",
+    "idempotency key storage concurrent requests",
+    "chave de idempotência",
+    "idempotência em API HTTP",
+    "retentativa segura de requisição"
+   ]
+  },
+  {
+   "ordem": 13,
+   "slug": "operacoes-de-longa-duracao",
+   "titulo": "Operações de longa duração e APIs assíncronas de requisição e resposta",
+   "escopo": "Contrato para trabalho que não termina dentro de uma requisição: aceite imediato com recurso de operação consultável, estados e progresso, resultado e erro finais, cancelamento, expiração do recurso de operação, intervalo de consulta sugerido pelo servidor, notificação de conclusão por callback, e critérios para decidir entre resposta síncrona, assíncrona ou híbrida.",
+   "perguntas_chave": [
+    "Quando uma operação deve deixar de ser síncrona no contrato?",
+    "Como modelar o recurso que representa a operação em andamento?",
+    "Como o cliente descobre a conclusão sem consultar em excesso?",
+    "Como expor cancelamento e o que ele garante?",
+    "Por quanto tempo o resultado de uma operação permanece consultável?"
+   ],
+   "nao_cobre": [
+    "jobs em background e filas (8)",
+    "workflows de longa duração e execução durável (8)",
+    "webhooks de saída (tópico próprio)",
+    "canais em tempo real (tópico próprio)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "API Design Patterns — JJ Geewax (long-running operations, rerunnable jobs)",
+     "RESTful Web Services Cookbook — Subbu Allamaraju",
+     "Enterprise Integration Patterns — Gregor Hohpe, Bobby Woolf (Request-Reply, Correlation Identifier)"
+    ],
+    "artigos": [
+     "RFC 9110 — HTTP Semantics (202 Accepted, Retry-After)",
+     "RFC 7240 — Prefer Header for HTTP"
+    ],
+    "blogs": [],
+    "sites": [
+     "Google AIP (aip.dev) — long-running operations",
+     "Microsoft REST API Guidelines — long-running operations",
+     "Azure Architecture Center — Asynchronous Request-Reply pattern"
+    ]
+   },
+   "termos_busca": [
+    "long-running operations API",
+    "asynchronous request-reply pattern",
+    "202 Accepted status resource polling",
+    "operation resource API design",
+    "async API job status endpoint",
+    "operações de longa duração em API",
+    "API assíncrona requisição resposta",
+    "recurso de status de operação"
+   ]
+  },
+  {
+   "ordem": 14,
+   "slug": "compatibilidade-e-evolucao-de-schema",
+   "titulo": "Compatibilidade retroativa e evolução de schema",
+   "escopo": "O que constitui mudança compatível e incompatível em requisições, respostas e comportamento; compatibilidade para trás, para frente e total; leitor tolerante e o princípio da robustez com seus limites; regras de evolução em formatos textuais e binários (campos opcionais, valores padrão, numeração e reserva de campos, renomeação, mudança de tipo); mudanças aditivas, padrão expandir e contrair aplicado a contratos, detecção automática de quebra por comparação de especificações, e mudanças de comportamento que não aparecem no schema.",
+   "perguntas_chave": [
+    "Como classificar uma mudança como compatível ou incompatível para cada tipo de consumidor?",
+    "Quais regras de evolução valem para formatos binários com schema e quais para formatos textuais?",
+    "Como o consumidor deve ser escrito para tolerar evolução do produtor?",
+    "Como detectar quebras de contrato automaticamente antes da publicação?",
+    "Como tratar mudanças semânticas que não alteram o schema?"
+   ],
+   "nao_cobre": [
+    "técnica de migração de schema de banco, DDL online e expand/contract no banco (4)",
+    "ordem de implantação entre schema e versões da aplicação (13)",
+    "testes de contrato: técnica e ferramentas (11)",
+    "versionamento e deprecação (tópicos próprios)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications — Martin Kleppmann (cap. 4, Encoding and Evolution)",
+     "API Design Patterns — JJ Geewax",
+     "Building Microservices (2ª edição) — Sam Newman",
+     "Software Engineering at Google — Winters, Manshreck, Wright"
+    ],
+    "artigos": [
+     "Data on the Outside versus Data on the Inside — Pat Helland",
+     "Consumer-Driven Contracts: A Service Evolution Pattern — Ian Robinson",
+     "Especificação do Apache Avro — schema resolution"
+    ],
+    "blogs": [
+     "TolerantReader — Martin Fowler",
+     "Schema evolution in Avro, Protocol Buffers and Thrift — Martin Kleppmann",
+     "Hyrum's Law (hyrumslaw.com)"
+    ],
+    "sites": [
+     "protobuf.dev — Proto Best Practices e regras de atualização de mensagens",
+     "Google AIP (aip.dev) — backwards compatibility",
+     "Documentação de API da Stripe — mudanças consideradas compatíveis",
+     "Zalando RESTful API Guidelines — compatibility"
+    ]
+   },
+   "termos_busca": [
+    "backward compatibility API",
+    "breaking vs non-breaking changes",
+    "schema evolution forward backward compatibility",
+    "tolerant reader",
+    "robustness principle Postel",
+    "API diff breaking change detection",
+    "compatibilidade retroativa de API",
+    "evolução de schema",
+    "mudança incompatível de contrato",
+    "leitor tolerante"
+   ]
+  },
+  {
+   "ordem": 15,
+   "slug": "schema-de-eventos-como-contrato",
+   "titulo": "Schema de eventos como contrato",
+   "escopo": "O evento publicado como API: desenho do payload (notificação enxuta versus estado carregado, delta versus estado completo), nomenclatura e granularidade de tipos de evento, metadados padronizados de envelope do ponto de vista do contrato, eventos internos versus eventos públicos, registro e catálogo de schemas, regras de compatibilidade entre produtor e consumidores, versionamento de eventos e convivência de versões, e descrição formal de APIs assíncronas.",
+   "perguntas_chave": [
+    "Quanto estado um evento deve carregar e quais as consequências para o acoplamento?",
+    "Como separar eventos internos de eventos que formam contrato público?",
+    "Quem é dono do schema de um evento e como os consumidores descobrem e validam esse schema?",
+    "Como evoluir um evento com consumidores desconhecidos e mensagens antigas ainda retidas?",
+    "Quais metadados todo evento precisa ter para ser interpretável fora do produtor?"
+   ],
+   "nao_cobre": [
+    "event-driven e event sourcing como estilo (2)",
+    "transporte, entrega e anatomia da mensagem (8)",
+    "consistência, ordenação e outbox (7)",
+    "CDC (4)",
+    "processamento de streams (30)",
+    "eventos de domínio no código (3)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Building Event-Driven Microservices — Adam Bellemare",
+     "Designing Data-Intensive Applications — Martin Kleppmann",
+     "Enterprise Integration Patterns — Gregor Hohpe, Bobby Woolf",
+     "Versioning in an Event Sourced System — Greg Young"
+    ],
+    "artigos": [
+     "CloudEvents Specification (CNCF)",
+     "AsyncAPI Specification",
+     "Data on the Outside versus Data on the Inside — Pat Helland"
+    ],
+    "blogs": [
+     "What do you mean by \"Event-Driven\"? — Martin Fowler",
+     "Blog da Confluent — schema evolution e compatibilidade"
+    ],
+    "sites": [
+     "cloudevents.io",
+     "asyncapi.com",
+     "Documentação de registro de schemas da Confluent — tipos de compatibilidade"
+    ]
+   },
+   "termos_busca": [
+    "event schema design",
+    "event contract versioning",
+    "schema registry compatibility",
+    "event notification vs event-carried state transfer",
+    "thin vs fat events",
+    "public vs private events",
+    "schema de evento",
+    "contrato de eventos",
+    "versionamento de eventos",
+    "registro de schemas"
+   ]
+  },
+  {
+   "ordem": 16,
+   "slug": "versionamento-de-api",
+   "titulo": "Versionamento de API",
+   "escopo": "Estratégias para conviver com mudanças incompatíveis: versão no endereço, em cabeçalho, por tipo de mídia ou por parâmetro; versão global versus por recurso; versões datadas fixadas por conta com camadas de transformação entre versões; evolução contínua sem versões; versionamento semântico aplicado a APIs remotas; quantas versões manter simultaneamente, custo de manutenção, roteamento entre implementações e política de versão padrão para clientes que não a declaram.",
+   "perguntas_chave": [
+    "Quando criar uma nova versão e quando evoluir de forma compatível?",
+    "Quais são os compromissos de cada local onde a versão pode ser declarada?",
+    "Como manter várias versões sem duplicar a implementação?",
+    "Qual deve ser o comportamento para clientes que não informam versão?",
+    "Como o versionamento difere entre API pública, de parceiros e interna?"
+   ],
+   "nao_cobre": [
+    "regras de compatibilidade (tópico próprio)",
+    "deprecação e sunset (tópico próprio)",
+    "feature flags e estratégias de release (13)",
+    "versionamento de prompts e modelos (24)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "API Design Patterns — JJ Geewax (versioning and compatibility)",
+     "Build APIs You Won't Hate — Phil Sturgeon",
+     "Continuous API Management — Mehdi Medjaoui et al.",
+     "Patterns for API Design — Olaf Zimmermann et al."
+    ],
+    "artigos": [
+     "Semantic Versioning (semver.org)",
+     "RFC 9110 — HTTP Semantics (negociação de conteúdo)"
+    ],
+    "blogs": [
+     "APIs as infrastructure: future-proofing Stripe with versioning — Stripe Engineering",
+     "Web API Versioning Smackdown — Mark Nottingham",
+     "Your API versioning is wrong — Troy Hunt",
+     "APIs You Won't Hate — API versioning e API evolution"
+    ],
+    "sites": [
+     "Google AIP (aip.dev) — versioning",
+     "Microsoft REST API Guidelines — versioning",
+     "Documentação de API da Stripe — versioning"
+    ]
+   },
+   "termos_busca": [
+    "API versioning strategies",
+    "URL vs header versioning",
+    "date-based API versioning",
+    "API evolution without versioning",
+    "version pinning per account",
+    "semantic versioning API",
+    "versionamento de API",
+    "estratégias de versionamento",
+    "versão no caminho ou no cabeçalho"
+   ]
+  },
+  {
+   "ordem": 17,
+   "slug": "deprecacao-e-sunset",
+   "titulo": "Deprecação e sunset",
+   "escopo": "Ciclo de retirada de versões, endpoints, campos e comportamentos: política de deprecação e prazos mínimos publicados, sinalização no próprio contrato (marcação na especificação, cabeçalhos de deprecação e de data de desligamento, avisos em respostas), comunicação ativa, medição de uso por consumidor para saber quem ainda depende, guias de migração, desligamentos temporários programados para revelar dependentes, o desligamento definitivo e o que responder depois dele, e exceções contratuais.",
+   "perguntas_chave": [
+    "Quais compromissos uma política de deprecação deve tornar públicos?",
+    "Como sinalizar deprecação de forma legível por máquina e detectável pelos clientes?",
+    "Como identificar e alcançar os consumidores que ainda usam o que será removido?",
+    "Como conduzir o desligamento reduzindo o risco de incidentes nos consumidores?",
+    "O que fazer quando um consumidor relevante não migra a tempo?"
+   ],
+   "nao_cobre": [
+    "versionamento (tópico próprio)",
+    "convivência com versões antigas de clientes móveis em campo (19)",
+    "strangler fig e substituição de legado (25)",
+    "débito técnico (18)"
+   ],
+   "cobre_obrigatorios": [
+    "deprecação e sunset"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Software Engineering at Google — Winters, Manshreck, Wright (capítulo Deprecation)",
+     "Continuous API Management — Mehdi Medjaoui et al.",
+     "API Design Patterns — JJ Geewax"
+    ],
+    "artigos": [
+     "RFC 8594 — The Sunset HTTP Header Field",
+     "RFC 9745 — The Deprecation HTTP Response Header Field"
+    ],
+    "blogs": [
+     "APIs as infrastructure: future-proofing Stripe with versioning — Stripe Engineering",
+     "APIs You Won't Hate — API deprecation",
+     "GitHub Blog/Changelog — anúncios de brownouts de API"
+    ],
+    "sites": [
+     "Zalando RESTful API Guidelines — deprecation",
+     "Google AIP (aip.dev) — deprecations",
+     "Microsoft REST API Guidelines — deprecation",
+     "Keep a Changelog (keepachangelog.com)"
+    ]
+   },
+   "termos_busca": [
+    "API deprecation policy",
+    "Sunset HTTP header",
+    "Deprecation header",
+    "API brownout",
+    "API retirement end of life",
+    "deprecation communication migration guide",
+    "deprecação de API",
+    "sunset de API",
+    "desligamento de versão de API",
+    "política de deprecação"
+   ]
+  },
+  {
+   "ordem": 18,
+   "slug": "contrato-de-rate-limiting-e-quotas",
+   "titulo": "Rate limiting: contrato, cabeçalhos e quotas por cliente",
+   "escopo": "O lado visível do limite de taxa para o consumidor: o que é limitado e por qual identidade (chave, cliente, usuário, origem), unidades de limite (requisições, custo ponderado, concorrência), limites por janela curta versus quotas de longo prazo, planos e níveis, resposta ao exceder o limite e orientação de quando tentar de novo, cabeçalhos que informam limite, restante e reinício, documentação dos limites, limites distintos por operação, pedidos de aumento, e comportamento esperado de um cliente bem-comportado.",
+   "perguntas_chave": [
+    "Quais informações de limite o servidor deve expor a cada resposta e em que formato?",
+    "Como responder a um cliente que excedeu o limite de modo que ele se recupere sozinho?",
+    "Como diferenciar limite de taxa de quota e comunicar os dois?",
+    "Por qual identidade limitar e como tratar clientes não identificados?",
+    "Como comunicar e alterar limites sem quebrar integrações existentes?"
+   ],
+   "nao_cobre": [
+    "algoritmos de rate limiting (6)",
+    "rate limiting como proteção e load shedding (6)",
+    "quotas por tenant (22)",
+    "abuso e fraude (10)",
+    "retentativas, backoff e jitter no cliente como técnica (6)",
+    "gateway de API (26)"
+   ],
+   "cobre_obrigatorios": [
+    "rate limiting: contrato, cabeçalhos e quotas por cliente"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Web APIs — Brenda Jin, Saurabh Sahni, Amir Shevat",
+     "API Security in Action — Neil Madden",
+     "Patterns for API Design — Olaf Zimmermann et al. (Rate Limit, Rate Plan)"
+    ],
+    "artigos": [
+     "RFC 6585 — Additional HTTP Status Codes (429 Too Many Requests)",
+     "RateLimit header fields for HTTP — IETF HTTPAPI Working Group (Internet-Draft)",
+     "RFC 9110 — HTTP Semantics (Retry-After)"
+    ],
+    "blogs": [
+     "Scaling your API with rate limiters — Stripe Engineering",
+     "GitHub Engineering — rate limiting da API"
+    ],
+    "sites": [
+     "Documentação da API REST do GitHub — rate limits e boas práticas",
+     "Documentação de API da Stripe — rate limits",
+     "Google Cloud Architecture Center — rate-limiting strategies and techniques",
+     "Zalando RESTful API Guidelines"
+    ]
+   },
+   "termos_busca": [
+    "rate limit headers",
+    "429 Too Many Requests Retry-After",
+    "RateLimit header fields IETF",
+    "API quota per client plan",
+    "rate limit API contract documentation",
+    "cabeçalhos de rate limit",
+    "limite de taxa de API",
+    "quotas por cliente",
+    "resposta 429"
+   ]
+  },
+  {
+   "ordem": 19,
+   "slug": "webhooks-de-saida",
+   "titulo": "Webhooks de saída",
+   "escopo": "Projeto de um sistema que entrega eventos a endereços registrados pelos clientes: cadastro e verificação de endpoints, assinatura de eventos por tipo, formato e versão do payload (enxuto com consulta posterior versus completo), assinatura criptográfica e proteção contra repetição, rotação de segredos, identificador de entrega para deduplicação pelo receptor, semântica de entrega ao menos uma vez e ausência de garantia de ordem, política de retentativas e prazos de resposta, desativação automática de endpoints que falham, isolamento entre destinos lentos, proteção contra requisições forjadas a redes internas, reenvio manual, registro de entregas visível ao cliente, endpoint de consulta de eventos para reconciliação e ferramentas de teste.",
+   "perguntas_chave": [
+    "Quais garantias de entrega e ordem um provedor de webhooks deve prometer e documentar?",
+    "Como o receptor verifica autenticidade e frescor de uma entrega?",
+    "Como evitar que um destino lento ou fora do ar degrade as entregas dos demais?",
+    "Quando enviar o estado completo e quando enviar só a referência ao recurso?",
+    "Que ferramentas de depuração, reenvio e reconciliação o provedor deve oferecer?",
+    "Como impedir que o endereço de destino seja usado para atacar a rede interna do provedor?"
+   ],
+   "nao_cobre": [
+    "consumo de webhooks de terceiros (25)",
+    "filas, retentativas no consumidor e dead letter queue como mecanismo (8)",
+    "outbox e publicação confiável (7, 8)",
+    "criptografia e gestão de segredos (10)",
+    "notificações e e-mail (23)"
+   ],
+   "cobre_obrigatorios": [
+    "webhooks de saída"
+   ],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Web APIs — Brenda Jin, Saurabh Sahni, Amir Shevat",
+     "API Design Patterns — JJ Geewax",
+     "Enterprise Integration Patterns — Gregor Hohpe, Bobby Woolf"
+    ],
+    "artigos": [
+     "Standard Webhooks Specification",
+     "CloudEvents Specification — HTTP Webhook (Web Hooks for Event Delivery)"
+    ],
+    "blogs": [
+     "Blog de engenharia da Svix — arquitetura e boas práticas de webhooks",
+     "Blog da Hookdeck — guias de webhooks",
+     "Brandur Leach — textos sobre webhooks na Stripe"
+    ],
+    "sites": [
+     "webhooks.fyi",
+     "standardwebhooks.com",
+     "Documentação da Stripe — webhooks e boas práticas",
+     "Documentação do GitHub — webhooks",
+     "OpenAPI Specification — webhooks e callbacks"
+    ]
+   },
+   "termos_busca": [
+    "webhook provider design",
+    "sending webhooks best practices",
+    "webhook signature verification HMAC replay protection",
+    "webhook retry policy exponential backoff",
+    "webhook delivery guarantees ordering",
+    "thin vs fat webhook payload",
+    "webhook SSRF protection",
+    "webhooks de saída",
+    "envio de webhooks",
+    "assinatura de webhook",
+    "retentativa de webhook"
+   ]
+  },
+  {
+   "ordem": 20,
+   "slug": "comunicacao-em-tempo-real-com-o-cliente",
+   "titulo": "Comunicação em tempo real com o cliente",
+   "escopo": "Como o servidor leva dados ao cliente sem esperar nova requisição: polling curto, polling longo, eventos enviados pelo servidor em fluxo unidirecional e conexão persistente bidirecional; critérios de escolha; ciclo de vida da conexão (estabelecimento, batimentos, detecção de conexão morta, reconexão com backoff e jitter), retomada a partir do último evento recebido e recuperação de lacunas, garantias de entrega e ordem no canal, modelo de canais e assinaturas, presença, autorização por canal como parte do contrato, limites de mensagens e contrapressão para clientes lentos, distribuição em fan-out entre várias instâncias, impacto de conexões com estado no balanceamento e na implantação, comportamento atrás de proxies e em redes móveis, e descrição formal do protocolo de mensagens.",
+   "perguntas_chave": [
+    "Quais critérios decidem entre polling, polling longo, fluxo de eventos do servidor e conexão bidirecional?",
+    "Como o cliente retoma o fluxo após uma queda sem perder nem duplicar eventos?",
+    "Como escalar horizontalmente conexões persistentes e distribuir mensagens entre instâncias?",
+    "Como tratar clientes lentos e tempestades de reconexão?",
+    "Como versionar e documentar o protocolo de mensagens de um canal em tempo real?",
+    "Como implantar novas versões do servidor sem derrubar todas as conexões de uma vez?"
+   ],
+   "nao_cobre": [
+    "sincronização offline, local-first e CRDTs (7)",
+    "back-pressure e controle de fluxo em mensageria (8)",
+    "notificações push e e-mail (23)",
+    "gerência de estado no cliente (19)",
+    "balanceamento de carga como técnica (5)",
+    "mecanismo de autenticação (29)",
+    "streaming RPC entre serviços (tópico de RPC)"
+   ],
+   "cobre_obrigatorios": [
+    "comunicação em tempo real com o cliente: conexão persistente, eventos enviados pelo servidor, polling longo"
+   ],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "High Performance Browser Networking — Ilya Grigorik",
+     "Designing Web APIs — Brenda Jin, Saurabh Sahni, Amir Shevat",
+     "Designing Data-Intensive Applications — Martin Kleppmann"
+    ],
+    "artigos": [
+     "RFC 6455 — The WebSocket Protocol",
+     "RFC 6202 — Known Issues and Best Practices for the Use of Long Polling and Streaming in Bidirectional HTTP",
+     "HTML Living Standard — Server-sent events",
+     "AsyncAPI Specification"
+    ],
+    "blogs": [
+     "Slack Engineering — arquitetura de mensagens em tempo real",
+     "Discord Engineering — escala de conexões e gateway",
+     "Blog de engenharia da Ably — comparações de protocolos em tempo real"
+    ],
+    "sites": [
+     "MDN Web Docs — WebSockets API e Server-sent events",
+     "web.dev — artigos sobre streaming e WebTransport",
+     "asyncapi.com"
+    ]
+   },
+   "termos_busca": [
+    "WebSocket vs server-sent events vs long polling",
+    "real-time API design",
+    "WebSocket reconnection resume last event id",
+    "scaling WebSocket connections pub/sub fan-out",
+    "heartbeat ping pong connection liveness",
+    "slow consumer backpressure websocket",
+    "comunicação em tempo real",
+    "eventos enviados pelo servidor",
+    "polling longo",
+    "conexão persistente",
+    "escalar WebSocket"
+   ]
+  },
+  {
+   "ordem": 21,
+   "slug": "design-de-sdk",
+   "titulo": "Design de SDK e bibliotecas cliente",
+   "escopo": "Projeto da biblioteca que encapsula a API para o consumidor: geração a partir da especificação versus escrita manual e abordagens híbridas, idiomaticidade por linguagem versus consistência entre linguagens, superfície pública mínima, configuração e padrões seguros, o que o cliente embute por padrão (retentativas com respeito às orientações do servidor, prazos, envio de chaves de idempotência, iteração transparente de páginas, espera por operações longas, verificação de assinatura de webhooks), modelo de erros tipado, extensibilidade por interceptadores, testabilidade para quem usa, telemetria e identificação da versão do cliente, versionamento do SDK em relação à versão da API, política de suporte a versões de linguagem e dependências mínimas.",
+   "perguntas_chave": [
+    "Quando gerar o SDK automaticamente e quando escrevê-lo à mão?",
+    "Como equilibrar convenções idiomáticas de cada linguagem com consistência entre SDKs?",
+    "Quais comportamentos de resiliência o SDK deve embutir e quais deve deixar configuráveis?",
+    "Como versionar o SDK quando a API e a biblioteca evoluem em ritmos diferentes?",
+    "Como tornar o SDK testável e depurável para o desenvolvedor que o consome?"
+   ],
+   "nao_cobre": [
+    "design de interfaces de módulos e bibliotecas em geral (3)",
+    "retentativas, backoff e timeouts como técnica (6)",
+    "critérios de escolha de dependências e licenças (18)",
+    "supply chain e publicação segura de pacotes (10)",
+    "autenticação (29)"
+   ],
+   "cobre_obrigatorios": [
+    "design de SDK e CLI"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Practical API Design: Confessions of a Java Framework Architect — Jaroslav Tulach",
+     "Designing Web APIs — Brenda Jin, Saurabh Sahni, Amir Shevat",
+     "A Philosophy of Software Design — John Ousterhout",
+     "Software Engineering at Google — Winters, Manshreck, Wright"
+    ],
+    "artigos": [
+     "How to Design a Good API and Why it Matters — Joshua Bloch",
+     "Semantic Versioning (semver.org)"
+    ],
+    "blogs": [
+     "Blog de engenharia da Stripe — textos sobre SDKs e geração de código",
+     "Azure SDK Blog",
+     "APIs You Won't Hate"
+    ],
+    "sites": [
+     "Azure SDK Design Guidelines (azure.github.io/azure-sdk)",
+     "Google AIP (aip.dev) — client libraries",
+     "Documentação do OpenAPI Generator"
+    ]
+   },
+   "termos_busca": [
+    "SDK design best practices",
+    "API client library design",
+    "generated vs handwritten SDK",
+    "idiomatic SDK guidelines",
+    "SDK versioning strategy",
+    "SDK retries pagination helpers",
+    "design de SDK",
+    "biblioteca cliente de API",
+    "geração de SDK a partir de especificação"
+   ]
+  },
+  {
+   "ordem": 22,
+   "slug": "design-de-cli",
+   "titulo": "Design de CLI",
+   "escopo": "A linha de comando como interface e como contrato: estrutura de comandos e subcomandos, argumentos e opções, convenções de nomes, saída para humanos versus saída estável legível por máquina, separação entre saída padrão e saída de erro, códigos de saída, composição com outras ferramentas, interatividade versus uso em scripts e automação, confirmação e simulação de operações destrutivas, precedência de configuração (opções, ambiente, arquivo), tratamento de credenciais do ponto de vista da ergonomia, ajuda e descoberta, autocompletar, mensagens de erro acionáveis, progresso de operações longas, compatibilidade e deprecação de comandos e opções, distribuição e atualização.",
+   "perguntas_chave": [
+    "Quais partes de uma CLI formam contrato com scripts e não podem mudar sem aviso?",
+    "Como servir bem tanto o uso interativo humano quanto a automação?",
+    "Como organizar comandos, subcomandos e opções de forma previsível e descobrível?",
+    "Como projetar a saída e os códigos de saída para composição com outras ferramentas?",
+    "Como proteger o usuário de operações destrutivas sem atrapalhar scripts?"
+   ],
+   "nao_cobre": [
+    "gestão de segredos (10)",
+    "configuração em runtime de serviços (26)",
+    "pipeline de entrega e distribuição de artefatos (13)",
+    "mecanismo de autenticação (29)"
+   ],
+   "cobre_obrigatorios": [
+    "design de SDK e CLI"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "The Art of Unix Programming — Eric S. Raymond",
+     "Build Awesome Command-Line Applications in Ruby 2 — David Bryant Copeland",
+     "The Unix Programming Environment — Brian Kernighan, Rob Pike"
+    ],
+    "artigos": [
+     "POSIX Utility Conventions (The Open Group Base Specifications)",
+     "GNU Coding Standards — Standards for Command Line Interfaces"
+    ],
+    "blogs": [
+     "12 Factor CLI Apps — Jeff Dickey",
+     "Blog de engenharia da Heroku — CLI style guide"
+    ],
+    "sites": [
+     "Command Line Interface Guidelines (clig.dev)",
+     "Heroku CLI Style Guide",
+     "no-color.org"
+    ]
+   },
+   "termos_busca": [
+    "CLI design guidelines",
+    "command line interface best practices",
+    "CLI UX human vs machine readable output",
+    "exit codes conventions",
+    "CLI subcommands flags conventions",
+    "CLI backward compatibility scripts",
+    "design de CLI",
+    "interface de linha de comando boas práticas",
+    "saída legível por máquina"
+   ]
+  },
+  {
+   "ordem": 23,
+   "slug": "documentacao-e-experiencia-do-desenvolvedor",
+   "titulo": "Documentação de API e experiência do desenvolvedor",
+   "escopo": "O que cerca o contrato e determina se ele é adotável: referência, guias de início rápido, tutoriais, guias conceituais e exemplos executáveis; documentação gerada versus escrita; tempo até a primeira chamada bem-sucedida; ambiente de testes e dados de exemplo oferecidos aos consumidores; exploradores interativos; changelog e comunicação de mudanças; página de estado; ferramentas de depuração para o consumidor (registro de requisições, identificadores de requisição); canais de suporte e medição da experiência do desenvolvedor.",
+   "perguntas_chave": [
+    "Quais tipos de documentação uma API precisa e a que pergunta cada um responde?",
+    "Como manter documentação e exemplos sincronizados com o contrato real?",
+    "O que um ambiente de testes para consumidores deve oferecer para ser útil?",
+    "Como comunicar mudanças de forma que os consumidores realmente percebam?",
+    "Como medir a qualidade da experiência do desenvolvedor?"
+   ],
+   "nao_cobre": [
+    "ADRs, modelo C4 e documentação de arquitetura (18)",
+    "uso de sandbox de APIs de terceiros (25)",
+    "UX de produto e processo (27)",
+    "observabilidade genérica (12)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Docs for Developers — Jared Bhatti, Zachary Sarah Corleissen, Jen Lambourne, David Nunez, Heidi Waterhouse",
+     "Designing Web APIs — Brenda Jin, Saurabh Sahni, Amir Shevat",
+     "Continuous API Management — Mehdi Medjaoui et al.",
+     "The Design of Web APIs — Arnaud Lauret"
+    ],
+    "artigos": [],
+    "blogs": [
+     "I'd Rather Be Writing — Tom Johnson (documentação de APIs)",
+     "Blog de engenharia da Stripe — documentação e experiência do desenvolvedor"
+    ],
+    "sites": [
+     "Diátaxis (diataxis.fr)",
+     "Documenting APIs — curso de Tom Johnson (idratherbewriting.com/learnapidoc)",
+     "Write the Docs (writethedocs.org)",
+     "Keep a Changelog (keepachangelog.com)",
+     "Google developer documentation style guide"
+    ]
+   },
+   "termos_busca": [
+    "API documentation best practices",
+    "developer experience DX API",
+    "time to first call",
+    "API sandbox test mode",
+    "API changelog",
+    "API reference vs guides Diataxis",
+    "documentação de API",
+    "experiência do desenvolvedor",
+    "ambiente de testes para consumidores de API"
+   ]
+  },
+  {
+   "ordem": 24,
+   "slug": "governanca-e-ciclo-de-vida-de-apis",
+   "titulo": "Governança e ciclo de vida de APIs",
+   "escopo": "Como uma organização mantém muitas APIs consistentes ao longo do tempo: guia de estilo interno, revisão de design de API, catálogo e descoberta, propriedade e responsabilidades, estágios de maturidade (experimental, beta, estável, depreciada) e as promessas de cada estágio, níveis de exigência distintos para APIs públicas, de parceiros e internas, medição de uso por consumidor e por operação como insumo de evolução, e governança automatizada versus comitês.",
+   "perguntas_chave": [
+    "Como garantir consistência entre APIs de equipes diferentes sem criar gargalo?",
+    "Quais estágios de maturidade publicar e o que cada um promete ao consumidor?",
+    "Como funciona uma revisão de design de API eficaz?",
+    "Quais métricas de uso orientam decisões de evolução e retirada?",
+    "Quanto rigor aplicar a APIs internas em comparação às públicas?"
+   ],
+   "nao_cobre": [
+    "topologias de time e lei de Conway (21)",
+    "ADRs e fitness functions (18)",
+    "gateway de API (26)",
+    "métricas, logs e SLOs como técnica (12)",
+    "deprecação e sunset (tópico próprio)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Continuous API Management — Mehdi Medjaoui, Erik Wilde, Ronnie Mitra, Mike Amundsen",
+     "APIs: A Strategy Guide — Daniel Jacobson, Greg Brail, Dan Woods",
+     "Mastering API Architecture — James Gough, Daniel Bryant, Matthew Auburn",
+     "Software Engineering at Google — Winters, Manshreck, Wright"
+    ],
+    "artigos": [],
+    "blogs": [
+     "APIs You Won't Hate — API governance",
+     "API Evangelist — Kin Lane"
+    ],
+    "sites": [
+     "Google AIP (aip.dev) — processo de AIPs e estágios de estabilidade",
+     "Zalando RESTful API Guidelines",
+     "Microsoft REST API Guidelines",
+     "Thoughtworks Technology Radar"
+    ]
+   },
+   "termos_busca": [
+    "API governance",
+    "API lifecycle management",
+    "API design review process",
+    "API style guide organization",
+    "API maturity stages alpha beta stable",
+    "API catalog discovery",
+    "governança de APIs",
+    "ciclo de vida de API",
+    "revisão de design de API",
+    "guia de estilo de API"
+   ]
+  },
+  {
+   "ordem": 25,
+   "slug": "antipadroes-e-criterios-de-escolha-em-apis",
+   "titulo": "Antipadrões e critérios de escolha em APIs",
+   "escopo": "Síntese do assunto em forma de decisão: antipadrões recorrentes (contrato que espelha o banco, API tagarela ou granular demais, vazamento de detalhes internos, erros genéricos, sucesso com erro no corpo, quebra silenciosa, versionamento prematuro, enumerações fechadas, coleções sem paginação, escritas sem idempotência, limites não documentados), lista de verificação de prontidão para produção de uma API e mapa de decisão entre as técnicas dos demais tópicos conforme o tipo de consumidor e o custo de mudança.",
+   "perguntas_chave": [
+    "Quais erros de design de API são mais caros de corrigir depois da publicação?",
+    "Quais sinais indicam que um contrato está acoplado demais à implementação?",
+    "O que verificar antes de declarar uma API pronta para consumidores externos?",
+    "Como calibrar o rigor do design ao contexto (interna, parceiros, pública)?"
+   ],
+   "nao_cobre": [
+    "antipadrões de mensageria (8)",
+    "antipadrões e limites de escalabilidade (5)",
+    "OWASP e segurança de API (10)",
+    "code smells (3)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "API Design Patterns — JJ Geewax",
+     "Patterns for API Design — Olaf Zimmermann et al.",
+     "Build APIs You Won't Hate — Phil Sturgeon",
+     "Release It! (2ª edição) — Michael Nygard"
+    ],
+    "artigos": [
+     "How to Design a Good API and Why it Matters — Joshua Bloch"
+    ],
+    "blogs": [
+     "APIs You Won't Hate",
+     "Hyrum's Law (hyrumslaw.com)",
+     "martinfowler.com"
+    ],
+    "sites": [
+     "Google AIP (aip.dev)",
+     "Microsoft REST API Guidelines",
+     "Zalando RESTful API Guidelines",
+     "Azure Architecture Center — antipadrão Chatty I/O e boas práticas de design de API"
+    ]
+   },
+   "termos_busca": [
+    "API design anti-patterns",
+    "API design mistakes",
+    "chatty API anti-pattern",
+    "leaky abstraction API database schema",
+    "API production readiness checklist",
+    "antipadrões de design de API",
+    "erros comuns em APIs",
+    "checklist de API pronta para produção"
+   ]
+  }
+ ]
+}

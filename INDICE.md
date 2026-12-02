@@ -36,7 +36,7 @@ Legenda de status: ✅ pronto · ⏳ pendente
 | 6 | [resiliencia-e-tolerancia-a-falhas](assuntos/resiliencia-e-tolerancia-a-falhas/INDICE.md) | o sistema chamar dependências ou precisar sobreviver a falhas | ✅ |
 | 7 | [sistemas-distribuidos-e-consistencia](assuntos/sistemas-distribuidos-e-consistencia/INDICE.md) | houver estado em mais de um nó ou serviço | ✅ |
 | 8 | [mensageria-e-processamento-assincrono](assuntos/mensageria-e-processamento-assincrono/INDICE.md) | houver filas, eventos, jobs ou pipelines | ✅ |
-| 9 | apis-e-contratos | expuser ou consumir APIs, webhooks, SDKs | ⏳ |
+| 9 | [apis-e-contratos](assuntos/apis-e-contratos/INDICE.md) | expuser ou consumir APIs, webhooks, SDKs | ✅ |
 | 10 | seguranca-por-design | sempre: threat modeling, segredos, criptografia, OWASP, privacidade | ⏳ |
 | 11 | testes-e-qualidade | for definir estratégia de testes e revisão | ⏳ |
 | 12 | observabilidade-e-operacao | o sistema for para produção | ⏳ |
