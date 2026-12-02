@@ -46,7 +46,7 @@ Legenda de status: ✅ pronto · ⏳ pendente
 | 16 | [erros-e-validacao](assuntos/erros-e-validacao/INDICE.md) | for tratar erros e validar entradas | ✅ |
 | 17 | [ciclo-de-vida-dos-dados](assuntos/ciclo-de-vida-dos-dados/INDICE.md) | houver retenção, auditoria, backup ou dados pessoais | ✅ |
 | 18 | [decisoes-e-documentacao](assuntos/decisoes-e-documentacao/INDICE.md) | tomar decisão arquitetural ou gerir débito técnico | ✅ |
-| 19 | arquitetura-de-clientes | construir front-end web ou mobile | ⏳ |
+| 19 | [arquitetura-de-clientes](assuntos/arquitetura-de-clientes/INDICE.md) | construir front-end web ou mobile | ✅ |
 | 20 | custo-e-eficiencia | custo for restrição ou critério | ⏳ |
 | 21 | sociotecnico | definir times, ownership, experiência do desenvolvedor | ⏳ |
 | 22 | multi-tenancy | atender múltiplos clientes na mesma instalação | ⏳ |

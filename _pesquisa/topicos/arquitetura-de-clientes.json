@@ -1,0 +1,1359 @@
+{
+ "topicos": [
+  {
+   "ordem": 1,
+   "slug": "fundamentos-de-arquitetura-de-clientes",
+   "titulo": "Fundamentos de arquitetura de clientes",
+   "escopo": "O que distingue o cliente do servidor como ambiente de execução: código que roda em hardware, rede e versão de plataforma que o time não controla, não confiável do ponto de vista de segurança, com restrição de processamento, memória, bateria e largura de banda. Tipos de cliente (documento web, aplicação web de página única, aplicativo móvel nativo, multiplataforma, híbrido, desktop) e os eixos de decisão que atravessam o assunto: onde renderizar, onde guardar estado, como distribuir, como medir. Atributos de qualidade próprios do cliente: responsividade percebida, robustez a rede ruim, acessibilidade, capacidade de atualização.",
+   "perguntas_chave": [
+    "Quais restrições do ambiente cliente não existem no servidor e como elas moldam a arquitetura?",
+    "Quando um produto é um documento, quando é uma aplicação, e o que muda na arquitetura?",
+    "Quais decisões de cliente são caras de reverter e precisam ser tomadas cedo?",
+    "Que lógica pode ficar no cliente e qual nunca deve depender dele?",
+    "Como equilibrar riqueza de interação com custo de entrega e manutenção?"
+   ],
+   "nao_cobre": [
+    "padrões de apresentação como estilo arquitetural (assunto arquitetura-e-estilos)",
+    "sincronização offline (assunto sistemas-distribuidos-e-consistencia)",
+    "descoberta de produto e pesquisa de UX (assunto produto-ux-e-processo)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Resilient Web Design (Jeremy Keith)",
+     "High Performance Browser Networking (Ilya Grigorik)",
+     "Building Mobile Apps at Scale (Gergely Orosz)",
+     "Learning Patterns (Lydia Hallie, Addy Osmani)"
+    ],
+    "artigos": [
+     "Presentation Domain Data Layering (Martin Fowler)"
+    ],
+    "blogs": [
+     "martinfowler.com",
+     "Smashing Magazine",
+     "The Pragmatic Engineer"
+    ],
+    "sites": [
+     "web.dev",
+     "MDN Web Docs",
+     "Android Developers: Guide to app architecture"
+    ]
+   },
+   "termos_busca": [
+    "client-side architecture fundamentals",
+    "frontend architecture principles",
+    "thin client vs thick client trade-offs",
+    "document vs application web",
+    "arquitetura de front-end fundamentos",
+    "cliente rico versus cliente magro",
+    "restrições do ambiente cliente"
+   ]
+  },
+  {
+   "ordem": 2,
+   "slug": "componentizacao-e-composicao-de-interface",
+   "titulo": "Componentização e composição de interface",
+   "escopo": "Componente como unidade de interface: contrato de entrada e saída, encapsulamento de estrutura, estilo e comportamento, e granularidade. Técnicas de composição (aninhamento, conteúdo projetado, componentes compostos, inversão de controle), separação entre componentes de apresentação e de orquestração, componentes controlados e não controlados, reuso de lógica sem reuso de marcação, interface declarativa como função do estado e ciclo de vida. Critérios para extrair, generalizar ou duplicar um componente.",
+   "perguntas_chave": [
+    "O que define um bom contrato de componente e quando ele está largo demais?",
+    "Quando compor, quando configurar por parâmetros e quando duplicar?",
+    "Como separar lógica de interação de apresentação visual?",
+    "Como evitar o repasse de dados por muitas camadas sem acoplar tudo a um estado global?",
+    "Quais sinais indicam abstração prematura de componente?"
+   ],
+   "nao_cobre": [
+    "padrões de apresentação MVC, MVP e MVVM (assunto arquitetura-e-estilos)",
+    "coesão e acoplamento em geral (assunto design-de-codigo)",
+    "gerência de estado além do estado local do componente (tópico gerencia-de-estado-no-cliente)",
+    "tokens e governança de biblioteca (tópico sistemas-de-design-e-bibliotecas-de-componentes)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Atomic Design (Brad Frost)",
+     "Learning Patterns (Lydia Hallie, Addy Osmani)",
+     "Inclusive Components (Heydon Pickering)"
+    ],
+    "artigos": [
+     "Modularizing React Applications with Established UI Patterns (Juntao Qiu, martinfowler.com)",
+     "Thinking in React (documentação oficial do React)"
+    ],
+    "blogs": [
+     "martinfowler.com",
+     "patterns.dev",
+     "Smashing Magazine"
+    ],
+    "sites": [
+     "patterns.dev",
+     "MDN Web Docs: Web Components",
+     "Android Developers: Thinking in Compose"
+    ]
+   },
+   "termos_busca": [
+    "component composition patterns",
+    "compound components",
+    "controlled vs uncontrolled components",
+    "headless components",
+    "declarative UI component design",
+    "prop drilling",
+    "componentização front-end",
+    "composição de componentes",
+    "contrato de componente"
+   ]
+  },
+  {
+   "ordem": 3,
+   "slug": "sistemas-de-design-e-bibliotecas-de-componentes",
+   "titulo": "Sistemas de design e bibliotecas de componentes",
+   "escopo": "Sistema de design como infraestrutura compartilhada: tokens de design em camadas (primitivos, semânticos, de componente), temas e modos de cor, arquitetura de estilos e isolamento de escopo, componentes sem estilo próprio que carregam só comportamento, documentação viva e catálogo de componentes. Governança e evolução: versionamento da biblioteca, depreciação, contribuição, adoção por vários produtos e plataformas, e medição de adoção.",
+   "perguntas_chave": [
+    "Como estruturar tokens para suportar temas, marcas e plataformas diferentes?",
+    "Como versionar e depreciar componentes sem travar os consumidores?",
+    "Qual modelo de governança funciona: time central, federado ou híbrido?",
+    "Como evitar que estilos vazem entre componentes e aplicações?",
+    "Como a biblioteca garante acessibilidade por padrão?"
+   ],
+   "nao_cobre": [
+    "processo de design e pesquisa de UX (assunto produto-ux-e-processo)",
+    "versionamento de artefatos em geral (assunto entrega-continua)",
+    "critérios de acessibilidade em si (tópico acessibilidade)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Design Systems (Alla Kholmatova)",
+     "Atomic Design (Brad Frost)",
+     "Expressive Design Systems (Yesenia Perez-Cruz)"
+    ],
+    "artigos": [
+     "Design Tokens Format Module (W3C Design Tokens Community Group)"
+    ],
+    "blogs": [
+     "bradfrost.com",
+     "Smashing Magazine",
+     "A List Apart"
+    ],
+    "sites": [
+     "GOV.UK Design System",
+     "designsystemsrepo.com",
+     "Material Design"
+    ]
+   },
+   "termos_busca": [
+    "design system architecture",
+    "design tokens",
+    "component library versioning",
+    "theming dark mode tokens",
+    "CSS architecture scoping",
+    "design system governance",
+    "sistema de design",
+    "tokens de design",
+    "biblioteca de componentes governança"
+   ]
+  },
+  {
+   "ordem": 4,
+   "slug": "modularizacao-da-aplicacao-cliente",
+   "titulo": "Modularização e estrutura da aplicação cliente",
+   "escopo": "Organização interna de uma base de código de cliente: camadas (interface, estado, domínio, acesso a dados), organização por funcionalidade em vez de por tipo técnico, módulos com interface pública explícita e regras de dependência verificáveis, injeção de dependências no cliente, código compartilhado entre plataformas e entre web e servidor, e modularização para acelerar compilação e permitir entrega sob demanda em bases grandes.",
+   "perguntas_chave": [
+    "Como dividir a aplicação cliente em módulos que times diferentes mantêm sem colisão?",
+    "Quanta lógica de domínio deve morar no cliente?",
+    "Como impor direção de dependência entre módulos de interface?",
+    "Quando vale compartilhar código entre plataformas e quando o custo supera o ganho?",
+    "Como a modularização afeta tempo de compilação e tamanho do artefato?"
+   ],
+   "nao_cobre": [
+    "arquitetura em camadas, hexagonal e fatias verticais como estilos gerais (assunto arquitetura-e-estilos)",
+    "padrões de apresentação MVC, MVP e MVVM (assunto arquitetura-e-estilos)",
+    "composição de front-ends implantados de forma independente (tópico composicao-de-front-ends-independentes)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Building Mobile Apps at Scale (Gergely Orosz)",
+     "Clean Architecture (Robert C. Martin)"
+    ],
+    "artigos": [
+     "Presentation Domain Data Layering (Martin Fowler)",
+     "Modularizing React Applications with Established UI Patterns (Juntao Qiu, martinfowler.com)"
+    ],
+    "blogs": [
+     "martinfowler.com",
+     "The Pragmatic Engineer"
+    ],
+    "sites": [
+     "Android Developers: Guide to Android app modularization",
+     "Feature-Sliced Design"
+    ]
+   },
+   "termos_busca": [
+    "frontend modular architecture",
+    "feature-based folder structure",
+    "mobile app modularization",
+    "dependency rules frontend modules",
+    "monorepo frontend",
+    "modularização front-end",
+    "estrutura de projeto cliente",
+    "organização por funcionalidade"
+   ]
+  },
+  {
+   "ordem": 5,
+   "slug": "composicao-de-front-ends-independentes",
+   "titulo": "Composição de front-ends independentes",
+   "escopo": "Divisão de um cliente em partes desenvolvidas e implantadas por times autônomos: composição em tempo de build, no servidor, na borda e no navegador; contrato entre o hospedeiro e as partes; roteamento entre partes; compartilhamento de dependências e de sistema de design; comunicação entre partes sem acoplamento; isolamento de estilo e de falha. Custos reais (peso duplicado, consistência visual, complexidade operacional) e critérios para adotar ou evitar.",
+   "perguntas_chave": [
+    "Que problema organizacional justifica dividir o front-end em partes implantáveis de forma independente?",
+    "Quais são as formas de composição e o que cada uma custa em desempenho e operação?",
+    "Como compartilhar dependências sem recriar acoplamento de versão?",
+    "Como manter consistência de experiência entre partes de times diferentes?",
+    "Quando um monolito modular de front-end é a escolha melhor?"
+   ],
+   "nao_cobre": [
+    "microsserviços e granularidade de serviços (assunto arquitetura-e-estilos)",
+    "topologias de time (assunto sociotecnico)",
+    "modularização dentro de um único artefato (tópico modularizacao-da-aplicacao-cliente)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Micro Frontends in Action (Michael Geers)",
+     "Building Micro-Frontends (Luca Mezzalira)"
+    ],
+    "artigos": [
+     "Micro Frontends (Cam Jackson, martinfowler.com)"
+    ],
+    "blogs": [
+     "martinfowler.com",
+     "ThoughtWorks Technology Radar"
+    ],
+    "sites": [
+     "micro-frontends.org"
+    ]
+   },
+   "termos_busca": [
+    "micro frontends",
+    "frontend composition server-side client-side edge",
+    "module federation",
+    "app shell composition",
+    "vertical split frontend teams",
+    "micro front-ends",
+    "composição de front-ends",
+    "front-end distribuído por times"
+   ]
+  },
+  {
+   "ordem": 6,
+   "slug": "gerencia-de-estado-no-cliente",
+   "titulo": "Gerência de estado no cliente",
+   "escopo": "Taxonomia do estado no cliente (local de interface, compartilhado de aplicação, cópia de dados do servidor, de navegação, de formulário, persistido) e onde cada tipo deve morar. Modelos de gerência: fluxo unidirecional com ações e redutores, armazenamento central versus estado colocalizado, reatividade por sinais e observáveis, estado derivado e memoização, normalização, imutabilidade e detecção de mudança. Máquinas de estado aplicadas à interface, fonte única de verdade, e diagnóstico de inconsistência e de atualizações excessivas.",
+   "perguntas_chave": [
+    "Como classificar o estado e decidir onde cada parte vive?",
+    "Quando um armazenamento global ajuda e quando só adiciona cerimônia?",
+    "Como evitar estado duplicado e estado derivado guardado?",
+    "Quais são os modelos de reatividade e seus custos de desempenho e depuração?",
+    "Como modelar estados impossíveis para que não sejam representáveis?"
+   ],
+   "nao_cobre": [
+    "cópia de dados do servidor, revalidação e atualização otimista (tópico estado-de-servidor-e-busca-de-dados-no-cliente)",
+    "máquinas de estado como técnica geral e concorrência em memória (assunto concorrencia-e-estado)",
+    "sincronização offline e resolução de conflitos (assunto sistemas-distribuidos-e-consistencia)",
+    "event sourcing e CQRS (assunto arquitetura-e-estilos)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Learning Patterns (Lydia Hallie, Addy Osmani)",
+     "Front-End Reactive Architectures (Luca Mezzalira)"
+    ],
+    "artigos": [
+     "Out of the Tar Pit (Ben Moseley, Peter Marks)",
+     "Statecharts: A Visual Formalism for Complex Systems (David Harel)",
+     "The Elm Architecture (guia oficial de Elm)"
+    ],
+    "blogs": [
+     "overreacted.io (Dan Abramov)",
+     "kentcdodds.com",
+     "martinfowler.com"
+    ],
+    "sites": [
+     "Redux: Style Guide e documentação de conceitos",
+     "statecharts.dev",
+     "Android Developers: State holders and UI state"
+    ]
+   },
+   "termos_busca": [
+    "client state management",
+    "unidirectional data flow",
+    "flux architecture",
+    "signals reactivity fine-grained",
+    "derived state",
+    "state colocation",
+    "normalized state",
+    "statecharts UI",
+    "gerência de estado front-end",
+    "fluxo unidirecional de dados",
+    "estado derivado",
+    "fonte única de verdade no cliente"
+   ]
+  },
+  {
+   "ordem": 7,
+   "slug": "estado-de-servidor-e-busca-de-dados-no-cliente",
+   "titulo": "Estado de servidor e busca de dados no cliente",
+   "escopo": "Dados remotos tratados como cópia local com prazo de validade: estados de carregamento, sucesso, erro e desatualizado; servir o dado antigo enquanto revalida; deduplicação de requisições; cancelamento e descarte de respostas fora de ordem; busca antecipada; paginação e listas infinitas no cliente; invalidação após escrita; atualização otimista com reversão; cascatas de requisições e como evitá-las buscando em paralelo ou junto da rota; assinatura de dados em tempo real do ponto de vista do consumo.",
+   "perguntas_chave": [
+    "Por que tratar dado de servidor como estado diferente do estado de interface?",
+    "Como evitar condições de corrida entre respostas fora de ordem?",
+    "Quando uma atualização otimista é segura e como reverter com clareza?",
+    "Como eliminar cascatas de requisições no carregamento de uma tela?",
+    "Qual política de revalidação equilibra frescor e custo de rede?"
+   ],
+   "nao_cobre": [
+    "cache HTTP, CDN e invalidação de cache no servidor (assunto escalabilidade-e-performance)",
+    "transporte de tempo real: conexão persistente, eventos do servidor, polling longo (assunto apis-e-contratos)",
+    "sincronização offline, fila de escritas duráveis e conflitos (assunto sistemas-distribuidos-e-consistencia)",
+    "contrato de paginação da API (assunto apis-e-contratos)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "High Performance Browser Networking (Ilya Grigorik)"
+    ],
+    "artigos": [
+     "RFC 5861: HTTP Cache-Control Extensions for Stale Content",
+     "The Offline Cookbook (Jake Archibald)"
+    ],
+    "blogs": [
+     "tkdodo.eu",
+     "kentcdodds.com",
+     "web.dev"
+    ],
+    "sites": [
+     "web.dev",
+     "MDN Web Docs: Fetch API e AbortController",
+     "Android Developers: Data layer"
+    ]
+   },
+   "termos_busca": [
+    "server state vs client state",
+    "stale-while-revalidate client",
+    "optimistic UI updates rollback",
+    "request deduplication cancellation",
+    "request waterfall data fetching",
+    "client-side cache invalidation after mutation",
+    "estado de servidor no cliente",
+    "atualização otimista",
+    "busca de dados front-end",
+    "cascata de requisições"
+   ]
+  },
+  {
+   "ordem": 8,
+   "slug": "roteamento-e-navegacao-no-cliente",
+   "titulo": "Roteamento e navegação no cliente",
+   "escopo": "Navegação como parte da arquitetura: endereço como fonte de estado compartilhável, roteamento no cliente e no servidor, rotas aninhadas e leiautes, carregamento de dados e de código por rota, guardas de rota como conveniência e não como controle de acesso, restauração de rolagem e de foco, histórico e botão voltar. No móvel: pilha e grafo de navegação, links profundos, restauração de estado após encerramento do processo e navegação modal.",
+   "perguntas_chave": [
+    "Que estado pertence ao endereço e que estado não deve ir para ele?",
+    "Como associar carregamento de dados e de código à rota?",
+    "Como preservar o comportamento esperado de voltar, recarregar e compartilhar?",
+    "Como tratar links profundos em versões diferentes do aplicativo?",
+    "Como manter foco e anúncio de mudança de página acessíveis em navegação sem recarga?"
+   ],
+   "nao_cobre": [
+    "autorização de acesso a rotas no servidor (assunto identidade-e-acesso)",
+    "estratégia de renderização por rota (tópico estrategias-de-renderizacao)",
+    "desenho de URLs de API (assunto apis-e-contratos)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Learning Patterns (Lydia Hallie, Addy Osmani)",
+     "Resilient Web Design (Jeremy Keith)"
+    ],
+    "artigos": [
+     "Cool URIs don't change (Tim Berners-Lee, W3C)"
+    ],
+    "blogs": [
+     "web.dev",
+     "Smashing Magazine"
+    ],
+    "sites": [
+     "MDN Web Docs: History API e Navigation API",
+     "Android Developers: Principles of navigation",
+     "Apple Human Interface Guidelines: Navigation"
+    ]
+   },
+   "termos_busca": [
+    "client-side routing architecture",
+    "URL as state",
+    "nested routes layouts data loading",
+    "deep linking mobile",
+    "navigation stack state restoration",
+    "scroll restoration focus management SPA",
+    "roteamento no cliente",
+    "estado na URL",
+    "links profundos",
+    "navegação em aplicativos móveis"
+   ]
+  },
+  {
+   "ordem": 9,
+   "slug": "formularios-e-entrada-de-dados",
+   "titulo": "Formulários e entrada de dados",
+   "escopo": "Formulário como máquina de estados: valores, campos tocados, sujos, válidos, envio em andamento e resultado. Momento e forma da validação no cliente como apoio à experiência (o servidor continua sendo a autoridade), apresentação e associação de erros aos campos, erros vindos do servidor, prevenção de envio duplicado, rascunho e recuperação de dados não enviados, fluxos em várias etapas, campos dinâmicos e dependentes, máscaras e tipos de entrada, preenchimento automático e teclados virtuais.",
+   "perguntas_chave": [
+    "Quando validar: ao digitar, ao sair do campo ou ao enviar?",
+    "Como reconciliar erros do servidor com o estado do formulário?",
+    "Como evitar perda de dados digitados em falha de rede ou navegação acidental?",
+    "Como prevenir envio duplicado sem prejudicar a acessibilidade?",
+    "Como estruturar formulários longos e condicionais sem estado frágil?"
+   ],
+   "nao_cobre": [
+    "validação de forma e semântica como regra e consistência de regras entre cliente e servidor (assunto erros-e-validacao)",
+    "validação como defesa contra ataque (assunto seguranca-por-design)",
+    "idempotency keys (assunto apis-e-contratos)",
+    "segurança de uploads e upload direto de arquivos (assuntos seguranca-por-design e componentes-comuns-de-produto)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Form Design Patterns (Adam Silver)",
+     "Web Form Design: Filling in the Blanks (Luke Wroblewski)",
+     "Inclusive Design Patterns (Heydon Pickering)"
+    ],
+    "artigos": [
+     "Inline Validation in Web Forms (Luke Wroblewski, A List Apart)"
+    ],
+    "blogs": [
+     "Baymard Institute",
+     "Nielsen Norman Group",
+     "adamsilver.io"
+    ],
+    "sites": [
+     "GOV.UK Design System: padrões de formulário",
+     "W3C WAI: Forms Tutorial",
+     "MDN Web Docs: Client-side form validation"
+    ]
+   },
+   "termos_busca": [
+    "form state management",
+    "inline validation timing",
+    "server-side errors in forms",
+    "prevent double submit",
+    "multi-step form wizard architecture",
+    "autofill input types",
+    "formulários front-end",
+    "validação no cliente",
+    "formulário em várias etapas",
+    "envio duplicado"
+   ]
+  },
+  {
+   "ordem": 10,
+   "slug": "estrategias-de-renderizacao",
+   "titulo": "Estratégias de renderização",
+   "escopo": "Onde e quando a interface vira marcação: renderização no cliente, no servidor a cada requisição, geração estática no build, regeneração incremental, renderização na borda e envio progressivo em fluxo. Efeito de cada estratégia sobre tempo até conteúdo visível, tempo até interatividade, indexação por buscadores, custo de servidor, cacheabilidade, personalização e frescor do dado. Combinação de estratégias por rota e por trecho da página, componentes executados só no servidor, e critérios de escolha.",
+   "perguntas_chave": [
+    "Quais são as estratégias de renderização e o que cada uma otimiza e sacrifica?",
+    "Como escolher a estratégia por rota conforme frescor, personalização e tráfego?",
+    "Qual o custo operacional de renderizar no servidor frente a servir arquivos estáticos?",
+    "Como o envio progressivo em fluxo muda a percepção de carregamento?",
+    "Como conteúdo personalizado convive com páginas cacheáveis?"
+   ],
+   "nao_cobre": [
+    "mecânica e custo da hidratação em detalhe (tópico hidratacao-e-interatividade-progressiva)",
+    "CDN e cache HTTP (assunto escalabilidade-e-performance)",
+    "métricas e otimização de carregamento (tópico performance-web)"
+   ],
+   "cobre_obrigatorios": [
+    "estratégias de renderização: servidor, cliente, estática, hidratação"
+   ],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Learning Patterns (Lydia Hallie, Addy Osmani)",
+     "Responsible JavaScript (Jeremy Wagner)"
+    ],
+    "artigos": [
+     "Rendering on the Web (Jason Miller, Addy Osmani, web.dev)",
+     "The App Shell Model (web.dev)"
+    ],
+    "blogs": [
+     "web.dev",
+     "patterns.dev",
+     "infrequently.org (Alex Russell)"
+    ],
+    "sites": [
+     "patterns.dev: Rendering Patterns",
+     "web.dev",
+     "HTTP Archive Web Almanac"
+    ]
+   },
+   "termos_busca": [
+    "rendering strategies SSR CSR SSG",
+    "server-side rendering vs client-side rendering",
+    "static site generation incremental regeneration",
+    "streaming server rendering",
+    "edge rendering",
+    "server components",
+    "estratégias de renderização",
+    "renderização no servidor",
+    "geração estática",
+    "renderização no cliente"
+   ]
+  },
+  {
+   "ordem": 11,
+   "slug": "hidratacao-e-interatividade-progressiva",
+   "titulo": "Hidratação e interatividade progressiva",
+   "escopo": "O passo que torna interativa a marcação vinda do servidor: o que a hidratação faz, por que custa (código baixado e executado duas vezes, intervalo em que a página parece pronta e não responde), divergência entre marcação do servidor e do cliente, serialização do estado inicial. Alternativas e refinamentos: hidratação parcial, progressiva e seletiva, arquitetura de ilhas, retomada sem reexecução, e melhoria progressiva em que a página funciona antes do código chegar.",
+   "perguntas_chave": [
+    "O que exatamente acontece na hidratação e onde está o custo?",
+    "Como reduzir o intervalo entre conteúdo visível e conteúdo interativo?",
+    "Quando ilhas de interatividade superam hidratar a página inteira?",
+    "O que causa divergência entre servidor e cliente e como preveni-la?",
+    "Como garantir funcionalidade básica antes de o código do cliente executar?"
+   ],
+   "nao_cobre": [
+    "comparação geral das estratégias de renderização (tópico estrategias-de-renderizacao)",
+    "divisão de código e empacotamento (tópico build-empacotamento-e-compatibilidade-de-plataformas)"
+   ],
+   "cobre_obrigatorios": [
+    "estratégias de renderização: servidor, cliente, estática, hidratação"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Learning Patterns (Lydia Hallie, Addy Osmani)",
+     "Resilient Web Design (Jeremy Keith)"
+    ],
+    "artigos": [
+     "Islands Architecture (Jason Miller)",
+     "Rendering on the Web (Jason Miller, Addy Osmani, web.dev)",
+     "Understanding Progressive Enhancement (Aaron Gustafson, A List Apart)"
+    ],
+    "blogs": [
+     "jasonformat.com",
+     "builder.io blog (Miško Hevery)",
+     "web.dev"
+    ],
+    "sites": [
+     "patterns.dev",
+     "web.dev"
+    ]
+   },
+   "termos_busca": [
+    "hydration cost",
+    "partial hydration",
+    "progressive hydration selective hydration",
+    "islands architecture",
+    "resumability",
+    "hydration mismatch",
+    "progressive enhancement",
+    "hidratação front-end",
+    "hidratação parcial",
+    "arquitetura de ilhas",
+    "melhoria progressiva"
+   ]
+  },
+  {
+   "ordem": 12,
+   "slug": "fronteira-entre-cliente-e-back-end",
+   "titulo": "Fronteira entre cliente e back-end",
+   "escopo": "Como o cliente se liga ao servidor: back-end dedicado por tipo de cliente, agregação e adaptação de respostas para a tela, quem é dono dessa camada, camada de acesso a dados no cliente, clientes e tipos gerados a partir do contrato, tradução entre modelo de transporte e modelo de interface, tolerância a campos desconhecidos e ausentes, e a fronteira de confiança (toda regra aplicada no cliente é conveniência e precisa existir no servidor). Onde colocar lógica: cliente, camada intermediária ou serviço.",
+   "perguntas_chave": [
+    "Quando um back-end dedicado por cliente compensa e quem deve mantê-lo?",
+    "Como evitar que a camada intermediária vire depósito de regra de negócio?",
+    "Como isolar a interface de mudanças no formato da API?",
+    "Que lógica nunca pode ficar só no cliente?",
+    "Como reduzir o número de idas ao servidor por tela sem engessar a API?"
+   ],
+   "nao_cobre": [
+    "estilos de API, versionamento, paginação e formato de erro (assunto apis-e-contratos)",
+    "API gateway como componente de infraestrutura (assunto infraestrutura-e-runtime)",
+    "armazenamento de tokens, sessões e fluxos de autenticação (assunto identidade-e-acesso)",
+    "segurança no navegador e catálogos de riscos (assunto seguranca-por-design)",
+    "testes de contrato (assunto testes-e-qualidade)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Building Microservices (Sam Newman)",
+     "Microservices Patterns (Chris Richardson)",
+     "Building Mobile Apps at Scale (Gergely Orosz)"
+    ],
+    "artigos": [
+     "Pattern: Backends For Frontends (Sam Newman)",
+     "Robustness principle (RFC 1122, seção 1.2.2)"
+    ],
+    "blogs": [
+     "samnewman.io",
+     "martinfowler.com",
+     "The Pragmatic Engineer"
+    ],
+    "sites": [
+     "microservices.io: API Gateway / Backends for Frontends",
+     "Microsoft Azure Architecture Center: Backends for Frontends pattern"
+    ]
+   },
+   "termos_busca": [
+    "backend for frontend pattern",
+    "BFF ownership",
+    "client data access layer",
+    "generated API clients from schema",
+    "anti-corruption layer frontend",
+    "client trust boundary",
+    "fronteira front-end back-end",
+    "back-end para front-end",
+    "camada de acesso a dados no cliente"
+   ]
+  },
+  {
+   "ordem": 13,
+   "slug": "interface-dirigida-pelo-servidor",
+   "titulo": "Interface dirigida pelo servidor",
+   "escopo": "O servidor descreve estrutura, conteúdo e ações da tela e o cliente as interpreta com um catálogo de componentes conhecido: motivação (mudar telas sem publicar nova versão do aplicativo, consistência entre plataformas), desenho do esquema de descrição de tela, catálogo e versionamento de componentes, negociação de capacidades com clientes antigos, comportamento diante de componente desconhecido, ações e navegação declarativas, e limites (interações ricas, desempenho, depuração, testabilidade).",
+   "perguntas_chave": [
+    "Que problema a interface dirigida pelo servidor resolve e a que custo?",
+    "Como desenhar o esquema para que clientes antigos degradem com segurança?",
+    "Onde fica a fronteira entre o que o servidor decide e o que o cliente decide?",
+    "Como testar e depurar telas cuja composição só existe em tempo de execução?",
+    "Em que tipos de tela a técnica não compensa?"
+   ],
+   "nao_cobre": [
+    "feature flags (assunto entrega-continua)",
+    "testes A/B (assunto produto-ux-e-processo)",
+    "evolução de schema de API em geral (assunto apis-e-contratos)",
+    "atualização de código pelo ar (tópico distribuicao-de-clientes-moveis)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Building Mobile Apps at Scale (Gergely Orosz)"
+    ],
+    "artigos": [
+     "A Deep Dive into Airbnb's Server-Driven UI System (Ryan Brooks, Airbnb Tech Blog)"
+    ],
+    "blogs": [
+     "Airbnb Tech Blog",
+     "The Pragmatic Engineer",
+     "Lyft Engineering"
+    ],
+    "sites": [
+     "Apollo GraphQL docs: Server-driven UI"
+    ]
+   },
+   "termos_busca": [
+    "server-driven UI",
+    "backend-driven UI mobile",
+    "SDUI schema versioning",
+    "component registry unknown component fallback",
+    "interface dirigida pelo servidor",
+    "UI dirigida pelo backend",
+    "telas configuráveis pelo servidor"
+   ]
+  },
+  {
+   "ordem": 14,
+   "slug": "estados-de-interface-e-resiliencia-a-rede",
+   "titulo": "Estados de interface e resiliência à rede no cliente",
+   "escopo": "Toda tela tem mais estados que o de sucesso: vazio, carregando, parcial, erro, sem conexão, desatualizado. Projeto desses estados e da percepção de espera (indicadores, esqueletos de conteúdo, limites de tempo de resposta percebida), contenção de falha por região da tela, política de nova tentativa visível ao usuário, tratamento de rede lenta e intermitente, detecção de conectividade e seus limites, degradação de funcionalidade, e resposta do cliente a manutenção, limite de requisições e sessão expirada.",
+   "perguntas_chave": [
+    "Quais estados cada tela precisa projetar além do caminho feliz?",
+    "Como impedir que a falha de um trecho derrube a tela inteira?",
+    "Quando tentar de novo automaticamente e quando pedir ação do usuário?",
+    "Como tratar rede lenta, que é mais comum que rede ausente?",
+    "Que indicador de espera usar para cada faixa de tempo de resposta?"
+   ],
+   "nao_cobre": [
+    "timeouts, retentativas com backoff, circuit breaker e degradação graciosa como padrões (assunto resiliencia-e-tolerancia-a-falhas)",
+    "taxonomia de erros e mensagens de erro por audiência (assunto erros-e-validacao)",
+    "sincronização offline (assunto sistemas-distribuidos-e-consistencia)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Resilient Web Design (Jeremy Keith)",
+     "Designing Interfaces (Jenifer Tidwell)",
+     "Release It! (Michael Nygard)"
+    ],
+    "artigos": [
+     "Response Times: The 3 Important Limits (Jakob Nielsen, Nielsen Norman Group)",
+     "The Offline Cookbook (Jake Archibald)"
+    ],
+    "blogs": [
+     "Nielsen Norman Group",
+     "lukew.com",
+     "Smashing Magazine"
+    ],
+    "sites": [
+     "web.dev",
+     "Material Design: orientações de estados e progresso",
+     "Apple Human Interface Guidelines: Loading"
+    ]
+   },
+   "termos_busca": [
+    "UI states loading empty error",
+    "skeleton screens perceived performance",
+    "error boundary UI",
+    "lie-fi slow network handling",
+    "client retry UX",
+    "graceful degradation frontend",
+    "estados de interface",
+    "tela de erro e estado vazio",
+    "resiliência no front-end",
+    "rede intermitente no cliente"
+   ]
+  },
+  {
+   "ordem": 15,
+   "slug": "persistencia-local-no-cliente",
+   "titulo": "Persistência local no cliente",
+   "escopo": "Armazenamento no dispositivo sem tratar de sincronização: tipos de armazenamento (chave-valor, banco estruturado embutido, cache de requisições, arquivos, armazenamento protegido pelo sistema), cotas e despejo pelo sistema, durabilidade real, versionamento e migração de esquema local entre versões do aplicativo, o que nunca guardar no dispositivo, limpeza no encerramento de sessão, cache de recursos para uso sem rede e ciclo de vida de trabalhadores em segundo plano no navegador.",
+   "perguntas_chave": [
+    "Qual mecanismo de armazenamento usar para cada tipo de dado?",
+    "Como migrar dados locais quando o usuário pula várias versões do aplicativo?",
+    "O que acontece quando o sistema despeja o armazenamento e como o cliente se recupera?",
+    "Que dados não podem ser persistidos no dispositivo?",
+    "Como versionar o cache de recursos sem prender usuários em versão antiga?"
+   ],
+   "nao_cobre": [
+    "sincronização offline e local-first, fila de escritas e resolução de conflitos (assunto sistemas-distribuidos-e-consistencia)",
+    "CRDTs (assunto sistemas-distribuidos-e-consistencia)",
+    "armazenamento de tokens e sessões (assunto identidade-e-acesso)",
+    "migrations de banco no servidor (assunto banco-de-dados)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Building Progressive Web Apps (Tal Ater)",
+     "Building Mobile Apps at Scale (Gergely Orosz)"
+    ],
+    "artigos": [
+     "Storage for the web (web.dev)",
+     "The Offline Cookbook (Jake Archibald)",
+     "The Service Worker Lifecycle (Jake Archibald, web.dev)"
+    ],
+    "blogs": [
+     "web.dev",
+     "jakearchibald.com"
+    ],
+    "sites": [
+     "MDN Web Docs: Storage quotas and eviction criteria",
+     "Android Developers: Data and file storage overview",
+     "Apple Developer: File System Basics"
+    ]
+   },
+   "termos_busca": [
+    "client-side storage options",
+    "storage quota eviction",
+    "local database schema migration mobile",
+    "service worker cache versioning",
+    "secure storage on device",
+    "persistência local no cliente",
+    "armazenamento no dispositivo",
+    "migração de banco local em aplicativo"
+   ]
+  },
+  {
+   "ordem": 16,
+   "slug": "build-empacotamento-e-compatibilidade-de-plataformas",
+   "titulo": "Build, empacotamento e compatibilidade de plataformas",
+   "escopo": "Do código-fonte ao artefato entregue: empacotamento, divisão de código por rota e por interação, eliminação de código não usado, nomes com impressão digital de conteúdo para cache de longa duração, mapas de código-fonte, orçamento de tamanho no pipeline, custo de dependências de terceiros. Matriz de suporte: quais navegadores, versões de sistema e classes de dispositivo atender, detecção de capacidade em vez de detecção de agente, complementos de compatibilidade servidos de forma diferenciada, e implantação de web sem quebrar abas abertas com versão anterior.",
+   "perguntas_chave": [
+    "Como decidir os pontos de divisão de código?",
+    "Como definir e fazer cumprir uma matriz de suporte de plataformas?",
+    "Como evitar que quem está com a versão antiga aberta quebre após uma implantação?",
+    "Como controlar o peso que dependências de terceiros adicionam?",
+    "Como publicar mapas de código-fonte sem expor o código?"
+   ],
+   "nao_cobre": [
+    "CI/CD, pipeline de implantação e versionamento de artefatos em geral (assunto entrega-continua)",
+    "segurança da cadeia de suprimentos (assunto seguranca-por-design)",
+    "CDN e cache HTTP (assunto escalabilidade-e-performance)",
+    "empacotamento e publicação de aplicativos móveis (tópico distribuicao-de-clientes-moveis)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Responsible JavaScript (Jeremy Wagner)",
+     "Learning Patterns (Lydia Hallie, Addy Osmani)"
+    ],
+    "artigos": [
+     "The Cost of JavaScript (Addy Osmani)",
+     "Apply instant loading with the PRPL pattern (web.dev)",
+     "Performance budgets 101 (web.dev)"
+    ],
+    "blogs": [
+     "web.dev",
+     "infrequently.org (Alex Russell)",
+     "Smashing Magazine"
+    ],
+    "sites": [
+     "MDN Web Docs: Browser compatibility data",
+     "Baseline (web.dev)",
+     "caniuse.com"
+    ]
+   },
+   "termos_busca": [
+    "code splitting strategy",
+    "tree shaking",
+    "content hashing long-term caching",
+    "browser support matrix baseline",
+    "feature detection vs user agent sniffing",
+    "differential serving polyfills",
+    "version skew frontend deploy",
+    "bundle size budget",
+    "empacotamento front-end",
+    "divisão de código",
+    "matriz de navegadores suportados"
+   ]
+  },
+  {
+   "ordem": 17,
+   "slug": "performance-web",
+   "titulo": "Performance web",
+   "escopo": "Desempenho percebido no navegador: métricas centradas no usuário (carregamento do conteúdo principal, resposta à interação, estabilidade visual), caminho crítico de renderização, priorização e dicas de carregamento de recursos, custo de transferência, análise e execução de código, otimização de imagens, fontes e mídia, carregamento tardio, trabalho na thread principal e tarefas longas, uso de threads auxiliares, listas longas com virtualização, vazamentos de memória em sessões longas, scripts de terceiros e orçamentos de desempenho calibrados para dispositivos e redes medianos.",
+   "perguntas_chave": [
+    "Quais métricas representam a experiência real e quais limites adotar?",
+    "O que bloqueia a primeira renderização e como encurtar o caminho crítico?",
+    "Como manter a interface responsiva durante trabalho pesado no cliente?",
+    "Como controlar o impacto de scripts de terceiros?",
+    "Para qual dispositivo e rede de referência o orçamento deve ser definido?"
+   ],
+   "nao_cobre": [
+    "coleta de métricas em campo e medição de usuários reais (tópico observabilidade-no-cliente)",
+    "cache HTTP, CDN e orçamento de latência no servidor (assunto escalabilidade-e-performance)",
+    "protocolos e desempenho de rede em geral (assunto escalabilidade-e-performance)",
+    "escolha da estratégia de renderização (tópico estrategias-de-renderizacao)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "High Performance Browser Networking (Ilya Grigorik)",
+     "High Performance Web Sites (Steve Souders)",
+     "Even Faster Web Sites (Steve Souders)",
+     "Web Performance in Action (Jeremy Wagner)",
+     "Designing for Performance (Lara Hogan)",
+     "Time Is Money (Tammy Everts)"
+    ],
+    "artigos": [
+     "The Cost of JavaScript (Addy Osmani)",
+     "Measure performance with the RAIL model (web.dev)",
+     "Web Vitals (web.dev)",
+     "The Performance Inequality Gap (Alex Russell)"
+    ],
+    "blogs": [
+     "web.dev",
+     "infrequently.org (Alex Russell)",
+     "csswizardry.com (Harry Roberts)",
+     "calendar.perfplanet.com",
+     "Smashing Magazine"
+    ],
+    "sites": [
+     "web.dev: Learn Performance",
+     "HTTP Archive Web Almanac",
+     "MDN Web Docs: Web performance",
+     "W3C Web Performance Working Group"
+    ]
+   },
+   "termos_busca": [
+    "web performance optimization",
+    "core web vitals LCP INP CLS",
+    "critical rendering path",
+    "main thread long tasks",
+    "resource hints preload priority",
+    "image and font optimization",
+    "list virtualization",
+    "third-party script performance",
+    "performance budget",
+    "performance web",
+    "desempenho de carregamento",
+    "métricas centradas no usuário"
+   ]
+  },
+  {
+   "ordem": 18,
+   "slug": "performance-mobile",
+   "titulo": "Performance mobile",
+   "escopo": "Desempenho de aplicativos móveis: partida a frio, morna e quente e o que atrasa cada uma; trabalho fora da thread de interface e fluidez de quadros; pressão de memória e encerramento do processo pelo sistema; consumo de bateria, de rádio e de dados; limites de execução em segundo plano impostos pelo sistema; tamanho do aplicativo e entrega de recursos sob demanda; desempenho em dispositivos de entrada e redes ruins; custo das pontes em soluções multiplataforma.",
+   "perguntas_chave": [
+    "O que domina o tempo de partida e como reduzi-lo?",
+    "Como manter a taxa de quadros estável em listas e animações?",
+    "Como projetar para dispositivos de pouca memória e para o encerramento do processo pelo sistema?",
+    "Como agrupar rede e trabalho em segundo plano para poupar bateria?",
+    "Como o tamanho do aplicativo afeta instalação e retenção, e como reduzi-lo?"
+   ],
+   "nao_cobre": [
+    "coleta de métricas de campo, falhas e travamentos (tópico observabilidade-no-cliente)",
+    "profiling como técnica geral (assunto escalabilidade-e-performance)",
+    "sincronização em segundo plano de dados offline (assunto sistemas-distribuidos-e-consistencia)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Building Mobile Apps at Scale (Gergely Orosz)",
+     "High Performance Android Apps (Doug Sillars)",
+     "High Performance Browser Networking (Ilya Grigorik) — capítulos de redes móveis"
+    ],
+    "artigos": [
+     "App startup time (Android Developers)",
+     "Reducing your app's launch time (Apple Developer Documentation)"
+    ],
+    "blogs": [
+     "Android Developers Blog",
+     "The Pragmatic Engineer",
+     "Engineering at Meta"
+    ],
+    "sites": [
+     "Android Developers: App performance guide e Android vitals",
+     "Apple Developer: Improving your app's performance",
+     "WWDC session videos"
+    ]
+   },
+   "termos_busca": [
+    "mobile app performance",
+    "cold start time optimization",
+    "jank frame drops UI thread",
+    "mobile memory pressure low memory killer",
+    "battery and radio usage optimization",
+    "background execution limits",
+    "app size reduction",
+    "performance mobile",
+    "tempo de inicialização do aplicativo",
+    "consumo de bateria",
+    "fluidez de quadros"
+   ]
+  },
+  {
+   "ordem": 19,
+   "slug": "acessibilidade",
+   "titulo": "Acessibilidade",
+   "escopo": "Acessibilidade como requisito de arquitetura: princípios de conteúdo perceptível, operável, compreensível e robusto e seus níveis de conformidade; marcação semântica e árvore de acessibilidade; papéis, estados e nomes acessíveis; operação por teclado e gerência de foco; leitores de tela e outras tecnologias assistivas na web e no móvel; contraste, ampliação de texto e preferência por menos movimento; alvos de toque; conteúdo dinâmico e regiões anunciadas; formulários, erros e mídia acessíveis; acessibilidade embutida nos componentes; avaliação automatizada e seus limites, auditoria manual e teste com usuários; exigências legais como exemplo de regime.",
+   "perguntas_chave": [
+    "Quais critérios de conformidade se aplicam e o que cada nível exige?",
+    "Como construir componentes interativos customizados que funcionem com tecnologia assistiva?",
+    "Como gerenciar foco em modais, navegação sem recarga e conteúdo dinâmico?",
+    "O que ferramentas automáticas detectam e o que só teste manual revela?",
+    "Como impedir regressão de acessibilidade ao longo do tempo?",
+    "O que muda entre acessibilidade na web e em plataformas móveis nativas?"
+   ],
+   "nao_cobre": [
+    "pesquisa de UX e descoberta de produto (assunto produto-ux-e-processo)",
+    "frameworks de conformidade regulatória em geral (assunto seguranca-por-design)",
+    "direção de texto e pluralização (tópico internacionalizacao-de-texto)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Inclusive Design Patterns (Heydon Pickering)",
+     "Inclusive Components (Heydon Pickering)",
+     "Accessibility for Everyone (Laura Kalbag)",
+     "A Web for Everyone (Sarah Horton, Whitney Quesenbery)",
+     "Form Design Patterns (Adam Silver)"
+    ],
+    "artigos": [
+     "Web Content Accessibility Guidelines (WCAG) 2.2 (W3C)",
+     "WAI-ARIA Authoring Practices Guide (W3C)",
+     "The WebAIM Million (WebAIM)"
+    ],
+    "blogs": [
+     "adrianroselli.com",
+     "tink.uk (Léonie Watson)",
+     "sarasoueidan.com",
+     "The A11Y Project",
+     "Smashing Magazine"
+    ],
+    "sites": [
+     "W3C Web Accessibility Initiative (WAI)",
+     "WebAIM",
+     "MDN Web Docs: Accessibility",
+     "GOV.UK Service Manual: Accessibility",
+     "Apple Human Interface Guidelines: Accessibility",
+     "Android Developers: Accessibility"
+    ]
+   },
+   "termos_busca": [
+    "web accessibility WCAG",
+    "WAI-ARIA authoring practices",
+    "focus management keyboard navigation",
+    "screen reader testing",
+    "accessible name computation",
+    "mobile accessibility dynamic type touch target",
+    "automated accessibility testing limits",
+    "prefers-reduced-motion",
+    "acessibilidade web",
+    "leitor de tela",
+    "navegação por teclado",
+    "acessibilidade em aplicativos móveis"
+   ]
+  },
+  {
+   "ordem": 20,
+   "slug": "internacionalizacao-de-texto",
+   "titulo": "Internacionalização de texto: plural, gênero e direção",
+   "escopo": "Preparar a interface para vários idiomas no que toca ao texto: externalização de mensagens e chaves estáveis, formato de mensagem com regras de plural por categoria linguística, seleção por gênero e variáveis posicionais, proibição de montar frases por concatenação, escrita da direita para a esquerda e texto bidirecional, espelhamento de leiaute com propriedades lógicas, expansão de texto e leiaute flexível, negociação e troca de idioma, idioma de reserva, carga de traduções sob demanda, fluxo de trabalho com tradutores, pseudolocalização e verificação de mensagens ausentes.",
+   "perguntas_chave": [
+    "Por que concatenar pedaços de frase quebra em outros idiomas e o que fazer no lugar?",
+    "Como as regras de plural variam entre idiomas e como representá-las nas mensagens?",
+    "O que precisa espelhar numa interface da direita para a esquerda e o que não deve?",
+    "Como tratar texto bidirecional misturado, como nomes e números?",
+    "Como organizar chaves, contexto para tradutores e idioma de reserva?",
+    "Como detectar cedo problemas de leiaute causados por expansão de texto?"
+   ],
+   "nao_cobre": [
+    "formatação de data, número e moeda por locale e fusos horários (assunto tempo-dinheiro-e-identificadores)",
+    "Unicode, normalização, comparação e ordenação de texto (assunto tempo-dinheiro-e-identificadores)",
+    "múltiplas moedas e câmbio (assunto tempo-dinheiro-e-identificadores)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "The Unicode Standard (Unicode Consortium)"
+    ],
+    "artigos": [
+     "Unicode Standard Annex #9: Unicode Bidirectional Algorithm",
+     "Unicode CLDR: Language Plural Rules",
+     "Unicode Technical Standard #35: Locale Data Markup Language",
+     "Structural markup and right-to-left text in HTML (W3C Internationalization)"
+    ],
+    "blogs": [
+     "W3C Internationalization Activity articles",
+     "Smashing Magazine",
+     "rtlstyling.com (Ahmad Shadeed)"
+    ],
+    "sites": [
+     "W3C Internationalization (i18n) Activity",
+     "Unicode CLDR",
+     "ICU User Guide: Formatting Messages",
+     "MDN Web Docs: CSS logical properties and values",
+     "Material Design: Bidirectionality"
+    ]
+   },
+   "termos_busca": [
+    "i18n pluralization rules CLDR",
+    "ICU MessageFormat plural select",
+    "right-to-left layout mirroring",
+    "bidirectional text bidi algorithm",
+    "CSS logical properties RTL",
+    "pseudolocalization",
+    "text expansion localization",
+    "translation workflow string keys",
+    "internacionalização de texto",
+    "regras de plural",
+    "interface da direita para a esquerda",
+    "pseudolocalização"
+   ]
+  },
+  {
+   "ordem": 21,
+   "slug": "arquiteturas-de-clientes-moveis",
+   "titulo": "Arquiteturas de clientes móveis",
+   "escopo": "Decisões estruturais próprias do móvel: nativo, multiplataforma com interface própria ou com componentes nativos, híbrido com visão web embutida e aplicação web instalável, com critérios de escolha. Ciclo de vida de aplicativo e de tela controlado pelo sistema, encerramento e recriação do processo, restauração de estado, execução em segundo plano e tarefas agendadas, notificações push no lado do cliente, permissões em tempo de uso, integração com recursos do dispositivo, e adaptação a tamanhos de tela, orientação e dobráveis.",
+   "perguntas_chave": [
+    "Quais critérios decidem entre nativo, multiplataforma, híbrido e web instalável?",
+    "Como o ciclo de vida imposto pelo sistema molda a arquitetura do aplicativo?",
+    "Como preservar o estado quando o sistema encerra o processo?",
+    "Como pedir permissões e lidar com a recusa sem quebrar o fluxo?",
+    "Como tratar o recebimento de notificações com o aplicativo em cada estado?"
+   ],
+   "nao_cobre": [
+    "notificações do lado do servidor: entregabilidade, preferências e fan-out (assunto componentes-comuns-de-produto)",
+    "publicação, lojas e versões em campo (tópicos distribuicao-de-clientes-moveis e convivencia-com-versoes-antigas-em-campo)",
+    "padrões de apresentação MVC, MVP e MVVM (assunto arquitetura-e-estilos)",
+    "sincronização offline (assunto sistemas-distribuidos-e-consistencia)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Building Mobile Apps at Scale (Gergely Orosz)"
+    ],
+    "artigos": [
+     "Guide to app architecture (Android Developers)",
+     "Managing your app's life cycle (Apple Developer Documentation)"
+    ],
+    "blogs": [
+     "The Pragmatic Engineer",
+     "Android Developers Blog",
+     "Airbnb Tech Blog (série sobre React Native)"
+    ],
+    "sites": [
+     "Android Developers",
+     "Apple Developer Documentation",
+     "Apple Human Interface Guidelines",
+     "web.dev: Learn PWA"
+    ]
+   },
+   "termos_busca": [
+    "native vs cross-platform vs hybrid app",
+    "mobile app lifecycle process death",
+    "state restoration mobile",
+    "background execution mobile",
+    "runtime permissions UX",
+    "push notification handling client",
+    "progressive web app vs native",
+    "arquitetura de aplicativos móveis",
+    "nativo versus multiplataforma",
+    "ciclo de vida do aplicativo"
+   ]
+  },
+  {
+   "ordem": 22,
+   "slug": "distribuicao-de-clientes-moveis",
+   "titulo": "Distribuição de clientes móveis",
+   "escopo": "Como um binário chega ao dispositivo e por que isso não é uma implantação de servidor: assinatura de código e custódia das chaves, revisão pelas lojas e seu prazo imprevisível, trilhas de teste interno e beta, liberação gradual por porcentagem com pausa e interrupção, impossibilidade de reverter um binário já instalado e a correção por nova versão, trem de lançamentos com cadência fixa, numeração de versão e de compilação, atualização de código e conteúdo pelo ar dentro do que as lojas permitem, distribuição corporativa e fora das lojas, e curva de adoção de cada versão.",
+   "perguntas_chave": [
+    "O que muda no processo de entrega quando não há reversão do binário instalado?",
+    "Como usar liberação gradual e critérios de interrupção para limitar o dano de uma versão ruim?",
+    "Por que cadência fixa de lançamentos funciona melhor que lançamento por funcionalidade?",
+    "O que pode e o que não pode ser atualizado pelo ar?",
+    "Como planejar em torno do prazo e do risco de rejeição na revisão das lojas?",
+    "Como proteger e recuperar chaves de assinatura?"
+   ],
+   "nao_cobre": [
+    "CI/CD, pipeline e estratégias de implantação de servidor (assunto entrega-continua)",
+    "feature flags como mecanismo (assunto entrega-continua)",
+    "gestão de segredos e chaves em geral (assunto seguranca-por-design)",
+    "suporte a versões antigas já instaladas (tópico convivencia-com-versoes-antigas-em-campo)"
+   ],
+   "cobre_obrigatorios": [
+    "distribuição de clientes móveis e convivência com versões antigas em campo"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Building Mobile Apps at Scale (Gergely Orosz)",
+     "Continuous Delivery (Jez Humble, David Farley)"
+    ],
+    "artigos": [
+     "App Store Review Guidelines (Apple)",
+     "Release app updates with staged rollouts (Google Play Console Help)"
+    ],
+    "blogs": [
+     "The Pragmatic Engineer",
+     "Engineering at Meta",
+     "Android Developers Blog"
+    ],
+    "sites": [
+     "Google Play Console Help",
+     "Apple Developer: App Store Connect Help",
+     "Android Developers: Sign your app"
+    ]
+   },
+   "termos_busca": [
+    "mobile app release management",
+    "staged rollout phased release",
+    "release train mobile",
+    "app store review process",
+    "code signing key management mobile",
+    "over-the-air updates mobile app",
+    "mobile CI/CD distribution beta testing",
+    "distribuição de aplicativos móveis",
+    "liberação gradual de aplicativo",
+    "trem de lançamentos",
+    "atualização pelo ar"
+   ]
+  },
+  {
+   "ordem": 23,
+   "slug": "convivencia-com-versoes-antigas-em-campo",
+   "titulo": "Convivência com versões antigas em campo",
+   "escopo": "Versões antigas do cliente continuam em uso por meses ou anos e o servidor precisa atendê-las: distribuição de versões instaladas e sua cauda longa, política de versão mínima suportada, atualização forçada e atualização sugerida, interruptor remoto para desligar funcionalidade defeituosa, configuração remota como contrato, negociação de capacidades entre cliente e servidor, cliente tolerante a dados que não conhece, links profundos e notificações que chegam a versões sem a tela de destino, migração de dados locais ao pular versões, critérios e comunicação para encerrar o suporte a uma versão ou a uma versão de sistema.",
+   "perguntas_chave": [
+    "Como definir e fazer cumprir a versão mínima suportada?",
+    "Quando forçar atualização e como fazê-lo sem deixar o usuário preso?",
+    "Como desligar remotamente uma funcionalidade defeituosa numa versão já instalada?",
+    "Como evoluir o servidor sem quebrar clientes que nunca serão atualizados?",
+    "Quais dados orientam a decisão de encerrar o suporte a uma versão?",
+    "Como um cliente antigo deve reagir a um recurso que não conhece?"
+   ],
+   "nao_cobre": [
+    "versionamento, deprecação e sunset de API (assunto apis-e-contratos)",
+    "compatibilidade entre versões durante a implantação de servidor (assunto entrega-continua)",
+    "feature flags como mecanismo e ciclo de vida (assunto entrega-continua)",
+    "testes A/B (assunto produto-ux-e-processo)",
+    "lojas, assinatura e liberação gradual (tópico distribuicao-de-clientes-moveis)"
+   ],
+   "cobre_obrigatorios": [
+    "distribuição de clientes móveis e convivência com versões antigas em campo"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Building Mobile Apps at Scale (Gergely Orosz)",
+     "Release It! (Michael Nygard)"
+    ],
+    "artigos": [
+     "Support in-app updates (Android Developers)",
+     "Robustness principle (RFC 1122, seção 1.2.2)"
+    ],
+    "blogs": [
+     "The Pragmatic Engineer",
+     "Engineering at Meta",
+     "Slack Engineering"
+    ],
+    "sites": [
+     "Android Developers: In-app updates",
+     "Android Developers: Distribution dashboard",
+     "Apple Developer: App Store support (adoção de versões do sistema)"
+    ]
+   },
+   "termos_busca": [
+    "force update mobile app strategy",
+    "minimum supported app version",
+    "kill switch remote config mobile",
+    "backward compatibility old app versions",
+    "long tail of app versions",
+    "capability negotiation client server",
+    "deprecating old client versions",
+    "versões antigas do aplicativo em campo",
+    "atualização forçada",
+    "versão mínima suportada",
+    "interruptor remoto de funcionalidade"
+   ]
+  },
+  {
+   "ordem": 24,
+   "slug": "observabilidade-no-cliente",
+   "titulo": "Observabilidade no cliente",
+   "escopo": "Ver o que acontece em dispositivos que o time não controla: medição com usuários reais frente a medição sintética de laboratório, coleta de métricas de desempenho em campo e leitura por percentis e segmentos (dispositivo, rede, versão, região), captura de erros não tratados, falhas fatais e travamentos de interface, simbolização com mapas de código e arquivos de símbolos, agrupamento e priorização de erros, taxa de sessões e usuários sem falha como indicador, trilha de eventos e reprodução de sessão, correlação com rastros do servidor, saúde por versão para decidir avançar ou interromper uma liberação, envio em lote sob rede e bateria restritas, amostragem, perda por bloqueadores, e privacidade e consentimento na telemetria.",
+   "perguntas_chave": [
+    "Por que dados de laboratório e dados de campo divergem e para que serve cada um?",
+    "Quais sinais coletar no cliente e com que segmentação?",
+    "Como tornar legível uma pilha de erro de código minificado ou compilado?",
+    "Como ligar um erro visto pelo usuário à requisição correspondente no servidor?",
+    "Que indicadores de saúde por versão sustentam a decisão de avançar ou parar uma liberação?",
+    "Como coletar telemetria sem degradar o cliente nem violar privacidade?"
+   ],
+   "nao_cobre": [
+    "logs, métricas e tracing no servidor, pipeline de telemetria e amostragem em geral (assunto observabilidade-e-operacao)",
+    "SLO, alertas e gestão de incidentes (assunto observabilidade-e-operacao)",
+    "monitoramento sintético como técnica geral (assunto observabilidade-e-operacao)",
+    "eventos de analytics de produto (assunto componentes-comuns-de-produto)",
+    "privacidade por design e consentimento como regime (assuntos seguranca-por-design e ciclo-de-vida-dos-dados)",
+    "técnicas de otimização de desempenho (tópicos performance-web e performance-mobile)"
+   ],
+   "cobre_obrigatorios": [
+    "observabilidade no cliente"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Building Mobile Apps at Scale (Gergely Orosz)",
+     "Using WebPageTest (Rick Viscomi, Andrew Davies, Marcel Duran)",
+     "Observability Engineering (Charity Majors, Liz Fong-Jones, George Miranda)",
+     "Time Is Money (Tammy Everts)"
+    ],
+    "artigos": [
+     "Web Vitals (web.dev)",
+     "Why lab and field data can be different (web.dev)",
+     "User-centric performance metrics (web.dev)",
+     "Navigation Timing e Performance Timeline (especificações W3C)"
+    ],
+    "blogs": [
+     "web.dev",
+     "calendar.perfplanet.com",
+     "speedcurve.com/blog",
+     "Engineering at Meta"
+    ],
+    "sites": [
+     "W3C Web Performance Working Group",
+     "OpenTelemetry: documentação de instrumentação de cliente",
+     "Android Developers: Android vitals",
+     "Apple Developer: MetricKit",
+     "MDN Web Docs: Performance API e Reporting API"
+    ]
+   },
+   "termos_busca": [
+    "real user monitoring RUM",
+    "lab data vs field data",
+    "client-side error tracking",
+    "crash reporting symbolication",
+    "source maps error monitoring",
+    "crash-free sessions rate",
+    "ANR app hang detection",
+    "session replay privacy",
+    "frontend distributed tracing correlation",
+    "observabilidade no cliente",
+    "monitoramento de usuários reais",
+    "relatório de falhas em aplicativo",
+    "telemetria no front-end"
+   ]
+  },
+  {
+   "ordem": 25,
+   "slug": "antipadroes-e-criterios-de-escolha-em-clientes",
+   "titulo": "Antipadrões e critérios de escolha em arquitetura de clientes",
+   "escopo": "Síntese para decisão: antipadrões recorrentes (aplicação de página única para conteúdo estático, estado global para tudo, cópia do servidor mantida à mão, regra de negócio só no cliente, hidratar a página inteira sem necessidade, cascatas de requisições, abstração prematura de componentes, front-ends independentes sem necessidade organizacional, acessibilidade e idiomas deixados para o fim, ignorar a cauda de versões e de dispositivos, otimizar sem dados de campo) e matrizes de decisão que ligam tipo de produto, tamanho do time e restrições a escolhas de renderização, estado, plataforma e distribuição.",
+   "perguntas_chave": [
+    "Quais erros de arquitetura de cliente são mais caros de corrigir depois?",
+    "Como escolher em conjunto renderização, gerência de estado e plataforma para um dado produto?",
+    "Quando a solução mais simples (páginas renderizadas no servidor com pouca interatividade) é a correta?",
+    "Que sinais indicam que a arquitetura do cliente passou do ponto em complexidade?",
+    "Que perguntas fazer numa revisão de arquitetura de cliente antes de ir a produção?"
+   ],
+   "nao_cobre": [
+    "seleção e evolução de estilos arquiteturais em geral (assunto arquitetura-e-estilos)",
+    "registro de decisões arquiteturais (assunto decisoes-e-documentacao)",
+    "testes de cliente: ponta a ponta, snapshot e estratégia (assunto testes-e-qualidade)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Responsible JavaScript (Jeremy Wagner)",
+     "Resilient Web Design (Jeremy Keith)",
+     "Building Mobile Apps at Scale (Gergely Orosz)",
+     "Learning Patterns (Lydia Hallie, Addy Osmani)"
+    ],
+    "artigos": [
+     "Rendering on the Web (Jason Miller, Addy Osmani, web.dev)",
+     "The Cost of JavaScript (Addy Osmani)",
+     "Micro Frontends (Cam Jackson, martinfowler.com)"
+    ],
+    "blogs": [
+     "infrequently.org (Alex Russell)",
+     "martinfowler.com",
+     "The Pragmatic Engineer",
+     "ThoughtWorks Technology Radar"
+    ],
+    "sites": [
+     "web.dev",
+     "patterns.dev",
+     "HTTP Archive Web Almanac"
+    ]
+   },
+   "termos_busca": [
+    "frontend architecture anti-patterns",
+    "SPA vs MPA decision",
+    "over-engineering frontend",
+    "client architecture decision criteria",
+    "mobile architecture pitfalls",
+    "antipadrões de front-end",
+    "critérios de escolha arquitetura de cliente",
+    "quando não usar aplicação de página única"
+   ]
+  }
+ ]
+}
