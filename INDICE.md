@@ -44,7 +44,7 @@ Legenda de status: ✅ pronto · ⏳ pendente
 | 14 | [tempo-dinheiro-e-identificadores](assuntos/tempo-dinheiro-e-identificadores/INDICE.md) | lidar com datas, valores monetários ou IDs | ✅ |
 | 15 | [concorrencia-e-estado](assuntos/concorrencia-e-estado/INDICE.md) | houver acesso concorrente ou ciclo de vida de entidades | ✅ |
 | 16 | [erros-e-validacao](assuntos/erros-e-validacao/INDICE.md) | for tratar erros e validar entradas | ✅ |
-| 17 | ciclo-de-vida-dos-dados | houver retenção, auditoria, backup ou dados pessoais | ⏳ |
+| 17 | [ciclo-de-vida-dos-dados](assuntos/ciclo-de-vida-dos-dados/INDICE.md) | houver retenção, auditoria, backup ou dados pessoais | ✅ |
 | 18 | decisoes-e-documentacao | tomar decisão arquitetural ou gerir débito técnico | ⏳ |
 | 19 | arquitetura-de-clientes | construir front-end web ou mobile | ⏳ |
 | 20 | custo-e-eficiencia | custo for restrição ou critério | ⏳ |

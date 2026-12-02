@@ -1,0 +1,332 @@
+---
+assunto: ciclo-de-vida-dos-dados
+tipo: registro bruto de fontes
+---
+
+# Fontes abertas: ciclo-de-vida-dos-dados
+
+Registro das URLs abertas na pesquisa dos 16 tópicos, sem duplicatas, agrupadas por tipo. "Tópicos" lista os números dos tópicos que usaram a fonte. Livros foram em geral abertos só pela página oficial ou sumário, sem leitura de capítulo; ver ressalvas em cada tópico. Quando a mesma URL foi classificada com tipos diferentes, ela aparece no primeiro tipo.
+
+## Livros
+
+- https://www.dama.org/cpages/body-of-knowledge
+  - Tópicos: 01
+  - Embasa: página oficial do DAMA-DMBOK (escopo); texto não aberto
+- https://dataintensive.net/
+  - Tópicos: 01
+  - Embasa: página oficial de Designing Data-Intensive Applications; texto dos capítulos não aberto
+- https://livebook.manning.com/book/data-privacy/part-2
+  - Tópicos: 02
+  - Embasa: Bhajaria, classificação como base de risco e controles automáticos; inventário manual e automático (só intro da parte 2)
+- https://www.manning.com/books/data-privacy
+  - Tópicos: 03, 13, 14, 15
+  - Embasa: página da editora de Data Privacy (Bhajaria); escopo (classificação, catálogo, arquitetura de exclusão, caps. 7 e 8); sem texto dos capítulos
+- https://livebook.manning.com/book/data-privacy/chapter-7
+  - Tópicos: 16
+  - Embasa: exclusão em nível de conta como sistema a automatizar; só a estrutura do capítulo
+- https://sre.google/sre-book/data-integrity/
+  - Tópicos: 06, 10, 11
+  - Embasa: cap. 26 do livro SRE: soft deletion, defesa em camadas, alerta global de taxa de exclusão, backups em níveis, replicação não é recuperabilidade, teste contínuo de restore, alerta por heartbeat
+- https://www.google.com/books/feeds/volumes?q=%22Designing+Data-Intensive+Applications%22+tombstone
+  - Tópicos: 05
+  - Embasa: entrada de catálogo de DDIA com trecho sobre tombstone; capítulo não aberto
+- https://oreilly.com/library/view/sql-antipatterns/9781680500073
+  - Tópicos: 05
+  - Embasa: tentativa de abrir a página da editora falhou (403); citado por conhecimento consolidado
+- https://www.google.com/books/feeds/volumes?q=intitle:%22Modern+Data+Protection%22+archive+backup+difference
+  - Tópicos: 08
+  - Embasa: só a ficha de Modern Data Protection; conteúdo citado por conhecimento consolidado
+- https://www.cis.upenn.edu/~aaroth/Papers/privacybook.pdf
+  - Tópicos: 12
+  - Embasa: Dwork e Roth: definição de privacidade diferencial, pós-processamento, mecanismo de Laplace, composição, ataques por diferença e reconstrução
+- https://www.google.com/books/feeds/volumes?q=isbn:9781449363079
+  - Tópicos: 12
+  - Embasa: ficha de Anonymizing Health Data; texto não aberto
+
+## Artigos, normas e papers
+
+- https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01162020.pdf
+  - Tópicos: 01
+  - Embasa: definição de ciclo de vida completo; controles CT.PO-P4, CT.DM-P4/P5, GV.PO-P1
+- https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-122.pdf
+  - Tópicos: 02, 14
+  - Embasa: NIST SP 800-122: identificar toda PII, fatores de impacto, minimização, descarte, anonimização para teste, proteção igual à de produção
+- https://csrc.nist.gov/pubs/sp/800/60/v1/r1/final
+  - Tópicos: 02
+  - Embasa: NIST SP 800-60, só o resumo; fronteira com classificação de segurança
+- https://www.thesedonaconference.org/sites/default/files/publications/Commentary%20on%20Legal%20Holds%20Second%20Edition%20extended%20PC%20period_0.pdf
+  - Tópicos: 04
+  - Embasa: Guidelines 1-12 sobre gatilho, escopo, aviso, liberação, proteção de dados, backups
+- https://arxiv.org/pdf/2006.04777
+  - Tópicos: 05
+  - Embasa: tombstone, latência ilimitada de persistência da exclusão em motores de mesclagem, direito ao esquecimento
+- https://disc.bu.edu/papers/tods2023-sarkar
+  - Tópicos: 06
+  - Embasa: exclusão em motores LSM sem prazo garantido, descarte de páginas inteiras
+- https://csrc.nist.gov/pubs/sp/800/88/r1/final
+  - Tópicos: 07
+  - Embasa: definição de sanitização, certificado de sanitização (só metadados)
+- https://csrc.nist.gov/pubs/sp/800/88/r2/final
+  - Tópicos: 07
+  - Embasa: versão vigente do padrão de sanitização (só o resumo)
+- https://arxiv.org/pdf/1910.13784
+  - Tópicos: 07
+  - Embasa: arquitetura de exclusão: registro de sistemas, motor de fluxo e de execução, evidência por sub-tarefa
+- https://disc.bu.edu/papers/debull22-athanassoulis
+  - Tópicos: 07
+  - Embasa: exclusão lógica em armazenamento fora do lugar não garante eliminação persistente
+- https://arxiv.org/pdf/1911.00498
+  - Tópicos: 07
+  - Embasa: eliminação em nuvem de até 180 dias, backups redundantes, prazo de exclusão como antipadrão
+- https://en.wikipedia.org/wiki/Open_Archival_Information_System
+  - Tópicos: 08
+  - Embasa: modelo OAIS (ISO 14721): SIP/AIP/DIP, comunidade designada, informação de representação
+- https://msi.dublincore.org/standards/oais
+  - Tópicos: 08
+  - Embasa: conteúdo de um pacote OAIS
+- https://www.usenix.org/legacy/event/sec09/tech/full_papers/crosby.pdf
+  - Tópicos: 09
+  - Embasa: tamper-evidence: compromissos assinados, provas de pertinência e consistência, árvore de histórico, forward integrity
+- https://www.schneier.com/academic/archives/1999/05/secure_audit_logs_to.html
+  - Tópicos: 09
+  - Embasa: só o abstract; entradas anteriores ao comprometimento não modificáveis sem detecção
+- https://www.networkworld.com/article/3527303/for-secure-data-backup-here-s-how-to-do-the-3-2-1-rule-right.html
+  - Tópicos: 10
+  - Embasa: regra 3-2-1, cópia na mesma conta não conta, isolamento, imutabilidade com trava de retenção
+- https://csrc.nist.gov/pubs/sp/800/209/final
+  - Tópicos: 10
+  - Embasa: isolamento, garantia de restauração e criptografia (só resumo)
+- https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final
+  - Tópicos: 10
+  - Embasa: planejamento de contingência (só resumo)
+- https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-34r1.pdf
+  - Tópicos: 11
+  - Embasa: NIST SP 800-34 Rev. 1: testar backups, integridade da mídia, restauração de amostra (lido via pdftotext)
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09-bp04.html
+  - Tópicos: 11
+  - Embasa: validação por checksum e contagem, ambiente isolado, medição de RTO e RPO
+- https://docs.cloud.google.com/architecture/framework/reliability/perform-testing-for-recovery-from-data-loss
+  - Tópicos: 11
+  - Embasa: critérios de integridade, RTO e RPO, teste da pilha inteira, verificação após cada backup
+- https://dataprivacylab.org/dataprivacy/projects/kanonymity/paper3.pdf
+  - Tópicos: 12
+  - Embasa: quase-identificador, requisito de k-anonimato, generalização e supressão
+- https://ec.europa.eu/justice/article-29/documentation/opinion-recommendation/files/2014/wp216_en.pdf
+  - Tópicos: 12
+  - Embasa: três riscos (individualização, ligabilidade, inferência), pseudonimização não é anonimização
+- https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-188.pdf
+  - Tópicos: 12
+  - Embasa: terminologia, probabilidades de reidentificação, comitê de revisão, risco de hash de identificadores, sintéticos
+- https://www.edpb.europa.eu/system/files/2025-01/edpb_guidelines_202501_pseudonymisation_en.pdf
+  - Tópicos: 13
+  - Embasa: definição, informação adicional, domínio, segredos, hash sem chave, escopos de pseudônimo, junção entre controladores
+- https://www.enisa.europa.eu/sites/default/files/publications/ENISA%20Report%20-%20Data%20Pseudonymisation%20-%20Advanced%20Techniques%20and%20Use%20Cases.pdf
+  - Tópicos: 13
+  - Embasa: técnicas básicas e políticas determinística, por documento e totalmente randomizada
+- https://listings.pcisecuritystandards.org/documents/Tokenization_Guidelines_Info_Supplement.pdf
+  - Tópicos: 13
+  - Embasa: tokenização com cofre, geração, mapeamento, distinguibilidade, redução de escopo
+- https://csrc.nist.gov/pubs/sp/800/38/g/final
+  - Tópicos: 13
+  - Embasa: cifra com preservação de formato padronizada (só abstract)
+- https://www.utwente.nl/en/cyber-safety/cybersafety/legislation/guideline-testing-with-personal-data.pdf
+  - Tópicos: 14
+  - Embasa: teste com dado pessoal como tratamento; medidas apply-or-explain; limites da anonimização
+- https://www.red-gate.com/simple-talk/databases/theory-and-design/database-subsetting-and-data-extraction/
+  - Tópicos: 14
+  - Embasa: subconjunto por travessia de chaves estrangeiras, ciclos, relações não declaradas
+- https://www.edpb.europa.eu/system/files/2023-04/edpb_guidelines_202201_data_subject_rights_access_v2_en.pdf
+  - Tópicos: 15
+  - Embasa: verificação proporcional, busca em todos os sistemas, camadas, prazos, backup, dados de terceiros, pedidos excessivos
+- https://ec.europa.eu/newsroom/article29/redirection/document/45685
+  - Tópicos: 15
+  - Embasa: WP242: escopo e formato da portabilidade, dados inferidos, terceiros, API
+- https://www.usenix.org/conference/soups2019/presentation/dimartino
+  - Tópicos: 15
+  - Embasa: abuso do canal de acesso por engenharia social (só abstract)
+- https://gdpr-text.com/pt/read/article-28
+  - Tópicos: 16
+  - Embasa: art. 28(3)(g) e (h) do GDPR: devolver ou eliminar ao fim do serviço, eliminar cópias, auditoria
+- https://iapp.org/news/a/data-retention-in-a-distributed-system
+  - Tópicos: 03
+  - Embasa: fonte primária única, cópias e derivados com defasagem máxima, laços de retenção, retenção de logs, folga de execução
+- https://www.iapp.org/news/a/data-retention-in-a-distributed-system
+  - Tópicos: 03
+  - Embasa: mesma página, grafia com www (mesmo registro da linha anterior)
+
+## Blogs
+
+- https://martinfowler.com/bliki/Datensparsamkeit.html
+  - Tópicos: 01
+  - Embasa: minimização, dado como passivo, ônus de justificar a coleta
+- https://www.uber.com/ae/en/blog/auto-categorizing-data-through-ai-ml/
+  - Tópicos: 02
+  - Embasa: descoberta híbrida de PII em escala, conjunto de referência, linhagem, métricas
+- https://www.databricks.com/en/blog/logsentinel-how-databricks-uses-databricks-llm-powered-pii-detection-and-governance
+  - Tópicos: 02
+  - Embasa: taxonomia com rótulos granulares, detecção de deriva, tickets de remediação
+- https://gdprlocal.com/how-long-should-personal-data-be-kept-for/
+  - Tópicos: 03
+  - Embasa: fatores do prazo, justificativa documentada, revisão periódica, cobertura de backups
+- https://www.everlaw.com/guides/the-everlaw-guide-to-ediscovery/data-preservation-and-legal-holds/
+  - Tópicos: 04
+  - Embasa: escopo, suspensão de autodeleção, reemissão, liberação, documentação
+- https://brandur.org/soft-deletion
+  - Tópicos: 05
+  - Embasa: problemas da marcação e tabela de excluídos com cópia/remoção atômica
+- https://udidahan.com/2009/09/01/dont-delete-just-dont/
+  - Tópicos: 05
+  - Embasa: exclusão como transição de negócio e estados explícitos
+- https://ayende.com/blog/4157/avoid-soft-deletes
+  - Tópicos: 05
+  - Embasa: exclusão afeta o modelo, referências desnormalizadas, trilha de auditoria
+- https://dev.to/gabrielanhaia/soft-delete-vs-archive-table-the-choice-that-haunts-your-queries-2n8k
+  - Tópicos: 05
+  - Embasa: critérios entre marcação e tabela de arquivo, unicidade, índices, partição por tempo
+- https://dev.to/buchanae/the-challenges-of-soft-delete-dgl
+  - Tópicos: 05
+  - Embasa: acúmulo de mortos, restauração frágil, arquivo por gatilho
+- https://mysql.rjweb.org/doc.php/deletebig
+  - Tópicos: 06
+  - Embasa: lotes por faixa de chave, pausa, replicação, partição, cópia-e-troca, retomada
+- https://www.confluent.io/blog/handling-gdpr-log-forget/
+  - Tópicos: 06
+  - Embasa: expiração por retenção e exclusão por chave em log compactado
+- https://verraes.net/2019/05/eventsourcing-patterns-forgettable-payloads/
+  - Tópicos: 07
+  - Embasa: carga útil esquecível, custos e limite por reidentificação via relações
+- https://www.michielrook.nl/2017/11/event-sourcing-gdpr/
+  - Tópicos: 07
+  - Embasa: cifra por titular com descarte de chave, remoção nas projeções, vida útil das chaves
+- https://techcommunity.microsoft.com/t5/azure-infrastructure-blog/azure-blob-tiering-clarity-truths-and-practical-guidance-for/ba-p/4493156
+  - Tópicos: 08
+  - Embasa: camadas online x offline, reidratação, retenção mínima como regra de cobrança
+- https://martinfowler.com/eaaDev/AuditLog.html
+  - Tópicos: 05, 09
+  - Embasa: padrão Audit Log: datas de validade e registro, valores anterior e novo; trilha separada do dado vivo (não trata de exclusão)
+- https://www.red-gate.com/simple-talk/databases/its-2026-why-are-databases-still-failing-gdpr-compliance-audits/
+  - Tópicos: 09
+  - Embasa: registrar o que aconteceu sem o conteúdo, retenção e backups
+- https://dev.to/veritaschain/crypto-shredding-how-immutable-audit-logs-and-gdpr-coexist-2h7g
+  - Tópicos: 09
+  - Embasa: crypto-shredding: cadeia só com resumos, blobs cifrados por titular, limitações
+- https://www.backblaze.com/blog/disaster-recovery-101-backup-vs-replication/
+  - Tópicos: 10
+  - Embasa: backup x replicação, pontos de recuperação, imutabilidade
+- https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/
+  - Tópicos: 11
+  - Embasa: modos de falha reais de backup, tempo de restore, lições
+- https://desfontain.es/blog/friendly-intro-to-differential-privacy.html
+  - Tópicos: 12
+  - Embasa: intuição de privacidade diferencial e papel do ruído
+- https://desfontain.es/blog/differential-privacy-in-more-detail.html
+  - Tópicos: 12
+  - Embasa: definição com fator e^ε, efeito de ε, composição
+- https://www.kolide.com/blog/how-to-use-production-data-securely-in-software-development
+  - Tópicos: 14
+  - Embasa: cópias em máquinas pessoais, política de duplicação e retenção, sintético, subconjunto, mascaramento
+- https://iapp.org/resources/article/ai-strategy-blind-spot-the-non-production-data-problem-no-one-is-talking-about
+  - Tópicos: 14
+  - Embasa: ambientes não produtivos acumulam dado real e escapam da governança (leitura parcial)
+
+## Sites
+
+- https://www.gov.uk/government/publications/data-ownership-in-government/data-ownership-model
+  - Tópicos: 01
+  - Embasa: papéis de dono, custodiante e steward
+- https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/L13709compilado.htm
+  - Tópicos: 01
+  - Embasa: LGPD arts. 5, 6, 15 e 16: finalidade, necessidade, término do tratamento, eliminação
+- https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm
+  - Tópicos: 02, 03, 07, 15
+  - Embasa: LGPD arts. 5, 6, 15 a 22, 37: definições, finalidade, necessidade, término do tratamento, direitos, registro das operações, eliminação
+- https://gdpr-info.eu/art-30-gdpr/
+  - Tópicos: 02
+  - Embasa: conteúdo do registro de atividades de tratamento
+- https://gdpr-info.eu/art-5-gdpr/
+  - Tópicos: 03
+  - Embasa: art. 5(1)(e) e 5(2): limitação da conservação e responsabilização
+- https://learn.microsoft.com/en-us/purview/event-driven-retention
+  - Tópicos: 03
+  - Embasa: retenção por evento gatilho, escopo do evento, revisão de disposição
+- https://en.wikipedia.org/wiki/Retention_schedule
+  - Tópicos: 03
+  - Embasa: elementos da tabela de temporalidade e risco de reter além do exigido
+- https://www.techtarget.com/it-strategy/definition/Generally-Accepted-Recordkeeping-Principles-the-Principles
+  - Tópicos: 03
+  - Embasa: princípios ARMA de retenção, disposição, conformidade e responsabilização
+- https://edrm.net/edrm-model/
+  - Tópicos: 04
+  - Embasa: preservação e governança da informação
+- https://www.cmu.edu/iso/compliance/e-discovery/admin-practice.html
+  - Tópicos: 04
+  - Embasa: suspensão de destruição automática incluindo backups, mapa de sistemas
+- https://www.postgresql.org/docs/current/ddl-partitioning.html
+  - Tópicos: 06
+  - Embasa: drop/detach de partição vs DELETE em massa, locks
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/TTL.html
+  - Tópicos: 06
+  - Embasa: TTL com remoção em até dias, filtrar na leitura, propagação a réplicas
+- https://cassandra.apache.org/doc/latest/cassandra/managing/operating/compaction/twcs.html
+  - Tópicos: 06
+  - Embasa: janelas de tempo para expirar arquivos inteiros, riscos
+- https://gdpr-info.eu/art-17-gdpr/
+  - Tópicos: 07, 15
+  - Embasa: hipóteses de eliminação, dever de informar outros controladores, exceções
+- https://gdpr-info.eu/art-19-gdpr/
+  - Tópicos: 07
+  - Embasa: notificação aos destinatários, salvo impossibilidade ou esforço desproporcional
+- https://docs.cloud.google.com/docs/security/deletion
+  - Tópicos: 07
+  - Embasa: pipeline de exclusão, expiração de backups, eliminação criptográfica, destruição de mídia, prazo máximo de cerca de 180 dias
+- https://aws.amazon.com/what-is/data-archiving/
+  - Tópicos: 08
+  - Embasa: arquivo imutável x backup mutável, camadas, ciclo de vida automatizado, formatos abertos
+- https://www.dpconline.org/handbook/organisational-activities/storage
+  - Tópicos: 08
+  - Embasa: backup não é preservação, múltiplas cópias independentes, verificação de integridade
+- https://www.dpconline.org/handbook/technical-solutions-and-tools/file-formats-and-standards
+  - Tópicos: 08
+  - Embasa: formato aberto e documentado, normalização, migração x emulação
+- https://www.dpconline.org/handbook/technical-solutions-and-tools/fixity-and-checksums
+  - Tópicos: 08
+  - Embasa: fixidade, frequência de verificação, reparo a partir de outra cópia
+- https://www.dpconline.org/handbook
+  - Tópicos: 08
+  - Embasa: escopo geral do Digital Preservation Handbook
+- https://martinfowler.com/eaaDev/TemporalProperty.html
+  - Tópicos: 09
+  - Embasa: tempo efetivo x tempo de registro, reconstituição do estado em uma data
+- https://www.cisa.gov/stopransomware/ransomware-guide
+  - Tópicos: 10
+  - Embasa: cópias offline e criptografadas, object lock, inventário e priorização de restauração
+- https://www.postgresql.org/docs/current/continuous-archiving.html
+  - Tópicos: 10
+  - Embasa: cópia base mais arquivamento contínuo, PITR, consistência, incrementais
+- https://www.enisa.europa.eu/publications/pseudonymisation-techniques-and-best-practices
+  - Tópicos: 13
+  - Embasa: escopo do relatório ENISA 2019 (só a página)
+- https://www.enisa.europa.eu/publications/data-pseudonymisation-advanced-techniques-and-use-cases
+  - Tópicos: 13
+  - Embasa: escopo do relatório ENISA 2021
+- https://www.edpb.europa.eu/our-work-tools/documents/public-consultations/2025/guidelines-012025-pseudonymisation_en
+  - Tópicos: 13
+  - Embasa: página do documento EDPB
+- https://raw.githubusercontent.com/OWASP/ASVS/v5.0.0/5.0/en/0x23-V14-Data-Protection.md
+  - Tópicos: 14
+  - Embasa: ASVS V14: níveis de proteção, retenção e exclusão automática
+- https://csrc.nist.gov/pubs/sp/800/122/final
+  - Tópicos: 14
+  - Embasa: página de catálogo do NIST SP 800-122
+- https://gdpr-info.eu/art-12-gdpr/
+  - Tópicos: 15
+  - Embasa: prazo, extensão, recusa motivada, verificação, gratuidade, pedidos excessivos
+- https://support.atlassian.com/atlassian-account/docs/delete-your-atlassian-account/
+  - Tópicos: 16
+  - Embasa: carência de 14 dias, marcador de usuário removido, conteúdo mantido, exceções de retenção
+- https://docs.lovable.dev/introduction/delete-account
+  - Tópicos: 16
+  - Embasa: carência de 30 dias, transferência de propriedade antes da eliminação, liberação do nome de usuário
+- https://docs.delinea.com/online-help/delinea-platform/offboarding/offboarding.htm
+  - Tópicos: 16
+  - Embasa: offboarding de tenant: janela de exportação, eliminação agendada, confirmação do proprietário

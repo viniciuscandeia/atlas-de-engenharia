@@ -1,0 +1,764 @@
+{
+ "topicos": [
+  {
+   "ordem": 1,
+   "slug": "fundamentos-do-ciclo-de-vida-dos-dados",
+   "titulo": "Fundamentos do ciclo de vida dos dados",
+   "escopo": "Modelo mental do ciclo de vida: criação ou coleta, uso, compartilhamento, retenção, arquivamento e descarte. Dado como passivo e não só como ativo; minimização e limitação de finalidade como princípios de engenharia; papéis de responsabilidade sobre o dado (dono, custodiante, operador); o ciclo de vida como requisito não funcional definido já no desenho do sistema; visão geral de como os demais tópicos do assunto se encaixam.",
+   "perguntas_chave": [
+    "Quais são os estágios do ciclo de vida de um dado e que decisão de projeto cada um exige?",
+    "Por que guardar dado além do necessário é risco e custo, e não segurança?",
+    "Quem responde por cada conjunto de dados e como essa responsabilidade aparece na arquitetura?",
+    "Que perguntas de ciclo de vida devem ser respondidas antes de criar uma nova tabela, tópico ou bucket?",
+    "Como requisitos legais, de negócio e operacionais de dados se traduzem em requisitos técnicos?"
+   ],
+   "nao_cobre": [
+    "privacidade por design e controles de segurança (seguranca-por-design)",
+    "governança analítica, catálogo e linhagem (engenharia-de-dados-e-analitica)",
+    "modelagem de dados (banco-de-dados)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "DAMA-DMBOK: Data Management Body of Knowledge (DAMA International)",
+     "Designing Data-Intensive Applications (Martin Kleppmann)",
+     "Data Privacy: A Runbook for Engineers (Nishant Bhajaria)",
+     "The Architecture of Privacy (Courtney Bowman, Ari Gesher, John Grant, Daniel Slate)"
+    ],
+    "artigos": [
+     "NIST Privacy Framework",
+     "ISO/IEC 27701 (gestão de informações de privacidade)"
+    ],
+    "blogs": [
+     "martinfowler.com (artigo Datensparsamkeit)"
+    ],
+    "sites": [
+     "ico.org.uk (Guide to the UK GDPR: princípios de minimização e limitação de armazenamento)",
+     "gov.br/anpd (guias orientativos da ANPD)"
+    ]
+   },
+   "termos_busca": [
+    "data lifecycle management",
+    "data minimization storage limitation engineering",
+    "data as a liability",
+    "ciclo de vida dos dados",
+    "minimização de dados",
+    "gestão do ciclo de vida da informação"
+   ]
+  },
+  {
+   "ordem": 2,
+   "slug": "inventario-e-classificacao-de-dados",
+   "titulo": "Inventário e classificação de dados",
+   "escopo": "Como saber que dados o sistema guarda, onde e para quê, do ponto de vista do ciclo de vida: mapa de dados e registro de operações de tratamento, classificação por sensibilidade e por categoria de retenção, identificação de dados pessoais e sensíveis, marcação de campos no schema e no código, descoberta automática de dados pessoais, e como manter o inventário atualizado à medida que o sistema evolui. O inventário como pré-requisito para retenção, exclusão e atendimento ao titular.",
+   "perguntas_chave": [
+    "Como construir e manter um mapa de onde cada categoria de dado vive, incluindo cópias e terceiros?",
+    "Que esquema de classificação é suficiente para dirigir retenção, mascaramento e exclusão?",
+    "Como anotar campos pessoais no schema ou no código para que a automação os encontre?",
+    "Como detectar dado pessoal em campos livres, logs e armazenamentos não estruturados?",
+    "Como impedir que o inventário fique desatualizado a cada nova funcionalidade?"
+   ],
+   "nao_cobre": [
+    "catálogo e linhagem para analítica (engenharia-de-dados-e-analitica)",
+    "classificação para controle de acesso e criptografia (seguranca-por-design)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Data Privacy: A Runbook for Engineers (Nishant Bhajaria)",
+     "DAMA-DMBOK: Data Management Body of Knowledge (DAMA International)"
+    ],
+    "artigos": [
+     "NIST SP 800-122: Guide to Protecting the Confidentiality of Personally Identifiable Information",
+     "NIST SP 800-60: Guide for Mapping Types of Information and Information Systems to Security Categories",
+     "GDPR, art. 30 (registro das atividades de tratamento); LGPD, art. 37"
+    ],
+    "blogs": [],
+    "sites": [
+     "ico.org.uk (documentation / records of processing)",
+     "gov.br/anpd"
+    ]
+   },
+   "termos_busca": [
+    "data inventory data mapping",
+    "data classification scheme",
+    "PII discovery tagging schema annotations",
+    "records of processing activities",
+    "inventário de dados pessoais",
+    "classificação da informação",
+    "mapeamento de dados LGPD"
+   ]
+  },
+  {
+   "ordem": 3,
+   "slug": "politica-de-retencao",
+   "titulo": "Política de retenção de dados",
+   "escopo": "Como definir por quanto tempo cada categoria de dado é mantida: tabela de temporalidade, evento gatilho que inicia a contagem do prazo, conflito entre dever de guardar e dever de eliminar, bases para justificar o prazo, retenção diferenciada por estado do registro, política expressa como configuração declarativa e versionada, retenção de dados derivados e de logs, e como a política é revisada e comprovada.",
+   "perguntas_chave": [
+    "Como derivar o prazo de retenção de cada categoria a partir de obrigação legal, necessidade de negócio e risco?",
+    "Qual evento inicia a contagem do prazo e como registrá-lo de forma confiável?",
+    "Como resolver o conflito entre obrigação de guardar (fiscal, contratual) e obrigação de eliminar?",
+    "Como representar a política de forma que máquinas a apliquem e auditores a verifiquem?",
+    "Que dados costumam ficar fora da política por esquecimento (logs, exportações, caixas de e-mail, ambientes secundários)?"
+   ],
+   "nao_cobre": [
+    "execução técnica do expurgo (tópico expurgo-e-expiracao-em-escala)",
+    "suspensão de descarte por litígio (tópico retencao-legal-e-suspensao-de-descarte)",
+    "retenção de telemetria como decisão de observabilidade (observabilidade-e-operacao)",
+    "custo de armazenamento (custo-e-eficiencia)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "DAMA-DMBOK: Data Management Body of Knowledge (DAMA International)",
+     "Data Privacy: A Runbook for Engineers (Nishant Bhajaria)"
+    ],
+    "artigos": [
+     "ISO 15489-1: Records management",
+     "GDPR, art. 5(1)(e) (limitação da conservação); LGPD, arts. 15 e 16",
+     "The Sedona Conference Commentary on Information Governance"
+    ],
+    "blogs": [],
+    "sites": [
+     "ico.org.uk (storage limitation)",
+     "gov.br/anpd",
+     "arma.org (Generally Accepted Recordkeeping Principles)"
+    ]
+   },
+   "termos_busca": [
+    "data retention policy design",
+    "retention schedule trigger event",
+    "storage limitation principle",
+    "records management retention",
+    "política de retenção de dados",
+    "tabela de temporalidade",
+    "prazo de guarda de dados"
+   ]
+  },
+  {
+   "ordem": 4,
+   "slug": "retencao-legal-e-suspensao-de-descarte",
+   "titulo": "Retenção legal e suspensão de descarte",
+   "escopo": "Mecanismo que suspende expurgo e exclusão quando há litígio, investigação ou auditoria: escopo da suspensão (por pessoa, conta, período, assunto), como ela se sobrepõe à política de retenção e aos pedidos de exclusão, preservação imutável do dado suspenso, liberação e retomada do descarte, registro de quem aplicou e por quê, e o efeito sobre backups e arquivos.",
+   "perguntas_chave": [
+    "Como modelar a suspensão para que todo processo de expurgo a consulte antes de apagar?",
+    "O que acontece com um pedido de exclusão do titular enquanto há suspensão ativa?",
+    "Como delimitar o escopo para não congelar dados demais por tempo indefinido?",
+    "Como garantir que o dado preservado não seja alterado e que a preservação seja comprovável?",
+    "Como retomar o descarte acumulado quando a suspensão é liberada?"
+   ],
+   "nao_cobre": [
+    "definição de prazos de retenção (tópico politica-de-retencao)",
+    "trilha de auditoria de segurança (seguranca-por-design)",
+    "armazenamento imutável como mecanismo de backup (tópico estrategia-de-backup)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [],
+    "artigos": [
+     "The Sedona Conference Commentary on Legal Holds: The Trigger & The Process",
+     "Electronic Discovery Reference Model (EDRM)"
+    ],
+    "blogs": [],
+    "sites": [
+     "thesedonaconference.org",
+     "edrm.net"
+    ]
+   },
+   "termos_busca": [
+    "legal hold implementation",
+    "litigation hold data preservation",
+    "deletion suspension retention override",
+    "eDiscovery preservation",
+    "retenção legal de dados",
+    "suspensão de descarte",
+    "preservação de dados para litígio"
+   ]
+  },
+  {
+   "ordem": 5,
+   "slug": "soft-delete-e-hard-delete",
+   "titulo": "Soft delete × hard delete",
+   "escopo": "Semântica de exclusão como decisão de projeto: exclusão lógica, exclusão física e alternativas (tabela de excluídos, estado de ciclo de vida explícito, lixeira com prazo). Efeitos colaterais da exclusão lógica em unicidade, integridade referencial, consultas, índices e relatórios; vazamento de registros excluídos; restauração e desfazer; exclusão em cascata em agregados; quando a exclusão lógica não atende à obrigação de eliminar; transição programada de lógica para física.",
+   "perguntas_chave": [
+    "Quando a exclusão lógica resolve um problema real e quando só adia a exclusão física?",
+    "Que defeitos recorrentes a exclusão lógica introduz e como evitá-los?",
+    "Quais alternativas existem à coluna de marcação e quando cada uma é melhor?",
+    "Como desenhar lixeira, desfazer e restauração sem corromper relacionamentos?",
+    "Como e quando o registro excluído logicamente é eliminado de fato?"
+   ],
+   "nao_cobre": [
+    "mecânica de constraints, índices parciais e modelagem física (banco-de-dados)",
+    "histórico de linhas e tabelas temporais como mecanismo (banco-de-dados)",
+    "propagação da exclusão para outros armazenamentos (tópico propagacao-da-exclusao-e-eliminacao-definitiva)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "SQL Antipatterns (Bill Karwin)",
+     "Designing Data-Intensive Applications (Martin Kleppmann)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "brandur.org (Soft Deletion Probably Isn't Worth It)",
+     "udidahan.com (Don't Delete – Just Don't)",
+     "ayende.com (Avoid Soft Deletes)"
+    ],
+    "sites": [
+     "martinfowler.com"
+    ]
+   },
+   "termos_busca": [
+    "soft delete vs hard delete",
+    "soft delete pitfalls unique constraint",
+    "deleted records table pattern",
+    "trash undo delete design",
+    "tombstone record",
+    "exclusão lógica vs exclusão física",
+    "soft delete problemas"
+   ]
+  },
+  {
+   "ordem": 6,
+   "slug": "expurgo-e-expiracao-em-escala",
+   "titulo": "Expurgo e expiração em escala",
+   "escopo": "Como aplicar a política de retenção na prática sem derrubar o sistema: expiração por tempo de vida, descarte de partições inteiras, exclusão em lotes com controle de ritmo, tarefas de expurgo idempotentes e retomáveis, ordem de exclusão entre registros dependentes, impacto em carga, replicação e espaço em disco, verificação de que o expurgo de fato ocorreu, métricas e alertas de atraso, e salvaguardas contra exclusão em massa indevida.",
+   "perguntas_chave": [
+    "Que estratégia de expurgo cabe a cada volume e padrão de acesso (tempo de vida, partição, lote)?",
+    "Como desenhar tarefas de expurgo seguras para reexecução e interrupção?",
+    "Como evitar que o expurgo degrade a carga transacional e a replicação?",
+    "Como provar que o dado vencido foi removido e detectar quando o expurgo parou?",
+    "Que travas impedem que um erro de critério apague dados válidos em massa?"
+   ],
+   "nao_cobre": [
+    "técnica de particionamento e DDL (banco-de-dados)",
+    "agendamento e execução de tarefas assíncronas (mensageria-e-processamento-assincrono)",
+    "definição dos prazos (tópico politica-de-retencao)",
+    "ciclo de vida de arquivos e blobs de produto (componentes-comuns-de-produto)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Database Reliability Engineering (Laine Campbell, Charity Majors)",
+     "Designing Data-Intensive Applications (Martin Kleppmann)",
+     "Site Reliability Engineering (Google; capítulo Data Integrity: What You Read Is What You Wrote)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "engineering blogs sobre pipelines de exclusão em larga escala (Google, Meta, Uber)"
+    ],
+    "sites": [
+     "sre.google/books"
+    ]
+   },
+   "termos_busca": [
+    "data purge at scale batch delete",
+    "time to live expiration data retention enforcement",
+    "drop partition retention",
+    "deletion pipeline design",
+    "expurgo de dados",
+    "expiração de dados por TTL",
+    "exclusão em lote"
+   ]
+  },
+  {
+   "ordem": 7,
+   "slug": "propagacao-da-exclusao-e-eliminacao-definitiva",
+   "titulo": "Propagação da exclusão e eliminação definitiva",
+   "escopo": "Como garantir que um dado excluído desapareça de todas as suas cópias: réplicas, caches, índices de busca, armazéns analíticos, logs, filas e registros de eventos imutáveis, backups, exportações e terceiros. Orquestração e rastreamento do pedido de exclusão entre serviços, exclusão em sistemas apenas de acréscimo, eliminação criptográfica por descarte de chave, tratamento de backups (expiração natural e reaplicação de exclusões após restore), sanitização de mídia e evidência de eliminação.",
+   "perguntas_chave": [
+    "Como localizar e alcançar todas as cópias derivadas de um dado excluído?",
+    "Como excluir dados pessoais de registros imutáveis e de sistemas baseados em eventos?",
+    "Quando a eliminação criptográfica é adequada e quais são seus limites?",
+    "Como lidar com dado excluído que ainda vive em backups e reaparece após um restore?",
+    "Como comprovar a terceiros e a auditores que a eliminação foi concluída em todos os sistemas?"
+   ],
+   "nao_cobre": [
+    "gestão de chaves criptográficas em geral (seguranca-por-design)",
+    "event sourcing como estilo (arquitetura-e-estilos)",
+    "invalidação de cache (escalabilidade-e-performance)",
+    "fluxo de atendimento ao titular (tópico direitos-do-titular)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann)",
+     "Data Privacy: A Runbook for Engineers (Nishant Bhajaria)"
+    ],
+    "artigos": [
+     "NIST SP 800-88 Rev. 1: Guidelines for Media Sanitization",
+     "GDPR, art. 17 e art. 19 (notificação a destinatários); LGPD, art. 18, VI e § 6º"
+    ],
+    "blogs": [
+     "verraes.net (Mathias Verraes: Crypto-Shredding; Forgettable Payloads)",
+     "michielrook.nl (Event sourcing and the GDPR)"
+    ],
+    "sites": [
+     "ico.org.uk (right to erasure; backups)",
+     "documentação pública de provedores de nuvem sobre processo de exclusão de dados"
+    ]
+   },
+   "termos_busca": [
+    "right to erasure distributed systems",
+    "crypto-shredding",
+    "GDPR deletion backups",
+    "event sourcing GDPR forgettable payload",
+    "deletion propagation downstream systems",
+    "media sanitization",
+    "eliminação criptográfica",
+    "exclusão de dados em backups",
+    "propagação de exclusão LGPD"
+   ]
+  },
+  {
+   "ordem": 8,
+   "slug": "arquivamento-de-dados",
+   "titulo": "Arquivamento de dados",
+   "escopo": "Mover dado pouco acessado para fora do caminho operacional preservando valor e obrigações: critérios de elegibilidade, diferença entre arquivo e backup, camadas quente, morna e fria, formatos duráveis e autodescritivos, preservação de schema e contexto para leitura futura, integridade de longo prazo, imutabilidade, acesso e reidratação do dado arquivado, integridade referencial entre dado ativo e arquivado, e descarte ao fim do prazo.",
+   "perguntas_chave": [
+    "O que distingue arquivamento de backup e por que um não substitui o outro?",
+    "Como decidir o que arquivar, quando e em que camada de armazenamento?",
+    "Como garantir que o dado arquivado será legível daqui a muitos anos, após mudanças de schema e de sistema?",
+    "Como a aplicação consulta ou restaura dado arquivado e qual latência é aceitável?",
+    "Como verificar a integridade do arquivo ao longo do tempo e descartá-lo no prazo?"
+   ],
+   "nao_cobre": [
+    "particionamento e modelos de armazenamento colunar (banco-de-dados)",
+    "data warehouse e lakehouse (engenharia-de-dados-e-analitica)",
+    "otimização de custo de armazenamento (custo-e-eficiencia)",
+    "backup (tópico estrategia-de-backup)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Database Reliability Engineering (Laine Campbell, Charity Majors)",
+     "Modern Data Protection (W. Curtis Preston)",
+     "DAMA-DMBOK: Data Management Body of Knowledge (DAMA International)"
+    ],
+    "artigos": [
+     "ISO 14721: Open Archival Information System (OAIS) Reference Model",
+     "ISO 15489-1: Records management"
+    ],
+    "blogs": [],
+    "sites": [
+     "loc.gov/preservation/digital (formatos sustentáveis)",
+     "dpconline.org (Digital Preservation Handbook)"
+    ]
+   },
+   "termos_busca": [
+    "data archiving strategy",
+    "archive vs backup",
+    "hot warm cold storage tiering",
+    "long-term data preservation format",
+    "archive rehydration",
+    "arquivamento de dados",
+    "arquivo morto digital",
+    "preservação digital"
+   ]
+  },
+  {
+   "ordem": 9,
+   "slug": "auditoria-de-dados",
+   "titulo": "Auditoria de dados",
+   "escopo": "Política de registro de mudanças em dados de negócio: quais entidades e operações exigem histórico, conteúdo do registro (quem, quando, o quê, valor anterior e novo, motivo, origem), garantia de completude frente a alterações fora da aplicação, evidência de adulteração e imutabilidade, retenção do próprio registro, tratamento de dado pessoal dentro do histórico, consulta e reconstituição do estado em uma data, e uso do histórico em disputas e conformidade.",
+   "perguntas_chave": [
+    "Que dados exigem histórico de alterações e com que granularidade?",
+    "Que informações mínimas cada registro de auditoria precisa conter para ser útil como prova?",
+    "Como garantir que nenhuma alteração escape, inclusive correções manuais e cargas em lote?",
+    "Como tornar o histórico resistente a adulteração e por quanto tempo guardá-lo?",
+    "Como conciliar histórico imutável com a obrigação de eliminar ou anonimizar dado pessoal?"
+   ],
+   "nao_cobre": [
+    "trilha de auditoria de segurança e detecção (seguranca-por-design)",
+    "mecanismo de histórico de linhas, tabelas temporais e triggers (banco-de-dados)",
+    "captura de mudanças (banco-de-dados)",
+    "event sourcing como estilo (arquitetura-e-estilos)",
+    "impersonação auditada no backoffice (componentes-comuns-de-produto)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Patterns of Enterprise Application Architecture (Martin Fowler)",
+     "Developing Time-Oriented Database Applications in SQL (Richard T. Snodgrass)",
+     "Designing Data-Intensive Applications (Martin Kleppmann)"
+    ],
+    "artigos": [
+     "Crosby & Wallach, Efficient Data Structures for Tamper-Evident Logging (USENIX Security 2009)",
+     "Schneier & Kelsey, Secure Audit Logs to Support Computer Forensics"
+    ],
+    "blogs": [
+     "martinfowler.com (Audit Log; Temporal Patterns)"
+    ],
+    "sites": [
+     "martinfowler.com/eaaDev"
+    ]
+   },
+   "termos_busca": [
+    "data audit trail design",
+    "change history who changed what when",
+    "tamper-evident audit log",
+    "audit log retention",
+    "audit trail GDPR personal data",
+    "auditoria de dados",
+    "histórico de alterações",
+    "trilha de auditoria de dados de negócio"
+   ]
+  },
+  {
+   "ordem": 10,
+   "slug": "estrategia-de-backup",
+   "titulo": "Estratégia de backup",
+   "escopo": "Desenho da proteção contra perda e corrupção de dados: ameaças cobertas (erro humano, defeito de software, corrupção silenciosa, ataque destrutivo), tipos de cópia (completa, incremental, diferencial, contínua com recuperação a um ponto no tempo, snapshot), consistência da cópia, regra de múltiplas cópias em mídias e locais distintos, cópias isoladas e imutáveis, criptografia e controle de acesso das cópias, retenção e rotação, cobertura de todos os armazenamentos de estado e consistência entre eles, e por que replicação não é backup.",
+   "perguntas_chave": [
+    "Contra quais cenários de perda o backup precisa proteger e por que réplica não basta?",
+    "Que combinação de tipos de cópia e frequência atende aos objetivos de perda e de tempo de recuperação?",
+    "Como garantir que a cópia é consistente, inclusive entre vários armazenamentos?",
+    "Como proteger as cópias contra exclusão acidental ou maliciosa?",
+    "Como definir a retenção dos backups em harmonia com a política de retenção e a obrigação de eliminar?"
+   ],
+   "nao_cobre": [
+    "recuperação de desastre, RTO e RPO como plano de continuidade (resiliencia-e-tolerancia-a-falhas)",
+    "replicação e réplicas de leitura (banco-de-dados)",
+    "teste de restauração (tópico restore-testado)",
+    "gestão de chaves criptográficas (seguranca-por-design)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Modern Data Protection (W. Curtis Preston)",
+     "Backup & Recovery (W. Curtis Preston)",
+     "Database Reliability Engineering (Laine Campbell, Charity Majors)",
+     "Site Reliability Engineering (Google; capítulo Data Integrity: What You Read Is What You Wrote)"
+    ],
+    "artigos": [
+     "NIST SP 800-34 Rev. 1: Contingency Planning Guide for Federal Information Systems",
+     "NIST SP 800-209: Security Guidelines for Storage Infrastructure"
+    ],
+    "blogs": [
+     "backupcentral.com (W. Curtis Preston)"
+    ],
+    "sites": [
+     "sre.google/sre-book/data-integrity",
+     "cisa.gov (orientações de backup contra ransomware)"
+    ]
+   },
+   "termos_busca": [
+    "backup strategy design",
+    "full incremental differential backup",
+    "point-in-time recovery",
+    "3-2-1 backup rule immutable air-gapped",
+    "replication is not backup",
+    "estratégia de backup",
+    "backup imutável",
+    "recuperação a um ponto no tempo"
+   ]
+  },
+  {
+   "ordem": 11,
+   "slug": "restore-testado",
+   "titulo": "Restore testado e verificação de backups",
+   "escopo": "Como transformar backup em capacidade comprovada de recuperação: restauração automatizada e periódica, validação do dado restaurado (integridade, completude, consistência de negócio), medição do tempo real de restauração, restauração parcial e pontual (um registro, uma tabela, um cliente), recuperação de exclusão acidental e de corrupção lógica, runbooks e exercícios, monitoramento de falhas de backup, e tratamento pós-restore (reaplicar exclusões e anonimizações).",
+   "perguntas_chave": [
+    "Como testar continuamente que os backups são restauráveis sem depender de exercício manual?",
+    "Como validar que o dado restaurado está correto e não apenas que o processo terminou?",
+    "Como recuperar um subconjunto de dados sem voltar o sistema inteiro no tempo?",
+    "Que métricas e alertas indicam que a capacidade de restauração se degradou?",
+    "O que precisa ser refeito após um restore para não ressuscitar dados já eliminados?"
+   ],
+   "nao_cobre": [
+    "plano de recuperação de desastre e failover entre regiões (resiliencia-e-tolerancia-a-falhas)",
+    "chaos engineering (resiliencia-e-tolerancia-a-falhas)",
+    "runbooks e gestão de incidentes em geral (observabilidade-e-operacao)",
+    "desenho dos backups (tópico estrategia-de-backup)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Site Reliability Engineering (Google; capítulo Data Integrity: What You Read Is What You Wrote)",
+     "Database Reliability Engineering (Laine Campbell, Charity Majors)",
+     "Modern Data Protection (W. Curtis Preston)"
+    ],
+    "artigos": [
+     "NIST SP 800-34 Rev. 1: Contingency Planning Guide for Federal Information Systems",
+     "NIST SP 800-84: Guide to Test, Training, and Exercise Programs for IT Plans and Capabilities"
+    ],
+    "blogs": [
+     "about.gitlab.com (postmortem da perda de dados do banco em 2017)"
+    ],
+    "sites": [
+     "sre.google/sre-book/data-integrity"
+    ]
+   },
+   "termos_busca": [
+    "backup restore testing",
+    "automated restore verification",
+    "backup validation data integrity",
+    "partial restore single table recovery",
+    "restore drill",
+    "teste de restauração de backup",
+    "restore testado",
+    "validação de backup"
+   ]
+  },
+  {
+   "ordem": 12,
+   "slug": "anonimizacao",
+   "titulo": "Anonimização e risco de reidentificação",
+   "escopo": "Tornar dado não atribuível a uma pessoa de forma irreversível: distinção entre identificadores diretos e quase-identificadores, técnicas de generalização, supressão, agregação, perturbação e permutação, modelos formais de privacidade (k-anonimato e derivados, privacidade diferencial), dados sintéticos, ataques de reidentificação e ligação entre bases, avaliação de risco residual, perda de utilidade, anonimização como alternativa à exclusão ao fim da retenção, e critérios para considerar um conjunto de fato anônimo.",
+   "perguntas_chave": [
+    "O que separa dado anonimizado de dado apenas pseudonimizado, técnica e juridicamente?",
+    "Que técnica cabe a cada tipo de dado e de uso, e quanto de utilidade cada uma preserva?",
+    "Como ataques de ligação reidentificam bases ditas anônimas e como medir esse risco?",
+    "Quando modelos formais como k-anonimato ou privacidade diferencial são necessários?",
+    "Quando anonimizar substitui validamente a exclusão ao fim do prazo de retenção?"
+   ],
+   "nao_cobre": [
+    "pseudonimização, tokenização e mascaramento (tópico pseudonimizacao-tokenizacao-e-mascaramento)",
+    "criptografia aplicada (seguranca-por-design)",
+    "privacidade por design como princípio (seguranca-por-design)",
+    "privacidade em treinamento de modelos (ia-como-componente)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Anonymizing Health Data (Khaled El Emam, Luk Arbuckle)",
+     "Building an Anonymization Pipeline (Luk Arbuckle, Khaled El Emam)",
+     "The Algorithmic Foundations of Differential Privacy (Cynthia Dwork, Aaron Roth)"
+    ],
+    "artigos": [
+     "Sweeney, k-Anonymity: A Model for Protecting Privacy (2002)",
+     "Machanavajjhala et al., l-Diversity: Privacy Beyond k-Anonymity",
+     "Li, Li & Venkatasubramanian, t-Closeness: Privacy Beyond k-Anonymity and l-Diversity",
+     "Narayanan & Shmatikov, Robust De-anonymization of Large Sparse Datasets",
+     "Article 29 Working Party, Opinion 05/2014 on Anonymisation Techniques",
+     "ISO/IEC 20889: Privacy enhancing data de-identification terminology and classification of techniques",
+     "NIST SP 800-188: De-Identifying Government Datasets",
+     "NISTIR 8053: De-Identification of Personal Information"
+    ],
+    "blogs": [
+     "desfontain.es (Damien Desfontaines, série sobre privacidade diferencial)"
+    ],
+    "sites": [
+     "ico.org.uk (anonymisation guidance)",
+     "hhs.gov (HIPAA de-identification guidance)",
+     "gov.br/anpd (estudo técnico sobre anonimização)"
+    ]
+   },
+   "termos_busca": [
+    "data anonymization techniques",
+    "k-anonymity l-diversity t-closeness",
+    "differential privacy",
+    "re-identification attack linkage",
+    "de-identification risk assessment",
+    "anonimização de dados",
+    "risco de reidentificação",
+    "privacidade diferencial"
+   ]
+  },
+  {
+   "ordem": 13,
+   "slug": "pseudonimizacao-tokenizacao-e-mascaramento",
+   "titulo": "Pseudonimização, tokenização e mascaramento",
+   "escopo": "Técnicas reversíveis ou parcialmente reversíveis de redução de exposição no ciclo de vida do dado: substituição de identificadores por pseudônimos, funções de derivação com chave, tokenização com cofre e sem cofre, preservação de formato, separação e guarda da informação adicional que permite reverter, consistência do pseudônimo entre sistemas, rotação, mascaramento estático de conjuntos de dados, e limites da técnica frente à reidentificação. Uso para reduzir o escopo de retenção, exclusão e atendimento ao titular.",
+   "perguntas_chave": [
+    "Como escolher entre pseudônimo derivado, token aleatório com cofre e substituição com preservação de formato?",
+    "Por que hash simples de identificador não é pseudonimização adequada?",
+    "Como isolar e proteger o material que permite reverter o pseudônimo?",
+    "Como manter junções e análises funcionando sobre dados pseudonimizados?",
+    "Como a pseudonimização simplifica exclusão e reduz o alcance das obrigações sobre dados pessoais?"
+   ],
+   "nao_cobre": [
+    "mascaramento dinâmico e controles na camada de dados (seguranca-por-design)",
+    "algoritmos criptográficos e gestão de chaves (seguranca-por-design)",
+    "anonimização irreversível (tópico anonimizacao)",
+    "eliminação criptográfica (tópico propagacao-da-exclusao-e-eliminacao-definitiva)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Data Privacy: A Runbook for Engineers (Nishant Bhajaria)",
+     "Building an Anonymization Pipeline (Luk Arbuckle, Khaled El Emam)"
+    ],
+    "artigos": [
+     "ENISA, Pseudonymisation techniques and best practices (2019)",
+     "ENISA, Data Pseudonymisation: Advanced Techniques and Use Cases (2021)",
+     "PCI Security Standards Council, Information Supplement: PCI DSS Tokenization Guidelines",
+     "ISO/IEC 20889",
+     "EDPB Guidelines 01/2025 on Pseudonymisation",
+     "GDPR, art. 4(5); LGPD, art. 13, § 4º"
+    ],
+    "blogs": [],
+    "sites": [
+     "enisa.europa.eu",
+     "pcisecuritystandards.org",
+     "ico.org.uk (pseudonymisation)"
+    ]
+   },
+   "termos_busca": [
+    "pseudonymization techniques",
+    "tokenization vault vs vaultless",
+    "format-preserving encryption tokenization",
+    "keyed hash pseudonym",
+    "static data masking",
+    "pseudonimização",
+    "tokenização de dados",
+    "mascaramento de dados"
+   ]
+  },
+  {
+   "ordem": 14,
+   "slug": "dados-de-producao-fora-de-producao",
+   "titulo": "Dados de produção fora de produção",
+   "escopo": "Ciclo de vida das cópias que saem do ambiente produtivo: réplicas para homologação, desenvolvimento, depuração, suporte e analítica; sanitização e subconjuntos com integridade referencial preservada; uso de dados sintéticos como substituto; extrações avulsas, planilhas e despejos locais; prazo de vida e descarte dessas cópias; e como incluí-las no inventário, na retenção e na propagação de exclusões.",
+   "perguntas_chave": [
+    "Que riscos de ciclo de vida surgem quando dado de produção é copiado para outros ambientes?",
+    "Como produzir uma cópia sanitizada que continue útil e referencialmente íntegra?",
+    "Quando dados sintéticos substituem cópias de produção e quais são seus limites?",
+    "Como controlar extrações avulsas e dar prazo de vida às cópias?",
+    "Como garantir que exclusões e pedidos do titular alcancem essas cópias?"
+   ],
+   "nao_cobre": [
+    "dados de teste como técnica de teste, fixtures e fábricas (testes-e-qualidade)",
+    "ambientes e paridade (infraestrutura-e-runtime)",
+    "técnicas de anonimização e de mascaramento em si (tópicos anonimizacao e pseudonimizacao-tokenizacao-e-mascaramento)",
+    "exportação feita pelo usuário (componentes-comuns-de-produto)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Data Privacy: A Runbook for Engineers (Nishant Bhajaria)",
+     "Building an Anonymization Pipeline (Luk Arbuckle, Khaled El Emam)"
+    ],
+    "artigos": [
+     "NIST SP 800-122: Guide to Protecting the Confidentiality of Personally Identifiable Information",
+     "OWASP Application Security Verification Standard (requisitos de proteção de dados)"
+    ],
+    "blogs": [],
+    "sites": [
+     "owasp.org",
+     "ico.org.uk"
+    ]
+   },
+   "termos_busca": [
+    "production data in non-production environments",
+    "test data sanitization subsetting",
+    "database subsetting referential integrity",
+    "synthetic data generation for testing",
+    "data sprawl copies",
+    "dados de produção em homologação",
+    "sanitização de base de dados",
+    "dados sintéticos"
+   ]
+  },
+  {
+   "ordem": 15,
+   "slug": "direitos-do-titular",
+   "titulo": "Direitos do titular como fluxo de engenharia",
+   "escopo": "Atendimento técnico aos direitos sobre dados pessoais, usando LGPD e GDPR como exemplos de regime: confirmação e acesso, correção, eliminação, portabilidade, oposição, restrição de tratamento e revogação de consentimento. Canal de entrada e verificação de identidade do solicitante, localização dos dados de uma pessoa em todos os sistemas, orquestração entre serviços e terceiros, prazos e acompanhamento, exceções legítimas à eliminação, formato de exportação estruturado, registro de evidência do atendimento, automação e prevenção de abuso do canal.",
+   "perguntas_chave": [
+    "Como desenhar o sistema para que os dados de uma pessoa sejam localizáveis em todos os armazenamentos?",
+    "Como verificar a identidade do solicitante sem coletar mais dados nem abrir brecha para vazamento?",
+    "Como orquestrar acesso e eliminação entre vários serviços e terceiros dentro do prazo legal?",
+    "O que entregar em um pedido de acesso ou portabilidade e em que formato?",
+    "Como tratar exceções (obrigação legal de guarda, suspensão por litígio, dados de terceiros misturados) e registrar a decisão?"
+   ],
+   "nao_cobre": [
+    "privacidade por design e bases legais como princípio (seguranca-por-design)",
+    "autenticação e ciclo de vida de contas (identidade-e-acesso)",
+    "mecânica de eliminação em cópias derivadas (tópico propagacao-da-exclusao-e-eliminacao-definitiva)",
+    "importação e exportação em lote como funcionalidade de produto (componentes-comuns-de-produto)",
+    "frameworks de conformidade (seguranca-por-design)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Data Privacy: A Runbook for Engineers (Nishant Bhajaria)",
+     "Strategic Privacy by Design (R. Jason Cronk)"
+    ],
+    "artigos": [
+     "GDPR, arts. 12 a 23; LGPD, arts. 17 a 22",
+     "EDPB Guidelines 01/2022 on data subject rights – Right of access",
+     "Article 29 Working Party, Guidelines on the right to data portability (WP 242)",
+     "Di Martino et al., Personal Information Leakage by Abusing the GDPR Right of Access (SOUPS 2019)"
+    ],
+    "blogs": [],
+    "sites": [
+     "ico.org.uk (individual rights)",
+     "edpb.europa.eu",
+     "gov.br/anpd",
+     "gdpr-info.eu"
+    ]
+   },
+   "termos_busca": [
+    "data subject access request automation",
+    "DSAR engineering workflow",
+    "right to erasure implementation",
+    "data portability export format",
+    "identity verification data subject request",
+    "direitos do titular LGPD",
+    "requisição do titular de dados",
+    "portabilidade de dados"
+   ]
+  },
+  {
+   "ordem": 16,
+   "slug": "encerramento-de-conta-e-devolucao-de-dados",
+   "titulo": "Encerramento de conta e devolução de dados",
+   "escopo": "Fim do relacionamento como evento de ciclo de vida: estados de conta (ativa, desativada, em carência, eliminada), período de carência e reativação, o que é eliminado, anonimizado ou retido por obrigação, tratamento de conteúdo compartilhado ou de coautoria, referências órfãs e identificadores reutilizáveis, devolução dos dados antes do descarte, encerramento de um cliente organizacional inteiro, contas inativas e abandonadas, e comunicação e evidência do descarte.",
+   "perguntas_chave": [
+    "Que estados e prazos deve ter o encerramento de uma conta para permitir arrependimento sem reter demais?",
+    "O que fazer com dados que pertencem também a outras pessoas ou que sustentam registros obrigatórios?",
+    "Como evitar referências órfãs e reuso indevido de identificadores após a eliminação?",
+    "Como devolver os dados ao cliente e comprovar o descarte ao fim do contrato?",
+    "Como tratar contas inativas por longo período dentro da política de retenção?"
+   ],
+   "nao_cobre": [
+    "provisionamento e ciclo de vida de identidade (identidade-e-acesso)",
+    "modelos de isolamento por tenant (multi-tenancy)",
+    "cancelamento de assinatura e cobrança (componentes-comuns-de-produto)",
+    "fluxo geral de direitos do titular (tópico direitos-do-titular)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Data Privacy: A Runbook for Engineers (Nishant Bhajaria)"
+    ],
+    "artigos": [
+     "ISO/IEC 27018 (proteção de dados pessoais em nuvens públicas, devolução e descarte)",
+     "GDPR, art. 28(3)(g) (devolução ou eliminação ao fim do serviço); LGPD, arts. 15 e 16"
+    ],
+    "blogs": [],
+    "sites": [
+     "ico.org.uk",
+     "documentação pública de grandes plataformas sobre exclusão de conta e prazos de eliminação"
+    ]
+   },
+   "termos_busca": [
+    "account deletion flow grace period",
+    "account closure data retention",
+    "tenant offboarding data return deletion",
+    "inactive account data retention",
+    "deleted user orphaned references",
+    "encerramento de conta e exclusão de dados",
+    "devolução de dados ao cliente",
+    "offboarding de cliente"
+   ]
+  }
+ ]
+}
