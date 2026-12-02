@@ -1,0 +1,1094 @@
+{
+ "topicos": [
+  {
+   "ordem": 1,
+   "slug": "fundamentos-de-decisoes-arquiteturais",
+   "titulo": "Fundamentos de decisões arquiteturais",
+   "escopo": "O que é uma decisão arquiteturalmente significativa e como distingui-la de decisão de design local. Arquitetura como conjunto de decisões e a evaporação do conhecimento quando o racional não é registrado. Reversibilidade (decisões de mão única e de mão dupla), custo de mudança, último momento responsável, opcionalidade e adiamento consciente. Vieses cognitivos e armadilhas típicas ao decidir (ancoragem, moda, currículo, custo afundado). Vocabulário que os demais tópicos do assunto usam.",
+   "perguntas_chave": [
+    "Que critérios tornam uma decisão arquiteturalmente significativa?",
+    "Como classificar uma decisão por reversibilidade e calibrar o rigor do processo a isso?",
+    "Quando adiar uma decisão é correto e quando é procrastinação que gera custo?",
+    "Que vieses mais distorcem decisões técnicas e como neutralizá-los?",
+    "O que se perde quando só o resultado da decisão sobrevive, sem o racional?"
+   ],
+   "nao_cobre": [
+    "Técnica de análise de trade-offs e métodos de avaliação de arquitetura (planejamento-e-requisitos)",
+    "Riscos, premissas e incertezas (planejamento-e-requisitos)",
+    "Formato e ciclo de vida do registro de decisão (tópico de ADRs)",
+    "Processo coletivo de decisão e governança (tópico próprio)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Fundamentals of Software Architecture (Mark Richards, Neal Ford)",
+     "Design It! From Programmer to Software Architect (Michael Keeling)",
+     "Software Architecture in Practice (Bass, Clements, Kazman)",
+     "Lean Software Development: An Agile Toolkit (Mary e Tom Poppendieck)",
+     "Thinking, Fast and Slow (Daniel Kahneman)"
+    ],
+    "artigos": [
+     "Software Architecture as a Set of Architectural Design Decisions (Jansen, Bosch, WICSA 2005)",
+     "Who Needs an Architect? (Martin Fowler, IEEE Software 2003)",
+     "Architecture Decisions: Demystifying Architecture (Tyree, Akerman, IEEE Software 2005)"
+    ],
+    "blogs": [
+     "martinfowler.com",
+     "Carta aos acionistas da Amazon sobre decisões tipo 1 e tipo 2 (Jeff Bezos)",
+     "architectelevator.com (Gregor Hohpe)"
+    ],
+    "sites": [
+     "https://adr.github.io"
+    ]
+   },
+   "termos_busca": [
+    "architecturally significant decision",
+    "one-way door two-way door decisions",
+    "last responsible moment",
+    "reversible vs irreversible decisions software",
+    "architectural knowledge vaporization",
+    "cognitive biases in software architecture decisions",
+    "decisão arquiteturalmente significativa",
+    "reversibilidade de decisões de arquitetura",
+    "último momento responsável"
+   ]
+  },
+  {
+   "ordem": 2,
+   "slug": "processo-de-decisao-e-governanca-de-arquitetura",
+   "titulo": "Processo de decisão e governança de arquitetura",
+   "escopo": "Como decisões técnicas são propostas, discutidas e aprovadas: documentos de design e propostas para comentário (RFC), revisão de arquitetura, fóruns consultivos, processo de aconselhamento (quem decide consulta afetados e especialistas), princípios de arquitetura como guia de decisão descentralizada. Papéis de decisão, consentimento versus consenso, tempo máximo de discussão, como tratar discordância e exceções. Calibragem do rigor ao porte e à reversibilidade da decisão. Estrutura de um bom documento de design: contexto, objetivos e não objetivos, alternativas consideradas, preocupações transversais.",
+   "perguntas_chave": [
+    "Quando um documento de design ou RFC compensa e quando é burocracia?",
+    "Que seções um documento de design precisa ter para gerar boa revisão?",
+    "Como descentralizar decisões sem perder coerência arquitetural?",
+    "Como diferem comitê de aprovação, fórum consultivo e processo de aconselhamento?",
+    "Como encerrar discussões que não convergem e registrar discordância?",
+    "Como princípios de arquitetura devem ser escritos para realmente guiar decisões?"
+   ],
+   "nao_cobre": [
+    "Formato do registro da decisão já tomada (tópico de ADRs)",
+    "Governança de mudanças em produção e aprovação de releases (entrega-continua)",
+    "Code review (testes-e-qualidade)",
+    "Fronteiras e ownership de times, topologias de time (sociotecnico)",
+    "Revisão de prontidão para produção (observabilidade-e-operacao)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Facilitating Software Architecture (Andrew Harmel-Law)",
+     "Software Engineering at Google (Winters, Manshreck, Wright)",
+     "The Software Architect Elevator (Gregor Hohpe)",
+     "Design It! From Programmer to Software Architect (Michael Keeling)",
+     "Staff Engineer: Leadership Beyond the Management Track (Will Larson)"
+    ],
+    "artigos": [
+     "Scaling the Practice of Architecture, Conversationally (Andrew Harmel-Law, martinfowler.com)"
+    ],
+    "blogs": [
+     "Design Docs at Google (Malte Ubl, industrialempathy.com)",
+     "The Pragmatic Engineer (Gergely Orosz) sobre RFCs e design docs",
+     "lethain.com (Will Larson)",
+     "Oxide Computer: RFD 1 Requests for Discussion"
+    ],
+    "sites": [
+     "https://rust-lang.github.io/rfcs/",
+     "https://www.rfc-editor.org",
+     "https://pubs.opengroup.org/togaf-standard/ (princípios de arquitetura)"
+    ]
+   },
+   "termos_busca": [
+    "design doc template",
+    "engineering RFC process",
+    "architecture advice process",
+    "architecture review board alternatives",
+    "architecture principles examples",
+    "lightweight architecture governance",
+    "documento de design de software",
+    "processo de RFC em engenharia",
+    "governança de arquitetura"
+   ]
+  },
+  {
+   "ordem": 3,
+   "slug": "registros-de-decisao-de-arquitetura",
+   "titulo": "Registros de decisão de arquitetura (ADRs)",
+   "escopo": "O registro de decisão como artefato: estrutura (contexto, forças, decisão, alternativas, consequências), variantes de formato do mais enxuto ao mais detalhado, granularidade (uma decisão por registro), estados e ciclo de vida (proposto, aceito, depreciado, substituído), imutabilidade e substituição em vez de edição, numeração, vínculo entre registros. Onde guardar (junto ao código versus repositório central), descoberta e indexação, registros retroativos, registro de decisões em nível de time, sistema e organização. Qualidade da escrita: racional verificável, consequências negativas explícitas, critérios de revisão futura. Antipadrões: registro como justificativa posterior, registro sem alternativas, cemitério de registros.",
+   "perguntas_chave": [
+    "Que decisões merecem um ADR e quais não?",
+    "Quais formatos existem e quando usar o mais enxuto ou o mais completo?",
+    "Por que substituir em vez de editar um registro aceito?",
+    "Onde armazenar os registros para que sejam encontrados e mantidos?",
+    "Como escrever contexto e consequências de modo útil para quem lê anos depois?",
+    "Como introduzir ADRs em um sistema existente com decisões não documentadas?",
+    "Como agentes de IA e novos integrantes devem consumir o histórico de decisões?"
+   ],
+   "nao_cobre": [
+    "Processo de discussão antes da decisão: RFC e design docs (tópico de processo de decisão)",
+    "Análise de trade-offs como técnica (planejamento-e-requisitos)",
+    "Automação que verifica o cumprimento da decisão (fitness functions)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Fundamentals of Software Architecture (Mark Richards, Neal Ford)",
+     "Design It! From Programmer to Software Architect (Michael Keeling)",
+     "Documenting Software Architectures: Views and Beyond (Clements et al.)"
+    ],
+    "artigos": [
+     "Architecture Decisions: Demystifying Architecture (Tyree, Akerman, IEEE Software 2005)",
+     "Sustainable Architectural Design Decisions (Zimmermann et al., IEEE Software)"
+    ],
+    "blogs": [
+     "Documenting Architecture Decisions (Michael Nygard, 2011)",
+     "Blog de Olaf Zimmermann (ozimmer.ch) sobre ADRs e formato Y-statement",
+     "ThoughtWorks Technology Radar: Lightweight Architecture Decision Records"
+    ],
+    "sites": [
+     "https://adr.github.io",
+     "https://adr.github.io/madr/",
+     "https://docs.arc42.org/section-9/"
+    ]
+   },
+   "termos_busca": [
+    "architecture decision record",
+    "ADR template Nygard",
+    "MADR markdown architectural decision records",
+    "Y-statement architecture decision",
+    "ADR superseded status lifecycle",
+    "ADR antipatterns",
+    "registro de decisão de arquitetura",
+    "ADR modelo e exemplos"
+   ]
+  },
+  {
+   "ordem": 4,
+   "slug": "fundamentos-de-documentacao-de-arquitetura",
+   "titulo": "Fundamentos de documentação de arquitetura",
+   "escopo": "Para quem e para que documentar: partes interessadas, preocupações, visões e pontos de vista. Modelos clássicos de visões e padrões de descrição de arquitetura; modelos de sumário para o documento de arquitetura do sistema. Quanto documentar (o suficiente, orientado a risco e audiência), o que o código não consegue dizer (intenção, racional, restrições, visão de conjunto). Seções que fazem diferença em produção: contexto e restrições, requisitos de qualidade, conceitos transversais, visão de implantação, riscos e glossário técnico. Critérios de qualidade de um documento de arquitetura.",
+   "perguntas_chave": [
+    "Que perguntas de cada audiência a documentação precisa responder?",
+    "O que são visões e pontos de vista e por que uma única visão não basta?",
+    "Qual o conjunto mínimo de documentação de arquitetura para um sistema em produção?",
+    "Como decidir o nível de detalhe e evitar documentação que ninguém lê?",
+    "Como diferem os modelos de sumário mais usados e quando adotar cada um?"
+   ],
+   "nao_cobre": [
+    "Notação hierárquica de diagramas em quatro níveis (tópico do modelo C4)",
+    "Manutenção contínua e docs-as-code (tópico de documentação viva)",
+    "Documentação de API para consumidores (apis-e-contratos)",
+    "Runbooks e documentação operacional (observabilidade-e-operacao)",
+    "Linguagem ubíqua e glossário de domínio (planejamento-e-requisitos)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Documenting Software Architectures: Views and Beyond (Clements et al.)",
+     "Software Systems Architecture (Nick Rozanski, Eoin Woods)",
+     "Software Architecture for Developers (Simon Brown)",
+     "Just Enough Software Architecture: A Risk-Driven Approach (George Fairbanks)",
+     "Software Architecture in Practice (Bass, Clements, Kazman)"
+    ],
+    "artigos": [
+     "The 4+1 View Model of Architecture (Philippe Kruchten, IEEE Software 1995)",
+     "ISO/IEC/IEEE 42010: Architecture description"
+    ],
+    "blogs": [
+     "martinfowler.com",
+     "Blog de Simon Brown (simonbrown.je)"
+    ],
+    "sites": [
+     "https://arc42.org",
+     "https://docs.arc42.org",
+     "https://www.viewpoints-and-perspectives.info",
+     "http://www.iso-architecture.org/42010/"
+    ]
+   },
+   "termos_busca": [
+    "software architecture documentation views and viewpoints",
+    "4+1 view model",
+    "arc42 template",
+    "ISO 42010 architecture description",
+    "just enough architecture documentation",
+    "software guidebook",
+    "documentação de arquitetura de software",
+    "visões arquiteturais",
+    "modelo arc42"
+   ]
+  },
+  {
+   "ordem": 5,
+   "slug": "modelo-c-quatro-de-diagramas",
+   "titulo": "Modelo C4",
+   "escopo": "O modelo hierárquico de diagramas em quatro níveis de abstração: contexto do sistema, contêineres (unidades executáveis e de dados), componentes e código. Abstrações e vocabulário (pessoa, sistema de software, contêiner, componente, relacionamento), o que entra e o que fica de fora em cada nível, quais níveis valem o custo. Diagramas suplementares do modelo: panorama de sistemas, dinâmico e de implantação. Regras de notação: títulos, legendas, rótulos de relacionamento com intenção e protocolo, tecnologia indicada. Modelo único com múltiplas visões versus diagramas soltos. Erros comuns: misturar níveis, confundir contêiner com contêiner de execução, detalhar o nível de código à mão, ambiguidade em sistemas distribuídos e orientados a eventos.",
+   "perguntas_chave": [
+    "O que cada um dos quatro níveis mostra e para qual audiência?",
+    "Como decidir se algo é sistema, contêiner ou componente?",
+    "Quais níveis são recomendados sempre e quais raramente compensam?",
+    "Como representar mensageria, filas e serviços compartilhados sem perder clareza?",
+    "Que regras de notação tornam um diagrama autoexplicativo?",
+    "Qual a diferença entre desenhar diagramas e manter um modelo do qual as visões derivam?",
+    "Como revisar um diagrama: que lista de verificação aplicar?"
+   ],
+   "nao_cobre": [
+    "Estilos arquiteturais representados nos diagramas (arquitetura-e-estilos)",
+    "Outras notações e diagramas como código em geral (tópico de diagramas complementares)",
+    "Context mapping de DDD (planejamento-e-requisitos)",
+    "Visões e pontos de vista em geral (fundamentos de documentação)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Software Architecture for Developers (Simon Brown)",
+     "The C4 Model for Visualising Software Architecture (Simon Brown)"
+    ],
+    "artigos": [
+     "The C4 Model for Software Architecture (Simon Brown, InfoQ)"
+    ],
+    "blogs": [
+     "Blog de Simon Brown (simonbrown.je)",
+     "ThoughtWorks Technology Radar: C4 model"
+    ],
+    "sites": [
+     "https://c4model.com",
+     "https://c4model.com/diagrams/checklist",
+     "https://docs.structurizr.com"
+    ]
+   },
+   "termos_busca": [
+    "C4 model",
+    "C4 system context container component diagram",
+    "C4 model common mistakes",
+    "C4 deployment diagram dynamic diagram",
+    "C4 model microservices message queues",
+    "software architecture diagram review checklist",
+    "modelo C4 arquitetura de software",
+    "diagrama de contexto e de contêineres"
+   ]
+  },
+  {
+   "ordem": 6,
+   "slug": "diagramas-complementares-e-diagramas-como-codigo",
+   "titulo": "Diagramas complementares e diagramas como código",
+   "escopo": "Diagramas que respondem perguntas fora da decomposição estrutural: sequência e interação, estados, fluxo de dados, implantação e topologia, modelo de dados em alto nível. Critério de escolha: qual pergunta cada diagrama responde. Uso pragmático de notação padronizada (esboço versus projeto detalhado). Princípios de legibilidade visual: legenda, direção, densidade, consistência, cor com significado. Diagramas como código: texto versionado, revisão junto ao código, geração a partir de modelo ou do próprio sistema, e limites dessa abordagem (leiaute automático, diagramas enormes). Estratégias contra diagramas desatualizados.",
+   "perguntas_chave": [
+    "Que tipo de diagrama responde a qual pergunta sobre o sistema?",
+    "Quando um diagrama de sequência vale mais que um estrutural?",
+    "Quanto de notação formal usar e quando um esboço basta?",
+    "Quais as vantagens e os limites de diagramas como texto versionado?",
+    "O que pode ser gerado automaticamente e o que precisa de curadoria humana?",
+    "Que erros tornam um diagrama enganoso?"
+   ],
+   "nao_cobre": [
+    "Os quatro níveis e as regras do modelo C4 (tópico próprio)",
+    "Modelagem conceitual, lógica e física de dados (banco-de-dados)",
+    "Máquinas de estado como técnica de implementação (concorrencia-e-estado)",
+    "Diagramas de fluxo de dados para modelagem de ameaças (seguranca-por-design)",
+    "Event storming e modelagem colaborativa (planejamento-e-requisitos)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "UML Distilled (Martin Fowler)",
+     "Software Architecture for Developers (Simon Brown)",
+     "Documenting Software Architectures: Views and Beyond (Clements et al.)",
+     "Communication Patterns: A Guide for Developers and Architects (Jacqui Read)",
+     "The Visual Display of Quantitative Information (Edward Tufte)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "martinfowler.com: UmlAsSketch, UmlMode",
+     "Blog de Simon Brown (simonbrown.je)",
+     "ThoughtWorks Technology Radar: Diagrams as code"
+    ],
+    "sites": [
+     "https://www.omg.org/spec/UML/",
+     "https://mermaid.js.org",
+     "https://plantuml.com",
+     "https://c4model.com"
+    ]
+   },
+   "termos_busca": [
+    "diagrams as code",
+    "sequence diagram best practices",
+    "UML as sketch",
+    "architecture diagram antipatterns",
+    "deployment diagram",
+    "keeping architecture diagrams up to date",
+    "diagramas como código",
+    "diagrama de sequência boas práticas",
+    "diagramas de arquitetura desatualizados"
+   ]
+  },
+  {
+   "ordem": 7,
+   "slug": "documentacao-viva-e-docs-como-codigo",
+   "titulo": "Documentação viva e documentação como código",
+   "escopo": "Como manter documentação técnica interna correta ao longo do tempo: documentação junto ao código, versionada, revisada e publicada pelo mesmo fluxo de mudança; fonte única de verdade e geração a partir de código, testes e configuração; documentação executável. Tipos de documento por necessidade do leitor (tutorial, guia de tarefa, referência, explicação). Documento de entrada do repositório e mapa do código. Dono, data de revisão, indicadores de frescor, detecção de documentação órfã, descarte deliberado. Encontrabilidade e estrutura para consumo por pessoas e por agentes de IA. Estilo de escrita técnica clara.",
+   "perguntas_chave": [
+    "Que conhecimento deve ser documentado à mão e qual deve ser derivado do sistema?",
+    "Como evitar que a documentação diverja do código?",
+    "Como organizar a documentação por tipo de necessidade do leitor?",
+    "Que metadados e rotinas mantêm a documentação confiável (dono, validade, revisão)?",
+    "O que o documento de entrada de um repositório precisa conter?",
+    "Como estruturar documentação para que agentes de IA a recuperem e usem bem?",
+    "Quando apagar documentação é a melhor manutenção?"
+   ],
+   "nao_cobre": [
+    "Documentação e experiência do desenvolvedor para consumidores de API (apis-e-contratos)",
+    "Onboarding e experiência do desenvolvedor como prática de time (sociotecnico)",
+    "Runbooks e postmortems (observabilidade-e-operacao)",
+    "Comentários e legibilidade no código (design-de-codigo)",
+    "Especificação executável por BDD (planejamento-e-requisitos)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Living Documentation: Continuous Knowledge Sharing by Design (Cyrille Martraire)",
+     "Docs for Developers: An Engineer's Field Guide to Technical Writing (Bhatti et al.)",
+     "Software Engineering at Google (capítulo sobre documentação)",
+     "Docs Like Code (Anne Gentle)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "matklad.github.io: ARCHITECTURE.md",
+     "Blog de engenharia do Google sobre documentação",
+     "martinfowler.com"
+    ],
+    "sites": [
+     "https://diataxis.fr",
+     "https://www.writethedocs.org/guide/docs-as-code/",
+     "https://developers.google.com/tech-writing",
+     "https://developers.google.com/style"
+    ]
+   },
+   "termos_busca": [
+    "living documentation",
+    "docs as code",
+    "Diataxis documentation framework",
+    "documentation freshness ownership",
+    "README driven development ARCHITECTURE.md",
+    "documentation rot stale docs",
+    "documentação viva",
+    "documentação como código",
+    "documentação técnica desatualizada"
+   ]
+  },
+  {
+   "ordem": 8,
+   "slug": "arquitetura-evolutiva",
+   "titulo": "Arquitetura evolutiva",
+   "escopo": "Arquitetura projetada para mudança guiada e incremental ao longo de múltiplas dimensões (técnica, dados, segurança, operação). Princípios: mudança incremental, evolução guiada por objetivos verificáveis, acoplamento apropriado e unidades de mudança independentes, adiamento de decisões, preservação de opções, arquitetura descartável quando o contexto muda. Leis da evolução de software e envelhecimento. Design antecipado versus emergente e o papel do suficiente inicial. O que favorece e o que bloqueia a evolução: acoplamento de dados, integrações rígidas, falta de testes, ciclos longos de entrega. Como planejar a evolução sem reescrita total.",
+   "perguntas_chave": [
+    "O que torna uma arquitetura evolutiva e como isso se mede?",
+    "Quanto projetar antecipadamente e quanto deixar emergir?",
+    "Que características estruturais mais limitam a capacidade de mudança?",
+    "Como proteger as características importantes enquanto o sistema muda?",
+    "Quando aceitar uma arquitetura descartável e planejar sua substituição?",
+    "Por que sistemas se degradam com o tempo mesmo sem erros de decisão?"
+   ],
+   "nao_cobre": [
+    "Definição e automação de fitness functions (tópico próprio)",
+    "Seleção, combinação e evolução de estilos arquiteturais (arquitetura-e-estilos)",
+    "Decomposição de monolito e strangler fig (arquitetura-e-estilos, integracao-e-legado)",
+    "Refatoração e código legado (design-de-codigo)",
+    "Arquitetura mínima viável e roadmap incremental (planejamento-e-requisitos)",
+    "Evolução de schema e migrations (banco-de-dados, apis-e-contratos, entrega-continua)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Building Evolutionary Architectures (Neal Ford, Rebecca Parsons, Patrick Kua, Pramod Sadalage)",
+     "Software Architecture: The Hard Parts (Ford, Richards, Sadalage, Dehghani)",
+     "Continuous Architecture in Practice (Erder, Pureur, Woods)",
+     "Tidy First? (Kent Beck)",
+     "Just Enough Software Architecture (George Fairbanks)"
+    ],
+    "artigos": [
+     "Programs, Life Cycles, and Laws of Software Evolution (M. M. Lehman, 1980)",
+     "Software Aging (David Parnas, 1994)",
+     "Big Ball of Mud (Brian Foote, Joseph Yoder)",
+     "Is Design Dead? (Martin Fowler)"
+    ],
+    "blogs": [
+     "martinfowler.com: SacrificialArchitecture, DesignStaminaHypothesis",
+     "architectelevator.com (Gregor Hohpe) sobre arquitetura como venda de opções",
+     "ThoughtWorks Insights sobre arquitetura evolutiva"
+    ],
+    "sites": [
+     "https://evolutionaryarchitecture.com",
+     "https://continuousarchitecture.com"
+    ]
+   },
+   "termos_busca": [
+    "evolutionary architecture",
+    "guided incremental change architecture",
+    "Lehman laws of software evolution",
+    "sacrificial architecture",
+    "emergent design vs big design up front",
+    "architecture optionality",
+    "arquitetura evolutiva",
+    "design emergente",
+    "evolução de software"
+   ]
+  },
+  {
+   "ordem": 9,
+   "slug": "fitness-functions",
+   "titulo": "Fitness functions arquiteturais",
+   "escopo": "Verificações objetivas de que o sistema mantém as características arquiteturais desejadas. Como derivar uma função de um atributo de qualidade ou de uma decisão. Classificação: atômica ou holística, disparada ou contínua, estática ou dinâmica, automatizada ou manual, temporal. Exemplos por dimensão: regras de dependência e de camadas, ciclos, limites de complexidade e tamanho, orçamentos de desempenho, verificações de segurança e de licenças, compatibilidade de contratos, resiliência, custo. Onde executar (pipeline, produção), limiares e tolerâncias, catraca para melhorar gradualmente, tratamento de exceções. Governança: quem define, como evitar falsos positivos e verificações que viram ruído.",
+   "perguntas_chave": [
+    "Como transformar um atributo de qualidade ou uma decisão em verificação automatizada?",
+    "Quais categorias de fitness function existem e quando usar cada uma?",
+    "Que características não se deixam medir automaticamente e como tratá-las?",
+    "Como introduzir verificações em base de código que já as viola?",
+    "Onde cada verificação deve rodar: na integração, na implantação ou em produção?",
+    "Como evitar que as verificações virem obstáculo ignorado ou desativado?"
+   ],
+   "nao_cobre": [
+    "Cenários e definição dos atributos de qualidade (planejamento-e-requisitos)",
+    "Métricas e análise estática de código como técnica (design-de-codigo)",
+    "Testes de carga, contrato e mutação como técnicas (testes-e-qualidade)",
+    "SLO e error budget (observabilidade-e-operacao)",
+    "Chaos engineering (resiliencia-e-tolerancia-a-falhas)",
+    "Estrutura do pipeline de implantação (entrega-continua)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Building Evolutionary Architectures (Ford, Parsons, Kua, Sadalage)",
+     "Fundamentals of Software Architecture (Richards, Ford)",
+     "Software Architecture: The Hard Parts (Ford, Richards, Sadalage, Dehghani)",
+     "Software Architecture Metrics (Ciceri et al.)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "ThoughtWorks Insights: Fitness function-driven development",
+     "ThoughtWorks Technology Radar: Architectural fitness function",
+     "InfoQ: artigos de Neal Ford e Rebecca Parsons sobre fitness functions"
+    ],
+    "sites": [
+     "https://evolutionaryarchitecture.com",
+     "https://www.archunit.org"
+    ]
+   },
+   "termos_busca": [
+    "architectural fitness functions",
+    "fitness function-driven development",
+    "automated architecture governance",
+    "architecture tests dependency rules",
+    "ratchet quality gate",
+    "performance budget in CI",
+    "fitness functions arquitetura",
+    "testes de arquitetura automatizados",
+    "governança automatizada de arquitetura"
+   ]
+  },
+  {
+   "ordem": 10,
+   "slug": "conformidade-e-erosao-arquitetural",
+   "titulo": "Conformidade e erosão arquitetural",
+   "escopo": "A distância entre a arquitetura pretendida, a documentada e a implementada. Erosão e deriva: causas (pressão de prazo, desconhecimento, falta de fronteiras impostas), sintomas e custo. Técnicas de recuperação da arquitetura real a partir do código e do comportamento em execução, modelos de reflexão (comparar o modelo pretendido com as dependências reais), análise de dependências e de acoplamento por mudança conjunta. Estratégias de contenção e reparo: impor fronteiras, tratar violações existentes, atualizar a intenção quando a realidade estiver certa. Revisões periódicas de saúde da arquitetura.",
+   "perguntas_chave": [
+    "Como descobrir a arquitetura real de um sistema existente?",
+    "O que diferencia erosão de deriva e por que ambas acontecem?",
+    "Como comparar o modelo pretendido com o implementado de forma sistemática?",
+    "Quando corrigir o código e quando corrigir o modelo ou a decisão?",
+    "Que sinais antecipados indicam degradação estrutural?",
+    "Com que frequência e formato revisar a saúde da arquitetura?"
+   ],
+   "nao_cobre": [
+    "Catálogo e automação de fitness functions (tópico próprio)",
+    "Refatoração, code smells e métricas de código (design-de-codigo)",
+    "Decomposição de monolito (arquitetura-e-estilos)",
+    "Inventário e priorização de débito técnico (tópico de gestão de débito)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Your Code as a Crime Scene (Adam Tornhill)",
+     "Software Design X-Rays (Adam Tornhill)",
+     "Building Evolutionary Architectures (Ford, Parsons, Kua, Sadalage)",
+     "Software Architecture in Practice (Bass, Clements, Kazman)"
+    ],
+    "artigos": [
+     "Foundations for the Study of Software Architecture (Perry, Wolf, 1992)",
+     "Software Reflexion Models: Bridging the Gap between Source and High-Level Models (Murphy, Notkin, Sullivan, 1995)",
+     "Controlling Software Architecture Erosion: A Survey (de Silva, Balasubramaniam, Journal of Systems and Software, 2012)",
+     "Big Ball of Mud (Foote, Yoder)"
+    ],
+    "blogs": [
+     "martinfowler.com",
+     "Blog de Adam Tornhill sobre análise comportamental de código"
+    ],
+    "sites": [
+     "https://insights.sei.cmu.edu"
+    ]
+   },
+   "termos_busca": [
+    "architecture erosion",
+    "architectural drift",
+    "architecture conformance checking",
+    "software reflexion model",
+    "architecture recovery reverse engineering",
+    "change coupling analysis",
+    "erosão arquitetural",
+    "deriva arquitetural",
+    "conformidade arquitetural"
+   ]
+  },
+  {
+   "ordem": 11,
+   "slug": "debito-tecnico-conceito-e-taxonomia",
+   "titulo": "Débito técnico: conceito e taxonomia",
+   "escopo": "A metáfora financeira (principal, juros, amortização) e seus limites. Débito deliberado e inadvertido, prudente e imprudente. Tipos: código, design, arquitetura, testes, documentação, infraestrutura, dependências desatualizadas, dados e, em sistemas com aprendizado de máquina, débitos específicos. Débito arquitetural como o mais caro e menos visível. Diferença entre débito, defeito, funcionalidade faltante e simples código ruim. Quando contrair débito é decisão racional e quando os juros tornam o sistema inviável. Dinâmica: como o débito se acumula e se compõe.",
+   "perguntas_chave": [
+    "O que é e o que não é débito técnico?",
+    "Como distinguir débito deliberado e prudente de descuido?",
+    "Quais tipos de débito existem e quais custam mais ao longo do tempo?",
+    "Como estimar os juros que um débito cobra?",
+    "Quando faz sentido contrair débito conscientemente e como registrar isso?",
+    "Onde a metáfora financeira ajuda e onde engana?"
+   ],
+   "nao_cobre": [
+    "Inventário, medição, priorização e pagamento (tópico de gestão de débito)",
+    "Técnicas de refatoração e code smells (design-de-codigo)",
+    "Atualização e obsolescência de dependências como prática (tópico de ciclo de vida de dependências)",
+    "Erosão arquitetural como fenômeno estrutural (tópico próprio)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Managing Technical Debt: Reducing Friction in Software Development (Kruchten, Nord, Ozkaya)",
+     "Refactoring (Martin Fowler)",
+     "Clean Architecture (Robert C. Martin)"
+    ],
+    "artigos": [
+     "The WyCash Portfolio Management System (Ward Cunningham, OOPSLA 1992)",
+     "Technical Debt: From Metaphor to Theory and Practice (Kruchten, Nord, Ozkaya, IEEE Software 2012)",
+     "Hidden Technical Debt in Machine Learning Systems (Sculley et al., NeurIPS 2015)",
+     "Managing Technical Debt in Software Engineering (Avgeriou et al., Dagstuhl Seminar 16162)"
+    ],
+    "blogs": [
+     "martinfowler.com: TechnicalDebt, TechnicalDebtQuadrant",
+     "Vídeo de Ward Cunningham: Debt Metaphor",
+     "Blog do SEI (insights.sei.cmu.edu) sobre débito técnico"
+    ],
+    "sites": [
+     "https://insights.sei.cmu.edu",
+     "https://wiki.c2.com/?TechnicalDebt"
+    ]
+   },
+   "termos_busca": [
+    "technical debt metaphor Cunningham",
+    "technical debt quadrant",
+    "architectural technical debt",
+    "types of technical debt taxonomy",
+    "technical debt interest principal",
+    "débito técnico conceito",
+    "dívida técnica tipos",
+    "dívida técnica arquitetural"
+   ]
+  },
+  {
+   "ordem": 12,
+   "slug": "gestao-de-debito-tecnico",
+   "titulo": "Gestão de débito técnico",
+   "escopo": "Tornar o débito visível e administrável: identificação, registro de itens com custo de permanência e custo de correção, inventário, medição (indicadores estáticos, pontos quentes de mudança, atrito no fluxo de entrega) e seus limites. Priorização por juros efetivamente pagos e por área de mudança frequente. Estratégias de pagamento: contínuo junto ao trabalho de produto, capacidade reservada, iniciativas dedicadas, e quando não pagar. Como apresentar e negociar com áreas de negócio em termos de risco, prazo e custo. Prevenção: definição de pronto, verificações automáticas, registro da decisão ao contrair débito. Critérios de reescrever versus evoluir.",
+   "perguntas_chave": [
+    "Como identificar e registrar itens de débito de forma comparável?",
+    "Que medidas indicam débito real e quais são vaidade?",
+    "Como priorizar o que pagar primeiro?",
+    "Que modelos de alocação de capacidade funcionam e em que contexto?",
+    "Como justificar o investimento para quem não é técnico?",
+    "Quando o débito deve ser deixado como está?",
+    "Como decidir entre reescrita e evolução incremental?"
+   ],
+   "nao_cobre": [
+    "Conceito e tipos de débito (tópico anterior)",
+    "Mecânica de refatoração e trabalho com código legado (design-de-codigo)",
+    "Métricas e análise estática de código como técnica (design-de-codigo)",
+    "Métricas de fluxo de entrega (entrega-continua)",
+    "Priorização de escopo de produto e roadmap (planejamento-e-requisitos)",
+    "Descomissionamento de sistemas (entrega-continua)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Managing Technical Debt: Reducing Friction in Software Development (Kruchten, Nord, Ozkaya)",
+     "Software Design X-Rays (Adam Tornhill)",
+     "Your Code as a Crime Scene (Adam Tornhill)",
+     "Kill It with Fire (Marianne Bellotti)",
+     "An Elegant Puzzle (Will Larson)",
+     "Accelerate (Forsgren, Humble, Kim)"
+    ],
+    "artigos": [
+     "Technical Debt: From Metaphor to Theory and Practice (Kruchten, Nord, Ozkaya, IEEE Software 2012)",
+     "Code Red: The Business Impact of Code Quality (Tornhill, Borg, 2022)"
+    ],
+    "blogs": [
+     "martinfowler.com: TechnicalDebt, OpportunisticRefactoring",
+     "Things You Should Never Do, Part I (Joel Spolsky)",
+     "lethain.com (Will Larson) sobre migrações e débito",
+     "The Pragmatic Engineer (Gergely Orosz)"
+    ],
+    "sites": [
+     "https://insights.sei.cmu.edu",
+     "https://www.sqale.org"
+    ]
+   },
+   "termos_busca": [
+    "managing technical debt",
+    "technical debt register backlog",
+    "technical debt prioritization hotspots",
+    "measuring technical debt",
+    "communicating technical debt to business stakeholders",
+    "rewrite vs refactor decision",
+    "gestão de débito técnico",
+    "priorização de dívida técnica",
+    "como medir dívida técnica"
+   ]
+  },
+  {
+   "ordem": 13,
+   "slug": "avaliacao-e-selecao-de-tecnologia",
+   "titulo": "Avaliação e seleção de tecnologia",
+   "escopo": "Processo para escolher linguagem, plataforma, banco, framework ou serviço sem partir de preferência pessoal: levantamento de requisitos e restrições que a escolha precisa atender, critérios ponderados e matriz de decisão, provas de conceito e experimentos com critérios de saída definidos, custo total ao longo da vida (operação, aprendizado, contratação, migração). Maturidade e ciclo de adoção, orçamento de inovação e preferência por tecnologia consolidada. Portfólio de tecnologia da organização: classificação por estágio de adoção, caminhos padronizados, limite de diversidade, critério para exceções. Registro da escolha e gatilhos de reavaliação.",
+   "perguntas_chave": [
+    "Como estruturar uma comparação de tecnologias que resista a preferências pessoais?",
+    "Que critérios costumam ser esquecidos (operação, contratação, saída)?",
+    "Como desenhar uma prova de conceito que realmente reduz incerteza?",
+    "Quanto de tecnologia nova uma equipe consegue absorver ao mesmo tempo?",
+    "Como governar a diversidade de tecnologias numa organização?",
+    "Que sinais indicam que uma escolha deve ser reavaliada?"
+   ],
+   "nao_cobre": [
+    "Critérios específicos para bibliotecas e pacotes (tópico de escolha de dependências)",
+    "Decisão de construir, comprar ou adotar (tópico próprio)",
+    "Critérios de escolha específicos de cada área, já tratados nos assuntos donos (modelo de dados, estilo arquitetural, mensageria, modelo de computação)",
+    "Análise de trade-offs como técnica (planejamento-e-requisitos)",
+    "Modelagem de custo de infraestrutura (custo-e-eficiencia)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Fundamentals of Software Architecture (Richards, Ford)",
+     "The Software Architect Elevator (Gregor Hohpe)",
+     "Software Engineering at Google (Winters, Manshreck, Wright)",
+     "Crossing the Chasm (Geoffrey Moore)",
+     "An Elegant Puzzle (Will Larson)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Choose Boring Technology (Dan McKinley)",
+     "Radical Simplicity / You Are Not Google (Ozan Onay, Bradfield)",
+     "lethain.com (Will Larson) sobre adoção de tecnologia",
+     "charity.wtf sobre escolha de tecnologia e orçamento de inovação"
+    ],
+    "sites": [
+     "https://www.thoughtworks.com/radar",
+     "https://boringtechnology.club",
+     "https://landscape.cncf.io"
+    ]
+   },
+   "termos_busca": [
+    "choose boring technology",
+    "technology selection decision matrix",
+    "technology radar build your own",
+    "proof of concept evaluation criteria",
+    "innovation tokens",
+    "technology evaluation framework",
+    "golden path paved road",
+    "seleção de tecnologia critérios",
+    "matriz de decisão de tecnologia",
+    "prova de conceito critérios"
+   ]
+  },
+  {
+   "ordem": 14,
+   "slug": "criterios-de-escolha-de-dependencias",
+   "titulo": "Critérios de escolha de dependências",
+   "escopo": "Avaliar uma biblioteca, framework ou pacote de terceiros antes de adotá-lo. Dependência como custo permanente: superfície de ataque, peso, dependências transitivas, risco de abandono. Sinais de saúde do projeto: atividade e cadência de versões, número de mantenedores e concentração em uma pessoa, governança e financiamento, tempo de resposta a falhas e a vulnerabilidades, qualidade de testes e documentação. Estabilidade de interface e política de compatibilidade e de versões. Adequação: escopo necessário versus oferecido, facilidade de remoção, encapsulamento atrás de interface própria. Alternativas a depender: escrever o pouco necessário, copiar o código para o repositório, usar o que a plataforma já oferece. Compatibilidade de licença como critério eliminatório.",
+   "perguntas_chave": [
+    "Que perguntas responder antes de adicionar uma dependência?",
+    "Quais sinais indicam projeto saudável e quais indicam risco de abandono?",
+    "Como avaliar o custo das dependências transitivas?",
+    "Quando escrever o próprio código é melhor que depender, e vice-versa?",
+    "Como reduzir o custo de saída de uma dependência desde a adoção?",
+    "Que critérios mudam para dependência de execução, de desenvolvimento e de plataforma?",
+    "Como formalizar uma política de admissão de dependências?"
+   ],
+   "nao_cobre": [
+    "Segurança da cadeia de suprimentos: integridade, assinatura, proveniência, inventário de componentes (seguranca-por-design)",
+    "Gestão de vulnerabilidades (seguranca-por-design)",
+    "Análise detalhada de licenças (tópico de licenças)",
+    "Atualização contínua e fim de vida (tópico de ciclo de vida de dependências)",
+    "Injeção de dependência e modularização (design-de-codigo)",
+    "Dependências de serviços externos em execução e APIs de terceiros (integracao-e-legado, resiliencia)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Software Engineering at Google (capítulo sobre gestão de dependências)",
+     "Working in Public: The Making and Maintenance of Open Source Software (Nadia Eghbal)",
+     "Producing Open Source Software (Karl Fogel)"
+    ],
+    "artigos": [
+     "Surviving Software Dependencies (Russ Cox, ACM Queue / CACM 2019)",
+     "Roads and Bridges: The Unseen Labor Behind Our Digital Infrastructure (Nadia Eghbal, Ford Foundation)",
+     "Small World with High Risks: A Study of Security Threats in the npm Ecosystem (Zimmermann et al., USENIX Security 2019)"
+    ],
+    "blogs": [
+     "research.swtch.com (Russ Cox): Our Software Dependency Problem",
+     "Go Proverbs: a little copying is better than a little dependency",
+     "Blog do Open Source Security Foundation"
+    ],
+    "sites": [
+     "https://securityscorecards.dev",
+     "https://best.openssf.org",
+     "https://semver.org",
+     "https://deps.dev",
+     "https://www.hyrumslaw.com"
+    ]
+   },
+   "termos_busca": [
+    "evaluating open source dependencies checklist",
+    "software dependency selection criteria",
+    "bus factor open source maintainers",
+    "transitive dependencies risk",
+    "dependency health metrics",
+    "vendoring vs dependency",
+    "critérios para escolher bibliotecas",
+    "avaliação de dependências de software",
+    "dependências transitivas risco"
+   ]
+  },
+  {
+   "ordem": 15,
+   "slug": "ciclo-de-vida-e-atualizacao-de-dependencias",
+   "titulo": "Ciclo de vida e atualização de dependências",
+   "escopo": "Manter dependências, linguagens e plataformas ao longo dos anos. Declaração de intervalos versus fixação de versões, arquivo de trava e reprodutibilidade, resolução de conflitos e dependência em diamante. Política de atualização: contínua e pequena versus em grandes saltos, automação de propostas de atualização, agrupamento, testes como rede de segurança. Leitura de versionamento semântico na prática e mudanças incompatíveis não declaradas. Medidas de defasagem. Acompanhamento de fim de suporte de linguagens, frameworks e plataformas; versões de suporte estendido. Dependência abandonada: bifurcar, substituir, internalizar. Inventário e dono de cada dependência em organizações com muitos repositórios.",
+   "perguntas_chave": [
+    "Fixar versões ou aceitar intervalos: o que muda em bibliotecas e em aplicações?",
+    "Qual cadência de atualização minimiza risco e esforço?",
+    "Como automatizar atualizações sem inundar o time de mudanças?",
+    "Como medir a defasagem das dependências?",
+    "Como planejar a saída de versões que chegam ao fim do suporte?",
+    "O que fazer quando uma dependência crítica é abandonada?",
+    "Como lidar com conflitos de versão entre dependências transitivas?"
+   ],
+   "nao_cobre": [
+    "Critérios de adoção inicial (tópico de escolha de dependências)",
+    "Correção de vulnerabilidades e resposta de segurança (seguranca-por-design)",
+    "Integridade e proveniência de artefatos (seguranca-por-design)",
+    "Versionamento e gestão dos próprios artefatos (entrega-continua)",
+    "Compatibilidade e deprecação das próprias APIs (apis-e-contratos)",
+    "Descomissionamento de sistemas (entrega-continua)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Software Engineering at Google (capítulos sobre gestão de dependências e mudanças em larga escala)",
+     "Kill It with Fire (Marianne Bellotti)"
+    ],
+    "artigos": [
+     "Surviving Software Dependencies (Russ Cox, CACM 2019)",
+     "Measuring Dependency Freshness in Software Systems (Cox, Bouwers, van Eekelen, Visser, ICSE 2015)",
+     "Why and How Java Developers Break APIs (Brito et al., SANER 2018)"
+    ],
+    "blogs": [
+     "research.swtch.com (Russ Cox): série sobre versionamento e seleção mínima de versões",
+     "Palestra Spec-ulation (Rich Hickey)",
+     "martinfowler.com"
+    ],
+    "sites": [
+     "https://semver.org",
+     "https://libyear.com",
+     "https://endoflife.date",
+     "https://docs.renovatebot.com",
+     "https://www.hyrumslaw.com"
+    ]
+   },
+   "termos_busca": [
+    "dependency update strategy",
+    "lockfile version pinning vs ranges",
+    "libyear dependency freshness",
+    "automated dependency updates",
+    "end of life software versions policy",
+    "diamond dependency problem",
+    "abandoned dependency fork or replace",
+    "atualização de dependências estratégia",
+    "fim de vida de versões de software",
+    "dependências desatualizadas"
+   ]
+  },
+  {
+   "ordem": 16,
+   "slug": "licencas-de-codigo-aberto",
+   "titulo": "Licenças de código aberto",
+   "escopo": "O que um arquiteto precisa saber para usar e publicar código aberto sem criar risco jurídico. Base: direito autoral, licença como permissão condicionada, definição de código aberto e de software livre. Famílias: permissivas, copyleft fraco, copyleft forte, copyleft de rede, domínio público e equivalentes, licenças de fonte disponível que não são código aberto. Obrigações típicas: atribuição, preservação de avisos, disponibilização do código-fonte, concessão e retaliação de patentes. Gatilhos de obrigação: distribuição, ligação estática ou dinâmica, obra derivada, oferta como serviço em rede. Compatibilidade entre licenças e combinação de componentes. Licenciamento duplo, mudança de licença por fornecedores, acordos de contribuição. Conformidade na prática: política de licenças permitidas, inventário, identificadores padronizados, verificação automática, arquivo de avisos. Escolha de licença ao publicar e licenças para conteúdo que não é código (documentação, dados, modelos).",
+   "perguntas_chave": [
+    "Quais são as famílias de licenças e que obrigações cada uma impõe?",
+    "Que formas de uso disparam obrigações de copyleft?",
+    "Como a oferta de software como serviço altera as obrigações?",
+    "Como verificar a compatibilidade entre licenças de componentes combinados?",
+    "Como tratar cláusulas de patente?",
+    "O que diferencia código aberto de fonte disponível e por que isso importa na escolha de dependências?",
+    "Como montar uma política e um processo automatizado de conformidade de licenças?",
+    "Que licença escolher ao publicar um projeto e o que considerar em acordos de contribuição?",
+    "Como reagir quando uma dependência muda de licença?"
+   ],
+   "nao_cobre": [
+    "Integridade, proveniência e segurança da cadeia de suprimentos (seguranca-por-design)",
+    "Frameworks de conformidade regulatória e privacidade (seguranca-por-design, ciclo-de-vida-dos-dados)",
+    "Saúde e qualidade técnica da dependência (tópico de escolha de dependências)",
+    "Contratos comerciais com fornecedores (tópico de dependência de fornecedor)",
+    "Aconselhamento jurídico específico de jurisdição: o tópico dá o modelo mental e indica quando acionar o jurídico"
+   ],
+   "cobre_obrigatorios": [
+    "licenças de código aberto"
+   ],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Open Source Licensing: Software Freedom and Intellectual Property Law (Lawrence Rosen)",
+     "Understanding Open Source and Free Software Licensing (Andrew M. St. Laurent)",
+     "Open (Source) for Business: A Practical Guide to Open Source Software Licensing (Heather Meeker)",
+     "Producing Open Source Software (Karl Fogel)",
+     "Open Source Compliance in the Enterprise (Ibrahim Haddad, Linux Foundation)"
+    ],
+    "artigos": [
+     "ISO/IEC 5230 (OpenChain): requisitos de programa de conformidade de licenças",
+     "Lei brasileira de software (Lei 9.609/1998) e de direitos autorais (Lei 9.610/1998)"
+    ],
+    "blogs": [
+     "Blog da Open Source Initiative",
+     "Blog de Heather Meeker",
+     "writing.kemitchell.com (Kyle E. Mitchell)",
+     "Blog do GitHub sobre licenciamento de código aberto"
+    ],
+    "sites": [
+     "https://opensource.org/licenses",
+     "https://opensource.org/osd",
+     "https://spdx.org/licenses/",
+     "https://choosealicense.com",
+     "https://www.gnu.org/licenses/license-list.html",
+     "https://www.gnu.org/licenses/gpl-faq.html",
+     "https://reuse.software",
+     "https://www.openchainproject.org",
+     "https://todogroup.org/guides/",
+     "https://developercertificate.org",
+     "https://creativecommons.org/licenses/",
+     "https://www.apache.org/legal/resolved.html"
+    ]
+   },
+   "termos_busca": [
+    "open source license types permissive copyleft",
+    "license compatibility matrix",
+    "GPL linking static dynamic derivative work",
+    "AGPL network copyleft SaaS",
+    "source available vs open source license",
+    "open source patent grant clause",
+    "open source license compliance program SPDX",
+    "contributor license agreement vs DCO",
+    "licenças de código aberto tipos",
+    "compatibilidade de licenças de software",
+    "copyleft obrigações",
+    "conformidade de licenças open source"
+   ]
+  },
+  {
+   "ordem": 17,
+   "slug": "construir-comprar-ou-adotar",
+   "titulo": "Construir × comprar × adotar",
+   "escopo": "Decidir entre desenvolver internamente, contratar produto ou serviço pronto, adotar código aberto ou combinar opções. Critério estratégico: a capacidade é diferencial do negócio, suporte ou genérica; estágio de evolução do componente (de novidade a utilidade). Custo total de propriedade nas alternativas: construção, manutenção e operação contínuas, custo de oportunidade do time, licenças e uso, integração, personalização, treinamento, migração e saída. Aderência de requisitos e o custo de adaptar o processo ao produto versus personalizar o produto. Riscos: síndrome do não inventado aqui e seu oposto, subestimar a manutenção, personalização excessiva de produto comprado. Opções intermediárias: comprar e estender, envolver com camada própria, começar comprando e internalizar depois. Critérios de revisão da decisão quando escala, custo ou estratégia mudam.",
+   "perguntas_chave": [
+    "Como saber se uma capacidade é diferencial a ponto de justificar construir?",
+    "Que custos entram no custo total de cada alternativa e quais são sistematicamente subestimados?",
+    "Código aberto operado internamente conta como construir ou comprar?",
+    "Quando personalizar um produto comprado deixa de compensar?",
+    "Como estruturar a comparação e documentar a decisão?",
+    "Que gatilhos indicam que é hora de trocar de comprar para construir, ou o inverso?",
+    "Como evitar a síndrome do não inventado aqui sem terceirizar o que é central?"
+   ],
+   "nao_cobre": [
+    "Avaliação de fornecedor, lock-in e estratégia de saída em profundidade (tópico seguinte)",
+    "Subdomínios e destilação do domínio como técnica (planejamento-e-requisitos)",
+    "Modelagem de custo de infraestrutura e eficiência (custo-e-eficiencia)",
+    "Integração técnica com o produto adquirido (integracao-e-legado)",
+    "Critérios de escolha de bibliotecas (tópico de escolha de dependências)",
+    "Estimativa de esforço (planejamento-e-requisitos)"
+   ],
+   "cobre_obrigatorios": [
+    "construir × comprar"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Learning Domain-Driven Design (Vlad Khononov)",
+     "Domain-Driven Design (Eric Evans)",
+     "The Software Architect Elevator (Gregor Hohpe)",
+     "The Mythical Man-Month, incluindo o ensaio No Silver Bullet (Fred Brooks)",
+     "Wardley Maps (Simon Wardley)",
+     "An Elegant Puzzle (Will Larson)"
+    ],
+    "artigos": [
+     "No Silver Bullet: Essence and Accidents of Software Engineering (Fred Brooks, 1986)"
+    ],
+    "blogs": [
+     "In Defense of Not-Invented-Here Syndrome (Joel Spolsky)",
+     "martinfowler.com: UtilityVsStrategicDichotomy",
+     "lethain.com (Will Larson): Build versus buy",
+     "blog.gardeviance.org (Simon Wardley)",
+     "Choose Boring Technology (Dan McKinley)"
+    ],
+    "sites": [
+     "https://learnwardleymapping.com",
+     "https://www.thoughtworks.com/radar"
+    ]
+   },
+   "termos_busca": [
+    "build vs buy software decision framework",
+    "build buy or adopt open source",
+    "total cost of ownership software",
+    "not invented here syndrome",
+    "core vs generic subdomain build or buy",
+    "Wardley mapping build buy outsource",
+    "utility vs strategic software",
+    "construir ou comprar software",
+    "custo total de propriedade de software",
+    "decisão make or buy em TI"
+   ]
+  },
+  {
+   "ordem": 18,
+   "slug": "dependencia-de-fornecedor-e-estrategia-de-saida",
+   "titulo": "Dependência de fornecedor e estratégia de saída",
+   "escopo": "Avaliar e conviver com fornecedores de produto, plataforma e serviço. Tipos de aprisionamento: produto, versão, dados, interface, arquitetura, competência da equipe, contrato. Aprisionamento como custo de troca a ser ponderado contra o benefício, e não como mal absoluto; o custo de abstrações de portabilidade prematuras. Avaliação do fornecedor: viabilidade e continuidade, roteiro, modelo de preço e sua evolução com escala, níveis de serviço contratados, suporte, portabilidade e exportação de dados, postura de segurança e conformidade declarada. Estratégia de saída: plano documentado, formato aberto de dados, isolamento atrás de interface própria onde o risco justifica, estimativa do custo de migração, gatilhos de saída. Risco de concentração e de descontinuação ou mudança unilateral de termos.",
+   "perguntas_chave": [
+    "Que tipos de lock-in existem e como estimar o custo de troca de cada um?",
+    "Quando aceitar o aprisionamento é a decisão correta?",
+    "Quando uma camada de abstração para portabilidade compensa?",
+    "Que critérios não técnicos avaliar em um fornecedor?",
+    "O que um plano de saída precisa conter e quando deve ser escrito?",
+    "Como se proteger de descontinuação, aumento de preço e mudança de termos?",
+    "Como ler níveis de serviço contratados à luz dos objetivos do próprio sistema?"
+   ],
+   "nao_cobre": [
+    "Camada anticorrupção e padrões de integração com terceiros (integracao-e-legado)",
+    "Indisponibilidade de APIs de terceiros em execução, timeouts e fallback (resiliencia, integracao-e-legado)",
+    "Arquitetura multi-região (resiliencia-e-tolerancia-a-falhas)",
+    "Definição de SLO próprios (observabilidade-e-operacao)",
+    "Otimização de custo de nuvem (custo-e-eficiencia)",
+    "Devolução de dados e encerramento de conta do ponto de vista de quem fornece (ciclo-de-vida-dos-dados)",
+    "Frameworks de conformidade (seguranca-por-design)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Cloud Strategy: A Decision-Based Approach to Successful Cloud Migration (Gregor Hohpe)",
+     "The Software Architect Elevator (Gregor Hohpe)",
+     "Information Rules (Carl Shapiro, Hal Varian)",
+     "Wardley Maps (Simon Wardley)"
+    ],
+    "artigos": [
+     "Don't get locked up into avoiding lock-in (Gregor Hohpe, martinfowler.com)"
+    ],
+    "blogs": [
+     "architectelevator.com (Gregor Hohpe)",
+     "martinfowler.com",
+     "Last Week in AWS (Corey Quinn) sobre lock-in e multicloud",
+     "blog.gardeviance.org (Simon Wardley)"
+    ],
+    "sites": [
+     "https://killedbygoogle.com",
+     "https://www.thoughtworks.com/radar"
+    ]
+   },
+   "termos_busca": [
+    "vendor lock-in types switching cost",
+    "avoiding lock-in cost of abstraction",
+    "exit strategy cloud vendor",
+    "vendor evaluation criteria software procurement",
+    "third-party vendor risk SLA review",
+    "multicloud portability trade-offs",
+    "dependência de fornecedor lock-in",
+    "estratégia de saída de fornecedor",
+    "avaliação de fornecedores de software"
+   ]
+  },
+  {
+   "ordem": 19,
+   "slug": "antipadroes-e-criterios-de-escolha-em-decisoes-e-documentacao",
+   "titulo": "Antipadrões e critérios de escolha em decisões e documentação",
+   "escopo": "Síntese transversal do assunto. Antipadrões de decisão: arquitetura guiada por moda ou currículo, decisão sem alternativas, paralisia por análise, arquiteto em torre de marfim, decisão irreversível tomada cedo demais, reabertura infinita. Antipadrões de documentação: documento escrito uma vez e abandonado, diagramas ambíguos, excesso de detalhe, conhecimento só na cabeça de pessoas. Antipadrões de dependência e fornecedor: adoção sem critério, medo exagerado de lock-in, ignorar licenças até a auditoria. Antipadrões de débito: tudo vira débito, débito invisível, grande reescrita. Guia de calibragem por contexto (tamanho do time, estágio do produto, criticidade, regulação): quanto de processo, registro, diagrama e verificação automática adotar; lista de verificação consolidada para revisão de uma decisão.",
+   "perguntas_chave": [
+    "Quais os erros recorrentes ao decidir, documentar e gerir dependências, e como reconhecê-los cedo?",
+    "Qual o conjunto mínimo de práticas deste assunto para time pequeno, e o que acrescentar conforme o sistema cresce?",
+    "Como escolher entre RFC, ADR, documento de arquitetura e diagrama para cada necessidade?",
+    "Que perguntas uma revisão de decisão técnica deve sempre fazer?",
+    "Como perceber que o processo de decisão ficou pesado demais ou leve demais?"
+   ],
+   "nao_cobre": [
+    "Detalhamento de cada prática, tratado nos tópicos anteriores",
+    "Antipadrões de estilos arquiteturais (arquitetura-e-estilos)",
+    "Antipadrões de código (design-de-codigo)",
+    "Antipadrões organizacionais e de times (sociotecnico)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "AntiPatterns: Refactoring Software, Architectures, and Projects in Crisis (Brown, Malveau, McCormick, Mowbray)",
+     "Fundamentals of Software Architecture (Richards, Ford)",
+     "The Software Architect Elevator (Gregor Hohpe)",
+     "Software Architecture for Developers (Simon Brown)",
+     "Managing Technical Debt (Kruchten, Nord, Ozkaya)"
+    ],
+    "artigos": [
+     "Big Ball of Mud (Foote, Yoder)",
+     "Who Needs an Architect? (Martin Fowler)"
+    ],
+    "blogs": [
+     "martinfowler.com",
+     "architectelevator.com (Gregor Hohpe)",
+     "Choose Boring Technology (Dan McKinley)",
+     "Things You Should Never Do, Part I (Joel Spolsky)"
+    ],
+    "sites": [
+     "https://adr.github.io",
+     "https://c4model.com",
+     "https://www.thoughtworks.com/radar",
+     "https://sourcemaking.com/antipatterns"
+    ]
+   },
+   "termos_busca": [
+    "software architecture antipatterns",
+    "resume driven development",
+    "analysis paralysis architecture",
+    "ivory tower architect",
+    "architecture documentation antipatterns",
+    "right-sizing architecture process small team",
+    "antipadrões de arquitetura de software",
+    "antipadrões de documentação",
+    "quanto documentar arquitetura"
+   ]
+  }
+ ]
+}

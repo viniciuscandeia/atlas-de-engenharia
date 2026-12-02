@@ -45,7 +45,7 @@ Legenda de status: ✅ pronto · ⏳ pendente
 | 15 | [concorrencia-e-estado](assuntos/concorrencia-e-estado/INDICE.md) | houver acesso concorrente ou ciclo de vida de entidades | ✅ |
 | 16 | [erros-e-validacao](assuntos/erros-e-validacao/INDICE.md) | for tratar erros e validar entradas | ✅ |
 | 17 | [ciclo-de-vida-dos-dados](assuntos/ciclo-de-vida-dos-dados/INDICE.md) | houver retenção, auditoria, backup ou dados pessoais | ✅ |
-| 18 | decisoes-e-documentacao | tomar decisão arquitetural ou gerir débito técnico | ⏳ |
+| 18 | [decisoes-e-documentacao](assuntos/decisoes-e-documentacao/INDICE.md) | tomar decisão arquitetural ou gerir débito técnico | ✅ |
 | 19 | arquitetura-de-clientes | construir front-end web ou mobile | ⏳ |
 | 20 | custo-e-eficiencia | custo for restrição ou critério | ⏳ |
 | 21 | sociotecnico | definir times, ownership, experiência do desenvolvedor | ⏳ |

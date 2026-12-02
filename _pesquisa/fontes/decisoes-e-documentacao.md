@@ -1,0 +1,506 @@
+---
+assunto: decisoes-e-documentacao
+tipo: registro bruto de fontes
+---
+
+# Fontes abertas: decisoes-e-documentacao
+
+Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (162 URLs), agrupadas por tipo. "Tópicos" lista os números dos tópicos que usaram a fonte. Livros foram em geral abertos só por página da editora, sumário, trecho, resenha ou material do autor; textos de livros citados por conhecimento consolidado estão marcados como não abertos nos próprios tópicos. Quando uma URL aparece com tipos diferentes entre tópicos, vale o tipo do primeiro tópico que a usou.
+
+## Livros (23)
+
+- https://www.thoughtworks.com/en-au/insights/books/fundamentals-of-software-architecture
+  - Tópicos: 01
+  - Embasa: o porquê mais importante que o como; arquitetura como trade-offs
+- https://abseil.io/resources/swe-book/html/ch09.html
+  - Tópicos: 02
+  - Embasa: design exige revisão própria antes do código; consenso não é exigido; donos de diretório como porteiros
+- https://www.google.com/books/feeds/volumes?q=%22Documenting+Software+Architectures%22+Clements+rationale+decision
+  - Tópicos: 03
+  - Embasa: apenas listagem de metadados e snippets de Documenting Software Architectures; sem texto do livro
+- https://www.viewpoints-and-perspectives.info/home/viewpoints/
+  - Tópicos: 04
+  - Embasa: seis pontos de vista de Rozanski e Woods (site oficial do livro)
+- https://www.informit.com/articles/article.aspx?p=1641654&seqNum=5
+  - Tópicos: 04
+  - Embasa: sete regras de documentação sólida (prólogo de Views and Beyond)
+- https://leanpub.com/software-architecture-for-developers
+  - Tópicos: 04
+  - Embasa: sumário do livro de Simon Brown (só página do livro)
+- https://leanpub.com/visualising-software-architecture
+  - Tópicos: 05
+  - Embasa: existência e autoria do livro (sem conteúdo)
+- https://www.google.com/books/feeds/volumes?q=isbn:0321193687
+  - Tópicos: 06
+  - Embasa: UML Distilled: só metadados abertos; conteúdo citado por conhecimento consolidado
+- https://abseil.io/resources/swe-book/html/ch10.html
+  - Tópicos: 07
+  - Embasa: Software Engineering at Google, cap. 10: docs como código, donos, canônico, tipos, revisões, frescor, descarte
+- https://www.infoq.com/articles/book-review-living-documentation/
+  - Tópicos: 07
+  - Embasa: Living Documentation (entrevista com o autor): quatro princípios, documentação gerada, anotações, glossário vivo
+- https://www.thoughtworks.com/en-sg/insights/books/building-evolutionary-architectures
+  - Tópicos: 08
+  - Embasa: definição de arquitetura evolutiva (mudança guiada e incremental em múltiplas dimensões) e proteção das características importantes
+- https://lethain.com/building-evolutionary-architectures/
+  - Tópicos: 09
+  - Embasa: resenha do livro BEA: taxonomia, arquiteto como guia, revisão periódica
+- https://yoan-thirion.gitbook.io/knowledge-base/xtrem-reading/resources/book-notes/building-evolutionary-architectures
+  - Tópicos: 09
+  - Embasa: notas do livro: origem do termo, fitness function de sistema
+- https://www.infoq.com/articles/book-review-managing-technical-debt
+  - Tópicos: 11
+  - Embasa: entrevista com os autores de Managing Technical Debt: definição, débito arquitetural, potencial x real, medição
+- https://www.informit.com/articles/article.aspx?p=3128836&seqNum=4
+  - Tópicos: 12
+  - Embasa: registro no backlog, consequências em linguagem de negócio, quatro tipos de item, reserva por release
+- https://www.sei.cmu.edu/library/managing-technical-debt-reducing-friction-in-software-development
+  - Tópicos: 12, 19
+  - Embasa: escopo e descrição do livro Managing Technical Debt; Managing Technical Debt: tornar débito visível, estratégias eliminar/reduzir/mitigar
+- https://abseil.io/resources/swe-book/html/ch01.html
+  - Tópicos: 13
+  - Embasa: custos (pessoal, oportunidade), decisão por evidência medida, revisão de decisões, escala de migrações
+- https://en.wikipedia.org/wiki/Crossing_the_Chasm
+  - Tópicos: 13
+  - Embasa: ciclo de adoção, lacuna entre adotantes iniciais e maioria inicial, pragmáticos e produto completo (resumo aberto do livro Crossing the Chasm)
+- https://abseil.io/resources/swe-book/html/ch21.html
+  - Tópicos: 14, 15
+  - Embasa: Software Engineering at Google, cap. 21: custo contínuo, critérios para importar, diamante, limites do versionamento semântico, Hyrum; diamante, limites do semver, fixação versus intervalos, seleção de versão mínima, estratégias de manutenção
+- https://www.rosenlaw.com/pdf-files/Rosen_Ch04.pdf
+  - Tópicos: 16
+  - Embasa: licença como permissão, licenças implícitas
+- https://www.rosenlaw.com/pdf-files/Rosen_Ch06.pdf
+  - Tópicos: 16
+  - Embasa: copyleft/reciprocidade, ligação, obra derivada, LGPL
+- https://www.rosenlaw.com/oslbook.htm
+  - Tópicos: 16
+  - Embasa: índice do livro gratuito
+- https://architectelevator.com/assets/doc/cloudstrategy-toc-and-intro.pdf
+  - Tópicos: 18
+  - Embasa: sumário oficial do Cloud Strategy (caps. 18 e 21); texto dos capítulos não aberto
+
+## Artigos (35)
+
+- https://arxiv.org/abs/2502.04011
+  - Tópicos: 01
+  - Embasa: ancoragem e otimismo; oficina de redução de viés
+- https://martinfowler.com/articles/scaling-architecture-conversationally.html
+  - Tópicos: 02
+  - Embasa: processo de aconselhamento, papéis, fórum consultivo, princípios, modos de falha
+- https://ozimmer.ch/practices/2023/04/03/ADRCreation.html
+  - Tópicos: 03
+  - Embasa: antipadrões e boas práticas de criação de ADRs
+- https://ozimmer.ch/practices/2020/04/27/ArchitectureDecisionMaking.html
+  - Tópicos: 03
+  - Embasa: formato Y, quando registrar, justificativas fortes e fracas
+- https://ozimmer.ch/practices/2021/04/23/AnyDecisionRecords.html
+  - Tópicos: 03
+  - Embasa: escopo além de arquitetura, triagem e significância
+- https://www.cs.ubc.ca/~gregor/teaching/papers/4+1view-architecture.pdf
+  - Tópicos: 04
+  - Embasa: modelo 4+1 (PDF aberto mas texto não extraído; descrição por conhecimento consolidado)
+- https://www.infoq.com/articles/C4-architecture-model/
+  - Tópicos: 05
+  - Embasa: níveis e notação
+- https://dev.to/simonbrown/diagrams-as-code-2-0-82k
+  - Tópicos: 06
+  - Embasa: modelo único com visões, limites do texto puro
+- https://martinfowler.com/bliki/CodeAsDocumentation.html
+  - Tópicos: 07
+  - Embasa: código como documentação e seus limites
+- https://en.wikipedia.org/wiki/Lehman%27s_laws_of_software_evolution
+  - Tópicos: 08
+  - Embasa: as oito leis de Lehman da evolução de software
+- https://blog.acolyer.org/2014/10/14/software-aging/
+  - Tópicos: 08
+  - Embasa: Parnas, Software Aging: duas causas do envelhecimento e o remédio de projetar para mudança
+- http://www.laputan.org/mud/
+  - Tópicos: 08, 10, 19
+  - Embasa: Big Ball of Mud: forças e padrões (código descartável, crescimento aos poucos, isolar, reconstruir); forças que produzem degradação estrutural e padrões de contenção e reconstrução; Big Ball of Mud: causas, contenção por fachada, crescimento por partes
+- https://www.thoughtworks.com/insights/articles/fitness-function-driven-development
+  - Tópicos: 09
+  - Embasa: passos de adoção, exemplos por dimensão, armadilhas
+- https://cs.ubc.ca/~murphy/papers/rm/fse95.html
+  - Tópicos: 10
+  - Embasa: modelo de reflexão: modelo de alto nível, mapeamento e comparação com o código
+- https://www.cs.ubc.ca/~murphy/software/rmtool/rms.html
+  - Tópicos: 10
+  - Embasa: convergência, divergência e ausência; iteração e uso parcial
+- https://arxiv.org/pdf/2103.11392
+  - Tópicos: 10
+  - Embasa: termos, causas, sintomas, práticas de detecção e medidas de controle da erosão relatadas por desenvolvedores
+- https://research-portal.st-andrews.ac.uk/en/publications/controlling-software-architecture-erosion-a-survey/
+  - Tópicos: 10
+  - Embasa: estratégias de minimizar, prevenir e reparar erosão; nenhuma estratégia isolada basta
+- https://papers.nips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf
+  - Tópicos: 11
+  - Embasa: débitos específicos de ML (texto completo lido via pdftotext do PDF baixado)
+- https://www.sei.cmu.edu/blog/managing-the-consequences-of-technical-debt-5-stories-from-the-field
+  - Tópicos: 11
+  - Embasa: definição, passivo contingente, dívida boa e ruim, débito de design com código limpo
+- https://www.infoq.com/articles/business-impact-code-quality
+  - Tópicos: 12
+  - Embasa: achados do estudo Code Red: defeitos, tempo, previsibilidade, recomendações
+- https://arxiv.org/html/2601.11430v2
+  - Tópicos: 12
+  - Embasa: campos do registro, retorno em meses, priorização, estratégias de alocação, prevenção, comunicação
+- https://www.linkedin.com/blog/engineering/accessibility/language-adoption
+  - Tópicos: 13
+  - Embasa: critérios de avaliação de linguagem em escala e custos de contratação, ferramentas e estabilidade
+- https://engineering.zalando.com/posts/2020/07/technology-choices-at-zalando-tech-radar-update.html
+  - Tópicos: 13
+  - Embasa: estágios do portfólio, patrocinador responsável por desinvestir, critérios de promoção, decisão por princípios
+- https://research.swtch.com/deps
+  - Tópicos: 14, 15
+  - Embasa: inspeção, testes próprios, abstração, isolamento, copiar ou reimplementar, custo das transitivas; atualizar versus congelar, rotina de atualização, encapsulamento, remoção
+- https://www.fordfoundation.org/learning/library/research-reports/roads-and-bridges-the-unseen-labor-behind-our-digital-infrastructure/
+  - Tópicos: 14
+  - Embasa: manutenção voluntária, financiamento e concentração de mantenedores
+- https://www.usenix.org/system/files/sec19-zimmermann.pdf
+  - Tópicos: 14
+  - Embasa: alcance de poucos mantenedores e pacotes no grafo, transitivas, micropacotes (lido por extração local de trechos do PDF)
+- https://ericbouwers.github.io/papers/icse15.pdf
+  - Tópicos: 15
+  - Embasa: métricas de defasagem e associação com vulnerabilidades
+- https://arxiv.org/pdf/1801.05198
+  - Tópicos: 15
+  - Embasa: motivos e prática de quebras de compatibilidade, falta de depreciação
+- https://www.planalto.gov.br/ccivil_03/leis/l9609.htm
+  - Tópicos: 16
+  - Embasa: Lei do Software
+- https://opensource.org/?p=19727
+  - Tópicos: 16
+  - Embasa: SSPL não é código aberto
+- https://opensource.org/blog/patents-and-open-source-understanding-the-risks-and-available-solutions
+  - Tópicos: 16
+  - Embasa: patentes e licenças
+- https://developercertificate.org
+  - Tópicos: 16
+  - Embasa: DCO
+- https://worrydream.com/refs/Brooks-NoSilverBullet.pdf
+  - Tópicos: 17
+  - Embasa: seção Buy versus build: mercado de massa, adaptar procedimentos ao pacote
+- https://martinfowler.com/articles/oss-lockin.html
+  - Tópicos: 18
+  - Embasa: tipos de lock-in, modelos 2x2, custo x probabilidade, opção, custo de evitar lock-in, cautela com multicloud
+- https://www.infoq.com/articles/avoiding-lockin-switching-costs
+  - Tópicos: 18
+  - Embasa: camadas e tipos de lock-in, quando aceitar ou pagar a troca, contratos longos, APIs
+
+## Blogs (42)
+
+- https://martinfowler.com/articles/designDead.html
+  - Tópicos: 01, 08
+  - Embasa: arquitetura difícil de mudar; reversibilidade; design planejado versus evolutivo, práticas habilitadoras, reversibilidade e papel da arquitetura inicial
+- https://martinfowler.com/architecture/
+  - Tópicos: 01, 04, 19
+  - Embasa: arquitetura como decisões que se quer acertar cedo; arquitetura como entendimento compartilhado e o que importa; arquitetura como o importante; arquiteto que programa
+- https://fortune.com/2017/05/11/jeff-bezos-shareholder-letter/
+  - Tópicos: 01
+  - Embasa: portas de mão única e dupla; 70% da informação
+- https://blog.codinghorror.com/the-last-responsible-moment/
+  - Tópicos: 01
+  - Embasa: definição do último momento responsável
+- https://wirfs-brock.com/rebecca/blog/2011/01/18/agile-architecture-myths-2-architecture-decisions-should-be-made-at-the-last-responsible-moment/
+  - Tópicos: 01
+  - Embasa: crítica e momento mais responsável
+- https://architectelevator.com/architecture/architecture-options/
+  - Tópicos: 01, 08
+  - Embasa: opções e custo de mudança como preço de exercício; arquitetura como venda de opções e adiamento de decisões
+- https://www.industrialempathy.com/posts/design-docs-at-google/
+  - Tópicos: 02
+  - Embasa: quando escrever, seções, tamanho, ciclo de vida do documento de design
+- https://blog.pragmaticengineer.com/rfcs-and-design-docs/
+  - Tópicos: 02
+  - Embasa: núcleo comum de modelos, ADR curto versus documento longo, cuidados ao copiar processos
+- https://rfd.shared.oxide.computer/rfd/0001
+  - Tópicos: 02
+  - Embasa: estados da proposta, janela de comentários, rigor proporcional
+- https://architectelevator.com/
+  - Tópicos: 02, 19
+  - Embasa: arquitetos decidindo menos, custo de indecisão; arquiteto entre estratégia e implementação; menos decisões com mais impacto
+- https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions
+  - Tópicos: 03
+  - Embasa: estrutura de cinco partes, status, imutabilidade, numeração, tamanho e tom
+- https://www.martinfowler.com/bliki/ArchitectureDecisionRecord.html
+  - Tópicos: 03
+  - Embasa: imutabilidade pós-aceite, armazenamento, pirâmide invertida, limites para ecossistema
+- https://www.techtarget.com/it-infrastructure/tip/8-best-practices-for-creating-architecture-decision-records
+  - Tópicos: 03
+  - Embasa: uma decisão por ADR, status, versão e data, revisão
+- https://github.com/joe-reed/adr-tips
+  - Tópicos: 03
+  - Embasa: escrita retroativa, contexto neutro, leitor futuro, honestidade
+- https://martinfowler.com/bliki/UmlAsSketch.html
+  - Tópicos: 06
+  - Embasa: UML como esboço, seletividade
+- https://martinfowler.com/bliki/UmlMode.html
+  - Tópicos: 06
+  - Embasa: três modos de uso da UML
+- https://www.thoughtworks.com/radar/techniques/diagrams-as-code
+  - Tópicos: 06
+  - Embasa: diagrams as code no Radar
+- https://icepanel.io/blog/the-pros-and-cons-of-diagram-as-code-for-software-architecture
+  - Tópicos: 06
+  - Embasa: prós e contras de diagramas como código
+- https://hilton.org.uk/blog/martraire-documentation-principles
+  - Tópicos: 07
+  - Embasa: princípios de Martraire sobre o que documentar; o padrão é não documentar
+- https://matklad.github.io/2021/02/06/ARCHITECTURE.md.html
+  - Tópicos: 07
+  - Embasa: mapa do código: conteúdo, invariantes, brevidade, revisão rara
+- https://martinfowler.com/bliki/SacrificialArchitecture.html
+  - Tópicos: 08
+  - Embasa: quando aceitar arquitetura descartável, regra de 10x e 100x, monólito como arquitetura sacrificial
+- https://martinfowler.com/bliki/DesignStaminaHypothesis.html
+  - Tópicos: 08
+  - Embasa: ponto de cruzamento do design e o caráter de hipótese
+- https://dev.to/apium_hub/architectural-fitness-function-build-measurable-evolutionary-architecture-49h1
+  - Tópicos: 09
+  - Embasa: taxonomia incluindo temporal, dicas de adoção
+- https://arch-test.hexdocs.pm/freezing.html
+  - Tópicos: 09
+  - Embasa: mecanismo de catraca com linha de base
+- https://www.adamtornhill.com/articles/crimescene/codeascrimescene.htm
+  - Tópicos: 10
+  - Embasa: acoplamento por mudança conjunta, pontos quentes e arquitetura a partir do histórico de versionamento
+- https://martinfowler.com/articles/is-quality-worth-cost.html
+  - Tópicos: 10
+  - Embasa: custo composto de atalhos e curto horizonte em que cortar qualidade interna compensa
+- https://martinfowler.com/bliki/TechnicalDebt.html
+  - Tópicos: 11, 12
+  - Embasa: principal, juros, exemplo 4 x 6 dias, juros só na mudança, limites da metáfora; principal, juros, pagar gradualmente, áreas de alta atividade, atalho só compensa por semanas
+- https://martinfowler.com/bliki/TechnicalDebtQuadrant.html
+  - Tópicos: 11, 19
+  - Embasa: quadrante deliberado/inadvertido x prudente/imprudente; quadrante de débito prudente/imprudente, deliberado/inadvertido
+- https://speakerdeck.com/player/f2e690bf34804ae49d136a52623a5a85
+  - Tópicos: 11
+  - Embasa: resumo do vídeo de Cunningham: origem da metáfora, juros como atrito, não autoriza código ruim
+- https://martinfowler.com/bliki/OpportunisticRefactoring.html
+  - Tópicos: 12
+  - Embasa: refatoração oportunista, limites, iniciativas dedicadas raras
+- https://www.joelonsoftware.com/2000/04/06/things-you-should-never-do-part-i/
+  - Tópicos: 12, 19
+  - Embasa: riscos da reescrita total; riscos da grande reescrita
+- https://lethain.com/migrations/
+  - Tópicos: 12
+  - Embasa: migrações como pagamento de débito multiequipe, fases, risco de abandono
+- https://mcfunley.com/choose-boring-technology
+  - Tópicos: 13
+  - Embasa: orçamento de inovação, desconhecidos, perguntas antes de adotar, aposentar o substituído
+- https://lethain.com/magnitudes-of-exploration/
+  - Tópicos: 13
+  - Embasa: padronizar versus explorar, ganho de ordem de grandeza, limite de explorações simultâneas
+- https://research.swtch.com/vgo-mvs
+  - Tópicos: 15
+  - Embasa: seleção de versão mínima e reprodutibilidade
+- https://writing.kemitchell.com/2019/11/07/BSD-Patents
+  - Tópicos: 16
+  - Embasa: patentes em MIT/BSD
+- https://martinfowler.com/bliki/UtilityVsStrategicDichotomy.html
+  - Tópicos: 17
+  - Embasa: dicotomia utilitário x estratégico, comprar utilitário, construir estratégico
+- https://www.joelonsoftware.com/2001/10/14/in-defense-of-not-invented-here-syndrome/
+  - Tópicos: 17
+  - Embasa: NIH, construir competência central, terceirizar apoio
+- https://lethain.com/build-vs-buy/
+  - Tópicos: 17
+  - Embasa: risco/valor/custo, custos subestimados, armadilhas, gestão de fornecedores
+- https://blog.gardeviance.org/2015/02/an-introduction-to-wardley-value-chain.html
+  - Tópicos: 17
+  - Embasa: evolução até commodity, não construir commodity, personalização excessiva
+- https://www.isc2.org/insights/2024/04/cloud-exit-strategies-avoiding-vendor-lock-in
+  - Tópicos: 18
+  - Embasa: conteúdo do plano de saída, gatilhos, gravidade dos dados, egress gratuito
+- https://dev.to/simonbrown/a-minimal-approach-to-software-architecture-documentation-4k6k
+  - Tópicos: 19
+  - Embasa: conjunto mínimo de documentação
+
+## Sites (62)
+
+- https://adr.github.io
+  - Tópicos: 01, 03, 19
+  - Embasa: definição de decisão arquitetural e ASR; definições de AD, ADR e log de decisões; ADR como registro de decisão com justificativa e consequências
+- https://rust-lang.github.io/rfcs/0002-rfc-process.html
+  - Tópicos: 02
+  - Embasa: quando RFC é necessária, passos do processo
+- https://rust-lang.github.io/rfcs/
+  - Tópicos: 02
+  - Embasa: período final de comentários, encerramento sem unanimidade, tratamento de debates longos
+- https://adr.github.io/adr-templates
+  - Tópicos: 03
+  - Embasa: catálogo de formatos de ADR
+- https://adr.github.io/madr/
+  - Tópicos: 03
+  - Embasa: seções do modelo completo, status, metadados, nomeação de arquivos
+- https://docs.arc42.org/section-9/
+  - Tópicos: 03
+  - Embasa: o que documentar, formatos alternativos, decisões locais versus centrais
+- https://docs.aws.amazon.com/prescriptive-guidance/latest/architectural-decision-records/adr-process.html
+  - Tópicos: 03
+  - Embasa: ciclo de vida, donos, revisão, confirmação do escopo de Richards e Ford
+- https://docs.arc42.org/home/
+  - Tópicos: 04
+  - Embasa: 12 seções arc42, níveis enxuto e completo
+- https://docs.arc42.org/section-1/
+  - Tópicos: 04
+  - Embasa: metas de qualidade e partes interessadas
+- https://docs.arc42.org/section-5/
+  - Tópicos: 04
+  - Embasa: visão de estrutura e relevância sobre completude
+- https://docs.arc42.org/section-7/
+  - Tópicos: 04
+  - Embasa: visão de implantação
+- https://docs.arc42.org/section-8/
+  - Tópicos: 04
+  - Embasa: conceitos transversais
+- https://docs.arc42.org/section-10/
+  - Tópicos: 04
+  - Embasa: requisitos de qualidade e cenários
+- https://c4model.com
+  - Tópicos: 05
+  - Embasa: estrutura do modelo
+- https://c4model.com/diagrams/checklist
+  - Tópicos: 05, 06
+  - Embasa: lista de verificação; checklist de revisão
+- https://c4model.com/abstractions
+  - Tópicos: 05
+  - Embasa: definições das abstrações
+- https://c4model.com/abstractions/container
+  - Tópicos: 05
+  - Embasa: definição de contêiner
+- https://c4model.com/abstractions/queues-and-topics
+  - Tópicos: 05
+  - Embasa: mensageria
+- https://c4model.com/abstractions/microservices
+  - Tópicos: 05
+  - Embasa: microsserviços e ownership
+- https://c4model.com/diagrams/notation
+  - Tópicos: 05, 06
+  - Embasa: notação; regras de notação e legibilidade
+- https://c4model.com/diagrams/deployment
+  - Tópicos: 05, 06
+  - Embasa: implantação; diagrama de implantação
+- https://docs.structurizr.com/
+  - Tópicos: 05
+  - Embasa: modelo único com visões derivadas
+- https://c4model.com/diagrams/dynamic
+  - Tópicos: 06
+  - Embasa: dinâmico versus sequência
+- https://mermaid.js.org/intro/
+  - Tópicos: 06
+  - Embasa: motivação e limites de diagramas como texto
+- https://plantuml.com/sequence-diagram
+  - Tópicos: 06
+  - Embasa: recursos de sequência em texto e leiaute automático
+- https://docs.structurizr.com/as-code
+  - Tópicos: 06
+  - Embasa: modelo como código, revisão e detecção de divergência
+- https://diataxis.fr
+  - Tópicos: 07
+  - Embasa: quatro necessidades do leitor (só nomeadas na página aberta)
+- https://www.writethedocs.org/guide/docs-as-code/
+  - Tópicos: 07
+  - Embasa: docs as code: ferramentas, revisão, testes, bloqueio de funcionalidade
+- https://developers.google.com/tech-writing/one/clear-sentences
+  - Tópicos: 07
+  - Embasa: frases claras, verbos fortes, dados no lugar de adjetivos
+- https://developers.google.com/style/highlights
+  - Tópicos: 07
+  - Embasa: guia de estilo: voz ativa, listas, títulos, links, acessibilidade
+- https://llmstxt.org
+  - Tópicos: 07
+  - Embasa: arquivo-índice curado para agentes e versões em texto puro
+- https://evolutionaryarchitecture.com
+  - Tópicos: 08, 09
+  - Embasa: os três ingredientes: incremental, funções de fitness e múltiplas dimensões; definição de fitness function como tornar explícito o adequado
+- https://continuousarchitecture.com
+  - Tópicos: 08
+  - Embasa: contexto de arquitetura contínua; página só de apresentação
+- https://www.archunit.org
+  - Tópicos: 09
+  - Embasa: regras de dependência, camadas, ciclos como testes
+- https://en.wikipedia.org/wiki/Software_architecture_recovery
+  - Tópicos: 10
+  - Embasa: definição de recuperação de arquitetura; análise estática e dinâmica
+- https://agilealliance.org/introduction-to-the-technical-debt-concept
+  - Tópicos: 11
+  - Embasa: principal e juros, o que não é débito, quando é aceitável
+- https://www.infoq.com/news/2017/04/tornhill-prioritise-tech-debt
+  - Tópicos: 12
+  - Embasa: priorização por hotspots, churn, tendência
+- https://boringtechnology.club
+  - Tópicos: 13, 17, 19
+  - Embasa: cerca de três tokens, minimizar custo menos benefício, processo de escolha; capacidade limitada de inovação, custo perpétuo de manter tecnologia; orçamento de novidade e custo de tecnologia nova
+- https://www.thoughtworks.com/radar
+  - Tópicos: 13
+  - Embasa: anéis adotar/testar/avaliar/cautela e movimento de itens
+- https://www.thoughtworks.com/radar/byor
+  - Tópicos: 13
+  - Embasa: radar próprio como conversa organizacional e revisão do portfólio
+- https://semver.org
+  - Tópicos: 14, 15
+  - Embasa: semântica de MAJOR/MINOR/PATCH, major zero, pré-lançamento, depreciação; regras de versionamento semântico e depreciação
+- https://raw.githubusercontent.com/ossf/scorecard/main/docs/checks.md
+  - Tópicos: 14
+  - Embasa: sinais objetivos de saúde do projeto (Maintained, Contributors, Code-Review, Security-Policy, Vulnerabilities, License)
+- https://www.hyrumslaw.com
+  - Tópicos: 14, 15
+  - Embasa: interface implícita e risco de depender de comportamento não documentado; lei de Hyrum
+- https://libyear.com
+  - Tópicos: 15
+  - Embasa: ano-biblioteca e limites
+- https://endoflife.date
+  - Tópicos: 15
+  - Embasa: datas de fim de vida e ciclos de suporte
+- https://docs.renovatebot.com/dependency-pinning/
+  - Tópicos: 15
+  - Embasa: fixação, intervalos, trava, redução de ruído
+- https://docs.renovatebot.com/key-concepts/pull-requests/
+  - Tópicos: 15
+  - Embasa: cuidados no agrupamento
+- https://opensource.org/osd
+  - Tópicos: 16
+  - Embasa: 10 critérios OSD
+- https://www.gnu.org/licenses/gpl-faq.html
+  - Tópicos: 16
+  - Embasa: ligação, agregação, plugins, SaaS
+- https://www.gnu.org/licenses/license-list.html
+  - Tópicos: 16
+  - Embasa: compatibilidade
+- https://spdx.org/licenses/
+  - Tópicos: 16
+  - Embasa: identificadores
+- https://choosealicense.com
+  - Tópicos: 16
+  - Embasa: escolha de licença
+- https://www.apache.org/legal/resolved.html
+  - Tópicos: 16
+  - Embasa: faixas A/B/X
+- https://www.apache.org/licenses/LICENSE-2.0
+  - Tópicos: 16
+  - Embasa: patente e NOTICE
+- https://www.openchainproject.org
+  - Tópicos: 16
+  - Embasa: ISO/IEC 5230
+- https://reuse.software
+  - Tópicos: 16
+  - Embasa: declaração por arquivo
+- https://todogroup.org/guides/
+  - Tópicos: 16
+  - Embasa: existência de guias
+- https://creativecommons.org/licenses/
+  - Tópicos: 16
+  - Embasa: licenças de conteúdo
+- https://learnwardleymapping.com/introduction/
+  - Tópicos: 17
+  - Embasa: cadeia de valor e quatro estágios de evolução
+- https://www.gov.uk/guidance/managing-technical-lock-in-in-the-cloud
+  - Tópicos: 18
+  - Embasa: valor x portabilidade, plano de saída, reavaliação, propriedade de dados e PI
+- https://killedbygoogle.com
+  - Tópicos: 18
+  - Embasa: evidência de descontinuação de produtos de fornecedores grandes
+- https://c4model.com/diagrams
+  - Tópicos: 19
+  - Embasa: diagramas por níveis; contexto e contêineres bastam à maioria
