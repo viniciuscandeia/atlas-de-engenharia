@@ -1,0 +1,1331 @@
+{
+ "topicos": [
+  {
+   "ordem": 1,
+   "slug": "fundamentos-de-testes-e-qualidade",
+   "titulo": "Fundamentos de testes e qualidade",
+   "escopo": "Para que servem testes: confiança para mudar, detecção de regressão, documentação executável e feedback de design. Conceitos de base: defeito, erro e falha; verificação e validação; o problema do oráculo; limites do teste (mostra presença, não ausência de defeitos); custo do feedback em função do momento em que o defeito é encontrado; qualidade interna e externa; qualidade embutida no processo em vez de inspecionada no fim; vocabulário comum que os demais tópicos usam.",
+   "perguntas_chave": [
+    "Quais objetivos um teste automatizado pode ter e como eles entram em conflito?",
+    "O que é o problema do oráculo e como ele limita o que se consegue testar?",
+    "Como o custo de um defeito varia conforme o estágio em que é detectado, e o que isso implica para a estratégia?",
+    "Qual a diferença entre verificar e validar, e entre qualidade interna e externa?",
+    "Que propriedades tornam um teste valioso (rápido, determinístico, isolado, específico, sensível a comportamento e insensível a estrutura)?"
+   ],
+   "nao_cobre": [
+    "atributos de qualidade e cenários de qualidade (1)",
+    "SLI, SLO e error budget (12)",
+    "formas de portfólio de testes (tópico estrategia-de-testes-piramide-e-trofeu)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Glenford Myers, Corey Sandler, Tom Badgett - The Art of Software Testing",
+     "Paul Ammann, Jeff Offutt - Introduction to Software Testing",
+     "Titus Winters, Tom Manshreck, Hyrum Wright - Software Engineering at Google",
+     "Maurício Aniche - Effective Software Testing: A Developer's Guide"
+    ],
+    "artigos": [
+     "Earl Barr et al. - The Oracle Problem in Software Testing: A Survey (IEEE TSE, 2015)"
+    ],
+    "blogs": [
+     "Kent Beck - Test Desiderata",
+     "Martin Fowler - SelfTestingCode"
+    ],
+    "sites": [
+     "ISTQB Glossary e Foundation Level Syllabus",
+     "martinfowler.com/testing"
+    ]
+   },
+   "termos_busca": [
+    "software testing fundamentals",
+    "test oracle problem",
+    "verification vs validation",
+    "test desiderata",
+    "fundamentos de teste de software",
+    "qualidade interna e externa de software",
+    "problema do oráculo de teste"
+   ]
+  },
+  {
+   "ordem": 2,
+   "slug": "niveis-e-escopos-de-teste",
+   "titulo": "Níveis e escopos de teste",
+   "escopo": "Taxonomia dos testes por escopo e por custo: unidade, componente, integração, sistema, ponta a ponta e aceitação; classificação por tamanho e recursos usados em vez de por nome; o que conta como unidade (classe, módulo, comportamento); testes solitários e sociáveis; fronteira do teste e o que fica dentro e fora dela; como cada nível troca velocidade, fidelidade e precisão de diagnóstico.",
+   "perguntas_chave": [
+    "O que é uma unidade, e por que a definição escolhida muda toda a suíte?",
+    "Qual a diferença entre testes solitários e sociáveis e quando cada um se justifica?",
+    "Por que classificar testes por tamanho e recursos (processo, rede, disco) é mais útil que por nome?",
+    "Que tipo de defeito cada nível encontra e qual não consegue encontrar?",
+    "Como definir a fronteira de um teste de componente ou de serviço?"
+   ],
+   "nao_cobre": [
+    "proporção entre níveis (tópico estrategia-de-testes-piramide-e-trofeu)",
+    "dublês em detalhe (tópico dubles-de-teste)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Vladimir Khorikov - Unit Testing Principles, Practices, and Patterns",
+     "Titus Winters, Tom Manshreck, Hyrum Wright - Software Engineering at Google",
+     "Gerard Meszaros - xUnit Test Patterns: Refactoring Test Code"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Martin Fowler - UnitTest",
+     "Martin Fowler - IntegrationTest",
+     "Toby Clemson - Testing Strategies in a Microservice Architecture (martinfowler.com)",
+     "Google Testing Blog - Test Sizes"
+    ],
+    "sites": [
+     "martinfowler.com/bliki",
+     "testing.googleblog.com"
+    ]
+   },
+   "termos_busca": [
+    "unit vs integration vs end-to-end tests",
+    "solitary vs sociable unit tests",
+    "test sizes small medium large",
+    "component test",
+    "níveis de teste de software",
+    "teste de unidade e de integração diferença",
+    "escopo de teste"
+   ]
+  },
+  {
+   "ordem": 3,
+   "slug": "estrategia-de-testes-piramide-e-trofeu",
+   "titulo": "Estratégia de testes: pirâmide, troféu e outras formas de portfólio",
+   "escopo": "Como distribuir o esforço de teste entre níveis: pirâmide, troféu, favo de mel, e os antipadrões casquinha de sorvete e ampulheta; premissas de cada forma e quando deixam de valer; alocação guiada por risco e por arquitetura (monólito, serviços, cliente rico, biblioteca); quadrantes de teste; como escrever uma estratégia de testes para um sistema e revisá-la com dados de defeitos escapados.",
+   "perguntas_chave": [
+    "Que premissas sustentam a pirâmide e em que contextos o troféu ou o favo de mel se ajustam melhor?",
+    "Como o estilo de arquitetura muda a forma ideal do portfólio de testes?",
+    "Como alocar testes por risco em vez de por cobertura uniforme?",
+    "Como reconhecer e sair de um portfólio invertido, dominado por testes lentos de interface?",
+    "O que deve constar em uma estratégia de testes escrita, e como validá-la ao longo do tempo?"
+   ],
+   "nao_cobre": [
+    "definição dos níveis (tópico niveis-e-escopos-de-teste)",
+    "etapas do pipeline de entrega (13)",
+    "definição de pronto (27)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Mike Cohn - Succeeding with Agile",
+     "Lisa Crispin, Janet Gregory - Agile Testing: A Practical Guide for Testers and Agile Teams",
+     "Jez Humble, David Farley - Continuous Delivery",
+     "Sam Newman - Building Microservices"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Martin Fowler - TestPyramid",
+     "Ham Vocke - The Practical Test Pyramid (martinfowler.com)",
+     "Kent C. Dodds - Write tests. Not too many. Mostly integration.",
+     "Kent C. Dodds - The Testing Trophy and Testing Classifications",
+     "Martin Fowler - On the Diverse And Fantastical Shapes of Testing",
+     "Mike Wacker - Just Say No to More End-to-End Tests (Google Testing Blog)"
+    ],
+    "sites": [
+     "martinfowler.com/testing",
+     "testing.googleblog.com"
+    ]
+   },
+   "termos_busca": [
+    "test pyramid",
+    "testing trophy",
+    "testing honeycomb",
+    "ice cream cone anti-pattern",
+    "risk-based testing strategy",
+    "agile testing quadrants",
+    "pirâmide de testes",
+    "troféu de testes",
+    "estratégia de testes baseada em risco"
+   ]
+  },
+  {
+   "ordem": 4,
+   "slug": "tecnicas-de-projeto-de-casos-de-teste",
+   "titulo": "Técnicas de projeto de casos de teste",
+   "escopo": "Como escolher quais casos escrever: particionamento em classes de equivalência, análise de valores-limite, tabelas de decisão, transição de estados, teste combinatório e pairwise, grafos de causa e efeito, adivinhação de erros e catálogos de casos de borda recorrentes (vazio, nulo, limites numéricos, texto e codificação, datas, concorrência); técnicas baseadas em especificação e baseadas em estrutura; critério de parada.",
+   "perguntas_chave": [
+    "Como derivar um conjunto pequeno de casos que cobre o espaço de entradas de forma sistemática?",
+    "Quando tabelas de decisão e transição de estados superam listas de exemplos?",
+    "Em que situações o teste combinatório por pares é suficiente e quando não é?",
+    "Que casos de borda recorrentes devem estar em qualquer lista de verificação?",
+    "Como combinar técnicas baseadas em especificação com as baseadas em estrutura?"
+   ],
+   "nao_cobre": [
+    "geração automática de entradas (tópico testes-de-propriedade)",
+    "critérios de aceite e BDD (1)",
+    "validação de forma e semântica (16)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Glenford Myers, Corey Sandler, Tom Badgett - The Art of Software Testing",
+     "Boris Beizer - Software Testing Techniques",
+     "Lee Copeland - A Practitioner's Guide to Software Test Design",
+     "Paul Ammann, Jeff Offutt - Introduction to Software Testing",
+     "D. Richard Kuhn, Raghu Kacker, Yu Lei - Introduction to Combinatorial Testing",
+     "Maurício Aniche - Effective Software Testing: A Developer's Guide"
+    ],
+    "artigos": [],
+    "blogs": [],
+    "sites": [
+     "ISTQB Foundation Level Syllabus",
+     "NIST Automated Combinatorial Testing for Software (csrc.nist.gov/projects/automated-combinatorial-testing-for-software)"
+    ]
+   },
+   "termos_busca": [
+    "equivalence partitioning",
+    "boundary value analysis",
+    "decision table testing",
+    "state transition testing",
+    "pairwise combinatorial testing",
+    "test case design techniques",
+    "particionamento de equivalência",
+    "análise de valor limite",
+    "tabela de decisão teste"
+   ]
+  },
+  {
+   "ordem": 5,
+   "slug": "anatomia-de-testes-e-test-smells",
+   "titulo": "Anatomia de um bom teste e test smells",
+   "escopo": "Estrutura e legibilidade do código de teste: organizar-agir-verificar e dado-quando-então, um comportamento por teste, nomes que descrevem comportamento, asserções expressivas e mensagens de falha úteis, fixtures e seu ciclo de vida, duplicação aceitável versus abstração em testes, testes parametrizados; testar comportamento observável e não detalhe de implementação; catálogo de test smells (teste frágil, obscuro, com lógica condicional, fixture geral, asserção roleta, teste ávido) e sua refatoração.",
+   "perguntas_chave": [
+    "O que faz um teste falhar pelo motivo certo e resistir a refatorações?",
+    "Quanta duplicação é saudável no código de teste, e quando extrair helpers atrapalha?",
+    "Como escrever nomes e asserções que tornam a falha autoexplicativa?",
+    "Quais são os test smells mais custosos e como removê-los?",
+    "Quando usar testes parametrizados em vez de casos separados?"
+   ],
+   "nao_cobre": [
+    "code smells de código de produção (3)",
+    "construção de dados e fixtures em profundidade (tópico dados-de-teste)",
+    "não determinismo (tópico testes-flaky)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Gerard Meszaros - xUnit Test Patterns: Refactoring Test Code",
+     "Vladimir Khorikov - Unit Testing Principles, Practices, and Patterns",
+     "Roy Osherove - The Art of Unit Testing",
+     "Titus Winters, Tom Manshreck, Hyrum Wright - Software Engineering at Google"
+    ],
+    "artigos": [
+     "Arie van Deursen, Leon Moonen, Alex van den Bergh, Gerard Kok - Refactoring Test Code (XP 2001)",
+     "Davide Spadini et al. - On the Relation of Test Smells to Software Code Quality (ICSME 2018)"
+    ],
+    "blogs": [
+     "Google Testing Blog - Testing on the Toilet: Test Behavior, Not Implementation",
+     "Kent Beck - Test Desiderata"
+    ],
+    "sites": [
+     "xunitpatterns.com",
+     "testing.googleblog.com"
+    ]
+   },
+   "termos_busca": [
+    "arrange act assert",
+    "test smells",
+    "fragile test",
+    "test readability DAMP vs DRY",
+    "test behavior not implementation",
+    "anatomia de teste unitário",
+    "test smells catálogo",
+    "testes legíveis"
+   ]
+  },
+  {
+   "ordem": 6,
+   "slug": "testabilidade",
+   "titulo": "Testabilidade",
+   "escopo": "Testabilidade como propriedade de design: controlabilidade e observabilidade do código sob teste; separação entre lógica pura e efeitos; tornar explícitas e substituíveis as fontes de não determinismo (relógio, aleatoriedade, rede, sistema de arquivos, concorrência, estado global); pontos de extensão para teste sem distorcer o design; testabilidade em nível de arquitetura (portas e adaptadores, fronteiras de serviço, hooks de teste); sinais de que a dificuldade de testar revela problema de design.",
+   "perguntas_chave": [
+    "Quais características de design tornam um código barato ou caro de testar?",
+    "Como controlar tempo, aleatoriedade e E/S sem espalhar condicionais de teste pelo código?",
+    "Como estruturar a aplicação para que a maior parte da lógica seja testável sem infraestrutura?",
+    "Quando a dor de escrever o teste indica defeito de design e quando indica nível de teste errado?",
+    "Que recursos de testabilidade vale construir no próprio sistema (identidades de teste, pontos de inspeção, modos determinísticos)?"
+   ],
+   "nao_cobre": [
+    "injeção de dependência como técnica (3)",
+    "costuras em código legado (3)",
+    "estilos arquiteturais em si (2)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Michael Feathers - Working Effectively with Legacy Code",
+     "Steve Freeman, Nat Pryce - Growing Object-Oriented Software, Guided by Tests",
+     "Vladimir Khorikov - Unit Testing Principles, Practices, and Patterns",
+     "Gerard Meszaros - xUnit Test Patterns: Refactoring Test Code"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Miško Hevery - Guide: Writing Testable Code (Google)",
+     "Gary Bernhardt - Boundaries (palestra) e Functional Core, Imperative Shell",
+     "Martin Fowler - Eradicating Non-Determinism in Tests"
+    ],
+    "sites": [
+     "testing.googleblog.com",
+     "martinfowler.com/testing"
+    ]
+   },
+   "termos_busca": [
+    "testability design",
+    "controllability observability testing",
+    "functional core imperative shell",
+    "writing testable code",
+    "clock injection testing",
+    "testabilidade de software",
+    "design para testabilidade",
+    "controlar tempo em testes"
+   ]
+  },
+  {
+   "ordem": 7,
+   "slug": "dubles-de-teste",
+   "titulo": "Dublês de teste",
+   "escopo": "Tipos de dublê (dummy, stub, spy, mock, fake) e a diferença entre verificar estado e verificar interação; escolas clássica e mockista; quando substituir uma dependência e quando usar a real; custo do excesso de mocks (acoplamento à implementação, testes que passam com produção quebrada); fakes mantidos pelo dono da dependência e sua verificação contra a implementação real; não simular tipos que você não controla; dublês em fronteiras de processo.",
+   "perguntas_chave": [
+    "Qual a diferença prática entre stub, mock, spy e fake, e que tipo de asserção cada um induz?",
+    "Quais dependências devem ser substituídas (não gerenciadas, lentas, não determinísticas) e quais não?",
+    "Como evitar que mocks congelem a implementação e escondam defeitos de integração?",
+    "Como manter um fake fiel ao comportamento real ao longo do tempo?",
+    "O que as escolas clássica e mockista defendem e em que cenários cada uma funciona melhor?"
+   ],
+   "nao_cobre": [
+    "virtualização de serviços externos e ambientes (tópico isolamento-hermeticidade-e-dependencias-externas)",
+    "testes de contrato entre serviços (tópico testes-de-contrato)",
+    "injeção de dependência (3)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Gerard Meszaros - xUnit Test Patterns: Refactoring Test Code",
+     "Steve Freeman, Nat Pryce - Growing Object-Oriented Software, Guided by Tests",
+     "Vladimir Khorikov - Unit Testing Principles, Practices, and Patterns",
+     "Titus Winters, Tom Manshreck, Hyrum Wright - Software Engineering at Google"
+    ],
+    "artigos": [
+     "Steve Freeman, Nat Pryce, Tim Mackinnon, Joe Walnes - Mock Roles, Not Objects (OOPSLA 2004)"
+    ],
+    "blogs": [
+     "Martin Fowler - Mocks Aren't Stubs",
+     "Martin Fowler - TestDouble",
+     "Google Testing Blog - Testing on the Toilet: Don't Overuse Mocks"
+    ],
+    "sites": [
+     "xunitpatterns.com",
+     "martinfowler.com/bliki"
+    ]
+   },
+   "termos_busca": [
+    "test doubles",
+    "mocks aren't stubs",
+    "classicist vs mockist TDD",
+    "fake vs mock",
+    "don't mock what you don't own",
+    "over-mocking",
+    "dublês de teste",
+    "mock stub fake diferença",
+    "excesso de mocks"
+   ]
+  },
+  {
+   "ordem": 8,
+   "slug": "tdd",
+   "titulo": "TDD: desenvolvimento guiado por testes",
+   "escopo": "O ciclo vermelho-verde-refatorar e a disciplina de passos pequenos; estratégias para chegar ao verde (falsificar, triangular, implementação óbvia); lista de testes; TDD de dentro para fora e de fora para dentro, com ciclo duplo de aceitação e unidade; TDD como técnica de design e seus limites; quando escrever o teste depois é razoável (exploração, protótipos, spikes); evidência empírica sobre efeitos; erros comuns e críticas conhecidas.",
+   "perguntas_chave": [
+    "Como é o ciclo de TDD na prática e qual o tamanho certo de cada passo?",
+    "Qual a diferença entre TDD de dentro para fora e de fora para dentro, e como escolher?",
+    "Como o TDD influencia o design, e quando leva a design induzido por teste prejudicial?",
+    "Em que tipos de trabalho o TDD rende pouco e o que fazer no lugar?",
+    "O que a evidência empírica diz sobre TDD, qualidade e produtividade?"
+   ],
+   "nao_cobre": [
+    "BDD e especificação por exemplos como técnica de requisitos (1)",
+    "refatoração como catálogo (3)",
+    "dublês em detalhe (tópico dubles-de-teste)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Kent Beck - Test-Driven Development: By Example",
+     "Steve Freeman, Nat Pryce - Growing Object-Oriented Software, Guided by Tests",
+     "David Farley - Modern Software Engineering",
+     "Michael Feathers - Working Effectively with Legacy Code"
+    ],
+    "artigos": [
+     "Nachiappan Nagappan et al. - Realizing quality improvement through test driven development: results and experiences of four industrial teams (Empirical Software Engineering, 2008)"
+    ],
+    "blogs": [
+     "Martin Fowler - TestDrivenDevelopment",
+     "Martin Fowler, Kent Beck, David Heinemeier Hansson - Is TDD Dead? (série de conversas)",
+     "Kent Beck - Canon TDD",
+     "Ian Cooper - TDD, Where Did It All Go Wrong (palestra)"
+    ],
+    "sites": [
+     "martinfowler.com/bliki",
+     "tidyfirst.substack.com"
+    ]
+   },
+   "termos_busca": [
+    "test-driven development",
+    "red green refactor",
+    "outside-in TDD",
+    "inside-out TDD",
+    "test-induced design damage",
+    "TDD empirical evidence",
+    "desenvolvimento guiado por testes",
+    "TDD na prática",
+    "ciclo vermelho verde refatorar"
+   ]
+  },
+  {
+   "ordem": 9,
+   "slug": "testes-de-integracao",
+   "titulo": "Testes de integração",
+   "escopo": "Testar o código junto com as dependências que ele realmente usa: banco de dados, fila, cache, sistema de arquivos e serviços vizinhos; integração estreita e ampla; dependência real efêmera versus implementação em memória e o risco de divergência de comportamento; teste das camadas de persistência e de mensageria (consultas, mapeamento, transações, consumidores assíncronos); isolamento entre testes que compartilham recursos; verificação de schema e migrations no contexto da suíte; esperar por efeitos assíncronos sem esperas fixas.",
+   "perguntas_chave": [
+    "O que um teste de integração precisa provar que um teste de unidade não prova?",
+    "Quando usar a dependência real descartável e quando um substituto em memória é aceitável?",
+    "Como isolar testes que usam o mesmo banco ou a mesma fila (transação revertida, limpeza, recurso por teste)?",
+    "Como testar consumidores assíncronos e efeitos eventuais sem introduzir esperas frágeis?",
+    "Como manter esses testes rápidos o bastante para rodarem a cada mudança?"
+   ],
+   "nao_cobre": [
+    "técnica de migrations de schema (4)",
+    "compatibilidade entre serviços por contrato (tópico testes-de-contrato)",
+    "provisionamento de ambientes (26)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Vladimir Khorikov - Unit Testing Principles, Practices, and Patterns",
+     "Sam Newman - Building Microservices",
+     "Jez Humble, David Farley - Continuous Delivery",
+     "Maurício Aniche - Effective Software Testing: A Developer's Guide"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Martin Fowler - IntegrationTest",
+     "Toby Clemson - Testing Strategies in a Microservice Architecture (martinfowler.com)",
+     "Ham Vocke - The Practical Test Pyramid (martinfowler.com)"
+    ],
+    "sites": [
+     "martinfowler.com/testing",
+     "Microsoft Engineering Fundamentals Playbook (microsoft.github.io/code-with-engineering-playbook)"
+    ]
+   },
+   "termos_busca": [
+    "integration testing database",
+    "narrow vs broad integration tests",
+    "ephemeral database for tests",
+    "testing repositories against real database",
+    "testing asynchronous consumers",
+    "testes de integração com banco de dados",
+    "teste de integração estreito e amplo",
+    "testar consumidores de fila"
+   ]
+  },
+  {
+   "ordem": 10,
+   "slug": "testes-de-contrato",
+   "titulo": "Testes de contrato",
+   "escopo": "Verificar compatibilidade entre partes que evoluem em separado sem subir o sistema inteiro: contratos dirigidos pelo consumidor, contratos dirigidos pelo provedor e verificação baseada em schema; contratos para interações síncronas e para mensagens e eventos; estados do provedor; publicação, versionamento e verificação dos contratos no fluxo de entrega; decisão de implantar com base na matriz de compatibilidade; limites (não testa comportamento de negócio nem desempenho) e custos organizacionais.",
+   "perguntas_chave": [
+    "Que problema os testes de contrato resolvem que testes de integração amplos resolvem pior?",
+    "Como funcionam contratos dirigidos pelo consumidor e quando a abordagem por schema basta?",
+    "Como aplicar contratos a mensagens assíncronas e eventos?",
+    "Como integrar a verificação ao fluxo de entrega para decidir se uma versão pode ser implantada?",
+    "Quais são os modos de falha comuns: contratos excessivamente rígidos, estados do provedor frágeis, consumidores desconhecidos?"
+   ],
+   "nao_cobre": [
+    "descrição formal de contratos e regras de compatibilidade de schema (9)",
+    "schema de eventos como contrato (9)",
+    "contratos de dados analíticos (30)",
+    "versionamento de API (9)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Sam Newman - Building Microservices",
+     "Marie Cruz, Lewis Prescott - Contract Testing in Action"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Ian Robinson - Consumer-Driven Contracts: A Service Evolution Pattern (martinfowler.com)",
+     "Martin Fowler - ContractTest",
+     "Toby Clemson - Testing Strategies in a Microservice Architecture (martinfowler.com)"
+    ],
+    "sites": [
+     "docs.pact.io",
+     "martinfowler.com/bliki/ContractTest.html"
+    ]
+   },
+   "termos_busca": [
+    "consumer-driven contract testing",
+    "provider contract verification",
+    "schema-based contract testing",
+    "contract testing for messaging",
+    "can I deploy compatibility matrix",
+    "testes de contrato",
+    "contrato dirigido pelo consumidor",
+    "teste de contrato em mensageria"
+   ]
+  },
+  {
+   "ordem": 11,
+   "slug": "testes-ponta-a-ponta-e-de-aceitacao",
+   "titulo": "Testes ponta a ponta e de aceitação automatizados",
+   "escopo": "Testes que exercitam o sistema pelas suas interfaces externas: jornadas críticas, smoke tests, aceitação automatizada; arquitetura da suíte em camadas (casos, linguagem de domínio do teste, drivers de protocolo), objetos de página e equivalentes; seletores estáveis e esperas por condição; quantos testes manter e quais jornadas merecem; testes de interface de usuário e regressão visual como técnica; custo de manutenção e diagnóstico de falhas com evidências (registros, capturas, rastros).",
+   "perguntas_chave": [
+    "Quais jornadas justificam um teste ponta a ponta e quais devem descer de nível?",
+    "Como estruturar a suíte para que mudanças de interface não quebrem dezenas de testes?",
+    "Como sincronizar o teste com um sistema assíncrono sem esperas fixas?",
+    "Como automatizar critérios de aceite sem acoplar o teste à interface?",
+    "Que evidências coletar para tornar a falha diagnosticável sem reexecução?"
+   ],
+   "nao_cobre": [
+    "redação de critérios de aceite e BDD (1)",
+    "acessibilidade (19)",
+    "verificação pós-implantação em produção (tópico testes-em-producao)",
+    "causas de intermitência (tópico testes-flaky)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Jez Humble, David Farley - Continuous Delivery",
+     "Gojko Adzic - Specification by Example",
+     "Lisa Crispin, Janet Gregory - Agile Testing: A Practical Guide for Testers and Agile Teams",
+     "Steve Freeman, Nat Pryce - Growing Object-Oriented Software, Guided by Tests"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Martin Fowler - PageObject",
+     "Mike Wacker - Just Say No to More End-to-End Tests (Google Testing Blog)",
+     "Ham Vocke - The Practical Test Pyramid (martinfowler.com)",
+     "Martin Fowler - BroadStackTest"
+    ],
+    "sites": [
+     "martinfowler.com/testing",
+     "testing.googleblog.com",
+     "continuousdelivery.com"
+    ]
+   },
+   "termos_busca": [
+    "end-to-end testing best practices",
+    "automated acceptance testing four layer",
+    "page object pattern",
+    "smoke tests",
+    "visual regression testing",
+    "testes ponta a ponta",
+    "testes de aceitação automatizados",
+    "teste de interface de usuário automatizado"
+   ]
+  },
+  {
+   "ordem": 12,
+   "slug": "testes-de-aprovacao-snapshot-e-caracterizacao",
+   "titulo": "Testes de aprovação, snapshot e caracterização",
+   "escopo": "Testes cujo oráculo é uma saída previamente aprovada: testes de aprovação e golden master, snapshots, testes de caracterização para fixar o comportamento atual antes de mudar código sem testes; normalização de saídas não determinísticas; revisão das diferenças como parte do fluxo; riscos (aprovar sem ler, snapshots gigantes, fixar defeitos) e critérios para preferir asserções explícitas; comparação de comportamento entre duas versões como rede de segurança em reescritas.",
+   "perguntas_chave": [
+    "Quando um teste de aprovação é melhor que asserções explícitas, e quando é pior?",
+    "Como usar testes de caracterização para tornar seguro alterar código legado?",
+    "Como lidar com datas, identificadores e ordenação instável na saída comparada?",
+    "Como evitar que a aprovação de diferenças vire um gesto automático?",
+    "Como usar comparação de saídas para validar uma reescrita ou migração?"
+   ],
+   "nao_cobre": [
+    "costuras e quebra de dependências em legado (3)",
+    "refatoração (3)",
+    "strangler fig e migração de legado (25)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Michael Feathers - Working Effectively with Legacy Code",
+     "Gerard Meszaros - xUnit Test Patterns: Refactoring Test Code"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Llewellyn Falco - material sobre Approval Tests",
+     "Emily Bache - material sobre approval testing e katas de legado",
+     "Martin Fowler - SelfTestingCode"
+    ],
+    "sites": [
+     "approvaltests.com",
+     "martinfowler.com/testing"
+    ]
+   },
+   "termos_busca": [
+    "approval testing",
+    "golden master testing",
+    "snapshot testing pitfalls",
+    "characterization tests legacy code",
+    "testes de aprovação",
+    "teste de caracterização",
+    "golden master",
+    "testes de snapshot"
+   ]
+  },
+  {
+   "ordem": 13,
+   "slug": "dados-de-teste",
+   "titulo": "Dados de teste",
+   "escopo": "Como criar, isolar e manter os dados que os testes usam: fixtures compartilhadas versus dados criados por teste; construtores de dados, object mother e fábricas; dados mínimos e relevantes para o caso; geração sintética e aleatória com semente reproduzível; uso de dados derivados de produção com anonimização e subconjuntos, e seus riscos; seeds de ambientes; isolamento e limpeza de dados entre testes e entre execuções paralelas; dados para testes de carga e de ponta a ponta; evolução dos dados junto com o schema.",
+   "perguntas_chave": [
+    "Quando usar fixture compartilhada e quando cada teste deve criar seus próprios dados?",
+    "Como construtores de dados reduzem acoplamento entre testes e schema?",
+    "Como gerar dados sintéticos realistas e reproduzíveis?",
+    "Quais os riscos de usar cópia de produção em teste e que salvaguardas são indispensáveis?",
+    "Como garantir isolamento de dados em execuções paralelas e em ambientes compartilhados?"
+   ],
+   "nao_cobre": [
+    "técnicas de anonimização e pseudonimização em si (17)",
+    "mascaramento e controle de acesso na camada de dados (10)",
+    "geradores de teste de propriedade (tópico testes-de-propriedade)",
+    "qualidade de dados em pipelines (30)"
+   ],
+   "cobre_obrigatorios": [
+    "dados de teste"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Gerard Meszaros - xUnit Test Patterns: Refactoring Test Code",
+     "Steve Freeman, Nat Pryce - Growing Object-Oriented Software, Guided by Tests",
+     "Jez Humble, David Farley - Continuous Delivery",
+     "Titus Winters, Tom Manshreck, Hyrum Wright - Software Engineering at Google"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Martin Fowler - ObjectMother",
+     "Nat Pryce - Test Data Builders: an alternative to the Object Mother pattern"
+    ],
+    "sites": [
+     "xunitpatterns.com",
+     "martinfowler.com/bliki"
+    ]
+   },
+   "termos_busca": [
+    "test data management",
+    "test data builder pattern",
+    "object mother",
+    "shared fixture vs fresh fixture",
+    "synthetic test data generation",
+    "production data in testing anonymization",
+    "dados de teste",
+    "massa de dados de teste",
+    "gestão de dados de teste",
+    "construtor de dados de teste"
+   ]
+  },
+  {
+   "ordem": 14,
+   "slug": "isolamento-hermeticidade-e-dependencias-externas",
+   "titulo": "Isolamento, hermeticidade e dependências externas nos testes",
+   "escopo": "Como tornar a execução dos testes independente do mundo exterior: testes herméticos, servidores herméticos, ambientes efêmeros por execução; virtualização e simulação de serviços externos, gravação e reprodução de interações, uso de sandboxes de terceiros e seus limites; fidelidade do simulador e verificação periódica contra o serviço real; ambientes de teste compartilhados e seus problemas (contenção, deriva, dados sujos); o que testar localmente, em ambiente efêmero e em ambiente integrado.",
+   "perguntas_chave": [
+    "O que significa um teste hermético e que ganhos de confiabilidade e velocidade ele traz?",
+    "Como testar código que depende de serviços de terceiros sem depender da disponibilidade deles?",
+    "Como evitar que simuladores e gravações fiquem desatualizados em relação ao serviço real?",
+    "Quais problemas os ambientes de homologação compartilhados causam e que alternativas existem?",
+    "Como decidir o que roda em cada tipo de ambiente?"
+   ],
+   "nao_cobre": [
+    "provisionamento, paridade de ambientes e infraestrutura como código (26)",
+    "tratamento de indisponibilidade e reconciliação com terceiros (25)",
+    "tipos de dublê em nível de código (tópico dubles-de-teste)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Titus Winters, Tom Manshreck, Hyrum Wright - Software Engineering at Google",
+     "Sam Newman - Building Microservices",
+     "Jez Humble, David Farley - Continuous Delivery"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Google Testing Blog - Hermetic Servers",
+     "Martin Fowler - SelfInitializingFake",
+     "Martin Fowler - ServiceVirtualization? (verificar existência; alternativa: Toby Clemson - Testing Strategies in a Microservice Architecture)",
+     "Cindy Sridharan - Testing Microservices, the sane way"
+    ],
+    "sites": [
+     "testing.googleblog.com",
+     "martinfowler.com/testing"
+    ]
+   },
+   "termos_busca": [
+    "hermetic testing",
+    "hermetic servers",
+    "service virtualization",
+    "record and replay testing",
+    "ephemeral test environments",
+    "shared staging environment problems",
+    "testes herméticos",
+    "virtualização de serviços",
+    "ambientes efêmeros de teste"
+   ]
+  },
+  {
+   "ordem": 15,
+   "slug": "testes-de-propriedade",
+   "titulo": "Testes de propriedade",
+   "escopo": "Testes baseados em propriedades: afirmar invariantes sobre entradas geradas em vez de exemplos fixos; como encontrar propriedades (ida e volta, invariantes, idempotência, comparação com modelo ou oráculo simples, relações metamórficas); projeto de geradores e distribuição das entradas; redução automática de contraexemplos; testes com estado baseados em modelo; reprodutibilidade por semente e persistência de falhas; custo de execução e posicionamento na suíte; relação com fuzzing.",
+   "perguntas_chave": [
+    "Como descobrir boas propriedades para um código que não é matemático?",
+    "Como projetar geradores que alcancem os casos interessantes e não só os triviais?",
+    "O que é shrinking e por que ele define a utilidade prática da técnica?",
+    "Como testar sistemas com estado comparando-os a um modelo simples?",
+    "Quando relações metamórficas resolvem a falta de oráculo?",
+    "Como manter esses testes determinísticos e baratos na integração contínua?"
+   ],
+   "nao_cobre": [
+    "fuzzing voltado a segurança (10)",
+    "verificação formal e model checking em profundidade (tópico testes-de-sistemas-concorrentes-e-distribuidos apenas referencia)",
+    "técnicas manuais de escolha de casos (tópico tecnicas-de-projeto-de-casos-de-teste)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Fred Hebert - Property-Based Testing with PropEr, Erlang, and Elixir",
+     "Maurício Aniche - Effective Software Testing: A Developer's Guide"
+    ],
+    "artigos": [
+     "Koen Claessen, John Hughes - QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs (ICFP 2000)",
+     "John Hughes - Experiences with QuickCheck: Testing the Hard Stuff and Staying Sane",
+     "John Hughes - How to Specify It! A Guide to Writing Properties of Pure Functions",
+     "Sergio Segura et al. - A Survey on Metamorphic Testing (IEEE TSE, 2016)",
+     "T. Y. Chen et al. - Metamorphic Testing: A Review of Challenges and Opportunities (ACM Computing Surveys, 2018)"
+    ],
+    "blogs": [
+     "Scott Wlaschin - Choosing properties for property-based testing (fsharpforfunandprofit.com)",
+     "Hillel Wayne - artigos sobre property-based testing e contratos",
+     "David R. MacIver - artigos no blog do Hypothesis"
+    ],
+    "sites": [
+     "hypothesis.works/articles",
+     "fsharpforfunandprofit.com/posts/property-based-testing"
+    ]
+   },
+   "termos_busca": [
+    "property-based testing",
+    "choosing properties",
+    "shrinking counterexamples",
+    "stateful model-based testing",
+    "metamorphic testing",
+    "generators property testing",
+    "testes baseados em propriedades",
+    "teste de propriedade",
+    "teste metamórfico"
+   ]
+  },
+  {
+   "ordem": 16,
+   "slug": "testes-de-mutacao",
+   "titulo": "Testes de mutação",
+   "escopo": "Avaliar a suíte de testes injetando defeitos artificiais no código: operadores de mutação, mutantes mortos, sobreviventes e equivalentes; hipóteses do programador competente e do efeito de acoplamento; escore de mutação e sua interpretação; custo computacional e técnicas de redução (seleção de mutantes, mutação apenas do código alterado, amostragem); uso no fluxo de revisão em vez de meta global; o que fazer com cada mutante sobrevivente.",
+   "perguntas_chave": [
+    "O que o teste de mutação mede que a cobertura não mede?",
+    "Como interpretar mutantes sobreviventes e distinguir os equivalentes dos que revelam lacuna real?",
+    "Como tornar a técnica viável em bases grandes?",
+    "Mutantes são bons substitutos de defeitos reais, segundo a evidência?",
+    "Como introduzir a prática sem transformar o escore em meta burocrática?"
+   ],
+   "nao_cobre": [
+    "cobertura de código e outras métricas (tópico cobertura-e-metricas-de-eficacia-de-testes)",
+    "injeção de falhas em infraestrutura e chaos engineering (6)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Paul Ammann, Jeff Offutt - Introduction to Software Testing",
+     "Maurício Aniche - Effective Software Testing: A Developer's Guide"
+    ],
+    "artigos": [
+     "Richard DeMillo, Richard Lipton, Frederick Sayward - Hints on Test Data Selection: Help for the Practicing Programmer (IEEE Computer, 1978)",
+     "Yue Jia, Mark Harman - An Analysis and Survey of the Development of Mutation Testing (IEEE TSE, 2011)",
+     "René Just et al. - Are Mutants a Valid Substitute for Real Faults in Software Testing? (FSE 2014)",
+     "Goran Petrović, Marko Ivanković - State of Mutation Testing at Google (ICSE-SEIP 2018)"
+    ],
+    "blogs": [
+     "Google Testing Blog - Mutation Testing"
+    ],
+    "sites": [
+     "testing.googleblog.com"
+    ]
+   },
+   "termos_busca": [
+    "mutation testing",
+    "mutation score",
+    "equivalent mutants",
+    "mutation testing at scale",
+    "diff-based mutation testing",
+    "testes de mutação",
+    "escore de mutação",
+    "mutantes sobreviventes"
+   ]
+  },
+  {
+   "ordem": 17,
+   "slug": "cobertura-e-metricas-de-eficacia-de-testes",
+   "titulo": "Cobertura e métricas de eficácia de testes",
+   "escopo": "Como medir se a suíte protege o sistema: critérios de cobertura (linha, ramo, condição, caminho) e o que cada um garante; cobertura como detector de lacunas e não como meta; cobertura do código alterado; relação empírica entre cobertura e detecção de defeitos; métricas de resultado (defeitos escapados, taxa de falha de mudança, tempo de feedback, taxa de intermitência); efeitos colaterais de metas numéricas e como usar limiares sem incentivar testes vazios.",
+   "perguntas_chave": [
+    "O que cada critério de cobertura garante e o que deixa passar?",
+    "Por que cobertura alta não implica suíte eficaz, e o que a evidência mostra?",
+    "Como usar cobertura do diff na revisão sem transformá-la em burocracia?",
+    "Que métricas de resultado indicam que a estratégia de testes está funcionando?",
+    "Como evitar que metas de cobertura produzam testes sem asserção?"
+   ],
+   "nao_cobre": [
+    "métricas e análise estática de código de produção (3)",
+    "fitness functions arquiteturais (18)",
+    "métricas de entrega no pipeline (13)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Paul Ammann, Jeff Offutt - Introduction to Software Testing",
+     "Titus Winters, Tom Manshreck, Hyrum Wright - Software Engineering at Google",
+     "Nicole Forsgren, Jez Humble, Gene Kim - Accelerate"
+    ],
+    "artigos": [
+     "Laura Inozemtseva, Reid Holmes - Coverage Is Not Strongly Correlated with Test Suite Effectiveness (ICSE 2014)",
+     "Marko Ivanković et al. - Code Coverage at Google (ESEC/FSE 2019)"
+    ],
+    "blogs": [
+     "Martin Fowler - TestCoverage",
+     "Google Testing Blog - Code Coverage Best Practices"
+    ],
+    "sites": [
+     "testing.googleblog.com",
+     "martinfowler.com/bliki/TestCoverage.html"
+    ]
+   },
+   "termos_busca": [
+    "code coverage criteria",
+    "branch coverage vs line coverage",
+    "coverage test suite effectiveness",
+    "diff coverage",
+    "escaped defects metric",
+    "cobertura de código",
+    "cobertura de testes meta",
+    "métricas de qualidade de testes"
+   ]
+  },
+  {
+   "ordem": 18,
+   "slug": "testes-de-sistemas-concorrentes-e-distribuidos",
+   "titulo": "Testes de sistemas concorrentes e distribuídos",
+   "escopo": "Técnicas para encontrar defeitos que dependem de ordem de execução, tempo e falhas parciais: exploração sistemática de intercalações, testes de estresse de concorrência e detecção de condições de corrida; simulação determinística com relógio, rede e disco controlados; injeção de falhas dentro do teste (erros, atrasos, partições, reinício); verificação de histórico contra modelos de consistência; teste dos caminhos de tratamento de erro; especificação leve e model checking como complemento; reprodução de falhas raras.",
+   "perguntas_chave": [
+    "Por que testes convencionais raramente encontram defeitos de concorrência e o que fazer a respeito?",
+    "Como a simulação determinística torna falhas raras reproduzíveis?",
+    "Como injetar falhas de rede, disco e processo dentro de um teste automatizado?",
+    "Como verificar se um histórico de operações respeita o modelo de consistência prometido?",
+    "Qual o papel de especificações formais leves ao lado dos testes?"
+   ],
+   "nao_cobre": [
+    "chaos engineering em ambientes reais (6)",
+    "modelos de concorrência, deadlock e primitivas (15)",
+    "modelos de consistência e consenso em si (7)",
+    "padrões de resiliência (6)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Martin Kleppmann - Designing Data-Intensive Applications",
+     "Leslie Lamport - Specifying Systems"
+    ],
+    "artigos": [
+     "Ding Yuan et al. - Simple Testing Can Prevent Most Critical Failures (OSDI 2014)",
+     "Madanlal Musuvathi et al. - Finding and Reproducing Heisenbugs in Concurrent Programs (OSDI 2008)",
+     "Chris Newcombe et al. - How Amazon Web Services Uses Formal Methods (Communications of the ACM, 2015)"
+    ],
+    "blogs": [
+     "Will Wilson - Testing Distributed Systems w/ Deterministic Simulation (palestra, Strange Loop 2014)",
+     "Kyle Kingsbury - análises e posts do Jepsen",
+     "Hillel Wayne - artigos sobre especificação formal leve"
+    ],
+    "sites": [
+     "jepsen.io",
+     "learntla.com"
+    ]
+   },
+   "termos_busca": [
+    "deterministic simulation testing",
+    "testing distributed systems",
+    "fault injection testing",
+    "linearizability checking",
+    "concurrency testing systematic schedule exploration",
+    "race condition detection",
+    "testes de sistemas distribuídos",
+    "simulação determinística",
+    "teste de concorrência"
+   ]
+  },
+  {
+   "ordem": 19,
+   "slug": "testes-flaky",
+   "titulo": "Testes flaky: não determinismo e intermitência",
+   "escopo": "Testes que passam e falham sem mudança de código: taxonomia de causas (espera assíncrona, concorrência, dependência de ordem e estado compartilhado, tempo e fuso, aleatoriedade, rede e serviços externos, vazamento de recursos, infraestrutura); detecção e medição da taxa de intermitência; reexecução automática e seus efeitos colaterais; quarentena com dono e prazo; diagnóstico e reprodução; correções típicas por causa; custo para a confiança na suíte e para o fluxo de entrega; prevenção no design do teste e do sistema.",
+   "perguntas_chave": [
+    "Quais são as causas-raiz mais frequentes de intermitência e como reconhecer cada uma?",
+    "Como detectar e medir testes flaky de forma sistemática?",
+    "Quando reexecutar automaticamente ajuda e quando esconde defeitos reais de produção?",
+    "Como operar uma quarentena sem que ela vire cemitério de testes?",
+    "Como reproduzir e corrigir uma falha que ocorre uma vez em mil execuções?",
+    "Que práticas de design evitam a intermitência na origem?"
+   ],
+   "nao_cobre": [
+    "condições de corrida no código de produção (15)",
+    "confiabilidade da infraestrutura de integração contínua (13)",
+    "hermeticidade em profundidade (tópico isolamento-hermeticidade-e-dependencias-externas)"
+   ],
+   "cobre_obrigatorios": [
+    "testes flaky"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Titus Winters, Tom Manshreck, Hyrum Wright - Software Engineering at Google",
+     "Gerard Meszaros - xUnit Test Patterns: Refactoring Test Code"
+    ],
+    "artigos": [
+     "Qingzhou Luo, Farah Hariri, Lamyaa Eloussi, Darko Marinov - An Empirical Analysis of Flaky Tests (FSE 2014)",
+     "Owain Parry et al. - A Survey of Flaky Tests (ACM TOSEM, 2021)",
+     "Wing Lam et al. - iDFlakies: A Framework for Detecting and Partially Classifying Flaky Tests (ICST 2019)",
+     "Atif Memon et al. - Taming Google-Scale Continuous Testing (ICSE-SEIP 2017)"
+    ],
+    "blogs": [
+     "Martin Fowler - Eradicating Non-Determinism in Tests",
+     "John Micco - Flaky Tests at Google and How We Mitigate Them (Google Testing Blog)",
+     "Google Testing Blog - Where do our flaky tests come from?"
+    ],
+    "sites": [
+     "testing.googleblog.com",
+     "martinfowler.com/articles/nonDeterminism.html"
+    ]
+   },
+   "termos_busca": [
+    "flaky tests",
+    "non-deterministic tests",
+    "test quarantine",
+    "order-dependent tests",
+    "flaky test detection",
+    "test retries",
+    "testes flaky",
+    "testes intermitentes",
+    "testes não determinísticos",
+    "quarentena de testes"
+   ]
+  },
+  {
+   "ordem": 20,
+   "slug": "suite-de-testes-em-escala",
+   "titulo": "Suíte de testes em escala: velocidade, seleção e manutenção",
+   "escopo": "Manter a suíte útil conforme o sistema e o time crescem: orçamento de tempo de feedback por estágio; paralelização e fragmentação; seleção de testes por impacto da mudança e priorização; cache de resultados; divisão entre o que roda antes e depois da integração; propriedade e manutenção dos testes; remoção de testes de baixo valor; saúde da suíte como indicador acompanhado; custo computacional da execução.",
+   "perguntas_chave": [
+    "Qual tempo de feedback é aceitável em cada estágio e como defendê-lo quando a suíte cresce?",
+    "Como paralelizar com segurança e quais pré-requisitos de isolamento isso exige?",
+    "Como selecionar apenas os testes afetados por uma mudança sem perder segurança?",
+    "Como decidir que um teste deve ser apagado, reescrito ou movido de nível?",
+    "Quem é dono de um teste que quebra e como isso se organiza em bases compartilhadas?"
+   ],
+   "nao_cobre": [
+    "desenho do pipeline e estágios de entrega (13)",
+    "experiência do desenvolvedor e ambiente local (21)",
+    "intermitência (tópico testes-flaky)",
+    "custo de infraestrutura em geral (20)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Titus Winters, Tom Manshreck, Hyrum Wright - Software Engineering at Google",
+     "Jez Humble, David Farley - Continuous Delivery",
+     "Nicole Forsgren, Jez Humble, Gene Kim - Accelerate"
+    ],
+    "artigos": [
+     "Atif Memon et al. - Taming Google-Scale Continuous Testing (ICSE-SEIP 2017)",
+     "Mateusz Machalica et al. - Predictive Test Selection (ICSE-SEIP 2019)",
+     "Shin Yoo, Mark Harman - Regression Testing Minimization, Selection and Prioritization: A Survey (STVR, 2012)"
+    ],
+    "blogs": [
+     "Google Testing Blog - artigos sobre teste contínuo em escala",
+     "Engineering at Meta - Predictive test selection"
+    ],
+    "sites": [
+     "testing.googleblog.com",
+     "engineering.fb.com"
+    ]
+   },
+   "termos_busca": [
+    "test suite speed",
+    "test impact analysis",
+    "regression test selection",
+    "test prioritization",
+    "test parallelization sharding",
+    "slow test suite",
+    "suíte de testes lenta",
+    "seleção de testes por impacto",
+    "paralelização de testes"
+   ]
+  },
+  {
+   "ordem": 21,
+   "slug": "testes-de-carga",
+   "titulo": "Testes de carga e de desempenho",
+   "escopo": "Verificar o comportamento do sistema sob carga: tipos de teste (carga, estresse, pico, resistência, ponto de ruptura, escalabilidade) e a pergunta que cada um responde; modelagem da carga a partir do uso real; modelos aberto e fechado de geração de carga e a omissão coordenada; critérios de aprovação ligados a objetivos de serviço; ambiente representativo, dados e aquecimento; testes de carga em produção e seus cuidados; análise dos resultados e achado de gargalos; periodicidade e automação; erros clássicos que invalidam o teste.",
+   "perguntas_chave": [
+    "Que pergunta cada tipo de teste de carga responde e qual escolher para cada risco?",
+    "Como construir um modelo de carga realista a partir do tráfego observado?",
+    "Qual a diferença entre geradores de carga abertos e fechados e por que ela distorce as latências medidas?",
+    "Como definir critérios de aprovação e reprovação objetivos?",
+    "Quão parecido com produção o ambiente precisa ser, e quando testar na própria produção?",
+    "Quais erros de método tornam o resultado enganoso?"
+   ],
+   "nao_cobre": [
+    "benchmarking e microbenchmarks (5)",
+    "prevenção de regressões de desempenho (5)",
+    "percentis e latência de cauda como conceito (5)",
+    "capacity planning (5)",
+    "profiling (5)",
+    "chaos engineering (6)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Ian Molyneaux - The Art of Application Performance Testing",
+     "Brendan Gregg - Systems Performance: Enterprise and the Cloud",
+     "Betsy Beyer et al. (eds.) - Site Reliability Engineering: How Google Runs Production Systems",
+     "J.D. Meier et al. - Performance Testing Guidance for Web Applications (Microsoft patterns & practices)"
+    ],
+    "artigos": [
+     "Bianca Schroeder, Adam Wierman, Mor Harchol-Balter - Open Versus Closed: A Cautionary Tale (NSDI 2006)"
+    ],
+    "blogs": [
+     "Gil Tene - How NOT to Measure Latency (palestra)",
+     "Brendan Gregg - blog e material sobre metodologias de desempenho"
+    ],
+    "sites": [
+     "brendangregg.com",
+     "sre.google/sre-book"
+    ]
+   },
+   "termos_busca": [
+    "load testing",
+    "stress test soak test spike test",
+    "workload modeling",
+    "open vs closed workload model",
+    "coordinated omission",
+    "load testing in production",
+    "testes de carga",
+    "teste de estresse",
+    "teste de desempenho",
+    "modelagem de carga"
+   ]
+  },
+  {
+   "ordem": 22,
+   "slug": "testes-em-producao",
+   "titulo": "Testes em produção",
+   "escopo": "Verificar o sistema no único ambiente que tem tráfego, dados e escala reais: por que ambientes de pré-produção não bastam; verificação pós-implantação e smoke tests em produção; transações e sondas sintéticas contínuas; espelhamento e reprodução de tráfego; comparação entre versão nova e antiga em paralelo; contas, tenants e dados de teste dentro da produção e como isolá-los de métricas, cobranças e efeitos externos; limitação do raio de impacto e critérios de interrupção; salvaguardas, ética e conformidade; como a prática se apoia em liberação progressiva e observabilidade.",
+   "perguntas_chave": [
+    "Que classes de defeito só aparecem em produção e por que homologação não as reproduz?",
+    "Como executar verificações sintéticas em produção sem afetar clientes, dados e indicadores de negócio?",
+    "Como espelhar ou reproduzir tráfego real com segurança, inclusive para operações de escrita?",
+    "Como comparar o comportamento de uma nova implementação com a atual usando tráfego real?",
+    "Que salvaguardas são pré-requisito para testar em produção?",
+    "Como lidar com efeitos externos irreversíveis (pagamentos, mensagens, integrações)?"
+   ],
+   "nao_cobre": [
+    "feature flags e deploy canary e blue/green como mecanismo (13)",
+    "testes A/B e experimentação de produto (27)",
+    "chaos engineering (6)",
+    "alertas, SLO e debugging em produção (12)",
+    "rollback (13)"
+   ],
+   "cobre_obrigatorios": [
+    "testes em produção"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Betsy Beyer et al. (eds.) - Site Reliability Engineering: How Google Runs Production Systems",
+     "Charity Majors, Liz Fong-Jones, George Miranda - Observability Engineering",
+     "Sam Newman - Building Microservices"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Cindy Sridharan - Testing in Production, the safe way",
+     "Cindy Sridharan - Testing Microservices, the sane way",
+     "Charity Majors - I test in prod (Increment)",
+     "Rouan Wilsenach - QA in Production (martinfowler.com)",
+     "Martin Fowler - SyntheticMonitoring",
+     "Martin Fowler - DarkLaunching"
+    ],
+    "sites": [
+     "martinfowler.com/articles/qa-in-production.html",
+     "sre.google/sre-book",
+     "increment.com/testing"
+    ]
+   },
+   "termos_busca": [
+    "testing in production",
+    "synthetic monitoring transactions",
+    "traffic shadowing mirroring",
+    "traffic replay testing",
+    "post-deployment verification",
+    "test tenants in production",
+    "testes em produção",
+    "monitoramento sintético",
+    "espelhamento de tráfego",
+    "verificação pós-implantação"
+   ]
+  },
+  {
+   "ordem": 23,
+   "slug": "testes-exploratorios-e-qualidade-manual",
+   "titulo": "Testes exploratórios e verificação manual",
+   "escopo": "O que a automação não cobre: teste exploratório como aprendizado, desenho e execução simultâneos; sessões com missão e tempo delimitado, heurísticas e roteiros de exploração; papel de especialistas em qualidade em times que automatizam; sessões coletivas de caça a defeitos e uso interno do produto antes do lançamento; quando a verificação manual roteirizada ainda se justifica; como transformar achados em testes automatizados e em melhorias de estratégia.",
+   "perguntas_chave": [
+    "Que tipos de problema o teste exploratório encontra que a automação não encontra?",
+    "Como estruturar sessões exploratórias para que sejam repetíveis e rendam relato útil?",
+    "Quais heurísticas guiam a exploração de uma funcionalidade nova?",
+    "Qual o papel de um especialista em qualidade em um time com alta automação?",
+    "Como decidir entre automatizar um cenário e mantê-lo como verificação manual?"
+   ],
+   "nao_cobre": [
+    "pesquisa com usuários e testes de usabilidade (27)",
+    "testes de segurança manuais e pentest (10)",
+    "acessibilidade (19)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Elisabeth Hendrickson - Explore It! Reduce Risk and Increase Confidence with Exploratory Testing",
+     "Cem Kaner, James Bach, Bret Pettichord - Lessons Learned in Software Testing",
+     "James Whittaker - Exploratory Software Testing",
+     "Lisa Crispin, Janet Gregory - Agile Testing: A Practical Guide for Testers and Agile Teams"
+    ],
+    "artigos": [
+     "James Bach - Exploratory Testing Explained",
+     "Jonathan Bach - Session-Based Test Management"
+    ],
+    "blogs": [
+     "James Bach - blog da Satisfice",
+     "Michael Bolton - blog da DevelopSense"
+    ],
+    "sites": [
+     "satisfice.com",
+     "developsense.com",
+     "ministryoftesting.com"
+    ]
+   },
+   "termos_busca": [
+    "exploratory testing",
+    "session-based test management",
+    "test heuristics",
+    "testing vs checking",
+    "bug bash",
+    "dogfooding",
+    "testes exploratórios",
+    "teste manual versus automatizado",
+    "sessões de teste exploratório"
+   ]
+  },
+  {
+   "ordem": 24,
+   "slug": "code-review",
+   "titulo": "Code review",
+   "escopo": "Revisão de código como prática de qualidade e de disseminação de conhecimento: objetivos reais (defeitos, manutenibilidade, aprendizado, propriedade compartilhada) e o que a evidência mostra que ela entrega; o que revisar e em que ordem (design, correção, testes, legibilidade); tamanho e preparo da mudança pelo autor; como escrever e receber comentários; tempo de resposta e impacto no fluxo; o que delegar a verificações automáticas; inspeção formal, revisão assíncrona e programação em par ou em grupo como alternativas; revisão de código gerado por máquina; antipadrões (aprovação automática, guarda de portão, discussões de estilo).",
+   "perguntas_chave": [
+    "Quais benefícios o code review de fato produz, segundo os estudos empíricos?",
+    "O que um revisor deve verificar e o que deve ser deixado para ferramentas?",
+    "Como o tamanho da mudança e o tempo de resposta afetam a eficácia e o fluxo?",
+    "Como redigir comentários que distinguem bloqueio, sugestão e preferência?",
+    "Quando programação em par ou revisão síncrona substitui a revisão assíncrona?",
+    "Como adaptar a revisão quando boa parte do código é gerada por assistentes?",
+    "Quais disfunções sociais a prática costuma criar e como preveni-las?"
+   ],
+   "nao_cobre": [
+    "estratégia de branches e integração na linha principal (13)",
+    "análise estática e métricas de código (3)",
+    "revisão de segurança e ciclo de desenvolvimento seguro (10)",
+    "revisão de decisões de arquitetura e ADRs (18)",
+    "ownership de código entre times (21)"
+   ],
+   "cobre_obrigatorios": [
+    "code review"
+   ],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Titus Winters, Tom Manshreck, Hyrum Wright - Software Engineering at Google",
+     "Karl Wiegers - Peer Reviews in Software: A Practical Guide",
+     "Jason Cohen - Best Kept Secrets of Peer Code Review",
+     "Steve McConnell - Code Complete"
+    ],
+    "artigos": [
+     "Michael Fagan - Design and Code Inspections to Reduce Errors in Program Development (IBM Systems Journal, 1976)",
+     "Alberto Bacchelli, Christian Bird - Expectations, Outcomes, and Challenges of Modern Code Review (ICSE 2013)",
+     "Caitlin Sadowski et al. - Modern Code Review: A Case Study at Google (ICSE-SEIP 2018)",
+     "Peter Rigby, Christian Bird - Convergent Contemporary Software Peer Review Practices (ESEC/FSE 2013)",
+     "Shane McIntosh et al. - The Impact of Code Review Coverage and Code Review Participation on Software Quality (MSR 2014)"
+    ],
+    "blogs": [
+     "Google Engineering Practices - Code Review Developer Guide",
+     "Martin Fowler - On Pair Programming (Birgitta Böckeler, Nina Siessegger)",
+     "Conventional Comments"
+    ],
+    "sites": [
+     "google.github.io/eng-practices/review",
+     "conventionalcomments.org",
+     "martinfowler.com/articles/on-pair-programming.html"
+    ]
+   },
+   "termos_busca": [
+    "code review best practices",
+    "modern code review empirical study",
+    "code review turnaround time",
+    "small pull requests",
+    "code inspection Fagan",
+    "pair programming vs code review",
+    "reviewing AI-generated code",
+    "code review",
+    "revisão de código",
+    "boas práticas de revisão de código"
+   ]
+  },
+  {
+   "ordem": 25,
+   "slug": "gestao-de-defeitos-e-testes-de-regressao",
+   "titulo": "Gestão de defeitos e testes de regressão",
+   "escopo": "O ciclo de um defeito do relato à prevenção: relato reproduzível, triagem por severidade e prioridade, redução do caso a um exemplo mínimo, localização por bissecção do histórico, teste que reproduz o defeito antes da correção, análise de por que escapou e em que nível deveria ter sido pego, agrupamento de defeitos e uso desses dados para ajustar a estratégia; políticas de tolerância a defeitos conhecidos; diferença entre corrigir sintoma e causa.",
+   "perguntas_chave": [
+    "O que torna um relato de defeito acionável?",
+    "Como reduzir e localizar um defeito de forma sistemática?",
+    "Por que escrever o teste que falha antes de corrigir, e em que nível escrevê-lo?",
+    "Como analisar defeitos escapados para melhorar a estratégia de testes?",
+    "Como decidir entre corrigir já, agendar ou aceitar um defeito conhecido?"
+   ],
+   "nao_cobre": [
+    "postmortem e gestão de incidentes (12)",
+    "debugging em produção (12)",
+    "débito técnico (18)",
+    "taxonomia e tratamento de erros no código (16)",
+    "gestão de vulnerabilidades (10)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Andreas Zeller - Why Programs Fail: A Guide to Systematic Debugging",
+     "David Agans - Debugging: The 9 Indispensable Rules for Finding Even the Most Elusive Software and Hardware Problems",
+     "Cem Kaner, James Bach, Bret Pettichord - Lessons Learned in Software Testing",
+     "Steve McConnell - Code Complete"
+    ],
+    "artigos": [
+     "Andreas Zeller, Ralf Hildebrandt - Simplifying and Isolating Failure-Inducing Input (IEEE TSE, 2002)"
+    ],
+    "blogs": [
+     "Simon Tatham - How to Report Bugs Effectively"
+    ],
+    "sites": [
+     "chiark.greenend.org.uk/~sgtatham/bugs.html"
+    ]
+   },
+   "termos_busca": [
+    "defect management triage",
+    "regression test for bug fix",
+    "delta debugging",
+    "bisecting regressions",
+    "escaped defect analysis",
+    "minimal reproducible example",
+    "gestão de defeitos",
+    "teste de regressão",
+    "triagem de bugs",
+    "análise de defeitos escapados"
+   ]
+  },
+  {
+   "ordem": 26,
+   "slug": "antipadroes-e-criterios-de-escolha-em-testes",
+   "titulo": "Antipadrões e critérios de escolha em testes e qualidade",
+   "escopo": "Síntese para decisão: qual técnica aplicar a qual risco e contexto (tipo de sistema, estágio do produto, criticidade, tamanho do time); calibragem do investimento em qualidade; antipadrões recorrentes de estratégia (portfólio invertido, cobertura como meta, mocks em excesso, suíte lenta e ignorada, dependência de homologação compartilhada, qualidade terceirizada a uma etapa final, testes que nunca falham); sinais de alerta e caminhos de correção; mapa de combinação das técnicas dos demais tópicos.",
+   "perguntas_chave": [
+    "Dado um sistema e seus riscos, que combinação mínima de técnicas de teste o protege?",
+    "Como o investimento em testes deve variar entre protótipo, produto em crescimento e sistema crítico?",
+    "Quais antipadrões de estratégia de testes são mais comuns e como reconhecê-los cedo?",
+    "Que sinais indicam que a suíte deixou de gerar confiança?",
+    "Como priorizar a recuperação de uma base com pouca ou má cobertura de testes?"
+   ],
+   "nao_cobre": [
+    "detalhamento de cada técnica (tópicos próprios deste assunto)",
+    "calibragem do design de código ao contexto (3)",
+    "análise de trade-offs arquiteturais (1)",
+    "débito técnico (18)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Titus Winters, Tom Manshreck, Hyrum Wright - Software Engineering at Google",
+     "Vladimir Khorikov - Unit Testing Principles, Practices, and Patterns",
+     "Jez Humble, David Farley - Continuous Delivery",
+     "Michael Feathers - Working Effectively with Legacy Code",
+     "Cem Kaner, James Bach, Bret Pettichord - Lessons Learned in Software Testing"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Martin Fowler - On the Diverse And Fantastical Shapes of Testing",
+     "Kent C. Dodds - Write tests. Not too many. Mostly integration.",
+     "Cindy Sridharan - Testing Microservices, the sane way",
+     "Kent Beck - Test Desiderata"
+    ],
+    "sites": [
+     "martinfowler.com/testing",
+     "testing.googleblog.com"
+    ]
+   },
+   "termos_busca": [
+    "testing anti-patterns",
+    "test strategy trade-offs",
+    "how much testing is enough",
+    "software testing anti-patterns",
+    "choosing test techniques by risk",
+    "antipadrões de testes",
+    "quanto testar",
+    "critérios de escolha de técnicas de teste"
+   ]
+  }
+ ]
+}

@@ -38,7 +38,7 @@ Legenda de status: ✅ pronto · ⏳ pendente
 | 8 | [mensageria-e-processamento-assincrono](assuntos/mensageria-e-processamento-assincrono/INDICE.md) | houver filas, eventos, jobs ou pipelines | ✅ |
 | 9 | [apis-e-contratos](assuntos/apis-e-contratos/INDICE.md) | expuser ou consumir APIs, webhooks, SDKs | ✅ |
 | 10 | [seguranca-por-design](assuntos/seguranca-por-design/INDICE.md) | sempre: threat modeling, segredos, criptografia, OWASP, privacidade | ✅ |
-| 11 | testes-e-qualidade | for definir estratégia de testes e revisão | ⏳ |
+| 11 | [testes-e-qualidade](assuntos/testes-e-qualidade/INDICE.md) | for definir estratégia de testes e revisão | ✅ |
 | 12 | observabilidade-e-operacao | o sistema for para produção | ⏳ |
 | 13 | entrega-continua | for configurar pipeline, deploy, rollback | ⏳ |
 | 14 | tempo-dinheiro-e-identificadores | lidar com datas, valores monetários ou IDs | ⏳ |
