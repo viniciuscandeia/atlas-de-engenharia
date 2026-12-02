@@ -25,12 +25,14 @@ As quatro garantias clássicas:
 Existe ainda **prefixo consistente**: toda leitura retorna um estado correspondente a algum prefixo da sequência de escritas, nunca um estado com uma escrita posterior presente e uma anterior ausente. É a garantia contra "ver a resposta antes da pergunta". Difere das quatro acima: MR e RYW falam do passado do cliente; prefixo consistente fala da integridade da ordem das escritas em si, e vale mesmo para um cliente que nunca escreveu. Quando as escritas são particionadas, escritas independentes em partições diferentes replicam em velocidades distintas e o prefixo só é garantido dentro de cada partição (ou de um grupo que replica junto).
 
 Relações úteis:
+
 - As quatro garantias da sessão juntas formam o que a literatura chama de consistência causal (MR + MW + WFR + RYW). Cada uma isolada é mais fraca e mais barata. Ver [relógios lógicos e causalidade](./03-relogios-logicos-e-causalidade.md).
 - Nenhuma delas dá atomicidade, serialização, isolamento entre sessões concorrentes nem atualidade global: duas sessões diferentes podem ver estados diferentes para sempre enquanto houver atraso. Ver [modelos de consistência](./06-modelos-de-consistencia.md).
 - WFR e MW alteram ordenação e propagação de escritas, portanto afetam todos os clientes, não só a sessão que as pediu. RYW e MR afetam apenas a escolha de onde ler.
 - Disponibilidade: RYW, MR, MW e WFR são alcançáveis com **disponibilidade aderente** (*sticky*): continuam disponíveis em partição desde que o cliente permaneça na mesma réplica. Com disponibilidade total (cliente pode trocar de réplica a qualquer momento sem esperar) só MR, MW e WFR são obteníveis em geral; RYW exige que a réplica alcançada contenha as escritas da sessão. Em partição, trocar de réplica pode obrigar a esperar ou a falhar.
 
 **Mecanismo-base.** Cada escrita aceita ganha um identificador único e ordenável por réplica (por exemplo, par réplica+contador, ou posição em um log). O cliente (ou um gerente de sessão) mantém dois resumos compactos:
+
 - **conjunto/vetor de escritas** (`write_token`): escritas da própria sessão;
 - **conjunto/vetor de leituras** (`read_token`): escritas relevantes para o que a sessão já leu.
 
@@ -79,6 +81,7 @@ Antes de cada operação, o gerente de sessão verifica se a réplica escolhida 
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Escopo de sessão definido (usuário, dispositivo, fluxo) e anotado no contrato.
 - [ ] Lista das leituras que precisam de RYW, MR ou prefixo consistente; as demais declaradas sem garantia.
 - [ ] Formato do token escolhido (escalar, posição de log, vetor) e regra de join definida.
@@ -91,6 +94,7 @@ Antes de cada operação, o gerente de sessão verifica se a réplica escolhida 
 - [ ] Invariantes que exigem consistência mais forte identificadas e tratadas à parte.
 
 **Ao revisar**
+
 - [ ] Nenhum caminho de leitura ignora o token quando a operação promete RYW/MR.
 - [ ] Nenhum serviço intermediário descarta ou sobrescreve o token.
 - [ ] O token do cliente só avança (join), nunca retrocede.
@@ -162,16 +166,20 @@ Observações: (1) `read_pos` garante MR porque a próxima leitura exige réplic
 ## Referências
 
 **Livros**
+
 - Martin Kleppmann, *Designing Data-Intensive Applications*, capítulo 5 (Replication), seção "Problems with Replication Lag" — https://dataintensive.net/ — embasa: ler as próprias escritas, leituras monotônicas, prefixo consistente, remédios por afinidade e por leitura no líder, problema multi-dispositivo. (não aberto: citado por conhecimento consolidado; a página aberta confirma só os dados do livro, e o conteúdo é confirmado pelo artigo de Terry et al. abaixo.)
 
 **Artigos/papers**
+
 - Douglas Terry et al., *Session Guarantees for Weakly Consistent Replicated Data* — https://www.cs.cornell.edu/courses/cs734/2000fa/cached%20papers/SessionGuaranteesPDIS_1.html — embasa: definição das quatro garantias, identificadores de escrita, conjuntos de leitura e escrita, vetores de versão, verificação de domínio na réplica, custos e trade-offs de disponibilidade.
 
 **Blogs**
+
 - Michael Whittaker, notas *Consistency in Distributed Systems*, página "Replicated Data Consistency Explained Through Baseball" (resumo do artigo de Doug Terry) — https://mwhittaker.github.io/consistency_in_distributed_systems/1_baseball.html — embasa: seis garantias de leitura (forte, eventual, prefixo consistente, obsolescência limitada, leituras monotônicas, ler as próprias escritas) e que papéis de cliente diferentes precisam de garantias diferentes.
 - Peter Bailis, *Linearizability versus Serializability* — http://www.bailis.org/blog/linearizability-versus-serializability/ — embasa: linearizabilidade exige coordenação e não é alcançável com disponibilidade total (limite de quando garantias de sessão deixam de bastar).
 
 **Sites/guias de referência**
+
 - Jepsen, *Consistency Models* — https://jepsen.io/consistency — embasa: modelo como conjunto de históricos permitidos.
 - Jepsen, *Read Your Writes* — https://jepsen.io/consistency/models/read-your-writes — embasa: definição formal por ordem de sessão e visibilidade; disponibilidade aderente (sticky).
 - Jepsen, *Causal Consistency* — https://jepsen.io/consistency/models/causal — embasa: disponibilidade aderente da consistência causal e as quatro garantias; disponibilidade total exclui RYW e causal.

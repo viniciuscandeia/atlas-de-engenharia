@@ -14,6 +14,7 @@ relacionados: [sistemas-distribuidos-e-consistencia/02-relogios-fisicos-e-incert
 Um modelo tem três eixos independentes.
 
 **1. Comportamento da rede (enlaces).**
+
 - *Enlace confiável (perfeito):* mensagem é recebida se e somente se foi enviada; pode haver reordenação.
 - *Enlace de perda justa (fair-loss):* mensagens podem ser perdidas, duplicadas e reordenadas, mas, se o emissor reenviar indefinidamente, a mensagem acaba chegando.
 - *Enlace arbitrário (adversário ativo):* um atacante pode ler, alterar, descartar, forjar e reproduzir mensagens.
@@ -21,6 +22,7 @@ Um modelo tem três eixos independentes.
 - Conversões: perda justa vira confiável com retransmissão no emissor e filtragem de duplicatas no receptor (o custo é espera ilimitada durante a partição, e a mensagem se perde se o emissor cair no meio da retransmissão). Arbitrário vira perda justa com criptografia de transporte e autenticação, que impede leitura, alteração, forja e reprodução, mas não impede o adversário de bloquear a comunicação.
 
 **2. Comportamento dos nós (modelo de falha).**
+
 - *Parada definitiva (crash-stop):* o nó executa corretamente e, em algum momento, para para sempre.
 - *Parada com recuperação (crash-recovery):* o nó pode parar e reiniciar. Só o que foi gravado em armazenamento durável sobrevive; memória volátil se perde. O nó pode perder mensagens recebidas enquanto estava fora. Para o protocolo, um nó que cai e volta sem estado durável equivale a um nó novo com identidade antiga, o que costuma quebrar premissas de quórum.
 - *Omissão:* o nó executa, mas deixa de enviar ou receber algumas mensagens (por exemplo, fila cheia, filtro de rede).
@@ -28,6 +30,7 @@ Um modelo tem três eixos independentes.
 - Os modelos formam hierarquia de generalidade: bizantino inclui recuperação, que inclui parada definitiva. Um algoritmo correto num modelo mais geral vale nos mais restritos, mas custa mais caro.
 
 **3. Sincronia (premissas de tempo).**
+
 - *Síncrono:* existe um limite superior conhecido para o atraso de mensagem e para a velocidade de execução dos nós. Facilita muito os problemas, e é tentador assumir porque costuma ser verdade. Mas "quase sempre" não é "sempre": algoritmos síncronos falham de forma catastrófica quando o limite é violado, mesmo raramente e por pouco tempo.
 - *Assíncrono:* nenhuma premissa de tempo. Mensagens podem demorar arbitrariamente e um nó pode pausar enquanto os outros seguem. Algoritmos desse modelo são muito robustos a picos de latência, mas alguns problemas são impossíveis nele.
 - *Parcialmente síncrono:* o sistema é síncrono na maior parte do tempo, mas pode passar a se comportar de forma assíncrona de modo imprevisível (variantes: os limites existem mas são desconhecidos, ou só valem depois de um instante desconhecido). É o compromisso que descreve a maioria dos sistemas práticos e exige cuidado no uso.
@@ -35,6 +38,7 @@ Um modelo tem três eixos independentes.
 - Violações práticas de sincronia: perda de mensagem com retransmissão, filas por congestionamento, pausas do coletor de memória, troca de contexto, falta de página, contenção de disco, desvio de relógio.
 
 **Propriedades de correção.**
+
 - *Safety (segurança):* "nada de ruim acontece nunca". Uma violação aparece num prefixo finito da execução e é irreversível: toda continuação continua violando. Exemplos: dois nós nunca decidem valores diferentes; dois processos nunca estão juntos na seção crítica; um prazo fixo é uma propriedade de safety.
 - *Liveness (progresso):* "algo bom acaba acontecendo". Nenhum prefixo finito a viola, pois sempre pode ser estendido para satisfazê-la. Exemplos: todo nó correto acaba decidindo; todo pedido acaba sendo respondido. Prazo sem limite fixo ("eventualmente") é liveness.
 - Decomposição: toda propriedade de uma execução é a conjunção de uma de safety com uma de liveness. Safety se prova com invariante; liveness, com argumento de bem-fundação e normalmente com premissas de equidade (fairness) e de tempo.
@@ -45,11 +49,13 @@ Um modelo tem três eixos independentes.
 **Dois generais (rede).** Dois exércitos só se comunicam por mensageiros que podem ser capturados e precisam atacar juntos. Nenhum protocolo finito de mensagens e confirmações garante que ambos saibam, com certeza, que o outro vai atacar: a última mensagem pode sempre se perder, e cada confirmação exige outra confirmação. Consequência: sobre enlace com perda, **acordo com certeza em número finito de mensagens é impossível**. É a raiz do fato de que o remetente nunca sabe se a falta de resposta é perda do pedido, perda da resposta, lentidão ou queda do destino. Também ensina que se pode atingir confiança probabilística crescente, mas nunca certeza.
 
 **Generais bizantinos (nós).** Um comandante e tenentes precisam concordar numa ordem, e alguns são traidores. Condições de consistência interativa: (IC1) todos os tenentes leais obedecem à mesma ordem; (IC2) se o comandante é leal, todo tenente leal obedece à ordem dele. Resultados:
+
 - Com mensagens orais (conteúdo inteiramente sob controle do emissor, sem assinatura), é preciso `n >= 3f + 1` nós para tolerar `f` traidores. Com três generais não há solução para um traidor. O algoritmo de mensagens orais gasta `f + 1` rodadas e é recursivo.
 - Com mensagens assinadas (não forjáveis, com repasse assinado), o requisito de número de nós cai muito (basta `n >= f + 2` para o acordo entre leais no modelo síncrono do artigo), mas o problema continua difícil na prática, e a rede precisa ser suficientemente conectada.
 - O resultado `3f + 1` vale também no modelo parcialmente síncrono; o limiar para protocolos práticos de acordo bizantino é a maioria qualificada de mais de dois terços.
 
 **Impossibilidade do consenso assíncrono determinístico (FLP).** Modelo: rede assíncrona com enlaces confiáveis (mensagens chegam, sem limite de atraso), nós com parada definitiva, **no máximo um** nó falho. Consenso exige: *terminação* (todo nó correto decide), *acordo* (ninguém decide valor diferente), *validade* (o valor decidido foi proposto por algum nó). Teorema: nenhum protocolo determinístico garante terminação em toda execução admissível. Esboço: existe configuração inicial *bivalente* (o resultado ainda pode ser 0 ou 1); e, de uma configuração bivalente, sempre existe uma ordem de entrega de mensagens que leva a outra bivalente; um escalonador adversário entrega todas as mensagens (execução admissível) mas mantém o sistema indeciso para sempre.
+
 - O que FLP **proíbe**: garantir liveness (terminação) de consenso determinístico num modelo puramente assíncrono com ao menos uma falha possível.
 - O que FLP **não proíbe**: safety (acordo e validade continuam garantíveis); consenso em modelos síncronos ou parcialmente síncronos; consenso randomizado (probabilidade de não decidir tende a zero); consenso com detectores de falha; execuções que decidem na prática (a execução infinita indecisa existe, mas é raríssima).
 - Razão estrutural: num sistema assíncrono é impossível distinguir um nó lento de um nó morto. Se o protocolo esperar o nó suspeito, pode bloquear para sempre; se não esperar, pode excluir um nó vivo e divergir.
@@ -95,6 +101,7 @@ Um modelo tem três eixos independentes.
 ## Checklist
 
 **Ao planejar**
+
 - [ ] O modelo (enlace, falha de nó, sincronia) está escrito e revisado pelo time.
 - [ ] Cada garantia está classificada como safety ou liveness, com a premissa de que a liveness depende.
 - [ ] O nível de falha (parada definitiva, recuperação, bizantino) está justificado com base em quem opera os nós e em quem pode trapacear.
@@ -105,6 +112,7 @@ Um modelo tem três eixos independentes.
 - [ ] As falácias foram percorridas uma a uma para as integrações do desenho.
 
 **Ao revisar**
+
 - [ ] O que acontece durante partição, pausa longa de um nó e reinício de um nó está descrito: safety mantida, liveness suspensa e retomada.
 - [ ] Não há promessa de terminação garantida de consenso determinístico em rede assíncrona.
 - [ ] Não há suposição de que a rede entrega, entrega uma vez, entrega em ordem ou entrega dentro de um prazo.
@@ -173,18 +181,22 @@ O prazo da operação afeta apenas a liveness (quanto tempo até desistir de esp
 ## Referências
 
 **Livros**
+
 - Martin Kleppmann, *Designing Data-Intensive Applications*, cap. 8 (The Trouble with Distributed Systems: falhas parciais, redes não confiáveis, relógios não confiáveis, modelos de sistema, safety e liveness) e cap. 9 (consistência e consenso, com a impossibilidade FLP) — (não aberto: citado por conhecimento consolidado) — embasa: modelos de sincronia e de falha, safety/liveness e a intuição lento vs. morto; as regras foram confirmadas nas notas de aula do mesmo autor, listadas abaixo.
 
 **Artigos/papers**
+
 - Leslie Lamport, Robert Shostak, Marshall Pease, *The Byzantine Generals Problem* — https://lamport.org/pubs/byz.pdf — embasa: condições IC1 e IC2, impossibilidade com três generais e um traidor, requisito `3m + 1` com mensagens orais, caso de mensagens assinadas.
 - Martin Kleppmann cita nas notas de aula (abaixo) os artigos de Fischer, Lynch e Paterson (impossibilidade do consenso), Dwork, Lynch e Stockmeyer (sincronia parcial) e Chandra e Toueg (detectores de falha); o conteúdo desses resultados foi lido nas fontes secundárias abertas listadas aqui, não nos artigos originais (os links diretos dos originais não puderam ser lidos).
 
 **Blogs**
+
 - Henry Robinson, *A Brief Tour of FLP Impossibility* — https://www.the-paper-trail.org/post/2008-08-13-a-brief-tour-of-flp-impossibility/ — embasa: premissas do modelo FLP, enunciado, esboço por bivalência, o que FLP não diz e como sistemas práticos o contornam.
 - Marc Brooker, *Model checking* (post de 2014) — https://brooker.co.za/blog/2014/03/08/model-checking.html — embasa: algoritmos com reputação e prova informal podem estar incorretos; valor da especificação formal e verificação de modelo.
 - Jeff Hodges, *Notes on Distributed Systems for Young Bloods* — https://www.somethingsimilar.com/2013/01/14/notes-on-distributed-systems-for-young-bloods/ — embasa: falha parcial como dificuldade central, projetar para falha, estudar dois generais e generais bizantinos.
 
 **Sites/guias de referência**
+
 - Martin Kleppmann, *Concurrent and Distributed Systems* (notas de aula, Universidade de Cambridge) — https://www.cl.cam.ac.uk/teaching/2122/ConcDisSys/dist-sys-notes.pdf — embasa: problema dos dois generais, modelos de enlace, de falha de nó e de sincronia, conversões entre tipos de enlace, detector de falha perfeito e eventualmente perfeito, `3f + 1`.
 - Wikipedia, *Safety and liveness properties* — https://en.wikipedia.org/wiki/Safety_and_liveness_properties — embasa: definições de safety e liveness, decomposição de Alpern e Schneider, observação de violações em prefixos finitos.
 - Wikipedia, *Fallacies of distributed computing* — https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing — embasa: lista das oito falácias, a nona (confiança na outra parte) e a atribuição histórica.

@@ -1,8 +1,8 @@
 ---
-assunto: sistemas-distribuidos-e-consistencia
-topico: consistencia-eventual-na-pratica
-resumo: Como projetar com convergência assíncrona: o que a consistência eventual garante, como medir a janela de inconsistência, quais mecanismos fazem réplicas convergirem e como o produto lida com leitura defasada.
-quando_ler: ao aceitar replicação assíncrona ou escrita com disponibilidade acima de consistência, ao definir um limite de defasagem aceitável, ao desenhar telas que mostram dado que pode estar velho ou ao decidir quais invariantes exigem coordenação
+assunto: "sistemas-distribuidos-e-consistencia"
+topico: "consistencia-eventual-na-pratica"
+resumo: "Como projetar com convergência assíncrona: o que a consistência eventual garante, como medir a janela de inconsistência, quais mecanismos fazem réplicas convergirem e como o produto lida com leitura defasada."
+quando_ler: "ao aceitar replicação assíncrona ou escrita com disponibilidade acima de consistência, ao definir um limite de defasagem aceitável, ao desenhar telas que mostram dado que pode estar velho ou ao decidir quais invariantes exigem coordenação"
 relacionados: [sistemas-distribuidos-e-consistencia/05-cap-e-pacelc, sistemas-distribuidos-e-consistencia/06-modelos-de-consistencia, sistemas-distribuidos-e-consistencia/08-garantias-de-sessao, sistemas-distribuidos-e-consistencia/09-quoruns, sistemas-distribuidos-e-consistencia/10-conflitos-em-replicacao-multi-lider-e-sem-lider, sistemas-distribuidos-e-consistencia/11-protocolos-epidemicos-e-associacao-ao-grupo, sistemas-distribuidos-e-consistencia/14-escrita-dupla-e-outbox, sistemas-distribuidos-e-consistencia/15-saga, sistemas-distribuidos-e-consistencia/16-reserva-reconciliacao-e-invariantes-entre-servicos, sistemas-distribuidos-e-consistencia/17-coordenacao-minima-e-monotonicidade, sistemas-distribuidos-e-consistencia/23-escolha-de-garantias-e-antipadroes, banco-de-dados/INDICE]
 ---
 # Consistência eventual na prática
@@ -86,6 +86,7 @@ O modelo é uma lente de análise e previsão, não um mecanismo que imponha lim
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Cada dado replicado tem limite de defasagem declarado (tempo e versões) e dono de negócio que o aprovou.
 - [ ] Cada invariante foi classificado: tolera divergência com compensação ou exige coordenação.
 - [ ] Existe caminho de leitura forte para decisões irreversíveis.
@@ -98,6 +99,7 @@ O modelo é uma lente de análise e previsão, não um mecanismo que imponha lim
 - [ ] Plano de teste cobre defasagem injetada, partição, reentrega e reordenação.
 
 **Ao revisar**
+
 - [ ] Nenhuma decisão irreversível usa leitura potencialmente defasada sem verificação condicional.
 - [ ] Nenhum incremento em linha é aplicado a partir de mensagem sem deduplicação.
 - [ ] Reparo na leitura não é o único mecanismo.
@@ -203,17 +205,21 @@ teste "invariante exige coordenação"
 ## Referências
 
 **Livros**
+
 - Martin Kleppmann, *Designing Data-Intensive Applications*, capítulo de replicação (atraso de replicação, reparo na leitura, anti-entropia) — https://dataintensive.net/ — embasa: escopo e posição do livro (a página oficial foi aberta, mas não traz o texto do capítulo; o conteúdo de reparo na leitura e anti-entropia é confirmado pelo paper de Dynamo e pelo artigo de Vogels abaixo) (não aberto: citado por conhecimento consolidado).
 
 **Artigos/papers**
+
 - Werner Vogels, "Eventually Consistent" — https://www.allthingsdistributed.com/2008/12/eventually_consistent.html — embasa: definição, janela de inconsistência e seus fatores, variantes (causal, leitura das próprias escritas, sessão, monotônica), limite prático da janela frente à próxima carga de página.
 - Dan Pritchett, "BASE: An Acid Alternative", ACM Queue, 2008 — https://www.cs.swarthmore.edu/~soni/cs44/f18/BASEvsACID.pdf — embasa: modelo BASE, produto das disponibilidades, desacoplamento por fila persistente na mesma transação, idempotência e deduplicação, envolvimento do produto na escolha do que relaxar.
 - DeCandia et al., "Dynamo: Amazon's Highly Available Key-value Store", SOSP 2007 — https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf — embasa: entrega adiada de escrita, quórum relaxado, reparo na leitura, anti-entropia com árvores de hash, observação de que versões divergentes são raras em operação e crescem com escritores concorrentes, e não com falhas.
 - Peter Bailis et al., "Probabilistically Bounded Staleness for Practical Partial Quorums", VLDB 2012 — http://pbs.cs.berkeley.edu/pbs-vldb2012.pdf (também https://arxiv.org/pdf/1204.6082) — embasa: k-defasagem, t-visibilidade, modelo de decomposição da latência, efeito da cauda de latência de escrita sobre a janela, resultados empíricos.
 
 **Blogs**
+
 - Peter Bailis, "Understanding Weak Isolation Is a Serious Problem" — http://www.bailis.org/blog/understanding-weak-isolation-is-a-serious-problem/ — embasa: anomalias de garantias fracas, dependência da semântica da aplicação, semelhança com consistência eventual e a posição minoritária de raciocinar por invariantes.
 - Werner Vogels, All Things Distributed (blog) — mesma publicação acima.
 
 **Sites/guias de referência**
+
 - Jepsen, "Consistency Models" — https://jepsen.io/consistency — embasa: definição de modelo de consistência como propriedade de segurança que delimita históricos legais.

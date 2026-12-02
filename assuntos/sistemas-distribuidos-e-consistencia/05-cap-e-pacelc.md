@@ -26,6 +26,7 @@ relacionados: [sistemas-distribuidos-e-consistencia/01-modelos-de-sistema-e-limi
 **Partição como limite de tempo.** Na prática, partição é detectada por timeout: "a resposta não chegou em T". Insistir em esperar indefinidamente é escolher consistência sobre disponibilidade; encurtar T faz o sistema entrar em modo de partição mais vezes, inclusive quando a rede só está lenta. Portanto latência e partição são a mesma decisão vista de ângulos diferentes. A detecção é local: nós podem discordar sobre se há partição.
 
 **Por que CP/AP por sistema inteiro engana.**
+
 - Um mesmo sistema tem operações com garantias diferentes: leituras que podem ser servidas por réplica local sem ser linearizáveis, escritas que exigem maioria, leituras "com sincronização" que são linearizáveis.
 - A garantia depende de configuração (tamanho de quórum, nível de leitura, modo de réplica), não do produto.
 - Replicação com líder único e leitura assíncrona não é nem linearizável nem disponível no sentido formal; isolamento por snapshot é deliberadamente não linearizável. Nenhum se encaixa na grade CP/AP.
@@ -33,6 +34,7 @@ relacionados: [sistemas-distribuidos-e-consistencia/01-modelos-de-sistema-e-limi
 - Quando se redefine "consistência" ou "disponibilidade" para caber no rótulo, o teorema deixa de se aplicar e a citação perde valor.
 
 **Equívocos comuns.**
+
 1. "Escolha 2 de 3." Falso: P não é opcional; a escolha real é C versus A **apenas durante** a partição.
 2. "CA existe." Um sistema "CA" simplesmente perde disponibilidade quando a partição ocorre, como um CP. Na prática: sistemas que sacrificam C para ter A, e os demais.
 3. "Consistência eventual é sempre mais disponível." Só parcialmente verdadeiro; depende das definições e das operações (por exemplo, quóruns estritos falham na minoria; quóruns frouxos preservam escrita mas destroem linearizabilidade).
@@ -100,6 +102,7 @@ Para o catálogo de modelos entre linearizável e eventual, veja [modelos de con
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Listei as operações do sistema e, para cada uma, o invariante que ela protege.
 - [ ] Para cada operação, escolhi e registrei a política na partição: recusar, atrasar ou aceitar com risco.
 - [ ] Para cada operação aceita com risco, defini teto de dano e mecanismo de compensação.
@@ -112,6 +115,7 @@ Para o catálogo de modelos entre linearizável e eventual, veja [modelos de con
 - [ ] Defini como exibir ao usuário o estado "pendente" ou "degradado".
 
 **Ao revisar**
+
 - [ ] Nenhum documento rotula o sistema inteiro como CP ou AP; os rótulos estão por operação.
 - [ ] As definições de consistência e disponibilidade usadas coincidem com as formais, ou o texto diz explicitamente que não.
 - [ ] Existe teste de partição (injeção de falha de rede) cobrindo cada política.
@@ -183,16 +187,20 @@ Observe: o teto T limita o dano; a aplicação idempotente permite repetir a rec
 ## Referências
 
 **Livros**
+
 - Martin Kleppmann, *Designing Data-Intensive Applications*, cap. 9 (Consistência e Consenso: linearizabilidade, custo da linearizabilidade, CAP) e cap. 5 (replicação) — (não aberto: citado por conhecimento consolidado; a página da editora retornou 403) — embasa: linearizabilidade como definição de C, custo de linearizabilidade em tempo de resposta proporcional à incerteza de atraso da rede, quóruns frouxos incompatíveis com linearizabilidade, crítica ao "escolha 2 de 3". Confirmado por: Kleppmann, "Please stop calling databases CP or AP" e Kleppmann, "A Critique of the CAP Theorem" (abaixo).
 
 **Artigos/papers**
+
 - Eric Brewer, "CAP Twelve Years Later: How the Rules Have Changed" — https://www.infoq.com/articles/cap-twelve-years-later-how-the-rules-have-changed/ — embasa: "2 de 3" enganoso, escolha por operação/subsistema, ciclo detectar–modo de partição–recuperar, invariantes, compensação, exemplo do caixa eletrônico com teto, ligação entre partição e latência.
 - Martin Kleppmann, "A Critique of the CAP Theorem" — https://arxiv.org/abs/1509.05393 — embasa: ambiguidade das definições, crítica à leitura "eventual é mais disponível", estrutura alternativa de sensibilidade ao atraso.
 - Daniel Abadi, "Consistency Tradeoffs in Modern Distributed Database System Design" (PACELC) — http://www.cs.umd.edu/~abadi/papers/abadi-pacelc.pdf — (PDF aberto mas texto não extraído; o conteúdo de PACELC foi confirmado pelo blog do próprio autor abaixo).
 
 **Blogs**
+
 - Martin Kleppmann, "Please stop calling databases CP or AP" — https://martin.kleppmann.com/2015/05/11/please-stop-calling-databases-cp-or-ap.html — embasa: definições formais de C, A, P do teorema, escopo estreito (um registrador, só partição, sem latência), inadequação dos rótulos, recomendação de raciocinar por propriedade.
 - Daniel Abadi, "Problems with CAP, and Yahoo's little known NoSQL system" (DBMS Musings) — http://dbmsmusings.blogspot.com/2010/04/problems-with-cap-and-yahoos-little.html — embasa: enunciado do PACELC, origem do trade-off latência versus consistência (mensagem de rede no caminho crítico), as classes PA/EL, PC/EC, PC/EL, crítica à assimetria entre A e C e à ausência da letra L.
 
 **Sites/guias de referência**
+
 - Jepsen, "Linearizable" — https://jepsen.io/consistency/models/linearizable — embasa: definição de linearizabilidade e o fato de que não pode ser totalmente nem "sticky" disponível: em partição, alguns ou todos os nós não progridem.

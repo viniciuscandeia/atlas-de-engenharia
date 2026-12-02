@@ -1,0 +1,1236 @@
+{
+ "topicos": [
+  {
+   "ordem": 1,
+   "slug": "modelos-de-sistema-e-limites-teoricos",
+   "titulo": "Modelos de sistema, propriedades de correção e limites teóricos",
+   "escopo": "Como raciocinar formalmente sobre um sistema distribuído: modelos de sincronia (síncrono, assíncrono, parcialmente síncrono), modelos de falha (parada, omissão, recuperação, bizantina) vistos como premissa de projeto, propriedades de segurança (safety) e de progresso (liveness), as falácias da computação distribuída e os resultados de impossibilidade que delimitam o que qualquer protocolo pode garantir (impossibilidade do consenso assíncrono determinístico, problema dos dois generais, detectores de falha não confiáveis como abstração teórica).",
+   "perguntas_chave": [
+    "Quais premissas de tempo e de falha um protocolo assume, e o que acontece quando elas são violadas?",
+    "Qual a diferença entre safety e liveness e por que ela orienta toda especificação de protocolo?",
+    "O que os resultados de impossibilidade proíbem de fato e como sistemas reais os contornam?",
+    "Por que não é possível distinguir um nó lento de um nó morto, e que consequências isso tem no projeto?",
+    "Quando vale considerar falhas bizantinas e quando o modelo de parada com recuperação basta?"
+   ],
+   "nao_cobre": [
+    "catálogo operacional de modos de falha, detecção de falhas e failover (assunto 6)",
+    "timeouts, retentativas e circuit breaker (assunto 6)",
+    "algoritmos de consenso em si (tópico de consenso)",
+    "CAP e PACELC (tópico próprio)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann)",
+     "Distributed Systems (Maarten van Steen, Andrew S. Tanenbaum)",
+     "Introduction to Reliable and Secure Distributed Programming (Cachin, Guerraoui, Rodrigues)",
+     "Distributed Algorithms (Nancy Lynch)"
+    ],
+    "artigos": [
+     "Impossibility of Distributed Consensus with One Faulty Process (Fischer, Lynch, Paterson)",
+     "Unreliable Failure Detectors for Reliable Distributed Systems (Chandra, Toueg)",
+     "Consensus in the Presence of Partial Synchrony (Dwork, Lynch, Stockmeyer)",
+     "The Byzantine Generals Problem (Lamport, Shostak, Pease)",
+     "A Note on Distributed Computing (Waldo et al.)"
+    ],
+    "blogs": [
+     "Blog de Martin Kleppmann",
+     "Blog de Murat Demirbas (Metadata)",
+     "Blog de Marc Brooker"
+    ],
+    "sites": [
+     "Curso Distributed Systems de Martin Kleppmann (Universidade de Cambridge, notas de aula)",
+     "MIT 6.824 / 6.5840 Distributed Systems (material do curso)"
+    ]
+   },
+   "termos_busca": [
+    "distributed system models synchronous asynchronous partially synchronous",
+    "safety and liveness properties",
+    "FLP impossibility result explained",
+    "fallacies of distributed computing",
+    "two generals problem",
+    "crash-recovery vs byzantine fault model",
+    "modelos de sistema distribuído sincronia e falhas",
+    "propriedades de segurança e progresso em sistemas distribuídos",
+    "falácias da computação distribuída"
+   ]
+  },
+  {
+   "ordem": 2,
+   "slug": "relogios-fisicos-e-incerteza-de-tempo",
+   "titulo": "Relógios físicos e incerteza de tempo",
+   "escopo": "O que um relógio de máquina garante e o que não garante: desvio e deriva, sincronização por rede e seu erro, saltos e ajustes, segundos intercalares, relógio de parede versus relógio monotônico, intervalos de incerteza limitada e a técnica de esperar a incerteza passar; riscos de usar carimbo de tempo físico para ordenar eventos, expirar concessões ou decidir quem venceu uma escrita; pausas de processo e seu efeito sobre suposições de tempo.",
+   "perguntas_chave": [
+    "Qual erro de sincronização é realista esperar e como medi-lo e monitorá-lo?",
+    "Quando usar relógio monotônico e quando relógio de parede?",
+    "Por que ordenar escritas por carimbo de tempo físico perde dados silenciosamente?",
+    "Como funcionam relógios com intervalo de incerteza explícito e qual o custo de usá-los para ordenar transações?",
+    "Como pausas de processo e ajustes de relógio quebram suposições baseadas em tempo?"
+   ],
+   "nao_cobre": [
+    "fusos horários, calendários e representação de datas (assunto 14)",
+    "relógios lógicos e híbridos (tópico seguinte)",
+    "leases e fencing tokens como mecanismo (assunto 15)",
+    "geração de identificadores ordenáveis por tempo (assunto 14)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann), capítulo The Trouble with Distributed Systems",
+     "Distributed Systems (van Steen, Tanenbaum), capítulo sobre coordenação"
+    ],
+    "artigos": [
+     "Spanner: Google's Globally-Distributed Database (Corbett et al.)",
+     "There is No Now (Justin Sheehy, ACM Queue)",
+     "Internet Time Synchronization: The Network Time Protocol (David L. Mills)"
+    ],
+    "blogs": [
+     "Blog de Martin Kleppmann",
+     "Jepsen (Kyle Kingsbury), análises envolvendo desvio de relógio",
+     "Blog de Marc Brooker"
+    ],
+    "sites": [
+     "Curso Distributed Systems de Martin Kleppmann (aulas sobre tempo e relógios)"
+    ]
+   },
+   "termos_busca": [
+    "clock skew drift distributed systems",
+    "monotonic clock vs wall clock",
+    "clock synchronization error bounds",
+    "bounded clock uncertainty commit wait",
+    "leap second incidents",
+    "process pause clock assumptions",
+    "desvio de relógio em sistemas distribuídos",
+    "relógio monotônico versus relógio de parede",
+    "sincronização de relógios incerteza"
+   ]
+  },
+  {
+   "ordem": 3,
+   "slug": "relogios-logicos-e-causalidade",
+   "titulo": "Relógios lógicos e causalidade",
+   "escopo": "Como capturar ordem e causalidade sem depender de tempo físico: relação aconteceu-antes, concorrência entre eventos, relógios de Lamport, relógios vetoriais, vetores de versão e suas variantes compactas, relógios lógicos híbridos, cortes consistentes e snapshots globais; custos de espaço, poda de metadados e uso prático para detectar escritas concorrentes.",
+   "perguntas_chave": [
+    "O que a relação aconteceu-antes define e o que significa dois eventos serem concorrentes?",
+    "Que perguntas um relógio de Lamport responde e quais só um relógio vetorial responde?",
+    "Qual a diferença entre relógio vetorial e vetor de versão, e quando cada um se aplica?",
+    "Como relógios híbridos combinam tempo físico e contador lógico e que garantias preservam?",
+    "Como conter o crescimento dos metadados de causalidade com muitos participantes?"
+   ],
+   "nao_cobre": [
+    "sincronização e erro de relógios físicos (tópico anterior)",
+    "difusão e ordenação total de mensagens (tópico de ordenação)",
+    "políticas de resolução após detectar conflito (tópicos de conflitos e de CRDTs)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann)",
+     "Distributed Systems (van Steen, Tanenbaum)",
+     "Database Internals (Alex Petrov)"
+    ],
+    "artigos": [
+     "Time, Clocks, and the Ordering of Events in a Distributed System (Leslie Lamport)",
+     "Virtual Time and Global States of Distributed Systems (Friedemann Mattern)",
+     "Timestamps in Message-Passing Systems That Preserve the Partial Ordering (Colin Fidge)",
+     "Detection of Mutual Inconsistency in Distributed Systems (Parker et al.)",
+     "Logical Physical Clocks and Consistent Snapshots in Globally Distributed Databases (Kulkarni et al.)",
+     "Distributed Snapshots: Determining Global States of Distributed Systems (Chandy, Lamport)",
+     "Dotted Version Vectors: Logical Clocks for Optimistic Replication (Preguiça et al.)"
+    ],
+    "blogs": [
+     "Blog de Carlos Baquero",
+     "Blog de Murat Demirbas (Metadata)",
+     "Blog de Martin Kleppmann"
+    ],
+    "sites": [
+     "Curso Distributed Systems de Martin Kleppmann (aulas sobre relógios lógicos)"
+    ]
+   },
+   "termos_busca": [
+    "Lamport clock vs vector clock",
+    "version vectors vs vector clocks",
+    "hybrid logical clocks",
+    "happens-before relation causality",
+    "dotted version vectors",
+    "consistent cut global snapshot",
+    "relógios lógicos Lamport vetorial",
+    "vetores de versão detecção de concorrência",
+    "causalidade em sistemas distribuídos"
+   ]
+  },
+  {
+   "ordem": 4,
+   "slug": "ordenacao-de-eventos-e-difusao",
+   "titulo": "Ordenação de eventos e difusão confiável",
+   "escopo": "Garantias de ordem como decisão de projeto: ordem total, causal, FIFO e por chave; abstrações de difusão (melhor esforço, confiável, FIFO, causal, ordem total) e a equivalência entre difusão em ordem total e consenso; números de sequência, sequenciadores e log compartilhado; ordem por entidade versus ordem global e seu custo em vazão e disponibilidade; como produtores e consumidores lidam com eventos fora de ordem, lacunas e duplicatas ao reconstruir estado.",
+   "perguntas_chave": [
+    "Que nível de ordem o problema realmente exige: global, por entidade ou causal?",
+    "Quanto custa ordem total em latência, vazão e disponibilidade?",
+    "Como detectar e tratar eventos fora de ordem ou com lacunas no receptor?",
+    "Por que difusão em ordem total equivale a consenso e o que isso implica?",
+    "Como versão por entidade e números de sequência substituem a necessidade de ordem global?"
+   ],
+   "nao_cobre": [
+    "garantias de ordenação e particionamento específicas de brokers e filas (assunto 8)",
+    "processamento de streams, janelas e tempo de evento (assunto 30)",
+    "event sourcing como estilo (assunto 2)",
+    "schema de eventos (assunto 9)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Introduction to Reliable and Secure Distributed Programming (Cachin, Guerraoui, Rodrigues)",
+     "Designing Data-Intensive Applications (Martin Kleppmann)",
+     "Distributed Systems (van Steen, Tanenbaum)"
+    ],
+    "artigos": [
+     "Total Order Broadcast and Multicast Algorithms: Taxonomy and Survey (Défago, Schiper, Urbán)",
+     "Time, Clocks, and the Ordering of Events in a Distributed System (Leslie Lamport)",
+     "Understanding the Limitations of Causally and Totally Ordered Communication (Cheriton, Skeen)",
+     "The Log: What every software engineer should know about real-time data's unifying abstraction (Jay Kreps)"
+    ],
+    "blogs": [
+     "Blog de Martin Kleppmann",
+     "Blog de Murat Demirbas (Metadata)"
+    ],
+    "sites": [
+     "Curso Distributed Systems de Martin Kleppmann (aulas sobre broadcast)"
+    ]
+   },
+   "termos_busca": [
+    "total order broadcast atomic broadcast",
+    "causal broadcast FIFO broadcast",
+    "per-key ordering vs global ordering",
+    "out-of-order events handling sequence numbers",
+    "shared log abstraction ordering",
+    "ordenação de eventos em sistemas distribuídos",
+    "difusão em ordem total",
+    "eventos fora de ordem tratamento"
+   ]
+  },
+  {
+   "ordem": 5,
+   "slug": "cap-e-pacelc",
+   "titulo": "CAP e PACELC",
+   "escopo": "O enunciado preciso do teorema CAP, suas definições formais de consistência, disponibilidade e tolerância a partição, os equívocos mais comuns de interpretação, a extensão PACELC para o trade-off entre latência e consistência na ausência de partição, e como aplicar esses modelos por operação e não por sistema inteiro; comportamento durante e após a partição (modo degradado, compensação, reconciliação).",
+   "perguntas_chave": [
+    "O que CAP afirma exatamente e o que ele não afirma?",
+    "Por que classificar um sistema inteiro como CP ou AP costuma ser enganoso?",
+    "O que PACELC acrescenta e por que latência é o trade-off cotidiano?",
+    "Como decidir por operação entre recusar, atrasar ou aceitar com risco de conflito durante partição?",
+    "O que fazer quando a partição cura: detecção, reconciliação e compensação?"
+   ],
+   "nao_cobre": [
+    "catálogo detalhado de modelos de consistência (tópico seguinte)",
+    "arquitetura multi-região e roteamento geográfico (assunto 6)",
+    "mecanismos de failover (assunto 6)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann)"
+    ],
+    "artigos": [
+     "Brewer's Conjecture and the Feasibility of Consistent, Available, Partition-Tolerant Web Services (Gilbert, Lynch)",
+     "CAP Twelve Years Later: How the \"Rules\" Have Changed (Eric Brewer)",
+     "Consistency Tradeoffs in Modern Distributed Database System Design (Daniel Abadi)",
+     "A Critique of the CAP Theorem (Martin Kleppmann)",
+     "Perspectives on the CAP Theorem (Gilbert, Lynch)"
+    ],
+    "blogs": [
+     "Blog de Martin Kleppmann (texto sobre parar de chamar bancos de CP ou AP)",
+     "Blog de Daniel Abadi (DBMS Musings)",
+     "Blog de Werner Vogels (All Things Distributed)"
+    ],
+    "sites": [
+     "Jepsen (jepsen.io)"
+    ]
+   },
+   "termos_busca": [
+    "CAP theorem misconceptions",
+    "PACELC latency consistency tradeoff",
+    "CAP twelve years later",
+    "CP vs AP per operation",
+    "partition recovery reconciliation",
+    "teorema CAP explicado",
+    "PACELC latência versus consistência",
+    "tolerância a partição disponibilidade consistência"
+   ]
+  },
+  {
+   "ordem": 6,
+   "slug": "modelos-de-consistencia",
+   "titulo": "Modelos de consistência",
+   "escopo": "O espectro de garantias que um sistema replicado pode oferecer e a hierarquia entre elas: linearizabilidade, consistência sequencial, causal, eventual forte e eventual; a distinção entre linearizabilidade e serializabilidade e sua combinação estrita; quais modelos são alcançáveis com alta disponibilidade; anomalias observáveis em cada modelo; como ler a promessa de consistência de um componente e traduzi-la em invariantes de aplicação.",
+   "perguntas_chave": [
+    "O que cada modelo de consistência garante e que anomalias permite?",
+    "Qual a diferença entre linearizabilidade e serializabilidade e por que a confusão causa defeitos?",
+    "Quais garantias são compatíveis com disponibilidade total sob partição?",
+    "Como mapear um requisito de negócio para o modelo mais fraco que ainda o satisfaz?",
+    "Como interpretar criticamente a garantia declarada por um componente de armazenamento?"
+   ],
+   "nao_cobre": [
+    "níveis de isolamento de transações em um banco (assunto 4)",
+    "garantias de sessão em detalhe (tópico próprio)",
+    "mecânica de convergência da consistência eventual (tópico próprio)",
+    "invalidação e consistência de cache (assunto 5)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann), capítulo Consistency and Consensus",
+     "Distributed Systems (van Steen, Tanenbaum), capítulo sobre consistência e replicação",
+     "Replication: Theory and Practice (Charron-Bost, Pedone, Schiper, org.)"
+    ],
+    "artigos": [
+     "Linearizability: A Correctness Condition for Concurrent Objects (Herlihy, Wing)",
+     "Consistency in Non-Transactional Distributed Storage Systems (Viotti, Vukolić)",
+     "Highly Available Transactions: Virtues and Limitations (Bailis et al.)",
+     "Don't Settle for Eventual: Scalable Causal Consistency for Wide-Area Storage with COPS (Lloyd et al.)",
+     "Sharing Memory Robustly in Message-Passing Systems (Attiya, Bar-Noy, Dolev)"
+    ],
+    "blogs": [
+     "Blog de Peter Bailis (Highly Available, Seldom Consistent)",
+     "Blog de Kyle Kingsbury (Aphyr)",
+     "Blog de Martin Kleppmann"
+    ],
+    "sites": [
+     "Jepsen — Consistency Models (jepsen.io/consistency)"
+    ]
+   },
+   "termos_busca": [
+    "consistency models hierarchy",
+    "linearizability vs serializability",
+    "strict serializability",
+    "causal consistency",
+    "strong eventual consistency",
+    "highly available transactions",
+    "modelos de consistência sistemas distribuídos",
+    "linearizabilidade versus serializabilidade",
+    "consistência causal"
+   ]
+  },
+  {
+   "ordem": 7,
+   "slug": "consistencia-eventual-na-pratica",
+   "titulo": "Consistência eventual na prática",
+   "escopo": "Como projetar com convergência assíncrona: o que eventual garante de fato, janela de inconsistência e limites de defasagem, mecanismos de convergência (reparo na leitura, anti-entropia com árvores de hash, entrega adiada de escritas), medição probabilística de defasagem, modelo BASE, e o impacto no produto: leituras defasadas, estados intermediários visíveis, como comunicar pendência ao usuário e como testar comportamentos dependentes de defasagem.",
+   "perguntas_chave": [
+    "O que consistência eventual promete e o que deixa em aberto?",
+    "Como estimar e monitorar a janela de inconsistência?",
+    "Que mecanismos fazem réplicas convergirem e quais são seus custos?",
+    "Como desenhar fluxos de produto que toleram leitura defasada sem confundir o usuário?",
+    "Quais invariantes não sobrevivem à consistência eventual e precisam de coordenação?"
+   ],
+   "nao_cobre": [
+    "roteamento de leituras para réplicas e atraso de replicação de um banco (assunto 4)",
+    "garantias de sessão (tópico seguinte)",
+    "resolução de escritas conflitantes (tópico de conflitos)",
+    "consistência de cache (assunto 5)",
+    "interface otimista no cliente (assunto 19)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann)",
+     "Database Internals (Alex Petrov), parte de sistemas distribuídos"
+    ],
+    "artigos": [
+     "Eventually Consistent (Werner Vogels)",
+     "BASE: An Acid Alternative (Dan Pritchett)",
+     "Dynamo: Amazon's Highly Available Key-value Store (DeCandia et al.)",
+     "Probabilistically Bounded Staleness for Practical Partial Quorums (Bailis et al.)",
+     "Eventual Consistency Today: Limitations, Extensions, and Beyond (Bailis, Ghodsi)",
+     "Building on Quicksand (Helland, Campbell)"
+    ],
+    "blogs": [
+     "Blog de Werner Vogels (All Things Distributed)",
+     "Blog de Peter Bailis"
+    ],
+    "sites": [
+     "Jepsen (jepsen.io)"
+    ]
+   },
+   "termos_busca": [
+    "eventual consistency in practice",
+    "inconsistency window staleness bounds",
+    "read repair anti-entropy Merkle tree",
+    "hinted handoff",
+    "probabilistically bounded staleness",
+    "BASE vs ACID",
+    "consistência eventual na prática",
+    "janela de inconsistência",
+    "anti-entropia e reparo de leitura"
+   ]
+  },
+  {
+   "ordem": 8,
+   "slug": "garantias-de-sessao",
+   "titulo": "Garantias de sessão e consistência centrada no cliente",
+   "escopo": "Garantias vistas do ponto de vista de um cliente: ler as próprias escritas, leituras monotônicas, escritas monotônicas, escritas seguem leituras e prefixo consistente; como implementá-las com tokens de versão ou de posição propagados pelo cliente, afinidade de sessão e espera por atualização; comportamento entre dispositivos e após troca de réplica; como especificar essas garantias em contratos entre serviços.",
+   "perguntas_chave": [
+    "Quais anomalias cada garantia de sessão elimina?",
+    "Como implementar ler-as-próprias-escritas sem forçar toda leitura para o nó primário?",
+    "Como propagar tokens de versão entre serviços e dispositivos de um mesmo usuário?",
+    "O que acontece com as garantias quando o cliente muda de réplica ou de região?",
+    "Quando garantias de sessão bastam e quando é preciso consistência mais forte?"
+   ],
+   "nao_cobre": [
+    "mecânica de réplicas de leitura e roteamento de leituras em um banco (assunto 4)",
+    "gerência de estado e cache no cliente (assunto 19)",
+    "sessão de autenticação (assunto 29)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann), capítulo Replication",
+     "Distributed Systems (van Steen, Tanenbaum), seção de consistência centrada no cliente"
+    ],
+    "artigos": [
+     "Session Guarantees for Weakly Consistent Replicated Data (Terry et al.)",
+     "Replicated Data Consistency Explained Through Baseball (Doug Terry)",
+     "Highly Available Transactions: Virtues and Limitations (Bailis et al.)"
+    ],
+    "blogs": [
+     "Blog de Peter Bailis",
+     "Blog de Kyle Kingsbury (Aphyr)"
+    ],
+    "sites": [
+     "Jepsen — Consistency Models (jepsen.io/consistency)"
+    ]
+   },
+   "termos_busca": [
+    "session guarantees read your writes monotonic reads",
+    "client-centric consistency",
+    "consistent prefix reads",
+    "causal token session consistency",
+    "writes follow reads",
+    "garantias de sessão leitura das próprias escritas",
+    "leituras monotônicas",
+    "consistência centrada no cliente"
+   ]
+  },
+  {
+   "ordem": 9,
+   "slug": "quoruns",
+   "titulo": "Quóruns",
+   "escopo": "Quóruns como técnica de coordenação: quóruns de leitura e escrita e a condição de interseção, quóruns de maioria, quóruns flexíveis e ponderados, quóruns frouxos e seus efeitos, consistência ajustável por requisição, relação entre tamanho de quórum, latência de cauda, disponibilidade e tolerância a falhas, por que interseção de quórum sozinha não dá linearizabilidade, e papel de testemunhas e de número ímpar de participantes.",
+   "perguntas_chave": [
+    "Que garantia a interseção de quóruns dá e quais anomalias ainda são possíveis?",
+    "Como escolher tamanhos de quórum de leitura e escrita para uma carga e uma meta de disponibilidade?",
+    "O que se perde com quóruns frouxos?",
+    "Como quóruns interagem com latência de cauda e com distribuição entre zonas e regiões?",
+    "Por que número par de participantes e partições simétricas são problemáticos?"
+   ],
+   "nao_cobre": [
+    "configuração de replicação de um banco específico (assunto 4)",
+    "algoritmos de consenso (tópico próprio)",
+    "resolução de versões divergentes (tópico de conflitos)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann), capítulo Replication",
+     "Database Internals (Alex Petrov)"
+    ],
+    "artigos": [
+     "Weighted Voting for Replicated Data (David K. Gifford)",
+     "Dynamo: Amazon's Highly Available Key-value Store (DeCandia et al.)",
+     "Flexible Paxos: Quorum Intersection Revisited (Howard, Malkhi, Spiegelman)",
+     "Probabilistically Bounded Staleness for Practical Partial Quorums (Bailis et al.)",
+     "Sharing Memory Robustly in Message-Passing Systems (Attiya, Bar-Noy, Dolev)"
+    ],
+    "blogs": [
+     "Blog de Heidi Howard",
+     "Blog de Marc Brooker",
+     "Blog de Murat Demirbas (Metadata)"
+    ],
+    "sites": [
+     "Jepsen (jepsen.io)"
+    ]
+   },
+   "termos_busca": [
+    "quorum intersection read write quorum",
+    "sloppy quorum",
+    "tunable consistency",
+    "flexible quorums",
+    "quorum tail latency availability",
+    "weighted voting witness replicas",
+    "quóruns de leitura e escrita",
+    "interseção de quórum",
+    "consistência ajustável"
+   ]
+  },
+  {
+   "ordem": 10,
+   "slug": "conflitos-em-replicacao-multi-lider-e-sem-lider",
+   "titulo": "Detecção e resolução de conflitos em replicação multi-líder e sem líder",
+   "escopo": "Escritas concorrentes aceitas em mais de uma réplica no lado servidor: como conflitos surgem, como detectá-los por metadados de causalidade, e as estratégias de resolução — última escrita vence e a perda silenciosa que implica, preservação de versões irmãs com fusão pela aplicação, resolução na leitura ou na escrita, funções de fusão determinísticas, prevenção por partição de autoria; conflitos de unicidade e de invariantes entre registros; remoções e lápides; topologias de propagação e seus riscos.",
+   "perguntas_chave": [
+    "Quando aceitar escritas em múltiplos pontos compensa o custo de lidar com conflitos?",
+    "Como detectar que duas escritas foram concorrentes e não sequenciais?",
+    "Quais dados se perdem com última-escrita-vence e quando isso é aceitável?",
+    "Como evitar conflitos por desenho em vez de resolvê-los?",
+    "Como tratar remoções, unicidade e invariantes que cruzam registros sob escrita concorrente?"
+   ],
+   "nao_cobre": [
+    "configuração e operação de replicação de um banco, réplicas de leitura (assunto 4)",
+    "tipos de dados que convergem por construção (tópico de CRDTs)",
+    "conflitos de sincronização em dispositivos de cliente e sua experiência de uso (tópico de sincronização offline)",
+    "bloqueio otimista de linha (assunto 4) e decisão otimista × pessimista na aplicação (assunto 15)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann), capítulo Replication",
+     "Database Internals (Alex Petrov)"
+    ],
+    "artigos": [
+     "Dynamo: Amazon's Highly Available Key-value Store (DeCandia et al.)",
+     "Managing Update Conflicts in Bayou, a Weakly Connected Replicated Storage System (Terry et al.)",
+     "Optimistic Replication (Saito, Shapiro)",
+     "The Dangers of Replication and a Solution (Gray, Helland, O'Neil, Shasha)",
+     "Dotted Version Vectors: Logical Clocks for Optimistic Replication (Preguiça et al.)"
+    ],
+    "blogs": [
+     "Blog de Kyle Kingsbury (Aphyr)",
+     "Blog de Martin Kleppmann",
+     "Blog de Carlos Baquero"
+    ],
+    "sites": [
+     "Jepsen (jepsen.io)"
+    ]
+   },
+   "termos_busca": [
+    "multi-leader replication conflict resolution",
+    "leaderless replication concurrent writes siblings",
+    "last write wins data loss",
+    "optimistic replication",
+    "tombstones deletion conflicts",
+    "conflict avoidance write ownership",
+    "resolução de conflitos replicação multi-líder",
+    "última escrita vence perda de dados",
+    "escritas concorrentes versões irmãs"
+   ]
+  },
+  {
+   "ordem": 11,
+   "slug": "protocolos-epidemicos-e-associacao-ao-grupo",
+   "titulo": "Protocolos epidêmicos e associação ao grupo",
+   "escopo": "Disseminação de estado e conhecimento de quem pertence ao grupo sem coordenação central: difusão epidêmica (push, pull, push-pull), propriedades de convergência e custo, associação ao grupo com suspeita e refutação, visão de membros fraca versus forte, entrada e saída de nós, reconfiguração e seus riscos, partição de visão e cérebro dividido como problema de consistência de associação.",
+   "perguntas_chave": [
+    "Quando disseminação epidêmica é preferível a coordenação por consenso?",
+    "Quanto tempo e quantas mensagens leva para uma informação alcançar todo o grupo?",
+    "Qual a diferença entre visão de membros fraca e visão acordada por consenso, e quando cada uma serve?",
+    "Como entrada, saída e reconfiguração de membros podem violar segurança?",
+    "Como evitar dois grupos acreditarem simultaneamente ser o grupo legítimo?"
+   ],
+   "nao_cobre": [
+    "detecção de falhas e failover como prática de resiliência (assunto 6)",
+    "hash consistente e distribuição de chaves (assunto 5)",
+    "descoberta de serviços e orquestração de infraestrutura (assunto 26)",
+    "anti-entropia de dados replicados (tópico de consistência eventual)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Database Internals (Alex Petrov), capítulos sobre detecção de falhas e disseminação",
+     "Distributed Systems (van Steen, Tanenbaum)",
+     "Patterns of Distributed Systems (Unmesh Joshi)"
+    ],
+    "artigos": [
+     "Epidemic Algorithms for Replicated Database Maintenance (Demers et al.)",
+     "SWIM: Scalable Weakly-consistent Infection-style Process Group Membership Protocol (Das, Gupta, Motivala)",
+     "The Phi Accrual Failure Detector (Hayashibara et al.)",
+     "Dynamo: Amazon's Highly Available Key-value Store (DeCandia et al.)"
+    ],
+    "blogs": [
+     "Blog de Murat Demirbas (Metadata)",
+     "Blog de Marc Brooker"
+    ],
+    "sites": [
+     "Catálogo Patterns of Distributed Systems em martinfowler.com"
+    ]
+   },
+   "termos_busca": [
+    "gossip protocol epidemic dissemination",
+    "group membership protocol SWIM",
+    "split brain membership view",
+    "cluster reconfiguration safety",
+    "weakly consistent membership",
+    "protocolos epidêmicos gossip",
+    "associação ao grupo em sistemas distribuídos",
+    "cérebro dividido"
+   ]
+  },
+  {
+   "ordem": 12,
+   "slug": "consenso-e-maquina-de-estados-replicada",
+   "titulo": "Consenso e máquina de estados replicada",
+   "escopo": "O problema do consenso e sua aplicação prática: propriedades de acordo, validade e terminação; replicação de máquina de estados sobre log replicado; famílias de algoritmos baseados em líder e em quórum de maioria (Paxos e variantes, Raft, replicação por visões), eleição de líder, mandatos e épocas, confirmação de entradas, leituras linearizáveis, mudança de composição do grupo, compactação de log e snapshots; consenso tolerante a falhas bizantinas em visão geral; o que usar consenso custa e quando delegar a um serviço de coordenação em vez de implementar.",
+   "perguntas_chave": [
+    "Que problemas exigem consenso de fato e quais são resolvidos com algo mais barato?",
+    "Como um log replicado com líder garante que réplicas apliquem as mesmas operações na mesma ordem?",
+    "Como épocas e mandatos impedem que um líder antigo cause dano?",
+    "Quais são os erros clássicos ao implementar ou operar consenso (leituras defasadas no líder, reconfiguração, perda de durabilidade)?",
+    "Quanto custa consenso em latência e disponibilidade, e como isso limita onde aplicá-lo?"
+   ],
+   "nao_cobre": [
+    "locks distribuídos, leases e fencing tokens como primitiva de aplicação (assunto 15)",
+    "detecção de falhas e failover operacional (assunto 6)",
+    "replicação de um banco e promoção de réplica (assunto 4)",
+    "commit atômico entre participantes (tópico seguinte)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann), capítulo Consistency and Consensus",
+     "Database Internals (Alex Petrov), capítulo sobre consenso",
+     "Introduction to Reliable and Secure Distributed Programming (Cachin, Guerraoui, Rodrigues)",
+     "Patterns of Distributed Systems (Unmesh Joshi)"
+    ],
+    "artigos": [
+     "Paxos Made Simple (Leslie Lamport)",
+     "The Part-Time Parliament (Leslie Lamport)",
+     "In Search of an Understandable Consensus Algorithm (Ongaro, Ousterhout)",
+     "Viewstamped Replication Revisited (Liskov, Cowling)",
+     "Implementing Fault-Tolerant Services Using the State Machine Approach: A Tutorial (Fred Schneider)",
+     "Paxos Made Live: An Engineering Perspective (Chandra, Griesemer, Redstone)",
+     "Practical Byzantine Fault Tolerance (Castro, Liskov)",
+     "The Chubby Lock Service for Loosely-Coupled Distributed Systems (Mike Burrows)",
+     "ZooKeeper: Wait-free Coordination for Internet-scale Systems (Hunt et al.)"
+    ],
+    "blogs": [
+     "Blog de Heidi Howard",
+     "Blog de Murat Demirbas (Metadata)",
+     "Blog de Kyle Kingsbury (Aphyr)"
+    ],
+    "sites": [
+     "raft.github.io",
+     "MIT 6.824 / 6.5840 Distributed Systems (material do curso)",
+     "Jepsen (jepsen.io)"
+    ]
+   },
+   "termos_busca": [
+    "consensus algorithm Paxos Raft explained",
+    "state machine replication replicated log",
+    "leader election term epoch",
+    "linearizable reads consensus read index",
+    "cluster membership change joint consensus",
+    "viewstamped replication",
+    "byzantine fault tolerant consensus overview",
+    "consenso distribuído",
+    "máquina de estados replicada",
+    "eleição de líder"
+   ]
+  },
+  {
+   "ordem": 13,
+   "slug": "commit-atomico-e-transacoes-distribuidas",
+   "titulo": "Commit atômico e transações distribuídas",
+   "escopo": "Atomicidade entre múltiplos participantes: o problema do commit atômico, commit em duas fases com seu coordenador, estados de dúvida, bloqueio e recuperação, variantes em três fases e commit sobre consenso; transações distribuídas heterogêneas entre recursos distintos e por que são frágeis e caras; transações em armazenamento particionado e geodistribuído (ordenação determinística, carimbos de tempo, controle de concorrência entre partições); critérios para aceitar ou evitar transações distribuídas e a alternativa de limitar a transação a uma única unidade de consistência.",
+   "perguntas_chave": [
+    "O que o commit em duas fases garante e em que situações ele bloqueia?",
+    "Como se recupera de falha do coordenador com participantes em dúvida?",
+    "Por que transações distribuídas entre recursos heterogêneos degradam disponibilidade e desempenho?",
+    "Como sistemas particionados oferecem transações entre partições e a que custo?",
+    "Quando redesenhar fronteiras para caber em uma transação local é melhor do que distribuir a transação?"
+   ],
+   "nao_cobre": [
+    "transações locais e níveis de isolamento (assunto 4)",
+    "saga e compensação (tópico próprio)",
+    "outbox (tópico próprio)",
+    "sharding e particionamento como técnica de banco (assunto 4)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann)",
+     "Concurrency Control and Recovery in Database Systems (Bernstein, Hadzilacos, Goodman)",
+     "Transaction Processing: Concepts and Techniques (Gray, Reuter)",
+     "Database Internals (Alex Petrov), capítulo sobre transações distribuídas"
+    ],
+    "artigos": [
+     "Consensus on Transaction Commit (Gray, Lamport)",
+     "Life beyond Distributed Transactions: an Apostate's Opinion (Pat Helland)",
+     "Spanner: Google's Globally-Distributed Database (Corbett et al.)",
+     "Calvin: Fast Distributed Transactions for Partitioned Database Systems (Thomson et al.)",
+     "Large-scale Incremental Processing Using Distributed Transactions and Notifications (Peng, Dabek)"
+    ],
+    "blogs": [
+     "Blog de Daniel Abadi (DBMS Musings)",
+     "Blog de Martin Kleppmann",
+     "Blog de Marc Brooker"
+    ],
+    "sites": [
+     "Jepsen (jepsen.io)"
+    ]
+   },
+   "termos_busca": [
+    "two-phase commit blocking coordinator failure",
+    "atomic commit protocol",
+    "three-phase commit",
+    "distributed transactions heterogeneous resources drawbacks",
+    "cross-partition transactions deterministic",
+    "life beyond distributed transactions",
+    "commit em duas fases",
+    "transações distribuídas",
+    "commit atômico"
+   ]
+  },
+  {
+   "ordem": 14,
+   "slug": "escrita-dupla-e-outbox",
+   "titulo": "Problema da escrita dupla e padrão outbox",
+   "escopo": "Por que gravar estado e publicar mensagem em dois sistemas sem transação comum produz inconsistência, e como eliminar isso: outbox transacional (registro da intenção na mesma transação local), retransmissão por varredura ou por leitura do log de transações, garantias resultantes (pelo menos uma vez, ordem por agregado), inbox para recebimento idempotente, publicação a partir do log como fonte da verdade, limpeza e crescimento da tabela, monitoramento do atraso de retransmissão e modos de falha comuns.",
+   "perguntas_chave": [
+    "Quais sequências de falha tornam a escrita dupla inconsistente em qualquer ordem de gravação?",
+    "Como o outbox transforma dois efeitos em uma transação local mais uma entrega assíncrona?",
+    "Varredura periódica ou leitura do log de transações: quais os trade-offs de latência, ordem e carga?",
+    "Que garantias de ordem e duplicação o consumidor deve assumir?",
+    "Como operar o outbox: limpeza, atraso, mensagens envenenadas e reprocessamento?"
+   ],
+   "nao_cobre": [
+    "mecanismo de captura de mudanças do banco (assunto 4)",
+    "semânticas de entrega, filas mortas e deduplicação no consumidor em brokers (assunto 8)",
+    "schema e versionamento de eventos (assunto 9)",
+    "event sourcing como estilo (assunto 2)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Microservices Patterns (Chris Richardson)",
+     "Designing Data-Intensive Applications (Martin Kleppmann)",
+     "Enterprise Integration Patterns (Hohpe, Woolf)"
+    ],
+    "artigos": [
+     "Life beyond Distributed Transactions: an Apostate's Opinion (Pat Helland)",
+     "Online Event Processing (Kleppmann, Beresford, Svingen)"
+    ],
+    "blogs": [
+     "Blog de Chris Richardson",
+     "Blog de Gunnar Morling",
+     "Blog de Martin Kleppmann"
+    ],
+    "sites": [
+     "microservices.io (padrões Transactional Outbox, Polling Publisher, Transaction Log Tailing)"
+    ]
+   },
+   "termos_busca": [
+    "dual write problem",
+    "transactional outbox pattern",
+    "polling publisher vs transaction log tailing",
+    "inbox pattern idempotent receiver",
+    "outbox ordering guarantees",
+    "problema da escrita dupla",
+    "padrão outbox transacional",
+    "publicação confiável de eventos"
+   ]
+  },
+  {
+   "ordem": 15,
+   "slug": "saga",
+   "titulo": "Saga como padrão de consistência",
+   "escopo": "Transações de negócio longas compostas por transações locais com compensação: definição e garantias, recuperação para frente e para trás, desenho de ações compensatórias e seus limites, passos pivô e passos reexecutáveis, ausência de isolamento e as anomalias decorrentes, contramedidas (bloqueio semântico, atualizações comutativas, releitura de valor, ordenação por risco), coordenação por coreografia ou orquestração sob a ótica de consistência, estados intermediários expostos, tratamento de compensação que falha e observabilidade do progresso.",
+   "perguntas_chave": [
+    "Que garantia uma saga oferece no lugar de atomicidade e isolamento?",
+    "Como projetar compensações para efeitos que não se desfazem de verdade?",
+    "Que anomalias surgem da falta de isolamento e como mitigá-las?",
+    "Como ordenar os passos para reduzir a necessidade de compensação?",
+    "O que fazer quando a própria compensação falha ou a saga fica presa?"
+   ],
+   "nao_cobre": [
+    "motores de execução durável e workflows de longa duração (assunto 8)",
+    "orquestração e coreografia como estilo de interação entre serviços (assunto 2)",
+    "máquinas de estado explícitas na aplicação (assunto 15)",
+    "commit em duas fases (tópico anterior)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Microservices Patterns (Chris Richardson)",
+     "Software Architecture: The Hard Parts (Ford, Richards, Sadalage, Dehghani)",
+     "Enterprise Integration Patterns (Hohpe, Woolf)",
+     "Practical Process Automation (Bernd Ruecker)"
+    ],
+    "artigos": [
+     "Sagas (Garcia-Molina, Salem)",
+     "Life beyond Distributed Transactions: an Apostate's Opinion (Pat Helland)",
+     "Building on Quicksand (Helland, Campbell)"
+    ],
+    "blogs": [
+     "Blog de Chris Richardson",
+     "Blog de Bernd Ruecker",
+     "Blog de Caitie McCaffrey"
+    ],
+    "sites": [
+     "microservices.io (padrão Saga)"
+    ]
+   },
+   "termos_busca": [
+    "saga pattern compensating transactions",
+    "saga isolation anomalies countermeasures semantic lock",
+    "pivot transaction retriable compensatable",
+    "saga failure handling stuck saga",
+    "orchestration vs choreography saga consistency",
+    "padrão saga transações compensatórias",
+    "saga falta de isolamento contramedidas",
+    "transação de negócio longa"
+   ]
+  },
+  {
+   "ordem": 16,
+   "slug": "reserva-reconciliacao-e-invariantes-entre-servicos",
+   "titulo": "Reserva, reconciliação e proteção de invariantes entre serviços",
+   "escopo": "Padrões complementares para manter regras de negócio corretas sem transação global: reserva com confirmação ou cancelamento e expiração, alocação prévia de cota para decidir localmente, operações tentativas, desculpas e compensação ao cliente quando a promessa não pode ser cumprida, reconciliação periódica entre fontes para detectar e corrigir divergência, livro-razão e registros imutáveis como base de conferência, definição de qual serviço é dono de cada invariante e desenho de fronteiras de consistência para que invariantes fortes caibam em uma única unidade transacional.",
+   "perguntas_chave": [
+    "Como garantir que um recurso escasso não seja vendido duas vezes sem transação global?",
+    "Quando reservar com expiração é melhor do que compensar depois?",
+    "Como desenhar um processo de reconciliação que detecta, classifica e corrige divergências?",
+    "Como decidir em qual fronteira cada invariante deve viver?",
+    "Quando aceitar violar temporariamente um invariante e reparar depois é a decisão correta de negócio?"
+   ],
+   "nao_cobre": [
+    "saga em detalhe (tópico anterior)",
+    "agregados e modelagem tática de domínio (assunto 3)",
+    "propriedade de dados entre serviços como decisão arquitetural (assunto 2)",
+    "locks distribuídos e leases (assunto 15)",
+    "domínios especializados como pagamentos e contabilidade (assunto 28)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Microservices Patterns (Chris Richardson)",
+     "Software Architecture: The Hard Parts (Ford, Richards, Sadalage, Dehghani)",
+     "Designing Data-Intensive Applications (Martin Kleppmann)",
+     "Implementing Domain-Driven Design (Vaughn Vernon)"
+    ],
+    "artigos": [
+     "Life beyond Distributed Transactions: an Apostate's Opinion (Pat Helland)",
+     "Building on Quicksand (Helland, Campbell)",
+     "Memories, Guesses, and Apologies (Pat Helland)",
+     "The Escrow Transactional Method (Patrick O'Neil)",
+     "Data on the Outside versus Data on the Inside (Pat Helland)"
+    ],
+    "blogs": [
+     "Blog de Pat Helland",
+     "Blog de Gregor Hohpe (texto sobre a cafeteria que não usa commit em duas fases)",
+     "Blog de Marc Brooker"
+    ],
+    "sites": [
+     "microservices.io"
+    ]
+   },
+   "termos_busca": [
+    "try-confirm-cancel reservation pattern",
+    "escrow method distributed invariants",
+    "reconciliation process distributed data",
+    "memories guesses apologies",
+    "consistency boundary aggregate invariants",
+    "padrão de reserva confirmação cancelamento",
+    "reconciliação de dados entre serviços",
+    "invariantes de negócio em sistemas distribuídos"
+   ]
+  },
+  {
+   "ordem": 17,
+   "slug": "coordenacao-minima-e-monotonicidade",
+   "titulo": "Evitar coordenação: monotonicidade e confluência de invariantes",
+   "escopo": "Critérios para saber quando uma operação precisa de coordenação e quando pode executar em paralelo sem ela: teorema CALM e lógica monotônica, comutatividade, associatividade e idempotência de operações, confluência de invariantes, classificação de invariantes de aplicação pelo que exigem (unicidade, limites, integridade referencial), custo de coordenação em latência e disponibilidade, e técnicas para reformular operações de modo que não precisem coordenar.",
+   "perguntas_chave": [
+    "Como decidir, por invariante, se coordenação é inevitável?",
+    "O que monotonicidade tem a ver com consistência sem coordenação?",
+    "Quais restrições comuns de aplicação sobrevivem a execução concorrente sem coordenação e quais não?",
+    "Como reformular uma operação para torná-la comutativa ou monotônica?",
+    "Como isolar a pequena parte do sistema que realmente precisa de coordenação?"
+   ],
+   "nao_cobre": [
+    "tipos de dados replicados convergentes em detalhe (tópico de CRDTs)",
+    "idempotência como conceito de resiliência (assunto 6)",
+    "controle de concorrência dentro de um banco (assunto 4)",
+    "consenso (tópico próprio)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann)"
+    ],
+    "artigos": [
+     "Keeping CALM: When Distributed Consistency Is Easy (Hellerstein, Alvaro)",
+     "Consistency Analysis in Bloom: a CALM and Collected Approach (Alvaro et al.)",
+     "Coordination Avoidance in Database Systems (Bailis et al.)",
+     "Feral Concurrency Control: An Empirical Investigation of Modern Application Integrity (Bailis et al.)",
+     "Building on Quicksand (Helland, Campbell)"
+    ],
+    "blogs": [
+     "Blog de Peter Bailis",
+     "Blog de Joe Hellerstein",
+     "Blog de Murat Demirbas (Metadata)"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "CALM theorem monotonicity",
+    "coordination avoidance invariant confluence",
+    "commutative operations distributed consistency",
+    "coordination-free execution invariants",
+    "ACID 2.0 associative commutative idempotent",
+    "teorema CALM monotonicidade",
+    "evitar coordenação sistemas distribuídos",
+    "operações comutativas e idempotentes"
+   ]
+  },
+  {
+   "ordem": 18,
+   "slug": "ilusao-do-exactly-once",
+   "titulo": "A ilusão do exactly-once",
+   "escopo": "Por que entrega exatamente uma vez não existe sobre rede não confiável e o que de fato se pode obter: distinção entre entrega, processamento e efeito; no máximo uma vez, pelo menos uma vez e efeito único por combinação de reentrega com idempotência ou deduplicação; argumento fim a fim; processamento transacional que une consumo, mudança de estado e produção; limites quando há efeitos externos irreversíveis; janelas de deduplicação e seus furos; como ler criticamente promessas de exatamente-uma-vez de componentes.",
+   "perguntas_chave": [
+    "Por que nenhuma camada de transporte consegue garantir entrega exatamente uma vez?",
+    "Qual a diferença entre entrega única e efeito único, e qual delas importa?",
+    "Como compor reentrega com idempotência para obter efeito único fim a fim?",
+    "Onde o efeito único quebra: efeitos externos, janelas de deduplicação, reprocessamento?",
+    "Que perguntas fazer diante de um componente que anuncia exatamente-uma-vez?"
+   ],
+   "nao_cobre": [
+    "idempotência como conceito e desenho de operações idempotentes (assunto 6)",
+    "chaves de idempotência em HTTP (assunto 9)",
+    "deduplicação no consumidor e semânticas de entrega de brokers (assunto 8)",
+    "retentativas e backoff (assunto 6)",
+    "processamento de streams (assunto 30)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann)",
+     "Enterprise Integration Patterns (Hohpe, Woolf)"
+    ],
+    "artigos": [
+     "End-to-End Arguments in System Design (Saltzer, Reed, Clark)",
+     "Idempotence Is Not a Medical Condition (Pat Helland)",
+     "Life beyond Distributed Transactions: an Apostate's Opinion (Pat Helland)",
+     "Online Event Processing (Kleppmann, Beresford, Svingen)"
+    ],
+    "blogs": [
+     "Blog de Tyler Treat (Brave New Geek)",
+     "Blog de Martin Kleppmann",
+     "Blog de Marc Brooker"
+    ],
+    "sites": [
+     "Jepsen (jepsen.io)"
+    ]
+   },
+   "termos_busca": [
+    "exactly-once delivery impossible",
+    "exactly-once processing vs effectively once",
+    "at-least-once plus idempotence",
+    "end-to-end argument system design",
+    "transactional consume-process-produce",
+    "exactly-once ilusão",
+    "entrega exatamente uma vez impossibilidade",
+    "efeito único idempotência fim a fim"
+   ]
+  },
+  {
+   "ordem": 19,
+   "slug": "crdts",
+   "titulo": "CRDTs: tipos de dados replicados livres de conflito",
+   "escopo": "Tipos de dados que convergem por construção: base matemática (semirreticulados, fusão comutativa, associativa e idempotente), variantes baseadas em estado, em operação e em delta e os requisitos de entrega de cada uma; catálogo de tipos (contadores, registradores, conjuntos, mapas, sequências e texto, estruturas aninhadas) e a semântica de conflito embutida em cada um; crescimento de metadados, lápides e coleta de lixo; limites — invariantes globais que CRDTs não protegem, intenção do usuário versus convergência — e critérios para adotá-los em vez de coordenação.",
+   "perguntas_chave": [
+    "O que faz um tipo de dado convergir independentemente da ordem de entrega?",
+    "Quais as diferenças práticas entre CRDTs de estado, de operação e de delta?",
+    "Que semântica de conflito cada tipo embute e ela corresponde ao que o usuário espera?",
+    "Como controlar o crescimento de metadados e lápides?",
+    "Que classes de invariante CRDTs não conseguem garantir e o que fazer nesses casos?"
+   ],
+   "nao_cobre": [
+    "protocolo de sincronização, fila de operações offline e experiência de uso (tópico seguinte)",
+    "resolução de conflitos no servidor por políticas genéricas (tópico de conflitos em replicação)",
+    "transformação operacional em profundidade além da comparação",
+    "gerência de estado no cliente (assunto 19)"
+   ],
+   "cobre_obrigatorios": [
+    "sincronização offline, CRDTs e resolução de conflitos"
+   ],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann)"
+    ],
+    "artigos": [
+     "Conflict-free Replicated Data Types (Shapiro, Preguiça, Baquero, Zawirski)",
+     "A comprehensive study of Convergent and Commutative Replicated Data Types (Shapiro, Preguiça, Baquero, Zawirski)",
+     "Conflict-free Replicated Data Types: An Overview (Nuno Preguiça)",
+     "Delta State Replicated Data Types (Almeida, Shoker, Baquero)",
+     "A Conflict-Free Replicated JSON Datatype (Kleppmann, Beresford)",
+     "Pure Operation-Based Replicated Data Types (Baquero, Almeida, Shoker)"
+    ],
+    "blogs": [
+     "Blog de Martin Kleppmann",
+     "Blog de Carlos Baquero",
+     "Blog de Bartosz Sypytkowski",
+     "Blog de Joseph Gentle"
+    ],
+    "sites": [
+     "crdt.tech",
+     "Ink & Switch (inkandswitch.com)"
+    ]
+   },
+   "termos_busca": [
+    "CRDT conflict-free replicated data types",
+    "state-based vs operation-based CRDT delta CRDT",
+    "sequence CRDT collaborative text editing",
+    "CRDT tombstones garbage collection metadata",
+    "CRDT vs operational transformation",
+    "CRDT limitations global invariants",
+    "tipos de dados replicados livres de conflito",
+    "CRDT explicado",
+    "edição colaborativa convergência"
+   ]
+  },
+  {
+   "ordem": 20,
+   "slug": "sincronizacao-offline-e-local-first",
+   "titulo": "Sincronização offline, local-first e resolução de conflitos no cliente",
+   "escopo": "Aplicações que continuam funcionando sem rede e convergem depois: arquitetura com armazenamento local como fonte primária de leitura, fila de mutações pendentes, protocolo de sincronização (incremental por cursor ou versão, por estado ou por operação, sincronização parcial), detecção de conflito entre dispositivo e servidor, estratégias de resolução (automática por tipo de dado, por regra de domínio, com intervenção do usuário), reposicionamento de mutações otimistas, clientes longamente desconectados e evolução de schema com versões antigas em campo, autoridade do servidor e validação de mutações na chegada, remoções, e como apresentar estado pendente e conflito ao usuário.",
+   "perguntas_chave": [
+    "Que modelo de sincronização escolher: baseado em estado, em operações ou em tipos convergentes?",
+    "Como detectar e resolver conflitos entre edições feitas offline em dispositivos diferentes?",
+    "Como manter o servidor como autoridade de regras de negócio e autorização quando o cliente decide primeiro?",
+    "Como lidar com clientes que ficaram muito tempo offline ou com versão antiga de schema?",
+    "Como comunicar ao usuário o que está pendente, sincronizado ou em conflito?"
+   ],
+   "nao_cobre": [
+    "teoria e catálogo de CRDTs (tópico anterior)",
+    "gerência de estado, cache e interface otimista no cliente como arquitetura de cliente (assunto 19)",
+    "distribuição de clientes móveis e convivência de versões (assunto 19)",
+    "criptografia e segurança dos dados no dispositivo (assunto 10)",
+    "replicação entre réplicas de servidor (tópico de conflitos em replicação)"
+   ],
+   "cobre_obrigatorios": [
+    "sincronização offline, CRDTs e resolução de conflitos"
+   ],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann)"
+    ],
+    "artigos": [
+     "Local-First Software: You Own Your Data, in spite of the Cloud (Kleppmann, Wiggins, van Hardenberg, McGranaghan)",
+     "Managing Update Conflicts in Bayou, a Weakly Connected Replicated Storage System (Terry et al.)",
+     "Optimistic Replication (Saito, Shapiro)",
+     "Operational Transformation in Real-Time Group Editors: Issues, Algorithms, and Achievements (Sun, Ellis)"
+    ],
+    "blogs": [
+     "Blog de Martin Kleppmann",
+     "Ensaios da Ink & Switch",
+     "Blog de engenharia da Figma (textos sobre multiplayer)",
+     "Blog de engenharia da Linear (textos sobre motor de sincronização)"
+    ],
+    "sites": [
+     "localfirstweb.dev",
+     "Ink & Switch (inkandswitch.com)",
+     "crdt.tech"
+    ]
+   },
+   "termos_busca": [
+    "offline-first sync architecture",
+    "local-first software",
+    "sync engine design mutation queue",
+    "conflict resolution offline edits",
+    "optimistic mutations rebase server authority",
+    "partial sync incremental sync protocol",
+    "sincronização offline",
+    "local-first resolução de conflitos",
+    "aplicativo offline fila de mutações"
+   ]
+  },
+  {
+   "ordem": 21,
+   "slug": "consistencia-de-dados-entre-regioes",
+   "titulo": "Consistência de dados entre regiões",
+   "escopo": "Decisões de consistência quando os dados vivem em regiões geograficamente distantes: custo de latência de coordenação entre regiões, replicação síncrona versus assíncrona e a perda potencial de dados que cada uma implica, região de origem por registro ou por usuário, escrita em uma região versus em várias, quóruns distribuídos geograficamente, garantias de leitura após troca de região, comportamento em isolamento de região e reconciliação posterior, e classificação dos dados por necessidade de consistência global, regional ou local.",
+   "perguntas_chave": [
+    "Que dados precisam de consistência forte global e quais toleram convergência assíncrona entre regiões?",
+    "Como a latência entre regiões limita quóruns e consenso e que desenhos reduzem esse custo?",
+    "Quanto dado pode ser perdido em replicação assíncrona quando uma região cai, e como tratar a divergência na volta?",
+    "Como fixar a autoria de escrita por registro para evitar conflito entre regiões?",
+    "Que garantias o usuário mantém ao ser redirecionado para outra região?"
+   ],
+   "nao_cobre": [
+    "arquitetura multi-região, ativo-ativo, roteamento geográfico e residência de dados (assunto 6)",
+    "recuperação de desastre, RTO e RPO como prática (assunto 6)",
+    "mecânica de replicação de um banco entre regiões (assunto 4)",
+    "CDN e cache de borda (assunto 5)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann)"
+    ],
+    "artigos": [
+     "Spanner: Google's Globally-Distributed Database (Corbett et al.)",
+     "Don't Settle for Eventual: Scalable Causal Consistency for Wide-Area Storage with COPS (Lloyd et al.)",
+     "PNUTS: Yahoo!'s Hosted Data Serving Platform (Cooper et al.)",
+     "TAO: Facebook's Distributed Data Store for the Social Graph (Bronson et al.)",
+     "Consistency Tradeoffs in Modern Distributed Database System Design (Daniel Abadi)",
+     "Highly Available Transactions: Virtues and Limitations (Bailis et al.)"
+    ],
+    "blogs": [
+     "Blog de Daniel Abadi (DBMS Musings)",
+     "Blog de Marc Brooker",
+     "Blog de Werner Vogels (All Things Distributed)"
+    ],
+    "sites": [
+     "Jepsen (jepsen.io)"
+    ]
+   },
+   "termos_busca": [
+    "geo-replication consistency tradeoffs",
+    "cross-region replication synchronous vs asynchronous data loss",
+    "per-record home region write ownership",
+    "wide-area quorum latency",
+    "multi-region data consistency",
+    "consistência de dados multi-região",
+    "replicação entre regiões síncrona assíncrona",
+    "região de origem por registro"
+   ]
+  },
+  {
+   "ordem": 22,
+   "slug": "metodos-formais-para-protocolos-distribuidos",
+   "titulo": "Métodos formais para protocolos distribuídos",
+   "escopo": "Uso pragmático de especificação e verificação para protocolos e desenhos concorrentes ou distribuídos, com TLA+ como exemplo: modelar estados e transições, escrever invariantes de segurança e propriedades de progresso, verificação de modelos com espaço de estados limitado, leitura de contraexemplos, escolha do nível de abstração, quando o investimento compensa e quando não, integração ao processo de desenho e revisão, limites (lacuna entre especificação e código) e técnicas complementares de verificação de implementação específicas de consistência — simulação determinística e checagem de históricos contra um modelo de consistência.",
+   "perguntas_chave": [
+    "Que tipos de desenho se beneficiam de uma especificação formal e quais não justificam o custo?",
+    "Como modelar um protocolo no nível certo de abstração para encontrar defeitos de desenho?",
+    "Como expressar invariantes de segurança e propriedades de progresso e interpretar um contraexemplo?",
+    "Como manter a especificação útil conforme o código evolui e reduzir a lacuna entre os dois?",
+    "Como simulação determinística e checagem de históricos complementam a especificação?"
+   ],
+   "nao_cobre": [
+    "estratégia geral de testes, testes baseados em propriedades e testes de contrato (assunto 11)",
+    "chaos engineering e injeção de falhas em produção (assunto 6)",
+    "verificação formal de código e provas mecanizadas em profundidade",
+    "análise estática e tipos como ferramenta de design de código (assunto 3)"
+   ],
+   "cobre_obrigatorios": [
+    "métodos formais para protocolos distribuídos (TLA+ como exemplo, uso pragmático)"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Specifying Systems (Leslie Lamport)",
+     "Practical TLA+ (Hillel Wayne)",
+     "Software Abstractions: Logic, Language, and Analysis (Daniel Jackson)"
+    ],
+    "artigos": [
+     "How Amazon Web Services Uses Formal Methods (Newcombe et al.)",
+     "Use of Formal Methods at Amazon Web Services (Newcombe et al.)",
+     "Simple Testing Can Prevent Most Critical Failures (Yuan et al.)",
+     "Elle: Inferring Isolation Anomalies from Experimental Observations (Kingsbury, Alvaro)",
+     "Linearizability: A Correctness Condition for Concurrent Objects (Herlihy, Wing)"
+    ],
+    "blogs": [
+     "Blog de Hillel Wayne",
+     "Blog de Murat Demirbas (Metadata)",
+     "Blog de Marc Brooker",
+     "Blog de Kyle Kingsbury (Aphyr)"
+    ],
+    "sites": [
+     "learntla.com",
+     "Página TLA+ de Leslie Lamport (lamport.azurewebsites.net/tla/tla.html), incluindo o curso em vídeo",
+     "Jepsen (jepsen.io)"
+    ]
+   },
+   "termos_busca": [
+    "TLA+ practical use distributed protocols",
+    "formal methods in industry model checking",
+    "PlusCal specification invariants liveness",
+    "deterministic simulation testing distributed systems",
+    "linearizability checker history",
+    "lightweight formal methods",
+    "métodos formais sistemas distribuídos",
+    "especificação TLA+ na prática",
+    "verificação de modelos de protocolos"
+   ]
+  },
+  {
+   "ordem": 23,
+   "slug": "escolha-de-garantias-e-antipadroes",
+   "titulo": "Escolha de garantias de consistência e antipadrões",
+   "escopo": "Síntese decisória do assunto: como levantar invariantes e requisitos de consistência por operação, mapear cada um para o mecanismo mais barato que o satisfaz (transação local, sessão, quórum, consenso, saga, reserva, tipos convergentes), documentar a garantia oferecida em contratos, evoluir garantias com o crescimento do sistema, e reconhecer antipadrões recorrentes — escrita dupla, transação distribuída implícita por chamadas encadeadas, confiança em relógio físico para ordem, última-escrita-vence por omissão, leitura-modificação-escrita sem controle, exatamente-uma-vez presumido, consistência forte exigida onde não há invariante.",
+   "perguntas_chave": [
+    "Como levantar e classificar invariantes de negócio antes de escolher mecanismos?",
+    "Que roteiro de decisão leva de um requisito ao mecanismo de consistência mais simples suficiente?",
+    "Como documentar e comunicar a garantia de consistência de um serviço para quem o consome?",
+    "Quais sinais indicam que um desenho depende de uma garantia que o sistema não oferece?",
+    "Quais antipadrões de consistência são mais comuns e como corrigi-los incrementalmente?"
+   ],
+   "nao_cobre": [
+    "seleção de estilo arquitetural (assunto 2)",
+    "escolha de modelo e produto de banco de dados (assunto 4)",
+    "registro de decisões arquiteturais como prática (assunto 18)",
+    "antipadrões de escalabilidade (assunto 5) e de resiliência (assunto 6)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann)",
+     "Software Architecture: The Hard Parts (Ford, Richards, Sadalage, Dehghani)",
+     "Microservices Patterns (Chris Richardson)",
+     "Understanding Distributed Systems (Roberto Vitillo)"
+    ],
+    "artigos": [
+     "Life beyond Distributed Transactions: an Apostate's Opinion (Pat Helland)",
+     "Building on Quicksand (Helland, Campbell)",
+     "Feral Concurrency Control: An Empirical Investigation of Modern Application Integrity (Bailis et al.)",
+     "Replicated Data Consistency Explained Through Baseball (Doug Terry)",
+     "Coordination Avoidance in Database Systems (Bailis et al.)"
+    ],
+    "blogs": [
+     "Blog de Martin Kleppmann",
+     "Blog de Marc Brooker",
+     "Blog de Kyle Kingsbury (Aphyr)",
+     "Amazon Builders' Library"
+    ],
+    "sites": [
+     "Jepsen (jepsen.io)",
+     "microservices.io",
+     "Catálogo Patterns of Distributed Systems em martinfowler.com"
+    ]
+   },
+   "termos_busca": [
+    "choosing consistency guarantees per operation",
+    "distributed systems anti-patterns consistency",
+    "application invariants consistency requirements",
+    "consistency decision framework",
+    "distributed monolith implicit distributed transaction",
+    "escolha de modelo de consistência",
+    "antipadrões de sistemas distribuídos",
+    "invariantes de negócio e consistência"
+   ]
+  }
+ ]
+}

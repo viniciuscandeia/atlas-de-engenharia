@@ -1,0 +1,497 @@
+---
+assunto: sistemas-distribuidos-e-consistencia
+tipo: registro bruto de fontes
+---
+
+# Fontes abertas: sistemas-distribuidos-e-consistencia
+
+Registro das URLs abertas na pesquisa dos 23 tópicos, sem duplicatas, agrupadas por tipo. "Tópicos" lista os números dos tópicos que usaram a fonte. Várias fontes foram abertas só em parte (resumo, página da editora ou trechos extraídos com pdftotext). Livros como Designing Data-Intensive Applications foram em geral citados por conhecimento consolidado, sem abertura do texto do capítulo; o PDF ou a página aberta pode ser só metadados. URLs que aparecem em tipos diferentes entre tópicos ficam no tipo da maioria.
+
+## Livros
+
+- https://dataintensive.net/
+  - Tópicos: 07, 08, 09, 10, 12, 13, 19, 20, 21, 23
+  - Embasa: página oficial de Designing Data-Intensive Applications, só com descrição; capítulos 5, 9 e 12 citados por conhecimento consolidado e confirmados por outras fontes
+- https://scylladb.com/wp-content/uploads/ScyllaDB-Designing-Data-Intensive-Applications.pdf
+  - Tópicos: 03
+  - Embasa: DDIA cap. 5 em PDF de fornecedor: concorrência por falta de conhecimento, versão por chave, irmãos, lápides, vetor de versão por réplica
+- https://davidnbr.github.io/ddia-platform/learn/multi-leader/
+  - Tópicos: 10
+  - Embasa: resumo do cap. 5: casos de uso multi-líder, conflito evitado por dono único, última-escrita-vence arriscada
+- https://stevesuave.github.io/ddia-wiki-quartz/conflict-resolution
+  - Tópicos: 10
+  - Embasa: resumo do cap. 5: detecção assíncrona, evitar conflito, última-escrita-vence com perda silenciosa
+- https://stevesuave.github.io/ddia-wiki-quartz/end-to-end-argument
+  - Tópicos: 18
+  - Embasa: resumo do cap. 12: argumento fim a fim, falha entre commit e resposta, identificador de operação
+- https://stevesuave.github.io/ddia-wiki-quartz/timeliness-and-integrity
+  - Tópicos: 23
+  - Embasa: resumo de leitor: pontualidade versus integridade, ids de requisição para idempotência
+- https://github.com/jguamie/system-design/blob/master/notes/replication.md
+  - Tópicos: 21
+  - Embasa: notas do cap. 5: dono por usuário, leitura no líder após escrita, leituras monotônicas, resolução de conflitos
+- https://github.com/Akshat-Jain/database-internals-notes/blob/main/Part%202%3A%20Distributed%20Systems/Chapter%2012%20-%20Anti-Entropy%20and%20Dissemination.md
+  - Tópicos: 11
+  - Embasa: notas de Database Internals cap. 12: estados infectado/suscetível/removido, fanout, visões parciais
+- https://martinfowler.com/articles/patterns-of-distributed-systems/
+  - Tópicos: 11, 12, 23
+  - Embasa: catálogo online de Patterns of Distributed Systems (Gossip Dissemination, vocabulário de padrões, idempotent receiver, lease, quórum, 2PC)
+- https://martinfowler.com/articles/patterns-of-distributed-systems/consistent-core.html
+  - Tópicos: 12
+  - Embasa: núcleo consistente de 3 a 5 nós e delegação a ele
+- https://martinfowler.com/articles/patterns-of-distributed-systems/high-watermark.html
+  - Tópicos: 12
+  - Embasa: ponto de commit por maioria
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/GuaranteedMessaging.html
+  - Tópicos: 14
+  - Embasa: Guaranteed Delivery (página oficial do livro)
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/IdempotentReceiver.html
+  - Tópicos: 14
+  - Embasa: Idempotent Receiver (página oficial do livro)
+- https://livebook.manning.com/book/microservices-patterns/chapter-4/143
+  - Tópicos: 15
+  - Embasa: existência e estrutura do cap. 4 de Microservices Patterns (só introdução e títulos)
+- https://juliachencoding.blogspot.com/2022/03/book-reading-rush-to-read-chris.html
+  - Tópicos: 16
+  - Embasa: anotações de leitura de Microservices Patterns cap. 4: contramedidas à falta de isolamento
+- https://lamport.azurewebsites.net/tla/book.html
+  - Tópicos: 22
+  - Embasa: estrutura e acesso de Specifying Systems (liveness, fairness, verificador)
+
+## Artigos
+
+- https://lamport.org/pubs/byz.pdf
+  - Tópicos: 01
+  - Embasa: generais bizantinos: IC1 e IC2, impossibilidade com 3 generais, 3m+1 com mensagens orais, mensagens assinadas
+- https://static.googleusercontent.com/media/research.google.com/en//archive/spanner-osdi2012.pdf
+  - Tópicos: 02, 13
+  - Embasa: API de intervalo de incerteza, fontes de tempo, espera de commit, consistência externa; 2PC sobre grupos replicados, carimbos de commit, leituras somente-leitura
+- https://research.google/pubs/spanner-googles-globally-distributed-database-2/
+  - Tópicos: 21
+  - Embasa: replicação síncrona global e consistência externa (resumo)
+- https://courses.cs.duke.edu/spring15/cps210/readings/spanner-osdi2012.pdf
+  - Tópicos: 21
+  - Embasa: colocação de réplicas por diretório, latência de escrita com consenso, 3 a 5 réplicas por região, prioridade de líder
+- https://lamport.azurewebsites.net/pubs/time-clocks.pdf
+  - Tópicos: 03, 04
+  - Embasa: aconteceu-antes, condição de relógio, ordem total por desempate, máquina de estados replicada
+- https://cse.buffalo.edu/tech-reports/2014-04.pdf
+  - Tópicos: 03
+  - Embasa: algoritmo HLC (l, c), deriva ilimitada do algoritmo ingênuo, snapshots
+- https://lamport.azurewebsites.net/pubs/chandy.pdf
+  - Tópicos: 03
+  - Embasa: regras de marcadores do snapshot de Chandy-Lamport
+- https://arxiv.org/abs/1011.5808
+  - Tópicos: 03
+  - Embasa: Dotted Version Vectors: problema e garantias (só o resumo)
+- https://arxiv.org/pdf/1011.5808
+  - Tópicos: 10
+  - Embasa: dotted version vectors: limites dos timestamps, vetor por cliente e por servidor, irmãs
+- https://dspace.jaist.ac.jp/dspace/bitstream/10119/4883/1/defago_et_al.pdf
+  - Tópicos: 04
+  - Embasa: propriedades uniformes e não uniformes, taxonomia das difusões com ordem total, FIFO e causal, equivalência com consenso
+- https://www.infoq.com/articles/cap-twelve-years-later-how-the-rules-have-changed/
+  - Tópicos: 05
+  - Embasa: Brewer: "2 de 3" enganoso, escolha por operação, ciclo detectar, modo de partição, recuperar, compensação
+- https://arxiv.org/abs/1509.05393
+  - Tópicos: 05
+  - Embasa: Kleppmann: ambiguidade das definições do CAP e sensibilidade ao atraso
+- https://arxiv.org/pdf/1509.05393
+  - Tópicos: 06
+  - Embasa: linearizabilidade como recência, crítica ao CAP
+- https://www.cs.umd.edu/~abadi/papers/abadi-pacelc.pdf
+  - Tópicos: 05, 21
+  - Embasa: PACELC; três formas de enviar escritas, replicação síncrona, assíncrona e mista (conteúdo confirmado pelo blog do autor no tópico 05)
+- https://arxiv.org/pdf/1302.0309
+  - Tópicos: 06
+  - Embasa: taxonomia HAT, sticky, indisponíveis; impossibilidade de impedir atualização perdida e write skew
+- https://arxiv.org/abs/1302.0309
+  - Tópicos: 06
+  - Embasa: resumo do artigo sobre transações altamente disponíveis
+- https://cs.brown.edu/~mph/HerlihyW90/p463-herlihy.pdf
+  - Tópicos: 06
+  - Embasa: definição de linearizabilidade, localidade, propriedade não bloqueante
+- https://www.allthingsdistributed.com/2008/12/eventually_consistent.html
+  - Tópicos: 07
+  - Embasa: definição de consistência eventual, janela de inconsistência, variantes de sessão
+- https://www.cs.swarthmore.edu/~soni/cs44/f18/BASEvsACID.pdf
+  - Tópicos: 07
+  - Embasa: BASE, produto das disponibilidades, fila persistente na mesma transação, idempotência
+- https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
+  - Tópicos: 07, 09, 10, 11
+  - Embasa: entrega adiada, reparo na leitura, anti-entropia com árvores de hash; N/R/W e quórum frouxo; vetores de versões e reconciliação; membros explícitos, gossip e seeds
+- http://pbs.cs.berkeley.edu/pbs-vldb2012.pdf
+  - Tópicos: 07
+  - Embasa: k-defasagem, t-visibilidade, decomposição da latência, resultados empíricos
+- http://vldb.org/pvldb/vol5/p776_peterbailis_vldb2012.pdf
+  - Tópicos: 09
+  - Embasa: quóruns parciais, probabilidade de leitura velha, trade-off latência e consistência
+- https://arxiv.org/abs/1204.6082
+  - Tópicos: 07
+  - Embasa: resumo do paper de defasagem probabilística limitada
+- https://www.cs.cornell.edu/courses/cs734/2000fa/cached%20papers/SessionGuaranteesPDIS_1.html
+  - Tópicos: 08
+  - Embasa: quatro garantias de sessão, IDs de escrita, vetores, verificação de domínio, custos
+- https://arxiv.org/abs/1608.06696
+  - Tópicos: 09
+  - Embasa: Flexible Paxos: interseção só entre quóruns de fases diferentes (só o resumo)
+- https://pages.cs.wisc.edu/~remzi/Classes/739/Papers/saito-optimistic-05.pdf
+  - Tópicos: 10, 20
+  - Embasa: detecção e resolução sintática e semântica, regra de Thomas, lápides, topologias; estado versus operações, commit
+- https://www.cs.princeton.edu/courses/archive/fall15/cos518/papers/bayou.pdf
+  - Tópicos: 10, 20
+  - Embasa: Bayou: verificação de dependência, procedimentos de fusão, escritas tentativas e confirmadas, servidor primário
+- https://pages.cs.wisc.edu/~zuyu/summaries/cs764/replication
+  - Tópicos: 10
+  - Embasa: resumo de Dangers of Replication (o PDF original não foi aberto)
+- https://www.cs.cornell.edu/projects/Quicksilver/public_pdfs/SWIM.pdf
+  - Tópicos: 11
+  - Embasa: SWIM: sondagem indireta, suspeita, encarnação, carona, visão fraca
+- https://www.cs.cornell.edu/home/rvr/papers/flowgossip.pdf
+  - Tópicos: 11
+  - Embasa: push, pull, push-pull, anti-entropia vs rumor, convergência logarítmica
+- https://raft.github.io/raft.pdf
+  - Tópicos: 11, 12
+  - Embasa: reconfiguração por configuração conjunta; segurança, commit no mandato corrente, eleição restrita, snapshots, leitura linearizável
+- https://lamport.azurewebsites.net/pubs/paxos-simple.pdf
+  - Tópicos: 12
+  - Embasa: fases do Paxos, restrição P2c, múltiplas instâncias
+- https://www.cs.cornell.edu/fbs/publications/SMSurvey.pdf
+  - Tópicos: 12
+  - Embasa: abordagem de máquina de estados (PDF digitalizado sem texto; conteúdo por conhecimento consolidado)
+- https://www.usenix.org/legacy/event/atc10/tech/full_papers/Hunt.pdf
+  - Tópicos: 12
+  - Embasa: escritas linearizáveis, leituras locais defasadas, nós efêmeros, serviço de coordenação
+- https://www.microsoft.com/en-us/research/publication/consensus-on-transaction-commit/
+  - Tópicos: 13
+  - Embasa: commit sobre consenso (Paxos Commit), 2PC como caso que tolera zero falhas
+- https://www.ics.uci.edu/~cs223/papers/cidr07p15.pdf
+  - Tópicos: 13, 15, 16, 17
+  - Embasa: Helland, Life beyond Distributed Transactions: entidade como escopo de serializabilidade, mensagens ao-menos-uma-vez, idempotência, operações tentativas, escopo mínimo de coordenação
+- https://www.cidrdb.org/cidr2007/papers/cidr07p15.pdf
+  - Tópicos: 14, 18, 23
+  - Embasa: mesmo artigo de Helland: enfileiramento transacional, at-least-once, idempotência, receptor que lembra o que processou, operações provisórias
+- https://cs.yale.edu/homes/thomson/publications/calvin-sigmod12.pdf
+  - Tópicos: 13
+  - Embasa: Calvin: sequenciamento em épocas, bloqueio determinístico, eliminação do 2PC
+- https://martin.kleppmann.com/papers/olep-acm-queue.pdf
+  - Tópicos: 14
+  - Embasa: OLEP: append atômico em log, idempotência por id, limite do exactly-once
+- https://martin.kleppmann.com/2019/05/01/olep-cacm.html
+  - Tópicos: 14
+  - Embasa: resumo do artigo OLEP
+- https://arxiv.org/pdf/0909.1788
+  - Tópicos: 16, 17
+  - Embasa: Building on Quicksand: memórias, palpites e desculpas, sobre-provisionamento, escrow, ACID 2.0, comutatividade e idempotência
+- https://mwhittaker.github.io/papers/html/o1986escrow.html
+  - Tópicos: 16
+  - Embasa: método de escrow, limites e pior caso (resumo do paper de O'Neil)
+- https://www.cs.umb.edu/~poneil/EscrowTM.pdf
+  - Tópicos: 16
+  - Embasa: paper original de escrow (PDF digitalizado, texto não extraível)
+- https://arxiv.org/pdf/2604.15108
+  - Tópicos: 16
+  - Embasa: reconciliação: chaves determinísticas, tabela de exceções, camada imutável, idempotência
+- https://arxiv.org/abs/1901.01930
+  - Tópicos: 17
+  - Embasa: CALM, monotonicidade, confluência (resumo)
+- https://arxiv.org/pdf/1901.01930
+  - Tópicos: 17
+  - Embasa: Keeping CALM: teorema CALM, lápides, carrinho, coordenação fora da rota crítica
+- https://arxiv.org/pdf/1402.2237
+  - Tópicos: 17
+  - Embasa: Coordination Avoidance: I-confluência, tabela de invariantes, TPC-C
+- https://www.bailis.org/papers/feral-sigmod2015.pdf
+  - Tópicos: 17, 23
+  - Embasa: Feral Concurrency Control: validações de aplicação concorrentes violam unicidade e integridade referencial
+- https://web.mit.edu/Saltzer/www/publications/endtoend/endtoend.pdf
+  - Tópicos: 18
+  - Embasa: supressão de duplicatas na aplicação, garantias de camada baixa como otimização
+- https://arxiv.org/pdf/1805.06358.pdf
+  - Tópicos: 19
+  - Embasa: verbete sobre CRDTs: definição, semirreticulado, modelos por estado, operação e delta, escrow, metadados
+- https://arxiv.org/abs/1805.06358
+  - Tópicos: 19
+  - Embasa: página de resumo do mesmo verbete
+- https://arxiv.org/pdf/1603.01529
+  - Tópicos: 19
+  - Embasa: delta-state CRDTs, intervalos de deltas, condição de fusão causal
+- https://arxiv.org/pdf/1710.04469
+  - Tópicos: 19
+  - Embasa: CRDTs por operação pura, estabilidade causal e compactação
+- https://arxiv.org/pdf/1608.03960
+  - Tópicos: 19
+  - Embasa: documento aninhado, conflitos entre níveis, registrador multivalor, crítica a LWW
+- https://www.inkandswitch.com/essay/local-first/
+  - Tópicos: 20
+  - Embasa: inversão de papéis, sete ideais, papel do servidor, problemas abertos de schema e histórico
+- https://www.vldb.org/pvldb/vol1/1454167.pdf
+  - Tópicos: 21
+  - Embasa: PNUTS: consistência de linha do tempo por registro, mestre por registro, migração de mestria
+- https://files.usenix.org/s3fs-public/cdn/atc13-bronson.pdf
+  - Tópicos: 21
+  - Embasa: TAO: mestre por shard, leituras locais, leitura crítica ao mestre, atraso de replicação
+- https://www.cs.princeton.edu/~mfreed/docs/cops-sosp11.pdf
+  - Tópicos: 21
+  - Embasa: COPS: causal+ em área ampla, dependências, perda de escritas locais em falha de região
+- https://lamport.azurewebsites.net/tla/formal-methods-amazon.pdf
+  - Tópicos: 22
+  - Embasa: uso industrial de TLA+, contraexemplo de 35 passos, limites, lacuna spec-código
+- https://www.vldb.org/pvldb/vol14/p268-alvaro.pdf
+  - Tópicos: 22
+  - Embasa: checagem de históricos, grafo de dependências, limites NP-completos
+- https://www.vldb.org/pvldb/vol8/p185-bailis.pdf
+  - Tópicos: 23
+  - Embasa: invariant confluence, unicidade, limites, chave estrangeira, contadores
+- https://www.microsoft.com/en-us/research/wp-content/uploads/2011/10/ConsistencyAndBaseballReport.pdf
+  - Tópicos: 23
+  - Embasa: Terry: seis garantias de consistência e escolha por papel
+
+## Blogs
+
+- https://www.the-paper-trail.org/post/2008-08-13-a-brief-tour-of-flp-impossibility/
+  - Tópicos: 01
+  - Embasa: modelo, enunciado e esboço de prova do FLP, como é contornado
+- https://brooker.co.za/blog/2014/03/08/model-checking.html
+  - Tópicos: 01
+  - Embasa: reputação e prova informal não garantem correção; valor de verificação de modelo
+- https://www.somethingsimilar.com/2013/01/14/notes-on-distributed-systems-for-young-bloods/
+  - Tópicos: 01
+  - Embasa: falha parcial como dificuldade central
+- https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html
+  - Tópicos: 02
+  - Embasa: pausas de processo, salto de relógio, concessões expirando, tokens de verificação
+- https://blog.cloudflare.com/how-and-why-the-leap-second-affected-cloudflare-dns/
+  - Tópicos: 02
+  - Embasa: diferença de relógio de parede negativa no segundo intercalar derrubando serviço
+- https://muratbuffalo.blogspot.com/2014/07/hybrid-logical-clocks.html
+  - Tópicos: 03
+  - Embasa: estrutura (l, c), limites de c, codificação 48+16 bits
+- https://raw.githubusercontent.com/oldratlee/translations/master/log-what-every-software-engineer-should-know-about-real-time-datas-unifying/part1-what-is-a-log.md
+  - Tópicos: 04
+  - Embasa: log como sequência ordenada, posição como relógio lógico, máquina de estados vs primário-réplica
+- https://ethanp.github.io/blog/2015/05/29/summary-of-the-log
+  - Tópicos: 04
+  - Embasa: particionamento do log perde a ordem global; ordem total mais estrita que o necessário
+- https://martin.kleppmann.com/2015/05/11/please-stop-calling-databases-cp-or-ap.html
+  - Tópicos: 05, 06, 10, 23
+  - Embasa: definições formais de C, A e P, rótulos CP/AP enganosos, comportamento por operação e configuração, quórum não é linearizável por si
+- http://dbmsmusings.blogspot.com/2010/04/problems-with-cap-and-yahoos-little.html
+  - Tópicos: 05
+  - Embasa: Abadi: enunciado do PACELC, classes PA/EL, PC/EC e PC/EL
+- http://www.bailis.org/blog/linearizability-versus-serializability/
+  - Tópicos: 06, 08
+  - Embasa: diferenças, serializabilidade estrita, custos de coordenação
+- http://www.bailis.org/blog/understanding-weak-isolation-is-a-serious-problem/
+  - Tópicos: 07
+  - Embasa: anomalias de garantias fracas, raciocínio por invariantes
+- https://mwhittaker.github.io/consistency_in_distributed_systems/1_baseball.html
+  - Tópicos: 08
+  - Embasa: seis garantias de Terry e papéis de cliente
+- https://brooker.co.za/blog/2021/01/06/quorum-availability.html
+  - Tópicos: 09
+  - Embasa: disponibilidade de quórum de maioria, falhas correlacionadas
+- https://aphyr.com/posts/294-call-me-maybe-cassandra
+  - Tópicos: 09
+  - Embasa: quórum com R+W>N perdeu escritas confirmadas com última-escrita-vence
+- https://aphyr.com/posts/285-call-me-maybe-riak
+  - Tópicos: 10
+  - Embasa: perda de escritas após partição com última-escrita-vence, irmãs, fusão por união
+- https://www.hashicorp.com/en/blog/making-gossip-more-robust-with-lifeguard
+  - Tópicos: 11
+  - Embasa: falsos positivos por nó lento, saúde local, suspeita dinâmica
+- https://swift.sites.cs.wisc.edu/classes/cs739-sp12/blog/2012/02/epidemic_algorithms_for_replic.html
+  - Tópicos: 11
+  - Embasa: resenha de Demers et al.: anti-entropia, rumor, resíduo, lápides
+- https://emptysqua.re/blog/paxos-vs-raft/
+  - Tópicos: 12
+  - Embasa: diferenças de eleição entre Paxos e Raft, lacunas no log
+- https://jepsen.io/analyses/redis-raft-1b3fbf6
+  - Tópicos: 12
+  - Embasa: defeitos reais: falta de no-op, remoção de membro, snapshot
+- http://dbmsmusings.blogspot.com/2019/01/its-time-to-move-on-from-two-phase.html
+  - Tópicos: 13
+  - Embasa: bloqueio do 2PC, latência e contenção, alternativa determinística
+- https://brooker.co.za/blog/2022/10/04/commitment.html
+  - Tópicos: 13
+  - Embasa: capacidade proporcional a 1/k partições por transação
+- https://debezium.io/blog/2019/02/19/reliable-microservices-data-exchange-with-the-outbox-pattern/
+  - Tópicos: 14
+  - Embasa: tabela de outbox, ordem por agregado, limpeza e falhas
+- https://www.confluent.io/blog/using-logs-to-build-a-solid-data-infrastructure-or-why-dual-writes-are-a-bad-idea/
+  - Tópicos: 14
+  - Embasa: corrida entre escritores e log como fonte
+- https://microservices.io/post/microservices/2019/07/09/developing-sagas-part-1.html
+  - Tópicos: 15
+  - Embasa: exemplo de compensação e bloqueio semântico
+- https://www.slideshare.net/slideshow/2019-lost-in-transaction/141068610
+  - Tópicos: 15
+  - Embasa: Ruecker: retry com estado, idempotência, orquestração vs coreografia
+- https://dev.to/gabrielanhaia/saga-compensation-when-undo-is-impossible-3-patterns-and-the-audit-trail-3c91
+  - Tópicos: 15
+  - Embasa: compensação impossível, forward recovery, fila de reconciliação, auditoria
+- http://www.enterpriseintegrationpatterns.com/ramblings/18_starbucks.html
+  - Tópicos: 16
+  - Embasa: correlação, baixa, retentativa e compensação
+- https://blog.acolyer.org/?p=1124
+  - Tópicos: 16
+  - Embasa: integridade vs pontualidade, desculpas e detecção automática
+- https://www.appdirect.com/blog/microservices-guide-detecting-data-mismatches
+  - Tópicos: 16
+  - Embasa: detecção incremental e completa, fonte da verdade, classificação de divergências
+- http://www.bailis.org/blog/when-does-consistency-require-coordination/
+  - Tópicos: 17
+  - Embasa: I-confluência, contraste com comutatividade e monotonicidade
+- https://bravenewgeek.com/you-cannot-have-exactly-once-delivery/
+  - Tópicos: 18
+  - Embasa: impossibilidade por dois generais, deduplicação no consumidor
+- https://brooker.co.za/blog/2014/11/15/exactly-once/
+  - Tópicos: 18
+  - Embasa: o que importa é o efeito, não a entrega; identificadores únicos
+- https://josephg.com/blog/crdts-go-brrr
+  - Tópicos: 19
+  - Embasa: sequências, lápides, metadados por caractere, otimizações
+- https://martin.kleppmann.com/2025/03/30/eg-walker-collaborative-text.html
+  - Tópicos: 19
+  - Embasa: tradeoffs OT versus CRDT em texto
+- https://martin.kleppmann.com/2020/07/06/crdt-hard-parts-hydra.html
+  - Tópicos: 19
+  - Embasa: partes difíceis: intercalação, mover, metadados
+- https://www.bartoszsypytkowski.com/the-state-of-a-state-based-crdts/
+  - Tópicos: 19
+  - Embasa: merge, contadores, OR-set, crescimento de lápides
+- https://martin.kleppmann.com/2019/10/23/local-first-at-onward.html
+  - Tópicos: 20
+  - Embasa: resumo e enquadramento do artigo local-first (só o resumo)
+- https://www.figma.com/blog/how-figmas-multiplayer-technology-works/
+  - Tópicos: 20
+  - Embasa: servidor autoritativo, último escritor por propriedade, índice fracionário
+- https://www.inkandswitch.com/cambria/
+  - Tópicos: 20
+  - Embasa: evolução de schema, tradução na leitura, escritas rotuladas com a versão do escritor
+- https://dbmsmusings.blogspot.com/2019/10
+  - Tópicos: 21
+  - Embasa: serialização estrita x baixa latência geodistribuída, distância máxima entre votantes
+- https://www.bailis.org/blog/communication-costs-in-real-world-networks/
+  - Tópicos: 21
+  - Embasa: números de RTT inter-região e intra-zona, cauda de latência
+- https://www.hillelwayne.com/post/using-formal-methods/
+  - Tópicos: 22
+  - Embasa: quando métodos formais compensam, abstração, retornos decrescentes
+- https://martinfowler.com/articles/deterministic-simulation-testing.html
+  - Tópicos: 22
+  - Embasa: simulação determinística: sementes, falhas, oráculo de linearizabilidade, limites
+- https://brooker.co.za/blog/2024/12/17/occ-and-isolation.html
+  - Tópicos: 23
+  - Embasa: isolamento por snapshot, write skew, invariantes sobre dados lidos e não escritos
+
+## Sites
+
+- https://www.cl.cam.ac.uk/teaching/2122/ConcDisSys/dist-sys-notes.pdf
+  - Tópicos: 01, 02, 03, 04
+  - Embasa: notas de curso de Kleppmann: dois generais, modelos, detectores de falha, 3f+1, deriva e sincronização, segundos intercalares, algoritmos de Lamport e vetorial, hierarquia de ordens, equivalência com consenso
+- https://en.wikipedia.org/wiki/Safety_and_liveness_properties
+  - Tópicos: 01
+  - Embasa: definições de safety e liveness, decomposição de Alpern e Schneider
+- https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing
+  - Tópicos: 01
+  - Embasa: as oito falácias, a nona e a atribuição histórica
+- https://www.cse.chalmers.se/edu/course.2017/pfp/Material/Riak/slides.pdf
+  - Tópicos: 03
+  - Embasa: identificadores de cliente e de servidor, falsa concorrência, explosão de irmãos, pontos
+- https://en.wikipedia.org/wiki/Version_vector
+  - Tópicos: 03
+  - Embasa: regras de atualização e comparação de vetores de versão
+- https://db.in.tum.de/teaching/ws2021/clouddataprocessing/slides/CDP_5.pdf
+  - Tópicos: 04
+  - Embasa: custos e limites do consenso, baseado no cap. 9 do DDIA
+- https://jepsen.io/consistency
+  - Tópicos: 06, 07, 08, 10, 13, 21, 22, 23
+  - Embasa: modelo de consistência como conjunto de históricos legais; propriedade de segurança; apoio genérico para testes
+- https://jepsen.io/consistency/models
+  - Tópicos: 21
+  - Embasa: classificação de disponibilidade: ler as próprias escritas no máximo sticky
+- https://jepsen.io/consistency/models/linearizable
+  - Tópicos: 05, 06, 09
+  - Embasa: definição de linearizabilidade, indisponível sob partição
+- https://jepsen.io/consistency/models/strict-serializable
+  - Tópicos: 06
+  - Embasa: serializabilidade estrita implica serializável e linearizável
+- https://jepsen.io/consistency/models/serializable
+  - Tópicos: 06
+  - Embasa: sem tempo real, anomalias permitidas
+- https://jepsen.io/consistency/models/sequential
+  - Tópicos: 06
+  - Embasa: ordem total sem tempo real
+- https://jepsen.io/consistency/models/causal
+  - Tópicos: 06, 08
+  - Embasa: causal é sticky available; disponibilidade total exclui RYW
+- https://jepsen.io/consistency/models/read-your-writes
+  - Tópicos: 06, 08
+  - Embasa: definição e classe sticky available
+- https://martinfowler.com/articles/patterns-of-distributed-systems/gossip-dissemination.html
+  - Tópicos: 11
+  - Embasa: problema e solução do padrão Gossip Dissemination
+- https://martinfowler.com/articles/patterns-of-distributed-systems/generation.html
+  - Tópicos: 11, 12
+  - Embasa: Generation Clock: rejeição de líder antigo
+- https://jepsen.io/analyses/etcd-3.4.3
+  - Tópicos: 12
+  - Embasa: leitura linearizável vs serializável; locks por lease inseguros e fencing
+- https://jepsen.io/analyses
+  - Tópicos: 12
+  - Embasa: tipos de falhas observadas em sistemas baseados em consenso
+- https://raft.github.io/
+  - Tópicos: 12
+  - Embasa: visão geral do Raft, mudança de membros simplificada, especificação formal
+- https://en.wikipedia.org/wiki/Two-phase_commit_protocol
+  - Tópicos: 13
+  - Embasa: fases do 2PC, logs forçados, falha do coordenador, bloqueio, aborto presumido
+- https://en.wikipedia.org/wiki/Three-phase_commit_protocol
+  - Tópicos: 13
+  - Embasa: pré-commit do 3PC, pressuposto de atrasos limitados
+- https://microservices.io/patterns/data/transactional-outbox.html
+  - Tópicos: 14
+  - Embasa: problema, solução, duplicatas e consumidor idempotente
+- https://microservices.io/patterns/data/polling-publisher.html
+  - Tópicos: 14
+  - Embasa: retransmissão por varredura
+- https://microservices.io/patterns/data/transaction-log-tailing.html
+  - Tópicos: 14
+  - Embasa: retransmissão pelo log
+- https://microservices.io/patterns/data/saga.html
+  - Tópicos: 15, 16, 23
+  - Embasa: definição, coreografia e orquestração, falta de rollback e isolamento, outbox
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/saga
+  - Tópicos: 15
+  - Embasa: compensável, pivô e reexecutável, anomalias e seis contramedidas
+- https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga-patterns.html
+  - Tópicos: 15
+  - Embasa: recuperação para frente e para trás, coreografia vs orquestração
+- https://www.confluent.io/blog/exactly-once-semantics-are-possible-heres-how-apache-kafka-does-it/
+  - Tópicos: 18
+  - Embasa: produtor idempotente, transações, consumir-processar-produzir, limites de fronteira
+- https://crdt.tech/
+  - Tópicos: 19, 20
+  - Embasa: definição e uso de CRDTs, papers fundacionais; contraste entre replicação forte e otimista
+- https://doc.replicache.dev/concepts/how-it-works
+  - Tópicos: 20
+  - Embasa: push e pull, identificador de mutação por cliente, cursor opaco, rebase atômico
+- https://doc.replicache.dev/strategies/overview
+  - Tópicos: 20
+  - Embasa: estratégias de cursor e sincronização parcial
+- https://github.com/wzhudev/reverse-linear-sync-engine
+  - Tópicos: 20
+  - Embasa: contador global de sincronização, pacotes delta, fila de transações durável (estudo de terceiros)
+- https://lofi.so/
+  - Tópicos: 20
+  - Embasa: panorama do ecossistema local-first, sem orientação técnica
+- https://www.learntla.com/core/temporal-logic.html
+  - Tópicos: 22
+  - Embasa: segurança vs progresso, invariantes, stuttering, equidade, contraexemplos
+- https://www.learntla.com/
+  - Tópicos: 22
+  - Embasa: visão geral do guia
+- https://lamport.azurewebsites.net/tla/tla.html
+  - Tópicos: 22
+  - Embasa: ferramentas, curso em vídeo, uso industrial

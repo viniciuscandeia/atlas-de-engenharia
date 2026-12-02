@@ -12,6 +12,7 @@ relacionados: [sistemas-distribuidos-e-consistencia/01-modelos-de-sistema-e-limi
 **O que é um relógio de máquina.** Um contador de oscilações de um cristal, convertido em "segundos desde uma data de referência". O cristal é barato e impreciso: cada oscilador roda ligeiramente mais rápido ou mais lento que outro, e a frequência varia com a temperatura. Não existe "o horário" dentro da máquina, existe uma estimativa com erro.
 
 **Vocabulário exato.**
+
 - **Deriva (drift):** taxa com que um relógio adianta ou atrasa em relação ao tempo de referência, medida em partes por milhão (ppm). 1 ppm = 1 µs por segundo = ~86 ms por dia = ~32 s por ano. Relógios comuns de computador ficam na ordem de dezenas de ppm (ordem de grandeza: até ~50 ppm), e relógios de servidor típicos são tratados nas fontes com limites de pior caso da ordem de 200 µs por segundo (200 ppm) quando se quer garantia, não média.
 - **Desvio (skew / offset):** diferença entre dois relógios em um instante. Deriva é a taxa; desvio é a diferença acumulada.
 - **Sincronização:** correção periódica do relógio local usando uma fonte de referência (receptor de satélite de navegação, relógio atômico) alcançada por rede. O erro residual depende da latência de rede, que é variável e frequentemente assimétrica.
@@ -28,6 +29,7 @@ relacionados: [sistemas-distribuidos-e-consistencia/01-modelos-de-sistema-e-limi
 | Serve para | Rotular instantes para humanos, registros, prazos de calendário | Medir duração, timeouts, expiração local |
 
 **Como a sincronização corrige o relógio.** O cliente troca mensagens com um servidor de tempo, anotando quatro instantes: envio do pedido (t1, relógio do cliente), recebimento (t2) e envio da resposta (t3) no servidor, recebimento da resposta (t4) no cliente. Estima a latência de ida como metade de `(t4 - t1) - (t3 - t2)` e o desvio como `(t3 + latência) - t4`. A estimativa **assume latência simétrica**; se a fila de rede é maior em um sentido, o erro chega a meio atraso de ida e volta, sem que o cliente consiga saber. Em rede boa o resultado fica em poucos milissegundos; em rede congestionada ou assimétrica pode ser muito pior. Depois de estimar o desvio, o cliente escolhe a correção conforme o tamanho:
+
 - **Desvio pequeno (ordem de 100 ms):** *slew*, acelera ou desacelera o relógio levemente (até ~500 ppm) até convergir, em minutos. O relógio continua monotônico.
 - **Desvio médio (de ~100 ms até ~1000 s):** *step*, redefine o relógio de uma vez. O relógio de parede salta, inclusive para trás.
 - **Desvio muito grande (≥ ~1000 s):** o cliente entra em pânico e **não corrige**, deixando para um operador. Um nó pode estar executando o cliente de sincronização e ainda assim estar com horas de erro.
@@ -83,6 +85,7 @@ relacionados: [sistemas-distribuidos-e-consistencia/01-modelos-de-sistema-e-limi
 ## Checklist
 
 **Ao planejar**
+
 - [ ] Listei cada ponto do sistema que lê "agora" e classifiquei: duração/timeout (monotônico), rótulo para humano (parede), ordem entre nós (causal/consenso), decisão de segurança (nunca por tempo).
 - [ ] Declarei o erro de sincronização assumido (e o piso físico que o justifica) e o que o sistema faz se for violado.
 - [ ] Defini política de segundo intercalar única para toda a frota.
@@ -92,6 +95,7 @@ relacionados: [sistemas-distribuidos-e-consistencia/01-modelos-de-sistema-e-limi
 - [ ] Planejei testes com injeção de salto de relógio, recuo, desvio em um nó e pausa de processo.
 
 **Ao revisar**
+
 - [ ] Nenhuma duração é calculada subtraindo duas leituras de relógio de parede.
 - [ ] Nenhum valor monotônico é persistido ou enviado a outro nó.
 - [ ] Nenhuma resolução de conflito escolhe vencedor por carimbo de parede sem decisão explícita de perda aceitável.
@@ -174,17 +178,21 @@ Se `epsilon` do nó exceder o limite do projeto, o nó não confirma transaçõe
 ## Referências
 
 **Livros**
+
 - Martin Kleppmann, *Designing Data-Intensive Applications*, cap. 8 "The Trouble with Distributed Systems" (seções sobre relógios não confiáveis, relógios de parede versus monotônicos, sincronização e confiança no tempo, pausas de processo, limites de conhecimento) — (não aberto: citado por conhecimento consolidado) — embasa: contrato dos dois tipos de relógio, perda silenciosa de escrita por carimbo físico, pausas de processo e intervalos de confiança; regras confirmadas pelo material de curso do mesmo autor e pelo artigo de bloqueio distribuído abaixo.
 - Martin Kleppmann, *Distributed Systems* (notas e vídeos de curso, Universidade de Cambridge), seção 3 "Physical time" (relógios de quartzo, deriva em ppm, estratos de sincronização, estimativa de desvio com quatro carimbos, slew/step/pânico, relógio de hora do dia versus monotônico, segundos intercalares, diluição, carimbos inconsistentes com causalidade) — https://www.cl.cam.ac.uk/teaching/2122/ConcDisSys/dist-sys-notes.pdf — embasa: conceitos de deriva, desvio, sincronização e a diferença entre as duas classes de relógio; regras 1, 2, 5, 7, 10, 12.
 
 **Artigos/papers**
+
 - J. C. Corbett et al., "Spanner: Google's Globally-Distributed Database", OSDI 2012, seção 3 (API de intervalo, fontes de tempo, daemon, ε típico de 1 a 7 ms) e seção 4 (espera de commit, consistência externa, invariante de leases disjuntos) — https://static.googleusercontent.com/media/research.google.com/en//archive/spanner-osdi2012.pdf — embasa: intervalos de incerteza limitada, espera de commit, custo ≈ 2·ε, política de falha quando ε cresce; regras 11, 13, 14, 15.
 - Justin Sheehy, "There Is No Now", ACM Queue, 2015 — não aberto (acesso negado, HTTP 403); não usado como fonte de regra.
 - D. L. Mills, "Internet Time Synchronization: The Network Time Protocol" — não aberto; não usado como fonte de regra.
 
 **Blogs**
+
 - Martin Kleppmann, "How to do distributed locking", 2016 — https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html — embasa: pausas de processo, atraso de rede, salto de relógio, concessão que expira com titular ainda ativo, token de verificação, premissas de sincronia versus consenso; regras 8, 9 e exemplo de escrita protegida.
 - Cloudflare, "How and why the leap second affected Cloudflare DNS", 2017 — https://blog.cloudflare.com/how-and-why-the-leap-second-affected-cloudflare-dns/ — embasa: diferença de relógio de parede negativa no segundo intercalar derrubando serviço; regras 2, 3 e antipadrão correspondente.
 
 **Sites/guias de referência**
+
 - Material de curso do mesmo autor (notas citadas acima), usado como guia de referência para o vocabulário e os limiares de correção de relógio.
