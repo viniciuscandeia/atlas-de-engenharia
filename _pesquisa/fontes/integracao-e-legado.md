@@ -1,0 +1,401 @@
+---
+assunto: integracao-e-legado
+tipo: registro bruto de fontes
+---
+
+# Fontes abertas: integracao-e-legado
+
+Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas, agrupadas por tipo. "Tópicos" lista os números dos tópicos que usaram a fonte. Várias fontes foram abertas só em parte (página de catálogo, sumário, resumo ou excerto); ver as ressalvas em cada tópico. Livros como Release It!, Designing Data-Intensive Applications, Building Microservices, Working Effectively with Legacy Code e o texto integral de Enterprise Integration Patterns foram em geral citados por conhecimento consolidado, sem abertura do texto. Quando o mesmo URL recebeu tipos diferentes, vale o da primeira classificação.
+
+## Livros (22)
+
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/IntegrationStylesIntro.html
+  - Tópicos: 01, 19
+  - Embasa: quatro estilos de integração e critérios de comparação; combinação de estilos (cap. 1 do EIP)
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/Introduction.html
+  - Tópicos: 01, 02, 08
+  - Embasa: por que integrar é difícil; estilos, padrões-raiz e estrutura do livro; rede não confiável, receptor que não precisa estar no ar, custos do modelo assíncrono
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/Messaging.html
+  - Tópicos: 01
+  - Embasa: forças e benefícios da mensageria
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/
+  - Tópicos: 02, 03
+  - Embasa: catálogo oficial: famílias e lista de padrões; seção de transformação (texto integral do capítulo não aberto)
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/PollingConsumer.html
+  - Tópicos: 10
+  - Embasa: definição de Polling Consumer: o consumidor decide quando consultar (só a página do catálogo)
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageStore.html
+  - Tópicos: 02, 18
+  - Embasa: armazém de mensagens; armazém central, campos-chave em vez da mensagem completa, cópia por canal separado
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/GuaranteedMessaging.html
+  - Tópicos: 08
+  - Embasa: armazenar e encaminhar: a mensagem fica persistida até a confirmação do receptor
+- https://ptgmedia.pearsoncmg.com/images/0321200683/samplechapter/hohpech02.pdf
+  - Tópicos: 12
+  - Embasa: EIP cap. 2, File Transfer (PDF aberto mas ilegível; citado por conhecimento consolidado)
+- https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf
+  - Tópicos: 03, 04
+  - Embasa: referência resumida de Evans: linguagem publicada, camada anticorrupção, serviço de host aberto, parceria, núcleo compartilhado, cliente-fornecedor, conformista, caminhos separados
+- https://samnewman.io/books/monolith-to-microservices/
+  - Tópicos: 05, 15, 16, 19
+  - Embasa: sumário e lista de padrões de migração do Monolith to Microservices (texto dos capítulos não aberto; cap. 4 deu 403); migração incremental, parallel run, sincronização e transferência de propriedade
+- https://samnewman.io/books/building_microservices_2nd_edition/
+  - Tópicos: 07
+  - Embasa: sumário do cap. 9 de Building Microservices (testes, contratos dirigidos pelo consumidor, teste em produção)
+- https://www.martinfowler.com/books/refactoringDatabases.html
+  - Tópicos: 05
+  - Embasa: descrição do livro Refactoring Databases (não trata de múltiplas aplicações)
+- https://speakerdeck.com/mtnygard/stability-patterns-and-antipatterns
+  - Tópicos: 07
+  - Embasa: Release It! via slides do autor: falhas dentro e fora da especificação, test harness
+- https://sre.google/sre-book/addressing-cascading-failures/
+  - Tópicos: 08
+  - Embasa: recuperação de falha em cascata, retorno gradual do tráfego, filas, descarte de carga, caches frios
+- https://sre.google/sre-book/service-best-practices/
+  - Tópicos: 08
+  - Embasa: degradação graciosa, descarte de carga, retentativas que amplificam falhas
+- https://sre.google/sre-book/monitoring-distributed-systems/
+  - Tópicos: 18
+  - Embasa: alarmes acionáveis por sintoma, sintoma versus causa, caixa-preta e caixa-branca, redução de ruído
+- https://github.com/nishantsbi/notes/blob/master/%5Bbook%5D%20release_it.md
+  - Tópicos: 08, 13
+  - Embasa: notas de leitura de Release It!: pontos de integração, confiabilidade limitada pela dependência mais fraca, desacoplar níveis de serviço, tempo máximo, disjuntor, anteparas, falhar rápido
+- https://www.google.com/books/feeds/volumes?q=isbn:9781492026914
+  - Tópicos: 09
+  - Embasa: apenas a descrição de Designing Web APIs (texto do capítulo não aberto)
+- https://books.google.com/books?id=p1heDgAAQBAJ
+  - Tópicos: 11
+  - Embasa: DDIA cap. 12 (só listagem; citado por conhecimento consolidado)
+- https://understandlegacycode.com/blog/key-points-of-kill-it-with-fire
+  - Tópicos: 14
+  - Embasa: resumo técnico de Kill It with Fire (Bellotti): recuperar contexto, ritmo, estratégias, concluir o que começa
+- https://oreilly.com/library/view/kill-it-with/9781098128883
+  - Tópicos: 14
+  - Embasa: página da editora (sumário e descrição); vista só em resultado de busca, conteúdo não aberto
+- https://leanpub.com/cloudstrategy
+  - Tópicos: 17
+  - Embasa: Cloud Strategy (Hohpe), caps. 18 e 21: só sumário (texto não aberto)
+
+## Artigos (11)
+
+- https://martinfowler.com/articles/microservices.html
+  - Tópicos: 01, 02
+  - Embasa: dados descentralizados, contratos dirigidos pelo consumidor, leitor tolerante; pontas inteligentes e canais simples, crítica à lógica no barramento
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/CorrelationIdentifier.html
+  - Tópicos: 03
+  - Embasa: identificador de correlação para ligar resultado e original
+- https://www.martinfowler.com/articles/evodb.html
+  - Tópicos: 05
+  - Embasa: banco compartilhado como risco de quebra, testes de contrato, mudanças aditivas e destrutivas, fase de transição com visões
+- https://www.infoq.com/articles/migrating-monoliths-to-microservices-with-decomposition/
+  - Tópicos: 05
+  - Embasa: acesso direto ao banco só em casos limitados e temporários, interface de serviço explícita, custos da separação
+- https://static.googleusercontent.com/media/sre.google/en//static/pdf/calculus_of.pdf
+  - Tópicos: 08
+  - Embasa: MTTF/(MTTF+MTTR), regra do 9 extra, 1/N por dependência crítica única, reduzir a promessa, degradação, falhar aberto ou fechado
+- https://raw.githubusercontent.com/standard-webhooks/standard-webhooks/main/spec/standard-webhooks.md
+  - Tópicos: 09
+  - Embasa: especificação Standard Webhooks: cabeçalhos, conteúdo assinado, rotação, replay, reenvio, desativação, magro versus completo
+- https://www.rfc-editor.org/rfc/rfc4251
+  - Tópicos: 12
+  - Embasa: confidencialidade, integridade e autenticação no canal seguro
+- https://www.infoq.com/articles/modernize-maintain-future-proof-systems
+  - Tópicos: 14
+  - Embasa: estratégia por contexto organizacional, incentivos, conhecimento institucional, métricas
+- https://stripe.com/blog/online-migrations
+  - Tópicos: 16
+  - Embasa: quatro fases de migração online, escrita dupla, backfill, comparação de leituras
+- https://www.infoq.com/articles/avoiding-lockin-switching-costs
+  - Tópicos: 17
+  - Embasa: dimensões do custo de troca, abstração desloca o lock-in, quando aceitar ou pagar a troca
+- https://www.thoughtworks.com/radar/techniques/esbs-in-api-gateway-s-clothing
+  - Tópicos: 19
+  - Embasa: lógica de negócio em mediador central (item de 2020 do Radar)
+
+## Blogs (40)
+
+- https://martinfowler.com/bliki/IntegrationDatabase.html
+  - Tópicos: 01, 05
+  - Embasa: problemas do banco compartilhado; definição, acoplamento de esquema, esquema que une contextos
+- https://martinfowler.com/bliki/ApplicationDatabase.html
+  - Tópicos: 01
+  - Embasa: banco de um só dono
+- https://www.enterpriseintegrationpatterns.com/ramblings/18_starbucks.html
+  - Tópicos: 02
+  - Embasa: correlação, retentativa e compensação, assíncrono
+- https://martinfowler.com/bliki/TolerantReader.html
+  - Tópicos: 03, 06
+  - Embasa: leitor tolerante: extrair só o necessário, ponto único de leitura, testes de contrato com o provedor
+- https://martinfowler.com/bliki/MultipleCanonicalModels.html
+  - Tópicos: 03
+  - Embasa: modelos canônicos múltiplos e posição minoritária dos modeladores
+- https://martinfowler.com/bliki/BoundedContext.html
+  - Tópicos: 04
+  - Embasa: contextos delimitados, polissemia, mapa de contextos, contexto bolha para legado
+- https://herrera-ignacio.github.io/architect-handbook/legacy/architectures/microservices/decomposing-database/database-view
+  - Tópicos: 05
+  - Embasa: padrão Database View: último recurso, somente leitura, visão materializada, dono da visão
+- https://herrera-ignacio.github.io/architect-handbook/legacy/architectures/microservices/decomposing-database/database-wrapping-service
+  - Tópicos: 05
+  - Embasa: padrão Database Wrapping Service: quando usar, limitações, passos
+- https://martinfowler.com/eaaCatalog/gateway.html
+  - Tópicos: 06
+  - Embasa: Gateway: encapsular o acesso a recurso externo em objeto com interface local
+- https://sookocheff.com/post/architecture/stability-antipatterns/
+  - Tópicos: 06
+  - Embasa: síntese do cap. 4 de Release It!: ponto de integração, resposta lenta, resultado ilimitado, inversão de SLA
+- https://martinfowler.com/bliki/SelfInitializingFake.html
+  - Tópicos: 07
+  - Embasa: fake autoinicializável, normalização de chave, verificação contra o real
+- https://martinfowler.com/bliki/ContractTest.html
+  - Tópicos: 07
+  - Embasa: testes de contrato mantêm dublês fiéis; agenda própria; tratamento da falha
+- https://martinfowler.com/bliki/TestDouble.html
+  - Tópicos: 07
+  - Embasa: taxonomia de dublês
+- https://nordicapis.com/7-best-practices-for-api-sandboxes/
+  - Tópicos: 07
+  - Embasa: lacunas de fidelidade, limites de taxa, mock com comportamento variável
+- https://www.merge.dev/blog/api-sandbox
+  - Tópicos: 07
+  - Embasa: limitações de sandbox e práticas de teste
+- https://builder.aws.com/content/3EukISjbJAGNdrxjKaN6RG0wlHG/avoiding-overload-in-distributed-systems-by-putting-the-smaller-service-in-control
+  - Tópicos: 08
+  - Embasa: risco na recuperação com clientes sincronizados, controle de ritmo pelo lado menor, estabilidade estática
+- https://www.svix.com/resources/webhook-best-practices/
+  - Tópicos: 09
+  - Embasa: idempotência, resposta rápida assíncrona, HMAC com corpo bruto, reenvio com recuo e jitter
+- https://truto.one/blog/the-architects-guide-to-bi-directional-api-sync-without-infinite-loops/
+  - Tópicos: 10
+  - Embasa: prevenção de laços, filtro de eco, propriedade por campo, conflito, marca-d'água que só avança em sucesso
+- https://developer.nylas.com/docs/cookbook/use-cases/build/webhooks-vs-polling/
+  - Tópicos: 10
+  - Embasa: desenho híbrido de webhook com reconciliação por polling, intervalo, cursor e riscos
+- https://hyperswitch.io/blog/why-enterprise-payment-reconciliation-breaks-at-scale
+  - Tópicos: 11
+  - Embasa: classes de exceção, estado esperado, staging, versionamento de decisões
+- https://blog.acolyer.org/2014/11/20/life-beyond-distributed-transactions/
+  - Tópicos: 11
+  - Embasa: resumo do paper de Helland: entidades, mensagens repetidas, incerteza
+- https://www.files.com/docs/clients-and-protocols/sftp/partially-uploaded-files
+  - Tópicos: 12
+  - Embasa: arquivo parcial, nome temporário e renomeação, limites da garantia
+- https://developerfriendly.substack.com/p/designing-data-intensive-applications-chapter10
+  - Tópicos: 13
+  - Embasa: resumo do capítulo de batch de Kleppmann: entrada imutável, retry seguro, publicação só ao fim
+- https://martinfowler.com/articles/patterns-legacy-displacement/
+  - Tópicos: 14, 15, 16, 19
+  - Embasa: catálogo de padrões de deslocamento de legado; resultados desejados, seams, interceptação de eventos, arquitetura transitória, arqueologia, dark launching; riscos de reescrita total e migração eterna
+- https://martinfowler.com/bliki/LegacySeam.html
+  - Tópicos: 14
+  - Embasa: definição de seam e enabling point, usos em teste, observabilidade e redirecionamento
+- https://martinfowler.com/bliki/StranglerFigApplication.html
+  - Tópicos: 14, 15, 19
+  - Embasa: origem da metáfora, quatro atividades, começar pequeno, costuras, fator organizacional, comparação com reescrita, riscos
+- https://martinfowler.com/articles/patterns-legacy-displacement/legacy-mimic.html
+  - Tópicos: 14, 15
+  - Embasa: mímico provedor e consumidor, relação com a camada anticorrupção, contrato implícito
+- https://martinfowler.com/bliki/BranchByAbstraction.html
+  - Tópicos: 15
+  - Embasa: passos e variações da ramificação por abstração
+- https://martinfowler.com/articles/patterns-legacy-displacement/event-interception.html
+  - Tópicos: 15
+  - Embasa: alvos de interceptação, alternativas e riscos
+- https://martinfowler.com/articles/patterns-legacy-displacement/transitional-architecture.html
+  - Tópicos: 15
+  - Embasa: justificativa, custo e remoção da arquitetura transitória
+- https://martinfowler.com/articles/patterns-legacy-displacement/feature-parity.html
+  - Tópicos: 15
+  - Embasa: crítica à paridade de funcionalidades e alternativas
+- https://martinfowler.com/bliki/ParallelChange.html
+  - Tópicos: 16
+  - Embasa: expandir, migrar, contrair
+- https://blog.github.com/developer-skills/application-development/scientist/
+  - Tópicos: 16
+  - Embasa: execução paralela comparada, restrição a leituras, dados sujos
+- https://www.martinfowler.com/articles/break-monolith-into-microservices.html
+  - Tópicos: 16
+  - Embasa: mover capacidade com seus dados, migração incremental, passos atômicos
+- https://www.martinfowler.com/articles/oss-lockin.html
+  - Tópicos: 17
+  - Embasa: custo de troca vezes probabilidade, custo de evitar, dimensões de lock-in, quadrantes, cautela com multi-provedor
+- https://architectelevator.com/architecture/cloud-oss-lockin
+  - Tópicos: 17
+  - Embasa: open source não elimina lock-in; minimizar custo de troca raramente é o mais econômico
+- https://martinfowler.com/bliki/MicroservicePremium.html
+  - Tópicos: 19
+  - Embasa: não adotar complexidade sem necessidade
+- https://www.joelonsoftware.com/2000/04/06/things-you-should-never-do-part-i/
+  - Tópicos: 19
+  - Embasa: custos da reescrita total
+- https://dev.to/dcwiklik/your-cron-job-did-not-fail-it-never-ran-31o
+  - Tópicos: 18
+  - Embasa: modelo de pulso, sinais de início, sucesso e falha, janela pelo pior caso, segunda ausência consecutiva
+- https://dev.to/beefedai/monitoring-alerting-and-incident-response-for-enterprise-mft-platforms-o7k
+  - Tópicos: 18
+  - Embasa: SLA por parceiro, alarme por risco de descumprimento, agrupamento e inibição, runbooks, comunicação com o parceiro
+
+## Sites (54)
+
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageBroker.html
+  - Tópicos: 02
+  - Embasa: corretor central: gargalo e manutenção
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/Aggregator.html
+  - Tópicos: 02
+  - Embasa: agregador e estratégias de completude
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/ProcessManager.html
+  - Tópicos: 02
+  - Embasa: gerente de processo
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/ContentBasedRouter.html
+  - Tópicos: 02
+  - Embasa: roteador por conteúdo
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/BroadcastAggregate.html
+  - Tópicos: 02
+  - Embasa: dispersão e coleta
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/StoreInLibrary.html
+  - Tópicos: 02
+  - Embasa: verificação de bagagem
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/WireTap.html
+  - Tópicos: 02, 18
+  - Embasa: grampo de escuta; derivação não intrusiva de mensagens para análise
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/ControlBus.html
+  - Tópicos: 02, 18
+  - Embasa: barramento de controle; canais de controle separados dos canais de dados
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/Normalizer.html
+  - Tópicos: 02, 03
+  - Embasa: normalizador: roteador por tipo mais tradutor por tipo
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageBus.html
+  - Tópicos: 02
+  - Embasa: barramento de mensagens
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageHistory.html
+  - Tópicos: 18
+  - Embasa: histórico de passagem da mensagem no cabeçalho
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/CanonicalDataModel.html
+  - Tópicos: 03
+  - Embasa: definição, custo e contagem de tradutores do modelo canônico
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageTranslator.html
+  - Tópicos: 03
+  - Embasa: tradutor como filtro entre formatos (página truncada)
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/SharedDataBaseIntegration.html
+  - Tópicos: 05
+  - Embasa: padrão Shared Database: forças, vantagens, desvantagens, padrões relacionados
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/FileTransferIntegration.html
+  - Tópicos: 12
+  - Embasa: definição do padrão File Transfer e padrões relacionados (página truncada)
+- https://docs.oracle.com/en/middleware/soa-suite/service-bus/12.2.1.4/develop/mapping-data-cross-references.html
+  - Tópicos: 03
+  - Embasa: tabelas de correspondência de identificadores versus mapas de valores
+- https://docs.oracle.com/en/cloud/saas/account-reconcile-cloud/suarc/admin_trans_match_overview_matching_engine_100x0f827b25.html
+  - Tópicos: 11
+  - Embasa: tipos de casamento, tolerâncias, ambiguidade
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/anti-corruption-layer
+  - Tópicos: 04
+  - Embasa: problema, solução, considerações e quando usar ou não a camada anticorrupção
+- https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/acl.html
+  - Tópicos: 04
+  - Embasa: camada anticorrupção em migração de monólito, dívida técnica, ponto único de falha, retirada
+- https://nguyenngockhank.github.io/docs/architect/ddd/context-mapping.html
+  - Tópicos: 04
+  - Embasa: resumo das relações de mapa de contexto e trade-offs
+- https://docs.aws.amazon.com/prescriptive-guidance/latest/database-decomposition/access-about-dbws.html
+  - Tópicos: 05
+  - Embasa: serviço envoltório: benefícios, limitações, fases e práticas
+- https://docs.aws.amazon.com/prescriptive-guidance/latest/database-decomposition/access.html
+  - Tópicos: 05
+  - Embasa: crescimento descontrolado, paralisia de decomposição, credenciais compartilhadas, privilégio mínimo
+- https://docs.aws.amazon.com/prescriptive-guidance/latest/modernization-data-persistence/shared-database.html
+  - Tópicos: 05
+  - Embasa: acoplamento de desenvolvimento e de execução, tabelas quentes, mudanças retrocompatíveis, quando aceitar banco compartilhado
+- https://docs.stripe.com/error-handling
+  - Tópicos: 06
+  - Embasa: erro de conexão e de servidor como resultado indeterminado, consulta de estado, identificador de requisição, categorias de erro
+- https://docs.stripe.com/error-low-level
+  - Tópicos: 06
+  - Embasa: chave de idempotência com janela de retenção, reconciliar antes de nova operação, identificador local em metadados
+- https://docs.stripe.com/rate-limits
+  - Tópicos: 06
+  - Embasa: limites de taxa e de concorrência, recuo com aleatoriedade, controle de taxa no cliente, cotas de leitura
+- https://docs.stripe.com/upgrades
+  - Tópicos: 06
+  - Embasa: fixar a versão da API no código, revisar mudanças incompatíveis, testar a atualização
+- https://docs.wise.com/guides/developer/environments
+  - Tópicos: 07
+  - Embasa: diferenças entre sandbox e produção
+- https://support.dnsimple.com/articles/sandbox-pitfalls/
+  - Tópicos: 07
+  - Embasa: armadilhas de sandbox
+- https://wiremock.org/docs/record-playback/
+  - Tópicos: 07
+  - Embasa: mecânica de gravação e reprodução
+- https://docs.stripe.com/get-started/checklist/go-live
+  - Tópicos: 07
+  - Embasa: checklist de transição para produção
+- https://webhooks.fyi/best-practices/webhook-consumers
+  - Tópicos: 09
+  - Embasa: práticas de segurança e operação do consumidor
+- https://webhooks.fyi/security/replay-prevention
+  - Tópicos: 09
+  - Embasa: prevenção de replay, tolerância de carimbo, deduplicação por id
+- https://www.standardwebhooks.com/
+  - Tópicos: 09
+  - Embasa: ameaças a mitigar e bibliotecas de verificação
+- https://docs.stripe.com/webhooks
+  - Tópicos: 09
+  - Embasa: eventos magros, 2xx rápido, ordem não garantida, duplicatas, janelas de reenvio, tolerância de carimbo
+- https://docs.github.com/en/webhooks/using-webhooks/best-practices-for-using-webhooks
+  - Tópicos: 09
+  - Embasa: segredo, IPs, 10 s, fila assíncrona, redelivery, id de entrega
+- https://developers.google.com/calendar/api/guides/sync
+  - Tópicos: 10
+  - Embasa: token de sincronização, completa e incremental, lápides, 410 com ressincronização completa
+- https://learn.microsoft.com/en-us/graph/delta-query-overview
+  - Tópicos: 10
+  - Embasa: delta query, nextLink e deltaLink, lápides com motivo, reset, validade do token, notificação com delta
+- https://docs.virtuous.org/volunteer/polling-and-sync/reconciliation-patterns
+  - Tópicos: 10
+  - Embasa: reconciliação incremental por janela e completa semanal, detecção de exclusões, cadências e sinais de alerta
+- https://www.fivetran.com/learn/data-reconciliation
+  - Tópicos: 11
+  - Embasa: funil de comparação, corte comum, tolerância, diferenças de tempo
+- https://www.ibm.com/think/topics/data-reconciliation
+  - Tópicos: 11
+  - Embasa: níveis de reconciliação, regras, cadência, auditoria
+- https://experienceleague.adobe.com/en/docs/audience-manager/user-guide/implementation-integration-guides/receiving-audience-data/batch-outbound-data-transfers/transfer-control-files
+  - Tópicos: 12
+  - Embasa: manifesto com tamanho, linhas, resumo, sequência e totais; pode chegar antes dos dados
+- https://learn.microsoft.com/pt-pt/biztalk/core/agreement-properties-validation
+  - Tópicos: 12
+  - Embasa: duplicidade por número de controle com janela em dias
+- https://learn.microsoft.com/en-us/biztalk/core/known-issues-with-edi-acknowledgments
+  - Tópicos: 12
+  - Embasa: acuse técnico versus resultado de negócio
+- https://docs.spring.io/spring-batch/reference/spring-batch-intro.html
+  - Tópicos: 13
+  - Embasa: fluxo ler-processar-gravar, reinício, skip, separação entre agendador e execução
+- https://docs.spring.io/spring-batch/reference/step/chunk-oriented-processing.html
+  - Tópicos: 13
+  - Embasa: bloco, intervalo de confirmação, processador que filtra item
+- https://docs.spring.io/spring-batch/reference/step/chunk-oriented-processing/commit-interval.html
+  - Tópicos: 13
+  - Embasa: trade-off do tamanho do bloco
+- https://docs.spring.io/spring-batch/reference/step/chunk-oriented-processing/restart.html
+  - Tópicos: 13
+  - Embasa: instância lógica, reinício, etapa concluída não refeita, limite de tentativas
+- https://docs.spring.io/spring-batch/reference/step/chunk-oriented-processing/configuring-skip.html
+  - Tópicos: 13
+  - Embasa: limite global de skip, rollback e reaplicação item a item
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig
+  - Tópicos: 15
+  - Embasa: fachada, fases, remoção da fachada, dependências cruzadas, quando usar, exemplo com dados e reversão
+- https://herrera-ignacio.github.io/architect-handbook/legacy/architectures/microservices/decomposing-database/tracer-write
+  - Tópicos: 16
+  - Embasa: fases do Tracer Write, duas fontes de verdade, riscos de sincronização
+- https://docs.cockroachlabs.com/docs/molt/migration-considerations-rollback
+  - Tópicos: 16
+  - Embasa: estratégias de retorno e trade-offs
+- https://www.gov.uk/guidance/managing-technical-lock-in-in-the-cloud
+  - Tópicos: 17
+  - Embasa: plano de saída, valor versus portabilidade, portabilidade de dados, desacoplamento, posição minoritária de evitar lock-in
+- https://hc.mmto.arizona.edu/docs/monitoring_cron_jobs
+  - Tópicos: 18
+  - Embasa: tolerância acima da duração esperada, pulso só após sucesso, sinal de início para duração

@@ -1,0 +1,832 @@
+{
+ "topicos": [
+  {
+   "ordem": 1,
+   "slug": "fundamentos-de-integracao-entre-sistemas",
+   "titulo": "Fundamentos de integração entre sistemas",
+   "escopo": "Por que integrar é difícil e quais são os estilos básicos de integração: transferência de arquivo, banco compartilhado, chamada remota e mensageria. Critérios de escolha entre eles, tipos de acoplamento (temporal, de formato, de semântica, de disponibilidade), quem é dono do contrato em cada relação e a diferença entre integrar sistemas próprios e sistemas fora do seu controle.",
+   "perguntas_chave": [
+    "Quais são os estilos de integração e em que situação cada um é adequado?",
+    "Que formas de acoplamento uma integração cria e como reduzi-las?",
+    "O que muda quando o outro lado não está sob meu controle (terceiro ou legado)?",
+    "Como decidir entre integração síncrona, assíncrona, por arquivo ou por dados compartilhados?",
+    "Que propriedades toda integração de produção precisa ter (rastreabilidade, repetibilidade, tolerância a falha parcial)?"
+   ],
+   "nao_cobre": [
+    "Estilos arquiteturais do próprio sistema (assunto arquitetura-e-estilos)",
+    "Design das próprias APIs (assunto apis-e-contratos)",
+    "Transporte, entrega e semânticas de mensagens (assunto mensageria-e-processamento-assincrono)",
+    "Falácias e modos de falha de sistemas distribuídos (assuntos resiliência e sistemas-distribuidos-e-consistencia)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Enterprise Integration Patterns (Gregor Hohpe, Bobby Woolf)",
+     "Building Microservices (Sam Newman)",
+     "Designing Data-Intensive Applications (Martin Kleppmann)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "martinfowler.com (bliki: IntegrationDatabase, ApplicationDatabase)"
+    ],
+    "sites": [
+     "enterpriseintegrationpatterns.com (Integration Styles)"
+    ]
+   },
+   "termos_busca": [
+    "integration styles file transfer shared database RPC messaging",
+    "system integration coupling",
+    "enterprise application integration fundamentals",
+    "estilos de integração entre sistemas",
+    "acoplamento em integrações",
+    "integração síncrona versus assíncrona"
+   ]
+  },
+  {
+   "ordem": 2,
+   "slug": "padroes-de-integracao-empresarial",
+   "titulo": "Padrões de integração empresarial (EIP)",
+   "escopo": "O catálogo de padrões de integração empresarial como vocabulário de projeto: canais, construção de mensagens, roteamento (roteador por conteúdo, filtro, divisor, agregador, lista de destinatários, dispersão e coleta, gerente de processo), transformação (tradutor, enriquecedor, filtro de conteúdo, normalizador, verificação de bagagem), pontos de extremidade e gerenciamento do sistema (grampo de escuta, armazém de mensagens, barramento de controle). Como combinar os padrões em fluxos de integração reais e quando um mediador central de integração ajuda ou atrapalha.",
+   "perguntas_chave": [
+    "Quais são as famílias de padrões do catálogo e que problema cada uma resolve?",
+    "Como compor roteamento, transformação e agregação em um fluxo de integração?",
+    "Quando usar um mediador central de integração e quando deixar a lógica nas pontas?",
+    "Quais padrões continuam relevantes fora de plataformas de mensageria (por exemplo em integrações por chamada remota ou arquivo)?",
+    "Que padrões de gerenciamento tornam um fluxo de integração operável?"
+   ],
+   "nao_cobre": [
+    "Semânticas de entrega, filas versus logs, DLQ e retentativas no consumidor (assunto mensageria-e-processamento-assincrono)",
+    "Schema de evento como contrato (assunto apis-e-contratos)",
+    "Saga e outbox (assunto sistemas-distribuidos-e-consistencia)",
+    "Workflows duráveis de longa duração (assunto mensageria-e-processamento-assincrono)",
+    "Estilo orientado a eventos como arquitetura (assunto arquitetura-e-estilos)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Enterprise Integration Patterns (Gregor Hohpe, Bobby Woolf)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "The Architect Elevator / blog de Gregor Hohpe (architectelevator.com)"
+    ],
+    "sites": [
+     "enterpriseintegrationpatterns.com"
+    ]
+   },
+   "termos_busca": [
+    "enterprise integration patterns",
+    "content-based router splitter aggregator scatter-gather",
+    "message translator content enricher claim check",
+    "smart endpoints dumb pipes",
+    "padrões de integração empresarial",
+    "roteamento e transformação de mensagens"
+   ]
+  },
+  {
+   "ordem": 3,
+   "slug": "modelo-canonico-e-traducao-de-dados",
+   "titulo": "Modelo canônico e tradução de dados entre sistemas",
+   "escopo": "Como mapear dados entre modelos de sistemas diferentes: tradução ponto a ponto versus modelo canônico, custo e riscos do modelo canônico corporativo, normalização de formatos e codificações, mapeamento de identificadores entre sistemas (tabelas de correspondência e chaves externas), tratamento de enumerações e campos desconhecidos, perda semântica, valores ausentes e versionamento dos mapeamentos.",
+   "perguntas_chave": [
+    "Quando um modelo canônico compensa e quando vira gargalo de governança?",
+    "Como manter a correspondência de identificadores entre sistemas?",
+    "Como lidar com campos, enumerações e formatos que o outro sistema muda ou adiciona?",
+    "Onde a tradução deve morar e como testá-la?",
+    "Como detectar e registrar perda de informação na tradução?"
+   ],
+   "nao_cobre": [
+    "Compatibilidade e evolução de schema das próprias APIs (assunto apis-e-contratos)",
+    "Validação de forma e semântica (assunto erros-e-validacao)",
+    "Datas, moedas e identificadores como tipos (assunto tempo-dinheiro-e-identificadores)",
+    "Camada anticorrupção como padrão estrutural (tópico próprio)",
+    "Qualidade e resolução de entidades em pipelines analíticos (assunto engenharia-de-dados-e-analitica)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Enterprise Integration Patterns (Gregor Hohpe, Bobby Woolf)",
+     "Domain-Driven Design (Eric Evans)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "martinfowler.com (bliki: TolerantReader, MultipleCanonicalModels)"
+    ],
+    "sites": [
+     "enterpriseintegrationpatterns.com (Canonical Data Model, Message Translator, Normalizer)"
+    ]
+   },
+   "termos_busca": [
+    "canonical data model integration",
+    "message translator data mapping",
+    "tolerant reader",
+    "cross-system identifier mapping",
+    "modelo canônico de dados",
+    "tradução de dados entre sistemas",
+    "mapeamento de identificadores externos"
+   ]
+  },
+  {
+   "ordem": 4,
+   "slug": "camada-anticorrupcao",
+   "titulo": "Camada anticorrupção e relações entre contextos",
+   "escopo": "Como proteger o modelo de domínio do modelo de um sistema externo ou legado: estrutura da camada anticorrupção (fachada, adaptador, tradutor), onde posicioná-la, custo de manutenção e critérios para adotá-la ou aceitar o modelo alheio. Relações de mapa de contexto relevantes para integração: conformista, cliente-fornecedor, serviço de host aberto, linguagem publicada, núcleo compartilhado e caminhos separados.",
+   "perguntas_chave": [
+    "Que problema a camada anticorrupção resolve e quais são seus componentes?",
+    "Quando vale conformar-se ao modelo do fornecedor em vez de traduzir?",
+    "Como evitar que conceitos, erros e estados do sistema externo vazem para o domínio?",
+    "Como a camada anticorrupção se relaciona com portas e adaptadores?",
+    "Como as relações de mapa de contexto orientam a estratégia de integração entre equipes?"
+   ],
+   "nao_cobre": [
+    "Arquitetura hexagonal em geral (assunto arquitetura-e-estilos)",
+    "Padrão Repository (assunto design-de-codigo)",
+    "Dinâmica entre equipes e Lei de Conway (assunto sociotecnico)",
+    "Técnicas de mapeamento de dados (tópico modelo-canonico-e-traducao-de-dados)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Domain-Driven Design (Eric Evans)",
+     "Implementing Domain-Driven Design (Vaughn Vernon)",
+     "Learning Domain-Driven Design (Vlad Khononov)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "martinfowler.com (bliki: BoundedContext)"
+    ],
+    "sites": [
+     "Guias de padrões de arquitetura em nuvem dos grandes provedores (padrão Anti-Corruption Layer)"
+    ]
+   },
+   "termos_busca": [
+    "anti-corruption layer",
+    "context mapping conformist open host service published language",
+    "DDD strategic design integration",
+    "camada anticorrupção",
+    "mapa de contextos DDD",
+    "proteger modelo de domínio de sistema legado"
+   ]
+  },
+  {
+   "ordem": 5,
+   "slug": "integracao-via-banco-compartilhado",
+   "titulo": "Integração via banco de dados compartilhado",
+   "escopo": "O banco de dados usado como ponto de integração entre sistemas: por que acontece, o acoplamento que cria (schema como contrato implícito, contenção, regras duplicadas), como conviver com ele de forma mais segura (visões, esquema dedicado de integração, acesso somente leitura, tabelas de troca) e como sair dele de forma incremental em direção a interfaces explícitas.",
+   "perguntas_chave": [
+    "Quais os riscos de vários sistemas lerem e escreverem no mesmo banco?",
+    "Que técnicas reduzem o acoplamento quando o banco compartilhado é inevitável?",
+    "Como ler dados de um legado diretamente do banco sem depender do schema interno?",
+    "Como migrar de banco compartilhado para interfaces explícitas sem parada?",
+    "Quando tabelas de troca são uma forma aceitável de integração?"
+   ],
+   "nao_cobre": [
+    "Captura de dados alterados (CDC) como mecanismo (assunto banco-de-dados)",
+    "Técnicas de migration de schema e expand/contract (assunto banco-de-dados)",
+    "Dados em arquiteturas de serviços e banco por serviço (assunto arquitetura-e-estilos)",
+    "Replicação e réplicas de leitura (assunto banco-de-dados)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Enterprise Integration Patterns (Gregor Hohpe, Bobby Woolf)",
+     "Monolith to Microservices (Sam Newman)",
+     "Refactoring Databases (Scott Ambler, Pramod Sadalage)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "martinfowler.com (bliki: IntegrationDatabase)"
+    ],
+    "sites": [
+     "enterpriseintegrationpatterns.com (Shared Database)"
+    ]
+   },
+   "termos_busca": [
+    "shared database integration anti-pattern",
+    "integration database",
+    "database as integration point database view wrapping service",
+    "integração por banco compartilhado",
+    "banco de dados de integração",
+    "tabelas de troca entre sistemas"
+   ]
+  },
+  {
+   "ordem": 6,
+   "slug": "consumo-de-apis-de-terceiros",
+   "titulo": "Consumo de APIs de terceiros",
+   "escopo": "Como projetar o lado cliente de uma API que você não controla: encapsulamento em gateway ou adaptador próprio, avaliação e leitura do contrato do fornecedor, respeito a quotas e limites impostos, paginação e janelas de consulta do fornecedor, tratamento de resultados ambíguos (tempo esgotado sem saber se a operação ocorreu), consulta de estado antes de repetir, ciclo de vida de credenciais do fornecedor, acompanhamento de mudanças e depreciações do fornecedor e registro de requisições e respostas para diagnóstico e disputa.",
+   "perguntas_chave": [
+    "Como isolar o restante do sistema dos detalhes de uma API externa?",
+    "O que fazer quando não se sabe se uma operação com efeito colateral foi aplicada no terceiro?",
+    "Como operar dentro das quotas e limites do fornecedor sem perder trabalho?",
+    "Como se preparar para mudanças de versão e comportamento não documentado do fornecedor?",
+    "O que registrar de cada chamada externa para auditoria, suporte e contestação?"
+   ],
+   "nao_cobre": [
+    "Design das próprias APIs e contrato de rate limiting (assunto apis-e-contratos)",
+    "Mecanismo de idempotency keys (assunto apis-e-contratos) e conceito de idempotência (assunto resiliencia-e-tolerancia-a-falhas)",
+    "Timeouts, retentativas, circuit breaker e algoritmos de rate limiting (assunto resiliencia-e-tolerancia-a-falhas)",
+    "Armazenamento de segredos (assunto seguranca-por-design)",
+    "Fluxos de autenticação e autorização (assunto identidade-e-acesso)",
+    "Sandbox e testes (tópico próprio) e indisponibilidade (tópico próprio)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Release It! (Michael Nygard)",
+     "Patterns of Enterprise Application Architecture (Martin Fowler) — padrão Gateway",
+     "Building Microservices (Sam Newman)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "martinfowler.com (Gateway, TolerantReader)",
+     "Blogs de engenharia de provedores de pagamento sobre integração robusta com APIs"
+    ],
+    "sites": [
+     "Guias de boas práticas de integração publicados por provedores de APIs públicas"
+    ]
+   },
+   "termos_busca": [
+    "consuming third-party APIs best practices",
+    "API client gateway pattern integration points",
+    "handling ambiguous timeout external API",
+    "third-party API quota handling client side",
+    "consumo de APIs de terceiros",
+    "integração com API externa boas práticas",
+    "resultado desconhecido em chamada externa"
+   ]
+  },
+  {
+   "ordem": 7,
+   "slug": "sandbox-e-testes-de-integracoes-com-terceiros",
+   "titulo": "Sandbox e testes de integrações com terceiros",
+   "escopo": "Como desenvolver e testar contra sistemas externos: uso de ambientes de sandbox do fornecedor e suas lacunas de fidelidade em relação à produção, simuladores e dublês próprios do terceiro, gravação e reprodução de interações, dados e contas de teste, testes de detecção de deriva do contrato do fornecedor, simulação de falhas e de cenários raros, certificação e homologação exigidas pelo fornecedor e verificações em produção com tráfego sintético.",
+   "perguntas_chave": [
+    "Em que pontos um sandbox costuma divergir da produção e como compensar?",
+    "Quando construir um simulador próprio do terceiro e como mantê-lo fiel?",
+    "Como detectar que o fornecedor mudou o comportamento antes que a produção quebre?",
+    "Como testar cenários de erro, lentidão e respostas raras do terceiro?",
+    "Como conduzir homologação e a primeira entrada em produção de uma integração?"
+   ],
+   "nao_cobre": [
+    "Técnica e ferramentas de testes de contrato (assunto testes-e-qualidade)",
+    "Dublês de teste e hermeticidade em geral (assunto testes-e-qualidade)",
+    "Testes em produção em geral (assunto testes-e-qualidade)",
+    "Chaos engineering (assunto resiliencia-e-tolerancia-a-falhas)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Release It! (Michael Nygard)",
+     "Growing Object-Oriented Software, Guided by Tests (Steve Freeman, Nat Pryce)",
+     "Building Microservices (Sam Newman)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "martinfowler.com (ContractTest, SelfInitializingFake, TestDouble)"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "third-party API sandbox testing limitations",
+    "service virtualization record replay external API",
+    "contract drift detection third-party API",
+    "self-initializing fake",
+    "sandbox de API de terceiros",
+    "testar integração com sistema externo",
+    "simulador de serviço externo"
+   ]
+  },
+  {
+   "ordem": 8,
+   "slug": "indisponibilidade-de-terceiros",
+   "titulo": "Indisponibilidade e degradação de terceiros",
+   "escopo": "Política de produto e de arquitetura para quando o sistema externo está fora, lento ou errando: classificação da dependência (crítica, adiável, opcional), armazenar e encaminhar depois, estados pendentes e de resultado desconhecido visíveis ao usuário, fila de reenvio com limite de idade, provedor alternativo e alternância entre provedores, janelas de manutenção do fornecedor, recuperação após o retorno (drenagem controlada do acúmulo) e leitura de acordos de nível de serviço do fornecedor na composição da disponibilidade própria.",
+   "perguntas_chave": [
+    "Como decidir o que o sistema faz quando cada dependência externa cai?",
+    "Quando aceitar a operação e processar depois, e como comunicar o estado pendente?",
+    "Como drenar o acúmulo após a volta do terceiro sem derrubá-lo novamente?",
+    "Quando vale manter um provedor alternativo e como alternar com segurança?",
+    "Como a disponibilidade do terceiro limita a disponibilidade que posso prometer?"
+   ],
+   "nao_cobre": [
+    "Mecanismos de timeout, retentativa, backoff, circuit breaker, bulkhead e fallback (assunto resiliencia-e-tolerancia-a-falhas)",
+    "Filas, DLQ e reprocessamento como mecanismo (assunto mensageria-e-processamento-assincrono)",
+    "Outbox (assunto sistemas-distribuidos-e-consistencia)",
+    "SLO e orçamento de erro próprios (assunto observabilidade-e-operacao)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Release It! (Michael Nygard)",
+     "Site Reliability Engineering (Beyer, Jones, Petoff, Murphy)",
+     "Enterprise Integration Patterns (Gregor Hohpe, Bobby Woolf)"
+    ],
+    "artigos": [
+     "The Calculus of Service Availability (Treynor, Dahlin, Rau, Beyer — ACM Queue)"
+    ],
+    "blogs": [
+     "Amazon Builders' Library"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "third-party dependency outage handling",
+    "store and forward integration",
+    "graceful degradation external provider failover",
+    "dependency SLA composite availability",
+    "indisponibilidade de API de terceiros",
+    "armazenar e encaminhar",
+    "provedor alternativo contingência de integração"
+   ]
+  },
+  {
+   "ordem": 9,
+   "slug": "consumo-de-webhooks-de-terceiros",
+   "titulo": "Consumo de webhooks de terceiros",
+   "escopo": "Como receber notificações enviadas por sistemas externos de forma segura e confiável: verificação de autenticidade (assinatura, segredo compartilhado, proteção contra repetição por carimbo de tempo), persistir primeiro e confirmar rápido com processamento assíncrono, tratamento de duplicatas e de eventos fora de ordem, eventos magros versus completos e busca do estado atual na origem, eventos perdidos e recuperação por consulta, comportamento diante da política de reenvio e de desativação do emissor, rotação de segredo e de endereço, exposição do ponto de recepção, absorção de rajadas e registro bruto dos eventos para reprocessamento.",
+   "perguntas_chave": [
+    "Como garantir que um webhook veio mesmo do terceiro e não foi reproduzido?",
+    "Por que confirmar o recebimento antes de processar e como estruturar isso?",
+    "Como lidar com duplicatas, eventos fora de ordem e eventos que nunca chegam?",
+    "Quando confiar no conteúdo do evento e quando buscar o estado atual na origem?",
+    "Como reprocessar eventos antigos e trocar segredos sem perder notificações?",
+    "Como proteger e dimensionar o ponto de recepção contra rajadas e abuso?"
+   ],
+   "nao_cobre": [
+    "Projeto de webhooks de saída do próprio sistema (assunto apis-e-contratos)",
+    "Mecanismo de deduplicação no consumidor (assunto mensageria-e-processamento-assincrono)",
+    "Armazenamento de segredos e defesa contra ataque em geral (assunto seguranca-por-design)",
+    "Polling e sincronização incremental (tópico próprio) e reconciliação (tópico próprio)"
+   ],
+   "cobre_obrigatorios": [
+    "consumo de webhooks de terceiros"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Web APIs (Brenda Jin, Saurabh Sahni, Amir Shevat)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Blogs de engenharia de provedores de pagamento e de plataformas de desenvolvedor sobre recepção de webhooks"
+    ],
+    "sites": [
+     "webhooks.fyi",
+     "Standard Webhooks (standardwebhooks.com)",
+     "Documentação de boas práticas de webhooks de grandes provedores de API"
+    ]
+   },
+   "termos_busca": [
+    "consuming webhooks best practices",
+    "webhook signature verification replay protection",
+    "webhook receiver idempotency out of order events",
+    "webhook ingestion queue acknowledge fast",
+    "consumo de webhooks de terceiros",
+    "verificação de assinatura de webhook",
+    "eventos duplicados e fora de ordem em webhooks"
+   ]
+  },
+  {
+   "ordem": 10,
+   "slug": "polling-e-sincronizacao-incremental",
+   "titulo": "Polling e sincronização incremental com sistemas externos",
+   "escopo": "Como manter uma cópia local de dados de um sistema externo quando ele não notifica ou notifica de forma não confiável: polling por cursor, marca-d'água ou data de modificação, sincronização completa versus incremental, detecção de exclusões, armadilhas de relógio e de registros com mesma marca temporal, janela de sobreposição, intervalo adaptativo, sincronização bidirecional e resolução de conflitos, e combinação de notificação com polling como rede de segurança.",
+   "perguntas_chave": [
+    "Como projetar um polling incremental que não perde nem duplica registros?",
+    "Como detectar exclusões e alterações retroativas na origem?",
+    "Quando fazer sincronização completa e com que frequência?",
+    "Como combinar notificações com polling de segurança?",
+    "Que cuidados a sincronização bidirecional exige para evitar laços e conflitos?"
+   ],
+   "nao_cobre": [
+    "Paginação como contrato da própria API (assunto apis-e-contratos)",
+    "CDC e replicação de banco (assunto banco-de-dados)",
+    "Resolução de conflitos multi-líder como modelo de consistência (assunto sistemas-distribuidos-e-consistencia)",
+    "Agendamento de tarefas como mecanismo (assunto mensageria-e-processamento-assincrono)",
+    "Pipelines de ingestão analítica (assunto engenharia-de-dados-e-analitica)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann)",
+     "Enterprise Integration Patterns (Gregor Hohpe, Bobby Woolf) — Polling Consumer"
+    ],
+    "artigos": [],
+    "blogs": [],
+    "sites": [
+     "enterpriseintegrationpatterns.com (Polling Consumer)",
+     "Documentação de APIs de sincronização incremental de grandes provedores (tokens de sincronização e consultas delta)"
+    ]
+   },
+   "termos_busca": [
+    "incremental sync cursor high watermark polling",
+    "polling vs webhooks",
+    "delta sync deleted records detection",
+    "two-way sync conflict resolution",
+    "polling incremental com cursor",
+    "sincronização incremental de dados externos",
+    "sincronização bidirecional entre sistemas"
+   ]
+  },
+  {
+   "ordem": 11,
+   "slug": "reconciliacao-com-sistemas-externos",
+   "titulo": "Reconciliação com sistemas externos",
+   "escopo": "Como detectar e corrigir divergências entre o estado local e o de um sistema externo: por que a divergência é inevitável, reconciliação periódica por comparação de registros, de totais e de resumos, casamento de registros e chaves de correlação, classificação de diferenças (faltante, sobrando, divergente, em trânsito), tolerâncias e janelas de corte, reparo automático versus fila de tratamento manual, fonte de verdade por campo e reconciliação como controle contínuo com métricas.",
+   "perguntas_chave": [
+    "Por que integrações divergem mesmo com retentativas e idempotência?",
+    "Como comparar grandes volumes de registros entre dois sistemas de forma eficiente?",
+    "Como classificar diferenças e decidir entre correção automática e manual?",
+    "Como tratar itens em trânsito e janelas de corte para evitar falsos positivos?",
+    "Como definir qual sistema é a fonte de verdade em cada divergência?"
+   ],
+   "nao_cobre": [
+    "Conciliação financeira e reconhecimento de receita (assunto componentes-comuns-de-produto)",
+    "Razão contábil de partidas dobradas (assunto componentes-comuns-de-produto)",
+    "Anti-entropia e reparo entre réplicas (assunto sistemas-distribuidos-e-consistencia)",
+    "Correção manual de dados pelo backoffice (assunto componentes-comuns-de-produto)",
+    "Qualidade de dados em pipelines analíticos (assunto engenharia-de-dados-e-analitica)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann)",
+     "Release It! (Michael Nygard)"
+    ],
+    "artigos": [
+     "Life Beyond Distributed Transactions: An Apostate's Opinion (Pat Helland)"
+    ],
+    "blogs": [
+     "Blogs de engenharia de empresas de pagamento sobre reconciliação entre sistemas"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "data reconciliation between systems",
+    "reconciliation job external provider drift detection",
+    "record matching break management",
+    "reconciliação entre sistemas",
+    "detecção de divergência com sistema externo",
+    "conciliação de registros com terceiros"
+   ]
+  },
+  {
+   "ordem": 12,
+   "slug": "integracao-por-arquivo",
+   "titulo": "Integração por arquivo com terceiros",
+   "escopo": "Troca de arquivos como mecanismo de integração: formatos posicionais, delimitados e hierárquicos, leiaute com cabeçalho, detalhe e rodapé, totais de controle e contagem de registros, entrega atômica e detecção de arquivo incompleto, convenções de nome e sequência, detecção de arquivo duplicado, faltante ou fora de ordem, integridade e autenticidade (resumo criptográfico, assinatura, cifragem), arquivo de retorno e confirmação, rejeição total versus parcial, quarentena, arquivamento e reprocessamento, e canais de transferência segura.",
+   "perguntas_chave": [
+    "Como garantir que um arquivo foi recebido inteiro, uma única vez e na ordem certa?",
+    "Que controles (totais, sequência, resumo) um leiaute de arquivo precisa ter?",
+    "Como tratar registros inválidos: rejeitar o arquivo todo ou parcialmente?",
+    "Como estruturar o ciclo remessa e retorno com um parceiro?",
+    "Como reprocessar um arquivo com segurança e manter rastreabilidade por registro?"
+   ],
+   "nao_cobre": [
+    "Importação e exportação em lote feitas pelo usuário (assunto componentes-comuns-de-produto)",
+    "ETL, pipelines e streams (assunto engenharia-de-dados-e-analitica)",
+    "Armazenamento e upload de arquivos de produto (assunto componentes-comuns-de-produto)",
+    "Janelas e execução de lotes (tópico integracao-em-lote)",
+    "Criptografia e gestão de chaves em geral (assunto seguranca-por-design)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Enterprise Integration Patterns (Gregor Hohpe, Bobby Woolf) — File Transfer"
+    ],
+    "artigos": [],
+    "blogs": [],
+    "sites": [
+     "enterpriseintegrationpatterns.com (File Transfer)",
+     "Especificações públicas de leiautes de troca de arquivos de setores bancário e de comércio eletrônico de dados (EDI)"
+    ]
+   },
+   "termos_busca": [
+    "file-based integration best practices",
+    "file transfer integration control totals header trailer",
+    "atomic file delivery duplicate file detection",
+    "EDI file exchange acknowledgment",
+    "integração por arquivo",
+    "arquivo de remessa e retorno",
+    "leiaute posicional totais de controle"
+   ]
+  },
+  {
+   "ordem": 13,
+   "slug": "integracao-em-lote",
+   "titulo": "Integração em lote com sistemas externos",
+   "escopo": "Processamento em lote como forma de integração entre sistemas: janelas de processamento e horários de corte, dependências entre lotes e calendário (dias úteis, feriados, fusos), reinício a partir de ponto de controle, reexecução segura, processamento por blocos e tratamento de itens com erro, lote atrasado, ausente ou vazio, limites de volume e tempo, coexistência de lote com operação em tempo real e critérios para migrar de lote para integração contínua.",
+   "perguntas_chave": [
+    "Como projetar um lote de integração que pode ser reiniciado e reexecutado sem efeitos duplicados?",
+    "Como lidar com lote atrasado, faltante ou que estoura a janela?",
+    "Como tratar itens inválidos sem abortar o lote inteiro?",
+    "Como horários de corte e calendário afetam a consistência entre os sistemas?",
+    "Quando manter lote e quando migrar para integração por eventos ou chamadas?"
+   ],
+   "nao_cobre": [
+    "ETL, pipelines, orquestração de dados e streams (assunto engenharia-de-dados-e-analitica)",
+    "Jobs em background e agendamento como mecanismo (assunto mensageria-e-processamento-assincrono)",
+    "Importação e exportação pelo usuário (assunto componentes-comuns-de-produto)",
+    "Formato e controles do arquivo (tópico integracao-por-arquivo)",
+    "Calendário e fusos como conceito (assunto tempo-dinheiro-e-identificadores)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann)",
+     "Release It! (Michael Nygard)"
+    ],
+    "artigos": [],
+    "blogs": [],
+    "sites": [
+     "Documentação de referência de frameworks de processamento em lote (conceitos de job, step, chunk, restart)"
+    ]
+   },
+   "termos_busca": [
+    "batch integration restartability checkpoint",
+    "batch window cut-off time",
+    "chunk-oriented processing skip retry",
+    "late or missing batch handling",
+    "integração em lote",
+    "janela de processamento batch",
+    "reinício de lote ponto de controle"
+   ]
+  },
+  {
+   "ordem": 14,
+   "slug": "encapsulamento-de-sistemas-legados",
+   "titulo": "Entendimento e encapsulamento de sistemas legados",
+   "escopo": "Como integrar com um sistema legado que não foi feito para ser integrado: descoberta do comportamento real (arqueologia de código e dados, testes de caracterização), identificação de costuras e pontos de interceptação, fachada de serviço sobre o legado, integração por tela, por banco, por arquivo ou por fila quando não há interface, proteção do legado contra carga nova, restrições operacionais (janelas, capacidade, licenças) e decisão entre encapsular, substituir, reescrever ou aposentar.",
+   "perguntas_chave": [
+    "Como descobrir o que o legado realmente faz antes de integrar ou substituir?",
+    "Que opções existem para expor um sistema sem interface de integração?",
+    "Como proteger um legado frágil da carga e dos padrões de acesso de sistemas novos?",
+    "Como decidir entre encapsular, migrar gradualmente, reescrever ou manter?",
+    "Que riscos o conhecimento perdido e as regras implícitas trazem para a integração?"
+   ],
+   "nao_cobre": [
+    "Refatoração e design de código legado em nível de classe (assunto design-de-codigo)",
+    "Técnica de testes de caracterização (assunto testes-e-qualidade)",
+    "Strangler fig (tópico próprio) e migração de dados (tópico próprio)",
+    "Dívida técnica como decisão registrada (assunto decisoes-e-documentacao)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Working Effectively with Legacy Code (Michael Feathers)",
+     "Monolith to Microservices (Sam Newman)",
+     "Kill It with Fire (Marianne Bellotti)",
+     "Object-Oriented Reengineering Patterns (Demeyer, Ducasse, Nierstrasz)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "martinfowler.com (Patterns of Legacy Displacement; LegacySeam)"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "legacy system wrapping facade",
+    "legacy modernization strategies encapsulate rehost replace",
+    "legacy seams characterization",
+    "screen scraping legacy integration",
+    "encapsulamento de sistema legado",
+    "modernização de legado estratégias",
+    "integração com sistema sem API"
+   ]
+  },
+  {
+   "ordem": 15,
+   "slug": "strangler-fig",
+   "titulo": "Strangler fig e substituição incremental",
+   "escopo": "Substituição gradual de um sistema por outro: interceptação na borda e roteamento incremental de funcionalidades, escolha e ordem das fatias, ramificação por abstração dentro do código, decoração e captura de eventos do legado, redirecionamento reversível, critérios de avanço e de conclusão, riscos típicos (migração que nunca termina, camada de roteamento que vira novo legado, paridade de funcionalidades indesejada) e comparação com reescrita total.",
+   "perguntas_chave": [
+    "Como funciona a substituição incremental e por que é preferível à reescrita total?",
+    "Onde colocar a interceptação e como rotear por funcionalidade?",
+    "Como escolher a primeira fatia e a ordem das seguintes?",
+    "Como manter cada passo reversível?",
+    "Como evitar que a migração pare no meio e deixe dois sistemas para sempre?"
+   ],
+   "nao_cobre": [
+    "Decomposição de monolito em serviços como decisão de estilo (assunto arquitetura-e-estilos)",
+    "Feature flags e estratégias de implantação (assunto entrega-continua)",
+    "Coexistência e migração de dados (tópico próprio)",
+    "Descomissionamento de sistemas (assunto entrega-continua)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Monolith to Microservices (Sam Newman)",
+     "Building Evolutionary Architectures (Ford, Parsons, Kua)",
+     "Working Effectively with Legacy Code (Michael Feathers)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "martinfowler.com (StranglerFigApplication, BranchByAbstraction, Patterns of Legacy Displacement)"
+    ],
+    "sites": [
+     "Guias de padrões de arquitetura em nuvem dos grandes provedores (padrão Strangler Fig)"
+    ]
+   },
+   "termos_busca": [
+    "strangler fig pattern",
+    "incremental legacy replacement",
+    "branch by abstraction",
+    "big bang rewrite vs incremental migration",
+    "padrão strangler fig",
+    "substituição incremental de sistema legado",
+    "figueira estranguladora"
+   ]
+  },
+  {
+   "ordem": 16,
+   "slug": "coexistencia-e-migracao-de-dados-do-legado",
+   "titulo": "Coexistência, migração de dados e virada do legado",
+   "escopo": "Como dois sistemas convivem durante a transição e como os dados mudam de dono: escrita dupla e seus riscos, sincronização unidirecional e bidirecional entre legado e novo, transferência da fonte de verdade por entidade, execução paralela com comparação de resultados, migração de dados históricos (mapeamento, limpeza, validação, reconciliação pós-carga), ensaio de virada, virada gradual versus única, plano de retorno e período de congelamento.",
+   "perguntas_chave": [
+    "Como manter legado e sistema novo consistentes enquanto ambos operam?",
+    "Por que a escrita dupla é perigosa e quais são as alternativas?",
+    "Como validar que o sistema novo produz os mesmos resultados antes de virar?",
+    "Como planejar a virada e o retorno em caso de falha?",
+    "Como migrar e validar dados históricos com qualidade duvidosa?"
+   ],
+   "nao_cobre": [
+    "Técnica de migration de schema, DDL online, backfill e expand/contract (assunto banco-de-dados)",
+    "Ordem de implantação entre schema e versões da aplicação (assunto entrega-continua)",
+    "CDC como mecanismo (assunto banco-de-dados)",
+    "Outbox e consistência entre escritas (assunto sistemas-distribuidos-e-consistencia)",
+    "Descomissionamento do sistema antigo (assunto entrega-continua)",
+    "Retenção e arquivamento de dados (assunto ciclo-de-vida-dos-dados)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Monolith to Microservices (Sam Newman)",
+     "Refactoring Databases (Scott Ambler, Pramod Sadalage)",
+     "Designing Data-Intensive Applications (Martin Kleppmann)"
+    ],
+    "artigos": [
+     "Online migrations at scale (Stripe Engineering)"
+    ],
+    "blogs": [
+     "martinfowler.com (ParallelChange, DarkLaunching, Patterns of Legacy Displacement)",
+     "GitHub Engineering (artigo sobre a biblioteca Scientist e execução paralela comparada)"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "legacy data migration cutover strategy",
+    "dual write problem migration",
+    "parallel run compare results",
+    "bidirectional sync legacy new system",
+    "migração de dados de sistema legado",
+    "virada de sistema cutover e rollback",
+    "execução paralela e coexistência de sistemas"
+   ]
+  },
+  {
+   "ordem": 17,
+   "slug": "dependencia-de-fornecedores-e-multiplos-provedores",
+   "titulo": "Dependência de fornecedores e múltiplos provedores",
+   "escopo": "Gestão arquitetural da dependência de terceiros: avaliação técnica de um fornecedor antes de integrar, custo real de aprisionamento e de abstração, interface própria sobre provedores equivalentes e o risco do mínimo denominador comum, roteamento entre provedores (por custo, região, taxa de sucesso), portabilidade de dados e identificadores atrelados ao fornecedor, troca de fornecedor em produção e plano de saída.",
+   "perguntas_chave": [
+    "Que critérios técnicos avaliar em um fornecedor antes de depender dele?",
+    "Quando abstrair o fornecedor compensa e quando é generalidade especulativa?",
+    "Como projetar a abstração sem perder recursos diferenciados de cada provedor?",
+    "Como trocar de fornecedor com o sistema em operação?",
+    "Que dados e identificadores ficam presos ao fornecedor e como preservar a portabilidade?"
+   ],
+   "nao_cobre": [
+    "Custo e otimização financeira (assunto custo-e-eficiencia)",
+    "Decisão construir versus comprar e seu registro (assunto decisoes-e-documentacao)",
+    "Contingência operacional diante de queda (tópico indisponibilidade-de-terceiros)",
+    "Roteamento entre modelos de IA (assunto ia-como-componente)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Cloud Strategy (Gregor Hohpe)",
+     "The Software Architect Elevator (Gregor Hohpe)",
+     "Building Evolutionary Architectures (Ford, Parsons, Kua)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "martinfowler.com (artigo de Gregor Hohpe: Don't get locked up into avoiding lock-in)"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "vendor lock-in abstraction cost",
+    "multi-provider abstraction layer",
+    "switching third-party providers migration",
+    "vendor evaluation technical due diligence API",
+    "dependência de fornecedor lock-in",
+    "múltiplos provedores abstração",
+    "plano de saída de fornecedor"
+   ]
+  },
+  {
+   "ordem": 18,
+   "slug": "operacao-e-observabilidade-de-integracoes",
+   "titulo": "Operação e observabilidade de integrações",
+   "escopo": "O que é específico de operar integrações: correlação de identificadores entre sistemas, painel de saúde por parceiro, alarmes de ausência de dados (arquivo, evento ou lote que não chegou), detecção de mudança silenciosa de volume ou de formato, trilha de mensagens trocadas para suporte e disputa, ferramentas de reenvio e reprocessamento manual, tratamento de pendências, inventário e documentação de integrações (dono, contato, contrato, calendário) e comunicação com o parceiro durante incidentes.",
+   "perguntas_chave": [
+    "Como detectar que algo que deveria ter chegado não chegou?",
+    "Que informações guardar de cada troca para investigar e contestar com o parceiro?",
+    "Que ferramentas de reenvio e reprocessamento a operação precisa ter?",
+    "Como manter um inventário vivo das integrações e seus responsáveis?",
+    "Como medir a saúde de cada integração por parceiro?"
+   ],
+   "nao_cobre": [
+    "Logs, métricas, traces, SLO e alertas em geral (assunto observabilidade-e-operacao)",
+    "Gestão de incidentes e postmortem (assunto observabilidade-e-operacao)",
+    "Trilha de auditoria de segurança (assunto seguranca-por-design)",
+    "DLQ e reprocessamento como mecanismo de fila (assunto mensageria-e-processamento-assincrono)",
+    "Arquitetura de backoffice (assunto componentes-comuns-de-produto)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Enterprise Integration Patterns (Gregor Hohpe, Bobby Woolf) — capítulo System Management",
+     "Release It! (Michael Nygard)",
+     "Site Reliability Engineering (Beyer, Jones, Petoff, Murphy)"
+    ],
+    "artigos": [],
+    "blogs": [],
+    "sites": [
+     "enterpriseintegrationpatterns.com (Wire Tap, Message Store, Message History, Control Bus)"
+    ]
+   },
+   "termos_busca": [
+    "integration monitoring missing data alert",
+    "dead man's switch heartbeat monitoring batch file",
+    "message store wire tap integration traceability",
+    "integration inventory catalog",
+    "monitoramento de integrações",
+    "alerta de ausência de dados",
+    "reprocessamento manual de integração"
+   ]
+  },
+  {
+   "ordem": 19,
+   "slug": "antipadroes-e-criterios-de-escolha-em-integracao",
+   "titulo": "Antipadrões e critérios de escolha em integração e legado",
+   "escopo": "Síntese do assunto: antipadrões recorrentes (integração ponto a ponto descontrolada, lógica de negócio no mediador, modelo do fornecedor espalhado pelo domínio, confiança cega em notificações, ausência de reconciliação, escrita dupla, reescrita total, migração eterna, sandbox tratado como produção) e um guia de decisão para escolher estilo de integração, nível de isolamento, estratégia de sincronização e estratégia de substituição de legado conforme o contexto.",
+   "perguntas_chave": [
+    "Quais são os antipadrões mais caros em integrações e como reconhecê-los cedo?",
+    "Como escolher entre chamada, evento, arquivo e lote para uma integração nova?",
+    "Quanto isolamento (adaptador simples ou camada anticorrupção completa) cada integração merece?",
+    "Que combinação de notificação, polling e reconciliação usar em cada caso?",
+    "Como escolher entre encapsular, estrangular, reescrever ou manter um legado?"
+   ],
+   "nao_cobre": [
+    "Antipadrões de mensageria, de APIs próprias e de testes (assuntos respectivos)",
+    "Detalhamento de cada técnica (tópicos anteriores deste assunto)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Enterprise Integration Patterns (Gregor Hohpe, Bobby Woolf)",
+     "Release It! (Michael Nygard)",
+     "Monolith to Microservices (Sam Newman)",
+     "Kill It with Fire (Marianne Bellotti)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "martinfowler.com (Patterns of Legacy Displacement; MicroservicePremium)",
+     "Joel on Software (Things You Should Never Do, Part I)"
+    ],
+    "sites": [
+     "enterpriseintegrationpatterns.com"
+    ]
+   },
+   "termos_busca": [
+    "integration anti-patterns",
+    "point-to-point integration spaghetti",
+    "ESB anti-pattern business logic in middleware",
+    "legacy rewrite pitfalls",
+    "antipadrões de integração",
+    "critérios de escolha de estilo de integração",
+    "erros comuns em migração de legado"
+   ]
+  }
+ ]
+}
