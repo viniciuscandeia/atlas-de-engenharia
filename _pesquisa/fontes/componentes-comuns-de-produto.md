@@ -1,0 +1,281 @@
+# Fontes abertas: componentes-comuns-de-produto
+
+Registro bruto. Formato: URL, tópicos que a usaram, o que embasa. Itens marcados "não aberto" foram citados por conhecimento consolidado.
+
+## Livros
+
+- https://dataintensive.net/ (tópicos 01, 02, 03, 08, 14, 28): página oficial de Designing Data-Intensive Applications; só visão geral, capítulos não abertos.
+- https://bytebytego.com/courses/system-design-interview/design-youtube (04): upload e processamento assíncrono, pipeline de transcodificação, erros recuperáveis.
+- https://hpbn.co/ (05): identificação do livro de Grigorik e escopo dos capítulos.
+- https://hpbn.co/optimizing-application-delivery/ (05): cache, validadores, compressão.
+- https://www.elastic.co/guide/en/elasticsearch/guide/current/inverted-index.html (06): índice invertido, normalização, análise simétrica.
+- https://www.elastic.co/guide/en/elasticsearch/guide/current/stemming.html (06): stemming, sub/sobreconflação, lematização.
+- https://www.manning.com/books/relevant-search (07): descrição oficial de Relevant Search.
+- https://livebook.manning.com/book/relevant-search/chapter-1 (07): início do capítulo 1.
+- http://searchuserinterfaces.com/book/sui_ch6_reformulation.html (09): correção ortográfica, sugestões de termos.
+- http://searchuserinterfaces.com/book/sui_ch8_navigation_and_search.html (09): facetas ortogonais, contagens como prévia.
+- https://lastminutelecture-study.pages.dev/books/system-design-interview-an-insider-s-guide-volume-1-2nd-edition/chapters/design-a-notification-system-overview/ (10): resumo de terceiros de Alex Xu cap. 10.
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/CanonicalDataModel.html (10): modelo canônico e adaptadores.
+- https://www.cmswire.com/digital-marketing/7-burning-questions-about-email-unsubscribes/ (11): regra dos 2 cliques; livro Email Marketing Rules não aberto.
+- https://leanpub.com/b2b-email-deliverability (12): página do livro; só escopo.
+- https://study-notes-dge.pages.dev/system-design/system-design-interview/volume1/ch10-notification-system (13): resumo de terceiros, tokens inválidos, retry, limites.
+- https://stevesuave.github.io/ddia-wiki-quartz/snapshot-isolation (15): resumo do cap. 7 de DDIA; snapshot isolation para leituras longas.
+- https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/books/data-warehouse-dw-toolkit/ (16): aditividade, dimensão de data.
+- https://experimentguide.com/ (17): apresentação do livro de Kohavi; capítulo de instrumentação não aberto.
+- https://leananalyticsbook.com/ (17): página do livro Lean Analytics.
+- https://martinfowler.com/apsupp/accounting.pdf (18): índice do capítulo de contabilidade de Analysis Patterns.
+- https://www.shortform.com/pdf/monetizing-innovation-pdf-madhavan-ramanujam-georg-tacke (19): resumo de terceiros de Monetizing Innovation.
+- https://books.wiley.com/authors/len-silverston/vol-1-book (19): página da editora; Silverston, Data Model Resource Book (conteúdo não aberto).
+- Subscribed (Tzuo e Weisert, Portfolio, 2018), sem URL (20): não aberto.
+- https://newsletter.pragmaticengineer.com/p/designing-a-payment-system (22): trecho oficial do cap. 11 de Alex Xu.
+- https://www.google.com/books/feeds/volumes?q=isbn:9781491983874 (23): ficha bibliográfica de Streaming Systems; texto não aberto.
+- https://martinfowler.com/books/ap.html (24): página de Analysis Patterns.
+- https://google.github.io/building-secure-and-reliable-systems/raw/ch05.html (25, 26, 27): menor privilégio, acesso temporário, break-glass, autorização multipartes, auditoria.
+- https://google.github.io/building-secure-and-reliable-systems/raw/ch04.html (25): requisito de acesso por suporte, risco de insider.
+- https://sre.google/books/building-secure-reliable-systems/ (26): página oficial do livro.
+- https://sre.google/sre-book/data-integrity/ (27): defesa em profundidade, operações destrutivas, testar recuperação.
+- https://pragprog.com/titles/bksqla/sql-antipatterns/ (28): sumário de SQL Antipatterns, formato de antipadrão.
+- https://pragprog.com/titles/mnee2/release-it-second-edition/ (28): antipadrões de estabilidade.
+
+## Artigos
+
+- https://boringtechnology.club/ (01): verba de inovação.
+- https://mcfunley.com/choose-boring-technology (28): orçamento de inovação, custo operacional.
+- https://martinfowler.com/articles/microservices.html (01): componente substituível, fronteiras, tolerância a falhas.
+- https://www.microsoft.com/en-us/research/publication/to-blob-or-not-to-blob-large-object-storage-in-a-database-or-a-filesystem/ (02): limiares de blob, fragmentação.
+- https://www.usenix.org/legacy/event/osdi10/tech/full_papers/Beaver.pdf (02): metadados como gargalo, Haystack.
+- https://datatracker.ietf.org/doc/draft-ietf-httpbis-resumable-upload/ (03): offset monotônico, consulta de offset, limites.
+- https://www.techinterview.org/post/3233469498/lld-thumbnail-service/ (04): miniaturas híbridas, lista permitida, chave normalizada.
+- https://www.rfc-editor.org/rfc/rfc9110.html (05): 206, 416, validadores fortes.
+- https://www.rfc-editor.org/rfc/rfc6266.html (05): Content-Disposition, filename*.
+- https://web.dev/articles/securely-hosting-user-data (05): domínio de sandbox, cabeçalhos.
+- https://people.eng.unimelb.edu.au//jzobel/fulltext/compsurv06.pdf (06): construção, compressão d-gap, salto.
+- https://staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf (07): BM25, saturação, BM25F.
+- http://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf (07): RRF, k=60.
+- https://www.confluent.io/blog/turning-the-database-inside-out-with-apache-samza/ (08): índice como derivado, log como fonte única.
+- https://arxiv.org/abs/2010.12597 (08): escrita dupla frágil, backfill por marca d'água (só resumo).
+- https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/ (09): resumo do Zanzibar.
+- https://www.usenix.org/conference/atc19/presentation/pang (09): resumo do Zanzibar.
+- https://www.rfc-editor.org/rfc/rfc8058 (11, 12): descadastro de um clique.
+- https://www.rfc-editor.org/rfc/rfc2369 (11): List-Unsubscribe.
+- https://www.rfc-editor.org/rfc/rfc7489 (12): DMARC.
+- https://www.rfc-editor.org/rfc/rfc7208 (12): SPF.
+- https://www.rfc-editor.org/rfc/rfc6376 (12): DKIM.
+- https://www.rfc-editor.org/rfc/rfc3464 (12): DSN.
+- https://www.rfc-editor.org/rfc/rfc5321 (12): retentativas SMTP.
+- https://www.rfc-editor.org/rfc/rfc8030 (13): Web Push, TTL, urgência, colapso.
+- https://www.rfc-editor.org/rfc/rfc8292 (13): VAPID.
+- https://www.rfc-editor.org/rfc/rfc4180 (14, 15): CSV.
+- https://dev.to/hammadxcm/designing-idempotent-bulk-import-pipelines-e164-vin-and-the-rest-1man (14): chave natural, upsert idempotente, parcial vs atômica.
+- https://www.w3.org/TR/tabular-data-primer/ (14, 15): limitações do CSV, metadados e tipos.
+- https://raw.githubusercontent.com/oldratlee/translations/master/log-what-every-software-engineer-should-know-about-real-time-datas-unifying/README.md (17): Kreps, The Log.
+- https://martinfowler.com/eaaDev/AccountingNarrative.html (18, 24): lançamentos, imutabilidade, ajustes.
+- https://martinfowler.com/eaaDev/AccountingTransaction.html (18): soma zero, pernas.
+- https://martin.kleppmann.com/2011/03/07/accounting-for-computer-scientists.html (18): contas, saldo derivado.
+- https://www.zuora.com/guides/saas-pricing-iteration-versioning (19): grandfathering, versionamento por data.
+- https://www.solvimon.com/glossary/entitlements (19): entitlements, fail-open vs fail-closed.
+- https://ravendb.net/articles/generating-sequential-numbers-in-a-distributed-manner (21): numeração sem lacunas.
+- https://stripe.com/blog/idempotency (22): falhas ambíguas, chave de idempotência.
+- https://www.atlassian.com/blog/atlassian-engineering/engineering-the-forge-billing-platform-for-reliability-and-scale (23): idempotência por uso, janelamento, replay.
+- https://stripe.com/resources/more/automated-reconciliation (24): casamento em camadas, muitos-para-um.
+- https://research.google/pubs/beyondcorp-a-new-approach-to-enterprise-security/ (25): sem confiança por rede.
+- https://datatracker.ietf.org/doc/html/rfc8693 (26): impersonação vs delegação, claim act.
+- https://www.upguard.com/compliance/nist-sp-800-53/ac/ac-5 (27): separação de funções (resumo de terceiros).
+
+## Blogs
+
+- https://martinfowler.com/bliki/Yagni.html (01, 28): custo de capacidade presumida.
+- https://martinfowler.com/bliki/CQRS.html (01, 28): projeções, consistência eventual, banco de relatórios.
+- https://martinfowler.com/bliki/DatabaseThaw.html (28): banco compartilhado como acoplamento.
+- https://thoughtbot.com/blog/build-or-buy-is-it-core-business (01): critério de núcleo do negócio.
+- https://dev.to/henrikwarne/book-review-designing-data-intensive-applications-2307 (01): sistemas de registro vs derivados.
+- https://www.warpstream.com/blog/taking-out-the-trash-garbage-collection-of-object-storage-at-massive-scale (02): órfãos, fila de remoção.
+- https://dropbox.tech/infrastructure/inside-the-magic-pocket (02): blocos imutáveis por hash.
+- https://developers.cloudflare.com/r2/objects/multipart-objects/ (03): partes uniformes, aborto em 7 dias.
+- https://developers.cloudflare.com/r2/api/s3/presigned-urls/ (03): URL assinada como bearer.
+- https://dropbox.tech/infrastructure/how-our-universal-content-processing-platform-riviera-evolved-for-ai-and-beyond (04): transformações compostas, cache.
+- https://dropbox.tech/infrastructure/improving-document-preview-performance (04): conversão intermediária, renderização isolada.
+- https://dropbox.tech/infrastructure/retrieving-thumbnails (04): miniaturas pré-geradas.
+- https://blog.blazingcdn.com/en-us/thumbnail-generation-pipelines-on-demand-vs-pre-generated (04): eager, lazy, híbrido.
+- https://www.backblaze.com/blog/how-to-serve-data-from-a-private-bucket-with-a-cloudflare-worker/ (05): bucket privado por função de borda.
+- https://blog.mikemccandless.com/2011/02/visualizing-lucenes-segment-merges.html (06): fusão de segmentos.
+- https://softwaredoug.com/blog/2021/02/21/what-is-a-judgment-list (07): listas de julgamentos.
+- https://www.elastic.co/search-labs/blog/judgment-lists (07): vieses de julgamentos.
+- https://ironcladapp.com/resources/articles/four-ways-a-zero-downtime-reindex-can-betray-you (08): reconstrução ao lado, lápides.
+- https://www.intercom.com/blog/upgrading-elasticsearch (08): escrita dupla temporária, carga só-se-ausente.
+- https://www.notion.com/en-gb/blog/rebuilding-notions-lexical-search-reindexer (08): versão externa, troca de apelidos.
+- https://baymard.com/blog/autocomplete-design (09): usabilidade de autocompletar.
+- https://www.elastic.co/blog/found-fuzzy-search (09): fuzzy.
+- https://www.linkedin.com/blog/engineering/messaging-notifications/air-traffic-controller-member-first-notifications-at-linkedin (10): gateway central de decisão.
+- https://www.linkedin.com/blog/engineering/archive/less-is-more-optimizing-email-volume-part-1 (10): volume de e-mail.
+- https://slack.engineering/how-slack-rebuilt-notifications/ (10): atividade vs interrupção.
+- https://sophiebits.com/2024/10/30/everyone-is-wrong-about-that-slack-flowchart (10): decisão como sequência de checagens.
+- https://spawn08.github.io/system-design-interview/software_system_design/notification_system (10): filas por canal e prioridade.
+- https://notes.kodekloud.com/docs/System-Design-for-Interview-Prep/Fan-Out-One-Event-Many-Readers/Notification-System-Bottlenecks-and-the-Real-World/page (10): isolamento por canal.
+- https://www.suprsend.com/post/notification-preference-center (11): hierarquia de preferências.
+- https://www.courier.com/blog/pm-guide-to-preference-management (11): categoria x canal, horário silencioso.
+- https://www.wordtothewise.com/2015/03/updated-m3aawg-best-practices-senders (11): descadastro, supressão.
+- https://www.wordtothewise.com/2019/01/whats-a-bounce/ (12): hard e soft bounce.
+- https://postmarkapp.com/blog/bulk-vs-transactional (12): separação de fluxos.
+- https://www.twilio.com/en-us/blog/sms-pumping-fraud-solutions (13): SMS pumping.
+- https://www.courier.com/blog/cross-channel-notification-state-management (13): estado entre canais.
+- https://www.suprsend.com/post/in-app-notification-system-design (13): caixa de entrada, índice parcial.
+- https://mfyz.com/designing-scalable-csv-importers-what-a-good-importer-should-do/ (14): staging, preview, sessão retomável.
+- https://dromo.io/blog/ultimate-guide-to-csv-imports (14): erros comuns de CSV.
+- https://simonwillison.net/2021/Jun/25/streaming-large-api-responses/ (15): fluxo de resposta, paginação por chave.
+- https://www.techinterview.org/post/3233469726/lld-data-export-service/?format=md (15): ciclo de vida do job de exportação.
+- https://www.tomtunguz.com/metricflow/ (16): camada de métricas.
+- https://use-the-index-luke.com/sql/partial-results/fetch-next-page (16): paginação por continuação.
+- https://snowplow.io/blog/server-side-vs-client-side-tracking (17): cliente vs servidor.
+- https://www.twilio.com/en-us/resource-center/when-to-track-on-the-client-vs-server (17): cliente vs servidor.
+- https://www.moderntreasury.com/journal/accounting-for-developers-part-i (18): saldo normal, razão imutável.
+- https://www.moderntreasury.com/journal/accounting-for-developers-part-ii (18): esquema de contas e entradas.
+- https://www.moderntreasury.com/journal/how-to-scale-a-ledger-part-i (18): gasto duplo sob escrita paralela.
+- https://www.moderntreasury.com/journal/how-to-scale-a-ledger-part-ii (18): saldos lançado, pendente, disponível.
+- https://www.moderntreasury.com/journal/how-to-scale-a-ledger-part-iii (18): estados de entradas.
+- https://developer.squareup.com/blog/books-an-immutable-double-entry-accounting-database-service/ (18): tabelas só de inserção, correção por compensação.
+- https://getlago.com/blog/why-billing-systems-are-a-nightmare-for-engineers (19, 28): modelo híbrido, idempotência, custo de construir.
+- https://workos.com/blog/entitlements (19): gatear por entitlement.
+- https://groups.google.com/g/killbilling-users/c/dERiH_XIgB4 (19): grandfathering, cobrança retroativa.
+- https://getlago.com/blog/proration-saas-billing (20): fórmula de proporcional.
+- https://getlago.com/blog/refunds-coupons-credit-notes-why-they-are-different (21): nota de crédito vs reembolso.
+- https://getlago.com/blog/event-ingestion-architecture (23): deduplicação, contrapressão, replay.
+- https://getlago.com/blog/rating-engine-architecture (23): ingestão, agregação, rating.
+- https://getlago.com/blog/how-we-made-usage-and-credit-balances-real-time (23): agregação incremental, saldo de créditos.
+- https://stripe.com/resources/more/ai-companies-and-usage-based-billing (23): schema de evento, janela de fechamento.
+- https://blog.killbill.io/blog/usage-billing/ (23): antecipada vs postecipada, faixas.
+- https://stripe.dev/blog/ledger-stripe-system-for-tracking-and-validating-money-movement (24): razão imutável, contas de compensação.
+- https://www.uber.com/blog/ubers-advanced-settlement-accounting-system (24): referência determinística, equação de balanço.
+- https://www.moderntreasury.com/journal/the-different-types-of-reconciliation (24): tipos de conciliação.
+- https://www.moderntreasury.com/journal/recon-diaries-entry-1-cash-reconciliation-explained (24): expectativa registrada antes.
+- https://www.techtarget.com/cybersecurity/news/252490684/Twitter-hackers-posed-as-IT-staff-used-VPN-issues-as-a-lure (25): incidente de 2020.
+- https://dev.to/authress/the-risks-of-user-impersonation-58nf (26): riscos de impersonação.
+- https://engineering.pigment.com/2026/04/08/safe-user-impersonation/ (26): interseção, expiração, bloqueio de escrita.
+- https://workos.com/docs/authkit/impersonation.md (26): duração, motivo obrigatório.
+- https://bytebase.com/blog/how-to-handle-adhoc-database-data-change/ (27): fluxo de mudança ad hoc.
+- https://dev.to/aseder/updating-production-data-script-checklist-50jn (27): checklist de script.
+- https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/ (27): erro de alvo, replicação não é backup.
+
+## Sites e documentação
+
+- https://www.thoughtworks.com/radar (01): anéis do Technology Radar.
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-keys.html (02): nomes de chave.
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html (02): modelo de consistência.
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html (02): prefixos e taxa.
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/checking-object-integrity.html (02): checksums.
+- https://tus.io/protocols/resumable-upload (03): protocolo por offset e extensões.
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html (03): fluxo multipart.
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/qfacts.html (03): limites de partes.
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpu-abort-incomplete-mpu-lifecycle-config.html (03): limpeza de multipart incompleto.
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/PresignedUrlUploadObject.html (03): URL assinada de upload.
+- https://docs.aws.amazon.com/AmazonS3/latest/API/sigv4-HTTPPOSTConstructPolicy.html (03): política assinada.
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventNotifications.html (03): notificações ao menos uma vez.
+- https://docs.cloud.google.com/storage/docs/resumable-uploads (03): sessão retomável.
+- https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html (03, 04): tamanho, nome no servidor, varredura.
+- https://docs.cloud.google.com/architecture/automate-malware-scanning-for-documents-uploaded-to-cloud-storage (04): três áreas, quarentena.
+- https://docs.aws.amazon.com/guardduty/latest/ug/how-malware-protection-for-s3-gdu-works.html (04): veredito por evento e tag.
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html (05): URL assinada como bearer.
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/ShareObjectPreSignedURL.html (05, 15): validade de URL assinada.
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html (05): transição e expiração.
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html (05): cascata, tamanho e duração mínimos.
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-expire-general-considerations.html (05): expiração com versionamento.
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/how-to-set-lifecycle-configuration-intro.html (05): atraso de execução.
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html (05): classes de armazenamento.
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-inventory.html (05): inventário para reconciliação.
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Disposition (05): inline e attachment.
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Range_requests (05): Range, 206, 416.
+- https://www.postgresql.org/docs/current/textsearch-intro.html (06): limites de LIKE, pipeline.
+- https://www.postgresql.org/docs/current/textsearch-controls.html (06): campo pré-computado.
+- https://www.postgresql.org/docs/current/textsearch-indexes.html (06): índice invertido x assinatura.
+- https://lucene.apache.org/core/9_9_0/core/org/apache/lucene/codecs/lucene99/package-summary.html (06): segmentos.
+- https://lucene.apache.org/core/9_9_0/core/org/apache/lucene/codecs/lucene99/Lucene99PostingsFormat.html (06): postings em blocos.
+- https://www.elastic.co/guide/en/elasticsearch/reference/current/analysis-overview.html (06): mesma análise na consulta.
+- https://www.elastic.co/guide/en/elasticsearch/reference/current/analyzer.html (06): analisador de busca.
+- https://www.elastic.co/guide/en/elasticsearch/reference/current/multi-fields.html (06): multicampo.
+- https://snowballstem.org/ (06): stemmers.
+- https://snowballstem.org/algorithms/portuguese/stemmer.html (06): stemmer do português.
+- https://www.elastic.co/guide/en/elasticsearch/reference/8.19/learning-to-rank.html (07): LTR.
+- https://www.algolia.com/doc/guides/managing-results/optimize-search-results/empty-or-insufficient-results.md (07): zero resultados.
+- https://nngroup.com/articles/search-no-results-serp/ (07): página sem resultados.
+- https://www.elastic.co/guide/en/elasticsearch/reference/current/indices-aliases.html (08): troca atômica de apelido.
+- https://www.elastic.co/guide/en/elasticsearch/reference/current/docs-index_.html (08): versão externa.
+- https://www.elastic.co/guide/en/elasticsearch/reference/current/docs-reindex.html (08): reindex.
+- https://www.elastic.co/docs/reference/elasticsearch/rest-apis/paginate-search-results (09): paginação profunda.
+- https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-suggesters (09): sugestores.
+- https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/search-as-you-type (09): n-gramas de borda.
+- https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-terms-aggregation (09): contagens aproximadas.
+- https://www.elastic.co/docs/reference/elasticsearch/rest-apis/highlighting (09): destaque.
+- https://www.algolia.com/doc/guides/managing-results/refine-results/faceting/ (09): facetas disjuntivas.
+- https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level (09): segurança por documento.
+- https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview (09): acesso por documento.
+- https://learn.microsoft.com/en-us/azure/search/search-security-trimming-for-azure-search (09): filtro por principais.
+- https://www.nngroup.com/articles/push-notification/ (10): tipos, agrupamento.
+- https://www.nngroup.com/articles/transactional-notifications/ (10): transacional, escolha de canal.
+- https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business (11): prazos de opt-out.
+- https://support.google.com/a/answer/81126 (11, 12): requisitos de remetente em massa.
+- https://gdpr-info.eu/art-7-gdpr/ (11): condições de consentimento.
+- https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm (11): LGPD arts. 8 e 9.
+- https://senders.yahooinc.com/best-practices/ (12): requisitos do Yahoo.
+- https://www.m3aawg.org/sites/default/files/doc_files/m3aawg-sender-best-common-practices-aug-27-2026.pdf (12): temas de práticas M3AAWG (texto ilegível).
+- https://www.twilio.com/docs/messaging/guides/preventing-messaging-fraud (13): anti-fraude de SMS.
+- https://www.twilio.com/docs/messaging/services/tutorials/send-messages-with-messaging-services (13): conjuntos de remetentes.
+- https://www.twilio.com/docs/glossary/what-is-gsm-7-character-encoding (13): codificação 7 bits.
+- https://firebase.google.com/docs/cloud-messaging/manage-tokens (13): gestão de tokens.
+- https://firebase.google.com/docs/cloud-messaging/customize-messages/setting-message-lifespan (13): TTL, colapso.
+- https://developer.apple.com/documentation/usernotifications/sending-notification-requests-to-apns (13): só título obtido.
+- https://developer.mozilla.org/en-US/docs/Web/API/Push_API (13): service worker, subscription.
+- https://web.dev/articles/push-notifications-overview (13): permissão após gesto, VAPID.
+- https://community.owasp.org/attacks/CSV_Injection (14, 15): injeção de fórmula.
+- https://specs.frictionlessdata.io/table-schema/ (14): esquema de campos e tipos.
+- https://www.postgresql.org/docs/current/transaction-iso.html (15): snapshot em leitura repetível.
+- https://www.postgresql.org/docs/current/sql-copy.html (15): saída CSV em fluxo.
+- https://docs.cockroachlabs.com/docs/v24.1/pagination (15): keyset vs deslocamento.
+- https://shopify.dev/docs/api/usage/bulk-operations/queries (15): exportação assíncrona.
+- https://support.microsoft.com/en-us/office/keep-leading-zeros-and-large-numbers-1bf7b935-36e1-4985-842f-5dfa51f85fe7 (15): perda de zeros à esquerda.
+- https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/ (16): vocabulário de fatos (só títulos).
+- https://www.postgresql.org/docs/current/rules-materializedviews.html (16): resumo materializado defasado.
+- https://www.postgresql.org/docs/current/hot-standby.html (16): conflitos em réplica.
+- https://www.postgresql.org/docs/current/runtime-config-client.html (16): timeouts, sessões somente leitura.
+- https://docs.getdbt.com/docs/build/about-metricflow (16): métricas definidas uma vez.
+- https://amplitude.com/docs/data/data-planning-playbook (17): taxonomia.
+- https://amplitude.com/docs/data/privacy-and-consent-implementation (17): consentimento.
+- https://docs.mixpanel.com/docs/tracking-methods/id-management/identifying-users-simplified (17): fusão de identidade.
+- https://docs.snowplow.io/docs/fundamentals/canonical-event/ (17): tempos e id do evento.
+- https://docs.snowplow.io/docs/fundamentals/failed-events/ (17): eventos rejeitados.
+- https://docs.snowplow.io/docs/fundamentals/ (17): armazenamento bruto, validação.
+- https://docs.snowplow.io/docs/data-product-studio/ (17): planos de rastreamento.
+- https://docs.snowplow.io/docs/pipeline/enrichments/available-enrichments/event-fingerprint-enrichment/ (17): dedup por impressão digital.
+- https://docs.snowplow.io/docs/pipeline/enrichments/available-enrichments/iab-enrichment/ (17): filtragem de robôs.
+- https://docs.tigerbeetle.com/coding/data-modeling/ (18): contas e transferências, id como chave de reexecução.
+- https://docs.tigerbeetle.com/coding/two-phase-transfers/ (18): reserva pendente, confirmação, expiração.
+- https://docs.killbill.io/latest/userguide_subscription.html (19, 20, 21): catálogo, versionamento, assinatura, faturamento.
+- https://docs.stripe.com/products-prices/how-products-and-prices-work.md (19): produto vs preço, imutável.
+- https://docs.stripe.com/subscriptions/pricing-models/tiered-pricing.md (19): volume vs escalonado.
+- https://docs.stripe.com/products-prices/pricing-models (19): famílias de modelo.
+- https://docs.stripe.com/billing/subscriptions/coupons.md (19): cupom, código promocional.
+- https://docs.stripe.com/billing/subscriptions/trials.md (19): teste como fase.
+- https://docs.stripe.com/billing/entitlements.md?dashboard-or-api=api (19): entitlements por evento.
+- https://docs.stripe.com/billing/subscriptions/overview (20): estados da assinatura.
+- https://docs.stripe.com/billing/subscriptions/prorations (20): proporcional.
+- https://docs.stripe.com/billing/subscriptions/billing-cycle (20): âncora do ciclo.
+- https://docs.stripe.com/billing/subscriptions/cancel (20): cancelamento.
+- https://docs.stripe.com/billing/subscriptions/pause-payment (20): pausa de cobrança.
+- https://docs.stripe.com/billing/subscriptions/subscription-schedules (20): mudanças agendadas.
+- https://docs.killbill.io/latest/plan_alignment (20): alinhamento de fases.
+- https://getlago.com/docs/guide/subscriptions/upgrades-downgrades.md (20): upgrade e downgrade.
+- https://docs.stripe.com/invoicing/integration/workflow-transitions (21): rascunho, finalização, nota de crédito.
+- https://killbill.github.io/slate/invoice.html (21): estados da fatura.
+- https://docs.stripe.com/billing/revenue-recovery/smart-retries (22): retentativas.
+- https://docs.stripe.com/disputes/how-disputes-work (22): disputas.
+- https://docs.stripe.com/refunds (22): reembolsos.
+- https://docs.stripe.com/payments/payment-intents/verifying-status (22): estados da intenção.
+- https://docs.stripe.com/payments/place-a-hold-on-a-payment-method (22): autorização e captura.
+- https://docs.stripe.com/security/guide (22): escopo de conformidade.
+- https://www.pcisecuritystandards.org/document_library/ (22): lista de padrões PCI.
+- https://docs.stripe.com/billing/subscriptions/usage-based (23): medidores, créditos.
+- https://docs.stripe.com/billing/subscriptions/usage-based/recording-usage (23): agregação ao fim do período.
+- https://www.numeric.io/blog/revenue-recognition-saas (24): receita diferida, cinco passos.
+- https://asvs.owasp.org/ (25): ASVS (só descrição).
+- https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html (26): sessão, reautenticação.
+- https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html (26): atributos de log.
+- https://sre.google/sre-book/table-of-contents/ (27): localização de capítulos.

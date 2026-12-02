@@ -1,0 +1,1390 @@
+{
+ "topicos": [
+  {
+   "ordem": 1,
+   "slug": "fundamentos-de-componentes-de-produto",
+   "titulo": "Fundamentos de componentes comuns de produto",
+   "escopo": "O que caracteriza um componente comum de produto (busca, arquivos, notificações, importação e exportação, relatórios, analytics, cobrança, backoffice) e os princípios que se repetem em todos: fonte da verdade versus dado derivado, trabalho assíncrono com estado visível ao usuário, reexecução segura, auditabilidade, isolamento do núcleo de domínio e a decisão de construir, comprar ou integrar um serviço externo. Critérios para decidir quando o componente merece investimento próprio e como desenhar a fronteira para trocar de fornecedor.",
+   "perguntas_chave": [
+    "Quais propriedades transversais todo componente de produto precisa ter em produção?",
+    "Como decidir entre construir, comprar ou adotar código aberto para cada componente?",
+    "Como isolar o domínio de um fornecedor externo sem criar uma abstração vazada?",
+    "Quais dados são fonte da verdade e quais são derivados reconstruíveis?",
+    "Que sinais indicam que uma solução simples embutida no banco já não basta?"
+   ],
+   "nao_cobre": [
+    "camada anticorrupção e padrões de integração com terceiros (integracao-e-legado)",
+    "estilos arquiteturais (arquitetura-e-estilos)",
+    "registro de decisões (decisoes-e-documentacao)",
+    "detalhes de cada componente (tópicos seguintes)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann)",
+     "Software Architecture: The Hard Parts (Ford, Richards, Sadalage, Dehghani)",
+     "System Design Interview – An Insider's Guide, volumes 1 e 2 (Alex Xu)"
+    ],
+    "artigos": [
+     "Choose Boring Technology (Dan McKinley)"
+    ],
+    "blogs": [
+     "martinfowler.com",
+     "The Pragmatic Engineer"
+    ],
+    "sites": [
+     "ThoughtWorks Technology Radar"
+    ]
+   },
+   "termos_busca": [
+    "build vs buy software components",
+    "source of truth vs derived data",
+    "common product components architecture",
+    "construir ou comprar componente de software",
+    "fonte da verdade e dados derivados",
+    "vendor lock-in abstraction layer"
+   ]
+  },
+  {
+   "ordem": 2,
+   "slug": "armazenamento-de-arquivos-e-metadados",
+   "titulo": "Armazenamento de arquivos: modelo de objeto e metadados",
+   "escopo": "Modelagem de arquivos enviados por usuários: separação entre o conteúdo binário em armazenamento de objetos e o registro de metadados no banco, esquema de chaves e nomes, propriedade e vínculo com entidades de negócio, endereçamento por conteúdo e deduplicação, integridade por checksum, consistência entre banco e armazenamento (órfãos e referências pendentes), versionamento de arquivos e organização por tenant.",
+   "perguntas_chave": [
+    "Por que não guardar binários grandes no banco relacional e quando isso é aceitável?",
+    "Como desenhar chaves de objeto que não vazem informação nem colidam?",
+    "Como manter banco e armazenamento de objetos consistentes sem transação comum?",
+    "Quando usar endereçamento por conteúdo e deduplicação?",
+    "Como detectar e limpar objetos órfãos?"
+   ],
+   "nao_cobre": [
+    "segurança de uploads: validação de tipo, malware e conteúdo ativo (seguranca-por-design)",
+    "retenção, expurgo e backup (ciclo-de-vida-dos-dados)",
+    "isolamento de dados por tenant (multi-tenancy)",
+    "tipos de dados e modelagem física (banco-de-dados)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann)",
+     "System Design Interview – An Insider's Guide, volume 2 (Alex Xu) — capítulo de armazenamento de objetos"
+    ],
+    "artigos": [
+     "To BLOB or Not To BLOB: Large Object Storage in a Database or a Filesystem (Sears, van Ingen, Gray — Microsoft Research)",
+     "Finding a Needle in Haystack: Facebook's Photo Storage (Beaver et al., OSDI 2010)"
+    ],
+    "blogs": [
+     "Dropbox Tech Blog",
+     "Backblaze Blog"
+    ],
+    "sites": [
+     "Documentação de armazenamento de objetos dos principais provedores de nuvem (guias de boas práticas de nomes de chave e consistência)"
+    ]
+   },
+   "termos_busca": [
+    "blob storage metadata database design",
+    "object storage key naming best practices",
+    "content-addressable storage deduplication",
+    "orphaned objects cleanup",
+    "armazenamento de arquivos metadados no banco",
+    "arquivos órfãos armazenamento de objetos"
+   ]
+  },
+  {
+   "ordem": 3,
+   "slug": "upload-direto-e-retomavel",
+   "titulo": "Upload direto, em partes e retomável",
+   "escopo": "Técnicas para receber arquivos sem passar o conteúdo pelo servidor de aplicação: autorização delegada de escrita com URL assinada de curta duração e política de restrição (tamanho, tipo, prefixo), fluxo iniciar–enviar–confirmar, upload em múltiplas partes, retomada após queda de conexão, verificação de integridade, limites e timeouts, confirmação por notificação do armazenamento versus confirmação do cliente, e limpeza de uploads abandonados.",
+   "perguntas_chave": [
+    "Quando usar upload direto ao armazenamento em vez de upload via aplicação?",
+    "Que restrições uma autorização delegada de upload precisa carregar?",
+    "Como retomar um upload interrompido sem reenviar tudo?",
+    "Como o servidor fica sabendo, de forma confiável, que o upload terminou?",
+    "O que fazer com uploads iniciados e nunca concluídos?"
+   ],
+   "nao_cobre": [
+    "validação de conteúdo e defesa contra arquivo malicioso (seguranca-por-design)",
+    "experiência de upload e fila offline no cliente (arquitetura-de-clientes)",
+    "contrato genérico de operações longas em API (apis-e-contratos)",
+    "processamento após o upload (tópico seguinte)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann)"
+    ],
+    "artigos": [
+     "RFC 7578 — Returning Values from Forms: multipart/form-data",
+     "RFC 9110 — HTTP Semantics (range requests e Content-Range)",
+     "IETF draft: Resumable Uploads for HTTP (httpbis)"
+    ],
+    "blogs": [
+     "Dropbox Tech Blog",
+     "Cloudflare Blog"
+    ],
+    "sites": [
+     "tus.io — protocolo aberto de upload retomável",
+     "Documentação de URLs pré-assinadas e upload multipart dos provedores de armazenamento de objetos",
+     "OWASP File Upload Cheat Sheet"
+    ]
+   },
+   "termos_busca": [
+    "direct to storage upload presigned URL",
+    "resumable upload protocol",
+    "multipart chunked upload design",
+    "abandoned multipart upload cleanup",
+    "upload direto URL assinada",
+    "upload retomável em partes"
+   ]
+  },
+  {
+   "ordem": 4,
+   "slug": "processamento-pos-upload",
+   "titulo": "Pipeline de processamento pós-upload",
+   "escopo": "Máquina de estados de um arquivo depois de recebido: quarentena até a varredura terminar, posição da varredura no fluxo e tratamento de veredito, extração de metadados, geração de derivados (miniaturas, pré-visualizações, transcodificação, extração de texto), processamento assíncrono idempotente, exposição do estado ao usuário, falha parcial e reprocessamento, versionamento dos derivados quando a lógica muda.",
+   "perguntas_chave": [
+    "Quais estados um arquivo percorre do recebimento até ficar disponível?",
+    "Onde a varredura se encaixa no fluxo e o que acontece enquanto ela não termina?",
+    "Derivados devem ser gerados na escrita ou sob demanda?",
+    "Como reprocessar todos os arquivos quando a lógica de derivação muda?",
+    "Como mostrar ao usuário um arquivo ainda em processamento ou rejeitado?"
+   ],
+   "nao_cobre": [
+    "técnicas de detecção de malware e validação de tipo como defesa (seguranca-por-design)",
+    "filas, retentativas e dead letter (mensageria-e-processamento-assincrono)",
+    "workflows duráveis (mensageria-e-processamento-assincrono)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "System Design Interview – An Insider's Guide, volume 1 (Alex Xu) — capítulo de plataforma de vídeo"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Netflix Technology Blog (pipeline de mídia)",
+     "Dropbox Tech Blog (geração de pré-visualizações)",
+     "Slack Engineering"
+    ],
+    "sites": [
+     "OWASP File Upload Cheat Sheet",
+     "Guias de arquitetura dos provedores de nuvem sobre varredura de arquivos em quarentena"
+    ]
+   },
+   "termos_busca": [
+    "file upload processing pipeline quarantine",
+    "thumbnail generation on demand vs eager",
+    "media transcoding pipeline architecture",
+    "file scan status state machine",
+    "pipeline pós-upload quarentena varredura",
+    "geração de miniaturas e derivados"
+   ]
+  },
+  {
+   "ordem": 5,
+   "slug": "entrega-e-ciclo-de-vida-de-arquivos",
+   "titulo": "Entrega, download e ciclo de vida de arquivos",
+   "escopo": "Como servir arquivos privados e públicos: autorização por requisição versus URL assinada com expiração, download por faixas e de arquivos grandes, cabeçalhos de disposição e tipo, origem separada para conteúdo de usuário, transformação na entrega; e ciclo de vida do objeto: classes de armazenamento por temperatura, transição automática, expiração de temporários, exclusão em cascata com a entidade dona e contabilização de uso por conta.",
+   "perguntas_chave": [
+    "Como servir arquivo privado sem tornar a aplicação um proxy de bytes?",
+    "Qual o risco de uma URL assinada vazar e como limitá-lo?",
+    "Como mover objetos entre classes de armazenamento sem quebrar o acesso?",
+    "Como garantir que a exclusão da entidade remova também os arquivos e derivados?",
+    "Como medir o armazenamento consumido por conta?"
+   ],
+   "nao_cobre": [
+    "cache e rede de distribuição de conteúdo (escalabilidade-e-performance)",
+    "política de retenção, expurgo e eliminação definitiva (ciclo-de-vida-dos-dados)",
+    "custo de armazenamento como otimização (custo-e-eficiencia)",
+    "cabeçalhos de segurança do navegador (seguranca-por-design)",
+    "quotas por tenant (multi-tenancy)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "High Performance Browser Networking (Ilya Grigorik)"
+    ],
+    "artigos": [
+     "RFC 9110 — HTTP Semantics (range requests)",
+     "RFC 6266 — Use of the Content-Disposition Header Field in HTTP"
+    ],
+    "blogs": [
+     "Cloudflare Blog",
+     "Backblaze Blog"
+    ],
+    "sites": [
+     "Documentação de políticas de ciclo de vida e classes de armazenamento dos provedores de armazenamento de objetos",
+     "MDN Web Docs — Content-Disposition e Range"
+    ]
+   },
+   "termos_busca": [
+    "signed URL private file download",
+    "object storage lifecycle policy tiering",
+    "serve user uploaded content separate origin",
+    "range request large file download",
+    "URL assinada download privado",
+    "ciclo de vida de objetos classes de armazenamento"
+   ]
+  },
+  {
+   "ordem": 6,
+   "slug": "fundamentos-de-busca-textual",
+   "titulo": "Fundamentos de busca textual: índice invertido e análise de texto",
+   "escopo": "Como funciona a busca de texto completo: índice invertido, listas de postings, segmentos e fusão, cadeia de análise (tokenização, minúsculas, remoção de acentos, stemming e lematização, stopwords, sinônimos, n-gramas), análise simétrica na indexação e na consulta, mapeamento de campos e tipos, tratamento de múltiplos idiomas, e o espectro de escolha entre busca embutida no banco e mecanismo de busca dedicado.",
+   "perguntas_chave": [
+    "Como um índice invertido responde a uma consulta de texto?",
+    "Que etapas de análise de texto mudam o que é encontrado?",
+    "Como modelar campos e analisadores para conteúdo em vários idiomas?",
+    "Quando a busca textual do próprio banco é suficiente?",
+    "Quais custos de escrita e armazenamento um índice de texto impõe?"
+   ],
+   "nao_cobre": [
+    "índices de banco em geral (banco-de-dados)",
+    "normalização Unicode, collation e comparação de texto (tempo-dinheiro-e-identificadores)",
+    "busca vetorial e recuperação para geração (ia-como-componente)",
+    "ranqueamento e avaliação (tópico seguinte)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Introduction to Information Retrieval (Manning, Raghavan, Schütze)",
+     "Information Retrieval: Implementing and Evaluating Search Engines (Büttcher, Clarke, Cormack)",
+     "Managing Gigabytes (Witten, Moffat, Bell)",
+     "Elasticsearch: The Definitive Guide (Gormley, Tong)",
+     "Lucene in Action (McCandless, Hatcher, Gospodnetić)"
+    ],
+    "artigos": [
+     "Inverted Files for Text Search Engines (Zobel, Moffat — ACM Computing Surveys, 2006)"
+    ],
+    "blogs": [
+     "Blog de Mike McCandless (Changing Bits)"
+    ],
+    "sites": [
+     "Documentação do Apache Lucene",
+     "Documentação de busca textual do PostgreSQL",
+     "Snowball (algoritmos de stemming)"
+    ]
+   },
+   "termos_busca": [
+    "inverted index full text search",
+    "text analysis tokenization stemming",
+    "database full text search vs search engine",
+    "multilingual search analyzers",
+    "índice invertido busca textual",
+    "análise de texto stemming português"
+   ]
+  },
+  {
+   "ordem": 7,
+   "slug": "relevancia-e-avaliacao-de-busca",
+   "titulo": "Relevância, ranqueamento e avaliação de busca",
+   "escopo": "Como ordenar resultados e medir se a busca é boa: modelos de pontuação por frequência de termo e raridade, pesos por campo, sinais de negócio (popularidade, recência), reforços e rebaixamentos, reordenação em duas fases, busca híbrida lexical e semântica como técnica de ranqueamento; avaliação offline com conjunto de julgamentos e métricas de ordenação, avaliação online por comportamento, análise de consultas sem resultado e processo contínuo de ajuste de relevância.",
+   "perguntas_chave": [
+    "Como a pontuação lexical clássica calcula relevância?",
+    "Como combinar relevância textual com sinais de negócio sem distorcer resultados?",
+    "Quais métricas medem qualidade de ordenação e como montar o conjunto de julgamentos?",
+    "Como detectar e tratar consultas sem resultado ou com resultado ruim?",
+    "Quando vale introduzir reordenação aprendida ou busca híbrida?"
+   ],
+   "nao_cobre": [
+    "RAG, embeddings e avaliação de modelos (ia-como-componente)",
+    "testes A/B como método (produto-ux-e-processo)",
+    "sistemas de recomendação"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Relevant Search (Doug Turnbull, John Berryman)",
+     "AI-Powered Search (Trey Grainger, Doug Turnbull, Max Irwin)",
+     "Introduction to Information Retrieval (Manning, Raghavan, Schütze)",
+     "Search Engines: Information Retrieval in Practice (Croft, Metzler, Strohman)"
+    ],
+    "artigos": [
+     "The Probabilistic Relevance Framework: BM25 and Beyond (Robertson, Zaragoza)",
+     "Cumulated Gain-Based Evaluation of IR Techniques (Järvelin, Kekäläinen)",
+     "Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods (Cormack, Clarke, Büttcher)"
+    ],
+    "blogs": [
+     "OpenSource Connections Blog",
+     "Blog de Doug Turnbull",
+     "Blog de Daniel Tunkelang"
+    ],
+    "sites": [
+     "TREC (Text REtrieval Conference)"
+    ]
+   },
+   "termos_busca": [
+    "BM25 relevance scoring",
+    "search relevance tuning judgment list",
+    "nDCG MRR search evaluation",
+    "hybrid search reciprocal rank fusion",
+    "learning to rank",
+    "relevância de busca ranqueamento",
+    "avaliação de qualidade de busca",
+    "consultas sem resultado"
+   ]
+  },
+  {
+   "ordem": 8,
+   "slug": "sincronizacao-e-reindexacao-do-indice",
+   "titulo": "Sincronização do índice com a fonte da verdade e reindexação",
+   "escopo": "O índice de busca como dado derivado: estratégias para mantê-lo atualizado (escrita dupla e seus riscos, propagação por registro de mudanças, indexação em lote periódica), desnormalização de documentos e atualização em cascata, atraso de indexação e leitura das próprias escritas, ordenação e versão para evitar regressão de documento, exclusões, reconstrução completa sem parada com troca de apelido, mudança de mapeamento, verificação de divergência e reparo.",
+   "perguntas_chave": [
+    "Por que escrita dupla no banco e no índice diverge e quais alternativas existem?",
+    "Como lidar com o atraso entre gravar e encontrar na busca?",
+    "Como reindexar tudo sem indisponibilidade e sem perder escritas concorrentes?",
+    "Como detectar e corrigir divergência entre índice e fonte?",
+    "Como propagar mudança de uma entidade pai para documentos desnormalizados?"
+   ],
+   "nao_cobre": [
+    "captura de mudanças como mecanismo (banco-de-dados)",
+    "outbox e garantias de consistência (sistemas-distribuidos-e-consistencia)",
+    "transporte e entrega de mensagens (mensageria-e-processamento-assincrono)",
+    "backfill de schema (banco-de-dados)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann) — capítulos de dados derivados e streams",
+     "Relevant Search (Turnbull, Berryman)",
+     "Elasticsearch: The Definitive Guide (Gormley, Tong)"
+    ],
+    "artigos": [
+     "Turning the Database Inside-Out (Martin Kleppmann)",
+     "Online Event Processing (Kleppmann, Beresford, Svingen — ACM Queue)"
+    ],
+    "blogs": [
+     "Confluent Blog",
+     "Shopify Engineering",
+     "GitHub Engineering Blog"
+    ],
+    "sites": [
+     "Documentação de reindexação e apelidos de índice dos mecanismos de busca de código aberto"
+    ]
+   },
+   "termos_busca": [
+    "keep search index in sync with database",
+    "dual write problem search index",
+    "zero downtime reindex alias swap",
+    "search index consistency lag",
+    "sincronizar índice de busca com banco",
+    "reindexação sem indisponibilidade"
+   ]
+  },
+  {
+   "ordem": 9,
+   "slug": "recursos-de-experiencia-de-busca",
+   "titulo": "Recursos de busca: autocompletar, facetas, tolerância a erros e permissões",
+   "escopo": "Técnicas que compõem a experiência de busca no produto: sugestão e autocompletar por prefixo, tolerância a erros de digitação por distância de edição, correção ortográfica e 'você quis dizer', sinônimos, facetas e contagens agregadas, filtros e ordenação, destaque de trechos, paginação profunda, busca restrita por permissão do usuário (filtro na indexação versus na consulta), busca por tenant e registro de consultas para melhoria.",
+   "perguntas_chave": [
+    "Quais estruturas suportam autocompletar com baixa latência?",
+    "Como oferecer tolerância a erro sem inundar o resultado de ruído?",
+    "Como calcular facetas e contagens de modo eficiente?",
+    "Como garantir que a busca só retorne o que o usuário pode ver?",
+    "Como paginar profundamente em resultados de busca?"
+   ],
+   "nao_cobre": [
+    "modelos de autorização (identidade-e-acesso)",
+    "contrato de paginação e filtragem em API (apis-e-contratos)",
+    "debounce e estado de interface (arquitetura-de-clientes)",
+    "isolamento por tenant (multi-tenancy)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Search Patterns (Peter Morville, Jeffery Callender)",
+     "Search User Interfaces (Marti Hearst)",
+     "Relevant Search (Turnbull, Berryman)",
+     "Introduction to Information Retrieval (Manning, Raghavan, Schütze) — capítulo de consultas tolerantes"
+    ],
+    "artigos": [
+     "Zanzibar: Google's Consistent, Global Authorization System (Pang et al., USENIX ATC 2019)"
+    ],
+    "blogs": [
+     "Baymard Institute (pesquisa de usabilidade de busca)",
+     "Algolia Blog",
+     "Nielsen Norman Group"
+    ],
+    "sites": [
+     "Documentação de sugestores, agregações e consulta difusa dos mecanismos de busca de código aberto"
+    ]
+   },
+   "termos_busca": [
+    "autocomplete typeahead implementation",
+    "fuzzy search edit distance",
+    "faceted search aggregations",
+    "document level security search permissions",
+    "search deep pagination",
+    "autocompletar busca",
+    "busca facetada",
+    "busca com filtro de permissão"
+   ]
+  },
+  {
+   "ordem": 10,
+   "slug": "arquitetura-de-notificacoes",
+   "titulo": "Arquitetura de um sistema de notificações multicanal",
+   "escopo": "Desenho de um serviço de notificações: separação entre evento de negócio, decisão de notificar e entrega por canal; catálogo de tipos de notificação, modelos de mensagem com versão e localização, roteamento e fallback entre canais, fan-out para muitos destinatários, deduplicação e agrupamento, resumo periódico, limite de frequência e horário de silêncio, distinção entre transacional e promocional, prioridade, rastreamento de estado de entrega e abstração de provedores.",
+   "perguntas_chave": [
+    "Como separar o que aconteceu de quem deve ser avisado e por qual canal?",
+    "Como fazer fan-out para milhões de destinatários sem atrasar notificações críticas?",
+    "Como evitar notificação duplicada ou em excesso?",
+    "Como versionar e localizar modelos de mensagem?",
+    "Como trocar ou combinar provedores de envio sem afetar o domínio?"
+   ],
+   "nao_cobre": [
+    "filas, retentativas e garantias de entrega do transporte (mensageria-e-processamento-assincrono)",
+    "canal em tempo real com o cliente e webhooks de saída (apis-e-contratos)",
+    "algoritmos de rate limiting (resiliencia-e-tolerancia-a-falhas)",
+    "i18n de texto e plural (arquitetura-de-clientes)",
+    "preferências e entregabilidade (tópicos seguintes)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "System Design Interview – An Insider's Guide, volume 1 (Alex Xu) — capítulo de sistema de notificações",
+     "Enterprise Integration Patterns (Hohpe, Woolf)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Slack Engineering (como o produto decide enviar uma notificação)",
+     "LinkedIn Engineering Blog (plataforma de notificações e controle de volume)",
+     "Uber Engineering Blog",
+     "Pinterest Engineering Blog"
+    ],
+    "sites": [
+     "Nielsen Norman Group — diretrizes de notificações"
+    ]
+   },
+   "termos_busca": [
+    "notification system design architecture",
+    "notification fan-out deduplication batching",
+    "notification digest frequency capping",
+    "multi-channel notification routing fallback",
+    "arquitetura de sistema de notificações",
+    "agrupamento e resumo de notificações"
+   ]
+  },
+  {
+   "ordem": 11,
+   "slug": "preferencias-e-consentimento-de-notificacoes",
+   "titulo": "Preferências, consentimento e descadastro de notificações",
+   "escopo": "Modelo de preferências do usuário por categoria e canal, padrões e herança (organização, equipe, usuário), categorias obrigatórias que não podem ser desligadas, registro de consentimento e sua prova, descadastro com um clique e por link sem autenticação, lista de supressão, centro de preferências, avaliação das preferências no momento do envio e efeito em mensagens já enfileiradas.",
+   "perguntas_chave": [
+    "Como modelar preferências por tipo de notificação e canal sem explosão de combinações?",
+    "O que precisa ser registrado para provar consentimento?",
+    "Como implementar descadastro com um clique de forma segura?",
+    "Quando avaliar a preferência: ao gerar ou ao entregar?",
+    "Como tratar mensagens obrigatórias versus opcionais?"
+   ],
+   "nao_cobre": [
+    "bases legais e privacidade por design (seguranca-por-design)",
+    "direitos do titular e retenção (ciclo-de-vida-dos-dados)",
+    "configuração por tenant (multi-tenancy)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [],
+    "artigos": [
+     "RFC 2369 — List-Unsubscribe e campos de lista",
+     "RFC 8058 — Signaling One-Click Functionality for List Email Headers"
+    ],
+    "blogs": [
+     "Postmark Blog",
+     "Slack Engineering"
+    ],
+    "sites": [
+     "M3AAWG Sender Best Common Practices",
+     "Diretrizes de remetentes dos grandes provedores de caixa postal",
+     "Texto do GDPR e da LGPD sobre consentimento (como exemplos regulatórios)",
+     "CAN-SPAM Act compliance guide (FTC)"
+    ]
+   },
+   "termos_busca": [
+    "notification preferences data model",
+    "one-click unsubscribe RFC 8058",
+    "consent record opt-in opt-out design",
+    "suppression list email",
+    "preferências de notificação modelo de dados",
+    "descadastro com um clique",
+    "registro de consentimento"
+   ]
+  },
+  {
+   "ordem": 12,
+   "slug": "entregabilidade-de-email",
+   "titulo": "Entregabilidade de e-mail",
+   "escopo": "O que faz um e-mail chegar à caixa de entrada: autenticação do domínio remetente (autorização de servidores, assinatura da mensagem e política de alinhamento), reputação de domínio e de endereço de envio, aquecimento gradual, separação de fluxos transacional e promocional, tratamento de devoluções definitivas e temporárias, reclamações de spam e ciclos de retorno, higiene de lista, monitoramento de taxas e de listas de bloqueio, conteúdo e estrutura da mensagem, e retentativas de envio.",
+   "perguntas_chave": [
+    "Quais mecanismos de autenticação de remetente são necessários e como se relacionam?",
+    "Como construir e proteger reputação de envio?",
+    "Como tratar devoluções e reclamações automaticamente?",
+    "Por que separar tráfego transacional do promocional?",
+    "Quais métricas indicam problema de entregabilidade antes de virar bloqueio?"
+   ],
+   "nao_cobre": [
+    "consumo de webhooks do provedor de envio (integracao-e-legado)",
+    "prevenção de abuso e fraude de contas (seguranca-por-design)",
+    "fluxos de verificação de e-mail e recuperação de conta (identidade-e-acesso)",
+    "HTML de e-mail e acessibilidade"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [],
+    "artigos": [
+     "RFC 7208 — Sender Policy Framework (SPF)",
+     "RFC 6376 — DomainKeys Identified Mail (DKIM)",
+     "RFC 7489 — DMARC",
+     "RFC 5321 — Simple Mail Transfer Protocol",
+     "RFC 3464 — Delivery Status Notifications",
+     "RFC 8058 — One-Click Unsubscribe"
+    ],
+    "blogs": [
+     "Word to the Wise (Laura Atkins)",
+     "Postmark Blog",
+     "Spam Resource (Al Iverson)"
+    ],
+    "sites": [
+     "M3AAWG Sender Best Common Practices",
+     "Diretrizes de remetentes do Google e do Yahoo",
+     "dmarc.org"
+    ]
+   },
+   "termos_busca": [
+    "email deliverability best practices",
+    "SPF DKIM DMARC alignment",
+    "IP warming sender reputation",
+    "bounce handling hard soft feedback loop",
+    "entregabilidade de e-mail",
+    "autenticação de remetente SPF DKIM DMARC",
+    "tratamento de bounces e reclamações"
+   ]
+  },
+  {
+   "ordem": 13,
+   "slug": "notificacoes-push-sms-e-in-app",
+   "titulo": "Canais push, SMS e caixa de entrada no aplicativo",
+   "escopo": "Particularidades dos canais além do e-mail: registro e ciclo de vida de tokens de dispositivo, invalidação e limpeza, payload visível versus silencioso, prioridade e expiração, colapso de mensagens, permissão do sistema operacional; SMS e mensageria: custo por mensagem, registro de remetente, limites de tamanho e codificação, recibos de entrega, proteção contra bombeamento de tráfego; caixa de entrada no aplicativo: modelo de lido e não lido, contadores, sincronização entre dispositivos e retenção.",
+   "perguntas_chave": [
+    "Como gerenciar tokens de dispositivo que expiram ou mudam?",
+    "Que garantias de entrega um canal push oferece de fato?",
+    "Como controlar custo e abuso no canal SMS?",
+    "Como modelar contadores de não lidos consistentes entre dispositivos?",
+    "Quando usar cada canal e como evitar duplicidade entre eles?"
+   ],
+   "nao_cobre": [
+    "conexão em tempo real com o cliente (apis-e-contratos)",
+    "recebimento de push e estado offline no cliente (arquitetura-de-clientes)",
+    "códigos de uso único como fator de autenticação (identidade-e-acesso)",
+    "abuso e fraude em geral (seguranca-por-design)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [],
+    "artigos": [
+     "RFC 8030 — Generic Event Delivery Using HTTP Push",
+     "RFC 8291 — Message Encryption for Web Push",
+     "RFC 8292 — VAPID"
+    ],
+    "blogs": [
+     "Slack Engineering",
+     "Twilio Blog (fraude de SMS pumping)"
+    ],
+    "sites": [
+     "Documentação dos serviços de push das plataformas móveis",
+     "web.dev — notificações push na web",
+     "MDN Web Docs — Push API"
+    ]
+   },
+   "termos_busca": [
+    "push notification device token lifecycle",
+    "web push protocol VAPID",
+    "SMS pumping fraud prevention",
+    "in-app notification inbox unread count design",
+    "tokens de push ciclo de vida",
+    "caixa de entrada de notificações no aplicativo"
+   ]
+  },
+  {
+   "ordem": 14,
+   "slug": "importacao-em-lote",
+   "titulo": "Importação em lote feita pelo usuário",
+   "escopo": "Desenho de importação de dados por arquivo ou colagem: detecção de formato, codificação e delimitador, mapeamento de colunas, validação em duas fases com simulação prévia, relatório de erros por linha, política de sucesso parcial versus tudo ou nada, chave de correspondência para criar ou atualizar, reexecução segura sem duplicar, processamento em blocos com progresso e retomada, desfazer uma importação, limites de tamanho e efeitos colaterais suprimidos (notificações, gatilhos).",
+   "perguntas_chave": [
+    "Como validar um arquivo inteiro antes de gravar qualquer linha?",
+    "Sucesso parcial ou tudo ou nada: como decidir e como comunicar?",
+    "Como reexecutar uma importação que falhou no meio sem duplicar registros?",
+    "Como apresentar erros de modo que o usuário consiga corrigir o arquivo?",
+    "Como permitir desfazer uma importação?"
+   ],
+   "nao_cobre": [
+    "integração por arquivo com terceiros (integracao-e-legado)",
+    "ETL e pipelines de dados (engenharia-de-dados-e-analitica)",
+    "validação de forma e semântica como técnica (erros-e-validacao)",
+    "filas e execução durável (mensageria-e-processamento-assincrono)",
+    "contrato de operações longas (apis-e-contratos)",
+    "codificação de texto (tempo-dinheiro-e-identificadores)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann) — capítulo de processamento em lote"
+    ],
+    "artigos": [
+     "RFC 4180 — Common Format and MIME Type for CSV Files"
+    ],
+    "blogs": [
+     "Flatfile Blog",
+     "Shopify Engineering",
+     "Smashing Magazine (design de importadores de dados)"
+    ],
+    "sites": [
+     "W3C — CSV on the Web",
+     "OWASP — CSV Injection",
+     "Frictionless Data — Table Schema"
+    ]
+   },
+   "termos_busca": [
+    "bulk import design validation dry run",
+    "CSV import partial success error report",
+    "idempotent bulk upsert",
+    "import column mapping UX",
+    "importação em lote validação simulação",
+    "importação CSV erros por linha"
+   ]
+  },
+  {
+   "ordem": 15,
+   "slug": "exportacao-em-lote",
+   "titulo": "Exportação em lote feita pelo usuário",
+   "escopo": "Desenho de exportação de grandes volumes: geração assíncrona com aviso de conclusão, leitura em fluxo sem carregar tudo em memória, consistência do recorte (instantâneo versus dados em movimento), paginação estável na leitura, formatos e fidelidade de tipos, proteção contra injeção de fórmulas em planilhas, entrega por link com expiração, controle de acesso a colunas sensíveis, registro de quem exportou o quê, limites e impacto no banco transacional.",
+   "perguntas_chave": [
+    "Como exportar milhões de linhas sem derrubar o banco nem estourar memória?",
+    "Como garantir que a exportação represente um estado consistente?",
+    "Como entregar o arquivo resultante com segurança?",
+    "Que cuidados de formato evitam corrupção de dados e injeção em planilhas?",
+    "Como auditar e limitar exportações de dados sensíveis?"
+   ],
+   "nao_cobre": [
+    "portabilidade como direito do titular e devolução de dados no encerramento (ciclo-de-vida-dos-dados)",
+    "réplicas de leitura (banco-de-dados)",
+    "contrato de paginação (apis-e-contratos)",
+    "ETL e extração para warehouse (engenharia-de-dados-e-analitica)",
+    "mascaramento de dados (ciclo-de-vida-dos-dados)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann)"
+    ],
+    "artigos": [
+     "RFC 4180 — Common Format and MIME Type for CSV Files"
+    ],
+    "blogs": [
+     "Shopify Engineering",
+     "GitHub Engineering Blog"
+    ],
+    "sites": [
+     "OWASP — CSV Injection",
+     "W3C — CSV on the Web"
+    ]
+   },
+   "termos_busca": [
+    "large data export async streaming",
+    "export consistent snapshot",
+    "CSV formula injection prevention",
+    "export download link expiry",
+    "exportação em lote assíncrona",
+    "exportar grandes volumes em fluxo"
+   ]
+  },
+  {
+   "ordem": 16,
+   "slug": "relatorios",
+   "titulo": "Relatórios no produto",
+   "escopo": "Relatórios operacionais e gerenciais dentro do produto: onde executar as consultas (banco transacional, réplica, tabelas de resumo pré-agregadas, armazenamento analítico), frescor e carimbo de 'dados até', definição única de métricas para que números batam entre telas, fechamento de período e imutabilidade de relatórios emitidos, fusos e limites de período, geração assíncrona e agendada, entrega recorrente, formatos tabulares e paginados para impressão, construtor de relatórios pelo usuário e seus limites, e controle de acesso aos dados agregados.",
+   "perguntas_chave": [
+    "Quando relatórios podem rodar no banco transacional e quando precisam de estrutura própria?",
+    "Como manter tabelas de resumo corretas e atualizadas?",
+    "Como garantir que o mesmo número apareça igual em todos os relatórios?",
+    "Como tratar dados que mudam depois de um relatório ser emitido?",
+    "Como limitar um construtor de relatórios para não gerar consultas destrutivas?"
+   ],
+   "nao_cobre": [
+    "modelagem dimensional e armazenamento colunar (banco-de-dados)",
+    "warehouse, lakehouse e pipelines (engenharia-de-dados-e-analitica)",
+    "otimização de consultas e visões materializadas como mecanismo (banco-de-dados)",
+    "visualização de dados e design de gráficos",
+    "aritmética de calendário e fusos (tempo-dinheiro-e-identificadores)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "The Data Warehouse Toolkit (Ralph Kimball, Margy Ross)",
+     "Designing Data-Intensive Applications (Martin Kleppmann)",
+     "Information Dashboard Design (Stephen Few)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Blog de Benn Stancil (camada de métricas)",
+     "Airbnb Engineering (plataforma de métricas)",
+     "Use The Index, Luke (Markus Winand)"
+    ],
+    "sites": [
+     "Documentação de visões materializadas dos bancos relacionais"
+    ]
+   },
+   "termos_busca": [
+    "in-app reporting architecture",
+    "rollup summary tables pre-aggregation",
+    "metrics layer single definition",
+    "scheduled report generation",
+    "reporting on read replica",
+    "arquitetura de relatórios no produto",
+    "tabelas de resumo pré-agregadas",
+    "relatórios agendados"
+   ]
+  },
+  {
+   "ordem": 17,
+   "slug": "eventos-de-analytics-de-produto",
+   "titulo": "Eventos de analytics de produto",
+   "escopo": "Instrumentação do uso do produto: plano de rastreamento, taxonomia e convenção de nomes de eventos e propriedades, modelo de identidade (anônimo, identificado, fusão de identidades, grupos e contas), coleta no cliente versus no servidor, envio em lote e retentativa, deduplicação, carimbos de tempo do cliente e do servidor, sessões, validação contra o plano e governança de mudanças, respeito a consentimento e minimização de dados pessoais, filtragem de robôs e tráfego interno, e destino dos eventos para análise.",
+   "perguntas_chave": [
+    "Como definir e governar um plano de rastreamento que não degrade com o tempo?",
+    "Como unir a atividade anônima à do usuário identificado?",
+    "O que coletar no cliente e o que coletar no servidor?",
+    "Como detectar eventos quebrados, duplicados ou ausentes?",
+    "Como aplicar consentimento e minimização na coleta?"
+   ],
+   "nao_cobre": [
+    "schema de evento como contrato e evolução (apis-e-contratos)",
+    "transporte e entrega de eventos (mensageria-e-processamento-assincrono)",
+    "processamento de streams, warehouse e qualidade de dados (engenharia-de-dados-e-analitica)",
+    "testes A/B e métricas de produto (produto-ux-e-processo)",
+    "feature flags (entrega-continua)",
+    "telemetria operacional: logs, métricas e traces (observabilidade-e-operacao)",
+    "privacidade por design (seguranca-por-design)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Lean Analytics (Alistair Croll, Benjamin Yoskovitz)",
+     "Trustworthy Online Controlled Experiments (Kohavi, Tang, Xu) — capítulos de instrumentação"
+    ],
+    "artigos": [
+     "The Log: What every software engineer should know about real-time data's unifying abstraction (Jay Kreps)"
+    ],
+    "blogs": [
+     "Segment Blog / Analytics Academy",
+     "Snowplow Blog",
+     "Amplitude Blog (taxonomia de dados)",
+     "Mixpanel Blog"
+    ],
+    "sites": [
+     "Especificação de eventos do Segment (track, identify, group)",
+     "Documentação de design de rastreamento do Snowplow",
+     "OpenTelemetry (para contraste com telemetria operacional)"
+    ]
+   },
+   "termos_busca": [
+    "product analytics tracking plan",
+    "event taxonomy naming convention",
+    "identity resolution anonymous to known user",
+    "client-side vs server-side event tracking",
+    "analytics event data quality",
+    "plano de rastreamento de eventos",
+    "taxonomia de eventos de produto",
+    "resolução de identidade analytics"
+   ]
+  },
+  {
+   "ordem": 18,
+   "slug": "razao-contabil-de-partidas-dobradas",
+   "titulo": "Razão contábil de partidas dobradas",
+   "escopo": "Fundamentos de contabilidade aplicados a software: contas, débitos e créditos, tipos de conta e saldo normal, lançamento como conjunto de partidas que soma zero, plano de contas, razão imutável só de inserção, correção por estorno e nunca por edição, saldo derivado versus saldo materializado, saldos pendente e disponível, controle de concorrência e prevenção de saldo negativo, reexecução segura de lançamentos, contas por cliente e por moeda, data efetiva versus data de registro, verificação contínua de invariantes e uso do razão como fonte da verdade de dinheiro no produto.",
+   "perguntas_chave": [
+    "Por que partidas dobradas em vez de uma coluna de saldo?",
+    "Como modelar contas, lançamentos e partidas em um banco?",
+    "Como corrigir um erro em um razão imutável?",
+    "Como calcular saldo com eficiência e sem condição de corrida?",
+    "Quais invariantes devem ser verificados continuamente?"
+   ],
+   "nao_cobre": [
+    "representação de dinheiro, precisão decimal, arredondamento e câmbio (tempo-dinheiro-e-identificadores)",
+    "isolamento transacional e locks de banco (banco-de-dados)",
+    "event sourcing como estilo (arquitetura-e-estilos)",
+    "idempotência como conceito e chaves de idempotência (resiliencia-e-tolerancia-a-falhas, apis-e-contratos)",
+    "trilha de auditoria de segurança (seguranca-por-design)",
+    "contabilidade societária e fiscal completa"
+   ],
+   "cobre_obrigatorios": [
+    "cobrança, assinaturas e razão contábil de partidas dobradas"
+   ],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Analysis Patterns: Reusable Object Models (Martin Fowler) — capítulos de contabilidade",
+     "Accounting Made Simple (Mike Piper)",
+     "The Data Model Resource Book, volume 1 (Len Silverston)",
+     "Data Model Patterns: Conventions of Thought (David Hay)",
+     "System Design Interview – An Insider's Guide, volume 2 (Alex Xu) — sistema de pagamentos e carteira digital"
+    ],
+    "artigos": [
+     "Accounting Patterns (Martin Fowler — martinfowler.com/eaaDev)",
+     "Accounting for Computer Scientists (Martin Kleppmann)"
+    ],
+    "blogs": [
+     "Stripe Engineering — Ledger: sistema de rastreamento e validação de movimentação de dinheiro",
+     "Square Engineering — Books, an immutable double-entry accounting database service",
+     "Modern Treasury — série Accounting for Developers",
+     "Uber Engineering — LedgerStore"
+    ],
+    "sites": [
+     "Documentação de modelagem de dados do TigerBeetle",
+     "martinfowler.com"
+    ]
+   },
+   "termos_busca": [
+    "double-entry ledger software design",
+    "immutable ledger append-only accounting",
+    "accounting for developers debits credits",
+    "ledger balance concurrency",
+    "chart of accounts data model",
+    "razão contábil partidas dobradas software",
+    "lançamentos imutáveis estorno",
+    "modelagem de ledger"
+   ]
+  },
+  {
+   "ordem": 19,
+   "slug": "catalogo-precos-e-entitlements",
+   "titulo": "Catálogo de produtos, modelos de preço e entitlements",
+   "escopo": "Modelagem do que se vende e do que o cliente tem direito: produto, plano, preço e suas versões; modelos de precificação (fixo, por assento, por faixas, por volume, híbrido), moeda e periodicidade, complementos, cupons e descontos, períodos de teste, preços legados mantidos para clientes antigos, mudança de preço sem quebrar assinaturas vigentes; entitlements como camada separada entre cobrança e funcionalidade, verificação de direito em tempo de execução, limites por plano e degradação quando a fonte de cobrança está indisponível.",
+   "perguntas_chave": [
+    "Como modelar produtos, planos e preços para que mudem sem migrar todos os clientes?",
+    "Como manter clientes em preços antigos de forma sustentável?",
+    "Por que separar entitlements do plano contratado?",
+    "Como verificar entitlements com baixa latência e tolerando falha do sistema de cobrança?",
+    "Como modelar descontos, cupons e testes gratuitos sem casos especiais espalhados?"
+   ],
+   "nao_cobre": [
+    "quotas por tenant e seu enforcement (multi-tenancy)",
+    "autorização e papéis (identidade-e-acesso)",
+    "feature flags de entrega (entrega-continua)",
+    "estratégia de precificação como decisão de negócio",
+    "representação de dinheiro (tempo-dinheiro-e-identificadores)"
+   ],
+   "cobre_obrigatorios": [
+    "cobrança, assinaturas e razão contábil de partidas dobradas"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Monetizing Innovation (Madhavan Ramanujam, Georg Tacke)",
+     "The Data Model Resource Book, volume 1 (Len Silverston)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Lago Blog (por que sistemas de cobrança são difíceis)",
+     "Stripe Blog",
+     "Kill Bill Blog",
+     "The Pragmatic Engineer"
+    ],
+    "sites": [
+     "Documentação do Kill Bill (catálogo e planos)",
+     "Documentação de produtos e preços do Stripe Billing (como exemplo de modelo)"
+    ]
+   },
+   "termos_busca": [
+    "billing product catalog data model",
+    "pricing models tiered per-seat volume",
+    "entitlements service design",
+    "grandfathered pricing plan versioning",
+    "catálogo de planos e preços modelagem",
+    "entitlements direitos por plano",
+    "precificação por faixas e assentos"
+   ]
+  },
+  {
+   "ordem": 20,
+   "slug": "ciclo-de-vida-de-assinaturas",
+   "titulo": "Ciclo de vida de assinaturas",
+   "escopo": "Máquina de estados de uma assinatura recorrente: teste, ativa, em atraso, pausada, cancelada, expirada; âncora de cobrança e períodos, renovação, mudança de plano imediata ou no fim do período, cálculo proporcional de upgrade e downgrade, alteração de quantidade, mudanças agendadas, cancelamento imediato versus ao término, reativação, período de carência, alinhamento entre estado da assinatura e acesso ao produto, e sincronização quando o estado vive em provedor externo.",
+   "perguntas_chave": [
+    "Quais estados e transições uma assinatura precisa e quem dispara cada uma?",
+    "Como calcular o valor proporcional em troca de plano no meio do período?",
+    "Como tratar dias 29 a 31 e meses de tamanhos diferentes na âncora de cobrança?",
+    "Como manter o acesso ao produto coerente com o estado da assinatura?",
+    "Qual sistema é a fonte da verdade quando há um provedor de cobrança externo?"
+   ],
+   "nao_cobre": [
+    "aritmética de calendário e recorrência (tempo-dinheiro-e-identificadores)",
+    "consumo de webhooks do provedor (integracao-e-legado)",
+    "ciclo de vida do tenant e da conta (multi-tenancy, identidade-e-acesso)",
+    "máquinas de estado como técnica de código (design-de-codigo)",
+    "agendamento de tarefas (mensageria-e-processamento-assincrono)"
+   ],
+   "cobre_obrigatorios": [
+    "cobrança, assinaturas e razão contábil de partidas dobradas"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Subscribed (Tien Tzuo)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Lago Blog",
+     "Kill Bill Blog",
+     "Stripe Blog",
+     "Recurly Blog"
+    ],
+    "sites": [
+     "Documentação do Kill Bill (assinaturas, alinhamento de cobrança)",
+     "Documentação de assinaturas e proration do Stripe Billing (como exemplo de modelo)"
+    ]
+   },
+   "termos_busca": [
+    "subscription lifecycle state machine",
+    "proration upgrade downgrade calculation",
+    "billing cycle anchor",
+    "subscription cancel at period end grace period",
+    "ciclo de vida de assinatura estados",
+    "cálculo proporcional troca de plano",
+    "cobrança recorrente renovação"
+   ]
+  },
+  {
+   "ordem": 21,
+   "slug": "faturamento-e-documentos-de-cobranca",
+   "titulo": "Faturamento: faturas, notas de crédito e impostos",
+   "escopo": "Geração e ciclo de vida do documento de cobrança: itens de linha, rascunho e finalização, imutabilidade após emissão, numeração sequencial sem lacunas, correção por nota de crédito, saldo credor do cliente, cálculo e registro de impostos por jurisdição, dados cadastrais congelados no momento da emissão, execução do ciclo de faturamento em lote com reexecução segura, faturamento antecipado versus postecipado, moeda da fatura e emissão de documento fiscal.",
+   "perguntas_chave": [
+    "Por que uma fatura emitida não pode ser editada e como corrigi-la?",
+    "Como garantir numeração sequencial sem lacunas sob concorrência?",
+    "Como executar o ciclo de faturamento sem cobrar em dobro quando ele falha no meio?",
+    "Que dados precisam ser copiados para a fatura em vez de referenciados?",
+    "Como estruturar o cálculo de impostos para múltiplas jurisdições?"
+   ],
+   "nao_cobre": [
+    "arredondamento e distribuição de centavos (tempo-dinheiro-e-identificadores)",
+    "identificadores sequenciais em geral (tempo-dinheiro-e-identificadores)",
+    "geração de documentos paginados (tópico de relatórios)",
+    "regras fiscais específicas de cada país",
+    "retenção legal de documentos (ciclo-de-vida-dos-dados)"
+   ],
+   "cobre_obrigatorios": [
+    "cobrança, assinaturas e razão contábil de partidas dobradas"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Analysis Patterns (Martin Fowler)",
+     "The Data Model Resource Book, volume 1 (Len Silverston)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Lago Blog",
+     "Kill Bill Blog",
+     "Stripe Blog"
+    ],
+    "sites": [
+     "Documentação do Kill Bill (faturas e ajustes)",
+     "Diretiva de IVA da União Europeia — requisitos de numeração de faturas",
+     "Documentação de faturas e notas de crédito do Stripe (como exemplo de modelo)"
+    ]
+   },
+   "termos_busca": [
+    "invoice immutability credit note",
+    "gapless invoice numbering concurrency",
+    "invoicing run idempotent billing cycle",
+    "tax calculation architecture multi-jurisdiction",
+    "fatura imutável nota de crédito",
+    "numeração sequencial de faturas sem lacunas",
+    "ciclo de faturamento"
+   ]
+  },
+  {
+   "ordem": 22,
+   "slug": "coleta-de-pagamentos-e-inadimplencia",
+   "titulo": "Coleta de pagamentos, retentativas, reembolsos e disputas",
+   "escopo": "Do documento de cobrança ao dinheiro recebido: máquina de estados do pagamento (autorização, captura, liquidação, falha), abstração de provedores e meios de pagamento, guarda de credenciais de pagamento por token para reduzir escopo de conformidade, autenticação adicional do pagador, prevenção de cobrança dupla, resultados ambíguos e tempo esgotado, pagamentos assíncronos, política de retentativa de cobranças recusadas e comunicação de inadimplência, atualização de meio de pagamento, reembolso total e parcial, disputas e estornos, e reflexo de cada evento no razão.",
+   "perguntas_chave": [
+    "Quais estados um pagamento percorre e quais transições são irreversíveis?",
+    "Como evitar cobrar duas vezes quando a resposta do provedor é incerta?",
+    "Como desenhar a política de retentativa e a régua de inadimplência?",
+    "Como modelar reembolsos, disputas e estornos sem perder rastreabilidade?",
+    "Como reduzir o escopo de conformidade ao lidar com dados de cartão?"
+   ],
+   "nao_cobre": [
+    "chaves de idempotência como mecanismo HTTP (apis-e-contratos)",
+    "consumo de webhooks de terceiros e indisponibilidade de APIs externas (integracao-e-legado)",
+    "saga como padrão de consistência (sistemas-distribuidos-e-consistencia)",
+    "retentativa e backoff como técnica geral (resiliencia-e-tolerancia-a-falhas)",
+    "abuso e fraude (seguranca-por-design)",
+    "frameworks de conformidade (seguranca-por-design)"
+   ],
+   "cobre_obrigatorios": [
+    "cobrança, assinaturas e razão contábil de partidas dobradas"
+   ],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "System Design Interview – An Insider's Guide, volume 2 (Alex Xu) — capítulo de sistema de pagamentos",
+     "Payments Systems in the U.S. (Carol Coye Benson, Scott Loftesness)",
+     "The Anatomy of the Swipe (Ahmed Siddiqui)"
+    ],
+    "artigos": [
+     "Avoiding Double Payments in a Distributed Payments System (Airbnb Engineering)",
+     "Designing robust and predictable APIs with idempotency (Stripe Engineering)"
+    ],
+    "blogs": [
+     "Stripe Engineering",
+     "Airbnb Engineering",
+     "Uber Engineering (plataforma de pagamentos)",
+     "Shopify Engineering (resiliência em pagamentos)",
+     "Bits about Money (Patrick McKenzie)"
+    ],
+    "sites": [
+     "PCI Security Standards Council — PCI DSS",
+     "Documentação de pagamentos, retentativas e disputas dos principais provedores (como exemplos de modelo)"
+    ]
+   },
+   "termos_busca": [
+    "payment state machine authorize capture",
+    "avoid double charge payment timeout",
+    "dunning failed payment retry strategy",
+    "refund chargeback dispute handling",
+    "payment tokenization PCI scope",
+    "máquina de estados de pagamento",
+    "régua de cobrança inadimplência",
+    "reembolso e chargeback"
+   ]
+  },
+  {
+   "ordem": 23,
+   "slug": "cobranca-por-uso-e-medicao",
+   "titulo": "Cobrança por uso e medição",
+   "escopo": "Pipeline de medição para cobrança baseada em consumo: definição da unidade cobrável, captura de eventos de uso com identificador único, deduplicação, eventos tardios e fora de ordem, agregação por janela e por cliente, fechamento do período e correções posteriores, exatidão exigida para dinheiro versus aproximação aceitável, classificação do uso em valor pelas regras de preço, créditos pré-pagos e saldo, visibilidade do consumo ao cliente em tempo quase real, alertas de gasto e tetos, e auditoria de como cada valor foi calculado.",
+   "perguntas_chave": [
+    "Como garantir que cada evento de uso seja contado exatamente uma vez?",
+    "O que fazer com eventos que chegam depois do fechamento do período?",
+    "Como separar medição, agregação e precificação?",
+    "Como mostrar consumo e custo ao cliente antes da fatura?",
+    "Como provar a um cliente de onde veio um valor cobrado?"
+   ],
+   "nao_cobre": [
+    "quotas e limites por tenant (multi-tenancy)",
+    "medição de custo interno por tenant (multi-tenancy, custo-e-eficiencia)",
+    "processamento de streams e janelas como técnica (engenharia-de-dados-e-analitica)",
+    "deduplicação no consumidor de mensagens (mensageria-e-processamento-assincrono)",
+    "algoritmos de rate limiting (resiliencia-e-tolerancia-a-falhas)"
+   ],
+   "cobre_obrigatorios": [
+    "cobrança, assinaturas e razão contábil de partidas dobradas"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Streaming Systems (Tyler Akidau, Slava Chernyak, Reuven Lax)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Lago Blog",
+     "OpenMeter Blog",
+     "Stripe Engineering",
+     "Cloudflare Blog (medição e cobrança por uso)"
+    ],
+    "sites": [
+     "Documentação do Kill Bill (cobrança por uso)",
+     "Documentação de medição de uso do Stripe Billing (como exemplo de modelo)"
+    ]
+   },
+   "termos_busca": [
+    "usage-based billing metering pipeline",
+    "usage event deduplication late events",
+    "rating engine usage aggregation",
+    "prepaid credits billing design",
+    "cobrança por uso medição",
+    "eventos de consumo agregação faturamento",
+    "créditos pré-pagos"
+   ]
+  },
+  {
+   "ordem": 24,
+   "slug": "conciliacao-financeira-e-reconhecimento-de-receita",
+   "titulo": "Conciliação financeira e reconhecimento de receita",
+   "escopo": "Como provar que os registros internos batem com o mundo externo: conciliação em três pontas entre razão interno, provedor de pagamento e extrato bancário, casamento de transações e de repasses com taxas descontadas, tratamento de divergências e contas transitórias, detecção de dinheiro sem dono, fechamento contábil de período e bloqueio de lançamentos retroativos; receita diferida e reconhecimento ao longo do período de serviço, métricas de receita recorrente derivadas do razão e exportação para o sistema contábil.",
+   "perguntas_chave": [
+    "Quais fontes precisam ser conciliadas e com que frequência?",
+    "Como casar um repasse líquido do provedor com as transações que o compõem?",
+    "O que fazer com uma divergência que não se explica?",
+    "Como funciona receita diferida em assinatura anual paga antecipadamente?",
+    "Como impedir alterações em períodos já fechados?"
+   ],
+   "nao_cobre": [
+    "reconciliação com APIs de terceiros como técnica geral de integração (integracao-e-legado)",
+    "integração por arquivo com bancos e terceiros (integracao-e-legado)",
+    "qualidade de dados em pipelines (engenharia-de-dados-e-analitica)",
+    "normas contábeis em profundidade",
+    "câmbio (tempo-dinheiro-e-identificadores)"
+   ],
+   "cobre_obrigatorios": [
+    "cobrança, assinaturas e razão contábil de partidas dobradas"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Accounting Made Simple (Mike Piper)",
+     "Analysis Patterns (Martin Fowler)"
+    ],
+    "artigos": [
+     "IFRS 15 / ASC 606 — Revenue from Contracts with Customers (norma)"
+    ],
+    "blogs": [
+     "Modern Treasury Journal (conciliação e ledgers)",
+     "Stripe Engineering (Ledger e validação de movimentação de dinheiro)",
+     "Airbnb Engineering (conciliação e contabilidade de pagamentos)",
+     "Uber Engineering",
+     "Bits about Money (Patrick McKenzie)"
+    ],
+    "sites": [
+     "IFRS Foundation",
+     "FASB"
+    ]
+   },
+   "termos_busca": [
+    "payment reconciliation three-way ledger bank processor",
+    "payout reconciliation fees",
+    "suspense account unmatched transactions",
+    "deferred revenue recognition SaaS ASC 606",
+    "conciliação financeira pagamentos",
+    "reconhecimento de receita diferida",
+    "fechamento contábil de período"
+   ]
+  },
+  {
+   "ordem": 25,
+   "slug": "arquitetura-de-backoffice",
+   "titulo": "Arquitetura de ferramentas de backoffice e suporte",
+   "escopo": "Desenho do console interno de operação e atendimento: superfície separada da aplicação do cliente, ações de suporte como comandos de domínio de primeira classe em vez de acesso direto ao banco, visão unificada do cliente, busca e linha do tempo de eventos, papéis internos com menor privilégio e acesso sob demanda com prazo, justificativa obrigatória vinculada a chamado, mascaramento de dados sensíveis por padrão, registro de toda ação interna, acesso de emergência, proteção contra o operador como vetor de ataque, e a evolução de scripts avulsos para ferramenta governada.",
+   "perguntas_chave": [
+    "Por que tratar o backoffice como produto e não como painel improvisado?",
+    "Como oferecer poder de operação sem dar acesso direto ao banco de produção?",
+    "Como aplicar menor privilégio e acesso temporário a pessoas internas?",
+    "O que o suporte precisa ver para resolver um caso sem expor dados desnecessários?",
+    "Como o backoffice se defende de conta interna comprometida?"
+   ],
+   "nao_cobre": [
+    "modelos de autorização RBAC, ABAC e ReBAC (identidade-e-acesso)",
+    "trilha de auditoria de segurança e detecção (seguranca-por-design)",
+    "mascaramento e pseudonimização como técnica (ciclo-de-vida-dos-dados)",
+    "runbooks e resposta a incidentes (observabilidade-e-operacao)",
+    "configuração em runtime e feature flags (infraestrutura-e-runtime, entrega-continua)",
+    "operações administrativas de tenant (multi-tenancy)"
+   ],
+   "cobre_obrigatorios": [
+    "ferramentas de backoffice e suporte: impersonação auditada, correção manual de dados"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Building Secure and Reliable Systems (Adkins, Beyer, Blankinship, Lewandowski, Oprea, Stubblefield)",
+     "Site Reliability Engineering (Beyer, Jones, Petoff, Murphy)",
+     "Security Engineering (Ross Anderson)"
+    ],
+    "artigos": [
+     "NIST SP 800-53 — controles AC-5 (segregação de funções) e AC-6 (menor privilégio)",
+     "BeyondCorp: A New Approach to Enterprise Security (Ward, Beyer)"
+    ],
+    "blogs": [
+     "Stripe Engineering",
+     "Slack Engineering",
+     "The Pragmatic Engineer"
+    ],
+    "sites": [
+     "OWASP Application Security Verification Standard (ASVS)",
+     "Relatório pós-incidente do Twitter de julho de 2020 (comprometimento de ferramentas internas)"
+    ]
+   },
+   "termos_busca": [
+    "internal admin tools architecture",
+    "backoffice support console design",
+    "least privilege just-in-time access internal tools",
+    "customer support tooling security",
+    "arquitetura de backoffice",
+    "ferramentas internas de suporte",
+    "acesso privilegiado temporário"
+   ]
+  },
+  {
+   "ordem": 26,
+   "slug": "impersonacao-auditada",
+   "titulo": "Impersonação auditada",
+   "escopo": "Como permitir que um operador veja ou aja como um usuário sem conhecer suas credenciais: modelos de impersonação (somente leitura, ação delegada, sessão completa), sessão que preserva as duas identidades (ator e sujeito), escopo e duração limitados, justificativa e aprovação, consentimento ou aviso ao usuário, ações bloqueadas durante a impersonação (credenciais, pagamento, dados sensíveis), indicação visual persistente, registro de cada ação com ambas as identidades, término e revogação, alternativas menos invasivas e riscos de escalada de privilégio.",
+   "perguntas_chave": [
+    "Como representar ator e sujeito na sessão e nos registros?",
+    "Que ações nunca devem ser permitidas em uma sessão de impersonação?",
+    "Quando exigir consentimento do usuário ou aprovação de um segundo operador?",
+    "Como impedir que a impersonação vire caminho de escalada de privilégio?",
+    "Que alternativas resolvem o caso de suporte sem impersonar?"
+   ],
+   "nao_cobre": [
+    "sessões e tokens como mecanismo (identidade-e-acesso)",
+    "delegação e troca de token entre serviços (identidade-e-acesso)",
+    "trilha de auditoria de segurança: armazenamento e integridade (seguranca-por-design)",
+    "base legal de acesso a dados pessoais (seguranca-por-design, ciclo-de-vida-dos-dados)"
+   ],
+   "cobre_obrigatorios": [
+    "ferramentas de backoffice e suporte: impersonação auditada, correção manual de dados"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Building Secure and Reliable Systems (Adkins et al.)",
+     "Security Engineering (Ross Anderson)"
+    ],
+    "artigos": [
+     "RFC 8693 — OAuth 2.0 Token Exchange (semântica de impersonação e delegação, claim de ator)",
+     "RFC 7519 — JSON Web Token"
+    ],
+    "blogs": [
+     "Auth0 Blog",
+     "Slack Engineering"
+    ],
+    "sites": [
+     "OWASP Application Security Verification Standard (ASVS)",
+     "OWASP Session Management Cheat Sheet",
+     "OWASP Logging Cheat Sheet"
+    ]
+   },
+   "termos_busca": [
+    "user impersonation admin audited",
+    "login as user support feature security",
+    "impersonation vs delegation actor claim",
+    "impersonation session audit log",
+    "impersonação de usuário auditada",
+    "entrar como usuário suporte",
+    "delegação ator e sujeito"
+   ]
+  },
+  {
+   "ordem": 27,
+   "slug": "correcao-manual-de-dados",
+   "titulo": "Correção manual de dados em produção",
+   "escopo": "Como alterar dados de produção fora do fluxo normal com segurança: hierarquia de preferência (ação de produto, comando administrativo, script revisado, alteração direta), correção pela camada de domínio para preservar invariantes e efeitos colaterais, simulação prévia com contagem de registros afetados, revisão por segunda pessoa, execução em blocos com limite de impacto, registro de antes e depois, reversibilidade e lançamentos compensatórios para dados financeiros, scripts versionados e reexecutáveis, vínculo com chamado, propagação da correção a sistemas derivados e transformação de correções recorrentes em funcionalidade.",
+   "perguntas_chave": [
+    "Por que alterar direto no banco é o último recurso e o que usar antes?",
+    "Como garantir que uma correção em massa atinja apenas o que deveria?",
+    "Como tornar uma correção manual reversível e auditável?",
+    "Como corrigir dados financeiros sem editar o histórico?",
+    "Como evitar que índices, caches e relatórios fiquem divergentes após a correção?"
+   ],
+   "nao_cobre": [
+    "migrations de schema e backfill (banco-de-dados)",
+    "histórico de linhas como mecanismo de modelagem (banco-de-dados)",
+    "auditoria de dados como política e retenção (ciclo-de-vida-dos-dados)",
+    "restore de backup (ciclo-de-vida-dos-dados)",
+    "resposta a incidentes (observabilidade-e-operacao)",
+    "revisão de código como prática (sociotecnico)"
+   ],
+   "cobre_obrigatorios": [
+    "ferramentas de backoffice e suporte: impersonação auditada, correção manual de dados"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Building Secure and Reliable Systems (Adkins et al.) — autorização por múltiplas partes",
+     "Site Reliability Engineering (Beyer et al.) — capítulo de integridade de dados",
+     "Database Reliability Engineering (Laine Campbell, Charity Majors)",
+     "Refactoring Databases (Scott Ambler, Pramod Sadalage)"
+    ],
+    "artigos": [
+     "NIST SP 800-53 — AC-5 Separation of Duties"
+    ],
+    "blogs": [
+     "GitLab — post-mortem da perda de dados de 2017",
+     "Stripe Engineering",
+     "GitHub Engineering Blog"
+    ],
+    "sites": [
+     "Google SRE Book online (sre.google)"
+    ]
+   },
+   "termos_busca": [
+    "production data fix process",
+    "manual data correction audit dry run",
+    "four eyes principle data changes",
+    "safe bulk update production script",
+    "compensating entry data correction",
+    "correção manual de dados em produção",
+    "script de correção de dados revisão",
+    "princípio dos quatro olhos"
+   ]
+  },
+  {
+   "ordem": 28,
+   "slug": "antipadroes-e-criterios-de-escolha",
+   "titulo": "Antipadrões e critérios de escolha em componentes de produto",
+   "escopo": "Síntese de erros recorrentes e de critérios de decisão em todos os componentes do assunto: busca por correspondência parcial no banco que não escala, índice tratado como fonte da verdade, arquivo trafegando pela aplicação, notificação disparada dentro da transação de negócio, importação sem reexecução segura, relatório pesado no banco transacional, eventos de analytics sem plano, saldo como coluna mutável, estado de assinatura duplicado e divergente, acesso direto ao banco como ferramenta de suporte; para cada um, sintomas, causa e caminho de saída, e uma matriz de maturidade para evoluir cada componente por estágios.",
+   "perguntas_chave": [
+    "Quais atalhos iniciais custam mais caro depois em cada componente?",
+    "Que sintomas em produção revelam cada antipadrão?",
+    "Qual a versão mínima aceitável de cada componente para um produto novo?",
+    "Em que ordem amadurecer os componentes conforme o produto cresce?",
+    "Como migrar de uma solução improvisada para uma robusta sem parar o produto?"
+   ],
+   "nao_cobre": [
+    "antipadrões de outros assuntos (cada assunto tem o seu)",
+    "strangler fig e migração de legado como técnica (integracao-e-legado)",
+    "detalhamento das técnicas (tópicos anteriores)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann)",
+     "Release It! (Michael Nygard)",
+     "SQL Antipatterns (Bill Karwin)"
+    ],
+    "artigos": [
+     "Choose Boring Technology (Dan McKinley)"
+    ],
+    "blogs": [
+     "Lago Blog (por que sistemas de cobrança são um pesadelo para engenheiros)",
+     "The Pragmatic Engineer",
+     "martinfowler.com"
+    ],
+    "sites": [
+     "ThoughtWorks Technology Radar"
+    ]
+   },
+   "termos_busca": [
+    "billing system pitfalls engineering",
+    "search implementation antipatterns",
+    "notification system mistakes",
+    "build vs buy billing search notifications",
+    "antipadrões em sistemas de cobrança",
+    "erros comuns em busca notificações e relatórios",
+    "critérios de escolha componentes de produto"
+   ]
+  }
+ ]
+}
