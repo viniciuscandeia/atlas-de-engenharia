@@ -1,0 +1,494 @@
+---
+assunto: mensageria-e-processamento-assincrono
+tipo: registro bruto de fontes
+---
+
+# Fontes abertas: mensageria-e-processamento-assincrono
+
+Registro das URLs abertas na pesquisa dos 18 tópicos, sem duplicatas, agrupadas por tipo. "Tópicos" lista os números dos tópicos que usaram a fonte. Cada URL aparece uma vez, no tipo atribuído pela primeira pesquisa que a abriu. Livros foram em geral abertos só por páginas oficiais dos padrões, excertos, resumos de terceiros ou páginas da editora; as páginas da O'Reilly responderam 403 e os textos dos capítulos de DDIA, Kafka: The Definitive Guide, Release It!, Practical Process Automation e Microservices Patterns não foram lidos (citados por conhecimento consolidado). Exceções lidas de fato: Designing Distributed Systems (PDF oficial) e o livro SRE (versão online). Nenhuma fonte do tipo artigo/paper foi lida integralmente além do paper do Kafka (2011, via pdftotext). Ressalvas: as duas URLs de "The Log" (Kreps) deram 404; o artigo ACM Queue "Reliable Cron across the Planet" e as páginas de Helland deram 403; páginas lidas por WebFetch passam por resumo de modelo.
+
+## Livros
+
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/Messaging.html
+  - Tópicos: 01
+  - Embasa: Vocabulário, benefícios da mensageria frente a RPC (Enterprise Integration Patterns, companion dos autores)
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/Introduction.html
+  - Tópicos: 01, 18
+  - Embasa: Quatro estilos de integração, benefícios e custos da mensageria assíncrona; ordem, resposta imediata, modelo de programação
+- https://microservices.io/patterns/communication-style/messaging.html
+  - Tópicos: 01
+  - Embasa: Padrão Messaging, estilos, benefícios e desvantagens (Microservices Patterns, cap. 3, página do autor)
+- https://microservices.io/patterns/communication-style/rpi.html
+  - Tópicos: 01
+  - Embasa: Acoplamento e disponibilidade do RPI síncrono
+- https://stevesuave.github.io/ddia-wiki-quartz/message-brokers
+  - Tópicos: 01
+  - Embasa: Resumo do cap. 11 de DDIA: mensagem direta × broker, buffer, ack, reentrega, fan-out
+- https://stevesuave.github.io/ddia-wiki-quartz/log-based-message-brokers
+  - Tópicos: 03
+  - Embasa: Resumo do cap. 11 de DDIA: leitura não destrutiva, ordem por partição, limite por partições, bloqueio de cabeça de fila
+- https://dataintensive.net/
+  - Tópicos: 03, 07
+  - Embasa: Página oficial de Designing Data-Intensive Applications (sem texto dos capítulos 6 e 11)
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/PointToPointChannel.html
+  - Tópicos: 02
+  - Embasa: Canal ponto a ponto
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/PublishSubscribeChannel.html
+  - Tópicos: 02
+  - Embasa: Canal de publicação/assinatura
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/DurableSubscription.html
+  - Tópicos: 02
+  - Embasa: Assinante durável
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/DatatypeChannel.html
+  - Tópicos: 02, 13
+  - Embasa: Canal por tipo de dado; um canal por tipo
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageRouter.html
+  - Tópicos: 02
+  - Embasa: Roteador de mensagens
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/ContentBasedRouter.html
+  - Tópicos: 02
+  - Embasa: Roteador por conteúdo e manutenção
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/Filter.html
+  - Tópicos: 02
+  - Embasa: Filtro de mensagens
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/RecipientList.html
+  - Tópicos: 02
+  - Embasa: Lista de destinatários
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/CompetingConsumers.html
+  - Tópicos: 02, 13
+  - Embasa: Consumidores concorrentes em canal ponto a ponto, limite de balanceamento e ordem
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/PollingConsumer.html
+  - Tópicos: 02
+  - Embasa: Consumidor por polling (pull)
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/EventDrivenConsumer.html
+  - Tópicos: 02
+  - Embasa: Consumidor orientado a evento (push)
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/GuaranteedMessaging.html
+  - Tópicos: 04
+  - Embasa: Guaranteed Delivery: persistência até a confirmação do receptor
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/IdempotentReceiver.html
+  - Tópicos: 04, 06
+  - Embasa: Idempotent Receiver como resposta a duplicatas; deduplicação explícita e semântica idempotente (página abre truncada)
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/Resequencer.html
+  - Tópicos: 07
+  - Embasa: Resequencer: reordenação com buffer com estado; posição minoritária do reordenador no consumidor
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/InvalidMessageChannel.html
+  - Tópicos: 08, 09
+  - Embasa: Invalid Message Channel (excerto oficial); canal de mensagens inválidas movido pelo consumidor
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/DeadLetterChannel.html
+  - Tópicos: 08, 09
+  - Embasa: Dead Letter Channel, limite de recebimentos, registro da origem (excerto oficial)
+- https://www.informit.com/articles/article.aspx?p=1398615
+  - Tópicos: 09
+  - Embasa: Trecho da editora de Enterprise Integration Patterns: causas de envio, expiração e quem monitora a fila morta
+- https://www.manning.com/books/reactive-design-patterns
+  - Tópicos: 10
+  - Embasa: Página da editora de Reactive Design Patterns, só descrição e dados; sem o texto do capítulo 16
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageConstructionIntro.html
+  - Tópicos: 11
+  - Embasa: Catálogo Message Construction do EIP (trechos oficiais)
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/CorrelationIdentifier.html
+  - Tópicos: 11
+  - Embasa: Identificador de correlação em requisição e resposta
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/ReturnAddress.html
+  - Tópicos: 11
+  - Embasa: Endereço de retorno
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/RequestReply.html
+  - Tópicos: 11
+  - Embasa: Dois canais, bloqueio × callback
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageExpiration.html
+  - Tópicos: 11
+  - Embasa: Expiração e canal de mensagens mortas
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/StoreInLibrary.html
+  - Tópicos: 11
+  - Embasa: Claim check
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/EnvelopeWrapper.html
+  - Tópicos: 11
+  - Embasa: Cabeçalho × corpo
+- https://azure.microsoft.com/mediahandler/files/resourcefiles/designing-distributed-systems/Designing_Distributed_Systems.pdf
+  - Tópicos: 12
+  - Embasa: Burns, Designing Distributed Systems, cap. 10 Work Queue Systems (PDF oficial, lido via pdftotext)
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageDispatcher.html
+  - Tópicos: 13
+  - Embasa: Message Dispatcher: despachante e executores especializados (excerto oficial)
+- https://sre.google/sre-book/distributed-periodic-scheduling/
+  - Tópicos: 14
+  - Embasa: Falhar fechado, identidade do disparo, líder único, conclusão de disparos abertos, extensão de recorrência que espalha lançamentos
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/ProcessManager.html
+  - Tópicos: 15
+  - Embasa: Process Manager (EIP): hub com estado, contraste com Routing Slip, custos
+- https://sre.google/sre-book/monitoring-distributed-systems/
+  - Tópicos: 16
+  - Embasa: Quatro sinais dourados, alertar por sintomas, percentis, saturação
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/TestMessage.html
+  - Tópicos: 17
+  - Embasa: Test Message: mensagens de teste marcadas por cabeçalho e verificador de saída
+- https://www.manning.com/books/microservices-patterns
+  - Tópicos: 17
+  - Embasa: Existência do capítulo de testes de Microservices Patterns (conteúdo não aberto)
+- https://microservices.io/book
+  - Tópicos: 17
+  - Embasa: Existência dos capítulos 9 e 10 (conteúdo não aberto)
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/
+  - Tópicos: 18
+  - Embasa: Vocabulário de Guaranteed Delivery, Dead Letter Channel, Claim Check, Idempotent Receiver, Process Manager
+- https://jbcodeforce.github.io/coding/release_it
+  - Tópicos: 18
+  - Embasa: Release It! (resumo de terceiros): threads bloqueadas, pontos de integração, falhas em cascata, timeouts, disjuntor e anteparo
+
+## Artigos
+
+- https://www.microsoft.com/en-us/research/wp-content/uploads/2017/09/Kafka.pdf
+  - Tópicos: 03
+  - Embasa: Paper de 2011: limites das filas clássicas, modelo pull, intermediário sem estado, retenção por tempo, rebobinagem
+- https://jepsen.io/analyses/nats-2.12.1
+  - Tópicos: 05
+  - Embasa: Fsync periódico com ack imediato, perda em queda de energia, replicação insuficiente
+- https://jepsen.io/consistency/phenomena/lost-write
+  - Tópicos: 05
+  - Embasa: Definição de escrita perdida e eleição insegura
+- https://vldb.org/cidrdb/2019/the-is-have-it-identity-immutability-idempotence-and-interchangeability-form-the-backbone-of-distributed-computing.html
+  - Tópicos: 06
+  - Embasa: Só título e resumo lidos; relação entre identidade e idempotência
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/claim-check
+  - Tópicos: 11, 18
+  - Embasa: Claim check: consistência, ciclo de vida, segurança, alternativas; mensagens grandes, dono do ciclo de vida da carga
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/asynchronous-request-reply
+  - Tópicos: 11
+  - Embasa: Requisição e resposta assíncrona na borda
+- https://developer.confluent.io/patterns/event-processing/claim-check/
+  - Tópicos: 11
+  - Embasa: Expiração do conteúdo externo e compactação
+- https://www.microsoft.com/en-us/research/publication/durable-functions-semantics-for-stateful-serverless/
+  - Tópicos: 15
+  - Embasa: Record-replay e semântica formal (só o resumo)
+
+## Blogs
+
+- https://martinfowler.com/articles/microservices.html
+  - Tópicos: 01
+  - Embasa: Disponibilidade multiplicada, acoplamento temporal, barramento simples
+- https://builder.aws.com/content/3EuRcgkTP1MI0c7zM8W6HL3WIqA/avoiding-insurmountable-queue-backlogs
+  - Tópicos: 01, 10, 13, 16, 18
+  - Embasa: Backlog, idade da mensagem, comportamento bimodal, drenagem, isolamento de cargas, backpressure, validade, embaralhamento, redrive (Amazon Builders' Library)
+- https://www.confluent.io/blog/okay-store-data-apache-kafka/
+  - Tópicos: 03
+  - Embasa: Retenção infinita, compactação, consumidor novo reconstruindo estado, limites do log
+- https://bravenewgeek.com/dissecting-message-queues/
+  - Tópicos: 03
+  - Embasa: Contraste fila que remove × log que retém e permite replay
+- https://softwaremill.com/kafka-queues-now-and-in-the-future/
+  - Tópicos: 03
+  - Embasa: Limites do log para semântica de fila e consumo cooperativo com estado por mensagem
+- https://bravenewgeek.com/you-cannot-have-exactly-once-delivery/
+  - Tópicos: 04
+  - Embasa: Confirmar antes/depois, pelo menos uma vez mais idempotência, posição cética
+- https://www.confluent.io/blog/exactly-once-semantics-are-possible-heres-how-apache-kafka-does-it/
+  - Tópicos: 04
+  - Embasa: Produtor idempotente, transações, escopo e limites da garantia
+- https://aphyr.com/posts/293-jepsen-kafka
+  - Tópicos: 05, 17
+  - Embasa: ISR encolhendo para uma réplica, perda de ~53% das escritas confirmadas; metodologia de injeção de partição
+- https://aphyr.com/posts/315-jepsen-rabbitmq
+  - Tópicos: 05
+  - Embasa: Perda de confirmadas sob partição, duplicatas, consumidor idempotente
+- https://timbussmann.github.io/2024/03/03/pubsub-consumers.html
+  - Tópicos: 02
+  - Embasa: Combinação de pub/sub com consumidores concorrentes, fila por aplicação lógica, grupos de assinantes
+- https://microservices.io/post/microservices/patterns/2020/10/16/idempotent-consumer.html
+  - Tópicos: 06
+  - Embasa: Causas de duplicata, tabela de processadas na transação, ids na entidade, ausência de tratamento de limpeza
+- https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/
+  - Tópicos: 06
+  - Embasa: Identificador do chamador, registro atômico do token com o efeito, resposta equivalente na repetição, expiração do registro
+- https://blog.allegro.tech/2025/12/transactions-arent-enough.html
+  - Tópicos: 06
+  - Embasa: Identificador de operação ponta a ponta, restrição de unicidade, duplicidade em efeitos externos
+- https://bizarro.dev.to/codingblocks/designing-data-intensive-applications-partitioning
+  - Tópicos: 07
+  - Embasa: Resumo do cap. 6 do livro: partição por hash, funções de hash instáveis, chave quente, sufixo aleatório
+- https://www.confluent.io/blog/kafka-consumer-multi-threaded-messaging/
+  - Tópicos: 07
+  - Embasa: Um trabalho por partição com pausa, confirmação manual, revogação durante processamento, risco de duplicata
+- https://www.confluent.io/blog/cooperative-rebalancing-in-kafka-streams-consumer-ksqldb/
+  - Tópicos: 07
+  - Embasa: Redistribuição com revogação total × incremental e pausa de processamento
+- https://aiven.io/blog/kafka-real-ordering
+  - Tópicos: 07
+  - Embasa: Retentativa, envios em voo, produtor idempotente com sequência, lotes
+- https://dev.to/gabrielanhaia/event-ordering-and-partition-keys-the-guarantee-you-think-you-have-13o2
+  - Tópicos: 07
+  - Embasa: Aumento de partições remapeia chaves, pool de threads reordena, chave errada espalha a entidade
+- https://brooker.co.za/blog/2023/02/07/hot-keys/
+  - Tópicos: 07
+  - Embasa: Chaves quentes e cauda longa limitam o ganho de adicionar partições
+- https://www.uber.com/blog/reliable-reprocessing/
+  - Tópicos: 08, 09
+  - Embasa: Bloqueio na cabeça da fila, escada de retentativa, isolamento por consumidor, transitório × permanente; fila morta final, listar, expurgar e reinjetar
+- https://www.confluent.io/blog/error-handling-patterns-in-kafka/
+  - Tópicos: 08
+  - Embasa: Padrões de tratamento de erro, redirecionamento ordenado e efeito na ordem
+- https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter
+  - Tópicos: 08, 14
+  - Embasa: Amplificação entre camadas, retentativa em um ponto, orçamento, idempotência; jitter em tarefas periódicas, deslocamento determinístico
+- https://ferd.ca/queues-don-t-fix-overload.html
+  - Tópicos: 10, 18
+  - Embasa: Filas só adiam a falha; escolha entre back-pressure e descarte; pressão deve chegar à borda
+- https://mechanical-sympathy.blogspot.com/2012/05/apply-back-pressure-when-overloaded.html
+  - Tópicos: 10
+  - Embasa: Fila ilimitada eleva latência; limite da fila pela meta de latência; rejeitar o excesso e sinalizar a montante
+- https://martinfowler.com/articles/201701-event-driven.html
+  - Tópicos: 11, 18
+  - Embasa: Notificação magra × transferência de estado; evento usado como comando oculto, fluxo implícito em cadeias de eventos
+- https://www.rapid7.com/blog/post/2016/12/23/the-value-of-correlation-ids/
+  - Tópicos: 11
+  - Embasa: Correlação na borda e em logs
+- https://brandur.org/job-drain
+  - Tópicos: 12
+  - Embasa: Fase de preparo transacional, enfileirar após commit, modos de falha
+- https://brandur.org/postgres-queues
+  - Tópicos: 12
+  - Embasa: Degradação de fila no banco por transações longas e quando deixa de bastar
+- https://www.crunchydata.com/blog/message-queuing-using-native-postgresql
+  - Tópicos: 12
+  - Embasa: Reivindicação com salto de linhas bloqueadas e inchaço de tabela
+- https://builder.aws.com/content/3F06NpJ8YeoIGP8VHTw4n81pFn8/workload-isolation-using-shuffle-sharding
+  - Tópicos: 13
+  - Embasa: Mecânica e matemática do embaralhamento C(n,k)
+- https://builder.aws.com/content/3Eupj3d2bo4fEvlzYbICMZNhQ3B/fairness-in-multi-tenant-systems
+  - Tópicos: 13
+  - Embasa: Cotas, limites de concorrência e taxa, rajada, descarte de carga
+- https://engineering.fb.com/2021/02/22/production-engineering/foqs-scaling-a-distributed-priority-queue/
+  - Tópicos: 13
+  - Embasa: Fila de prioridade distribuída, namespaces com capacidade garantida, nack com atraso
+- https://www.inngest.com/blog/fixing-multi-tenant-queueing-concurrency-problems
+  - Tópicos: 13
+  - Embasa: Ruído de vizinho, falha do FIFO, fila por inquilino × prioridade, concorrência por chave (fonte de fornecedor)
+- https://blog.acolyer.org/2015/11/23/hashed-and-hierarchical-timing-wheels/
+  - Tópicos: 14
+  - Embasa: Esquemas de temporizadores e custos, roda com hash e hierárquica
+- https://temporal.io/blog/building-reliable-distributed-systems-in-node
+  - Tópicos: 15
+  - Embasa: Motivação e o que a execução durável substitui
+- https://camunda.com/blog/2020/02/the-microservices-workflow-automation-cheat-sheet-the-role-of-the-workflow-engine/
+  - Tópicos: 15
+  - Embasa: Papel do motor: fluxo, timeouts, retentativa com estado
+- https://www.confluent.io/blog/kafka-lag-monitoring-and-metrics-at-appsflyer/
+  - Tópicos: 16
+  - Embasa: Lag em offsets × tempo, estimativa, relação com retenção
+- https://dev.to/berndruecker/the-microservice-workflow-automation-cheat-sheet-5f
+  - Tópicos: 18
+  - Embasa: Riscos da coreografia de eventos, hospital de mensagens, quando usar motor de workflow
+
+## Sites
+
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling
+  - Tópicos: 01, 10
+  - Embasa: Nivelamento de carga, quando usar e não usar, durabilidade, ao-menos-uma-vez; escala automática sem limite transfere a sobrecarga
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/async-request-reply
+  - Tópicos: 01
+  - Embasa: Contrato de aceite com estado consultável, retenção, cancelamento, chave de idempotência
+- https://microservices.io/patterns/data/transactional-outbox.html
+  - Tópicos: 01, 18
+  - Embasa: Falta de atomicidade entre gravação e publicação; caixa de saída transacional, retransmissor que pode duplicar
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers
+  - Tópicos: 02
+  - Embasa: Competição × publicação, ordem, idempotência, mensagens venenosas
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber
+  - Tópicos: 02
+  - Embasa: Isolamento por assinante, granularidade de tópicos, curingas, filtragem, expiração
+- https://www.rabbitmq.com/tutorials/amqp-concepts
+  - Tópicos: 02
+  - Embasa: Exchanges, bindings, chave de roteamento, push × pull, pré-busca
+- https://kafka.apache.org/44/design/design/
+  - Tópicos: 03, 04
+  - Embasa: Posição do consumidor, retenção, compactação, lápides, cleaner; semânticas de entrega, transações, cooperação do destino externo
+- https://www.rabbitmq.com/docs/streams
+  - Tópicos: 03
+  - Embasa: Streams × queues, retenção, offsets, casos de uso
+- https://www.rabbitmq.com/docs/queues
+  - Tópicos: 03, 16
+  - Embasa: Estados de mensagem, ack, prefetch, consumidor lento, filas longas, limites de tamanho e TTL
+- https://www.rabbitmq.com/docs/confirms
+  - Tópicos: 04, 05, 10
+  - Embasa: Ack automático × manual, nack/requeue, pré-busca, reentrega ao fechar canal, confirmação em lote e assíncrona, faixa usual de pré-busca
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+  - Tópicos: 04, 12
+  - Embasa: Prazo de invisibilidade, extensão, teto, duplicatas dentro do prazo; arrendamento e sinal de vida
+- https://www.confluent.io/resources/kafka-the-definitive-guide-v2/
+  - Tópicos: 04
+  - Embasa: Apenas página da editora sobre Kafka: The Definitive Guide (sem texto técnico)
+- https://www.rabbitmq.com/docs/reliability
+  - Tópicos: 05
+  - Embasa: Falha de conexão, retransmissão e duplicatas, durabilidade, mandatory, heartbeats
+- https://www.rabbitmq.com/docs/quorum-queues
+  - Tópicos: 05, 08
+  - Embasa: Confirmação após replicação em maioria, tolerância por tamanho do grupo; contagem e limite de entregas, dead-letter ao exceder
+- https://kafka.apache.org/41/design/design/
+  - Tópicos: 05
+  - Embasa: Lote, produtor idempotente, acks, ISR, eleição suja, cache de SO sem fsync por mensagem
+- https://docs.confluent.io/kafka/design/replication.html
+  - Tópicos: 05
+  - Embasa: Mensagem confirmada no ISR, f+1 réplicas, eleição suja e perda
+- https://docs.confluent.io/cloud/current/client-apps/optimizing/durability.html
+  - Tópicos: 05
+  - Embasa: Combinação acks=all, fator 3, piso 2, idempotência, retentativa manual escapa da dedupe
+- https://docs.confluent.io/kafka/design/delivery-semantics.html
+  - Tópicos: 05
+  - Embasa: Produtor idempotente por identidade e sequência, pelo menos uma vez
+- https://microservices.io/patterns/communication-style/idempotent-consumer.html
+  - Tópicos: 06
+  - Embasa: Registro de ids processados com chave composta (assinante, mensagem) e inserção que falha na duplicata
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-exactly-once-processing.html
+  - Tópicos: 06
+  - Embasa: Deduplicação do intermediário limitada a publicações repetidas dentro de uma janela curta
+- https://kafka.apache.org/42/design/design/
+  - Tópicos: 07
+  - Embasa: Partições ordenadas, um consumidor por partição no grupo, partição por hash da chave, posição por deslocamento, pertencimento estático
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-understanding-logic.html
+  - Tópicos: 07
+  - Embasa: Ordem por grupo de mensagens, bloqueio do grupo com mensagem em voo, paralelismo entre grupos
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/sequential-convoy
+  - Tópicos: 07
+  - Embasa: Sequencial por categoria e paralelo entre categorias, mensagem venenosa bloqueando a sessão, lock de sessão
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+  - Tópicos: 09
+  - Embasa: Limite de recebimentos, retenção contada desde o enfileiramento original, aviso contra fila morta em fila de ordem estrita
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-configure-dead-letter-queue-redrive.html
+  - Tópicos: 09
+  - Embasa: Reinjeção com controle de velocidade, cancelamento, ausência de filtro e modificação, intercalação com tráfego novo
+- https://www.rabbitmq.com/docs/dlx
+  - Tópicos: 09
+  - Embasa: Motivos de envio, histórico de mortes, ciclos, descarte quando o destino não existe
+- https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-dead-letter-queues
+  - Tópicos: 09
+  - Embasa: Motivo e descrição como metadados, limite de entregas, ausência de limpeza automática, reenvio após correção
+- https://camel.apache.org/components/next/eips/dead-letter-channel.md
+  - Tópicos: 09
+  - Embasa: Mensagem original versus modificada, metadados de falha, risco de perda quando o destino da fila morta falha
+- https://github.com/reactive-streams/reactive-streams-jvm/blob/v1.0.4/README.md
+  - Tópicos: 10
+  - Embasa: Demanda aditiva, produtor não envia além do solicitado, buffers limitados pelo consumidor
+- https://www.rabbitmq.com/docs/consumer-prefetch
+  - Tópicos: 10
+  - Embasa: Limite de não confirmadas por consumidor; escopo por consumidor × por canal
+- https://alivedise.github.io/backend-engineering-essentials/messaging/backpressure-and-flow-control
+  - Tópicos: 10
+  - Embasa: Estratégias de descarte, política por fronteira, sinais de acúmulo
+- https://docs.axoniq.io/axon-framework-reference/5.0/messaging-concepts/message-correlation/
+  - Tópicos: 11
+  - Embasa: Propagação de correlação e causalidade
+- https://www.w3.org/TR/trace-context/
+  - Tópicos: 11
+  - Embasa: Contexto de rastreio e privacidade
+- https://github.com/cloudevents/spec/blob/main/cloudevents/spec.md
+  - Tópicos: 11
+  - Embasa: Atributos de contexto, unicidade origem+id, tamanho
+- https://www.postgresql.org/docs/current/sql-select.html
+  - Tópicos: 12
+  - Embasa: Semântica e ressalvas do bloqueio com salto de linhas para tabelas tipo fila
+- https://github.com/sidekiq/sidekiq/wiki/Best-Practices
+  - Tópicos: 12
+  - Embasa: Argumentos pequenos e simples, idempotência
+- https://github.com/sidekiq/sidekiq/wiki/Error-Handling
+  - Tópicos: 12
+  - Embasa: Retentativas com backoff, jobs mortos, erros esperados na lógica de domínio
+- https://github.com/sidekiq/sidekiq/wiki/Iteration
+  - Tópicos: 12
+  - Embasa: Jobs retomáveis com cursor e interrupção
+- https://docs.celeryq.dev/en/stable/userguide/tasks.html
+  - Tópicos: 12
+  - Embasa: Confirmação tardia, limites de tempo, IDs no lugar de objetos, não enfileirar em transação aberta
+- https://12factor.net/disposability
+  - Tópicos: 12
+  - Embasa: Desligamento gracioso e robustez a morte súbita
+- https://learn.microsoft.com/en-us/azure/architecture/best-practices/background-jobs
+  - Tópicos: 12
+  - Embasa: Orientação geral de jobs, resultado, checkpoint, desligamento, observabilidade, escala
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/priority-queue
+  - Tópicos: 13
+  - Embasa: Fila única × múltiplas, pools, inanição, envelhecimento, quando não usar
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/scheduler-agent-supervisor
+  - Tópicos: 14, 18
+  - Embasa: Agendador, agente e supervisor, estado com prazo de conclusão, orçamento de retentativas, admissão, escrita dupla, estados de compensação
+- https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/
+  - Tópicos: 14
+  - Embasa: Política de concorrência, prazo de início, aproximadamente uma vez, limite de 100 perdidos
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-delay-queues.html
+  - Tópicos: 14
+  - Embasa: Fila com atraso, teto de 15 minutos, serviço de agendamento para atrasos longos
+- https://docs.temporal.io/workflows
+  - Tópicos: 15
+  - Embasa: Histórico, replay, determinismo
+- https://docs.temporal.io/workflow-definition
+  - Tópicos: 15
+  - Embasa: Mudanças seguras/inseguras, versionamento
+- https://docs.temporal.io/workflow-execution/event
+  - Tópicos: 15
+  - Embasa: Limites de histórico
+- https://docs.temporal.io/workflow-execution/continue-as-new
+  - Tópicos: 15
+  - Embasa: Continuação
+- https://docs.temporal.io/encyclopedia/retry-policies
+  - Tópicos: 15
+  - Embasa: Retentativa e erros não retentáveis
+- https://docs.temporal.io/activity-definition
+  - Tópicos: 15
+  - Embasa: Timeouts, heartbeat, idempotência
+- https://docs.temporal.io/workflow-execution/timers-delays
+  - Tópicos: 15
+  - Embasa: Timers duráveis
+- https://docs.temporal.io/develop/python/workflows/versioning
+  - Tópicos: 15
+  - Embasa: Ciclo de patch e teste de replay
+- https://learn.microsoft.com/en-us/azure/azure-functions/durable/durable-functions-code-constraints
+  - Tópicos: 15
+  - Embasa: Restrições do orquestrador
+- https://learn.microsoft.com/en-us/azure/azure-functions/durable/durable-functions-versioning
+  - Tópicos: 15
+  - Embasa: Versionamento de execuções em andamento
+- https://learn.microsoft.com/en-us/azure/azure-functions/durable/durable-functions-eternal-orchestrations
+  - Tópicos: 15
+  - Embasa: Continuação e histórico
+- https://learn.microsoft.com/en-us/azure/azure-functions/durable/durable-functions-phone-verification
+  - Tópicos: 15
+  - Embasa: Padrão de interação humana com prazo (saída truncada, só abertura da página)
+- https://docs.aws.amazon.com/step-functions/latest/dg/concepts-standard-vs-express.html
+  - Tópicos: 15
+  - Embasa: Modo durável × curta duração
+- https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html
+  - Tópicos: 15
+  - Embasa: Callback com token, heartbeat, aprovação humana
+- https://www.rabbitmq.com/docs/monitoring
+  - Tópicos: 16
+  - Embasa: Métricas de fila e nó, intervalos de coleta, alarmes
+- https://www.rabbitmq.com/docs/production-checklist
+  - Tópicos: 16
+  - Embasa: Memória, disco, descritores, banda, cluster
+- https://kafka.apache.org/43/operations/basic-kafka-operations/
+  - Tópicos: 16
+  - Embasa: Lag por partição, reset de offsets, adição de partições, reatribuição com throttle
+- https://keda.sh/docs/latest/concepts/scaling-deployments/
+  - Tópicos: 16
+  - Embasa: Escala por evento, ativação, tarefas longas
+- https://keda.sh/docs/latest/reference/scaledobject-spec/
+  - Tópicos: 16
+  - Embasa: Polling, cooldown, min/max, estabilização, fallback
+- https://docs.temporal.io/develop/python/testing-suite
+  - Tópicos: 17
+  - Embasa: Time-skipping, mocks de atividades, replay em CI, determinismo
+- https://java.testcontainers.org/modules/kafka/
+  - Tópicos: 17
+  - Embasa: Broker real efêmero em teste e ressalvas de listeners
+- https://github.com/awaitility/awaitility/wiki/Usage
+  - Tópicos: 17
+  - Embasa: Espera por condição, timeout, polling
+- https://microservices.io/patterns/testing/service-component-test.html
+  - Tópicos: 17
+  - Embasa: Dublês de teste para isolar o serviço e o risco de divergência dos dublês
+- https://microservices.io/testing/index.html
+  - Tópicos: 17
+  - Embasa: Lista de padrões de teste
+- https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/messaging
+  - Tópicos: 18
+  - Embasa: Comando versus evento, ganhos do broker, nivelamento de carga, roteamento simples

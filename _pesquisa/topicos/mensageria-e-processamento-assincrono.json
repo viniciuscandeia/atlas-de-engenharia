@@ -1,0 +1,893 @@
+{
+ "topicos": [
+  {
+   "ordem": 1,
+   "slug": "fundamentos-de-comunicacao-assincrona",
+   "titulo": "Fundamentos de comunicação assíncrona e quando adotá-la",
+   "escopo": "O que muda ao trocar uma chamada síncrona por uma mensagem: desacoplamento temporal e espacial, absorção de picos, isolamento de falhas e o preço pago em latência ponta a ponta, complexidade operacional e perda da resposta imediata. Vocabulário básico (produtor, consumidor, intermediário, canal, mensagem, confirmação), intermediário centralizado × comunicação direta sem intermediário, e critérios para decidir se um trabalho deve sair do caminho da requisição.",
+   "perguntas_chave": [
+    "Quais problemas a comunicação assíncrona resolve e quais ela cria?",
+    "Como decidir se um trabalho fica no caminho da requisição ou vai para processamento assíncrono?",
+    "O que o chamador perde ao não receber resposta imediata e como compensar isso?",
+    "Quando um intermediário de mensagens é desnecessário e uma tabela ou uma chamada direta bastam?",
+    "Que garantias o intermediário precisa oferecer para o desacoplamento ser real?"
+   ],
+   "nao_cobre": [
+    "Estilo arquitetural orientado a eventos, tipos de evento e coreografia (assunto 2)",
+    "Teoria de filas e leis de escalabilidade (assunto 5)",
+    "Escrita dupla e outbox (assunto 7)",
+    "Comunicação em tempo real com o cliente (assunto 9)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Enterprise Integration Patterns (Gregor Hohpe, Bobby Woolf)",
+     "Designing Data-Intensive Applications (Martin Kleppmann), capítulo 11",
+     "Release It! (Michael Nygard)",
+     "Microservices Patterns (Chris Richardson), capítulo 3"
+    ],
+    "artigos": [
+     "The Log: What every software engineer should know about real-time data's unifying abstraction (Jay Kreps)"
+    ],
+    "blogs": [
+     "martinfowler.com",
+     "AWS Builders' Library"
+    ],
+    "sites": [
+     "enterpriseintegrationpatterns.com",
+     "Azure Architecture Center: Cloud Design Patterns"
+    ]
+   },
+   "termos_busca": [
+    "asynchronous messaging fundamentals",
+    "message broker vs direct call trade-offs",
+    "temporal decoupling messaging",
+    "when to use a message queue",
+    "comunicação assíncrona entre serviços",
+    "quando usar fila de mensagens",
+    "desacoplamento temporal mensageria"
+   ]
+  },
+  {
+   "ordem": 2,
+   "slug": "modelos-de-troca-e-roteamento-de-mensagens",
+   "titulo": "Modelos de troca e roteamento de mensagens",
+   "escopo": "Topologias de entrega dentro do intermediário: ponto a ponto, publicação e assinatura, consumidores concorrentes, assinaturas duráveis e efêmeras, distribuição para vários destinos (fan-out), roteamento por chave, por tópico hierárquico e por conteúdo, filtros de assinatura, entrega por envio (push) × por busca (pull). Como modelar canais: um canal por tipo de mensagem, por consumidor ou por finalidade, e o efeito dessa escolha em isolamento e evolução.",
+   "perguntas_chave": [
+    "Qual a diferença prática entre uma fila com consumidores concorrentes e um tópico com assinaturas?",
+    "Como entregar a mesma mensagem a vários consumidores independentes sem que um atrase o outro?",
+    "Quando rotear no intermediário e quando filtrar no consumidor?",
+    "Entrega por push ou por pull: o que cada modelo implica para controle de carga?",
+    "Como decidir a granularidade dos canais?"
+   ],
+   "nao_cobre": [
+    "Comparação entre fila e log persistente (tópico próprio)",
+    "Orquestração × coreografia como estilo (assunto 2)",
+    "Schema e versionamento do conteúdo do evento (assunto 9)",
+    "Padrões de integração com terceiros e legado (assunto 25)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Enterprise Integration Patterns (Gregor Hohpe, Bobby Woolf)",
+     "RabbitMQ in Action (Alvaro Videla, Jason J. W. Williams)",
+     "Designing Distributed Systems (Brendan Burns)"
+    ],
+    "artigos": [],
+    "blogs": [],
+    "sites": [
+     "enterpriseintegrationpatterns.com: Messaging Channels e Message Routing",
+     "Azure Architecture Center: Competing Consumers e Publisher-Subscriber patterns",
+     "Documentação do protocolo AMQP 0-9-1 (modelo de exchanges e bindings)"
+    ]
+   },
+   "termos_busca": [
+    "publish subscribe vs point to point messaging",
+    "competing consumers pattern",
+    "message routing topic exchange fan-out",
+    "push vs pull consumers",
+    "durable subscription",
+    "padrão publicação assinatura",
+    "consumidores concorrentes",
+    "roteamento de mensagens"
+   ]
+  },
+  {
+   "ordem": 3,
+   "slug": "filas-versus-logs-de-eventos",
+   "titulo": "Filas × streams: fila de mensagens e log particionado",
+   "escopo": "Os dois modelos de armazenamento e consumo: fila que remove a mensagem após a confirmação × log imutável e particionado com retenção, em que cada consumidor guarda a própria posição. Consequências de cada um: releitura do histórico, vários consumidores independentes, confirmação por mensagem × por posição, ordem, paralelismo, retenção por tempo, tamanho ou compactação por chave, custo de armazenamento. Critérios de escolha e quando combinar os dois.",
+   "perguntas_chave": [
+    "O que muda quando a mensagem deixa de ser apagada ao ser consumida?",
+    "Em que casos a confirmação individual por mensagem é indispensável e o log atrapalha?",
+    "Como retenção e compactação definem o que um consumidor novo consegue reconstruir?",
+    "Como cada modelo se comporta com um consumidor lento ou parado?",
+    "Quais sinais indicam que a escolha entre fila e log foi errada?"
+   ],
+   "nao_cobre": [
+    "Processamento de streams com janelas, estado e watermark (assunto 30)",
+    "Event sourcing como modelo de persistência (assunto 2)",
+    "CDC (assunto 4)",
+    "Mecânica de partições e grupos de consumidores (tópico próprio)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann), capítulo 11",
+     "Kafka: The Definitive Guide (Shapira, Palino, Sivaram, Petty)",
+     "Designing Event-Driven Systems (Ben Stopford)"
+    ],
+    "artigos": [
+     "Kafka: a Distributed Messaging System for Log Processing (Kreps, Narkhede, Rao, 2011)",
+     "The Log: What every software engineer should know about real-time data's unifying abstraction (Jay Kreps)"
+    ],
+    "blogs": [
+     "Confluent blog",
+     "Brave New Geek (Tyler Treat)"
+    ],
+    "sites": [
+     "Documentação do Apache Kafka: seção Design",
+     "Documentação do RabbitMQ: Queues e Streams"
+    ]
+   },
+   "termos_busca": [
+    "message queue vs event stream",
+    "log-based message broker",
+    "queue vs log semantics",
+    "log compaction retention",
+    "consumer offset vs per-message acknowledgment",
+    "fila versus stream",
+    "log particionado de eventos",
+    "retenção e compactação de log"
+   ]
+  },
+  {
+   "ordem": 4,
+   "slug": "semanticas-de-entrega-e-confirmacao",
+   "titulo": "Semânticas de entrega, confirmação e reentrega",
+   "escopo": "As garantias no máximo uma vez, pelo menos uma vez e efetivamente uma vez vistas pelo mecanismo de transporte: confirmação positiva e negativa, confirmação automática × manual, momento da confirmação em relação ao efeito, prazo de invisibilidade e sua renovação, reentrega após falha ou reinício do consumidor, confirmação de posição em logs, e por que pelo menos uma vez com consumidor idempotente é o padrão de produção.",
+   "perguntas_chave": [
+    "Em que ponto do processamento confirmar a mensagem e o que cada escolha arrisca?",
+    "Como o prazo de invisibilidade provoca duplicatas quando o processamento demora?",
+    "O que acontece com mensagens em andamento quando o consumidor cai ou a partição muda de dono?",
+    "Quando no máximo uma vez é aceitável?",
+    "O que as ofertas de processamento exatamente uma vez garantem de fato e onde a garantia termina?"
+   ],
+   "nao_cobre": [
+    "Impossibilidade teórica e a ilusão do exactly-once (assunto 7)",
+    "Conceito de idempotência (assunto 6)",
+    "Implementação da deduplicação no consumidor (tópico próprio)",
+    "Publicação confiável do lado do produtor (tópico próprio)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann), capítulo 11",
+     "Kafka: The Definitive Guide (Shapira, Palino, Sivaram, Petty)",
+     "Enterprise Integration Patterns (Gregor Hohpe, Bobby Woolf): Guaranteed Delivery"
+    ],
+    "artigos": [],
+    "blogs": [
+     "You Cannot Have Exactly-Once Delivery (Tyler Treat, Brave New Geek)",
+     "Exactly-Once Semantics Are Possible: Here's How Kafka Does It (Neha Narkhede, Confluent blog)"
+    ],
+    "sites": [
+     "Documentação do Apache Kafka: Message Delivery Semantics",
+     "Documentação do RabbitMQ: Consumer Acknowledgements and Publisher Confirms",
+     "Documentação do Amazon SQS: visibility timeout"
+    ]
+   },
+   "termos_busca": [
+    "at-least-once delivery",
+    "at-most-once vs at-least-once vs exactly-once",
+    "message acknowledgment redelivery",
+    "visibility timeout",
+    "manual ack vs auto ack",
+    "offset commit strategy",
+    "semânticas de entrega de mensagens",
+    "pelo menos uma vez",
+    "confirmação e reentrega de mensagens"
+   ]
+  },
+  {
+   "ordem": 5,
+   "slug": "publicacao-confiavel-e-durabilidade-de-mensagens",
+   "titulo": "Publicação confiável e durabilidade de mensagens",
+   "escopo": "O lado do produtor e do intermediário: confirmação de publicação, retentativa de envio e as duplicatas que ela gera, produtor idempotente, persistência em disco × memória, replicação das mensagens dentro do intermediário e nível de confirmação exigido, perda de mensagens em troca de liderança, o que fazer quando o intermediário está indisponível (bloquear, armazenar localmente, descartar) e publicação em lote com seus riscos.",
+   "perguntas_chave": [
+    "Como o produtor sabe que a mensagem foi aceita de forma durável?",
+    "Quais configurações de durabilidade trocam latência por risco de perda?",
+    "Como a retentativa do produtor cria duplicatas e reordenação, e como evitar?",
+    "O que a aplicação deve fazer quando não consegue publicar?",
+    "Em que cenários de falha do intermediário mensagens confirmadas ainda se perdem?"
+   ],
+   "nao_cobre": [
+    "Atomicidade entre gravação no banco e publicação: escrita dupla e outbox (assunto 7)",
+    "Quóruns e consenso como teoria (assunto 7)",
+    "Algoritmos de backoff e jitter (assunto 6)",
+    "CDC (assunto 4)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Kafka: The Definitive Guide (Shapira, Palino, Sivaram, Petty): capítulos sobre produtores e entrega confiável",
+     "RabbitMQ in Action (Alvaro Videla, Jason J. W. Williams)",
+     "Designing Data-Intensive Applications (Martin Kleppmann)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Jepsen (análises de intermediários de mensagens)",
+     "Confluent blog"
+    ],
+    "sites": [
+     "Documentação do RabbitMQ: Reliability Guide",
+     "Documentação do Apache Kafka: Replication e configurações de produtor",
+     "jepsen.io"
+    ]
+   },
+   "termos_busca": [
+    "publisher confirms",
+    "idempotent producer",
+    "message durability replication acks",
+    "message loss on broker failover",
+    "reliable message publishing",
+    "publicação confiável de mensagens",
+    "durabilidade de mensagens no broker",
+    "perda de mensagens em failover"
+   ]
+  },
+  {
+   "ordem": 6,
+   "slug": "consumidores-idempotentes-e-deduplicacao",
+   "titulo": "Consumidores idempotentes e deduplicação",
+   "escopo": "Como fazer o consumidor tolerar a mesma mensagem mais de uma vez: operações naturalmente idempotentes, escrita condicional e por versão, tabela de mensagens processadas gravada na mesma transação do efeito, escolha do identificador de deduplicação (de mensagem × de negócio), janela e expiração do registro, deduplicação feita pelo intermediário e seus limites, corridas entre entregas simultâneas da mesma mensagem e efeitos externos que não participam da transação.",
+   "perguntas_chave": [
+    "Qual identificador usar como chave de deduplicação e quem o gera?",
+    "Como gravar efeito e marca de processamento de forma atômica?",
+    "Por quanto tempo guardar o registro de mensagens já processadas?",
+    "Como tratar duas entregas simultâneas da mesma mensagem a consumidores diferentes?",
+    "O que fazer quando o efeito é uma chamada externa que não é idempotente?",
+    "Por que a deduplicação do intermediário não dispensa a do consumidor?"
+   ],
+   "nao_cobre": [
+    "Conceito geral de idempotência (assunto 6)",
+    "Chaves de idempotência em APIs HTTP (assunto 9)",
+    "Outbox e escrita dupla (assunto 7)",
+    "Locks distribuídos e fencing tokens (assunto 15)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Enterprise Integration Patterns (Gregor Hohpe, Bobby Woolf): Idempotent Receiver",
+     "Microservices Patterns (Chris Richardson)",
+     "Designing Data-Intensive Applications (Martin Kleppmann)"
+    ],
+    "artigos": [
+     "Idempotence Is Not a Medical Condition (Pat Helland, ACM Queue)",
+     "Life Beyond Distributed Transactions: an Apostate's Opinion (Pat Helland)",
+     "Fault Tolerance via Idempotence (Ramalingam, Vaswani, POPL 2013)"
+    ],
+    "blogs": [
+     "AWS Builders' Library: Making retries safe with idempotent APIs",
+     "microservices.io: Idempotent Consumer"
+    ],
+    "sites": [
+     "microservices.io",
+     "enterpriseintegrationpatterns.com: Idempotent Receiver"
+    ]
+   },
+   "termos_busca": [
+    "idempotent consumer pattern",
+    "message deduplication",
+    "inbox pattern processed messages table",
+    "deduplication window",
+    "idempotent receiver",
+    "consumidor idempotente",
+    "deduplicação de mensagens",
+    "tabela de mensagens processadas"
+   ]
+  },
+  {
+   "ordem": 7,
+   "slug": "particionamento-ordem-e-grupos-de-consumidores",
+   "titulo": "Particionamento, ordem de entrega e grupos de consumidores",
+   "escopo": "A mecânica de transporte que troca ordem por paralelismo: escolha da chave de partição, ordem apenas dentro da partição ou do grupo de mensagens, chaves quentes e desbalanceamento, aumento do número de partições e seu efeito na ordem, grupos de consumidores e redistribuição de partições, consumidor exclusivo, bloqueio de cabeça de fila e como retentativas e paralelismo interno quebram a ordem.",
+   "perguntas_chave": [
+    "Qual o menor escopo de ordem que o negócio realmente precisa?",
+    "Como escolher a chave de partição e o que acontece com chaves quentes?",
+    "O que a redistribuição de partições causa em mensagens em andamento?",
+    "Como paralelizar dentro de uma partição sem perder a ordem por chave?",
+    "Como uma mensagem que falha bloqueia as seguintes e quais as saídas?"
+   ],
+   "nao_cobre": [
+    "Ordenação como garantia de consistência, ordem total e causal (assunto 7)",
+    "Relógios lógicos (assunto 7)",
+    "Hash consistente (assunto 5)",
+    "Particionamento de banco de dados (assunto 4)",
+    "Junções e janelas em streams (assunto 30)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Kafka: The Definitive Guide (Shapira, Palino, Sivaram, Petty): capítulos sobre consumidores",
+     "Designing Data-Intensive Applications (Martin Kleppmann), capítulos 6 e 11",
+     "Enterprise Integration Patterns (Gregor Hohpe, Bobby Woolf): Resequencer e Message Sequence"
+    ],
+    "artigos": [
+     "Kafka: a Distributed Messaging System for Log Processing (Kreps, Narkhede, Rao, 2011)"
+    ],
+    "blogs": [
+     "Confluent blog"
+    ],
+    "sites": [
+     "Documentação do Apache Kafka: consumer groups e rebalance",
+     "Documentação do Amazon SQS: filas FIFO e message group",
+     "Azure Architecture Center: Sequential Convoy pattern"
+    ]
+   },
+   "termos_busca": [
+    "message ordering partition key",
+    "consumer group rebalancing",
+    "head-of-line blocking queue",
+    "hot partition key skew",
+    "ordering guarantees per key",
+    "ordem de mensagens por partição",
+    "chave de partição",
+    "grupo de consumidores rebalanceamento"
+   ]
+  },
+  {
+   "ordem": 8,
+   "slug": "retentativas-no-consumidor-e-mensagens-venenosas",
+   "titulo": "Retentativas no consumidor e mensagens venenosas",
+   "escopo": "Tratamento de falha ao processar uma mensagem: classificação entre erro transitório e permanente, reentrega imediata × retentativa atrasada, filas ou tópicos de retentativa em níveis, limite de tentativas e contagem de entregas, retentativa bloqueante × não bloqueante e o efeito na ordem, detecção de mensagem venenosa, laços de reentrega e tempestades de retentativa vindas do consumidor.",
+   "perguntas_chave": [
+    "Como distinguir um erro que merece nova tentativa de um que nunca vai passar?",
+    "Como implementar retentativa com atraso sem bloquear as mensagens seguintes?",
+    "Quantas tentativas fazer antes de desistir e para onde a mensagem vai?",
+    "Como uma única mensagem venenosa derruba um grupo de consumidores inteiro?",
+    "Como evitar que a retentativa do consumidor amplifique a falha de uma dependência?"
+   ],
+   "nao_cobre": [
+    "Algoritmos de backoff e jitter (assunto 6)",
+    "Circuit breaker (assunto 6)",
+    "Taxonomia e tratamento de erros (assunto 16)",
+    "Destino final das mensagens rejeitadas (tópico de dead letter queue)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Enterprise Integration Patterns (Gregor Hohpe, Bobby Woolf)",
+     "Release It! (Michael Nygard)",
+     "Kafka: The Definitive Guide (Shapira, Palino, Sivaram, Petty)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Building Reliable Reprocessing and Dead Letter Queues with Apache Kafka (Uber Engineering)",
+     "AWS Builders' Library: Timeouts, retries, and backoff with jitter",
+     "Confluent blog: Error Handling Patterns for Apache Kafka Applications"
+    ],
+    "sites": [
+     "Documentação do RabbitMQ: Negative Acknowledgements e Quorum Queues (poison message handling)"
+    ]
+   },
+   "termos_busca": [
+    "poison message handling",
+    "consumer retry strategy retry topic",
+    "delayed retry queue",
+    "non-blocking retries",
+    "redelivery count max receive",
+    "mensagem venenosa",
+    "retentativa no consumidor",
+    "fila de retentativa com atraso"
+   ]
+  },
+  {
+   "ordem": 9,
+   "slug": "dead-letter-queue-e-reprocessamento",
+   "titulo": "Dead letter queue e reprocessamento",
+   "escopo": "O canal de mensagens que não puderam ser processadas ou entregues: motivos de envio (tentativas esgotadas, expiração, rejeição, destino inexistente), metadados que precisam acompanhar a mensagem, uma fila morta por fila de origem × compartilhada, retenção, triagem, correção e reinjeção (redrive), riscos da reinjeção em ordem e duplicidade, descarte consciente e a fila morta como dívida operacional quando ninguém é dono.",
+   "perguntas_chave": [
+    "Quais condições devem levar uma mensagem à fila morta?",
+    "Que informações gravar junto para permitir diagnóstico e reinjeção?",
+    "Quem é o dono da fila morta e qual o processo quando ela cresce?",
+    "Como reinjetar com segurança depois de corrigir o defeito?",
+    "O que a fila morta significa em um fluxo que exige ordem?",
+    "Quando descartar é a decisão correta?"
+   ],
+   "nao_cobre": [
+    "Estratégia de retentativa antes da fila morta (tópico anterior)",
+    "Alertas, runbooks e gestão de incidentes em geral (assunto 12)",
+    "Reconciliação entre serviços (assunto 7)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Enterprise Integration Patterns (Gregor Hohpe, Bobby Woolf): Dead Letter Channel e Invalid Message Channel"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Building Reliable Reprocessing and Dead Letter Queues with Apache Kafka (Uber Engineering)"
+    ],
+    "sites": [
+     "enterpriseintegrationpatterns.com: Dead Letter Channel",
+     "Documentação do Amazon SQS: dead-letter queues e redrive",
+     "Documentação do RabbitMQ: Dead Letter Exchanges",
+     "Documentação do Azure Service Bus: dead-letter queues"
+    ]
+   },
+   "termos_busca": [
+    "dead letter queue best practices",
+    "dead letter channel",
+    "DLQ redrive reprocessing",
+    "dead letter queue monitoring ownership",
+    "fila de mensagens mortas",
+    "dead letter queue reprocessamento",
+    "reinjeção de mensagens"
+   ]
+  },
+  {
+   "ordem": 10,
+   "slug": "back-pressure-e-controle-de-fluxo",
+   "titulo": "Back-pressure e controle de fluxo",
+   "escopo": "Como um sistema assíncrono reage quando o produtor é mais rápido que o consumidor: filas limitadas × ilimitadas, as três respostas possíveis (bloquear, descartar, acumular), controle por créditos e por demanda, limite de mensagens não confirmadas por consumidor, limitação de concorrência do consumidor para proteger dependências, nivelamento de carga pela fila, propagação da pressão até a origem, políticas de descarte e o acúmulo que nunca se recupera.",
+   "perguntas_chave": [
+    "Por que uma fila ilimitada apenas adia e piora a sobrecarga?",
+    "Como propagar a pressão até quem origina a carga?",
+    "Como dimensionar pré-busca e concorrência do consumidor?",
+    "Quando descartar mensagens antigas é melhor que processá-las com atraso?",
+    "Como proteger um sistema a jusante que é mais lento que o consumidor?",
+    "Como distinguir um pico absorvível de um acúmulo que não vai drenar?"
+   ],
+   "nao_cobre": [
+    "Algoritmos de rate limiting (assunto 6)",
+    "Load shedding no caminho da requisição (assunto 6)",
+    "Teoria de filas (assunto 5)",
+    "Dimensionamento de pools de threads (assunto 15)",
+    "Quotas por tenant (assunto 22)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Release It! (Michael Nygard)",
+     "Designing Data-Intensive Applications (Martin Kleppmann), capítulo 11",
+     "Reactive Design Patterns (Roland Kuhn, Brian Hanafee, Jamie Allen)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Applying Back Pressure When Overloaded (Martin Thompson, Mechanical Sympathy)",
+     "AWS Builders' Library: Avoiding insurmountable queue backlogs",
+     "Queues Don't Fix Overload (Fred Hébert, ferd.ca)"
+    ],
+    "sites": [
+     "Especificação Reactive Streams (reactive-streams.org)",
+     "Azure Architecture Center: Queue-Based Load Leveling pattern",
+     "Documentação do RabbitMQ: Consumer Prefetch e Flow Control"
+    ]
+   },
+   "termos_busca": [
+    "backpressure messaging",
+    "flow control bounded queue",
+    "consumer prefetch credit-based flow control",
+    "queue-based load leveling",
+    "unbounded queue overload",
+    "contrapressão em filas",
+    "controle de fluxo entre produtor e consumidor",
+    "nivelamento de carga por fila"
+   ]
+  },
+  {
+   "ordem": 11,
+   "slug": "anatomia-da-mensagem-e-padroes-de-transporte",
+   "titulo": "Anatomia da mensagem e padrões de transporte",
+   "escopo": "O que uma mensagem carrega além do conteúdo e os padrões construídos sobre isso: envelope e cabeçalhos, identificador de mensagem, correlação e causalidade, propagação de contexto, requisição e resposta sobre canais assíncronos, endereço de retorno, expiração (tempo de vida), limite de tamanho e referência a conteúdo externo (claim check), notificação magra × mensagem com estado completo no transporte, agrupamento em lote, compressão e trânsito de dados sensíveis.",
+   "perguntas_chave": [
+    "Quais metadados toda mensagem deve carregar para ser rastreável e deduplicável?",
+    "Como implementar requisição e resposta sobre mensageria sem recriar acoplamento síncrono?",
+    "O que fazer quando o conteúdo é grande demais para o canal?",
+    "Quando definir expiração para uma mensagem e o que acontece ao expirar?",
+    "Como identificadores de correlação e causalidade permitem reconstruir um fluxo?"
+   ],
+   "nao_cobre": [
+    "Schema, formato de serialização e evolução compatível do evento (assunto 9)",
+    "Tracing distribuído como técnica (assunto 12)",
+    "Estratégias de geração de identificadores (assunto 14)",
+    "Tipos de evento e seu conteúdo como decisão de estilo (assunto 2)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Enterprise Integration Patterns (Gregor Hohpe, Bobby Woolf): Message Construction",
+     "Building Event-Driven Microservices (Adam Bellemare)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "martinfowler.com"
+    ],
+    "sites": [
+     "enterpriseintegrationpatterns.com: Correlation Identifier, Return Address, Request-Reply, Claim Check, Message Expiration",
+     "Especificação CloudEvents (cloudevents.io)",
+     "Azure Architecture Center: Claim-Check e Asynchronous Request-Reply patterns",
+     "W3C Trace Context"
+    ]
+   },
+   "termos_busca": [
+    "message envelope headers metadata",
+    "correlation id causation id",
+    "request-reply over messaging",
+    "claim check pattern",
+    "message expiration TTL",
+    "envelope de mensagem",
+    "identificador de correlação",
+    "padrão claim check"
+   ]
+  },
+  {
+   "ordem": 12,
+   "slug": "jobs-em-background",
+   "titulo": "Jobs em background e filas de trabalho",
+   "escopo": "Execução de trabalho fora do caminho da requisição por processos trabalhadores: modelo de enfileiramento, argumentos pequenos e serializáveis, fila no banco relacional × intermediário dedicado, tempo limite e sinal de vida, cancelamento, jobs longos divididos em etapas retomáveis, progresso e resultado visíveis ao solicitante, lotes e encadeamento, desligamento gracioso e drenagem em implantações, compatibilidade de jobs em trânsito com código novo, e enfileirar somente após a transação confirmar.",
+   "perguntas_chave": [
+    "O que colocar nos argumentos do job e o que buscar na hora da execução?",
+    "Quando uma tabela do banco basta como fila de jobs e quando deixa de bastar?",
+    "Como detectar e recuperar um job cujo trabalhador morreu no meio?",
+    "Como tornar um job longo interrompível e retomável?",
+    "Como expor estado e resultado de um job ao usuário?",
+    "Como implantar código novo sem quebrar jobs já enfileirados?",
+    "Como evitar que o job rode antes de a transação que o criou ser confirmada?"
+   ],
+   "nao_cobre": [
+    "Outbox (assunto 7)",
+    "Contrato HTTP de operações assíncronas (assunto 9)",
+    "Importação e exportação feitas pelo usuário (assunto 23)",
+    "Pipelines de dados em lote (assunto 30)",
+    "Workflows duráveis de várias etapas (tópico próprio)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Distributed Systems (Brendan Burns): padrões de fila de trabalho",
+     "Release It! (Michael Nygard)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Transactionally Staged Job Drains in Postgres (Brandur Leach, brandur.org)",
+     "Postgres Job Queues & Failure By MVCC (Brandur Leach, brandur.org)"
+    ],
+    "sites": [
+     "Wiki do Sidekiq: Best Practices",
+     "Documentação do Celery: Tasks (boas práticas)",
+     "The Twelve-Factor App: Concurrency e Disposability",
+     "Azure Architecture Center: Background jobs guidance"
+    ]
+   },
+   "termos_busca": [
+    "background jobs best practices",
+    "job queue design worker",
+    "database as a job queue skip locked",
+    "graceful shutdown workers in-flight jobs",
+    "job heartbeat timeout stuck jobs",
+    "jobs em background",
+    "fila de trabalho com workers",
+    "job em segundo plano boas práticas"
+   ]
+  },
+  {
+   "ordem": 13,
+   "slug": "prioridade-justica-e-isolamento-de-cargas",
+   "titulo": "Prioridade, justiça e isolamento entre cargas de trabalho",
+   "escopo": "Como impedir que um tipo de trabalho ou um originador atrase os demais em uma infraestrutura assíncrona compartilhada: filas por prioridade e inanição, filas separadas por classe de trabalho e por latência esperada, justiça entre originadores (rodízio, filas por originador, embaralhamento), limite de concorrência por chave, grupos de trabalhadores dedicados × compartilhados, e isolamento de trabalho lento ou de reprocessamento em massa.",
+   "perguntas_chave": [
+    "Quando usar prioridade na fila e como evitar inanição das prioridades baixas?",
+    "Como separar trabalho rápido de trabalho lento para que um não bloqueie o outro?",
+    "Como garantir que um originador com volume enorme não atrase os outros?",
+    "Como limitar a concorrência por cliente, recurso ou dependência?",
+    "Quando criar grupos de trabalhadores dedicados compensa o custo?"
+   ],
+   "nao_cobre": [
+    "Quotas por tenant e modelo de isolamento multi-tenant (assunto 22)",
+    "Bulkhead como padrão geral de resiliência (assunto 6)",
+    "Algoritmos de rate limiting (assunto 6)",
+    "Starvation em primitivas de concorrência em memória (assunto 15)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Enterprise Integration Patterns (Gregor Hohpe, Bobby Woolf)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "AWS Builders' Library: Fairness in multi-tenant systems",
+     "AWS Builders' Library: Avoiding insurmountable queue backlogs",
+     "AWS Builders' Library: Workload isolation using shuffle-sharding",
+     "FOQS: Scaling a distributed priority queue (Engineering at Meta)"
+    ],
+    "sites": [
+     "Azure Architecture Center: Priority Queue pattern"
+    ]
+   },
+   "termos_busca": [
+    "priority queue pattern starvation",
+    "fair queuing multi-tenant job queue",
+    "noisy neighbor message queue",
+    "per-key concurrency limit jobs",
+    "workload isolation queues",
+    "fila de prioridade inanição",
+    "justiça entre tenants em fila",
+    "isolamento de cargas de trabalho assíncronas"
+   ]
+  },
+  {
+   "ordem": 14,
+   "slug": "agendamento-de-tarefas",
+   "titulo": "Agendamento de tarefas e execução adiada",
+   "escopo": "Disparo de trabalho por tempo: tarefas periódicas e pontuais, mensagens com atraso, agendador único × distribuído e como evitar disparo duplicado, execuções sobrepostas, disparos perdidos e política de recuperação após indisponibilidade, espalhamento de horários para evitar picos sincronizados, agendamentos dinâmicos criados por usuários em grande volume, estruturas de temporizadores e a separação entre disparar e executar.",
+   "perguntas_chave": [
+    "Como garantir que uma tarefa periódica dispare uma única vez com vários nós?",
+    "O que fazer quando a execução anterior ainda não terminou?",
+    "Como recuperar disparos perdidos enquanto o agendador estava fora?",
+    "Por que o agendador deve só enfileirar e deixar a execução para os trabalhadores?",
+    "Como evitar que todas as tarefas disparem no mesmo instante?",
+    "Como armazenar e disparar milhões de agendamentos individuais?"
+   ],
+   "nao_cobre": [
+    "Fusos horários, horário de verão e aritmética de datas (assunto 14)",
+    "Mecanismo de locks distribuídos, leases e eleição de líder (assunto 15)",
+    "Relógios físicos e incerteza de tempo (assunto 7)",
+    "Orquestração de pipelines de dados (assunto 30)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Site Reliability Engineering (Beyer, Jones, Petoff, Murphy): capítulo Distributed Periodic Scheduling with Cron"
+    ],
+    "artigos": [
+     "Reliable Cron across the Planet (Štěpán Davidovič, Kavita Guliani, ACM Queue)",
+     "Hashed and Hierarchical Timing Wheels (George Varghese, Tony Lauck)"
+    ],
+    "blogs": [
+     "AWS Builders' Library"
+    ],
+    "sites": [
+     "sre.google/sre-book/distributed-periodic-scheduling",
+     "Azure Architecture Center: Scheduler Agent Supervisor pattern",
+     "Documentação do Kubernetes: CronJob (política de concorrência e prazo de início)"
+    ]
+   },
+   "termos_busca": [
+    "distributed cron scheduling",
+    "scheduled jobs overlap misfire policy",
+    "delayed message delivery",
+    "timing wheel timers",
+    "cron thundering herd jitter",
+    "agendamento distribuído de tarefas",
+    "tarefas periódicas execução sobreposta",
+    "mensagens com atraso"
+   ]
+  },
+  {
+   "ordem": 15,
+   "slug": "workflows-de-longa-duracao-e-execucao-duravel",
+   "titulo": "Workflows de longa duração e execução durável",
+   "escopo": "O mecanismo que permite a um processo de várias etapas durar minutos a meses e sobreviver a falhas e implantações: estado persistido a cada passo, histórico de eventos e reexecução determinística, separação entre código de orquestração e atividades com efeito colateral, temporizadores duráveis, espera por sinais e por aprovação humana, retentativa e tempo limite por atividade, cancelamento, workflows filhos, versionamento do código com execuções em andamento, limite de tamanho do histórico e continuação, máquina de estados declarativa × fluxo como código, gerenciador de processo construído sobre mensagens e critérios para adotar um motor em vez de jobs encadeados.",
+   "perguntas_chave": [
+    "O que é execução durável e que problema ela resolve que filas e jobs não resolvem?",
+    "Como a reexecução determinística funciona e que restrições impõe ao código de orquestração?",
+    "Como alterar um workflow com milhares de execuções em andamento?",
+    "Como modelar esperas longas, prazos e intervenção humana?",
+    "Como tratar atividades que não são idempotentes dentro de um workflow durável?",
+    "Quando um motor de workflow é exagero e quando jobs encadeados viram um motor mal feito?",
+    "Como observar, depurar e corrigir uma execução travada?",
+    "Qual a diferença entre fluxo declarativo e fluxo como código?"
+   ],
+   "nao_cobre": [
+    "Saga e compensação como padrão de consistência (assunto 7)",
+    "Outbox (assunto 7)",
+    "Orquestração × coreografia como decisão de estilo (assunto 2)",
+    "Máquinas de estado explícitas no modelo de domínio (assunto 15)",
+    "Orquestração de pipelines de dados (assunto 30)",
+    "Notação e modelagem de processos de negócio (assunto 27)"
+   ],
+   "cobre_obrigatorios": [
+    "workflows de longa duração e execução durável"
+   ],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Practical Process Automation (Bernd Ruecker)",
+     "Enterprise Integration Patterns (Gregor Hohpe, Bobby Woolf): Process Manager",
+     "Microservices Patterns (Chris Richardson)"
+    ],
+    "artigos": [
+     "Durable Functions: Semantics for Stateful Serverless (Burckhardt et al., OOPSLA 2021)",
+     "Workflow Patterns (van der Aalst, ter Hofstede, Kiepuszewski, Barros)",
+     "Sagas (Hector Garcia-Molina, Kenneth Salem, 1987)"
+    ],
+    "blogs": [
+     "Temporal blog",
+     "blog.bernd-ruecker.com",
+     "Restate blog"
+    ],
+    "sites": [
+     "Documentação do Temporal: conceitos de workflows, atividades, determinismo e versionamento",
+     "Documentação do Azure Durable Functions: restrições do código orquestrador e versionamento",
+     "Documentação do AWS Step Functions",
+     "workflowpatterns.com",
+     "enterpriseintegrationpatterns.com: Process Manager"
+    ]
+   },
+   "termos_busca": [
+    "durable execution",
+    "long-running workflows",
+    "workflow engine deterministic replay",
+    "workflow versioning in-flight executions",
+    "durable timers signals human in the loop",
+    "process manager pattern",
+    "workflow as code vs state machine",
+    "execução durável",
+    "workflows de longa duração",
+    "motor de workflow",
+    "orquestração de processos de longa duração"
+   ]
+  },
+  {
+   "ordem": 16,
+   "slug": "operacao-e-dimensionamento-de-sistemas-de-filas",
+   "titulo": "Operação e dimensionamento de sistemas de filas",
+   "escopo": "O que medir e como agir em produção: atraso do consumidor e idade da mensagem mais antiga como sinais principais, profundidade de fila, taxa de entrada × taxa de saída, tempo de drenagem de um acúmulo, escala automática de consumidores guiada por esses sinais, dimensionamento do intermediário (retenção, armazenamento, número de partições), reprocessamento em massa e reposicionamento do consumidor, purga, pausa de consumo, e mudança de topologia ou de intermediário sem perda de mensagens.",
+   "perguntas_chave": [
+    "Quais sinais indicam que um sistema de filas está saudável?",
+    "Por que a idade da mensagem mais antiga diz mais que a profundidade da fila?",
+    "Como calcular quanto tempo um acúmulo leva para drenar e quantos consumidores são necessários?",
+    "Como escalar consumidores automaticamente sem causar instabilidade?",
+    "Como reprocessar um intervalo de mensagens depois de corrigir um defeito?",
+    "Como migrar filas, tópicos ou o próprio intermediário com o sistema em uso?"
+   ],
+   "nao_cobre": [
+    "Métricas, SLO, alertas e runbooks como disciplina geral (assunto 12)",
+    "Autoscaling e capacity planning como técnica geral (assunto 5)",
+    "Custo de capacidade (assunto 20)",
+    "Infraestrutura e runtime de execução (assunto 26)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Kafka: The Definitive Guide (Shapira, Palino, Sivaram, Petty): capítulos de monitoramento e administração",
+     "Site Reliability Engineering (Beyer, Jones, Petoff, Murphy)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "AWS Builders' Library: Avoiding insurmountable queue backlogs",
+     "Confluent blog",
+     "CloudAMQP blog: RabbitMQ Best Practice"
+    ],
+    "sites": [
+     "Documentação do RabbitMQ: Monitoring e Production Checklist",
+     "Documentação do Apache Kafka: Monitoring e Operations",
+     "Documentação do KEDA (escala guiada por eventos)"
+    ]
+   },
+   "termos_busca": [
+    "consumer lag monitoring",
+    "age of oldest message metric",
+    "queue depth autoscaling consumers",
+    "queue backlog drain time",
+    "replay reset consumer offset",
+    "monitoramento de filas",
+    "atraso do consumidor",
+    "escala automática de consumidores por fila"
+   ]
+  },
+  {
+   "ordem": 17,
+   "slug": "testes-de-sistemas-assincronos",
+   "titulo": "Verificação de comportamento em fluxos assíncronos",
+   "escopo": "Como ganhar confiança em código que consome e publica mensagens: exercitar duplicata, reordenação, atraso e perda, falha no meio do processamento e reinício do consumidor, espera por condição em vez de pausas fixas, uso de intermediário real × substituto em memória, tempo controlável para agendamentos e temporizadores, e teste de reexecução de workflows contra históricos gravados.",
+   "perguntas_chave": [
+    "Quais cenários de falha de entrega todo consumidor deve ser exercitado contra?",
+    "Como testar fluxos assíncronos sem pausas fixas e sem instabilidade?",
+    "Quando um substituto em memória do intermediário esconde defeitos reais?",
+    "Como testar tarefas agendadas e temporizadores sem esperar o tempo real?",
+    "Como verificar que uma mudança de código não quebra workflows em andamento?"
+   ],
+   "nao_cobre": [
+    "Pirâmide, estratégia e tipos de teste em geral (assunto 11)",
+    "Testes de contrato de mensagens (assunto 11)",
+    "Chaos engineering (assunto 6)",
+    "Métodos formais (assunto 7)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Enterprise Integration Patterns (Gregor Hohpe, Bobby Woolf): Test Message e System Management",
+     "Microservices Patterns (Chris Richardson): capítulos de testes"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Jepsen (metodologia de injeção de falhas em intermediários)",
+     "martinfowler.com"
+    ],
+    "sites": [
+     "Documentação do Temporal: testes e replay de workflows",
+     "Documentação do Testcontainers",
+     "Documentação do Awaitility"
+    ]
+   },
+   "termos_busca": [
+    "testing asynchronous message consumers",
+    "testing duplicate and out-of-order messages",
+    "integration testing message broker containers",
+    "workflow replay testing",
+    "testing scheduled jobs virtual time",
+    "testes de consumidores de mensagens",
+    "testar fluxos assíncronos",
+    "teste de reexecução de workflow"
+   ]
+  },
+  {
+   "ordem": 18,
+   "slug": "antipadroes-e-criterios-de-escolha-em-mensageria",
+   "titulo": "Antipadrões e critérios de escolha em mensageria",
+   "escopo": "Síntese para decisão: perguntas que definem o mecanismo adequado (fila, log, fila de jobs, agendador, motor de workflow ou nada disso) e os erros recorrentes: fila usada como banco de dados, chamada síncrona disfarçada sobre mensagens, mensagens gigantes, confirmação antes do efeito, fila morta sem dono, acúmulo ignorado, ordem global presumida, dependência de entrega exatamente uma vez, jobs que guardam estado obsoleto nos argumentos e cadeias de jobs que reimplementam um motor de workflow.",
+   "perguntas_chave": [
+    "Que perguntas levam à escolha entre fila, log, fila de jobs, agendador e motor de workflow?",
+    "Quais antipadrões aparecem com mais frequência em produção e como reconhecê-los cedo?",
+    "Quando a mensageria está sendo usada para esconder um problema de desenho?",
+    "Que requisitos mínimos um fluxo assíncrono precisa cumprir antes de ir para produção?",
+    "Quais sinais indicam que é hora de trocar de mecanismo?"
+   ],
+   "nao_cobre": [
+    "Antipadrões do estilo orientado a eventos (assunto 2)",
+    "Antipadrões de escalabilidade (assunto 5)",
+    "Comparação de produtos e fornecedores",
+    "Registro de decisões arquiteturais (assunto 18)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Enterprise Integration Patterns (Gregor Hohpe, Bobby Woolf)",
+     "Designing Data-Intensive Applications (Martin Kleppmann)",
+     "Release It! (Michael Nygard)",
+     "Practical Process Automation (Bernd Ruecker)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "AWS Builders' Library",
+     "Queues Don't Fix Overload (Fred Hébert, ferd.ca)",
+     "martinfowler.com: What do you mean by Event-Driven?"
+    ],
+    "sites": [
+     "Azure Architecture Center: Asynchronous messaging options e Cloud Design Patterns",
+     "microservices.io"
+    ]
+   },
+   "termos_busca": [
+    "messaging anti-patterns",
+    "message queue anti-patterns",
+    "choosing between queue stream workflow engine",
+    "queue as database anti-pattern",
+    "production readiness checklist messaging",
+    "antipadrões de mensageria",
+    "como escolher fila stream ou workflow",
+    "erros comuns com filas de mensagens"
+   ]
+  }
+ ]
+}
