@@ -55,7 +55,7 @@ Legenda de status: ✅ pronto · ⏳ pendente
 | 25 | [integracao-e-legado](assuntos/integracao-e-legado/INDICE.md) | integrar com sistemas legados ou terceiros | ✅ |
 | 26 | [infraestrutura-e-runtime](assuntos/infraestrutura-e-runtime/INDICE.md) | definir ambientes, configuração, rede, IaC | ✅ |
 | 27 | produto-ux-e-processo | ligar descoberta de produto e processo às decisões técnicas | ⏳ |
-| 28 | dominios-especializados | construir sistema de tempo real, embarcado/IoT ou jogo | ⏳ |
+| 28 | [dominios-especializados](assuntos/dominios-especializados/INDICE.md) | construir sistema de tempo real, embarcado/IoT ou jogo | ✅ |
 | 29 | identidade-e-acesso | houver login, sessões, permissões ou identidade entre serviços | ⏳ |
 | 30 | engenharia-de-dados-e-analitica | houver ETL, pipelines, streams, warehouse ou qualidade de dados | ⏳ |
 

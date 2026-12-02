@@ -1,0 +1,328 @@
+{
+ "topicos": [
+  {
+   "ordem": 1,
+   "slug": "fundamentos-e-criterio-de-entrada",
+   "titulo": "Fundamentos de domínios especializados e critério de entrada",
+   "escopo": "O que caracteriza um domínio especializado: restrições físicas, temporais ou de recursos que invalidam as regras gerais de projeto de sistemas de informação. Quais premissas habituais deixam de valer (vazão média em vez de prazo garantido, elasticidade em vez de recurso fixo, reversão rápida em vez de dispositivo em campo, servidor confiável em vez de cliente hostil e sensível a latência), como reconhecer que um sistema ou uma parte dele pertence a um desses domínios, e como isolar o núcleo especializado do restante da arquitetura. Mapa comparativo dos três domínios cobertos (tempo real, embarcados e IoT, jogos e simulação): restrição dominante, atributo de qualidade prioritário, custo do erro e técnicas compartilhadas entre eles (orçamento por ciclo, determinismo, alocação controlada, estado amostrado no tempo). Critério para admitir um novo domínio na base e sinais de falso positivo, quando o sistema só precisa das técnicas gerais aplicadas com mais rigor.",
+   "perguntas_chave": [
+    "Que restrições transformam um problema comum em domínio especializado, e como distinguir restrição real de requisito mal formulado?",
+    "Quais regras gerais de arquitetura (escalar horizontalmente, tentar de novo, reverter a versão, tolerar pausas) deixam de valer em cada domínio e por quê?",
+    "Como delimitar o núcleo especializado e a fronteira com as partes do sistema que seguem as regras gerais?",
+    "Quais técnicas são comuns a tempo real, embarcados e jogos, e onde elas divergem?",
+    "Que perguntas fazer no levantamento de requisitos para descobrir prazos rígidos, limites de recurso e conectividade não garantida?",
+    "Quando um sistema de informação comum com meta de latência apertada não deve ser tratado como tempo real?",
+    "Qual é o critério para um novo domínio merecer tratamento próprio na base de conhecimento?"
+   ],
+   "nao_cobre": [
+    "Detalhamento das técnicas de cada domínio (tópicos seguintes deste assunto)",
+    "Levantamento de requisitos e atributos de qualidade em geral (planejamento-e-requisitos)",
+    "Estilos arquiteturais gerais (arquitetura-e-estilos)",
+    "Percentis, latência de cauda e orçamento de latência em sistemas de requisição e resposta (escalabilidade-e-performance)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Real-Time Systems: Design Principles for Distributed Embedded Applications — Hermann Kopetz",
+     "Introduction to Embedded Systems: A Cyber-Physical Systems Approach — Edward A. Lee, Sanjit A. Seshia",
+     "Better Embedded System Software — Philip Koopman",
+     "Game Engine Architecture — Jason Gregory",
+     "Software Architecture in Practice — Len Bass, Paul Clements, Rick Kazman"
+    ],
+    "artigos": [
+     "The Tail at Scale — Jeffrey Dean, Luiz André Barroso (Communications of the ACM, 2013)",
+     "The Power of Ten: Rules for Developing Safety-Critical Code — Gerard J. Holzmann (IEEE Computer, 2006)"
+    ],
+    "blogs": [
+     "Better Embedded System SW — Philip Koopman",
+     "Gaffer On Games — Glenn Fiedler",
+     "Mechanical Sympathy — Martin Thompson"
+    ],
+    "sites": [
+     "LeeSeshia.org (material aberto do livro Introduction to Embedded Systems)",
+     "gameprogrammingpatterns.com"
+    ]
+   },
+   "termos_busca": [
+    "real-time vs embedded vs game systems architecture constraints",
+    "cyber-physical systems design constraints",
+    "soft real-time vs low latency difference",
+    "quality attributes embedded real-time systems",
+    "when general architecture rules do not apply",
+    "restrições de sistemas de tempo real e embarcados",
+    "sistemas ciberfísicos arquitetura",
+    "diferença entre baixa latência e tempo real",
+    "atributos de qualidade em sistemas embarcados",
+    "domínios especializados de software"
+   ]
+  },
+  {
+   "ordem": 2,
+   "slug": "sistemas-de-tempo-real",
+   "titulo": "Sistemas de tempo real",
+   "escopo": "Projeto de sistemas cuja correção depende do instante em que o resultado é produzido. Classificação rígido, firme e brando; prazos, períodos, jitter e função de utilidade do resultado atrasado. Modelo de tarefas periódicas, esporádicas e aperiódicas. Tempo de execução no pior caso: análise estática, medição e margem. Escalonamento por prioridade fixa e dinâmica, executivo cíclico, e análise de escalonabilidade (limite de utilização, análise de tempo de resposta). Compartilhamento de recursos sob prazo: inversão de prioridade e protocolos de herança e de teto de prioridade. Fontes de não determinismo e como eliminá-las ou limitá-las: alocação dinâmica, coleta de memória, paginação, caches e efeitos de hardware, interrupções, gerência de energia, interferência entre núcleos. Núcleo de tempo real em comparação com núcleo de propósito geral e preempção do núcleo. Projeto disparado por tempo em comparação com disparado por evento. Criticidade mista, isolamento temporal e reserva de orçamento de execução. Tempo real brando no caminho crítico de serviços: pré-alocação, estruturas sem espera, afinidade e isolamento de processador, espera ativa, evitar chamadas bloqueantes, controle de pausas do runtime. Tempo real distribuído: sincronização de relógios como requisito, redes com latência limitada, prazo fim a fim. Sobrecarga e degradação: descarte por prazo, modos de operação, tarefa de vigilância de prazo. Medição e evidência: histogramas de latência no pior caso, omissão coordenada, testes de estresse temporal, rastreio de eventos do escalonador.",
+   "perguntas_chave": [
+    "Como classificar um requisito temporal em rígido, firme ou brando, e o que cada classe exige de projeto e de evidência?",
+    "Como estimar o tempo de execução no pior caso e quanta margem aplicar quando a análise estática não é viável?",
+    "Quando usar prioridade fixa, prioridade dinâmica por prazo ou executivo cíclico, e como provar que o conjunto de tarefas é escalonável?",
+    "O que é inversão de prioridade, como herança e teto de prioridade a limitam, e que erros de projeto a reintroduzem?",
+    "Quais são as fontes de jitter e de pausas imprevisíveis em hardware, núcleo e runtime, e qual a técnica para cada uma?",
+    "Quando um núcleo de propósito geral com preempção basta e quando é preciso um núcleo de tempo real dedicado?",
+    "Que diferenças existem entre projeto disparado por tempo e disparado por evento em previsibilidade, testabilidade e uso de recursos?",
+    "Como isolar tarefas de criticidades diferentes no mesmo hardware sem que a de menor criticidade roube tempo da maior?",
+    "Que técnicas reduzem a latência de cauda e o jitter no caminho crítico de um serviço de tempo real brando?",
+    "Como o sistema deve se comportar em sobrecarga, quando nem todos os prazos podem ser cumpridos?",
+    "Como medir latência no pior caso sem cair na omissão coordenada, e que evidência é aceitável para afirmar que os prazos são cumpridos?",
+    "Como tratar prazos fim a fim quando o processamento atravessa rede e vários nós?"
+   ],
+   "nao_cobre": [
+    "Percentis, latência de cauda e orçamento de latência em serviços de requisição e resposta em geral (escalabilidade-e-performance)",
+    "Profiling e benchmarking genéricos (escalabilidade-e-performance)",
+    "Primitivas de sincronização, algoritmos sem bloqueio, deadlock e modelos de concorrência em geral (concorrencia-e-estado)",
+    "Relógios lógicos e físicos como tema de consistência distribuída (sistemas-distribuidos-e-consistencia)",
+    "Modelo de tempo civil, fusos e relógio como dependência (tempo-dinheiro-e-identificadores)",
+    "Timeouts, retries e proteção contra sobrecarga em serviços comuns (resiliencia-e-tolerancia-a-falhas)",
+    "Processamento de streams e janelas de eventos (engenharia-de-dados-e-analitica)",
+    "Restrições de memória, energia e firmware (tópico embarcados-e-iot)",
+    "Orçamento de quadro e laço de jogo (tópico jogos-e-simulacao)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Hard Real-Time Computing Systems: Predictable Scheduling Algorithms and Applications — Giorgio C. Buttazzo",
+     "Real-Time Systems — Jane W. S. Liu",
+     "Real-Time Systems: Design Principles for Distributed Embedded Applications — Hermann Kopetz",
+     "Real-Time Systems and Programming Languages — Alan Burns, Andy Wellings",
+     "Systems Performance: Enterprise and the Cloud — Brendan Gregg"
+    ],
+    "artigos": [
+     "Scheduling Algorithms for Multiprogramming in a Hard-Real-Time Environment — C. L. Liu, James W. Layland (Journal of the ACM, 1973)",
+     "Priority Inheritance Protocols: An Approach to Real-Time Synchronization — Lui Sha, Ragunathan Rajkumar, John P. Lehoczky (IEEE Transactions on Computers, 1990)",
+     "The Worst-Case Execution-Time Problem — Overview of Methods and Survey of Tools — Reinhard Wilhelm et al. (ACM TECS, 2008)",
+     "Preemptive Scheduling of Multi-criticality Systems with Varying Degrees of Execution Time Assurance — Steve Vestal (RTSS, 2007)",
+     "The Tail at Scale — Jeffrey Dean, Luiz André Barroso (Communications of the ACM, 2013)",
+     "What Really Happened on Mars? — relato de Mike Jones sobre a inversão de prioridade no Mars Pathfinder (1997)"
+    ],
+    "blogs": [
+     "Mechanical Sympathy — Martin Thompson",
+     "How NOT to Measure Latency — palestra de Gil Tene",
+     "LWN.net — artigos sobre preempção de tempo real no núcleo",
+     "Brendan Gregg's Blog"
+    ],
+    "sites": [
+     "wiki.linuxfoundation.org/realtime",
+     "OSADL (Open Source Automation Development Lab) — medições de latência",
+     "IEEE Real-Time Systems Symposium (RTSS) — anais"
+    ]
+   },
+   "termos_busca": [
+    "hard vs soft vs firm real-time systems",
+    "worst-case execution time analysis",
+    "rate monotonic scheduling",
+    "earliest deadline first schedulability",
+    "response time analysis fixed priority",
+    "priority inversion priority inheritance priority ceiling",
+    "jitter sources garbage collection page faults interrupts",
+    "real-time operating system vs general purpose kernel preemption",
+    "time-triggered vs event-triggered architecture",
+    "mixed criticality systems temporal isolation",
+    "coordinated omission latency measurement",
+    "low latency programming techniques CPU isolation busy spinning",
+    "sistemas de tempo real rígido e brando",
+    "análise de escalonabilidade",
+    "tempo de execução no pior caso",
+    "inversão de prioridade herança de prioridade",
+    "determinismo e jitter em sistemas de tempo real",
+    "sistema operacional de tempo real",
+    "latência de cauda em tempo real brando",
+    "criticidade mista"
+   ]
+  },
+  {
+   "ordem": 3,
+   "slug": "embarcados-e-iot",
+   "titulo": "Sistemas embarcados e IoT",
+   "escopo": "Projeto de software que roda em dispositivos com recursos limitados, acoplado a hardware e operando em campo, e da plataforma que gerencia frotas desses dispositivos. Restrições de memória, processamento, armazenamento e energia e seu efeito no projeto: alocação estática, pilha dimensionada, desgaste de memória não volátil, modos de baixo consumo e ciclo de trabalho. Arquiteturas de firmware: laço principal, laço com interrupções, núcleo de tempo real, sistema operacional completo; tratamento de interrupções e compartilhamento de dados com o código principal. Camada de abstração de hardware, drivers e portabilidade. Inicialização, carregador de inicialização e cadeia de confiança. Atualização remota de firmware: imagens redundantes e troca atômica, confirmação pós-inicialização e reversão automática, atualização diferencial, assinatura e proteção contra retrocesso de versão, implantação gradual na frota, convivência de versões e dispositivos que ficam meses desligados. Conectividade intermitente: armazenar e encaminhar, filas locais com limite, reconexão com recuo e espalhamento, protocolos leves de publicação e assinatura e de requisição restrita, compactação e codificação binária, representação do estado desejado e reportado do dispositivo. Provisionamento, identidade do dispositivo, raiz de confiança em hardware e ciclo de vida até o descarte. Robustez em campo: cão de guarda, recuperação de falhas, detecção de queda de tensão, modo seguro, registro de falhas persistente. Gestão e observabilidade de frota: telemetria com orçamento de banda e energia, diagnóstico remoto, configuração remota. Divisão entre borda e nuvem e uso de gateways. Ingestão no servidor na medida em que as características do dispositivo a condicionam (rajadas de reconexão, mensagens fora de ordem e duplicadas, relógio não confiável). Testes: simulação, emulação, hardware no laço, testes em bancada e em campo. Noções de segurança funcional e de normas de codificação para software crítico.",
+   "perguntas_chave": [
+    "Como as restrições de memória, processamento e energia mudam decisões de projeto que seriam triviais em um servidor?",
+    "Quando basta um laço principal com interrupções e quando adotar um núcleo de tempo real ou um sistema operacional completo?",
+    "Como estruturar a abstração de hardware para permitir teste fora do dispositivo e troca de componentes?",
+    "Como projetar atualização remota que nunca deixe o dispositivo inutilizável, mesmo com queda de energia no meio do processo?",
+    "Como implantar uma versão de firmware gradualmente em uma frota heterogênea, detectar regressão e reverter?",
+    "Como o dispositivo e a plataforma devem se comportar com conectividade intermitente, cara ou de baixa banda?",
+    "Como modelar o estado desejado e o estado reportado de um dispositivo que fica desconectado por longos períodos?",
+    "Como provisionar identidade e credenciais por dispositivo na fabricação e revogá-las em caso de comprometimento ou descarte?",
+    "Que mecanismos garantem recuperação autônoma de travamentos e falhas em campo, sem intervenção humana?",
+    "Que telemetria coletar de uma frota com orçamento limitado de banda e bateria, e como diagnosticar falhas remotamente?",
+    "Como decidir o que processar no dispositivo, no gateway ou na nuvem?",
+    "Como o servidor deve absorver rajadas de reconexão e dados atrasados, duplicados ou com carimbo de tempo errado?",
+    "Como testar firmware em diferentes níveis (simulação, emulação, hardware no laço) e o que cada nível deixa de pegar?",
+    "Que práticas de segurança funcional e normas de codificação se aplicam quando a falha do software pode causar dano físico?"
+   ],
+   "nao_cobre": [
+    "Sincronização offline, CRDTs e resolução de conflitos (sistemas-distribuidos-e-consistencia)",
+    "Distribuição de aplicativos móveis e convivência com versões antigas em campo no cliente móvel (arquitetura-de-clientes)",
+    "Criptografia, gestão de segredos, cadeia de suprimentos e threat modeling em geral (seguranca-por-design); aqui só o que é específico do dispositivo",
+    "Autenticação e autorização em geral (identidade-e-acesso)",
+    "Deploy canary, feature flags e pipeline de entrega em geral (entrega-continua); aqui só a implantação de firmware em frota",
+    "Brokers, filas e garantias de entrega em geral (mensageria-e-processamento-assincrono)",
+    "Pipelines, streams e séries temporais analíticas (engenharia-de-dados-e-analitica)",
+    "Teoria de escalonamento, pior caso de execução e inversão de prioridade (tópico sistemas-de-tempo-real)",
+    "Observabilidade genérica de serviços (observabilidade-e-operacao)",
+    "Projeto de hardware e eletrônica"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Making Embedded Systems: Design Patterns for Great Software — Elecia White",
+     "Better Embedded System Software — Philip Koopman",
+     "Programming Embedded Systems: With C and GNU Development Tools — Michael Barr, Anthony Massa",
+     "Test Driven Development for Embedded C — James W. Grenning",
+     "Introduction to Embedded Systems: A Cyber-Physical Systems Approach — Edward A. Lee, Sanjit A. Seshia"
+    ],
+    "artigos": [
+     "RFC 9019 — A Firmware Update Architecture for Internet of Things (IETF SUIT)",
+     "RFC 7228 — Terminology for Constrained-Node Networks (IETF)",
+     "RFC 7252 — The Constrained Application Protocol (CoAP)",
+     "Survivable Key Compromise in Software Update Systems — Justin Samuel, Nick Mathewson, Justin Cappos, Roger Dingledine (ACM CCS, 2010)",
+     "The Power of Ten: Rules for Developing Safety-Critical Code — Gerard J. Holzmann (IEEE Computer, 2006)",
+     "NISTIR 8259 — Foundational Cybersecurity Activities for IoT Device Manufacturers"
+    ],
+    "blogs": [
+     "Interrupt — blog de engenharia de firmware da Memfault",
+     "Embedded Artistry",
+     "Better Embedded System SW — Philip Koopman",
+     "The Embedded Muse — Jack Ganssle",
+     "Embedded.fm"
+    ],
+    "sites": [
+     "OWASP Internet of Things Project",
+     "ETSI EN 303 645 — Cyber Security for Consumer Internet of Things",
+     "Especificação OASIS MQTT",
+     "Uptane (uptane.org) — padrão de atualização segura para veículos",
+     "Barr Group — Embedded C Coding Standard",
+     "Diretrizes MISRA C"
+    ]
+   },
+   "termos_busca": [
+    "embedded firmware architecture super loop vs RTOS",
+    "hardware abstraction layer design embedded",
+    "OTA firmware update A/B partitions rollback",
+    "delta firmware update signing anti-rollback",
+    "staged fleet rollout firmware",
+    "intermittent connectivity store and forward IoT",
+    "device shadow digital twin desired reported state",
+    "IoT device provisioning identity secure element",
+    "watchdog timer design brownout recovery",
+    "low power design duty cycling embedded",
+    "edge vs cloud processing IoT gateway",
+    "hardware-in-the-loop testing firmware",
+    "constrained devices MQTT CoAP",
+    "functional safety software coding standards",
+    "arquitetura de firmware embarcado",
+    "atualização OTA de firmware com reversão",
+    "conectividade intermitente IoT armazenar e encaminhar",
+    "provisionamento e identidade de dispositivos IoT",
+    "gestão de frota de dispositivos",
+    "cão de guarda watchdog sistemas embarcados",
+    "teste hardware no laço",
+    "segurança funcional de software embarcado"
+   ]
+  },
+  {
+   "ordem": 4,
+   "slug": "jogos-e-simulacao",
+   "titulo": "Jogos e simulação",
+   "escopo": "Projeto de software interativo ou de simulação que avança um estado de mundo em passos de tempo sob orçamento fixo por ciclo. Laço principal: passo fixo e variável, acumulador, interpolação e extrapolação na apresentação, desacoplamento entre simulação e renderização, espiral da morte, orçamento de quadro e ritmo de quadros. Organização do estado e do comportamento: entidade-componente-sistema, composição em vez de herança, projeto orientado a dados, localidade de cache, ordem de execução de sistemas e paralelização por tarefas dentro do quadro. Gerência de memória por quadro: arenas, pools, evitar alocação e pausas no caminho quente. Entrada, eventos e comandos. Determinismo de simulação: ponto flutuante, ordem de iteração, geração pseudoaleatória com semente, e seus usos (reprodução, repetição, teste, sincronização). Sincronização de estado em rede: servidor autoritativo, passo travado determinístico, replicação por instantâneos e por deltas, compressão e priorização de estado, predição no cliente e reconciliação, interpolação de entidades remotas, compensação de latência, reversão e reexecução, taxa de ciclo do servidor e de envio, transporte não confiável com confiabilidade seletiva, tolerância a perda, jitter e reordenação. Gestão de interesse e particionamento espacial do mundo. Sessões, pareamento de partidas e servidores de jogo dedicados com estado em memória, na medida em que diferem de serviços comuns. Modelo de confiança e prevenção de trapaça por projeto. Persistência de mundo, salvamento e gravação de repetição. Simulação fora de jogos: simulação por eventos discretos, avanço por passo de tempo, integração numérica e estabilidade, simulação mais rápida que o tempo real, reprodutibilidade e validação do modelo. Testes: repetição determinística, robôs de carga, simulação de condições de rede.",
+   "perguntas_chave": [
+    "Por que usar passo de tempo fixo na simulação, e como conciliá-lo com taxa de quadros variável na apresentação?",
+    "Como distribuir o orçamento de quadro entre simulação, renderização e demais subsistemas, e o que fazer quando ele estoura?",
+    "Quando entidade-componente-sistema e projeto orientado a dados compensam em relação a uma hierarquia de objetos, e quais são os custos?",
+    "Como evitar alocação e pausas de runtime dentro do quadro?",
+    "O que é necessário para que uma simulação seja determinística entre execuções e entre máquinas, e o que quebra isso?",
+    "Como escolher entre servidor autoritativo com instantâneos, passo travado determinístico e reversão com reexecução para um dado tipo de jogo?",
+    "Como predição no cliente, reconciliação, interpolação e compensação de latência funcionam juntas, e que artefatos cada uma introduz?",
+    "Como definir a taxa de ciclo do servidor e a taxa de envio, e como reduzir o volume de estado replicado por cliente?",
+    "Como limitar o que cada cliente recebe e processa em mundos grandes?",
+    "Que decisões de arquitetura reduzem a superfície de trapaça, partindo de que o cliente não é confiável?",
+    "Em que servidores de jogo com estado em memória diferem de serviços stateless em alocação, escala e implantação?",
+    "Como projetar salvamento, persistência de mundo e gravação de repetição que sobrevivam a mudanças de versão?",
+    "Quando usar simulação por eventos discretos em vez de passo de tempo, e como garantir estabilidade numérica e reprodutibilidade?",
+    "Como testar jogabilidade em rede sob latência, perda e jitter, e como reproduzir um defeito de forma determinística?"
+   ],
+   "nao_cobre": [
+    "Máquinas de estado explícitas e modelos de concorrência em geral (concorrencia-e-estado)",
+    "Gerência de estado de interface e performance de clientes web e mobile (arquitetura-de-clientes)",
+    "Modelos de consistência, CRDTs e sincronização offline em geral (sistemas-distribuidos-e-consistencia)",
+    "Serviços stateless, balanceamento de carga e autoscaling em geral (escalabilidade-e-performance)",
+    "Abuso e fraude em geral (seguranca-por-design); aqui só o modelo de confiança cliente-servidor do jogo",
+    "Teoria de escalonamento e garantias de prazo (tópico sistemas-de-tempo-real)",
+    "Renderização gráfica, áudio, física detalhada e inteligência artificial de personagens",
+    "Design de jogo, monetização e produção de conteúdo",
+    "Componentes de produto como notificações e pagamentos (componentes-comuns-de-produto)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Game Programming Patterns — Robert Nystrom",
+     "Game Engine Architecture — Jason Gregory",
+     "Multiplayer Game Programming: Architecting Networked Games — Joshua Glazer, Sanjay Madhav",
+     "Data-Oriented Design — Richard Fabian",
+     "Simulation Modeling and Analysis — Averill M. Law"
+    ],
+    "artigos": [
+     "Latency Compensating Methods in Client/Server In-game Protocol Design and Optimization — Yahn W. Bernier (GDC, 2001)",
+     "1500 Archers on a 28.8: Network Programming in Age of Empires and Beyond — Paul Bettner, Mark Terrano (GDC, 2001)",
+     "The TRIBES Engine Networking Model — Mark Frohnmayer, Tim Gift (GDC, 2000)",
+     "Overwatch Gameplay Architecture and Netcode — Timothy Ford (GDC, 2017)",
+     "I Shot You First: Networking the Gameplay of Halo: Reach — David Aldridge (GDC, 2011)",
+     "Data-Oriented Design and C++ — Mike Acton (CppCon, 2014)"
+    ],
+    "blogs": [
+     "Gaffer On Games — Glenn Fiedler (Fix Your Timestep!, série Networked Physics e Game Networking)",
+     "Fast-Paced Multiplayer — Gabriel Gambetta",
+     "ECS FAQ — Sander Mertens",
+     "Riot Games Technology Blog — artigos sobre netcode e determinismo"
+    ],
+    "sites": [
+     "gameprogrammingpatterns.com",
+     "gafferongames.com",
+     "Valve Developer Community — Source Multiplayer Networking",
+     "GDC Vault",
+     "GGPO — documentação sobre rollback networking"
+    ]
+   },
+   "termos_busca": [
+    "game loop fixed timestep interpolation",
+    "fix your timestep accumulator",
+    "entity component system architecture",
+    "data-oriented design cache locality",
+    "frame budget frame pacing",
+    "deterministic simulation floating point lockstep",
+    "client-side prediction server reconciliation",
+    "lag compensation entity interpolation",
+    "rollback netcode",
+    "snapshot interpolation delta compression",
+    "authoritative server tick rate",
+    "interest management area of interest",
+    "dedicated game server architecture matchmaking",
+    "cheat prevention authoritative server design",
+    "discrete event simulation vs time stepping",
+    "replay system deterministic",
+    "laço de jogo passo fixo",
+    "entidade componente sistema ECS",
+    "projeto orientado a dados",
+    "sincronização de estado em rede em jogos",
+    "predição no cliente e reconciliação",
+    "compensação de latência",
+    "simulação determinística",
+    "simulação por eventos discretos",
+    "servidor autoritativo de jogo"
+   ]
+  }
+ ]
+}
