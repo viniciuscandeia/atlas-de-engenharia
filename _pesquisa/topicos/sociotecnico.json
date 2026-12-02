@@ -1,0 +1,1007 @@
+{
+ "topicos": [
+  {
+   "ordem": 1,
+   "slug": "fundamentos-de-sistemas-sociotecnicos",
+   "titulo": "Fundamentos de sistemas sociotécnicos",
+   "escopo": "O que significa tratar software como sistema sociotécnico: pessoas, estrutura organizacional, processos e tecnologia projetados em conjunto. Origem do conceito, otimização conjunta, arquitetura como produto de comunicação e incentivos, vocabulário do assunto (time, fronteira, ownership, carga cognitiva, fluxo) e mapa de como os demais tópicos se relacionam.",
+   "perguntas_chave": [
+    "O que é um sistema sociotécnico e por que decisões de arquitetura são também decisões organizacionais?",
+    "O que é otimização conjunta e o que acontece quando só o lado técnico é otimizado?",
+    "Quais sinais indicam que um problema técnico tem causa organizacional?",
+    "Como incentivos e estrutura de comunicação moldam o software produzido?"
+   ],
+   "nao_cobre": [
+    "Lei de Conway em detalhe (tópico próprio)",
+    "processo ágil, fluxo e cadência (27)",
+    "governança de decisões de arquitetura (18)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Team Topologies (Matthew Skelton, Manuel Pais)",
+     "Peopleware (Tom DeMarco, Timothy Lister)",
+     "The Mythical Man-Month (Frederick Brooks)",
+     "Accelerate (Nicole Forsgren, Jez Humble, Gene Kim)"
+    ],
+    "artigos": [
+     "Some Social and Psychological Consequences of the Longwall Method of Coal-Getting (Trist, Bamforth, 1951)",
+     "Programming as Theory Building (Peter Naur, 1985)",
+     "Do Artifacts Have Politics? (Langdon Winner, 1980)"
+    ],
+    "blogs": [
+     "martinfowler.com"
+    ],
+    "sites": [
+     "teamtopologies.com",
+     "dora.dev"
+    ]
+   },
+   "termos_busca": [
+    "sociotechnical systems software engineering",
+    "joint optimization sociotechnical",
+    "sociotechnical architecture",
+    "sistemas sociotécnicos engenharia de software",
+    "otimização conjunta sociotécnica"
+   ]
+  },
+  {
+   "ordem": 2,
+   "slug": "lei-de-conway",
+   "titulo": "Lei de Conway e a hipótese do espelhamento",
+   "escopo": "Enunciado original e interpretações da lei de Conway, evidência empírica (hipótese do espelhamento, congruência sociotécnica, efeito da estrutura organizacional na qualidade), mecanismos que a produzem (custo de comunicação, limites de coordenação), limites da lei e como diagnosticar em um sistema existente o espelhamento entre organização e arquitetura.",
+   "perguntas_chave": [
+    "O que a lei de Conway afirma exatamente e o que ela não afirma?",
+    "Qual a evidência empírica de que a estrutura organizacional se reflete na arquitetura e na qualidade?",
+    "Como identificar, em um sistema existente, acoplamentos causados pela estrutura de comunicação?",
+    "Em que situações o espelhamento é quebrado de propósito e a que custo?"
+   ],
+   "nao_cobre": [
+    "manobra inversa e desenho deliberado de times (tópico de alinhamento entre times e arquitetura)",
+    "bounded contexts como técnica de modelagem (1)",
+    "granularidade de serviços (2)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "The Mythical Man-Month (Frederick Brooks)",
+     "Team Topologies (Matthew Skelton, Manuel Pais)"
+    ],
+    "artigos": [
+     "How Do Committees Invent? (Melvin Conway, 1968)",
+     "Exploring the Duality between Product and Organizational Architectures: A Test of the Mirroring Hypothesis (MacCormack, Rusnak, Baldwin, 2012)",
+     "The Mirroring Hypothesis: Theory, Evidence, and Exceptions (Colfer, Baldwin, 2016)",
+     "The Influence of Organizational Structure on Software Quality (Nagappan, Murphy, Basili, 2008)",
+     "Socio-Technical Congruence: A Framework for Assessing the Impact of Technical and Work Dependencies on Software Development Productivity (Cataldo, Herbsleb, Carley, 2008)",
+     "On the Criteria To Be Used in Decomposing Systems into Modules (David Parnas, 1972)"
+    ],
+    "blogs": [
+     "martinfowler.com (bliki: Conway's Law)"
+    ],
+    "sites": [
+     "melconway.com"
+    ]
+   },
+   "termos_busca": [
+    "Conway's law",
+    "mirroring hypothesis",
+    "socio-technical congruence",
+    "organizational structure software quality",
+    "lei de Conway",
+    "hipótese do espelhamento"
+   ]
+  },
+  {
+   "ordem": 3,
+   "slug": "alinhamento-entre-times-e-arquitetura",
+   "titulo": "Alinhamento entre times e arquitetura: manobra inversa de Conway e planos de fratura",
+   "escopo": "Desenho deliberado da organização para obter a arquitetura desejada: manobra inversa de Conway, times alinhados a fluxo de valor e a contextos de negócio, planos de fratura para dividir sistemas e times (domínio, cadência de mudança, risco, regulação, tecnologia, localização), pré-condições e falhas típicas da manobra, e como sequenciar mudança organizacional e mudança arquitetural.",
+   "perguntas_chave": [
+    "Quando faz sentido reorganizar times para mudar a arquitetura, e quando isso falha?",
+    "Quais planos de fratura servem para dividir um sistema e seus times?",
+    "Como alinhar fronteiras de times a contextos de negócio sem criar dependências cruzadas?",
+    "O que vem primeiro: mudar a estrutura de times ou a estrutura do software?"
+   ],
+   "nao_cobre": [
+    "identificação de bounded contexts e context mapping (1)",
+    "decomposição de monolito em serviços como técnica (2)",
+    "tipos de time e modos de interação (tópico de topologias de times)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Team Topologies (Matthew Skelton, Manuel Pais)",
+     "Building Microservices (Sam Newman)",
+     "Domain-Driven Design (Eric Evans)",
+     "Accelerate (Nicole Forsgren, Jez Humble, Gene Kim)"
+    ],
+    "artigos": [
+     "How Do Committees Invent? (Melvin Conway, 1968)"
+    ],
+    "blogs": [
+     "martinfowler.com",
+     "Thoughtworks Technology Radar (Inverse Conway Maneuver)"
+    ],
+    "sites": [
+     "teamtopologies.com"
+    ]
+   },
+   "termos_busca": [
+    "inverse Conway maneuver",
+    "fracture planes team topologies",
+    "stream-aligned teams bounded context",
+    "team boundaries software architecture alignment",
+    "manobra inversa de Conway",
+    "planos de fratura times"
+   ]
+  },
+  {
+   "ordem": 4,
+   "slug": "carga-cognitiva-de-times",
+   "titulo": "Carga cognitiva de times como restrição de projeto",
+   "escopo": "Carga cognitiva (intrínseca, extrínseca, pertinente) aplicada a times de software: como estimar a carga de um time, limite de domínios e sistemas por time, tamanho de time e limites de confiança, sintomas de sobrecarga, e alavancas para reduzi-la (dividir responsabilidades, abstrair complexidade, padronizar, remover trabalho acidental).",
+   "perguntas_chave": [
+    "Como avaliar se um time tem mais sistemas e domínios do que consegue sustentar?",
+    "Quais tipos de carga cognitiva existem e quais devem ser reduzidos?",
+    "Quais sintomas indicam sobrecarga cognitiva de um time?",
+    "Como a carga cognitiva deve limitar o tamanho de um serviço ou de um domínio atribuído a um time?"
+   ],
+   "nao_cobre": [
+    "complexidade de código e legibilidade (3)",
+    "toil operacional (12)",
+    "medição de experiência do desenvolvedor (tópico próprio)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Team Topologies (Matthew Skelton, Manuel Pais)",
+     "A Philosophy of Software Design (John Ousterhout)",
+     "The Programmer's Brain (Felienne Hermans)"
+    ],
+    "artigos": [
+     "Cognitive Load During Problem Solving: Effects on Learning (John Sweller, 1988)"
+    ],
+    "blogs": [
+     "martinfowler.com"
+    ],
+    "sites": [
+     "teamtopologies.com"
+    ]
+   },
+   "termos_busca": [
+    "team cognitive load",
+    "cognitive load software teams",
+    "team size trust boundaries Dunbar",
+    "carga cognitiva de times",
+    "carga cognitiva engenharia de software"
+   ]
+  },
+  {
+   "ordem": 5,
+   "slug": "topologias-de-times",
+   "titulo": "Topologias de times: tipos de time e modos de interação",
+   "escopo": "Os tipos fundamentais de time (alinhado a fluxo, plataforma, habilitador, subsistema complicado), os modos de interação (colaboração, serviço consumido de forma autônoma, facilitação), critérios para escolher cada um, evolução das topologias ao longo do tempo, sensoriamento organizacional, comparação com outros modelos de organização (times por componente, por função, por projeto, matriciais) e antipadrões de topologia.",
+   "perguntas_chave": [
+    "Quais são os tipos de time e que responsabilidade cada um deve ter?",
+    "Quando usar colaboração, serviço autônomo ou facilitação entre dois times?",
+    "Como a topologia deve mudar à medida que o sistema e a organização amadurecem?",
+    "Quais antipadrões de organização (silos funcionais, times por projeto, time de arquitetura isolado) surgem e como corrigi-los?",
+    "Como times por componente se comparam a times por fluxo de valor?"
+   ],
+   "nao_cobre": [
+    "plataforma interna como produto em profundidade (tópico próprio)",
+    "processo ágil e cadência dentro do time (27)",
+    "escalas de on-call (12)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Team Topologies (Matthew Skelton, Manuel Pais)",
+     "Remote Team Interactions Workbook (Matthew Skelton, Manuel Pais)",
+     "Accelerate (Nicole Forsgren, Jez Humble, Gene Kim)",
+     "Team of Teams (Stanley McChrystal)"
+    ],
+    "artigos": [
+     "Scaling Agile @ Spotify with Tribes, Squads, Chapters & Guilds (Henrik Kniberg, Anders Ivarsson, 2012)"
+    ],
+    "blogs": [
+     "martinfowler.com (Team Topologies)"
+    ],
+    "sites": [
+     "teamtopologies.com",
+     "DevOps Topologies (web.devopstopologies.com)"
+    ]
+   },
+   "termos_busca": [
+    "team topologies",
+    "stream-aligned team platform team enabling team complicated subsystem",
+    "team interaction modes collaboration x-as-a-service facilitating",
+    "feature teams vs component teams",
+    "topologias de times",
+    "modos de interação entre times"
+   ]
+  },
+  {
+   "ordem": 6,
+   "slug": "ownership-de-codigo-e-servicos",
+   "titulo": "Ownership de código, serviços e dados",
+   "escopo": "Modelos de propriedade (forte, fraca, coletiva), responsabilidade de ponta a ponta de quem constrói por operar, registro de donos e catálogo de responsabilidades, sistemas órfãos e compartilhados, transferência de ownership entre times, propriedade de dados e de bibliotecas comuns, e efeito do ownership na qualidade e na velocidade.",
+   "perguntas_chave": [
+    "Quais modelos de ownership de código existem e quando cada um se aplica?",
+    "O que um time dono de um serviço precisa assumir de ponta a ponta?",
+    "Como tratar código e serviços sem dono ou com muitos donos?",
+    "Como transferir um sistema entre times sem perder conhecimento nem responsabilidade?",
+    "Qual a evidência sobre ownership e defeitos?"
+   ],
+   "nao_cobre": [
+    "code review como prática (11)",
+    "on-call e gestão de incidentes (12)",
+    "revisão de prontidão para produção (12)",
+    "atribuição de custo por time (20)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Software Engineering at Google (Titus Winters, Tom Manshreck, Hyrum Wright)",
+     "Team Topologies (Matthew Skelton, Manuel Pais)",
+     "Building Microservices (Sam Newman)"
+    ],
+    "artigos": [
+     "Don't Touch My Code! Examining the Effects of Ownership on Software Quality (Bird, Nagappan, Murphy, Gall, Devanbu, 2011)"
+    ],
+    "blogs": [
+     "martinfowler.com (bliki: CodeOwnership)"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "code ownership models strong weak collective",
+    "service ownership you build it you run it",
+    "orphaned services ownership transfer",
+    "ownership de código",
+    "propriedade de serviços times",
+    "transferência de ownership de sistema"
+   ]
+  },
+  {
+   "ordem": 7,
+   "slug": "coordenacao-e-dependencias-entre-times",
+   "titulo": "Coordenação e dependências entre times",
+   "escopo": "Custo de coordenação e como reduzi-lo: interface pública de um time (o que oferece, como pedir, expectativas), tipos de dependência entre times e seu mapeamento, filas e tempo de espera entre times, contribuição entre fronteiras por modelo de código aberto interno, comunidades de prática e guildas, acordos entre times e decisões que atravessam fronteiras.",
+   "perguntas_chave": [
+    "Como tornar explícita a interface de um time para os demais?",
+    "Como mapear e reduzir dependências bloqueantes entre times?",
+    "Quando permitir que um time altere código de outro e sob quais regras?",
+    "Como padronizar práticas entre times sem criar um gargalo central?",
+    "Como medir o custo de espera causado por dependências?"
+   ],
+   "nao_cobre": [
+    "contratos técnicos de API (9)",
+    "processo de decisão e governança de arquitetura (18)",
+    "planejamento de roadmap (1)",
+    "modos de interação em si (tópico de topologias de times)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Team Topologies (Matthew Skelton, Manuel Pais)",
+     "The Mythical Man-Month (Frederick Brooks)",
+     "The Principles of Product Development Flow (Donald Reinertsen)",
+     "Software Engineering at Google (Titus Winters, Tom Manshreck, Hyrum Wright)"
+    ],
+    "artigos": [
+     "An Empirical Study of Speed and Communication in Globally Distributed Software Development (Herbsleb, Mockus, 2003)"
+    ],
+    "blogs": [
+     "martinfowler.com"
+    ],
+    "sites": [
+     "InnerSource Commons (innersourcecommons.org)",
+     "teamtopologies.com (Team API)"
+    ]
+   },
+   "termos_busca": [
+    "team API",
+    "cross-team dependencies coordination cost",
+    "inner source patterns",
+    "communities of practice guilds engineering",
+    "dependências entre times",
+    "coordenação entre times de software",
+    "inner source"
+   ]
+  },
+  {
+   "ordem": 8,
+   "slug": "plataforma-interna-como-produto",
+   "titulo": "Plataforma interna como produto",
+   "escopo": "O lado organizacional da plataforma interna: plataforma como produto com usuários internos, plataforma mínima viável, caminhos pavimentados e padrões opcionais versus obrigatórios, autosserviço, modelo de adoção e de financiamento, medição de sucesso da plataforma, relação entre time de plataforma e times de produto, e falhas típicas (plataforma imposta, time de plataforma como fila de chamados).",
+   "perguntas_chave": [
+    "O que distingue uma plataforma interna tratada como produto de um time de infraestrutura tradicional?",
+    "Quando uma organização deve começar a investir em plataforma e qual o menor escopo útil?",
+    "Como equilibrar caminho pavimentado com autonomia dos times?",
+    "Como medir se a plataforma reduz carga cognitiva e tempo de entrega?"
+   ],
+   "nao_cobre": [
+    "infraestrutura como código, ambientes e modelos de computação (26)",
+    "pipeline de implantação (13)",
+    "construir × comprar (18)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Platform Engineering (Camille Fournier, Ian Nowland)",
+     "Team Topologies (Matthew Skelton, Manuel Pais)"
+    ],
+    "artigos": [
+     "CNCF Platforms White Paper (CNCF TAG App Delivery)"
+    ],
+    "blogs": [
+     "martinfowler.com (What I Talk About When I Talk About Platforms, Evan Bottcher)",
+     "Thoughtworks Technology Radar"
+    ],
+    "sites": [
+     "tag-app-delivery.cncf.io",
+     "teamtopologies.com"
+    ]
+   },
+   "termos_busca": [
+    "platform as a product internal developer platform",
+    "thinnest viable platform",
+    "paved road golden path",
+    "platform team adoption metrics",
+    "plataforma interna como produto",
+    "engenharia de plataforma",
+    "caminho pavimentado"
+   ]
+  },
+  {
+   "ordem": 9,
+   "slug": "evolucao-da-estrutura-de-times",
+   "titulo": "Evolução da estrutura de times: crescimento, divisão e reorganização",
+   "escopo": "Como a organização muda junto com o sistema: quando dividir, fundir ou encerrar um time, crescimento e efeito de novas pessoas na produtividade, times duradouros versus times por projeto, rotação entre times, reorganizações e seu custo, deriva entre estrutura organizacional e arquitetura, e dimensionamento da capacidade de times frente à carga de sistemas.",
+   "perguntas_chave": [
+    "Quais sinais indicam que um time deve ser dividido ou fundido?",
+    "Como dividir um time preservando conhecimento e ownership?",
+    "Por que adicionar pessoas a um time atrasado costuma atrasá-lo mais?",
+    "Como conduzir uma reorganização minimizando perda de contexto?",
+    "Como detectar deriva entre o desenho de times e a arquitetura atual?"
+   ],
+   "nao_cobre": [
+    "arquitetura evolutiva e fitness functions (18)",
+    "gestão de carreira e avaliação de desempenho",
+    "roadmap incremental (1)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Dynamic Reteaming (Heidi Helfand)",
+     "An Elegant Puzzle (Will Larson)",
+     "The Mythical Man-Month (Frederick Brooks)",
+     "Team Topologies (Matthew Skelton, Manuel Pais)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "lethain.com (Will Larson)",
+     "martinfowler.com"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "dynamic reteaming team split merge",
+    "scaling engineering organization team sizing",
+    "reorg engineering teams cost",
+    "long-lived teams vs project teams",
+    "divisão de times de engenharia",
+    "reorganização de times de software"
+   ]
+  },
+  {
+   "ordem": 10,
+   "slug": "papeis-de-lideranca-tecnica",
+   "titulo": "Papéis de liderança técnica e autoridade de decisão",
+   "escopo": "Quem decide o quê em uma organização de engenharia: liderança técnica de time, engenheiros seniores sem gestão de pessoas, arquiteto como papel versus atividade, separação entre gestão de pessoas e direção técnica, delegação de autoridade, influência sem autoridade formal e antipadrões (arquiteto na torre de marfim, decisão centralizada como gargalo, ausência de dono técnico).",
+   "perguntas_chave": [
+    "Como distribuir autoridade de decisão técnica entre times e papéis transversais?",
+    "O que se espera de uma liderança técnica de time e de um engenheiro de escopo amplo?",
+    "Quando arquitetura deve ser um papel dedicado e quando uma atividade distribuída?",
+    "Como evitar que papéis transversais virem gargalo ou percam contato com o código?"
+   ],
+   "nao_cobre": [
+    "processo formal de decisão, RFCs e ADRs (18)",
+    "gestão de pessoas, contratação e avaliação de desempenho",
+    "papéis de incidente (12)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "The Staff Engineer's Path (Tanya Reilly)",
+     "Staff Engineer: Leadership Beyond the Management Track (Will Larson)",
+     "The Manager's Path (Camille Fournier)",
+     "The Software Architect Elevator (Gregor Hohpe)",
+     "Turn the Ship Around! (L. David Marquet)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "staffeng.com",
+     "martinfowler.com (Scaling the Practice of Architecture, Conversationally, Andrew Harmel-Law)",
+     "lethain.com"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "tech lead role responsibilities",
+    "staff engineer archetypes",
+    "architect role vs activity decentralized decision",
+    "decision rights engineering organization",
+    "liderança técnica",
+    "papel do arquiteto de software",
+    "autoridade de decisão técnica"
+   ]
+  },
+  {
+   "ordem": 11,
+   "slug": "cultura-de-engenharia-e-seguranca-psicologica",
+   "titulo": "Cultura de engenharia, segurança psicológica e incentivos",
+   "escopo": "Fatores culturais que determinam o desempenho de times de software: tipologias de cultura organizacional e fluxo de informação, segurança psicológica, confiança e autonomia, incentivos e métricas que distorcem comportamento, normalização do desvio, esgotamento e ritmo sustentável, e como práticas técnicas e cultura se reforçam.",
+   "perguntas_chave": [
+    "Quais características culturais se correlacionam com desempenho de entrega?",
+    "O que é segurança psicológica e como ela afeta qualidade e aprendizado?",
+    "Como incentivos e metas mal desenhados degradam o sistema técnico?",
+    "Como reconhecer normalização do desvio e esgotamento em um time?"
+   ],
+   "nao_cobre": [
+    "postmortem sem culpa e aprendizado com incidentes (12)",
+    "métricas de fluxo de entrega (13)",
+    "medição de experiência do desenvolvedor (tópico próprio)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Accelerate (Nicole Forsgren, Jez Humble, Gene Kim)",
+     "The Fearless Organization (Amy Edmondson)",
+     "Peopleware (Tom DeMarco, Timothy Lister)",
+     "The Field Guide to Understanding 'Human Error' (Sidney Dekker)"
+    ],
+    "artigos": [
+     "A typology of organisational cultures (Ron Westrum, 2004)",
+     "Psychological Safety and Learning Behavior in Work Teams (Amy Edmondson, 1999)"
+    ],
+    "blogs": [],
+    "sites": [
+     "dora.dev (capabilities: generative organizational culture)",
+     "Google re:Work (rework.withgoogle.com)"
+    ]
+   },
+   "termos_busca": [
+    "Westrum organizational culture generative",
+    "psychological safety software teams",
+    "engineering culture incentives Goodhart",
+    "developer burnout sustainable pace",
+    "segurança psicológica em times de software",
+    "cultura de engenharia"
+   ]
+  },
+  {
+   "ordem": 12,
+   "slug": "trabalho-distribuido-e-comunicacao-assincrona",
+   "titulo": "Trabalho distribuído e comunicação assíncrona",
+   "escopo": "Efeito da distribuição geográfica e de fuso horário sobre a arquitetura e a coordenação: comunicação assíncrona por escrito como padrão, escolha de canal por tipo de decisão, custo de reuniões e interrupções, divisão de trabalho por fuso, registro de contexto para quem não estava presente e relação entre distância e acoplamento entre módulos.",
+   "perguntas_chave": [
+    "Como a distribuição geográfica afeta velocidade e desenho de fronteiras entre times?",
+    "Quais decisões e discussões devem ser assíncronas e quais exigem conversa síncrona?",
+    "Como dividir responsabilidades entre fusos para minimizar esperas?",
+    "Como preservar contexto e decisões para quem trabalha em outro horário?"
+   ],
+   "nao_cobre": [
+    "formatos de documentação de arquitetura e registros de decisão (18)",
+    "cerimônias e cadência ágil (27)",
+    "passagem de turno de on-call (12)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Remote: Office Not Required (Jason Fried, David Heinemeier Hansson)",
+     "Remote Team Interactions Workbook (Matthew Skelton, Manuel Pais)"
+    ],
+    "artigos": [
+     "An Empirical Study of Speed and Communication in Globally Distributed Software Development (Herbsleb, Mockus, 2003)"
+    ],
+    "blogs": [],
+    "sites": [
+     "GitLab Handbook (guia de trabalho remoto e comunicação assíncrona)"
+    ]
+   },
+   "termos_busca": [
+    "asynchronous communication engineering teams",
+    "distributed teams time zones software development",
+    "global software development coordination",
+    "written culture engineering",
+    "comunicação assíncrona times remotos",
+    "desenvolvimento distribuído de software"
+   ]
+  },
+  {
+   "ordem": 13,
+   "slug": "fundamentos-e-medicao-da-experiencia-do-desenvolvedor",
+   "titulo": "Experiência do desenvolvedor: fundamentos e medição",
+   "escopo": "O que é experiência do desenvolvedor e por que afeta qualidade e retenção: dimensões centrais (ciclos de feedback, carga cognitiva, estado de fluxo), modelos multidimensionais de produtividade, combinação de dados de percepção (pesquisas) com dados de sistema, armadilhas de métricas individuais e de atividade, como priorizar investimentos e conduzir melhoria contínua.",
+   "perguntas_chave": [
+    "Quais dimensões compõem a experiência do desenvolvedor?",
+    "Como medir produtividade e experiência sem incentivar comportamento distorcido?",
+    "Como combinar pesquisas de percepção com telemetria de ferramentas?",
+    "Como priorizar e justificar investimento em experiência do desenvolvedor?",
+    "Quais métricas nunca devem ser usadas para avaliar indivíduos?"
+   ],
+   "nao_cobre": [
+    "métricas de fluxo de entrega e sua melhoria (13)",
+    "métricas operacionais (12)",
+    "métricas de produto (27)"
+   ],
+   "cobre_obrigatorios": [
+    "experiência do desenvolvedor: feedback rápido, ambiente local, onboarding"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Rethinking Productivity in Software Engineering (Caitlin Sadowski, Thomas Zimmermann, eds.)",
+     "Accelerate (Nicole Forsgren, Jez Humble, Gene Kim)",
+     "Software Engineering at Google (Titus Winters, Tom Manshreck, Hyrum Wright)"
+    ],
+    "artigos": [
+     "The SPACE of Developer Productivity (Forsgren, Storey, Maddila, Zimmermann, Houck, Butler, ACM Queue, 2021)",
+     "DevEx: What Actually Drives Productivity (Noda, Storey, Forsgren, Greiler, ACM Queue, 2023)",
+     "An Actionable Framework for Understanding and Improving Developer Experience (Greiler, Storey, Noda, 2022)",
+     "Software Developers' Perceptions of Productivity (Meyer, Fritz, Murphy, Zimmermann, 2014)"
+    ],
+    "blogs": [
+     "martinfowler.com (Maximizing Developer Effectiveness, Tim Cochran)"
+    ],
+    "sites": [
+     "dora.dev",
+     "queue.acm.org"
+    ]
+   },
+   "termos_busca": [
+    "developer experience DevEx framework",
+    "SPACE developer productivity",
+    "measuring developer productivity pitfalls",
+    "developer experience survey metrics",
+    "experiência do desenvolvedor",
+    "medição de produtividade de desenvolvedores"
+   ]
+  },
+  {
+   "ordem": 14,
+   "slug": "ciclos-de-feedback-rapido",
+   "titulo": "Ciclos de feedback rápido no desenvolvimento",
+   "escopo": "O ciclo interno do desenvolvedor (editar, compilar, executar, testar, depurar) e os ciclos externos vistos da perspectiva de quem espera: orçamentos de tempo por tipo de feedback, técnicas para encurtar ciclos (construção incremental, recarga rápida, execução seletiva de testes, verificações estáticas antecipadas, ambientes de pré-visualização), custo de troca de contexto e de espera, proteção do estado de fluxo e diagnóstico de onde o tempo é perdido.",
+   "perguntas_chave": [
+    "Quais ciclos de feedback existem no dia a dia e qual tempo é aceitável para cada um?",
+    "Quais técnicas encurtam o ciclo interno sem perder confiança no resultado?",
+    "Como medir e localizar o tempo de espera que mais prejudica o desenvolvedor?",
+    "Qual o custo de interrupções e de troca de contexto e como reduzi-lo?",
+    "Quais verificações devem rodar localmente e quais só no servidor?"
+   ],
+   "nao_cobre": [
+    "projeto do pipeline de integração e implantação (13)",
+    "estratégia de testes e suíte em escala (11)",
+    "tempo de espera por code review como prática (11)"
+   ],
+   "cobre_obrigatorios": [
+    "experiência do desenvolvedor: feedback rápido, ambiente local, onboarding"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Software Engineering at Google (Titus Winters, Tom Manshreck, Hyrum Wright)",
+     "Accelerate (Nicole Forsgren, Jez Humble, Gene Kim)",
+     "The Unicorn Project (Gene Kim)",
+     "Modern Software Engineering (David Farley)"
+    ],
+    "artigos": [
+     "DevEx: What Actually Drives Productivity (Noda, Storey, Forsgren, Greiler, ACM Queue, 2023)"
+    ],
+    "blogs": [
+     "martinfowler.com (Maximizing Developer Effectiveness, Tim Cochran)"
+    ],
+    "sites": [
+     "dora.dev"
+    ]
+   },
+   "termos_busca": [
+    "developer inner loop feedback",
+    "fast feedback loops software development",
+    "build time developer productivity",
+    "context switching cost developers flow state",
+    "ciclo de feedback rápido desenvolvimento",
+    "ciclo interno do desenvolvedor"
+   ]
+  },
+  {
+   "ordem": 15,
+   "slug": "ambiente-de-desenvolvimento-local",
+   "titulo": "Ambiente de desenvolvimento local",
+   "escopo": "Como dar ao desenvolvedor um ambiente funcional, reproduzível e rápido: configuração automatizada e declarada junto ao código, tempo até a primeira execução, estratégias para dependências externas (emulação, dublês, instâncias compartilhadas, ambiente remoto), dados de desenvolvimento, ambientes locais versus remotos e efêmeros, fidelidade com produção versus velocidade, e manutenção contra a deriva do ambiente.",
+   "perguntas_chave": [
+    "Como tornar a preparação do ambiente reproduzível e executável em um passo?",
+    "Como rodar localmente um sistema com muitas dependências sem subir tudo?",
+    "Quando preferir ambiente remoto ou efêmero em vez de local?",
+    "Que nível de fidelidade com produção vale o custo em velocidade?",
+    "Como impedir que o ambiente de cada pessoa derive e quebre em silêncio?"
+   ],
+   "nao_cobre": [
+    "paridade entre ambientes implantados e infraestrutura como código (26)",
+    "dados de teste e hermeticidade de testes (11)",
+    "gestão de segredos (10)",
+    "configuração em runtime (26)"
+   ],
+   "cobre_obrigatorios": [
+    "experiência do desenvolvedor: feedback rápido, ambiente local, onboarding"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Software Engineering at Google (Titus Winters, Tom Manshreck, Hyrum Wright)",
+     "The Pragmatic Programmer (David Thomas, Andrew Hunt)",
+     "Continuous Delivery (Jez Humble, David Farley)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "martinfowler.com",
+     "Thoughtworks Technology Radar"
+    ],
+    "sites": [
+     "12factor.net (paridade entre desenvolvimento e produção)",
+     "containers.dev (especificação de contêineres de desenvolvimento)"
+    ]
+   },
+   "termos_busca": [
+    "local development environment reproducible setup",
+    "developer environment as code",
+    "remote development environments ephemeral",
+    "local development microservices dependencies",
+    "ambiente de desenvolvimento local",
+    "ambiente de desenvolvimento reproduzível"
+   ]
+  },
+  {
+   "ordem": 16,
+   "slug": "onboarding-de-desenvolvedores",
+   "titulo": "Onboarding de desenvolvedores",
+   "escopo": "Como levar uma pessoa nova, ou um time que herda um sistema, a contribuir com segurança: tempo até a primeira contribuição e até a autonomia, trilha de entrada, primeira tarefa, mentoria e pareamento, documentação mínima de entrada, acessos e permissões, onboarding em base de código legada, medição e melhoria contínua do processo.",
+   "perguntas_chave": [
+    "Quais marcos definem um onboarding bem-sucedido e como medi-los?",
+    "O que precisa existir antes do primeiro dia para a pessoa ser produtiva?",
+    "Como escolher primeiras tarefas que ensinem o sistema com risco baixo?",
+    "Como fazer onboarding em um sistema legado pouco documentado?",
+    "Como usar cada recém-chegado para melhorar o processo?"
+   ],
+   "nao_cobre": [
+    "formatos de documentação de arquitetura (18)",
+    "contratação e avaliação de desempenho",
+    "provisionamento de acesso como mecanismo (29)"
+   ],
+   "cobre_obrigatorios": [
+    "experiência do desenvolvedor: feedback rápido, ambiente local, onboarding"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Software Engineering at Google (Titus Winters, Tom Manshreck, Hyrum Wright)",
+     "The Manager's Path (Camille Fournier)",
+     "Working Effectively with Legacy Code (Michael Feathers)",
+     "The Programmer's Brain (Felienne Hermans)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "martinfowler.com"
+    ],
+    "sites": [
+     "GitLab Handbook (onboarding)"
+    ]
+   },
+   "termos_busca": [
+    "developer onboarding time to first commit",
+    "engineering onboarding best practices",
+    "onboarding legacy codebase",
+    "ramp-up time software engineers",
+    "onboarding de desenvolvedores",
+    "integração de novos engenheiros"
+   ]
+  },
+  {
+   "ordem": 17,
+   "slug": "distribuicao-de-conhecimento-em-times",
+   "titulo": "Distribuição de conhecimento e fator ônibus",
+   "escopo": "Conhecimento como ativo do sistema: conhecimento tácito versus explícito, concentração em poucas pessoas e como medi-la, ilhas de conhecimento, técnicas de disseminação (pareamento, programação em grupo, rotação, sessões de leitura de código, revisão como difusão), perda de conhecimento por rotatividade e preservação da teoria do sistema.",
+   "perguntas_chave": [
+    "Como medir a concentração de conhecimento sobre um sistema?",
+    "Quais práticas espalham conhecimento com melhor custo-benefício?",
+    "Que conhecimento não cabe em documentação e como transmiti-lo?",
+    "Como reduzir o risco quando uma pessoa-chave sai?"
+   ],
+   "nao_cobre": [
+    "documentação viva e docs como código (18)",
+    "code review como controle de qualidade (11)",
+    "runbooks (12)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Software Engineering at Google (Titus Winters, Tom Manshreck, Hyrum Wright)",
+     "The Knowledge-Creating Company (Ikujiro Nonaka, Hirotaka Takeuchi)",
+     "Software Teaming / Mob Programming (Woody Zuill, Kevin Meadows)"
+    ],
+    "artigos": [
+     "Programming as Theory Building (Peter Naur, 1985)",
+     "A Novel Approach for Estimating Truck Factors (Avelino, Passos, Hora, Valente, 2016)"
+    ],
+    "blogs": [
+     "martinfowler.com (On Pair Programming, Birgitta Böckeler e Nina Siessegger)"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "bus factor truck factor",
+    "knowledge silos software teams",
+    "knowledge sharing pair programming mob programming",
+    "tacit knowledge software engineering",
+    "fator ônibus",
+    "ilhas de conhecimento em times",
+    "compartilhamento de conhecimento engenharia"
+   ]
+  },
+  {
+   "ordem": 18,
+   "slug": "etica-e-responsabilidade-profissional",
+   "titulo": "Ética de software e responsabilidade profissional",
+   "escopo": "Bases da ética aplicada à engenharia de software: códigos de ética profissional, dever para com o público, usuários, cliente e empregador, estudos de caso de falhas com dano, responsabilidade individual versus organizacional, como levantar objeção e escalar uma preocupação, recusa e denúncia, e incorporação de revisão ética ao ciclo de desenvolvimento.",
+   "perguntas_chave": [
+    "Quais deveres os códigos de ética profissional impõem a quem constrói software?",
+    "Como agir quando uma demanda conflita com o interesse do usuário ou do público?",
+    "Como escalar uma preocupação ética dentro de uma organização?",
+    "Que lições os casos clássicos de falha com dano deixam para o projeto?",
+    "Como inserir perguntas éticas em rituais já existentes de projeto e revisão?"
+   ],
+   "nao_cobre": [
+    "IA responsável (24)",
+    "privacy by design e conformidade com proteção de dados (10, 17)",
+    "licenças de código aberto (18)",
+    "sustentabilidade e carbono (20)"
+   ],
+   "cobre_obrigatorios": [
+    "ética de software: impacto, viés, dark patterns, responsabilidade profissional"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Engineering a Safer World (Nancy Leveson)",
+     "Ethics for the Information Age (Michael J. Quinn)",
+     "Computer Ethics (Deborah G. Johnson)"
+    ],
+    "artigos": [
+     "An Investigation of the Therac-25 Accidents (Leveson, Turner, 1993)",
+     "Do Artifacts Have Politics? (Langdon Winner, 1980)"
+    ],
+    "blogs": [],
+    "sites": [
+     "ACM Code of Ethics and Professional Conduct (acm.org/code-of-ethics)",
+     "Software Engineering Code of Ethics and Professional Practice (ACM/IEEE-CS)",
+     "Markkula Center for Applied Ethics (scu.edu/ethics)"
+    ]
+   },
+   "termos_busca": [
+    "software engineering code of ethics",
+    "professional responsibility software engineers",
+    "ethical dissent escalation whistleblowing engineering",
+    "Therac-25 lessons",
+    "ética em engenharia de software",
+    "responsabilidade profissional do desenvolvedor"
+   ]
+  },
+  {
+   "ordem": 19,
+   "slug": "avaliacao-de-impacto-e-danos",
+   "titulo": "Avaliação de impacto, danos e consequências não intencionais",
+   "escopo": "Técnicas para antecipar o efeito de um sistema sobre pessoas e sociedade: mapeamento de partes interessadas diretas e indiretas, design sensível a valores, taxonomias de dano, análise de mau uso e abuso por pessoas mal-intencionadas, pré-mortem de consequências, populações vulneráveis, efeitos em escala, mitigação e monitoramento de danos após o lançamento.",
+   "perguntas_chave": [
+    "Como identificar quem é afetado por um sistema além de seus usuários diretos?",
+    "Quais tipos de dano um produto de software pode causar e como classificá-los?",
+    "Como antecipar mau uso e abuso de uma funcionalidade legítima?",
+    "Em que ponto do ciclo de desenvolvimento a avaliação de impacto deve ocorrer?",
+    "Como acompanhar danos depois do lançamento e reagir a eles?"
+   ],
+   "nao_cobre": [
+    "modelagem de ameaças de segurança (10)",
+    "avaliação de impacto à proteção de dados (10, 17)",
+    "avaliação de risco de sistemas de IA (24)",
+    "riscos e premissas de projeto (1)"
+   ],
+   "cobre_obrigatorios": [
+    "ética de software: impacto, viés, dark patterns, responsabilidade profissional"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Value Sensitive Design: Shaping Technology with Moral Imagination (Batya Friedman, David Hendry)",
+     "Design Justice (Sasha Costanza-Chock)",
+     "Weapons of Math Destruction (Cathy O'Neil)",
+     "Automating Inequality (Virginia Eubanks)"
+    ],
+    "artigos": [
+     "Do Artifacts Have Politics? (Langdon Winner, 1980)"
+    ],
+    "blogs": [],
+    "sites": [
+     "Ethical OS Toolkit (ethicalos.org)",
+     "Markkula Center for Applied Ethics (Ethics in Technology Practice)"
+    ]
+   },
+   "termos_busca": [
+    "value sensitive design",
+    "software harm assessment unintended consequences",
+    "abusability testing misuse cases",
+    "stakeholder analysis ethics technology",
+    "consequence scanning",
+    "avaliação de impacto ético de software",
+    "consequências não intencionais tecnologia"
+   ]
+  },
+  {
+   "ordem": 20,
+   "slug": "vies-e-discriminacao-em-sistemas-de-software",
+   "titulo": "Viés e discriminação em sistemas de software",
+   "escopo": "Como sistemas não baseados em aprendizado de máquina incorporam viés: tipos de viés (preexistente, técnico, emergente), suposições embutidas em modelos de dados, formulários, valores padrão, regras de negócio, pontuações e critérios de elegibilidade, variáveis substitutas, exclusão por idioma, nome, endereço ou dispositivo, viés de automação em quem usa o sistema, e técnicas de detecção e correção no projeto e na revisão.",
+   "perguntas_chave": [
+    "Onde o viés entra em um sistema baseado em regras e dados cadastrais?",
+    "Quais suposições de modelagem excluem ou prejudicam grupos de pessoas?",
+    "Como auditar regras, limiares e padrões em busca de efeito discriminatório?",
+    "O que é viés de automação e como o projeto da interface o reduz?",
+    "Como a composição do time influencia o que deixa de ser percebido?"
+   ],
+   "nao_cobre": [
+    "equidade, viés de modelos e IA responsável (24)",
+    "acessibilidade como prática de interface (19, 27)",
+    "validação de forma e semântica de entradas (16)"
+   ],
+   "cobre_obrigatorios": [
+    "ética de software: impacto, viés, dark patterns, responsabilidade profissional"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Weapons of Math Destruction (Cathy O'Neil)",
+     "Automating Inequality (Virginia Eubanks)",
+     "Algorithms of Oppression (Safiya Umoja Noble)",
+     "Invisible Women (Caroline Criado Perez)",
+     "Design Justice (Sasha Costanza-Chock)"
+    ],
+    "artigos": [
+     "Bias in Computer Systems (Batya Friedman, Helen Nissenbaum, 1996)"
+    ],
+    "blogs": [
+     "Falsehoods Programmers Believe About Names (Patrick McKenzie, kalzumeus.com)"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "bias in computer systems",
+    "algorithmic discrimination rule-based systems",
+    "proxy variables discrimination software",
+    "automation bias",
+    "inclusive data modeling forms",
+    "viés em sistemas de software",
+    "discriminação algorítmica"
+   ]
+  },
+  {
+   "ordem": 21,
+   "slug": "padroes-enganosos-e-design-manipulativo",
+   "titulo": "Dark patterns e design manipulativo",
+   "escopo": "Padrões de interface e de fluxo que induzem o usuário contra o próprio interesse: taxonomias (obstrução, urgência e escassez falsas, pré-seleção, cancelamento difícil, confirmação constrangedora, custos ocultos, consentimento forçado), diferença entre persuasão e manipulação, critérios para reconhecê-los em revisão de produto, evidência de efeito, tratamento regulatório e de defesa do consumidor, responsabilidade de quem implementa, e alternativas honestas com métricas que não premiem a manipulação.",
+   "perguntas_chave": [
+    "Quais categorias de dark patterns existem e como reconhecer cada uma?",
+    "Onde termina a persuasão legítima e começa a manipulação?",
+    "Como reguladores tratam padrões enganosos em consentimento, assinatura e cancelamento?",
+    "Que posição cabe ao engenheiro quando recebe a demanda de implementar um padrão enganoso?",
+    "Quais métricas de produto incentivam dark patterns e quais as substituem?"
+   ],
+   "nao_cobre": [
+    "descoberta de produto e UX research (27)",
+    "experimentação e testes A/B como técnica (27)",
+    "gestão de consentimento e direitos do titular (10, 17)",
+    "padrões de interface em clientes (19)"
+   ],
+   "cobre_obrigatorios": [
+    "ética de software: impacto, viés, dark patterns, responsabilidade profissional"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Deceptive Patterns (Harry Brignull)",
+     "Evil by Design (Chris Nodder)"
+    ],
+    "artigos": [
+     "The Dark (Patterns) Side of UX Design (Gray, Kou, Battles, Hoggatt, Toombs, CHI 2018)",
+     "Dark Patterns at Scale: Findings from a Crawl of 11K Shopping Websites (Mathur et al., 2019)",
+     "Shining a Light on Dark Patterns (Luguri, Strahilevitz, 2021)",
+     "Bringing Dark Patterns to Light (FTC Staff Report, 2022)"
+    ],
+    "blogs": [],
+    "sites": [
+     "deceptive.design",
+     "EDPB Guidelines on deceptive design patterns in social media platform interfaces"
+    ]
+   },
+   "termos_busca": [
+    "dark patterns taxonomy",
+    "deceptive design patterns",
+    "manipulative UX regulation",
+    "roach motel confirmshaming hidden costs",
+    "dark patterns",
+    "padrões enganosos de interface",
+    "design manipulativo"
+   ]
+  },
+  {
+   "ordem": 22,
+   "slug": "antipadroes-e-criterios-de-escolha-sociotecnicos",
+   "titulo": "Antipadrões e critérios de escolha em decisões sociotécnicas",
+   "escopo": "Síntese para decisão: catálogo de antipadrões organizacionais com efeito técnico (times por camada, serviço compartilhado sem dono, plataforma imposta, cópia de modelo organizacional alheio, reorganização como solução para problema técnico, métricas individuais de produtividade, ética tratada só como conformidade), heurísticas e perguntas de diagnóstico, e critérios para escolher estrutura de times, modelo de ownership e investimento em experiência do desenvolvedor conforme tamanho e estágio da organização.",
+   "perguntas_chave": [
+    "Quais antipadrões sociotécnicos são mais frequentes e como reconhecê-los cedo?",
+    "Que estrutura de times e modelo de ownership se ajustam a cada tamanho de organização?",
+    "Como distinguir um problema de arquitetura de um problema de organização?",
+    "Em que ordem investir: fronteiras de times, plataforma ou experiência do desenvolvedor?",
+    "Quais perguntas fazer antes de copiar o modelo organizacional de outra empresa?"
+   ],
+   "nao_cobre": [
+    "antipadrões de arquitetura (2)",
+    "antipadrões de entrega (13)",
+    "antipadrões de decisões e documentação (18)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Team Topologies (Matthew Skelton, Manuel Pais)",
+     "Accelerate (Nicole Forsgren, Jez Humble, Gene Kim)",
+     "An Elegant Puzzle (Will Larson)",
+     "Peopleware (Tom DeMarco, Timothy Lister)"
+    ],
+    "artigos": [
+     "Scaling Agile @ Spotify with Tribes, Squads, Chapters & Guilds (Henrik Kniberg, Anders Ivarsson, 2012)"
+    ],
+    "blogs": [
+     "martinfowler.com",
+     "lethain.com"
+    ],
+    "sites": [
+     "DevOps Topologies (web.devopstopologies.com)",
+     "teamtopologies.com"
+    ]
+   },
+   "termos_busca": [
+    "organizational anti-patterns software teams",
+    "team structure anti-patterns DevOps topologies",
+    "Spotify model pitfalls",
+    "choosing team structure startup scale-up",
+    "antipadrões organizacionais em engenharia de software",
+    "critérios de estrutura de times"
+   ]
+  }
+ ]
+}

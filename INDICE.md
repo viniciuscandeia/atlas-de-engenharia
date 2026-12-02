@@ -48,7 +48,7 @@ Legenda de status: ✅ pronto · ⏳ pendente
 | 18 | [decisoes-e-documentacao](assuntos/decisoes-e-documentacao/INDICE.md) | tomar decisão arquitetural ou gerir débito técnico | ✅ |
 | 19 | [arquitetura-de-clientes](assuntos/arquitetura-de-clientes/INDICE.md) | construir front-end web ou mobile | ✅ |
 | 20 | [custo-e-eficiencia](assuntos/custo-e-eficiencia/INDICE.md) | custo for restrição ou critério | ✅ |
-| 21 | sociotecnico | definir times, ownership, experiência do desenvolvedor | ⏳ |
+| 21 | [sociotecnico](assuntos/sociotecnico/INDICE.md) | definir times, ownership, experiência do desenvolvedor | ✅ |
 | 22 | multi-tenancy | atender múltiplos clientes na mesma instalação | ⏳ |
 | 23 | componentes-comuns-de-produto | precisar de busca, arquivos, notificações, import/export, relatórios | ⏳ |
 | 24 | ia-como-componente | usar LLM ou ML dentro do sistema | ⏳ |
