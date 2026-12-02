@@ -1,0 +1,1097 @@
+{
+ "topicos": [
+  {
+   "ordem": 1,
+   "slug": "principios-de-design-seguro",
+   "titulo": "Princípios de design seguro",
+   "escopo": "Fundamentos que orientam todas as demais decisões de segurança: tríade confidencialidade-integridade-disponibilidade, defesa em profundidade, padrões seguros por omissão, falha segura, mediação completa, economia de mecanismo, design aberto, redução da superfície de ataque, fronteiras de confiança e a ideia de que segurança é propriedade do design e não camada adicionada depois. Inclui como traduzir princípios em requisitos de segurança verificáveis e como pesar segurança contra usabilidade e custo.",
+   "perguntas_chave": [
+    "Quais princípios clássicos de design seguro existem e o que cada um previne na prática?",
+    "O que é uma fronteira de confiança e como identificá-la em um sistema?",
+    "Como definir padrões seguros por omissão e comportamento de falha segura?",
+    "Como transformar princípios em requisitos de segurança verificáveis e níveis de verificação?",
+    "Quais são os erros de design mais comuns que nenhum controle posterior corrige?"
+   ],
+   "nao_cobre": [
+    "Método de threat modeling em detalhe (tópico modelagem-de-ameacas)",
+    "Menor privilégio aplicado a componentes (tópico menor-privilegio-e-isolamento)",
+    "Autenticação, sessões e autorização (assunto 29)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Security Engineering (Ross Anderson)",
+     "Building Secure and Reliable Systems (Adkins, Beyer, Blankinship, Lewandowski, Oprea, Stubblefield)",
+     "Secure by Design (Dan Bergh Johnsson, Daniel Deogun, Daniel Sawano)"
+    ],
+    "artigos": [
+     "The Protection of Information in Computer Systems (Saltzer e Schroeder, 1975)"
+    ],
+    "blogs": [],
+    "sites": [
+     "OWASP Application Security Verification Standard (ASVS)",
+     "OWASP Top 10 Proactive Controls",
+     "CISA Secure by Design"
+    ]
+   },
+   "termos_busca": [
+    "secure design principles",
+    "defense in depth",
+    "secure by default fail safe",
+    "trust boundary attack surface reduction",
+    "Saltzer Schroeder design principles",
+    "princípios de design seguro",
+    "defesa em profundidade",
+    "fronteira de confiança superfície de ataque"
+   ]
+  },
+  {
+   "ordem": 2,
+   "slug": "modelagem-de-ameacas",
+   "titulo": "Modelagem de ameaças (threat modeling)",
+   "escopo": "Processo de identificar o que pode dar errado antes de construir: diagramas de fluxo de dados com fronteiras de confiança, inventário de ativos e atores, taxonomias de ameaça por categoria, árvores de ataque, casos de abuso, modelagem centrada em ativo, em atacante e em software, priorização e classificação de risco, decisão de mitigar, aceitar, transferir ou eliminar, registro de ameaças e mitigações, e como encaixar a prática no ciclo de desenvolvimento de forma leve e contínua. Inclui o modelo de ameaças transversal de autenticação e autorização como entrada para o assunto que as detalha.",
+   "perguntas_chave": [
+    "Quais são as quatro perguntas fundamentais de um threat model e como respondê-las?",
+    "Como desenhar um diagrama de fluxo de dados com fronteiras de confiança útil?",
+    "Quais taxonomias de ameaça existem e quando usar cada uma?",
+    "Como priorizar ameaças e decidir o tratamento de cada risco?",
+    "Como manter o modelo vivo sem transformá-lo em burocracia?",
+    "Quais antipadrões tornam threat modeling inútil?"
+   ],
+   "nao_cobre": [
+    "Ameaças específicas de privacidade (tópico privacidade-por-design)",
+    "Mecanismos de autenticação e autorização (assunto 29)",
+    "Análise de modos de falha não maliciosos (assunto 6)",
+    "Ataques específicos a componentes de IA (assunto 24)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Threat Modeling: Designing for Security (Adam Shostack)",
+     "Threat Modeling: A Practical Guide for Development Teams (Izar Tarandach, Matthew J. Coles)",
+     "Security Engineering (Ross Anderson)"
+    ],
+    "artigos": [
+     "Attack Trees (Bruce Schneier, Dr. Dobb's Journal, 1999)"
+    ],
+    "blogs": [
+     "Blog de Adam Shostack (shostack.org)"
+    ],
+    "sites": [
+     "Threat Modeling Manifesto",
+     "OWASP Threat Modeling Cheat Sheet",
+     "MITRE ATT&CK",
+     "MITRE CAPEC"
+    ]
+   },
+   "termos_busca": [
+    "threat modeling",
+    "STRIDE threat model",
+    "data flow diagram trust boundaries",
+    "attack trees",
+    "abuse cases misuse cases",
+    "risk rating threat prioritization",
+    "modelagem de ameaças",
+    "árvore de ataque",
+    "casos de abuso segurança"
+   ]
+  },
+  {
+   "ordem": 3,
+   "slug": "owasp-top-ten-e-catalogos-de-riscos",
+   "titulo": "OWASP Top 10 e catálogos de riscos de aplicação",
+   "escopo": "O OWASP Top 10 como mapa de riscos: cada categoria, sua causa raiz, exemplos de falha e a prevenção em nível de design; como a lista é construída e suas limitações; catálogos irmãos para interfaces programáticas e para clientes móveis; relação com enumerações de fraquezas e com padrões de verificação; como usar esses catálogos como lista de conferência mínima sem confundi-los com programa de segurança. Serve de índice que aponta para os tópicos que aprofundam cada classe.",
+   "perguntas_chave": [
+    "Quais são as categorias do OWASP Top 10 e qual a causa raiz de cada uma?",
+    "Como o Top 10 é montado e por que ele não é um padrão de conformidade?",
+    "O que muda nos catálogos voltados a APIs e a aplicações móveis?",
+    "Como mapear cada categoria para controles de design e para requisitos verificáveis?",
+    "Quais riscos relevantes em produção ficam fora da lista?"
+   ],
+   "nao_cobre": [
+    "Aprofundamento de injeção e codificação de saída (tópico validacao-como-defesa-e-injecao)",
+    "Aprofundamento de falhas de controle de acesso e autenticação (assunto 29)",
+    "Riscos específicos de aplicações com modelos de linguagem (assunto 24)"
+   ],
+   "cobre_obrigatorios": [
+    "OWASP Top 10"
+   ],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "The Web Application Hacker's Handbook (Dafydd Stuttard, Marcus Pinto)",
+     "The Tangled Web (Michal Zalewski)",
+     "Web Application Security (Andrew Hoffman)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "PortSwigger Research"
+    ],
+    "sites": [
+     "OWASP Top 10",
+     "OWASP API Security Top 10",
+     "OWASP Mobile Top 10",
+     "OWASP ASVS",
+     "MITRE CWE Top 25",
+     "PortSwigger Web Security Academy"
+    ]
+   },
+   "termos_busca": [
+    "OWASP Top 10",
+    "OWASP API Security Top 10",
+    "broken access control insecure design",
+    "security misconfiguration",
+    "CWE Top 25",
+    "web application vulnerabilities root cause",
+    "riscos de segurança em aplicações web",
+    "vulnerabilidades mais comuns em APIs"
+   ]
+  },
+  {
+   "ordem": 4,
+   "slug": "validacao-como-defesa-e-injecao",
+   "titulo": "Validação como defesa contra ataque e classes de injeção",
+   "escopo": "Tratamento de dados não confiáveis sob a ótica do atacante: separação entre código e dados, consultas parametrizadas, injeção em bancos, em interpretadores de comando, em diretórios, em templates e em expressões; codificação de saída sensível ao contexto; listas de permissão versus listas de bloqueio; canonicalização e normalização antes de validar; travessia de caminho; desserialização insegura; processamento de documentos estruturados com entidades externas; atribuição em massa; poluição de parâmetros; expressões regulares com custo catastrófico; limites de tamanho e profundidade; divergência de interpretação entre componentes em cadeia.",
+   "perguntas_chave": [
+    "Por que injeção acontece e qual é a correção estrutural em cada interpretador?",
+    "Quando validar entrada e quando codificar saída, e por que as duas não se substituem?",
+    "Como canonicalização e diferenças de interpretação entre camadas abrem brechas?",
+    "Como tratar desserialização e formatos estruturados vindos de fonte não confiável?",
+    "Quais limites de tamanho, profundidade e complexidade impor à entrada?",
+    "Quais classes de falha de memória importam e como a escolha de linguagem as elimina?"
+   ],
+   "nao_cobre": [
+    "Validação de forma e semântica de regras de negócio (assunto 16)",
+    "Ataques específicos do navegador como scripts entre sites e requisições forjadas (tópico seguranca-no-navegador)",
+    "Requisições forjadas pelo servidor (tópico ssrf-e-controle-de-saida)",
+    "Injeção de instruções em modelos de linguagem (assunto 24)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "The Web Application Hacker's Handbook (Dafydd Stuttard, Marcus Pinto)",
+     "The Art of Software Security Assessment (Dowd, McDonald, Schuh)",
+     "Secure by Design (Johnsson, Deogun, Sawano)"
+    ],
+    "artigos": [
+     "Security Applications of Formal Language Theory (Sassaman, Patterson, Bratus, Locasto)"
+    ],
+    "blogs": [
+     "PortSwigger Research"
+    ],
+    "sites": [
+     "OWASP Cheat Sheet Series (Input Validation, Injection Prevention, SQL Injection Prevention, Deserialization, XXE Prevention)",
+     "MITRE CWE",
+     "LangSec (langsec.org)"
+    ]
+   },
+   "termos_busca": [
+    "injection prevention parameterized queries",
+    "input validation allowlist vs denylist",
+    "context-aware output encoding",
+    "insecure deserialization",
+    "path traversal canonicalization",
+    "ReDoS regular expression denial of service",
+    "langsec parser differentials",
+    "prevenção de injeção consultas parametrizadas",
+    "validação de entrada como defesa",
+    "desserialização insegura"
+   ]
+  },
+  {
+   "ordem": 5,
+   "slug": "seguranca-no-navegador",
+   "titulo": "Segurança no navegador e na fronteira web",
+   "escopo": "Modelo de segurança do navegador e as defesas que dependem dele: política de mesma origem, compartilhamento entre origens e seus erros de configuração, execução de scripts injetados em suas variantes refletida, armazenada e baseada em documento, política de segurança de conteúdo, tipos confiáveis, requisições forjadas entre sites e suas defesas, atributos de cookies, sobreposição de interface enganosa, cabeçalhos de segurança de resposta, isolamento entre origens, integridade de sub-recursos, risco de scripts de terceiros, redirecionamentos abertos e armazenamento de dados sensíveis no cliente.",
+   "perguntas_chave": [
+    "Como a política de mesma origem funciona e o que o compartilhamento entre origens relaxa de fato?",
+    "Quais variantes de script injetado existem e qual defesa estrutural cobre cada uma?",
+    "Como desenhar uma política de conteúdo restritiva que não seja contornável?",
+    "Quais defesas contra requisições forjadas entre sites são suficientes hoje?",
+    "Quais cabeçalhos de resposta e atributos de cookie são o mínimo em produção?",
+    "Como limitar o dano de código de terceiros carregado na página?"
+   ],
+   "nao_cobre": [
+    "Gestão de sessão e armazenamento de tokens de autenticação (assunto 29)",
+    "Arquitetura de aplicações cliente (assunto 19)",
+    "Injeção no lado do servidor (tópico validacao-como-defesa-e-injecao)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "The Tangled Web (Michal Zalewski)",
+     "Web Application Security (Andrew Hoffman)",
+     "The Browser Hacker's Handbook (Wade Alcorn, Christian Frichot, Michele Orrù)"
+    ],
+    "artigos": [
+     "CSP Is Dead, Long Live CSP! On the Insecurity of Whitelists and the Future of Content Security Policy (Weichselbaum et al., 2016)",
+     "Robust Defenses for Cross-Site Request Forgery (Barth, Jackson, Mitchell, 2008)"
+    ],
+    "blogs": [
+     "Google Security Blog",
+     "PortSwigger Research"
+    ],
+    "sites": [
+     "MDN Web Docs: Web security",
+     "OWASP Cheat Sheet Series (XSS Prevention, CSRF Prevention, Content Security Policy, HTTP Headers)",
+     "web.dev: Secure",
+     "W3C Content Security Policy",
+     "OWASP Secure Headers Project"
+    ]
+   },
+   "termos_busca": [
+    "same-origin policy",
+    "cross-site scripting prevention",
+    "content security policy strict nonce",
+    "CSRF defenses SameSite cookies",
+    "CORS misconfiguration",
+    "security headers HSTS",
+    "clickjacking frame ancestors",
+    "subresource integrity third-party scripts",
+    "segurança no navegador",
+    "política de segurança de conteúdo",
+    "cabeçalhos de segurança HTTP"
+   ]
+  },
+  {
+   "ordem": 6,
+   "slug": "ssrf-e-controle-de-saida",
+   "titulo": "Requisições forjadas pelo servidor e controle de tráfego de saída",
+   "escopo": "Riscos de o servidor buscar recursos em nome do usuário: requisições forjadas pelo servidor diretas e cegas, acesso a serviços internos e a serviços de metadados do ambiente, religação de nomes, redirecionamentos e esquemas inesperados, diferenças entre o endereço validado e o endereço efetivamente conectado. Defesas: lista de permissão de destinos, resolução e fixação de endereço, proxy de saída dedicado, segmentação de rede, filtragem de tráfego de saída por padrão, e cuidados em funcionalidades que recebem endereços do usuário, como pré-visualização de links, importação por endereço e chamadas de retorno configuráveis.",
+   "perguntas_chave": [
+    "Como um ataque de requisição forjada pelo servidor funciona e o que ele alcança?",
+    "Por que validar o endereço antes de conectar não basta?",
+    "Como desenhar um proxy de saída e uma política de tráfego de saída negada por padrão?",
+    "Quais funcionalidades de produto criam esse risco sem que a equipe perceba?",
+    "Como proteger serviços de metadados e redes internas?"
+   ],
+   "nao_cobre": [
+    "Contrato e entrega de webhooks de saída (assunto 9)",
+    "Consumo de webhooks de terceiros (assunto 25)",
+    "Topologia de rede e runtime em geral (assunto 26)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "The Web Application Hacker's Handbook (Dafydd Stuttard, Marcus Pinto)"
+    ],
+    "artigos": [
+     "A New Era of SSRF: Exploiting URL Parser in Trending Programming Languages (Orange Tsai, Black Hat USA 2017)"
+    ],
+    "blogs": [
+     "PortSwigger Research"
+    ],
+    "sites": [
+     "OWASP Server-Side Request Forgery Prevention Cheat Sheet",
+     "OWASP Top 10: Server-Side Request Forgery",
+     "PortSwigger Web Security Academy: SSRF"
+    ]
+   },
+   "termos_busca": [
+    "server-side request forgery prevention",
+    "SSRF DNS rebinding",
+    "egress filtering deny by default",
+    "egress proxy allowlist",
+    "metadata service protection",
+    "URL parser confusion",
+    "requisição forjada pelo servidor",
+    "controle de tráfego de saída",
+    "filtragem de saída rede"
+   ]
+  },
+  {
+   "ordem": 7,
+   "slug": "seguranca-de-uploads",
+   "titulo": "Segurança de uploads e de conteúdo fornecido pelo usuário",
+   "escopo": "Recebimento, armazenamento e entrega segura de arquivos e conteúdo de usuários: validação de tipo por conteúdo e não por extensão ou tipo declarado, limites de tamanho e de quantidade, arquivos compactados com expansão explosiva, arquivos poliglotas, nomes de arquivo e travessia de caminho, armazenamento fora da raiz servida e com nomes gerados, origem separada para servir conteúdo, cabeçalhos de entrega que impedem execução, varredura contra código malicioso com quarentena, reprocessamento e sanitização de imagens e documentos, isolamento de bibliotecas de conversão, remoção de metadados, envio direto ao armazenamento por endereço assinado de curta duração e controle de acesso ao download.",
+   "perguntas_chave": [
+    "Quais ataques um endpoint de upload viabiliza?",
+    "Como validar o tipo real do arquivo e por que cada verificação isolada falha?",
+    "Onde e como armazenar e servir arquivos para que nunca sejam executados?",
+    "Como desenhar o fluxo de quarentena, varredura e liberação?",
+    "Como isolar o processamento de mídia e documentos, que é historicamente vulnerável?",
+    "Quais cuidados o envio direto ao armazenamento por endereço assinado exige?"
+   ],
+   "nao_cobre": [
+    "Importação e exportação de dados em lote pelo usuário como funcionalidade (assunto 23)",
+    "Mecânica de upload retomável e em partes como contrato de API (assunto 9)",
+    "Moderação de conteúdo abusivo (tópico abuso-e-fraude)"
+   ],
+   "cobre_obrigatorios": [
+    "segurança de uploads"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "The Web Application Hacker's Handbook (Dafydd Stuttard, Marcus Pinto)",
+     "The Tangled Web (Michal Zalewski)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "PortSwigger Research"
+    ],
+    "sites": [
+     "OWASP File Upload Cheat Sheet",
+     "OWASP Unrestricted File Upload",
+     "OWASP ASVS: Files and Resources",
+     "PortSwigger Web Security Academy: File upload vulnerabilities"
+    ]
+   },
+   "termos_busca": [
+    "file upload security",
+    "unrestricted file upload",
+    "content type sniffing magic bytes validation",
+    "zip bomb decompression bomb",
+    "polyglot files",
+    "malware scanning quarantine pipeline",
+    "presigned URL upload security",
+    "image processing sandbox",
+    "segurança de upload de arquivos",
+    "validação de tipo de arquivo",
+    "quarentena e varredura de arquivos"
+   ]
+  },
+  {
+   "ordem": 8,
+   "slug": "criptografia-aplicada",
+   "titulo": "Criptografia aplicada",
+   "escopo": "Uso correto de primitivas criptográficas por quem projeta sistemas, sem inventar algoritmos: cifragem simétrica autenticada, cifragem assimétrica, funções de resumo, códigos de autenticação de mensagem, assinaturas digitais, derivação de chaves, geração de aleatoriedade segura, vetores de inicialização e reuso de nonce, comparação em tempo constante, proteção de dados em trânsito com canal autenticado e cifrado, certificados e cadeia de confiança, autenticação mútua entre serviços, agilidade criptográfica, depreciação de algoritmos e preparação para algoritmos resistentes a computação quântica. Foco em escolher construções de alto nível e em reconhecer usos errados clássicos.",
+   "perguntas_chave": [
+    "Qual primitiva resolve qual problema e quais combinações são seguras?",
+    "Por que usar cifragem autenticada e quais erros de nonce e modo de operação quebram tudo?",
+    "Como proteger dados em trânsito e validar certificados corretamente?",
+    "Quando usar assinatura, quando código de autenticação e quando resumo simples?",
+    "O que é agilidade criptográfica e como planejar a troca de algoritmos?",
+    "Quais erros de implementação são mais frequentes em código de aplicação?"
+   ],
+   "nao_cobre": [
+    "Ciclo de vida e custódia de chaves (tópico gestao-de-chaves-criptograficas)",
+    "Armazenamento de senhas e formato de tokens de autenticação (assunto 29)",
+    "Criptografia em repouso no banco (tópico seguranca-da-camada-de-dados)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Serious Cryptography (Jean-Philippe Aumasson)",
+     "Cryptography Engineering (Ferguson, Schneier, Kohno)",
+     "Real-World Cryptography (David Wong)",
+     "A Graduate Course in Applied Cryptography (Dan Boneh, Victor Shoup)",
+     "Bulletproof TLS and PKI (Ivan Ristić)"
+    ],
+    "artigos": [
+     "RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3",
+     "RFC 5116: An Interface and Algorithms for Authenticated Encryption"
+    ],
+    "blogs": [
+     "A Few Thoughts on Cryptographic Engineering (Matthew Green)",
+     "Latacora blog: Cryptographic Right Answers",
+     "Cloudflare Blog"
+    ],
+    "sites": [
+     "OWASP Cryptographic Storage Cheat Sheet",
+     "OWASP Transport Layer Security Cheat Sheet",
+     "NIST Cryptographic Standards and Guidelines",
+     "Mozilla Server Side TLS guidelines",
+     "Cryptopals Crypto Challenges"
+    ]
+   },
+   "termos_busca": [
+    "applied cryptography for developers",
+    "authenticated encryption AEAD nonce reuse",
+    "cryptographic right answers",
+    "TLS 1.3 certificate validation",
+    "mutual TLS service to service",
+    "crypto agility post-quantum migration",
+    "constant time comparison",
+    "criptografia aplicada",
+    "cifragem autenticada",
+    "criptografia em trânsito"
+   ]
+  },
+  {
+   "ordem": 9,
+   "slug": "gestao-de-chaves-criptograficas",
+   "titulo": "Gestão de chaves criptográficas",
+   "escopo": "Ciclo de vida de chaves: geração, distribuição, armazenamento, uso, rotação, revogação e destruição; hierarquia de chaves e cifragem em envelope; chaves raiz, chaves de cifragem de chaves e chaves de dados; serviços de gestão de chaves e módulos de segurança em hardware como conceitos; separação de funções e controle de acesso ao uso da chave; versionamento de chave e recifragem; chaves por cliente e chaves trazidas pelo cliente; destruição criptográfica como forma de apagar dados; cópia de segurança e recuperação de chaves; auditoria de uso.",
+   "perguntas_chave": [
+    "Como funciona a cifragem em envelope e por que ela é o padrão?",
+    "Como desenhar a hierarquia de chaves e o raio de impacto de cada uma?",
+    "Como rotacionar chaves sem indisponibilidade e sem recifrar tudo de uma vez?",
+    "Quando usar módulo de hardware e o que ele garante de fato?",
+    "Como oferecer chaves por cliente e destruição criptográfica?",
+    "O que acontece quando uma chave é perdida ou comprometida?"
+   ],
+   "nao_cobre": [
+    "Escolha de algoritmos e primitivas (tópico criptografia-aplicada)",
+    "Segredos que não são chaves criptográficas, como credenciais de serviço (tópico gestao-de-segredos)",
+    "Isolamento entre tenants em geral (assunto 22)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Cryptography Engineering (Ferguson, Schneier, Kohno)",
+     "Real-World Cryptography (David Wong)",
+     "Security Engineering (Ross Anderson)"
+    ],
+    "artigos": [],
+    "blogs": [],
+    "sites": [
+     "NIST SP 800-57: Recommendation for Key Management",
+     "NIST SP 800-130: A Framework for Designing Cryptographic Key Management Systems",
+     "OWASP Key Management Cheat Sheet"
+    ]
+   },
+   "termos_busca": [
+    "key management lifecycle",
+    "envelope encryption",
+    "key hierarchy KEK DEK",
+    "key rotation re-encryption",
+    "hardware security module",
+    "bring your own key customer managed keys",
+    "crypto shredding",
+    "gestão de chaves criptográficas",
+    "cifragem em envelope",
+    "rotação de chaves"
+   ]
+  },
+  {
+   "ordem": 10,
+   "slug": "gestao-de-segredos",
+   "titulo": "Gestão de segredos",
+   "escopo": "Tratamento de credenciais e segredos usados por sistemas: inventário e classificação, armazenamento centralizado em cofre, injeção em tempo de execução, segredos dinâmicos e de curta duração, identidade de carga de trabalho no lugar de credenciais estáticas, problema do segredo inicial, rotação automática e sem indisponibilidade, revogação, escopo mínimo por segredo, prevenção e detecção de vazamento em código, histórico de versão, registros, mensagens de erro e artefatos de construção, resposta a segredo exposto e segredos em esteiras de entrega e em ambientes de desenvolvimento.",
+   "perguntas_chave": [
+    "Onde segredos não devem ficar e por quê?",
+    "Como um cofre de segredos funciona e como resolver o problema do segredo inicial?",
+    "Quando trocar credenciais estáticas por identidade de carga de trabalho e segredos efêmeros?",
+    "Como rotacionar um segredo em uso sem derrubar o sistema?",
+    "Como detectar e responder a um segredo vazado?",
+    "Como evitar que segredos apareçam em registros e artefatos?"
+   ],
+   "nao_cobre": [
+    "Configuração em tempo de execução que não é segredo (assunto 26)",
+    "Ciclo de vida de chaves criptográficas (tópico gestao-de-chaves-criptograficas)",
+    "Credenciais de usuários finais e chaves de API emitidas a clientes (assunto 29)",
+    "Mecânica da esteira de entrega (assunto 13)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Building Secure and Reliable Systems (Adkins et al.)",
+     "Securing DevOps (Julien Vehent)"
+    ],
+    "artigos": [
+     "How Bad Can It Git? Characterizing Secret Leakage in Public GitHub Repositories (Meli, McNiece, Reaves, NDSS 2019)"
+    ],
+    "blogs": [],
+    "sites": [
+     "OWASP Secrets Management Cheat Sheet",
+     "The Twelve-Factor App: Config",
+     "SPIFFE: Secure Production Identity Framework for Everyone",
+     "NIST SP 800-204 series"
+    ]
+   },
+   "termos_busca": [
+    "secrets management best practices",
+    "dynamic secrets short-lived credentials",
+    "secret zero problem",
+    "workload identity",
+    "secret rotation zero downtime",
+    "secret scanning leaked credentials",
+    "gestão de segredos",
+    "rotação de segredos",
+    "vazamento de credenciais em repositório"
+   ]
+  },
+  {
+   "ordem": 11,
+   "slug": "menor-privilegio-e-isolamento",
+   "titulo": "Menor privilégio, isolamento e contenção",
+   "escopo": "Limitar o que cada componente pode fazer e o dano de um comprometimento: menor privilégio aplicado a serviços, processos, contas de máquina e operadores humanos; separação de funções; acesso sob demanda e com prazo; acesso de emergência auditado; segmentação e confiança zero entre serviços; compartimentalização, separação de privilégios e isolamento de processos; execução confinada de código não confiável; redução do raio de impacto; endurecimento de configuração e de padrões; separação entre ambientes; acesso administrativo a produção; e o problema do representante confuso.",
+   "perguntas_chave": [
+    "Como aplicar menor privilégio a identidades de máquina e medir o excesso de permissão?",
+    "O que é confiança zero entre serviços e como adotá-la gradualmente?",
+    "Como desenhar acesso humano a produção: sob demanda, com prazo, aprovado e auditado?",
+    "Quais técnicas de compartimentalização e confinamento reduzem o raio de impacto?",
+    "O que é o problema do representante confuso e como evitá-lo?",
+    "Como endurecer configurações e evitar padrões inseguros?"
+   ],
+   "nao_cobre": [
+    "Modelos de autorização de usuários como papéis, atributos e relações (assunto 29)",
+    "Privilégios dentro do banco de dados (tópico seguranca-da-camada-de-dados)",
+    "Isolamento entre tenants (assunto 22)",
+    "Bulkheads de recursos para resiliência (assunto 6)",
+    "Detalhes de runtime e orquestração (assunto 26)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Building Secure and Reliable Systems (Adkins et al.)",
+     "Zero Trust Networks (Evan Gilman, Doug Barth)",
+     "Security Engineering (Ross Anderson)"
+    ],
+    "artigos": [
+     "The Protection of Information in Computer Systems (Saltzer e Schroeder, 1975)",
+     "The Confused Deputy (Norm Hardy, 1988)",
+     "BeyondCorp: A New Approach to Enterprise Security (Ward e Beyer, 2014)",
+     "Preventing Privilege Escalation (Provos, Friedl, Honeyman, USENIX Security 2003)"
+    ],
+    "blogs": [
+     "Google Security Blog"
+    ],
+    "sites": [
+     "NIST SP 800-207: Zero Trust Architecture",
+     "CIS Benchmarks",
+     "OWASP ASVS"
+    ]
+   },
+   "termos_busca": [
+    "principle of least privilege",
+    "zero trust architecture",
+    "privilege separation sandboxing",
+    "just-in-time access break glass",
+    "blast radius reduction",
+    "confused deputy problem",
+    "security hardening secure defaults",
+    "menor privilégio",
+    "confiança zero",
+    "separação de funções acesso a produção"
+   ]
+  },
+  {
+   "ordem": 12,
+   "slug": "seguranca-da-camada-de-dados",
+   "titulo": "Segurança da camada de dados",
+   "escopo": "Proteção dos dados onde eles residem: classificação de dados por sensibilidade, criptografia em repouso nos níveis de disco, de armazenamento transparente, de coluna e de aplicação com o que cada nível protege de fato, privilégios e papéis no banco com contas separadas por função, segurança por linha e por coluna, visões como fronteira, mascaramento estático e dinâmico, tokenização e pseudonimização como controles de acesso ao dado, proteção de cópias de segurança e de réplicas, dados de produção em ambientes inferiores, acesso direto de operadores ao banco, busca sobre dados cifrados e seus limites, e auditoria de acesso a dados.",
+   "perguntas_chave": [
+    "O que cada nível de criptografia em repouso protege e contra qual atacante?",
+    "Como estruturar contas, papéis e privilégios no banco para a aplicação, migrações e operadores?",
+    "Quando usar segurança por linha no banco e quais armadilhas ela tem?",
+    "Qual a diferença entre mascaramento, tokenização e cifragem de campo, e quando usar cada um?",
+    "Como evitar que dados sensíveis vazem por cópias de segurança, réplicas e ambientes de teste?",
+    "Como consultar ou indexar dados cifrados sem anular a proteção?"
+   ],
+   "nao_cobre": [
+    "Anonimização, retenção e direitos do titular (assunto 17)",
+    "Histórico de linhas como mecanismo de modelagem (assunto 4)",
+    "Estratégias de isolamento de dados entre tenants (assunto 22)",
+    "Injeção em consultas (tópico validacao-como-defesa-e-injecao)",
+    "Ciclo de vida das chaves (tópico gestao-de-chaves-criptograficas)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Security Engineering (Ross Anderson)",
+     "Designing Data-Intensive Applications (Martin Kleppmann)",
+     "Database Internals (Alex Petrov)"
+    ],
+    "artigos": [
+     "Why Your Encrypted Database Is Not Secure (Grubbs, Ristenpart, Shmatikov, HotOS 2017)"
+    ],
+    "blogs": [],
+    "sites": [
+     "OWASP Database Security Cheat Sheet",
+     "OWASP Cryptographic Storage Cheat Sheet",
+     "CIS Benchmarks para bancos de dados",
+     "NIST SP 800-111: Guide to Storage Encryption Technologies for End User Devices",
+     "PCI DSS: requisitos de proteção de dados armazenados"
+    ]
+   },
+   "termos_busca": [
+    "encryption at rest levels",
+    "application-level field encryption",
+    "database least privilege roles",
+    "row-level security pitfalls",
+    "dynamic data masking",
+    "tokenization vs encryption",
+    "searchable encryption blind index",
+    "criptografia em repouso",
+    "segurança por linha",
+    "mascaramento de dados",
+    "privilégios no banco de dados"
+   ]
+  },
+  {
+   "ordem": 13,
+   "slug": "seguranca-da-cadeia-de-suprimentos",
+   "titulo": "Segurança da cadeia de suprimentos de software",
+   "escopo": "Riscos e controles sobre tudo o que entra no software e sobre o caminho até a produção: dependências diretas e transitivas, fixação de versões e verificação de integridade, confusão de dependências e nomes parecidos, pacotes maliciosos e comprometimento de mantenedores, avaliação e redução de dependências, inventário de componentes, gestão de vulnerabilidades em dependências com priorização por explorabilidade, proveniência e atestação de artefatos, assinatura, construções reprodutíveis e herméticas, endurecimento do sistema de construção e da esteira como alvo de ataque, proteção do repositório de código e das revisões, imagens base e artefatos de terceiros.",
+   "perguntas_chave": [
+    "Quais são os vetores de ataque à cadeia de suprimentos, da dependência ao artefato implantado?",
+    "Como fixar, verificar e atualizar dependências com segurança?",
+    "O que são proveniência, atestação e níveis de garantia de construção?",
+    "Para que serve um inventário de componentes e como usá-lo de verdade?",
+    "Como priorizar vulnerabilidades de dependências sem afogar a equipe em alertas?",
+    "Como proteger a esteira de construção, que tem acesso a tudo?"
+   ],
+   "nao_cobre": [
+    "Desenho e estágios da esteira de entrega (assunto 13)",
+    "Segredos usados na esteira (tópico gestao-de-segredos)",
+    "Cadeia de suprimentos de modelos e dados de IA (assunto 24)",
+    "Análise de composição como técnica de teste (tópico testes-de-seguranca)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Software Supply Chain Security (Cassie Crossley)",
+     "Building Secure and Reliable Systems (Adkins et al.)",
+     "Software Transparency (Chris Hughes, Tony Turner)"
+    ],
+    "artigos": [
+     "Reflections on Trusting Trust (Ken Thompson, 1984)",
+     "Backstabber's Knife Collection: A Review of Open Source Software Supply Chain Attacks (Ohm et al., 2020)",
+     "in-toto: Providing farm-to-table guarantees for bits and bytes (Torres-Arias et al., USENIX Security 2019)"
+    ],
+    "blogs": [
+     "Google Security Blog",
+     "Blog de Russ Cox (research.swtch.com): Our Software Dependency Problem"
+    ],
+    "sites": [
+     "SLSA: Supply-chain Levels for Software Artifacts",
+     "NIST SP 800-218: Secure Software Development Framework",
+     "NIST SP 800-161: Cybersecurity Supply Chain Risk Management",
+     "OpenSSF Scorecard e guias da OpenSSF",
+     "CNCF Software Supply Chain Best Practices",
+     "Reproducible Builds (reproducible-builds.org)",
+     "OWASP Top 10 CI/CD Security Risks"
+    ]
+   },
+   "termos_busca": [
+    "software supply chain security",
+    "dependency confusion typosquatting",
+    "SLSA provenance attestation",
+    "software bill of materials SBOM",
+    "reproducible hermetic builds",
+    "artifact signing verification",
+    "CI/CD pipeline hardening",
+    "vulnerability prioritization exploitability",
+    "segurança da cadeia de suprimentos de software",
+    "gestão de dependências vulneráveis",
+    "proveniência de artefatos"
+   ]
+  },
+  {
+   "ordem": 14,
+   "slug": "ciclo-de-desenvolvimento-seguro",
+   "titulo": "Ciclo de desenvolvimento seguro",
+   "escopo": "Como a segurança entra no processo de construção: atividades por fase, requisitos de segurança e critérios de aceite, revisão de design, revisão de código com foco em segurança, bibliotecas e padrões que tornam o caminho seguro o caminho fácil, eliminação de classes inteiras de falha por design, campeões de segurança nas equipes, portões e políticas automatizadas, modelos de maturidade, tratamento de exceções e aceite de risco, e métricas de um programa de segurança de aplicação.",
+   "perguntas_chave": [
+    "Quais atividades de segurança cabem em cada fase do desenvolvimento?",
+    "Como tornar o caminho seguro o padrão por meio de bibliotecas e plataformas?",
+    "Como conduzir revisão de design e de código voltadas a segurança?",
+    "Como medir a maturidade e a eficácia do programa?",
+    "Como formalizar exceções e aceite de risco sem virar porta dos fundos?"
+   ],
+   "nao_cobre": [
+    "Técnicas de teste de segurança em detalhe (tópico testes-de-seguranca)",
+    "Threat modeling em detalhe (tópico modelagem-de-ameacas)",
+    "Desenho de esteira de entrega (assunto 13)",
+    "Organização de equipes em geral (assunto 21)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Building Secure and Reliable Systems (Adkins et al.)",
+     "Software Security: Building Security In (Gary McGraw)",
+     "Agile Application Security (Laura Bell, Michael Brunton-Spall, Rich Smith, Jim Bird)",
+     "Alice and Bob Learn Application Security (Tanya Janca)",
+     "The Security Development Lifecycle (Michael Howard, Steve Lipner)"
+    ],
+    "artigos": [
+     "Secure by Design: Google's Perspective on Memory Safety (Google, 2024)"
+    ],
+    "blogs": [
+     "Google Security Blog",
+     "Netflix Technology Blog"
+    ],
+    "sites": [
+     "NIST SP 800-218: Secure Software Development Framework",
+     "OWASP SAMM",
+     "BSIMM",
+     "OWASP ASVS",
+     "Microsoft Security Development Lifecycle"
+    ]
+   },
+   "termos_busca": [
+    "secure software development lifecycle",
+    "secure by default paved road",
+    "security champions program",
+    "security code review",
+    "OWASP SAMM BSIMM maturity",
+    "security requirements acceptance criteria",
+    "ciclo de desenvolvimento seguro",
+    "revisão de código de segurança",
+    "maturidade de segurança de aplicações"
+   ]
+  },
+  {
+   "ordem": 15,
+   "slug": "testes-de-seguranca",
+   "titulo": "Testes de segurança",
+   "escopo": "Técnicas para encontrar falhas de segurança e onde cada uma se encaixa: análise estática de código e análise de fluxo de dados contaminados, análise de composição de dependências, varredura de segredos e de definições de infraestrutura, análise dinâmica de aplicação em execução, análise interativa instrumentada, fuzzing guiado por cobertura, por gramática e de interfaces, testes baseados em propriedades com foco em segurança, testes de regressão de segurança, testes de intrusão com escopo e regras de engajamento, exercícios de equipe adversária, programas de recompensa por falhas, triagem de achados, falsos positivos, e como compor as técnicas em uma estratégia proporcional ao risco.",
+   "perguntas_chave": [
+    "O que cada técnica encontra bem, o que ela não vê e qual seu custo de ruído?",
+    "Como introduzir análise estática sem paralisar a equipe com falsos positivos?",
+    "Como funciona o fuzzing guiado por cobertura e onde ele rende mais?",
+    "Como contratar, delimitar e aproveitar um teste de intrusão?",
+    "Quando faz sentido exercício de equipe adversária ou programa de recompensa?",
+    "Como triar, priorizar e acompanhar achados até a correção?",
+    "Como escrever testes automatizados de regressão para controles de segurança?"
+   ],
+   "nao_cobre": [
+    "Estratégia geral de testes, pirâmide e testes de contrato (assunto 11)",
+    "Métricas e análise estática de qualidade de código (assunto 3)",
+    "Chaos engineering (assunto 6)",
+    "Gestão de vulnerabilidades em produção e divulgação (tópico gestao-de-vulnerabilidades-e-resposta-a-incidentes)"
+   ],
+   "cobre_obrigatorios": [
+    "testes de segurança: análise estática e dinâmica, fuzzing, pentest"
+   ],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "The Art of Software Security Assessment (Dowd, McDonald, Schuh)",
+     "The Fuzzing Book (Zeller, Gopinath, Böhme, Fraser, Holler)",
+     "Fuzzing: Brute Force Vulnerability Discovery (Sutton, Greene, Amini)",
+     "The Web Application Hacker's Handbook (Stuttard, Pinto)",
+     "Secure Programming with Static Analysis (Brian Chess, Jacob West)"
+    ],
+    "artigos": [
+     "Lessons from Building Static Analysis Tools at Google (Sadowski et al., CACM 2018)",
+     "A Few Billion Lines of Code Later: Using Static Analysis to Find Bugs in the Real World (Bessey et al., CACM 2010)",
+     "Fuzzing: Art, Science, and Engineering (Manès et al., IEEE TSE)",
+     "An Empirical Study of the Reliability of UNIX Utilities (Miller, Fredriksen, So, 1990)"
+    ],
+    "blogs": [
+     "Google Security Blog",
+     "Trail of Bits Blog",
+     "PortSwigger Research"
+    ],
+    "sites": [
+     "OWASP Web Security Testing Guide",
+     "OWASP ASVS",
+     "NIST SP 800-115: Technical Guide to Information Security Testing and Assessment",
+     "PTES: Penetration Testing Execution Standard",
+     "OWASP Mobile Application Security Testing Guide"
+    ]
+   },
+   "termos_busca": [
+    "static application security testing taint analysis",
+    "dynamic application security testing",
+    "coverage-guided fuzzing",
+    "API fuzzing grammar-based",
+    "penetration testing methodology rules of engagement",
+    "red team exercise bug bounty",
+    "software composition analysis",
+    "security testing false positives triage",
+    "testes de segurança",
+    "análise estática de segurança",
+    "teste de intrusão",
+    "fuzzing"
+   ]
+  },
+  {
+   "ordem": 16,
+   "slug": "trilha-de-auditoria-e-deteccao",
+   "titulo": "Trilha de auditoria de segurança e detecção",
+   "escopo": "Registro e uso de eventos relevantes para segurança: quais eventos registrar, campos mínimos de cada registro, o que nunca registrar, não repúdio e atribuição, registros somente de acréscimo e evidência de adulteração por encadeamento, armazenamento separado e protegido de quem é auditado, sincronização de tempo, auditoria de ações administrativas e de acesso a dados sensíveis, prevenção de injeção em registros, sinais e regras de detecção, iscas e armadilhas, correlação e alertas acionáveis, e uso da trilha em investigação forense.",
+   "perguntas_chave": [
+    "Quais eventos de segurança devem ser registrados e com quais campos?",
+    "Como garantir integridade e evidência de adulteração da trilha?",
+    "Como impedir que dados sensíveis e segredos vazem nos registros?",
+    "Como separar a trilha de auditoria dos registros operacionais?",
+    "Quais detecções simples têm alto valor e baixo ruído?",
+    "Como a trilha sustenta investigação e requisitos regulatórios?"
+   ],
+   "nao_cobre": [
+    "Política de retenção da trilha e direitos do titular (assunto 17)",
+    "Histórico de linhas como mecanismo de modelagem (assunto 4)",
+    "Observabilidade genérica: logs, métricas e rastros operacionais (assunto 12)",
+    "Resposta a incidentes (tópico gestao-de-vulnerabilidades-e-resposta-a-incidentes)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Security Engineering (Ross Anderson)",
+     "Building Secure and Reliable Systems (Adkins et al.)",
+     "Logging and Log Management (Anton Chuvakin, Kevin Schmidt, Chris Phillips)"
+    ],
+    "artigos": [
+     "Secure Audit Logs to Support Computer Forensics (Schneier e Kelsey, 1999)",
+     "Efficient Data Structures for Tamper-Evident Logging (Crosby e Wallach, USENIX Security 2009)"
+    ],
+    "blogs": [],
+    "sites": [
+     "OWASP Logging Cheat Sheet",
+     "OWASP Logging Vocabulary Cheat Sheet",
+     "NIST SP 800-92: Guide to Computer Security Log Management",
+     "OWASP Top 10: Security Logging and Monitoring Failures",
+     "MITRE ATT&CK"
+    ]
+   },
+   "termos_busca": [
+    "security audit logging",
+    "tamper-evident logs hash chain",
+    "append-only audit trail",
+    "security event logging what to log",
+    "log injection prevention",
+    "detection engineering honeytokens",
+    "non-repudiation audit",
+    "trilha de auditoria de segurança",
+    "registro de eventos de segurança",
+    "integridade de logs"
+   ]
+  },
+  {
+   "ordem": 17,
+   "slug": "gestao-de-vulnerabilidades-e-resposta-a-incidentes",
+   "titulo": "Gestão de vulnerabilidades e resposta a incidentes de segurança",
+   "escopo": "O que fazer depois que a falha existe: ciclo de gestão de vulnerabilidades, pontuação de severidade e priorização por explorabilidade e exposição, prazos de correção, aplicação de correções, política de divulgação coordenada e canal de recebimento de relatos, preparação e fases de resposta a incidentes de segurança, contenção, erradicação e recuperação, preservação de evidências, rotação em massa de credenciais após comprometimento, notificação de violação a autoridades e afetados como obrigação de design, exercícios simulados e revisão pós-incidente.",
+   "perguntas_chave": [
+    "Como priorizar vulnerabilidades além da pontuação de severidade bruta?",
+    "Como montar um processo de divulgação coordenada e receber relatos externos?",
+    "Quais são as fases da resposta a um incidente de segurança e o que preparar antes?",
+    "Que capacidades o sistema precisa ter por design para conter um comprometimento rapidamente?",
+    "Como preservar evidências sem atrasar a contenção?",
+    "Quais obrigações de notificação de violação influenciam o design?"
+   ],
+   "nao_cobre": [
+    "Gestão de incidentes operacionais, plantão e postmortems em geral (assunto 12)",
+    "Recuperação de desastre (assunto 6)",
+    "Técnicas de teste que descobrem as falhas (tópico testes-de-seguranca)",
+    "Vulnerabilidades de dependências como problema de cadeia (tópico seguranca-da-cadeia-de-suprimentos)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Building Secure and Reliable Systems (Adkins et al.)",
+     "Incident Response & Computer Forensics (Luttgens, Pepe, Mandia)",
+     "Intelligence-Driven Incident Response (Scott J. Roberts, Rebekah Brown)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Google Project Zero"
+    ],
+    "sites": [
+     "NIST SP 800-61: Computer Security Incident Handling Guide",
+     "NIST SP 800-40: Guide to Enterprise Patch Management Planning",
+     "FIRST: Common Vulnerability Scoring System (CVSS)",
+     "FIRST: Exploit Prediction Scoring System (EPSS)",
+     "CISA Known Exploited Vulnerabilities Catalog",
+     "ISO/IEC 29147 e ISO/IEC 30111 (divulgação e tratamento de vulnerabilidades)",
+     "CERT Guide to Coordinated Vulnerability Disclosure"
+    ]
+   },
+   "termos_busca": [
+    "vulnerability management lifecycle",
+    "CVSS EPSS risk-based prioritization",
+    "coordinated vulnerability disclosure policy",
+    "security incident response phases",
+    "breach containment credential rotation",
+    "data breach notification requirements",
+    "tabletop exercise security",
+    "gestão de vulnerabilidades",
+    "resposta a incidentes de segurança",
+    "divulgação coordenada de vulnerabilidades"
+   ]
+  },
+  {
+   "ordem": 18,
+   "slug": "abuso-e-fraude",
+   "titulo": "Abuso e fraude",
+   "escopo": "Defesa contra uso malicioso de funcionalidades legítimas: automação hostil e robôs, teste em massa de credenciais vazadas, criação de contas falsas, tomada de conta, raspagem, enumeração, abuso de promoções e de períodos gratuitos, fraude de pagamento e teste de cartões, estornos, spam e conteúdo abusivo, abuso de recursos computacionais e de envio de mensagens, conluio. Controles: sinais de risco e reputação, identificação de dispositivo, limites de velocidade por entidade, desafios progressivos, fricção adaptativa, motor de regras e pontuação de risco, revisão manual, verificação em etapas, falhas de lógica de negócio, moderação e canais de denúncia, medição de falsos positivos e custo para o usuário legítimo, e a dinâmica adversarial de adaptação contínua.",
+   "perguntas_chave": [
+    "Quais categorias de abuso atingem produtos em produção e o que as motiva economicamente?",
+    "Quais sinais permitem distinguir uso legítimo de automação hostil?",
+    "Como desenhar fricção adaptativa e desafios progressivos sem punir o usuário honesto?",
+    "Como estruturar regras, pontuação de risco e revisão manual?",
+    "Como identificar e prevenir falhas de lógica de negócio exploráveis?",
+    "Como medir a eficácia antifraude e o custo dos falsos positivos?",
+    "Como evitar que as respostas do sistema ensinem o atacante?"
+   ],
+   "nao_cobre": [
+    "Algoritmos de rate limiting e proteção contra sobrecarga (assunto 6)",
+    "Contrato e cabeçalhos de rate limiting na API (assunto 9)",
+    "Quotas por tenant (assunto 22)",
+    "Mecanismos de autenticação e de múltiplos fatores (assunto 29)",
+    "Regras específicas de domínios regulados como prevenção à lavagem de dinheiro (assunto 28)",
+    "Abuso de componentes de IA (assunto 24)"
+   ],
+   "cobre_obrigatorios": [
+    "abuso e fraude"
+   ],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Security Engineering (Ross Anderson)",
+     "Practical Fraud Prevention (Gilit Saporta, Shoshana Maraney)",
+     "Fraud Analytics Using Descriptive, Predictive, and Social Network Techniques (Baesens, Van Vlasselaer, Verbeke)"
+    ],
+    "artigos": [
+     "Why Cryptosystems Fail (Ross Anderson, 1993)",
+     "Re: CAPTCHAs — Understanding CAPTCHA-Solving Services in an Economic Context (Motoyama et al., USENIX Security 2010)",
+     "The Tangled Web of Password Reuse (Das et al., NDSS 2014)"
+    ],
+    "blogs": [
+     "Cloudflare Blog",
+     "Stripe Blog e guias de fraude",
+     "Google Security Blog"
+    ],
+    "sites": [
+     "OWASP Automated Threats to Web Applications",
+     "OWASP Credential Stuffing Prevention Cheat Sheet",
+     "OWASP Business Logic Security Cheat Sheet",
+     "OWASP Web Security Testing Guide: Business Logic Testing"
+    ]
+   },
+   "termos_busca": [
+    "abuse prevention anti-abuse engineering",
+    "fraud detection risk scoring rules engine",
+    "bot mitigation automated threats",
+    "credential stuffing account takeover",
+    "fake account creation promo abuse",
+    "card testing fraud",
+    "business logic vulnerabilities",
+    "adaptive friction step-up challenge",
+    "prevenção a fraude",
+    "abuso de plataforma",
+    "tomada de conta",
+    "detecção de robôs"
+   ]
+  },
+  {
+   "ordem": 19,
+   "slug": "privacidade-por-design",
+   "titulo": "Privacidade por design",
+   "escopo": "Privacidade como requisito de arquitetura: princípios fundacionais, minimização de coleta, limitação de finalidade, bases legais e consentimento como restrições de design, inventário e mapa de fluxos de dados pessoais, classificação de dados pessoais e sensíveis, avaliação de impacto à proteção de dados, modelagem de ameaças de privacidade, padrões de privacidade por omissão, pseudonimização como medida de proteção, separação de identificadores, papéis de controlador e operador, compartilhamento com terceiros e transferência internacional, localização de dados, e padrões arquiteturais que reduzem exposição. Regimes legais usados como exemplos, não como guia jurídico.",
+   "perguntas_chave": [
+    "Quais são os princípios de privacidade por design e como viram decisões de arquitetura?",
+    "Como construir e manter o inventário e o mapa de fluxos de dados pessoais?",
+    "Quando e como fazer uma avaliação de impacto à proteção de dados?",
+    "Como modelar ameaças de privacidade, distintas das de segurança?",
+    "Quais padrões arquiteturais minimizam dado pessoal sem inviabilizar o produto?",
+    "Como consentimento e finalidade restringem modelo de dados e fluxos?",
+    "O que os regimes de proteção de dados exigem do design, em termos gerais?"
+   ],
+   "nao_cobre": [
+    "Retenção, exclusão e direitos do titular (assunto 17)",
+    "Técnicas de anonimização (assunto 17)",
+    "Mascaramento e cifragem no banco como mecanismo (tópico seguranca-da-camada-de-dados)",
+    "Catálogo geral de frameworks de conformidade (tópico frameworks-de-conformidade)",
+    "Privacidade em pipelines analíticos (assunto 30)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Strategic Privacy by Design (R. Jason Cronk)",
+     "Data Privacy: A Runbook for Engineers (Nishant Bhajaria)",
+     "The Privacy Engineer's Manifesto (Dennedy, Fox, Finneran)",
+     "Privacy in Context (Helen Nissenbaum)"
+    ],
+    "artigos": [
+     "Privacy by Design: The 7 Foundational Principles (Ann Cavoukian)",
+     "A Taxonomy of Privacy (Daniel J. Solove, 2006)",
+     "Privacy Design Strategies (Jaap-Henk Hoepman)",
+     "A privacy threat analysis framework: supporting the elicitation and fulfillment of privacy requirements (Deng et al., LINDDUN, 2011)"
+    ],
+    "blogs": [],
+    "sites": [
+     "Lei Geral de Proteção de Dados (Lei 13.709/2018) e guias da ANPD",
+     "Regulamento Geral sobre a Proteção de Dados (GDPR), em especial o artigo 25",
+     "NIST Privacy Framework",
+     "LINDDUN (linddun.org)",
+     "ISO/IEC 27701",
+     "Guias do European Data Protection Board sobre proteção de dados desde a concepção",
+     "ICO: guia de data protection by design and default"
+    ]
+   },
+   "termos_busca": [
+    "privacy by design",
+    "privacy engineering",
+    "data minimization purpose limitation",
+    "data protection impact assessment",
+    "LINDDUN privacy threat modeling",
+    "personal data inventory data mapping",
+    "privacy design strategies",
+    "privacidade desde a concepção",
+    "privacidade por design LGPD",
+    "relatório de impacto à proteção de dados",
+    "minimização de dados"
+   ]
+  },
+  {
+   "ordem": 20,
+   "slug": "frameworks-de-conformidade",
+   "titulo": "Frameworks de conformidade",
+   "escopo": "Panorama dos principais regimes e padrões de conformidade em segurança e como influenciam o design: sistemas de gestão de segurança da informação, relatórios de auditoria de controles de organizações de serviço, padrão do setor de cartões de pagamento, regras de dados de saúde, catálogos governamentais de controles e leis de proteção de dados como exemplos. Diferença entre conformidade e segurança, anatomia de um controle, mapeamento entre frameworks e controles comuns, redução de escopo por arquitetura, coleta contínua e automatizada de evidências, política como código, modelo de responsabilidade compartilhada com fornecedores, gestão de risco de terceiros e como se preparar para uma auditoria.",
+   "perguntas_chave": [
+    "Quais são os principais frameworks, a quem se aplicam e o que cada um exige em essência?",
+    "Por que estar em conformidade não é o mesmo que estar seguro?",
+    "Como desenhar a arquitetura para reduzir o escopo de auditoria?",
+    "Como mapear um conjunto único de controles para vários frameworks?",
+    "Como automatizar a coleta de evidências e tratar conformidade como código?",
+    "Como funciona a responsabilidade compartilhada com fornecedores e a avaliação de terceiros?",
+    "Quais decisões de design tomadas cedo barateiam uma certificação futura?"
+   ],
+   "nao_cobre": [
+    "Requisitos de privacidade em detalhe (tópico privacidade-por-design)",
+    "Retenção e direitos do titular (assunto 17)",
+    "Regulação específica de domínios como financeiro e saúde em profundidade (assunto 28)",
+    "Aconselhamento jurídico"
+   ],
+   "cobre_obrigatorios": [
+    "frameworks de conformidade"
+   ],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Security Engineering (Ross Anderson)",
+     "Investments Unlimited (Helen Beal, Bill Bensing, Jason Cox, Michael Edenzon, Tapabrata Pal, Caleb Queern, John Rzeszotarski, Andres Vega, John Willis)",
+     "Building Secure and Reliable Systems (Adkins et al.)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Latacora blog: The SOC2 Starting Seven"
+    ],
+    "sites": [
+     "ISO/IEC 27001 e ISO/IEC 27002",
+     "AICPA: SOC 2 e Trust Services Criteria",
+     "PCI Security Standards Council: PCI DSS",
+     "NIST Cybersecurity Framework",
+     "NIST SP 800-53: Security and Privacy Controls",
+     "CIS Critical Security Controls",
+     "Cloud Security Alliance: Cloud Controls Matrix",
+     "HIPAA Security Rule (HHS)",
+     "Resoluções do Banco Central do Brasil sobre política de segurança cibernética"
+    ]
+   },
+   "termos_busca": [
+    "compliance frameworks overview",
+    "ISO 27001 SOC 2 PCI DSS comparison",
+    "compliance vs security",
+    "audit scope reduction architecture",
+    "continuous compliance evidence automation",
+    "compliance as code policy as code",
+    "common controls framework mapping",
+    "shared responsibility model third-party risk",
+    "frameworks de conformidade",
+    "conformidade de segurança da informação",
+    "redução de escopo de auditoria"
+   ]
+  }
+ ]
+}

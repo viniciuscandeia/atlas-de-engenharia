@@ -1,0 +1,758 @@
+---
+assunto: seguranca-por-design
+tipo: registro bruto de fontes
+---
+
+# Fontes abertas: seguranca-por-design
+
+Registro das URLs abertas na pesquisa dos 20 tópicos, sem duplicatas, agrupadas por tipo. "Tópicos" lista os números dos tópicos que usaram a fonte. Muitas fontes foram abertas só pela página oficial, resumo ou sumário, sem leitura integral; ver ressalvas em cada tópico. Livros citados por conhecimento consolidado sem abertura (ex.: Anderson, Security Engineering, em tópicos sem leitura; The Web Application Hacker's Handbook; Practical Fraud Prevention; Zero Trust Networks) não estão neste registro.
+
+## Livros (28)
+
+- https://google.github.io/building-secure-and-reliable-systems/raw/ch06.html
+  - Tópicos: 01, 10, 11
+  - Embasa: Compreensibilidade, TCB, fronteiras de segurança e confiança, APIs seguras por construção, usabilidade versus segurança; Credenciais efêmeras, identidade de carga de trabalho, chaves fora do código; TCB, fronteira de segurança, compartimentalização
+- https://google.github.io/building-secure-and-reliable-systems/raw/toc.html
+  - Tópicos: 01, 14, 20
+  - Embasa: Capítulos de design do livro Building Secure and Reliable Systems; Estrutura do livro; Sumário e localização dos capítulos sobre auditoria e logs
+- https://sre.google/books/building-secure-reliable-systems/
+  - Tópicos: 01, 10, 11, 13, 16, 17
+  - Embasa: Página oficial do livro, leitura online gratuita; Autoria e acesso online legítimo do livro; Leitura aberta do livro; Página oficial do livro; Página oficial do livro com leitura online
+- https://shostack.org/files/tmbookchapters/threat-modeling-first-edition-Starting-the-Threat-Modeling-Project.pdf
+  - Tópicos: 02
+  - Embasa: Shostack, trecho do cap. 7: quando modelar, critérios de término, iteração em largura, top-down, segunda ordem
+- https://adam.shostack.org/books/threat-modeling-book/supplemental
+  - Tópicos: 02
+  - Embasa: Shostack, cap. 4 Attack Trees e apêndices (Threat Trees, Attacker Lists)
+- https://www.cl.cam.ac.uk/~rja14/book.html
+  - Tópicos: 02, 12, 18, 20
+  - Embasa: Página do autor de Security Engineering (Anderson); só a página aberta, texto dos capítulos não lido; Página do autor de Security Engineering (caps. 6 e 11); texto não lido; Índice dos capítulos de Security Engineering, 3ª ed.; Índice dos capítulos gratuitos de Security Engineering (caps. 28 e 29), texto não aberto
+- https://www.manning.com/books/secure-by-design
+  - Tópicos: 04
+  - Embasa: Secure by Design: validação na fronteira e primitivos de domínio (página sem sumário)
+- https://nostarch.com/tangledweb
+  - Tópicos: 05, 07
+  - Embasa: The Tangled Web (Zalewski): sumário e temas; texto dos capítulos não aberto; Página oficial de The Tangled Web; cap. 13 sobre content sniffing (texto não aberto)
+- https://nostarch.com/seriouscrypto
+  - Tópicos: 08
+  - Embasa: Serious Cryptography 2ª ed.: sumário e tópicos (só página da editora)
+- https://www.manning.com/books/real-world-cryptography
+  - Tópicos: 08, 09
+  - Embasa: Real-World Cryptography: descrição dos tópicos (só página da editora); Real-World Cryptography: página oficial, sem sumário dos capítulos de chaves
+- https://www.schneier.com/books/cryptography_engineering/
+  - Tópicos: 09
+  - Embasa: Cryptography Engineering: descrição oficial, sem texto de capítulo
+- https://google.github.io/building-secure-and-reliable-systems/raw/ch09.html
+  - Tópicos: 10
+  - Embasa: Revogação, rotação gradual, credenciais curtas, acesso de emergência
+- https://www.manning.com/books/securing-devops
+  - Tópicos: 10
+  - Embasa: Contexto geral de segurança em entrega contínua (sem conteúdo sobre segredos)
+- https://google.github.io/building-secure-and-reliable-systems/raw/ch05.html
+  - Tópicos: 11, 20
+  - Embasa: Menor privilégio, toque zero, quebra-vidro, MPA, acesso temporário, auditoria; Auditoria depende do desenho do sistema, justificativa estruturada
+- https://google.github.io/building-secure-and-reliable-systems/raw/ch08.html
+  - Tópicos: 11
+  - Embasa: Raio de impacto, separação por papel/local/tempo, domínios de falha, falhar fechado
+- https://google.github.io/building-secure-and-reliable-systems/raw/ch14.html
+  - Tópicos: 13, 14
+  - Embasa: Cap. 14: integridade da cadeia, revisão, proveniência, políticas de implantação, construção hermética e reprodutível, emergência; Revisão obrigatória como autorização multiparte, verificação de artefatos, configuração como código, quebra de vidro
+- https://google.github.io/building-secure-and-reliable-systems/raw/ch13.html
+  - Tópicos: 13
+  - Embasa: Cap. 13, aberto; não trata de cadeia de suprimentos
+- https://google.github.io/building-secure-and-reliable-systems/raw/ch12.html
+  - Tópicos: 14
+  - Embasa: Frameworks com padrão seguro, tipos seguros, isenções raras, adoção gradual, linguagens com segurança de memória
+- https://ieee-security.org/Cipher/BookReviews/2007/Dowd_by_Austin.html
+  - Tópicos: 15
+  - Embasa: Resenha de The Art of Software Security Assessment: processo estruturado de revisão
+- https://www.fuzzingbook.org/
+  - Tópicos: 15
+  - Embasa: Estrutura de The Fuzzing Book: fuzzing lexical e sintático
+- https://www.fuzzingbook.org/html/GreyboxFuzzer.html
+  - Tópicos: 15
+  - Embasa: Fuzzing guiado por cobertura, corpus, escalonador de energia
+- https://www.fuzzingbook.org/html/GrammarFuzzer.html
+  - Tópicos: 15
+  - Embasa: Fuzzing por gramática, árvore de derivação e limites
+- https://google.github.io/building-secure-and-reliable-systems/raw/ch15.html
+  - Tópicos: 16
+  - Embasa: Cap. 15: o que registrar, registro remoto, proteção de registros, retenção, credenciais de emergência, investigação
+- https://google.github.io/building-secure-and-reliable-systems/raw/ch17.html
+  - Tópicos: 17
+  - Embasa: Cap. 17: triagem, papéis, preparação, sigilo operacional, evidências, contenção, comunicação
+- https://google.github.io/building-secure-and-reliable-systems/raw/ch18.html
+  - Tópicos: 17
+  - Embasa: Cap. 18: escopo de recuperação, rotação de credenciais, verificação, quarentena
+- https://www.cl.cam.ac.uk/~rja14/Papers/SEv3-ch02.pdf
+  - Tópicos: 18
+  - Embasa: Cap. 2 de Security Engineering: ecossistema industrializado do cibercrime, botnets, spam, saque por mulas (seções iniciais)
+- https://www.manning.com/books/data-privacy
+  - Tópicos: 19
+  - Embasa: Escopo de Data Privacy: A Runbook for Engineers (página da editora)
+- https://google.github.io/building-secure-and-reliable-systems/raw/ch01.html
+  - Tópicos: 20
+  - Embasa: Requisitos legais e contratuais sobre comunicação de incidentes e logs sem dado pessoal
+
+## Artigos (35)
+
+- https://web.mit.edu/Saltzer/www/publications/protection/Basic.html
+  - Tópicos: 01
+  - Embasa: Oito princípios de Saltzer e Schroeder, fator de trabalho, registro de comprometimento, categorias de violação
+- https://web.mit.edu/Saltzer/www/publications/protection/
+  - Tópicos: 01
+  - Embasa: Índice e glossário do paper de Saltzer e Schroeder
+- https://www.schneier.com/academic/archives/1999/12/attack_trees.html
+  - Tópicos: 02
+  - Embasa: Schneier, Attack Trees (1999): nós E/OU, propagação de valores, limites
+- https://www.ida.liu.se/~TDDC90/literature/papers/mcdermott_acsac99.pdf
+  - Tópicos: 02
+  - Embasa: McDermott e Fox, abuse cases como adaptação de casos de uso para requisitos de segurança
+- https://cwe.mitre.org/top25/archive/2024/2024_methodology.html
+  - Tópicos: 03
+  - Embasa: Metodologia, fórmula frequência x severidade, limitações
+- https://sergey.cs.dartmouth.edu/langsec/papers/langsec-tr.pdf
+  - Tópicos: 04
+  - Embasa: Reconhecedor de linguagem de entrada, diferencial de árvores de análise, equivalência indecidível de parsers
+- https://research.google/pubs/csp-is-dead-long-live-csp-on-the-insecurity-of-whitelists-and-the-future-of-content-security-policy/
+  - Tópicos: 05
+  - Embasa: Estatísticas de contorno de CSP com lista de hosts e origem de strict-dynamic (só resumo)
+- https://www.slideshare.net/codeblue_jp/a-new-era-of-ssrf-exploiting-url-parser-in-trending-programming-languages-by-orange-tsai
+  - Tópicos: 06
+  - Embasa: Divergência analisador/cliente, TOCTOU, Unicode, contrabando de protocolo, CRLF
+- https://www.usenix.org/conference/woot19/presentation/fifield
+  - Tópicos: 07
+  - Embasa: Bomba zip sem aninhamento, razão acima de 28 milhões
+- https://arxiv.org/html/2407.01529v1
+  - Tópicos: 07
+  - Embasa: Poliglotas, falha de filtros de tipo e recomendação de CDR
+- https://www.rfc-editor.org/rfc/rfc5116
+  - Tópicos: 08
+  - Embasa: Interface AEAD, unicidade de nonce, persistência do contador
+- https://www.rfc-editor.org/rfc/rfc8446
+  - Tópicos: 08
+  - Embasa: TLS 1.3: sigilo antecipado, recursos removidos, rebaixamento, replay em 0-RTT (lidos só ~100 mil caracteres)
+- https://csrc.nist.gov/pubs/sp/800/130/final
+  - Tópicos: 09
+  - Embasa: Framework de projeto de sistemas de gestão de chaves (só resumo)
+- https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final
+  - Tópicos: 09
+  - Embasa: Ciclo de vida, cryptoperiod, backup, recuperação (só resumo)
+- https://www.ndss-symposium.org/ndss-paper/how-bad-can-it-git-characterizing-secret-leakage-in-public-github-repositories/
+  - Tópicos: 10
+  - Embasa: Escala do vazamento em repositórios públicos (só resumo)
+- https://www.cs.virginia.edu/~evans/cs551/saltzer/
+  - Tópicos: 11
+  - Embasa: Oito princípios de Saltzer e Schroeder
+- https://css.csail.mit.edu/6.858/2014/readings/confused-deputy.html
+  - Tópicos: 11
+  - Embasa: Representante confuso e capacidades
+- https://www.usenix.org/conference/12th-usenix-security-symposium/preventing-privilege-escalation
+  - Tópicos: 11
+  - Embasa: Separação de privilégios (resumo)
+- https://research.google/pubs/beyondcorp-a-new-approach-to-enterprise-security/
+  - Tópicos: 11
+  - Embasa: Fim do perímetro privilegiado (somente abstract)
+- https://eprint.iacr.org/2017/468
+  - Tópicos: 12
+  - Embasa: Abstract do paper sobre bancos cifrados e modelo de atacante de instantâneo
+- https://arxiv.org/abs/2005.09535
+  - Tópicos: 13
+  - Embasa: Backstabber's Knife Collection: taxonomia e 174 pacotes maliciosos (só resumo)
+- https://www.usenix.org/conference/usenixsecurity19/presentation/torres-arias
+  - Tópicos: 13
+  - Embasa: in-toto: verificação ponta a ponta (só apresentação)
+- https://csrc.nist.gov/pubs/sp/800/218/final
+  - Tópicos: 13, 14
+  - Embasa: NIST SP 800-218 SSDF (só resumo); Práticas de alto nível integráveis a qualquer ciclo de desenvolvimento (só resumo)
+- https://research.google/pubs/secure-by-design-googles-perspective-on-memory-safety/
+  - Tópicos: 14
+  - Embasa: Segurança de memória exige abordagem segura por construção; migração gradual
+- https://research.google/pubs/lessons-from-building-static-analysis-tools-at-google/
+  - Tópicos: 15
+  - Embasa: Achados antes do commit, corrigidos por escolha dos engenheiros (só resumo)
+- https://arxiv.org/abs/1812.00140
+  - Tópicos: 15
+  - Embasa: Resumo do survey de fuzzing: definição e modelo unificado
+- https://www.usenix.org/legacy/event/sec09/tech/full_papers/crosby.pdf
+  - Tópicos: 16
+  - Embasa: Crosby e Wallach: logger não confiável, provas de pertinência e consistência, limite da cadeia simples
+- https://www.schneier.com/academic/archives/1999/05/secure_audit_logs_to.html
+  - Tópicos: 16
+  - Embasa: Schneier e Kelsey (resumo); texto lido em schneier.com/wp-content/uploads/2016/02/paper-auditlogs.pdf: chave evolutiva, cadeia de resumos
+- https://www.schneier.com/wp-content/uploads/2016/02/paper-auditlogs.pdf
+  - Tópicos: 16
+  - Embasa: Schneier e Kelsey, texto completo: chave evolutiva, cadeia de resumos, detecção sem prevenção
+- https://csrc.nist.gov/pubs/sp/800/61/r3/final
+  - Tópicos: 17
+  - Embasa: NIST SP 800-61r3: integração da resposta a incidentes à gestão de risco (só resumo)
+- https://csrc.nist.gov/pubs/sp/800/40/r4/final
+  - Tópicos: 17
+  - Embasa: NIST SP 800-40r4: gestão de correções como manutenção preventiva (só resumo)
+- https://www.usenix.org/legacy/event/sec10/tech/full_papers/Motoyama.pdf
+  - Tópicos: 18
+  - Embasa: Economia dos serviços de resolução de desafios: cerca de 1 dólar por mil resoluções
+- https://cseweb.ucsd.edu/~savage/papers/UsenixSec10.pdf
+  - Tópicos: 18
+  - Embasa: Mesmo artigo (espelho dos autores)
+- https://www.ndss-symposium.org/ndss2014/programme/tangled-web-password-reuse/
+  - Tópicos: 18
+  - Embasa: 42-51% de reuso de senhas e modificações previsíveis
+- https://ar5iv.arxiv.org/html/1210.6621
+  - Tópicos: 19
+  - Embasa: Oito estratégias de design de privacidade de Hoepman
+
+## Blogs (29)
+
+- https://shostack.org/blog
+  - Tópicos: 02
+  - Embasa: Blog de Shostack: decisões de segurança difíceis de reverter são do desenvolvedor, prática regular
+- https://portswigger.net/research
+  - Tópicos: 03, 15
+  - Embasa: Pesquisa ofensiva evolui mais rápido que as edições da lista; Pesquisa contínua de técnicas de ataque web
+- https://portswigger.net/research/http1-must-die
+  - Tópicos: 04
+  - Embasa: Divergência de interpretação em cadeia de componentes e normalização na borda
+- https://portswigger.net/web-security/sql-injection
+  - Tópicos: 04
+  - Embasa: Injeção de segunda ordem, consulta constante e limites da parametrização
+- https://portswigger.net/web-security/cors
+  - Tópicos: 05
+  - Embasa: Erros de configuração de CORS
+- https://portswigger.net/web-security/cross-site-scripting/dom-based
+  - Tópicos: 05
+  - Embasa: Fontes e sumidouros de DOM XSS; refletida, armazenada e DOM
+- https://portswigger.net/web-security/ssrf/url-validation-bypass-cheat-sheet
+  - Tópicos: 06
+  - Embasa: Validação de URL como ponto fraco recorrente (só descrição geral)
+- https://daniel.haxx.se/blog/2022/01/10/dont-mix-url-parsers/
+  - Tópicos: 06
+  - Embasa: Usar um só analisador e passar componentes
+- https://www.hackerone.com/vulnerability-management/gaining-rce-through-imagemagick
+  - Tópicos: 07
+  - Embasa: RCE por conversor de imagem; lista fechada de formatos e atualização
+- https://www.latacora.com/blog/cryptographic-right-answers/
+  - Tópicos: 08
+  - Embasa: Escolhas recomendadas e o que evitar por problema, nonce estendido, posições minoritárias
+- https://blog.cloudflare.com/pq-2025/
+  - Tópicos: 08
+  - Embasa: Troca de chaves híbrida pós-quântica, estado de assinaturas e certificados pós-quânticos
+- https://workos.com/blog/how-to-offer-byok-enterprise-customers
+  - Tópicos: 09
+  - Embasa: BYOK: resolução por contexto, revogação, limites
+- https://nhimg.org/crypto-shredding-guide
+  - Tópicos: 09
+  - Embasa: Crypto-shredding: granularidade, backups, caches, prova de destruição
+- https://www.hashicorp.com/blog/securing-modern-workloads-with-hashicorp-vault-and-wif
+  - Tópicos: 10
+  - Embasa: Segredo inicial e federação de identidade
+- https://gvisor.dev/blog/2019/11/18/gvisor-security-basics-part-1/
+  - Tópicos: 11
+  - Embasa: Menor privilégio em sandbox, defesa em profundidade, padrões seguros
+- https://cloud.google.com/blog/products/identity-security/open-sourcing-gvisor-a-sandboxed-container-runtime
+  - Tópicos: 11
+  - Embasa: Níveis de força de isolamento e custos
+- https://blog.acolyer.org/2017/06/16/why-your-encrypted-database-is-not-secure/
+  - Tópicos: 12
+  - Embasa: Resumo do paper: vazamentos, logs, caches, modelos de atacante
+- https://paragonie.com/blog/2017/05/building-searchable-encrypted-databases-with-php-and-sql
+  - Tópicos: 12
+  - Embasa: Índice cego, truncagem, vazamento, limites
+- https://research.swtch.com/deps
+  - Tópicos: 13
+  - Embasa: Our Software Dependency Problem: riscos e avaliação de dependências
+- https://blog.trailofbits.com/2023/12/06/publishing-trail-of-bits-codeql-queries/
+  - Tópicos: 15
+  - Embasa: Consultas customizadas, fluxo fonte-sumidouro, filtros contra falsos positivos
+- https://blog.trailofbits.com/2024/03/20/streamline-the-static-analysis-triage-process-with-sarif-explorer/
+  - Tópicos: 15
+  - Embasa: Fluxo de triagem de achados estáticos e formato padronizado
+- https://trailofbits.github.io/testing-handbook-preview/pr-preview/pr-12
+  - Tópicos: 15
+  - Embasa: Configuração raramente otimizada gera ruído; dificuldade de CI
+- https://zeltser.com/plant-honeytokens
+  - Tópicos: 16
+  - Embasa: Tipos e posicionamento de iscas, ruído de indexadores, risco de iscas reconhecíveis
+- https://projectzero.google/vulnerability-disclosure-policy.html
+  - Tópicos: 17
+  - Embasa: Política de divulgação com prazo de 90 dias e 7 dias para exploração ativa
+- https://blog.cloudflare.com/per-customer-bot-defenses
+  - Tópicos: 18
+  - Embasa: Linha de base por cliente, sinais comportamentais e adaptação do adversário
+- https://blog.cloudflare.com/bots-heuristics/
+  - Tópicos: 18
+  - Embasa: Heurísticas como verdade de referência, falso positivo de impressão de conexão compartilhada
+- https://docs.stripe.com/disputes/prevention/card-testing
+  - Tópicos: 18
+  - Embasa: Teste de cartões, sintomas, limites, desafio, exigir sessão, dados de risco
+- https://www.latacora.com/blog/2020/03/12/soc2-starting-seven/
+  - Tópicos: 20
+  - Embasa: Conformidade como subproduto da engenharia, Tipo 1 vs Tipo 2, as sete práticas iniciais
+- https://fly.io/blog/soc2-the-screenshots-will-continue-until-security-improves/
+  - Tópicos: 20
+  - Embasa: Evidência por captura de tela, SOC 2 como indicador fraco de segurança
+
+## Sites (154)
+
+- https://cheatsheetseries.owasp.org/cheatsheets/Attack_Surface_Analysis_Cheat_Sheet.html
+  - Tópicos: 01
+  - Embasa: Superfície de ataque: definição, identificação, redução
+- https://top10proactive.owasp.org/
+  - Tópicos: 01
+  - Embasa: Controles proativos C4 e C5
+- https://asvs.owasp.org/
+  - Tópicos: 01, 03, 14, 15
+  - Embasa: ASVS 5.0.0: usos, formato de identificador de requisito; ASVS 5.0.0, formato de identificador, finalidade; Catálogo de requisitos de verificação; identificador versionado; Padrão de requisitos para delimitar cobertura de teste e contratação
+- https://www.cisa.gov/resources-tools/resources/secure-by-design
+  - Tópicos: 01
+  - Embasa: Três princípios Secure by Design da CISA
+- https://shostack.org/resources/threat-modeling
+  - Tópicos: 02
+  - Embasa: Shostack: quatro perguntas, STRIDE, DFD como entrada, modelagem versus gestão de risco, armadilhas
+- https://www.threatmodelingmanifesto.org/
+  - Tópicos: 02
+  - Embasa: Valores, princípios, padrões e antipadrões do manifesto
+- https://www.threatmodelingmanifesto.org/capabilities/
+  - Tópicos: 02
+  - Embasa: Capacidades: versionamento, gatilhos de reanálise, definição de pronto
+- https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html
+  - Tópicos: 02
+  - Embasa: Quatro perguntas, DFD, seis categorias, escolha de técnica, quatro respostas, validação
+- https://community.owasp.org/OWASP_Risk_Rating_Methodology
+  - Tópicos: 02
+  - Embasa: Classificação de risco por fatores de probabilidade e impacto
+- https://capec.mitre.org/about/index.html
+  - Tópicos: 02
+  - Embasa: Catálogo de padrões de ataque e uso em requisitos, desenho e verificação
+- https://attack.mitre.org/resources/
+  - Tópicos: 02
+  - Embasa: Táticas, técnicas e procedimentos; ressalva de não usar como lista de verificação
+- https://top10.owasp.org/2025/0x00_2025-Introduction
+  - Tópicos: 03
+  - Embasa: 10 categorias de 2025, mudanças desde 2021, metodologia e limitações
+- https://top10.owasp.org/2025/A01_2025-Broken_Access_Control
+  - Tópicos: 03
+  - Embasa: Causa raiz e prevenção de A01
+- https://top10.owasp.org/2025/A02_2025-Security_Misconfiguration
+  - Tópicos: 03
+  - Embasa: A02
+- https://top10.owasp.org/2025/A03_2025-Software_Supply_Chain_Failures
+  - Tópicos: 03
+  - Embasa: A03
+- https://top10.owasp.org/2025/A04_2025-Cryptographic_Failures
+  - Tópicos: 03
+  - Embasa: A04
+- https://top10.owasp.org/2025/A05_2025-Injection
+  - Tópicos: 03
+  - Embasa: A05
+- https://top10.owasp.org/2025/A06_2025-Insecure_Design
+  - Tópicos: 03
+  - Embasa: A06
+- https://top10.owasp.org/2025/A07_2025-Authentication_Failures
+  - Tópicos: 03
+  - Embasa: A07
+- https://top10.owasp.org/2025/A08_2025-Software_or_Data_Integrity_Failures
+  - Tópicos: 03
+  - Embasa: A08
+- https://top10.owasp.org/2025/A09_2025-Security_Logging_and_Alerting_Failures
+  - Tópicos: 03
+  - Embasa: A09
+- https://top10.owasp.org/2025/A10_2025-Mishandling_of_Exceptional_Conditions
+  - Tópicos: 03
+  - Embasa: A10
+- https://owasp.org/www-project-top-ten/
+  - Tópicos: 03
+  - Embasa: Top 10 como documento de conscientização
+- https://api-security.owasp.org/editions/2023/en/0x11-t10
+  - Tópicos: 03
+  - Embasa: API Security Top 10 2023
+- https://api-security.owasp.org/editions/2023/en/0xa1-broken-object-level-authorization
+  - Tópicos: 03
+  - Embasa: BOLA
+- https://api-security.owasp.org/editions/2023/en/0xa6-unrestricted-access-to-sensitive-business-flows
+  - Tópicos: 03
+  - Embasa: Fluxos sensíveis de negócio
+- https://owasp.github.io/www-project-mobile-top-10/2023-risks
+  - Tópicos: 03
+  - Embasa: Mobile Top 10 (M1 a M10)
+- https://cwe.mitre.org/top25/archive/2024/2024_top25_list.html
+  - Tópicos: 03
+  - Embasa: CWE Top 25 2024
+- https://cwe.mitre.org/top25/archive/2024/2024_cwe_top25.html
+  - Tópicos: 03
+  - Embasa: Escopo da lista (31.770 registros)
+- https://portswigger.net/web-security/all-topics
+  - Tópicos: 03
+  - Embasa: Mapa de classes de vulnerabilidade
+- https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
+  - Tópicos: 04
+  - Embasa: Lista de permissão, canonicalização, limites, regex, validação não é defesa primária
+- https://cheatsheetseries.owasp.org/cheatsheets/Injection_Prevention_Cheat_Sheet.html
+  - Tópicos: 04
+  - Embasa: Causa raiz da injeção e correção por interpretador
+- https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
+  - Tópicos: 04
+  - Embasa: Consultas parametrizadas, mapa fixo para identificadores, privilégio mínimo
+- https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html
+  - Tópicos: 04
+  - Embasa: Desserialização insegura: formatos puros, assinatura, lista de tipos, isolamento
+- https://cheatsheetseries.owasp.org/cheatsheets/XML_External_Entity_Prevention_Cheat_Sheet.html
+  - Tópicos: 04
+  - Embasa: Desativar DTD e entidades externas, limites de expansão
+- https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html
+  - Tópicos: 04
+  - Embasa: Codificação de saída por contexto
+- https://cheatsheetseries.owasp.org/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.html
+  - Tópicos: 04
+  - Embasa: Evitar shell, argumentos separados, injeção de argumento
+- https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Template_Injection_Prevention_Cheat_Sheet.html
+  - Tópicos: 04
+  - Embasa: Templates fixos, motor sem lógica, sandbox com limites
+- https://cheatsheetseries.owasp.org/cheatsheets/LDAP_Injection_Prevention_Cheat_Sheet.html
+  - Tópicos: 04
+  - Embasa: Escape distinto para nome distinto e filtro de busca
+- https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html
+  - Tópicos: 04
+  - Embasa: Objetos de transferência e lista de permissão de campos
+- https://community.owasp.org/attacks/Regular_expression_Denial_of_Service_-_ReDoS
+  - Tópicos: 04
+  - Embasa: Mecanismo de ReDoS por retrocesso e padrões maliciosos
+- https://community.owasp.org/attacks/Path_Traversal
+  - Tópicos: 04
+  - Embasa: Travessia de caminho, variantes de codificação, bytes nulos
+- https://cwe.mitre.org/data/definitions/20.html
+  - Tópicos: 04
+  - Embasa: CWE-20: lista de permissão, canonicalização única, rejeição
+- https://cwe.mitre.org/data/definitions/502.html
+  - Tópicos: 04
+  - Embasa: CWE-502: assinatura, construir novos objetos, lista de tipos insuficiente
+- https://cwe.mitre.org/data/definitions/787.html
+  - Tópicos: 04
+  - Embasa: CWE-787: escolha de linguagem e verificação de limites
+- https://www.chromium.org/Home/chromium-security/memory-safety/
+  - Tópicos: 04
+  - Embasa: Cerca de 70% das vulnerabilidades graves em C/C++ são falhas de memória
+- https://sergey.cs.dartmouth.edu/langsec/
+  - Tópicos: 04
+  - Embasa: Espelho do site langsec.org (domínio original falhou por certificado): entrada como linguagem formal e reconhecedor
+- https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html
+  - Tópicos: 05
+  - Embasa: CSP estrita, nonce, hash, strict-dynamic, modo relatório
+- https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html
+  - Tópicos: 05
+  - Embasa: Defesas de CSRF
+- https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html
+  - Tópicos: 05
+  - Embasa: Conjunto mínimo de cabeçalhos e obsoletos
+- https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html
+  - Tópicos: 05
+  - Embasa: Defesas de clickjacking
+- https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html
+  - Tópicos: 05
+  - Embasa: Redirecionamento aberto
+- https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html
+  - Tópicos: 05
+  - Embasa: postMessage, armazenamento web, sandbox
+- https://owasp.org/www-project-secure-headers/
+  - Tópicos: 05
+  - Embasa: Apenas escopo do projeto; conteúdo em outro repositório
+- https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Same-origin_policy
+  - Tópicos: 05
+  - Embasa: Política de mesma origem
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS
+  - Tópicos: 05
+  - Embasa: CORS, pré-voo, credenciais, Vary
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies
+  - Tópicos: 05
+  - Embasa: Atributos e prefixos de cookie
+- https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Subresource_Integrity
+  - Tópicos: 05
+  - Embasa: SRI e política de integridade
+- https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API
+  - Tópicos: 05
+  - Embasa: Tipos confiáveis
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security
+  - Tópicos: 05
+  - Embasa: HSTS e pré-carregamento
+- https://web.dev/articles/strict-csp
+  - Tópicos: 05
+  - Embasa: Adoção de CSP estrita
+- https://web.dev/articles/cross-origin-isolation-guide
+  - Tópicos: 05
+  - Embasa: COOP, COEP, CORP
+- https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html
+  - Tópicos: 06
+  - Embasa: Casos com e sem lista de permissão, camadas, fixação de DNS, redirecionamentos, esquemas, IPs normalizados, metadados
+- https://top10.owasp.org/2021/A10_2021-Server-Side_Request_Forgery_%28SSRF%29
+  - Tópicos: 06
+  - Embasa: Prevenção em rede e aplicação, cenários de ataque
+- https://portswigger.net/web-security/ssrf
+  - Tópicos: 06
+  - Embasa: Ataques ao servidor e à retaguarda, contornos de filtros, superfície escondida
+- https://portswigger.net/web-security/ssrf/blind
+  - Tópicos: 06
+  - Embasa: Detecção e exploração de SSRF cego
+- https://github.com/stripe/smokescreen
+  - Tópicos: 06
+  - Embasa: Desenho de proxy de saída com lista por identidade e recusa de IPs não públicos
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-metadata-v2-how-it-works.html
+  - Tópicos: 06
+  - Embasa: Metadados com sessão e token, limite de saltos
+- https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html
+  - Tópicos: 07
+  - Embasa: Extensões permitidas, nome gerado, assinatura nunca isolada, armazenamento, recodificação, CDR, varredura, arquivos compactados
+- https://portswigger.net/web-security/file-upload
+  - Tópicos: 07
+  - Embasa: Desvios de extensão, travessia de caminho, poliglotas, condições de corrida
+- https://community.owasp.org/vulnerabilities/Unrestricted_File_Upload
+  - Tópicos: 07
+  - Embasa: Consequências, nosniff e anexo na entrega, domínio separado
+- https://github.com/OWASP/ASVS/blob/master/5.0/en/0x14-V5-File-Handling.md
+  - Tópicos: 07
+  - Embasa: Requisitos ASVS 5.1 a 5.4 sobre arquivos
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/PresignedUrlUploadObject.html
+  - Tópicos: 07
+  - Embasa: Endereço assinado limitado às permissões do emissor, validade e tipo assinado
+- https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html
+  - Tópicos: 08, 12
+  - Embasa: AEAD, unicidade de IV, CSPRNG, cifragem híbrida, tamanhos mínimos, agilidade, pós-quântico; Camadas de criptografia, minimização, modos autenticados, separação de chaves
+- https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html
+  - Tópicos: 08
+  - Embasa: Versões e suítes de TLS, certificados, HSTS, 0-RTT, mTLS, fixação
+- https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography
+  - Tópicos: 08
+  - Embasa: Padrões pós-quânticos de 2024, coletar agora e decifrar depois, inventário
+- https://www.bearssl.org/constanttime.html
+  - Tópicos: 08
+  - Embasa: Por que tempo constante importa, comparação sem saída antecipada
+- https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html
+  - Tópicos: 09
+  - Embasa: Geração, armazenamento, cryptoperiod, rotação, reembrulho, escrow, comprometimento, destruição, HSM
+- https://docs.cloud.google.com/kms/docs/envelope-encryption
+  - Tópicos: 09
+  - Embasa: Definição de DEK/KEK, DEK nova por escrita, KEK não sai do serviço
+- https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html
+  - Tópicos: 09
+  - Embasa: Versionamento de material, rotação sem recifrar, limites da rotação
+- https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html
+  - Tópicos: 09
+  - Embasa: Janela de espera, desabilitar, irreversibilidade, backups de HSM
+- https://docs.aws.amazon.com/kms/latest/cryptographic-details/intro.html
+  - Tópicos: 09
+  - Embasa: KMS em camadas sobre HSM validado, política por chave
+- https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
+  - Tópicos: 10
+  - Embasa: Núcleo das regras de gestão de segredos
+- https://12factor.net/config
+  - Tópicos: 10
+  - Embasa: Separação código/configuração e nota minoritária
+- https://spiffe.io/docs/latest/spiffe-about/overview/
+  - Tópicos: 10
+  - Embasa: Identidade de carga de trabalho de curta duração
+- https://se-radio.net/2019/10/episode-385-evan-gilman-and-doug-barth-on-zero-trust-networks/
+  - Tópicos: 11
+  - Embasa: Temas de Zero Trust Networks (livro em si não aberto)
+- https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-207.pdf
+  - Tópicos: 11
+  - Embasa: Zero Trust: tenets, PE/PA/PEP, algoritmo de confiança, migração incremental
+- https://csrc.nist.gov/pubs/sp/800/207/final
+  - Tópicos: 11
+  - Embasa: Página oficial do NIST SP 800-207
+- https://csrc.nist.gov/glossary/term/least_privilege
+  - Tópicos: 11
+  - Embasa: Definição de menor privilégio
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+  - Tópicos: 11
+  - Embasa: Credenciais temporárias, política por atividade, remoção de não usados, guarda-corpos
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/confused-deputy.html
+  - Tópicos: 11
+  - Embasa: Identificador externo e condições de origem
+- https://www.cisecurity.org/cis-benchmarks
+  - Tópicos: 11
+  - Embasa: Linhas de base de endurecimento por consenso
+- https://cheatsheetseries.owasp.org/cheatsheets/Database_Security_Cheat_Sheet.html
+  - Tópicos: 12
+  - Embasa: Contas, menor privilégio, visões, rede, cópias, credenciais
+- https://www.postgresql.org/docs/current/ddl-rowsecurity.html
+  - Tópicos: 12
+  - Embasa: Semântica e armadilhas de segurança por linha
+- https://csrc.nist.gov/pubs/sp/800/111/final
+  - Tópicos: 12
+  - Embasa: Abordagens de cifra de armazenamento (só resumo)
+- https://www.pcisecuritystandards.org/faqs/1222/
+  - Tópicos: 12
+  - Embasa: Dado de conta de cartão ilegível quando armazenado
+- https://slsa.dev/spec/v1.0/levels
+  - Tópicos: 13
+  - Embasa: Níveis de construção L0-L3
+- https://slsa.dev/spec/v1.0/threats
+  - Tópicos: 13
+  - Embasa: Ameaças A-H da fonte ao uso
+- https://slsa.dev/spec/v1.0/provenance
+  - Tópicos: 13
+  - Embasa: Formato de proveniência
+- https://slsa.dev/spec/v1.0/verifying-artifacts
+  - Tópicos: 13
+  - Embasa: Passos de verificação e expectativas
+- https://reproducible-builds.org/docs/definition/
+  - Tópicos: 13
+  - Embasa: Definição de construção reprodutível
+- https://reproducible-builds.org/docs/
+  - Tópicos: 13
+  - Embasa: Fontes de não determinismo
+- https://owasp.org/www-project-top-10-ci-cd-security-risks/
+  - Tópicos: 13
+  - Embasa: Riscos CICD-SEC-1 a 10 (só títulos)
+- https://github.com/ossf/scorecard/blob/main/docs/checks.md
+  - Tópicos: 13
+  - Embasa: Verificações do OpenSSF Scorecard
+- https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+  - Tópicos: 13, 17
+  - Embasa: Catálogo de vulnerabilidades exploradas ativamente na priorização; Catálogo de vulnerabilidades exploradas conhecidas e uso na priorização
+- https://www.first.org/epss/
+  - Tópicos: 13, 17
+  - Embasa: Probabilidade de exploração em 30 dias; EPSS: probabilidade de exploração em 30 dias
+- https://www.cisa.gov/sbom
+  - Tópicos: 13
+  - Embasa: Definição de SBOM e VEX
+- https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions
+  - Tópicos: 13
+  - Embasa: Endurecimento de esteira: injeção, fixação por hash, token mínimo, executores efêmeros, identidade federada
+- https://owaspsamm.org/model/
+  - Tópicos: 14
+  - Embasa: Funções de negócio e práticas do modelo de maturidade
+- https://owaspsamm.org/model/governance/strategy-and-metrics/
+  - Tópicos: 14
+  - Embasa: Níveis de maturidade de estratégia e medição
+- https://owaspsamm.org/model/governance/strategy-and-metrics/stream-b/
+  - Tópicos: 14
+  - Embasa: Categorias de métrica, indicadores com meta e revisão anual
+- https://owasp.github.io/www-project-security-culture/v10/4-Security_Champions
+  - Tópicos: 14
+  - Embasa: Programa de campeões: nomeação, tempo reservado, prova de conceito, métricas
+- https://www.blackduck.com/services/security-program/bsimm-maturity-model.html
+  - Tópicos: 14
+  - Embasa: Modelo descritivo baseado em dados de organizações reais
+- https://www.microsoft.com/en-us/securityengineering/sdl/practices
+  - Tópicos: 14
+  - Embasa: Dez práticas do ciclo de desenvolvimento seguro
+- https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-115.pdf
+  - Tópicos: 15
+  - Embasa: NIST SP 800-115: fases do pentest, falsos positivos de scanners, regras de engajamento
+- https://wstg.owasp.org/
+  - Tópicos: 15
+  - Embasa: Catálogo versionado de testes com identificadores citáveis
+- https://developers.google.com/android/play-protect/starting-a-vdp/docs/creating-your-vdp
+  - Tópicos: 15
+  - Embasa: Política de divulgação, escopo inicial, proteção legal, triagem
+- https://github.com/google/fuzzing/blob/master/docs/good-fuzz-target.md
+  - Tópicos: 15
+  - Embasa: Propriedades de um bom alvo de fuzzing, corpus, dicionário
+- https://github.com/google/fuzzing/blob/master/docs/structure-aware-fuzzing.md
+  - Tópicos: 15
+  - Embasa: Fuzzing consciente de estrutura e sequências de chamadas
+- https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
+  - Tópicos: 16
+  - Embasa: Eventos, atributos, dados excluídos, injeção, separação e proteção do armazenamento, tempo, detecção
+- https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html
+  - Tópicos: 16
+  - Embasa: Vocabulário fechado de eventos e padrão de nomes
+- https://top10.owasp.org/2021/A09_2021-Security_Logging_and_Monitoring_Failures
+  - Tópicos: 16
+  - Embasa: Prevenção de falhas de registro e monitoramento, trilha com acréscimo somente
+- https://csrc.nist.gov/pubs/sp/800/92/final
+  - Tópicos: 16
+  - Embasa: NIST SP 800-92: escopo e famílias de controle (texto integral não aberto)
+- https://attack.mitre.org/techniques/T1070/
+  - Tópicos: 16
+  - Embasa: Remoção de rastros, mitigação por armazenamento remoto
+- https://www.first.org/cvss/v4.0/user-guide
+  - Tópicos: 17
+  - Embasa: Grupos de métricas do CVSS v4.0; nota base não deve ser usada isoladamente
+- https://www.cisa.gov/news-events/directives/bod-22-01-reducing-significant-risk-known-exploited-vulnerabilities
+  - Tópicos: 17
+  - Embasa: Exemplo de prazos de correção e remoção do ativo sem correção
+- https://certcc.github.io/CERT-Guide-to-CVD/
+  - Tópicos: 17
+  - Embasa: Definição e organização do guia de divulgação coordenada
+- https://certcc.github.io/CERT-Guide-to-CVD/tutorials/cvd_in_a_nutshell/
+  - Tópicos: 17
+  - Embasa: Seis fases do CVD, coordenação, embargo e vazamento
+- https://gdpr-info.eu/art-33-gdpr/
+  - Tópicos: 17
+  - Embasa: Notificação de violação em 72h, conteúdo mínimo, registro, aviso do operador
+- https://owasp.org/www-project-automated-threats-to-web-applications/
+  - Tópicos: 18
+  - Embasa: Ameaças automatizadas como uso indevido de funcionalidade válida
+- https://cheatsheetseries.owasp.org/cheatsheets/Credential_Stuffing_Prevention_Cheat_Sheet.html
+  - Tópicos: 18
+  - Embasa: Defesas contra preenchimento de credenciais e seus compromissos
+- https://cheatsheetseries.owasp.org/cheatsheets/Business_Logic_Security_Cheat_Sheet.html
+  - Tópicos: 18
+  - Embasa: Rederivação no servidor, máquinas de estado, atomicidade, testes adversariais
+- https://wstg.owasp.org/latest/14-Business_Logic/00-Introduction_to_Business_Logic
+  - Tópicos: 18
+  - Embasa: Falhas de lógica de negócio que scanners não detectam
+- https://wstg.owasp.org/latest/14-Business_Logic/07-Defenses_Against_Application_Misuse
+  - Tópicos: 18
+  - Embasa: Defesas contra uso indevido da aplicação
+- https://wstg.owasp.org/latest/
+  - Tópicos: 18
+  - Embasa: Índice da seção 14 de lógica de negócio
+- https://en.wikipedia.org/wiki/Privacy_by_design
+  - Tópicos: 19
+  - Embasa: Sete princípios de Cavoukian, privacidade como padrão, história
+- https://gdpr-info.eu/art-25-gdpr/
+  - Tópicos: 19
+  - Embasa: Obrigação de proteção desde a concepção e por padrão
+- https://gdpr-info.eu/art-5-gdpr/
+  - Tópicos: 19
+  - Embasa: Princípios de tratamento e responsabilização
+- https://gdpr-info.eu/art-35-gdpr/
+  - Tópicos: 19
+  - Embasa: Gatilhos e conteúdo mínimo da avaliação de impacto
+- https://gdpr-info.eu/art-28-gdpr/
+  - Tópicos: 19
+  - Embasa: Obrigações do operador, contrato, suboperadores
+- https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm
+  - Tópicos: 19
+  - Embasa: LGPD: princípios, bases legais, dado sensível, RIPD, transferência internacional, papéis
+- https://linddun.org/
+  - Tópicos: 19
+  - Embasa: Categorias de ameaça de privacidade e variantes do método
+- https://www.nist.gov/privacy-framework
+  - Tópicos: 19
+  - Embasa: Gestão de risco de privacidade como disciplina própria
+- https://edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-42019-article-25-data-protection-design-and_en
+  - Tópicos: 19
+  - Embasa: Existência e status do guia 4/2019 (conteúdo não lido)
+- https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+  - Tópicos: 20
+  - Embasa: Catálogo de controles em 20 famílias, integração de segurança e privacidade
+- https://pages.nist.gov/OSCAL/
+  - Tópicos: 20
+  - Embasa: Formatos legíveis por máquina, automação de conformidade e política como código
+- https://blog.pcisecuritystandards.org/Council-CTO-Discusses-Scoping-and-Segmentation-Guidance
+  - Tópicos: 20
+  - Embasa: Responsabilidade pelo escopo, segmentação como estratégia, teste de segmentação
+- https://docs.cloud.google.com/architecture/limiting-compliance-scope-pci-environments-google-cloud
+  - Tópicos: 20
+  - Embasa: Categorias de sistemas no escopo, tokenização, isolamento
+- https://en.wikipedia.org/wiki/ISO/IEC_27001
+  - Tópicos: 20
+  - Embasa: Estrutura da ISO 27001, Anexo A, declaração de aplicabilidade, ciclo de certificação
+- https://cloudsecurityalliance.org/research/cloud-controls-matrix
+  - Tópicos: 20
+  - Embasa: Matriz de controles de nuvem, mapeamento entre padrões, papéis provedor/cliente
+- https://www.aicpa-cima.com/resources/landing/system-and-organization-controls-soc-suite-of-services
+  - Tópicos: 20
+  - Embasa: Suíte SOC e as cinco áreas de critérios de confiança
+- https://www.nist.gov/cyberframework
+  - Tópicos: 20
+  - Embasa: Framework voluntário com perfis e referências informativas
+- https://www.cisecurity.org/controls
+  - Tópicos: 20
+  - Embasa: Controles priorizados de higiene e alinhamento a outros regimes
+- https://www.pcisecuritystandards.org/document_library/
+  - Tópicos: 20
+  - Embasa: Existência e versão atual (4.0.1) do padrão de cartões
