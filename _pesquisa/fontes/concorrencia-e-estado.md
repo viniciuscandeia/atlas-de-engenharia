@@ -1,0 +1,464 @@
+---
+assunto: concorrencia-e-estado
+tipo: registro bruto de fontes
+---
+
+# Fontes abertas: concorrencia-e-estado
+
+Registro das URLs abertas na pesquisa dos 16 tópicos, sem duplicatas, agrupadas por tipo. "Tópicos" lista os números dos tópicos que usaram a fonte. Livros foram em geral abertos só por página oficial, sumário ou resumo de terceiros, ou lidos em edição gratuita dos autores (OSTEP, perfbook, livro SRE); ver ressalvas em cada tópico. Quando a mesma URL foi classificada com tipos diferentes, prevalece o da primeira ocorrência.
+
+## Livros (25)
+
+- https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf
+  - Tópicos: 01
+  - Embasa: Condição de corrida, seção crítica, exclusão mútua, atomicidade (OSTEP, texto lido)
+- https://pages.cs.wisc.edu/~remzi/OSTEP/
+  - Tópicos: 01, 08
+  - Embasa: Livro gratuito pelos autores; capítulos de concorrência; Livro gratuito e cap. 32
+- https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf
+  - Tópicos: 02, 08
+  - Embasa: OSTEP cap. 32: violações de atomicidade e ordem, exemplos e correções; Quatro condições, ordenação de locks, try-lock e livelock, evitação, detecção
+- https://dan-chow.github.io/notes/Java_Concurrency_in_Practice/Ch03_Sharing_Objects.html
+  - Tópicos: 03
+  - Embasa: Resumo do cap. 3 de JCIP: visibilidade, tearing, publicação segura, escape de this
+- https://pragprog.com/titles/pb7con/seven-concurrency-models-in-seven-weeks/
+  - Tópicos: 04
+  - Embasa: Taxonomia dos sete modelos (página da editora)
+- https://dan-chow.github.io/notes/Java_Concurrency_in_Practice/Ch08_Applying_Thread_Pools.html
+  - Tópicos: 05
+  - Embasa: Resumo do cap. 8 de JCIP: deadlock por fome de threads, filas, políticas de saturação
+- https://notes.shichao.io/unp/ch6/
+  - Tópicos: 05
+  - Embasa: Notas de Stevens UNP cap. 6: duas fases da E/S, cinco modelos
+- https://rust-lang.github.io/async-book/
+  - Tópicos: 06
+  - Embasa: Futuros preguiçosos, cessão explícita, bloqueio em código assíncrono
+- https://rust-lang.github.io/async-book/part-guide/futures.html
+  - Tópicos: 06
+  - Embasa: Drop = cancelar para futuros e tarefas
+- https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf
+  - Tópicos: 07
+  - Embasa: OSTEP cap. 30: while, Mesa/dica, despertar espúrio, sinal perdido
+- https://pages.cs.wisc.edu/~remzi/OSTEP/threads-locks.pdf
+  - Tópicos: 07
+  - Embasa: OSTEP cap. 28: critérios de lock, spin x bloqueio, justiça
+- https://greenteapress.com/wp/semaphores/
+  - Tópicos: 07
+  - Embasa: Little Book of Semaphores (só a página do livro)
+- https://mirrors.edge.kernel.org/pub/linux/kernel/people/paulmck/perfbook/perfbook.2025.12.18a.pdf
+  - Tópicos: 09
+  - Embasa: McKenney perfbook: contadores, não bloqueante, taxonomia de progresso, ABA (texto lido)
+- https://www.kernel.org/pub/linux/kernel/people/paulmck/perfbook/perfbook.html
+  - Tópicos: 09
+  - Embasa: Página oficial do livro de McKenney
+- https://www.informit.com/store/java-concurrency-in-practice-9780321349606
+  - Tópicos: 10
+  - Embasa: Sumário dos caps. 3 e 5 de JCIP (texto não aberto)
+- https://martinfowler.com/articles/patterns-of-distributed-systems/generation.html
+  - Tópicos: 12
+  - Embasa: Número de geração como cerca (Patterns of Distributed Systems)
+- https://martinfowler.com/articles/patterns-of-distributed-systems/time-bound-lease.html
+  - Tópicos: 12
+  - Embasa: Lease com renovação por heartbeat (aberto, não citado)
+- https://dataintensive.net/
+  - Tópicos: 12
+  - Embasa: Página oficial do DDIA (caps. 8 e 9 por conhecimento consolidado)
+- https://sre.google/sre-book/managing-critical-state/
+  - Tópicos: 13
+  - Embasa: Eleição de líder como consenso, split-brain, leases, fila com reivindicação
+- https://martinfowler.com/articles/patterns-of-distributed-systems/lease.html
+  - Tópicos: 13
+  - Embasa: Padrão Lease (resumo)
+- https://martinfowler.com/articles/patterns-of-distributed-systems/leader-follower.html
+  - Tópicos: 13
+  - Embasa: Padrão Leader and Followers (resumo)
+- https://www.google.com/books/feeds/volumes?q=isbn:9781680502541
+  - Tópicos: 14
+  - Embasa: Descrição bibliográfica de Domain Modeling Made Functional
+- https://www.brendangregg.com/systems-performance-2nd-edition-book.html
+  - Tópicos: 15
+  - Embasa: Página oficial de Systems Performance
+- https://dan-chow.github.io/notes/Java_Concurrency_in_Practice/Ch11_Performance_and_Scalability.html
+  - Tópicos: 15
+  - Embasa: Resumo do cap. 11 de JCIP: custos e contenção de lock
+- https://www.cs.tufts.edu/comp/150CCP/lectures/Lecture16.pdf
+  - Tópicos: 16
+  - Embasa: Material de curso sobre JCIP cap. 2
+
+## Artigos (28)
+
+- https://www2.eecs.berkeley.edu/Pubs/TechRpts/2006/EECS-2006-1.pdf
+  - Tópicos: 01, 16
+  - Embasa: Indeterminismo de threads, poda por monitores, deadlock, posição minoritária; Não determinismo de threads e poda; posição minoritária
+- https://www.microsoft.com/en-us/research/publication/proving-correctness-multiprocess-programs/
+  - Tópicos: 01
+  - Embasa: Página de comentário de Lamport: origem de segurança e liveness (PDF não legível)
+- https://www.cs.columbia.edu/~junfeng/10fa-e6998/papers/concurrency-bugs.pdf
+  - Tópicos: 02
+  - Embasa: Lu et al. 2008: padrões e percentuais de bugs de concorrência reais
+- https://www.cs.purdue.edu/homes/xyzhang/spring07/Papers/eraser.pdf
+  - Tópicos: 02
+  - Embasa: Eraser: data race, disciplina de locking, lockset, falsos alarmes
+- https://www.usenix.org/conference/hotpar-11/how-miscompile-programs-benign-data-races
+  - Tópicos: 02
+  - Embasa: Existência e tema do artigo de Boehm (só a página)
+- https://www.cs.umd.edu/~pugh/java/memoryModel/DoubleCheckedLocking.html
+  - Tópicos: 03
+  - Embasa: Por que a verificação dupla é quebrada e correções
+- https://web.stanford.edu/~ouster/cgi-bin/papers/threads.pdf
+  - Tópicos: 04
+  - Embasa: Custo de threads, laço de eventos como alternativa (slides)
+- https://www.usenix.org/legacy/events/hotos03/tech/full_papers/vonbehren/vonbehren.pdf
+  - Tópicos: 04
+  - Embasa: Dualidade threads × eventos, threads cooperativas
+- https://sosp.org/2001/papers/welsh.pdf
+  - Tópicos: 05
+  - Embasa: SEDA: pools e filas limitados por estágio, controle de admissão
+- https://www.dre.vanderbilt.edu/~schmidt/PDF/reactor-siemens.pdf
+  - Tópicos: 05
+  - Embasa: Reactor: manipuladores sem bloqueio, trabalho longo fora do reator
+- https://vorpus.org/blog/notes-on-structured-concurrency-or-go-statement-considered-harmful/
+  - Tópicos: 06
+  - Embasa: Nursery, garantias da concorrência estruturada
+- https://vorpus.org/blog/timeouts-and-cancellation-for-humans/
+  - Tópicos: 06
+  - Embasa: Prazo × timeout, escopos de cancelamento
+- https://journal.stuffwithstuff.com/2015/02/01/what-color-is-your-function/
+  - Tópicos: 06
+  - Embasa: Coloração de funções
+- https://learn.microsoft.com/archive/msdn-magazine/2013/march/async-await-best-practices-in-asynchronous-programming
+  - Tópicos: 06, 08
+  - Embasa: Async de ponta a ponta, deadlock ao bloquear, corrida através de await; Deadlock por bloqueio em resultado assíncrono
+- https://cmu-sei.github.io/secure-coding-standards/sei-cert-oracle-coding-standard-for-java/rules/locking-lck/lck09-j
+  - Tópicos: 07
+  - Embasa: Não fazer E/S com lock retido
+- https://web.mit.edu/6.031/www/fa20/classes/22-locks/
+  - Tópicos: 07
+  - Embasa: Monitor, granularidade, ordem de locks, documentar qual lock guarda o quê
+- https://www.cs.columbia.edu/~junfeng/08fa-e6998/sched/readings/concurrency-bugs.pdf
+  - Tópicos: 08
+  - Embasa: Estatísticas de deadlocks reais e estratégias de correção
+- https://www.math.unipd.it/~tullio/RTS/2009/SRL-1990.pdf
+  - Tópicos: 08
+  - Embasa: Inversão de prioridade, herança e teto de prioridade
+- https://www.cs.rochester.edu/research/synchronization/pseudocode/queues.html
+  - Tópicos: 09
+  - Embasa: Pseudocódigo da fila de Michael e Scott
+- https://martinfowler.com/articles/lmax.html
+  - Tópicos: 10
+  - Embasa: Lógica em thread única, anel com sequências
+- https://www.microsoft.com/en-us/research/publication/composable-memory-transactions/
+  - Tópicos: 10
+  - Embasa: Memória transacional composável (só o resumo)
+- https://static.googleusercontent.com/media/research.google.com/en//archive/chubby-osdi06.pdf
+  - Tópicos: 12
+  - Embasa: Chubby: locks advisory, sequenciador, lease local conservador (lido)
+- https://jepsen.io/analyses/etcd-3.4.3
+  - Tópicos: 12
+  - Embasa: Locks com lease violam exclusão, mitigação por token
+- https://research.google/pubs/the-chubby-lock-service-for-loosely-coupled-distributed-systems/
+  - Tópicos: 13
+  - Embasa: Chubby como base de coordenação (resumo)
+- https://www.microsoft.com/en-us/research/?p=1123215
+  - Tópicos: 15
+  - Embasa: Abstract de Lu et al.: 92% com até 4 acessos, 34% multivariável
+- https://www.usenix.org/legacy/event/osdi08/tech/full_papers/musuvathi/musuvathi_html/index.html
+  - Tópicos: 15
+  - Embasa: CHESS: escalonamento controlado, preemption bounding, replay
+- https://www.microsoft.com/en-us/research/publication/finding-and-reproducing-heisenbugs-in-concurrent-programs/
+  - Tópicos: 15
+  - Embasa: Resumo do artigo de heisenbugs
+- https://www.cs.helsinki.fi/u/kerola/rio/papers/cantrill_bonwick_2008.pdf
+  - Tópicos: 16
+  - Embasa: Cantrill e Bonwick: caminho quente/frio, trava grossa, composição
+
+## Blogs (29)
+
+- https://go.dev/blog/waza-talk
+  - Tópicos: 01, 04
+  - Embasa: Concorrência × paralelismo (Pike/Gerrand); Concorrência × paralelismo
+- https://mike2ykme.github.io/posts/2021/01/java-concurrency-in-practice-chapter-2
+  - Tópicos: 01
+  - Embasa: Notas do cap. 2 de JCIP: thread safety, atomicidade, ações compostas
+- https://blog.regehr.org/archives/490
+  - Tópicos: 02
+  - Embasa: Race condition × data race, matriz 2x2
+- https://bartoszmilewski.com/2014/10/01/benign-data-races-2/
+  - Tópicos: 02
+  - Embasa: Data races benignas e verificação dupla com lock
+- https://research.swtch.com/hwmm
+  - Tópicos: 03
+  - Embasa: SC, litmus tests, TSO, modelos fracos, barreiras, DRF-SC
+- https://research.swtch.com/plmm
+  - Tópicos: 03
+  - Embasa: DRF-SC em linguagens, happens-before, otimizações do compilador
+- https://preshing.com/20120913/acquire-and-release-semantics/
+  - Tópicos: 03
+  - Embasa: Semântica acquire/release
+- https://shipilev.net/blog/2014/jmm-pragmatics/
+  - Tópicos: 03
+  - Embasa: Tearing, campos final, escape de this
+- https://mechanical-sympathy.blogspot.com/2011/07/false-sharing.html
+  - Tópicos: 03
+  - Embasa: Falso compartilhamento, linha de cache, padding
+- https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing
+  - Tópicos: 05
+  - Embasa: Pool pequeno, troca de contexto, fórmula de partida
+- https://brooker.co.za/blog/2014/12/06/random.html
+  - Tópicos: 05
+  - Embasa: Contenção e troca de contexto (apoio fraco)
+- https://www.brendangregg.com/blog/2017-08-08/linux-load-averages.html
+  - Tópicos: 05
+  - Embasa: Threads em espera contam na carga (apoio fraco)
+- https://speakerdeck.com/elizarov/structured-concurrency
+  - Tópicos: 06
+  - Embasa: Origem da concorrência estruturada, vazamento de tarefas
+- https://preshing.com/20111124/always-use-a-lightweight-mutex/
+  - Tópicos: 07
+  - Embasa: Custo de mutex sem contenção
+- https://preshing.com/20120612/an-introduction-to-lock-free-programming/
+  - Tópicos: 09
+  - Embasa: Lock-free, RMW, CAS loops, armadilhas
+- https://mechanical-sympathy.blogspot.com/2011/09/single-writer-principle.html
+  - Tópicos: 10
+  - Embasa: Escritor único, custo de locks e CAS, filas
+- https://vladmihalcea.com/optimistic-vs-pessimistic-locking/
+  - Tópicos: 11
+  - Embasa: Atualização perdida, coluna de versão, zero linhas como conflito
+- https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html
+  - Tópicos: 11, 12, 13, 16
+  - Embasa: Leases e fencing tokens, insegurança de expiração sem token; Eficiência × correção, pausas, token de cerca, relógio, armazenamento; Eficiência × correção, pausa após expiração, fencing token; Lock de eficiência vs correção, pausas, fencing tokens
+- http://antirez.com/news/101
+  - Tópicos: 12
+  - Embasa: Posição minoritária sobre Redlock, relógio monotônico
+- https://builder.aws.com/content/3Ev0vH0hfkcUizISUWYTvHibtcp/leader-election-in-distributed-systems
+  - Tópicos: 12, 13
+  - Embasa: Lease, duração local, não renovar em segundo plano, idempotência; Impossibilidade de exatamente um líder, idempotência, custo em implantações
+- https://fsharpforfunandprofit.com/posts/designing-with-types-making-illegal-states-unrepresentable/
+  - Tópicos: 14
+  - Embasa: Estados ilegais irrepresentáveis
+- https://fsharpforfunandprofit.com/posts/designing-with-types-representing-states/
+  - Tópicos: 14
+  - Embasa: Estados com dados próprios, despacho exaustivo
+- https://hillelwayne.com/post/composing-tla/
+  - Tópicos: 14
+  - Embasa: Estado terminal, deadlock esperado, liveness, composição
+- https://www.techinterview.org/post/3233468384/lld-order-tracking/
+  - Tópicos: 14
+  - Embasa: Mapa de transições, idempotência, eventos fora de ordem (qualidade anedótica)
+- https://www.brendangregg.com/offcpuanalysis.html
+  - Tópicos: 15
+  - Embasa: Off-CPU analysis
+- https://www.brendangregg.com/blog/2016-02-01/linux-wakeup-offwake-profiling.html
+  - Tópicos: 15
+  - Embasa: Pilhas de wakeup/off-wake
+- https://www.brendangregg.com/blog/2015-02-26/linux-perf-off-cpu-flame-graph.html
+  - Tópicos: 15
+  - Embasa: Custo da coleta de eventos de escalonamento
+- http://brooker.co.za/blog/2024/12/17/occ-and-isolation/
+  - Tópicos: 16
+  - Embasa: OCC coordena no commit
+- https://sookocheff.com/post/architecture/stability-antipatterns/
+  - Tópicos: 16
+  - Embasa: Antipadrões de estabilidade de Nygard (resumo)
+
+## Sites (64)
+
+- https://en.wikipedia.org/wiki/Safety_and_liveness_properties
+  - Tópicos: 01
+  - Embasa: Safety e liveness, decomposição de Alpern-Schneider
+- https://en.wikipedia.org/wiki/Concurrent_computing
+  - Tópicos: 01
+  - Embasa: Concorrência × paralelismo, exemplo de corrida, mitigações
+- https://jcip.net/
+  - Tópicos: 01
+  - Embasa: Página oficial de Java Concurrency in Practice
+- https://cwe.mitre.org/data/definitions/362.html
+  - Tópicos: 02
+  - Embasa: Race condition por exclusividade e atomicidade; mitigações
+- https://cwe.mitre.org/data/definitions/367.html
+  - Tópicos: 02
+  - Embasa: TOCTOU: definição e mitigações
+- https://cmu-sei.github.io/secure-coding-standards/sei-cert-oracle-coding-standard-for-java/rules/visibility-and-atomicity-vna/vna02-j
+  - Tópicos: 02
+  - Embasa: Operações compostas não atômicas; visibilidade não implica atomicidade
+- https://cmu-sei.github.io/secure-coding-standards/sei-cert-oracle-coding-standard-for-java/rules/visibility-and-atomicity-vna/vna03-j
+  - Tópicos: 02
+  - Embasa: Composição de chamadas atômicas não é atômica
+- https://github.com/google/sanitizers/wiki/ThreadSanitizerCppManual
+  - Tópicos: 02
+  - Embasa: Limites de detectores dinâmicos de data race
+- https://en.cppreference.com/w/cpp/atomic/memory_order
+  - Tópicos: 03
+  - Embasa: Happens-before, data race, ordens de memória
+- http://www.kegel.com/c10k.html
+  - Tópicos: 04, 05
+  - Embasa: Estratégias de E/S, prontidão por nível e borda
+- https://www.reactivemanifesto.org/
+  - Tópicos: 04
+  - Embasa: Mensagens assíncronas, não bloqueio, contrapressão, isolamento
+- https://www.erlang.org/doc/system/conc_prog.html
+  - Tópicos: 04
+  - Embasa: Processos sem dados compartilhados, caixa de mensagens
+- https://www.erlang.org/doc/system/ref_man_processes.html
+  - Tópicos: 04
+  - Embasa: Links, monitores, ordem de sinais
+- https://www.erlang.org/doc/system/sup_princ.html
+  - Tópicos: 04
+  - Embasa: Estratégias de reinício e intensidade
+- https://doc.akka.io/libraries/akka-core/current/general/actor-systems.html
+  - Tópicos: 04
+  - Embasa: Hierarquia, supervisão, isolamento, bloqueio em atores
+- https://doc.akka.io/libraries/akka-core/current/typed/mailboxes.html
+  - Tópicos: 04
+  - Embasa: Caixa ilimitada × limitada, transbordo
+- https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html
+  - Tópicos: 04, 05
+  - Embasa: Threads leves M:N, pinning, não fazer pool, semáforo; Threads leves: não fazer pool, semáforo, pinning
+- https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick
+  - Tópicos: 04
+  - Embasa: Fases do laço, efeito do bloqueio
+- https://en.wikipedia.org/wiki/Communicating_sequential_processes
+  - Tópicos: 04
+  - Embasa: CSP: encontro síncrono, escolha, comparação com atores
+- https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop
+  - Tópicos: 05, 15
+  - Embasa: Não bloquear o laço, particionamento, offloading; Laço de eventos bloqueado, medição de atraso
+- https://man7.org/linux/man-pages/man7/epoll.7.html
+  - Tópicos: 05
+  - Embasa: Nível × borda, modo não bloqueante
+- https://man7.org/linux/man-pages/man7/aio.7.html
+  - Tópicos: 05
+  - Embasa: E/S assíncrona por conclusão
+- https://en.wikipedia.org/wiki/Staged_event-driven_architecture
+  - Tópicos: 05
+  - Embasa: Estágios, filas e controle de admissão
+- https://kotlinlang.org/docs/coroutines-basics.html
+  - Tópicos: 06
+  - Embasa: Árvore pai-filho, cancelamento recursivo
+- https://docs.python.org/3/library/asyncio-task.html
+  - Tópicos: 06
+  - Embasa: Grupo de tarefas, erros agregados, cancelamento, shield
+- https://learn.microsoft.com/en-us/dotnet/standard/asynchronous-programming-patterns/task-based-asynchronous-pattern-tap
+  - Tópicos: 06
+  - Embasa: Cancelamento cooperativo, tarefas quentes e frias
+- https://pkg.go.dev/golang.org/x/sync/errgroup
+  - Tópicos: 06
+  - Embasa: Grupo com contexto cancelado ao primeiro erro, limite
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/Condition.html
+  - Tópicos: 07
+  - Embasa: Laço, despertar espúrio, semântica de await
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantReadWriteLock.html
+  - Tópicos: 07
+  - Embasa: Sem upgrade, downgrade, justiça
+- https://docs.python.org/3/library/threading.html
+  - Tópicos: 07
+  - Embasa: RLock, wait_for, semáforo limitado, barreira
+- https://docs.python.org/3/library/asyncio-sync.html
+  - Tópicos: 07
+  - Embasa: Primitivas cooperativas, lock durante await
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/newlocks.html
+  - Tópicos: 07
+  - Embasa: tryLock para evitar reter um lock esperando outro
+- https://www.ibm.com/docs/ssw_aix_72/performance/lock_granularity.html
+  - Tópicos: 07
+  - Embasa: Granularidade, ótimo intermediário
+- https://www.cs.unc.edu/~anderson/teach/comp790/papers/mars_pathfinder_long_version.html
+  - Tópicos: 08
+  - Embasa: Inversão de prioridade no Mars Pathfinder
+- https://en.wikipedia.org/wiki/Lock_convoy
+  - Tópicos: 08
+  - Embasa: Comboio de locks
+- https://en.wikipedia.org/wiki/Starvation_(computer_science)
+  - Tópicos: 08
+  - Embasa: Causas e mitigação de starvation
+- https://en.wikipedia.org/wiki/ABA_problem
+  - Tópicos: 09
+  - Embasa: ABA e contramedidas
+- https://en.wikipedia.org/wiki/Non-blocking_algorithm
+  - Tópicos: 09
+  - Embasa: Hierarquia de progresso
+- https://en.wikipedia.org/wiki/Linearizability
+  - Tópicos: 09
+  - Embasa: Linearizabilidade, ponto de linearização
+- https://en.wikipedia.org/wiki/Compare-and-swap
+  - Tópicos: 09
+  - Embasa: CAS, retentativa, backoff
+- https://en.wikipedia.org/wiki/Treiber_stack
+  - Tópicos: 09
+  - Embasa: Pilha de Treiber
+- https://en.wikipedia.org/wiki/Hazard_pointer
+  - Tópicos: 09
+  - Embasa: Ponteiros de risco
+- https://en.cppreference.com/w/cpp/atomic/atomic/compare_exchange
+  - Tópicos: 09
+  - Embasa: CAS fraco x forte, ordens de memória
+- https://lmax-exchange.github.io/disruptor/user-guide/index.html
+  - Tópicos: 09
+  - Embasa: Escritor único, sequências, false sharing
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/package-summary.html
+  - Tópicos: 10
+  - Embasa: Happens-before em coleções, iteração fracamente consistente, cópia na escrita
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html
+  - Tópicos: 10
+  - Embasa: Leituras sem bloqueio, tamanho estimado, operações compostas atômicas
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/ThreadLocal.html
+  - Tópicos: 10
+  - Embasa: Estado local de thread e remoção explícita
+- https://martinfowler.com/eaaCatalog/optimisticOfflineLock.html
+  - Tópicos: 11
+  - Embasa: Bloqueio otimista offline: definição, quando usar, atomicidade
+- https://martinfowler.com/eaaCatalog/pessimisticOfflineLock.html
+  - Tópicos: 11
+  - Embasa: Bloqueio pessimista offline para transações longas
+- https://learn.microsoft.com/en-us/aspnet/core/data/ef-mvc/concurrency
+  - Tópicos: 11
+  - Embasa: Resolução de conflito, versão de linha, estado atual ao usuário
+- https://martinfowler.com/articles/patterns-of-distributed-systems/
+  - Tópicos: 12
+  - Embasa: Catálogo: Lease, Generation Clock, HeartBeat, Consistent Core
+- https://zookeeper.apache.org/doc/r3.9.3/recipes.html
+  - Tópicos: 12
+  - Embasa: Lock com nós efêmeros sequenciais
+- https://jepsen.io/analyses
+  - Tópicos: 12
+  - Embasa: Índice de análises de serviços de coordenação
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/leader-election
+  - Tópicos: 13
+  - Embasa: Parar ao perder posse, recusa de escritas do líder antigo
+- https://kubernetes.io/docs/concepts/architecture/leases/
+  - Tópicos: 13
+  - Embasa: Lease com dono, duração e renovação
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+  - Tópicos: 13
+  - Embasa: Prazo de visibilidade, extensão, fila de falhas
+- https://docs.aws.amazon.com/streams/latest/dev/shared-throughput-kcl-consumers.html
+  - Tópicos: 13
+  - Embasa: Tabela de leases por partição, checkpoint
+- https://statecharts.dev/
+  - Tópicos: 14
+  - Embasa: Hierarquia, regiões paralelas, guardas, histórico
+- https://www.w3.org/TR/scxml/
+  - Tópicos: 14
+  - Embasa: Semântica de transições, guardas, estados finais, histórico
+- https://www.brendangregg.com/usemethod.html
+  - Tópicos: 15
+  - Embasa: Método USE aplicado a pools e locks
+- https://docs.oracle.com/en/java/javase/11/troubleshoot/troubleshoot-process-hangs-and-loops.html
+  - Tópicos: 15
+  - Embasa: Hang/loop, dumps, ciclo de locks
+- https://go.dev/doc/articles/race_detector
+  - Tópicos: 15
+  - Embasa: Detector de corridas: custo, limites
+- https://go.dev/doc/diagnostics
+  - Tópicos: 15
+  - Embasa: Perfis de bloqueio/contenção, dump de tarefas, trace
+- https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter
+  - Tópicos: 16
+  - Embasa: Timeouts, retentativas, backoff, jitter, idempotência
+
+## Não abertos (citados por conhecimento consolidado, marcados nos tópicos)
+
+- Java Concurrency in Practice (Goetz et al.): texto inacessível; sumário e resumos de terceiros abertos.
+- Designing Data-Intensive Applications (Kleppmann): página oficial apenas.
+- Lamport 1977, Lampson e Redell, Hoare (CSP), Herlihy e Wing, Michael e Scott 1996, Harel 1987, Eraser/FastTrack (paper), Boehm 2011 (PDF): não lidos na íntegra.

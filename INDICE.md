@@ -42,7 +42,7 @@ Legenda de status: ✅ pronto · ⏳ pendente
 | 12 | [observabilidade-e-operacao](assuntos/observabilidade-e-operacao/INDICE.md) | o sistema for para produção | ✅ |
 | 13 | [entrega-continua](assuntos/entrega-continua/INDICE.md) | for configurar pipeline, deploy, rollback | ✅ |
 | 14 | [tempo-dinheiro-e-identificadores](assuntos/tempo-dinheiro-e-identificadores/INDICE.md) | lidar com datas, valores monetários ou IDs | ✅ |
-| 15 | concorrencia-e-estado | houver acesso concorrente ou ciclo de vida de entidades | ⏳ |
+| 15 | [concorrencia-e-estado](assuntos/concorrencia-e-estado/INDICE.md) | houver acesso concorrente ou ciclo de vida de entidades | ✅ |
 | 16 | erros-e-validacao | for tratar erros e validar entradas | ⏳ |
 | 17 | ciclo-de-vida-dos-dados | houver retenção, auditoria, backup ou dados pessoais | ⏳ |
 | 18 | decisoes-e-documentacao | tomar decisão arquitetural ou gerir débito técnico | ⏳ |

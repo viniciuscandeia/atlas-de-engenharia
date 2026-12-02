@@ -1,0 +1,953 @@
+{
+ "topicos": [
+  {
+   "ordem": 1,
+   "slug": "fundamentos-de-concorrencia-e-estado-compartilhado",
+   "titulo": "Fundamentos de concorrência e estado compartilhado",
+   "escopo": "Vocabulário e modelo mental base do assunto: concorrência × paralelismo, estado mutável compartilhado como raiz dos problemas, atomicidade, visibilidade e ordenação, invariantes que envolvem mais de uma variável, seção crítica, segurança (safety) × progresso (liveness), thread safety e seus graus, e onde o estado de uma aplicação vive (memória do processo, armazenamento externo, cliente). Estabelece o mapa do restante do assunto.",
+   "perguntas_chave": [
+    "Qual a diferença entre concorrência e paralelismo e por que ela importa no projeto?",
+    "Por que estado mutável compartilhado é a origem da maioria dos defeitos de concorrência?",
+    "O que significa uma operação ser atômica e o que é uma invariante composta?",
+    "O que é thread safety e como documentar a política de sincronização de um componente?",
+    "Como distinguir propriedades de segurança de propriedades de progresso?",
+    "Quais são as três saídas clássicas: não compartilhar, não mutar ou sincronizar?"
+   ],
+   "nao_cobre": [
+    "Modelos de consistência entre réplicas e nós (dono: sistemas-distribuidos-e-consistencia)",
+    "Leis de escalabilidade e teoria de filas (dono: escalabilidade-e-performance)",
+    "Serviços stateless e externalização de estado como técnica de escala (dono: escalabilidade-e-performance)",
+    "Detalhes de cada primitiva e de cada modelo, tratados nos tópicos seguintes"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Java Concurrency in Practice (Brian Goetz et al.)",
+     "The Art of Multiprocessor Programming (Maurice Herlihy, Nir Shavit)",
+     "Operating Systems: Three Easy Pieces (Remzi e Andrea Arpaci-Dusseau), parte de concorrência",
+     "Seven Concurrency Models in Seven Weeks (Paul Butcher)"
+    ],
+    "artigos": [
+     "The Problem with Threads (Edward A. Lee, 2006)",
+     "Proving the Correctness of Multiprocess Programs (Leslie Lamport, 1977)"
+    ],
+    "blogs": [
+     "Rob Pike, palestra Concurrency Is Not Parallelism",
+     "Blog de Martin Kleppmann"
+    ],
+    "sites": [
+     "ostep.org (Operating Systems: Three Easy Pieces)",
+     "Documentação de concorrência das principais linguagens (tutoriais oficiais)"
+    ]
+   },
+   "termos_busca": [
+    "concurrency vs parallelism",
+    "shared mutable state",
+    "thread safety definition",
+    "safety and liveness properties",
+    "critical section atomicity",
+    "concorrência versus paralelismo",
+    "estado mutável compartilhado",
+    "thread safety o que é",
+    "seção crítica atomicidade"
+   ]
+  },
+  {
+   "ordem": 2,
+   "slug": "condicoes-de-corrida",
+   "titulo": "Condições de corrida",
+   "escopo": "Anatomia das condições de corrida na aplicação: data race × race condition, padrões check-then-act e read-modify-write, atualização perdida em memória e entre processos, inicialização tardia insegura, time-of-check × time-of-use, operações compostas sobre estruturas individualmente seguras, corridas entre requisições concorrentes do mesmo usuário (duplo clique, duplo envio) e entre instâncias do mesmo serviço. Inclui como reconhecer o padrão no código e as correções típicas.",
+   "perguntas_chave": [
+    "Qual a diferença entre data race e race condition e por que uma pode existir sem a outra?",
+    "Quais padrões de código (check-then-act, read-modify-write) sinalizam uma corrida?",
+    "Por que compor duas operações atômicas não resulta em uma operação atômica?",
+    "Como corridas aparecem entre requisições e entre instâncias, mesmo sem threads explícitas?",
+    "O que é TOCTOU e como eliminá-lo?",
+    "Quais são as correções típicas: atomicidade no recurso, serialização, verificação condicional?"
+   ],
+   "nao_cobre": [
+    "Anomalias de transação e níveis de isolamento de banco (dono: banco-de-dados)",
+    "Idempotência como conceito e chaves de idempotência (donos: resiliencia-e-tolerancia-a-falhas e apis-e-contratos)",
+    "Exploração de corridas como vetor de ataque (dono: seguranca-por-design)",
+    "Técnicas de teste para reproduzir corridas (dono: testes-e-qualidade)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Java Concurrency in Practice (Brian Goetz et al.)",
+     "Designing Data-Intensive Applications (Martin Kleppmann), capítulo de transações, para atualização perdida",
+     "Operating Systems: Three Easy Pieces, capítulos de concorrência"
+    ],
+    "artigos": [
+     "Learning from Mistakes: A Comprehensive Study on Real World Concurrency Bug Characteristics (Lu, Park, Seo, Zhou, 2008)",
+     "Eraser: A Dynamic Data Race Detector for Multithreaded Programs (Savage et al., 1997)",
+     "What is a Data Race? (Hans Boehm e Sarita Adve, e trabalhos correlatos sobre data races benignas)"
+    ],
+    "blogs": [
+     "Blog de John Regehr (Embedded in Academia), textos sobre race conditions e data races",
+     "Blog de Dmitry Vyukov (1024cores)"
+    ],
+    "sites": [
+     "CWE-362 e CWE-367 (MITRE)",
+     "Documentação de detectores dinâmicos de corrida (sanitizers)"
+    ]
+   },
+   "termos_busca": [
+    "race condition vs data race",
+    "check-then-act",
+    "read-modify-write lost update",
+    "TOCTOU time of check time of use",
+    "concurrency bug characteristics study",
+    "condição de corrida",
+    "atualização perdida",
+    "corrida entre requisições concorrentes",
+    "duplo envio de formulário concorrência"
+   ]
+  },
+  {
+   "ordem": 3,
+   "slug": "modelo-de-memoria-e-visibilidade",
+   "titulo": "Modelo de memória e visibilidade",
+   "escopo": "O que a linguagem e o hardware garantem sobre leituras e escritas entre threads: relação happens-before, reordenação por compilador e processador, visibilidade de escritas, publicação segura de objetos, escape de referência durante a construção, inicialização tardia e o problema da verificação dupla, leituras rasgadas, falso compartilhamento de linha de cache. Foco no raciocínio genérico que vale para qualquer runtime com memória compartilhada.",
+   "perguntas_chave": [
+    "O que é a relação happens-before e como ela define o que uma thread pode enxergar?",
+    "Por que um programa sem sincronização pode ver valores antigos ou parcialmente construídos?",
+    "O que é publicação segura e quais idiomas a garantem?",
+    "Por que a verificação dupla ingênua é incorreta e como corrigi-la?",
+    "O que é falso compartilhamento e quando ele afeta o desempenho?",
+    "Como raciocinar sobre código concorrente sem depender do comportamento observado em uma máquina específica?"
+   ],
+   "nao_cobre": [
+    "Relógios lógicos e causalidade entre nós (dono: sistemas-distribuidos-e-consistencia)",
+    "Eficiência de processamento e memória em geral (dono: escalabilidade-e-performance)",
+    "Algoritmos sem bloqueio, tratados em tópico próprio"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Java Concurrency in Practice (Brian Goetz et al.), capítulos sobre compartilhamento de objetos e modelo de memória",
+     "C++ Concurrency in Action (Anthony Williams)",
+     "The Art of Multiprocessor Programming (Herlihy, Shavit)",
+     "Is Parallel Programming Hard, And, If So, What Can You Do About It? (Paul E. McKenney)"
+    ],
+    "artigos": [
+     "The Java Memory Model (Manson, Pugh, Adve, POPL 2005)",
+     "Threads Cannot Be Implemented as a Library (Hans Boehm, PLDI 2005)",
+     "Shared Memory Consistency Models: A Tutorial (Adve e Gharachorloo, 1996)",
+     "The \"Double-Checked Locking is Broken\" Declaration (Pugh et al.)"
+    ],
+    "blogs": [
+     "Russ Cox, série Memory Models (research.swtch.com)",
+     "Aleksey Shipilëv, textos sobre modelo de memória e publicação segura",
+     "Preshing on Programming (Jeff Preshing)"
+    ],
+    "sites": [
+     "Especificação do modelo de memória das principais linguagens",
+     "cppreference, seção de ordenação de memória"
+    ]
+   },
+   "termos_busca": [
+    "memory model happens-before",
+    "safe publication",
+    "double-checked locking broken",
+    "false sharing cache line",
+    "memory ordering visibility",
+    "modelo de memória happens-before",
+    "publicação segura de objetos",
+    "visibilidade entre threads",
+    "falso compartilhamento"
+   ]
+  },
+  {
+   "ordem": 4,
+   "slug": "modelos-de-concorrencia",
+   "titulo": "Modelos de concorrência",
+   "escopo": "Panorama comparativo dos modelos de execução concorrente na aplicação: threads do sistema operacional com memória compartilhada, laço de eventos de thread única com E/S não bloqueante, atores com caixa de mensagens e supervisão, processos comunicantes por canais, threads leves agendadas pelo runtime (M:N), processos isolados e paralelismo de dados por divisão de trabalho. Para cada modelo: como funciona, o que garante, o custo, os modos de falha típicos e os critérios de escolha conforme perfil de carga e de equipe.",
+   "perguntas_chave": [
+    "Como cada modelo trata o estado compartilhado e a comunicação entre unidades de execução?",
+    "Quando threads com memória compartilhada são a escolha certa e quando viram passivo?",
+    "O que um laço de eventos garante e o que acontece quando uma tarefa o bloqueia?",
+    "O que o modelo de atores oferece em isolamento, supervisão e transparência de localização, e quais são seus limites (caixa ilimitada, ordem, reentrância)?",
+    "Qual a diferença entre agendamento preemptivo e cooperativo e o que isso muda no código?",
+    "O que threads leves mudam no dimensionamento e no estilo de programação?",
+    "Como escolher o modelo para cargas dominadas por E/S, por processamento ou mistas?"
+   ],
+   "nao_cobre": [
+    "Filas e brokers de mensagens entre serviços (dono: mensageria-e-processamento-assincrono)",
+    "Arquitetura orientada a eventos como estilo (dono: arquitetura-e-estilos)",
+    "Detalhe de dimensionamento de pools e de E/S, tratado no tópico seguinte",
+    "Consenso e máquina de estados replicada (dono: sistemas-distribuidos-e-consistencia)"
+   ],
+   "cobre_obrigatorios": [
+    "modelos de concorrência: threads, laço de eventos, atores"
+   ],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Seven Concurrency Models in Seven Weeks (Paul Butcher)",
+     "Concepts, Techniques, and Models of Computer Programming (Peter Van Roy, Seif Haridi)",
+     "Programming Erlang (Joe Armstrong)",
+     "Communicating Sequential Processes (C. A. R. Hoare)",
+     "Concurrent Programming in Java (Doug Lea)",
+     "Reactive Design Patterns (Roland Kuhn)"
+    ],
+    "artigos": [
+     "A Universal Modular ACTOR Formalism for Artificial Intelligence (Hewitt, Bishop, Steiger, 1973)",
+     "Communicating Sequential Processes (Hoare, CACM 1978)",
+     "Why Threads Are a Bad Idea (for most purposes) (John Ousterhout, 1996)",
+     "Why Events Are a Bad Idea (for High-Concurrency Servers) (von Behren, Condit, Brewer, 2003)",
+     "SEDA: An Architecture for Well-Conditioned, Scalable Internet Services (Welsh, Culler, Brewer, 2001)",
+     "Making Reliable Distributed Systems in the Presence of Software Errors (Joe Armstrong, tese, 2003)",
+     "Scheduler Activations (Anderson et al., 1991)"
+    ],
+    "blogs": [
+     "Rob Pike, Concurrency Is Not Parallelism",
+     "Blog de Ron Pressler sobre threads leves",
+     "Blog de Bryan Cantrill"
+    ],
+    "sites": [
+     "The C10K problem (Dan Kegel)",
+     "Documentação conceitual de runtimes de atores e de laço de eventos",
+     "The Reactive Manifesto"
+    ]
+   },
+   "termos_busca": [
+    "concurrency models comparison",
+    "threads vs event loop",
+    "actor model mailbox supervision",
+    "communicating sequential processes channels",
+    "green threads M:N scheduling",
+    "cooperative vs preemptive scheduling",
+    "modelos de concorrência",
+    "modelo de atores",
+    "laço de eventos thread única",
+    "threads leves"
+   ]
+  },
+  {
+   "ordem": 5,
+   "slug": "es-bloqueante-e-nao-bloqueante-e-pools-de-threads",
+   "titulo": "E/S bloqueante × não bloqueante e dimensionamento de pools de threads",
+   "escopo": "Como a aplicação espera por E/S e como dimensiona seus executores: chamadas bloqueantes, não bloqueantes e assíncronas, multiplexação por prontidão × por conclusão, thread por requisição × reator, custo de troca de contexto e de memória por thread, carga limitada por processamento × por E/S, fórmulas de dimensionamento a partir da razão espera/computação, filas de trabalho limitadas × ilimitadas, políticas de rejeição e saturação, pools separados por tipo de trabalho, bloqueio acidental do laço de eventos, esgotamento do pool por dependência lenta e deadlock por tarefas que esperam tarefas do mesmo pool.",
+   "perguntas_chave": [
+    "Qual a diferença real entre bloqueante, não bloqueante e assíncrono, e entre multiplexação por prontidão e por conclusão?",
+    "Como dimensionar um pool para carga de processamento e para carga de E/S?",
+    "Por que uma fila de trabalho ilimitada é um defeito latente e qual política de rejeição adotar?",
+    "O que acontece quando código bloqueante roda dentro de um laço de eventos e como detectar e isolar isso?",
+    "Como uma dependência lenta esgota o pool e derruba o serviço inteiro?",
+    "Quando separar pools por tipo de trabalho e como evitar esgotamento por dependência entre tarefas?",
+    "O que muda no dimensionamento quando o runtime oferece threads leves?"
+   ],
+   "nao_cobre": [
+    "Pool de conexões de banco (dono: banco-de-dados)",
+    "Bulkhead como padrão de resiliência e timeouts (dono: resiliencia-e-tolerancia-a-falhas)",
+    "Teoria de filas e leis de escalabilidade (dono: escalabilidade-e-performance)",
+    "Back-pressure entre serviços e em filas de mensagens (dono: mensageria-e-processamento-assincrono)",
+    "Capacity planning do serviço como um todo (dono: escalabilidade-e-performance)"
+   ],
+   "cobre_obrigatorios": [
+    "E/S bloqueante × não bloqueante e dimensionamento de pools de threads"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Java Concurrency in Practice (Brian Goetz et al.), capítulos sobre execução de tarefas e pools",
+     "UNIX Network Programming, volume 1 (W. Richard Stevens), modelos de E/S",
+     "Systems Performance (Brendan Gregg)",
+     "The Linux Programming Interface (Michael Kerrisk), modelos alternativos de E/S",
+     "Release It! (Michael Nygard), para esgotamento de pools"
+    ],
+    "artigos": [
+     "SEDA: An Architecture for Well-Conditioned, Scalable Internet Services (Welsh, Culler, Brewer, 2001)",
+     "Reactor: An Object Behavioral Pattern for Demultiplexing and Dispatching Handles (Douglas Schmidt)",
+     "Proactor (Pyarali, Harrison, Schmidt, Jordan)",
+     "Flash: An Efficient and Portable Web Server (Pai, Druschel, Zwaenepoel, 1999)"
+    ],
+    "blogs": [
+     "Blog de Brendan Gregg",
+     "Blog de engenharia do projeto HikariCP, texto About Pool Sizing",
+     "Blog de Marc Brooker"
+    ],
+    "sites": [
+     "The C10K problem (Dan Kegel)",
+     "Guias oficiais de runtimes de laço de eventos sobre não bloquear o laço",
+     "Pattern-Oriented Software Architecture, volume 2, material de apoio sobre Reactor e Proactor"
+    ]
+   },
+   "termos_busca": [
+    "blocking vs non-blocking I/O",
+    "thread pool sizing formula",
+    "I/O multiplexing readiness vs completion",
+    "reactor pattern proactor",
+    "bounded queue rejection policy",
+    "blocking the event loop",
+    "thread pool starvation",
+    "E/S bloqueante e não bloqueante",
+    "dimensionamento de pool de threads",
+    "bloqueio do laço de eventos"
+   ]
+  },
+  {
+   "ordem": 6,
+   "slug": "programacao-assincrona-e-concorrencia-estruturada",
+   "titulo": "Programação assíncrona e concorrência estruturada",
+   "escopo": "Abstrações para compor trabalho assíncrono dentro do processo: callbacks, futuros e promessas, async/await e corrotinas, a divisão entre funções síncronas e assíncronas, composição em paralelo e em sequência, limite de simultaneidade em chamadas em leque, cancelamento cooperativo, prazos, propagação de contexto e de erros, tarefas órfãs e vazamento de tarefas, concorrência estruturada (escopo que possui o tempo de vida das tarefas filhas) e armadilhas de misturar código síncrono com assíncrono.",
+   "perguntas_chave": [
+    "Como futuros, promessas e corrotinas se relacionam e que garantias de ordem oferecem?",
+    "Por que código de thread única com pontos de suspensão ainda sofre condições de corrida?",
+    "Como implementar cancelamento cooperativo e garantir limpeza de recursos?",
+    "O que é concorrência estruturada e que classes de defeito ela elimina?",
+    "Como limitar a simultaneidade de um leque de chamadas concorrentes?",
+    "Como propagar contexto, prazos e erros entre tarefas sem perder falhas silenciosamente?",
+    "Quais são os riscos de bloquear à espera de um resultado assíncrono?"
+   ],
+   "nao_cobre": [
+    "Mensageria assíncrona entre serviços e jobs em background (dono: mensageria-e-processamento-assincrono)",
+    "Propagação de prazos entre serviços (dono: resiliencia-e-tolerancia-a-falhas)",
+    "Rastreamento distribuído e propagação de contexto de observabilidade (dono: observabilidade-e-operacao)",
+    "Fluxos reativos de dados em pipeline (dono: engenharia-de-dados-e-analitica)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Concurrency in C# Cookbook (Stephen Cleary)",
+     "Kotlin Coroutines: Deep Dive (Marcin Moskała)",
+     "Programming Rust (Blandy, Orendorff, Tindall), capítulo de programação assíncrona",
+     "Using Asyncio in Python (Caleb Hattingh)"
+    ],
+    "artigos": [
+     "Notes on structured concurrency, or: Go statement considered harmful (Nathaniel J. Smith, 2018)",
+     "Structured Concurrency (Martin Sústrik, 2016)",
+     "What Color is Your Function? (Bob Nystrom, 2015)",
+     "Timeouts and cancellation for humans (Nathaniel J. Smith)",
+     "Promises: Linguistic Support for Efficient Asynchronous Procedure Calls in Distributed Systems (Liskov e Shrira, 1988)"
+    ],
+    "blogs": [
+     "vorpus.org (Nathaniel J. Smith)",
+     "Blog de Stephen Cleary",
+     "Blog de Roman Elizarov",
+     "journal.stuffwithstuff.com (Bob Nystrom)"
+    ],
+    "sites": [
+     "Documentação oficial de programação assíncrona das principais linguagens",
+     "Propostas de concorrência estruturada dos principais runtimes"
+    ]
+   },
+   "termos_busca": [
+    "structured concurrency",
+    "async await pitfalls",
+    "cooperative cancellation",
+    "function coloring problem",
+    "futures promises coroutines",
+    "task leak orphan task",
+    "concorrência estruturada",
+    "programação assíncrona armadilhas",
+    "cancelamento cooperativo de tarefas",
+    "corrotinas futuros e promessas"
+   ]
+  },
+  {
+   "ordem": 7,
+   "slug": "primitivas-de-sincronizacao",
+   "titulo": "Primitivas de sincronização",
+   "escopo": "Catálogo e critério de uso das primitivas de exclusão e coordenação em memória: mutex, lock reentrante, lock de leitura e escrita, semáforo, monitor e variável de condição (incluindo despertar espúrio e sinal perdido), barreiras e contadores de espera, execução única de inicialização, espera ocupada × bloqueio. Disciplina de uso: granularidade grossa × fina, divisão e fracionamento de locks, tamanho da seção crítica, não chamar código externo com lock retido, justiça e custo, e como documentar qual lock protege qual estado.",
+   "perguntas_chave": [
+    "Qual primitiva resolve qual problema e quando cada uma é a escolha errada?",
+    "Como usar corretamente variáveis de condição e evitar sinal perdido e despertar espúrio?",
+    "Quando um lock de leitura e escrita ajuda e quando piora?",
+    "Como escolher a granularidade do lock e reduzir contenção sem introduzir corridas?",
+    "Por que não se deve fazer E/S ou chamar código desconhecido com lock retido?",
+    "O que é reentrância e que defeitos ela esconde?",
+    "Como locks interagem com código assíncrono e pontos de suspensão?"
+   ],
+   "nao_cobre": [
+    "Locks de linha, de tabela e contenção no banco (dono: banco-de-dados)",
+    "Locks distribuídos entre processos, tratados em tópico próprio",
+    "Deadlock e demais falhas de progresso, tratados no tópico seguinte",
+    "Operações atômicas e estruturas sem bloqueio, tratadas em tópico próprio"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Operating Systems: Three Easy Pieces, capítulos de locks, variáveis de condição e semáforos",
+     "The Little Book of Semaphores (Allen B. Downey)",
+     "Java Concurrency in Practice (Brian Goetz et al.)",
+     "The Art of Multiprocessor Programming (Herlihy, Shavit)",
+     "Concurrent Programming in Java (Doug Lea)",
+     "Principles of Concurrent and Distributed Programming (Mordechai Ben-Ari)"
+    ],
+    "artigos": [
+     "Monitors: An Operating System Structuring Concept (C. A. R. Hoare, 1974)",
+     "Experience with Processes and Monitors in Mesa (Lampson e Redell, 1980)",
+     "Cooperating Sequential Processes (E. W. Dijkstra, 1965)",
+     "The java.util.concurrent Synchronizer Framework (Doug Lea, 2004)"
+    ],
+    "blogs": [
+     "Preshing on Programming (Jeff Preshing)",
+     "Blog de Paul E. McKenney",
+     "Blog de Aleksey Shipilëv"
+    ],
+    "sites": [
+     "ostep.org",
+     "greenteapress.com (The Little Book of Semaphores)",
+     "Documentação das bibliotecas padrão de concorrência das principais linguagens"
+    ]
+   },
+   "termos_busca": [
+    "synchronization primitives mutex semaphore",
+    "condition variable spurious wakeup lost wakeup",
+    "read-write lock tradeoffs",
+    "lock granularity lock striping",
+    "reentrant lock",
+    "holding lock during I/O",
+    "primitivas de sincronização",
+    "mutex semáforo monitor",
+    "variável de condição",
+    "granularidade de lock contenção"
+   ]
+  },
+  {
+   "ordem": 8,
+   "slug": "deadlock-livelock-e-starvation",
+   "titulo": "Deadlock, livelock e starvation",
+   "escopo": "Falhas de progresso na aplicação: as quatro condições necessárias para deadlock, grafo de espera, prevenção por ordenação global de locks, aquisição com tentativa e prazo, redução de locks aninhados e chamadas abertas, deadlock por espera de tarefa no mesmo executor e por bloqueio em resultado assíncrono, deadlock envolvendo recursos externos (conexões, locks de banco, chamadas remotas), livelock por recuo simétrico e por reprocessamento infinito, starvation por injustiça de agendamento ou de lock, inversão de prioridade e comboio de locks. Inclui prevenção, detecção e recuperação.",
+   "perguntas_chave": [
+    "Quais são as condições necessárias para deadlock e como quebrar cada uma no projeto?",
+    "Como definir e impor uma ordem global de aquisição de locks?",
+    "Como deadlocks surgem sem locks explícitos, em pools e em código assíncrono?",
+    "O que diferencia livelock de deadlock e como recuo com aleatoriedade o resolve?",
+    "O que causa starvation e que papel têm justiça de locks e de filas?",
+    "O que é inversão de prioridade e comboio de locks?",
+    "Como detectar e se recuperar de um deadlock em produção?"
+   ],
+   "nao_cobre": [
+    "Detecção e tratamento de deadlock dentro do banco (dono: banco-de-dados)",
+    "Backoff e jitter em retentativas entre serviços (dono: resiliencia-e-tolerancia-a-falhas)",
+    "Justiça e prioridade entre cargas em filas de mensagens (dono: mensageria-e-processamento-assincrono)",
+    "Leitura de dumps e ferramentas de diagnóstico, tratadas em tópico próprio"
+   ],
+   "cobre_obrigatorios": [
+    "deadlock, livelock e starvation na aplicação"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Operating Systems: Three Easy Pieces, capítulo de problemas comuns de concorrência",
+     "Operating System Concepts (Silberschatz, Galvin, Gagne), capítulo de deadlocks",
+     "Java Concurrency in Practice (Brian Goetz et al.), capítulo sobre riscos de progresso",
+     "Modern Operating Systems (Andrew Tanenbaum)",
+     "The Little Book of Semaphores (Allen B. Downey)"
+    ],
+    "artigos": [
+     "System Deadlocks (Coffman, Elphick, Shoshani, 1971)",
+     "Priority Inheritance Protocols: An Approach to Real-Time Synchronization (Sha, Rajkumar, Lehoczky, 1990)",
+     "Learning from Mistakes: A Comprehensive Study on Real World Concurrency Bug Characteristics (Lu et al., 2008)",
+     "Hierarchical Ordering of Sequential Processes (E. W. Dijkstra, 1971)"
+    ],
+    "blogs": [
+     "Blog de Stephen Cleary, texto Don't Block on Async Code",
+     "Blog de Joe Duffy",
+     "Blog de Marc Brooker"
+    ],
+    "sites": [
+     "ostep.org",
+     "Relato de Mike Jones sobre a inversão de prioridade no Mars Pathfinder",
+     "Documentação de detecção de deadlock dos principais runtimes"
+    ]
+   },
+   "termos_busca": [
+    "deadlock Coffman conditions",
+    "lock ordering deadlock prevention",
+    "livelock example backoff",
+    "thread starvation fairness",
+    "priority inversion",
+    "lock convoy",
+    "async deadlock blocking on result",
+    "deadlock livelock starvation diferença",
+    "ordenação de locks",
+    "inanição de threads"
+   ]
+  },
+  {
+   "ordem": 9,
+   "slug": "operacoes-atomicas-e-algoritmos-sem-bloqueio",
+   "titulo": "Operações atômicas e algoritmos sem bloqueio",
+   "escopo": "Sincronização sem locks: variáveis atômicas, comparar-e-trocar e o laço de nova tentativa, problema ABA e contramedidas, garantias de progresso (livre de obstrução, livre de bloqueio, livre de espera), linearizabilidade como critério de correção de um objeto concorrente, contadores e acumuladores sob alta contenção, filas e pilhas sem bloqueio em nível conceitual, recuperação de memória em estruturas sem bloqueio e o critério de quando essa complexidade se paga frente a um lock simples.",
+   "perguntas_chave": [
+    "Como funciona comparar-e-trocar e por que ele é a base do controle otimista em memória?",
+    "O que é o problema ABA e como evitá-lo?",
+    "Qual a diferença entre livre de bloqueio e livre de espera?",
+    "O que significa um objeto concorrente ser linearizável?",
+    "Quando variáveis atômicas bastam e quando uma invariante composta exige lock?",
+    "Por que escrever estruturas sem bloqueio próprias raramente compensa e o que usar no lugar?",
+    "Como a contenção degrada laços de comparar-e-trocar?"
+   ],
+   "nao_cobre": [
+    "Linearizabilidade como modelo de consistência entre réplicas (dono: sistemas-distribuidos-e-consistencia)",
+    "Controle otimista com versão em dados persistidos, tratado em tópico próprio",
+    "Otimização de baixo nível de processador e memória (dono: escalabilidade-e-performance)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "The Art of Multiprocessor Programming (Herlihy, Shavit)",
+     "Is Parallel Programming Hard, And, If So, What Can You Do About It? (Paul E. McKenney)",
+     "C++ Concurrency in Action (Anthony Williams)",
+     "Java Concurrency in Practice (Brian Goetz et al.), capítulo de variáveis atômicas"
+    ],
+    "artigos": [
+     "Linearizability: A Correctness Condition for Concurrent Objects (Herlihy e Wing, 1990)",
+     "Wait-Free Synchronization (Maurice Herlihy, 1991)",
+     "Simple, Fast, and Practical Non-Blocking and Blocking Concurrent Queue Algorithms (Michael e Scott, 1996)",
+     "Hazard Pointers: Safe Memory Reclamation for Lock-Free Objects (Maged Michael, 2004)",
+     "Systems Programming: Coping with Parallelism (R. K. Treiber, 1986)"
+    ],
+    "blogs": [
+     "Preshing on Programming (Jeff Preshing)",
+     "1024cores (Dmitry Vyukov)",
+     "Mechanical Sympathy (Martin Thompson)"
+    ],
+    "sites": [
+     "Documentação técnica do projeto LMAX Disruptor",
+     "cppreference, operações atômicas"
+    ]
+   },
+   "termos_busca": [
+    "compare-and-swap CAS loop",
+    "ABA problem",
+    "lock-free vs wait-free",
+    "linearizability concurrent objects",
+    "atomic variables contention",
+    "hazard pointers memory reclamation",
+    "algoritmos sem bloqueio",
+    "operações atômicas comparar e trocar",
+    "problema ABA",
+    "estruturas de dados lock-free"
+   ]
+  },
+  {
+   "ordem": 10,
+   "slug": "confinamento-imutabilidade-e-estruturas-concorrentes",
+   "titulo": "Confinamento, imutabilidade e estruturas concorrentes",
+   "escopo": "Estratégias para evitar sincronização explícita: confinamento a uma thread ou a uma tarefa, estado local de thread e seus riscos em pools, princípio do escritor único, serialização de trabalho por chave dentro do processo, objetos imutáveis e instantâneos, cópia na escrita, transferência de posse por passagem de mensagem, coleções concorrentes e suas garantias (iteração fracamente consistente, operações compostas atômicas), filas produtor-consumidor limitadas dentro do processo e memória transacional em nível conceitual.",
+   "perguntas_chave": [
+    "Como eliminar o compartilhamento em vez de protegê-lo?",
+    "O que é o princípio do escritor único e quando ele simplifica o projeto?",
+    "Como serializar operações por chave sem bloquear o processo inteiro?",
+    "Quando cópia na escrita e instantâneos imutáveis são vantajosos?",
+    "Que garantias as coleções concorrentes dão e quais operações compostas continuam inseguras?",
+    "Quais são os riscos de estado local de thread em pools e em código assíncrono?",
+    "Como filas limitadas dentro do processo coordenam produtores e consumidores?"
+   ],
+   "nao_cobre": [
+    "Paradigma funcional e imutabilidade como princípio de design de código (dono: design-de-codigo)",
+    "Filas de mensagens entre serviços e back-pressure entre sistemas (dono: mensageria-e-processamento-assincrono)",
+    "Particionamento por chave em brokers e ordenação (dono: mensageria-e-processamento-assincrono)",
+    "Estruturas de dados replicadas sem conflito (dono: sistemas-distribuidos-e-consistencia)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Java Concurrency in Practice (Brian Goetz et al.), capítulos sobre compartilhamento de objetos e blocos de construção",
+     "Concurrent Programming in Java (Doug Lea)",
+     "Seven Concurrency Models in Seven Weeks (Paul Butcher)",
+     "Programming Rust (Blandy, Orendorff, Tindall), posse e concorrência",
+     "Purely Functional Data Structures (Chris Okasaki)"
+    ],
+    "artigos": [
+     "Composable Memory Transactions (Harris, Marlow, Peyton Jones, Herlihy, 2005)",
+     "The LMAX Architecture (Martin Fowler, 2011)",
+     "Out of the Tar Pit (Moseley e Marks, 2006)"
+    ],
+    "blogs": [
+     "Mechanical Sympathy (Martin Thompson), texto Single Writer Principle",
+     "martinfowler.com",
+     "Palestras de Rich Hickey sobre valor, identidade e estado"
+    ],
+    "sites": [
+     "Documentação das coleções concorrentes das bibliotecas padrão",
+     "Documentação técnica do projeto LMAX Disruptor"
+    ]
+   },
+   "termos_busca": [
+    "thread confinement",
+    "single writer principle",
+    "copy-on-write concurrency",
+    "concurrent collections weakly consistent iteration",
+    "thread-local pitfalls thread pool",
+    "per-key serialization in-process",
+    "software transactional memory",
+    "confinamento de thread",
+    "imutabilidade e concorrência",
+    "coleções concorrentes"
+   ]
+  },
+  {
+   "ordem": 11,
+   "slug": "controle-otimista-e-pessimista-e-tratamento-de-conflito",
+   "titulo": "Controle otimista × pessimista e tratamento de conflito",
+   "escopo": "A decisão, no nível da aplicação, entre impedir o conflito antes (pessimista) ou detectá-lo depois (otimista): critérios de escolha por taxa de contenção, custo de refazer o trabalho, duração da operação e tempo de reflexão do usuário; detecção por versão, carimbo ou comparação de estado; escrita condicional; laço de leitura, modificação e nova tentativa com limite e recuo; políticas de resolução (rejeitar e informar, tentar de novo automaticamente, mesclar, última escrita vence e seus riscos); edição concorrente de longa duração por usuários, bloqueio lógico com dono e expiração visível na interface, e como comunicar o conflito a quem o causou.",
+   "perguntas_chave": [
+    "Que sinais indicam que o controle otimista é adequado e quando ele degrada sob contenção?",
+    "Como detectar conflito por versão e garantir que verificação e escrita sejam atômicas?",
+    "Quando é seguro tentar de novo automaticamente e quando a decisão deve voltar ao usuário?",
+    "Quais os riscos de última escrita vence e como evitá-la por acidente?",
+    "Como tratar edição concorrente de longa duração sem segurar recursos durante o tempo de reflexão do usuário?",
+    "Como projetar bloqueio lógico de registro com dono, expiração e liberação forçada?",
+    "Como limitar o custo e evitar livelock em laços de nova tentativa otimista?"
+   ],
+   "nao_cobre": [
+    "Bloqueio otimista e pessimista de linha como mecanismo de banco e níveis de isolamento (dono: banco-de-dados)",
+    "Requisições condicionais e pré-condições no contrato HTTP (dono: apis-e-contratos)",
+    "Resolução de conflitos em replicação multi-líder e estruturas replicadas sem conflito (dono: sistemas-distribuidos-e-consistencia)",
+    "Sincronização offline e local-first (dono: sistemas-distribuidos-e-consistencia)",
+    "Agregados como fronteira de consistência no código (dono: design-de-codigo)"
+   ],
+   "cobre_obrigatorios": [
+    "decisão otimista × pessimista e tratamento de conflito"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Patterns of Enterprise Application Architecture (Martin Fowler), padrões de concorrência offline: Optimistic Offline Lock, Pessimistic Offline Lock, Coarse-Grained Lock, Implicit Lock",
+     "Designing Data-Intensive Applications (Martin Kleppmann), capítulo de transações",
+     "Transaction Processing: Concepts and Techniques (Jim Gray, Andreas Reuter)",
+     "Concurrency Control and Recovery in Database Systems (Bernstein, Hadzilacos, Goodman)"
+    ],
+    "artigos": [
+     "On Optimistic Methods for Concurrency Control (Kung e Robinson, 1981)",
+     "Life beyond Distributed Transactions: an Apostate's Opinion (Pat Helland, 2007)",
+     "Building on Quicksand (Pat Helland e Dave Campbell, 2009)",
+     "Memories, Guesses, and Apologies (Pat Helland)"
+    ],
+    "blogs": [
+     "martinfowler.com, catálogo de padrões de concorrência offline",
+     "Blog de Vlad Mihalcea, textos sobre controle otimista e atualização perdida",
+     "Blog de Martin Kleppmann"
+    ],
+    "sites": [
+     "RFC 9110, seção de requisições condicionais, apenas como referência do mecanismo",
+     "Documentação de escrita condicional de armazenamentos chave-valor"
+    ]
+   },
+   "termos_busca": [
+    "optimistic vs pessimistic concurrency control",
+    "optimistic offline lock",
+    "version check conflict detection",
+    "conflict resolution retry merge reject",
+    "last write wins pitfalls",
+    "concurrent editing lost update user",
+    "controle de concorrência otimista e pessimista",
+    "tratamento de conflito de versão",
+    "edição concorrente de registro",
+    "bloqueio lógico de registro com expiração"
+   ]
+  },
+  {
+   "ordem": 12,
+   "slug": "locks-distribuidos-leases-e-fencing-tokens",
+   "titulo": "Locks distribuídos, leases e fencing tokens",
+   "escopo": "Exclusão mútua entre processos e máquinas: distinção entre lock para eficiência e lock para correção, por que um lock distribuído nunca é igual a um lock local, lease como lock com prazo, renovação e batimento, hipóteses sobre relógio e sobre pausas de processo, expiração enquanto o dono ainda acredita ter o lock, token de cerca monotônico verificado pelo recurso protegido, o que fazer quando o recurso não consegue verificar o token, liberação segura apenas pelo dono, escolha do armazenamento de coordenação conforme a garantia exigida, granularidade e contenção, comportamento em partição e alternativas que dispensam o lock (operação condicional, idempotência, fila por chave).",
+   "perguntas_chave": [
+    "Por que um lock distribuído não garante exclusão mútua sem cooperação do recurso protegido?",
+    "Qual a diferença entre usar lock por eficiência e por correção, e o que cada caso exige do mecanismo?",
+    "Como dimensionar a duração do lease, a renovação e a margem de segurança?",
+    "Como pausas de processo, atraso de rede e desvio de relógio quebram um lease?",
+    "Como funcionam tokens de cerca e como o recurso deve rejeitar escritas com token antigo?",
+    "Que garantias o armazenamento de coordenação precisa oferecer para o lock ser seguro?",
+    "Como garantir que só o dono libera o lock e o que fazer quando o dono morre?",
+    "Quando dá para eliminar o lock com escrita condicional, idempotência ou serialização por chave?"
+   ],
+   "nao_cobre": [
+    "Algoritmos de consenso e máquina de estados replicada (dono: sistemas-distribuidos-e-consistencia)",
+    "Relógios físicos e incerteza de tempo como teoria (dono: sistemas-distribuidos-e-consistencia)",
+    "Locks de aconselhamento e de linha do banco como mecanismo (dono: banco-de-dados)",
+    "Detecção de falhas e failover de infraestrutura (dono: resiliencia-e-tolerancia-a-falhas)",
+    "Idempotência como conceito (dono: resiliencia-e-tolerancia-a-falhas)"
+   ],
+   "cobre_obrigatorios": [
+    "locks distribuídos, leases e fencing tokens"
+   ],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann), capítulos sobre problemas de sistemas distribuídos e sobre consistência e consenso",
+     "Patterns of Distributed Systems (Unmesh Joshi), padrões Lease, Generation Clock e Fencing",
+     "Distributed Systems (Maarten van Steen, Andrew Tanenbaum), exclusão mútua distribuída"
+    ],
+    "artigos": [
+     "Leases: An Efficient Fault-Tolerant Mechanism for Distributed File Cache Consistency (Gray e Cheriton, 1989)",
+     "The Chubby Lock Service for Loosely-Coupled Distributed Systems (Mike Burrows, 2006)",
+     "How to do distributed locking (Martin Kleppmann, 2016)",
+     "Is Redlock safe? (Salvatore Sanfilippo, 2016)",
+     "ZooKeeper: Wait-free Coordination for Internet-scale Systems (Hunt et al., 2010)",
+     "Time, Clocks, and the Ordering of Events in a Distributed System (Leslie Lamport, 1978)"
+    ],
+    "blogs": [
+     "Blog de Martin Kleppmann",
+     "Blog de Marc Brooker",
+     "Amazon Builders' Library, artigo Leader election in distributed systems",
+     "Jepsen (Kyle Kingsbury), análises de serviços de coordenação"
+    ],
+    "sites": [
+     "martinfowler.com, catálogo Patterns of Distributed Systems",
+     "Documentação conceitual de serviços de coordenação sobre receitas de lock e sessões",
+     "jepsen.io"
+    ]
+   },
+   "termos_busca": [
+    "distributed lock correctness",
+    "lease renewal expiration process pause",
+    "fencing token monotonic",
+    "distributed locking efficiency vs correctness",
+    "lock service session ephemeral",
+    "lock distribuído",
+    "lease com expiração e renovação",
+    "fencing token",
+    "exclusão mútua distribuída na aplicação"
+   ]
+  },
+  {
+   "ordem": 13,
+   "slug": "execucao-exclusiva-e-eleicao-de-lider-na-aplicacao",
+   "titulo": "Execução exclusiva e eleição de líder na aplicação",
+   "escopo": "Uso de leases para garantir que apenas uma instância execute determinado trabalho: processo único entre várias réplicas, líder e reservas, tarefas periódicas que não podem rodar em duplicidade, posse de partições de trabalho por instância e redistribuição quando instâncias entram e saem, reivindicação de itens de trabalho com prazo de visibilidade, dois líderes simultâneos vistos pela aplicação e como tornar o trabalho seguro mesmo assim, entrega do posto de forma ordenada no desligamento e sinais para saber quem é o líder atual.",
+   "perguntas_chave": [
+    "Como garantir que só uma instância execute um trabalho quando há várias réplicas?",
+    "Por que sempre haverá janelas com dois líderes e como projetar o trabalho para tolerá-las?",
+    "Como dividir e redistribuir a posse de partições de trabalho entre instâncias?",
+    "Como reivindicar itens de trabalho com prazo e recuperar itens abandonados?",
+    "Como o líder deve se comportar ao perder o lease no meio de uma operação?",
+    "Como fazer a troca de líder em implantações e desligamentos sem lacuna nem duplicidade?",
+    "Quando evitar eleição de líder e preferir trabalho idempotente com concorrência livre?"
+   ],
+   "nao_cobre": [
+    "Algoritmos de consenso e de eleição em nível de protocolo (dono: sistemas-distribuidos-e-consistencia)",
+    "Agendamento de tarefas e jobs em background como mecanismo (dono: mensageria-e-processamento-assincrono)",
+    "Grupos de consumidores e rebalanceamento em brokers (dono: mensageria-e-processamento-assincrono)",
+    "Failover de infraestrutura e detecção de falhas (dono: resiliencia-e-tolerancia-a-falhas)",
+    "Hash consistente para distribuição de chaves (dono: escalabilidade-e-performance)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Distributed Systems (Brendan Burns), padrões de eleição de dono",
+     "Patterns of Distributed Systems (Unmesh Joshi), padrões Leader and Followers e Lease",
+     "Designing Data-Intensive Applications (Martin Kleppmann)",
+     "Site Reliability Engineering (Beyer et al.), capítulo de gerenciamento de estado crítico e consenso"
+    ],
+    "artigos": [
+     "The Chubby Lock Service for Loosely-Coupled Distributed Systems (Mike Burrows, 2006)",
+     "ZooKeeper: Wait-free Coordination for Internet-scale Systems (Hunt et al., 2010)",
+     "Leases: An Efficient Fault-Tolerant Mechanism for Distributed File Cache Consistency (Gray e Cheriton, 1989)"
+    ],
+    "blogs": [
+     "Amazon Builders' Library, artigo Leader election in distributed systems",
+     "Blog de Marc Brooker",
+     "Blog de engenharia de orquestradores de contêineres sobre eleição de líder por lease"
+    ],
+    "sites": [
+     "Catálogo de padrões de arquitetura em nuvem, padrão Leader Election",
+     "sre.google (livro Site Reliability Engineering)"
+    ]
+   },
+   "termos_busca": [
+    "leader election application lease",
+    "singleton worker multiple replicas",
+    "split brain two leaders application",
+    "work partition ownership rebalancing",
+    "claim work item visibility timeout",
+    "eleição de líder na aplicação",
+    "execução exclusiva entre réplicas",
+    "tarefa agendada duplicada em várias instâncias",
+    "posse de partições de trabalho"
+   ]
+  },
+  {
+   "ordem": 14,
+   "slug": "maquinas-de-estado-explicitas",
+   "titulo": "Máquinas de estado explícitas e transições válidas",
+   "escopo": "Modelagem explícita do ciclo de vida de entidades e processos: estados, eventos, transições, guardas e ações; tabela de transições como fonte única de verdade; estados implícitos espalhados em campos booleanos e nulos como antipadrão; tornar transições inválidas impossíveis ou rejeitadas com erro claro; estados terminais; máquinas hierárquicas e regiões paralelas; persistência do estado e transição atômica condicionada ao estado atual sob concorrência; eventos fora de ordem, duplicados ou tardios; histórico de transições; evolução da máquina com instâncias em andamento; verificação de alcance e de estados mortos.",
+   "perguntas_chave": [
+    "Que sinais indicam que uma entidade precisa de máquina de estado explícita?",
+    "Como representar a tabela de transições e fazer dela a única porta de mudança de estado?",
+    "Como garantir que duas requisições concorrentes não apliquem transições conflitantes?",
+    "Como tratar eventos que chegam duplicados, fora de ordem ou para um estado já ultrapassado?",
+    "Quando usar estados hierárquicos e paralelos e quando isso é excesso?",
+    "Como evoluir estados e transições com instâncias já persistidas?",
+    "Como registrar o histórico de transições e verificar que não há estados inalcançáveis ou sem saída?"
+   ],
+   "nao_cobre": [
+    "Padrão de projeto State e modelagem com tipos no código (dono: design-de-codigo)",
+    "Workflows de longa duração e execução durável (dono: mensageria-e-processamento-assincrono)",
+    "Saga como padrão de consistência (dono: sistemas-distribuidos-e-consistencia)",
+    "Máquina de estados replicada por consenso (dono: sistemas-distribuidos-e-consistencia)",
+    "Event sourcing como estilo (dono: arquitetura-e-estilos)",
+    "Política de auditoria e retenção do histórico (dono: ciclo-de-vida-dos-dados)",
+    "Métodos formais para protocolos distribuídos (dono: sistemas-distribuidos-e-consistencia)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Practical UML Statecharts in C/C++ (Miro Samek)",
+     "Constructing the User Interface with Statecharts (Ian Horrocks)",
+     "Introduction to Automata Theory, Languages, and Computation (Hopcroft, Motwani, Ullman)",
+     "Domain Modeling Made Functional (Scott Wlaschin), tornar estados ilegais irrepresentáveis",
+     "Specifying Systems (Leslie Lamport)"
+    ],
+    "artigos": [
+     "Statecharts: A Visual Formalism for Complex Systems (David Harel, 1987)",
+     "A Method for Synthesizing Sequential Circuits (George Mealy, 1955)",
+     "Gedanken-Experiments on Sequential Machines (Edward Moore, 1956)",
+     "Computation and State Machines (Leslie Lamport, 2008)"
+    ],
+    "blogs": [
+     "F# for Fun and Profit (Scott Wlaschin), série Designing with types",
+     "Blog de Hillel Wayne",
+     "martinfowler.com"
+    ],
+    "sites": [
+     "statecharts.dev",
+     "Especificação State Chart XML (SCXML) do W3C",
+     "Especificação UML, máquinas de estado"
+    ]
+   },
+   "termos_busca": [
+    "explicit state machine design",
+    "finite state machine transition table guards",
+    "statecharts hierarchical states",
+    "make illegal states unrepresentable",
+    "state transition concurrency compare-and-set status",
+    "máquina de estados explícita",
+    "transições de estado válidas",
+    "ciclo de vida de entidade status",
+    "máquina de estados finita em sistemas de negócio"
+   ]
+  },
+  {
+   "ordem": 15,
+   "slug": "diagnostico-de-problemas-de-concorrencia",
+   "titulo": "Diagnóstico de problemas de concorrência em produção",
+   "escopo": "Como reconhecer e investigar defeitos de concorrência em um sistema em execução: sintomas típicos (travamento intermitente, queda de vazão com processador ocioso, resultados incorretos esporádicos, crescimento de filas internas), leitura de dumps de threads e de tarefas, identificação de ciclos de espera e de locks mais disputados, medição de contenção e de tempo em fila de executores, detecção de laço de eventos bloqueado e de tarefas presas, detectores dinâmicos de corrida e análise estática, registros que permitem reconstruir intercalações e estratégia para reproduzir defeitos dependentes de tempo.",
+   "perguntas_chave": [
+    "Que sintomas distinguem deadlock, esgotamento de pool, contenção de lock e corrida de dados?",
+    "Como ler um dump de threads para achar o ciclo de espera ou o lock disputado?",
+    "Que sinais instrumentar em executores, filas internas e laço de eventos?",
+    "Como funcionam detectores dinâmicos de corrida e quais seus limites?",
+    "Como registrar informação suficiente para reconstruir a ordem dos eventos?",
+    "Como transformar um defeito intermitente em reprodução determinística?"
+   ],
+   "nao_cobre": [
+    "Técnicas de teste de sistemas concorrentes e testes flaky (dono: testes-e-qualidade)",
+    "Profiling e metodologias gerais de análise de desempenho (dono: escalabilidade-e-performance)",
+    "Métricas, logs e rastreamento como disciplina (dono: observabilidade-e-operacao)",
+    "Diagnóstico de locks e contenção no banco (dono: banco-de-dados)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Systems Performance (Brendan Gregg)",
+     "Java Concurrency in Practice (Brian Goetz et al.), capítulos de desempenho e de testes",
+     "Is Parallel Programming Hard, And, If So, What Can You Do About It? (Paul E. McKenney), capítulo de validação",
+     "Debugging (David J. Agans)"
+    ],
+    "artigos": [
+     "Eraser: A Dynamic Data Race Detector for Multithreaded Programs (Savage et al., 1997)",
+     "ThreadSanitizer: Data Race Detection in Practice (Serebryany e Iskhodzhanov, 2009)",
+     "Learning from Mistakes: A Comprehensive Study on Real World Concurrency Bug Characteristics (Lu et al., 2008)",
+     "Finding and Reproducing Heisenbugs in Concurrent Programs (Musuvathi et al., 2008)",
+     "FastTrack: Efficient and Precise Dynamic Race Detection (Flanagan e Freund, 2009)"
+    ],
+    "blogs": [
+     "Blog de Brendan Gregg, análise fora do processador",
+     "Blog de Aleksey Shipilëv",
+     "Blog de Marc Brooker"
+    ],
+    "sites": [
+     "Documentação de detectores de corrida dos principais compiladores e runtimes",
+     "brendangregg.com",
+     "Documentação de dumps de threads e de tarefas dos principais runtimes"
+    ]
+   },
+   "termos_busca": [
+    "thread dump analysis deadlock",
+    "lock contention profiling",
+    "data race detector dynamic analysis",
+    "event loop lag monitoring",
+    "off-CPU analysis",
+    "reproduce heisenbug concurrency",
+    "diagnóstico de deadlock em produção",
+    "análise de dump de threads",
+    "contenção de locks medição",
+    "detector de condição de corrida"
+   ]
+  },
+  {
+   "ordem": 16,
+   "slug": "antipadroes-e-criterios-de-escolha-em-concorrencia",
+   "titulo": "Antipadrões e critérios de escolha em concorrência e estado",
+   "escopo": "Síntese decisória do assunto: roteiro para escolher modelo de concorrência, estratégia de proteção de estado (não compartilhar, imutabilidade, lock, atômico, serialização por chave) e mecanismo de coordenação entre instâncias (escrita condicional, lock distribuído, líder, máquina de estado) conforme carga, risco e equipe; catálogo de antipadrões recorrentes (sincronizar tudo, lock sem dono documentado, espera com sleep, pool e fila ilimitados, lock distribuído sem cerca usado para correção, bloqueio dentro de código assíncrono, estado implícito em booleanos, nova tentativa otimista sem limite, estado em memória de instância em serviço replicado) e lista de verificação de revisão de projeto.",
+   "perguntas_chave": [
+    "Qual a ordem de preferência entre não compartilhar, tornar imutável e sincronizar?",
+    "Que perguntas levam à escolha do modelo de concorrência para um serviço novo?",
+    "Quando a coordenação deve ficar no armazenamento de dados em vez de em um lock externo?",
+    "Quais antipadrões mais causam incidentes e como reconhecê-los em revisão?",
+    "Que itens uma revisão de projeto deve verificar sobre concorrência e estado?",
+    "Quando a complexidade de concorrência não se paga e a resposta é simplificar?"
+   ],
+   "nao_cobre": [
+    "Antipadrões de escalabilidade, de mensageria e de consistência distribuída (donos: escalabilidade-e-performance, mensageria-e-processamento-assincrono, sistemas-distribuidos-e-consistencia)",
+    "Registro de decisões de arquitetura (dono: decisoes-e-documentacao)",
+    "Detalhes de cada técnica, já tratados nos tópicos anteriores"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Java Concurrency in Practice (Brian Goetz et al.)",
+     "Release It! (Michael Nygard)",
+     "Designing Data-Intensive Applications (Martin Kleppmann)",
+     "Seven Concurrency Models in Seven Weeks (Paul Butcher)",
+     "A Philosophy of Software Design (John Ousterhout)"
+    ],
+    "artigos": [
+     "The Problem with Threads (Edward A. Lee, 2006)",
+     "Real-world Concurrency (Bryan Cantrill e Jeff Bonwick, ACM Queue, 2008)",
+     "Software and the Concurrency Revolution (Herb Sutter e James Larus, ACM Queue, 2005)",
+     "How to do distributed locking (Martin Kleppmann, 2016)"
+    ],
+    "blogs": [
+     "Blog de Marc Brooker",
+     "Blog de Martin Kleppmann",
+     "Blog de Herb Sutter, The Free Lunch Is Over",
+     "Amazon Builders' Library"
+    ],
+    "sites": [
+     "queue.acm.org",
+     "martinfowler.com"
+    ]
+   },
+   "termos_busca": [
+    "concurrency anti-patterns",
+    "choosing a concurrency model",
+    "concurrency design review checklist",
+    "real-world concurrency lessons",
+    "when to use distributed lock alternatives",
+    "antipadrões de concorrência",
+    "como escolher modelo de concorrência",
+    "checklist de revisão de concorrência",
+    "erros comuns em programação concorrente"
+   ]
+  }
+ ]
+}
