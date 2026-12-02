@@ -40,7 +40,7 @@ Legenda de status: ✅ pronto · ⏳ pendente
 | 10 | [seguranca-por-design](assuntos/seguranca-por-design/INDICE.md) | sempre: threat modeling, segredos, criptografia, OWASP, privacidade | ✅ |
 | 11 | [testes-e-qualidade](assuntos/testes-e-qualidade/INDICE.md) | for definir estratégia de testes e revisão | ✅ |
 | 12 | [observabilidade-e-operacao](assuntos/observabilidade-e-operacao/INDICE.md) | o sistema for para produção | ✅ |
-| 13 | entrega-continua | for configurar pipeline, deploy, rollback | ⏳ |
+| 13 | [entrega-continua](assuntos/entrega-continua/INDICE.md) | for configurar pipeline, deploy, rollback | ✅ |
 | 14 | tempo-dinheiro-e-identificadores | lidar com datas, valores monetários ou IDs | ⏳ |
 | 15 | concorrencia-e-estado | houver acesso concorrente ou ciclo de vida de entidades | ⏳ |
 | 16 | erros-e-validacao | for tratar erros e validar entradas | ⏳ |

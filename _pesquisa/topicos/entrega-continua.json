@@ -1,0 +1,909 @@
+{
+ "topicos": [
+  {
+   "ordem": 1,
+   "slug": "fundamentos-de-entrega-continua",
+   "titulo": "Fundamentos de entrega contínua",
+   "escopo": "Princípios que sustentam todo o assunto: diferença entre integração contínua, entrega contínua e implantação contínua; lotes pequenos e redução de risco por frequência; software sempre em estado implantável; automação de tudo que é repetível; separação entre implantar (colocar código em produção) e liberar (expor comportamento ao usuário); a implantação como evento rotineiro e reversível; pré-requisitos técnicos e organizacionais para adotar a prática.",
+   "perguntas_chave": [
+    "Qual a diferença entre integração contínua, entrega contínua e implantação contínua, e quando cada nível é adequado?",
+    "Por que implantar com mais frequência reduz o risco em vez de aumentá-lo?",
+    "O que significa separar implantação de liberação e que técnicas dependem dessa separação?",
+    "Quais são os pré-requisitos mínimos (testes, automação, arquitetura) para praticar entrega contínua?",
+    "Quais princípios servem de critério para avaliar qualquer decisão de pipeline ou de estratégia de implantação?"
+   ],
+   "nao_cobre": [
+    "Detalhes de cada técnica (pipeline, flags, estratégias de implantação, rollback), que têm tópicos próprios neste assunto.",
+    "Métricas de entrega em profundidade, tratadas no tópico de métricas e melhoria do fluxo de entrega.",
+    "Processo ágil, cadência e definição de pronto, que pertencem ao assunto produto, UX e processo (27).",
+    "Infraestrutura como código e ambientes, que pertencem ao assunto infraestrutura e runtime (26)."
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Continuous Delivery (Jez Humble, David Farley)",
+     "Accelerate (Nicole Forsgren, Jez Humble, Gene Kim)",
+     "The DevOps Handbook (Gene Kim, Jez Humble, Patrick Debois, John Willis)",
+     "Modern Software Engineering (David Farley)"
+    ],
+    "artigos": [
+     "Martin Fowler - ContinuousDelivery (bliki)",
+     "Martin Fowler - Continuous Integration"
+    ],
+    "blogs": [
+     "martinfowler.com",
+     "Dave Farley's Weblog (davefarley.net)"
+    ],
+    "sites": [
+     "continuousdelivery.com",
+     "minimumcd.org",
+     "dora.dev"
+    ]
+   },
+   "termos_busca": [
+    "continuous delivery principles",
+    "continuous delivery vs continuous deployment",
+    "decouple deploy from release",
+    "small batch size software delivery",
+    "princípios de entrega contínua",
+    "diferença entre entrega contínua e implantação contínua",
+    "separar deploy de release"
+   ]
+  },
+  {
+   "ordem": 2,
+   "slug": "integracao-continua",
+   "titulo": "Integração contínua como prática",
+   "escopo": "A prática de integrar o trabalho de todos na linha principal com alta frequência e verificar cada integração de forma automática: build automatizado e autoverificável, build rápido, disciplina de consertar a linha principal quebrada antes de qualquer outra coisa, verificação antes e depois da integração, filas de integração para evitar quebras por mudanças concorrentes, tamanho do lote de mudança e o que distingue integração contínua de apenas ter um servidor de build.",
+   "perguntas_chave": [
+    "Quais práticas definem integração contínua de verdade, além de rodar um build automático?",
+    "Com que frequência integrar e qual o impacto do tamanho do lote?",
+    "Como tratar a linha principal quebrada e quem é responsável por consertá-la?",
+    "Quando usar verificação antes da integração, depois da integração ou uma fila de integração?",
+    "Qual o tempo máximo aceitável de build e como mantê-lo?"
+   ],
+   "nao_cobre": [
+    "Estratégias de ramificação e trunk-based development, tratadas no tópico seguinte.",
+    "Estágios posteriores do pipeline e promoção entre ambientes, tratados no tópico de pipeline de implantação.",
+    "Estratégia, técnicas de teste, testes flaky e suíte em escala, que pertencem ao assunto testes e qualidade (11).",
+    "Code review como prática, que pertence ao assunto testes e qualidade (11)."
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Continuous Integration: Improving Software Quality and Reducing Risk (Paul Duvall, Steve Matyas, Andrew Glover)",
+     "Continuous Delivery (Jez Humble, David Farley)",
+     "Software Engineering at Google (Titus Winters, Tom Manshreck, Hyrum Wright) - capítulo Continuous Integration"
+    ],
+    "artigos": [
+     "Martin Fowler - Continuous Integration",
+     "Martin Fowler - ContinuousIntegrationCertification (bliki)"
+    ],
+    "blogs": [
+     "martinfowler.com",
+     "Google Testing Blog"
+    ],
+    "sites": [
+     "minimumcd.org",
+     "trunkbaseddevelopment.com"
+    ]
+   },
+   "termos_busca": [
+    "continuous integration practices",
+    "broken build discipline",
+    "merge queue",
+    "pre-merge vs post-merge verification",
+    "fast build feedback",
+    "integração contínua práticas",
+    "fila de merge",
+    "build quebrado na linha principal"
+   ]
+  },
+  {
+   "ordem": 3,
+   "slug": "trunk-based-development-e-estrategias-de-ramificacao",
+   "titulo": "Trunk-based development e estratégias de ramificação",
+   "escopo": "Modelos de organização do controle de versão e seu efeito sobre a entrega: desenvolvimento na linha principal, ramos de curta duração, ramos de funcionalidade de longa duração e seu custo de integração, ramos de release e de manutenção, modelos com vários ramos permanentes; como integrar trabalho incompleto sem expô-lo (ocultação por flag, branch by abstraction como técnica de integração, mudanças incrementais); critérios de escolha conforme tamanho do time, cadência de release e necessidade de manter várias versões.",
+   "perguntas_chave": [
+    "O que caracteriza trunk-based development e quais práticas o tornam viável?",
+    "Qual o custo real de ramos de longa duração e como medi-lo?",
+    "Como integrar à linha principal uma funcionalidade incompleta ou uma grande mudança estrutural sem quebrar produção?",
+    "Quando ramos de release são justificados e como mantê-los com custo baixo?",
+    "Que critérios levam a escolher um modelo de ramificação em vez de outro?"
+   ],
+   "nao_cobre": [
+    "Refatoração como técnica de código, que pertence ao assunto design de código (3); aqui branch by abstraction aparece só como forma de integrar trabalho incompleto.",
+    "Tipos, ciclo de vida e operação de feature flags, tratados no tópico próprio deste assunto.",
+    "Code review, que pertence ao assunto testes e qualidade (11).",
+    "Organização de repositórios por time e ownership, que pertence ao assunto sociotécnico (21)."
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Continuous Delivery (Jez Humble, David Farley)",
+     "Accelerate (Nicole Forsgren, Jez Humble, Gene Kim)",
+     "Software Engineering at Google (Titus Winters, Tom Manshreck, Hyrum Wright) - capítulos Version Control and Branch Management"
+    ],
+    "artigos": [
+     "Martin Fowler - Patterns for Managing Source Code Branches",
+     "Martin Fowler - BranchByAbstraction (bliki)",
+     "Martin Fowler - FeatureBranch (bliki)",
+     "Paul Hammant - Introducing Branch by Abstraction"
+    ],
+    "blogs": [
+     "martinfowler.com",
+     "Paul Hammant's Blog"
+    ],
+    "sites": [
+     "trunkbaseddevelopment.com",
+     "dora.dev"
+    ]
+   },
+   "termos_busca": [
+    "trunk-based development",
+    "short-lived feature branches",
+    "branch by abstraction",
+    "branching strategies comparison",
+    "release branch strategy",
+    "desenvolvimento baseado em trunk",
+    "estratégias de ramificação",
+    "ramos de curta duração"
+   ]
+  },
+  {
+   "ordem": 4,
+   "slug": "pipeline-de-implantacao",
+   "titulo": "Pipeline de implantação",
+   "escopo": "Projeto do caminho automatizado que leva uma mudança do controle de versão até a produção: estágios e sua ordenação por custo e velocidade de feedback, portões de qualidade, construir uma única vez e promover o mesmo artefato, paralelismo e cache de build, falhar cedo, pipeline como código versionado, promoção entre ambientes, aprovação manual versus automática, idempotência e reentrância das etapas, tratamento de falhas intermitentes do próprio pipeline, pipelines para repositório único e para múltiplos repositórios, construção seletiva por impacto da mudança.",
+   "perguntas_chave": [
+    "Quais estágios um pipeline deve ter e em que ordem para dar feedback rápido?",
+    "Por que construir uma única vez e promover o mesmo artefato entre ambientes?",
+    "O que deve ser portão bloqueante e o que deve ser apenas sinal informativo?",
+    "Como manter o pipeline rápido quando a base de código cresce?",
+    "Como projetar etapas reexecutáveis e seguras contra execução concorrente ou parcial?",
+    "Como estruturar pipelines quando há muitos serviços ou um repositório único grande?"
+   ],
+   "nao_cobre": [
+    "Projeto e técnica dos testes executados no pipeline, que pertencem ao assunto testes e qualidade (11).",
+    "Provisionamento de ambientes, paridade e infraestrutura como código, que pertencem ao assunto infraestrutura e runtime (26).",
+    "Gestão de segredos usados pelo pipeline e análise de segurança da cadeia de suprimentos, que pertencem ao assunto segurança por design (10).",
+    "Estratégias de implantação em produção (blue/green, canário), tratadas em tópico próprio."
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Continuous Delivery (Jez Humble, David Farley)",
+     "Continuous Delivery Pipelines (David Farley)",
+     "Grokking Continuous Delivery (Christie Wilson)",
+     "Site Reliability Engineering (Google) - capítulo Release Engineering"
+    ],
+    "artigos": [
+     "Martin Fowler - DeploymentPipeline (bliki)",
+     "AWS Builders' Library - Going faster with continuous delivery",
+     "AWS Builders' Library - Automating safe, hands-off deployments"
+    ],
+    "blogs": [
+     "martinfowler.com",
+     "Dave Farley's Weblog (davefarley.net)"
+    ],
+    "sites": [
+     "continuousdelivery.com",
+     "aws.amazon.com/builders-library",
+     "sre.google"
+    ]
+   },
+   "termos_busca": [
+    "deployment pipeline design",
+    "build once deploy many",
+    "pipeline stages quality gates",
+    "pipeline as code",
+    "monorepo affected builds",
+    "pipeline de implantação",
+    "portões de qualidade no pipeline",
+    "promoção de artefato entre ambientes"
+   ]
+  },
+  {
+   "ordem": 5,
+   "slug": "versionamento-e-gestao-de-artefatos",
+   "titulo": "Versionamento e gestão de artefatos",
+   "escopo": "Como identificar, armazenar e promover o que é implantado: artefato imutável, esquemas de versão (semântico, por data, por identificador de revisão, por resumo de conteúdo), riscos de rótulos mutáveis, rastreabilidade entre revisão do código, build, artefato e implantação, metadados de build, builds reproduzíveis e herméticos, travamento de dependências, repositório de artefatos, promoção entre níveis de maturidade, política de retenção e limpeza, relação entre versão do artefato e versão da configuração que o acompanha, e o lado de entrega da integridade (assinatura e procedência verificadas no momento da implantação).",
+   "perguntas_chave": [
+    "Que esquema de versão usar para artefatos implantáveis e quando o versionamento semântico faz ou não sentido?",
+    "Por que artefatos e rótulos devem ser imutáveis e que falhas rótulos mutáveis causam?",
+    "Como garantir que é possível saber exatamente que código e dependências estão em produção?",
+    "O que torna um build reproduzível e por que isso importa para rollback e auditoria?",
+    "Por quanto tempo reter artefatos e como isso se relaciona com a janela de rollback?",
+    "Como versionar em conjunto artefato e configuração?"
+   ],
+   "nao_cobre": [
+    "Ameaças, análise de dependências, inventário de componentes e modelo de ameaças da cadeia de suprimentos, que pertencem ao assunto segurança por design (10); aqui só a verificação de integridade na entrega.",
+    "Versionamento de API e de schema de eventos, que pertencem ao assunto APIs e contratos (9).",
+    "Critérios de escolha de dependências e licenças, que pertencem ao assunto decisões e documentação (18).",
+    "Gestão de releases voltada a pessoas (notas, calendário), tratada no tópico de gestão de releases."
+   ],
+   "cobre_obrigatorios": [
+    "versionamento de artefatos"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Continuous Delivery (Jez Humble, David Farley)",
+     "Site Reliability Engineering (Google) - capítulo Release Engineering",
+     "Software Engineering at Google (Titus Winters, Tom Manshreck, Hyrum Wright) - capítulos Build Systems and Build Philosophy e Dependency Management"
+    ],
+    "artigos": [
+     "Semantic Versioning 2.0.0 (especificação)",
+     "SLSA - Supply-chain Levels for Software Artifacts (especificação)"
+    ],
+    "blogs": [
+     "Google Testing Blog",
+     "martinfowler.com"
+    ],
+    "sites": [
+     "semver.org",
+     "calver.org",
+     "reproducible-builds.org",
+     "slsa.dev"
+    ]
+   },
+   "termos_busca": [
+    "artifact versioning strategy",
+    "immutable artifacts",
+    "semantic versioning vs calendar versioning",
+    "reproducible builds",
+    "build provenance traceability",
+    "artifact retention policy",
+    "versionamento de artefatos",
+    "artefatos imutáveis",
+    "builds reproduzíveis",
+    "rastreabilidade de build"
+   ]
+  },
+  {
+   "ordem": 6,
+   "slug": "gestao-de-releases",
+   "titulo": "Gestão de releases e suporte a múltiplas versões",
+   "escopo": "A release como unidade comunicada e suportada: cadência (contínua, trem de releases, por marco), critérios de prontidão, notas de versão e registro de mudanças, convenções de mensagem que permitem automatizar versão e notas, correções emergenciais e seu caminho pelo pipeline, retroportar correções, manter várias versões suportadas em paralelo, política de suporte e fim de vida de versões, e particularidades de software distribuído a terceiros ou instalado no cliente em comparação com serviço operado pelo próprio time.",
+   "perguntas_chave": [
+    "Quando faz sentido um trem de releases em vez de liberar a cada mudança?",
+    "Como produzir notas de versão e registro de mudanças confiáveis com pouco esforço manual?",
+    "Como conduzir uma correção emergencial sem contornar as verificações do pipeline?",
+    "Como manter e corrigir várias versões suportadas ao mesmo tempo?",
+    "Como definir e comunicar a política de suporte e fim de vida de cada versão?"
+   ],
+   "nao_cobre": [
+    "Distribuição de clientes móveis e convivência com versões antigas em campo, que pertencem ao assunto arquitetura de clientes (19).",
+    "Versionamento, deprecação e sunset de APIs, que pertencem ao assunto APIs e contratos (9).",
+    "Esquemas de versão e armazenamento de artefatos, tratados no tópico de versionamento e gestão de artefatos.",
+    "Aprovações, janelas de congelamento e auditoria de mudanças, tratadas no tópico de governança de mudanças."
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Continuous Delivery (Jez Humble, David Farley)",
+     "Site Reliability Engineering (Google) - capítulo Release Engineering",
+     "Release It! (Michael T. Nygard)"
+    ],
+    "artigos": [
+     "Facebook Engineering - Rapid release at massive scale",
+     "Martin Fowler - Patterns for Managing Source Code Branches (seção de release branches)"
+    ],
+    "blogs": [
+     "Engineering at Meta (engineering.fb.com)",
+     "martinfowler.com"
+    ],
+    "sites": [
+     "keepachangelog.com",
+     "conventionalcommits.org",
+     "semver.org"
+    ]
+   },
+   "termos_busca": [
+    "release management",
+    "release train",
+    "changelog automation",
+    "hotfix process",
+    "backporting fixes",
+    "supporting multiple versions",
+    "gestão de releases",
+    "trem de releases",
+    "notas de versão",
+    "correção emergencial hotfix"
+   ]
+  },
+  {
+   "ordem": 7,
+   "slug": "feature-flags",
+   "titulo": "Feature flags",
+   "escopo": "Chaves de funcionalidade como mecanismo de entrega: taxonomia por finalidade e longevidade (liberação, operação, permissão, experimento), pontos de decisão e como evitar condicionais espalhados, avaliação e segmentação (por usuário, por percentual, por atributo), consistência da decisão entre requisições e entre serviços, valores padrão e comportamento quando a fonte de flags está indisponível, propagação de mudanças de flag como mudança de produção, chave de desligamento emergencial, ciclo de vida e remoção de flags obsoletas, explosão combinatória e teste de combinações, auditoria de alterações e riscos conhecidos de reutilização de flags.",
+   "perguntas_chave": [
+    "Que tipos de flag existem e como a finalidade determina a longevidade e o dono de cada uma?",
+    "Onde colocar o ponto de decisão no código para que a remoção da flag seja barata?",
+    "Como garantir que um mesmo usuário veja decisão consistente ao longo do tempo e entre serviços?",
+    "O que deve acontecer quando o serviço de flags está fora do ar?",
+    "Como evitar o acúmulo de flags obsoletas e qual o processo de remoção?",
+    "Como testar um sistema com muitas flags sem testar todas as combinações?",
+    "Por que mudar uma flag deve ter o mesmo rigor de uma implantação?"
+   ],
+   "nao_cobre": [
+    "Desenho estatístico de experimentos e testes A/B, que pertencem ao assunto produto, UX e processo (27).",
+    "Testes em produção como técnica de qualidade, que pertencem ao assunto testes e qualidade (11).",
+    "Configuração em runtime de forma geral, que pertence ao assunto infraestrutura e runtime (26).",
+    "Permissões e autorização por plano ou papel como modelo de acesso, que pertencem ao assunto identidade e acesso (29)."
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Feature Flag Best Practices (Pete Hodgson, Patricio Echagüe)",
+     "Continuous Delivery (Jez Humble, David Farley)",
+     "Release It! (Michael T. Nygard)"
+    ],
+    "artigos": [
+     "Pete Hodgson - Feature Toggles (aka Feature Flags) (martinfowler.com)",
+     "Martin Fowler - FeatureFlag (bliki)",
+     "Doug Seven - Knightmare: A DevOps Cautionary Tale"
+    ],
+    "blogs": [
+     "martinfowler.com",
+     "Engineering at Meta (engineering.fb.com)"
+    ],
+    "sites": [
+     "openfeature.dev",
+     "trunkbaseddevelopment.com"
+    ]
+   },
+   "termos_busca": [
+    "feature flags best practices",
+    "feature toggle types",
+    "kill switch",
+    "flag lifecycle cleanup",
+    "percentage rollout sticky bucketing",
+    "feature flag technical debt",
+    "chaves de funcionalidade",
+    "ciclo de vida de feature flags",
+    "remoção de flags obsoletas"
+   ]
+  },
+  {
+   "ordem": 8,
+   "slug": "estrategias-de-implantacao",
+   "titulo": "Estratégias de implantação",
+   "escopo": "Formas de trocar a versão em execução e seus compromissos: substituição total com indisponibilidade, atualização gradual de instâncias, blue/green, canário, tráfego espelhado (shadow), lançamento oculto, implantação em anéis ou ondas; para cada uma, mecanismo de troca de tráfego, custo de capacidade extra, velocidade de reversão, exposição a erro, exigência de compatibilidade entre versões e adequação a cargas com e sem estado, a consumidores de fila e a tarefas agendadas; critérios de escolha.",
+   "perguntas_chave": [
+    "Como funciona cada estratégia e qual o mecanismo de troca de tráfego envolvido?",
+    "Qual o custo de capacidade e a velocidade de reversão de cada uma?",
+    "Quais estratégias exigem que duas versões convivam e por quanto tempo?",
+    "Como aplicar blue/green ou canário quando há banco de dados compartilhado, filas ou tarefas agendadas?",
+    "Quando tráfego espelhado é útil e quais os riscos de efeitos colaterais duplicados?",
+    "Que critérios levam a escolher uma estratégia para um dado sistema?"
+   ],
+   "nao_cobre": [
+    "Análise automatizada, critérios de promoção e ondas de exposição, tratados no tópico de entrega progressiva.",
+    "Verificações de saúde e prontidão, desligamento gracioso, balanceamento e malha de serviços como mecanismo, que pertencem ao assunto infraestrutura e runtime (26).",
+    "Arquitetura celular e redução do raio de impacto como padrão de resiliência, que pertencem ao assunto resiliência e tolerância a falhas (6).",
+    "Rollback em profundidade, tratado em tópico próprio."
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Continuous Delivery (Jez Humble, David Farley)",
+     "Release It! (Michael T. Nygard)",
+     "The Site Reliability Workbook (Google) - capítulo Canarying Releases",
+     "The DevOps Handbook (Gene Kim, Jez Humble, Patrick Debois, John Willis)"
+    ],
+    "artigos": [
+     "Martin Fowler - BlueGreenDeployment (bliki)",
+     "Danilo Sato - CanaryRelease (martinfowler.com)",
+     "Martin Fowler - DarkLaunching (bliki)",
+     "AWS Builders' Library - Automating safe, hands-off deployments"
+    ],
+    "blogs": [
+     "martinfowler.com",
+     "Netflix Technology Blog"
+    ],
+    "sites": [
+     "sre.google",
+     "aws.amazon.com/builders-library"
+    ]
+   },
+   "termos_busca": [
+    "deployment strategies comparison",
+    "blue green deployment",
+    "canary release",
+    "rolling update",
+    "shadow traffic dark launch",
+    "estratégias de implantação",
+    "implantação blue/green",
+    "implantação canário",
+    "tráfego espelhado"
+   ]
+  },
+  {
+   "ordem": 9,
+   "slug": "entrega-progressiva-e-verificacao-pos-implantacao",
+   "titulo": "Entrega progressiva e verificação pós-implantação",
+   "escopo": "Como expor uma mudança aos poucos e decidir, com dados, se ela continua: ondas de exposição por instância, zona, região, célula ou segmento de clientes; tempo de observação entre ondas; comparação entre população de controle e canário; escolha de indicadores e limiares para promover ou abortar; análise automatizada e seus falsos positivos e negativos; tamanho mínimo de amostra; testes de fumaça e verificações sintéticas após a troca; marcação de implantações na telemetria; bloqueio automático do pipeline quando há alarme ativo; implantações sem intervenção humana.",
+   "perguntas_chave": [
+    "Como dimensionar as ondas de exposição e o tempo de observação entre elas?",
+    "Quais indicadores comparar entre canário e controle e como evitar comparações enganosas?",
+    "Como definir limiares de aborto que não gerem falsos alarmes nem deixem passar regressões?",
+    "O que verificar imediatamente após a troca de versão e o que só aparece depois de horas?",
+    "Como tornar a implantação totalmente automática com segurança?",
+    "Como limitar o raio de impacto de uma mudança ruim em sistemas com várias regiões?"
+   ],
+   "nao_cobre": [
+    "Definição de SLI, SLO, error budget e projeto de alertas, que pertencem ao assunto observabilidade e operação (12); aqui apenas o uso desses sinais na decisão de promover ou abortar.",
+    "Mecanismo de cada estratégia de implantação, tratado no tópico de estratégias de implantação.",
+    "Testes A/B e estatística de experimentos de produto, que pertencem ao assunto produto, UX e processo (27).",
+    "Testes em produção como técnica de qualidade, que pertencem ao assunto testes e qualidade (11)."
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "The Site Reliability Workbook (Google) - capítulo Canarying Releases",
+     "Site Reliability Engineering (Google)",
+     "Building Secure and Reliable Systems (Google)"
+    ],
+    "artigos": [
+     "Štěpán Davidovič, Betsy Beyer - Canary Analysis Service (ACM Queue)",
+     "Netflix Technology Blog - Automated Canary Analysis at Netflix with Kayenta",
+     "AWS Builders' Library - Automating safe, hands-off deployments"
+    ],
+    "blogs": [
+     "Netflix Technology Blog",
+     "James Governor (RedMonk) - Towards Progressive Delivery"
+    ],
+    "sites": [
+     "sre.google",
+     "aws.amazon.com/builders-library"
+    ]
+   },
+   "termos_busca": [
+    "progressive delivery",
+    "automated canary analysis",
+    "bake time deployment waves",
+    "post-deployment verification smoke tests",
+    "deployment blast radius",
+    "entrega progressiva",
+    "análise automatizada de canário",
+    "verificação pós-implantação",
+    "ondas de implantação"
+   ]
+  },
+  {
+   "ordem": 10,
+   "slug": "compatibilidade-entre-versoes-durante-a-implantacao",
+   "titulo": "Compatibilidade entre versões durante a implantação",
+   "escopo": "O problema de duas ou mais versões do sistema coexistirem enquanto a troca acontece: descompasso de versão entre instâncias do mesmo serviço e entre serviços dependentes, compatibilidade para trás e para frente de dados persistidos, mensagens em trânsito, sessões, caches e trabalhos em andamento, ordem de implantação entre produtor e consumidor, mudanças em duas fases (primeiro ler o novo, depois escrever o novo), clientes antigos em campo durante e após a troca, implantação independente de serviços versus implantação coordenada e como evitar a necessidade de implantar tudo junto.",
+   "perguntas_chave": [
+    "Que estados compartilhados precisam ser legíveis pela versão antiga e pela nova ao mesmo tempo?",
+    "Em que ordem implantar produtor e consumidor quando o formato de uma mensagem ou de um dado muda?",
+    "Por que mudanças de formato exigem duas implantações e como estruturá-las?",
+    "Como lidar com mensagens, sessões, entradas de cache e trabalhos criados pela versão anterior?",
+    "Como manter serviços implantáveis de forma independente e detectar acoplamento de implantação?",
+    "Como validar a compatibilidade entre versões antes de produção?"
+   ],
+   "nao_cobre": [
+    "Regras de compatibilidade e evolução de schema de API e de evento como contrato, que pertencem ao assunto APIs e contratos (9).",
+    "Testes de contrato como técnica, que pertencem ao assunto testes e qualidade (11).",
+    "Coordenação com mudanças de schema de banco, tratada no tópico de migrations sem downtime coordenadas com a implantação.",
+    "Distribuição de clientes móveis e política de versões mínimas, que pertencem ao assunto arquitetura de clientes (19).",
+    "Desligamento gracioso e drenagem de conexões como mecanismo de processo, que pertencem ao assunto infraestrutura e runtime (26)."
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann) - capítulo Encoding and Evolution",
+     "Release It! (Michael T. Nygard)",
+     "Building Microservices (Sam Newman)"
+    ],
+    "artigos": [
+     "AWS Builders' Library - Ensuring rollback safety during deployments",
+     "Danilo Sato - ParallelChange (martinfowler.com)"
+    ],
+    "blogs": [
+     "martinfowler.com",
+     "AWS Architecture Blog"
+    ],
+    "sites": [
+     "aws.amazon.com/builders-library",
+     "sre.google"
+    ]
+   },
+   "termos_busca": [
+    "version skew during deployment",
+    "backward and forward compatibility rolling deploy",
+    "two-phase deployment",
+    "independent deployability",
+    "mixed version cluster",
+    "compatibilidade entre versões durante deploy",
+    "descompasso de versão",
+    "implantação em duas fases",
+    "implantação independente de serviços"
+   ]
+  },
+  {
+   "ordem": 11,
+   "slug": "migrations-sem-downtime-coordenadas-com-a-implantacao",
+   "titulo": "Migrations sem downtime coordenadas com a implantação",
+   "escopo": "A ordem de implantação entre mudanças de schema e versões da aplicação: sequência expandir, migrar e contrair distribuída em várias implantações; o que cada versão da aplicação pode supor sobre o schema; escrita dupla e troca de leitura como etapas de implantação; onde a migration roda no pipeline (antes, durante ou separada da troca de versão) e quem a dispara; migrations como artefato versionado e rastreável; efeito da migration sobre a possibilidade de reverter a aplicação; pontos sem volta e como adiá-los; coordenação quando vários serviços ou times dependem do mesmo schema; uso de flags para controlar as fases.",
+   "perguntas_chave": [
+    "Em quantas implantações se decompõe uma mudança incompatível de schema e o que cada uma contém?",
+    "A migration deve rodar acoplada à implantação da aplicação ou em fluxo separado, e por quê?",
+    "Como garantir que a versão anterior da aplicação continua funcionando com o schema novo?",
+    "Em que momento a mudança se torna irreversível e como manter a reversibilidade pelo maior tempo possível?",
+    "Como coordenar a sequência quando vários serviços leem o mesmo banco?",
+    "Como usar flags para controlar escrita dupla e troca de leitura?"
+   ],
+   "nao_cobre": [
+    "Técnica de mudança de schema, DDL online, backfill, travas e mecânica do expand/contract, que pertencem ao assunto banco de dados (4); aqui apenas a ordem de implantação entre schema e versões da aplicação.",
+    "Captura de mudanças e replicação, que pertencem ao assunto banco de dados (4).",
+    "Evolução de schema de eventos e de API, que pertence ao assunto APIs e contratos (9).",
+    "Rollback de forma geral, tratado no tópico de rollback e roll-forward."
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Refactoring Databases: Evolutionary Database Design (Scott Ambler, Pramod Sadalage)",
+     "Continuous Delivery (Jez Humble, David Farley) - capítulo Managing Data",
+     "Database Reliability Engineering (Laine Campbell, Charity Majors)"
+    ],
+    "artigos": [
+     "Pramod Sadalage, Martin Fowler - Evolutionary Database Design",
+     "Danilo Sato - ParallelChange (martinfowler.com)",
+     "Stripe Engineering - Online migrations at scale",
+     "AWS Builders' Library - Ensuring rollback safety during deployments"
+    ],
+    "blogs": [
+     "martinfowler.com",
+     "Stripe Engineering Blog"
+    ],
+    "sites": [
+     "aws.amazon.com/builders-library",
+     "databaserefactoring.com"
+    ]
+   },
+   "termos_busca": [
+    "zero downtime database migration deploy order",
+    "expand contract pattern deployment",
+    "parallel change",
+    "decouple schema migration from deploy",
+    "dual write migration phases",
+    "migrations sem downtime",
+    "ordem de deploy entre schema e aplicação",
+    "expandir e contrair",
+    "escrita dupla em migração"
+   ]
+  },
+  {
+   "ordem": 12,
+   "slug": "rollback-e-roll-forward",
+   "titulo": "Rollback e roll-forward",
+   "escopo": "Como desfazer ou corrigir uma mudança ruim em produção: reverter para a versão anterior versus corrigir avançando e critérios de escolha; reversão de código, de configuração, de flag e de dados como problemas distintos; pré-condições que tornam o rollback seguro (compatibilidade nos dois sentidos, artefato anterior disponível, schema compatível); mudanças irreversíveis e como identificá-las antes da implantação; rollback automático por sinal de saúde; teste regular do caminho de rollback; tempo de recuperação como objetivo de projeto; efeitos colaterais já emitidos que não se desfazem (mensagens, notificações, chamadas a terceiros, dados gravados no formato novo) e compensação.",
+   "perguntas_chave": [
+    "Quando reverter e quando corrigir avançando?",
+    "Que condições precisam valer antes da implantação para que o rollback seja seguro?",
+    "Como reverter quando a nova versão já gravou dados que a anterior não entende?",
+    "Como identificar e tratar mudanças que não têm volta?",
+    "Quais gatilhos devem disparar rollback automático e como evitar reversões em cascata?",
+    "Como testar o rollback de forma rotineira em vez de descobri-lo no incidente?",
+    "Qual a forma mais rápida de mitigar: reverter artefato, desligar flag ou desviar tráfego?"
+   ],
+   "nao_cobre": [
+    "Gestão de incidentes, papéis, comunicação e postmortem, que pertencem ao assunto observabilidade e operação (12).",
+    "Backup, restore e recuperação de dados, que pertencem ao assunto ciclo de vida dos dados (17); recuperação de desastre pertence ao assunto resiliência e tolerância a falhas (6).",
+    "Saga e ações compensatórias como padrão de consistência, que pertencem ao assunto sistemas distribuídos e consistência (7).",
+    "Mecânica de reversão de DDL, que pertence ao assunto banco de dados (4)."
+   ],
+   "cobre_obrigatorios": [
+    "rollback"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Continuous Delivery (Jez Humble, David Farley)",
+     "Site Reliability Engineering (Google)",
+     "Release It! (Michael T. Nygard)",
+     "Building Secure and Reliable Systems (Google)"
+    ],
+    "artigos": [
+     "AWS Builders' Library - Ensuring rollback safety during deployments",
+     "AWS Builders' Library - Automating safe, hands-off deployments"
+    ],
+    "blogs": [
+     "martinfowler.com",
+     "Google Cloud Blog - série sobre práticas de SRE"
+    ],
+    "sites": [
+     "aws.amazon.com/builders-library",
+     "sre.google",
+     "dora.dev"
+    ]
+   },
+   "termos_busca": [
+    "rollback strategy",
+    "rollback vs roll forward",
+    "automatic rollback deployment",
+    "rollback safety backward compatibility",
+    "irreversible changes deployment",
+    "estratégia de rollback",
+    "reverter ou corrigir avançando",
+    "rollback automático",
+    "mudanças irreversíveis em produção"
+   ]
+  },
+  {
+   "ordem": 13,
+   "slug": "implantacao-declarativa-e-entrega-de-configuracao",
+   "titulo": "Implantação declarativa e entrega de configuração como mudança",
+   "escopo": "Modelos de automação da implantação e o tratamento de configuração como mudança de produção: implantação imperativa por empurrão versus declarativa por reconciliação a partir de um estado desejado versionado, detecção e correção de desvio, separação entre repositório de código e de estado de implantação, promoção entre ambientes nesse modelo; mudanças de configuração, de flags e de dados de referência passando pelo mesmo rigor de revisão, validação, exposição gradual e reversão que mudanças de código; causas recorrentes de incidente por configuração propagada de uma vez.",
+   "perguntas_chave": [
+    "Quais as diferenças práticas entre implantação por empurrão e por reconciliação de estado desejado?",
+    "Como promover uma versão entre ambientes quando o estado desejado é versionado?",
+    "Como detectar e tratar desvio entre o estado declarado e o estado real?",
+    "Por que mudanças de configuração causam tantos incidentes e como aplicá-las de forma gradual?",
+    "Como validar e reverter uma mudança de configuração com a mesma segurança de uma mudança de código?"
+   ],
+   "nao_cobre": [
+    "Infraestrutura como código, infraestrutura imutável, ambientes e paridade, que pertencem ao assunto infraestrutura e runtime (26).",
+    "Mecanismo de configuração em runtime e sua leitura pela aplicação, que pertencem ao assunto infraestrutura e runtime (26).",
+    "Gestão de segredos, que pertence ao assunto segurança por design (10).",
+    "Feature flags em profundidade, tratadas em tópico próprio."
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "The Site Reliability Workbook (Google) - capítulos Configuration Design and Best Practices e Configuration Specifics",
+     "GitOps and Kubernetes (Billy Yuen, Alexander Matyushentsev, Todd Ekenstam, Jesse Suen)",
+     "Continuous Delivery (Jez Humble, David Farley)"
+    ],
+    "artigos": [
+     "OpenGitOps - GitOps Principles",
+     "AWS Builders' Library - Automating safe, hands-off deployments"
+    ],
+    "blogs": [
+     "Engineering at Meta (engineering.fb.com)",
+     "Cloudflare Blog - relatos de incidentes por mudança de configuração"
+    ],
+    "sites": [
+     "opengitops.dev",
+     "sre.google",
+     "aws.amazon.com/builders-library"
+    ]
+   },
+   "termos_busca": [
+    "gitops principles",
+    "push vs pull deployment",
+    "declarative deployment reconciliation",
+    "configuration drift detection",
+    "safe configuration rollout",
+    "config change as deployment",
+    "implantação declarativa",
+    "desvio de configuração",
+    "mudança de configuração gradual"
+   ]
+  },
+  {
+   "ordem": 14,
+   "slug": "governanca-de-mudancas",
+   "titulo": "Governança de mudanças em produção",
+   "escopo": "Controle e responsabilização sobre o que entra em produção sem sacrificar o fluxo: modelos de aprovação (revisão por pares, aprovação externa, aprovação automática por evidência), segregação de funções implementada no pipeline, registro de quem implantou o quê e quando, classificação de mudanças por risco, janelas de congelamento e seu efeito real sobre a estabilidade, calendário e limites de horário de implantação, caminho de emergência com controles preservados, evidências exigidas por auditoria e conformidade geradas pelo próprio pipeline.",
+   "perguntas_chave": [
+    "Que tipo de aprovação de mudança de fato reduz falhas e que tipo só adiciona espera?",
+    "Como atender exigências de segregação de funções e auditoria com pipeline automatizado?",
+    "Como classificar mudanças por risco e aplicar controles proporcionais?",
+    "Congelamentos de mudança melhoram a estabilidade? Quando usá-los e como sair deles?",
+    "Como desenhar o caminho de emergência sem criar um atalho que vira regra?",
+    "Que registro de implantações manter e por quanto tempo?"
+   ],
+   "nao_cobre": [
+    "Frameworks de conformidade e trilha de auditoria de segurança, que pertencem ao assunto segurança por design (10); aqui apenas as evidências e controles no fluxo de implantação.",
+    "Code review como técnica, que pertence ao assunto testes e qualidade (11).",
+    "Gestão de incidentes e on-call, que pertencem ao assunto observabilidade e operação (12).",
+    "Ownership e fronteiras de times, que pertencem ao assunto sociotécnico (21)."
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Accelerate (Nicole Forsgren, Jez Humble, Gene Kim)",
+     "The DevOps Handbook (Gene Kim, Jez Humble, Patrick Debois, John Willis)",
+     "Continuous Delivery (Jez Humble, David Farley)",
+     "Building Secure and Reliable Systems (Google)"
+    ],
+    "artigos": [
+     "DORA - capability Streamlining change approval",
+     "Relatórios State of DevOps (DORA)"
+    ],
+    "blogs": [
+     "continuousdelivery.com (Jez Humble)",
+     "IT Revolution blog"
+    ],
+    "sites": [
+     "dora.dev",
+     "sre.google"
+    ]
+   },
+   "termos_busca": [
+    "change approval process continuous delivery",
+    "change advisory board effectiveness",
+    "separation of duties pipeline",
+    "deployment freeze",
+    "deployment audit trail compliance",
+    "emergency change process",
+    "governança de mudanças",
+    "aprovação de mudanças em produção",
+    "congelamento de deploy",
+    "segregação de funções no pipeline"
+   ]
+  },
+  {
+   "ordem": 15,
+   "slug": "metricas-e-melhoria-do-fluxo-de-entrega",
+   "titulo": "Métricas e melhoria do fluxo de entrega",
+   "escopo": "Como medir e melhorar a capacidade de entrega: frequência de implantação, tempo de espera de mudança, taxa de falha de mudança e tempo de recuperação; como coletá-las a partir de eventos do pipeline; decomposição do tempo de espera em etapas para achar gargalos (mapeamento do fluxo de valor); tempo de build e taxa de sucesso do pipeline como indicadores internos; armadilhas de usar métricas como meta, comparar times ou medir indivíduos; relação entre velocidade e estabilidade.",
+   "perguntas_chave": [
+    "Quais métricas descrevem a capacidade de entrega e como defini-las sem ambiguidade?",
+    "Como instrumentar o pipeline para obter essas métricas automaticamente?",
+    "Como localizar o gargalo entre o commit e a produção?",
+    "Por que velocidade e estabilidade tendem a melhorar juntas?",
+    "Que usos dessas métricas produzem comportamento disfuncional?"
+   ],
+   "nao_cobre": [
+    "SLI, SLO e error budget, que pertencem ao assunto observabilidade e operação (12).",
+    "Experiência do desenvolvedor e organização de times, que pertencem ao assunto sociotécnico (21).",
+    "Métricas de produto, que pertencem ao assunto produto, UX e processo (27).",
+    "Cobertura e eficácia de testes, que pertencem ao assunto testes e qualidade (11)."
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Accelerate (Nicole Forsgren, Jez Humble, Gene Kim)",
+     "The DevOps Handbook (Gene Kim, Jez Humble, Patrick Debois, John Willis)",
+     "The Principles of Product Development Flow (Donald Reinertsen)"
+    ],
+    "artigos": [
+     "Relatórios State of DevOps (DORA)",
+     "Nicole Forsgren et al. - The SPACE of Developer Productivity (ACM Queue)"
+    ],
+    "blogs": [
+     "Google Cloud Blog - publicações do time DORA",
+     "martinfowler.com"
+    ],
+    "sites": [
+     "dora.dev"
+    ]
+   },
+   "termos_busca": [
+    "DORA metrics",
+    "deployment frequency lead time for changes",
+    "change failure rate",
+    "value stream mapping software delivery",
+    "delivery metrics pitfalls",
+    "métricas DORA",
+    "frequência de implantação",
+    "tempo de espera de mudança",
+    "mapeamento do fluxo de valor"
+   ]
+  },
+  {
+   "ordem": 16,
+   "slug": "descomissionamento-de-sistemas",
+   "titulo": "Descomissionamento de sistemas",
+   "escopo": "O processo de retirar de produção um sistema, serviço, componente ou funcionalidade: decisão e critérios de retirada, inventário de dependentes conhecidos e descoberta dos desconhecidos por tráfego e telemetria, plano e prazo de migração de consumidores, comunicação e avisos, redução gradual (somente leitura, indisponibilidades programadas de teste, bloqueio de novos usos), drenagem de tráfego, desligamento reversível antes da remoção definitiva, remoção de código, pipelines, flags, tarefas agendadas, entradas de nome, credenciais e recursos residuais, destino dos dados do sistema retirado, verificação de que nada ficou órfão e registro do encerramento.",
+   "perguntas_chave": [
+    "Como descobrir todos os dependentes de um sistema, inclusive os não documentados?",
+    "Quem deve arcar com a migração dos consumidores e como evitar que o prazo escorregue indefinidamente?",
+    "Como reduzir o uso de forma gradual e testar o impacto do desligamento antes de torná-lo definitivo?",
+    "Em que ordem desligar e remover os componentes e por quanto tempo manter a possibilidade de religar?",
+    "Que resíduos costumam ficar para trás e como verificá-los?",
+    "O que fazer com os dados do sistema retirado?"
+   ],
+   "nao_cobre": [
+    "Deprecação e sunset de API como contrato com consumidores, que pertencem ao assunto APIs e contratos (9).",
+    "Strangler fig e substituição incremental de legado, que pertencem ao assunto integração e legado (25).",
+    "Retenção, arquivamento e exclusão de dados como política, que pertencem ao assunto ciclo de vida dos dados (17); aqui apenas o ponto do processo em que essa decisão é acionada.",
+    "Débito técnico, que pertence ao assunto decisões e documentação (18).",
+    "Remoção de flags obsoletas, tratada no tópico de feature flags."
+   ],
+   "cobre_obrigatorios": [
+    "descomissionamento de sistemas"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Software Engineering at Google (Titus Winters, Tom Manshreck, Hyrum Wright) - capítulo Deprecation",
+     "Kill It with Fire (Marianne Bellotti)",
+     "Monolith to Microservices (Sam Newman)"
+    ],
+    "artigos": [
+     "Hyrum Wright - Hyrum's Law"
+    ],
+    "blogs": [
+     "martinfowler.com",
+     "Will Larson - Irrational Exuberance (lethain.com), textos sobre migrações"
+    ],
+    "sites": [
+     "abseil.io/resources/swe-book",
+     "hyrumslaw.com"
+    ]
+   },
+   "termos_busca": [
+    "system decommissioning process",
+    "service deprecation and shutdown",
+    "sunsetting a service checklist",
+    "scream test",
+    "brownout deprecation",
+    "finding unknown dependencies before shutdown",
+    "descomissionamento de sistemas",
+    "desativação de serviço",
+    "desligamento programado",
+    "migração de consumidores"
+   ]
+  },
+  {
+   "ordem": 17,
+   "slug": "antipadroes-e-criterios-de-escolha-em-entrega",
+   "titulo": "Antipadrões e critérios de escolha em entrega contínua",
+   "escopo": "Síntese transversal para decisão: antipadrões recorrentes (implantação manual, build por ambiente, ambiente de homologação como gargalo, ramos longos, pipeline lento ou instável ignorado, grandes lotes, implantação em bloco de vários serviços, rollback nunca testado, flags eternas, congelamentos como rotina), sinais de que cada um está presente e saída recomendada; matriz de escolha entre as técnicas do assunto conforme porte do time, criticidade, tolerância a indisponibilidade, existência de estado e forma de distribuição; caminho incremental de adoção.",
+   "perguntas_chave": [
+    "Quais antipadrões de entrega são mais comuns e como reconhecê-los?",
+    "Dado o perfil de um sistema, que combinação de estratégia de ramificação, pipeline, estratégia de implantação e mecanismo de reversão é adequada?",
+    "Qual o conjunto mínimo de práticas para um sistema pequeno e o que acrescentar conforme a criticidade cresce?",
+    "Em que ordem adotar as práticas partindo de um processo manual?",
+    "Quando a prática mais sofisticada é excesso para o contexto?"
+   ],
+   "nao_cobre": [
+    "Explicação detalhada de cada técnica, presente nos tópicos próprios deste assunto.",
+    "Antipadrões de teste, que pertencem ao assunto testes e qualidade (11).",
+    "Débito técnico e registro de decisões, que pertencem ao assunto decisões e documentação (18).",
+    "Escolha de modelo de computação e de infraestrutura, que pertence ao assunto infraestrutura e runtime (26)."
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Continuous Delivery (Jez Humble, David Farley)",
+     "Accelerate (Nicole Forsgren, Jez Humble, Gene Kim)",
+     "Release It! (Michael T. Nygard)",
+     "The DevOps Handbook (Gene Kim, Jez Humble, Patrick Debois, John Willis)"
+    ],
+    "artigos": [
+     "Martin Fowler - Continuous Integration",
+     "AWS Builders' Library - Going faster with continuous delivery"
+    ],
+    "blogs": [
+     "martinfowler.com",
+     "Dave Farley's Weblog (davefarley.net)"
+    ],
+    "sites": [
+     "minimumcd.org",
+     "dora.dev",
+     "continuousdelivery.com"
+    ]
+   },
+   "termos_busca": [
+    "continuous delivery anti-patterns",
+    "deployment anti-patterns",
+    "choosing deployment strategy criteria",
+    "continuous delivery adoption roadmap",
+    "antipadrões de entrega contínua",
+    "antipadrões de deploy",
+    "critérios de escolha de estratégia de implantação"
+   ]
+  }
+ ]
+}
