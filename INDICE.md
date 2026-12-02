@@ -56,7 +56,7 @@ Legenda de status: ✅ pronto · ⏳ pendente
 | 26 | [infraestrutura-e-runtime](assuntos/infraestrutura-e-runtime/INDICE.md) | definir ambientes, configuração, rede, IaC | ✅ |
 | 27 | [produto-ux-e-processo](assuntos/produto-ux-e-processo/INDICE.md) | ligar descoberta de produto e processo às decisões técnicas | ✅ |
 | 28 | [dominios-especializados](assuntos/dominios-especializados/INDICE.md) | construir sistema de tempo real, embarcado/IoT ou jogo | ✅ |
-| 29 | identidade-e-acesso | houver login, sessões, permissões ou identidade entre serviços | ⏳ |
+| 29 | [identidade-e-acesso](assuntos/identidade-e-acesso/INDICE.md) | houver login, sessões, permissões ou identidade entre serviços | ✅ |
 | 30 | engenharia-de-dados-e-analitica | houver ETL, pipelines, streams, warehouse ou qualidade de dados | ⏳ |
 
 ## Bastidores

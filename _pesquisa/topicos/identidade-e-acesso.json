@@ -1,0 +1,1464 @@
+{
+ "topicos": [
+  {
+   "ordem": 1,
+   "slug": "fundamentos-de-identidade-e-acesso",
+   "titulo": "Fundamentos de identidade e acesso",
+   "escopo": "Vocabulário e modelo mental do assunto: identificação, autenticação, autorização e prestação de contas como etapas distintas; principal, sujeito, credencial, autenticador, atributo e declaração; identidades humanas e não humanas; papéis de provedor de identidade, parte confiante e servidor de recursos; níveis de garantia de identidade e de autenticação; fronteiras de confiança e o princípio de mediação completa. Serve de mapa para os demais tópicos.",
+   "perguntas_chave": [
+    "Qual a diferença entre identificar, autenticar e autorizar, e por que misturá-las gera falhas?",
+    "Que atores e fronteiras de confiança existem em uma arquitetura de identidade?",
+    "Como níveis de garantia orientam a escolha de mecanismos proporcionais ao risco?",
+    "Quais propriedades um sistema de identidade deve ter para ser considerado de produção?"
+   ],
+   "nao_cobre": [
+    "Modelagem de ameaças e catálogos de riscos (assunto 10)",
+    "Detalhe de cada mecanismo, tratado nos tópicos seguintes",
+    "Princípios gerais de design seguro, como menor privilégio em infraestrutura (assunto 10)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Security Engineering (Ross Anderson)",
+     "Learning Digital Identity (Phillip J. Windley)",
+     "Solving Identity Management in Modern Applications (Yvonne Wilson, Abhishek Hingnikar)"
+    ],
+    "artigos": [
+     "The Protection of Information in Computer Systems (Saltzer e Schroeder, 1975)",
+     "NIST SP 800-63-3 Digital Identity Guidelines",
+     "The Confused Deputy (Norm Hardy, 1988)"
+    ],
+    "blogs": [
+     "Blog de Phil Windley (Technometria)",
+     "Identiverse / IDPro Body of Knowledge"
+    ],
+    "sites": [
+     "pages.nist.gov/800-63-3",
+     "OWASP Application Security Verification Standard (ASVS)",
+     "bok.idpro.org"
+    ]
+   },
+   "termos_busca": [
+    "identity and access management fundamentals",
+    "authentication vs authorization",
+    "authenticator assurance level",
+    "identity provider relying party",
+    "fundamentos de gestão de identidade e acesso",
+    "autenticação versus autorização",
+    "níveis de garantia de autenticação"
+   ]
+  },
+  {
+   "ordem": 2,
+   "slug": "modelagem-de-contas-e-identidades",
+   "titulo": "Modelagem de contas, identidades e credenciais",
+   "escopo": "Modelo de dados de identidade: separação entre pessoa, conta, identidade externa e credencial; identificadores de login (e-mail, telefone, nome de usuário) versus identificador interno estável e imutável; normalização e unicidade de identificadores; várias credenciais e vários provedores por conta; vinculação e fusão de contas e seus riscos de tomada de conta; contas de serviço e contas compartilhadas; perfis e atributos, fonte de verdade de cada atributo.",
+   "perguntas_chave": [
+    "Por que o identificador de login não deve ser a chave primária da conta?",
+    "Como vincular com segurança uma identidade federada a uma conta existente?",
+    "Como normalizar e comparar e-mails e nomes de usuário sem criar colisões ou sequestro de conta?",
+    "Como modelar uma pessoa que pertence a várias organizações?"
+   ],
+   "nao_cobre": [
+    "Geração e formato de identificadores em geral (assunto 14)",
+    "Modelo de tenant e isolamento de dados (assunto 22)",
+    "Estados e encerramento da conta, tratados em ciclo de vida de contas"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Solving Identity Management in Modern Applications (Yvonne Wilson, Abhishek Hingnikar)",
+     "Learning Digital Identity (Phillip J. Windley)"
+    ],
+    "artigos": [
+     "OpenID Connect Core 1.0 (seções sobre identificador de sujeito e declarações)",
+     "RFC 8264 PRECIS Framework: Preparation, Enforcement, and Comparison of Internationalized Strings",
+     "RFC 8265 Preparation, Enforcement, and Comparison of Internationalized Strings Representing Usernames and Passwords"
+    ],
+    "blogs": [
+     "Auth0 Blog",
+     "Blog de engenharia do Slack"
+    ],
+    "sites": [
+     "OWASP Authentication Cheat Sheet",
+     "openid.net/developers/specs"
+    ]
+   },
+   "termos_busca": [
+    "user account data model identity credential separation",
+    "account linking security",
+    "username email normalization uniqueness",
+    "multiple identities per account",
+    "modelagem de contas de usuário",
+    "vinculação de contas",
+    "identificador de login versus identificador interno"
+   ]
+  },
+  {
+   "ordem": 3,
+   "slug": "autenticacao-por-senha",
+   "titulo": "Autenticação por senha",
+   "escopo": "Projeto completo de autenticação com segredo memorizado: política de senha baseada em comprimento e em listas de senhas vazadas em vez de regras de composição e expiração periódica; armazenamento com função de derivação lenta e com uso intensivo de memória, sal por credencial e segredo adicional no servidor; calibragem do custo e atualização transparente de hashes antigos; comparação em tempo constante; troca de senha e seus efeitos sobre sessões; compatibilidade com gerenciadores de senha; protocolos em que o servidor não vê a senha.",
+   "perguntas_chave": [
+    "Que função de derivação usar e como calibrar seu custo ao longo do tempo?",
+    "Que política de senha as diretrizes atuais recomendam e quais práticas antigas abandonar?",
+    "Como migrar uma base com hashes fracos sem forçar a troca de senha de todos?",
+    "O que deve acontecer com sessões e tokens quando a senha é trocada?"
+   ],
+   "nao_cobre": [
+    "Teoria das primitivas criptográficas e escolha de algoritmos em geral (assunto 10)",
+    "Defesa contra força bruta e preenchimento de credenciais, tratada em proteção dos fluxos de autenticação",
+    "Redefinição de senha esquecida, tratada em recuperação de conta"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Security Engineering (Ross Anderson)",
+     "Serious Cryptography (Jean-Philippe Aumasson)",
+     "API Security in Action (Neil Madden)"
+    ],
+    "artigos": [
+     "NIST SP 800-63B Digital Identity Guidelines: Authentication and Lifecycle Management",
+     "RFC 9106 Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications",
+     "The Quest to Replace Passwords (Bonneau, Herley, van Oorschot, Stajano, IEEE S&P 2012)",
+     "A Large-Scale Study of Web Password Habits (Florêncio e Herley, WWW 2007)",
+     "RFC 9807 The OPAQUE Augmented PAKE Protocol"
+    ],
+    "blogs": [
+     "Blog de Troy Hunt",
+     "Blog de segurança do Dropbox (armazenamento de senhas)",
+     "Blog do NCSC do Reino Unido"
+    ],
+    "sites": [
+     "OWASP Password Storage Cheat Sheet",
+     "OWASP Authentication Cheat Sheet",
+     "haveibeenpwned.com (Pwned Passwords)"
+    ]
+   },
+   "termos_busca": [
+    "password storage hashing argon2 bcrypt scrypt",
+    "password policy NIST 800-63B",
+    "breached password check k-anonymity",
+    "password hash upgrade migration",
+    "armazenamento seguro de senhas",
+    "política de senhas",
+    "pepper e salt em hash de senha"
+   ]
+  },
+  {
+   "ordem": 4,
+   "slug": "protecao-dos-fluxos-de-autenticacao",
+   "titulo": "Proteção dos fluxos de autenticação contra abuso",
+   "escopo": "Defesa das telas e dos pontos de entrada de autenticação: preenchimento de credenciais, força bruta e pulverização de senhas; enumeração de contas em login, cadastro e recuperação, com respostas e tempos uniformes; limitação de tentativas por conta, por origem e por dispositivo; bloqueio temporário versus atraso progressivo e o risco de negação de serviço contra o próprio usuário; desafios de prova humana; mensagens de erro; notificação ao usuário sobre eventos suspeitos; telemetria de tentativas.",
+   "perguntas_chave": [
+    "Como limitar tentativas sem permitir que um atacante bloqueie contas legítimas?",
+    "Como evitar enumeração de contas sem degradar a experiência de cadastro e recuperação?",
+    "Que sinais distinguem preenchimento de credenciais de tráfego legítimo?",
+    "Que eventos de autenticação devem gerar aviso ao titular da conta?"
+   ],
+   "nao_cobre": [
+    "Algoritmos de limitação de taxa (assunto 6) e seu contrato na API (assunto 9)",
+    "Detecção de fraude e abuso de produto em geral (assunto 10)",
+    "Decisão por risco para exigir fator adicional, tratada em autenticação adaptativa"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Security Engineering (Ross Anderson)",
+     "Web Application Security (Andrew Hoffman)"
+    ],
+    "artigos": [
+     "Data Breaches, Phishing, or Malware? Understanding the Risks of Stolen Credentials (Thomas et al., ACM CCS 2017)",
+     "The Tangled Web of Password Reuse (Das et al., NDSS 2014)",
+     "NIST SP 800-63B (seção sobre limitação de tentativas)"
+    ],
+    "blogs": [
+     "Google Security Blog",
+     "Cloudflare Blog",
+     "Blog de Troy Hunt"
+    ],
+    "sites": [
+     "OWASP Credential Stuffing Prevention Cheat Sheet",
+     "OWASP Authentication Cheat Sheet",
+     "OWASP Automated Threats to Web Applications"
+    ]
+   },
+   "termos_busca": [
+    "credential stuffing prevention",
+    "account enumeration prevention",
+    "login throttling account lockout",
+    "password spraying defense",
+    "proteção contra preenchimento de credenciais",
+    "enumeração de usuários",
+    "bloqueio de conta por tentativas"
+   ]
+  },
+  {
+   "ordem": 5,
+   "slug": "recuperacao-de-conta-e-verificacao-de-contato",
+   "titulo": "Recuperação de conta e verificação de contato",
+   "escopo": "Fluxos que provam posse de um canal ou restabelecem o acesso: verificação de e-mail e telefone; redefinição de senha por token de uso único, curto e vinculado à conta; troca de e-mail e de telefone com confirmação e janela de reversão; recuperação quando se perde o segundo fator ou a passkey (códigos de recuperação, contatos de confiança, verificação manual pelo suporte); a recuperação como o elo mais fraco que define a força real da autenticação; perguntas de segurança como antipadrão; reciclagem de números de telefone e de endereços de e-mail.",
+   "perguntas_chave": [
+    "Como desenhar a redefinição de senha para que não seja mais fraca que o login?",
+    "Como recuperar uma conta com MFA sem anular a proteção do segundo fator?",
+    "Que salvaguardas aplicar ao trocar o e-mail ou telefone principal?",
+    "Como o suporte humano deve verificar identidade sem abrir caminho para engenharia social?"
+   ],
+   "nao_cobre": [
+    "Entregabilidade de e-mail e SMS (assunto 23)",
+    "Prova de identidade documental e verificações regulatórias de cadastro (assunto 28)",
+    "Cadastro e mecânica dos fatores, tratados em autenticação multifator"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Security Engineering (Ross Anderson)",
+     "Solving Identity Management in Modern Applications (Yvonne Wilson, Abhishek Hingnikar)"
+    ],
+    "artigos": [
+     "Secrets, Lies, and Account Recovery: Lessons from the Use of Personal Knowledge Questions at Google (Bonneau et al., WWW 2015)",
+     "NIST SP 800-63B (seção sobre recuperação de conta e vinculação de autenticadores)"
+    ],
+    "blogs": [
+     "Google Security Blog",
+     "Blog de Troy Hunt",
+     "Krebs on Security (casos de troca de chip e engenharia social)"
+    ],
+    "sites": [
+     "OWASP Forgot Password Cheat Sheet",
+     "OWASP Authentication Cheat Sheet"
+    ]
+   },
+   "termos_busca": [
+    "account recovery design",
+    "password reset token best practices",
+    "email verification flow security",
+    "MFA recovery codes lost device",
+    "recuperação de conta",
+    "redefinição de senha segura",
+    "verificação de e-mail e telefone"
+   ]
+  },
+  {
+   "ordem": 6,
+   "slug": "autenticacao-multifator",
+   "titulo": "Autenticação multifator",
+   "escopo": "Fatores de conhecimento, posse e inerência e o que conta como fator independente; códigos de uso único baseados em contador e em tempo, códigos por mensagem e por voz, aprovação por notificação, chaves de segurança físicas e biometria local; resistência a phishing e a retransmissão em tempo real como critério central de comparação; ataques de fadiga de aprovação e de troca de chip; cadastro, vários fatores por conta, fatores de reserva e remoção; lembrar dispositivo confiável; obrigatoriedade por política e adoção gradual.",
+   "perguntas_chave": [
+    "Quais fatores resistem a phishing e quais apenas elevam o custo do ataque?",
+    "Como desenhar cadastro, reserva e remoção de fatores sem criar atalhos para o atacante?",
+    "Quando exigir o segundo fator: sempre, por dispositivo novo ou por operação?",
+    "Como impor MFA a uma base existente sem travar usuários?"
+   ],
+   "nao_cobre": [
+    "Passkeys como substituto da senha, tratadas em tópico próprio",
+    "Decisão por risco e reautenticação, tratadas em autenticação adaptativa",
+    "Recuperação após perda do fator, tratada em recuperação de conta"
+   ],
+   "cobre_obrigatorios": [
+    "MFA"
+   ],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Security Engineering (Ross Anderson)",
+     "Solving Identity Management in Modern Applications (Yvonne Wilson, Abhishek Hingnikar)"
+    ],
+    "artigos": [
+     "NIST SP 800-63B Digital Identity Guidelines: Authentication and Lifecycle Management",
+     "RFC 6238 TOTP: Time-Based One-Time Password Algorithm",
+     "RFC 4226 HOTP: An HMAC-Based One-Time Password Algorithm",
+     "Security Keys: Practical Cryptographic Second Factors for the Modern Web (Lang et al., Financial Cryptography 2016)"
+    ],
+    "blogs": [
+     "Google Security Blog (estudos sobre eficácia de fatores contra sequestro de conta)",
+     "Microsoft Security Blog",
+     "Cloudflare Blog (relato de ataque de phishing contido por chaves físicas)"
+    ],
+    "sites": [
+     "OWASP Multifactor Authentication Cheat Sheet",
+     "fidoalliance.org",
+     "CISA: Implementing Phishing-Resistant MFA"
+    ]
+   },
+   "termos_busca": [
+    "multi-factor authentication design",
+    "phishing-resistant MFA",
+    "TOTP implementation",
+    "MFA fatigue push bombing",
+    "SIM swap SMS OTP risks",
+    "autenticação multifator",
+    "segundo fator resistente a phishing",
+    "código de uso único baseado em tempo"
+   ]
+  },
+  {
+   "ordem": 7,
+   "slug": "passkeys-e-autenticacao-sem-senha",
+   "titulo": "Passkeys e autenticação sem senha",
+   "escopo": "Autenticação por par de chaves vinculado à origem: cerimônias de registro e de autenticação, desafio, verificação de usuário e presença; credenciais descobríveis, sincronizadas entre dispositivos versus presas a um dispositivo; atestação e quando exigi-la; uso entre dispositivos; preenchimento automático e fluxos que começam pelo identificador; convivência e migração a partir de senha; várias credenciais por conta e sua gestão; alternativas sem senha por link ou código enviado e suas limitações.",
+   "perguntas_chave": [
+    "Por que a vinculação à origem torna passkeys resistentes a phishing?",
+    "Que diferença de garantia existe entre credencial sincronizada e credencial presa ao dispositivo?",
+    "Como introduzir passkeys em um produto que já tem senhas e MFA?",
+    "O que o servidor precisa armazenar e validar em cada cerimônia?"
+   ],
+   "nao_cobre": [
+    "Recuperação quando todas as passkeys são perdidas, tratada em recuperação de conta",
+    "Primitivas de assinatura digital (assunto 10)",
+    "Experiência de interface de login em detalhe (assunto 19 e 27)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Solving Identity Management in Modern Applications (Yvonne Wilson, Abhishek Hingnikar)"
+    ],
+    "artigos": [
+     "Web Authentication: An API for accessing Public Key Credentials (W3C Recommendation, Level 2)",
+     "Client to Authenticator Protocol (CTAP), FIDO Alliance",
+     "NIST SP 800-63B (suplemento sobre autenticadores sincronizáveis)",
+     "The Quest to Replace Passwords (Bonneau et al., IEEE S&P 2012)"
+    ],
+    "blogs": [
+     "Blog de Adam Langley (Imperial Violet)",
+     "web.dev (guias de passkeys)",
+     "Blog da Yubico"
+    ],
+    "sites": [
+     "passkeys.dev",
+     "webauthn.guide",
+     "fidoalliance.org/passkeys",
+     "w3.org/TR/webauthn-2"
+    ]
+   },
+   "termos_busca": [
+    "passkeys implementation guide",
+    "WebAuthn registration authentication ceremony",
+    "synced vs device-bound passkeys",
+    "passwordless authentication magic link",
+    "attestation WebAuthn",
+    "passkeys",
+    "autenticação sem senha",
+    "chave de acesso"
+   ]
+  },
+  {
+   "ordem": 8,
+   "slug": "autenticacao-adaptativa-e-reautenticacao",
+   "titulo": "Autenticação adaptativa, elevação e reautenticação",
+   "escopo": "Autenticação como decisão contínua e proporcional ao risco: sinais de contexto (dispositivo, rede, localização, comportamento, reputação) e pontuação de risco; elevação de garantia antes de operações sensíveis; reautenticação recente como requisito; expressão do nível e do momento da autenticação nas sessões e tokens para que os serviços possam exigir mais; reconhecimento de dispositivo; avaliação contínua e reação a mudança de risco durante a sessão; equilíbrio entre atrito e segurança e risco de falso positivo.",
+   "perguntas_chave": [
+    "Que operações devem exigir reautenticação ou elevação de garantia?",
+    "Como um serviço sabe com que força e há quanto tempo o usuário se autenticou?",
+    "Que sinais de risco são confiáveis e como evitar punir usuários legítimos?",
+    "Como reagir no meio de uma sessão quando o risco muda?"
+   ],
+   "nao_cobre": [
+    "Mecânica de cada fator, tratada em autenticação multifator e passkeys",
+    "Motores de detecção de fraude transacional (assunto 10 e 28)",
+    "Privacidade e base legal da coleta de sinais (assunto 10 e 17)"
+   ],
+   "cobre_obrigatorios": [
+    "MFA"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Zero Trust Networks (Evan Gilman, Doug Barth)",
+     "Solving Identity Management in Modern Applications (Yvonne Wilson, Abhishek Hingnikar)"
+    ],
+    "artigos": [
+     "RFC 9470 OAuth 2.0 Step Up Authentication Challenge Protocol",
+     "NIST SP 800-63B (reautenticação e limites de sessão)",
+     "NIST SP 800-207 Zero Trust Architecture",
+     "OpenID Continuous Access Evaluation Profile (CAEP)"
+    ],
+    "blogs": [
+     "Google Security Blog",
+     "Microsoft Entra Blog (avaliação contínua de acesso)",
+     "Okta Developer Blog"
+    ],
+    "sites": [
+     "openid.net/wg/sharedsignals",
+     "OWASP Authentication Cheat Sheet"
+    ]
+   },
+   "termos_busca": [
+    "step-up authentication",
+    "risk-based adaptive authentication",
+    "reauthentication sensitive operations",
+    "continuous access evaluation",
+    "authentication context class reference",
+    "autenticação adaptativa",
+    "autenticação baseada em risco",
+    "reautenticação para operações sensíveis"
+   ]
+  },
+  {
+   "ordem": 9,
+   "slug": "sessoes",
+   "titulo": "Sessões",
+   "escopo": "Gestão do estado autenticado ao longo do tempo: sessão com estado no servidor versus sessão autocontida no cliente e suas consequências para revogação e escala; geração de identificadores imprevisíveis; ciclo de vida com criação, renovação do identificador após login e mudança de privilégio, expiração por inatividade e absoluta, encerramento; fixação e sequestro de sessão; vinculação da sessão ao contexto do cliente; logout local e global; sessões simultâneas, listagem e revogação de dispositivos ativos; armazenamento de sessões em ambiente distribuído; relação entre sessão da aplicação e sessão no provedor de identidade.",
+   "perguntas_chave": [
+    "Quando usar sessão com estado no servidor e quando sessão autocontida?",
+    "Que tempos de expiração por inatividade e absolutos adotar e de que dependem?",
+    "Como garantir que o logout e a troca de senha encerrem de fato todas as sessões?",
+    "Como armazenar e consultar sessões com muitas instâncias sem criar ponto único de falha?"
+   ],
+   "nao_cobre": [
+    "Atributos de cookie, CSRF e demais defesas do navegador (assunto 10)",
+    "Garantias de sessão como modelo de consistência (assunto 7)",
+    "Cache e armazenamento distribuído em geral (assunto 5)",
+    "Formato e validação de tokens, tratados em tokens de acesso"
+   ],
+   "cobre_obrigatorios": [
+    "sessões"
+   ],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "API Security in Action (Neil Madden)",
+     "The Tangled Web (Michal Zalewski)",
+     "Web Application Security (Andrew Hoffman)"
+    ],
+    "artigos": [
+     "NIST SP 800-63B (seção de gestão de sessão)",
+     "RFC 6265 HTTP State Management Mechanism",
+     "Device Bound Session Credentials (rascunho W3C)"
+    ],
+    "blogs": [
+     "Blog de engenharia do Slack",
+     "Blog de engenharia do GitHub",
+     "Blog de Neil Madden"
+    ],
+    "sites": [
+     "OWASP Session Management Cheat Sheet",
+     "OWASP ASVS (capítulo de gestão de sessão)",
+     "MDN Web Docs (cookies HTTP)"
+    ]
+   },
+   "termos_busca": [
+    "session management best practices",
+    "stateful vs stateless sessions",
+    "session fixation prevention",
+    "idle and absolute session timeout",
+    "session revocation logout all devices",
+    "gestão de sessões",
+    "sessão com estado versus sem estado",
+    "expiração e revogação de sessão"
+   ]
+  },
+  {
+   "ordem": 10,
+   "slug": "tokens-de-acesso",
+   "titulo": "Tokens de acesso e de identidade",
+   "escopo": "Tokens como credenciais portáteis: token opaco por referência versus token autocontido assinado; declarações essenciais (emissor, audiência, sujeito, validade, escopo) e sua validação obrigatória; escolha de algoritmo de assinatura e armadilhas clássicas de validação; distribuição e rotação das chaves de verificação; introspecção; tempo de vida curto; token ao portador versus token vinculado ao remetente por prova de posse; tamanho e conteúdo do token, dados sensíveis em declarações; diferença de finalidade entre token de acesso e token de identidade; tokens com restrições atenuáveis.",
+   "perguntas_chave": [
+    "Quando preferir token opaco com introspecção a token autocontido?",
+    "Que validações são obrigatórias ao aceitar um token e quais erros são recorrentes?",
+    "Como girar chaves de assinatura sem derrubar clientes?",
+    "Como reduzir o dano de um token roubado?"
+   ],
+   "nao_cobre": [
+    "Primitivas de assinatura e gestão do ciclo de vida de chaves (assunto 10)",
+    "Renovação e revogação, tratadas em tópico próprio",
+    "Fluxos de emissão, tratados em autorização delegada"
+   ],
+   "cobre_obrigatorios": [
+    "sessões"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "API Security in Action (Neil Madden)",
+     "OAuth 2 in Action (Justin Richer, Antonio Sanso)",
+     "Advanced API Security (Prabath Siriwardena)"
+    ],
+    "artigos": [
+     "RFC 7519 JSON Web Token (JWT)",
+     "RFC 8725 JSON Web Token Best Current Practices",
+     "RFC 9068 JSON Web Token (JWT) Profile for OAuth 2.0 Access Tokens",
+     "RFC 7662 OAuth 2.0 Token Introspection",
+     "RFC 9449 OAuth 2.0 Demonstrating Proof of Possession (DPoP)",
+     "RFC 8705 OAuth 2.0 Mutual-TLS Client Authentication and Certificate-Bound Access Tokens",
+     "Macaroons: Cookies with Contextual Caveats for Decentralized Authorization in the Cloud (Birgisson et al., NDSS 2014)"
+    ],
+    "blogs": [
+     "Blog de Neil Madden",
+     "Auth0 Blog",
+     "Blog da Fly.io (tokens atenuáveis)"
+    ],
+    "sites": [
+     "OWASP JSON Web Token Cheat Sheet",
+     "jwt.io",
+     "oauth.net/2/access-tokens"
+    ]
+   },
+   "termos_busca": [
+    "JWT validation best practices",
+    "opaque vs self-contained access token",
+    "sender-constrained tokens proof of possession",
+    "signing key rotation JWKS",
+    "token introspection",
+    "tokens de acesso",
+    "validação de JWT",
+    "token opaco versus autocontido"
+   ]
+  },
+  {
+   "ordem": 11,
+   "slug": "renovacao-e-revogacao-de-credenciais",
+   "titulo": "Renovação e revogação de sessões e tokens",
+   "escopo": "Como manter acesso prolongado com credenciais curtas e como cortá-lo: tokens de renovação, rotação a cada uso, detecção de reutilização e invalidação da família; tempo de vida deslizante e absoluto; revogação imediata versus expiração curta e o custo de cada uma; listas de negação, versão de credencial por conta, consulta ao emissor; propagação de eventos de revogação entre sistemas; condições de corrida na renovação concorrente; efeito de troca de senha, desativação e mudança de permissão sobre credenciais já emitidas.",
+   "perguntas_chave": [
+    "Como revogar acesso quando os tokens são autocontidos e validados localmente?",
+    "Como a rotação de token de renovação detecta roubo e o que fazer ao detectar?",
+    "Como lidar com renovações concorrentes do mesmo cliente sem deslogar o usuário?",
+    "Quanto tempo uma mudança de permissão pode levar para valer e como reduzir essa janela?"
+   ],
+   "nao_cobre": [
+    "Invalidação de cache em geral (assunto 5)",
+    "Rotação de segredos de infraestrutura e de chaves criptográficas (assunto 10)",
+    "Onde o cliente guarda o token, tratado em autenticação por tipo de cliente"
+   ],
+   "cobre_obrigatorios": [
+    "sessões"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "OAuth 2 in Action (Justin Richer, Antonio Sanso)",
+     "API Security in Action (Neil Madden)"
+    ],
+    "artigos": [
+     "RFC 7009 OAuth 2.0 Token Revocation",
+     "RFC 9700 Best Current Practice for OAuth 2.0 Security",
+     "RFC 8417 Security Event Token (SET)",
+     "OpenID Shared Signals Framework"
+    ],
+    "blogs": [
+     "Auth0 Blog (rotação de token de renovação)",
+     "Okta Developer Blog",
+     "Blog de Neil Madden"
+    ],
+    "sites": [
+     "oauth.net/2/refresh-tokens",
+     "openid.net/wg/sharedsignals",
+     "OWASP Session Management Cheat Sheet"
+    ]
+   },
+   "termos_busca": [
+    "refresh token rotation reuse detection",
+    "JWT revocation strategies",
+    "token denylist short-lived tokens",
+    "refresh token race condition",
+    "revogação de tokens",
+    "rotação de token de renovação",
+    "propagação de revogação"
+   ]
+  },
+  {
+   "ordem": 12,
+   "slug": "autenticacao-por-tipo-de-cliente",
+   "titulo": "Autenticação por tipo de cliente",
+   "escopo": "Como o estado de autenticação é obtido e guardado conforme o cliente: aplicação web renderizada no servidor, aplicação de página única, aplicativo móvel nativo, aplicativo de desktop, linha de comando e dispositivos sem navegador ou com entrada limitada; clientes confidenciais versus públicos; onde armazenar credenciais em cada plataforma e o que cada opção expõe; padrão de intermediário no servidor que guarda os tokens pelo navegador; uso do navegador do sistema em aplicativos nativos; autenticação de conexões persistentes e de requisições de longa duração.",
+   "perguntas_chave": [
+    "Onde guardar tokens em uma aplicação de página única e por que o intermediário no servidor costuma ser preferível?",
+    "Por que aplicativos nativos devem usar o navegador do sistema em vez de visão web embutida?",
+    "Como autenticar um dispositivo sem teclado ou uma ferramenta de linha de comando?",
+    "Como autenticar uma conexão persistente cujo token expira durante a conexão?"
+   ],
+   "nao_cobre": [
+    "Defesas do navegador como política de conteúdo, CORS e CSRF (assunto 10)",
+    "Persistência local no cliente em geral (assunto 19)",
+    "Protocolo de tempo real com o cliente (assunto 9)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "OAuth 2 in Action (Justin Richer, Antonio Sanso)",
+     "API Security in Action (Neil Madden)",
+     "OAuth 2.0 Simplified (Aaron Parecki)"
+    ],
+    "artigos": [
+     "RFC 8252 OAuth 2.0 for Native Apps",
+     "RFC 8628 OAuth 2.0 Device Authorization Grant",
+     "OAuth 2.0 for Browser-Based Applications (rascunho IETF, grupo de trabalho OAuth)",
+     "RFC 7636 Proof Key for Code Exchange by OAuth Public Clients"
+    ],
+    "blogs": [
+     "Blog de Aaron Parecki",
+     "Blog de Philippe De Ryck (Pragmatic Web Security)",
+     "Blog de Neil Madden"
+    ],
+    "sites": [
+     "oauth.net/2/browser-based-apps",
+     "oauth.net/2/native-apps",
+     "OWASP Mobile Application Security (MASVS)"
+    ]
+   },
+   "termos_busca": [
+    "backend for frontend token handler pattern",
+    "SPA token storage security",
+    "OAuth native apps system browser",
+    "device authorization flow CLI login",
+    "websocket authentication token expiry",
+    "autenticação em aplicação de página única",
+    "armazenamento de tokens no cliente",
+    "autenticação em aplicativo móvel"
+   ]
+  },
+  {
+   "ordem": 13,
+   "slug": "autorizacao-delegada",
+   "titulo": "Autorização delegada",
+   "escopo": "Concessão de acesso limitado a um cliente em nome do dono do recurso, sem compartilhar credenciais, tendo OAuth como protocolo de exemplo: papéis (dono do recurso, cliente, servidor de autorização, servidor de recursos); fluxo de código de autorização com prova de posse do código; credenciais do cliente; fluxos obsoletos e por que foram abandonados; registro e autenticação de clientes; escopos, consentimento e sua granularidade; validação estrita de redirecionamento; parâmetro de estado; indicação de audiência e de recurso; autorização rica e solicitações enviadas pelo canal de retaguarda; ataques conhecidos e as práticas correntes de segurança; perfis de alta segurança.",
+   "perguntas_chave": [
+    "Que fluxo usar para cada tipo de cliente e quais não usar mais?",
+    "Como desenhar escopos e consentimento que sejam úteis e compreensíveis?",
+    "Que ataques o fluxo de código sofre e que controles os impedem?",
+    "Quando faz sentido operar um servidor de autorização próprio para uma API pública?"
+   ],
+   "nao_cobre": [
+    "Autenticação do usuário final e logon único, tratados em autenticação federada",
+    "Formato e validação do token, tratados em tokens de acesso",
+    "Contrato e documentação da API protegida (assunto 9)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "OAuth 2 in Action (Justin Richer, Antonio Sanso)",
+     "OAuth 2.0 Simplified (Aaron Parecki)",
+     "Advanced API Security (Prabath Siriwardena)",
+     "API Security in Action (Neil Madden)"
+    ],
+    "artigos": [
+     "RFC 6749 The OAuth 2.0 Authorization Framework",
+     "RFC 6750 The OAuth 2.0 Authorization Framework: Bearer Token Usage",
+     "RFC 7636 Proof Key for Code Exchange by OAuth Public Clients",
+     "RFC 9700 Best Current Practice for OAuth 2.0 Security",
+     "RFC 6819 OAuth 2.0 Threat Model and Security Considerations",
+     "RFC 9126 OAuth 2.0 Pushed Authorization Requests",
+     "RFC 9396 OAuth 2.0 Rich Authorization Requests",
+     "The OAuth 2.1 Authorization Framework (rascunho IETF)"
+    ],
+    "blogs": [
+     "Blog de Aaron Parecki",
+     "Blog de Justin Richer",
+     "Blog de Daniel Fett (danielfett.de)"
+    ],
+    "sites": [
+     "oauth.net",
+     "datatracker.ietf.org/wg/oauth",
+     "openid.net/wg/fapi"
+    ]
+   },
+   "termos_busca": [
+    "OAuth 2.0 authorization code flow PKCE",
+    "OAuth security best current practice",
+    "OAuth scopes consent design",
+    "redirect URI validation attacks",
+    "pushed authorization requests",
+    "autorização delegada",
+    "fluxo de código de autorização",
+    "escopos e consentimento"
+   ]
+  },
+  {
+   "ordem": 14,
+   "slug": "autenticacao-federada-e-logon-unico",
+   "titulo": "Autenticação federada e logon único",
+   "escopo": "Aceitar identidades afirmadas por outro domínio, com OIDC e SAML como protocolos de exemplo: relação de confiança entre provedor de identidade e parte confiante, metadados e descoberta; asserções e tokens de identidade e sua validação (assinatura, audiência, validade, nonce, repetição); fluxo iniciado pelo provedor versus pela aplicação; mapeamento de declarações para atributos e papéis locais; criação de conta no primeiro acesso; descoberta do provedor a partir do domínio do usuário; vários provedores por cliente corporativo; login por provedor social; logout único por canal frontal e de retaguarda; rotação de certificados do provedor; ataques típicos de federação.",
+   "perguntas_chave": [
+    "Que validações uma parte confiante precisa fazer em uma asserção ou token de identidade?",
+    "Como oferecer logon único corporativo a muitos clientes, cada um com seu provedor?",
+    "Como mapear atributos e grupos do provedor para permissões locais sem acoplar demais?",
+    "O que o logout único consegue de fato garantir e onde ele falha?"
+   ],
+   "nao_cobre": [
+    "Provisionamento e desprovisionamento de contas vindas do diretório, tratados em tópico próprio",
+    "Modelo e isolamento de tenant (assunto 22)",
+    "Decisão de construir ou adotar provedor de identidade, tratada em tópico próprio"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": true,
+   "fontes_sugeridas": {
+    "livros": [
+     "Solving Identity Management in Modern Applications (Yvonne Wilson, Abhishek Hingnikar)",
+     "OAuth 2 in Action (Justin Richer, Antonio Sanso)",
+     "Learning Digital Identity (Phillip J. Windley)"
+    ],
+    "artigos": [
+     "OpenID Connect Core 1.0",
+     "OpenID Connect Discovery 1.0",
+     "OpenID Connect Back-Channel Logout 1.0",
+     "Assertions and Protocols for the OASIS Security Assertion Markup Language (SAML) V2.0",
+     "NIST SP 800-63C Digital Identity Guidelines: Federation and Assertions",
+     "On Breaking SAML: Be Whoever You Want to Be (Somorovsky et al., USENIX Security 2012)"
+    ],
+    "blogs": [
+     "Blog de engenharia do Slack",
+     "Okta Developer Blog",
+     "Auth0 Blog"
+    ],
+    "sites": [
+     "openid.net/developers/how-connect-works",
+     "OWASP SAML Security Cheat Sheet",
+     "oauth.net/openid-connect"
+    ]
+   },
+   "termos_busca": [
+    "OpenID Connect ID token validation",
+    "SAML SSO implementation security",
+    "enterprise SSO multi-tenant SaaS",
+    "just-in-time provisioning federation",
+    "single logout back-channel",
+    "home realm discovery",
+    "autenticação federada",
+    "logon único corporativo",
+    "federação de identidade"
+   ]
+  },
+  {
+   "ordem": 15,
+   "slug": "provedor-de-identidade-construir-ou-adotar",
+   "titulo": "Provedor de identidade: construir, adotar e migrar",
+   "escopo": "Decisão arquitetural sobre onde vive a autenticação: implementar na própria aplicação, usar biblioteca, operar um servidor de identidade próprio ou contratar serviço gerenciado; critérios (superfície de risco, requisitos regulatórios, personalização, custo por usuário, dependência do fornecedor, disponibilidade); o provedor de identidade como dependência crítica e seu impacto na disponibilidade do produto; centralização da autenticação em um serviço e papel da borda; separação entre identidade de clientes e identidade da força de trabalho; migração de usuários entre provedores, incluindo migração gradual de senhas no login e exportação de hashes.",
+   "perguntas_chave": [
+    "Que partes de identidade nunca se deve escrever do zero e quais vale manter em casa?",
+    "Como evitar que a queda do provedor de identidade derrube todo o produto?",
+    "Como migrar milhões de contas entre provedores sem forçar redefinição de senha?",
+    "Que critérios distinguem identidade de clientes de identidade de funcionários?"
+   ],
+   "nao_cobre": [
+    "Método geral de decisão de comprar ou construir e registro de decisões (assunto 18)",
+    "Custo e precificação de fornecedores em detalhe (assunto 20)",
+    "Padrões gerais de resiliência a dependências (assunto 6)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Solving Identity Management in Modern Applications (Yvonne Wilson, Abhishek Hingnikar)",
+     "Keycloak - Identity and Access Management for Modern Applications (Stian Thorgersen, Pedro Igor Silva)",
+     "Building Secure and Reliable Systems (Heather Adkins et al.)"
+    ],
+    "artigos": [
+     "NIST SP 800-63C Digital Identity Guidelines: Federation and Assertions"
+    ],
+    "blogs": [
+     "Netflix Technology Blog (autenticação na borda)",
+     "Auth0 Blog",
+     "Blog de engenharia do Slack"
+    ],
+    "sites": [
+     "bok.idpro.org",
+     "OWASP Authentication Cheat Sheet"
+    ]
+   },
+   "termos_busca": [
+    "build vs buy authentication identity provider",
+    "customer identity and access management architecture",
+    "user migration between identity providers lazy migration",
+    "identity provider availability single point of failure",
+    "construir ou comprar autenticação",
+    "migração de usuários entre provedores de identidade",
+    "identidade de clientes versus força de trabalho"
+   ]
+  },
+  {
+   "ordem": 16,
+   "slug": "fundamentos-de-autorizacao",
+   "titulo": "Fundamentos de autorização",
+   "escopo": "Base comum a todos os modelos de controle de acesso: sujeito, ação, recurso e contexto; negação por padrão e mediação completa; controle discricionário versus mandatório; listas de controle de acesso e capacidades; autorização em nível de função, de objeto e de campo; autorização de listagens e buscas por filtragem na consulta; verificação sempre no servidor e papel apenas cosmético da verificação no cliente; onde posicionar a verificação nas camadas; o problema do delegado confuso; falhas recorrentes de controle de acesso quebrado e como o desenho as previne; critérios para escolher um modelo.",
+   "perguntas_chave": [
+    "Em que camadas a autorização deve ser verificada e como evitar verificações esquecidas?",
+    "Como autorizar listagens e buscas sem carregar tudo e filtrar depois?",
+    "Como prevenir acesso a objetos de outro usuário por manipulação de identificador?",
+    "Que critérios levam a escolher papéis, atributos ou relações?"
+   ],
+   "nao_cobre": [
+    "Catálogos de riscos e modelagem de ameaças (assunto 10)",
+    "Segurança em nível de linha como recurso do banco de dados (assunto 4 e 10)",
+    "Isolamento entre tenants (assunto 22)"
+   ],
+   "cobre_obrigatorios": [
+    "autorização fina: RBAC, ABAC e ReBAC"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Security Engineering (Ross Anderson)",
+     "API Security in Action (Neil Madden)",
+     "Designing Secure Software (Loren Kohnfelder)"
+    ],
+    "artigos": [
+     "The Protection of Information in Computer Systems (Saltzer e Schroeder, 1975)",
+     "Protection (Butler Lampson, 1971)",
+     "The Confused Deputy (Norm Hardy, 1988)",
+     "Capability Myths Demolished (Miller, Yee, Shapiro, 2003)"
+    ],
+    "blogs": [
+     "Oso Authorization Academy",
+     "Blog da AuthZed",
+     "Blog de Neil Madden"
+    ],
+    "sites": [
+     "OWASP Authorization Cheat Sheet",
+     "OWASP API Security Top 10",
+     "OWASP ASVS (capítulo de controle de acesso)"
+    ]
+   },
+   "termos_busca": [
+    "authorization fundamentals access control models",
+    "object-level authorization",
+    "authorizing list queries data filtering",
+    "capability-based security vs ACL",
+    "confused deputy problem",
+    "fundamentos de autorização",
+    "controle de acesso em nível de objeto",
+    "modelos de controle de acesso"
+   ]
+  },
+  {
+   "ordem": 17,
+   "slug": "controle-de-acesso-baseado-em-papeis",
+   "titulo": "Controle de acesso baseado em papéis (RBAC)",
+   "escopo": "Modelo de papéis em profundidade: usuários, papéis, permissões e sessões; hierarquia de papéis; restrições e separação de funções estática e dinâmica; desenho de permissões granulares e de papéis como agrupamentos; papéis fixos do sistema versus papéis personalizados pelo cliente; papéis com escopo de recurso ou de organização; explosão de papéis e como reconhecê-la; engenharia e mineração de papéis; armazenamento e avaliação eficiente; limites do modelo e sinais de que é hora de complementá-lo.",
+   "perguntas_chave": [
+    "Como desenhar permissões e papéis que não precisem de exceções a cada novo requisito?",
+    "Como oferecer papéis personalizados a clientes sem perder controle?",
+    "O que é explosão de papéis e como evitá-la?",
+    "Como implementar separação de funções?"
+   ],
+   "nao_cobre": [
+    "Regras por atributo e contexto, tratadas em ABAC",
+    "Permissão derivada de relação com o recurso, tratada em ReBAC",
+    "Entitlements comerciais e planos (assunto 23)"
+   ],
+   "cobre_obrigatorios": [
+    "autorização fina: RBAC, ABAC e ReBAC"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Role-Based Access Control (David Ferraiolo, D. Richard Kuhn, Ramaswamy Chandramouli)",
+     "Security Engineering (Ross Anderson)"
+    ],
+    "artigos": [
+     "Role-Based Access Control Models (Sandhu, Coyne, Feinstein, Youman, IEEE Computer 1996)",
+     "Role-Based Access Controls (Ferraiolo e Kuhn, 1992)",
+     "ANSI INCITS 359 Role Based Access Control",
+     "Adding Attributes to Role-Based Access Control (Kuhn, Coyne, Weil, IEEE Computer 2010)"
+    ],
+    "blogs": [
+     "Oso Authorization Academy",
+     "Blog da AuthZed"
+    ],
+    "sites": [
+     "csrc.nist.gov/projects/role-based-access-control",
+     "OWASP Authorization Cheat Sheet"
+    ]
+   },
+   "termos_busca": [
+    "role-based access control design",
+    "RBAC role explosion",
+    "custom roles multi-tenant SaaS",
+    "separation of duties RBAC",
+    "role hierarchy permissions model",
+    "controle de acesso baseado em papéis",
+    "explosão de papéis",
+    "segregação de funções"
+   ]
+  },
+  {
+   "ordem": 18,
+   "slug": "controle-de-acesso-baseado-em-atributos-e-politicas",
+   "titulo": "Controle de acesso baseado em atributos e políticas como código (ABAC)",
+   "escopo": "Decisão por regras sobre atributos do sujeito, do recurso, da ação e do ambiente: estrutura de política, alvo, condição e efeito; algoritmos de combinação e resolução de conflitos entre permitir e negar; origem, frescor e confiabilidade dos atributos; linguagens declarativas de política e políticas como código, com versionamento, revisão, teste e implantação; análise e verificação de políticas; explicabilidade da decisão; desempenho da avaliação; combinação com papéis; riscos de políticas difíceis de auditar.",
+   "perguntas_chave": [
+    "Quando regras por atributo resolvem o que papéis não resolvem?",
+    "Como testar, revisar e implantar políticas com o mesmo rigor do código?",
+    "Como responder por que um acesso foi permitido ou negado?",
+    "Como garantir que os atributos usados na decisão estão corretos e atualizados?"
+   ],
+   "nao_cobre": [
+    "Topologia de pontos de decisão e de aplicação, tratada em arquitetura de decisão de autorização",
+    "Políticas de admissão e de rede da plataforma de execução (assunto 26)",
+    "Feature flags e configuração dinâmica (assunto 13 e 26)"
+   ],
+   "cobre_obrigatorios": [
+    "autorização fina: RBAC, ABAC e ReBAC"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Attribute-Based Access Control (Vincent C. Hu, David F. Ferraiolo, Ramaswamy Chandramouli, D. Richard Kuhn)",
+     "API Security in Action (Neil Madden)"
+    ],
+    "artigos": [
+     "NIST SP 800-162 Guide to Attribute Based Access Control (ABAC) Definition and Considerations",
+     "eXtensible Access Control Markup Language (XACML) Version 3.0 (OASIS)",
+     "Cedar: A New Language for Expressive, Fast, Safe, and Analyzable Authorization (OOPSLA 2024)"
+    ],
+    "blogs": [
+     "Blog do Open Policy Agent",
+     "Oso Authorization Academy",
+     "AWS Security Blog"
+    ],
+    "sites": [
+     "openpolicyagent.org/docs",
+     "cedarpolicy.com",
+     "csrc.nist.gov/projects/attribute-based-access-control"
+    ]
+   },
+   "termos_busca": [
+    "attribute-based access control",
+    "policy as code authorization",
+    "policy decision conflict resolution deny overrides",
+    "authorization policy testing",
+    "ABAC vs RBAC",
+    "controle de acesso baseado em atributos",
+    "política como código",
+    "linguagem de política de autorização"
+   ]
+  },
+  {
+   "ordem": 19,
+   "slug": "controle-de-acesso-baseado-em-relacoes",
+   "titulo": "Controle de acesso baseado em relações (ReBAC)",
+   "escopo": "Permissão derivada de relações entre sujeitos e objetos em um grafo: tuplas de relação, conjuntos de usuários, reescrita de relações e herança por hierarquia de recursos; modelagem de compartilhamento, pastas, grupos aninhados e propriedade; operações de verificação, expansão e listagem de objetos acessíveis; consistência entre a escrita de relações e as decisões, o problema do inimigo novo e marcadores de consistência; desempenho, cache e profundidade de travessia; escrita dupla entre dados da aplicação e o armazenamento de relações; quando o modelo compensa e quando é excesso.",
+   "perguntas_chave": [
+    "Como modelar compartilhamento e hierarquias de recursos como relações?",
+    "O que é o problema do inimigo novo e como a consistência o evita?",
+    "Como responder de forma eficiente quais objetos um usuário pode ver?",
+    "Como manter relações sincronizadas com os dados de negócio?"
+   ],
+   "nao_cobre": [
+    "Teoria e armazenamento de grafos em geral (assunto 4)",
+    "Modelos de consistência distribuída em si (assunto 7)",
+    "Outbox e escrita dupla como padrão geral (assunto 7)"
+   ],
+   "cobre_obrigatorios": [
+    "autorização fina: RBAC, ABAC e ReBAC"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [],
+    "artigos": [
+     "Zanzibar: Google's Consistent, Global Authorization System (Pang et al., USENIX ATC 2019)",
+     "Relationship-Based Access Control: Protection Model and Policy Language (Philip W. L. Fong, CODASPY 2011)"
+    ],
+    "blogs": [
+     "Blog da AuthZed",
+     "Airbnb Tech Blog (Himeji)",
+     "Oso Authorization Academy",
+     "Blog de engenharia da Carta (autorização baseada em relações)"
+    ],
+    "sites": [
+     "zanzibar.academy",
+     "openfga.dev/docs",
+     "authzed.com/docs"
+    ]
+   },
+   "termos_busca": [
+    "relationship-based access control",
+    "Zanzibar authorization model",
+    "new enemy problem zookie",
+    "ReBAC schema modeling sharing hierarchy",
+    "list objects reverse lookup authorization",
+    "controle de acesso baseado em relações",
+    "autorização baseada em grafo",
+    "modelagem de compartilhamento e permissões"
+   ]
+  },
+  {
+   "ordem": 20,
+   "slug": "arquitetura-de-decisao-de-autorizacao",
+   "titulo": "Arquitetura de decisão e aplicação de autorização",
+   "escopo": "Como distribuir a autorização em um sistema: pontos de administração, decisão, aplicação e informação de política; decisão embutida em biblioteca, em processo auxiliar ao lado do serviço ou em serviço central; aplicação grossa na borda e fina no serviço dono do dado; distribuição de políticas e de dados para a decisão; cache de decisões e janela de inconsistência; latência e disponibilidade, com falha fechada versus falha aberta; registro de decisões para auditoria e depuração; modo de observação antes de aplicar; migração de verificações espalhadas no código para um modelo centralizado.",
+   "perguntas_chave": [
+    "Quando centralizar a decisão e quando mantê-la no serviço?",
+    "O que a borda pode decidir e o que só o serviço dono do dado pode?",
+    "Como o sistema deve se comportar quando o serviço de decisão está indisponível?",
+    "Como migrar verificações espalhadas sem regressão de acesso?"
+   ],
+   "nao_cobre": [
+    "Mecânica de gateway de API e de malha de serviços (assunto 26)",
+    "Estratégias gerais de cache (assunto 5) e de resiliência (assunto 6)",
+    "Política de trilha de auditoria (assunto 10) e retenção (assunto 17)"
+   ],
+   "cobre_obrigatorios": [
+    "autorização fina: RBAC, ABAC e ReBAC"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Microservices Security in Action (Prabath Siriwardena, Nuwan Dias)",
+     "API Security in Action (Neil Madden)",
+     "Zero Trust Networks (Evan Gilman, Doug Barth)"
+    ],
+    "artigos": [
+     "NIST SP 800-162 Guide to Attribute Based Access Control (arquitetura funcional)",
+     "NIST SP 800-207 Zero Trust Architecture",
+     "Zanzibar: Google's Consistent, Global Authorization System (USENIX ATC 2019)",
+     "AuthZEN Authorization API (OpenID Foundation)"
+    ],
+    "blogs": [
+     "Netflix Technology Blog (autorização em escala)",
+     "Oso Authorization Academy",
+     "Blog do Open Policy Agent",
+     "Airbnb Tech Blog (Himeji)"
+    ],
+    "sites": [
+     "openpolicyagent.org/docs",
+     "openid.net/wg/authzen",
+     "OWASP Microservices Security Cheat Sheet"
+    ]
+   },
+   "termos_busca": [
+    "policy decision point policy enforcement point architecture",
+    "centralized vs decentralized authorization microservices",
+    "authorization service fail closed",
+    "authorization decision caching",
+    "decision logs audit",
+    "arquitetura de autorização em microsserviços",
+    "ponto de decisão e ponto de aplicação de política",
+    "autorização centralizada"
+   ]
+  },
+  {
+   "ordem": 21,
+   "slug": "organizacoes-grupos-e-administracao-delegada",
+   "titulo": "Organizações, grupos e administração delegada",
+   "escopo": "Estruturas de produto que sustentam autorização em sistemas para empresas: organizações, espaços de trabalho, equipes e grupos aninhados; associação de usuários a várias organizações com papéis distintos e troca de contexto; convites, aceite e pedidos de entrada; convidados e colaboradores externos; administração delegada em níveis, com limites ao que um administrador pode conceder para impedir escalada de privilégio; transferência de propriedade e o problema do último administrador; herança de permissão por hierarquia; compartilhamento por link e seus riscos.",
+   "perguntas_chave": [
+    "Como modelar associação a várias organizações com papéis diferentes em cada uma?",
+    "Como impedir que um administrador delegado conceda mais do que possui?",
+    "Como desenhar convites que não permitam sequestro ou vazamento?",
+    "O que fazer quando o único administrador de uma organização sai?"
+   ],
+   "nao_cobre": [
+    "Isolamento de dados e contexto de tenant (assunto 22)",
+    "Planos, limites comerciais e entitlements (assunto 23)",
+    "Ferramentas internas de backoffice e impersonação pelo suporte (assunto 23)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Solving Identity Management in Modern Applications (Yvonne Wilson, Abhishek Hingnikar)"
+    ],
+    "artigos": [
+     "Zanzibar: Google's Consistent, Global Authorization System (USENIX ATC 2019)",
+     "Role-Based Access Control Models (Sandhu et al., IEEE Computer 1996) — modelo administrativo"
+    ],
+    "blogs": [
+     "Oso Authorization Academy",
+     "Blog da WorkOS",
+     "Blog de engenharia do Slack",
+     "Blog de engenharia do Figma"
+    ],
+    "sites": [
+     "OWASP Authorization Cheat Sheet",
+     "Documentação de gestão de acesso de grandes plataformas de nuvem (hierarquia de recursos)"
+    ]
+   },
+   "termos_busca": [
+    "organizations teams data model SaaS permissions",
+    "delegated administration privilege escalation prevention",
+    "user invitation flow security",
+    "multi-organization membership roles",
+    "nested groups permissions inheritance",
+    "organizações e equipes em SaaS",
+    "administração delegada",
+    "fluxo de convite de usuários"
+   ]
+  },
+  {
+   "ordem": 22,
+   "slug": "identidade-de-cargas-de-trabalho",
+   "titulo": "Identidade de cargas de trabalho",
+   "escopo": "Como um serviço prova quem é sem segredo estático distribuído à mão: identidade criptográfica emitida pela plataforma, atestação da carga de trabalho e do nó, o problema do segredo inicial; documentos de identidade de vida curta em forma de certificado ou de token assinado e sua rotação automática; domínios de confiança e federação entre eles; autenticação mútua entre serviços no nível do transporte e no nível da aplicação; identidade de tarefas agendadas, funções e esteiras de entrega; federação de identidade de carga de trabalho para acessar provedores externos sem chaves de longa duração; nomes de identidade estáveis e sua relação com autorização.",
+   "perguntas_chave": [
+    "Como dar identidade a um serviço sem lhe entregar um segredo de longa duração?",
+    "O que é atestação e como ela resolve o problema do primeiro segredo?",
+    "Quando autenticar serviços no transporte, na aplicação ou em ambos?",
+    "Como uma esteira de entrega acessa a nuvem sem chaves estáticas?"
+   ],
+   "nao_cobre": [
+    "Mecânica de TLS, emissão e rotação de certificados e malha de serviços (assunto 26)",
+    "Armazenamento e distribuição de segredos (assunto 10)",
+    "Segmentação de rede (assunto 26)"
+   ],
+   "cobre_obrigatorios": [
+    "identidade entre serviços"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Solving the Bottom Turtle (Daniel Feldman et al., livro do projeto SPIFFE)",
+     "Zero Trust Networks (Evan Gilman, Doug Barth)",
+     "Microservices Security in Action (Prabath Siriwardena, Nuwan Dias)",
+     "Building Secure and Reliable Systems (Heather Adkins et al.)"
+    ],
+    "artigos": [
+     "BeyondProd: A New Approach to Cloud-Native Security (Google)",
+     "Application Layer Transport Security (Google)",
+     "NIST SP 800-207 Zero Trust Architecture",
+     "NIST SP 800-204A Building Secure Microservices-based Applications Using Service-Mesh Architecture",
+     "Secure Production Identity Framework for Everyone (especificação SPIFFE)"
+    ],
+    "blogs": [
+     "Google Cloud Blog",
+     "Netflix Technology Blog",
+     "Blog de engenharia do GitHub (federação de identidade em esteiras)"
+    ],
+    "sites": [
+     "spiffe.io",
+     "datatracker.ietf.org/wg/wimse",
+     "cloud.google.com/docs/security/beyondprod"
+    ]
+   },
+   "termos_busca": [
+    "workload identity",
+    "service-to-service authentication mTLS",
+    "SPIFFE workload attestation",
+    "secret zero bottom turtle problem",
+    "workload identity federation CI/CD keyless",
+    "identidade de cargas de trabalho",
+    "autenticação entre serviços",
+    "identidade de máquina"
+   ]
+  },
+  {
+   "ordem": 23,
+   "slug": "propagacao-de-identidade-entre-servicos",
+   "titulo": "Propagação de identidade e delegação entre serviços",
+   "escopo": "Como a identidade do usuário final e a do serviço chamador atravessam uma cadeia de chamadas: repasse do token recebido versus troca por token interno de audiência restrita; token interno emitido na borda; delegação em nome de alguém versus personificação; cadeia de atores e redução progressiva de privilégio; confiança implícita no perímetro como antipadrão; delegado confuso entre serviços; propagação por fluxos assíncronos, filas e tarefas em segundo plano, quando o token original já expirou; contexto de identidade em registros e rastreamento; autorização em cada salto.",
+   "perguntas_chave": [
+    "Deve-se repassar o token do usuário aos serviços internos ou trocá-lo por outro?",
+    "Como um serviço distingue quem pediu de quem está chamando?",
+    "Como levar a identidade do usuário para um processamento assíncrono que roda horas depois?",
+    "Como evitar que um serviço interno comprometido aja como qualquer usuário?"
+   ],
+   "nao_cobre": [
+    "Propagação de contexto de tenant (assunto 22)",
+    "Propagação de contexto de rastreamento (assunto 12)",
+    "Entrega e transporte de mensagens (assunto 8)",
+    "Impersonação de usuário por operadores de suporte (assunto 23)"
+   ],
+   "cobre_obrigatorios": [
+    "identidade entre serviços"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Microservices Security in Action (Prabath Siriwardena, Nuwan Dias)",
+     "API Security in Action (Neil Madden)",
+     "Zero Trust Networks (Evan Gilman, Doug Barth)"
+    ],
+    "artigos": [
+     "RFC 8693 OAuth 2.0 Token Exchange",
+     "Transaction Tokens (rascunho IETF, grupo de trabalho OAuth)",
+     "BeyondProd: A New Approach to Cloud-Native Security (Google)",
+     "The Confused Deputy (Norm Hardy, 1988)",
+     "Macaroons: Cookies with Contextual Caveats (Birgisson et al., NDSS 2014)"
+    ],
+    "blogs": [
+     "Netflix Technology Blog (Edge Authentication and Token-Agnostic Identity Propagation)",
+     "Blog de engenharia da Uber",
+     "Blog de Neil Madden"
+    ],
+    "sites": [
+     "OWASP Microservices Security Cheat Sheet",
+     "datatracker.ietf.org/wg/wimse",
+     "oauth.net/2/token-exchange"
+    ]
+   },
+   "termos_busca": [
+    "identity propagation microservices",
+    "OAuth token exchange on-behalf-of",
+    "end user context propagation internal token",
+    "transaction tokens",
+    "delegation vs impersonation",
+    "identity propagation async messaging",
+    "propagação de identidade entre serviços",
+    "troca de token",
+    "delegação em nome do usuário"
+   ]
+  },
+  {
+   "ordem": 24,
+   "slug": "chaves-de-api-e-credenciais-de-maquina",
+   "titulo": "Chaves de API e credenciais emitidas a integradores",
+   "escopo": "Credenciais que o sistema emite para acesso programático de clientes e parceiros: chaves de API, tokens de acesso pessoal, contas de serviço e clientes de máquina; formato com prefixo identificável e soma de verificação para permitir detecção de vazamento; exibição única e armazenamento apenas do resumo; escopo mínimo, restrição por recurso, origem e ambiente; expiração, rotação com sobreposição e revogação; atribuição a um dono e destino das chaves quando o dono sai; assinatura de requisições como alternativa ao segredo ao portador; registro de último uso; resposta a chave exposta em repositório público; comparação com credenciais de cliente em autorização delegada.",
+   "perguntas_chave": [
+    "Como gerar, exibir e armazenar chaves de API com segurança?",
+    "Como permitir rotação sem interrupção para o integrador?",
+    "Quando uma chave de API basta e quando exigir fluxo de credenciais de cliente ou assinatura de requisição?",
+    "O que deve acontecer com as chaves de um usuário que deixa a organização?"
+   ],
+   "nao_cobre": [
+    "Gestão de segredos que o próprio sistema consome (assunto 10)",
+    "Contrato de limitação de taxa e quotas (assunto 9 e 22)",
+    "Assinatura e verificação de webhooks (assunto 9 e 25)"
+   ],
+   "cobre_obrigatorios": [
+    "identidade entre serviços"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "API Security in Action (Neil Madden)",
+     "Advanced API Security (Prabath Siriwardena)"
+    ],
+    "artigos": [
+     "RFC 9421 HTTP Message Signatures",
+     "RFC 6749 The OAuth 2.0 Authorization Framework (concessão de credenciais do cliente)",
+     "RFC 8959 The \"secret-token\" URI Scheme"
+    ],
+    "blogs": [
+     "Blog de engenharia do GitHub (novo formato de tokens e varredura de segredos)",
+     "Blog da Stripe",
+     "Blog de Neil Madden"
+    ],
+    "sites": [
+     "OWASP API Security Top 10",
+     "OWASP REST Security Cheat Sheet",
+     "OWASP Secrets Management Cheat Sheet"
+    ]
+   },
+   "termos_busca": [
+    "API key design best practices",
+    "API key prefix checksum secret scanning",
+    "personal access token scopes expiration",
+    "API key rotation overlap",
+    "HTTP request signing HMAC",
+    "service account lifecycle",
+    "chaves de API",
+    "tokens de acesso pessoal",
+    "rotação de credenciais de integradores"
+   ]
+  },
+  {
+   "ordem": 25,
+   "slug": "ciclo-de-vida-de-contas",
+   "titulo": "Ciclo de vida de contas",
+   "escopo": "Estados e transições de uma conta do nascimento ao fim: cadastro por autosserviço, por convite e por administrador; conta não verificada e seus limites; ativação; suspensão, bloqueio e reativação; desativação reversível e encerramento definitivo com período de carência; efeitos de cada transição sobre sessões, tokens, chaves e dados associados; contas inativas e sua expiração; reutilização de identificadores de login após encerramento; contas duplicadas; contas de menores e de falecidos; eventos de ciclo de vida emitidos para outros sistemas; máquina de estados explícita.",
+   "perguntas_chave": [
+    "Que estados uma conta precisa ter e que transições são permitidas?",
+    "O que deve ser revogado em cada mudança de estado?",
+    "É seguro liberar um e-mail ou nome de usuário para reuso depois do encerramento?",
+    "Como tratar contas inativas há muito tempo?"
+   ],
+   "nao_cobre": [
+    "Exclusão e anonimização de dados pessoais, retenção e direitos do titular (assunto 17)",
+    "Ciclo de vida do tenant (assunto 22)",
+    "Ciclo de vida de assinaturas e cobrança (assunto 23)",
+    "Máquinas de estado como técnica de modelagem (assunto 3)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Solving Identity Management in Modern Applications (Yvonne Wilson, Abhishek Hingnikar)",
+     "Learning Digital Identity (Phillip J. Windley)"
+    ],
+    "artigos": [
+     "NIST SP 800-63A Digital Identity Guidelines: Enrollment and Identity Proofing",
+     "NIST SP 800-63B (ciclo de vida de autenticadores)"
+    ],
+    "blogs": [
+     "Blog de engenharia do GitHub",
+     "Auth0 Blog",
+     "Blog de Troy Hunt"
+    ],
+    "sites": [
+     "bok.idpro.org",
+     "OWASP Authentication Cheat Sheet"
+    ]
+   },
+   "termos_busca": [
+    "user account lifecycle states",
+    "account deactivation deletion grace period",
+    "username email reuse after deletion risk",
+    "inactive account policy",
+    "account suspension revoke sessions",
+    "ciclo de vida de contas de usuário",
+    "desativação e encerramento de conta",
+    "contas inativas"
+   ]
+  },
+  {
+   "ordem": 26,
+   "slug": "provisionamento-e-desprovisionamento",
+   "titulo": "Provisionamento e desprovisionamento",
+   "escopo": "Sincronização de contas, grupos e atributos entre a fonte de verdade de uma organização e os sistemas que ela usa, com SCIM como protocolo de exemplo: fluxo de entrada, movimentação e saída de pessoas; criação no primeiro acesso versus provisionamento antecipado por interface padronizada; mapeamento de grupos do diretório para papéis; fonte autoritativa por atributo e resolução de conflito; desprovisionamento rápido como requisito de segurança, incluindo corte de sessões e credenciais vivas; contas órfãs e reconciliação periódica; idempotência, ordenação e tolerância a falhas da sincronização; domínios verificados e captura de contas pessoais.",
+   "perguntas_chave": [
+    "Quando o provisionamento no primeiro acesso basta e quando é preciso sincronização antecipada?",
+    "Como garantir que quem saiu da empresa perca o acesso em minutos, não em dias?",
+    "Como mapear grupos do diretório para permissões sem acoplar o produto a um cliente?",
+    "Como detectar e tratar contas órfãs e divergências?"
+   ],
+   "nao_cobre": [
+    "Padrões gerais de integração e sincronização com terceiros (assunto 25)",
+    "Logon único e validação de asserções, tratados em autenticação federada",
+    "Importação em lote feita pelo usuário (assunto 23)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Solving Identity Management in Modern Applications (Yvonne Wilson, Abhishek Hingnikar)",
+     "Learning Digital Identity (Phillip J. Windley)"
+    ],
+    "artigos": [
+     "RFC 7642 System for Cross-domain Identity Management: Definitions, Overview, Concepts, and Requirements",
+     "RFC 7643 System for Cross-domain Identity Management: Core Schema",
+     "RFC 7644 System for Cross-domain Identity Management: Protocol"
+    ],
+    "blogs": [
+     "Blog da WorkOS",
+     "Okta Developer Blog",
+     "Blog de engenharia do Slack"
+    ],
+    "sites": [
+     "scim.cloud",
+     "bok.idpro.org",
+     "datatracker.ietf.org/wg/scim"
+    ]
+   },
+   "termos_busca": [
+    "SCIM provisioning implementation",
+    "user deprovisioning offboarding security",
+    "just-in-time vs SCIM provisioning",
+    "directory sync group mapping roles",
+    "orphaned accounts reconciliation",
+    "joiner mover leaver process",
+    "provisionamento de usuários",
+    "desprovisionamento",
+    "sincronização de diretório"
+   ]
+  },
+  {
+   "ordem": 27,
+   "slug": "acesso-privilegiado-e-governanca-de-acessos",
+   "titulo": "Acesso privilegiado e governança de acessos",
+   "escopo": "Controle dos acessos de maior poder e manutenção do menor privilégio ao longo do tempo: contas administrativas separadas das de uso diário; concessão sob demanda, com prazo e justificativa; aprovação por segunda pessoa; acesso de emergência com registro e revisão posterior; acesso de operadores a dados de clientes e sua transparência; revisão e recertificação periódica de acessos; detecção de permissões não usadas e acúmulo de privilégio; pedidos de acesso por autosserviço; evidências de quem tinha acesso a quê e quando; eventos de identidade que precisam ser registrados.",
+   "perguntas_chave": [
+    "Como substituir privilégios permanentes por acesso temporário sob demanda?",
+    "Como desenhar um acesso de emergência que funcione na crise sem virar atalho?",
+    "Como conduzir revisões de acesso que não sejam mera formalidade?",
+    "Que eventos de identidade e de permissão precisam ficar registrados para responder a uma auditoria?"
+   ],
+   "nao_cobre": [
+    "Desenho da trilha de auditoria e detecção (assunto 10) e retenção dos registros (assunto 17)",
+    "Fluxo de impersonação auditada no backoffice (assunto 23)",
+    "Frameworks de conformidade (assunto 10)",
+    "Menor privilégio em infraestrutura e isolamento de processos (assunto 10)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Building Secure and Reliable Systems (Heather Adkins et al.)",
+     "Zero Trust Networks (Evan Gilman, Doug Barth)",
+     "Security Engineering (Ross Anderson)"
+    ],
+    "artigos": [
+     "BeyondCorp: A New Approach to Enterprise Security (Ward e Beyer, ;login: 2014)",
+     "NIST SP 800-53 (família de controles de acesso, AC)",
+     "NIST SP 800-207 Zero Trust Architecture"
+    ],
+    "blogs": [
+     "Google Security Blog",
+     "Netflix Technology Blog (redução automática de privilégio)",
+     "Blog de engenharia do Slack"
+    ],
+    "sites": [
+     "sre.google/books (capítulos sobre menor privilégio)",
+     "bok.idpro.org",
+     "CIS Critical Security Controls"
+    ]
+   },
+   "termos_busca": [
+    "just-in-time privileged access",
+    "break-glass emergency access procedure",
+    "access review recertification",
+    "privilege creep unused permissions",
+    "zero standing privileges",
+    "multi-party authorization",
+    "acesso privilegiado",
+    "revisão periódica de acessos",
+    "acesso de emergência"
+   ]
+  },
+  {
+   "ordem": 28,
+   "slug": "antipadroes-e-criterios-de-escolha-em-identidade-e-acesso",
+   "titulo": "Antipadrões e critérios de escolha em identidade e acesso",
+   "escopo": "Síntese transversal para decisão: antipadrões recorrentes (protocolo de autenticação inventado em casa, token autocontido usado como sessão sem revogação, tokens de vida longa ao portador, autorização só no cliente ou só na borda, papéis codificados no código, recuperação mais fraca que o login, confiança implícita na rede interna, contas compartilhadas, MFA contornável) e como reconhecê-los; matrizes de escolha entre sessão e token, entre modelos de autorização, entre construir e adotar; roteiro de evolução de um produto pequeno até requisitos corporativos; lista de verificação de prontidão para produção.",
+   "perguntas_chave": [
+    "Quais erros de desenho de identidade mais causam incidentes e retrabalho?",
+    "Que perguntas decidem entre as alternativas principais de cada tema?",
+    "Em que ordem um produto deve evoluir suas capacidades de identidade?",
+    "O que conferir antes de considerar a identidade pronta para produção?"
+   ],
+   "nao_cobre": [
+    "Detalhe de cada mecanismo, remetido aos tópicos específicos",
+    "Catálogos gerais de riscos de segurança (assunto 10)",
+    "Antipadrões de multi-tenancy (assunto 22)"
+   ],
+   "cobre_obrigatorios": [
+    "sessões",
+    "autorização fina: RBAC, ABAC e ReBAC",
+    "MFA",
+    "identidade entre serviços"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "API Security in Action (Neil Madden)",
+     "Security Engineering (Ross Anderson)",
+     "Solving Identity Management in Modern Applications (Yvonne Wilson, Abhishek Hingnikar)",
+     "Building Secure and Reliable Systems (Heather Adkins et al.)"
+    ],
+    "artigos": [
+     "RFC 9700 Best Current Practice for OAuth 2.0 Security",
+     "RFC 8725 JSON Web Token Best Current Practices",
+     "NIST SP 800-63B Digital Identity Guidelines: Authentication and Lifecycle Management"
+    ],
+    "blogs": [
+     "Blog de Neil Madden",
+     "Blog de Troy Hunt",
+     "Oso Authorization Academy",
+     "Blog de Philippe De Ryck (Pragmatic Web Security)"
+    ],
+    "sites": [
+     "OWASP ASVS",
+     "OWASP Cheat Sheet Series",
+     "OWASP API Security Top 10"
+    ]
+   },
+   "termos_busca": [
+    "authentication anti-patterns",
+    "JWT as session pitfalls",
+    "authorization anti-patterns microservices",
+    "identity architecture decision criteria",
+    "production readiness checklist authentication",
+    "antipadrões de autenticação e autorização",
+    "critérios de escolha em identidade e acesso",
+    "erros comuns em gestão de identidade"
+   ]
+  }
+ ]
+}

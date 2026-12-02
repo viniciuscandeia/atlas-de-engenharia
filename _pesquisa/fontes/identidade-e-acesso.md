@@ -1,0 +1,247 @@
+# Fontes abertas: identidade-e-acesso
+
+Registro bruto das URLs abertas na pesquisa dos 28 tópicos, sem duplicatas, agrupadas por tipo. Formato: URL, tópicos que a usaram, o que embasa. "Parcial" indica leitura incompleta; "metadados" indica que o texto não foi aberto.
+
+## Livros
+
+- https://www.cl.cam.ac.uk/~rja14/book.html | 01 | Anderson, Security Engineering: página oficial (texto não legível; citado por conhecimento consolidado)
+- https://www.cl.cam.ac.uk/archive/rja14/Papers/SEv3-ch03.pdf | 03 | Cap. 3: expiração, reutilização, sal e hash lento, gerenciadores de senha, preenchimento de credenciais
+- https://www.cl.cam.ac.uk/~rja14/Papers/SEv3-ch03.pdf | 05 | Cap. 3, seção 3.4.1: recuperação, perguntas de segurança, fallback mais fraco
+- https://www.cl.cam.ac.uk/~rja14/Papers/SE-03.pdf | 04 | Cap. 3 da 1ª edição: modelos de atacante, bloqueio de conta como negação de serviço
+- https://www.cl.cam.ac.uk/archive/rja14/Papers/SEv3-ch04.pdf | 06 | Cap. 4: desafio-resposta, retransmissão contra códigos de uso único, troca de chip contra SMS
+- https://www.cl.cam.ac.uk/archive/rja14/Papers/SEv3-ch06.pdf | 17 | Cap. 6: grupo versus papel, categorias funcionais, escala da matriz de acesso
+- https://www.google.com/books/feeds/volumes?q=isbn:9781484250952 | 07, 14, 21 | Wilson e Hingnikar: registro bibliográfico (metadados; texto não aberto)
+- https://www.google.com/books/feeds/volumes?q=Solving+Identity+Management+in+Modern+Applications+Wilson+Hingnikar | 26 | Wilson e Hingnikar: metadados (texto não aberto)
+- https://www.google.com/books/feeds/volumes?q=isbn:9781491962190 | 08 | Zero Trust Networks (Gilman e Barth): metadados (texto não aberto)
+- https://www.google.com/books/feeds/volumes?q=isbn:9781596931138 | 17 | Ferraiolo, Kuhn e Chandramouli, RBAC: metadados (texto não aberto)
+- https://oreilly.com/library/view/learning-digital-identity/9781098117689 | 25 | Windley, Learning Digital Identity, cap. 6: página retornou 403; estrutura vista só em busca (não aberto)
+- https://www.manning.com/books/api-security-in-action | 10, 12, 23, 24, 28 | Madden, API Security in Action: página da editora, só descrição (texto não aberto)
+- https://livebook.manning.com/book/api-security-in-action/chapter-6 | 09 | Tokens autocontidos versus banco, revogação híbrida (só sumário e abertura)
+- https://livebook.manning.com/book/api-security-in-action/chapter-9 | 16 | Capacidades e deputado confuso (só sumário e introdução)
+- https://www.manning.com/books/oauth-2-in-action | 12, 13 | OAuth 2 in Action: página da editora (texto não aberto)
+- https://www.manning.com/preview/oauth-2-in-action/chapter-11 | 11 | Revogação pelo cliente, introspecção, resposta de sucesso para token desconhecido (prévia)
+- https://www.manning.com/books/microservices-security-in-action | 20, 23 | Controle de acesso na borda, comunicação entre microsserviços (página da editora)
+- https://aaronparecki.com/oauth-2-simplified/ | 13 | Papéis, tipos de cliente, fluxo de código, PKCE, estado, credenciais do cliente, fluxos legados
+- https://csrc.nist.gov/publications/detail/book/2017/attribute-based-access-control | 18 | Escopo do livro de Hu et al. (página oficial, sem capítulos)
+- https://google.github.io/building-secure-and-reliable-systems/raw/ch05.html | 19, 27 | Cap. 5: ACLs e grupos, menor privilégio, aprovação múltipla, acesso temporário, acesso de emergência, auditoria
+- https://google.github.io/building-secure-and-reliable-systems/raw/ch08.html | 15 | Cap. 8: dependência crítica de autenticação, falhar aberto ou fechado, degradação, acesso de emergência
+- https://spiffe.io/book/ | 22 | Solving the Bottom Turtle: problema do segredo inicial (só a página; PDF excedeu o limite)
+
+## Artigos
+
+- https://pages.nist.gov/800-63-3/sp800-63-3.html | 01 | Definições, IAL/AAL/FAL, modelo de identidade digital
+- https://pages.nist.gov/800-63-3/sp800-63b.html | 01 | Requisitos por AAL, reautenticação, resistência a phishing
+- https://pages.nist.gov/800-63-4/sp800-63.html | 01 | Mudanças da revisão vigente
+- https://pages.nist.gov/800-63-4/sp800-63b.html | 03, 04, 05, 06, 07, 08, 09, 25, 28 | NIST SP 800-63B-4: senhas, tentativas, recuperação, MFA, resistência a phishing, sessão, limites por AAL (leitura parcial, até ~200 mil de 289 mil caracteres)
+- https://pages.nist.gov/800-63-4/sp800-63b/session/ | 09 | Segredo de 64 bits, tempos limite, vínculo, federação
+- https://pages.nist.gov/800-63-4/sp800-63a.html | 25 | Inscrição, unicidade, menores, política pós-morte, reverificação
+- https://pages.nist.gov/800-63-3/sp800-63c.html | 14 | Audiência, validade, repetição, canais, níveis de garantia
+- https://pages.nist.gov/800-63-4/sp800-63c.html | 15 | Papéis IdP/RP, asserções, dependência de disponibilidade, privacidade
+- https://web.mit.edu/Saltzer/www/publications/protection/Basic.html | 01, 16 | Oito princípios de proteção, ACL versus capacidades
+- https://web.mit.edu/Saltzer/www/publications/protection/ | 01 | Definições de autenticar e autorizar
+- https://css.csail.mit.edu/6.5660/2011/readings/confused-deputy.html | 01 | Deputado confuso e capacidades
+- https://en.wikipedia.org/wiki/Confused_deputy_problem | 23 | Resumo do deputado confuso de Hardy
+- https://openid.net/specs/openid-connect-core-1_0.html | 02, 14 | sub e iss, e-mail não é identificador único, email_verified, validação do token de identidade (leitura parcial, primeiros 100 mil caracteres)
+- https://openid.net/specs/openid-connect-backchannel-1_0.html | 14 | Token de logout e validações
+- https://openid.net/specs/openid-connect-discovery-1_0.html | 14 | Metadados, emissor, jwks_uri
+- https://openid.net/specs/openid-caep-1_0-final.html | 08 | Eventos de avaliação contínua de acesso, modelo emissor/receptor
+- https://openid.net/specs/openid-sharedsignals-framework-1_0.html | 11 | Transmissor/receptor, push/poll, eventos de sessão e conta
+- https://openid.net/specs/fapi-security-profile-2_0-final.html | 13 | Perfil de alta segurança
+- https://openid.net/specs/authorization-api-1_0.html | 20 | Contrato PEP-PDP, avaliações em lote, busca
+- https://www.rfc-editor.org/rfc/rfc8265.html | 02 | Normalização de nomes de usuário, comparação
+- https://www.rfc-editor.org/rfc/rfc9106.html | 03 | Argon2: variantes e parâmetros
+- https://www.rfc-editor.org/rfc/rfc9807.html | 03 | OPAQUE: servidor sem ver a senha (leitura parcial, 100 mil de 170 mil)
+- https://www.rfc-editor.org/rfc/rfc6238 | 06 | TOTP: passo, janela, deriva, uso único
+- https://www.rfc-editor.org/rfc/rfc9470.html | 08 | Desafio de step-up, acr_values, max_age, auth_time
+- https://www.rfc-editor.org/rfc/rfc7519 | 10 | JWT: declarações, passos de validação, algoritmo none
+- https://www.rfc-editor.org/rfc/rfc8725 | 10 | Boas práticas de JWT
+- https://www.rfc-editor.org/rfc/rfc8725.html | 28 | Boas práticas de JWT: algoritmo, aud/iss, tipos
+- https://www.rfc-editor.org/rfc/rfc9068 | 10 | Perfil de token de acesso, tipo, privacidade
+- https://www.rfc-editor.org/rfc/rfc7662 | 10 | Introspecção
+- https://www.rfc-editor.org/rfc/rfc9449 | 10 | DPoP, prova de posse (leitura parcial, 100 mil de 111 mil)
+- https://www.rfc-editor.org/rfc/rfc8705 | 10 | Tokens vinculados a certificado
+- https://www.rfc-editor.org/rfc/rfc9700.html | 11, 28 | Boas práticas de segurança OAuth: rotação ou vínculo, expiração por inatividade, PKCE, redirecionamento exato
+- https://datatracker.ietf.org/doc/html/rfc9700 | 13 | Melhores práticas e mitigação de ataques (leitura parcial)
+- https://www.rfc-editor.org/rfc/rfc7009.html | 11 | Revogação, limite com tokens autocontidos, idempotência
+- https://www.rfc-editor.org/rfc/rfc8417.html | 11 | Eventos de segurança como fatos
+- https://datatracker.ietf.org/doc/html/draft-parecki-oauth-global-token-revocation | 11 | Revogação global por sujeito (rascunho expirado)
+- https://www.rfc-editor.org/rfc/rfc8252 | 12 | OAuth em aplicativos nativos: agente externo, redirecionamentos, PKCE
+- https://www.rfc-editor.org/rfc/rfc8628 | 12 | Fluxo de dispositivo: parâmetros, intervalo, slow_down, riscos
+- https://datatracker.ietf.org/doc/html/draft-ietf-oauth-browser-based-apps | 12 | BFF, ameaças de XSS, token de renovação (leitura parcial, 100 mil de 177 mil)
+- https://datatracker.ietf.org/doc/html/rfc7636 | 13 | PKCE
+- https://datatracker.ietf.org/doc/html/rfc6749 | 13 | Modelo base, escopo, redirecionamento, código (leitura parcial)
+- https://www.rfc-editor.org/rfc/rfc6749.html#section-4.4 | 24 | Credenciais do cliente e autenticação de cliente
+- https://datatracker.ietf.org/doc/html/rfc9126 | 13 | Requisições empurradas
+- https://datatracker.ietf.org/doc/html/rfc9396 | 13 | Autorização rica
+- https://datatracker.ietf.org/doc/html/rfc8707 | 13 | Indicadores de recurso e audiência
+- https://datatracker.ietf.org/doc/html/rfc9207 | 13 | Identificação do emissor e mix-up
+- https://datatracker.ietf.org/doc/html/draft-ietf-oauth-v2-1 | 13 | Consolidação OAuth 2.1, tipos de cliente
+- https://datatracker.ietf.org/doc/html/rfc7642 | 26 | Gatilhos de entrada, movimentação e saída; modelos push, pull e JIT
+- https://datatracker.ietf.org/doc/html/rfc7643 | 26 | Esquema SCIM: id, externalId, active, grupos (leitura parcial)
+- https://datatracker.ietf.org/doc/html/rfc7644 | 26 | Operações, 409, PATCH, DELETE, lote, ETag (leitura parcial)
+- https://datatracker.ietf.org/doc/html/rfc8693 | 23 | Troca de token: delegação versus personificação, ator, cadeia
+- https://datatracker.ietf.org/doc/draft-ietf-oauth-transaction-tokens/ | 23 | Token interno na borda, imutabilidade, vida curta (rascunho)
+- https://datatracker.ietf.org/doc/html/draft-zhu-oauth-async-delegation-00 | 23 | Identidade em fluxos assíncronos, alça de delegação (rascunho)
+- https://www.rfc-editor.org/rfc/rfc9421.html | 24 | Assinatura de requisição HTTP (leitura parcial, 100 mil de 266 mil)
+- https://www.rfc-editor.org/rfc/rfc8959.html | 24 | Prefixo reconhecível de segredo para detecção de vazamento
+- https://www.w3.org/TR/webauthn-2/ | 07 | Passos de verificação, armazenamento, credenciais descobríveis, RP ID
+- https://www.w3.org/TR/webauthn-3/ | 07 | Flags BE/BS, backupEligible/backupState
+- https://www.cl.cam.ac.uk/~fms27/papers/2012-BonneauHerOorSta-password--oakland.pdf | 07 | Quadro de avaliação de alternativas à senha (só estrutura legível)
+- https://www.microsoft.com/en-us/research/publication/pre-hijacked-accounts-an-empirical-study-of-security-failures-in-user-account-creation-on-the-web/ | 02 | Pré-sequestro de conta
+- https://arxiv.org/pdf/2205.10174 | 02 | Classes de ataque de pré-sequestro, truque da troca de e-mail
+- https://www.microsoft.com/en-us/research/publication/a-large-scale-study-of-web-password-habits/ | 03 | Hábitos de senha (só resumo)
+- https://research.google/pubs/pub46437/ | 04 | Thomas et al., CCS 2017 (resumo): reutilização de senhas vazadas, sinais de risco
+- https://research.google/pubs/secrets-lies-and-account-recovery-lessons-from-the-use-of-personal-knowledge-questions-at-google/ | 05 | Perguntas de segurança fracas e esquecidas
+- https://recyclednumbers.cs.princeton.edu/ | 05 | Reciclagem de números de telefone e tomada de conta
+- https://research.google/pubs/security-keys-practical-cryptographic-second-factors-for-the-modern-web/ | 06 | Chaves de segurança resistentes a phishing (só resumo)
+- https://csrc.nist.gov/pubs/sp/800/207/final | 08, 27 | NIST SP 800-207, Zero Trust (só abstract e metadados)
+- https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final | 27 | NIST SP 800-53: família AC (só resumo)
+- https://csrc.nist.gov/pubs/sp/800/204/a/final | 22 | NIST SP 800-204A: autenticação entre serviços (só resumo)
+- https://developer.chrome.com/docs/web-platform/device-bound-session-credentials.md.txt | 09 | Credenciais de sessão vinculadas ao dispositivo
+- https://research.google/pubs/macaroons-cookies-with-contextual-caveats-for-decentralized-authorization-in-the-cloud/ | 10, 23 | Macaroons (só resumo da página)
+- https://docs.cloud.google.com/docs/security/beyondprod | 22, 23 | Identidade de serviço, autenticação mútua, atestação, contexto do usuário
+- https://www.usenix.org/system/files/conference/usenixsecurity12/sec12-final91.pdf | 14 | Ataques de wrapping em SAML e contramedidas
+- https://danielfett.de/2020/05/16/pkce-vs-nonce-equivalent-or-not/ | 13 | Estado, PKCE e nonce (marcado como blog na fonte original)
+- https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=916402 | 17 | Sandhu, Ferraiolo e Kuhn, modelo NIST para RBAC
+- https://csrc.nist.gov/CSRC/media/Publications/conference-paper/1992/10/13/role-based-access-controls/documents/ferraiolo-kuhn-92.pdf | 17 | Ferraiolo e Kuhn 1992: separação de funções estática e dinâmica
+- https://nvlpubs.nist.gov/nistpubs/specialpublications/NIST.SP.800-162.pdf | 17, 20 | NIST SP 800-162: limites do RBAC, PEP/PDP/PIP/PAP, cache de atributos
+- https://nvlpubs.nist.gov/nistpubs/specialpublications/nist.sp.800-162.pdf | 18 | NIST SP 800-162: metaatributos, frescor, conflitos, desempenho
+- https://csrc.nist.gov/pubs/sp/800/162/upd2/final | 18 | Abstract e definição de ABAC
+- https://www.cs.purdue.edu/homes/ninghui/papers/roleMining.pdf | 17 | Engenharia e mineração de papéis
+- https://profsandhu.com/confrnc/rbac/arbac97.pdf | 21 | Papéis administrativos, can-assign/can-revoke
+- https://docs.oasis-open.org/xacml/3.0/xacml-3.0-core-spec-os-en.html | 18 | Estrutura de política, obrigações, algoritmos de combinação (leitura parcial, 100 mil de 356 mil)
+- https://arxiv.org/abs/2403.04651 | 18 | Cedar: validação tipada, análise (só abstract)
+- https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/ | 19, 20 | Zanzibar (resumo): consistência, latência, disponibilidade
+- https://storage.googleapis.com/gweb-research2023-media/pubtools/5068.pdf | 19 | Zanzibar, texto completo: tuplas, reescrita, inimigo novo, marcador de consistência
+- https://www.usenix.org/system/files/atc19-pang.pdf | 20 | Zanzibar: marcadores de versão, Watch, cache
+
+## Blogs
+
+- https://security.googleblog.com/2019/05/new-research-how-effective-is-basic.html | 05 | Eficácia do telefone de recuperação (só página sem corpo)
+- https://security.googleblog.com/2019/05/new-research-how-effective-is-basic.html?m=1 | 06 | Eficácia de SMS, prompt e chaves contra bots e phishing
+- https://dropbox.tech/security/how-dropbox-securely-stores-your-passwords | 03 | Esquema pré-hash, bcrypt e cifra com pimenta
+- https://www.ncsc.gov.uk/collection/passwords/updating-your-approach | 03 | Sem composição ou expiração, lista de bloqueio
+- https://www.troyhunt.com/passwords-evolved-authentication-guidance-for-the-modern-era/ | 03 | Síntese das diretrizes modernas
+- https://blog.cloudflare.com/password-reuse-rampant-half-user-logins-compromised | 04 | Bots e reutilização de senhas vazadas
+- https://blog.cloudflare.com/2022-07-sms-phishing-attacks/ | 06 | Retransmissão de senha e TOTP em tempo real
+- https://krebsonsecurity.com/2019/03/why-phone-numbers-stink-as-identity-proof/ | 05 | Reciclagem de números, troca de chip
+- https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-mfa-number-match | 06 | Correspondência de número em push
+- https://web.dev/articles/passkey-registration | 07 | Registro, user.id, excludeCredentials, AAGUID, notificação
+- https://web.dev/articles/passkey-form-autofill | 07 | Mediação condicional e alternativa
+- https://developer.okta.com/blog/2023/03/08/step-up-auth | 08 | Step-up iniciado pela aplicação, acr_values, max_age
+- https://slack.engineering/catching-compromised-cookies/ | 09 | Detecção de bifurcação de sessão
+- https://canva.dev/blog/engineering/session-revocations-at-scale | 09 | Revogações distribuídas
+- https://fly.io/blog/macaroons-escalated-quickly/ | 10 | Atenuação, caveats de terceiros, revogação
+- https://auth0.com/docs/secure/tokens/refresh-tokens/refresh-token-rotation | 11 | Família de tokens, invalidação em reuso
+- https://auth0.com/blog/denylist-json-web-token-api-keys/ | 11 | Lista de negação, jti, poda por exp
+- https://waiting-for-dev.github.io/blog/2017/01/24/jwt_revocation_strategies | 11 | Comparação de estratégias de revogação
+- https://pragmaticwebsecurity.com/articles/oauthoidc/localstorage-xss.html | 12 | Armazenamento no navegador não resolve XSS
+- https://websocket.org/guides/authentication/ | 12 | Autenticação de conexão persistente
+- https://workos.com/blog/single-logout | 14 | Por que o logout único falha
+- https://auth0.com/blog/using-auth0-for-b2b-multi-and-single-tenant-saas-solutions/ | 14 | Conexão por cliente, descoberta de domínio
+- https://auth0.com/blog/how-to-migrate-users-to-auth0-a-technical-guide/ | 15 | Migração em lote versus gradual, hashes, dormentes
+- https://workos.com/blog/migrate-custom-auth-to-third-party-provider | 15 | Importação de hashes, dupla escrita, reversão por flag
+- https://developer.okta.com/blog/2019/02/15/user-migration-the-definitive-guide | 15 | Lote versus just-in-time, dormentes
+- https://auth0.com/docs/manage-users/user-accounts/user-account-linking | 02 | Riscos e precauções de vinculação de contas
+- https://blog.acolyer.org/2016/02/16/capability-myths-demolished/ | 16 | Resumo de Capability Myths Demolished
+- https://www.osohq.com/docs/develop/enforce/list-filtering | 16 | Filtragem de listagens por ids ou condição de consulta
+- https://workos.com/blog/how-to-design-multi-tenant-rbac-saas | 17, 21 | Permissões atômicas, papéis por tenant, associação, diretório como fonte
+- https://www.osohq.com/academy/role-based-access-control-rbac | 17 | Definição prática de RBAC e limites
+- https://www.osohq.com/academy/attribute-based-access-control-abac | 18 | Quando ABAC resolve explosão de papéis
+- https://www.osohq.com/academy/relationship-based-access-control-rebac | 19 | ReBAC frente a RBAC e ABAC, padrões, armadilhas
+- https://www.infoq.com/news/2021/05/airbnb-himeji | 19 | Serviço central de tuplas, cache, invalidação
+- https://www.osohq.com/academy | 20, 28 | Índice de capítulos de autorização e microsserviços
+- https://www.osohq.com/academy/microservices-authorization | 20 | Trade-offs de compartilhar dados de autorização
+- https://www.osohq.com/academy/authorization-enforcement | 20 | Níveis de aplicação, 404 para recurso sigiloso
+- https://www.packetlabs.net/md/posts/risk-of-cross-tenant-identity-confusion.md | 21 | Convites, aceite explícito, chaves com escopo de organização
+- https://osohq.com/post/introducing-builtin-roles | 21 | Papéis por organização, equipe e recurso
+- https://noise.getoto.net/2021/02/09/edge-authentication-and-token-agnostic-identity-propagation/ | 23 | Autenticação na borda e identidade interna (espelho do blog da Netflix)
+- https://www.infoq.com/presentations/netflix-user-identity | 23 | Resumo da palestra sobre passport e integridade por HMAC
+- https://blog.github.com/engineering/platform-security/behind-githubs-new-authentication-token-formats/ | 24 | Prefixos por tipo, CRC32 base62, verificação offline
+- https://octopus.com/blog/hashing-api-keys | 24 | Armazenar só o hash, exibição única
+- https://blog.google/technology/safety-security/updating-our-inactive-account-policies | 25 | Política de inatividade, avisos
+- https://www.malwarebytes.com/blog/news/2019/03/zombie-email-rises-from-grave-after-8-years-of-radio-silence | 25 | Conta dormente reutilizada em abuso
+- https://workos.com/blog/scim-deprovisioning-promise-your-app-breaks | 26 | active=false não revoga sessões, tokens, chaves
+- https://workos.com/blog/how-scim-deprovisioning-works | 26 | Divergência de provedores entre desativar e excluir
+- https://www.okta.com/blog/product-innovation/inbound-scim-for-okta-customer-identity-cloud-is-now-generally-available/ | 26 | Corte de sessões na desativação
+- https://cloudsecurityalliance.org/blog/2024/12/16/break-glass-account-management-best-practices | 27 | Contas de emergência: isolamento, teste, rotação
+- https://github.com/Netflix/repokid | 27 | Remoção automática de permissões não usadas
+- http://www.windley.com/archives/2023/01/defining_digital_identity.shtml | 02 | Windley: identidade como identificador, atributos e relacionamentos
+
+## Sites
+
+- https://bok.idpro.org/ | 01 | Corpo de conhecimento neutro de identidade
+- https://bok.idpro.org/article/id/119/ | 27 | Certificação de acesso: frequência por risco, armadilhas
+- https://asvs.owasp.org/ | 01 | Padrão de verificação de segurança de aplicações
+- https://github.com/OWASP/ASVS/blob/v4.0.3/4.0/en/0x12-V3-Session-management.md | 09 | Requisitos V3 do ASVS (sessões)
+- https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html | 02, 03, 04, 05, 08, 15, 25 | Política, enumeração, troca de e-mail, reautenticação, protocolos padrão
+- https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html | 03, 15 | Algoritmos, parâmetros, sal, pimenta, migração
+- https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html | 04, 05, 28 | Recuperação uniforme e assíncrona, token, limitação
+- https://cheatsheetseries.owasp.org/cheatsheets/Credential_Stuffing_Prevention_Cheat_Sheet.html | 04 | Fator adicional, desafio sob suspeita, limites
+- https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html | 06, 28 | Fatores, quando exigir, cadastro, reserva, rebaixamento
+- https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html | 09, 11, 28 | Identificador, expirações, logout, renovação
+- https://cheatsheetseries.owasp.org/cheatsheets/SAML_Security_Cheat_Sheet.html | 14 | Checagens de segurança SAML
+- https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html | 16, 17, 21, 28 | Negação por padrão, verificação por requisição, RBAC/ABAC/ReBAC
+- https://cheatsheetseries.owasp.org/cheatsheets/Microservices_Security_Cheat_Sheet.html | 20, 23, 28 | Borda complementar, falha fechada, autorização por serviço
+- https://cheatsheetseries.owasp.org/cheatsheets/Identity_Propagation_Patterns_Cheat_Sheet.html | 23 | Quatro padrões de propagação
+- https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html | 24 | Chave em cabeçalho, 401/403, só HTTPS
+- https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html | 24 | Rotação com duas credenciais, TTL, revogação
+- https://api-security.owasp.org/editions/2023/en/0xa1-broken-object-level-authorization | 16 | Autorização em nível de objeto
+- https://api-security.owasp.org/editions/2023/en/0xa5-broken-function-level-authorization | 16 | Autorização em nível de função
+- https://api-security.owasp.org/editions/2023/en/0xa2-broken-authentication | 24 | Chave de API identifica cliente, não autentica usuário
+- https://api-security.owasp.org/editions/2023/en/0x11-t10 | 28 | OWASP API Top 10
+- https://owasp.org/www-project-automated-threats-to-web-applications/ | 04 | Ameaças automatizadas (página só aponta para o manual)
+- https://mas.owasp.org/MASVS/ | 12 | Categorias de armazenamento e autenticação móvel (só títulos)
+- https://haveibeenpwned.com/API/v3#PwnedPasswords | 03 | Consulta por prefixo (k-anonimato)
+- https://cisa.gov/sites/default/files/publications/fact-sheet-implementing-phishing-resistant-mfa-508c.pdf | 06 | Ranking de MFA, faseamento da migração
+- https://passkeys.dev/docs/intro/what-are-passkeys/ | 07 | Definição de passkey
+- https://passkeys.dev/docs/reference/terms/ | 07 | Glossário UV, UP, descobrível, atestação
+- https://webauthn.guide/ | 07 | Fluxos e preferências de atestação
+- https://fidoalliance.org/passkeys/ | 07 | Sincronizada versus presa, uso entre dispositivos
+- https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-continuous-access-evaluation | 08 | Eventos críticos, claim challenge, avaliação contínua
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies | 09 | Cookies de sessão, fixação
+- https://oauth.net/2/access-tokens/ | 10 | Formato livre, bearer versus sender-constrained
+- https://oauth.net/2/refresh-tokens/ | 11 | Papel do token de renovação, vínculo por prova de posse
+- https://oauth.net/2/browser-based-apps/ | 12 | Código com PKCE, BFF, tokens fora do armazenamento persistente
+- https://oauth.net/2/native-apps/ | 12 | Navegador do sistema, redirecionamentos por plataforma
+- https://oauth.net/2/grant-types/ | 13 | Fluxos correntes e legados
+- https://oauth.net/2/scope/ | 13 | Escopo
+- https://www.oauth.com/oauth2-servers/authorization/the-authorization-response/ | 13 | Resposta de autorização, código
+- https://www.oauth.com/oauth2-servers/scope/defining-scopes/ | 13 | Desenho de escopos
+- https://www.oauth.com/oauth2-servers/redirect-uris/redirect-uri-validation/ | 13 | Validação de redirecionamento
+- https://openid.net/developers/how-connect-works/ | 14 | Papéis e token de identidade
+- https://www.ibm.com/think/topics/ciam | 15 | CIAM versus força de trabalho
+- https://csrc.nist.gov/projects/role-based-access-control | 17 | Histórico e padronização do RBAC
+- https://csrc.nist.gov/projects/attribute-based-access-control | 18 | Definição de ABAC e comparação com RBAC
+- https://docs.cedarpolicy.com/overview/terminology.html | 18 | Terminologia, escopo, condições, esquema
+- https://docs.cedarpolicy.com/auth/authorization.html | 18 | forbid vence permit, negação por padrão
+- https://www.openpolicyagent.org/docs/policy-language | 18 | Negação padrão, conflitos de regras
+- https://www.openpolicyagent.org/docs/policy-testing | 18 | Teste de políticas e cobertura
+- https://www.openpolicyagent.org/docs/policy-performance | 18 | Indexação e desempenho
+- https://openfga.dev/docs/modeling/getting-started | 19 | Modelagem de tipos, relações, hierarquia, grupos
+- https://openfga.dev/docs/modeling/conditions | 19 | Condições (ABAC sobre ReBAC), acesso temporário
+- https://openfga.dev/docs/interacting/relationship-queries | 19 | Check, read, listagem, lote, limites
+- https://authzed.com/docs/spicedb/concepts/consistency | 19 | Níveis de consistência, token de consistência
+- https://authzed.com/docs/spicedb/concepts/schema | 19 | Relações versus permissões, operadores, recursão
+- https://zanzibar.academy/ | 19 | Visão geral didática de namespaces e tuplas
+- https://www.openpolicyagent.org/docs/latest/ | 20 | Decisor como biblioteca ou serviço local
+- https://www.openpolicyagent.org/docs/management-decision-logs | 20 | Registro de decisões, mascaramento
+- https://www.openpolicyagent.org/docs/management-bundles | 20 | Distribuição por pacotes, assinatura, persistência
+- https://www.openpolicyagent.org/docs/external-data | 20 | Opções de dados externos
+- https://workos.com/docs/user-management/invitations/introduction | 21 | Convite em duas etapas, usuário novo versus existente
+- https://docs.cloud.google.com/iam/docs/resource-hierarchy-access-control | 21 | Herança hierárquica aditiva, menor escopo
+- https://spiffe.io/docs/latest/spiffe-about/spiffe-concepts/ | 22 | Nome de identidade, domínio de confiança, documentos, rotação
+- https://spiffe.io/docs/latest/spire-about/spire-concepts/ | 22 | Atestação de nó e de carga, seletores, registro
+- https://datatracker.ietf.org/wg/wimse/about/ | 22 | Identidade entre cargas, token de aplicação, troca de token
+- https://docs.github.com/en/actions/concepts/security/openid-connect | 22 | Federação de esteira com a nuvem sem chaves estáticas
+- https://docs.stripe.com/keys | 24 | Tipos de chave, prefixos, rotação com sobreposição
+- https://docs.stripe.com/keys-best-practices | 24 | Guarda, rotação, auditoria, exposição
+- https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens | 24 | Token pessoal com escopo fino e expiração
+- https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning | 24 | Programa de parceiros que notifica o emissor
+- https://learn.microsoft.com/en-ca/entra/fundamentals/users-restore | 25 | Exclusão em dois tempos com 30 dias
+- https://developer.okta.com/docs/concepts/scim/ | 26 | Desativação por active=false, reativação, limite de taxa
+- https://auth0.com/intro-to-iam/scim-provisioning-vs-just-in-time | 26 | Quando JIT basta, combinação com SCIM
+- https://scim.cloud/ | 26 | Escopo do padrão e extensões
+- https://learning.postman.com/docs/administration/domain-verification-and-capture/enable-domain-capture | 26 | Verificação de domínio e captura de contas
+- https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_permissions_emergency_process.html | 27 | Processo de acesso de emergência
+- https://docs.aws.amazon.com/wellarchitected/latest/devops-guidance/ag.sad.5-implement-break-glass-procedures.html | 27 | Papéis de emergência com MFA por hardware e alerta
