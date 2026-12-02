@@ -1,0 +1,1087 @@
+{
+ "topicos": [
+  {
+   "ordem": 1,
+   "slug": "fundamentos-de-engenharia-de-dados",
+   "titulo": "Fundamentos de engenharia de dados e analítica",
+   "escopo": "Mapa mental do assunto: o plano analítico separado do plano operacional, o ciclo de vida do dado analítico (geração, ingestão, armazenamento, transformação, serviço), dados limitados versus ilimitados, lote versus fluxo como contínuo de latência, propriedades desejáveis de um pipeline (reprodutível, idempotente, observável, evolutivo) e os papéis de produtor, plataforma e consumidor de dados. Serve de porta de entrada e aponta para os demais tópicos.",
+   "perguntas_chave": [
+    "Por que separar carga analítica da operacional e qual o custo dessa separação?",
+    "Quais são as etapas do ciclo de vida do dado analítico e as correntes transversais (qualidade, segurança, orquestração, metadados)?",
+    "O que distingue dados limitados de ilimitados e por que lote é caso particular de fluxo?",
+    "Quais propriedades um pipeline de produção precisa ter desde o primeiro dia?",
+    "Quando um sistema ainda não precisa de plataforma de dados?"
+   ],
+   "nao_cobre": [
+    "OLTP versus OLAP e armazenamento colunar (banco-de-dados, apenas linkar)",
+    "modelagem dimensional (banco-de-dados)",
+    "detalhe de cada técnica, tratado nos tópicos seguintes"
+   ],
+   "cobre_obrigatorios": [
+    "ETL e pipelines de dados"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Fundamentals of Data Engineering (Joe Reis, Matt Housley)",
+     "Designing Data-Intensive Applications (Martin Kleppmann)",
+     "The Data Warehouse Toolkit (Ralph Kimball, Margy Ross)",
+     "Streaming Systems (Tyler Akidau, Slava Chernyak, Reuven Lax)"
+    ],
+    "artigos": [
+     "MapReduce: Simplified Data Processing on Large Clusters (Dean, Ghemawat, 2004)",
+     "The Dataflow Model (Akidau et al., VLDB 2015)"
+    ],
+    "blogs": [
+     "The Rise of the Data Engineer (Maxime Beauchemin)",
+     "The Log: What every software engineer should know about real-time data's unifying abstraction (Jay Kreps)"
+    ],
+    "sites": [
+     "martinfowler.com (seção de data)"
+    ]
+   },
+   "termos_busca": [
+    "data engineering lifecycle",
+    "bounded vs unbounded data",
+    "analytical vs operational data plane",
+    "data pipeline fundamentals",
+    "ciclo de vida da engenharia de dados",
+    "fundamentos de pipeline de dados"
+   ]
+  },
+  {
+   "ordem": 2,
+   "slug": "ingestao-de-dados",
+   "titulo": "Ingestão de dados de fontes operacionais",
+   "escopo": "Como tirar dados das fontes com segurança: extração completa versus incremental, cursores e marcas d'água de extração, snapshots consistentes, captura de exclusões e atualizações, ingestão por puxar versus empurrar, carga inicial seguida de incremental, impacto na fonte, zona de pouso imutável e preservação do dado bruto, metadados de ingestão (origem, instante, lote).",
+   "perguntas_chave": [
+    "Quando usar extração completa, incremental por cursor ou baseada em log de mudanças?",
+    "Como detectar exclusões e atualizações sem coluna confiável de modificação?",
+    "Como garantir que a carga inicial e a incremental se encaixem sem buraco nem duplicata?",
+    "Como limitar o impacto da extração no sistema de origem?",
+    "Que metadados de ingestão gravar para permitir reprocessamento e auditoria?"
+   ],
+   "nao_cobre": [
+    "mecanismo de CDC (banco-de-dados, apenas linkar; aqui é só uma das fontes)",
+    "transporte e entrega de mensagens (mensageria)",
+    "polling e sincronização incremental com APIs de terceiros (integracao-e-legado)",
+    "integração por arquivo com terceiros (integracao-e-legado)",
+    "importação feita pelo usuário (componentes-comuns-de-produto)"
+   ],
+   "cobre_obrigatorios": [
+    "ETL e pipelines de dados"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Fundamentals of Data Engineering (Joe Reis, Matt Housley)",
+     "Data Pipelines Pocket Reference (James Densmore)",
+     "The Data Warehouse ETL Toolkit (Ralph Kimball, Joe Caserta)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "The Log: What every software engineer should know about real-time data's unifying abstraction (Jay Kreps)"
+    ],
+    "sites": [
+     "Documentação do Debezium",
+     "Documentação do Airbyte"
+    ]
+   },
+   "termos_busca": [
+    "data ingestion patterns",
+    "incremental extraction high watermark",
+    "full load vs incremental load",
+    "initial snapshot plus incremental",
+    "ingestão de dados incremental",
+    "carga completa versus incremental"
+   ]
+  },
+  {
+   "ordem": 3,
+   "slug": "etl-versus-elt-e-transformacao",
+   "titulo": "ETL versus ELT e desenho de transformações",
+   "escopo": "Onde e quando transformar: transformar antes de carregar versus carregar bruto e transformar no destino, critérios de escolha (custo, governança, dado sensível, flexibilidade), transformações como código declarativo versionado, modularização em modelos encadeados, transformações determinísticas e puras, materialização (visão, tabela, incremental), tratamento de tipos, nulos, fuso e chaves substitutas na transformação.",
+   "perguntas_chave": [
+    "Quais critérios decidem entre ETL e ELT?",
+    "Como estruturar transformações em camadas de modelos reutilizáveis e testáveis?",
+    "Quando materializar como visão, tabela completa ou incremental?",
+    "Por que transformações devem ser determinísticas e sem efeito colateral?",
+    "Onde tratar dado sensível: antes ou depois da carga?"
+   ],
+   "nao_cobre": [
+    "modelagem dimensional do destino (banco-de-dados)",
+    "anonimização e mascaramento como técnica (ciclo-de-vida-dos-dados)",
+    "orquestração da execução (tópico próprio)"
+   ],
+   "cobre_obrigatorios": [
+    "ETL e pipelines de dados"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "The Data Warehouse ETL Toolkit (Ralph Kimball, Joe Caserta)",
+     "Fundamentals of Data Engineering (Joe Reis, Matt Housley)",
+     "Data Pipelines Pocket Reference (James Densmore)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Functional Data Engineering: a modern paradigm for batch data processing (Maxime Beauchemin)"
+    ],
+    "sites": [
+     "Documentação do dbt (boas práticas de estruturação de projetos)"
+    ]
+   },
+   "termos_busca": [
+    "ETL vs ELT",
+    "transformation as code",
+    "incremental materialization",
+    "analytics engineering",
+    "ETL versus ELT",
+    "transformação de dados como código"
+   ]
+  },
+  {
+   "ordem": 4,
+   "slug": "camadas-de-refinamento-de-dados",
+   "titulo": "Camadas de refinamento: bruto, tratado e curado",
+   "escopo": "Organização dos dados em zonas de refinamento progressivo: bruto imutável, limpo e conformado, curado para consumo; responsabilidades e garantias de cada camada, área de preparação, convenções de nomes, o que pode ser lido por quem, regras de promoção entre camadas e relação com as estruturas de consumo (marts).",
+   "perguntas_chave": [
+    "Que garantias cada camada oferece e quem pode consumir de cada uma?",
+    "Por que manter o bruto imutável e por quanto tempo?",
+    "Onde aplicar limpeza, conformação e regra de negócio?",
+    "Quantas camadas são suficientes e quando camadas demais viram custo?",
+    "Como evitar que consumidores dependam de camadas internas?"
+   ],
+   "nao_cobre": [
+    "esquema estrela, fatos e dimensões (banco-de-dados, apenas linkar)",
+    "política de retenção e expurgo (ciclo-de-vida-dos-dados)",
+    "formatos de tabela e arquivo (tópico próprio)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "The Data Warehouse Toolkit (Ralph Kimball, Margy Ross)",
+     "Building the Data Warehouse (W. H. Inmon)",
+     "Designing Cloud Data Platforms (Danil Zburivsky, Lynda Partner)",
+     "Building a Scalable Data Warehouse with Data Vault 2.0 (Dan Linstedt, Michael Olschimke)"
+    ],
+    "artigos": [],
+    "blogs": [],
+    "sites": [
+     "Documentação do dbt (staging, intermediate, marts)"
+    ]
+   },
+   "termos_busca": [
+    "data layering raw staging curated",
+    "multi-hop architecture",
+    "staging area data warehouse",
+    "data zones lake",
+    "camadas de dados bruto tratado curado",
+    "área de staging"
+   ]
+  },
+  {
+   "ordem": 5,
+   "slug": "pipelines-em-lote",
+   "titulo": "Pipelines de dados em lote",
+   "escopo": "Desenho de jobs de lote confiáveis: particionamento por intervalo de tempo lógico, execução idempotente e determinística, sobrescrita de partição versus anexação versus mesclagem, publicação atômica (escrever, validar, publicar), carga incremental, tratamento de falha parcial, paralelismo e distorção de chaves, noções de execução distribuída (embaralhamento, junções grandes) no que afeta o desenho.",
+   "perguntas_chave": [
+    "Como tornar um job reexecutável sem duplicar nem perder dados?",
+    "Quando sobrescrever partição, anexar ou mesclar por chave?",
+    "Como publicar o resultado de forma atômica para os consumidores?",
+    "Como separar tempo lógico do intervalo processado do instante de execução?",
+    "Como lidar com distorção de chaves e junções grandes em lote?"
+   ],
+   "nao_cobre": [
+    "conceito geral de idempotência (resiliencia-e-tolerancia-a-falhas)",
+    "jobs em background da aplicação (mensageria)",
+    "integração em lote com sistemas externos (integracao-e-legado)",
+    "exportação e importação do usuário (componentes-comuns-de-produto)",
+    "particionamento físico de tabelas no banco transacional (banco-de-dados)"
+   ],
+   "cobre_obrigatorios": [
+    "ETL e pipelines de dados"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann), capítulo de processamento em lote",
+     "Fundamentals of Data Engineering (Joe Reis, Matt Housley)",
+     "Data Pipelines with Apache Airflow (Bas Harenslak, Julian de Ruiter)"
+    ],
+    "artigos": [
+     "MapReduce: Simplified Data Processing on Large Clusters (Dean, Ghemawat, 2004)",
+     "Resilient Distributed Datasets (Zaharia et al., NSDI 2012)"
+    ],
+    "blogs": [
+     "Functional Data Engineering: a modern paradigm for batch data processing (Maxime Beauchemin)"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "idempotent batch pipeline",
+    "partition overwrite vs merge",
+    "write audit publish pattern",
+    "logical date data interval",
+    "pipeline em lote idempotente",
+    "publicação atômica de partição"
+   ]
+  },
+  {
+   "ordem": 6,
+   "slug": "orquestracao-de-pipelines",
+   "titulo": "Orquestração de pipelines de dados",
+   "escopo": "Coordenação de pipelines como grafos de dependência: tarefas versus ativos de dados, disparo por tempo, por evento e por chegada de dado, sensores e dependências entre pipelines, retentativa e tempo limite por tarefa, concorrência e pools, parametrização por intervalo, prazos de entrega do pipeline, separação entre orquestrar e computar, e ambientes e implantação de pipelines.",
+   "perguntas_chave": [
+    "Orquestrar por tarefa ou por ativo de dados: qual a diferença prática?",
+    "Como expressar dependência entre pipelines de times diferentes?",
+    "Como configurar retentativa, tempo limite e alerta de atraso por tarefa?",
+    "Por que o orquestrador não deve fazer o processamento pesado?",
+    "Como promover e testar pipelines entre ambientes?"
+   ],
+   "nao_cobre": [
+    "agendamento genérico de tarefas e execução adiada (mensageria)",
+    "workflows duráveis de longa duração (mensageria)",
+    "backfill e reprocessamento (tópico próprio)",
+    "esteira de entrega contínua em geral (entrega-continua)"
+   ],
+   "cobre_obrigatorios": [
+    "ETL e pipelines de dados"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Data Pipelines with Apache Airflow (Bas Harenslak, Julian de Ruiter)",
+     "Fundamentals of Data Engineering (Joe Reis, Matt Housley)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Functional Data Engineering: a modern paradigm for batch data processing (Maxime Beauchemin)"
+    ],
+    "sites": [
+     "Documentação do Apache Airflow (conceitos e boas práticas)",
+     "Documentação do Dagster (software-defined assets)"
+    ]
+   },
+   "termos_busca": [
+    "data pipeline orchestration DAG",
+    "asset-based orchestration",
+    "data-aware scheduling",
+    "pipeline SLA miss",
+    "orquestração de pipelines de dados",
+    "grafo de dependências de tarefas"
+   ]
+  },
+  {
+   "ordem": 7,
+   "slug": "backfill-e-reprocessamento",
+   "titulo": "Backfill, reprocessamento e dados atrasados em lote",
+   "escopo": "Como recalcular o passado com segurança: backfill de histórico após mudança de lógica ou correção de bug, reprocessamento por partição, dados que chegam atrasados e correções da fonte, janelas de reabertura, propagação do recálculo aos dependentes, versionamento de lógica e de resultados, custo e isolamento do backfill em relação à carga normal, comunicação aos consumidores.",
+   "perguntas_chave": [
+    "Como reprocessar um intervalo sem afetar consumidores durante a troca?",
+    "Como tratar registros que chegam depois do fechamento da partição?",
+    "Como propagar um recálculo para todas as tabelas dependentes?",
+    "Como limitar custo e concorrência de um backfill grande?",
+    "Quando manter o resultado antigo e o novo lado a lado?"
+   ],
+   "nao_cobre": [
+    "backfill de coluna em migration de schema transacional (banco-de-dados)",
+    "reprocessamento de mensagens de fila morta (mensageria)",
+    "atraso em streams com watermark (tópico de janelas e watermarks)"
+   ],
+   "cobre_obrigatorios": [
+    "ETL e pipelines de dados"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Fundamentals of Data Engineering (Joe Reis, Matt Housley)",
+     "Data Pipelines with Apache Airflow (Bas Harenslak, Julian de Ruiter)",
+     "The Data Warehouse ETL Toolkit (Ralph Kimball, Joe Caserta)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Functional Data Engineering: a modern paradigm for batch data processing (Maxime Beauchemin)"
+    ],
+    "sites": [
+     "Documentação do Apache Airflow (backfill e catchup)"
+    ]
+   },
+   "termos_busca": [
+    "data backfill strategy",
+    "reprocessing historical data pipeline",
+    "late arriving data batch",
+    "late arriving facts dimensions",
+    "backfill de dados",
+    "reprocessamento de partições"
+   ]
+  },
+  {
+   "ordem": 8,
+   "slug": "data-warehouse-lake-e-lakehouse",
+   "titulo": "Arquiteturas de armazenamento analítico: warehouse, lake e lakehouse",
+   "escopo": "Comparação das arquiteturas de repositório analítico: armazém integrado com schema na escrita, lago de arquivos com schema na leitura, e o modelo que combina armazenamento aberto com garantias de tabela; separação entre armazenamento e computação, isolamento de cargas, centralizado versus distribuído por domínio, critérios de escolha e caminho de evolução para sistemas pequenos.",
+   "perguntas_chave": [
+    "Quais problemas cada arquitetura resolve e quais cria?",
+    "O que significa separar armazenamento de computação e o que isso muda no desenho?",
+    "Quando um banco analítico único basta e quando partir para armazenamento aberto?",
+    "Como evitar que o lago vire pântano?",
+    "Arquitetura centralizada ou distribuída por domínio: quais os critérios?"
+   ],
+   "nao_cobre": [
+    "armazenamento colunar e OLAP por dentro (banco-de-dados, apenas linkar)",
+    "modelagem dimensional (banco-de-dados)",
+    "custo de armazenamento como disciplina (custo-e-eficiencia)",
+    "formatos de tabela e arquivo em detalhe (tópico seguinte)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Building the Data Warehouse (W. H. Inmon)",
+     "The Data Warehouse Toolkit (Ralph Kimball, Margy Ross)",
+     "Designing Cloud Data Platforms (Danil Zburivsky, Lynda Partner)",
+     "Data Mesh (Zhamak Dehghani)"
+    ],
+    "artigos": [
+     "Lakehouse: A New Generation of Open Platforms that Unify Data Warehousing and Advanced Analytics (Armbrust et al., CIDR 2021)",
+     "The Snowflake Elastic Data Warehouse (Dageville et al., SIGMOD 2016)",
+     "Dremel: Interactive Analysis of Web-Scale Datasets (Melnik et al., VLDB 2010)"
+    ],
+    "blogs": [
+     "How to Move Beyond a Monolithic Data Lake to a Distributed Data Mesh (Zhamak Dehghani, martinfowler.com)",
+     "DataLake (Martin Fowler, bliki)"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "data warehouse vs data lake vs lakehouse",
+    "separation of storage and compute",
+    "schema on read vs schema on write",
+    "data swamp",
+    "data warehouse versus data lake",
+    "arquitetura lakehouse"
+   ]
+  },
+  {
+   "ordem": 9,
+   "slug": "formatos-de-arquivo-e-de-tabela",
+   "titulo": "Formatos de arquivo e de tabela sobre armazenamento de objetos",
+   "escopo": "Camada física do repositório analítico aberto: formatos de arquivo por linha e por coluna do ponto de vista de quem projeta pipelines, layout de partições, tamanho de arquivo e problema de arquivos pequenos, compactação, ordenação e agrupamento; formatos de tabela com log de metadados: escrita atômica, isolamento por snapshot, viagem no tempo, evolução de schema e de particionamento, exclusão e atualização por cópia ou por mesclagem na leitura, manutenção e expiração de snapshots.",
+   "perguntas_chave": [
+    "Como escolher chave de partição e tamanho-alvo de arquivo?",
+    "Como um formato de tabela dá atomicidade sobre armazenamento de objetos?",
+    "Copiar na escrita ou mesclar na leitura: qual o trade-off?",
+    "Como evoluir schema e particionamento sem reescrever o histórico?",
+    "Que rotinas de manutenção (compactação, expiração) são obrigatórias em produção?"
+   ],
+   "nao_cobre": [
+    "teoria de armazenamento colunar e motores (banco-de-dados)",
+    "formatos de serialização de mensagens e schema de evento (apis-e-contratos)",
+    "eliminação definitiva para direitos do titular (ciclo-de-vida-dos-dados, apenas linkar)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Designing Data-Intensive Applications (Martin Kleppmann), capítulos de armazenamento e codificação",
+     "Fundamentals of Data Engineering (Joe Reis, Matt Housley)"
+    ],
+    "artigos": [
+     "Delta Lake: High-Performance ACID Table Storage over Cloud Object Stores (Armbrust et al., VLDB 2020)",
+     "Dremel: Interactive Analysis of Web-Scale Datasets (Melnik et al., VLDB 2010)",
+     "Lakehouse: A New Generation of Open Platforms that Unify Data Warehousing and Advanced Analytics (Armbrust et al., CIDR 2021)"
+    ],
+    "blogs": [],
+    "sites": [
+     "Especificação do Apache Iceberg",
+     "Documentação do Apache Parquet",
+     "Protocolo do Delta Lake",
+     "Documentação do Apache Hudi"
+    ]
+   },
+   "termos_busca": [
+    "open table format ACID object storage",
+    "small files problem compaction",
+    "copy-on-write vs merge-on-read",
+    "partition evolution schema evolution table format",
+    "formato de tabela aberto",
+    "problema de arquivos pequenos"
+   ]
+  },
+  {
+   "ordem": 10,
+   "slug": "fundamentos-de-processamento-de-streams",
+   "titulo": "Fundamentos de processamento de streams",
+   "escopo": "Modelo conceitual do processamento contínuo: fluxo como dado ilimitado, tempo do evento versus tempo de processamento e a defasagem entre eles, dualidade entre fluxo e tabela, operadores sem estado e com estado, topologia de fluxo de dados, particionamento por chave, micro-lote versus registro a registro, correção versus latência versus custo.",
+   "perguntas_chave": [
+    "Por que tempo do evento e tempo de processamento divergem e o que isso quebra?",
+    "O que é a dualidade fluxo-tabela e como ela orienta o desenho?",
+    "Qual a diferença entre operador sem estado e com estado?",
+    "Micro-lote ou registro a registro: quando importa?",
+    "Quando processamento de streams não vale a complexidade?"
+   ],
+   "nao_cobre": [
+    "brokers, filas versus logs, grupos de consumidores e entrega (mensageria)",
+    "event-driven e event sourcing como estilo (arquitetura-e-estilos)",
+    "ordenação e consistência entre serviços (sistemas-distribuidos-e-consistencia)",
+    "schema do evento (apis-e-contratos)"
+   ],
+   "cobre_obrigatorios": [
+    "processamento de streams"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Streaming Systems (Tyler Akidau, Slava Chernyak, Reuven Lax)",
+     "Designing Data-Intensive Applications (Martin Kleppmann), capítulo de processamento de streams",
+     "Making Sense of Stream Processing (Martin Kleppmann)",
+     "Stream Processing with Apache Flink (Fabian Hueske, Vasiliki Kalavri)"
+    ],
+    "artigos": [
+     "The Dataflow Model (Akidau et al., VLDB 2015)",
+     "MillWheel: Fault-Tolerant Stream Processing at Internet Scale (Akidau et al., VLDB 2013)",
+     "Discretized Streams: Fault-Tolerant Streaming Computation at Scale (Zaharia et al., SOSP 2013)"
+    ],
+    "blogs": [
+     "Streaming 101: The world beyond batch (Tyler Akidau, O'Reilly)",
+     "The Log: What every software engineer should know about real-time data's unifying abstraction (Jay Kreps)"
+    ],
+    "sites": [
+     "Documentação do Apache Flink (conceitos)",
+     "Documentação do Apache Beam (guia de programação)"
+    ]
+   },
+   "termos_busca": [
+    "stream processing fundamentals",
+    "event time vs processing time",
+    "stream table duality",
+    "stateful stream processing",
+    "processamento de streams fundamentos",
+    "tempo do evento versus tempo de processamento"
+   ]
+  },
+  {
+   "ordem": 11,
+   "slug": "janelas-watermarks-e-dados-atrasados",
+   "titulo": "Janelas, watermarks, gatilhos e dados atrasados",
+   "escopo": "Como agrupar e fechar resultados sobre dado ilimitado: janelas fixas, deslizantes, de sessão e globais, watermark como estimativa de completude (perfeita e heurística, por partição, fontes ociosas), gatilhos de emissão antecipada e tardia, atraso permitido, modos de acumulação, descarte e retração de resultados, e o que o consumidor a jusante precisa suportar.",
+   "perguntas_chave": [
+    "Qual tipo de janela serve a cada pergunta de negócio?",
+    "Como um watermark é gerado e o que acontece quando ele está errado?",
+    "Como tratar eventos que chegam depois do fechamento da janela?",
+    "Emitir cedo e corrigir depois ou esperar a completude?",
+    "Como fontes ociosas ou partições lentas travam o progresso e como evitar?"
+   ],
+   "nao_cobre": [
+    "dados atrasados em lote e reabertura de partições (backfill-e-reprocessamento)",
+    "relógios, sincronização e fusos (tempo-dinheiro-e-identificadores)",
+    "ordenação no transporte (mensageria)"
+   ],
+   "cobre_obrigatorios": [
+    "processamento de streams"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Streaming Systems (Tyler Akidau, Slava Chernyak, Reuven Lax)",
+     "Stream Processing with Apache Flink (Fabian Hueske, Vasiliki Kalavri)"
+    ],
+    "artigos": [
+     "The Dataflow Model (Akidau et al., VLDB 2015)",
+     "MillWheel: Fault-Tolerant Stream Processing at Internet Scale (Akidau et al., VLDB 2013)"
+    ],
+    "blogs": [
+     "Streaming 102: The world beyond batch (Tyler Akidau, O'Reilly)"
+    ],
+    "sites": [
+     "Documentação do Apache Flink (tempo, watermarks e janelas)",
+     "Documentação do Apache Beam (windowing e triggers)"
+    ]
+   },
+   "termos_busca": [
+    "windowing tumbling sliding session",
+    "watermark stream processing",
+    "allowed lateness triggers",
+    "late data handling streaming",
+    "janelas e watermark em streams",
+    "dados atrasados em streaming"
+   ]
+  },
+  {
+   "ordem": 12,
+   "slug": "estado-checkpoints-e-exatamente-uma-vez",
+   "titulo": "Estado, checkpoints e processamento exatamente uma vez",
+   "escopo": "Tolerância a falhas em operadores com estado: estado por chave e de operador, armazenamento local e remoto do estado, snapshots distribuídos consistentes, recuperação e repetição a partir da fonte, garantia de efeito exatamente uma vez de ponta a ponta com destinos idempotentes ou transacionais, expiração e crescimento do estado, dimensionamento e redistribuição do estado.",
+   "perguntas_chave": [
+    "Como um snapshot distribuído captura estado consistente sem parar o fluxo?",
+    "O que significa exatamente uma vez de ponta a ponta e o que exige da fonte e do destino?",
+    "Destino idempotente ou confirmação em duas fases: quando cada um?",
+    "Como impedir que o estado cresça sem limite?",
+    "O que acontece com o estado ao mudar o paralelismo?"
+   ],
+   "nao_cobre": [
+    "semânticas de entrega do broker e confirmação (mensageria)",
+    "deduplicação no consumidor de mensagens (mensageria)",
+    "conceito geral de idempotência (resiliencia-e-tolerancia-a-falhas)",
+    "commit em duas fases e consenso como teoria (sistemas-distribuidos-e-consistencia)"
+   ],
+   "cobre_obrigatorios": [
+    "processamento de streams"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Streaming Systems (Tyler Akidau, Slava Chernyak, Reuven Lax)",
+     "Stream Processing with Apache Flink (Fabian Hueske, Vasiliki Kalavri)",
+     "Designing Data-Intensive Applications (Martin Kleppmann)",
+     "Kafka: The Definitive Guide (Neha Narkhede, Gwen Shapira, Todd Palino)"
+    ],
+    "artigos": [
+     "Lightweight Asynchronous Snapshots for Distributed Dataflows (Carbone et al., 2015)",
+     "State Management in Apache Flink: Consistent Stateful Distributed Stream Processing (Carbone et al., VLDB 2017)",
+     "Distributed Snapshots: Determining Global States of Distributed Systems (Chandy, Lamport, 1985)",
+     "MillWheel: Fault-Tolerant Stream Processing at Internet Scale (Akidau et al., VLDB 2013)"
+    ],
+    "blogs": [],
+    "sites": [
+     "Documentação do Apache Flink (estado e tolerância a falhas)",
+     "Documentação do Kafka Streams (garantias de processamento)"
+    ]
+   },
+   "termos_busca": [
+    "stream processing state checkpoint",
+    "exactly-once end-to-end",
+    "distributed snapshot barrier",
+    "state TTL state backend",
+    "estado e checkpoint em streams",
+    "exatamente uma vez ponta a ponta"
+   ]
+  },
+  {
+   "ordem": 13,
+   "slug": "juncoes-e-enriquecimento-em-streams",
+   "titulo": "Junções e enriquecimento em streams",
+   "escopo": "Como combinar fluxos e dados de referência: junção fluxo-fluxo por janela e por intervalo, junção fluxo-tabela, junção tabela-tabela, junção temporal com a versão vigente no instante do evento, enriquecimento por consulta externa versus estado local replicado, co-particionamento, retenção de estado para junção, tratamento de chave ausente ou atrasada e distorção de chaves.",
+   "perguntas_chave": [
+    "Que tipo de junção corresponde a cada necessidade e que estado ela exige?",
+    "Como juntar com a versão correta de um dado de referência que muda no tempo?",
+    "Consultar serviço externo por evento ou manter cópia local do dado de referência?",
+    "O que fazer quando um lado da junção chega atrasado ou nunca chega?",
+    "Por que os fluxos precisam estar co-particionados?"
+   ],
+   "nao_cobre": [
+    "algoritmos de junção e plano de consulta em bancos (banco-de-dados)",
+    "dimensões que mudam lentamente como modelagem (banco-de-dados)",
+    "cache de dados de referência em geral (escalabilidade-e-performance)"
+   ],
+   "cobre_obrigatorios": [
+    "processamento de streams"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Streaming Systems (Tyler Akidau, Slava Chernyak, Reuven Lax)",
+     "Designing Data-Intensive Applications (Martin Kleppmann), capítulo de processamento de streams",
+     "Stream Processing with Apache Flink (Fabian Hueske, Vasiliki Kalavri)",
+     "Kafka: The Definitive Guide (Neha Narkhede, Gwen Shapira, Todd Palino)"
+    ],
+    "artigos": [
+     "The Dataflow Model (Akidau et al., VLDB 2015)"
+    ],
+    "blogs": [],
+    "sites": [
+     "Documentação do Apache Flink (joins e temporal joins)",
+     "Documentação do Kafka Streams (semântica de joins)"
+    ]
+   },
+   "termos_busca": [
+    "stream-stream join window",
+    "stream-table join enrichment",
+    "temporal join versioned table",
+    "co-partitioning stream join",
+    "junção de streams",
+    "enriquecimento de eventos em streaming"
+   ]
+  },
+  {
+   "ordem": 14,
+   "slug": "unificacao-de-lote-e-stream",
+   "titulo": "Unificação de lote e stream e materialização incremental",
+   "escopo": "Arquiteturas que combinam ou unificam os dois modos: camada de lote mais camada de velocidade, log reprocessável como fonte única, um mesmo código para lote e fluxo, manutenção incremental de visões materializadas, tabelas atualizadas continuamente, escolha de latência por caso de uso, e o custo de manter duas implementações da mesma lógica.",
+   "perguntas_chave": [
+    "Quais os problemas de manter lógica duplicada em lote e em stream?",
+    "Quando reprocessar a partir do log substitui a camada de lote?",
+    "Como funciona a manutenção incremental de uma visão materializada?",
+    "Qual latência o caso de uso realmente exige e quanto ela custa?",
+    "Como reconciliar resultado rápido aproximado com resultado correto tardio?"
+   ],
+   "nao_cobre": [
+    "visões materializadas dentro do banco transacional (banco-de-dados)",
+    "CQRS e projeções como estilo de arquitetura (arquitetura-e-estilos)",
+    "retenção e compactação do log no broker (mensageria)"
+   ],
+   "cobre_obrigatorios": [
+    "processamento de streams",
+    "ETL e pipelines de dados"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Big Data: Principles and Best Practices of Scalable Real-Time Data Systems (Nathan Marz, James Warren)",
+     "Streaming Systems (Tyler Akidau, Slava Chernyak, Reuven Lax)",
+     "Designing Data-Intensive Applications (Martin Kleppmann)"
+    ],
+    "artigos": [
+     "The Dataflow Model (Akidau et al., VLDB 2015)",
+     "Differential Dataflow (McSherry et al., CIDR 2013)",
+     "DBSP: Automatic Incremental View Maintenance for Rich Query Languages (Budiu et al., VLDB 2023)",
+     "Naiad: A Timely Dataflow System (Murray et al., SOSP 2013)"
+    ],
+    "blogs": [
+     "Questioning the Lambda Architecture (Jay Kreps, O'Reilly)",
+     "Turning the database inside-out (Martin Kleppmann)"
+    ],
+    "sites": [
+     "Documentação do Apache Beam"
+    ]
+   },
+   "termos_busca": [
+    "lambda architecture vs kappa architecture",
+    "unified batch and stream processing",
+    "incremental view maintenance",
+    "streaming materialized view",
+    "arquitetura lambda e kappa",
+    "materialização incremental"
+   ]
+  },
+  {
+   "ordem": 15,
+   "slug": "operacao-de-jobs-de-streaming",
+   "titulo": "Operação e evolução de jobs de streaming",
+   "escopo": "Manter processamento contínuo em produção: atualização de versão com preservação de estado, pontos de salvamento, compatibilidade e migração de schema do estado, reprocessamento por repetição do log, implantação lado a lado, contrapressão dentro do job, atraso de consumo e de watermark como sinais, dimensionamento, registros inválidos e desvio para quarentena, recuperação após perda de estado.",
+   "perguntas_chave": [
+    "Como implantar nova versão de um job com estado sem perder nem duplicar resultados?",
+    "Como mudar a lógica e recalcular o histórico em um job contínuo?",
+    "Que sinais indicam que o job não acompanha a entrada?",
+    "Como evoluir o schema do estado guardado?",
+    "O que fazer com registros que o job não consegue processar?"
+   ],
+   "nao_cobre": [
+    "operação e dimensionamento do broker e das filas (mensageria)",
+    "contrapressão no transporte (mensageria)",
+    "observabilidade genérica, alertas e resposta a incidentes (observabilidade-e-operacao)",
+    "estratégias de implantação em geral (entrega-continua)"
+   ],
+   "cobre_obrigatorios": [
+    "processamento de streams"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Stream Processing with Apache Flink (Fabian Hueske, Vasiliki Kalavri)",
+     "Streaming Systems (Tyler Akidau, Slava Chernyak, Reuven Lax)",
+     "Kafka: The Definitive Guide (Neha Narkhede, Gwen Shapira, Todd Palino)"
+    ],
+    "artigos": [
+     "State Management in Apache Flink: Consistent Stateful Distributed Stream Processing (Carbone et al., VLDB 2017)"
+    ],
+    "blogs": [
+     "Questioning the Lambda Architecture (Jay Kreps, O'Reilly)"
+    ],
+    "sites": [
+     "Documentação do Apache Flink (operações, savepoints, monitoramento de backpressure)"
+    ]
+   },
+   "termos_busca": [
+    "streaming job upgrade savepoint",
+    "state schema evolution",
+    "stream reprocessing replay",
+    "consumer lag watermark lag monitoring",
+    "operação de jobs de streaming",
+    "reprocessamento de stream"
+   ]
+  },
+  {
+   "ordem": 16,
+   "slug": "qualidade-de-dados",
+   "titulo": "Qualidade de dados: dimensões, verificações e quarentena",
+   "escopo": "Como definir e impor qualidade: dimensões (completude, unicidade, validade, exatidão, consistência, atualidade), regras declarativas e expectativas, onde verificar (ingestão, transformação, publicação), verificações bloqueantes versus de aviso, quarentena de registros e de lotes, disjuntor de pipeline, perfilamento, reconciliação de contagens e somas entre origem e destino, tratamento de duplicatas e de referências órfãs.",
+   "perguntas_chave": [
+    "Quais dimensões de qualidade importam e como medi-las?",
+    "Em que ponto do pipeline cada verificação deve ficar?",
+    "Quando bloquear a publicação e quando apenas avisar?",
+    "Como isolar registros ruins sem parar o pipeline inteiro?",
+    "Como reconciliar origem e destino para provar que nada se perdeu?"
+   ],
+   "nao_cobre": [
+    "validação de entrada na aplicação (erros-e-validacao)",
+    "integridade referencial e restrições no banco transacional (banco-de-dados)",
+    "reconciliação com sistemas externos e financeira (integracao-e-legado, componentes-comuns-de-produto)",
+    "monitoramento contínuo e incidentes de dados (tópico seguinte)"
+   ],
+   "cobre_obrigatorios": [
+    "qualidade, contratos e linhagem de dados"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Data Quality Fundamentals (Barr Moses, Lior Gavish, Molly Vorwerck)",
+     "DAMA-DMBOK: Data Management Body of Knowledge (DAMA International)",
+     "The Data Warehouse ETL Toolkit (Ralph Kimball, Joe Caserta)",
+     "Fundamentals of Data Engineering (Joe Reis, Matt Housley)"
+    ],
+    "artigos": [
+     "Beyond Accuracy: What Data Quality Means to Data Consumers (Wang, Strong, 1996)",
+     "Automating Large-Scale Data Quality Verification (Schelter et al., VLDB 2018)",
+     "Data Validation for Machine Learning (Breck et al., MLSys 2019)"
+    ],
+    "blogs": [],
+    "sites": [
+     "Documentação do Great Expectations",
+     "Documentação do dbt (testes de dados)",
+     "Documentação do Deequ"
+    ]
+   },
+   "termos_busca": [
+    "data quality dimensions",
+    "data quality checks expectations",
+    "data quarantine circuit breaker pipeline",
+    "source to target reconciliation",
+    "qualidade de dados dimensões",
+    "quarentena de dados"
+   ]
+  },
+  {
+   "ordem": 17,
+   "slug": "observabilidade-de-dados",
+   "titulo": "Observabilidade de dados e gestão de incidentes de dados",
+   "escopo": "Monitoramento contínuo da saúde dos conjuntos de dados: atualidade, volume, distribuição, schema e linhagem como sinais, objetivos de nível de serviço de dados, detecção de anomalias versus limites fixos, alerta acionável e fadiga de alerta, análise de impacto a jusante, comunicação de indisponibilidade de dados aos consumidores, pós-incidente e métricas de tempo de detecção e de resolução.",
+   "perguntas_chave": [
+    "Que sinais mínimos todo conjunto de dados publicado deve ter monitorados?",
+    "Como definir objetivo de atualidade e completude por conjunto de dados?",
+    "Limite fixo ou detecção de anomalia: quando cada um?",
+    "Como saber quem é afetado quando uma tabela quebra?",
+    "Como avisar consumidores de que um dado está incorreto ou atrasado?"
+   ],
+   "nao_cobre": [
+    "métricas, logs, traces, SLO e resposta a incidentes em geral (observabilidade-e-operacao)",
+    "saúde do banco (banco-de-dados)",
+    "drift de modelos de aprendizado (ia-como-componente)",
+    "regras de qualidade em si (tópico anterior)"
+   ],
+   "cobre_obrigatorios": [
+    "qualidade, contratos e linhagem de dados"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Data Quality Fundamentals (Barr Moses, Lior Gavish, Molly Vorwerck)",
+     "Fundamentals of Data Engineering (Joe Reis, Matt Housley)"
+    ],
+    "artigos": [
+     "Automating Large-Scale Data Quality Verification (Schelter et al., VLDB 2018)"
+    ],
+    "blogs": [
+     "The Downfall of the Data Engineer (Maxime Beauchemin)"
+    ],
+    "sites": [
+     "Documentação do OpenLineage"
+    ]
+   },
+   "termos_busca": [
+    "data observability freshness volume schema",
+    "data SLO data SLA",
+    "data downtime incident management",
+    "data anomaly detection pipeline",
+    "observabilidade de dados",
+    "incidente de dados atualidade"
+   ]
+  },
+  {
+   "ordem": 18,
+   "slug": "testes-de-pipelines-de-dados",
+   "titulo": "Testes de pipelines e de transformações de dados",
+   "escopo": "Como testar código de dados antes de produção: teste unitário de transformação com entradas pequenas e fixas, teste de regressão por comparação de resultados entre versões, ambientes isolados por ramificação de dados, amostragem representativa, teste de pipelines de streams com tempo controlado, validação de schema na integração contínua, diferença entre testar o código e verificar o dado em produção.",
+   "perguntas_chave": [
+    "Qual a diferença entre testar a lógica e verificar o dado em execução?",
+    "Como montar entradas de teste pequenas que cubram casos de borda?",
+    "Como comparar o resultado da versão nova com a atual antes de publicar?",
+    "Como testar lógica dependente de tempo do evento e atraso?",
+    "Como dar a cada mudança um ambiente de dados isolado e barato?"
+   ],
+   "nao_cobre": [
+    "estratégia, níveis e técnicas gerais de teste (testes-e-qualidade)",
+    "técnica de testes de contrato (testes-e-qualidade)",
+    "testes de sistemas assíncronos de mensageria (mensageria)",
+    "uso de dados de produção fora de produção e mascaramento (ciclo-de-vida-dos-dados)"
+   ],
+   "cobre_obrigatorios": [
+    "ETL e pipelines de dados"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Data Pipelines with Apache Airflow (Bas Harenslak, Julian de Ruiter)",
+     "Fundamentals of Data Engineering (Joe Reis, Matt Housley)",
+     "Stream Processing with Apache Flink (Fabian Hueske, Vasiliki Kalavri)"
+    ],
+    "artigos": [],
+    "blogs": [],
+    "sites": [
+     "Documentação do dbt (testes unitários e de dados)",
+     "Documentação do Apache Beam (testes de pipelines)",
+     "Documentação do Apache Flink (testes)"
+    ]
+   },
+   "termos_busca": [
+    "data pipeline testing",
+    "unit testing data transformations",
+    "data diff regression testing",
+    "write audit publish branch",
+    "testes de pipelines de dados",
+    "teste de transformação SQL"
+   ]
+  },
+  {
+   "ordem": 19,
+   "slug": "contratos-de-dados",
+   "titulo": "Contratos de dados entre produtores e consumidores",
+   "escopo": "Acordo explícito sobre um conjunto de dados: conteúdo do contrato (schema, semântica dos campos, chaves, granularidade, garantias de qualidade, atualidade, dono, classificação), imposição no produtor e na esteira de mudança, detecção de mudança incompatível antes da implantação, evolução e versionamento de conjuntos de dados, depreciação com aviso, contrato dirigido pelo consumidor, e o efeito de mudanças no banco operacional sobre consumidores analíticos.",
+   "perguntas_chave": [
+    "O que um contrato de dados precisa conter além do schema?",
+    "Onde e como impor o contrato para que quebras sejam barradas na origem?",
+    "Como evoluir um conjunto de dados sem quebrar consumidores desconhecidos?",
+    "Quem é dono do contrato e quem responde pela quebra?",
+    "Como evitar que mudanças no schema operacional vazem para a analítica?"
+   ],
+   "nao_cobre": [
+    "schema de eventos como contrato e regras de compatibilidade de schema (apis-e-contratos, apenas linkar)",
+    "técnica e ferramentas de testes de contrato (testes-e-qualidade)",
+    "versionamento e depreciação de APIs (apis-e-contratos)",
+    "migrations de schema (banco-de-dados)"
+   ],
+   "cobre_obrigatorios": [
+    "qualidade, contratos e linhagem de dados"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Driving Data Quality with Data Contracts (Andrew Jones)",
+     "Data Contracts (Chad Sanderson, Mark Freeman, B. E. Schmidt)",
+     "Data Mesh (Zhamak Dehghani)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Data Products (newsletter de Chad Sanderson)",
+     "Data Mesh Principles and Logical Architecture (Zhamak Dehghani, martinfowler.com)"
+    ],
+    "sites": [
+     "Open Data Contract Standard (Bitol)",
+     "datacontract.com (Data Contract Specification)"
+    ]
+   },
+   "termos_busca": [
+    "data contracts",
+    "data contract enforcement CI",
+    "dataset schema evolution breaking change",
+    "producer consumer data SLA",
+    "contratos de dados",
+    "evolução de schema de conjuntos de dados"
+   ]
+  },
+  {
+   "ordem": 20,
+   "slug": "linhagem-de-dados",
+   "titulo": "Linhagem de dados",
+   "escopo": "Rastreamento de origem e destino dos dados: linhagem em nível de tabela, de coluna e de execução, captura por análise estática do código versus por emissão em tempo de execução, modelo de metadados de linhagem (execução, tarefa, conjunto de dados), usos em análise de impacto, causa raiz, conformidade e depreciação, linhagem atravessando sistemas operacionais, pipelines e painéis, limites e lacunas de cobertura.",
+   "perguntas_chave": [
+    "Que granularidade de linhagem é necessária para cada uso?",
+    "Capturar por análise do código ou por instrumentação da execução?",
+    "Como usar linhagem para análise de impacto antes de uma mudança?",
+    "Como manter a linhagem confiável quando há passos manuais ou sistemas sem instrumentação?",
+    "Como a linhagem apoia a localização de dados pessoais?"
+   ],
+   "nao_cobre": [
+    "rastreamento distribuído de requisições (observabilidade-e-operacao)",
+    "trilha de auditoria de segurança e de dados (seguranca-por-design, ciclo-de-vida-dos-dados)",
+    "inventário e classificação de dados pessoais (ciclo-de-vida-dos-dados)"
+   ],
+   "cobre_obrigatorios": [
+    "qualidade, contratos e linhagem de dados"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "DAMA-DMBOK: Data Management Body of Knowledge (DAMA International)",
+     "Data Quality Fundamentals (Barr Moses, Lior Gavish, Molly Vorwerck)",
+     "Fundamentals of Data Engineering (Joe Reis, Matt Housley)"
+    ],
+    "artigos": [
+     "Why and Where: A Characterization of Data Provenance (Buneman, Khanna, Tan, ICDT 2001)",
+     "Goods: Organizing Google's Datasets (Halevy et al., SIGMOD 2016)"
+    ],
+    "blogs": [],
+    "sites": [
+     "Especificação do OpenLineage",
+     "W3C PROV (modelo de proveniência)"
+    ]
+   },
+   "termos_busca": [
+    "data lineage column-level",
+    "data provenance",
+    "lineage impact analysis",
+    "runtime lineage vs static SQL parsing",
+    "linhagem de dados",
+    "proveniência de dados"
+   ]
+  },
+  {
+   "ordem": 21,
+   "slug": "catalogo-metadados-e-propriedade-de-dados",
+   "titulo": "Catálogo, metadados e propriedade de dados",
+   "escopo": "Tornar dados localizáveis e confiáveis: tipos de metadados (técnico, de negócio, operacional, social), catálogo e descoberta, glossário de negócio, documentação junto ao código, dono e responsável por conjunto de dados, certificação e níveis de confiança, dados como produto e propriedade por domínio, governança federada versus central, ciclo de vida e depreciação de conjuntos de dados.",
+   "perguntas_chave": [
+    "Que metadados mínimos todo conjunto de dados publicado deve ter?",
+    "Como manter o catálogo atualizado sem depender de preenchimento manual?",
+    "Como atribuir e cobrar propriedade de dados?",
+    "O que significa tratar dado como produto na prática?",
+    "Quando governança central e quando federada por domínio?"
+   ],
+   "nao_cobre": [
+    "inventário e classificação de dados pessoais, retenção e direitos do titular (ciclo-de-vida-dos-dados)",
+    "controle de acesso e autorização (identidade-e-acesso)",
+    "topologias de times e lei de Conway (sociotecnico)",
+    "catálogo de serviços e governança de APIs (apis-e-contratos)"
+   ],
+   "cobre_obrigatorios": [
+    "qualidade, contratos e linhagem de dados"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Data Mesh (Zhamak Dehghani)",
+     "DAMA-DMBOK: Data Management Body of Knowledge (DAMA International)",
+     "Data Management at Scale (Piethein Strengholt)",
+     "Fundamentals of Data Engineering (Joe Reis, Matt Housley)"
+    ],
+    "artigos": [
+     "Goods: Organizing Google's Datasets (Halevy et al., SIGMOD 2016)"
+    ],
+    "blogs": [
+     "Data Mesh Principles and Logical Architecture (Zhamak Dehghani, martinfowler.com)",
+     "How to Move Beyond a Monolithic Data Lake to a Distributed Data Mesh (Zhamak Dehghani, martinfowler.com)"
+    ],
+    "sites": [
+     "Documentação do DataHub",
+     "Documentação do OpenMetadata"
+    ]
+   },
+   "termos_busca": [
+    "data catalog metadata management",
+    "data discovery",
+    "data ownership stewardship",
+    "data as a product data mesh",
+    "catálogo de dados e metadados",
+    "propriedade e governança de dados"
+   ]
+  },
+  {
+   "ordem": 22,
+   "slug": "camada-semantica-e-consumo-analitico",
+   "titulo": "Camada semântica e consumo analítico",
+   "escopo": "Como os dados curados chegam a quem decide e a outros sistemas: definição única de métricas e dimensões, camada semântica versus lógica espalhada em painéis, tabelas agregadas e pré-computação, atualidade versus custo de consulta, analítica embutida no produto, alimentação de sistemas operacionais a partir do repositório analítico (fluxo reverso), isolamento e limites de consulta, e garantias de consistência entre números de fontes diferentes.",
+   "perguntas_chave": [
+    "Como garantir que a mesma métrica dê o mesmo número em todo lugar?",
+    "Onde deve viver a definição de métrica: no painel, na transformação ou em camada própria?",
+    "Quando pré-agregar e quando consultar o detalhe?",
+    "Quais os riscos de devolver dado analítico a sistemas operacionais?",
+    "Como servir analítica a clientes sem que um afete o outro?"
+   ],
+   "nao_cobre": [
+    "modelagem dimensional e OLAP (banco-de-dados, apenas linkar)",
+    "relatórios dentro do produto (componentes-comuns-de-produto)",
+    "eventos de analytics de produto (componentes-comuns-de-produto)",
+    "testes A/B e experimentação (produto-ux-e-processo)",
+    "isolamento por tenant como arquitetura (multi-tenancy)",
+    "cache (escalabilidade-e-performance)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "The Data Warehouse Toolkit (Ralph Kimball, Margy Ross)",
+     "Fundamentals of Data Engineering (Joe Reis, Matt Housley)",
+     "Designing Cloud Data Platforms (Danil Zburivsky, Lynda Partner)"
+    ],
+    "artigos": [],
+    "blogs": [
+     "benn.substack.com (Benn Stancil, textos sobre metrics layer)",
+     "Locally Optimistic"
+    ],
+    "sites": [
+     "Documentação do dbt (semantic layer)",
+     "Documentação do Cube"
+    ]
+   },
+   "termos_busca": [
+    "semantic layer metrics layer",
+    "single source of truth metrics",
+    "reverse ETL operational analytics",
+    "embedded analytics architecture",
+    "camada semântica de métricas",
+    "consumo analítico e reverse ETL"
+   ]
+  },
+  {
+   "ordem": 23,
+   "slug": "antipadroes-e-criterios-de-escolha-em-dados",
+   "titulo": "Antipadrões e critérios de escolha em engenharia de dados",
+   "escopo": "Síntese de decisão do assunto: quando lote basta e quando stream se justifica, quando uma réplica de leitura ou um banco analítico simples dispensa plataforma, árvore de decisão por latência, volume e maturidade do time; antipadrões recorrentes (pipeline não reexecutável, lógica de negócio em painéis, lago sem dono, tempo real sem necessidade, consumo direto do banco operacional, verificações só no fim, backfill manual, lógica duplicada em dois modos) e sinais de alerta.",
+   "perguntas_chave": [
+    "Qual a menor arquitetura de dados que atende o requisito atual?",
+    "Que sinais indicam que é hora de sair do lote para stream?",
+    "Quais antipadrões causam mais incidentes de dados em produção?",
+    "Como reconhecer plataforma de dados superdimensionada?",
+    "Que perguntas fazer antes de aceitar um requisito de tempo real?"
+   ],
+   "nao_cobre": [
+    "antipadrões de mensageria (mensageria)",
+    "antipadrões de banco de dados (banco-de-dados)",
+    "detalhe de cada técnica, tratado nos tópicos anteriores"
+   ],
+   "cobre_obrigatorios": [
+    "ETL e pipelines de dados",
+    "processamento de streams",
+    "qualidade, contratos e linhagem de dados"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Fundamentals of Data Engineering (Joe Reis, Matt Housley)",
+     "Designing Data-Intensive Applications (Martin Kleppmann)",
+     "Streaming Systems (Tyler Akidau, Slava Chernyak, Reuven Lax)",
+     "Data Mesh (Zhamak Dehghani)"
+    ],
+    "artigos": [
+     "Hidden Technical Debt in Machine Learning Systems (Sculley et al., NeurIPS 2015)"
+    ],
+    "blogs": [
+     "The Downfall of the Data Engineer (Maxime Beauchemin)",
+     "Questioning the Lambda Architecture (Jay Kreps, O'Reilly)",
+     "DataLake (Martin Fowler, bliki)"
+    ],
+    "sites": []
+   },
+   "termos_busca": [
+    "data engineering anti-patterns",
+    "batch vs streaming decision",
+    "do you need real-time",
+    "data platform overengineering",
+    "antipadrões em engenharia de dados",
+    "lote versus streaming critérios"
+   ]
+  }
+ ]
+}

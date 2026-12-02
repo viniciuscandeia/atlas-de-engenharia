@@ -1,0 +1,479 @@
+---
+assunto: engenharia-de-dados-e-analitica
+tipo: registro bruto de fontes
+---
+
+# Fontes abertas: engenharia-de-dados-e-analitica
+
+Registro das URLs abertas na pesquisa dos 23 tópicos, sem duplicatas, agrupadas por tipo. "Tópicos" lista os números dos tópicos que usaram a fonte. Livros foram em geral abertos só por página oficial, ficha ou resumo de terceiros, sem leitura de capítulo; ver ressalvas em cada tópico. Quando a mesma URL foi classificada com tipos diferentes, ela aparece no primeiro tipo.
+
+## Livros
+
+- https://xebia.com/blog/fundamentals-of-data-engineering/
+  - Tópicos: 01
+  - Embasa: resenha técnica de Fundamentals of Data Engineering: ciclo de vida, correntes, limitado e ilimitado, arquiteturas
+- https://www.google.com/books/feeds/volumes?q=isbn:9781098108304
+  - Tópicos: 01
+  - Embasa: ficha do livro (apenas metadados; texto não aberto)
+- https://stevesuave.github.io/ddia-wiki-quartz/joins
+  - Tópicos: 05
+  - Embasa: resumo por capítulo de DDIA cap. 10: junções e chaves quentes
+- https://www.manning.com/books/data-pipelines-with-apache-airflow
+  - Tópicos: 06, 18
+  - Embasa: página da editora; sem sumário nem texto de capítulos
+- https://shop.elsevier.com/books/building-a-scalable-data-warehouse-with-data-vault-2-0/linstedt/978-0-12-802510-9
+  - Tópicos: 04
+  - Embasa: sumário oficial: preparação, cofre bruto, cofre de negócio, mart de informação
+- https://www.google.com/books/feeds/volumes?q=isbn:9781492092391
+  - Tópicos: 08, 21
+  - Embasa: registro bibliográfico de Data Mesh (só descrição; capítulos não lidos)
+- https://dataintensive.net/
+  - Tópicos: 10, 13
+  - Embasa: página oficial de Designing Data-Intensive Applications; cap. 11 não aberto
+- https://ngozinwogwugwu.github.io/programming/ddia-stream-processing
+  - Tópicos: 13
+  - Embasa: resumo do cap. 11 de DDIA: classificação das junções e cópia local para enriquecimento
+- https://www.manning.com/books/big-data
+  - Tópicos: 14
+  - Embasa: página oficial do livro de Marz e Warren (descrição, lambda); texto não aberto
+- https://livebook.manning.com/book/big-data/chapter-1
+  - Tópicos: 14
+  - Embasa: índice do capítulo 1 (seções 1.5 a 1.7); texto não aberto
+- https://www.google.com/books/feeds/volumes?q=isbn:9781491974292
+  - Tópicos: 15
+  - Embasa: ficha do livro de Hueske e Kalavri (só descrição)
+- https://books.google.com/books?id=48-BAQAACAAJ
+  - Tópicos: 11
+  - Embasa: ficha bibliográfica de Streaming Systems; texto não lido
+- https://oreilly.com/library/view/the-data-warehouse/9780764567575/ch04.html
+  - Tópicos: 16
+  - Embasa: ETL Toolkit cap. 4; acesso negado (403), citado por conhecimento consolidado
+- https://www.google.com/books/feeds/volumes?q=%22data+lineage%22+%22Fundamentals+of+Data+Engineering%22
+  - Tópicos: 20
+  - Embasa: metadados de Fundamentals of Data Engineering e trecho curto sobre a definição de linhagem
+- https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/
+  - Tópicos: 21
+  - Embasa: página oficial do DAMA-DMBOK (só visão geral)
+- https://bookssummary.netlify.app/docs/books/fundamentals-of-data-engineering/fode_09
+  - Tópicos: 22
+  - Embasa: resumo do cap. 9 de Reis e Housley: confiança, camada semântica, analítica embutida, fluxo reverso
+- https://books.google.com.br/books?id=3qd2EAAAQBAJ&dq=Fundamentals+of+Data+Engineering+Reis+Housley&redir_esc=y
+  - Tópicos: 23
+  - Embasa: Fundamentals of Data Engineering: escolha de tecnologia pelas necessidades, ciclo de vida (só descrição e sumário parcial)
+
+## Artigos
+
+- https://www.vldb.org/pvldb/vol8/p1792-Akidau.pdf
+  - Tópicos: 01, 10, 11, 13, 14
+  - Embasa: Dataflow Model: ilimitado e limitado, tempo do evento e do processamento, marca d'água, janelas, gatilhos, refino, lambda como estimativa sobrescrita
+- https://blog.acolyer.org/2015/08/18/the-dataflow-model-a-practical-approach-to-balancing-correctness-latency-and-cost-in-massive-scale-unbounded-out-of-order-data-processing/
+  - Tópicos: 01
+  - Embasa: resumo do Dataflow Model: limitado como caso de ilimitado, correção, latência e custo
+- https://static.googleusercontent.com/media/research.google.com/en//archive/mapreduce-osdi04.pdf
+  - Tópicos: 05
+  - Embasa: reexecução de tarefas determinísticas, renomeação atômica da saída, tarefas de reserva, combinador
+- https://www.kimballgroup.com/?p=15324
+  - Tópicos: 04
+  - Embasa: área de preparação fechada a clientes finais e motivos
+- https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf
+  - Tópicos: 08
+  - Embasa: problemas das duas camadas, definição de lakehouse, camada de metadados transacional, governança
+- https://www.cs.cmu.edu/~15721-f24/papers/Snowflake.pdf
+  - Tópicos: 08
+  - Embasa: separação armazenamento e computação, clusters virtuais isolados, elasticidade, cache local
+- https://www.vldb.org/pvldb/vol13/p3411-armbrust.pdf
+  - Tópicos: 09
+  - Embasa: paper Delta Lake (apenas índice do PDF legível)
+- https://people.csail.mit.edu/matei/papers/2013/sosp_spark_streaming.pdf
+  - Tópicos: 10
+  - Embasa: micro-lote versus operador contínuo, recuperação, latência
+- https://ar5iv.labs.arxiv.org/html/1905.12133
+  - Tópicos: 10
+  - Embasa: dualidade fluxo-tabela, relação que varia no tempo, changelog, materialização
+- https://research.google/pubs/the-dataflow-model-a-practical-approach-to-balancing-correctness-latency-and-cost-in-massive-scale-unbounded-out-of-order-data-processing/
+  - Tópicos: 11
+  - Embasa: resumo do modelo de fluxo de dados
+- https://beam.apache.org/blog/test-stream/
+  - Tópicos: 11, 18
+  - Embasa: classificação de dado atrasado, tipos de painel, tempo roteirizado e cenários de atraso em streams
+- https://arxiv.org/abs/1506.08603
+  - Tópicos: 12
+  - Embasa: snapshot assíncrono por barreiras
+- https://www.vldb.org/pvldb/vol16/p1601-budiu.pdf
+  - Tópicos: 14
+  - Embasa: DBSP: manutenção incremental de visões por diferenciação e integração de streams
+- https://www.vldb.org/pvldb/vol10/p1718-carbone.pdf
+  - Tópicos: 15
+  - Embasa: aberto mas ilegível como texto; contexto de grupos de chaves
+- https://web.mit.edu/tdqm/www/tdqmpub/beyondaccuracy_files/beyondaccuracy.html
+  - Tópicos: 16
+  - Embasa: categorias de qualidade (intrínseca, contextual, representação, acesso)
+- https://www.vldb.org/pvldb/vol11/p1781-schelter.pdf
+  - Tópicos: 16, 17
+  - Embasa: testes unitários para dados, métricas incrementais, sugestão de restrições, anomalias (apenas estrutura legível)
+- https://decisionworks.com/2006/04/design-tip-78-late-arriving-dimension-rows/
+  - Tópicos: 07
+  - Embasa: tratamentos de dimensão atrasada: suspensão, membro desconhecido, linha provisória
+- https://research.google/pubs/goods-organizing-googles-datasets/
+  - Tópicos: 20, 21
+  - Embasa: catálogo pós-fato com metadados e proveniência, rastreamento e inferência em escala
+- https://papers.nips.cc/paper_files/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html
+  - Tópicos: 23
+  - Embasa: dívida técnica: erosão de fronteiras, consumidores não declarados, dependências de dados
+
+## Blogs
+
+- https://joereis.substack.com/p/the-data-engineering-lifecycle-and
+  - Tópicos: 01
+  - Embasa: etapas do ciclo de vida e seis correntes transversais
+- https://dev.to/freecodecamp/ep-37-the-rise-of-the-data-engineer
+  - Tópicos: 01
+  - Embasa: papel do engenheiro de dados, pipelines como código, ETL evolutivo
+- https://jpt.spe.org/functional-data-engineering-modern-paradigm-batch-data-processing
+  - Tópicos: 01
+  - Embasa: tarefas puras, imutabilidade, reprodutibilidade, recomputação, backfill
+- https://www.cnblogs.com/fxjwind/p/3479853.html
+  - Tópicos: 01, 02
+  - Embasa: espelho de The Log (Kreps): integração por log, ETL e warehouse, desacoplamento produtores e consumidores
+- https://oneuptime.com/blog/post/2026-01-30-data-pipeline-incremental-extraction/view
+  - Tópicos: 02
+  - Embasa: marca d'água alta, lookback, exclusão lógica e reconciliação de chaves, estado em tabela
+- https://www.atscale.com/blog/etl-vs-elt-whats-the-difference-and-how-to-choose/
+  - Tópicos: 03
+  - Embasa: critérios de escolha, governança, dado sensível, custo, híbrido
+- https://www.aicouncil.com/blog/functional-data-engineering-a-modern-paradigm-for-batch-data-processing
+  - Tópicos: 03
+  - Embasa: página da palestra de Beauchemin sobre engenharia de dados funcional
+- https://matkosoric.github.io/blogs/functional-data-engineering
+  - Tópicos: 03, 06
+  - Embasa: tarefa pura, partição imutável, sobrescrita integral, reprodutibilidade, instantâneos
+- https://www.capitalone.com/tech/cloud/data-lake-zones/
+  - Tópicos: 04
+  - Embasa: zonas de lago, começar pequeno, não duplicar entre zonas
+- https://www.red-gate.com/blog/data-vault-series-the-business-data-vault/
+  - Tópicos: 04
+  - Embasa: cofre de negócio aditivo e opcional, usuários consultam marts
+- https://lakefs.io/blog/data-engineering-patterns-write-audit-publish/
+  - Tópicos: 05, 16
+  - Embasa: padrão escrever, auditar, publicar e custo de latência
+- https://de-learning-logs.gitbook.io/my-de-learning-logs/programming-paradigms/object-oriented-vs-functional-programming/functional-data-engineering
+  - Tópicos: 05, 07
+  - Embasa: notas de estudo sobre Beauchemin: tarefas puras, sobrescrita de partição, tempo de evento e processamento, backfill
+- https://martinfowler.com/bliki/DataLake.html
+  - Tópicos: 08, 23
+  - Embasa: definição de lago, schema na leitura, pântano, proveniência, governança
+- https://martinfowler.com/articles/data-monolith-to-mesh.html
+  - Tópicos: 08, 21
+  - Embasa: falhas do monólito central, princípios da malha, propriedade por domínio
+- https://martin.kleppmann.com/2015/05/27/logs-for-data-infrastructure.html
+  - Tópicos: 10
+  - Embasa: log como fonte da verdade, estado derivado, reconstrução por releitura
+- https://www.confluent.io/blog/turning-the-database-inside-out-with-apache-samza/
+  - Tópicos: 10
+  - Embasa: changelog, visões materializadas, estado derivado do log
+- https://flink.apache.org/2018/02/28/an-overview-of-end-to-end-exactly-once-processing-in-apache-flink-with-apache-kafka-too/
+  - Tópicos: 12
+  - Embasa: duas fases acopladas ao checkpoint
+- https://www.confluent.io/blog/crossing-streams-joins-apache-kafka/
+  - Tópicos: 13
+  - Embasa: tipos de junção, assimetria fluxo-tabela, tabela global, co-particionamento
+- https://www.confluent.io/blog/introducing-versioned-state-store-in-kafka-streams/
+  - Tópicos: 13
+  - Embasa: erro do último valor, versões com intervalo de validade
+- https://www.linkedin.com/blog/engineering/data-streaming-processing/stream-processing-hard-problems-part-1-killing-lambda
+  - Tópicos: 14, 15
+  - Embasa: custo e divergência da lambda, reprocessamento em paralelo, dados atrasados, limites de retenção e de taxa
+- https://dobachi.github.io/memo-blog/2020/01/13/Questioning-the-Lambda-Architecture
+  - Tópicos: 15
+  - Embasa: resumo do ensaio de Kreps: reprocessamento e custo de armazenamento
+- https://www.kimballgroup.com/?p=19414
+  - Tópicos: 16
+  - Embasa: telas de qualidade e esquema de eventos de erro
+- https://montecarlo.ai/blog-what-is-data-observability
+  - Tópicos: 17
+  - Embasa: cinco pilares, data downtime, TTD e TTR
+- https://www.getdbt.com/blog/data-product-slas-and-slos
+  - Tópicos: 17
+  - Embasa: SLA e SLO de dados, dono, alertas em camadas, runbooks, comunicação
+- https://oneuptime.com/blog/post/2026-01-30-freshness-slos/view
+  - Tópicos: 17
+  - Embasa: SLI de atualidade por idade ou atraso, burn rate, limiares
+- https://docs.datafold.com/deployment-testing/how-it-works
+  - Tópicos: 18
+  - Embasa: diff em CI entre staging e produção
+- https://dev.to/nabindebnath/the-shift-left-imperative-implementing-data-contracts-in-cicd-pipeline-40cl
+  - Tópicos: 19
+  - Embasa: imposição no CI, mudança incompatível, versão major
+- https://blog.acolyer.org/2016/07/12/goods-organizing-googles-datasets/
+  - Tópicos: 20
+  - Embasa: proveniência por logs amostrados, usos e limites
+- https://oneuptime.com/blog/post/2026-09-07-runtime-lineage-dynamic-sql/view
+  - Tópicos: 20
+  - Embasa: limites da análise estática, evidência, cobertura, canário, declarado e observado
+- https://benn.substack.com/p/metrics-layer
+  - Tópicos: 22
+  - Embasa: problema das métricas dispersas e proposta de camada de métricas
+- https://cube.dev/articles/how-to-secure-multi-tenant-embedded-analytics
+  - Tópicos: 22
+  - Embasa: credencial assinada, filtro antes da geração da consulta, chave de cache com isolamento
+- https://dev.to/lucy1/batch-vs-streaming-pipelines-how-i-actually-choose-between-them-4fdn
+  - Tópicos: 23
+  - Embasa: critérios lote e stream, micro-lote, custos subestimados de streaming
+
+## Sites
+
+- https://martinfowler.com/articles/data-mesh-principles.html
+  - Tópicos: 01, 19, 21
+  - Embasa: plano operacional e analítico, dado como produto, dono por domínio, governança federada
+- https://debezium.io/documentation/reference/stable/connectors/postgresql.html
+  - Tópicos: 02
+  - Embasa: snapshot inicial e streaming, snapshot incremental em blocos, eventos de exclusão, retenção de log
+- https://docs.airbyte.com/platform/using-airbyte/core-concepts/sync-modes
+  - Tópicos: 02
+  - Embasa: extração completa e incremental, anexar e anexar com deduplicação
+- https://docs.airbyte.com/platform/understanding-airbyte/cdc
+  - Tópicos: 02
+  - Embasa: snapshot inicial mais log, captura de exclusões, chave primária
+- https://hop.apache.org/manual/next/how-to-guides/cdc-filtered-selection.html
+  - Tópicos: 02
+  - Embasa: intervalo semiaberto, sobreposição, avanço da marca d'água só após sucesso
+- https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview
+  - Tópicos: 03, 04
+  - Embasa: camadas, de moldado pela fonte para moldado pelo negócio, modularidade
+- https://docs.getdbt.com/best-practices/how-we-structure/2-staging
+  - Tópicos: 03, 04
+  - Embasa: camada de preparação, relação 1 para 1, sem junção ou agregação, visão
+- https://docs.getdbt.com/best-practices/how-we-structure/3-intermediate
+  - Tópicos: 03, 04
+  - Embasa: camada intermediária, mudança de grão, funil do grafo, não exposta
+- https://docs.getdbt.com/best-practices/how-we-structure/4-marts
+  - Tópicos: 04
+  - Embasa: marts por entidade e granularidade, não duplicar conceito por equipe
+- https://docs.getdbt.com/docs/build/materializations
+  - Tópicos: 03
+  - Embasa: estratégias de materialização e regra de começar por visão
+- https://docs.getdbt.com/docs/build/incremental-models
+  - Tópicos: 03, 05
+  - Embasa: incremental, chave única, janela de atraso, full refresh, mudança de esquema
+- https://aws.amazon.com/compare/the-difference-between-etl-and-elt
+  - Tópicos: 03
+  - Embasa: diferenças ETL e ELT e casos em que ETL ainda se aplica
+- https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/etl-architecture-34-subsystems/
+  - Tópicos: 03
+  - Embasa: 34 subsistemas de ETL, limpeza e conformidade
+- https://docs.databricks.com/aws/en/lakehouse/medallion
+  - Tópicos: 04
+  - Embasa: bronze, prata, ouro, validação por camada, consumidores
+- https://en.wikipedia.org/wiki/Staging_(data)
+  - Tópicos: 04
+  - Embasa: preparação transitória e persistente e funções
+- https://docs.aws.amazon.com/whitepapers/latest/aws-serverless-data-analytics-pipeline/logical-architecture-of-modern-data-lake-centric-analytics-platforms.html
+  - Tópicos: 04
+  - Embasa: apenas nomenclatura bruta, curada e consumo; conteúdo devolvido mínimo
+- https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html
+  - Tópicos: 05, 06
+  - Embasa: idempotência, escrita atômica, leitura e escrita por partição, tarefa como transação, tarefa vigia
+- https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/timetable.html
+  - Tópicos: 05
+  - Embasa: intervalo de dados, data lógica e instante de execução
+- https://spark.apache.org/docs/latest/sql-performance-tuning.html
+  - Tópicos: 05
+  - Embasa: distorção em junções, coalescência de partições, junção por difusão
+- https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html
+  - Tópicos: 06
+  - Embasa: tempo limite, retentativa por tipo de erro, regras de disparo, alertas de prazo
+- https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/sensors.html
+  - Tópicos: 06
+  - Embasa: modos de sensor e ocupação de vagas
+- https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/pools.html
+  - Tópicos: 06
+  - Embasa: limite de concorrência por pool
+- https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/scheduler.html
+  - Tópicos: 06
+  - Embasa: intervalo de dados e limite de execuções por vagas
+- https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/asset-scheduling.html
+  - Tópicos: 06
+  - Embasa: agendamento orientado a ativos, produtores e consumidores, eventos externos
+- https://dagster.io/docs/getting-started/concepts
+  - Tópicos: 06
+  - Embasa: ativos e operações, sensores, agendas, partições, verificações de ativo
+- https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html
+  - Tópicos: 07
+  - Embasa: intervalo de dados, catchup, backfill com limite de execuções, reexecução por limpeza
+- https://astronomer.io/docs/airflow/2.x/dag-best-practices
+  - Tópicos: 07
+  - Embasa: idempotência, evitar data atual, staging intermediário para reexecutar carga
+- https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dw-bi-lifecycle-method/
+  - Tópicos: 08
+  - Embasa: construção dimensional e iterativa em incrementos
+- https://iceberg.apache.org/spec/
+  - Tópicos: 09
+  - Embasa: snapshots, manifestos, troca atômica, concorrência otimista, evolução, deletes (lido parcialmente)
+- https://iceberg.apache.org/docs/latest/evolution/
+  - Tópicos: 09
+  - Embasa: evolução de schema por ID de coluna e de partição sem reescrita
+- https://iceberg.apache.org/docs/latest/maintenance/
+  - Tópicos: 09
+  - Embasa: expiração de snapshots e rotinas de manutenção (parcial)
+- https://parquet.apache.org/docs/file-format/
+  - Tópicos: 09
+  - Embasa: row groups, column chunks e rodapé
+- https://raw.githubusercontent.com/delta-io/delta/master/PROTOCOL.md
+  - Tópicos: 09
+  - Embasa: log de transações, add e remove, checkpoints, deletion vectors, vacuum (parcial)
+- https://hudi.apache.org/docs/table_types
+  - Tópicos: 09
+  - Embasa: copy-on-write contra merge-on-read
+- https://hudi.apache.org/docs/file_sizing
+  - Tópicos: 09
+  - Embasa: arquivos pequenos, tamanhos-alvo, clustering
+- https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/
+  - Tópicos: 10
+  - Embasa: tempo do evento e do processamento, marca d'água
+- https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/stateful-stream-processing/
+  - Tópicos: 10
+  - Embasa: estado por chave, grupos de chaves, snapshots, lote como caso do contínuo
+- https://beam.apache.org/documentation/programming-guide/
+  - Tópicos: 10, 11, 14
+  - Embasa: coleções limitadas e ilimitadas, janelas, atraso permitido, gatilhos, acumulação, mesmo pipeline para lote e stream
+- https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/event-time/generating_watermarks/
+  - Tópicos: 11
+  - Embasa: geração de watermark, ociosidade, alinhamento, mínimo entre entradas
+- https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/operators/windows/
+  - Tópicos: 11
+  - Embasa: assinadores de janela, atraso permitido, saída lateral, fusão de sessões
+- https://nightlies.apache.org/flink/flink-docs-stable/docs/learn-flink/fault_tolerance/
+  - Tópicos: 12
+  - Embasa: backends, alinhamento, garantias
+- https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/fault-tolerance/state/
+  - Tópicos: 12
+  - Embasa: estado por chave e de operador, TTL
+- https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/state/checkpoints/
+  - Tópicos: 12
+  - Embasa: armazenamento e retenção de checkpoints
+- https://kafka.apache.org/documentation/streams/core-concepts.html
+  - Tópicos: 12
+  - Embasa: garantias e changelog de estado
+- https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/sql/reference/queries/joins/
+  - Tópicos: 13
+  - Embasa: junção regular com estado ilimitado e TTL, por intervalo, temporal, lookup join
+- https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/sql/reference/queries/window-join/
+  - Tópicos: 13
+  - Embasa: junção por janela e tipos suportados
+- https://docs.confluent.io/platform/current/streams/developer-guide/dsl-api.html#joining
+  - Tópicos: 13
+  - Embasa: matriz de junções, co-particionamento, chave nula, grace period
+- https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/state/savepoints/
+  - Tópicos: 15
+  - Embasa: pontos de salvamento, identidade de operador, parada atômica, mudança de paralelismo
+- https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/upgrading/
+  - Tópicos: 15
+  - Embasa: procedimento de atualização, compatibilidade, efeitos externos
+- https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/fault-tolerance/serialization/schema_evolution/
+  - Tópicos: 15
+  - Embasa: evolução de schema do estado
+- https://nightlies.apache.org/flink/flink-docs-stable/docs/libs/state_processor_api/
+  - Tópicos: 15
+  - Embasa: migração offline e semeadura de estado
+- https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/monitoring/back_pressure/
+  - Tópicos: 15
+  - Embasa: contrapressão e localização do gargalo
+- https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/monitoring/checkpoint_monitoring/
+  - Tópicos: 15
+  - Embasa: sinais de checkpoint
+- https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/metrics/
+  - Tópicos: 15
+  - Embasa: métricas de watermark, vazão e ocupação
+- https://nightlies.apache.org/flink/flink-docs-stable/docs/deployment/elastic_scaling/
+  - Tópicos: 15
+  - Embasa: dimensionamento e escala elástica
+- https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/production_ready/
+  - Tópicos: 15
+  - Embasa: checklist de produção
+- https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/state/state_backends/
+  - Tópicos: 15
+  - Embasa: armazenamento de estado e checkpoints incrementais
+- https://www.gov.uk/government/news/meet-the-data-quality-dimensions
+  - Tópicos: 16
+  - Embasa: seis dimensões DAMA UK com definições e medição
+- https://docs.greatexpectations.io/docs/core/introduction/gx_overview
+  - Tópicos: 16
+  - Embasa: expectativas, suítes, validação, checkpoints e ações
+- https://docs.getdbt.com/docs/build/data-tests
+  - Tópicos: 16, 18
+  - Embasa: testes de dados, severidade, limiares, armazenamento de falhas, distinção de testes unitários
+- https://github.com/awslabs/deequ
+  - Tópicos: 16
+  - Embasa: restrições sobre métricas, perfilamento, sugestão, análise incremental
+- https://docs.soda.io/data-testing/data-reconciliation
+  - Tópicos: 16
+  - Embasa: reconciliação de métrica e de linha, limiares, corte consistente
+- https://openlineage.io/docs/
+  - Tópicos: 17
+  - Embasa: modelo dataset, job, run e facets
+- https://github.com/OpenLineage/OpenLineage/blob/main/spec/OpenLineage.md
+  - Tópicos: 17
+  - Embasa: eventos de execução e facets de qualidade e estatística
+- https://docs.getdbt.com/docs/build/unit-tests
+  - Tópicos: 18
+  - Embasa: testes unitários de transformação, quando rodar, incremental, resultado binário
+- https://beam.apache.org/documentation/pipelines/test-your-pipeline/
+  - Tópicos: 18
+  - Embasa: níveis de teste, trocar fontes e destinos por estáticos e asserções
+- https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/testing/
+  - Tópicos: 18
+  - Embasa: harness de estado e temporizadores, teste integrado local
+- https://iceberg.apache.org/docs/latest/branching/
+  - Tópicos: 18
+  - Embasa: ramificação de auditoria e publicação por avanço de referência
+- https://bitol-io.github.io/open-data-contract-standard/latest/
+  - Tópicos: 19
+  - Embasa: seções do contrato de dados (fundamentals, schema, qualidade, SLA, equipe, papéis)
+- https://bitol-io.github.io/open-data-contract-standard/v3.0.2/
+  - Tópicos: 19
+  - Embasa: campos de estado, classificação, regras de qualidade, SLA, equipe e papéis
+- https://quality.arc42.org/approaches/consumer-driven-contracts
+  - Tópicos: 19
+  - Embasa: contratos dirigidos pelo consumidor, vantagens e limites
+- https://openlineage.io/docs/spec/object-model
+  - Tópicos: 20
+  - Embasa: entidades, facetas, eventos de execução e de projeto
+- https://openlineage.io/docs/spec/run-cycle
+  - Tópicos: 20
+  - Embasa: estados de execução, eventos cumulativos, lote e contínuo
+- https://openlineage.io/docs/spec/facets/dataset-facets/column_lineage_facet
+  - Tópicos: 20
+  - Embasa: linhagem de coluna direta e indireta, mascaramento
+- https://www.w3.org/TR/prov-dm/
+  - Tópicos: 20
+  - Embasa: entidade, atividade, agente e relações de proveniência
+- https://www.w3.org/TR/prov-overview/
+  - Tópicos: 20
+  - Embasa: definição de proveniência
+- https://docs.datahub.com/docs/metadata-modeling/metadata-model
+  - Tópicos: 21
+  - Embasa: entidades e facetas independentes, propriedade, etiquetas, glossário
+- https://docs.datahub.com/docs/metadata-ingestion/
+  - Tópicos: 21
+  - Embasa: ingestão pull agendada e push por eventos
+- https://docs.open-metadata.org/latest/how-to-guides/data-governance/glossary
+  - Tópicos: 21
+  - Embasa: glossário como vocabulário controlado e revisão
+- https://docs.open-metadata.org/latest/main-concepts/metadata-standard
+  - Tópicos: 21
+  - Embasa: padrão de metadados baseado em esquemas e API
+- https://docs.getdbt.com/docs/build/about-metricflow
+  - Tópicos: 22
+  - Embasa: grafo semântico, entidades, dimensões e tipos de métrica
+- https://docs.cube.dev/docs/data-modeling/overview
+  - Tópicos: 22
+  - Embasa: cubos, medidas, dimensões e camada de visões
+- https://docs.cube.dev/docs/pre-aggregations/matching-pre-aggregations.md
+  - Tópicos: 22
+  - Embasa: regras de correspondência e aditividade de pré-agregações
+- https://docs.cube.dev/reference/data-modeling/pre-aggregations
+  - Tópicos: 22
+  - Embasa: tipos de rollup, atualização, particionamento e incrementalidade
+- https://www.thoughtworks.com/radar/techniques/reverse-etl
+  - Tópicos: 22
+  - Embasa: posição cautelosa sobre fluxo reverso e risco de lógica de negócio centralizada
