@@ -125,6 +125,7 @@
 /* Métricas: faixa de uma linha, sem cartão em volta; cada métrica é uma pílula informativa (borda de 1 px).
    Rola na horizontal quando não cabe; a altura nunca muda entre passos. */
 .hud {
+  position: relative; /* prende os rótulos sr-only (absolutos) na faixa rolável; sem isso a página rola de lado */
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -1041,7 +1042,7 @@
   padding: var(--space-3) var(--space-2);
   border-top: 1px solid var(--border);
   color: var(--text-muted);
-  font-size: var(--text-small);
+  font-size: var(--text-ui);
   line-height: 1.45;
 }
 .options-result .option-letter {

@@ -30,6 +30,12 @@ h3 {
   line-height: 1.2;
   text-wrap: balance;
 }
+/* Sem palavra sozinha na última linha. */
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
 h1 {
   font-size: var(--text-h1);
   line-height: 1.15;
@@ -273,8 +279,10 @@ kbd {
   line-height: 1.6;
   overflow-wrap: anywhere; /* URLs longas nas referências não estouram no celular */
 }
-.prose > * {
-  max-inline-size: 68ch;
+/* 60ch (largura do "0") dá ~75 caracteres de texto corrido; vale também dentro de listas e definições. */
+.prose > *,
+.prose :where(p, li, dd) {
+  max-inline-size: 60ch;
 }
 .prose h2 {
   font-size: var(--text-h2);
