@@ -21,6 +21,8 @@ export interface Modulo {
 export interface MetricDef {
   id: MetricId;
   label: string;
+  /** Nome curto para a faixa de métricas; o label inteiro vai em title e para leitor de tela. */
+  curto?: string;
   unit: string;
   /** Direção boa: 'down' = menor é melhor (latência, custo). */
   better: 'up' | 'down' | 'neutral';

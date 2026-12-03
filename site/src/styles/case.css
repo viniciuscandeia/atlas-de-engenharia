@@ -102,80 +102,105 @@
   min-width: 0;
 }
 
-/* HUD: faixa compacta. Cada métrica em 3 linhas curtas: rótulo · valor + variação · meta. */
+/* Métricas: faixa de uma linha, sem cartão em volta; cada métrica é uma pílula informativa (borda de 1 px).
+   Rola na horizontal quando não cabe; a altura nunca muda entre passos. */
 .hud {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-1);
-  margin: 0;
-  padding: var(--space-1);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-panel);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
-.hud-caption {
-  grid-column: 1 / -1;
+.hud-list {
+  display: flex;
+  gap: 6px;
   margin: 0;
-  padding: 0 var(--space-1);
-  font-size: var(--text-label);
-  line-height: 1.4;
-  color: var(--text-muted);
 }
 .metric {
-  padding: var(--space-1) var(--space-2);
-  min-width: 0;
-  background: var(--stage);
-  border: 1px solid transparent;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 1.75rem;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-control);
-}
-.metric.is-changed {
-  border-color: var(--border-strong);
+  background: var(--surface);
+  white-space: nowrap;
 }
 .metric.is-bad {
   border-color: var(--status-negative);
   background: var(--status-negative-subtle);
 }
+.metric.is-changed {
+  animation: metric-cue var(--dur-cue) var(--ease-out);
+}
+@keyframes metric-cue {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--text) 35%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 4px transparent;
+  }
+}
 .metric .label {
-  letter-spacing: 0; /* "DISPONIBILIDADE" cabe na célula a 1440 px */
-  line-height: 1.4;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font: 500 0.75rem/1 var(--font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-muted);
+}
+.metric-icon {
+  display: inline-grid;
+  color: var(--text);
 }
 .metric dd {
-  margin: 0;
-  /* Valor + variação + meta sempre reservados: o HUD (e o palco abaixo) não muda de altura entre passos. */
-  min-height: calc(var(--text-hud-value) * 1.25 + 2 * var(--text-label) * 1.4 + 2px); /* +2px: borda da pílula */
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 var(--space-1);
-}
-.metric-target {
-  flex-basis: 100%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  align-items: baseline;
+  gap: var(--space-1);
+  margin: 0;
 }
 .metric-value {
   font-family: var(--font-mono);
-  font-size: var(--text-hud-value);
-  line-height: 1.25;
+  font-size: var(--text-ui);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
   animation: fade var(--dur-reveal) var(--ease-standard);
 }
-.metric-delta,
-.metric-target {
+/* Seta da variação: 1ch reservado, para a pílula não mudar de largura. */
+.metric-trend {
+  display: inline-block;
+  width: 1ch;
   font-size: var(--text-label);
-  line-height: 1.4;
+}
+.metric-trend.is-worse {
+  color: var(--status-negative);
+}
+.metric-target {
   font-family: var(--font-mono);
+  font-size: var(--text-label);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
-/* Variação: pílula. Mesma peça no HUD e no resultado da decisão. */
+.metric.is-bad .metric-target strong {
+  color: var(--status-negative);
+}
+.hud-caption {
+  flex: none;
+  margin: 0 0 0 auto;
+  font-size: var(--text-label);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+/* Variação no resultado da decisão: pílula com valor antigo → novo. */
 .metric-delta {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
   padding: 0 var(--space-2);
   border-radius: var(--radius-pill);
   background: var(--surface);
@@ -190,24 +215,6 @@
 .metric-delta.is-better {
   background: var(--status-positive-subtle);
   border-color: var(--status-positive);
-}
-.metric.is-bad .metric-target strong {
-  color: var(--status-negative);
-}
-@media (min-width: 40em) {
-  .hud {
-    display: flex;
-    flex-wrap: wrap;
-  }
-  .metric {
-    flex: 1 1 6.5rem;
-  }
-  /* Legenda vira uma coluna estreita à esquerda, sem linha própria. */
-  .hud-caption {
-    flex: 0 0 auto;
-    align-self: center;
-    width: min-content;
-  }
 }
 
 /* Diagrama */
@@ -622,21 +629,23 @@
   .diagram-text-panel { grid-template-columns: 1fr; }
 }
 
-/* Timeline: números em círculos ligados por uma linha */
+/* Trilho de passos: sem cartão, só uma linha divisória sobre o palco. Rótulo em todo passo, cortado com reticências. */
+.steps-nav {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
 .steps-nav ol {
   list-style: none;
   display: flex;
   margin: 0;
-  padding: var(--space-3) var(--space-2) var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-1);
   overflow-x: auto;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-panel);
+  scrollbar-width: none;
 }
 .steps-nav li {
   position: relative;
   flex: 1 1 0;
-  min-inline-size: 2.25rem;
+  min-inline-size: 3.5rem;
 }
 /* Linha até o próximo passo */
 .steps-nav li:not(:last-child)::after {
@@ -660,6 +669,7 @@
   padding: var(--space-1) 2px;
   border-radius: var(--radius-control);
   color: var(--text-muted);
+  min-inline-size: 0;
   text-decoration: none;
   font-size: var(--text-label);
 }
@@ -689,10 +699,6 @@
 .steps-n.k-decisao > span {
   rotate: -45deg;
 }
-.k-decisao + .steps-short::before {
-  content: '◆ ';
-  color: var(--step-decisao);
-}
 .steps-nav a:hover .steps-n {
   background: var(--stage);
 }
@@ -715,13 +721,11 @@
 .steps-short {
   white-space: nowrap;
 }
-/* Só o passo atual e os vizinhos mostram o nome: a linha cabe sem rolar. */
-.steps-nav li:not(.is-current) .steps-short {
-  position: absolute;
-  width: 1px;
-  height: 1px;
+/* Rótulo ocupa a largura do passo e corta; o nome inteiro está no aria-label e no title. */
+.steps-short {
+  max-inline-size: 100%;
   overflow: hidden;
-  clip: rect(0 0 0 0);
+  text-overflow: ellipsis;
 }
 
 /* Trilho */
@@ -733,9 +737,9 @@
 }
 .rail-scroll {
   position: relative; /* contém os .sr-only (senão escapam do recorte e a página rola) */
-  padding: var(--space-6) var(--space-6) var(--space-8);
+  padding: var(--space-4) var(--space-4) var(--space-6);
   font-size: var(--text-lesson);
-  line-height: 1.6;
+  line-height: 1.55;
 }
 .rail-scroll:focus-visible {
   outline-offset: -2px;
@@ -1185,7 +1189,7 @@
     position: static;
   }
   .rail-nav .btn {
-    min-height: 2.75rem;
+    min-height: var(--control-h);
   }
   .step-peek {
     display: none;
@@ -1333,18 +1337,18 @@
   list-style: none;
 }
 .pills li {
+  /* Informativo: uma forma só (borda de 1 px, sem fundo); só o nível leva tinta. */
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  padding: 2px var(--space-3);
-  border: 1px solid var(--border);
+  height: 1.375rem;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-pill);
-  background: var(--stage);
-  font-size: var(--text-small);
-}
-.pills .pill-decisao {
-  border-color: var(--step-decisao);
-  background: var(--step-decisao-subtle);
+  background: transparent;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
 }
 .pills .icon {
   color: var(--text-muted);
@@ -1479,28 +1483,6 @@
 .kind-cache { --hue: var(--kind-cache); }
 .kind-fila { --hue: var(--kind-fila); }
 .kind-balanceador { --hue: var(--kind-balanceador); }
-.metric .label {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-1);
-  /* Duas linhas reservadas: o nome quebra em vez de sumir em reticências, e o HUD não muda de altura. */
-  min-height: calc(2em * 1.4);
-  white-space: normal;
-}
-.metric-icon {
-  display: inline-grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 1.25rem;
-  height: 1.25rem;
-  border: 1px solid;
-  border-radius: var(--radius-small);
-}
-.metric-name {
-  min-width: 0;
-  hyphens: auto;
-  overflow-wrap: anywhere;
-}
 .pills li.tinted .icon {
   color: var(--text);
 }

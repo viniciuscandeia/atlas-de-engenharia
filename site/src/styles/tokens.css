@@ -60,14 +60,19 @@
   /* Tipografia */
   --font-sans: 'IBM Plex Sans Variable', 'IBM Plex Sans', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-  --text-display: clamp(2.5rem, 1.5rem + 4vw, 4.5rem);
-  --text-h1: 2rem;
-  --text-h2: 1.625rem;
-  --text-h3: 1.25rem;
-  --text-lesson: 1.0625rem;
-  --text-prose: 1.125rem;
-  --text-small: 0.875rem;
-  --text-label: 0.75rem;
+  /* Densidade da referência em chrome e títulos; texto de leitura nunca abaixo de 16 px. */
+  --text-display: clamp(2.25rem, 1.25rem + 3.5vw, 3.75rem);
+  --text-h1: 1.75rem;
+  --text-h2: 1.25rem;
+  --text-h3: 1.125rem;
+  --text-lesson: 1rem;
+  --text-prose: 1.0625rem;
+  --text-ui: 0.875rem;
+  --text-small: 0.8125rem;
+  --text-label: 0.6875rem;
+  /* Altura de controle: 36 px (28 no pequeno); 44/36 em tela de toque. */
+  --control-h: 2.25rem;
+  --control-h-sm: 1.75rem;
   --text-hud-value: 1.0625rem;
   --text-node: 0.8125rem;
 
@@ -90,9 +95,9 @@
   /* Peça clicável: contorno de tinta + sombra dura. Só em coisas que se clicam. */
   --edge-width: 1.5px;
   --edge: var(--edge-width) solid var(--text);
-  --lift: 3px 3px 0 var(--text);
-  --lift-hover: 4px 4px 0 var(--text);
-  --lift-press: 1px 1px 0 var(--text);
+  --lift: 2px 2px 0 var(--text);
+  --lift-hover: 3px 3px 0 var(--text);
+  --lift-press: 0 0 0 var(--text);
   --shadow-overlay: 0 1px 2px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12);
 
   --z-fixed: 10;
@@ -160,11 +165,18 @@
   --iso-screen: #e4dfd6;
   --iso-shadow: rgb(0 0 0 / 0.5);
   --shadow-overlay: none;
-  --lift: 3px 3px 0 var(--border-strong);
-  --lift-hover: 4px 4px 0 var(--border-strong);
-  --lift-press: 1px 1px 0 var(--border-strong);
+  --lift: 2px 2px 0 var(--border-strong);
+  --lift-hover: 3px 3px 0 var(--border-strong);
+  --lift-press: 0 0 0 var(--border-strong);
 }
 
 :root[data-theme='light'] {
   color-scheme: light;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --control-h: 2.75rem;
+    --control-h-sm: 2.25rem;
+  }
 }

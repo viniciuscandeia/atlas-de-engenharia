@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from '
 import { inline } from './Rich';
 import type { Case, Conceito, DecisionStep, Hud, MetricDef, SceneDelta, Step } from '../cases/types';
 import { isDecision } from '../cases/types';
-import { applyScene, emptyScene, timeline, tintas, type SceneState } from '../cases';
+import { applyScene, emptyScene, timeline, type SceneState } from '../cases';
 import Diagram from './Diagram';
 import Icon from './Icon';
 import { finishAll, reducedMotion, setMotionPref, closeDetails, onSummaryClick } from './motion';
@@ -308,49 +308,59 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
             </p>
             <p className="step-peek-title">{step.title}</p>
           </div>
-          <dl className="hud">
-            <p className="label hud-caption">{t.illustrative}</p>
-            {shownMetrics.map((m) => {
-              const v = hud[m.id];
-              const old = prevHud[m.id];
-              const tgt = targets[m.id];
-              const changed = old !== undefined && old !== null && old !== v && v !== undefined;
-              const worse =
-                m.better !== 'neutral' &&
-                typeof v === 'number' &&
-                typeof tgt === 'number' &&
-                (m.better === 'down' ? v > tgt : v < tgt);
-              return (
-                <div key={m.id} className={`metric${worse ? ' is-bad' : ''}${changed ? ' is-changed' : ''}`}>
-                  <dt className="label">
-                    {m.icon && (
-                      <span className={`metric-icon tinted tint-${tintas[c.metrics.indexOf(m) % tintas.length]}`} aria-hidden="true">
-                        <Icon name={m.icon} size={13} />
+          <div className="hud">
+            <dl className="hud-list">
+              {shownMetrics.map((m) => {
+                const v = hud[m.id];
+                const old = prevHud[m.id];
+                const tgt = targets[m.id];
+                const changed = old !== undefined && old !== null && old !== v && v !== undefined;
+                const worse =
+                  m.better !== 'neutral' &&
+                  typeof v === 'number' &&
+                  typeof tgt === 'number' &&
+                  (m.better === 'down' ? v > tgt : v < tgt);
+                const hasTgt = tgt !== undefined && tgt !== null;
+                const tgtText = hasTgt ? `${m.better === 'down' ? '≤' : '≥'} ${fmt(m, tgt)}` : '';
+                return (
+                  <div
+                    key={m.id}
+                    className={`metric${worse ? ' is-bad' : ''}${changed ? ' is-changed' : ''}`}
+                    title={`${m.label}${hasTgt ? ` · meta ${tgtText}` : ''}${changed ? ` · era ${fmt(m, old)}` : ''}`}
+                  >
+                    <dt className="label">
+                      {m.icon && (
+                        <span className="metric-icon" aria-hidden="true">
+                          <Icon name={m.icon} size={14} />
+                        </span>
+                      )}
+                      <span aria-hidden={m.curto ? true : undefined}>{m.curto ?? m.label}</span>
+                      {m.curto && <span className="sr-only">{m.label}</span>}
+                    </dt>
+                    <dd>
+                      <span className="metric-value" key={String(v)}>
+                        {fmt(m, v)}
                       </span>
-                    )}
-                    <span className="metric-name">{m.label}</span>
-                  </dt>
-                  <dd>
-                    <span className="metric-value" key={String(v)}>
-                      {fmt(m, v)}
-                    </span>
-                    {changed && <Delta m={m} from={old} to={v} compact />}
-                    {tgt !== undefined && tgt !== null && (
-                      <span className="metric-target">
-                        meta {m.better === 'down' ? '≤' : '≥'} {fmt(m, tgt)}
-                        {worse && (
-                          <>
-                            <strong aria-hidden="true"> ✗</strong>
-                            <span className="sr-only"> fora da meta</span>
-                          </>
-                        )}
-                      </span>
-                    )}
-                  </dd>
-                </div>
-              );
-            })}
-          </dl>
+                      {changed && <Delta m={m} from={old} to={v} compact />}
+                      {hasTgt && (
+                        <span className="metric-target">
+                          <span className="sr-only">meta </span>
+                          {tgtText}
+                          {worse && (
+                            <>
+                              <strong aria-hidden="true"> ✗</strong>
+                              <span className="sr-only"> fora da meta</span>
+                            </>
+                          )}
+                        </span>
+                      )}
+                    </dd>
+                  </div>
+                );
+              })}
+            </dl>
+            <p className="hud-caption">{t.illustrative}</p>
+          </div>
 
           <Diagram scene={scene} prev={pending ? null : before.scene} trace={trace} playKey={playKey} reduce={reduce} />
 
@@ -364,6 +374,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
                   <a
                     href={`#passo-${k + 1}`}
                     aria-current={k === i ? 'step' : undefined}
+                    title={s.short}
                     aria-label={`${t.step} ${k + 1} ${t.of} ${n}: ${t.stepKinds[s.kind]} — ${s.title}`}
                     onClick={(e) => {
                       e.preventDefault();
@@ -540,7 +551,7 @@ function Delta({
   from: number | null | undefined;
   to: number | null | undefined;
   label?: boolean;
-  /** No HUD: só a seta e o valor anterior (o atual já está ao lado). */
+  /** Na faixa de métricas: só a seta; o valor anterior vai para leitor de tela e para o title. */
   compact?: boolean;
 }) {
   const num = typeof from === 'number' && typeof to === 'number';
@@ -549,10 +560,11 @@ function Delta({
   const arrow = num ? (up ? '▲' : '▼') : '';
   return (
     compact ? (
-      <span className={`metric-delta${worse ? ' is-worse' : num ? ' is-better' : ''}`}>
-        {arrow && <span aria-hidden="true">{arrow} </span>}
-        <span className="sr-only">{up ? 'subiu' : 'caiu'}; </span>
-        era {fmt(m, from)}
+      <span className={`metric-trend${worse ? ' is-worse' : ''}`}>
+        <span aria-hidden="true">{arrow}</span>
+        <span className="sr-only">
+          {up ? 'subiu' : 'caiu'}; era {fmt(m, from)}
+        </span>
       </span>
     ) : (
     <span className={`metric-delta${worse ? ' is-worse' : num ? ' is-better' : ''}`}>

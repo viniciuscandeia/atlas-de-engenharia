@@ -29,12 +29,12 @@ export const encurtador = {
     { id: 'P7', text: 'Um link viral recebe 40% do pico.' },
   ],
   metrics: [
-    { id: 'pico', label: 'Pico de acessos', unit: 'rps', better: 'neutral', format: 'dec1', icon: 'atividade' },
-    { id: 'p99', label: 'Latência p99', unit: 'ms', better: 'down', format: 'int', icon: 'cronometro' },
-    { id: 'disp', label: 'Disponibilidade', unit: '%', better: 'up', format: 'dec2', icon: 'escudo' },
-    { id: 'custo', label: 'Custo', unit: 'R$/mês', better: 'down', format: 'brl', icon: 'moedas' },
-    { id: 'comp', label: 'Tipos de peça', unit: '', better: 'down', format: 'int', icon: 'pecas' },
-    { id: 'abuso', label: 'Remover abuso', unit: 'h', better: 'down', format: 'dec1', icon: 'bandeira' },
+    { id: 'pico', curto: 'Pico', label: 'Pico de acessos', unit: 'rps', better: 'neutral', format: 'dec1', icon: 'atividade' },
+    { id: 'p99', curto: 'p99', label: 'Latência p99', unit: 'ms', better: 'down', format: 'int', icon: 'cronometro' },
+    { id: 'disp', curto: 'No ar', label: 'Disponibilidade', unit: '%', better: 'up', format: 'dec2', icon: 'escudo' },
+    { id: 'custo', curto: 'Custo', label: 'Custo', unit: 'R$/mês', better: 'down', format: 'brl', icon: 'moedas' },
+    { id: 'comp', curto: 'Peças', label: 'Tipos de peça', unit: '', better: 'down', format: 'int', icon: 'pecas' },
+    { id: 'abuso', curto: 'Abuso', label: 'Remover abuso', unit: 'h', better: 'down', format: 'dec1', icon: 'bandeira' },
   ],
   steps: [
     {
