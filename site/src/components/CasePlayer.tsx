@@ -4,7 +4,7 @@ import type { Case, DecisionStep, Hud, MetricDef, SceneDelta, Step } from '../ca
 import { isDecision } from '../cases/types';
 import { applyScene, emptyScene, timeline, type SceneState } from '../cases';
 import Diagram from './Diagram';
-import { finishAll, reducedMotion, setMotionPref, switchTheme, closeDetails, onSummaryClick } from './motion';
+import { finishAll, reducedMotion, setMotionPref, closeDetails, onSummaryClick } from './motion';
 import { t } from '../i18n/pt-br';
 
 interface Progress {
@@ -52,13 +52,11 @@ export default function CasePlayer({ c, base, atlasTitles, proximo }: Props) {
   const [ready, setReady] = useState(false);
   const [goalsOpen, setGoalsOpen] = useState(false);
   const [reduce, setReduce] = useState(true);
-  const [dark, setDark] = useState(false);
   const prefsRef = useRef<HTMLDetailsElement>(null);
   const goalsRef = useRef<HTMLDetailsElement>(null);
   const glossRef = useRef<HTMLDetailsElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const consequenceRef = useRef<HTMLHeadingElement>(null);
-  const trailRef = useRef<HTMLDialogElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
 
@@ -77,7 +75,6 @@ export default function CasePlayer({ c, base, atlasTitles, proximo }: Props) {
     setProgress({ ...saved, passo, max: Math.max(saved.max, passo) });
     setGoalsOpen(load('pd:v1:objetivos-aberto', false));
     setReduce(reducedMotion());
-    setDark(document.documentElement.dataset.theme === 'dark');
     setReady(true);
     const onHash = () => {
       const i = Number(location.hash.replace('#passo-', '')) - 1;
@@ -225,13 +222,6 @@ export default function CasePlayer({ c, base, atlasTitles, proximo }: Props) {
   return (
     <div className="case" ref={rootRef} data-kind={kind}>
       <header className="case-header">
-        <a className="brand" href={`${base}/`}>
-          <img className="brand-mark" src={`${base}/icone.svg`} alt="" width={22} height={22} />
-          <span className="brand-name">{t.siteName}</span>
-        </a>
-        <button type="button" className="btn btn-ghost" aria-haspopup="dialog" onClick={() => trailRef.current?.showModal()}>
-          ☰ {t.trail}
-        </button>
         <div className="case-progress">
           <span className="case-title">{c.title}</span>
           <span className="text-small muted">
@@ -284,48 +274,9 @@ export default function CasePlayer({ c, base, atlasTitles, proximo }: Props) {
             >
               {t.reduceMotion}
             </button>
-            <button
-              type="button"
-              className="btn btn-ghost"
-              aria-pressed={dark}
-              onClick={(ev) => switchTheme(dark ? 'light' : 'dark', ev.currentTarget, () => setDark(!dark))}
-            >
-              {t.theme}
-            </button>
           </div>
         </details>
       </header>
-
-      <dialog className="trail" ref={trailRef} aria-labelledby="trail-title" onClick={(e) => e.target === trailRef.current && trailRef.current?.close()}>
-        <div className="trail-inner">
-          <div className="trail-head">
-            <h2 id="trail-title">{t.trail}</h2>
-            <button type="button" className="btn btn-ghost" onClick={() => trailRef.current?.close()}>
-              Fechar
-            </button>
-          </div>
-          <p className="label">Estudos de caso</p>
-          <p className="trail-case">{c.title}</p>
-          <ol className="trail-steps">
-            {c.steps.map((s, k) => (
-              <li key={s.id}>
-                <a
-                  href={`#passo-${k + 1}`}
-                  aria-current={k === i ? 'step' : undefined}
-                  onClick={() => trailRef.current?.close()}
-                >
-                  <span className={`shape k-${s.kind}`} aria-hidden="true">
-                    {t.stepShapes[s.kind]}
-                  </span>
-                  {s.title}
-                  {k <= progress.max && <span className="sr-only"> (visitado)</span>}
-                </a>
-              </li>
-            ))}
-          </ol>
-          <p className="text-small muted">Mais casos em breve.</p>
-        </div>
-      </dialog>
 
       <div className="case-body">
         <section className="stage-col" aria-label="Palco">

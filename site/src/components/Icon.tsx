@@ -1,7 +1,7 @@
 // Ícones de traço, 24×24, desenhados para o site (sem dependência).
 // Herdam a cor do texto; são decorativos (aria-hidden) — o rótulo vem do elemento pai.
 
-const P: Record<string, string> = {
+const P = {
   menu: 'M4 7h16M4 12h16M4 17h16',
   busca: 'M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13zM15.5 15.5L20 20',
   sol: 'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',
@@ -28,7 +28,7 @@ const P: Record<string, string> = {
   conceitos: 'M12 3.5a5.5 5.5 0 0 0-3.2 10c.7.5 1.2 1.3 1.2 2.2V17h4v-1.3c0-.9.5-1.7 1.2-2.2A5.5 5.5 0 0 0 12 3.5zM10 20h4',
   globo: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z',
   nivel: 'M5 19v-3M10 19v-7M15 19v-11M20 19V4',
-};
+} satisfies Record<string, string>;
 
 export type IconName = keyof typeof P;
 

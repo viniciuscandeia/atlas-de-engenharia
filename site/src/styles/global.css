@@ -372,3 +372,157 @@ kbd {
   display: grid;
   gap: var(--space-1);
 }
+
+/* Gaveta da trilha */
+.trail {
+  margin: 0;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(24rem, 90vw);
+  padding: 0;
+  border: 0;
+  border-right: 1px solid var(--border);
+  background: var(--overlay);
+  color: var(--text);
+  box-shadow: var(--shadow-overlay);
+}
+.trail[open] {
+  animation: slide-in var(--dur-reveal) var(--ease-enter);
+}
+.trail::backdrop {
+  background: rgb(0 0 0 / 0.35);
+}
+.trail-inner {
+  padding: var(--space-4);
+}
+.trail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.trail-head h2 {
+  font-size: var(--text-h3);
+  margin: 0;
+}
+.trail-case {
+  font-weight: 600;
+  margin: var(--space-1) 0 var(--space-2);
+}
+.trail-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-4);
+  display: grid;
+  gap: 2px;
+}
+.trail-steps a {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  padding: var(--space-2);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  text-decoration: none;
+  font-size: var(--text-small);
+}
+.trail-steps a:hover {
+  background: var(--stage);
+}
+.trail-steps a[aria-current] {
+  background: var(--action-subtle);
+  outline: 2px solid var(--action);
+  outline-offset: -2px;
+  font-weight: 600;
+}
+/* Gaveta do curso */
+.gaveta .trail-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 100%;
+}
+.modulo summary {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  list-style: none;
+}
+.modulo summary::-webkit-details-marker {
+  display: none;
+}
+.modulo summary:hover {
+  background: var(--stage);
+}
+.modulo-num {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  font-size: var(--text-small);
+}
+.modulo-titulo {
+  flex: 1;
+  font-weight: 600;
+}
+.modulo .trail-steps {
+  margin: 0 0 var(--space-2) var(--space-4);
+}
+.trail-steps .item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  text-decoration: none;
+  font-size: var(--text-small);
+}
+.item-titulo {
+  flex: 1;
+}
+.item.is-planejado {
+  color: var(--text-muted);
+}
+.item[data-status='concluido'] .item-estado {
+  color: var(--status-positive);
+}
+.gaveta-rodape {
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+:root[data-theme='dark'] .trail {
+  border-color: var(--border-strong);
+}
+@keyframes slide-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+/* Tema: lua no claro, sol no escuro */
+:root[data-theme='dark'] .so-claro,
+:root:not([data-theme='dark']) .so-escuro {
+  display: none;
+}
+
+/* Tela cheia (item da trilha): cabeçalho + conteúdo ocupando a janela */
+body.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+body.app > main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+body.app .site-header {
+  padding-inline: var(--space-4);
+}

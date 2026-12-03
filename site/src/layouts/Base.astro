@@ -2,14 +2,18 @@
 import '../styles/global.css';
 import { url } from '../lib/url';
 import { t } from '../i18n/pt-br';
+import Icon from '../components/Icon';
+import Gaveta from '../components/Gaveta.astro';
 
 interface Props {
   title: string;
   description?: string;
-  /** Página do caso controla o próprio cabeçalho. */
-  bare?: boolean;
+  /** Tela cheia (item da trilha): a página ocupa a altura da janela. */
+  app?: boolean;
+  /** Id do item aberto, marcado na gaveta. */
+  atual?: string;
 }
-const { title, description = t.tagline, bare = false } = Astro.props;
+const { title, description = t.tagline, app = false, atual } = Astro.props;
 const fullTitle = title === t.siteName ? title : `${title} · ${t.siteName}`;
 ---
 
@@ -34,20 +38,24 @@ const fullTitle = title === t.siteName ? title : `${title} · ${t.siteName}`;
       } catch {}
     </script>
   </head>
-  <body>
+  <body class:list={{ app }}>
     <a class="skip" href="#conteudo">{t.skip}</a>
-    {
-      !bare && (
-        <header class="site-header">
-          <a class="brand" href={url('/')}>
-            <img class="brand-mark" src={url('/icone.svg')} alt="" width="22" height="22" /> {t.siteName}
-          </a>
-          <span class="spacer" />
-          <a class="btn btn-ghost" href={url('/busca/')}>{t.search}</a>
-          <button class="btn btn-ghost" type="button" data-theme-toggle>{t.theme}</button>
-        </header>
-      )
-    }
+    <header class="site-header" data-pagefind-ignore>
+      <button class="btn btn-icon" type="button" data-gaveta-abrir aria-haspopup="dialog" aria-label={t.trail}>
+        <Icon name="menu" />
+      </button>
+      <a class="brand" href={url('/')}>
+        <img class="brand-mark" src={url('/icone.svg')} alt="" width="22" height="22" />
+        <span class="brand-name">{t.siteName}</span>
+      </a>
+      <span class="spacer"></span>
+      <a class="btn btn-icon" href={url('/busca/')} aria-label={t.search}><Icon name="busca" /></a>
+      <button class="btn btn-icon" type="button" data-theme-toggle aria-label={t.theme}>
+        <Icon name="lua" className="so-claro" />
+        <Icon name="sol" className="so-escuro" />
+      </button>
+    </header>
+    <Gaveta atual={atual} />
     <main id="conteudo">
       <slot />
     </main>

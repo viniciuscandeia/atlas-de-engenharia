@@ -22,7 +22,7 @@ const proximo = seguinte && !isPlanejado(seguinte) ? { title: seguinte.title, hr
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
-<Base title={c.title} description={c.summary} bare>
+<Base title={c.title} description={c.summary} app atual={c.id}>
   <CasePlayer client:load c={c} base={base} atlasTitles={atlasTitles} proximo={proximo} />
   <h1 class="sr-only">{c.title}</h1>
   {/* Só para o índice de busca: o Pagefind lê o HTML; leitores de tela não (o texto já está no player). */}

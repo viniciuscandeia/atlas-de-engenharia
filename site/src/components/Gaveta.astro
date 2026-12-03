@@ -1,0 +1,111 @@
+---
+// Gaveta do curso: módulos, itens e progresso. Aberta pelo botão de menu do cabeçalho.
+import Icon from './Icon';
+import { modulos, trilha } from '../cases';
+import { isDecision, isPlanejado } from '../cases/types';
+import { itemPath, url } from '../lib/url';
+
+interface Props {
+  /** Id do item aberto: marcado e com o módulo aberto. */
+  atual?: string;
+}
+const { atual } = Astro.props;
+const moduloAtual = trilha.find((i) => i.id === atual)?.modulo ?? modulos[0].id;
+---
+
+<dialog class="trail gaveta" id="gaveta" aria-labelledby="gaveta-title" data-pagefind-ignore>
+  <div class="trail-inner">
+    <div class="trail-head">
+      <h2 id="gaveta-title">Trilha</h2>
+      <button type="button" class="btn btn-icon" data-gaveta-fechar aria-label="Fechar">
+        <Icon name="fechar" />
+      </button>
+    </div>
+    {
+      modulos.map((m) => {
+        const itens = trilha.filter((i) => i.modulo === m.id);
+        return (
+          <details class="modulo" open={m.id === moduloAtual}>
+            <summary>
+              <span class="modulo-num">{String(m.numero).padStart(2, '0')}</span>
+              <span class="modulo-titulo">{m.titulo}</span>
+              <span class="text-small muted" data-modulo-prog={m.id} data-total={itens.length}>
+                0/{itens.length}
+              </span>
+            </summary>
+            <ol class="trail-steps">
+              {itens.map((i) =>
+                isPlanejado(i) ? (
+                  <li>
+                    <span class="item is-planejado">
+                      <Icon name={i.formato} size={18} />
+                      <span class="item-titulo">{i.title}</span>
+                      <span class="text-small muted">em breve</span>
+                    </span>
+                  </li>
+                ) : (
+                  <li>
+                    <a
+                      class="item"
+                      href={url(itemPath(i))}
+                      aria-current={i.id === atual ? 'page' : undefined}
+                      data-item={i.id}
+                      data-modulo={m.id}
+                      data-passos={i.steps.length}
+                      data-decisoes={i.steps.filter(isDecision).map((s) => s.id).join(',')}
+                    >
+                      <Icon name={i.formato} size={18} />
+                      <span class="item-titulo">{i.title}</span>
+                      <span class="item-estado" data-estado aria-hidden="true">○</span>
+                      <span class="sr-only" data-estado-sr>não iniciado</span>
+                    </a>
+                  </li>
+                ),
+              )}
+            </ol>
+          </details>
+        );
+      })
+    }
+    <div class="gaveta-rodape">
+      <p class="text-small muted" data-prog-total data-total={trilha.length}>0 de {trilha.length} itens concluídos</p>
+      <a class="btn btn-sm" href={url('/atlas/')}><Icon name="atlas" size={18} /> Atlas</a>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import { estado, metaDe } from '../lib/progresso';
+
+  const g = document.getElementById('gaveta') as HTMLDialogElement;
+  const marcas = { concluido: ['✓', 'concluído'], andamento: ['◐', 'em andamento'], novo: ['○', 'não iniciado'] };
+
+  function atualizar() {
+    const feitos = new Map<string, number>();
+    let total = 0;
+    g.querySelectorAll<HTMLAnchorElement>('a[data-item]').forEach((a) => {
+      const e = estado(metaDe(a));
+      a.dataset.status = e;
+      a.querySelector('[data-estado]')!.textContent = marcas[e][0];
+      a.querySelector('[data-estado-sr]')!.textContent = marcas[e][1];
+      if (e === 'concluido') {
+        feitos.set(a.dataset.modulo!, (feitos.get(a.dataset.modulo!) ?? 0) + 1);
+        total++;
+      }
+    });
+    g.querySelectorAll<HTMLElement>('[data-modulo-prog]').forEach((s) => {
+      s.textContent = `${feitos.get(s.dataset.moduloProg!) ?? 0}/${s.dataset.total}`;
+    });
+    const t = g.querySelector<HTMLElement>('[data-prog-total]')!;
+    t.textContent = `${total} de ${t.dataset.total} itens concluídos`;
+  }
+
+  document.querySelectorAll('[data-gaveta-abrir]').forEach((b) =>
+    b.addEventListener('click', () => {
+      atualizar();
+      g.showModal();
+    }),
+  );
+  g.querySelector('[data-gaveta-fechar]')!.addEventListener('click', () => g.close());
+  g.addEventListener('click', (e) => e.target === g && g.close());
+</script>

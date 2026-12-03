@@ -3,7 +3,8 @@
 .case {
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
+  flex: 1;
+  min-height: 0;
 }
 
 /* Cores por tipo de passo */
@@ -82,67 +83,6 @@
   color: var(--status-positive);
 }
 
-/* Gaveta da trilha */
-.trail {
-  margin: 0;
-  height: 100dvh;
-  max-height: 100dvh;
-  width: min(24rem, 90vw);
-  padding: 0;
-  border: 0;
-  border-right: 1px solid var(--border);
-  background: var(--overlay);
-  color: var(--text);
-  box-shadow: var(--shadow-overlay);
-}
-.trail[open] {
-  animation: slide-in var(--dur-reveal) var(--ease-enter);
-}
-.trail::backdrop {
-  background: rgb(0 0 0 / 0.35);
-}
-.trail-inner {
-  padding: var(--space-4);
-}
-.trail-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.trail-head h2 {
-  font-size: var(--text-h3);
-  margin: 0;
-}
-.trail-case {
-  font-weight: 600;
-  margin: var(--space-1) 0 var(--space-2);
-}
-.trail-steps {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 var(--space-4);
-  display: grid;
-  gap: 2px;
-}
-.trail-steps a {
-  display: flex;
-  gap: var(--space-2);
-  align-items: baseline;
-  padding: var(--space-2);
-  border-radius: var(--radius-control);
-  color: var(--text);
-  text-decoration: none;
-  font-size: var(--text-small);
-}
-.trail-steps a:hover {
-  background: var(--stage);
-}
-.trail-steps a[aria-current] {
-  background: var(--action-subtle);
-  outline: 2px solid var(--action);
-  outline-offset: -2px;
-  font-weight: 600;
-}
 .shape {
   color: var(--k);
   font-size: var(--text-label);
@@ -1207,8 +1147,11 @@
 
 /* Desktop: tela única, só o trilho rola */
 @media (min-width: 72em) and (min-height: 36em) {
-  .case {
+  body.app {
     height: 100dvh;
+    overflow: hidden;
+  }
+  .case {
     overflow: hidden;
   }
   .case-body {
@@ -1256,18 +1199,6 @@
   }
 }
 
-@media (max-width: 40em) {
-  .brand-name {
-    /* Some só da tela: o link continua com nome para leitor de tela. */
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
-
 @keyframes fade {
   from { opacity: 0; }
 }
@@ -1279,9 +1210,6 @@
 }
 @keyframes pop {
   40% { transform: scale(1.06); }
-}
-@keyframes slide-in {
-  from { transform: translateX(-100%); }
 }
 @keyframes cue {
   0% { opacity: 0.9; }
@@ -1300,7 +1228,7 @@
 }
 
 /* Escuro: sem sombra de sobreposição, a borda forte separa o painel do fundo. */
-:root[data-theme='dark'] :is(.goals-panel, .prefs-panel, .trail) {
+:root[data-theme='dark'] :is(.goals-panel, .prefs-panel) {
   border-color: var(--border-strong);
 }
 
