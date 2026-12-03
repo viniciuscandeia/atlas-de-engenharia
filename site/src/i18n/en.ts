@@ -31,6 +31,8 @@ export const t: Strings = {
   confirm: 'Confirm choice',
   chooseFirst: 'Pick an option',
   consequence: 'Consequence',
+  verdictRec: 'You picked the recommended option.',
+  verdictOther: 'You picked {a}. The recommended one is {b}.',
   yourChoice: 'Your choice',
   recommended: 'Recommended',
   tryAnother: 'Try another option',

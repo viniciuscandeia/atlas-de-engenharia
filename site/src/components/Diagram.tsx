@@ -243,7 +243,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
           { transform: `translate(${((from.x - to.x) / 100) * box.w}px, ${((from.y - to.y) / 100) * box.h}px)` },
           { transform: 'none' },
         ],
-        { duration: 400, easing: EASE_STANDARD },
+        { duration: 820, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' },
       );
     }
     lastCell.current = next;
@@ -527,7 +527,9 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
                   : {
                       left: e.kind === 'nota' ? `clamp(var(--half), ${p.x}%, calc(100% - var(--half)))` : `${p.x}%`,
                       top: `${p.y}%`,
-                    }
+                      // Entrada escalonada de trás para a frente (vista iso).
+                      '--i': e.col + e.row,
+                    } as React.CSSProperties
               }
             >
               {e.kind !== 'nota' && <Block kind={e.kind} />}

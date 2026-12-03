@@ -1012,43 +1012,54 @@
   color: var(--surface);
 }
 
-.decision.is-revealed {
-  animation: rise var(--dur-reveal) var(--ease-expressive);
+/* Resultado: moldura parada; veredito e linhas sobem escalonados. */
+.decision.is-revealed :is(.consequence-title, .verdict-path, .options-result li, .explanation) {
+  animation: rise var(--dur-reveal) var(--ease-enter) calc(var(--n, 0) * 40ms) backwards;
 }
 .consequence-title {
   font-size: var(--text-h3);
   line-height: 1.3;
-  margin: 0 0 var(--space-3);
+  margin: 0 0 var(--space-2);
+}
+.consequence-title.is-rec > span {
+  color: var(--status-positive);
 }
 .consequence-title:focus {
   outline: none;
 }
+.verdict-path {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-small);
+  color: var(--text-muted);
+}
+.verdict-path > span {
+  color: var(--step-decisao);
+}
+/* Opções viram linhas (sem cartão): divisória de 1 px; a escolhida ganha fundo azul claro. */
 .options-result {
   list-style: none;
-  margin: 0 0 var(--space-4);
+  margin: var(--space-3) 0 0;
   padding: 0;
-  display: grid;
-  gap: var(--space-2);
+  border-bottom: 1px solid var(--border);
 }
 .options-result li {
   display: flex;
   gap: var(--space-3);
   align-items: flex-start;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
+  padding: var(--space-3) var(--space-2);
+  border-top: 1px solid var(--border);
   color: var(--text-muted);
   font-size: var(--text-small);
   line-height: 1.45;
 }
 .options-result .option-letter {
-  inline-size: 1.625rem;
-  block-size: 1.625rem;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
   border-color: var(--border-strong);
   font-size: var(--text-label);
 }
 .options-result li.is-chosen {
-  border: 2px solid var(--action);
+  background: var(--action-subtle);
   color: var(--text);
 }
 .options-result li.is-chosen .option-letter {
@@ -1058,6 +1069,10 @@
 }
 .options-result li.is-rec {
   color: var(--text);
+}
+.options-result li.is-rec:not(.is-chosen) .option-letter {
+  border-color: var(--step-decisao);
+  color: var(--step-decisao);
 }
 .result-main {
   display: grid;
@@ -1107,8 +1122,10 @@
 }
 .explanation {
   margin-top: var(--space-4);
-  padding-top: var(--space-4);
-  border-top: var(--edge-width) dashed var(--border-strong);
+}
+.explanation-label {
+  margin: 0 0 var(--space-1) !important;
+  color: var(--text-muted);
 }
 .explanation + .btn {
   margin-top: var(--space-2);
@@ -1499,7 +1516,20 @@
   left: 0;
   top: 0;
   transform-origin: 0 0;
-  transition: transform var(--dur-stage) var(--ease-standard);
+  transition: transform var(--dur-move) var(--ease-inout);
+}
+/* Vista iso: o sólido cai de cima com leve rebote, de trás para a frente; a ligação chega depois. */
+.stage.is-iso .world > .node:not(.kind-nota, .mark-removido) {
+  animation:
+    node-drop var(--dur-enter) var(--ease-back) calc(var(--i, 0) * 70ms) backwards,
+    fade calc(var(--dur-enter) * 0.6) var(--ease-out) calc(var(--i, 0) * 70ms) backwards;
+}
+.stage.is-iso .link,
+.stage.is-iso .link-label {
+  animation-delay: var(--dur-enter);
+}
+@keyframes node-drop {
+  from { transform: translateY(-48px); }
 }
 /* Cor por tipo de peça (a forma e o nome continuam dizendo o tipo; a cor só ajuda a achar). */
 .kind-servico { --hue: var(--kind-servico); }

@@ -611,15 +611,31 @@ function DecisionBlock({ d, chosen, selected, onSelect, onConfirm, onRetry, cons
     <div className={`decision${selected === chosen ? ' is-revealed' : ''}`}>
       {head}
       <div className="decision-body">
-        <h3 ref={consequenceRef} tabIndex={-1} className="consequence-title">
-          {t.consequence}
+        {/* Veredito primeiro: o que você escolheu e qual era a recomendada. */}
+        <h3 ref={consequenceRef} tabIndex={-1} className={`consequence-title${isRec ? ' is-rec' : ''}`}>
+          {isRec ? (
+            <>
+              <span aria-hidden="true">✓ </span>
+              {t.verdictRec}
+            </>
+          ) : (
+            t.verdictOther
+              .replace('{a}', LETTERS[d.options.findIndex((o) => o.id === chosen)])
+              .replace('{b}', LETTERS[d.options.findIndex((o) => o.id === d.recommended)])
+          )}
         </h3>
+        {!isRec && (
+          <p className="verdict-path">
+            <span aria-hidden="true">◆ </span>
+            {t.followsRecommended}
+          </p>
+        )}
         <ol className="options-result">
           {d.options.map((o, k) => {
             const mine = o.id === chosen;
             const rec = o.id === d.recommended;
             return (
-              <li key={o.id} className={`${mine ? 'is-chosen' : ''}${rec ? ' is-rec' : ''}`}>
+              <li key={o.id} className={`${mine ? 'is-chosen' : ''}${rec ? ' is-rec' : ''}`} style={{ '--n': k } as React.CSSProperties}>
                 <span className="option-letter" aria-hidden="true">
                   {LETTERS[k]}
                 </span>
@@ -649,12 +665,12 @@ function DecisionBlock({ d, chosen, selected, onSelect, onConfirm, onRetry, cons
           })}
         </ol>
         <div className="explanation">
+          <p className="label explanation-label">{t.why}</p>
           {d.explanation.map((p, k) => (
             <p key={k}>{inline(p)}</p>
           ))}
-          {!isRec && <p className="text-small muted">{t.followsRecommended}</p>}
         </div>
-        <button type="button" className="btn" onClick={onRetry}>
+        <button type="button" className="btn btn-sm" onClick={onRetry}>
           ↺ {t.tryAnother}
         </button>
       </div>

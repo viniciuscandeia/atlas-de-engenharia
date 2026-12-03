@@ -41,6 +41,8 @@ export const t = {
   confirm: 'Confirmar escolha',
   chooseFirst: 'Escolha uma opção',
   consequence: 'Consequência',
+  verdictRec: 'Você escolheu a recomendada.',
+  verdictOther: 'Você escolheu {a}. A recomendada é {b}.',
   yourChoice: 'Sua escolha',
   recommended: 'Recomendado',
   tryAnother: 'Experimentar outra opção',
