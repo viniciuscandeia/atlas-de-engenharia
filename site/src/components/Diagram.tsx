@@ -304,11 +304,11 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
       if (!(await run(el.animate(frames, { duration: dur, easing: EASE_STANDARD, fill: 'forwards' })))) return;
       if (volta === 0) setArrived(i + 1);
     }
-    // Fim da volta: falha fica parada onde barrou por um tempo; depois o pacote some e recomeça.
-    const hold = trace[trace.length - 1]?.kind === 'falha' ? 1400 : 0;
-    if (hold && !(await run(el.animate([{ opacity: 1 }, { opacity: 1 }], { duration: hold, fill: 'forwards' })))) return;
-    el.hidden = true;
-    if (!(await run(el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1600 })))) return;
+    // Fim da volta: o × da falha fica onde barrou até a volta seguinte; os outros somem e recomeçam.
+    const fail = trace[trace.length - 1]?.kind === 'falha';
+    if (!fail) el.hidden = true;
+    const o = fail ? 1 : 0;
+    if (!(await run(el.animate([{ opacity: o }, { opacity: o }], { duration: fail ? 3000 : 1600 })))) return;
     }
   };
 
