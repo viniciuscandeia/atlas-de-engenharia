@@ -1,55 +1,143 @@
-# Atlas de Engenharia
+<div align="center">
 
-Base de conhecimento em markdown sobre **técnicas** de engenharia de sistemas, independente de tecnologia. Ela foi escrita para agentes de IA que projetam, constroem e revisam sistemas, e também serve para pessoas que querem um guia direto e com fontes.
+<h1>🧭 Atlas de Engenharia</h1>
 
-Aqui não há código de produto. O objetivo é reunir o conhecimento necessário para construir um sistema bem feito: modelagem de dados, arquitetura, design de código, escalabilidade, resiliência, segurança, testes, operação, custo e outros assuntos.
+**Aprenda a planejar a arquitetura de um sistema decidindo de verdade, com a consequência na tela antes da explicação.**
 
-## Como usar
+<a href="https://viniciuscandeia.com.br/atlas-de-engenharia/"><img src="docs/readme/caso.png" alt="Estudo de caso do encurtador de URL: painel de métricas no alto, diagrama isométrico com usuário, sistema ainda desconhecido e site de destino, trilha de 16 passos embaixo e o texto do passo à direita" width="800"></a>
 
-1. Abra o [`INDICE.md`](INDICE.md). Ele lista os 30 assuntos, informa quando ler cada um e mostra o status de cada assunto.
-2. Entre no `INDICE.md` do assunto. Lá estão as regras-núcleo, o mapa de tópicos e a ordem de leitura por cenário.
+**[Abrir o site →](https://viniciuscandeia.com.br/atlas-de-engenharia/)**
+
+</div>
+
+## 👋 O que é
+
+Duas coisas no mesmo repositório:
+
+- **O site**: estudos de caso guiados. Você recebe um pedido real ("faz um encurtador de links"), toma as decisões de arquitetura e vê o efeito de cada escolha num diagrama vivo e num painel de métricas. Só depois vem a explicação.
+- **O atlas**: uma base de conhecimento em markdown com 30 assuntos de engenharia de sistemas, de requisitos a custo, independente de tecnologia. Foi escrita para agentes de IA que projetam e revisam sistemas, e também serve para pessoas que querem um guia direto e com fontes.
+
+O site foi feito para quem **não sabe nada de arquitetura ainda**: todo termo técnico é explicado no passo em que aparece pela primeira vez. Sem conta e sem rastreamento.
+
+## 🧭 A trilha do primeiro caso
+
+**Encurtador de URL**: 16 passos, 8 decisões, cerca de 25 minutos.
+
+| # | Passo | Tipo |
+|--:|-------|------|
+| 1 | Faz um encurtador igual àquele famoso | ▲ problema |
+| 2 | O que precisa ser bom? | ◆ decisão |
+| 3 | Conta de guardanapo | ● solução |
+| 4 | Decidir agora ou adiar com gatilho | ◐ trade-off |
+| 5 | Por onde começar a estrutura? | ◆ decisão |
+| 6 | Onde guardar os links? | ◆ decisão |
+| 7 | Como gerar o código curto? | ◆ decisão |
+| 8 | Redirecionamento permanente ou temporário? | ◆ decisão |
+| 9 | Esqueleto ambulante no ar | ● solução |
+| 10 | Semana 3: o domínio entrou numa lista de bloqueio | ▲ problema |
+| 11 | Como conter o abuso? | ◆ decisão |
+| 12 | O produto quer contar cliques | ◆ decisão |
+| 13 | Mês 6: as metas estouraram | ▲ problema |
+| 14 | O que fazer agora? | ◆ decisão |
+| 15 | O que ganhamos e o que pagamos | ◐ trade-off |
+| 16 | Decisões registradas | ■ resumo |
+
+Mais casos em breve.
+
+## ⌨️ Como estudar
+
+1. Abra o [site](https://viniciuscandeia.com.br/atlas-de-engenharia/) e comece o caso.
+2. Leia o passo à direita. Termos novos aparecem no bloco **Conceitos novos**, antes de você precisar deles.
+3. Nos passos ◆, escolha uma opção e **confirme**. O diagrama e o painel mostram o que a escolha custa.
+4. Leia a consequência de **todas** as opções, não só da sua.
+5. Quer tentar de novo? **Experimentar outra opção**.
+6. Esqueceu uma palavra? O **Glossário** no topo reúne tudo o que já apareceu.
+7. Quer ir mais fundo? Cada passo aponta para os tópicos do atlas.
+
+## ✨ Recursos
+
+| | |
+|---|---|
+| 🧊 **Diagrama isométrico vivo** | cresce a cada passo; o que entrou, mudou ou saiu ganha marca |
+| ✉️ **Caminho da requisição** | um cartão percorre as ligações na ordem, com pausa e câmera lenta |
+| 📊 **Painel de métricas** | pico de acessos, latência p99, disponibilidade, custo, comparados com as metas |
+| 📚 **Conceitos antes do uso** | cada termo explicado no passo em que aparece, mais um glossário |
+| 🔀 **Todas as consequências** | as opções que você não escolheu também são explicadas |
+| 🔎 **Busca** | nos casos e nos tópicos do atlas publicados |
+| 🌗 **Tema claro e escuro** | troca com revelação circular |
+| 💾 **Progresso local** | fica só no seu navegador |
+| 🐢 **Movimento reduzido** | respeita a preferência do sistema e tem botão próprio |
+
+## ✅ Fidelidade
+
+O atlas não é texto de memória:
+
+- cada tópico tem **pelo menos 4 fontes, de 3 tipos, com 1 livro**, e todas foram de fato consultadas;
+- o registro de todas as fontes abertas fica em `_pesquisa/fontes/`;
+- nomes de produto só aparecem nas referências: as regras valem para qualquer stack;
+- quando as fontes divergem, o tópico adota a posição dominante e registra a minoritária;
+- `python3 _pesquisa/verificar.py <assunto>` confere seções, frontmatter, mínimo de fontes, nomes de produto e links internos.
+
+No site, as contas de carga e espaço (por exemplo, 100 mil acessos por dia, ou 1,16 por segundo) são calculadas; latência, disponibilidade e custo são **valores ilustrativos**, plausíveis, para comparar opções.
+
+## 📖 O atlas para agentes
+
+1. Abra o [`INDICE.md`](INDICE.md): os 30 assuntos, quando ler cada um e uma sequência sugerida para planejar um sistema novo.
+2. Entre no `INDICE.md` do assunto: regras-núcleo, mapa de tópicos e ordem de leitura por cenário.
 3. Leia só os tópicos de que precisa.
 
-Para usar com um agente, aponte o agente para o `INDICE.md` da raiz, por exemplo com uma referência no `CLAUDE.md` ou num prompt de sistema, e deixe que ele navegue pelos links.
+Para usar com um agente, aponte para o `INDICE.md` da raiz (por exemplo, no `CLAUDE.md` ou num prompt de sistema) e deixe que ele navegue pelos links.
 
-## Formato de cada tópico
+Todo tópico segue o [modelo](_pesquisa/modelo-topico.md): **Conceitos**, **Regras** (DEVE, DEVERIA, EVITAR, cada uma com o porquê), **Decisões** (se, faça, senão), **Checklist**, **Antipadrões**, **Exemplo agnóstico** e **Referências**. Um tópico com mais de cerca de 500 linhas vira subpasta com seu próprio `INDICE.md`.
 
-Todo tópico segue o mesmo modelo ([`_pesquisa/modelo-topico.md`](_pesquisa/modelo-topico.md)):
+## 🚀 Rodar o site localmente
 
-- **Conceitos**: definições e modelo mental.
-- **Regras**: numeradas, no formato DEVE, DEVERIA ou EVITAR, cada uma com o porquê.
-- **Decisões**: tabela com as colunas "se", "faça" e "senão".
-- **Checklist**: o que conferir ao planejar e ao revisar.
-- **Antipadrões**: o sinal observável e a correção.
-- **Exemplo agnóstico**: pseudocódigo ou esquema neutro.
-- **Referências**: livros, artigos, blogs e guias que foram de fato consultados. Cada tópico tem pelo menos 4 fontes, de pelo menos 3 tipos, com pelo menos 1 livro.
+Você precisa de **Node 22.23.4 ou mais novo**.
 
-O texto evita nomes de produto: tecnologias específicas aparecem só nas referências. Quando as fontes divergem, o tópico adota a posição dominante e registra a minoritária em uma nota.
+```sh
+git clone https://github.com/viniciuscandeia/atlas-de-engenharia.git
+cd atlas-de-engenharia/site
+npm install
+npm run dev        # http://localhost:4321/atlas-de-engenharia/
+```
 
-Um tópico que passa de cerca de 500 linhas vira uma subpasta, com seu próprio `INDICE.md`.
+A busca só funciona sobre o build (`npm run build && npm run preview`). Deploy, domínio e armadilhas estão no [README do site](site/README.md).
 
-## Estrutura
+## ♿ Acessibilidade
+
+- Navegação por teclado, inclusive as setas ← → entre os passos;
+- o diagrama tem equivalente em texto: **Componentes e ligações** e o caminho da requisição;
+- animações respeitam `prefers-reduced-motion` e podem ser desligadas em **Ajustes**;
+- contraste conferido por script nos dois temas (`npm run check:contrast`);
+- layout que se adapta ao celular.
+
+## 🔒 Privacidade
+
+Nada sai do seu navegador. Sem contas, sem rastreadores, sem cookies. Tema, preferência de movimento e progresso ficam no `localStorage`, com o prefixo `pd:v1:`.
+
+## 🛠️ Desenvolvimento
 
 ```
-INDICE.md              porta de entrada: assuntos, status e ordem de planejamento
+INDICE.md              porta de entrada do atlas: assuntos, status e ordem de planejamento
 assuntos/<assunto>/    INDICE.md do assunto e um arquivo (ou subpasta) por tópico
-_pesquisa/             bastidores: escopo dos assuntos, tópicos planejados,
-                       registro das fontes abertas e verificador
+_pesquisa/             escopo e fronteiras dos assuntos, tópicos planejados, fontes e verificador
+site/                  o site (Astro + React); casos em site/src/cases/
+docs/                  decisões, planejamento visual e a imagem deste README
 ```
 
-## Como o conteúdo é produzido
+Para o atlas: um agente define os tópicos de cada assunto a partir de [`_pesquisa/assuntos.json`](_pesquisa/assuntos.json); um agente por tópico pesquisa e escreve seguindo o modelo; o verificador confere o resultado.
 
-Para cada assunto, um agente define a lista de tópicos a partir do escopo e das fronteiras registradas em [`_pesquisa/assuntos.json`](_pesquisa/assuntos.json). Em seguida, um agente por tópico pesquisa na web e escreve o arquivo seguindo o modelo. Por fim, o script [`_pesquisa/verificar.py`](_pesquisa/verificar.py) confere:
+Para o site: veja o [README do site](site/README.md) (rodar, checar, publicar, adicionar um caso) e o [DESIGN.md](site/DESIGN.md).
 
-- as seções e o frontmatter;
-- o mínimo de fontes;
-- a ausência de nomes de produto fora das referências;
-- os links internos.
+A imagem deste README é uma captura do site:
 
-```bash
-python3 _pesquisa/verificar.py <assunto>
+```sh
+cd site && npm run build && npm run preview &
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+  --window-size=1440,900 --virtual-time-budget=4000 --screenshot=../docs/readme/caso.png \
+  "http://localhost:4321/atlas-de-engenharia/casos/encurtador-de-url/"
 ```
 
-## Status
+## 📜 Licença
 
-Os assuntos são escritos em rodadas. O status de cada um, pronto ou pendente, fica na tabela do [`INDICE.md`](INDICE.md).
+Duas licenças ([LICENSE](LICENSE)): o código (`site/` e scripts) é [MIT](LICENSE); o conteúdo (`assuntos/`, `INDICE.md`, `docs/` e os textos dos estudos de caso) é [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br).
