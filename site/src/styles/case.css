@@ -272,6 +272,12 @@
 .stage:not(.is-narrow) {
   min-height: 22rem;
 }
+.stage.is-narrow {
+  min-height: 24rem;
+}
+.stage.is-narrow .node {
+  max-width: 32%;
+}
 .links {
   position: absolute;
   inset: 0;
@@ -304,22 +310,72 @@
   margin-right: 0.25em;
 }
 
+/* Nós: bloco isométrico + etiqueta. O ponto (left/top) é o centro da base do bloco. */
 .node {
   position: absolute;
-  translate: -50% -50%;
+  translate: -50% calc(var(--cell) * -0.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: max-content;
+  max-width: min(11rem, 19%);
+  text-align: center;
+  z-index: 2;
+  animation: node-in var(--dur-reveal) var(--ease-enter);
+  --hue: var(--text-muted);
+}
+.block {
+  width: var(--cell);
+  height: var(--cell);
+  overflow: visible;
+}
+.block polygon,
+.block path,
+.block ellipse {
+  stroke: var(--text);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.face-top { fill: color-mix(in oklab, var(--hue) 18%, var(--surface)); }
+.face-left { fill: color-mix(in oklab, var(--hue) 34%, var(--surface)); }
+.face-right { fill: color-mix(in oklab, var(--hue) 52%, var(--surface)); }
+.face-mid { fill: color-mix(in oklab, var(--hue) 42%, var(--surface)); }
+.slab .face-top,
+.device .face-top { fill: var(--surface); }
+.slab .face-left,
+.device .face-left { fill: color-mix(in oklab, var(--text) 8%, var(--surface)); }
+.slab .face-right,
+.device .face-right,
+.block .device-back { fill: color-mix(in oklab, var(--text) 22%, var(--surface)); }
+.block .screen { fill: color-mix(in oklab, var(--hue) 45%, var(--surface)); stroke-width: 1; }
+.block .glyph-fill { fill: color-mix(in oklab, var(--text) 12%, var(--surface)); stroke-width: 1; }
+.block .glyph {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.block .edge {
+  fill: none;
+  stroke-width: 1;
+}
+.node-pill {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  min-width: 6rem;
-  max-width: min(10rem, 30%);
-  padding: var(--space-2) var(--space-3);
+  margin-top: calc(var(--cell) * -0.14);
+  padding: 2px var(--space-2);
   background: var(--surface);
   border: 1.5px solid var(--text);
+  border-radius: 999px;
+}
+.node-parts + .node-note,
+.node-pill:has(.node-parts) {
   border-radius: var(--radius-panel);
-  text-align: center;
-  z-index: 2;
-  animation: node-in var(--dur-reveal) var(--ease-enter);
 }
 .node-label {
   font-family: var(--font-mono);
@@ -347,7 +403,7 @@
 }
 .node-parts {
   list-style: none;
-  margin: 2px 0 0;
+  margin: 2px 0;
   padding: 0;
   display: grid;
   gap: 2px;
@@ -360,85 +416,55 @@
   border-radius: var(--radius-control);
   padding: 0 var(--space-1);
 }
-.node-shape {
-  display: none;
-}
 
-/* Formas por tipo */
-.kind-banco {
-  border-radius: 50% / 14%;
-  padding-top: var(--space-3);
-}
-.kind-cache {
-  border-radius: 999px;
-}
-.kind-balanceador {
-  clip-path: polygon(12% 0, 88% 0, 100% 50%, 88% 100%, 12% 100%, 0 50%);
-  border: 0;
-  background: var(--text);
-  padding: 2px;
-}
-.kind-balanceador::before {
-  content: '';
-  position: absolute;
-  inset: 1.5px;
-  background: var(--surface);
-  clip-path: inherit;
-  z-index: -1;
-}
-.kind-balanceador {
-  isolation: isolate;
-  padding: var(--space-2) var(--space-6);
-}
-.kind-fila {
-  background-image: repeating-linear-gradient(90deg, transparent 0 14px, var(--border) 14px 15px);
-}
+/* Matiz por tipo (só nas faces; a palavra no rótulo diz o tipo) */
+.kind-servico { --hue: var(--step-solucao); }
+.kind-banco { --hue: var(--step-decisao); }
+.kind-cache { --hue: var(--step-tradeoff); }
+.kind-fila { --hue: var(--step-tradeoff); }
+.kind-balanceador { --hue: var(--diagram-link); }
 .kind-cliente,
-.kind-ator {
-  border-radius: var(--radius-panel) var(--radius-panel) 12px 12px;
+.kind-externo { --hue: var(--step-decisao); }
+.kind-ator { --hue: var(--text-muted); }
+.kind-externo .slab polygon,
+.kind-nota .slab polygon {
+  stroke-dasharray: 4 3;
+  stroke: var(--border-strong);
 }
-.kind-externo {
+.kind-nota { --hue: var(--grid); }
+.kind-nota .node-parts li {
+  border: 0;
+  padding: 0;
+}
+.kind-nota .node-pill {
   border-style: dashed;
   border-color: var(--border-strong);
 }
-.kind-nota {
-  border: 1px dashed var(--border-strong);
-  background: var(--surface);
-}
-.kind-nota .node-label {
-  font-weight: 500;
-}
 
-/* Estados */
-.state-sobrecarga {
-  background-image: repeating-linear-gradient(45deg, var(--status-attention-subtle) 0 6px, var(--surface) 6px 12px);
-  border-color: var(--status-attention);
-}
-.state-falha {
-  background-image: repeating-linear-gradient(45deg, var(--status-negative-subtle) 0 5px, var(--surface) 5px 10px),
-    repeating-linear-gradient(-45deg, var(--status-negative-subtle) 0 5px, transparent 5px 10px);
-  border-color: var(--status-negative);
-}
-.state-adiado {
-  opacity: 0.85;
-}
-.mark-novo,
-.mark-alterado {
+/* Estados: hachura nas faces + palavra */
+.state-sobrecarga { --hue: var(--status-attention); }
+.state-falha { --hue: var(--status-negative); }
+.state-falha .node-pill { border-color: var(--status-negative); }
+.mark-novo .node-pill,
+.mark-alterado .node-pill {
   border-width: 2px;
   border-color: var(--kind);
 }
 .mark-removido {
-  border-style: dashed;
   opacity: 0.5;
   animation: none;
+}
+.mark-removido .block * {
+  stroke-dasharray: 4 3;
+  fill: transparent;
 }
 .mark-removido .node-label {
   text-decoration: line-through;
 }
 .node-badge {
   position: absolute;
-  top: -0.6rem;
-  right: -0.6rem;
+  top: 0;
+  right: 0;
   width: 1.25rem;
   height: 1.25rem;
   display: grid;
@@ -450,13 +476,17 @@
   color: var(--surface);
   border-radius: 50%;
 }
-.mark-novo::after,
-.mark-alterado::after {
+.mark-novo .block,
+.mark-alterado .block {
+  filter: drop-shadow(0 0 0 transparent);
+}
+.mark-novo .node-pill::after,
+.mark-alterado .node-pill::after {
   content: '';
   position: absolute;
   inset: -6px;
   border: 2px solid var(--kind);
-  border-radius: inherit;
+  border-radius: var(--radius-panel);
   opacity: 0;
   animation: cue var(--dur-cue) var(--ease-standard) 1 var(--dur-reveal);
   pointer-events: none;
@@ -497,41 +527,87 @@
   color: var(--text-muted);
 }
 
-/* Timeline */
+/* Timeline: números em círculos ligados por uma linha */
 .steps-nav ol {
   list-style: none;
   display: flex;
-  gap: 2px;
   margin: 0;
-  padding: var(--space-2);
+  padding: var(--space-3) var(--space-2) var(--space-2);
   overflow-x: auto;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-panel);
 }
+.steps-nav li {
+  position: relative;
+  flex: 1 0 3.5rem;
+}
+/* Linha até o próximo passo */
+.steps-nav li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--space-1) + 0.8125rem);
+  left: calc(50% + 0.9rem);
+  right: calc(-50% + 0.9rem);
+  height: 2px;
+  background: var(--border);
+}
+.steps-nav li.is-past::after {
+  background: var(--text-muted);
+}
 .steps-nav a {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  min-width: 3.25rem;
+  gap: var(--space-1);
   min-height: 2.75rem;
-  padding: var(--space-1);
+  padding: var(--space-1) 2px;
   border-radius: var(--radius-control);
   color: var(--text-muted);
   text-decoration: none;
   font-size: var(--text-label);
 }
-.steps-nav a:hover {
+.steps-n {
+  display: grid;
+  place-items: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--dur-state) var(--ease-standard);
+}
+/* Decisões: borda violeta + ◆ no rótulo (forma, não só cor) */
+.steps-n.k-decisao {
+  border: 2px solid var(--step-decisao);
+}
+.k-decisao + .steps-short::before {
+  content: '◆ ';
+  color: var(--step-decisao);
+}
+.steps-nav a:hover .steps-n {
   background: var(--stage);
 }
-.steps-nav .is-past a {
-  color: var(--text);
+.steps-nav .is-past .steps-n {
+  background: var(--stage);
+  border-color: var(--text-muted);
+}
+.steps-nav .is-past .steps-n.k-decisao {
+  border-color: var(--step-decisao);
 }
 .steps-nav a[aria-current] {
-  background: var(--action-subtle);
   color: var(--text);
   font-weight: 600;
+}
+.steps-nav a[aria-current] .steps-n {
+  background: var(--action);
+  border-color: var(--action);
+  color: var(--on-action);
 }
 .steps-short {
   white-space: nowrap;

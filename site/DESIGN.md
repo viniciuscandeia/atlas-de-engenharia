@@ -14,7 +14,7 @@ Especificação completa, com a justificativa de cada regra: [`docs/planejamento
 - Corpo do passo em IBM Plex Sans 17 px; mono só em rótulos, HUD, diagrama e código.
 - Tela do caso: palco | trilho `clamp(27rem, 36vw, 34rem)`; trilha em gaveta (`dialog`); só o trilho rola.
 - "Objetivos" é `details` recolhido por padrão, painel sobreposto.
-- Diagrama: nós HTML em grade 5 × 3 (gira abaixo de 720 px), ligações SVG ortogonais, rota numerada ①②③ visível sem animação.
+- Diagrama: nós HTML em grade 5 × 3 (gira abaixo de 720 px), ligações SVG ortogonais, rota numerada ①②③ visível sem animação. A grade fica 2D (legível); só o desenho de cada nó é isométrico: notebook e celular (cliente), notebook (ator), janela de site (externo), prisma hexagonal (serviço), cilindro (banco, cache), caixas em fila, placa com setas (balanceador). Nota não tem desenho.
 
 ## Movimento
 

@@ -317,8 +317,8 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
                       go(k);
                     }}
                   >
-                    <span className={`shape k-${s.kind}`} aria-hidden="true">
-                      {t.stepShapes[s.kind]}
+                    <span className={`steps-n k-${s.kind}`} aria-hidden="true">
+                      {k + 1}
                     </span>
                     <span className="steps-short">{s.short}</span>
                   </a>

@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { url } from '../../lib/url';
+import { url, atlasTitle } from '../../lib/url';
 
 export async function getStaticPaths() {
   const topics = await getCollection('atlas');
@@ -14,7 +14,7 @@ const toc = headings.filter((h) => h.depth === 2);
 const assunto = t.id.split('/')[0].replaceAll('-', ' ');
 ---
 
-<Base title={t.data.topico} description={t.data.resumo}>
+<Base title={atlasTitle(t.body, t.data.topico)} description={t.data.resumo}>
   <div class="ref">
     <nav class="ref-toc" aria-label="Nesta página">
       <p class="label">Nesta página</p>

@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import CasePlayer from '../../components/CasePlayer';
 import { cases } from '../../cases';
 import '../../styles/case.css';
+import { atlasTitle } from '../../lib/url';
 
 export function getStaticPaths() {
   return cases.map((c) => ({ params: { id: c.id }, props: { c } }));
@@ -11,7 +12,7 @@ export function getStaticPaths() {
 
 const { c } = Astro.props;
 const topics = await getCollection('atlas');
-const atlasTitles = Object.fromEntries(topics.map((t) => [t.id, t.data.topico]));
+const atlasTitles = Object.fromEntries(topics.map((t) => [t.id, atlasTitle(t.body, t.data.topico)]));
 const missing = c.steps.flatMap((s) => s.aprofundar ?? []).filter((id) => !atlasTitles[id]);
 if (missing.length) throw new Error(`[caso ${c.id}] tópicos do atlas inexistentes: ${missing.join(', ')}`);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');

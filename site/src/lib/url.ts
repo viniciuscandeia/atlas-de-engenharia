@@ -3,3 +3,8 @@ export function url(path: string): string {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   return `${base}${path.startsWith('/') ? path : `/${path}`}`;
 }
+
+/** Título de um tópico do atlas: o primeiro H1 do markdown (o frontmatter só traz o slug). */
+export function atlasTitle(body: string | undefined, fallback: string): string {
+  return body?.match(/^# (.+)$/m)?.[1].trim() ?? fallback;
+}
