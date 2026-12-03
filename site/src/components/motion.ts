@@ -30,6 +30,33 @@ export function finishAll(root: Element | null) {
 
 export const EASE_STANDARD = 'cubic-bezier(0.2, 0, 0.38, 0.9)';
 
+/** Fecha um <details> com o painel (último filho) saindo animado; `done` fecha de fato. */
+export function closeDetails(d: HTMLDetailsElement | null, done?: () => void) {
+  if (!d?.open || d.dataset.closing) return;
+  const finish = done ?? (() => (d.open = false));
+  const panel = d.lastElementChild as HTMLElement | null;
+  if (reducedMotion() || !panel) return finish();
+  d.dataset.closing = '1';
+  panel
+    .animate(
+      [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(10px) scale(0.96)' }],
+      { duration: 160, easing: EASE_STANDARD },
+    )
+    .finished.catch(() => {})
+    .then(() => {
+      delete d.dataset.closing;
+      finish();
+    });
+}
+
+/** onClick do <summary>: abrir segue o nativo; fechar espera a saída do painel. */
+export function onSummaryClick(ev: { currentTarget: Element; preventDefault(): void }, done?: () => void) {
+  const d = ev.currentTarget.parentElement as HTMLDetailsElement;
+  if (!d.open) return;
+  ev.preventDefault();
+  closeDetails(d, done);
+}
+
 /** Troca o tema com revelação circular a partir de `from` (View Transitions); sem suporte ou com movimento reduzido, troca direta. */
 export function switchTheme(next: 'light' | 'dark', from: Element, after?: () => void) {
   const apply = () => {

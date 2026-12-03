@@ -3,7 +3,7 @@ import type { Case, DecisionStep, Hud, MetricDef, SceneDelta, Step } from '../ca
 import { isDecision } from '../cases/types';
 import { applyScene, emptyScene, timeline, type SceneState } from '../cases';
 import Diagram from './Diagram';
-import { finishAll, reducedMotion, setMotionPref, switchTheme } from './motion';
+import { finishAll, reducedMotion, setMotionPref, switchTheme, closeDetails, onSummaryClick } from './motion';
 import { t } from '../i18n/pt-br';
 
 interface Progress {
@@ -64,6 +64,7 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
   const [dark, setDark] = useState(false);
   const prefsRef = useRef<HTMLDetailsElement>(null);
   const goalsRef = useRef<HTMLDetailsElement>(null);
+  const glossRef = useRef<HTMLDetailsElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const consequenceRef = useRef<HTMLHeadingElement>(null);
   const trailRef = useRef<HTMLDialogElement>(null);
@@ -158,11 +159,12 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
     if (li && ol) ol.scrollTo({ left: li.offsetLeft - ol.clientWidth / 2 + li.clientWidth / 2 });
   }, [i]);
 
-  // Objetivos e Ajustes fecham com Esc e com clique fora.
+  // Objetivos, Glossário e Ajustes fecham com Esc e com clique fora (painel sai animado).
   useEffect(() => {
     const close = (keep?: Node | null) => {
-      if (goalsRef.current?.open && !goalsRef.current.contains(keep ?? null)) toggleGoals(false);
-      if (prefsRef.current?.open && !prefsRef.current.contains(keep ?? null)) prefsRef.current.open = false;
+      const g = goalsRef.current;
+      if (g && !g.contains(keep ?? null)) closeDetails(g, () => toggleGoals(false));
+      for (const d of [glossRef.current, prefsRef.current]) if (d && !d.contains(keep ?? null)) closeDetails(d);
     };
     const onDown = (e: PointerEvent) => close(e.target as Node);
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
@@ -246,7 +248,7 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
           </span>
         </div>
         <details className="goals" ref={goalsRef} open={goalsOpen} onToggle={(e) => toggleGoals((e.target as HTMLDetailsElement).open)}>
-          <summary className="btn btn-ghost">
+          <summary className="btn btn-ghost" onClick={(ev) => onSummaryClick(ev, () => toggleGoals(false))}>
             {t.goals} · {reachedCount} {t.of} {c.objetivos.length}
           </summary>
           <ul className="goals-panel">
@@ -259,8 +261,8 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
             ))}
           </ul>
         </details>
-        <details className="goals glossary">
-          <summary className="btn btn-ghost">{t.glossario}</summary>
+        <details className="goals glossary" ref={glossRef}>
+          <summary className="btn btn-ghost" onClick={(ev) => onSummaryClick(ev)}>{t.glossario}</summary>
           <div className="goals-panel glossary-panel">
             {glossary.length === 0 ? (
               <p className="muted">{t.glossarioVazio}</p>
@@ -278,7 +280,7 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
         </details>
         <span className="spacer" />
         <details className="prefs" ref={prefsRef}>
-          <summary className="btn btn-ghost">{t.settings}</summary>
+          <summary className="btn btn-ghost" onClick={(ev) => onSummaryClick(ev)}>{t.settings}</summary>
           <div className="prefs-panel">
         <button
               type="button"

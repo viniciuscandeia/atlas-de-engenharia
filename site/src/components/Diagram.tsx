@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Entity, Hop, Link } from '../cases/types';
 import type { SceneState } from '../cases';
-import { EASE_STANDARD, reducedMotion } from './motion';
+import { EASE_STANDARD, onSummaryClick, reducedMotion } from './motion';
 import { t } from '../i18n/pt-br';
 import Block, { IsoDefs } from './IsoArt';
 import type React from 'react';
@@ -408,19 +408,7 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
       <details className="diagram-text">
         <summary
           className="btn btn-ghost btn-sm"
-          onClick={(ev) => {
-            // Fechar: o <details> some na hora; seguramos o fechamento até o painel sair animado.
-            const d = ev.currentTarget.parentElement as HTMLDetailsElement;
-            const panel = d.querySelector<HTMLElement>('.diagram-text-panel');
-            if (!d.open || !panel || reduce) return;
-            ev.preventDefault();
-            panel
-              .animate(
-                [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(10px) scale(0.96)' }],
-                { duration: 160, easing: EASE_STANDARD },
-              )
-              .finished.then(() => (d.open = false), () => (d.open = false));
-          }}
+          onClick={(ev) => onSummaryClick(ev)}
         >
           {t.components}
         </summary>

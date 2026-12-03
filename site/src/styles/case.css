@@ -1183,6 +1183,9 @@
   border-radius: var(--radius-panel);
   box-shadow: var(--shadow-overlay);
 }
+.prefs[open] .prefs-panel {
+  animation: rise var(--dur-state) var(--ease-enter);
+}
 .prefs-panel .btn {
   justify-content: flex-start;
 }
