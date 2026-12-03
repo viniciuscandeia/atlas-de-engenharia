@@ -109,6 +109,9 @@
   --dur-reveal: 240ms;
   --dur-stage: 400ms;
   --dur-cue: 600ms;
+  --dur-overlay: 320ms;
+  --dur-overlay-exit: 200ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-standard: cubic-bezier(0.2, 0, 0.38, 0.9);
   --ease-enter: cubic-bezier(0, 0, 0.38, 0.9);
   --ease-exit: cubic-bezier(0.2, 0, 1, 0.9);

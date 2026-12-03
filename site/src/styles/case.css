@@ -1029,8 +1029,13 @@
   white-space: nowrap;
 }
 .tag-mine {
-  border: 1.5px solid var(--step-decisao);
+  border: 1.5px solid var(--action);
+  background: var(--action-subtle);
   color: var(--text);
+}
+/* .rail-content p dá margem de parágrafo; dentro do resultado as peças se espaçam pelo gap. */
+.rail-content .result-main p {
+  margin: 0;
 }
 .tag-rec {
   border: 1.5px solid var(--step-decisao);

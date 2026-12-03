@@ -388,11 +388,63 @@ kbd {
   color: var(--text);
   box-shadow: var(--shadow-overlay);
 }
+/* Entra e sai deslizando: display e overlay discretos seguram o diálogo na tela até a saída acabar. */
+.trail {
+  translate: -100% 0;
+  transition:
+    translate var(--dur-overlay-exit) var(--ease-exit),
+    overlay var(--dur-overlay-exit) allow-discrete,
+    display var(--dur-overlay-exit) allow-discrete;
+}
 .trail[open] {
-  animation: slide-in var(--dur-reveal) var(--ease-enter);
+  translate: 0 0;
+  transition:
+    translate var(--dur-overlay) var(--ease-out),
+    overlay var(--dur-overlay) allow-discrete,
+    display var(--dur-overlay) allow-discrete;
+}
+@starting-style {
+  .trail[open] {
+    translate: -100% 0;
+  }
 }
 .trail::backdrop {
+  background: rgb(0 0 0 / 0);
+  transition:
+    background-color var(--dur-overlay-exit) linear,
+    overlay var(--dur-overlay-exit) allow-discrete,
+    display var(--dur-overlay-exit) allow-discrete;
+}
+.trail[open]::backdrop {
   background: rgb(0 0 0 / 0.35);
+}
+@starting-style {
+  .trail[open]::backdrop,
+  :root[data-theme='dark'] .trail[open]::backdrop {
+    background: rgb(0 0 0 / 0);
+  }
+}
+:root[data-theme='dark'] .trail[open]::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+/* Menos movimento (sistema, sem escolha do produto): só esmaece. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .trail {
+    translate: none;
+    opacity: 0;
+    transition:
+      opacity var(--dur-fade),
+      overlay var(--dur-fade) allow-discrete,
+      display var(--dur-fade) allow-discrete;
+  }
+  :root:not([data-motion='full']) .trail[open] {
+    opacity: 1;
+  }
+  @starting-style {
+    :root:not([data-motion='full']) .trail[open] {
+      opacity: 0;
+    }
+  }
 }
 .trail-inner {
   padding: var(--space-4);
@@ -509,11 +561,6 @@ kbd {
 }
 :root[data-theme='dark'] .trail {
   border-color: var(--border-strong);
-}
-@keyframes slide-in {
-  from {
-    transform: translateX(-100%);
-  }
 }
 
 /* Tema: lua no claro, sol no escuro */
