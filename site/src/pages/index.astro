@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import { cases } from '../cases';
+import { isDecision } from '../cases/types';
+import { url } from '../lib/url';
+import { t } from '../i18n/pt-br';
+import '../styles/home.css';
+
+const c = cases[0];
+const decisions = c.steps.filter(isDecision).length;
+---
+
+<Base title={t.siteName}>
+  <div class="home">
+    <section class="hero">
+      <p class="label">Planejamento de arquitetura, na prática</p>
+      <h1>Escrever código ficou fácil. Decidir a arquitetura, não.</h1>
+      <p class="lead">
+        Em cada estudo de caso você recebe um sistema real, toma as decisões de arquitetura e vê a consequência de cada
+        escolha antes da explicação — do primeiro rascunho ao sistema que aguenta crescer.
+      </p>
+      <a class="btn btn-primary btn-lg" href={url(`/casos/${c.id}/`)}>Começar o caso: {c.title.toLowerCase()} →</a>
+      <p class="text-small muted">{c.minutes} min · {c.steps.length} passos · {decisions} decisões · sem cadastro</p>
+    </section>
+
+    <section class="how" aria-labelledby="como">
+      <h2 id="como">Como funciona</h2>
+      <ol>
+        <li>
+          <span class="shape-big k-decisao" aria-hidden="true">◆</span>
+          <h3>Você escolhe</h3>
+          <p>Em cada ponto de decisão, escolha uma opção antes de ler a resposta.</p>
+        </li>
+        <li>
+          <span class="shape-big k-problema" aria-hidden="true">▲</span>
+          <h3>Vê a consequência</h3>
+          <p>O diagrama e o painel de métricas mostram o que sua escolha custa: latência, disponibilidade, dinheiro.</p>
+        </li>
+        <li>
+          <span class="shape-big k-solucao" aria-hidden="true">●</span>
+          <h3>Entende o porquê</h3>
+          <p>A explicação compara as opções e mostra quando a resposta mudaria.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="cases" aria-labelledby="casos">
+      <h2 id="casos">Estudos de caso</h2>
+      <a class="case-card" href={url(`/casos/${c.id}/`)}>
+        <h3>{c.title}</h3>
+        <p>{c.summary}</p>
+        <ul class="text-small">
+          {c.objetivos.map((o) => <li>{o}</li>)}
+        </ul>
+      </a>
+      <p class="text-small muted">Mais casos em breve.</p>
+    </section>
+
+    <footer class="home-footer text-small muted">
+      <p>
+        Conteúdo de referência baseado no
+        <a href="https://github.com/viniciuscandeia/atlas-de-engenharia">atlas-de-engenharia</a>. Código MIT, conteúdo CC
+        BY-SA 4.0. Sem rastreamento.
+      </p>
+    </footer>
+  </div>
+</Base>

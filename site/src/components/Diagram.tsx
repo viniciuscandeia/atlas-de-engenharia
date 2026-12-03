@@ -1,0 +1,331 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { Entity, Hop, Link } from '../cases/types';
+import type { SceneState } from '../cases';
+import { EASE_STANDARD, reducedMotion } from './motion';
+import { t } from '../i18n/pt-br';
+
+const COLS = 5;
+const ROWS = 3;
+const NARROW = 720; // px: abaixo disso o eixo gira (camadas viram linhas)
+
+type Mark = 'novo' | 'alterado' | 'removido' | undefined;
+
+interface Props {
+  scene: SceneState;
+  /** Cena exibida no passo anterior, para marcar o que mudou. */
+  prev: SceneState | null;
+  trace: Hop[];
+  /** Muda a cada passo/escolha: dispara o traço. */
+  playKey: string;
+}
+
+const circled = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨'];
+
+export default function Diagram({ scene, prev, trace, playKey }: Props) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+
+  useLayoutEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const narrow = size.w > 0 && size.w < NARROW;
+  const pos = (e: Pick<Entity, 'col' | 'row'>) =>
+    narrow
+      ? { x: ((e.row + 0.5) / ROWS) * 100, y: ((e.col + 0.5) / COLS) * 100 }
+      : { x: ((e.col + 0.5) / COLS) * 100, y: ((e.row + 0.5) / ROWS) * 100 };
+
+  // Marcas do que mudou neste passo.
+  const { marks, ghosts } = useMemo(() => {
+    const marks = new Map<string, Mark>();
+    const ghosts: Entity[] = [];
+    if (!prev) return { marks, ghosts };
+    const before = new Map(prev.entities.map((e) => [e.id, e]));
+    const now = new Set(scene.entities.map((e) => e.id));
+    for (const e of scene.entities) {
+      const b = before.get(e.id);
+      if (!b) marks.set(e.id, 'novo');
+      else if (b.state !== e.state || b.meta !== e.meta || b.label !== e.label) marks.set(e.id, 'alterado');
+    }
+    for (const b of prev.entities) if (!now.has(b.id)) ghosts.push(b);
+    return { marks, ghosts };
+  }, [scene, prev]);
+
+  const byId = new Map([...scene.entities, ...ghosts].map((e) => [e.id, e]));
+  const linkById = new Map(scene.links.map((l) => [l.id, l]));
+
+  // Rota numerada: ordem da primeira aparição de cada ligação no traço.
+  const routeNumber = new Map<string, number>();
+  trace.forEach((h) => {
+    if (!routeNumber.has(h.link)) routeNumber.set(h.link, routeNumber.size);
+  });
+
+  const path = (l: Link) => {
+    const a = byId.get(l.from);
+    const b = byId.get(l.to);
+    if (!a || !b) return null;
+    const p = pos(a);
+    const q = pos(b);
+    // Ortogonal: sai na horizontal (ou vertical, se girado), dobra no meio.
+    if (narrow) {
+      const my = (p.y + q.y) / 2;
+      return [p, { x: p.x, y: my }, { x: q.x, y: my }, q];
+    }
+    const mx = (p.x + q.x) / 2;
+    return [p, { x: mx, y: p.y }, { x: mx, y: q.y }, q];
+  };
+
+  // FLIP: nós que mudaram de lugar deslizam até a nova posição.
+  const nodeRefs = useRef(new Map<string, HTMLDivElement>());
+  const lastRects = useRef(new Map<string, DOMRect>());
+  useLayoutEffect(() => {
+    const reduce = reducedMotion();
+    const next = new Map<string, DOMRect>();
+    nodeRefs.current.forEach((el, id) => {
+      const r = el.getBoundingClientRect();
+      next.set(id, r);
+      const old = lastRects.current.get(id);
+      if (!reduce && old && (Math.abs(old.left - r.left) > 1 || Math.abs(old.top - r.top) > 1)) {
+        el.animate(
+          [{ transform: `translate(${old.left - r.left}px, ${old.top - r.top}px)` }, { transform: 'translate(0, 0)' }],
+          { duration: 400, easing: EASE_STANDARD },
+        );
+      }
+    });
+    lastRects.current = next;
+  });
+
+  // Traço: um pacote por vez, salto a salto.
+  const packetRef = useRef<HTMLSpanElement>(null);
+  const current = useRef<Animation | null>(null);
+  const token = useRef(0);
+  const [playing, setPlaying] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [slow, setSlow] = useState(false);
+  const [arrived, setArrived] = useState(trace.length);
+
+  const play = async () => {
+    const my = ++token.current;
+    const el = packetRef.current;
+    if (!el || size.w === 0 || reducedMotion()) {
+      setArrived(trace.length);
+      return;
+    }
+    setPlaying(true);
+    setPaused(false);
+    setArrived(0);
+    for (let i = 0; i < trace.length; i++) {
+      const hop = trace[i];
+      const l = linkById.get(hop.link);
+      const pts = l && path(l);
+      if (!pts) continue;
+      const ordered = hop.reverse ? [...pts].reverse() : pts;
+      const px = ordered.map((p) => ({ x: (p.x / 100) * size.w, y: (p.y / 100) * size.h }));
+      const dist = px.slice(1).reduce((s, p, k) => s + Math.hypot(p.x - px[k].x, p.y - px[k].y), 0);
+      const dur = Math.min(900, Math.max(600, (dist / 500) * 1000)) * (slow ? 2 : 1);
+      el.dataset.kind = hop.kind;
+      el.hidden = false;
+      let acc = 0;
+      const frames = px.map((p, k) => {
+        if (k > 0) acc += Math.hypot(p.x - px[k - 1].x, p.y - px[k - 1].y);
+        return { transform: `translate(${p.x}px, ${p.y}px)`, offset: dist ? acc / dist : k / (px.length - 1) };
+      });
+      const anim = el.animate(frames, { duration: dur, easing: EASE_STANDARD, fill: 'forwards' });
+      current.current = anim;
+      try {
+        await anim.finished;
+      } catch {
+        return;
+      }
+      if (my !== token.current) return;
+      setArrived(i + 1);
+    }
+    el.hidden = true;
+    current.current = null;
+    setPlaying(false);
+  };
+
+  const stop = () => {
+    token.current++;
+    current.current?.cancel();
+    current.current = null;
+    if (packetRef.current) packetRef.current.hidden = true;
+    setPlaying(false);
+    setPaused(false);
+    setArrived(trace.length);
+  };
+
+  // Toca uma vez ao entrar no passo, depois da transição do diagrama; nunca em laço.
+  useEffect(() => {
+    stop();
+    if (!trace.length || reducedMotion() || size.w === 0) return;
+    const stage = stageRef.current;
+    const visible = stage && stage.getBoundingClientRect().top < innerHeight;
+    if (!visible) return;
+    const id = setTimeout(play, 650);
+    return () => {
+      clearTimeout(id);
+      stop();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playKey, size.w > 0]);
+
+  // Redimensionar durante o traço: mostra o estado final.
+  useEffect(() => {
+    if (playing) stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [size.w, size.h]);
+
+  const togglePause = () => {
+    const a = current.current;
+    if (!a) return;
+    if (paused) a.play();
+    else a.pause();
+    setPaused(!paused);
+  };
+
+  // Notas que já chegaram (persistem no nó de destino).
+  const notes = new Map<string, string[]>();
+  trace.slice(0, arrived).forEach((h) => {
+    const l = linkById.get(h.link);
+    if (!h.note || !l) return;
+    const at = h.reverse ? l.from : l.to;
+    notes.set(at, [...(notes.get(at) ?? []), h.note]);
+  });
+
+  const entities = [...scene.entities, ...ghosts];
+  const linkLabel = (l: Link) => `${byId.get(l.from)?.label} → ${byId.get(l.to)?.label}`;
+
+  return (
+    <div className="diagram">
+      <div className="diagram-controls" role="group" aria-label="Controles do traço">
+        {trace.length > 0 && (
+          <>
+            {playing ? (
+              <button type="button" className="btn btn-ghost" onClick={togglePause} aria-pressed={paused}>
+                {paused ? t.play : t.pause}
+              </button>
+            ) : (
+              <button type="button" className="btn btn-ghost" onClick={play}>
+                {t.replay}
+              </button>
+            )}
+            <button type="button" className="btn btn-ghost" aria-pressed={slow} onClick={() => setSlow(!slow)}>
+              {t.slow}
+            </button>
+          </>
+        )}
+      </div>
+      <div className={`stage${narrow ? ' is-narrow' : ''}`} ref={stageRef} role="img" aria-label="Diagrama da arquitetura neste passo (descrição em texto abaixo)">
+        <svg className="links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          {scene.links.map((l) => {
+            const pts = path(l);
+            if (!pts) return null;
+            return (
+              <polyline
+                key={l.id}
+                points={pts.map((p) => `${p.x},${p.y}`).join(' ')}
+                className={`link${l.dashed ? ' is-dashed' : ''}`}
+                vectorEffect="non-scaling-stroke"
+              />
+            );
+          })}
+        </svg>
+        {scene.links.map((l) => {
+          const pts = path(l);
+          if (!pts) return null;
+          const mid = { x: (pts[1].x + pts[2].x) / 2, y: (pts[1].y + pts[2].y) / 2 };
+          const n = routeNumber.get(l.id);
+          if (!l.label && n === undefined) return null;
+          return (
+            <span key={l.id} className="link-label" style={{ left: `${mid.x}%`, top: `${mid.y}%` }} aria-hidden="true">
+              {n !== undefined && <span className="route-n">{circled[n]}</span>}
+              {l.label}
+            </span>
+          );
+        })}
+        {entities.map((e) => {
+          const p = pos(e);
+          const mark: Mark = ghosts.includes(e) ? 'removido' : marks.get(e.id);
+          return (
+            <div
+              key={e.id}
+              ref={(el) => {
+                if (el) nodeRefs.current.set(e.id, el);
+                else nodeRefs.current.delete(e.id);
+              }}
+              className={`node kind-${e.kind} state-${e.state ?? 'ok'}${mark ? ` mark-${mark}` : ''}`}
+              style={{ left: `${p.x}%`, top: `${p.y}%` }}
+            >
+              <span className="node-shape" aria-hidden="true" />
+              {mark && (
+                <span className="node-badge" aria-hidden="true">
+                  {mark === 'novo' ? '+' : mark === 'alterado' ? '~' : '−'}
+                </span>
+              )}
+              <span className="node-label">{e.label}</span>
+              {e.state === 'sobrecarga' && <span className="node-state">sobrecarga</span>}
+              {e.state === 'falha' && <span className="node-state">× ameaça</span>}
+              {e.state === 'adiado' && <span className="node-state">adiado</span>}
+              {e.meta && <span className="node-meta">{e.meta}</span>}
+              {e.parts && e.parts.length > 0 && (
+                <ul className="node-parts">
+                  {e.parts.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
+              )}
+              {notes.get(e.id)?.map((n, i) => (
+                <span key={i} className="node-note">
+                  {n}
+                </span>
+              ))}
+            </div>
+          );
+        })}
+        <span className="packet" ref={packetRef} hidden aria-hidden="true" />
+      </div>
+      <details className="diagram-text">
+        <summary>{t.components}</summary>
+        <ul>
+          {scene.entities.map((e) => (
+            <li key={e.id}>
+              {e.label}
+              {e.meta ? ` (${e.meta})` : ''}
+              {e.state && e.state !== 'ok' ? ` — ${e.state}` : ''}
+            </li>
+          ))}
+          {scene.links.map((l) => (
+            <li key={l.id}>
+              {linkLabel(l)}
+              {l.label ? `: ${l.label}` : ''}
+            </li>
+          ))}
+        </ul>
+        {trace.length > 0 && (
+          <>
+            <p className="label">{t.route}</p>
+            <ol>
+              {trace.map((h, i) => {
+                const l = linkById.get(h.link);
+                if (!l) return null;
+                const [a, b] = h.reverse ? [l.to, l.from] : [l.from, l.to];
+                const kind = { req: 'requisição', res: 'resposta', falha: 'falha', hit: 'acerto de cache', fila: 'mensagem' }[h.kind];
+                return (
+                  <li key={i}>
+                    {kind}: {byId.get(a)?.label} → {byId.get(b)?.label}
+                    {h.note ? ` (${h.note})` : ''}
+                  </li>
+                );
+              })}
+            </ol>
+          </>
+        )}
+      </details>
+    </div>
+  );
+}

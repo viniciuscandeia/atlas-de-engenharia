@@ -1,0 +1,36 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const topics = await getCollection('atlas');
+  return topics.map((t) => ({ params: { id: t.id }, props: { t } }));
+}
+
+const { t } = Astro.props;
+const { Content, headings } = await render(t);
+const toc = headings.filter((h) => h.depth === 2);
+const assunto = t.id.split('/')[0].replaceAll('-', ' ');
+---
+
+<Base title={t.data.topico} description={t.data.resumo}>
+  <div class="ref">
+    <nav class="ref-toc" aria-label="Nesta página">
+      <p class="label">Nesta página</p>
+      <ol>
+        {toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+      </ol>
+    </nav>
+    <article class="ref-body prose" data-pagefind-body>
+      <p class="label">Atlas · {assunto}</p>
+      <p class="ref-resumo">{t.data.resumo}</p>
+      <Content />
+      <hr />
+      <p class="text-small muted">
+        Conteúdo do <a href="https://github.com/viniciuscandeia/atlas-de-engenharia">atlas-de-engenharia</a>, escrito com
+        apoio de IA e revisado para este site. Licença CC BY-SA 4.0. <a href={url('/')}>Voltar ao início</a>.
+      </p>
+    </article>
+  </div>
+</Base>

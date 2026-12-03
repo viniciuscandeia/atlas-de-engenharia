@@ -1,0 +1,154 @@
+// Modelo de dados de um estudo de caso. Um caso é uma sequência de passos;
+// cada passo descreve o texto do trilho e um delta sobre a cena e o HUD.
+
+export type MetricId = string;
+
+export interface MetricDef {
+  id: MetricId;
+  label: string;
+  unit: string;
+  /** Direção boa: 'down' = menor é melhor (latência, custo). */
+  better: 'up' | 'down' | 'neutral';
+  format?: 'int' | 'dec1' | 'dec2' | 'pct' | 'brl';
+}
+
+export interface Premise {
+  id: string;
+  text: string;
+}
+
+/** Id de tópico do atlas: 'assunto/NN-slug' (ou 3 níveis em subpastas). */
+export type AtlasRef = string;
+
+/** Valores do HUD após o passo. Só o que muda; null = desconhecido ("?"). */
+export type Hud = Partial<Record<MetricId, number | null>>;
+
+export type StepKind = 'problema' | 'solucao' | 'tradeoff' | 'decisao' | 'resumo';
+
+export type EntityKind =
+  | 'cliente'
+  | 'servico'
+  | 'banco'
+  | 'cache'
+  | 'fila'
+  | 'balanceador'
+  | 'externo'
+  | 'ator'
+  | 'nota';
+
+export type EntityState = 'ok' | 'sobrecarga' | 'falha' | 'adiado';
+
+export interface Entity {
+  id: string;
+  kind: EntityKind;
+  label: string;
+  /** Coluna (camada) e linha na grade do palco, começando em 0. */
+  col: number;
+  row: number;
+  state?: EntityState;
+  /** Texto curto extra no nó (ex.: "51/70%"). */
+  meta?: string;
+  /** Itens listados dentro do nó (ex.: módulos de um monolito). */
+  parts?: string[];
+}
+
+export interface Link {
+  id: string;
+  from: string;
+  to: string;
+  label?: string;
+  dashed?: boolean;
+}
+
+export type PacketKind = 'req' | 'res' | 'falha' | 'hit' | 'fila';
+
+/** Um salto do traço animado: pacote percorre a ligação. */
+export interface Hop {
+  link: string;
+  kind: PacketKind;
+  /** true = percorre a ligação de 'to' para 'from'. */
+  reverse?: boolean;
+  /** Rótulo que aparece no nó de chegada (ex.: "hit", "409"). */
+  note?: string;
+}
+
+export interface SceneDelta {
+  add?: Entity[];
+  update?: (Partial<Entity> & { id: string })[];
+  remove?: string[];
+  addLinks?: Link[];
+  removeLinks?: string[];
+  /** Traço do passo (substitui o anterior; ausente = sem traço). */
+  trace?: Hop[];
+}
+
+export interface DiffItem {
+  op: '+' | '~' | '-';
+  text: string;
+}
+
+export interface Callout {
+  tone: 'ideia' | 'cuidado';
+  text: string;
+}
+
+export interface Pratica {
+  text: string;
+  techs: string[];
+}
+
+export interface StepBase {
+  id: string;
+  kind: StepKind;
+  /** Rótulo curto da timeline (1–2 palavras). */
+  short: string;
+  title: string;
+  /** Parágrafos autorais. Aceita **negrito** e `código`. */
+  body: string[];
+  callout?: Callout;
+  diff: DiffItem[];
+  hud: Hud;
+  /** Metas (linhas-alvo) exibidas no HUD a partir deste passo. */
+  hudTargets?: Hud;
+  scene: SceneDelta;
+  pratica?: Pratica;
+  aprofundar?: AtlasRef[];
+  /** Índice do objetivo do caso alcançado neste passo. */
+  objetivo?: number;
+}
+
+export interface Option {
+  id: string;
+  label: string;
+  /** Consequência mostrada logo após confirmar. */
+  consequence: string;
+  /** Valores do HUD se esta opção fosse seguida. */
+  hud: Hud;
+  /** Cena alternativa desta opção (sobre o estado anterior ao passo). */
+  scene?: SceneDelta;
+}
+
+export interface DecisionStep extends StepBase {
+  kind: 'decisao';
+  prompt: string;
+  options: Option[];
+  recommended: string;
+  /** Explicação exibida depois da escolha. */
+  explanation: string[];
+}
+
+export type Step = StepBase | DecisionStep;
+
+export interface Case {
+  id: string;
+  locale: 'pt-br';
+  title: string;
+  summary: string;
+  minutes: number;
+  objetivos: string[];
+  premises: Premise[];
+  metrics: MetricDef[];
+  steps: Step[];
+}
+
+export const isDecision = (s: Step): s is DecisionStep => s.kind === 'decisao';

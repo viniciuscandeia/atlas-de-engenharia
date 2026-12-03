@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+const base = import.meta.env.BASE_URL;
+---
+
+<Base title="Buscar">
+  <div class="search-page">
+    <h1>Buscar</h1>
+    <p class="muted">Procura nos estudos de caso e nos tópicos do atlas publicados.</p>
+    <link href={`${base}pagefind/pagefind-ui.css`} rel="stylesheet" />
+    <div id="search"></div>
+    <noscript>A busca precisa de JavaScript.</noscript>
+  </div>
+  <script is:inline define:vars={{ base }}>
+    const s = document.createElement('script');
+    s.src = `${base}pagefind/pagefind-ui.js`;
+    s.onload = () => {
+      // eslint-disable-next-line no-undef
+      new PagefindUI({ element: '#search', showSubResults: true, baseUrl: base, translations: { placeholder: 'Buscar' } });
+    };
+    s.onerror = () => {
+      document.getElementById('search').textContent = 'Índice de busca indisponível (gerado só no build).';
+    };
+    document.head.append(s);
+  </script>
+</Base>
+
+<style>
+  .search-page {
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: var(--space-8) var(--space-6) var(--space-16);
+    --pagefind-ui-primary: var(--action);
+    --pagefind-ui-text: var(--text);
+    --pagefind-ui-background: var(--surface);
+    --pagefind-ui-border: var(--border-strong);
+    --pagefind-ui-tag: var(--stage);
+    --pagefind-ui-font: var(--font-sans);
+  }
+</style>

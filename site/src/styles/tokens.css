@@ -1,0 +1,124 @@
+/* Tokens do Ponto de Decisão. Fonte única; ver site/DESIGN.md. */
+
+:root {
+  color-scheme: light dark;
+
+  /* Cor — claro */
+  --bg: #f5f7f9;
+  --surface: #fcfdff;
+  --stage: #edf0f4;
+  --overlay: #fcfdff;
+  --grid: #d7dbe0;
+  --border: #d4d8dd;
+  --border-strong: #737b85;
+  --text: #192029;
+  --text-muted: #4b535e;
+  --action: #2256bb;
+  --action-hover: #1545a2;
+  --action-subtle: #e7effe;
+  --on-action: #fcfdff;
+
+  --step-problema: #9c1b18;
+  --step-problema-subtle: #fdebe9;
+  --step-tradeoff: #896600;
+  --step-tradeoff-subtle: #fbefd2;
+  --step-solucao: #017272;
+  --step-solucao-subtle: #e0f5f5;
+  --step-decisao: #681a84;
+  --step-decisao-subtle: #f8ebfb;
+  --step-resumo: #414853;
+  --step-resumo-subtle: #e8ebef;
+
+  --status-negative: var(--step-problema);
+  --status-negative-subtle: var(--step-problema-subtle);
+  --status-attention: var(--step-tradeoff);
+  --status-attention-subtle: var(--step-tradeoff-subtle);
+  --status-positive: var(--step-solucao);
+  --status-positive-subtle: var(--step-solucao-subtle);
+  --diff-removed: var(--status-negative);
+  --diff-changed: var(--status-attention);
+  --diff-added: var(--status-positive);
+
+  --diagram-link: #5c646f;
+
+  /* Tipografia */
+  --font-sans: 'IBM Plex Sans Variable', 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --text-display: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+  --text-h1: 2rem;
+  --text-h2: 1.5rem;
+  --text-h3: 1.25rem;
+  --text-step-title: 1.375rem;
+  --text-lesson: 1.0625rem;
+  --text-prose: 1.125rem;
+  --text-small: 0.875rem;
+  --text-label: 0.75rem;
+  --text-hud-value: 1.25rem;
+
+  /* Espaço (base 4) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  --radius-control: 2px;
+  --radius-panel: 4px;
+  --shadow-overlay: 0 1px 2px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12);
+
+  --z-fixed: 10;
+  --z-goals: 15;
+  --z-drawer: 20;
+  --z-scrim: 30;
+  --z-dialog: 40;
+  --z-skip: 60;
+
+  /* Motion */
+  --dur-press: 70ms;
+  --dur-fade: 110ms;
+  --dur-state: 150ms;
+  --dur-reveal: 240ms;
+  --dur-stage: 400ms;
+  --dur-cue: 600ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0.38, 0.9);
+  --ease-enter: cubic-bezier(0, 0, 0.38, 0.9);
+  --ease-exit: cubic-bezier(0.2, 0, 1, 0.9);
+  --ease-expressive: cubic-bezier(0.4, 0.14, 0.3, 1);
+}
+
+/* Escuro: data-theme é definido antes da pintura (preferência salva ou do sistema). */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #101419;
+  --surface: #171c22;
+  --stage: #0b0f14;
+  --overlay: #1f252c;
+  --grid: #22272d;
+  --border: #2c3137;
+  --border-strong: #78818c;
+  --text: #e4e8ed;
+  --text-muted: #a5abb4;
+  --action: #81aaf7;
+  --action-hover: #9bbeff;
+  --action-subtle: #1d2d4c;
+  --on-action: #101419;
+  --step-problema: #ed7668;
+  --step-problema-subtle: #41211d;
+  --step-tradeoff: #ebc669;
+  --step-tradeoff-subtle: #362d15;
+  --step-solucao: #62cfce;
+  --step-solucao-subtle: #113434;
+  --step-decisao: #bc6ece;
+  --step-decisao-subtle: #3a253c;
+  --step-resumo: #9ea5ae;
+  --step-resumo-subtle: #22272d;
+  --diagram-link: #7e8792;
+  --shadow-overlay: none;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}

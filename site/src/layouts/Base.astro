@@ -1,0 +1,63 @@
+---
+import '../styles/global.css';
+import { url } from '../lib/url';
+import { t } from '../i18n/pt-br';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Página do caso controla o próprio cabeçalho. */
+  bare?: boolean;
+}
+const { title, description = t.tagline, bare = false } = Astro.props;
+const fullTitle = title === t.siteName ? title : `${title} · ${t.siteName}`;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+    <script is:inline>
+      try {
+        const th = localStorage.getItem('pd:v1:tema');
+        const dark = th ? th === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        const mo = localStorage.getItem('pd:v1:movimento');
+        if (mo) document.documentElement.dataset.motion = mo;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#conteudo">{t.skip}</a>
+    {
+      !bare && (
+        <header class="site-header">
+          <a class="brand" href={url('/')}>
+            <span class="brand-mark" aria-hidden="true">◆</span> {t.siteName}
+          </a>
+          <span class="spacer" />
+          <a class="btn btn-ghost" href={url('/busca/')}>{t.search}</a>
+          <button class="btn btn-ghost" type="button" data-theme-toggle>{t.theme}</button>
+        </header>
+      )
+    }
+    <main id="conteudo">
+      <slot />
+    </main>
+    <script>
+      document.querySelectorAll('[data-theme-toggle]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+          document.documentElement.dataset.theme = next;
+          try {
+            localStorage.setItem('pd:v1:tema', next);
+          } catch {}
+        }),
+      );
+    </script>
+  </body>
+</html>
