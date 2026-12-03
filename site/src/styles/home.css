@@ -17,7 +17,10 @@
 }
 .btn-lg {
   min-height: 3rem;
-  padding: 0 var(--space-6);
+  max-width: 100%;
+  padding: var(--space-2) var(--space-6);
+  white-space: normal; /* "Continuar: <título longo>" quebra em vez de estourar a 320 px */
+  text-align: center;
 }
 .hero .text-small {
   margin-top: var(--space-3);

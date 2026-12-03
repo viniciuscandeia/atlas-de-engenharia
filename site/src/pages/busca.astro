@@ -43,6 +43,9 @@ const base = import.meta.env.BASE_URL;
     --pagefind-ui-border-width: 1px;
     --pagefind-ui-border-radius: 6px;
   }
+  .search-page :global(.pagefind-ui__result-inner) {
+    overflow-wrap: anywhere; /* URL longa no trecho não estoura a 320 px */
+  }
   .search-page > :is(p, #search) {
     max-width: 48rem;
   }

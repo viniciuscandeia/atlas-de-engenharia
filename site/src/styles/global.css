@@ -173,6 +173,7 @@ kbd {
 }
 .btn-icon {
   /* Card de ícone: mesmo corpo do .btn, quadrado de 44 px (alvo de toque). */
+  flex: none; /* não encolhe na barra estreita (vira pílula alta a 320 px) */
   width: var(--control-h);
   min-height: var(--control-h);
   padding: 0;
@@ -670,4 +671,17 @@ body.app .site-header {
   background: var(--tint);
   border-color: color-mix(in oklab, var(--tint), var(--text) 30%);
   color: var(--text);
+}
+
+/* Alto contraste (forced-colors): o sistema apaga fundos, e os estados abaixo eram só fundo.
+   Marca com a cor de seleção do sistema. */
+@media (forced-colors: active) {
+  .btn[aria-pressed='true'],
+  .steps-nav a[aria-current] .steps-n,
+  .options-result li.is-chosen .option-letter {
+    forced-color-adjust: none;
+    background: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
+  }
 }
