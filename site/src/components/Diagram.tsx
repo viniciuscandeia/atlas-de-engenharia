@@ -406,7 +406,24 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
         + novo · ~ mudou · − saiu · ①② ordem do caminho · cartão escuro = requisição, claro = resposta
       </p>
       <details className="diagram-text">
-        <summary className="btn btn-ghost btn-sm">{t.components}</summary>
+        <summary
+          className="btn btn-ghost btn-sm"
+          onClick={(ev) => {
+            // Fechar: o <details> some na hora; seguramos o fechamento até o painel sair animado.
+            const d = ev.currentTarget.parentElement as HTMLDetailsElement;
+            const panel = d.querySelector<HTMLElement>('.diagram-text-panel');
+            if (!d.open || !panel || reduce) return;
+            ev.preventDefault();
+            panel
+              .animate(
+                [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(10px) scale(0.96)' }],
+                { duration: 160, easing: EASE_STANDARD },
+              )
+              .finished.then(() => (d.open = false), () => (d.open = false));
+          }}
+        >
+          {t.components}
+        </summary>
         <div className="diagram-text-panel">
           <section>
             <p className="label">Componentes</p>
