@@ -98,31 +98,30 @@ export default function Diagram({ scene, prev, trace, playKey }: Props) {
     return [p, { x: mx, y: p.y }, { x: mx, y: q.y }, q];
   };
 
-  // FLIP: nós que mudaram de lugar deslizam até a nova posição.
+  // FLIP pelo modelo: só anima quando a célula de um nó muda (não por medida do DOM).
   const nodeRefs = useRef(new Map<string, HTMLDivElement>());
-  const lastRects = useRef(new Map<string, DOMRect>());
-  const lastCell = useRef(0);
+  const lastPos = useRef(new Map<string, { x: number; y: number }>());
+  const lastNarrow = useRef(narrow);
   useLayoutEffect(() => {
-    // Só anima mudança de posição na mesma escala (não na primeira medição nem ao redimensionar).
-    const reduce = reducedMotion() || lastCell.current !== cell;
-    lastCell.current = cell;
-    const next = new Map<string, DOMRect>();
-    nodeRefs.current.forEach((el, id) => {
-      // Relativo ao palco: rolar a página não conta como movimento.
-      const o = stageRef.current?.getBoundingClientRect();
-      const b = el.getBoundingClientRect();
-      const r = new DOMRect(b.left - (o?.left ?? 0), b.top - (o?.top ?? 0), b.width, b.height);
-      next.set(id, r);
-      const old = lastRects.current.get(id);
-      if (!reduce && old && (Math.abs(old.left - r.left) > 1 || Math.abs(old.top - r.top) > 1)) {
-        el.animate(
-          [{ transform: `translate(${old.left - r.left}px, ${old.top - r.top}px)` }, { transform: 'translate(0, 0)' }],
+    const ok = !reducedMotion() && size.w > 0 && lastNarrow.current === narrow;
+    lastNarrow.current = narrow;
+    const next = new Map<string, { x: number; y: number }>();
+    for (const e of scene.entities) {
+      const p = pos(e);
+      const o = lastPos.current.get(e.id);
+      next.set(e.id, p);
+      if (ok && o && (o.x !== p.x || o.y !== p.y))
+        nodeRefs.current.get(e.id)?.animate(
+          [
+            { transform: `translate(${((o.x - p.x) / 100) * size.w}px, ${((o.y - p.y) / 100) * size.h}px)` },
+            { transform: 'none' },
+          ],
           { duration: 400, easing: EASE_STANDARD },
         );
-      }
-    });
-    lastRects.current = next;
-  });
+    }
+    lastPos.current = next;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scene, narrow]);
 
   // Traço: um pacote por vez, salto a salto.
   const packetRef = useRef<HTMLSpanElement>(null);
@@ -131,9 +130,12 @@ export default function Diagram({ scene, prev, trace, playKey }: Props) {
   const [playing, setPlaying] = useState(false);
   const [paused, setPaused] = useState(false);
   const [slow, setSlow] = useState(false);
+  const slowRef = useRef(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [arrived, setArrived] = useState(trace.length);
 
   const play = async () => {
+    clearTimeout(timer.current);
     const my = ++token.current;
     const el = packetRef.current;
     if (!el || size.w === 0 || reducedMotion()) {
@@ -151,7 +153,7 @@ export default function Diagram({ scene, prev, trace, playKey }: Props) {
       const ordered = hop.reverse ? [...pts].reverse() : pts;
       const px = ordered.map((p) => ({ x: (p.x / 100) * size.w, y: (p.y / 100) * size.h }));
       const dist = px.slice(1).reduce((s, p, k) => s + Math.hypot(p.x - px[k].x, p.y - px[k].y), 0);
-      const dur = Math.min(900, Math.max(600, (dist / 500) * 1000)) * (slow ? 2 : 1);
+      const dur = Math.min(900, Math.max(600, (dist / 500) * 1000));
       el.dataset.kind = hop.kind;
       el.hidden = false;
       let acc = 0;
@@ -160,6 +162,7 @@ export default function Diagram({ scene, prev, trace, playKey }: Props) {
         return { transform: `translate(${p.x}px, ${p.y}px)`, offset: dist ? acc / dist : k / (px.length - 1) };
       });
       const anim = el.animate(frames, { duration: dur, easing: EASE_STANDARD, fill: 'forwards' });
+      anim.playbackRate = slowRef.current ? 0.5 : 1;
       current.current = anim;
       try {
         await anim.finished;
@@ -169,12 +172,14 @@ export default function Diagram({ scene, prev, trace, playKey }: Props) {
       if (my !== token.current) return;
       setArrived(i + 1);
     }
-    el.hidden = true;
+    // Falha: o pacote para e fica onde barrou.
+    if (trace[trace.length - 1]?.kind !== 'falha') el.hidden = true;
     current.current = null;
     setPlaying(false);
   };
 
   const stop = () => {
+    clearTimeout(timer.current);
     token.current++;
     current.current?.cancel();
     current.current = null;
@@ -190,13 +195,11 @@ export default function Diagram({ scene, prev, trace, playKey }: Props) {
     if (!trace.length || reducedMotion() || size.w === 0) return;
     const stage = stageRef.current;
     const box = stage?.getBoundingClientRect();
-    const visible = box && box.top < innerHeight && box.bottom > 0;
-    if (!visible) return;
-    const id = setTimeout(play, 650);
-    return () => {
-      clearTimeout(id);
-      stop();
-    };
+    // Só toca se boa parte do palco estiver à vista; espera a cena assentar (nós e ligações).
+    const seen = box ? Math.min(box.bottom, innerHeight) - Math.max(box.top, 0) : 0;
+    if (!box || document.hidden || seen < 0.6 * Math.min(box.height, innerHeight)) return;
+    timer.current = setTimeout(play, 900);
+    return stop;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playKey, size.w > 0]);
 
@@ -223,7 +226,8 @@ export default function Diagram({ scene, prev, trace, playKey }: Props) {
     notes.set(at, [...(notes.get(at) ?? []), h.note]);
   });
 
-  const entities = [...scene.entities, ...ghosts];
+  // Ordem estável: o fantasma no fim não pode fazer o React reinserir (e reanimar) os nós.
+  const entities = [...scene.entities, ...ghosts].sort((a, b) => (a.id < b.id ? -1 : 1));
   const linkLabel = (l: Link) => `${byId.get(l.from)?.label} → ${byId.get(l.to)?.label}`;
 
   return (
@@ -240,7 +244,11 @@ export default function Diagram({ scene, prev, trace, playKey }: Props) {
                 {t.replay}
               </button>
             )}
-            <button type="button" className="btn btn-ghost" aria-pressed={slow} onClick={() => setSlow(!slow)}>
+            <button type="button" className="btn btn-ghost" aria-pressed={slow} onClick={() => {
+                slowRef.current = !slow;
+                if (current.current) current.current.updatePlaybackRate(slowRef.current ? 0.5 : 1);
+                setSlow(!slow);
+              }}>
               {t.slow}
             </button>
           </>
@@ -255,10 +263,11 @@ export default function Diagram({ scene, prev, trace, playKey }: Props) {
           {scene.links.map((l) => {
             const pts = path(l);
             if (!pts) return null;
+            const points = pts.map((p) => `${p.x},${p.y}`).join(' ');
             return (
               <polyline
-                key={l.id}
-                points={pts.map((p) => `${p.x},${p.y}`).join(' ')}
+                key={`${l.id}:${points}`}
+                points={points}
                 className={`link${l.dashed ? ' is-dashed' : ''}`}
                 vectorEffect="non-scaling-stroke"
               />
@@ -298,7 +307,7 @@ export default function Diagram({ scene, prev, trace, playKey }: Props) {
         })()}
         {entities.map((e) => {
           const p = pos(e);
-          const mark: Mark = ghosts.includes(e) ? 'removido' : marks.get(e.id);
+          const mark: Mark = !scene.entities.includes(e) ? 'removido' : marks.get(e.id);
           return (
             <div
               key={e.id}

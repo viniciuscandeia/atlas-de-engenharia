@@ -222,7 +222,7 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
   const shownMetrics = c.metrics.filter((m) => hud[m.id] !== undefined || targets[m.id] !== undefined);
 
   const kind = step.kind;
-  const playKey = `${i}:${chosen ?? ''}`;
+  const playKey = `${i}:${chosen ?? ''}:${reduce}`;
 
   return (
     <div className="case" ref={rootRef} data-kind={kind}>
@@ -343,7 +343,7 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
                 <div key={m.id} className={`metric${worse ? ' is-bad' : ''}${changed ? ' is-changed' : ''}`}>
                   <dt className="label">{m.label}</dt>
                   <dd>
-                    <span className="metric-value" key={`${playKey}-${v}`}>
+                    <span className="metric-value" key={String(v)}>
                       {fmt(m, v)}
                     </span>
                     {changed && <Delta m={m} from={old} to={v} compact />}
@@ -591,8 +591,9 @@ function DecisionBlock({ d, chosen, selected, onSelect, onConfirm, onRetry, cons
   const isRec = chosen === d.recommended;
   const deltas = (o: (typeof d.options)[number]) =>
     metrics.filter((m) => o.hud[m.id] !== undefined && o.hud[m.id] !== before[m.id]);
+  // Sobe só ao confirmar nesta visita; revisitar um passo decidido não reanima.
   return (
-    <div className="decision is-revealed">
+    <div className={`decision${selected === chosen ? ' is-revealed' : ''}`}>
       {head}
       <div className="decision-body">
         <h3 ref={consequenceRef} tabIndex={-1} className="consequence-title">

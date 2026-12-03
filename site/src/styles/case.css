@@ -233,7 +233,7 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  animation: fade var(--dur-stage) var(--ease-standard);
+  animation: fade var(--dur-reveal) var(--ease-standard);
 }
 .metric-delta,
 .metric-target {
@@ -344,12 +344,14 @@
   fill: none;
   stroke: var(--diagram-link);
   stroke-width: 1.5;
-  animation: fade var(--dur-state) var(--ease-enter);
+  /* Depois dos nós: a ligação chega quando o destino já está no lugar. */
+  animation: fade var(--dur-state) var(--ease-enter) var(--dur-stage) backwards;
 }
 .link.is-dashed {
   stroke-dasharray: 4 4;
 }
 .link-label {
+  animation: fade var(--dur-state) var(--ease-enter) var(--dur-stage) backwards;
   position: absolute;
   transform: translate(-50%, -50%);
   font-family: var(--font-mono);
@@ -527,7 +529,6 @@
 }
 .mark-removido {
   opacity: 0.5;
-  animation: none;
 }
 .mark-removido .block * {
   stroke-dasharray: 4 3;
@@ -658,7 +659,6 @@
   font-weight: 600;
   color: var(--text);
   font-variant-numeric: tabular-nums;
-  transition: background-color var(--dur-state) var(--ease-standard);
 }
 /* Decisões: losango violeta (forma, não só cor) */
 .steps-n.k-decisao {
@@ -1207,11 +1207,13 @@
   100% { opacity: 0; transform: scale(1.08); }
 }
 
+/* Preferência do sistema só vale se o produto não disse "full". */
 @media (prefers-reduced-motion: reduce) {
-  .case *,
-  .case *::before,
-  .case *::after {
+  :root:not([data-motion='full']) .case *,
+  :root:not([data-motion='full']) .case *::before,
+  :root:not([data-motion='full']) .case *::after {
     animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
     transition-duration: 1ms !important;
   }
 }
