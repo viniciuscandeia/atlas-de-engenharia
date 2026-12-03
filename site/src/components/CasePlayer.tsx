@@ -4,6 +4,7 @@ import type { Case, DecisionStep, Hud, MetricDef, SceneDelta, Step } from '../ca
 import { isDecision } from '../cases/types';
 import { applyScene, emptyScene, timeline, type SceneState } from '../cases';
 import Diagram from './Diagram';
+import Icon from './Icon';
 import { finishAll, reducedMotion, setMotionPref, closeDetails, onSummaryClick } from './motion';
 import { t } from '../i18n/pt-br';
 
@@ -222,15 +223,12 @@ export default function CasePlayer({ c, base, atlasTitles, proximo }: Props) {
   return (
     <div className="case" ref={rootRef} data-kind={kind}>
       <header className="case-header">
-        <div className="case-progress">
-          <span className="case-title">{c.title}</span>
-          <span className="text-small muted">
-            {t.step} {i + 1} {t.of} {n}
-          </span>
-        </div>
         <details className="goals" ref={goalsRef} open={goalsOpen} onToggle={(e) => toggleGoals((e.target as HTMLDetailsElement).open)}>
-          <summary className="btn btn-ghost" onClick={(ev) => onSummaryClick(ev, () => toggleGoals(false))}>
-            {t.goals} · {reachedCount} {t.of} {c.objetivos.length}
+          <summary className="btn btn-sm" onClick={(ev) => onSummaryClick(ev, () => toggleGoals(false))}>
+            <Icon name="alvo" size={18} /> {t.goals}{' '}
+            <span className="count">
+              {reachedCount}/{c.objetivos.length}
+            </span>
           </summary>
           <ul className="goals-panel">
             {c.objetivos.map((g, k) => (
@@ -243,7 +241,9 @@ export default function CasePlayer({ c, base, atlasTitles, proximo }: Props) {
           </ul>
         </details>
         <details className="goals glossary" ref={glossRef}>
-          <summary className="btn btn-ghost" onClick={(ev) => onSummaryClick(ev)}>{t.glossario}</summary>
+          <summary className="btn btn-sm" onClick={(ev) => onSummaryClick(ev)}>
+            <Icon name="livro" size={18} /> {t.glossario}
+          </summary>
           <div className="goals-panel glossary-panel">
             {glossary.length === 0 ? (
               <p className="muted">{t.glossarioVazio}</p>
@@ -261,7 +261,9 @@ export default function CasePlayer({ c, base, atlasTitles, proximo }: Props) {
         </details>
         <span className="spacer" />
         <details className="prefs" ref={prefsRef}>
-          <summary className="btn btn-ghost" onClick={(ev) => onSummaryClick(ev)}>{t.settings}</summary>
+          <summary className="btn btn-sm" onClick={(ev) => onSummaryClick(ev)}>
+            <Icon name="ajustes" size={18} /> <span className="rotulo-largo">{t.settings}</span>
+          </summary>
           <div className="prefs-panel">
         <button
               type="button"
@@ -355,9 +357,14 @@ export default function CasePlayer({ c, base, atlasTitles, proximo }: Props) {
         <section className="rail" aria-labelledby="step-title">
           <div className="rail-scroll" tabIndex={-1}>
             <div className="rail-content" key={i}>
-              <p className={`chip k-${kind}`}>
-                <span aria-hidden="true">{t.stepShapes[kind]}</span> {t.stepKinds[kind]}
-              </p>
+              <div className="rail-meta">
+                <p className={`chip k-${kind}`}>
+                  <span aria-hidden="true">{t.stepShapes[kind]}</span> {t.stepKinds[kind]}
+                </p>
+                <span className="text-small muted">
+                  {t.step} {i + 1} {t.of} {n}
+                </span>
+              </div>
               <h2 id="step-title" ref={titleRef} tabIndex={-1}>
                 {step.title}
               </h2>

@@ -17,6 +17,8 @@ export const t = {
   next: 'Próximo',
   finish: 'Concluir',
   reduceMotion: 'Reduzir animações',
+  niveis: { iniciante: 'Iniciante', intermediario: 'Intermediário', avancado: 'Avançado' },
+  formatos: { licao: 'Lição', caso: 'Caso' },
   stepKinds: {
     problema: 'Problema',
     solucao: 'Solução',
