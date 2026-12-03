@@ -350,3 +350,25 @@ kbd {
   animation: none;
   mix-blend-mode: normal;
 }
+
+.crumbs ol {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+}
+.crumbs li + li::before {
+  content: '›';
+  margin-right: var(--space-2);
+  color: var(--text-muted);
+}
+.atlas-lista {
+  display: grid;
+  gap: var(--space-3);
+}
+.atlas-lista li {
+  display: grid;
+  gap: var(--space-1);
+}

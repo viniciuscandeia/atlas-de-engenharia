@@ -1,20 +1,35 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { url, atlasTitle } from '../../lib/url';
+import { url, atlasTitle, assuntoTitle } from '../../lib/url';
+import { revisados } from '../../lib/revisados';
 
 export async function getStaticPaths() {
   const topics = await getCollection('atlas');
-  return topics.map((t) => ({ params: { id: t.id }, props: { t } }));
+  const byId = new Map(topics.map((t) => [t.id, t]));
+  const title = (id: string) => {
+    const t = byId.get(id)!;
+    const h1 = atlasTitle(t.body, t.data.topico ?? id);
+    return t.data.topico ? h1 : assuntoTitle(h1);
+  };
+  return topics.map((t) => {
+    const parts = t.id.split('/');
+    const crumbs = parts.slice(0, -1).map((_, i) => {
+      const id = parts.slice(0, i + 1).join('/');
+      return { id, title: title(id) };
+    });
+    return { params: { id: t.id }, props: { t, title: title(t.id), crumbs } };
+  });
 }
 
-const { t } = Astro.props;
+const { t, title, crumbs } = Astro.props;
 const { Content, headings } = await render(t);
 const toc = headings.filter((h) => h.depth === 2);
-const assunto = t.id.split('/')[0].replaceAll('-', ' ');
+const indice = !t.data.topico;
+const revisado = revisados[t.id];
 ---
 
-<Base title={atlasTitle(t.body, t.data.topico)} description={t.data.resumo}>
+<Base title={title} description={t.data.resumo}>
   <div class="ref">
     <nav class="ref-toc" aria-label="Nesta página">
       <p class="label">Nesta página</p>
@@ -22,15 +37,29 @@ const assunto = t.id.split('/')[0].replaceAll('-', ' ');
         {toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
       </ol>
     </nav>
-    <article class="ref-body prose" data-pagefind-body>
-      <p class="label">Atlas · {assunto}</p>
-      <h1>{atlasTitle(t.body, t.data.topico)}</h1>
+    <article class="ref-body prose" data-pagefind-body data-pagefind-filter="secao:Atlas">
+      <nav class="crumbs text-small" aria-label="Você está em" data-pagefind-ignore>
+        <ol>
+          <li><a href={url('/atlas/')}>Atlas</a></li>
+          {crumbs.map((c) => <li><a href={url(`/atlas/${c.id}/`)}>{c.title}</a></li>)}
+        </ol>
+      </nav>
+      <h1>{title}</h1>
       <p class="ref-resumo">{t.data.resumo}</p>
+      {
+        indice && (
+          <p class="text-small muted">
+            Este é o índice do assunto. Foi escrito como roteiro para agentes de IA: as regras-núcleo resumem o
+            assunto, e o mapa leva aos tópicos.
+          </p>
+        )
+      }
       <Content />
       <hr />
       <p class="text-small muted">
-        Conteúdo do <a href="https://github.com/viniciuscandeia/atlas-de-engenharia">atlas-de-engenharia</a>, escrito com
-        apoio de IA e revisado para este site. Licença CC BY-SA 4.0. <a href={url('/')}>Voltar ao início</a>.
+        {revisado ? `Revisado por pessoa em ${revisado.split('-').reverse().join('/')}.` : 'Escrito com apoio de IA, ainda sem revisão humana.'}
+        Conteúdo do <a href="https://github.com/viniciuscandeia/atlas-de-engenharia">atlas-de-engenharia</a>, licença
+        CC BY-SA 4.0.
       </p>
     </article>
   </div>

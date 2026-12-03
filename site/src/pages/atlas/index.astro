@@ -1,0 +1,48 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { url, atlasTitle, assuntoTitle } from '../../lib/url';
+
+// Ordem e "Leia quando" vêm da tabela de assuntos do INDICE.md raiz.
+const raiz = fs.readFileSync(path.resolve(process.cwd(), '../INDICE.md'), 'utf8');
+const assuntos = [...raiz.matchAll(/^\|\s*(\d+)\s*\|\s*\[([^\]]+)\]\(assuntos\/[^)]+\)\s*\|\s*([^|]+?)\s*\|/gm)].map((m) => ({
+  n: Number(m[1]),
+  id: m[2],
+  quando: m[3],
+}));
+if (assuntos.length !== 30) throw new Error(`[atlas] esperava 30 assuntos no INDICE.md, achei ${assuntos.length}`);
+const indices = new Map((await getCollection('atlas', (t) => !t.id.includes('/'))).map((t) => [t.id, t]));
+const titulo = (id: string) => {
+  const t = indices.get(id);
+  if (!t) throw new Error(`[atlas] assunto "${id}" sem INDICE.md`);
+  return assuntoTitle(atlasTitle(t.body, id));
+};
+---
+
+<Base title="Atlas" description="Os 30 assuntos do atlas de engenharia de sistemas.">
+  <div class="ref">
+    <div></div>
+    <article class="ref-body prose" data-pagefind-body data-pagefind-filter="secao:Atlas">
+      <h1>Atlas</h1>
+      <p class="ref-resumo">
+        A base de consulta por trás das lições: 30 assuntos de engenharia de sistemas, cada um com regras, decisões e
+        checklist.
+      </p>
+      <p class="text-small muted">Escrito com apoio de IA. Tópicos revisados por pessoa trazem a data no rodapé.</p>
+      <ol class="atlas-lista">
+        {
+          assuntos.map((a) => (
+            <li>
+              <a href={url(`/atlas/${a.id}/`)}>{titulo(a.id)}</a>
+              <span class="text-small muted">
+                {a.quando.startsWith('sempre') ? `Leia ${a.quando}.` : `Leia quando ${a.quando}.`}
+              </span>
+            </li>
+          ))
+        }
+      </ol>
+    </article>
+  </div>
+</Base>

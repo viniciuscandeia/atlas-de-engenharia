@@ -60,9 +60,6 @@ export function timeline(c: Case): { scene: SceneState; hud: Hud; targets: Hud }
   return out;
 }
 
-/** Ids do atlas citados por todos os casos: são os únicos publicados. */
-export const publishedAtlasIds = new Set(cases.flatMap((c) => c.steps.flatMap((s) => s.aprofundar ?? [])));
-
 /** Lança erro se o caso for inconsistente. Roda no build. */
 export function validateCase(c: Case): void {
   const fail = (step: Step, msg: string) => {

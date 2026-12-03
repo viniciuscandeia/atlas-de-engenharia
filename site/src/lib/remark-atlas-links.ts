@@ -1,18 +1,19 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { visit } from 'unist-util-visit';
 
 // Ajusta o markdown do atlas para o site:
-// - links relativos entre tópicos viram rotas do site; link para tópico não publicado vira texto;
+// - links relativos entre tópicos viram rotas do site (o #fragmento fica); destino inexistente falha o build;
+// - link para fora de assuntos/ (README, docs) vira texto;
 // - HTML cru vira texto (o atlas usa placeholders como <alternativas>, que sumiriam).
 
 const ATLAS_ROOT = path.resolve(process.cwd(), '../assuntos');
 
 interface Options {
   base: string;
-  published: Set<string>;
 }
 
-export function remarkAtlasLinks({ base, published }: Options) {
+export function remarkAtlasLinks({ base }: Options) {
   const prefix = base.replace(/\/$/, '');
   return (tree: any, file: any) => {
     const filePath: string | undefined = file.path ?? file.history?.[0];
@@ -35,15 +36,20 @@ export function remarkAtlasLinks({ base, published }: Options) {
     visit(tree, 'link', (node: any, index, parent: any) => {
       const url: string = node.url;
       if (/^[a-z]+:/i.test(url) || url.startsWith('#')) return;
-      const [target] = url.split('#');
+      const [target, frag] = url.split('#');
       const abs = path.resolve(dir, target);
-      const id = path.relative(ATLAS_ROOT, abs).replace(/\.md$/, '').replace(/\/(INDICE)?$/, '');
-      if (published.has(id)) {
-        node.url = `${prefix}/atlas/${id}/`;
-      } else if (parent && index !== undefined) {
-        parent.children.splice(index, 1, ...node.children);
-        return index;
+      const rel = path.relative(ATLAS_ROOT, abs);
+      if (rel.startsWith('..')) {
+        if (parent && index !== undefined) {
+          parent.children.splice(index, 1, ...node.children);
+          return index;
+        }
+        return;
       }
+      const id = rel.replace(/\.md$/, '').replace(/\/?(INDICE)?$/, '');
+      const existe = id === '' || fs.existsSync(path.join(ATLAS_ROOT, `${id}.md`)) || fs.existsSync(path.join(ATLAS_ROOT, id, 'INDICE.md'));
+      if (!existe) throw new Error(`[atlas] ${path.relative(ATLAS_ROOT, filePath)}: link para "${url}" não existe`);
+      node.url = `${prefix}/atlas/${id ? `${id}/` : ''}${frag ? `#${frag}` : ''}`;
     });
   };
 }
