@@ -37,12 +37,18 @@ const pairs = [
   ['border-strong', 'surface', 3],
   ['diagram-link', 'stage', 3],
   ...['amarelo', 'verde', 'lilas', 'pessego', 'rosa'].map((c) => ['text', `tint-${c}`, 4.5]),
+  // Sólido do diagrama: a borda é o traço --text; o ícone (traço --text) fica sobre a face de cima,
+  // que é 42% do matiz sobre a superfície (case.css).
+  ...['servico', 'banco', 'cache', 'fila', 'balanceador', 'externo'].map((k) => ['text', `kind-${k}`, 3, 0.42]),
 ];
+// Mistura em sRGB: aproximação do color-mix(in oklab) de case.css, boa o bastante para o limiar.
+const mix = (a, b, t) =>
+  '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * t + parseInt(b.slice(i, i + 2), 16) * (1 - t)).toString(16).padStart(2, '0')).join('');
 
 let failed = 0;
 for (const [name, theme] of [['claro', light], ['escuro', dark]]) {
-  for (const [fg, bg, min] of pairs) {
-    const r = ratio(theme[fg], theme[bg]);
+  for (const [fg, bg, min, t] of pairs) {
+    const r = ratio(theme[fg], t ? mix(theme[bg], theme.surface, t) : theme[bg]);
     const ok = r >= min;
     if (!ok) failed++;
     console.log(`${ok ? 'ok ' : 'FALHA'} ${name.padEnd(6)} ${fg} / ${bg}: ${r.toFixed(2)} (mín. ${min})`);

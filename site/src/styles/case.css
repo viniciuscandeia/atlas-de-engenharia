@@ -1499,3 +1499,6 @@
 .pills li.tinted .icon {
   color: var(--text);
 }
+.link-label.is-short .link-text {
+  display: none;
+}

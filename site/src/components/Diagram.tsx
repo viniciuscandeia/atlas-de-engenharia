@@ -308,9 +308,31 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
       for (const c of chipEls) chips.push(nudge(c, [...fixed, ...solids, ...chips], [0, -0.5, 0.5], [0, -1, -2, -3, -4]));
       const obstacles = [...fixed, ...solids, ...chips, ...[...st.querySelectorAll('.stage-notes')].map(R)];
       // Rótulos de ligação: candidatos perto do ponto da rota.
+      // Perto da rota primeiro; sem lugar livre, encolhe para só o número (o texto está em "Componentes e ligações");
+      // a busca larga é o último recurso, porque um rótulo longe parece de outra ligação.
+      const near: [number[], number[]] = [[0, -0.5, 0.5, -1, 1], [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5]];
+      const wide: [number[], number[]] = [[0, -0.5, 0.5, -1, 1, -1.5, 1.5], [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7]];
       const placed: DOMRect[] = [];
-      for (const l of labels)
-        placed.push(nudge(l, [...obstacles, ...placed], [0, -0.5, 0.5, -1, 1, -1.5, 1.5], [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7]));
+      labels.forEach((l) => l.classList.remove('is-short'));
+      for (const l of labels) {
+        const obs = [...obstacles, ...placed];
+        const free = (r: DOMRect) => obs.every((o) => area(r, o) === 0);
+        // nudge mede a partir da posição atual: zera o deslocamento antes de cada tentativa.
+        const tryAt = (c: [number[], number[]]) => {
+          l.style.translate = '';
+          return nudge(l, obs, ...c);
+        };
+        let r = tryAt(near);
+        if (!free(r) && l.querySelector('.route-n') && l.querySelector('.link-text')) {
+          l.classList.add('is-short');
+          r = tryAt(near);
+        }
+        if (!free(r)) {
+          l.classList.remove('is-short');
+          r = tryAt(wide);
+        }
+        placed.push(r);
+      }
       // eslint-disable-next-line react-hooks/exhaustive-deps
     };
     layout();
@@ -567,7 +589,7 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
                   aria-hidden="true"
                 >
                   {n !== undefined && <span className="route-n">{circled[n]}</span>}
-                  {text}
+                  {text && <span className="link-text">{text}</span>}
                 </span>
               );
             }
@@ -613,7 +635,7 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
             return (
               <span key={l.id} className="link-label" style={{ left: `${mid.x}%`, top: `${top}%`, maxWidth }} aria-hidden="true">
                 {n !== undefined && <span className="route-n">{circled[n]}</span>}
-                {text}
+                {text && <span className="link-text">{text}</span>}
               </span>
             );
           });
