@@ -40,6 +40,9 @@
   --diff-added: var(--status-positive);
 
   --diagram-link: #5c646f;
+  --iso-ink: #25221f;
+  --iso-screen: #f7f8fb;
+  --iso-shadow: rgb(40 30 20 / 0.14);
 
   /* Tipografia */
   --font-sans: 'IBM Plex Sans Variable', 'IBM Plex Sans', system-ui, sans-serif;
@@ -116,6 +119,9 @@
   --step-resumo: #9ea5ae;
   --step-resumo-subtle: #22272d;
   --diagram-link: #7e8792;
+  --iso-ink: #06080b;
+  --iso-screen: #d9e0ea;
+  --iso-shadow: rgb(0 0 0 / 0.45);
   --shadow-overlay: none;
 }
 

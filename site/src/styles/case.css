@@ -273,7 +273,16 @@
   min-height: 22rem;
 }
 .stage.is-narrow {
-  min-height: 24rem;
+  min-height: 62rem;
+}
+/* No eixo girado o nó inteiro (desenho + etiqueta) fica centrado na faixa. */
+.stage.is-narrow .node {
+  translate: -50% -50%;
+}
+.stage.is-narrow .node-parts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 .stage.is-narrow .node {
   max-width: 32%;
@@ -330,38 +339,53 @@
   height: var(--cell);
   overflow: visible;
 }
-.block polygon,
-.block path,
-.block ellipse {
+.iso-side,
+.iso-top {
   stroke: var(--text);
-  stroke-width: 1.5;
+  stroke-width: 1.3;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
-.face-top { fill: color-mix(in oklab, var(--hue) 18%, var(--surface)); }
-.face-left { fill: color-mix(in oklab, var(--hue) 34%, var(--surface)); }
-.face-right { fill: color-mix(in oklab, var(--hue) 52%, var(--surface)); }
-.face-mid { fill: color-mix(in oklab, var(--hue) 42%, var(--surface)); }
-.slab .face-top,
-.device .face-top { fill: var(--surface); }
-.slab .face-left,
-.device .face-left { fill: color-mix(in oklab, var(--text) 8%, var(--surface)); }
-.slab .face-right,
-.device .face-right,
-.block .device-back { fill: color-mix(in oklab, var(--text) 22%, var(--surface)); }
-.block .screen { fill: color-mix(in oklab, var(--hue) 45%, var(--surface)); stroke-width: 1; }
-.block .glyph-fill { fill: color-mix(in oklab, var(--text) 12%, var(--surface)); stroke-width: 1; }
-.block .glyph {
+.iso-sheen { fill: url(#pd-sheen); }
+.iso-shade { fill: url(#pd-shade); }
+.iso-shadow { fill: var(--iso-shadow); filter: blur(2px); }
+.iso-slab .iso-top { fill: var(--surface); }
+.iso-slab .iso-side { fill: color-mix(in oklab, var(--text) 14%, var(--surface)); }
+.iso-tone .iso-top { fill: color-mix(in oklab, var(--hue) 30%, var(--surface)); }
+.iso-tone .iso-side { fill: color-mix(in oklab, var(--hue) 52%, var(--surface)); }
+.iso-device .iso-top { fill: color-mix(in oklab, var(--text) 5%, var(--surface)); }
+.iso-device .iso-side { fill: color-mix(in oklab, var(--text) 22%, var(--surface)); }
+.iso-ink .iso-top,
+.iso-ink .iso-side { fill: var(--iso-ink); }
+.iso-ink .iso-sheen,
+.iso-ink .iso-shade { display: none; }
+.iso-glass { fill: var(--iso-screen); }
+.iso-ui-bar { fill: color-mix(in oklab, var(--hue) 38%, var(--iso-screen)); }
+.iso-ui-line {
+  fill: none;
+  stroke: #9aa3ad;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.iso-keys { fill: color-mix(in oklab, var(--text) 14%, var(--surface)); }
+.iso-keygrid {
+  fill: none;
+  stroke: var(--surface);
+  stroke-width: 0.8;
+  vector-effect: non-scaling-stroke;
+}
+.iso-ring,
+.iso-icon {
   fill: none;
   stroke: var(--text);
   stroke-width: 1.5;
   stroke-linecap: round;
+  stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
-.block .edge {
-  fill: none;
-  stroke-width: 1;
-}
+.iso-icon { stroke-width: 1.8; }
+.iso-ring { stroke-width: 1; opacity: 0.55; }
 .node-pill {
   display: flex;
   flex-direction: column;
@@ -426,8 +450,7 @@
 .kind-cliente,
 .kind-externo { --hue: var(--step-decisao); }
 .kind-ator { --hue: var(--text-muted); }
-.kind-externo .slab polygon,
-.kind-nota .slab polygon {
+.kind-externo .iso-slab :is(.iso-side, .iso-top) {
   stroke-dasharray: 4 3;
   stroke: var(--border-strong);
 }
