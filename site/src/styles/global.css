@@ -165,6 +165,16 @@ kbd {
   translate: none;
   cursor: not-allowed;
 }
+.btn-icon {
+  /* Card de ícone: mesmo corpo do .btn, quadrado de 44 px (alvo de toque). */
+  width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border-radius: var(--radius-panel);
+}
+.icon {
+  flex-shrink: 0;
+}
 .btn-sm {
   min-height: 2rem;
   padding: 0 var(--space-3);

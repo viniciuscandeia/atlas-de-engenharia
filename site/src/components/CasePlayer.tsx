@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { inline } from './Rich';
 import type { Case, DecisionStep, Hud, MetricDef, SceneDelta, Step } from '../cases/types';
 import { isDecision } from '../cases/types';
 import { applyScene, emptyScene, timeline, type SceneState } from '../cases';
@@ -28,18 +29,6 @@ const save = (k: string, v: unknown) => {
 };
 
 /** **negrito** e `código` nos parágrafos autorais. */
-function inline(text: string): ReactNode {
-  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, i) =>
-    part.startsWith('**') ? (
-      <strong key={i}>{part.slice(2, -2)}</strong>
-    ) : part.startsWith('`') ? (
-      <code key={i}>{part.slice(1, -1)}</code>
-    ) : (
-      <Fragment key={i}>{part}</Fragment>
-    ),
-  );
-}
-
 function fmt(m: MetricDef, v: number | null | undefined): string {
   if (v === null || v === undefined) return '?';
   const digits = m.format === 'dec2' ? 2 : m.format === 'dec1' ? 1 : 0;
