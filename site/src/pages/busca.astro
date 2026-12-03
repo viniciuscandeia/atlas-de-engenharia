@@ -16,7 +16,10 @@ const base = import.meta.env.BASE_URL;
     s.src = `${base}pagefind/pagefind-ui.js`;
     s.onload = () => {
       // eslint-disable-next-line no-undef
-      new PagefindUI({ element: '#search', showSubResults: true, openFilters: ['secao'], showImages: false, baseUrl: base, translations: { placeholder: 'Buscar' } });
+      const ui = new PagefindUI({ element: '#search', showSubResults: true, openFilters: ['Seção'], showImages: false, baseUrl: base, autofocus: true, translations: { placeholder: 'Buscar' } });
+      // ?q= vindo de link ou do buscador do navegador já abre com o resultado.
+      const q = new URLSearchParams(location.search).get('q');
+      if (q) ui.triggerSearch(q);
     };
     s.onerror = () => {
       document.getElementById('search').textContent = 'Índice de busca indisponível (gerado só no build).';

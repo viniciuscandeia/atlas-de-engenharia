@@ -20,17 +20,30 @@ const termos = [...conceitos.values()]
       usadoEm: cases.filter((o) => o.conceitosPrevios?.includes(k.id)),
     };
   });
+// Primeira letra (sem acento) -> primeiro termo dela, para o índice.
+const letras = new Map<string, string>();
+for (const k of termos) {
+  const l = k.termo.normalize('NFD')[0].toUpperCase();
+  if (!letras.has(l)) letras.set(l, k.id);
+}
 ---
 
 <Base title="Conceitos" description="Todos os termos ensinados nas lições e casos, com onde cada um aparece.">
   <div class="ref">
     <nav class="ref-toc" aria-label="Letras">
       <p class="label">{termos.length} termos</p>
+      <ol class="letras">
+        {[...letras].map(([l, id]) => (
+          <li>
+            <a href={`#${id}`}>{l}</a>
+          </li>
+        ))}
+      </ol>
     </nav>
-    <article class="ref-body prose" data-pagefind-body data-pagefind-filter="secao:Conceitos">
+    <article class="ref-body prose" data-pagefind-body data-pagefind-filter="Seção:Conceitos">
       <h1>Conceitos</h1>
       <p class="ref-resumo">Cada termo é ensinado no passo em que aparece pela primeira vez. Aqui estão todos, em ordem alfabética.</p>
-      <dl class="conceitos">
+      <dl class="conceitos" data-pagefind-weight="10">
         {
           termos.map((k) => (
             <div id={k.id} class="conceito">
@@ -75,6 +88,20 @@ const termos = [...conceitos.values()]
 </Base>
 
 <style>
+  .ref-toc .letras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .letras a {
+    display: inline-block;
+    min-width: 1.5rem;
+    padding-block: var(--space-1);
+    text-align: center;
+  }
   .conceitos {
     display: grid;
     gap: var(--space-6);
