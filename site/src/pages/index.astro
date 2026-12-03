@@ -1,13 +1,23 @@
 ---
 import Base from '../layouts/Base.astro';
-import { cases } from '../cases';
-import { isDecision } from '../cases/types';
-import { url } from '../lib/url';
+import Icon from '../components/Icon';
+import { modulos, trilha } from '../cases';
+import { isDecision, isPlanejado, type Case } from '../cases/types';
+import { itemPath, url } from '../lib/url';
 import { t } from '../i18n/pt-br';
 import '../styles/home.css';
 
-const c = cases[0];
-const decisions = c.steps.filter(isDecision).length;
+const publicados = trilha.filter((i): i is Case => !isPlanejado(i));
+const primeiro = publicados[0];
+/** data-* que o script de progresso lê (mesmo formato da gaveta). */
+const meta = (c: Case) => ({
+  'data-item': c.id,
+  'data-passos': c.steps.length,
+  'data-decisoes': c.steps.filter(isDecision).map((s) => s.id).join(','),
+  'data-titulo': c.title,
+  'data-href': url(itemPath(c)),
+});
+const contagem = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 ---
 
 <Base title={t.siteName}>
@@ -19,8 +29,10 @@ const decisions = c.steps.filter(isDecision).length;
         Em cada estudo de caso você recebe um sistema real, toma as decisões de arquitetura e vê a consequência de cada
         escolha antes da explicação — do primeiro rascunho ao sistema que aguenta crescer.
       </p>
-      <a class="btn btn-primary btn-lg" href={url(`/casos/${c.id}/`)}>Começar: {c.title}<span class="nowrap" aria-hidden="true">&nbsp;→</span></a>
-      <p class="text-small muted">{c.minutes} min · {c.steps.length} passos · {decisions} decisões · sem cadastro</p>
+      <a class="btn btn-primary btn-lg" href={url(itemPath(primeiro))} data-continuar>
+        <span data-continuar-texto>Começar: {primeiro.title}</span><span class="nowrap" aria-hidden="true">&nbsp;→</span>
+      </a>
+      <p class="text-small muted">{modulos.length} módulos · {trilha.length} itens planejados · sem cadastro</p>
     </section>
 
     <section class="how" aria-labelledby="como">
@@ -44,19 +56,61 @@ const decisions = c.steps.filter(isDecision).length;
       </ol>
     </section>
 
-    <section class="cases" aria-labelledby="casos">
-      <h2 id="casos">Estudos de caso</h2>
-      <a class="case-card" href={url(`/casos/${c.id}/`)}>
-        <h3>{c.title}</h3>
-        <p>{c.summary}</p>
-        <p class="pills">
-          <span>{c.minutes} min</span><span>{c.steps.length} passos</span><span>{decisions} decisões</span>
-        </p>
-        <ul class="text-small">
-          {c.objetivos.map((o) => <li>{o}</li>)}
-        </ul>
+    <section class="cases" aria-labelledby="trilha">
+      <h2 id="trilha">Trilha</h2>
+      <p class="muted">Cada módulo tem lições curtas, um conceito por vez, e termina com um caso que junta tudo.</p>
+      <ol class="modulos">
+        {
+          modulos.map((m) => {
+            const itens = trilha.filter((i) => i.modulo === m.id);
+            const licoes = itens.filter((i) => i.formato === 'licao').length;
+            const casos = itens.length - licoes;
+            const pub = itens.filter((i): i is Case => !isPlanejado(i));
+            return (
+              <li id={`modulo-${m.id}`} class:list={['modulo-card', { 'is-breve': pub.length === 0 }]} data-modulo-card>
+                <p class="modulo-topo">
+                  <span class="modulo-num">{String(m.numero).padStart(2, '0')}</span>
+                  <span class="pill-nivel">
+                    <Icon name="nivel" size={14} /> {t.niveis[m.nivel]}
+                  </span>
+                </p>
+                <h3>{m.titulo}</h3>
+                <p>{m.resumo}</p>
+                <p class="text-small muted">
+                  {contagem(licoes, 'lição', 'lições')} + {contagem(casos, 'caso', 'casos')}
+                  <span data-modulo-prog data-total={itens.length}>
+                    {' '}
+                    · 0/{itens.length} concluídos
+                  </span>
+                </p>
+                {pub.length ? (
+                  <ul class="modulo-itens">
+                    {pub.map((c) => (
+                      <li>
+                        <a href={url(itemPath(c))} {...meta(c)}>
+                          <Icon name={c.formato} size={18} /> {c.title}
+                          <span class="item-estado" data-estado aria-hidden="true" />
+                          <span class="sr-only" data-estado-sr />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p class="text-small muted">Em breve.</p>
+                )}
+              </li>
+            );
+          })
+        }
+      </ol>
+    </section>
+
+    <section class="cases" aria-labelledby="consulta">
+      <h2 id="consulta">Para consultar</h2>
+      <a class="case-card" href={url('/atlas/')}>
+        <h3><Icon name="atlas" /> Atlas</h3>
+        <p>30 assuntos de engenharia de sistemas, com regras, decisões e checklist. É a base de onde as lições tiram o conteúdo.</p>
       </a>
-      <p class="text-small muted">Mais casos em breve.</p>
     </section>
 
     <footer class="home-footer text-small muted">
@@ -68,3 +122,29 @@ const decisions = c.steps.filter(isDecision).length;
     </footer>
   </div>
 </Base>
+
+<script>
+  import { estado, metaDe } from '../lib/progresso';
+
+  const marcas = { concluido: ['✓', 'concluído'], andamento: ['◐', 'em andamento'], novo: ['', ''] };
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.modulos a[data-item]')];
+  const estados = new Map(links.map((a) => [a, estado(metaDe(a))]));
+  for (const [a, e] of estados) {
+    a.dataset.status = e;
+    a.querySelector('[data-estado]')!.textContent = marcas[e][0];
+    a.querySelector('[data-estado-sr]')!.textContent = marcas[e][1] && ` (${marcas[e][1]})`;
+  }
+  document.querySelectorAll<HTMLElement>('[data-modulo-card]').forEach((card) => {
+    const feitos = [...card.querySelectorAll<HTMLAnchorElement>('a[data-item]')].filter((a) => estados.get(a) === 'concluido');
+    const prog = card.querySelector<HTMLElement>('[data-modulo-prog]')!;
+    prog.textContent = ` · ${feitos.length}/${prog.dataset.total} concluídos`;
+  });
+  // Botão principal: o primeiro item não concluído; "Continuar" se já houver progresso.
+  const proximo = links.find((a) => estados.get(a) !== 'concluido');
+  const algum = [...estados.values()].some((e) => e !== 'novo');
+  if (proximo && algum) {
+    const cta = document.querySelector<HTMLAnchorElement>('[data-continuar]')!;
+    cta.href = proximo.dataset.href!;
+    cta.querySelector('[data-continuar-texto]')!.textContent = `Continuar: ${proximo.dataset.titulo}`;
+  }
+</script>
