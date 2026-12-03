@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+import { cases } from '../cases';
+const c = cases[0];
+---
+
+<Base title="Página não encontrada">
+  <div class="notfound">
+    <p class="label">Erro 404</p>
+    <h1>Esta página não existe.</h1>
+    <p>O endereço pode ter mudado. Comece pelo início ou vá direto ao estudo de caso.</p>
+    <p class="notfound-actions">
+      <a class="btn btn-primary" href={url(`/casos/${c.id}/`)}>Abrir: {c.title}</a>
+      <a class="btn" href={url('/')}>Início</a>
+    </p>
+  </div>
+</Base>
+
+<style>
+  .notfound {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: var(--space-16) var(--space-6);
+  }
+  .notfound h1 {
+    font-size: var(--text-h1);
+    margin: var(--space-2) 0 var(--space-4);
+  }
+  .notfound-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+</style>

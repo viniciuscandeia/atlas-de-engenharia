@@ -61,6 +61,9 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
   const [ready, setReady] = useState(false);
   const [goalsOpen, setGoalsOpen] = useState(false);
   const [reduce, setReduce] = useState(true);
+  const [dark, setDark] = useState(false);
+  const prefsRef = useRef<HTMLDetailsElement>(null);
+  const goalsRef = useRef<HTMLDetailsElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const consequenceRef = useRef<HTMLHeadingElement>(null);
   const trailRef = useRef<HTMLDialogElement>(null);
@@ -82,10 +85,11 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
     setProgress({ ...saved, passo, max: Math.max(saved.max, passo) });
     setGoalsOpen(load('pd:v1:objetivos-aberto', false));
     setReduce(reducedMotion());
+    setDark(document.documentElement.dataset.theme === 'dark');
     setReady(true);
     const onHash = () => {
       const i = Number(location.hash.replace('#passo-', '')) - 1;
-      if (Number.isInteger(i) && i >= 0 && i < n) go(i, false);
+      if (Number.isInteger(i) && i >= 0 && i < n) goRef.current(i, false);
     };
     addEventListener('hashchange', onHash);
     return () => removeEventListener('hashchange', onHash);
@@ -119,20 +123,56 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
     hud = { ...before.hud, ...opt.hud };
     trace = delta.trace ?? [];
   }
-  const targets = path[i].targets;
+  const offPath = !!decision && !!chosen && chosen !== decision.recommended;
+  // Metas e o que mudou só valem para o caminho recomendado e depois da escolha.
+  const targets = pending || offPath ? (i > 0 ? path[i - 1].targets : ({} as Hud)) : path[i].targets;
 
   function go(next: number, focus = true) {
     if (next < 0 || next >= n) return;
+    // Não pula decisões pendentes: para na primeira sem escolha.
+    if (next > i) {
+      const gate = c.steps.findIndex((s, k) => k < next && isDecision(s) && !progress.escolhas[s.id]);
+      if (gate !== -1 && gate < next) next = Math.max(gate, i);
+      if (next === i) return;
+    }
     finishAll(rootRef.current);
     moved.current = focus;
     setProgress((p) => ({ ...p, passo: next, max: Math.max(p.max, next) }));
     history.replaceState(null, '', `#passo-${next + 1}`);
   }
 
+  // O ouvinte de hashchange é criado uma vez: chama sempre a versão atual de go.
+  const goRef = useRef(go);
+  goRef.current = go;
+
   useEffect(() => {
     if (moved.current) titleRef.current?.focus({ preventScroll: false });
     moved.current = false;
   }, [i]);
+
+  // Linha do tempo acompanha o passo atual.
+  useEffect(() => {
+    // Rola só a lista (scrollIntoView rolaria a página inteira no celular).
+    const li = rootRef.current?.querySelector<HTMLElement>('.steps-nav li.is-current');
+    const ol = li?.parentElement;
+    if (li && ol) ol.scrollTo({ left: li.offsetLeft - ol.clientWidth / 2 + li.clientWidth / 2 });
+  }, [i]);
+
+  // Objetivos e Ajustes fecham com Esc e com clique fora.
+  useEffect(() => {
+    const close = (keep?: Node | null) => {
+      if (goalsRef.current?.open && !goalsRef.current.contains(keep ?? null)) toggleGoals(false);
+      if (prefsRef.current?.open && !prefsRef.current.contains(keep ?? null)) prefsRef.current.open = false;
+    };
+    const onDown = (e: PointerEvent) => close(e.target as Node);
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
+    addEventListener('pointerdown', onDown);
+    addEventListener('keydown', onKey);
+    return () => {
+      removeEventListener('pointerdown', onDown);
+      removeEventListener('keydown', onKey);
+    };
+  });
 
   const [selected, setSelected] = useState<string | null>(null);
   useEffect(() => setSelected(null), [i]);
@@ -150,6 +190,7 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
       return { ...p, escolhas };
     });
     setSelected(null);
+    requestAnimationFrame(() => rootRef.current?.querySelector<HTMLInputElement>('.decision input')?.focus());
   };
 
   // Setas ← → fora de campos e grupos de rádio.
@@ -165,7 +206,10 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
     return () => removeEventListener('keydown', onKey);
   });
 
-  const reached = c.objetivos.map((_, k) => c.steps.some((s, si) => s.objetivo === k && si <= progress.max));
+  // Objetivo alcançado: passo visitado e, se for decisão, respondida.
+  const reached = c.objetivos.map((_, k) =>
+    c.steps.some((s, si) => s.objetivo === k && si <= progress.max && (!isDecision(s) || !!progress.escolhas[s.id])),
+  );
   const reachedCount = reached.filter(Boolean).length;
 
   const toggleGoals = (open: boolean) => {
@@ -173,7 +217,8 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
     save('pd:v1:objetivos-aberto', open);
   };
 
-  const prevHud = pending ? (i > 1 ? path[i - 2].hud : {}) : before.hud;
+  // Decisão pendente: o HUD é o do passo anterior, sem variações destacadas.
+  const prevHud = pending ? hud : before.hud;
   const shownMetrics = c.metrics.filter((m) => hud[m.id] !== undefined || targets[m.id] !== undefined);
 
   const kind = step.kind;
@@ -194,11 +239,8 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
           <span className="text-small muted">
             {t.step} {i + 1} {t.of} {n}
           </span>
-          <span className="bar" aria-hidden="true">
-            <span style={{ transform: `scaleX(${(i + 1) / n})` }} />
-          </span>
         </div>
-        <details className="goals" open={goalsOpen} onToggle={(e) => toggleGoals((e.target as HTMLDetailsElement).open)}>
+        <details className="goals" ref={goalsRef} open={goalsOpen} onToggle={(e) => toggleGoals((e.target as HTMLDetailsElement).open)}>
           <summary>
             {t.goals} · {reachedCount} {t.of} {c.objetivos.length}
           </summary>
@@ -213,30 +255,37 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
           </ul>
         </details>
         <span className="spacer" />
+        <details className="prefs" ref={prefsRef}>
+          <summary>{t.settings}</summary>
+          <div className="prefs-panel">
         <button
-          type="button"
-          className="btn btn-ghost"
-          aria-pressed={reduce}
-          onClick={() => {
-            setMotionPref(!reduce);
-            setReduce(!reduce);
-          }}
-        >
-          {t.reduceMotion}
-        </button>
-        <button
-          type="button"
-          className="btn btn-ghost"
-          onClick={() => {
-            const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-            document.documentElement.dataset.theme = next;
-            try {
-              localStorage.setItem('pd:v1:tema', next);
-            } catch {}
-          }}
-        >
-          {t.theme}
-        </button>
+              type="button"
+              className="btn btn-ghost"
+              aria-pressed={reduce}
+              onClick={() => {
+                setMotionPref(!reduce);
+                setReduce(!reduce);
+              }}
+            >
+              {t.reduceMotion}
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              aria-pressed={dark}
+              onClick={() => {
+                const next = dark ? 'light' : 'dark';
+                document.documentElement.dataset.theme = next;
+                setDark(!dark);
+                try {
+                  localStorage.setItem('pd:v1:tema', next);
+                } catch {}
+              }}
+            >
+              {t.theme}
+            </button>
+          </div>
+        </details>
       </header>
 
       <dialog className="trail" ref={trailRef} aria-labelledby="trail-title" onClick={(e) => e.target === trailRef.current && trailRef.current?.close()}>
@@ -272,19 +321,24 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
 
       <div className="case-body">
         <section className="stage-col" aria-label="Palco">
+          <div className="step-peek" aria-hidden="true">
+            <p className={`chip k-${kind}`}>
+              <span>{t.stepShapes[kind]}</span> {t.stepKinds[kind]}
+            </p>
+            <p className="step-peek-title">{step.title}</p>
+          </div>
           <dl className="hud">
             <p className="label hud-caption">{t.illustrative}</p>
             {shownMetrics.map((m) => {
               const v = hud[m.id];
               const old = prevHud[m.id];
               const tgt = targets[m.id];
-              const changed = old !== undefined && old !== v && v !== undefined;
+              const changed = old !== undefined && old !== null && old !== v && v !== undefined;
               const worse =
                 m.better !== 'neutral' &&
                 typeof v === 'number' &&
                 typeof tgt === 'number' &&
                 (m.better === 'down' ? v > tgt : v < tgt);
-              const up = typeof v === 'number' && typeof old === 'number' && v > old;
               return (
                 <div key={m.id} className={`metric${worse ? ' is-bad' : ''}${changed ? ' is-changed' : ''}`}>
                   <dt className="label">{m.label}</dt>
@@ -292,15 +346,11 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
                     <span className="metric-value" key={`${playKey}-${v}`}>
                       {fmt(m, v)}
                     </span>
-                    {changed && (
-                      <span className="metric-delta">
-                        {fmt(m, old)} → {fmt(m, v)} <span aria-hidden="true">{up ? '▲' : '▼'}</span>
-                      </span>
-                    )}
+                    {changed && <Delta m={m} from={old} to={v} compact />}
                     {tgt !== undefined && tgt !== null && (
                       <span className="metric-target">
                         meta {m.better === 'down' ? '≤' : '≥'} {fmt(m, tgt)}
-                        {worse && <strong> · fora da meta</strong>}
+                        {worse && <strong> · fora</strong>}
                       </span>
                     )}
                   </dd>
@@ -314,7 +364,10 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
           <nav className="steps-nav" aria-label="Passos do caso">
             <ol>
               {c.steps.map((s, k) => (
-                <li key={s.id} className={`${k === i ? 'is-current' : ''}${k < i ? ' is-past' : ''}`}>
+                <li
+                  key={s.id}
+                  className={`${k === i ? 'is-current' : ''}${k < i ? ' is-past' : ''}${Math.abs(k - i) <= 1 ? ' is-near' : ''}`}
+                >
                   <a
                     href={`#passo-${k + 1}`}
                     aria-current={k === i ? 'step' : undefined}
@@ -325,7 +378,7 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
                     }}
                   >
                     <span className={`steps-n k-${s.kind}`} aria-hidden="true">
-                      {k + 1}
+                      <span>{k + 1}</span>
                     </span>
                     <span className="steps-short">{s.short}</span>
                   </a>
@@ -340,7 +393,6 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
             <div className="rail-content" key={i}>
               <p className={`chip k-${kind}`}>
                 <span aria-hidden="true">{t.stepShapes[kind]}</span> {t.stepKinds[kind]}
-                <span className="muted"> · {t.step} {i + 1}/{n}</span>
               </p>
               <h2 id="step-title" ref={titleRef} tabIndex={-1}>
                 {step.title}
@@ -374,7 +426,7 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
                       <p>{inline(step.callout.text)}</p>
                     </aside>
                   )}
-                  {step.diff.length > 0 && (
+                  {step.diff.length > 0 && !offPath && (
                     <div className="diff">
                       <p className="label">{t.changed}</p>
                       <ul>
@@ -460,7 +512,51 @@ interface DecisionProps {
   before: Hud;
 }
 
+const LETTERS = 'ABCDEFGH';
+
+/** Pílula de variação de uma métrica (mesma aparência no HUD e no trilho). */
+function Delta({
+  m,
+  from,
+  to,
+  label = false,
+  compact = false,
+}: {
+  m: MetricDef;
+  from: number | null | undefined;
+  to: number | null | undefined;
+  label?: boolean;
+  /** No HUD: só a seta e o valor anterior (o atual já está ao lado). */
+  compact?: boolean;
+}) {
+  const num = typeof from === 'number' && typeof to === 'number';
+  const up = num && (to as number) > (from as number);
+  const worse = num && m.better !== 'neutral' && (m.better === 'down' ? up : !up);
+  const arrow = num ? (up ? '▲' : '▼') : '';
+  return (
+    compact ? (
+      <span className={`metric-delta${worse ? ' is-worse' : num ? ' is-better' : ''}`}>
+        {arrow && <span aria-hidden="true">{arrow} </span>}
+        <span className="sr-only">{up ? 'subiu' : 'caiu'}; </span>
+        era {fmt(m, from)}
+      </span>
+    ) : (
+    <span className={`metric-delta${worse ? ' is-worse' : num ? ' is-better' : ''}`}>
+      {label && <>{m.label}: </>}
+      {from === undefined || from === null ? fmt(m, to) : `${fmt(m, from)} → ${fmt(m, to)}`}
+      {arrow && <span aria-hidden="true"> {arrow}</span>}
+    </span>
+    )
+  );
+}
+
 function DecisionBlock({ d, chosen, selected, onSelect, onConfirm, onRetry, consequenceRef, metrics, before }: DecisionProps) {
+  const head = (
+    <p className="decision-head">
+      <span aria-hidden="true">◆ </span>
+      {t.decisionPoint}
+    </p>
+  );
   if (!chosen) {
     return (
       <form
@@ -470,61 +566,87 @@ function DecisionBlock({ d, chosen, selected, onSelect, onConfirm, onRetry, cons
           onConfirm();
         }}
       >
-        <fieldset>
-          <legend>{d.prompt}</legend>
-          {d.options.map((o) => (
-            <label key={o.id} className={`option${selected === o.id ? ' is-selected' : ''}`}>
-              <input type="radio" name={d.id} value={o.id} checked={selected === o.id} onChange={() => onSelect(o.id)} />
-              <span>{o.label}</span>
-            </label>
-          ))}
-        </fieldset>
-        <button type="submit" className="btn btn-primary" aria-disabled={!selected}>
-          {t.confirm}
-        </button>
-        {!selected && <span className="text-small muted"> {t.chooseFirst}</span>}
+        {head}
+        <div className="decision-body">
+          <fieldset>
+            <legend>{d.prompt}</legend>
+            {d.options.map((o, k) => (
+              <label key={o.id} className={`option${selected === o.id ? ' is-selected' : ''}`}>
+                <input type="radio" name={d.id} value={o.id} checked={selected === o.id} onChange={() => onSelect(o.id)} />
+                <span className="option-letter" aria-hidden="true">
+                  {selected === o.id ? '✓' : LETTERS[k]}
+                </span>
+                <span>{o.label}</span>
+              </label>
+            ))}
+          </fieldset>
+          <button type="submit" className="btn btn-decide" aria-disabled={!selected}>
+            {t.confirm}
+          </button>
+        </div>
       </form>
     );
   }
   const opt = d.options.find((o) => o.id === chosen)!;
-  const rec = d.options.find((o) => o.id === d.recommended)!;
   const isRec = chosen === d.recommended;
-  const changes = metrics.filter((m) => opt.hud[m.id] !== undefined && opt.hud[m.id] !== before[m.id]);
+  const deltas = (o: (typeof d.options)[number]) =>
+    metrics.filter((m) => o.hud[m.id] !== undefined && o.hud[m.id] !== before[m.id]);
   return (
     <div className="decision is-revealed">
-      <h3 ref={consequenceRef} tabIndex={-1} className="consequence-title">
-        {t.consequence}
-      </h3>
-      <p className="text-small muted">
-        {t.yourChoice}: <strong>{opt.label}</strong>
-      </p>
-      <p>{inline(opt.consequence)}</p>
-      {changes.length > 0 && (
-        <ul className="consequence-metrics text-small">
-          {changes.map((m) => (
-            <li key={m.id}>
-              {m.label}: {fmt(m, before[m.id])} → {fmt(m, opt.hud[m.id])}
-            </li>
+      {head}
+      <div className="decision-body">
+        <h3 ref={consequenceRef} tabIndex={-1} className="consequence-title">
+          {t.consequence}
+        </h3>
+        <ol className="options-result">
+          {d.options.map((o, k) => {
+            const mine = o.id === chosen;
+            const rec = o.id === d.recommended;
+            return (
+              <li key={o.id} className={`${mine ? 'is-chosen' : ''}${rec ? ' is-rec' : ''}`}>
+                <span className="option-letter" aria-hidden="true">
+                  {LETTERS[k]}
+                </span>
+                <div className="result-main">
+                  <p className="result-label">
+                    {o.label}
+                    {mine && <span className="tag tag-mine">{t.yourChoice}</span>}
+                    {rec && (
+                      <span className="tag tag-rec">
+                        <span aria-hidden="true">◆ </span>
+                        {t.recommended}
+                      </span>
+                    )}
+                  </p>
+                  {deltas(o).length > 0 && (
+                    <p className="result-deltas">
+                      {deltas(o).map((m) => (
+                        <Delta key={m.id} m={m} from={before[m.id]} to={o.hud[m.id]} label />
+                      ))}
+                    </p>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+        <p>{inline(opt.consequence)}</p>
+        <div className="explanation">
+          {!isRec && (
+            <p>
+              <strong>{d.options.find((o) => o.id === d.recommended)!.label}.</strong>{' '}
+              {inline(d.options.find((o) => o.id === d.recommended)!.consequence)}
+            </p>
+          )}
+          {d.explanation.map((p, k) => (
+            <p key={k}>{inline(p)}</p>
           ))}
-        </ul>
-      )}
-      <div className="explanation">
-        <p className="label">
-          <span className="rec-badge">◆ {t.recommended}</span> {isRec ? '— você escolheu este' : ''}
-        </p>
-        {!isRec && (
-          <p>
-            <strong>{rec.label}.</strong> {inline(rec.consequence)}
-          </p>
-        )}
-        {d.explanation.map((p, k) => (
-          <p key={k}>{inline(p)}</p>
-        ))}
-        {!isRec && <p className="text-small muted">O caso segue pelo caminho recomendado.</p>}
+          {!isRec && <p className="text-small muted">{t.followsRecommended}</p>}
+        </div>
+        <button type="button" className="btn" onClick={onRetry}>
+          ↺ {t.tryAnother}
+        </button>
       </div>
-      <button type="button" className="btn btn-ghost" onClick={onRetry}>
-        ↺ {t.tryAnother}
-      </button>
     </div>
   );
 }

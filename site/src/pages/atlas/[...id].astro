@@ -24,6 +24,7 @@ const assunto = t.id.split('/')[0].replaceAll('-', ' ');
     </nav>
     <article class="ref-body prose" data-pagefind-body>
       <p class="label">Atlas · {assunto}</p>
+      <h1>{atlasTitle(t.body, t.data.topico)}</h1>
       <p class="ref-resumo">{t.data.resumo}</p>
       <Content />
       <hr />

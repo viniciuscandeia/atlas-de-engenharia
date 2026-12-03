@@ -44,6 +44,12 @@ a:hover {
   outline-offset: 2px;
   box-shadow: 0 0 0 2px var(--bg);
 }
+/* Foco programático (títulos, áreas de rolagem): o leitor de tela anuncia; sem contorno visual. */
+[tabindex='-1']:focus,
+[tabindex='-1']:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
 
 code,
 kbd {
@@ -102,7 +108,7 @@ kbd {
   top: var(--space-2);
 }
 
-/* Botões */
+/* Botões: peça clicável (contorno de tinta + sombra dura) */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -110,40 +116,63 @@ kbd {
   gap: var(--space-2);
   min-height: 2.75rem;
   padding: 0 var(--space-4);
-  border: 1px solid var(--border-strong);
+  border: var(--edge);
   border-radius: var(--radius-control);
   background: var(--surface);
   color: var(--text);
+  box-shadow: var(--lift);
   font: inherit;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   text-decoration: none;
-  transition: transform var(--dur-press) var(--ease-standard);
+  transition:
+    translate var(--dur-press) var(--ease-standard),
+    box-shadow var(--dur-press) var(--ease-standard),
+    background-color var(--dur-state) var(--ease-standard);
+}
+.btn:hover {
+  translate: -1px -1px;
+  box-shadow: var(--lift-hover);
 }
 .btn:active {
-  transform: scale(0.97);
+  translate: 2px 2px;
+  box-shadow: var(--lift-press);
 }
+/* Primário em tinta: o azul fica para link, foco e seleção. */
 .btn-primary {
-  background: var(--action);
-  border-color: var(--action);
-  color: var(--on-action);
+  background: var(--text);
+  color: var(--surface);
 }
 .btn-primary:hover {
-  background: var(--action-hover);
-  color: var(--on-action);
+  background: color-mix(in oklab, var(--text) 86%, var(--surface));
+  color: var(--surface);
 }
-.btn[aria-disabled='true'] {
-  opacity: 0.55;
+.btn[aria-disabled='true'],
+.btn:disabled {
+  background: transparent;
+  border: var(--edge-width) dashed var(--border-strong);
+  color: var(--text-muted);
+  box-shadow: none;
+  translate: none;
   cursor: not-allowed;
 }
 .btn-ghost {
   border-color: transparent;
   background: transparent;
+  box-shadow: none;
+  font-weight: 500;
   min-height: 2.25rem;
   padding: 0 var(--space-2);
 }
-.btn-ghost:hover {
+.btn-ghost:hover,
+.btn-ghost:active {
+  translate: none;
+  box-shadow: none;
   background: var(--stage);
+}
+.btn-ghost[aria-pressed='true'] {
+  background: var(--stage);
+  border-color: var(--border-strong);
 }
 
 /* Cabeçalho do site */

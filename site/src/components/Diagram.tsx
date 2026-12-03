@@ -108,7 +108,10 @@ export default function Diagram({ scene, prev, trace, playKey }: Props) {
     lastCell.current = cell;
     const next = new Map<string, DOMRect>();
     nodeRefs.current.forEach((el, id) => {
-      const r = el.getBoundingClientRect();
+      // Relativo ao palco: rolar a página não conta como movimento.
+      const o = stageRef.current?.getBoundingClientRect();
+      const b = el.getBoundingClientRect();
+      const r = new DOMRect(b.left - (o?.left ?? 0), b.top - (o?.top ?? 0), b.width, b.height);
       next.set(id, r);
       const old = lastRects.current.get(id);
       if (!reduce && old && (Math.abs(old.left - r.left) > 1 || Math.abs(old.top - r.top) > 1)) {
@@ -186,7 +189,8 @@ export default function Diagram({ scene, prev, trace, playKey }: Props) {
     stop();
     if (!trace.length || reducedMotion() || size.w === 0) return;
     const stage = stageRef.current;
-    const visible = stage && stage.getBoundingClientRect().top < innerHeight;
+    const box = stage?.getBoundingClientRect();
+    const visible = box && box.top < innerHeight && box.bottom > 0;
     if (!visible) return;
     const id = setTimeout(play, 650);
     return () => {
@@ -225,7 +229,7 @@ export default function Diagram({ scene, prev, trace, playKey }: Props) {
   return (
     <div className="diagram">
       <div className="diagram-controls" role="group" aria-label="Controles do traço">
-        {trace.length > 0 && (
+        {trace.length > 0 && !reducedMotion() && (
           <>
             {playing ? (
               <button type="button" className="btn btn-ghost" onClick={togglePause} aria-pressed={paused}>

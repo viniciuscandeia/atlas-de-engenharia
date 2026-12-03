@@ -49,15 +49,18 @@ const fullTitle = title === t.siteName ? title : `${title} · ${t.siteName}`;
       <slot />
     </main>
     <script>
-      document.querySelectorAll('[data-theme-toggle]').forEach((b) =>
+      const isDark = () => document.documentElement.dataset.theme === 'dark';
+      document.querySelectorAll('[data-theme-toggle]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(isDark()));
         b.addEventListener('click', () => {
-          const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+          const next = isDark() ? 'light' : 'dark';
           document.documentElement.dataset.theme = next;
+          b.setAttribute('aria-pressed', String(next === 'dark'));
           try {
             localStorage.setItem('pd:v1:tema', next);
           } catch {}
-        }),
-      );
+        });
+      });
     </script>
   </body>
 </html>

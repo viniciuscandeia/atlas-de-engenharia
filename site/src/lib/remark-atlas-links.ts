@@ -19,6 +19,10 @@ export function remarkAtlasLinks({ base, published }: Options) {
     if (!filePath || !filePath.startsWith(ATLAS_ROOT)) return;
     const dir = path.dirname(filePath);
 
+    // O h1 é renderizado pelo template (antes do resumo); tira o do markdown.
+    const h1 = tree.children.findIndex((n: any) => n.type === 'heading' && n.depth === 1);
+    if (h1 !== -1) tree.children.splice(h1, 1);
+
     visit(tree, 'html', (node: any) => {
       if (node.value.startsWith('<!--')) {
         node.type = 'text';

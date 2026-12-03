@@ -19,7 +19,7 @@ const decisions = c.steps.filter(isDecision).length;
         Em cada estudo de caso você recebe um sistema real, toma as decisões de arquitetura e vê a consequência de cada
         escolha antes da explicação — do primeiro rascunho ao sistema que aguenta crescer.
       </p>
-      <a class="btn btn-primary btn-lg" href={url(`/casos/${c.id}/`)}>Começar o caso: {c.title.toLowerCase()} →</a>
+      <a class="btn btn-primary btn-lg" href={url(`/casos/${c.id}/`)}>Começar: {c.title}<span class="nowrap" aria-hidden="true">&nbsp;→</span></a>
       <p class="text-small muted">{c.minutes} min · {c.steps.length} passos · {decisions} decisões · sem cadastro</p>
     </section>
 
@@ -49,6 +49,9 @@ const decisions = c.steps.filter(isDecision).length;
       <a class="case-card" href={url(`/casos/${c.id}/`)}>
         <h3>{c.title}</h3>
         <p>{c.summary}</p>
+        <p class="pills">
+          <span>{c.minutes} min</span><span>{c.steps.length} passos</span><span>{decisions} decisões</span>
+        </p>
         <ul class="text-small">
           {c.objetivos.map((o) => <li>{o}</li>)}
         </ul>
@@ -58,7 +61,7 @@ const decisions = c.steps.filter(isDecision).length;
 
     <footer class="home-footer text-small muted">
       <p>
-        Conteúdo de referência baseado no
+        Conteúdo de referência baseado no{' '}
         <a href="https://github.com/viniciuscandeia/atlas-de-engenharia">atlas-de-engenharia</a>. Código MIT, conteúdo CC
         BY-SA 4.0. Sem rastreamento.
       </p>

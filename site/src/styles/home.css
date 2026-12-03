@@ -55,23 +55,49 @@
 .k-decisao.shape-big { color: var(--step-decisao); }
 .k-problema.shape-big { color: var(--step-problema); }
 .k-solucao.shape-big { color: var(--step-solucao); }
+.hero h1 {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.nowrap {
+  white-space: nowrap;
+}
+/* Card do caso: peça clicável */
 .case-card {
   display: block;
   padding: var(--space-6);
   background: var(--surface);
-  border: 1px solid var(--border-strong);
+  border: var(--edge);
   border-radius: var(--radius-panel);
+  box-shadow: var(--lift);
   color: var(--text);
   text-decoration: none;
-  max-width: 40rem;
+  transition:
+    translate var(--dur-press) var(--ease-standard),
+    box-shadow var(--dur-press) var(--ease-standard);
 }
 .case-card:hover {
-  border-color: var(--action);
+  translate: -2px -2px;
+  box-shadow: 5px 5px 0 var(--text);
+  color: var(--text);
 }
 .case-card h3 {
   margin: 0 0 var(--space-2);
-  color: var(--action);
-  text-decoration: underline;
+  font-size: var(--text-h2);
+}
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+}
+.pills > span {
+  padding: 0 0.6em;
+  border: 1.5px solid var(--text);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: 1.7;
 }
 .case-card ul {
   margin: var(--space-3) 0 0;

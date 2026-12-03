@@ -47,16 +47,16 @@
   /* Tipografia */
   --font-sans: 'IBM Plex Sans Variable', 'IBM Plex Sans', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-  --text-display: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+  --text-display: clamp(2.5rem, 1.5rem + 4vw, 4.5rem);
   --text-h1: 2rem;
-  --text-h2: 1.5rem;
+  --text-h2: 1.75rem;
   --text-h3: 1.25rem;
-  --text-step-title: 1.375rem;
+  --text-step-title: 1.625rem;
   --text-lesson: 1.0625rem;
   --text-prose: 1.125rem;
   --text-small: 0.875rem;
   --text-label: 0.75rem;
-  --text-hud-value: 1.25rem;
+  --text-hud-value: 1.0625rem;
 
   /* Espaço (base 4) */
   --space-1: 0.25rem;
@@ -68,8 +68,14 @@
   --space-12: 3rem;
   --space-16: 4rem;
 
-  --radius-control: 2px;
-  --radius-panel: 4px;
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  /* Peça clicável: contorno de tinta + sombra dura. Só em coisas que se clicam. */
+  --edge-width: 1.5px;
+  --edge: var(--edge-width) solid var(--text);
+  --lift: 3px 3px 0 var(--text);
+  --lift-hover: 4px 4px 0 var(--text);
+  --lift-press: 1px 1px 0 var(--text);
   --shadow-overlay: 0 1px 2px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12);
 
   --z-fixed: 10;
@@ -123,6 +129,9 @@
   --iso-screen: #d9e0ea;
   --iso-shadow: rgb(0 0 0 / 0.45);
   --shadow-overlay: none;
+  --lift: 3px 3px 0 #000;
+  --lift-hover: 4px 4px 0 #000;
+  --lift-press: 1px 1px 0 #000;
 }
 
 :root[data-theme='light'] {

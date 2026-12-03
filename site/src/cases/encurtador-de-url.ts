@@ -28,7 +28,7 @@ export const encurtador = {
   ],
   metrics: [
     { id: 'pico', label: 'Pico', unit: 'rps', better: 'neutral', format: 'dec1' },
-    { id: 'p99', label: 'p99 redirecionar', unit: 'ms', better: 'down', format: 'int' },
+    { id: 'p99', label: 'Latência p99', unit: 'ms', better: 'down', format: 'int' },
     { id: 'disp', label: 'Disponibilidade', unit: '%', better: 'up', format: 'dec2' },
     { id: 'custo', label: 'Custo', unit: 'R$/mês', better: 'down', format: 'brl' },
     { id: 'comp', label: 'Componentes', unit: '', better: 'down', format: 'int' },
@@ -187,7 +187,7 @@ export const encurtador = {
           id: 'micro',
           label: 'Microsserviços: um serviço por responsabilidade',
           consequence:
-            'Sete peças para operar (serviços, gateway, descoberta). Cada redirecionamento atravessa a rede interna: p99 projetado de 14 para 25 ms. Custo ~R$ 1.100.',
+            'Sete peças para operar (serviços, gateway, descoberta). Cada redirecionamento atravessa a rede interna: p99 projetado em ~25 ms, contra ~14 ms num processo só. Custo ~R$ 1.100.',
           hud: { custo: 1100, comp: 7, p99: 25 },
           scene: {
             remove: ['q'],
@@ -315,7 +315,7 @@ export const encurtador = {
           id: 'aleatorio',
           label: '7 caracteres aleatórios + restrição de unicidade + novo sorteio se colidir',
           consequence:
-            '3,5 trilhões de combinações. Com 91 milhões de links, um curioso precisa de ~38 mil tentativas por acerto — e o limite por origem torna isso horas.',
+            '3,5 trilhões de combinações. Mesmo com os ~91 milhões de links projetados para o mês 6, um curioso precisa de ~38 mil tentativas por acerto — e bloquear quem erra muitos códigos seguidos torna isso horas.',
           hud: {},
         },
         {
@@ -367,7 +367,7 @@ export const encurtador = {
         },
         {
           id: '302',
-          label: '302/307 com Cache-Control privado e curto',
+          label: '302/307 sem cache (no-store)',
           consequence: 'Toda visita passa pelo App: dá para remover um link na hora e contar cada clique. O custo é uma ida ao servidor a mais.',
           hud: {},
         },
@@ -377,7 +377,7 @@ export const encurtador = {
         'A meta de remoção decide. Com 301, a decisão de derrubar um link não alcança quem já tem a resposta guardada.',
         'O preço do 302 — toda visita chega ao servidor — é pequeno com 2,3 rps, e é isso que torna possível a moderação e a contagem dos próximos passos.',
       ],
-      diff: [{ op: '~', text: 'Resposta: 302 + Cache-Control: private, max-age=60' }],
+      diff: [{ op: '~', text: 'Resposta: 302 + Cache-Control: no-store' }],
       hud: {},
       scene: {
         trace: [
@@ -388,7 +388,7 @@ export const encurtador = {
           { link: 'u-dest', kind: 'req' },
         ],
       },
-      pratica: { text: 'Cabeçalhos da resposta:', techs: ['302 Found', 'Cache-Control: private, max-age=60'] },
+      pratica: { text: 'Cabeçalhos da resposta:', techs: ['302 Found', 'Cache-Control: no-store'] },
       aprofundar: ['escalabilidade-e-performance/21-cache-http'],
     },
     {
@@ -454,18 +454,18 @@ export const encurtador = {
           id: 'camadas',
           label: 'Defesa em camadas: limite por origem, checagem do destino, só http(s), remoção imediata',
           consequence:
-            'Anônimo cria até 10 links/h; destinos são verificados em segundo plano; um link derrubado para de funcionar na hora, porque toda visita passa pelo App.',
+            'Anônimo cria até 10 links por dia; destinos são verificados em segundo plano; um link derrubado para de funcionar na hora, porque toda visita passa pelo App.',
           hud: { abuso: 0.5 },
         },
       ],
       recommended: 'camadas',
       explanation: [
-        'Nenhuma camada sozinha resolve; juntas, deixam o abuso caro e curto. A remoção imediata só é possível por causa do **302** do passo anterior — decisões antigas pagando dividendos.',
+        'Nenhuma camada sozinha resolve; juntas, deixam o abuso caro e curto. A remoção imediata só é possível por causa do **302** do passo 8 — decisões antigas pagando dividendos.',
         'A fricção fica só onde o risco é alto: anônimo e destino desconhecido. Quem tem conta mal percebe.',
       ],
-      callout: { tone: 'cuidado', text: 'Aceitar qualquer URL de destino transforma você num redirecionador aberto. Permita só http e https.' },
+      callout: { tone: 'cuidado', text: 'Valide o esquema do destino: aceite só http e https. Um link curto para `javascript:` ou `data:` vira ataque contra quem clica.' },
       diff: [
-        { op: '+', text: 'Limite: 10 links/h por origem anônima' },
+        { op: '+', text: 'Limite: 10 links/dia por origem anônima' },
         { op: '+', text: 'Checagem de reputação do destino' },
         { op: '~', text: 'Spammer: barrado' },
       ],
@@ -473,14 +473,14 @@ export const encurtador = {
       scene: {
         update: [
           { id: 'spam', state: 'ok' },
-          { id: 'app', meta: 'limite 10/h por origem' },
+          { id: 'app', meta: 'limite 10/dia por origem' },
         ],
         add: [{ id: 'rep', kind: 'externo', label: 'Reputação de URL', col: 4, row: 0 }],
         addLinks: [{ id: 'app-rep', from: 'app', to: 'rep', label: 'em 2º plano', dashed: true }],
         trace: [{ link: 'spam-app', kind: 'falha', note: '429' }],
       },
       objetivo: 3,
-      pratica: { text: 'Serviços usados nessas camadas:', techs: ['Google Safe Browsing', 'Cloudflare Turnstile'] },
+      pratica: { text: 'Serviços usados nessas camadas:', techs: ['Google Safe Browsing', 'URLhaus (abuse.ch)'] },
       aprofundar: ['seguranca-por-design/18-abuso-e-fraude'],
     },
     {
@@ -497,7 +497,7 @@ export const encurtador = {
           id: 'update',
           label: 'UPDATE no contador a cada clique',
           consequence:
-            'Hoje ninguém nota. Com um link viral (370 cliques/s na mesma linha), as escritas fazem fila no bloqueio e o p99 projetado vai de 14 para 450 ms.',
+            'Hoje ninguém nota. Com um link viral no pico projetado (40% de 926 rps: ~370 cliques/s na mesma linha), as escritas fazem fila no bloqueio e o p99 projetado vai de 14 para 450 ms.',
           hud: { p99: 450 },
         },
         {
@@ -552,7 +552,7 @@ export const encurtador = {
       title: 'Mês 6: o gatilho disparou',
       body: [
         'O produto deu certo: **20 milhões de redirecionamentos por dia**, pico de **926 por segundo**. Há três dias o p99 está em 180 ms e a disponibilidade do mês caiu para 99,2%.',
-        'Olhe onde está a dor: a instância do App está em 93% de CPU. O banco, em **51%** do que aguenta, com consultas de 1 ms. O gargalo não é o banco.',
+        'Olhe onde está a dor: a instância do App está em 93% de CPU. O banco, em **51%** da capacidade útil (1.800 leituras/s, 60% da saturação), com consultas de 1 ms. O gargalo não é o banco.',
         'Com 200× mais tráfego, a empresa revê o orçamento: até **R$ 1.000/mês**.',
       ],
       callout: { tone: 'cuidado', text: 'Antes de escalar, ache o gargalo. O instinto manda mexer no banco; os números apontam para o App.' },
@@ -596,7 +596,7 @@ export const encurtador = {
         {
           id: 'maior',
           label: 'Trocar a máquina por uma 2× maior',
-          consequence: 'p99 cai para ~40 ms (menos que o dobro de ganho) e continua havendo um único ponto de falha.',
+          consequence: 'p99 cai para ~40 ms, mas a capacidade só dobra e continua havendo um único ponto de falha.',
           hud: { p99: 40, disp: 99.5, custo: 560 },
         },
         {
@@ -672,7 +672,7 @@ export const encurtador = {
       short: 'Resumo',
       title: 'Decisões registradas',
       body: [
-        'Em seis meses, o sistema foi de 1 para 3 componentes, e **cada acréscimo foi justificado por um número**. O que ficou de fora não foi esquecido: está no estacionamento, com gatilho.',
+        'Em seis meses, o sistema foi de 1 para 3 tipos de componente (balanceador, App, banco), e **cada acréscimo foi justificado por um número**. O que ficou de fora não foi esquecido: está no estacionamento, com gatilho.',
         'Cada decisão vira um registro de uma frase — contexto, escolha, porquê. É isso que deixa a próxima pessoa entender o sistema sem refazer a investigação.',
       ],
       callout: {
