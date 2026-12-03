@@ -653,6 +653,7 @@
   border-top: 1px solid var(--border);
 }
 .rail-scroll {
+  position: relative; /* contém os .sr-only (senão escapam do recorte e a página rola) */
   padding: var(--space-6) var(--space-6) var(--space-8);
   font-size: var(--text-lesson);
   line-height: 1.6;

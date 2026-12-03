@@ -82,6 +82,9 @@ kbd {
   position: absolute;
   width: 1px;
   height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
@@ -173,6 +176,7 @@ kbd {
 .prose {
   font-size: var(--text-prose);
   line-height: 1.6;
+  overflow-wrap: anywhere; /* URLs longas nas referências não estouram no celular */
 }
 .prose > * {
   max-inline-size: 68ch;
@@ -223,7 +227,7 @@ kbd {
 
 .ref {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-8);
   max-width: 76rem;
   margin: 0 auto;
@@ -243,7 +247,7 @@ kbd {
 }
 @media (min-width: 64em) {
   .ref {
-    grid-template-columns: 14rem 1fr;
+    grid-template-columns: 14rem minmax(0, 1fr);
   }
   .ref-toc {
     position: sticky;

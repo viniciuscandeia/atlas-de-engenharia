@@ -69,7 +69,14 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
 
   // Estado salvo: lido só no cliente para não divergir da hidratação.
   useEffect(() => {
-    const saved = load<Progress>(key(c.id), { passo: 0, max: 0, escolhas: {} });
+    const raw = load<Progress>(key(c.id), { passo: 0, max: 0, escolhas: {} });
+    // Descarta escolhas que não existem mais no caso (ids renomeados ou removidos).
+    const valid = new Map(c.steps.filter(isDecision).map((d) => [d.id, new Set(d.options.map((o) => o.id))]));
+    const escolhas = Object.fromEntries(
+      Object.entries(raw?.escolhas ?? {}).filter(([d, o]) => valid.get(d)?.has(o)),
+    );
+    const num = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : 0);
+    const saved: Progress = { passo: num(raw?.passo), max: num(raw?.max), escolhas };
     const fromHash = Number(location.hash.replace('#passo-', '')) - 1;
     const passo = Number.isInteger(fromHash) && fromHash >= 0 && fromHash < n ? fromHash : Math.min(saved.passo, n - 1);
     setProgress({ ...saved, passo, max: Math.max(saved.max, passo) });
@@ -150,7 +157,7 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       const el = document.activeElement as HTMLElement | null;
-      if (el && (el.closest('input, textarea, select, dialog, [role=radiogroup], .rail-scroll') || el.isContentEditable)) return;
+      if (el && (el.closest('input, textarea, select, dialog, [role=radiogroup]') || el.isContentEditable)) return;
       if (e.key === 'ArrowRight' && !pending) go(i + 1);
       if (e.key === 'ArrowLeft') go(i - 1);
     };
