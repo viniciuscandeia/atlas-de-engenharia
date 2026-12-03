@@ -55,11 +55,6 @@
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
 }
-.btn-icon-sm {
-  width: 2.25rem;
-  padding: 0;
-  justify-content: center;
-}
 /* Objetivos: recolhível, painel sobreposto */
 .goals {
   position: relative;

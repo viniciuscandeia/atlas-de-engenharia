@@ -399,9 +399,20 @@ kbd {
   margin-right: var(--space-2);
   color: var(--text-muted);
 }
+/* Página sem índice lateral (Atlas): uma coluna só. */
+.ref.ref-solo {
+  grid-template-columns: minmax(0, 1fr);
+}
 .atlas-lista {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-3) var(--space-8);
+  padding-left: 1.5em;
+}
+@media (min-width: 48em) {
+  .prose > .atlas-lista {
+    max-inline-size: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .atlas-lista li {
   display: grid;
@@ -413,7 +424,7 @@ kbd {
   margin: 0;
   height: 100dvh;
   max-height: 100dvh;
-  width: min(24rem, 90vw);
+  width: min(22rem, 88vw);
   padding: 0;
   border: 0;
   border-right: 1px solid var(--border);
@@ -530,7 +541,7 @@ kbd {
 }
 .modulo summary {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-2);
   padding: var(--space-2);
   border-radius: var(--radius-control);
@@ -539,6 +550,26 @@ kbd {
 }
 .modulo summary::-webkit-details-marker {
   display: none;
+}
+/* Seta do módulo: gira 90° ao abrir. */
+.modulo summary::before {
+  content: '';
+  flex: none;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-right: 1.5px solid var(--text-muted);
+  border-bottom: 1.5px solid var(--text-muted);
+  rotate: -45deg;
+  margin-inline: 2px 4px;
+  transition: rotate var(--dur-reveal) var(--ease-out);
+}
+.modulo[open] > summary::before {
+  rotate: 45deg;
+}
+.btn-icon-sm {
+  width: var(--control-h);
+  padding: 0;
+  justify-content: center;
 }
 .modulo summary:hover {
   background: var(--stage);
@@ -631,16 +662,4 @@ body.app .site-header {
   background: var(--tint);
   border-color: color-mix(in oklab, var(--tint), var(--text) 30%);
   color: var(--text);
-}
-.modulo-num.tinted {
-  display: inline-grid;
-  place-items: center;
-  min-width: 1.75rem;
-  height: 1.5rem;
-  padding: 0 var(--space-1);
-  border: 1px solid;
-  border-radius: var(--radius-small);
-  font-family: var(--font-mono);
-  font-size: var(--text-label);
-  font-weight: 600;
 }

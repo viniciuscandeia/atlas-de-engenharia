@@ -1,7 +1,7 @@
 ---
 // Gaveta do curso: módulos, itens e progresso. Aberta pelo botão de menu do cabeçalho.
 import Icon from './Icon';
-import { modulos, tintaNivel, trilha } from '../cases';
+import { modulos, trilha } from '../cases';
 import { isDecision, isPlanejado } from '../cases/types';
 import { itemPath, url } from '../lib/url';
 import { fmt, strings } from '../i18n';
@@ -31,7 +31,7 @@ const moduloAtual = trilha.find((i) => i.id === atual)?.modulo ?? modulos[0].id;
   <div class="trail-inner">
     <div class="trail-head">
       <h2 id="gaveta-title">{t.trail}</h2>
-      <button type="button" class="btn btn-icon" data-gaveta-fechar aria-label={t.fechar}>
+      <button type="button" class="btn btn-ghost btn-icon-sm" data-gaveta-fechar aria-label={t.fechar}>
         <Icon name="fechar" />
       </button>
     </div>
@@ -41,7 +41,7 @@ const moduloAtual = trilha.find((i) => i.id === atual)?.modulo ?? modulos[0].id;
         return (
           <details class="modulo" open={m.id === moduloAtual}>
             <summary>
-              <span class={`modulo-num tinted tint-${tintaNivel[m.nivel]}`}>{String(m.numero).padStart(2, '0')}</span>
+              <span class="modulo-num">{String(m.numero).padStart(2, '0')}</span>
               <span class="modulo-titulo">{tituloModulo(m.id, m.titulo)}</span>
               <span class="text-small muted" data-modulo-prog={m.id} data-total={itens.length}>
                 0/{itens.length}

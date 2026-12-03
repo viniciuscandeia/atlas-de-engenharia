@@ -126,13 +126,12 @@
   gap: var(--space-2);
   padding: var(--space-6);
   background: var(--surface);
-  border: var(--edge);
+  /* Informativo: o cartão não é clicável inteiro (os itens dentro é que são), então sem sombra dura. */
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-panel);
-  box-shadow: var(--lift);
   scroll-margin-top: var(--space-6);
 }
 .modulo-card.is-breve {
-  box-shadow: none;
   border-style: dashed;
 }
 .modulo-card:target {
@@ -153,6 +152,8 @@
 }
 .modulo-num {
   font-family: var(--font-mono);
+  font-size: var(--text-small);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
 }
