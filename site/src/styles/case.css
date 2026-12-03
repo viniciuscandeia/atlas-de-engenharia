@@ -1383,10 +1383,10 @@
 .stage.is-iso .node-pill {
   margin-top: calc(var(--cell) * -0.2);
 }
-/* Nota sem ligação: cartão fixo no canto de cima, fora da grade. */
+/* Nota sem ligação: cartão fixo no canto de baixo à esquerda (o canto que a projeção deixa livre). */
 .stage-notes {
   position: absolute;
-  top: var(--space-2);
+  bottom: var(--space-2);
   left: var(--space-2);
   display: grid;
   gap: var(--space-2);
@@ -1403,7 +1403,7 @@
   position: absolute;
   bottom: calc(100% - var(--cell) * 0.12);
   left: 50%;
-  translate: -50% 0;
+  transform: translateX(-50%); /* translate fica livre para o ajuste anti-sobreposição */
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -1420,6 +1420,7 @@
 }
 .node-chips .node-note {
   border-color: var(--text);
+  background: var(--text);
 }
 .node-state.tone-atencao { border-color: var(--status-attention); background: var(--status-attention-subtle); }
 .node-state.tone-ameaca { border-color: var(--status-negative); background: var(--status-negative-subtle); }
@@ -1443,11 +1444,27 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  -webkit-mask-image: radial-gradient(ellipse 55% 60% at 50% 50%, #000 40%, transparent 100%);
-  mask-image: radial-gradient(ellipse 55% 60% at 50% 50%, #000 40%, transparent 100%);
 }
 .iso-grid path {
   fill: none;
   stroke: var(--grid);
   stroke-width: 1;
+}
+.stage.is-iso .link-label {
+  z-index: 3;
+}
+/* Mundo do diagrama: no plano/girado ocupa o palco; na vista iso tem tamanho fixo e a câmera o move. */
+.world {
+  position: absolute;
+  inset: 0;
+}
+.stage.is-iso {
+  overflow: hidden;
+}
+.stage.is-iso .world {
+  inset: auto;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  transition: transform var(--dur-stage) var(--ease-standard);
 }

@@ -9,8 +9,11 @@ import type React from 'react';
 const COLS = 5;
 const ROWS = 3;
 const NARROW = 720; // px: abaixo disso o eixo gira (camadas viram linhas)
-/** Escala mínima (px por unidade da grade iso) para usar a vista isométrica; abaixo, grade plana. */
-const ISO_MIN = 44;
+/** Vista iso: o desenho vive num "mundo" de escala fixa, espaçado o bastante para não sobrepor
+ *  textos; uma câmera (escala + deslocamento, animados) enquadra os nós do passo no palco. */
+const S0 = 80;
+const ZOOM_MIN = 0.6;
+const ZOOM_MAX = 1.1;
 /** Caixa da grade projetada em unidades de S: largura 2(COLS+ROWS−2), altura COLS+ROWS−2, mais margem
  *  de um S em cima (sólido) e embaixo (pílula). */
 const ISO_W = 2 * (COLS + ROWS - 2) + 2;
@@ -48,6 +51,7 @@ const circled = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨'];
 
 export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
+  const worldRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
 
   useLayoutEffect(() => {
@@ -60,20 +64,22 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
 
   const narrow = size.w > 0 && size.w < NARROW;
   // Vista isométrica (dimétrica 2:1, a mesma dos desenhos): x = 2(col − linha)·S, y = (col + linha)·S.
-  // Sem espaço para S ≥ ISO_MIN, cai na grade plana (camadas da esquerda para a direita, ou giradas).
-  const S = Math.min(size.w / ISO_W, size.h / ISO_H);
-  const iso = size.w > 0 && !narrow && S >= ISO_MIN;
-  const ox = (size.w - (ISO_W - 2) * S) / 2 + 2 * (ROWS - 1) * S;
-  const oy = (size.h - (ISO_H - 2) * S) / 2;
+  // Em tela estreita, cai na grade girada.
+  const iso = size.w > 0 && !narrow;
+  const S = S0;
+  /** Caixa onde as posições em % valem: o mundo (iso) ou o próprio palco. */
+  const box = iso ? { w: ISO_W * S0, h: ISO_H * S0 } : size;
+  const ox = S0 + 2 * (ROWS - 1) * S0;
+  const oy = S0;
   const pos = (e: Pick<Entity, 'col' | 'row'>) =>
     iso
-      ? { x: ((ox + 2 * (e.col - e.row) * S) / size.w) * 100, y: ((oy + (e.col + e.row) * S) / size.h) * 100 }
+      ? { x: ((ox + 2 * (e.col - e.row) * S) / box.w) * 100, y: ((oy + (e.col + e.row) * S) / box.h) * 100 }
       : narrow
         ? { x: ((e.row + 0.5) / ROWS) * 100, y: ((e.col + 0.5) / COLS) * 100 }
         : { x: ((e.col + 0.5) / COLS) * 100, y: ((e.row + 0.5) / ROWS) * 100 };
   const [cw, ch] = narrow ? [size.w / ROWS, size.h / COLS] : [size.w / COLS, size.h / ROWS];
   const cell = iso
-    ? Math.round(Math.min(1.5 * S, 150))
+    ? Math.round(1.25 * S0)
     : Math.round(Math.min(cw * 0.72, ch * (narrow ? 0.78 : 0.69), 150)); // 0.69: etiqueta de 2 linhas cabe na faixa
   const mode = iso ? 'iso' : narrow ? 'narrow' : 'flat';
 
@@ -159,7 +165,7 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
       const [from, to] = [pos(o), pos(e)];
       nodeRefs.current.get(e.id)?.animate(
         [
-          { transform: `translate(${((from.x - to.x) / 100) * size.w}px, ${((from.y - to.y) / 100) * size.h}px)` },
+          { transform: `translate(${((from.x - to.x) / 100) * box.w}px, ${((from.y - to.y) / 100) * box.h}px)` },
           { transform: 'none' },
         ],
         { duration: 400, easing: EASE_STANDARD },
@@ -191,15 +197,28 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
     setPlaying(true);
     setPaused(false);
     setArrived(0);
+    /** Animação que pode ser pausada pelo botão; false se foi cancelada ou o passo mudou. */
+    const run = async (anim: Animation) => {
+      anim.playbackRate = slowRef.current ? 0.5 : 1;
+      current.current = anim;
+      try {
+        await anim.finished;
+      } catch {
+        return false;
+      }
+      return my === token.current;
+    };
+    // Em laço: a primeira volta revela as notas salto a salto; as seguintes só repetem o caminho.
+    for (let volta = 0; ; volta++) {
     for (let i = 0; i < trace.length; i++) {
       const hop = trace[i];
       const l = linkById.get(hop.link);
       const pts = l && path(l);
       if (!pts) continue;
       const ordered = hop.reverse ? [...pts].reverse() : pts;
-      const px = ordered.map((p) => ({ x: (p.x / 100) * size.w, y: (p.y / 100) * size.h }));
+      const px = ordered.map((p) => ({ x: (p.x / 100) * box.w, y: (p.y / 100) * box.h }));
       const dist = px.slice(1).reduce((s, p, k) => s + Math.hypot(p.x - px[k].x, p.y - px[k].y), 0);
-      const dur = Math.min(900, Math.max(600, (dist / 500) * 1000));
+      const dur = Math.min(2400, Math.max(1100, (dist / 180) * 1000));
       el.dataset.kind = hop.kind;
       el.hidden = false;
       let acc = 0;
@@ -207,21 +226,15 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
         if (k > 0) acc += Math.hypot(p.x - px[k - 1].x, p.y - px[k - 1].y);
         return { transform: `translate(${p.x}px, ${p.y}px)`, offset: dist ? acc / dist : k / (px.length - 1) };
       });
-      const anim = el.animate(frames, { duration: dur, easing: EASE_STANDARD, fill: 'forwards' });
-      anim.playbackRate = slowRef.current ? 0.5 : 1;
-      current.current = anim;
-      try {
-        await anim.finished;
-      } catch {
-        return;
-      }
-      if (my !== token.current) return;
-      setArrived(i + 1);
+      if (!(await run(el.animate(frames, { duration: dur, easing: EASE_STANDARD, fill: 'forwards' })))) return;
+      if (volta === 0) setArrived(i + 1);
     }
-    // Falha: o pacote para e fica onde barrou.
-    if (trace[trace.length - 1]?.kind !== 'falha') el.hidden = true;
-    current.current = null;
-    setPlaying(false);
+    // Fim da volta: falha fica parada onde barrou por um tempo; depois o pacote some e recomeça.
+    const hold = trace[trace.length - 1]?.kind === 'falha' ? 1400 : 0;
+    if (hold && !(await run(el.animate([{ opacity: 1 }, { opacity: 1 }], { duration: hold, fill: 'forwards' })))) return;
+    el.hidden = true;
+    if (!(await run(el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1600 })))) return;
+    }
   };
 
   const stop = () => {
@@ -235,7 +248,84 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
     setArrived(trace.length);
   };
 
-  // Toca uma vez ao entrar no passo, depois da transição do diagrama; nunca em laço.
+  // Vista iso: desfaz sobreposição medindo o DOM. Pílula que encosta numa anterior desliza para o lado;
+  // rótulo de ligação procura, em passos de meia linha, a posição livre mais perto da rota.
+  useLayoutEffect(() => {
+    const st = stageRef.current;
+    if (!st) return;
+    const layout = () => {
+      const pills = [...st.querySelectorAll<HTMLElement>('.node:not(.kind-nota) > .node-pill')];
+      const labels = [...st.querySelectorAll<HTMLElement>('.link-label')];
+      [...pills, ...labels].forEach((el) => (el.style.translate = ''));
+      if (!iso) return;
+      // Retângulos no espaço do mundo: independem da escala atual da câmera (que pode estar em transição).
+      const wr = worldRef.current!.getBoundingClientRect();
+      const kc = wr.width / box.w || 1;
+      const R = (el: Element) => {
+        const r = el.getBoundingClientRect();
+        return new DOMRect((r.x - wr.x) / kc, (r.y - wr.y) / kc, r.width / kc, r.height / kc);
+      };
+      const hit = (a: DOMRect, b: DOMRect) =>
+        a.left < b.right + 3 && a.right > b.left - 3 && a.top < b.bottom + 2 && a.bottom > b.top - 2;
+      const fixed: DOMRect[] = [];
+      for (const p of pills) {
+        let r = R(p);
+        for (const f of fixed) {
+          if (!hit(r, f)) continue;
+          const right = r.left + r.width / 2 >= f.left + f.width / 2;
+          const dx = right ? f.right - r.left + 6 : f.left - r.right - 6;
+          p.style.translate = `${(parseFloat(p.style.translate) || 0) + dx}px 0`;
+          r = R(p);
+        }
+        fixed.push(r);
+      }
+      // Sólido: só o miolo (o SVG tem folga em volta do desenho).
+      const solids = [...st.querySelectorAll('.node .block')].map((b) => {
+        const r = R(b);
+        return new DOMRect(r.x + r.width * 0.12, r.y + r.height * 0.12, r.width * 0.76, r.height * 0.76);
+      });
+      const area = (a: DOMRect, o: DOMRect) =>
+        Math.max(0, Math.min(a.right, o.right + 3) - Math.max(a.left, o.left - 3)) *
+        Math.max(0, Math.min(a.bottom, o.bottom + 2) - Math.max(a.top, o.top - 2));
+      /** Desloca el para o candidato de menor sobreposição com obs (desempate: menor deslocamento). */
+      const nudge = (el: HTMLElement, obs: DOMRect[], dxs: number[], ks: number[]) => {
+        const b = R(el);
+        const step = b.height / 2 + 2;
+        let best = { dx: 0, dy: 0, cost: Infinity };
+        for (const f of dxs)
+          for (const k of ks) {
+            const [dx, dy] = [f * b.width, k * step];
+            const r = new DOMRect(b.x + dx, b.y + dy, b.width, b.height);
+            const cost = obs.reduce((sum, o) => sum + area(r, o), 0) * 100 + Math.abs(dx) + Math.abs(dy);
+            if (cost < best.cost) best = { dx, dy, cost };
+          }
+        el.style.translate = `${best.dx}px ${best.dy}px`;
+        return new DOMRect(b.x + best.dx, b.y + best.dy, b.width, b.height);
+      };
+      // Chips: sobem ou andam de lado para fugir de pílulas, sólidos e outros chips.
+      const chipEls = [...st.querySelectorAll<HTMLElement>('.node-chips')];
+      chipEls.forEach((c) => (c.style.translate = ''));
+      const chips: DOMRect[] = [];
+      for (const c of chipEls) chips.push(nudge(c, [...fixed, ...solids, ...chips], [0, -0.5, 0.5], [0, -1, -2, -3, -4]));
+      const obstacles = [...fixed, ...solids, ...chips, ...[...st.querySelectorAll('.stage-notes')].map(R)];
+      // Rótulos de ligação: candidatos perto do ponto da rota.
+      const placed: DOMRect[] = [];
+      for (const l of labels)
+        placed.push(nudge(l, [...obstacles, ...placed], [0, -0.5, 0.5, -1, 1], [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5]));
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    };
+    layout();
+    // Nós novos entram com escala (node-in): mede de novo quando as animações de entrada acabam.
+    const entering = st.getAnimations({ subtree: true }).filter((an) => an instanceof CSSAnimation);
+    let alive = true;
+    Promise.allSettled(entering.map((an) => an.finished)).then(() => alive && layout());
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scene, size.w, size.h, arrived, iso, trace]);
+
+  // Toca ao entrar no passo, depois da transição do diagrama, e repete em laço (Pausar para; movimento reduzido não anima).
   useEffect(() => {
     stop();
     if (!trace.length || reducedMotion() || size.w === 0) return;
@@ -279,6 +369,16 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
   // Nota sem ligação, na vista iso: cartão fixo no canto (não ocupa célula).
   const linked = new Set(scene.links.flatMap((l) => [l.from, l.to]));
   const cornered = (e: Entity) => iso && e.kind === 'nota' && !linked.has(e.id);
+  // Câmera: enquadra os nós do passo (com folga para chips em cima e pílula embaixo).
+  const cam = (() => {
+    const pts = scene.entities.filter((e) => !cornered(e)).map((e) => ({ x: ox + 2 * (e.col - e.row) * S, y: oy + (e.col + e.row) * S }));
+    if (!iso || !pts.length) return { k: 1, tx: 0, ty: 0, cx: box.w / 2, cy: box.h / 2 };
+    const [x0, x1] = [Math.min(...pts.map((p) => p.x)) - 1.4 * S, Math.max(...pts.map((p) => p.x)) + 1.4 * S];
+    const [y0, y1] = [Math.min(...pts.map((p) => p.y)) - 1.4 * S, Math.max(...pts.map((p) => p.y)) + 1.2 * S];
+    const k = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, size.w / (x1 - x0), size.h / (y1 - y0)));
+    const [cx, cy] = [(x0 + x1) / 2, (y0 + y1) / 2];
+    return { k, tx: size.w / 2 - k * cx, ty: size.h / 2 - k * cy, cx, cy };
+  })();
   const renderNode = (e: Entity) => {
           const p = pos(e);
           const mark: Mark = !scene.entities.includes(e) ? 'removido' : marks.get(e.id);
@@ -365,11 +465,34 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
         ref={stageRef}
         style={{ '--cell': `${cell}px` } as React.CSSProperties} role="img" aria-label="Diagrama da arquitetura neste passo (descrição em texto abaixo)">
         <IsoDefs />
+        <div
+          className="world"
+          ref={worldRef}
+          style={iso ? { width: box.w, height: box.h, transform: `translate(${cam.tx}px, ${cam.ty}px) scale(${cam.k})` } : undefined}
+        >
         {iso && (
-          // Grade do chão: um losango 4S × 2S por célula, centrado no centro da célula; esmaece nas bordas.
-          <svg className="iso-grid" width="100%" height="100%" aria-hidden="true">
-            <pattern id="pd-iso-grid" patternUnits="userSpaceOnUse" x={ox - 2 * S} y={oy - S} width={4 * S} height={2 * S}>
-              <path d={`M0 ${S}L${2 * S} 0L${4 * S} ${S}L${2 * S} ${2 * S}Z`} />
+          // Grade do chão: linhas nos dois eixos iso a cada meia célula, passando pelos centros; esmaece nas bordas.
+          <svg
+            className="iso-grid"
+            width={3 * box.w}
+            height={3 * box.h}
+            style={{
+              left: -box.w,
+              top: -box.h,
+              maskImage: `radial-gradient(ellipse ${box.w * 0.55}px ${box.h * 0.6}px at ${cam.cx + box.w}px ${cam.cy + box.h}px, #000 35%, transparent 100%)`,
+              WebkitMaskImage: `radial-gradient(ellipse ${box.w * 0.55}px ${box.h * 0.6}px at ${cam.cx + box.w}px ${cam.cy + box.h}px, #000 35%, transparent 100%)`,
+            }}
+            aria-hidden="true"
+          >
+            <pattern
+              id="pd-iso-grid"
+              patternUnits="userSpaceOnUse"
+              x={box.w + ox - S}
+              y={box.h + oy - S / 2}
+              width={2 * S}
+              height={S}
+            >
+              <path d={`M0 0L${2 * S} ${S}M0 ${S}L${2 * S} 0`} />
             </pattern>
             <rect width="100%" height="100%" fill="url(#pd-iso-grid)" />
           </svg>
@@ -396,7 +519,7 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
           const CH = 7.4; // px por caractere (mono, rótulo)
           const LINE = 18; // px
           const routes = scene.links.map(path);
-          const px = (p: { x: number; y: number }) => ({ x: (p.x / 100) * size.w, y: (p.y / 100) * size.h });
+          const px = (p: { x: number; y: number }) => ({ x: (p.x / 100) * box.w, y: (p.y / 100) * box.h });
           const segs = (pts: { x: number; y: number }[]) => pts.slice(1).map((q, k) => [px(pts[k]), px(q)] as const);
           return scene.links.map((l, i) => {
             const pts = routes[i];
@@ -441,7 +564,7 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
                 <span
                   key={l.id}
                   className="link-label"
-                  style={{ left: `${(c.x / size.w) * 100}%`, top: `${(y / size.h) * 100}%` }}
+                  style={{ left: `${(c.x / box.w) * 100}%`, top: `${(y / box.h) * 100}%` }}
                   aria-hidden="true"
                 >
                   {n !== undefined && <span className="route-n">{circled[n]}</span>}
@@ -479,15 +602,15 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
             const a1 = pts[Math.ceil((pts.length - 1) / 2)];
             const b = best as { fit: number; free: number; hz: boolean; x: number; y: number } | null;
             const mid =
-              b && b.fit > 0 && size.w
-                ? { x: (b.x / size.w) * 100, y: (b.y / size.h) * 100 }
+              b && b.fit > 0 && box.w
+                ? { x: (b.x / box.w) * 100, y: (b.y / box.h) * 100 }
                 : { x: (a0.x + a1.x) / 2, y: (a0.y + a1.y) / 2 };
             const maxWidth = b && b.hz && b.fit > 0 && b.free < w ? Math.max(b.free, 48) : undefined;
-            const x = (mid.x / 100) * size.w;
-            let y = (mid.y / 100) * size.h;
+            const x = (mid.x / 100) * box.w;
+            let y = (mid.y / 100) * box.h;
             while (placed.some((r) => Math.abs(r.y - y) < LINE && x - half < r.x1 && x + half > r.x0)) y += LINE;
             placed.push({ x0: x - half, x1: x + half, y });
-            const top = size.h ? (y / size.h) * 100 : mid.y;
+            const top = box.h ? (y / box.h) * 100 : mid.y;
             return (
               <span key={l.id} className="link-label" style={{ left: `${mid.x}%`, top: `${top}%`, maxWidth }} aria-hidden="true">
                 {n !== undefined && <span className="route-n">{circled[n]}</span>}
@@ -497,8 +620,9 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
           });
         })()}
         {entities.filter((e) => !cornered(e)).map(renderNode)}
-        {iso && <div className="stage-notes">{entities.filter(cornered).map(renderNode)}</div>}
         <span className="packet" ref={packetRef} hidden aria-hidden="true" />
+        </div>
+        {iso && <div className="stage-notes">{entities.filter(cornered).map(renderNode)}</div>}
       </div>
       <p className="diagram-legend text-small muted" aria-hidden="true">
         + novo · ~ mudou · − saiu · ①② ordem do caminho · cartão escuro = requisição, claro = resposta
