@@ -652,7 +652,11 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-panel);
   box-shadow: var(--shadow-overlay);
-  animation: rise var(--dur-state) var(--ease-enter);
+  transform-origin: left bottom; /* cresce a partir do botão */
+  animation: panel-up var(--dur-reveal) var(--ease-enter);
+}
+@keyframes panel-up {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
 }
 .diagram-text-panel .label {
   margin: 0 0 var(--space-2);
