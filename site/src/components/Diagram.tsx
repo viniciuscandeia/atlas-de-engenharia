@@ -13,7 +13,7 @@ const NARROW = 720; // px: abaixo disso o eixo gira (camadas viram linhas)
  *  textos; uma câmera (escala + deslocamento, animados) enquadra os nós do passo no palco. */
 const S0 = 80;
 const ZOOM_MIN = 0.6;
-const ZOOM_MAX = 1.1;
+const ZOOM_MAX = 1.4; // poucos nós: a câmera aproxima em vez de deixar o palco vazio
 /** Caixa da grade projetada em unidades de S: largura 2(COLS+ROWS−2), altura COLS+ROWS−2, mais margem
  *  de um S em cima (sólido) e embaixo (pílula). */
 const ISO_W = 2 * (COLS + ROWS - 2) + 2;
@@ -47,9 +47,34 @@ function crossAt(p: Pt, q: Pt, u: Pt, v: Pt): number | null {
 }
 type Pt = { x: number; y: number };
 
+/** Vista iso: colunas e linhas sem nó somem (as ocupadas ficam vizinhas), e o vazio antes do
+ *  primeiro nó também. Nós distantes na grade do caso ficam perto quando o meio ainda está vazio. */
+function squeeze(used: number[], n: number): (x: number) => number {
+  const first = Math.min(...used);
+  const f: number[] = [];
+  let v = -1;
+  for (let c = 0; c <= n; c++) {
+    if (c < first) f[c] = 0;
+    else f[c] = v += used.includes(c) || c === first ? 1 : 0;
+  }
+  return (x) => {
+    const fl = Math.max(0, Math.min(n - 1, Math.floor(x)));
+    return f[fl] + (x - fl) * (f[fl + 1] - f[fl]);
+  };
+}
+function compact(scene: SceneState, prev: SceneState | null) {
+  const ids = new Set(scene.entities.map((e) => e.id));
+  const all = [...scene.entities, ...(prev?.entities.filter((e) => !ids.has(e.id)) ?? [])];
+  const cols = squeeze([...new Set(scene.entities.flatMap((e) => [Math.floor(e.col), Math.ceil(e.col)]))], COLS);
+  const rows = squeeze([...new Set(scene.entities.flatMap((e) => [Math.floor(e.row), Math.ceil(e.row)]))], ROWS);
+  const at = new Map(all.map((e) => [e.id, { col: cols(e.col), row: rows(e.row) }]));
+  const move = (st: SceneState): SceneState => ({ ...st, entities: st.entities.map((e) => ({ ...e, ...at.get(e.id)! })) });
+  return { scene: move(scene), prev: prev && move(prev) };
+}
+
 const circled = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨'];
 
-export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) {
+export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey, reduce }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -66,6 +91,10 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
   // Vista isométrica (dimétrica 2:1, a mesma dos desenhos): x = 2(col − linha)·S, y = (col + linha)·S.
   // Em tela estreita, cai na grade girada.
   const iso = size.w > 0 && !narrow;
+  const { scene, prev } = useMemo(
+    () => (iso && rawScene.entities.length ? compact(rawScene, rawPrev) : { scene: rawScene, prev: rawPrev }),
+    [iso, rawScene, rawPrev],
+  );
   const S = S0;
   /** Caixa onde as posições em % valem: o mundo (iso) ou o próprio palco. */
   const box = iso ? { w: ISO_W * S0, h: ISO_H * S0 } : size;
@@ -396,9 +425,12 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
     if (!iso || !pts.length) return { k: 1, tx: 0, ty: 0, cx: box.w / 2, cy: box.h / 2 };
     const [x0, x1] = [Math.min(...pts.map((p) => p.x)) - 1.4 * S, Math.max(...pts.map((p) => p.x)) + 1.4 * S];
     const [y0, y1] = [Math.min(...pts.map((p) => p.y)) - 1.4 * S, Math.max(...pts.map((p) => p.y)) + 1.2 * S];
-    const k = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, size.w / (x1 - x0), size.h / (y1 - y0)));
+    // Notas do canto (embaixo à esquerda, até 14rem): a câmera enquadra os nós na faixa à direita delas.
+    const padL = scene.entities.some(cornered) ? 240 : 0;
+    const w = size.w - padL;
+    const k = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, w / (x1 - x0), size.h / (y1 - y0)));
     const [cx, cy] = [(x0 + x1) / 2, (y0 + y1) / 2];
-    return { k, tx: size.w / 2 - k * cx, ty: size.h / 2 - k * cy, cx, cy };
+    return { k, tx: padL + w / 2 - k * cx, ty: size.h / 2 - k * cy, cx, cy };
   })();
   const renderNode = (e: Entity) => {
           const p = pos(e);

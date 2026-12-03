@@ -125,7 +125,7 @@ A busca só funciona sobre o build (`npm run build && npm run preview`). Deploy,
 
 - Navegação por teclado, inclusive as setas ← → entre os passos;
 - o diagrama tem equivalente em texto: **Componentes e ligações** e o caminho da requisição;
-- animações respeitam `prefers-reduced-motion` e podem ser desligadas em **Ajustes**;
+- animações respeitam `prefers-reduced-motion` e podem ser desligadas no botão **Reduzir animações** da barra do passo;
 - contraste conferido por script nos dois temas (`npm run check:contrast`), e links internos por outro (`npm run check:links`);
 - layout que se adapta ao celular.
 

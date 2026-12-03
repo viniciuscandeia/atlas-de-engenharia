@@ -233,6 +233,39 @@ kbd {
 .site-header .spacer {
   flex: 1;
 }
+/* Barra única: a página do item põe rastro, título e pílulas no cabeçalho do site. */
+.site-header:has(.site-bar) {
+  flex-wrap: wrap;
+}
+.site-bar {
+  min-width: 0;
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--border);
+}
+@media not ((min-width: 72em) and (min-height: 36em)) {
+  .site-bar {
+    order: 9;
+    flex: 1 0 100%;
+    padding: var(--space-2) 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+  /* A marca encolhe (em vez de empurrar os botões para outra linha). */
+  .site-header:has(.site-bar) .brand {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .site-header:has(.site-bar) {
+    gap: var(--space-2);
+  }
+  .site-header:has(.site-bar) .spacer {
+    display: none;
+  }
+  .site-header:has(.site-bar) .brand-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
 
 /* Prosa longa (referência) */
 .prose {

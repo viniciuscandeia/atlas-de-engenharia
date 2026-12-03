@@ -19,31 +19,56 @@
 .case[data-kind='decisao'] { --kind: var(--step-decisao); --kind-subtle: var(--step-decisao-subtle); }
 .case[data-kind='resumo'] { --kind: var(--step-resumo); --kind-subtle: var(--step-resumo-subtle); }
 
-/* Cabeçalho */
-.case-header {
+/* Barra da coluna de texto: posição no caso, Objetivos, Glossário e movimento. */
+.rail-bar {
   position: relative;
+  z-index: var(--z-fixed);
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-3);
-  min-height: 3rem;
-  padding: var(--space-2) var(--space-4);
+  gap: var(--space-1);
+  min-height: 2.5rem;
+  padding: 0 var(--space-2) 0 var(--space-4);
   border-bottom: 1px solid var(--border);
-  background: var(--surface);
-  z-index: var(--z-fixed);
 }
-.case-header .spacer {
-  flex: 1;
+.rail-count {
+  margin-right: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.rail-bar .goals {
+  position: static;
+}
+/* Painéis ocupam a largura da coluna, logo abaixo da barra. */
+.rail-bar .goals-panel {
+  top: 100%;
+  left: var(--space-2);
+  right: var(--space-2);
+  width: auto;
+}
+.rail-bar details[open] > summary {
+  background: var(--stage);
+  border-color: var(--border-strong);
+}
+.rail-bar .count {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+.btn-icon-sm {
+  width: 2.25rem;
+  padding: 0;
+  justify-content: center;
 }
 /* Objetivos: recolhível, painel sobreposto */
 .goals {
   position: relative;
 }
 /* Os summary usam .btn; aqui só some o marcador. */
-:is(.goals, .prefs) summary {
+.goals summary {
   list-style: none;
 }
-:is(.goals, .prefs) summary::-webkit-details-marker {
+.goals summary::-webkit-details-marker {
   display: none;
 }
 .goals-panel {
@@ -722,6 +747,10 @@
   white-space: nowrap;
 }
 /* Rótulo ocupa a largura do passo e corta; o nome inteiro está no aria-label e no title. */
+/* O passo atual ganha largura para mostrar o nome inteiro. */
+.steps-nav li.is-current {
+  min-inline-size: max-content;
+}
 .steps-short {
   max-inline-size: 100%;
   overflow: hidden;
@@ -1106,31 +1135,6 @@
   text-wrap: balance;
 }
 
-/* Ajustes (movimento e tema) num painel recolhível */
-.prefs {
-  position: relative;
-}
-.prefs-panel {
-  position: absolute;
-  top: calc(100% + var(--space-2));
-  right: 0;
-  z-index: var(--z-goals);
-  display: grid;
-  gap: var(--space-1);
-  min-width: 14rem;
-  padding: var(--space-2);
-  background: var(--overlay);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-panel);
-  box-shadow: var(--shadow-overlay);
-}
-.prefs[open] .prefs-panel {
-  animation: rise var(--dur-state) var(--ease-enter);
-}
-.prefs-panel .btn {
-  justify-content: flex-start;
-}
-
 /* Celular e tablet: navegação fixa no rodapé */
 @media not ((min-width: 72em) and (min-height: 36em)) {
   html {
@@ -1229,7 +1233,7 @@
 }
 
 /* Escuro: sem sombra de sobreposição, a borda forte separa o painel do fundo. */
-:root[data-theme='dark'] :is(.goals-panel, .prefs-panel) {
+:root[data-theme='dark'] .goals-panel {
   border-color: var(--border-strong);
 }
 
@@ -1304,11 +1308,6 @@
   gap: 2px;
   min-width: 0;
 }
-/* Painéis de Objetivos e Glossário abrem para a esquerda: os botões ficam à direita da barra. */
-.case-header .goals-panel {
-  left: auto;
-  right: 0;
-}
 .item-crumbs {
   display: flex;
   flex-wrap: wrap;
@@ -1364,21 +1363,6 @@
 }
 .rail-meta .chip {
   margin: 0;
-}
-.case-header .count {
-  font-variant-numeric: tabular-nums;
-  color: var(--text-muted);
-}
-@media (max-width: 30em) {
-  .rotulo-largo {
-    /* Some só da tela: o botão continua com nome para leitor de tela. */
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
 }
 .glossary-sec {
   margin: var(--space-4) 0 var(--space-2);

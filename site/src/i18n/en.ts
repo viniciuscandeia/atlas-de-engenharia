@@ -7,7 +7,6 @@ export const t: Strings = {
   skip: 'Skip to content',
   search: 'Search',
   theme: 'Dark theme',
-  settings: 'Settings',
   trail: 'Course',
   goals: 'Goals',
   conceitos: 'New concepts',

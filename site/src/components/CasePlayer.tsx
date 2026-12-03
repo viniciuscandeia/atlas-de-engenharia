@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { inline } from './Rich';
 import type { Case, Conceito, DecisionStep, Hud, MetricDef, SceneDelta, Step } from '../cases/types';
 import { isDecision } from '../cases/types';
@@ -46,18 +46,15 @@ interface Props {
   proximo?: { title: string; href: string };
   /** Conceitos ensinados em itens anteriores e usados aqui. */
   previos?: Conceito[];
-  /** Introdução do item (HTML estático vindo do Astro), à esquerda da barra. */
-  children?: ReactNode;
 }
 
-export default function CasePlayer({ c, base, atlasTitles, proximo, previos = [], children }: Props) {
+export default function CasePlayer({ c, base, atlasTitles, proximo, previos = [] }: Props) {
   const path = useMemo(() => timeline(c), [c]);
   const n = c.steps.length;
   const [progress, setProgress] = useState<Progress>({ passo: 0, max: 0, escolhas: {} });
   const [ready, setReady] = useState(false);
   const [goalsOpen, setGoalsOpen] = useState(false);
   const [reduce, setReduce] = useState(true);
-  const prefsRef = useRef<HTMLDetailsElement>(null);
   const goalsRef = useRef<HTMLDetailsElement>(null);
   const glossRef = useRef<HTMLDetailsElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -152,12 +149,13 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
     if (li && ol) ol.scrollTo({ left: li.offsetLeft - ol.clientWidth / 2 + li.clientWidth / 2 });
   }, [i]);
 
-  // Objetivos, Glossário e Ajustes fecham com Esc e com clique fora (painel sai animado).
+  // Objetivos e Glossário fecham com Esc e com clique fora (painel sai animado).
   useEffect(() => {
     const close = (keep?: Node | null) => {
       const g = goalsRef.current;
       if (g && !g.contains(keep ?? null)) closeDetails(g, () => toggleGoals(false));
-      for (const d of [glossRef.current, prefsRef.current]) if (d && !d.contains(keep ?? null)) closeDetails(d);
+      const d = glossRef.current;
+      if (d && !d.contains(keep ?? null)) closeDetails(d);
     };
     const onDown = (e: PointerEvent) => close(e.target as Node);
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
@@ -226,80 +224,6 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
 
   return (
     <div className="case" ref={rootRef} data-kind={kind}>
-      <header className="case-header">
-        {children}
-        <span className="spacer" />
-        <details className="goals" ref={goalsRef} open={goalsOpen} onToggle={(e) => toggleGoals((e.target as HTMLDetailsElement).open)}>
-          <summary className="btn btn-sm" onClick={(ev) => onSummaryClick(ev, () => toggleGoals(false))}>
-            <Icon name="alvo" size={18} /> {t.goals}{' '}
-            <span className="count">
-              {reachedCount}/{c.objetivos.length}
-            </span>
-          </summary>
-          <ul className="goals-panel">
-            {c.objetivos.map((g, k) => (
-              <li key={g} className={reached[k] ? 'is-done' : ''}>
-                <span aria-hidden="true">{reached[k] ? '✓' : '○'}</span>
-                <span className="sr-only">{reached[k] ? 'concluído: ' : 'pendente: '}</span>
-                {g}
-              </li>
-            ))}
-          </ul>
-        </details>
-        <details className="goals glossary" ref={glossRef}>
-          <summary className="btn btn-sm" onClick={(ev) => onSummaryClick(ev)}>
-            <Icon name="livro" size={18} /> {t.glossario}
-          </summary>
-          <div className="goals-panel glossary-panel">
-            {glossary.length === 0 ? (
-              <p className="muted">{t.glossarioVazio}</p>
-            ) : (
-              <dl>
-                {glossary.map((k) => (
-                  <div key={k.termo}>
-                    <dt>{k.termo}</dt>
-                    <dd>{inline(k.texto)}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-            {previos.length > 0 && (
-              <>
-                <p className="label glossary-sec">De lições anteriores</p>
-                <dl>
-                  {previos.map((k) => (
-                    <div key={k.id}>
-                      <dt>
-                        <a href={`${base}/conceitos/#${k.id}`}>{k.termo}</a>
-                      </dt>
-                      <dd>{inline(k.texto)}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </>
-            )}
-          </div>
-        </details>
-        <details className="prefs" ref={prefsRef}>
-          <summary className="btn btn-sm" onClick={(ev) => onSummaryClick(ev)}>
-            <Icon name="ajustes" size={18} /> <span className="rotulo-largo">{t.settings}</span>
-          </summary>
-          <div className="prefs-panel">
-        <button
-              type="button"
-              className="btn btn-ghost"
-              aria-pressed={reduce}
-              onClick={() => {
-                setMotionPref(!reduce);
-                setReduce(!reduce);
-              }}
-            >
-              {t.reduceMotion}
-            </button>
-          </div>
-        </details>
-      </header>
-
       <div className="case-body">
         <section className="stage-col" aria-label="Palco">
           <div className="step-peek" aria-hidden="true">
@@ -393,15 +317,81 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
         </section>
 
         <section className="rail" aria-labelledby="step-title">
+          <div className="rail-bar">
+            <span className="rail-count">
+              {t.step} {i + 1} {t.of} {n}
+            </span>
+            <details className="goals" ref={goalsRef} open={goalsOpen} onToggle={(e) => toggleGoals((e.target as HTMLDetailsElement).open)}>
+              <summary className="btn btn-ghost" onClick={(ev) => onSummaryClick(ev, () => toggleGoals(false))}>
+                <Icon name="alvo" size={18} /> {t.goals}{' '}
+                <span className="count">
+                  {reachedCount}/{c.objetivos.length}
+                </span>
+              </summary>
+              <ul className="goals-panel">
+                {c.objetivos.map((g, k) => (
+                  <li key={g} className={reached[k] ? 'is-done' : ''}>
+                    <span aria-hidden="true">{reached[k] ? '✓' : '○'}</span>
+                    <span className="sr-only">{reached[k] ? 'concluído: ' : 'pendente: '}</span>
+                    {g}
+                  </li>
+                ))}
+              </ul>
+            </details>
+            <details className="goals glossary" ref={glossRef}>
+              <summary className="btn btn-ghost" onClick={(ev) => onSummaryClick(ev)}>
+                <Icon name="livro" size={18} /> {t.glossario}
+              </summary>
+              <div className="goals-panel glossary-panel">
+                {glossary.length === 0 ? (
+                  <p className="muted">{t.glossarioVazio}</p>
+                ) : (
+                  <dl>
+                    {glossary.map((k) => (
+                      <div key={k.termo}>
+                        <dt>{k.termo}</dt>
+                        <dd>{inline(k.texto)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+                {previos.length > 0 && (
+                  <>
+                    <p className="label glossary-sec">De lições anteriores</p>
+                    <dl>
+                      {previos.map((k) => (
+                        <div key={k.id}>
+                          <dt>
+                            <a href={`${base}/conceitos/#${k.id}`}>{k.termo}</a>
+                          </dt>
+                          <dd>{inline(k.texto)}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </>
+                )}
+              </div>
+            </details>
+            <button
+              type="button"
+              className="btn btn-ghost btn-icon-sm"
+              aria-pressed={reduce}
+              aria-label={t.reduceMotion}
+              title={t.reduceMotion}
+              onClick={() => {
+                setMotionPref(!reduce);
+                setReduce(!reduce);
+              }}
+            >
+              <Icon name="movimento" size={18} />
+            </button>
+          </div>
           <div className="rail-scroll" tabIndex={-1}>
             <div className="rail-content" key={i}>
               <div className="rail-meta">
                 <p className={`chip k-${kind}`}>
                   <span aria-hidden="true">{t.stepShapes[kind]}</span> {t.stepKinds[kind]}
                 </p>
-                <span className="text-small muted">
-                  {t.step} {i + 1} {t.of} {n}
-                </span>
               </div>
               <h2 id="step-title" ref={titleRef} tabIndex={-1}>
                 {step.title}

@@ -5,7 +5,6 @@ export const t = {
   skip: 'Pular para o conteúdo',
   search: 'Buscar',
   theme: 'Tema escuro',
-  settings: 'Ajustes',
   trail: 'Trilha',
   goals: 'Objetivos',
   conceitos: 'Conceitos novos',

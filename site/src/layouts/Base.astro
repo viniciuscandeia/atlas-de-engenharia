@@ -12,10 +12,12 @@ interface Props {
   app?: boolean;
   /** Id do item aberto, marcado na gaveta. */
   atual?: string;
+  /** Id do título que nomeia o <main>. */
+  labelledby?: string;
 }
 const locale = localeOf(Astro.url);
 const t = strings[locale];
-const { title, description = t.tagline, app = false, atual } = Astro.props;
+const { title, description = t.tagline, app = false, atual, labelledby } = Astro.props;
 const fullTitle = title === t.siteName ? title : `${title} · ${t.siteName}`;
 ---
 
@@ -50,6 +52,7 @@ const fullTitle = title === t.siteName ? title : `${title} · ${t.siteName}`;
         <img class="brand-mark" src={url('/icone.svg')} alt="" width="22" height="22" />
         <span class="brand-name">{t.siteName}</span>
       </a>
+      {Astro.slots.has('bar') && <div class="site-bar"><slot name="bar" /></div>}
       <span class="spacer"></span>
       <a class="btn btn-icon" href={url('/busca/')} aria-label={t.search}><Icon name="busca" /></a>
       <button class="btn btn-icon" type="button" data-theme-toggle aria-label={t.theme}>
@@ -58,7 +61,7 @@ const fullTitle = title === t.siteName ? title : `${title} · ${t.siteName}`;
       </button>
     </header>
     <Gaveta atual={atual} locale={locale} />
-    <main id="conteudo">
+    <main id="conteudo" aria-labelledby={labelledby}>
       <slot />
     </main>
     <script>
