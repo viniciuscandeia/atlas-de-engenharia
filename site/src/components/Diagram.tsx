@@ -76,9 +76,23 @@ export default function Diagram({ scene, prev, trace, playKey }: Props) {
     const p = pos(a);
     const q = pos(b);
     // Ortogonal: sai na horizontal (ou vertical, se girado), dobra no meio.
+    // Na mesma linha, se houver nó no caminho, contorna por cima, entre as faixas.
+    const blocked =
+      a.row === b.row &&
+      scene.entities.some(
+        (e) => e.row === a.row && e.col > Math.min(a.col, b.col) && e.col < Math.max(a.col, b.col),
+      );
     if (narrow) {
+      if (blocked) {
+        const x = p.x - 50 / ROWS;
+        return [p, { x, y: p.y }, { x, y: q.y }, q];
+      }
       const my = (p.y + q.y) / 2;
       return [p, { x: p.x, y: my }, { x: q.x, y: my }, q];
+    }
+    if (blocked) {
+      const y = p.y - 50 / ROWS;
+      return [p, { x: p.x, y }, { x: q.x, y }, q];
     }
     const mx = (p.x + q.x) / 2;
     return [p, { x: mx, y: p.y }, { x: mx, y: q.y }, q];
@@ -247,19 +261,37 @@ export default function Diagram({ scene, prev, trace, playKey }: Props) {
             );
           })}
         </svg>
-        {scene.links.map((l) => {
-          const pts = path(l);
-          if (!pts) return null;
-          const mid = { x: (pts[1].x + pts[2].x) / 2, y: (pts[1].y + pts[2].y) / 2 };
-          const n = routeNumber.get(l.id);
-          if (!l.label && n === undefined) return null;
-          return (
-            <span key={l.id} className="link-label" style={{ left: `${mid.x}%`, top: `${mid.y}%` }} aria-hidden="true">
-              {n !== undefined && <span className="route-n">{circled[n]}</span>}
-              {l.label}
-            </span>
-          );
-        })}
+        {(() => {
+          // Rótulos das ligações, com afastamento simples: se encostar num já posto, desce uma linha.
+          const placed: { x0: number; x1: number; y: number }[] = [];
+          const CH = 7.4; // px por caractere (mono, rótulo)
+          const LINE = 18; // px
+          return scene.links.map((l) => {
+            const pts = path(l);
+            if (!pts) return null;
+            // Contorno por cima (mesma linha, nó no caminho): rótulo perto da origem.
+            const detour = !narrow && pts[0].x === pts[1].x && pts[0].y === pts[3].y && pts[1].y !== pts[0].y;
+            const mid = detour
+              ? { x: pts[1].x + Math.sign(pts[2].x - pts[1].x) * (100 / COLS) * 0.75, y: pts[1].y }
+              : { x: (pts[1].x + pts[2].x) / 2, y: (pts[1].y + pts[2].y) / 2 };
+            const n = routeNumber.get(l.id);
+            // No eixo girado não há espaço para o texto: fica só o número da rota (texto completo abaixo).
+            const text = narrow ? undefined : l.label;
+            if (!text && n === undefined) return null;
+            const half = (((text?.length ?? 0) + (n !== undefined ? 2 : 0)) * CH) / 2 + 6;
+            const x = (mid.x / 100) * size.w;
+            let y = (mid.y / 100) * size.h;
+            while (placed.some((r) => Math.abs(r.y - y) < LINE && x - half < r.x1 && x + half > r.x0)) y += LINE;
+            placed.push({ x0: x - half, x1: x + half, y });
+            const top = size.h ? (y / size.h) * 100 : mid.y;
+            return (
+              <span key={l.id} className="link-label" style={{ left: `${mid.x}%`, top: `${top}%` }} aria-hidden="true">
+                {n !== undefined && <span className="route-n">{circled[n]}</span>}
+                {text}
+              </span>
+            );
+          });
+        })()}
         {entities.map((e) => {
           const p = pos(e);
           const mark: Mark = ghosts.includes(e) ? 'removido' : marks.get(e.id);

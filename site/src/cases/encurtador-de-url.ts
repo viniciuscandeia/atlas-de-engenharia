@@ -158,7 +158,7 @@ export const encurtador = {
             id: 'park',
             kind: 'nota',
             label: 'Estacionamento',
-            col: 3,
+            col: 0,
             row: 2,
             state: 'adiado',
             parts: ['cache · banco > 70%', 'réplica · leitura > 70%', 'fila · exatidão exigida', 'shards · disco > 70%'],
@@ -662,7 +662,7 @@ export const encurtador = {
       diff: [{ op: '~', text: 'Estacionamento: banco 51/70% · disco 98 GB' }],
       hud: {},
       scene: {
-        update: [{ id: 'park', meta: 'banco 51/70% · disco 98 GB', row: 2, col: 3 }],
+        update: [{ id: 'park', meta: 'banco 51/70% · disco 98 GB' }],
       },
       aprofundar: ['planejamento-e-requisitos/04-analise-de-trade-offs'],
     },

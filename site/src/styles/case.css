@@ -275,9 +275,18 @@
 .stage.is-narrow {
   min-height: 62rem;
 }
+/* Nota não tem desenho: a etiqueta fica centrada na própria faixa. */
+.node.kind-nota {
+  translate: -50% -50%;
+  max-width: min(14rem, 24%);
+}
 /* No eixo girado o nó inteiro (desenho + etiqueta) fica centrado na faixa. */
 .stage.is-narrow .node {
   translate: -50% -50%;
+}
+.stage.is-narrow .node.kind-nota {
+  translate: -50% -18%;
+  max-width: 32%;
 }
 .stage.is-narrow .node-parts {
   display: flex;
