@@ -1,0 +1,101 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Rich from '../components/Rich';
+import { cases, conceitos } from '../cases';
+import { atlasTitle, itemPath, url } from '../lib/url';
+
+const topics = await getCollection('atlas');
+const atlasTitles = Object.fromEntries(topics.map((t) => [t.id, atlasTitle(t.body, t.data.topico ?? t.id)]));
+const termos = [...conceitos.values()]
+  .sort((a, b) => a.termo.localeCompare(b.termo, 'pt-BR'))
+  .map((k) => {
+    const c = cases.find((c) => c.id === k.item)!;
+    const n = c.steps.findIndex((s) => s.id === k.passo);
+    return {
+      ...k,
+      c,
+      n: n + 1,
+      aprofundar: c.steps[n].aprofundar ?? [],
+      usadoEm: cases.filter((o) => o.conceitosPrevios?.includes(k.id)),
+    };
+  });
+---
+
+<Base title="Conceitos" description="Todos os termos ensinados nas lições e casos, com onde cada um aparece.">
+  <div class="ref">
+    <nav class="ref-toc" aria-label="Letras">
+      <p class="label">{termos.length} termos</p>
+    </nav>
+    <article class="ref-body prose" data-pagefind-body data-pagefind-filter="secao:Conceitos">
+      <h1>Conceitos</h1>
+      <p class="ref-resumo">Cada termo é ensinado no passo em que aparece pela primeira vez. Aqui estão todos, em ordem alfabética.</p>
+      <dl class="conceitos">
+        {
+          termos.map((k) => (
+            <div id={k.id} class="conceito">
+              <dt>{k.termo}</dt>
+              <dd>
+                <p>
+                  <Rich text={k.texto} />
+                </p>
+                <p class="text-small muted">
+                  Ensinado em <a href={url(`${itemPath(k.c)}#passo-${k.n}`)}>{k.c.title}, passo {k.n}</a>.
+                  {k.usadoEm.length > 0 && (
+                    <>
+                      {' '}Usado também em{' '}
+                      {k.usadoEm.map((o, i) => (
+                        <>
+                          {i > 0 && ', '}
+                          <a href={url(itemPath(o))}>{o.title}</a>
+                        </>
+                      ))}
+                      .
+                    </>
+                  )}
+                </p>
+                {k.aprofundar.length > 0 && (
+                  <p class="text-small">
+                    Aprofundar:{' '}
+                    {k.aprofundar.map((id, i) => (
+                      <>
+                        {i > 0 && ' · '}
+                        <a href={url(`/atlas/${id}/`)}>{atlasTitles[id] ?? id}</a>
+                      </>
+                    ))}
+                  </p>
+                )}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .conceitos {
+    display: grid;
+    gap: var(--space-6);
+  }
+  .conceito {
+    scroll-margin-top: var(--space-6);
+  }
+  .conceito:target dt {
+    background: var(--action-subtle);
+    outline: 2px solid var(--action);
+    outline-offset: 2px;
+    border-radius: var(--radius-small);
+  }
+  .conceitos dt {
+    font-weight: 700;
+    font-size: var(--text-h3);
+  }
+  .conceitos dd {
+    margin: var(--space-1) 0 0;
+  }
+  .conceitos dd p {
+    margin: 0 0 var(--space-1);
+  }
+</style>

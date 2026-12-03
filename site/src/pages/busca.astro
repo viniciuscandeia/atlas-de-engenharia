@@ -6,7 +6,7 @@ const base = import.meta.env.BASE_URL;
 <Base title="Buscar">
   <div class="search-page">
     <h1>Buscar</h1>
-    <p class="muted">Procura nos estudos de caso e nos tópicos do atlas publicados.</p>
+    <p class="muted">Procura nas lições, nos casos, nos conceitos e no atlas. Filtre por seção.</p>
     <link href={`${base}pagefind/pagefind-ui.css`} rel="stylesheet" />
     <div id="search"></div>
     <noscript>A busca precisa de JavaScript.</noscript>
@@ -16,7 +16,7 @@ const base = import.meta.env.BASE_URL;
     s.src = `${base}pagefind/pagefind-ui.js`;
     s.onload = () => {
       // eslint-disable-next-line no-undef
-      new PagefindUI({ element: '#search', showSubResults: true, showImages: false, baseUrl: base, translations: { placeholder: 'Buscar' } });
+      new PagefindUI({ element: '#search', showSubResults: true, openFilters: ['secao'], showImages: false, baseUrl: base, translations: { placeholder: 'Buscar' } });
     };
     s.onerror = () => {
       document.getElementById('search').textContent = 'Índice de busca indisponível (gerado só no build).';

@@ -68,8 +68,11 @@ const moduloAtual = trilha.find((i) => i.id === atual)?.modulo ?? modulos[0].id;
       })
     }
     <div class="gaveta-rodape">
-      <p class="text-small muted" data-prog-total data-total={trilha.length}>0 de {trilha.length} itens concluídos</p>
-      <a class="btn btn-sm" href={url('/atlas/')}><Icon name="atlas" size={18} /> Atlas</a>
+      <p class="text-small muted gaveta-total" data-prog-total data-total={trilha.length}>0 de {trilha.length} itens concluídos</p>
+      <span class="gaveta-links">
+        <a class="btn btn-sm" href={url('/atlas/')}><Icon name="atlas" size={18} /> Atlas</a>
+        <a class="btn btn-sm" href={url('/conceitos/')}><Icon name="conceitos" size={18} /> Conceitos</a>
+      </span>
     </div>
   </div>
 </dialog>

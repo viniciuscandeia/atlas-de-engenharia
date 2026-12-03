@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { inline } from './Rich';
-import type { Case, DecisionStep, Hud, MetricDef, SceneDelta, Step } from '../cases/types';
+import type { Case, Conceito, DecisionStep, Hud, MetricDef, SceneDelta, Step } from '../cases/types';
 import { isDecision } from '../cases/types';
 import { applyScene, emptyScene, timeline, type SceneState } from '../cases';
 import Diagram from './Diagram';
@@ -44,9 +44,11 @@ interface Props {
   atlasTitles: Record<string, string>;
   /** Próximo item publicado da trilha; ausente = volta para a home. */
   proximo?: { title: string; href: string };
+  /** Conceitos ensinados em itens anteriores e usados aqui. */
+  previos?: Conceito[];
 }
 
-export default function CasePlayer({ c, base, atlasTitles, proximo }: Props) {
+export default function CasePlayer({ c, base, atlasTitles, proximo, previos = [] }: Props) {
   const path = useMemo(() => timeline(c), [c]);
   const n = c.steps.length;
   const [progress, setProgress] = useState<Progress>({ passo: 0, max: 0, escolhas: {} });
@@ -256,6 +258,21 @@ export default function CasePlayer({ c, base, atlasTitles, proximo }: Props) {
                   </div>
                 ))}
               </dl>
+            )}
+            {previos.length > 0 && (
+              <>
+                <p className="label glossary-sec">De lições anteriores</p>
+                <dl>
+                  {previos.map((k) => (
+                    <div key={k.id}>
+                      <dt>
+                        <a href={`${base}/conceitos/#${k.id}`}>{k.termo}</a>
+                      </dt>
+                      <dd>{inline(k.texto)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </>
             )}
           </div>
         </details>

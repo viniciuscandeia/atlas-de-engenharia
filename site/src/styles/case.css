@@ -1378,3 +1378,6 @@
     white-space: nowrap;
   }
 }
+.glossary-sec {
+  margin: var(--space-4) 0 var(--space-2);
+}
