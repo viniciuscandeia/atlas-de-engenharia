@@ -67,6 +67,7 @@ export const planejados: Planejado[] = [
     ['Máquina de estados', 'Um pedido só anda por caminhos válidos.'],
     ['Timeout e retentativa', 'Quanto esperar e quando tentar de novo.'],
     ['Webhook', 'O parceiro avisa quando terminar.'],
+    ['Limitar pedidos por cliente', 'Um cliente não esgota o sistema dos outros.'],
   ]),
   item('04-dinheiro-e-parceiros', 'caso', 'Checkout de loja pequena', 'Cobrar uma vez, mesmo com o parceiro instável.'),
   ...licoes('05-eventos-e-mensagens', [
@@ -83,6 +84,8 @@ export const planejados: Planejado[] = [
     ['Paginação por cursor', 'Listas longas sem pular itens.'],
     ['Montar o feed na escrita', 'Pagar o custo ao publicar, não ao ler.'],
     ['Chave quente', 'Um item que todo mundo quer.'],
+    ['Placar em tempo real', 'Ordenar milhões de pontuações enquanto mudam.'],
+    ['Autocompletar a busca', 'Sugerir enquanto a pessoa digita.'],
   ]),
   item('06-ler-muito-escrever-muito', 'caso', 'Feed de notícias', 'Muita leitura, publicações de quem você segue.'),
   ...licoes('07-tempo-real', [

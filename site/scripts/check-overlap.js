@@ -1,11 +1,12 @@
-// Checagem de sobreposição do diagrama do encurtador: cada passo e cada opção de decisão.
+// Checagem de sobreposição do diagrama de um caso: cada passo e cada opção de decisão.
 // Uso: com `npm run preview` (ou dev) aberto, cole este arquivo no console da página e rode
+//   await __colisao(1440, 900, 'mural-de-avisos');  // id do caso; padrão: encurtador-de-url
 //   await __colisao(1440, 900); await __colisao(1366, 768); await __colisao(1024, 768); await __colisao(375, 812);
 //   __res  // { [largura]: { cenarios, problemas: [] } }
 // Esperado: problemas vazio em toda largura. Restaura o progresso salvo ao terminar.
-window.__colisao = async (W, H) => {
-const URL_ = '/atlas-de-engenharia/casos/encurtador-de-url/';
-const KEY = 'pd:v1:caso:encurtador-de-url';
+window.__colisao = async (W, H, id = 'encurtador-de-url') => {
+const URL_ = `/atlas-de-engenharia/casos/${id}/`;
+const KEY = `pd:v1:caso:${id}`;
 const dec = (v) => {
   if (!Array.isArray(v)) return v;
   const [t, x] = v;
@@ -92,5 +93,5 @@ for (let i = 0; i < steps.length; i++) {
 fr.remove();
 for (const [k, v] of saved) v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v);
 window.__res = window.__res || {};
-window.__res[W] = { cenarios: total, problemas: problems };
+window.__res[`${id} ${W}`] = { cenarios: total, problemas: problems };
 };

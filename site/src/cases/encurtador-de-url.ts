@@ -12,6 +12,8 @@ export const encurtador = {
   minutes: 25,
   formato: 'caso',
   modulo: '01-fundamentos',
+  prerequisitos: ['mural-de-avisos'],
+  conceitosPrevios: ['requisicao-e-resposta', 'http', 'disponibilidade', 'pico', 'cache', 'banco-relacional', 'deploy'],
   objetivos: [
     'Transformar um pedido vago em requisitos medidos',
     'Estimar a carga antes de desenhar',
@@ -48,18 +50,6 @@ export const encurtador = {
         'Acima do diagrama fica o **painel**. Ele mostra o **pico de acessos** (quantos pedidos chegam por segundo no momento mais movimentado), a **latência p99** (quanto a resposta demora nos piores casos; o "p99" é explicado no próximo passo), a **disponibilidade** (quanto tempo o sistema fica no ar), o **custo** por mês, quantos **tipos de peça** há para operar e quanto tempo leva para **remover abuso** (tirar do ar um link de golpe). Cada "?" vira número nos próximos passos.',
         'Os valores são **ilustrativos**: carga e espaço em disco são calculados; latência, disponibilidade e custo são estimativas plausíveis, para comparar opções.',
       ],
-      conceitos: [
-        {
-          id: 'requisicao-e-resposta',
-          termo: 'Requisição e resposta',
-          texto: 'Quem usa o sistema manda uma **requisição** (um pedido) pela internet e recebe uma **resposta**. No diagrama, o ponto lilás que anda pelas ligações é uma requisição; o anel verde, uma resposta.',
-        },
-        {
-          id: 'http',
-          termo: 'HTTP',
-          texto: 'O conjunto de regras (**protocolo**) que navegador e servidor seguem para trocar requisições na web. `GET` pede algo, `POST` cria algo. A resposta traz um **código de status**: 2xx deu certo (201 = criado), 3xx manda ir a outro endereço, 4xx o pedido foi recusado.',
-        },
-      ],
       callout: {
         tone: 'ideia',
         text: 'Antes de escolher qualquer tecnologia, descubra o que o sistema precisa fazer bem — e quanto.',
@@ -94,11 +84,6 @@ export const encurtador = {
         'Funcionalidades e atributos juntos formam os **requisitos**: o que o sistema precisa atender. Escolha o que levar para o documento de requisitos.',
       ],
       conceitos: [
-        {
-          id: 'disponibilidade',
-          termo: 'Disponibilidade',
-          texto: 'Fração do tempo em que o sistema responde. 99,9% em 28 dias permite cerca de 40 minutos fora do ar; 99,999%, menos de 30 segundos — e cada 9 a mais custa caro.',
-        },
         {
           id: 'latencia-p99',
           termo: 'Latência p99',
@@ -156,13 +141,6 @@ export const encurtador = {
         'Da conversa com a líder sai uma estimativa: **1.000 links criados por dia** no lançamento, cada um clicado umas 100 vezes. São 100 mil redirecionamentos por dia. Um dia tem 86.400 segundos: **1,16 requisição por segundo (rps)** em média. O tráfego não é uniforme; supondo que o horário de **pico** tenha o dobro da média, **2,3 rps**.',
         'Cada link ocupa ~500 bytes. Em 5 anos, somando o espaço extra que o **banco de dados** (o programa que guarda os links em disco; daqui em diante, "o banco") usa para buscar rápido e uma folga para o disco não encher, dá **2 GB**. Mesmo se o produto for 10× melhor que o esperado: 23 rps e 20 GB.',
       ],
-      conceitos: [
-        {
-          id: 'pico',
-          termo: 'Pico',
-          texto: 'O momento mais movimentado do dia. É para ele que se dimensiona o sistema, não para a média: quem chega no pico também precisa ser atendido.',
-        },
-      ],
       callout: {
         tone: 'ideia',
         text: 'Os números escolhem o design. 23 rps e 20 GB cabem numa máquina comum, com sobra.',
@@ -184,11 +162,6 @@ export const encurtador = {
         'Todo recurso tem um limite: quantas leituras por segundo o banco aguenta, quanto cabe no disco. O gatilho fica antes do limite — aqui, em 70% — para sobrar tempo de agir. Essa lista de decisões adiadas é o **estacionamento**, no canto do diagrama: "cache · banco a 70% do limite" lê-se "pôr cache quando o banco chegar a 70% do que aguenta".',
       ],
       conceitos: [
-        {
-          id: 'cache',
-          termo: 'Cache',
-          texto: 'Cópia de respostas prontas, guardada em memória para não repetir a consulta ao banco. É rápido, mas pode servir um dado desatualizado.',
-        },
         {
           id: 'shard',
           termo: 'Shard',
@@ -226,11 +199,6 @@ export const encurtador = {
         'O sistema tem quatro responsabilidades: **encurtar**, **redirecionar**, **estatísticas** e **moderação** (tirar do ar o que for abuso). A pergunta é como separá-las. No diagrama, o **App** é o programa do encurtador.',
       ],
       conceitos: [
-        {
-          id: 'deploy',
-          termo: 'Deploy',
-          texto: 'Publicar uma nova versão do sistema em **produção** — o ambiente que os usuários reais usam. "Um deploy" = tudo sobe junto, numa peça só.',
-        },
         {
           id: 'monolito-modular',
           termo: 'Monolito modular',
@@ -324,11 +292,6 @@ export const encurtador = {
         'O acesso dominante é **buscar um link pelo código**. Mas a moderação também precisa listar links por dono e por status.',
       ],
       conceitos: [
-        {
-          id: 'banco-relacional',
-          termo: 'Banco relacional',
-          texto: 'Guarda dados em **tabelas** de linhas e colunas e responde a consultas variadas: por código, por dono, por status.',
-        },
         {
           id: 'indice-unico',
           termo: 'Índice único',
