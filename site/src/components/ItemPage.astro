@@ -42,7 +42,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         <ul class="pills" aria-label="Sobre este item">
           <li class="tinted tint-amarelo"><Icon name="relogio" size={16} /> {c.minutes} min</li>
           <li class={`tinted tint-${tintaNivel[modulo.nivel]}`}><Icon name="nivel" size={16} /> {t.niveis[modulo.nivel]}</li>
-          <li class="tinted tint-lilas"><Icon name="passos" size={16} /> {c.steps.length} passos</li>
+          <li class="tinted tint-pessego"><Icon name="passos" size={16} /> {c.steps.length} passos</li>
           {decisoes > 0 && <li class="pill-decisao"><Icon name="losango" size={16} /> {decisoes} decisões</li>}
         </ul>
       </div>

@@ -1,6 +1,6 @@
 # Atlas de Engenharia — site
 
-Casos interativos de planejamento de arquitetura, com os textos de referência do atlas (pasta `../assuntos`).
+Trilha de lições e casos interativos de planejamento de arquitetura, com o atlas inteiro (pasta `../assuntos`).
 No ar em **https://viniciuscandeia.com.br/atlas-de-engenharia/**.
 
 Stack: Astro 7 (páginas estáticas) + ilhas React (`CasePlayer`, `Diagram`) + Pagefind (busca).
@@ -30,6 +30,7 @@ npm run preview      # serve dist/ como em produção
 npx tsc --noEmit -p .     # tipos
 npm run build             # build + índice de busca
 npm run check:contrast    # contraste WCAG dos tokens nos dois temas; deve dar 0 falhas
+npm run check:links       # todo href/src interno de dist/ existe; rodar depois do build
 ```
 
 Abra um caso no `preview` e veja o console: nenhum erro de hidratação (React #418).
@@ -74,22 +75,41 @@ Hoje as duas apontam para o mesmo commit.
 
 ```
 src/
-  pages/           index, casos/[id], atlas/[...id] (textos do atlas), busca, 404
-  cases/           um arquivo .ts por caso + types.ts; registrar em cases/index.ts
-  components/      CasePlayer (passos, HUD, decisões), Diagram (palco), IsoArt (desenhos), motion.ts
-  i18n/pt-br.ts    textos da interface
-  styles/          tokens.css (cores/escala, temas claro e escuro), global, case, home
-  lib/             remark-atlas-links (links entre textos do atlas), url
-  content.config.ts  coleção do atlas, lida de ../assuntos
-scripts/check-contrast.mjs
+  pages/           index e en/ (home), licoes/[id], casos/[id], atlas/ e atlas/[...id], conceitos, busca, 404
+  cases/           modulos.ts (9 módulos + itens planejados), um .ts por item escrito, types.ts, index.ts (trilha)
+  components/      Home, ItemPage, Gaveta, CasePlayer (passos, HUD, decisões), Diagram (palco iso), IsoArt, Icon, motion.ts
+  i18n/            pt-br.ts e en.ts (textos da interface), index.ts (localeOf, fmt)
+  styles/          tokens.css (cores, tintas, escala, temas claro e escuro), global, case, home
+  lib/             remark-atlas-links (verifica e reescreve links do atlas), url, progresso, revisados
+  content.config.ts  coleção do atlas: todo .md de ../assuntos
+scripts/           check-contrast.mjs, check-links.mjs
 ```
 
-### Adicionar um caso
+### Trilha
 
-1. Criar `src/cases/<id>.ts` exportando um `Case` (ver `types.ts` e `encurtador-de-url.ts`).
-2. Incluir no array `cases` de `src/cases/index.ts`. A página `/casos/<id>/` sai sozinha.
-3. Todo termo técnico novo vai em `conceitos` do passo em que aparece pela primeira vez
-   (o público não sabe nada de arquitetura).
+Nove módulos em `src/cases/modulos.ts`, do iniciante ao avançado; cada um tem lições curtas e fecha com um caso.
+Roteiro em `../docs/planejamento/trilha.md`. Item ainda não escrito fica em `planejados` e aparece como "em breve"
+na home e na gaveta.
+
+### Escrever uma lição ou um caso
+
+1. Criar `src/cases/<id>.ts` exportando um `Case` com `formato: 'licao'` ou `'caso'` e o `modulo`
+   (ver `types.ts` e `encurtador-de-url.ts`). O `id` é o slug do título planejado: assim o item escrito
+   toma o lugar dele na trilha.
+2. Incluir no array `cases` de `src/cases/index.ts`. A página `/licoes/<id>/` ou `/casos/<id>/` sai sozinha.
+3. Todo termo técnico novo vai em `conceitos` do passo em que aparece pela primeira vez, com `id` estável
+   (o público não sabe nada de arquitetura). Termo já ensinado antes entra em `conceitosPrevios`.
+   A página `/conceitos/` junta tudo.
+
+### Atlas
+
+Todo `.md` de `../assuntos` vira página em `/atlas/<caminho>/`. Link relativo quebrado entre textos
+derruba o build (`remark-atlas-links`). Tópico revisado por pessoa: registrar em `src/lib/revisados.ts`.
+
+### Idiomas
+
+A interface tem português (`/`) e inglês (`/en/`): toda chave de `i18n/pt-br.ts` precisa existir em `en.ts`.
+Itens, atlas e conceitos só existem em português; no inglês aparecem marcados com `lang="pt-BR"`.
 
 ## Dados no navegador (localStorage)
 
@@ -100,7 +120,7 @@ Prefixo `pd:v1:` (compartilhado com o resto do domínio; mudar o `v1` invalida t
 | `pd:v1:tema` | `light` / `dark` |
 | `pd:v1:movimento` | `reduce` / `full` |
 | `pd:v1:objetivos-aberto` | painel Objetivos aberto |
-| `pd:v1:caso:<id>` | `{ passo, max, escolhas }`, validado contra o caso ao carregar |
+| `pd:v1:caso:<id>` | `{ passo, max, escolhas }`, validado contra o item ao carregar; a gaveta e a home leem daqui o progresso |
 
 ## Armadilhas conhecidas
 

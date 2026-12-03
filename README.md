@@ -4,7 +4,7 @@
 
 **Aprenda a planejar a arquitetura de um sistema decidindo de verdade, com a consequência na tela antes da explicação.**
 
-<a href="https://viniciuscandeia.com.br/atlas-de-engenharia/"><img src="docs/readme/caso.png" alt="Estudo de caso do encurtador de URL: painel de métricas no alto, diagrama isométrico com usuário, sistema ainda desconhecido e site de destino, trilha de 16 passos embaixo e o texto do passo à direita" width="800"></a>
+<a href="https://viniciuscandeia.com.br/atlas-de-engenharia/"><img src="docs/readme/caso.png" alt="Estudo de caso do encurtador de URL: cabeçalho com tempo, nível, passos e decisões, painel de métricas com ícones, diagrama isométrico com usuário, sistema ainda desconhecido e site de destino, trilha de 16 passos embaixo e o texto do passo à direita" width="800"></a>
 
 **[Abrir o site →](https://viniciuscandeia.com.br/atlas-de-engenharia/)**
 
@@ -14,12 +14,28 @@
 
 Duas coisas no mesmo repositório:
 
-- **O site**: estudos de caso guiados. Você recebe um pedido real ("faz um encurtador de links"), toma as decisões de arquitetura e vê o efeito de cada escolha num diagrama vivo e num painel de métricas. Só depois vem a explicação.
+- **O site**: uma trilha de 9 módulos, do iniciante ao avançado. Cada módulo tem lições curtas e fecha com um estudo de caso guiado: você recebe um pedido real ("faz um encurtador de links"), toma as decisões de arquitetura e vê o efeito de cada escolha num diagrama vivo e num painel de métricas. Só depois vem a explicação.
 - **O atlas**: uma base de conhecimento em markdown com 30 assuntos de engenharia de sistemas, de requisitos a custo, independente de tecnologia. Foi escrita para agentes de IA que projetam e revisam sistemas, e também serve para pessoas que querem um guia direto e com fontes.
 
 O site foi feito para quem **não sabe nada de arquitetura ainda**: todo termo técnico é explicado no passo em que aparece pela primeira vez. Sem conta e sem rastreamento.
 
-## 🧭 A trilha do primeiro caso
+## 🗺️ A trilha
+
+| # | Módulo | Nível |
+|--:|--------|-------|
+| 1 | Fundamentos | iniciante |
+| 2 | Usuários e dados | iniciante |
+| 3 | Arquivos e segundo plano | iniciante |
+| 4 | Dinheiro e parceiros | intermediário |
+| 5 | Eventos e mensagens | intermediário |
+| 6 | Ler muito, escrever muito | intermediário |
+| 7 | Tempo real | avançado |
+| 8 | Muitos clientes | avançado |
+| 9 | Dados e IA | avançado |
+
+Publicado até agora: o caso que fecha o módulo 1. As lições e os outros casos entram um por vez; o roteiro está em [`docs/planejamento/trilha.md`](docs/planejamento/trilha.md).
+
+## 🧭 O primeiro caso
 
 **Encurtador de URL**: 16 passos, 8 decisões, cerca de 25 minutos.
 
@@ -42,8 +58,6 @@ O site foi feito para quem **não sabe nada de arquitetura ainda**: todo termo t
 | 15 | O que ganhamos e o que pagamos | ◐ trade-off |
 | 16 | Decisões registradas | ■ resumo |
 
-Mais casos em breve.
-
 ## ⌨️ Como estudar
 
 1. Abra o [site](https://viniciuscandeia.com.br/atlas-de-engenharia/) e comece o caso.
@@ -51,7 +65,7 @@ Mais casos em breve.
 3. Nos passos ◆, escolha uma opção e **confirme**. O diagrama e o painel mostram o que a escolha custa.
 4. Leia a consequência de **todas** as opções, não só da sua.
 5. Quer tentar de novo? **Experimentar outra opção**.
-6. Esqueceu uma palavra? O **Glossário** no topo reúne tudo o que já apareceu.
+6. Esqueceu uma palavra? O **Glossário** no topo reúne tudo o que já apareceu, e a página **Conceitos** junta os termos da trilha inteira.
 7. Quer ir mais fundo? Cada passo aponta para os tópicos do atlas.
 
 ## ✨ Recursos
@@ -63,7 +77,11 @@ Mais casos em breve.
 | 📊 **Painel de métricas** | pico de acessos, latência p99, disponibilidade, custo, comparados com as metas |
 | 📚 **Conceitos antes do uso** | cada termo explicado no passo em que aparece, mais um glossário |
 | 🔀 **Todas as consequências** | as opções que você não escolheu também são explicadas |
-| 🔎 **Busca** | nos casos e nos tópicos do atlas publicados |
+| 🔎 **Busca** | em lições, casos, atlas e conceitos, com filtro por seção |
+| 📖 **Atlas no site** | os 30 assuntos inteiros, com links entre os textos |
+| 🧾 **Página de conceitos** | todo termo, onde é ensinado e onde reaparece |
+| ☰ **Gaveta do curso** | módulos, itens e progresso a um clique |
+| 🌐 **Interface em inglês** | em `/en/`; o conteúdo segue em português |
 | 🌗 **Tema claro e escuro** | troca com revelação circular |
 | 💾 **Progresso local** | fica só no seu navegador |
 | 🐢 **Movimento reduzido** | respeita a preferência do sistema e tem botão próprio |
@@ -108,7 +126,7 @@ A busca só funciona sobre o build (`npm run build && npm run preview`). Deploy,
 - Navegação por teclado, inclusive as setas ← → entre os passos;
 - o diagrama tem equivalente em texto: **Componentes e ligações** e o caminho da requisição;
 - animações respeitam `prefers-reduced-motion` e podem ser desligadas em **Ajustes**;
-- contraste conferido por script nos dois temas (`npm run check:contrast`);
+- contraste conferido por script nos dois temas (`npm run check:contrast`), e links internos por outro (`npm run check:links`);
 - layout que se adapta ao celular.
 
 ## 🔒 Privacidade
