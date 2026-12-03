@@ -561,30 +561,53 @@
 }
 
 .packet {
+  /* Mensagem em trânsito: cartão com seta (o corpo muda com o tipo) e brilho. */
   position: absolute;
-  left: -5px;
-  top: -5px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+  left: -13px;
+  top: -9px;
+  width: 26px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--text);
+  border-radius: 4px;
   background: var(--text);
+  color: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: 2px 2px 0 var(--action), 0 0 0 5px color-mix(in oklab, var(--action) 22%, transparent);
   z-index: 3;
   pointer-events: none;
 }
+.packet[hidden] { display: none; }
+.packet::after { content: '•••'; letter-spacing: -0.05em; } /* sem seta: o pacote anda em qualquer direção */
 .packet[data-kind='res'] {
-  background: var(--stage);
-  border: 2px solid var(--text);
+  background: var(--surface);
+  color: var(--text);
 }
 .packet[data-kind='hit'] {
-  background: var(--stage);
-  border: 3px double var(--text);
+  background: var(--step-solucao-subtle);
+  border-color: var(--step-solucao);
+  color: var(--step-solucao);
+  box-shadow: 2px 2px 0 var(--step-solucao), 0 0 0 5px color-mix(in oklab, var(--step-solucao) 22%, transparent);
 }
+.packet[data-kind='hit']::after { content: '✓'; }
 .packet[data-kind='fila'] {
-  border-radius: 1px;
+  background: var(--step-tradeoff-subtle);
+  border-color: var(--step-tradeoff);
+  color: var(--step-tradeoff);
+  box-shadow: 2px 2px 0 var(--step-tradeoff), 0 0 0 5px color-mix(in oklab, var(--step-tradeoff) 22%, transparent);
 }
+.packet[data-kind='fila']::after { content: '≡'; }
 .packet[data-kind='falha'] {
   background: var(--status-negative);
+  border-color: var(--status-negative);
+  color: var(--surface);
+  box-shadow: 2px 2px 0 var(--text), 0 0 0 5px color-mix(in oklab, var(--status-negative) 25%, transparent);
 }
+.packet[data-kind='falha']::after { content: '×'; font-size: 15px; }
 
 .diagram-text {
   font-size: var(--text-small);

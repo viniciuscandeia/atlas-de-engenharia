@@ -4,19 +4,19 @@
   color-scheme: light dark;
 
   /* Cor — claro */
-  --bg: #f5f7f9;
-  --surface: #fcfdff;
-  --stage: #edf0f4;
-  --overlay: #fcfdff;
-  --grid: #d7dbe0;
-  --border: #d4d8dd;
-  --border-strong: #737b85;
-  --text: #192029;
-  --text-muted: #4b535e;
+  --bg: #f4efe6;
+  --surface: #fbf8f2;
+  --stage: #ebe4d6;
+  --overlay: #fbf8f2;
+  --grid: #dcd3c2;
+  --border: #d6ccb9;
+  --border-strong: #766c5a;
+  --text: #221d16;
+  --text-muted: #52493c;
   --action: #2256bb;
   --action-hover: #1545a2;
   --action-subtle: #e7effe;
-  --on-action: #fcfdff;
+  --on-action: #fbf8f2;
 
   --step-problema: #9c1b18;
   --step-problema-subtle: #fdebe9;
@@ -26,8 +26,8 @@
   --step-solucao-subtle: #e0f5f5;
   --step-decisao: #681a84;
   --step-decisao-subtle: #f8ebfb;
-  --step-resumo: #414853;
-  --step-resumo-subtle: #e8ebef;
+  --step-resumo: #4a4235;
+  --step-resumo-subtle: #e6dfd0;
 
   --status-negative: var(--step-problema);
   --status-negative-subtle: var(--step-problema-subtle);
@@ -39,9 +39,9 @@
   --diff-changed: var(--status-attention);
   --diff-added: var(--status-positive);
 
-  --diagram-link: #5c646f;
+  --diagram-link: #675f50;
   --iso-ink: #25221f;
-  --iso-screen: #f7f8fb;
+  --iso-screen: #fbf8f2;
   --iso-shadow: rgb(40 30 20 / 0.14);
 
   /* Tipografia */
