@@ -261,9 +261,6 @@
 .stage:not(.is-narrow) {
   min-height: 22rem;
 }
-.stage.is-narrow {
-  min-height: 62rem;
-}
 /* Nota não tem desenho: a etiqueta fica centrada na própria faixa. */
 .node.kind-nota {
   translate: -50% -50%;

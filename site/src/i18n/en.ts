@@ -61,7 +61,7 @@ export const t: Strings = {
     'In each case study you get a real system, make the architecture decisions and see what each choice costs before the explanation — from the first draft to a system that can grow.',
   comecar: 'Start',
   continuar: 'Continue',
-  heroMeta: '{m} modules · {i} planned items · no sign-up',
+  heroMeta: '{m} modules · {p} ready, {i} on the way · no sign-up',
   comoFunciona: 'How it works',
   como: [
     { titulo: 'You choose', texto: 'At each decision point, pick an option before reading the answer.' },

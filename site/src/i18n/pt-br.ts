@@ -75,7 +75,7 @@ export const t = {
     'Em cada estudo de caso você recebe um sistema real, toma as decisões de arquitetura e vê a consequência de cada escolha antes da explicação — do primeiro rascunho ao sistema que aguenta crescer.',
   comecar: 'Começar',
   continuar: 'Continuar',
-  heroMeta: '{m} módulos · {i} itens planejados · sem cadastro',
+  heroMeta: '{m} módulos · {p} prontos, {i} a caminho · sem cadastro',
   comoFunciona: 'Como funciona',
   como: [
     { titulo: 'Você escolhe', texto: 'Em cada ponto de decisão, escolha uma opção antes de ler a resposta.' },

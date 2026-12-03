@@ -44,7 +44,7 @@ const contagem = (n: number, [um, varios]: string[]) => `${n} ${n === 1 ? um : v
           aria-hidden="true">&nbsp;→</span
         >
       </a>
-      <p class="text-small muted">{fmt(t.heroMeta, { m: modulos.length, i: trilha.length })}</p>
+      <p class="text-small muted">{fmt(t.heroMeta, { m: modulos.length, p: publicados.length, i: trilha.length - publicados.length })}</p>
     </section>
 
     <section class="how" aria-labelledby="como">

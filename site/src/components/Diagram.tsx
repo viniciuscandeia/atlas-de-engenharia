@@ -8,6 +8,8 @@ import type React from 'react';
 
 const COLS = 5;
 const ROWS = 3;
+/** Altura de cada coluna da grade quando ela vira linha na tela estreita. */
+const NARROW_COL = 13;
 const NARROW = 720; // px: abaixo disso o eixo gira (camadas viram linhas)
 /** Vista iso: o desenho vive num "mundo" de escala fixa, espaçado o bastante para não sobrepor
  *  textos; uma câmera (escala + deslocamento, animados) enquadra os nós do passo no palco. */
@@ -138,9 +140,15 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
   // Em tela estreita, cai na grade girada.
   const iso = size.w > 0 && !narrow;
   const { scene, prev } = useMemo(
-    () => (iso && rawScene.entities.length ? compact(rawScene, rawPrev) : { scene: rawScene, prev: rawPrev }),
-    [iso, rawScene, rawPrev],
+    () => ((iso || narrow) && rawScene.entities.length ? compact(rawScene, rawPrev) : { scene: rawScene, prev: rawPrev }),
+    [iso, narrow, rawScene, rawPrev],
   );
+  // Tela estreita: o palco só tem as colunas (viram linhas) e linhas que o passo usa, não a grade inteira.
+  const span = useMemo(() => {
+    const all = [...scene.entities, ...(prev?.entities ?? [])];
+    const n = (k: 'col' | 'row') => Math.max(1, Math.ceil(Math.max(...all.map((e) => e[k]))) + 1);
+    return { c: Math.max(2, n('col')), r: n('row') };
+  }, [scene, prev]);
   const S = S0;
   /** Caixa onde as posições em % valem: o mundo (iso) ou o próprio palco. */
   const box = iso ? { w: ISO_W * S0, h: ISO_H * S0 } : size;
@@ -150,9 +158,9 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
     iso
       ? { x: ((ox + 2 * (e.col - e.row) * S) / box.w) * 100, y: ((oy + (e.col + e.row) * S) / box.h) * 100 }
       : narrow
-        ? { x: ((e.row + 0.5) / ROWS) * 100, y: ((e.col + 0.5) / COLS) * 100 }
+        ? { x: ((e.row + 0.5) / span.r) * 100, y: ((e.col + 0.5) / span.c) * 100 }
         : { x: ((e.col + 0.5) / COLS) * 100, y: ((e.row + 0.5) / ROWS) * 100 };
-  const [cw, ch] = narrow ? [size.w / ROWS, size.h / COLS] : [size.w / COLS, size.h / ROWS];
+  const [cw, ch] = narrow ? [size.w / ROWS, size.h / span.c] : [size.w / COLS, size.h / ROWS];
   const cell = iso
     ? Math.round(1.25 * S0)
     : Math.round(Math.min(cw * 0.72, ch * (narrow ? 0.78 : 0.69), 150)); // 0.69: etiqueta de 2 linhas cabe na faixa
@@ -581,7 +589,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
       <div
         className={`stage is-${mode}${narrow ? ' is-narrow' : ''}`}
         ref={stageRef}
-        style={{ '--cell': `${cell}px` } as React.CSSProperties} role="img" aria-label="Diagrama da arquitetura neste passo (descrição em texto abaixo)">
+        style={{ '--cell': `${cell}px`, minHeight: narrow ? `${span.c * NARROW_COL}rem` : undefined } as React.CSSProperties} role="img" aria-label="Diagrama da arquitetura neste passo (descrição em texto abaixo)">
         <IsoDefs />
         <div
           className="world"
