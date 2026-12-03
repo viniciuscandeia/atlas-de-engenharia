@@ -248,7 +248,7 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
     setArrived(trace.length);
   };
 
-  // Vista iso: desfaz sobreposição medindo o DOM. Pílula que encosta numa anterior desliza para o lado;
+  // Desfaz sobreposição medindo o DOM (iso e plano). Pílula que encosta numa anterior desliza para o lado;
   // rótulo de ligação procura, em passos de meia linha, a posição livre mais perto da rota.
   useLayoutEffect(() => {
     const st = stageRef.current;
@@ -257,10 +257,9 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
       const pills = [...st.querySelectorAll<HTMLElement>('.node:not(.kind-nota) > .node-pill')];
       const labels = [...st.querySelectorAll<HTMLElement>('.link-label')];
       [...pills, ...labels].forEach((el) => (el.style.translate = ''));
-      if (!iso) return;
       // Retângulos no espaço do mundo: independem da escala atual da câmera (que pode estar em transição).
       const wr = worldRef.current!.getBoundingClientRect();
-      const kc = wr.width / box.w || 1;
+      const kc = iso ? wr.width / box.w || 1 : 1; // plano: sem câmera
       const R = (el: Element) => {
         const r = el.getBoundingClientRect();
         return new DOMRect((r.x - wr.x) / kc, (r.y - wr.y) / kc, r.width / kc, r.height / kc);
@@ -311,7 +310,7 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
       // Rótulos de ligação: candidatos perto do ponto da rota.
       const placed: DOMRect[] = [];
       for (const l of labels)
-        placed.push(nudge(l, [...obstacles, ...placed], [0, -0.5, 0.5, -1, 1], [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5]));
+        placed.push(nudge(l, [...obstacles, ...placed], [0, -0.5, 0.5, -1, 1, -1.5, 1.5], [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7]));
       // eslint-disable-next-line react-hooks/exhaustive-deps
     };
     layout();

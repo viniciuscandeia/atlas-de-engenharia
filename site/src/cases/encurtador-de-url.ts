@@ -669,8 +669,8 @@ export const encurtador = {
           hud: { custo: 720, comp: 4 },
           scene: {
             add: [
-              { id: 'fila', kind: 'fila', label: 'Fila de cliques', col: 3, row: 2 },
-              { id: 'cons', kind: 'servico', label: 'Contador', col: 4, row: 2 },
+              { id: 'fila', kind: 'fila', label: 'Fila de cliques', col: 1, row: 0 },
+              { id: 'cons', kind: 'servico', label: 'Contador', col: 2, row: 0 },
             ],
             addLinks: [
               { id: 'app-fila', from: 'app', to: 'fila' },
