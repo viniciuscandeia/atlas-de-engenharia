@@ -1210,13 +1210,15 @@
 }
 .node.kind-nota { --half: 7.25rem; }
 .stage.is-narrow .node.kind-nota { --half: 4.1rem; }
+/* Selo de nota: fora do texto, no canto de fora da pílula (sem cobrir o "?" ou o rótulo). */
 .kind-nota .node-badge {
-  top: -0.5rem;
-  right: -0.5rem;
+  top: -1.2rem;
+  right: -1.4rem;
 }
 /* Controles e "Componentes e ligações" numa régua própria, fora do palco. */
 @media (min-width: 72em) and (min-height: 36em) {
   .diagram { padding-bottom: 2.25rem; }
-  .diagram-controls { top: auto; bottom: 0; }
+  /* Folga para a sombra dura (3 px) não cair fora da área. */
+  .diagram-controls { top: auto; bottom: var(--space-2); right: var(--space-2); }
   .diagram-text { bottom: 0.25rem; }
 }
