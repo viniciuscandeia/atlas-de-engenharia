@@ -350,7 +350,12 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
                     {tgt !== undefined && tgt !== null && (
                       <span className="metric-target">
                         meta {m.better === 'down' ? '≤' : '≥'} {fmt(m, tgt)}
-                        {worse && <strong> · fora</strong>}
+                        {worse && (
+                          <>
+                            <strong aria-hidden="true"> ✗</strong>
+                            <span className="sr-only"> fora da meta</span>
+                          </>
+                        )}
                       </span>
                     )}
                   </dd>

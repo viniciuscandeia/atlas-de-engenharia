@@ -513,7 +513,7 @@ export const encurtador = {
           hud: { custo: 720, comp: 4 },
           scene: {
             add: [
-              { id: 'fila', kind: 'fila', label: 'Fila de cliques', col: 3, row: 0 },
+              { id: 'fila', kind: 'fila', label: 'Fila de cliques', col: 3, row: 2 },
               { id: 'cons', kind: 'servico', label: 'Contador', col: 4, row: 2 },
             ],
             addLinks: [
@@ -624,8 +624,9 @@ export const encurtador = {
           { id: 'app3', kind: 'servico', label: 'App 3', col: 2, row: 2 },
         ],
         update: [{ id: 'app', label: 'App 1', row: 0, state: 'ok', meta: 'CPU 31%', parts: [] }],
-        removeLinks: ['u-app', 'spam-app'],
+        removeLinks: ['u-app', 'spam-app', 'app-db'],
         addLinks: [
+          { id: 'app-db', from: 'app', to: 'db' }, // as três ligações App→Banco ficam iguais
           { id: 'u-lb', from: 'u', to: 'lb' },
           { id: 'spam-lb', from: 'spam', to: 'lb' },
           { id: 'lb-app', from: 'lb', to: 'app' },

@@ -212,6 +212,8 @@
 }
 .metric dd {
   margin: 0;
+  /* Valor + variação + meta sempre reservados: o HUD (e o palco abaixo) não muda de altura entre passos. */
+  min-height: calc(var(--text-hud-value) * 1.25 + 2 * var(--text-label) * 1.4 + 2px); /* +2px: borda da pílula */
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -219,6 +221,9 @@
 }
 .metric-target {
   flex-basis: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .metric-value {
   font-family: var(--font-mono);
@@ -523,8 +528,9 @@
 }
 .node-badge {
   position: absolute;
-  top: 0;
-  right: 0;
+  /* No canto do desenho, não no canto da caixa do nó. */
+  top: calc(var(--cell) * 0.04);
+  right: calc(50% - var(--cell) * 0.5);
   width: 1.25rem;
   height: 1.25rem;
   display: grid;
@@ -1189,4 +1195,28 @@
 /* Escuro: sem sombra de sobreposição, a borda forte separa o painel do fundo. */
 :root[data-theme='dark'] :is(.goals-panel, .prefs-panel, .trail) {
   border-color: var(--border-strong);
+}
+
+/* Posicionamento do diagrama */
+.link-label {
+  white-space: normal; /* quebra no vão em vez de invadir o desenho */
+  text-align: center;
+  width: max-content;
+  line-height: 1.25;
+}
+/* Desenho + etiqueta de 2 linhas cabem na faixa; a ligação entra mais perto da base. */
+.stage:not(.is-narrow) .node:not(.kind-nota) {
+  translate: -50% calc(var(--cell) * -0.5 - 16px);
+}
+.node.kind-nota { --half: 7.25rem; }
+.stage.is-narrow .node.kind-nota { --half: 4.1rem; }
+.kind-nota .node-badge {
+  top: -0.5rem;
+  right: -0.5rem;
+}
+/* Controles e "Componentes e ligações" numa régua própria, fora do palco. */
+@media (min-width: 72em) and (min-height: 36em) {
+  .diagram { padding-bottom: 2.25rem; }
+  .diagram-controls { top: auto; bottom: 0; }
+  .diagram-text { bottom: 0.25rem; }
 }

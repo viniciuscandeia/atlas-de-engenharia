@@ -42,7 +42,7 @@ export default function Diagram({ scene, prev, trace, playKey }: Props) {
       ? { x: ((e.row + 0.5) / ROWS) * 100, y: ((e.col + 0.5) / COLS) * 100 }
       : { x: ((e.col + 0.5) / COLS) * 100, y: ((e.row + 0.5) / ROWS) * 100 };
   const [cw, ch] = narrow ? [size.w / ROWS, size.h / COLS] : [size.w / COLS, size.h / ROWS];
-  const cell = Math.round(Math.min(cw * 0.72, ch * 0.78, 150));
+  const cell = Math.round(Math.min(cw * 0.72, ch * (narrow ? 0.78 : 0.69), 150)); // 0.69: etiqueta de 2 linhas cabe na faixa
 
   // Marcas do que mudou neste passo.
   const { marks, ghosts } = useMemo(() => {
@@ -56,7 +56,9 @@ export default function Diagram({ scene, prev, trace, playKey }: Props) {
       if (!b) marks.set(e.id, 'novo');
       else if (b.state !== e.state || b.meta !== e.meta || b.label !== e.label) marks.set(e.id, 'alterado');
     }
-    for (const b of prev.entities) if (!now.has(b.id)) ghosts.push(b);
+    // Fantasma só em célula livre (senão fica por cima do nó que tomou o lugar).
+    for (const b of prev.entities)
+      if (!now.has(b.id) && !scene.entities.some((e) => e.col === b.col && e.row === b.row)) ghosts.push(b);
     return { marks, ghosts };
   }, [scene, prev]);
 
@@ -73,29 +75,39 @@ export default function Diagram({ scene, prev, trace, playKey }: Props) {
     const a = byId.get(l.from);
     const b = byId.get(l.to);
     if (!a || !b) return null;
-    const p = pos(a);
-    const q = pos(b);
-    // Ortogonal: sai na horizontal (ou vertical, se girado), dobra no meio.
-    // Na mesma linha, se houver nó no caminho, contorna por cima, entre as faixas.
-    const blocked =
-      a.row === b.row &&
-      scene.entities.some(
-        (e) => e.row === a.row && e.col > Math.min(a.col, b.col) && e.col < Math.max(a.col, b.col),
-      );
-    if (narrow) {
-      if (blocked) {
-        const x = p.x - 50 / ROWS;
-        return [p, { x, y: p.y }, { x, y: q.y }, q];
-      }
-      const my = (p.y + q.y) / 2;
-      return [p, { x: p.x, y: my }, { x: q.x, y: my }, q];
+    const at = (col: number, row: number) => pos({ col, row }); // x.5 = corredor entre células
+    const hits = (row: number, c0: number, c1: number) =>
+      scene.entities.filter(
+        (e) => e !== a && e !== b && e.row === row && e.col > Math.min(c0, c1) && e.col < Math.max(c0, c1),
+      ).length;
+    const [lo, hi] = [Math.min(a.col, b.col), Math.max(a.col, b.col)];
+    if (a.row === b.row) {
+      if (!hits(a.row, a.col, b.col)) return [pos(a), pos(b)];
+      // Contorno por uma faixa entre linhas: evita a que tem etiqueta com `parts` pendurada
+      // ou rótulo de cotovelo entre colunas vizinhas. Empate: a de cima.
+      const cost = (L: number) =>
+        scene.entities.filter((e) => e.parts?.length && e.row === L - 0.5 && e.col >= lo && e.col <= hi).length +
+        scene.links.filter((k) => {
+          const A = byId.get(k.from);
+          const B = byId.get(k.to);
+          return k !== l && k.label && A && B && Math.abs(A.col - B.col) === 1 && (A.row - L) * (B.row - L) < 0;
+        }).length;
+      const L =
+        [a.row - 0.5, a.row + 0.5].filter((L) => L > 0 && L < ROWS - 1).sort((p, q) => cost(p) - cost(q))[0] ??
+        a.row - 0.5;
+      return [pos(a), at(a.col, L), at(b.col, L), pos(b)];
     }
-    if (blocked) {
-      const y = p.y - 50 / ROWS;
-      return [p, { x: p.x, y }, { x: q.x, y }, q];
+    // ponytail: não contorna nó no meio da mesma coluna; nenhum caso tem isso hoje.
+    if (a.col === b.col) return [pos(a), pos(b)];
+    // Cotovelo: dobra num corredor entre colunas, nunca no centro de uma (não atravessa nó).
+    // Escolhe o corredor que não cruza célula ocupada; empate: o mais perto do destino.
+    let best = { g: lo + 0.5, k: Infinity, d: 0 };
+    for (let g = lo + 0.5; g < hi; g++) {
+      const k = hits(a.row, a.col, g) + hits(b.row, g, b.col);
+      const d = -Math.abs(g - a.col);
+      if (k < best.k || (k === best.k && d < best.d)) best = { g, k, d };
     }
-    const mx = (p.x + q.x) / 2;
-    return [p, { x: mx, y: p.y }, { x: mx, y: q.y }, q];
+    return [pos(a), at(best.g, a.row), at(best.g, b.row), pos(b)];
   };
 
   // FLIP pelo modelo: só anima quando a célula de um nó muda (não por medida do DOM).
@@ -275,30 +287,64 @@ export default function Diagram({ scene, prev, trace, playKey }: Props) {
           })}
         </svg>
         {(() => {
-          // Rótulos das ligações, com afastamento simples: se encostar num já posto, desce uma linha.
+          // Rótulo no maior trecho livre da própria rota (sem desenho nas pontas nem cruzamento);
+          // se não couber, quebra em vez de invadir. Depois, afastamento simples entre rótulos.
           const placed: { x0: number; x1: number; y: number }[] = [];
           const CH = 7.4; // px por caractere (mono, rótulo)
           const LINE = 18; // px
-          return scene.links.map((l) => {
-            const pts = path(l);
+          const routes = scene.links.map(path);
+          const px = (p: { x: number; y: number }) => ({ x: (p.x / 100) * size.w, y: (p.y / 100) * size.h });
+          const segs = (pts: { x: number; y: number }[]) => pts.slice(1).map((q, k) => [px(pts[k]), px(q)] as const);
+          return scene.links.map((l, i) => {
+            const pts = routes[i];
             if (!pts) return null;
-            // Contorno por cima (mesma linha, nó no caminho): rótulo perto da origem.
-            const detour = !narrow && pts[0].x === pts[1].x && pts[0].y === pts[3].y && pts[1].y !== pts[0].y;
-            const mid = detour
-              ? { x: pts[1].x + Math.sign(pts[2].x - pts[1].x) * (100 / COLS) * 0.75, y: pts[1].y }
-              : { x: (pts[1].x + pts[2].x) / 2, y: (pts[1].y + pts[2].y) / 2 };
             const n = routeNumber.get(l.id);
             // No eixo girado não há espaço para o texto: fica só o número da rota (texto completo abaixo).
             const text = narrow ? undefined : l.label;
             if (!text && n === undefined) return null;
             const half = (((text?.length ?? 0) + (n !== undefined ? 2 : 0)) * CH) / 2 + 6;
+            const w = 2 * half;
+            let best: { fit: number; free: number; hz: boolean; x: number; y: number } | null = null;
+            const own = segs(pts);
+            own.forEach(([p, q], k) => {
+              const hz = Math.abs(p.y - q.y) < 0.5;
+              const len = Math.hypot(q.x - p.x, q.y - p.y);
+              if (len < 1) return;
+              const cuts = [k === 0 ? cell * 0.43 : 0, len - (k === own.length - 1 ? cell * 0.43 : 0)];
+              routes.forEach((r, j) => {
+                if (!r || j === i) return;
+                segs(r).forEach(([s, t]) => {
+                  if (Math.abs(s.y - t.y) < 0.5 === hz) return;
+                  const c = hz ? p.y : p.x;
+                  const [m0, m1] = hz ? [s.y, t.y] : [s.x, t.x];
+                  const d = Math.abs(hz ? s.x - p.x : s.y - p.y);
+                  if (c > Math.min(m0, m1) - 1 && c < Math.max(m0, m1) + 1 && d > cuts[0] && d < cuts[1]) cuts.push(d);
+                });
+              });
+              cuts.sort((x, y) => x - y);
+              for (let j = 1; j < cuts.length; j++) {
+                const free = cuts[j] - cuts[j - 1] - 8;
+                const fit = hz ? Math.min(free, w) : w <= 40 ? Math.min(free, w) : 0; // em trecho vertical só cabe número
+                const m = (cuts[j] + cuts[j - 1]) / 2;
+                if (free > 0 && (!best || fit > best.fit || (fit === best.fit && free > best.free)))
+                  best = { fit, free, hz, x: p.x + ((q.x - p.x) * m) / len, y: p.y + ((q.y - p.y) * m) / len };
+              }
+            });
+            const a0 = pts[Math.floor((pts.length - 1) / 2)];
+            const a1 = pts[Math.ceil((pts.length - 1) / 2)];
+            const b = best as { fit: number; free: number; hz: boolean; x: number; y: number } | null;
+            const mid =
+              b && b.fit > 0 && size.w
+                ? { x: (b.x / size.w) * 100, y: (b.y / size.h) * 100 }
+                : { x: (a0.x + a1.x) / 2, y: (a0.y + a1.y) / 2 };
+            const maxWidth = b && b.hz && b.fit > 0 && b.free < w ? Math.max(b.free, 48) : undefined;
             const x = (mid.x / 100) * size.w;
             let y = (mid.y / 100) * size.h;
             while (placed.some((r) => Math.abs(r.y - y) < LINE && x - half < r.x1 && x + half > r.x0)) y += LINE;
             placed.push({ x0: x - half, x1: x + half, y });
             const top = size.h ? (y / size.h) * 100 : mid.y;
             return (
-              <span key={l.id} className="link-label" style={{ left: `${mid.x}%`, top: `${top}%` }} aria-hidden="true">
+              <span key={l.id} className="link-label" style={{ left: `${mid.x}%`, top: `${top}%`, maxWidth }} aria-hidden="true">
                 {n !== undefined && <span className="route-n">{circled[n]}</span>}
                 {text}
               </span>
@@ -316,7 +362,10 @@ export default function Diagram({ scene, prev, trace, playKey }: Props) {
                 else nodeRefs.current.delete(e.id);
               }}
               className={`node kind-${e.kind} state-${e.state ?? 'ok'}${mark ? ` mark-${mark}` : ''}`}
-              style={{ left: `${p.x}%`, top: `${p.y}%` }}
+              style={{
+                left: e.kind === 'nota' ? `clamp(var(--half), ${p.x}%, calc(100% - var(--half)))` : `${p.x}%`,
+                top: `${p.y}%`,
+              }}
             >
               {e.kind !== 'nota' && <Block kind={e.kind} />}
               {mark && (
