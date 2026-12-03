@@ -46,9 +46,11 @@ interface Props {
   proximo?: { title: string; href: string };
   /** Conceitos ensinados em itens anteriores e usados aqui. */
   previos?: Conceito[];
+  /** Introdução do item (HTML estático vindo do Astro), à esquerda da barra. */
+  children?: ReactNode;
 }
 
-export default function CasePlayer({ c, base, atlasTitles, proximo, previos = [] }: Props) {
+export default function CasePlayer({ c, base, atlasTitles, proximo, previos = [], children }: Props) {
   const path = useMemo(() => timeline(c), [c]);
   const n = c.steps.length;
   const [progress, setProgress] = useState<Progress>({ passo: 0, max: 0, escolhas: {} });
@@ -225,6 +227,8 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
   return (
     <div className="case" ref={rootRef} data-kind={kind}>
       <header className="case-header">
+        {children}
+        <span className="spacer" />
         <details className="goals" ref={goalsRef} open={goalsOpen} onToggle={(e) => toggleGoals((e.target as HTMLDetailsElement).open)}>
           <summary className="btn btn-sm" onClick={(ev) => onSummaryClick(ev, () => toggleGoals(false))}>
             <Icon name="alvo" size={18} /> {t.goals}{' '}
@@ -276,7 +280,6 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
             )}
           </div>
         </details>
-        <span className="spacer" />
         <details className="prefs" ref={prefsRef}>
           <summary className="btn btn-sm" onClick={(ev) => onSummaryClick(ev)}>
             <Icon name="ajustes" size={18} /> <span className="rotulo-largo">{t.settings}</span>

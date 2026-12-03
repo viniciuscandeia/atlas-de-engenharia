@@ -30,24 +30,24 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <Base title={c.title} description={c.summary} app atual={c.id}>
-  <section class="item-intro" aria-labelledby="item-title">
-    <p class="item-crumbs text-small">
-      <a href={url(`/#modulo-${modulo.id}`)}>{String(modulo.numero).padStart(2, '0')}. {modulo.titulo}</a>
-      <span aria-hidden="true">/</span>
-      {posicao}
-    </p>
-    <div class="item-linha">
-      <h1 id="item-title">{c.title}</h1>
-      <ul class="pills" aria-label="Sobre este item">
-        <li><Icon name="relogio" size={16} /> {c.minutes} min</li>
-        <li><Icon name="nivel" size={16} /> {t.niveis[modulo.nivel]}</li>
-        <li><Icon name="passos" size={16} /> {c.steps.length} passos</li>
-        {decisoes > 0 && <li class="pill-decisao"><Icon name="losango" size={16} /> {decisoes} decisões</li>}
-      </ul>
-    </div>
-    <p class="item-resumo">{c.summary}</p>
-  </section>
-  <CasePlayer client:load c={c} base={base} atlasTitles={atlasTitles} proximo={proximo} previos={previos} />
+  <CasePlayer client:load c={c} base={base} atlasTitles={atlasTitles} proximo={proximo} previos={previos}>
+    <section class="item-intro" aria-labelledby="item-title">
+      <p class="item-crumbs text-small">
+        <a href={url(`/#modulo-${modulo.id}`)}>{String(modulo.numero).padStart(2, '0')}. {modulo.titulo}</a>
+        <span aria-hidden="true">/</span>
+        {posicao}
+      </p>
+      <div class="item-linha">
+        <h1 id="item-title">{c.title}</h1>
+        <ul class="pills" aria-label="Sobre este item">
+          <li><Icon name="relogio" size={16} /> {c.minutes} min</li>
+          <li><Icon name="nivel" size={16} /> {t.niveis[modulo.nivel]}</li>
+          <li><Icon name="passos" size={16} /> {c.steps.length} passos</li>
+          {decisoes > 0 && <li class="pill-decisao"><Icon name="losango" size={16} /> {decisoes} decisões</li>}
+        </ul>
+      </div>
+    </section>
+  </CasePlayer>
   {/* Só para o índice de busca: o Pagefind lê o HTML; leitores de tela não (o texto já está no player). */}
   <div data-pagefind-body data-pagefind-filter={`secao:${t.formatos[c.formato]}`} hidden aria-hidden="true">
     <h1>{c.title}</h1>

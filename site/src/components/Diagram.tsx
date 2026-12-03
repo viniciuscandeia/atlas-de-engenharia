@@ -282,6 +282,21 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
   const renderNode = (e: Entity) => {
           const p = pos(e);
           const mark: Mark = !scene.entities.includes(e) ? 'removido' : marks.get(e.id);
+          // Vista iso: estado, meta e notas viram chips acima do sólido; a pílula embaixo fica só com o nome.
+          const chipsOut = iso && e.kind !== 'nota';
+          const chips = (
+            <>
+              {e.state === 'sobrecarga' && <span className="node-state tone-atencao">sobrecarga</span>}
+              {e.state === 'falha' && <span className="node-state tone-ameaca">× ameaça</span>}
+              {e.state === 'adiado' && <span className="node-state tone-decisao">decisões adiadas</span>}
+              {e.meta && <span className="node-meta">{e.meta}</span>}
+              {notes.get(e.id)?.map((n, i) => (
+                <span key={i} className="node-note">
+                  {n}
+                </span>
+              ))}
+            </>
+          );
           return (
             <div
               key={e.id}
@@ -306,24 +321,17 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
                 </span>
               )}
               <span className="node-pill">
-              <span className="node-label">{e.label}</span>
-              {e.state === 'sobrecarga' && <span className="node-state">sobrecarga</span>}
-              {e.state === 'falha' && <span className="node-state">× ameaça</span>}
-              {e.state === 'adiado' && <span className="node-state">decisões adiadas</span>}
-              {e.meta && <span className="node-meta">{e.meta}</span>}
-              {e.parts && e.parts.length > 0 && (
-                <ul className="node-parts">
-                  {e.parts.map((p) => (
-                    <li key={p}>{p}</li>
-                  ))}
-                </ul>
-              )}
-              {notes.get(e.id)?.map((n, i) => (
-                <span key={i} className="node-note">
-                  {n}
-                </span>
-              ))}
+                <span className="node-label">{e.label}</span>
+                {!chipsOut && chips}
+                {e.parts && e.parts.length > 0 && (
+                  <ul className="node-parts">
+                    {e.parts.map((p) => (
+                      <li key={p}>{p}</li>
+                    ))}
+                  </ul>
+                )}
               </span>
+              {chipsOut && <span className="node-chips">{chips}</span>}
             </div>
           );
   };
@@ -357,6 +365,15 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
         ref={stageRef}
         style={{ '--cell': `${cell}px` } as React.CSSProperties} role="img" aria-label="Diagrama da arquitetura neste passo (descrição em texto abaixo)">
         <IsoDefs />
+        {iso && (
+          // Grade do chão: um losango 4S × 2S por célula, centrado no centro da célula; esmaece nas bordas.
+          <svg className="iso-grid" width="100%" height="100%" aria-hidden="true">
+            <pattern id="pd-iso-grid" patternUnits="userSpaceOnUse" x={ox - 2 * S} y={oy - S} width={4 * S} height={2 * S}>
+              <path d={`M0 ${S}L${2 * S} 0L${4 * S} ${S}L${2 * S} ${2 * S}Z`} />
+            </pattern>
+            <rect width="100%" height="100%" fill="url(#pd-iso-grid)" />
+          </svg>
+        )}
         <svg className="links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           {scene.links.map((l) => {
             const pts = path(l);
