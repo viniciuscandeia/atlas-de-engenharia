@@ -613,12 +613,77 @@
 .packet[data-kind='falha']::after { content: '×'; font-size: 15px; }
 
 .diagram-text {
+  position: relative;
   font-size: var(--text-small);
   margin-top: var(--space-2);
 }
 .diagram-text summary {
-  cursor: pointer;
+  list-style: none;
   color: var(--text-muted);
+}
+.diagram-text summary::-webkit-details-marker { display: none; }
+.diagram-text summary::before {
+  /* Chevron: aponta para a direita; aberto, aponta para cima (o painel abre para cima). */
+  content: '';
+  width: 0.45em;
+  height: 0.45em;
+  margin-right: var(--space-2);
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  rotate: -45deg;
+  transition: rotate var(--dur-state) var(--ease-standard);
+}
+.diagram-text[open] summary::before { rotate: -135deg; translate: 0 0.15em; }
+.diagram-text[open] summary { color: var(--text); }
+/* Painel flutuante, como Objetivos e Glossário, mas abrindo para cima: não empurra o palco. */
+.diagram-text-panel {
+  position: absolute;
+  bottom: calc(100% + var(--space-2));
+  left: 0;
+  z-index: var(--z-goals);
+  width: min(46rem, calc(100vw - 2rem));
+  max-height: min(28rem, 60vh);
+  overflow: auto;
+  padding: var(--space-4);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4) var(--space-6);
+  background: var(--overlay);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-overlay);
+  animation: rise var(--dur-state) var(--ease-enter);
+}
+.diagram-text-panel .label {
+  margin: 0 0 var(--space-2);
+  color: var(--text-muted);
+}
+.diagram-text-panel dl,
+.diagram-text-panel ol {
+  margin: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.diagram-text-panel dt { font-weight: 600; }
+.diagram-text-panel dd {
+  margin: 0;
+  color: var(--text-muted);
+}
+.dt-state {
+  font-weight: 400;
+  color: var(--status-attention);
+}
+.diagram-text-route { grid-column: 1 / -1; }
+.diagram-text-route ol { padding-left: 1.5rem; }
+.route-kind {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  padding: 0 var(--space-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-small);
+}
+@media (max-width: 40em) {
+  .diagram-text-panel { grid-template-columns: 1fr; }
 }
 
 /* Timeline: números em círculos ligados por uma linha */
@@ -1157,7 +1222,6 @@
     position: absolute;
     bottom: 0;
     left: 0;
-    background: var(--stage);
     z-index: 3;
   }
   .rail {

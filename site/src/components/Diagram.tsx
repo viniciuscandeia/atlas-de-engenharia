@@ -23,6 +23,9 @@ interface Props {
   reduce: boolean;
 }
 
+const STATE_TEXT: Record<string, string> = { sobrecarga: 'sobrecarga', falha: 'ameaça', adiado: 'decisões adiadas' };
+const HOP_TEXT: Record<Hop['kind'], string> = { req: 'requisição', res: 'resposta', falha: 'falha', hit: 'acerto de cache', fila: 'mensagem' };
+
 const circled = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨'];
 
 export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) {
@@ -403,42 +406,56 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
         + novo · ~ mudou · − saiu · ①② ordem do caminho · cartão escuro = requisição, claro = resposta
       </p>
       <details className="diagram-text">
-        <summary>{t.components}</summary>
-        <ul>
-          {scene.entities.map((e) => (
-            <li key={e.id}>
-              {e.label}
-              {e.meta ? ` (${e.meta})` : ''}
-              {e.parts?.length ? `: ${e.parts.join('; ')}` : ''}
-              {e.state && e.state !== 'ok' ? ` — ${e.state}` : ''}
-            </li>
-          ))}
-          {scene.links.map((l) => (
-            <li key={l.id}>
-              {linkLabel(l)}
-              {l.label ? `: ${l.label}` : ''}
-            </li>
-          ))}
-        </ul>
-        {trace.length > 0 && (
-          <>
-            <p className="label">{t.route}</p>
-            <ol>
-              {trace.map((h, i) => {
-                const l = linkById.get(h.link);
-                if (!l) return null;
-                const [a, b] = h.reverse ? [l.to, l.from] : [l.from, l.to];
-                const kind = { req: 'requisição', res: 'resposta', falha: 'falha', hit: 'acerto de cache', fila: 'mensagem' }[h.kind];
-                return (
-                  <li key={i}>
-                    {kind}: {byId.get(a)?.label} → {byId.get(b)?.label}
-                    {h.note ? ` (${h.note})` : ''}
-                  </li>
-                );
-              })}
-            </ol>
-          </>
-        )}
+        <summary className="btn btn-ghost btn-sm">{t.components}</summary>
+        <div className="diagram-text-panel">
+          <section>
+            <p className="label">Componentes</p>
+            <dl>
+              {scene.entities.map((e) => (
+                <div key={e.id}>
+                  <dt>
+                    {e.label}
+                    {e.state && e.state !== 'ok' && <span className="dt-state"> · {STATE_TEXT[e.state] ?? e.state}</span>}
+                  </dt>
+                  {(e.meta || e.parts?.length) && (
+                    <dd>{[e.meta, e.parts?.join('; ')].filter(Boolean).join(' · ')}</dd>
+                  )}
+                </div>
+              ))}
+            </dl>
+          </section>
+          {scene.links.length > 0 && (
+            <section>
+              <p className="label">Ligações</p>
+              <dl>
+                {scene.links.map((l) => (
+                  <div key={l.id}>
+                    <dt>{linkLabel(l)}</dt>
+                    {l.label && <dd>{l.label}</dd>}
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+          {trace.length > 0 && (
+            <section className="diagram-text-route">
+              <p className="label">{t.route}</p>
+              <ol>
+                {trace.map((h, i) => {
+                  const l = linkById.get(h.link);
+                  if (!l) return null;
+                  const [a, b] = h.reverse ? [l.to, l.from] : [l.from, l.to];
+                  return (
+                    <li key={i}>
+                      <span className="route-kind">{HOP_TEXT[h.kind]}</span> {byId.get(a)?.label} → {byId.get(b)?.label}
+                      {h.note && <span className="muted"> ({h.note})</span>}
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          )}
+        </div>
       </details>
     </div>
   );
