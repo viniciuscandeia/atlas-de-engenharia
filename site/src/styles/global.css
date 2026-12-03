@@ -206,6 +206,8 @@ kbd {
   align-items: center;
   gap: var(--space-3);
   min-height: 3rem;
+  /* Folga para a sombra dura dos cards de ícone (44 px + 3 px) não encostar na borda. */
+  padding-block: var(--space-2) calc(var(--space-2) + 3px);
   /* A marca alinha com a borda do conteúdo (--page-max). */
   padding-inline: max(var(--space-4), calc((100% - var(--page-max)) / 2 + var(--space-6)));
   border-bottom: 1px solid var(--border);
