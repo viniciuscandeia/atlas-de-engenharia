@@ -764,7 +764,14 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
         {iso && <div className={`stage-notes at-${cam.corner}`}>{entities.filter(cornered).map(renderNode)}</div>}
       </div>
       <p className="diagram-legend text-small muted" aria-hidden="true">
-        + novo · ~ mudou · − saiu · ①② ordem do caminho · ponto lilás = requisição, anel verde = resposta
+        {/* A mesma forma do pacote em trânsito, só dos tipos que este passo usa. */}
+        {[...new Set(trace.map((h) => h.kind))].map((k) => (
+          <span key={k} className="legend-item">
+            <span className="packet is-sample" data-kind={k} />
+            {HOP_TEXT[k]}
+          </span>
+        ))}
+        <span>+ novo · ~ mudou · − saiu{trace.length > 0 && ' · ①② ordem do caminho'}</span>
       </p>
       <details className="diagram-text">
         <summary
