@@ -328,3 +328,10 @@ kbd {
 .btn-sm[aria-pressed='true'] {
   background: var(--action-subtle);
 }
+
+/* Troca de tema: o navegador cruza os dois quadros; a revelação circular é feita no script. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
