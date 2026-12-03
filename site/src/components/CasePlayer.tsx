@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from '
 import { inline } from './Rich';
 import type { Case, Conceito, DecisionStep, Hud, MetricDef, SceneDelta, Step } from '../cases/types';
 import { isDecision } from '../cases/types';
-import { applyScene, emptyScene, timeline, type SceneState } from '../cases';
+import { applyScene, emptyScene, timeline, tintas, type SceneState } from '../cases';
 import Diagram from './Diagram';
 import Icon from './Icon';
 import { finishAll, reducedMotion, setMotionPref, closeDetails, onSummaryClick } from './motion';
@@ -322,7 +322,14 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
                 (m.better === 'down' ? v > tgt : v < tgt);
               return (
                 <div key={m.id} className={`metric${worse ? ' is-bad' : ''}${changed ? ' is-changed' : ''}`}>
-                  <dt className="label">{m.label}</dt>
+                  <dt className="label">
+                    {m.icon && (
+                      <span className={`metric-icon tinted tint-${tintas[c.metrics.indexOf(m) % tintas.length]}`} aria-hidden="true">
+                        <Icon name={m.icon} size={13} />
+                      </span>
+                    )}
+                    <span className="metric-name">{m.label}</span>
+                  </dt>
                   <dd>
                     <span className="metric-value" key={String(v)}>
                       {fmt(m, v)}

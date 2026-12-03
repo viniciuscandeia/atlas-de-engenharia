@@ -4,6 +4,7 @@ import type { Case, Conceito, Entity, Hud, ItemTrilha, Link, SceneDelta, Step } 
 import { isDecision, isPlanejado } from './types';
 
 export { modulos };
+export { tintaNivel, tintas } from './modulos';
 export const cases: Case[] = [encurtador];
 
 const ordemModulo = new Map(modulos.map((m, i) => [m.id, i]));

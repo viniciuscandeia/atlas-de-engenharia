@@ -327,8 +327,8 @@
 .iso-shadow { fill: var(--iso-shadow); filter: blur(2px); }
 .iso-slab .iso-top { fill: var(--surface); }
 .iso-slab .iso-side { fill: color-mix(in oklab, var(--text) 14%, var(--surface)); }
-.iso-tone .iso-top { fill: color-mix(in oklab, var(--hue) 30%, var(--surface)); }
-.iso-tone .iso-side { fill: color-mix(in oklab, var(--hue) 52%, var(--surface)); }
+.iso-tone .iso-top { fill: color-mix(in oklab, var(--hue) 42%, var(--surface)); }
+.iso-tone .iso-side { fill: color-mix(in oklab, var(--hue) 72%, var(--surface)); }
 .iso-device .iso-top { fill: color-mix(in oklab, var(--text) 5%, var(--surface)); }
 .iso-device .iso-side { fill: color-mix(in oklab, var(--text) 22%, var(--surface)); }
 .iso-ink .iso-top,
@@ -1467,4 +1467,35 @@
   top: 0;
   transform-origin: 0 0;
   transition: transform var(--dur-stage) var(--ease-standard);
+}
+/* Cor por tipo de peça (a forma e o nome continuam dizendo o tipo; a cor só ajuda a achar). */
+.kind-servico { --hue: var(--kind-servico); }
+.kind-banco { --hue: var(--kind-banco); }
+.kind-cache { --hue: var(--kind-cache); }
+.kind-fila { --hue: var(--kind-fila); }
+.kind-balanceador { --hue: var(--kind-balanceador); }
+.metric .label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  /* Duas linhas reservadas: o nome quebra em vez de sumir em reticências, e o HUD não muda de altura. */
+  min-height: calc(2em * 1.4);
+  white-space: normal;
+}
+.metric-icon {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1px solid;
+  border-radius: var(--radius-small);
+}
+.metric-name {
+  min-width: 0;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.pills li.tinted .icon {
+  color: var(--text);
 }

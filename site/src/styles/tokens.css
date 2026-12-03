@@ -39,6 +39,19 @@
   --diff-changed: var(--status-attention);
   --diff-added: var(--status-positive);
 
+  /* Tintas: fundo pastel com texto em --text (pílulas, ícones, níveis) e matiz forte dos sólidos. */
+  --tint-amarelo: #f6e6a6;
+  --tint-verde: #d3eac6;
+  --tint-lilas: #e3ddf6;
+  --tint-pessego: #f8d5b8;
+  --tint-rosa: #f6d6de;
+  --kind-servico: #e8935a;
+  --kind-banco: #9a88d8;
+  --kind-cache: #5fb489;
+  --kind-fila: #d8b13e;
+  --kind-balanceador: #4fa9a6;
+  --kind-externo: #d47d95;
+
   --diagram-link: #68635b;
   --iso-ink: #25221f;
   --iso-screen: #faf8f5;
@@ -128,6 +141,17 @@
   --step-decisao-subtle: #3c2639;
   --step-resumo: #aaa69c;
   --step-resumo-subtle: #2a2825;
+  --tint-amarelo: #3e3515;
+  --tint-verde: #1f3421;
+  --tint-lilas: #2d2942;
+  --tint-pessego: #44291a;
+  --tint-rosa: #40222b;
+  --kind-servico: #c97848;
+  --kind-banco: #8170c4;
+  --kind-cache: #3f9a6e;
+  --kind-fila: #b8952c;
+  --kind-balanceador: #3f8c89;
+  --kind-externo: #b8627a;
   --diagram-link: #8b867c;
   --iso-ink: #06080b;
   --iso-screen: #e4dfd6;

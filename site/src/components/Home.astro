@@ -2,7 +2,7 @@
 // Home nos dois idiomas. Itens e atlas ainda só em português: no inglês levam lang="pt-BR" e "(PT)".
 import Base from '../layouts/Base.astro';
 import Icon from './Icon';
-import { modulos, trilha } from '../cases';
+import { modulos, tintaNivel, trilha } from '../cases';
 import { isDecision, isPlanejado, type Case } from '../cases/types';
 import { itemPath, url } from '../lib/url';
 import { fmt, strings } from '../i18n';
@@ -77,8 +77,8 @@ const contagem = (n: number, [um, varios]: string[]) => `${n} ${n === 1 ? um : v
             return (
               <li id={`modulo-${m.id}`} class:list={['modulo-card', { 'is-breve': pub.length === 0 }]} data-modulo-card>
                 <p class="modulo-topo">
-                  <span class="modulo-num">{String(m.numero).padStart(2, '0')}</span>
-                  <span class="pill-nivel">
+                  <span class={`modulo-num tinted tint-${tintaNivel[m.nivel]}`}>{String(m.numero).padStart(2, '0')}</span>
+                  <span class={`pill-nivel tinted tint-${tintaNivel[m.nivel]}`}>
                     <Icon name="nivel" size={14} /> {t.niveis[m.nivel]}
                   </span>
                 </p>

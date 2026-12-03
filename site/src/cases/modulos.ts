@@ -1,6 +1,11 @@
 // Módulos da trilha e itens ainda não escritos. Roteiro em docs/planejamento/trilha.md.
 
-import type { Formato, Modulo, Planejado } from './types';
+import type { Formato, Modulo, Nivel, Planejado } from './types';
+
+/** Tinta de cada nível (tokens --tint-*). */
+export const tintaNivel: Record<Nivel, string> = { iniciante: 'verde', intermediario: 'amarelo', avancado: 'rosa' };
+/** Ordem das tintas para listas (métricas do HUD). */
+export const tintas = ['amarelo', 'verde', 'lilas', 'pessego', 'rosa']; // sem azul: azul é só do clicável
 
 export const modulos: Modulo[] = [
   { id: '01-fundamentos', numero: 1, nivel: 'iniciante', titulo: 'Fundamentos', resumo: 'O caminho de um pedido, o que medir e onde guardar.' },

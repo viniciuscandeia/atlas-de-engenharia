@@ -537,3 +537,30 @@ body.app > main {
 body.app .site-header {
   padding-inline: var(--space-4);
 }
+
+/* Tintas: fundo pastel, texto na cor do texto, borda um tom mais escuro da própria tinta. */
+.tint-amarelo { --tint: var(--tint-amarelo); }
+.tint-verde { --tint: var(--tint-verde); }
+.tint-lilas { --tint: var(--tint-lilas); }
+.tint-pessego { --tint: var(--tint-pessego); }
+.tint-rosa { --tint: var(--tint-rosa); }
+/* Seletores compostos: vencem o estilo neutro de .pills li e .pill-nivel, que vêm depois. */
+.tinted,
+.pills li.tinted,
+.pill-nivel.tinted {
+  background: var(--tint);
+  border-color: color-mix(in oklab, var(--tint), var(--text) 30%);
+  color: var(--text);
+}
+.modulo-num.tinted {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.75rem;
+  height: 1.5rem;
+  padding: 0 var(--space-1);
+  border: 1px solid;
+  border-radius: var(--radius-small);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
