@@ -30,6 +30,15 @@ Data: 2026-12-03
 - **Licença**: MIT no código, CC BY-SA no conteúdo.
 - **DNS**: usuário faz login no registro.br; Claude configura os registros.
 
+- **Trilha** (revisto em 2026-12-03): módulos numerados, cada um com lições curtas de um conceito e um caso completo no fim. Roteiro em `docs/planejamento/trilha.md`. Por quê: aprendizado gradual; o caso aplica o que as lições ensinaram.
+- **Atlas no site**: publicado inteiro e navegável, com selo de revisão humana por tópico (`site/src/lib/revisados.ts`). Por quê: referência completa e buscável; o selo não promete revisão que não houve.
+- **Navegação**: gaveta única do curso (módulos, progresso, Atlas, Conceitos, idioma); cabeçalho só com cards de ícone.
+- **Conceitos**: página global com todo termo ensinado, onde foi ensinado e links para o atlas.
+- **Nível**: por módulo (iniciante, intermediário, avançado).
+- **Inglês**: interface em `/en/`; itens traduzidos aos poucos; atlas fica em pt-BR.
+- **Visual**: pode seguir de perto a referência (designed-to-scale), mirando qualidade igual ou melhor; nome, ícone e textos são nossos.
+- **Diagrama**: grade isométrica, ligações diagonais retas, sólidos tingidos por tipo, nome em pílula abaixo e avisos acima, grade de fundo que esmaece longe das peças.
+
 ## Assumido
 - **Stack**: Astro 7 + ilhas React + Pagefind. Por quê: site de conteúdo, zero JS por padrão, estático para GitHub Pages.
 - **Tema claro e escuro** e respeito a `prefers-reduced-motion` desde o MVP.
@@ -38,5 +47,5 @@ Data: 2026-12-03
 - **Registro de decisões do aluno e exportar ADR**: fase 2.
 
 ## Em aberto
-- Revisão humana dos tópicos do atlas citados pelo caso.
+- Revisão humana dos tópicos do atlas (registrar em `site/src/lib/revisados.ts`).
 - Lacunas do atlas: 301 × 302 para redirecionamento revogável; validação de URL de destino (redirecionador aberto).
