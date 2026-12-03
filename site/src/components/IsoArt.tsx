@@ -198,6 +198,57 @@ export function IsoDefs() {
   return (
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
       <defs>
+        <linearGradient id="pd-top-laranja" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" style={{ stopColor: 'var(--solid-laranja-top-a)' }} />
+          <stop offset="1" style={{ stopColor: 'var(--solid-laranja-top-b)' }} />
+        </linearGradient>
+        <linearGradient id="pd-side-laranja" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" style={{ stopColor: 'var(--solid-laranja-side-a)' }} />
+          <stop offset="1" style={{ stopColor: 'var(--solid-laranja-side-b)' }} />
+        </linearGradient>
+        <linearGradient id="pd-top-lilas" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" style={{ stopColor: 'var(--solid-lilas-top-a)' }} />
+          <stop offset="1" style={{ stopColor: 'var(--solid-lilas-top-b)' }} />
+        </linearGradient>
+        <linearGradient id="pd-side-lilas" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" style={{ stopColor: 'var(--solid-lilas-side-a)' }} />
+          <stop offset="1" style={{ stopColor: 'var(--solid-lilas-side-b)' }} />
+        </linearGradient>
+        <linearGradient id="pd-top-verde" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" style={{ stopColor: 'var(--solid-verde-top-a)' }} />
+          <stop offset="1" style={{ stopColor: 'var(--solid-verde-top-b)' }} />
+        </linearGradient>
+        <linearGradient id="pd-side-verde" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" style={{ stopColor: 'var(--solid-verde-side-a)' }} />
+          <stop offset="1" style={{ stopColor: 'var(--solid-verde-side-b)' }} />
+        </linearGradient>
+        <linearGradient id="pd-top-amarelo" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" style={{ stopColor: 'var(--solid-amarelo-top-a)' }} />
+          <stop offset="1" style={{ stopColor: 'var(--solid-amarelo-top-b)' }} />
+        </linearGradient>
+        <linearGradient id="pd-side-amarelo" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" style={{ stopColor: 'var(--solid-amarelo-side-a)' }} />
+          <stop offset="1" style={{ stopColor: 'var(--solid-amarelo-side-b)' }} />
+        </linearGradient>
+        <linearGradient id="pd-top-teal" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" style={{ stopColor: 'var(--solid-teal-top-a)' }} />
+          <stop offset="1" style={{ stopColor: 'var(--solid-teal-top-b)' }} />
+        </linearGradient>
+        <linearGradient id="pd-side-teal" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" style={{ stopColor: 'var(--solid-teal-side-a)' }} />
+          <stop offset="1" style={{ stopColor: 'var(--solid-teal-side-b)' }} />
+        </linearGradient>
+        <linearGradient id="pd-top-placa" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" style={{ stopColor: 'var(--solid-placa-top-a)' }} />
+          <stop offset="1" style={{ stopColor: 'var(--solid-placa-top-b)' }} />
+        </linearGradient>
+        <linearGradient id="pd-side-placa" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" style={{ stopColor: 'var(--solid-placa-side-a)' }} />
+          <stop offset="1" style={{ stopColor: 'var(--solid-placa-side-b)' }} />
+        </linearGradient>
+        <marker id="pd-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.2" markerHeight="5.2" markerUnits="strokeWidth" orient="auto">
+          <path className="link-arrow" d="M1 1.2L9 5L1 8.8z" />
+        </marker>
         <linearGradient id="pd-sheen" x1="0" y1="0" x2="0.35" y2="1">
           <stop offset="0" stopColor="#fff" stopOpacity="0.4" />
           <stop offset="1" stopColor="#fff" stopOpacity="0" />
@@ -240,14 +291,13 @@ export default function Block({ kind }: { kind: EntityKind }) {
       );
       break;
     case 'servico': {
-      const r = 0.95;
-      const foot = polygon(6, r, 15, 0.14);
-      const front: V = [r * 0.866 * Math.cos(Math.PI / 4), r * 0.866 * Math.sin(Math.PI / 4)];
+      // Caixa de pegada quadrada e cantos bem arredondados (a silhueta iso fica com seis pontas).
+      const foot = rect(-0.82, 0.82, -0.82, 0.82, 0.36);
       body = (
         <>
           <Shadow foot={foot} z={-2} />
-          <Prism foot={foot} z0={-2} z1={30} className="iso-tone" />
-          <Icon c={proj(front, 14)} path={ICON.code} s={0.8} />
+          <Prism foot={foot} z0={-2} z1={28} className="iso-tone" />
+          <Icon c={proj([0, 0], 28)} path={ICON.code} s={0.8} />
         </>
       );
       break;

@@ -52,7 +52,7 @@ export const encurtador = {
         {
           id: 'requisicao-e-resposta',
           termo: 'Requisição e resposta',
-          texto: 'Quem usa o sistema manda uma **requisição** (um pedido) pela internet e recebe uma **resposta**. No diagrama, o cartão escuro que anda pelas ligações é uma requisição; o cartão claro, uma resposta.',
+          texto: 'Quem usa o sistema manda uma **requisição** (um pedido) pela internet e recebe uma **resposta**. No diagrama, o ponto lilás que anda pelas ligações é uma requisição; o anel verde, uma resposta.',
         },
         {
           id: 'http',

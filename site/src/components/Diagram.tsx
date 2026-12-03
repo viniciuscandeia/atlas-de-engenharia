@@ -72,6 +72,52 @@ function compact(scene: SceneState, prev: SceneState | null) {
   return { scene: move(scene), prev: prev && move(prev) };
 }
 
+/** Polilinha com cantos arredondados (raio r, limitado à metade de cada trecho). */
+function toD(pts: Pt[], r: number): string {
+  let d = `M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [p, q, n] = [pts[i - 1], pts[i], pts[i + 1]];
+    const l1 = Math.hypot(q.x - p.x, q.y - p.y);
+    const l2 = Math.hypot(n.x - q.x, n.y - q.y);
+    const k = Math.min(r, l1 / 2, l2 / 2);
+    const s = { x: q.x - ((q.x - p.x) / l1) * k, y: q.y - ((q.y - p.y) / l1) * k };
+    const e = { x: q.x + ((n.x - q.x) / l2) * k, y: q.y + ((n.y - q.y) / l2) * k };
+    d += `L${s.x.toFixed(1)} ${s.y.toFixed(1)}Q${q.x.toFixed(1)} ${q.y.toFixed(1)} ${e.x.toFixed(1)} ${e.y.toFixed(1)}`;
+  }
+  const z = pts[pts.length - 1];
+  return d + `L${z.x.toFixed(1)} ${z.y.toFixed(1)}`;
+}
+
+/** Contorno aproximado de cada sólido na vista iso, em px do mundo (célula de 100):
+ *  meia largura da pegada e altura do desenho. */
+const SOLID: Partial<Record<Entity['kind'], { rx: number; h: number }>> = {
+  servico: { rx: 38, h: 30 },
+  banco: { rx: 35, h: 40 },
+  cache: { rx: 33, h: 20 },
+  balanceador: { rx: 42, h: 14 },
+  fila: { rx: 46, h: 15 },
+  cliente: { rx: 46, h: 28 },
+  ator: { rx: 46, h: 28 },
+  externo: { rx: 46, h: 42 },
+};
+/** Recua a ponta `p` (centro do nó e) na direção de `q` até sair do contorno do sólido, mais 4 px.
+ *  O contorno é a pegada (elipse 2:1) esticada para cima pela altura do desenho. */
+function trim(p: Pt, q: Pt, e: Entity): Pt {
+  const sh = SOLID[e.kind];
+  if (!sh) return p;
+  const len = Math.hypot(q.x - p.x, q.y - p.y);
+  if (!len) return p;
+  const [ux, uy] = [(q.x - p.x) / len, (q.y - p.y) / len];
+  // Chegando por cima, a linha encontra a lateral do sólido: elipse deslocada para cima.
+  const [cy, ry] = uy < 0 ? [-sh.h / 2, sh.rx / 2 + sh.h / 2] : [0, sh.rx / 2];
+  // Raio da elipse centrada em (0, cy) ao longo de (ux, uy) a partir da origem.
+  const A = (ux / sh.rx) ** 2 + (uy / ry) ** 2;
+  const B = (-2 * uy * cy) / ry ** 2;
+  const C = (cy / ry) ** 2 - 1;
+  const t = (-B + Math.sqrt(Math.max(0, B * B - 4 * A * C))) / (2 * A) + 4;
+  return t < len ? { x: p.x + ux * t, y: p.y + uy * t } : p;
+}
+
 const circled = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨'];
 
 export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey, reduce }: Props) {
@@ -422,16 +468,33 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
   // Câmera: enquadra os nós do passo (com folga para chips em cima e pílula embaixo).
   const cam = (() => {
     const pts = scene.entities.filter((e) => !cornered(e)).map((e) => ({ x: ox + 2 * (e.col - e.row) * S, y: oy + (e.col + e.row) * S }));
-    if (!iso || !pts.length) return { k: 1, tx: 0, ty: 0, cx: box.w / 2, cy: box.h / 2 };
+    if (!iso || !pts.length) return { k: 1, tx: 0, ty: 0, cx: box.w / 2, cy: box.h / 2, corner: 'bl' };
     const [x0, x1] = [Math.min(...pts.map((p) => p.x)) - 1.4 * S, Math.max(...pts.map((p) => p.x)) + 1.4 * S];
     const [y0, y1] = [Math.min(...pts.map((p) => p.y)) - 1.4 * S, Math.max(...pts.map((p) => p.y)) + 1.2 * S];
-    // Notas do canto (embaixo à esquerda, até 14rem): a câmera enquadra os nós na faixa à direita delas.
-    const padL = scene.entities.some(cornered) ? 240 : 0;
-    const w = size.w - padL;
-    const k = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, w / (x1 - x0), size.h / (y1 - y0)));
     const [cx, cy] = [(x0 + x1) / 2, (y0 + y1) / 2];
-    return { k, tx: padL + w / 2 - k * cx, ty: size.h / 2 - k * cy, cx, cy };
+    const frame = (padL: number) => {
+      const w = size.w - padL;
+      const k = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, w / (x1 - x0), size.h / (y1 - y0)));
+      return { k, tx: padL + w / 2 - k * cx, ty: size.h / 2 - k * cy, cx, cy };
+    };
+    // Notas do canto (~240 × 150 px): vão para o primeiro canto do palco sem nó; sem canto livre,
+    // ficam embaixo à esquerda e a câmera enquadra os nós na faixa à direita delas.
+    const full = frame(0);
+    if (!scene.entities.some(cornered)) return { ...full, corner: 'bl' };
+    const [NW, NH] = [240, 150];
+    const free = (c: string) =>
+      !pts.some((p) => {
+        const [l, r] = [full.tx + full.k * (p.x - 0.8 * S), full.tx + full.k * (p.x + 0.8 * S)];
+        const [t, b] = [full.ty + full.k * (p.y - 1.4 * S), full.ty + full.k * (p.y + 1.2 * S)];
+        const [nl, nt] = [c[1] === 'l' ? 0 : size.w - NW, c[0] === 't' ? 0 : size.h - NH];
+        return l < nl + NW && r > nl && t < nt + NH && b > nt;
+      });
+    const corner = ['bl', 'tl', 'tr', 'br'].find(free);
+    return corner ? { ...full, corner } : { ...frame(NW), corner: 'bl' };
   })();
+  // Grade some do centro da câmera para fora (raio ~ meia largura visível).
+  const [mw, mh] = [(0.56 * size.w) / cam.k, (0.34 * size.w) / cam.k];
+  const gridMask = `radial-gradient(ellipse ${mw}px ${mh}px at ${cam.cx + box.w}px ${cam.cy + box.h}px, #000 0%, rgb(0 0 0 / .92) 42%, rgb(0 0 0 / .35) 78%, transparent 100%)`;
   const renderNode = (e: Entity) => {
           const p = pos(e);
           const mark: Mark = !scene.entities.includes(e) ? 'removido' : marks.get(e.id);
@@ -532,8 +595,8 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
             style={{
               left: -box.w,
               top: -box.h,
-              maskImage: `radial-gradient(ellipse ${box.w * 0.55}px ${box.h * 0.6}px at ${cam.cx + box.w}px ${cam.cy + box.h}px, #000 35%, transparent 100%)`,
-              WebkitMaskImage: `radial-gradient(ellipse ${box.w * 0.55}px ${box.h * 0.6}px at ${cam.cx + box.w}px ${cam.cy + box.h}px, #000 35%, transparent 100%)`,
+              maskImage: gridMask,
+              WebkitMaskImage: gridMask,
             }}
             aria-hidden="true"
           >
@@ -542,25 +605,38 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
               patternUnits="userSpaceOnUse"
               x={box.w + ox - S}
               y={box.h + oy - S / 2}
-              width={2 * S}
-              height={S}
+              width={S / 2}
+              height={S / 4}
             >
-              <path d={`M0 0L${2 * S} ${S}M0 ${S}L${2 * S} 0`} />
+              <path d={`M0 0L${S / 2} ${S / 4}M0 ${S / 4}L${S / 2} 0`} />
             </pattern>
             <rect width="100%" height="100%" fill="url(#pd-iso-grid)" />
           </svg>
         )}
-        <svg className="links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <svg
+          className="links"
+          viewBox={`0 0 ${box.w || 1} ${box.h || 1}`}
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
           {scene.links.map((l) => {
-            const pts = path(l);
-            if (!pts) return null;
-            const points = pts.map((p) => `${p.x},${p.y}`).join(' ');
+            const pct = path(l);
+            if (!pct) return null;
+            let pts = pct.map((p) => ({ x: (p.x / 100) * box.w, y: (p.y / 100) * box.h }));
+            // Vista iso: a ligação para no contorno do sólido (folga de 4 px) e chega com seta.
+            if (iso) {
+              const a = byId.get(l.from)!;
+              const b = byId.get(l.to)!;
+              pts = [trim(pts[0], pts[1], a), ...pts.slice(1, -1), trim(pts[pts.length - 1], pts[pts.length - 2], b)];
+            }
+            const d = toD(pts, iso ? 10 : 0);
             return (
-              <polyline
-                key={`${l.id}:${points}`}
-                points={points}
+              <path
+                key={`${l.id}:${d}`}
+                d={d}
                 className={`link${l.dashed ? ' is-dashed' : ''}`}
-                vectorEffect="non-scaling-stroke"
+                markerEnd={iso && !l.dashed ? 'url(#pd-arrow)' : undefined}
+                vectorEffect={iso ? undefined : 'non-scaling-stroke'}
               />
             );
           })}
@@ -675,10 +751,10 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
         {entities.filter((e) => !cornered(e)).map(renderNode)}
         <span className="packet" ref={packetRef} hidden aria-hidden="true" />
         </div>
-        {iso && <div className="stage-notes">{entities.filter(cornered).map(renderNode)}</div>}
+        {iso && <div className={`stage-notes at-${cam.corner}`}>{entities.filter(cornered).map(renderNode)}</div>}
       </div>
       <p className="diagram-legend text-small muted" aria-hidden="true">
-        + novo · ~ mudou · − saiu · ①② ordem do caminho · cartão escuro = requisição, claro = resposta
+        + novo · ~ mudou · − saiu · ①② ordem do caminho · ponto lilás = requisição, anel verde = resposta
       </p>
       <details className="diagram-text">
         <summary

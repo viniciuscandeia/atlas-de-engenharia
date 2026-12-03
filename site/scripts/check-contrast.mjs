@@ -36,6 +36,10 @@ const pairs = [
   ['text', 'step-tradeoff-subtle', 4.5],
   ['border-strong', 'surface', 3],
   ['diagram-link', 'stage', 3],
+  ['text', 'diagram-stage', 4.5],
+  ['text-muted', 'diagram-stage', 4.5],
+  ['diagram-link', 'diagram-stage', 3],
+  ['border-strong', 'diagram-stage', 3],
   ...['amarelo', 'verde', 'lilas', 'pessego', 'rosa'].map((c) => ['text', `tint-${c}`, 4.5]),
   // Sólido do diagrama: a borda é o traço --text; o ícone (traço --text) fica sobre a face de cima,
   // que é 42% do matiz sobre a superfície (case.css).

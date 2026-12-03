@@ -20,12 +20,12 @@ Especificação completa, com a justificativa de cada regra: [`docs/planejamento
 - Corpo do passo em IBM Plex Sans 17 px; mono só em rótulos, HUD, diagrama e código.
 - Tela do caso: palco | trilho `clamp(27rem, 36vw, 34rem)`; trilha em gaveta (`dialog`); só o trilho rola.
 - "Objetivos" é `details` recolhido por padrão, painel sobreposto.
-- Diagrama: nós HTML em grade 5 × 3 (gira abaixo de 720 px), ligações SVG ortogonais, rota numerada ①②③ visível sem animação. A grade fica 2D (legível); só o desenho de cada nó é isométrico (`IsoArt.tsx`): prismas de cantos arredondados com brilho e sombra suaves, contorno escuro; notebook e celular de moldura escura e tela com interface sobre placa (cliente, ator), monitor (externo), prisma hexagonal (serviço), cilindro (banco, cache), caixas em fila, placa com ícone de divisão (balanceador). Nota não tem desenho.
+- Diagrama: nós HTML em grade 5 × 3 (gira abaixo de 720 px), rota numerada ①②③ visível sem animação. Vista iso (no padrão da referência): palco creme `--diagram-stage` com grade fina em losango que some do centro para fora; colunas e linhas sem nó somem no passo e a câmera aproxima até 1,4×. Sólidos (`IsoArt.tsx`) com topo e lado em gradiente por matiz (`--solid-*`: laranja serviço em caixa arredondada, lilás banco em cilindro, verde cache, amarelo fila, teal balanceador, placa creme para cliente, ator e externo), contorno de 1,9 px do mundo que escala com a câmera e sombra quente suave. Ligações em tinta (1,9, pontas redondas, cotovelo raio 10) que param no contorno do sólido e chegam com seta; tracejada sem seta. Nota sem ligação vai para o primeiro canto livre do palco. Nota não tem desenho.
 
 ## Movimento
 
 - Utilitário único em `src/components/motion.ts` (`reducedMotion`, `finishAll`); preferência do produto vence a do sistema.
-- Traço: um pacote por vez, 600–900 ms por salto, repete em laço enquanto o passo está aberto; Pausar para; movimento reduzido não anima.
+- Traço: um pacote por vez (ponto: requisição lilás cheio, resposta anel verde, cache verde com ✓, fila quadrado âmbar, falha quadrado vermelho com ×), 600–900 ms por salto, repete em laço enquanto o passo está aberto; Pausar para; movimento reduzido não anima.
 - Nós: entram 240 ms, saem como fantasma tracejado, reposicionam com FLIP 400 ms.
 - Trilho: fade 110 ms; consequência é o único momento expressivo.
 

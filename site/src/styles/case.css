@@ -119,11 +119,11 @@
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-3);
-  background-color: var(--stage);
+  background-color: var(--diagram-stage);
   /* Grade isométrica (30°/150°), a mesma dos desenhos dos nós. */
   background-image:
-    repeating-linear-gradient(30deg, var(--grid) 0 1px, transparent 1px 28px),
-    repeating-linear-gradient(150deg, var(--grid) 0 1px, transparent 1px 28px);
+    repeating-linear-gradient(30deg, var(--diagram-grid) 0 1px, transparent 1px 16px),
+    repeating-linear-gradient(150deg, var(--diagram-grid) 0 1px, transparent 1px 16px);
   min-width: 0;
 }
 
@@ -307,6 +307,20 @@
 .link.is-dashed {
   stroke-dasharray: 4 4;
 }
+/* Vista iso: ligação em tinta, 1,9 px do mundo (escala com a câmera), pontas redondas, seta sólida. */
+.stage.is-iso .link {
+  stroke: var(--text);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.stage.is-iso .link.is-dashed {
+  stroke: var(--diagram-link);
+  stroke-dasharray: 5 4.5;
+}
+.link-arrow {
+  fill: var(--text);
+}
 .link-label {
   animation: fade var(--dur-state) var(--ease-enter) var(--dur-stage) backwards;
   position: absolute;
@@ -350,17 +364,29 @@
 .iso-side,
 .iso-top {
   stroke: var(--text);
-  stroke-width: 1.3;
+  stroke-width: 1.2;
   stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
+}
+:is(.iso-tone, .iso-slab) > :is(.iso-side, .iso-top) {
+  stroke-width: 1.9;
 }
 .iso-sheen { fill: url(#pd-sheen); }
 .iso-shade { fill: url(#pd-shade); }
-.iso-shadow { fill: var(--iso-shadow); filter: blur(2px); }
-.iso-slab .iso-top { fill: var(--surface); }
-.iso-slab .iso-side { fill: color-mix(in oklab, var(--text) 14%, var(--surface)); }
-.iso-tone .iso-top { fill: color-mix(in oklab, var(--hue) 42%, var(--surface)); }
-.iso-tone .iso-side { fill: color-mix(in oklab, var(--hue) 72%, var(--surface)); }
+.iso-shadow { fill: var(--diagram-shadow); filter: blur(3px); translate: 0 4px; }
+.iso-slab .iso-top { fill: url(#pd-top-placa); }
+.iso-slab .iso-side { fill: url(#pd-side-placa); }
+.iso-tone .iso-top { fill: var(--solid-top, color-mix(in oklab, var(--hue) 42%, var(--surface))); }
+.iso-tone .iso-side { fill: var(--solid-side, color-mix(in oklab, var(--hue) 72%, var(--surface))); }
+/* Sólidos no padrão da referência: gradiente por matiz, contorno de 1,9 que escala com a câmera.
+   Estado (sobrecarga, falha) volta à cor chapada do estado. */
+.kind-servico { --solid-top: url(#pd-top-laranja); --solid-side: url(#pd-side-laranja); }
+.kind-banco { --solid-top: url(#pd-top-lilas); --solid-side: url(#pd-side-lilas); }
+.kind-cache { --solid-top: url(#pd-top-verde); --solid-side: url(#pd-side-verde); }
+.kind-fila { --solid-top: url(#pd-top-amarelo); --solid-side: url(#pd-side-amarelo); }
+.kind-balanceador { --solid-top: url(#pd-top-teal); --solid-side: url(#pd-side-teal); }
+.state-sobrecarga,
+.state-falha { --solid-top: initial; --solid-side: initial; }
+
 .iso-device .iso-top { fill: color-mix(in oklab, var(--text) 5%, var(--surface)); }
 .iso-device .iso-side { fill: color-mix(in oklab, var(--text) 22%, var(--surface)); }
 .iso-ink .iso-top,
@@ -528,53 +554,54 @@
 }
 
 .packet {
-  /* Mensagem em trânsito: cartão com seta (o corpo muda com o tipo) e brilho. */
+  /* Mensagem em trânsito: ponto pequeno (como na referência); a forma diz o tipo, não só a cor.
+     Requisição: ponto lilás cheio. Resposta: anel verde. Cache: verde com ✓. Fila: quadrado âmbar. Falha: quadrado vermelho com ×. */
   position: absolute;
-  left: -13px;
-  top: -9px;
-  width: 26px;
-  height: 18px;
+  left: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
   display: grid;
   place-items: center;
   border: 1.5px solid var(--text);
-  border-radius: 4px;
-  background: var(--text);
-  color: var(--surface);
+  border-radius: 50%;
+  background: var(--packet-req);
+  color: var(--text);
   font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 10px;
+  font-weight: 700;
   line-height: 1;
-  box-shadow: 2px 2px 0 var(--action), 0 0 0 5px color-mix(in oklab, var(--action) 22%, transparent);
   z-index: 3;
   pointer-events: none;
 }
 .packet[hidden] { display: none; }
-.packet::after { content: '•••'; letter-spacing: -0.05em; } /* sem seta: o pacote anda em qualquer direção */
 .packet[data-kind='res'] {
-  background: var(--surface);
-  color: var(--text);
+  background: var(--diagram-stage);
+  border: 3px solid var(--packet-res);
+  box-shadow: 0 0 0 1.5px var(--text);
 }
 .packet[data-kind='hit'] {
-  background: var(--step-solucao-subtle);
-  border-color: var(--step-solucao);
-  color: var(--step-solucao);
-  box-shadow: 2px 2px 0 var(--step-solucao), 0 0 0 5px color-mix(in oklab, var(--step-solucao) 22%, transparent);
+  left: -8px;
+  top: -8px;
+  width: 16px;
+  height: 16px;
+  background: var(--packet-res);
 }
 .packet[data-kind='hit']::after { content: '✓'; }
 .packet[data-kind='fila'] {
-  background: var(--step-tradeoff-subtle);
-  border-color: var(--step-tradeoff);
-  color: var(--step-tradeoff);
-  box-shadow: 2px 2px 0 var(--step-tradeoff), 0 0 0 5px color-mix(in oklab, var(--step-tradeoff) 22%, transparent);
+  border-radius: 2px;
+  background: var(--solid-amarelo-side-b);
 }
-.packet[data-kind='fila']::after { content: '≡'; }
 .packet[data-kind='falha'] {
+  left: -8px;
+  top: -8px;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
   background: var(--status-negative);
-  border-color: var(--status-negative);
-  color: var(--surface);
-  box-shadow: 2px 2px 0 var(--text), 0 0 0 5px color-mix(in oklab, var(--status-negative) 25%, transparent);
+  color: #fff;
 }
-.packet[data-kind='falha']::after { content: '×'; font-size: 15px; }
+.packet[data-kind='falha']::after { content: '×'; font-size: 13px; }
 
 .diagram-text {
   position: relative;
@@ -1376,7 +1403,7 @@
 .stage.is-iso .node-pill {
   margin-top: calc(var(--cell) * -0.2);
 }
-/* Nota sem ligação: cartão fixo no canto de baixo à esquerda (o canto que a projeção deixa livre). */
+/* Nota sem ligação: cartão fixo no primeiro canto do palco sem nó (Diagram escolhe: at-bl, tl, tr, br). */
 .stage-notes {
   position: absolute;
   bottom: var(--space-2);
@@ -1385,6 +1412,19 @@
   gap: var(--space-2);
   max-width: 14rem;
   z-index: 2;
+}
+.stage-notes.at-tl,
+.stage-notes.at-tr {
+  top: var(--space-2);
+  bottom: auto;
+}
+.stage-notes.at-tr,
+.stage-notes.at-br {
+  left: auto;
+  right: var(--space-2);
+}
+.stage.is-iso .stage-notes .node-pill {
+  margin-top: 0;
 }
 .stage-notes .node {
   position: static;
@@ -1440,8 +1480,8 @@
 }
 .iso-grid path {
   fill: none;
-  stroke: var(--grid);
-  stroke-width: 1;
+  stroke: var(--diagram-grid);
+  stroke-width: 0.8;
 }
 .stage.is-iso .link-label {
   z-index: 3;
