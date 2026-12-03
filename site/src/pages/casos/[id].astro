@@ -1,42 +1,10 @@
 ---
-import { getCollection } from 'astro:content';
-import Base from '../../layouts/Base.astro';
-import CasePlayer from '../../components/CasePlayer';
+import ItemPage from '../../components/ItemPage.astro';
 import { cases } from '../../cases';
-import '../../styles/case.css';
-import { atlasTitle } from '../../lib/url';
 
 export function getStaticPaths() {
-  return cases.map((c) => ({ params: { id: c.id }, props: { c } }));
+  return cases.filter((c) => c.formato === 'caso').map((c) => ({ params: { id: c.id }, props: { c } }));
 }
-
-const { c } = Astro.props;
-const topics = await getCollection('atlas');
-const atlasTitles = Object.fromEntries(topics.map((t) => [t.id, atlasTitle(t.body, t.data.topico)]));
-const missing = c.steps.flatMap((s) => s.aprofundar ?? []).filter((id) => !atlasTitles[id]);
-if (missing.length) throw new Error(`[caso ${c.id}] tópicos do atlas inexistentes: ${missing.join(', ')}`);
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
-<Base title={c.title} description={c.summary} bare>
-  <CasePlayer client:load c={c} base={base} atlasTitles={atlasTitles} />
-  <h1 class="sr-only">{c.title}</h1>
-  {/* Só para o índice de busca: o Pagefind lê o HTML; leitores de tela não (o texto já está no player). */}
-  <div data-pagefind-body hidden aria-hidden="true">
-    <h1>{c.title}</h1>
-    <p>{c.summary}</p>
-    {
-      c.steps.map((s) => (
-        <section>
-          <h2>{s.title}</h2>
-          {s.body.map((p) => (
-            <p>{p.replaceAll('**', '').replaceAll('`', '')}</p>
-          ))}
-          {(s.conceitos ?? []).map((k) => (
-            <p>{k.termo}: {k.texto.replaceAll('**', '').replaceAll('`', '')}</p>
-          ))}
-        </section>
-      ))
-    }
-  </div>
-</Base>
+<ItemPage c={Astro.props.c} />

@@ -8,3 +8,7 @@ export function url(path: string): string {
 export function atlasTitle(body: string | undefined, fallback: string): string {
   return body?.match(/^# (.+)$/m)?.[1].trim() ?? fallback;
 }
+
+/** Caminho de um item da trilha, sem o base: lição em /licoes/, caso em /casos/. */
+export const itemPath = (i: { id: string; formato: 'licao' | 'caso' }) =>
+  `/${i.formato === 'caso' ? 'casos' : 'licoes'}/${i.id}/`;

@@ -41,9 +41,11 @@ interface Props {
   c: Case;
   base: string;
   atlasTitles: Record<string, string>;
+  /** Próximo item publicado da trilha; ausente = volta para a home. */
+  proximo?: { title: string; href: string };
 }
 
-export default function CasePlayer({ c, base, atlasTitles }: Props) {
+export default function CasePlayer({ c, base, atlasTitles, proximo }: Props) {
   const path = useMemo(() => timeline(c), [c]);
   const n = c.steps.length;
   const [progress, setProgress] = useState<Progress>({ passo: 0, max: 0, escolhas: {} });
@@ -508,8 +510,8 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
                 {t.next}: {c.steps[i + 1].short} →
               </button>
             ) : (
-              <a className="btn btn-primary" href={`${base}/`}>
-                {t.finish}
+              <a className="btn btn-primary" href={proximo?.href ?? `${base}/`}>
+                {proximo ? `${t.next}: ${proximo.title} →` : t.finish}
               </a>
             )}
             {pending && (

@@ -1,0 +1,10 @@
+---
+import ItemPage from '../../components/ItemPage.astro';
+import { cases } from '../../cases';
+
+export function getStaticPaths() {
+  return cases.filter((c) => c.formato === 'licao').map((c) => ({ params: { id: c.id }, props: { c } }));
+}
+---
+
+<ItemPage c={Astro.props.c} />
