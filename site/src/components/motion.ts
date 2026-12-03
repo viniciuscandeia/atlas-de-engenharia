@@ -49,5 +49,5 @@ export function switchTheme(next: 'light' | 'dark', from: Element, after?: () =>
       { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
       { duration: 550, easing: EASE_STANDARD, pseudoElement: '::view-transition-new(root)' },
     ),
-  );
+  ).catch(() => {}); // transição abortada (aba oculta etc.): o tema já foi aplicado, só sem animação
 }

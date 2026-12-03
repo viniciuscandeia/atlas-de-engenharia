@@ -375,7 +375,7 @@
   max-width: min(11rem, 19%);
   text-align: center;
   z-index: 2;
-  animation: node-in var(--dur-reveal) var(--ease-enter);
+  animation: node-in var(--dur-stage) var(--ease-enter);
   --hue: var(--text-muted);
 }
 .block {
@@ -435,6 +435,7 @@
   flex-direction: column;
   align-items: center;
   gap: 2px;
+  position: relative; /* âncora do anel de destaque (::after) */
   margin-top: calc(var(--cell) * -0.14);
   padding: 2px var(--space-2);
   background: var(--surface);
@@ -500,6 +501,7 @@
   padding: 0;
 }
 .kind-nota .node-pill {
+  margin-top: 0; /* sem desenho acima: a pílula é o nó inteiro, centrada no ponto */
   border-style: dashed;
   border-color: var(--border-strong);
 }
@@ -513,6 +515,7 @@
   border-color: var(--diff-added);
 }
 .mark-alterado .node-pill {
+  animation: pop var(--dur-stage) var(--ease-standard) var(--dur-reveal);
   border-width: 2px;
   border-color: var(--diff-changed);
 }
@@ -737,7 +740,8 @@
   outline-offset: -2px;
 }
 .rail-content {
-  animation: fade var(--dur-fade) var(--ease-standard);
+  /* Troca de passo: o texto novo entra subindo, para a mudança ser percebida. */
+  animation: rise var(--dur-reveal) var(--ease-enter);
 }
 .rail-content p {
   margin: 0 0 var(--space-4);
@@ -1194,7 +1198,10 @@
   from { opacity: 0; transform: translateY(8px); }
 }
 @keyframes node-in {
-  from { opacity: 0; transform: translateY(4px); }
+  from { opacity: 0; transform: translateY(6px) scale(0.85); }
+}
+@keyframes pop {
+  40% { transform: scale(1.06); }
 }
 @keyframes slide-in {
   from { transform: translateX(-100%); }

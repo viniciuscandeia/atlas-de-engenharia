@@ -19,11 +19,13 @@ interface Props {
   trace: Hop[];
   /** Muda a cada passo/escolha: dispara o traço. */
   playKey: string;
+  /** Movimento reduzido; vem do CasePlayer (estado lido depois da hidratação). */
+  reduce: boolean;
 }
 
 const circled = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨'];
 
-export default function Diagram({ scene, prev, trace, playKey }: Props) {
+export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
 
@@ -245,7 +247,7 @@ export default function Diagram({ scene, prev, trace, playKey }: Props) {
   return (
     <div className="diagram">
       <div className="diagram-controls" role="group" aria-label="Controles do traço">
-        {trace.length > 0 && !reducedMotion() && (
+        {trace.length > 0 && !reduce && (
           <>
             {playing ? (
               <button type="button" className="btn btn-sm" onClick={togglePause} aria-pressed={paused}>

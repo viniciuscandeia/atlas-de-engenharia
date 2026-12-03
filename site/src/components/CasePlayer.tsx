@@ -379,7 +379,7 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
             })}
           </dl>
 
-          <Diagram scene={scene} prev={pending ? null : before.scene} trace={trace} playKey={playKey} />
+          <Diagram scene={scene} prev={pending ? null : before.scene} trace={trace} playKey={playKey} reduce={reduce} />
 
           <nav className="steps-nav" aria-label="Passos do caso">
             <ol>
