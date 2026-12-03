@@ -1,0 +1,162 @@
+---
+// Home nos dois idiomas. Itens e atlas ainda só em português: no inglês levam lang="pt-BR" e "(PT)".
+import Base from '../layouts/Base.astro';
+import Icon from './Icon';
+import { modulos, trilha } from '../cases';
+import { isDecision, isPlanejado, type Case } from '../cases/types';
+import { itemPath, url } from '../lib/url';
+import { fmt, strings } from '../i18n';
+import { modulosEn } from '../i18n/en';
+import type { Locale } from '../cases/types';
+import '../styles/home.css';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = strings[locale];
+const en = locale === 'en';
+const pt = en ? 'pt-BR' : undefined;
+const mod = (m: (typeof modulos)[number]) => (en ? modulosEn[m.id] : m);
+
+const publicados = trilha.filter((i): i is Case => !isPlanejado(i));
+const primeiro = publicados[0];
+/** data-* que o script de progresso lê (mesmo formato da gaveta). */
+const meta = (c: Case) => ({
+  'data-item': c.id,
+  'data-passos': c.steps.length,
+  'data-decisoes': c.steps.filter(isDecision).map((s) => s.id).join(','),
+  'data-titulo': c.title + t.soPt,
+  'data-href': url(itemPath(c)),
+});
+const contagem = (n: number, [um, varios]: string[]) => `${n} ${n === 1 ? um : varios}`;
+---
+
+<Base title={t.siteName}>
+  <div class="home">
+    <section class="hero">
+      <p class="label">{t.heroLabel}</p>
+      <h1>{t.heroTitle}</h1>
+      <p class="lead">{t.heroLead}</p>
+      <a class="btn btn-primary btn-lg" href={url(itemPath(primeiro))} data-continuar data-rotulo={t.continuar}>
+        <span data-continuar-texto>{t.comecar}: <span lang={pt}>{primeiro.title}{t.soPt}</span></span><span
+          class="nowrap"
+          aria-hidden="true">&nbsp;→</span
+        >
+      </a>
+      <p class="text-small muted">{fmt(t.heroMeta, { m: modulos.length, i: trilha.length })}</p>
+    </section>
+
+    <section class="how" aria-labelledby="como">
+      <h2 id="como">{t.comoFunciona}</h2>
+      <ol>
+        {
+          t.como.map((c, k) => (
+            <li>
+              <span class={`shape-big k-${['decisao', 'problema', 'solucao'][k]}`} aria-hidden="true">
+                {['◆', '▲', '●'][k]}
+              </span>
+              <h3>{c.titulo}</h3>
+              <p>{c.texto}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section class="cases" aria-labelledby="trilha">
+      <h2 id="trilha">{t.trail}</h2>
+      <p class="muted">{t.trilhaIntro}</p>
+      <ol class="modulos">
+        {
+          modulos.map((m) => {
+            const itens = trilha.filter((i) => i.modulo === m.id);
+            const licoes = itens.filter((i) => i.formato === 'licao').length;
+            const casos = itens.length - licoes;
+            const pub = itens.filter((i): i is Case => !isPlanejado(i));
+            return (
+              <li id={`modulo-${m.id}`} class:list={['modulo-card', { 'is-breve': pub.length === 0 }]} data-modulo-card>
+                <p class="modulo-topo">
+                  <span class="modulo-num">{String(m.numero).padStart(2, '0')}</span>
+                  <span class="pill-nivel">
+                    <Icon name="nivel" size={14} /> {t.niveis[m.nivel]}
+                  </span>
+                </p>
+                <h3>{mod(m).titulo}</h3>
+                <p>{mod(m).resumo}</p>
+                <p class="text-small muted">
+                  {contagem(licoes, t.licoesN)} + {contagem(casos, t.casosN)}
+                  <span data-modulo-prog data-total={itens.length} data-tpl={t.concluidosN}>
+                    {' '}
+                    · {fmt(t.concluidosN, { n: 0, total: itens.length })}
+                  </span>
+                </p>
+                {pub.length ? (
+                  <ul class="modulo-itens">
+                    {pub.map((c) => (
+                      <li>
+                        <a href={url(itemPath(c))} {...meta(c)}>
+                          <Icon name={c.formato} size={18} /> <span lang={pt}>{c.title}{t.soPt}</span>
+                          <span class="item-estado" data-estado aria-hidden="true" />
+                          <span class="sr-only" data-estado-sr />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p class="text-small muted">{t.emBreveCard}</p>
+                )}
+              </li>
+            );
+          })
+        }
+      </ol>
+    </section>
+
+    <section class="cases" aria-labelledby="consulta">
+      <h2 id="consulta">{t.paraConsultar}</h2>
+      <a class="case-card" href={url('/atlas/')}>
+        <h3><Icon name="atlas" /> {t.atlas}{t.soPt}</h3>
+        <p>{t.atlasCard}</p>
+      </a>
+      <a class="case-card" href={url('/conceitos/')}>
+        <h3><Icon name="conceitos" /> {t.conceitosPagina}{t.soPt}</h3>
+        <p>{t.conceitosCard}</p>
+      </a>
+    </section>
+
+    <footer class="home-footer text-small muted">
+      <p>
+        {t.rodapeRepo}{' '}
+        <a href="https://github.com/viniciuscandeia/atlas-de-engenharia">atlas-de-engenharia</a>. {t.rodapeLicenca}
+      </p>
+    </footer>
+  </div>
+</Base>
+
+<script>
+  import { estado, metaDe } from '../lib/progresso';
+
+  const nomes = JSON.parse(document.getElementById('gaveta')!.dataset.estados!) as Record<string, string>;
+  const marcas = { concluido: ['✓', nomes.concluido], andamento: ['◐', nomes.andamento], novo: ['', ''] };
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.modulos a[data-item]')];
+  const estados = new Map(links.map((a) => [a, estado(metaDe(a))]));
+  for (const [a, e] of estados) {
+    a.dataset.status = e;
+    a.querySelector('[data-estado]')!.textContent = marcas[e][0];
+    a.querySelector('[data-estado-sr]')!.textContent = marcas[e][1] && ` (${marcas[e][1]})`;
+  }
+  document.querySelectorAll<HTMLElement>('[data-modulo-card]').forEach((card) => {
+    const feitos = [...card.querySelectorAll<HTMLAnchorElement>('a[data-item]')].filter((a) => estados.get(a) === 'concluido');
+    const prog = card.querySelector<HTMLElement>('[data-modulo-prog]')!;
+    prog.textContent = ` · ${prog.dataset.tpl!.replace('{n}', String(feitos.length)).replace('{total}', prog.dataset.total!)}`;
+  });
+  // Botão principal: o primeiro item não concluído; "Continuar" se já houver progresso.
+  const proximo = links.find((a) => estados.get(a) !== 'concluido');
+  const algum = [...estados.values()].some((e) => e !== 'novo');
+  if (proximo && algum) {
+    const cta = document.querySelector<HTMLAnchorElement>('[data-continuar]')!;
+    cta.href = proximo.dataset.href!;
+    cta.querySelector('[data-continuar-texto]')!.textContent = `${cta.dataset.rotulo}: ${proximo.dataset.titulo}`;
+  }
+</script>

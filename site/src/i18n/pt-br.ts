@@ -1,4 +1,4 @@
-// Strings da interface. Um arquivo por idioma quando houver outros.
+// Strings da interface em português. en.ts segue o mesmo tipo (Strings).
 export const t = {
   siteName: 'Atlas de Engenharia',
   tagline: 'Aprenda a planejar a arquitetura de sistemas tomando as decisões você mesmo.',
@@ -56,4 +56,44 @@ export const t = {
   slow: '0,5×',
   components: 'Componentes e ligações',
   route: 'Caminho da requisição',
-} as const;
+  // Cabeçalho, gaveta e rodapé
+  fechar: 'Fechar',
+  emBreve: 'em breve',
+  estados: { concluido: 'concluído', andamento: 'em andamento', novo: 'não iniciado' },
+  /** {n} e {total} trocados no navegador. */
+  totalConcluidos: '{n} de {total} itens concluídos',
+  atlas: 'Atlas',
+  conceitosPagina: 'Conceitos',
+  outroIdioma: { rotulo: 'English', href: '/en/', lang: 'en' },
+  /** Marca de conteúdo ainda só em português (vazia no próprio português). */
+  soPt: '',
+  // Home
+  heroLabel: 'Planejamento de arquitetura, na prática',
+  heroTitle: 'Escrever código ficou fácil. Decidir a arquitetura, não.',
+  heroLead:
+    'Em cada estudo de caso você recebe um sistema real, toma as decisões de arquitetura e vê a consequência de cada escolha antes da explicação — do primeiro rascunho ao sistema que aguenta crescer.',
+  comecar: 'Começar',
+  continuar: 'Continuar',
+  heroMeta: '{m} módulos · {i} itens planejados · sem cadastro',
+  comoFunciona: 'Como funciona',
+  como: [
+    { titulo: 'Você escolhe', texto: 'Em cada ponto de decisão, escolha uma opção antes de ler a resposta.' },
+    {
+      titulo: 'Vê a consequência',
+      texto: 'O diagrama e o painel de métricas mostram o que sua escolha custa: latência, disponibilidade, dinheiro.',
+    },
+    { titulo: 'Entende o porquê', texto: 'A explicação compara as opções e mostra quando a resposta mudaria.' },
+  ],
+  trilhaIntro: 'Cada módulo tem lições curtas, um conceito por vez, e termina com um caso que junta tudo.',
+  licoesN: ['lição', 'lições'],
+  casosN: ['caso', 'casos'],
+  concluidosN: '{n}/{total} concluídos',
+  emBreveCard: 'Em breve.',
+  paraConsultar: 'Para consultar',
+  atlasCard: '30 assuntos de engenharia de sistemas, com regras, decisões e checklist. É a base de onde as lições tiram o conteúdo.',
+  conceitosCard: 'Todos os termos ensinados na trilha, em ordem alfabética, com o passo onde cada um aparece.',
+  rodapeRepo: 'Código e textos no repositório',
+  rodapeLicenca: 'Código MIT, conteúdo CC BY-SA 4.0. Sem rastreamento.',
+};
+
+export type Strings = typeof t;

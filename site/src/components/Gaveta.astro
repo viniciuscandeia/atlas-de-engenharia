@@ -4,20 +4,34 @@ import Icon from './Icon';
 import { modulos, trilha } from '../cases';
 import { isDecision, isPlanejado } from '../cases/types';
 import { itemPath, url } from '../lib/url';
+import { fmt, strings } from '../i18n';
+import { modulosEn } from '../i18n/en';
+import type { Locale } from '../cases/types';
 
 interface Props {
   /** Id do item aberto: marcado e com o módulo aberto. */
   atual?: string;
+  locale: Locale;
 }
-const { atual } = Astro.props;
+const { atual, locale } = Astro.props;
+const t = strings[locale];
+const tituloModulo = (id: string, pt: string) => (locale === 'en' ? modulosEn[id].titulo : pt);
+const pt = locale === 'en' ? 'pt-BR' : undefined;
 const moduloAtual = trilha.find((i) => i.id === atual)?.modulo ?? modulos[0].id;
 ---
 
-<dialog class="trail gaveta" id="gaveta" aria-labelledby="gaveta-title" data-pagefind-ignore>
+<dialog
+  class="trail gaveta"
+  id="gaveta"
+  aria-labelledby="gaveta-title"
+  data-pagefind-ignore
+  data-estados={JSON.stringify(t.estados)}
+  data-total-tpl={t.totalConcluidos}
+>
   <div class="trail-inner">
     <div class="trail-head">
-      <h2 id="gaveta-title">Trilha</h2>
-      <button type="button" class="btn btn-icon" data-gaveta-fechar aria-label="Fechar">
+      <h2 id="gaveta-title">{t.trail}</h2>
+      <button type="button" class="btn btn-icon" data-gaveta-fechar aria-label={t.fechar}>
         <Icon name="fechar" />
       </button>
     </div>
@@ -28,7 +42,7 @@ const moduloAtual = trilha.find((i) => i.id === atual)?.modulo ?? modulos[0].id;
           <details class="modulo" open={m.id === moduloAtual}>
             <summary>
               <span class="modulo-num">{String(m.numero).padStart(2, '0')}</span>
-              <span class="modulo-titulo">{m.titulo}</span>
+              <span class="modulo-titulo">{tituloModulo(m.id, m.titulo)}</span>
               <span class="text-small muted" data-modulo-prog={m.id} data-total={itens.length}>
                 0/{itens.length}
               </span>
@@ -39,8 +53,8 @@ const moduloAtual = trilha.find((i) => i.id === atual)?.modulo ?? modulos[0].id;
                   <li>
                     <span class="item is-planejado">
                       <Icon name={i.formato} size={18} />
-                      <span class="item-titulo">{i.title}</span>
-                      <span class="text-small muted">em breve</span>
+                      <span class="item-titulo" lang={pt}>{i.title}</span>
+                      <span class="text-small muted">{t.emBreve}</span>
                     </span>
                   </li>
                 ) : (
@@ -55,9 +69,9 @@ const moduloAtual = trilha.find((i) => i.id === atual)?.modulo ?? modulos[0].id;
                       data-decisoes={i.steps.filter(isDecision).map((s) => s.id).join(',')}
                     >
                       <Icon name={i.formato} size={18} />
-                      <span class="item-titulo">{i.title}</span>
+                      <span class="item-titulo" lang={pt}>{i.title}{t.soPt}</span>
                       <span class="item-estado" data-estado aria-hidden="true">○</span>
-                      <span class="sr-only" data-estado-sr>não iniciado</span>
+                      <span class="sr-only" data-estado-sr>{t.estados.novo}</span>
                     </a>
                   </li>
                 ),
@@ -68,10 +82,15 @@ const moduloAtual = trilha.find((i) => i.id === atual)?.modulo ?? modulos[0].id;
       })
     }
     <div class="gaveta-rodape">
-      <p class="text-small muted gaveta-total" data-prog-total data-total={trilha.length}>0 de {trilha.length} itens concluídos</p>
+      <p class="text-small muted gaveta-total" data-prog-total data-total={trilha.length}>
+        {fmt(t.totalConcluidos, { n: 0, total: trilha.length })}
+      </p>
       <span class="gaveta-links">
-        <a class="btn btn-sm" href={url('/atlas/')}><Icon name="atlas" size={18} /> Atlas</a>
-        <a class="btn btn-sm" href={url('/conceitos/')}><Icon name="conceitos" size={18} /> Conceitos</a>
+        <a class="btn btn-sm" href={url('/atlas/')}><Icon name="atlas" size={18} /> {t.atlas}{t.soPt}</a>
+        <a class="btn btn-sm" href={url('/conceitos/')}><Icon name="conceitos" size={18} /> {t.conceitosPagina}{t.soPt}</a>
+        <a class="btn btn-sm" href={url(t.outroIdioma.href)} hreflang={t.outroIdioma.lang} lang={t.outroIdioma.lang}>
+          <Icon name="globo" size={18} /> {t.outroIdioma.rotulo}
+        </a>
       </span>
     </div>
   </div>
@@ -81,7 +100,8 @@ const moduloAtual = trilha.find((i) => i.id === atual)?.modulo ?? modulos[0].id;
   import { estado, metaDe } from '../lib/progresso';
 
   const g = document.getElementById('gaveta') as HTMLDialogElement;
-  const marcas = { concluido: ['✓', 'concluído'], andamento: ['◐', 'em andamento'], novo: ['○', 'não iniciado'] };
+  const nomes = JSON.parse(g.dataset.estados!) as Record<'concluido' | 'andamento' | 'novo', string>;
+  const marcas = { concluido: ['✓', nomes.concluido], andamento: ['◐', nomes.andamento], novo: ['○', nomes.novo] };
 
   function atualizar() {
     const feitos = new Map<string, number>();
@@ -100,7 +120,7 @@ const moduloAtual = trilha.find((i) => i.id === atual)?.modulo ?? modulos[0].id;
       s.textContent = `${feitos.get(s.dataset.moduloProg!) ?? 0}/${s.dataset.total}`;
     });
     const t = g.querySelector<HTMLElement>('[data-prog-total]')!;
-    t.textContent = `${total} de ${t.dataset.total} itens concluídos`;
+    t.textContent = g.dataset.totalTpl!.replace('{n}', String(total)).replace('{total}', t.dataset.total!);
   }
 
   document.querySelectorAll('[data-gaveta-abrir]').forEach((b) =>
