@@ -40,7 +40,7 @@ const fullTitle = title === t.siteName ? title : `${title} · ${t.siteName}`;
       !bare && (
         <header class="site-header">
           <a class="brand" href={url('/')}>
-            <span class="brand-mark" aria-hidden="true">◆</span> {t.siteName}
+            <img class="brand-mark" src={url('/icone.svg')} alt="" width="22" height="22" /> {t.siteName}
           </a>
           <span class="spacer" />
           <a class="btn btn-ghost" href={url('/busca/')}>{t.search}</a>

@@ -211,7 +211,12 @@ kbd {
   white-space: nowrap;
 }
 .brand-mark {
-  color: var(--step-decisao);
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  /* No escuro o quadrado creme pede um contorno para não parecer recortado. */
+  box-shadow: 0 0 0 1px var(--border);
 }
 .site-header .spacer {
   flex: 1;

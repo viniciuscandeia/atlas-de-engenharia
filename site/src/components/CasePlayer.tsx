@@ -235,7 +235,7 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
     <div className="case" ref={rootRef} data-kind={kind}>
       <header className="case-header">
         <a className="brand" href={`${base}/`}>
-          <span className="brand-mark" aria-hidden="true">◆</span>
+          <img className="brand-mark" src={`${base}/icone.svg`} alt="" width={22} height={22} />
           <span className="brand-name">{t.siteName}</span>
         </a>
         <button type="button" className="btn btn-ghost" aria-haspopup="dialog" onClick={() => trailRef.current?.showModal()}>
