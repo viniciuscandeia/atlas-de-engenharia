@@ -10,6 +10,8 @@ export const encurtador = {
   summary:
     'Do pedido vago ao sistema que aguenta um link viral — e por que quase nada do que "as big techs fazem" entra.',
   minutes: 25,
+  formato: 'caso',
+  modulo: '01-fundamentos',
   objetivos: [
     'Transformar um pedido vago em requisitos medidos',
     'Estimar a carga antes de desenhar',
@@ -27,12 +29,12 @@ export const encurtador = {
     { id: 'P7', text: 'Um link viral recebe 40% do pico.' },
   ],
   metrics: [
-    { id: 'pico', label: 'Pico de acessos', unit: 'rps', better: 'neutral', format: 'dec1' },
-    { id: 'p99', label: 'Latência p99', unit: 'ms', better: 'down', format: 'int' },
-    { id: 'disp', label: 'Disponibilidade', unit: '%', better: 'up', format: 'dec2' },
-    { id: 'custo', label: 'Custo', unit: 'R$/mês', better: 'down', format: 'brl' },
-    { id: 'comp', label: 'Tipos de peça', unit: '', better: 'down', format: 'int' },
-    { id: 'abuso', label: 'Remover abuso', unit: 'h', better: 'down', format: 'dec1' },
+    { id: 'pico', label: 'Pico de acessos', unit: 'rps', better: 'neutral', format: 'dec1', icon: 'atividade' },
+    { id: 'p99', label: 'Latência p99', unit: 'ms', better: 'down', format: 'int', icon: 'cronometro' },
+    { id: 'disp', label: 'Disponibilidade', unit: '%', better: 'up', format: 'dec2', icon: 'escudo' },
+    { id: 'custo', label: 'Custo', unit: 'R$/mês', better: 'down', format: 'brl', icon: 'moedas' },
+    { id: 'comp', label: 'Tipos de peça', unit: '', better: 'down', format: 'int', icon: 'pecas' },
+    { id: 'abuso', label: 'Remover abuso', unit: 'h', better: 'down', format: 'dec1', icon: 'bandeira' },
   ],
   steps: [
     {
@@ -48,10 +50,12 @@ export const encurtador = {
       ],
       conceitos: [
         {
+          id: 'requisicao-e-resposta',
           termo: 'Requisição e resposta',
           texto: 'Quem usa o sistema manda uma **requisição** (um pedido) pela internet e recebe uma **resposta**. No diagrama, o cartão escuro que anda pelas ligações é uma requisição; o cartão claro, uma resposta.',
         },
         {
+          id: 'http',
           termo: 'HTTP',
           texto: 'O conjunto de regras (**protocolo**) que navegador e servidor seguem para trocar requisições na web. `GET` pede algo, `POST` cria algo. A resposta traz um **código de status**: 2xx deu certo (201 = criado), 3xx manda ir a outro endereço, 4xx o pedido foi recusado.',
         },
@@ -91,10 +95,12 @@ export const encurtador = {
       ],
       conceitos: [
         {
+          id: 'disponibilidade',
           termo: 'Disponibilidade',
           texto: 'Fração do tempo em que o sistema responde. 99,9% em 28 dias permite cerca de 40 minutos fora do ar; 99,999%, menos de 30 segundos — e cada 9 a mais custa caro.',
         },
         {
+          id: 'latencia-p99',
           termo: 'Latência p99',
           texto: 'Latência é o tempo entre o pedido e a resposta. **p99** é o tempo que 99 de cada 100 respostas não ultrapassam: mede os piores casos, que a média esconde.',
         },
@@ -152,6 +158,7 @@ export const encurtador = {
       ],
       conceitos: [
         {
+          id: 'pico',
           termo: 'Pico',
           texto: 'O momento mais movimentado do dia. É para ele que se dimensiona o sistema, não para a média: quem chega no pico também precisa ser atendido.',
         },
@@ -178,10 +185,12 @@ export const encurtador = {
       ],
       conceitos: [
         {
+          id: 'cache',
           termo: 'Cache',
           texto: 'Cópia de respostas prontas, guardada em memória para não repetir a consulta ao banco. É rápido, mas pode servir um dado desatualizado.',
         },
         {
+          id: 'shard',
           termo: 'Shard',
           texto: 'Cada pedaço de um banco dividido em vários, quando os dados não cabem mais num só. Dividir é fácil de desenhar e difícil de operar.',
         },
@@ -218,18 +227,22 @@ export const encurtador = {
       ],
       conceitos: [
         {
+          id: 'deploy',
           termo: 'Deploy',
           texto: 'Publicar uma nova versão do sistema em **produção** — o ambiente que os usuários reais usam. "Um deploy" = tudo sobe junto, numa peça só.',
         },
         {
+          id: 'monolito-modular',
           termo: 'Monolito modular',
           texto: 'Um programa só (**monolito**), dividido por dentro em **módulos**: partes que só se chamam por funções combinadas e não mexem nos dados umas das outras — essas são as **fronteiras**.',
         },
         {
+          id: 'microsservicos',
           termo: 'Microsserviços',
           texto: 'Cada responsabilidade vira um programa separado (um **serviço**), com deploy próprio; eles conversam pela rede.',
         },
         {
+          id: 'serverless',
           termo: 'Serverless',
           texto: 'Você entrega só funções; uma empresa que aluga computadores pela internet (um **provedor de nuvem**) as executa quando chega um pedido e cobra por chamada. Sem uso, a função é desligada, e a chamada seguinte espera ela religar.',
         },
@@ -312,14 +325,17 @@ export const encurtador = {
       ],
       conceitos: [
         {
+          id: 'banco-relacional',
           termo: 'Banco relacional',
           texto: 'Guarda dados em **tabelas** de linhas e colunas e responde a consultas variadas: por código, por dono, por status.',
         },
         {
+          id: 'indice-unico',
           termo: 'Índice único',
           texto: '**Índice** é a estrutura que deixa o banco achar uma linha sem varrer a tabela inteira. **Único** = o banco recusa dois links com o mesmo código.',
         },
         {
+          id: 'banco-chave-valor-distribuido',
           termo: 'Banco chave-valor distribuído',
           texto: 'Guarda pares chave → valor espalhados por várias máquinas. Buscar pela chave é muito rápido; qualquer outra consulta você constrói por conta própria.',
         },
@@ -377,14 +393,17 @@ export const encurtador = {
       ],
       conceitos: [
         {
+          id: 'base62',
           termo: 'base62',
           texto: 'Escrever um número com 62 símbolos: 0–9, a–z e A–Z. Com 7 posições, são 62⁷ ≈ 3,5 trilhões de códigos possíveis.',
         },
         {
+          id: 'hash',
           termo: 'Hash',
           texto: 'Função que transforma um texto num código de tamanho fixo; o mesmo texto gera sempre o mesmo código.',
         },
         {
+          id: 'colisao',
           termo: 'Colisão',
           texto: 'Dois links recebendo o mesmo código. O índice único do passo 6 faz o banco recusar o segundo, e o App sorteia outro.',
         },
@@ -488,10 +507,12 @@ export const encurtador = {
       ],
       conceitos: [
         {
+          id: 'esqueleto-ambulante',
           termo: 'Esqueleto ambulante',
           texto: 'A versão mais fina do sistema que já funciona de ponta a ponta em produção. Depois, cada parte engorda sem que o todo pare.',
         },
         {
+          id: 'pipeline-de-entrega',
           termo: 'Pipeline',
           texto: 'Sequência automática que, a cada mudança no código, compila, testa e publica.',
         },
@@ -535,18 +556,22 @@ export const encurtador = {
       body: ['Qualquer defesa tem custo para quem é legítimo. A pergunta é onde pôr a **fricção** (o esforço extra exigido de quem cria um link).'],
       conceitos: [
         {
+          id: 'limite-por-origem',
           termo: 'Limite por origem',
           texto: 'Teto de pedidos por endereço IP ou por conta num período. Passou do teto, o App recusa com o código HTTP **429** ("pedidos demais").',
         },
         {
+          id: 'reputacao-de-url',
           termo: 'Reputação de URL',
           texto: 'Serviço externo que diz se um endereço está em listas de golpe ou vírus. Consultado **em segundo plano**: o link é criado na hora e verificado logo depois.',
         },
         {
+          id: 'captcha',
           termo: 'CAPTCHA',
           texto: 'Desafio ("marque os semáforos") para separar pessoas de robôs.',
         },
         {
+          id: 'esquema-do-endereco',
           termo: 'Esquema do endereço',
           texto: 'O começo da URL antes dos dois-pontos: `https:`, `javascript:`, `data:`. Aceitar só http e https impede links que rodam código no navegador de quem clica.',
         },
@@ -608,14 +633,17 @@ export const encurtador = {
       ],
       conceitos: [
         {
+          id: 'instancia',
           termo: 'Instância',
           texto: 'Uma cópia do App em execução. Hoje há uma; se ela cair, o que estava só na memória dela se perde.',
         },
         {
+          id: 'bloqueio-de-linha',
           termo: 'Bloqueio de linha',
           texto: 'Enquanto uma escrita altera uma linha do banco, as outras escritas na mesma linha esperam a vez.',
         },
         {
+          id: 'fila',
           termo: 'Fila',
           texto: 'Lista de tarefas pendentes: um lado **publica** o trabalho, outro **consome** depois, no seu ritmo. Nada se perde se o consumidor atrasar.',
         },
@@ -692,10 +720,12 @@ export const encurtador = {
       ],
       conceitos: [
         {
+          id: 'saturacao',
           termo: 'Saturação',
           texto: 'Ponto em que um recurso não dá conta de mais pedidos e as respostas passam a esperar a vez. Por isso se planeja usar só uma parte da capacidade.',
         },
         {
+          id: 'gargalo',
           termo: 'Gargalo',
           texto: 'O recurso que esgota primeiro e limita o sistema inteiro. Reforçar qualquer outro não muda nada.',
         },
@@ -734,14 +764,17 @@ export const encurtador = {
       ],
       conceitos: [
         {
+          id: 'balanceador',
           termo: 'Balanceador',
           texto: 'Peça que recebe todas as requisições e as distribui entre as instâncias; se uma cai, para de mandar para ela.',
         },
         {
+          id: 'sem-estado',
           termo: 'Sem estado',
           texto: 'Uma instância não guarda nada de que as outras precisem: qualquer uma atende qualquer pedido. O que precisa durar fica no banco.',
         },
         {
+          id: 'n-mais-1',
           termo: 'N+1',
           texto: 'Ter uma instância além das N necessárias, para perder uma sem cair.',
         },

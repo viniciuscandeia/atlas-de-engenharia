@@ -1,7 +1,22 @@
 // Modelo de dados de um estudo de caso. Um caso é uma sequência de passos;
 // cada passo descreve o texto do trilho e um delta sobre a cena e o HUD.
 
+import type { IconName } from '../components/Icon';
+
 export type MetricId = string;
+export type Locale = 'pt-br' | 'en';
+export type Nivel = 'iniciante' | 'intermediario' | 'avancado';
+/** Lição: um conceito, 5–8 passos. Caso: sistema completo que fecha o módulo, 12–16 passos. */
+export type Formato = 'licao' | 'caso';
+
+export interface Modulo {
+  /** 'NN-slug', ex.: '01-fundamentos'. */
+  id: string;
+  numero: number;
+  titulo: string;
+  resumo: string;
+  nivel: Nivel;
+}
 
 export interface MetricDef {
   id: MetricId;
@@ -10,6 +25,7 @@ export interface MetricDef {
   /** Direção boa: 'down' = menor é melhor (latência, custo). */
   better: 'up' | 'down' | 'neutral';
   format?: 'int' | 'dec1' | 'dec2' | 'pct' | 'brl';
+  icon?: IconName;
 }
 
 export interface Premise {
@@ -99,6 +115,8 @@ export interface Pratica {
 
 /** Termo novo, ensinado no passo em que aparece pela primeira vez. */
 export interface Conceito {
+  /** kebab-case, único em toda a trilha; âncora em /conceitos/#id. */
+  id: string;
   termo: string;
   /** Uma ou duas frases. Aceita **negrito** e `código`. */
   texto: string;
@@ -150,14 +168,26 @@ export type Step = StepBase | DecisionStep;
 
 export interface Case {
   id: string;
-  locale: 'pt-br';
+  locale: Locale;
   title: string;
   summary: string;
   minutes: number;
+  formato: Formato;
+  /** Id do Modulo. */
+  modulo: string;
+  /** Itens que precisam vir antes, além da ordem da trilha. */
+  prerequisitos?: string[];
+  /** Ids de conceitos ensinados em itens anteriores e usados aqui (Glossário). */
+  conceitosPrevios?: string[];
   objetivos: string[];
   premises: Premise[];
   metrics: MetricDef[];
   steps: Step[];
 }
+
+/** Item ainda não escrito: aparece na trilha como "em breve". */
+export type Planejado = Pick<Case, 'id' | 'title' | 'summary' | 'minutes' | 'formato' | 'modulo'> & { planejado: true };
+export type ItemTrilha = Case | Planejado;
+export const isPlanejado = (i: ItemTrilha): i is Planejado => 'planejado' in i;
 
 export const isDecision = (s: Step): s is DecisionStep => s.kind === 'decisao';

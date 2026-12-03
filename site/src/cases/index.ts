@@ -1,8 +1,27 @@
 import { encurtador } from './encurtador-de-url';
-import type { Case, Entity, Hud, Link, SceneDelta, Step } from './types';
-import { isDecision } from './types';
+import { modulos, planejados } from './modulos';
+import type { Case, Conceito, Entity, Hud, ItemTrilha, Link, SceneDelta, Step } from './types';
+import { isDecision, isPlanejado } from './types';
 
+export { modulos };
 export const cases: Case[] = [encurtador];
+
+const ordemModulo = new Map(modulos.map((m, i) => [m.id, i]));
+
+/** Trilha inteira: por módulo, lições e depois o caso. Escrito substitui o planejado de mesmo id. */
+export const trilha: ItemTrilha[] = [
+  ...planejados.map((p) => cases.find((c) => c.id === p.id) ?? p),
+  ...cases.filter((c) => !planejados.some((p) => p.id === c.id)),
+].sort(
+  (a, b) =>
+    (ordemModulo.get(a.modulo) ?? 99) - (ordemModulo.get(b.modulo) ?? 99) ||
+    Number(a.formato === 'caso') - Number(b.formato === 'caso'),
+);
+
+/** Todos os conceitos ensinados, por id, com o item e o passo que ensinam. */
+export const conceitos = new Map<string, Conceito & { item: string; passo: string }>(
+  cases.flatMap((c) => c.steps.flatMap((s) => (s.conceitos ?? []).map((k) => [k.id, { ...k, item: c.id, passo: s.id }] as const))),
+);
 
 export interface SceneState {
   entities: Entity[];
@@ -79,4 +98,28 @@ export function validateCase(c: Case): void {
   }
 }
 
+/** Lança erro se a trilha for inconsistente: ids, módulos, pré-requisitos e conceitos vindos de antes. */
+export function validateTrilha(items: ItemTrilha[]): void {
+  const vistos = new Set<string>();
+  const ensinados = new Set<string>();
+  for (const i of items) {
+    const fail = (msg: string) => {
+      throw new Error(`[trilha ${i.id}] ${msg}`);
+    };
+    if (vistos.has(i.id)) fail('id repetido');
+    if (!ordemModulo.has(i.modulo)) fail(`módulo "${i.modulo}" não existe`);
+    if (!isPlanejado(i)) {
+      for (const p of i.prerequisitos ?? []) if (!vistos.has(p)) fail(`pré-requisito "${p}" não vem antes`);
+      for (const k of i.conceitosPrevios ?? []) if (!ensinados.has(k)) fail(`conceito prévio "${k}" não foi ensinado antes`);
+      for (const s of i.steps)
+        for (const k of s.conceitos ?? []) {
+          if (ensinados.has(k.id)) fail(`conceito "${k.id}" já foi ensinado`);
+          ensinados.add(k.id);
+        }
+    }
+    vistos.add(i.id);
+  }
+}
+
 for (const c of cases) validateCase(c);
+validateTrilha(trilha);
