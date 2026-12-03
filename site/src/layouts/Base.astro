@@ -49,35 +49,13 @@ const fullTitle = title === t.siteName ? title : `${title} · ${t.siteName}`;
       <slot />
     </main>
     <script>
+      import { switchTheme } from '../components/motion';
       const isDark = () => document.documentElement.dataset.theme === 'dark';
       document.querySelectorAll('[data-theme-toggle]').forEach((b) => {
         b.setAttribute('aria-pressed', String(isDark()));
-        b.addEventListener('click', () => {
-          const next = isDark() ? 'light' : 'dark';
-          const apply = () => {
-            document.documentElement.dataset.theme = next;
-            b.setAttribute('aria-pressed', String(next === 'dark'));
-            try {
-              localStorage.setItem('pd:v1:tema', next);
-            } catch {}
-          };
-          const reduce =
-            document.documentElement.dataset.motion === 'reduce' ||
-            (document.documentElement.dataset.motion !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches);
-          if (reduce || !document.startViewTransition) return apply();
-          // Revelação circular a partir do botão (View Transitions); sem suporte, troca direta.
-          const r = b.getBoundingClientRect();
-          const x = r.left + r.width / 2;
-          const y = r.top + r.height / 2;
-          const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-          const vt = document.startViewTransition(apply);
-          vt.ready.then(() =>
-            document.documentElement.animate(
-              { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
-              { duration: 550, easing: 'cubic-bezier(0.2, 0, 0.38, 0.9)', pseudoElement: '::view-transition-new(root)' },
-            ),
-          );
-        });
+        b.addEventListener('click', () =>
+          switchTheme(isDark() ? 'light' : 'dark', b, () => b.setAttribute('aria-pressed', String(isDark()))),
+        );
       });
     </script>
   </body>

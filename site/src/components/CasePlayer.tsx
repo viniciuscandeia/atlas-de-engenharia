@@ -3,7 +3,7 @@ import type { Case, DecisionStep, Hud, MetricDef, SceneDelta, Step } from '../ca
 import { isDecision } from '../cases/types';
 import { applyScene, emptyScene, timeline, type SceneState } from '../cases';
 import Diagram from './Diagram';
-import { finishAll, reducedMotion, setMotionPref } from './motion';
+import { finishAll, reducedMotion, setMotionPref, switchTheme } from './motion';
 import { t } from '../i18n/pt-br';
 
 interface Progress {
@@ -273,14 +273,7 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
               type="button"
               className="btn btn-ghost"
               aria-pressed={dark}
-              onClick={() => {
-                const next = dark ? 'light' : 'dark';
-                document.documentElement.dataset.theme = next;
-                setDark(!dark);
-                try {
-                  localStorage.setItem('pd:v1:tema', next);
-                } catch {}
-              }}
+              onClick={(ev) => switchTheme(dark ? 'light' : 'dark', ev.currentTarget, () => setDark(!dark))}
             >
               {t.theme}
             </button>
