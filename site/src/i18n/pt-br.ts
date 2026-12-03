@@ -1,6 +1,6 @@
 // Strings da interface. Um arquivo por idioma quando houver outros.
 export const t = {
-  siteName: 'Ponto de Decisão',
+  siteName: 'Atlas de Engenharia',
   tagline: 'Aprenda a planejar a arquitetura de sistemas tomando as decisões você mesmo.',
   skip: 'Pular para o conteúdo',
   search: 'Buscar',

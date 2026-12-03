@@ -4,7 +4,7 @@ Data: 2026-12-03
 
 ## Decidido
 - **Público**: produto público desde o início. Por quê: o site é para outras pessoas aprenderem, não só para estudo pessoal.
-- **Nome**: Ponto de Decisão. Por quê: nomeia o formato (sequência de decisões).
+- **Nome**: ~~Ponto de Decisão~~ → **Atlas de Engenharia** (revisto em 2026-12-03). Por quê: o site cresceu além do formato de decisões; o nome do atlas cobre casos e textos de referência.
 - **Formato**: estudos de caso guiados com simulador embutido em cada ponto de decisão. Por quê: ensinar a planejar exige decidir, não só ler.
 - **Decisão interativa**: o aluno escolhe antes da explicação; HUD e diagrama mostram o efeito; depois a explicação; o caso segue pelo caminho recomendado. Por quê: ativo para o aluno, linear de escrever.
 - **Consequências**: qualitativas + números ilustrativos roteirizados. Por quê: modelo numérico real é caro e difícil de validar.

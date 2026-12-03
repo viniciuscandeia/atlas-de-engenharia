@@ -1,4 +1,4 @@
-# Plano do sistema visual — Ponto de Decisão
+# Plano do sistema visual — Atlas de Engenharia
 
 Fonte: plano feito a partir do repositório de design do autor (`~/development/design`), 2026-12-03. Caminhos citados são relativos a esse repositório.
 

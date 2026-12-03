@@ -1,4 +1,4 @@
-# DESIGN — Ponto de Decisão
+# DESIGN — Atlas de Engenharia
 
 Especificação completa, com a justificativa de cada regra: [`docs/planejamento/visual.md`](../docs/planejamento/visual.md). Este arquivo resume o que o código segue.
 

@@ -1,6 +1,6 @@
-# Ponto de Decisão — site
+# Atlas de Engenharia — site
 
-Casos interativos de planejamento de arquitetura, com o Atlas de Engenharia como referência.
+Casos interativos de planejamento de arquitetura, com os textos de referência do atlas (pasta `../assuntos`).
 No ar em **https://viniciuscandeia.com.br/atlas-de-engenharia/**.
 
 Stack: Astro 7 (páginas estáticas) + ilhas React (`CasePlayer`, `Diagram`) + Pagefind (busca).
