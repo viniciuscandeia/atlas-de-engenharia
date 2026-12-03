@@ -54,7 +54,7 @@ export default function Diagram({ scene, prev, trace, playKey }: Props) {
     for (const e of scene.entities) {
       const b = before.get(e.id);
       if (!b) marks.set(e.id, 'novo');
-      else if (b.state !== e.state || b.meta !== e.meta || b.label !== e.label) marks.set(e.id, 'alterado');
+      else if (b.state !== e.state || b.meta !== e.meta || b.label !== e.label || String(b.parts) !== String(e.parts)) marks.set(e.id, 'alterado');
     }
     // Fantasma só em célula livre (senão fica por cima do nó que tomou o lugar).
     for (const b of prev.entities)
@@ -377,7 +377,7 @@ export default function Diagram({ scene, prev, trace, playKey }: Props) {
               <span className="node-label">{e.label}</span>
               {e.state === 'sobrecarga' && <span className="node-state">sobrecarga</span>}
               {e.state === 'falha' && <span className="node-state">× ameaça</span>}
-              {e.state === 'adiado' && <span className="node-state">adiado</span>}
+              {e.state === 'adiado' && <span className="node-state">decisões adiadas</span>}
               {e.meta && <span className="node-meta">{e.meta}</span>}
               {e.parts && e.parts.length > 0 && (
                 <ul className="node-parts">
@@ -397,6 +397,9 @@ export default function Diagram({ scene, prev, trace, playKey }: Props) {
         })}
         <span className="packet" ref={packetRef} hidden aria-hidden="true" />
       </div>
+      <p className="diagram-legend text-small muted" aria-hidden="true">
+        + novo · ~ mudou · − saiu · ①② ordem do caminho · cartão escuro = requisição, claro = resposta
+      </p>
       <details className="diagram-text">
         <summary>{t.components}</summary>
         <ul>
@@ -404,6 +407,7 @@ export default function Diagram({ scene, prev, trace, playKey }: Props) {
             <li key={e.id}>
               {e.label}
               {e.meta ? ` (${e.meta})` : ''}
+              {e.parts?.length ? `: ${e.parts.join('; ')}` : ''}
               {e.state && e.state !== 'ok' ? ` — ${e.state}` : ''}
             </li>
           ))}

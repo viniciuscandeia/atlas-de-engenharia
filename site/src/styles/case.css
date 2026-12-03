@@ -1245,3 +1245,42 @@
   .diagram-controls { top: auto; bottom: var(--space-2); right: var(--space-2); }
   .diagram-text { bottom: 0.25rem; }
 }
+
+/* Conceitos novos do passo: aparecem antes da decisão. */
+.conceitos {
+  margin: var(--space-6) 0 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-panel);
+  background: var(--stage);
+}
+.conceitos dl,
+.glossary-panel dl {
+  margin: var(--space-2) 0 0;
+  display: grid;
+  gap: var(--space-3);
+}
+.conceitos dt,
+.glossary-panel dt {
+  font-weight: 600;
+}
+.conceitos dd,
+.glossary-panel dd {
+  margin: 0;
+}
+.glossary-panel {
+  display: block;
+  width: 26rem;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+.glossary-panel dl {
+  margin: 0;
+}
+.result-consequence {
+  margin: 0;
+  color: var(--text);
+}
+.diagram-legend {
+  margin: var(--space-1) 0 0;
+}

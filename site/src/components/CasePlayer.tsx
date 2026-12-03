@@ -222,6 +222,11 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
   const shownMetrics = c.metrics.filter((m) => hud[m.id] !== undefined || targets[m.id] !== undefined);
 
   const kind = step.kind;
+  // Glossário: termos dos passos já vistos, em ordem alfabética.
+  const glossary = c.steps
+    .slice(0, progress.max + 1)
+    .flatMap((s) => s.conceitos ?? [])
+    .sort((a, b) => a.termo.localeCompare(b.termo, 'pt-BR'));
   const playKey = `${i}:${chosen ?? ''}:${reduce}`;
 
   return (
@@ -253,6 +258,23 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
               </li>
             ))}
           </ul>
+        </details>
+        <details className="goals glossary">
+          <summary className="btn btn-ghost">{t.glossario}</summary>
+          <div className="goals-panel glossary-panel">
+            {glossary.length === 0 ? (
+              <p className="muted">{t.glossarioVazio}</p>
+            ) : (
+              <dl>
+                {glossary.map((k) => (
+                  <div key={k.termo}>
+                    <dt>{k.termo}</dt>
+                    <dd>{inline(k.texto)}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
         </details>
         <span className="spacer" />
         <details className="prefs" ref={prefsRef}>
@@ -398,6 +420,22 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
               {step.body.map((p, k) => (
                 <p key={k}>{inline(p)}</p>
               ))}
+
+              {step.conceitos && step.conceitos.length > 0 && (
+                <section className="conceitos" aria-labelledby="conceitos-h">
+                  <p className="label" id="conceitos-h">
+                    {t.conceitos}
+                  </p>
+                  <dl>
+                    {step.conceitos.map((k) => (
+                      <div key={k.termo}>
+                        <dt>{k.termo}</dt>
+                        <dd>{inline(k.texto)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              )}
 
               {decision && (
                 <DecisionBlock
@@ -585,7 +623,6 @@ function DecisionBlock({ d, chosen, selected, onSelect, onConfirm, onRetry, cons
       </form>
     );
   }
-  const opt = d.options.find((o) => o.id === chosen)!;
   const isRec = chosen === d.recommended;
   const deltas = (o: (typeof d.options)[number]) =>
     metrics.filter((m) => o.hud[m.id] !== undefined && o.hud[m.id] !== before[m.id]);
@@ -624,19 +661,14 @@ function DecisionBlock({ d, chosen, selected, onSelect, onConfirm, onRetry, cons
                       ))}
                     </p>
                   )}
+                  {/* Cada opção diz o que acontece: quem acerta também lê por que as outras falham. */}
+                  <p className="result-consequence">{inline(o.consequence)}</p>
                 </div>
               </li>
             );
           })}
         </ol>
-        <p>{inline(opt.consequence)}</p>
         <div className="explanation">
-          {!isRec && (
-            <p>
-              <strong>{d.options.find((o) => o.id === d.recommended)!.label}.</strong>{' '}
-              {inline(d.options.find((o) => o.id === d.recommended)!.consequence)}
-            </p>
-          )}
           {d.explanation.map((p, k) => (
             <p key={k}>{inline(p)}</p>
           ))}

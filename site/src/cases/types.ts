@@ -97,6 +97,13 @@ export interface Pratica {
   techs: string[];
 }
 
+/** Termo novo, ensinado no passo em que aparece pela primeira vez. */
+export interface Conceito {
+  termo: string;
+  /** Uma ou duas frases. Aceita **negrito** e `código`. */
+  texto: string;
+}
+
 export interface StepBase {
   id: string;
   kind: StepKind;
@@ -105,6 +112,8 @@ export interface StepBase {
   title: string;
   /** Parágrafos autorais. Aceita **negrito** e `código`. */
   body: string[];
+  /** Conceitos novos do passo: aparecem antes da decisão e no Glossário. */
+  conceitos?: Conceito[];
   callout?: Callout;
   diff: DiffItem[];
   hud: Hud;

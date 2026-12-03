@@ -51,10 +51,16 @@ export function validateCase(c: Case): void {
   };
   const metricIds = new Set(c.metrics.map((m) => m.id));
   const stepIds = new Set<string>();
+  const termos = new Set<string>();
   let scene = emptyScene();
   for (const s of c.steps) {
     if (stepIds.has(s.id)) fail(s, 'id repetido');
     stepIds.add(s.id);
+    for (const k of s.conceitos ?? []) {
+      const t = k.termo.toLowerCase();
+      if (termos.has(t)) fail(s, `conceito "${k.termo}" já foi ensinado antes`);
+      termos.add(t);
+    }
     const huds = [s.hud, s.hudTargets ?? {}, ...(isDecision(s) ? s.options.map((o) => o.hud) : [])];
     for (const h of huds) for (const k of Object.keys(h)) if (!metricIds.has(k)) fail(s, `métrica desconhecida "${k}"`);
     if (isDecision(s) && !s.options.some((o) => o.id === s.recommended)) fail(s, 'recommended não existe');

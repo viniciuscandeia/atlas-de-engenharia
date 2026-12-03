@@ -32,6 +32,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           {s.body.map((p) => (
             <p>{p.replaceAll('**', '').replaceAll('`', '')}</p>
           ))}
+          {(s.conceitos ?? []).map((k) => (
+            <p>{k.termo}: {k.texto.replaceAll('**', '').replaceAll('`', '')}</p>
+          ))}
         </section>
       ))
     }
