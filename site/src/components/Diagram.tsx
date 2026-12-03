@@ -9,6 +9,12 @@ import type React from 'react';
 const COLS = 5;
 const ROWS = 3;
 const NARROW = 720; // px: abaixo disso o eixo gira (camadas viram linhas)
+/** Escala mínima (px por unidade da grade iso) para usar a vista isométrica; abaixo, grade plana. */
+const ISO_MIN = 44;
+/** Caixa da grade projetada em unidades de S: largura 2(COLS+ROWS−2), altura COLS+ROWS−2, mais margem
+ *  de um S em cima (sólido) e embaixo (pílula). */
+const ISO_W = 2 * (COLS + ROWS - 2) + 2;
+const ISO_H = COLS + ROWS - 2 + 2;
 
 type Mark = 'novo' | 'alterado' | 'removido' | undefined;
 
@@ -26,6 +32,18 @@ interface Props {
 const STATE_TEXT: Record<string, string> = { sobrecarga: 'sobrecarga', falha: 'ameaça', adiado: 'decisões adiadas' };
 const HOP_TEXT: Record<Hop['kind'], string> = { req: 'requisição', res: 'resposta', falha: 'falha', hit: 'acerto de cache', fila: 'mensagem' };
 
+/** Fração (0–1) de p→q onde o segmento cruza u→v; null se não cruza. */
+function crossAt(p: Pt, q: Pt, u: Pt, v: Pt): number | null {
+  const r = { x: q.x - p.x, y: q.y - p.y };
+  const s = { x: v.x - u.x, y: v.y - u.y };
+  const den = r.x * s.y - r.y * s.x;
+  if (Math.abs(den) < 1e-9) return null;
+  const t = ((u.x - p.x) * s.y - (u.y - p.y) * s.x) / den;
+  const w = ((u.x - p.x) * r.y - (u.y - p.y) * r.x) / den;
+  return t >= 0 && t <= 1 && w >= 0 && w <= 1 ? t : null;
+}
+type Pt = { x: number; y: number };
+
 const circled = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨'];
 
 export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) {
@@ -41,13 +59,23 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
   }, []);
 
   const narrow = size.w > 0 && size.w < NARROW;
-  // Grade 2D legível (camadas da esquerda para a direita); só os objetos são isométricos.
+  // Vista isométrica (dimétrica 2:1, a mesma dos desenhos): x = 2(col − linha)·S, y = (col + linha)·S.
+  // Sem espaço para S ≥ ISO_MIN, cai na grade plana (camadas da esquerda para a direita, ou giradas).
+  const S = Math.min(size.w / ISO_W, size.h / ISO_H);
+  const iso = size.w > 0 && !narrow && S >= ISO_MIN;
+  const ox = (size.w - (ISO_W - 2) * S) / 2 + 2 * (ROWS - 1) * S;
+  const oy = (size.h - (ISO_H - 2) * S) / 2;
   const pos = (e: Pick<Entity, 'col' | 'row'>) =>
-    narrow
-      ? { x: ((e.row + 0.5) / ROWS) * 100, y: ((e.col + 0.5) / COLS) * 100 }
-      : { x: ((e.col + 0.5) / COLS) * 100, y: ((e.row + 0.5) / ROWS) * 100 };
+    iso
+      ? { x: ((ox + 2 * (e.col - e.row) * S) / size.w) * 100, y: ((oy + (e.col + e.row) * S) / size.h) * 100 }
+      : narrow
+        ? { x: ((e.row + 0.5) / ROWS) * 100, y: ((e.col + 0.5) / COLS) * 100 }
+        : { x: ((e.col + 0.5) / COLS) * 100, y: ((e.row + 0.5) / ROWS) * 100 };
   const [cw, ch] = narrow ? [size.w / ROWS, size.h / COLS] : [size.w / COLS, size.h / ROWS];
-  const cell = Math.round(Math.min(cw * 0.72, ch * (narrow ? 0.78 : 0.69), 150)); // 0.69: etiqueta de 2 linhas cabe na faixa
+  const cell = iso
+    ? Math.round(Math.min(1.5 * S, 150))
+    : Math.round(Math.min(cw * 0.72, ch * (narrow ? 0.78 : 0.69), 150)); // 0.69: etiqueta de 2 linhas cabe na faixa
+  const mode = iso ? 'iso' : narrow ? 'narrow' : 'flat';
 
   // Marcas do que mudou neste passo.
   const { marks, ghosts } = useMemo(() => {
@@ -117,28 +145,29 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
 
   // FLIP pelo modelo: só anima quando a célula de um nó muda (não por medida do DOM).
   const nodeRefs = useRef(new Map<string, HTMLDivElement>());
-  const lastPos = useRef(new Map<string, { x: number; y: number }>());
-  const lastNarrow = useRef(narrow);
+  const lastCell = useRef(new Map<string, { col: number; row: number }>());
+  const lastMode = useRef(mode);
   useLayoutEffect(() => {
-    const ok = !reducedMotion() && size.w > 0 && lastNarrow.current === narrow;
-    lastNarrow.current = narrow;
-    const next = new Map<string, { x: number; y: number }>();
+    // Só anima mudança de célula; troca de vista (ou redimensionar) não.
+    const ok = !reducedMotion() && size.w > 0 && lastMode.current === mode;
+    lastMode.current = mode;
+    const next = new Map<string, { col: number; row: number }>();
     for (const e of scene.entities) {
-      const p = pos(e);
-      const o = lastPos.current.get(e.id);
-      next.set(e.id, p);
-      if (ok && o && (o.x !== p.x || o.y !== p.y))
-        nodeRefs.current.get(e.id)?.animate(
-          [
-            { transform: `translate(${((o.x - p.x) / 100) * size.w}px, ${((o.y - p.y) / 100) * size.h}px)` },
-            { transform: 'none' },
-          ],
-          { duration: 400, easing: EASE_STANDARD },
-        );
+      const o = lastCell.current.get(e.id);
+      next.set(e.id, { col: e.col, row: e.row });
+      if (!ok || !o || (o.col === e.col && o.row === e.row)) continue;
+      const [from, to] = [pos(o), pos(e)];
+      nodeRefs.current.get(e.id)?.animate(
+        [
+          { transform: `translate(${((from.x - to.x) / 100) * size.w}px, ${((from.y - to.y) / 100) * size.h}px)` },
+          { transform: 'none' },
+        ],
+        { duration: 400, easing: EASE_STANDARD },
+      );
     }
-    lastPos.current = next;
+    lastCell.current = next;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scene, narrow]);
+  }, [scene, mode]);
 
   // Traço: um pacote por vez, salto a salto.
   const packetRef = useRef<HTMLSpanElement>(null);
@@ -247,6 +276,58 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
   const entities = [...scene.entities, ...ghosts].sort((a, b) => (a.id < b.id ? -1 : 1));
   const linkLabel = (l: Link) => `${byId.get(l.from)?.label} → ${byId.get(l.to)?.label}`;
 
+  // Nota sem ligação, na vista iso: cartão fixo no canto (não ocupa célula).
+  const linked = new Set(scene.links.flatMap((l) => [l.from, l.to]));
+  const cornered = (e: Entity) => iso && e.kind === 'nota' && !linked.has(e.id);
+  const renderNode = (e: Entity) => {
+          const p = pos(e);
+          const mark: Mark = !scene.entities.includes(e) ? 'removido' : marks.get(e.id);
+          return (
+            <div
+              key={e.id}
+              ref={(el) => {
+                if (el) nodeRefs.current.set(e.id, el);
+                else nodeRefs.current.delete(e.id);
+              }}
+              className={`node kind-${e.kind} state-${e.state ?? 'ok'}${mark ? ` mark-${mark}` : ''}`}
+              style={
+                cornered(e)
+                  ? undefined
+                  : {
+                      left: e.kind === 'nota' ? `clamp(var(--half), ${p.x}%, calc(100% - var(--half)))` : `${p.x}%`,
+                      top: `${p.y}%`,
+                    }
+              }
+            >
+              {e.kind !== 'nota' && <Block kind={e.kind} />}
+              {mark && (
+                <span className="node-badge" aria-hidden="true">
+                  {mark === 'novo' ? '+' : mark === 'alterado' ? '~' : '−'}
+                </span>
+              )}
+              <span className="node-pill">
+              <span className="node-label">{e.label}</span>
+              {e.state === 'sobrecarga' && <span className="node-state">sobrecarga</span>}
+              {e.state === 'falha' && <span className="node-state">× ameaça</span>}
+              {e.state === 'adiado' && <span className="node-state">decisões adiadas</span>}
+              {e.meta && <span className="node-meta">{e.meta}</span>}
+              {e.parts && e.parts.length > 0 && (
+                <ul className="node-parts">
+                  {e.parts.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
+              )}
+              {notes.get(e.id)?.map((n, i) => (
+                <span key={i} className="node-note">
+                  {n}
+                </span>
+              ))}
+              </span>
+            </div>
+          );
+  };
+
   return (
     <div className="diagram">
       <div className="diagram-controls" role="group" aria-label="Controles do traço">
@@ -272,7 +353,7 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
         )}
       </div>
       <div
-        className={`stage${narrow ? ' is-narrow' : ''}`}
+        className={`stage is-${mode}${narrow ? ' is-narrow' : ''}`}
         ref={stageRef}
         style={{ '--cell': `${cell}px` } as React.CSSProperties} role="img" aria-label="Diagrama da arquitetura neste passo (descrição em texto abaixo)">
         <IsoDefs />
@@ -309,6 +390,48 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
             if (!text && n === undefined) return null;
             const half = (((text?.length ?? 0) + (n !== undefined ? 2 : 0)) * CH) / 2 + 6;
             const w = 2 * half;
+            if (iso) {
+              // Vista iso: trechos diagonais. Rótulo no meio do maior trecho livre (sem cruzamento e longe
+              // dos sólidos nas pontas); afastamento simples entre rótulos.
+              const own = segs(pts);
+              let at: { free: number; x: number; y: number } | null = null;
+              own.forEach(([p, q], k) => {
+                const len = Math.hypot(q.x - p.x, q.y - p.y);
+                if (len < 1) return;
+                const cuts = [k === 0 ? cell * 0.45 : 0, len - (k === own.length - 1 ? cell * 0.45 : 0)];
+                routes.forEach((r, j) => {
+                  if (!r || j === i) return;
+                  segs(r).forEach(([u, v]) => {
+                    const d = crossAt(p, q, u, v);
+                    if (d !== null && d * len > cuts[0] && d * len < cuts[1]) cuts.push(d * len);
+                  });
+                });
+                cuts.sort((x, y) => x - y);
+                for (let j = 1; j < cuts.length; j++) {
+                  const free = cuts[j] - cuts[j - 1];
+                  const m = (cuts[j] + cuts[j - 1]) / 2;
+                  if (free > 0 && (!at || free > at.free))
+                    at = { free, x: p.x + ((q.x - p.x) * m) / len, y: p.y + ((q.y - p.y) * m) / len };
+                }
+              });
+              const a0 = px(pts[0]);
+              const a1 = px(pts[pts.length - 1]);
+              const c = (at as { x: number; y: number } | null) ?? { x: (a0.x + a1.x) / 2, y: (a0.y + a1.y) / 2 };
+              let y = c.y;
+              while (placed.some((r) => Math.abs(r.y - y) < LINE && c.x - half < r.x1 && c.x + half > r.x0)) y += LINE;
+              placed.push({ x0: c.x - half, x1: c.x + half, y });
+              return (
+                <span
+                  key={l.id}
+                  className="link-label"
+                  style={{ left: `${(c.x / size.w) * 100}%`, top: `${(y / size.h) * 100}%` }}
+                  aria-hidden="true"
+                >
+                  {n !== undefined && <span className="route-n">{circled[n]}</span>}
+                  {text}
+                </span>
+              );
+            }
             let best: { fit: number; free: number; hz: boolean; x: number; y: number } | null = null;
             const own = segs(pts);
             own.forEach(([p, q], k) => {
@@ -356,50 +479,8 @@ export default function Diagram({ scene, prev, trace, playKey, reduce }: Props) 
             );
           });
         })()}
-        {entities.map((e) => {
-          const p = pos(e);
-          const mark: Mark = !scene.entities.includes(e) ? 'removido' : marks.get(e.id);
-          return (
-            <div
-              key={e.id}
-              ref={(el) => {
-                if (el) nodeRefs.current.set(e.id, el);
-                else nodeRefs.current.delete(e.id);
-              }}
-              className={`node kind-${e.kind} state-${e.state ?? 'ok'}${mark ? ` mark-${mark}` : ''}`}
-              style={{
-                left: e.kind === 'nota' ? `clamp(var(--half), ${p.x}%, calc(100% - var(--half)))` : `${p.x}%`,
-                top: `${p.y}%`,
-              }}
-            >
-              {e.kind !== 'nota' && <Block kind={e.kind} />}
-              {mark && (
-                <span className="node-badge" aria-hidden="true">
-                  {mark === 'novo' ? '+' : mark === 'alterado' ? '~' : '−'}
-                </span>
-              )}
-              <span className="node-pill">
-              <span className="node-label">{e.label}</span>
-              {e.state === 'sobrecarga' && <span className="node-state">sobrecarga</span>}
-              {e.state === 'falha' && <span className="node-state">× ameaça</span>}
-              {e.state === 'adiado' && <span className="node-state">decisões adiadas</span>}
-              {e.meta && <span className="node-meta">{e.meta}</span>}
-              {e.parts && e.parts.length > 0 && (
-                <ul className="node-parts">
-                  {e.parts.map((p) => (
-                    <li key={p}>{p}</li>
-                  ))}
-                </ul>
-              )}
-              {notes.get(e.id)?.map((n, i) => (
-                <span key={i} className="node-note">
-                  {n}
-                </span>
-              ))}
-              </span>
-            </div>
-          );
-        })}
+        {entities.filter((e) => !cornered(e)).map(renderNode)}
+        {iso && <div className="stage-notes">{entities.filter(cornered).map(renderNode)}</div>}
         <span className="packet" ref={packetRef} hidden aria-hidden="true" />
       </div>
       <p className="diagram-legend text-small muted" aria-hidden="true">

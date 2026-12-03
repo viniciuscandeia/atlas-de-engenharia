@@ -1381,3 +1381,27 @@
 .glossary-sec {
   margin: var(--space-4) 0 var(--space-2);
 }
+
+/* Vista isométrica: o ponto do nó é o centro da pegada do sólido no chão (y = 64% do desenho). */
+.stage.is-iso .node:not(.kind-nota) {
+  translate: -50% calc(var(--cell) * -0.64);
+  max-width: calc(var(--cell) * 1.33);
+}
+.stage.is-iso .node-pill {
+  margin-top: calc(var(--cell) * -0.2);
+}
+/* Nota sem ligação: cartão fixo no canto de cima, fora da grade. */
+.stage-notes {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  display: grid;
+  gap: var(--space-2);
+  max-width: 14rem;
+  z-index: 2;
+}
+.stage-notes .node {
+  position: static;
+  translate: none;
+  max-width: none;
+}
