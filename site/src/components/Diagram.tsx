@@ -236,15 +236,15 @@ export default function Diagram({ scene, prev, trace, playKey }: Props) {
         {trace.length > 0 && !reducedMotion() && (
           <>
             {playing ? (
-              <button type="button" className="btn btn-ghost" onClick={togglePause} aria-pressed={paused}>
+              <button type="button" className="btn btn-sm" onClick={togglePause} aria-pressed={paused}>
                 {paused ? t.play : t.pause}
               </button>
             ) : (
-              <button type="button" className="btn btn-ghost" onClick={play}>
+              <button type="button" className="btn btn-sm" onClick={play}>
                 {t.replay}
               </button>
             )}
-            <button type="button" className="btn btn-ghost" aria-pressed={slow} onClick={() => {
+            <button type="button" className="btn btn-sm" aria-pressed={slow} onClick={() => {
                 slowRef.current = !slow;
                 if (current.current) current.current.updatePlaybackRate(slowRef.current ? 0.5 : 1);
                 setSlow(!slow);

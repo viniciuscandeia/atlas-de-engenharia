@@ -27,18 +27,60 @@ const base = import.meta.env.BASE_URL;
 
 <style>
   .search-page {
-    max-width: 48rem;
+    max-width: var(--page-max);
     margin: 0 auto;
-    padding: var(--space-8) var(--space-6) var(--space-16);
+    padding: var(--space-12) var(--space-6) var(--space-16);
     --pagefind-ui-primary: var(--action);
     --pagefind-ui-text: var(--text);
     --pagefind-ui-background: var(--surface);
     --pagefind-ui-border: var(--border-strong);
     --pagefind-ui-tag: var(--stage);
     --pagefind-ui-font: var(--font-sans);
-    --pagefind-ui-scale: 1;
-    --pagefind-ui-border-width: 1.5px;
+    --pagefind-ui-scale: 0.75; /* campo de 48 px; o ícone acompanha a escala */
+    --pagefind-ui-border-width: 1px;
     --pagefind-ui-border-radius: 6px;
+  }
+  .search-page > :is(p, #search) {
+    max-width: 48rem;
+  }
+  .search-page :global(.pagefind-ui__search-input) {
+    font-weight: 400;
+  }
+  .search-page :global(.pagefind-ui__search-input:focus) {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+  /* Tamanhos da escala do site (o Pagefind escala tudo junto e sai do sistema). */
+  .search-page :global(.pagefind-ui .pagefind-ui__search-input) {
+    font-size: 1rem;
+  }
+  .search-page :global(.pagefind-ui .pagefind-ui__result-title) {
+    font-size: var(--text-h3);
+    font-weight: 600;
+  }
+  .search-page :global(.pagefind-ui .pagefind-ui__result-nested .pagefind-ui__result-title) {
+    font-size: 1rem;
+  }
+  .search-page :global(.pagefind-ui :is(.pagefind-ui__result-excerpt, .pagefind-ui__message)) {
+    font-size: var(--text-small);
+    line-height: 1.45;
+  }
+  .search-page :global(.pagefind-ui .pagefind-ui__message) {
+    font-weight: 600;
+  }
+  .search-page :global(.pagefind-ui__result) {
+    border-top: 1px solid var(--border);
+    padding: var(--space-6) 0;
+  }
+  .search-page :global(.pagefind-ui__button) {
+    height: 2.75rem;
+    border: var(--edge);
+    border-radius: var(--radius-control);
+    box-shadow: var(--lift);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 1rem;
+    font-weight: 600;
   }
   .search-page :global(.pagefind-ui mark) {
     background: var(--step-tradeoff-subtle);

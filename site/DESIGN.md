@@ -10,7 +10,12 @@ Especificação completa, com a justificativa de cada regra: [`docs/planejamento
 ## Regras
 
 - Cor nunca sozinha: tipo de passo tem forma (▲ ● ◐ ◆ ■) e nome; diff tem `+ ~ −` e texto oculto; estado do nó tem hachura e palavra.
-- Azul (`--action`) só para o que é clicável, focado ou selecionado. Decisão é violeta.
+- Azul (`--action`) só para o que é clicável, focado ou selecionado (inclusive a opção marcada numa decisão). Decisão é violeta: moldura, selo, losango e "Recomendado".
+- Peça clicável: contorno de tinta (`--edge`) + sombra dura (`--lift`). Sobreposição (Objetivos, Ajustes, Trilha): borda de 1 px + `--shadow-overlay`. Informativo (pílula, kbd): 1 px `--border-strong`.
+- Escala de tipo: h1 32, h2 = título do passo 26, h3 20, prosa 18, lição 17, UI 16, pequeno 14, rótulo mono 12, nome de nó 13. Peso 600 em títulos; 700 só no display.
+- Raios: `--radius-small` 3 px (peças até ~24 px), `--radius-control` 6 px, `--radius-panel` 10 px, `--radius-pill`.
+- Botões: `.btn` 44 px, `.btn-sm` 32 px, `.btn-ghost` 36 px. Páginas no contêiner `--page-max` 64rem; a marca do cabeçalho alinha com ele.
+- Peças do diagrama em cor neutra: a forma diz o tipo; cor só para estado e diff.
 - Corpo do passo em IBM Plex Sans 17 px; mono só em rótulos, HUD, diagrama e código.
 - Tela do caso: palco | trilho `clamp(27rem, 36vw, 34rem)`; trilha em gaveta (`dialog`); só o trilho rola.
 - "Objetivos" é `details` recolhido por padrão, painel sobreposto.
@@ -25,4 +30,4 @@ Especificação completa, com a justificativa de cada regra: [`docs/planejamento
 
 ## Não fazer
 
-- Sombra dura, faixa lateral colorida em callout, `transition: all`, animação em laço, informação só por cor ou só por movimento.
+- Sombra dura em peça que não se clica, faixa lateral colorida em callout, `transition: all`, animação em laço, informação só por cor ou só por movimento.

@@ -49,14 +49,16 @@
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   --text-display: clamp(2.5rem, 1.5rem + 4vw, 4.5rem);
   --text-h1: 2rem;
-  --text-h2: 1.75rem;
+  --text-h2: 1.625rem;
   --text-h3: 1.25rem;
-  --text-step-title: 1.625rem;
   --text-lesson: 1.0625rem;
   --text-prose: 1.125rem;
   --text-small: 0.875rem;
   --text-label: 0.75rem;
   --text-hud-value: 1.0625rem;
+  --text-node: 0.8125rem;
+
+  --page-max: 64rem;
 
   /* Espaço (base 4) */
   --space-1: 0.25rem;
@@ -68,7 +70,9 @@
   --space-12: 3rem;
   --space-16: 4rem;
 
+  --radius-small: 3px; /* peças de até ~24 px de altura */
   --radius-control: 6px;
+  --radius-pill: 999px;
   --radius-panel: 10px;
   /* Peça clicável: contorno de tinta + sombra dura. Só em coisas que se clicam. */
   --edge-width: 1.5px;
@@ -129,9 +133,9 @@
   --iso-screen: #d9e0ea;
   --iso-shadow: rgb(0 0 0 / 0.45);
   --shadow-overlay: none;
-  --lift: 3px 3px 0 #000;
-  --lift-hover: 4px 4px 0 #000;
-  --lift-press: 1px 1px 0 #000;
+  --lift: 3px 3px 0 var(--border-strong);
+  --lift-hover: 4px 4px 0 var(--border-strong);
+  --lift-press: 1px 1px 0 var(--border-strong);
 }
 
 :root[data-theme='light'] {

@@ -19,13 +19,12 @@ const c = cases[0];
 
 <style>
   .notfound {
-    max-width: 40rem;
+    max-width: var(--page-max);
     margin: 0 auto;
-    padding: var(--space-16) var(--space-6);
+    padding: var(--space-12) var(--space-6) var(--space-16);
   }
-  .notfound h1 {
-    font-size: var(--text-h1);
-    margin: var(--space-2) 0 var(--space-4);
+  .notfound > p {
+    max-width: 40rem;
   }
   .notfound-actions {
     display: flex;

@@ -55,22 +55,28 @@ Contrastes-chave (claro / escuro): texto sobre bg 15,28 / 15,02; secundário sob
 
 | Papel | Tamanho / entrelinha / peso |
 |---|---|
-| `--text-display` | `clamp(2rem, 1.4rem + 2.4vw, 3rem)` / 1,1 / 600 |
+| `--text-display` (só o hero) | `clamp(2.5rem, 1.5rem + 4vw, 4.5rem)` / 1,1 / 700 |
 | `--text-h1` | 2rem / 1,15 / 600 |
-| `--text-h2` | 1,5rem / 1,25 / 600 |
-| `--text-h3` (título do passo 1,375rem) | 1,25rem / 1,3 / 600 |
-| `--text-lesson` | 1,0625rem / 1,6 / 400 |
+| `--text-h2` (= título do passo) | 1,625rem / 1,2 / 600 |
+| `--text-h3` (legend, "Consequência", card, gaveta) | 1,25rem / 1,3 / 600 |
 | `--text-prose` | 1,125rem / 1,6 / 400, `max-inline-size: 68ch` |
+| `--text-lesson` | 1,0625rem / 1,6 / 400 |
+| UI e botão | 1rem / 1,5 / 600 no botão |
 | `--text-small` | 0,875rem / 1,45 |
-| `--text-label` (mono) | 0,75rem / 1,3 / 500, caixa-alta, `letter-spacing: .06em` |
-| `--text-hud-value` (mono) | 1,25rem / 1,2 / 600, `tabular-nums` |
+| `--text-label` (mono) | 0,75rem / 1,3 / 400, caixa-alta, `letter-spacing: .06em` |
+| `--text-node` (mono) | 0,8125rem / 1,2 / 600 |
+| `--text-hud-value` (mono) | 1,0625rem / 1,25 / 600, `tabular-nums` |
+
+Nada abaixo de 12 px. Plex Mono carregada só em 400 e 600.
 
 ### Demais
 
-- Espaço (base 4): 4, 8, 12, 16, 24, 32, 48, 64.
-- Raios: 2 px controles e chips; 4 px painéis e nós.
-- Bordas: 1 px decorativa; 1 px forte em controles; 2 px selecionado/alterado.
-- Sombra só em sobreposições: `0 1px 2px rgb(0 0 0/.08), 0 8px 24px rgb(0 0 0/.12)`.
+- Espaço (base 4): 4, 8, 12, 16, 24, 32, 48, 64. Páginas no contêiner `--page-max` (64rem), topo 48 px.
+- Raios: 3 px peças pequenas (`--radius-small`), 6 px controles, 10 px painéis, pílula (`--radius-pill`).
+- Bordas: 1 px decorativa; 1 px `--border-strong` em informativo; 1,5 px tinta em clicável; 2 px selecionado/alterado.
+- Sombra dura (`--lift`) só em peça clicável; sombra suave (`--shadow-overlay`) só em sobreposições. No escuro a sombra dura usa `--border-strong`.
+- Selecionado: azul (`--action`), 2 px. Violeta é de Decisão (moldura, selo, "Recomendado").
+- Botões: `.btn` 44 px, `.btn-sm` 32 px, `.btn-ghost` 36 px / 14 px.
 - z-index: fixo 10, objetivos 15, gaveta 20, véu 30, diálogo 40, link de pular 60.
 
 ### Motion

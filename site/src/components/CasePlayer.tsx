@@ -241,7 +241,7 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
           </span>
         </div>
         <details className="goals" ref={goalsRef} open={goalsOpen} onToggle={(e) => toggleGoals((e.target as HTMLDetailsElement).open)}>
-          <summary>
+          <summary className="btn btn-ghost">
             {t.goals} · {reachedCount} {t.of} {c.objetivos.length}
           </summary>
           <ul className="goals-panel">
@@ -256,7 +256,7 @@ export default function CasePlayer({ c, base, atlasTitles }: Props) {
         </details>
         <span className="spacer" />
         <details className="prefs" ref={prefsRef}>
-          <summary>{t.settings}</summary>
+          <summary className="btn btn-ghost">{t.settings}</summary>
           <div className="prefs-panel">
         <button
               type="button"
