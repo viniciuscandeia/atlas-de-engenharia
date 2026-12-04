@@ -1583,3 +1583,12 @@
     min-height: calc(var(--span-c) * 13rem);
   }
 }
+/* Coluna única com palco em perspectiva (tablet, notebook estreito): a altura acompanha a janela. Presa em
+   22rem, a câmera reduzia o desenho a 0,67 (texto de 11 px vira 7 px) mesmo com tela alta sobrando. */
+@media not ((min-width: 74em) and (min-height: 36em)) {
+  @container (width >= 720px) {
+    .diagram > .stage {
+      min-height: clamp(22rem, 50dvh, 36rem);
+    }
+  }
+}
