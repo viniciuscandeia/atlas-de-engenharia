@@ -183,6 +183,12 @@
   gap: var(--space-2);
   min-height: var(--control-h);
   font-weight: 600;
+  /* Sublinhado só no nome: no <a> ele descia para o ícone e o ◐ de estado. */
+  text-decoration: none;
+}
+.modulo-itens .item-titulo {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
 }
 .modulo-itens .item-estado {
   margin-left: auto;

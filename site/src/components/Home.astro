@@ -98,7 +98,7 @@ const contagem = (n: number, [um, varios]: string[]) => `${n} ${n === 1 ? um : v
                     {pub.map((c) => (
                       <li>
                         <a href={url(itemPath(c))} {...meta(c)}>
-                          <Icon name={c.formato} size={18} /> <span lang={pt}>{c.title}{t.soPt}</span>
+                          <Icon name={c.formato} size={18} /> <span class="item-titulo" lang={pt}>{c.title}{t.soPt}</span>
                           <span class="item-estado" data-estado aria-hidden="true" />
                           <span class="sr-only" data-estado-sr />
                         </a>
