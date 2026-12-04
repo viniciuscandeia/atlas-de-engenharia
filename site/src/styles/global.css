@@ -379,7 +379,7 @@ kbd {
 }
 .ref-resumo {
   font-size: var(--text-h3);
-  line-height: 1.4;
+  line-height: 1.5; /* texto corrido de 2 a 4 linhas: faixa 1,5–1,7 do corpo, não a de título */
 }
 .ref-toc ol {
   list-style: none;
