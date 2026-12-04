@@ -5,7 +5,7 @@ import { modulos, trilha } from '../cases';
 import { isDecision, isPlanejado } from '../cases/types';
 import { itemPath, url } from '../lib/url';
 import { fmt, strings } from '../i18n';
-import { modulosEn } from '../i18n/en';
+import { itensEn, modulosEn } from '../i18n/en';
 import type { Locale } from '../cases/types';
 
 interface Props {
@@ -16,6 +16,8 @@ interface Props {
 const { atual, locale } = Astro.props;
 const t = strings[locale];
 const tituloModulo = (id: string, pt: string) => (locale === 'en' ? modulosEn[id].titulo : pt);
+/** Em inglês, item planejado mostra o título traduzido; sem tradução, fica o original marcado como pt-BR. */
+const tituloPlanejado = (id: string) => (locale === 'en' ? itensEn[id] : undefined);
 const pt = locale === 'en' ? 'pt-BR' : undefined;
 const moduloAtual = trilha.find((i) => i.id === atual)?.modulo ?? modulos[0].id;
 // Progresso conta só o que dá para concluir: item "em breve" não entra no total.
@@ -60,7 +62,7 @@ const publicados = trilha.filter((i) => !isPlanejado(i));
                   <li>
                     <span class="item is-planejado">
                       <Icon name={i.formato} size={18} />
-                      <span class="item-titulo" lang={pt}>{i.title}</span>
+                      <span class="item-titulo" lang={tituloPlanejado(i.id) ? undefined : pt}>{tituloPlanejado(i.id) ?? i.title}</span>
                       <span class="text-small muted">{t.emBreve}</span>
                     </span>
                   </li>
