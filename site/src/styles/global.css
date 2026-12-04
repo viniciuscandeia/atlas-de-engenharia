@@ -440,10 +440,11 @@ kbd {
 .ref.ref-solo {
   grid-template-columns: minmax(0, 1fr);
 }
-.atlas-lista {
+.prose .atlas-lista {
   display: grid;
-  gap: var(--space-3) var(--space-8);
-  padding-left: 1.5em;
+  gap: var(--space-4) var(--space-8);
+  padding-left: 0; /* li em grid não mostra o número: o recuo só desalinhava a lista do título */
+  list-style: none;
 }
 @media (min-width: 48em) {
   .prose > .atlas-lista {
@@ -453,7 +454,11 @@ kbd {
 }
 .atlas-lista li {
   display: grid;
+  align-content: start; /* sem isso a linha mais alta do par empurra a descrição do vizinho para baixo */
   gap: var(--space-1);
+}
+.atlas-lista .muted {
+  font-size: var(--text-ui); /* descrição de várias linhas: 13 px cansa */
 }
 
 /* Gaveta da trilha */
