@@ -123,12 +123,50 @@ const moduloAtual = trilha.find((i) => i.id === atual)?.modulo ?? modulos[0].id;
     t.textContent = g.dataset.totalTpl!.replace('{n}', String(total)).replace('{total}', t.dataset.total!);
   }
 
+  // Tela larga, página de item: a trilha fica fixa à esquerda (aberta sem ser modal), como na referência.
+  // Abre pelo atributo, não por show(): show() levaria o foco para a gaveta ao carregar a página.
+  const larga = matchMedia('(min-width: 90em) and (min-height: 36em)');
+  const KEY = 'pd:v1:trilha-fixa';
+  const fixa = () => g.open && !g.matches(':modal');
+  const pode = () => document.body.classList.contains('app') && larga.matches;
+  const abrirFixa = () => {
+    atualizar();
+    g.toggleAttribute('open', true);
+  };
+  function sincronizar() {
+    let quer = false;
+    try {
+      quer = pode() && localStorage.getItem(KEY) !== 'fechada';
+    } catch {}
+    if (quer && !g.open) abrirFixa();
+    else if (!pode() && fixa()) g.close();
+  }
+  sincronizar();
+  larga.addEventListener('change', sincronizar);
+  const lembrar = (v: string | null) => {
+    try {
+      if (v) localStorage.setItem(KEY, v);
+      else localStorage.removeItem(KEY);
+    } catch {}
+  };
+
   document.querySelectorAll('[data-gaveta-abrir]').forEach((b) =>
     b.addEventListener('click', () => {
-      atualizar();
-      g.showModal();
+      if (fixa()) {
+        lembrar('fechada');
+        g.close();
+      } else if (pode()) {
+        lembrar(null);
+        abrirFixa();
+      } else {
+        atualizar();
+        g.showModal();
+      }
     }),
   );
-  g.querySelector('[data-gaveta-fechar]')!.addEventListener('click', () => g.close());
+  g.querySelector('[data-gaveta-fechar]')!.addEventListener('click', () => {
+    if (fixa()) lembrar('fechada');
+    g.close();
+  });
   g.addEventListener('click', (e) => e.target === g && g.close());
 </script>

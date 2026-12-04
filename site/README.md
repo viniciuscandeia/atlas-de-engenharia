@@ -120,6 +120,7 @@ Prefixo `pd:v1:` (compartilhado com o resto do domínio; mudar o `v1` invalida t
 | `pd:v1:tema` | `light` / `dark` |
 | `pd:v1:movimento` | `reduce` / `full` |
 | `pd:v1:objetivos-aberto` | painel Objetivos aberto |
+| `pd:v1:trilha-fixa` | `fechada` quando a pessoa esconde a trilha fixa (tela ≥ 90em) |
 | `pd:v1:caso:<id>` | `{ passo, max, escolhas }`, validado contra o item ao carregar; a gaveta e a home leem daqui o progresso |
 
 ## Armadilhas conhecidas

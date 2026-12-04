@@ -388,7 +388,16 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
       const chipEls = [...st.querySelectorAll<HTMLElement>('.node-chips')];
       chipEls.forEach((c) => (c.style.translate = ''));
       const chips: DOMRect[] = [];
-      for (const c of chipEls) chips.push(nudge(c, [...fixed, ...solids, ...chips], [0, -0.5, 0.5], [0, -1, -2, -3, -4]));
+      // A câmera enquadra sólidos e pílulas, não a largura dos chips: chip longo na borda volta para dentro do palco.
+      const sb = R(st);
+      const inside = (el: HTMLElement, r: DOMRect) => {
+        const dx = Math.max(0, sb.left + 4 - r.left) + Math.min(0, sb.right - 4 - r.right);
+        if (!dx) return r;
+        const [x, y] = `${el.style.translate} 0 0`.split(' ').map((v) => parseFloat(v) || 0);
+        el.style.translate = `${x + dx}px ${y}px`;
+        return new DOMRect(r.x + dx, r.y, r.width, r.height);
+      };
+      for (const c of chipEls) chips.push(inside(c, nudge(c, [...fixed, ...solids, ...chips], [0, -0.5, 0.5], [0, -1, -2, -3, -4])));
       const obstacles = [...fixed, ...solids, ...chips, ...[...st.querySelectorAll('.stage-notes')].map(R)];
       // Rótulos de ligação: candidatos perto do ponto da rota.
       // Perto da rota primeiro; sem lugar livre, encolhe para só o número (o texto está em "Componentes e ligações");

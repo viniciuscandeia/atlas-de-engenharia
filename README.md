@@ -80,7 +80,7 @@ Publicado até agora: o caso que fecha o módulo 1. As lições e os outros caso
 | 🔎 **Busca** | em lições, casos, atlas e conceitos, com filtro por seção |
 | 📖 **Atlas no site** | os 30 assuntos inteiros, com links entre os textos |
 | 🧾 **Página de conceitos** | todo termo, onde é ensinado e onde reaparece |
-| ☰ **Gaveta do curso** | módulos, itens e progresso a um clique |
+| ☰ **Trilha do curso** | módulos, itens e progresso; fixa à esquerda em tela larga, em gaveta nas outras |
 | 🌐 **Interface em inglês** | em `/en/`; o conteúdo segue em português |
 | 🌗 **Tema claro e escuro** | troca com revelação circular |
 | 💾 **Progresso local** | fica só no seu navegador |
