@@ -53,6 +53,7 @@ const check = (label) => {
   add('.node-chips', 'chip');
   add('.link-label', 'rótulo');
   add('.stage-notes', 'nota');
+  add('.node.kind-nota > .node-pill', 'nota');
   const out = [];
   const hit = (a, b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
   for (let x = 0; x < items.length; x++) {

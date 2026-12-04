@@ -9,6 +9,8 @@ import type React from 'react';
 const COLS = 5;
 const ROWS = 3;
 /** Altura de cada coluna da grade quando ela vira linha na tela estreita. */
+const FADE = 250; // ms: pacote esmaece ao sair e ao chegar em cada fio
+const STOP = 220; // ms: parada na peça entre um fio e o próximo
 const NARROW = 720; // px: abaixo disso o eixo gira (camadas viram linhas)
 /** Vista iso: o desenho vive num "mundo" de escala fixa, espaçado o bastante para não sobrepor
  *  textos; uma câmera (escala + deslocamento, animados) enquadra os nós do passo no palco. */
@@ -148,12 +150,22 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
     () => (rawScene.entities.length ? compact(rawScene, rawPrev) : { scene: rawScene, prev: rawPrev }),
     [rawScene, rawPrev],
   );
+  // Nota sem ligação: na vista iso vira cartão de canto; na estreita, faixa própria no topo, com a largura
+  // do palco (dividindo a faixa com as peças, a 320–375 px ela encostava no "Usuário" e no "App").
+  const linked = new Set(scene.links.flatMap((l) => [l.from, l.to]));
+  const loose = (e: Entity) => e.kind === 'nota' && !linked.has(e.id);
   // Tela estreita: o palco só tem as colunas (viram linhas) e linhas que o passo usa, não a grade inteira.
   const span = useMemo(() => {
     const all = [...scene.entities, ...(prev?.entities ?? [])];
-    const n = (k: 'col' | 'row') => Math.max(1, Math.ceil(Math.max(...all.map((e) => e[k]))) + 1);
-    return { c: Math.max(2, n('col')), r: n('row') };
+    const grid = all.filter((e) => !loose(e));
+    const used = grid.length ? grid : all;
+    const c0 = Math.min(...used.map((e) => e.col));
+    const n = (k: 'col' | 'row', from = 0) => Math.max(1, Math.ceil(Math.max(...used.map((e) => e[k])) - from) + 1);
+    // top: altura da faixa das notas soltas, em faixas (0,8 × 13rem; cabe a nota abaixo dos controles do traço).
+    return { c: Math.max(2, n('col', c0)), r: n('row'), c0, top: grid.length < all.length ? 0.8 : 0 };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scene, prev]);
+  const bands = span.c + span.top;
   const S = S0;
   /** Caixa onde as posições em % valem: o mundo (iso) ou o próprio palco. */
   const box = iso ? { w: ISO_W * S0, h: ISO_H * S0 } : size;
@@ -163,9 +175,9 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
     iso
       ? { x: ((ox + 2 * (e.col - e.row) * S) / box.w) * 100, y: ((oy + (e.col + e.row) * S) / box.h) * 100 }
       : narrow
-        ? { x: ((e.row + 0.5) / span.r) * 100, y: ((e.col + 0.5) / span.c) * 100 }
+        ? { x: ((e.row + 0.5) / span.r) * 100, y: ((e.col - span.c0 + 0.5 + span.top) / bands) * 100 }
         : { x: ((e.col + 0.5) / COLS) * 100, y: ((e.row + 0.5) / ROWS) * 100 };
-  const [cw, ch] = narrow ? [size.w / ROWS, size.h / span.c] : [size.w / COLS, size.h / ROWS];
+  const [cw, ch] = narrow ? [size.w / ROWS, size.h / bands] : [size.w / COLS, size.h / ROWS];
   const cell = iso
     ? Math.round(1.25 * S0)
     : Math.round(Math.min(cw * 0.72, ch * (narrow ? 0.78 : 0.69), 150)); // 0.69: etiqueta de 2 linhas cabe na faixa
@@ -251,7 +263,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
     for (const e of scene.entities) {
       const o = lastCell.current.get(e.id);
       next.set(e.id, { col: e.col, row: e.row });
-      if (!ok || !o || (o.col === e.col && o.row === e.row)) continue;
+      if (!ok || !o || (o.col === e.col && o.row === e.row) || parked(e)) continue;
       const [from, to] = [pos(o), pos(e)];
       nodeRefs.current.get(e.id)?.animate(
         [
@@ -276,6 +288,18 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [arrived, setArrived] = useState(trace.length);
 
+  /** Ponta do fio na borda da peça: contorno do sólido (iso) ou caixa do nó (estreito). */
+  const cut = (p: Pt, q: Pt, id: string): Pt => {
+    const e = byId.get(id);
+    if (!e) return p;
+    if (iso) return trim(p, q, e);
+    const n = nodeRefs.current.get(id);
+    const len = Math.hypot(q.x - p.x, q.y - p.y);
+    if (!n || !len) return p;
+    const [ux, uy] = [(q.x - p.x) / len, (q.y - p.y) / len];
+    const t = Math.min(n.offsetWidth / 2 / Math.abs(ux || 1e-9), n.offsetHeight / 2 / Math.abs(uy || 1e-9)) + 4;
+    return t < len ? { x: p.x + ux * t, y: p.y + uy * t } : p;
+  };
   const play = async () => {
     clearTimeout(timer.current);
     const my = ++token.current;
@@ -305,8 +329,11 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
       const l = linkById.get(hop.link);
       const pts = l && path(l);
       if (!pts) continue;
-      const ordered = hop.reverse ? [...pts].reverse() : pts;
-      const px = ordered.map((p) => ({ x: (p.x / 100) * box.w, y: (p.y / 100) * box.h }));
+      let px = pts.map((p) => ({ x: (p.x / 100) * box.w, y: (p.y / 100) * box.h }));
+      // O salto vai de ponta a ponta do fio, não de centro a centro: para na peça e o próximo começa
+      // onde o fio seguinte sai dela (como na referência).
+      px = [cut(px[0], px[1], l!.from), ...px.slice(1, -1), cut(px[px.length - 1], px[px.length - 2], l!.to)];
+      if (hop.reverse) px.reverse();
       const dist = px.slice(1).reduce((s, p, k) => s + Math.hypot(p.x - px[k].x, p.y - px[k].y), 0);
       const dur = Math.min(2400, Math.max(1100, (dist / 180) * 1000));
       el.dataset.kind = hop.kind;
@@ -316,8 +343,23 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
         if (k > 0) acc += Math.hypot(p.x - px[k - 1].x, p.y - px[k - 1].y);
         return { transform: `translate(${p.x}px, ${p.y}px)`, offset: dist ? acc / dist : k / (px.length - 1) };
       });
-      if (!(await run(el.animate(frames, { duration: dur, easing: EASE_STANDARD, fill: 'forwards' })))) return;
+      // Esmaece ao sair e ao chegar (250 ms, como na referência); a falha chega acesa e fica.
+      const f = Math.min(0.3, FADE / dur);
+      const last = hop.kind === 'falha' && i === trace.length - 1;
+      const fade = [
+        { opacity: 0, offset: 0 },
+        { opacity: 1, offset: f },
+        { opacity: 1, offset: 1 - f },
+        { opacity: last ? 1 : 0, offset: 1 },
+      ];
+      el.getAnimations().forEach((a) => a.cancel()); // fill: forwards acumularia a cada volta
+      const move = el.animate(frames, { duration: dur, easing: EASE_STANDARD, fill: 'forwards' });
+      const fading = el.animate(fade, { duration: dur, fill: 'forwards' });
+      fading.playbackRate = move.playbackRate = slowRef.current ? 0.5 : 1;
+      if (!(await run(move))) return;
       if (volta === 0) setArrived(i + 1);
+      // Parada na peça antes do próximo fio.
+      if (i < trace.length - 1 && !(await run(el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: STOP })))) return;
     }
     // Fim da volta: o × da falha fica onde barrou até a volta seguinte; os outros somem e recomeçam.
     const fail = trace[trace.length - 1]?.kind === 'falha';
@@ -330,7 +372,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
   const stop = () => {
     clearTimeout(timer.current);
     token.current++;
-    current.current?.cancel();
+    packetRef.current?.getAnimations().forEach((a) => a.cancel());
     current.current = null;
     if (packetRef.current) packetRef.current.hidden = true;
     setPlaying(false);
@@ -399,13 +441,16 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
       const sb = R(st);
       const inside = (el: HTMLElement, r: DOMRect) => {
         const dx = Math.max(0, sb.left + 4 - r.left) + Math.min(0, sb.right - 4 - r.right);
-        if (!dx) return r;
+        const dy = Math.max(0, sb.top + 4 - r.top) + Math.min(0, sb.bottom - 4 - r.bottom);
+        if (!dx && !dy) return r;
         const [x, y] = `${el.style.translate} 0 0`.split(' ').map((v) => parseFloat(v) || 0);
-        el.style.translate = `${x + dx}px ${y}px`;
-        return new DOMRect(r.x + dx, r.y, r.width, r.height);
+        el.style.translate = `${x + dx}px ${y + dy}px`;
+        return new DOMRect(r.x + dx, r.y + dy, r.width, r.height);
       };
       for (const c of chipEls) chips.push(inside(c, nudge(c, [...fixed, ...solids, ...chips], [0, -0.5, 0.5], [0, -1, -2, -3, -4])));
-      const obstacles = [...fixed, ...solids, ...chips, ...[...st.querySelectorAll('.stage-notes')].map(R)];
+      // Notas: as de canto (.stage-notes) e as presas a uma ligação, que ficam na grade.
+      const notes = [...st.querySelectorAll('.stage-notes, .node.kind-nota > .node-pill')].map(R);
+      const obstacles = [...fixed, ...solids, ...chips, ...notes];
       // Rótulos de ligação: candidatos perto do ponto da rota.
       // Perto da rota primeiro; sem lugar livre, encolhe para só o número (o texto está em "Componentes e ligações");
       // a busca larga é o último recurso, porque um rótulo longe parece de outra ligação.
@@ -430,7 +475,8 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
           l.classList.remove('is-short');
           r = tryAt(wide);
         }
-        placed.push(r);
+        // A busca larga pode empurrar o rótulo para fora do palco (320 px): volta para dentro.
+        placed.push(inside(l, r));
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
     };
@@ -466,10 +512,10 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
   }, [size.w, size.h]);
 
   const togglePause = () => {
-    const a = current.current;
-    if (!a) return;
-    if (paused) a.play();
-    else a.pause();
+    // Movimento e esmaecimento andam juntos: pausa todas as animações do pacote.
+    const all = packetRef.current?.getAnimations() ?? [];
+    if (!current.current || !all.length) return;
+    all.forEach((a) => (paused ? a.play() : a.pause()));
     setPaused(!paused);
   };
 
@@ -501,8 +547,8 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
   const linkLabel = (l: Link) => `${byId.get(l.from)?.label} → ${byId.get(l.to)?.label}`;
 
   // Nota sem ligação, na vista iso: cartão fixo no canto (não ocupa célula).
-  const linked = new Set(scene.links.flatMap((l) => [l.from, l.to]));
-  const cornered = (e: Entity) => iso && e.kind === 'nota' && !linked.has(e.id);
+  const cornered = (e: Entity) => iso && loose(e);
+  const parked = (e: Entity) => narrow && loose(e);
   // Câmera: enquadra os nós do passo (com folga para chips em cima e pílula embaixo).
   const cam = (() => {
     const pts = scene.entities.filter((e) => !cornered(e)).map((e) => ({ x: ox + 2 * (e.col - e.row) * S, y: oy + (e.col + e.row) * S }));
@@ -534,7 +580,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
   const [mw, mh] = [(0.56 * size.w) / cam.k, (0.34 * size.w) / cam.k];
   const gridMask = `radial-gradient(ellipse ${mw}px ${mh}px at ${cam.cx + box.w}px ${cam.cy + box.h}px, #000 0%, rgb(0 0 0 / .92) 42%, rgb(0 0 0 / .35) 78%, transparent 100%)`;
   const renderNode = (e: Entity) => {
-          const p = pos(e);
+          const p = parked(e) ? { x: 50, y: 0 } : pos(e);
           const mark: Mark = !scene.entities.includes(e) ? 'removido' : marks.get(e.id);
           // Vista iso: estado, meta e notas viram chips acima do sólido; a pílula embaixo fica só com o nome.
           const chipsOut = iso && e.kind !== 'nota';
@@ -558,7 +604,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
                 if (el) nodeRefs.current.set(e.id, el);
                 else nodeRefs.current.delete(e.id);
               }}
-              className={`node kind-${e.kind} state-${e.state ?? 'ok'}${mark ? ` mark-${mark}` : ''}`}
+              className={`node kind-${e.kind} state-${e.state ?? 'ok'}${mark ? ` mark-${mark}` : ''}${parked(e) ? ' is-solta' : ''}`}
               style={
                 cornered(e)
                   ? undefined
@@ -608,7 +654,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
             )}
             <button type="button" className="btn btn-sm" aria-pressed={slow} aria-label={t.slowLabel} title={t.slowLabel} onClick={() => {
                 slowRef.current = !slow;
-                if (current.current) current.current.updatePlaybackRate(slowRef.current ? 0.5 : 1);
+                packetRef.current?.getAnimations().forEach((a) => a.updatePlaybackRate(slowRef.current ? 0.5 : 1));
                 setSlow(!slow);
               }}>
               {t.slow}
@@ -619,7 +665,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
       <div
         className={`stage is-${mode}`}
         ref={stageRef}
-        style={{ '--cell': `${cell}px`, '--span-c': span.c } as React.CSSProperties} role="img" aria-label="Diagrama da arquitetura neste passo (descrição em texto abaixo)">
+        style={{ '--cell': `${cell}px`, '--span-c': bands } as React.CSSProperties} role="img" aria-label="Diagrama da arquitetura neste passo (descrição em texto abaixo)">
         <IsoDefs />
         <div
           className="world"

@@ -1368,6 +1368,27 @@
 }
 .node.kind-nota { --half: 7.25rem; }
 .stage.is-narrow .node.kind-nota { --half: 4.1rem; }
+/* Nota solta no palco estreito: faixa própria no topo (Diagram: span.top), abaixo dos controles do traço. */
+.stage.is-narrow .node.kind-nota.is-solta {
+  translate: -50% 0;
+  margin-top: 2.75rem;
+  max-width: 92%;
+}
+/* Palavra mais larga que a peça (32% do palco: 95 px em 320) quebra com hífen em vez de sair do palco
+   ("estatísticas" tinha 114 px). A nota fica fora: mais alta, ela desceria sobre a peça de baixo. */
+.stage.is-narrow .node:not(.kind-nota) .node-label {
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+/* Palco de 320 px: a nota de 4.1rem de meia largura (palavra inteira) invadia a peça ao lado. Aqui ela
+   respeita os 32% e quebra com hífen; um pouco mais alta, mas fora do caminho do "Usuário". */
+@container (width < 20rem) {
+  .stage.is-narrow .node.kind-nota { --half: 16%; }
+  .stage.is-narrow .node.kind-nota .node-label {
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+}
 /* Selo de nota: fora do texto, no canto de fora da pílula (sem cobrir o "?" ou o rótulo). */
 .kind-nota .node-badge {
   top: -1.2rem;
