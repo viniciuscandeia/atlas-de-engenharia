@@ -263,7 +263,14 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
                     </dt>
                     <dd>
                       <span className="metric-value" key={String(v)}>
-                        {fmt(m, v)}
+                        {v === null || v === undefined ? (
+                          <>
+                            <span aria-hidden="true">?</span>
+                            <span className="sr-only">ainda sem valor</span>
+                          </>
+                        ) : (
+                          fmt(m, v)
+                        )}
                       </span>
                       {changed && <Delta m={m} from={old} to={v} compact />}
                       {hasTgt && (
