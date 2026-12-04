@@ -31,13 +31,8 @@ const revisado = revisados[t.id];
 
 <Base title={title} description={t.data.resumo}>
   <div class="ref">
-    <nav class="ref-toc" aria-label="Nesta página">
-      <p class="label">Nesta página</p>
-      <ol>
-        {toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
-      </ol>
-    </nav>
-    <article class="ref-body prose" data-pagefind-body data-pagefind-filter="Seção:Atlas">
+    <!-- Título antes do índice no HTML: no celular a página começa por ele; no desktop a grade põe o índice ao lado. -->
+    <header class="ref-head prose" data-pagefind-body>
       <nav class="crumbs text-small" aria-label="Você está em" data-pagefind-ignore>
         <ol>
           <li><a href={url('/atlas/')}>Atlas</a></li>
@@ -54,6 +49,14 @@ const revisado = revisados[t.id];
           </p>
         )
       }
+    </header>
+    <nav class="ref-toc" aria-label="Nesta página">
+      <p class="label">Nesta página</p>
+      <ol>
+        {toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+      </ol>
+    </nav>
+    <article class="ref-body prose" data-pagefind-body data-pagefind-filter="Seção:Atlas">
       <Content />
       <hr />
       <p class="text-small muted">

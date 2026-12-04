@@ -373,10 +373,19 @@ kbd {
   gap: var(--space-1);
   font-size: var(--text-small);
 }
+/* Cabeçalho, índice e texto: no celular nessa ordem; no desktop o índice vira coluna fixa à esquerda. */
+.ref:not(.ref-solo) {
+  row-gap: var(--space-6);
+}
 @media (min-width: 64em) {
-  .ref {
+  .ref:not(.ref-solo) {
     grid-template-columns: 14rem minmax(0, 1fr);
+    grid-template-areas: 'toc head' 'toc body';
+    grid-template-rows: auto 1fr;
   }
+  .ref-head { grid-area: head; }
+  .ref-toc { grid-area: toc; }
+  .ref-body { grid-area: body; }
   .ref-toc {
     position: sticky;
     top: var(--space-6);

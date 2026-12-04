@@ -30,6 +30,10 @@ for (const k of termos) {
 
 <Base title="Conceitos" description="Todos os termos ensinados nas lições e casos, com onde cada um aparece.">
   <div class="ref">
+    <header class="ref-head prose" data-pagefind-body>
+      <h1>Conceitos</h1>
+      <p class="ref-resumo">Cada termo é ensinado no passo em que aparece pela primeira vez. Aqui estão todos, em ordem alfabética.</p>
+    </header>
     <nav class="ref-toc" aria-label="Letras">
       <p class="label">{termos.length} termos</p>
       <ol class="letras">
@@ -41,8 +45,6 @@ for (const k of termos) {
       </ol>
     </nav>
     <article class="ref-body prose" data-pagefind-body data-pagefind-filter="Seção:Conceitos">
-      <h1>Conceitos</h1>
-      <p class="ref-resumo">Cada termo é ensinado no passo em que aparece pela primeira vez. Aqui estão todos, em ordem alfabética.</p>
       <dl class="conceitos" data-pagefind-weight="10">
         {
           termos.map((k) => (
