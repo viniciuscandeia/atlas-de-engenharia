@@ -247,6 +247,14 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
   // Decisão pendente: o HUD é o do passo anterior, sem variações destacadas.
   const prevHud = pending ? hud : before.hud;
   const shownMetrics = c.metrics.filter((m) => hud[m.id] !== undefined || targets[m.id] !== undefined);
+  // Fora das decisões (lá a consequência já mostra), o "antes → depois" das métricas vai por escrito em
+  // "O que mudou": na faixa ele só existe no title e no leitor de tela.
+  const mudancas = decision
+    ? []
+    : shownMetrics.filter((m) => {
+        const o = before.hud[m.id];
+        return o !== undefined && o !== null && hud[m.id] !== undefined && o !== hud[m.id];
+      });
 
   const kind = step.kind;
   // Glossário: termos dos passos já vistos, em ordem alfabética.
@@ -489,11 +497,18 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
                       <p>{inline(step.callout.text)}</p>
                     </aside>
                   )}
-                  {step.diff.length > 0 && !offPath && (
+                  {((step.diff.length > 0 && !offPath) || mudancas.length > 0) && (
                     <div className="diff">
                       <p className="label">{t.changed}</p>
                       <ul>
-                        {step.diff.map((d, k) => (
+                        {mudancas.map((m) => (
+                          <li key={m.id} className="op-chg">
+                            <span className="diff-glyph" aria-hidden="true">~</span>
+                            <span className="sr-only">{t.diffOps['~']}: </span>
+                            <Delta m={m} from={before.hud[m.id]} to={hud[m.id]} label />
+                          </li>
+                        ))}
+                        {!offPath && step.diff.map((d, k) => (
                           <li key={k} className={`op-${d.op === '-' ? 'rem' : d.op === '+' ? 'add' : 'chg'}`}>
                             <span className="diff-glyph" aria-hidden="true">
                               {d.op === '-' ? '−' : d.op}
