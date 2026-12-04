@@ -418,7 +418,7 @@ export const encurtador = {
     {
       id: 'redirecionamento',
       kind: 'decisao',
-      short: '301 ou 302',
+      short: '301/302',
       title: 'Redirecionamento permanente ou temporário?',
       prompt: 'Quando alguém abre o link curto, que resposta o App devolve?',
       body: [

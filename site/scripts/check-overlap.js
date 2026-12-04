@@ -67,6 +67,11 @@ const check = (label) => {
       if (hit(a.r, b.r)) out.push(`${label}: ${a.kind} "${a.name}" × ${b.kind} "${b.name}"`);
     }
   }
+  // Rótulo curto da barra de passos cortado com reticências (vale só fora do celular, onde a barra é larga).
+  if (W >= 1024)
+    d.querySelectorAll('.steps-short').forEach((e) => {
+      if (e.scrollWidth > e.clientWidth + 1) out.push(`${label}: rótulo de passo "${e.textContent}" cortado`);
+    });
   return out;
 };
 const problems = [];

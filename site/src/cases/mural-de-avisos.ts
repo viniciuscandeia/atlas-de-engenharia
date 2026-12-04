@@ -468,7 +468,7 @@ export const mural = {
     {
       id: 'ganhos-e-custos',
       kind: 'tradeoff',
-      short: 'Ganhos e custos',
+      short: 'Balanço',
       title: 'O que você ganhou e do que abriu mão',
       body: [
         'Toda escolha deste caso trocou uma coisa por outra — isso é um **trade-off**. A hospedagem gerenciada trocou controle por sossego: se ela subir o preço ou sair do ar, você depende dela. O banco trocou simplicidade aparente (um arquivo) por garantia de não perder aviso.',
