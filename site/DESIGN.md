@@ -27,7 +27,7 @@ Especificação completa, com a justificativa de cada regra: [`docs/planejamento
 ## Movimento
 
 - Utilitário único em `src/components/motion.ts` (`reducedMotion`, `finishAll`); preferência do produto vence a do sistema.
-- Traço: um pacote por vez (ponto: requisição lilás cheio, resposta anel verde, cache verde com ✓, fila quadrado âmbar, falha quadrado vermelho com ×), cada salto vai da ponta de um fio à outra (borda da peça, não o centro), esmaece 250 ms ao sair e ao chegar e para ~220 ms na peça antes do fio seguinte (como na referência), repete em laço enquanto o passo está aberto; Pausar para; movimento reduzido não anima.
+- Traço: um pacote por vez (ponto: requisição lilás cheio, resposta anel verde, cache verde com ✓, fila quadrado âmbar, falha quadrado vermelho com ×), cada salto vai da ponta de um fio à outra (borda da peça, não o centro), esmaece 250 ms ao sair e ao chegar e para ~220 ms na peça antes do fio seguinte (como na referência), passa por baixo das etiquetas e das peças (acima só do fio), repete em laço enquanto o passo está aberto; Pausar para; movimento reduzido não anima.
 - Nós: entram 240 ms, saem como fantasma tracejado, reposicionam com FLIP 400 ms.
 - Trilho: fade 110 ms; consequência é o único momento expressivo.
 - Troca de página (View Transitions entre documentos, tipo `pagina`): cabeçalho e trilha fixa ficam parados; o conteúdo antigo esmaece 200 ms e o novo entra 320 ms subindo 0,75rem. A troca de tema (sem tipo) segue circular. Movimento reduzido, do sistema ou do produto, troca direto.

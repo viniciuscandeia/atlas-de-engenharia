@@ -385,7 +385,7 @@
   padding: 0 var(--space-2);
   line-height: 1.5;
   white-space: nowrap;
-  z-index: 1;
+  z-index: 2; /* acima do pacote: o pacote passa por baixo das etiquetas */
 }
 .route-n {
   color: var(--text);
@@ -622,7 +622,7 @@
   font-size: 10px;
   font-weight: 700;
   line-height: 1;
-  z-index: 3;
+  z-index: 1; /* acima do fio, abaixo das etiquetas e das peças */
   pointer-events: none;
 }
 .packet[hidden] { display: none; }
