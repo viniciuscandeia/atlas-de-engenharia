@@ -699,6 +699,28 @@
 }
 
 /* Trilho de passos: sem cartão, só uma linha divisória sobre o palco. Rótulo em todo passo, cortado com reticências. */
+.steps-nav-painel {
+  display: none;
+}
+/* Janela baixa de desktop: a barra sai de baixo do palco (o diagrama ganha ~70 px de altura, escala 0,67 → 0,82
+   a 1280×620) e vai para o topo do painel, só com os números; o título do passo atual vem logo abaixo e cada
+   passo mantém nome no aria-label e no title. */
+@media (min-width: 74em) and (min-height: 36em) and (max-height: 46em) {
+  .steps-nav-palco {
+    display: none;
+  }
+  .steps-nav-painel {
+    display: block;
+    border-top: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .steps-nav-painel .steps-short {
+    display: none;
+  }
+  .steps-nav-painel li {
+    min-inline-size: 2.5rem;
+  }
+}
 .steps-nav {
   border-top: 1px solid var(--border);
   background: var(--surface);

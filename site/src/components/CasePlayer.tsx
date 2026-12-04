@@ -135,6 +135,37 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
 
   const before = i > 0 ? path[i - 1] : { scene: emptyScene(), hud: {} as Hud, targets: {} as Hud };
 
+  // Barra de passos: embaixo do palco; em janela baixa de desktop, o CSS mostra a cópia do topo do painel
+  // (só números) e o diagrama ganha a altura. A oculta fica em display: none, fora da árvore de acessibilidade.
+  const stepsNav = (onde: 'palco' | 'painel') => (
+          <nav className={`steps-nav steps-nav-${onde}`} aria-label="Passos do caso">
+            <ol>
+              {c.steps.map((s, k) => (
+                <li
+                  key={s.id}
+                  className={`${k === i ? 'is-current' : ''}${k < i ? ' is-past' : ''}${Math.abs(k - i) <= 1 ? ' is-near' : ''}`}
+                >
+                  <a
+                    href={`#passo-${k + 1}`}
+                    aria-current={k === i ? 'step' : undefined}
+                    title={s.short}
+                    aria-label={`${t.step} ${k + 1} ${t.of} ${n}: ${t.stepKinds[s.kind]} — ${s.title}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      go(k);
+                    }}
+                  >
+                    <span className={`steps-n k-${s.kind}`} aria-hidden="true">
+                      <span>{k + 1}</span>
+                    </span>
+                    <span className="steps-short">{s.short}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+  );
+
   // O que o palco mostra agora.
   let scene: SceneState = path[i].scene;
   let hud: Hud = path[i].hud;
@@ -180,9 +211,10 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
   // Linha do tempo acompanha o passo atual.
   useEffect(() => {
     // Rola só a lista (scrollIntoView rolaria a página inteira no celular).
-    const li = rootRef.current?.querySelector<HTMLElement>('.steps-nav li.is-current');
-    const ol = li?.parentElement;
-    if (li && ol) ol.scrollTo({ left: li.offsetLeft - ol.clientWidth / 2 + li.clientWidth / 2 });
+    rootRef.current?.querySelectorAll<HTMLElement>('.steps-nav li.is-current').forEach((li) => {
+      const ol = li.parentElement!;
+      ol.scrollTo({ left: li.offsetLeft - ol.clientWidth / 2 + li.clientWidth / 2 });
+    });
   }, [i]);
 
   // Objetivos e Glossário fecham com Esc e com clique fora (painel sai animado).
@@ -346,32 +378,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
 
           <Diagram scene={scene} prev={pending ? null : before.scene} trace={trace} playKey={playKey} reduce={reduce} />
 
-          <nav className="steps-nav" aria-label="Passos do caso">
-            <ol>
-              {c.steps.map((s, k) => (
-                <li
-                  key={s.id}
-                  className={`${k === i ? 'is-current' : ''}${k < i ? ' is-past' : ''}${Math.abs(k - i) <= 1 ? ' is-near' : ''}`}
-                >
-                  <a
-                    href={`#passo-${k + 1}`}
-                    aria-current={k === i ? 'step' : undefined}
-                    title={s.short}
-                    aria-label={`${t.step} ${k + 1} ${t.of} ${n}: ${t.stepKinds[s.kind]} — ${s.title}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      go(k);
-                    }}
-                  >
-                    <span className={`steps-n k-${s.kind}`} aria-hidden="true">
-                      <span>{k + 1}</span>
-                    </span>
-                    <span className="steps-short">{s.short}</span>
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
+          {stepsNav('palco')}
         </section>
 
         <section className="rail" aria-labelledby="step-title">
@@ -444,6 +451,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
               <Icon name="movimento" size={18} />
             </button>
           </div>
+          {stepsNav('painel')}
           <div className="rail-scroll" tabIndex={-1}>
             <div className="rail-content" key={i}>
               <div className="rail-meta">
