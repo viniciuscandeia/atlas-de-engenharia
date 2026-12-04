@@ -141,17 +141,20 @@
   overflow-x: auto;
   scrollbar-width: none;
 }
-.hud[data-fade='r'] {
+:is(.hud, .steps-nav ol)[data-fade='r'] {
   mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
 }
-.hud[data-fade='l'] {
+:is(.hud, .steps-nav ol)[data-fade='l'] {
   mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent);
 }
-.hud[data-fade='lr'] {
+:is(.hud, .steps-nav ol)[data-fade='lr'] {
   mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
 }
 .hud:focus-visible {
   outline-offset: -2px;
+}
+.hud:focus-visible,
+.steps-nav ol:has(:focus-visible) {
   mask-image: none; /* o anel de foco aparece inteiro */
 }
 .hud-list {

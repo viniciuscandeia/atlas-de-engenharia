@@ -53,7 +53,7 @@ const publicados = trilha.filter((i) => !isPlanejado(i));
                   0/{prontos}
                 </span>
               ) : (
-                <span class="text-small muted">{t.emBreve}</span>
+                <span class="muted em-breve">{t.emBreve}</span>
               )}
             </summary>
             <ol class="trail-steps">
@@ -63,7 +63,7 @@ const publicados = trilha.filter((i) => !isPlanejado(i));
                     <span class="item is-planejado">
                       <Icon name={i.formato} size={18} />
                       <span class="item-titulo" lang={tituloPlanejado(i.id) ? undefined : pt}>{tituloPlanejado(i.id) ?? i.title}</span>
-                      <span class="text-small muted">{t.emBreve}</span>
+                      <span class="muted em-breve">{t.emBreve}</span>
                     </span>
                   </li>
                 ) : (

@@ -48,6 +48,18 @@ interface Props {
   previos?: Conceito[];
 }
 
+
+// Borda que esconde conteúdo rolável esmaece (l, r ou lr): sem barra visível, é o sinal de que rola.
+const fadeDe = (el: HTMLElement) =>
+  el.scrollWidth > el.clientWidth + 1
+    ? (el.scrollLeft > 1 ? 'l' : '') + (el.scrollLeft + el.clientWidth < el.scrollWidth - 1 ? 'r' : '')
+    : '';
+const marcarFade = (el: HTMLElement) => {
+  const f = fadeDe(el);
+  if (f) el.dataset.fade = f;
+  else delete el.dataset.fade;
+};
+
 export default function CasePlayer({ c, base, atlasTitles, proximo, previos = [] }: Props) {
   const path = useMemo(() => timeline(c), [c]);
   const n = c.steps.length;
@@ -67,16 +79,22 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
   const [hudFade, setHudFade] = useState('');
   const medirHud = () => {
     const el = hudRef.current!;
-    const rola = el.scrollWidth > el.clientWidth + 1;
-    setHudRola(rola);
-    setHudFade(rola ? (el.scrollLeft > 1 ? 'l' : '') + (el.scrollLeft + el.clientWidth < el.scrollWidth - 1 ? 'r' : '') : '');
+    setHudRola(el.scrollWidth > el.clientWidth + 1);
+    setHudFade(fadeDe(el));
   };
   useEffect(() => {
     const el = hudRef.current!;
     const ro = new ResizeObserver(medirHud);
     ro.observe(el);
     ro.observe(el.firstElementChild!);
-    return () => ro.disconnect();
+    // Barra de passos: mesmo esmaecimento, direto no DOM (as duas cópias, palco e painel).
+    const ols = rootRef.current!.querySelectorAll<HTMLElement>('.steps-nav ol');
+    const ro2 = new ResizeObserver(() => ols.forEach(marcarFade));
+    ols.forEach((ol) => ro2.observe(ol));
+    return () => {
+      ro.disconnect();
+      ro2.disconnect();
+    };
   }, []);
   const moved = useRef(false);
 
@@ -139,7 +157,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
   // (só números) e o diagrama ganha a altura. A oculta fica em display: none, fora da árvore de acessibilidade.
   const stepsNav = (onde: 'palco' | 'painel') => (
           <nav className={`steps-nav steps-nav-${onde}`} aria-label="Passos do caso">
-            <ol>
+            <ol onScroll={(e) => marcarFade(e.currentTarget)}>
               {c.steps.map((s, k) => (
                 <li
                   key={s.id}
@@ -214,6 +232,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
     rootRef.current?.querySelectorAll<HTMLElement>('.steps-nav li.is-current').forEach((li) => {
       const ol = li.parentElement!;
       ol.scrollTo({ left: li.offsetLeft - ol.clientWidth / 2 + li.clientWidth / 2 });
+      marcarFade(ol);
     });
   }, [i]);
 

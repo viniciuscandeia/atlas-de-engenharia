@@ -601,6 +601,7 @@ kbd {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  font-size: var(--text-ui); /* navegação é chrome (14 px): nome do módulo cabe numa linha */
   padding: var(--space-2);
   border-radius: var(--radius-control);
   cursor: pointer;
@@ -659,6 +660,12 @@ kbd {
 }
 .item.is-planejado {
   color: var(--text-muted);
+}
+/* Selo curto: não disputa largura com o nome (que quebrava em 2 ou 3 linhas). */
+.em-breve {
+  flex: none;
+  font-size: var(--text-label);
+  white-space: nowrap;
 }
 .item[data-status='concluido'] .item-estado {
   color: var(--status-positive);
