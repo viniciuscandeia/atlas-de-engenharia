@@ -236,13 +236,14 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
     });
   }, [i]);
 
-  // Objetivos e Glossário fecham com Esc e com clique fora (painel sai animado).
+  // Objetivos, Glossário e "Componentes e ligações" fecham com Esc e com clique fora (painel sai animado).
   useEffect(() => {
     const close = (keep?: Node | null) => {
       const g = goalsRef.current;
       if (g && !g.contains(keep ?? null)) closeDetails(g, () => toggleGoals(false));
-      const d = glossRef.current;
-      if (d && !d.contains(keep ?? null)) closeDetails(d);
+      for (const d of [glossRef.current, rootRef.current?.querySelector<HTMLDetailsElement>('.diagram-text')]) {
+        if (d && !d.contains(keep ?? null)) closeDetails(d);
+      }
     };
     const onDown = (e: PointerEvent) => close(e.target as Node);
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();

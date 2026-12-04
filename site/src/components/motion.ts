@@ -33,6 +33,9 @@ export const EASE_STANDARD = 'cubic-bezier(0.2, 0, 0.38, 0.9)';
 /** Fecha um <details> com o painel (último filho) saindo animado; `done` fecha de fato. */
 export function closeDetails(d: HTMLDetailsElement | null, done?: () => void) {
   if (!d?.open || d.dataset.closing) return;
+  // Foco dentro do painel que vai sumir volta ao botão que o abriu (senão cai no <body>).
+  const summary = d.querySelector<HTMLElement>(':scope > summary');
+  if (summary && d.contains(document.activeElement) && document.activeElement !== summary) summary.focus();
   const finish = done ?? (() => (d.open = false));
   const panel = d.lastElementChild as HTMLElement | null;
   if (reducedMotion() || !panel) return finish();
