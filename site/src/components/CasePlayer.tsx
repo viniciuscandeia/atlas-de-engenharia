@@ -292,6 +292,18 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
   );
   const reachedCount = reached.filter(Boolean).length;
 
+  const goalsList = (cls: string) => (
+    <ul className={cls}>
+      {c.objetivos.map((g, k) => (
+        <li key={g} className={reached[k] ? 'is-done' : ''}>
+          <span aria-hidden="true">{reached[k] ? '✓' : '○'}</span>
+          <span className="sr-only">{reached[k] ? 'concluído: ' : 'pendente: '}</span>
+          {g}
+        </li>
+      ))}
+    </ul>
+  );
+
   const toggleGoals = (open: boolean) => {
     setGoalsOpen(open);
     save('pd:v1:objetivos-aberto', open);
@@ -412,15 +424,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
                   {reachedCount}/{c.objetivos.length}
                 </span>
               </summary>
-              <ul className="goals-panel">
-                {c.objetivos.map((g, k) => (
-                  <li key={g} className={reached[k] ? 'is-done' : ''}>
-                    <span aria-hidden="true">{reached[k] ? '✓' : '○'}</span>
-                    <span className="sr-only">{reached[k] ? 'concluído: ' : 'pendente: '}</span>
-                    {g}
-                  </li>
-                ))}
-              </ul>
+              {goalsList('goals-panel')}
             </details>
             <details className="goals glossary" ref={glossRef}>
               <summary className="btn btn-ghost" onClick={(ev) => onSummaryClick(ev)}>
@@ -601,6 +605,16 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
               <kbd>←</kbd> <kbd>→</kbd> passos
             </span>
           </div>
+          {/* Em tela alta de desktop, os objetivos ficam sempre à vista sob a navegação (o botão some pelo CSS). */}
+          <section className="goals-fixas" aria-labelledby="goals-fixas-t">
+            <h2 id="goals-fixas-t" className="label">
+              {t.goals}{' '}
+              <span className="count">
+                {reachedCount}/{c.objetivos.length}
+              </span>
+            </h2>
+            {goalsList('goals-list')}
+          </section>
         </section>
       </div>
     </div>
