@@ -473,6 +473,20 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
     setPaused(!paused);
   };
 
+  // Atalhos R (repetir) e Espaço (pausar) chegam do CasePlayer como eventos no palco.
+  useEffect(() => {
+    const st = stageRef.current;
+    if (!st || trace.length === 0 || reduce) return;
+    const repetir = () => play();
+    const pausar = () => playing && togglePause();
+    st.addEventListener('pd:repetir', repetir);
+    st.addEventListener('pd:pausar', pausar);
+    return () => {
+      st.removeEventListener('pd:repetir', repetir);
+      st.removeEventListener('pd:pausar', pausar);
+    };
+  });
+
   // Notas que já chegaram (persistem no nó de destino).
   const notes = new Map<string, string[]>();
   trace.slice(0, arrived).forEach((h) => {

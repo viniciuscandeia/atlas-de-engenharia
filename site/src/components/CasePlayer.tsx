@@ -281,6 +281,16 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
       if (el && (el.closest('input, textarea, select, dialog, [role=radiogroup], [role=region]') || el.isContentEditable)) return;
       if (e.key === 'ArrowRight' && !pending) go(i + 1);
       if (e.key === 'ArrowLeft') go(i - 1);
+      // R e Espaço só com o foco dentro do caso (exceção do WCAG 2.1.4) e fora de botão e link, onde
+      // Espaço já ativa o controle. Espaço só na tela única de desktop: em coluna única ele rola a página.
+      const root = rootRef.current;
+      if (!root || !el || !root.contains(el) || el.closest('button, a, summary')) return;
+      const stage = root.querySelector('.diagram > .stage');
+      if (e.key === 'r' || e.key === 'R') stage?.dispatchEvent(new Event('pd:repetir'));
+      if (e.key === ' ' && matchMedia('(min-width: 74em) and (min-height: 36em)').matches) {
+        e.preventDefault();
+        stage?.dispatchEvent(new Event('pd:pausar'));
+      }
     };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
@@ -602,7 +612,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
               </span>
             )}
             <span className="text-small muted kbd-hint" aria-hidden="true">
-              <kbd>←</kbd> <kbd>→</kbd> passos
+              <kbd>←</kbd> <kbd>→</kbd> passos · <kbd>R</kbd> repetir · <kbd>Espaço</kbd> pausar
             </span>
           </div>
           {/* Em tela alta de desktop, os objetivos ficam sempre à vista sob a navegação (o botão some pelo CSS). */}
