@@ -99,9 +99,16 @@ const ogImage = new URL(url(locale === 'en' ? '/og-en.png' : '/og-pt.png'), Astr
         );
       });
 
-      // Tabela que rola de lado vira região focável e rotulada (o teclado rola, inclusive no Safari);
-      // a que cabe fica sem parada de Tab nem landmark a mais.
-      const tabelas = document.querySelectorAll<HTMLElement>('.tabela');
+      // Tabela ou bloco de código que rola de lado vira região focável e rotulada (o teclado rola, inclusive
+      // no Safari); o que cabe fica sem parada de Tab nem landmark a mais. Código: rótulo do negrito logo
+      // antes ("1. Árvore: …") ou do título anterior.
+      document.querySelectorAll<HTMLElement>('.prose pre').forEach((pre) => {
+        let h = pre.previousElementSibling;
+        if (!(h?.tagName === 'P' && h.textContent === h.querySelector(':scope > strong')?.textContent))
+          while (h && !/^H[2-6]$/.test(h.tagName)) h = h.previousElementSibling;
+        pre.dataset.rotulo = h ? `Código: ${h.textContent!.trim()}` : 'Código';
+      });
+      const tabelas = document.querySelectorAll<HTMLElement>('.tabela, .prose pre');
       if (tabelas.length) {
         const ro = new ResizeObserver((es) =>
           es.forEach(({ target }) => {
