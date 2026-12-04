@@ -110,6 +110,21 @@ const publicados = trilha.filter((i) => !isPlanejado(i));
     </div>
   </div>
 </dialog>
+<!-- Trilha fixa aberta já na primeira pintura (antes do script de módulo): sem isso a troca de página
+     mostra a coluna vazia até o script rodar. Mesmas condições de pode()/sincronizar() abaixo. -->
+<script is:inline>
+  (() => {
+    const g = document.getElementById('gaveta');
+    const cab = document.querySelector('.site-header');
+    if (cab) document.documentElement.style.setProperty('--header-h', cab.offsetHeight + 'px');
+    let quer = false;
+    try {
+      quer = localStorage.getItem('pd:v1:trilha-fixa') !== 'fechada';
+    } catch {}
+    if (quer && document.body.classList.contains('app') && matchMedia('(min-width: 90em) and (min-height: 36em)').matches)
+      g.setAttribute('open', '');
+  })();
+</script>
 
 <script>
   import { estado, metaDe } from '../lib/progresso';
@@ -155,7 +170,7 @@ const publicados = trilha.filter((i) => !isPlanejado(i));
     try {
       quer = pode() && localStorage.getItem(KEY) !== 'fechada';
     } catch {}
-    if (quer && !g.open) abrirFixa();
+    if (quer) abrirFixa(); // já aberta pelo script inline: só preenche os estados
     else if (!pode() && fixa()) g.close();
   }
   // A coluna fixa começa abaixo do cabeçalho (que fica inteiro em cima, como na referência).
