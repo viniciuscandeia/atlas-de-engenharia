@@ -300,8 +300,21 @@ kbd {
   max-inline-size: 100%;
   overflow-x: auto;
   border-collapse: collapse;
-  font-size: var(--text-small);
-  line-height: 1.45;
+  font-size: var(--text-lesson); /* célula é texto de leitura: 16 px */
+  line-height: 1.5;
+  /* anywhere (da prosa) deixa a tabela encolher coluna até partir "01" em "0/1"; break-word só quebra o que não cabe. */
+  overflow-wrap: break-word;
+  /* Sombra de rolagem só em CSS: a capa (local) rola junto e esconde a sombra (scroll) na borda alcançada,
+     então a sombra só aparece do lado onde ainda há coluna escondida. A capa é --bg: tabela só vive na prosa. */
+  --sombra: rgb(0 0 0 / 0.3);
+  background:
+    linear-gradient(to right, var(--bg) 40%, transparent) left / 2.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--bg) 40%, transparent) right / 2.5rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, var(--sombra), transparent) left / 1rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, var(--sombra), transparent) right / 1rem 100% no-repeat scroll;
+}
+:root[data-theme='dark'] .prose table {
+  --sombra: rgb(0 0 0 / 0.6);
 }
 .prose th,
 .prose td {
