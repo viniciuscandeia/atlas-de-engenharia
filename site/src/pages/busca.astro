@@ -16,7 +16,23 @@ const base = import.meta.env.BASE_URL;
     s.src = `${base}pagefind/pagefind-ui.js`;
     s.onload = () => {
       // eslint-disable-next-line no-undef
+      // Filtro aberto só quando fica ao lado dos resultados (painel 260 + vão 60 + resultados 400, na escala do
+      // Pagefind); empilhado no celular, aberto empurraria o primeiro resultado 170 px para baixo.
+      const box = document.getElementById('search');
+      const escala = parseFloat(getComputedStyle(box).getPropertyValue('--pagefind-ui-scale')) || 1;
+      const aoLado = box.clientWidth >= 720 * escala;
       const ui = new PagefindUI({ element: '#search', showSubResults: true, openFilters: ['Seção'], showImages: false, baseUrl: base, autofocus: true, translations: { placeholder: 'Buscar' } });
+      // Com um filtro só, o Pagefind abre o grupo sempre; no celular, fecha uma vez quando ele aparece.
+      if (!aoLado) {
+        const fechar = new MutationObserver(() => {
+          const d = box.querySelector('.pagefind-ui__filter-block');
+          if (d) {
+            d.open = false;
+            fechar.disconnect();
+          }
+        });
+        fechar.observe(box, { childList: true, subtree: true });
+      }
       // ?q= vindo de link ou do buscador do navegador já abre com o resultado.
       const q = new URLSearchParams(location.search).get('q');
       if (q) ui.triggerSearch(q);
@@ -116,6 +132,10 @@ const base = import.meta.env.BASE_URL;
     font-size: 1rem;
     line-height: 1.5;
     overflow-wrap: anywhere;
+  }
+  /* O vão de 45 px entre filtro e resultados também valia entre linhas quando a coluna quebra (celular). */
+  .search-page :global(.pagefind-ui .pagefind-ui__drawer) {
+    row-gap: var(--space-2);
   }
   .search-page :global(.pagefind-ui__result-inner) {
     overflow-wrap: anywhere; /* URL longa no trecho não estoura a 320 px */
