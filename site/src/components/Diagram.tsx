@@ -81,6 +81,11 @@ function toD(pts: Pt[], r: number): string {
     const [p, q, n] = [pts[i - 1], pts[i], pts[i + 1]];
     const l1 = Math.hypot(q.x - p.x, q.y - p.y);
     const l2 = Math.hypot(n.x - q.x, n.y - q.y);
+    // Trecho de comprimento zero (pontos repetidos, palco ainda sem tamanho): sem curva, senão 0/0 vira NaN no path.
+    if (!l1 || !l2) {
+      d += `L${q.x.toFixed(1)} ${q.y.toFixed(1)}`;
+      continue;
+    }
     const k = Math.min(r, l1 / 2, l2 / 2);
     const s = { x: q.x - ((q.x - p.x) / l1) * k, y: q.y - ((q.y - p.y) / l1) * k };
     const e = { x: q.x + ((n.x - q.x) / l2) * k, y: q.y + ((n.y - q.y) / l2) * k };

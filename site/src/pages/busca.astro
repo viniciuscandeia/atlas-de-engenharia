@@ -20,6 +20,57 @@ const base = import.meta.env.BASE_URL;
       // ?q= vindo de link ou do buscador do navegador já abre com o resultado.
       const q = new URLSearchParams(location.search).get('q');
       if (q) ui.triggerSearch(q);
+
+      // Casos, lições e conceitos primeiro: o atlas tem dezenas de páginas por assunto e enterra o que ensina do zero.
+      const destaque = document.createElement('section');
+      destaque.className = 'destaque';
+      destaque.hidden = true;
+      let pf;
+      let seq = 0;
+      let espera;
+      const destacar = async (termo) => {
+        const my = ++seq;
+        termo = termo.trim();
+        if (!termo) return void (destaque.hidden = true);
+        pf ??= await import(`${base}pagefind/pagefind.js`);
+        const r = await pf.search(termo, { filters: { 'Seção': { any: ['Caso', 'Lição', 'Conceitos'] } } });
+        const top = await Promise.all((r?.results ?? []).slice(0, 3).map((x) => x.data()));
+        if (my !== seq) return;
+        destaque.hidden = top.length === 0;
+        destaque.replaceChildren();
+        const h = document.createElement('h2');
+        h.className = 'label';
+        h.textContent = 'Nos casos e conceitos';
+        const ul = document.createElement('ul');
+        for (const d of top) {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = d.url;
+          a.textContent = d.meta.title;
+          const p = document.createElement('p');
+          p.innerHTML = d.excerpt; // trecho do nosso próprio índice, com <mark>
+          li.append(a, p);
+          ul.append(li);
+        }
+        destaque.append(h, ul);
+      };
+      // A área de resultados só existe depois da primeira busca, e o Svelte a refaz: reinsere o bloco quando preciso.
+      new MutationObserver(() => {
+        const area = document.querySelector('.pagefind-ui__results-area');
+        if (area && destaque.parentNode !== area) area.prepend(destaque);
+      }).observe(document.getElementById('search'), { childList: true, subtree: true });
+      const campo = document.querySelector('.pagefind-ui__search-input');
+      campo?.addEventListener('input', () => {
+        clearTimeout(espera);
+        espera = setTimeout(() => destacar(campo.value), 250);
+      });
+      // "Limpar" não dispara input; e só existe com texto no campo, então escuta por delegação.
+      document.getElementById('search').addEventListener('click', (e) => {
+        if (!e.target.closest('.pagefind-ui__search-clear')) return;
+        seq++;
+        destaque.hidden = true;
+      });
+      if (q) destacar(q);
     };
     s.onerror = () => {
       document.getElementById('search').textContent = 'Índice de busca indisponível (gerado só no build).';
@@ -42,6 +93,29 @@ const base = import.meta.env.BASE_URL;
     --pagefind-ui-scale: 0.75; /* campo de 48 px; o ícone acompanha a escala */
     --pagefind-ui-border-width: 1px;
     --pagefind-ui-border-radius: 6px;
+  }
+  .search-page :global(.destaque) {
+    margin-block: var(--space-4) var(--space-6);
+    padding: var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+  }
+  .search-page :global(.destaque ul) {
+    list-style: none;
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+  .search-page :global(.destaque a) {
+    font-weight: 600;
+  }
+  .search-page :global(.destaque p) {
+    margin: var(--space-1) 0 0;
+    font-size: 1rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
   }
   .search-page :global(.pagefind-ui__result-inner) {
     overflow-wrap: anywhere; /* URL longa no trecho não estoura a 320 px */
