@@ -141,8 +141,18 @@
   overflow-x: auto;
   scrollbar-width: none;
 }
+.hud[data-fade='r'] {
+  mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+}
+.hud[data-fade='l'] {
+  mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent);
+}
+.hud[data-fade='lr'] {
+  mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+}
 .hud:focus-visible {
   outline-offset: -2px;
+  mask-image: none; /* o anel de foco aparece inteiro */
 }
 .hud-list {
   flex: none; /* não encolhe: a faixa rola em vez de a legenda cobrir a última métrica */

@@ -62,10 +62,18 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
   const rootRef = useRef<HTMLDivElement>(null);
   // Faixa de métricas que rola de lado vira região focável e rotulada (o teclado rola, inclusive no Safari).
   const hudRef = useRef<HTMLDivElement>(null);
+  // A borda que esconde métricas esmaece (l, r ou lr): sem barra visível, é o sinal de que a faixa rola.
   const [hudRola, setHudRola] = useState(false);
+  const [hudFade, setHudFade] = useState('');
+  const medirHud = () => {
+    const el = hudRef.current!;
+    const rola = el.scrollWidth > el.clientWidth + 1;
+    setHudRola(rola);
+    setHudFade(rola ? (el.scrollLeft > 1 ? 'l' : '') + (el.scrollLeft + el.clientWidth < el.scrollWidth - 1 ? 'r' : '') : '');
+  };
   useEffect(() => {
     const el = hudRef.current!;
-    const ro = new ResizeObserver(() => setHudRola(el.scrollWidth > el.clientWidth + 1));
+    const ro = new ResizeObserver(medirHud);
     ro.observe(el);
     ro.observe(el.firstElementChild!);
     return () => ro.disconnect();
@@ -106,6 +114,22 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
   const decision = isDecision(step) ? (step as DecisionStep) : null;
   const chosen = decision ? progress.escolhas[decision.id] : undefined;
   const pending = !!decision && !chosen;
+
+  // Faixa que rola: ao trocar de passo, a última métrica que mudou ou entrou fica à vista
+  // (as novas entram no fim, justamente a parte escondida).
+  useEffect(() => {
+    const h = hudRef.current!;
+    const m = [...h.querySelectorAll<HTMLElement>('.metric.is-changed, .metric.is-new')].pop();
+    if (!m || h.scrollWidth <= h.clientWidth + 1) return;
+    const folga = 40; // a borda esmaecida
+    const alvo =
+      m.offsetLeft + m.offsetWidth > h.scrollLeft + h.clientWidth - folga
+        ? m.offsetLeft + m.offsetWidth - h.clientWidth + folga
+        : m.offsetLeft < h.scrollLeft + folga
+          ? m.offsetLeft - folga
+          : null;
+    if (alvo !== null) h.scrollTo({ left: alvo, behavior: reducedMotion() ? 'auto' : 'smooth' });
+  }, [i, chosen]);
 
   const before = i > 0 ? path[i - 1] : { scene: emptyScene(), hud: {} as Hud, targets: {} as Hud };
 
@@ -245,6 +269,8 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
           <div
             className="hud"
             ref={hudRef}
+            onScroll={medirHud}
+            data-fade={hudFade || undefined}
             {...(hudRola && { tabIndex: 0, role: 'region', 'aria-label': t.metrics })}
           >
             <dl className="hud-list">
@@ -253,6 +279,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
                 const old = prevHud[m.id];
                 const tgt = targets[m.id];
                 const changed = old !== undefined && old !== null && old !== v && v !== undefined;
+                const novo = i > 0 && old === undefined && v !== undefined;
                 const worse =
                   m.better !== 'neutral' &&
                   typeof v === 'number' &&
@@ -263,7 +290,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
                 return (
                   <div
                     key={m.id}
-                    className={`metric${worse ? ' is-bad' : ''}${changed ? ' is-changed' : ''}`}
+                    className={`metric${worse ? ' is-bad' : ''}${changed ? ' is-changed' : ''}${novo ? ' is-new' : ''}`}
                     title={`${m.label}${hasTgt ? ` · meta ${tgtText}` : ''}${changed ? ` · era ${fmt(m, old)}` : ''}`}
                   >
                     <dt className="label">
