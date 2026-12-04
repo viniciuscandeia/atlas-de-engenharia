@@ -47,6 +47,8 @@ export const t: Strings = {
   prevHop: 'Previous hop',
   nextHop: 'Next hop',
   slow: '0.5×',
+  slowLabel: 'Speed 0.5×',
+  traceControls: 'Trace controls',
   components: 'Components and links',
   route: 'Request path',
   fechar: 'Close',

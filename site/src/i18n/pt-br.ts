@@ -57,6 +57,8 @@ export const t = {
   prevHop: 'Salto anterior',
   nextHop: 'Próximo salto',
   slow: '0,5×',
+  slowLabel: 'Velocidade 0,5×',
+  traceControls: 'Controles do traço',
   components: 'Componentes e ligações',
   route: 'Caminho da requisição',
   // Cabeçalho, gaveta e rodapé

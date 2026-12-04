@@ -580,11 +580,11 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
 
   return (
     <div className="diagram">
-      <div className="diagram-controls" role="group" aria-label="Controles do traço">
+      <div className="diagram-controls" role="group" aria-label={t.traceControls}>
         {trace.length > 0 && !reduce && (
           <>
             {playing ? (
-              <button type="button" className="btn btn-sm" onClick={togglePause} aria-pressed={paused}>
+              <button type="button" className="btn btn-sm" onClick={togglePause}>
                 {paused ? t.play : t.pause}
               </button>
             ) : (
@@ -592,7 +592,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
                 {t.replay}
               </button>
             )}
-            <button type="button" className="btn btn-sm" aria-pressed={slow} onClick={() => {
+            <button type="button" className="btn btn-sm" aria-pressed={slow} aria-label={t.slowLabel} title={t.slowLabel} onClick={() => {
                 slowRef.current = !slow;
                 if (current.current) current.current.updatePlaybackRate(slowRef.current ? 0.5 : 1);
                 setSlow(!slow);
