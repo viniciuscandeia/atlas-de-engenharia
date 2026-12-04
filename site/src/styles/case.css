@@ -1606,11 +1606,13 @@
   }
 }
 /* Coluna única com palco em perspectiva (tablet, notebook estreito): a altura acompanha a janela. Presa em
-   22rem, a câmera reduzia o desenho a 0,67 (texto de 11 px vira 7 px) mesmo com tela alta sobrando. */
+   22rem, a câmera reduzia o desenho a 0,67 (texto de 11 px vira 7 px) mesmo com tela alta sobrando.
+   24.5rem = o que fica em volta do palco na primeira tela (cabeçalho, título do passo, métricas, legenda,
+   barra de passos): o palco só cresce até onde "Próximo" ainda aparece sem rolar. */
 @media not ((min-width: 74em) and (min-height: 36em)) {
   @container (width >= 720px) {
     .diagram > .stage {
-      min-height: clamp(22rem, 50dvh, 36rem);
+      min-height: clamp(22rem, max(50dvh, 100dvh - 24.5rem), 36rem);
     }
   }
 }
