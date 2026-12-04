@@ -19,6 +19,9 @@ const locale = localeOf(Astro.url);
 const t = strings[locale];
 const { title, description = t.tagline, app = false, atual, labelledby } = Astro.props;
 const fullTitle = title === t.siteName ? title : `${title} · ${t.siteName}`;
+// Link colado em chat ou rede social: título, resumo e cartão (public/og-*.png, 1200 × 630).
+const canonical = /\/404\/?$/.test(Astro.url.pathname) ? undefined : new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(url(locale === 'en' ? '/og-en.png' : '/og-pt.png'), Astro.site);
 ---
 
 <!doctype html>
@@ -28,6 +31,18 @@ const fullTitle = title === t.siteName ? title : `${title} · ${t.siteName}`;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={t.siteName} />
+    <meta property="og:locale" content={locale === 'en' ? 'en_US' : 'pt_BR'} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${t.siteName}: ${t.tagline}`} />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href={url('/icone.svg')} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
     <meta name="theme-color" content="#f3f0eb" media="(prefers-color-scheme: light)" />
