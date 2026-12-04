@@ -116,11 +116,13 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
   const pending = !!decision && !chosen;
 
   // Faixa que rola: ao trocar de passo, a última métrica que mudou ou entrou fica à vista
-  // (as novas entram no fim, justamente a parte escondida).
+  // (as novas entram no fim, justamente a parte escondida); sem mudança, a faixa volta ao começo.
   useEffect(() => {
     const h = hudRef.current!;
     const m = [...h.querySelectorAll<HTMLElement>('.metric.is-changed, .metric.is-new')].pop();
-    if (!m || h.scrollWidth <= h.clientWidth + 1) return;
+    if (h.scrollWidth <= h.clientWidth + 1) return;
+    const behavior = reducedMotion() ? 'auto' : 'smooth';
+    if (!m) return void h.scrollTo({ left: 0, behavior }); // nada mudou: volta ao começo da faixa
     const folga = 40; // a borda esmaecida
     const alvo =
       m.offsetLeft + m.offsetWidth > h.scrollLeft + h.clientWidth - folga
@@ -128,7 +130,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
         : m.offsetLeft < h.scrollLeft + folga
           ? m.offsetLeft - folga
           : null;
-    if (alvo !== null) h.scrollTo({ left: alvo, behavior: reducedMotion() ? 'auto' : 'smooth' });
+    if (alvo !== null) h.scrollTo({ left: alvo, behavior });
   }, [i, chosen]);
 
   const before = i > 0 ? path[i - 1] : { scene: emptyScene(), hud: {} as Hud, targets: {} as Hud };
@@ -620,7 +622,7 @@ function Delta({
         </span>
       </span>
     ) : (
-    <span className={`metric-delta${worse ? ' is-worse' : num ? ' is-better' : ''}`}>
+    <span className={`metric-delta${worse ? ' is-worse' : num && m.better !== 'neutral' ? ' is-better' : ''}`}>
       {label && <>{m.label}: </>}
       {from === undefined || from === null ? fmt(m, to) : `${fmt(m, from)} → ${fmt(m, to)}`}
       {arrow && <span aria-hidden="true"> {arrow}</span>}
