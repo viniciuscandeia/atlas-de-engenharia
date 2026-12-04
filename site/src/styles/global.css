@@ -314,7 +314,7 @@ kbd {
     radial-gradient(farthest-side at 100% 50%, var(--sombra), transparent) right / 1rem 100% no-repeat scroll;
 }
 :root[data-theme='dark'] .prose table {
-  --sombra: rgb(0 0 0 / 0.6);
+  --sombra: rgb(255 255 255 / 0.16); /* sombra escura some no fundo escuro: vira brilho */
 }
 .prose th,
 .prose td {
