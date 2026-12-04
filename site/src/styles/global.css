@@ -542,6 +542,10 @@ kbd {
   font-weight: 600;
 }
 /* Gaveta do curso */
+.gaveta {
+  /* O rodapé fixo (~124 px) não pode cobrir o item que o Tab traz para a vista (WCAG 2.4.11). */
+  scroll-padding-block-end: 8.5rem;
+}
 .gaveta .trail-inner {
   display: flex;
   flex-direction: column;
