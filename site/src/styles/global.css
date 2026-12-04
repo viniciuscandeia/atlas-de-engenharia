@@ -666,11 +666,13 @@ kbd {
   .trail[open]:not(:modal) .gaveta-rodape {
     background: var(--surface);
   }
-  body.app:has(.trail[open]:not(:modal)) {
+  /* Pelo atributo que o <head> já põe antes de pintar (não por :has(.trail[open])), para a coluna
+     estar reservada desde a primeira pintura: a trilha aparece no espaço vazio, sem empurrar nada. */
+  :root:not([data-trilha='fechada']) body.app {
     padding-inline-start: var(--trilha-w);
   }
   /* Com a trilha fixa, o texto fica na largura mínima: o palco precisa de > 720 px para a vista iso. */
-  body.app:has(.trail[open]:not(:modal)) .rail {
+  :root:not([data-trilha='fechada']) body.app .rail {
     width: clamp(27rem, 36vw - var(--trilha-w), 34rem);
   }
 }

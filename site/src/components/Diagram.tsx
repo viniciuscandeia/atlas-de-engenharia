@@ -9,7 +9,6 @@ import type React from 'react';
 const COLS = 5;
 const ROWS = 3;
 /** Altura de cada coluna da grade quando ela vira linha na tela estreita. */
-const NARROW_COL = 13;
 const NARROW = 720; // px: abaixo disso o eixo gira (camadas viram linhas)
 /** Vista iso: o desenho vive num "mundo" de escala fixa, espaçado o bastante para não sobrepor
  *  textos; uma câmera (escala + deslocamento, animados) enquadra os nós do passo no palco. */
@@ -144,9 +143,10 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
   // Vista isométrica (dimétrica 2:1, a mesma dos desenhos): x = 2(col − linha)·S, y = (col + linha)·S.
   // Em tela estreita, cai na grade girada.
   const iso = size.w > 0 && !narrow;
+  // Compacta sempre (também no HTML do servidor), para a altura do palco já vir certa antes da medida.
   const { scene, prev } = useMemo(
-    () => ((iso || narrow) && rawScene.entities.length ? compact(rawScene, rawPrev) : { scene: rawScene, prev: rawPrev }),
-    [iso, narrow, rawScene, rawPrev],
+    () => (rawScene.entities.length ? compact(rawScene, rawPrev) : { scene: rawScene, prev: rawPrev }),
+    [rawScene, rawPrev],
   );
   // Tela estreita: o palco só tem as colunas (viram linhas) e linhas que o passo usa, não a grade inteira.
   const span = useMemo(() => {
@@ -169,7 +169,9 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
   const cell = iso
     ? Math.round(1.25 * S0)
     : Math.round(Math.min(cw * 0.72, ch * (narrow ? 0.78 : 0.69), 150)); // 0.69: etiqueta de 2 linhas cabe na faixa
-  const mode = iso ? 'iso' : narrow ? 'narrow' : 'flat';
+  // 'medindo': HTML do servidor e primeiro render, antes de saber a largura. O CSS esconde as peças
+  // (senão elas pulam de lugar ao medir e o pulo conta como deslocamento de layout).
+  const mode = iso ? 'iso' : narrow ? 'narrow' : 'medindo';
 
   // Marcas do que mudou neste passo.
   const { marks, ghosts } = useMemo(() => {
@@ -601,9 +603,9 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
         )}
       </div>
       <div
-        className={`stage is-${mode}${narrow ? ' is-narrow' : ''}`}
+        className={`stage is-${mode}`}
         ref={stageRef}
-        style={{ '--cell': `${cell}px`, minHeight: narrow ? `${span.c * NARROW_COL}rem` : undefined } as React.CSSProperties} role="img" aria-label="Diagrama da arquitetura neste passo (descrição em texto abaixo)">
+        style={{ '--cell': `${cell}px`, '--span-c': span.c } as React.CSSProperties} role="img" aria-label="Diagrama da arquitetura neste passo (descrição em texto abaixo)">
         <IsoDefs />
         <div
           className="world"

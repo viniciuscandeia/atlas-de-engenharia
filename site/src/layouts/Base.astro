@@ -40,6 +40,12 @@ const fullTitle = title === t.siteName ? title : `${title} · ${t.siteName}`;
         const mo = localStorage.getItem('pd:v1:movimento');
         if (mo) document.documentElement.dataset.motion = mo;
       } catch {}
+      // Trilha fixa (tela larga): a coluna é reservada já na primeira pintura, senão a página pula de lado.
+      try {
+        if (localStorage.getItem('pd:v1:trilha-fixa') === 'fechada') document.documentElement.dataset.trilha = 'fechada';
+      } catch {
+        document.documentElement.dataset.trilha = 'fechada';
+      }
     </script>
   </head>
   <body class:list={{ app }}>

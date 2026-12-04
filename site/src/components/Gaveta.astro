@@ -151,6 +151,8 @@ const publicados = trilha.filter((i) => !isPlanejado(i));
   sincronizar();
   larga.addEventListener('change', sincronizar);
   const lembrar = (v: string | null) => {
+    if (v) document.documentElement.dataset.trilha = v;
+    else delete document.documentElement.dataset.trilha;
     try {
       if (v) localStorage.setItem(KEY, v);
       else localStorage.removeItem(KEY);

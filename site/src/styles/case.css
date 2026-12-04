@@ -242,6 +242,7 @@
 /* Diagrama */
 .diagram {
   position: relative;
+  container-type: inline-size; /* o palco sabe se é estreito já no HTML do servidor */
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -258,10 +259,11 @@
 .stage {
   position: relative;
   flex: 1;
-  min-height: 30rem;
-}
-.stage:not(.is-narrow) {
   min-height: 22rem;
+}
+/* Antes da medida (HTML do servidor) o palco fica vazio: nada aparece para depois pular. */
+.stage.is-medindo > * {
+  display: none;
 }
 /* Nota não tem desenho: a etiqueta fica centrada na própria faixa. */
 .node.kind-nota {
@@ -1550,4 +1552,12 @@
 }
 .link-label.is-short .link-text {
   display: none;
+}
+
+/* Palco estreito (< 720 px, o mesmo NARROW do Diagram): uma faixa de 13rem por coluna usada.
+   Em CSS, e não no JS, para a altura já vir certa antes da hidratação. Depois do bloco de desktop de propósito. */
+@container (width < 720px) {
+  .diagram > .stage {
+    min-height: calc(var(--span-c) * 13rem);
+  }
 }
