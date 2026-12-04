@@ -107,6 +107,7 @@ const publicados = trilha.filter((i) => !isPlanejado(i));
 
 <script>
   import { estado, metaDe } from '../lib/progresso';
+  import { reducedMotion } from './motion';
 
   const g = document.getElementById('gaveta') as HTMLDialogElement;
   const nomes = JSON.parse(g.dataset.estados!) as Record<'concluido' | 'andamento' | 'novo', string>;
@@ -161,12 +162,23 @@ const publicados = trilha.filter((i) => !isPlanejado(i));
     } catch {}
   };
 
+  // Clique em Menu/Fechar na tela larga: coluna e conteúdo deslizam juntos (global.css, .trilha-anim).
+  // Só no clique; ao carregar a página a coluna já nasce no lugar.
+  let fim = 0;
+  const animar = () => {
+    if (!pode() || reducedMotion()) return;
+    document.documentElement.classList.add('trilha-anim');
+    clearTimeout(fim);
+    fim = window.setTimeout(() => document.documentElement.classList.remove('trilha-anim'), 400);
+  };
+
   // Em tela larga, fechar por qualquer caminho é esconder a trilha fixa: o evento close
   // mantém o atributo (que reserva a coluna) e a preferência salva em dia.
   g.addEventListener('close', () => pode() && lembrar('fechada'));
 
   document.querySelectorAll('[data-gaveta-abrir]').forEach((b) =>
     b.addEventListener('click', () => {
+      animar();
       if (fixa()) {
         g.close();
       } else if (pode()) {
@@ -178,7 +190,10 @@ const publicados = trilha.filter((i) => !isPlanejado(i));
       }
     }),
   );
-  g.querySelector('[data-gaveta-fechar]')!.addEventListener('click', () => g.close());
+  g.querySelector('[data-gaveta-fechar]')!.addEventListener('click', () => {
+    animar();
+    g.close();
+  });
   // Clique no fundo fecha só a gaveta modal (o próprio dialog é o fundo); na fixa seria clique na borda.
   g.addEventListener('click', (e) => e.target === g && g.matches(':modal') && g.close());
 </script>

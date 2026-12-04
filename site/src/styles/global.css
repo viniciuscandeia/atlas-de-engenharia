@@ -704,7 +704,9 @@ kbd {
 
 /* Tela larga, página de item: a gaveta vira coluna fixa à esquerda (aberta sem ser modal) e o resto recua. */
 @media (min-width: 90em) and (min-height: 36em) {
-  .trail[open]:not(:modal) {
+  /* Sem [open]: a geometria vale também enquanto a coluna sai deslizando (antes ela saía com 22rem, por
+     cima do conteúdo que já tinha voltado). */
+  body.app .trail:not(:modal) {
     position: fixed;
     inset: 0 auto 0 0;
     z-index: 2;
@@ -712,8 +714,26 @@ kbd {
     overflow-y: auto;
     box-shadow: none;
     background: var(--surface);
+  }
+  /* Ao carregar, a coluna já está no lugar: nada desliza. Só o clique em Menu/Fechar anima (.trilha-anim). */
+  :root:not(.trilha-anim) body.app .trail:not(:modal) {
     translate: none;
     transition: none;
+  }
+  /* Abrir e fechar: o conteúdo recua junto com a coluna, no mesmo tempo e curva da gaveta. */
+  :root.trilha-anim body.app {
+    transition: padding-inline-start var(--dur-overlay-exit) var(--ease-exit);
+  }
+  :root.trilha-anim:not([data-trilha='fechada']) body.app {
+    transition: padding-inline-start var(--dur-overlay) var(--ease-out);
+  }
+  /* O trilho muda de largura com a trilha: tem de andar junto. Se pulasse na hora, ao fechar o palco
+     passava um instante por < 720 px e o diagrama trocava de vista (grade, fios e notas recriados). */
+  :root.trilha-anim body.app .rail {
+    transition: width var(--dur-overlay-exit) var(--ease-exit);
+  }
+  :root.trilha-anim:not([data-trilha='fechada']) body.app .rail {
+    transition: width var(--dur-overlay) var(--ease-out);
   }
   .trail[open]:not(:modal) .gaveta-rodape {
     background: var(--surface);
