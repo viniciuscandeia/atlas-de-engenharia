@@ -127,11 +127,6 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
     if (ready) save(key(c.id), progress);
   }, [progress, ready, c.id]);
 
-  // O passo salvo já está na tela: mostra o caso (escondido por ItemPage.astro para não piscar o passo 1).
-  useEffect(() => {
-    if (ready) delete document.documentElement.dataset.restaurando;
-  }, [ready]);
-
   const i = progress.passo;
   const step: Step = c.steps[i];
   const decision = isDecision(step) ? (step as DecisionStep) : null;

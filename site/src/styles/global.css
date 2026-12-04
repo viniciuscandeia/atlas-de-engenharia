@@ -414,8 +414,8 @@ kbd {
   types: pagina;
 }
 /* Troca de página (de um caso a outro, da trilha a um item): cabeçalho e trilha ficam parados;
-   o conteúdo antigo some antes de o novo entrar (em sequência, sem as duas páginas sobrepostas)
-   e o novo sobe um pouco ao entrar. A troca de tema não tem esse tipo e não é afetada. */
+   a página antiga fica parada embaixo e a nova (fundo opaco) entra por cima, subindo um pouco.
+   Nunca há quadro vazio entre as duas. A troca de tema não tem esse tipo e não é afetada. */
 :active-view-transition-type(pagina) .site-header {
   view-transition-name: cabecalho;
 }
@@ -427,13 +427,10 @@ kbd {
   animation: none;
 }
 :active-view-transition-type(pagina)::view-transition-old(root) {
-  animation: pagina-sai 120ms var(--ease-exit) both;
+  animation: none;
 }
 :active-view-transition-type(pagina)::view-transition-new(root) {
-  animation: pagina-entra 240ms var(--ease-out) 120ms both;
-}
-@keyframes pagina-sai {
-  to { opacity: 0; }
+  animation: pagina-entra 220ms var(--ease-out) both;
 }
 @keyframes pagina-entra {
   from { opacity: 0; transform: translateY(0.5rem); }
