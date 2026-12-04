@@ -229,6 +229,14 @@ kbd {
   text-decoration: none;
   white-space: nowrap;
 }
+.brand {
+  /* Em tela estreita o nome encolhe com reticências; os botões à direita nunca saem da tela (320 px). */
+  min-width: 0;
+}
+.brand-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .brand-mark {
   display: block;
   width: 22px;
@@ -267,10 +275,6 @@ kbd {
   }
   .site-header:has(.site-bar) .spacer {
     display: none;
-  }
-  .site-header:has(.site-bar) .brand-name {
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 }
 

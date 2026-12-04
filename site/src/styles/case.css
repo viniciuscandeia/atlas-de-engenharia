@@ -25,13 +25,21 @@
   z-index: var(--z-fixed);
   display: flex;
   align-items: center;
+  /* Com texto maior ou mais espaçado (WCAG 1.4.12) em 320 px, os botões descem de linha em vez de sair da tela. */
+  flex-wrap: wrap;
   gap: var(--space-1);
   min-height: 2.5rem;
   padding: 0 var(--space-2) 0 var(--space-4);
   border-bottom: 1px solid var(--border);
 }
+.rail-bar .btn-icon-sm {
+  flex: none;
+}
 .rail-count {
-  margin-right: auto;
+  /* Base 0: o contador cede espaço (e quebra o próprio texto) antes de a barra quebrar linha;
+     abaixo de 4rem ("Passo 4 / de 10"), quem desce são os botões. */
+  flex: 1 1 0;
+  min-width: 4rem;
   font-family: var(--font-mono);
   font-size: var(--text-label);
   color: var(--text-muted);
