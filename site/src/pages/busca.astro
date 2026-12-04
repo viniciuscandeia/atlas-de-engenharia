@@ -9,6 +9,10 @@ const base = import.meta.env.BASE_URL;
     <p class="muted">Procura nas lições, nos casos, nos conceitos e no atlas. Filtre por seção.</p>
     <link href={`${base}pagefind/pagefind-ui.css`} rel="stylesheet" />
     <div id="search"></div>
+    <div id="busca-vazia" class="busca-vazia" role="status" hidden>
+      <p>Nada encontrado para <q></q>.</p>
+      <p class="muted">Confira a grafia ou tente uma palavra mais geral. Também dá para navegar pelo <a href={`${base}atlas/`}>índice do atlas</a> ou pelos <a href={`${base}conceitos/`}>conceitos</a>.</p>
+    </div>
     <noscript>A busca precisa de JavaScript.</noscript>
   </div>
   <script is:inline define:vars={{ base }}>
@@ -70,6 +74,37 @@ const base = import.meta.env.BASE_URL;
         }
         destaque.append(h, ul);
       };
+      // O Pagefind corta a palavra até achar um começo que exista no índice: "qqjjzzvv" vira "q" e "cahce" vira
+      // "ca", e a lista nunca fica vazia. Se nenhum trecho destacado nos primeiros resultados cobre ao menos 60%
+      // de alguma palavra digitada (mínimo 3 letras), a busca vale como "nada encontrado". Erro de acento e
+      // de uma letra ("replicaçao", "bano de dados") continuam achando.
+      const vazia = document.getElementById('busca-vazia');
+      const normal = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]/gu, '');
+      const prefixo = (a, b) => {
+        let k = 0;
+        while (k < a.length && k < b.length && a[k] === b[k]) k++;
+        return k;
+      };
+      let seqV = 0;
+      const verificar = async (termo) => {
+        const my = ++seqV;
+        termo = termo.trim();
+        const palavras = termo.split(/\s+/).map(normal).filter((p) => p.length >= 3);
+        let nada = false;
+        if (palavras.length && !/^".+"$/.test(termo)) {
+          pf ??= await import(`${base}pagefind/pagefind.js`);
+          const r = await pf.search(termo);
+          const top = await Promise.all((r?.results ?? []).slice(0, 5).map((x) => x.data()));
+          const trechos = top.flatMap((d) => [d.excerpt, ...(d.sub_results ?? []).map((x) => x.excerpt)]);
+          const marcas = trechos.flatMap((e) => [...(e ?? '').matchAll(/<mark>(.*?)<\/mark>/g)].map((m) => normal(m[1])));
+          nada = !palavras.some((p) => marcas.some((m) => prefixo(p, m) >= Math.max(3, Math.ceil(p.length * 0.6))));
+        }
+        if (my !== seqV) return;
+        box.classList.toggle('sem-resultado', nada);
+        vazia.hidden = !nada;
+        if (nada) vazia.querySelector('q').textContent = termo;
+      };
+
       // A área de resultados só existe depois da primeira busca, e o Svelte a refaz: reinsere o bloco quando preciso.
       new MutationObserver(() => {
         const area = document.querySelector('.pagefind-ui__results-area');
@@ -78,15 +113,24 @@ const base = import.meta.env.BASE_URL;
       const campo = document.querySelector('.pagefind-ui__search-input');
       campo?.addEventListener('input', () => {
         clearTimeout(espera);
-        espera = setTimeout(() => destacar(campo.value), 250);
+        espera = setTimeout(() => {
+          destacar(campo.value);
+          verificar(campo.value);
+        }, 250);
       });
       // "Limpar" não dispara input; e só existe com texto no campo, então escuta por delegação.
       document.getElementById('search').addEventListener('click', (e) => {
         if (!e.target.closest('.pagefind-ui__search-clear')) return;
         seq++;
+        seqV++;
         destaque.hidden = true;
+        box.classList.remove('sem-resultado');
+        vazia.hidden = true;
       });
-      if (q) destacar(q);
+      if (q) {
+        destacar(q);
+        verificar(q);
+      }
     };
     s.onerror = () => {
       document.getElementById('search').textContent = 'Índice de busca indisponível (gerado só no build).';
@@ -109,6 +153,16 @@ const base = import.meta.env.BASE_URL;
     --pagefind-ui-scale: 0.75; /* campo de 48 px; o ícone acompanha a escala */
     --pagefind-ui-border-width: 1px;
     --pagefind-ui-border-radius: 6px;
+  }
+  /* Filtros com contagem e lista somem juntos: "Atlas (20)" ao lado de "Nada encontrado" se contradiz. */
+  .search-page :global(#search.sem-resultado .pagefind-ui__drawer) {
+    display: none;
+  }
+  .busca-vazia {
+    margin-top: var(--space-6);
+  }
+  .busca-vazia p {
+    margin: 0 0 var(--space-2);
   }
   .search-page :global(.destaque) {
     margin-block: var(--space-4) var(--space-6);
