@@ -51,5 +51,20 @@ export function remarkAtlasLinks({ base }: Options) {
       if (!existe) throw new Error(`[atlas] ${path.relative(ATLAS_ROOT, filePath)}: link para "${url}" não existe`);
       node.url = `${prefix}/atlas/${id ? `${id}/` : ''}${frag ? `#${frag}` : ''}`;
     });
+
+    // Tabela larga rola de lado dentro de um envoltório; quando de fato rola, o Base.astro o torna região
+    // focável e rotulada (teclado no Safari). A tabela segue display: table, com a semântica no VoiceOver.
+    // Rótulo: o título que vem antes.
+    const texto = (n: any): string => n.value ?? (n.children ?? []).map(texto).join('');
+    visit(tree, 'table', (node: any, index, parent: any) => {
+      if (!parent || index === undefined || parent.type === 'tabela') return;
+      const titulo = parent.children.slice(0, index).findLast((n: any) => n.type === 'heading');
+      const rotulo = titulo ? `Tabela: ${texto(titulo)}` : 'Tabela';
+      parent.children[index] = {
+        type: 'tabela',
+        data: { hName: 'div', hProperties: { className: ['tabela'], dataRotulo: rotulo } },
+        children: [node],
+      };
+    });
   };
 }

@@ -296,14 +296,16 @@ kbd {
   margin-top: var(--space-8);
 }
 .prose table {
-  display: block;
-  max-inline-size: 100%;
-  overflow-x: auto;
   border-collapse: collapse;
   font-size: var(--text-lesson); /* célula é texto de leitura: 16 px */
   line-height: 1.5;
   /* anywhere (da prosa) deixa a tabela encolher coluna até partir "01" em "0/1"; break-word só quebra o que não cabe. */
   overflow-wrap: break-word;
+}
+/* Região que rola a tabela larga (o plugin remark envolve cada tabela): focável, para o teclado rolar no Safari. */
+.prose .tabela {
+  max-inline-size: 100%;
+  overflow-x: auto;
   /* Sombra de rolagem só em CSS: a capa (local) rola junto e esconde a sombra (scroll) na borda alcançada,
      então a sombra só aparece do lado onde ainda há coluna escondida. A capa é --bg: tabela só vive na prosa. */
   --sombra: rgb(0 0 0 / 0.3);
@@ -313,7 +315,7 @@ kbd {
     radial-gradient(farthest-side at 0 50%, var(--sombra), transparent) left / 1rem 100% no-repeat scroll,
     radial-gradient(farthest-side at 100% 50%, var(--sombra), transparent) right / 1rem 100% no-repeat scroll;
 }
-:root[data-theme='dark'] .prose table {
+:root[data-theme='dark'] .prose .tabela {
   --sombra: rgb(255 255 255 / 0.16); /* sombra escura some no fundo escuro: vira brilho */
 }
 .prose th,

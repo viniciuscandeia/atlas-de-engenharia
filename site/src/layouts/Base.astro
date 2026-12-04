@@ -79,6 +79,27 @@ const fullTitle = title === t.siteName ? title : `${title} · ${t.siteName}`;
           switchTheme(isDark() ? 'light' : 'dark', b, () => b.setAttribute('aria-pressed', String(isDark()))),
         );
       });
+
+      // Tabela que rola de lado vira região focável e rotulada (o teclado rola, inclusive no Safari);
+      // a que cabe fica sem parada de Tab nem landmark a mais.
+      const tabelas = document.querySelectorAll<HTMLElement>('.tabela');
+      if (tabelas.length) {
+        const ro = new ResizeObserver((es) =>
+          es.forEach(({ target }) => {
+            const t = target as HTMLElement;
+            if (t.scrollWidth > t.clientWidth + 1) {
+              t.tabIndex = 0;
+              t.setAttribute('role', 'region');
+              t.setAttribute('aria-label', t.dataset.rotulo!);
+            } else {
+              t.removeAttribute('tabindex');
+              t.removeAttribute('role');
+              t.removeAttribute('aria-label');
+            }
+          }),
+        );
+        tabelas.forEach((t) => ro.observe(t));
+      }
     </script>
   </body>
 </html>
