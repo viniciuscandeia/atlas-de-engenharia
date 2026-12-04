@@ -53,17 +53,19 @@ const publicados = trilha.filter((i) => !isPlanejado(i));
                   0/{prontos}
                 </span>
               ) : (
-                <span class="muted em-breve">{t.emBreve}</span>
+                <span class="item-breve" title={t.emBreve}><Icon name="relogio" size={14} /><span class="sr-only">{t.emBreve}</span></span>
               )}
             </summary>
             <ol class="trail-steps">
               {itens.map((i) =>
                 isPlanejado(i) ? (
                   <li>
-                    <span class="item is-planejado">
-                      <Icon name={i.formato} size={18} />
+                    <span class="item is-planejado" title={t.emBreve}>
+                      <Icon name={i.formato} size={16} />
                       <span class="item-titulo" lang={tituloPlanejado(i.id) ? undefined : pt}>{tituloPlanejado(i.id) ?? i.title}</span>
-                      <span class="muted em-breve">{t.emBreve}</span>
+                      {/* "em breve" escrito em cada linha roubava largura e quebrava o nome em 2–3 linhas. */}
+                      <span class="item-breve"><Icon name="relogio" size={14} /></span>
+                      <span class="sr-only">({t.emBreve})</span>
                     </span>
                   </li>
                 ) : (
@@ -77,7 +79,7 @@ const publicados = trilha.filter((i) => !isPlanejado(i));
                       data-passos={i.steps.length}
                       data-decisoes={i.steps.filter(isDecision).map((s) => s.id).join(',')}
                     >
-                      <Icon name={i.formato} size={18} />
+                      <Icon name={i.formato} size={16} />
                       <span class="item-titulo" lang={pt}>{i.title}{t.soPt}</span>
                       <span class="item-estado" data-estado aria-hidden="true">○</span>
                       <span class="sr-only" data-estado-sr>{t.estados.novo}</span>
@@ -91,14 +93,18 @@ const publicados = trilha.filter((i) => !isPlanejado(i));
       })
     }
     <div class="gaveta-rodape">
-      <p class="text-small muted gaveta-total" data-prog-total data-total={publicados.length}>
-        {fmt(t.totalConcluidos, { n: 0, total: publicados.length })}
-      </p>
+      <div class="gaveta-progresso">
+        <p class="gaveta-total" data-prog-total data-total={publicados.length}>
+          {fmt(t.totalConcluidos, { n: 0, total: publicados.length })}
+        </p>
+        <span class="gaveta-legenda" aria-hidden="true"><Icon name="relogio" size={12} /> {t.emBreve}</span>
+      </div>
+      <span class="gaveta-barra" aria-hidden="true"><span data-prog-barra></span></span>
       <span class="gaveta-links">
-        <a class="btn btn-sm" href={url('/atlas/')}><Icon name="atlas" size={18} /> {t.atlas}{t.soPt}</a>
-        <a class="btn btn-sm" href={url('/conceitos/')}><Icon name="conceitos" size={18} /> {t.conceitosPagina}{t.soPt}</a>
-        <a class="btn btn-sm" href={url(t.outroIdioma.href)} hreflang={t.outroIdioma.lang} lang={t.outroIdioma.lang}>
-          <Icon name="globo" size={18} /> {t.outroIdioma.rotulo}
+        <a href={url('/atlas/')}><Icon name="atlas" size={16} /> {t.atlas}{t.soPt}</a>
+        <a href={url('/conceitos/')}><Icon name="conceitos" size={16} /> {t.conceitosPagina}{t.soPt}</a>
+        <a href={url(t.outroIdioma.href)} hreflang={t.outroIdioma.lang} lang={t.outroIdioma.lang}>
+          <Icon name="globo" size={16} /> {t.outroIdioma.rotulo}
         </a>
       </span>
     </div>
@@ -131,6 +137,7 @@ const publicados = trilha.filter((i) => !isPlanejado(i));
     });
     const t = g.querySelector<HTMLElement>('[data-prog-total]')!;
     t.textContent = g.dataset.totalTpl!.replace('{n}', String(total)).replace('{total}', t.dataset.total!);
+    g.querySelector<HTMLElement>('[data-prog-barra]')!.style.width = `${(100 * total) / Number(t.dataset.total || 1)}%`;
   }
 
   // Tela larga, página de item: a trilha fica fixa à esquerda (aberta sem ser modal), como na referência.
@@ -150,6 +157,13 @@ const publicados = trilha.filter((i) => !isPlanejado(i));
     } catch {}
     if (quer && !g.open) abrirFixa();
     else if (!pode() && fixa()) g.close();
+  }
+  // A coluna fixa começa abaixo do cabeçalho (que fica inteiro em cima, como na referência).
+  const cab = document.querySelector<HTMLElement>('.site-header');
+  if (cab) {
+    const medir = () => document.documentElement.style.setProperty('--header-h', `${cab.offsetHeight}px`);
+    medir();
+    new ResizeObserver(medir).observe(cab);
   }
   sincronizar();
   larga.addEventListener('change', sincronizar);

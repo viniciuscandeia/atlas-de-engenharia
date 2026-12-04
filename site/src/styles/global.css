@@ -552,8 +552,13 @@ kbd {
   align-items: center;
   justify-content: space-between;
 }
+.trail-head {
+  padding-inline-start: var(--space-2);
+  margin-bottom: var(--space-1);
+}
 .trail-head h2 {
-  font-size: var(--text-h3);
+  font-size: var(--text-ui);
+  font-weight: 700;
   margin: 0;
 }
 .trail-case {
@@ -567,23 +572,14 @@ kbd {
   display: grid;
   gap: 2px;
 }
-.trail-steps a {
-  display: flex;
-  gap: var(--space-2);
-  align-items: baseline;
-  padding: var(--space-2);
-  border-radius: var(--radius-control);
-  color: var(--text);
-  text-decoration: none;
-  font-size: var(--text-small);
-}
 .trail-steps a:hover {
   background: var(--stage);
 }
+/* Item aberto: tecla (borda + sombra dura), o mesmo "selecionado" dos botões, como na referência. */
 .trail-steps a[aria-current] {
   background: var(--action-subtle);
-  outline: 2px solid var(--action);
-  outline-offset: -2px;
+  border-color: var(--text);
+  box-shadow: var(--lift);
   font-weight: 600;
 }
 /* Gaveta do curso */
@@ -594,15 +590,18 @@ kbd {
 .gaveta .trail-inner {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: 2px;
   min-height: 100%;
+  padding: var(--space-3) var(--space-3) var(--space-4);
 }
 .modulo summary {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   font-size: var(--text-ui); /* navegação é chrome (14 px): nome do módulo cabe numa linha */
-  padding: var(--space-2);
+  line-height: 1.3;
+  min-height: 2rem;
+  padding: 4px var(--space-2);
   border-radius: var(--radius-control);
   cursor: pointer;
   list-style: none;
@@ -636,24 +635,52 @@ kbd {
 .modulo-num {
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
-  font-size: var(--text-small);
+  font-size: var(--text-label);
+}
+/* Contagem do módulo pequena, à direita (referência: 11 px). */
+.modulo summary > [data-modulo-prog] {
+  font-size: var(--text-label);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 .modulo-titulo {
   flex: 1;
   font-weight: 600;
 }
+/* Árvore: itens pendurados numa linha-guia que desce da seta do módulo. */
 .modulo .trail-steps {
-  margin: 0 0 var(--space-2) var(--space-4);
+  margin: 2px 0 var(--space-2) 13px;
+  padding-left: var(--space-2);
+  border-left: 1px solid var(--border);
+  gap: 2px;
 }
 .trail-steps .item {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2);
+  gap: 6px;
+  min-height: 1.75rem;
+  padding: 3px var(--space-2);
+  border: var(--edge-width) solid transparent; /* a borda do item aberto não muda a altura */
   border-radius: var(--radius-control);
   color: var(--text);
   text-decoration: none;
   font-size: var(--text-small);
+  line-height: 1.3;
+}
+.trail-steps .item > .icon {
+  flex: none;
+  color: var(--text-muted);
+}
+.item-breve {
+  flex: none;
+  display: inline-flex;
+  color: var(--text-muted);
+}
+@media (pointer: coarse) {
+  .trail-steps .item,
+  .modulo summary {
+    min-height: 2.75rem;
+  }
 }
 .item-titulo {
   flex: 1;
@@ -674,23 +701,68 @@ kbd {
   /* Progresso e links sempre à vista no pé da trilha (a lista de módulos rola por baixo), como na referência. */
   position: sticky;
   bottom: 0;
-  margin: auto calc(var(--space-4) * -1) calc(var(--space-4) * -1);
+  margin: auto calc(var(--space-3) * -1) calc(var(--space-4) * -1);
   padding: var(--space-3) var(--space-4) var(--space-4);
   background: var(--overlay);
   border-top: 1px solid var(--border);
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.gaveta-progresso {
+  display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-2);
+}
+/* Legenda do relógio dos itens que ainda não saíram. */
+.gaveta-legenda {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  font-size: var(--text-label);
+  color: var(--text-muted);
 }
 .gaveta-total {
   margin: 0;
+  font-size: var(--text-small);
+  font-weight: 600;
 }
+.gaveta-barra {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+  overflow: hidden;
+}
+.gaveta-barra > span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--status-positive);
+}
+/* Links compactos numa linha (eram 3 botões em 2 linhas). */
 .gaveta-links {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: 0 var(--space-3);
+}
+.gaveta-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 1.75rem;
+  font-size: var(--text-small);
+  font-weight: 600;
+  text-decoration: none;
+}
+.gaveta-links a:hover {
+  text-decoration: underline;
+}
+@media (pointer: coarse) {
+  .gaveta-links a {
+    min-height: 2.75rem;
+  }
 }
 :root[data-theme='dark'] .trail {
   border-color: var(--border-strong);
@@ -706,14 +778,17 @@ kbd {
 @media (min-width: 90em) and (min-height: 36em) {
   /* Sem [open]: a geometria vale também enquanto a coluna sai deslizando (antes ela saía com 22rem, por
      cima do conteúdo que já tinha voltado). */
+  /* Começa abaixo do cabeçalho, que fica inteiro em cima (como na referência); só o conteúdo recua. */
   body.app .trail:not(:modal) {
     position: fixed;
-    inset: 0 auto 0 0;
+    inset: var(--header-h, 0) auto 0 0;
+    height: auto;
+    max-height: none;
     z-index: 2;
     width: var(--trilha-w);
     overflow-y: auto;
     box-shadow: none;
-    background: var(--surface);
+    background: var(--bg);
   }
   /* Ao carregar, a coluna já está no lugar: nada desliza. Só o clique em Menu/Fechar anima (.trilha-anim). */
   :root:not(.trilha-anim) body.app .trail:not(:modal) {
@@ -721,10 +796,10 @@ kbd {
     transition: none;
   }
   /* Abrir e fechar: o conteúdo recua junto com a coluna, no mesmo tempo e curva da gaveta. */
-  :root.trilha-anim body.app {
+  :root.trilha-anim body.app > main {
     transition: padding-inline-start var(--dur-overlay-exit) var(--ease-exit);
   }
-  :root.trilha-anim:not([data-trilha='fechada']) body.app {
+  :root.trilha-anim:not([data-trilha='fechada']) body.app > main {
     transition: padding-inline-start var(--dur-overlay) var(--ease-out);
   }
   /* O trilho muda de largura com a trilha: tem de andar junto. Se pulasse na hora, ao fechar o palco
@@ -736,11 +811,11 @@ kbd {
     transition: width var(--dur-overlay) var(--ease-out);
   }
   .trail[open]:not(:modal) .gaveta-rodape {
-    background: var(--surface);
+    background: var(--bg);
   }
   /* Pelo atributo que o <head> já põe antes de pintar (não por :has(.trail[open])), para a coluna
      estar reservada desde a primeira pintura: a trilha aparece no espaço vazio, sem empurrar nada. */
-  :root:not([data-trilha='fechada']) body.app {
+  :root:not([data-trilha='fechada']) body.app > main {
     padding-inline-start: var(--trilha-w);
   }
   /* Com a trilha fixa, o texto fica na largura mínima: o palco precisa de > 720 px para a vista iso. */
