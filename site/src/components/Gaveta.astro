@@ -159,10 +159,13 @@ const publicados = trilha.filter((i) => !isPlanejado(i));
     } catch {}
   };
 
+  // Em tela larga, fechar por qualquer caminho é esconder a trilha fixa: o evento close
+  // mantém o atributo (que reserva a coluna) e a preferência salva em dia.
+  g.addEventListener('close', () => pode() && lembrar('fechada'));
+
   document.querySelectorAll('[data-gaveta-abrir]').forEach((b) =>
     b.addEventListener('click', () => {
       if (fixa()) {
-        lembrar('fechada');
         g.close();
       } else if (pode()) {
         lembrar(null);
@@ -173,9 +176,7 @@ const publicados = trilha.filter((i) => !isPlanejado(i));
       }
     }),
   );
-  g.querySelector('[data-gaveta-fechar]')!.addEventListener('click', () => {
-    if (fixa()) lembrar('fechada');
-    g.close();
-  });
-  g.addEventListener('click', (e) => e.target === g && g.close());
+  g.querySelector('[data-gaveta-fechar]')!.addEventListener('click', () => g.close());
+  // Clique no fundo fecha só a gaveta modal (o próprio dialog é o fundo); na fixa seria clique na borda.
+  g.addEventListener('click', (e) => e.target === g && g.matches(':modal') && g.close());
 </script>
