@@ -86,10 +86,12 @@ const contagem = (n: number, [um, varios]: string[]) => `${n} ${n === 1 ? um : v
                 <p>{mod(m).resumo}</p>
                 <p class="text-small muted">
                   {contagem(licoes, t.licoesN)} + {contagem(casos, t.casosN)}
-                  <span data-modulo-prog data-total={itens.length} data-tpl={t.concluidosN}>
-                    {' '}
-                    · {fmt(t.concluidosN, { n: 0, total: itens.length })}
-                  </span>
+                  {pub.length > 0 && (
+                    <span data-modulo-prog data-total={pub.length} data-tpl={t.concluidosN}>
+                      {' '}
+                      · {fmt(t.concluidosN, { n: 0, total: pub.length })}
+                    </span>
+                  )}
                 </p>
                 {pub.length ? (
                   <ul class="modulo-itens">
@@ -148,7 +150,8 @@ const contagem = (n: number, [um, varios]: string[]) => `${n} ${n === 1 ? um : v
   }
   document.querySelectorAll<HTMLElement>('[data-modulo-card]').forEach((card) => {
     const feitos = [...card.querySelectorAll<HTMLAnchorElement>('a[data-item]')].filter((a) => estados.get(a) === 'concluido');
-    const prog = card.querySelector<HTMLElement>('[data-modulo-prog]')!;
+    const prog = card.querySelector<HTMLElement>('[data-modulo-prog]');
+    if (!prog) return; // módulo só com itens "em breve": nada a concluir
     prog.textContent = ` · ${prog.dataset.tpl!.replace('{n}', String(feitos.length)).replace('{total}', prog.dataset.total!)}`;
   });
   // Botão principal: o primeiro item não concluído; "Continuar" se já houver progresso.

@@ -18,6 +18,8 @@ const t = strings[locale];
 const tituloModulo = (id: string, pt: string) => (locale === 'en' ? modulosEn[id].titulo : pt);
 const pt = locale === 'en' ? 'pt-BR' : undefined;
 const moduloAtual = trilha.find((i) => i.id === atual)?.modulo ?? modulos[0].id;
+// Progresso conta só o que dá para concluir: item "em breve" não entra no total.
+const publicados = trilha.filter((i) => !isPlanejado(i));
 ---
 
 <dialog
@@ -38,14 +40,19 @@ const moduloAtual = trilha.find((i) => i.id === atual)?.modulo ?? modulos[0].id;
     {
       modulos.map((m) => {
         const itens = trilha.filter((i) => i.modulo === m.id);
+        const prontos = itens.filter((i) => !isPlanejado(i)).length;
         return (
           <details class="modulo" open={m.id === moduloAtual}>
             <summary>
               <span class="modulo-num">{String(m.numero).padStart(2, '0')}</span>
               <span class="modulo-titulo">{tituloModulo(m.id, m.titulo)}</span>
-              <span class="text-small muted" data-modulo-prog={m.id} data-total={itens.length}>
-                0/{itens.length}
-              </span>
+              {prontos > 0 ? (
+                <span class="text-small muted" data-modulo-prog={m.id} data-total={prontos}>
+                  0/{prontos}
+                </span>
+              ) : (
+                <span class="text-small muted">{t.emBreve}</span>
+              )}
             </summary>
             <ol class="trail-steps">
               {itens.map((i) =>
@@ -82,8 +89,8 @@ const moduloAtual = trilha.find((i) => i.id === atual)?.modulo ?? modulos[0].id;
       })
     }
     <div class="gaveta-rodape">
-      <p class="text-small muted gaveta-total" data-prog-total data-total={trilha.length}>
-        {fmt(t.totalConcluidos, { n: 0, total: trilha.length })}
+      <p class="text-small muted gaveta-total" data-prog-total data-total={publicados.length}>
+        {fmt(t.totalConcluidos, { n: 0, total: publicados.length })}
       </p>
       <span class="gaveta-links">
         <a class="btn btn-sm" href={url('/atlas/')}><Icon name="atlas" size={18} /> {t.atlas}{t.soPt}</a>

@@ -615,8 +615,12 @@ kbd {
   color: var(--status-positive);
 }
 .gaveta-rodape {
-  margin-top: auto;
-  padding-top: var(--space-3);
+  /* Progresso e links sempre à vista no pé da trilha (a lista de módulos rola por baixo), como na referência. */
+  position: sticky;
+  bottom: 0;
+  margin: auto calc(var(--space-4) * -1) calc(var(--space-4) * -1);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  background: var(--overlay);
   border-top: 1px solid var(--border);
   display: flex;
   flex-wrap: wrap;
@@ -654,6 +658,9 @@ kbd {
     background: var(--surface);
     translate: none;
     transition: none;
+  }
+  .trail[open]:not(:modal) .gaveta-rodape {
+    background: var(--surface);
   }
   body.app:has(.trail[open]:not(:modal)) {
     padding-inline-start: var(--trilha-w);
