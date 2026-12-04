@@ -18,18 +18,16 @@ Regra de ensino: todo termo é ensinado no primeiro item da trilha que o usa. It
 
 Os 30 assuntos aparecem. Integração/legado e sociotécnico ficam leves; um módulo 10 opcional ("Modernizar um sistema legado") reforçaria.
 
-## Mural e encurtador no módulo 01
+## Módulo 01 escrito
 
-O mural (10 passos, 4 decisões) ensina requisição e resposta, HTTP, disponibilidade, latência, pico, conta de guardanapo, servidor, hospedagem gerenciada, banco relacional, deploy, cache e gatilho. O encurtador vem depois (`prerequisitos: ['mural-de-avisos']`) e recebe esses termos em `conceitosPrevios`.
+As cinco lições estão em `site/src/cases/licoes-fundamentos.ts`, com a Padaria Bom Grão como fio condutor. Cada uma tem 6 passos e uma decisão, e ensina:
+
+- L1 O que acontece ao abrir um link: requisição e resposta, DNS, HTTP, latência, latência p99
+- L2 O que precisa ser bom: requisitos, atributo de qualidade, disponibilidade
+- L3 Conta de guardanapo: conta de guardanapo, pico, saturação
+- L4 Onde guardar: banco relacional, chave primária, índice único
+- L5 Guardar a resposta: cache, acerto e falta, TTL
+
+O mural ficou com servidor, hospedagem gerenciada, deploy e gatilho; o encurtador perdeu latência p99, índice único e saturação. Os dois recebem os termos das lições em `conceitosPrevios`.
 
 Clássicos de entrevista (Alex Xu vol. 1/2, Grokking, roadmap.sh) cobertos: encurtador, notificações, feed, chat, álbum (Drive), checkout (pagamentos), agenda (reserva). Lacunas viraram lições planejadas: limitar pedidos por cliente (M04), placar em tempo real e autocompletar a busca (M06).
-
-## Encurtador ao escrever o módulo 01 (lições)
-
-Cada lição nova do módulo 01 leva os termos dela do `conceitos` do mural (ou do encurtador, para latência p99 e índice único) para `conceitosPrevios` dos dois:
-
-- L1: requisição e resposta, HTTP, latência p99
-- L2: disponibilidade (e atributo de qualidade)
-- L3: pico, saturação
-- L4: banco relacional, índice único
-- L5: cache

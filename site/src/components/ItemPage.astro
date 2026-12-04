@@ -42,7 +42,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         <li><Icon name="relogio" size={14} /> {c.minutes} min</li>
         <li class={`tinted tint-${tintaNivel[modulo.nivel]}`}><Icon name="nivel" size={14} /> {t.niveis[modulo.nivel]}</li>
         <li><Icon name="passos" size={14} /> {c.steps.length} passos</li>
-        {decisoes > 0 && <li class="pill-decisao"><Icon name="losango" size={14} /> {decisoes} decisões</li>}
+        {decisoes > 0 && <li class="pill-decisao"><Icon name="losango" size={14} /> {decisoes} {decisoes === 1 ? 'decisão' : 'decisões'}</li>}
       </ul>
     </div>
   </div>

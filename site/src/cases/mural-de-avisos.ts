@@ -11,6 +11,7 @@ export const mural = {
   minutes: 15,
   formato: 'caso',
   modulo: '01-fundamentos',
+  conceitosPrevios: ['requisicao-e-resposta', 'http', 'latencia', 'atributo-de-qualidade', 'disponibilidade', 'pico', 'conta-de-guardanapo', 'banco-relacional', 'cache'],
   objetivos: [
     'Transformar o pedido do síndico em metas com número',
     'Estimar o pico antes de escolher peças',
@@ -39,18 +40,6 @@ export const mural = {
         'Num prédio de **120 apartamentos**, os avisos ficam num papel colado no elevador: falta d’água, assembleia, obra na garagem. Metade dos moradores não vê a tempo. O síndico pede: "um site onde eu publico o aviso e todo mundo lê no celular".',
         'É o sistema mais simples que existe: alguém escreve, muita gente lê. Mesmo assim, há escolhas: onde ele roda, onde os avisos ficam guardados, quanto custa por mês. No diagrama, o **?** é o sistema que ainda não existe.',
         'Acima do diagrama fica o **painel**: o **pico de acessos** (quantas pessoas abrem o mural por segundo no momento mais movimentado), quanto tempo ele leva para **abrir**, quanto tempo fica **no ar** e quanto **custa** por mês. Cada "?" vira número nos próximos passos. Os valores são ilustrativos: o pico é calculado; o resto são estimativas plausíveis, para comparar opções.',
-      ],
-      conceitos: [
-        {
-          id: 'requisicao-e-resposta',
-          termo: 'Requisição e resposta',
-          texto: 'Quem usa o sistema manda uma **requisição** (um pedido) pela internet e recebe uma **resposta**. No diagrama, o ponto lilás que anda pelas ligações é uma requisição; o anel verde, uma resposta.',
-        },
-        {
-          id: 'http',
-          termo: 'HTTP',
-          texto: 'O conjunto de regras (**protocolo**) que navegador e servidor seguem para trocar requisições na web. `GET` pede algo, `POST` cria algo. A resposta traz um **código de status**: 2xx deu certo (201 = criado), 3xx manda ir a outro endereço, 4xx o pedido foi recusado.',
-        },
       ],
       callout: {
         tone: 'ideia',
@@ -84,18 +73,6 @@ export const mural = {
       body: [
         'Além do que o mural **faz** (publicar e mostrar avisos), importa **quão bem** ele faz: quão rápido abre, quanto tempo fica no ar, quanto custa. Cada uma dessas qualidades é um **atributo de qualidade**. São eles que decidem as peças do sistema, mais do que a lista de funções.',
         'O que o sistema faz e quão bem, juntos, são os **requisitos**. Escolha o que levar da conversa.',
-      ],
-      conceitos: [
-        {
-          id: 'disponibilidade',
-          termo: 'Disponibilidade',
-          texto: 'Fração do tempo em que o sistema responde. 99% em um mês permite cerca de 7 horas fora do ar; 99,9%, uns 43 minutos — e cada 9 a mais custa caro.',
-        },
-        {
-          id: 'latencia',
-          termo: 'Latência',
-          texto: 'O tempo entre a requisição sair e a resposta chegar. É o "quanto demora para abrir".',
-        },
       ],
       options: [
         {
@@ -139,18 +116,6 @@ export const mural = {
       body: [
         'Antes de escolher qualquer peça, faça a conta. 120 apartamentos com 2,5 moradores são **300 pessoas**. Num dia comum, cada uma abre o mural 2 vezes: 600 acessos por dia. Um dia tem 86.400 segundos, então a média é **menos de 1 acesso a cada 2 minutos**.',
         'O momento que importa é o **pico**: falta d’água, todo mundo abre o mural nos mesmos 5 minutos. São 300 acessos em 300 segundos: **1 acesso por segundo**. E o espaço? Um aviso tem ~1 KB; 5 por semana, por 10 anos, dão menos de 3 MB — cabe numa foto de celular.',
-      ],
-      conceitos: [
-        {
-          id: 'pico',
-          termo: 'Pico',
-          texto: 'O momento mais movimentado. É para ele que se dimensiona o sistema, não para a média: quem chega no pico também precisa ser atendido.',
-        },
-        {
-          id: 'conta-de-guardanapo',
-          termo: 'Conta de guardanapo',
-          texto: 'Estimativa rápida, com números redondos, feita antes de desenhar. Não precisa ser exata: precisa dizer se o problema é de 1 por segundo ou de 1 milhão por segundo.',
-        },
       ],
       callout: {
         tone: 'ideia',
@@ -263,13 +228,6 @@ export const mural = {
       body: [
         'O programa do mural esquece tudo quando reinicia — e a hospedagem reinicia sempre que você publica uma versão nova. Os avisos precisam ficar num lugar que sobreviva a isso.',
         'São poucos dados (3 MB em 10 anos), mas há duas pessoas escrevendo — o síndico e o zelador — e os avisos não podem sumir.',
-      ],
-      conceitos: [
-        {
-          id: 'banco-relacional',
-          termo: 'Banco relacional',
-          texto: 'Programa que guarda dados em tabelas (linhas e colunas) e responde a consultas. Garante que duas gravações ao mesmo tempo não se atropelem e que nada se perca se o servidor cair no meio.',
-        },
       ],
       options: [
         {
@@ -399,11 +357,6 @@ export const mural = {
         'Cache é uma das peças mais úteis que existem. A pergunta é se ela resolve algum problema **deste** sistema.',
       ],
       conceitos: [
-        {
-          id: 'cache',
-          termo: 'Cache',
-          texto: 'Cópia de respostas prontas, guardada em memória para não repetir a consulta ao banco. É rápido, mas pode servir um dado desatualizado.',
-        },
         {
           id: 'gatilho',
           termo: 'Gatilho',

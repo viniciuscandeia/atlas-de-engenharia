@@ -13,7 +13,7 @@ export const encurtador = {
   formato: 'caso',
   modulo: '01-fundamentos',
   prerequisitos: ['mural-de-avisos'],
-  conceitosPrevios: ['requisicao-e-resposta', 'http', 'disponibilidade', 'pico', 'cache', 'banco-relacional', 'deploy'],
+  conceitosPrevios: ['requisicao-e-resposta', 'http', 'latencia-p99', 'disponibilidade', 'pico', 'saturacao', 'banco-relacional', 'indice-unico', 'cache', 'deploy'],
   objetivos: [
     'Transformar um pedido vago em requisitos medidos',
     'Estimar a carga antes de desenhar',
@@ -47,7 +47,7 @@ export const encurtador = {
       body: [
         'Um **encurtador de links** troca um endereço da web (uma **URL**) longo por um curto, como `sho.rt/abc`: quem abre o curto é levado ao longo. Sua líder pede um para o produto. Sem números, sem prazo de resposta, sem dizer o que acontece se ele cair.',
         'É assim que quase todo sistema começa: um pedido vago. A tentação é abrir o editor e desenhar caixas. Mas toda caixa que você desenhar agora é um **chute**, porque ainda não sabe o que precisa ser bom. No diagrama, o **?** é justamente isso: o sistema que ainda não existe.',
-        'Acima do diagrama fica o **painel**. Ele mostra o **pico de acessos** (quantos pedidos chegam por segundo no momento mais movimentado), a **latência p99** (quanto a resposta demora nos piores casos; o "p99" é explicado no próximo passo), a **disponibilidade** (quanto tempo o sistema fica no ar), o **custo** por mês, quantos **tipos de peça** há para operar e quanto tempo leva para **remover abuso** (tirar do ar um link de golpe). Cada "?" vira número nos próximos passos.',
+        'Acima do diagrama fica o **painel**. Ele mostra o **pico de acessos** (quantos pedidos chegam por segundo no momento mais movimentado), a **latência p99** (quanto a resposta demora nos 1% piores casos, visto na primeira lição), a **disponibilidade** (quanto tempo o sistema fica no ar), o **custo** por mês, quantos **tipos de peça** há para operar e quanto tempo leva para **remover abuso** (tirar do ar um link de golpe). Cada "?" vira número nos próximos passos.',
         'Os valores são **ilustrativos**: carga e espaço em disco são calculados; latência, disponibilidade e custo são estimativas plausíveis, para comparar opções.',
       ],
       callout: {
@@ -82,13 +82,6 @@ export const encurtador = {
         'Um encurtador faz duas coisas: **criar** um link curto e **redirecionar** quem clica nele. Elas não têm o mesmo peso — cada link criado é clicado muitas vezes.',
         'Além do que o sistema **faz** (as **funcionalidades**), importa **quão bem** ele faz: quão rápido responde, quanto tempo fica no ar, quanto custa manter. Cada uma dessas qualidades é um **atributo de qualidade** — e são eles, mais que a lista de funcionalidades, que decidem a **arquitetura**: quais peças o sistema tem e como elas se ligam.',
         'Funcionalidades e atributos juntos formam os **requisitos**: o que o sistema precisa atender. Escolha o que levar para o documento de requisitos.',
-      ],
-      conceitos: [
-        {
-          id: 'latencia-p99',
-          termo: 'Latência p99',
-          texto: 'Latência é o tempo entre o pedido e a resposta. **p99** é o tempo que 99 de cada 100 respostas não ultrapassam: mede os piores casos, que a média esconde.',
-        },
       ],
       options: [
         {
@@ -292,11 +285,6 @@ export const encurtador = {
         'O acesso dominante é **buscar um link pelo código**. Mas a moderação também precisa listar links por dono e por status.',
       ],
       conceitos: [
-        {
-          id: 'indice-unico',
-          termo: 'Índice único',
-          texto: '**Índice** é a estrutura que deixa o banco achar uma linha sem varrer a tabela inteira. **Único** = o banco recusa dois links com o mesmo código.',
-        },
         {
           id: 'banco-chave-valor-distribuido',
           termo: 'Banco chave-valor distribuído',
@@ -682,11 +670,6 @@ export const encurtador = {
         'Aumentar a capacidade do sistema é **escalar**. Com cerca de 400× mais tráfego no pico, a empresa revê o orçamento: até **R$ 1.000/mês**.',
       ],
       conceitos: [
-        {
-          id: 'saturacao',
-          termo: 'Saturação',
-          texto: 'Ponto em que um recurso não dá conta de mais pedidos e as respostas passam a esperar a vez. Por isso se planeja usar só uma parte da capacidade.',
-        },
         {
           id: 'gargalo',
           termo: 'Gargalo',

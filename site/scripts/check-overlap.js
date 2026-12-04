@@ -1,11 +1,14 @@
 // Checagem de sobreposição do diagrama de um caso: cada passo e cada opção de decisão.
 // Uso: com `npm run preview` (ou dev) aberto, cole este arquivo no console da página e rode
-//   await __colisao(1440, 900, 'mural-de-avisos');  // id do caso; padrão: encurtador-de-url
+//   await __colisao(1440, 900, 'mural-de-avisos');  // id do caso ou da lição; padrão: encurtador-de-url
 //   await __colisao(1440, 900); await __colisao(1366, 768); await __colisao(1024, 768); await __colisao(375, 812);
 //   __res  // { [largura]: { cenarios, problemas: [] } }
 // Esperado: problemas vazio em toda largura. Restaura o progresso salvo ao terminar.
 window.__colisao = async (W, H, id = 'encurtador-de-url') => {
-const URL_ = `/atlas-de-engenharia/casos/${id}/`;
+// Caso ou lição: tenta /casos/ e cai para /licoes/.
+const URL_ = (await fetch(`/atlas-de-engenharia/casos/${id}/`, { method: 'HEAD' })).ok
+  ? `/atlas-de-engenharia/casos/${id}/`
+  : `/atlas-de-engenharia/licoes/${id}/`;
 const KEY = `pd:v1:caso:${id}`;
 const dec = (v) => {
   if (!Array.isArray(v)) return v;

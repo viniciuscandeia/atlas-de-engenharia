@@ -1,4 +1,5 @@
 import { encurtador } from './encurtador-de-url';
+import { licoesFundamentos } from './licoes-fundamentos';
 import { mural } from './mural-de-avisos';
 import { modulos, planejados } from './modulos';
 import type { Case, Conceito, Entity, Hud, ItemTrilha, Link, SceneDelta, Step } from './types';
@@ -6,7 +7,7 @@ import { isDecision, isPlanejado } from './types';
 
 export { modulos };
 export { tintaNivel, tintas } from './modulos';
-export const cases: Case[] = [mural, encurtador];
+export const cases: Case[] = [...licoesFundamentos, mural, encurtador];
 
 const ordemModulo = new Map(modulos.map((m, i) => [m.id, i]));
 
