@@ -269,7 +269,7 @@ kbd {
   padding-left: var(--space-3);
   border-left: 1px solid var(--border);
 }
-@media not ((min-width: 72em) and (min-height: 36em)) {
+@media not ((min-width: 74em) and (min-height: 36em)) {
   .site-bar {
     order: 9;
     flex: 1 0 100%;

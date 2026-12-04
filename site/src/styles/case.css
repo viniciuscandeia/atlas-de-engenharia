@@ -1197,7 +1197,7 @@
 }
 
 /* Celular e tablet: navegação fixa no rodapé */
-@media not ((min-width: 72em) and (min-height: 36em)) {
+@media not ((min-width: 74em) and (min-height: 36em)) {
   html {
     scroll-padding-bottom: 6rem;
   }
@@ -1211,8 +1211,9 @@
   }
 }
 
-/* Desktop: tela única, só o trilho rola */
-@media (min-width: 72em) and (min-height: 36em) {
+/* Desktop: tela única, só o trilho rola. 74em = trilho mínimo (27rem) + respiro do palco + 720 px do diagrama
+   em perspectiva; abaixo disso o palco cairia no modo vertical, que precisa crescer e aqui ficaria cortado. */
+@media (min-width: 74em) and (min-height: 36em) {
   body.app {
     height: 100dvh;
     overflow: hidden;
@@ -1317,7 +1318,7 @@
   right: -1.4rem;
 }
 /* Controles e "Componentes e ligações" numa régua própria, fora do palco. */
-@media (min-width: 72em) and (min-height: 36em) {
+@media (min-width: 74em) and (min-height: 36em) {
   .diagram { padding-bottom: 2.25rem; }
   /* Folga para a sombra dura (3 px) não cair fora da área. */
   .diagram-controls { top: auto; bottom: var(--space-2); right: var(--space-2); }
