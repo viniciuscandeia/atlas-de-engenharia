@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+// Mesmo arquivo que o CSS do @fontsource referencia (o Vite dá o mesmo endereço com hash).
+import plexSans from '@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2?url';
 import { url } from '../lib/url';
 import { htmlLang, localeOf, strings } from '../i18n';
 import Icon from '../components/Icon';
@@ -29,6 +31,8 @@ const ogImage = new URL(url(locale === 'en' ? '/og-en.png' : '/og-pt.png'), Astr
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Fonte do corpo pedida junto com o HTML, não depois do CSS: na primeira visita o texto troca de fonte menos tarde. -->
+    <link rel="preload" href={plexSans} as="font" type="font/woff2" crossorigin />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {canonical && <link rel="canonical" href={canonical} />}
