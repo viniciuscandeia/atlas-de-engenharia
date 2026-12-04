@@ -1692,3 +1692,8 @@
     transform-origin: right bottom;
   }
 }
+
+/* Passo salvo ainda não aplicado (ver ItemPage.astro): o caso ocupa o lugar, mas não aparece. */
+:root[data-restaurando] .case {
+  visibility: hidden;
+}
