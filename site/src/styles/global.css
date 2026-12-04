@@ -248,6 +248,18 @@ kbd {
 .site-header .spacer {
   flex: 1;
 }
+/* Celular: vão menor e sem espaçador (a marca empurra os botões), para o nome caber inteiro a 375 px. */
+@media (max-width: 30em) {
+  .site-header {
+    gap: var(--space-2);
+  }
+  .site-header .spacer {
+    display: none;
+  }
+  .brand {
+    margin-inline-end: auto;
+  }
+}
 /* Barra única: a página do item põe rastro, título e pílulas no cabeçalho do site. */
 .site-header:has(.site-bar) {
   flex-wrap: wrap;
@@ -727,6 +739,16 @@ body.app > main {
 }
 body.app .site-header {
   padding-inline: var(--space-4);
+}
+/* 360 px (Android comum): margem e vão do ícone um pouco menores, e o nome cabe inteiro. */
+@media (max-width: 23em) {
+  .site-header,
+  body.app .site-header { /* depois da regra acima, que tem a mesma força */
+    padding-inline: var(--space-3);
+  }
+  .brand {
+    gap: 6px;
+  }
 }
 
 /* Tintas: fundo pastel, texto na cor do texto, borda um tom mais escuro da própria tinta. */
