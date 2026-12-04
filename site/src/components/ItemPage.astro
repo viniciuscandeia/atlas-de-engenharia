@@ -54,7 +54,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       if ((s && s.passo > 0) || Number(location.hash.replace('#passo-', '')) > 1) {
         const r = document.documentElement;
         r.dataset.restaurando = '';
-        setTimeout(() => delete r.dataset.restaurando, 1500); // se a hidratação falhar, mostra assim mesmo
+        setTimeout(() => delete r.dataset.restaurando, 400); // hidratação lenta ou falha: mostra assim mesmo, nunca fica vazio por muito tempo
       }
     } catch {}
   </script>

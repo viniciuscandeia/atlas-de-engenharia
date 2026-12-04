@@ -30,7 +30,7 @@ Especificação completa, com a justificativa de cada regra: [`docs/planejamento
 - Traço: um pacote por vez (ponto: requisição lilás cheio, resposta anel verde, cache verde com ✓, fila quadrado âmbar, falha quadrado vermelho com ×), cada salto vai da ponta de um fio à outra (borda da peça, não o centro), esmaece 250 ms ao sair e ao chegar e para ~220 ms na peça antes do fio seguinte (como na referência), passa por baixo das etiquetas e das peças (acima só do fio), repete em laço enquanto o passo está aberto; Pausar para; movimento reduzido não anima.
 - Nós: entram 240 ms, saem como fantasma tracejado, reposicionam com FLIP 400 ms.
 - Trilho: fade 110 ms; consequência é o único momento expressivo.
-- Troca de página (View Transitions entre documentos, tipo `pagina`): cabeçalho e trilha fixa ficam parados; o conteúdo antigo esmaece 120 ms e só então o novo entra (240 ms, subindo 0,5rem), sem as duas páginas sobrepostas. Caso com passo salvo fica invisível (sem mudar o layout) até a hidratação aplicar o passo, para não piscar o passo 1. A troca de tema (sem tipo) segue circular. Movimento reduzido, do sistema ou do produto, troca direto.
+- Troca de página (View Transitions entre documentos, tipo `pagina`): cabeçalho e trilha fixa ficam parados; o conteúdo antigo esmaece 120 ms e só então o novo entra (240 ms, subindo 0,5rem), sem as duas páginas sobrepostas. Caso com passo salvo fica transparente (sem mudar o layout) até a hidratação aplicar o passo, no máximo 400 ms, e surge em 200 ms, para não piscar o passo 1 nem deixar a tela vazia. A troca de tema (sem tipo) segue circular. Movimento reduzido, do sistema ou do produto, troca direto.
 
 ## Não fazer
 

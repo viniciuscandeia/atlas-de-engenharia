@@ -1694,6 +1694,9 @@
 }
 
 /* Passo salvo ainda não aplicado (ver ItemPage.astro): o caso ocupa o lugar, mas não aparece. */
+.case {
+  transition: opacity var(--dur-overlay-exit) var(--ease-out);
+}
 :root[data-restaurando] .case {
-  visibility: hidden;
+  opacity: 0;
 }
