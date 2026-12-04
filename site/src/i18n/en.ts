@@ -25,6 +25,8 @@ export const t: Strings = {
   changed: 'What changed',
   diffOps: { '+': 'Added', '~': 'Changed', '-': 'Removed' },
   illustrative: 'illustrative values',
+  stage: 'Stage',
+  metrics: 'Metrics',
   callout: { ideia: 'Key idea', cuidado: 'Watch out' },
   pratica: 'In practice',
   aprofundar: 'Go deeper in the atlas',

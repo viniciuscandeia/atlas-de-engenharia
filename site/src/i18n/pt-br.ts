@@ -35,6 +35,8 @@ export const t = {
   changed: 'O que mudou',
   diffOps: { '+': 'Adicionado', '~': 'Alterado', '-': 'Removido' },
   illustrative: 'valores ilustrativos',
+  stage: 'Palco',
+  metrics: 'Métricas',
   callout: { ideia: 'Ideia-chave', cuidado: 'Cuidado' },
   pratica: 'Na prática',
   aprofundar: 'Aprofundar no atlas',

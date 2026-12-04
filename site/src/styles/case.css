@@ -141,6 +141,9 @@
   overflow-x: auto;
   scrollbar-width: none;
 }
+.hud:focus-visible {
+  outline-offset: -2px;
+}
 .hud-list {
   flex: none; /* não encolhe: a faixa rola em vez de a legenda cobrir a última métrica */
   display: flex;

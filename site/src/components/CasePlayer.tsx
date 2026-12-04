@@ -60,6 +60,16 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
   const titleRef = useRef<HTMLHeadingElement>(null);
   const consequenceRef = useRef<HTMLHeadingElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  // Faixa de métricas que rola de lado vira região focável e rotulada (o teclado rola, inclusive no Safari).
+  const hudRef = useRef<HTMLDivElement>(null);
+  const [hudRola, setHudRola] = useState(false);
+  useEffect(() => {
+    const el = hudRef.current!;
+    const ro = new ResizeObserver(() => setHudRola(el.scrollWidth > el.clientWidth + 1));
+    ro.observe(el);
+    ro.observe(el.firstElementChild!);
+    return () => ro.disconnect();
+  }, []);
   const moved = useRef(false);
 
   // Estado salvo: lido só no cliente para não divergir da hidratação.
@@ -186,12 +196,12 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
     requestAnimationFrame(() => rootRef.current?.querySelector<HTMLInputElement>('.decision input')?.focus());
   };
 
-  // Setas ← → fora de campos e grupos de rádio.
+  // Setas ← → fora de campos, grupos de rádio e faixas roláveis (lá a seta rola).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       const el = document.activeElement as HTMLElement | null;
-      if (el && (el.closest('input, textarea, select, dialog, [role=radiogroup]') || el.isContentEditable)) return;
+      if (el && (el.closest('input, textarea, select, dialog, [role=radiogroup], [role=region]') || el.isContentEditable)) return;
       if (e.key === 'ArrowRight' && !pending) go(i + 1);
       if (e.key === 'ArrowLeft') go(i - 1);
     };
@@ -225,14 +235,18 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
   return (
     <div className="case" ref={rootRef} data-kind={kind}>
       <div className="case-body">
-        <section className="stage-col" aria-label="Palco">
+        <section className="stage-col" aria-label={t.stage}>
           <div className="step-peek" aria-hidden="true">
             <p className={`chip k-${kind}`}>
               <span>{t.stepShapes[kind]}</span> {t.stepKinds[kind]}
             </p>
             <p className="step-peek-title">{step.title}</p>
           </div>
-          <div className="hud">
+          <div
+            className="hud"
+            ref={hudRef}
+            {...(hudRola && { tabIndex: 0, role: 'region', 'aria-label': t.metrics })}
+          >
             <dl className="hud-list">
               {shownMetrics.map((m) => {
                 const v = hud[m.id];
