@@ -1203,9 +1203,9 @@
 /* Prévia do passo acima do palco (só no celular; o título real fica no trilho). */
 .step-peek {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-1);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
 }
 .step-peek .chip {
   margin: 0;
@@ -1612,7 +1612,28 @@
 @media not ((min-width: 74em) and (min-height: 36em)) {
   @container (width >= 720px) {
     .diagram > .stage {
-      min-height: clamp(22rem, max(50dvh, 100dvh - 24.5rem), 36rem);
+      min-height: clamp(22rem, max(50dvh, 100dvh - 21.5rem), 36rem);
     }
+  }
+  /* Legenda e "Componentes e ligações" na mesma linha quando cabem: a altura volta para o palco. */
+  .diagram {
+    flex-flow: row wrap;
+    align-items: center;
+    column-gap: var(--space-4);
+  }
+  .diagram > .stage {
+    flex: 1 1 100%;
+  }
+  .diagram-legend {
+    flex: 1 1 auto;
+  }
+  .diagram-text {
+    flex: none;
+    margin-left: auto;
+  }
+  .diagram-text-panel {
+    left: auto;
+    right: 0;
+    transform-origin: right bottom;
   }
 }
