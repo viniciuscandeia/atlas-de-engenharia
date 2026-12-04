@@ -624,6 +624,9 @@ kbd {
 .modulo[open] > summary::before {
   rotate: 45deg;
 }
+.modulo[data-fechando] > summary::before {
+  rotate: -45deg;
+}
 .btn-icon-sm {
   width: var(--control-h);
   padding: 0;

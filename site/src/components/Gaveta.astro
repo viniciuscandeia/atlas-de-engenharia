@@ -113,7 +113,7 @@ const publicados = trilha.filter((i) => !isPlanejado(i));
 
 <script>
   import { estado, metaDe } from '../lib/progresso';
-  import { reducedMotion } from './motion';
+  import { reducedMotion, EASE_STANDARD } from './motion';
 
   const g = document.getElementById('gaveta') as HTMLDialogElement;
   const nomes = JSON.parse(g.dataset.estados!) as Record<'concluido' | 'andamento' | 'novo', string>;
@@ -204,6 +204,46 @@ const publicados = trilha.filter((i) => !isPlanejado(i));
       }
     }),
   );
+  // Módulo abre e fecha deslizando a altura da lista (o <details> nativo pula de uma vez).
+  g.querySelectorAll<HTMLDetailsElement>('details.modulo').forEach((d) => {
+    const lista = d.querySelector<HTMLElement>(':scope > .trail-steps');
+    d.querySelector('summary')!.addEventListener('click', (ev) => {
+      if (!lista || reducedMotion()) return;
+      ev.preventDefault();
+      lista.getAnimations().forEach((a) => a.cancel());
+      const abrindo = !d.open || d.dataset.fechando === '1';
+      delete d.dataset.fechando;
+      // Só durante o deslize: fixo, cortaria a sombra do item aberto.
+      lista.style.overflow = 'hidden';
+      const m = `${getComputedStyle(lista).marginTop} ${getComputedStyle(lista).marginBottom}`; // a margem some junto
+      const soltar = (a: Animation) => a.finished.finally(() => (lista.style.overflow = '')).catch(() => {});
+      if (abrindo) {
+        d.open = true;
+        const h = lista.offsetHeight;
+        soltar(
+          lista.animate(
+            [{ height: '0px', marginBlock: '0px', opacity: 0 }, { height: `${h}px`, marginBlock: m, opacity: 1 }],
+            { duration: 220, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' },
+          ),
+        );
+      } else {
+        d.dataset.fechando = '1'; // a seta já gira de volta
+        const a = lista.animate(
+          [{ height: `${lista.offsetHeight}px`, marginBlock: m, opacity: 1 }, { height: '0px', marginBlock: '0px', opacity: 0 }],
+          { duration: 180, easing: EASE_STANDARD },
+        );
+        soltar(a);
+        a.finished
+          .then(() => {
+            if (d.dataset.fechando !== '1') return;
+            delete d.dataset.fechando;
+            d.open = false;
+          })
+          .catch(() => {});
+      }
+    });
+  });
+
   g.querySelector('[data-gaveta-fechar]')!.addEventListener('click', () => {
     animar();
     g.close();
