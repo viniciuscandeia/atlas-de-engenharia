@@ -6,7 +6,7 @@ import type { IconName } from '../components/Icon';
 export type MetricId = string;
 export type Locale = 'pt-br' | 'en';
 export type Nivel = 'iniciante' | 'intermediario' | 'avancado';
-/** Lição: um conceito, 5–8 passos. Caso: sistema completo que fecha o módulo, 12–16 passos. */
+/** Lição: um conceito, 5–8 passos. Caso: sistema completo que fecha o módulo, 10–16 passos. */
 export type Formato = 'licao' | 'caso';
 
 export interface Modulo {
@@ -28,7 +28,8 @@ export interface MetricDef {
   better: 'up' | 'down' | 'neutral';
   /** calculado = sai de uma conta sobre as premissas; ilustrativo = estimativa plausível, para comparar opções. */
   origem: 'calculado' | 'ilustrativo';
-  format?: 'int' | 'dec1' | 'dec2' | 'pct' | 'brl';
+  /** estado: 0 = ok, 1 = em risco, 2 = violado (para o que não é número: autorização, cobrança dupla). */
+  format?: 'int' | 'dec1' | 'dec2' | 'pct' | 'brl' | 'estado';
   icon?: IconName;
 }
 
@@ -126,6 +127,8 @@ export interface Conceito {
   texto: string;
   /** Outras formas que contam como uso do termo no texto (plural, variação). O termo já conta. */
   formas?: string[];
+  /** Id do item planejado que ensina este conceito a fundo. Obrigatório se algum planejado o lista em `ensina`. */
+  aprofunda?: string;
 }
 
 export interface StepBase {
@@ -192,7 +195,11 @@ export interface Case {
 }
 
 /** Item ainda não escrito: aparece na trilha como "em breve". */
-export type Planejado = Pick<Case, 'id' | 'title' | 'summary' | 'minutes' | 'formato' | 'modulo'> & { planejado: true };
+export type Planejado = Pick<Case, 'id' | 'title' | 'summary' | 'minutes' | 'formato' | 'modulo'> & {
+  planejado: true;
+  /** Ids de conceitos que o item vai ensinar a fundo. Item escrito que os ensine de passagem declara `aprofunda`. */
+  ensina?: string[];
+};
 export type ItemTrilha = Case | Planejado;
 export const isPlanejado = (i: ItemTrilha): i is Planejado => 'planejado' in i;
 

@@ -53,6 +53,7 @@ const embaralhar = (d: DecisionStep, semente: string) =>
 /** **negrito** e `código` nos parágrafos autorais. */
 function fmt(m: MetricDef, v: number | null | undefined): string {
   if (v === null || v === undefined) return '?';
+  if (m.format === 'estado') return ['ok', 'em risco', 'violado'][v] ?? '?';
   const digits = m.format === 'dec2' ? 2 : m.format === 'dec1' ? 1 : 0;
   const s = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: digits }).format(v);
   if (m.format === 'brl') return `R$ ${s}`;

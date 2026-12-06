@@ -22,7 +22,7 @@ export const modulos: Modulo[] = [
 const slug = (s: string) =>
   s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-const item = (modulo: string, formato: Formato, title: string, summary: string): Planejado => ({
+const item = (modulo: string, formato: Formato, title: string, summary: string, ensina?: string[]): Planejado => ({
   id: slug(title),
   title,
   summary,
@@ -30,11 +30,17 @@ const item = (modulo: string, formato: Formato, title: string, summary: string):
   formato,
   modulo,
   planejado: true,
+  ...(ensina && { ensina }),
 });
 
-const licoes = (modulo: string, ls: [string, string][]) => ls.map(([t, s]) => item(modulo, 'licao', t, s));
+/** [título, resumo, conceitos que a lição vai ensinar a fundo e algum item escrito já ensina de passagem]. */
+const licoes = (modulo: string, ls: [string, string, string[]?][]) => ls.map(([t, s, e]) => item(modulo, 'licao', t, s, e));
 
-/** Ordem da trilha dentro de cada módulo: lições, depois o caso. Itens escritos entram em index.ts. */
+/**
+ * Ordem da trilha dentro de cada módulo: lições, depois o caso. Itens escritos entram em index.ts.
+ * Pré-requisitos vêm antes de quem os usa: transação antes de edição concorrente, retentativa junto
+ * de idempotência, logs e métricas antes de rastreamento.
+ */
 export const planejados: Planejado[] = [
   ...licoes('01-fundamentos', [
     ['O que acontece ao abrir um link', 'Requisição, resposta e por que medir a latência p99.'],
@@ -46,31 +52,36 @@ export const planejados: Planejado[] = [
   ...licoes('02-usuarios-e-dados', [
     ['Autenticação', 'Saber quem está pedindo.'],
     ['Autorização', 'Saber o que essa pessoa pode fazer.'],
+    ['Segurança do básico', 'HTTPS, senha guardada como hash e consulta que não aceita injeção.'],
     ['Validação de entrada', 'Recusar dado ruim na porta.'],
-    ['Migração de esquema', 'Mudar a tabela com o sistema no ar.'],
-    ['Edição concorrente', 'Duas pessoas editando a mesma coisa.'],
+    ['Transação', 'Tudo ou nada no banco.'],
+    ['Edição concorrente', 'Duas pessoas editando a mesma coisa.', ['bloqueio-de-linha']],
+    ['Datas e horas', 'Guardar o instante certo e mostrar a hora certa.'],
     ['Testes automatizados', 'Mudar sem medo de quebrar.'],
   ]),
   item('02-usuarios-e-dados', 'caso', 'Lista de tarefas da equipe', 'Contas, permissões e edição ao mesmo tempo.'),
   ...licoes('03-arquivos-e-segundo-plano', [
+    ['Configuração e segredos', 'Senhas fora do código, desde o primeiro deploy.'],
     ['Armazenamento de objetos', 'Onde guardar arquivos grandes.'],
     ['CDN', 'Entregar arquivos perto de quem pede.'],
     ['Trabalho em segundo plano', 'Fazer depois o que não precisa ser agora.'],
+    ['Timeout e retentativa', 'Quanto esperar e quando tentar de novo.'],
     ['Idempotência', 'Repetir sem duplicar.'],
-    ['Configuração e segredos', 'Senhas fora do código.'],
+    ['Dados pessoais', 'Guardar só o necessário e saber apagar.'],
     ['Backup e restauração', 'Cópia que de fato volta.'],
   ]),
   item('03-arquivos-e-segundo-plano', 'caso', 'Álbum de fotos da família', 'Envio, miniaturas e cópias de segurança.'),
   ...licoes('04-dinheiro-e-parceiros', [
-    ['Transação', 'Tudo ou nada no banco.'],
     ['Dinheiro sem arredondar errado', 'Centavos inteiros e moeda.'],
     ['Máquina de estados', 'Um pedido só anda por caminhos válidos.'],
-    ['Timeout e retentativa', 'Quanto esperar e quando tentar de novo.'],
+    ['Desenho de API', 'O contrato que outro sistema vai usar.'],
     ['Webhook', 'O parceiro avisa quando terminar.'],
-    ['Limitar pedidos por cliente', 'Um cliente não esgota o sistema dos outros.'],
+    ['Gravar e avisar sem perder', 'Salvar no banco e avisar o parceiro, sem um sem o outro.'],
+    ['Conciliação', 'Conferir com o parceiro o que de fato aconteceu.'],
   ]),
   item('04-dinheiro-e-parceiros', 'caso', 'Checkout de loja pequena', 'Cobrar uma vez, mesmo com o parceiro instável.'),
   ...licoes('05-eventos-e-mensagens', [
+    ['Logs, métricas e alertas', 'Saber que algo quebrou antes do cliente.'],
     ['Publicar e assinar', 'Um evento, vários interessados.'],
     ['Entrega repetida e deduplicação', 'A mesma mensagem chega duas vezes.'],
     ['Fila de mensagens mortas', 'Onde vai o que não deu para processar.'],
@@ -84,8 +95,8 @@ export const planejados: Planejado[] = [
     ['Paginação por cursor', 'Listas longas sem pular itens.'],
     ['Montar o feed na escrita', 'Pagar o custo ao publicar, não ao ler.'],
     ['Chave quente', 'Um item que todo mundo quer.'],
-    ['Placar em tempo real', 'Ordenar milhões de pontuações enquanto mudam.'],
-    ['Autocompletar a busca', 'Sugerir enquanto a pessoa digita.'],
+    ['Dividir os dados', 'Quando um banco não cabe numa máquina.', ['shard']],
+    ['Réplica para não cair', 'Outro banco pronto para assumir.'],
   ]),
   item('06-ler-muito-escrever-muito', 'caso', 'Feed de notícias', 'Muita leitura, publicações de quem você segue.'),
   ...licoes('07-tempo-real', [
@@ -99,18 +110,20 @@ export const planejados: Planejado[] = [
   ...licoes('08-muitos-clientes', [
     ['Inquilino e isolamento', 'Dados de um cliente nunca vazam para outro.'],
     ['Vizinho barulhento', 'Um cliente não derruba os outros.'],
+    ['Reserva sem conflito', 'Dois pacientes não ficam com o mesmo horário.'],
     ['Fuso horário', 'Horas certas em qualquer lugar.'],
     ['Log de auditoria', 'Quem mudou o quê, e quando.'],
+    ['Migração de esquema', 'Mudar a tabela com o sistema no ar.'],
     ['Liberação gradual', 'Ligar uma mudança aos poucos.'],
-    ['Times e donos', 'Quem cuida de cada parte.'],
   ]),
-  item('08-muitos-clientes', 'caso', 'Agenda online para clínicas', 'Várias clínicas, fusos e auditoria.'),
+  item('08-muitos-clientes', 'caso', 'Agenda online para clínicas', 'Várias clínicas, fusos, reservas e auditoria.'),
   ...licoes('09-dados-e-ia', [
     ['Operar × analisar', 'Relatório pesado fora do banco de operação.'],
     ['Pipeline de dados', 'Levar dados de um lugar a outro com confiança.'],
-    ['Qualidade de dados', 'Perceber dado errado antes do relatório.'],
-    ['Modelo de linguagem como peça', 'Usar um modelo de IA dentro do sistema.'],
+    ['Busca por palavra', 'Achar o texto que contém o que se digitou.'],
     ['Busca por significado', 'Achar pelo sentido, não pela palavra.'],
+    ['Modelo de linguagem como peça', 'Usar um modelo de IA dentro do sistema.'],
+    ['Injeção de instrução', 'Texto do usuário que tenta mandar no modelo.'],
     ['Avaliar respostas da IA', 'Medir se a resposta está boa.'],
   ]),
   item('09-dados-e-ia', 'caso', 'Assistente de atendimento', 'IA que responde com base nos documentos da empresa.'),

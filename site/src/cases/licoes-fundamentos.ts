@@ -160,13 +160,6 @@ export const abrirUmLink = {
         'O dono da padaria quer saber se o site é rápido. Você mede **100 aberturas** do cardápio: 95 levam 100 ms (um décimo de segundo), 4 levam 1 s e uma leva 4 s, num celular com sinal ruim.',
         'A média dá **175 ms**. Parece ótimo. Mas 5 pessoas em cada 100 esperaram um segundo ou mais, e a média não conta isso para ninguém.',
       ],
-      conceitos: [
-        {
-          id: 'latencia',
-          termo: 'Latência',
-          texto: 'O tempo entre a requisição sair e a resposta chegar. É o "quanto demora para abrir".',
-        },
-      ],
       diff: [{ op: '~', text: 'Média: ? → 175 ms' }],
       hud: { media: 175 },
       scene: {

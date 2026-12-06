@@ -4,7 +4,7 @@
 
 **Aprenda a planejar a arquitetura de um sistema decidindo de verdade, com a consequência na tela antes da explicação.**
 
-<a href="https://viniciuscandeia.com.br/atlas-de-engenharia/"><img src="docs/readme/caso.png" alt="Estudo de caso do encurtador de URL: cabeçalho com tempo, nível, passos e decisões, painel de métricas com ícones, diagrama isométrico com usuário, sistema ainda desconhecido e site de destino, trilha de 16 passos embaixo e o texto do passo à direita" width="800"></a>
+<a href="https://viniciuscandeia.com.br/atlas-de-engenharia/"><img src="docs/readme/caso.png" alt="Estudo de caso do encurtador de URL: cabeçalho com tempo, nível, passos e decisões, painel de métricas com ícones, diagrama isométrico com usuário, sistema ainda desconhecido e site de destino, trilha de passos embaixo e o texto do passo à direita" width="800"></a>
 
 **[Abrir o site →](https://viniciuscandeia.com.br/atlas-de-engenharia/)**
 
@@ -33,30 +33,41 @@ O site foi feito para quem **não sabe nada de arquitetura ainda**: todo termo t
 | 8 | Muitos clientes | avançado |
 | 9 | Dados e IA | avançado |
 
-Publicado até agora: o módulo 1 (cinco lições e dois casos). As lições e os outros casos entram um por vez; o roteiro está em [`docs/planejamento/trilha.md`](docs/planejamento/trilha.md).
+Publicado até agora: o módulo 1 (cinco lições e dois casos) e a segunda parte do encurtador, um dos casos do módulo 3. As lições e os outros casos entram um por vez; o roteiro está em [`docs/planejamento/trilha.md`](docs/planejamento/trilha.md).
 
-## 🧭 O primeiro caso
+## 🧭 O encurtador, em duas partes
 
-**Encurtador de URL**: 16 passos, 8 decisões, cerca de 25 minutos.
+**Encurtador de URL** (módulo 1): 12 passos, 5 decisões, cerca de 15 minutos. Do pedido vago ao sistema no ar.
 
 | # | Passo | Tipo |
 |--:|-------|------|
 | 1 | Faz um encurtador igual àquele famoso | ▲ problema |
-| 2 | O que precisa ser bom? | ◆ decisão |
-| 3 | Conta de guardanapo | ● solução |
-| 4 | Decidir agora ou adiar com gatilho | ◐ trade-off |
-| 5 | Por onde começar a estrutura? | ◆ decisão |
-| 6 | Onde guardar os links? | ◆ decisão |
-| 7 | Como gerar o código curto? | ◆ decisão |
-| 8 | Redirecionamento permanente ou temporário? | ◆ decisão |
-| 9 | Esqueleto ambulante no ar | ● solução |
-| 10 | Semana 3: o domínio entrou numa lista de bloqueio | ▲ problema |
-| 11 | Como conter o abuso? | ◆ decisão |
-| 12 | O produto quer contar cliques | ◆ decisão |
-| 13 | Mês 6: as metas estouraram | ▲ problema |
-| 14 | O que fazer agora? | ◆ decisão |
-| 15 | O que ganhamos e o que pagamos | ◐ trade-off |
-| 16 | Decisões registradas | ■ resumo |
+| 2 | Lembra do mural? | ◆ revisão |
+| 3 | O que precisa ser bom? | ◆ decisão |
+| 4 | Conta de guardanapo | ● solução |
+| 5 | Decidir agora ou adiar com gatilho | ◐ trade-off |
+| 6 | Por onde começar a estrutura? | ◆ decisão |
+| 7 | Onde guardar os links? | ◆ decisão |
+| 8 | Como gerar o código curto? | ◆ decisão |
+| 9 | Redirecionamento permanente ou temporário? | ◆ decisão |
+| 10 | Esqueleto ambulante no ar | ● solução |
+| 11 | O número do pedido | ◆ prática |
+| 12 | No ar, medido e com o estacionamento cheio | ■ resumo |
+
+**Encurtador de URL: o crescimento** (módulo 3): 10 passos, 3 decisões, cerca de 15 minutos. Seis meses depois: golpistas, cliques para contar e um link viral.
+
+| # | Passo | Tipo |
+|--:|-------|------|
+| 1 | O encurtador no ar | ● solução |
+| 2 | Lembra do primeiro caso? | ◆ revisão |
+| 3 | Semana 3: o domínio entrou numa lista de bloqueio | ▲ problema |
+| 4 | Como conter o abuso? | ◆ decisão |
+| 5 | O produto quer contar cliques | ◆ decisão |
+| 6 | Mês 6: as metas estouraram | ▲ problema |
+| 7 | O que fazer agora? | ◆ decisão |
+| 8 | O que ganhamos e o que pagamos | ◐ trade-off |
+| 9 | Os ingressos do show | ◆ prática |
+| 10 | Decisões registradas | ■ resumo |
 
 ## ⌨️ Como estudar
 

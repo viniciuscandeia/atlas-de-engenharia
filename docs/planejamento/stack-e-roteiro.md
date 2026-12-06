@@ -33,7 +33,10 @@ Pontos de atenção:
 | P6 | base62, 7 caracteres: 3,5×10¹²; 9,1×10⁷ links | 1 acerto a cada ~38,6 mil chutes |
 | P7 | Link viral = 40% do pico | 370 cliques/s na mesma chave |
 
-## Roteiro (16 passos, 8 decisões)
+## Roteiro (8 decisões, em dois casos)
+
+Partido em 2026-12-06: os passos 1–9 são o caso **Encurtador de URL** (M01), com uma revisão depois do passo 1, uma transferência e um resumo próprio; os passos 10–16 são o caso **Encurtador de URL: o crescimento** (M03), que abre recompondo o sistema do primeiro caso.
+
 
 1. Problema — "Faz um encurtador igual àquele famoso".
 2. Decisão D1 — O que precisa ser bom? (recomendada: 3–4 atributos com medida).
@@ -52,7 +55,7 @@ Pontos de atenção:
 15. Trade-off — O que ganhamos e o que pagamos.
 16. Resumo — Decisões registradas.
 
-O texto completo de cada passo fica em `site/src/cases/encurtador-de-url.ts`.
+O texto completo de cada passo fica em `site/src/cases/encurtador-de-url.ts` (1–9) e `site/src/cases/encurtador-crescimento.ts` (10–16).
 
 ## Tópicos do atlas para "aprofundar"
 

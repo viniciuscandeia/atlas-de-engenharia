@@ -1,4 +1,5 @@
 import { encurtador } from './encurtador-de-url';
+import { encurtadorCrescimento } from './encurtador-crescimento';
 import { licoesFundamentos } from './licoes-fundamentos';
 import { mural } from './mural-de-avisos';
 import { modulos, planejados } from './modulos';
@@ -7,7 +8,7 @@ import { isDecision, isPlanejado } from './types';
 
 export { modulos };
 export { tintaNivel, tintas } from './modulos';
-export const cases: Case[] = [...licoesFundamentos, mural, encurtador];
+export const cases: Case[] = [...licoesFundamentos, mural, encurtador, encurtadorCrescimento];
 
 const ordemModulo = new Map(modulos.map((m, i) => [m.id, i]));
 
@@ -167,6 +168,23 @@ export function validateTrilha(items: ItemTrilha[]): void {
       }),
     ),
   );
+  // Orçamento de conceitos novos por item, conforme o nível do módulo (docs/planejamento/trilha.md).
+  const orcamento = { iniciante: [5, 8], intermediario: [6, 10], avancado: [6, 12] } as const;
+  const nivel = new Map(modulos.map((m) => [m.id, m.nivel]));
+  for (const c of escritos) {
+    const n = c.steps.reduce((t, s) => t + (s.conceitos?.length ?? 0), 0);
+    const max = orcamento[nivel.get(c.modulo) ?? 'iniciante'][c.formato === 'caso' ? 1 : 0];
+    if (n > max) throw new Error(`[trilha ${c.id}] ${n} conceitos novos (máximo ${max} para ${c.formato} deste nível)`);
+  }
+  for (const { k, item } of onde.values())
+    if (k.aprofunda && !items.some((i) => i.id === k.aprofunda))
+      throw new Error(`[trilha ${escritos[item].id}] conceito "${k.id}": aprofunda '${k.aprofunda}' não existe`);
+  // Conceito que um item planejado vai ensinar a fundo: quem o ensina antes, de passagem, aponta para ele.
+  for (const p of items.filter(isPlanejado))
+    for (const id of p.ensina ?? []) {
+      const o = onde.get(id);
+      if (o && o.k.aprofunda !== p.id) throw new Error(`[trilha ${escritos[o.item].id}] conceito "${id}" precisa de aprofunda: '${p.id}'`);
+    }
   const vistos = new Set<string>();
   for (const i of items) {
     const fail = (msg: string) => {

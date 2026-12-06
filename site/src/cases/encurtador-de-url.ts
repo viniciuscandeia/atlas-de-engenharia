@@ -8,8 +8,8 @@ export const encurtador = {
   locale: 'pt-br',
   title: 'Encurtador de URL',
   summary:
-    'Do pedido vago ao sistema que aguenta um link viral — e por que quase nada do que "as big techs fazem" entra.',
-  minutes: 25,
+    'Do pedido vago ao primeiro sistema no ar: o que precisa ser bom, quanto ele aguenta e as decisões difíceis de desfazer.',
+  minutes: 15,
   formato: 'caso',
   modulo: '01-fundamentos',
   prerequisitos: ['mural-de-avisos'],
@@ -17,17 +17,12 @@ export const encurtador = {
     'Transformar um pedido vago em requisitos medidos',
     'Estimar a carga antes de desenhar',
     'Escolher estrutura, dados e identificadores sem exagero',
-    'Projetar contra abuso e para remoção rápida',
-    'Aumentar a capacidade só quando um número pede',
+    'Pôr no ar o mínimo, de ponta a ponta, e medir',
   ],
   premises: [
     { id: 'P1', text: 'Lançamento: 1.000 links/dia; leitura:escrita 100:1; pico = 2× a média.' },
     { id: 'P2', text: '500 B por link × 5 anos × 1,5 (índices) ÷ 0,7 (ocupação do disco).' },
-    { id: 'P3', text: 'Mês 6 (medido): 20 milhões de redirecionamentos/dia; pico = 4× a média.' },
-    { id: 'P4', text: 'Uma instância satura em 1.000 rps; mirar 60% de uso.' },
-    { id: 'P5', text: 'O banco satura em 3.000 leituras/s; 1.800/s utilizáveis.' },
     { id: 'P6', text: 'Códigos base62 de 7 caracteres: 3,5 × 10¹² combinações.' },
-    { id: 'P7', text: 'Um link viral recebe 40% do pico.' },
   ],
   metrics: [
     { id: 'pico', curto: 'Pico', label: 'Pico de acessos', unit: 'rps', origem: 'calculado', better: 'neutral', format: 'dec1', icon: 'atividade' },
@@ -70,6 +65,47 @@ export const encurtador = {
           { link: 'q-dest', kind: 'req' },
         ],
       },
+    },
+    {
+      id: 'revisao',
+      kind: 'decisao',
+      exercicio: 'revisao',
+      short: 'Revisão',
+      title: "Lembra do mural?",
+      prompt: "No mural do condomínio, um morador sugeriu pôr cache \"por garantia\". O que decidiu a resposta?",
+      body: [
+        "Uma pergunta do caso anterior, antes de começar. Responda de cabeça.",
+      ],
+      options: [
+        {
+          id: 'numero',
+          label: "A conta: no pico, o mural já abria rápido",
+          consequence:
+            "Isso: 1 acesso por segundo e 150 ms para abrir. O cache resolveria um problema que não existia.",
+          hud: {},
+        },
+        {
+          id: 'moda',
+          label: "O costume: cache é sempre bom ter, então entrou",
+          consequence:
+            "Não entrou: cada peça a mais custa dinheiro e traz defeito próprio, como mostrar aviso velho.",
+          hud: {},
+        },
+        {
+          id: 'preco',
+          label: "O preço: R$ 20 por mês é caro para um condomínio",
+          consequence:
+            "O preço pesou pouco. Mesmo de graça, o cache traria aviso velho sem ganho que alguém notasse.",
+          hud: {},
+        },
+      ],
+      recommended: 'numero',
+      explanation: [
+        "Neste caso o volume é muito maior, mas a regra é a mesma: cada peça entra quando um número pede.",
+      ],
+      diff: [],
+      hud: {},
+      scene: {},
     },
     {
       id: 'atributos',
@@ -150,7 +186,7 @@ export const encurtador = {
       short: 'Adiar',
       title: 'Decidir agora ou adiar com gatilho',
       body: [
-        'Algumas decisões são **difíceis de desfazer**: o formato do código curto (está em links impressos), o tipo de redirecionamento (passo 8), quem é dono dos dados (qual parte do sistema guarda cada dado e é a única que pode alterá-lo). Essas precisam de cuidado agora.',
+        'Algumas decisões são **difíceis de desfazer**: o formato do código curto (está em links impressos), o tipo de redirecionamento (mais adiante), quem é dono dos dados (qual parte do sistema guarda cada dado e é a única que pode alterá-lo). Essas precisam de cuidado agora.',
         'Outras podem esperar, como **cache** e **shards**: nada do que você fizer agora impede de acrescentá-las depois. Isto é um **trade-off** — uma escolha em que ganhar uma coisa custa outra: adiar poupa trabalho hoje e exige vigiar amanhã. Para elas, não decida "sim" ou "não": anote **o número que disparará a mudança** — o **gatilho**.',
         'Todo recurso tem um limite: quantas leituras por segundo o banco aguenta, quanto cabe no disco. O gatilho fica antes do limite — aqui, em 70% — para sobrar tempo de agir. Essa lista de decisões adiadas é o **estacionamento**, no canto do diagrama: "cache · banco a 70% do limite" lê-se "pôr cache quando o banco chegar a 70% do que aguenta".',
       ],
@@ -160,6 +196,7 @@ export const encurtador = {
           termo: 'Shard',
           texto: 'Cada pedaço de um banco dividido em vários, quando os dados não cabem mais num só. Dividir é fácil de desenhar e difícil de operar.',
           formas: ['shards'],
+          aprofunda: 'dividir-os-dados',
         },
       ],
       callout: {
@@ -280,13 +317,6 @@ export const encurtador = {
       body: [
         'O acesso dominante é **buscar um link pelo código**. Mas a moderação também precisa listar links por dono e por status.',
       ],
-      conceitos: [
-        {
-          id: 'banco-chave-valor-distribuido',
-          termo: 'Banco chave-valor distribuído',
-          texto: 'Guarda pares chave → valor espalhados por várias máquinas. Buscar pela chave é muito rápido; qualquer outra consulta você constrói por conta própria.',
-        },
-      ],
       options: [
         {
           id: 'relacional',
@@ -298,7 +328,7 @@ export const encurtador = {
           id: 'chave-valor',
           label: 'Guardar num banco que só busca pela chave, espalhado por várias máquinas',
           consequence:
-            'Busca ótima, mas cada listagem da moderação exige montar e manter, por conta própria, uma segunda forma de busca. E o mínimo de máquinas que esse banco exige custa mais.',
+            'Esse tipo de banco (chave-valor, espalhado por várias máquinas) acha pela chave muito rápido. Mas cada listagem da moderação exige montar e manter, por conta própria, uma segunda forma de busca. E o mínimo de máquinas que esse banco exige custa mais.',
           hud: { custo: 650, comp: 2 },
         },
         {
@@ -347,7 +377,7 @@ export const encurtador = {
         {
           id: 'colisao',
           termo: 'Colisão',
-          texto: 'Dois links recebendo o mesmo código. O índice único do passo 6 faz o banco recusar o segundo, e o App sorteia outro.',
+          texto: 'Dois links recebendo o mesmo código. O índice único do passo anterior faz o banco recusar o segundo, e o App sorteia outro.',
           formas: ['colisões'],
         },
       ],
@@ -476,354 +506,64 @@ export const encurtador = {
       hud: { p99: 14, disp: 99.95, custo: 320 },
       scene: { update: [{ id: 'app', meta: 'SLO 99,9% · medido' }] },
       pratica: { text: 'Ferramentas comuns para coletar essas medições:', techs: ['OpenTelemetry', 'Prometheus'] },
+      objetivo: 3,
       aprofundar: ['observabilidade-e-operacao/12-slo-e-error-budget'],
     },
     {
-      id: 'spam',
-      kind: 'problema',
-      short: 'Abuso',
-      title: 'Semana 3: o domínio entrou numa lista de bloqueio',
-      body: [
-        '**Spammers** (quem dispara golpes e propaganda em massa) descobriram que dá para criar links de graça: **40 links de phishing por dia** (golpe que imita um site de confiança para roubar senhas) apontam para cópias de sites de instituições financeiras. Provedores de e-mail põem o seu domínio (o `sho.rt`) numa **lista de bloqueio** — inclusive os links legítimos.',
-        'Hoje, um link malicioso só sai do ar quando alguém denuncia e um humano olha: **72 horas** em média. A meta era 1.',
-      ],
-      diff: [{ op: '+', text: 'Spammer criando links' }],
-      hud: { abuso: 72 },
-      scene: {
-        add: [{ id: 'spam', kind: 'ator', label: 'Spammer', col: 0, row: 0, state: 'falha' }],
-        addLinks: [{ id: 'spam-app', from: 'spam', to: 'app', label: '40 links/dia' }],
-        trace: [
-          { link: 'spam-app', kind: 'req', note: 'POST /links' },
-          { link: 'app-db', kind: 'req' },
-        ],
-      },
-    },
-    {
-      id: 'abuso',
+      id: 'transferencia',
       kind: 'decisao',
-      short: 'Conter',
-      title: 'Como conter o abuso?',
-      prompt: 'Golpistas estão criando links que levam a páginas falsas. O que muda na criação de links?',
-      body: ['Qualquer defesa tem custo para quem é legítimo. A pergunta é onde pôr a **fricção** (o esforço extra exigido de quem cria um link).'],
-      conceitos: [
-        {
-          id: 'limite-por-origem',
-          termo: 'Limite por origem',
-          texto: 'Teto de pedidos por endereço IP ou por conta num período. Passou do teto, o App recusa com o código HTTP **429** ("pedidos demais").',
-        },
-        {
-          id: 'esquema-do-endereco',
-          termo: 'Esquema do endereço',
-          texto: 'O começo da URL antes dos dois-pontos: `https:`, `javascript:`, `data:`. Aceitar só http e https impede links que rodam código no navegador de quem clica.',
-        },
+      exercicio: 'transferencia',
+      short: 'Pratique',
+      title: "O número do pedido",
+      prompt: "Uma loja on-line mostra ao cliente o código do pedido, que vai em e-mails e no atendimento. Como gerar esse código?",
+      body: [
+        "Outro sistema, o mesmo raciocínio. Nada de conceito novo: só o que você já viu.",
       ],
       options: [
         {
-          id: 'manual',
-          label: 'Pôr mais gente revisando denúncias',
-          consequence: 'Continua dependendo de alguém denunciar. Cai para ~24 h, ainda 24× a meta, e custa uma pessoa.',
-          hud: { abuso: 24 },
-        },
-        {
-          id: 'captcha',
-          label: 'Exigir login e um desafio "marque os semáforos" de todo mundo',
-          consequence: 'A criação legítima cai ~30%. Robôs pagam serviços que resolvem esses desafios (os CAPTCHAs); o abuso só cai à metade.',
-          hud: { abuso: 36 },
-        },
-        {
-          id: 'camadas',
-          label: 'Limitar por origem, checar o destino e derrubar na hora',
+          id: 'sequencia',
+          label: "Numerar em sequência: 1001, 1002…, fácil de ditar no telefone",
           consequence:
-            'Anônimo cria até 10 links por dia; só http e https são aceitos; um serviço de reputação (que diz se o endereço está em listas de golpe) confere cada destino em segundo plano; um link derrubado para de funcionar na hora, porque toda visita passa pelo App.',
-          hud: { abuso: 0.5 },
-        },
-      ],
-      recommended: 'camadas',
-      explanation: [
-        'Nenhuma camada sozinha resolve; juntas, deixam o abuso caro e curto. A remoção imediata só é possível por causa do **302** do passo 8 — decisões antigas pagando dividendos.',
-        'A fricção fica só onde o risco é alto: anônimo e destino desconhecido. Quem tem conta mal percebe.',
-      ],
-      callout: { tone: 'cuidado', text: 'Valide o esquema do destino: aceite só http e https. Um link curto para `javascript:` ou `data:` vira ataque contra quem clica.' },
-      diff: [
-        { op: '+', text: 'Limite: 10 links/dia por origem anônima' },
-        { op: '+', text: 'Checagem de reputação do destino' },
-        { op: '~', text: 'Spammer: barrado' },
-      ],
-      hud: { abuso: 0.5 },
-      scene: {
-        update: [
-          { id: 'spam', state: 'ok' },
-          { id: 'app', meta: 'limite 10/dia por origem' },
-        ],
-        add: [{ id: 'rep', kind: 'externo', label: 'Reputação de URL', col: 4, row: 0 }],
-        addLinks: [{ id: 'app-rep', from: 'app', to: 'rep', label: 'em 2º plano', dashed: true }],
-        trace: [{ link: 'spam-app', kind: 'falha', note: '429' }],
-      },
-      objetivo: 3,
-      pratica: { text: 'Serviços usados nessas camadas:', techs: ['Google Safe Browsing', 'URLhaus (abuse.ch)'] },
-      aprofundar: ['seguranca-por-design/18-abuso-e-fraude'],
-    },
-    {
-      id: 'cliques',
-      kind: 'decisao',
-      short: 'Cliques',
-      title: 'O produto quer contar cliques',
-      prompt: 'O produto quer mostrar quantos cliques cada link recebeu. Como você soma cada clique?',
-      body: [
-        'Parece trivial. Mas pense no **link viral**: 40% do tráfego indo para a mesma linha do banco.',
-      ],
-      conceitos: [
-        {
-          id: 'instancia',
-          termo: 'Instância',
-          texto: 'Uma cópia do App em execução. Hoje há uma; se ela cair, o que estava só na memória dela se perde.',
-          formas: ['instâncias'],
-        },
-        {
-          id: 'bloqueio-de-linha',
-          termo: 'Bloqueio de linha',
-          texto: 'Enquanto uma escrita altera uma linha do banco, as outras escritas na mesma linha esperam a vez.',
-        },
-      ],
-      options: [
-        {
-          id: 'update',
-          label: 'Somar 1 no banco a cada clique',
-          consequence:
-            'Hoje ninguém nota. Com um link viral concentrando centenas de cliques por segundo na mesma linha, as escritas esperam a vez no bloqueio e o p99 projetado vai de 14 para 450 ms.',
-          hud: { p99: 450 },
-        },
-        {
-          id: 'lote',
-          label: 'Somar na memória e gravar tudo de uma vez a cada 10 s',
-          consequence: 'Uma escrita por link a cada 10 s, não uma por clique. Nenhuma peça nova. Se uma instância cair, perde até 10 s de contagem.',
+            "Fácil de ditar, mas qualquer cliente descobre quantos pedidos a loja fez (compre hoje e amanhã e subtraia) e pode tentar ver o pedido 1003 de outra pessoa.",
           hud: {},
         },
         {
-          id: 'fila',
-          label: 'Mandar cada clique para uma fila e somar em outro programa',
-          consequence: 'A fila guarda cada clique até o outro programa somar, no ritmo dele: nenhum clique perdido. Mas são +2 peças para operar e +R$ 400/mês, para uma estatística que ninguém pediu exata.',
-          hud: { custo: 720, comp: 4 },
-          scene: {
-            add: [
-              { id: 'fila', kind: 'fila', label: 'Fila de cliques', col: 1, row: 0 },
-              { id: 'cons', kind: 'servico', label: 'Contador', col: 2, row: 0 },
-            ],
-            addLinks: [
-              { id: 'app-fila', from: 'app', to: 'fila' },
-              { id: 'fila-cons', from: 'fila', to: 'cons' },
-            ],
-            trace: [
-              { link: 'u-app', kind: 'req' },
-              { link: 'app-fila', kind: 'fila' },
-            ],
-          },
-        },
-      ],
-      recommended: 'lote',
-      explanation: [
-        'A pergunta certa é: **quanta exatidão o negócio precisa?** Ninguém decide nada com a diferença entre 10.482 e 10.479 cliques. Perder até 10 s numa falha é aceitável — e fica registrado.',
-        'A fila vai para o estacionamento, com gatilho: se um dia a contagem precisar ser exata (cobrança por clique, por exemplo).',
-      ],
-      diff: [
-        { op: '~', text: 'App: contagem em memória, gravada a cada 10 s' },
-        { op: '+', text: 'Estacionamento: fila, se a contagem precisar ser exata' },
-      ],
-      hud: {},
-      scene: {
-        update: [
-          { id: 'app', meta: 'cliques: lote a cada 10 s' },
-          { id: 'park', parts: ['cache · banco a 70% do limite', 'shards · disco 70% cheio', 'fila · se a contagem tiver de ser exata'] },
-        ],
-        trace: [
-          { link: 'u-app', kind: 'req' },
-          { link: 'u-app', kind: 'res', reverse: true, note: '302' },
-          { link: 'app-db', kind: 'req', note: 'lote' },
-        ],
-      },
-      pratica: { text: 'A gravação em lote vira um comando que insere ou atualiza (upsert):', techs: ['INSERT … ON CONFLICT DO UPDATE'] },
-      aprofundar: ['escalabilidade-e-performance/16-padroes-de-leitura-e-escrita-em-cache'],
-    },
-    {
-      id: 'mes-6',
-      kind: 'problema',
-      short: 'Mês 6',
-      title: 'Mês 6: as metas estouraram',
-      body: [
-        'O produto deu certo: **20 milhões de redirecionamentos por dia**, pico de **926 por segundo** (agora 4× a média: o tráfego ficou mais concentrado). Há três dias o p99 está em 180 ms e a disponibilidade do mês caiu para 99,2%.',
-        '**Testes de carga** (encher o sistema de pedidos simulados até ele não dar conta) mediram os limites: uma instância do App satura em 1.000 requisições por segundo; o banco aguenta 1.800 leituras por segundo, já descontada a folga. O banco já guarda **9 milhões de links** (cerca de 7 GB): o produto cria 50 mil links por dia, 50× o previsto, e cada um recebe uns 400 cliques, não 100. Nesse ritmo, a estimativa de 2 GB em cinco anos vira ~100 GB.',
-        'Olhe onde está a dor: a instância do App usa 93% do processador (**CPU**, quase no limite). O banco está em **51%** do seu limite, com consultas de 1 ms. O gargalo não é o banco.',
-        'Aumentar a capacidade do sistema é **escalar**. Com cerca de 400× mais tráfego no pico, a empresa revê o orçamento: até **R$ 1.000/mês**.',
-      ],
-      conceitos: [
-        {
-          id: 'gargalo',
-          termo: 'Gargalo',
-          texto: 'O recurso que esgota primeiro e limita o sistema inteiro. Reforçar qualquer outro não muda nada.',
-        },
-      ],
-      callout: { tone: 'cuidado', text: 'Antes de aumentar a capacidade, ache o gargalo. O instinto manda mexer no banco; os números apontam para o App.' },
-      diff: [
-        { op: '~', text: 'App: sobrecarga (CPU 93%)' },
-        { op: '~', text: 'Banco: 51% da capacidade' },
-      ],
-      hud: { pico: 926, p99: 180, disp: 99.2 },
-      hudTargets: { custo: 1000 },
-      scene: {
-        update: [
-          { id: 'app', state: 'sobrecarga', meta: 'CPU 93%' },
-          { id: 'db', meta: 'leituras 51% do limite · 7 GB' },
-          { id: 'spam', state: 'ok' },
-        ],
-        trace: [
-          { link: 'u-app', kind: 'req' },
-          { link: 'u-app', kind: 'req' },
-          { link: 'u-app', kind: 'req' },
-          { link: 'app-db', kind: 'req' },
-          { link: 'app-db', kind: 'res', reverse: true },
-          { link: 'u-app', kind: 'res', reverse: true, note: 'resposta em 180 ms' },
-        ],
-      },
-    },
-    {
-      id: 'escalar',
-      kind: 'decisao',
-      short: 'Escalar',
-      title: 'O que fazer agora?',
-      prompt: 'No pico chegam 926 pedidos por segundo. O App não dá conta, e o banco usa metade do que aguenta. O que você muda?',
-      body: [
-        'Dá para escalar **verticalmente** (uma máquina maior) ou **horizontalmente** (mais máquinas iguais dividindo o trabalho). Três propostas chegaram na reunião.',
-      ],
-      conceitos: [
-        {
-          id: 'balanceador',
-          termo: 'Balanceador',
-          texto: 'Peça que recebe todas as requisições e as distribui entre as instâncias; se uma cai, para de mandar para ela.',
-          formas: ['balanceadores'],
-        },
-        {
-          id: 'sem-estado',
-          termo: 'Sem estado',
-          texto: 'Uma instância não guarda nada de que as outras precisem: qualquer uma atende qualquer pedido. O que precisa durar fica no banco.',
-        },
-      ],
-      options: [
-        {
-          id: 'big-tech',
-          label: 'Copiar as big techs: cache em várias máquinas, banco dividido em 4 e microsserviços',
+          id: 'aleatorio',
+          label: "Sortear 8 letras e números, de novo se repetir",
           consequence:
-            'p99 cai para 16 ms — mas com 10 peças para operar, R$ 2.400/mês e 6 a 8 semanas de trabalho. E cada link removido por abuso precisa ser apagado também do cache.',
-          hud: { p99: 16, disp: 99.9, custo: 2400, comp: 10 },
+            "Não revela volume nem deixa adivinhar pedidos alheios; com 8 posições, colisão é rara e o índice único resolve.",
+          hud: {},
         },
         {
-          id: 'maior',
-          label: 'Trocar por uma máquina maior',
-          consequence: 'p99 cai para ~40 ms, mas a capacidade só dobra e tudo continua numa única máquina: se ela cair, cai tudo.',
-          hud: { p99: 40, disp: 99.95, custo: 560 },
-        },
-        {
-          id: 'horizontal',
-          label: 'Rodar 3 cópias iguais do App, com uma de folga',
-          consequence: 'Cada instância a 31% no pico; perdendo uma, as outras ficam a 46%. p99 15 ms, 99,97% de disponibilidade, R$ 700/mês.',
-          hud: { p99: 15, disp: 99.97, custo: 700, comp: 3 },
+          id: 'cpf',
+          label: "Usar o CPF do cliente seguido da data do pedido",
+          consequence:
+            "Expõe um dado pessoal em todo e-mail, e dois pedidos do mesmo cliente no mesmo dia colidem.",
+          hud: {},
         },
       ],
-      recommended: 'horizontal',
+      recommended: 'aleatorio',
       explanation: [
-        'O App é **sem estado** no que importa: os links e os limites por origem ficam no banco, e a única coisa em memória é a contagem em lote, que tolera perder 10 s. Por isso replicá-lo é barato. Duas instâncias aguentam a carga; a terceira é para perder uma sem cair.',
-        'Cache e shards continuam no estacionamento com gatilhos medidos: cache quando o banco passar de 70% do limite (1.260 leituras/s); shards quando o disco passar de 70%.',
+        "Mesmo raciocínio do código curto: identificador público é decisão de mão única. Aleatório não vaza volume, e o índice único cuida das colisões.",
       ],
-      diff: [
-        { op: '+', text: 'Balanceador' },
-        { op: '+', text: 'App × 3 instâncias' },
-        { op: '~', text: 'p99: 180 → 15 ms' },
-      ],
-      hud: { p99: 15, disp: 99.97, custo: 700, comp: 3 },
-      scene: {
-        add: [
-          { id: 'lb', kind: 'balanceador', label: 'Balanceador', col: 1, row: 1 },
-          { id: 'app2', kind: 'servico', label: 'App 2', col: 2, row: 1 },
-          { id: 'app3', kind: 'servico', label: 'App 3', col: 2, row: 2 },
-        ],
-        update: [{ id: 'app', label: 'App 1', row: 0, state: 'ok', meta: 'CPU 31%', parts: [] }],
-        removeLinks: ['u-app', 'spam-app', 'app-db'],
-        addLinks: [
-          { id: 'app-db', from: 'app', to: 'db' }, // as três ligações App→Banco ficam iguais
-          { id: 'u-lb', from: 'u', to: 'lb' },
-          { id: 'spam-lb', from: 'spam', to: 'lb' },
-          { id: 'lb-app', from: 'lb', to: 'app' },
-          { id: 'lb-app2', from: 'lb', to: 'app2' },
-          { id: 'lb-app3', from: 'lb', to: 'app3' },
-          { id: 'app2-db', from: 'app2', to: 'db' },
-          { id: 'app3-db', from: 'app3', to: 'db' },
-        ],
-        trace: [
-          { link: 'u-lb', kind: 'req' },
-          { link: 'lb-app2', kind: 'req' },
-          { link: 'app2-db', kind: 'req' },
-          { link: 'app2-db', kind: 'res', reverse: true },
-          { link: 'lb-app2', kind: 'res', reverse: true },
-          { link: 'u-lb', kind: 'res', reverse: true, note: '302' },
-        ],
-      },
-      objetivo: 4,
-      pratica: { text: 'Balanceadores comuns:', techs: ['Nginx', 'HAProxy', 'balanceador gerenciado da nuvem'] },
-      aprofundar: [
-        'escalabilidade-e-performance/11-escala-vertical-e-horizontal',
-        'escalabilidade-e-performance/15-fundamentos-e-camadas-de-cache',
-      ],
-    },
-    {
-      id: 'conta',
-      kind: 'tradeoff',
-      short: 'Conta',
-      title: 'O que ganhamos e o que pagamos',
-      body: [
-        'Ganhamos: perder uma instância do App não derruba nada, e o p99 voltou para baixo da meta. Mas o banco continua sendo peça única: se ele cair, cai tudo. Por enquanto isso cabe no SLO de 99,9%; um banco de reserva vai para o estacionamento.',
-        'Pagamos: o custo subiu 2,2×; o deploy agora precisa ser gradual (uma instância por vez); e há três fontes de lote de cliques em vez de uma. O estacionamento continua cheio — e vigiado: o banco está em 51% do limite (o gatilho do cache é 70%) e os ~7 GB ocupam 7% do disco de 100 GB (o gatilho de dividir é 70%; nesse ritmo, uns 5 anos).',
-      ],
-      diff: [
-        { op: '~', text: 'Estacionamento: banco 51% (gatilho 70%) · disco 7% (gatilho 70%)' },
-        { op: '+', text: 'Estacionamento: banco de reserva, se uma queda do banco estourar o SLO' },
-      ],
+      diff: [],
       hud: {},
-      scene: {
-        update: [
-          {
-            id: 'park',
-            meta: 'banco 51% (gatilho 70%) · disco 7% (gatilho 70%)',
-            parts: [
-              'cache · banco a 70% do limite',
-              'shards · disco 70% cheio',
-              'fila · se a contagem tiver de ser exata',
-              'banco de reserva · se uma queda estourar o SLO',
-            ],
-          },
-        ],
-      },
-      conceitos: [
-        {
-          id: 'n-mais-1',
-          termo: 'N+1',
-          texto: 'Ter uma instância além das N necessárias, para perder uma sem cair. Aqui, N = 2 e há 3.',
-        },
-      ],
-      aprofundar: ['planejamento-e-requisitos/04-analise-de-trade-offs'],
+      scene: {},
     },
     {
       id: 'resumo',
       kind: 'resumo',
       short: 'Resumo',
-      title: 'Decisões registradas',
+      title: 'No ar, medido e com o estacionamento cheio',
       body: [
-        'Em seis meses, o sistema foi de 1 para 3 tipos de peça (balanceador, App, banco), e **cada acréscimo foi justificado por um número**. O que ficou de fora não foi esquecido: está no estacionamento, com gatilho.',
-        'Cada decisão vira um **registro de decisão** de uma frase — contexto, escolha, porquê. É isso que deixa a próxima pessoa entender o sistema sem refazer a investigação.',
+        'Do pedido vago saíram metas com número, uma conta de 2,3 por segundo no pico e um sistema de duas peças: um **App** em três módulos e um **banco relacional**. As decisões difíceis de desfazer, o formato do código e o tipo de redirecionamento, foram tomadas com cuidado; as outras foram para o estacionamento, com gatilho.',
+        'Cada decisão vira um **registro de decisão** de uma frase: contexto, escolha, porquê. O que acontece quando o sistema é usado de verdade, com golpistas e um link viral, é o caso **Encurtador de URL: o crescimento**, no módulo 03.',
       ],
       callout: {
         tone: 'ideia',
         text: 'Planejar é escolher o mais simples que atende aos números de hoje e anotar o que muda amanhã.',
       },
-      diff: [{ op: '+', text: '8 decisões registradas' }],
+      diff: [{ op: '+', text: '5 decisões registradas' }],
       hud: {},
       scene: {},
       aprofundar: ['decisoes-e-documentacao/03-registros-de-decisao-de-arquitetura'],
