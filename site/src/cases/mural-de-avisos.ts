@@ -70,7 +70,7 @@ export const mural = {
       kind: 'decisao',
       short: 'Requisitos',
       title: 'O que precisa ser bom?',
-      prompt: 'Você conversa com o síndico antes de começar. O que fica combinado?',
+      prompt: 'Antes de começar, você conversa com o síndico. O que vocês combinam?',
       body: [
         'Além do que o mural **faz** (publicar e mostrar avisos), importa **quão bem** ele faz: quão rápido abre, quanto tempo fica no ar, quanto custa. Cada uma dessas qualidades é um **atributo de qualidade**. São eles que decidem as peças do sistema, mais do que a lista de funções.',
         'O que o sistema faz e quão bem, juntos, são os **requisitos**. Escolha o que levar da conversa.',
@@ -78,24 +78,25 @@ export const mural = {
       options: [
         {
           id: 'tudo',
-          label: 'Tudo no máximo: abre na hora e nunca sai do ar (99,99%)',
+          label: 'Pedir tudo no máximo: abrir na hora e nunca sair do ar (99,99%)',
           consequence:
             'O síndico concorda, mas "nunca sair do ar" pede máquinas de reserva e alguém de plantão. O orçamento passa de R$ 2 mil por mês — para avisar falta d’água.',
           hud: { custo: 2000 },
         },
         {
           id: 'medidos',
-          label: 'Três metas com número: p99 de até 2 s para abrir, 99% no ar, até R$ 50 por mês',
+          label: 'Fechar três metas com número: p99 de 2 s, 99% no ar, R$ 50 por mês',
           consequence:
             'As metas viram linhas no painel. Sair do ar uma noite por mês é aceitável: o papel do elevador continua lá como reserva.',
           hud: {},
         },
         {
           id: 'depois',
-          label: 'Só as funções agora (publicar e ler); rapidez e custo se veem depois',
+          label: 'Combinar só as funções (publicar e ler) e deixar rapidez e custo para depois',
           consequence:
             'Você começa rápido, mas qualquer escolha parece boa porque não há com o que comparar. O custo só aparece na primeira fatura.',
           hud: {},
+          scene: { update: [{ id: 'q', meta: 'sem metas: nada para comparar' }] },
         },
       ],
       recommended: 'medidos',
@@ -132,7 +133,7 @@ export const mural = {
       kind: 'decisao',
       short: 'Onde roda',
       title: 'Onde o mural vai rodar?',
-      prompt: 'O mural precisa ficar ligado em algum computador. Qual?',
+      prompt: 'O mural precisa ficar ligado dia e noite em algum computador. Onde você o coloca?',
       body: [
         'Um site é um programa rodando num computador ligado à internet, esperando requisições. Esse computador é o **servidor**. Ele pode estar em qualquer lugar: na sua casa, numa empresa que aluga máquinas, num serviço que cuida de tudo por você.',
         'O que muda entre as opções não é a velocidade — 1 acesso por segundo qualquer um aguenta. Muda **quem cuida** quando algo dá errado: falta luz, o disco enche, sai uma atualização de segurança.',
@@ -152,7 +153,7 @@ export const mural = {
       options: [
         {
           id: 'pc',
-          label: 'No computador do síndico, ligado na sala dele',
+          label: 'Rodar no computador do síndico, que fica ligado na sala dele dia e noite',
           consequence:
             'Custa zero, mas o mural cai quando falta luz, quando a internet de casa oscila e quando o computador reinicia para atualizar. Na falta d’água — justamente quando mais precisam — pode estar fora.',
           hud: { tempo: 300, disp: 90, custo: 0 },
@@ -171,14 +172,14 @@ export const mural = {
         },
         {
           id: 'gerenciada',
-          label: 'Numa hospedagem gerenciada: você entrega o código, a empresa cuida da máquina',
+          label: 'Pagar um serviço que roda o código e cuida da máquina por você',
           consequence:
             'Cerca de R$ 25 por mês. Se a máquina trava, a empresa reinicia; atualização de segurança é com ela. O síndico não precisa saber o que é um servidor.',
           hud: { tempo: 150, disp: 99.9, custo: 25 },
         },
         {
           id: 'vm',
-          label: 'Numa máquina alugada na nuvem, que você instala e mantém',
+          label: 'Alugar uma máquina na nuvem e cuidar dela você mesmo',
           consequence:
             'Cerca de R$ 40 por mês e controle total. Mas atualizar o sistema, renovar o certificado de segurança do endereço (o que faz aparecer o cadeado no navegador) e reiniciar quando trava viram tarefa sua — para sempre, por um mural.',
           hud: { tempo: 150, disp: 99.5, custo: 40 },
@@ -225,7 +226,7 @@ export const mural = {
       kind: 'decisao',
       short: 'Dados',
       title: 'Onde os avisos ficam guardados?',
-      prompt: 'O síndico publica um aviso. Onde ele fica, para os moradores lerem depois?',
+      prompt: 'O síndico publica um aviso e os moradores leem depois. Onde você guarda o aviso?',
       body: [
         'O programa do mural esquece tudo quando reinicia — e a hospedagem reinicia sempre que você publica uma versão nova. Os avisos precisam ficar num lugar que sobreviva a isso.',
         'São poucos dados (3 MB em 10 anos), mas há duas pessoas escrevendo — o síndico e o zelador — e os avisos não podem sumir.',
@@ -233,7 +234,7 @@ export const mural = {
       options: [
         {
           id: 'arquivo',
-          label: 'Num arquivo de texto no próprio servidor do mural',
+          label: 'Gravar num arquivo de texto no próprio servidor do mural',
           consequence:
             'Simples, até a primeira atualização: a hospedagem recria o servidor do zero e o arquivo some com todos os avisos. E se síndico e zelador salvarem juntos, um apaga o do outro.',
           hud: { custo: 25 },
@@ -243,7 +244,7 @@ export const mural = {
         },
         {
           id: 'planilha',
-          label: 'Numa planilha on-line que o mural lê e escreve',
+          label: 'Gravar numa planilha on-line',
           consequence:
             'Funciona e o síndico até edita direto na planilha. Mas cada acesso ao mural vira uma consulta à planilha, que tem limite de consultas por minuto; na falta d’água, o mural para de abrir.',
           hud: { tempo: 900, disp: 99, custo: 25 },
@@ -260,7 +261,7 @@ export const mural = {
         },
         {
           id: 'banco',
-          label: 'Num banco relacional que a própria hospedagem oferece',
+          label: 'Gravar no banco relacional que a hospedagem oferece',
           consequence:
             'O plano gratuito ou de R$ 15 por mês já basta. Avisos sobrevivem a atualizações, duas gravações ao mesmo tempo não se atropelam, e a hospedagem faz cópia de segurança diária.',
           hud: { custo: 40 },
@@ -356,7 +357,7 @@ export const mural = {
       kind: 'decisao',
       short: 'Cache?',
       title: 'Precisa de cache?',
-      prompt: 'Alguém do grupo, que trabalha com tecnologia, sugere "pôr um cache por garantia". O que você faz?',
+      prompt: 'Um morador que trabalha com tecnologia sugere "pôr um cache por garantia". Veja no painel quanto o mural leva para abrir hoje. O que você faz?',
       body: [
         'Cada vez que um morador abre o mural, o programa pergunta ao banco quais são os avisos. Como os avisos mudam pouco, dá para guardar a resposta pronta e não perguntar de novo — isso é um **cache**.',
         'Cache é uma das peças mais úteis que existem. A pergunta é se ela resolve algum problema **deste** sistema.',
@@ -371,7 +372,7 @@ export const mural = {
       options: [
         {
           id: 'por-cache',
-          label: 'Pôr o cache agora, por garantia',
+          label: 'Pôr o cache agora, por garantia, antes que alguém reclame',
           consequence:
             'O mural abre em 60 ms em vez de 150 — ninguém percebe a diferença. Em troca, mais uma peça para pagar (R$ 20) e um defeito novo: o síndico corrige um aviso e, por alguns minutos, os moradores ainda veem o antigo.',
           hud: { tempo: 60, custo: 60 },
@@ -387,7 +388,7 @@ export const mural = {
         },
         {
           id: 'nao',
-          label: 'Não pôr; anotar o gatilho: "se abrir demorar mais de 1 s no pico, voltar aqui"',
+          label: 'Não pôr agora; voltar aqui se abrir passar de 1 s no pico',
           consequence:
             'Nenhuma peça nova, nenhum defeito novo. A decisão não some: fica no estacionamento, no canto do diagrama, com o número que a traz de volta.',
           hud: {},

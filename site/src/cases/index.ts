@@ -72,6 +72,7 @@ export function validateCase(c: Case): void {
   const stepIds = new Set<string>();
   const termos = new Set<string>();
   let scene = emptyScene();
+  let hud: Hud = {};
   for (const s of c.steps) {
     if (stepIds.has(s.id)) fail(s, 'id repetido');
     stepIds.add(s.id);
@@ -82,7 +83,26 @@ export function validateCase(c: Case): void {
     }
     const huds = [s.hud, s.hudTargets ?? {}, ...(isDecision(s) ? s.options.map((o) => o.hud) : [])];
     for (const h of huds) for (const k of Object.keys(h)) if (!metricIds.has(k)) fail(s, `métrica desconhecida "${k}"`);
-    if (isDecision(s) && !s.options.some((o) => o.id === s.recommended)) fail(s, 'recommended não existe');
+    if (isDecision(s)) {
+      const rec = s.options.find((o) => o.id === s.recommended);
+      if (!rec) fail(s, 'recommended não existe');
+      // A resposta não pode sair da forma: a recomendada não é a opção mais longa.
+      const outras = s.options.filter((o) => o !== rec);
+      if (rec!.label.length > Math.max(...outras.map((o) => o.label.length)))
+        fail(s, `a recomendada é a opção mais longa (${rec!.label.length} caracteres)`);
+      // Toda opção não recomendada mostra a consequência no palco, não só em texto.
+      for (const o of outras) {
+        const mudaHud = Object.entries(o.hud).some(([k, v]) => v !== hud[k]);
+        if (!mudaHud && !o.scene) fail(s, `opção "${o.id}" não muda o painel nem o diagrama`);
+      }
+      // Conceitos da decisão aparecem depois da escolha: as opções não podem depender deles.
+      const ks = s.conceitos ?? [];
+      if (ks.length > 2) fail(s, `decisão com ${ks.length} conceitos novos (máximo 2)`);
+      for (const o of s.options)
+        for (const k of ks)
+          if (o.label.toLowerCase().includes(k.termo.toLowerCase()))
+            fail(s, `opção "${o.id}" usa "${k.termo}", que só é explicado depois da escolha`);
+    }
     const deltas = [s.scene, ...(isDecision(s) ? s.options.flatMap((o) => (o.scene ? [o.scene] : [])) : [])];
     for (const d of deltas) {
       const ids = new Set(scene.entities.map((e) => e.id));
@@ -94,8 +114,17 @@ export function validateCase(c: Case): void {
       for (const h of d.trace ?? []) if (!linkIds.has(h.link)) fail(s, `traço usa ligação ausente "${h.link}"`);
     }
     scene = applyScene(scene, s.scene);
+    hud = { ...hud, ...s.hud };
     if (s.objetivo !== undefined && !c.objetivos[s.objetivo]) fail(s, 'objetivo inexistente');
   }
+  // Nem a mais longa nem, quase sempre, a mais curta: o tamanho do rótulo não pode virar pista.
+  const ds = c.steps.filter(isDecision).filter((d) => d.options.length > 2);
+  const curtas = ds.filter((d) => {
+    const rec = d.options.find((o) => o.id === d.recommended)!;
+    return d.options.every((o) => o === rec || o.label.length > rec.label.length);
+  });
+  if (curtas.length > ds.length / 2)
+    throw new Error(`[caso ${c.id}] a recomendada é a opção mais curta em ${curtas.length} de ${ds.length} decisões`);
 }
 
 /** Lança erro se a trilha for inconsistente: ids, módulos, pré-requisitos e conceitos vindos de antes. */

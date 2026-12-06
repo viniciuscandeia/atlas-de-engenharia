@@ -159,24 +159,26 @@ export const abrirUmLink = {
       options: [
         {
           id: 'media',
-          label: 'A média: 175 ms',
+          label: 'A média de todas as aberturas, que resume o dia: 175 ms',
           consequence:
             'O painel fica verde para sempre. Num dia em que 10 pessoas em cada 100 esperam 3 segundos, a média vai a 390 ms e ainda parece boa. Ninguém nota, só os clientes.',
           hud: { media: 175 },
+          scene: { update: [{ id: 'site', meta: 'painel: média 175 ms · sempre verde' }] },
         },
         {
           id: 'p99',
-          label: 'O p99: o tempo que 99 de cada 100 aberturas não passam (1 s)',
+          label: 'O tempo que 99 de cada 100 aberturas não passam: 1 s',
           consequence:
             'O painel mostra 1 s, e isso incomoda: é o sinal de que há gente esperando demais. Quando o p99 cair, os piores casos melhoraram de verdade.',
           hud: { p99: 1000 },
         },
         {
           id: 'melhor',
-          label: 'O melhor tempo: 100 ms',
+          label: 'O melhor tempo, com sinal bom: 100 ms',
           consequence:
             'É o que o site faz no melhor dia, com o melhor sinal. Não diz nada sobre quem está esperando.',
           hud: {},
+          scene: { update: [{ id: 'site', meta: 'painel: melhor tempo 100 ms' }] },
         },
       ],
       recommended: 'p99',
@@ -328,7 +330,7 @@ export const oQuePrecisaSerBom = {
       options: [
         {
           id: 'quatro-noves',
-          label: '99,99%: no máximo 4 minutos fora por mês',
+          label: '99,99%: no máximo 4 minutos fora do ar por mês',
           consequence:
             'Exige duas máquinas em lugares diferentes e alguém de plantão. O custo passa de R$ 2 mil por mês, mais que o lucro das encomendas.',
           hud: { disp: 99.99, fora: 0.07, custo: 2000 },
@@ -342,10 +344,11 @@ export const oQuePrecisaSerBom = {
         },
         {
           id: 'sem-meta',
-          label: 'Sem meta: o site fica no ar quanto conseguir',
+          label: 'Sem meta: o site fica no ar quanto conseguir, e vocês veem depois',
           consequence:
             'Ninguém sabe se 5 horas fora em dezembro é normal ou um problema. A conversa só acontece depois da primeira noite de encomendas perdidas.',
           hud: { disp: null, fora: null },
+          scene: { update: [{ id: 'q', parts: ['faz: cardápio, encomenda', 'quão bem: sem meta'] }] },
         },
       ],
       recommended: 'meio',
@@ -526,21 +529,21 @@ export const contaDeGuardanapo = {
       options: [
         {
           id: 'plano-maior',
-          label: 'Contratar o plano maior por garantia, só por amanhã',
+          label: 'Contratar o plano maior só por amanhã',
           consequence:
             'O uso no pico cai para 17%, mas você paga o dobro e mexe no site na véspera, quando qualquer mudança pode dar errado. Gasto e risco para resolver um problema que a conta diz que não existe.',
           hud: { uso: 17 },
         },
         {
           id: 'nada',
-          label: 'Não mexer; acompanhar o painel às 10h e saber o que fazer se o uso passar de 60%',
+          label: 'Não mexer; vigiar o painel e trocar de plano se passar de 60%',
           consequence:
             'Às 10h05 o painel mostra 31%. Se passasse de 60%, o plano maior estava a um clique, já combinado com o dono.',
           hud: { uso: 31 },
         },
         {
           id: 'teste',
-          label: 'Simular a promoção hoje à noite, com um teste de carga',
+          label: 'Simular a promoção hoje à noite com um teste de carga, para ter certeza',
           consequence:
             'Você passa a noite montando o teste para confirmar o que a conta já disse: 34%. Teste vale quando a conta dá perto do limite; aqui sobra folga.',
           hud: { uso: 34 },
@@ -679,7 +682,7 @@ export const ondeGuardar = {
       options: [
         {
           id: 'repetir',
-          label: 'Repetir nome e telefone em cada encomenda',
+          label: 'Repetir o nome e o telefone dela em cada encomenda que ela fizer',
           consequence:
             'Funciona, até Dona Lúcia trocar de telefone: as 150 encomendas antigas ficam com o número velho, e o atendente acha metade delas com cada número.',
           hud: {},
@@ -687,14 +690,14 @@ export const ondeGuardar = {
         },
         {
           id: 'duas',
-          label: 'Uma tabela de clientes e uma de encomendas; cada encomenda aponta para o número do cliente',
+          label: 'Pôr clientes numa tabela à parte; a encomenda aponta para o cliente',
           consequence:
             'O telefone mora num lugar só. Dona Lúcia troca de número e todas as encomendas dela continuam ligadas a ela.',
           hud: {},
         },
         {
           id: 'texto',
-          label: 'Um campo de texto livre: "Lúcia, 9876-5432, 2 baguetes"',
+          label: 'Guardar tudo num campo de texto livre: "Lúcia, 9876-5432, 2 baguetes"',
           consequence:
             'O dono não consegue perguntar "quantas baguetes amanhã?" sem ler encomenda por encomenda. O banco vira um caderno digital.',
           hud: {},
@@ -750,21 +753,21 @@ export const ondeGuardar = {
       options: [
         {
           id: 'todas',
-          label: 'Em todas as colunas das duas tabelas, por garantia',
+          label: 'Em todas as colunas, por garantia',
           consequence:
             'A busca fica rápida, mas cada encomenda gravada atualiza seis índices, e eles ocupam mais espaço que os próprios dados. Quase todos nunca são usados.',
           hud: { busca: 2 },
         },
         {
           id: 'telefone',
-          label: 'Nas duas colunas que a busca usa: telefone do cliente e cliente da encomenda',
+          label: 'Só nas colunas por onde a busca passa: telefone e cliente',
           consequence:
             'A busca cai para 2 ms e continua assim com 500 mil encomendas. Com o índice do telefone marcado como único, o banco ainda recusa um cadastro duplicado de Dona Lúcia.',
           hud: { busca: 2 },
         },
         {
           id: 'nenhum',
-          label: 'Em nenhuma: trocar por um banco duas vezes mais rápido',
+          label: 'Em nenhuma: trocar por uma máquina de banco duas vezes mais rápida',
           consequence:
             'Ler 50 mil linhas numa máquina mais rápida leva 250 ms em vez de 400, pelo dobro do preço. E volta a piorar com 100 mil.',
           hud: { busca: 250 },
@@ -971,7 +974,7 @@ export const guardarAResposta = {
       options: [
         {
           id: 'dia',
-          label: 'Um dia inteiro',
+          label: 'Um dia inteiro: o banco quase não trabalha',
           consequence:
             'O banco quase não trabalha, mas o pão de queijo fica a R$ 3 até amanhã. Na retirada, o cliente reclama da diferença.',
           hud: { acerto: 99.99, consultas: 0 },
@@ -979,7 +982,7 @@ export const guardarAResposta = {
         },
         {
           id: 'cinco-min',
-          label: '5 minutos: o cardápio renova sozinho a cada 5 minutos',
+          label: '5 minutos: depois disso, a cópia se renova',
           consequence:
             'O preço novo aparece em até 5 minutos. No almoço, o banco responde 1 consulta a cada 5 minutos em vez de 2 por segundo.',
           hud: { acerto: 99.8, consultas: 0.2 },
