@@ -12,6 +12,8 @@ interface Progress {
   passo: number;
   max: number;
   escolhas: Record<string, string>;
+  /** Primeira escolha confirmada em cada decisão: mede o acerto de primeira. */
+  primeiras?: Record<string, string>;
 }
 
 const key = (id: string) => `pd:v1:caso:${id}`;
@@ -126,11 +128,12 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
     const raw = load<Progress>(key(c.id), { passo: 0, max: 0, escolhas: {} });
     // Descarta escolhas que não existem mais no caso (ids renomeados ou removidos).
     const valid = new Map(c.steps.filter(isDecision).map((d) => [d.id, new Set(d.options.map((o) => o.id))]));
-    const escolhas = Object.fromEntries(
-      Object.entries(raw?.escolhas ?? {}).filter(([d, o]) => valid.get(d)?.has(o)),
-    );
+    const validas = (r?: Record<string, string>) =>
+      Object.fromEntries(Object.entries(r ?? {}).filter(([d, o]) => valid.get(d)?.has(o)));
+    const escolhas = validas(raw?.escolhas);
+    const primeiras = validas(raw?.primeiras);
     const num = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : 0);
-    const saved: Progress = { passo: num(raw?.passo), max: num(raw?.max), escolhas };
+    const saved: Progress = { passo: num(raw?.passo), max: num(raw?.max), escolhas, primeiras };
     const fromHash = Number(location.hash.replace('#passo-', '')) - 1;
     const passo = Number.isInteger(fromHash) && fromHash >= 0 && fromHash < n ? fromHash : Math.min(saved.passo, n - 1);
     setProgress({ ...saved, passo, max: Math.max(saved.max, passo) });
@@ -287,7 +290,11 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
 
   const confirm = () => {
     if (!decision || !selected) return;
-    setProgress((p) => ({ ...p, escolhas: { ...p.escolhas, [decision.id]: selected } }));
+    setProgress((p) => ({
+      ...p,
+      escolhas: { ...p.escolhas, [decision.id]: selected },
+      primeiras: { [decision.id]: selected, ...p.primeiras },
+    }));
     requestAnimationFrame(() => consequenceRef.current?.focus());
   };
   const retry = () => {
@@ -361,6 +368,14 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
       });
 
   const kind = step.kind;
+  // Acerto de primeira: conta só a primeira escolha confirmada de cada decisão.
+  const decisoes = c.steps.map((s, k) => [s, k] as const).filter(([s]) => isDecision(s)) as [DecisionStep, number][];
+  const primeiras = progress.primeiras ?? {};
+  const placar = {
+    total: decisoes.length,
+    certas: decisoes.filter(([d]) => primeiras[d.id] === d.recommended),
+    rever: decisoes.filter(([d]) => primeiras[d.id] && primeiras[d.id] !== d.recommended).map(([, k]) => k),
+  };
   // Glossário: termos dos passos já vistos, em ordem alfabética.
   const glossary = c.steps
     .slice(0, progress.max + 1)
@@ -576,6 +591,28 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
 
               {!decision && conceitosCard}
 
+              {kind === 'resumo' && placar.total > 0 && (
+                <aside className="placar" aria-labelledby="placar-t">
+                  <p className="label" id="placar-t">
+                    {t.placar.replace('{n}', String(placar.certas.length)).replace('{total}', String(placar.total))}
+                  </p>
+                  {placar.rever.length > 0 && (
+                    <>
+                      <p>{t.placarRever}</p>
+                      <ul>
+                        {placar.rever.map((k) => (
+                          <li key={k}>
+                            <a href={`#passo-${k + 1}`} onClick={(e) => (e.preventDefault(), go(k))}>
+                              {c.steps[k].title}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </aside>
+              )}
+
               {decision && (
                 <DecisionBlock
                   d={decision}
@@ -760,7 +797,7 @@ function DecisionBlock({ d, opcoes, verTudo, onVerTudo, conceitos, rich, chosen,
   const head = (
     <p className="decision-head">
       <span aria-hidden="true">◆ </span>
-      {t.decisionPoint}
+      {d.exercicio ? t.exercicio[d.exercicio] : t.decisionPoint}
     </p>
   );
   if (!chosen) {

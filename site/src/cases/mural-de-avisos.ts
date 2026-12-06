@@ -65,6 +65,47 @@ export const mural = {
       },
     },
     {
+      id: 'revisao',
+      kind: 'decisao',
+      exercicio: 'revisao',
+      short: 'Revisão',
+      title: "Lembra das lições?",
+      prompt: "O síndico manda o endereço do mural no grupo do prédio. Um morador toca no link. O que acontece primeiro?",
+      body: [
+        "Uma pergunta das lições, antes de começar. Responda de cabeça.",
+      ],
+      options: [
+        {
+          id: 'dns',
+          label: "O celular pergunta ao DNS o número do endereço",
+          consequence:
+            "Isso: o nome vira número, e só então vai a requisição GET ao servidor do mural.",
+          hud: {},
+        },
+        {
+          id: 'grupo',
+          label: "O celular baixa o mural direto do aplicativo do grupo",
+          consequence:
+            "O grupo só passa o link; o mural mora num servidor, e o celular precisa ir até ele.",
+          hud: {},
+        },
+        {
+          id: 'aviso',
+          label: "O computador do síndico avisa que alguém abriu",
+          consequence:
+            "Ninguém é avisado: o celular conversa com o servidor do mural, não com o síndico.",
+          hud: {},
+        },
+      ],
+      recommended: 'dns',
+      explanation: [
+        "Todo sistema da trilha começa assim: DNS, requisição, resposta. O resto do caso decide onde fica o servidor que responde.",
+      ],
+      diff: [],
+      hud: {},
+      scene: {},
+    },
+    {
       id: 'requisitos',
       kind: 'decisao',
       short: 'Requisitos',
@@ -431,6 +472,47 @@ export const mural = {
       scene: {
         update: [{ id: 'park', parts: ['cache · se abrir passar de 1 s no pico', 'outra hospedagem · se o preço passar de R$ 50'] }],
       },
+    },
+    {
+      id: 'transferencia',
+      kind: 'decisao',
+      exercicio: 'transferencia',
+      short: 'Pratique',
+      title: "O mural do clube",
+      prompt: "Um clube com 2 mil sócios quer o mesmo mural. Em dia de jogo, todos abrem nos mesmos 2 minutos. As decisões do condomínio continuam valendo?",
+      body: [
+        "Outro sistema, o mesmo raciocínio. Nada de conceito novo: só o que você já viu.",
+      ],
+      options: [
+        {
+          id: 'igual',
+          label: "Sim: um mural é simples, e o resto foi decidido",
+          consequence:
+            "2 mil sócios em 2 minutos são ~17 acessos por segundo, ~50 requisições: o plano menor no limite. O jogo chega e o mural trava.",
+          hud: {},
+        },
+        {
+          id: 'conta',
+          label: "Refazer a conta antes: dá ~50 por segundo",
+          consequence:
+            "2 mil em 120 s, 3 requisições cada: ~50 por segundo, 100% do plano menor. Agora o gatilho dispara: plano maior ou cache, com o número na mão.",
+          hud: {},
+        },
+        {
+          id: 'banco',
+          label: "Pôr um segundo banco, para dividir o peso dos avisos",
+          consequence:
+            "O banco não é o problema: os avisos são poucos e iguais para todos. A conta diz onde está o peso.",
+          hud: {},
+        },
+      ],
+      recommended: 'conta',
+      explanation: [
+        "As decisões do mural valiam para 1 acesso por segundo. Mudou o número, refaça a conta: as mesmas perguntas, outra resposta.",
+      ],
+      diff: [],
+      hud: {},
+      scene: {},
     },
     {
       id: 'resumo',

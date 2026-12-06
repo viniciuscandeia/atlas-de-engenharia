@@ -91,7 +91,8 @@ export function validateCase(c: Case): void {
       if (rec!.label.length > Math.max(...outras.map((o) => o.label.length)))
         fail(s, `a recomendada é a opção mais longa (${rec!.label.length} caracteres)`);
       // Toda opção não recomendada mostra a consequência no palco, não só em texto.
-      for (const o of outras) {
+      if (s.exercicio && s.conceitos?.length) fail(s, 'exercício não ensina conceito novo');
+      for (const o of s.exercicio ? [] : outras) {
         const mudaHud = Object.entries(o.hud).some(([k, v]) => v !== hud[k]);
         if (!mudaHud && !o.scene) fail(s, `opção "${o.id}" não muda o painel nem o diagrama`);
       }

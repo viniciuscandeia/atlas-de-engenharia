@@ -163,6 +163,8 @@ export interface Option {
 
 export interface DecisionStep extends StepBase {
   kind: 'decisao';
+  /** Exercício: revisão (conceito de item anterior) ou transferência (cenário novo). Sem conceitos novos nem efeito no palco. */
+  exercicio?: 'revisao' | 'transferencia';
   prompt: string;
   options: Option[];
   recommended: string;

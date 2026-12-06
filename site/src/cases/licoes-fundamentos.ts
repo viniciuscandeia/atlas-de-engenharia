@@ -230,6 +230,47 @@ export const abrirUmLink = {
       objetivo: 2,
     },
     {
+      id: 'transferencia',
+      kind: 'decisao',
+      exercicio: 'transferencia',
+      short: 'Pratique',
+      title: "Outro sistema, a mesma pergunta",
+      prompt: "O app de um banco mede o tempo para mostrar o saldo: 98 de cada 100 vezes leva 0,2 s; 2 vezes leva 6 s. A média dá 0,3 s. O que você conta ao gerente?",
+      body: [
+        "Outro sistema, o mesmo raciocínio. Nada de conceito novo: só o que você já viu.",
+      ],
+      options: [
+        {
+          id: 'media',
+          label: "A média de 0,3 s, que mostra que o app é rápido",
+          consequence:
+            "A média dilui os 2 casos de 6 s entre os 98 rápidos. O gerente acha que está tudo bem, e quem espera 6 s para ver o saldo liga para o banco.",
+          hud: {},
+        },
+        {
+          id: 'p99',
+          label: "O p99: 6 s, e 2 em cada 100 esperam isso",
+          consequence:
+            "Ordenadas as 100 medições, a 99ª é de 6 s. É o número que mostra quem sofre, e é ele que precisa cair.",
+          hud: {},
+        },
+        {
+          id: 'comum',
+          label: "O tempo mais comum, 0,2 s, que é o normal do app",
+          consequence:
+            "0,2 s é como o app se comporta quase sempre, mas não diz nada sobre quem espera 6 s.",
+          hud: {},
+        },
+      ],
+      recommended: 'p99',
+      explanation: [
+        "Mesmo raciocínio da padaria, outro sistema: a média esconde os piores casos e o p99 os mostra. Com 2 lentos em 100, a 99ª medição já é lenta.",
+      ],
+      diff: [],
+      hud: {},
+      scene: {},
+    },
+    {
       id: 'resumo',
       kind: 'resumo',
       short: 'Resumo',
@@ -305,6 +346,47 @@ export const oQuePrecisaSerBom = {
           { link: 'dono-q', kind: 'req' },
         ],
       },
+    },
+    {
+      id: 'revisao',
+      kind: 'decisao',
+      exercicio: 'revisao',
+      short: 'Revisão',
+      title: "Lembra da lição anterior?",
+      prompt: "A padaria mediu quanto tempo o cardápio leva para abrir. Qual número diz se os clientes esperam demais?",
+      body: [
+        "Uma pergunta de uma lição anterior, antes de seguir. Responda de cabeça.",
+      ],
+      options: [
+        {
+          id: 'media',
+          label: "A média, que junta todas as aberturas do dia",
+          consequence:
+            "A média esconde quem espera: 95 aberturas rápidas apagam 5 lentas.",
+          hud: {},
+        },
+        {
+          id: 'p99',
+          label: "O p99, que olha os piores casos",
+          consequence:
+            "É ele: mostra os piores casos, que a média esconde.",
+          hud: {},
+        },
+        {
+          id: 'melhor',
+          label: "O tempo da abertura mais rápida do dia",
+          consequence:
+            "Mostra o melhor dia, não quem está esperando.",
+          hud: {},
+        },
+      ],
+      recommended: 'p99',
+      explanation: [
+        "Metas de rapidez se escrevem em p99: é o número que muda quando as pessoas sentem o site lento. Nesta lição, as metas vão além da rapidez.",
+      ],
+      diff: [],
+      hud: {},
+      scene: {},
     },
     {
       id: 'faz-e-quao-bem',
@@ -433,6 +515,47 @@ export const oQuePrecisaSerBom = {
       objetivo: 1,
     },
     {
+      id: 'transferencia',
+      kind: 'decisao',
+      exercicio: 'transferencia',
+      short: 'Pratique',
+      title: "A farmácia do bairro",
+      prompt: "A farmácia quer um site para mostrar se um remédio tem em estoque. Quem não acha liga para a farmácia, aberta das 8h às 22h. Que meta de tempo no ar você combina?",
+      body: [
+        "Outro sistema, o mesmo raciocínio. Nada de conceito novo: só o que você já viu.",
+      ],
+      options: [
+        {
+          id: 'quatro-noves',
+          label: "99,99%: no máximo 4 minutos por mês, porque é saúde",
+          consequence:
+            "Parece responsável, mas exige máquinas de reserva e plantão para algo que o telefone já cobre. Remédio urgente não depende do site.",
+          hud: {},
+        },
+        {
+          id: 'meio',
+          label: "99,5%: até 3,6 h por mês; o telefone é a reserva",
+          consequence:
+            "Cabe no estrago: se o site cair, o cliente liga, como faz hoje. E o número deixa claro quando é preciso agir.",
+          hud: {},
+        },
+        {
+          id: 'sem-meta',
+          label: "Sem meta nenhuma: é só uma consulta de estoque",
+          consequence:
+            "Sem número, ninguém sabe se 10 horas fora numa semana é normal. A conversa só acontece depois da reclamação.",
+          hud: {},
+        },
+      ],
+      recommended: 'meio',
+      explanation: [
+        "Mesma pergunta da padaria: quanto custa uma hora fora do ar para quem usa? Com o telefone de reserva, pouco. \"É saúde\" não muda isso, porque o site não é o único caminho.",
+      ],
+      diff: [],
+      hud: {},
+      scene: {},
+    },
+    {
       id: 'resumo',
       kind: 'resumo',
       short: 'Resumo',
@@ -499,6 +622,47 @@ export const contaDeGuardanapo = {
           { link: 'seg-site', kind: 'res', reverse: true },
         ],
       },
+    },
+    {
+      id: 'revisao',
+      kind: 'decisao',
+      exercicio: 'revisao',
+      short: 'Revisão',
+      title: "Lembra da lição anterior?",
+      prompt: "O dono disse que o site \"não pode cair\". O que você pergunta a ele?",
+      body: [
+        "Uma pergunta de uma lição anterior, antes de seguir. Responda de cabeça.",
+      ],
+      options: [
+        {
+          id: 'horas',
+          label: "Quantas horas fora do ar por mês ele aceita",
+          consequence:
+            "Transforma \"não pode cair\" num número, como 99,5%: 3,6 horas por mês. Com ele dá para comparar opções.",
+          hud: {},
+        },
+        {
+          id: 'servidor',
+          label: "Se ele quer pagar por um servidor mais caro e melhor",
+          consequence:
+            "Pula a meta e vai direto à peça. Sem saber o que precisa ser bom, não há como saber se o caro vale.",
+          hud: {},
+        },
+        {
+          id: 'nada',
+          label: "Nada: \"não pode cair\" já é uma meta",
+          consequence:
+            "Não é: sem número, qualquer queda vira discussão.",
+          hud: {},
+        },
+      ],
+      recommended: 'horas',
+      explanation: [
+        "Toda meta precisa de número. Nesta lição, o número é outro: quantos pedidos chegam no pior momento.",
+      ],
+      diff: [],
+      hud: {},
+      scene: {},
     },
     {
       id: 'redondos',
@@ -618,6 +782,47 @@ export const contaDeGuardanapo = {
       scene: { update: [{ id: 'site', meta: '31% às 10h05' }] },
     },
     {
+      id: 'transferencia',
+      kind: 'decisao',
+      exercicio: 'transferencia',
+      short: 'Pratique',
+      title: "As matrículas da escola",
+      prompt: "Uma escola abre as matrículas às 8h. São 6 mil famílias, e metade tenta nos primeiros 30 minutos. Cada matrícula faz ~20 requisições. O servidor atende 100 por segundo. Qual é o pico?",
+      body: [
+        "Outro sistema, o mesmo raciocínio. Nada de conceito novo: só o que você já viu.",
+      ],
+      options: [
+        {
+          id: 'certo',
+          label: "~33 por segundo, um terço do que aguenta",
+          consequence:
+            "3 mil famílias em 1.800 segundos são 1,7 por segundo, e cada uma faz 20 requisições: 33. Folga suficiente, abaixo de 60%.",
+          hud: {},
+        },
+        {
+          id: 'media',
+          label: "~1,4 por segundo: 6 mil × 20 ÷ um dia inteiro",
+          consequence:
+            "É a média do dia, e as famílias não chegam espalhadas. O pico é 24 vezes isso.",
+          hud: {},
+        },
+        {
+          id: 'familias',
+          label: "~1,7 por segundo: 3 mil famílias em 30 minutos",
+          consequence:
+            "Contou famílias, não requisições. A máquina vê 20 vezes mais.",
+          hud: {},
+        },
+      ],
+      recommended: 'certo',
+      explanation: [
+        "Mesmos três passos da padaria: quantos chegam, em quanto tempo e quantas requisições cada um faz. Pular qualquer um muda a resposta em dezenas de vezes.",
+      ],
+      diff: [],
+      hud: {},
+      scene: {},
+    },
+    {
       id: 'resumo',
       kind: 'resumo',
       short: 'Resumo',
@@ -686,6 +891,47 @@ export const ondeGuardar = {
           { link: 'site-caderno', kind: 'falha', note: 'perdida' },
         ],
       },
+    },
+    {
+      id: 'revisao',
+      kind: 'decisao',
+      exercicio: 'revisao',
+      short: 'Revisão',
+      title: "Lembra da lição anterior?",
+      prompt: "O post da promoção levou os 20 mil seguidores ao site. Para escolher o tamanho da máquina, que número importa?",
+      body: [
+        "Uma pergunta de uma lição anterior, antes de seguir. Responda de cabeça.",
+      ],
+      options: [
+        {
+          id: 'pico',
+          label: "O pico: quantos chegam no pior momento",
+          consequence:
+            "É para ele que se dimensiona: quem chega no pico também precisa ser atendido.",
+          hud: {},
+        },
+        {
+          id: 'media',
+          label: "A média do dia inteiro, que é o uso mais comum",
+          consequence:
+            "A média dilui o pico: a promoção trouxe mais de 70 vezes ela.",
+          hud: {},
+        },
+        {
+          id: 'total',
+          label: "O total de seguidores, que é quem pode entrar",
+          consequence:
+            "Seguidores não são requisições: nem todos abrem, e não ao mesmo tempo.",
+          hud: {},
+        },
+      ],
+      recommended: 'pico',
+      explanation: [
+        "A conta de guardanapo vale aqui também: o banco precisa aguentar o pico de gravações, não a média.",
+      ],
+      diff: [],
+      hud: {},
+      scene: {},
     },
     {
       id: 'banco',
@@ -854,6 +1100,47 @@ export const ondeGuardar = {
       objetivo: 2,
     },
     {
+      id: 'transferencia',
+      kind: 'decisao',
+      exercicio: 'transferencia',
+      short: 'Pratique',
+      title: "O balcão da biblioteca",
+      prompt: "Uma biblioteca guarda leitores e empréstimos em duas tabelas. O balcão sempre busca \"os empréstimos do leitor de carteirinha 1234\". Onde vão os índices?",
+      body: [
+        "Outro sistema, o mesmo raciocínio. Nada de conceito novo: só o que você já viu.",
+      ],
+      options: [
+        {
+          id: 'caminho',
+          label: "Na carteirinha do leitor e no leitor de cada empréstimo",
+          consequence:
+            "É o caminho da busca: carteirinha → leitor → empréstimos. O da carteirinha ainda pode ser único.",
+          hud: {},
+        },
+        {
+          id: 'titulo',
+          label: "No título do livro, que é o que as pessoas mais procuram",
+          consequence:
+            "Ajudaria uma busca por título, mas não é a que o balcão faz. Índice vai onde a busca acontece.",
+          hud: {},
+        },
+        {
+          id: 'nenhum',
+          label: "Em nenhuma: a biblioteca é pequena e a busca é rara",
+          consequence:
+            "O balcão busca a cada empréstimo, o dia inteiro; com os anos, as tabelas crescem e a busca fica lenta.",
+          hud: {},
+        },
+      ],
+      recommended: 'caminho',
+      explanation: [
+        "Igual à padaria: siga a busca que de fato acontece e ponha um **índice** em cada coluna por onde ela passa.",
+      ],
+      diff: [],
+      hud: {},
+      scene: {},
+    },
+    {
       id: 'resumo',
       kind: 'resumo',
       short: 'Resumo',
@@ -926,6 +1213,47 @@ export const guardarAResposta = {
         ],
       },
       objetivo: 0,
+    },
+    {
+      id: 'revisao',
+      kind: 'decisao',
+      exercicio: 'revisao',
+      short: 'Revisão',
+      title: "Lembra da lição anterior?",
+      prompt: "O banco leva 300 ms para montar o cardápio, e a consulta já usa índice. Um índice a mais resolveria?",
+      body: [
+        "Uma pergunta de uma lição anterior, antes de seguir. Responda de cabeça.",
+      ],
+      options: [
+        {
+          id: 'sim',
+          label: "Sim: um índice a mais sempre deixa a consulta do banco mais rápida",
+          consequence:
+            "Índice ajuda a achar linhas sem ler a tabela toda. Aqui as linhas já são achadas rápido; o trabalho é outro.",
+          hud: {},
+        },
+        {
+          id: 'nao',
+          label: "Não: o tempo vai em montar a página, não em achar linhas",
+          consequence:
+            "Isso: o índice já fez a parte dele. O que sobra é repetir a mesma montagem milhares de vezes.",
+          hud: {},
+        },
+        {
+          id: 'unico',
+          label: "Sim, desde que seja índice único, que é mais rápido",
+          consequence:
+            "\"Único\" só proíbe valores repetidos; não acelera nada além de um índice comum.",
+          hud: {},
+        },
+      ],
+      recommended: 'nao',
+      explanation: [
+        "Antes de pôr uma peça nova, ache onde o tempo vai. Aqui ele vai em refazer a mesma resposta, que é o problema desta lição.",
+      ],
+      diff: [],
+      hud: {},
+      scene: {},
     },
     {
       id: 'cache',
@@ -1082,6 +1410,47 @@ export const guardarAResposta = {
         ],
       },
       objetivo: 2,
+    },
+    {
+      id: 'transferencia',
+      kind: 'decisao',
+      exercicio: 'transferencia',
+      short: 'Pratique',
+      title: "A cotação do dólar",
+      prompt: "Um site de notícias mostra a cotação do dólar, que muda a cada minuto, para 500 mil leitores por dia. Por quanto tempo a cópia no cache pode valer?",
+      body: [
+        "Outro sistema, o mesmo raciocínio. Nada de conceito novo: só o que você já viu.",
+      ],
+      options: [
+        {
+          id: 'dia',
+          label: "Um dia inteiro, para o banco quase não trabalhar",
+          consequence:
+            "O dólar da manhã apareceria à noite: errado o dia inteiro.",
+          hud: {},
+        },
+        {
+          id: 'segundos',
+          label: "~30 segundos, no ritmo em que a cotação muda",
+          consequence:
+            "Cada leitor vê no máximo 30 s de atraso, e o banco responde uma vez a cada 30 s, não milhares.",
+          hud: {},
+        },
+        {
+          id: 'nenhum',
+          label: "Nenhum: cotação não pode ser guardada em cache",
+          consequence:
+            "Sem cache, cada um dos 500 mil leitores pergunta ao banco. Meio minuto de atraso é aceitável para uma cotação exibida.",
+          hud: {},
+        },
+      ],
+      recommended: 'segundos',
+      explanation: [
+        "O **TTL** acompanha o ritmo da mudança e o estrago do dado velho. Cardápio: 5 minutos. Cotação: segundos. Saldo da conta: nenhum cache.",
+      ],
+      diff: [],
+      hud: {},
+      scene: {},
     },
     {
       id: 'resumo',
