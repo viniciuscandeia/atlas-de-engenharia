@@ -26,14 +26,17 @@ Pontos de atenção:
 | # | Premissa | Resultado |
 |---|---|---|
 | P1 | 1.000 links/dia; leitura:escrita 100:1; pico/média 2x | 100 mil redirecionamentos/dia; pico 2,3 rps |
-| P2 | 500 B × 5 anos × 1,5 ÷ 0,7 | 2 GB (fase 1); 98 GB (fase 2) |
-| P3 | Mês 6: 50 mil links/dia; 20 mi redirecionamentos/dia; pico/média 4x | pico 926 rps |
+| P2 | 500 B × 5 anos × 1,5 ÷ 0,7 | 2 GB em 5 anos (fase 1); no mês 6, 9 milhões de links ≈ 7 GB, e ~100 GB projetados em 5 anos |
+| P3 | Mês 6: 50 mil links/dia; 20 mi redirecionamentos/dia (400 cliques por link); pico/média 4x | pico 926 rps |
 | P4 | Instância satura em 1.000 rps; alvo 60% | 3 instâncias com N+1 |
 | P5 | Banco satura em 3.000 leituras/s; 1.800 utilizáveis | 51% no pico da fase 2; gatilho do cache em 1.260/s |
 | P6 | base62, 7 caracteres: 3,5×10¹²; 9,1×10⁷ links | 1 acerto a cada ~38,6 mil chutes |
 | P7 | Link viral = 40% do pico | 370 cliques/s na mesma chave |
 
-## Roteiro (16 passos, 8 decisões)
+## Roteiro (8 decisões, em dois casos)
+
+Partido em 2026-12-06: os passos 1–9 são o caso **Encurtador de URL** (M01), com uma revisão depois do passo 1, uma transferência e um resumo próprio; os passos 10–16 são o caso **Encurtador de URL: o crescimento** (M03), que abre recompondo o sistema do primeiro caso.
+
 
 1. Problema — "Faz um encurtador igual àquele famoso".
 2. Decisão D1 — O que precisa ser bom? (recomendada: 3–4 atributos com medida).
@@ -42,7 +45,7 @@ Pontos de atenção:
 5. Decisão D2 — Estrutura (recomendada: monolito modular).
 6. Decisão D3 — Armazenamento (recomendada: relacional + índice único).
 7. Decisão D4 — Código (recomendada: 7 caracteres aleatórios + unicidade + novo sorteio).
-8. Decisão D5 — 301 ou 302 (recomendada: 302/307 com `Cache-Control` privado curto).
+8. Decisão D5 — 301 ou 302 (recomendada: 302 com `Cache-Control: no-store`, para contar cada clique e remover link na hora).
 9. Solução — Esqueleto ambulante no ar (p99 14 ms; 99,95%).
 10. Problema — Semana 3: domínio em lista de bloqueio (remoção em 72 h).
 11. Decisão D6 — Abuso (recomendada: defesa em camadas; 72 → 0,5 h).
@@ -52,7 +55,7 @@ Pontos de atenção:
 15. Trade-off — O que ganhamos e o que pagamos.
 16. Resumo — Decisões registradas.
 
-O texto completo de cada passo fica em `site/src/cases/encurtador-de-url.ts`.
+O texto completo de cada passo fica em `site/src/cases/encurtador-de-url.ts` (1–9) e `site/src/cases/encurtador-crescimento.ts` (10–16).
 
 ## Tópicos do atlas para "aprofundar"
 

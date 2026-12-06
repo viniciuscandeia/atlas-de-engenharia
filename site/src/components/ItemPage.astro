@@ -4,7 +4,7 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import CasePlayer from './CasePlayer';
 import Icon from './Icon';
-import { conceitos, modulos, tintaNivel, trilha } from '../cases';
+import { conceitos, modulos, previosDe, tintaNivel, trilha } from '../cases';
 import { isDecision, isPlanejado, type Case } from '../cases/types';
 import { t } from '../i18n/pt-br';
 import '../styles/case.css';
@@ -24,7 +24,7 @@ const proximo = seguinte && !isPlanejado(seguinte) ? { title: seguinte.title, hr
 const modulo = modulos.find((m) => m.id === c.modulo)!;
 const licoes = trilha.filter((i) => i.modulo === c.modulo && i.formato === 'licao');
 const posicao = c.formato === 'caso' ? 'Caso de fechamento' : `Lição ${licoes.findIndex((i) => i.id === c.id) + 1} de ${licoes.length}`;
-const previos = (c.conceitosPrevios ?? []).map((id) => conceitos.get(id)!);
+const previos = (previosDe.get(c.id) ?? []).map((id) => conceitos.get(id)!);
 const decisoes = c.steps.filter(isDecision).length;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---

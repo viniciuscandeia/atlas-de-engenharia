@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Rich from '../components/Rich';
-import { cases, conceitos } from '../cases';
+import { cases, conceitos, previosDe } from '../cases';
 import { atlasTitle, itemPath, url } from '../lib/url';
 
 const topics = await getCollection('atlas');
@@ -17,7 +17,7 @@ const termos = [...conceitos.values()]
       c,
       n: n + 1,
       aprofundar: c.steps[n].aprofundar ?? [],
-      usadoEm: cases.filter((o) => o.conceitosPrevios?.includes(k.id)),
+      usadoEm: cases.filter((o) => previosDe.get(o.id)?.includes(k.id)),
     };
   });
 // Primeira letra (sem acento) -> primeiro termo dela, para o índice.

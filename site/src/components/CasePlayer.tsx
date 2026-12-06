@@ -1,8 +1,8 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { inline } from './Rich';
+import { inline, type Termos } from './Rich';
 import type { Case, Conceito, DecisionStep, Hud, MetricDef, SceneDelta, Step } from '../cases/types';
 import { isDecision } from '../cases/types';
-import { applyScene, emptyScene, timeline, type SceneState } from '../cases';
+import { applyScene, emptyScene, formasDe, timeline, type SceneState } from '../cases';
 import Diagram from './Diagram';
 import Icon from './Icon';
 import { finishAll, reducedMotion, setMotionPref, closeDetails, onSummaryClick } from './motion';
@@ -12,6 +12,8 @@ interface Progress {
   passo: number;
   max: number;
   escolhas: Record<string, string>;
+  /** Primeira escolha confirmada em cada decisão: mede o acerto de primeira. */
+  primeiras?: Record<string, string>;
 }
 
 const key = (id: string) => `pd:v1:caso:${id}`;
@@ -29,9 +31,29 @@ const save = (k: string, v: unknown) => {
   } catch {}
 };
 
+// Semente da ordem das opções: fixa na aba (sessionStorage), nova a cada visita. A posição não vira pista.
+function lerSemente(): string {
+  try {
+    let s = sessionStorage.getItem('pd:v1:semente');
+    if (!s) sessionStorage.setItem('pd:v1:semente', (s = Math.random().toString(36).slice(2)));
+    return s;
+  } catch {
+    return Math.random().toString(36).slice(2);
+  }
+}
+const hash = (s: string) => {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+};
+/** Opções embaralhadas pela semente; sem semente (no servidor), na ordem do arquivo. */
+const embaralhar = (d: DecisionStep, semente: string) =>
+  semente ? [...d.options].sort((a, b) => hash(semente + d.id + a.id) - hash(semente + d.id + b.id)) : d.options;
+
 /** **negrito** e `código` nos parágrafos autorais. */
 function fmt(m: MetricDef, v: number | null | undefined): string {
   if (v === null || v === undefined) return '?';
+  if (m.format === 'estado') return ['ok', 'em risco', 'violado'][v] ?? '?';
   const digits = m.format === 'dec2' ? 2 : m.format === 'dec1' ? 1 : 0;
   const s = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: digits }).format(v);
   if (m.format === 'brl') return `R$ ${s}`;
@@ -65,10 +87,14 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
   const n = c.steps.length;
   const [progress, setProgress] = useState<Progress>({ passo: 0, max: 0, escolhas: {} });
   const [ready, setReady] = useState(false);
+  const [semente, setSemente] = useState('');
+  // Depois de uma escolha que não é a recomendada, a resposta só aparece quando o aluno pede.
+  const [verTudo, setVerTudo] = useState(false);
   const [goalsOpen, setGoalsOpen] = useState(false);
   const [reduce, setReduce] = useState(true);
   const goalsRef = useRef<HTMLDetailsElement>(null);
   const glossRef = useRef<HTMLDetailsElement>(null);
+  const premRef = useRef<HTMLDetailsElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const consequenceRef = useRef<HTMLHeadingElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -103,16 +129,18 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
     const raw = load<Progress>(key(c.id), { passo: 0, max: 0, escolhas: {} });
     // Descarta escolhas que não existem mais no caso (ids renomeados ou removidos).
     const valid = new Map(c.steps.filter(isDecision).map((d) => [d.id, new Set(d.options.map((o) => o.id))]));
-    const escolhas = Object.fromEntries(
-      Object.entries(raw?.escolhas ?? {}).filter(([d, o]) => valid.get(d)?.has(o)),
-    );
+    const validas = (r?: Record<string, string>) =>
+      Object.fromEntries(Object.entries(r ?? {}).filter(([d, o]) => valid.get(d)?.has(o)));
+    const escolhas = validas(raw?.escolhas);
+    const primeiras = validas(raw?.primeiras);
     const num = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : 0);
-    const saved: Progress = { passo: num(raw?.passo), max: num(raw?.max), escolhas };
+    const saved: Progress = { passo: num(raw?.passo), max: num(raw?.max), escolhas, primeiras };
     const fromHash = Number(location.hash.replace('#passo-', '')) - 1;
     const passo = Number.isInteger(fromHash) && fromHash >= 0 && fromHash < n ? fromHash : Math.min(saved.passo, n - 1);
     setProgress({ ...saved, passo, max: Math.max(saved.max, passo) });
     setGoalsOpen(load('pd:v1:objetivos-aberto', false));
     setReduce(reducedMotion());
+    setSemente(lerSemente());
     setReady(true);
     const onHash = () => {
       const i = Number(location.hash.replace('#passo-', '')) - 1;
@@ -241,7 +269,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
     const close = (keep?: Node | null) => {
       const g = goalsRef.current;
       if (g && !g.contains(keep ?? null)) closeDetails(g, () => toggleGoals(false));
-      for (const d of [glossRef.current, rootRef.current?.querySelector<HTMLDetailsElement>('.diagram-text')]) {
+      for (const d of [glossRef.current, premRef.current, rootRef.current?.querySelector<HTMLDetailsElement>('.diagram-text')]) {
         if (d && !d.contains(keep ?? null)) closeDetails(d);
       }
     };
@@ -256,11 +284,18 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
   });
 
   const [selected, setSelected] = useState<string | null>(null);
-  useEffect(() => setSelected(null), [i]);
+  useEffect(() => {
+    setSelected(null);
+    setVerTudo(false);
+  }, [i]);
 
   const confirm = () => {
     if (!decision || !selected) return;
-    setProgress((p) => ({ ...p, escolhas: { ...p.escolhas, [decision.id]: selected } }));
+    setProgress((p) => ({
+      ...p,
+      escolhas: { ...p.escolhas, [decision.id]: selected },
+      primeiras: { [decision.id]: selected, ...p.primeiras },
+    }));
     requestAnimationFrame(() => consequenceRef.current?.focus());
   };
   const retry = () => {
@@ -271,6 +306,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
       return { ...p, escolhas };
     });
     setSelected(null);
+    setVerTudo(false);
     requestAnimationFrame(() => rootRef.current?.querySelector<HTMLInputElement>('.decision input')?.focus());
   };
 
@@ -333,12 +369,42 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
       });
 
   const kind = step.kind;
+  // Acerto de primeira: conta só a primeira escolha confirmada de cada decisão.
+  const decisoes = c.steps.map((s, k) => [s, k] as const).filter(([s]) => isDecision(s)) as [DecisionStep, number][];
+  const primeiras = progress.primeiras ?? {};
+  const placar = {
+    total: decisoes.length,
+    certas: decisoes.filter(([d]) => primeiras[d.id] === d.recommended),
+    rever: decisoes.filter(([d]) => primeiras[d.id] && primeiras[d.id] !== d.recommended).map(([, k]) => k),
+  };
   // Glossário: termos dos passos já vistos, em ordem alfabética.
   const glossary = c.steps
     .slice(0, progress.max + 1)
     .flatMap((s) => s.conceitos ?? [])
     .sort((a, b) => a.termo.localeCompare(b.termo, 'pt-BR'));
   const playKey = `${i}:${chosen ?? ''}:${reduce}`;
+  // Fora das decisões, tudo aparece; numa decisão, só depois da escolha certa ou quando o aluno pede a resposta.
+  const revelado = !decision || (!!chosen && (chosen === decision.recommended || verTudo));
+  // Termo já ensinado, em negrito no texto, vira link para a página de conceitos (definição no title).
+  const termos: Termos = new Map();
+  for (const k of [...previos, ...c.steps.slice(0, revelado ? i + 1 : i).flatMap((s) => s.conceitos ?? [])])
+    for (const f of formasDe(k)) termos.set(f, { href: `${base}/conceitos/#${k.id}`, titulo: k.texto.replace(/\*\*|`/g, '') });
+  const rich = (s: string) => inline(s, termos);
+  const conceitosCard = step.conceitos && step.conceitos.length > 0 && revelado && (
+    <section className="conceitos" aria-labelledby="conceitos-h">
+      <p className="label" id="conceitos-h">
+        {t.conceitos}
+      </p>
+      <dl>
+        {step.conceitos.map((k) => (
+          <div key={k.termo}>
+            <dt>{k.termo}</dt>
+            <dd>{inline(k.texto)}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
 
   return (
     <div className="case" ref={rootRef} data-kind={kind}>
@@ -393,6 +459,12 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
                             <span aria-hidden="true">?</span>
                             <span className="sr-only">ainda sem valor</span>
                           </>
+                        ) : m.origem === 'ilustrativo' ? (
+                          <>
+                            <span className="metric-aprox" aria-hidden="true">≈</span>
+                            <span className="sr-only">estimativa: </span>
+                            {fmt(m, v)}
+                          </>
                         ) : (
                           fmt(m, v)
                         )}
@@ -415,7 +487,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
                 );
               })}
             </dl>
-            <p className="hud-caption">{t.illustrative}</p>
+            {shownMetrics.some((m) => m.origem === 'ilustrativo') && <p className="hud-caption">{t.illustrative}</p>}
           </div>
 
           <Diagram scene={scene} prev={pending ? null : before.scene} trace={trace} playKey={playKey} reduce={reduce} />
@@ -471,6 +543,24 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
                 )}
               </div>
             </details>
+            {c.premises.length > 0 && (
+              <details className="goals glossary" ref={premRef}>
+                <summary className="btn btn-ghost" onClick={(ev) => onSummaryClick(ev)}>
+                  <Icon name="ajustes" size={18} /> {t.premissas}
+                </summary>
+                <div className="goals-panel glossary-panel">
+                  <p className="muted">{t.premissasIntro}</p>
+                  <dl>
+                    {c.premises.map((p) => (
+                      <div key={p.id}>
+                        <dt>{p.id}</dt>
+                        <dd>{p.text}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              </details>
+            )}
             <button
               type="button"
               className="btn btn-ghost btn-icon-sm"
@@ -497,28 +587,41 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
                 {step.title}
               </h2>
               {step.body.map((p, k) => (
-                <p key={k}>{inline(p)}</p>
+                <p key={k}>{rich(p)}</p>
               ))}
 
-              {step.conceitos && step.conceitos.length > 0 && (
-                <section className="conceitos" aria-labelledby="conceitos-h">
-                  <p className="label" id="conceitos-h">
-                    {t.conceitos}
+              {!decision && conceitosCard}
+
+              {kind === 'resumo' && placar.total > 0 && (
+                <aside className="placar" aria-labelledby="placar-t">
+                  <p className="label" id="placar-t">
+                    {t.placar.replace('{n}', String(placar.certas.length)).replace('{total}', String(placar.total))}
                   </p>
-                  <dl>
-                    {step.conceitos.map((k) => (
-                      <div key={k.termo}>
-                        <dt>{k.termo}</dt>
-                        <dd>{inline(k.texto)}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </section>
+                  {placar.rever.length > 0 && (
+                    <>
+                      <p>{t.placarRever}</p>
+                      <ul>
+                        {placar.rever.map((k) => (
+                          <li key={k}>
+                            <a href={`#passo-${k + 1}`} onClick={(e) => (e.preventDefault(), go(k))}>
+                              {c.steps[k].title}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </aside>
               )}
 
               {decision && (
                 <DecisionBlock
                   d={decision}
+                  opcoes={embaralhar(decision, semente)}
+                  verTudo={verTudo}
+                  onVerTudo={() => setVerTudo(true)}
+                  conceitos={conceitosCard}
+                  rich={rich}
                   chosen={chosen}
                   selected={selected}
                   onSelect={setSelected}
@@ -530,7 +633,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
                 />
               )}
 
-              {!pending && (
+              {revelado && (
                 <>
                   {step.callout && (
                     <aside className={`callout tone-${step.callout.tone}`}>
@@ -538,7 +641,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
                         <span aria-hidden="true">{step.callout.tone === 'ideia' ? '✦ ' : '! '}</span>
                         {t.callout[step.callout.tone]}
                       </p>
-                      <p>{inline(step.callout.text)}</p>
+                      <p>{rich(step.callout.text)}</p>
                     </aside>
                   )}
                   {((step.diff.length > 0 && !offPath) || mudancas.length > 0) && (
@@ -634,6 +737,14 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
 
 interface DecisionProps {
   d: DecisionStep;
+  /** Opções na ordem mostrada (embaralhada). */
+  opcoes: DecisionStep['options'];
+  verTudo: boolean;
+  onVerTudo: () => void;
+  /** Cartão de conceitos do passo: aparece só com a resposta. */
+  conceitos: React.ReactNode;
+  /** Texto com termos já ensinados como links. */
+  rich: (s: string) => React.ReactNode;
   chosen?: string;
   selected: string | null;
   onSelect: (id: string) => void;
@@ -683,11 +794,11 @@ function Delta({
   );
 }
 
-function DecisionBlock({ d, chosen, selected, onSelect, onConfirm, onRetry, consequenceRef, metrics, before }: DecisionProps) {
+function DecisionBlock({ d, opcoes, verTudo, onVerTudo, conceitos, rich, chosen, selected, onSelect, onConfirm, onRetry, consequenceRef, metrics, before }: DecisionProps) {
   const head = (
     <p className="decision-head">
       <span aria-hidden="true">◆ </span>
-      {t.decisionPoint}
+      {d.exercicio ? t.exercicio[d.exercicio] : t.decisionPoint}
     </p>
   );
   if (!chosen) {
@@ -703,7 +814,7 @@ function DecisionBlock({ d, chosen, selected, onSelect, onConfirm, onRetry, cons
         <div className="decision-body">
           <fieldset>
             <legend>{d.prompt}</legend>
-            {d.options.map((o, k) => (
+            {opcoes.map((o, k) => (
               <label key={o.id} className={`option${selected === o.id ? ' is-selected' : ''}`}>
                 <input type="radio" name={d.id} value={o.id} checked={selected === o.id} onChange={() => onSelect(o.id)} />
                 <span className="option-letter" aria-hidden="true">
@@ -721,6 +832,10 @@ function DecisionBlock({ d, chosen, selected, onSelect, onConfirm, onRetry, cons
     );
   }
   const isRec = chosen === d.recommended;
+  const letra = (id: string) => LETTERS[opcoes.findIndex((o) => o.id === id)];
+  // Primeiro só a consequência da escolha; as outras opções quando o aluno pede.
+  const mostradas = verTudo ? opcoes : opcoes.filter((o) => o.id === chosen);
+  const revelado = isRec || verTudo;
   const deltas = (o: (typeof d.options)[number]) =>
     metrics.filter((m) => o.hud[m.id] !== undefined && o.hud[m.id] !== before[m.id]);
   // Sobe só ao confirmar nesta visita; revisitar um passo decidido não reanima.
@@ -735,20 +850,21 @@ function DecisionBlock({ d, chosen, selected, onSelect, onConfirm, onRetry, cons
               <span aria-hidden="true">✓ </span>
               {t.verdictRec}
             </>
+          ) : verTudo ? (
+            t.verdictOther.replace('{a}', letra(chosen)).replace('{b}', letra(d.recommended))
           ) : (
-            t.verdictOther
-              .replace('{a}', LETTERS[d.options.findIndex((o) => o.id === chosen)])
-              .replace('{b}', LETTERS[d.options.findIndex((o) => o.id === d.recommended)])
+            t.verdictNotRec
           )}
         </h3>
-        {!isRec && (
+        {!isRec && verTudo && (
           <p className="verdict-path">
             <span aria-hidden="true">◆ </span>
             {t.followsRecommended}
           </p>
         )}
         <ol className="options-result">
-          {d.options.map((o, k) => {
+          {mostradas.map((o) => {
+            const k = opcoes.indexOf(o);
             const mine = o.id === chosen;
             const rec = o.id === d.recommended;
             return (
@@ -775,21 +891,32 @@ function DecisionBlock({ d, chosen, selected, onSelect, onConfirm, onRetry, cons
                     </p>
                   )}
                   {/* Cada opção diz o que acontece: quem acerta também lê por que as outras falham. */}
-                  <p className="result-consequence">{inline(o.consequence)}</p>
+                  <p className="result-consequence">{rich(o.consequence)}</p>
                 </div>
               </li>
             );
           })}
         </ol>
-        <div className="explanation">
-          <p className="label explanation-label">{t.why}</p>
-          {d.explanation.map((p, k) => (
-            <p key={k}>{inline(p)}</p>
-          ))}
+        {!revelado && <p className="verdict-hint">{d.exercicio ? t.tryOrSeeExercicio : t.tryOrSee}</p>}
+        {revelado && conceitos}
+        {revelado && (
+          <div className="explanation">
+            <p className="label explanation-label">{t.why}</p>
+            {d.explanation.map((p, k) => (
+              <p key={k}>{rich(p)}</p>
+            ))}
+          </div>
+        )}
+        <div className="decision-actions">
+          <button type="button" className="btn btn-sm" onClick={onRetry}>
+            ↺ {t.tryAnother}
+          </button>
+          {!verTudo && (
+            <button type="button" className="btn btn-sm" onClick={onVerTudo}>
+              {isRec ? t.seeOthers : t.seeAnswer}
+            </button>
+          )}
         </div>
-        <button type="button" className="btn btn-sm" onClick={onRetry}>
-          ↺ {t.tryAnother}
-        </button>
       </div>
     </div>
   );

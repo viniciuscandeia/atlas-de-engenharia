@@ -1,4 +1,5 @@
 import { encurtador } from './encurtador-de-url';
+import { encurtadorCrescimento } from './encurtador-crescimento';
 import { licoesFundamentos } from './licoes-fundamentos';
 import { mural } from './mural-de-avisos';
 import { modulos, planejados } from './modulos';
@@ -7,7 +8,7 @@ import { isDecision, isPlanejado } from './types';
 
 export { modulos };
 export { tintaNivel, tintas } from './modulos';
-export const cases: Case[] = [...licoesFundamentos, mural, encurtador];
+export const cases: Case[] = [...licoesFundamentos, mural, encurtador, encurtadorCrescimento];
 
 const ordemModulo = new Map(modulos.map((m, i) => [m.id, i]));
 
@@ -72,6 +73,7 @@ export function validateCase(c: Case): void {
   const stepIds = new Set<string>();
   const termos = new Set<string>();
   let scene = emptyScene();
+  let hud: Hud = {};
   for (const s of c.steps) {
     if (stepIds.has(s.id)) fail(s, 'id repetido');
     stepIds.add(s.id);
@@ -82,7 +84,27 @@ export function validateCase(c: Case): void {
     }
     const huds = [s.hud, s.hudTargets ?? {}, ...(isDecision(s) ? s.options.map((o) => o.hud) : [])];
     for (const h of huds) for (const k of Object.keys(h)) if (!metricIds.has(k)) fail(s, `métrica desconhecida "${k}"`);
-    if (isDecision(s) && !s.options.some((o) => o.id === s.recommended)) fail(s, 'recommended não existe');
+    if (isDecision(s)) {
+      const rec = s.options.find((o) => o.id === s.recommended);
+      if (!rec) fail(s, 'recommended não existe');
+      // A resposta não pode sair da forma: a recomendada não é a opção mais longa.
+      const outras = s.options.filter((o) => o !== rec);
+      if (rec!.label.length > Math.max(...outras.map((o) => o.label.length)))
+        fail(s, `a recomendada é a opção mais longa (${rec!.label.length} caracteres)`);
+      // Toda opção não recomendada mostra a consequência no palco, não só em texto.
+      if (s.exercicio && s.conceitos?.length) fail(s, 'exercício não ensina conceito novo');
+      for (const o of s.exercicio ? [] : outras) {
+        const mudaHud = Object.entries(o.hud).some(([k, v]) => v !== hud[k]);
+        if (!mudaHud && !o.scene) fail(s, `opção "${o.id}" não muda o painel nem o diagrama`);
+      }
+      // Conceitos da decisão aparecem depois da escolha: as opções não podem depender deles.
+      const ks = s.conceitos ?? [];
+      if (ks.length > 2) fail(s, `decisão com ${ks.length} conceitos novos (máximo 2)`);
+      for (const o of s.options)
+        for (const k of ks)
+          if (o.label.toLowerCase().includes(k.termo.toLowerCase()))
+            fail(s, `opção "${o.id}" usa "${k.termo}", que só é explicado depois da escolha`);
+    }
     const deltas = [s.scene, ...(isDecision(s) ? s.options.flatMap((o) => (o.scene ? [o.scene] : [])) : [])];
     for (const d of deltas) {
       const ids = new Set(scene.entities.map((e) => e.id));
@@ -94,14 +116,76 @@ export function validateCase(c: Case): void {
       for (const h of d.trace ?? []) if (!linkIds.has(h.link)) fail(s, `traço usa ligação ausente "${h.link}"`);
     }
     scene = applyScene(scene, s.scene);
+    hud = { ...hud, ...s.hud };
     if (s.objetivo !== undefined && !c.objetivos[s.objetivo]) fail(s, 'objetivo inexistente');
   }
+  // Nem a mais longa nem, quase sempre, a mais curta: o tamanho do rótulo não pode virar pista.
+  const ds = c.steps.filter(isDecision).filter((d) => d.options.length > 2);
+  const curtas = ds.filter((d) => {
+    const rec = d.options.find((o) => o.id === d.recommended)!;
+    return d.options.every((o) => o === rec || o.label.length > rec.label.length);
+  });
+  if (curtas.length > ds.length / 2)
+    throw new Error(`[caso ${c.id}] a recomendada é a opção mais curta em ${curtas.length} de ${ds.length} decisões`);
 }
 
-/** Lança erro se a trilha for inconsistente: ids, módulos, pré-requisitos e conceitos vindos de antes. */
+/** Formas do termo que contam como uso no texto, em minúsculas. */
+export const formasDe = (k: Conceito) => [k.termo, ...(k.formas ?? [])].map((f) => f.toLowerCase());
+
+const escapar = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** O texto usa a forma como palavra inteira (não dentro de outra palavra). */
+const usa = (texto: string, forma: string) =>
+  new RegExp(`(?<![\\p{L}\\p{N}])${escapar(forma)}(?![\\p{L}\\p{N}])`, 'iu').test(texto);
+
+/** Todo o texto que o aluno lê num passo. */
+function textosDoPasso(s: Step): string[] {
+  return [
+    s.title,
+    ...s.body,
+    s.callout?.text ?? '',
+    ...s.diff.map((d) => d.text),
+    ...(s.conceitos ?? []).map((k) => k.texto),
+    ...(isDecision(s) ? [s.prompt, ...s.options.flatMap((o) => [o.label, o.consequence]), ...s.explanation] : []),
+  ];
+}
+
+/** Conceitos ensinados em itens anteriores e usados em cada item: derivados do texto, não declarados à mão. */
+export const previosDe = new Map<string, string[]>();
+
+/**
+ * Lança erro se a trilha for inconsistente: ids, módulos, pré-requisitos e, varrendo o texto,
+ * termo usado antes do passo que o ensina. Preenche previosDe.
+ */
 export function validateTrilha(items: ItemTrilha[]): void {
+  const escritos = items.filter((i): i is Case => !isPlanejado(i));
+  // Onde cada conceito é ensinado: posição (item, passo) na ordem da trilha.
+  const onde = new Map<string, { k: Conceito; item: number; passo: number }>();
+  escritos.forEach((c, ci) =>
+    c.steps.forEach((s, si) =>
+      (s.conceitos ?? []).forEach((k) => {
+        if (onde.has(k.id)) throw new Error(`[trilha ${c.id}] conceito "${k.id}" já foi ensinado`);
+        onde.set(k.id, { k, item: ci, passo: si });
+      }),
+    ),
+  );
+  // Orçamento de conceitos novos por item, conforme o nível do módulo (docs/planejamento/trilha.md).
+  const orcamento = { iniciante: [5, 8], intermediario: [6, 10], avancado: [6, 12] } as const;
+  const nivel = new Map(modulos.map((m) => [m.id, m.nivel]));
+  for (const c of escritos) {
+    const n = c.steps.reduce((t, s) => t + (s.conceitos?.length ?? 0), 0);
+    const max = orcamento[nivel.get(c.modulo) ?? 'iniciante'][c.formato === 'caso' ? 1 : 0];
+    if (n > max) throw new Error(`[trilha ${c.id}] ${n} conceitos novos (máximo ${max} para ${c.formato} deste nível)`);
+  }
+  for (const { k, item } of onde.values())
+    if (k.aprofunda && !items.some((i) => i.id === k.aprofunda))
+      throw new Error(`[trilha ${escritos[item].id}] conceito "${k.id}": aprofunda '${k.aprofunda}' não existe`);
+  // Conceito que um item planejado vai ensinar a fundo: quem o ensina antes, de passagem, aponta para ele.
+  for (const p of items.filter(isPlanejado))
+    for (const id of p.ensina ?? []) {
+      const o = onde.get(id);
+      if (o && o.k.aprofunda !== p.id) throw new Error(`[trilha ${escritos[o.item].id}] conceito "${id}" precisa de aprofunda: '${p.id}'`);
+    }
   const vistos = new Set<string>();
-  const ensinados = new Set<string>();
   for (const i of items) {
     const fail = (msg: string) => {
       throw new Error(`[trilha ${i.id}] ${msg}`);
@@ -110,12 +194,18 @@ export function validateTrilha(items: ItemTrilha[]): void {
     if (!ordemModulo.has(i.modulo)) fail(`módulo "${i.modulo}" não existe`);
     if (!isPlanejado(i)) {
       for (const p of i.prerequisitos ?? []) if (!vistos.has(p)) fail(`pré-requisito "${p}" não vem antes`);
-      for (const k of i.conceitosPrevios ?? []) if (!ensinados.has(k)) fail(`conceito prévio "${k}" não foi ensinado antes`);
-      for (const s of i.steps)
-        for (const k of s.conceitos ?? []) {
-          if (ensinados.has(k.id)) fail(`conceito "${k.id}" já foi ensinado`);
-          ensinados.add(k.id);
+      const ci = escritos.indexOf(i);
+      const previos = new Set<string>();
+      i.steps.forEach((s, si) => {
+        const texto = textosDoPasso(s).join('\n');
+        for (const [id, o] of onde) {
+          if (!formasDe(o.k).some((f) => usa(texto, f))) continue;
+          if (o.item < ci) previos.add(id);
+          else if (o.item > ci || o.passo > si)
+            fail(`passo "${s.id}" usa "${o.k.termo}" antes de ensinar (ensinado em ${escritos[o.item].id}/${escritos[o.item].steps[o.passo].id})`);
         }
+      });
+      previosDe.set(i.id, [...previos]);
     }
     vistos.add(i.id);
   }
