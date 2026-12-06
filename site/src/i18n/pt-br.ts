@@ -49,6 +49,7 @@ export const t = {
   verdictOther: 'Você escolheu {a}. A recomendada é {b}.',
   verdictNotRec: 'Não é a recomendada.',
   tryOrSee: 'Veja no palco o que a sua escolha causou. Tente outra opção ou veja a resposta.',
+  tryOrSeeExercicio: 'Releia a pergunta e tente outra opção, ou veja a resposta.',
   seeAnswer: 'Ver a recomendada e o porquê',
   seeOthers: 'Ver as outras opções',
   yourChoice: 'Sua escolha',

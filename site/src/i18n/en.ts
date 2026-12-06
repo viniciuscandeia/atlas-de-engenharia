@@ -39,6 +39,7 @@ export const t: Strings = {
   verdictOther: 'You picked {a}. The recommended one is {b}.',
   verdictNotRec: 'Not the recommended one.',
   tryOrSee: 'See on the stage what your choice caused. Try another option or see the answer.',
+  tryOrSeeExercicio: 'Reread the question and try another option, or see the answer.',
   seeAnswer: 'See the recommended one and why',
   seeOthers: 'See the other options',
   yourChoice: 'Your choice',

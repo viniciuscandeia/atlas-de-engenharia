@@ -37,7 +37,7 @@ Publicado até agora: o módulo 1 (cinco lições e dois casos) e a segunda part
 
 ## 🧭 O encurtador, em duas partes
 
-**Encurtador de URL** (módulo 1): 12 passos, 5 decisões, cerca de 15 minutos. Do pedido vago ao sistema no ar.
+**Encurtador de URL** (módulo 1): 12 passos, 7 decisões (2 de revisão e prática), cerca de 15 minutos. Do pedido vago ao sistema no ar.
 
 | # | Passo | Tipo |
 |--:|-------|------|
@@ -54,7 +54,7 @@ Publicado até agora: o módulo 1 (cinco lições e dois casos) e a segunda part
 | 11 | O número do pedido | ◆ prática |
 | 12 | No ar, medido e com o estacionamento cheio | ■ resumo |
 
-**Encurtador de URL: o crescimento** (módulo 3): 10 passos, 3 decisões, cerca de 15 minutos. Seis meses depois: golpistas, cliques para contar e um link viral.
+**Encurtador de URL: o crescimento** (módulo 3): 10 passos, 5 decisões (2 de revisão e prática), cerca de 15 minutos. Seis meses depois: golpistas, cliques para contar e um link viral.
 
 | # | Passo | Tipo |
 |--:|-------|------|

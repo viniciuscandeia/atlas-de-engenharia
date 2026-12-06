@@ -897,7 +897,7 @@ function DecisionBlock({ d, opcoes, verTudo, onVerTudo, conceitos, rich, chosen,
             );
           })}
         </ol>
-        {!revelado && <p className="verdict-hint">{t.tryOrSee}</p>}
+        {!revelado && <p className="verdict-hint">{d.exercicio ? t.tryOrSeeExercicio : t.tryOrSee}</p>}
         {revelado && conceitos}
         {revelado && (
           <div className="explanation">

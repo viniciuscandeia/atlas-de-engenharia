@@ -553,6 +553,9 @@ a.termo:hover {
   border: 0;
   padding: 0;
 }
+.kind-nota .node-parts {
+  column-gap: var(--space-3); /* sem borda nos itens: o espaço separa uma nota da outra quando ficam na mesma linha */
+}
 .kind-nota .node-pill {
   margin-top: 0; /* sem desenho acima: a pílula é o nó inteiro, centrada no ponto */
   border-style: dashed;
