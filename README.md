@@ -4,7 +4,7 @@
 
 **Aprenda a planejar a arquitetura de um sistema decidindo de verdade, com a consequência na tela antes da explicação.**
 
-<a href="https://viniciuscandeia.com.br/atlas-de-engenharia/"><img src="docs/readme/caso.png" alt="Estudo de caso do encurtador de URL: cabeçalho com tempo, nível, passos e decisões, painel de métricas com ícones, diagrama isométrico com usuário, sistema ainda desconhecido e site de destino, trilha de passos embaixo e o texto do passo à direita" width="800"></a>
+<a href="https://viniciuscandeia.com.br/atlas-de-engenharia/"><img src="docs/readme/caso.png" alt="Encurtador de URL no passo 10 de 12: trilha de módulos à esquerda, painel de métricas no topo, diagrama isométrico com usuário, App em três módulos, banco relacional, site de destino e estacionamento de decisões, e o texto do passo à direita" width="800"></a>
 
 **[Abrir o site →](https://viniciuscandeia.com.br/atlas-de-engenharia/)**
 
