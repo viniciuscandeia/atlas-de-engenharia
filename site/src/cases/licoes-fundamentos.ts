@@ -184,7 +184,7 @@ export const abrirUmLink = {
           id: 'latencia-p99',
           termo: 'Latência p99',
           texto: 'Latência é o tempo entre o pedido e a resposta. **p99** é o tempo que 99 de cada 100 respostas não ultrapassam: mede os piores casos, que a média esconde.',
-          formas: ['p99'],
+          formas: ['p99', 'latência'],
         },
       ],
       options: [

@@ -1,6 +1,6 @@
 import type { Case } from './types';
 
-// Números do HUD saem das premissas P1–P7 (docs/planejamento/stack-e-roteiro.md).
+// Números do HUD saem das premissas (docs/planejamento/stack-e-roteiro.md).
 // Rps, armazenamento e instâncias são calculados; p99, disponibilidade e custo são ilustrativos.
 
 export const encurtador = {
@@ -41,7 +41,7 @@ export const encurtador = {
       body: [
         'Um **encurtador de links** troca um endereço da web (uma **URL**) longo por um curto, como `sho.rt/abc`: quem abre o curto é levado ao longo. Sua líder pede um para o produto. Sem números, sem prazo de resposta, sem dizer o que acontece se ele cair.',
         'É assim que quase todo sistema começa: um pedido vago. A tentação é abrir o editor e desenhar caixas. Mas toda caixa que você desenhar agora é um **chute**, porque ainda não sabe o que precisa ser bom. No diagrama, o **?** é justamente isso: o sistema que ainda não existe.',
-        'Acima do diagrama fica o **painel**. Ele mostra o **pico de acessos** (quantos pedidos chegam por segundo no momento mais movimentado), a **latência p99** (quanto a resposta demora nos 1% piores casos, visto na primeira lição; aqui, medida no servidor, sem a viagem pela internet), a **disponibilidade** (quanto tempo o sistema fica no ar), o **custo** por mês, quantos **tipos de peça** há para operar e quanto tempo leva para **remover abuso** (tirar do ar um link de golpe). Cada "?" vira número nos próximos passos.',
+        'Acima do diagrama fica o **painel**. Ele mostra o **pico de acessos** (quantos pedidos chegam por segundo no momento mais movimentado), a **latência p99** (quanto a resposta demora nos 1% piores casos, visto na primeira lição; aqui, medida no servidor, sem a viagem pela internet), a **disponibilidade** (quanto tempo o sistema fica no ar), o **custo** por mês, quantos **tipos de peça** há para operar e quanto tempo leva para **remover abuso** (tirar do ar um link de golpe). Cada "?" vira número nos próximos passos, menos o abuso: esse só dá para medir quando aparecer o primeiro golpe.',
         'Carga e espaço em disco saem de contas; latência, disponibilidade e custo, marcados com **≈**, são estimativas plausíveis, para comparar opções.',
       ],
       callout: {
