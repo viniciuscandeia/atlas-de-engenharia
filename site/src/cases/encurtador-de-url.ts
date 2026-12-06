@@ -47,7 +47,7 @@ export const encurtador = {
       body: [
         'Um **encurtador de links** troca um endereço da web (uma **URL**) longo por um curto, como `sho.rt/abc`: quem abre o curto é levado ao longo. Sua líder pede um para o produto. Sem números, sem prazo de resposta, sem dizer o que acontece se ele cair.',
         'É assim que quase todo sistema começa: um pedido vago. A tentação é abrir o editor e desenhar caixas. Mas toda caixa que você desenhar agora é um **chute**, porque ainda não sabe o que precisa ser bom. No diagrama, o **?** é justamente isso: o sistema que ainda não existe.',
-        'Acima do diagrama fica o **painel**. Ele mostra o **pico de acessos** (quantos pedidos chegam por segundo no momento mais movimentado), a **latência p99** (quanto a resposta demora nos 1% piores casos, visto na primeira lição), a **disponibilidade** (quanto tempo o sistema fica no ar), o **custo** por mês, quantos **tipos de peça** há para operar e quanto tempo leva para **remover abuso** (tirar do ar um link de golpe). Cada "?" vira número nos próximos passos.',
+        'Acima do diagrama fica o **painel**. Ele mostra o **pico de acessos** (quantos pedidos chegam por segundo no momento mais movimentado), a **latência p99** (quanto a resposta demora nos 1% piores casos, visto na primeira lição; aqui, medida no servidor, sem a viagem pela internet), a **disponibilidade** (quanto tempo o sistema fica no ar), o **custo** por mês, quantos **tipos de peça** há para operar e quanto tempo leva para **remover abuso** (tirar do ar um link de golpe). Cada "?" vira número nos próximos passos.',
         'Os valores são **ilustrativos**: carga e espaço em disco são calculados; latência, disponibilidade e custo são estimativas plausíveis, para comparar opções.',
       ],
       callout: {
@@ -189,7 +189,7 @@ export const encurtador = {
       title: 'Por onde começar a estrutura?',
       prompt: 'Time de 3 pessoas, 2,3 rps no pico. Como organizar o código que roda?',
       body: [
-        'O sistema tem quatro responsabilidades: **encurtar**, **redirecionar**, **estatísticas** e **moderação** (tirar do ar o que for abuso). A pergunta é como separá-las. No diagrama, o **App** é o programa do encurtador.',
+        'O sistema cuida de três assuntos: os **links** (criar e redirecionar), as **estatísticas** de cliques e a **moderação** (tirar do ar o que for abuso). A pergunta é como separá-los. No diagrama, o **App** é o programa do encurtador.',
       ],
       conceitos: [
         {
@@ -200,7 +200,7 @@ export const encurtador = {
         {
           id: 'microsservicos',
           termo: 'Microsserviços',
-          texto: 'Cada responsabilidade vira um programa separado (um **serviço**), com deploy próprio; eles conversam pela rede.',
+          texto: 'Cada assunto vira um programa separado (um **serviço**), com deploy próprio; eles conversam pela rede.',
         },
         {
           id: 'serverless',
@@ -211,21 +211,20 @@ export const encurtador = {
       options: [
         {
           id: 'modular',
-          label: 'Monolito modular: um deploy, quatro módulos com fronteiras claras',
+          label: 'Monolito modular: um deploy, três módulos com fronteiras claras',
           consequence: 'Uma caixa só para operar. Cada módulo é dono dos seus dados; dá para separar depois se um número pedir.',
           hud: { custo: 250, comp: 1 },
         },
         {
           id: 'micro',
-          label: 'Microsserviços: um serviço por responsabilidade',
+          label: 'Microsserviços: um serviço por assunto, cada um com seu deploy',
           consequence:
-            'Sete tipos de peça para operar (quatro serviços e as peças que os conectam). Cada redirecionamento atravessa a rede interna: p99 projetado em ~25 ms, contra ~14 ms num processo só. Custo ~R$ 1.100.',
-          hud: { custo: 1100, comp: 7, p99: 25 },
+            'Seis tipos de peça para operar (três serviços e as peças que os conectam). Cada redirecionamento atravessa a rede interna: p99 projetado em ~25 ms, contra ~14 ms num processo só. Custo ~R$ 1.100.',
+          hud: { custo: 1100, comp: 6, p99: 25 },
           scene: {
             remove: ['q'],
             add: [
-              { id: 'm1', kind: 'servico', label: 'encurtar', col: 2, row: 0 },
-              { id: 'm2', kind: 'servico', label: 'redirecionar', col: 2, row: 1 },
+              { id: 'm2', kind: 'servico', label: 'links', col: 2, row: 1 },
               { id: 'm3', kind: 'servico', label: 'estatísticas', col: 3, row: 0 },
               { id: 'm4', kind: 'servico', label: 'moderação', col: 3, row: 1 },
             ],
@@ -239,7 +238,7 @@ export const encurtador = {
         },
         {
           id: 'serverless',
-          label: 'Funções serverless',
+          label: 'Funções serverless, cobradas por chamada',
           consequence:
             'Quase grátis no começo (~R$ 40), mas a espera para religar a função leva o p99 a ~400 ms — 8× a meta. E o custo cresce junto com os cliques.',
           hud: { custo: 40, comp: 1, p99: 400 },
@@ -252,7 +251,7 @@ export const encurtador = {
       ],
       diff: [
         { op: '-', text: 'O "?"' },
-        { op: '+', text: 'App com 4 módulos' },
+        { op: '+', text: 'App com 3 módulos' },
       ],
       hud: { custo: 250, comp: 1 },
       scene: {
@@ -265,7 +264,7 @@ export const encurtador = {
             label: 'App',
             col: 2,
             row: 1,
-            parts: ['encurtar', 'redirecionar', 'estatísticas', 'moderação'],
+            parts: ['links', 'estatísticas', 'moderação'],
           },
         ],
         addLinks: [
@@ -307,7 +306,7 @@ export const encurtador = {
         },
         {
           id: 'memoria',
-          label: 'Guardar tudo num cache em memória',
+          label: 'Guardar tudo num cache em memória, o mais rápido',
           consequence: 'Rápido até a primeira reinicialização. Aí todos os links impressos e compartilhados quebram de uma vez.',
           hud: { custo: 280, comp: 2, disp: 97 },
         },
@@ -384,7 +383,8 @@ export const encurtador = {
       ],
       recommended: 'aleatorio',
       explanation: [
-        'Identificador público é decisão de **mão única**: depois de impresso, você vive com ele. O aleatório não vaza volume nem ordem, e o índice único do banco resolve as raras colisões.',
+        'Identificador público é decisão de **mão única**: depois de impresso, você vive com ele. O aleatório não vaza volume nem ordem.',
+        'E as colisões? Com 91 milhões de links, 1 em cada ~38 mil códigos novos já existe. O índice único recusa, o App sorteia de novo, e depois de 3 tentativas seguidas desiste e avisa um erro. É raro por link, mas acontece todo dia: precisa estar no código, não ser tratado como surpresa.',
         'Atenção: aleatório **não é segredo**. Se um dia existir "link privado", ele precisa de outra proteção.',
       ],
       callout: { tone: 'cuidado', text: 'Aleatório dificulta adivinhar; não autoriza ninguém.' },
@@ -453,7 +453,7 @@ export const encurtador = {
       short: 'No ar',
       title: 'Esqueleto ambulante no ar',
       body: [
-        'Antes de qualquer refinamento, o sistema mínimo vai para produção **de ponta a ponta**: um pipeline que compila (build), testa e publica (deploy); um teste que cria e redireciona um link; backup diário.',
+        'Antes de qualquer refinamento, o sistema mínimo vai para **produção** (o ambiente que os usuários de verdade acessam), **de ponta a ponta**: um pipeline que compila (build), testa e publica (deploy); um teste que cria e redireciona um link; backup diário.',
         'E você passa a **medir**: redirecionamentos, erros e latência, com um objetivo de disponibilidade de 99,9% em 28 dias — um **SLO** (objetivo de nível de serviço). Sem medição, os gatilhos do estacionamento nunca disparam.',
       ],
       conceitos: [
@@ -665,7 +665,7 @@ export const encurtador = {
       title: 'Mês 6: as metas estouraram',
       body: [
         'O produto deu certo: **20 milhões de redirecionamentos por dia**, pico de **926 por segundo** (agora 4× a média: o tráfego ficou mais concentrado). Há três dias o p99 está em 180 ms e a disponibilidade do mês caiu para 99,2%.',
-        '**Testes de carga** (encher o sistema de pedidos simulados até ele não dar conta) mediram os limites: uma instância do App satura em 1.000 requisições por segundo; o banco aguenta 1.800 leituras por segundo, já descontada a folga. O banco, que a estimativa dava 2 GB em cinco anos, já guarda **98 GB**: são 91 milhões de links. Criou-se muito mais link do que o previsto — cada um recebe uns 40 cliques, não 100.',
+        '**Testes de carga** (encher o sistema de pedidos simulados até ele não dar conta) mediram os limites: uma instância do App satura em 1.000 requisições por segundo; o banco aguenta 1.800 leituras por segundo, já descontada a folga. O banco já guarda **9 milhões de links** (cerca de 7 GB): o produto cria 50 mil links por dia, 50× o previsto, e cada um recebe uns 400 cliques, não 100. Nesse ritmo, a estimativa de 2 GB em cinco anos vira ~100 GB.',
         'Olhe onde está a dor: a instância do App usa 93% do processador (**CPU**, quase no limite). O banco está em **51%** do seu limite, com consultas de 1 ms. O gargalo não é o banco.',
         'Aumentar a capacidade do sistema é **escalar**. Com cerca de 400× mais tráfego no pico, a empresa revê o orçamento: até **R$ 1.000/mês**.',
       ],
@@ -686,7 +686,7 @@ export const encurtador = {
       scene: {
         update: [
           { id: 'app', state: 'sobrecarga', meta: 'CPU 93%' },
-          { id: 'db', meta: 'leituras 51% do limite · 98 GB' },
+          { id: 'db', meta: 'leituras 51% do limite · 7 GB' },
           { id: 'spam', state: 'ok' },
         ],
         trace: [
@@ -730,14 +730,14 @@ export const encurtador = {
           id: 'big-tech',
           label: '"Como as big techs": cache espalhado em várias máquinas, 4 shards e microsserviços',
           consequence:
-            'p99 cai para 16 ms — mas com 10 peças para operar, R$ 2.400/mês e 6 a 8 semanas de trabalho. E um cache atrasaria a remoção de links maliciosos.',
+            'p99 cai para 16 ms — mas com 10 peças para operar, R$ 2.400/mês e 6 a 8 semanas de trabalho. E cada link removido por abuso precisa ser apagado também do cache.',
           hud: { p99: 16, disp: 99.9, custo: 2400, comp: 10 },
         },
         {
           id: 'maior',
           label: 'Trocar a máquina por uma 2× maior',
           consequence: 'p99 cai para ~40 ms, mas a capacidade só dobra e tudo continua numa única máquina: se ela cair, cai tudo.',
-          hud: { p99: 40, disp: 99.5, custo: 560 },
+          hud: { p99: 40, disp: 99.95, custo: 560 },
         },
         {
           id: 'horizontal',
@@ -748,7 +748,7 @@ export const encurtador = {
       ],
       recommended: 'horizontal',
       explanation: [
-        'O App é **sem estado** no que importa: os links ficam no banco, e a única coisa em memória é a contagem em lote, que tolera perder 10 s. Por isso replicá-lo é barato. Duas instâncias aguentam a carga; a terceira é para perder uma sem cair — isso é **N+1**.',
+        'O App é **sem estado** no que importa: os links e os limites por origem ficam no banco, e a única coisa em memória é a contagem em lote, que tolera perder 10 s. Por isso replicá-lo é barato. Duas instâncias aguentam a carga; a terceira é para perder uma sem cair — isso é **N+1**.',
         'Cache e shards continuam no estacionamento com gatilhos medidos: cache quando o banco passar de 70% do limite (1.260 leituras/s); shards quando o disco passar de 70%.',
       ],
       diff: [
@@ -797,13 +797,27 @@ export const encurtador = {
       short: 'Conta',
       title: 'O que ganhamos e o que pagamos',
       body: [
-        'Ganhamos: perder uma instância não derruba nada, e o p99 voltou para baixo da meta.',
-        'Pagamos: o custo subiu 2,2×; o deploy agora precisa ser gradual (uma instância por vez); e há três fontes de lote de cliques em vez de uma. O estacionamento continua cheio — e vigiado: o banco está em 51% do limite (o gatilho do cache é 70%) e os 98 GB ocupam 20% do disco de 500 GB (o gatilho de dividir é 70%).',
+        'Ganhamos: perder uma instância do App não derruba nada, e o p99 voltou para baixo da meta. Mas o banco continua sendo peça única: se ele cair, cai tudo. Por enquanto isso cabe no SLO de 99,9%; um banco de reserva vai para o estacionamento.',
+        'Pagamos: o custo subiu 2,2×; o deploy agora precisa ser gradual (uma instância por vez); e há três fontes de lote de cliques em vez de uma. O estacionamento continua cheio — e vigiado: o banco está em 51% do limite (o gatilho do cache é 70%) e os ~7 GB ocupam 7% do disco de 100 GB (o gatilho de dividir é 70%; nesse ritmo, uns 5 anos).',
       ],
-      diff: [{ op: '~', text: 'Estacionamento: banco 51% (gatilho 70%) · disco 20% (gatilho 70%)' }],
+      diff: [
+        { op: '~', text: 'Estacionamento: banco 51% (gatilho 70%) · disco 7% (gatilho 70%)' },
+        { op: '+', text: 'Estacionamento: banco de reserva, se uma queda do banco estourar o SLO' },
+      ],
       hud: {},
       scene: {
-        update: [{ id: 'park', meta: 'banco 51% (gatilho 70%) · disco 20% (gatilho 70%)' }],
+        update: [
+          {
+            id: 'park',
+            meta: 'banco 51% (gatilho 70%) · disco 7% (gatilho 70%)',
+            parts: [
+              'cache · banco a 70% do limite',
+              'shards · disco 70% cheio',
+              'fila · se a contagem tiver de ser exata',
+              'banco de reserva · se uma queda estourar o SLO',
+            ],
+          },
+        ],
       },
       aprofundar: ['planejamento-e-requisitos/04-analise-de-trade-offs'],
     },

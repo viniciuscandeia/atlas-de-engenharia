@@ -91,7 +91,7 @@ export const abrirUmLink = {
       title: 'O pedido e a resposta',
       body: [
         'Com o número em mãos, o celular manda o pedido: `GET /cardapio`, ou seja, "me dê o cardápio". O site da padaria monta a página e devolve uma resposta que começa com **200**: deu certo, aqui está.',
-        'Se o link estivesse errado, viria **404** (não existe); se o site estivesse com defeito, **500** (erro do lado de lá). Os três primeiros dígitos da resposta já dizem de quem é o problema.',
+        'Se o link estivesse errado, viria **404** (não existe); se o site estivesse com defeito, **500** (erro do lado de lá). O primeiro dígito do código já diz de quem é o problema.',
       ],
       conceitos: [
         {
@@ -161,7 +161,7 @@ export const abrirUmLink = {
           id: 'media',
           label: 'A média: 175 ms',
           consequence:
-            'O painel fica verde para sempre. Num dia em que 1 em cada 10 pessoas espera 3 segundos, a média sobe pouco e ninguém nota, só os clientes.',
+            'O painel fica verde para sempre. Num dia em que 10 pessoas em cada 100 esperam 3 segundos, a média vai a 390 ms e ainda parece boa. Ninguém nota, só os clientes.',
           hud: { media: 175 },
         },
         {
@@ -448,7 +448,7 @@ export const contaDeGuardanapo = {
       title: 'Números redondos',
       body: [
         'Comece pelo dia inteiro. 1 em cada 10 seguidores abre o site: **2 mil visitas**. Cada visita pede ~10 coisas ao servidor (a página, as fotos, os estilos): **20 mil requisições**.',
-        'Um dia tem 86.400 segundos. Somando o movimento normal, a média do dia fica em torno de **0,27 requisição por segundo**. Parece nada.',
+        'Um dia tem 86.400 segundos: 20 mil ÷ 86.400 dá uma média de **0,23 requisição por segundo**. Parece nada.',
       ],
       conceitos: [
         {
@@ -461,8 +461,8 @@ export const contaDeGuardanapo = {
         tone: 'cuidado',
         text: 'Visita não é requisição. Uma página com 9 fotos são 10 pedidos ao servidor. Conte na unidade que a máquina vê.',
       },
-      diff: [{ op: '~', text: 'Média do dia: 0,27 req/s' }],
-      hud: { media: 0.27 },
+      diff: [{ op: '~', text: 'Média do dia: 0,23 req/s' }],
+      hud: { media: 0.23 },
       scene: { update: [{ id: 'seguidores', meta: '2 mil visitas × 10 req' }] },
       objetivo: 0,
     },
@@ -473,7 +473,7 @@ export const contaDeGuardanapo = {
       title: 'Ninguém chega na média',
       body: [
         'As pessoas não chegam espalhadas pelo dia: chegam quando veem o post. Metade das visitas acontece nos 10 primeiros minutos. São 1.000 visitas em 600 segundos, ~1,7 por segundo, ou **17 requisições por segundo**.',
-        'O pico é **60 vezes** a média. Um site dimensionado pela média cairia exatamente na hora da promoção.',
+        'O pico é **mais de 70 vezes** a média. Um site dimensionado pela média cairia exatamente na hora da promoção.',
       ],
       conceitos: [
         {
@@ -482,7 +482,7 @@ export const contaDeGuardanapo = {
           texto: 'O momento mais movimentado. É para ele que se dimensiona o sistema, não para a média: quem chega no pico também precisa ser atendido.',
         },
       ],
-      diff: [{ op: '~', text: 'Pico: 17 req/s (60× a média)' }],
+      diff: [{ op: '~', text: 'Pico: 17 req/s (70× a média)' }],
       hud: { pico: 17 },
       scene: {
         trace: [
@@ -528,7 +528,7 @@ export const contaDeGuardanapo = {
           id: 'plano-maior',
           label: 'Contratar o plano maior por garantia, só por amanhã',
           consequence:
-            'O uso no pico cai para 17%, mas a troca de plano exige um deploy na véspera, com o risco que toda mudança traz. Gasto e risco para resolver um problema que a conta diz que não existe.',
+            'O uso no pico cai para 17%, mas você paga o dobro e mexe no site na véspera, quando qualquer mudança pode dar errado. Gasto e risco para resolver um problema que a conta diz que não existe.',
           hud: { uso: 17 },
         },
         {
@@ -539,11 +539,12 @@ export const contaDeGuardanapo = {
           hud: { uso: 31 },
         },
         {
-          id: 'adiar',
-          label: 'Adiar a promoção até ter certeza',
+          id: 'teste',
+          label: 'Simular a promoção hoje à noite, com um teste de carga',
           consequence:
-            'Não existe certeza melhor do que a conta. A promoção fica para nunca, e o pão de queijo também.',
-          hud: {},
+            'Você passa a noite montando o teste para confirmar o que a conta já disse: 34%. Teste vale quando a conta dá perto do limite; aqui sobra folga.',
+          hud: { uso: 34 },
+          scene: { update: [{ id: 'site', meta: 'teste de carga · uma noite de trabalho' }] },
         },
       ],
       recommended: 'nada',
@@ -561,7 +562,7 @@ export const contaDeGuardanapo = {
       short: 'Resumo',
       title: 'A conta antes do medo',
       body: [
-        '20 mil seguidores → 2 mil visitas → 20 mil requisições no dia → média de 0,27 por segundo → **pico de 17 por segundo** → **34%** do que o site aguenta. Cinco linhas, números redondos, resposta segura.',
+        '20 mil seguidores → 2 mil visitas → 20 mil requisições no dia → média de 0,23 por segundo → **pico de 17 por segundo** → **34%** do que o site aguenta. Cinco linhas, números redondos, resposta segura.',
         'Os casos da trilha começam sempre assim. Antes de qualquer peça, a pergunta é: quantos por segundo, no pior momento?',
       ],
       callout: {
@@ -591,6 +592,7 @@ export const ondeGuardar = {
   premises: [
     { id: 'P1', text: '~45 encomendas por dia; em 3 anos, ~50 mil.' },
     { id: 'P2', text: 'Na retirada, o atendente busca a encomenda pelo telefone do cliente.' },
+    { id: 'P3', text: 'O banco é o plano mais barato da hospedagem: ler a tabela inteira do disco leva ~400 ms.' },
   ],
   metrics: [
     { id: 'busca', curto: 'Busca', label: 'Tempo para achar uma encomenda', unit: 'ms', better: 'down', format: 'int', icon: 'busca' },
@@ -715,13 +717,13 @@ export const ondeGuardar = {
       short: 'Lento',
       title: 'Três anos depois, a busca demora',
       body: [
-        'São **50 mil encomendas**. Na retirada, o atendente digita o telefone e espera. Para achar as encomendas daquele cliente, o banco lê as 50 mil linhas, uma por uma, como quem procura um nome num caderno sem ordem.',
-        'Cada busca leva **400 ms**, e isso cresce junto com a tabela. Na fila da manhã de sábado, o atendente espera mais do que o cliente.',
+        'São **50 mil encomendas**. Na retirada, o atendente digita o telefone e espera. O banco faz dois trabalhos: acha o cliente pelo telefone e depois as encomendas que apontam para ele. Nos dois, lê a tabela inteira, linha por linha, como quem procura um nome num caderno sem ordem.',
+        'Cada busca leva **400 ms** neste banco barato, e isso cresce junto com as tabelas. Na fila da manhã de sábado, o atendente espera mais do que o cliente.',
       ],
-      diff: [{ op: '~', text: 'Busca: 400 ms (lê a tabela inteira)' }],
+      diff: [{ op: '~', text: 'Busca: 400 ms (lê as tabelas inteiras)' }],
       hud: { busca: 400 },
       scene: {
-        update: [{ id: 'db', meta: 'lê 50 mil linhas' }],
+        update: [{ id: 'db', meta: 'lê as tabelas inteiras' }],
         trace: [
           { link: 'site-db', kind: 'req', note: 'telefone?' },
           { link: 'site-db', kind: 'res', reverse: true, note: '400 ms' },
@@ -732,8 +734,8 @@ export const ondeGuardar = {
       id: 'indice',
       kind: 'decisao',
       short: 'Índice',
-      title: 'Onde pôr o índice?',
-      prompt: 'Um índice deixa o banco achar linhas sem ler a tabela toda. Em que coluna?',
+      title: 'Onde pôr os índices?',
+      prompt: 'Um índice deixa o banco achar linhas sem ler a tabela toda. Em quais colunas?',
       body: [
         'Um índice funciona como o índice remissivo de um livro: uma lista ordenada que diz em que página está cada assunto. O banco consulta a lista e vai direto à linha.',
         'Mas o índice também precisa ser atualizado a cada encomenda gravada, e ocupa espaço.',
@@ -748,21 +750,21 @@ export const ondeGuardar = {
       options: [
         {
           id: 'todas',
-          label: 'Em todas as colunas, por garantia',
+          label: 'Em todas as colunas das duas tabelas, por garantia',
           consequence:
             'A busca fica rápida, mas cada encomenda gravada atualiza seis índices, e eles ocupam mais espaço que os próprios dados. Quase todos nunca são usados.',
           hud: { busca: 2 },
         },
         {
           id: 'telefone',
-          label: 'No telefone do cliente, que é por onde o atendente busca; único, para não haver dois clientes com o mesmo número',
+          label: 'Nas duas colunas que a busca usa: telefone do cliente e cliente da encomenda',
           consequence:
-            'A busca cai para 2 ms e continua assim com 500 mil encomendas. E o banco passa a recusar um cadastro duplicado de Dona Lúcia.',
+            'A busca cai para 2 ms e continua assim com 500 mil encomendas. Com o índice do telefone marcado como único, o banco ainda recusa um cadastro duplicado de Dona Lúcia.',
           hud: { busca: 2 },
         },
         {
           id: 'nenhum',
-          label: 'Nenhum: trocar por um banco maior',
+          label: 'Em nenhuma: trocar por um banco duas vezes mais rápido',
           consequence:
             'Ler 50 mil linhas numa máquina mais rápida leva 250 ms em vez de 400, pelo dobro do preço. E volta a piorar com 100 mil.',
           hud: { busca: 250 },
@@ -770,13 +772,17 @@ export const ondeGuardar = {
       ],
       recommended: 'telefone',
       explanation: [
-        'Índice se cria para as buscas que **de fato acontecem**. Aqui, a busca é pelo telefone: um índice nele resolve, e ser **único** ainda impede o mesmo cliente cadastrado duas vezes.',
+        'Índice se cria para as buscas que **de fato acontecem**. Aqui, a busca percorre dois caminhos: telefone → cliente e cliente → encomendas. Um índice em cada um resolve. O do telefone ainda pode ser **único**, para impedir o mesmo cliente cadastrado duas vezes.',
+        'Cuidado: muitos bancos não criam sozinhos o índice da coluna que aponta para outra tabela (aqui, o cliente da encomenda). Esquecê-lo é uma das causas mais comuns de busca lenta.',
         'Máquina maior deixa a busca um pouco mais rápida; índice muda o tipo de trabalho, de "ler tudo" para "ir direto".',
       ],
-      diff: [{ op: '+', text: 'Índice único em clientes.telefone' }],
+      diff: [
+        { op: '+', text: 'Índice único em clientes.telefone' },
+        { op: '+', text: 'Índice em encomendas.cliente' },
+      ],
       hud: { busca: 2 },
       scene: {
-        update: [{ id: 'db', meta: 'índice: telefone', parts: ['clientes', 'encomendas → cliente'] }],
+        update: [{ id: 'db', meta: 'índices: telefone, cliente', parts: ['clientes', 'encomendas → cliente'] }],
         trace: [
           { link: 'site-db', kind: 'req', note: 'telefone?' },
           { link: 'site-db', kind: 'res', reverse: true, note: '2 ms' },
@@ -790,7 +796,7 @@ export const ondeGuardar = {
       short: 'Resumo',
       title: 'Guardado e fácil de achar',
       body: [
-        'As encomendas saíram do caderno para um **banco relacional**: nada se perde, cada informação mora num lugar só e as tabelas se ligam pela **chave primária**. Um **índice** no telefone faz a busca levar 2 ms em vez de 400.',
+        'As encomendas saíram do caderno para um **banco relacional**: nada se perde, cada informação mora num lugar só e as tabelas se ligam pela **chave primária**. Dois **índices**, no telefone do cliente e no cliente da encomenda, fazem a busca levar 2 ms em vez de 400.',
         'Falta uma coisa: o cardápio é lido milhares de vezes por dia e quase nunca muda. Perguntar ao banco toda vez é necessário? É a próxima lição.',
       ],
       callout: {
@@ -825,7 +831,7 @@ export const guardarAResposta = {
   metrics: [
     { id: 'tempo', curto: 'Abre em', label: 'Tempo para abrir o cardápio', unit: 'ms', better: 'down', format: 'int', icon: 'cronometro' },
     { id: 'consultas', curto: 'Banco', label: 'Consultas ao banco no almoço', unit: 'por min', better: 'down', format: 'dec1', icon: 'atividade' },
-    { id: 'acerto', curto: 'Acerto', label: 'Taxa de acerto do cache', unit: '%', better: 'up', format: 'dec1', icon: 'alvo' },
+    { id: 'acerto', curto: 'Acerto', label: 'Taxa de acerto do cache no almoço', unit: '%', better: 'up', format: 'dec1', icon: 'alvo' },
   ],
   steps: [
     {
@@ -834,7 +840,7 @@ export const guardarAResposta = {
       short: 'Repetição',
       title: 'A mesma pergunta, 5 mil vezes',
       body: [
-        'Cada vez que alguém abre o cardápio da Bom Grão, o site pergunta ao banco: quais pães, que preços, quais fotos. O banco junta três tabelas e responde em **300 ms**.',
+        'Cada vez que alguém abre o cardápio da Bom Grão, o site pergunta ao banco: quais pães, que preços, quais fotos. O banco junta três tabelas e responde em **300 ms**. As consultas já usam índice; o que custa é juntar tudo e montar a página.',
         'São 5 mil aberturas por dia, e o cardápio muda uma ou duas vezes. O banco monta **a mesma resposta** milhares de vezes. No almoço, são 2 consultas por segundo (120 por minuto), todas iguais.',
       ],
       diff: [{ op: '+', text: 'Clientes, site e banco' }],

@@ -11,7 +11,7 @@ export const mural = {
   minutes: 15,
   formato: 'caso',
   modulo: '01-fundamentos',
-  conceitosPrevios: ['requisicao-e-resposta', 'http', 'latencia', 'atributo-de-qualidade', 'disponibilidade', 'pico', 'conta-de-guardanapo', 'banco-relacional', 'cache'],
+  conceitosPrevios: ['requisicao-e-resposta', 'http', 'latencia', 'latencia-p99', 'atributo-de-qualidade', 'disponibilidade', 'pico', 'conta-de-guardanapo', 'banco-relacional', 'cache'],
   objetivos: [
     'Transformar o pedido do síndico em metas com número',
     'Estimar o pico antes de escolher peças',
@@ -22,11 +22,12 @@ export const mural = {
     { id: 'P1', text: '120 apartamentos, 2,5 moradores cada: 300 pessoas.' },
     { id: 'P2', text: 'Dia comum: cada pessoa abre o mural 2 vezes. Pico: falta d’água, todos abrem em 5 minutos.' },
     { id: 'P3', text: 'Um aviso tem ~1 KB de texto; 5 avisos por semana.' },
-    { id: 'P4', text: 'O menor plano de hospedagem atende ~50 pedidos por segundo.' },
+    { id: 'P4', text: 'O menor plano de hospedagem atende ~50 requisições por segundo.' },
+    { id: 'P5', text: 'Abrir o mural = ~3 requisições (página, estilo e ícone; só texto, sem fotos).' },
   ],
   metrics: [
     { id: 'pico', curto: 'Pico', label: 'Pico de acessos', unit: 'por s', better: 'neutral', format: 'dec1', icon: 'atividade' },
-    { id: 'tempo', curto: 'Abre em', label: 'Tempo para abrir o mural', unit: 'ms', better: 'down', format: 'int', icon: 'cronometro' },
+    { id: 'tempo', curto: 'Abre em', label: 'Tempo para abrir o mural (p99)', unit: 'ms', better: 'down', format: 'int', icon: 'cronometro' },
     { id: 'disp', curto: 'No ar', label: 'Disponibilidade', unit: '%', better: 'up', format: 'dec1', icon: 'escudo' },
     { id: 'custo', curto: 'Custo', label: 'Custo', unit: 'R$/mês', better: 'down', format: 'brl', icon: 'moedas' },
   ],
@@ -84,7 +85,7 @@ export const mural = {
         },
         {
           id: 'medidos',
-          label: 'Três metas com número: abre em até 2 s, fica 99% no ar, custa até R$ 50 por mês',
+          label: 'Três metas com número: p99 de até 2 s para abrir, 99% no ar, até R$ 50 por mês',
           consequence:
             'As metas viram linhas no painel. Sair do ar uma noite por mês é aceitável: o papel do elevador continua lá como reserva.',
           hud: {},
@@ -99,7 +100,7 @@ export const mural = {
       ],
       recommended: 'medidos',
       explanation: [
-        'Atributo de qualidade só ajuda a decidir quando tem **número**: "abre em até 2 segundos no celular", não "rápido". Sem número, toda opção parece igualmente boa — ou igualmente ruim.',
+        'Atributo de qualidade só ajuda a decidir quando tem **número**: "99 de cada 100 aberturas em até 2 segundos no celular" (o p99), não "rápido". Sem número, toda opção parece igualmente boa — ou igualmente ruim.',
         'E o número depende do contexto. Um mural de condomínio que cai uma noite não prejudica ninguém; um sistema de pagamento que cai uma noite perde dinheiro. Por isso 99% aqui é uma meta boa, não preguiça.',
       ],
       diff: [{ op: '+', text: 'Metas no painel (linhas-alvo)' }],
@@ -179,7 +180,7 @@ export const mural = {
           id: 'vm',
           label: 'Numa máquina alugada na nuvem, que você instala e mantém',
           consequence:
-            'Cerca de R$ 40 por mês e controle total. Mas atualizar o sistema, renovar o certificado do site e reiniciar quando trava viram tarefa sua — para sempre, por um mural.',
+            'Cerca de R$ 40 por mês e controle total. Mas atualizar o sistema, renovar o certificado de segurança do endereço (o que faz aparecer o cadeado no navegador) e reiniciar quando trava viram tarefa sua — para sempre, por um mural.',
           hud: { tempo: 150, disp: 99.5, custo: 40 },
           scene: {
             remove: ['q'],
@@ -293,6 +294,7 @@ export const mural = {
       title: 'Colocando no ar',
       body: [
         'Você escreve o programa, liga ao banco e manda para a hospedagem. Esse envio de uma versão para onde os usuários acessam é o **deploy**. Na hospedagem gerenciada, é um botão (ou um comando): ela monta a máquina, instala, liga.',
+        'A página de publicar pede senha: só o síndico e o zelador entram. Como fazer isso direito, e guardar a senha com segurança, é assunto do módulo 02.',
         'O síndico publica "Assembleia na quinta, 19h" e manda o endereço no grupo do prédio. O mural abre em ~150 ms no celular, bem abaixo da meta de 2 s. Duas peças, R$ 40 por mês.',
       ],
       conceitos: [
@@ -306,10 +308,13 @@ export const mural = {
         tone: 'ideia',
         text: 'Pôr no ar cedo, com o mínimo, revela problemas que nenhuma conversa revela.',
       },
-      diff: [{ op: '~', text: 'Mural publicado' }],
+      diff: [
+        { op: '~', text: 'Mural publicado' },
+        { op: '+', text: 'Senha para publicar' },
+      ],
       hud: {},
       scene: {
-        update: [{ id: 'app', meta: 'no ar' }],
+        update: [{ id: 'app', meta: 'no ar · publicar pede senha' }],
         trace: [
           { link: 'moradores-app', kind: 'req' },
           { link: 'app-db', kind: 'req' },
@@ -325,17 +330,17 @@ export const mural = {
       title: 'Falta d’água: todo mundo abre ao mesmo tempo',
       body: [
         'Terça, 7h: a caixa d’água esvazia. O síndico publica o aviso e, em 5 minutos, quase o prédio inteiro abre o mural. Um morador manda no grupo: "vai aguentar?".',
-        'Volte à conta do passo 3: **1 acesso por segundo**. O menor plano da hospedagem atende ~50 por segundo. O mural usa 2% do que aguenta; o tempo para abrir nem muda.',
+        'Volte à conta do passo 3: **1 acesso por segundo**. Mas a máquina conta requisições, não acessos: cada abertura pede ~3 coisas (a página, o estilo, o ícone). São **3 requisições por segundo**. O menor plano da hospedagem atende ~50. O mural usa 6% do que aguenta; o tempo para abrir nem muda.',
         'A sensação de "todo mundo ao mesmo tempo" engana. É por isso que a conta vem antes do medo.',
       ],
       callout: {
         tone: 'cuidado',
         text: '"Muita gente" é uma impressão; "1 por segundo" é um número. Decida pelo número.',
       },
-      diff: [{ op: '~', text: 'Pico de verdade: 1 por s (2% do limite)' }],
+      diff: [{ op: '~', text: 'Pico de verdade: 3 req/s (6% do limite)' }],
       hud: {},
       scene: {
-        update: [{ id: 'app', meta: '2% do limite' }],
+        update: [{ id: 'app', meta: '6% do limite' }],
         trace: [
           { link: 'moradores-app', kind: 'req' },
           { link: 'moradores-app', kind: 'req' },
@@ -391,9 +396,9 @@ export const mural = {
           id: 'maquina-maior',
           label: 'Contratar o plano maior da hospedagem, para sobrar ainda mais',
           consequence:
-            'O custo vai para R$ 80 por mês e estoura a meta. O mural já usava 2% do plano menor; agora usa 0,5% de um plano mais caro.',
+            'O custo vai para R$ 80 por mês e estoura a meta. O mural já usava 6% do plano menor; agora usa 1,5% de um plano mais caro.',
           hud: { custo: 80 },
-          scene: { update: [{ id: 'app', meta: 'plano maior · 0,5% do limite' }] },
+          scene: { update: [{ id: 'app', meta: 'plano maior · 1,5% do limite' }] },
         },
       ],
       recommended: 'nao',
