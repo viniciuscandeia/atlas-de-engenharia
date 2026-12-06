@@ -1,8 +1,8 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { inline } from './Rich';
+import { inline, type Termos } from './Rich';
 import type { Case, Conceito, DecisionStep, Hud, MetricDef, SceneDelta, Step } from '../cases/types';
 import { isDecision } from '../cases/types';
-import { applyScene, emptyScene, timeline, type SceneState } from '../cases';
+import { applyScene, emptyScene, formasDe, timeline, type SceneState } from '../cases';
 import Diagram from './Diagram';
 import Icon from './Icon';
 import { finishAll, reducedMotion, setMotionPref, closeDetails, onSummaryClick } from './motion';
@@ -91,6 +91,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
   const [reduce, setReduce] = useState(true);
   const goalsRef = useRef<HTMLDetailsElement>(null);
   const glossRef = useRef<HTMLDetailsElement>(null);
+  const premRef = useRef<HTMLDetailsElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const consequenceRef = useRef<HTMLHeadingElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -264,7 +265,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
     const close = (keep?: Node | null) => {
       const g = goalsRef.current;
       if (g && !g.contains(keep ?? null)) closeDetails(g, () => toggleGoals(false));
-      for (const d of [glossRef.current, rootRef.current?.querySelector<HTMLDetailsElement>('.diagram-text')]) {
+      for (const d of [glossRef.current, premRef.current, rootRef.current?.querySelector<HTMLDetailsElement>('.diagram-text')]) {
         if (d && !d.contains(keep ?? null)) closeDetails(d);
       }
     };
@@ -368,6 +369,11 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
   const playKey = `${i}:${chosen ?? ''}:${reduce}`;
   // Fora das decisões, tudo aparece; numa decisão, só depois da escolha certa ou quando o aluno pede a resposta.
   const revelado = !decision || (!!chosen && (chosen === decision.recommended || verTudo));
+  // Termo já ensinado, em negrito no texto, vira link para a página de conceitos (definição no title).
+  const termos: Termos = new Map();
+  for (const k of [...previos, ...c.steps.slice(0, revelado ? i + 1 : i).flatMap((s) => s.conceitos ?? [])])
+    for (const f of formasDe(k)) termos.set(f, { href: `${base}/conceitos/#${k.id}`, titulo: k.texto.replace(/\*\*|`/g, '') });
+  const rich = (s: string) => inline(s, termos);
   const conceitosCard = step.conceitos && step.conceitos.length > 0 && revelado && (
     <section className="conceitos" aria-labelledby="conceitos-h">
       <p className="label" id="conceitos-h">
@@ -437,6 +443,12 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
                             <span aria-hidden="true">?</span>
                             <span className="sr-only">ainda sem valor</span>
                           </>
+                        ) : m.origem === 'ilustrativo' ? (
+                          <>
+                            <span className="metric-aprox" aria-hidden="true">≈</span>
+                            <span className="sr-only">estimativa: </span>
+                            {fmt(m, v)}
+                          </>
                         ) : (
                           fmt(m, v)
                         )}
@@ -459,7 +471,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
                 );
               })}
             </dl>
-            <p className="hud-caption">{t.illustrative}</p>
+            {shownMetrics.some((m) => m.origem === 'ilustrativo') && <p className="hud-caption">{t.illustrative}</p>}
           </div>
 
           <Diagram scene={scene} prev={pending ? null : before.scene} trace={trace} playKey={playKey} reduce={reduce} />
@@ -515,6 +527,24 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
                 )}
               </div>
             </details>
+            {c.premises.length > 0 && (
+              <details className="goals glossary" ref={premRef}>
+                <summary className="btn btn-ghost" onClick={(ev) => onSummaryClick(ev)}>
+                  <Icon name="ajustes" size={18} /> {t.premissas}
+                </summary>
+                <div className="goals-panel glossary-panel">
+                  <p className="muted">{t.premissasIntro}</p>
+                  <dl>
+                    {c.premises.map((p) => (
+                      <div key={p.id}>
+                        <dt>{p.id}</dt>
+                        <dd>{p.text}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              </details>
+            )}
             <button
               type="button"
               className="btn btn-ghost btn-icon-sm"
@@ -541,7 +571,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
                 {step.title}
               </h2>
               {step.body.map((p, k) => (
-                <p key={k}>{inline(p)}</p>
+                <p key={k}>{rich(p)}</p>
               ))}
 
               {!decision && conceitosCard}
@@ -553,6 +583,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
                   verTudo={verTudo}
                   onVerTudo={() => setVerTudo(true)}
                   conceitos={conceitosCard}
+                  rich={rich}
                   chosen={chosen}
                   selected={selected}
                   onSelect={setSelected}
@@ -572,7 +603,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
                         <span aria-hidden="true">{step.callout.tone === 'ideia' ? '✦ ' : '! '}</span>
                         {t.callout[step.callout.tone]}
                       </p>
-                      <p>{inline(step.callout.text)}</p>
+                      <p>{rich(step.callout.text)}</p>
                     </aside>
                   )}
                   {((step.diff.length > 0 && !offPath) || mudancas.length > 0) && (
@@ -674,6 +705,8 @@ interface DecisionProps {
   onVerTudo: () => void;
   /** Cartão de conceitos do passo: aparece só com a resposta. */
   conceitos: React.ReactNode;
+  /** Texto com termos já ensinados como links. */
+  rich: (s: string) => React.ReactNode;
   chosen?: string;
   selected: string | null;
   onSelect: (id: string) => void;
@@ -723,7 +756,7 @@ function Delta({
   );
 }
 
-function DecisionBlock({ d, opcoes, verTudo, onVerTudo, conceitos, chosen, selected, onSelect, onConfirm, onRetry, consequenceRef, metrics, before }: DecisionProps) {
+function DecisionBlock({ d, opcoes, verTudo, onVerTudo, conceitos, rich, chosen, selected, onSelect, onConfirm, onRetry, consequenceRef, metrics, before }: DecisionProps) {
   const head = (
     <p className="decision-head">
       <span aria-hidden="true">◆ </span>
@@ -820,7 +853,7 @@ function DecisionBlock({ d, opcoes, verTudo, onVerTudo, conceitos, chosen, selec
                     </p>
                   )}
                   {/* Cada opção diz o que acontece: quem acerta também lê por que as outras falham. */}
-                  <p className="result-consequence">{inline(o.consequence)}</p>
+                  <p className="result-consequence">{rich(o.consequence)}</p>
                 </div>
               </li>
             );
@@ -832,7 +865,7 @@ function DecisionBlock({ d, opcoes, verTudo, onVerTudo, conceitos, chosen, selec
           <div className="explanation">
             <p className="label explanation-label">{t.why}</p>
             {d.explanation.map((p, k) => (
-              <p key={k}>{inline(p)}</p>
+              <p key={k}>{rich(p)}</p>
             ))}
           </div>
         )}

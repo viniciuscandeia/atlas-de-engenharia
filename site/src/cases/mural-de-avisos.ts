@@ -11,7 +11,6 @@ export const mural = {
   minutes: 15,
   formato: 'caso',
   modulo: '01-fundamentos',
-  conceitosPrevios: ['requisicao-e-resposta', 'http', 'latencia', 'latencia-p99', 'atributo-de-qualidade', 'disponibilidade', 'pico', 'conta-de-guardanapo', 'banco-relacional', 'cache'],
   objetivos: [
     'Transformar o pedido do síndico em metas com número',
     'Estimar o pico antes de escolher peças',
@@ -26,10 +25,10 @@ export const mural = {
     { id: 'P5', text: 'Abrir o mural = ~3 requisições (página, estilo e ícone; só texto, sem fotos).' },
   ],
   metrics: [
-    { id: 'pico', curto: 'Pico', label: 'Pico de acessos', unit: 'por s', better: 'neutral', format: 'dec1', icon: 'atividade' },
-    { id: 'tempo', curto: 'Abre em', label: 'Tempo para abrir o mural (p99)', unit: 'ms', better: 'down', format: 'int', icon: 'cronometro' },
-    { id: 'disp', curto: 'No ar', label: 'Disponibilidade', unit: '%', better: 'up', format: 'dec1', icon: 'escudo' },
-    { id: 'custo', curto: 'Custo', label: 'Custo', unit: 'R$/mês', better: 'down', format: 'brl', icon: 'moedas' },
+    { id: 'pico', curto: 'Pico', label: 'Pico de acessos', unit: 'por s', origem: 'calculado', better: 'neutral', format: 'dec1', icon: 'atividade' },
+    { id: 'tempo', curto: 'Abre em', label: 'Tempo para abrir o mural (p99)', unit: 'ms', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'cronometro' },
+    { id: 'disp', curto: 'No ar', label: 'Disponibilidade', unit: '%', origem: 'ilustrativo', better: 'up', format: 'dec1', icon: 'escudo' },
+    { id: 'custo', curto: 'Custo', label: 'Custo', unit: 'R$/mês', origem: 'ilustrativo', better: 'down', format: 'brl', icon: 'moedas' },
   ],
   steps: [
     {
@@ -40,7 +39,7 @@ export const mural = {
       body: [
         'Num prédio de **120 apartamentos**, os avisos ficam num papel colado no elevador: falta d’água, assembleia, obra na garagem. Metade dos moradores não vê a tempo. O síndico pede: "um site onde eu publico o aviso e todo mundo lê no celular".',
         'É o sistema mais simples que existe: alguém escreve, muita gente lê. Mesmo assim, há escolhas: onde ele roda, onde os avisos ficam guardados, quanto custa por mês. No diagrama, o **?** é o sistema que ainda não existe.',
-        'Acima do diagrama fica o **painel**: o **pico de acessos** (quantas pessoas abrem o mural por segundo no momento mais movimentado), quanto tempo ele leva para **abrir**, quanto tempo fica **no ar** e quanto **custa** por mês. Cada "?" vira número nos próximos passos. Os valores são ilustrativos: o pico é calculado; o resto são estimativas plausíveis, para comparar opções.',
+        'No **painel**: o **pico de acessos** (quantas pessoas abrem o mural por segundo no momento mais movimentado), quanto tempo ele leva para **abrir**, quanto tempo fica **no ar** e quanto **custa** por mês. Cada "?" vira número nos próximos passos.',
       ],
       callout: {
         tone: 'ideia',
@@ -137,18 +136,6 @@ export const mural = {
       body: [
         'Um site é um programa rodando num computador ligado à internet, esperando requisições. Esse computador é o **servidor**. Ele pode estar em qualquer lugar: na sua casa, numa empresa que aluga máquinas, num serviço que cuida de tudo por você.',
         'O que muda entre as opções não é a velocidade — 1 acesso por segundo qualquer um aguenta. Muda **quem cuida** quando algo dá errado: falta luz, o disco enche, sai uma atualização de segurança.',
-      ],
-      conceitos: [
-        {
-          id: 'servidor',
-          termo: 'Servidor',
-          texto: 'Computador (ou programa) que fica ligado esperando requisições e devolvendo respostas. "O servidor caiu" quer dizer que ninguém está respondendo.',
-        },
-        {
-          id: 'hospedagem-gerenciada',
-          termo: 'Hospedagem gerenciada',
-          texto: 'Serviço em que você entrega o código e a empresa cuida da máquina: ligar, atualizar, reiniciar quando trava. Custa um pouco mais que alugar a máquina, e você perde parte do controle.',
-        },
       ],
       options: [
         {
@@ -367,6 +354,12 @@ export const mural = {
           id: 'gatilho',
           termo: 'Gatilho',
           texto: 'O número que, se aparecer, faz você voltar a uma decisão adiada. Transforma "depois a gente vê" em "quando o tempo passar de 1 s, pomos cache".',
+          formas: ['gatilhos'],
+        },
+        {
+          id: 'estacionamento',
+          termo: 'Estacionamento',
+          texto: 'A lista de decisões adiadas, cada uma com o seu gatilho. Fica no canto do diagrama para ninguém esquecer.',
         },
       ],
       options: [

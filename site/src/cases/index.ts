@@ -127,10 +127,46 @@ export function validateCase(c: Case): void {
     throw new Error(`[caso ${c.id}] a recomendada é a opção mais curta em ${curtas.length} de ${ds.length} decisões`);
 }
 
-/** Lança erro se a trilha for inconsistente: ids, módulos, pré-requisitos e conceitos vindos de antes. */
+/** Formas do termo que contam como uso no texto, em minúsculas. */
+export const formasDe = (k: Conceito) => [k.termo, ...(k.formas ?? [])].map((f) => f.toLowerCase());
+
+const escapar = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** O texto usa a forma como palavra inteira (não dentro de outra palavra). */
+const usa = (texto: string, forma: string) =>
+  new RegExp(`(?<![\\p{L}\\p{N}])${escapar(forma)}(?![\\p{L}\\p{N}])`, 'iu').test(texto);
+
+/** Todo o texto que o aluno lê num passo. */
+function textosDoPasso(s: Step): string[] {
+  return [
+    s.title,
+    ...s.body,
+    s.callout?.text ?? '',
+    ...s.diff.map((d) => d.text),
+    ...(s.conceitos ?? []).map((k) => k.texto),
+    ...(isDecision(s) ? [s.prompt, ...s.options.flatMap((o) => [o.label, o.consequence]), ...s.explanation] : []),
+  ];
+}
+
+/** Conceitos ensinados em itens anteriores e usados em cada item: derivados do texto, não declarados à mão. */
+export const previosDe = new Map<string, string[]>();
+
+/**
+ * Lança erro se a trilha for inconsistente: ids, módulos, pré-requisitos e, varrendo o texto,
+ * termo usado antes do passo que o ensina. Preenche previosDe.
+ */
 export function validateTrilha(items: ItemTrilha[]): void {
+  const escritos = items.filter((i): i is Case => !isPlanejado(i));
+  // Onde cada conceito é ensinado: posição (item, passo) na ordem da trilha.
+  const onde = new Map<string, { k: Conceito; item: number; passo: number }>();
+  escritos.forEach((c, ci) =>
+    c.steps.forEach((s, si) =>
+      (s.conceitos ?? []).forEach((k) => {
+        if (onde.has(k.id)) throw new Error(`[trilha ${c.id}] conceito "${k.id}" já foi ensinado`);
+        onde.set(k.id, { k, item: ci, passo: si });
+      }),
+    ),
+  );
   const vistos = new Set<string>();
-  const ensinados = new Set<string>();
   for (const i of items) {
     const fail = (msg: string) => {
       throw new Error(`[trilha ${i.id}] ${msg}`);
@@ -139,12 +175,18 @@ export function validateTrilha(items: ItemTrilha[]): void {
     if (!ordemModulo.has(i.modulo)) fail(`módulo "${i.modulo}" não existe`);
     if (!isPlanejado(i)) {
       for (const p of i.prerequisitos ?? []) if (!vistos.has(p)) fail(`pré-requisito "${p}" não vem antes`);
-      for (const k of i.conceitosPrevios ?? []) if (!ensinados.has(k)) fail(`conceito prévio "${k}" não foi ensinado antes`);
-      for (const s of i.steps)
-        for (const k of s.conceitos ?? []) {
-          if (ensinados.has(k.id)) fail(`conceito "${k.id}" já foi ensinado`);
-          ensinados.add(k.id);
+      const ci = escritos.indexOf(i);
+      const previos = new Set<string>();
+      i.steps.forEach((s, si) => {
+        const texto = textosDoPasso(s).join('\n');
+        for (const [id, o] of onde) {
+          if (!formasDe(o.k).some((f) => usa(texto, f))) continue;
+          if (o.item < ci) previos.add(id);
+          else if (o.item > ci || o.passo > si)
+            fail(`passo "${s.id}" usa "${o.k.termo}" antes de ensinar (ensinado em ${escritos[o.item].id}/${escritos[o.item].steps[o.passo].id})`);
         }
+      });
+      previosDe.set(i.id, [...previos]);
     }
     vistos.add(i.id);
   }

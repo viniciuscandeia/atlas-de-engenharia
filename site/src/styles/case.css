@@ -256,6 +256,18 @@
 .metric-trend.is-worse {
   color: var(--status-negative);
 }
+.metric-aprox {
+  margin-inline-end: 0.15em;
+  color: var(--text-muted);
+}
+a.termo {
+  color: inherit;
+  text-decoration: underline dotted var(--action);
+  text-underline-offset: 0.2em;
+}
+a.termo:hover {
+  color: var(--action);
+}
 .metric-target {
   font-family: var(--font-mono);
   font-size: var(--text-label);

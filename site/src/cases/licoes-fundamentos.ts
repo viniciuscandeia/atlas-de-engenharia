@@ -21,10 +21,39 @@ export const abrirUmLink = {
     { id: 'P2', text: '100 aberturas medidas: 95 levam 100 ms, 4 levam 1 s, 1 leva 4 s.' },
   ],
   metrics: [
-    { id: 'media', curto: 'Média', label: 'Tempo médio para abrir', unit: 'ms', better: 'down', format: 'int', icon: 'cronometro' },
-    { id: 'p99', curto: 'p99', label: 'Latência p99', unit: 'ms', better: 'down', format: 'int', icon: 'atividade' },
+    { id: 'media', curto: 'Média', label: 'Tempo médio para abrir', unit: 'ms', origem: 'calculado', better: 'down', format: 'int', icon: 'cronometro' },
+    { id: 'p99', curto: 'p99', label: 'Latência p99', unit: 'ms', origem: 'calculado', better: 'down', format: 'int', icon: 'atividade' },
   ],
   steps: [
+    {
+      id: 'tela',
+      kind: 'solucao',
+      short: 'A tela',
+      title: 'Como usar esta tela',
+      body: [
+        'Esta trilha ensina a planejar um sistema, da ideia ao que roda na internet. Você não precisa saber programar: toda palavra técnica é explicada no passo em que aparece, num quadro de **Conceitos novos**.',
+        'Ao lado do texto (no celular, acima dele) fica o **palco**. No meio, o **diagrama** mostra as peças do sistema e como elas se ligam; um ponto andando pelas ligações é um pedido indo e voltando. Em cima, o **painel** mostra números que mudam a cada passo, como quanto tempo algo leva para abrir: **?** quer dizer "ainda não sabemos", e **≈** marca uma estimativa. Embaixo, a barra de passos.',
+        'Cada passo tem um símbolo: ▲ aparece um **problema**; ● vem uma **solução**; ◐ uma **troca**, em que ganhar algo custa outra coisa; ◆ uma **decisão**, em que você escolhe antes de ler a resposta; ■ o **resumo**.',
+        'Esqueceu uma palavra? O botão **Glossário**, acima do texto, junta tudo o que já apareceu. Para andar, use **Próximo** ou as setas ← → do teclado.',
+      ],
+      callout: {
+        tone: 'ideia',
+        text: 'Nos passos ◆, errar faz parte: você vê no palco o que a escolha causou e pode tentar de novo antes de ler a resposta.',
+      },
+      diff: [{ op: '+', text: 'Um celular e um site' }],
+      hud: {},
+      scene: {
+        add: [
+          { id: 'cel', kind: 'cliente', label: 'Celular', col: 0, row: 1 },
+          { id: 'site', kind: 'servico', label: 'Site', col: 4, row: 1 },
+        ],
+        addLinks: [{ id: 'cel-site', from: 'cel', to: 'site' }],
+        trace: [
+          { link: 'cel-site', kind: 'req' },
+          { link: 'cel-site', kind: 'res', reverse: true },
+        ],
+      },
+    },
     {
       id: 'toque',
       kind: 'problema',
@@ -39,15 +68,23 @@ export const abrirUmLink = {
           id: 'requisicao-e-resposta',
           termo: 'Requisição e resposta',
           texto: 'Quem usa o sistema manda uma **requisição** (um pedido) pela internet e recebe uma **resposta**. No diagrama, o ponto lilás que anda pelas ligações é uma requisição; o anel verde, uma resposta.',
+          formas: ['requisição', 'requisições'],
+        },
+        {
+          id: 'servidor',
+          termo: 'Servidor',
+          texto: 'Computador (ou programa) que fica ligado esperando requisições e devolvendo respostas. "O servidor caiu" quer dizer que ninguém está respondendo.',
+          formas: ['servidores'],
         },
       ],
-      diff: [{ op: '+', text: 'Celular da Ana e o site da padaria' }],
-      hud: { media: null, p99: null },
+      diff: [{ op: '~', text: 'Celular da Ana e o site da padaria' }],
+      hud: {},
       scene: {
-        add: [
-          { id: 'cel', kind: 'cliente', label: 'Celular da Ana', col: 0, row: 1 },
-          { id: 'site', kind: 'servico', label: 'Site da padaria', col: 4, row: 1 },
+        update: [
+          { id: 'cel', label: 'Celular da Ana' },
+          { id: 'site', label: 'Site da padaria' },
         ],
+        removeLinks: ['cel-site'],
         addLinks: [{ id: 'cel-site', from: 'cel', to: 'site', label: 'cardápio' }],
         trace: [
           { link: 'cel-site', kind: 'req' },
@@ -154,6 +191,7 @@ export const abrirUmLink = {
           id: 'latencia-p99',
           termo: 'Latência p99',
           texto: 'Latência é o tempo entre o pedido e a resposta. **p99** é o tempo que 99 de cada 100 respostas não ultrapassam: mede os piores casos, que a média esconde.',
+          formas: ['p99'],
         },
       ],
       options: [
@@ -236,9 +274,9 @@ export const oQuePrecisaSerBom = {
     { id: 'P2', text: 'Um mês tem 720 horas.' },
   ],
   metrics: [
-    { id: 'disp', curto: 'No ar', label: 'Disponibilidade', unit: '%', better: 'up', format: 'dec2', icon: 'escudo' },
-    { id: 'fora', curto: 'Fora', label: 'Tempo fora do ar por mês', unit: 'h', better: 'down', format: 'dec1', icon: 'relogio' },
-    { id: 'custo', curto: 'Custo', label: 'Custo', unit: 'R$/mês', better: 'down', format: 'brl', icon: 'moedas' },
+    { id: 'disp', curto: 'No ar', label: 'Disponibilidade', unit: '%', origem: 'calculado', better: 'up', format: 'dec2', icon: 'escudo' },
+    { id: 'fora', curto: 'Fora', label: 'Tempo fora do ar por mês', unit: 'h', origem: 'calculado', better: 'down', format: 'dec1', icon: 'relogio' },
+    { id: 'custo', curto: 'Custo', label: 'Custo', unit: 'R$/mês', origem: 'ilustrativo', better: 'down', format: 'brl', icon: 'moedas' },
   ],
   steps: [
     {
@@ -251,7 +289,7 @@ export const oQuePrecisaSerBom = {
         '"Funcionar" esconde várias perguntas. Abrir em quanto tempo? Ficar fora do ar quanto, no máximo? Custar até quanto? Sem essas respostas, qualquer desenho parece bom.',
       ],
       diff: [{ op: '+', text: 'Clientes, o dono e um "?"' }],
-      hud: { disp: null, fora: null, custo: null },
+      hud: { custo: null },
       scene: {
         add: [
           { id: 'clientes', kind: 'cliente', label: 'Clientes', col: 0, row: 2 },
@@ -282,11 +320,13 @@ export const oQuePrecisaSerBom = {
           id: 'requisitos',
           termo: 'Requisitos',
           texto: 'O que o sistema precisa fazer (**funções**) e quão bem precisa fazer (**qualidades**), combinado antes de construir.',
+          formas: ['requisito'],
         },
         {
           id: 'atributo-de-qualidade',
           termo: 'Atributo de qualidade',
-          texto: 'Uma qualidade medível do sistema: rapidez, disponibilidade, custo, segurança. Só ajuda a decidir quando vem com número: "abre em até 2 s", não "rápido".',
+          texto: 'Uma qualidade medível do sistema: rapidez, tempo no ar, custo, segurança. Só ajuda a decidir quando vem com número: "abre em até 2 s", não "rápido".',
+          formas: ['atributos de qualidade'],
         },
       ],
       diff: [{ op: '+', text: 'Funções e qualidades separadas' }],
@@ -324,6 +364,14 @@ export const oQuePrecisaSerBom = {
       short: 'Meta',
       title: 'Quanto tempo no ar?',
       prompt: 'Qual meta de disponibilidade você combina com o dono da padaria?',
+      conceitos: [
+        {
+          id: 'hospedagem',
+          termo: 'Hospedagem',
+          texto: 'Empresa que deixa o seu sistema ligado em computadores dela, por uma mensalidade. Na **hospedagem gerenciada**, ela também cuida da máquina: liga, atualiza e reinicia quando trava.',
+          formas: ['hospedagens'],
+        },
+      ],
       body: [
         'Pense em quem sofre quando o site cai. As encomendas são para o dia seguinte e a maioria chega entre 19h e 22h. Se o site cair por uma hora de madrugada, quase ninguém percebe. Se cair às 20h, o cliente liga ou manda mensagem.',
       ],
@@ -367,6 +415,14 @@ export const oQuePrecisaSerBom = {
       kind: 'tradeoff',
       short: 'Trocas',
       title: 'As qualidades brigam entre si',
+      conceitos: [
+        {
+          id: 'trade-off',
+          termo: 'Trade-off',
+          texto: 'Escolha em que ganhar uma coisa custa outra: mais tempo no ar custa mais dinheiro. Todo passo marcado com ◐ mostra uma.',
+          formas: ['trade-offs'],
+        },
+      ],
       body: [
         'Mais disponibilidade custa mais dinheiro. Mais segurança costuma pedir mais etapas para o cliente. Guardar tudo para sempre ocupa espaço. Não dá para maximizar todas ao mesmo tempo.',
         'Por isso se escolhem **poucas** qualidades, as que mais importam para este sistema, e se escreve o número de cada uma. As outras ficam "boas o bastante".',
@@ -416,9 +472,9 @@ export const contaDeGuardanapo = {
     { id: 'P4', text: 'O plano atual da hospedagem atende ~50 requisições por segundo.' },
   ],
   metrics: [
-    { id: 'media', curto: 'Média', label: 'Média do dia', unit: 'req/s', better: 'neutral', format: 'dec2', icon: 'atividade' },
-    { id: 'pico', curto: 'Pico', label: 'Pico de requisições', unit: 'req/s', better: 'neutral', format: 'int', icon: 'atividade' },
-    { id: 'uso', curto: 'Uso', label: 'Uso da capacidade no pico', unit: '%', better: 'down', format: 'int', icon: 'pecas' },
+    { id: 'media', curto: 'Média', label: 'Média do dia', unit: 'req/s', origem: 'calculado', better: 'neutral', format: 'dec2', icon: 'atividade' },
+    { id: 'pico', curto: 'Pico', label: 'Pico de requisições', unit: 'req/s', origem: 'calculado', better: 'neutral', format: 'int', icon: 'atividade' },
+    { id: 'uso', curto: 'Uso', label: 'Uso da capacidade no pico', unit: '%', origem: 'calculado', better: 'down', format: 'int', icon: 'pecas' },
   ],
   steps: [
     {
@@ -431,7 +487,7 @@ export const contaDeGuardanapo = {
         'Dá para responder sem testar nada e sem chutar: com uma conta que cabe num guardanapo.',
       ],
       diff: [{ op: '+', text: 'Seguidores, o site e o post de amanhã' }],
-      hud: { media: null, pico: null, uso: null },
+      hud: { media: null, uso: null },
       scene: {
         add: [
           { id: 'seguidores', kind: 'cliente', label: 'Seguidores', col: 0, row: 1, meta: '20 mil' },
@@ -483,6 +539,7 @@ export const contaDeGuardanapo = {
           id: 'pico',
           termo: 'Pico',
           texto: 'O momento mais movimentado. É para ele que se dimensiona o sistema, não para a média: quem chega no pico também precisa ser atendido.',
+          formas: ['picos'],
         },
       ],
       diff: [{ op: '~', text: 'Pico: 17 req/s (70× a média)' }],
@@ -511,6 +568,7 @@ export const contaDeGuardanapo = {
           id: 'saturacao',
           termo: 'Saturação',
           texto: 'Ponto em que um recurso não dá conta de mais pedidos e as respostas passam a esperar a vez. Por isso se planeja usar só uma parte da capacidade.',
+          formas: ['satura', 'saturado', 'saturar'],
         },
       ],
       diff: [{ op: '~', text: 'Uso no pico: 34% da capacidade' }],
@@ -598,8 +656,8 @@ export const ondeGuardar = {
     { id: 'P3', text: 'O banco é o plano mais barato da hospedagem: ler a tabela inteira do disco leva ~400 ms.' },
   ],
   metrics: [
-    { id: 'busca', curto: 'Busca', label: 'Tempo para achar uma encomenda', unit: 'ms', better: 'down', format: 'int', icon: 'busca' },
-    { id: 'perdidas', curto: 'Perdidas', label: 'Encomendas perdidas por mês', unit: '', better: 'down', format: 'int', icon: 'bandeira' },
+    { id: 'busca', curto: 'Busca', label: 'Tempo para achar uma encomenda', unit: 'ms', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'busca' },
+    { id: 'perdidas', curto: 'Perdidas', label: 'Encomendas perdidas por mês', unit: '', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'bandeira' },
   ],
   steps: [
     {
@@ -643,6 +701,7 @@ export const ondeGuardar = {
           id: 'banco-relacional',
           termo: 'Banco relacional',
           texto: 'Programa que guarda dados em tabelas (linhas e colunas) e responde a consultas. Garante que duas gravações ao mesmo tempo não se atropelem e que nada se perca se o servidor cair no meio.',
+          formas: ['bancos relacionais'],
         },
       ],
       diff: [
@@ -748,6 +807,7 @@ export const ondeGuardar = {
           id: 'indice-unico',
           termo: 'Índice único',
           texto: '**Índice** é a estrutura que deixa o banco achar uma linha sem varrer a tabela inteira. **Único** = o banco também recusa duas linhas com o mesmo valor naquela coluna (por exemplo, dois clientes com o mesmo telefone).',
+          formas: ['índice', 'índices'],
         },
       ],
       options: [
@@ -832,9 +892,9 @@ export const guardarAResposta = {
     { id: 'P3', text: 'O dono muda o cardápio uma ou duas vezes por dia.' },
   ],
   metrics: [
-    { id: 'tempo', curto: 'Abre em', label: 'Tempo para abrir o cardápio', unit: 'ms', better: 'down', format: 'int', icon: 'cronometro' },
-    { id: 'consultas', curto: 'Banco', label: 'Consultas ao banco no almoço', unit: 'por min', better: 'down', format: 'dec1', icon: 'atividade' },
-    { id: 'acerto', curto: 'Acerto', label: 'Taxa de acerto do cache no almoço', unit: '%', better: 'up', format: 'dec1', icon: 'alvo' },
+    { id: 'tempo', curto: 'Abre em', label: 'Tempo para abrir o cardápio', unit: 'ms', origem: 'calculado', better: 'down', format: 'int', icon: 'cronometro' },
+    { id: 'consultas', curto: 'Banco', label: 'Consultas ao banco no almoço', unit: 'por min', origem: 'calculado', better: 'down', format: 'dec1', icon: 'atividade' },
+    { id: 'acerto', curto: 'Acerto', label: 'Taxa de acerto do cache no almoço', unit: '%', origem: 'calculado', better: 'up', format: 'dec1', icon: 'alvo' },
   ],
   steps: [
     {
@@ -847,7 +907,7 @@ export const guardarAResposta = {
         'São 5 mil aberturas por dia, e o cardápio muda uma ou duas vezes. O banco monta **a mesma resposta** milhares de vezes. No almoço, são 2 consultas por segundo (120 por minuto), todas iguais.',
       ],
       diff: [{ op: '+', text: 'Clientes, site e banco' }],
-      hud: { tempo: 300, consultas: 120, acerto: null },
+      hud: { tempo: 300, consultas: 120 },
       scene: {
         add: [
           { id: 'clientes', kind: 'cliente', label: 'Clientes', col: 0, row: 1 },
@@ -910,6 +970,7 @@ export const guardarAResposta = {
           id: 'acerto-e-falta',
           termo: 'Acerto e falta',
           texto: '**Acerto** (hit): o cache tinha a resposta. **Falta** (miss): não tinha, e foi preciso perguntar ao banco. A **taxa de acerto** diz quanto o cache de fato ajuda.',
+          formas: ['taxa de acerto'],
         },
       ],
       diff: [{ op: '~', text: 'Acerto: 99,9% · banco quase parado' }],
@@ -969,6 +1030,12 @@ export const guardarAResposta = {
           id: 'ttl',
           termo: 'TTL',
           texto: 'Sigla de *time to live*, "tempo de vida": por quanto tempo uma cópia no cache vale. Vencido o prazo, a próxima leitura vai ao banco e renova a cópia.',
+        },
+        {
+          id: 'invalidar',
+          termo: 'Invalidar',
+          texto: 'Apagar uma cópia do cache de propósito, no momento em que o dado muda, em vez de esperar o TTL vencer.',
+          formas: ['invalidação', 'invalida'],
         },
       ],
       options: [

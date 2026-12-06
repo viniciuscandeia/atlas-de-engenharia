@@ -34,7 +34,9 @@ export const t = {
   },
   changed: 'O que mudou',
   diffOps: { '+': 'Adicionado', '~': 'Alterado', '-': 'Removido' },
-  illustrative: 'valores ilustrativos',
+  illustrative: '≈ estimativa · sem ≈: conta feita',
+  premissas: 'Premissas',
+  premissasIntro: 'Os números do painel saem destas premissas. Os marcados com ≈ são estimativas plausíveis, para comparar opções; os outros são contas feitas a partir daqui.',
   stage: 'Palco',
   metrics: 'Métricas',
   callout: { ideia: 'Ideia-chave', cuidado: 'Cuidado' },
@@ -77,10 +79,10 @@ export const t = {
   /** Marca de conteúdo ainda só em português (vazia no próprio português). */
   soPt: '',
   // Home
-  heroLabel: 'Planejamento de arquitetura, na prática',
-  heroTitle: 'Escrever código ficou fácil. Decidir a arquitetura, não.',
+  heroLabel: 'Arquitetura de sistemas, do zero',
+  heroTitle: 'Aprenda a planejar um sistema tomando as decisões você mesmo.',
   heroLead:
-    'Em cada estudo de caso você recebe um sistema real, toma as decisões de arquitetura e vê a consequência de cada escolha antes da explicação — do primeiro rascunho ao sistema que aguenta crescer.',
+    'Não precisa saber nada de arquitetura nem programar. Você recebe um pedido real, como o site de uma padaria, escolhe o que fazer e vê na tela o que cada escolha causa. Toda palavra técnica é explicada no passo em que aparece.',
   comecar: 'Começar',
   continuar: 'Continuar',
   heroMeta: '{m} módulos · {p} prontos, {i} a caminho · sem cadastro',
@@ -89,7 +91,7 @@ export const t = {
     { titulo: 'Você escolhe', texto: 'Em cada ponto de decisão, escolha uma opção antes de ler a resposta.' },
     {
       titulo: 'Vê a consequência',
-      texto: 'O diagrama e o painel de métricas mostram o que sua escolha custa: latência, disponibilidade, dinheiro.',
+      texto: 'O diagrama e o painel mostram o que sua escolha causa: quanto demora para abrir, quanto tempo fica fora do ar, quanto custa.',
     },
     { titulo: 'Entende o porquê', texto: 'A explicação compara as opções e mostra quando a resposta mudaria.' },
   ],

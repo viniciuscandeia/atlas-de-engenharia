@@ -26,6 +26,8 @@ export interface MetricDef {
   unit: string;
   /** Direção boa: 'down' = menor é melhor (latência, custo). */
   better: 'up' | 'down' | 'neutral';
+  /** calculado = sai de uma conta sobre as premissas; ilustrativo = estimativa plausível, para comparar opções. */
+  origem: 'calculado' | 'ilustrativo';
   format?: 'int' | 'dec1' | 'dec2' | 'pct' | 'brl';
   icon?: IconName;
 }
@@ -122,6 +124,8 @@ export interface Conceito {
   termo: string;
   /** Uma ou duas frases. Aceita **negrito** e `código`. */
   texto: string;
+  /** Outras formas que contam como uso do termo no texto (plural, variação). O termo já conta. */
+  formas?: string[];
 }
 
 export interface StepBase {
@@ -179,8 +183,6 @@ export interface Case {
   modulo: string;
   /** Itens que precisam vir antes, além da ordem da trilha. */
   prerequisitos?: string[];
-  /** Ids de conceitos ensinados em itens anteriores e usados aqui (Glossário). */
-  conceitosPrevios?: string[];
   objetivos: string[];
   premises: Premise[];
   metrics: MetricDef[];

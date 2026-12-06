@@ -33,7 +33,7 @@ O site foi feito para quem **não sabe nada de arquitetura ainda**: todo termo t
 | 8 | Muitos clientes | avançado |
 | 9 | Dados e IA | avançado |
 
-Publicado até agora: o caso que fecha o módulo 1. As lições e os outros casos entram um por vez; o roteiro está em [`docs/planejamento/trilha.md`](docs/planejamento/trilha.md).
+Publicado até agora: o módulo 1 (cinco lições e dois casos). As lições e os outros casos entram um por vez; o roteiro está em [`docs/planejamento/trilha.md`](docs/planejamento/trilha.md).
 
 ## 🧭 O primeiro caso
 
@@ -60,11 +60,11 @@ Publicado até agora: o caso que fecha o módulo 1. As lições e os outros caso
 
 ## ⌨️ Como estudar
 
-1. Abra o [site](https://viniciuscandeia.com.br/atlas-de-engenharia/) e comece o caso.
-2. Leia o passo à direita. Termos novos aparecem no bloco **Conceitos novos**, antes de você precisar deles.
-3. Nos passos ◆, escolha uma opção e **confirme**. O diagrama e o painel mostram o que a escolha custa.
-4. Leia a consequência de **todas** as opções, não só da sua.
-5. Quer tentar de novo? **Experimentar outra opção**.
+1. Abra o [site](https://viniciuscandeia.com.br/atlas-de-engenharia/) e comece pela primeira lição, que explica a tela.
+2. Leia o passo à direita. Termos novos aparecem no bloco **Conceitos novos**; nas decisões, ele vem junto com a resposta, para não entregá-la antes.
+3. Nos passos ◆, escolha uma opção e **confirme**. O diagrama e o painel mostram o que a escolha causa. As opções mudam de ordem a cada visita.
+4. Errou? Você vê só a consequência da sua escolha: **experimente outra** ou peça **a recomendada e o porquê**.
+5. Termos já ensinados aparecem sublinhados no texto e levam à página de conceitos.
 6. Esqueceu uma palavra? O **Glossário** no topo reúne tudo o que já apareceu, e a página **Conceitos** junta os termos da trilha inteira.
 7. Quer ir mais fundo? Cada passo aponta para os tópicos do atlas.
 

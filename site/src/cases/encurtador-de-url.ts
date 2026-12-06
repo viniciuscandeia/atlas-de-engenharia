@@ -13,7 +13,6 @@ export const encurtador = {
   formato: 'caso',
   modulo: '01-fundamentos',
   prerequisitos: ['mural-de-avisos'],
-  conceitosPrevios: ['requisicao-e-resposta', 'http', 'latencia-p99', 'disponibilidade', 'pico', 'saturacao', 'banco-relacional', 'indice-unico', 'cache', 'deploy'],
   objetivos: [
     'Transformar um pedido vago em requisitos medidos',
     'Estimar a carga antes de desenhar',
@@ -31,12 +30,12 @@ export const encurtador = {
     { id: 'P7', text: 'Um link viral recebe 40% do pico.' },
   ],
   metrics: [
-    { id: 'pico', curto: 'Pico', label: 'Pico de acessos', unit: 'rps', better: 'neutral', format: 'dec1', icon: 'atividade' },
-    { id: 'p99', curto: 'p99', label: 'Latência p99', unit: 'ms', better: 'down', format: 'int', icon: 'cronometro' },
-    { id: 'disp', curto: 'No ar', label: 'Disponibilidade', unit: '%', better: 'up', format: 'dec2', icon: 'escudo' },
-    { id: 'custo', curto: 'Custo', label: 'Custo', unit: 'R$/mês', better: 'down', format: 'brl', icon: 'moedas' },
-    { id: 'comp', curto: 'Peças', label: 'Tipos de peça', unit: '', better: 'down', format: 'int', icon: 'pecas' },
-    { id: 'abuso', curto: 'Abuso', label: 'Remover abuso', unit: 'h', better: 'down', format: 'dec1', icon: 'bandeira' },
+    { id: 'pico', curto: 'Pico', label: 'Pico de acessos', unit: 'rps', origem: 'calculado', better: 'neutral', format: 'dec1', icon: 'atividade' },
+    { id: 'p99', curto: 'p99', label: 'Latência p99', unit: 'ms', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'cronometro' },
+    { id: 'disp', curto: 'No ar', label: 'Disponibilidade', unit: '%', origem: 'ilustrativo', better: 'up', format: 'dec2', icon: 'escudo' },
+    { id: 'custo', curto: 'Custo', label: 'Custo', unit: 'R$/mês', origem: 'ilustrativo', better: 'down', format: 'brl', icon: 'moedas' },
+    { id: 'comp', curto: 'Peças', label: 'Tipos de peça', unit: '', origem: 'calculado', better: 'down', format: 'int', icon: 'pecas' },
+    { id: 'abuso', curto: 'Abuso', label: 'Remover abuso', unit: 'h', origem: 'ilustrativo', better: 'down', format: 'dec1', icon: 'bandeira' },
   ],
   steps: [
     {
@@ -48,7 +47,7 @@ export const encurtador = {
         'Um **encurtador de links** troca um endereço da web (uma **URL**) longo por um curto, como `sho.rt/abc`: quem abre o curto é levado ao longo. Sua líder pede um para o produto. Sem números, sem prazo de resposta, sem dizer o que acontece se ele cair.',
         'É assim que quase todo sistema começa: um pedido vago. A tentação é abrir o editor e desenhar caixas. Mas toda caixa que você desenhar agora é um **chute**, porque ainda não sabe o que precisa ser bom. No diagrama, o **?** é justamente isso: o sistema que ainda não existe.',
         'Acima do diagrama fica o **painel**. Ele mostra o **pico de acessos** (quantos pedidos chegam por segundo no momento mais movimentado), a **latência p99** (quanto a resposta demora nos 1% piores casos, visto na primeira lição; aqui, medida no servidor, sem a viagem pela internet), a **disponibilidade** (quanto tempo o sistema fica no ar), o **custo** por mês, quantos **tipos de peça** há para operar e quanto tempo leva para **remover abuso** (tirar do ar um link de golpe). Cada "?" vira número nos próximos passos.',
-        'Os valores são **ilustrativos**: carga e espaço em disco são calculados; latência, disponibilidade e custo são estimativas plausíveis, para comparar opções.',
+        'Carga e espaço em disco saem de contas; latência, disponibilidade e custo, marcados com **≈**, são estimativas plausíveis, para comparar opções.',
       ],
       callout: {
         tone: 'ideia',
@@ -160,6 +159,7 @@ export const encurtador = {
           id: 'shard',
           termo: 'Shard',
           texto: 'Cada pedaço de um banco dividido em vários, quando os dados não cabem mais num só. Dividir é fácil de desenhar e difícil de operar.',
+          formas: ['shards'],
         },
       ],
       callout: {
@@ -197,6 +197,7 @@ export const encurtador = {
           id: 'monolito-modular',
           termo: 'Monolito modular',
           texto: 'Um programa só (**monolito**), dividido por dentro em **módulos**: partes que só se chamam por funções combinadas e não mexem nos dados umas das outras — essas são as **fronteiras**.',
+          formas: ['monolito'],
         },
         {
           id: 'microsservicos',
@@ -347,6 +348,7 @@ export const encurtador = {
           id: 'colisao',
           termo: 'Colisão',
           texto: 'Dois links recebendo o mesmo código. O índice único do passo 6 faz o banco recusar o segundo, e o App sorteia outro.',
+          formas: ['colisões'],
         },
       ],
       options: [
@@ -460,6 +462,11 @@ export const encurtador = {
           termo: 'Pipeline',
           texto: 'Sequência automática que, a cada mudança no código, compila, testa e publica.',
         },
+        {
+          id: 'slo',
+          termo: 'SLO',
+          texto: 'Objetivo de nível de serviço: a meta medida que o time promete cumprir, como "99,9% das requisições respondidas em 28 dias".',
+        },
       ],
       callout: { tone: 'ideia', text: 'Medir vem antes de otimizar: os próximos passos só existem porque há números.' },
       diff: [
@@ -570,6 +577,7 @@ export const encurtador = {
           id: 'instancia',
           termo: 'Instância',
           texto: 'Uma cópia do App em execução. Hoje há uma; se ela cair, o que estava só na memória dela se perde.',
+          formas: ['instâncias'],
         },
         {
           id: 'bloqueio-de-linha',
@@ -691,6 +699,7 @@ export const encurtador = {
           id: 'balanceador',
           termo: 'Balanceador',
           texto: 'Peça que recebe todas as requisições e as distribui entre as instâncias; se uma cai, para de mandar para ela.',
+          formas: ['balanceadores'],
         },
         {
           id: 'sem-estado',
@@ -721,7 +730,7 @@ export const encurtador = {
       ],
       recommended: 'horizontal',
       explanation: [
-        'O App é **sem estado** no que importa: os links e os limites por origem ficam no banco, e a única coisa em memória é a contagem em lote, que tolera perder 10 s. Por isso replicá-lo é barato. Duas instâncias aguentam a carga; a terceira é para perder uma sem cair — isso é **N+1**.',
+        'O App é **sem estado** no que importa: os links e os limites por origem ficam no banco, e a única coisa em memória é a contagem em lote, que tolera perder 10 s. Por isso replicá-lo é barato. Duas instâncias aguentam a carga; a terceira é para perder uma sem cair.',
         'Cache e shards continuam no estacionamento com gatilhos medidos: cache quando o banco passar de 70% do limite (1.260 leituras/s); shards quando o disco passar de 70%.',
       ],
       diff: [
