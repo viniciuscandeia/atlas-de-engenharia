@@ -1,7 +1,7 @@
 ---
 assunto: componentes-comuns-de-produto
-resumo: Como projetar os componentes transversais de um produto digital (arquivos, busca, notificações, importação e exportação, relatórios, analytics, razão contábil, cobrança, backoffice) com dados confiáveis e custo proporcional.
-quando_ler: Ao projetar, revisar ou amadurecer qualquer componente transversal de produto; ao decidir construir, comprar ou adiar um componente; ao diagnosticar divergência de dados, cobrança duplicada, índice defasado ou ferramenta de suporte insegura.
+resumo: Como projetar os componentes transversais de um produto digital (arquivos, busca, notificações, importação e exportação, relatórios, analytics, razão contábil, cobrança, backoffice, motor de regras e fluxos de aprovação) com dados confiáveis e custo proporcional.
+quando_ler: Ao projetar, revisar ou amadurecer qualquer componente transversal de produto; ao decidir construir, comprar ou adiar um componente; ao diagnosticar divergência de dados, cobrança duplicada, índice defasado, ferramenta de suporte insegura, regra de negócio ou alçada de aprovação impossível de auditar.
 ---
 
 # Componentes comuns de produto: índice
@@ -25,6 +25,7 @@ Leia primeiro as regras-núcleo. Depois use o mapa para abrir só os tópicos ne
 13. DEVE modelar dinheiro como lançamentos imutáveis de partidas dobradas com soma zero e chave de idempotência; saldo é derivado; erro se corrige por estorno. Ver [18](18-razao-contabil-de-partidas-dobradas.md) e [22](22-coleta-de-pagamentos-e-inadimplencia.md).
 14. DEVE separar contrato, cobrança e acesso: assinatura tem máquina de estados única, preço é imutável e versionado por vigência, acesso é lido de entitlements por chave de capacidade. Ver [19](19-catalogo-precos-e-entitlements.md) e [20](20-ciclo-de-vida-de-assinaturas.md).
 15. DEVE tratar ferramentas de suporte como produto separado: ações como comandos de domínio auditados, menor privilégio com elevação temporária, impersonação com semântica de delegação e correção manual de dados pela camada de domínio com simulação e aprovação. Ver [25](25-arquitetura-de-backoffice.md), [26](26-impersonacao-auditada.md) e [27](27-correcao-manual-de-dados.md).
+16. DEVE externalizar regras de negócio só quando ritmo de mudança, autor ou exigência de vigência e auditoria justificarem, avaliando-as como função pura em interpretador fechado, com versão imutável e decisão registrada; em fluxos de aprovação, impor alçada, separação de funções e quatro olhos no servidor, com prazo e escalonamento finitos. Porque regra editável sem versão, simulação e auditoria vira código sem revisão. Ver [29](29-motor-de-regras-e-fluxos-de-aprovacao.md).
 
 ## Mapa de tópicos
 
@@ -58,6 +59,7 @@ Leia primeiro as regras-núcleo. Depois use o mapa para abrir só os tópicos ne
 | 26 | [Impersonação auditada](26-impersonacao-auditada.md) | Ator/sujeito, interseção de direitos, bloqueios | Suporte "ver como o cliente" |
 | 27 | [Correção manual de dados](27-correcao-manual-de-dados.md) | Hierarquia, simulação, aprovação, reversão | Corrigir dados em produção |
 | 28 | [Antipadrões e critérios](28-antipadroes-e-criterios-de-escolha.md) | Catálogo A1-A10, maturidade E0-E3, migração | Auditar o que já existe e priorizar |
+| 29 | [Motor de regras e aprovações](29-motor-de-regras-e-fluxos-de-aprovacao.md) | Quando externalizar regras, tabelas de decisão, versionamento por vigência, simulação, auditoria da decisão, alçadas, SoD e quatro olhos | Regras de negócio mutáveis ou fluxos de aprovação configuráveis |
 
 ## Ordem de leitura sugerida
 
@@ -69,7 +71,8 @@ Leia primeiro as regras-núcleo. Depois use o mapa para abrir só os tópicos ne
 - Notificações: 10, 11, 12, 13.
 - Cobrança e receita: 18, 19, 20, 21, 22, 23, 24.
 - Divergência de dados ou incidente: 01, 08, 24, 27, 28.
-- Segurança e suporte: 25, 26, 27, 05, 04.
+- Segurança e suporte: 25, 26, 27, 29, 05, 04.
+- Regras de negócio configuráveis e aprovações: 01, 29; para alçada de correção de dados, 27; para política de preço e desconto, 19.
 
 ## Bibliografia essencial
 
@@ -87,3 +90,6 @@ Leia primeiro as regras-núcleo. Depois use o mapa para abrir só os tópicos ne
 - Documentação do Amazon S3 (chaves, multipart, URL assinada, ciclo de vida). Citado em 02, 03, 05. https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html
 - Documentação de Lucene e Elasticsearch (índice, análise, reindexação). Citado em 06, 08, 09. https://www.elastic.co/guide/en/elasticsearch/reference/current/analysis-overview.html
 - Lago. Arquitetura de cobrança por uso. Citado em 19, 23, 28. https://getlago.com/blog/rating-engine-architecture
+- Fowler, M. Domain-Specific Languages (Addison-Wesley) e artigos Rules Engine e Decision Table. Citado em 29. https://martinfowler.com/books/dsl.html e https://martinfowler.com/bliki/RulesEngine.html
+- OMG. Decision Model and Notation (DMN) e documentação de políticas de acerto do Camunda. Citado em 29. https://www.omg.org/spec/DMN/ e https://docs.camunda.io/docs/components/modeler/dmn/decision-table-hit-policy/
+- van der Aalst, W. et al. Workflow Patterns (2003). Citado em 29. https://eprints.qut.edu.au/9950

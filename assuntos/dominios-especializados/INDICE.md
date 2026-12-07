@@ -1,7 +1,7 @@
 ---
 assunto: "dominios-especializados"
-resumo: "Quando e como tratar tempo real, embarcados e IoT, e jogos e simulação como domínios com restrição dominante que invalida regras gerais de projeto."
-quando_ler: "Ao receber requisito de prazo rígido, de recurso fixo, de dispositivo em campo ou de simulação interativa; antes de escolher estilo arquitetural, escalonamento, estratégia de atualização remota ou modelo de rede; ao decidir se um caso é de fato um domínio especializado."
+resumo: "Quando e como tratar tempo real, embarcados e IoT, jogos e simulação, mídia e streaming de áudio e vídeo, e colaboração em tempo real como domínios com restrição dominante que invalida regras gerais de projeto."
+quando_ler: "Ao receber requisito de prazo rígido, de recurso fixo, de dispositivo em campo, de simulação interativa, de reprodução de áudio e vídeo em escala ou de edição simultânea por vários usuários; antes de escolher estilo arquitetural, escalonamento, estratégia de atualização remota, modelo de rede, escada de qualidades ou algoritmo de convergência; ao decidir se um caso é de fato um domínio especializado."
 ---
 
 # Domínios especializados: índice
@@ -26,6 +26,8 @@ Este índice orienta agentes de IA. Leia as regras-núcleo primeiro, depois abra
 14. DEVE não alocar no caminho quente (arena por quadro, pools com política de pool cheio) e medir o pior quadro por subsistema contra orçamento explícito. Porque alocadores gerais têm custo imprevisível e a média esconde o quadro perdido. Ver [04](04-jogos-e-simulacao.md).
 15. DEVE tratar determinismo como decisão de arquitetura (ordem de iteração estável, fonte única de aleatoriedade com semente, ponto flutuante fixado ou ponto fixo, somas de verificação) e escolher o modelo de rede por estado, jogadores, latência e trapaça. Porque determinismo não se acrescenta depois, e cada modelo (lockstep, instantâneos, predição, rollback) tem custo distinto. Ver [04](04-jogos-e-simulacao.md).
 16. DEVE manter o servidor autoritativo e tratar o cliente como não confiável, versionando formatos de salvamento, repetição e protocolo. Porque o cliente é controlado por quem o usa, e repetição só reproduz com a versão do código que a gravou. Ver [04](04-jogos-e-simulacao.md).
+17. DEVE decidir o modo de entrega de mídia (sob demanda, ao vivo padrão, baixa latência, tempo real) pelo piso de latência aceito, transcodificar em jobs assíncronos idempotentes com original imutável, deixar a troca de qualidade com o player e medir a experiência no cliente. Porque o modo define custo e escala, e a saída de rede domina o custo, então reduzir bits por visualização rende mais que reduzir CPU. Ver [05](05-midia-e-streaming-de-audio-e-video.md).
+18. DEVE manter um único escritor autoritativo por documento, aplicar a edição local de imediato e tratar o ack como reconciliação, autorizar cada operação no servidor com a permissão vigente e manter presença fora do log e do desfazer. Porque a convergência sozinha não preserva a intenção, e a revogação precisa valer na sessão aberta. Ver [06](06-colaboracao-em-tempo-real.md).
 
 ## Mapa de tópicos
 
@@ -35,6 +37,8 @@ Este índice orienta agentes de IA. Leia as regras-núcleo primeiro, depois abra
 | 02 | [Sistemas de tempo real](02-sistemas-de-tempo-real.md) | Classes de prazo, WCET, escalonamento e provas, inversão de prioridade, jitter, criticidade mista, sobrecarga, medição sem omissão coordenada. | Ao ter requisito de prazo, escolher escalonamento ou núcleo, eliminar jitter ou provar prazos. |
 | 03 | [Sistemas embarcados e IoT](03-embarcados-e-iot.md) | Firmware sob restrição, interrupções, HAL, atualização remota segura, conectividade intermitente, identidade, robustez em campo, testes em níveis. | Ao projetar firmware, atualização remota, protocolo dispositivo-nuvem, provisionamento ou ingestão de frota. |
 | 04 | [Jogos e simulação](04-jogos-e-simulacao.md) | Passo fixo, ECS e dados, memória por quadro, determinismo, modelos de rede, predição, anti-trapaça, persistência, eventos discretos. | Ao projetar jogo, mundo em rede, simulador ou sistema que precise reproduzir execução ou sincronizar estado contínuo. |
+| 05 | [Mídia e streaming de áudio e vídeo](05-midia-e-streaming-de-audio-e-video.md) | Critério de entrada, ingestão e transcodificação idempotente, escada de qualidades e segmentos, streaming adaptativo, VOD, ao vivo e baixa latência, proteção de conteúdo sem quebrar o cache, QoE e custo. | Ao projetar reprodução de vídeo ou áudio, pipeline de transcodificação, transmissão ao vivo, proteção de conteúdo ou medição de qualidade percebida. |
+| 06 | [Colaboração em tempo real](06-colaboracao-em-tempo-real.md) | Modelo de documento, OT, CRDT e registrador por propriedade, servidor autoritativo, presença, desfazer por usuário, persistência e compactação, versões nomeadas, permissões em sessão aberta, escala e reconexão. | Ao projetar edição simultânea de documento, quadro ou planilha, presença de usuários, histórico de versões ou reconexão após queda. |
 
 ## Ordem de leitura sugerida
 
@@ -47,6 +51,10 @@ Este índice orienta agentes de IA. Leia as regras-núcleo primeiro, depois abra
 - Simulador determinístico, repetição ou simulação por eventos: 04, 01.
 - Revisão de um caso suspeito de falso positivo: 01 (critério de admissão e falsos positivos), 02 (classificação de prazos).
 - Crescimento de frota ou de jogadores simultâneos: 03 (implantação em ondas, ingestão), 04 (gestão de interesse, servidor), 01.
+- Reprodução de vídeo ou áudio em escala, ou transmissão ao vivo: 01 (critério de entrada), 05, 02 (se houver prazo rígido de transporte).
+- Latência alta, travamentos ou custo de saída de rede em mídia: 05, 01.
+- Edição simultânea por vários usuários (documento, quadro, planilha): 01 (critério de entrada), 06, 04 (se compartilhar técnicas de sincronização de estado).
+- Reconexão, histórico de versões ou revogação de acesso em sessão colaborativa aberta: 06, 03 (conectividade intermitente), 01.
 
 ## Bibliografia essencial
 
@@ -70,5 +78,15 @@ Livros e artigos mais citados entre os tópicos. Os livros de referência (Lee e
 - Fiedler, G. Gaffer On Games: Fix Your Timestep, lockstep determinístico, instantâneos e sincronização de estado. https://gafferongames.com/post/fix_your_timestep/ e https://gafferongames.com/post/deterministic_lockstep/
 - Gambetta, G. Fast-Paced Multiplayer (servidor autoritativo, predição, reconciliação, interpolação, compensação de latência). https://www.gabrielgambetta.com/client-server-game-architecture.html
 - Fabian, R. Data-Oriented Design. https://www.dataorienteddesign.com/dodbook/
+- Grigorik, I. High Performance Browser Networking (transporte de mídia em tempo real, WebRTC). https://hpbn.co/webrtc/
+- IETF. RFC 8216 (HTTP Live Streaming: playlists, segmentos, cifragem). https://www.rfc-editor.org/rfc/rfc8216
+- Apple. HLS Authoring Specification for Apple Devices (segmento, quadro-chave, razão entre degraus, partes de baixa latência). https://developer.apple.com/documentation/http-live-streaming/hls-authoring-specification-for-apple-devices
+- Huang, T. et al. A Buffer-Based Approach to Rate Adaptation (SIGCOMM 2014). https://arxiv.org/html/1401.2209
+- Ozer, J. Video Encoding by the Numbers (citado por conhecimento consolidado, texto não aberto).
+- How Video Works (vocabulário de processamento, origem, CDN e medição de qualidade). https://howvideo.works/
+- Kleppmann, M. Designing Data-Intensive Applications (cap. 5, replicação e conflitos de escrita; texto não aberto). https://dataintensive.net/
+- Kleppmann, M. et al. Local-first software (Ink & Switch). https://www.inkandswitch.com/essay/local-first/
+- Kleppmann, M. Anomalias de intercalação em CRDTs e mover elementos em listas. https://martin.kleppmann.com/2019/03/25/papoc-interleaving-anomalies.html e https://martin.kleppmann.com/2020/04/27/papoc-list-move.html
+- Figma. How Figma's multiplayer technology works (servidor autoritativo, registrador por propriedade). https://www.figma.com/blog/how-figmas-multiplayer-technology-works/
 - Dresden, TU. Material do curso de sistemas de tempo real (classes de prazo, pior caso). https://os.inf.tu-dresden.de/Studium/RTS/SS2026/01-Introduction.pdf
 - Fontes brutas completas: [_pesquisa/fontes/dominios-especializados.md](../../_pesquisa/fontes/dominios-especializados.md)

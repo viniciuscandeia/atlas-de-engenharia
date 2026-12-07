@@ -3,7 +3,7 @@ assunto: escalabilidade-e-performance
 tipo: registro bruto de fontes
 ---
 
-## Livros (43)
+## Livros (44)
 
 - https://azure.microsoft.com/mediahandler/files/resourcefiles/designing-distributed-systems/Designing_Distributed_Systems.pdf
   - fonte: Brendan Burns, *Designing Distributed Systems*, cap. 5 "Replicated Load-Balanced Services" (serviços stateless, probes de prontidão, serviços com rastreamento de sessão, consistência de hash, camada de cache e quebra de afinidade por IP)
@@ -178,7 +178,12 @@ tipo: registro bruto de fontes
   - tópicos: 11-escala-vertical-e-horizontal
   - embasa: escala vertical e custo superlinear, memória compartilhada × disco compartilhado × sem compartilhamento, separação entre armazenamento e computação, parâmetros de carga, não exagerar na engenharia e repensar a arquitetura a cada ordem de grandeza.
 
-## Artigos e papers (62)
+- https://www.cambridge.org/core/books/mining-of-massive-datasets/mining-data-streams/B903CC35456F1DC93B0F9B9742876F30
+  - fonte: Leskovec, Rajaraman e Ullman, *Mining of Massive Datasets*, cap. 4 "Mining Data Streams" (resumo oficial da Cambridge)
+  - tópicos: 27-estruturas-de-dados-probabilisticas
+  - embasa: MMDS cap. 4: só o resumo oficial foi aberto (não aberto o texto completo); regras do livro confirmadas por outras fontes abertas.
+
+## Artigos e papers (63)
 
 - https://Www.Gwern.net/doc/cs/algorithm/1974-knuth.pdf
   - fonte: Donald Knuth, "Structured Programming with go to Statements", ACM Computing Surveys, vol. 6, nº 4, 1974
@@ -429,7 +434,12 @@ tipo: registro bruto de fontes
   - tópicos: 23-elasticidade-e-autoscaling
   - embasa: (cópia de pré-publicação distribuída em material de curso) — embasa: taxonomia (limiar, controle, aprendizado por reforço, teoria de filas, séries temporais), definição de regras por limiar com persistência e inércia, cooldown contra oscilação, atraso de aquisição de máquina (valor de 2014), reativa × proativa.
 
-## Blogs (75)
+- https://arxiv.org/abs/2004.01668
+  - fonte: Cormode et al., sketch de erro relativo em posto para quantis (arXiv 2004.01668; não é o artigo original do KLL)
+  - tópicos: 27-estruturas-de-dados-probabilisticas
+  - embasa: sketch de erro relativo em posto, fusível, para caudas.
+
+## Blogs (76)
 
 - http://brooker.co.za/blog/2025/03/25/two-queues/
   - fonte: Marc Brooker, post sobre fila única × duas filas
@@ -732,7 +742,12 @@ tipo: registro bruto de fontes
   - tópicos: 17-invalidacao-e-consistencia-de-cache
   - embasa: TTL + captura de mudanças insuficientes; invalidação síncrona no caminho da escrita com carimbos de commit; marcadores de invalidação em vez de apagar; falha de invalidação não derruba a escrita; staleness medida com atraso induzido; TTL maior com consistência medida; cache negativo e leitura das próprias escritas.
 
-## Sites e guias de referência (123)
+- https://cloud.google.com/blog/products/data-analytics/using-hll-speed-count-distinct-massive-datasets
+  - fonte: Google Cloud, blog de análise de dados sobre HLL para contagem de únicos em grandes conjuntos
+  - tópicos: 27-estruturas-de-dados-probabilisticas
+  - embasa: únicos não somam entre janelas; fusão de sketches HLL.
+
+## Sites e guias de referência (131)
 
 - http://hdrhistogram.github.io/HdrHistogram/
   - fonte: HdrHistogram
@@ -884,12 +899,44 @@ tipo: registro bruto de fontes
   - embasa: panorama de Bélády, aleatória, LRU, CLOCK, SLRU, LFU (e envelhecimento), LIRS, ARC, SIEVE, S3-FIFO.
 - https://en.wikipedia.org/wiki/Count%E2%80%93min_sketch
   - fonte: Wikipedia, *Count–min sketch*
-  - tópicos: 10-reducao-de-trabalho-no-caminho-da-requisicao
-  - embasa: estimativa de frequência em espaço sublinear com erro apenas para cima, limitado por parâmetros de erro e confiança.
+  - tópicos: 10-reducao-de-trabalho-no-caminho-da-requisicao, 27-estruturas-de-dados-probabilisticas
+  - embasa: estimativa de frequência em espaço sublinear com erro apenas para cima, limitado por parâmetros de erro e confiança; dimensões w e d, viés, linearidade, atualização conservadora.
 - https://en.wikipedia.org/wiki/Gustafson%27s_law
   - fonte: Wikipedia, *Gustafson's law*
   - tópicos: 03-leis-de-escalabilidade-e-teoria-de-filas
   - embasa: ganho escalado S = N − s(N − 1), tempo fixo × tamanho fixo, limitações.
+- https://en.wikipedia.org/wiki/Bloom_filter
+  - fonte: Wikipedia, *Bloom filter*
+  - tópicos: 27-estruturas-de-dados-probabilisticas
+  - embasa: fórmulas de falso positivo, k ótimo, variantes contador/cuckoo/xor, união, saturação.
+- https://en.wikipedia.org/wiki/HyperLogLog
+  - fonte: Wikipedia, *HyperLogLog*
+  - tópicos: 27-estruturas-de-dados-probabilisticas
+  - embasa: erro 1,04/sqrt(m), fusão por máximo, correções, melhorias do HLL++.
+- https://en.wikipedia.org/wiki/Reservoir_sampling
+  - fonte: Wikipedia, *Reservoir sampling*
+  - tópicos: 27-estruturas-de-dados-probabilisticas
+  - embasa: algoritmo R e variantes.
+- https://en.wikipedia.org/wiki/MinHash
+  - fonte: Wikipedia, *MinHash*
+  - tópicos: 27-estruturas-de-dados-probabilisticas
+  - embasa: estimativa de Jaccard e erro 1/sqrt(k).
+- https://github.com/tdunning/t-digest
+  - fonte: Ted Dunning, repositório do *t-digest*
+  - tópicos: 27-estruturas-de-dados-probabilisticas
+  - embasa: precisão nas caudas e fusibilidade do t-digest.
+- https://datasketches.apache.org/docs/KLL/KLLSketch.html
+  - fonte: Apache DataSketches, documentação do sketch KLL
+  - tópicos: 27-estruturas-de-dados-probabilisticas
+  - embasa: KLL: parâmetro K, erro de posto, merge.
+- https://datasketches.apache.org/docs/QuantilesStudies/KllSketchVsTDigest.html
+  - fonte: Apache DataSketches, estudo KLL × t-digest
+  - tópicos: 27-estruturas-de-dados-probabilisticas
+  - embasa: erro em posto e garantias KLL vs t-digest.
+- https://datasketches.apache.org/docs/Frequency/FrequencySketches.html
+  - fonte: Apache DataSketches, documentação dos sketches de frequência
+  - tópicos: 27-estruturas-de-dados-probabilisticas
+  - embasa: itens frequentes com atualização ponderada.
 - https://en.wikipedia.org/wiki/Kingman%27s_formula
   - fonte: Wikipedia, *Kingman's formula*
   - tópicos: 03-leis-de-escalabilidade-e-teoria-de-filas
@@ -1226,3 +1273,14 @@ tipo: registro bruto de fontes
   - fonte: Documentação do núcleo Linux, controle de largura de banda de CPU
   - tópicos: 08-eficiencia-de-processamento-e-memoria
   - embasa: cota e período, estrangulamento, consumo paralelo da cota, contadores de estrangulamento.
+
+## Problemas relatados
+
+Tópico 27-estruturas-de-dados-probabilisticas:
+
+- Texto completo de MMDS inacessível (infolab.stanford.edu recusou conexão, mmds.org com erro de certificado, slides CS246 só em PDF binário); livro citado com o resumo oficial da Cambridge e marcado como não aberto.
+- Livro do Gakhov não aberto (Google Books exigiu verificação anti-bot, que não foi contornada); citado por conhecimento consolidado e marcado.
+- Papers originais (Bloom 1970 retornou 403; HyperLogLog 2007; HLL in Practice veio como PDF ilegível; Count-Min 2005; Dunning t-digest) não lidos diretamente; fórmulas confirmadas em Wikipedia e DataSketches, e isso está anotado em Referências.
+- Várias páginas de documentação do DataSketches deram 404 (KLL em caminhos antigos, Count-Min teórico); usadas apenas as que abriram.
+- O arXiv 2004.01668 é o paper de erro relativo em quantis (Cormode et al.), não o KLL original; citado com essa descrição.
+- Referências usam URLs de Wikipedia como principal sustento de fórmulas; o mínimo de 4 fontes e 3 tipos foi atingido, com 1 livro marcado como não aberto o texto completo.

@@ -36,6 +36,7 @@ Registro bruto. Formato: URL, tópicos que a usaram, o que embasa. Itens marcado
 - https://sre.google/sre-book/data-integrity/ (27): defesa em profundidade, operações destrutivas, testar recuperação.
 - https://pragprog.com/titles/bksqla/sql-antipatterns/ (28): sumário de SQL Antipatterns, formato de antipadrão.
 - https://pragprog.com/titles/mnee2/release-it-second-edition/ (28): antipadrões de estabilidade.
+- https://martinfowler.com/books/dsl.html (29): DSL interna e externa (página oficial do livro; capítulos não abertos).
 
 ## Artigos
 
@@ -81,6 +82,7 @@ Registro bruto. Formato: URL, tópicos que a usaram, o que embasa. Itens marcado
 - https://research.google/pubs/beyondcorp-a-new-approach-to-enterprise-security/ (25): sem confiança por rede.
 - https://datatracker.ietf.org/doc/html/rfc8693 (26): impersonação vs delegação, claim act.
 - https://www.upguard.com/compliance/nist-sp-800-53/ac/ac-5 (27): separação de funções (resumo de terceiros).
+- https://eprints.qut.edu.au/9950 (29): paper Workflow Patterns 2003 (só metadados e resumo; PDF não aberto).
 
 ## Blogs
 
@@ -155,6 +157,8 @@ Registro bruto. Formato: URL, tópicos que a usaram, o que embasa. Itens marcado
 - https://bytebase.com/blog/how-to-handle-adhoc-database-data-change/ (27): fluxo de mudança ad hoc.
 - https://dev.to/aseder/updating-production-data-script-checklist-50jn (27): checklist de script.
 - https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/ (27): erro de alvo, replicação não é backup.
+- https://martinfowler.com/bliki/RulesEngine.html (29): riscos do encadeamento, motor embutido, DSL restrita, testes.
+- https://martinfowler.com/dslCatalog/decisionTable.html (29): tabela de decisão.
 
 ## Sites e documentação
 
@@ -279,3 +283,16 @@ Registro bruto. Formato: URL, tópicos que a usaram, o que embasa. Itens marcado
 - https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html (26): sessão, reautenticação.
 - https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html (26): atributos de log.
 - https://sre.google/sre-book/table-of-contents/ (27): localização de capítulos.
+- https://en.wikipedia.org/wiki/Workflow_pattern (29): categorias de padrões de workflow.
+- https://www.omg.org/spec/DMN/ (29): modelagem de decisões (não detalha políticas de acerto nem FEEL).
+- https://docs.camunda.io/docs/components/modeler/dmn/decision-table-hit-policy/ (29): políticas de acerto.
+- https://en.wikipedia.org/wiki/Separation_of_duties (29): SoD, quatro olhos, controles compensatórios.
+- https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html (29): negar por padrão, menor privilégio, logging (não trata SoD).
+
+## Problemas na pesquisa
+
+- Tópico 29: workflowpatterns.com falhou com erro SSL (TLSV1_ALERT_UNRECOGNIZED_NAME) em http e https; padrões vieram da Wikipedia e do resumo no QUT ePrints.
+- Tópico 29: PDF do paper de 2003 não aberto, só metadados e resumo.
+- Tópico 29: página do OMG DMN não detalha políticas de acerto nem FEEL; semântica veio da documentação do Camunda, citada só em Referências.
+- Tópico 29: livros de Fowler (DSL) abertos só pela página oficial; PEAA e o livro Workflow Patterns (MIT Press) não abertos, citados por conhecimento consolidado, e o ano 2016 do segundo vem de memória.
+- Tópico 29: OWASP não trata SoD explicitamente; usado só para negar por padrão, menor privilégio e logging.

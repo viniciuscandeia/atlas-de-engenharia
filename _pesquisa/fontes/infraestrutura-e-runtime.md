@@ -24,6 +24,7 @@ Registro bruto das URLs abertas na pesquisa, sem duplicatas, agrupadas por tipo.
 | https://hpbn.co/transport-layer-security-tls/ | 20 | Handshake, retomada, stapling, cadeia, SNI, terminação na borda |
 | https://hpbn.co/http1x/ | 21 | Keepalive, reuso de conexões, intermediários |
 | https://www.google.com/books/feeds/volumes?q=isbn:9781492081654 | 18 | Catálogo de Networking and Kubernetes (só metadados) |
+| https://www.google.com/books/feeds/volumes?q=isbn:9781492089834 | 30 | Registro bibliográfico do livro de Sletten (só metadados; texto não aberto) |
 | https://www.google.com/books/feeds/volumes?q=isbn:9781098131684 | 12 | Catálogo de Kubernetes Patterns (só metadados) |
 | https://www.google.com/books/feeds/volumes?q=%22SIGTERM%22+%22grace+period%22+%22Kubernetes+in+Action%22 | 11 | Metadados e trechos curtos sobre prazo de carência |
 | https://www.google.com/books/feeds/volumes?q=isbn:9781491962190 | 26 | Catálogo de Zero Trust Networks (só metadados) |
@@ -40,6 +41,7 @@ Registro bruto das URLs abertas na pesquisa, sem duplicatas, agrupadas por tipo.
 
 | URL | Tópicos | O que embasa |
 |---|---|---|
+| https://arxiv.org/abs/1609.01967 | 30 | Varghese et al.: definição e motivação da computação na borda |
 | https://csrc.nist.gov/pubs/sp/800/145/final | 01 | Definição de nuvem e modelos de serviço (página-resumo) |
 | https://csrc.nist.gov/pubs/sp/800/190/final | 04 | Contêiner como virtualização em nível de SO (só resumo) |
 | https://arxiv.org/abs/1902.03383 | 03, 08 | Berkeley View on Serverless (só resumo) |
@@ -88,7 +90,7 @@ Registro bruto das URLs abertas na pesquisa, sem duplicatas, agrupadas por tipo.
 | https://martinfowler.com/bliki/SnowflakeServer.html | 01, 16, 29 | Servidor floco de neve e cura por receita versionada |
 | https://www.cncf.io/blog/2022/04/28/twelve-factor-app-anno-2022/ | 02 | Leitura crítica dos doze fatores |
 | https://martinfowler.com/articles/serverless.html | 03, 08 | BaaS e FaaS, partida fria, limites, quando usar |
-| https://blog.cloudflare.com/cloud-computing-without-containers/ | 03 | Runtimes leves de borda (dados de fornecedor) |
+| https://blog.cloudflare.com/cloud-computing-without-containers/ | 03, 30 | Runtimes leves de borda (dados de fornecedor); isolates vs contêineres, partida a frio, limitações |
 | https://lwn.net/Articles/773976/ | 04 | Perfil de ataque de contêineres x VMs |
 | https://lwn.net/Articles/531114/ | 04 | Visão geral de espaços de nomes |
 | https://pythonspeed.com/docker/ | 05 | Ordem de cache, múltiplos estágios |
@@ -293,7 +295,21 @@ Registro bruto das URLs abertas na pesquisa, sem duplicatas, agrupadas por tipo.
 | https://kubernetes.io/docs/concepts/cluster-administration/node-shutdown/ | 28 | Desligamento gracioso de nó |
 | https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html | 28 | Aviso de interrupção |
 | https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html | 28 | Gestão de mudança |
+| https://component-model.bytecodealliance.org/introduction.html | 30 | Modelo de componentes, WASI 0.3 e async |
+| https://developers.cloudflare.com/workers/platform/limits/ | 30 | Limites de CPU, memória, subrequisições e tamanho na borda (dados de fornecedor) |
+| https://webassembly.org/docs/security/ | 30 | Sandbox, memória linear, CFI e limitações do Wasm |
+| https://wasi.dev/ | 30 | WASI baseado em capacidades e marcos de versão |
+| https://developers.cloudflare.com/durable-objects/concepts/what-are-durable-objects/ | 30 | Objetos com afinidade e consistência forte (dados de fornecedor) |
+| https://developers.cloudflare.com/kv/concepts/how-kv-works/ | 30 | Chave-valor eventual com cache e defasagem (dados de fornecedor) |
 | https://k8s.af/ | 29 | Padrões de falha em orquestradores |
 | https://learn.microsoft.com/en-us/azure/architecture/antipatterns/retry-storm/ | 29 | Tempestade de repetições |
 | https://learn.microsoft.com/en-us/azure/architecture/antipatterns/ | 29 | Catálogo de antipadrões |
 | https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/ | 29 | Automação, IaC, implantação segura |
+
+## Problemas relatados na pesquisa
+
+- Tópico 30: livro de Sletten, página da O'Reilly retornou 403; só o registro bibliográfico do Google foi aberto, sem sumário nem texto. Citado como não aberto, confirmado por fontes abertas (webassembly.org, wasi.dev).
+- Tópico 30: o arXiv 1609.01967 é de Varghese et al., não de Shi et al.; usado esse no lugar e anotado. O paper de Shi et al. não foi aberto.
+- Tópico 30: blog da Bytecode Alliance sugerido retornou 404; blog da Fastly e Haas et al. não foram abertos.
+- Tópico 30: as fontes concretas de borda são todas de um fornecedor (Cloudflare); os números são específicos dele e o texto do tópico usa termos genéricos.
+- Tópico 30: links internos e o verificador de entrevistas não foram executados.

@@ -15,7 +15,7 @@
 Duas coisas no mesmo repositório:
 
 - **O site**: uma trilha de 9 módulos, do iniciante ao avançado. Cada módulo tem lições curtas e fecha com um estudo de caso guiado: você recebe um pedido real ("faz um encurtador de links"), toma as decisões de arquitetura e vê o efeito de cada escolha num diagrama vivo e num painel de métricas. Só depois vem a explicação.
-- **O atlas**: uma base de conhecimento em markdown com 30 assuntos de engenharia de sistemas, de requisitos a custo, independente de tecnologia. Foi escrita para agentes de IA que projetam e revisam sistemas, e também serve para pessoas que querem um guia direto e com fontes.
+- **O atlas**: uma base de conhecimento em markdown com 31 assuntos de engenharia de sistemas, de requisitos a custo, independente de tecnologia. Foi escrita para agentes de IA que projetam e revisam sistemas, e também serve para pessoas que querem um guia direto e com fontes.
 
 O site foi feito para quem **não sabe nada de arquitetura ainda**: todo termo técnico é explicado no passo em que aparece pela primeira vez. Sem conta e sem rastreamento.
 
@@ -89,7 +89,7 @@ Publicado até agora: o módulo 1 (cinco lições e dois casos) e a segunda part
 | 📚 **Conceitos antes do uso** | cada termo explicado no passo em que aparece, mais um glossário |
 | 🔀 **Todas as consequências** | as opções que você não escolheu também são explicadas |
 | 🔎 **Busca** | em lições, casos, atlas e conceitos, com filtro por seção |
-| 📖 **Atlas no site** | os 30 assuntos inteiros, com links entre os textos |
+| 📖 **Atlas no site** | os 31 assuntos inteiros, com links entre os textos |
 | 🧾 **Página de conceitos** | todo termo, onde é ensinado e onde reaparece |
 | ☰ **Trilha do curso** | módulos, itens e progresso; fixa à esquerda em tela larga, em gaveta nas outras |
 | 🌐 **Interface em inglês** | em `/en/`; o conteúdo segue em português |
@@ -111,7 +111,7 @@ No site, as contas de carga e espaço (por exemplo, 100 mil acessos por dia, ou 
 
 ## 📖 O atlas para agentes
 
-1. Abra o [`INDICE.md`](INDICE.md): os 30 assuntos, quando ler cada um e uma sequência sugerida para planejar um sistema novo.
+1. Abra o [`INDICE.md`](INDICE.md): os 31 assuntos, quando ler cada um e uma sequência sugerida para planejar um sistema novo.
 2. Entre no `INDICE.md` do assunto: regras-núcleo, mapa de tópicos e ordem de leitura por cenário.
 3. Leia só os tópicos de que precisa.
 
