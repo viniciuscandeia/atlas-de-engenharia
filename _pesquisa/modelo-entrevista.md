@@ -15,7 +15,7 @@ Regras gerais:
 
 ```yaml
 ---
-categoria: system-design | incidentes | orientacao-a-objetos | conceituais
+categoria: system-design | incidentes | orientacao-a-objetos | conceituais | casos-reais
 slug: <slug>
 titulo: "<título em português>"
 dificuldade: junior | pleno | senior | staff
@@ -85,6 +85,21 @@ atlas: [<assunto>/<NN-topico>, ...]   # caminhos sem .md, relativos a assuntos/
 ## Quando usar e quando evitar
 ## Pegadinhas
 ## Follow-ups do entrevistador
+## Ligações com o Atlas
+## Referências
+```
+
+### casos-reais
+Caso real de empresa que resolveu um problema de forma criativa. Frontmatter ganha `empresa: "<nome>"` e `ano: <ano da publicação>`. Arquivo `entrevistas/casos-reais/<NN>-<empresa>-<slug>.md`. "Solução recomendada" descreve o que a empresa fez de fato. Números só da fonte; inferência marcada como tal. Pelo menos 1 referência é fonte primária da empresa (blog de engenharia, paper, palestra).
+```
+# <Título>
+## Contexto e escala         empresa, produto, números de escala na época
+## O problema
+## Por que a solução óbvia falhou
+## Solução recomendada       o que fizeram + diagrama mermaid
+## Resultados                ganhos medidos citados na fonte
+## Lição reaproveitável      padrão generalizável e quando aplicar
+## Como usar numa entrevista em qual pergunta citar o caso e como
 ## Ligações com o Atlas
 ## Referências
 ```

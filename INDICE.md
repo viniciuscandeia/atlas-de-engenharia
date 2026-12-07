@@ -62,7 +62,7 @@ Legenda de status: ✅ pronto · ⏳ pendente
 
 ## Entrevistas
 
-[`entrevistas/INDICE.md`](entrevistas/INDICE.md): 85 perguntas reais de entrevista técnica (30 de system design, 20 de incidentes, 15 de orientação a objetos e 20 conceituais), cada uma com a solução recomendada e links para os tópicos deste atlas. Diferente dos tópicos, as respostas citam produtos no corpo do texto.
+[`entrevistas/INDICE.md`](entrevistas/INDICE.md): 85 perguntas reais de entrevista técnica (30 de system design, 20 de incidentes, 15 de orientação a objetos e 20 conceituais), cada uma com a solução recomendada e links para os tópicos deste atlas, mais 60 casos reais de empresas que resolveram problemas de forma criativa (contador de likes do Instagram, Snowflake do Twitter, outage da Meta em 2021 e outros). Diferente dos tópicos, as respostas citam produtos no corpo do texto.
 
 ## Bastidores
 `_pesquisa/` guarda a lista de assuntos e fronteiras (`assuntos.json`), o modelo de tópico, os tópicos definidos por assunto e o registro de todas as fontes abertas. O agente consumidor não precisa ler essa pasta.

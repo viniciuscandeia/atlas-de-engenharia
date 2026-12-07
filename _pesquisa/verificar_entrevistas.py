@@ -6,6 +6,7 @@ SEC = {
     'system-design': ['## Pergunta', '## Esclarecimentos', '## Estimativas', '## API', '## Modelo de dados', '## Solução recomendada', '## Aprofundamentos', '## Trade-offs e gargalos', '## Erros comuns', '## Follow-ups do entrevistador'],
     'incidentes': ['## Cenário', '## Perguntas a fazer', '## Mitigação imediata', '## Diagnóstico', '## Causas raiz comuns', '## Solução recomendada', '## Prevenção', '## Erros comuns', '## Follow-ups do entrevistador'],
     'orientacao-a-objetos': ['## Pergunta', '## Requisitos', '## Entidades e responsabilidades', '## Diagrama de classes', '## Padrões aplicados', '## Solução recomendada', '## Extensões', '## Erros comuns', '## Follow-ups do entrevistador'],
+    'casos-reais': ['## Contexto e escala', '## O problema', '## Por que a solução óbvia falhou', '## Solução recomendada', '## Resultados', '## Lição reaproveitável', '## Como usar numa entrevista'],
     'conceituais': ['## Pergunta', '## Resposta em 30 segundos', '## Solução recomendada', '## Exemplo', '## Quando usar e quando evitar', '## Pegadinhas', '## Follow-ups do entrevistador'],
 }
 TIPOS = r'\*\*(Livros|Artigos/papers|Blogs|Sites/guias de referência)\*\*(.*?)(?=\*\*(?:Livros|Artigos/papers|Blogs|Sites/guias de referência)\*\*|\Z)'
@@ -23,7 +24,7 @@ for cat in cats:
             fm = yaml.safe_load(t.split('---')[1]) if t.startswith('---') else None
         except yaml.YAMLError:
             fm = None
-        if not isinstance(fm, dict) or any(k not in fm for k in ['categoria', 'slug', 'titulo', 'dificuldade', 'frequencia', 'atlas']):
+        if not isinstance(fm, dict) or any(k not in fm for k in ['categoria', 'slug', 'titulo', 'dificuldade', 'frequencia', 'atlas'] + (['empresa', 'ano'] if cat == 'casos-reais' else [])):
             erros.append('FM!')
             fm = {}
         elif fm['categoria'] != cat:
@@ -47,7 +48,7 @@ for cat in cats:
         ruins += [a for a in (fm.get('atlas') or []) if not os.path.exists(os.path.join(raiz, 'assuntos', a + '.md'))]
         if ruins:
             erros.append('links:' + ','.join(ruins))
-        if '```mermaid' not in t and cat in ('system-design', 'orientacao-a-objetos'):
+        if '```mermaid' not in t and cat in ('system-design', 'orientacao-a-objetos', 'casos-reais'):
             erros.append('sem mermaid')
         falhas += bool(erros)
         print('ERR' if erros else 'OK ', f'{cat}/{os.path.basename(f)}'[:60].ljust(61), ' '.join(erros))

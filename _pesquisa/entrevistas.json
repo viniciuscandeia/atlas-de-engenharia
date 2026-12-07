@@ -1234,6 +1234,855 @@
     "https://github.com/arialdomartini/back-end-developer-interview-questions",
     "https://roadmap.sh/questions/backend"
    ]
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/01-instagram-contador-likes-denormalizado-memcache-lease.md",
+   "slug": "instagram-contador-likes-denormalizado-memcache-lease",
+   "titulo": "Instagram: contador de likes denormalizado + memcache lease contra thundering herd",
+   "empresa": "Instagram",
+   "ano": 2016,
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://qconsf.com/sf2016/system/files/presentation-slides/scaling_instagram_infrastructure_-_qcon_sf_2016.pdf"
+   ],
+   "resumo": "select count(*) em user_likes_media custava centenas de ms; trocaram por coluna de contador em media_likes (dezenas de µs). Ao invalidar o cache a cada like, todos os Djangos iam ao DB, então usaram memcache lease (lease-get, espera ou serve valor stale, lease-set). Fonte primária = slides da palestra QCon SF 2016 (PDF lido via pdftotext); posts Instagration pt.2 e 'Thundering Herds' deram ECONNREFUSED."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/02-linkedin-live-video-likes-push-sse-akka.md",
+   "slug": "linkedin-live-video-likes-push-sse-akka",
+   "titulo": "LinkedIn: distribuição de likes e comentários em live video via SSE + Akka + dispatchers",
+   "empresa": "LinkedIn",
+   "ano": 2020,
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.infoq.com/presentations/linkedin-play-akka-distributed-systems"
+   ],
+   "resumo": "Fanout de ~100 likes/s para 10K viewers vira ~1M likes/s; usam Server-Sent Events, Play/Akka com um actor por conexão, tabela de assinaturas por vídeo e dispatchers que replicam entre data centers (fire-and-forget). ~100 mil conexões por frontend, p90 ~75 ms. Fonte: palestra de Akhilesh Gupta (QCon London, InfoQ); post 'Streaming a Million Likes/Second' deu HTTP 400."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/03-facebook-live-video-edge-cache-request-coalescing.md",
+   "slug": "facebook-live-video-edge-cache-request-coalescing",
+   "titulo": "Facebook Live: cache de borda e coalescing de requests contra thundering herd",
+   "empresa": "Facebook",
+   "ano": 2015,
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://engineering.fb.com/2015/12/03/ios/under-the-hood-broadcasting-live-video-to-millions/"
+   ],
+   "resumo": "Streams com mais de 1M de viewers geram thundering herd no mesmo segmento HLS de 3 s; o edge cache deixa passar 1 request e enfileira os demais, e o origin cache faz o mesmo entre edges (hit >98%, vazamento ~1,8% antes do coalescing). RTMP em chunks de 4 KB reduziu a latência ~5x (2-3 s)."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/04-facebook-live-commenting-write-locally-read-globally.md",
+   "slug": "facebook-live-commenting-write-locally-read-globally",
+   "titulo": "Facebook: comentários ao vivo invertendo 'read locally, write globally'",
+   "empresa": "Facebook",
+   "ano": 2011,
+   "dificuldade": "staff",
+   "frequencia": "alta",
+   "fontes": [
+    "https://engineering.fb.com/2011/02/07/core-infra/live-commenting-behind-the-scenes/"
+   ],
+   "resumo": "Polling com menos de 5 s era inviável; push exigia registrar quem está vendo cada conteúdo (~16 milhões de associações viewer-conteúdo/s). Solução: escrever a visualização no datacenter local e, a cada comentário (~650 mil/min), ler globalmente e empurrar, já que comentários são muito mais raros que views."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/05-facebook-contador-eleicao-memcache-replicado.md",
+   "slug": "facebook-contador-eleicao-memcache-replicado",
+   "titulo": "Facebook: contador 'I Voted' ao vivo com chave replicada e suavização no cliente",
+   "empresa": "Facebook",
+   "ano": 2008,
+   "dificuldade": "pleno",
+   "frequencia": "media",
+   "fontes": [
+    "https://engineering.fb.com/2008/11/19/web/how-to-hack-out-an-election-counter/"
+   ],
+   "resumo": "Cliques logados no Scribe, agregados por script e gravados em uma chave memcached copiada em 20 servidores. Como o Scribe atrasava 30-40 s, o cliente fecha 1/3 da diferença entre o valor exibido e o real a cada 7 s (5,4M cliques, 3,6 bi de requests em menos de 24 h)."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/06-twitter-timeline-fanout-on-write-hibrido.md",
+   "slug": "twitter-timeline-fanout-on-write-hibrido",
+   "titulo": "Twitter: timelines com fanout on write em Redis e híbrido para celebridades",
+   "empresa": "Twitter",
+   "ano": 2012,
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.infoq.com/presentations/Twitter-Timeline-Scalability",
+    "https://www.infoq.com/presentations/Real-Time-Delivery-Twitter",
+    "https://highscalability.com/the-architecture-twitter-uses-to-deal-with-150m-active-users/"
+   ],
+   "resumo": "Palestra de Raffi Krikorian (QCon 2012): cada tweet insere o ID na lista Redis de cada seguidor (timelines de 800 itens, só usuários ativos), leitura O(1) (~300K QPS leitura vs ~6K/s escrita). Para contas gigantes, merge na leitura (híbrido). InfoQ só confirma o tema; números vêm do resumo High Scalability."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/07-discord-fanout-manifold-guilds-grandes.md",
+   "slug": "discord-fanout-manifold-guilds-grandes",
+   "titulo": "Discord: fanout eficiente em guilds grandes com Manifold e FastGlobal",
+   "empresa": "Discord",
+   "ano": 2017,
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://discord.com/blog/how-discord-scaled-elixir-to-5-000-000-concurrent-users"
+   ],
+   "resumo": "Guilds de ~30 mil usuários concorrentes levavam 900 ms a 2,1 s para publicar um evento. Manifold agrupa PIDs por nó remoto e envia 1 mensagem por nó, FastGlobal põe o ring em memória compartilhada (0,3 µs por lookup) e um Semaphore em ETS protege sessões (~5M de usuários concorrentes)."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/08-discord-passive-sessions-relays-midjourney.md",
+   "slug": "discord-passive-sessions-relays-midjourney",
+   "titulo": "Discord: sessions passivas e relays para servidores com milhões de membros (Midjourney)",
+   "empresa": "Discord",
+   "ano": 2023,
+   "dificuldade": "staff",
+   "frequencia": "alta",
+   "fontes": [
+    "https://discord.com/blog/maxjourney-pushing-discords-limits-with-a-million-plus-online-users-in-a-single-server"
+   ],
+   "resumo": "O fanout cresce quadraticamente com usuários online (100 mil pessoas = ~10 bilhões de notificações). Sessions passivas (~90% das conexões em servidores grandes) cortam ~90% do fanout, e relays de até 15 mil sessions dividem entrega e checagem de permissão; Midjourney tem 10M+ membros e 1M+ online."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/09-discord-member-list-sortedset-rust-nif.md",
+   "slug": "discord-member-list-sortedset-rust-nif",
+   "titulo": "Discord: lista de membros ordenada com SortedSet em Rust NIF",
+   "empresa": "Discord",
+   "ano": 2019,
+   "dificuldade": "senior",
+   "frequencia": "media",
+   "fontes": [
+    "https://discord.com/blog/using-rust-to-scale-elixir-for-11-million-concurrent-users"
+   ],
+   "resumo": "Member list exigia estrutura ordenada mutável com centenas de milhares de itens, lenta em Elixir imutável (~170.000 µs por inserção com lista simples em 250 mil itens). OrderedSet chegou a ~640 µs e o SortedSet em Rust via Rustler ficou entre 0,61 e 3,68 µs até 1M de itens."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/10-slack-flannel-edge-cache-reconnect-storm.md",
+   "slug": "slack-flannel-edge-cache-reconnect-storm",
+   "titulo": "Slack: Flannel, edge cache de aplicação para clientes e reconnect storms",
+   "empresa": "Slack",
+   "ano": 2017,
+   "dificuldade": "senior",
+   "frequencia": "media",
+   "fontes": [
+    "https://slack.engineering/flannel-an-application-level-edge-cache-to-make-slack-scale/"
+   ],
+   "resumo": "rtm.start carregava todos os dados do time, tornando reconexões em massa caras. Flannel cacheia no edge, entrega payload enxuto (7x menor em 1,5K usuários, 44x em 32K) e usa consistent hashing por time (4M de conexões simultâneas, 600K queries/s)."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/11-slack-real-time-messaging-channel-servers-hash-ring.md",
+   "slug": "slack-real-time-messaging-channel-servers-hash-ring",
+   "titulo": "Slack: mensagens em tempo real com Channel Servers e consistent hash ring",
+   "empresa": "Slack",
+   "ano": 2023,
+   "dificuldade": "staff",
+   "frequencia": "alta",
+   "fontes": [
+    "https://slack.engineering/real-time-messaging/"
+   ],
+   "resumo": "Channel Servers stateful em memória são donos de fatias de canais por hash do channel ID (~16M de canais por host no pico), CHARMs mantêm o ring e substituem um CS em menos de 20 s; Gateway Servers guardam os WebSockets e são a única camada multi-região."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/12-uber-ramen-push-platform-sse-grpc.md",
+   "slug": "uber-ramen-push-platform-sse-grpc",
+   "titulo": "Uber: plataforma de push RAMEN (de polling para SSE e gRPC bidirecional)",
+   "empresa": "Uber",
+   "ano": 2020,
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.uber.com/en/blog/real-time-push-platform/",
+    "https://www.uber.com/en/blog/ubers-next-gen-push-platform-on-grpc/"
+   ],
+   "resumo": "80% das requests do API gateway eram polling; RAMEN empurra via SSE com números de sequência, acks e reconexão resumível, sharding por consistent hashing: mais de 1,5M de conexões e 250 mil msgs/s. Geração seguinte em gRPC sobre QUIC: latência p95 de conexão 45% menor."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/13-whatsapp-2-milhoes-conexoes-erlang-freebsd.md",
+   "slug": "whatsapp-2-milhoes-conexoes-erlang-freebsd",
+   "titulo": "WhatsApp: mais de 2 milhões de conexões TCP em um único servidor (Erlang/FreeBSD)",
+   "empresa": "WhatsApp",
+   "ano": 2012,
+   "dificuldade": "pleno",
+   "frequencia": "media",
+   "fontes": [
+    "https://blog.whatsapp.com/1-million-is-so-2011"
+   ],
+   "resumo": "Ajuste de limites de sockets/arquivos e tabelas TCP no FreeBSD e Erlang R14B03 com 24 schedulers: 2.277.845 sockets abertos, ~42% de CPU ociosa, em 24 CPUs e ~96 GiB de RAM. Ano vem de conhecimento prévio (página sem data)."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/14-twitch-chat-edge-pubsub-fanout.md",
+   "slug": "twitch-chat-edge-pubsub-fanout",
+   "titulo": "Twitch: chat com camadas Edge e Pubsub e o caso TwitchPlaysPokemon",
+   "empresa": "Twitch",
+   "ano": 2015,
+   "dificuldade": "pleno",
+   "frequencia": "media",
+   "fontes": [
+    "https://blog.twitch.tv/en/2015/12/18/twitch-engineering-an-introduction-and-overview-a23917b71a25",
+    "https://blog.twitch.tv/en/2014/02/19/recent-chat-issues-and-twitchplayspokemon-4f8219e479b9"
+   ],
+   "resumo": "Edge fala IRC sobre TCP/WebSocket e Pubsub distribui mensagens entre nós Edge (fanout hierárquico). Em 2014 o TwitchPlaysPokemon (>100 mil viewers) forçou mover o canal para chat server dedicado. Post de 2015 tem números inconsistentes de msgs/dia: não citar sem ressalva."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/15-linkedin-reactions-modelo-ator-objeto-verbo-cache.md",
+   "slug": "linkedin-reactions-modelo-ator-objeto-verbo-cache",
+   "titulo": "LinkedIn: reações (likes) com modelo ator-objeto-verbo e cache para posts virais",
+   "empresa": "LinkedIn",
+   "ano": 2019,
+   "dificuldade": "pleno",
+   "frequencia": "media",
+   "fontes": [
+    "https://www.linkedin.com/blog/engineering/member-customer-experience/engineering-linkedin-reactions"
+   ],
+   "resumo": "27 times tinham seu próprio botão de like; adotaram modelo ator-objeto-verbo com 10 tipos fixos, migração gradual dos likes antigos e cache em memória para posts populares."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/16-twitter-snowflake-ids.md",
+   "slug": "twitter-snowflake-ids",
+   "titulo": "Como o Twitter gera IDs únicos e ordenáveis com o Snowflake",
+   "empresa": "Twitter",
+   "ano": 2010,
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://github.com/twitter-archive/snowflake/tree/snowflake-2010",
+    "https://blog.x.com/engineering/en_us/a/2010/announcing-snowflake"
+   ],
+   "resumo": "Sem sequence no Cassandra, IDs de 64 bits = 41 bits de tempo + 10 de máquina + 12 de sequência, gerados sem coordenação e ordenáveis por tempo."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/17-instagram-ids-sharding-postgres.md",
+   "slug": "instagram-ids-sharding-postgres",
+   "titulo": "Como o Instagram gera IDs e faz sharding lógico no Postgres",
+   "empresa": "Instagram",
+   "ano": 2012,
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://media.postgresql.org/sfpug/instagram_sfpug.pdf",
+    "https://instagram-engineering.com/1cf5a71e5a5c"
+   ],
+   "resumo": "Milhares de shards lógicos mapeados em poucos servidores físicos e IDs de 64 bits (tempo + shard + sequência) gerados dentro do próprio Postgres."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/18-google-spanner-truetime.md",
+   "slug": "google-spanner-truetime",
+   "titulo": "Como o Google Spanner usa relógios atômicos e GPS (TrueTime) para consistência global",
+   "empresa": "Google",
+   "ano": 2012,
+   "dificuldade": "staff",
+   "frequencia": "alta",
+   "fontes": [
+    "https://research.google/pubs/spanner-googles-globally-distributed-database-2/"
+   ],
+   "resumo": "Em vez de esconder a incerteza dos relógios, a API de tempo a expõe como intervalo e o commit espera essa incerteza passar, dando transações externamente consistentes."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/19-uber-h3-indice-hexagonal.md",
+   "slug": "uber-h3-indice-hexagonal",
+   "titulo": "Como o Uber indexa o mapa com hexágonos (H3)",
+   "empresa": "Uber",
+   "ano": 2018,
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.uber.com/blog/h3/"
+   ],
+   "resumo": "Ícosaedro projetado na Terra e ladrilhado com hexágonos de vizinhos equidistantes, com índice de 64 bits e 16 resoluções para agregar eventos geográficos."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/20-facebook-hyperloglog-presto.md",
+   "slug": "facebook-hyperloglog-presto",
+   "titulo": "Como o Facebook conta valores distintos com ~1 KB usando HyperLogLog no Presto",
+   "empresa": "Facebook",
+   "ano": 2018,
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://engineering.fb.com/2018/12/13/data-infrastructure/hyperloglog/"
+   ],
+   "resumo": "COUNT DISTINCT levava dias e terabytes; sketches HLL de cerca de 1 KB são armazenados e mesclados para roll-ups rápidos com erro pequeno."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/21-reddit-contagem-views-hyperloglog.md",
+   "slug": "reddit-contagem-views-hyperloglog",
+   "titulo": "Como o Reddit conta views únicas de posts com HyperLogLog",
+   "empresa": "Reddit",
+   "ano": 2018,
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.infoq.com/presentations/algorithms-counting-reddit",
+    "https://www.redditinc.com/blog/view-counting-at-reddit"
+   ],
+   "resumo": "Guardar o conjunto exato de espectadores por post era inviável; sketches HLL no Redis dão contagem aproximada com memória fixa e baixa."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/22-figma-multiplayer-servidor-autoritativo.md",
+   "slug": "figma-multiplayer-servidor-autoritativo",
+   "titulo": "Como o Figma faz colaboração em tempo real sem OT, com servidor autoritativo",
+   "empresa": "Figma",
+   "ano": 2019,
+   "dificuldade": "staff",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.figma.com/blog/how-figmas-multiplayer-technology-works/"
+   ],
+   "resumo": "OT era complexo demais; o servidor ordena atualizações por propriedade, em abordagem inspirada em CRDTs, com regras próprias para ordem de filhos e reparenting."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/23-netflix-personalizacao-artwork.md",
+   "slug": "netflix-personalizacao-artwork",
+   "titulo": "Como a Netflix escolhe a capa de cada título para cada usuário com bandits",
+   "empresa": "Netflix",
+   "ano": 2018,
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://qconsf.com/sf2018/system/files/presentation-slides/2018-11_-_qcon_artwork_personalization_talk.pdf",
+    "https://netflixtechblog.com/artwork-personalization-c589f074ad76"
+   ],
+   "resumo": "Escolher a imagem é um problema de contextual bandit com feedback parcial, avaliado offline por estimadores como IPS, sem esperar ciclos de A/B."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/24-dropbox-nucleus-motor-de-sincronizacao.md",
+   "slug": "dropbox-nucleus-motor-de-sincronizacao",
+   "titulo": "Como o Dropbox reescreveu o motor de sincronização (Nucleus) em Rust",
+   "empresa": "Dropbox",
+   "ano": 2020,
+   "dificuldade": "staff",
+   "frequencia": "alta",
+   "fontes": [
+    "https://dropbox.tech/infrastructure/rewriting-the-heart-of-our-sync-engine"
+   ],
+   "resumo": "Sem IDs estáveis de arquivo e com consistência fraca, reescreveram com núcleo quase single-thread determinístico, testável por simulação reproduzível."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/25-stripe-idempotency-keys.md",
+   "slug": "stripe-idempotency-keys",
+   "titulo": "Como o Stripe evita cobrança duplicada com chaves de idempotência",
+   "empresa": "Stripe",
+   "ano": 2017,
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://stripe.com/blog/idempotency"
+   ],
+   "resumo": "Falha de rede deixa o cliente sem saber se a cobrança ocorreu; a chave de idempotência no POST permite retry seguro com backoff exponencial e jitter."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/26-cloudflare-rate-limiting-janela-deslizante.md",
+   "slug": "cloudflare-rate-limiting-janela-deslizante",
+   "titulo": "Como a Cloudflare faz rate limiting para milhões de domínios com janela deslizante aproximada",
+   "empresa": "Cloudflare",
+   "ano": 2017,
+   "dificuldade": "senior",
+   "frequencia": "media",
+   "fontes": [
+    "https://blog.cloudflare.com/counting-things-a-lot-of-different-things/",
+    "https://blog.cloudflare.com/how-we-built-rate-limiting-capable-of-scaling-to-millions-of-domains/"
+   ],
+   "resumo": "Leaky bucket exigia operações atômicas que o memcache não tem; uma aproximação de janela deslizante e contagem local por data center resolveu."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/27-google-maglev-hash-consistente.md",
+   "slug": "google-maglev-hash-consistente",
+   "titulo": "Como o Google Maglev balanceia carga em software com hashing consistente",
+   "empresa": "Google",
+   "ano": 2016,
+   "dificuldade": "staff",
+   "frequencia": "media",
+   "fontes": [
+    "https://research.google/pubs/maglev-a-fast-and-reliable-software-network-load-balancer/"
+   ],
+   "resumo": "Load balancer em servidores comuns que combina hashing consistente e rastreio de conexões para não quebrar conexões quando máquinas falham."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/28-discord-trilhoes-de-mensagens.md",
+   "slug": "discord-trilhoes-de-mensagens",
+   "titulo": "Como o Discord armazena trilhões de mensagens",
+   "empresa": "Discord",
+   "ano": 2023,
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://discord.com/blog/how-discord-stores-trillions-of-messages"
+   ],
+   "resumo": "Cassandra com hot partitions virou ScyllaDB atrás de serviços de dados em Rust que coalescem requisições iguais e roteiam por canal"
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/29-figma-sharding-horizontal-postgres.md",
+   "slug": "figma-sharding-horizontal-postgres",
+   "titulo": "Como o Figma fez sharding horizontal do Postgres",
+   "empresa": "Figma",
+   "ano": 2024,
+   "dificuldade": "staff",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.figma.com/blog/how-figmas-databases-team-lived-to-tell-the-scale/"
+   ],
+   "resumo": "Tabelas gigantes no RDS: sharding lógico via views antes do físico, colos e proxy DBProxy"
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/30-notion-sharding-postgres.md",
+   "slug": "notion-sharding-postgres",
+   "titulo": "Sharding do Postgres no Notion com 480 shards lógicos",
+   "empresa": "Notion",
+   "ano": 2021,
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.notion.com/blog/sharding-postgres-at-notion"
+   ],
+   "resumo": "Risco de wraparound de transações: 480 shards lógicos em 32 hosts por workspace, migração com double-write e audit log"
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/31-slack-migracao-para-vitess.md",
+   "slug": "slack-migracao-para-vitess",
+   "titulo": "Slack migra o MySQL para o Vitess",
+   "empresa": "Slack",
+   "ano": 2020,
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://slack.engineering/scaling-datastores-at-slack-with-vitess/"
+   ],
+   "resumo": "Sharding por workspace gerava hotspots; Vitess permitiu shardear por outras chaves, migrando por 3 anos"
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/32-uber-schemaless-mysql.md",
+   "slug": "uber-schemaless-mysql",
+   "titulo": "Schemaless: datastore do Uber sobre MySQL",
+   "empresa": "Uber",
+   "ano": 2016,
+   "dificuldade": "staff",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.uber.com/blog/schemaless-part-one-mysql-datastore/"
+   ],
+   "resumo": "Sem banco pronto que servisse, Uber construiu KV append-only sobre MySQL shardeado com triggers e índices eventuais"
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/33-uber-postgres-para-mysql.md",
+   "slug": "uber-postgres-para-mysql",
+   "titulo": "Por que o Uber trocou Postgres por MySQL",
+   "empresa": "Uber",
+   "ano": 2016,
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.uber.com/blog/postgres-to-mysql-migration/"
+   ],
+   "resumo": "Write amplification, replicação pesada e upgrades caros no Postgres levaram à troca por MySQL"
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/34-dropbox-magic-pocket.md",
+   "slug": "dropbox-magic-pocket",
+   "titulo": "Magic Pocket: o Dropbox sai da nuvem",
+   "empresa": "Dropbox",
+   "ano": 2016,
+   "dificuldade": "staff",
+   "frequencia": "alta",
+   "fontes": [
+    "https://dropbox.tech/infrastructure/inside-the-magic-pocket"
+   ],
+   "resumo": "Armazenamento próprio em exabytes: blocos imutáveis de 4MB, erasure coding e Master central em vez de consenso"
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/35-github-gh-ost-migracao-de-schema.md",
+   "slug": "github-gh-ost-migracao-de-schema",
+   "titulo": "gh-ost: migração de schema online sem triggers",
+   "empresa": "GitHub",
+   "ano": 2016,
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://blog.github.com/news-insights/company-news/gh-ost-github-s-online-migration-tool-for-mysql/"
+   ],
+   "resumo": "Em vez de triggers, lê o binlog e aplica numa tabela fantasma, com throttle e pausa"
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/36-stripe-migracao-online-de-dados.md",
+   "slug": "stripe-migracao-online-de-dados",
+   "titulo": "Migrações online no Stripe com dual-write",
+   "empresa": "Stripe",
+   "ano": 2017,
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://stripe.com/blog/online-migrations"
+   ],
+   "resumo": "Reestruturar centenas de milhões de Subscriptions sem downtime: dual-write em 4 fases, backfill e Scientist"
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/37-shopify-balanceamento-de-shards.md",
+   "slug": "shopify-balanceamento-de-shards",
+   "titulo": "Mover lojas entre shards sem downtime na Shopify",
+   "empresa": "Shopify",
+   "ano": 2021,
+   "dificuldade": "senior",
+   "frequencia": "media",
+   "fontes": [
+    "https://shopify.engineering/mysql-database-shard-balancing-terabyte-scale"
+   ],
+   "resumo": "Ghostferry copia a loja e repete o binlog; breve cutover troca a rota na tabela de roteamento"
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/38-facebook-tao-grafo-social.md",
+   "slug": "facebook-tao-grafo-social",
+   "titulo": "TAO: o armazenamento de grafo do Facebook",
+   "empresa": "Facebook",
+   "ano": 2013,
+   "dificuldade": "staff",
+   "frequencia": "alta",
+   "fontes": [
+    "https://engineering.fb.com/2013/06/25/core-infra/tao-the-power-of-the-graph/"
+   ],
+   "resumo": "MySQL+memcache sofriam com o grafo social: API de objetos e associações com cache em duas camadas"
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/39-amazon-dynamo.md",
+   "slug": "amazon-dynamo",
+   "titulo": "Dynamo: KV sempre disponível da Amazon",
+   "empresa": "Amazon",
+   "ano": 2007,
+   "dificuldade": "staff",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.amazon.science/publications/dynamo-amazons-highly-available-key-value-store"
+   ],
+   "resumo": "Abre mão de consistência em falhas para ficar sempre disponível, com versionamento e resolução na aplicação"
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/40-openai-escalando-postgresql.md",
+   "slug": "openai-escalando-postgresql",
+   "titulo": "OpenAI escala PostgreSQL para 800 milhões de usuários",
+   "empresa": "OpenAI",
+   "ano": 2026,
+   "dificuldade": "staff",
+   "frequencia": "media",
+   "fontes": [
+    "https://openai.com/index/scaling-postgresql/"
+   ],
+   "resumo": "Primário único com ~50 réplicas, escritas pesadas em sharding e cache leasing contra tempestades de miss"
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/41-facebook-f4-armazenamento-warm.md",
+   "slug": "facebook-f4-armazenamento-warm",
+   "titulo": "f4: armazenamento de blobs mornos do Facebook",
+   "empresa": "Facebook",
+   "ano": 2014,
+   "dificuldade": "staff",
+   "frequencia": "media",
+   "fontes": [
+    "https://engineering.fb.com/2014/10/08/core-infra/f4-facebook-s-warm-blob-storage-system/"
+   ],
+   "resumo": "Separar blobs quentes e mornos e baixar replicação de 3,6 para ~2,1 no sistema f4"
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/42-facebook-memcache-em-escala.md",
+   "slug": "facebook-memcache-em-escala",
+   "titulo": "Escalando o memcache no Facebook",
+   "empresa": "Facebook",
+   "ano": 2013,
+   "dificuldade": "staff",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.usenix.org/conference/nsdi13/technical-sessions/presentation/nishtala"
+   ],
+   "resumo": "Memcached virou KV distribuído de bilhões de req/s priorizando desempenho e disponibilidade sobre consistência"
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/43-facebook-haystack-fotos.md",
+   "slug": "facebook-haystack-fotos",
+   "titulo": "Haystack: armazenamento de fotos do Facebook",
+   "empresa": "Facebook",
+   "ano": 2010,
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.usenix.org/conference/osdi10/finding-needle-haystack-facebooks-photo-storage"
+   ],
+   "resumo": "Fotos em arquivos grandes com índice em memória para evitar I/O de metadados do filesystem"
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/44-cloudflare-quicksilver-v2.md",
+   "slug": "cloudflare-quicksilver-v2",
+   "titulo": "Quicksilver v2: KV global da Cloudflare",
+   "empresa": "Cloudflare",
+   "ano": 2025,
+   "dificuldade": "staff",
+   "frequencia": "media",
+   "fontes": [
+    "https://blog.cloudflare.com/quicksilver-v2-evolution-of-a-globally-distributed-key-value-store-part-1/"
+   ],
+   "resumo": "Cópia total em cada servidor virou papéis de réplica e proxy com cache persistente e MVCC"
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/45-linkedin-espresso.md",
+   "slug": "linkedin-espresso",
+   "titulo": "Espresso: document store distribuído do LinkedIn",
+   "empresa": "LinkedIn",
+   "ano": 2015,
+   "dificuldade": "senior",
+   "frequencia": "media",
+   "fontes": [
+    "https://engineering.linkedin.com/espresso/introducing-espresso-linkedins-hot-new-distributed-document-store"
+   ],
+   "resumo": "Substituir bancos relacionais caros e KVs limitados por um document store tolerante a falhas"
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/46-cloudflare-regex-backtracking-waf-2019.md",
+   "slug": "cloudflare-regex-backtracking-waf-2019",
+   "titulo": "Cloudflare: regex com backtracking derruba o edge inteiro e rollout em etapas",
+   "empresa": "Cloudflare",
+   "ano": 2019,
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/"
+   ],
+   "resumo": "Uma regra de WAF com regex de backtracking excessivo, distribuída globalmente em segundos, levou CPU a ~100% em todo o edge (cerca de 27 min de indisponibilidade). Correção: reintroduzir a proteção de CPU, perfilar regras nos testes, migrar para engines com garantia de tempo (re2/Rust) e fazer rollout em etapas."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/47-cloudflare-pingora-proxy-rust-pool-compartilhado.md",
+   "slug": "cloudflare-pingora-proxy-rust-pool-compartilhado",
+   "titulo": "Cloudflare Pingora: substituir NGINX por proxy multithread em Rust para reaproveitar conexões",
+   "empresa": "Cloudflare",
+   "ano": 2022,
+   "dificuldade": "staff",
+   "frequencia": "media",
+   "fontes": [
+    "https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/"
+   ],
+   "resumo": "O modelo de workers isolados do NGINX fragmentava os pools de conexão; o Pingora usa threads com pool compartilhado e work stealing. Resultado: mais de 1 trilhão de req/dia, ~70% menos CPU, ~67% menos memória e reuso de conexão de um cliente subindo de 87,1% para 99,92%."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/48-discord-read-states-go-para-rust-gc.md",
+   "slug": "discord-read-states-go-para-rust-gc",
+   "titulo": "Discord: eliminar picos de latência do GC portando Read States de Go para Rust",
+   "empresa": "Discord",
+   "ano": 2020,
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://discord.com/blog/why-discord-is-switching-from-go-to-rust"
+   ],
+   "resumo": "O GC do Go varria um enorme cache LRU e causava picos de latência a cada ~2 min; encolher o cache piorava o p99. Em Rust a memória é liberada imediatamente, sem picos, e a capacidade do cache subiu para 8 milhões de Read States."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/49-meta-katran-l4-load-balancer-xdp-ebpf.md",
+   "slug": "meta-katran-l4-load-balancer-xdp-ebpf",
+   "titulo": "Meta Katran: load balancer L4 em XDP/eBPF que roda junto dos backends",
+   "empresa": "Meta (Facebook)",
+   "ano": 2018,
+   "dificuldade": "staff",
+   "frequencia": "media",
+   "fontes": [
+    "https://engineering.fb.com/2018/05/22/open-source/open-sourcing-katran-a-scalable-network-load-balancer/"
+   ],
+   "resumo": "O L4LB baseado em IPVS consumia muita CPU e exigia máquinas dedicadas. O Katran executa um programa BPF logo após a NIC, com mapas por CPU sem locks, e escala linearmente com as filas RX; usa DSR e cache LRU de conexões."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/50-meta-outage-2021-bgp-dns-backbone.md",
+   "slug": "meta-outage-2021-bgp-dns-backbone",
+   "titulo": "Meta: comando de manutenção derruba o backbone e o DNS some da internet",
+   "empresa": "Meta (Facebook)",
+   "ano": 2021,
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/"
+   ],
+   "resumo": "Um comando de capacidade desconectou o backbone global (a ferramenta de auditoria que deveria bloqueá-lo tinha um bug) e os DNS retiraram seus anúncios BGP ao perder os data centers. Ferramentas internas dependiam do mesmo DNS e a recuperação exigiu acesso físico; a religação foi escalonada graças aos exercícios 'storm'."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/51-aws-s3-outage-2017-comando-e-celulas.md",
+   "slug": "aws-s3-outage-2017-comando-e-celulas",
+   "titulo": "AWS S3 us-east-1 2017: input errado remove capacidade e acelera o particionamento em células",
+   "empresa": "Amazon (AWS)",
+   "ano": 2017,
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://aws.amazon.com/message/41926/"
+   ],
+   "resumo": "Um parâmetro digitado errado num playbook removeu servidores dos subsistemas de index e placement, que precisaram de restart completo (cerca de 4h17 de interrupção). Correções: remoção mais lenta com piso de capacidade, auditoria de ferramentas e mais partições (células) no index; o dashboard de status também dependia do S3."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/52-aws-shuffle-sharding-isolamento-multitenant.md",
+   "slug": "aws-shuffle-sharding-isolamento-multitenant",
+   "titulo": "AWS: shuffle sharding para isolar clientes ruidosos (Route 53)",
+   "empresa": "Amazon (AWS)",
+   "ano": 2019,
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://builder.aws.com/content/3F06NpJ8YeoIGP8VHTw4n81pFn8/workload-isolation-using-shuffle-sharding"
+   ],
+   "resumo": "Cada cliente recebe uma combinação única de workers, de modo que um cliente problemático afeta poucos outros: 8 workers em pares dão 28 shards (impacto ~1/28 vs 25% no sharding comum). No Route 53, 2.048 name servers virtuais com shards de 4 dão ~730 bilhões de combinações."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/53-aws-timeouts-retries-backoff-jitter.md",
+   "slug": "aws-timeouts-retries-backoff-jitter",
+   "titulo": "AWS: timeouts, retries e backoff com jitter sem amplificar a sobrecarga",
+   "empresa": "Amazon (AWS)",
+   "ano": 2019,
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter"
+   ],
+   "resumo": "Retries são 'egoístas': 3 retries em cada uma de 5 camadas multiplicam a carga do banco por 243x. A Amazon recomenda retry em uma só camada, backoff exponencial com teto, token bucket local (SDK desde 2016), jitter e só retentar operações idempotentes."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/54-aws-static-stability-zonas-de-disponibilidade.md",
+   "slug": "aws-static-stability-zonas-de-disponibilidade",
+   "titulo": "AWS: estabilidade estática com AZs, separando control plane de data plane",
+   "empresa": "Amazon (AWS)",
+   "ano": 2019,
+   "dificuldade": "staff",
+   "frequencia": "media",
+   "fontes": [
+    "https://builder.aws.com/content/3K9SiqiJ369TGkkGzqPM95BuYWI/static-stability-using-availability-zones"
+   ],
+   "resumo": "Sistemas devem estar prontos para falhas antes delas acontecerem: frotas stateless em 3+ AZs com 50% de sobreprovisionamento (cada AZ a ~66% da carga testada), sem depender de escalar durante o incidente. Deploys por AZ em dias diferentes e serviços zonais mantêm a chance de evitar uma AZ falha em 2/3 em vez de (2/3)^N."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/55-github-mysql-ha-orchestrator-raft-consul.md",
+   "slug": "github-mysql-ha-orchestrator-raft-consul",
+   "titulo": "GitHub: failover de MySQL em 10-13s com orchestrator/raft, Consul e proxy HAProxy",
+   "empresa": "GitHub",
+   "ano": 2018,
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://blog.github.com/engineering/infrastructure/mysql-high-availability-at-github/"
+   ],
+   "resumo": "VIPs e DNS dependiam do primário falho cooperar, com risco de split-brain. A solução usa orchestrator em cluster raft multi-DC, publica o novo primário no Consul e atualiza o pool de escrita do GLB/HAProxy via consul-template; a interrupção típica é de 10 a 13 s."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/56-google-sre-handling-overload-throttling-criticidade.md",
+   "slug": "google-sre-handling-overload-throttling-criticidade",
+   "titulo": "Google SRE: sobrecarga com throttling no cliente, criticidade e retry budgets",
+   "empresa": "Google",
+   "ano": 2017,
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://sre.google/sre-book/handling-overload/"
+   ],
+   "resumo": "Clientes rejeitam localmente quando requests >= K x accepts (K=2, janela de 2 min); requisições têm 4 níveis de criticidade propagados nas RPCs e retry budget de 10% por cliente e 3 tentativas por request. O orçamento reduz a amplificação de retries de ~3x para ~1,1x."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/57-google-sre-cascading-failures-load-shedding.md",
+   "slug": "google-sre-cascading-failures-load-shedding",
+   "titulo": "Google SRE: falhas em cascata, load shedding e degradação graciosa",
+   "empresa": "Google",
+   "ano": 2017,
+   "dificuldade": "staff",
+   "frequencia": "alta",
+   "fontes": [
+    "https://sre.google/sre-book/addressing-cascading-failures/"
+   ],
+   "resumo": "Quando um cluster cai, a carga se desloca e retries amplificam o problema; as defesas são load shedding (503 acima do limite), filas curtas com LIFO/CoDel, deadlines propagados e retry em uma camada só. Exemplo da fonte: três retries em três camadas geram 64 tentativas no banco."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/58-slack-arquitetura-celular-az-gray-failure.md",
+   "slug": "slack-arquitetura-celular-az-gray-failure",
+   "titulo": "Slack: migração para arquitetura celular após falha cinzenta de rede entre AZs",
+   "empresa": "Slack",
+   "ano": 2023,
+   "dificuldade": "staff",
+   "frequencia": "alta",
+   "fontes": [
+    "https://slack.engineering/slacks-migration-to-a-cellular-architecture/"
+   ],
+   "resumo": "Em 30/06/2021 um link intermitente entre AZs causou erros visíveis mesmo com Slack multi-AZ. Cada AZ virou uma célula (tráfego isolado por AZ) e o drain é feito reponderando clusters no Envoy via xDS (Rotor) nas bordas, com meta de tirar a maior parte do tráfego em 5 min."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/59-uber-ringpop-gossip-consistent-hashing.md",
+   "slug": "uber-ringpop-gossip-consistent-hashing",
+   "titulo": "Uber Ringpop: sharding de aplicação com gossip SWIM e consistent hashing",
+   "empresa": "Uber",
+   "ano": 2016,
+   "dificuldade": "senior",
+   "frequencia": "media",
+   "fontes": [
+    "https://www.uber.com/blog/ringpop-open-source-nodejs-library/"
+   ],
+   "resumo": "O serviço geoespacial mantinha todos os veículos em memória e varria todos a cada pedido. O Ringpop faz instâncias descobrirem umas às outras por gossip SWIM, atribui trabalho por consistent hashing e encaminha requests ao nó dono, dispensando rebalanceamento manual."
+  },
+  {
+   "categoria": "casos-reais",
+   "arquivo": "entrevistas/casos-reais/60-stackoverflow-arquitetura-poucos-servidores.md",
+   "slug": "stackoverflow-arquitetura-poucos-servidores",
+   "titulo": "Stack Overflow: escalar com poucos servidores, cache L1/L2 e monolito multi-tenant",
+   "empresa": "Stack Overflow",
+   "ano": 2016,
+   "dificuldade": "pleno",
+   "frequencia": "media",
+   "fontes": [
+    "https://nickcraver.com/blog/2016/02/17/stack-overflow-the-architecture-2016-edition/"
+   ],
+   "resumo": "Com 9 servidores web IIS e 4 SQL Servers, o site atendeu ~209 milhões de requests HTTP em um dia, com render médio de ~22,7 ms nas páginas de pergunta. A receita: um único app multi-tenant, cache L1 local mais L2 Redis com invalidação por pub/sub, Elasticsearch para busca e uma camada de serviço para tags. Observação: fonte é o blog pessoal de Nick Craver, engenheiro da empresa na época, não o blog corporativo."
   }
  ]
 }

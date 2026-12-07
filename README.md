@@ -149,7 +149,7 @@ Nada sai do seu navegador. Sem contas, sem rastreadores, sem cookies. Tema, pref
 ```
 INDICE.md              porta de entrada do atlas: assuntos, status e ordem de planejamento
 assuntos/<assunto>/    INDICE.md do assunto e um arquivo (ou subpasta) por tópico
-entrevistas/           85 perguntas de entrevista técnica com resposta modelo (system design, incidentes, OO, conceituais)
+entrevistas/           85 perguntas de entrevista técnica com resposta modelo + 60 casos reais de empresas
 _pesquisa/             escopo e fronteiras dos assuntos, tópicos planejados, fontes e verificador
 site/                  o site (Astro + React); casos em site/src/cases/
 docs/                  decisões, planejamento visual e a imagem deste README
