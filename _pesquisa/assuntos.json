@@ -615,6 +615,32 @@
         "transporte de mensagens (8)",
         "eventos de analytics de produto (23)"
       ]
+    },
+    {
+      "n": 31,
+      "slug": "geoespacial-e-localizacao",
+      "escopo": [
+        "modelos de dados geográficos: pontos, linhas, polígonos, sistemas de referência de coordenadas e projeções",
+        "cálculo de distância e geometria na esfera e no plano",
+        "indexação espacial: grades hierárquicas, árvores R, curvas de preenchimento de espaço",
+        "consultas de proximidade, vizinhos mais próximos e cercas geográficas",
+        "geocodificação direta e reversa, normalização de endereços",
+        "rotas, grafos viários, tempo de deslocamento e matrizes de distância",
+        "rastreamento de localização em tempo real e ingestão de posições",
+        "mapas no cliente: tiles vetoriais e raster, agregação para visualização",
+        "privacidade e precisão de dados de localização"
+      ],
+      "topicos_obrigatorios": [
+        "indexação espacial",
+        "geocodificação",
+        "privacidade de dados de localização"
+      ],
+      "nao_cobre": [
+        "busca textual (23)",
+        "processamento de streams em geral (30)",
+        "fusos horários (14)",
+        "CDN e cache HTTP (5)"
+      ]
     }
   ],
   "fronteiras": [
@@ -713,6 +739,10 @@
     {
       "tema": "webhooks",
       "dono": "saída em 9; consumo de terceiros em 25"
+    },
+    {
+      "tema": "dados geográficos",
+      "dono": "modelo, índice e consultas espaciais em 31; tipos de coluna e índices do banco em geral em 4; minimização e retenção de dados pessoais em 17"
     }
   ]
 }

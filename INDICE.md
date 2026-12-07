@@ -58,6 +58,7 @@ Legenda de status: ✅ pronto · ⏳ pendente
 | 28 | [dominios-especializados](assuntos/dominios-especializados/INDICE.md) | construir sistema de tempo real, embarcado/IoT ou jogo | ✅ |
 | 29 | [identidade-e-acesso](assuntos/identidade-e-acesso/INDICE.md) | houver login, sessões, permissões ou identidade entre serviços | ✅ |
 | 30 | [engenharia-de-dados-e-analitica](assuntos/engenharia-de-dados-e-analitica/INDICE.md) | houver ETL, pipelines, streams, warehouse ou qualidade de dados | ✅ |
+| 31 | [geoespacial-e-localizacao](assuntos/geoespacial-e-localizacao/INDICE.md) | houver coordenadas, mapas, proximidade, geocodificação, rotas ou rastreamento | ✅ |
 
 ## Bastidores
 `_pesquisa/` guarda a lista de assuntos e fronteiras (`assuntos.json`), o modelo de tópico, os tópicos definidos por assunto e o registro de todas as fontes abertas. O agente consumidor não precisa ler essa pasta.

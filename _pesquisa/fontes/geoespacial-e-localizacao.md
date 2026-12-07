@@ -1,0 +1,273 @@
+# Fontes abertas: geoespacial-e-localizacao
+
+Registro bruto das URLs abertas na pesquisa dos 25 tópicos, sem duplicatas, agrupadas por tipo. Formato: URL | tópicos que a usaram | o que embasa. Leituras parciais ou só de metadados vêm indicadas.
+
+## Livros
+
+- https://faculty.kfupm.edu.sa/crp/bramadan/crp515-092/Textbook/Chapter06-Uncertainty.pdf | 01 | Slides do cap. 6 de Longley et al.: incerteza, fontes de erro, escala e agregação, vetor x raster
+- https://livebook.manning.com/book/postgis-in-action-second-edition/table-of-contents | 02 | Sumário de PostGIS in Action (geometria, geografia, raster)
+- https://www.usgs.gov/publications/map-projections-a-working-manual | 03 | Snyder: classificação por propriedade e escala (só página oficial)
+- https://www.oc.nps.edu/oc2902w/maps/synder.pdf | 04 | Excerto introdutório de Snyder: esfera x elipsoide, achatamento, geoide
+- https://www.cambridge.org/core/books/computational-geometry-in-c/search-and-intersection/C6F1EC3B8FA75FB4FADC3DBA35DE4D6C | 05 | O'Rourke, cap. 7: ponto em polígono (só resumo do capítulo)
+- https://shop.elsevier.com/books/foundations-of-multidimensional-and-metric-data-structures/samet/978-0-12-369446-1 | 06 | Sumário de Samet (texto não aberto)
+- https://www.educate.elsevier.com/book/details/9780123694461 | 10 | Página oficial de Samet (sumário; texto não aberto)
+- https://spawn08.github.io/system-design-interview/software_system_design/proximity_service/ | 08 | Notas de leitura de terceiros do capítulo Proximity Service (Xu e Lam, vol. 2)
+- https://livebook.manning.com/book/postgis-in-action-third-edition/chapter-9 | 09 | Abertura e sumário do cap. 9 (proximidade com índice e teste exato)
+- https://www.naaccr.org/wp-content/uploads/2016/11/Geocoding_Best_Practices.pdf | 11 | Goldberg, normalização x padronização (404; citado por conhecimento consolidado)
+- https://www.manning.com/books/postgis-in-action-third-edition | 12, 21, 25 | Página da editora de PostGIS in Action (sem texto de capítulos; escopo e funções de blocos vetoriais)
+- https://livebook.manning.com/book/postgis-in-action-third-edition/chapter-2/v-6 | 25 | Trecho de amostra: tipos nativos do banco sem suporte funcional para GIS
+- https://oobrien.com/2011/02/review-openstreetmap-using-and-enhancing-the-free-map-of-the-world/ | 13 | Resenha do livro de Ramm, Topf e Chilton: particularidades e convenções por país (livro não aberto)
+- https://algs4.cs.princeton.edu/44sp/ | 14 | Sedgewick e Wayne: Dijkstra, relaxamento, Bellman-Ford, complexidade
+- https://www.google.com/books/feeds/volumes?q=%22Algorithm+Engineering%22+%22Selected+Results+and+Surveys%22+Bast | 15 | Registro bibliográfico (Kliemann e Sanders); texto não aberto
+- https://vufind.katalog.k.utb.cz/Record/kn-ocn896212133/TOC | 16 | Sumário de Toth e Vigo (2ª ed.)
+- https://press.princeton.edu/books/paperback/9780691163529/in-pursuit-of-the-traveling-salesman | 16 | Página da editora de Cook (descrição geral)
+- https://www.google.com/books/feeds/volumes?q=isbn:9781461416289 | 18 | Metadados do livro de Zheng e Zhou (texto não aberto)
+- https://study-notes-dge.pages.dev/system-design/system-design-interview/volume2/ch02-nearby-friends | 19 | Resumo de terceiros de Nearby Friends (Xu e Lam, vol. 2): última posição com TTL, canal por usuário
+- https://chenxing-cao.gitbook.io/space/system-design/ddia/chapter-8 | 19 | Resumo de terceiros do cap. 8 de DDIA: relógios de parede x monotônicos
+- https://dataintensive.net/ | 25 | Página oficial de DDIA (visão geral; citado por conhecimento consolidado)
+- https://shop.elsevier.com/books/moving-objects-databases/g%C3%BCting/9780120887996 | 20 | Güting e Schneider, Moving Objects Databases: descrição e sumário
+- https://scottmurray.org/work/d3-book-2e | 22 | Página oficial do livro de Murray (geomapping; capítulo não aberto)
+- https://github.com/uwcartlab/webmapping | 22 | Workbook aberto de web mapping
+- https://www.press.uChicago.edu/dam/ucp/books/pdf/course_intro/978-0-226-43592-3_course_intro.pdf | 23 | Registro de Monmonier, How to Lie with Maps (PDF sem texto legível)
+- https://www.cis.upenn.edu/~aaroth/Papers/privacybook.pdf | 24 | Dwork e Roth: definição de privacidade diferencial, Laplace, composição
+
+## Artigos
+
+- https://datatracker.ietf.org/doc/html/rfc7946 | 02, 03 | RFC 7946: tipos, lon/lat, orientação, antimeridiano, 6 casas, bbox em polos, altitude
+- https://www.rfc-editor.org/rfc/rfc7946 | 25 | RFC 7946: ordem lon-lat, WGS 84, antimeridiano, precisão, anel mão direita
+- https://arxiv.org/pdf/1109.4448 | 04 | Karney, Algorithms for geodesics: problemas direto e inverso, falha de Vincenty em quase-antípodas, área geodésica
+- https://www.cs.cmu.edu/~quake/robust.html | 05 | Shewchuk: predicados robustos adaptativos
+- https://aiichironakano.github.io/cs653/Moon-HilbertCurve-TKDE01.pdf | 07 | Moon et al.: aglomerados proporcionais ao perímetro, Hilbert x Z
+- https://www.cs.umd.edu/users/hjs/pubs/geoencycl.pdf | 07 | Samet: ordens Morton, Peano-Hilbert, Gray, U
+- https://www.cs.umd.edu/users/hjs/pubs/incnear.pdf | 08 | Hjaltason e Samet: k-NN incremental com fila de prioridade
+- https://infolab.usc.edu/csci585/Spring2010/den_ar/nn.pdf | 08 | Roussopoulos et al.: busca em profundidade com MINDIST e MINMAXDIST
+- https://db.in.tum.de/~kipf/papers/approx.pdf | 09 | Kipf et al.: células interiores e de fronteira, árvore de prefixos
+- https://www.cs.umd.edu/users/hjs/pubs/jacoxtods07.pdf | 10 | Jacox e Samet: filtro e refinamento, estratégias de junção, partição, ponto de referência
+- https://ideas.repec.org/a/sae/envirb/v37y2010i4p682-703.html | 13 | Haklay 2010: exatidão posicional e cobertura de dados voluntários (só resumo)
+- https://www.isi.edu/results/publications/19704/from-text-to-geographic-coordinates-the-current-state-of-geocoding/ | 12 | Goldberg et al.: componentes do processo e fontes de erro (só resumo)
+- https://arxiv.org/html/2503.18888 | 12 | Revisão sistemática de geocodificação: etapas, interpolação, métricas (primeiros 100 mil caracteres)
+- https://agenciagov.ebc.com.br/noticias/202406/censo-2022-brasil-tem-106-8-milhoes-de-enderecos-e-22-8-deles-nao-tem-numero | 11 | Endereços sem número no CNEFE 2022
+- https://arxiv.org/pdf/1504.05140 | 14, 15 | Levantamento de planejamento de rotas: A*, ALT, CH, CRP, baldes muitos-para-muitos
+- https://ae.iti.kit.edu/1536.php | 14 | Contraction Hierarchies: atalhos, busca de testemunha
+- https://www.cs.princeton.edu/courses/archive/spring06/cos423/Handouts/GH05.pdf | 14 | ALT: desigualdade triangular, marcos
+- https://microsoft.com/en-us/research/wp-content/uploads/2010/01/alternativeSea2010.pdf | 14 | Rotas alternativas admissíveis e via única
+- https://ae.iti.kit.edu/documents/research/routeplanning/distTable.pdf | 15 | Algoritmo de baldes e custo de tabelas grandes
+- https://arxiv.org/pdf/2206.02127 | 15 | Resíduo sobre roteador, incerteza, calibração por segmento
+- https://arxiv.org/abs/2108.11482 | 15 | GNN para ETA (só resumo)
+- https://www.cirrelt.ca/DocumentsTravail/CIRRELT-2011-62.pdf | 16 | Revisão de VRP dinâmico
+- https://arxiv.org/pdf/2310.13810 | 16 | Lote x guloso, pareamento bipartido
+- https://arxiv.org/abs/2310.13810 | 16 | Resumo do mesmo artigo e pesos do pareamento
+- https://arxiv.org/abs/2105.13389 | 17 | Geolocalização por IP menos exata em rede móvel
+- https://www.microsoft.com/en-us/research/publication/hidden-markov-map-matching-noise-sparseness/ | 18 | Resumo e dataset de Newson e Krumm
+- https://www.microsoft.com/en-us/research/wp-content/uploads/2016/12/map-matching-ACM-GIS-camera-ready.pdf | 18 | Newson e Krumm, texto integral: HMM, sigma, beta, quebras
+- https://www.microsoft.com/en-us/research/publication/map-matching-for-low-sampling-rate-gps-trajectories/ | 18 | ST-Matching para amostragem esparsa (só resumo)
+- https://ad-research.cs.uni-freiburg.de/proceedings/SIGSPATIAL%202014/paper_full_wang.pdf | 18 | Eddy: casamento em tempo real com atraso limitado
+- https://www.microsoft.com/en-us/research/wp-content/uploads/2015/09/TrajectoryDataMining-tist-yuzheng.pdf | 20 | Zheng 2015: ruído, paradas, compressão, segmentação, índices espaço-temporais
+- https://www.fernuni-hagen.de/pi4pp/gueting/abstracts/DiscreteModel.html | 20 | Modelo discreto de objetos móveis em fatias
+- https://ris.utwente.nl/ws/files/5406898/ACMGIS02.pdf | 20 | Meratnia e de By: agregação de trajetórias
+- https://developer.mozilla.org/en-US/docs/Web/API/AbortController | 22 | Cancelamento de requisição obsoleta
+- https://en.wikipedia.org/wiki/Modifiable_areal_unit_problem | 23 | Resumo do MAUP de Openshaw 1984
+- https://pmc.ncbi.nlm.nih.gov/articles/PMC3607247 | 24 | Unique in the Crowd: unicidade com 4 pontos
+- https://ar5iv.arxiv.org/html/1212.1984 | 24 | Geo-indistinguishability: definição, Laplace planar, composição
+- https://arxiv.org/abs/1212.1984 | 24 | Resumo do mesmo artigo
+- https://www.winlab.rutgers.edu/~gruteser/papers/mobsys03.pdf | 24 | Gruteser e Grunwald: k-anonimato de localização, cloaking
+- https://crypto.stanford.edu/~pgolle/papers/commute.html | 24 | Anonimato do par casa-trabalho
+
+## Blogs
+
+- https://www.mjt.me.uk/posts/falsehoods-programmers-believe-about-addresses/ | 01, 11, 25 | Falsas suposições sobre endereços
+- https://lists.osgeo.org/pipermail/postgis-devel/2021-April/028892.html | 02 | Posição de Paul Ramsey sobre métodos de reparo de geometria
+- https://gist.github.com/kennwhite/b8a43c3b29601ad53693d71c2847c8d1 | 04 | Caixa de raio: arcsen(sen r / cos φ), polo, antimeridiano
+- https://www.crunchydata.com/blog/postgis-performance-improve-bounding-boxes-with-decompose-and-subdivide | 05, 10 | Subdivisão de polígonos grandes e medidas de desempenho
+- https://www.crunchydata.com/blog/tricks-for-faster-spatial-indexes | 06 | Sobreposição de nós e efeito da ordem de inserção
+- https://www.crunchydata.com/blog/indexes-selectivity-and-statistics | 06 | Seletividade espacial, histograma, estatísticas
+- https://www.uber.com/blog/h3/ | 07, 19, 23, 25 | Células hexagonais: aninhamento aproximado, pentágonos, agregação, vizinhança por anéis
+- https://learn.microsoft.com/en-us/archive/blogs/devdev/k-nearest-neighbor-spatial-search | 08 | k-NN incremental passo a passo
+- https://lists.osgeo.org/pipermail/postgis-devel/2011-September/015237.html | 08 | Ordenação por caixa x distância exata
+- https://blog.bytebytego.com/p/proximity-service | 08 | Por que não varrer tudo, prefixo de grade, densidade desigual
+- https://www.uber.com/blog/go-geofence-highest-query-per-second-service | 09 | Índice de dois níveis de cercas, troca atômica
+- https://jamesholcombe.github.io/geo-stream/docs/dwell | 09 | Tempo mínimo dentro e fora como debounce
+- https://developer.apple.com/forums/thread/113529 | 09 | Relato não oficial de saídas espúrias de região
+- https://www.databricks.com/blog/2021/10/11/efficient-point-in-polygon-joins-via-pyspark-and-bng-geospatial-indexing.html | 10 | Junção por chave de célula, células internas e de borda
+- https://mapzen.com/blog/libpostal-1-0/ | 11, 12 | Parser estatístico de endereços, treino, ambiguidade
+- https://oobrien.com/2011/02/review-openstreetmap-using-and-enhancing-the-free-map-of-the-world/ | 13 | Variação de fontes e convenções entre países (mesma URL listada em Livros)
+- https://www.uber.com/en-US/blog/deepeta-how-uber-predicts-arrival-times/ | 15 | Fontes de erro de ETA, perda assimétrica, métricas
+- https://www.uber.com/gb/en/marketplace/matching/ | 16 | Pareamento em lote de poucos segundos
+- https://infoq.com/news/2026/11/doordash-dispatch-redesign | 16 | Decomposição por cluster no despacho (fonte secundária)
+- https://ipregistry.co/blog/mobile-ip-geolocation-cgnat | 17 | Erro mediano de IP móvel x fixo, CGNAT
+- https://www.uber.com/blog/real-time-push-platform/ | 19 | Entrega por conexão persistente com sequência, reenvio, deduplicação
+- https://www.crunchydata.com/blog/dynamic-vector-tiles-from-postgis | 21 | Geração dinâmica de blocos vetoriais
+- https://www.crunchydata.com/blog/waiting-for-postgis-3-st_asmvt-performance | 21 | Etapas de custo da geração e paralelismo
+- https://www.mapbox.com/blog/mapbox-gl-js-reduces-geojson-memory-usage-by-2-3x-for-larger-more-responsive-web-maps | 22 | Arrays tipados, fatiamento e agrupamento no cliente
+- https://agkn.wordpress.com/2014/09/15/riding-with-the-stars-passenger-privacy-in-the-nyc-taxicab-dataset/ | 24 | Reidentificação do conjunto de táxis de NYC
+- https://research.checkpoint.com/2024/the-illusion-of-privacy-geolocation-risks-in-modern-dating-apps/ | 24 | Trilateração por distância e ordenação, mitigações
+- http://blog.cleverelephant.ca/ | 25 | Geometria vazia como caso de borda (só página inicial)
+
+## Sites
+
+- https://postgis.net/docs/manual-3.4/using_postgis_dbmanagement.html | 01 | Geometry x geography, SRID, validade
+- https://postgis.net/docs/using_postgis_dbmanagement.html | 02, 04, 06, 25 | Validade por tipo, geometry x geography, Z/M, índice só de retângulos, filtro primário e secundário, subdivisão
+- https://wiki.openstreetmap.org/wiki/Precision_of_coordinates | 01 | Casas decimais x metros
+- https://courses.ems.psu.edu/natureofgeoinfo/natureofgeoinfo/index.php/node/1782 | 01 | Resolução, precisão, exatidão
+- https://postgis.net/docs/ST_MakeValid.html | 02 | Métodos de reparo e colapso
+- https://postgis.net/workshops/postgis-intro/validity.html | 02 | Causas de invalidade, reparo em lote
+- https://geoparquet.org/releases/v1.1.0/ | 02 | Formato colunar, bbox covering, orientação
+- https://www.ogc.org/standards/sfa/ | 02 | Hierarquia de feições simples
+- https://libgeos.org/specifications/wkb/ | 02 | Estrutura WKB, Z/M ISO
+- https://gdal.org/en/stable/user/raster_data_model.html | 02 | Modelo raster
+- https://shapely.readthedocs.io/en/stable/manual.html | 02 | Simples x válido, vazio, orientação
+- https://www.geopackage.org/spec/ | 02 | Contêiner de arquivo único (sumário e introdução)
+- https://en.wikipedia.org/wiki/Decimal_degrees | 02 | Tabela de casas decimais
+- https://proj.org/en/stable/faq.html | 03 | Ordem dos eixos, WKT e identificadores
+- https://proj.org/en/stable/usage/transformation.html | 03 | Helmert, grades de deslocamento, época em 4D
+- https://proj.org/en/stable/operations/transformations/helmert.html | 03 | Sete parâmetros e taxas temporais
+- https://proj.org/en/stable/community/rfc/rfc-2.html | 03 | Operações candidatas, CRS pivô
+- https://epsg.io/3857 | 03 | Mercator web: área de uso, esfera, exatidão
+- https://en.wikipedia.org/wiki/Web_Mercator_projection | 03 | Limite de latitude, tratamento esférico
+- https://en.wikipedia.org/wiki/Map_projection | 03 | Classificação, Tissot, escolha por finalidade
+- https://en.wikipedia.org/wiki/Universal_Transverse_Mercator_coordinate_system | 03 | Zonas de 6°, escala 0,9996
+- https://en.wikipedia.org/wiki/Datum_(geodesy) | 03 | Elipsoide x geoide, movimento de placas
+- https://en.wikipedia.org/wiki/Spatial_reference_system | 03 | Datum, geográfico x projetado, SRID, WKT
+- https://postgis.net/workshops/postgis-intro/geography.html | 03 | Distância em graus sem sentido, polos e linha de data
+- https://en.wikipedia.org/wiki/Haversine_formula | 04 | Haversine, estabilidade, limite h<=1
+- https://en.wikipedia.org/wiki/Great-circle_distance | 04 | Distância angular, atan2, antípodas
+- https://en.wikipedia.org/wiki/Geographical_distance | 04 | Aproximação plana, Andoyer-Lambert
+- https://en.wikipedia.org/wiki/Vincenty%27s_formulae | 04 | Precisão e falha em quase-antípodas
+- https://en.wikipedia.org/wiki/Rhumb_line | 04 | Loxodromia x círculo máximo
+- https://geographiclib.sourceforge.io/C++/doc/geodesic.html | 04 | Direto e inverso, área geodésica
+- https://geographiclib.sourceforge.io/C++/doc/classGeographicLib_1_1Rhumb.html | 04 | Rumo x geodésica, polos
+- https://en.wikipedia.org/wiki/Spherical_trigonometry | 04 | Excesso esférico, Girard
+- https://en.wikipedia.org/wiki/Geographic_coordinate_system | 04 | Comprimento de grau por latitude
+- https://postgis.net/docs/ST_DWithin.html | 04 | Filtro por caixa com refinamento de distância
+- https://en.wikipedia.org/wiki/DE-9IM | 05 | Matriz DE-9IM, máscaras
+- https://en.wikipedia.org/wiki/Ramer%E2%80%93Douglas%E2%80%93Peucker_algorithm | 05 | Douglas-Peucker
+- https://en.wikipedia.org/wiki/Visvalingam%E2%80%93Whyatt_algorithm | 05 | Visvalingam-Whyatt
+- https://postgis.net/docs/ST_Subdivide.html | 05 | Subdivisão
+- https://postgis.net/docs/ST_SimplifyPreserveTopology.html | 05 | Simplificação com topologia
+- https://postgis.net/docs/ST_CoverageSimplify.html | 05 | Simplificação de cobertura
+- https://postgis.net/docs/ST_ReducePrecision.html | 05 | Grade de precisão
+- https://postgis.net/docs/ST_Buffer.html | 05 | Buffer
+- https://postgis.net/docs/ST_Covers.html | 05 | Cobre x contém
+- https://postgis.net/docs/ST_PointOnSurface.html | 05 | Ponto no interior x centroide
+- https://locationtech.github.io/jts/jts-faq.html | 05 | Robustez e modelo de precisão
+- https://libgeos.org/usage/faq/ | 05 | Limite de precisão finita
+- https://postgis.net/workshops/postgis-intro/indexing.html | 06 | Duas passadas, predicados indexados
+- https://en.wikipedia.org/wiki/R-tree | 06 | Estrutura, inserção, divisão, carga em massa
+- https://github.com/mourner/rbush | 06 | Carga em massa, ganhos medidos
+- https://aiichironakano.github.io/cs653/Moon-HilbertCurve-TKDE01.pdf | 07 | (listado em Artigos)
+- https://s2geometry.io/devguide/s2cell_hierarchy | 07 | Faces de cubo, Hilbert, id de 64 bits, cobertura com orçamento
+- https://s2geometry.io/resources/s2cell_statistics | 07 | Área média por nível, razão máxima/mínima
+- https://h3geo.org/docs/core-library/overview | 07 | Icosaedro, pentágonos, resoluções
+- https://h3geo.org/docs/highlights/indexing | 07 | Contenção aproximada, compactação
+- https://h3geo.org/docs/core-library/restable | 07 | Área e aresta por resolução
+- https://h3geo.org/docs/core-library/h3Indexing | 07 | Índice de 64 bits
+- https://en.wikipedia.org/wiki/Geohash | 07 | Base 32, intercalação de bits, efeito de borda
+- https://en.wikipedia.org/wiki/Z-order_curve | 07 | Consulta por faixa, BIGMIN/LITMAX
+- https://postgis.net/docs/geometry_distance_knn.html | 08 | Ordenação indexada por distância, reordenação
+- https://postgis.net/workshops/postgis-intro/knn.html | 08 | Ordenar por distância com limite, plano
+- https://developer.android.com/develop/sensors-and-location/location/geofencing | 09 | Limites, raio mínimo, dwell, latência de cercas no dispositivo
+- http://s2geometry.io/devguide/examples/coverings | 09 | Cobertura por células e limite de número de células
+- https://sedona.apache.org/latest/api/sql/Optimizer/ | 10 | Junção com broadcast x particionada
+- https://sedona.apache.org/latest/tutorial/sql/ | 10 | Replicação entre partições e partição sem duplicatas
+- https://postgis.net/workshops/postgis-intro/joins.html | 10 | Junções ponto em polígono, duplicatas e borda
+- https://github.com/openvenues/libpostal | 11 | Componentes, expansão, deduplicação, limites
+- https://wiki.openstreetmap.org/wiki/Libpostal | 11 | Uso como pré-processamento
+- https://wiki.openstreetmap.org/wiki/Key:addr:* | 11 | Esquema de endereços, sem rua, sem número
+- https://www.upu.int/en/Postal-Solutions/Programmes-Services/Addressing-Solutions | 11 | Padrão S42 de endereçamento
+- https://nominatim.org/release-docs/latest/api/Reverse/ | 12 | Reversa por objeto elegível mais próximo
+- https://nominatim.org/release-docs/latest/api/Search/ | 12 | Viés x filtro, busca estruturada
+- https://nominatim.org/release-docs/latest/customize/Ranking/ | 12 | Ranks hierárquicos de endereço
+- https://github.com/pelias/documentation/blob/master/search.md | 12 | Ponto de foco, filtros, camadas
+- https://github.com/pelias/documentation/blob/master/reverse.md | 12 | Raio máximo, confiança por distância
+- https://docs.stadiamaps.com/geocoding-search-autocomplete/determining-result-quality/ | 12 | Tipos de casamento e confiança
+- https://rancher.geoservices.tamu.edu/Services/Geocode/About/FeatureMatching.aspx | 12 | Casamento determinístico, relaxamento, empates
+- https://wiki.openstreetmap.org/wiki/Geocoding | 12 | Definições de direta e reversa
+- https://wiki.openstreetmap.org/wiki/Open_Database_License | 13 | ODbL, share-alike
+- https://osmfoundation.org/wiki/Licence/Attribution_Guidelines | 13 | Regras de atribuição
+- https://opendatacommons.org/licenses/odbl/summary/ | 13 | Atribuição, share-alike, obra produzida
+- https://wiki.openstreetmap.org/wiki/Elements | 13 | IDs por tipo de elemento, versão, exclusão
+- https://wiki.openstreetmap.org/wiki/Disputed_territories | 13 | Controle de fato e reivindicações
+- https://wiki.openstreetmap.org/wiki/Import/Guidelines | 13 | Compatibilidade de licença, conflação
+- https://docs.overturemaps.org/schema/ | 13 | Temas do esquema
+- https://docs.overturemaps.org/gers/ | 13 | Registro de IDs estáveis
+- https://docs.overturemaps.org/gers/stability/ | 13 | Quando o ID muda, fusões e divisões
+- https://docs.overturemaps.org/attribution/ | 13 | Licenças e atribuição por tema
+- https://docs.overturemaps.org/guides/divisions/ | 13 | Hierarquia de divisões
+- https://whosonfirst.org/docs/ | 13 | Gazetteer, ID estável
+- https://whosonfirst.org/docs/placetypes/ | 13 | Placetypes e hierarquia
+- https://www.naturalearthdata.com/about/disputed-boundaries-policy/ | 13 | Fronteira de fato, worldviews
+- https://www.geonames.org/about.html | 13 | Licença CC BY, nomes alternativos
+- https://www.geonames.org/export/ | 13 | Dumps diários e feed de mudanças
+- https://github.com/Project-OSRM/osrm-backend/wiki/Graph-representation | 14 | Grafo expandido por arestas, penalidades de conversão
+- https://project-osrm.org/docs/v5.24.0/api/ | 14, 18 | Ligação, alternativas, geometria, serviço de casamento
+- https://project-osrm.org/docs/v5.24.0/api/#table-service | 15 | Serviço de tabela, nulos
+- https://wiki.openstreetmap.org/wiki/Relation:restriction | 14 | Restrições de conversão
+- https://github.com/graphhopper/graphhopper/blob/master/docs/core/profiles.md | 14 | Perfis e modos
+- https://developers.google.com/maps/documentation/utilities/polylinealgorithm | 14, 20 | Codificação de polilinha por diferenças
+- https://valhalla.github.io/valhalla/api/matrix/ | 15 | Tipos de matriz, tempo dependente
+- https://valhalla.github.io/valhalla/api/isochrone/ | 15 | Contornos, denoise, generalização
+- https://developers.google.com/optimization/routing/vrp | 16 | Formulação do VRP
+- https://developers.google.com/optimization/routing/routing_options | 16 | Primeira solução e meta-heurísticas
+- https://developers.google.com/optimization/routing/vrptw | 16 | Janelas de tempo
+- https://developers.google.com/optimization/routing/pickup_delivery | 16 | Coleta e entrega
+- https://github.com/VROOM-Project/vroom/blob/master/docs/API.md | 16 | Modelo de dados, prioridades, capacidade
+- https://github.com/VROOM-Project/vroom | 16 | Escopo e benchmarks
+- https://galgos.inf.puc-rio.br/cvrplib/index.php/en/ | 16 | Instâncias de referência e gap
+- https://en.wikipedia.org/wiki/Travelling_salesman_problem | 16 | Heurísticas do TSP
+- https://archive.gps.gov/systems/gps/performance/accuracy/ | 17 | Exatidão do GPS, fatores de degradação
+- https://www.w3.org/TR/geolocation/ | 17 | Accuracy a 68%, opções, emulação
+- https://www.w3.org/TR/geolocation/#privacy | 24 | Consentimento, retenção, retransmissão
+- https://developer.android.com/develop/sensors-and-location/location/battery | 17, 19 | Exatidão x frequência x bateria, lote por atraso máximo
+- https://developer.android.com/about/versions/12/approximate-location | 17 | Preciso x aproximado
+- https://developer.android.com/develop/sensors-and-location/location/permissions/background | 17 | Aproximado vale em segundo plano
+- https://developer.android.com/reference/android/location/Location | 17 | Percentil 68, posição simulada, relógio monotônico
+- https://developer.android.com/develop/sensors-and-location/location/permissions | 24 | Permissão aproximada x precisa
+- https://www.maxmind.com/en/geoip/ip-geolocation-accuracy | 17 | Raio de exatidão de IP
+- https://github.com/graphhopper/map-matching | 18 | Implementação HMM com Viterbi
+- https://developer.android.com/develop/sensors-and-location/location/battery/scenarios | 19 | Política por cenário
+- https://developer.android.com/develop/sensors-and-location/location/change-location-settings | 19 | Intervalo, intervalo mínimo e prioridade
+- https://redis.io/docs/latest/develop/data-types/geospatial/ | 19 | Índice geoespacial em memória
+- https://redis.io/docs/latest/commands/geosearch/ | 19 | Busca por raio ou caixa
+- https://mobilitydb.github.io/MobilityDB/master/ch09.html | 20 | Simplificação, distância sincronizada
+- https://mobilitydb.com/ | 20 | Tipos de ponto temporal
+- https://www.geomesa.org/documentation/stable/user/datastores/index_overview.html | 20 | Índices por curva 2D e 3D
+- https://www.geomesa.org/documentation/stable/user/datastores/index_config.html | 20 | Intervalo de tempo do índice e shards
+- https://github.com/mapbox/vector-tile-spec/tree/master/2.1 | 21 | Estrutura do formato vetorial, margem
+- https://wiki.openstreetmap.org/wiki/Slippy_map_tilenames | 21 | Fórmulas de endereçamento, XYZ x TMS
+- https://github.com/felt/tippecanoe | 21 | Descarte, tetos, simplificação
+- https://docs.protomaps.com/pmtiles/ | 21 | Arquivo único, leitura por faixa de bytes
+- https://github.com/protomaps/PMTiles/blob/main/spec/v3/spec.md | 21 | Curva de Hilbert, diretório, deduplicação
+- https://docs.ogc.org/is/20-057/20-057.html | 21 | Conjunto de matrizes de blocos
+- https://postgis.net/docs/ST_AsMVT.html | 21 | Agregador de codificação de blocos
+- https://maplibre.org/maplibre-style-spec/sources/ | 21 | Fontes vetorial e imagem, sobreampliação
+- https://maplibre.org/maplibre-style-spec/glyphs/ | 21 | Glifos por faixa de codepoints
+- https://docs.mapbox.com/data/tilesets/guides/vector-tiles-standards/ | 21 | Margem, simplificação, enrolamento
+- https://docs.mapbox.com/help/glossary/zoom-level/ | 21 | Resolução por zoom
+- https://maplibre.org/maplibre-gl-js/docs/ | 22 | Renderização por GPU, marcadores fora do canvas
+- https://maplibre.org/maplibre-style-spec/layers/ | 22 | Camadas, fontes, filtros, layout x paint
+- https://maplibre.org/maplibre-gl-js/docs/API/classes/Map/ | 22 | Bounds, eventos de movimento, movimento reduzido
+- https://maplibre.org/maplibre-gl-js/docs/examples/animate-a-marker/ | 22 | Animação por quadro
+- https://maplibre.org/maplibre-gl-js/docs/examples/ | 22 | Hover com estado por feição
+- https://maplibre.org/geojson-vt/ | 22 | Fatiamento em blocos no cliente
+- https://docs.mapbox.com/help/troubleshooting/mapbox-gl-js-performance/ | 22 | Fontes estáticas x dinâmicas
+- https://docs.mapbox.com/help/troubleshooting/working-with-large-geojson-data/ | 22 | Tolerância, limites, agrupamento
+- https://leafletjs.com/reference.html | 22 | Renderizadores, eventos, teclado
+- https://leafletjs.com/examples/accessibility/ | 22 | Acessibilidade de mapas
+- https://leafletjs.com/examples/quick-start/ | 22 | Modelo de camadas e eventos
+- https://deck.gl/docs/developer-guide/performance | 22 | Desempenho de camadas de GPU
+- https://maplibre.org/flutter-maplibre-gl/advanced/offline-regions/ | 22 | Regiões offline
+- https://learn.microsoft.com/en-au/azure/azure-maps/map-accessibility | 22 | Anúncios, contraste, acessibilidade
+- https://www.w3.org/TR/WCAG22/ | 22 | Critérios WCAG relevantes
+- https://github.com/mapbox/supercluster | 23 | Agrupamento hierárquico: raio em pixels, índice imutável
+- https://deck.gl/docs/api-reference/aggregation-layers/hexagon-layer | 23 | Agregação hexagonal, GPU x CPU
+- https://colorbrewer2.org/ | 23 | Esquemas de cor, classes, daltonismo
+- https://courses.ems.psu.edu/geog486/node/881 | 23 | Métodos de classificação coroplética
+- https://data.europa.eu/apps/data-visualisation-guide/choropleth-classification-methods | 23 | Intervalos iguais, quebras, desvio padrão
+- https://data.europa.eu/apps/data-visualisation-guide/normalising-data-for-mapping | 23 | Normalização por população
+- https://doc.esri.com/en/arcgis-pro/latest/help/mapping/layer-properties/heat-map.html | 23 | Mapa de calor: densidade, raio, escala
+- https://www.eff.org/issues/location-privacy | 24 | Riscos de rastreamento
+- https://hypothesis.readthedocs.io/en/latest/ | 25 | Teste baseado em propriedades
+- https://postgis.net/documentation/faq/geometry-or-geography/ | 25 | Critério geometry x geography
+- https://postgis.net/docs/performance_tips.html | 25 | Dicas de desempenho espacial
+- https://www.movable-type.co.uk/scripts/latlong.html | 25 | Erro do modelo esférico, polos e antimeridiano
+- https://operations.osmfoundation.org/policies/nominatim/ | 25 | Limite de requisições, cache, lote
