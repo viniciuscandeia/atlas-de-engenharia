@@ -60,5 +60,9 @@ Legenda de status: ✅ pronto · ⏳ pendente
 | 30 | [engenharia-de-dados-e-analitica](assuntos/engenharia-de-dados-e-analitica/INDICE.md) | houver ETL, pipelines, streams, warehouse ou qualidade de dados | ✅ |
 | 31 | [geoespacial-e-localizacao](assuntos/geoespacial-e-localizacao/INDICE.md) | houver coordenadas, mapas, proximidade, geocodificação, rotas ou rastreamento | ✅ |
 
+## Entrevistas
+
+[`entrevistas/INDICE.md`](entrevistas/INDICE.md): 85 perguntas reais de entrevista técnica (30 de system design, 20 de incidentes, 15 de orientação a objetos e 20 conceituais), cada uma com a solução recomendada e links para os tópicos deste atlas. Diferente dos tópicos, as respostas citam produtos no corpo do texto.
+
 ## Bastidores
 `_pesquisa/` guarda a lista de assuntos e fronteiras (`assuntos.json`), o modelo de tópico, os tópicos definidos por assunto e o registro de todas as fontes abertas. O agente consumidor não precisa ler essa pasta.

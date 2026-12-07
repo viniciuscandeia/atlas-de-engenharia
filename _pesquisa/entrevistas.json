@@ -1,0 +1,1239 @@
+{
+ "perguntas": [
+  {
+   "categoria": "system-design",
+   "arquivo": "entrevistas/system-design/01-encurtador-de-url.md",
+   "slug": "encurtador-de-url",
+   "titulo": "Projete um encurtador de URL",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.hellointerview.com/learn/system-design/problem-breakdowns/overview",
+    "https://github.com/donnemartin/system-design-primer",
+    "https://www.geeksforgeeks.org/most-commonly-asked-system-design-interview-problems-questions/",
+    "https://www.educative.io/courses/grokking-the-system-design-interview/top-20-system-design-interview-questions-in-2026",
+    "https://roadmap.sh/questions/system-design",
+    "https://dev.to/stack_overflowed/top-30-system-design-interview-questions-in-2026-35cc",
+    "https://www.datacamp.com/blog/system-design-interview-questions",
+    "https://nishchalnishant.gitbook.io/system-design/hld-problems"
+   ]
+  },
+  {
+   "categoria": "system-design",
+   "arquivo": "entrevistas/system-design/02-limitador-de-taxa.md",
+   "slug": "limitador-de-taxa",
+   "titulo": "Projete um limitador de taxa (rate limiter) de API",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.hellointerview.com/learn/system-design/problem-breakdowns/overview",
+    "https://hackernoon.com/big-tech-loves-these-45-system-design-questionsdo-you-have-the-answers",
+    "https://www.geeksforgeeks.org/most-commonly-asked-system-design-interview-problems-questions/",
+    "https://roadmap.sh/questions/system-design",
+    "https://dev.to/stack_overflowed/top-30-system-design-interview-questions-in-2026-35cc",
+    "https://www.datacamp.com/blog/system-design-interview-questions",
+    "https://nishchalnishant.gitbook.io/system-design/hld-problems"
+   ]
+  },
+  {
+   "categoria": "system-design",
+   "arquivo": "entrevistas/system-design/03-feed-de-noticias.md",
+   "slug": "feed-de-noticias",
+   "titulo": "Projete um feed de notícias (timeline de rede social)",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.hellointerview.com/learn/system-design/problem-breakdowns/overview",
+    "https://github.com/donnemartin/system-design-primer",
+    "https://www.geeksforgeeks.org/most-commonly-asked-system-design-interview-problems-questions/",
+    "https://www.educative.io/courses/grokking-the-system-design-interview/top-20-system-design-interview-questions-in-2026",
+    "https://roadmap.sh/questions/system-design",
+    "https://dev.to/stack_overflowed/top-30-system-design-interview-questions-in-2026-35cc",
+    "https://www.datacamp.com/blog/system-design-interview-questions",
+    "https://nishchalnishant.gitbook.io/system-design/hld-problems"
+   ]
+  },
+  {
+   "categoria": "system-design",
+   "arquivo": "entrevistas/system-design/04-chat-em-tempo-real.md",
+   "slug": "chat-em-tempo-real",
+   "titulo": "Projete um sistema de chat em tempo real (WhatsApp/Messenger)",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.hellointerview.com/learn/system-design/problem-breakdowns/overview",
+    "https://www.geeksforgeeks.org/most-commonly-asked-system-design-interview-problems-questions/",
+    "https://www.educative.io/courses/grokking-the-system-design-interview/top-20-system-design-interview-questions-in-2026",
+    "https://roadmap.sh/questions/system-design",
+    "https://dev.to/stack_overflowed/top-30-system-design-interview-questions-in-2026-35cc",
+    "https://www.datacamp.com/blog/system-design-interview-questions",
+    "https://interviewing.io/system%20design-interview-questions",
+    "https://nishchalnishant.gitbook.io/system-design/hld-problems"
+   ]
+  },
+  {
+   "categoria": "system-design",
+   "arquivo": "entrevistas/system-design/05-sistema-de-pagamentos.md",
+   "slug": "sistema-de-pagamentos",
+   "titulo": "Projete um sistema de pagamentos (gateway estilo Stripe)",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.hellointerview.com/learn/system-design/problem-breakdowns/overview",
+    "https://www.educative.io/courses/grokking-the-system-design-interview/top-20-system-design-interview-questions-in-2026",
+    "https://roadmap.sh/questions/system-design",
+    "https://dev.to/stack_overflowed/top-30-system-design-interview-questions-in-2026-35cc",
+    "https://www.datacamp.com/blog/system-design-interview-questions",
+    "https://robinali34.github.io/blog_system_design/2025/11/04/backend-system-design-questions",
+    "https://nishchalnishant.gitbook.io/system-design/hld-problems",
+    "https://www.aced.io/questions/2872/design-payment-system"
+   ]
+  },
+  {
+   "categoria": "system-design",
+   "arquivo": "entrevistas/system-design/06-ride-sharing.md",
+   "slug": "ride-sharing",
+   "titulo": "Projete um serviço de corrida por aplicativo (Uber)",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.hellointerview.com/learn/system-design/problem-breakdowns/overview",
+    "https://hackernoon.com/big-tech-loves-these-45-system-design-questionsdo-you-have-the-answers",
+    "https://www.geeksforgeeks.org/most-commonly-asked-system-design-interview-problems-questions/",
+    "https://www.educative.io/courses/grokking-the-system-design-interview/top-20-system-design-interview-questions-in-2026",
+    "https://roadmap.sh/questions/system-design",
+    "https://dev.to/stack_overflowed/top-30-system-design-interview-questions-in-2026-35cc",
+    "https://nishchalnishant.gitbook.io/system-design/hld-problems"
+   ]
+  },
+  {
+   "categoria": "system-design",
+   "arquivo": "entrevistas/system-design/07-video-streaming.md",
+   "slug": "video-streaming",
+   "titulo": "Projete uma plataforma de streaming de vídeo (YouTube/Netflix)",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.hellointerview.com/learn/system-design/problem-breakdowns/overview",
+    "https://www.geeksforgeeks.org/most-commonly-asked-system-design-interview-problems-questions/",
+    "https://www.educative.io/courses/grokking-the-system-design-interview/top-20-system-design-interview-questions-in-2026",
+    "https://roadmap.sh/questions/system-design",
+    "https://dev.to/stack_overflowed/top-30-system-design-interview-questions-in-2026-35cc",
+    "https://www.datacamp.com/blog/system-design-interview-questions",
+    "https://interviewing.io/system%20design-interview-questions",
+    "https://nishchalnishant.gitbook.io/system-design/hld-problems"
+   ]
+  },
+  {
+   "categoria": "system-design",
+   "arquivo": "entrevistas/system-design/08-sistema-de-notificacoes.md",
+   "slug": "sistema-de-notificacoes",
+   "titulo": "Projete um sistema de notificações (push, SMS, e-mail)",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.hellointerview.com/learn/system-design/problem-breakdowns/overview",
+    "https://hackernoon.com/big-tech-loves-these-45-system-design-questionsdo-you-have-the-answers",
+    "https://www.geeksforgeeks.org/most-commonly-asked-system-design-interview-problems-questions/",
+    "https://roadmap.sh/questions/system-design",
+    "https://www.datacamp.com/blog/system-design-interview-questions",
+    "https://robinali34.github.io/blog_system_design/2025/11/04/backend-system-design-questions",
+    "https://nishchalnishant.gitbook.io/system-design/hld-problems"
+   ]
+  },
+  {
+   "categoria": "system-design",
+   "arquivo": "entrevistas/system-design/09-armazenamento-de-arquivos.md",
+   "slug": "armazenamento-de-arquivos",
+   "titulo": "Projete um serviço de armazenamento e sincronização de arquivos (Dropbox/Drive)",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.hellointerview.com/learn/system-design/problem-breakdowns/overview",
+    "https://hackernoon.com/big-tech-loves-these-45-system-design-questionsdo-you-have-the-answers",
+    "https://www.geeksforgeeks.org/most-commonly-asked-system-design-interview-problems-questions/",
+    "https://roadmap.sh/questions/system-design",
+    "https://dev.to/stack_overflowed/top-30-system-design-interview-questions-in-2026-35cc",
+    "https://www.datacamp.com/blog/system-design-interview-questions",
+    "https://interviewing.io/system%20design-interview-questions",
+    "https://nishchalnishant.gitbook.io/system-design/hld-problems"
+   ]
+  },
+  {
+   "categoria": "system-design",
+   "arquivo": "entrevistas/system-design/10-autocomplete-de-busca.md",
+   "slug": "autocomplete-de-busca",
+   "titulo": "Projete um autocomplete de busca (typeahead)",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.geeksforgeeks.org/most-commonly-asked-system-design-interview-problems-questions/",
+    "https://www.educative.io/courses/grokking-the-system-design-interview/top-20-system-design-interview-questions-in-2026",
+    "https://roadmap.sh/questions/system-design",
+    "https://dev.to/stack_overflowed/top-30-system-design-interview-questions-in-2026-35cc",
+    "https://www.datacamp.com/blog/system-design-interview-questions",
+    "https://nishchalnishant.gitbook.io/system-design/hld-problems"
+   ]
+  },
+  {
+   "categoria": "system-design",
+   "arquivo": "entrevistas/system-design/11-job-scheduler-distribuido.md",
+   "slug": "job-scheduler-distribuido",
+   "titulo": "Projete um agendador de jobs distribuído",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.hellointerview.com/learn/system-design/problem-breakdowns/overview",
+    "https://hackernoon.com/big-tech-loves-these-45-system-design-questionsdo-you-have-the-answers",
+    "https://www.geeksforgeeks.org/most-commonly-asked-system-design-interview-problems-questions/",
+    "https://www.datacamp.com/blog/system-design-interview-questions",
+    "https://interviewing.io/system%20design-interview-questions",
+    "https://robinali34.github.io/blog_system_design/2025/11/04/backend-system-design-questions",
+    "https://nishchalnishant.gitbook.io/system-design/hld-problems"
+   ]
+  },
+  {
+   "categoria": "system-design",
+   "arquivo": "entrevistas/system-design/12-web-crawler.md",
+   "slug": "web-crawler",
+   "titulo": "Projete um web crawler",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.hellointerview.com/learn/system-design/problem-breakdowns/overview",
+    "https://github.com/donnemartin/system-design-primer",
+    "https://www.educative.io/courses/grokking-the-system-design-interview/top-20-system-design-interview-questions-in-2026",
+    "https://dev.to/stack_overflowed/top-30-system-design-interview-questions-in-2026-35cc",
+    "https://nishchalnishant.gitbook.io/system-design/hld-problems"
+   ]
+  },
+  {
+   "categoria": "system-design",
+   "arquivo": "entrevistas/system-design/13-cache-distribuido.md",
+   "slug": "cache-distribuido",
+   "titulo": "Projete um cache distribuído",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.hellointerview.com/learn/system-design/problem-breakdowns/overview",
+    "https://dev.to/stack_overflowed/top-30-system-design-interview-questions-in-2026-35cc",
+    "https://www.datacamp.com/blog/system-design-interview-questions",
+    "https://robinali34.github.io/blog_system_design/2025/11/04/backend-system-design-questions",
+    "https://nishchalnishant.gitbook.io/system-design/hld-problems"
+   ]
+  },
+  {
+   "categoria": "system-design",
+   "arquivo": "entrevistas/system-design/14-fila-de-mensagens-distribuida.md",
+   "slug": "fila-de-mensagens-distribuida",
+   "titulo": "Projete uma fila de mensagens distribuída (estilo Kafka/RabbitMQ)",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://hackernoon.com/big-tech-loves-these-45-system-design-questionsdo-you-have-the-answers",
+    "https://www.geeksforgeeks.org/most-commonly-asked-system-design-interview-problems-questions/",
+    "https://dev.to/stack_overflowed/top-30-system-design-interview-questions-in-2026-35cc",
+    "https://robinali34.github.io/blog_system_design/2025/11/04/backend-system-design-questions",
+    "https://nishchalnishant.gitbook.io/system-design/hld-problems"
+   ]
+  },
+  {
+   "categoria": "system-design",
+   "arquivo": "entrevistas/system-design/15-key-value-store.md",
+   "slug": "key-value-store",
+   "titulo": "Projete um banco chave-valor distribuído",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://hackernoon.com/big-tech-loves-these-45-system-design-questionsdo-you-have-the-answers",
+    "https://github.com/donnemartin/system-design-primer",
+    "https://www.datacamp.com/blog/system-design-interview-questions",
+    "https://nishchalnishant.gitbook.io/system-design/hld-problems"
+   ]
+  },
+  {
+   "categoria": "system-design",
+   "arquivo": "entrevistas/system-design/16-metricas-e-monitoramento.md",
+   "slug": "metricas-e-monitoramento",
+   "titulo": "Projete um sistema de coleta de métricas, monitoramento e alertas",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.hellointerview.com/learn/system-design/problem-breakdowns/overview",
+    "https://hackernoon.com/big-tech-loves-these-45-system-design-questionsdo-you-have-the-answers",
+    "https://www.educative.io/courses/grokking-the-system-design-interview/top-20-system-design-interview-questions-in-2026",
+    "https://roadmap.sh/questions/system-design",
+    "https://www.datacamp.com/blog/system-design-interview-questions",
+    "https://nishchalnishant.gitbook.io/system-design/hld-problems"
+   ]
+  },
+  {
+   "categoria": "system-design",
+   "arquivo": "entrevistas/system-design/17-top-k-em-janelas-de-tempo.md",
+   "slug": "top-k-em-janelas-de-tempo",
+   "titulo": "Projete um serviço de top-K (itens mais vistos/vendidos por janela de tempo)",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.hellointerview.com/learn/system-design/problem-breakdowns/overview",
+    "https://hackernoon.com/big-tech-loves-these-45-system-design-questionsdo-you-have-the-answers",
+    "https://github.com/donnemartin/system-design-primer"
+   ]
+  },
+  {
+   "categoria": "system-design",
+   "arquivo": "entrevistas/system-design/18-reserva-de-ingressos.md",
+   "slug": "reserva-de-ingressos",
+   "titulo": "Projete um sistema de venda de ingressos com reserva de assentos (Ticketmaster/BookMyShow)",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.hellointerview.com/learn/system-design/problem-breakdowns/overview",
+    "https://www.geeksforgeeks.org/most-commonly-asked-system-design-interview-problems-questions/",
+    "https://nishchalnishant.gitbook.io/system-design/hld-problems"
+   ]
+  },
+  {
+   "categoria": "system-design",
+   "arquivo": "entrevistas/system-design/19-edicao-colaborativa.md",
+   "slug": "edicao-colaborativa",
+   "titulo": "Projete um editor de documentos colaborativo em tempo real (Google Docs)",
+   "dificuldade": "staff",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.hellointerview.com/learn/system-design/problem-breakdowns/overview",
+    "https://hackernoon.com/big-tech-loves-these-45-system-design-questionsdo-you-have-the-answers",
+    "https://www.educative.io/courses/grokking-the-system-design-interview/top-20-system-design-interview-questions-in-2026",
+    "https://roadmap.sh/questions/system-design",
+    "https://dev.to/stack_overflowed/top-30-system-design-interview-questions-in-2026-35cc"
+   ]
+  },
+  {
+   "categoria": "system-design",
+   "arquivo": "entrevistas/system-design/20-leaderboard-de-ranking.md",
+   "slug": "leaderboard-de-ranking",
+   "titulo": "Projete um leaderboard (ranking de jogadores em tempo real)",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.datacamp.com/blog/system-design-interview-questions",
+    "https://interviewing.io/system%20design-interview-questions",
+    "https://nishchalnishant.gitbook.io/system-design/hld-problems"
+   ]
+  },
+  {
+   "categoria": "system-design",
+   "arquivo": "entrevistas/system-design/21-ecommerce-pedidos-e-estoque.md",
+   "slug": "ecommerce-pedidos-e-estoque",
+   "titulo": "Projete o checkout, os pedidos e o estoque de um e-commerce",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.hellointerview.com/learn/system-design/problem-breakdowns/overview",
+    "https://www.geeksforgeeks.org/most-commonly-asked-system-design-interview-problems-questions/",
+    "https://roadmap.sh/questions/system-design",
+    "https://www.datacamp.com/blog/system-design-interview-questions",
+    "https://nishchalnishant.gitbook.io/system-design/hld-problems"
+   ]
+  },
+  {
+   "categoria": "system-design",
+   "arquivo": "entrevistas/system-design/22-autenticacao-e-sso.md",
+   "slug": "autenticacao-e-sso",
+   "titulo": "Projete um serviço de autenticação, autorização e SSO",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://hackernoon.com/big-tech-loves-these-45-system-design-questionsdo-you-have-the-answers",
+    "https://www.geeksforgeeks.org/most-commonly-asked-system-design-interview-problems-questions/",
+    "https://dev.to/stack_overflowed/top-30-system-design-interview-questions-in-2026-35cc",
+    "https://www.datacamp.com/blog/system-design-interview-questions",
+    "https://robinali34.github.io/blog_system_design/2025/11/04/backend-system-design-questions"
+   ]
+  },
+  {
+   "categoria": "system-design",
+   "arquivo": "entrevistas/system-design/23-api-gateway.md",
+   "slug": "api-gateway",
+   "titulo": "Projete um API gateway",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://roadmap.sh/questions/system-design",
+    "https://www.datacamp.com/blog/system-design-interview-questions",
+    "https://robinali34.github.io/blog_system_design/2025/11/04/backend-system-design-questions"
+   ]
+  },
+  {
+   "categoria": "system-design",
+   "arquivo": "entrevistas/system-design/24-cdn.md",
+   "slug": "cdn",
+   "titulo": "Projete uma rede de distribuição de conteúdo (CDN)",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.geeksforgeeks.org/most-commonly-asked-system-design-interview-problems-questions/",
+    "https://dev.to/stack_overflowed/top-30-system-design-interview-questions-in-2026-35cc",
+    "https://nishchalnishant.gitbook.io/system-design/hld-problems"
+   ]
+  },
+  {
+   "categoria": "system-design",
+   "arquivo": "entrevistas/system-design/25-busca-por-proximidade.md",
+   "slug": "busca-por-proximidade",
+   "titulo": "Projete um serviço de busca por proximidade (Yelp, amigos próximos)",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.hellointerview.com/learn/system-design/problem-breakdowns/overview",
+    "https://www.educative.io/courses/grokking-the-system-design-interview/top-20-system-design-interview-questions-in-2026",
+    "https://dev.to/stack_overflowed/top-30-system-design-interview-questions-in-2026-35cc",
+    "https://interviewing.io/system%20design-interview-questions"
+   ]
+  },
+  {
+   "categoria": "system-design",
+   "arquivo": "entrevistas/system-design/26-agregador-de-cliques-em-anuncios.md",
+   "slug": "agregador-de-cliques-em-anuncios",
+   "titulo": "Projete um agregador de cliques em anúncios",
+   "dificuldade": "staff",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.hellointerview.com/learn/system-design/problem-breakdowns/overview",
+    "https://hackernoon.com/big-tech-loves-these-45-system-design-questionsdo-you-have-the-answers",
+    "https://nishchalnishant.gitbook.io/system-design/hld-problems"
+   ]
+  },
+  {
+   "categoria": "system-design",
+   "arquivo": "entrevistas/system-design/27-transferencias-instantaneas-e-carteira-digital.md",
+   "slug": "transferencias-instantaneas-e-carteira-digital",
+   "titulo": "Projete um sistema de transferências instantâneas e carteira digital (estilo PIX/UPI) com ledger",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.geeksforgeeks.org/most-commonly-asked-system-design-interview-problems-questions/",
+    "https://hackernoon.com/big-tech-loves-these-45-system-design-questionsdo-you-have-the-answers",
+    "https://robinali34.github.io/blog_system_design/2025/11/04/backend-system-design-questions",
+    "https://interviewing.io/system%20design-interview-questions"
+   ]
+  },
+  {
+   "categoria": "system-design",
+   "arquivo": "entrevistas/system-design/28-comentarios-e-curtidas-ao-vivo.md",
+   "slug": "comentarios-e-curtidas-ao-vivo",
+   "titulo": "Projete comentários ao vivo e contador de curtidas em tempo real",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.hellointerview.com/learn/system-design/problem-breakdowns/overview",
+    "https://hackernoon.com/big-tech-loves-these-45-system-design-questionsdo-you-have-the-answers",
+    "https://interviewing.io/system%20design-interview-questions"
+   ]
+  },
+  {
+   "categoria": "system-design",
+   "arquivo": "entrevistas/system-design/29-servico-de-chat-com-llm.md",
+   "slug": "servico-de-chat-com-llm",
+   "titulo": "Projete um serviço de chat com LLM (estilo ChatGPT)",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.hellointerview.com/learn/system-design/problem-breakdowns/overview",
+    "https://www.educative.io/courses/grokking-the-system-design-interview/top-20-system-design-interview-questions-in-2026",
+    "https://dev.to/stack_overflowed/top-30-system-design-interview-questions-in-2026-35cc",
+    "https://nishchalnishant.gitbook.io/system-design/hld-problems"
+   ]
+  },
+  {
+   "categoria": "system-design",
+   "arquivo": "entrevistas/system-design/30-gerador-de-id-unico.md",
+   "slug": "gerador-de-id-unico",
+   "titulo": "Projete um gerador de IDs únicos distribuído",
+   "dificuldade": "pleno",
+   "frequencia": "media",
+   "fontes": [
+    "https://interviewing.io/system%20design-interview-questions",
+    "https://nishchalnishant.gitbook.io/system-design/hld-problems"
+   ]
+  },
+  {
+   "categoria": "incidentes",
+   "arquivo": "entrevistas/incidentes/01-api-lenta-em-producao.md",
+   "slug": "api-lenta-em-producao",
+   "titulo": "A API ficou lenta em produção: como você investiga?",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://dev.to/akhil_mittal/scenario-based-debugging-interview-questions-for-sre-1ol2",
+    "https://www.webasha.com/blog/devops-interview-production-troubleshooting",
+    "https://atypicalesper.github.io/dev-atlas/engineering/08-system-design/03-sde3-senior-topics/02-production-engineering",
+    "https://sre.google/sre-book/effective-troubleshooting/"
+   ]
+  },
+  {
+   "categoria": "incidentes",
+   "arquivo": "entrevistas/incidentes/02-vazamento-de-memoria-em-producao.md",
+   "slug": "vazamento-de-memoria-em-producao",
+   "titulo": "A memória do serviço só cresce até o OOM: como você encontra o vazamento?",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://atypicalesper.github.io/dev-atlas/engineering/08-system-design/03-sde3-senior-topics/02-production-engineering",
+    "https://dev.to/paradane/debugging-a-production-memory-leak-a-step-by-step-walkthrough-42dn",
+    "https://dev.to/akhil_mittal/scenario-based-debugging-interview-questions-for-sre-1ol2",
+    "https://notes-zeta-gold.vercel.app/docs/system-design/interview-scenarios/batch-job-failure"
+   ]
+  },
+  {
+   "categoria": "incidentes",
+   "arquivo": "entrevistas/incidentes/03-pool-de-conexoes-esgotado.md",
+   "slug": "pool-de-conexoes-esgotado",
+   "titulo": "O pool de conexões com o banco esgotou e o serviço retorna 503: o que fazer?",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.cncf.io/blog/2024/01/12/root-cause-chronicles-connection-collapse/",
+    "https://api.atatus.com/guides/fix-database-bottlenecks/",
+    "https://blog.openresty.com/en/p99-latency/",
+    "https://sre.google/sre-book/addressing-cascading-failures/"
+   ]
+  },
+  {
+   "categoria": "incidentes",
+   "arquivo": "entrevistas/incidentes/04-cache-stampede-apos-expiracao.md",
+   "slug": "cache-stampede-apos-expiracao",
+   "titulo": "Uma chave quente do cache expirou e o banco caiu sob carga: como evitar o cache stampede?",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://upstash.com/kb/thundering-herd-problem-cache-stampede",
+    "https://github.com/danluu/post-mortems",
+    "https://sre.google/sre-book/addressing-cascading-failures/"
+   ]
+  },
+  {
+   "categoria": "incidentes",
+   "arquivo": "entrevistas/incidentes/05-cobranca-duplicada-no-pagamento.md",
+   "slug": "cobranca-duplicada-no-pagamento",
+   "titulo": "O cliente foi cobrado duas vezes: como investigar e evitar com idempotência?",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://prachub.com/interview-questions/debug-a-payment-services-charge-flow-against-retries-crashes-and-timeouts",
+    "https://notes-zeta-gold.vercel.app/docs/system-design/interview-scenarios/batch-job-failure",
+    "https://atypicalesper.github.io/dev-atlas/engineering/08-system-design/03-sde3-senior-topics/02-production-engineering",
+    "https://nitinkc.github.io/microservices-interview/interview/04-data-consistency/"
+   ]
+  },
+  {
+   "categoria": "incidentes",
+   "arquivo": "entrevistas/incidentes/06-erro-502-intermitente.md",
+   "slug": "erro-502-intermitente",
+   "titulo": "Erros 502 intermitentes atrás do load balancer: como você diagnostica?",
+   "dificuldade": "pleno",
+   "frequencia": "media",
+   "fontes": [
+    "https://dev.to/akhil_mittal/scenario-based-debugging-interview-questions-for-sre-1ol2",
+    "https://www.aced.io/courses/practical-coding-interviews/debug-api-errors",
+    "https://www.webasha.com/blog/devops-interview-production-troubleshooting"
+   ]
+  },
+  {
+   "categoria": "incidentes",
+   "arquivo": "entrevistas/incidentes/07-deploy-quebrou-parte-dos-usuarios.md",
+   "slug": "deploy-quebrou-parte-dos-usuarios",
+   "titulo": "O deploy quebrou só parte dos usuários: rollback, feature flag ou correção para frente?",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://roadmap.sh/videos/what-to-do-when-a-deployment-breaks-production",
+    "https://dev.to/akhil_mittal/scenario-based-debugging-interview-questions-for-sre-1ol2",
+    "https://www.webasha.com/blog/devops-interview-production-troubleshooting",
+    "https://github.com/danluu/post-mortems"
+   ]
+  },
+  {
+   "categoria": "incidentes",
+   "arquivo": "entrevistas/incidentes/08-dados-inconsistentes-entre-servicos.md",
+   "slug": "dados-inconsistentes-entre-servicos",
+   "titulo": "Os dados ficaram inconsistentes entre microsserviços: como corrigir e prevenir?",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://nitinkc.github.io/microservices-interview/interview/04-data-consistency/",
+    "https://learn.microsoft.com/en-us/azure/architecture/patterns/saga",
+    "https://notes-zeta-gold.vercel.app/docs/system-design/interview-scenarios/batch-job-failure"
+   ]
+  },
+  {
+   "categoria": "incidentes",
+   "arquivo": "entrevistas/incidentes/09-job-noturno-nao-terminou.md",
+   "slug": "job-noturno-nao-terminou",
+   "titulo": "O job noturno não terminou ou rodou em duplicidade: como tornar o batch seguro para reexecutar?",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://notes-zeta-gold.vercel.app/docs/system-design/interview-scenarios/batch-job-failure",
+    "https://sre.google/sre-book/distributed-periodic-scheduling/",
+    "https://encore.dev/articles/idempotent-cron-jobs"
+   ]
+  },
+  {
+   "categoria": "incidentes",
+   "arquivo": "entrevistas/incidentes/10-segredo-vazado-no-repositorio.md",
+   "slug": "segredo-vazado-no-repositorio",
+   "titulo": "Uma chave de API foi commitada no repositório: qual é a resposta ao incidente?",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://trufflesecurity.com/blog/remediate-leaked-api-keys-with-key-rotation",
+    "https://docs.github.com/en/enterprise-cloud@latest/code-security/tutorials/remediate-leaked-secrets/remediating-a-leaked-secret",
+    "https://www.webasha.com/blog/devops-interview-production-troubleshooting",
+    "https://github.com/danluu/post-mortems"
+   ]
+  },
+  {
+   "categoria": "incidentes",
+   "arquivo": "entrevistas/incidentes/11-dependencia-externa-lenta-ou-fora.md",
+   "slug": "dependencia-externa-lenta-ou-fora",
+   "titulo": "Uma API de terceiros ficou lenta e derrubou seu serviço: timeouts, circuit breaker e bulkhead",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.techinterview.org/post/3233465523/system-design-circuit-breaker/",
+    "https://atypicalesper.github.io/dev-atlas/engineering/08-system-design/03-sde3-senior-topics/02-production-engineering",
+    "https://sre.google/sre-book/addressing-cascading-failures/"
+   ]
+  },
+  {
+   "categoria": "incidentes",
+   "arquivo": "entrevistas/incidentes/12-tempestade-de-retries.md",
+   "slug": "tempestade-de-retries",
+   "titulo": "Retries em várias camadas amplificaram uma falha parcial: como conter a tempestade de retries?",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://sre.google/sre-book/addressing-cascading-failures/",
+    "https://www.techinterview.org/post/3233465523/system-design-circuit-breaker/",
+    "https://atypicalesper.github.io/dev-atlas/engineering/08-system-design/03-sde3-senior-topics/02-production-engineering",
+    "https://github.com/danluu/post-mortems"
+   ]
+  },
+  {
+   "categoria": "incidentes",
+   "arquivo": "entrevistas/incidentes/13-mudanca-de-configuracao-derrubou-tudo.md",
+   "slug": "mudanca-de-configuracao-derrubou-tudo",
+   "titulo": "Uma mudança de configuração publicada globalmente derrubou tudo: como responder e prevenir?",
+   "dificuldade": "staff",
+   "frequencia": "alta",
+   "fontes": [
+    "https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/",
+    "https://github.com/danluu/post-mortems",
+    "https://roadmap.sh/videos/what-to-do-when-a-deployment-breaks-production"
+   ]
+  },
+  {
+   "categoria": "incidentes",
+   "arquivo": "entrevistas/incidentes/14-banco-com-cpu-a-100-por-cento.md",
+   "slug": "banco-com-cpu-a-100-por-cento",
+   "titulo": "O banco de dados está com CPU a 100%: como você diagnostica queries e índices?",
+   "dificuldade": "senior",
+   "frequencia": "media",
+   "fontes": [
+    "https://api.atatus.com/guides/fix-database-bottlenecks/",
+    "https://notes-zeta-gold.vercel.app/docs/system-design/interview-scenarios/batch-job-failure",
+    "https://www.cncf.io/blog/2024/01/12/root-cause-chronicles-connection-collapse/"
+   ]
+  },
+  {
+   "categoria": "incidentes",
+   "arquivo": "entrevistas/incidentes/15-fila-acumulando-consumer-lag.md",
+   "slug": "fila-acumulando-consumer-lag",
+   "titulo": "A fila está acumulando mensagens e o consumer lag cresce: como investigar?",
+   "dificuldade": "senior",
+   "frequencia": "media",
+   "fontes": [
+    "https://www.c-sharpcorner.com/article/kafka-consumer-lag-how-to-find-out-why-your-consumers-are-falling-behind",
+    "https://notes-zeta-gold.vercel.app/docs/system-design/interview-scenarios/batch-job-failure"
+   ]
+  },
+  {
+   "categoria": "incidentes",
+   "arquivo": "entrevistas/incidentes/16-cache-servindo-dado-velho.md",
+   "slug": "cache-servindo-dado-velho",
+   "titulo": "O cache está servindo dado velho: como investigar invalidação e TTL?",
+   "dificuldade": "pleno",
+   "frequencia": "media",
+   "fontes": [
+    "https://upstash.com/kb/thundering-herd-problem-cache-stampede",
+    "https://atypicalesper.github.io/dev-atlas/engineering/08-system-design/03-sde3-senior-topics/02-production-engineering"
+   ]
+  },
+  {
+   "categoria": "incidentes",
+   "arquivo": "entrevistas/incidentes/17-migracao-de-banco-travou-tabela.md",
+   "slug": "migracao-de-banco-travou-tabela",
+   "titulo": "Uma migração de banco travou a tabela em produção: como alterar tabelas grandes sem downtime?",
+   "dificuldade": "senior",
+   "frequencia": "media",
+   "fontes": [
+    "https://dev.to/alexcloudstar/zero-downtime-postgres-migrations-the-mistakes-that-locked-my-production-database-1id3",
+    "https://github.com/danluu/post-mortems"
+   ]
+  },
+  {
+   "categoria": "incidentes",
+   "arquivo": "entrevistas/incidentes/18-latencia-p99-sobe-media-nao.md",
+   "slug": "latencia-p99-sobe-media-nao",
+   "titulo": "A latência p99 subiu mas a média não: como você investiga a cauda?",
+   "dificuldade": "senior",
+   "frequencia": "media",
+   "fontes": [
+    "https://blog.openresty.com/en/p99-latency/",
+    "https://sre.google/sre-book/effective-troubleshooting/"
+   ]
+  },
+  {
+   "categoria": "incidentes",
+   "arquivo": "entrevistas/incidentes/19-leitura-de-replica-com-dado-atrasado.md",
+   "slug": "leitura-de-replica-com-dado-atrasado",
+   "titulo": "Usuários não veem o que acabaram de gravar por causa do atraso da réplica: como resolver?",
+   "dificuldade": "senior",
+   "frequencia": "media",
+   "fontes": [
+    "https://dev.to/gabrielanhaia/the-replication-lag-question-that-shows-up-in-most-senior-interviews-ah9",
+    "https://atypicalesper.github.io/dev-atlas/engineering/08-system-design/03-sde3-senior-topics/02-production-engineering"
+   ]
+  },
+  {
+   "categoria": "incidentes",
+   "arquivo": "entrevistas/incidentes/20-certificado-tls-expirado.md",
+   "slug": "certificado-tls-expirado",
+   "titulo": "Um certificado TLS expirou e derrubou a API: como prevenir e responder?",
+   "dificuldade": "pleno",
+   "frequencia": "media",
+   "fontes": [
+    "https://www.sectigo.com/blog/how-to-avoid-ssl-certificate-outages",
+    "https://github.com/danluu/post-mortems"
+   ]
+  },
+  {
+   "categoria": "orientacao-a-objetos",
+   "arquivo": "entrevistas/orientacao-a-objetos/01-estacionamento.md",
+   "slug": "estacionamento",
+   "titulo": "Projete as classes de um estacionamento",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://github.com/ashishps1/awesome-low-level-design",
+    "https://dev.to/the_lazy_coder/most-frequently-asked-low-level-design-interview-questions-for-software-engineers-3p40",
+    "https://www.educative.io/blog/low-level-design-interview-questions-for-system-design-roles",
+    "https://www.hellointerview.com/learn/low-level-design/in-a-hurry/delivery",
+    "https://hyring.com/jobseeker-toolkit/interview-questions/technical/low-level-design",
+    "https://workat.tech/machine-coding/practice/index.html",
+    "https://nishchalnishant.gitbook.io/system-design/lld-problems/problems",
+    "https://www.designgurus.io/course-play/grokking-the-object-oriented-design-interview/doc/what-this-course-covers"
+   ]
+  },
+  {
+   "categoria": "orientacao-a-objetos",
+   "arquivo": "entrevistas/orientacao-a-objetos/02-elevador.md",
+   "slug": "elevador",
+   "titulo": "Projete o sistema de um elevador",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://github.com/ashishps1/awesome-low-level-design",
+    "https://dev.to/the_lazy_coder/most-frequently-asked-low-level-design-interview-questions-for-software-engineers-3p40",
+    "https://www.educative.io/blog/low-level-design-interview-questions-for-system-design-roles",
+    "https://www.hellointerview.com/learn/low-level-design/in-a-hurry/delivery",
+    "https://hyring.com/jobseeker-toolkit/interview-questions/technical/low-level-design",
+    "https://nishchalnishant.gitbook.io/system-design/lld-problems/problems",
+    "https://github.com/hardihood/LLD"
+   ]
+  },
+  {
+   "categoria": "orientacao-a-objetos",
+   "arquivo": "entrevistas/orientacao-a-objetos/03-maquina-de-venda.md",
+   "slug": "maquina-de-venda",
+   "titulo": "Projete uma máquina de venda automática",
+   "dificuldade": "junior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://github.com/ashishps1/awesome-low-level-design",
+    "https://hyring.com/jobseeker-toolkit/interview-questions/technical/low-level-design",
+    "https://www.github.com/prasadgujar/low-level-design-primer/blob/master/questions.md",
+    "https://nishchalnishant.gitbook.io/system-design/lld-problems/problems",
+    "https://www.designgurus.io/course-play/grokking-the-object-oriented-design-interview/doc/what-this-course-covers"
+   ]
+  },
+  {
+   "categoria": "orientacao-a-objetos",
+   "arquivo": "entrevistas/orientacao-a-objetos/04-splitwise-divisao-de-despesas.md",
+   "slug": "splitwise-divisao-de-despesas",
+   "titulo": "Projete um sistema de divisão de despesas (Splitwise)",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://github.com/ashishps1/awesome-low-level-design",
+    "https://dev.to/the_lazy_coder/most-frequently-asked-low-level-design-interview-questions-for-software-engineers-3p40",
+    "https://www.github.com/prasadgujar/low-level-design-primer/blob/master/questions.md",
+    "https://workat.tech/machine-coding/practice/index.html",
+    "https://nishchalnishant.gitbook.io/system-design/lld-problems/problems",
+    "https://github.com/hardihood/LLD",
+    "https://www.designgurus.io/course-play/grokking-the-object-oriented-design-interview/doc/what-this-course-covers"
+   ]
+  },
+  {
+   "categoria": "orientacao-a-objetos",
+   "arquivo": "entrevistas/orientacao-a-objetos/05-jogo-da-velha.md",
+   "slug": "jogo-da-velha",
+   "titulo": "Projete um jogo da velha",
+   "dificuldade": "junior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://github.com/ashishps1/awesome-low-level-design",
+    "https://www.hellointerview.com/learn/low-level-design/in-a-hurry/delivery",
+    "https://workat.tech/machine-coding/practice/index.html",
+    "https://nishchalnishant.gitbook.io/system-design/lld-problems/problems"
+   ]
+  },
+  {
+   "categoria": "orientacao-a-objetos",
+   "arquivo": "entrevistas/orientacao-a-objetos/06-xadrez.md",
+   "slug": "xadrez",
+   "titulo": "Projete um jogo de xadrez",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://github.com/ashishps1/awesome-low-level-design",
+    "https://dev.to/the_lazy_coder/most-frequently-asked-low-level-design-interview-questions-for-software-engineers-3p40",
+    "https://workat.tech/machine-coding/practice/index.html",
+    "https://nishchalnishant.gitbook.io/system-design/lld-problems/problems",
+    "https://www.designgurus.io/course-play/grokking-the-object-oriented-design-interview/doc/what-this-course-covers"
+   ]
+  },
+  {
+   "categoria": "orientacao-a-objetos",
+   "arquivo": "entrevistas/orientacao-a-objetos/07-biblioteca.md",
+   "slug": "biblioteca",
+   "titulo": "Projete um sistema de gerenciamento de biblioteca",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://github.com/ashishps1/awesome-low-level-design",
+    "https://dev.to/the_lazy_coder/most-frequently-asked-low-level-design-interview-questions-for-software-engineers-3p40",
+    "https://www.educative.io/blog/low-level-design-interview-questions-for-system-design-roles",
+    "https://www.github.com/prasadgujar/low-level-design-primer/blob/master/questions.md",
+    "https://workat.tech/machine-coding/practice/index.html",
+    "https://nishchalnishant.gitbook.io/system-design/lld-problems/problems"
+   ]
+  },
+  {
+   "categoria": "orientacao-a-objetos",
+   "arquivo": "entrevistas/orientacao-a-objetos/08-caixa-eletronico.md",
+   "slug": "caixa-eletronico",
+   "titulo": "Projete um caixa eletrônico (ATM)",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://github.com/ashishps1/awesome-low-level-design",
+    "https://dev.to/the_lazy_coder/most-frequently-asked-low-level-design-interview-questions-for-software-engineers-3p40",
+    "https://www.educative.io/blog/low-level-design-interview-questions-for-system-design-roles",
+    "https://nishchalnishant.gitbook.io/system-design/lld-problems/problems"
+   ]
+  },
+  {
+   "categoria": "orientacao-a-objetos",
+   "arquivo": "entrevistas/orientacao-a-objetos/09-cache-lru.md",
+   "slug": "cache-lru",
+   "titulo": "Projete um cache LRU",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://github.com/ashishps1/awesome-low-level-design",
+    "https://hyring.com/jobseeker-toolkit/interview-questions/technical/low-level-design",
+    "https://nishchalnishant.gitbook.io/system-design/lld-problems/problems"
+   ]
+  },
+  {
+   "categoria": "orientacao-a-objetos",
+   "arquivo": "entrevistas/orientacao-a-objetos/10-reserva-de-hotel.md",
+   "slug": "reserva-de-hotel",
+   "titulo": "Projete um sistema de reservas de hotel",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://github.com/ashishps1/awesome-low-level-design",
+    "https://dev.to/the_lazy_coder/most-frequently-asked-low-level-design-interview-questions-for-software-engineers-3p40",
+    "https://nishchalnishant.gitbook.io/system-design/lld-problems/problems"
+   ]
+  },
+  {
+   "categoria": "orientacao-a-objetos",
+   "arquivo": "entrevistas/orientacao-a-objetos/11-reserva-de-ingressos-de-cinema.md",
+   "slug": "reserva-de-ingressos-de-cinema",
+   "titulo": "Projete um sistema de reserva de ingressos de cinema",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://github.com/ashishps1/awesome-low-level-design",
+    "https://dev.to/the_lazy_coder/most-frequently-asked-low-level-design-interview-questions-for-software-engineers-3p40",
+    "https://www.hellointerview.com/learn/low-level-design/in-a-hurry/delivery",
+    "https://nishchalnishant.gitbook.io/system-design/lld-problems/problems"
+   ]
+  },
+  {
+   "categoria": "orientacao-a-objetos",
+   "arquivo": "entrevistas/orientacao-a-objetos/12-logger.md",
+   "slug": "logger",
+   "titulo": "Projete um framework de logging",
+   "dificuldade": "junior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://github.com/ashishps1/awesome-low-level-design",
+    "https://www.hellointerview.com/learn/low-level-design/in-a-hurry/delivery",
+    "https://www.github.com/prasadgujar/low-level-design-primer/blob/master/questions.md",
+    "https://nishchalnishant.gitbook.io/system-design/lld-problems/problems"
+   ]
+  },
+  {
+   "categoria": "orientacao-a-objetos",
+   "arquivo": "entrevistas/orientacao-a-objetos/13-carrinho-de-compras-com-cupons.md",
+   "slug": "carrinho-de-compras-com-cupons",
+   "titulo": "Projete um carrinho de compras com cupons de desconto",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://dev.to/the_lazy_coder/most-frequently-asked-low-level-design-interview-questions-for-software-engineers-3p40",
+    "https://www.github.com/prasadgujar/low-level-design-primer/blob/master/questions.md",
+    "https://nishchalnishant.gitbook.io/system-design/lld-problems/problems",
+    "https://techinterview.org/lld-shopping-cart-checkout/"
+   ]
+  },
+  {
+   "categoria": "orientacao-a-objetos",
+   "arquivo": "entrevistas/orientacao-a-objetos/14-gerenciador-de-tarefas-kanban.md",
+   "slug": "gerenciador-de-tarefas-kanban",
+   "titulo": "Projete um gerenciador de tarefas estilo Kanban/Trello",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://github.com/ashishps1/awesome-low-level-design",
+    "https://www.github.com/prasadgujar/low-level-design-primer/blob/master/questions.md",
+    "https://workat.tech/machine-coding/practice/index.html"
+   ]
+  },
+  {
+   "categoria": "orientacao-a-objetos",
+   "arquivo": "entrevistas/orientacao-a-objetos/15-armario-de-encomendas.md",
+   "slug": "armario-de-encomendas",
+   "titulo": "Projete um sistema de armários de encomendas (Amazon Locker)",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://www.hellointerview.com/learn/low-level-design/in-a-hurry/delivery",
+    "https://www.github.com/prasadgujar/low-level-design-primer/blob/master/questions.md",
+    "https://nishchalnishant.gitbook.io/system-design/lld-problems/problems"
+   ]
+  },
+  {
+   "categoria": "conceituais",
+   "arquivo": "entrevistas/conceituais/01-teorema-cap-e-pacelc.md",
+   "slug": "teorema-cap-e-pacelc",
+   "titulo": "O que é o teorema CAP (e o PACELC) e como ele afeta suas escolhas?",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://github.com/donnemartin/system-design-primer",
+    "https://github.com/arialdomartini/back-end-developer-interview-questions",
+    "https://roadmap.sh/questions/backend",
+    "https://roadmap.sh/questions/system-design",
+    "https://interviewing.io/system-design-interview-questions",
+    "https://nitinkc.github.io/microservices-interview/interview/04-data-consistency/",
+    "https://coderpad.io/interview-questions/backend-interview-questions/",
+    "https://www.educative.io/courses/grokking-the-system-design-interview/lta/key-concepts-to-prepare-for-the-system-design-interview"
+   ]
+  },
+  {
+   "categoria": "conceituais",
+   "arquivo": "entrevistas/conceituais/02-consistencia-eventual-vs-forte.md",
+   "slug": "consistencia-eventual-vs-forte",
+   "titulo": "Qual a diferença entre consistência eventual e consistência forte?",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://github.com/donnemartin/system-design-primer",
+    "https://github.com/arialdomartini/back-end-developer-interview-questions",
+    "https://roadmap.sh/questions/backend",
+    "https://roadmap.sh/questions/system-design",
+    "https://coderpad.io/interview-questions/backend-interview-questions/",
+    "https://hackajob.com/talent/technical-assessment/backend-developer-interview-questions-preparation-guide-for-2025",
+    "https://nitinkc.github.io/microservices-interview/interview/04-data-consistency/"
+   ]
+  },
+  {
+   "categoria": "conceituais",
+   "arquivo": "entrevistas/conceituais/03-idempotencia.md",
+   "slug": "idempotencia",
+   "titulo": "O que é idempotência e como garanti-la em APIs e consumidores de mensagens?",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://roadmap.sh/questions/backend",
+    "https://dev.to/dexter10x/i-will-never-walk-into-a-backend-interview-without-solving-these-20-questions-4mep",
+    "https://newsletter.systemdesign.one/p/microservices-interview-questions",
+    "https://nitinkc.github.io/microservices-interview/interview/04-data-consistency/",
+    "https://www.datacamp.com/blog/system-design-interview-questions",
+    "https://hackajob.com/talent/technical-assessment/backend-developer-interview-questions-preparation-guide-for-2025",
+    "https://himalayas.app/interview-questions/backend-developer"
+   ]
+  },
+  {
+   "categoria": "conceituais",
+   "arquivo": "entrevistas/conceituais/04-sql-vs-nosql.md",
+   "slug": "sql-vs-nosql",
+   "titulo": "Quando escolher um banco SQL e quando escolher NoSQL?",
+   "dificuldade": "junior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://github.com/donnemartin/system-design-primer",
+    "https://github.com/arialdomartini/back-end-developer-interview-questions",
+    "https://roadmap.sh/questions/backend",
+    "https://roadmap.sh/questions/system-design",
+    "https://interviewing.io/system-design-interview-questions",
+    "https://resources.workable.com/backend-engineer-interview-questions",
+    "https://hackajob.com/talent/technical-assessment/backend-developer-interview-questions-preparation-guide-for-2025"
+   ]
+  },
+  {
+   "categoria": "conceituais",
+   "arquivo": "entrevistas/conceituais/05-sharding-vs-replicacao.md",
+   "slug": "sharding-vs-replicacao",
+   "titulo": "Qual a diferença entre sharding (particionamento) e replicação de banco de dados?",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://github.com/donnemartin/system-design-primer",
+    "https://roadmap.sh/questions/backend",
+    "https://roadmap.sh/questions/system-design",
+    "https://interviewing.io/system-design-interview-questions",
+    "https://www.educative.io/courses/grokking-the-system-design-interview/lta/key-concepts-to-prepare-for-the-system-design-interview",
+    "https://www.datacamp.com/blog/system-design-interview-questions"
+   ]
+  },
+  {
+   "categoria": "conceituais",
+   "arquivo": "entrevistas/conceituais/06-estrategias-de-cache.md",
+   "slug": "estrategias-de-cache",
+   "titulo": "Quais as estratégias de cache (cache-aside, write-through, write-behind) e como invalidar o cache?",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://github.com/donnemartin/system-design-primer",
+    "https://roadmap.sh/questions/backend",
+    "https://roadmap.sh/questions/system-design",
+    "https://dev.to/dexter10x/i-will-never-walk-into-a-backend-interview-without-solving-these-20-questions-4mep",
+    "https://www.datacamp.com/blog/system-design-interview-questions",
+    "https://interviewing.io/system-design-interview-questions",
+    "https://himalayas.app/interview-questions/backend-developer",
+    "https://www.educative.io/courses/grokking-the-system-design-interview/lta/key-concepts-to-prepare-for-the-system-design-interview"
+   ]
+  },
+  {
+   "categoria": "conceituais",
+   "arquivo": "entrevistas/conceituais/07-monolito-vs-microsservicos.md",
+   "slug": "monolito-vs-microsservicos",
+   "titulo": "Monolito ou microsserviços: quais os trade-offs de cada um?",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://github.com/donnemartin/system-design-primer",
+    "https://github.com/arialdomartini/back-end-developer-interview-questions",
+    "https://roadmap.sh/questions/backend",
+    "https://newsletter.systemdesign.one/p/microservices-interview-questions",
+    "https://coderpad.io/interview-questions/backend-interview-questions/",
+    "https://hackajob.com/talent/technical-assessment/backend-developer-interview-questions-preparation-guide-for-2025"
+   ]
+  },
+  {
+   "categoria": "conceituais",
+   "arquivo": "entrevistas/conceituais/08-filas-vs-pubsub.md",
+   "slug": "filas-vs-pubsub",
+   "titulo": "Qual a diferença entre fila de mensagens e publish/subscribe?",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://github.com/donnemartin/system-design-primer",
+    "https://github.com/arialdomartini/back-end-developer-interview-questions",
+    "https://roadmap.sh/questions/backend",
+    "https://roadmap.sh/questions/system-design",
+    "https://interviewing.io/system-design-interview-questions",
+    "https://coderpad.io/interview-questions/backend-interview-questions/",
+    "https://dev.to/dexter10x/i-will-never-walk-into-a-backend-interview-without-solving-these-20-questions-4mep"
+   ]
+  },
+  {
+   "categoria": "conceituais",
+   "arquivo": "entrevistas/conceituais/09-saga-vs-2pc.md",
+   "slug": "saga-vs-2pc",
+   "titulo": "Como manter consistência entre serviços: saga ou two-phase commit?",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://github.com/arialdomartini/back-end-developer-interview-questions",
+    "https://newsletter.systemdesign.one/p/microservices-interview-questions",
+    "https://nitinkc.github.io/microservices-interview/interview/04-data-consistency/",
+    "https://www.techinterview.org/post/3233463498/distributed-transactions-2pc-saga-pattern/",
+    "https://www.educative.io/courses/grokking-the-system-design-interview/lta/key-concepts-to-prepare-for-the-system-design-interview"
+   ]
+  },
+  {
+   "categoria": "conceituais",
+   "arquivo": "entrevistas/conceituais/10-balanceador-l4-vs-l7.md",
+   "slug": "balanceador-l4-vs-l7",
+   "titulo": "Qual a diferença entre um load balancer de camada 4 e de camada 7?",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://github.com/donnemartin/system-design-primer",
+    "https://roadmap.sh/questions/system-design",
+    "https://interviewing.io/system-design-interview-questions",
+    "https://www.educative.io/courses/grokking-the-system-design-interview/lta/key-concepts-to-prepare-for-the-system-design-interview",
+    "https://roadmap.sh/questions/backend"
+   ]
+  },
+  {
+   "categoria": "conceituais",
+   "arquivo": "entrevistas/conceituais/11-autenticacao-vs-autorizacao-oauth2-jwt.md",
+   "slug": "autenticacao-vs-autorizacao-oauth2-jwt",
+   "titulo": "Qual a diferença entre autenticação e autorização, e como funcionam OAuth2 e JWT?",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://interviewing.io/system-design-interview-questions",
+    "https://www.datacamp.com/blog/system-design-interview-questions",
+    "https://hackajob.com/talent/technical-assessment/backend-developer-interview-questions-preparation-guide-for-2025",
+    "https://bytebytego.com/guides/",
+    "https://roadmap.sh/questions/backend"
+   ]
+  },
+  {
+   "categoria": "conceituais",
+   "arquivo": "entrevistas/conceituais/12-locking-otimista-vs-pessimista.md",
+   "slug": "locking-otimista-vs-pessimista",
+   "titulo": "Qual a diferença entre locking otimista e pessimista?",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://roadmap.sh/questions/backend",
+    "https://dev.to/dexter10x/i-will-never-walk-into-a-backend-interview-without-solving-these-20-questions-4mep",
+    "https://www.techinterview.org/post/3233460885/system-design-event-sourcing-cqrs/"
+   ]
+  },
+  {
+   "categoria": "conceituais",
+   "arquivo": "entrevistas/conceituais/13-event-sourcing-e-cqrs.md",
+   "slug": "event-sourcing-e-cqrs",
+   "titulo": "O que são event sourcing e CQRS, e quando vale usá-los?",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://github.com/arialdomartini/back-end-developer-interview-questions",
+    "https://www.techinterview.org/post/3233460885/system-design-event-sourcing-cqrs/",
+    "https://nitinkc.github.io/microservices-interview/interview/04-data-consistency/"
+   ]
+  },
+  {
+   "categoria": "conceituais",
+   "arquivo": "entrevistas/conceituais/14-entrega-exactly-once.md",
+   "slug": "entrega-exactly-once",
+   "titulo": "É possível garantir entrega exactly-once em mensageria?",
+   "dificuldade": "senior",
+   "frequencia": "alta",
+   "fontes": [
+    "https://nitinkc.github.io/microservices-interview/interview/04-data-consistency/",
+    "https://www.datacamp.com/blog/system-design-interview-questions",
+    "https://dev.to/dexter10x/i-will-never-walk-into-a-backend-interview-without-solving-these-20-questions-4mep"
+   ]
+  },
+  {
+   "categoria": "conceituais",
+   "arquivo": "entrevistas/conceituais/15-niveis-de-isolamento-de-transacao.md",
+   "slug": "niveis-de-isolamento-de-transacao",
+   "titulo": "Quais são os níveis de isolamento de transação e que anomalias cada um evita?",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://dev.to/dexter10x/i-will-never-walk-into-a-backend-interview-without-solving-these-20-questions-4mep",
+    "https://nitinkc.github.io/microservices-interview/interview/04-data-consistency/",
+    "https://www.datacamp.com/blog/system-design-interview-questions"
+   ]
+  },
+  {
+   "categoria": "conceituais",
+   "arquivo": "entrevistas/conceituais/16-indices-de-banco-de-dados.md",
+   "slug": "indices-de-banco-de-dados",
+   "titulo": "Como funcionam os índices de banco de dados e quando eles atrapalham?",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://interviewing.io/system-design-interview-questions",
+    "https://hackajob.com/talent/technical-assessment/backend-developer-interview-questions-preparation-guide-for-2025",
+    "https://dev.to/dexter10x/i-will-never-walk-into-a-backend-interview-without-solving-these-20-questions-4mep"
+   ]
+  },
+  {
+   "categoria": "conceituais",
+   "arquivo": "entrevistas/conceituais/17-rest-vs-grpc-vs-graphql.md",
+   "slug": "rest-vs-grpc-vs-graphql",
+   "titulo": "Quando usar REST, gRPC ou GraphQL?",
+   "dificuldade": "pleno",
+   "frequencia": "alta",
+   "fontes": [
+    "https://github.com/donnemartin/system-design-primer",
+    "https://github.com/arialdomartini/back-end-developer-interview-questions",
+    "https://hackajob.com/talent/technical-assessment/backend-developer-interview-questions-preparation-guide-for-2025",
+    "https://roadmap.sh/questions/backend",
+    "https://coderpad.io/interview-questions/backend-interview-questions/"
+   ]
+  },
+  {
+   "categoria": "conceituais",
+   "arquivo": "entrevistas/conceituais/18-consistent-hashing.md",
+   "slug": "consistent-hashing",
+   "titulo": "O que é consistent hashing e que problema ele resolve?",
+   "dificuldade": "pleno",
+   "frequencia": "media",
+   "fontes": [
+    "https://roadmap.sh/questions/system-design",
+    "https://interviewing.io/system-design-interview-questions"
+   ]
+  },
+  {
+   "categoria": "conceituais",
+   "arquivo": "entrevistas/conceituais/19-circuit-breaker.md",
+   "slug": "circuit-breaker",
+   "titulo": "Como funciona o padrão circuit breaker e quando usá-lo?",
+   "dificuldade": "pleno",
+   "frequencia": "media",
+   "fontes": [
+    "https://newsletter.systemdesign.one/p/microservices-interview-questions",
+    "https://www.datacamp.com/blog/system-design-interview-questions"
+   ]
+  },
+  {
+   "categoria": "conceituais",
+   "arquivo": "entrevistas/conceituais/20-deadlock.md",
+   "slug": "deadlock",
+   "titulo": "O que é deadlock e como preveni-lo?",
+   "dificuldade": "pleno",
+   "frequencia": "media",
+   "fontes": [
+    "https://github.com/arialdomartini/back-end-developer-interview-questions",
+    "https://roadmap.sh/questions/backend"
+   ]
+  }
+ ]
+}
