@@ -37,6 +37,7 @@ Registro bruto. Formato: URL, tópicos que a usaram, o que embasa. Itens marcado
 - https://pragprog.com/titles/bksqla/sql-antipatterns/ (28): sumário de SQL Antipatterns, formato de antipadrão.
 - https://pragprog.com/titles/mnee2/release-it-second-edition/ (28): antipadrões de estabilidade.
 - https://www.manning.com/books/postgis-in-action-third-edition (29): página da editora de PostGIS in Action; só escopo, sem sumário.
+- https://bytebytego.com/courses/system-design-interview/design-a-news-feed-system (30): capítulo 12 de Alex Xu aberto na página oficial do curso; fan-out na escrita e na leitura, híbrido, cache de identificadores, hidratação.
 
 ## Artigos
 
@@ -82,6 +83,8 @@ Registro bruto. Formato: URL, tópicos que a usaram, o que embasa. Itens marcado
 - https://research.google/pubs/beyondcorp-a-new-approach-to-enterprise-security/ (25): sem confiança por rede.
 - https://datatracker.ietf.org/doc/html/rfc8693 (26): impersonação vs delegação, claim act.
 - https://www.upguard.com/compliance/nist-sp-800-53/ac/ac-5 (27): separação de funções (resumo de terceiros).
+- https://sns.cs.princeton.edu/assets/papers/2010-sigmod-silberstein.pdf (30): Feeding Frenzy (SIGMOD 2010), PDF completo lido; custo de push e pull, regra por razão de taxas, coerência, diversidade, adaptação.
+- https://arxiv.org/pdf/2110.11010 (30): Huszár et al.; PDF com material suplementar; grupo de controle cronológico (resumo e seção do experimento; o restante da análise estatística não foi usado).
 
 ## Blogs
 
@@ -157,6 +160,9 @@ Registro bruto. Formato: URL, tópicos que a usaram, o que embasa. Itens marcado
 - https://dev.to/aseder/updating-production-data-script-checklist-50jn (27): checklist de script.
 - https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/ (27): erro de alvo, replicação não é backup.
 - https://www.uber.com/blog/h3/ (29): hexágonos, hierarquia, pentágonos, vizinhos até k.
+- https://slack.engineering/evolving-api-pagination-at-slack/ (30): deslocamento versus cursor, cursor opaco, cursor composto entre fontes.
+- https://getstream.io/blog/fan-out-activities-followers/ (30): fan-out na escrita, na leitura e híbrido, faixas, inativos, roteador (blog de fornecedor).
+- https://getstream.io/blog/scalable-activity-feed-architecture/ (30): camadas, paginação por chave, hidratação, agregação só para o futuro (blog de fornecedor).
 
 ## Sites e documentação
 
@@ -289,3 +295,13 @@ Registro bruto. Formato: URL, tópicos que a usaram, o que embasa. Itens marcado
 - https://en.wikipedia.org/wiki/Quadtree (29): subdivisão por capacidade, Finkel e Bentley 1974.
 - https://en.wikipedia.org/wiki/R-tree (29): retângulos envolventes, KNN, Guttman 1984.
 - Não abertos (29): ACM (Guttman 1984) e Springer (Finkel e Bentley 1974) recusaram acesso automático; ByteByteGo proximity-service devolveu página vazia.
+- https://raw.githubusercontent.com/twitter/the-algorithm/main/home-mixer/README.md (30): etapas do pipeline de timeline ranqueada e cronológica.
+- https://getstream.io/activity-feeds/docs/javascript/follows/ (30): limite de cópia ao seguir, remoção ao deixar de seguir, operações idempotentes (documentação de fornecedor).
+
+## Problemas na pesquisa
+
+- Tópico 30: https://blog.x.com/engineering/en_us/topics/open-source/2023/twitter-recommendation-algorithm devolveu 403; a página da Yahoo Research para Feeding Frenzy devolveu página de busca; o PDF em cs.cornell.edu devolveu 404. Nenhum dos três foi citado; o paper veio do PDF da Princeton.
+- Tópico 30: a palestra *Timelines at Scale* (InfoQ) e a página oficial de DDIA foram abertas só até o resumo e a visão geral; não foram citadas.
+- Tópico 30: o capítulo de Alex Xu cobre fan-out, híbrido e cache, mas não invalidação, exclusão nem backfill; essas regras vêm do paper (mudança de classe de produtor por par), da documentação de seguir/deixar de seguir e do blog de arquitetura (agregação só para o futuro), mais raciocínio de projeto marcado como decisão (item atrasado, ordem de entrada).
+- Tópico 30: os limiares por número de seguidores (10 mil, 1 milhão) e o corte de 30 a 50% de escrita com inativos vêm de blogs de fornecedor, sem medição própria; o tópico os trata como ponto de partida, não como constante.
+- Tópico 30: o guia de arquitetura do fornecedor afirma que a plataforma de microblog parou de usar o serviço de fan-out para o feed de seguidos; não verifiquei em fonte primária, e o tópico só diz de forma genérica que a arquitetura muda com o tempo.

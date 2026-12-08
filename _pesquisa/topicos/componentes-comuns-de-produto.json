@@ -1429,6 +1429,52 @@
     "hexagonal hierarchical spatial index",
     "busca por proximidade índice espacial"
    ]
+  },
+  {
+   "ordem": 30,
+   "slug": "feed-e-timeline",
+   "titulo": "Feed e timeline",
+   "escopo": "Montagem do feed personalizado de cada leitor: fan-out na escrita (push), na leitura (pull) e híbrido para produtores com muitos seguidores, regra de decisão por taxas de leitura e de publicação, materialização reconstruível e com teto, hidratação, paginação por cursor composto, ordem cronológica versus ranqueada (candidatos, pontuação, filtros, caminho de contingência, grupo de controle), ordem do item atrasado, invalidação (exclusão, bloqueio, privacidade, deixar de seguir) com filtro na leitura, e backfill (novo seguimento, feed ausente, mudança de formato, reclassificação de produtor).",
+   "perguntas_chave": [
+    "Quando empurrar, quando puxar e como decidir por produtor ou por par?",
+    "O que guardar no feed materializado e como reconstruí-lo?",
+    "Como paginar um feed que muda enquanto o leitor rola, inclusive no híbrido?",
+    "O que muda quando o feed deixa de ser cronológico?",
+    "Como impedir que item excluído, bloqueado ou de quem deixou de ser seguido apareça?",
+    "Como preencher o feed ao seguir alguém, para leitor novo e após mudança de regra?"
+   ],
+   "nao_cobre": [
+    "regras gerais de cursor e de paginação de API (apis-e-contratos/09)",
+    "modelos de recomendação e treino de ranqueadores",
+    "notificações multicanal (tópico 10)",
+    "cache e stampede em geral (escalabilidade-e-performance)",
+    "grafo social e recomendação de quem seguir"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "System Design Interview, vol. 1 (Alex Xu), cap. 12"
+    ],
+    "artigos": [
+     "Feeding Frenzy: Selectively Materializing Users' Event Feeds (Silberstein et al., 2010)",
+     "Algorithmic Amplification of Politics on Twitter (Huszár et al., 2022)"
+    ],
+    "blogs": [
+     "Evolving API Pagination at Slack",
+     "Stream: fan-out de atividades para milhões de seguidores"
+    ],
+    "sites": [
+     "twitter/the-algorithm, home-mixer",
+     "Documentação de seguir e deixar de seguir (Stream)"
+    ]
+   },
+   "termos_busca": [
+    "feed fan-out on write fan-out on read hybrid",
+    "timeline materialization celebrity problem",
+    "feed cursor pagination ranking chronological",
+    "feed backfill unfollow invalidation"
+   ]
   }
  ]
 }
