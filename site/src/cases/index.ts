@@ -183,7 +183,8 @@ export function validateTrilha(items: ItemTrilha[]): void {
   for (const p of items.filter(isPlanejado))
     for (const id of p.ensina ?? []) {
       const o = onde.get(id);
-      if (o && o.k.aprofunda !== p.id) throw new Error(`[trilha ${escritos[o.item].id}] conceito "${id}" precisa de aprofunda: '${p.id}'`);
+      if (!o) throw new Error(`[trilha ${p.id}] ensina "${id}", que nenhum item escrito ensina`);
+      if (o.k.aprofunda !== p.id) throw new Error(`[trilha ${escritos[o.item].id}] conceito "${id}" precisa de aprofunda: '${p.id}'`);
     }
   const vistos = new Set<string>();
   for (const i of items) {

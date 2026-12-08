@@ -76,7 +76,7 @@ Hoje as duas apontam para o mesmo commit.
 ```
 src/
   pages/           index e en/ (home), licoes/[id], casos/[id], atlas/ e atlas/[...id], conceitos, busca, 404
-  cases/           modulos.ts (9 módulos + itens planejados), um .ts por item escrito, types.ts, index.ts (trilha)
+  cases/           modulos.ts (28 módulos + itens planejados), um .ts por item escrito, types.ts, index.ts (trilha)
   components/      Home, ItemPage, Gaveta, CasePlayer (passos, HUD, decisões), Diagram (palco iso), IsoArt, Icon, motion.ts
   i18n/            pt-br.ts e en.ts (textos da interface), index.ts (localeOf, fmt)
   styles/          tokens.css (cores, tintas, escala, temas claro e escuro), global, case, home
@@ -87,9 +87,10 @@ scripts/           check-contrast.mjs, check-links.mjs
 
 ### Trilha
 
-Nove módulos em `src/cases/modulos.ts`, do iniciante ao avançado; cada um tem lições curtas e fecha com um caso.
+Vinte e oito módulos em `src/cases/modulos.ts` (26 e dois extras), do iniciante ao avançado; cada um tem lições curtas e fecha com um caso.
 Roteiro em `../docs/planejamento/trilha.md`. Item ainda não escrito fica em `planejados` e aparece como "em breve"
-na home e na gaveta.
+na home e na gaveta. O detalhe de cada módulo (conceitos, decisões, tópicos do atlas) fica em
+`../docs/planejamento/modulos/`, conferido por `python3 ../docs/planejamento/verificar_trilha.py`.
 
 ### Escrever uma lição ou um caso
 

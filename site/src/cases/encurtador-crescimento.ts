@@ -11,7 +11,7 @@ export const encurtadorCrescimento = {
   summary: 'Seis meses depois: golpistas, cliques para contar e um link viral. Crescer só quando um número pede.',
   minutes: 15,
   formato: 'caso',
-  modulo: '03-arquivos-e-segundo-plano',
+  modulo: '04-arquivos-e-segundo-plano',
   prerequisitos: ['encurtador-de-url'],
   objetivos: [
     'Projetar contra abuso e para remoção rápida',
@@ -135,6 +135,7 @@ export const encurtadorCrescimento = {
           id: 'limite-por-origem',
           termo: 'Limite por origem',
           texto: 'Teto de pedidos por endereço IP ou por conta num período. Passou do teto, o App recusa com o código HTTP **429** ("pedidos demais").',
+          aprofunda: 'limite-de-uso-e-cotas',
         },
         {
           id: 'esquema-do-endereco',
@@ -203,6 +204,7 @@ export const encurtadorCrescimento = {
           termo: 'Instância',
           texto: 'Uma cópia do App em execução. Hoje há uma; se ela cair, o que estava só na memória dela se perde.',
           formas: ['instâncias'],
+          aprofunda: 'mais-de-um-servidor',
         },
         {
           id: 'bloqueio-de-linha',
@@ -327,11 +329,13 @@ export const encurtadorCrescimento = {
           termo: 'Balanceador',
           texto: 'Peça que recebe todas as requisições e as distribui entre as instâncias; se uma cai, para de mandar para ela.',
           formas: ['balanceadores'],
+          aprofunda: 'mais-de-um-servidor',
         },
         {
           id: 'sem-estado',
           termo: 'Sem estado',
           texto: 'Uma instância não guarda nada de que as outras precisem: qualquer uma atende qualquer pedido. O que precisa durar fica no banco.',
+          aprofunda: 'mais-de-um-servidor',
         },
       ],
       options: [
@@ -433,6 +437,7 @@ export const encurtadorCrescimento = {
           id: 'n-mais-1',
           termo: 'N+1',
           texto: 'Ter uma instância além das N necessárias, para perder uma sem cair. Aqui, N = 2 e há 3.',
+          aprofunda: 'mais-de-um-servidor',
         },
       ],
       aprofundar: ['planejamento-e-requisitos/04-analise-de-trade-offs'],
