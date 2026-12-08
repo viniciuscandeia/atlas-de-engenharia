@@ -75,7 +75,7 @@ export const t: Strings = {
     'No architecture or programming background needed. You get a real request, like a bakery website, choose what to do and see on screen what each choice causes. Every technical word is explained in the step where it first shows up.',
   comecar: 'Start',
   continuar: 'Continue',
-  heroMeta: '{m} modules · {p} ready, {i} on the way · no sign-up',
+  heroMeta: '{m} modules · {p} items ready, {i} on the way · no sign-up',
   comoFunciona: 'How it works',
   como: [
     { titulo: 'You choose', texto: 'At each decision point, pick an option before reading the answer.' },

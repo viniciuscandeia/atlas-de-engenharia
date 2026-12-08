@@ -4,6 +4,7 @@ import type { SceneState } from '../cases';
 import { EASE_STANDARD, onSummaryClick, reducedMotion } from './motion';
 import { t } from '../i18n/pt-br';
 import Block, { IsoDefs } from './IsoArt';
+import Icon from './Icon';
 import type React from 'react';
 
 const COLS = 5;
@@ -500,7 +501,8 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
     // Só toca se boa parte do palco estiver à vista; espera a cena assentar (nós e ligações).
     const seen = box ? Math.min(box.bottom, innerHeight) - Math.max(box.top, 0) : 0;
     if (!box || document.hidden || seen < 0.6 * Math.min(box.height, innerHeight)) return;
-    timer.current = setTimeout(play, 900);
+    // Vista iso: espera a ligação terminar de ser desenhada (--dur-enter 680 + --dur-stage 400).
+    timer.current = setTimeout(play, iso ? 1150 : 900);
     return stop;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playKey, size.w > 0]);
@@ -716,14 +718,28 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
               pts = [trim(pts[0], pts[1], a), ...pts.slice(1, -1), trim(pts[pts.length - 1], pts[pts.length - 2], b)];
             }
             const d = toD(pts, iso ? 10 : 0);
+            // Vista iso, ligação sólida: a linha é desenhada (pathLength 1 + dashoffset) e a ponta só aparece
+            // quando o traço chega. A ponta é um path próprio: um marcador apareceria antes da linha.
+            const desenha = iso && !l.dashed;
+            const [a, b] = pts.slice(-2);
+            const ang = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
             return (
-              <path
-                key={`${l.id}:${d}`}
-                d={d}
-                className={`link${l.dashed ? ' is-dashed' : ''}`}
-                markerEnd={iso && !l.dashed ? 'url(#pd-arrow)' : undefined}
-                vectorEffect={iso ? undefined : 'non-scaling-stroke'}
-              />
+              <g key={`${l.id}:${d}`}>
+                <path
+                  d={d}
+                  className={`link${l.dashed ? ' is-dashed' : ''}${desenha ? ' is-drawn' : ''}`}
+                  pathLength={desenha ? 1 : undefined}
+                  vectorEffect={iso ? undefined : 'non-scaling-stroke'}
+                />
+                {desenha && (
+                  <path
+                    className="link-head"
+                    d="M1 1.2L9 5L1 8.8z"
+                    // Mesma forma e escala do antigo marcador: 5,2 × traço de 1,9 = 9,9 em 10 unidades; ponta em (8, 5).
+                    transform={`translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${ang.toFixed(1)}) scale(0.988) translate(-8 -5)`}
+                  />
+                )}
+              </g>
             );
           })}
         </svg>
@@ -847,13 +863,26 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
             {HOP_TEXT[k]}
           </span>
         ))}
-        <span>+ novo · ~ mudou · − saiu{trace.length > 0 && ' · ①② ordem do caminho'}</span>
+        {(
+          [
+            ['adicionado', '+', 'novo'],
+            ['mudou', '~', 'mudou'],
+            ['removido', '−', 'saiu'],
+          ] as const
+        ).map(([k, m, txt]) => (
+          <span key={k} className="legend-item">
+            <span className={`legend-mark is-${k}`}>{m}</span>
+            {txt}
+          </span>
+        ))}
+        {trace.length > 0 && <span className="legend-item">①② ordem do caminho</span>}
       </p>
       <details className="diagram-text">
         <summary
-          className="btn btn-ghost btn-sm"
+          className="btn btn-sm"
           onClick={(ev) => onSummaryClick(ev)}
         >
+          <Icon name="pecas" size={16} />
           {t.components}
         </summary>
         <div className="diagram-text-panel">

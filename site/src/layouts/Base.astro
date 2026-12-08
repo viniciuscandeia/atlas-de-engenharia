@@ -79,7 +79,7 @@ const ogImage = new URL(url(locale === 'en' ? '/og-en.png' : '/og-pt.png'), Astr
       </a>
       {Astro.slots.has('bar') && <div class="site-bar"><slot name="bar" /></div>}
       <span class="spacer"></span>
-      <a class="btn btn-icon" href={url('/busca/')} aria-label={t.search}><Icon name="busca" /></a>
+      <a class="btn btn-icon" href={url('/busca/')} aria-label={t.search} aria-current={/\/busca\/?$/.test(Astro.url.pathname) ? 'page' : undefined}><Icon name="busca" /></a>
       <button class="btn btn-icon" type="button" data-theme-toggle aria-label={t.theme}>
         <Icon name="lua" className="so-claro" />
         <Icon name="sol" className="so-escuro" />

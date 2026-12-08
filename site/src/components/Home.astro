@@ -99,7 +99,7 @@ const contagem = (n: number, [um, varios]: string[]) => `${n} ${n === 1 ? um : v
                       <li>
                         <a href={url(itemPath(c))} {...meta(c)}>
                           <Icon name={c.formato} size={18} /> <span class="item-titulo" lang={pt}>{c.title}{t.soPt}</span>
-                          <span class="item-estado" data-estado aria-hidden="true" />
+                          <span class="item-estado" aria-hidden="true"><Icon name="check" size={16} className="e-concluido" /><Icon name="andamento" size={16} className="e-andamento" /></span>
                           <span class="sr-only" data-estado-sr />
                         </a>
                       </li>
@@ -140,13 +140,12 @@ const contagem = (n: number, [um, varios]: string[]) => `${n} ${n === 1 ? um : v
   import { estado, metaDe } from '../lib/progresso';
 
   const nomes = JSON.parse(document.getElementById('gaveta')!.dataset.estados!) as Record<string, string>;
-  const marcas = { concluido: ['✓', nomes.concluido], andamento: ['◐', nomes.andamento], novo: ['', ''] };
+  const marcas = { concluido: nomes.concluido, andamento: nomes.andamento, novo: '' };
   const links = [...document.querySelectorAll<HTMLAnchorElement>('.modulos a[data-item]')];
   const estados = new Map(links.map((a) => [a, estado(metaDe(a))]));
   for (const [a, e] of estados) {
     a.dataset.status = e;
-    a.querySelector('[data-estado]')!.textContent = marcas[e][0];
-    a.querySelector('[data-estado-sr]')!.textContent = marcas[e][1] && ` (${marcas[e][1]})`;
+    a.querySelector('[data-estado-sr]')!.textContent = marcas[e] && ` (${marcas[e]})`;
   }
   document.querySelectorAll<HTMLElement>('[data-modulo-card]').forEach((card) => {
     const feitos = [...card.querySelectorAll<HTMLAnchorElement>('a[data-item]')].filter((a) => estados.get(a) === 'concluido');

@@ -14,6 +14,7 @@ const c = trilha.find((i) => !isPlanejado(i))!;
     <p class="notfound-actions">
       <a class="btn btn-primary" href={url(itemPath(c))}>Abrir: {c.title}</a>
       <a class="btn" href={url('/')}>Início</a>
+      <a class="btn" href={url('/busca/')}>Buscar</a>
     </p>
   </div>
 </Base>

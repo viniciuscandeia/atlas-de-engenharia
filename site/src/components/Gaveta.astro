@@ -1,7 +1,7 @@
 ---
 // Gaveta do curso: módulos, itens e progresso. Aberta pelo botão de menu do cabeçalho.
 import Icon from './Icon';
-import { modulos, trilha } from '../cases';
+import { modulos, tintaNivel, trilha } from '../cases';
 import { isDecision, isPlanejado } from '../cases/types';
 import { itemPath, url } from '../lib/url';
 import { fmt, strings } from '../i18n';
@@ -46,7 +46,7 @@ const publicados = trilha.filter((i) => !isPlanejado(i));
         return (
           <details class="modulo" open={m.id === moduloAtual}>
             <summary>
-              <span class="modulo-num">{String(m.numero).padStart(2, '0')}</span>
+              <span class={`modulo-num tint-${tintaNivel[m.nivel]}`}>{String(m.numero).padStart(2, '0')}</span>
               <span class="modulo-titulo">{tituloModulo(m.id, m.titulo)}</span>
               {prontos > 0 ? (
                 <span class="text-small muted" data-modulo-prog={m.id} data-total={prontos}>
@@ -81,7 +81,7 @@ const publicados = trilha.filter((i) => !isPlanejado(i));
                     >
                       <Icon name={i.formato} size={16} />
                       <span class="item-titulo" lang={pt}>{i.title}{t.soPt}</span>
-                      <span class="item-estado" data-estado aria-hidden="true">○</span>
+                      <span class="item-estado" aria-hidden="true"><Icon name="check" size={16} className="e-concluido" /><Icon name="andamento" size={16} className="e-andamento" /></span>
                       <span class="sr-only" data-estado-sr>{t.estados.novo}</span>
                     </a>
                   </li>
@@ -93,13 +93,13 @@ const publicados = trilha.filter((i) => !isPlanejado(i));
       })
     }
     <div class="gaveta-rodape">
-      <div class="gaveta-progresso">
+      <div class="gaveta-progresso-bloco">
         <p class="gaveta-total" data-prog-total data-total={publicados.length}>
           {fmt(t.totalConcluidos, { n: 0, total: publicados.length })}
         </p>
+        <span class="gaveta-barra" aria-hidden="true"><span data-prog-barra></span></span>
         <span class="gaveta-legenda" aria-hidden="true"><Icon name="relogio" size={12} /> {t.emBreve}</span>
       </div>
-      <span class="gaveta-barra" aria-hidden="true"><span data-prog-barra></span></span>
       <span class="gaveta-links">
         <a href={url('/atlas/')}><Icon name="atlas" size={16} /> {t.atlas}{t.soPt}</a>
         <a href={url('/conceitos/')}><Icon name="conceitos" size={16} /> {t.conceitosPagina}{t.soPt}</a>
@@ -132,7 +132,6 @@ const publicados = trilha.filter((i) => !isPlanejado(i));
 
   const g = document.getElementById('gaveta') as HTMLDialogElement;
   const nomes = JSON.parse(g.dataset.estados!) as Record<'concluido' | 'andamento' | 'novo', string>;
-  const marcas = { concluido: ['✓', nomes.concluido], andamento: ['◐', nomes.andamento], novo: ['○', nomes.novo] };
 
   function atualizar() {
     const feitos = new Map<string, number>();
@@ -140,8 +139,7 @@ const publicados = trilha.filter((i) => !isPlanejado(i));
     g.querySelectorAll<HTMLAnchorElement>('a[data-item]').forEach((a) => {
       const e = estado(metaDe(a));
       a.dataset.status = e;
-      a.querySelector('[data-estado]')!.textContent = marcas[e][0];
-      a.querySelector('[data-estado-sr]')!.textContent = marcas[e][1];
+      a.querySelector('[data-estado-sr]')!.textContent = nomes[e];
       if (e === 'concluido') {
         feitos.set(a.dataset.modulo!, (feitos.get(a.dataset.modulo!) ?? 0) + 1);
         total++;

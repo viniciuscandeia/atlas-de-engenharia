@@ -87,20 +87,6 @@
   margin: 0 0 var(--space-2);
   font-size: var(--text-h3);
 }
-.pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: var(--space-3) 0 0;
-}
-.pills > span {
-  padding: 0 var(--space-2);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  font-family: var(--font-mono);
-  font-size: var(--text-label);
-  line-height: 1.5;
-}
 .case-card ul {
   margin: var(--space-3) 0 0;
   padding-left: var(--space-4);
@@ -153,21 +139,12 @@
   align-items: center;
   justify-content: space-between;
 }
-.modulo-num {
+.modulo-card .modulo-num {
   font-family: var(--font-mono);
   font-size: var(--text-small);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
-}
-.pill-nivel {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  padding: 0 var(--space-2);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  font-size: var(--text-small);
 }
 .modulo-itens {
   list-style: none;
