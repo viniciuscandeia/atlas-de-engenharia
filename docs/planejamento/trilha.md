@@ -89,7 +89,7 @@ Só reusam, sem reensinar: `slo` (Orçamento de erro), `pipeline-de-entrega` e `
 - **Web crawler, banco chave-valor distribuído, fila e cache distribuídos como produto**: projetos de infraestrutura, não de produto. As partes úteis (limite de taxa, deduplicação, hash consistente, réplicas) estão nos M08, M10, M12 e M13.
 - **O resto de design de código, produto/UX/processo e sociotécnico**: ficam no atlas publicado; o essencial está nos extras 27 e 28.
 
-## Decisões pendentes (dos docs M02 a M05)
+## Decisões pendentes (dos docs M02 a M15)
 
 Resolver antes de escrever a lição que cada uma afeta:
 
@@ -97,6 +97,11 @@ Resolver antes de escrever a lição que cada uma afeta:
 - **"Fila" como palavra comum.** O M04 ensina `fila-de-tarefas`, e o M10 tem "Fila e publicar-assinar". "Fila" já aparece no M01 e no crescimento como palavra comum. Decidir se o termo é só "fila de tarefas" (M04) e se o M10 ensina "publicar e assinar".
 - **Sem lição dona:** token de renovação (M08 ou M20?), muitas consultas pequenas por tela (o N+1 de consulta; cabe em Consulta lenta?) e segurança de uploads (Álbum e M19).
 - **Métricas novas no painel.** O M05 propõe `detectar`, `recuperar`, `achar`, `falsos`, `perdidos` e `orcamento`. M02 a M04 usam métricas `estado` novas. Elas entram em `MetricId` quando o item for escrito.
+- **Mais palavras do M01 que viram conceito:** "ambiente" e "build" (M06), "chave-valor" e "hash" (M13), "serverless" (M15) e "sob demanda" (M12). Mesma solução: reescrever a frase ou declarar `aprofunda`.
+- **Formas de palavra comum.** Quando o termo é uma palavra do dia a dia (índice, estado, reserva, orçamento, conta, lançamento, tópico, recurso, cota), as `formas` do conceito ficam só na expressão completa ("índice invertido", "lançamento contábil"), senão a varredura acusa uso antes do ensino. Cada doc lista as suas em Pendências.
+- **Casos de pico parecidos.** A noite da promoção (M06), Venda de ingressos do festival (M11) e Página de produto na Black Friday (M12): revisar juntos para que cada um tenha um problema próprio (deploy, disputa por estoque, leitura).
+- **Sobreposições a decidir:** `custo-por-operacao` no caso do M08 antes de Custo de um pedido (M15), que pode virar `aprofunda`; autorizar e capturar pagamento aparece no caso do M11 sem lição dona (cabe no M07).
+- **Ids de conceito iguais a ids de lição** (`orcamento-de-erro`, `disjuntor` e outros) são permitidos: conceitos e itens são mapas separados no `index.ts`.
 - **Crescimento depois de Mais de um servidor.** Quando a lição for escrita, o caso passa de 8 para 4 conceitos e só revisa instância, balanceador, sem estado e N+1.
 
 ## Antes de escrever o M02

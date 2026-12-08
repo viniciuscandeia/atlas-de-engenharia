@@ -3,7 +3,8 @@
 
 Falha se: um conceito se repete entre os docs ou repete um já ensinado nos itens escritos
 (salvo na lição dona, listada em `ensina` no modulos.ts); um tópico do atlas citado não existe;
-os ids de lição de um doc diferem dos planejados no modulos.ts; uma lição passa do orçamento.
+os ids de lição de um doc diferem dos planejados no modulos.ts; uma lição passa do orçamento;
+ou um doc usa conceito que só um módulo posterior ensina.
 Uso: python3 docs/planejamento/verificar_trilha.py
 """
 import re
@@ -72,6 +73,14 @@ for doc in docs:
             registra(cid, f'{mod}/caso')
     if ids != planejados.get(mod, []):
         erros.append(f'{doc.name}: lições {ids} diferem do modulos.ts {planejados.get(mod, [])}')
+
+# Conceito usado (fora das Pendências) antes do módulo que o ensina.
+numero = lambda onde: int(onde[:2])
+for doc in docs:
+    corpo = doc.read_text().split('## Pendências')[0]
+    for cid in set(re.findall(r'`([a-z0-9-]+)`', corpo)):
+        if cid in dono and numero(dono[cid]) > numero(doc.stem):
+            erros.append(f'{doc.name}: usa `{cid}`, ensinado depois em {dono[cid]}')
 
 print(f'{len(docs)} docs, {len(dono)} conceitos planejados, {len(escritos)} já ensinados')
 for e in erros:
