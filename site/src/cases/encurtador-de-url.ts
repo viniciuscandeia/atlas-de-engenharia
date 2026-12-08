@@ -240,6 +240,7 @@ export const encurtador = {
           id: 'microsservicos',
           termo: 'Microsserviços',
           texto: 'Cada assunto vira um programa separado (um **serviço**), com deploy próprio; eles conversam pela rede.',
+          aprofunda: 'quando-separar-um-servico',
         },
       ],
       options: [
