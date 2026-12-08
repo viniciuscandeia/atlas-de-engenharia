@@ -89,7 +89,7 @@ export const t = {
     'Não precisa saber nada de arquitetura nem programar. Você recebe um pedido real, como o site de uma padaria, escolhe o que fazer e vê na tela o que cada escolha causa. Toda palavra técnica é explicada no passo em que aparece.',
   comecar: 'Começar',
   continuar: 'Continuar',
-  heroMeta: '{m} módulos · {p} prontos, {i} a caminho · sem cadastro',
+  heroMeta: '{m} módulos · {p} itens prontos, {i} a caminho · sem cadastro',
   comoFunciona: 'Como funciona',
   como: [
     { titulo: 'Você escolhe', texto: 'Em cada ponto de decisão, escolha uma opção antes de ler a resposta.' },

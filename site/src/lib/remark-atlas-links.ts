@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { visit } from 'unist-util-visit';
+import { atlasTitle } from './url';
 
 // Ajusta o markdown do atlas para o site:
 // - links relativos entre tópicos viram rotas do site (o #fragmento fica); destino inexistente falha o build;
@@ -47,9 +48,34 @@ export function remarkAtlasLinks({ base }: Options) {
         return;
       }
       const id = rel.replace(/\.md$/, '').replace(/\/?(INDICE)?$/, '');
-      const existe = id === '' || fs.existsSync(path.join(ATLAS_ROOT, `${id}.md`)) || fs.existsSync(path.join(ATLAS_ROOT, id, 'INDICE.md'));
-      if (!existe) throw new Error(`[atlas] ${path.relative(ATLAS_ROOT, filePath)}: link para "${url}" não existe`);
+      const alvo = [path.join(ATLAS_ROOT, `${id}.md`), path.join(ATLAS_ROOT, id, 'INDICE.md')].find((f) => fs.existsSync(f));
+      if (id !== '' && !alvo) throw new Error(`[atlas] ${path.relative(ATLAS_ROOT, filePath)}: link para "${url}" não existe`);
       node.url = `${prefix}/atlas/${id ? `${id}/` : ''}${frag ? `#${frag}` : ''}`;
+      // "Ver 01, 04": o número sozinho não diz o destino (WCAG 2.4.4); o nome acessível começa pelo número visível.
+      const rotulo = node.children.length === 1 && node.children[0].type === 'text' ? node.children[0].value.trim() : '';
+      if (alvo && /^\d{1,3}$/.test(rotulo)) {
+        node.data = { ...node.data, hProperties: { ...node.data?.hProperties, ariaLabel: `${rotulo}: ${atlasTitle(fs.readFileSync(alvo, 'utf8'), id)}` } };
+      }
+    });
+
+    // Checklist: a caixa de seleção desabilitada do GFM vira marca de texto (☐/☑) escondida do leitor de tela;
+    // o leitor ouve a lista, não 18 "caixas de seleção esmaecidas".
+    visit(tree, 'list', (list: any) => {
+      if (!list.children.some((i: any) => typeof i.checked === 'boolean')) return;
+      list.data = { ...list.data, hProperties: { className: ['contains-task-list'] } };
+      for (const item of list.children) {
+        if (typeof item.checked !== 'boolean') continue;
+        const marca = {
+          type: 'marcaChecklist',
+          data: { hName: 'span', hProperties: { className: ['marca-checklist'], ariaHidden: 'true' } },
+          children: [{ type: 'text', value: item.checked ? '☑' : '☐' }],
+        };
+        item.checked = null;
+        item.data = { ...item.data, hProperties: { className: ['task-list-item'] } };
+        const p = item.children[0];
+        if (p?.type === 'paragraph') p.children.unshift(marca, { type: 'text', value: ' ' });
+        else item.children.unshift(marca);
+      }
     });
 
     // Tabela larga rola de lado dentro de um envoltório; quando de fato rola, o Base.astro o torna região

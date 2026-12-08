@@ -35,6 +35,16 @@
 .rail-bar .btn-icon-sm {
   flex: none;
 }
+/* Barra estreita (1280 × 800, celular): os ícones de Objetivos, Glossário e Premissas saem antes de a barra
+   quebrar em duas linhas; o nome fica. */
+.rail-bar {
+  container-type: inline-size;
+}
+@container (width < 32rem) {
+  .rail-bar summary .icon {
+    display: none;
+  }
+}
 .rail-count {
   /* Base 0: o contador cede espaço (e quebra o próprio texto) antes de a barra quebrar linha;
      abaixo de 4rem ("Passo 4 / de 10"), quem desce são os botões. */
@@ -381,8 +391,20 @@ a.termo:hover {
   stroke: var(--diagram-link);
   stroke-dasharray: 5 4.5;
 }
-.link-arrow {
+/* Ligação desenhada (vista iso, sólida): o traço corre da origem ao destino depois que as peças assentam;
+   a ponta aparece quando ele chega. Movimento reduzido zera as durações (aparece inteira). */
+.stage.is-iso .link.is-drawn {
+  stroke-dasharray: 1;
+  animation: link-draw var(--dur-stage) var(--ease-out) var(--dur-enter) backwards;
+}
+@keyframes link-draw {
+  0% { stroke-dashoffset: 1; opacity: 0; } /* sem o ponto da ponta redonda antes de começar */
+  1% { opacity: 1; }
+  100% { stroke-dashoffset: 0; }
+}
+.link-head {
   fill: var(--text);
+  animation: fade var(--dur-fade) var(--ease-out) calc(var(--dur-enter) + var(--dur-stage)) backwards;
 }
 .link-label {
   animation: fade var(--dur-state) var(--ease-enter) var(--dur-stage) backwards;
@@ -676,22 +698,10 @@ a.termo:hover {
 }
 .diagram-text summary {
   list-style: none;
-  color: var(--text-muted);
 }
 .diagram-text summary::-webkit-details-marker { display: none; }
-.diagram-text summary::before {
-  /* Chevron: aponta para a direita; aberto, aponta para cima (o painel abre para cima). */
-  content: '';
-  width: 0.45em;
-  height: 0.45em;
-  margin-right: var(--space-2);
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  rotate: -45deg;
-  transition: rotate var(--dur-state) var(--ease-standard);
-}
-.diagram-text[open] summary::before { rotate: -135deg; translate: 0 0.15em; }
-.diagram-text[open] summary { color: var(--text); }
+/* Aberto: o mesmo "selecionado" dos botões (aria-pressed). */
+.diagram-text[open] summary { background: var(--action-subtle); }
 /* Painel flutuante, como Objetivos e Glossário, mas abrindo para cima: não empurra o palco. */
 .diagram-text-panel {
   position: absolute;
@@ -1480,9 +1490,27 @@ a.termo:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1) var(--space-4);
+  gap: var(--space-1) var(--space-3);
   margin: var(--space-1) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
 }
+/* Marca do diff na legenda: a mesma marca e cor do selo do nó, num quadrado tingido. */
+.legend-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 1px solid var(--k);
+  border-radius: var(--radius-small);
+  background: var(--k-subtle);
+  color: var(--k);
+  font-weight: 600;
+  line-height: 1;
+}
+.legend-mark.is-adicionado { --k: var(--diff-added); --k-subtle: var(--status-positive-subtle); }
+.legend-mark.is-mudou { --k: var(--diff-changed); --k-subtle: var(--status-attention-subtle); }
+.legend-mark.is-removido { --k: var(--diff-removed); --k-subtle: var(--status-negative-subtle); }
 .legend-item {
   display: inline-flex;
   align-items: center;
@@ -1527,22 +1555,12 @@ a.termo:hover {
   padding: 0;
   list-style: none;
 }
-.pills li {
-  /* Informativo: uma forma só (borda de 1 px, sem fundo); só o nível leva tinta. */
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  height: 1.375rem;
-  padding: 0 var(--space-2);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  font-size: 0.75rem;
-  font-weight: 500;
-  white-space: nowrap;
+.pills li.tinted.pill-decisao {
+  --tint: var(--step-decisao-subtle);
+  border-color: var(--step-decisao);
 }
 .pills .icon {
-  color: var(--text-muted);
+  color: var(--text);
 }
 .pills .pill-decisao .icon {
   color: var(--step-decisao);

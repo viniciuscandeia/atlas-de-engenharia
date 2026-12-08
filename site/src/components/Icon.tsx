@@ -14,6 +14,8 @@ const P = {
   passos: 'M9 6h11M9 12h11M9 18h11M4.5 5.5h1v1h-1zM4.5 11.5h1v1h-1zM4.5 17.5h1v1h-1z',
   losango: 'M12 3.5l8.5 8.5-8.5 8.5L3.5 12z',
   check: 'M5 12.5l4.5 4.5L19 7.5',
+  // Em andamento: círculo com a metade direita hachurada (a mesma hachura do estado do nó).
+  andamento: 'M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17zM12 3.5v17M12 8l5.2-2.6M12 13l7.8-3.9M12 18l7-3.5',
   licao: 'M6 3.5h9l3 3v14H6zM15 3.5v3h3M9 11h6M9 15h6',
   caso: 'M4 8h16v11.5H4zM9 8V5.5h6V8M4 13h16',
   seta: 'M5 12h14M13 6l6 6-6 6',

@@ -246,9 +246,6 @@ export function IsoDefs() {
           <stop offset="0" style={{ stopColor: 'var(--solid-placa-side-a)' }} />
           <stop offset="1" style={{ stopColor: 'var(--solid-placa-side-b)' }} />
         </linearGradient>
-        <marker id="pd-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.2" markerHeight="5.2" markerUnits="strokeWidth" orient="auto">
-          <path className="link-arrow" d="M1 1.2L9 5L1 8.8z" />
-        </marker>
         <linearGradient id="pd-sheen" x1="0" y1="0" x2="0.35" y2="1">
           <stop offset="0" stopColor="#fff" stopOpacity="0.4" />
           <stop offset="1" stopColor="#fff" stopOpacity="0" />

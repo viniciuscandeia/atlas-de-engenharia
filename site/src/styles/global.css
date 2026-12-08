@@ -368,6 +368,9 @@ kbd {
   list-style: none;
   padding-left: 0;
 }
+.marca-checklist {
+  color: var(--text-muted);
+}
 
 .ref {
   display: grid;
@@ -386,7 +389,7 @@ kbd {
   padding: 0;
   margin: var(--space-2) 0 0;
   display: grid;
-  gap: var(--space-1);
+  gap: var(--space-2); /* links de 17 px: 25 px entre centros (WCAG 2.5.8, exceção de espaçamento) */
   font-size: var(--text-small);
 }
 /* Cabeçalho, índice e texto: no celular nessa ordem; no desktop o índice vira coluna fixa à esquerda. */
@@ -585,8 +588,8 @@ kbd {
   margin-bottom: var(--space-1);
 }
 .trail-head h2 {
-  font-size: var(--text-ui);
-  font-weight: 700;
+  font-size: var(--text-h3);
+  font-weight: 600;
   margin: 0;
 }
 .trail-case {
@@ -663,16 +666,32 @@ kbd {
 .modulo summary:hover {
   background: var(--stage);
 }
-.modulo-num {
-  font-variant-numeric: tabular-nums;
-  color: var(--text-muted);
-  font-size: var(--text-label);
-}
-/* Contagem do módulo pequena, à direita (referência: 11 px). */
-.modulo summary > [data-modulo-prog] {
+/* Número do módulo na gaveta: selo na tinta do nível (cor por módulo para achar; o nome continua dizendo qual é). */
+.modulo summary .modulo-num {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1px solid color-mix(in oklab, var(--tint), var(--text) 30%);
+  border-radius: var(--radius-small);
+  background: var(--tint);
+  color: var(--text);
+  font-family: var(--font-mono);
   font-size: var(--text-label);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+/* Contagem do módulo pequena, à direita (referência: 11 px). */
+.modulo summary > [data-modulo-prog] {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.modulo summary > .item-breve {
+  width: 1.75rem; /* mesmo eixo da contagem "0/1" */
+  justify-content: flex-end;
 }
 .modulo-titulo {
   flex: 1;
@@ -728,6 +747,17 @@ kbd {
 .item[data-status='concluido'] .item-estado {
   color: var(--status-positive);
 }
+/* Estado do item: um ícone de traço por estado (check, meio hachurado); item novo não leva marca. */
+.item-estado {
+  display: inline-flex;
+}
+.item-estado > .icon {
+  display: none;
+}
+[data-status='concluido'] > .item-estado > .e-concluido,
+[data-status='andamento'] > .item-estado > .e-andamento {
+  display: block;
+}
 .gaveta-rodape {
   /* Progresso e links sempre à vista no pé da trilha (a lista de módulos rola por baixo), como na referência. */
   position: sticky;
@@ -738,13 +768,16 @@ kbd {
   border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
-.gaveta-progresso {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+/* Progresso: bloco informativo (borda de 1 px, sem sombra dura). */
+.gaveta-progresso-bloco {
+  display: grid;
   gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
 }
 /* Legenda do relógio dos itens que ainda não saíram. */
 .gaveta-legenda {
@@ -884,16 +917,32 @@ body.app .site-header {
   }
 }
 
+.pills li,
+.pill-nivel {
+  /* Pílula informativa (cabeçalho do item, nível do módulo): uma forma só, preenchida com a tinta do papel (borda um tom mais escuro da tinta). */
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 1.5rem;
+  padding: 0 var(--space-2);
+  border: 1px solid color-mix(in oklab, var(--tint), var(--text) 30%);
+  border-radius: var(--radius-pill);
+  background: var(--tint);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
 /* Tintas: fundo pastel, texto na cor do texto, borda um tom mais escuro da própria tinta. */
 .tint-amarelo { --tint: var(--tint-amarelo); }
 .tint-verde { --tint: var(--tint-verde); }
 .tint-lilas { --tint: var(--tint-lilas); }
 .tint-pessego { --tint: var(--tint-pessego); }
 .tint-rosa { --tint: var(--tint-rosa); }
-/* Seletores compostos: vencem o estilo neutro de .pills li e .pill-nivel, que vêm depois. */
-.tinted,
-.pills li.tinted,
-.pill-nivel.tinted {
+/* Peças tingidas fora das pílulas (ícones de métrica, nível). */
+.tinted {
   background: var(--tint);
   border-color: color-mix(in oklab, var(--tint), var(--text) 30%);
   color: var(--text);
