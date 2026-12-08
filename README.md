@@ -111,7 +111,7 @@ No site, as contas de carga e espaço (por exemplo, 100 mil acessos por dia, ou 
 
 ## 📖 O atlas para agentes
 
-1. Abra o [`INDICE.md`](INDICE.md): os 31 assuntos, quando ler cada um e uma sequência sugerida para planejar um sistema novo.
+1. Abra o [`INDICE.md`](INDICE.md): os 31 assuntos, quando ler cada um, uma sequência sugerida para planejar um sistema novo, um mapa de problemas clássicos (encurtador, feed, chat, rate limiter e outros) com os tópicos a ler para cada um, e um índice das leis e princípios nomeados (Conway, Little, Gall, Tesler e outros) apontando onde cada um é explicado.
 2. Entre no `INDICE.md` do assunto: regras-núcleo, mapa de tópicos e ordem de leitura por cenário.
 3. Leia só os tópicos de que precisa.
 
