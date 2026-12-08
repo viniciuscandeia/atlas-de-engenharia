@@ -1,6 +1,6 @@
 # Fontes: entrega-continua
 
-Registro bruto das URLs abertas durante a escrita dos 17 tópicos, sem duplicatas. Cada linha traz a URL, os tópicos que a usaram (número do arquivo em assuntos/entrega-continua) e o que ela embasa. Quando o mesmo endereço foi classificado com tipos diferentes em tópicos diferentes, ele aparece uma vez, no tipo da primeira ocorrência.
+Registro bruto das URLs abertas durante a escrita dos 18 tópicos, sem duplicatas. Cada linha traz a URL, os tópicos que a usaram (número do arquivo em assuntos/entrega-continua) e o que ela embasa. Quando o mesmo endereço foi classificado com tipos diferentes em tópicos diferentes, ele aparece uma vez, no tipo da primeira ocorrência.
 
 Limites conhecidos da pesquisa: o texto dos livros Continuous Delivery, Accelerate, The DevOps Handbook, Release It!, Designing Data-Intensive Applications e Building Microservices não foi aberto (citados por conhecimento consolidado, com regras confirmadas por fontes abertas); páginas da O'Reilly retornaram 403; o WebFetch devolve resumos de modelo pequeno, não o texto integral; os links antigos da Amazon Builders' Library redirecionam para builder.aws.com e constam aqui pelo destino aberto. Os problemas específicos de cada tópico ficam na seção final.
 
@@ -10,9 +10,9 @@ Limites conhecidos da pesquisa: o texto dos livros Continuous Delivery, Accelera
 |-----|---------|--------|
 | https://continuousdelivery.com/ | 01, 06 | Página do autor de Continuous Delivery: premissa, benefícios, fazer mais vezes o que dói, releases rotineiras sem congelamentos |
 | https://abseil.io/resources/swe-book/html/ch23.html | 02 | Software Engineering at Google, cap. 23: pré e pós-submissão, cabeça verde, colisão em pleno ar, responsável de build, reversão, busca binária do culpado |
-| https://abseil.io/resources/swe-book/html/ch16.html | 03 | SWE at Google, cap. 16: custo de ramos de desenvolvimento, ramos de release, versão única, flags |
-| https://abseil.io/resources/swe-book/html/ch18.html | 05 | SWE at Google, cap. 18: ferramentas como dependências, dependências fixadas por hash, sem latest, determinismo |
-| https://abseil.io/resources/swe-book/html/ch21.html | 05 | SWE at Google, cap. 21: SemVer como estimativa, Lei de Hyrum, pinning, live at head |
+| https://abseil.io/resources/swe-book/html/ch16.html | 03, 18 | SWE at Google, cap. 16: custo de ramos de desenvolvimento, ramos de release, versão única, flags; monorepo × polirrepo, fonte da verdade, propriedade |
+| https://abseil.io/resources/swe-book/html/ch18.html | 05, 18 | SWE at Google, cap. 18: ferramentas como dependências, dependências fixadas por hash, sem latest, determinismo; build por tarefas × artefatos, hermeticidade, cache e execução remotos, visibilidade, dependências |
+| https://abseil.io/resources/swe-book/html/ch21.html | 05, 18 | SWE at Google, cap. 21: SemVer como estimativa, Lei de Hyrum, pinning, live at head; dependências em diamante, limites do versionamento semântico, custo de importar |
 | https://abseil.io/resources/swe-book/html/ch15.html | 16 | SWE at Google, cap. Deprecation: deprecação compulsória, dono, marcos, bloqueio de novos usos, desligamentos parciais crescentes |
 | https://sre.google/sre-book/release-engineering/ | 04, 05, 06, 09, 12, 14 | SRE book, Release Engineering: builds herméticos, autoatendimento, política, pacotes versionados com rótulos de promoção, ramo de release com cherry-pick, rollout gradual ajustado ao risco, configuração separada do binário, portões e registro de passos |
 | https://sre.google/workbook/canarying-releases/ | 08, 09, 12, 13, 14 | SRE Workbook, Canarying Releases: canário e controle, tamanho e duração, indicadores, isolamento, janelas de agregação, flags no rollback, risco de publicações |
@@ -65,6 +65,8 @@ Limites conhecidos da pesquisa: o texto dos livros Continuous Delivery, Accelera
 | https://people.uncw.edu/vetterr/classes/csc550-spring2023/The%20SPACE%20of%20Developer%20Productivity.pdf | 15 | SPACE: várias métricas, medida perceptiva, não isolar atividade (cópia em PDF de universidade) |
 | https://www.hyrumslaw.com/ | 16 | Lei de Hyrum: dependência de todo comportamento observável |
 | https://docs.aws.amazon.com/wellarchitected/latest/devops-guidance/anti-patterns-for-continuous-delivery.html | 17 | Antipadrões: lotes grandes, manual, build repetido, acoplamento |
+| https://www.microsoft.com/en-us/research/wp-content/uploads/2018/03/build-systems.pdf | 18 | Build Systems à la Carte: escalonador e reconstrutor, rastros de verificação e construtivos, early cutoff (lido via pdftotext sobre o arquivo salvo) |
+| https://www.microsoft.com/en-us/research/publication/build-systems-la-carte/ | 18 | Resumo do paper Build Systems à la Carte |
 
 ## Blogs
 
@@ -93,6 +95,9 @@ Limites conhecidos da pesquisa: o texto dos livros Continuous Delivery, Accelera
 | https://lethain.com/migrations/ | 16 | Playbook derisk, enable, finish; liderança prioriza; migração abandonada (via resumo do WebFetch) |
 | https://www.martinfowler.com/delivery.html | 17 | Práticas de entrega e antipadrões (floco de neve, ramos longos) |
 | https://fs.blog/chestertons-fence/ | 16 | Cerca de Chesterton: formulação do princípio, descobrir a razão de existir antes de remover, motivo possivelmente falho ou obsoleto; a página não nomeia a obra de Chesterton |
+| https://engineering.fb.com/2014/01/07/core-infra/scaling-mercurial-at-facebook/ | 18 | Repositório único em escala, monitor de arquivos, busca sob demanda |
+| https://monorepo.tools/ | 18 | Definição de monorepo, afetados, cache, execução distribuída |
+| https://nx.dev/ci/features/affected | 18 | Cálculo de afetados, base em CI, arquivo de bloqueio |
 
 ## Sites e guias
 
@@ -117,8 +122,15 @@ Limites conhecidos da pesquisa: o texto dos livros Continuous Delivery, Accelera
 | https://trunkbaseddevelopment.com/branch-for-release/ | 03 | Regras de ramos de release e manutenção |
 | https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue | 02 | Funcionamento da fila de merge, grupos, paralelismo e tratamento de falhas |
 | https://calver.org/ | 05 | Versionamento por calendário, quando usar, limites |
-| https://reproducible-builds.org/docs/definition/ | 05 | Definição de build reprodutível e verificação por hash |
-| https://reproducible-builds.org/docs/source-date-epoch/ | 05 | Instante derivado da revisão e fontes de não determinismo |
+| https://reproducible-builds.org/docs/definition/ | 05, 18 | Definição de build reprodutível e verificação por hash |
+| https://reproducible-builds.org/docs/source-date-epoch/ | 05, 18 | Instante derivado da revisão e fontes de não determinismo; variável padronizada de data-fonte |
+| https://reproducible-builds.org/docs/ | 18 | Fontes de variância (apenas títulos) |
+| https://bazel.build/remote/caching | 18 | Cache remoto, envenenamento, causas de cache ruim |
+| https://bazel.build/basics/hermeticity | 18 | Hermeticidade |
+| https://bazel.build/remote/rbe | 18 | Execução remota |
+| https://git-scm.com/docs/partial-clone | 18 | Clone parcial |
+| https://git-scm.com/docs/git-sparse-checkout | 18 | Checkout esparso, modo cone |
+| https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners | 18 | Arquivo de donos, imposição de revisão |
 | https://kubernetes.io/releases/patch-releases/ | 06 | Cadência mensal de correções, fases de suporte, fim de vida, critérios de cherry-pick (exemplo, consultado em 2026-12-02) |
 | https://kubernetes.io/releases/version-skew-policy/ | 06 | Número fixo de versões mantidas e compatibilidade entre versões |
 | https://keepachangelog.com/en/1.1.0/ | 06 | Princípios e formato de changelog |
@@ -158,3 +170,4 @@ Limites conhecidos da pesquisa: o texto dos livros Continuous Delivery, Accelera
 - 15: Fowler FourKeyMetrics 404 e ACM/CACM 403; faixas numéricas elite e baixo omitidas; valores do exemplo de mapa de fluxo de valor são fictícios.
 - 16: cap. 8 de Kill It with Fire e livro de Newman não acessados; martinfowler.com devolveu 403 nesse tópico; lethain.com lida via resumo; cerca de Chesterton: *The Thing* não aberto, obra e capítulo só pelo ensaio da Wikipedia.
 - 17: minimumcd.org e practices.minimumcd.org abertos sem texto útil (árvore interativa), não embasam regra; Accelerate e Release It! não abertos; dzone.com 403; trecho do InformIT com mapeamento parcialmente inferido.
+- 18: CACM (Potvin e Levenberg) retornou HTTP 403 e Jaspan et al. (ICSE-SEIP 2018) retornou 404, ambos não abertos nem citados; Continuous Delivery não aberto (citado por conhecimento consolidado, regras confirmadas pelo cap. 16 do livro do Google); PDF de Build Systems à la Carte legível só via pdftotext local sobre o arquivo salvo pelo WebFetch; reproducible-builds.org/docs/ lista fontes de variância só como títulos, detalhes vêm de conhecimento geral; página do Bazel sobre execução remota não detalha requisitos nem armadilhas, pontos vindos do cap. 18 do livro do Google; vendoring dentro do repositório tratado pelo cap. 18, o cap. 21 não o discute separadamente.

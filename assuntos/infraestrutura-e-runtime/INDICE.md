@@ -1,7 +1,7 @@
 ---
 assunto: infraestrutura-e-runtime
-resumo: "Onde e como o sistema executa: contrato da aplicação com a plataforma, modelos de computação, contêineres, ciclo de vida do processo, ambientes, infraestrutura como código, rede, borda, malha e manutenção da plataforma."
-quando_ler: "ao decidir onde e como executar um sistema, ao desenhar o contrato entre aplicação e plataforma, ao investigar problema de partida, desligamento, recursos, rede ou certificados, e antes de adotar orquestrador, gateway ou malha"
+resumo: "Onde e como o sistema executa: contrato da aplicação com a plataforma, modelos de computação, contêineres, ciclo de vida do processo, ambientes, infraestrutura como código, rede, borda, computação na borda e WebAssembly, malha e manutenção da plataforma."
+quando_ler: "ao decidir onde e como executar um sistema, ao desenhar o contrato entre aplicação e plataforma, ao investigar problema de partida, desligamento, recursos, rede ou certificados, e ao decidir se uma lógica roda na borda ou numa região central, e antes de adotar orquestrador, gateway ou malha"
 ---
 # Índice: infraestrutura e runtime
 
@@ -23,6 +23,7 @@ quando_ler: "ao decidir onde e como executar um sistema, ao desenhar o contrato 
 14. **DEVE** impedir acesso direto à origem e tratar cabeçalhos de encaminhamento como não confiáveis. Origem: [22](22-entrada-de-trafego-e-borda.md), [21](21-proxies-e-proxy-reverso.md).
 15. **EVITAR** lógica de negócio no gateway e malha sem problema mensurável que a justifique. Origem: [24](24-gateway-de-api.md), [25](25-malha-de-servicos.md).
 16. **DEVE** manter orçamento de interrupção por carga e substituir nós em lotes pequenos, com a aplicação tolerando rotatividade. Origem: [28](28-manutencao-e-atualizacao-da-plataforma-de-execucao.md).
+17. **DEVE** manter na borda só lógica sem estado local e com no máximo uma ida ao banco central; lógica com mais idas sequenciais fica perto do banco, e escrita consistente vai a um único ponto autoritativo. Origem: [30](30-computacao-na-borda-e-webassembly.md).
 
 ## Mapa de tópicos
 
@@ -57,16 +58,17 @@ quando_ler: "ao decidir onde e como executar um sistema, ao desenhar o contrato 
 | 27 | [Conectividade privada e saída](27-conectividade-privada-e-trafego-de-saida.md) | Interligação, NAT de saída, endereço estável, híbrido | Ao interligar redes ou controlar tráfego de saída |
 | 28 | [Manutenção da plataforma](28-manutencao-e-atualizacao-da-plataforma-de-execucao.md) | Orçamento de interrupção, drenagem, ordem de atualização | Ao planejar atualização de nós ou da plataforma |
 | 29 | [Antipadrões e critérios](29-antipadroes-e-criterios-de-escolha-em-infraestrutura.md) | Proporcionalidade, ordem de adoção, antipadrões | Antes de adotar peça nova ou para revisar uma arquitetura |
+| 30 | [Borda e WebAssembly](30-computacao-na-borda-e-webassembly.md) | Casos de uso e limites da borda, estado e consistência, implantação global, sandbox e plug-ins em Wasm | Ao decidir levar lógica à borda ou permitir extensões de terceiros em sandbox |
 
 ## Ordem de leitura sugerida
 
 - **Sistema novo:** 01, 02, 03, 17, 15, 05, 13, 14, 09, 10, 11, 07, 29.
-- **Escolher onde executar:** 01, 03, 29, depois 06 ou 08 conforme o modelo escolhido.
+- **Escolher onde executar:** 01, 03, 29, 30, depois 06 ou 08 conforme o modelo escolhido.
 - **Instabilidade em implantação (erros, reinícios):** 09, 10, 11, 07, 18.
 - **Latência ou erro intermitente:** 07, 18, 21, 19, 20.
-- **Expor serviço à internet:** 22, 21, 20, 19, 24, 26.
+- **Expor serviço à internet:** 22, 30, 21, 20, 19, 24, 26.
 - **Serviço com estado ou disco:** 12, 16, 28.
-- **Segurança e isolamento:** 04, 26, 20, 17, 05.
+- **Segurança e isolamento:** 04, 30, 26, 20, 17, 05.
 - **Crescimento de volume ou de times:** 17, 14, 15, 06, 23, 24, 25, 29.
 - **Integração com rede local ou parceiros:** 27, 18, 19, 26.
 - **Atualização da plataforma:** 28, 11, 16, 06.
@@ -94,3 +96,7 @@ quando_ler: "ao decidir onde e como executar um sistema, ao desenhar o contrato 
 - Páginas de padrões do Azure Architecture Center e do AWS Well-Architected: https://learn.microsoft.com/en-us/azure/architecture/patterns/ e https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
 - Richardson, padrões de microsserviços (descoberta, gateway): https://microservices.io/patterns/apigateway.html
 - Calçado, *Pattern: Service Mesh*: https://philcalcado.com/2017/08/03/pattern_service_mesh.html
+- Varghese et al., *Challenges and Opportunities in Edge Computing*: https://arxiv.org/abs/1609.01967
+- WebAssembly, modelo de segurança: https://webassembly.org/docs/security/ e WASI: https://wasi.dev/
+- Bytecode Alliance, *Component Model*: https://component-model.bytecodealliance.org/introduction.html
+- Cloudflare, *Cloud computing without containers*, limites de Workers, Durable Objects e KV (dados de um fornecedor): https://blog.cloudflare.com/cloud-computing-without-containers/ e https://developers.cloudflare.com/workers/platform/limits/

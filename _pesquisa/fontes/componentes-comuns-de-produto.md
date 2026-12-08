@@ -36,7 +36,8 @@ Registro bruto. Formato: URL, tópicos que a usaram, o que embasa. Itens marcado
 - https://sre.google/sre-book/data-integrity/ (27): defesa em profundidade, operações destrutivas, testar recuperação.
 - https://pragprog.com/titles/bksqla/sql-antipatterns/ (28): sumário de SQL Antipatterns, formato de antipadrão.
 - https://pragprog.com/titles/mnee2/release-it-second-edition/ (28): antipadrões de estabilidade.
-- https://www.manning.com/books/postgis-in-action-third-edition (29): página da editora de PostGIS in Action; só escopo, sem sumário.
+- https://martinfowler.com/books/dsl.html (29): DSL interna e externa (página oficial do livro; capítulos não abertos).
+- https://www.manning.com/books/postgis-in-action-third-edition (31): página da editora de PostGIS in Action; só escopo, sem sumário.
 - https://bytebytego.com/courses/system-design-interview/design-a-news-feed-system (30): capítulo 12 de Alex Xu aberto na página oficial do curso; fan-out na escrita e na leitura, híbrido, cache de identificadores, hidratação.
 
 ## Artigos
@@ -83,6 +84,7 @@ Registro bruto. Formato: URL, tópicos que a usaram, o que embasa. Itens marcado
 - https://research.google/pubs/beyondcorp-a-new-approach-to-enterprise-security/ (25): sem confiança por rede.
 - https://datatracker.ietf.org/doc/html/rfc8693 (26): impersonação vs delegação, claim act.
 - https://www.upguard.com/compliance/nist-sp-800-53/ac/ac-5 (27): separação de funções (resumo de terceiros).
+- https://eprints.qut.edu.au/9950 (29): paper Workflow Patterns 2003 (só metadados e resumo; PDF não aberto).
 - https://sns.cs.princeton.edu/assets/papers/2010-sigmod-silberstein.pdf (30): Feeding Frenzy (SIGMOD 2010), PDF completo lido; custo de push e pull, regra por razão de taxas, coerência, diversidade, adaptação.
 - https://arxiv.org/pdf/2110.11010 (30): Huszár et al.; PDF com material suplementar; grupo de controle cronológico (resumo e seção do experimento; o restante da análise estatística não foi usado).
 
@@ -159,7 +161,9 @@ Registro bruto. Formato: URL, tópicos que a usaram, o que embasa. Itens marcado
 - https://bytebase.com/blog/how-to-handle-adhoc-database-data-change/ (27): fluxo de mudança ad hoc.
 - https://dev.to/aseder/updating-production-data-script-checklist-50jn (27): checklist de script.
 - https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/ (27): erro de alvo, replicação não é backup.
-- https://www.uber.com/blog/h3/ (29): hexágonos, hierarquia, pentágonos, vizinhos até k.
+- https://martinfowler.com/bliki/RulesEngine.html (29): riscos do encadeamento, motor embutido, DSL restrita, testes.
+- https://martinfowler.com/dslCatalog/decisionTable.html (29): tabela de decisão.
+- https://www.uber.com/blog/h3/ (31): hexágonos, hierarquia, pentágonos, vizinhos até k.
 - https://slack.engineering/evolving-api-pagination-at-slack/ (30): deslocamento versus cursor, cursor opaco, cursor composto entre fontes.
 - https://getstream.io/blog/fan-out-activities-followers/ (30): fan-out na escrita, na leitura e híbrido, faixas, inativos, roteador (blog de fornecedor).
 - https://getstream.io/blog/scalable-activity-feed-architecture/ (30): camadas, paginação por chave, hidratação, agregação só para o futuro (blog de fornecedor).
@@ -287,19 +291,30 @@ Registro bruto. Formato: URL, tópicos que a usaram, o que embasa. Itens marcado
 - https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html (26): sessão, reautenticação.
 - https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html (26): atributos de log.
 - https://sre.google/sre-book/table-of-contents/ (27): localização de capítulos.
-- https://postgis.net/workshops/postgis-intro/indexing.html (29): índice espacial, retângulo envolvente, duas passadas.
-- https://postgis.net/docs/geometry_distance_knn.html (29): operador KNN, uso do índice no ORDER BY.
-- https://s2geometry.io/ (29): esfera, células, cobertura de regiões.
-- https://en.wikipedia.org/wiki/Decimal_degrees (29): casas decimais × distância no equador, cosseno da latitude.
-- https://en.wikipedia.org/wiki/Geohash (29): prefixo, precisão, bordas.
-- https://en.wikipedia.org/wiki/Quadtree (29): subdivisão por capacidade, Finkel e Bentley 1974.
-- https://en.wikipedia.org/wiki/R-tree (29): retângulos envolventes, KNN, Guttman 1984.
-- Não abertos (29): ACM (Guttman 1984) e Springer (Finkel e Bentley 1974) recusaram acesso automático; ByteByteGo proximity-service devolveu página vazia.
+- https://en.wikipedia.org/wiki/Workflow_pattern (29): categorias de padrões de workflow.
+- https://www.omg.org/spec/DMN/ (29): modelagem de decisões (não detalha políticas de acerto nem FEEL).
+- https://docs.camunda.io/docs/components/modeler/dmn/decision-table-hit-policy/ (29): políticas de acerto.
+- https://en.wikipedia.org/wiki/Separation_of_duties (29): SoD, quatro olhos, controles compensatórios.
+- https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html (29): negar por padrão, menor privilégio, logging (não trata SoD).
+
+- https://postgis.net/workshops/postgis-intro/indexing.html (31): índice espacial, retângulo envolvente, duas passadas.
+- https://postgis.net/docs/geometry_distance_knn.html (31): operador KNN, uso do índice no ORDER BY.
+- https://s2geometry.io/ (31): esfera, células, cobertura de regiões.
+- https://en.wikipedia.org/wiki/Decimal_degrees (31): casas decimais × distância no equador, cosseno da latitude.
+- https://en.wikipedia.org/wiki/Geohash (31): prefixo, precisão, bordas.
+- https://en.wikipedia.org/wiki/Quadtree (31): subdivisão por capacidade, Finkel e Bentley 1974.
+- https://en.wikipedia.org/wiki/R-tree (31): retângulos envolventes, KNN, Guttman 1984.
+- Não abertos (31): ACM (Guttman 1984) e Springer (Finkel e Bentley 1974) recusaram acesso automático; ByteByteGo proximity-service devolveu página vazia.
 - https://raw.githubusercontent.com/twitter/the-algorithm/main/home-mixer/README.md (30): etapas do pipeline de timeline ranqueada e cronológica.
 - https://getstream.io/activity-feeds/docs/javascript/follows/ (30): limite de cópia ao seguir, remoção ao deixar de seguir, operações idempotentes (documentação de fornecedor).
 
 ## Problemas na pesquisa
 
+- Tópico 29: workflowpatterns.com falhou com erro SSL (TLSV1_ALERT_UNRECOGNIZED_NAME) em http e https; padrões vieram da Wikipedia e do resumo no QUT ePrints.
+- Tópico 29: PDF do paper de 2003 não aberto, só metadados e resumo.
+- Tópico 29: página do OMG DMN não detalha políticas de acerto nem FEEL; semântica veio da documentação do Camunda, citada só em Referências.
+- Tópico 29: livros de Fowler (DSL) abertos só pela página oficial; PEAA e o livro Workflow Patterns (MIT Press) não abertos, citados por conhecimento consolidado, e o ano 2016 do segundo vem de memória.
+- Tópico 29: OWASP não trata SoD explicitamente; usado só para negar por padrão, menor privilégio e logging.
 - Tópico 30: https://blog.x.com/engineering/en_us/topics/open-source/2023/twitter-recommendation-algorithm devolveu 403; a página da Yahoo Research para Feeding Frenzy devolveu página de busca; o PDF em cs.cornell.edu devolveu 404. Nenhum dos três foi citado; o paper veio do PDF da Princeton.
 - Tópico 30: a palestra *Timelines at Scale* (InfoQ) e a página oficial de DDIA foram abertas só até o resumo e a visão geral; não foram citadas.
 - Tópico 30: o capítulo de Alex Xu cobre fan-out, híbrido e cache, mas não invalidação, exclusão nem backfill; essas regras vêm do paper (mudança de classe de produtor por par), da documentação de seguir/deixar de seguir e do blog de arquitetura (agregação só para o futuro), mais raciocínio de projeto marcado como decisão (item atrasado, ordem de entrada).

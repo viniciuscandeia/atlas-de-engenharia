@@ -1,7 +1,7 @@
 ---
 assunto: ia-como-componente
-resumo: "Como projetar, integrar, avaliar, proteger e operar modelos (de linguagem e de aprendizado de máquina clássico) como componentes de sistema: contrato probabilístico, integração, avaliação, recuperação, agentes, segurança, custo, operação e governança."
-quando_ler: "antes de colocar qualquer modelo no caminho de um produto, ao revisar uma funcionalidade com IA, ao escolher entre prompt, recuperação, ferramentas, agentes ou ajuste fino, ou ao operar modelo em produção"
+resumo: "Como projetar, integrar, avaliar, proteger e operar modelos (de linguagem e de aprendizado de máquina clássico) como componentes de sistema: contrato probabilístico, integração, avaliação, recuperação, agentes, segurança, custo, operação, governança e sistemas de recomendação e ranqueamento."
+quando_ler: "antes de colocar qualquer modelo no caminho de um produto, ao revisar uma funcionalidade com IA, ao escolher entre prompt, recuperação, ferramentas, agentes ou ajuste fino, ao projetar recomendação ou ranqueamento, ou ao operar modelo em produção"
 ---
 # IA como componente: índice
 
@@ -25,6 +25,7 @@ Modelo é componente com contrato probabilístico: erra de forma normal, muda se
 14. **DEVE** impor a política de dados em gateway único com falha fechada, mascarar antes da chamada, incluir identidade e tenant na chave de cache, memória e índice, e propagar exclusões aos derivados. Porque dado enviado ao provedor e dado memorizado são difíceis de recolher. Ver [25](./25-privacidade-e-governanca-de-dados-em-ia.md), [15](./15-memoria-e-estado-de-agentes.md).
 15. **DEVE** tratar modelo de aprendizado de máquina como função de código, dados, configuração e ambiente versionados; promover só por portão (piso, catraca contra o vigente, fatias, equivalência treino-serving) e monitorar drift com triagem antes de retreinar. Porque a maioria dos alertas de drift é defeito de pipeline. Ver [26](./26-ciclo-de-vida-de-modelos-de-aprendizado-de-maquina.md), [27](./27-serving-de-modelos-em-producao.md), [28](./28-drift-e-monitoramento-de-modelos.md), [29](./29-retreinamento-e-aprendizado-continuo.md).
 16. **DEVE** classificar o risco pelo efeito sobre a pessoa, escolher e registrar o critério de equidade, medir desempenho por grupo e oferecer revisão humana com autoridade e canal de contestação. **EVITAR** revisão apenas formal. Ver [30](./30-ia-responsavel.md).
+17. **DEVE** estruturar recomendação e ranqueamento em funil (candidatos, ranqueamento, reordenação), usar uma só definição de atributo no treino e no serviço, registrar exposição (item, posição, versão, propensão) e decidir lançamento online, monitorando concentração e cobertura entre ciclos de retreino. Porque o modelo treina com o que o próprio sistema exibiu e a métrica offline não mede o efeito real. Ver [32](./32-sistemas-de-recomendacao-e-ranqueamento.md).
 
 ## Mapa de tópicos
 
@@ -61,6 +62,7 @@ Modelo é componente com contrato probabilístico: erra de forma normal, muda se
 | 29 | [Retreinamento e aprendizado contínuo](./29-retreinamento-e-aprendizado-continuo.md) | Gatilhos, do zero × incremental, janela, portões, rótulos, laços de realimentação. | Ao decidir quando e como retreinar. |
 | 30 | [IA responsável](./30-ia-responsavel.md) | Risco, equidade, explicabilidade, documentação, contestação, gestão de risco. | Quando a IA afeta pessoas (crédito, emprego, acesso a serviços). |
 | 31 | [Antipadrões e critérios de decisão](./31-antipadroes-e-criterios-de-decisao-em-ia.md) | Antipadrões, ordem de complexidade, lista de prontidão para produção. | Ao decidir se e como usar IA e antes de liberar a usuários. |
+| 32 | [Sistemas de recomendação e ranqueamento](./32-sistemas-de-recomendacao-e-ranqueamento.md) | Funil em estágios, filtragem colaborativa e por conteúdo, partida a frio, paridade de atributos, diversidade, avaliação offline × online, viés de exposição, ciclos de realimentação, latência e cache. | Ao projetar feed, sugestão ou busca ordenada por modelo, ou ao investigar concentração e queda de diversidade. |
 
 ## Ordem de leitura sugerida
 
@@ -75,6 +77,7 @@ Modelo é componente com contrato probabilístico: erra de forma normal, muda se
 - **Crescimento de volume ou de usuários:** 20, 21, 22, 25, 11.
 - **Trocar de modelo ou de provedor:** 07, 06, 08, 20, 03.
 - **Modelo de ML clássico em produção:** 26, 27, 28, 29, 30.
+- **Recomendação ou ranqueamento:** 32, 27, 08, 10, 28, 29; 30 se afeta pessoas.
 - **Revisão de governança e risco:** 30, 25, 17, 23, 31.
 
 ## Bibliografia essencial
@@ -85,6 +88,7 @@ Livros (texto integral raramente aberto; ver registro de fontes):
 - Chip Huyen, *Designing Machine Learning Systems*: resumo oficial em <https://github.com/chiphuyen/dmls-book/blob/main/summary.md>
 - Barocas, Hardt, Narayanan, *Fairness and Machine Learning*: <https://fairmlbook.org/>
 - Christoph Molnar, *Interpretable Machine Learning*: <https://christophm.github.io/interpretable-ml-book/>
+- Falk, *Practical Recommender Systems*: <https://www.manning.com/books/practical-recommender-systems>
 
 Artigos:
 
@@ -101,6 +105,9 @@ Artigos:
 - Chen et al., FrugalGPT: <https://arxiv.org/abs/2305.05176>
 - Mitchell et al., cartões de modelo: <https://arxiv.org/abs/1810.03993>
 - Kleinberg et al., equidade e impossibilidade: <https://arxiv.org/abs/1609.05807>
+- Covington et al., redes neurais para recomendação (funil de dois estágios): <https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/45530.pdf>
+- Koren et al., fatoração de matriz para recomendação: <https://datajobs.com/data-science-repo/Recommender-Systems-%5BNetflix%5D.pdf>
+- Chaney et al., ciclos de realimentação e homogeneização: <https://arxiv.org/abs/1710.11214>
 
 Blogs e guias:
 
@@ -117,5 +124,7 @@ Blogs e guias:
 - OWASP Top 10 para LLM: <https://genai.owasp.org/llm-top-10/>
 - NIST AI RMF: <https://www.nist.gov/itl/ai-risk-management-framework>
 - Google PAIR, guia de IA centrada em pessoas: <https://pair.withgoogle.com/chapter/explainability-trust/>
+- Google, curso de sistemas de recomendação (estágios): <https://developers.google.com/machine-learning/recommendation/overview/types>
+- Eugene Yan, projeto de sistemas de descoberta: <https://eugeneyan.com/writing/system-design-for-discovery/>
 
 Registro completo de URLs: [`_pesquisa/fontes/ia-como-componente.md`](../../_pesquisa/fontes/ia-como-componente.md).
