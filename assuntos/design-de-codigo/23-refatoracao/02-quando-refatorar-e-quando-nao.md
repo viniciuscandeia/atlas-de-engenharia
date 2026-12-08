@@ -40,6 +40,8 @@ A forma "oportunista" é a posição dominante: refatorar quando a oportunidade 
 - quando a reescrita do trecho for realmente mais barata que a refatoração ([07](./07-refatorar-ou-reescrever-e-descontrole.md));
 - sob prazo inegociável: entrega-se a funcionalidade e anota-se a arrumação, com compromisso de data (ver nota abaixo).
 
+**Cerca de Chesterton.** Antes de remover ou afrouxar algo que parece inútil (verificação, restrição, validação, ramo de código), descubra por que foi posto ali. A razão pode ter deixado de valer, mas é preciso saber qual era. Origem: G. K. Chesterton, *The Thing* (1929), a imagem da cerca atravessada na estrada.
+
 **Armadilha do buraco de coelho.** Ao refatorar, enxerga-se um problema atrás do outro. Seguir todos leva a mudanças enormes sem fim. É preciso julgamento para parar: anota-se o que se viu e volta-se a ele em outra visita ao código.
 
 ## Regras
@@ -54,6 +56,7 @@ A forma "oportunista" é a posição dominante: refatorar quando a oportunidade 
 8. **EVITAR** seguir cada problema novo que aparece (buraco de coelho). Porque: o escopo cresce até a mudança original se perder.
 9. **EVITAR** agendar refatoração como projeto separado como método principal. Porque: projetos de limpeza são cortados quando o prazo aperta; a refatoração embutida no trabalho se mantém.
 10. **EVITAR** refatorar código estável, que não muda e não atrapalha. Porque: custo e risco sem retorno.
+11. **DEVE**, antes de remover verificação, restrição, validação ou código aparentemente inútil, descobrir por que existe (histórico de versões, registro de decisão, dono, testes que o cobrem). Se não for possível descobrir, remover atrás de mecanismo reversível (sinalizador desligável ou remoção isolada em uma única alteração fácil de reverter) e observar. Porque: o que parece inútil costuma proteger contra uma falha que a remoção reintroduz (cerca de Chesterton).
 
 ## Decisões
 
@@ -139,10 +142,12 @@ durante a mudança 2 apareceu outro incômodo (tabela com nomes ambíguos)
 
 **Blogs**
 
+- Farnam Street, "Chesterton's Fence: A Lesson in Second Order Thinking" — https://fs.blog/chestertons-fence/ — embasa: "não remova a cerca até saber por que foi posta", investigar antes de mudar, efeitos não intencionais, agir com humildade.
 - Martin Fowler, "Opportunistic Refactoring" — https://martinfowler.com/bliki/OpportunisticRefactoring.html — embasa: regra do acampamento, quando refatorar, buraco de coelho, "outro dia não chega", atrito de propriedade rígida e ramificações longas, planejada como exceção.
 - Martin Fowler, "Preparatory refactoring example" — https://martinfowler.com/articles/preparatory-refactoring-example.html — embasa: refatoração preparatória e a máxima "torne a mudança fácil, depois faça a mudança fácil".
 - Martin Fowler, "Workflows of Refactoring" (títulos das seções) — https://martinfowler.com/articles/workflowsOfRefactoring/ — embasa: taxonomia (dois chapéus, guiada por TDD, pega-lixo, compreensão, preparatória, planejada, longo prazo); a página aberta lista só os títulos.
 
 **Sites/guias de referência**
 
+- Wikipedia, "Chesterton's fence" — https://en.wikipedia.org/wiki/Wikipedia:Chesterton%27s_fence — embasa: origem em Chesterton, *The Thing* (1929), capítulo "The Drift from Domesticity"; pesquisar o histórico antes de remover.
 - refactoring.guru, "When to refactor" — https://refactoring.guru/refactoring/when — embasa: regra de três, refatorar ao acrescentar funcionalidade, corrigir defeito e em revisão de código.

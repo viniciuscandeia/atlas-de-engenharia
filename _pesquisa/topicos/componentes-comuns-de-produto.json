@@ -1385,6 +1385,50 @@
     "erros comuns em busca notificações e relatórios",
     "critérios de escolha componentes de produto"
    ]
+  },
+  {
+   "ordem": 29,
+   "slug": "busca-geoespacial-e-proximidade",
+   "titulo": "Busca geoespacial e proximidade",
+   "escopo": "Busca por localização: coordenadas e distância (círculo máximo versus aproximação plana), precisão versus metros, famílias de índice espacial (células por prefixo, quadtree, árvore de retângulos, sistemas de células hierárquicas quadradas e hexagonais), consultas de raio, vizinhos mais próximos e geocerca, consulta em duas fases, problema de borda, células quentes e subdivisão adaptativa, posições de objetos em movimento (índice em memória, TTL), privacidade da localização e quando bastar a extensão espacial do banco relacional.",
+   "perguntas_chave": [
+    "Como calcular distância e que precisão de coordenada guardar?",
+    "Que família de índice espacial usar e quais os compromissos?",
+    "Como executar raio, vizinhos mais próximos e geocerca em duas fases?",
+    "Como lidar com células quentes e com posições atualizadas com alta frequência?",
+    "Como tratar a localização como dado pessoal?"
+   ],
+   "nao_cobre": [
+    "índices de banco em geral (banco-de-dados)",
+    "mapas, geocodificação e roteirização por provedor",
+    "busca textual (tópico 06)"
+   ],
+   "cobre_obrigatorios": [],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "PostGIS in Action (Hsu, Obe)",
+     "Designing Data-Intensive Applications (Martin Kleppmann)"
+    ],
+    "artigos": [
+     "R-Trees (Guttman, 1984)",
+     "Quad Trees (Finkel, Bentley, 1974)"
+    ],
+    "blogs": [
+     "Uber Engineering: H3"
+    ],
+    "sites": [
+     "Documentação do PostGIS",
+     "Documentação do S2",
+     "Wikipedia: Geohash"
+    ]
+   },
+   "termos_busca": [
+    "spatial index r-tree quadtree geohash",
+    "proximity search k nearest neighbors",
+    "hexagonal hierarchical spatial index",
+    "busca por proximidade índice espacial"
+   ]
   }
  ]
 }

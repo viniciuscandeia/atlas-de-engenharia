@@ -94,8 +94,14 @@ Registro das URLs abertas na pesquisa dos 20 tópicos, sem duplicatas, agrupadas
   - Tópicos: 20
   - Embasa: Requisitos legais e contratuais sobre comunicação de incidentes e logs sem dado pessoal
 
-## Artigos (35)
+## Artigos (37)
 
+- https://www.schneier.com/crypto-gram/archives/1998/1015.html
+  - tópicos: 08
+  - embasa: Análise pública como evidência de segurança de cifra; cifras não publicadas costumam ser fracas
+- https://www.petitcolas.net/kerckhoffs/
+  - tópicos: 01
+  - embasa: Kerckhoffs 1883: segurança na chave, método tratado como público no projeto
 - https://web.mit.edu/Saltzer/www/publications/protection/Basic.html
   - Tópicos: 01
   - Embasa: Oito princípios de Saltzer e Schroeder, fator de trabalho, registro de comprometimento, categorias de violação
@@ -202,8 +208,11 @@ Registro das URLs abertas na pesquisa dos 20 tópicos, sem duplicatas, agrupadas
   - Tópicos: 19
   - Embasa: Oito estratégias de design de privacidade de Hoepman
 
-## Blogs (29)
+## Blogs (30)
 
+- https://www.schneier.com/blog/archives/2011/04/schneiers_law.html
+  - tópicos: 08
+  - embasa: Enunciado e origem da lei de Schneier
 - https://shostack.org/blog
   - Tópicos: 02
   - Embasa: Blog de Shostack: decisões de segurança difíceis de reverter são do desenvolvedor, prática regular
@@ -292,8 +301,11 @@ Registro das URLs abertas na pesquisa dos 20 tópicos, sem duplicatas, agrupadas
   - Tópicos: 20
   - Embasa: Evidência por captura de tela, SOC 2 como indicador fraco de segurança
 
-## Sites (154)
+## Sites (155)
 
+- https://en.wikipedia.org/wiki/Kerckhoffs%27s_principle
+  - tópicos: 01
+  - embasa: Princípio de Kerckhoffs e máxima de Shannon
 - https://cheatsheetseries.owasp.org/cheatsheets/Attack_Surface_Analysis_Cheat_Sheet.html
   - Tópicos: 01
   - Embasa: Superfície de ataque: definição, identificação, redução

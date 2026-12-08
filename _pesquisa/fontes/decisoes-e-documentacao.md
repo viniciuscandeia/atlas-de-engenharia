@@ -5,7 +5,7 @@ tipo: registro bruto de fontes
 
 # Fontes abertas: decisoes-e-documentacao
 
-Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (162 URLs), agrupadas por tipo. "Tópicos" lista os números dos tópicos que usaram a fonte. Livros foram em geral abertos só por página da editora, sumário, trecho, resenha ou material do autor; textos de livros citados por conhecimento consolidado estão marcados como não abertos nos próprios tópicos. Quando uma URL aparece com tipos diferentes entre tópicos, vale o tipo do primeiro tópico que a usou.
+Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (166 URLs), agrupadas por tipo. "Tópicos" lista os números dos tópicos que usaram a fonte. Livros foram em geral abertos só por página da editora, sumário, trecho, resenha ou material do autor; textos de livros citados por conhecimento consolidado estão marcados como não abertos nos próprios tópicos. Quando uma URL aparece com tipos diferentes entre tópicos, vale o tipo do primeiro tópico que a usou.
 
 ## Livros (23)
 
@@ -79,7 +79,7 @@ Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (162 URLs)
   - Tópicos: 18
   - Embasa: sumário oficial do Cloud Strategy (caps. 18 e 21); texto dos capítulos não aberto
 
-## Artigos (35)
+## Artigos (36)
 
 - https://arxiv.org/abs/2502.04011
   - Tópicos: 01
@@ -186,8 +186,11 @@ Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (162 URLs)
 - https://www.infoq.com/articles/avoiding-lockin-switching-costs
   - Tópicos: 18
   - Embasa: camadas e tipos de lock-in, quando aceitar ou pagar a troca, contratos longos, APIs
+- https://arxiv.org/abs/2308.09045
+  - Tópicos: 13
+  - Embasa: Toby Ord, The Lindy Effect (arXiv, 2023), só resumo: tendência estatística, condições de aplicação, confirmado em algumas categorias e não em outras
 
-## Blogs (42)
+## Blogs (43)
 
 - https://martinfowler.com/articles/designDead.html
   - Tópicos: 01, 08
@@ -315,8 +318,11 @@ Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (162 URLs)
 - https://dev.to/simonbrown/a-minimal-approach-to-software-architecture-documentation-4k6k
   - Tópicos: 19
   - Embasa: conjunto mínimo de documentação
+- https://bikeshed.com/
+  - Tópicos: 02
+  - Embasa: Excerto do e-mail de Poul-Henning Kamp de 2 de outubro de 1999 (FreeBSD): origem do rótulo bikeshed a partir de Parkinson
 
-## Sites (62)
+## Sites (64)
 
 - https://adr.github.io
   - Tópicos: 01, 03, 19
@@ -504,3 +510,9 @@ Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (162 URLs)
 - https://c4model.com/diagrams
   - Tópicos: 19
   - Embasa: diagramas por níveis; contexto e contêineres bastam à maioria
+- https://en.wikipedia.org/wiki/Law_of_triviality
+  - Tópicos: 02
+  - Embasa: Lei da trivialidade: enunciado de Parkinson (1957), exemplo do reator e do abrigo, rótulo de Kamp (1999), ressalvas (exemplo fictício, proporção retórica)
+- https://en.wikipedia.org/wiki/Lindy_effect
+  - Tópicos: 13
+  - Embasa: Efeito Lindy: definição, não perecível versus perecível, nome dado por Taleb (Antifragile, 2012), origem em 1964, ressalvas

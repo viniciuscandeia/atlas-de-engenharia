@@ -24,6 +24,8 @@ relacionados: [planejamento-e-requisitos/01-fundamentos-de-requisitos, planejame
 
 **Esqueleto ambulante (walking skeleton).** Implementação minúscula do sistema que executa uma função pequena de ponta a ponta e liga os principais componentes arquiteturais. Não precisa usar a arquitetura final, mas precisa atravessar entrada, lógica, persistência e integrações principais, e ser construída, implantada e testada de forma automatizada. Seu valor é expor cedo incerteza de integração, de ambiente e de ferramental, que costuma ser a maior fonte de surpresas tardias. É a primeira coisa construída, antes das funcionalidades.
 
+**Lei de Gall.** John Gall, em *Systemantics* (1975, publicado primeiro como *General Systemantics*): um sistema complexo que funciona é invariavelmente o resultado da evolução de um sistema simples que funcionava; um sistema complexo projetado do zero nunca funciona e não se conserta com remendos, e é preciso recomeçar de um sistema simples que funcione. O trecho vem precedido da ressalva de que um sistema simples pode ou não funcionar: a lei não diz que simples basta, diz que o funcionamento de ponta a ponta precede o crescimento. O esqueleto ambulante é a aplicação direta. Ressalva de fonte: o rótulo "lei de Gall" é posterior ao livro (o nome não consta da obra; a Wikipedia registra citações por Ken Orr em 1981 e por Grady Booch desde 1991) e a lei é aforismo observacional, não resultado medido; usar como heurística de partida, não como prova.
+
 **Termos vizinhos (não confundir).**
 
 | Técnica | Pergunta que responde | Destino do código |
@@ -94,6 +96,10 @@ A diferença operacional entre tracer e protótipo: se não for possível jogar 
 28. **EVITAR** deixar a AMV muito à frente do MVP (constrói para hipótese não validada) ou muito atrás (produto insustentável). Porque: é o desvio de deriva que os gatilhos de revisão existem para detectar.
 29. **EVITAR** reescrita completa como estratégia de evolução. Porque: reescritas raramente têm sucesso; é preferível partir dos resultados desejados e substituir por partes. Evolução contínua por fitness functions e a gestão formal de dívida técnica ficam em [decisoes-e-documentacao](../decisoes-e-documentacao/).
 30. **EVITAR** esqueleto que atravessa só uma camada (interface com dados falsos) ou que omite implantação. Porque: não valida as conexões, que são o ponto da técnica.
+
+**Crescer por evolução**
+
+31. **DEVE** partir do sistema mais simples que funcione de ponta a ponta e fazê-lo crescer por incrementos que mantêm o conjunto funcionando, em vez de projetar o sistema complexo inteiro antes de existir algo executável. Porque: pela lei de Gall, sistema complexo projetado do zero não funciona e não se conserta por remendos; o que funciona descende de um simples que já funcionava. Se o simples não funcionar, corrigi-lo antes de acrescentar: crescer sobre base que não funciona repete o erro.
 
 ## Decisões
 
@@ -250,6 +256,7 @@ passos do esqueleto (ordem):
 - Steve Freeman e Nat Pryce, *Growing Object-Oriented Software, Guided by Tests*, cap. 4 ("Kick-Starting the Test-Driven Cycle") e cap. 10 ("The Walking Skeleton") — sumário oficial: https://growing-object-oriented-software.com/toc.html — embasa: o esqueleto ambulante como primeiro passo, decidir sua forma, construir fontes de feedback, expor incerteza cedo (não aberto: citado por conhecimento consolidado; só o sumário foi aberto; a definição foi confirmada pela fonte aberta de Gojko Adzic em Blogs).
 - Andrew Hunt e David Thomas, *The Pragmatic Programmer*, tópico sobre tracer bullets — (não aberto: citado por conhecimento consolidado); confirmado pela entrevista dos autores listada em Sites/guias de referência — embasa: tracer code como linha fina de execução de ponta a ponta, permanente, versus protótipo descartável; construir o esqueleto e acrescentar uma funcionalidade por vez.
 - Murat Erder, Pierre Pureur e Eoin Woods, *Continuous Architecture in Practice*, princípios de arquitetura contínua — (não aberto: citado por conhecimento consolidado); os princípios foram confirmados no site oficial dos autores, listado em Sites/guias de referência — embasa: focar em atributos de qualidade, adiar decisões de projeto até serem necessárias, projetar para mudança, para construir/testar/implantar/operar e alinhar equipes ao sistema.
+- John Gall, *Systemantics* (1975, como *General Systemantics*; edições posteriores *Systemantics* e *The Systems Bible*) — página de metadados da obra (edição de 2002, sem descrição ou trecho): https://openlibrary.org/works/OL5286183W — embasa: existência e histórico de edições do livro; o enunciado da lei foi lido nas fontes secundárias em Sites/guias de referência (livro não aberto: citado por conhecimento consolidado).
 
 **Artigos/papers**
 
@@ -273,3 +280,5 @@ passos do esqueleto (ordem):
 
 - Continuous Architecture (site dos autores) — https://continuousarchitecture.com/continuous-architecture-principles/ — embasa: seis princípios de arquitetura contínua usados nas regras de adiar e de projetar para mudança.
 - Artima, "Tracer Bullets and Prototypes" (entrevista com Hunt e Thomas) — https://www.artima.com/articles/tracer-bullets-and-prototypes — embasa: tracer versus protótipo, esqueleto de ponta a ponta, uma funcionalidade por vez.
+- Wikipedia, "John Gall (author)" — https://en.wikipedia.org/wiki/John_Gall_(author) — embasa: enunciado da lei de Gall em três frases e ressalva "um sistema simples pode ou não funcionar", nome não rotulado na obra original, citações por Orr (1981) e Booch (1991 em diante), publicação em 1975 como *General Systemantics*.
+- dwmkerr, *hacker-laws* (seção Gall's Law) — https://github.com/dwmkerr/hacker-laws — embasa: segundo enunciado independente da lei, leitura de que sistemas complexos que funcionam evoluem de simples, exemplo da web (fonte secundária, coletânea de aforismos).

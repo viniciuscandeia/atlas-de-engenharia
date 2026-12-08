@@ -7,7 +7,7 @@ tipo: registro bruto de fontes
 
 Registro das URLs abertas na pesquisa dos 18 tópicos, sem duplicatas, agrupadas por tipo. "Tópicos" lista os números dos tópicos que usaram a fonte. Livros foram em geral abertos só por página da editora, descrição ou metadados, sem leitura de capítulo; os livros Cloud FinOps, Cloudonomics, Software Architecture in Practice e Cloud Strategy foram citados por conhecimento consolidado. Páginas de finops.org e das editoras retornaram 403; ver ressalvas em cada tópico.
 
-## Livros (14)
+## Livros (15)
 
 - https://www.google.com/books/feeds/volumes?q=intitle:cloud+finops+storment
   - Tópicos: 01
@@ -51,8 +51,11 @@ Registro das URLs abertas na pesquisa dos 18 tópicos, sem duplicatas, agrupadas
 - https://sites.google.com/view/strategicallygreen/chapter-5-carbon-awareness
   - Tópicos: 17
   - Embasa: Resumo do cap. 5 de Building Green Software: carbono-consciência, deslocamento no tempo e no espaço
+- https://www.econlib.org/library/YPDBooks/Jevons/jvnCQ7.html
+  - Tópicos: 11
+  - Embasa: Jevons, The Coal Question (1865), cap. VII: eficiência no uso de combustível leva a consumo total maior; exemplos da máquina a vapor e da fundição de ferro
 
-## Artigos (24)
+## Artigos (25)
 
 - https://www2.eecs.berkeley.edu/Pubs/TechRpts/2009/EECS-2009-28.pdf
   - Tópicos: 01, 02, 09, 15
@@ -126,8 +129,11 @@ Registro das URLs abertas na pesquisa dos 18 tópicos, sem duplicatas, agrupadas
 - https://www.mccormick.northwestern.edu/news/articles/2020/02/data-centers-use-less-energy-than-you-think.html
   - Tópicos: 17
   - Embasa: Masanet et al. 2020: consumo de data centers estável apesar da demanda (nota de divulgação)
+- https://arxiv.org/abs/2411.11540
+  - Tópicos: 11
+  - Embasa: Sharma, The Jevons Paradox In Cloud Computing (arXiv, 2024; pré-impresso, só resumo): crescimento do sistema como fator do consumo de energia em nuvens de grande escala
 
-## Blogs (18)
+## Blogs (19)
 
 - https://thefrugalarchitect.com/laws/
   - Tópicos: 01, 03, 04, 07, 09, 10, 15, 16, 18
@@ -183,6 +189,9 @@ Registro das URLs abertas na pesquisa dos 18 tópicos, sem duplicatas, agrupadas
 - https://www.prosperops.com/blog/8-cloud-commitment-mistakes-to-avoid-for-effective-rate-optimization
   - Tópicos: 18
   - Embasa: Erros de compromisso de capacidade
+- https://www.cio.com/article/247214/cloud-computing-has-its-jevons-moment.html
+  - Tópicos: 11
+  - Embasa: Golden, CIO (2015), opinião: computação mais barata e gasto total maior como momento Jevons; dados de um trimestre em segunda mão
 
 ## Sites (59)
 

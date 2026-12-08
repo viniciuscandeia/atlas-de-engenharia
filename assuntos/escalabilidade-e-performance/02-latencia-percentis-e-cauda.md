@@ -29,7 +29,7 @@ relacionados: [escalabilidade-e-performance/01-fundamentos-de-desempenho-e-escal
 3. *Valor desigual*: clientes com mais dados ou mais atividade tendem a sofrer as requisições mais lentas e costumam ser os mais valiosos.
 4. *Sinal precoce de saturação*: latência de cauda em janela curta sobe antes de a média e de erros se moverem.
 
-**Aritmética da amplificação por fan-out.** Seja p a probabilidade de uma subrequisição ser "lenta" (acima de um limiar T) e N o número de subrequisições obrigatórias em paralelo, independentes:
+**Aritmética da amplificação por fan-out** (formulada como "cauda em escala" em *The Tail at Scale*, Dean e Barroso, CACM, 2013; ver Referências). Seja p a probabilidade de uma subrequisição ser "lenta" (acima de um limiar T) e N o número de subrequisições obrigatórias em paralelo, independentes:
 
 - P(requisição composta > T) = 1 − (1 − p)^N
 - p = 1%, N = 1 → 1%; N = 10 → 9,6%; N = 100 → 63,4%.

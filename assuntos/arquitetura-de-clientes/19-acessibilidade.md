@@ -34,6 +34,8 @@ relacionados: [arquitetura-de-clientes/02-componentizacao-e-composicao-de-interf
 
 **Acessibilidade na web x móvel nativo.** Mesmos princípios, modelos diferentes: na web, marcação e atributos alimentam a árvore; no móvel nativo, cada componente expõe propriedades de semântica (rótulo, papel, estado, ações customizadas, título de painel, marca de cabeçalho) e o sistema gerencia foco e gestos de TA (deslizar para o próximo elemento, "toque duplo para ativar").
 
+**Lei de Fitts.** O tempo para acertar um alvo cresce com a distância e diminui com o tamanho dele (Paul Fitts, 1954). Alvo maior e mais próximo é mais rápido e gera menos erros; alvos pequenos e vizinhos causam seleção errada. É a base do tamanho mínimo de alvo e do espaçamento.
+
 ## Regras
 
 ### Conformidade e processo
@@ -111,7 +113,7 @@ relacionados: [arquitetura-de-clientes/02-componentizacao-e-composicao-de-interf
 50. **DEVE** permitir texto 200% maior sem perda de conteúdo ou função, reflow sem rolagem em duas dimensões para largura equivalente a 320 px CSS (zoom de 400%), e espaçamento de texto ajustável pelo usuário (linha 1,5x, parágrafo 2x, letras 0,12x, palavras 0,16x) sem sobreposição. Porque: ampliação é a adaptação mais usada por baixa visão. Usar unidades relativas e layout fluido; **EVITAR** bloquear zoom.
 51. **DEVE** respeitar a preferência do sistema por menos movimento: remover, reduzir ou substituir (por esmaecimento) animações de deslocamento, escala, rotação, paralaxe e rolagem automática de grandes áreas, mantendo feedback essencial. Porque: gatilho de distúrbios vestibulares; reduzir não significa eliminar toda animação.
 52. **DEVERIA** respeitar também as preferências de contraste aumentado, redução de transparência, tema e cores forçadas. Porque: sistemas oferecem esses sinais e eles evitam telas paralelas "de acessibilidade".
-53. **DEVE** usar alvos de ponteiro de pelo menos 24 x 24 px CSS na web (nível AA) e, em toque, preferir alvos maiores (referências de plataformas móveis: 44 a 48 unidades de densidade, com espaçamento entre alvos); exceções: alvos em texto corrido, espaçamento suficiente, equivalente disponível ou controle do navegador. Porque: motricidade e precisão variam; alvo pequeno é erro de toque.
+53. **DEVE** usar alvos de ponteiro de pelo menos 24 x 24 px CSS na web (nível AA) e, em toque, preferir alvos maiores (referências de plataformas móveis: 44 a 48 unidades de densidade, com espaçamento entre alvos); exceções: alvos em texto corrido, espaçamento suficiente, equivalente disponível ou controle do navegador. Porque: motricidade e precisão variam; alvo pequeno é erro de toque. Pela lei de Fitts, dimensionar o alvo e o espaçamento (tamanho acompanha o rótulo clicável inteiro; alvos pequenos e colados favorecem erro) e posicionar perto da atenção do usuário os controles usados em sequência (confirmar junto do último campo). A vantagem de borda de tela (tamanho efetivamente infinito) vale para ponteiro de mouse, não para toque: em toque, alvos de borda foram mais lentos em estudo citado pelo NN/g.
 54. **DEVE** exibir conteúdo que aparece por hover/foco de forma dispensável, persistente e alcançável pelo ponteiro. Porque: critério de conteúdo em hover ou foco.
 
 ### Componentes e sistema de design
@@ -310,6 +312,7 @@ Tab fora do grupo: sai; ao voltar, entra no item com indiceTab = 0
 
 **Artigos/papers**
 
+- Nielsen Norman Group, *Fitts's Law and Its Applications in UX* — https://www.nngroup.com/articles/fitts-law/ — embasa: tempo depende de distância e tamanho, efeito de borda em mouse, ausência da vantagem de borda em toque (estudo de Avrahami), alvos sequenciais próximos.
 - W3C, *Web Content Accessibility Guidelines (WCAG) 2.2* — https://www.w3.org/TR/WCAG22/ — embasa: princípios POUR, níveis A/AA/AAA, novos critérios 2.2, contraste 4,5:1 e 3:1, redimensionamento 200%, reflow 320 px, espaçamento de texto, alvos de 24 px, mensagens de status, erros, nome-papel-valor, arrastar.
 - W3C, *Accessible Name and Description Computation 1.2* — https://www.w3.org/TR/accname-1.2/ — embasa: ordem de precedência do cálculo de nome e descrição, papéis que proíbem nome.
 - WebAIM, *The WebAIM Million* — https://webaim.org/projects/million/ — embasa: percentual de páginas com falhas detectáveis (95,9%), falhas mais comuns (contraste, alternativa de imagem, campo sem rótulo, links e botões vazios, idioma), efeito de ARIA na contagem de erros.
@@ -322,6 +325,7 @@ Tab fora do grupo: sai; ao voltar, entra no item com indiceTab = 0
 
 **Sites/guias de referência**
 
+- Laws of UX, "Fitts's Law" — https://lawsofux.com/fittss-law/ — embasa: enunciado, origem (Paul Fitts, 1954), tamanho, espaçamento e posicionamento de alvos de toque.
 - W3C WAI, *ARIA Authoring Practices Guide: Read Me First* — https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/ — embasa: "sem ARIA é melhor que ARIA ruim", papel como promessa, teste por combinação de TA.
 - W3C WAI, *APG: Dialog (Modal)* — https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/ — embasa: contrato de foco, Tab, Escape, retorno do foco e atributos do diálogo modal.
 - W3C WAI, *APG: Developing a Keyboard Interface* — https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/ — embasa: uma parada de tabulação, índice 0/-1, foco que roda, foco no contêiner com item ativo, desabilitado x foco mantido, foco visível.

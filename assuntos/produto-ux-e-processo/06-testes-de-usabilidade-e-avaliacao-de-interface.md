@@ -39,6 +39,8 @@ relacionados: [produto-ux-e-processo/04-pesquisa-qualitativa-com-usuarios, produ
 
 **Severidade**: combinação de frequência (quão comum), impacto (quão difícil de superar), persistência (se o usuário tropeça uma vez ou sempre) e impacto de mercado (dano à percepção do produto). Escala usual de 0 a 4: 0 não é problema; 1 cosmético; 2 menor; 3 maior, prioridade alta; 4 catástrofe, corrigir antes do lançamento.
 
+**Vieses de leitura.** O efeito estético-usabilidade (Kurosu e Kashimura, 1995) faz usuários perceberem interfaces atraentes como mais fáceis do que são; em teste, o participante pode ter dificuldade na tarefa e ainda assim dar nota alta e comentar só o visual. A lei de Miller (1956, cerca de 7 itens) trata de memória imediata e de julgamento absoluto, não de tamanho de menu; Cowan (2001) estima a capacidade central média em cerca de 4 chunks.
+
 ## Regras
 
 1. **DEVE** definir, antes de recrutar, a pergunta de pesquisa, o artefato, o perfil de usuário e as tarefas, derivando cada tarefa de um objetivo real do usuário. Porque: teste sem objetivo gera lista de opiniões, não decisão.
@@ -137,6 +139,8 @@ relacionados: [produto-ux-e-processo/04-pesquisa-qualitativa-com-usuarios, produ
 | Teste não moderado lançado sem piloto | Piloto com 1 ou 2 participantes; reescrever tarefas ambíguas. |
 | Lista de 40 problemas sem priorização | Ordenar por severidade, tratar poucos por ciclo (tweak, não redesenho). |
 | Teste feito só no fim, com a interface pronta | Rodadas pequenas contínuas desde o protótipo. |
+| Resultado do teste concluído como "usável" porque o participante elogiou o visual e deu nota alta após tarefa difícil | Decidir por comportamento (sucesso, tempo, erros, desvios), não por nota e elogio; usar sondas neutras e abertas que levem a atenção além do visual (efeito estético-usabilidade). |
+| Limitar menu ou lista a "7 ± 2" itens citando Miller | Miller descreve memória imediata, não menu; Cowan (2001) aponta capacidade em cerca de 4 chunks. Menu é interface de reconhecimento: os itens ficam visíveis e não exigem recordar. Dimensionar por agrupamento e rótulos validados em teste de árvore e ordenação de cartões, sem número mágico. |
 
 ## Exemplo agnóstico
 
@@ -195,6 +199,9 @@ DECISAO: mover/duplicar item sob "Conta" (hierarquia polimórfica) e retestar
 
 **Artigos/papers**
 
+- Nielsen Norman Group, *Recognition vs. Recall in UX* — https://www.nngroup.com/articles/recognition-and-recall/ — embasa: menu como interface de reconhecimento (o sistema mostra as opções), em contraste com recordação.
+- Nielsen Norman Group, *The Aesthetic-Usability Effect* — https://www.nngroup.com/articles/aesthetic-usability-effect/ — embasa: estudo de Kurosu e Kashimura (1995, 26 variações de interface de caixa eletrônico, 252 participantes); atratividade esconde problemas em teste; observar comportamento e usar sondas neutras.
+- Nelson Cowan, *The magical number 4 in short-term memory: A reconsideration of mental storage capacity*, Behavioral and Brain Sciences 24(1), 2001, pp. 87-114 — https://www.cambridge.org/core/journals/behavioral-and-brain-sciences/article/magical-number-4-in-shortterm-memory-a-reconsideration-of-mental-storage-capacity/44023F1147D4A1D44BDC0AD226838496 — embasa: limite central médio de cerca de 4 chunks, não 7 (abstract).
 - Jakob Nielsen, *Why You Only Need to Test with 5 Users* (NN/g) — https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/ — embasa: modelo de descoberta N×[1−(1−L)^n], L≈31%, 5 usuários ≈85%, grupos distintos, várias rodadas, amostras maiores para métodos quantitativos e ordenação de cartões.
 - Jakob Nielsen, *10 Usability Heuristics for User Interface Design* (NN/g) — https://www.nngroup.com/articles/ten-usability-heuristics/ — embasa: lista e definição das 10 heurísticas.
 - Jakob Nielsen, *Severity Ratings for Usability Problems* (NN/g) — https://www.nngroup.com/articles/how-to-rate-the-severity-of-usability-problems/ — embasa: fatores de severidade, escala 0 a 4, uso de cerca de 3 avaliadores independentes.
@@ -215,5 +222,7 @@ DECISAO: mover/duplicar item sob "Conta" (hierarquia polimórfica) e retestar
 
 **Sites/guias de referência**
 
+- Laws of UX, "Aesthetic-Usability Effect" — https://lawsofux.com/aesthetic-usability-effect/ — embasa: efeito, origem (Kurosu e Kashimura, Hitachi Design Center, 1995) e risco de problemas passarem despercebidos em teste.
+- Laws of UX, "Miller's Law" — https://lawsofux.com/millers-law/ — embasa: enunciado (Miller, 1956), aviso contra usar o "número mágico" para justificar limites de design; a página não trata de menus nem explica Cowan, apenas o lista em leituras adicionais.
 - ISO 9241-11, definição de usabilidade (eficácia, eficiência, satisfação, contexto de uso), conforme citada em https://en.wikipedia.org/wiki/Usability — embasa: definição de usabilidade (norma em si não aberta: acesso negado).
 - Digital.gov (antigo usability.gov), tópico de usabilidade — https://digital.gov/topics/usability/ — embasa: definição de teste de usabilidade como medida de sucesso e satisfação, plano de pesquisa e consentimento.

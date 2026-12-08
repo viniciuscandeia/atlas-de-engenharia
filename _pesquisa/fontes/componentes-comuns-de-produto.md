@@ -36,6 +36,8 @@ Registro bruto. Formato: URL, tópicos que a usaram, o que embasa. Itens marcado
 - https://sre.google/sre-book/data-integrity/ (27): defesa em profundidade, operações destrutivas, testar recuperação.
 - https://pragprog.com/titles/bksqla/sql-antipatterns/ (28): sumário de SQL Antipatterns, formato de antipadrão.
 - https://pragprog.com/titles/mnee2/release-it-second-edition/ (28): antipadrões de estabilidade.
+- https://www.manning.com/books/postgis-in-action-third-edition (29): página da editora de PostGIS in Action; só escopo, sem sumário.
+- https://dataintensive.net/ (29): reaberta; sem lista de capítulos, índices multidimensionais não verificados.
 
 ## Artigos
 
@@ -155,6 +157,7 @@ Registro bruto. Formato: URL, tópicos que a usaram, o que embasa. Itens marcado
 - https://bytebase.com/blog/how-to-handle-adhoc-database-data-change/ (27): fluxo de mudança ad hoc.
 - https://dev.to/aseder/updating-production-data-script-checklist-50jn (27): checklist de script.
 - https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/ (27): erro de alvo, replicação não é backup.
+- https://www.uber.com/blog/h3/ (29): hexágonos, hierarquia, pentágonos, vizinhos até k.
 
 ## Sites e documentação
 
@@ -279,3 +282,10 @@ Registro bruto. Formato: URL, tópicos que a usaram, o que embasa. Itens marcado
 - https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html (26): sessão, reautenticação.
 - https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html (26): atributos de log.
 - https://sre.google/sre-book/table-of-contents/ (27): localização de capítulos.
+- https://postgis.net/workshops/postgis-intro/indexing.html (29): índice espacial, retângulo envolvente, duas passadas.
+- https://postgis.net/docs/geometry_distance_knn.html (29): operador KNN, uso do índice no ORDER BY.
+- https://s2geometry.io/ (29): esfera, células, cobertura de regiões.
+- https://en.wikipedia.org/wiki/Geohash (29): prefixo, precisão, bordas.
+- https://en.wikipedia.org/wiki/Quadtree (29): subdivisão por capacidade, Finkel e Bentley 1974.
+- https://en.wikipedia.org/wiki/R-tree (29): retângulos envolventes, KNN, Guttman 1984.
+- Não abertos (29): ACM (Guttman 1984) e Springer (Finkel e Bentley 1974) recusaram acesso automático; ByteByteGo proximity-service devolveu página vazia.

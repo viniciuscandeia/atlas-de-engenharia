@@ -31,6 +31,8 @@ relacionados: [arquitetura-de-clientes/01-fundamentos-de-arquitetura-de-clientes
 | Camada intermediária (BFF) | Agregação, adaptação de formato à tela, paginação e recortes específicos da experiência, degradação parcial, tradução de protocolo | Regra de negócio do domínio, estado durável do domínio, decisão de autorização que outros clientes também precisam |
 | Serviço de domínio | Regras de negócio, invariantes, autorização final, persistência, cálculos que valem para qualquer cliente | Formato específico de uma tela |
 
+**Complexidade se conserva.** Lei de Tesler (lei da conservação da complexidade): todo sistema tem uma quantidade de complexidade inerente que não se elimina, só se desloca entre o sistema e quem o usa. Larry Tesler defendia que o engenheiro gaste uma semana a mais para reduzir a complexidade em vez de fazer milhões de usuários gastarem um minuto cada. Na fronteira, a complexidade inerente (agregação, regras, formatos, estados de falha) fica com o usuário, o cliente, a camada intermediária, o serviço de domínio ou o consumidor da API; mover a lógica de um lado a outro muda quem paga, não elimina o custo.
+
 ## Regras
 
 1. **DEVE** repetir no servidor toda regra de negócio, validação e autorização aplicada no cliente. Porque: o cliente é controlado por quem o usa e pode ser contornado; a regra no cliente é só conveniência.
@@ -52,6 +54,7 @@ relacionados: [arquitetura-de-clientes/01-fundamentos-de-arquitetura-de-clientes
 17. **EVITAR** exigir mudança no serviço de domínio para cada ajuste de tela. Porque: transforma o time de serviços em gargalo; ajuste de formato pertence ao BFF ou à consulta flexível.
 18. **EVITAR** versionar o BFF como produto público. Porque: ele serve a um cliente do mesmo time; mudança coordenada é implantação coordenada, exceto onde há versões antigas em campo, caso em que vale a regra 7 e o tópico 23.
 19. **EVITAR** devolver ao cliente entidades de domínio inteiras "para o caso de precisar". Porque: vaza campos internos ou sensíveis, aumenta o payload e fixa o cliente ao modelo interno.
+20. **DEVE** decidir de forma explícita em qual lado da fronteira cada complexidade inerente fica (usuário, cliente, camada intermediária, serviço de domínio ou consumidor da API) e registrar a escolha. Porque: complexidade inerente só muda de lugar; fica melhor com quem a entende e a paga uma vez, e não replicada em cada cliente ou em cada usuário.
 
 ## Decisões
 
@@ -72,6 +75,8 @@ relacionados: [arquitetura-de-clientes/01-fundamentos-de-arquitetura-de-clientes
 > Nota (posição minoritária): quando o cliente declara a forma da resposta por consulta flexível, parte da literatura trata o BFF como desnecessário. A posição dominante em ambientes com várias experiências é que a consulta flexível reduz, mas não elimina, a necessidade de uma camada com dono por experiência: autorização por campo, custo de consulta e agregação com regra de degradação continuam pedindo um ponto controlado. Outra divergência é entre um BFF por tipo de cliente (modelo estrito) e um BFF por interface compartilhado entre plataformas; adote o estrito por padrão e o compartilhado só quando o mesmo time mantém as duas plataformas e as necessidades são quase iguais.
 
 > Nota (posição minoritária sobre tolerância): o princípio da robustez é questionado quando a leniência esconde erros e consolida comportamento não intencional. Mitigue sem abrir mão da regra 7: tolerar na leitura **e** registrar o desconhecido em telemetria, e manter o envio estrito.
+
+> Nota (posição minoritária): Bruce Tognazzini contesta a lei como absoluta: as pessoas resistem a ter a complexidade removida; ao simplificar a ferramenta, usuários tentam tarefas mais complexas e a complexidade reaparece em outra forma. A lei vale para complexidade inerente; a acidental pode e deve ser eliminada.
 
 ## Checklist
 
@@ -188,10 +193,12 @@ Pontos: o BFF agrega e adapta; a regra de prazo e a de dono estão só no servi�
 
 **Blogs**
 
+- Laws of UX, "Tesler's Law" — https://lawsofux.com/teslers-law/ — embasa: enunciado da lei, origem em Larry Tesler, crítica de Tognazzini.
 - Martin Fowler, "Tolerant Reader" — https://martinfowler.com/bliki/TolerantReader.html — embasa: ler só o necessário, ignorar o restante, centralizar a leitura do payload, evitar esquemas rígidos gerados que quebram com campo novo.
 
 **Sites/guias de referência**
 
+- Verbete "Law of conservation of complexity" — https://en.wikipedia.org/wiki/Law_of_conservation_of_complexity — embasa: enunciado, pergunta de quem arca com a complexidade, objeção de Tognazzini.
 - Microsoft Azure Architecture Center, "Backends for Frontends pattern" — https://learn.microsoft.com/en-us/azure/architecture/patterns/backends-for-frontends — embasa: quando usar e quando não usar (um só cliente ou pedidos semelhantes), propriedade pelo time do front-end, custo de salto de rede e operação, BFF só com lógica da experiência, transversais fora do BFF, e a nota de que consulta flexível pode dispensar o BFF.
 - Microsoft Azure Architecture Center, "Anti-Corruption Layer pattern" — https://learn.microsoft.com/en-us/azure/architecture/patterns/anti-corruption-layer — embasa: camada de tradução entre modelos com semânticas diferentes, evitar regra de negócio e orquestração na camada, validação na fronteira.
 - microservices.io, "Pattern: API Gateway / Backends for Frontends" — https://microservices.io/patterns/apigateway.html — embasa: agregação para reduzir idas ao servidor e variante um gateway por tipo de cliente.

@@ -111,6 +111,8 @@ Um acesso que falha em todos os caches equivale ao tempo de executar centenas de
 
 > Nota (posição minoritária): ajuste de layout de ponteiros para o coletor (agrupar ponteiros no início das estruturas, índices em vez de ponteiros). Guias de runtimes o descrevem como válido, mas alertam que prejudica a legibilidade e pode não resistir a versões futuras. Adote só com perfil de varredura do coletor que o justifique.
 
+> Nota (contrapeso a "resolver com mais hardware", lei de Wirth): a observação de que "o software está ficando mais lento mais rápido do que o hardware está ficando mais veloz" é associada a *A Plea for Lean Software* (Niklaus Wirth, IEEE Computer, 1995), que a credita a Martin Reiser; Wirth aponta como causas o hardware cada vez mais rápido e clientes que não distinguem o essencial do dispensável, e propõe método disciplinado e retorno ao essencial. O atlas só abriu uma fonte (a Wikipédia); o artigo original não foi aberto de fonte oficial. É **tendência observada, não lei**: a própria fonte a trata como regra empírica, sem dados quantitativos, e variantes com taxa fixa por 18 meses são informais. Uso aqui: antes de comprar capacidade, medir onde o tempo e a memória vão ([04](./04-metodologias-de-analise-de-desempenho.md), [06](./06-benchmarking-e-medicao-de-desempenho.md)); hardware adicional compra tempo, não elimina o trabalho desnecessário.
+
 ## Checklist
 
 **Ao planejar**
@@ -230,6 +232,8 @@ sobrecarga_cpu     = 0,4 / 4 = 10%
 - Daniel Lemire, blog — https://lemire.me/blog/ — embasa: custo de parsing, leitura apenas dos campos necessários, ordens de grandeza entre implementações de decodificação, dependências entre instruções.
 
 **Sites/guias de referência**
+
+- Wikipédia, *Wirth's law* — https://en.wikipedia.org/wiki/Wirth%27s_law — embasa: enunciado, atribuição a Reiser no artigo de 1995 de Wirth, causas apontadas, variantes (lei de Gates, lei de May) e a ressalva de que são regras empíricas sem dados quantitativos. Artigo original (IEEE Computer 28(2), 1995) não aberto: a página oficial devolveu 403.
 
 - Abseil, *Performance Hints / Fast Tips* — https://abseil.io/fast/ , https://abseil.io/fast/62 , https://abseil.io/fast/83 e https://abseil.io/fast/88 — embasa: largura de banda de memória e linhas de cache, indireções, estruturas contíguas, separar campos quentes de frios, dados quentes × frios, metodologia de medição definida antes dos dados.
 - Guia de coleta de lixo da linguagem Go — https://tip.golang.org/doc/gc-guide — embasa: modelo de custo de coleta (memória × CPU), dobrar a folga reduz CPU de coleta à metade, limite de memória brando, risco de espiral de coleta, perfil de alocação antes de ajustar.

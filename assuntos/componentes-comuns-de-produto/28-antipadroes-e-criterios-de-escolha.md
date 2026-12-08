@@ -221,6 +221,7 @@ Cada passo deve ser reversível até o 6. Antipadrões que alteram dados (A8, A9
 | Saldo não bate com a soma; correções sem motivo registrado | A8: lançamentos imutáveis, saldo derivado, reconciliação diária |
 | Assinatura ativa de um lado e cancelada de outro | A9: máquina de estados única, entitlement derivado, reconciliação |
 | Atualizações manuais no banco por suporte, sem trilha | A10: ações nomeadas e auditadas, acesso de emergência com prazo |
+| Cada posição de GPS gravada no banco transacional, ou cluster de proximidade dedicado sem medição | Índice espacial do banco para cadastro; posição corrente em índice em memória com TTL (ver [29](./29-busca-geoespacial-e-proximidade.md)) |
 | Tecnologia nova adotada "porque é melhor" sem custo operacional medido | Orçamento de inovação: alternativa com o que já existe, depois decisão registrada |
 | Componente comprado sem como sair | Exigir exportação completa e porta do domínio antes de adotar |
 | Tudo construído no estágio máximo antes de haver usuários | Parar em E1 e usar sinais de passagem; evitar custo de atraso e de carregamento |

@@ -58,12 +58,13 @@ Leia primeiro as regras-núcleo. Depois use o mapa para abrir só os tópicos ne
 | 26 | [Impersonação auditada](26-impersonacao-auditada.md) | Ator/sujeito, interseção de direitos, bloqueios | Suporte "ver como o cliente" |
 | 27 | [Correção manual de dados](27-correcao-manual-de-dados.md) | Hierarquia, simulação, aprovação, reversão | Corrigir dados em produção |
 | 28 | [Antipadrões e critérios](28-antipadroes-e-criterios-de-escolha.md) | Catálogo A1-A10, maturidade E0-E3, migração | Auditar o que já existe e priorizar |
+| 29 | [Busca geoespacial](29-busca-geoespacial-e-proximidade.md) | Raio, vizinhos mais próximos, geocerca, índices espaciais, posições móveis, privacidade | "Perto de mim", entrega por área, rastreamento |
 
 ## Ordem de leitura sugerida
 
 - Sistema novo: 01, 28, depois os componentes do escopo inicial; para dinheiro, 18 antes de 19 a 24.
 - Arquivos (upload, guarda, entrega): 02, 03, 04, 05.
-- Busca nova: 06, 07, 08, 09.
+- Busca nova: 06, 07, 08, 09; busca por localização ("perto de mim", geocerca): 29.
 - Problema de performance: busca lenta 06, 09; relatório lento 16; exportação pesada 15; carga em lote 14.
 - Crescimento de volume: 01 (sinais de migração), 08 (reconstrução), 16 (degraus), 23 (uso medido), 10 (isolamento por prioridade).
 - Notificações: 10, 11, 12, 13.

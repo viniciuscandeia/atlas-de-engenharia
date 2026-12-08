@@ -131,6 +131,8 @@ O cancelamento acompanha o prazo: ao expirar, o chamador falha a chamada e o rec
 
 > Nota (posição minoritária): defende-se também que deadlines absolutos propagados pela infraestrutura sejam suficientes e que orçamentos por componente sejam desnecessários. Na prática o prazo propagado impede desperdício, mas não diz quem estourou a fatia nem quando uma dependência nova torna a meta inviável; ambos são necessários.
 
+> Nota (limiar de Doherty, fonte secundária): cita-se com frequência um limiar de cerca de 400 ms de resposta, atribuído a Doherty e Thadani (IBM, 1982, "The Economic Value of Rapid Response Time"), abaixo do qual a interação deixaria de impor espera ao usuário. O atlas só conseguiu verificar fontes secundárias; o relatório primário não foi lido. Uma delas afirma que o valor de 400 ms não é uma conclusão enunciada no relatório, e sim uma síntese posterior (o relatório defenderia resposta abaixo de 1 s de modo geral e traria medições, e não um limiar único). Trate o número como heurística conhecida, não como regra: os limites de 0,1 s, 1 s e 10 s de Nielsen continuam sendo a referência deste tópico.
+
 ## Checklist
 
 **Ao planejar**
@@ -295,6 +297,9 @@ em cada mudança que adiciona salto, ramo ou dependência:
 - OneUptime Blog, *How to Divide an End-to-End Deadline Across a Microservice Call Chain* — https://oneuptime.com/blog/post/2026-07-28-divide-end-to-end-deadline-microservice-call-chain/view — embasa: fatia por chamada como mínimo entre teto local e tempo restante menos reserva de retorno, tempo de fila no orçamento, ramos opcionais com teto menor, repetição com prazo restante, requisição redundante com o mesmo prazo. Fonte única para a fórmula exata; ver regra 14 do tópico, também confirmada pelo livro de SRE.
 
 **Sites/guias de referência**
+
+- Laws of UX, *Doherty Threshold* — https://lawsofux.com/doherty-threshold/ — embasa (fonte secundária): atribuição a Doherty e Thadani (IBM, 1982) e o valor de 400 ms em substituição ao padrão anterior de 2 s; a página nomeia o artigo, mas não o lista como citação formal.
+- UX Pickle, *Doherty Threshold* — https://uxpickle.com/glossary/doherty-threshold/ — embasa (fonte secundária): ressalva de que 400 ms não é achado enunciado no artigo original, e sim resumo posterior; citar com cautela. O relatório primário (Doherty e Thadani, 1982) não foi aberto.
 
 - Documentação do gRPC, *Deadlines* — https://grpc.io/docs/guides/deadlines/ — embasa: prazo absoluto versus timeout relativo, propagação do tempo restante (evita problemas de relógio), cancelamento que não interrompe sozinho o trabalho já iniciado, ausência de prazo padrão e calibração por teste de carga.
 - web.dev, *Measure performance with the RAIL model* — https://web.dev/articles/rail — embasa: 100 ms para resposta visível, 50 ms para tratamento de entrada, 16 ms por quadro, fatias ociosas de até 50 ms.

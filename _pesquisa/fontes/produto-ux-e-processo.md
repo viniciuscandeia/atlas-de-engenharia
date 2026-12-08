@@ -50,6 +50,9 @@ Registro bruto das URLs abertas na pesquisa dos 27 tópicos. Formato: URL; tópi
 
 ## Artigos
 
+- https://www.nngroup.com/articles/recognition-and-recall/; 06; menu como interface de reconhecimento
+- https://www.nngroup.com/articles/aesthetic-usability-effect/; 06; efeito estético-usabilidade e viés em teste (Kurosu e Kashimura, 1995)
+- https://www.cambridge.org/core/journals/behavioral-and-brain-sciences/article/magical-number-4-in-shortterm-memory-a-reconsideration-of-mental-storage-capacity/44023F1147D4A1D44BDC0AD226838496; 06; Cowan 2001: capacidade central de cerca de 4 chunks
 - https://www.svpg.com/four-big-risks/; 01, 02; quatro riscos de produto e responsáveis típicos
 - https://www.svpg.com/product-vs-feature-teams/; 01; time de produto versus time de funcionalidades
 - https://www.jpattonassociates.com/dual-track-development/; 01; trilhas paralelas de descoberta e entrega
@@ -217,6 +220,8 @@ Registro bruto das URLs abertas na pesquisa dos 27 tópicos. Formato: URL; tópi
 
 ## Sites
 
+- https://lawsofux.com/aesthetic-usability-effect/; 06; efeito estético-usabilidade, origem 1995
+- https://lawsofux.com/millers-law/; 06; lei de Miller e aviso contra limites arbitrários de design
 - https://www.servicedesigntools.org/tools/service-blueprint; 03; blueprint por matriz atores x etapas
 - https://www.gov.uk/guidance/contextual-inquiry; 04; condução e limites da investigação contextual
 - https://www.pretotyping.org/; 07; definição de pretotyping e estratégias

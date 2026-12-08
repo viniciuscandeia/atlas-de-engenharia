@@ -27,6 +27,16 @@ relacionados: [escalabilidade-e-performance/02-latencia-percentis-e-cauda, escal
 
 **Estruturas probabilísticas.** Trocam exatidão por espaço e tempo, com erro de natureza conhecida. Um filtro de pertinência (filtro de Bloom) responde "definitivamente ausente" ou "possivelmente presente": nunca erra para ausente, pode errar para presente. Serve para evitar um acesso caro quando a resposta mais provável é "não existe". Um sketch de contagem de frequência (count-min) estima quantas vezes algo ocorreu usando espaço sublinear, com erro apenas para cima. Ambos são úteis quando o erro unilateral é aceitável e verificável por um teste secundário.
 
+**Estruturas probabilísticas: o que cada uma responde e como erra.** Cada estrutura troca exatidão por memória limitada e tem direção de erro conhecida. Declarar a taxa e a direção do erro é parte do contrato (regra 41).
+
+- *Filtro de pertinência* (filtro de Bloom): "o item está no conjunto?". Nunca há falso negativo; há falsos positivos numa taxa escolhida no dimensionamento. A taxa cresce se o filtro passa da capacidade prevista, e o filtro simples não suporta remoção (variantes suportam). Uma estimativa de guia: cerca de 9,6 bits por item para 1% de falsos positivos.
+- *Estimador de cardinalidade* (HyperLogLog): "quantos itens distintos?". Usa memória fixa (uma tabela de m registradores), com erro padrão relativo de aproximadamente 1,04/√m, para cima ou para baixo. Não lista nem recupera os itens.
+- *Sketch de frequência* (count-min): "quantas vezes este item ocorreu?". Só superestima (colisões somam contagem); o erro é limitado a uma fração ε do total de eventos, com probabilidade 1 − δ. Contagens baixas ficam abaixo do ruído e devem ser descartadas; só serve para itens frequentes.
+- *Itens mais frequentes* (top-K, heavy hitters): "quais são os K mais frequentes?". Combina um sketch com uma estrutura ordenada pequena de K itens. Aproximado: pode errar a ordem e a pertinência perto do corte.
+- *Ranking exato* (placar): quando K é pequeno, o conjunto de itens é conhecido e a ordem exata importa, use uma estrutura ordenada exata (ordenada por pontuação), que custa memória proporcional ao número de itens ranqueados. O sketch só compensa quando a cardinalidade é enorme e a aproximação é aceitável.
+
+**Mesclagem.** Estimadores de cardinalidade e sketches de frequência de mesmo formato e mesmos parâmetros de hash podem ser combinados (união de cardinalidade; soma das tabelas de frequência), o que permite agregar por partição, por réplica e por janela de tempo sem reprocessar os eventos. O resultado mesclado é uma aproximação do conjunto unido, com o mesmo erro, e não a soma das cardinalidades (itens repetidos entre partes contam uma vez).
+
 **Coalescência.** Quando muitas requisições idênticas estão em andamento ao mesmo tempo, executar o trabalho uma vez e entregar o mesmo resultado a todos remove trabalho redundante. É deduplicação de execuções em voo, não cache: o resultado não é retido depois de entregue. O tratamento de rajadas sobre chaves expiradas é do tópico [18](./18-stampede-e-modos-de-falha-de-cache.md).
 
 **Teto de trabalho por requisição.** Uma requisição cujo custo não tem limite superior (devolve todas as linhas, percorre toda a coleção, expande um grafo inteiro) pode consumir recursos suficientes para degradar todas as outras. Limitar o trabalho máximo de cada requisição protege a latência dos demais e torna o dimensionamento previsível.
@@ -107,6 +117,17 @@ relacionados: [escalabilidade-e-performance/02-latencia-percentis-e-cauda, escal
 39. **DEVERIA** priorizar a continuação de trabalho já iniciado (páginas seguintes, conclusão de operações em andamento) sobre trabalho novo quando houver contenção. Porque: descartar trabalho a meio caminho joga fora o investimento já feito.
 40. **EVITAR** excluir as requisições rejeitadas ou abreviadas da medição sem registrá-las à parte. Porque: a latência mediana parece melhor do que a experiência real, e a rejeição indevida passa despercebida.
 
+### Estruturas probabilísticas de contagem e ranking
+
+41. **DEVE** declarar, para cada estrutura probabilística, o erro aceito (taxa de falso positivo, erro padrão, ε e δ) e sua direção (falso positivo, superestimativa, bilateral), junto com o sinal ao consumidor (regra 23). Porque: sem erro declarado o número aproximado vira dado incorreto em decisão.
+42. **EVITAR** aproximação em cobrança, cotas que cobram, auditoria ou qualquer contagem sujeita a obrigação legal. Porque: erro pequeno tem consequência financeira ou jurídica e não é corrigível depois (regra 26).
+43. **DEVERIA** manter a fonte de verdade exata quando a aproximação alimenta uma decisão que precise ser reproduzível (a estrutura probabilística é só o caminho rápido; o dado exato permite reconferir, reconstruir e auditar). Porque: a mesma entrada pode produzir estimativas diferentes entre implementações, parâmetros e sementes, e a decisão precisa ser explicável.
+44. **DEVE** dimensionar a estrutura pela cardinalidade e pelo volume esperados e monitorar o preenchimento (taxa de falso positivo efetiva, total de eventos). Porque: o erro garantido vale só até a capacidade ou o total previstos; acima disso ele cresce sem sinal.
+45. **DEVERIA** mesclar sketches por partição e por janela de tempo, com parâmetros idênticos, em vez de enviar eventos a um ponto único; versionar o formato. Porque: reduz tráfego e permite recompor janelas; formatos ou hashes diferentes tornam a mesclagem inválida.
+46. **DEVERIA** usar estrutura ordenada exata quando K é pequeno e a ordem exata importa, e sketch com lista dos K quando a cardinalidade é grande e o erro perto do corte é aceitável. Porque: o ranking exato custa pouco nesse caso e elimina o erro; o sketch troca erro por memória.
+
+Para uso do sketch como porteiro de admissão em cache, ver [19](./19-politicas-de-evicao-e-dimensionamento-de-cache.md); para filtros de Bloom em mecanismos de armazenamento, ver [../banco-de-dados/08-armazenamento-interno-e-motores.md](../banco-de-dados/08-armazenamento-interno-e-motores.md).
+
 ## Decisões
 
 | Se | Faça | Senão |
@@ -119,6 +140,11 @@ relacionados: [escalabilidade-e-performance/02-latencia-percentis-e-cauda, escal
 | A consulta soma resultados de muitos componentes e a cauda domina | Resposta parcial após fração suficiente, sinalizada como incompleta | Esperar todos e aceitar a cauda; considerar hedging ([02](./02-latencia-percentis-e-cauda.md)) |
 | O requisito tolera erro pequeno e limitado (contagens, rankings, estatística) | Resultado aproximado com erro e cobertura declarados | Resultado exato, possivelmente pré-computado |
 | Valor monetário, estoque, autorização ou conformidade | Resultado exato | Nunca aproximar |
+| Precisa saber quantos itens distintos (visitantes, chaves) e erro de poucos por cento é aceitável | Estimador de cardinalidade, um por partição e janela, mesclados na consulta | Contagem exata de distintos se for cobrança, cota ou auditoria |
+| Precisa da frequência de itens muito frequentes em fluxo de grande cardinalidade | Sketch de frequência, ignorando contagens abaixo do limiar de ruído | Contador exato por chave se o número de chaves cabe em memória |
+| Precisa dos K itens mais frequentes, K pequeno, ordem aproximada aceitável | Sketch com lista dos K | Placar exato se a ordem exata importa ou o número de itens é pequeno |
+| Placar ou ranking com K pequeno e ordem exata importa (premiação, desempate visível) | Estrutura ordenada exata por pontuação | Sketch só se a cardinalidade inviabilizar a exata |
+| A aproximação alimenta decisão que precisa ser reproduzida ou contestada | Manter a fonte exata e usar a estrutura só como caminho rápido | Se a decisão é só indicativa (painel, tendência), a aproximação basta |
 | A maioria dos pedidos é por itens inexistentes e confirmar custa caro | Filtro de pertinência antes do acesso caro | Cache negativo ou índice ([15](./15-fundamentos-e-camadas-de-cache.md)) |
 | Muitos chamadores pedem o mesmo cálculo caro ao mesmo tempo | Coalescer por chave, com prazo e tratamento de erro | Cache com proteção contra rajada ([18](./18-stampede-e-modos-de-falha-de-cache.md)) |
 | A operação pode devolver número ilimitado de itens | Paginação com limite máximo no servidor e continuação por token | Nunca expor consulta sem teto |
@@ -175,6 +201,11 @@ relacionados: [escalabilidade-e-performance/02-latencia-percentis-e-cauda, escal
 | Filtro com taxa de falso positivo crescente | Reconstruir ou redimensionar pela cardinalidade real |
 | Resultado aproximado apresentado como exato | Sinal explícito ao consumidor; erro limitado e documentado |
 | Resultado aproximado usado em dinheiro, estoque ou autorização | Resultado exato |
+| Sketch ou estimador usado em cobrança, cota que cobra ou auditoria | Contagem exata; aproximar só indicadores |
+| Erro da estrutura probabilística não declarado nem monitorado | Declarar erro e direção; medir preenchimento e total de eventos |
+| Sketch de frequência exibido como contagem exata, inclusive para itens raros | Descartar contagens abaixo do limiar de ruído; rotular como estimativa |
+| Soma de cardinalidades de partições em vez de união | Mesclar os estimadores (itens repetidos contam uma vez) |
+| Estimativa sem fonte exata para reconferir decisão contestada | Manter a fonte exata, ainda que em armazenamento frio |
 | Servidor executa requisições cujo cliente já expirou | Propagar prazo; descartar ao retirar da fila e entre etapas |
 | Requisição sem teto consome recursos e degrada as demais | Teto por requisição; rejeição cedo e barata com erro explícito |
 | Latência mediana melhora enquanto o erro aumenta | Contar requisições rejeitadas ou abreviadas à parte; não as excluir do total |
@@ -238,6 +269,17 @@ lookup(key):
     return source.get(key) ?? NOT_FOUND                 # "presente" é confirmado na fonte
 ```
 
+**4b. Contagem de distintos e frequência, mescláveis**
+
+```
+# por partição e janela: estruturas pequenas de formato único, com erro declarado (ex.: ~2% e superestimativa)
+hll[p][w].add(userId);  cms[p][w].add(itemId)
+# consulta: mesclar as partes (união / soma de tabelas), nunca somar contagens finais
+distinct = merge(hll[*][w]).estimate()
+freq(item) = merge(cms[*][w]).query(item)   # superestima; descartar abaixo do ruído
+# cobrança e auditoria leem a fonte exata, não estas estruturas
+```
+
 **5. Coalescência de requisições idênticas em andamento**
 
 ```
@@ -278,6 +320,10 @@ search(q, deadline):
 - Adrian Colyer (The Morning Paper), *The Tail at Scale – Dean and Barroso 2013* — https://blog.acolyer.org/2015/01/15/the-tail-at-scale/ — embasa: resumo secundário das técnicas do artigo original (hedged requests com cerca de 5% de carga extra, requisições atadas, respostas boas o bastante, canário).
 
 **Sites/guias de referência**
+
+- Philippe Flajolet, Éric Fusy, Olivier Gandouet, Frédéric Meunier, *HyperLogLog: the analysis of a near-optimal cardinality estimation algorithm*, AofA 2007 — https://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf — embasa: estimativa de cardinalidade em passagem única com memória fixa, erro padrão relativo de cerca de 1,04/√m, exemplo de cardinalidades acima de 10^9 com precisão típica de 2% em 1,5 kB, paralelização.
+- Redis, documentação de estruturas probabilísticas — https://redis.io/docs/latest/develop/data-types/probabilistic/ (página-índice) e subpáginas https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/, https://redis.io/docs/latest/develop/data-types/probabilistic/hyperloglogs/, https://redis.io/docs/latest/develop/data-types/probabilistic/count-min-sketch/, https://redis.io/docs/latest/develop/data-types/probabilistic/top-k/ — embasa (guia de implementação; segunda fonte, não independente dos papers): ausência de falso negativo no filtro de Bloom, taxa de falsos positivos crescente acima da capacidade, ~9,6 bits por item a 1%; HyperLogLog em até 12 kB com erro padrão de 0,81% e união por mesclagem; sketch de frequência superestima por colisões, limiar de ruído e mesclagem; top-K com sketch e heap de K itens, dispensando conjunto ordenado separado quando K é pequeno.
+- Cormode, Muthukrishnan, *An Improved Data Stream Summary: The Count-Min Sketch and its Applications* (J. Algorithms, 2005) — artigo não aberto (o PDF do autor devolveu 404 e as páginas do editor, 403); o conteúdo foi verificado pela Wikipédia (*Count–min sketch*, linha acima), que enuncia superestimativa, limite ε·N com probabilidade 1 − δ, tamanho ⌈e/ε⌉ × ⌈ln 1/δ⌉ e linearidade (soma de tabelas).
 
 - Microsoft Azure Architecture Center, *Extraneous Fetching antipattern* — https://learn.microsoft.com/en-us/azure/architecture/antipatterns/extraneous-fetching/ — embasa: buscar mais dados do que a operação precisa, projeção de campos e agregação onde o dado reside, paginação para consultas sem limite, e a razão volume lido ÷ volume devolvido como sintoma.
 - Microsoft Azure Architecture Center, *Busy Front End antipattern* — https://learn.microsoft.com/en-us/azure/architecture/antipatterns/busy-front-end/ — embasa: mover trabalho pesado para outra thread do mesmo processo ainda consome recursos e degrada as demais requisições; solução com camada de execução separada e concorrência controlada.

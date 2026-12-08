@@ -3,8 +3,14 @@ assunto: design-de-codigo
 tipo: registro bruto de fontes
 ---
 
-## Livros (90)
+## Livros (92)
 
+- https://en.wikiquote.org/wiki/Brian_Kernighan
+  - tópicos: 03-legibilidade-nomes-e-funcoes
+  - embasa: Confirmação da citação de Kernighan sobre depurar e atribuição
+- https://www.linusakesson.net/programming/kernighans-lever/index.php
+  - tópicos: 03-legibilidade-nomes-e-funcoes
+  - embasa: Lei de Kernighan: citação e atribuição (Elements of Programming Style, 2ª ed., cap. 2)
 - https://web.stanford.edu/~ouster/cgi-bin/book.php
   - tópicos: 01-fundamentos-de-design-de-codigo
   - embasa: Página do autor de A Philosophy of Software Design (edição, capítulos novos, comparação com Clean Code)
@@ -441,8 +447,14 @@ tipo: registro bruto de fontes
   - tópicos: 25-metricas-e-analise-estatica-de-codigo
   - embasa: Validação empírica das métricas OO como preditores de classes propensas a falhas
 
-## Blogs (120)
+## Blogs (122)
 
+- https://fs.blog/chestertons-fence/
+  - tópicos: 23-refatoracao
+  - embasa: Cerca de Chesterton: investigar antes de remover
+- https://lawsofux.com/teslers-law/
+  - tópicos: 04-abstracao-duplicacao-e-simplicidade
+  - embasa: Lei de Tesler: complexidade inerente só é deslocada; crítica de Tognazzini
 - https://www.joelonsoftware.com/2002/11/11/the-law-of-leaky-abstractions/
   - tópicos: 01-fundamentos-de-design-de-codigo
   - embasa: Lei das abstrações com vazamento, exemplos e consequências
@@ -804,8 +816,14 @@ tipo: registro bruto de fontes
   - tópicos: 26-calibragem-do-design-ao-contexto
   - embasa: Migração entre padrões e estratégia de testes por padrão
 
-## Sites (128)
+## Sites (130)
 
+- https://en.wikipedia.org/wiki/Wikipedia:Chesterton%27s_fence
+  - tópicos: 23-refatoracao
+  - embasa: Origem em Chesterton, The Thing (1929); pesquisar histórico antes de remover
+- https://en.wikipedia.org/wiki/Law_of_conservation_of_complexity
+  - tópicos: 04-abstracao-duplicacao-e-simplicidade
+  - embasa: Lei da conservação da complexidade e objeção de Tognazzini
 - https://en.wikipedia.org/wiki/Separation_of_concerns
   - tópicos: 01-fundamentos-de-design-de-codigo
   - embasa: Aplicações da separação de interesses e relação com modularidade

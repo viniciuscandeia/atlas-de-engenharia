@@ -16,6 +16,7 @@ relacionados: [entrega-continua/07-feature-flags, entrega-continua/08-estrategia
 **Por que é difícil.**
 
 - **Lei de Hyrum.** Com usuários suficientes, todo comportamento observável vira dependência de alguém, documentado ou não. Logo, a lista de consumidores declarada nunca é a lista real.
+- **Cerca de Chesterton.** Princípio de G. K. Chesterton (*The Thing*, 1929, capítulo "The Drift from Domesticity", segundo a Wikipedia): quem encontra uma cerca atravessando a estrada e não vê utilidade nela não deve removê-la até descobrir por que foi erguida. Em retirada de sistemas, vale para componente, flag, verificação, regra ou integração de aparência inútil: o motivo original pode ter sido falho ou ter deixado de valer, mas é preciso conhecê-lo antes de remover. O princípio pede investigação, não deferência: com o motivo entendido e obsoleto, remove-se. É heurística de prudência, não regra que diga quanta investigação basta.
 - O custo de manter o sistema antigo é pouco visível; o custo de migrar é concentrado em quem consome.
 - O substituto raramente é equivalente um-para-um.
 - Apego de quem criou o sistema e falta de dono explícito para a retirada.
@@ -142,6 +143,10 @@ relacionados: [entrega-continua/07-feature-flags, entrega-continua/08-estrategia
 66. **DEVERIA** realizar uma retrospectiva da retirada, incluindo dependentes que a descoberta não encontrou. Porque: calibra a descoberta, as janelas e os prazos das próximas retiradas.
 67. **DEVE** só fechar a retirada quando os critérios acordados estiverem satisfeitos e o trabalho restante tiver dono e plano aceito. Porque: encerrar com pendência sem dono é abandonar a retirada pela metade e destrói a confiança das equipes na próxima.
 
+### Entender antes de remover (cerca de Chesterton)
+
+68. **DEVE** descobrir por que um componente, flag, verificação, regra ou integração existe antes de removê-lo: dono atual, histórico de mudanças e de incidentes, registro de decisão ou documento de design, tráfego e consumidores medidos. Quando o propósito continuar desconhecido depois dessa busca, **DEVE** removê-lo por passo reversível (desligar a flag, bloquear com aviso e observar, desligamento de teste anunciado, conforme as regras 30 a 44) e não apagar de imediato. Porque: ausência de justificativa encontrada não prova ausência de função; o passo reversível converte a dúvida em evidência (reclamação ou tentativa de acesso) com custo de religamento baixo, e a remoção definitiva só vem depois do período de espera.
+
 ## Decisões
 
 | Se | Faça | Senão |
@@ -153,6 +158,7 @@ relacionados: [entrega-continua/07-feature-flags, entrega-continua/08-estrategia
 | A falha de um dependente oculto é cara (dinheiro, segurança, regulação) | Observe passivamente por um ciclo completo antes de qualquer desligamento de teste; religamento em minutos | Faça o desligamento de teste direto, anunciado |
 | O sistema tem uso raro (fechamento anual, sazonalidade) | Estenda o período de espera até cobrir o ciclo | Período curto, definido pelo prazo de reconstrução |
 | Após os avisos ainda existem dependentes não migrados | Escale à liderança com lista nominal, ofereça migração feita pela equipe retirante ou aceite prorrogação formal com nova data | Siga o desligamento no prazo |
+| O propósito de um componente, flag, verificação ou integração é desconhecido depois de consultar dono, histórico, decisões registradas e tráfego | Remova por passo reversível (flag desligada, bloqueio com aviso, desligamento de teste anunciado) e espere o ciclo de uso mais longo; só então remova de vez | Se o motivo foi entendido e está obsoleto, remova e registre o motivo |
 | Surge reclamação durante o teste de desligamento | Religue, registre o dependente, planeje a migração e repita o teste | Avance de degrau |
 | Obrigação legal exige manter dados | Arquive em local conforme, com acesso controlado e expiração | Exclua conforme a política |
 | Dado é útil a outro sistema | Migre ou publique para o substituto antes do desligamento | Arquive ou exclua |
@@ -219,6 +225,7 @@ relacionados: [entrega-continua/07-feature-flags, entrega-continua/08-estrategia
 | Alertas e painéis do sistema extinto continuam ativos | Remover dos sistemas de operação como parte da retirada |
 | Backups do sistema extinto seguem rodando e falhando | Desligar o backup e excluir cópias conforme a política |
 | Retirada encerrada sem registro | Registrar etapas, destino dos dados, custo e lições |
+| Componente ou verificação apagado porque "ninguém sabe para que serve" | Aplicar a cerca de Chesterton: pesquisar dono, histórico e tráfego; se o propósito seguir desconhecido, desligar de forma reversível e esperar antes de apagar |
 | Migração iniciada em várias frentes e nenhuma concluída | Limitar a quantidade simultânea e terminar uma por vez |
 
 ## Exemplo agnóstico
@@ -287,6 +294,7 @@ retirada "servico-legado":
 
 - Titus Winters, Tom Manshreck, Hyrum Wright, *Software Engineering at Google*, capítulo 15 "Deprecation" — https://abseil.io/resources/swe-book/html/ch15.html — embasa: código como passivo, deprecação consultiva versus compulsória, dono e equipe dedicada, marcos, avisos acionáveis e relevantes, bloqueio de novas dependências, desligamentos parciais de duração crescente, remoção com histórico preservado.
 - Marianne Bellotti, *Kill It with Fire*, capítulo 8 "Breaking Changes" e partes sobre desligar sistemas para investigar — https://understandlegacycode.com/blog/key-points-of-kill-it-with-fire — embasa: desligar para descobrir o que o sistema faz, garantir religamento rápido, observação por registro antes de desligar, perda de momentum como causa de falha, concluir o que se inicia (acesso por resenha técnica, não pelo texto do livro; a afirmação de que prazo excessivo estimula procrastinação vem de resenha do capítulo 8 e não foi confirmada no texto, por isso é tratada como posição dominante apoiada também por outras fontes).
+- G. K. Chesterton, *The Thing* (1929), capítulo "The Drift from Domesticity" (não aberto: citado por conhecimento consolidado; obra e capítulo conforme o ensaio da Wikipedia em Sites/guias de referência) — embasa: a parábola da cerca e o princípio de entender o motivo antes de remover.
 
 **Artigos/papers**
 
@@ -296,9 +304,11 @@ retirada "servico-legado":
 **Blogs**
 
 - Wikipedia, "Brownout (software engineering)" — https://en.wikipedia.org/wiki/Brownout_(software_engineering) — embasa: uso de indisponibilidades temporárias e probabilísticas para revelar consumidores que ignoraram avisos (scream test) e dar tempo de remover dependências.
+- Farnam Street, "Chesterton's Fence: A Lesson in Thinking" — https://fs.blog/chestertons-fence/ — embasa: formulação concisa do princípio (não remover uma cerca até saber por que foi erguida), descobrir a razão de existir, motivo possivelmente falho ou obsoleto mas que precisa ser conhecido, atenção a consequências não intencionais; a página não nomeia a obra de Chesterton.
 - Hashicorp, Well-Architected Framework, "Decommission infrastructure" — https://developer.hashicorp.com/well-architected-framework/optimize-systems/lifecycle-management/decommission-infrastructure — embasa: inventário por marcação e faturamento, dependências antes da remoção, remoção em fases e drenagem, proteção contra destruição, backups antes de remover, verificação pós-remoção, recursos órfãos como risco de segurança.
 
 **Sites/guias de referência**
 
+- Wikipedia, "Chesterton's fence" (ensaio, sem status de política) — https://en.wikipedia.org/wiki/Wikipedia:Chesterton%27s_fence — embasa: origem em Chesterton, *The Thing* (1929), capítulo "The Drift from Domesticity"; princípio de entender o motivo antes de remover ou mudar; pesquisar o histórico e, se o motivo estiver obsoleto, dizê-lo e remover; a página não define quanta investigação basta nem quem carrega o ônus da prova.
 - AWS Prescriptive Guidance, "Best practices" de aposentadoria de aplicações — https://docs.aws.amazon.com/prescriptive-guidance/latest/migration-app-retirement-best-practices/best-practices.html — embasa: captura de dependências e donos, comunicação a partes afetadas, desligamento controlado (desacoplar, desligar, remover agendamentos), desconexão de ferramentas operacionais, remoção de nomes, certificados e regras de balanceamento, banco de dados, armazenamento e backups, licenças e ativos.
 - Microsoft, Cloud Adoption Framework, "Migration evaluation and decommissioning" — https://learn.microsoft.com/mt-mt/azure/cloud-adoption-framework/migrate/decommission-source-workload — embasa: critérios de descomissionamento (aceitação, fim do período de fallback, dependências remanescentes, preservação de dados, recuperação de recursos, documentação, aprovação dos donos) e realização de economia.

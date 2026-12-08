@@ -5,9 +5,9 @@ tipo: registro bruto de fontes
 
 # Fontes abertas: planejamento-e-requisitos
 
-Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (283 URLs), agrupadas por tipo. "Tópicos" lista os números dos tópicos que usaram a fonte (02 = subpasta atributos-de-qualidade). Livros foram em geral abertos só por página da editora, sumário, trecho, resenha ou material do autor, sem leitura de capítulo completo; ver ressalvas em cada tópico. Quando um tópico classificou a mesma URL em tipo diferente, vale o tipo mais frequente.
+Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (288 URLs), agrupadas por tipo. "Tópicos" lista os números dos tópicos que usaram a fonte (02 = subpasta atributos-de-qualidade). Livros foram em geral abertos só por página da editora, sumário, trecho, resenha ou material do autor, sem leitura de capítulo completo; ver ressalvas em cada tópico. Quando um tópico classificou a mesma URL em tipo diferente, vale o tipo mais frequente.
 
-## Livros (50)
+## Livros (51)
 
 - https://www.informit.com/articles/article.aspx?p=1152528&seqNum=4
   - Tópicos: 01
@@ -159,6 +159,9 @@ Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (283 URLs)
 - https://www.mountaingoatsoftware.com/agile/agile-planning-and-forecasting/fixed-scope-planning
   - Tópicos: 19
   - Embasa: Faixa de datas para escopo fixo, fração de escopo visível, atualização a cada ciclo
+- https://openlibrary.org/works/OL5286183W
+  - Tópicos: 16
+  - Embasa: Metadados de Systemantics (1975), *The Systems Bible* (3ª ed., 2002) de John Gall: edições e editora; sem descrição ou trecho
 
 ## Artigos e papers (60)
 
@@ -571,7 +574,7 @@ Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (283 URLs)
   - Tópicos: 19
   - Embasa: Iteração precisa ser planejada; incremento permite liberar o que existe se o prazo estourar
 
-## Sites e documentação (98)
+## Sites e documentação (102)
 
 - https://hub.ireb.org/legacy/hub-download/media/pages/downloads/cpre-glossary/510f672cfd-1760005471/ireb_cpre_glossary_en_2.2.pdf
   - Tópicos: 01
@@ -867,6 +870,18 @@ Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (283 URLs)
 - https://leaddev.com/process/how-craft-realistic-technology-roadmap
   - Tópicos: 19
   - Embasa: Roadmap técnico derivado do de produto, roadmap versus plano técnico, bloqueio em fila, dívida arquitetural, envolver engenharia cedo
+- https://en.wikipedia.org/wiki/John_Gall_(author)
+  - Tópicos: 16
+  - Embasa: Enunciado da lei de Gall (três frases) e ressalva "um sistema simples pode ou não funcionar"; nome não rotulado na obra, citações por Orr (1981) e Booch (1991 em diante); publicação em 1975
+- https://github.com/dwmkerr/hacker-laws
+  - Tópicos: 16, 17
+  - Embasa: hacker-laws: seções Gall's Law (segundo enunciado independente, exemplo da web) e 90–90 Rule (reinterpretação irônica de Pareto); a página lida até o caractere 100000 de 115949
+- https://en.wikipedia.org/wiki/Ninety%E2%80%93ninety_rule
+  - Tópicos: 17
+  - Embasa: Regra dos noventa-noventa: atribuição a Cargill, difusão por Bentley (CACM, setembro de 1985, "regra da credibilidade"), aforismo humorístico e não medição; página sinaliza falta de citações
+- https://www.lysator.liu.se/hackdict/split/ninety-ninety_rule.html
+  - Tópicos: 17
+  - Embasa: Hacker's Dictionary: enunciado, atribuição a Cargill (Bell Labs) e coluna de Bentley de setembro de 1985
 
 ## Fontes tentadas e não usadas
 
@@ -876,3 +891,4 @@ Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (283 URLs)
 - Normas ISO/IEC/IEEE 29148 e 25010 (texto): não abertas; usados resumos, catálogos e páginas de terceiros.
 - Cópias de capítulos de livros comerciais em sites de universidades: lidas em um caso, não citadas por dúvida de autorização.
 - Medium (Nick Tune, Wardley), jpattonassociates (ensaio original), agilealliance (alguns verbetes), pmi.org: 403 ou 404; não citados.
+- Lei de Gall e regra dos noventa-noventa (tópicos 16 e 17): página de Systemantics na Wikipedia aberta, mas sem o enunciado da lei, não citada; ACM Digital Library (coluna de Bentley, DOI 10.1145/4284.315122) 403; cópia em PDF da coluna em servidor de curso inacessível (falha de DNS); catb.org (Jargon File) com erro de certificado; Open Library só como metadados de edição. Nenhuma das duas fontes primárias (livro de Gall, coluna de Bentley) foi lida.

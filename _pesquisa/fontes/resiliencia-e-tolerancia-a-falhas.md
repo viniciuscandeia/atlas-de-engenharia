@@ -202,8 +202,8 @@ Registro das URLs abertas na pesquisa dos 21 tópicos, sem duplicatas, agrupadas
   - Tópicos: 09
   - Embasa: shuffle sharding: combinatória, contenção de poison pill, clientes tolerantes a falha
 - https://slack.engineering/slacks-migration-to-a-cellular-architecture/
-  - Tópicos: 09
-  - Embasa: célula por zona, siloing, drenagem de tráfego, falha cinza, custos da replicação por zona
+  - Tópicos: 09, 14
+  - Embasa: célula por zona, siloing, drenagem de tráfego, falha cinza, custos da replicação por zona; drenagem de zona por decisão humana, fora da zona drenada, retorno gradual
 - https://stripe.com/blog/rate-limiters
   - Tópicos: 10, 11
   - Embasa: balde de fichas, limitador de concorrência, falhar aberto, modo observação, chave de desligamento; quatro limitadores, falhar aberto, dark launch, kill switch
@@ -253,7 +253,7 @@ Registro das URLs abertas na pesquisa dos 21 tópicos, sem duplicatas, agrupadas
   - Tópicos: 20
   - Embasa: funcionamento e limites da LDFI, comparação com injeção aleatória
 
-## Sites e documentação (40)
+## Sites e documentação (42)
 
 - https://learn.microsoft.com/en-us/azure/well-architected/reliability/principles
   - Tópicos: 01
@@ -375,6 +375,12 @@ Registro das URLs abertas na pesquisa dos 21 tópicos, sem duplicatas, agrupadas
 - https://learn.microsoft.com/en-us/azure/well-architected/reliability/failure-mode-analysis
   - Tópicos: 21
   - Embasa: processo de FMA, dependências fortes/fracas, priorização
+- https://docs.aws.amazon.com/r53recovery/latest/dg/arc-zonal-shift.html
+  - Tópicos: 14
+  - Embasa: deslocamento zonal como mitigação temporária, pré-escalonamento antes de acionar, cancelamento, expiração de 1 minuto a 72 horas prorrogável
+- https://docs.aws.amazon.com/r53recovery/latest/dg/route53-arc-best-practices.zonal-shifts.html
+  - Tópicos: 14
+  - Embasa: folga para o pico com uma de três réplicas fora, tempo de conexão dos clientes, teste prévio, plano de dados, uso temporário
 
 ## Fontes citadas e não abertas
 

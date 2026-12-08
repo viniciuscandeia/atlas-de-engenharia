@@ -15,6 +15,8 @@ relacionados: [decisoes-e-documentacao/01-fundamentos-de-decisoes-arquiteturais,
 
 **Conhecidos e desconhecidos.** Toda tecnologia tem falhas conhecidas (lacunas que se sabe nomear) e falhas desconhecidas (surpresas que ninguém previu). Tecnologia nova tem mais das duas. "Consolidada" (ou "entediante") significa que os modos de falha são bem compreendidos, não que a tecnologia seja ruim.
 
+> Nota (efeito Lindy, heurística): para coisas não perecíveis (sem data de validade inevitável, como livros e ideias, e por extensão tecnologias), a expectativa de vida restante tende a crescer com a idade já sobrevivida, e Nassim Taleb (*Antifragile*, 2012) deu esse nome à ideia; a Wikipedia registra que a origem é uma observação informal de 1964 sobre a duração de espetáculos. Para seleção de tecnologia, maturidade e longevidade são evidência de que ela deve continuar existindo, não prova: serve para desempatar a favor da consolidada e desconfiar de novidade ainda não testada pelo tempo, sem substituir os critérios, a prova de conceito e o custo total. É heurística estatística, não lei: um estudo recente (Toby Ord) examina em que condições o efeito vale e indica que a aplicabilidade depende de propriedades matemáticas específicas e de como o fenômeno é gerado, e que o efeito foi confirmado em algumas categorias e não em outras. Inferência deste tópico (não afirmada pelas fontes): não se aplica bem a produto de fornecedor único cujo destino depende de decisão da empresa (preço, descontinuação, mudança de licença), porque a idade do produto não mede a vontade de quem o controla; nesse caso pesam os critérios de saída e de fornecedor ([18-dependencia-de-fornecedor-e-estrategia-de-saida](./18-dependencia-de-fornecedor-e-estrategia-de-saida.md)). Não confundir longevidade com mérito: o que sobreviveu pode ser inadequado ao seu problema.
+
 **Orçamento de inovação.** Cada organização suporta um número pequeno de apostas incomuns ao mesmo tempo (a referência popular é cerca de três no início da vida de uma empresa). Cada tecnologia nova e pouco compreendida gasta uma unidade. Gastar unidades em infraestrutura deixa menos para o produto, que é onde o diferencial de negócio deveria estar. Organizações tendem a superestimar o orçamento que têm.
 
 **Ciclo de adoção.** Mercados adotam tecnologia em estágios: inovadores, adotantes iniciais, maioria inicial, maioria tardia e retardatários. Há uma lacuna entre adotantes iniciais (toleram produto incompleto) e maioria inicial (pragmática, exige o "produto completo": ecossistema, suporte, ferramentas, pessoas disponíveis). Escolher tecnologia antes da lacuna é apostar; depois dela é comprar um ecossistema.
@@ -237,12 +239,14 @@ regras:
 
 - Titus Winters, Tom Manshreck, Hyrum Wright, *Software Engineering at Google*, cap. 1 (What Is Software Engineering?) — https://abseil.io/resources/swe-book/html/ch01.html — embasa: custo de pessoal e demais custos nas decisões, decisão por evidência medida, decisões revisadas quando os dados mudam, custo de forks e dependências, escala de migrações.
 - Geoffrey Moore, *Crossing the Chasm* (não aberto: citado por conhecimento consolidado; cap. 1-2 sobre ciclo de adoção e a lacuna entre adotantes iniciais e maioria inicial) — resumo aberto em https://en.wikipedia.org/wiki/Crossing_the_Chasm — embasa: segmentos do ciclo de adoção, lacuna, pragmáticos e "produto completo".
+- Nassim Nicholas Taleb, *Antifragile* (2012) (não aberto: citado por conhecimento consolidado; a atribuição do nome "efeito Lindy" e o resumo da ideia foram lidos na Wikipedia; o texto do próprio Taleb publicado em plataforma de blogs retornou acesso negado) — embasa: efeito Lindy para coisas não perecíveis.
 - Neal Ford, Mark Richards, *Fundamentals of Software Architecture* (não aberto: citado por conhecimento consolidado; capítulos sobre decisões arquiteturais e análise de trade-offs) — a página da editora retornou acesso negado e o conteúdo não foi aberto — embasa: tratar a escolha como trade-off registrado e justificado (a regra deve ser lida também nas fontes abertas abaixo).
 
 **Artigos/papers**
 
 - LinkedIn Engineering, "Evaluating language adoption at scale" — https://www.linkedin.com/blog/engineering/accessibility/language-adoption — embasa: critérios de avaliação (produtividade, interoperabilidade, escalabilidade, estabilidade de atualizações, ecossistema, maturidade da comunidade, contratação e treinamento) e medição por simulação.
 - Zalando Engineering, "Technology Choices at Zalando - Updating our Tech Radar Process" — https://engineering.zalando.com/posts/2020/07/technology-choices-at-zalando-tech-radar-update.html — embasa: estágios do portfólio, patrocinador responsável por desinvestir, critérios de promoção a adotar, decisão por princípios e não por preferência.
+- Toby Ord, "The Lindy Effect" (arXiv:2308.09045, agosto de 2023; só o resumo e os metadados foram abertos) — https://arxiv.org/abs/2308.09045 — embasa: o efeito como tendência estatística de passados longos terem futuros esperados longos, condições matemáticas em que vale, confirmação experimental em algumas categorias e não em outras.
 
 **Blogs**
 
@@ -252,5 +256,6 @@ regras:
 **Sites/guias de referência**
 
 - Dan McKinley, Boring Technology Club — https://boringtechnology.club — embasa: orçamento de cerca de três apostas, minimizar custo menos benefício, conjunto mínimo de tecnologias, processo de escolha em seis passos.
+- Wikipedia, "Lindy effect" — https://en.wikipedia.org/wiki/Lindy_effect — embasa: definição (vida futura de coisa não perecível proporcional à idade), distinção entre perecível e não perecível, nome dado por Taleb em *Antifragile* (2012), origem em 1964 e uso de Mandelbrot como ideia distinta, base em distribuição de potência e ressalvas.
 - Thoughtworks, Technology Radar — https://www.thoughtworks.com/radar — embasa: anéis (adotar, testar, avaliar, cautela), quadrantes e movimento entre anéis.
 - Thoughtworks, Build your own Radar — https://www.thoughtworks.com/radar/byor — embasa: montar radar próprio como conversa organizacional e revisão do portfólio.

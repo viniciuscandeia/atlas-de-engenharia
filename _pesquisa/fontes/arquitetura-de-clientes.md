@@ -63,8 +63,9 @@ Registro bruto das URLs abertas na pesquisa, sem duplicatas, agrupadas por tipo.
 - https://www.oreilly.com/library/view/building-micro-frontends/9781492082989/ch03.html | tópicos 05 | livro de Mezzalira (página 403, não aberto; conteúdo confirmado por outras fontes)
 - https://www.smashingmagazine.com/printed-books/form-design-patterns | tópicos 09 | sumário de Form Design Patterns (Adam Silver): uma coisa por página, validação, formulários longos
 
-## Artigos (75)
+## Artigos (76)
 
+- https://www.nngroup.com/articles/fitts-law/ | tópicos 19 | lei de Fitts: distância e tamanho, borda de tela em mouse x toque
 - https://alistapart.com/article/inline-validation-in-web-forms/ | tópicos 09 | momento da validação inline, mensagens persistentes, limites do estudo
 - https://alistapart.com/article/understandingprogressiveenhancement/ | tópicos 11 | camadas da melhoria progressiva e diferença para degradação elegante
 - https://arxiv.org/abs/2411.19472 | tópicos 05 | catálogo de 12 antipadrões validado com profissionais (só o resumo)
@@ -141,8 +142,9 @@ Registro bruto das URLs abertas na pesquisa, sem duplicatas, agrupadas por tipo.
 - https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/ | tópicos 03, 19 | foco, teclado e semântica de diálogo modal; contrato do diálogo modal
 - https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/ | tópicos 03, 19 | papel semântico é promessa, teclado obrigatório; princípios ARIA
 
-## Blogs (35)
+## Blogs (36)
 
+- https://lawsofux.com/teslers-law/ | tópicos 12 | lei de Tesler: complexidade inerente deslocada; crítica de Tognazzini
 - https://adamsilver.io/blog/the-problem-with-disabled-buttons-and-what-to-do-instead/ | tópicos 09 | manter botão de envio habilitado
 - https://alphagov.github.io/accessibility-tool-audit/ | tópicos 19 | limites das ferramentas automáticas
 - https://baymard.com/blog/inline-form-validation | tópicos 09 | evitar validação prematura, erro atualizado a cada tecla, campos interdependentes
@@ -179,8 +181,10 @@ Registro bruto das URLs abertas na pesquisa, sem duplicatas, agrupadas por tipo.
 - https://www.uber.com/blog/plugins | tópicos 04 | módulos de funcionalidade isolados, ponto de plug-in, ganhos de compilação
 - https://www.uxpin.com/studio/blog/managing-teams-large-scale-design-systems/ | tópicos 03 | modelos central, federado e híbrido
 
-## Sites (111)
+## Sites (113)
 
+- https://lawsofux.com/fittss-law/ | tópicos 19 | lei de Fitts: origem 1954, tamanho e espaçamento de alvos de toque
+- https://en.wikipedia.org/wiki/Law_of_conservation_of_complexity | tópicos 12 | conservação da complexidade e objeção de Tognazzini
 - http://single-spa.js.org/docs/microfrontends-concept/ | tópicos 05 | ciclo de montagem, instância única, DOM não compartilhado
 - https://almanac.httparchive.org/en/2024/javascript | tópicos 25 | dados de campo de peso de JS, terceiros e diferença móvel/desktop
 - https://design-system.service.gov.uk/community/ | tópicos 03 | contribuição e proposta de componentes

@@ -28,6 +28,8 @@ relacionados: [custo-e-eficiencia/01-fundamentos-de-custo-como-requisito-de-arqu
 
 **Menos tempo de execução geralmente significa menos energia, mas não é proporcional.** Energia = potência × tempo; a correlação entre tempo e energia existe, mas a ordem de eficiência por tempo e por energia não coincide sempre e depende do cenário. Para custo, vale o mesmo cuidado: medir o recurso que é cobrado, não assumir que "mais rápido" é "mais barato" (ver [17-sustentabilidade-e-carbono](./17-sustentabilidade-e-carbono.md)).
 
+**Paradoxo de Jevons (efeito rebote).** W. S. Jevons (*The Coal Question*, 1865, cap. VII) argumentou que tornar o uso de carvão mais eficiente não reduz o consumo total, e sim o aumenta: o combustível mais barato por unidade de trabalho torna mais usos rentáveis e atrai capital. Consequência para otimização de custo: melhorar o custo por unidade não garante gasto total menor; o ganho unitário pode ser consumido por mais volume, mais ambientes, mais retenção. Por isso a economia é julgada também no gasto total, com orçamento ou teto explícito (ver Decisões, nota sobre o paradoxo de Jevons).
+
 **Economia estimada × economia realizada.** Estimada é a hipótese usada para aprovar a iniciativa. Realizada é a diferença medida, depois da mudança, entre o custo por unidade de saída esperado sem a mudança (contrafactual) e o custo observado. Sem medir a realizada, o portfólio de iniciativas não aprende e a estimativa nunca se calibra.
 
 ## Regras
@@ -69,6 +71,8 @@ relacionados: [custo-e-eficiencia/01-fundamentos-de-custo-como-requisito-de-arqu
 
 > Nota (posição minoritária): para empresas de software em escala, alguns autores defendem que praticamente qualquer esforço de redução de custo de infraestrutura se justifica, pois a margem bruta determina valor de mercado, e chegam a defender retirar parte das cargas estáveis do provedor. A posição dominante em engenharia é condicionar a decisão à conta (retorno, risco, custo de oportunidade) e à maturidade da carga; a repatriação é alternativa para cargas grandes e previsíveis, normalmente parcial e incremental.
 
+> Nota (paradoxo de Jevons, efeito rebote): a fonte primária (Jevons, 1865, cap. VII) trata de carvão e dá como exemplos a máquina a vapor (eficiência ao menos dez vezes maior em menos de um século, com mais trabalho feito) e a fundição de ferro (menos de um terço do carvão por tonelada, com consumo total da siderurgia escocesa crescendo cerca de dez vezes, segundo ele). A aplicação a computação e a nuvem é raciocínio por analogia, não medição feita aqui: as duas fontes abertas sobre o assunto são um pré-impresso não revisado por pares (Sharma, 2024, lido só no resumo, que associa o consumo de energia de nuvens de grande escala ao crescimento do sistema e cita validação com dados de duas empresas) e uma coluna de opinião de 2015 (Golden), que lê o crescimento do gasto em computação como um "momento Jevons" com base em dados de um único trimestre. Por isso o assunto está como nota e não como regra. Uso prático, que decorre do raciocínio e não de medição: ao celebrar redução de custo unitário, acompanhar também o gasto total e o volume, e quando o objetivo for reduzir o gasto (não apenas melhorar a eficiência), fixar orçamento ou teto por serviço ou equipe em vez de confiar só na queda do custo por unidade (ver [04-economia-unitaria](./04-economia-unitaria.md) e [06-visibilidade-orcamentos-e-anomalias-de-custo](./06-visibilidade-orcamentos-e-anomalias-de-custo.md)). Posição contrária ou complementar: crescimento de volume com custo unitário menor pode ser resultado desejado do negócio, e não rebote a conter; a decisão é sobre o objetivo (margem, orçamento fixo ou crescimento).
+
 > Nota (ordem de ataque): não há sequência universal. A ordem prática com maior apoio é eliminar desperdício, depois dimensionar, depois comprometer capacidade sobre a base já enxuta, e só então melhorar eficiência de código ou reescrever. Quando uma iniciativa de preço tem esforço quase nulo e retorno imediato, ela pode ser antecipada se o compromisso cobrir apenas a base já certa de continuar.
 
 ## Checklist
@@ -88,6 +92,7 @@ relacionados: [custo-e-eficiencia/01-fundamentos-de-custo-como-requisito-de-arqu
 **Ao revisar**
 
 - [ ] Economia realizada medida contra linha de base ajustada ao volume, não contra custo absoluto.
+- [ ] O gasto total e o volume foram acompanhados junto do custo por unidade, com orçamento ou teto quando o objetivo é reduzir gasto (efeito rebote)?
 - [ ] Estimativa versus realizada registradas e diferença explicada.
 - [ ] Custo operacional adicional e incidentes decorrentes contabilizados.
 - [ ] Capacidade liberada foi de fato devolvida (instâncias removidas, reservas reduzidas).
@@ -159,15 +164,18 @@ se ganho_maximo_teorico * custo_anual_total < custo_total_da_reescrita / anos_de
 **Livros**
 
 - J.R. Storment e Mike Fuller, *Cloud FinOps* (O'Reilly, 2019), ciclo Inform, Optimize, Operate; capítulos sobre otimização e engajamento de engenharia (não aberto: citado por conhecimento consolidado; abri apenas a página de descrição do livro) — https://books.google.com.br/books?id=WXD0zgEACAAJ&redir_esc=y — embasa: custo de nuvem tende a subir sem gestão ativa, otimização como fase de um ciclo contínuo e confirmação, por outra fonte aberta, da priorização por esforço e retorno.
+- William Stanley Jevons, *The Coal Question* (1865), cap. VII — https://www.econlib.org/library/YPDBooks/Jevons/jvnCQ7.html — embasa: eficiência no uso de combustível leva a consumo total maior, exemplos da máquina a vapor e da fundição de ferro.
 
 **Artigos/papers**
 
 - Rui Pereira et al., *Ranking Programming Languages by Energy Efficiency* (versão estendida do artigo *Energy Efficiency across Programming Languages*, SLE 2017), seção RQ2 e conclusões — https://haslab.github.io/SAFER/scp21.pdf — embasa: tempo e energia são correlacionados mas não proporcionais; linguagem mais rápida não é sempre a mais eficiente em energia; resultado depende do cenário de uso.
+- Prateek Sharma, *The Jevons Paradox In Cloud Computing: A Thermodynamics Perspective* (arXiv:2411.11540, novembro de 2024; pré-impresso sem publicação em periódico ou conferência listada; só o resumo e os metadados foram abertos) — https://arxiv.org/abs/2411.11540 — embasa: o crescimento do sistema, ligado à receita das plataformas, como fator-chave do consumo de energia em nuvens de grande escala, com modelo validado com dados de duas empresas; o próprio resumo diz que não está claro por que e quando o paradoxo se aplica; não foi avaliado o método.
 - Sarah Wang e Martin Casado (a16z), *The Cost of Cloud, a Trillion Dollar Paradox* — https://a16z.com/the-cost-of-cloud-a-trillion-dollar-paradox/ — embasa: peso do gasto de infraestrutura na margem bruta, posição minoritária sobre repatriação parcial e incremental, gasto de nuvem como indicador acompanhado pela engenharia, ganhos de 10% a 40% com otimização contínua.
 
 **Blogs**
 
 - Brendan Gregg, *When to Hire a Computer Performance Engineering Team (2025) part 1 of 2* — https://www.brendangregg.com/blog/2025-08-04/when-to-hire-a-computer-performance-engineering-team-2025-part1.html — embasa: meta de 5% a 10% de economia anual composta, dimensionamento de equipe pela economia por pessoa, caso de análise rápida que evitou reescrita longa cujo ganho esperado era menor que o limiar.
+- Bernard Golden, "Cloud computing has its Jevons moment" (CIO, 11 de junho de 2015; rotulado como opinião) — https://www.cio.com/article/247214/cloud-computing-has-its-jevons-moment.html — embasa: retomada do argumento de Jevons para computação (custo de computação cai e o gasto total sobe), com dados de um trimestre citados em segunda mão e previsões do autor; fonte de opinião, não de medição.
 - InfoQ, notícia sobre a redução de 90% de custo do serviço de monitoramento de áudio e vídeo da Prime Video (original do blog da Prime Video Tech não acessível: a URL redireciona para outra página) — https://infoq.com/news/2023/05/prime-ec2-ecs-saves-costs — embasa: custo dominado pela sobrecarga da arquitetura (leituras e escritas em armazenamento intermediário, transições de orquestração); consolidação em um processo; números sem linha de base absoluta, válidos para aquele caso.
 
 **Sites/guias de referência**
