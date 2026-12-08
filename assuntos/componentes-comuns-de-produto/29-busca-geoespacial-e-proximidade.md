@@ -19,14 +19,14 @@ relacionados: [componentes-comuns-de-produto/01-fundamentos-de-componentes-de-pr
 | Aproximação plana (projeção local) | área pequena (cidade), muitos cálculos por segundo | erro cresce com a extensão e a latitude |
 | Elipsoide (geodésica) | exigência de precisão de topografia, logística de longa distância | mais caro; raramente necessário em produto |
 
-**Precisão versus metros.** Cada casa decimal de grau vale cerca de uma ordem de grandeza: 1 casa ≈ 11 km, 2 ≈ 1,1 km, 3 ≈ 110 m, 4 ≈ 11 m, 5 ≈ 1,1 m (valores na linha do equador; em longitude, menos conforme a latitude sobe). Gravar mais casas que a fonte mede (GPS de celular erra de metros a dezenas de metros) só cria falsa precisão e dado pessoal mais exato que o necessário. Armazene em tipo numérico de ponto flutuante de dupla precisão ou no tipo espacial do banco; nunca em texto "lat,long" como único formato.
+**Precisão versus metros.** Cada casa decimal de grau vale cerca de uma ordem de grandeza: 1 casa ≈ 11,1 km, 2 ≈ 1,11 km, 3 ≈ 111 m, 4 ≈ 11,1 m, 5 ≈ 1,11 m (valores na linha do equador; em longitude, multiplicar pelo cosseno da latitude: a 45° ficam cerca de 70%). Gravar mais casas que a fonte mede (GPS de celular erra de metros a dezenas de metros) só cria falsa precisão e dado pessoal mais exato que o necessário. Armazene em tipo numérico de ponto flutuante de dupla precisão ou no tipo espacial do banco; nunca em texto "lat,long" como único formato.
 
 **Famílias de índice espacial.**
 
 | Família | Modelo | Densidade | Observações |
 |---|---|---|---|
 | Grade / código de células por prefixo | divide o mapa em células retangulares recursivas; o código da célula é uma cadeia cujo prefixo identifica a célula-mãe; mais caracteres = célula menor | uniforme (tamanho fixo por nível) | índice comum de árvore ordenada serve (busca por prefixo); simples; distorção perto dos polos e do antimeridiano |
-| Quadtree | divide a região em 4 quadrantes e subdivide só onde a célula passa de uma capacidade | adaptativa (fino onde há muitos pontos) | estrutura em memória; atualizar e rebalancear custa; mal lida com persistência em disco |
+| Quadtree | divide a região em 4 quadrantes e subdivide só onde a célula passa de uma capacidade | adaptativa (fino onde há muitos pontos) | estrutura em memória; ordem de inserção ruim desbalanceia a árvore |
 | Árvore de retângulos envolventes (R-tree) | cada nó guarda o menor retângulo que cobre os filhos; busca desce só nos nós que se sobrepõem à consulta | adaptativa ao dado | é o índice espacial interno de bancos relacionais; indexa o retângulo envolvente, não a forma exata |
 | Sistema de células hierárquicas | esfera inteira coberta por células em níveis; células quadradas (curva de preenchimento do espaço) ou hexagonais | uniforme por nível, com hierarquia | identificador numérico de célula; conjunto de células "cobre" uma região; hexágonos têm uma só distância centro-a-vizinho, quadrados têm vizinhos de aresta e de diagonal; hexágonos não fecham a esfera sem 12 pentágonos |
 
@@ -77,8 +77,6 @@ relacionados: [componentes-comuns-de-produto/01-fundamentos-de-componentes-de-pr
 | Análise agregada por área (demanda, preço dinâmico, mapa de calor) | Sistema de células hierárquicas (hexagonais se vizinhança importa) | Grade simples por prefixo |
 | Milhares de posições por segundo e consulta só da posição corrente | Índice em memória alimentado por fluxo, com TTL; banco só para o cadastro | Banco com atualização em lote e ponto "último estado" |
 | Precisão do caso de uso é de bairro ou cidade | Arredondar ou usar célula grossa antes de gravar | Guardar a coordenada com a precisão da fonte e restringir o acesso |
-
-> Nota (posição minoritária): parte da literatura de entrevistas de arquitetura recomenda índice de células ou quadtree dedicado desde o início para "serviço de proximidade". A posição dominante em engenharia de produto, adotada aqui, é começar pelo índice espacial do banco e migrar só com medição.
 
 ## Checklist
 
@@ -150,7 +148,6 @@ historico: amostrar a cada N segundos ou M metros -> armazenamento de trajeto co
 **Livros**
 
 - Hsu, Leo S.; Obe, Regina O., *PostGIS in Action, Third Edition*, Manning — https://www.manning.com/books/postgis-in-action-third-edition — embasa apenas: escopo do livro (consultas espaciais em banco relacional, tipos geometria e geografia, otimização de consultas); a página não traz sumário detalhado nem menciona índices espaciais, de modo que as regras vêm das demais fontes.
-- Kleppmann, Martin, *Designing Data-Intensive Applications*, O'Reilly — https://dataintensive.net/ — embasa apenas: identificação do livro e do escopo (armazenamento, particionamento e escala); a página não lista capítulos, e a menção a índices multidimensionais não foi verificada.
 
 **Artigos/papers**
 
@@ -165,6 +162,7 @@ historico: amostrar a cada N segundos ou M metros -> armazenamento de trajeto co
 - Documentação do PostGIS, "Introduction to PostGIS: Spatial Indexing" — https://postgis.net/workshops/postgis-intro/indexing.html — embasa: índice espacial em árvore de retângulos, indexação do retângulo envolvente, consulta em duas passadas (candidatos e teste exato), função de "dentro de distância" que usa o índice, o planejador decide o uso do índice.
 - Documentação do PostGIS, "<-> (operador de distância KNN)" — https://postgis.net/docs/geometry_distance_knn.html — embasa: ordenação por vizinho mais próximo apoiada no índice, uso só no `ORDER BY` e com um argumento constante, esfera para geografia.
 - Documentação da biblioteca S2 — https://s2geometry.io/ — embasa: modelagem da esfera em células discretas para índices espaciais distribuídos, aproximação de regiões por conjuntos de células, sem emendas e singularidades de projeção plana.
+- Wikipedia, "Decimal degrees" — https://en.wikipedia.org/wiki/Decimal_degrees — embasa: tabela de casas decimais × distância no equador (1 casa ≈ 11,1 km até 5 casas ≈ 1,11 m), grau de longitude encolhe com o cosseno da latitude.
 - Wikipedia, "Geohash" — https://en.wikipedia.org/wiki/Geohash — embasa: prefixo comum maior = células próximas (a recíproca não vale), precisão por comprimento (5 caracteres ≈ ±2,4 km, 7 ≈ ±76 m), pontos próximos com prefixos diferentes na borda, no equador, no antimeridiano e perto dos polos, distorção por latitude.
 - Wikipedia, "Quadtree" — https://en.wikipedia.org/wiki/Quadtree — embasa: subdivisão em quatro quadrantes por capacidade da célula (fino em área densa), nome dado por Finkel e Bentley em 1974, uso em consultas de alcance.
 - Wikipedia, "R-tree" — https://en.wikipedia.org/wiki/R-tree — embasa: retângulo envolvente por nó, descida só nos nós sobrepostos, vizinho mais próximo por fila de prioridade, paginação em disco, proposta de Guttman em 1984.

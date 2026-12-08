@@ -37,7 +37,6 @@ Registro bruto. Formato: URL, tópicos que a usaram, o que embasa. Itens marcado
 - https://pragprog.com/titles/bksqla/sql-antipatterns/ (28): sumário de SQL Antipatterns, formato de antipadrão.
 - https://pragprog.com/titles/mnee2/release-it-second-edition/ (28): antipadrões de estabilidade.
 - https://www.manning.com/books/postgis-in-action-third-edition (29): página da editora de PostGIS in Action; só escopo, sem sumário.
-- https://dataintensive.net/ (29): reaberta; sem lista de capítulos, índices multidimensionais não verificados.
 
 ## Artigos
 
@@ -285,6 +284,7 @@ Registro bruto. Formato: URL, tópicos que a usaram, o que embasa. Itens marcado
 - https://postgis.net/workshops/postgis-intro/indexing.html (29): índice espacial, retângulo envolvente, duas passadas.
 - https://postgis.net/docs/geometry_distance_knn.html (29): operador KNN, uso do índice no ORDER BY.
 - https://s2geometry.io/ (29): esfera, células, cobertura de regiões.
+- https://en.wikipedia.org/wiki/Decimal_degrees (29): casas decimais × distância no equador, cosseno da latitude.
 - https://en.wikipedia.org/wiki/Geohash (29): prefixo, precisão, bordas.
 - https://en.wikipedia.org/wiki/Quadtree (29): subdivisão por capacidade, Finkel e Bentley 1974.
 - https://en.wikipedia.org/wiki/R-tree (29): retângulos envolventes, KNN, Guttman 1984.
