@@ -14,7 +14,7 @@
 
 Duas coisas no mesmo repositório:
 
-- **O site**: uma trilha de 9 módulos, do iniciante ao avançado. Cada módulo tem lições curtas e fecha com um estudo de caso guiado: você recebe um pedido real ("faz um encurtador de links"), toma as decisões de arquitetura e vê o efeito de cada escolha num diagrama vivo e num painel de métricas. Só depois vem a explicação.
+- **O site**: uma trilha de 28 módulos, do iniciante ao avançado, mais dois extras. Cada módulo tem lições curtas e fecha com um estudo de caso guiado: você recebe um pedido real ("faz um encurtador de links"), toma as decisões de arquitetura e vê o efeito de cada escolha num diagrama vivo e num painel de métricas. Só depois vem a explicação.
 - **O atlas**: uma base de conhecimento em markdown com 31 assuntos de engenharia de sistemas, de requisitos a custo, independente de tecnologia. Foi escrita para agentes de IA que projetam e revisam sistemas, e também serve para pessoas que querem um guia direto e com fontes.
 
 O site foi feito para quem **não sabe nada de arquitetura ainda**: todo termo técnico é explicado no passo em que aparece pela primeira vez. Sem conta e sem rastreamento.
@@ -24,16 +24,35 @@ O site foi feito para quem **não sabe nada de arquitetura ainda**: todo termo t
 | # | Módulo | Nível |
 |--:|--------|-------|
 | 1 | Fundamentos | iniciante |
-| 2 | Usuários e dados | iniciante |
-| 3 | Arquivos e segundo plano | iniciante |
-| 4 | Dinheiro e parceiros | intermediário |
-| 5 | Eventos e mensagens | intermediário |
-| 6 | Ler muito, escrever muito | intermediário |
-| 7 | Tempo real | avançado |
-| 8 | Muitos clientes | avançado |
-| 9 | Dados e IA | avançado |
+| 2 | Contas e permissões | iniciante |
+| 3 | Dados que não se corrompem | iniciante |
+| 4 | Arquivos e segundo plano | iniciante |
+| 5 | Ver o sistema | intermediário |
+| 6 | Mudar sem derrubar | intermediário |
+| 7 | Dinheiro e parceiros | intermediário |
+| 8 | Abrir a API para outros | intermediário |
+| 9 | Do lado do usuário | intermediário |
+| 10 | Serviços e mensagens | intermediário |
+| 11 | Aguentar falhas | intermediário |
+| 12 | Copiar para ler mais | intermediário |
+| 13 | Quando um banco não basta | intermediário |
+| 14 | Buscar e ranquear | intermediário |
+| 15 | Custo | intermediário |
+| 16 | Tempo real | avançado |
+| 17 | Editar junto | avançado |
+| 18 | Mapas e localização | avançado |
+| 19 | Vídeo e arquivos grandes | avançado |
+| 20 | Muitos clientes | avançado |
+| 21 | Vender como serviço | avançado |
+| 22 | Dados para decidir | avançado |
+| 23 | IA como peça | avançado |
+| 24 | Agentes | avançado |
+| 25 | Evoluir a arquitetura | avançado |
+| 26 | Escala global e desastres | avançado |
+| 27 | Extra: design de código | intermediário |
+| 28 | Extra: produto e times | intermediário |
 
-Publicado até agora: o módulo 1 (cinco lições e dois casos) e a segunda parte do encurtador, um dos casos do módulo 3. As lições e os outros casos entram um por vez; o roteiro está em [`docs/planejamento/trilha.md`](docs/planejamento/trilha.md).
+Publicado até agora: o módulo 1 (cinco lições e dois casos) e a segunda parte do encurtador, um dos casos do módulo 4. São 210 lições e 29 casos planejados, que entram um por vez; o roteiro está em [`docs/planejamento/trilha.md`](docs/planejamento/trilha.md).
 
 ## 🧭 O encurtador, em duas partes
 
@@ -54,7 +73,7 @@ Publicado até agora: o módulo 1 (cinco lições e dois casos) e a segunda part
 | 11 | O número do pedido | ◆ prática |
 | 12 | No ar, medido e com o estacionamento cheio | ■ resumo |
 
-**Encurtador de URL: o crescimento** (módulo 3): 10 passos, 5 decisões (2 de revisão e prática), cerca de 15 minutos. Seis meses depois: golpistas, cliques para contar e um link viral.
+**Encurtador de URL: o crescimento** (módulo 4): 10 passos, 5 decisões (2 de revisão e prática), cerca de 15 minutos. Seis meses depois: golpistas, cliques para contar e um link viral.
 
 | # | Passo | Tipo |
 |--:|-------|------|

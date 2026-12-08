@@ -81,7 +81,7 @@ export const planejados: Planejado[] = [
   item('02-contas-e-permissoes', 'caso', 'Área do aluno da escola de idiomas', 'Alunos, professores e secretaria, cada um vendo só o que deve.'),
   ...licoes('03-dados-que-nao-se-corrompem', [
     ['Modelar as tabelas', 'Cada coisa numa tabela, sem repetir dado.'],
-    ['Chave estrangeira', 'O banco não deixa uma tarefa apontar para um projeto que não existe.'],
+    ['Chave estrangeira', 'O banco não deixa um registro apontar para outro que não existe.'],
     ['Validação de entrada', 'Recusar dado ruim na porta.'],
     ['Erros que ajudam', 'Dizer o que deu errado a quem pode resolver.'],
     ['Transação', 'Tudo ou nada no banco.'],
