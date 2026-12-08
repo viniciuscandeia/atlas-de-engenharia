@@ -1,6 +1,6 @@
 # Fontes: dominios-especializados
 
-Registro bruto das URLs abertas durante a escrita dos 4 tópicos, sem duplicatas. Cada linha traz a URL, os tópicos que a usaram (número do arquivo em assuntos/dominios-especializados) e o que ela embasa. Quando o mesmo endereço foi classificado com tipos diferentes em tópicos diferentes, ele aparece uma vez, no tipo mais forte, com a observação.
+Registro bruto das URLs abertas durante a escrita dos 6 tópicos, sem duplicatas. Cada linha traz a URL, os tópicos que a usaram (número do arquivo em assuntos/dominios-especializados) e o que ela embasa. Quando o mesmo endereço foi classificado com tipos diferentes em tópicos diferentes, ele aparece uma vez, no tipo mais forte, com a observação.
 
 Limites conhecidos da pesquisa: nenhum livro de referência teve o texto dos capítulos aberto (Lee e Seshia, Buttazzo, Kopetz, Liu, Burns e Wellings, White, Koopman, Gregory, Glazer e Madhav, Law); páginas de editora (Springer, O'Reilly) exigiram login ou retornaram 403; vários PDFs ficaram ilegíveis ou bloqueados; muitas fontes abertas são secundárias (Wikipedia, resumos). Os problemas por tópico estão na seção final.
 
@@ -17,6 +17,8 @@ Limites conhecidos da pesquisa: nenhum livro de referência teve o texto dos cap
 | https://gameprogrammingpatterns.com/object-pool.html | 04 | Pool de objetos, lista livre, pool cheio |
 | https://gameprogrammingpatterns.com/data-locality.html | 04 | Localidade de cache, arrays de componentes, quente e frio |
 | https://www.dataorienteddesign.com/dodbook/ | 04 | Princípio de projeto orientado a dados (só o índice lido) |
+| https://hpbn.co/webrtc/ | 05 | Transporte de mídia em tempo real: UDP em vez de TCP, bloqueio de cabeça de fila, jitter e adaptação de taxa |
+| https://dataintensive.net/ | 06 | Página oficial do DDIA (sem texto do capítulo 5); citado por conhecimento consolidado, concorrência por acontece-antes e última escrita vence |
 
 ## Artigos
 
@@ -36,6 +38,12 @@ Limites conhecidos da pesquisa: nenhum livro de referência teve o texto dos cap
 | https://gafferongames.com/post/state_synchronization/ | 04 | Priorização por acumulador e suavização de erro |
 | https://gafferongames.com/post/reliability_ordering_and_congestion_avoidance_over_udp/ | 04 | Confiabilidade sobre transporte não confiável |
 | https://gdcvault.com/play/1024001 | 04 | ECS e determinismo em arquitetura de jogo em rede (só a descrição da sessão) |
+| https://www.rfc-editor.org/rfc/rfc8216 | 05 | Modelo de playlist, duração alvo, janela deslizante, regras entre variantes, cifragem de segmento |
+| https://web.stanford.edu/class/cs244/papers/sigcomm2014-video.pdf | 05 | Adaptação por buffer (reserva e colchão), VBR, partida; o PDF veio binário e o conteúdo foi lido pela versão HTML do pré-impresso |
+| https://arxiv.org/html/1401.2209 | 05 | Texto do algoritmo baseado em buffer e resultados do teste A/B |
+| https://www.inkandswitch.com/essay/local-first/ | 06 | Local-first: réplica primária, offline, conflito na mesma propriedade, histórico, limites |
+| https://martin.kleppmann.com/2019/03/25/papoc-interleaving-anomalies.html | 06 | Anomalia de intercalação; convergência não basta; errata |
+| https://martin.kleppmann.com/2020/04/27/papoc-list-move.html | 06 | Mover elementos em listas: duplicação ao remover e reinserir |
 
 ## Blogs
 
@@ -55,6 +63,15 @@ Limites conhecidos da pesquisa: nenhum livro de referência teve o texto dos cap
 | https://www.gabrielgambetta.com/lag-compensation.html | 04 | Compensação de latência |
 | https://www.gabrielgambetta.com/client-side-prediction-live-demo.html | 04 | Papel de cada técnica de rede |
 | https://github.com/SanderMertens/ecs-faq | 04 | Definição, custos e benefícios de ECS |
+| https://www.mux.com/blog/per-title-encoding-scale | 05 | Envoltório convexo, abordagens, custo computacional e limites da escada por título |
+| https://www.mux.com/articles/low-latency-live-streaming-developers-guide-ll-hls-webrtc-cmaf | 05 | Faixas de latência e trade-offs de escala e custo por modo |
+| https://www.mux.com/articles/low-latency-video-streaming-a-complete-guide-with-definitions-examples-and-more | 05 | Componentes da latência ponta a ponta e efeito de segmento e buffer |
+| https://mux.com/articles/multi-drm-video-streaming-widevine-fairplay-playready | 05 | Sistemas de DRM, dois modos de cifra, serviço de licenças, níveis de segurança |
+| https://www.mux.com/articles/qoe | 05 | Métricas de QoE e ações associadas |
+| https://streamingmedia.com/Articles/Editorial/Featured-Articles/How-Netflix-Pioneered-Per-Title-Video-Encoding-Optimization-108547.aspx | 05 | Crítica à escada fixa e método por título |
+| https://www.figma.com/blog/how-figmas-multiplayer-technology-works/ | 06 | Servidor autoritativo por documento, registrador por propriedade, posição fracionária, ciclos, offline, desfazer |
+| https://tiny.cloud/blog/real-time-collaboration-ot-vs-crdt | 06 | Comparação OT × CRDT em texto rico e escolha de produção |
+| https://dev.to/beefedai/crdt-vs-ot-choosing-the-right-collaboration-algorithm-50io | 06 | Critérios de escolha, tombstones, instantâneos, presença separada, híbrido (fonte de prática, não primária) |
 | https://edgegap.com/blog/game-backend-deep-dive-overwatch-2016-netcode-architecture-rollback | 04 | Resumo secundário: taxa de ciclo, relógio do cliente, ajuste de ritmo (indicativo) |
 
 ## Sites
@@ -73,6 +90,12 @@ Limites conhecidos da pesquisa: nenhum livro de referência teve o texto dos cap
 | https://en.wikipedia.org/wiki/The_Power_of_10:_Rules_for_Developing_Safety-Critical_Code | 03 | As dez regras de código crítico |
 | https://github.com/pond3r/ggpo | 04 | Rollback como execução especulativa de entradas previstas |
 | https://en.wikipedia.org/wiki/Discrete-event_simulation | 04 | Lista de eventos, salto de relógio, réplicas, aquecimento |
+| https://developer.apple.com/documentation/http-live-streaming/hls-authoring-specification-for-apple-devices | 05 | Segmento de 6 s, quadro-chave a cada 2 s, razão entre degraus, margens de taxa, janela ao vivo, partes da baixa latência |
+| https://howvideo.works/ | 05 | Vocabulário de processamento, papel de origem e CDN, multi-CDN, medição de qualidade |
+| https://web.dev/articles/media-session | 05 | Integração do player com controles do sistema (uso marginal) |
+| https://en.wikipedia.org/wiki/Operational_transformation | 06 | Fundamentos de OT, TP1/TP2, servidor central, desfazer em grupo, Ellis e Gibbs |
+| https://crdt.tech/ | 06 | Definição de CRDT e merge automático sem servidor central |
+| https://docs.yjs.dev/api/about-awareness | 06 | Presença efêmera, heartbeat e expiração de 30 s |
 
 ## Problemas registrados por tópico
 
@@ -105,3 +128,20 @@ Limites conhecidos da pesquisa: nenhum livro de referência teve o texto dos cap
 - Palestra de Ford (GDC 2017) só com a descrição da sessão; detalhes numéricos de taxa de ciclo e ajuste de ritmo vêm de resumo secundário (Edgegap), indicativo.
 - A página do GGPO não detalha requisitos (estado salvável, determinismo); essa parte vem de conhecimento consolidado.
 - Valores de ajuste (teto de 200 a 250 ms de rebobinagem, taxas de ciclo de 20 a 30) são heurísticas sem fonte aberta direta.
+
+### 05 midia-e-streaming-de-audio-e-video
+- O livro de Jan Ozer (Video Encoding by the Numbers) não foi aberto; citado por conhecimento consolidado, e o espaçamento dos degraus é confirmado pelo guia de autoria da Apple e pelas fontes sobre escada por título. O livro de Grigorik foi aberto (hpbn.co, gratuito pelo autor), cumprindo o mínimo de 1 livro sem depender do citado.
+- O post original da Netflix sobre escada por título retornou 403; o método foi embasado pelo artigo da Streaming Media e pelo blog da Mux.
+- O Google Books pediu CAPTCHA e não foi contornado.
+- O PDF do paper de buffer (SIGCOMM 2014) veio como binário comprimido; o conteúdo foi lido pela versão HTML do pré-impresso no arXiv, que traz o mesmo núcleo. A versão do SIGCOMM pode ter diferenças de detalhe.
+- A RFC 8216 foi lida só até a seção 6.2.4, porque a página foi truncada; as responsabilidades do cliente (6.3) ficaram sem leitura direta.
+- A ISO/IEC 23009-1 (DASH) não foi aberta, por ser paga; o formato é citado só por conhecimento geral e pelo site howvideo.works. A página da Mux sobre assinatura de URL e DRM e as buscas por métricas de QoE retornaram 404 em algumas URLs. As regras de proteção de conteúdo e de cache se apoiam em resultado de busca e na página multi-DRM da Mux, sem confirmação em fonte primária aberta (a DASH-IF Security Guidelines apareceu na busca mas não foi aberta).
+- Os valores de meta de QoE (travamento abaixo de 1%, falhas abaixo de 0,5%, saídas antes do início abaixo de 5%) vêm de guias de fornecedor e estão marcados no texto como referência a calibrar.
+- O texto cita HLS, DASH, CMAF e WebRTC como nomes de formatos padronizados do domínio, o que pode ser lido como tensão com a regra de agnosticismo; nomes de fornecedores e de DRM ficaram só em Referências.
+
+### 06 colaboracao-em-tempo-real
+- Texto do livro DDIA cap. 5 não acessível: Google Books bloqueou com CAPTCHA, o O'Reilly retornou 403 e os PDFs do ScyllaDB vieram em binário ilegível. Citado como não aberto, por conhecimento consolidado, com confirmação nas demais fontes.
+- Papers de Ellis e Gibbs (1989) e Sun et al. (1998) não foram abertos diretamente; a Wikipedia sobre OT foi usada como confirmação, e as três propriedades seguem a literatura consolidada.
+- PDFs do arXiv (Sun, OT × CRDT), da Prakash e Knister (desfazer seletivo) e a FAQ de OT de Sun (HTTP 500) não puderam ser lidos. O desfazer seletivo foi redigido por conhecimento consolidado, pela Wikipedia e pelo Figma, sem citar essas URLs.
+- Escala por documento quente, roteamento sticky e fencing de escritor não têm fonte aberta que detalhe o tema; o Figma só indica um processo por documento. O restante é conhecimento consolidado, sem fonte aberta própria.
+- A fonte dev.to é de prática, não primária. Há 4 tipos de fonte (livro, artigo, blog, site), mas o livro não foi lido em texto.

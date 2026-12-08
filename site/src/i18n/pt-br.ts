@@ -105,7 +105,7 @@ export const t = {
   concluidosN: '{n}/{total} concluídos',
   emBreveCard: 'Em breve.',
   paraConsultar: 'Para consultar',
-  atlasCard: '30 assuntos de engenharia de sistemas, com regras, decisões e checklist. É a base de onde as lições tiram o conteúdo.',
+  atlasCard: 'Assuntos de engenharia de sistemas, com regras, decisões e checklist. É a base de onde as lições tiram o conteúdo.',
   conceitosCard: 'Todos os termos ensinados na trilha, em ordem alfabética, com o passo onde cada um aparece.',
   rodapeRepo: 'Código e textos no repositório',
   rodapeLicenca: 'Código MIT, conteúdo CC BY-SA 4.0. Sem rastreamento.',

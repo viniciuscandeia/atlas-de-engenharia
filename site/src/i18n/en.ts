@@ -91,7 +91,7 @@ export const t: Strings = {
   concluidosN: '{n}/{total} done',
   emBreveCard: 'Coming soon.',
   paraConsultar: 'Reference',
-  atlasCard: '30 systems engineering subjects, with rules, decisions and checklists. The lessons draw their content from it.',
+  atlasCard: 'Systems engineering subjects, with rules, decisions and checklists. The lessons draw their content from it.',
   conceitosCard: 'Every term taught in the course, in alphabetical order, with the step where it shows up.',
   rodapeRepo: 'Code and text in the repository',
   rodapeLicenca: 'Code MIT, content CC BY-SA 4.0. No tracking.',

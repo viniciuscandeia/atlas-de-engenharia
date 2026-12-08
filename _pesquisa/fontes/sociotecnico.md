@@ -1,6 +1,6 @@
 # Fontes: sociotecnico
 
-Registro bruto das URLs abertas durante a escrita dos 22 tópicos, sem duplicatas. Cada linha traz a URL, os tópicos que a usaram (número do arquivo em assuntos/sociotecnico) e o que ela embasa. Quando o mesmo endereço foi classificado com tipos diferentes em tópicos diferentes, ele aparece uma vez, no tipo mais forte atribuído (ordem: livro, artigo, blog, site).
+Registro bruto das URLs abertas durante a escrita dos 23 tópicos, sem duplicatas. Cada linha traz a URL, os tópicos que a usaram (número do arquivo em assuntos/sociotecnico) e o que ela embasa. Quando o mesmo endereço foi classificado com tipos diferentes em tópicos diferentes, ele aparece uma vez, no tipo mais forte atribuído (ordem: livro, artigo, blog, site).
 
 Limites conhecidos da pesquisa: livros como Team Topologies, The Mythical Man-Month, Accelerate, Building Microservices e Peopleware quase nunca tiveram o texto aberto (só página da editora, amostra, resenha ou resumo secundário); páginas da O'Reilly, ACM e vários sites retornaram 403 ou 404; PDFs escaneados (Naur, Trist e Bamforth) ficaram ilegíveis e foram substituídos por resumos de terceiros; o WebFetch devolve resumos de modelo pequeno. Os problemas específicos de cada tópico estão na seção final.
 
@@ -14,7 +14,7 @@ Limites conhecidos da pesquisa: livros como Team Topologies, The Mythical Man-Mo
 | https://lethain.com/notes-philosophy-software-design/ | 04 | Ousterhout: complexidade, sintomas, módulos profundos |
 | https://www.manning.com/books/the-programmers-brain | 04 | Hermans: memória de trabalho, sobrecarga em código complexo, onboarding |
 | https://itrevolution.com/wp-content/uploads/2022/06/TTOP_excerpt.pdf | 05 | amostra oficial de Team Topologies (prefácio, caps. 1-3): time de 5-9 pessoas, API do time, uso ingênuo de Conway |
-| https://abseil.io/resources/swe-book/html/ch09.html | 06 | OWNERS por diretório, herança aditiva, donos como zeladores, aprovação e transferência |
+| https://abseil.io/resources/swe-book/html/ch09.html | 06, 23 | 06: OWNERS por diretório, herança aditiva, donos como zeladores, aprovação e transferência; 23: cap. 9: revisão de código, mudanças pequenas, donos, automação |
 | https://samnewman.io/patterns/organizational/orphaned-service/ | 06 | serviço órfão: definição e causas (Building Microservices, via página do autor) |
 | https://courses.cs.duke.edu/compsci408/fall16/readings/mythical_man_month.pdf | 07 | Brooks cap. 2: n(n-1)/2, tarefas particionáveis, treinamento e intercomunicação (material de curso) |
 | https://abseil.io/resources/swe-book/html/ch16.html | 07 | cap. 16: regra da versão única, repositório único, mudanças em larga escala entre times |
@@ -82,6 +82,9 @@ Limites conhecidos da pesquisa: livros como Team Topologies, The Mythical Man-Mo
 | https://arxiv.org/abs/1907.07032 | 21 | Dark Patterns at Scale: 11 mil sites, 1.818 instâncias, 15 tipos (só resumo) |
 | https://www.ftc.gov/system/files/ftc_gov/pdf/P214800%20Dark%20Patterns%20Report%209.14.2022%20-%20FINAL.pdf | 21 | relatório da FTC: taxonomia, preço gotejado, cancelamento tão fácil quanto contratação |
 | https://martinfowler.com/articles/measuring-developer-productivity-humans.html | 22 | limites de métricas individuais, pesquisa qualitativa |
+| https://arxiv.org/abs/2302.06590 | 23 | Peng et al.: experimento controlado, tarefa 55,8% mais rápida (só resumo) |
+| https://arxiv.org/abs/2108.09293 | 23 | Pearce et al.: 89 cenários, 1.689 programas, cerca de 40% vulneráveis (só resumo) |
+| https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/ | 23 | METR: RCT com 16 desenvolvedores, 19% mais lento, percepção divergente |
 
 ## Blogs
 
@@ -114,6 +117,7 @@ Limites conhecidos da pesquisa: livros como Team Topologies, The Mythical Man-Mo
 | https://lethain.com/running-an-engineering-reorg/ | 22 | quando reorganizar |
 | https://lethain.com/special-topics-org-design/ | 22 | regras de org design |
 | https://lethain.com/platform-product-fit/ | 22 | falhas de plataforma e adoção forçada |
+| https://simonwillison.net/2025/Mar/11/using-llms-for-code/ | 23 | uso prático de LLMs em código: contexto, alucinação, testes, responsabilidade |
 
 ## Sites
 
@@ -165,6 +169,9 @@ Limites conhecidos da pesquisa: livros como Team Topologies, The Mythical Man-Mo
 | https://en.wikipedia.org/wiki/Automation_bias | 20 | viés de automação: erros de comissão e omissão, mitigações |
 | https://www.deceptive.design/types | 21 | catálogo de 18 tipos de padrões enganosos |
 | https://www.edpb.europa.eu/system/files/2023-02/edpb_03-2022_guidelines_on_deceptive_design_patterns_in_social_media_platform_interfaces_v2_en_0.pdf | 21 | seis categorias do guia europeu, lealdade como princípio |
+| https://dora.dev/research/2025/dora-report/ | 23 | IA como amplificador de forças e fraquezas organizacionais (só resumo) |
+| https://dora.dev/research/ai/ | 23 | recursos DORA sobre IA: modelo de capacidades, queda inicial, medição (só lista de recursos) |
+| https://agents.md | 23 | arquivo de instruções para agentes: conteúdo, aninhamento, precedência |
 
 ## Problemas por tópico
 
@@ -190,3 +197,4 @@ Limites conhecidos da pesquisa: livros como Team Topologies, The Mythical Man-Mo
 - 20: Eubanks e O'Neil só via entrevista e resenha; Invisible Women ilegível; PMC e PubMed bloqueados.
 - 21: Brignull só índice; Nodder e Gray et al. não abertos; Mathur 2019 só resumo; regulação brasileira não pesquisada.
 - 22: Team Topologies só página da editora; Kniberg e Ivarsson não aberto; acm.org 403; faixas de tamanho por estágio são heurísticas.
+- 23: páginas do DORA abertas só trazem resumo e lista de recursos, então o texto não cita números de vazão e estabilidade do relatório; o abstract de Peng et al. não dá tamanho de amostra nem detalha heterogeneidade (o texto cita só o efeito médio e que há heterogeneidade); não foram abertas fontes sobre licença e propriedade do código gerado nem o guia OWASP sobre código gerado por IA (regras apoiadas em Pearce et al., conhecimento consolidado e referência cruzada a outros tópicos); a nota minoritária sobre ganhos de campo em ambiente corporativo e a confusão de dependência por alucinação vêm de conhecimento consolidado, sem fonte aberta específica; Google Research blog e martinfowler.com não foram abertos.

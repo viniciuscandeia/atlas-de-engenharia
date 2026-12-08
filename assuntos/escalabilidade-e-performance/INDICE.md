@@ -1,7 +1,7 @@
 ---
 assunto: escalabilidade-e-performance
-resumo: Medir, modelar, localizar gargalos e escalar sistemas (cache, balanceamento, estado, capacidade, regressões) com regras verificáveis e agnósticas de tecnologia.
-quando_ler: Ao definir meta de latência ou vazão, diagnosticar lentidão, dimensionar capacidade, decidir escala vertical ou horizontal, introduzir cache, CDN ou autoscaling, ou revisar projeto que precisa crescer em carga ou dados.
+resumo: Medir, modelar, localizar gargalos e escalar sistemas (cache, balanceamento, estado, capacidade, regressões, estruturas de dados probabilísticas) com regras verificáveis e agnósticas de tecnologia.
+quando_ler: Ao definir meta de latência ou vazão, diagnosticar lentidão, dimensionar capacidade, decidir escala vertical ou horizontal, introduzir cache, CDN ou autoscaling, contar únicos, frequências ou quantis em volume que não cabe em memória exata, ou revisar projeto que precisa crescer em carga ou dados.
 ---
 
 # Escalabilidade e performance: índice para agentes
@@ -26,6 +26,7 @@ Leia primeiro as regras-núcleo. Abra o tópico indicado só quando a tarefa toc
 14. DEVE converter meta de negócio em carga de pico por componente, medir a capacidade da unidade empiricamente, calcular folga pela perda do maior domínio de falha e inventariar cotas externas. [24](./24-capacity-planning.md)
 15. DEVE impor orçamentos de desempenho com gate no pipeline (métricas determinísticas com limite fixo, tempo com estatística) e testar com 2x a 10x o volume de dados. [25](./25-prevencao-de-regressoes-de-desempenho.md)
 16. EVITAR operação com custo superlinear sem teto, recurso compartilhado único, resultado sem limite e escala horizontal sem demanda medida. Porque são os limites ocultos que quebram em produção. [26](./26-antipadroes-e-limites-de-escalabilidade.md)
+17. DEVE definir o erro aceitável, e de que lado ele cai, antes de trocar uma estrutura exata por uma probabilística; usar estrutura exata para cobrança, autorização e obrigação legal. Fundir sketches só com configuração, semente de hash e versão idênticas, e nunca somar únicos nem tirar média de percentis. Porque a aproximação certa economiza ordens de grandeza de memória, mas a errada corrompe o resultado sem avisar. [27](./27-estruturas-de-dados-probabilisticas.md)
 
 ## Mapa de tópicos
 
@@ -57,13 +58,14 @@ Leia primeiro as regras-núcleo. Abra o tópico indicado só quando a tarefa toc
 | 24 | [Capacity planning](./24-capacity-planning.md) | Meta a unidades, folga N+x, cotas, armazenamento, previsão, eventos de pico | Planejar capacidade e prazos |
 | 25 | [Prevenção de regressões de desempenho](./25-prevencao-de-regressoes-de-desempenho.md) | Orçamentos, detecção de mudança de nível, atribuição, crescimento de dados | Impedir que desempenho degrade ao longo do tempo |
 | 26 | [Antipadrões e limites ocultos](./26-antipadroes-e-limites-de-escalabilidade.md) | Catálogo de antipadrões e limites duros, planilha de crescimento | Revisar projeto contra armadilhas de escala |
+| 27 | [Estruturas de dados probabilísticas](./27-estruturas-de-dados-probabilisticas.md) | Filtro de Bloom, contagem de únicos, frequência, quantis, amostragem e similaridade com erro dimensionado, fusão, janelas e serialização | Contar, deduplicar ou medir percentis em volume grande demais para estrutura exata |
 
 ## Ordem de leitura sugerida
 
 - **Sistema novo:** 01, 07, 11, 12, 15, 24, 26; depois 13, 23 conforme a topologia.
 - **Problema de performance em produção:** 01, 04, 05 (INDICE do profiling), 02; depois 08, 09 ou 10 conforme o recurso limitante; 06 para validar a correção.
-- **Latência de cauda alta:** 02, 09, 07, 13, 18.
-- **Crescimento de volume ou usuários:** 03, 11, 12, 24, 23; depois 14 e 20 se o estado precisa ser particionado.
+- **Latência de cauda alta:** 02, 09, 07, 13, 18; 27 se os percentis precisam ser agregados entre nós ou janelas.
+- **Crescimento de volume ou usuários:** 03, 11, 12, 24, 23; depois 14 e 20 se o estado precisa ser particionado; 27 se contar únicos, frequências ou quantis deixou de caber em memória exata.
 - **Introduzir ou corrigir cache:** 15, 16, 17, 18, 19, 20; 21 e 22 para a borda.
 - **Dado obsoleto ou cache derrubando a origem:** 17, 18, 15, 20.
 - **Evento de pico planejado:** 24, 23, 18, 13, 07.
@@ -94,3 +96,7 @@ Os mais citados entre os tópicos. Registro completo em `_pesquisa/fontes/escala
 - Kalibera e Jones, *Rigorous Benchmarking in Reasonable Time*: https://kar.kent.ac.uk/id/document/3127886
 - Daly et al., detecção de mudança de nível em CI (ICPE 2020): https://arxiv.org/pdf/2003.00584
 - RFC 9111 e RFC 9110 (cache e semântica HTTP): https://www.rfc-editor.org/rfc/rfc9111.html e https://www.rfc-editor.org/rfc/rfc9110.html
+- Leskovec, Rajaraman e Ullman, *Mining of Massive Datasets*, cap. 4 (fluxos de dados, Bloom, contagem de únicos; só o resumo oficial foi aberto): https://www.cambridge.org/core/books/mining-of-massive-datasets/mining-data-streams/B903CC35456F1DC93B0F9B9742876F30
+- Apache DataSketches (KLL, itens frequentes, comparação com t-digest): https://datasketches.apache.org/docs/KLL/KLLSketch.html e https://datasketches.apache.org/docs/Frequency/FrequencySketches.html
+- Dunning, *t-digest*: https://github.com/tdunning/t-digest
+- Cormode et al., sketch de erro relativo em posto para quantis nas caudas: https://arxiv.org/abs/2004.01668

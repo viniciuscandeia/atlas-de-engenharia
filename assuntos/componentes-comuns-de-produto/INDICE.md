@@ -1,7 +1,7 @@
 ---
 assunto: componentes-comuns-de-produto
-resumo: Como projetar os componentes transversais de um produto digital (arquivos, busca, notificações, importação e exportação, relatórios, analytics, razão contábil, cobrança, backoffice) com dados confiáveis e custo proporcional.
-quando_ler: Ao projetar, revisar ou amadurecer qualquer componente transversal de produto; ao decidir construir, comprar ou adiar um componente; ao diagnosticar divergência de dados, cobrança duplicada, índice defasado ou ferramenta de suporte insegura.
+resumo: Como projetar os componentes transversais de um produto digital (arquivos, busca, notificações, importação e exportação, relatórios, analytics, razão contábil, cobrança, backoffice, motor de regras e fluxos de aprovação, feed e timeline) com dados confiáveis e custo proporcional.
+quando_ler: Ao projetar, revisar ou amadurecer qualquer componente transversal de produto; ao decidir construir, comprar ou adiar um componente; ao diagnosticar divergência de dados, cobrança duplicada, índice defasado, ferramenta de suporte insegura, regra de negócio ou alçada de aprovação impossível de auditar, feed lento ou desatualizado ou item excluído ainda visível na timeline.
 ---
 
 # Componentes comuns de produto: índice
@@ -25,6 +25,8 @@ Leia primeiro as regras-núcleo. Depois use o mapa para abrir só os tópicos ne
 13. DEVE modelar dinheiro como lançamentos imutáveis de partidas dobradas com soma zero e chave de idempotência; saldo é derivado; erro se corrige por estorno. Ver [18](18-razao-contabil-de-partidas-dobradas.md) e [22](22-coleta-de-pagamentos-e-inadimplencia.md).
 14. DEVE separar contrato, cobrança e acesso: assinatura tem máquina de estados única, preço é imutável e versionado por vigência, acesso é lido de entitlements por chave de capacidade. Ver [19](19-catalogo-precos-e-entitlements.md) e [20](20-ciclo-de-vida-de-assinaturas.md).
 15. DEVE tratar ferramentas de suporte como produto separado: ações como comandos de domínio auditados, menor privilégio com elevação temporária, impersonação com semântica de delegação e correção manual de dados pela camada de domínio com simulação e aprovação. Ver [25](25-arquitetura-de-backoffice.md), [26](26-impersonacao-auditada.md) e [27](27-correcao-manual-de-dados.md).
+16. DEVE externalizar regras de negócio só quando ritmo de mudança, autor ou exigência de vigência e auditoria justificarem, avaliando-as como função pura em interpretador fechado, com versão imutável e decisão registrada; em fluxos de aprovação, impor alçada, separação de funções e quatro olhos no servidor, com prazo e escalonamento finitos. Porque regra editável sem versão, simulação e auditoria vira código sem revisão. Ver [29](29-motor-de-regras-e-fluxos-de-aprovacao.md).
+17. DEVE tratar o feed materializado como dado derivado e reconstruível, guardar só referências leves, escolher push, pull ou híbrido pelas taxas de leitura e de publicação e pelo maior produtor, paginar por cursor opaco e verificar visibilidade na hidratação, não só na limpeza assíncrona. Porque o atraso do fan-out e das remoções é inevitável, e feed sem reconstrução, sem teto e sem cursor estável repete, perde ou expõe itens. Ver [30](30-feed-e-timeline.md).
 
 ## Mapa de tópicos
 
@@ -58,19 +60,23 @@ Leia primeiro as regras-núcleo. Depois use o mapa para abrir só os tópicos ne
 | 26 | [Impersonação auditada](26-impersonacao-auditada.md) | Ator/sujeito, interseção de direitos, bloqueios | Suporte "ver como o cliente" |
 | 27 | [Correção manual de dados](27-correcao-manual-de-dados.md) | Hierarquia, simulação, aprovação, reversão | Corrigir dados em produção |
 | 28 | [Antipadrões e critérios](28-antipadroes-e-criterios-de-escolha.md) | Catálogo A1-A10, maturidade E0-E3, migração | Auditar o que já existe e priorizar |
-| 29 | [Busca geoespacial](29-busca-geoespacial-e-proximidade.md) | Raio, vizinhos mais próximos, geocerca, índices espaciais, posições móveis, privacidade | "Perto de mim", entrega por área, rastreamento |
+| 29 | [Motor de regras e aprovações](29-motor-de-regras-e-fluxos-de-aprovacao.md) | Quando externalizar regras, tabelas de decisão, versionamento por vigência, simulação, auditoria da decisão, alçadas, SoD e quatro olhos | Regras de negócio mutáveis ou fluxos de aprovação configuráveis |
+| 30 | [Feed e timeline](30-feed-e-timeline.md) | Fan-out na escrita, na leitura e híbrido, materialização, cursor, cronológico versus ranqueado, invalidação, backfill | Timeline, mural ou feed de atividades; conta grande atrasa a entrega; item excluído ainda aparece |
+| 31 | [Busca geoespacial](31-busca-geoespacial-e-proximidade.md) | Raio, vizinhos mais próximos, geocerca, índices espaciais, posições móveis, privacidade | "Perto de mim", entrega por área, rastreamento |
 
 ## Ordem de leitura sugerida
 
 - Sistema novo: 01, 28, depois os componentes do escopo inicial; para dinheiro, 18 antes de 19 a 24.
 - Arquivos (upload, guarda, entrega): 02, 03, 04, 05.
-- Busca nova: 06, 07, 08, 09; busca por localização ("perto de mim", geocerca): 29.
+- Busca nova: 06, 07, 08, 09; busca por localização ("perto de mim", geocerca): 31.
 - Problema de performance: busca lenta 06, 09; relatório lento 16; exportação pesada 15; carga em lote 14.
 - Crescimento de volume: 01 (sinais de migração), 08 (reconstrução), 16 (degraus), 23 (uso medido), 10 (isolamento por prioridade).
 - Notificações: 10, 11, 12, 13.
+- Feed ou timeline: 30; para fan-out e prioridade de filas 10; para derivado reconstruível 01 e 08; para cursor, apis-e-contratos/09.
 - Cobrança e receita: 18, 19, 20, 21, 22, 23, 24.
 - Divergência de dados ou incidente: 01, 08, 24, 27, 28.
-- Segurança e suporte: 25, 26, 27, 05, 04.
+- Segurança e suporte: 25, 26, 27, 29, 05, 04.
+- Regras de negócio configuráveis e aprovações: 01, 29; para alçada de correção de dados, 27; para política de preço e desconto, 19.
 
 ## Bibliografia essencial
 
@@ -87,4 +93,8 @@ Leia primeiro as regras-núcleo. Depois use o mapa para abrir só os tópicos ne
 - Modern Treasury. Accounting for Developers e How to Scale a Ledger. Citado em 18. https://www.moderntreasury.com/journal/accounting-for-developers-part-i
 - Documentação do Amazon S3 (chaves, multipart, URL assinada, ciclo de vida). Citado em 02, 03, 05. https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html
 - Documentação de Lucene e Elasticsearch (índice, análise, reindexação). Citado em 06, 08, 09. https://www.elastic.co/guide/en/elasticsearch/reference/current/analysis-overview.html
+- Silberstein et al. Feeding Frenzy (SIGMOD 2010) e Xu, A. System Design Interview, vol. 1, cap. 12. Citados em 30. https://sns.cs.princeton.edu/assets/papers/2010-sigmod-silberstein.pdf e https://bytebytego.com/courses/system-design-interview/design-a-news-feed-system
 - Lago. Arquitetura de cobrança por uso. Citado em 19, 23, 28. https://getlago.com/blog/rating-engine-architecture
+- Fowler, M. Domain-Specific Languages (Addison-Wesley) e artigos Rules Engine e Decision Table. Citado em 29. https://martinfowler.com/books/dsl.html e https://martinfowler.com/bliki/RulesEngine.html
+- OMG. Decision Model and Notation (DMN) e documentação de políticas de acerto do Camunda. Citado em 29. https://www.omg.org/spec/DMN/ e https://docs.camunda.io/docs/components/modeler/dmn/decision-table-hit-policy/
+- van der Aalst, W. et al. Workflow Patterns (2003). Citado em 29. https://eprints.qut.edu.au/9950

@@ -43,7 +43,7 @@ relacionados: [banco-de-dados/08-armazenamento-interno-e-motores, banco-de-dados
 | Hash | tabela de dispersão da chave | só igualdade | sem intervalo nem ordenação; benefício sobre a árvore costuma ser pequeno |
 | Invertido | chave de elemento → lista de linhas | pertinência em arrays, documentos semi-estruturados, termos de texto | escrita cara (muitas entradas por linha); não permite leitura só pelo índice |
 | Generalizado/espacial (árvores espaciais) | infraestrutura para hierarquias de regiões | geometria, intervalos, sobreposição, vizinho mais próximo | operadores dependem da classe de operadores |
-| Particionado por espaço | árvores não balanceadas (quadtree, k-d, trie) | pontos, prefixos | nicho; para busca por proximidade em produto ver [29-busca-geoespacial-e-proximidade](../componentes-comuns-de-produto/29-busca-geoespacial-e-proximidade.md) |
+| Particionado por espaço | árvores não balanceadas (quadtree, k-d, trie) | pontos, prefixos | nicho; para busca por proximidade em produto ver [31-busca-geoespacial-e-proximidade](../componentes-comuns-de-produto/31-busca-geoespacial-e-proximidade.md) |
 | Faixa de blocos (resumo por bloco) | resumo (mín/máx) por grupo de páginas físicas | tabelas enormes cuja coluna correlaciona com a ordem física (datas em tabela de inserção cronológica) | com perdas; inútil com valores espalhados; minúsculo |
 | Bitmap | um mapa de bits por valor distinto | colunas de baixa cardinalidade em cargas analíticas leitura-pesada | escrita concorrente cara; existe em poucas engines. Ver [21-oltp-olap-e-armazenamento-colunar](./21-oltp-olap-e-armazenamento-colunar.md) |
 

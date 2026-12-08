@@ -1,7 +1,7 @@
 ---
 assunto: "sociotecnico"
-resumo: "Como times, comunicação, ownership, cultura, experiência do desenvolvedor e ética moldam e restringem as decisões de arquitetura de software."
-quando_ler: "Ao definir fronteiras de sistema que serão construídas por mais de um time, atribuir ownership, desenhar ou reorganizar times, diagnosticar problema técnico recorrente com causa organizacional, melhorar o fluxo de trabalho do desenvolvedor ou avaliar impacto e dano de uma funcionalidade."
+resumo: "Como times, comunicação, ownership, cultura, experiência do desenvolvedor, ética e uso de IA na engenharia moldam e restringem as decisões de arquitetura de software."
+quando_ler: "Ao definir fronteiras de sistema que serão construídas por mais de um time, atribuir ownership, desenhar ou reorganizar times, diagnosticar problema técnico recorrente com causa organizacional, melhorar o fluxo de trabalho do desenvolvedor, avaliar impacto e dano de uma funcionalidade ou definir política de uso de IA generativa no desenvolvimento."
 ---
 
 # Sociotécnico: índice
@@ -29,6 +29,7 @@ Este índice orienta agentes de IA. Leia as regras-núcleo primeiro, depois abra
 17. DEVE avaliar impacto, danos e consequências não intencionais cedo, com partes diretas e indiretas, cenários de mau uso, responsável nomeado e sinais de monitoramento definidos antes do lançamento. Porque dano irreversível ou contra vulneráveis só se previne no desenho. Ver [18](18-etica-e-responsabilidade-profissional.md) e [19](19-avaliacao-de-impacto-e-danos.md).
 18. DEVE tratar viés como atributo de qualidade verificável (regras, proxies, cadastros, decisão automatizada) e a simetria entre entrar e sair como regra de interface. Porque dados históricos e regras opacas reproduzem desigualdade, e design manipulativo transfere custo ao usuário. Ver [20](20-vies-e-discriminacao-em-sistemas-de-software.md) e [21](21-padroes-enganosos-e-design-manipulativo.md).
 19. EVITAR copiar o modelo de outra organização sem comparar tamanho, estágio e se ainda é usado na origem; investir na ordem fronteiras e ownership, experiência básica do desenvolvedor, plataforma mínima. Porque o contexto determina o que funciona. Ver [22](22-antipadroes-e-criterios-de-escolha-sociotecnicos.md).
+20. DEVE manter a responsabilidade humana sobre toda mudança gerada por IA (quem submete responde, o modelo não aprova a própria mudança) e delegar a agente só onde há verificação automática rápida e confiável que ele não possa enfraquecer. Porque código gerado é entrada não confiável e a percepção de ganho de velocidade já divergiu da medida. Ver [23](23-engenharia-de-software-assistida-por-ia.md).
 
 ## Mapa de tópicos
 
@@ -56,6 +57,7 @@ Este índice orienta agentes de IA. Leia as regras-núcleo primeiro, depois abra
 | 20 | [Viés e discriminação em sistemas](20-vies-e-discriminacao-em-sistemas-de-software.md) | Taxonomia de viés, proxies, cadastros de nome e endereço, dados históricos, viés de automação. | Ao modelar regras, cadastros ou decisão automatizada sobre pessoas. |
 | 21 | [Padrões enganosos e design manipulativo](21-padroes-enganosos-e-design-manipulativo.md) | Taxonomia, testes de persuasão versus manipulação, regulação, métricas com guarda-corpo. | Ao desenhar fluxo de contratação, cancelamento ou consentimento. |
 | 22 | [Antipadrões e critérios de escolha](22-antipadroes-e-criterios-de-escolha-sociotecnicos.md) | Catálogo de antipadrões, tabelas por tamanho e estágio, diagnóstico arquitetura versus organização. | Ao escolher o conjunto de práticas ou diagnosticar uma estrutura ruim. |
+| 23 | [Engenharia de software assistida por IA](23-engenharia-de-software-assistida-por-ia.md) | Modos de uso, responsabilidade, revisão, verificação como pré-condição, instruções do repositório para agentes, segurança, dados e licença, onde delegar, medição, efeito no aprendizado e política de uso. | Ao adotar assistente ou agente de IA no desenvolvimento, revisar código gerado ou definir política de uso. |
 
 ## Ordem de leitura sugerida
 
@@ -68,10 +70,11 @@ Este índice orienta agentes de IA. Leia as regras-núcleo primeiro, depois abra
 - **Criar ou avaliar plataforma interna:** 08, 05, 04, 13, 22.
 - **Definir quem decide o quê:** 10, 06, 11, 22.
 - **Times distribuídos em fusos distintos:** 12, 07, 03, 16.
-- **Melhorar experiência do desenvolvedor:** 13, 14, 15, 16, 08.
+- **Melhorar experiência do desenvolvedor:** 13, 14, 15, 16, 08, 23.
 - **Build e testes lentos:** 14, 15, 13.
-- **Receber pessoas novas:** 16, 15, 17, 12.
+- **Receber pessoas novas:** 16, 15, 17, 12, 23.
 - **Risco de perder pessoa-chave:** 17, 06, 09, 16.
+- **Adotar IA generativa ou agentes no desenvolvimento:** 23, 14, 13, 06, 10, 18.
 - **Lançar funcionalidade sensível:** 19, 18, 20, 21.
 - **Decisão automatizada sobre pessoas:** 20, 19, 18.
 - **Fluxo de assinatura, cancelamento ou consentimento:** 21, 19, 18.
@@ -88,6 +91,8 @@ Livros e guias de acesso aberto:
 - Larson, *Staff Engineer* (guias gratuitos): https://staffeng.com/guides/staff-archetypes/
 - Fournier, *The Manager's Path* e Marquet, *Turn the Ship Around* (por resumos): https://rahuljha.github.io/2021/07/30/the-tech-lead-role-notes-from-The-Manager's-Path.html e https://dev.to/danlebrero/book-notes-turn-the-ship-around-4l0c
 - Feathers, *Working Effectively with Legacy Code* (via ficha e verbete de seams): https://martinfowler.com/bliki/LegacySeam.html
+- Winters, Manshreck e Wright, *Software Engineering at Google*, cap. 9 (revisão de código, mudanças pequenas, donos): https://abseil.io/resources/swe-book/html/ch09.html
+- DORA, relatório 2025 e recursos sobre IA (IA como amplificador de forças e fraquezas organizacionais): https://dora.dev/research/2025/dora-report/ e https://dora.dev/research/ai/
 
 Artigos e blogs mais citados:
 
@@ -117,5 +122,10 @@ Artigos e blogs mais citados:
 - Luguri e Strahilevitz, Shining a Light on Dark Patterns: https://academic.oup.com/jla/article/13/1/43/6180579
 - Mathur et al., What Makes a Dark Pattern Dark: https://arxiv.org/pdf/2101.04843
 - Microsoft, Harms Modeling: https://learn.microsoft.com/en-us/azure/architecture/guide/responsible-innovation/harms-modeling/
+- Peng et al., The Impact of AI on Developer Productivity (experimento controlado): https://arxiv.org/abs/2302.06590
+- Pearce et al., Asleep at the Keyboard? (segurança do código gerado): https://arxiv.org/abs/2108.09293
+- METR, estudo com desenvolvedores experientes e IA (percepção versus medida): https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/
+- Willison, Here's how I use LLMs to help me write code: https://simonwillison.net/2025/Mar/11/using-llms-for-code/
+- AGENTS.md, arquivo de instruções para agentes: https://agents.md
 
 Registro completo das fontes abertas: `_pesquisa/fontes/sociotecnico.md`.

@@ -5,9 +5,9 @@ resumo: "URLs abertas na pesquisa do assunto, agrupadas por tipo, com os tópico
 ---
 # Fontes do assunto ia-como-componente
 
-Total de URLs únicas: 226. Tópicos referenciados por número (arquivos em `assuntos/ia-como-componente/`). Páginas de livros marcadas como resumo, descrição ou resenha não tiveram o texto integral aberto.
+Total de URLs únicas: 237. Tópicos referenciados por número (arquivos em `assuntos/ia-como-componente/`). Páginas de livros marcadas como resumo, descrição ou resenha não tiveram o texto integral aberto.
 
-## Livros (24)
+## Livros (25)
 
 - <https://aiden-jeon.github.io/blog/p/chapter-9.-continual-learning-and-test-in-production>
   - Tópicos: 27
@@ -60,6 +60,9 @@ Total de URLs únicas: 226. Tópicos referenciados por número (arquivos em `ass
 - <https://huyenchip.com/books/>
   - Tópicos: 01, 03, 05, 07, 10, 12, 14, 19, 21, 22, 31
   - Embasa: Escopo de Designing Machine Learning Systems e AI Engineering / AI Engineering (página oficial, só descrição) / Existência e escopo de AI Engineering (cap. 5 não aberto) / Página oficial de AI Engineering (escopo) / Escopo de Designing ML Systems e AI Engineering (texto não aberto) / Página do livro AI Engineering (sem texto de capítulo) / Página oficial de AI Engineering (capítulo de agentes não aberto) / Página oficial de AI Engineering (sem sumário) / Página oficial de AI Engineering (cap. 9 não aberto) / Página oficial de AI Engineering (sem capítulos)
+- <https://www.manning.com/books/practical-recommender-systems>
+  - Tópicos: 32
+  - Embasa: Falk, Practical Recommender Systems: escopo geral do livro (página oficial); capítulos citados por conhecimento
 - <https://pragprog.com/titles/mnee2/release-it-second-edition/>
   - Tópicos: 20
   - Embasa: Sumário dos padrões de estabilidade de Release It! (só sumário)
@@ -82,7 +85,7 @@ Total de URLs únicas: 226. Tópicos referenciados por número (arquivos em `ass
   - Tópicos: 29
   - Embasa: Huyen cap. 9: não aberto (403), citado por conhecimento consolidado
 
-## Artigos (82)
+## Artigos (88)
 
 - <http://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf>
   - Tópicos: 12
@@ -120,6 +123,9 @@ Total de URLs únicas: 226. Tópicos referenciados por número (arquivos em `ass
 - <https://arxiv.org/abs/1706.04599>
   - Tópicos: 02
   - Embasa: Calibração de redes modernas
+- <https://arxiv.org/abs/1710.11214>
+  - Tópicos: 32
+  - Embasa: Página do paper de Chaney et al.
 - <https://arxiv.org/abs/1803.09010>
   - Tópicos: 30
   - Embasa: Ficha de dados para conjuntos de dados
@@ -276,6 +282,12 @@ Total de URLs únicas: 226. Tópicos referenciados por número (arquivos em `ass
 - <https://arxiv.org/html/2506.08837v3>
   - Tópicos: 18
   - Embasa: Padrões de projeto de agentes seguros
+- <https://arxiv.org/html/2509.00333v1>
+  - Tópicos: 32
+  - Embasa: Viés de exposição, IPS, variância, SNIPS, ESS
+- <https://arxiv.org/pdf/1710.11214>
+  - Tópicos: 32
+  - Embasa: Chaney et al.: ciclo de realimentação, homogeneização, avaliação topo-N, ponderação como mitigação
 - <https://arxiv.org/pdf/2309.15217>
   - Tópicos: 12
   - Embasa: RAGAS: fundamentação, relevância da resposta e do contexto
@@ -288,6 +300,9 @@ Total de URLs únicas: 226. Tópicos referenciados por número (arquivos em `ass
 - <https://blog.acolyer.org/2020/01/08/ironies-of-automation/>
   - Tópicos: 17
   - Embasa: Ironias da automação de Bainbridge (resumo)
+- <https://datajobs.com/data-science-repo/Recommender-Systems-%5BNetflix%5D.pdf>
+  - Tópicos: 32
+  - Embasa: Koren et al.: fatoração de matriz, vieses, feedback implícito, confiança, dinâmica temporal, partida a frio
 - <https://eprints.bournemouth.ac.uk/22491/>
   - Tópicos: 28
   - Embasa: Survey de concept drift (apenas resultado de busca)
@@ -309,6 +324,9 @@ Total de URLs únicas: 226. Tópicos referenciados por número (arquivos em `ass
 - <https://proceedings.mlr.press/v81/buolamwini18a.html>
   - Tópicos: 30
   - Embasa: Disparidade interseccional de erro e viés de composição de bases
+- <https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/>
+  - Tópicos: 32
+  - Embasa: Resumo do paper de Covington et al.
 - <https://research.google/pubs/hidden-technical-debt-in-machine-learning-systems/>
   - Tópicos: 01
   - Embasa: Identificação bibliográfica do paper (página sem corpo do texto)
@@ -318,6 +336,9 @@ Total de URLs únicas: 226. Tópicos referenciados por número (arquivos em `ass
 - <https://research.google/pubs/the-tail-at-scale/>
   - Tópicos: 22
   - Embasa: Resumo da ideia central da latência de cauda
+- <https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/45530.pdf>
+  - Tópicos: 32
+  - Embasa: Covington et al.: funil de dois estágios, idade do exemplo, rótulo de interação futura, amostragem de negativos, offline vs online
 - <https://www.barroso.org/publications/TheTailAtScale.pdf>
   - Tópicos: 22
   - Embasa: Latência de cauda, fan-out, hedged e tied requests
@@ -358,8 +379,8 @@ Total de URLs únicas: 226. Tópicos referenciados por número (arquivos em `ass
   - Tópicos: 01, 03, 04, 06, 08, 12, 19, 21, 24
   - Embasa: Padrões de sistemas com modelos de linguagem e ciclo de dados / Decomposição, evals, cache, guardrails, UX defensiva / Categorias de guardrails e regeneração após falha / Evals primeiro, RAG vs ajuste fino, cache semântico / Métricas por tipo de tarefa e limites das métricas de sobreposição / Híbrida, metadados, cache semântico, guardrails, avaliação, RAG vs ajuste fino / Tipos de guardrail e verificação de factualidade / Riscos do cache semântico, chaves estruturadas, pré-computação / UX defensiva: expectativas, dispensa eficiente, atribuição e familiaridade
 - <https://eugeneyan.com/writing/system-design-for-discovery/>
-  - Tópicos: 11
-  - Embasa: Arquitetura offline/online e dois estágios
+  - Tópicos: 11, 32
+  - Embasa: Arquitetura offline/online e dois estágios / Offline/online, estágios, repositório de atributos e desvio treino-serviço
 - <https://hamel.dev/blog/posts/evals/>
   - Tópicos: 06, 07, 08, 10, 23, 31
   - Embasa: Evals por tarefa, quando ajustar fino, dados a partir de traços / Métricas junto às versões de prompts, evals a cada mudança / Níveis de avaliação, asserções, dados sintéticos, manutenção / Traços, leitura de dados reais, calibração do avaliador / Reduzir atrito para olhar dados, rótulos binários, traces / Ausência de evals como causa-raiz, três níveis
@@ -487,7 +508,7 @@ Total de URLs únicas: 226. Tópicos referenciados por número (arquivos em `ass
   - Tópicos: 27
   - Embasa: Serving em lote/online, feature store, empacotamento, rollout
 
-## Sites e guias (69)
+## Sites e guias (73)
 
 - <https://a2a-protocol.org/latest/topics/what-is-a2a/>
   - Tópicos: 16
@@ -525,6 +546,18 @@ Total de URLs únicas: 226. Tópicos referenciados por número (arquivos em `ass
 - <https://developers.google.com/machine-learning/guides/rules-of-ml>
   - Tópicos: 01, 29, 31
   - Embasa: Lançar sem ML, heurísticas como entrada, teste de infraestrutura, skew treino-serving, monitoramento / Frescor, treinar como serve, retenção sem filtro, viés de posição, divisão temporal / Lançar sem ML, métricas primeiro, simplicidade
+- <https://developers.google.com/machine-learning/recommendation/collaborative/basics>
+  - Tópicos: 32
+  - Embasa: Vantagens da filtragem colaborativa
+- <https://developers.google.com/machine-learning/recommendation/content-based/summary>
+  - Tópicos: 32
+  - Embasa: Vantagens e limites da abordagem por conteúdo
+- <https://developers.google.com/machine-learning/recommendation/dnn/softmax>
+  - Tópicos: 32
+  - Embasa: Duas torres, atributos laterais, viés de popularidade
+- <https://developers.google.com/machine-learning/recommendation/overview/types>
+  - Tópicos: 32
+  - Embasa: Três estágios: candidatos, pontuação, reordenação
 - <https://developers.openai.com/api/docs/deprecations>
   - Tópicos: 07
   - Embasa: Estados do ciclo de vida, prazos de depreciação, snapshots, migração

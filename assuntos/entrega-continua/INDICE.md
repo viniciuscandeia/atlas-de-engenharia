@@ -1,7 +1,7 @@
 ---
 assunto: "entrega-continua"
 resumo: "Como levar mudanças do commit à produção com frequência, segurança e reversibilidade: integração, ramificação, pipeline, artefatos, implantação, flags, migrations, rollback, governança e métricas."
-quando_ler: "Ao desenhar ou auditar o caminho de uma mudança até a produção, ao escolher estratégia de implantação, ramificação ou reversão, ao planejar mudança de schema ou configuração, ou ao diagnosticar entrega lenta, arriscada ou manual."
+quando_ler: "Ao desenhar ou auditar o caminho de uma mudança até a produção, ao escolher estratégia de implantação, ramificação ou reversão, ao planejar mudança de schema ou configuração, ao escolher estratégia de repositório e sistema de build, ou ao diagnosticar entrega lenta, arriscada ou manual."
 ---
 
 # Entrega contínua: índice
@@ -27,6 +27,7 @@ Este índice orienta agentes de IA. Leia as regras-núcleo primeiro, depois abra
 15. DEVERIA reduzir o tamanho do lote antes de aumentar a frequência, e automatizar e testar antes de acelerar a implantação. Porque lote pequeno melhora velocidade e estabilidade juntas; frequência sem processo só amplia o dano. Ver [01](01-fundamentos-de-entrega-continua.md) e [15](15-metricas-e-melhoria-do-fluxo-de-entrega.md).
 16. DEVE descomissionar com dono, prazo, descoberta empírica de dependentes, redução gradual e desligamento reversível antes da remoção. Porque o inventário declarado omite consumidores reais. Ver [16](16-descomissionamento-de-sistemas.md).
 17. DEVERIA justificar cada prática sofisticada por sinal observável de dano e adotar a partir do processo atual, um passo por vez, na ordem de alavancagem. Porque excesso de processo custa tanto quanto a falta. Ver [17](17-antipadroes-e-criterios-de-escolha-em-entrega.md).
+18. DEVE declarar todas as entradas de cada ação de build e executá-las isoladas, e só habilitar cache remoto depois de o build ser hermético e determinístico, com escrita restrita ao CI. Porque cache sobre build não hermético serve resultado errado ou envenenado a todos. Ver [18](18-sistemas-de-build-e-estrategia-de-repositorio.md).
 
 ## Mapa de tópicos
 
@@ -49,18 +50,20 @@ Este índice orienta agentes de IA. Leia as regras-núcleo primeiro, depois abra
 | 15 | [Métricas e melhoria do fluxo de entrega](15-metricas-e-melhoria-do-fluxo-de-entrega.md) | Quatro métricas, mapa do fluxo de valor, instrumentação, armadilhas de uso. | Ao medir a capacidade de entrega ou investigar demora até a produção. |
 | 16 | [Descomissionamento de sistemas](16-descomissionamento-de-sistemas.md) | Dependentes, migração de consumidores, brownouts, desligamento reversível, resíduos. | Ao retirar sistema, serviço ou funcionalidade de produção. |
 | 17 | [Antipadrões e critérios de escolha em entrega](17-antipadroes-e-criterios-de-escolha-em-entrega.md) | 14 antipadrões, matriz por perfil, conjunto mínimo, ordem de adoção. | Como auditoria do processo ou ao decidir se uma prática se justifica. |
+| 18 | [Sistemas de build e estratégia de repositório](18-sistemas-de-build-e-estrategia-de-repositorio.md) | Monorepo, polirrepo e híbrido, build hermético e reprodutível, cache e execução remotos, alvos afetados, versão única, donos de diretório, escala do controle de versão. | Ao escolher estrutura de repositórios, ao acelerar ou tornar confiável o build, ou ao ver build lento, não reprodutível ou dependências divergentes. |
 
 ## Ordem de leitura sugerida
 
 - Sistema novo ou processo manual a automatizar: 01, 17, 02, 03, 04, 05, 08, 12.
 - Auditoria do processo de entrega: 17, 01, 15, 04, 14.
-- Pipeline lento ou instável: 04, 02, 15, 17.
+- Pipeline lento ou instável: 04, 18, 02, 15, 17.
 - Build quebrado, ramos longos ou conflitos frequentes: 02, 03, 07.
 - Mudança de schema, formato de dado ou mensagem: 10, 11, 08, 12.
 - Implantação arriscada ou incidente após implantar: 09, 12, 08, 07, 13.
 - Escolher estratégia de implantação: 08, 09, 10, 12, 17.
 - Propagar configuração, flag ou dado de referência: 13, 07, 09, 12.
-- Crescimento de equipes, serviços ou volume de mudanças: 04, 05, 06, 14, 15.
+- Crescimento de equipes, serviços ou volume de mudanças: 04, 18, 05, 06, 14, 15.
+- Escolher estrutura de repositórios ou tornar o build reprodutível e cacheável: 18, 04, 05, 03.
 - Exigência de auditoria ou segregação de funções: 14, 05, 04.
 - Suportar mais de uma versão ou cadência de release: 06, 03, 05, 16.
 - Retirar sistema ou funcionalidade: 16, 08, 12, 14.
@@ -92,5 +95,10 @@ Artigos e guias:
 - Minimum CD: https://minimumcd.org/
 - SLSA, procedência de build: https://slsa.dev/spec/v1.0/provenance
 - Cloudflare, incidentes de configuração global: https://blog.cloudflare.com/18-november-2025-outage/
+- Mokhov, Mitchell, Peyton Jones. Build Systems à la Carte: https://www.microsoft.com/en-us/research/wp-content/uploads/2018/03/build-systems.pdf
+- Bazel, hermeticidade e cache remoto: https://bazel.build/basics/hermeticity e https://bazel.build/remote/caching
+- Reproducible Builds, definição: https://reproducible-builds.org/docs/definition/
+- monorepo.tools, visão geral de monorepo: https://monorepo.tools/
+- Git, clone parcial e checkout esparso: https://git-scm.com/docs/partial-clone e https://git-scm.com/docs/git-sparse-checkout
 
 Fontes completas, por tipo e por tópico, em `_pesquisa/fontes/entrega-continua.md`.
