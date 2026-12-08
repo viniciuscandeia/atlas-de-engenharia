@@ -288,7 +288,7 @@ export const planejados: Planejado[] = [
     ['Reprocessar o passado', 'Corrigir um mês de dados sem duplicar.'],
     ['Teste A/B', 'Comparar duas versões com gente de verdade.'],
   ]),
-  item('22-dados-para-decidir', 'caso', 'Contador de cliques em anúncios', 'Contar bilhões de cliques por minuto e cobrar o anunciante certo.'),
+  item('22-dados-para-decidir', 'caso', 'Contador de cliques em anúncios', 'Contar milhões de cliques por minuto e cobrar o anunciante certo.'),
   ...licoes('23-ia-como-peca', [
     ['Modelo de linguagem como peça', 'Usar um modelo de IA dentro do sistema.'],
     ['Resposta em formato certo', 'Pedir e conferir uma resposta que o código entende.'],

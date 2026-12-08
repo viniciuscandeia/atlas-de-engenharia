@@ -89,7 +89,7 @@ Só reusam, sem reensinar: `slo` (Orçamento de erro), `pipeline-de-entrega` e `
 - **Web crawler, banco chave-valor distribuído, fila e cache distribuídos como produto**: projetos de infraestrutura, não de produto. As partes úteis (limite de taxa, deduplicação, hash consistente, réplicas) estão nos M08, M10, M12 e M13.
 - **O resto de design de código, produto/UX/processo e sociotécnico**: ficam no atlas publicado; o essencial está nos extras 27 e 28.
 
-## Decisões pendentes (dos docs M02 a M15)
+## Decisões pendentes (dos docs M02 a M28)
 
 Resolver antes de escrever a lição que cada uma afeta:
 
@@ -101,6 +101,12 @@ Resolver antes de escrever a lição que cada uma afeta:
 - **Formas de palavra comum.** Quando o termo é uma palavra do dia a dia (índice, estado, reserva, orçamento, conta, lançamento, tópico, recurso, cota), as `formas` do conceito ficam só na expressão completa ("índice invertido", "lançamento contábil"), senão a varredura acusa uso antes do ensino. Cada doc lista as suas em Pendências.
 - **Casos de pico parecidos.** A noite da promoção (M06), Venda de ingressos do festival (M11) e Página de produto na Black Friday (M12): revisar juntos para que cada um tenha um problema próprio (deploy, disputa por estoque, leitura).
 - **Sobreposições a decidir:** `custo-por-operacao` no caso do M08 antes de Custo de um pedido (M15), que pode virar `aprofunda`; autorizar e capturar pagamento aparece no caso do M11 sem lição dona (cabe no M07).
+- **Quase duplicatas para decidir se viram reuso:** `validade-da-posicao` (M18) × `presenca-com-prazo` (M16); `catalogo-de-inquilinos` (M20) × `shard-logico` (M13); `passo-registrado-do-agente` (M24) × `log-de-auditoria` (M20). Já resolvido: o M27 reusa `reescrita-total` do M25.
+- **Palavras com mais de um sentido na trilha:** "token" (sessão, modelo de linguagem, cerca e outros), "estacionamento" (conceito do M01 e o estacionamento de carros do caso do M27) e "registro de decisão", em negrito nos dois encurtadores, antes de Decidir em grupo (M28).
+- **Fatos a conferir antes de publicar:** prazos legais de guarda (M20 e M21) e distâncias e latências entre regiões (M26).
+- **Formato dos extras:** M27 e M28 mostram módulos de código e times no diagrama; talvez peçam um tipo de peça novo em `EntityKind` e uma legenda para a seta "depende de".
+- **Métricas novas.** Cada doc propõe as suas em Pendências; juntar numa lista única de `MetricId` antes de escrever o primeiro item do M02, para evitar sinônimos.
+- **Pendências desatualizadas.** Os docs de cada lote foram escritos em paralelo; algumas Pendências dizem que outro doc "ainda não existe" ou pedem para conferir ids. Valem os ids atuais dos docs.
 - **Ids de conceito iguais a ids de lição** (`orcamento-de-erro`, `disjuntor` e outros) são permitidos: conceitos e itens são mapas separados no `index.ts`.
 - **Crescimento depois de Mais de um servidor.** Quando a lição for escrita, o caso passa de 8 para 4 conceitos e só revisa instância, balanceador, sem estado e N+1.
 
