@@ -49,6 +49,8 @@ A ordem importa: duplicação eliminada à custa de intenção obscura viola a r
 
 **Otimização prematura.** É gastar esforço e clareza em eficiência de partes não medidas. A formulação original: ignorar pequenas eficiências na grande maioria dos casos, **mas não perder as oportunidades no pequeno trecho realmente crítico**, que se identifica por **medição**, porque a intuição sobre onde está o gargalo costuma falhar. É o mesmo raciocínio de YAGNI aplicado a desempenho: pagar complexidade agora por um benefício que não foi demonstrado. A mecânica de medir e otimizar está em [escalabilidade-e-performance](../escalabilidade-e-performance/).
 
+**Complexidade se conserva.** Lei de Tesler (lei da conservação da complexidade): todo sistema tem uma quantidade de complexidade inerente que não se elimina, só se desloca entre o sistema e quem o usa. Larry Tesler defendia que o engenheiro gaste uma semana a mais para reduzir a complexidade em vez de fazer milhões de usuários gastarem um minuto cada. Aplicada ao código: abstração, biblioteca e módulo que "simplificam" o uso costumam só empurrar a complexidade para quem implementa ou para outro consumidor.
+
 **Escopo deste tópico.** A mecânica passo a passo de extrair e de reverter (inline, narrow, delete) está em [23-refatoracao](./23-refatoracao/INDICE.md). MVP e arquitetura mínima como decisão de produto estão em [planejamento-e-requisitos](../planejamento-e-requisitos/). Gestão de débito técnico está em [decisoes-e-documentacao](../decisoes-e-documentacao/). Aqui está o **critério** de quando abstrair, duplicar ou desfazer.
 
 ## Regras
@@ -73,6 +75,7 @@ A ordem importa: duplicação eliminada à custa de intenção obscura viola a r
 18. **DEVE** apoiar a política "simples agora, evoluir depois" em testes automatizados e refatoração contínua. Porque: sem essas práticas a mudança tardia é cara, e adiar a flexibilidade deixa de ser racional (ver nota abaixo).
 19. **EVITAR** reescrever em nome de "limpeza" código alheio que funciona sem alinhar com o time, e **EVITAR** tratar "zero duplicação" como métrica de qualidade. Porque: reduzir duplicação dá sensação de progresso mensurável, mas pode trocar flexibilidade por brevidade e danificar a colaboração.
 20. **DEVERIA** deixar duplicação temporária e consciente (marcada, com motivo) durante a exploração de um conceito novo, e extrair quando o padrão estiver claro. Porque: é mais barato gerenciar duplicação provisória que se recuperar de uma abstração incorreta.
+21. **DEVE** decidir de forma explícita quem absorve a complexidade inerente de uma capacidade (autor da abstração, consumidor, outro módulo ou o usuário) e registrar a decisão. Porque: a complexidade inerente não desaparece, só muda de lugar; ela deve ficar com quem a entende e a paga uma vez, não com cada consumidor.
 
 ## Decisões
 
@@ -99,6 +102,8 @@ A ordem importa: duplicação eliminada à custa de intenção obscura viola a r
 > Nota (posição minoritária): quando o custo de mudança é alto por razões fora do código (sem testes, contrato público, hardware, regulação), a evidência a favor de YAGNI enfraquece. Nesses casos, flexibilidade prevista pode ser hedge razoável. A posição dominante diz que mesmo assim se deve errar para o lado do simples, porque estruturas especulativas costumam acertar pouco e custar sempre.
 
 > Nota (posição minoritária): alguns autores relativizam "limpeza" como objetivo: tratam o código limpo como defesa contra a incerteza, não como meta, e aconselham seguir as regras por um tempo para aprender e depois soltá-las. Não contradiz as regras acima; reforça que cada abstração deve se justificar por resultado de engenharia (facilidade de mudar), não por estética.
+
+> Nota (posição minoritária): Bruce Tognazzini contesta a lei como absoluta: as pessoas resistem a ter a complexidade removida; ao simplificar a ferramenta, usuários tentam tarefas mais complexas e a complexidade reaparece em outra forma. A lei vale para complexidade inerente; a acidental pode e deve ser eliminada.
 
 ## Checklist
 
@@ -212,6 +217,7 @@ Exemplo de YAGNI: um requisito pede exportar relatório em um formato. Não cria
 
 **Blogs**
 
+- Laws of UX, "Tesler's Law" — https://lawsofux.com/teslers-law/ — embasa: enunciado da lei, origem em Larry Tesler (Xerox PARC, meados dos anos 1980, entrevista em *Designing for Interaction*), crítica de Tognazzini.
 - Sandi Metz, "The Wrong Abstraction" — https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction — embasa: sequência de formação da abstração errada, "duplicação custa muito menos que a abstração errada", falácia do custo afundado e remédio (inline, podar, apagar, reabstrair).
 - Martin Fowler, "Yagni" — https://martinfowler.com/bliki/Yagni.html — embasa: os quatro custos (construção, atraso, carregamento, reparo), o que YAGNI não significa, dependência de código maleável.
 - Martin Fowler, "Beck Design Rules" — https://martinfowler.com/bliki/BeckDesignRules.html — embasa: as quatro regras do design simples em ordem, e a relação entre eliminar duplicação e revelar intenção.
@@ -223,5 +229,6 @@ Exemplo de YAGNI: um requisito pede exportar relatório em um formato. Não cria
 
 **Sites/guias de referência**
 
+- Verbete "Law of conservation of complexity" — https://en.wikipedia.org/wiki/Law_of_conservation_of_complexity — embasa: enunciado ("complexidade que não pode ser removida nem escondida"), pergunta de quem deve arcar com ela, objeção de Tognazzini (única crítica apresentada).
 - Verbete "Don't repeat yourself" — https://en.wikipedia.org/wiki/Don%27t_repeat_yourself — embasa: enunciado de DRY, origem, WET e a posição "AHA" (evitar abstrações apressadas).
 - Verbete "Rule of three (computer programming)" — https://en.wikipedia.org/wiki/Rule_of_three_(computer_programming) — embasa: formulação e atribuição da regra de três, racional (custo de manutenção de três cópias) e ressalva de extração precoce travar abstração errada.

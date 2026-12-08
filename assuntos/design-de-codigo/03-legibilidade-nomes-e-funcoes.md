@@ -24,7 +24,7 @@ relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-co
 
 **Intenção × implementação.** O critério mais útil para dividir funções é separar *o que* um trecho faz (intenção, que vira o nome) de *como* faz (implementação, que fica no corpo). Se o leitor precisa estudar um trecho para descobrir o que ele faz, esse trecho merece um nome. Contagem de linhas é só um sintoma.
 
-**Expressivo × engenhoso.** Código expressivo deixa a primeira suposição do leitor correta. Código engenhoso economiza caracteres ou exibe truque e obriga o leitor a decodificar. Quando os dois conflitam, vence o expressivo.
+**Expressivo × engenhoso.** Código expressivo deixa a primeira suposição do leitor correta. Código engenhoso economiza caracteres ou exibe truque e obriga o leitor a decodificar. Quando os dois conflitam, vence o expressivo. Lei de Kernighan: depurar é duas vezes mais difícil do que escrever o programa; logo, quem escreve com toda a esperteza de que é capaz não terá esperteza suficiente para depurá-lo.
 
 **Nomear é projetar.** Um nome difícil de encontrar costuma indicar que a entidade faz coisas demais ou que o conceito está mal delimitado. Nomear é parte do design, não revestimento posterior.
 
@@ -64,7 +64,7 @@ relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-co
 22. **DEVERIA** nomear condições compostas (extrair para variável ou predicado com nome de domínio) quando tiverem mais de um operador lógico ou negação. Porque: o nome documenta o porquê da condição; a expressão crua só mostra o como.
 23. **DEVERIA** limitar o aninhamento a dois ou três níveis e reduzir além disso extraindo função ou invertendo condições. Porque: a profundidade correlaciona com o número de estados que o leitor precisa rastrear.
 24. **EVITAR** retorno antecipado quando houver recurso a liberar ou invariante de saída que dependa de ponto único de saída e a linguagem não garantir a liberação automática. Porque: a guarda não deve vazar recurso. Em geral, os mecanismos de liberação automática removem esse conflito.
-25. **EVITAR** código engenhoso: expressões densas em uma linha, efeitos dentro de condições, truques de precedência, reaproveitamento de variável para dois fins. Porque: ganha-se brevidade e perde-se a primeira leitura correta.
+25. **EVITAR** código engenhoso: expressões densas em uma linha, efeitos dentro de condições, truques de precedência, reaproveitamento de variável para dois fins. Porque: ganha-se brevidade e perde-se a primeira leitura correta. Escreva abaixo do seu limite de esperteza, para sobrar capacidade na depuração (lei de Kernighan).
 
 ### Comentários
 
@@ -219,6 +219,7 @@ Contraexemplo de fragmentação excessiva: dividir `calcularTotal` em `somarIten
 
 **Livros**
 
+- Brian W. Kernighan e P. J. Plauger, *The Elements of Programming Style*, 2ª ed., cap. 2 (não aberto: citado por conhecimento consolidado; a citação e a atribuição foram confirmadas nas páginas abaixo, que não dão o ano da edição) — https://www.linusakesson.net/programming/kernighans-lever/index.php e https://en.wikiquote.org/wiki/Brian_Kernighan — embasa: lei de Kernighan (depurar é duas vezes mais difícil que escrever).
 - John Ousterhout, *A Philosophy of Software Design*, caps. 12 a 14, 17 e 18 (comentários, nomes, consistência, código óbvio) — https://dev.to/markadel/a-philosophy-of-software-design-summary-pk9 — embasa: resumo por capítulo (não é o texto do livro); comentários como registro do que o código não expressa, nomes precisos, consistência, código óbvio, e a divergência com a visão de que comentário é falha.
 - Robert C. Martin, *Clean Code*, cap. 3 (Funções) — https://nicolecarpenter.github.io/2016/03/07/clean-code-chapter-3-functions.html — embasa: notas de leitura do capítulo (não é o texto do livro); funções pequenas, uma coisa só, níveis de abstração, poucos parâmetros, ausência de efeitos colaterais, separação comando × consulta.
 - Dustin Boswell e Trevor Foucher, *The Art of Readable Code*, caps. 2 a 4 (nomes que carregam informação, nomes sem ambiguidade, estética) (não aberto: citado por conhecimento consolidado) — embasa: nomes com unidade e informação embutida, booleanos legíveis, formatação como pista de estrutura; confirmado nas regras equivalentes do guia de estilo e no resumo de Ousterhout acima.

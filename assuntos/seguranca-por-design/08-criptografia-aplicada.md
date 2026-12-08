@@ -9,7 +9,7 @@ relacionados: [seguranca-por-design/01-principios-de-design-seguro, seguranca-po
 
 ## Conceitos
 
-**Princípio central.** Quem projeta sistemas não inventa algoritmos, modos de operação, protocolos de handshake nem formatos de mensagem. Escolhe construções de alto nível, já revisadas, expostas por bibliotecas mantidas, e usa-as pelo caminho padrão. Quase todas as falhas reais em código de aplicação vêm do uso (nonce repetido, comparação ingênua, aleatoriedade fraca, validação de certificado desligada), não da quebra matemática da primitiva.
+**Princípio central.** Quem projeta sistemas não inventa algoritmos, modos de operação, protocolos de handshake nem formatos de mensagem. Escolhe construções de alto nível, já revisadas, expostas por bibliotecas mantidas, e usa-as pelo caminho padrão. Quase todas as falhas reais em código de aplicação vêm do uso (nonce repetido, comparação ingênua, aleatoriedade fraca, validação de certificado desligada), não da quebra matemática da primitiva. Lei de Schneier: qualquer pessoa, do amador ao melhor criptógrafo, cria um algoritmo que ela mesma não consegue quebrar; isso não é evidência de segurança. Evidência vem só de análise pública prolongada por quem tem experiência em quebrar cifras, e cifras não publicadas costumam ser muito fracas.
 
 **Qual primitiva resolve qual problema.**
 
@@ -44,7 +44,7 @@ relacionados: [seguranca-por-design/01-principios-de-design-seguro, seguranca-po
 **Escolha e uso de primitivas**
 
 1. **DEVE** usar bibliotecas criptográficas mantidas e de alto nível (interfaces "cifrar/decifrar", "assinar/verificar") em vez de montar primitivas de baixo nível. Porque: a maioria dos desastres está na composição, não no algoritmo.
-2. **DEVE** tratar a criação de algoritmo, modo de operação, protocolo ou formato próprio como proibida. Porque: construções caseiras não passam pelo escrutínio público que dá confiança às demais.
+2. **DEVE** tratar a criação de algoritmo, modo de operação, protocolo ou formato próprio como proibida. Porque: construções caseiras não passam pelo escrutínio público que dá confiança às demais. Também porque o autor não conseguir quebrar a própria construção prova pouco (lei de Schneier): só anos de criptoanálise pública dão base para confiar.
 3. **DEVE** cifrar sempre com AEAD (AES-GCM, AES-CCM, ChaCha20-Poly1305 ou construção equivalente). Porque: cifra sem autenticação permite alterar o texto cifrado de forma controlada e abre ataques de oráculo.
 4. **DEVE** rejeitar integralmente qualquer mensagem cuja etiqueta não confira, sem diferenciar a causa da falha para o chamador externo. Porque: mensagens de erro distintas viram oráculo.
 5. **DEVE** usar chaves simétricas de 256 bits para dados de vida longa. Porque: custo marginal baixo e margem contra avanços (inclusive quânticos).
@@ -260,11 +260,13 @@ canal = abrir_canal_seguro(
 
 **Artigos/papers**
 
+- Bruce Schneier, "Memo to the Amateur Cipher Designer", Crypto-Gram, 15 out. 1998 — https://www.schneier.com/crypto-gram/archives/1998/1015.html — embasa: resistência de cifra provada por análise pública, não pela falha do autor em quebrá-la; cifras não publicadas costumam ser muito fracas.
 - IETF, *RFC 5116: An Interface and Algorithms for Authenticated Encryption* — https://www.rfc-editor.org/rfc/rfc5116 — embasa: interface AEAD, unicidade de nonce, nonce de 12 octetos com campo fixo e contador, persistência do contador, risco de repetição em VM, consequências da reutilização em GCM e CCM.
 - IETF, *RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3* — https://www.rfc-editor.org/rfc/rfc8446 — embasa: segredo antecipado obrigatório, remoção de suítes estáticas, compressão e renegociação, proteção contra rebaixamento, ausência de garantia de não repetição em 0-RTT, CertificateVerify na autenticação mútua (aberto: primeiros ~100 mil caracteres; esquema de chaves e limites de atualização não lidos).
 
 **Blogs**
 
+- Bruce Schneier, "Schneier's Law", blog, abr. 2011 — https://www.schneier.com/blog/archives/2011/04/schneiers_law.html — embasa: enunciado e origem da lei (observação de 1998, nome dado por Cory Doctorow em 2004; ideia anterior em Babbage e Kahn).
 - Latacora, *Cryptographic Right Answers* — https://www.latacora.com/blog/cryptographic-right-answers/ — embasa: lista de escolhas por problema, nonce estendido, tamanho de chave, hash, MAC com comparação segura, aleatoriedade do sistema operacional, o que evitar, posições minoritárias das notas.
 - Cloudflare, *The state of the post-quantum Internet (2025)* — https://blog.cloudflare.com/pq-2025/ — embasa: troca de chaves híbrida já implantada em larga escala, estado de assinaturas e certificados pós-quânticos, tamanho de certificados como obstáculo, conselho de inventário e automação de emissão.
 

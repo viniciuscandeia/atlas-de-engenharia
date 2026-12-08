@@ -22,6 +22,8 @@ relacionados: [planejamento-e-requisitos/01-fundamentos-de-requisitos, planejame
 
 **Estimativas são sistematicamente otimistas.** O erro não é aleatório: é enviesado para baixo. Causas: *falácia do planejamento* (planejadores olham os detalhes do próprio plano, a "visão de dentro", e ignoram a distribuição de resultados de projetos parecidos), ancoragem em valores convenientes, excesso de confiança, pressão para agradar (representação estratégica) e a lei de Hofstadter: sempre leva mais tempo do que se espera, mesmo considerando a lei. Saber do viés não o elimina: a correção tem de ser de método (dados, faixas, visão de fora).
 
+> Nota (regra dos noventa-noventa): aforismo atribuído a Tom Cargill (Bell Labs) e difundido por Jon Bentley na coluna "Programming Pearls" da *Communications of the ACM* de setembro de 1985 (onde recebeu o nome "regra da credibilidade"): os primeiros 90% do código consomem os primeiros 90% do tempo, e os 10% restantes consomem os outros 90%. A soma passa de 100% de propósito: é ironia sobre cronogramas estourados, não medição (a Wikipedia o chama de aforismo bem-humorado, e nenhuma fonte aberta apresenta medição que fixe os percentuais). Uso legítimo: lembrar que integração, endurecimento, correção de arestas e implantação costumam ser subestimados e justificar reserva explícita de tempo para eles (ver regra 14 e o antipadrão de estimar só o desenvolvimento). Não usar os números como fator de multiplicação.
+
 **Visão de dentro × visão de fora.**
 
 - *Visão de dentro*: decompor o trabalho específico e somar. Útil para entender o trabalho, tende ao otimismo.
@@ -251,3 +253,6 @@ a cada ciclo:
 - Agile Alliance, Glossary: "Planning Poker" — https://agilealliance.org/glossary/planning-poker — embasa: procedimento do planning poker, não forçar consenso, origem (Delphi em banda larga, Grenning, Cohn).
 - Wikipedia, "Three-point estimation" — https://en.wikipedia.org/wiki/Three-point_estimation — embasa: fórmulas triangular e PERT, soma de variâncias, intervalos de confiança, limitações.
 - Wikipedia, "Hofstadter's law" — https://en.wikipedia.org/wiki/Hofstadter%27s_law — embasa: enunciado e origem da lei de Hofstadter, vínculo com a falácia do planejamento.
+- Wikipedia, "Ninety–ninety rule" — https://en.wikipedia.org/wiki/Ninety%E2%80%93ninety_rule — embasa: atribuição a Cargill, difusão por Bentley (CACM, setembro de 1985, nome "regra da credibilidade"), enunciado, caracterização como aforismo humorístico e não medição; a própria página sinaliza falta de citações e de fonte primária de Cargill.
+- Hacker's Dictionary (lysator), "ninety-ninety rule" — https://www.lysator.liu.se/hackdict/split/ninety-ninety_rule.html — embasa: segunda fonte independente do enunciado, da atribuição a Cargill e da coluna de Bentley de setembro de 1985 (a coluna original, em PDF e na biblioteca digital da ACM, não pôde ser aberta).
+- dwmkerr, *hacker-laws* (seção 90–90 Rule) — https://github.com/dwmkerr/hacker-laws — embasa: leitura como reinterpretação irônica do princípio de Pareto sobre a dificuldade de concluir trabalho de engenharia.

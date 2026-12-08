@@ -433,6 +433,10 @@ tipo: registro bruto de fontes
   - fonte: Tania Lorido-Botran, Jose Miguel-Alonso, Jose A. Lozano, *A Review of Auto-scaling Techniques for Elastic Applications in Cloud Environments* (Journal of Grid Computing, 2014)
   - tópicos: 23-elasticidade-e-autoscaling
   - embasa: (cópia de pré-publicação distribuída em material de curso) — embasa: taxonomia (limiar, controle, aprendizado por reforço, teoria de filas, séries temporais), definição de regras por limiar com persistência e inércia, cooldown contra oscilação, atraso de aquisição de máquina (valor de 2014), reativa × proativa.
+- https://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf
+  - fonte: Flajolet, Fusy, Gandouet, Meunier, *HyperLogLog: the analysis of a near-optimal cardinality estimation algorithm* (AofA 2007)
+  - tópicos: 10-reducao-de-trabalho-no-caminho-da-requisicao
+  - embasa: estimador de cardinalidade em passagem única, erro padrão relativo cerca de 1,04/√m, cardinalidades acima de 10^9 com 2% em 1,5 kB, paralelização.
 
 - https://arxiv.org/abs/2004.01668
   - fonte: Cormode et al., sketch de erro relativo em posto para quantis (arXiv 2004.01668; não é o artigo original do KLL)
@@ -1273,6 +1277,38 @@ tipo: registro bruto de fontes
   - fonte: Documentação do núcleo Linux, controle de largura de banda de CPU
   - tópicos: 08-eficiencia-de-processamento-e-memoria
   - embasa: cota e período, estrangulamento, consumo paralelo da cota, contadores de estrangulamento.
+- https://lawsofux.com/doherty-threshold/
+  - fonte: Laws of UX, *Doherty Threshold* (fonte secundária)
+  - tópicos: 07-orcamento-de-latencia
+  - embasa: atribuição a Doherty e Thadani (IBM, 1982) e valor de 400 ms em lugar do padrão anterior de 2 s; o artigo original não foi lido.
+- https://uxpickle.com/glossary/doherty-threshold/
+  - fonte: UX Pickle, glossário (fonte secundária)
+  - tópicos: 07-orcamento-de-latencia
+  - embasa: ressalva de que 400 ms não é achado enunciado no artigo original, e sim resumo posterior.
+- https://en.wikipedia.org/wiki/Wirth%27s_law
+  - fonte: Wikipédia, *Wirth's law* (fonte secundária)
+  - tópicos: 08-eficiencia-de-processamento-e-memoria
+  - embasa: enunciado, atribuição a Reiser no artigo de Wirth (1995), causas, variantes (Gates, May) e ressalva de regra empírica sem dados quantitativos.
+- https://redis.io/docs/latest/develop/data-types/probabilistic/
+  - fonte: Redis, documentação de estruturas probabilísticas (índice)
+  - tópicos: 10-reducao-de-trabalho-no-caminho-da-requisicao
+  - embasa: enquadramento: aproximações de contagens, frequências e rankings em troca de eficiência.
+- https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/
+  - fonte: Redis, *Bloom filter*
+  - tópicos: 10-reducao-de-trabalho-no-caminho-da-requisicao
+  - embasa: ausência garantida, presença estimada, falso positivo crescente acima da capacidade, ~9,6 bits por item a 1%.
+- https://redis.io/docs/latest/develop/data-types/probabilistic/hyperloglogs/
+  - fonte: Redis, *HyperLogLog*
+  - tópicos: 10-reducao-de-trabalho-no-caminho-da-requisicao
+  - embasa: até 12 kB, erro padrão 0,81%, união por mesclagem.
+- https://redis.io/docs/latest/develop/data-types/probabilistic/count-min-sketch/
+  - fonte: Redis, *Count-min sketch*
+  - tópicos: 10-reducao-de-trabalho-no-caminho-da-requisicao
+  - embasa: superestimativa por colisões, limiar de ruído = erro × total, mesclagem de sketches.
+- https://redis.io/docs/latest/develop/data-types/probabilistic/top-k/
+  - fonte: Redis, *Top-K*
+  - tópicos: 10-reducao-de-trabalho-no-caminho-da-requisicao
+  - embasa: sketch mais heap de K itens, dispensa conjunto ordenado quando K é pequeno.
 
 ## Problemas relatados
 

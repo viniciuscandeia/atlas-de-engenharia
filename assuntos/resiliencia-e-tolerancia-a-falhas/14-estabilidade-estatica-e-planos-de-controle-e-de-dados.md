@@ -34,6 +34,8 @@ Duas consequências concretas:
 
 **Relação com metaestabilidade.** Uma falha metaestável é um estado ruim que persiste mesmo após a remoção do gatilho, sustentado por um laço de realimentação (amplificação de trabalho, perda de eficiência). Modos de recuperação bimodais são fontes clássicas desse laço. Ver [03](./03-falhas-em-cascata-sobrecarga-e-metaestabilidade.md).
 
+**Evacuação de zona (deslocamento zonal).** Retirar de forma deliberada o tráfego de uma zona de disponibilidade para as demais da mesma região, sem esperar que a zona "morra". É uma **mitigação temporária** para falha parcial ou cinza (energia, hardware, implantação ruim, perda de pacotes entre zonas), em que as verificações de saúde não retiram a zona sozinhas e a decisão costuma ser humana. É a aplicação operacional da estabilidade estática: só funciona se a capacidade das zonas restantes já existe (N-1) e se o gatilho não depende do plano de controle da região afetada. A evacuação de região inteira está em [arquitetura multirregião](./18-arquitetura-multi-regiao.md); a verificação de que a perda de zona é suportável, em [redundância e domínios de falha](./15-redundancia-e-dominios-de-falha.md). Limites: conexões já abertas continuam a chegar à zona evacuada até reconectarem, e o mecanismo só remove a zona do roteamento das camadas que o suportam.
+
 ## Regras
 
 1. **DEVE** separar explicitamente plano de controle e plano de dados em componentes distintos, com escala, implantação e domínios de falha independentes. Porque: as metas de disponibilidade, o volume e a complexidade são diferentes, e acoplá-los faz o plano de dados herdar a fragilidade do de controle.
@@ -59,6 +61,11 @@ Duas consequências concretas:
 21. **DEVERIA** separar mecanismo de política: construir o sistema de atualização tão rápido quanto jamais precisará ser e impor limites de taxa por política por cima; o push de emergência é o push normal com o limite elevado, não um caminho paralelo. Porque: caminhos de exceção raramente exercitados falham quando necessários.
 22. **DEVERIA** manter capacidade manual de intervenção (runbooks ensaiados, acesso de emergência) mesmo com automação madura. Porque: a prática dos operadores se perde e o caminho manual pode quebrar sem ninguém notar.
 23. **EVITAR** sinais implícitos de segurança como gatilho de ação destrutiva ("disco sem uso", "lista vazia"). Porque: a premissa implícita falha em casos limite e a ação é irreversível.
+24. **DEVE** ter capacidade pré-provisionada nas zonas restantes antes de evacuar uma zona (folga para o pico com uma zona fora, regra 6) e conferir essa folga antes de acionar. Porque: evacuar sem folga transforma falha parcial em sobrecarga total e em cascata nas zonas sãs.
+25. **DEVE** poder acionar a evacuação por mecanismo de plano de dados (chamada direta, poucas dependências, credenciais já guardadas, ferramenta hospedada fora da zona e da região afetadas), e não por fluxo que dependa do plano de controle ou do sistema degradado. Porque: o gatilho que falha junto com o incidente não existe quando é preciso.
+26. **DEVE** ensaiar a evacuação e o retorno regularmente, de preferência em produção, medindo o tempo até o tráfego sair e a capacidade observada. Porque: mecanismo nunca exercitado falha na primeira vez em que é necessário.
+27. **DEVERIA** tornar a evacuação reversível e com prazo (expira sozinha; estender exige decisão explícita) e restaurar o tráfego em frações crescentes, com checagem de erro a cada passo. Porque: a mitigação é temporária, e devolver tudo de uma vez a uma zona recém-recuperada, com caches frios, provoca segunda falha.
+28. **DEVERIA** limitar o tempo de vida das conexões dos clientes. Porque: conexões abertas antes da evacuação ignoram o roteamento novo e mantêm parte do tráfego na zona ruim.
 
 ## Decisões
 
@@ -71,6 +78,9 @@ Duas consequências concretas:
 | Falha de um domínio deve ser invisível | Pré-provisionar folga e roteamento por saúde; sem reação | Se custo inviável, aceitar degradação documentada e priorizar funções críticas |
 | Poucos domínios (2 ou 3) e custo de folga alto | Reduzir custo adicionando domínios menores, ou reservar folga só para tráfego crítico (ver [13](./13-degradacao-graciosa-e-fallbacks.md)) | Se baixo custo importa mais, aceitar reação com ciência de que é bimodal e testar |
 | Caminho de chamada tem muitos serviços regionais em cadeia | Manter requisições dentro do mesmo domínio (zonal chamando zonal) nos componentes de caminho de dados fundamentais | Para serviços de borda e simples, regional chama regional |
+| Uma zona está degradada (falha cinza ou parcial), as demais têm folga para o pico e a causa é local à zona | Evacuar a zona por mecanismo de plano de dados, com prazo, e acompanhar erro e saturação nas zonas restantes | Se a folga não existe, evacuar piora: aplicar load shedding e degradação ([12](./12-load-shedding.md), [13](./13-degradacao-graciosa-e-fallbacks.md)) |
+| A degradação é de todas as zonas (mudança ruim, dependência compartilhada, defeito de software) | Não evacuar; reverter a mudança ou isolar a dependência | Evacuar só ajuda se a falha for realmente zonal |
+| A degradação é breve, autolimitada e a verificação de saúde já retira a zona | Esperar e observar, com limite de tempo definido | Se persiste além do limite ou o erro cresce, evacuar |
 | Estado de segurança (revogação, permissão) fica velho | Usar o melhor dado conhecido, negar por padrão nas decisões ambíguas de alto risco, alarmar | Para dados não sensíveis, continuar com o último valor |
 | Automação de recuperação pode apagar, reiniciar em massa ou repovoar | Limites de taxa, escopo mínimo, confirmação humana acima do limite | Para ações reversíveis e de pequeno raio, executar e notificar |
 | Reiniciar em massa deixaria caches vazios | Aquecer cache de forma gradual, ou reduzir carga antes de reiniciar | Sem cache crítico, reiniciar em ondas |
@@ -127,6 +137,9 @@ Duas consequências concretas:
 | Automação interpreta lista vazia como "todos" | Validação explícita: vazio, nulo ou ausente aborta |
 | Automação reexecuta cegamente após erro | Limite de tentativas, parada e notificação humana |
 | Reinício em massa deixa cache vazio e sobrecarrega a origem | Aquecimento gradual, prioridade para requisições novas, evitar reinício simultâneo |
+| Evacuação de zona só é possível pelo console do provedor ou por ferramenta hospedada na zona afetada | Acionamento por plano de dados, ferramenta e credenciais fora da zona e da região afetadas |
+| Evacuação de zona sem folga calculada, ou nunca ensaiada | Pré-provisionar N-1, conferir folga antes de acionar e ensaiar com retorno gradual |
+| Zona evacuada "temporariamente" há semanas, sem prazo nem restauração | Prazo com expiração, retorno gradual e revisão da redundância perdida |
 | Estabilidade estática aplicada só à computação | Aplicar também a bancos, armazenamento, balanceadores e filas |
 | Equipe só consegue operar manualmente em teoria | Exercícios regulares dos caminhos manuais |
 
@@ -217,4 +230,7 @@ funcao reiniciar_nos(lista, max_por_janela, janela):
 
 **Sites/guias de referência**
 
+- AWS, *Zonal shift in ARC* — https://docs.aws.amazon.com/r53recovery/latest/dg/arc-zonal-shift.html — embasa: deslocamento zonal como mitigação temporária para zona prejudicada, pré-escalonamento obrigatório antes de acionar, cancelamento a qualquer momento, expiração inicial de 1 minuto a 72 horas, prorrogável.
+- AWS, *Best practices for zonal shifts in ARC* — https://docs.aws.amazon.com/r53recovery/latest/dg/route53-arc-best-practices.zonal-shifts.html — embasa: pré-escalonar folga para o pico com uma de três réplicas fora, limitar o tempo de conexão dos clientes (o roteamento afeta só novas conexões), testar o acionamento antecipadamente, preferir operações de plano de dados na recuperação, uso apenas temporário.
+- Slack Engineering, *Slack's Migration to a Cellular Architecture* — https://slack.engineering/slacks-migration-to-a-cellular-architecture/ — embasa (fonte independente da AWS): drenagem de zona como mitigação genérica acionada por decisão humana em falha cinza, mecanismo que não depende da zona drenada, meta de esvaziar em 5 minutos, drenagem e retorno graduais (granularidade de cerca de 1%).
 - AWS Well-Architected Framework, Reliability Pillar, REL11-BP05 "Use static stability to prevent bimodal behavior" — https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_withstand_component_failures_static_stability.html — embasa: definição de comportamento bimodal, antipadrões (provisionar durante a falha, estabilidade só para computação), custo vs benefício, exemplo de atualização de configuração em cadência fixa com uso do último valor em cache.

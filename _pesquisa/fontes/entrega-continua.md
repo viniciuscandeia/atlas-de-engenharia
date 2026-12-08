@@ -94,6 +94,7 @@ Limites conhecidos da pesquisa: o texto dos livros Continuous Delivery, Accelera
 | https://itrevolution.com/articles/measure-software-delivery-performance-four-key-metrics/ | 15 | Definições originais de Accelerate, proxies, ressalvas de medição |
 | https://lethain.com/migrations/ | 16 | Playbook derisk, enable, finish; liderança prioriza; migração abandonada (via resumo do WebFetch) |
 | https://www.martinfowler.com/delivery.html | 17 | Práticas de entrega e antipadrões (floco de neve, ramos longos) |
+| https://fs.blog/chestertons-fence/ | 16 | Cerca de Chesterton: formulação do princípio, descobrir a razão de existir antes de remover, motivo possivelmente falho ou obsoleto; a página não nomeia a obra de Chesterton |
 | https://engineering.fb.com/2014/01/07/core-infra/scaling-mercurial-at-facebook/ | 18 | Repositório único em escala, monitor de arquivos, busca sob demanda |
 | https://monorepo.tools/ | 18 | Definição de monorepo, afetados, cache, execução distribuída |
 | https://nx.dev/ci/features/affected | 18 | Cálculo de afetados, base em CI, arquivo de bloqueio |
@@ -148,6 +149,7 @@ Limites conhecidos da pesquisa: o texto dos livros Continuous Delivery, Accelera
 | https://developer.hashicorp.com/well-architected-framework/optimize-systems/lifecycle-management/decommission-infrastructure | 16 | Inventário, dependências, remoção em fases, backups, verificação, órfãos |
 | https://docs.aws.amazon.com/prescriptive-guidance/latest/migration-app-retirement-best-practices/best-practices.html | 16 | Dependências, comunicação, desligamento controlado, ferramentas operacionais, nomes, dados, backups, licenças |
 | https://learn.microsoft.com/mt-mt/azure/cloud-adoption-framework/migrate/decommission-source-workload | 16 | Critérios de descomissionamento e período de fallback |
+| https://en.wikipedia.org/wiki/Wikipedia:Chesterton%27s_fence | 16 | Ensaio sobre a cerca de Chesterton: origem em *The Thing* (1929), capítulo "The Drift from Domesticity", aplicação (pesquisar o histórico antes de remover) e limites (não define quanta investigação basta) |
 
 ## Problemas e limites por tópico
 
@@ -166,6 +168,6 @@ Limites conhecidos da pesquisa: o texto dos livros Continuous Delivery, Accelera
 - 13: capítulos de GitOps and Kubernetes (403) não abertos; glossário OpenGitOps 404; página do Meta é só descrição de episódio.
 - 14: página de aprovação de mudança de continuousdelivery.com 404; Accelerate e The DevOps Handbook não abertos; artigo Pragmatic Engineer parcialmente pago; sem fonte aberta para prazo de retenção de registros; fatos de congelamento vêm de relatos de prática.
 - 15: Fowler FourKeyMetrics 404 e ACM/CACM 403; faixas numéricas elite e baixo omitidas; valores do exemplo de mapa de fluxo de valor são fictícios.
-- 16: cap. 8 de Kill It with Fire e livro de Newman não acessados; martinfowler.com devolveu 403 nesse tópico; lethain.com lida via resumo.
+- 16: cap. 8 de Kill It with Fire e livro de Newman não acessados; martinfowler.com devolveu 403 nesse tópico; lethain.com lida via resumo; cerca de Chesterton: *The Thing* não aberto, obra e capítulo só pelo ensaio da Wikipedia.
 - 17: minimumcd.org e practices.minimumcd.org abertos sem texto útil (árvore interativa), não embasam regra; Accelerate e Release It! não abertos; dzone.com 403; trecho do InformIT com mapeamento parcialmente inferido.
 - 18: CACM (Potvin e Levenberg) retornou HTTP 403 e Jaspan et al. (ICSE-SEIP 2018) retornou 404, ambos não abertos nem citados; Continuous Delivery não aberto (citado por conhecimento consolidado, regras confirmadas pelo cap. 16 do livro do Google); PDF de Build Systems à la Carte legível só via pdftotext local sobre o arquivo salvo pelo WebFetch; reproducible-builds.org/docs/ lista fontes de variância só como títulos, detalhes vêm de conhecimento geral; página do Bazel sobre execução remota não detalha requisitos nem armadilhas, pontos vindos do cap. 18 do livro do Google; vendoring dentro do repositório tratado pelo cap. 18, o cap. 21 não o discute separadamente.

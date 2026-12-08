@@ -34,6 +34,8 @@ Existem três modelos dominantes, em ordem crescente de descentralização:
 
 A reversibilidade calibra tudo: decisão fácil de desfazer pede pouco rigor e decisão cara de reverter pede documento, consulta ampla e prazo de comentários.
 
+**Lei da trivialidade (bikeshedding).** C. Northcote Parkinson (*Parkinson's Law*, 1957): em reuniões, o tempo dedicado a cada item da pauta tende a ser inversamente relacionado ao dinheiro envolvido, porque todos entendem o item trivial e se sentem qualificados para opinar, enquanto o item complexo passa sem escrutínio (no exemplo de Parkinson, um comitê gasta pouco tempo com um reator caro e muito com o abrigo de bicicletas). Poul-Henning Kamp popularizou o rótulo "bikeshed" na comunidade BSD em 1999, num e-mail sobre uma discussão acalorada em torno de um detalhe pequeno de um comando. Aplicada a revisão de arquitetura: o debate converge para o que todos entendem (nomes, formatação, cor, escolha de biblioteca de pouca consequência) e deixa de fora a decisão cara de reverter. Ressalva: o comitê do exemplo é fictício e a proporção inversa é afirmação retórica, não medida; a Wikipedia cita pesquisa comportamental recente que sustenta um padrão parecido (deliberar demais em decisões pequenas e de menos nas grandes), que não foi aberta aqui.
+
 ## Regras
 
 1. **DEVE** escrever um documento de design quando o problema ou a solução for ambígua, quando a decisão for cara de reverter ou quando afetar várias equipes. Porque: o valor está em achar falhas cedo, quando mudar custa pouco.
@@ -61,6 +63,7 @@ A reversibilidade calibra tudo: decisão fácil de desfazer pede pouco rigor e d
 23. **EVITAR** revisar decisões de design em revisão de código. Porque: o debate de design pertence ao documento, antes do código; ver [testes-e-qualidade](../testes-e-qualidade/).
 24. **EVITAR** exigir unanimidade. Porque: unanimidade quase nunca é alcançável e premia quem bloqueia.
 25. **EVITAR** que o arquiteto decida em silêncio por outros ou anule o processo. Porque: é a falha mais perigosa; cria arquitetura paralela que ninguém escreveu.
+26. **DEVERIA** ordenar a pauta de revisão e de fórum por impacto e reversibilidade (decisões caras de reverter primeiro) e limitar o tempo de cada item de forma proporcional a esse custo, com caixa de tempo curta para itens triviais e reversíveis (nomes, formatação, escolhas locais) e encaminhamento deles ao decisor nominal. Porque: sem isso o tempo se distribui pelo que todos entendem (lei da trivialidade), e a decisão que mais exigia escrutínio recebe o menos.
 
 ## Decisões
 
@@ -123,6 +126,7 @@ A reversibilidade calibra tudo: decisão fácil de desfazer pede pouco rigor e d
 | Decisões tomadas sem documento nem fórum | Tratar como aprendizado; reforçar o mapa de consulta |
 | Arquitetos decidem em silêncio ou anulam decisões | Pedir que os outros apontem; devolver a decisão a quem responde pelo resultado |
 | Discussão sem prazo que se arrasta | Janela fixa de comentários, encerramento explícito |
+| Revisão gasta a maior parte do tempo em nomes, formatação ou escolha trivial e passa rápido pela decisão cara de reverter (bikeshedding) | Pauta ordenada por impacto e reversibilidade, caixa de tempo por item, trivialidades resolvidas pelo decisor nominal fora da reunião |
 | Exigência de consenso total | Trocar por consentimento ou aconselhamento |
 | Comentários de design durante a revisão de código | Mover para o documento; revisão de código só trata de qualidade do código |
 | Princípios vagos ("seja escalável") ou práticas listadas como princípios | Reescrever como regra testável com consequências, ou removê-la |
@@ -213,6 +217,7 @@ Princípios e decisões se encaixam com [fundamentos de decisões arquiteturais]
 - Titus Winters, Tom Manshreck, Hyrum Wright (orgs.), *Software Engineering at Google*, cap. 9 "Code Review" — https://abseil.io/resources/swe-book/html/ch09.html — embasa: design exige revisão própria antes do código, revisão de código não reabre decisão de design, consenso não é exigido para aprovação, dono do diretório como porteiro.
 - Andrew Harmel-Law, *Facilitating Software Architecture* (não aberto: citado por conhecimento consolidado; cap. sobre processo de aconselhamento e fórum consultivo) — embasa: papéis de decisor, conselheiro e arquiteto; confirmado pelo artigo do mesmo autor listado abaixo.
 - Gregor Hohpe, *The Software Architect Elevator* (não aberto: citado por conhecimento consolidado; capítulos sobre decisões) — embasa: arquitetos geram mais impacto decidindo menos; confirmado pelo site do autor listado abaixo.
+- C. Northcote Parkinson, *Parkinson's Law and Other Studies in Administration* (1957) (não aberto: citado por conhecimento consolidado; a obra e o ano foram lidos na Wikipedia e no e-mail de Kamp, listados abaixo) — embasa: o exemplo do reator e do abrigo de bicicletas e a relação inversa entre tempo de pauta e valor envolvido.
 
 **Artigos/papers**
 
@@ -223,10 +228,12 @@ Princípios e decisões se encaixam com [fundamentos de decisões arquiteturais]
 - Malte Ubl, "Design Docs at Google" — https://www.industrialempathy.com/posts/design-docs-at-google/ — embasa: quando escrever, seções (contexto, objetivos e não objetivos, design, alternativas, preocupações transversais), tamanho de 10 a 20 páginas e versão curta, ciclo de vida.
 - Gergely Orosz, "RFCs and Design Docs" (The Pragmatic Engineer) — https://blog.pragmaticengineer.com/rfcs-and-design-docs/ — embasa: núcleo comum de modelos de documento, uso de registro curto versus documento longo, aprovadores no topo, risco de copiar processos sem contexto.
 - Gregor Hohpe, The Architect Elevator — https://architectelevator.com/ — embasa: "fazer menos decisões" e custo de indecisão.
+- Poul-Henning Kamp, e-mail de 2 de outubro de 1999 às listas de desenvolvedores do FreeBSD (excerto publicado na página abaixo) — https://bikeshed.com/ — embasa: origem do rótulo "bikeshed" no meio de software, discussão longa sobre detalhe pequeno de um comando, pessoas opinam sobre o simples para mostrar engajamento, apoio em Parkinson.
 - Oxide Computer, "RFD 1: Requests for Discussion" — https://rfd.shared.oxide.computer/rfd/0001 — embasa: estados da proposta, quando escrever, janela de comentários de 3 a 5 dias úteis, rigor proporcional à urgência, decisão por consenso na discussão, o processo como RFD de si mesmo.
 
 **Sites/guias de referência**
 
+- Wikipedia, "Law of triviality" — https://en.wikipedia.org/wiki/Law_of_triviality — embasa: enunciado de Parkinson (1957), exemplo do reator e do abrigo de bicicletas, rótulo popularizado por Kamp em 1999, ressalvas (exemplo fictício, proporção inversa retórica, pesquisa comportamental posterior).
 - Rust RFC Book, "0002 RFC process" — https://rust-lang.github.io/rfcs/0002-rfc-process.html — embasa: quando uma RFC é necessária e quando não, passos do processo, status ativo.
 - Rust RFC Book (índice e processo) — https://rust-lang.github.io/rfcs/ — embasa: período final de comentários de dez dias, encerramento sem exigir unanimidade, resumo de debates longos, cancelamento do período por argumento novo.
 - TOGAF Standard (princípios de arquitetura): página de origem exige autenticação e não foi aberta; o formato nome, enunciado, justificativa e consequências é conhecimento consolidado e coincide com a prática descrita no artigo de Harmel-Law.

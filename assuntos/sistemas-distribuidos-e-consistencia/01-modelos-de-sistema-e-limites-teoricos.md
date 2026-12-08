@@ -46,6 +46,8 @@ Um modelo tem três eixos independentes.
 
 **Falácias da computação distribuída** (premissas falsas que engenheiros assumem sem perceber): a rede é confiável; a latência é zero; a largura de banda é infinita; a rede é segura; a topologia não muda; há um único administrador; o custo de transporte é zero; a rede é homogênea. Uma nona, adicionada depois: a parte com quem se comunica é confiável. Cada falácia corresponde a uma violação de modelo: as quatro primeiras e a quinta definem o enlace; a sexta, a oitava e a nona definem quem e o que pode falhar ou divergir.
 
+**Primeira lei do projeto de objetos distribuídos (Fowler).** "Não distribua seus objetos" (enunciada por Martin Fowler em *Patterns of Enterprise Application Architecture*). A diferença entre chamada em processo e chamada remota não se esconde atrás de uma fronteira de objeto: a chamada local é rápida e só falha por erro da aplicação; a remota é ordens de grandeza mais lenta e falha também por causa do outro processo e da conexão. Por isso a mesma interface não serve aos dois casos: código local pode fazer muitas chamadas finas, e a interface remota deve ser de grão grosso, agrupando o trabalho em poucas chamadas. Microsserviços cumprem a letra da lei, porque não buscam transparência entre local e remoto e preferem interações de grão grosso; Fowler ressalva, porém, que eles multiplicam a comunicação remota e, com ela, falhas, consistência, desempenho e dificuldade de refatorar entre fronteiras. É a mesma raiz das falácias acima (a latência é zero, a rede é confiável); a decisão de arquitetura correspondente está em [01-fundamentos-de-estilos-arquiteturais](../arquitetura-e-estilos/01-fundamentos-de-estilos-arquiteturais.md).
+
 **Dois generais (rede).** Dois exércitos só se comunicam por mensageiros que podem ser capturados e precisam atacar juntos. Nenhum protocolo finito de mensagens e confirmações garante que ambos saibam, com certeza, que o outro vai atacar: a última mensagem pode sempre se perder, e cada confirmação exige outra confirmação. Consequência: sobre enlace com perda, **acordo com certeza em número finito de mensagens é impossível**. É a raiz do fato de que o remetente nunca sabe se a falta de resposta é perda do pedido, perda da resposta, lentidão ou queda do destino. Também ensina que se pode atingir confiança probabilística crescente, mas nunca certeza.
 
 **Generais bizantinos (nós).** Um comandante e tenentes precisam concordar numa ordem, e alguns são traidores. Condições de consistência interativa: (IC1) todos os tenentes leais obedecem à mesma ordem; (IC2) se o comandante é leal, todo tenente leal obedece à ordem dele. Resultados:
@@ -81,6 +83,7 @@ Um modelo tem três eixos independentes.
 12. **EVITAR** confundir falha por indisponibilidade com falha por desvio. Misturar "o nó caiu" com "o nó mente" leva a pagar custo bizantino sem necessidade ou a ignorar corrupção real. Porque: são modelos distintos com custos distintos.
 13. **EVITAR** implementar protocolo de acordo por conta própria a partir de descrição informal. Porque: erros de borda (reinício, mensagens duplicadas, atraso extremo) só aparecem fora do caminho feliz; prefira componente de consenso já verificado.
 14. **EVITAR** usar relógio local de parede para decidir ordem ou validade de concessão sem margem de incerteza. Porque: relógios divergem e pausam. Ver [02-relogios-fisicos-e-incerteza-de-tempo](./02-relogios-fisicos-e-incerteza-de-tempo.md).
+15. **DEVERIA** desenhar toda interface que cruza processo de grão grosso (uma chamada traz ou executa o trabalho que o chamador precisa, em vez de várias chamadas finas em sequência) e **EVITAR** distribuir um componente só porque a chamada local era barata. Porque: custo de latência e falhas parciais multiplica por chamada; a lei de Fowler vale também para serviços, que cumprem a letra da lei ao ter interfaces de grão grosso, mas não ficam isentos do custo da comunicação remota.
 
 ## Decisões
 
@@ -128,6 +131,7 @@ Um modelo tem três eixos independentes.
 | "Se não respondeu em N segundos, está morto" usado para decidir exclusão definitiva ou concessão exclusiva | Tratar como suspeita; usar concessão com expiração e prova de validade (token crescente) verificada pelo recurso protegido |
 | Dois nós ativos acreditam ser o líder após pausa ou partição | Impor safety por quórum ou por número de época crescente que o recurso verifica; líder antigo é rejeitado |
 | Chamada remota tratada como chamada local (sem prazo, sem plano de falha parcial) | Prazo, idempotência, estado desconhecido e tratamento de falha parcial explícitos |
+| Interface remota fina, com muitas chamadas em sequência para uma tarefa (objeto ou serviço distribuído "porque ficou limpo") | Agrupar em chamada de grão grosso; se a divisão só existe por organização do código, não distribuir |
 | Projeto que assume "a rede não particiona" ou "a latência é pequena" | Explicitar comportamento sob partição e sob latência alta, com safety mantida |
 | Reenvio sem deduplicação gera efeito duplicado | Chave de idempotência e deduplicação no receptor |
 | Nó reiniciado sem estado durável volta e vota de novo de forma diferente | Gravar voto, promessa e posição do log antes de responder |
@@ -183,14 +187,17 @@ O prazo da operação afeta apenas a liveness (quanto tempo até desistir de esp
 **Livros**
 
 - Martin Kleppmann, *Designing Data-Intensive Applications*, cap. 8 (The Trouble with Distributed Systems: falhas parciais, redes não confiáveis, relógios não confiáveis, modelos de sistema, safety e liveness) e cap. 9 (consistência e consenso, com a impossibilidade FLP) — (não aberto: citado por conhecimento consolidado) — embasa: modelos de sincronia e de falha, safety/liveness e a intuição lento vs. morto; as regras foram confirmadas nas notas de aula do mesmo autor, listadas abaixo.
+- Martin Fowler, *Patterns of Enterprise Application Architecture*, origem do enunciado da primeira lei (segundo os dois textos de Fowler abertos) — (não aberto: citado por conhecimento consolidado; o capítulo online mencionado pelo blog de Fowler não foi aberto; a lei e a argumentação foram lidas nos dois textos de Fowler abertos, em Artigos/papers e Blogs) — embasa: "não distribua seus objetos".
 
 **Artigos/papers**
 
 - Leslie Lamport, Robert Shostak, Marshall Pease, *The Byzantine Generals Problem* — https://lamport.org/pubs/byz.pdf — embasa: condições IC1 e IC2, impossibilidade com três generais e um traidor, requisito `3m + 1` com mensagens orais, caso de mensagens assinadas.
 - Martin Kleppmann cita nas notas de aula (abaixo) os artigos de Fischer, Lynch e Paterson (impossibilidade do consenso), Dwork, Lynch e Stockmeyer (sincronia parcial) e Chandra e Toueg (detectores de falha); o conteúdo desses resultados foi lido nas fontes secundárias abertas listadas aqui, não nos artigos originais (os links diretos dos originais não puderam ser lidos).
+- Martin Fowler, "Distributed Objects Microservices" (artigo sobre a primeira lei e microsserviços) — https://martinfowler.com/articles/distributed-objects-microservices.html — embasa: chamada local rápida versus remota ordens de grandeza mais lenta e com falhas próprias, interfaces remotas de grão grosso, microsserviços cumprem a letra da lei, ressalva sobre a multiplicação de comunicação remota; Fowler declara a evidência sobre microsserviços ainda inconclusiva.
 
 **Blogs**
 
+- Martin Fowler, "First Law" (1 de novembro de 2004) — https://martinfowler.com/bliki/FirstLaw.html — embasa: apenas o enunciado "não distribua seus objetos" e sua origem no livro de padrões de arquitetura corporativa; a página não traz a justificativa.
 - Henry Robinson, *A Brief Tour of FLP Impossibility* — https://www.the-paper-trail.org/post/2008-08-13-a-brief-tour-of-flp-impossibility/ — embasa: premissas do modelo FLP, enunciado, esboço por bivalência, o que FLP não diz e como sistemas práticos o contornam.
 - Marc Brooker, *Model checking* (post de 2014) — https://brooker.co.za/blog/2014/03/08/model-checking.html — embasa: algoritmos com reputação e prova informal podem estar incorretos; valor da especificação formal e verificação de modelo.
 - Jeff Hodges, *Notes on Distributed Systems for Young Bloods* — https://www.somethingsimilar.com/2013/01/14/notes-on-distributed-systems-for-young-bloods/ — embasa: falha parcial como dificuldade central, projetar para falha, estudar dois generais e generais bizantinos.

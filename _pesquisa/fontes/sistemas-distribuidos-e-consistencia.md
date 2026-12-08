@@ -246,6 +246,9 @@ Registro das URLs abertas na pesquisa dos 23 tópicos, sem duplicatas, agrupadas
 - https://www.microsoft.com/en-us/research/wp-content/uploads/2011/10/ConsistencyAndBaseballReport.pdf
   - Tópicos: 23
   - Embasa: Terry: seis garantias de consistência e escolha por papel
+- https://martinfowler.com/articles/distributed-objects-microservices.html
+  - Tópicos: 01
+  - Embasa: Fowler sobre a primeira lei do projeto de objetos distribuídos e microsserviços: chamada local versus remota, interfaces de grão grosso, microsserviços cumprem a letra da lei, ressalva sobre comunicação remota
 
 ## Blogs
 
@@ -384,6 +387,9 @@ Registro das URLs abertas na pesquisa dos 23 tópicos, sem duplicatas, agrupadas
 - https://brooker.co.za/blog/2024/12/17/occ-and-isolation.html
   - Tópicos: 23
   - Embasa: isolamento por snapshot, write skew, invariantes sobre dados lidos e não escritos
+- https://martinfowler.com/bliki/FirstLaw.html
+  - Tópicos: 01
+  - Embasa: Fowler, "First Law" (1 de novembro de 2004): só o enunciado "não distribua seus objetos" e a origem em PoEAA; sem justificativa na página
 
 ## Sites
 

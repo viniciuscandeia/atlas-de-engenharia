@@ -34,6 +34,8 @@ Cada requisito de segurança deve dizer qual propriedade protege. Os três pesos
 | Fator de trabalho | Comparar o custo de quebrar o mecanismo com os recursos do atacante realista | Gastar esforço em controle que o atacante contorna barato |
 | Registro de comprometimento | Detectar de forma confiável pode substituir prevenção total (ver [trilha de auditoria e detecção](./16-trilha-de-auditoria-e-deteccao.md)) | Violação silenciosa e prolongada |
 
+**Design aberto tem dois nomes clássicos.** O princípio de Kerckhoffs (1883) diz que um sistema não deve exigir sigilo e pode cair nas mãos do inimigo sem prejuízo grave: a segurança repousa só na chave. Shannon o reformulou como "o inimigo conhece o sistema": projete supondo que o atacante terá pleno conhecimento do desenho. Não obriga a publicar o desenho, apenas a projetá-lo como se fosse público.
+
 **Princípios modernos que complementam os clássicos.**
 
 - **Defesa em profundidade**: camadas independentes, de modo que a falha de uma não entregue o ativo. "Independente" significa modo de falha diferente: duas camadas que dependem do mesmo segredo, do mesmo componente ou da mesma suposição são uma só.
@@ -62,7 +64,7 @@ Cada requisito de segurança deve dizer qual propriedade protege. Os três pesos
 7. **DEVE** aplicar mediação completa: toda rota para o recurso (API, tarefa em segundo plano, importação, console administrativo, ferramenta de suporte, restauração de backup, evento assíncrono) passa pelo mesmo ponto de decisão de autorização, no servidor ou no componente que detém o dado. Porque: o atacante usa a rota que ninguém protegeu.
 8. **DEVE** centralizar decisões de segurança em um único mecanismo pequeno e reutilizável, em vez de repetir verificações em cada ponto. Porque: economia de mecanismo torna a revisão tratável e evita divergência.
 9. **DEVE** invalidar ou expirar decisões de autorização em cache quando permissões mudam. Porque: mediação completa vale também para decisões antigas.
-10. **DEVE** basear segurança em segredos pequenos e substituíveis (chaves, credenciais), nunca no sigilo do desenho, do algoritmo ou de URLs "escondidas". Porque: desenho vaza; segredo trocado restaura a proteção.
+10. **DEVE** basear segurança em segredos pequenos e substituíveis (chaves, credenciais), nunca no sigilo do desenho, do algoritmo ou de URLs "escondidas". Porque: desenho vaza; segredo trocado restaura a proteção. Teste: se o desenho inteiro vazar, só a troca de chaves e credenciais deve restaurar a segurança (princípio de Kerckhoffs; máxima de Shannon).
 11. **DEVE** usar mecanismos criptográficos e de segurança padronizados e revisados publicamente em vez de inventar os próprios. Porque: design aberto significa revisão por muitos olhos; ver [criptografia aplicada](./08-criptografia-aplicada.md).
 12. **DEVE** exigir duas condições independentes (aprovação de segunda pessoa, segundo fator, duas chaves) para ações de alto impacto e irreversíveis. Porque: um único engano ou abuso de confiança não deve bastar.
 13. **DEVE** inventariar a superfície de ataque (pontos de entrada e saída por tipo, papéis que acessam, dados valiosos) e revisá-la a cada mudança relevante. Porque: não se defende o que não se enumera.
@@ -228,6 +230,7 @@ F4: tratar resposta como entrada não confiável; falha do terceiro não abre ac
 
 **Artigos/papers**
 
+- Auguste Kerckhoffs, *La cryptographie militaire*, Journal des sciences militaires, jan. e fev. de 1883, conforme apresentado por Fabien Petitcolas — https://www.petitcolas.net/kerckhoffs/ — embasa: o inimigo pode conhecer o método, a segurança deve repousar na chave; a exigência é projetar como se o método fosse público, não publicá-lo.
 - Jerome H. Saltzer e Michael D. Schroeder, *The Protection of Information in Computer Systems*, Proceedings of the IEEE, 1975 — https://web.mit.edu/Saltzer/www/publications/protection/ e https://web.mit.edu/Saltzer/www/publications/protection/Basic.html — embasa: categorias de violação (liberação, modificação, negação de uso), oito princípios, fator de trabalho, registro de comprometimento.
 
 **Blogs**
@@ -236,6 +239,7 @@ F4: tratar resposta como entrada não confiável; falha do terceiro não abre ac
 
 **Sites/guias de referência**
 
+- Verbete "Kerckhoffs's principle" — https://en.wikipedia.org/wiki/Kerckhoffs%27s_principle — embasa: enunciado do princípio (1883, segunda de seis regras) e a máxima de Shannon ("o inimigo conhece o sistema", artigo de 1949 citado pelo verbete).
 - OWASP, *Attack Surface Analysis Cheat Sheet* — https://cheatsheetseries.owasp.org/cheatsheets/Attack_Surface_Analysis_Cheat_Sheet.html — embasa: definição de superfície de ataque, identificação por tipo e papel, técnicas de redução.
 - OWASP, *Top 10 Proactive Controls* — https://top10proactive.owasp.org/ — embasa: controles C4 (segurança desde o início) e C5 (configuração segura por padrão), lista de controles proativos.
 - OWASP, *Application Security Verification Standard (ASVS)* 5.0.0 — https://asvs.owasp.org/ — embasa: uso como métrica, guia e base de contratação; formato de identificador de requisito; requisitos verificáveis. Os níveis de verificação (básico, padrão, avançado) descritos nesta nota vêm de conhecimento consolidado do padrão: a página aberta não os detalha.
