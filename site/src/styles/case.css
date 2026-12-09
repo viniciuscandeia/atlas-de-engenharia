@@ -181,8 +181,10 @@
 .calculo {
   position: absolute;
   z-index: 2;
-  top: calc(100% + var(--space-2)); /* logo abaixo da faixa de métricas (.hud-wrap é a âncora) */
-  left: 0; /* à direita ficam os controles Pausar/0,5× (no topo em janela baixa) */
+  /* Canto superior direito do palco, logo abaixo dos controles Pausar/0,5× (como na referência).
+     Âncora: .hud-wrap; o diagrama começa um gap (--space-3) abaixo dela e os controles têm --control-h. */
+  top: calc(100% + var(--space-3) + var(--control-h) + var(--space-3));
+  right: 0;
   max-width: min(22rem, calc(100% - var(--space-6)));
   padding: var(--space-3);
   border: 1.5px solid var(--text);
