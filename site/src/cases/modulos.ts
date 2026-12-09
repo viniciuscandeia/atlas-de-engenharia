@@ -139,7 +139,7 @@ export const planejados: Planejado[] = [
     ['Paginação por cursor', 'Listas longas sem pular itens.'],
     ['Chave de API', 'Saber qual sistema está chamando.'],
     ['Acesso delegado', 'Um app age em nome do usuário sem saber a senha dele.'],
-    ['Limite de uso e cotas', 'Quanto cada cliente pode pedir, e o que acontece quando passa.', ['limite-por-origem']],
+    ['Limite de uso e cotas', 'Quanto cada cliente pode pedir, e o que acontece quando passa.'],
     ['Versionar sem quebrar', 'Mudar a API sem derrubar quem já usa.'],
     ['Webhook enviado', 'Avisar o parceiro com assinatura e nova tentativa.'],
     ['Porta de entrada', 'Um gateway na frente: autenticação, limite e roteamento num lugar.'],

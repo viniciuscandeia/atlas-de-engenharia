@@ -132,12 +132,6 @@ export const encurtadorCrescimento = {
       body: ['Qualquer defesa tem custo para quem é legítimo. A pergunta é onde pôr a **fricção** (o esforço extra exigido de quem cria um link).'],
       conceitos: [
         {
-          id: 'limite-por-origem',
-          termo: 'Limite por origem',
-          texto: 'Teto de pedidos por endereço IP ou por conta num período. Passou do teto, o App recusa com o código HTTP **429** ("pedidos demais").',
-          aprofunda: 'limite-de-uso-e-cotas',
-        },
-        {
           id: 'esquema-do-endereco',
           termo: 'Esquema do endereço',
           texto: 'O começo da URL antes dos dois-pontos: `https:`, `javascript:`, `data:`. Aceitar só http e https impede links que rodam código no navegador de quem clica.',
@@ -166,7 +160,7 @@ export const encurtadorCrescimento = {
       ],
       recommended: 'camadas',
       explanation: [
-        'Nenhuma camada sozinha resolve; juntas, deixam o abuso caro e curto. A remoção imediata só é possível por causa do **302** do primeiro caso: decisões antigas pagando dividendos.',
+        'O limite é um teto de links por endereço IP num período; quem passa dele recebe o código HTTP **429** ("pedidos demais"). Nenhuma camada sozinha resolve; juntas, deixam o abuso caro e curto. A remoção imediata só é possível por causa do **302** do primeiro caso: decisões antigas pagando dividendos.',
         'A fricção fica só onde o risco é alto: anônimo e destino desconhecido. Quem tem conta mal percebe.',
       ],
       callout: { tone: 'cuidado', text: 'Valide o esquema do destino: aceite só http e https. Um link curto para `javascript:` ou `data:` vira ataque contra quem clica.' },
@@ -331,7 +325,7 @@ export const encurtadorCrescimento = {
       ],
       recommended: 'horizontal',
       explanation: [
-        'O App é **sem estado** no que importa: os links e os limites por origem ficam no banco, e a única coisa em memória é a contagem em lote, que tolera perder 10 s. Por isso replicá-lo é barato. Duas instâncias aguentam a carga; a terceira é para perder uma sem cair.',
+        'O App é **sem estado** no que importa: os links e a contagem do limite de cada IP ficam no banco, e a única coisa em memória é a contagem em lote, que tolera perder 10 s. Por isso replicá-lo é barato. Duas instâncias aguentam a carga; a terceira é para perder uma sem cair.',
         'Cache e shards continuam no estacionamento com gatilhos medidos: cache quando o banco passar de 70% do limite (1.260 leituras/s); shards quando o disco passar de 70%.',
       ],
       diff: [
