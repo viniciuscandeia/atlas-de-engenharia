@@ -12,8 +12,6 @@ const ROWS = 3;
 /** Altura de cada coluna da grade quando ela vira linha na tela estreita. */
 const FADE = 250; // ms: pacote esmaece ao sair e ao chegar em cada fio
 const STOP = 220; // ms: parada na peça entre um fio e o próximo
-const TRAIL = 70; // ms: atraso de cada ponto do rastro atrás do pacote
-const TRAIL_OPACITY = [0.3, 0.55, 1]; // rastro (mais velho primeiro) e pacote
 const NARROW = 720; // px: abaixo disso o eixo gira (camadas viram linhas)
 /** Vista iso: o desenho vive num "mundo" de escala fixa, espaçado o bastante para não sobrepor
  *  textos; uma câmera (escala + deslocamento, animados) enquadra os nós do passo no palco. */
@@ -121,16 +119,17 @@ function toD(pts: Pt[], r: number): string {
 }
 
 /** Contorno aproximado de cada sólido na vista iso, em px do mundo (célula de 100):
- *  meia largura da pegada e altura do desenho. */
-const SOLID: Partial<Record<Entity['kind'], { rx: number; h: number }>> = {
+ *  meia largura da pegada, altura do desenho e, nas placas, altura da lateral que a linha cruza ao subir
+ *  (a placa tem 7 de espessura; o que fica em cima dela é recuado, longe da borda). */
+const SOLID: Partial<Record<Entity['kind'], { rx: number; h: number; side?: number }>> = {
   servico: { rx: 38, h: 30 },
   banco: { rx: 35, h: 40 },
   cache: { rx: 33, h: 20 },
   balanceador: { rx: 42, h: 14 },
   fila: { rx: 46, h: 15 },
-  cliente: { rx: 46, h: 28 },
-  ator: { rx: 46, h: 28 },
-  externo: { rx: 46, h: 42 },
+  cliente: { rx: 46, h: 28, side: 8 },
+  ator: { rx: 46, h: 28, side: 8 },
+  externo: { rx: 46, h: 42, side: 8 },
 };
 /** Recua a ponta `p` (centro do nó e) na direção de `q` até sair do contorno do sólido, mais 4 px.
  *  O contorno é a pegada (elipse 2:1) esticada para cima pela altura do desenho. */
@@ -141,7 +140,8 @@ function trim(p: Pt, q: Pt, e: Entity): Pt {
   if (!len) return p;
   const [ux, uy] = [(q.x - p.x) / len, (q.y - p.y) / len];
   // Chegando por cima, a linha encontra a lateral do sólido: elipse deslocada para cima.
-  const [cy, ry] = uy < 0 ? [-sh.h / 2, sh.rx / 2 + sh.h / 2] : [0, sh.rx / 2];
+  const up = sh.side ?? sh.h;
+  const [cy, ry] = uy < 0 ? [-up / 2, sh.rx / 2 + up / 2] : [0, sh.rx / 2];
   // Raio da elipse centrada em (0, cy) ao longo de (ux, uy) a partir da origem.
   const A = (ux / sh.rx) ** 2 + (uy / ry) ** 2;
   const B = (-2 * uy * cy) / ry ** 2;
@@ -427,19 +427,13 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
         { opacity: last ? 1 : 0, offset: 1 },
       ];
       el.getAnimations({ subtree: true }).forEach((a) => a.cancel()); // fill acumularia a cada volta
-      // Rastro: os pontos menores fazem o mesmo caminho, atrasados e mais claros; só o pacote fica aceso na falha.
-      const parts = [...el.children] as HTMLElement[];
-      const anims = parts.flatMap((part, k) => {
-        const lag = (parts.length - 1 - k) * TRAIL;
-        const a = TRAIL_OPACITY[k] ?? 1;
-        const kf = fade.map((x) => ({ ...x, opacity: x.offset === 1 && lag ? 0 : x.opacity * a }));
-        return [
-          part.animate(frames, { duration: dur, delay: lag, easing: EASE_STANDARD, fill: 'both' }),
-          part.animate(kf, { duration: dur, delay: lag, fill: 'both' }),
-        ];
-      });
+      const dot = el.firstElementChild as HTMLElement;
+      const anims = [
+        dot.animate(frames, { duration: dur, easing: EASE_STANDARD, fill: 'both' }),
+        dot.animate(fade, { duration: dur, fill: 'both' }),
+      ];
       anims.forEach((x) => (x.playbackRate = slowRef.current ? 0.5 : 1));
-      if (!(await run(anims[0]))) return; // o ponto mais atrasado chega por último
+      if (!(await run(anims[0]))) return;
       if (volta === 0) setArrived(i + 1);
       // Parada na peça antes do próximo fio.
       if (i < trace.length - 1 && !(await run(el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: STOP })))) return;
@@ -468,7 +462,26 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
   useLayoutEffect(() => {
     const st = stageRef.current;
     if (!st) return;
+    // Animações em curso que mexem na geometria (câmera, queda e FLIP dos nós, desenho das ligações); o pacote fica de fora.
+    const moving = () =>
+      st.getAnimations({ subtree: true }).filter((an) => {
+        const t = (an.effect as KeyframeEffect | null)?.target;
+        return an.playState === 'running' && an.effect?.getComputedTiming().endTime !== Infinity && !t?.closest('.packet-run');
+      });
+    // Mede na geometria final: avança cada animação até um instante antes do fim (sem terminar, para não disparar
+    // `finished`), mede e devolve o tempo no mesmo tick, sem pintar. Medir no meio do caminho fazia rótulos e pontas
+    // de ligação pularem quando o traço começava.
     const layout = () => {
+      const anims = moving();
+      const saved = anims.map((an) => an.currentTime);
+      anims.forEach((an) => (an.currentTime = Number(an.effect!.getComputedTiming().endTime) - 0.01));
+      try {
+        measure();
+      } finally {
+        anims.forEach((an, k) => (an.currentTime = saved[k]));
+      }
+    };
+    const measure = () => {
       const pills = [...st.querySelectorAll<HTMLElement>('.node:not(.kind-nota) > .node-pill')];
       const labels = [...st.querySelectorAll<HTMLElement>('.link-label')];
       [...pills, ...labels].forEach((el) => (el.style.translate = ''));
@@ -574,8 +587,8 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
       // eslint-disable-next-line react-hooks/exhaustive-deps
     };
     layout();
-    // Nós novos entram com escala (node-in): mede de novo quando as animações de entrada acabam.
-    const entering = st.getAnimations({ subtree: true }).filter((an) => an instanceof CSSAnimation);
+    // Garantia: mede de novo quando tudo assenta (nó que entra depois deste efeito, fonte que carrega).
+    const entering = moving();
     let alive = true;
     Promise.allSettled(entering.map((an) => an.finished)).then(() => alive && layout());
     return () => {
@@ -957,8 +970,6 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
         })()}
         {entities.filter((e) => !cornered(e)).map(renderNode)}
         <span className="packet-run" ref={packetRef} hidden aria-hidden="true">
-          <span className="packet-ghost" />
-          <span className="packet-ghost" />
           <span className="packet" />
         </span>
         </div>

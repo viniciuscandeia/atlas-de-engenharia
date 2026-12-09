@@ -670,12 +670,13 @@ a.termo:hover {
   --text-node: calc(0.8125rem / var(--zoom, 1));
 }
 .packet-run[hidden] { display: none; }
-.packet,
-.packet-ghost {
-  /* Mensagem em trânsito: ponto com contorno e halo do fundo do palco, que o separa do quadriculado e dos fios;
-     dois pontos menores atrás formam o rastro (Diagram: TRAIL). A forma diz o tipo, não só a cor.
+/* Cor do tipo: no traço vem do .packet-run (o pacote herda); na legenda, da própria amostra. */
+.packet-run,
+.packet.is-sample { --k: var(--packet-req); }
+.packet {
+  /* Mensagem em trânsito: ponto com contorno e halo do fundo do palco, que o separa do quadriculado e dos fios.
+     A forma diz o tipo, não só a cor.
      Requisição: ponto lilás cheio. Resposta: anel verde. Cache: verde com ✓. Fila: quadrado âmbar. Falha: quadrado vermelho com ×. */
-  --k: var(--packet-req);
   position: absolute;
   left: -7px;
   top: -7px;
@@ -697,14 +698,6 @@ a.termo:hover {
   font-weight: 700;
   line-height: 1;
 }
-.packet-ghost {
-  left: -4px;
-  top: -4px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--k);
-}
 :is(.packet-run, .packet)[data-kind='res'],
 :is(.packet-run, .packet)[data-kind='hit'] { --k: var(--packet-res); }
 :is(.packet-run, .packet)[data-kind='fila'] { --k: var(--solid-amarelo-side-b); }
@@ -723,7 +716,6 @@ a.termo:hover {
 }
 :is(.packet-run[data-kind='hit'] .packet, .packet[data-kind='hit'])::after { content: '✓'; }
 :is(.packet-run[data-kind='fila'] .packet, .packet[data-kind='fila']) { border-radius: 3px; }
-:is(.packet-run[data-kind='fila'], .packet-run[data-kind='falha']) .packet-ghost { border-radius: 2px; }
 :is(.packet-run[data-kind='falha'] .packet, .packet[data-kind='falha']) {
   border-radius: 4px;
   color: #fff;
