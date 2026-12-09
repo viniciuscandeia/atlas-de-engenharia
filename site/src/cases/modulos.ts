@@ -234,7 +234,7 @@ export const planejados: Planejado[] = [
     ['Conflito de edição', 'Duas mudanças no mesmo lugar ao mesmo tempo.'],
     ['Mesclar sozinho', 'Estruturas que juntam edições sem conflito.'],
     ['Transformar operações', 'Ajustar a edição de um para caber na do outro.'],
-    ['Primeiro no aparelho', 'O dado mora no aparelho; o servidor só sincroniza.'],
+    ['Primeiro no aparelho', 'Quando o dado pode morar no aparelho e o servidor só sincroniza.'],
   ]),
   item('17-editar-junto', 'caso', 'Editor de documentos colaborativo', 'Várias pessoas digitando no mesmo texto.'),
   ...licoes('18-mapas-e-localizacao', [
