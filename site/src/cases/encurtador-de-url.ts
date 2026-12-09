@@ -187,17 +187,8 @@ export const encurtador = {
       title: 'Decidir agora ou adiar com gatilho',
       body: [
         'Algumas decisões são **difíceis de desfazer**: o formato do código curto (está em links impressos), o tipo de redirecionamento (mais adiante), quem é dono dos dados (qual parte do sistema guarda cada dado e é a única que pode alterá-lo). Essas precisam de cuidado agora.',
-        'Outras podem esperar, como **cache** e **shards**: nada do que você fizer agora impede de acrescentá-las depois. Isto é um **trade-off** — uma escolha em que ganhar uma coisa custa outra: adiar poupa trabalho hoje e exige vigiar amanhã. Para elas, não decida "sim" ou "não": anote **o número que disparará a mudança** — o **gatilho**.',
+        'Outras podem esperar, como pôr um **cache** ou **dividir o banco em várias máquinas**: nada do que você fizer agora impede de tomá-las depois. Isto é um **trade-off** — uma escolha em que ganhar uma coisa custa outra: adiar poupa trabalho hoje e exige vigiar amanhã. Para elas, não decida "sim" ou "não": anote **o número que disparará a mudança** — o **gatilho**.',
         'Todo recurso tem um limite: quantas leituras por segundo o banco aguenta, quanto cabe no disco. O gatilho fica antes do limite — aqui, em 70% — para sobrar tempo de agir. Essa lista de decisões adiadas é o **estacionamento**, no canto do diagrama: "cache · banco a 70% do limite" lê-se "pôr cache quando o banco chegar a 70% do que aguenta".',
-      ],
-      conceitos: [
-        {
-          id: 'shard',
-          termo: 'Shard',
-          texto: 'Cada pedaço de um banco dividido em vários, quando os dados não cabem mais num só. Dividir é fácil de desenhar e difícil de operar.',
-          formas: ['shards'],
-          aprofunda: 'dividir-os-dados',
-        },
       ],
       callout: {
         tone: 'cuidado',
@@ -214,7 +205,7 @@ export const encurtador = {
             col: 0,
             row: 2,
             state: 'adiado',
-            parts: ['cache · banco a 70% do limite', 'shards · disco 70% cheio'],
+            parts: ['cache · banco a 70% do limite', 'dividir o banco · disco a 70%'],
           },
         ],
       },
@@ -323,7 +314,7 @@ export const encurtador = {
           id: 'chave-valor',
           label: 'Guardar num banco que só busca pela chave, espalhado por várias máquinas',
           consequence:
-            'Esse tipo de banco (chave-valor, espalhado por várias máquinas) acha pela chave muito rápido. Mas cada listagem da moderação exige montar e manter, por conta própria, uma segunda forma de busca. E o mínimo de máquinas que esse banco exige custa mais.',
+            'Esse banco acha pela chave muito rápido. Mas cada listagem da moderação exige montar e manter, por conta própria, uma segunda forma de busca. E o mínimo de máquinas que esse banco exige custa mais.',
           hud: { custo: 650, comp: 2 },
         },
         {

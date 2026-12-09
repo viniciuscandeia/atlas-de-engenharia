@@ -193,7 +193,7 @@ export const planejados: Planejado[] = [
   item('12-copiar-para-ler-mais', 'caso', 'Página de produto na Black Friday', 'Um produto em promoção e milhões de visitas.'),
   ...licoes('13-quando-um-banco-nao-basta', [
     ['Banco não relacional', 'Quando outro modelo de dados serve melhor.'],
-    ['Dividir os dados', 'Quando um banco não cabe numa máquina.', ['shard']],
+    ['Dividir os dados', 'Quando um banco não cabe numa máquina.'],
     ['Hash consistente', 'Adicionar uma máquina sem mudar tudo de lugar.'],
     ['Montar o feed na escrita', 'Pagar o custo ao publicar, não ao ler.'],
     ['IDs que seguem o tempo', 'Identificadores únicos e em ordem, gerados em várias máquinas.'],
