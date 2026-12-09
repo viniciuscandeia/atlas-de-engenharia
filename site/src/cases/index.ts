@@ -18,13 +18,15 @@ import { licoesTempoReal } from './licoes-tempo-real';
 import { chatEmGrupo } from './chat-em-grupo';
 import { licoesEditarJunto } from './licoes-editar-junto';
 import { editorColaborativo } from './editor-colaborativo';
+import { licoesMapas } from './licoes-mapas';
+import { entregadorMaisPerto } from './entregador-mais-perto';
 import { modulos, planejados } from './modulos';
 import type { Case, Conceito, Entity, Hud, ItemTrilha, Link, SceneDelta, Step } from './types';
 import { isDecision, isPlanejado } from './types';
 
 export { modulos };
 export { tintaNivel, tintas } from './modulos';
-export const cases: Case[] = [...licoesFundamentos, mural, encurtador, ...licoesContas, areaDoAluno, ...licoesDados, listaDeTarefas, ...licoesArquivos, albumDeFotos, encurtadorCrescimento, ...licoesVer, deliveryDeMadrugada, ...licoesMudar, noiteDaPromocao, ...licoesDinheiro, checkoutDeLojaPequena, ...licoesTempoReal, chatEmGrupo, ...licoesEditarJunto, editorColaborativo];
+export const cases: Case[] = [...licoesFundamentos, mural, encurtador, ...licoesContas, areaDoAluno, ...licoesDados, listaDeTarefas, ...licoesArquivos, albumDeFotos, encurtadorCrescimento, ...licoesVer, deliveryDeMadrugada, ...licoesMudar, noiteDaPromocao, ...licoesDinheiro, checkoutDeLojaPequena, ...licoesTempoReal, chatEmGrupo, ...licoesEditarJunto, editorColaborativo, ...licoesMapas, entregadorMaisPerto];
 
 const ordemModulo = new Map(modulos.map((m, i) => [m.id, i]));
 
