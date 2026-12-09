@@ -112,7 +112,7 @@ Resolver antes de escrever a lição que cada uma afeta:
 
 ## Antes de escrever o M02
 
-Teste com **3 iniciantes reais** (a persona acima) no M01 corrigido, pensando em voz alta, sem ajuda: L1, o mural e o lançamento do encurtador. Anotar onde travam, que termo não entenderam e quais decisões acertaram por motivo errado. Corrigir o M01 com isso, e só então escrever o M02.
+Feito (confirmado pelo autor em 2026-12-08): teste com **3 iniciantes reais** (a persona acima) no M01 corrigido, pensando em voz alta, sem ajuda (L1, o mural e o lançamento do encurtador), e o M01 corrigido com o que saiu dele.
 
 ## Módulo 01 escrito
 
@@ -130,3 +130,21 @@ O mural (`mural-de-avisos.ts`) ensina deploy, gatilho e estacionamento. O encurt
 - **Crescimento** (`encurtador-crescimento.ts`, M04, ~15 min): seis meses depois, golpistas, cliques para contar e um link viral. Ensina limite por origem (`aprofunda: 'limite-de-uso-e-cotas'`), esquema do endereço, instância, balanceador, sem estado e N+1 (`aprofunda: 'mais-de-um-servidor'`), bloqueio de linha (`aprofunda: 'edicao-concorrente'`) e gargalo.
 
 Clássicos de entrevista (Alex Xu vol. 1/2, Grokking, roadmap.sh, `entrevistas/system-design`) com caso na trilha: encurtador, autenticação, notificações, feed, chat, álbum (Drive), checkout e carteira (pagamentos, ledger), API gateway e rate limiter (M08), ingressos (reserva), autocomplete e top-K, leaderboard, edição colaborativa, proximidade e corrida (entregador), streaming de vídeo, agregador de cliques, chat com LLM (assistente), gerador de IDs (M13) e métricas e alertas (M05).
+
+## Módulo 02 escrito
+
+Escrito em 2026-12-08, a partir de `docs/planejamento/modulos/02-contas-e-permissoes.md`. As oito lições estão em `site/src/cases/licoes-contas.ts`, com o Clube Bom Grão e o painel dos 12 funcionários como fio condutor; o caso está em `site/src/cases/area-do-aluno.ts`. Cada lição abre com revisão e fecha com transferência, e ensina:
+
+- L1 Autenticação: autenticação, credencial, hash de senha, sal, força bruta
+- L2 Sessão e token: cookie, sessão, token assinado, revogar
+- L3 Recuperar a conta: link de recuperação, enumeração de contas, contato verificado
+- L4 Segundo fator: preenchimento de credenciais, segundo fator, código temporário, página falsa, códigos de reserva
+- L5 Autorização: autorização, acesso a objeto alheio, checagem no servidor, permissão, negar por padrão
+- L6 Papéis: papel de acesso, menor privilégio, explosão de papéis
+- L7 Injeção: injeção, consulta parametrizada, script injetado, codificar a saída
+- L8 HTTPS e certificado: ataque no caminho, HTTPS, HSTS, certificado digital
+
+O caso **Área do aluno da escola de idiomas** (16 passos, ~30 min) ensina pulverização de senhas, expiração por inatividade, escopo do papel, permissão por campo e reautenticação. Diferenças do doc: no diagrama do caso, o mural da turma liga-se à área do aluno (e não a alunos e professores) para caber na grade; na troca de e-mail, a recomendada pede "a senha de novo", porque responsáveis ainda não têm segundo fator nesse passo.
+
+`verificar_trilha.py` passou a aceitar, no doc de um módulo já escrito, os conceitos ensinados pelo próprio item do doc (lição ou caso). Continua pendente a lista única de `MetricId` (cada item do M02 definiu as suas métricas).
+
