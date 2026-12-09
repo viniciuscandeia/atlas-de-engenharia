@@ -30,7 +30,7 @@ export const encurtadorCrescimento = {
     {
       id: 'recap',
       kind: 'solucao',
-      short: 'Onde paramos',
+      short: 'Retomar',
       title: 'O encurtador no ar',
       body: [
         'No primeiro caso, o encurtador foi ao ar: um **App** dividido em três módulos (links, estatísticas, moderação), um **banco relacional** com índice único no código, códigos aleatórios de 7 caracteres e redirecionamento **302** sem guardar a resposta. Tudo medido, com um SLO de 99,9%.',
