@@ -260,7 +260,7 @@ export const encurtador = {
           id: 'serverless',
           label: 'Fazer funções avulsas que a nuvem liga a cada pedido e cobra por chamada',
           consequence:
-            'Funções avulsas (o modelo **serverless**) são quase grátis no começo (~R$ 40). Mas, sem uso, a nuvem desliga a função, e quem chega depois espera ela religar: o p99 vai a ~400 ms, 8× a meta. E o custo cresce junto com os cliques.',
+            'Funções avulsas, cobradas só quando rodam, são quase grátis no começo (~R$ 40). Mas, sem uso, a nuvem desliga a função, e quem chega depois espera ela religar: o p99 vai a ~400 ms, 8× a meta. E o custo cresce junto com os cliques.',
           hud: { custo: 40, comp: 1, p99: 400 },
         },
       ],
