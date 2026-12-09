@@ -326,7 +326,7 @@ export const oQuePrecisaSerBom = {
       hud: { custo: null },
       scene: {
         add: [
-          { id: 'clientes', kind: 'cliente', label: 'Clientes', col: 0, row: 2 },
+          { id: 'clientes', kind: 'pessoas', label: 'Clientes', col: 0, row: 2 },
           { id: 'dono', kind: 'ator', label: 'Dono', col: 0, row: 0 },
           { id: 'q', kind: 'nota', label: '?', col: 2, row: 1 },
         ],
@@ -606,7 +606,7 @@ export const contaDeGuardanapo = {
       hud: { media: null, uso: null },
       scene: {
         add: [
-          { id: 'seguidores', kind: 'cliente', label: 'Seguidores', col: 0, row: 1, meta: '20 mil' },
+          { id: 'seguidores', kind: 'pessoas', label: 'Seguidores', col: 0, row: 1, meta: '20 mil' },
           { id: 'site', kind: 'servico', label: 'Site da padaria', col: 3, row: 1, meta: 'aguenta ~50 req/s' },
         ],
         addLinks: [{ id: 'seg-site', from: 'seguidores', to: 'site', label: 'abrem o site' }],
@@ -871,7 +871,7 @@ export const ondeGuardar = {
       hud: { busca: null, perdidas: 5 },
       scene: {
         add: [
-          { id: 'clientes', kind: 'cliente', label: 'Clientes', col: 0, row: 1 },
+          { id: 'clientes', kind: 'pessoas', label: 'Clientes', col: 0, row: 1 },
           { id: 'site', kind: 'servico', label: 'Site', col: 2, row: 1 },
           { id: 'caderno', kind: 'nota', label: 'Caderno', col: 4, row: 1, state: 'falha', meta: '5 perdidas por mês' },
         ],
@@ -1190,7 +1190,7 @@ export const guardarAResposta = {
       hud: { tempo: 300, consultas: 120 },
       scene: {
         add: [
-          { id: 'clientes', kind: 'cliente', label: 'Clientes', col: 0, row: 1 },
+          { id: 'clientes', kind: 'pessoas', label: 'Clientes', col: 0, row: 1 },
           { id: 'site', kind: 'servico', label: 'Site', col: 2, row: 1 },
           { id: 'db', kind: 'banco', label: 'Banco', col: 4, row: 1, meta: 'monta o cardápio · 300 ms' },
         ],

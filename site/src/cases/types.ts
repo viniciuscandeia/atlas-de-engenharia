@@ -55,6 +55,8 @@ export type EntityKind =
   | 'balanceador'
   | 'externo'
   | 'ator'
+  /** Grupo de pessoas (clientes, equipe, alunos): uma multidão sobre a placa. */
+  | 'pessoas'
   | 'nota';
 
 export type EntityState = 'ok' | 'sobrecarga' | 'falha' | 'adiado';

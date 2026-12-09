@@ -939,19 +939,22 @@ body.app .site-header {
 
 .pills li,
 .pill-nivel {
-  /* Pílula informativa (cabeçalho do item, nível do módulo): uma forma só, preenchida com a tinta do papel (borda um tom mais escuro da tinta). */
+  /* Pílula informativa (cabeçalho do item, nível do módulo): preenchida com a tinta do papel, contorno da cor
+     do texto e sombra sólida embaixo, como as peças do diagrama. */
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  height: 1.5rem;
-  padding: 0 var(--space-2);
-  border: 1px solid color-mix(in oklab, var(--tint), var(--text) 30%);
+  height: 1.625rem;
+  margin-bottom: 2px; /* espaço da sombra */
+  padding: 0 var(--space-3);
+  border: 1.5px solid var(--text);
   border-radius: var(--radius-pill);
   background: var(--tint);
+  box-shadow: 0 2px 0 var(--text);
   color: var(--text);
   font-family: var(--font-mono);
   font-size: var(--text-label);
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
 }
 

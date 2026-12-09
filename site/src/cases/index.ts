@@ -3,6 +3,8 @@ import { encurtadorCrescimento } from './encurtador-crescimento';
 import { licoesFundamentos } from './licoes-fundamentos';
 import { licoesContas } from './licoes-contas';
 import { areaDoAluno } from './area-do-aluno';
+import { licoesDados } from './licoes-dados';
+import { listaDeTarefas } from './lista-de-tarefas';
 import { mural } from './mural-de-avisos';
 import { modulos, planejados } from './modulos';
 import type { Case, Conceito, Entity, Hud, ItemTrilha, Link, SceneDelta, Step } from './types';
@@ -10,7 +12,7 @@ import { isDecision, isPlanejado } from './types';
 
 export { modulos };
 export { tintaNivel, tintas } from './modulos';
-export const cases: Case[] = [...licoesFundamentos, mural, encurtador, ...licoesContas, areaDoAluno, encurtadorCrescimento];
+export const cases: Case[] = [...licoesFundamentos, mural, encurtador, ...licoesContas, areaDoAluno, ...licoesDados, listaDeTarefas, encurtadorCrescimento];
 
 const ordemModulo = new Map(modulos.map((m, i) => [m.id, i]));
 

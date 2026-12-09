@@ -57,7 +57,7 @@ export const autenticacao = {
       hud: { descobertas: null, login: 150 },
       scene: {
         add: [
-          { id: 'clientes', kind: 'cliente', label: 'Clientes do clube', col: 0, row: 1 },
+          { id: 'clientes', kind: 'pessoas', label: 'Clientes do clube', col: 0, row: 1 },
           { id: 'site', kind: 'servico', label: 'Site', col: 2, row: 1 },
           { id: 'banco', kind: 'banco', label: 'Banco', col: 4, row: 1, parts: ['contas: e-mail, senha', 'pontos'] },
         ],
@@ -86,7 +86,7 @@ export const autenticacao = {
         {
           id: 'indice',
           label: 'Um índice único na coluna do e-mail, no banco',
-          consequence: 'O banco recusa a segunda linha com o mesmo e-mail, mesmo que os dois pedidos cheguem no mesmo instante.',
+          consequence: 'O banco recusa a segunda linha com o mesmo e-mail, mesmo que os dois pedidos cheguem no mesmo momento.',
           hud: {},
         },
         {
@@ -560,7 +560,7 @@ export const recuperarAConta = {
       hud: { legiveis: 0, tomadas: null, balcao: 30, revela: null },
       scene: {
         add: [
-          { id: 'clientes', kind: 'cliente', label: 'Clientes do clube', col: 0, row: 2 },
+          { id: 'clientes', kind: 'pessoas', label: 'Clientes do clube', col: 0, row: 2 },
           { id: 'atendente', kind: 'ator', label: 'Balcão', col: 0, row: 0, state: 'sobrecarga', meta: '30 por semana' },
           { id: 'site', kind: 'servico', label: 'Site do clube', col: 2, row: 1 },
           { id: 'banco', kind: 'banco', label: 'Banco', col: 4, row: 1, parts: ['contas: hash + sal', 'sessões'] },
@@ -832,7 +832,7 @@ export const segundoFator = {
       scene: {
         add: [
           { id: 'ladrao', kind: 'ator', label: 'Lista vazada', col: 0, row: 0, state: 'falha', meta: '400 do clube' },
-          { id: 'clientes', kind: 'cliente', label: 'Clientes do clube', col: 0, row: 2 },
+          { id: 'clientes', kind: 'pessoas', label: 'Clientes do clube', col: 0, row: 2 },
           { id: 'site', kind: 'servico', label: 'Site do clube', col: 2, row: 1 },
           { id: 'banco', kind: 'banco', label: 'Banco', col: 4, row: 1, parts: ['contas: hash + sal', 'sessões', 'pontos'] },
         ],
@@ -1338,7 +1338,7 @@ export const papeis = {
       hud: { marcacoes: null, precos: null, esquecidos: null },
       scene: {
         add: [
-          { id: 'equipe', kind: 'ator', label: '12 funcionários', col: 0, row: 1 },
+          { id: 'equipe', kind: 'pessoas', label: '12 funcionários', col: 0, row: 1 },
           { id: 'painel', kind: 'servico', label: 'Painel interno', col: 2, row: 1, state: 'sobrecarga', meta: 'se for a Joana…' },
           { id: 'banco', kind: 'banco', label: 'Banco', col: 4, row: 1, parts: ['pedidos', 'preços', 'faturamento'] },
         ],
