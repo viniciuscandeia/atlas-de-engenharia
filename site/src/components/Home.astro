@@ -56,9 +56,18 @@ const grupos = (['iniciante', 'intermediario', 'avancado', 'extras'] as const).m
     <section class="trilha" aria-labelledby="trilha">
       <h2 id="trilha">{t.trail}</h2>
       <p class="muted text-small">{fmt(t.heroMeta, { m: modulos.length, p: publicados.length, i: trilha.length - publicados.length })}</p>
+      <div class="abas" role="tablist" aria-label={t.trail} hidden>
+        {
+          grupos.map((g) => (
+            <button type="button" role="tab" id={`aba-${g.k}`} aria-controls={`painel-${g.k}`} class={`pill-nivel tinted tint-${g.tinta}`}>
+              <Icon name="nivel" size={14} /> {g.rotulo}
+            </button>
+          ))
+        }
+      </div>
       {
         grupos.map((g) => (
-          <div class="nivel">
+          <div class="nivel" role="tabpanel" id={`painel-${g.k}`} aria-labelledby={`aba-${g.k}`}>
             <h3 class="nivel-titulo">
               <span class={`pill-nivel tinted tint-${g.tinta}`}>
                 <Icon name="nivel" size={14} /> {g.rotulo}
@@ -152,6 +161,40 @@ const grupos = (['iniciante', 'intermediario', 'avancado', 'extras'] as const).m
     atual.classList.add('is-atual');
     atual.querySelector<HTMLElement>('[data-atual]')!.hidden = false;
   }
+  // Abas por nível. Sem JS a trilha inteira fica à vista; aqui o tablist aparece e só um painel fica aberto.
+  const abas = [...document.querySelectorAll<HTMLButtonElement>('.abas [role=tab]')];
+  const paineis = abas.map((a) => document.getElementById(a.getAttribute('aria-controls')!)!);
+  const painelDe = (el: Element | null) => paineis.findIndex((p) => el && p.contains(el));
+  const mostrar = (i: number) =>
+    abas.forEach((a, j) => {
+      a.setAttribute('aria-selected', String(i === j));
+      a.tabIndex = i === j ? 0 : -1;
+      paineis[j].hidden = i !== j;
+    });
+  const doHash = () => {
+    const alvo = document.getElementById(location.hash.slice(1));
+    const i = painelDe(alvo);
+    if (i < 0) return false;
+    mostrar(i);
+    alvo!.scrollIntoView();
+    return true;
+  };
+  document.querySelector<HTMLElement>('.abas')!.hidden = false;
+  paineis.forEach((p) => (p.querySelector<HTMLElement>('.nivel-titulo')!.hidden = true)); // a aba já dá o nome
+  if (!doHash()) mostrar(Math.max(0, painelDe(atual ?? null)));
+  addEventListener('hashchange', doHash);
+  abas.forEach((a, i) => {
+    a.addEventListener('click', () => mostrar(i));
+    a.addEventListener('keydown', (ev) => {
+      const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: abas.length - 1 }[ev.key];
+      if (j === undefined) return;
+      ev.preventDefault();
+      const k = (j + abas.length) % abas.length;
+      mostrar(k);
+      abas[k].focus();
+    });
+  });
+
   const algum = [...estados.values()].some((e) => e !== 'novo');
   if (proximo && algum) {
     const cta = document.querySelector<HTMLAnchorElement>('[data-continuar]')!;
