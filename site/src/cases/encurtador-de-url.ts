@@ -236,12 +236,6 @@ export const encurtador = {
           texto: 'Um programa só (**monolito**), dividido por dentro em **módulos**: partes que só se chamam por funções combinadas e não mexem nos dados umas das outras — essas são as **fronteiras**.',
           formas: ['monolito'],
         },
-        {
-          id: 'microsservicos',
-          termo: 'Microsserviços',
-          texto: 'Cada assunto vira um programa separado (um **serviço**), com deploy próprio; eles conversam pela rede.',
-          aprofunda: 'quando-separar-um-servico',
-        },
       ],
       options: [
         {
@@ -254,7 +248,7 @@ export const encurtador = {
           id: 'micro',
           label: 'Fazer um programa para cada assunto',
           consequence:
-            'Seis tipos de peça para operar (três serviços e as peças que os conectam). Cada redirecionamento atravessa a rede interna: p99 projetado em ~25 ms, contra ~14 ms num processo só. Custo ~R$ 1.100.',
+            'Seis tipos de peça para operar (três programas e as peças que os conectam). Cada redirecionamento atravessa a rede interna: p99 projetado em ~25 ms, contra ~14 ms num processo só. Custo ~R$ 1.100.',
           hud: { custo: 1100, comp: 6, p99: 25 },
           scene: {
             remove: ['q'],
@@ -281,8 +275,8 @@ export const encurtador = {
       ],
       recommended: 'modular',
       explanation: [
-        'Com 3 pessoas e fronteiras ainda incertas, microsserviços trocam um problema que você **não tem** (coordenar muitos times) por vários que você **passa a ter** (rede, deploy coordenado, dados espalhados).',
-        'O monolito **modular** guarda a opção: módulos que não mexem nos dados uns dos outros podem virar serviços quando — e se — um número pedir.',
+        'Com 3 pessoas e fronteiras ainda incertas, um programa separado para cada assunto troca um problema que você **não tem** (coordenar muitos times) por vários que você **passa a ter** (rede, deploy coordenado, dados espalhados).',
+        'O monolito **modular** guarda a opção: módulos que não mexem nos dados uns dos outros podem virar programas separados quando — e se — um número pedir.',
       ],
       diff: [
         { op: '-', text: 'O "?"' },

@@ -305,7 +305,7 @@ export const encurtadorCrescimento = {
       options: [
         {
           id: 'big-tech',
-          label: 'Copiar as big techs: cache em várias máquinas, banco dividido em 4 e microsserviços',
+          label: 'Copiar as big techs: cache em várias máquinas, banco dividido em 4 e um programa por assunto',
           consequence:
             'p99 cai para 16 ms — mas com 10 peças para operar, R$ 2.400/mês e 6 a 8 semanas de trabalho. E cada link removido por abuso precisa ser apagado também do cache.',
           hud: { p99: 16, disp: 99.9, custo: 2400, comp: 10 },
