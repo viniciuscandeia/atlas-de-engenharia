@@ -76,15 +76,6 @@ export const t: Strings = {
   comecar: 'Start',
   continuar: 'Continue',
   heroMeta: '{m} modules · {p} items ready, {i} on the way',
-  comoFunciona: 'How it works',
-  como: [
-    { titulo: 'You choose', texto: 'At each decision point, pick an option before reading the answer.' },
-    {
-      titulo: 'You see the consequence',
-      texto: 'The diagram and the panel show what your choice causes: how long things take to open, how long it is down, how much it costs.',
-    },
-    { titulo: 'You understand why', texto: 'The explanation compares the options and shows when the answer would change.' },
-  ],
   extras: 'Extras',
   proximo: 'Next',
   licoesN: ['lesson', 'lessons'],
