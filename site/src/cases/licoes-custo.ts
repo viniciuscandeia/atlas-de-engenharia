@@ -12,8 +12,10 @@ import type { Case, MetricDef } from './types';
 //   ≈ R$ 0,37. Banco: próxima faixa (+R$ 1.000) acima de 120 mil inscrições por mês.
 // - L2: CPU média 9%, pico 26% em 8 núcleos: 0,26 × 8 × 4 = 8,3 núcleos no pico. Em 4 de 4 núcleos: 52%; com 3, 69%.
 //   Memória: 11 GB de pico (34% de 32; 69% de 16). Em 2 de 8 núcleos: 52%; com 1, 104%.
-// - L3: 100 pedidos/s por instância a 60% de CPU (teste de carga). Pico de 1.500/s: 15 + 1 = 16 instâncias. Três aberturas
-//   grandes por mês, 16 instâncias das 19h45 às 21h15: 14 a mais × 1,5 h × R$ 0,80 × 3 ≈ R$ 50. 16 o mês todo: 14 × 600 = 8.400.
+// - L3: 100 pedidos/s por instância a 60% de CPU (teste de carga). Três aberturas por mês a ≈ 350/s (as 4 × 8 núcleos da L2 a
+//   26%: 8,3 núcleos ≈ 347/s): 4 + 1 = 5 instâncias. A maratona, uma vez por ano, a 1.500/s: 15 + 1 = 16. Mínimo agendado das
+//   19h45 às 21h15: 3 a mais × 1,5 h × R$ 0,80 × 3 ≈ R$ 11 por mês, mais 14 × 1,5 × 0,80 ≈ R$ 17 por ano: ≈ R$ 12 por mês.
+//   16 o mês todo: 14 × 600 = 8.400, paradas ≈ 99,98% (1,5 h por ano).
 //   Média com a escala automática: ≈ 2,4 instâncias × 600 ≈ R$ 1.440. Conexões: 40 por instância; teto 24 × 40 = 960 < 1.000.
 // - L4: 13 TB de vídeos (R$ 1.300); entram ≈ 52 mil × 15 MB ≈ 0,8 TB por mês (+R$ 80). Regra aos 30 dias: 0,8 TB quentes (80)
 //   + 12,2 TB frios (244) + 0,3% × 12.200 GB ≈ 37 GB lidos × 0,03 (≈ 1) ≈ R$ 325, e sobe 0,8 × 20 = R$ 16 por mês.
@@ -27,7 +29,8 @@ import type { Case, MetricDef } from './types';
 //   Contêiner de 4 núcleos (R$ 300): 26.000 ÷ 4 ≈ 1 h 50. API em funções ≈ R$ 1.150 contra 2 instâncias R$ 1.200.
 // - L7 (6 meses depois): base 2 × 600 + banco 1.000 = 2.200 × 0,7 = 1.540; + 0,4 instância a preço de tabela (240) = 1.780.
 //   Hoje: 2,4 × 600 + 1.000 = 2.440. Pico: 16 × 600 × 0,7 = 6.720 + 1.000 = 7.720, uso 2,4 ÷ 16 = 15%, sobra 6.720 × 0,85 ≈ 5.710.
-//   4 de 8 núcleos por 3 anos a 50%: 2.400 + 1.000 + 240 = 3.640; metade delas sobra (R$ 1.200).
+//   4 de 8 núcleos por 3 anos a 50%: 2.400 + 1.000 = 3.400 (a 3ª instância e as aberturas cabem nelas); 32 núcleos para
+//   2,4 × 4 = 9,6 usados: 30%, sobram ≈ 70% × 2.400 ≈ R$ 1.680.
 // - L8: conta depois das lições anteriores: 1.780 + 3.000 + 325 + 20 + 12 + 15 ≈ R$ 5.100 (≈ R$ 170 por dia); orçamento de gasto
 //   R$ 6 mil. Laço: 40 execuções de 2 s sem fim = 20 por
 //   segundo × 2 × 0,0001 × 86.400 ≈ R$ 346 por dia, mais registros ≈ R$ 150: ≈ R$ 500 por dia. Começou no dia 12; fatura no dia
@@ -49,7 +52,7 @@ export const metricasCusto = {
   perdidas: { id: 'inscricoes-perdidas', curto: 'Perdidas', label: 'Inscrições perdidas na abertura', unit: '', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'bandeira' },
   p99Abertura: { id: 'p99-abertura', curto: 'p99 20h', label: 'Latência p99 na abertura das 20h', unit: 'ms', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'cronometro' },
   falhas: { id: 'tentativas-falham', curto: 'Falhas', label: 'Tentativas de inscrição que falham na abertura', unit: '', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'bandeira' },
-  aMais: { id: 'custo-aberturas', curto: 'Aberturas', label: 'Custo a mais por mês para as aberturas grandes', unit: 'R$/mês', origem: 'calculado', better: 'down', format: 'brl', icon: 'moedas' },
+  aMais: { id: 'custo-aberturas', curto: 'Aberturas', label: 'Custo a mais por mês para as aberturas', unit: 'R$/mês', origem: 'calculado', better: 'down', format: 'brl', icon: 'moedas' },
   conexoes: { id: 'conexoes-banco', curto: 'Conexões', label: 'Conexões abertas no banco (limite 1.000)', unit: '', origem: 'calculado', better: 'down', format: 'int', icon: 'pecas' },
   custoVideos: { id: 'custo-videos', curto: 'Vídeos', label: 'Custo dos vídeos guardados por mês', unit: 'R$/mês', origem: 'calculado', better: 'down', format: 'brl', icon: 'moedas' },
   sobeVideos: { id: 'sobe-videos', curto: 'Sobe', label: 'Quanto a conta dos vídeos sobe a cada mês', unit: 'R$', origem: 'calculado', better: 'down', format: 'brl', icon: 'relogio' },
@@ -198,7 +201,7 @@ export const custoDeUmPedido = {
           id: 'dividir',
           label: 'Pôr as inscrições ao lado da conta',
           consequence: 'Há 6 meses eram 30 mil inscrições por mês; hoje são 60 mil. R$ 11.000 ÷ 30.000 ≈ R$ 0,37 por inscrição; R$ 15.000 ÷ 60.000 = **R$ 0,25**. A conta subiu 36%, as inscrições dobraram, e cada inscrição paga R$ 4 de taxa.',
-          hud: { 'custo-inscricao': 0.25, 'meses-pagar': 0 },
+          hud: { 'custo-inscricao': 0.25, 'meses-pagar': null },
         },
         {
           id: 'provedor',
@@ -213,7 +216,7 @@ export const custoDeUmPedido = {
         'Trocar de provedor parece economia, mas o **custo total** soma a fatura e as horas das pessoas: 400 horas para economizar R$ 1.500 por mês só se pagam em 27 meses. E cortar por igual corta também o que o cliente usa.',
       ],
       diff: [{ op: '+', text: 'Custo por inscrição: ≈ R$ 0,37 → R$ 0,25' }],
-      hud: { 'custo-inscricao': 0.25, 'meses-pagar': 0 },
+      hud: { 'custo-inscricao': 0.25, 'meses-pagar': null },
       scene: {
         update: [{ id: 'corredores', meta: 'R$ 0,25/inscrição' }],
         trace: [
@@ -231,7 +234,7 @@ export const custoDeUmPedido = {
       title: 'O que cresce com as inscrições',
       body: [
         'A conta foi dividida pela inscrição porque é ela que traz a receita. Mas nem toda linha anda junto com as inscrições.',
-        'As 4 instâncias, o banco e as máquinas dos certificados custam o mesmo com 30 mil ou 60 mil inscrições: ≈ **R$ 7.200**. E-mails e SMS, o mapa ao vivo, os vídeos e a cópia noturna crescem com as inscrições e com as corridas: ≈ **R$ 7.800**, ≈ R$ 0,13 por inscrição.',
+        'As 4 instâncias, o banco e as máquinas dos certificados custam o mesmo com 30 mil ou 60 mil inscrições: ≈ **R$ 7.200**. E-mails e SMS, o mapa e a cópia noturna crescem com as inscrições e as corridas; os vídeos crescem com tudo o que já foi guardado. Juntos: ≈ **R$ 7.800**, ≈ R$ 0,13 por inscrição.',
         'Por isso o custo por inscrição caiu: a parte que não cresce foi dividida por mais gente. Uma inscrição a mais custa ≈ R$ 0,13, e não R$ 0,25. Há 6 meses: 7.200 + 30.000 × 0,13 ≈ R$ 11 mil, o número da fatura.',
       ],
       conceitos: [
@@ -357,7 +360,7 @@ export const tamanhoCerto = {
   ],
   premises: [
     { id: 'P1', text: 'A Largada roda o App em 4 instâncias de 8 núcleos e 32 GB de memória, a R$ 1.200 por mês cada, compradas para a maratona de dois anos atrás.' },
-    { id: 'P2', text: 'Nos últimos 60 dias, que tiveram duas aberturas de inscrição grandes, a CPU das instâncias ficou em 9% na média e 26% no pico. A memória chegou a 11 GB no pico.' },
+    { id: 'P2', text: 'Nos últimos 60 dias, que tiveram seis aberturas de inscrição (três por mês), a CPU das instâncias ficou em 9% na média e 26% no pico. A memória chegou a 11 GB no pico.' },
     { id: 'P3', text: 'Instância de 4 núcleos e 16 GB: R$ 600 por mês; de 2 núcleos e 4 GB: R$ 300. A meta é usar até 60% da CPU no pico.' },
   ],
   metrics: [M.custoInstancias, M.cpuPico, M.memPico, M.cpuSemUma, M.pagoSemUso, M.perdidas],
@@ -442,13 +445,13 @@ export const tamanhoCerto = {
       kind: 'decisao',
       short: 'Decidir',
       title: 'Que tamanho usar?',
-      prompt: 'As 4 instâncias de 8 núcleos e 32 GB tiveram pico de 26% de CPU e 11 GB de memória em 60 dias com duas aberturas. Que tamanho usar?',
+      prompt: 'As 4 instâncias de 8 núcleos e 32 GB tiveram pico de 26% de CPU e 11 GB de memória em 60 dias com seis aberturas. Que tamanho usar?',
       body: ['O painel mostra o custo das instâncias, os picos de CPU e de memória por instância, o pico de CPU se uma instância cair, quanto se paga por máquina que sobra e as inscrições perdidas na abertura.'],
       conceitos: [
         {
           id: 'decidir-pelo-pico',
           termo: 'Decidir pelo pico, não pela média',
-          texto: 'Escolher o tamanho pelo maior uso de uma janela longa, que contenha os dias mais cheios (aqui, 60 dias com duas aberturas). A média esconde o pico, e é no pico que a máquina pequena cai.',
+          texto: 'Escolher o tamanho pelo maior uso de uma janela longa, que contenha os dias mais cheios (aqui, 60 dias com seis aberturas). A média esconde o pico, e é no pico que a máquina pequena cai.',
           formas: ['decidir pelo pico'],
         },
         {
@@ -605,7 +608,7 @@ export const escalarSozinho = {
   ],
   premises: [
     { id: 'P1', text: 'A Largada roda o App em 4 instâncias de 4 núcleos, a R$ 600 por mês cada. Uma instância atende 100 pedidos por segundo a 60% de CPU, número medido num teste de carga.' },
-    { id: 'P2', text: 'O tráfego normal é de 30 pedidos por segundo. Três vezes por mês, uma corrida grande abre inscrições às 20h; a maior é a maratona da cidade.' },
+    { id: 'P2', text: 'O tráfego normal é de 30 pedidos por segundo. Três vezes por mês, uma corrida grande abre inscrições às 20h, com ≈ 350 pedidos por segundo; uma vez por ano, a maratona da cidade.' },
     { id: 'P3', text: 'Uma instância nova leva 4 min para ligar e começar a atender. Cada instância abre 40 conexões com o banco, que aceita até 1.000.' },
   ],
   metrics: [M.p99Abertura, M.falhas, M.aMais, M.conexoes, M.custoInstancias],
@@ -616,9 +619,9 @@ export const escalarSozinho = {
       short: 'Maratona',
       title: '20h: a maratona abre',
       body: [
-        'A maratona da cidade abre as inscrições às 20h: 40 mil vagas e 150 mil interessados. Em 1 minuto, o tráfego vai de 30 para **1.500 pedidos por segundo**, e fica alto por uns 15 minutos. As outras corridas grandes do mês chegam perto disso.',
+        'A maratona da cidade abre as inscrições às 20h: 40 mil vagas e 150 mil interessados. Em 1 minuto, o tráfego vai de 30 para **1.500 pedidos por segundo**, e fica alto por uns 15 minutos. As três aberturas de cada mês sobem do mesmo jeito, em 1 minuto, até ≈ 350 pedidos por segundo.',
         'A conta: a 100 pedidos por segundo por instância, 1.500 pedem 15 instâncias, mais uma de folga (o N+1 do módulo 4): **16** no pico. No resto do mês, 2 dão conta: 30 pedidos por segundo cabem numa, e a outra é a folga.',
-        'Com as 4 de hoje, 1.500 pedidos por segundo saturam o App no primeiro minuto.',
+        'Com as 4 de hoje, 1.500 pedidos por segundo saturam o App no primeiro minuto. Nas aberturas comuns, 350 pedem 4 instâncias e uma de folga: 5.',
       ],
       diff: [
         { op: '+', text: 'Maratona: 30 → 1.500 pedidos por segundo em 1 minuto' },
@@ -685,7 +688,7 @@ export const escalarSozinho = {
       short: 'Sozinho',
       title: 'Máquinas que ligam e desligam sozinhas',
       body: [
-        'O provedor liga e desliga instâncias sozinho, por uma regra: "se a CPU média passar de 60%, liga mais; se ficar abaixo de 30% por um tempo, desliga". De madrugada, ficam 2; numa abertura comum, sobem para 4 ou 5.',
+        'O provedor liga e desliga instâncias sozinho, por uma regra: "se a CPU média passar de 60%, liga mais; se ficar abaixo de 30% por um tempo, desliga". De madrugada, ficam 2; numa abertura comum, a regra sobe até 5.',
         'Com a regra, a média do mês fica em ≈ 2,4 instâncias: 2,4 × R$ 600 ≈ **R$ 1.440**, contra R$ 2.400 das 4 fixas.',
       ],
       conceitos: [
@@ -705,8 +708,8 @@ export const escalarSozinho = {
       kind: 'decisao',
       short: 'Decidir',
       title: 'Como ter 16 às 20h?',
-      prompt: 'Às 20h, o tráfego vai de 30 a 1.500 pedidos por segundo em 1 minuto, e são necessárias 16 instâncias. Como tê-las no pico sem pagá-las o mês todo?',
-      body: ['O painel mostra a latência p99 na abertura das 20h, as tentativas de inscrição que falham na abertura, o custo a mais por mês para as aberturas grandes, as conexões abertas no banco e o custo das instâncias por mês.'],
+      prompt: 'Às 20h, o tráfego vai de 30 a ≈ 350 pedidos por segundo em 1 minuto nas aberturas comuns, e a 1.500 na maratona. Como ter as instâncias no pico sem pagá-las o mês todo?',
+      body: ['O painel mostra a latência p99 na abertura das 20h, as tentativas de inscrição que falham na abertura, o custo a mais por mês para as aberturas, as conexões abertas no banco e o custo das instâncias por mês.'],
       conceitos: [
         {
           id: 'tempo-de-reacao',
@@ -723,20 +726,20 @@ export const escalarSozinho = {
         {
           id: 'cpu',
           label: 'Só a escala automática, pela CPU',
-          consequence: 'A CPU passa de 60% às 20h00, e as instâncias novas só atendem às 20h04. Por 4 minutos, as 2 de base recebem 1.500 pedidos por segundo: ≈ 5.000 tentativas de inscrição falham, e o p99 vai a ≈ 8.000 ms. Às 20h05 está tudo bem, e já foi tarde.',
-          hud: { 'p99-abertura': 8000, 'tentativas-falham': 5000, 'custo-aberturas': 35, 'conexoes-banco': 640 },
+          consequence: 'A CPU passa de 60% às 20h00, e as instâncias novas só atendem às 20h04. Por 4 minutos, as 2 de base recebem a rampa inteira: na maratona, ≈ 5.000 tentativas de inscrição falham, e o p99 vai a ≈ 8.000 ms; em cada abertura comum, algumas centenas. Às 20h05 está tudo bem, e já foi tarde.',
+          hud: { 'p99-abertura': 8000, 'tentativas-falham': 5000, 'custo-aberturas': 8, 'conexoes-banco': 640 },
           scene: { update: [{ id: 'app', state: 'sobrecarga', meta: 'chegam às 20h04' }] },
         },
         {
           id: 'agendada',
-          label: 'Mínimo de 16 a partir das 19h45; depois, a regra',
-          consequence: 'Às 19h45, 16 instâncias já estão ligadas e prontas. Às 20h, cada uma recebe ≈ 94 pedidos por segundo, a ≈ 56% de CPU: nenhuma tentativa falha, p99 de ≈ 400 ms. Às 21h15 volta a regra, que desce até 2. Custo: 14 a mais × 1,5 h × R$ 0,80 × 3 aberturas ≈ **R$ 50** por mês.',
-          hud: { 'p99-abertura': 400, 'tentativas-falham': 0, 'custo-aberturas': 50, 'conexoes-banco': 640 },
+          label: 'Mínimo maior antes de cada abertura; depois, a regra',
+          consequence: 'Às 19h45 de cada abertura comum, o mínimo vai a 5; na noite da maratona, a 16. Às 20h, as instâncias já estão prontas (na maratona, ≈ 94 pedidos por segundo em cada, a ≈ 56% de CPU): nenhuma tentativa falha, p99 de ≈ 400 ms. Às 21h15 volta a regra, que desce até 2. Custo: 3 a mais × 1,5 h × R$ 0,80 × 3 aberturas ≈ R$ 11 por mês, mais 14 × 1,5 h × R$ 0,80 ≈ R$ 17 por ano na maratona: **≈ R$ 12 por mês**.',
+          hud: { 'p99-abertura': 400, 'tentativas-falham': 0, 'custo-aberturas': 12, 'conexoes-banco': 640 },
         },
         {
           id: 'fixas',
           label: '16 instâncias ligadas o mês todo',
-          consequence: 'Nenhuma tentativa falha. Mas são 14 instâncias a mais o mês todo: 14 × R$ 600 = **R$ 8.400** por mês, paradas ≈ 99% do tempo (as aberturas grandes somam 4,5 h por mês).',
+          consequence: 'Nenhuma tentativa falha. Mas são 14 instâncias a mais o mês todo: 14 × R$ 600 = **R$ 8.400** por mês, paradas ≈ 99,98% do tempo: só a maratona, 1,5 h por ano, precisa de 16.',
           hud: { 'p99-abertura': 400, 'tentativas-falham': 0, 'custo-aberturas': 8400, 'conexoes-banco': 640, 'custo-instancias': 9600 },
           scene: { update: [{ id: 'app', state: 'ok', meta: '16 o mês todo' }] },
         },
@@ -744,7 +747,7 @@ export const escalarSozinho = {
           id: 'resposta',
           label: 'Ligar mais instâncias quando a resposta passar de 1 s',
           consequence: 'Às 20h, a resposta passa de 1 s; as novas só chegam em 4 min, e a regra, sem ver melhora, liga mais e mais. Com 40 instâncias, são 1.600 conexões num banco que aceita 1.000: as recusadas viram erro, e o p99 vai a ≈ 12.000 ms.',
-          hud: { 'p99-abertura': 12000, 'tentativas-falham': 9000, 'custo-aberturas': 120, 'conexoes-banco': 1600 },
+          hud: { 'p99-abertura': 12000, 'tentativas-falham': 9000, 'custo-aberturas': 30, 'conexoes-banco': 1600 },
           scene: {
             update: [
               { id: 'app', state: 'falha', meta: '40 instâncias' },
@@ -756,16 +759,16 @@ export const escalarSozinho = {
       recommended: 'agendada',
       explanation: [
         'A escala automática reage ao que já aconteceu. Do momento em que a carga sobe até a instância nova atender, passam 4 min: esse é o **tempo de reação**. Uma rampa de 1 minuto é mais rápida que ele; o que o compensa é ligar antes.',
-        'Como a hora da abertura é conhecida, a **escala agendada** sobe o mínimo para 16 às 19h45 e o devolve depois. A regra automática fica por cima, para o que ninguém previu.',
+        'Como a hora de cada abertura é conhecida, a **escala agendada** sobe o mínimo às 19h45 (5 nas aberturas comuns, 16 na maratona) e o devolve depois. A regra automática fica por cima, para o que ninguém previu.',
       ],
       diff: [
-        { op: '+', text: 'Mínimo de 16 das 19h45 às 21h15 nas aberturas grandes' },
-        { op: '~', text: 'Abertura: nenhuma tentativa falha, ≈ R$ 50 por mês' },
+        { op: '+', text: 'Mínimo das 19h45 às 21h15: 5 nas aberturas comuns, 16 na maratona' },
+        { op: '~', text: 'Aberturas: nenhuma tentativa falha, ≈ R$ 12 por mês' },
       ],
-      hud: { 'p99-abertura': 400, 'tentativas-falham': 0, 'custo-aberturas': 50, 'conexoes-banco': 640 },
+      hud: { 'p99-abertura': 400, 'tentativas-falham': 0, 'custo-aberturas': 12, 'conexoes-banco': 640 },
       scene: {
         update: [
-          { id: 'app', state: 'ok', meta: '16 às 19h45' },
+          { id: 'app', state: 'ok', meta: '5 ou 16 às 19h45' },
           { id: 'banco', meta: '640 conexões' },
         ],
         trace: [
@@ -785,7 +788,7 @@ export const escalarSozinho = {
       title: 'O sinal, o teto e a descida',
       body: [
         'O número que a regra vigia importa. A CPU média por instância sobe com a carga e cai quando entra outra instância: a regra vê o efeito do que fez. O tempo de resposta, não: ele sobe também quando o banco fica lento, e mais instâncias só pioram.',
-        'A regra precisa de um piso e de um teto. O piso, 2, é a folga do dia comum. O teto vem do banco, pela conta das conexões do módulo 11: 24 instâncias × 40 = 960 conexões, abaixo das 1.000. Chegar ao teto é alerta para uma pessoa olhar.',
+        'A regra precisa de um piso e de um teto. O piso, 2, é a folga do dia comum. O teto vem do banco, pela conta das conexões do módulo 11: 24 instâncias × 40 = 960 conexões, e as 40 que sobram ficam para os outros programas que falam com o banco. Chegar ao teto é alerta para uma pessoa olhar.',
         'E a descida é devagar: a regra sobe em segundos, mas só desce depois de 15 min estável, e cada instância sai do balanceador antes de desligar, como no desligamento gracioso do módulo 6. Descer rápido demais faz a regra subir e descer sem parar.',
       ],
       conceitos: [
@@ -857,7 +860,7 @@ export const escalarSozinho = {
       short: 'Resumo',
       title: 'Ligar antes do pico marcado',
       body: [
-        'A **escala automática** deixou 2 instâncias de madrugada e ≈ 2,4 na média: R$ 2.400 → ≈ R$ 1.440 por mês. Na maratona, o **tempo de reação** de 4 min perde da rampa de 1 min, e a **escala agendada** põe 16 às 19h45 por ≈ R$ 50 por mês.',
+        'A **escala automática** deixou 2 instâncias de madrugada e ≈ 2,4 na média: R$ 2.400 → ≈ R$ 1.440 por mês. Nas aberturas, o **tempo de reação** de 4 min perde da rampa de 1 min, e a **escala agendada** põe 5 instâncias nas aberturas comuns e 16 na maratona às 19h45, por ≈ R$ 12 por mês.',
         'O **sinal de escala** é a CPU por instância, o **mínimo e máximo da frota** vão de 2 a 24 (pelo banco), e a regra pode **subir rápido, descer devagar**.',
         'Na próxima lição, uma linha que não desliga de madrugada: os vídeos de chegada.',
       ],
@@ -934,7 +937,7 @@ export const dadoQuenteEDadoFrio = {
         },
         {
           id: 'nao',
-          label: 'Não: guardado cobra ligado ou não',
+          label: 'Não: o que está guardado cobra sempre',
           consequence: 'Isso: a escala automática desliga máquinas; o que está guardado cobra por GB, todo dia, assistido ou não.',
           hud: {},
         },
@@ -1220,7 +1223,7 @@ export const oPrecoDeMoverDados = {
       short: 'Saída',
       title: 'Entrar é grátis; sair custa',
       body: [
-        'O provedor não cobra o que entra na nuvem, e quase não cobra o que anda entre peças no mesmo centro de dados. Cobra o que sai: para a internet, R$ 0,40 por GB; para outro provedor ou para um centro de dados distante, também por GB.',
+        'O provedor não cobra o que entra na nuvem, e quase não cobra o que anda entre peças no mesmo centro de dados. Cobra o que sai: para a internet, R$ 0,40 por GB; para outro provedor ou para outro centro de dados, mesmo perto, também por GB (pouco por GB, mas multiplicado pelo volume).',
         'Por isso o mapa e a cópia noturna aparecem na conta, e o App falando com o banco, não.',
       ],
       conceitos: [
@@ -1232,11 +1235,11 @@ export const oPrecoDeMoverDados = {
         {
           id: 'fronteira-cobrada',
           termo: 'Fronteira cobrada',
-          texto: 'O ponto em que o dado passa a ser cobrado ao atravessar: entre centros de dados distantes, entre provedores, da nuvem para a internet. Dentro do mesmo centro de dados, quase sempre é de graça.',
+          texto: 'O ponto em que o dado passa a ser cobrado ao atravessar: entre centros de dados, mesmo os vizinhos, entre provedores e da nuvem para a internet. Dentro do mesmo centro de dados, quase sempre é de graça.',
           formas: ['fronteiras cobradas'],
         },
       ],
-      diff: [{ op: '+', text: 'Saída para a internet: R$ 0,40 por GB; entre peças vizinhas, grátis' }],
+      diff: [{ op: '+', text: 'Saída para a internet: R$ 0,40 por GB; entre peças do mesmo centro de dados, grátis' }],
       hud: {},
       scene: {
         trace: [
@@ -1299,7 +1302,7 @@ export const oPrecoDeMoverDados = {
       recommended: 'novas',
       explanation: [
         'A cada 10 s, 397 dos 400 KB eram o percurso que o app já tinha. **Enviar só a diferença** corta o volume sem mudar o que a pessoa vê: o que não muda vai uma vez só.',
-        'A CDN ajuda quando muita gente pede o mesmo arquivo, que não muda; aqui, cada atualização é nova a cada 10 s, e a borda cobra o mesmo volume, só que mais barato.',
+        'A CDN alivia o App, mas a borda também cobra cada byte entregue a cada pessoa: 2.500 pessoas baixando 400 KB a cada 10 s continuam somando 5,76 TB, só que um pouco mais baratos. O que pesa é o tamanho de cada atualização.',
       ],
       diff: [{ op: '~', text: 'Mapa: 400 KB → ≈ 3 KB a cada 10 s (R$ 2.300 → ≈ R$ 20)' }],
       hud: { 'custo-mapa': 20 },
@@ -1354,7 +1357,7 @@ export const oPrecoDeMoverDados = {
       short: 'Sair',
       title: 'O custo de sair',
       body: [
-        'Um dia o sócio pergunta: "e se a gente mudar de provedor?". Os 13 TB de vídeos teriam de sair pela internet: 13.000 GB × R$ 0,40 = **R$ 5.200**, de uma vez. Quanto mais dado guardado num provedor, mais caro sair dele.',
+        'Um dia o sócio pergunta: "e se a gente mudar de provedor?". Os 13 TB de vídeos teriam de sair pela internet: 13.000 GB × R$ 0,40 = **R$ 5.200**, de uma vez. Quanto mais dado guardado num provedor, mais caro sair dele (alguns provedores dispensam essa saída para quem sai de vez, com pedido e prazo; o trabalho continua).',
         'Esse número não impede a mudança; entra na conta dela, com as horas da equipe, como o custo total da primeira lição.',
       ],
       conceitos: [
@@ -1438,7 +1441,7 @@ export const servidorConteinerOuSemServidor = {
   ],
   premises: [
     { id: 'P1', text: 'Depois de cada domingo de corrida, os ≈ 13 mil corredores que completaram recebem o certificado em PDF com o tempo oficial. São 4 domingos por mês, ≈ 52 mil certificados.' },
-    { id: 'P2', text: 'Cada certificado leva 2 s de processador. Hoje, 2 máquinas de 4 núcleos ficam ligadas o mês todo só para isso, a R$ 700 por mês cada.' },
+    { id: 'P2', text: 'Cada certificado leva 2 s de processador. Hoje, 2 máquinas de 4 núcleos ficam ligadas o mês todo só para isso, a R$ 700 por mês cada, com o disco onde os PDFs são montados.' },
     { id: 'P3', text: 'A API de inscrição roda em 2 instâncias de base (R$ 1.200 por mês) e atende 30 pedidos por segundo o dia todo, com picos às 20h.' },
   ],
   metrics: [M.custoCertificados, M.tempoCertificados, M.custoApi, M.p99Abertura],
@@ -1518,7 +1521,7 @@ export const servidorConteinerOuSemServidor = {
       title: 'Onde o código pode rodar',
       body: [
         'Hoje os certificados rodam em **máquinas virtuais**: computadores inteiros alugados, com sistema próprio, cobrados por hora ligados, trabalhando ou não.',
-        'Outro jeito é o **contêiner**: o programa empacotado com tudo de que precisa. Num contêiner gerenciado, o provedor cuida das máquinas por baixo, como na hospedagem gerenciada do módulo 1; ainda se paga por hora ligado.',
+        'Outro jeito é o **contêiner**: o programa empacotado com tudo de que precisa. Num contêiner gerenciado, o provedor cuida das máquinas por baixo, como na hospedagem gerenciada do módulo 1; quase sempre se paga por hora ligado.',
         'E há um terceiro jeito, cobrado de outro modo. A decisão vem antes do nome.',
       ],
       conceitos: [
@@ -1531,7 +1534,7 @@ export const servidorConteinerOuSemServidor = {
         {
           id: 'conteiner',
           termo: 'Contêiner',
-          texto: 'O programa empacotado com tudo de que precisa para rodar, igual em qualquer máquina. No contêiner gerenciado, o provedor cuida das máquinas por baixo; ainda se paga pelo tempo ligado.',
+          texto: 'O programa empacotado com tudo de que precisa para rodar, igual em qualquer máquina. No contêiner gerenciado, o provedor cuida das máquinas por baixo; quase sempre se paga pelo tempo ligado, e alguns desligam sozinhos quando não há pedido.',
           formas: ['contêineres'],
         },
       ],
@@ -1578,9 +1581,9 @@ export const servidorConteinerOuSemServidor = {
         {
           id: 'conteiner',
           label: 'Um contêiner gerenciado, ligado o mês todo',
-          consequence: 'Sai por R$ 300, mas o contêiner fica parado mais de 99% do mês do mesmo jeito. Com 4 núcleos, o domingo leva ≈ 1 h 50.',
-          hud: { 'custo-certificados': 300, 'tempo-certificados': 108 },
-          scene: { update: [{ id: 'geradoras', label: 'Contêiner', meta: '4 núcleos' }] },
+          consequence: 'Um contêiner de 2 núcleos sai por R$ 300, mas fica parado mais de 99% do mês do mesmo jeito. Com 2 núcleos, o domingo leva ≈ 3 h 40.',
+          hud: { 'custo-certificados': 300, 'tempo-certificados': 217 },
+          scene: { update: [{ id: 'geradoras', label: 'Contêiner', meta: '2 núcleos' }] },
         },
       ],
       recommended: 'funcao',
@@ -1698,7 +1701,7 @@ export const compromissoDeCapacidade = {
     'Ter o preço certo para cada tipo de trabalho',
   ],
   premises: [
-    { id: 'P1', text: 'Seis meses depois do ajuste de tamanho e da escala automática, a Largada tem um histórico: nunca menos de 2 instâncias e o banco ligados; 2,4 instâncias na média; 16 no pico das aberturas grandes. A 3ª instância fica ligada 25% do tempo.' },
+    { id: 'P1', text: 'Seis meses depois do ajuste de tamanho e da escala automática, a Largada tem um histórico: nunca menos de 2 instâncias e o banco ligados; 2,4 instâncias na média; 5 nas aberturas do mês, e 16 na maratona do ano passado. A 3ª instância fica ligada 25% do tempo.' },
     { id: 'P2', text: 'Hoje, cada hora é paga pelo preço de tabela: instância de 4 núcleos R$ 600 por mês, banco R$ 1.000.' },
     { id: 'P3', text: 'O provedor oferece 30% de desconto para quem se compromete a pagar por 1 ano uma capacidade fixa, usando ou não; por 3 anos, 50%.' },
   ],
@@ -1831,15 +1834,15 @@ export const compromissoDeCapacidade = {
         {
           id: 'antigas',
           label: 'As 4 instâncias de 8 núcleos de antes, por 3 anos',
-          consequence: '50% de desconto em máquinas que já não servem: R$ 2.400 por mês por 3 anos, o dobro das 2 instâncias de base sem desconto, e metade dessa capacidade sobra. Com o banco e as aberturas, ≈ R$ 3.640 por mês.',
-          hud: { 'custo-base': 3640, 'uso-contratado': 100, 'meses-presos': 36, 'pago-sem-uso': 1200 },
+          consequence: '50% de desconto em máquinas que já não servem: R$ 2.400 por mês por 3 anos, o dobro das 2 instâncias de base sem desconto. A 3ª instância e as aberturas comuns cabem nelas, mas ≈ 70% dessa capacidade sobra. Com o banco, ≈ R$ 3.400 por mês.',
+          hud: { 'custo-base': 3400, 'uso-contratado': 30, 'meses-presos': 36, 'pago-sem-uso': 1680 },
           scene: { update: [{ id: 'app', meta: '4 grandes · 3 anos' }] },
         },
       ],
       recommended: 'piso',
       explanation: [
         'Compromete-se o **piso de uso**: o que ficou ligado o tempo todo no histórico, aqui 2 instâncias e o banco. A 3ª instância, ligada 25% do tempo, fica fora: com 30% de desconto, só compensa comprometer o que fica ligado mais de 70% do tempo.',
-        'Depois de assinar, acompanha-se a **utilização do compromisso**: quanto do que foi prometido foi usado. Comprometer o pico dá 15%: paga-se o ano inteiro por máquinas que ligam 4,5 h por mês.',
+        'Depois de assinar, acompanha-se a **utilização do compromisso**: quanto do que foi prometido foi usado. Comprometer o pico dá 15%: paga-se o ano inteiro por 14 máquinas que só a maratona usa, 1,5 h por ano.',
       ],
       diff: [{ op: '~', text: 'Base (2 instâncias e banco) comprometida por 1 ano: R$ 2.440 → ≈ R$ 1.780' }],
       hud: { 'custo-base': 1780, 'uso-contratado': 100, 'meses-presos': 12, 'pago-sem-uso': 0 },
@@ -1903,7 +1906,7 @@ export const compromissoDeCapacidade = {
         {
           id: 'nada',
           label: 'Só preço de tabela, para ficar livre',
-          consequence: 'Fica livre e paga 30% a mais no piso que nunca desliga.',
+          consequence: 'Fica livre e deixa de economizar 30% no piso que nunca desliga.',
           hud: {},
         },
       ],
@@ -1953,10 +1956,10 @@ export const orcamentoEAnomalia = {
       id: 'fatura',
       kind: 'problema',
       short: 'Fatura',
-      title: 'R$ 11 mil a mais, na fatura',
+      title: 'R$ 11 mil sem ninguém ver',
       body: [
-        'A fatura chega com **R$ 11 mil** a mais. A equipe procura e acha: num sábado, dia 12, um defeito fez 40 certificados com nome inválido falharem e se chamarem de novo, sem fim.',
-        'O site seguiu normal: 40 execuções em laço não aparecem em nenhum gráfico do App. Mas são 20 execuções por segundo de 2 s, mais os registros de cada falha: ≈ **R$ 500 por dia**, por 22 dias, até a fatura chegar no dia 4.',
+        'Até a fatura chegar, no dia 4, o laço já custou ≈ **R$ 11 mil**; ela mostra os ≈ R$ 9.500 do mês passado. A equipe procura e acha: num sábado, dia 12, um defeito fez 40 certificados com nome inválido falharem e se chamarem de novo, sem fim.',
+        'O site seguiu normal: 40 execuções em laço não aparecem em nenhum gráfico do App; os certificados do domingo só demoraram mais, e ninguém ligou uma coisa à outra. Mas são 20 execuções por segundo de 2 s, mais os registros de cada falha: ≈ **R$ 500 por dia**, por 22 dias, até a fatura chegar no dia 4.',
       ],
       diff: [{ op: '+', text: 'Laço nos certificados: ≈ R$ 500 por dia, por 22 dias' }],
       hud: { 'dias-perceber': 22, prejuizo: 11000, 'falsos-alarmes': 0, 'inscricoes-perdidas': 0 },
@@ -1966,7 +1969,7 @@ export const orcamentoEAnomalia = {
           { id: 'fila', kind: 'fila', label: 'Fila de certificados', col: 0, row: 1 },
           { id: 'funcao', kind: 'servico', label: 'Função de certificados', col: 2, row: 1, state: 'sobrecarga', meta: '40 em laço' },
           { id: 'registros', kind: 'armazem', label: 'Registros', col: 4, row: 1, meta: 'falha, falha…' },
-          { id: 'fatura', kind: 'arquivo', label: 'Fatura', col: 4, row: 2, meta: '+R$ 11 mil' },
+          { id: 'fatura', kind: 'arquivo', label: 'Fatura', col: 4, row: 2, meta: '+R$ 9.500' },
         ],
         addLinks: [
           { id: 'fila-funcao', from: 'fila', to: 'funcao' },
@@ -2080,7 +2083,7 @@ export const orcamentoEAnomalia = {
           label: 'Desligar o site sozinho quando o gasto passar do orçamento',
           consequence: 'O mesmo dia 18, e naquela noite há abertura de inscrições: o site inteiro cai, ≈ 2.000 inscrições perdidas, por um defeito de R$ 500 por dia num canto.',
           hud: { 'dias-perceber': 6, prejuizo: 3000, 'inscricoes-perdidas': 2000 },
-          scene: { update: [{ id: 'fila', state: 'falha', meta: 'tudo desligado' }] },
+          scene: { update: [{ id: 'funcao', state: 'falha', meta: 'site e funções desligados' }] },
         },
         {
           id: 'dez',
@@ -2120,6 +2123,7 @@ export const orcamentoEAnomalia = {
       body: [
         'Quando o aviso chega, a resposta é a do incidente do módulo 5: mitigar antes de entender. A chave de desligamento do módulo 6, criada antes para os certificados, pausa a função em segundos; os certificados esperam na fila, e ninguém perde o seu.',
         'Com o gasto parado, investiga-se o laço com calma. E a etiqueta diz a quem perguntar: o dono dos certificados, e não a equipe inteira.',
+        'A causa também tem nome: tentativa sem limite. Com um teto de tentativas e a fila de mensagens mortas do módulo 10, os 40 certificados inválidos teriam parado na terceira falha.',
       ],
       diff: [{ op: '+', text: 'Chave de desligamento pausa a função; a fila guarda os certificados' }],
       hud: {},
@@ -2170,7 +2174,7 @@ export const orcamentoEAnomalia = {
       short: 'Resumo',
       title: 'Saber no dia, não na fatura',
       body: [
-        'O **orçamento de gasto** dá o número e o dono; o **alerta pelo previsto** avisa dias antes do fim do mês. Para o dia, a **anomalia de custo**: comparar cada dia com o mesmo dia da semana anterior levou o perceber de 22 dias para 1, e o prejuízo de R$ 11.000 para ≈ R$ 500.',
+        'O **orçamento de gasto** dá o número e o dono; o **alerta pelo previsto** avisa dias antes do fim do mês. Para o dia, a **anomalia de custo**: comparar cada dia com o mesmo dia da semana anterior levou o tempo para perceber de 22 dias para 1, e o prejuízo de R$ 11.000 para ≈ R$ 500.',
         'A **etiqueta de custo** diz de onde veio e de quem é. E a resposta é a de todo incidente: conter primeiro, pela chave de desligamento, e entender depois.',
         'No caso do módulo, o álbum de fotos da família, dois anos depois: a conta triplicou.',
       ],

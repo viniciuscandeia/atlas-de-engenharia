@@ -219,10 +219,10 @@ export const aContaDaNuvemTriplicou = {
           hud: { 'custo-mes': 34040, 'custo-familia': 5.24, 'dias-perceber': 1 },
         },
         {
-          id: 'so-voltar',
-          label: 'Só voltar a grade à miniatura',
-          consequence: 'A saída volta a R$ 1.640. Mas o próximo defeito igual leva outras 3 semanas para aparecer, de novo na fatura.',
-          hud: { 'custo-mes': 34040, 'custo-familia': 5.24, 'dias-perceber': 21 },
+          id: 'aviso',
+          label: 'Aviso quando a saída passar de R$ 5 mil',
+          consequence: 'O aviso só toca quando a saída do mês passa de R$ 5 mil: com o defeito, ≈ 20 dias depois do começo. E a grade segue baixando a versão de tela: a conta não cai.',
+          hud: { 'dias-perceber': 20 },
         },
       ],
       recommended: 'vigiar',
@@ -244,7 +244,7 @@ export const aContaDaNuvemTriplicou = {
         addLinks: [{ id: 'monitor-plantao', from: 'monitor', to: 'plantao', label: 'avisa' }],
         trace: [
           { link: 'familia-armaz', kind: 'res', reverse: true, note: '30 KB' },
-          { link: 'monitor-plantao', kind: 'falha', note: 'saída ×3,5' },
+          { link: 'monitor-plantao', kind: 'falha', note: 'saída ×3,6' },
         ],
       },
       aprofundar: ['custo-e-eficiencia/13-custo-de-rede-e-transferencia-de-dados', 'custo-e-eficiencia/06-visibilidade-orcamentos-e-anomalias-de-custo'],
@@ -294,6 +294,7 @@ export const aContaDaNuvemTriplicou = {
       explanation: [
         'Cada tipo de arquivo tem a sua **curva de acesso por idade**: a original é baixada nos primeiros 90 dias e quase nunca depois; a miniatura e a tela aparecem toda vez que alguém abre o álbum, de qualquer ano. Por isso só a original esfria. Miniaturas e telas, pequenas e lidas o tempo todo, ficam na padrão.',
         'É o gatilho que o módulo 4 deixou no estacionamento: guardar barato as originais antigas quando o armazenamento passasse de metade do custo. Passou de dois terços.',
+        'A mudança tem um custo único: cada um dos ≈ 41 milhões de arquivos paga uma pequena taxa para mudar de classe; a economia do primeiro mês paga isso.',
       ],
       diff: [
         { op: '+', text: 'Regra: original com 90 dias vai para a fria' },
@@ -340,7 +341,7 @@ export const aContaDaNuvemTriplicou = {
       recommended: 'profunda',
       explanation: [
         'O backup é o dado mais frio do álbum: quase nunca é lido. A classe profunda cobra pouco para guardar e caro e devagar para ler, que é o perfil dele. Ele continua backup: uma cópia isolada que volta, testada todo mês com uma amostra.',
-        'A permanência mínima da profunda é de 180 dias: as fotos apagadas depois da lixeira de 30 dias pagam o resto desse prazo na cópia. Com poucas fotos apagadas por mês, é pouco, mas entra na conta.',
+        'A permanência mínima da profunda é de 180 dias: as fotos apagadas depois da lixeira de 30 dias pagam o resto desse prazo na cópia. Com poucas fotos apagadas por mês, é pouco, mas entra na conta. E, como nas originais, mudar a classe tem um custo único por arquivo, que a economia do primeiro mês paga.',
       ],
       diff: [{ op: '~', text: 'Backup: padrão → profunda (R$ 12.400 → R$ 620); ensaio com amostra' }],
       hud: { 'custo-mes': 13760, 'custo-familia': 2.12, 'sobe-mes': 210 },
@@ -355,10 +356,10 @@ export const aContaDaNuvemTriplicou = {
       id: 'app',
       kind: 'decisao',
       short: 'App',
-      title: 'Seis instâncias grandes a 6%',
-      prompt: 'São 6 instâncias grandes a 6% de CPU (R$ 3.000), para um pico de 166 pedidos por segundo e um Natal 5 vezes maior. O que fazer?',
+      title: 'Seis instâncias grandes a ≈ 2%',
+      prompt: 'São 6 instâncias grandes a ≈ 2% de CPU (R$ 3.000), para um pico de 166 pedidos por segundo e um Natal 5 vezes maior. O que fazer?',
       body: [
-        'O App roda em 6 instâncias grandes, R$ 3.000 por mês. Foram aumentadas para o Natal do ano passado e esquecidas assim. Hoje, a CPU fica em 6%.',
+        'O App roda em 6 instâncias grandes, R$ 3.000 por mês. Foram aumentadas para o Natal do ano passado e esquecidas assim. Hoje, a CPU fica em ≈ 2%.',
         'O pico de hoje: 1,3 × 128 ≈ **166 pedidos por segundo**, para instâncias do tamanho do módulo 4, que saturam em 500 (meta de 60%: 300). No Natal, o movimento chega a 5 vezes o pico de um domingo comum.',
       ],
       options: [
@@ -385,7 +386,7 @@ export const aContaDaNuvemTriplicou = {
         {
           id: 'manter',
           label: 'Manter as 6 grandes até depois do Natal',
-          consequence: 'R$ 2.700 por mês em instâncias que usam 6%, até um Natal que precisa de 4 médias por uma semana.',
+          consequence: 'R$ 2.700 por mês em instâncias que usam ≈ 2%, até um Natal que precisa de 4 médias por uma semana.',
           hud: { 'pago-sem-uso': 2700 },
         },
       ],
@@ -414,7 +415,7 @@ export const aContaDaNuvemTriplicou = {
         {
           id: 'app-tambem',
           label: 'Funções para as miniaturas e também para o App inteiro',
-          consequence: 'As miniaturas ficam iguais. O App, de madrugada, passa minutos sem pedido: quem abre o álbum às 3h espera a função ligar, e o p99 vai de 1.300 para ≈ 2.500 ms. A avó percebe.',
+          consequence: 'As miniaturas ficam iguais, e a conta fica quase igual. Mas o App, de madrugada, passa minutos sem pedido: quem abre o álbum às 3h espera a função ligar, e o p99 vai de 1.300 para ≈ 2.500 ms. A avó percebe.',
           hud: { 'custo-mes': 9220, 'custo-familia': 1.42, 'p99-abrir': 2500 },
           scene: { update: [{ id: 'app', state: 'sobrecarga', meta: 'p99 2.500 ms' }] },
         },
@@ -427,7 +428,7 @@ export const aContaDaNuvemTriplicou = {
         {
           id: 'pequena',
           label: 'Uma máquina pequena, ligada o mês todo',
-          consequence: 'Uma máquina de 2 núcleos, R$ 75 por mês. No domingo à noite, chegam 7,5 fotos por segundo para uma máquina que faz 5: a fila cresce, e a miniatura fica em "preparando" por até ≈ 1 h.',
+          consequence: 'Uma máquina pequena, que faz 5 fotos por segundo, R$ 75 por mês. No domingo à noite, chegam 7,5 fotos por segundo para uma máquina que faz 5: a fila cresce, e a miniatura fica em "preparando" por até ≈ 1 h.',
           hud: { 'custo-mes': 9135, 'custo-familia': 1.41, 'atraso-miniaturas': 60 },
           scene: { update: [{ id: 'trabalhador', state: 'sobrecarga', meta: '1 pequena' }] },
         },
