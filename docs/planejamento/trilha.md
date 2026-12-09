@@ -76,7 +76,6 @@ Detalhe de cada módulo em `docs/planejamento/modulos/NN-slug.md`: por lição, 
 
 | Lição | `ensina` | Item escrito com `aprofunda` |
 |---|---|---|
-| Mais de um servidor | `instancia`, `balanceador`, `sem-estado`, `n-mais-1` | encurtador-crescimento |
 | Limite de uso e cotas | `limite-por-origem` | encurtador-crescimento |
 | Dividir os dados | `shard` | encurtador-de-url |
 | Quando separar um serviço | `microsservicos` | encurtador-de-url |
@@ -92,7 +91,7 @@ Só reusam, sem reensinar: `slo` (Orçamento de erro), `pipeline-de-entrega` e `
 
 Resolver antes de escrever a lição que cada uma afeta:
 
-- **Palavras do texto já escrito que viram conceito depois.** A varredura do build falha quando a lição for escrita: "Métricas" (`encurtador-de-url.ts`, antes do M05), "segredo", "backup" e "dado pessoal" (encurtador, antes do M04), "papel" e "certificado" (mural e encurtador, antes do M02; por isso os termos planejados são "Papel de acesso" e "Certificado digital"), e "https" em exemplos de endereço. Para cada caso: reescrever a frase ou declarar `aprofunda`.
+- **Palavras do texto já escrito que viram conceito depois.** A varredura do build falha quando a lição for escrita: "Métricas" (`encurtador-de-url.ts`, antes do M05), "papel" e "certificado" (mural e encurtador, antes do M02; por isso os termos planejados são "Papel de acesso" e "Certificado digital"), e "https" em exemplos de endereço. Para cada caso: reescrever a frase ou declarar `aprofunda`.
 - **"Fila" como palavra comum.** O M04 ensina `fila-de-tarefas`, e o M10 tem "Fila e publicar-assinar". "Fila" já aparece no M01 e no crescimento como palavra comum. Decidir se o termo é só "fila de tarefas" (M04) e se o M10 ensina "publicar e assinar".
 - **Sem lição dona:** token de renovação (M08 ou M20?), muitas consultas pequenas por tela (o N+1 de consulta; cabe em Consulta lenta?) e segurança de uploads (Álbum e M19).
 - **Métricas novas no painel.** O M05 propõe `detectar`, `recuperar`, `achar`, `falsos`, `perdidos` e `orcamento`. M02 a M04 usam métricas `estado` novas. Elas entram em `MetricId` quando o item for escrito.
@@ -107,7 +106,6 @@ Resolver antes de escrever a lição que cada uma afeta:
 - **Métricas novas.** Cada doc propõe as suas em Pendências; juntar numa lista única de `MetricId` antes de escrever o primeiro item do M02, para evitar sinônimos.
 - **Pendências desatualizadas.** Os docs de cada lote foram escritos em paralelo; algumas Pendências dizem que outro doc "ainda não existe" ou pedem para conferir ids. Valem os ids atuais dos docs.
 - **Ids de conceito iguais a ids de lição** (`orcamento-de-erro`, `disjuntor` e outros) são permitidos: conceitos e itens são mapas separados no `index.ts`.
-- **Crescimento depois de Mais de um servidor.** Com o M03 escrito, o caso já passou de 8 para 7 conceitos (bloqueio de linha saiu para Edição concorrente). Quando Mais de um servidor for escrita, passa para 3 e só revisa instância, balanceador, sem estado e N+1.
 
 ## Antes de escrever o M02
 
@@ -126,7 +124,7 @@ As cinco lições estão em `site/src/cases/licoes-fundamentos.ts`, com a Padari
 O mural (`mural-de-avisos.ts`) ensina deploy, gatilho e estacionamento. O encurtador foi partido em dois:
 
 - **Lançamento** (`encurtador-de-url.ts`, M01, ~15 min): do pedido vago ao sistema no ar. Ensina shard (de passagem, `aprofunda: 'dividir-os-dados'`), monolito modular, microsserviços (`aprofunda: 'quando-separar-um-servico'`), base62, colisão, esqueleto ambulante, pipeline de entrega e SLO.
-- **Crescimento** (`encurtador-crescimento.ts`, M04, ~15 min): seis meses depois, golpistas, cliques para contar e um link viral. Ensina limite por origem (`aprofunda: 'limite-de-uso-e-cotas'`), esquema do endereço, instância, balanceador, sem estado e N+1 (`aprofunda: 'mais-de-um-servidor'`) e gargalo. Bloqueio de linha, que ele ensinava de passagem, passou para Edição concorrente (M03) quando ela foi escrita.
+- **Crescimento** (`encurtador-crescimento.ts`, M04, ~15 min): seis meses depois, golpistas, cliques para contar e um link viral. Ensina limite por origem (`aprofunda: 'limite-de-uso-e-cotas'`), esquema do endereço e gargalo. Bloqueio de linha passou para Edição concorrente (M03), e instância, balanceador, sem estado e N+1 passaram para Mais de um servidor (M04), quando cada lição foi escrita; o caso agora só os revisa.
 
 Clássicos de entrevista (Alex Xu vol. 1/2, Grokking, roadmap.sh, `entrevistas/system-design`) com caso na trilha: encurtador, autenticação, notificações, feed, chat, álbum (Drive), checkout e carteira (pagamentos, ledger), API gateway e rate limiter (M08), ingressos (reserva), autocomplete e top-K, leaderboard, edição colaborativa, proximidade e corrida (entregador), streaming de vídeo, agregador de cliques, chat com LLM (assistente), gerador de IDs (M13) e métricas e alertas (M05).
 
@@ -172,4 +170,31 @@ Diferenças do doc:
 - Testes automatizados: o pipeline passa de 6 para 8 min com os testes.
 - "Confirmar e desfazer" não tem `commit` nem `rollback` como formas, para não colidir com o commit do controle de versão.
 - No caso, `acesso` e `regressao` são `origem: 'ilustrativo'`, como o estado do caso do M02.
+
+## Módulo 04 escrito
+
+Escrito em 2026-12-09, a partir de `docs/planejamento/modulos/04-arquivos-e-segundo-plano.md`. As dez lições estão em `site/src/cases/licoes-arquivos.ts`, com a Padaria Bom Grão (encomendas pelo site) como fio condutor; o caso está em `site/src/cases/album-de-fotos.ts`. Cada lição tem revisão e transferência, e ensina:
+
+- L1 Configuração e segredos: configuração, variável de ambiente, segredo, cofre de segredos, rotacionar
+- L2 Mais de um servidor: escala horizontal, instância, balanceador, sem estado, N+1
+- L3 Armazenamento de objetos: armazenamento de objetos, metadados, link assinado, envio direto
+- L4 CDN: CDN, borda, servidor de origem, nome com versão
+- L5 Trabalho em segundo plano: trabalho em segundo plano, fila de tarefas, trabalhador
+- L6 Tarefas agendadas: tarefa agendada, disparo, sobreposição
+- L7 Timeout e retentativa: timeout, retentativa, erro passageiro, prazo total da tarefa
+- L8 Idempotência: idempotência, operação que acumula, chave natural
+- L9 Dados pessoais: dado pessoal, titular, minimização, prazo de retenção
+- L10 Backup e restauração: backup, cópia isolada, volta a um ponto no tempo, restauração testada
+
+O caso **Álbum de fotos da família** (16 passos, ~30 min) ensina durabilidade, registro pendente, miniatura, dados escondidos na foto, recodificar e arquivo órfão. O crescimento do encurtador deixou de ensinar instância, balanceador, sem estado e N+1 (agora da L2) e só os revisa; o encurtador (lançamento) trocou "segredo", "backup" e "dado pessoal" por palavras comuns.
+
+Diferenças do doc:
+- L2: o uso desigual das instâncias ficou em 25% e 65% (30% + 70% de 200 passava do pico de 180).
+- L7: o termo é "Prazo total da tarefa", porque "prazo total" já aparece como texto comum no caso do M02.
+- L6: a revisão de abertura pergunta "quem deve mandar cada e-mail?", porque "agendador" só é apresentado no passo seguinte.
+- L9: a recomendada apaga os dados pessoais da encomenda (não só o endereço) depois de 90 dias, para fechar com os 27.000 registros; ganhou a métrica "Pedido de exclusão da cliente".
+- L10: "Encomendas perdidas" virou contagem (≈1.450, 250, ≈2) com 25 encomendas por hora das 7h às 19h; ganhou a métrica "Tempo para voltar a cópia".
+- Escrito em paralelo ao M03: `transacao` e `desativar-em-vez-de-apagar` aparecem como expressões comuns, sem remeter à lição do M03 que as ensina.
+
+`fila-de-tarefas` e `segundo-plano` não têm "fila" nem "segundo plano" soltos nas `formas`, porque as duas palavras já aparecem no M01 e no crescimento.
 

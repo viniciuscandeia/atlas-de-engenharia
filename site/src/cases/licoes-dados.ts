@@ -970,7 +970,7 @@ export const errosQueAjudam = {
           texto: 'Um código curto mostrado na tela e gravado junto com o detalhe no servidor. O suporte usa o código para achar o que aconteceu, sem o detalhe aparecer para ninguém.',
         },
       ],
-      callout: { tone: 'cuidado', text: '"Não existe" e "sem acesso" iguais quando a existência é segredo: o erro não pode responder o que a tela não responderia.' },
+      callout: { tone: 'cuidado', text: '"Não existe" e "sem acesso" iguais quando a existência não pode vazar: o erro não pode responder o que a tela não responderia.' },
       diff: [{ op: '+', text: 'Falha inesperada: texto curto + código para o suporte' }],
       hud: {},
       scene: {

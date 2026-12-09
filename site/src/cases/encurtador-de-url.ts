@@ -411,7 +411,7 @@ export const encurtador = {
       explanation: [
         'Identificador público é decisão de **mão única**: depois de impresso, você vive com ele. O aleatório não vaza volume nem ordem.',
         'E as colisões? Com 91 milhões de links, 1 em cada ~38 mil códigos novos já existe. O índice único recusa, o App sorteia de novo, e depois de 3 tentativas seguidas desiste e avisa um erro. É raro por link, mas acontece todo dia: precisa estar no código, não ser tratado como surpresa.',
-        'Atenção: aleatório **não é segredo**. Se um dia existir "link privado", ele precisa de outra proteção.',
+        'Atenção: aleatório **não protege nada**. Se um dia existir "link privado", ele precisa de outra proteção.',
       ],
       callout: { tone: 'cuidado', text: 'Aleatório dificulta adivinhar; não autoriza ninguém.' },
       diff: [{ op: '~', text: 'App gera códigos aleatórios (ex.: k7Qa9Xz)' }],
@@ -479,7 +479,7 @@ export const encurtador = {
       short: 'No ar',
       title: 'Esqueleto ambulante no ar',
       body: [
-        'Antes de qualquer refinamento, o sistema mínimo vai para **produção** (o ambiente que os usuários de verdade acessam), **de ponta a ponta**: um pipeline que compila (build), testa e publica (deploy); um teste que cria e redireciona um link; backup diário.',
+        'Antes de qualquer refinamento, o sistema mínimo vai para **produção** (o ambiente que os usuários de verdade acessam), **de ponta a ponta**: um pipeline que compila (build), testa e publica (deploy); um teste que cria e redireciona um link; cópia de segurança diária.',
         'E você passa a **medir**: redirecionamentos, erros e latência, com um objetivo de disponibilidade de 99,9% em 28 dias — um **SLO** (objetivo de nível de serviço). Sem medição, os gatilhos do estacionamento nunca disparam.',
       ],
       conceitos: [
@@ -501,7 +501,7 @@ export const encurtador = {
       ],
       callout: { tone: 'ideia', text: 'Medir vem antes de otimizar: os próximos passos só existem porque há números.' },
       diff: [
-        { op: '+', text: 'Pipeline, teste ponta a ponta, backup' },
+        { op: '+', text: 'Pipeline, teste ponta a ponta, cópia de segurança' },
         { op: '+', text: 'Métricas e SLO de 99,9%' },
       ],
       hud: { p99: 14, disp: 99.95, custo: 320 },
@@ -539,7 +539,7 @@ export const encurtador = {
           id: 'cpf',
           label: "Usar o CPF do cliente seguido da data do pedido",
           consequence:
-            "Expõe um dado pessoal em todo e-mail, e dois pedidos do mesmo cliente no mesmo dia colidem.",
+            "Expõe uma informação pessoal em todo e-mail, e dois pedidos do mesmo cliente no mesmo dia colidem.",
           hud: {},
         },
       ],
