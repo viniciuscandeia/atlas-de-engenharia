@@ -186,7 +186,7 @@ export const planejados: Planejado[] = [
     ['Consistência eventual', 'A cópia chega atrasada.'],
     ['Ler o que acabou de escrever', 'Quem salvou vê o que salvou, mesmo com cópias atrasadas.'],
     ['Cache: escrever junto ou depois', 'Quando atualizar o cache, e quando apagar.'],
-    ['Avalanche no cache', 'A chave expira e todos vão ao banco ao mesmo tempo.'],
+    ['Avalanche no cache', 'Muitas cópias vencem juntas e todos vão ao banco ao mesmo tempo.'],
     ['Chave quente', 'Um item que todo mundo quer.'],
     ['Réplica para não cair', 'Outro banco pronto para assumir.'],
   ]),
