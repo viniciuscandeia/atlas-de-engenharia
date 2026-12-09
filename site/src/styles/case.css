@@ -575,6 +575,8 @@ a.termo:hover {
 .iso-sheen { fill: url(#pd-sheen); }
 /* Aro de luz na borda da placa: a face de cima parece ter espessura (referência). */
 :root[data-theme='dark'] .iso-rim { opacity: 0.14; }
+/* Só o contorno externo (da lateral) é escuro; a aresta entre o topo e a lateral não tem linha preta. */
+.iso-slab > .iso-top { stroke: none; }
 .iso-rim { fill: none; stroke: #fff; stroke-width: 1.4; opacity: 0.75; stroke-linejoin: round; }
 .iso-shade { fill: url(#pd-shade); }
 .iso-shadow { fill: var(--diagram-shadow); filter: blur(3px); translate: 0 4px; }
