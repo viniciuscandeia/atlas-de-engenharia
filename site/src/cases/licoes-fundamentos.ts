@@ -32,7 +32,7 @@ export const abrirUmLink = {
       title: 'Como usar esta tela',
       body: [
         'Esta trilha ensina a planejar um sistema, da ideia ao que roda na internet. Você não precisa saber programar: toda palavra técnica é explicada no passo em que aparece, num quadro de **Conceitos novos**.',
-        'Ao lado do texto (no celular, acima dele) fica o **palco**. No meio, o **diagrama** mostra as peças do sistema e como elas se ligam; um ponto andando pelas ligações é um pedido indo e voltando. Em cima, o **painel** mostra números que mudam a cada passo, como quanto tempo algo leva para abrir: **?** quer dizer "ainda não sabemos", e **≈** marca uma estimativa. Embaixo, a barra de passos.',
+        'A tela tem duas partes. A área de fundo quadriculado, com os desenhos, é o **palco**: em tela larga fica à esquerda do texto; em tela estreita (celular, janela pequena), acima dele. No meio do palco, o **diagrama** mostra as peças do sistema e como elas se ligam; um ponto andando pelas ligações é um pedido indo e voltando. Na faixa de cima, os **números** mudam a cada passo, como quanto tempo algo leva para abrir: **?** quer dizer "ainda não sabemos", e **≈** marca uma estimativa. A barra de passos (as bolinhas numeradas) fica junto do palco, e o texto de cada passo, no outro lado.',
         'Cada passo tem um símbolo: ▲ aparece um **problema**; ● vem uma **solução**; ◐ uma **troca**, em que ganhar algo custa outra coisa; ◆ uma **decisão**, em que você escolhe antes de ler a resposta; ■ o **resumo**.',
         'Esqueceu uma palavra? O botão **Glossário**, acima do texto, junta tudo o que já apareceu. Para andar, use **Próximo** ou as setas ← → do teclado.',
       ],
@@ -162,8 +162,12 @@ export const abrirUmLink = {
       ],
       diff: [{ op: '~', text: 'Média: ? → 175 ms' }],
       hud: { media: 175 },
+      calculo: {
+        titulo: 'Tempo médio para abrir',
+        linhas: ['95 × 100 ms = 9.500 ms', '4 × 1 s = 4.000 ms', '1 × 4 s = 4.000 ms'],
+        destaque: '17.500 ms ÷ 100 = 175 ms',
+      },
       scene: {
-        update: [{ id: 'site', meta: '95 × 100 ms · 4 × 1 s · 1 × 4 s' }],
         trace: [
           { link: 'cel-site', kind: 'req' },
           { link: 'cel-site', kind: 'res', reverse: true },
@@ -430,6 +434,13 @@ export const oQuePrecisaSerBom = {
         text: 'Quando alguém disser "não pode cair", pergunte: quantas horas por mês você aceita?',
       },
       diff: [{ op: '+', text: '99% = 7,2 h · 99,9% = 43 min · 99,99% = 4 min' }],
+      calculo: {
+        titulo: 'Os noves',
+        icone: 'escudo',
+        linhas: ['99%      → 7,2 h fora por mês', '99,9%    → 43 min', '99,99%   → 4 min', '99,999%  → 26 s'],
+        destaque: 'cada 9 a mais: tempo fora ÷ 10',
+        tom: 'alerta',
+      },
       hud: {},
       scene: {},
     },
@@ -678,9 +689,14 @@ export const contaDeGuardanapo = {
         text: 'Visita não é requisição. Uma página com 9 fotos são 10 pedidos ao servidor. Conte na unidade que a máquina vê.',
       },
       diff: [{ op: '~', text: 'Média do dia: 0,23 req/s' }],
+      calculo: {
+        titulo: 'Média do dia',
+        linhas: ['20.000 seguidores ÷ 10 = 2.000', '2.000 visitas × 10 = 20.000 req'],
+        destaque: '20.000 ÷ 86.400 s = 0,23 req/s',
+      },
       hud: { media: 0.23 },
-      scene: { update: [{ id: 'seguidores', meta: '2 mil visitas × 10 req' }] },
       objetivo: 0,
+      scene: {},
     },
     {
       id: 'pico',
@@ -700,6 +716,13 @@ export const contaDeGuardanapo = {
         },
       ],
       diff: [{ op: '~', text: 'Pico: 17 req/s (70× a média)' }],
+      calculo: {
+        titulo: 'Pico em 10 minutos',
+        icone: 'atividade',
+        linhas: ['1.000 visitas × 10 = 10.000 req', '10.000 ÷ 600 s'],
+        destaque: '≈ 17 req/s = 70× a média',
+        tom: 'alerta',
+      },
       hud: { pico: 17 },
       scene: {
         trace: [
@@ -729,10 +752,16 @@ export const contaDeGuardanapo = {
         },
       ],
       diff: [{ op: '~', text: 'Uso no pico: 34% da capacidade' }],
+      calculo: {
+        titulo: 'Uso no pico',
+        icone: 'pecas',
+        linhas: ['pico    17 req/s', 'limite  50 req/s'],
+        destaque: '17 ÷ 50 = 34% da capacidade',
+      },
       hud: { uso: 34 },
       hudTargets: { uso: 60 },
-      scene: { update: [{ id: 'site', meta: '17 de 50 req/s · 34%' }] },
       objetivo: 2,
+      scene: {},
     },
     {
       id: 'o-que-fazer',
@@ -1022,6 +1051,13 @@ export const ondeGuardar = {
         'Cada busca leva **400 ms** neste banco barato, e isso cresce junto com as tabelas. Na fila da manhã de sábado, o atendente espera mais do que o cliente.',
       ],
       diff: [{ op: '~', text: 'Busca: 400 ms (lê as tabelas inteiras)' }],
+      calculo: {
+        titulo: 'Busca sem índice',
+        icone: 'atividade',
+        linhas: ['50.000 encomendas', 'lidas linha por linha'],
+        destaque: '≈ 400 ms por busca',
+        tom: 'alerta',
+      },
       hud: { busca: 400 },
       scene: {
         update: [{ id: 'db', meta: 'lê as tabelas inteiras' }],
@@ -1082,6 +1118,11 @@ export const ondeGuardar = {
         { op: '+', text: 'Índice único em clientes.telefone' },
         { op: '+', text: 'Índice em encomendas.cliente' },
       ],
+      calculo: {
+        titulo: 'Busca com índice',
+        linhas: ['sem índice  400 ms', 'com índice    2 ms'],
+        destaque: '200× mais rápido',
+      },
       hud: { busca: 2 },
       scene: {
         update: [{ id: 'db', meta: 'índices: telefone, cliente', parts: ['clientes', 'encomendas → cliente'] }],
@@ -1295,6 +1336,11 @@ export const guardarAResposta = {
         },
       ],
       diff: [{ op: '~', text: 'Acerto: 99,9% · banco quase parado' }],
+      calculo: {
+        titulo: 'Tempo médio de abertura',
+        linhas: ['acerto no cache  ≈ 5 ms', 'banco de dados   ≈ 300 ms', '99,9% acertos: 0,999×5 + 0,001×300'],
+        destaque: '≈ 5,3 ms',
+      },
       hud: { acerto: 99.9, consultas: 0.1 },
       scene: {
         trace: [

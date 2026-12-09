@@ -169,6 +169,62 @@
     repeating-linear-gradient(30deg, var(--diagram-grid) 0 1px, transparent 1px 16px),
     repeating-linear-gradient(150deg, var(--diagram-grid) 0 1px, transparent 1px 16px);
   min-width: 0;
+  position: relative; /* âncora do painel de conta (.calculo) */
+}
+
+.hud-wrap {
+  position: relative;
+  min-width: 0;
+}
+
+/* Painel de conta sobre o palco: sobe de 8 px ao entrar, depois do palco assentar. */
+.calculo {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + var(--space-2)); /* logo abaixo da faixa de métricas (.hud-wrap é a âncora) */
+  left: 0; /* à direita ficam os controles Pausar/0,5× (no topo em janela baixa) */
+  max-width: min(22rem, calc(100% - var(--space-6)));
+  padding: var(--space-3);
+  border: 1.5px solid var(--text);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  box-shadow: 2px 2px 0 var(--text);
+  font: 500 var(--text-small) / 1.6 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  animation: rise var(--dur-reveal) var(--ease-enter) var(--dur-reveal) backwards;
+}
+.calculo p {
+  margin: 0;
+  white-space: pre-wrap; /* mantém o alinhamento em colunas feito com espaços */
+}
+.calculo-titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1) !important;
+  color: var(--text-muted);
+  font-size: var(--text-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.calculo-destaque {
+  margin-top: var(--space-1) !important;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-control);
+  background: var(--status-positive-subtle);
+  font-weight: 700;
+}
+.calculo-destaque.is-alerta {
+  background: var(--status-negative-subtle);
+}
+
+/* Janela estreita: o painel entra no fluxo, abaixo das métricas, em vez de cobrir o diagrama. */
+@media (max-width: 45em) {
+  .calculo {
+    position: static;
+    max-width: none;
+    margin-top: var(--space-2);
+  }
 }
 
 /* Métricas: faixa de uma linha, sem cartão em volta; cada métrica é uma pílula informativa (borda de 1 px).
@@ -190,6 +246,9 @@
 }
 :is(.hud, .steps-nav ol)[data-fade='lr'] {
   mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+}
+.hud[data-reserva] {
+  min-height: 1.75rem; /* a faixa já ocupa o lugar no passo 1: a primeira métrica não empurra o palco */
 }
 .hud:focus-visible {
   outline-offset: -2px;
@@ -219,6 +278,9 @@
 .metric.is-bad {
   border-color: var(--status-negative);
   background: var(--status-negative-subtle);
+}
+.metric.is-new {
+  animation: rise var(--dur-reveal) var(--ease-enter);
 }
 .metric.is-changed {
   animation: metric-cue var(--dur-cue) var(--ease-out);
@@ -511,6 +573,9 @@ a.termo:hover {
   stroke-width: 1.9;
 }
 .iso-sheen { fill: url(#pd-sheen); }
+/* Aro de luz na borda da placa: a face de cima parece ter espessura (referência). */
+:root[data-theme='dark'] .iso-rim { opacity: 0.14; }
+.iso-rim { fill: none; stroke: #fff; stroke-width: 1.4; opacity: 0.75; stroke-linejoin: round; }
 .iso-shade { fill: url(#pd-shade); }
 .iso-shadow { fill: var(--diagram-shadow); filter: blur(3px); translate: 0 4px; }
 .iso-slab .iso-top { fill: url(#pd-top-placa); }
@@ -643,15 +708,17 @@ a.termo:hover {
 .kind-ator { --hue: var(--text-muted); }
 .iso-pessoa :is(rect, circle) {
   stroke: var(--text);
-  stroke-width: 1.4;
+  stroke-width: 1.9;
+  stroke-linejoin: round;
 }
-.iso-pessoa .iso-cabeca { fill: var(--surface); }
-.iso-pessoa rect { fill: color-mix(in oklab, var(--cor) 72%, var(--surface)); }
-.iso-pessoa.cor-lilas { --cor: var(--kind-banco); }
-.iso-pessoa.cor-laranja { --cor: var(--kind-servico); }
-.iso-pessoa.cor-verde { --cor: var(--kind-cache); }
-.iso-pessoa.cor-amarelo { --cor: var(--kind-fila); }
-.iso-pessoa.cor-teal { --cor: var(--kind-balanceador); }
+.iso-pessoa .iso-cabeca { fill: #f6efdf; }
+.iso-pessoa rect { fill: var(--cor); }
+.iso-pessoa.cor-lilas { --cor: #c3aee0; }
+.iso-pessoa.cor-laranja { --cor: #e9a878; }
+.iso-pessoa.cor-verde { --cor: #a6cf9a; }
+.iso-pessoa.cor-amarelo { --cor: #ecc77a; }
+.iso-pessoa.cor-teal { --cor: #9ccfca; }
+.iso-pessoa.cor-azul { --cor: #a0bce0; }
 .kind-externo .iso-slab :is(.iso-side, .iso-top) {
   stroke-dasharray: 4 3;
   stroke: var(--border-strong);

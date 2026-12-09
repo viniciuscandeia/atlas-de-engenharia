@@ -165,6 +165,8 @@ export interface StepBase {
   callout?: Callout;
   diff: DiffItem[];
   hud: Hud;
+  /** Painel de conta sobre o palco (como "Tempo médio de leitura"): título, linhas e a linha final em destaque. */
+  calculo?: { titulo: string; linhas: string[]; destaque: string; tom?: 'ok' | 'alerta'; icone?: IconName };
   /** Metas (linhas-alvo) exibidas no HUD a partir deste passo. */
   hudTargets?: Hud;
   scene: SceneDelta;

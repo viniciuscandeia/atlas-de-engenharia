@@ -416,78 +416,92 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
             </p>
             <p className="step-peek-title">{step.title}</p>
           </div>
-          <div
-            className="hud"
-            ref={hudRef}
-            onScroll={medirHud}
-            data-fade={hudFade || undefined}
-            {...(hudRola && { tabIndex: 0, role: 'region', 'aria-label': t.metrics })}
-          >
-            <dl className="hud-list">
-              {shownMetrics.map((m) => {
-                const v = hud[m.id];
-                const old = prevHud[m.id];
-                const tgt = targets[m.id];
-                const changed = old !== undefined && old !== null && old !== v && v !== undefined;
-                const novo = i > 0 && old === undefined && v !== undefined;
-                const worse =
-                  m.better !== 'neutral' &&
-                  typeof v === 'number' &&
-                  typeof tgt === 'number' &&
-                  (m.better === 'down' ? v > tgt : v < tgt);
-                const hasTgt = tgt !== undefined && tgt !== null;
-                const tgtText = hasTgt ? `${m.better === 'down' ? '≤' : '≥'} ${fmt(m, tgt)}` : '';
-                return (
-                  <div
-                    key={m.id}
-                    className={`metric${worse ? ' is-bad' : ''}${changed ? ' is-changed' : ''}${novo ? ' is-new' : ''}`}
-                    title={`${m.label}${hasTgt ? ` · meta ${tgtText}` : ''}${changed ? ` · era ${fmt(m, old)}` : ''}`}
-                  >
-                    <dt className="label">
-                      {m.icon && (
-                        <span className="metric-icon" aria-hidden="true">
-                          <Icon name={m.icon} size={14} />
-                        </span>
-                      )}
-                      <span aria-hidden={m.curto ? true : undefined}>{m.curto ?? m.label}</span>
-                      {m.curto && <span className="sr-only">{m.label}</span>}
-                    </dt>
-                    <dd>
-                      <span className="metric-value" key={String(v)}>
-                        {v === null || v === undefined ? (
-                          <>
-                            <span aria-hidden="true">?</span>
-                            <span className="sr-only">ainda sem valor</span>
-                          </>
-                        ) : m.origem === 'ilustrativo' ? (
-                          <>
-                            <span className="metric-aprox" aria-hidden="true">≈</span>
-                            <span className="sr-only">estimativa: </span>
-                            {fmt(m, v)}
-                          </>
-                        ) : (
-                          fmt(m, v)
+          <div className="hud-wrap">
+            <div
+              className="hud"
+              ref={hudRef}
+              onScroll={medirHud}
+              data-fade={hudFade || undefined}
+              data-reserva={c.metrics.length > 0 || undefined}
+              {...(hudRola && { tabIndex: 0, role: 'region', 'aria-label': t.metrics })}
+            >
+              <dl className="hud-list">
+                {shownMetrics.map((m) => {
+                  const v = hud[m.id];
+                  const old = prevHud[m.id];
+                  const tgt = targets[m.id];
+                  const changed = old !== undefined && old !== null && old !== v && v !== undefined;
+                  const novo = i > 0 && old === undefined && v !== undefined;
+                  const worse =
+                    m.better !== 'neutral' &&
+                    typeof v === 'number' &&
+                    typeof tgt === 'number' &&
+                    (m.better === 'down' ? v > tgt : v < tgt);
+                  const hasTgt = tgt !== undefined && tgt !== null;
+                  const tgtText = hasTgt ? `${m.better === 'down' ? '≤' : '≥'} ${fmt(m, tgt)}` : '';
+                  return (
+                    <div
+                      key={m.id}
+                      className={`metric${worse ? ' is-bad' : ''}${changed ? ' is-changed' : ''}${novo ? ' is-new' : ''}`}
+                      title={`${m.label}${hasTgt ? ` · meta ${tgtText}` : ''}${changed ? ` · era ${fmt(m, old)}` : ''}`}
+                    >
+                      <dt className="label">
+                        {m.icon && (
+                          <span className="metric-icon" aria-hidden="true">
+                            <Icon name={m.icon} size={14} />
+                          </span>
                         )}
-                      </span>
-                      {changed && <Delta m={m} from={old} to={v} compact />}
-                      {hasTgt && (
-                        <span className="metric-target">
-                          <span className="sr-only">meta </span>
-                          {tgtText}
-                          {worse && (
+                        <span aria-hidden={m.curto ? true : undefined}>{m.curto ?? m.label}</span>
+                        {m.curto && <span className="sr-only">{m.label}</span>}
+                      </dt>
+                      <dd>
+                        <span className="metric-value" key={String(v)}>
+                          {v === null || v === undefined ? (
                             <>
-                              <strong aria-hidden="true"> ✗</strong>
-                              <span className="sr-only"> fora da meta</span>
+                              <span aria-hidden="true">?</span>
+                              <span className="sr-only">ainda sem valor</span>
                             </>
+                          ) : m.origem === 'ilustrativo' ? (
+                            <>
+                              <span className="metric-aprox" aria-hidden="true">≈</span>
+                              <span className="sr-only">estimativa: </span>
+                              {fmt(m, v)}
+                            </>
+                          ) : (
+                            fmt(m, v)
                           )}
                         </span>
-                      )}
-                    </dd>
-                  </div>
-                );
-              })}
-            </dl>
-            {shownMetrics.some((m) => m.origem === 'ilustrativo') && <p className="hud-caption">{t.illustrative}</p>}
+                        {changed && <Delta m={m} from={old} to={v} compact />}
+                        {hasTgt && (
+                          <span className="metric-target">
+                            <span className="sr-only">meta </span>
+                            {tgtText}
+                            {worse && (
+                              <>
+                                <strong aria-hidden="true"> ✗</strong>
+                                <span className="sr-only"> fora da meta</span>
+                              </>
+                            )}
+                          </span>
+                        )}
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
+              {shownMetrics.some((m) => m.origem === 'ilustrativo') && <p className="hud-caption">{t.illustrative}</p>}
+            </div>
+            {step.calculo && !offPath && (
+              <aside className="calculo" key={step.id} aria-label={step.calculo.titulo}>
+                <p className="calculo-titulo">
+                  <Icon name={step.calculo.icone ?? 'cronometro'} size={16} /> {step.calculo.titulo}
+                </p>
+                {step.calculo.linhas.map((l) => (
+                  <p key={l}>{l}</p>
+                ))}
+                <p className={`calculo-destaque${step.calculo.tom === 'alerta' ? ' is-alerta' : ''}`}>{step.calculo.destaque}</p>
+              </aside>
+            )}
           </div>
 
           <Diagram scene={scene} prev={pending ? null : before.scene} trace={trace} playKey={playKey} reduce={reduce} />

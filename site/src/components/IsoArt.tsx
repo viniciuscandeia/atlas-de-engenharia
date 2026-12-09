@@ -72,7 +72,7 @@ export function hull(pts: Pt[]): Pt[] {
   return [...lower.slice(0, -1), ...upper.slice(0, -1)];
 }
 
-function Prism({ foot, top: topFoot = foot, z0, z1, className }: { foot: V[]; top?: V[]; z0: number; z1: number; className: string }) {
+function Prism({ foot, top: topFoot = foot, z0, z1, className, rim = false }: { foot: V[]; top?: V[]; z0: number; z1: number; className: string; rim?: boolean }) {
   const side = d(hull([...at(foot, z0), ...at(topFoot, z1)]));
   const top = d(at(topFoot, z1));
   return (
@@ -81,6 +81,7 @@ function Prism({ foot, top: topFoot = foot, z0, z1, className }: { foot: V[]; to
       <path className="iso-shade" d={side} />
       <path className="iso-top" d={top} />
       <path className="iso-sheen" d={top} />
+      {rim && <path className="iso-rim" d={d(at(topFoot.map(([a, b]) => [a * 0.93, b * 0.93] as V), z1))} />}
     </g>
   );
 }
@@ -96,11 +97,11 @@ const flat = (a: number): Plane => () => a;
 const face = (A: Plane, b0: number, b1: number, z0: number, z1: number) =>
   d([proj([A(z0), b0], z0), proj([A(z0), b1], z0), proj([A(z1), b1], z1), proj([A(z1), b0], z1)]);
 
-const SLAB = rect(-1, 1, -1, 1, 0.28);
-const Slab = ({ h = 7 }: { h?: number }) => (
+const SLAB = rect(-1, 1, -1, 1, 0.42);
+const Slab = ({ h = 9 }: { h?: number }) => (
   <>
     <Shadow foot={SLAB} z={-h} />
-    <Prism foot={SLAB} z0={-h} z1={0} className="iso-slab" />
+    <Prism foot={SLAB} z0={-h} z1={0} className="iso-slab" rim />
   </>
 );
 
@@ -176,13 +177,14 @@ function Monitor() {
 }
 
 /** Multidão: bonecos (corpo em cápsula, cabeça redonda) em grade sobre a placa, de trás para a frente. */
-const CORES = ['lilas', 'laranja', 'verde', 'amarelo', 'teal'];
+const CORES = ['lilas', 'laranja', 'azul', 'amarelo', 'verde', 'teal'];
 /** Três fileiras desencontradas, para os bonecos não se empilharem em colunas retas. */
 const LUGARES: V[] = (
   [
-    [-0.7, -0.62], [-0.1, -0.62], [0.5, -0.62],
-    [-0.4, 0], [0.2, 0], [0.75, 0],
-    [-0.7, 0.62], [-0.1, 0.62], [0.5, 0.62],
+    [-0.65, -0.7], [-0.05, -0.7], [0.55, -0.7],
+    [-0.4, -0.25], [0.2, -0.25], [0.78, -0.25],
+    [-0.65, 0.2], [-0.05, 0.2], [0.55, 0.2],
+    [-0.4, 0.65], [0.2, 0.65], [0.78, 0.65],
   ] as V[]
 ).sort((u, v) => u[0] + u[1] - (v[0] + v[1]));
 function Pessoas() {
@@ -191,9 +193,9 @@ function Pessoas() {
       {LUGARES.map(([a, b], i) => {
         const [x, y] = proj([a, b], 0);
         return (
-          <g key={i} className={`iso-pessoa cor-${CORES[(i * 2) % CORES.length]}`}>
-            <rect x={x - 4.2} y={y - 14} width={8.4} height={15} rx={4.2} />
-            <circle className="iso-cabeca" cx={x} cy={y - 18} r={4} />
+          <g key={i} className={`iso-pessoa cor-${CORES[(i * 5) % CORES.length]}`}>
+            <rect x={x - 4.4} y={y - 15} width={8.8} height={16} rx={4.4} />
+            <circle className="iso-cabeca" cx={x} cy={y - 19.5} r={4.2} />
           </g>
         );
       })}
