@@ -127,40 +127,43 @@ export const feedDeNoticias = {
       kind: 'decisao',
       short: 'Posts',
       title: 'Onde guardar os posts?',
-      prompt: 'São 2 milhões de posts por dia, ≈1 KB cada, lidos quase só pelo número. Em 5 anos, ≈3,65 TB; com 3 cópias, ≈11 TB. Onde guardar?',
+      prompt: 'São 2 milhões de posts por dia, ≈1 KB cada, lidos pelo autor hoje e, depois, um a um na hora de mostrar. Em 5 anos, ≈3,65 TB; com 3 cópias, ≈11 TB. Onde guardar?',
       body: ['Hoje os posts custam ≈R$ 9.000 por mês no relacional, com as réplicas. O painel mostra a latência p99 da tela inicial, o tempo até um post aparecer para quem segue, as gravações nas listas, o custo de guardar os posts e os meses de obra para mudar.'],
       options: [
         {
           id: 'documentos',
           label: 'Posts e ligações de seguir num banco de documentos',
-          consequence: 'Os posts cabem bem. Mas cada conta vira um documento com a lista de quem a segue, e o da Lia, com 5 milhões de nomes, passa do tamanho que um documento aceita. Refazer as ligações de seguir leva ≈6 meses.',
+          consequence: 'Os posts cabem bem. Mas cada conta vira um documento com a lista de quem a segue, e o da Lia, com 5 milhões de nomes, passa do tamanho que um documento aceita. Custa ≈R$ 8.000 por mês, e refazer as ligações de seguir leva ≈6 meses.',
           hud: { 'custo-posts': 8000, 'meses-obra': 6 },
           scene: { update: [{ id: 'banco', label: 'Banco de documentos', state: 'falha', meta: 'a Lia não cabe' }] },
         },
         {
           id: 'maior',
-          label: 'Posts no relacional, numa máquina com disco de 16 TB',
-          consequence: 'Cabe por uns anos, sem obra. Mas uma máquina desse tamanho, com duas réplicas, custa ≈R$ 15.000 por mês, e o backup de tudo numa máquina só leva um dia.',
+          label: 'Posts no relacional, numa única máquina com disco de 16 TB',
+          consequence: 'Cabe por uns anos, sem obra. Mas uma máquina desse tamanho, com duas réplicas, custa ≈R$ 15.000 por mês, e o backup de tudo numa máquina só passa de 9 horas e cresce todo ano.',
           hud: { 'custo-posts': 15000, 'meses-obra': 0 },
           scene: { update: [{ id: 'banco', meta: '16 TB · R$ 15 mil' }] },
         },
         {
           id: 'colunar',
-          label: 'Só os posts num colunar largo, achados pelo número',
+          label: 'Só os posts num colunar largo, o resto no relacional',
           consequence: 'Os posts vão para um banco colunar largo de 6 máquinas, com 3 cópias de cada post: ≈R$ 6.000 por mês, e cresce somando máquina. As ligações de seguir ficam no relacional. ≈2 meses de obra.',
           hud: { 'custo-posts': 6000, 'meses-obra': 2 },
         },
         {
           id: 'objetos',
           label: 'Posts no armazenamento de objetos, um arquivo cada',
-          consequence: 'Guardar fica baratíssimo (≈R$ 800 por mês), mas cada busca de arquivo leva dezenas de milissegundos, e a tela busca 20 posts: p99 ≈3,4 s.',
+          consequence: 'Guardar fica baratíssimo (≈R$ 800 por mês, ≈1 mês de obra), mas a abertura ainda busca os posts de 200 contas, e cada busca de arquivo leva dezenas de milissegundos: p99 ≈3,4 s.',
           hud: { 'p99-tela-inicial': 3400, 'custo-posts': 800, 'meses-obra': 1 },
-          scene: { add: [{ id: 'objetos', kind: 'armazem', label: 'Objetos', col: 2, row: 0, meta: '1 arquivo por post' }] },
+          scene: {
+            add: [{ id: 'objetos', kind: 'armazem', label: 'Objetos', col: 2, row: 0, meta: '1 arquivo por post' }],
+            addLinks: [{ id: 'app-objetos', from: 'app', to: 'objetos' }],
+          },
         },
       ],
       recommended: 'colunar',
       explanation: [
-        'O padrão de acesso dos posts é gravação moderada (116 por segundo no pico), leitura enorme pelo número e nenhuma junção: um banco colunar largo, que espalha as cópias e cresce somando máquina.',
+        'O padrão de acesso dos posts é gravação moderada (116 por segundo no pico), leitura enorme pelo autor e pelo número, sem juntar com outra tabela: um banco colunar largo, que espalha as cópias e cresce somando máquina.',
         'Modelado pela consulta: uma tabela acha o post pelo número, para mostrar o feed; outra guarda os posts de cada autor, em ordem, para o perfil. As ligações de seguir têm perguntas de relacional e ficam lá.',
       ],
       diff: [
@@ -325,14 +328,14 @@ export const feedDeNoticias = {
         {
           id: 'resto',
           label: 'Somar as duas e trocar o resto da divisão de 4 para 6',
-          consequence: 'Só fica no lugar a lista com o mesmo resto por 4 e por 6: 4 em cada 12. 67% das listas mudam de máquina, e as que não foram copiadas a tempo são refeitas na abertura: p99 ≈1,5 s por horas.',
+          consequence: 'Só fica no lugar a lista com o mesmo resto por 4 e por 6: 4 em cada 12. 67% das listas mudam de máquina. Copiá-las antes são ≈170 GB, e leva horas; trocar sem copiar deixa 2/3 das listas vazias, refeitas na abertura: p99 ≈1,5 s.',
           hud: { 'chaves-mudam': 67, 'p99-tela-inicial': 1500 },
           scene: { update: [{ id: 'listas', state: 'falha', meta: '67% mudam' }] },
         },
         {
           id: 'circulo',
           label: 'Somar as duas no círculo, com 100 pontos por máquina',
-          consequence: 'As duas novas assumem 2 de cada 6 listas, ≈33%, um pouco de cada máquina antiga. Como se sabe quais mudam, elas são copiadas antes de a troca valer: p99 segue em ≈120 ms.',
+          consequence: 'As duas novas assumem 2 de cada 6 listas, ≈33%, um pouco de cada máquina antiga. Só ≈85 GB são copiados antes de a troca valer: p99 segue em ≈120 ms.',
           hud: { 'chaves-mudam': 33, 'p99-tela-inicial': 120 },
         },
         {
@@ -395,19 +398,19 @@ export const feedDeNoticias = {
         {
           id: 'separada',
           label: 'Uma fila só para contas enormes, empurrando com calma',
-          consequence: 'Os posts comuns voltam a aparecer em ≈2 s. Mas os fãs da Lia esperam até 100 s, e cada post dela ainda grava 5 milhões de entradas.',
+          consequence: 'Os posts comuns voltam a aparecer em ≈2 s. Mas os fãs da Lia esperam até 100 s, e cada post dela ainda grava 5 milhões de entradas, a 50.000 por segundo.',
           hud: { 'tempo-aparecer': 100, 'entradas-pico': 50000 },
         },
         {
           id: 'hibrido',
           label: 'Contas enormes não empurram; o app busca na abertura',
-          consequence: 'O post da Lia é gravado uma vez, nos posts dela. Na abertura, o App junta o feed pronto com os posts recentes das poucas contas enormes que a pessoa segue, um pedaço por conta: p99 de 120 para ≈150 ms. Os posts comuns seguem em ≈2 s.',
+          consequence: 'O post da Lia é gravado uma vez, nos posts dela. Na abertura, o App junta o feed pronto com os posts recentes das poucas contas enormes que a pessoa segue, um pedaço por conta: p99 de 120 para ≈150 ms. Os posts comuns seguem em ≈2 s, e o pico de aberturas quando a Lia posta agora lê listas prontas.',
           hud: { 'p99-tela-inicial': 150, 'tempo-aparecer': 2, 'entradas-pico': 23000 },
         },
         {
           id: 'avisar',
-          label: 'Empurrar normalmente e avisar que pode atrasar',
-          consequence: 'Toda noite em que a Lia publica, o post de qualquer pessoa leva até 100 s para aparecer.',
+          label: 'Empurrar normalmente e avisar os usuários que pode atrasar',
+          consequence: 'Toda noite em que a Lia publica, a fila grava a 50.000 por segundo por 100 s, e o post de qualquer pessoa leva até 100 s para aparecer.',
           hud: { 'tempo-aparecer': 100, 'entradas-pico': 50000 },
           scene: { update: [{ id: 'fila', state: 'sobrecarga', meta: '5 mi na frente' }] },
         },
@@ -448,7 +451,7 @@ export const feedDeNoticias = {
       options: [
         {
           id: 'pular',
-          label: 'Pela hora do post, pulando 20 a cada página',
+          label: 'Pela hora do post, pulando 20 posts a cada página',
           consequence: 'Chegam 3 posts novos no topo, e a página 2 começa 3 posts antes: eles aparecem repetidos. Se um post some, um é pulado.',
           hud: { 'post-pulado': 2 },
           scene: { update: [{ id: 'app', meta: 'página 2 repete' }] },
@@ -467,7 +470,7 @@ export const feedDeNoticias = {
         },
         {
           id: 'aleatorio',
-          label: 'Por um ID sorteado, com a página no endereço',
+          label: 'Por um ID sorteado, com o número da página no endereço',
           consequence: 'O ID sorteado não diz nada sobre a ordem, e a página no endereço repete posts como hoje.',
           hud: { 'post-pulado': 2 },
           scene: { update: [{ id: 'app', meta: 'ordem sorteada' }] },
@@ -496,7 +499,7 @@ export const feedDeNoticias = {
       options: [
         {
           id: 'maquinas',
-          label: 'Dobrar as máquinas do cache de posts',
+          label: 'Dobrar o número de máquinas do cache de posts',
           consequence: 'O post viral continua morando numa máquina só, que segue acima do que aguenta: p99 ≈900 ms.',
           hud: { 'na-maquina': 11600, 'p99-tela-inicial': 900 },
           scene: { update: [{ id: 'posts', state: 'sobrecarga', meta: 'cache: 11.600/s' }] },
@@ -509,7 +512,7 @@ export const feedDeNoticias = {
         },
         {
           id: 'banco',
-          label: 'Ler o post viral direto no banco de posts',
+          label: 'Ler o post viral direto no banco colunar de posts',
           consequence: 'As 11.600 leituras do mesmo post vão às 3 cópias dele no banco colunar, que não dão conta: p99 ≈2 s.',
           hud: { 'na-maquina': 0, 'p99-tela-inicial': 2000 },
           scene: { update: [{ id: 'posts', state: 'falha', meta: 'banco: 11.600/s' }] },

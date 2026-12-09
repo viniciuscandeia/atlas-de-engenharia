@@ -8,10 +8,10 @@ import type { Case, MetricDef } from './types';
 //   Um ano de marcas: 12 milhões × 365 ≈ 4,4 bilhões de linhas, ≈500 GB com índices.
 //   Banco a 85% às 7h, 70% dele com as marcas: sem elas, 85 × 0,3 ≈ 25%. Banco R$ 2.000; o novo banco, 3 máquinas de R$ 300.
 // - L2 em diante (dois anos depois): 2.000 escolas, 2,4 milhões de alunos (1.200 por escola), 3,5 milhões de responsáveis.
-//   Chamada: 2.400.000 ÷ 900 s ≈ 2.700 por segundo; mensagens: 1 milhão × 10 × 20% ÷ 3.600 s ≈ 600; soma ≈3.300 (90% do primário).
+//   Chamada: 2.400.000 ÷ 900 s ≈ 2.700 por segundo; mensagens: 1 milhão × 10 × 20% ÷ 3.600 s ≈ 560; soma ≈3.200 (≈87% do primário, que aguenta ≈3.700).
 //   Volume: 10 milhões de mensagens × 500 B × 365 ≈ 1,8 TB por ano; com chamadas e notas, 4 TB em dois anos; backup de 10 h.
 //   256 pedaços em 4 máquinas: 64 por máquina, ≈8 escolas por pedaço (≈9.400 alunos). Escola técnica de 12.000 alunos:
-//   ≈6,8 × 1.200 + 12.000 ≈ 20.200 alunos no pedaço dela, ≈2,2 vezes a média. 3.300 ÷ 4 máquinas: 90% ÷ 4 ≈ 23%, ≈25% com leitura.
+//   ≈6,8 × 1.200 + 12.000 ≈ 20.200 alunos no pedaço dela, ≈2,2 vezes a média. 3.200 ÷ 4 máquinas: 87% ÷ 4 ≈ 22%, ≈25% com leitura. Pela cidade: a capital, com 40%, ≈35%.
 //   Somar a 5ª máquina: 256 ÷ 5 ≈ 51 pedaços inteiros mudam (20% das linhas).
 // - L3: cache de perfis com 10 máquinas, acerto de 95%. De 10 para 11 pelo resto da divisão, a chave só fica se o resto por 10
 //   e por 11 for igual: ≈1 em 11. 91% mudam; acerto 95% × 9% ≈ 9%; faltas 91% contra 5%: ≈18 vezes mais leituras no banco.
@@ -19,7 +19,7 @@ import type { Case, MetricDef } from './types';
 // - L4: 3,5 milhões × 8 aberturas = 28 milhões por dia; 30% em 1 h: 8.400.000 ÷ 3.600 ≈ 2.300 por segundo; × 5 fontes ≈ 11.700.
 //   Escrita: 3,5 milhões × 20 = 70 milhões de entradas por dia; em 10 h de aula: 70.000.000 ÷ 36.000 ≈ 1.950 por segundo.
 //   Aviso da escola: 3.500.000 ÷ 2.000 = 1.750 responsáveis. Teto de 200 números × 32 B = 6,4 KB; × 3,5 milhões ≈ 22 GB.
-// - L5: ≈10 milhões de avisos e mensagens por dia ≈ 120 por segundo. 41 bits de milissegundos ≈ 69 anos; 10 bits = 1.024
+// - L5: ≈11 milhões de avisos e mensagens por dia ≈ 130 por segundo. 41 bits de milissegundos ≈ 69 anos; 10 bits = 1.024
 //   máquinas; 12 bits = 4.096 por milissegundo por máquina (≈4,1 milhões por segundo). 2^53 ≈ 9 × 10^15.
 
 const modulo = '13-quando-um-banco-nao-basta';
@@ -86,7 +86,7 @@ export const bancoNaoRelacional = {
       body: [
         'Cada responsável marca como lido cada aviso que recebe, e o professor vê "38 de 45 leram". Às 7h, o banco passa de **85% de CPU**, e a tela de avisos começa a demorar.',
         'As contas: 600 mil responsáveis × 20 avisos = **12 milhões de marcas por dia**. 30% delas entre 7h e 8h: 3.600.000 ÷ 3.600 s = **1.000 gravações por segundo**. As marcas sozinhas respondem por 70% da CPU.',
-        'E o volume: um ano de marcas são 12 milhões × 365 ≈ 4,4 bilhões de linhas, ≈500 GB com índices. O índice certo já existe, e as marcas de mais de um ano já saem mês a mês. Nada disso tira uma gravação.',
+        'E o volume: um ano de marcas são 12 milhões × 365 ≈ 4,4 bilhões de linhas, ≈500 GB com índices. O índice certo já existe, e as marcas de mais de um ano já saem mês a mês. Nada disso tira uma gravação. E cada uma pesa: com 4,4 bilhões de linhas, o índice não cabe na memória, e cada marca nova mexe no índice em disco.',
       ],
       diff: [
         { op: '+', text: '1.000 marcas por segundo às 7h' },
@@ -124,7 +124,7 @@ export const bancoNaoRelacional = {
       options: [
         {
           id: 'primario',
-          label: 'Sim: essa contagem tem de vir do primário',
+          label: 'Sim: essa contagem tem de vir do banco primário, ao vivo',
           consequence: 'A contagem não decide nenhuma escrita. Levá-la ao primário só aumenta a carga dele.',
           hud: {},
         },
@@ -216,7 +216,7 @@ export const bancoNaoRelacional = {
         {
           id: 'maior',
           label: 'Trocar por uma máquina 3 vezes maior',
-          consequence: 'A CPU cai para ≈30%, e o custo vai a ≈R$ 6.500 por mês: o preço cresce mais rápido que a máquina. As marcas seguem crescendo 500 GB por ano, e a próxima máquina maior não existe.',
+          consequence: 'A CPU cai para ≈30%, e o custo vai a ≈R$ 6.500 por mês: o preço cresce mais rápido que a máquina. As marcas seguem chegando a 1.000 por segundo e crescem com cada escola nova, e a próxima máquina 3 vezes maior custa outra vez o triplo.',
           hud: { 'cpu-7h': 30, 'custo-bancos': 6500 },
           scene: { update: [{ id: 'banco', state: 'ok', meta: '3× maior · 30%' }] },
         },
@@ -239,7 +239,7 @@ export const bancoNaoRelacional = {
       ],
       recommended: 'outro',
       explanation: [
-        'Antes do tipo de banco, o **padrão de acesso** das marcas: gravação em massa às 7h, leitura só pelo número do aviso ("quem leu o 1043"), nenhuma junção com outra tabela e alguns segundos de atraso aceitos. Isso descreve um **banco colunar largo**.',
+        'Antes do tipo de banco, o **padrão de acesso** das marcas: gravação em massa às 7h, leitura só pelo número do aviso ("quem leu o 1043"), sem juntar com outra tabela e com alguns segundos de atraso aceitos. Isso descreve um **banco colunar largo**.',
         'Avisos, turmas e inscrições ficam no relacional, com transação e chave estrangeira. Cada dado continua com uma fonte de verdade só: as marcas moram no colunar largo, e nenhuma cópia delas fica no relacional.',
       ],
       diff: [
@@ -308,7 +308,7 @@ export const bancoNaoRelacional = {
         {
           id: 'fica',
           label: 'Ficar no relacional até um número pedir outra coisa',
-          consequence: 'Isso: 2 pedidos por minuto não pedem nada. Se as peças têm atributos que variam (tamanho, tecido), uma coluna JSON no próprio relacional resolve.',
+          consequence: 'Isso: 2 pedidos por minuto não pedem nada. Se as peças têm atributos que variam (tamanho, tecido), uma coluna em que cada peça guarda os próprios atributos (JSON), no próprio relacional, resolve.',
           hud: {},
         },
         {
@@ -330,7 +330,7 @@ export const bancoNaoRelacional = {
       short: 'Resumo',
       title: 'Outro banco só para a parte que pede',
       body: [
-        'As marcas de leitura ocupavam 70% da CPU com 1.000 gravações por segundo. Olhando o **padrão de acesso** delas (gravação em massa, leitura só pelo aviso, sem junção, segundos de atraso aceitos), elas foram para um **banco colunar largo**, e o relacional caiu para ≈25%, por R$ 900 a mais por mês.',
+        'As marcas de leitura ocupavam 70% da CPU com 1.000 gravações por segundo. Olhando o **padrão de acesso** delas (gravação em massa, leitura só pelo aviso, sem juntar com outra tabela, segundos de atraso aceitos), elas foram para um **banco colunar largo**, e o relacional caiu para ≈25%, por R$ 900 a mais por mês.',
         'Os **bancos não relacionais** (**chave-valor**, **documentos**, colunar largo e outros) servem bem a um jeito de acessar e cobram no resto: nesses bancos se **modela pela consulta**, e a pergunta nova pede tabela nova.',
         'Na próxima lição, dois anos depois, o que ficou no relacional também não cabe numa máquina.',
       ],
@@ -377,20 +377,20 @@ export const dividirOsDados = {
       short: 'Chamada',
       title: 'A chamada das 7h não cabe',
       body: [
-        'A primeira aula começa às 7h, e os professores fazem a chamada no app: 2,4 milhões de alunos entre 7h e 7h15, 2.400.000 ÷ 900 s ≈ **2.700 gravações por segundo**. Ao mesmo tempo, 1 milhão de responsáveis mandam 10 mensagens por dia, 20% delas entre 7h e 8h: 2.000.000 ÷ 3.600 s ≈ **600 por segundo**.',
-        'Somadas, ≈**3.300 gravações por segundo**, 90% do que o primário aguenta. E o volume: 10 milhões de mensagens por dia × 500 B × 365 ≈ 1,8 TB por ano; com chamadas e notas, **4 TB** em dois anos. O backup já leva 10 horas.',
+        'A primeira aula começa às 7h, e os professores fazem a chamada no app: 2,4 milhões de alunos entre 7h e 7h15, 2.400.000 ÷ 900 s ≈ **2.700 gravações por segundo**. Ao mesmo tempo, 1 milhão de responsáveis mandam 10 mensagens por dia, 20% delas entre 7h e 8h: 2.000.000 ÷ 3.600 s ≈ **560 por segundo**.',
+        'Somadas, ≈**3.200 gravações por segundo**, ≈87% do que o primário aguenta. E o volume: 10 milhões de mensagens por dia × 500 B × 365 ≈ 1,8 TB por ano; com chamadas e notas, **4 TB** em dois anos. O backup já leva 10 horas.',
       ],
       diff: [
-        { op: '+', text: '≈3.300 gravações por segundo às 7h' },
+        { op: '+', text: '≈3.200 gravações por segundo às 7h' },
         { op: '+', text: '4 TB num banco só' },
       ],
-      hud: { 'cpu-mais-cheia': 90, 'a-todos': 0, 'p99-chamada': 60, 'backup-horas': 10, 'linhas-mudam': null },
+      hud: { 'cpu-mais-cheia': 87, 'a-todos': 0, 'p99-chamada': 60, 'backup-horas': 10, 'linhas-mudam': null },
       hudTargets: { 'cpu-mais-cheia': 50 },
       scene: {
         add: [
           { id: 'prof', kind: 'pessoas', label: 'Professores', col: 0, row: 1, meta: 'chamada às 7h' },
           { id: 'app', kind: 'servico', label: 'App', col: 1, row: 1 },
-          { id: 'banco', kind: 'banco', label: 'Primário', col: 3, row: 1, state: 'sobrecarga', meta: '4 TB · 90%' },
+          { id: 'banco', kind: 'banco', label: 'Primário', col: 3, row: 1, state: 'sobrecarga', meta: '4 TB · 87%' },
         ],
         addLinks: [
           { id: 'prof-app', from: 'prof', to: 'app' },
@@ -398,7 +398,7 @@ export const dividirOsDados = {
         ],
         trace: [
           { link: 'prof-app', kind: 'req', note: 'chamada da 5B' },
-          { link: 'app-banco', kind: 'req', note: '3.300/s' },
+          { link: 'app-banco', kind: 'req', note: '3.200/s' },
           { link: 'app-banco', kind: 'res', reverse: true, note: 'lento' },
         ],
       },
@@ -411,7 +411,7 @@ export const dividirOsDados = {
       exercicio: 'revisao',
       short: 'Revisão',
       title: 'Lembra da lição anterior?',
-      prompt: 'As marcas já estão no banco colunar largo. O que ficou no relacional cresce 2 TB por ano e grava 3.300 vezes por segundo. Levar tudo para lá também?',
+      prompt: 'As marcas já estão no banco colunar largo. O que ficou no relacional cresce 2 TB por ano e grava 3.200 vezes por segundo. Levar tudo para lá também?',
       body: ['Uma pergunta da lição anterior, antes de seguir. Responda de cabeça.'],
       options: [
         {
@@ -429,7 +429,7 @@ export const dividirOsDados = {
         {
           id: 'replicas',
           label: 'Não: mais réplicas resolvem',
-          consequence: 'Réplica repete cada gravação. Com 3.300 por segundo, mais cópias não aliviam o primário.',
+          consequence: 'Réplica repete cada gravação. Com 3.200 por segundo, mais cópias não aliviam o primário.',
           hud: {},
         },
       ],
@@ -446,7 +446,7 @@ export const dividirOsDados = {
       title: 'Cada máquina com uma parte das linhas',
       body: [
         'Quando o banco não cabe numa máquina, divide-se: cada máquina guarda uma parte das linhas, com as suas réplicas, e recebe só as gravações dessa parte. Cada parte se chama **shard**.',
-        'O encurtador do módulo 1 deixou "dividir o banco" no estacionamento, com o gatilho do disco a 70%. Aqui o gatilho disparou: gravação a 90% e 4 TB. A pergunta difícil não é dividir: é por qual coluna.',
+        'O encurtador do módulo 1 deixou "dividir o banco" no estacionamento, com o gatilho do disco a 70%. Aqui o gatilho disparou: o disco passou de 70%, com 4 TB, e a gravação chegou a 87%. A pergunta difícil não é dividir: é por qual coluna.',
       ],
       conceitos: [
         {
@@ -471,7 +471,7 @@ export const dividirOsDados = {
       kind: 'decisao',
       short: 'Coluna',
       title: 'Por qual coluna dividir?',
-      prompt: 'Mensagens, chamadas e notas somam 4 TB e ≈3.300 gravações por segundo às 7h. Por qual coluna dividir entre 4 máquinas?',
+      prompt: 'Mensagens, chamadas e notas somam 4 TB e ≈3.200 gravações por segundo às 7h. Por qual coluna dividir entre 4 máquinas?',
       body: [
         'Quase toda consulta é "a chamada da turma 5B hoje", "as notas do aluno Davi no bimestre" ou "as mensagens da escola Rio Verde neste mês". A secretaria também tira relatórios por cidade.',
         'O painel mostra a CPU da máquina de banco mais cheia, as consultas que perguntam a todos os pedaços, a latência p99 da chamada e o tempo do backup.',
@@ -495,7 +495,7 @@ export const dividirOsDados = {
           id: 'mes',
           label: 'Pelo mês de criação do registro',
           consequence: 'Toda gravação de hoje cai no pedaço deste mês, numa máquina só: ela vai a 95%, e as outras três guardam meses antigos, paradas.',
-          hud: { 'cpu-mais-cheia': 95, 'a-todos': 0, 'backup-horas': 2.5 },
+          hud: { 'cpu-mais-cheia': 95, 'a-todos': 1, 'backup-horas': 2.5 },
           scene: {
             remove: ['banco'],
             add: maquinas('meses antigos').map((m) => (m.id === 'm1' ? { ...m, state: 'sobrecarga' as const, meta: 'este mês · 95%' } : m)),
@@ -504,18 +504,18 @@ export const dividirOsDados = {
         },
         {
           id: 'escola',
-          label: 'Pela escola, em 256 pedaços',
-          consequence: 'As 2.000 escolas ficam em 256 pedaços, ≈8 por pedaço, 64 pedaços por máquina. Cada máquina recebe ≈1/4 das gravações: 90% ÷ 4 ≈ 23%, ≈25% com a leitura. A chamada da 5B vai a um pedaço só.',
-          hud: { 'cpu-mais-cheia': 25, 'a-todos': 0, 'p99-chamada': 60, 'backup-horas': 2.5 },
+          label: 'Pela escola de cada registro',
+          consequence: 'As 2.000 escolas ficam em 256 pedaços, ≈8 por pedaço, 64 pedaços por máquina. Cada máquina recebe ≈1/4 das gravações: 87% ÷ 4 ≈ 22%, ≈25% com a leitura. A chamada da 5B vai a um pedaço só; só os relatórios por cidade perguntam a todos os pedaços (≈1% das consultas).',
+          hud: { 'cpu-mais-cheia': 25, 'a-todos': 1, 'p99-chamada': 60, 'backup-horas': 2.5 },
         },
         {
           id: 'cidade',
           label: 'Pela cidade da escola',
-          consequence: 'A capital tem 40% das escolas e fica inteira numa máquina: ≈80% de CPU, e ela não se divide mais, porque a cidade é uma só.',
-          hud: { 'cpu-mais-cheia': 80, 'a-todos': 0, 'backup-horas': 4 },
+          consequence: 'A capital tem 40% das escolas e fica inteira numa máquina: 87% × 0,4 ≈ 35% de CPU, o dobro das outras. E, quando ela crescer, não se divide mais, porque a cidade é uma só.',
+          hud: { 'cpu-mais-cheia': 35, 'a-todos': 0, 'backup-horas': 4 },
           scene: {
             remove: ['banco'],
-            add: maquinas('interior').map((m) => (m.id === 'm1' ? { ...m, state: 'sobrecarga' as const, meta: 'capital · 80%' } : m)),
+            add: maquinas('interior').map((m) => (m.id === 'm1' ? { ...m, state: 'sobrecarga' as const, meta: 'capital · 35%' } : m)),
             addLinks: ligaMaquinas,
           },
         },
@@ -540,7 +540,7 @@ export const dividirOsDados = {
         { op: '+', text: '256 pedaços pela escola, 64 por máquina' },
         { op: '~', text: 'Máquina mais cheia: ≈25%' },
       ],
-      hud: { 'cpu-mais-cheia': 25, 'a-todos': 0, 'p99-chamada': 60, 'backup-horas': 2.5 },
+      hud: { 'cpu-mais-cheia': 25, 'a-todos': 1, 'p99-chamada': 60, 'backup-horas': 2.5 },
       scene: {
         remove: ['banco'],
         add: maquinas('64 pedaços'),
@@ -609,7 +609,7 @@ export const dividirOsDados = {
       ],
       hud: { 'linhas-mudam': 20 },
       scene: {
-        add: [{ id: 'mapa', kind: 'arquivo', label: 'Mapa', col: 1, row: 0, meta: '256 → 4 máquinas' }],
+        add: [{ id: 'mapa', kind: 'banco', label: 'Mapa de pedaços', col: 1, row: 0, meta: '256 → 4 máquinas' }],
         addLinks: [{ id: 'app-mapa', from: 'app', to: 'mapa' }],
         trace: [
           { link: 'app-mapa', kind: 'req', note: 'pedaço 17?' },
@@ -627,24 +627,24 @@ export const dividirOsDados = {
       exercicio: 'transferencia',
       short: 'Pratique',
       title: 'Outro sistema, a mesma pergunta',
-      prompt: 'Num sistema de agenda para 5.000 clínicas, quase toda consulta é "da clínica X". Uma rede tem 40 unidades e 20 vezes o movimento de uma clínica média. Por onde dividir?',
+      prompt: 'Num sistema de agenda para 5.000 clínicas, quase toda consulta é "da clínica X". Uma clínica grande tem 20 vezes o movimento da média. Por onde dividir?',
       body: ['Outro sistema, o mesmo raciocínio. Nada de conceito novo: só o que você já viu.'],
       options: [
         {
           id: 'data',
-          label: 'Pela data marcada, mês a mês',
+          label: 'Pela data marcada da consulta, mês a mês',
           consequence: 'Toda marcação nova cai no pedaço do mês, e as máquinas dos meses passados ficam paradas.',
           hud: {},
         },
         {
           id: 'clinica',
-          label: 'Pela clínica; a rede grande à parte',
-          consequence: 'Isso: "da clínica X" vai a um pedaço só, e o mapa põe a rede num pedaço e numa máquina só dela.',
+          label: 'Pela clínica; a muito grande à parte',
+          consequence: 'Isso: "da clínica X" vai a um pedaço só, e o mapa põe a clínica grande num pedaço e numa máquina só dela.',
           hud: {},
         },
         {
           id: 'paciente',
-          label: 'Pelo número do paciente, embaralhado',
+          label: 'Pelo número de cada paciente, embaralhado',
           consequence: 'Espalha bem, mas a agenda da clínica pergunta a todos os pedaços a cada abertura.',
           hud: {},
         },
@@ -661,7 +661,7 @@ export const dividirOsDados = {
       short: 'Resumo',
       title: 'Dividir pela coluna que as consultas trazem',
       body: [
-        'Réplica não alivia gravação. Com 3.300 gravações por segundo e 4 TB, o banco foi dividido em **shards**, pela escola: a **chave do shard** que está em quase toda consulta. O mês e a cidade fariam um **shard quente**.',
+        'Réplica não alivia gravação. Com 3.200 gravações por segundo e 4 TB, o banco foi dividido em **shards**, pela escola: a **chave do shard** que está em quase toda consulta. O mês e a cidade fariam um **shard quente**.',
         'O que não traz a escola vira uma **consulta em todos os shards**, aceitável só quando é rara. E 256 pedaços fixos com um mapa (o **shard lógico e o mapa de shards**) deixam somar máquina movendo pedaços inteiros: 20% das linhas, não quase todas.',
         'Na próxima lição, a mesma pergunta no cache: somar uma máquina sem mudar tudo de lugar.',
       ],
@@ -794,7 +794,7 @@ export const hashConsistente = {
         {
           id: 'pontos-virtuais',
           termo: 'Pontos virtuais',
-          texto: 'Cada máquina aparece muitas vezes no círculo (aqui, 100). A divisão fica equilibrada, com ≈10% de diferença entre máquinas, e as chaves de quem cai se espalham por todas as outras.',
+          texto: 'Cada máquina aparece muitas vezes no círculo (aqui, 100). A divisão fica equilibrada: a máquina mais cheia fica perto de 1,3 vez a média, contra mais de 2 vezes com um ponto só. E as chaves de quem cai se espalham por todas as outras.',
           formas: ['ponto virtual'],
         },
       ],
@@ -817,7 +817,7 @@ export const hashConsistente = {
           id: 'cem-pontos',
           label: 'Um círculo com 100 pontos por máquina',
           consequence: 'Cada máquina vira 100 pontos num círculo, e a chave vai ao próximo ponto. A 11ª assume só as chaves logo antes dos pontos dela: ≈9% mudam. O acerto cai para 95% × 91% ≈ 86% por alguns minutos, e o banco recebe 14 ÷ 5 ≈ 2,8 vezes o normal.',
-          hud: { 'chaves-mudam': 9, 'acerto-cache': 86, 'leituras-banco': 2.8, 'parte-maior': 10 },
+          hud: { 'chaves-mudam': 9, 'acerto-cache': 86, 'leituras-banco': 2.8, 'parte-maior': 12 },
         },
         {
           id: 'uma-grande',
@@ -836,7 +836,7 @@ export const hashConsistente = {
         { op: '~', text: 'Cache: círculo com 100 pontos por máquina' },
         { op: '~', text: 'Somar a 11ª: ≈9% das chaves mudam' },
       ],
-      hud: { 'chaves-mudam': 9, 'acerto-cache': 86, 'leituras-banco': 2.8, 'parte-maior': 10 },
+      hud: { 'chaves-mudam': 9, 'acerto-cache': 86, 'leituras-banco': 2.8, 'parte-maior': 12 },
       scene: {
         update: [
           { id: 'cache', state: 'ok', meta: '11 × 100 pontos' },
@@ -856,7 +856,7 @@ export const hashConsistente = {
       short: 'Ou mapa',
       title: 'Círculo para o cache, mapa para o banco',
       body: [
-        'Os 256 pedaços com mapa, da lição anterior, são a mesma ideia: mudar pouco quando o número de máquinas muda. Num banco dividido, o mapa costuma vencer: mover dado guardado é lento e precisa ser exato, e o mapa diz o que está onde, pedaço por pedaço.',
+        'Os 256 pedaços com mapa, da lição anterior, são a mesma ideia: mudar pouco quando o número de máquinas muda. Num banco dividido, o mapa costuma vencer: mover dado guardado é lento e precisa ser exato, e o mapa diz o que está onde, pedaço por pedaço. Alguns bancos, como os colunares largos, usam o próprio círculo.',
         'No cache, as máquinas entram e saem, e o que se perde pode ser buscado de novo no banco. O círculo basta, e ninguém precisa manter um mapa.',
         'Um limite das duas: o hash espalha chaves, não acessos. Uma chave que todo mundo lê, a chave quente do módulo 12, continua numa máquina só, com ou sem círculo.',
       ],
@@ -891,7 +891,7 @@ export const hashConsistente = {
         },
         {
           id: 'esvaziar',
-          label: 'Somar as 2 e esvaziar o cache',
+          label: 'Somar as 2 máquinas e esvaziar o cache inteiro',
           consequence: 'É a mesma falta em massa, só que de propósito.',
           hud: {},
         },
@@ -994,7 +994,7 @@ export const montarOFeedNaEscrita = {
       options: [
         {
           id: 'quase',
-          label: '≈11 em 12: a conta muda para a maioria',
+          label: '≈11 em 12: a conta muda para a grande maioria das chaves',
           consequence: 'Isso aconteceria com o resto da divisão, não com o círculo.',
           hud: {},
         },
@@ -1052,7 +1052,7 @@ export const montarOFeedNaEscrita = {
         {
           id: 'inteiro',
           label: 'Ao publicar, copiar o aviso inteiro em cada lista',
-          consequence: 'Abrir fica rápido (≈15 ms), mas são 70 milhões de cópias de ≈2 KB por dia: 140 GB a mais por dia. E o aviso apagado ou corrigido continua errado nas 1.750 listas que o receberam.',
+          consequence: 'Abrir fica rápido (≈15 ms), mas são 70 milhões de cópias de ≈2 KB por dia: 140 GB a mais por dia, ≈R$ 5.000 por mês só em disco. E o aviso apagado ou corrigido continua errado nas 1.750 listas que o receberam.',
           hud: { 'p99-avisos': 15, 'consultas-7h': 0, 'gravacoes-listas': 1950, 'aviso-errado': 2, 'custo-extra': 5000 },
           scene: {
             add: [{ id: 'listas', kind: 'cache', label: 'Listas de avisos', col: 4, row: 0, state: 'sobrecarga', meta: '+140 GB/dia' }],
@@ -1232,7 +1232,7 @@ export const idsQueSeguemOTempo = {
   ],
   premises: [
     { id: 'P1', text: 'Depois da divisão (lição Dividir os dados), avisos e mensagens moram em 256 pedaços, e cada pedaço os numera com o próprio contador, como fazia o banco único.' },
-    { id: 'P2', text: 'São ≈10 milhões de avisos e mensagens por dia, ≈120 por segundo, criados em 20 instâncias do App.' },
+    { id: 'P2', text: 'São ≈11 milhões de avisos e mensagens por dia, ≈130 por segundo, criados em 20 instâncias do App.' },
     { id: 'P3', text: 'A lista de avisos vai do mais novo para o mais velho e pagina com o cursor do módulo 8.' },
   ],
   metrics: [M.repetidos, M.gerar, M.depende, M.ordem, M.disco],
@@ -1244,6 +1244,7 @@ export const idsQueSeguemOTempo = {
       title: 'O aviso 1043 existe 256 vezes',
       body: [
         'Cada um dos 256 pedaços conta os seus avisos: 1, 2, 3… O aviso 1043 existe em 256 lugares. Um pai abre o link "aviso 1043" que recebeu da escola Rio Verde e cai num aviso da escola Monte Azul.',
+        'A lista pronta da lição anterior guarda só "1043": na hora de hidratar o feed, o App não sabe de qual dos 256 pedaços buscar, e às vezes busca o aviso de outra escola.',
         'E a lista de quem tem filhos em duas escolas mistura dois contadores que não têm nada a ver um com o outro: o número já não diz o que é mais novo.',
       ],
       diff: [{ op: '+', text: 'Aviso 1043 em 256 pedaços' }],
@@ -1319,7 +1320,7 @@ export const idsQueSeguemOTempo = {
         {
           id: 'campos-do-id',
           termo: 'Tempo, máquina e contador',
-          texto: 'Os três campos de um ID de 64 bits: 41 bits de instante em milissegundos (≈69 anos a partir de uma data escolhida), 10 bits de máquina (1.024 geradores) e 12 bits de contador (4.096 números por milissegundo em cada máquina).',
+          texto: 'Os três campos de um ID de 64 bits: 41 bits de instante em milissegundos (≈69 anos a partir de uma data escolhida), 10 bits de máquina (1.024 geradores) e 12 bits de contador (4.096 números por milissegundo em cada máquina). O primeiro bit fica em zero.',
         },
       ],
       options: [
@@ -1357,7 +1358,7 @@ export const idsQueSeguemOTempo = {
       recommended: 'tempo',
       explanation: [
         'É um **ID que segue o tempo**: ninguém é consultado, nenhum número se repete, e quanto mais novo o aviso, maior o número.',
-        'Os campos são **tempo, máquina e contador**, em 64 bits: 41 bits de instante dão ≈69 anos; 10 bits, 1.024 máquinas; 12 bits, 4.096 números por milissegundo em cada uma, ≈4,1 milhões por segundo, contra ≈120 por segundo da rede.',
+        'Os campos são **tempo, máquina e contador**, em 64 bits: 41 bits de instante dão ≈69 anos; 10 bits, 1.024 máquinas; 12 bits, 4.096 números por milissegundo em cada uma, ≈4,1 milhões por segundo, contra ≈130 por segundo da rede. São 63 bits, e o primeiro bit fica em zero.',
       ],
       diff: [{ op: '~', text: 'Cada instância gera o próprio número' }],
       hud: { 'numero-repetido': 0, 'espera-numero': 0, 'peca-unica': 0, 'ordem-numero': 0, 'disco-indice': 0 },
@@ -1371,6 +1372,7 @@ export const idsQueSeguemOTempo = {
           { link: 'app-pedacos', kind: 'req', note: 'ID já pronto' },
         ],
       },
+      pratica: { text: 'Formatos comuns:', techs: ['Snowflake (64 bits)', 'UUID v7 (128 bits, tempo na frente)', 'ULID (128 bits)'] },
       aprofundar: ['tempo-dinheiro-e-identificadores/13-identificadores-ordenaveis-por-tempo', 'tempo-dinheiro-e-identificadores/12-identificadores-aleatorios'],
       objetivo: 0,
     },
@@ -1380,7 +1382,7 @@ export const idsQueSeguemOTempo = {
       short: 'Ordem',
       title: 'Em ordem, mas quase',
       body: [
-        'Os relógios das 20 instâncias diferem por alguns milissegundos. Dois avisos criados no mesmo instante em instâncias diferentes podem sair trocados entre si. Para a lista de avisos, ninguém percebe.',
+        'Os relógios das 20 instâncias diferem por alguns milissegundos. Dois avisos criados com poucos milissegundos de diferença, em instâncias diferentes, podem sair trocados. Para a lista de avisos, ninguém percebe.',
         'Para decidir "quem se inscreveu primeiro na última vaga", não serve: isso é do banco, com transação. E se o relógio de uma instância for acertado para trás? O gerador guarda o último instante que usou: se o relógio volta, ele espera alcançar esse instante, ou recusa gerar. Repetir número, não.',
       ],
       conceitos: [
@@ -1403,14 +1405,14 @@ export const idsQueSeguemOTempo = {
       short: 'Texto',
       title: 'O número que chega trocado',
       body: [
-        'O app do celular recebe a lista em JSON. O aviso 1860394021883904123 chega como 1860394021883904000: o JavaScript guarda números num formato exato só até ≈9 × 10¹⁵ (2⁵³), e um ID de 64 bits passa disso. O link abre outro aviso, ou nenhum.',
+        'O app do celular recebe a lista em JSON, o formato de texto da API. O aviso 1860394021883904123 chega como 1860394021883904000: o JavaScript guarda números num formato exato só até ≈9 × 10¹⁵ (2⁵³), e um ID de 64 bits passa disso. O link abre outro aviso, ou nenhum.',
         'Na API, o ID vai entre aspas, como texto; o banco o guarda como número. E o mesmo texto serve de cursor para "carregar mais": a próxima página começa depois do último ID mostrado.',
       ],
       conceitos: [
         {
           id: 'id-como-texto',
           termo: 'ID de 64 bits viaja como texto',
-          texto: 'Na API, o ID vai entre aspas. Navegadores e muitas linguagens arredondam inteiros acima de 2⁵³, e o ID chegaria trocado.',
+          texto: 'Na API, o ID vai entre aspas. O JavaScript e os leitores de JSON que usam o mesmo formato arredondam inteiros acima de 2⁵³, e o ID chegaria trocado.',
           formas: ['viaja como texto'],
         },
       ],
@@ -1448,7 +1450,7 @@ export const idsQueSeguemOTempo = {
         },
         {
           id: 'sorteio',
-          label: 'Sortear um número de 6 dígitos',
+          label: 'Sortear no caixa um número de 6 dígitos a cada venda',
           consequence: 'Com milhares de pedidos por dia, dois caixas logo sorteiam o mesmo número.',
           hud: {},
         },
