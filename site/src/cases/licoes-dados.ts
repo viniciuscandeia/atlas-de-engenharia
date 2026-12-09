@@ -2056,7 +2056,7 @@ export const testesAutomatizados = {
       title: '40 pedidos cobrados errado',
       body: [
         'O Beto, que também programa o site, mudou o cálculo do frete para incluir uma transportadora nova. Funcionou para as entregas. Mas, sem ninguém perceber, a mudança **zerou o desconto de quem retira na loja**.',
-        'Ninguém viu por 3 dias. Foram **40 pedidos** cobrados errado, e a Clara passou uma tarde estornando um por um. O desconto funcionava há dois anos; ninguém pensou em conferir.',
+        'Ninguém viu por 3 dias. Foram **40 pedidos** cobrados errado, e a Clara passou uma tarde devolvendo o dinheiro um por um. O desconto funcionava há dois anos; ninguém pensou em conferir.',
       ],
       conceitos: [
         {

@@ -11,7 +11,7 @@ const M = {
   cartao: { id: 'cartao', curto: 'Cartão', label: 'Número do cartão passa pela loja?', unit: '', origem: 'ilustrativo', better: 'down', format: 'estado', icon: 'escudo' },
   parados: { id: 'parados', curto: 'Parados', label: 'Pedidos sem resposta por mais de 1 h, por mês', unit: '', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'relogio' },
   semDestino: { id: 'sem-destino', curto: 'Sem destino', label: 'Pagamentos sem pedido nem devolução, por mês', unit: '', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'bandeira' },
-  taxa: { id: 'taxa', curto: 'Taxa perdida', label: 'Taxa paga em vendas desfeitas', unit: 'R$/mês', origem: 'ilustrativo', better: 'down', format: 'brl', icon: 'moedas' },
+  taxa: { id: 'taxa', curto: 'Taxa perdida', label: 'Taxa paga em vendas de cartão desfeitas', unit: 'R$/mês', origem: 'ilustrativo', better: 'down', format: 'brl', icon: 'moedas' },
   esquecidos: { id: 'esquecidos', curto: 'Etiquetas', label: 'Etiquetas ou e-mails esquecidos ou fantasmas, por mês', unit: '', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'bandeira' },
 } satisfies Record<string, MetricDef>;
 
@@ -97,13 +97,13 @@ export const checkoutDeLojaPequena = {
         },
         {
           id: 'dez',
-          label: 'Para 10% dos clientes, sempre os mesmos, com como desligar',
+          label: 'Para 10% dos clientes, sempre os mesmos, e com um jeito de desligar',
           consequence: 'Isso: um percentual estável por cliente e uma chave de desligamento. Um defeito pega poucos pedidos e some sem deploy.',
           hud: {},
         },
         {
           id: 'pico',
-          label: 'Só no Dia das Mães, quando o volume mostra logo se funciona',
+          label: 'Só no Dia das Mães, quando o volume mostra logo se o checkout funciona',
           consequence: 'O dia de mais pedidos vira o dia do teste. Um defeito ali custa a semana inteira de vendas.',
           hud: {},
         },
@@ -254,7 +254,7 @@ export const checkoutDeLojaPequena = {
         {
           id: 'esperar',
           label: 'Esperar até 60 s, com a tela de "processando" aberta até a resposta chegar',
-          consequence: 'Muitas clientes fecham a página depois de 20 s e compram de novo, num pedido novo. ≈6 em dobro, e as conexões das 2 instâncias ficam presas esperando.',
+          consequence: 'Muitas clientes fecham a página depois de 10 s e compram de novo, num pedido novo. ≈6 em dobro, e as conexões das 2 instâncias ficam presas esperando.',
           hud: { 'cobranca-dupla': 6 },
           scene: { update: [{ id: 'app', state: 'sobrecarga', meta: 'conexões presas' }] },
         },
@@ -267,8 +267,8 @@ export const checkoutDeLojaPequena = {
       ],
       recommended: 'verificar',
       explanation: [
-        'Timeout é "não sei ainda". Com a intenção gravada, o pedido vai para "pagamento em verificação", a tela diz "confirmando seu pagamento" e o trabalhador consulta o provedor. A recusa do cartão continua sendo resposta definitiva: mostra o motivo e oferece a transferência.',
-        'Sobram ≈4 por mês: a consulta que chega antes de o provedor terminar, e o celular que, com a rede caindo, manda o pagamento de novo sozinho.',
+        'Timeout é "não sei ainda". Com a intenção gravada, o pedido vai para "pagamento em verificação", a tela diz "confirmando seu pagamento" e o trabalhador consulta o provedor. A recusa do cartão é resposta conhecida: a tela mostra o motivo e oferece outro cartão ou a transferência.',
+        'Sobram ≈4 por mês: a consulta que chega antes de o provedor terminar, ouve "não existe", e o pedido volta a aguardar pagamento.',
       ],
       diff: [
         { op: '+', text: 'Timeout → pagamento em verificação + consulta' },
@@ -295,22 +295,22 @@ export const checkoutDeLojaPequena = {
       title: 'A rede cai no meio do pagamento',
       prompt: 'Que chave de idempotência vai junto com cada cobrança?',
       body: [
-        'A cliente toca em "pagar" no 4G, a tela trava, ela toca de novo; o celular também repete sozinho quando a conexão volta. O segundo toque já esbarra no estado do pedido, mas a repetição da mesma cobrança, não.',
+        'A cliente toca em "pagar" no 4G, a tela trava, ela toca de novo. O segundo toque já esbarra no estado do pedido. Mas o App e o trabalhador repetem a mesma cobrança depois de um timeout ou de uma consulta vazia.',
       ],
       options: [
         {
           id: 'toque',
-          label: 'Uma chave sorteada a cada toque em "pagar", guardada no navegador',
-          consequence: 'Cada toque e cada repetição do celular chegam com chave nova: para o provedor, são cobranças diferentes. Continuam ≈4 em dobro.',
+          label: 'Uma chave sorteada a cada envio ao provedor, inclusive nas repetições',
+          consequence: 'Cada repetição do App chega com chave nova: para o provedor, são cobranças diferentes. Continuam ≈4 em dobro.',
           hud: { 'cobranca-dupla': 4 },
-          scene: { update: [{ id: 'clientes', meta: 'chave a cada toque', state: 'falha' }] },
+          scene: { update: [{ id: 'app', meta: 'chave a cada envio', state: 'falha' }] },
         },
         {
           id: 'pedido',
           label: 'O número do pedido, que já é único e está gravado',
-          consequence: 'O dobro some, mas a cliente com o cartão recusado que tenta outro recebe de volta a recusa antiga: o provedor nem olha o cartão novo.',
+          consequence: 'O dobro some. Mas a cliente com o cartão recusado que tenta outro cartão no mesmo pedido, com o mesmo número, recebe erro: o provedor recusa a chamada, porque a chave já foi usada com outro cartão.',
           hud: { 'cobranca-dupla': 0 },
-          scene: { update: [{ id: 'prov', meta: 'recusa antiga', state: 'falha' }] },
+          scene: { update: [{ id: 'prov', meta: 'chave já usada', state: 'falha' }] },
         },
         {
           id: 'tentativa',
@@ -377,7 +377,7 @@ export const checkoutDeLojaPequena = {
       ],
       recommended: 'varrer',
       explanation: [
-        'É a **varredura dos pagamentos parados**: uma tarefa agendada que roda uma vez a cada 5 min, mesmo com 2 instâncias. Aprovado → pago; recusado → volta a aguardando pagamento; sem resposta de novo → espera a próxima volta. Com mais de 24 h, a chave já foi esquecida pelo provedor, e o pedido vai para a dona olhar.',
+        'É a **varredura dos pagamentos parados**: uma tarefa agendada que roda uma vez a cada 5 min, mesmo com 2 instâncias. Aprovado → pago; recusado → volta a aguardando pagamento; sem resposta de novo → espera a próxima volta. Com mais de 24 h sem resposta, o pedido vai para a dona olhar.',
       ],
       diff: [{ op: '+', text: 'Tarefa agendada a cada 5 min: varre os em verificação' }],
       hud: { parados: 0, 'sem-destino': 0 },
@@ -425,7 +425,7 @@ export const checkoutDeLojaPequena = {
       short: 'Tardio',
       title: 'Pagou 40 min depois',
       prompt: 'Uma cliente pagou a transferência 40 min depois de fazer o pedido. Ele já tinha expirado aos 30, e a peça, única, foi vendida a outra cliente. O aviso "pago" chega agora. O que o sistema faz?',
-      body: ['O painel passa a mostrar a taxa que a loja paga em vendas desfeitas.'],
+      body: ['O painel mostra os pagamentos sem pedido nem devolução.'],
       conceitos: [
         {
           id: 'pagamento-tardio',
@@ -445,32 +445,30 @@ export const checkoutDeLojaPequena = {
           id: 'reabre',
           label: 'Voltar o pedido para pago e decidir depois quem fica com a peça',
           consequence: 'O estado final volta atrás, e a mesma peça passa a ter duas donas. Uma delas vai receber um pedido de desculpas e, dias depois, o dinheiro de volta.',
-          hud: { 'sem-destino': 0, taxa: 79 },
+          hud: { 'sem-destino': 0 },
           scene: { add: [{ id: 'peca', kind: 'nota', label: 'Peça 812', col: 4, row: 2, parts: ['vendida duas vezes'] }] },
         },
         {
           id: 'ignora',
           label: 'Ignorar o aviso, porque de expirado não há transição',
           consequence: 'O pedido fica certo, e o dinheiro da cliente fica com a loja sem pedido nenhum: ≈3 por mês, descobertos quando ela reclama.',
-          hud: { 'sem-destino': 3, taxa: 79 },
+          hud: { 'sem-destino': 3 },
         },
         {
           id: 'devolve',
           label: 'Registrar o pagamento à parte e devolver pelo mesmo meio',
           consequence: 'O pedido continua expirado, o pagamento fica registrado, ligado a ele, e o dinheiro volta à conta da cliente no mesmo dia, com uma mensagem explicando.',
-          hud: { 'sem-destino': 0, taxa: 79 },
+          hud: { 'sem-destino': 0 },
         },
       ],
       recommended: 'devolve',
       explanation: [
         'É um **pagamento tardio**: o aviso é verdadeiro, mas o pedido já está num estado final. Ele não muda o pedido; vira um registro à parte e gera um **reembolso**, pelo mesmo meio, ligado ao pagamento.',
-        'Reembolso é também o que a loja faz hoje quando a artesã acha a peça trincada ao embalar: ≈1 em 50 pedidos de cartão, ≈11 por mês. O dinheiro volta à cliente, mas o provedor fica com a taxa: 3,99% de 18.000 = 718,2 → R$ 7,18; 11 × R$ 7,18 ≈ R$ 79 por mês.',
       ],
       diff: [
         { op: '+', text: 'Pagamento tardio: registrado à parte, reembolso no mesmo dia' },
-        { op: '+', text: 'Taxa paga em vendas desfeitas: ≈R$ 79 por mês' },
       ],
-      hud: { 'sem-destino': 0, taxa: 79 },
+      hud: { 'sem-destino': 0 },
       scene: {
         update: [{ id: 'banco', parts: ['pedidos · estado · chave', 'pagamentos · reembolsos', 'peças'] }],
         trace: [
@@ -488,8 +486,9 @@ export const checkoutDeLojaPequena = {
       short: 'Peça única',
       title: 'Segurar o valor, cobrar ao embalar',
       body: [
+        'Reembolso é também o que a loja faz hoje quando a artesã acha a peça trincada ao embalar: ≈1 em 50 pedidos de cartão, ≈11 por mês. O dinheiro volta à cliente, mas o provedor fica com a taxa: 3,99% de 18.000 = 718,2 → R$ 7,18; 11 × R$ 7,18 ≈ R$ 79 por mês. O painel passa a mostrar essa taxa.',
         'No cartão, dá para não cobrar antes de a peça estar embalada. Na compra, a loja pede ao provedor só para **segurar** o valor no limite do cartão; nada sai da conta da cliente. Quando a artesã embala a peça inteira, a loja pede a cobrança de fato, sobre o valor segurado. Se a peça trincou, a loja cancela o que segurou: nada foi cobrado, e não há reembolso nem taxa.',
-        'O pedido anda para pago quando o valor é segurado, e a cobrança tem de sair antes do envio, dentro do prazo do provedor (7 dias); passado ele, o valor segurado é solto. Na transferência, não existe essa etapa: o dinheiro já saiu, e ali vale o reembolso.',
+        'O pedido fica pago quando o valor é segurado, mas a venda só entra no razão quando a cobrança sai; até lá, nada está a receber. A cobrança tem de sair antes do envio, dentro do prazo do provedor (7 dias); passado ele, o valor segurado é solto. Na transferência, não existe essa etapa: o dinheiro já saiu, e ali vale o reembolso.',
       ],
       conceitos: [
         {
@@ -501,12 +500,12 @@ export const checkoutDeLojaPequena = {
       callout: { tone: 'cuidado', text: 'O valor segurado tem prazo. Pedido pago que não é cobrado a tempo vira peça enviada sem dinheiro.' },
       diff: [
         { op: '+', text: 'Cartão: segura na compra, cobra ao embalar (até 7 dias)' },
-        { op: '~', text: 'Taxa paga em vendas desfeitas: ≈R$ 79 → 0 por mês' },
+        { op: '~', text: 'Taxa paga em vendas de cartão desfeitas: ≈R$ 79 → 0' },
       ],
       hud: { taxa: 0 },
       scene: {
         trace: [
-          { link: 'app-prov', kind: 'req', note: 'segura R$ 180' },
+          { link: 'app-prov', kind: 'req', note: 'segura R$ 179,90' },
           { link: 'trab-prov', kind: 'req', note: 'embalada: cobra' },
         ],
       },
@@ -557,7 +556,7 @@ export const checkoutDeLojaPequena = {
         ],
         update: [
           { id: 'fila', label: 'Caixa de saída', meta: 'etiqueta · e-mail' },
-          { id: 'trab', label: 'Retransmissor', meta: 'varre e envia' },
+          { id: 'trab', meta: 'retransmite, varre' },
         ],
         addLinks: [
           { id: 'trab-transp', from: 'trab', to: 'transp' },
@@ -636,8 +635,8 @@ export const checkoutDeLojaPequena = {
       ],
       recommended: 'item',
       explanation: [
-        'Conciliação item a item, pelo número do pedido, que vai em cada cobrança e volta no arquivo (a chave de correlação). O que não casa é em trânsito (a cobrança das 23h59, que entra no arquivo de amanhã) ou divergência, com dona e prazo.',
-        'O reembolso que nunca saiu é uma divergência: a loja registrou, o provedor não fez, e a cliente nunca recebeu. A conta transitória "a receber do provedor" não zerava por causa dele. Com a conferência todo dia, ele teria aparecido no dia seguinte.',
+        'Conciliação item a item, pelo número do pedido, que vai em cada cobrança e volta no arquivo (a chave de correlação). O que não casa é em trânsito (a cobrança das 23h59, que entra no arquivo de amanhã) ou divergência, com responsável e prazo.',
+        'O reembolso que nunca saiu é uma divergência: a loja registrou, o provedor não fez, e a cliente nunca recebeu. Com o razão de agora, ele deixaria a conta transitória "a receber do provedor" sem zerar. Com a conferência todo dia, ele teria aparecido no dia seguinte.',
       ],
       diff: [
         { op: '+', text: 'Conferência diária, item a item, pelo número do pedido' },

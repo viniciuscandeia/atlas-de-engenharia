@@ -21,10 +21,10 @@ export const metricasDinheiro = {
   chamados: { id: 'chamados', curto: 'Chamados', label: 'Chamados ao suporte por semana', unit: '', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'relogio' },
   espera: { id: 'espera', curto: 'Espera', label: 'Espera máxima na tela de pagamento', unit: 's', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'cronometro' },
   vendasPerdidas: { id: 'vendas-perdidas', curto: 'Perdidas', label: 'Vendas perdidas por mês', unit: '', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'bandeira' },
-  dobro: { id: 'dobro', curto: 'Repetidos', label: 'Avisos processados em dobro por mês', unit: '', origem: 'calculado', better: 'down', format: 'int', icon: 'alvo' },
+  dobro: { id: 'dobro', curto: 'Repetidos', label: 'Avisos processados em dobro por mês', unit: '', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'alvo' },
   semPagamento: { id: 'sem-pagamento', curto: 'Sem pagar', label: 'Cesta liberada sem pagamento', unit: '', origem: 'ilustrativo', better: 'down', format: 'estado', icon: 'escudo' },
   coletas: { id: 'coletas', curto: 'Coletas', label: 'Coletas esquecidas ou fantasmas por mês', unit: '', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'bandeira' },
-  p99: { id: 'p99', curto: 'p99', label: 'Latência p99 da confirmação do pagamento', unit: 'ms', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'cronometro' },
+  p99: { id: 'p99', curto: 'p99', label: 'Tempo da transação do pagamento aberta (p99)', unit: 'ms', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'cronometro' },
   atraso: { id: 'atraso', curto: 'Atraso', label: 'Atraso máximo até pedir a coleta', unit: 'min', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'relogio' },
   inexplicado: { id: 'inexplicado', curto: 'Sem causa', label: 'Diferença sem explicação no mês', unit: 'R$', origem: 'ilustrativo', better: 'down', format: 'brl', icon: 'moedas' },
   conferencia: { id: 'conferencia', curto: 'Conferir', label: 'Horas de conferência por mês', unit: 'h', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'relogio' },
@@ -552,7 +552,7 @@ export const maquinaDeEstados = {
       short: 'Histórico',
       title: 'Quem mudou, e quando',
       body: [
-        'O campo de estado diz onde o pedido está, não por onde passou. Quando o cliente liga dizendo "eu cancelei às 7h", o suporte precisa ver: cancelado às 7h02 pelo cliente, envio recusado às 7h02 para o trabalhador.',
+        'O campo de estado diz onde o pedido está, não por onde passou. Quando o cliente liga dizendo "eu cancelei às 7h", o suporte precisa ver: cancelado às 7h02 pelo cliente, e nenhum envio depois disso.',
         'Cada transição grava uma linha numa tabela à parte (pedido, de qual estado, para qual, evento, quem, quando), na mesma transação que muda o estado. As duas coisas acontecem juntas ou nenhuma.',
         'O preço: ≈5 linhas por pedido, ≈290 × 5 × 30 ≈ 43.500 linhas por mês, pouco para o banco. E o suporte passa a mudar o pedido pela mesma função, com motivo, em vez de editar o banco à mão.',
       ],
@@ -650,7 +650,7 @@ export const chamarAApiDoParceiro = {
       title: 'O parceiro que não responde',
       body: [
         'A Raiz não cobra cartão sozinha. Quem cobra é um **provedor de pagamento**: outra empresa, que fala com os bancos e as bandeiras e devolve "aprovado" ou "recusado". O App fala com ele pela **API** dele: um endereço para criar a cobrança, outro para consultar, com os campos e as respostas que o provedor decidiu.',
-        'Em ≈52 cobranças por mês, a resposta passa de 3 s, e a tela diz "não aprovado, tente de novo". Em ≈1 de cada 3 delas (≈17), a cobrança tinha sido aprovada do outro lado, e ≈15 dessas clientes pagam de novo: cobrança em dobro.',
+        'Em ≈52 cobranças por mês, a resposta passa de 3 s, e a tela diz "não aprovado, tente de novo". Em ≈1 de cada 3 delas (≈17), a cobrança tinha sido aprovada do outro lado, e ≈15 desses clientes pagam de novo: cobrança em dobro.',
         'No sábado, o provedor ficou 40 min fora. Na semana, o suporte recebeu 20 chamados de gente que não sabia se tinha pagado.',
       ],
       conceitos: [
@@ -728,7 +728,7 @@ export const chamarAApiDoParceiro = {
       body: [
         'O provedor oferece um **ambiente de teste do parceiro**: endereço e credenciais próprios, cartões de mentira que aprovam ou recusam de propósito, nenhum dinheiro de verdade. A homologação da Raiz aponta para ele, a produção aponta para o de verdade, e a troca é só configuração; as credenciais ficam no cofre de segredos.',
         'Só que o ambiente de teste responde sempre rápido e nunca cai. Para ensaiar demora e queda, a Raiz tem um simulador próprio, que finge ser o provedor e responde em 10 s, ou não responde.',
-        'E um lugar só do código fala com o provedor: o **adaptador do parceiro**. Ele traduz as dezenas de respostas do provedor para as poucas da Raiz: aprovado; recusado (saldo, cartão vencido), que é resposta definitiva e não se repete; e o resto. O que fazer com o resto é a próxima pergunta.',
+        'E um lugar só do código fala com o provedor: o **adaptador do parceiro**. Ele traduz as dezenas de respostas do provedor para as poucas da Raiz: aprovado; recusado (saldo, cartão vencido), que é resposta conhecida: repetir na hora, com o mesmo cartão, só gera outra recusa; e o resto. O que fazer com o resto é a próxima pergunta.',
       ],
       conceitos: [
         {
@@ -772,7 +772,7 @@ export const chamarAApiDoParceiro = {
         {
           id: 'intencao-gravada',
           termo: 'Gravar a intenção antes de chamar',
-          texto: 'Antes de pedir algo que tem efeito fora (cobrar, enviar), grava-se no banco o que vai ser pedido: o pedido passa a "cobrança enviada", com valor e cartão. Se o App cair no meio, fica o registro do que talvez tenha acontecido.',
+          texto: 'Antes de pedir algo que tem efeito fora (cobrar, enviar), grava-se no banco o que vai ser pedido: o pedido passa a "cobrança enviada", com o valor e o meio de pagamento. Se o App cair no meio, fica o registro do que talvez tenha acontecido.',
           formas: ['intenção gravada'],
         },
         {
@@ -785,9 +785,9 @@ export const chamarAApiDoParceiro = {
       options: [
         {
           id: 'repetir',
-          label: 'Repetir a cobrança, como em qualquer timeout',
-          consequence: 'As ≈17 que tinham sido aprovadas são cobradas de novo pela repetição, todo mês, agora sem o cliente nem perceber. A espera chega a 6 s.',
-          hud: { 'cobranca-dupla': 17, chamados: 5, espera: 6 },
+          label: 'Repetir a cobrança na hora, até 3 vezes',
+          consequence: 'As ≈17 que tinham sido aprovadas são cobradas de novo pela repetição, todo mês, agora sem o cliente nem perceber. Com 3 repetições de 3 s, a espera chega a 12 s.',
+          hud: { 'cobranca-dupla': 17, chamados: 5, espera: 12 },
         },
         {
           id: 'esperar',
@@ -835,13 +835,13 @@ export const chamarAApiDoParceiro = {
       short: 'Recusado',
       title: 'Recusado não é desconhecido',
       body: [
-        'O cartão recusado por falta de saldo é resposta definitiva: repetir só gera outra recusa, e alguns bancos bloqueiam o cartão depois de várias. A tela diz o motivo e oferece outro cartão ou a transferência.',
-        'Na queda de sábado, a consulta também fica sem resposta. O trabalhador tenta de novo, com espera crescente entre as tentativas, e o pedido continua "em verificação", sem cobrar de novo. Quando a maioria das cobranças dos últimos minutos fica sem resposta, a tela de pagamento passa a oferecer só a transferência por um tempo: o App para de chamar quem caiu.',
+        'O cartão recusado por falta de saldo é resposta conhecida: repetir na hora, com o mesmo cartão, só gera outra recusa, e alguns bancos bloqueiam o cartão depois de várias. A tela diz o motivo e oferece outro cartão ou a transferência.',
+        'Na queda de sábado, a consulta também fica sem resposta. O trabalhador tenta de novo, com pausa crescente entre as tentativas, e o pedido continua "em verificação", sem cobrar de novo. Quando a maioria das cobranças dos últimos minutos fica sem resposta, a tela avisa "pagamento indisponível, tente em alguns minutos" e o App para de chamar quem caiu por um tempo.',
       ],
-      callout: { tone: 'cuidado', text: 'Repetir é para erro passageiro com resultado conhecido. Recusa não se repete; resultado desconhecido se consulta.' },
+      callout: { tone: 'cuidado', text: 'Recusa não se repete. Timeout é resultado desconhecido: consulte antes, ou repita só se o parceiro reconhecer a repetição.' },
       diff: [
         { op: '+', text: 'Recusa: mostra o motivo, oferece outro meio' },
-        { op: '+', text: 'Provedor fora: só transferência por um tempo' },
+        { op: '+', text: 'Provedor fora: aviso na tela e pausa nas chamadas' },
       ],
       hud: {},
       scene: {
@@ -934,7 +934,7 @@ export const chaveDeIdempotencia = {
       body: [
         'Depois da lição anterior, o timeout virou "pagamento em verificação". E o segundo toque em "pagar" já não cobra: a mudança para "cobrança enviada" só vale se o pedido ainda estiver aguardando pagamento.',
         'Mesmo assim, saem ≈6 cobranças em dobro por mês. A consulta do trabalhador às vezes chega ao provedor antes de ele terminar a primeira cobrança e ouve "não existe". O pedido volta a aguardar pagamento, o cliente paga de novo, e a primeira cobrança aprova logo depois.',
-        'A lição Idempotência, do M04, pede que repetir não duplique. Aqui quem repete é a Raiz, e quem precisa reconhecer a repetição é o provedor.',
+        'A lição Idempotência, do módulo 4, pede que repetir não duplique. Aqui quem repete é a Raiz, e quem precisa reconhecer a repetição é o provedor.',
       ],
       diff: [{ op: '+', text: 'Consulta antes de o provedor terminar: ≈6 em dobro por mês' }],
       hud: { 'cobranca-dupla': 6, 'vendas-perdidas': 0 },
@@ -1003,7 +1003,7 @@ export const chaveDeIdempotencia = {
         {
           id: 'chave-por-tentativa',
           termo: 'Uma chave por tentativa de pagamento',
-          texto: 'A chave nasce quando o cliente confirma o pagamento com um meio (este cartão, este valor) e é repetida em toda repetição técnica daquela cobrança. Outro toque não cria chave; outro cartão cria.',
+          texto: 'A chave nasce quando o cliente confirma o pagamento com um meio (este cartão, este valor) e vai junto em toda repetição técnica daquela cobrança. Outro toque não cria chave; outro cartão cria.',
           formas: ['chave por tentativa'],
         },
       ],
@@ -1018,7 +1018,7 @@ export const chaveDeIdempotencia = {
         {
           id: 'pedido',
           label: 'O número do pedido, que já é único',
-          consequence: 'O dobro some. Mas ≈4 em cada 100 cobranças são recusadas (≈210 por mês), e ≈1 em 10 dessas clientes tenta outro cartão no mesmo pedido, com o mesmo número: o provedor devolve a recusa antiga sem olhar o cartão novo. ≈20 vendas perdidas por mês.',
+          consequence: 'O dobro some. Mas ≈4 em cada 100 cobranças são recusadas (≈210 por mês), e ≈1 em 10 desses clientes tenta outro cartão no mesmo pedido, com o mesmo número: o provedor recusa a chamada, porque a chave já foi usada com outro cartão. ≈20 vendas perdidas por mês.',
           hud: { 'cobranca-dupla': 0, 'vendas-perdidas': 20 },
         },
         {
@@ -1036,8 +1036,8 @@ export const chaveDeIdempotencia = {
       ],
       recommended: 'tentativa',
       explanation: [
-        'Esse valor é a **chave de idempotência**. É **uma chave por tentativa de pagamento**: nasce quando o cliente confirma com um cartão, é gravada no pedido junto com a intenção e vai em toda repetição daquela cobrança. Com ela, a Raiz nem precisa da consulta para repetir: repete a mesma cobrança, com a mesma chave, e se a primeira já tinha passado, o provedor devolve a resposta dela.',
-        'Outro cartão é outra tentativa, com chave nova, e por isso o número do pedido não serve. E a chave na memória morre com a instância: a regra é gravar antes de chamar, como a intenção.',
+        'Esse valor é a **chave de idempotência**. É **uma chave por tentativa de pagamento**: nasce quando o cliente confirma com um cartão, é gravada no pedido junto com a intenção e vai em toda repetição daquela cobrança. Com ela, a Raiz nem precisa da consulta para repetir: repete a mesma cobrança, com a mesma chave, e se a primeira já tinha passado, o provedor devolve a resposta dela. Se a primeira ainda estiver em andamento, o provedor responde "ainda processando", e a Raiz repete depois, com a mesma chave.',
+        'Outro cartão é outra tentativa, com chave nova, e por isso o número do pedido não serve. E a chave na memória morre com a instância: a regra é gravar antes de chamar, como a intenção. Na lição Idempotência, o número do pedido bastava porque cada pedido chama um motoboy só; aqui, um pedido pode ter várias tentativas de pagamento.',
       ],
       diff: [
         { op: '+', text: 'Chave sorteada por tentativa, gravada no pedido' },
@@ -1181,7 +1181,7 @@ export const webhookRecebido = {
   premises: [
     { id: 'P1', text: '40% das cestas são pagas por transferência instantânea: ≈3.500 por mês (8.700 × 40%).' },
     { id: 'P2', text: 'O cliente paga no app do banco dele. O provedor fica sabendo e avisa a Raiz chamando um endereço do App.' },
-    { id: 'P3', text: 'Hoje, ao receber o aviso, o App marca o pedido como pago, monta a lista de separação com o estoque de cada produtor e só então responde: até 12 s no pico. Esse código é de antes da fila de tarefas.' },
+    { id: 'P3', text: 'Hoje, ao receber o aviso, o App monta a lista de separação com o estoque de cada produtor, marca o pedido como pago e só então responde: até 12 s no pico. Esse código é de antes da fila de tarefas e da tabela de transições: monta a lista de separação primeiro e marca "pago" direto no banco, no fim.' },
     { id: 'P4', text: 'O provedor espera a resposta por 10 s; sem ela, manda o mesmo aviso de novo. ≈2% dos avisos passam de 10 s.' },
   ],
   metrics: [metricasDinheiro.dobro, metricasDinheiro.semPagamento],
@@ -1192,7 +1192,7 @@ export const webhookRecebido = {
       short: 'Aviso',
       title: 'O aviso que chega duas vezes',
       body: [
-        'No cartão, a Raiz pergunta e o provedor responde. Na transferência, quem paga é o cliente, no app do banco dele, a qualquer hora. Perguntar "já pagou?" a cada minuto por pedido seria muito pedido para pouca novidade. Então o provedor avisa: quando o dinheiro cai, ele chama um endereço do App com "pedido 123 pago". Isso é um **webhook**.',
+        'No cartão, a Raiz pergunta e o provedor responde. Na transferência, quem paga é o cliente, no app do banco dele, a qualquer hora. Perguntar "já pagou?" a cada minuto por pedido seria muitas chamadas para pouca novidade. Então o provedor avisa: quando o dinheiro cai, ele chama um endereço do App com "pedido 123 pago". Isso é um **webhook**.',
         'O App leva até 12 s para responder, e o provedor desiste em 10 s e manda de novo. ≈2% dos avisos chegam duas vezes: 3.500 × 2% = 70 por mês. E cada um é processado duas vezes: a lista de separação sai em dobro, e os produtores separam a mesma cesta duas vezes.',
         'E o App só confere se o pedido existe: não confere quem mandou o aviso.',
       ],
@@ -1465,7 +1465,7 @@ export const gravarEAvisarSemPerder = {
   ],
   premises: [
     { id: 'P1', text: 'Depois de pago, a Raiz pede à transportadora a coleta da cesta, pela API dela. A transportadora leva até 6 s para responder no pico.' },
-    { id: 'P2', text: 'Hoje, o App grava o pedido como pago e, na linha seguinte do mesmo código, chama a transportadora. A confirmação do pagamento leva 400 ms no p99.' },
+    { id: 'P2', text: 'Hoje, o App grava o pedido como pago e, na linha seguinte do mesmo código, chama a transportadora. A transação que grava o pago fica aberta 400 ms no p99.' },
     { id: 'P3', text: 'A Raiz faz ≈10 deploys por mês, e as instâncias às vezes caem. ≈9 cestas pagas por mês ficam sem coleta, e ninguém sabe até o cliente ligar.' },
   ],
   metrics: [metricasDinheiro.coletas, metricasDinheiro.p99, metricasDinheiro.atraso],
@@ -1477,7 +1477,7 @@ export const gravarEAvisarSemPerder = {
       title: 'Paga e parada',
       body: [
         'O pagamento da cesta foi confirmado. O App grava "pago" no banco e, logo em seguida, pede a coleta à transportadora. Se a instância cai entre uma coisa e outra (um deploy, uma queda), o pedido fica pago e ninguém pede a coleta. ≈9 cestas por mês esperam até o cliente ligar perguntando, e as folhas murcham.',
-        'Na lição Trabalho em segundo plano, do M04, a encomenda e a tarefa eram gravadas juntas, numa tabela do banco. Aqui, a chamada à transportadora ficou de fora dessa regra: o código grava, e depois chama.',
+        'Na lição Trabalho em segundo plano, do módulo 4, a encomenda e a tarefa eram gravadas juntas, numa tabela do banco. Aqui, a chamada à transportadora ficou de fora dessa regra: o código grava, e depois chama.',
       ],
       diff: [
         { op: '+', text: 'Grava "pago", depois chama a transportadora' },
@@ -1536,7 +1536,7 @@ export const gravarEAvisarSemPerder = {
       short: 'Avisar',
       title: 'Gravar e pedir a coleta',
       prompt: 'Como gravar o pedido como pago e pedir a coleta à transportadora sem perder uma das duas coisas?',
-      body: ['O painel mostra as coletas esquecidas ou fantasmas por mês, a latência p99 da confirmação do pagamento e o maior atraso até a coleta ser pedida.'],
+      body: ['O painel mostra as coletas esquecidas ou fantasmas por mês, quanto tempo a transação do pagamento fica aberta (p99) e o maior atraso até a coleta ser pedida.'],
       conceitos: [
         {
           id: 'escrita-dupla',
@@ -1555,7 +1555,7 @@ export const gravarEAvisarSemPerder = {
         {
           id: 'dentro',
           label: 'Chamar a transportadora dentro da mesma transação que grava o pago',
-          consequence: 'A transação fica aberta enquanto a transportadora responde, até 6 s: a confirmação vai a 6.000 ms no p99. E quando o banco desfaz a transação depois de a transportadora aceitar, sobra coleta de pedido que não ficou pago: ≈4 por mês.',
+          consequence: 'A transação fica aberta enquanto a transportadora responde, até 6.000 ms no p99, segurando linhas do banco. E quando o banco desfaz a transação depois de a transportadora aceitar, sobra coleta de pedido que não ficou pago: ≈4 por mês.',
           hud: { coletas: 4, p99: 6000, atraso: 0 },
           scene: { update: [{ id: 'banco', state: 'sobrecarga', meta: 'transação de 6 s' }] },
         },
@@ -1563,7 +1563,7 @@ export const gravarEAvisarSemPerder = {
           id: 'antes',
           label: 'Chamar a transportadora primeiro e gravar o pago depois',
           consequence: 'Agora, quando o App cai no meio, o motoboy vem buscar a cesta de um pedido que, no banco, nem ficou pago: ≈9 coletas fantasmas por mês.',
-          hud: { coletas: 9 },
+          hud: { coletas: 9, p99: 400 },
           scene: { update: [{ id: 'transp', state: 'falha', meta: 'coleta fantasma' }] },
         },
         {
@@ -1576,14 +1576,14 @@ export const gravarEAvisarSemPerder = {
         {
           id: 'saida',
           label: 'Gravar o pago e o pedido de coleta juntos, e chamar depois',
-          consequence: 'Os dois entram na mesma transação: ou o pedido fica pago com a coleta pendente, ou nada muda. A confirmação ganha uma linha a gravar (420 ms no p99), e a coleta sai até 1 min depois, quando a caixa é lida.',
+          consequence: 'Os dois entram na mesma transação: ou o pedido fica pago com a coleta pendente, ou nada muda. A transação ganha uma linha a gravar (420 ms no p99), e a coleta sai até 1 min depois, quando a caixa é lida.',
           hud: { coletas: 0, p99: 420, atraso: 1 },
         },
       ],
       recommended: 'saida',
       explanation: [
         'Banco e transportadora não dividem uma transação: é uma **escrita dupla**. Gravar e depois chamar perde a coleta; chamar e depois gravar cria coleta de pedido que não existe; chamar dentro da transação prende o banco e ainda falha quando ela é desfeita.',
-        'A saída é a **caixa de saída**: na mesma transação que grava "pago", uma linha "pedir coleta do pedido 123" numa tabela. É a mesma técnica da fila de tarefas em tabela do M04; o nome caixa de saída é o que ela recebe quando a tarefa é avisar um sistema de fora.',
+        'A saída é a **caixa de saída**: na mesma transação que grava "pago", uma linha "pedir coleta do pedido 123" numa tabela. É a mesma técnica da fila de tarefas em tabela da lição Trabalho em segundo plano; o nome caixa de saída é o que ela recebe quando a tarefa é avisar um sistema de fora.',
       ],
       diff: [
         { op: '+', text: 'Caixa de saída: "pedir coleta" na mesma transação do pago' },
@@ -1613,7 +1613,7 @@ export const gravarEAvisarSemPerder = {
       short: 'Caixa',
       title: 'Quem lê a caixa',
       body: [
-        'O trabalhador vira o **retransmissor**: lê a caixa de saída em ordem, chama a transportadora e só marca a linha como enviada depois da resposta. Se a transportadora estiver fora, a linha espera, e a próxima tentativa sai com espera crescente.',
+        'O trabalhador vira o **retransmissor**: lê a caixa de saída em ordem, chama a transportadora e só marca a linha como enviada depois da resposta. Se a transportadora estiver fora, a linha espera, e a próxima tentativa sai com pausa crescente.',
         'No painel, a idade da fila da caixa: há quanto tempo está lá a linha mais antiga ainda não enviada. Passou de 15 min, toca um alerta. Uma cesta parada deixa de ser descoberta pelo telefone do cliente.',
       ],
       conceitos: [
@@ -1756,7 +1756,7 @@ export const razaoDePartidasDobradas = {
   ],
   premises: [
     { id: 'P1', text: 'Os produtores recebem uma vez por mês. O saldo de cada um fica numa coluna da tabela de produtores: soma quando uma cesta é paga, subtrai quando a Raiz paga o produtor.' },
-    { id: 'P2', text: 'No fim de fevereiro, a soma dos saldos e o dinheiro na conta da Raiz não batem: sobram R$ 312, e ninguém sabe de onde.' },
+    { id: 'P2', text: 'No fim de fevereiro, a soma dos saldos dos produtores mais a parte da cooperativa não bate com o dinheiro na conta da Raiz: sobram R$ 312, e ninguém sabe de onde.' },
     { id: 'P3', text: 'Hoje, a tesoureira olha os saldos por ≈2 h no fim do mês.' },
   ],
   metrics: [metricasDinheiro.inexplicado, metricasDinheiro.conferencia, metricasDinheiro.auditoria],
@@ -1767,7 +1767,7 @@ export const razaoDePartidasDobradas = {
       short: 'R$ 312',
       title: 'Sobram R$ 312',
       body: [
-        'A coluna de saldo guarda o resultado, não o caminho. Se um aviso repetido somou a mesma cesta duas vezes, se uma devolução não subtraiu, se alguém corrigiu um saldo à mão, a coluna só mostra o número final. Fevereiro fechou com R$ 312 a mais na conta do que nos saldos, e não há onde procurar.',
+        'A coluna de saldo guarda o resultado, não o caminho. Se um aviso repetido somou a mesma cesta duas vezes, se uma devolução não subtraiu, se alguém corrigiu um saldo à mão, a coluna só mostra o número final. Fevereiro fechou com R$ 312 a mais na conta do que a soma dos saldos dos produtores e da parte da cooperativa, e não há onde procurar.',
         'O que falta é um registro de todo movimento de dinheiro, do qual qualquer saldo possa ser tirado de novo: um **razão contábil**.',
       ],
       conceitos: [
@@ -2000,7 +2000,7 @@ export const razaoDePartidasDobradas = {
       short: 'Resumo',
       title: 'Cada real com caminho',
       body: [
-        'O **razão contábil** registra todo movimento em **partidas dobradas**: cada **lançamento contábil** tem linhas que somam zero, cada linha numa **conta do razão**. O razão **só acrescenta, nunca edita**, e o erro se corrige com **estorno**. A diferença sem explicação caiu de R$ 312 para zero, e a conferência, de horas para minutos.',
+        'O **razão contábil** registra todo movimento em **partidas dobradas**: cada **lançamento contábil** tem linhas que somam zero, cada linha numa **conta do razão**. O razão **só acrescenta, nunca edita**, e o erro se corrige com **estorno**. A diferença sem explicação caiu de R$ 312 para zero, e a conferência, de ≈2 h para ≈1 h por mês.',
         'O razão diz o que a Raiz acha que aconteceu. O provedor tem a versão dele, e as duas precisam bater. É a última lição do módulo.',
       ],
       callout: { tone: 'ideia', text: 'Para cada saldo, pergunte: dá para refazê-lo somando linhas que ninguém editou?' },
@@ -2124,7 +2124,7 @@ export const conciliacao = {
         {
           id: 'divergencia',
           termo: 'Divergência',
-          texto: 'Uma diferença real entre os dois lados: valor diferente, item que falta ou sobra, cobrança em dobro. Vai para uma fila com dono e prazo; só se corrige sozinha quando a causa é conhecida e a correção volta atrás.',
+          texto: 'Uma diferença real entre os dois lados: valor diferente, item que falta ou sobra, cobrança em dobro. Vai para uma fila com dono e prazo; só se corrige sozinha quando a causa é conhecida e a correção pode ser desfeita.',
           formas: ['divergências'],
         },
       ],
@@ -2145,7 +2145,7 @@ export const conciliacao = {
         {
           id: 'valor',
           label: 'Casar cada cobrança do arquivo com o razão por valor e data',
-          consequence: '290 cestas de R$ 89,90 no mesmo dia: qualquer uma casa com qualquer outra. ≈30% dos itens casam com o pedido errado, e ≈3 diferenças por mês se escondem atrás deles.',
+          consequence: 'No mesmo dia, as cestas de R$ 89,90 e as de R$ 76,42 casam entre si ao acaso: ≈30% dos itens casam com o pedido errado, e ≈3 diferenças por mês se escondem atrás deles.',
           hud: { escondidas: 3, casamentos: 30 },
         },
         {
@@ -2169,7 +2169,7 @@ export const conciliacao = {
       scene: {
         add: [
           { id: 'conf', kind: 'servico', label: 'Conferência', col: 3, row: 0, meta: 'todo dia' },
-          { id: 'div', kind: 'arquivo', label: 'Divergências', col: 4, row: 0, meta: 'dono e prazo' },
+          { id: 'div', kind: 'fila', label: 'Divergências', col: 4, row: 0, meta: 'dono e prazo' },
         ],
         addLinks: [
           { id: 'arquivo-conf', from: 'arquivo', to: 'conf' },
@@ -2191,7 +2191,7 @@ export const conciliacao = {
       title: 'O número que volta',
       body: [
         'Casar item a item só funciona porque a Raiz manda o número do pedido junto com cada cobrança, e o provedor o devolve em cada linha do arquivo. Sem ele, sobram valor e data, e 290 cestas iguais no mesmo dia não se distinguem.',
-        'O mesmo número aparece no razão (na chave de cada lançamento), na cobrança, no aviso e no arquivo. Qualquer ponta leva às outras.',
+        'O mesmo número aparece no razão (em cada lançamento, ao lado da chave do pagamento), na cobrança, no aviso e no arquivo. Qualquer ponta leva às outras.',
       ],
       conceitos: [
         {
