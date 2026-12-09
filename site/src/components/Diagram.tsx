@@ -417,14 +417,13 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
         if (k > 0) acc += Math.hypot(p.x - px[k - 1].x, p.y - px[k - 1].y);
         return { transform: `translate(${p.x}px, ${p.y}px)`, offset: dist ? acc / dist : k / (px.length - 1) };
       });
-      // Esmaece ao sair e ao chegar (250 ms, como na referência); a falha chega acesa e fica.
+      // Esmaece ao sair e ao chegar (250 ms, como na referência), a falha também: parada, ela ficava sob a peça.
       const f = Math.min(0.3, FADE / dur);
-      const last = hop.kind === 'falha' && i === trace.length - 1;
       const fade = [
         { opacity: 0, offset: 0 },
         { opacity: 1, offset: f },
         { opacity: 1, offset: 1 - f },
-        { opacity: last ? 1 : 0, offset: 1 },
+        { opacity: 0, offset: 1 },
       ];
       el.getAnimations({ subtree: true }).forEach((a) => a.cancel()); // fill acumularia a cada volta
       const dot = el.firstElementChild as HTMLElement;
@@ -438,11 +437,9 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
       // Parada na peça antes do próximo fio.
       if (i < trace.length - 1 && !(await run(el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: STOP })))) return;
     }
-    // Fim da volta: o × da falha fica onde barrou até a volta seguinte; os outros somem e recomeçam.
-    const fail = trace[trace.length - 1]?.kind === 'falha';
-    if (!fail) el.hidden = true;
-    const o = fail ? 1 : 0;
-    if (!(await run(el.animate([{ opacity: o }, { opacity: o }], { duration: fail ? 3000 : 1600 })))) return;
+    // Fim da volta: some e recomeça.
+    el.hidden = true;
+    if (!(await run(el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1600 })))) return;
     }
   };
 
