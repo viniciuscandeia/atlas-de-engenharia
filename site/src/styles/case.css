@@ -175,6 +175,7 @@
 .hud-wrap {
   position: relative;
   min-width: 0;
+  padding-right: 8rem; /* lugar dos controles Pausar/0,5×, que sobem do diagrama para esta linha (como na referência) */
 }
 
 /* Painel de conta sobre o palco: sobe de 8 px ao entrar, depois do palco assentar. */
@@ -182,8 +183,8 @@
   position: absolute;
   z-index: 2;
   /* Canto superior direito do palco, logo abaixo dos controles Pausar/0,5× (como na referência).
-     Âncora: .hud-wrap; o diagrama começa um gap (--space-3) abaixo dela e os controles têm --control-h. */
-  top: calc(100% + var(--space-3) + var(--control-h) + var(--space-3));
+     Âncora: .hud-wrap (a linha das métricas e dos controles). */
+  top: calc(100% + var(--space-3));
   right: 0;
   max-width: min(22rem, calc(100% - var(--space-6)));
   padding: var(--space-3);
@@ -239,6 +240,7 @@
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
+  min-height: var(--control-h-sm); /* altura fixa desde o passo 1: a 1ª métrica não empurra o palco, e os controles têm linha */
 }
 :is(.hud, .steps-nav ol)[data-fade='r'] {
   mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
@@ -248,9 +250,6 @@
 }
 :is(.hud, .steps-nav ol)[data-fade='lr'] {
   mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
-}
-.hud[data-reserva] {
-  min-height: 1.75rem; /* a faixa já ocupa o lugar no passo 1: a primeira métrica não empurra o palco */
 }
 .hud:focus-visible {
   outline-offset: -2px;
@@ -391,11 +390,17 @@ a.termo:hover {
 }
 .diagram-controls {
   position: absolute;
-  top: 0;
+  top: calc(-1 * (var(--space-3) + var(--control-h-sm))); /* sobe para a linha das métricas (.hud-wrap) */
   right: 0;
   z-index: 2;
   display: flex;
   gap: var(--space-1);
+}
+/* Janela estreita: o painel de conta fica no fluxo entre métricas e diagrama, então os controles
+   voltam ao topo do diagrama (depois da regra base, para valer). */
+@media (max-width: 45em) {
+  .hud-wrap { padding-right: 0; }
+  .diagram-controls { top: 0; }
 }
 .stage {
   position: relative;
@@ -1617,11 +1622,9 @@ a.termo:hover {
   top: -1.2rem;
   right: -1.4rem;
 }
-/* Controles e "Componentes e ligações" numa régua própria, fora do palco. */
+/* "Componentes e ligações" numa régua própria, fora do palco (os controles ficam na linha das métricas). */
 @media (min-width: 74em) and (min-height: 36em) {
   .diagram { padding-bottom: 2.25rem; }
-  /* Folga para a sombra dura (3 px) não cair fora da área. */
-  .diagram-controls { top: auto; bottom: var(--space-2); right: var(--space-2); }
   .diagram-text { bottom: 0.25rem; }
 }
 
