@@ -39,7 +39,7 @@ const premissaPadaria = {
   text: 'A Padaria Bom Grão recebe 300 encomendas por dia, pelo site e pelo app. O código das encomendas começou como um arquivo de 4.000 linhas escrito por uma pessoa; hoje três programadores mexem nele toda semana.',
 };
 
-const setas = 'No diagrama deste módulo, cada caixa é uma parte do código do App, e a seta aponta para quem é usado: A → B quer dizer que A depende de B. Seta tracejada é uma dependência que o código não mostra.';
+const setas = 'No diagrama deste módulo, cada caixa é uma parte do código do App, e a seta aponta para quem é usado: A → B quer dizer que A depende de B. Linha tracejada é uma dependência que o código não mostra.';
 
 export const coesaoEAcoplamento = {
   id: 'coesao-e-acoplamento',
@@ -267,7 +267,7 @@ export const coesaoEAcoplamento = {
           formas: ['dependências escondidas'],
         },
       ],
-      callout: { tone: 'ideia', text: 'Seta tracejada no diagrama é dependência que o código não mostra. Cada uma é uma surpresa esperando a próxima mudança.' },
+      callout: { tone: 'ideia', text: 'Linha tracejada no diagrama é dependência que o código não mostra. Cada uma é uma surpresa esperando a próxima mudança.' },
       diff: [
         { op: '-', text: 'Taxa de pontos em variável global' },
         { op: '+', text: 'E-mail recebe o Clube como parâmetro' },
@@ -421,7 +421,7 @@ export const camadasEHexagonal = {
       options: [
         {
           id: 'clube',
-          label: 'No módulo Clube, que guarda os pontos',
+          label: 'No módulo Clube, que guarda os pontos e a regra',
           consequence: 'Isso: o Clube guarda os pontos e faz a conta; os outros só perguntam.',
           hud: {},
         },
@@ -433,7 +433,7 @@ export const camadasEHexagonal = {
         },
         {
           id: 'tela',
-          label: 'Na tela da encomenda, que as outras partes copiam',
+          label: 'Na tela da encomenda, que os outros copiam',
           consequence: 'Cópia continua sendo cópia: o triplo do Natal mexeria em cada uma.',
           hud: {},
         },
@@ -450,12 +450,12 @@ export const camadasEHexagonal = {
       short: 'Decidir',
       title: 'De quem a regra deve depender?',
       prompt: 'A regra da entrega grátis chama o banco e o parceiro no meio do cálculo. De quem ela deve depender?',
-      body: ['O painel mostra o tempo para rodar os 120 testes da regra, quantos arquivos a troca de parceiro toca e quantas peças é preciso ler até achar a regra.'],
+      body: ['O painel mostra o tempo para rodar os 120 testes da regra, quantos arquivos a troca de parceiro toca e quantas peças é preciso ler até achar a regra. Nas opções, uma interface é a lista de perguntas que uma peça responde, sem o código.'],
       conceitos: [
         {
           id: 'porta-do-nucleo',
           termo: 'Porta do núcleo',
-          texto: 'Um pedido que a regra faz para fora, com o nome do que ela quer e nas palavras dela: "salvar encomenda", "cobrar". Não fala de tabela nem do endereço do parceiro.',
+          texto: 'Um pedido com o nome que o núcleo entende, nos dois sentidos: o que ele oferece ("fechar encomenda") e o que ele pede para fora ("salvar encomenda", "cobrar"). Não fala de tabela nem do endereço do parceiro.',
           formas: ['portas do núcleo'],
         },
         {
@@ -504,7 +504,7 @@ export const camadasEHexagonal = {
       ],
       recommended: 'portas',
       explanation: [
-        'A **porta do núcleo** é o pedido com o nome que a regra entende: "salvar encomenda", "cobrar". O **adaptador de porta** traduz esse pedido para o banco ou para o parceiro, sem decidir nada. Nos testes, os adaptadores dão lugar a versões em memória.',
+        'A **porta do núcleo** é o pedido com o nome que a regra entende: "fechar encomenda", do lado de quem pede, e "salvar encomenda" e "cobrar", do lado de fora. O **adaptador de porta** traduz esse pedido para o banco ou para o parceiro, sem decidir nada. Nos testes, os adaptadores dão lugar a versões em memória.',
         'Uma interface para cada tabela troca um problema por outro: 34 peças para ler. Porta se cria onde a regra conversa com o mundo de fora, e não em cada chamada.',
       ],
       diff: [
@@ -617,13 +617,13 @@ export const camadasEHexagonal = {
       options: [
         {
           id: 'camada',
-          label: 'Uma camada de catraca embaixo da regra',
+          label: 'Uma camada de catraca embaixo da regra, que a chama',
           consequence: 'A regra para de falar com a catraca direto, mas ainda depende dela: trocar de catraca mexe na regra.',
           hud: {},
         },
         {
           id: 'centro',
-          label: 'A regra no centro; catraca, app e banco atendem a pedidos dela',
+          label: 'A regra no centro, com catraca e app por fora',
           consequence: 'Isso: "liberar entrada" é uma porta do núcleo, e a catraca nova é só outro adaptador.',
           hud: {},
         },
@@ -790,9 +790,9 @@ export const entidadesEObjetosDeValor = {
         },
         {
           id: 'noite',
-          label: 'Guardar o preço como número solto e corrigir o cardápio à noite',
-          consequence: 'Até a meia-noite, o cardápio fica errado. E cada desconto novo precisa entrar na correção da noite.',
-          hud: { 'regra-protegida': 1, 'arquivos-por-mudanca': 3, 'pecas-para-ler': 2 },
+          label: 'Recriar o objeto preço a cada noite, a partir da tabela',
+          consequence: 'Até a meia-noite, o cardápio fica errado, e no dia seguinte o primeiro sócio estraga o preço de novo.',
+          hud: { 'regra-protegida': 1, 'arquivos-por-mudanca': 1, 'pecas-para-ler': 2 },
           scene: { update: [{ id: 'produtos', meta: 'certo à meia-noite' }] },
         },
       ],
@@ -977,16 +977,16 @@ export const agregados = {
           { id: 'painel', kind: 'cliente', label: 'Painel interno', col: 0, row: 0 },
           { id: 'app', kind: 'cliente', label: 'App', col: 0, row: 2 },
           { id: 'enc', kind: 'servico', label: 'Encomenda', col: 2, row: 1, state: 'falha', meta: '37 erradas/mês', parts: ['itens', 'total'] },
-          { id: 'banco', kind: 'banco', label: 'Banco', col: 4, row: 1 },
+          { id: 'adbanco', kind: 'servico', label: 'Adaptador do banco', col: 4, row: 1 },
         ],
         addLinks: [
           { id: 'painel-enc', from: 'painel', to: 'enc', label: 'mexe na lista' },
           { id: 'app-enc', from: 'app', to: 'enc' },
-          { id: 'enc-banco', from: 'enc', to: 'banco', label: 'grava' },
+          { id: 'adbanco-enc', from: 'adbanco', to: 'enc', label: 'salvar encomenda' },
         ],
         trace: [
           { link: 'painel-enc', kind: 'req', note: 'item direto' },
-          { link: 'enc-banco', kind: 'falha', note: 'total velho' },
+          { link: 'adbanco-enc', kind: 'falha', reverse: true, note: 'total velho' },
         ],
       },
       aprofundar: ['design-de-codigo/13-agregados', 'design-de-codigo/07-contratos-invariantes-e-modelagem-com-tipos'],
@@ -1008,7 +1008,7 @@ export const agregados = {
         },
         {
           id: 'valor',
-          label: 'Valor, trocado por outro',
+          label: 'Valor: mudar de endereço é trocar por outro',
           consequence: 'Isso: o endereço vale pelo que contém, e mudar de endereço é trocar por outro. Quem tem identidade é a encomenda.',
           hud: {},
         },
@@ -1054,8 +1054,8 @@ export const agregados = {
         },
         {
           id: 'servico',
-          label: 'Um serviço confere o total antes de gravar',
-          consequence: 'O painel passa pelo serviço; o app grava por outro caminho e ainda erra o total de vez em quando.',
+          label: 'Uma função confere o total antes de gravar',
+          consequence: 'O painel passa pela função; o app grava por outro caminho e ainda erra o total de vez em quando.',
           hud: { 'regra-protegida': 1, 'conflitos-ao-salvar': 0 },
           scene: { update: [{ id: 'app', meta: 'grava por fora' }] },
         },
@@ -1071,13 +1071,13 @@ export const agregados = {
           label: 'Uma rotina no banco recalcula o total ao gravar',
           consequence: 'O total certo só aparece depois de gravar; antes, a tela mostra outro. E a regra sai do código: o teste da encomenda não a vê.',
           hud: { 'regra-protegida': 1, 'conflitos-ao-salvar': 0 },
-          scene: { update: [{ id: 'banco', meta: 'recalcula o total' }] },
+          scene: { update: [{ id: 'adbanco', meta: 'banco recalcula' }] },
         },
       ],
       recommended: 'raiz',
       explanation: [
         'O **agregado** é a encomenda com os itens: o grupo que muda junto, numa transação. A **raiz do agregado** é a encomenda: quem quer pôr um pão pede a ela, e ela refaz o total e recusa se já estiver confirmada. Não sobra outro caminho até a lista.',
-        'O serviço que confere antes de gravar protege só quem passa por ele. A rotina no banco tira a regra do código e mostra outro total antes de gravar. Juntar cliente, encomendas e pontos também protege o total, mas trava o que a cliente faz em duas abas.',
+        'A função que confere antes de gravar protege só quem passa por ela. A rotina no banco tira a regra do código e mostra outro total antes de gravar. Juntar cliente, encomendas e pontos também protege o total, mas trava o que a cliente faz em duas abas.',
       ],
       diff: [
         { op: '+', text: 'Encomenda: "pôr item" e "tirar item"' },
@@ -1090,7 +1090,7 @@ export const agregados = {
         addLinks: [{ id: 'painel-pede', from: 'painel', to: 'enc', label: 'pede: pôr item' }],
         trace: [
           { link: 'painel-pede', kind: 'req', note: 'trocar pão' },
-          { link: 'enc-banco', kind: 'req', note: 'total refeito' },
+          { link: 'adbanco-enc', kind: 'req', reverse: true, note: 'total refeito' },
         ],
       },
       aprofundar: ['design-de-codigo/13-agregados'],
@@ -1125,11 +1125,10 @@ export const agregados = {
       hud: {},
       scene: {
         add: [{ id: 'clube', kind: 'servico', label: 'Clube', col: 2, row: 0, meta: 'soma depois' }],
-        addLinks: [{ id: 'enc-clube', from: 'enc', to: 'clube', label: 'nº da conta' }],
+        update: [{ id: 'enc', meta: 'conta clube 4410' }],
         trace: [
           { link: 'app-enc', kind: 'req', note: 'confirmar' },
-          { link: 'enc-banco', kind: 'req' },
-          { link: 'enc-clube', kind: 'fila', note: 'pontos depois' },
+          { link: 'adbanco-enc', kind: 'req', reverse: true, note: 'só a encomenda' },
         ],
       },
       aprofundar: ['design-de-codigo/13-agregados'],
@@ -1176,7 +1175,7 @@ export const agregados = {
         },
         {
           id: 'carrinho',
-          label: 'No carrinho, que aceita ou recusa o cupom',
+          label: 'No carrinho, que aceita o cupom',
           consequence: 'Isso: o carrinho é a raiz; a tela, o app e o programa de promoções pedem a ele, e ele confere a soma antes de aceitar.',
           hud: {},
         },
@@ -1282,7 +1281,7 @@ export const injecaoDeDependencia = {
         },
         {
           id: 'depois',
-          label: 'Não: vão depois, em outra transação',
+          label: 'Não: vão logo depois, numa transação própria',
           consequence: 'Isso: um agregado por transação. A encomenda guarda o número da conta, e os pontos chegam segundos depois.',
           hud: {},
         },
@@ -1458,8 +1457,8 @@ export const injecaoDeDependencia = {
         },
         {
           id: 'receber',
-          label: 'Receber o sorteador de fora; no teste, um que dá 7',
-          consequence: 'Isso: o número aleatório é dependência volátil. No teste, ele vem fixo, e o ganhador é previsível.',
+          label: 'Receber o sorteador de fora',
+          consequence: 'Isso: o número aleatório é dependência volátil. No teste, entra um sorteador que dá sempre 7, e o ganhador é previsível.',
           hud: {},
         },
         {
@@ -1584,7 +1583,7 @@ export const padroesQueImportam = {
       short: 'Decidir',
       title: 'Como encaixar a bicicleta?',
       prompt: 'O "se tipo ==" aparece em 4 lugares, e chega a bicicleta. Como encaixar o quarto tipo?',
-      body: ['O painel mostra quantos arquivos o tipo novo toca, se um defeito em algo que funcionava chega aos clientes e quantas peças é preciso ler até achar o preço da entrega.'],
+      body: ['O painel mostra quantos arquivos o tipo novo toca, se um defeito em algo que funcionava chega aos clientes e quantas peças é preciso ler até achar o preço da entrega. Nas opções, uma classe filha copia a classe mãe e troca partes, e uma fábrica é uma peça que só cria outras.'],
       conceitos: [
         {
           id: 'padrao-de-projeto',
@@ -1602,7 +1601,7 @@ export const padroesQueImportam = {
       options: [
         {
           id: 'pecas',
-          label: 'Cada tipo vira uma peça que responde preço, prazo e etiqueta',
+          label: 'Cada tipo vira uma peça com as mesmas perguntas',
           consequence: 'Retirar, motoboy, transportadora e bicicleta viram 4 peças com as mesmas perguntas: quanto custa, quando chega, o que vai na etiqueta e no e-mail. A tela pergunta sem saber qual é. A bicicleta é um arquivo novo; o resto não muda.',
           hud: { 'arquivos-por-mudanca': 1, regressao: 0, 'pecas-para-ler': 5 },
         },
@@ -1623,15 +1622,15 @@ export const padroesQueImportam = {
         {
           id: 'filha',
           label: 'Uma classe filha de Entrega para cada tipo, com o código de cada um',
-          consequence: 'Cada tipo vira uma classe filha com o próprio código, e a conta do prazo é copiada nas 4. Na próxima mudança de prazo, uma fica para trás.',
-          hud: { 'arquivos-por-mudanca': 1, regressao: 1, 'pecas-para-ler': 8 },
-          scene: { update: [{ id: 'entrega', meta: 'prazo copiado 4×', parts: ['Retirar', 'Motoboy', 'Transportadora', 'Bicicleta'] }] },
+          consequence: 'A bicicleta vira mais uma filha, e funciona. Mas o frete grátis acima de R$ 200 vira mais uma filha por tipo (MotoboyGrátis, TransportadoraGrátis…): 8 classes para ler. E uma encomenda não troca de motoboy para retirada sem virar outro objeto.',
+          hud: { 'arquivos-por-mudanca': 1, regressao: 0, 'pecas-para-ler': 8 },
+          scene: { update: [{ id: 'entrega', meta: '8 classes', parts: ['Retirar', 'Motoboy', 'Transportadora', 'Bicicleta', '+ 4 grátis'] }] },
         },
       ],
       recommended: 'pecas',
       explanation: [
         'Um **padrão de projeto** é uma solução com nome para um problema que se repete. Aqui, o problema é o "se tipo ==" espalhado: a **estratégia intercambiável** troca 12 ramos por 4 peças e uma pergunta. Um tipo novo é uma peça nova.',
-        'As camadas prontas para 10 tipos resolvem um problema que ainda não chegou. A classe filha com o código inteiro de cada tipo copia o que é igual entre eles, como o prazo.',
+        'As camadas prontas para 10 tipos resolvem um problema que ainda não chegou. A classe filha também tira o "se", mas cada regra que vale para vários tipos, como o frete grátis, multiplica as filhas; e o tipo fica preso ao objeto.',
       ],
       diff: [
         { op: '-', text: '12 ramos de "se tipo =="' },
@@ -1740,7 +1739,7 @@ export const padroesQueImportam = {
         {
           id: 'filha',
           label: 'Uma classe filha de Pagamento com o código de cada forma',
-          consequence: 'A devolução, igual para pix e vale, é copiada em duas filhas.',
+          consequence: 'Funciona até a primeira regra que vale para várias formas: o desconto à vista vira PixComDesconto, CartãoComDesconto, ValeComDesconto.',
           hud: {},
         },
       ],
@@ -1793,7 +1792,7 @@ export const refatorarComSeguranca = {
       short: '400 linhas',
       title: 'Uma função de 400 linhas',
       body: [
-        'A função "fechar encomenda" tem 400 linhas: soma os itens, aplica os descontos, pede o frete, confere feriado, pede os pontos ao Clube e grava. Os 120 testes da regra passam por ela.',
+        'A função "fechar encomenda" tem 400 linhas: soma os itens, aplica os descontos, pede o frete, pede os pontos ao Clube e grava. Os 120 testes da regra passam por ela.',
         'O combo do café da manhã muda: o desconto passa de 15% para 20%, e só com pão de fermentação natural. A regra do combo está em três trechos da função, entre as linhas 80 e 310.',
         setas,
       ],
@@ -1892,7 +1891,7 @@ export const refatorarComSeguranca = {
         {
           id: 'reescrever',
           label: 'Reescrever do zero num arquivo novo, mais limpo, e trocar de uma vez',
-          consequence: 'Seis semanas até o código novo poder ser testado de ponta a ponta: 240 horas. Na troca, some a regra do feriado, escondida na linha 312: em feriado, a retirada é até as 12h.',
+          consequence: 'Seis semanas até o código novo poder ser testado de ponta a ponta: 240 horas. Na troca, some a regra do feriado, que nenhum dos 120 testes cobre: só existia na linha 312 (em feriado, a retirada é até as 12h).',
           hud: { regressao: 2, 'linhas-para-ler': 60, 'horas-ate-testar': 240 },
           scene: { add: [{ id: 'nova', kind: 'servico', label: 'Fechar encomenda 2', col: 2, row: 0, state: 'adiado', meta: '6 semanas' }] },
         },
@@ -1962,7 +1961,7 @@ export const refatorarComSeguranca = {
       short: 'Cheiros',
       title: 'Os sinais, e o risco de reescrever',
       body: [
-        'A função dava sinais: 400 linhas, a regra do combo repetida em três trechos, um parâmetro "modoAntigo" que liga e desliga metade do código. São sinais para olhar, e não ordens: uma função longa que ninguém mexe pode ficar como está.',
+        'A função dava sinais: 400 linhas, a regra do combo repetida em três trechos, um parâmetro "modoAntigo" que liga e desliga metade do código. São sinais para olhar, e não ordens: uma função longa em que ninguém mexe pode ficar como está.',
         'E reescrever do zero tenta fazer de uma vez o que os passos pequenos fazem aos poucos. Perde o que o código velho fazia sem ninguém saber, como a regra do feriado, e passa semanas sem nada novo no ar para testar.',
       ],
       conceitos: [
@@ -2004,7 +2003,7 @@ export const refatorarComSeguranca = {
         {
           id: 'reescrever',
           label: 'Reescrever a função do zero, já com a transportadora nova dentro dela',
-          consequence: 'O desconto de quem retira na loja, escondido no meio das 300 linhas, pode sumir de novo.',
+          consequence: 'Um caso que os testes do frete não cobrem, perdido no meio das 300 linhas, pode sumir na reescrita.',
           hud: {},
         },
       ],
@@ -2106,7 +2105,7 @@ export const codigoLegadoECosturas = {
         },
         {
           id: 'falta',
-          label: 'Ainda não: falta teste',
+          label: 'Ainda não: falta o teste que avisaria',
           consequence: 'Isso: refatoração pede testes verdes a cada passo. Primeiro, pôr testes; o difícil é que a classe não deixa.',
           hud: {},
         },
@@ -2140,15 +2139,15 @@ export const codigoLegadoECosturas = {
         {
           id: 'costura',
           termo: 'Costura',
-          texto: 'Um lugar onde dá para trocar uma peça sem editar o código ali: o banco passa a entrar pelo construtor, com o banco de verdade como padrão. O teste entrega outro.',
+          texto: 'Um lugar onde dá para trocar uma peça sem editar o código ali: o banco e o envio de e-mail passam a entrar pelo construtor, com os de verdade como padrão. O teste entrega outros.',
           formas: ['costuras'],
         },
       ],
       options: [
         {
           id: 'fixar',
-          label: 'Fixar o que ele faz hoje e abrir um ponto para trocar o banco',
-          consequence: 'Em ≈ 6 horas, 12 testes rodam o relatório de um mês com dados fixos e conferem o resultado de hoje, com o arredondamento esquisito incluído. O banco passa a entrar de fora, com o real como padrão; o teste entrega um banco em memória e roda em 0,3 s.',
+          label: 'Fixar o que faz hoje e abrir pontos para trocar banco e e-mail',
+          consequence: 'Em ≈ 6 horas, 12 testes rodam o relatório de um mês com dados fixos e conferem o resultado de hoje, com o arredondamento esquisito incluído. O banco e o envio de e-mail passam a entrar de fora, com os de verdade como padrão; o teste entrega versões em memória, não manda e-mail nenhum e roda em 0,3 s.',
           hud: { 'horas-ate-testar': 6, 'tempo-do-teste': 0.3, regressao: 0 },
         },
         {
@@ -2161,7 +2160,7 @@ export const codigoLegadoECosturas = {
         {
           id: 'cobrir',
           label: 'Cobrir a classe de testes, de ponta a ponta, antes de mexer',
-          consequence: 'São 120 horas para cobrir cada caminho da classe, a maioria que ninguém vai mexer. O desconto de funcionário atrasa 3 semanas.',
+          consequence: 'São 120 horas para cobrir cada caminho da classe, a maioria em que ninguém vai mexer. O desconto de funcionário atrasa 3 semanas.',
           hud: { 'horas-ate-testar': 120, 'tempo-do-teste': 0.3, regressao: 0 },
           scene: { update: [{ id: 'testes', meta: '120 h de testes' }] },
         },
@@ -2176,22 +2175,23 @@ export const codigoLegadoECosturas = {
       recommended: 'fixar',
       explanation: [
         'O **teste de caracterização** não pergunta o que o relatório deveria fazer: registra o que ele faz. O arredondamento esquisito fica anotado, para outra mudança, com o contador sabendo.',
-        'A **costura** é o lugar por onde o teste troca o banco sem editar a classe por dentro: o construtor recebe o banco, e o App continua passando o de verdade. É a injeção de dependência da lição 5, aberta com a menor mudança possível.',
+        'A **costura** é o lugar por onde o teste troca o banco e o envio sem editar a classe por dentro: o construtor recebe os dois, e o App continua passando os de verdade. É a injeção de dependência da lição 5, aberta com a menor mudança possível.',
       ],
       diff: [
         { op: '+', text: '12 testes do resultado de hoje' },
-        { op: '~', text: 'Banco entra pelo construtor, o real como padrão' },
+        { op: '~', text: 'Banco e e-mail entram pelo construtor' },
       ],
       hud: { 'horas-ate-testar': 6, 'tempo-do-teste': 0.3, regressao: 0 },
       scene: {
-        removeLinks: ['rel-banco'],
+        removeLinks: ['rel-banco', 'rel-email'],
         update: [{ id: 'testes', meta: '12 testes · 0,3 s' }],
         addLinks: [
           { id: 'testes-rel', from: 'testes', to: 'rel' },
           { id: 'rel-banco-recebe', from: 'rel', to: 'banco', label: 'recebe' },
+          { id: 'rel-email-recebe', from: 'rel', to: 'email', label: 'recebe' },
         ],
         trace: [
-          { link: 'testes-rel', kind: 'req', note: 'banco em memória' },
+          { link: 'testes-rel', kind: 'req', note: 'versões em memória' },
           { link: 'testes-rel', kind: 'res', reverse: true, note: 'igual a hoje' },
         ],
       },
@@ -2204,7 +2204,7 @@ export const codigoLegadoECosturas = {
       short: 'Broto',
       title: 'Preparar só o que a mudança toca',
       body: [
-        'Os 12 testes cobrem o caminho por onde o desconto vai passar: o total do mês por cliente. O resto da classe, com o envio do e-mail, fica como está.',
+        'Os 12 testes cobrem o caminho por onde o desconto vai passar: o total do mês por cliente. O resto da classe, com a montagem do e-mail, fica como está.',
         'E o desconto não entra no meio das 600 linhas. Ele nasce numa classe nova, pequena e testada desde a primeira linha, que o relatório chama de um ponto só. O código novo já nasce com teste; o velho ganha uma linha.',
       ],
       conceitos: [
@@ -2240,14 +2240,14 @@ export const codigoLegadoECosturas = {
       short: 'Onde parar',
       title: 'Onde parar',
       body: [
-        'Dá vontade de continuar: tirar o e-mail de dentro, quebrar as 600 linhas. Mas o relatório muda duas vezes por ano. O esforço rende mais onde o código é complicado e muda toda semana, como a função de fechar encomenda da lição anterior.',
+        'Dá vontade de continuar: separar a montagem do e-mail, quebrar as 600 linhas. Mas o relatório muda duas vezes por ano. O esforço rende mais onde o código é complicado e muda toda semana, como a função de fechar encomenda da lição anterior.',
         'Por isso o trabalho para aqui: testes no caminho do desconto, uma costura e um broto. Na próxima mudança do relatório, outro pedaço ganha teste.',
       ],
       conceitos: [
         {
           id: 'ponto-quente',
           termo: 'Ponto quente',
-          texto: 'Parte do código que é complicada e muda muito ao mesmo tempo. É onde testes e reorganização pagam primeiro; o código feio que ninguém mexe pode esperar.',
+          texto: 'Parte do código que é complicada e muda muito ao mesmo tempo. É onde testes e reorganização pagam primeiro; o código feio em que ninguém mexe pode esperar.',
           formas: ['pontos quentes'],
         },
       ],
@@ -2275,7 +2275,7 @@ export const codigoLegadoECosturas = {
         },
         {
           id: 'fixar',
-          label: 'Fixar o que a conta faz hoje; o adicional numa peça nova',
+          label: 'Testar a conta de hoje; adicional à parte',
           consequence: 'Isso: testes de caracterização na conta de hoje e o adicional como broto, testado e chamado de um ponto só.',
           hud: {},
         },
@@ -2299,7 +2299,7 @@ export const codigoLegadoECosturas = {
       title: 'Teste primeiro, por uma costura',
       body: [
         '**Código legado** é código sem teste. O **teste de caracterização** fixou o que o relatório faz hoje, e a **costura** deixou o teste trocar o banco: de "?" para 0,3 s, em 6 horas. Só o **ponto de mudança** foi preparado, e o desconto nasceu como **broto**.',
-        'O esforço maior vai para o **ponto quente**, e não para o código feio que não muda. No caso do módulo, um sistema de estacionamento de carros feito por um freelancer junta tudo isso.',
+        'O esforço maior vai para o **ponto quente**, e não para o código feio que não muda. No caso do módulo, um sistema de vagas de um shopping, feito por um freelancer, junta tudo isso.',
       ],
       callout: { tone: 'ideia', text: 'Primeiro registrar o que o código faz; depois mudar o que ele deveria fazer.' },
       diff: [],

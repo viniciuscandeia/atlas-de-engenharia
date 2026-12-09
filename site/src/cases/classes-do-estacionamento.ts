@@ -14,6 +14,7 @@ const L = metricasDesign;
 
 const M = {
   cobrancas: { id: 'cobrancas-erradas', curto: 'Cobrança', label: 'Cobranças diferentes da tabela, por mês', unit: '', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'moedas' },
+  trocaCancela: { id: 'arquivos-troca-cancela', curto: 'Cancela nova', label: 'Arquivos tocados para trocar de cancela', unit: '', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'pecas' },
   cancela: { id: 'cancela-parada', curto: 'Cancela', label: 'Minutos de cancela parada', unit: 'min', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'relogio' },
 } satisfies Record<string, MetricDef>;
 
@@ -37,7 +38,7 @@ export const classesDoEstacionamento = {
     { id: 'P2', text: 'Preço de hoje, por hora começada: R$ 3 para moto, R$ 5 para carro, R$ 8 para caminhonete. 61 minutos contam como 2 horas.' },
     { id: 'P3', text: 'O dono quer teto de R$ 40 por dia e +50% nas horas de sábado e domingo entre 14h e 20h.' },
   ],
-  metrics: [L.regra, L.regressao, L.tempo, L.arquivos, L.pecas, M.cobrancas, M.cancela],
+  metrics: [L.regra, L.regressao, L.tempo, L.arquivos, L.pecas, M.cobrancas, M.cancela, M.trocaCancela],
   steps: [
     {
       id: 'pedido',
@@ -46,16 +47,16 @@ export const classesDoEstacionamento = {
       title: 'Arruma sem parar a cancela',
       body: [
         'O dono do estacionamento do shopping pede: "Agora queremos teto diário e preço de pico no fim de semana. E semana passada duas cancelas deram a mesma vaga para dois carros. Arruma sem parar a cancela." Aqui, estacionamento é o de carros, e não a lista de ideias adiadas do módulo 1.',
-        'O código foi feito por um freelancer há 3 anos. Uma classe Estacionamento faz quase tudo: abre as cancelas, escolhe a vaga, calcula o preço com a hora lida do sistema. Há uma classe filha para cada veículo (Carro, Moto, Caminhonete), e cada uma só muda dois números: o preço por hora e o tamanho de vaga que pede.',
+        'O código foi feito por um freelancer há 3 anos. Uma classe Estacionamento faz quase tudo: abre as cancelas, escolhe a vaga, calcula o preço com a hora lida do sistema. Há uma classe filha (que copia a classe mãe e troca partes) para cada veículo (Carro, Moto, Caminhonete), e cada uma só muda dois números: o preço por hora e o tamanho de vaga que pede.',
         'A vaga tem um campo "ocupada", e a classe guarda também uma lista de vagas livres. O valor é um número quebrado da máquina, e o totem e o app acham o Estacionamento por um acesso global. Nenhum teste.',
-        'Como nas lições, cada caixa é uma parte do código, e a seta aponta para quem é usado. A tracejada é uma dependência escondida.',
+        'Como nas lições, cada caixa é uma parte do código, e a seta aponta para quem é usado. A linha tracejada é uma dependência que o código não mostra.',
       ],
       callout: { tone: 'cuidado', text: 'A cancela roda o código agora. Cada mudança entra com o estacionamento aberto.' },
       diff: [
         { op: '+', text: 'Pedido: teto diário e preço de pico' },
         { op: '+', text: 'Defeito: a mesma vaga para dois carros' },
       ],
-      hud: { 'regra-protegida': 2, regressao: 1, 'tempo-do-teste': null, 'arquivos-por-mudanca': 4, 'pecas-para-ler': 5, 'cobrancas-erradas': 30, 'cancela-parada': 0 },
+      hud: { 'regra-protegida': 2, regressao: 1, 'tempo-do-teste': null, 'arquivos-por-mudanca': 4, 'pecas-para-ler': 5, 'cobrancas-erradas': 30, 'cancela-parada': 0, 'arquivos-troca-cancela': 3 },
       hudTargets: { 'regra-protegida': 0, regressao: 0, 'cobrancas-erradas': 0, 'cancela-parada': 0 },
       scene: {
         add: [
@@ -131,7 +132,7 @@ export const classesDoEstacionamento = {
         {
           id: 'escrever',
           label: 'Escrever testes com o preço que o dono quer',
-          consequence: 'Os testes falham onde o código faz diferente do pedido, e o time "corrige" a conta de hoje junto com as regras novas. Na semana seguinte, 61 minutos passam a cobrar 1 hora, e ninguém pediu isso.',
+          consequence: 'Os testes falham onde o código faz diferente do pedido, e o time "corrige" a conta de hoje junto com as regras novas. Na semana seguinte, o pico passa a valer também na sexta, como no rascunho do dono, e ninguém pediu isso.',
           hud: { regressao: 2, 'tempo-do-teste': 0.2 },
         },
         {
@@ -144,13 +145,13 @@ export const classesDoEstacionamento = {
         {
           id: 'fixar',
           label: 'Testes do que ela cobra hoje, e a hora vinda de fora',
-          consequence: 'São 20 testes que chamam a classe com a hora fixa e conferem o que ela cobra hoje: 61 minutos de carro a R$ 5 por hora cobram R$ 10, porque a hora começada conta. A hora passa a entrar pelo construtor, com a do sistema como padrão. Os testes rodam em 0,2 s, e a cancela nem percebe.',
+          consequence: 'São 20 testes que chamam a classe com a hora fixa e conferem o que ela cobra hoje: 61 minutos de carro a R$ 5 por hora cobram R$ 10, porque a hora começada conta. A hora do sistema passa a ser lida num ponto só da classe, que o teste consegue trocar. Os testes rodam em 0,2 s, e a cancela nem percebe.',
           hud: { regressao: 0, 'tempo-do-teste': 0.2 },
         },
         {
           id: 'reescrever',
           label: 'Reescrever a classe do zero, já testada, e trocar numa madrugada',
-          consequence: 'A troca para as cancelas por 4 horas, e a regra da hora começada some: 61 minutos passam a cobrar R$ 5,08.',
+          consequence: 'A troca deixa as cancelas paradas por 4 horas, e a regra da hora começada some: 61 minutos passam a cobrar R$ 5,08.',
           hud: { regressao: 2, 'cancela-parada': 240 },
           scene: { update: [{ id: 'est', meta: 'reescrita' }] },
         },
@@ -162,12 +163,12 @@ export const classesDoEstacionamento = {
       ],
       diff: [
         { op: '+', text: '20 testes do que a classe cobra hoje' },
-        { op: '~', text: 'Hora entra pelo construtor, a do sistema como padrão' },
+        { op: '~', text: 'Hora lida num ponto que o teste troca' },
       ],
       hud: { regressao: 0, 'tempo-do-teste': 0.2 },
       scene: {
         removeLinks: ['est-hora'],
-        addLinks: [{ id: 'est-hora-recebe', from: 'est', to: 'hora', label: 'recebe a hora' }],
+        addLinks: [{ id: 'est-hora-recebe', from: 'est', to: 'hora', label: 'hora num ponto' }],
         update: [{ id: 'est', meta: '20 testes · 0,2 s' }],
         trace: [{ link: 'est-hora-recebe', kind: 'req', note: 'hora fixa no teste' }],
       },
@@ -180,7 +181,7 @@ export const classesDoEstacionamento = {
       short: 'Extrair',
       title: 'Tirar o preço da classe gigante',
       body: [
-        'Com os 20 testes verdes, o preço sai da classe Estacionamento em passos de minutos: a ferramenta extrai a conta para uma função, depois para uma classe Preço, e os testes rodam a cada passo. Nenhum passo muda o que se cobra.',
+        'Com os 20 testes verdes, o preço sai da classe Estacionamento em passos de minutos: a ferramenta extrai a conta para uma função, depois para uma classe Preço, e os testes rodam a cada passo. Nenhum passo muda o que se cobra. Na extração, o Preço continuou lendo a hora do sistema por conta própria: quem lhe entrega a hora fica para depois.',
         'O teto e o pico ainda não entraram. Eles vêm depois, em mudanças separadas no histórico: quem revisa sabe que os passos de estrutura não mudaram nada.',
       ],
       diff: [{ op: '+', text: 'Classe Preço, extraída em passos verdes' }],
@@ -259,7 +260,7 @@ export const classesDoEstacionamento = {
       short: 'Veículo',
       title: 'Uma classe por veículo',
       prompt: 'Carro, Moto e Caminhonete são classes filhas, e cada uma só muda o preço por hora e a vaga que pede. Vai entrar a van. O que fazer?',
-      body: ['O painel mostra quantas peças é preciso ler para achar a regra, quantos arquivos uma regra de preço nova toca e se um defeito em algo que funcionava chega aos clientes.'],
+      body: ['O painel mostra quantas peças é preciso ler para achar a regra, quantos arquivos uma regra de preço nova toca e se um defeito em algo que funcionava chega aos clientes. Nas opções, uma fábrica é uma peça que só cria outras.'],
       options: [
         {
           id: 'lista',
@@ -288,7 +289,7 @@ export const classesDoEstacionamento = {
       ],
       recommended: 'lista',
       explanation: [
-        'As filhas só mudavam números: herança sem comportamento diferente é **padrão por reflexo**. Uma lista fixa de tipos, com a vaga mínima junto (o **comportamento junto dos dados** da lição 1), basta. Classe filha faria sentido se o tipo se comportasse diferente; aqui ele só tem um tamanho.',
+        'As filhas só mudavam números. Classe filha só para guardar dois números é herança (a filha herda o código da mãe) sem motivo; a fábrica da outra opção seria **padrão por reflexo**. Uma lista fixa de tipos, com a vaga mínima junto (o **comportamento junto dos dados** da lição 1), basta. Classe filha faria sentido se o tipo se comportasse diferente; aqui ele só tem um tamanho.',
       ],
       diff: [
         { op: '-', text: 'Classes Carro, Moto e Caminhonete' },
@@ -333,31 +334,32 @@ export const classesDoEstacionamento = {
       kind: 'decisao',
       short: 'Ticket',
       title: 'Ticket, recibo e dinheiro',
-      prompt: 'Na saída, a classe escreve no próprio ticket a hora de saída e o valor. A segunda via de um ticket já pago saiu com o valor de outro carro. Como deve ser?',
+      prompt: 'Na saída e na segunda via, o totem recalcula e reescreve o ticket: o valor muda depois de pago. E o valor é um número quebrado, com ≈ 30 recibos por mês com 1 centavo de diferença. Como deve ser?',
       body: ['O painel mostra as cobranças fora da tabela e quantas peças é preciso ler até achar o valor cobrado.'],
       options: [
         {
           id: 'copiar',
           label: 'Copiar o ticket antes de mudar',
-          consequence: 'A segunda via fica certa onde alguém lembrou de copiar. O app esqueceu, e ainda sai valor de outro carro.',
-          hud: { 'cobrancas-erradas': 12 },
+          consequence: 'A segunda via fica certa onde alguém lembrou de copiar; o app esqueceu e ainda reescreve o ticket pago. E o centavo de diferença continua.',
+          hud: { 'cobrancas-erradas': 30 },
+          scene: { update: [{ id: 'totem', meta: 'o app reescreve' }] },
         },
         {
           id: 'recibo',
-          label: 'O ticket não muda; a saída gera um recibo',
+          label: 'O ticket não muda; a saída gera um recibo em centavos',
           consequence: 'O ticket guarda placa, vaga e hora de entrada, e não muda mais. A saída cria um recibo novo, com a hora de saída e o valor em centavos inteiros, com a moeda. A segunda via lê o recibo, e o centavo de diferença some.',
           hud: { 'cobrancas-erradas': 0 },
         },
         {
           id: 'tabela',
-          label: 'Guardar a saída e o valor numa tabela à parte',
+          label: 'Guardar a saída e o valor numa tabela à parte, ao lado do ticket',
           consequence: 'Mais uma tabela para juntar com o ticket na hora de ler, e o valor continua um número quebrado.',
           hud: { 'pecas-para-ler': 3 },
         },
       ],
       recommended: 'recibo',
       explanation: [
-        'O ticket tem número e identidade: é uma **entidade**, mas que não muda depois de criada. A saída é outro fato, o recibo, com identidade própria. O valor é um **objeto de valor**: centavos inteiros e moeda, como na revisão. O centavo de diferença era defeito, e o teste de caracterização que o registrava muda junto, de propósito, numa mudança própria.',
+        'O ticket tem número: é uma **entidade**. Entidade pode mudar, mas não precisa: o ticket não muda depois de criado, e a saída é outro fato, o recibo, com identidade própria. O valor é um **objeto de valor**: centavos inteiros e moeda, como na revisão. O centavo de diferença era defeito, e o teste de caracterização que o registrava muda junto, de propósito, numa mudança própria.',
       ],
       diff: [
         { op: '+', text: 'Ticket imutável; saída gera recibo' },
@@ -430,14 +432,14 @@ export const classesDoEstacionamento = {
         {
           id: 'trava',
           label: 'Uma trava em volta do Estacionamento, uma cancela por vez',
-          consequence: 'Um carro por vez no estacionamento inteiro: a saída espera a entrada, e no pico de sábado as cancelas somam ≈ 20 min paradas.',
+          consequence: 'Um carro por vez no estacionamento inteiro: a trava fica presa enquanto a cancela abre e fecha (≈ 6 s por carro), a saída espera a entrada, e no pico de sábado as cancelas somam ≈ 20 min paradas.',
           hud: { 'regra-protegida': 0, 'cancela-parada': 20 },
           scene: { update: [{ id: 'est', state: 'sobrecarga', meta: 'um carro por vez' }] },
         },
       ],
       recommended: 'junto',
       explanation: [
-        'A **invariante** é "uma vaga, no máximo um ticket ativo". O alocador é a **raiz do agregado** das vagas: pegar e marcar numa operação é a escrita condicional do módulo 3, agora em memória. Na saída, retirar o ticket ativo numa operação impede o uso duplo.',
+        'A **invariante** é "uma vaga, no máximo um ticket ativo". A invariante é de cada vaga. O alocador é o único caminho para ocupar uma, como a **raiz do agregado** da lição 4 é o único caminho para os itens: pegar e marcar numa operação é a escrita condicional do módulo 3, em memória. Na saída, retirar o ticket ativo numa operação impede o uso duplo.',
         'A trava em volta de tudo também protege, mas põe as quatro cancelas numa fila só, por uma regra que é de cada vaga.',
       ],
       diff: [
@@ -467,18 +469,18 @@ export const classesDoEstacionamento = {
         {
           id: 'se',
           label: 'Um "se" por regra, dentro da conta por hora',
-          consequence: 'Dois "se" no meio da conta que funcionava, e os 20 testes da hora começada passam a depender do dia da semana. Cada regra nova mexe na conta de novo.',
-          hud: { regressao: 1 },
+          consequence: 'Dois "se" no meio da conta que funcionava, e os 20 testes da hora começada passam a depender do dia da semana. Cada regra nova mexe na conta, nos 20 testes dela e no recibo que explica o valor: 3 arquivos.',
+          hud: { regressao: 1, 'arquivos-por-mudanca': 3 },
         },
         {
           id: 'filha',
           label: 'Uma classe filha de Preço para cada mistura de regras',
-          consequence: 'Uma filha para dia comum, outra para fim de semana, outra com teto, outra com os dois: 6 peças para ler, e a próxima regra dobra a conta.',
-          hud: { 'pecas-para-ler': 6 },
+          consequence: 'Uma filha para dia comum, outra para fim de semana, outra com teto, outra com os dois: 5 peças para ler (a mãe e 4 filhas), e a próxima regra dobra a conta.',
+          hud: { 'pecas-para-ler': 5 },
         },
         {
           id: 'pecas',
-          label: 'O preço por hora como peça, com pico e teto em volta dela',
+          label: 'Por hora como peça; pico em volta, teto por fora',
           consequence: 'A conta por hora fica como está, com os testes dela. O pico envolve o preço por hora e soma 50% das horas entre 14h e 20h; o teto envolve os dois e corta em R$ 40. Sábado das 12h às 21h: R$ 45, mais R$ 15 de pico, R$ 60, que o teto leva a R$ 40.',
           hud: { 'cobrancas-erradas': 0 },
         },
@@ -514,42 +516,43 @@ export const classesDoEstacionamento = {
       id: 'relogio',
       kind: 'decisao',
       short: 'Relógio',
-      title: 'Testar o sábado numa terça',
-      prompt: 'O pico depende do dia e da hora, e o totem e o app ainda acham o Estacionamento por um acesso global. Como testar o sábado às 14h numa terça de manhã?',
-      body: ['O painel mostra o tempo dos testes e se um defeito em algo que funcionava chega aos clientes.'],
+      title: 'Quem entrega a hora ao Preço',
+      prompt: 'O Preço, extraído, ainda lê a hora do sistema, e o totem e o app acham o Estacionamento por um acesso global. Quem entrega a hora ao Preço, e quem monta as peças?',
+      body: ['O painel mostra o tempo dos testes do pico (sábado às 14h, rodando numa terça) e se um defeito em algo que funcionava chega aos clientes.'],
       options: [
         {
           id: 'receber',
-          label: 'Receber relógio e peças pelo construtor',
-          consequence: 'O Estacionamento recebe relógio, alocador e preço ao ser criado; o teste entrega um relógio parado no sábado às 14h. Um lugar, no início do programa, monta as peças de verdade, e o totem e o app recebem o Estacionamento pronto. O acesso global sai.',
+          label: 'O Estacionamento recebe o relógio e passa a hora ao Preço',
+          consequence: 'O Estacionamento recebe relógio, alocador e preço ao ser criado e passa ao Preço a hora de entrada e a de saída: o Preço vira uma conta pura, sem relógio. O teste entrega um relógio parado no sábado às 14h. O início do programa monta as peças de verdade, e o totem e o app recebem o Estacionamento pronto. O acesso global sai.',
           hud: { 'tempo-do-teste': 0.05 },
         },
         {
-          id: 'sabados',
-          label: 'Rodar os testes do pico aos sábados à tarde',
-          consequence: 'O teste do pico roda uma vez por semana. A mudança de terça é conferida no sábado, já com clientes.',
+          id: 'sistema',
+          label: 'O Preço continua com a hora do sistema; o teste espera o sábado',
+          consequence: 'O teste do pico só confere alguma coisa no sábado à tarde. A mudança de terça é conferida com o estacionamento cheio.',
           hud: { 'tempo-do-teste': null },
         },
         {
-          id: 'maquina',
-          label: 'Mudar a hora da máquina de testes antes de rodar',
-          consequence: 'Os outros testes da máquina passam a rodar num sábado falso, e os de prazo começam a falhar.',
-          hud: { regressao: 1 },
-        },
-        {
           id: 'global',
-          label: 'Deixar o acesso global e trocar o relógio por ele nos testes',
-          consequence: 'Dois testes rodando juntos trocam o relógio um do outro e falham ao acaso.',
+          label: 'O Preço busca o relógio no Estacionamento global',
+          consequence: 'Dois testes rodando juntos trocam o relógio do Estacionamento global um do outro e falham ao acaso.',
           hud: { regressao: 1 },
           scene: { update: [{ id: 'totem', meta: 'testes brigam' }] },
+        },
+        {
+          id: 'teste',
+          label: 'Cada classe cria um relógio parado quando roda em teste',
+          consequence: 'Um "se estou em teste" em cada classe. Num deploy com a configuração errada, o relógio parado vai para produção, e o pico vale a semana toda.',
+          hud: { regressao: 1 },
         },
       ],
       recommended: 'receber',
       explanation: [
-        'É a **injeção pelo construtor**, com a **raiz de composição** montando as peças. O relógio é **dependência volátil**; o acesso global era um **objeto único global**, e saiu: o mesmo efeito, um Estacionamento só, sem esconder quem depende dele.',
+        'É a **injeção pelo construtor** no Estacionamento, com a **raiz de composição** montando as peças. O relógio é **dependência volátil**: entra num lugar, e o Preço recebe só os instantes, como o instante do módulo 3. O acesso global era um **objeto único global**, e saiu: continua havendo um Estacionamento só, sem esconder quem depende dele.',
       ],
       diff: [
         { op: '+', text: 'Relógio, alocador e preço entram pelo construtor' },
+        { op: '~', text: 'Preço recebe a hora de entrada e a de saída' },
         { op: '-', text: 'Acesso global ao Estacionamento' },
       ],
       hud: { 'tempo-do-teste': 0.05 },
@@ -559,7 +562,7 @@ export const classesDoEstacionamento = {
         update: [{ id: 'hora', label: 'Relógio', meta: 'parado no teste' }],
         trace: [
           { link: 'est-hora-recebe', kind: 'req', note: 'sábado, 14h' },
-          { link: 'est-preco', kind: 'req', note: '+50%' },
+          { link: 'est-preco', kind: 'req', note: 'entrada e saída' },
         ],
       },
       aprofundar: ['design-de-codigo/09-injecao-de-dependencia', 'tempo-dinheiro-e-identificadores/05-relogio-como-dependencia', 'design-de-codigo/10-padroes-de-projeto-gof/08-instancia-unica-global-e-alternativas'],
@@ -570,31 +573,32 @@ export const classesDoEstacionamento = {
       short: 'Núcleo',
       title: 'Cancela nova, de outro fabricante',
       prompt: 'O shopping vai trocar as cancelas por outras, de outro fabricante, e o Estacionamento abre as atuais pelo código do fabricante, lá dentro. O que muda?',
-      body: ['O painel mostra quantos arquivos a troca de fabricante toca, o tempo dos testes e se um defeito em algo que funcionava chega aos clientes.'],
+      body: ['O painel mostra quantos arquivos a troca de cancela toca (hoje, 3: o Estacionamento e os dois lugares onde ele chama o código do fabricante) e se um defeito em algo que funcionava chega aos clientes.'],
       options: [
         {
           id: 'se',
           label: 'Um "se" por fabricante dentro do Estacionamento',
           consequence: 'Dois fabricantes misturados com as regras de vaga e de preço, e cada regra nova passa por eles.',
-          hud: { 'arquivos-por-mudanca': 3, regressao: 1 },
+          hud: { 'arquivos-troca-cancela': 3, regressao: 1 },
+          scene: { update: [{ id: 'est', state: 'sobrecarga', meta: '2 fabricantes' }] },
         },
         {
           id: 'camada',
           label: 'Uma camada de cancelas embaixo do Estacionamento',
           consequence: 'A camada separa o código das cancelas, mas o Estacionamento ainda importa os tipos dela: trocar de fabricante mexe na camada e no Estacionamento.',
-          hud: { 'arquivos-por-mudanca': 2 },
+          hud: { 'arquivos-troca-cancela': 2 },
         },
         {
           id: 'adaptador',
           label: 'O núcleo pede "abrir cancela"; cada fabricante é um adaptador',
           consequence: 'O Estacionamento pede "abrir cancela" com as palavras dele, e o código de cada fabricante traduz. Trocar de cancela é um adaptador novo, e os testes do núcleo nem sabem que cancela existe. Guardar os tickets num banco, um dia, é outro adaptador.',
-          hud: { 'arquivos-por-mudanca': 1 },
+          hud: { 'arquivos-troca-cancela': 1 },
         },
         {
           id: 'copiar',
           label: 'Copiar o Estacionamento e adaptar a cópia para as cancelas do fabricante novo',
           consequence: 'Duas cópias das regras de vaga e de preço, uma por fabricante: a próxima regra entra numa e esquece a outra.',
-          hud: { 'arquivos-por-mudanca': 2, regressao: 1 },
+          hud: { 'arquivos-troca-cancela': 2, regressao: 1 },
         },
       ],
       recommended: 'adaptador',
@@ -605,7 +609,7 @@ export const classesDoEstacionamento = {
         { op: '+', text: 'Porta "abrir cancela"; um adaptador por fabricante' },
         { op: '~', text: 'Setas: das cancelas para o Estacionamento' },
       ],
-      hud: { 'arquivos-por-mudanca': 1 },
+      hud: { 'arquivos-troca-cancela': 1 },
       scene: {
         removeLinks: ['est-entrada', 'est-saida'],
         addLinks: [
