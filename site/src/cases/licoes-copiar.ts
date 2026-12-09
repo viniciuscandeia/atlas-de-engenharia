@@ -17,10 +17,10 @@ import type { Case, MetricDef } from './types';
 // - L4: correção às 19h; TTL de 5 min (300 s); no jantar a réplica às vezes está 2 s atrás.
 // - L5: "As 20 mais feitas hoje", consulta de 2 s, cópia de 5 min, ≈300 leituras por segundo.
 //   Ao vencer: 300 × 2 = 600 consultas iguais; com o banco cheio, 10 s cada: 300 × 10 = 3.000 esperando.
-//   Uma busca só por chave, por instância: até 6. Avalanche: 5.000 receitas, validade de 6 h ± 20% → 2h24 (8.640 s): ≈0,6 por segundo.
+//   Renovar e buscar valem por instância: até 6 consultas iguais (servir o velho e uma busca só por chave). Avalanche: 5.000 receitas, validade de 6 h ± 20% → 2h24 (8.640 s): ≈0,6 por segundo.
 //   Mais duas réplicas: 4 réplicas, 600 ÷ 4 = 150 consultas de 2 s em cada; custo 2.700 + 1.800 = R$ 4.500.
-// - L6: 13h, 20.000 pedidos por segundo para o bolo de cenoura; o App foi a 20 instâncias; visitante sem conta lê tudo do cache.
-//   Cache: 4 máquinas de R$ 400 (R$ 1.600 por mês), 10.000 pedidos por segundo cada. Cópia de 5 s: 20 × 1 ÷ 5 = 4 por segundo.
+// - L6: 13h, 20.000 pedidos por segundo para o bolo de cenoura; o App foi a 25 instâncias; visitante sem conta lê tudo do cache.
+//   Cache: 4 máquinas de R$ 400 (R$ 1.600 por mês), 10.000 pedidos por segundo cada. Cópia de 5 s: 25 × 1 ÷ 5 = 5 por segundo.
 //   8 chaves: 2.500 por segundo cada, 2 chaves por máquina: 5.000.
 // - L7: réplicas A e B no site; a de relatórios o site não lê; ela anda até 2 min atrás. 2 escritas por segundo × 0,05 s = 0,1; 2 × 120 = 240.
 
@@ -44,7 +44,7 @@ export const metricasCopiar = {
   p99Inicial: { id: 'p99-inicial', curto: 'Inicial', label: 'Latência p99 da página inicial', unit: 'ms', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'cronometro' },
   naMaquina: { id: 'na-maquina', curto: 'Máquina', label: 'Pedidos por segundo na máquina de cache mais cheia', unit: '', origem: 'calculado', better: 'down', format: 'int', icon: 'atividade' },
   p99Receita: { id: 'p99-receita', curto: 'Receita', label: 'Latência p99 da página da receita', unit: 'ms', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'cronometro' },
-  versoes: { id: 'versoes', curto: 'Versões', label: 'Leitores veem versões diferentes ao mesmo tempo?', unit: '', origem: 'ilustrativo', better: 'down', format: 'estado', icon: 'pecas' },
+  versoes: { id: 'versoes', curto: 'Versões', label: 'Leitores veem versões diferentes até a próxima correção?', unit: '', origem: 'ilustrativo', better: 'down', format: 'estado', icon: 'pecas' },
   custoCache: { id: 'custo-cache', curto: 'Cache', label: 'Custo do cache', unit: 'R$/mês', origem: 'calculado', better: 'down', format: 'brl', icon: 'moedas' },
   semGravar: { id: 'sem-gravar', curto: 'Sem gravar', label: 'Tempo sem aceitar escritas', unit: 'min', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'relogio' },
   perdidas: { id: 'perdidas', curto: 'Perdidas', label: 'Escritas que o novo banco não tem', unit: '', origem: 'calculado', better: 'down', format: 'dec1', icon: 'alvo' },
@@ -134,7 +134,7 @@ export const replicaDeLeitura = {
         {
           id: 'cache',
           label: 'Pôr a busca no cache e seguir',
-          consequence: 'Cada pessoa busca uma combinação de ingredientes: a mesma resposta quase não se repete, e o cache quase não acerta.',
+          consequence: 'A busca segue lendo a tabela inteira a cada falta; o cache esconde o problema.',
           hud: {},
         },
       ],
@@ -388,13 +388,13 @@ export const consistenciaEventual = {
       title: 'A receita corrigida voltou ao erro',
       body: [
         'Às 19h02, a equipe corrige a receita do dia: o pão pedia 2 xícaras de fermento, e o certo são 2 colheres. Quem recarrega vê a versão certa; um minuto depois, vê o erro de novo. Às 19h04, a versão certa volta.',
-        'O primário tem a correção. A réplica B, não: a importação das 19h despeja milhares de escritas, e a B, que aplica as mudanças em ordem, está **2 minutos atrás**. Quem cai na B lê a receita de 2 minutos antes.',
+        'O primário tem a correção. A réplica B, não: a importação das 19h despeja milhares de escritas, e a B, que aplica as mudanças em ordem e também roda a busca por ingrediente mais pesada, que disputa com essa aplicação, está **2 minutos atrás**. Quem cai na B lê a receita de 2 minutos antes.',
       ],
       conceitos: [
         {
           id: 'atraso-da-replica',
           termo: 'Atraso da réplica',
-          texto: 'Quanto tempo uma réplica está atrás do primário: a idade da última mudança que ela já aplicou. Normalmente, uns 50 ms; sob uma carga grande de escrita, não tem limite.',
+          texto: 'Quanto tempo uma mudança feita no primário leva para aparecer na réplica. Normalmente, uns 50 ms; sob uma carga grande de escrita, não tem limite.',
           formas: ['atraso das réplicas'],
         },
       ],
@@ -513,8 +513,8 @@ export const consistenciaEventual = {
         {
           id: 'reiniciar',
           label: 'Reiniciar a réplica atrasada',
-          consequence: 'Reiniciar interrompe a aplicação das mudanças: a B fica 5 minutos fora (a A e o primário seguram as leituras) e volta 6 minutos atrás, ainda recebendo leitura.',
-          hud: { 'idade-lida': 360, voltou: 60, 'cpu-escritas': 60, 'cpu-extra': 80 },
+          consequence: 'Reiniciar interrompe a aplicação das mudanças: a B fica 5 minutos fora (a A e o primário seguram as leituras) e volta 7 minutos atrás, ainda recebendo leitura.',
+          hud: { 'idade-lida': 420, voltou: 60, 'cpu-escritas': 60, 'cpu-extra': 80 },
           scene: { update: [{ id: 'replica-b', state: 'falha', meta: 'reiniciando' }] },
         },
         {
@@ -556,8 +556,8 @@ export const consistenciaEventual = {
       short: 'Decide',
       title: 'A leitura que não pode atrasar',
       body: [
-        'O assinante pode baixar 5 receitas em PDF por mês. Antes de liberar, o App conta os downloads do mês. Se a contagem vem de uma réplica 2 s atrás, um clique duplo no 5º download lê "4", e depois "4" de novo: passam o 6º e o 7º.',
-        'Essa leitura não é para mostrar: ela decide se uma escrita acontece. Vai sempre ao primário, mesmo com a réplica em dia, porque o atraso pode crescer a qualquer momento.',
+        'O assinante pode baixar 5 receitas em PDF por mês. Antes de liberar, o App conta os downloads do mês. Se a contagem vem de uma réplica 2 s atrás, a pessoa baixa o 5º e, 1 s depois, tenta o 6º: a réplica ainda diz "4" e libera.',
+        'Essa leitura não é para mostrar: ela decide se uma escrita acontece. Vai sempre ao primário, mesmo com a réplica em dia, porque o atraso pode crescer a qualquer momento. E contar e registrar vão juntos, numa escrita condicional (módulo 3): dois cliques ao mesmo tempo não passam os dois.',
       ],
       conceitos: [
         {
@@ -600,7 +600,7 @@ export const consistenciaEventual = {
         },
         {
           id: 'limite',
-          label: 'O limite do cartão, que decide uma compra',
+          label: 'A tela de limite disponível do cartão',
           consequence: 'Isso: o limite libera ou bloqueia a próxima compra. Lido 30 minutos atrás, deixa passar o que não devia.',
           hud: {},
         },
@@ -687,13 +687,13 @@ export const lerOQueAcabouDeEscrever = {
       exercicio: 'revisao',
       short: 'Revisão',
       title: 'Lembra da lição anterior?',
-      prompt: 'Antes de liberar o 6º PDF do mês, o App conta os downloads do assinante. Onde ler essa contagem?',
+      prompt: 'Antes de liberar mais um PDF, o App conta os downloads do mês do assinante. Onde ler essa contagem?',
       body: ['Uma pergunta da lição anterior, antes de seguir. Responda de cabeça.'],
       options: [
         {
           id: 'replica',
           label: 'Na réplica mais perto, que costuma estar em dia',
-          consequence: 'Quase sempre não basta: num clique duplo, a réplica atrasada deixa passar o 6º e o 7º.',
+          consequence: 'Quase sempre basta, e o "quase" é o problema: com a réplica 2 s atrás, o 6º pedido logo depois do 5º ainda lê "4" e passa.',
           hud: {},
         },
         {
@@ -720,7 +720,7 @@ export const lerOQueAcabouDeEscrever = {
       kind: 'decisao',
       short: 'Garantir',
       title: 'Como Dona Cida vê o que escreveu?',
-      prompt: 'Como fazer quem acabou de comentar ver o próprio comentário, sem pesar no primário?',
+      prompt: 'Como fazer quem acabou de comentar ver o próprio comentário?',
       body: ['O painel mostra as escritas que somem para quem escreveu, os comentários repetidos, a CPU do primário e se a própria escrita ainda pode sumir numa noite ruim, como a véspera de Natal, com o triplo de comentários.'],
       conceitos: [
         {
@@ -787,7 +787,7 @@ export const lerOQueAcabouDeEscrever = {
     },
     {
       id: 'volta',
-      kind: 'problema',
+      kind: 'solucao',
       short: 'Volta',
       title: 'Apareceu, e sumiu de novo',
       body: [
@@ -914,7 +914,7 @@ export const cacheEscreverJuntoOuDepois = {
   ],
   premises: [
     { id: 'P1', text: 'A página de cada receita fica no cache por 5 min (o TTL). Na falta, o App monta a página lendo uma réplica e guarda o resultado.' },
-    { id: 'P2', text: 'A equipe corrige ≈20 receitas por noite no jantar. No pico, a réplica às vezes está 2 s atrás do primário.' },
+    { id: 'P2', text: 'A equipe corrige ≈20 receitas por noite no jantar. Numa noite ruim, a réplica fica 2 s atrás do primário.' },
   ],
   metrics: [M.errada, M.presa, M.perdida],
   steps: [
@@ -924,8 +924,8 @@ export const cacheEscreverJuntoOuDepois = {
       short: 'Fubá',
       title: 'O forno a 280 °C',
       body: [
-        'Às 19h, Lia, da equipe, corrige o bolo de fubá: o forno é a 180 °C, não 280 °C. Grava no banco. A página no cache continua dizendo 280 °C por até **5 minutos**, até o TTL vencer, e há gente assando bolo agora.',
-        'O cache funciona assim desde o primeiro módulo: o App procura a página no cache; se falta, lê o banco, monta e guarda. O banco é a fonte de verdade; o cache é uma cópia que se pode apagar a qualquer momento sem perder nada.',
+        'Às 19h, Lia, da equipe, corrige o bolo de fubá: o forno é a 180 °C, não 280 °C. Grava no banco. A página no cache continua dizendo 280 °C por até **5 minutos**, até o TTL vencer, e há gente assando bolo agora. Invalidar a cópia ao salvar (módulo 1) resolveria; falta decidir em que ordem, e com que cuidado.',
+        'O cache funciona assim desde o primeiro módulo: o App procura a página no cache; se falta, lê o banco, monta e guarda. O banco é a fonte de verdade; o cache é uma cópia dele.',
       ],
       conceitos: [
         {
@@ -979,7 +979,7 @@ export const cacheEscreverJuntoOuDepois = {
         {
           id: 'qualquer',
           label: 'De uma das réplicas, que em 50 ms costumam ter a correção',
-          consequence: 'No pico, a réplica chega a 2 s atrás: Lia veria 280 °C e acharia que não salvou.',
+          consequence: 'Numa noite ruim, a réplica chega a 2 s atrás: Lia veria 280 °C e acharia que não salvou.',
           hud: {},
         },
         {
@@ -1012,7 +1012,7 @@ export const cacheEscreverJuntoOuDepois = {
         {
           id: 'escrever-junto',
           termo: 'Escrever junto no cache',
-          texto: 'Ao gravar no banco, o App também grava a versão nova no cache, na mesma operação. O cache fica sempre cheio e em dia, desde que as gravações cheguem a ele na ordem certa.',
+          texto: 'Ao gravar no banco, o App também grava a versão nova no cache, na mesma operação. O que foi escrito fica em dia no cache; o resto entra sob demanda, desde que as gravações cheguem na ordem certa.',
           formas: ['escreve junto no cache'],
         },
         {
@@ -1051,7 +1051,7 @@ export const cacheEscreverJuntoOuDepois = {
       ],
       recommended: 'gravar-apagar',
       explanation: [
-        'Gravar e depois apagar deixa a próxima leitura montar a página do banco, que já tem 180 °C. O TTL de 5 min continua como rede de segurança, se o apagar falhar.',
+        'Invalidar depois de gravar deixa a próxima leitura montar a página do banco, que já tem 180 °C. Como o cache é só cópia, apagá-la não perde nada. O TTL de 5 min continua como rede de segurança, se o apagar falhar.',
         '**Escrever junto no cache** vale quando há um escritor só e a ordem é garantida; com várias pessoas editando, a ordem é o risco. **Escrever depois** vale para o que se pode perder: uma correção de receita não é isso, dinheiro e estoque, menos ainda.',
       ],
       diff: [
@@ -1077,7 +1077,7 @@ export const cacheEscreverJuntoOuDepois = {
       short: 'Volta',
       title: 'A cópia velha que volta',
       body: [
-        'Gravar e apagar ainda tem um buraco. Lia grava às 19h00min00s; a cópia é apagada no mesmo segundo. O próximo leitor falta e monta a página lendo uma réplica que, no pico, está 2 s atrás: lê 280 °C e guarda. O erro volta por mais 5 min.',
+        'Gravar e apagar ainda tem um buraco. Lia grava às 19h00min00s; a cópia é apagada no mesmo segundo. O próximo leitor falta e monta a página lendo uma réplica que, numa noite ruim, está 2 s atrás: lê 280 °C e guarda. O erro volta por mais 5 min.',
         'O remédio: por alguns segundos depois de uma edição, quem falta naquela receita monta a página lendo o primário, ou usa a marca da última escrita da lição anterior.',
       ],
       conceitos: [
@@ -1129,7 +1129,7 @@ export const cacheEscreverJuntoOuDepois = {
         {
           id: 'ambos',
           label: 'As duas, que o cache é rápido e raramente cai',
-          consequence: 'Quase nunca não serve para dinheiro: no dia em que cair, moedas pagas somem.',
+          consequence: '"Quase nunca" não basta para dinheiro: no dia em que cair, moedas pagas somem.',
           hud: {},
         },
       ],
@@ -1189,7 +1189,7 @@ export const avalancheNoCache = {
         { op: '+', text: 'p99 da página inicial ≈12 s' },
       ],
       hud: { 'consultas-iguais': 600, 'p99-inicial': 12000, 'idade-lida': 300, 'custo-banco': 2700 },
-      hudTargets: { 'consultas-iguais': 1, 'p99-inicial': 100 },
+      hudTargets: { 'consultas-iguais': 6, 'p99-inicial': 100 },
       scene: {
         add: [
           { id: 'leitores', kind: 'pessoas', label: 'Leitores', col: 0, row: 1, meta: '300 por segundo' },
@@ -1276,8 +1276,8 @@ export const avalancheNoCache = {
         {
           id: 'um-renova',
           label: 'Um pedido renova; os outros levam a cópia antiga',
-          consequence: 'Aos 5 min, o primeiro pedido monta a lista nova em 2 s; os outros 600 levam a antiga nesse meio-tempo. Uma consulta, e a página inicial segue a ≈40 ms.',
-          hud: { 'consultas-iguais': 1, 'p99-inicial': 40, 'idade-lida': 300 },
+          consequence: 'Aos 5 min, o primeiro pedido de cada instância monta a lista nova em 2 s (até 6 consultas); os outros levam a antiga nesse meio-tempo, e a página inicial segue a ≈40 ms.',
+          hud: { 'consultas-iguais': 6, 'p99-inicial': 40, 'idade-lida': 300 },
         },
         {
           id: 'nunca',
@@ -1295,22 +1295,22 @@ export const avalancheNoCache = {
       ],
       recommended: 'um-renova',
       explanation: [
-        'O problema era o **efeito manada**: 600 pedidos refazendo a mesma cópia. **Servir o velho enquanto renova** separa as duas validades: depois de 5 min (a suave), um pedido renova e os outros levam a lista antiga; depois de 10 min (a dura), a lista velha deixa de ser servida, para não ficar presa se a renovação falhar.',
+        'O problema era o **efeito manada**: 600 pedidos refazendo a mesma cópia. **Servir o velho enquanto renova** separa as duas validades: depois de 5 min (a suave), um pedido de cada instância renova (até 6) e os outros levam a lista antiga; depois de 10 min (a dura), a lista velha deixa de ser servida, para não ficar presa se a renovação falhar.',
         'Ninguém espera os 2 s da consulta, e a lista tem no máximo uns segundos a mais de idade.',
       ],
       diff: [
         { op: '+', text: 'Validade suave 5 min, dura 10 min' },
-        { op: '+', text: 'Um pedido renova; os outros levam a antiga' },
+        { op: '+', text: 'Um pedido por instância renova; os outros levam a antiga' },
       ],
-      hud: { 'consultas-iguais': 1, 'p99-inicial': 40, 'idade-lida': 300 },
+      hud: { 'consultas-iguais': 6, 'p99-inicial': 40, 'idade-lida': 300 },
       scene: {
         update: [
           { id: 'cache', state: 'ok', meta: 'lista: renovando' },
-          { id: 'replicas', state: 'ok', meta: '1 consulta' },
+          { id: 'replicas', state: 'ok', meta: 'até 6 consultas' },
         ],
         trace: [
           { link: 'app-cache', kind: 'hit', note: 'lista antiga' },
-          { link: 'app-replicas', kind: 'req', note: '1 renova' },
+          { link: 'app-replicas', kind: 'req', note: '1 por instância' },
           { link: 'app-cache', kind: 'req', note: 'lista nova' },
         ],
       },
@@ -1348,7 +1348,7 @@ export const avalancheNoCache = {
     },
     {
       id: 'avalanche',
-      kind: 'problema',
+      kind: 'solucao',
       short: '9h',
       title: 'Cinco mil cópias vencem no mesmo segundo',
       body: [
@@ -1426,7 +1426,7 @@ export const avalancheNoCache = {
       short: 'Resumo',
       title: 'Uma renova, as outras esperam',
       body: [
-        'A lista vencia e 600 pedidos iam ao banco ao mesmo tempo: o **efeito manada**. **Servir o velho enquanto renova** deixa um pedido renovar e os outros levarem a cópia antiga; sem cópia, **uma busca só por chave** limita a 6, uma por instância. A **avalanche no cache** é o mesmo com muitas cópias, e a **validade com sorteio** espalha os vencimentos.',
+        'A lista vencia e 600 pedidos iam ao banco ao mesmo tempo: o **efeito manada**. **Servir o velho enquanto renova** deixa um pedido de cada instância renovar (até 6) e os outros levarem a cópia antiga; sem cópia, **uma busca só por chave** também limita a 6. A **avalanche no cache** é o mesmo com muitas cópias, e a **validade com sorteio** espalha os vencimentos.',
         'Na próxima lição, a cópia não vence: é um item só, pedido 20 mil vezes por segundo.',
       ],
       callout: { tone: 'ideia', text: 'Para cada cópia muito lida, pergunte: quem vai ao banco no segundo em que ela vence?' },
@@ -1452,7 +1452,7 @@ export const chaveQuente = {
   ],
   premises: [
     { id: 'P1', text: 'O cache tem 4 máquinas, de R$ 400 por mês cada. Cada receita mora numa delas, escolhida pelo número da receita, e cada máquina atende até 10.000 pedidos por segundo.' },
-    { id: 'P2', text: 'Avisada do programa de TV, a equipe subiu o App de 6 para 20 instâncias. Cada instância serve até ≈1.000 páginas por segundo quando tudo vem do cache, e quem chega pela TV não tem conta: a página de visitante sai inteira do cache, sem as consultas personalizadas.' },
+    { id: 'P2', text: 'Avisada do programa de TV, a equipe subiu o App de 6 para 25 instâncias. Cada instância serve até ≈1.000 páginas por segundo quando tudo vem do cache, e quem chega pela TV não tem conta: a página de visitante sai inteira do cache, sem as consultas personalizadas.' },
   ],
   metrics: [M.naMaquina, M.p99Receita, M.versoes, M.custoCache, M.cpu],
   steps: [
@@ -1474,7 +1474,7 @@ export const chaveQuente = {
       scene: {
         add: [
           { id: 'visitantes', kind: 'pessoas', label: 'Visitantes da TV', col: 0, row: 1, meta: '20 mil/s' },
-          { id: 'app', kind: 'servico', label: 'App', col: 1, row: 1, meta: '20 instâncias' },
+          { id: 'app', kind: 'servico', label: 'App', col: 1, row: 1, meta: '25 instâncias' },
           { id: 'cache', kind: 'cache', label: 'Cache', col: 2, row: 0, state: 'sobrecarga', meta: 'máquina 2: 200%', parts: ['máquina 1', 'máquina 2: bolo', 'máquinas 3 e 4'] },
           { id: 'banco', kind: 'banco', label: 'Primário e réplicas', col: 2, row: 2 },
         ],
@@ -1558,8 +1558,8 @@ export const chaveQuente = {
         {
           id: 'instancia',
           label: 'Cada instância guarda o bolo por 5 s',
-          consequence: 'As 20 instâncias buscam o bolo uma vez a cada 5 s: 20 ÷ 5 = 4 pedidos por segundo na máquina 2. A página sai da memória do App em ≈5 ms, com o bolo até 5 s atrasado.',
-          hud: { 'na-maquina': 4, 'p99-receita': 5, versoes: 0, 'custo-cache': 1600 },
+          consequence: 'As 25 instâncias buscam o bolo uma vez a cada 5 s: 25 ÷ 5 = 5 pedidos por segundo na máquina 2. A página sai da memória do App em ≈5 ms, com o bolo até 5 s atrasado.',
+          hud: { 'na-maquina': 5, 'p99-receita': 5, versoes: 0, 'custo-cache': 1600 },
         },
         {
           id: 'oito',
@@ -1582,13 +1582,13 @@ export const chaveQuente = {
       ],
       diff: [
         { op: '+', text: 'Cada instância guarda o bolo por 5 s' },
-        { op: '~', text: 'Máquina 2: 20.000 → 4 pedidos/s' },
+        { op: '~', text: 'Máquina 2: 20.000 → 5 pedidos/s' },
       ],
-      hud: { 'na-maquina': 4, 'p99-receita': 5, versoes: 0, 'custo-cache': 1600 },
+      hud: { 'na-maquina': 5, 'p99-receita': 5, versoes: 0, 'custo-cache': 1600 },
       scene: {
         update: [
-          { id: 'cache', state: 'ok', meta: 'máquina 2: 4/s' },
-          { id: 'app', meta: '20 × bolo por 5 s' },
+          { id: 'cache', state: 'ok', meta: 'máquina 2: 5/s' },
+          { id: 'app', meta: '25 × bolo por 5 s' },
         ],
         trace: [
           { link: 'visitantes-app', kind: 'req', note: 'bolo de cenoura' },
@@ -1605,14 +1605,14 @@ export const chaveQuente = {
       short: 'Cópias',
       title: 'Quando 5 s de atraso é demais',
       body: [
-        'Para uma receita, 5 s não importam. Para um dado que não pode atrasar nem isso, a saída é a opção das 8 chaves: o bolo é gravado como bolo#0 até bolo#7, que caem em máquinas diferentes, e cada leitor sorteia uma.',
+        'Para uma receita, 5 s não importam. Para um dado que não pode atrasar nem isso, a saída é a opção das 8 chaves: o bolo é gravado como bolo#0 até bolo#7, que se espalham pelas 4 máquinas, e cada leitor sorteia uma.',
         'O preço está em quem grava: cada correção atualiza as 8, e se uma falha no meio, leitores diferentes veem versões diferentes até a próxima gravação. Fica para quando a cópia na instância não serve.',
       ],
       conceitos: [
         {
           id: 'copias-da-chave',
           termo: 'Várias cópias da mesma chave',
-          texto: 'A chave quente é gravada com sufixos (bolo#0 a bolo#7) que caem em máquinas diferentes. O leitor sorteia uma; quem grava atualiza todas.',
+          texto: 'A chave quente é gravada com sufixos (bolo#0 a bolo#7) que se espalham pelas máquinas do cache. O leitor sorteia uma; quem grava atualiza todas.',
           formas: ['cópias da mesma chave'],
         },
       ],
@@ -1697,7 +1697,7 @@ export const chaveQuente = {
       short: 'Resumo',
       title: 'Um item, muitas cópias perto',
       body: [
-        'O bolo na TV virou uma **chave quente**: 20.000 pedidos por segundo numa máquina que aguenta 10.000, enquanto as outras paravam. A **cópia de poucos segundos na instância** leva a máquina a 4 pedidos por segundo; **várias cópias da mesma chave** ficam para quando nem 5 s de atraso servem. **Contar acessos por chave** mostra o problema antes de comprar máquina.',
+        'O bolo na TV virou uma **chave quente**: 20.000 pedidos por segundo numa máquina que aguenta 10.000, enquanto as outras paravam. A **cópia de poucos segundos na instância** leva a máquina a 5 pedidos por segundo; **várias cópias da mesma chave** ficam para quando nem 5 s de atraso servem. **Contar acessos por chave** mostra o problema antes de comprar máquina.',
         'Na próxima lição, quem cai não é o cache: é o primário.',
       ],
       callout: { tone: 'ideia', text: 'Mais máquinas dividem chaves, não pedidos de uma chave só.' },
@@ -1735,7 +1735,7 @@ export const replicaParaNaoCair = {
       title: 'O disco do primário falhou',
       body: [
         'Terça, 19h30, no meio do jantar, o disco do primário falha. As páginas continuam abrindo, porque a leitura vem das réplicas. Mas nenhum comentário, avaliação ou favorito é gravado: o site só lê.',
-        'A saída é transformar uma réplica no novo primário e mandar as escritas do App para ela. A pergunta é quem decide que o primário morreu, e quando.',
+        'A saída é transformar uma réplica no novo primário e mandar as escritas do App para ela. A pergunta é quem decide que o primário morreu, e quando. Quem vigia o primário são sondas de fora, como as do módulo 5.',
       ],
       conceitos: [
         {
@@ -1827,21 +1827,21 @@ export const replicaParaNaoCair = {
         {
           id: 'impedir-o-antigo-de-gravar',
           termo: 'Impedir o antigo de gravar',
-          texto: 'Antes de promover a réplica, cortar o primário antigo: desligar a máquina ou tirar dele a permissão de escrita. Se ele estava vivo, não aceita mais nada.',
+          texto: 'Antes de promover a réplica, cortar o primário antigo: desligar a máquina ou tirar dele o acesso para gravar. Se ele estava vivo, não aceita mais nada.',
         },
       ],
       options: [
         {
           id: 'um-vigia',
-          label: 'Um vigia sem resposta por 5 s já promove a réplica',
-          consequence: 'Hoje daria certo, porque o disco morreu mesmo. Mas a regra erra no pico: o primário fica 6 s sem responder, só lento, e o vigia promove a A. Os dois aceitam escrita por ≈2,5 min, até alguém notar: ≈300 comentários espalhados em dois bancos.',
-          hud: { 'sem-gravar': 1, perdidas: 0.1, 'dois-lugares': 2 },
+          label: 'Uma sonda só, sem resposta por 5 s, já promove a réplica',
+          consequence: 'Hoje daria certo, porque o disco morreu mesmo. Mas a regra erra no pico: o primário fica 6 s sem responder, só lento, e a sonda promove a A. Os dois aceitam escrita por ≈2,5 min, até alguém notar: ≈300 escritas em dois bancos, e ≈150 ficaram só no antigo.',
+          hud: { 'sem-gravar': 1, perdidas: 150, 'dois-lugares': 2 },
           scene: { update: [{ id: 'primario', state: 'sobrecarga', meta: 'lento, grava' }, { id: 'replica-a', label: 'Novo primário', meta: 'também grava' }] },
         },
         {
           id: 'tres',
-          label: 'Confirmar com três vigias, isolar o antigo, promover',
-          consequence: 'Vigias em três lugares precisam concordar que o primário sumiu. Aí o sistema corta o antigo e promove a réplica mais em dia, a A. ≈1 min sem gravar.',
+          label: 'Confirmar com três sondas, cortar o antigo, promover',
+          consequence: 'Sondas em três lugares precisam concordar que o primário sumiu. Aí o sistema corta o antigo e promove a réplica mais em dia, a A. ≈1 min sem gravar.',
           hud: { 'sem-gravar': 1, perdidas: 0.1, 'dois-lugares': 0 },
         },
         {
@@ -1861,23 +1861,27 @@ export const replicaParaNaoCair = {
       ],
       recommended: 'tres',
       explanation: [
-        'Um vigia só confunde lento com morto, e o resultado são **dois primários ao mesmo tempo**. Três vigias, em lugares diferentes, são as sondas e os pontos de observação do módulo 5: só se dois de três não alcançam o primário, ele sumiu de fato.',
-        'Mesmo assim, o antigo pode estar vivo e isolado. Por isso o sistema primeiro corta o antigo, desligando a máquina ou tirando dele a permissão de escrita (é **impedir o antigo de gravar**), e só depois promove a réplica mais em dia.',
+        'Uma sonda só confunde lento com morto, e o resultado são **dois primários ao mesmo tempo**. Três sondas, em lugares diferentes, são os pontos de observação do módulo 5: só se dois de três não alcançam o primário, ele sumiu de fato.',
+        'Mesmo assim, o antigo pode estar vivo e isolado. Por isso o sistema primeiro corta o antigo, desligando a máquina ou tirando dele o acesso para gravar (é **impedir o antigo de gravar**), e só depois promove a réplica mais em dia. A troca pode ser automática porque a Vó Nena aceita perder ≈0,1 escrita por queda; se não aceitasse, o primário teria de esperar uma réplica a cada escrita, como mostra o passo seguinte.',
       ],
       diff: [
-        { op: '+', text: '3 vigias: 2 de 3 confirmam' },
+        { op: '+', text: '3 sondas: 2 de 3 confirmam' },
         { op: '+', text: 'Cortar o antigo, promover a A' },
       ],
       hud: { 'sem-gravar': 1, perdidas: 0.1, 'dois-lugares': 0 },
       scene: {
         removeLinks: ['app-primario', 'app-replica-a', 'primario-relatorios'],
         update: [
-          { id: 'primario', label: 'Primário antigo', meta: 'cortado' },
+          { id: 'primario', label: 'Primário antigo', meta: 'cortado', col: 4, row: 2 },
           { id: 'replica-a', label: 'Novo primário', meta: 'ex-réplica A' },
           { id: 'replica-b', meta: 'copia o novo' },
         ],
-        add: [{ id: 'vigias', kind: 'nota', label: 'Vigias em 3 lugares: 2 de 3 confirmam', col: 0, row: 0 }],
-        addLinks: [{ id: 'app-novo', from: 'app', to: 'replica-a', label: 'escritas e leitura' }],
+        add: [{ id: 'vigias', kind: 'nota', label: 'Sondas em 3 lugares: 2 de 3 confirmam', col: 0, row: 0 }],
+        addLinks: [
+          { id: 'app-novo', from: 'app', to: 'replica-a', label: 'escritas e leitura' },
+          { id: 'novo-b', from: 'replica-a', to: 'replica-b', dashed: true },
+          { id: 'novo-relatorios', from: 'replica-a', to: 'relatorios', dashed: true },
+        ],
         trace: [
           { link: 'app-novo', kind: 'req', note: 'comentar' },
           { link: 'app-novo', kind: 'res', reverse: true, note: 'gravado' },
@@ -1893,7 +1897,7 @@ export const replicaParaNaoCair = {
       title: 'O que se perde na troca',
       body: [
         'A A estava ≈50 ms atrás quando o disco falhou. O que o primário gravou nesses 50 ms e ainda não tinha mandado, a A nunca recebeu: 2 escritas por segundo × 0,05 s ≈ **0,1 escrita** por queda. Com a de relatórios, 2 min atrás, seriam 240.',
-        'Para não perder nem isso, uma réplica pode confirmar antes do primário: ele só diz "gravado" depois que ela também gravou. Nada se perde; cada escrita fica uma ida e volta mais lenta, e se essa réplica cair, a escrita espera. Para comentários de receita, 0,1 por queda é aceitável, e a Vó Nena fica com a réplica comum.',
+        'Para não perder nem isso, o primário pode esperar uma réplica: só diz "gravado" depois que ela também gravou. Nada se perde; cada escrita fica uma ida e volta mais lenta, e se essa réplica cair, a escrita espera. Para comentários de receita, 0,1 por queda é aceitável, e a Vó Nena fica com a réplica comum.',
         'Vale também para onde as cópias moram: na mesma sala e na mesma energia do primário, a falta de luz leva todas juntas. As réplicas ficam em outra sala, com outra energia.',
       ],
       conceitos: [
@@ -1906,7 +1910,7 @@ export const replicaParaNaoCair = {
         {
           id: 'replica-sincrona',
           termo: 'Réplica síncrona',
-          texto: 'O primário só confirma a escrita depois que essa réplica também gravou. Nenhuma escrita confirmada se perde na troca; cada escrita fica uma ida e volta mais lenta, e espera se a réplica cair.',
+          texto: 'O primário só confirma a escrita quando essa réplica também gravou. Nenhuma escrita confirmada se perde na troca; cada escrita fica uma ida e volta mais lenta, e espera se a réplica cair.',
           formas: ['réplicas síncronas'],
         },
       ],
@@ -1966,7 +1970,7 @@ export const replicaParaNaoCair = {
       short: 'Resumo',
       title: 'Trocar sem dois donos',
       body: [
-        'Quando o primário cai, **promover a réplica** devolve a escrita em ≈1 min. Três vigias evitam confundir lento com morto, o que daria **dois primários ao mesmo tempo**, e o sistema faz **impedir o antigo de gravar** antes de promover. As **escritas perdidas na troca** são escritas por segundo × atraso: ≈0,1 aqui; a **réplica síncrona** as zera, pagando latência em cada escrita.',
+        'Quando o primário cai, **promover a réplica** devolve a escrita em ≈1 min. Três sondas evitam confundir lento com morto, o que daria **dois primários ao mesmo tempo**, e o sistema corta o antigo antes de promover (**impedir o antigo de gravar**). As **escritas perdidas na troca** são escritas por segundo × atraso: ≈0,1 aqui; a **réplica síncrona** as zera, pagando latência em cada escrita.',
         'No caso do módulo, a página da air fryer na Black Friday junta tudo isto: réplicas, cache, chave quente e a troca do primário no meio da noite.',
       ],
       callout: { tone: 'ideia', text: 'Antes de automatizar a troca, responda: como sei que o antigo morreu, e como garanto que ele não grava mais?' },
