@@ -31,15 +31,22 @@ for mod, corpo in re.findall(r"licoes\('([^']+)', \[(.*?)\n  \]\)", src, re.S):
         for cid in re.findall(r"'([a-z0-9-]+)'", resto):
             ensina[cid] = slug(titulo)
 
-escritos = set()
+casos = {mod: slug(t) for mod, t in re.findall(r"item\('([^']+)', 'caso', '([^']+)'", src)}
+
+# Conceito escrito -> id do item que o ensina (o `id:` de topo mais recente antes dele no arquivo).
+escritos = {}
 for f in CASOS.glob('*.ts'):
-    escritos |= set(re.findall(r"id: '([a-z0-9-]+)',\s*\n\s*termo:", f.read_text()))
+    texto = f.read_text()
+    itens = [(m.start(), m.group(1)) for m in re.finditer(r"^  id: '([a-z0-9-]+)',$", texto, re.M)]
+    for m in re.finditer(r"id: '([a-z0-9-]+)',\s*\n\s*termo:", texto):
+        escritos[m.group(1)] = next((i for pos, i in reversed(itens) if pos < m.start()), None)
 
 erros, dono = [], {}
 
 
 def registra(cid, onde, licao=None):
-    if cid in escritos and ensina.get(cid) != licao:
+    # Já escrito: só vale se o item escrito é o próprio item do doc (módulo já publicado) ou a lição dona.
+    if cid in escritos and escritos[cid] != licao and ensina.get(cid) != licao:
         erros.append(f'{onde}: conceito `{cid}` já é ensinado num item escrito')
     elif cid in dono:
         erros.append(f'{onde}: conceito `{cid}` repetido (já em {dono[cid]})')
@@ -70,7 +77,7 @@ for doc in docs:
                     erros.append(f'{doc.name}: {lid} cita tópico inexistente `{topico}`')
     for m in re.finditer(r'\*\*Conceitos novos do caso\*\*:?(.*)', texto):
         for cid in re.findall(r'`([a-z0-9-]+)`', m.group(1)):
-            registra(cid, f'{mod}/caso')
+            registra(cid, f'{mod}/caso', casos.get(mod))
     if ids != planejados.get(mod, []):
         erros.append(f'{doc.name}: lições {ids} diferem do modulos.ts {planejados.get(mod, [])}')
 
