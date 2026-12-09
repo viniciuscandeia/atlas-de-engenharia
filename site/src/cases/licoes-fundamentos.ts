@@ -758,11 +758,11 @@ export const contaDeGuardanapo = {
         },
         {
           id: 'teste',
-          label: 'Simular a promoção hoje à noite com um teste de carga, para ter certeza',
+          label: 'Simular a promoção hoje à noite com pedidos de mentira, para ter certeza',
           consequence:
             'Você passa a noite montando o teste para confirmar o que a conta já disse: 34%. Teste vale quando a conta dá perto do limite; aqui sobra folga.',
           hud: { uso: 34 },
-          scene: { update: [{ id: 'site', meta: 'teste de carga · uma noite de trabalho' }] },
+          scene: { update: [{ id: 'site', meta: 'simulação · uma noite de trabalho' }] },
         },
       ],
       recommended: 'nada',

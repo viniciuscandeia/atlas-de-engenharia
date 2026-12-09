@@ -52,7 +52,7 @@ O site foi feito para quem **não sabe nada de arquitetura ainda**: todo termo t
 | 27 | Extra: design de código | intermediário |
 | 28 | Extra: produto e times | intermediário |
 
-Publicado até agora: o módulo 1 (cinco lições e dois casos), o módulo 2 (oito lições e um caso), o módulo 3 (nove lições e um caso), o módulo 4 (dez lições e dois casos: o álbum de fotos e a segunda parte do encurtador), o módulo 5 (seis lições e um caso), o módulo 6 (sete lições e um caso), o módulo 7 (oito lições e um caso), o módulo 8 (nove lições e um caso), o módulo 9 (sete lições e um caso) e o módulo 10 (dez lições e um caso). São 210 lições e 29 casos planejados, que entram um por vez; o roteiro está em [`docs/planejamento/trilha.md`](docs/planejamento/trilha.md).
+Publicado até agora: o módulo 1 (cinco lições e dois casos), o módulo 2 (oito lições e um caso), o módulo 3 (nove lições e um caso), o módulo 4 (dez lições e dois casos: o álbum de fotos e a segunda parte do encurtador), o módulo 5 (seis lições e um caso), o módulo 6 (sete lições e um caso), o módulo 7 (oito lições e um caso), o módulo 8 (nove lições e um caso), o módulo 9 (sete lições e um caso), o módulo 10 (dez lições e um caso) e o módulo 11 (nove lições e um caso). São 210 lições e 29 casos planejados, que entram um por vez; o roteiro está em [`docs/planejamento/trilha.md`](docs/planejamento/trilha.md).
 
 ## 🧭 O encurtador, em duas partes
 
