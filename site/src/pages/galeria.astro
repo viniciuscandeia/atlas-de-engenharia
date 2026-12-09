@@ -42,6 +42,11 @@ import '../styles/case.css';
   .galeria-demo > .galeria-palco { flex: none; height: 15rem; }
   .galeria-demo.is-larga > .galeria-palco { height: 32rem; }
   .galeria-palco .stage { min-height: 0; }
+  /* Em tela estreita o .diagram vira linha (legenda ao lado do botão); sem o min-height do palco, ele
+     ficava com altura 0 e as pílulas saíam do palco. Aqui o palco tem altura fixa: volta para coluna. */
+  .galeria-palco .diagram { flex-flow: column nowrap; align-items: stretch; }
+  .galeria-palco .diagram > .stage { flex: 1 1 0; }
+  .galeria-palco .diagram-legend { flex: none; }
   .galeria-peca {
     position: relative;
     height: 15rem;
