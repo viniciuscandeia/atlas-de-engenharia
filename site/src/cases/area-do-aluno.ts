@@ -661,7 +661,7 @@ export const areaDoAluno = {
       short: 'Wi-Fi',
       title: 'O Wi-Fi da escola',
       body: [
-        'A escola tem Wi-Fi aberto para os alunos. Tudo vai por HTTPS, com HSTS, e o certificado digital se renova sozinho, com um alerta de fora antes de vencer.',
+        'A escola tem Wi-Fi aberto para os alunos. Tudo vai por HTTPS, com HSTS, e o certificado digital se renova sozinho, com um aviso automático antes de vencer.',
         'Custa ≈30 ms na primeira conexão: o login vai a ≈330 ms no p99, ainda longe de 1 s.',
       ],
       diff: [{ op: '~', text: 'Ligações dos clientes: HTTPS' }],

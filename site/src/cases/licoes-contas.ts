@@ -1928,9 +1928,9 @@ export const httpsECertificado = {
         {
           id: 'propria',
           label: 'Cifrar tudo com uma identidade do site emitida pela própria padaria',
-          consequence: 'A conexão fica cifrada, mas o navegador não conhece quem emitiu a identidade e mostra um alerta. Os clientes aprendem a clicar em "continuar" e, no dia de um ataque, clicam também.',
+          consequence: 'A conexão fica cifrada, mas o navegador não conhece quem emitiu a identidade e mostra um aviso de perigo. Os clientes aprendem a clicar em "continuar" e, no dia de um ataque, clicam também.',
           hud: { caminho: 1, conexao: 30 },
-          scene: { update: [{ id: 'ana', meta: 'alerta: "continuar mesmo assim"' }] },
+          scene: { update: [{ id: 'ana', meta: 'aviso: "continuar mesmo assim"' }] },
         },
         {
           id: 'todas',
@@ -1969,7 +1969,7 @@ export const httpsECertificado = {
       title: 'Quem garante que é a padaria?',
       body: [
         'Cifrar com um desconhecido não adianta. O navegador só aceita a conexão se o site mostrar um **certificado digital** emitido por uma autoridade que o navegador já conhece, dizendo que `bomgrao.com.br` é mesmo da padaria.',
-        'O certificado vence a cada ≈90 dias. Renovado à mão, alguém esquece e o site fica fora do ar (≈1 dia por ano, ilustrativo). Renovado sozinho, com um alerta de fora avisando antes de vencer, isso não acontece.',
+        'O certificado vence a cada ≈90 dias. Renovado à mão, alguém esquece e o site fica fora do ar (≈1 dia por ano, ilustrativo). Renovado sozinho, com um aviso automático antes de vencer, isso não acontece.',
         'E nunca se desliga a verificação do certificado "para funcionar": é exatamente ela que impede a mesa ao lado de se passar pela padaria.',
       ],
       conceitos: [
@@ -1983,7 +1983,7 @@ export const httpsECertificado = {
       callout: { tone: 'cuidado', text: 'Desligar a verificação do certificado para "funcionar" desliga a proteção inteira, sem aviso.' },
       diff: [
         { op: '+', text: 'Certificado renovado sozinho' },
-        { op: '+', text: 'Alerta de fora antes de vencer' },
+        { op: '+', text: 'Aviso automático antes de vencer' },
       ],
       hud: { fora: 0 },
       scene: {

@@ -91,10 +91,10 @@ Só reusam, sem reensinar: `slo` (Orçamento de erro), `pipeline-de-entrega` e `
 
 Resolver antes de escrever a lição que cada uma afeta:
 
-- **Palavras do texto já escrito que viram conceito depois.** A varredura do build falha quando a lição for escrita: "Métricas" (`encurtador-de-url.ts`, antes do M05), "papel" e "certificado" (mural e encurtador, antes do M02; por isso os termos planejados são "Papel de acesso" e "Certificado digital"), e "https" em exemplos de endereço. Para cada caso: reescrever a frase ou declarar `aprofunda`.
+- **Palavras do texto já escrito que viram conceito depois.** A varredura do build falha quando a lição for escrita: "Métricas" (`encurtador-de-url.ts`, resolvido no M05: virou "Medições"), "papel" e "certificado" (mural e encurtador, antes do M02; por isso os termos planejados são "Papel de acesso" e "Certificado digital"), e "https" em exemplos de endereço. Para cada caso: reescrever a frase ou declarar `aprofunda`.
 - **"Fila" como palavra comum.** Decidido no M04: o termo é só "Fila de tarefas", sem "fila" solta nas `formas`. Falta decidir se o M10 ensina "publicar e assinar" e revisa a fila de tarefas.
 - **Sem lição dona:** token de renovação (M08 ou M20?), muitas consultas pequenas por tela (o N+1 de consulta; cabe em Consulta lenta?) e segurança de uploads (Álbum e M19).
-- **Métricas novas no painel.** O M05 propõe `detectar`, `recuperar`, `achar`, `falsos`, `perdidos` e `orcamento`. M02 a M04 usam métricas `estado` novas. Elas entram em `MetricId` quando o item for escrito.
+- **Métricas novas no painel.** Resolvido para o M05: `detectar`, `recuperar`, `achar`, `falsos`, `perdidos`, `orcamento`, `volume`, `vazamento`, `series`, `reclama` e `repete` entraram com o módulo (`MetricId` é `string`). M02 a M04 usam métricas `estado` novas. Elas entram em `MetricId` quando o item for escrito.
 - **Mais palavras do M01 que viram conceito:** "ambiente" e "build" (M06), "chave-valor" e "hash" (M13), "serverless" (M15) e "sob demanda" (M12). Mesma solução: reescrever a frase ou declarar `aprofunda`.
 - **Formas de palavra comum.** Quando o termo é uma palavra do dia a dia (índice, estado, reserva, orçamento, conta, lançamento, tópico, recurso, cota), as `formas` do conceito ficam só na expressão completa ("índice invertido", "lançamento contábil"), senão a varredura acusa uso antes do ensino. Cada doc lista as suas em Pendências.
 - **Casos de pico parecidos.** A noite da promoção (M06), Venda de ingressos do festival (M11) e Página de produto na Black Friday (M12): revisar juntos para que cada um tenha um problema próprio (deploy, disputa por estoque, leitura).
@@ -105,7 +105,7 @@ Resolver antes de escrever a lição que cada uma afeta:
 - **Formato dos extras:** M27 e M28 mostram módulos de código e times no diagrama; talvez peçam um tipo de peça novo em `EntityKind` e uma legenda para a seta "depende de".
 - **Métricas novas.** Cada doc propõe as suas em Pendências; juntar numa lista única de `MetricId` antes de escrever o primeiro item do M02, para evitar sinônimos.
 - **Pendências desatualizadas.** Os docs de cada lote foram escritos em paralelo; algumas Pendências dizem que outro doc "ainda não existe" ou pedem para conferir ids. Valem os ids atuais dos docs.
-- **Ids de conceito iguais a ids de lição** (`orcamento-de-erro`, `disjuntor` e outros) são permitidos: conceitos e itens são mapas separados no `index.ts`.
+- **Ids de conceito iguais a ids de lição** (`orcamento-de-erro`, `disjuntor` e outros) são permitidos: conceitos e itens são mapas separados no `index.ts`. Confirmado no M05: `orcamento-de-erro` e `monitorar-de-fora` são conceito e lição, e o build passa.
 
 ## Antes de escrever o M02
 
@@ -203,3 +203,39 @@ Diferenças do doc:
 
 `fila-de-tarefas` e `segundo-plano` não têm "fila" nem "segundo plano" soltos nas `formas`, porque as duas palavras já aparecem no M01 e no crescimento.
 
+## Módulo 05 escrito
+
+Escrito em 2026-12-09, a partir de `docs/planejamento/modulos/05-ver-o-sistema.md`. As seis lições estão em `site/src/cases/licoes-ver.ts`, com o Cine Aurora (cinema de rua que vende ingressos pelo site) como fio condutor; o caso está em `site/src/cases/delivery-de-madrugada.ts`. Cada lição abre com o problema e uma revisão e fecha com transferência, e ensina:
+
+- L1 Logs estruturados: log, nível do log, log estruturado, id de correlação, uma linha por requisição (evento largo)
+- L2 Métricas: métrica, taxa, erros e duração, série, rótulo, cardinalidade
+- L3 Alertas que acordam por motivo certo: alerta, sintoma e causa, falso alarme, acordar alguém ou abrir chamado, roteiro do alerta
+- L4 Orçamento de erro: indicador (SLI), orçamento de erro, janela móvel do SLO, taxa de queima, política do orçamento
+- L5 Monitorar de fora: monitorar de fora (caixa-preta), sonda, jornada de teste, pontos de observação, pedido de teste marcado, vigiar o próprio alerta
+- L6 Incidente e postmortem: incidente, comando do incidente, mitigar antes de entender, postmortem, análise sem culpa, fatores contribuintes
+
+O caso **O delivery que caía de madrugada** (16 passos, ~30 min) ensina tempo para perceber e para recuperar, falha silenciosa, idade do item mais antigo da fila, marca de mudança no painel, silêncio não é saúde (ausência de sinal) e comparar com a mesma hora da semana passada. O painel tem 7 métricas (a faixa rola); o custo se chama "Custo de ver o sistema", porque "telemetria" não é ensinada. O SLO do M01 é só reusado. A revisão fica no segundo passo de cada item, depois do problema, como no M03 e na L1 do M04.
+
+Diferenças do doc:
+
+- Caso, ordem dos passos: o primeiro passo é o problema (sistema, pedido do dono e os dois relógios) e o segundo é a revisão, porque exercício não muda o palco. Os passos 1 e 2 do doc viraram um só, e o caso ficou com 16 passos.
+- Caso, relógios: a falha começa às 2h00 com a tarefa e acaba às 4h00, então `detectar` parte de 360 min (não 350) e `recuperar` de 120. Os dois contam desde o começo da falha, e os pedidos perdidos saem sempre de minutos de falha × 400 ÷ 120 × 25%: mitigar dá 3 + 9 = 12 min e 10 perdidos (não 15 min e 12), achar o defeito no código dá 90 min e 75, reiniciar as instâncias dá 48 min e 40 + 10 derrubados = 50.
+- Caso, custo: preço explícito de ≈R$ 50 por mês a cada GB por dia de log num lugar de busca. Detalhe máximo custa R$ 1.000 (não R$ 2.400); o id do restaurante como rótulo custa ≈R$ 5.900 no total (R$ 15 por mil séries, não R$ 6.000); o pedido real do robô, ≈R$ 4.150 (R$ 650 + R$ 3.500 em taxas e estornos).
+- Caso, alerta pelo ritmo de gasto: a regra avisa quando, na última hora, se gastou 2% do orçamento (ritmo ≈13 numa janela de 28 dias, limiar ≈1,34%, não o ritmo 14,4 de uma janela de 30 dias). O limiar é alcançado em ≈3,2 min, mas um pedido só conta como ruim 5 min depois de feito: o aviso chega em ≈8 min (o doc dizia 3,5), e `detectar` vai de 15 para 8, não para 4. No passo 12, às 3h07 só o robô toca; o alerta de ritmo confirma às 3h12.
+- Caso, passo do robô: a opção "página inicial" deixa `detectar` em ≈8 min (o alerta pelo ritmo já pega a falha calada desde o passo anterior) e só soma R$ 150; o doc dizia 350.
+- Caso, passo da meta: o cupom traz 40% mais pedidos só na madrugada (promoção da meia-noite), de onde saem 140 perdidos por noite e −250% (com 40% a mais no dia todo, o orçamento cresceria junto). "Baixar a meta para 99%" também lança o cupom: 140 perdidos e saldo 1 − 3.920 ÷ 11.200 = 65% (o doc dizia 75% e 100 perdidos); o alerta de ritmo passa a exigir ≈13,4% de falha (≈37 min), então quem avisa volta a ser a regra de 5 min, em ≈15 (o doc dizia que nenhum alerta toca). A recomendada adia o cupom ≈1 semana, até a correção da madrugada estar no ar: a política pausa só o que aumenta a parte que quebra, e o saldo volta aos poucos.
+- Caso, fila de avisos: o trabalhador fica preso esperando o banco e a fila para de andar; quando ele tenta, desiste sem registrar. Às 3h, a fila tem ≈150 pedidos parados (47 min × 3,3 por minuto), não 40; a regra "fila com mais de 100" só tocaria depois de ≈30 min parada. A idade da fila chega ao painel pela ligação App → Métricas, sem ligação própria da fila, para não cruzar a ligação App → Logs no desenho.
+- Caso, postmortem: a tarefa roda em lotes pequenos de volta às 2h (Ana, dia 10), não às 5h; o trabalhador registra e conta toda desistência (Leo, dia 12).
+- Caso, premissas: só as contas, sem a configuração que a decisão escolhe ("pedido de teste", "incidente bem conduzido"). P9 diz que os R$ 400 de hoje pagam disco e cópias dos arquivos nas instâncias.
+- Caso, revisão e transferência sem efeito no palco: a revisão do trabalhador não mexe em `perdidos`, e a transferência da farmácia não troca peças no diagrama nem mexe em `detectar`.
+- Caso, diagrama em 5 × 3: sem cache nem fotos como peças (ficam no texto), um nó "Robôs" com "3 lugares", restaurante de teste como parte de Restaurantes, Plantão no lugar do Suporte e a tarefa com o rótulo "Tarefa noturna" (ela muda para as 3h no passo 12). O estacionamento entra no resumo. Logs são `armazem` (volume guardado, que o App não consulta), nas lições e no caso; Métricas seguem `banco`, porque o painel as consulta a cada minuto.
+- L1: a errada "como hoje" virou "frases como hoje, mas todas num lugar só" (≈25 min), para mudar o painel. A errada do pedido inteiro é "uma linha por requisição, com o pedido inteiro copiado nela" e pesa 0,3 GB por dia. O termo `id-de-requisicao` é "Id de correlação" (forma "id de requisição"), porque o id liga todas as requisições da compra, como no atlas. A linha de exemplo é a do trabalhador (`tarefa=enviar_ingresso`, timeout no servidor de e-mail), porque `/pagar` não espera o e-mail. O evento largo é ensinado depois da decisão, porque a decisão já revela dois conceitos; a opção "uma linha por requisição" não usa o termo.
+- L2: preço explícito de R$ 2,50 por mil séries, com mínimo de R$ 50 (72 séries custam o mínimo); o caso usa outro serviço, a R$ 15 por mil. "Nenhum detalhe" dá 3 séries, uma por instância. A rota `/pagar` falha desde 19h30, a mesma hora da L6. A métrica de séries só entra no painel na decisão, depois de a série ser ensinada; o saldo da L4, idem.
+- L3: a errada "CPU acima de 70%" virou "CPU acima de 90%, para tocar menos" (em 3 noites o trailer chega a 92%: 3 falsos por semana), porque a regra de 70% é o ponto de partida; o alerta de compras percebe em ≈7 min, e o aviso que sobra por semana se resolve sozinho. Cartão recusado é "pela operadora do cartão", para não confundir com a peça Banco. Chamados é `arquivo` (uma lista), não `nota`.
+- L4: o exemplo de ritmo 20 (1 em 10, 1,4 dia) ficou genérico; a estreia, com 450 de 3.000 compras ruins no dia, é ritmo 30. "Baixar a meta para 99%" vem junto de lançar amanhã: saldo 21% (não 46%) e as mesmas ≈12 reclamações por semana de lançar, porque as 210 compras quebram igual. A premissa diz que a estreia foi a única falha da janela.
+- L5: a errada "de dentro da hospedagem" mantém os 180 min e muda o diagrama (o robô liga direto no App, sem passar pelo certificado). As premissas não dizem mais "3 lugares, 2 de 3": isso é a resposta da decisão.
+- L6: a revisão não diz "incidente" (o termo é da própria lição). "Mitigar" é pausar o envio de e-mails, sem voltar versão (M06). No postmortem, a errada "mais cuidado" muda só o diagrama. As três pessoas do canal são Ana, Beto e Caio, cada uma uma peça `ator` (a multidão `pessoas` é para quatro ou mais).
+- Rótulos das opções: a recomendada é a mais curta em 8 das 29 decisões (uma por lição, duas no caso) e nunca a mais longa (conferido de novo depois da revisão).
+- Termos que colidiam: "Métricas e SLO" (encurtador) virou "Medições e SLO"; os cinco usos de "alerta" no M02 (lição HTTPS e certificado e o Wi-Fi da área do aluno) viraram "aviso de perigo" e "aviso automático". "Painel", "plantão" e "orçamento" seguem como palavras comuns; `orcamento-de-erro` só tem "orçamento de erro" nas formas, `nivel-do-log` só "nível do log", e `pedido-de-teste-marcado` não tem "pedido de teste" (o M03 usa a expressão).
+
+`modulos.ts` não mudou: nenhum item do M05 tinha `ensina`, e os planejados continuam lá porque o escrito de mesmo id os substitui na trilha (e `verificar_trilha.py` compara os ids do doc com eles).
