@@ -206,12 +206,6 @@ export const encurtadorCrescimento = {
           formas: ['instâncias'],
           aprofunda: 'mais-de-um-servidor',
         },
-        {
-          id: 'bloqueio-de-linha',
-          termo: 'Bloqueio de linha',
-          texto: 'Enquanto uma escrita altera uma linha do banco, as outras escritas na mesma linha esperam a vez.',
-          aprofunda: 'edicao-concorrente',
-        },
       ],
       options: [
         {

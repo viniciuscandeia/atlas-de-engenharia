@@ -50,7 +50,7 @@ export const mural = {
       scene: {
         add: [
           { id: 'sindico', kind: 'ator', label: 'Síndico', col: 0, row: 0 },
-          { id: 'moradores', kind: 'cliente', label: 'Moradores', col: 0, row: 2 },
+          { id: 'moradores', kind: 'pessoas', label: 'Moradores', col: 0, row: 2 },
           { id: 'q', kind: 'nota', label: '?', col: 2, row: 1 },
         ],
         addLinks: [

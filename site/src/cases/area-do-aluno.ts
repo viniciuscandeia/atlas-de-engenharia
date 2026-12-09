@@ -61,10 +61,10 @@ export const areaDoAluno = {
       hud: { pico: null, p99: null, 'contas-em-risco': null, 'acesso-indevido': null, chamados: null },
       scene: {
         add: [
-          { id: 'alunos', kind: 'cliente', label: 'Alunos', col: 0, row: 0 },
-          { id: 'responsaveis', kind: 'cliente', label: 'Responsáveis', col: 0, row: 1 },
-          { id: 'professores', kind: 'ator', label: 'Professores', col: 0, row: 2 },
-          { id: 'secretaria', kind: 'ator', label: 'Secretaria', col: 2, row: 2 },
+          { id: 'alunos', kind: 'pessoas', label: 'Alunos', col: 0, row: 0 },
+          { id: 'responsaveis', kind: 'pessoas', label: 'Responsáveis', col: 0, row: 1 },
+          { id: 'professores', kind: 'pessoas', label: 'Professores', col: 0, row: 2 },
+          { id: 'secretaria', kind: 'pessoas', label: 'Secretaria', col: 2, row: 2 },
           { id: 'q', kind: 'nota', label: '?', col: 2, row: 1 },
         ],
         addLinks: [

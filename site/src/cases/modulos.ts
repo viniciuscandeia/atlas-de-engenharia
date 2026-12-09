@@ -85,7 +85,7 @@ export const planejados: Planejado[] = [
     ['Validação de entrada', 'Recusar dado ruim na porta.'],
     ['Erros que ajudam', 'Dizer o que deu errado a quem pode resolver.'],
     ['Transação', 'Tudo ou nada no banco.'],
-    ['Edição concorrente', 'Duas pessoas editando a mesma coisa.', ['bloqueio-de-linha']],
+    ['Edição concorrente', 'Duas pessoas editando a mesma coisa.'],
     ['Datas e horas', 'Guardar o instante certo e mostrar a hora certa.'],
     ['Consulta lenta', 'Ler o plano da consulta e criar o índice que falta.'],
     ['Testes automatizados', 'Mudar sem medo de quebrar.'],
