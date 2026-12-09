@@ -142,7 +142,7 @@ export const planejados: Planejado[] = [
     ['Limite de uso e cotas', 'Quanto cada cliente pode pedir, e o que acontece quando passa.'],
     ['Versionar sem quebrar', 'Mudar a API sem derrubar quem já usa.'],
     ['Webhook enviado', 'Avisar o parceiro com assinatura e nova tentativa.'],
-    ['Porta de entrada', 'Um gateway na frente: autenticação, limite e roteamento num lugar.'],
+    ['Porta de entrada', 'Uma porta na frente: chave, limite e roteamento num lugar.'],
     ['Pensar como atacante', 'Listar ameaças antes de abrir a porta.'],
   ]),
   item('08-abrir-a-api-para-outros', 'caso', 'API de fretes para lojas parceiras', 'Lojas cotam e contratam frete pela API.'),

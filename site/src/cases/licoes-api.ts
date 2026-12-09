@@ -402,25 +402,25 @@ export const paginacaoPorCursor = {
       exercicio: 'revisao',
       short: 'Revisão',
       title: 'Lembra da lição Desenho de API?',
-      prompt: 'O Racha pede a reserva rsv_8f3k2, que foi cancelada e apagada. O que a API responde?',
+      prompt: 'O Racha pede a reserva rsv_8f3k3, um número que não existe: o app trocou um dígito. O que a API responde?',
       body: ['Uma pergunta de uma lição anterior, antes de seguir. Responda de cabeça.'],
       options: [
         {
           id: '200',
           label: 'Código 200, com o corpo vazio, já que não há nada para mostrar',
-          consequence: 'O app não sabe se a reserva sumiu ou se veio vazia por defeito, e o jogador continua vendo a reserva.',
+          consequence: 'O app não sabe se errou o número ou se a resposta veio vazia por defeito, e segue como se estivesse tudo certo.',
           hud: {},
         },
         {
           id: '404',
           label: 'Código 404, com `reserva_inexistente` no formato de sempre',
-          consequence: 'Isso: o pedido é que tem um problema, a reserva não existe. O app tira a reserva da tela.',
+          consequence: 'Isso: o pedido é que tem um problema, a reserva não existe. O app confere o número que guardou.',
           hud: {},
         },
         {
           id: '500',
-          label: 'Código 500, porque a reserva deveria estar lá',
-          consequence: 'O app entende falha da Quadra Livre e repete, à toa: a reserva não vai voltar.',
+          label: 'Código 500, porque a busca no banco não achou nada',
+          consequence: 'O app entende falha da Quadra Livre e repete, à toa: o número continua não existindo.',
           hud: {},
         },
       ],
@@ -460,7 +460,7 @@ export const paginacaoPorCursor = {
         {
           id: 'livro',
           label: 'Página N de 100 itens, como as páginas de um livro',
-          consequence: 'A página 1.300 faz o banco ler e descartar 129.900 linhas antes de entregar 100: p99 de 1.800 ms. E a lista vem da mais nova para a mais antiga: cada reserva nova no meio da sincronização empurra tudo uma posição, e cada cancelada puxa. ≈7 reservas puladas ou repetidas por sincronização, no sábado à tarde.',
+          consequence: 'A página 1.300 faz o banco ler e descartar 129.900 linhas antes de entregar 100: p99 de 1.800 ms. E a lista vem da mais nova para a mais antiga: cada reserva nova no meio da sincronização empurra tudo uma posição, e cada reserva apagada por engano de cadastro puxa. ≈7 reservas puladas ou repetidas por sincronização, no sábado à tarde.',
           hud: { 'p99-pagina': 1800, puladas: 7, falham: 0 },
         },
         {
@@ -471,7 +471,7 @@ export const paginacaoPorCursor = {
         },
         {
           id: 'cursor',
-          label: 'Páginas de até 100 com marcador de onde continuar',
+          label: 'Páginas de 100, com marcador e ordem por criação e número',
           consequence: 'Cada página leva 30 ms no p99, da primeira à última, e nenhuma reserva é pulada nem repetida, mesmo com o clube reservando no meio.',
           hud: { 'p99-pagina': 30, puladas: 0, falham: 0 },
         },
@@ -505,7 +505,7 @@ export const paginacaoPorCursor = {
       title: 'Por que a página 1.300 sai cara',
       body: [
         '"Página 1.300 de 100 itens" quer dizer, para o banco, "pule 129.900 e traga 100". Ele não tem como saltar direto: lê e descarta as 129.900, a varredura que o módulo 3 mostrou na consulta lenta. Quanto mais fundo, mais caro.',
-        'E a lista se mexe por baixo. Com a mais nova primeiro, uma reserva que entra empurra todas uma posição: a última da página 12 vira a primeira da 13 e chega duas vezes. Uma cancelada puxa todas, e a primeira da página seguinte some. O cursor não sofre disso, porque não conta posições: lembra o último item entregue.',
+        'E a lista se mexe por baixo. Com a mais nova primeiro, uma reserva que entra empurra todas uma posição: a última da página 12 vira a primeira da 13 e chega duas vezes. Uma reserva apagada por engano de cadastro puxa todas, e a primeira da página seguinte some. O cursor não sofre disso, porque não conta posições: lembra o último item entregue.',
       ],
       conceitos: [
         {
@@ -851,7 +851,7 @@ export const chaveDeApi = {
       title: 'Trocar a chave sem parar o parceiro',
       body: [
         'Chaves se trocam: por rotina, como os segredos do módulo 4, ou porque alguém da equipe do parceiro saiu. Se a nova entrasse e a antiga morresse no mesmo instante, o parceiro teria de trocar nos servidores dele no segundo exato.',
-        'Então a nova entra, e a antiga vale mais 7 dias. A Quadra Livre registra quando cada chave foi usada pela última vez; quando a antiga passa um dia inteiro sem uso, o parceiro já trocou, e ela é revogada antes do prazo.',
+        'Então a nova entra, e a antiga vale mais 7 dias. A Quadra Livre registra quando cada chave foi usada pela última vez; quando a antiga passa 7 dias sem uso, ou o parceiro confirma a troca, ela é revogada.',
       ],
       conceitos: [
         {
@@ -1123,7 +1123,7 @@ export const acessoDelegado = {
       scene: {
         trace: [
           { link: 'jogador-app', kind: 'req', note: 'aprovo' },
-          { link: 'jogador-racha', kind: 'res', reverse: true, note: 'volta?code=x7Q2' },
+          { link: 'jogador-racha', kind: 'req', note: 'volta?code=x7Q2' },
           { link: 'racha-app', kind: 'req', note: 'código + segredo' },
           { link: 'racha-app', kind: 'res', reverse: true, note: 'permissão' },
         ],
@@ -1354,8 +1354,8 @@ export const limiteDeUsoECotas = {
         {
           id: 'memoria',
           label: 'Teto por chave, e cada instância conta os pedidos na própria memória',
-          consequence: 'Cada uma das 3 instâncias deixa passar 10 por segundo, então o teto real é 30, e vira 40 quando entrar uma quarta: carga 24%. E quando o balanceador manda vários pedidos seguidos de um parceiro à mesma instância, ele é recusado antes do teto que contratou: ≈300 por dia.',
-          hud: { carga: 24, 'p99-outros': 150, recusados: 300, repetidas: 0 },
+          consequence: 'Para o teto somar 10, cada uma das 3 instâncias deixa passar 10 ÷ 3 ≈ 3 por segundo, e a conta muda a cada instância que entra ou sai. A carga fica em (10 + 30) ÷ 250 = 16%. Mas quando o balanceador manda vários pedidos seguidos de um parceiro à mesma instância, ele é recusado abaixo dos 10 que contratou: ≈300 por dia.',
+          hud: { carga: 16, 'p99-outros': 120, recusados: 300, repetidas: 0 },
           scene: { update: [{ id: 'app', meta: 'conta em cada uma', state: 'ok' }] },
         },
         {
@@ -1374,7 +1374,7 @@ export const limiteDeUsoECotas = {
       recommended: 'chave',
       explanation: [
         'É o **limite por cliente**: o teto é da chave de API, não do IP nem da instância. As 3 instâncias somam os pedidos num contador compartilhado, num cache, e o teto não muda quando entra uma instância nova.',
-        'A folga é a **rajada permitida**: taxa de fundo de 10 por segundo, e até 50 de uma vez. Uma academia que abre a agenda e pede 30 horários num instante passa; quem sustenta 300 por segundo, não. O pedido acima do teto recebe **429**, "pedidos demais", no formato único de erro.',
+        'A folga é a **rajada permitida**: taxa de fundo de 10 por segundo, e até 50 de uma vez. Uma academia que abre a agenda e pede 30 horários num instante passa; quem sustenta 300 por segundo, não. O pedido acima do teto recebe **429**, "pedidos demais", no formato único de erro. Recusar custa uma consulta ao contador, muito menos que montar os horários; por isso a carga conta só o que passa.',
       ],
       diff: [
         { op: '+', text: 'Teto por chave: 10/s, rajada de 50' },
@@ -1402,7 +1402,7 @@ export const limiteDeUsoECotas = {
       short: 'Origem',
       title: 'O teto por IP continua, para quem não tem chave',
       body: [
-        'No crescimento do encurtador, o teto era por endereço IP, e lá estava certo: quem criava link não tinha conta nem chave. Aqui, ele serve para a parte da API que se chama sem chave, como a busca pública de horários e o cadastro de parceiro: 5 pedidos por segundo por IP, para um robô não varrer tudo.',
+        'No crescimento do encurtador, o teto por endereço IP valia para quem criava link sem conta, e lá estava certo. Aqui, ele serve para a parte da API que se chama sem chave, como a busca pública de horários e o cadastro de parceiro: 5 pedidos por segundo por IP, para um robô não varrer tudo.',
         'Para parceiros, não serve. Vários saem pelo mesmo IP da nuvem e seriam recusados juntos, e quem quer passar do teto troca de IP quando quer. A chave, que identifica o parceiro, é a medida certa.',
       ],
       conceitos: [
@@ -1439,7 +1439,7 @@ export const limiteDeUsoECotas = {
         {
           id: 'cota-de-uso',
           termo: 'Cota de uso',
-          texto: 'Quanto uma chave pode usar num período longo, conforme o plano: aqui, 300 mil chamadas por mês no grátis e 5 milhões no profissional. Esgotada, esperar segundos não adianta.',
+          texto: 'Quanto um parceiro pode usar num período longo, somando as chaves dele, conforme o plano: aqui, 300 mil chamadas por mês no grátis e 5 milhões no profissional. Esgotada, esperar segundos não adianta.',
           formas: ['cotas de uso'],
         },
         {
@@ -1474,7 +1474,7 @@ export const limiteDeUsoECotas = {
       title: 'Ligar a regra sem surpresa',
       body: [
         'Uma regra nova de limite pode recusar quem não devia. Então ela roda uma semana só registrando quem bloquearia, no log e numa métrica por chave, sem bloquear ninguém.',
-        'Na semana de observação apareceram duas academias que passam de 10 por segundo por 3 s às 7h, quando abrem a agenda do dia: 30 pedidos de uma vez, dentro da rajada de 50. E o app de torneios, avisado com uma semana de antecedência, já tinha baixado o ritmo. Quando a regra liga, nenhum pedido legítimo é recusado.',
+        'Na semana de observação apareceram duas academias que pedem 30 horários de uma vez às 7h, quando abrem a agenda do dia: acima de 10 por segundo, mas dentro da rajada de 50. E o app de torneios, avisado com uma semana de antecedência, já tinha baixado o ritmo. Quando a regra liga, nenhum pedido legítimo é recusado.',
       ],
       conceitos: [
         {
@@ -1573,7 +1573,7 @@ export const versionarSemQuebrar = {
   ],
   premises: [
     { id: 'P1', text: 'Na primeira versão da API, o campo `preco` saiu como texto: "120,00".' },
-    { id: 'P2', text: 'O time quer o preço em centavos inteiros com a moeda, como no módulo 7: `{"valor": 12000, "moeda": "BRL"}`.' },
+    { id: 'P2', text: 'O time quer o preço em centavos inteiros com a moeda, como no módulo 7: `{"centavos": 12000, "moeda": "BRL"}`.' },
     { id: 'P3', text: 'Os 30 parceiros leem `preco`. Hoje há uma versão da API no ar, e o time gasta ≈2 h por semana mantendo-a.' },
   ],
   metrics: [metricasApi.quebradas, metricasApi.versoes, metricasApi.manutencao],
@@ -1585,7 +1585,7 @@ export const versionarSemQuebrar = {
       title: 'Um campo que nasceu errado',
       body: [
         'O `preco` nasceu como texto, "120,00", do jeito que a tela mostrava. Os parceiros sofrem com ele: cada um converte de um jeito, um app de academia lê "1.200,00" como 1,2 real, e ninguém sabe a moeda.',
-        'O time quer `{"valor": 12000, "moeda": "BRL"}`, centavos inteiros com a moeda, como manda o módulo 7. A mudança em si é uma linha. O difícil é que 30 sistemas, que a Quadra Livre não controla, leem esse campo hoje.',
+        'O time quer `{"centavos": 12000, "moeda": "BRL"}`, centavos inteiros com a moeda, como manda o módulo 7. A mudança em si é uma linha. O difícil é que 30 sistemas, que a Quadra Livre não controla, leem esse campo hoje.',
       ],
       diff: [{ op: '+', text: 'preco: "120,00", lido pelos 30 parceiros' }],
       hud: { quebradas: 0, versoes: 1, manutencao: 2 },
@@ -1681,26 +1681,26 @@ export const versionarSemQuebrar = {
         {
           id: 'ao-lado',
           label: 'Campo novo ao lado e data marcada para desligar o antigo',
-          consequence: 'O campo `valor` entra hoje, e `preco` continua preenchido como sempre. Quem não mudar não quebra; quem mudar já usa o novo. Uma versão no ar.',
+          consequence: 'O campo `preco_em_centavos` entra hoje, e `preco` continua preenchido como sempre. Quem não mudar não quebra; quem mudar já usa o novo. Uma versão no ar.',
           hud: { quebradas: 0, versoes: 1, manutencao: 2 },
         },
       ],
       recommended: 'ao-lado',
       explanation: [
-        'Acrescentar `valor` ao lado de `preco` é uma **mudança compatível**: quem lê `preco` continua lendo, e ninguém percebe. É o "expandir, migrar, contrair" da migração de esquema do módulo 6, agora no contrato: expande com o campo novo, os parceiros migram, e o antigo sai depois.',
+        'Acrescentar `preco_em_centavos` ao lado de `preco` é uma **mudança compatível**: quem lê `preco` continua lendo, e ninguém percebe. É o "expandir, migrar, contrair" da migração de esquema do módulo 6, agora no contrato: expande com o campo novo, os parceiros migram, e o antigo sai depois.',
         'O "depois" tem data: o **prazo de desativação**, 6 meses. Ele vai na documentação, num guia de migração com exemplo, e em cada resposta que ainda traz `preco`, num cabeçalho de aviso que diz a data.',
       ],
       diff: [
-        { op: '+', text: 'Campo valor: {"valor": 12000, "moeda": "BRL"}' },
+        { op: '+', text: 'preco_em_centavos: {"centavos": 12000, "moeda": "BRL"}' },
         { op: '~', text: 'preco continua, com data para sair: 6 meses' },
       ],
       hud: { quebradas: 0, versoes: 1, manutencao: 2 },
       scene: {
-        update: [{ id: 'app', meta: 'preco + valor' }],
+        update: [{ id: 'app', meta: 'preco + centavos' }],
         add: [{ id: 'guia', kind: 'arquivo', label: 'Guia de migração', col: 2, row: 0, meta: 'prazo: 6 meses' }],
         trace: [
           { link: 'parceiros-app', kind: 'req', note: 'GET /quadras/q_81' },
-          { link: 'parceiros-app', kind: 'res', reverse: true, note: 'preco + valor' },
+          { link: 'parceiros-app', kind: 'res', reverse: true, note: 'preco + centavos' },
         ],
       },
       aprofundar: ['apis-e-contratos/14-compatibilidade-e-evolucao-de-schema', 'apis-e-contratos/17-deprecacao-e-sunset'],
@@ -1712,7 +1712,7 @@ export const versionarSemQuebrar = {
       short: 'Quebra',
       title: 'O que quebra, e quem não quebra',
       body: [
-        'Trocar o tipo de `preco` quebraria; acrescentar `valor`, não. A lista do que quebra é curta e vale decorar: remover ou renomear um campo, mudar o tipo ou o significado dele, e apertar uma validação que antes passava, como passar a exigir um campo que era opcional.',
+        'Trocar o tipo de `preco` quebraria; acrescentar `preco_em_centavos`, não. A lista do que quebra é curta e vale decorar: remover ou renomear um campo, mudar o tipo ou o significado dele, e apertar uma validação que antes passava, como passar a exigir um campo que era opcional.',
         'O outro lado também conta. O contrato da Quadra Livre avisa, desde o primeiro dia, que campos novos podem aparecer e que `status` pode ganhar valores. O parceiro bem escrito ignora o que não conhece e trata um `status` estranho como "outro". Com ele, acrescentar é sempre seguro.',
       ],
       conceitos: [
@@ -1766,24 +1766,24 @@ export const versionarSemQuebrar = {
       short: 'Medir',
       title: 'Desligar quando ninguém mais usa',
       body: [
-        'No mês 5, quem ainda lê `preco`? A resposta não pode ser um palpite. O App registra, em cada chamada, a versão e se a resposta ainda levou o campo antigo, junto com a chave de quem chamou: no log e numa métrica por parceiro, como no módulo 5.',
-        'A métrica mostra 2 parceiros ainda lendo `preco` no mês 5. O time liga para os dois, e eles mudam. No dia marcado, o uso está em zero, e o campo sai sem quebrar ninguém.',
+        'No mês 5, quem ainda depende de `preco`? O servidor não vê o que o parceiro lê na resposta, então o palpite não serve: quem migra avisa. O guia pede que, depois de mudar, o parceiro chame com `?sem_preco=1`, e a resposta dele sai sem `preco`. O App registra, em cada chamada, a versão, a chave e se veio esse sinal: no log e numa métrica por parceiro, como no módulo 5.',
+        'A métrica mostra 2 parceiros que ainda não mandam o sinal no mês 5. O time liga para os dois, e eles mudam. No dia marcado, o uso está em zero, e o campo sai sem quebrar ninguém.',
       ],
       conceitos: [
         {
           id: 'uso-por-versao',
           termo: 'Uso medido por versão',
-          texto: 'A versão de cada chamada, e o uso do campo antigo, vão no log e numa métrica, junto com a chave de quem chamou. Desliga-se quando o uso chega a zero; antes disso, chama-se quem ainda falta.',
+          texto: 'A versão de cada chamada, e se quem chamou já pediu o formato novo, vão no log e numa métrica, junto com a chave. Desliga-se quando ninguém mais chama sem o formato novo; antes disso, chama-se quem ainda falta.',
         },
       ],
       diff: [
-        { op: '+', text: 'Métrica: quem ainda lê preco, por parceiro' },
+        { op: '+', text: 'Métrica: quem ainda não pede sem_preco, por parceiro' },
         { op: '-', text: 'preco sai no prazo, com uso zero' },
       ],
       hud: {},
       scene: {
-        update: [{ id: 'app', meta: 'mede quem lê preco' }, { id: 'guia', meta: 'uso de preco: 0' }],
-        trace: [{ link: 'parceiros-app', kind: 'req', note: 'lê valor' }],
+        update: [{ id: 'app', meta: 'mede o sinal' }, { id: 'guia', meta: 'faltam 0' }],
+        trace: [{ link: 'parceiros-app', kind: 'req', note: '?sem_preco=1' }],
       },
       aprofundar: ['apis-e-contratos/17-deprecacao-e-sunset', 'apis-e-contratos/16-versionamento-de-api'],
       pratica: {
@@ -1809,8 +1809,8 @@ export const versionarSemQuebrar = {
         },
         {
           id: 'lado',
-          label: '`distrito` ao lado, prazo para `bairro` e medir quem lê',
-          consequence: 'Isso: ninguém quebra, todos têm data, e a prefeitura sabe quem avisar antes de tirar.',
+          label: '`distrito` ao lado, prazo para `bairro`, medir quem migrou',
+          consequence: 'Isso: ninguém quebra, todos têm data, e quem migrou pede a resposta sem `bairro`; a prefeitura sabe quem avisar antes de tirar.',
           hud: {},
         },
         {
@@ -1871,13 +1871,13 @@ export const webhookEnviado = {
   formato: 'licao',
   modulo,
   objetivos: [
-    'Trocar milhões de perguntas por centenas de avisos',
+    'Trocar milhões de perguntas por milhares de avisos',
     'Entregar cada aviso mesmo com o parceiro fora do ar, sem atrasar os outros',
     'Mandar avisos que não vazam dados nem abrem a rede interna',
   ],
   premises: [
     { id: 'P1', text: 'Os 30 parceiros perguntam "mudou alguma coisa?" a cada 30 s, em média para 40 clubes cada: 30 × 40 × 2.880 ≈ 3,5 milhões de perguntas por dia, ≈40 por segundo.' },
-    { id: 'P2', text: 'Por dia acontecem ≈600 cancelamentos e remarcações.' },
+    { id: 'P2', text: 'Por dia acontecem ≈600 cancelamentos e remarcações. Cada clube é acompanhado por ≈10 parceiros (30 × 40 ÷ 120).' },
     { id: 'P3', text: 'Um clube cancela uma reserva pelo site da Quadra Livre em 150 ms (p99).' },
   ],
   metrics: [metricasApi.perdidos, metricasApi.p99Cancelar, metricasApi.atraso],
@@ -1888,7 +1888,7 @@ export const webhookEnviado = {
       short: 'Perguntas',
       title: '3,5 milhões de perguntas para 600 novidades',
       body: [
-        'Para saber se um horário vagou, cada parceiro pergunta a cada 30 s, para cada clube que acompanha: ≈3,5 milhões de perguntas por dia. Quase todas recebem "nada mudou". Acontecem ≈600 cancelamentos e remarcações por dia: 600 avisos dariam a mesma informação.',
+        'Para saber se um horário vagou, cada parceiro pergunta a cada 30 s, para cada clube que acompanha: ≈3,5 milhões de perguntas por dia. Quase todas recebem "nada mudou". Acontecem ≈600 cancelamentos e remarcações por dia, e cada clube é acompanhado por ≈10 parceiros (30 × 40 ÷ 120): ≈6.000 avisos dariam a mesma informação.',
         'No módulo 7, a Cooperativa Raiz recebia o webhook do provedor de pagamento. Agora a Quadra Livre é quem manda: cada parceiro cadastra um endereço e os tipos de aviso que quer, e a Quadra Livre o chama quando uma reserva muda. Do lado de quem manda, as perguntas são outras: e se o parceiro estiver fora do ar?',
       ],
       diff: [
@@ -1968,7 +1968,7 @@ export const webhookEnviado = {
         {
           id: 'uma-vez',
           label: 'Mandar uma vez, logo depois de gravar o cancelamento',
-          consequence: 'Todo parceiro sai do ar de vez em quando, nem que seja por um deploy de 2 min. Cada aviso que cai nesse minuto some: ≈25 avisos perdidos por semana, e o app mostra horário livre que já foi reservado.',
+          consequence: 'Todo parceiro sai do ar de vez em quando, nem que seja por um deploy de 2 min. Cada aviso que cai nesses minutos some: ≈25 avisos perdidos por semana, e o app mostra horário livre que já foi reservado.',
           hud: { perdidos: 25, 'p99-cancelar': 150, atraso: 0.1 },
           scene: { update: [{ id: 'trab', meta: 'tenta uma vez' }] },
         },
@@ -1982,7 +1982,7 @@ export const webhookEnviado = {
         {
           id: 'dez',
           label: 'Repetir a cada 10 s, sem prazo, na mesma fila para todos os parceiros',
-          consequence: 'O parceiro fora há 2 dias recebe 17.280 tentativas de cada aviso (2 × 86.400 ÷ 10). Essas tentativas ocupam a fila que todos dividem, e o aviso do parceiro que está bem espera atrás: atraso de 0,1 para 45 min.',
+          consequence: 'O parceiro fora há 2 dias é chamado 17.280 vezes por aviso (2 × 86.400 ÷ 10). Essas tentativas ocupam a fila que todos dividem, e o aviso do parceiro que está bem espera atrás: atraso de 0,1 para 45 min.',
           hud: { perdidos: 0, 'p99-cancelar': 150, atraso: 45 },
           scene: { update: [{ id: 'fila', meta: '17.280 tentativas', state: 'sobrecarga' }] },
         },
@@ -2002,7 +2002,7 @@ export const webhookEnviado = {
       diff: [
         { op: '+', text: 'Uma fila de avisos por parceiro' },
         { op: '+', text: 'Reenvio: 1 min, 5 min, 30 min… até 3 dias; 410 para' },
-        { op: '~', text: '≈3,5 milhões de perguntas por dia viram ≈600 avisos' },
+        { op: '~', text: '≈3,5 milhões de perguntas por dia viram ≈6.000 avisos' },
       ],
       hud: { perdidos: 0, 'p99-cancelar': 150, atraso: 0.1 },
       scene: {
@@ -2065,14 +2065,14 @@ export const webhookEnviado = {
       short: 'Enxuto',
       title: 'O que vai no aviso, e para onde',
       body: [
-        'O aviso leva pouco: `{"tipo": "reserva.cancelada", "reserva": "rsv_8f3k2", "versao": 7}`. Nada do nome do jogador nem do valor. O parceiro que quer o resto busca pela API, com a chave dele, e sempre lê o estado atual: se dois avisos chegarem fora de ordem, a busca resolve. Se o aviso for parar no lugar errado, ele não conta nada.',
+        'O aviso leva pouco: `{"tipo": "reserva.cancelada", "reserva": "rsv_8f3k2", "revisao": 7}`. Nada do nome do jogador nem do valor. O parceiro que quer o resto busca pela API, com a chave dele, e sempre lê o estado atual: se dois avisos chegarem fora de ordem, a busca resolve. Se o aviso for parar no lugar errado, ele não conta nada.',
         'O endereço de destino é escolhido pelo parceiro, e é aí que mora a armadilha: um parceiro mal-intencionado cadastra `http://10.0.0.5/admin`, um endereço da rede interna da Quadra Livre, e o trabalhador, que está lá dentro, chama o painel de administração por ele. O envio sai por uma saída que recusa endereços internos, conferidos na hora de conectar, e não só no cadastro, porque o nome pode passar a apontar para outro lugar depois. Cada destino tem também o seu segredo de assinatura, trocado com duas chaves ativas, como a chave da lição 3.',
       ],
       conceitos: [
         {
           id: 'aviso-enxuto',
           termo: 'Aviso enxuto',
-          texto: 'O aviso leva só o tipo, o número do que mudou e a versão; o parceiro busca o resto pela API, com a própria chave. Não vaza dado se cair no lugar errado, e o parceiro sempre lê o estado atual.',
+          texto: 'O aviso leva só o tipo, o número do que mudou e quantas vezes ele já mudou (um contador que sobe a cada mudança); o parceiro busca o resto pela API, com a própria chave. Não vaza dado se cair no lugar errado, e o parceiro sempre lê o estado atual.',
           formas: ['avisos enxutos'],
         },
         {
@@ -2083,14 +2083,14 @@ export const webhookEnviado = {
         },
       ],
       diff: [
-        { op: '~', text: 'Aviso: tipo, número da reserva e versão' },
+        { op: '~', text: 'Aviso: tipo, número da reserva e revisão' },
         { op: '+', text: 'Saída de avisos recusa endereço interno' },
       ],
       hud: {},
       scene: {
         update: [{ id: 'trab', meta: 'recusa IP interno' }],
         trace: [
-          { link: 'trab-parceiros', kind: 'req', note: 'rsv_8f3k2 · v7' },
+          { link: 'trab-parceiros', kind: 'req', note: 'rsv_8f3k2 · rev. 7' },
           { link: 'fila-trab', kind: 'falha', note: '10.0.0.5? recusado' },
         ],
       },
@@ -2141,7 +2141,7 @@ export const webhookEnviado = {
       short: 'Resumo',
       title: 'Avisar em vez de responder perguntas',
       body: [
-        'A Quadra Livre troca 3,5 milhões de perguntas por ≈600 avisos. Cada parceiro tem uma **fila por destino** e um **cronograma de reenvio** de até 3 dias; quem só falha é desativado com aviso (**desativar destino que só falha**), e o **histórico de entregas** mostra cada tentativa. O **aviso enxuto** não vaza nada, e o **endereço que aponta para dentro** é recusado na saída. Nenhum aviso se perde, e o clube cancela em 150 ms.',
+        'A Quadra Livre troca 3,5 milhões de perguntas por ≈6.000 avisos. Cada parceiro tem uma **fila por destino** e um **cronograma de reenvio** de até 3 dias; quem só falha é desativado com aviso (**desativar destino que só falha**), e o **histórico de entregas** mostra cada tentativa. O **aviso enxuto** não vaza nada, e o **endereço que aponta para dentro** é recusado na saída. Nenhum aviso se perde, e o clube cancela em 150 ms.',
         'A API agora tem chave, limite, versões e avisos, e cresceu para três serviços. Cada um confere tudo isso sozinho. É a próxima lição.',
       ],
       callout: { tone: 'ideia', text: 'Para cada aviso que você manda, pergunte: e se o destino estiver fora por dias, for lento, ou apontar para dentro de casa?' },
@@ -2166,7 +2166,7 @@ const servicos = {
     { id: 'parceiros-clubes', from: 'parceiros', to: 'clubes' },
   ],
 };
-const porta = { id: 'porta', kind: 'servico' as const, label: 'Porta', col: 1, row: 1, meta: 'chave e limite' };
+const porta = { id: 'porta', kind: 'balanceador' as const, label: 'Porta', col: 1, row: 1, meta: 'chave e limite' };
 const portaLinks = [
   { id: 'parceiros-porta', from: 'parceiros', to: 'porta', label: 'API' },
   { id: 'porta-reservas', from: 'porta', to: 'reservas', label: '/reservas' },
@@ -2179,7 +2179,7 @@ export const portaDeEntrada = {
   id: 'porta-de-entrada',
   locale: 'pt-br',
   title: 'Porta de entrada',
-  summary: 'Um gateway na frente: autenticação, limite e roteamento num lugar.',
+  summary: 'Uma porta na frente: chave, limite e roteamento num lugar.',
   minutes: 10,
   formato: 'licao',
   modulo,
@@ -2202,7 +2202,7 @@ export const portaDeEntrada = {
       title: 'A rota que esqueceu a chave',
       body: [
         'Com a API crescendo, o App virou três serviços: reservas, pagamentos e clubes. Cada um confere a chave, o escopo e o limite com o mesmo código, copiado de um para o outro, e cada cópia já está um pouco diferente.',
-        'Na semana passada entrou a rota `/pagamentos/devolucoes`, e quem a escreveu esqueceu as duas conferências. Qualquer um que conheça o endereço pede devolução de qualquer reserva, sem chave e sem limite. Ninguém percebeu, porque cada serviço é responsável por lembrar sozinho.',
+        'Na semana passada entrou a rota `/pagamentos/devolucoes`, e quem a escreveu esqueceu as conferências. Qualquer um que conheça o endereço pede devolução de qualquer reserva, sem chave e sem limite. Ninguém percebeu, porque cada serviço é responsável por lembrar sozinho.',
       ],
       diff: [
         { op: '+', text: 'Três serviços, cada um conferindo chave e limite' },
@@ -2260,7 +2260,7 @@ export const portaDeEntrada = {
       kind: 'decisao',
       short: 'Conferir',
       title: 'Onde conferir a chave',
-      prompt: 'Os três serviços conferem chave e limite com código copiado, e uma rota nova de pagamentos esqueceu as duas coisas. Onde conferir?',
+      prompt: 'Os três serviços conferem chave e limite com código copiado, e uma rota nova de pagamentos esqueceu essas conferências. Onde conferir?',
       body: ['O painel mostra as rotas sem conferência de chave e limite, se há acesso indevido possível, o tempo a mais em cada pedido e as mudanças no ar por semana.'],
       conceitos: [
         {
@@ -2280,7 +2280,7 @@ export const portaDeEntrada = {
           id: 'biblioteca',
           label: 'Cada serviço continua conferindo, agora com uma biblioteca comum',
           consequence: 'O código deixa de ser copiado, mas a rota esquecida continua esquecida: alguém ainda precisa chamar a biblioteca. E cada serviço roda uma versão dela, atualizada quando dá.',
-          hud: { 'sem-conferencia': 1, 'acesso-indevido': 1, acrescimo: 0, entregas: 6 },
+          hud: { 'sem-conferencia': 1, 'acesso-indevido': 2, acrescimo: 0, entregas: 6 },
           scene: { update: [{ id: 'pagamentos', meta: 'biblioteca 1.2' }, { id: 'reservas', meta: 'biblioteca 1.4' }, { id: 'clubes', meta: 'biblioteca 1.3' }] },
         },
         {
@@ -2496,17 +2496,18 @@ export const portaDeEntrada = {
 const sistema = {
   add: [
     { id: 'parceiros', kind: 'externo' as const, label: 'Apps parceiros', col: 0, row: 1, meta: '30' },
-    { id: 'porta', kind: 'servico' as const, label: 'Porta', col: 1, row: 1, meta: '2 instâncias' },
-    { id: 'reservas', kind: 'servico' as const, label: 'Reservas', col: 2, row: 0, zona: 'Rede interna' },
-    { id: 'pagamentos', kind: 'servico' as const, label: 'Pagamentos', col: 2, row: 1, zona: 'Rede interna' },
+    { id: 'porta', kind: 'balanceador' as const, label: 'Porta', col: 1, row: 1, meta: '2 instâncias' },
+    { id: 'reservas', kind: 'servico' as const, label: 'Reservas', col: 2, row: 1, zona: 'Rede interna' },
+    { id: 'pagamentos', kind: 'servico' as const, label: 'Pagamentos', col: 2, row: 2, zona: 'Rede interna' },
     { id: 'banco', kind: 'banco' as const, label: 'Banco', col: 3, row: 1, zona: 'Rede interna' },
-    { id: 'avisos', kind: 'servico' as const, label: 'Envio de avisos', col: 3, row: 0, zona: 'Rede interna' },
-    { id: 'destinos', kind: 'externo' as const, label: 'Destinos dos avisos', col: 4, row: 0 },
+    { id: 'avisos', kind: 'servico' as const, label: 'Envio de avisos', col: 2, row: 0, zona: 'Rede interna' },
+    { id: 'destinos', kind: 'externo' as const, label: 'Destinos dos avisos', col: 3, row: 0 },
   ],
   addLinks: [
     { id: 'parceiros-porta', from: 'parceiros', to: 'porta', label: 'API' },
     { id: 'porta-reservas', from: 'porta', to: 'reservas' },
     { id: 'porta-pagamentos', from: 'porta', to: 'pagamentos' },
+    { id: 'reservas-banco', from: 'reservas', to: 'banco' },
     { id: 'pagamentos-banco', from: 'pagamentos', to: 'banco' },
     { id: 'reservas-avisos', from: 'reservas', to: 'avisos' },
     { id: 'avisos-destinos', from: 'avisos', to: 'destinos', label: 'internet' },
@@ -2616,7 +2617,7 @@ export const pensarComoAtacante = {
         {
           id: 'invasao',
           label: 'Lançar e contratar um teste de invasão daqui a três meses',
-          consequence: 'O teste acha problemas, mas o que ele achar exige mudar o contrato com parceiros já integrados: corrigir leva ≈30 dias, com prazo de desativação. E até lá, o abuso do negócio fica aberto, porque o teste procura defeito técnico.',
+          consequence: 'O teste acha problemas, mas o que ele achar exige mudar o contrato com parceiros já integrados: corrigir leva ≈30 dias, negociando com cada parceiro já integrado. E até lá, o abuso do negócio fica aberto, porque o teste procura defeito técnico.',
           hud: { tratadas: 0, abuso: 2, 'dias-corrigir': 30 },
         },
         {
@@ -2680,7 +2681,7 @@ export const pensarComoAtacante = {
       scene: {
         trace: [
           { link: 'parceiros-porta', kind: 'hit', note: 'chave: ok' },
-          { link: 'pagamentos-banco', kind: 'hit', note: 'dono: ok' },
+          { link: 'porta-reservas', kind: 'hit', note: 'dono: ok' },
           { link: 'avisos-destinos', kind: 'hit', note: 'assinado: ok' },
         ],
       },
@@ -2723,7 +2724,7 @@ export const pensarComoAtacante = {
         update: [{ id: 'reservas', meta: 'até 48 h, máx. 50' }],
         trace: [
           { link: 'porta-reservas', kind: 'req', note: 'reserva nº 51' },
-          { link: 'porta-reservas', kind: 'falha', reverse: true, note: '409 · limite' },
+          { link: 'porta-reservas', kind: 'falha', reverse: true, note: '409 · 50 futuras' },
         ],
       },
       aprofundar: ['seguranca-por-design/02-modelagem-de-ameacas', 'apis-e-contratos/25-antipadroes-e-criterios-de-escolha-em-apis'],

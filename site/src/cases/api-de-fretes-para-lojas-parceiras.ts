@@ -150,7 +150,7 @@ export const apiDeFretes = {
       recommended: 'recursos',
       explanation: [
         'Os recursos da API saem do que a loja faz: `POST /cotacoes` com os CEPs e o peso devolve as opções, cada uma com `"preco": {"valor": 2390, "moeda": "BRL"}` e o prazo; `POST /fretes` contrata uma opção; `GET /fretes/{id}/etiqueta` traz o PDF. Os números são identificadores opacos: `cot_4h2`, `frt_9k2`.',
-        'Toda recusa sai no formato único de erro, com o status certo e um código de erro para máquinas: 422 com `cep_fora_da_area`, `peso_acima_do_limite`. O programa da loja decide sozinho: esconde a opção, avisa o cliente, sugere retirar na loja.',
+        'Toda recusa sai no formato único de erro, com o status certo e um código de erro para máquinas: 422 ("o pedido está bem escrito, mas não dá para atender") com `cep_fora_da_area`, `peso_acima_do_limite`. O programa da loja decide sozinho: esconde a opção, avisa o cliente, sugere retirar na loja.',
       ],
       diff: [
         { op: '+', text: '/cotacoes, /fretes e /fretes/{id}/etiqueta' },
@@ -204,7 +204,7 @@ export const apiDeFretes = {
         },
         {
           id: 'teste',
-          label: 'Chave de teste na hora; a de produção, só para cotar e contratar',
+          label: 'Chave de teste na hora; a de produção só cota e contrata',
           consequence: 'A loja cria a conta, recebe a chave de teste e roda o exemplo da documentação contra transportadoras de mentira. A primeira cotação sai em ≈4 h; a de produção vem quando ela quiser, só com o que precisa.',
           hud: { primeira: 4, chamados: 3 },
         },
@@ -252,12 +252,12 @@ export const apiDeFretes = {
         {
           id: 'colar',
           label: 'Cada lojista cria uma chave na Rota Sul e a cola na plataforma',
-          consequence: 'Funciona, mas 2.000 lojistas copiando e colando chaves, trocando quando vence e colando no campo errado: ≈40 chamados por semana. E a chave colada pode tudo o que a do lojista pode.',
+          consequence: 'Funciona, mas 2.000 lojistas copiando e colando chaves, trocando a cada troca de rotina e colando no campo errado: ≈40 chamados por semana. E a chave colada pode tudo o que a do lojista pode.',
           hud: { 'conta-alheia': 0, chamados: 40 },
         },
         {
           id: 'aprova',
-          label: 'O lojista aprova, na página da Rota Sul, o que a plataforma pode',
+          label: 'O lojista aprova, na Rota Sul, o que a plataforma pode',
           consequence: 'Num clique na plataforma, o lojista cai na página da Rota Sul, faz login e aprova "cotar e contratar frete em seu nome". A plataforma recebe uma permissão só para aquela conta, e o lojista a tira quando quiser.',
           hud: { 'conta-alheia': 0, chamados: 3 },
         },
@@ -393,7 +393,7 @@ export const apiDeFretes = {
       recommended: 'avisar',
       explanation: [
         'É o webhook enviado: cada loja e cada plataforma cadastram um endereço, e cada mudança do frete vira um aviso na caixa de saída, na mesma transação. O trabalhador entrega com fila por destino e cronograma de reenvio de até 3 dias, e o histórico de entregas mostra cada tentativa.',
-        'O aviso é enxuto, `{"tipo": "frete.saiu_para_entrega", "frete": "frt_9k2", "versao": 4}`, assinado com o segredo de cada destino, e o endereço que aponta para dentro é recusado na saída.',
+        'O aviso é enxuto, `{"tipo": "frete.saiu_para_entrega", "frete": "frt_9k2", "revisao": 4}`, assinado com o segredo de cada destino, e o endereço que aponta para dentro é recusado na saída.',
       ],
       diff: [
         { op: '+', text: 'Aviso a cada mudança do frete: ≈1,4 por segundo' },
@@ -407,7 +407,7 @@ export const apiDeFretes = {
         trace: [
           { link: 'trab-transp', kind: 'res', reverse: true, note: 'saiu para entrega' },
           { link: 'fila-trab', kind: 'fila' },
-          { link: 'trab-destinos', kind: 'req', note: 'frt_9k2 · v4' },
+          { link: 'trab-destinos', kind: 'req', note: 'frt_9k2 · rev. 4' },
         ],
       },
       aprofundar: ['apis-e-contratos/19-webhooks-de-saida'],
@@ -416,7 +416,7 @@ export const apiDeFretes = {
     {
       id: 'madrugada',
       kind: 'decisao',
-      short: 'Madrugada',
+      short: 'Noite',
       title: 'O catálogo recalculado de madrugada',
       prompt: 'Uma plataforma recalcula o frete de 50 mil produtos de madrugada: 50.000 cotações em 2 min, ≈417 por segundo. As lojas fazem ≈1 por segundo nessa hora, e a cotação satura em 200. O que fazer?',
       body: ['O painel mostra a carga da cotação na madrugada e os chamados por semana.'],
@@ -445,7 +445,7 @@ export const apiDeFretes = {
         {
           id: 'sem-folga',
           label: 'Teto fixo por plataforma e por lojista, contado a cada segundo, sem exceção',
-          consequence: 'A carga fica em 26%, mas um carrinho que pede 15 cotações de uma vez, uma por opção de entrega, passa da taxa num instante e recebe 429 no meio da compra: ≈12 chamados por semana.',
+          consequence: 'A carga fica em 26%, mas um lojista em promoção recebe 12 carrinhos no mesmo segundo, passa dos 5 por segundo num instante, e o cliente recebe 429 no meio da compra: ≈12 chamados por semana.',
           hud: { 'carga-cotacao': 26, chamados: 12 },
         },
         {
@@ -552,7 +552,7 @@ export const apiDeFretes = {
         {
           id: 'email',
           label: 'Avisar por e-mail e somar o seguro ao `preco` em 30 dias',
-          consequence: 'Um terço das lojas muda a tempo. As outras cobram o seguro sem saber no dia 31: ≈40 integrações quebradas.',
+          consequence: 'Dois terços das lojas afetadas mudam a tempo; as outras cobram o seguro sem saber no dia 31: ≈40 integrações quebradas.',
           hud: { quebradas: 40, chamados: 3 },
         },
         {
@@ -565,7 +565,7 @@ export const apiDeFretes = {
       recommended: 'lado',
       explanation: [
         'Acrescentar `seguro` e `total` é uma mudança compatível; mudar o que `preco` quer dizer é uma mudança que quebra, e das piores, porque não dá erro. Como o dinheiro já nasceu em centavos inteiros com a moeda, o formato não muda: só entram campos ao lado.',
-        'As lojas são leitores tolerantes, porque o contrato sempre disse que campos novos podem aparecer. E a versão de cada chamada vai na métrica com a chave: se um dia `preco` precisar sair, a Rota Sul sabe quem ainda o lê.',
+        'As lojas são leitores tolerantes, porque o contrato sempre disse que campos novos podem aparecer. E se um dia `preco` precisar sair, quem já não o usa passa a pedir a resposta sem ele, e a métrica por chave mostra quem ainda não pediu.',
       ],
       diff: [{ op: '+', text: 'seguro e total ao lado de preco, em centavos com moeda' }],
       hud: { quebradas: 0, chamados: 3 },
@@ -594,7 +594,7 @@ export const apiDeFretes = {
       hud: {},
       scene: {
         update: [
-          { id: 'app', label: 'Porta', meta: '2 instâncias' },
+          { id: 'app', kind: 'balanceador', label: 'Porta', meta: '2 instâncias' },
           { id: 'banco', zona: 'Rede interna' },
           { id: 'fila', zona: 'Rede interna' },
           { id: 'trab', zona: 'Rede interna' },
