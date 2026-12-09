@@ -213,7 +213,7 @@ export const planejados: Planejado[] = [
     ['Tamanho certo', 'Máquina do tamanho do uso real.'],
     ['Escalar sozinho', 'Ligar e desligar máquinas conforme a carga.'],
     ['Dado quente e dado frio', 'Guardar barato o que quase ninguém lê.'],
-    ['O preço de mover dados', 'Transferência entre regiões e para fora custa caro.'],
+    ['O preço de mover dados', 'Transferência entre centros de dados e para fora custa caro.'],
     ['Servidor, contêiner ou sem servidor', 'Pagar por máquina ligada ou por execução.'],
     ['Compromisso de capacidade', 'Desconto em troca de prometer uso.'],
     ['Orçamento e anomalia', 'Saber que o gasto disparou no dia, não na fatura.'],

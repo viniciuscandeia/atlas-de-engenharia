@@ -27,6 +27,8 @@ import { licoesDividir } from './licoes-dividir';
 import { feedDeNoticias } from './feed-de-noticias';
 import { licoesBuscar } from './licoes-buscar';
 import { livrariaOnLine } from './livraria-on-line';
+import { licoesCusto } from './licoes-custo';
+import { aContaDaNuvemTriplicou } from './a-conta-da-nuvem-triplicou';
 import { mural } from './mural-de-avisos';
 import { licoesTempoReal } from './licoes-tempo-real';
 import { chatEmGrupo } from './chat-em-grupo';
@@ -48,7 +50,7 @@ import { isDecision, isPlanejado } from './types';
 
 export { modulos };
 export { tintaNivel, tintas } from './modulos';
-export const cases: Case[] = [...licoesFundamentos, mural, encurtador, ...licoesContas, areaDoAluno, ...licoesDados, listaDeTarefas, ...licoesArquivos, albumDeFotos, encurtadorCrescimento, ...licoesVer, deliveryDeMadrugada, ...licoesMudar, noiteDaPromocao, ...licoesDinheiro, checkoutDeLojaPequena, ...licoesApi, apiDeFretes, ...licoesUsuario, appDePedidosDaPadaria, ...licoesServicos, centralDeNotificacoes, ...licoesFalhas, vendaDeIngressosDoFestival, ...licoesCopiar, paginaDeProdutoNaBlackFriday, ...licoesDividir, feedDeNoticias, ...licoesBuscar, livrariaOnLine, ...licoesTempoReal, chatEmGrupo, ...licoesEditarJunto, editorColaborativo, ...licoesMapas, entregadorMaisPerto, ...licoesVideo, aulasEmVideo, ...licoesMuitosClientes, agendaParaClinicas, ...licoesVenderComoServico, agendaCobranca, ...licoesDadosParaDecidir, contadorDeCliques];
+export const cases: Case[] = [...licoesFundamentos, mural, encurtador, ...licoesContas, areaDoAluno, ...licoesDados, listaDeTarefas, ...licoesArquivos, albumDeFotos, encurtadorCrescimento, ...licoesVer, deliveryDeMadrugada, ...licoesMudar, noiteDaPromocao, ...licoesDinheiro, checkoutDeLojaPequena, ...licoesApi, apiDeFretes, ...licoesUsuario, appDePedidosDaPadaria, ...licoesServicos, centralDeNotificacoes, ...licoesFalhas, vendaDeIngressosDoFestival, ...licoesCopiar, paginaDeProdutoNaBlackFriday, ...licoesDividir, feedDeNoticias, ...licoesBuscar, livrariaOnLine, ...licoesCusto, aContaDaNuvemTriplicou, ...licoesTempoReal, chatEmGrupo, ...licoesEditarJunto, editorColaborativo, ...licoesMapas, entregadorMaisPerto, ...licoesVideo, aulasEmVideo, ...licoesMuitosClientes, agendaParaClinicas, ...licoesVenderComoServico, agendaCobranca, ...licoesDadosParaDecidir, contadorDeCliques];
 
 const ordemModulo = new Map(modulos.map((m, i) => [m.id, i]));
 
