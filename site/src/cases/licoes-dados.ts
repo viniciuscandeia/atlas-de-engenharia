@@ -1639,7 +1639,7 @@ export const datasEHoras = {
         {
           id: 'utc',
           termo: 'UTC',
-          texto: 'A régua de referência das horas, sem fuso nem horário de verão. Guardar o instante em UTC dá um valor só, que se converte para qualquer fuso na hora de mostrar.',
+          texto: 'A régua de referência das horas, sem fuso nem mudança de hora no verão. Guardar o instante em UTC dá um valor só, que se converte para qualquer fuso na hora de mostrar.',
         },
       ],
       options: [
