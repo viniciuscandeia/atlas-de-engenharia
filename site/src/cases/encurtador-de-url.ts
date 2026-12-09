@@ -543,7 +543,7 @@ export const encurtador = {
       title: 'No ar, medido e com o estacionamento cheio',
       body: [
         'Do pedido vago saíram metas com número, uma conta de 2,3 por segundo no pico e um sistema de duas peças: um **App** em três módulos e um **banco relacional**. As decisões difíceis de desfazer, o formato do código e o tipo de redirecionamento, foram tomadas com cuidado; as outras foram para o estacionamento, com gatilho.',
-        'Cada decisão vira um **registro de decisão** de uma frase: contexto, escolha, porquê. O que acontece quando o sistema é usado de verdade, com golpistas e um link viral, é o caso **Encurtador de URL: o crescimento**, no módulo 03.',
+        'Cada decisão fica anotada numa frase: contexto, escolha, porquê. O que acontece quando o sistema é usado de verdade, com golpistas e um link viral, é o caso **Encurtador de URL: o crescimento**, no módulo 03.',
       ],
       callout: {
         tone: 'ideia',
