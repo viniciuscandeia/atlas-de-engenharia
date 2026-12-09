@@ -164,9 +164,9 @@ export const logsEstruturados = {
         },
         {
           id: 'id-de-requisicao',
-          termo: 'Id de requisição',
-          texto: 'Um código criado no começo de cada compra e repetido em todas as linhas dela, em qualquer instância: procurar o id traz a história inteira da compra, na ordem.',
-          formas: ['ids de requisição', 'id da requisição'],
+          termo: 'Id de correlação',
+          texto: 'Um código criado quando a operação começa (a compra) e repetido em toda linha de todas as requisições dela, em qualquer instância ou trabalhador: procurar o id traz a história inteira da compra, na ordem.',
+          formas: ['ids de correlação', 'id de requisição', 'ids de requisição'],
         },
       ],
       options: [
@@ -176,27 +176,27 @@ export const logsEstruturados = {
           consequence: 'Não é preciso entrar em cada instância, mas `erro ao enviar` continua sem dizer de qual compra. Procurar texto livre e cruzar horários ainda leva ≈25 min.',
           hud: { achar: 25 },
           scene: {
-            add: [{ id: 'logs', kind: 'banco', label: 'Logs', col: 2, row: 0, meta: 'frases soltas' }],
+            add: [{ id: 'logs', kind: 'armazem', label: 'Logs', col: 2, row: 0, meta: 'frases soltas' }],
             addLinks: [{ id: 'app-logs', from: 'app', to: 'logs' }],
           },
         },
         {
           id: 'detalhe',
           label: 'Tudo em detalhe, cada etapa numa linha, sempre ligado',
-          consequence: 'São 30 linhas de 300 B por requisição: 90 mil × 9 KB ≈ 0,8 GB por dia, 8 vezes mais. A compra está lá, mas no meio de 2,7 milhões de linhas por dia, e a busca fica lenta: ≈15 min.',
+          consequence: 'São 30 linhas de 300 B por requisição: 90 mil × 9 KB ≈ 0,8 GB por dia, 9 vezes mais. A compra está lá, mas no meio de 2,7 milhões de linhas por dia, e a busca fica lenta: ≈15 min.',
           hud: { volume: 0.8, achar: 15 },
           scene: {
-            add: [{ id: 'logs', kind: 'banco', label: 'Logs', col: 2, row: 0, meta: '0,8 GB/dia', state: 'sobrecarga' }],
+            add: [{ id: 'logs', kind: 'armazem', label: 'Logs', col: 2, row: 0, meta: '0,8 GB/dia', state: 'sobrecarga' }],
             addLinks: [{ id: 'app-logs', from: 'app', to: 'logs' }],
           },
         },
         {
           id: 'pedido-inteiro',
-          label: 'Uma linha por compra, com o pedido inteiro copiado nela',
+          label: 'Uma linha por requisição, com o pedido inteiro copiado nela',
           consequence: 'Achar fica rápido (≈3 min), mas o pedido inteiro traz e-mail, CPF e o número do cartão: o log vira uma cópia dos dados pessoais, lida por toda a equipe. E cada linha pesa ≈3 KB: 90 mil × 3 KB ≈ 0,3 GB por dia.',
           hud: { achar: 3, volume: 0.3, vazamento: 2 },
           scene: {
-            add: [{ id: 'logs', kind: 'banco', label: 'Logs', col: 2, row: 0, meta: 'cartão e e-mail', state: 'falha' }],
+            add: [{ id: 'logs', kind: 'armazem', label: 'Logs', col: 2, row: 0, meta: 'cartão e e-mail', state: 'falha' }],
             addLinks: [{ id: 'app-logs', from: 'app', to: 'logs' }],
           },
         },
@@ -209,7 +209,7 @@ export const logsEstruturados = {
       ],
       recommended: 'campos',
       explanation: [
-        'Linha em campos é um **log estruturado**: dá para filtrar por `rota`, `resultado` ou `instancia` como numa tabela. O código que liga as linhas de uma mesma compra é o **id de requisição**, criado no começo da compra e repetido em toda linha dela.',
+        'Linha em campos é um **log estruturado**: dá para filtrar por `rota`, `resultado` ou `instancia` como numa tabela. O código que liga as linhas de uma mesma compra é o **id de correlação**, criado no começo da compra e repetido em toda linha dela.',
         'O pedido inteiro na linha resolve a busca e cria outro problema: cartão e e-mail em texto num lugar que muita gente lê. Com o id, quem tem permissão acha a compra no banco, onde o dado pessoal está protegido.',
       ],
       diff: [
@@ -219,7 +219,7 @@ export const logsEstruturados = {
       ],
       hud: { achar: 3, volume: 0.1 },
       scene: {
-        add: [{ id: 'logs', kind: 'banco', label: 'Logs', col: 2, row: 0, meta: 'uma linha por requisição' }],
+        add: [{ id: 'logs', kind: 'armazem', label: 'Logs', col: 2, row: 0, meta: 'uma linha por requisição' }],
         addLinks: [{ id: 'app-logs', from: 'app', to: 'logs', label: 'id_compra' }],
         trace: [
           { link: 'app-logs', kind: 'req', note: 'id_compra=c-8812' },
@@ -235,8 +235,8 @@ export const logsEstruturados = {
       short: 'Uma linha',
       title: 'Tudo o que importa numa linha só',
       body: [
-        'Em vez de uma frase a cada etapa, o App junta o que descobriu durante a requisição e escreve **uma linha no fim**: `id_compra=c-8812 rota=/pagar resultado=erro duracao_ms=5000 instancia=app-2 nivel=erro motivo="timeout no envio do e-mail"`.',
-        'Uma linha completa responde mais que dez frases soltas: dá para pedir "as compras com erro na rota `/pagar` entre 21h e 21h10" e ver na hora que todas falharam no envio do e-mail. O volume não cresce.',
+        'Em vez de uma frase a cada etapa, o App junta o que descobriu durante a requisição e escreve **uma linha no fim**. A do trabalhador que envia o ingresso fica assim: `id_compra=c-8812 tarefa=enviar_ingresso resultado=erro duracao_ms=5000 instancia=trab-1 nivel=erro motivo="timeout no servidor de e-mail"`.',
+        'Uma linha completa responde mais que dez frases soltas: dá para pedir "as tarefas `enviar_ingresso` com erro entre 21h e 21h10" e ver na hora que todas esbarraram no servidor de e-mail. O volume não cresce.',
         'O que **não** entra na linha: cartão, e-mail, CPF. O id da compra leva ao cadastro no banco, para quem tem permissão de ver.',
       ],
       conceitos: [
@@ -252,7 +252,8 @@ export const logsEstruturados = {
       hud: {},
       scene: {
         update: [{ id: 'logs', meta: 'rota · resultado · duração · id' }],
-        trace: [{ link: 'app-logs', kind: 'req', note: 'resultado=erro motivo=timeout' }],
+        addLinks: [{ id: 'trab-logs', from: 'trab', to: 'logs' }],
+        trace: [{ link: 'trab-logs', kind: 'req', note: 'tarefa=enviar_ingresso resultado=erro' }],
       },
       pratica: {
         text: 'Bibliotecas que escrevem log em campos e serviços que guardam e procuram:',
@@ -363,7 +364,7 @@ export const metricas = {
         ...cinema,
         add: [
           ...cinema.add,
-          { id: 'logs', kind: 'banco', label: 'Logs', col: 2, row: 0, meta: '90 mil linhas/dia' },
+          { id: 'logs', kind: 'armazem', label: 'Logs', col: 2, row: 0, meta: '90 mil linhas/dia' },
           { id: 'dono', kind: 'ator', label: 'Dono', col: 4, row: 0, meta: 'está tudo bem?' },
         ],
         addLinks: [...cinema.addLinks, { id: 'app-logs', from: 'app', to: 'logs' }],
@@ -504,9 +505,9 @@ export const metricas = {
       ],
       hud: { series: 72, custo: 50, achar: 2 },
       scene: {
-        update: [{ id: 'metricas', meta: '72 séries · rota e resultado' }],
+        update: [{ id: 'metricas', meta: '72 séries' }],
         trace: [
-          { link: 'app-metricas', kind: 'req', note: 'rota=/pagar resultado=erro' },
+          { link: 'app-metricas', kind: 'req', note: '/pagar · erro' },
           { link: 'metricas-dono', kind: 'res', note: '/pagar com erro' },
         ],
       },
@@ -520,7 +521,7 @@ export const metricas = {
       title: 'Ver mais custa mais',
       body: [
         'A tentação é anexar tudo, "para o caso de precisar". Mas a conta é de multiplicar: um rótulo com 50 mil valores transforma 72 séries em 3,6 milhões. Por isso a métrica guarda poucos valores, e o detalhe de alta variedade (id do cliente, id da compra) fica no log.',
-        'As duas coisas trabalham juntas. A métrica avisa **que** a rota `/pagar` começou a falhar às 19h05; o log, filtrado por `rota=/pagar` e `resultado=erro` a partir das 19h05, mostra **quais** compras e por quê.',
+        'As duas coisas trabalham juntas. A métrica avisa **que** a rota `/pagar` começou a falhar às 19h30; o log, filtrado por `rota=/pagar` e `resultado=erro` a partir das 19h30, mostra **quais** compras e por quê.',
         'O dono ganha um painel com taxa, erros e duração, por rota. Ele não precisa ler nada: se a linha de erros do `/pagar` sobe, alguém olha.',
       ],
       callout: { tone: 'ideia', text: 'Antes de anexar um rótulo, multiplique: quantos valores ele pode ter? Se for "um por cliente", ele vai para o log.' },
@@ -529,7 +530,7 @@ export const metricas = {
       scene: {
         update: [{ id: 'dono', meta: 'painel: erros por rota' }],
         trace: [
-          { link: 'metricas-dono', kind: 'res', note: '/pagar: erro desde 19h05' },
+          { link: 'metricas-dono', kind: 'res', note: '/pagar: erro desde 19h30' },
           { link: 'app-logs', kind: 'req', note: 'rota=/pagar resultado=erro' },
         ],
       },
@@ -551,7 +552,7 @@ export const metricas = {
         {
           id: 'aluno',
           label: 'O id de cada aluno, para saber quem veio',
-          consequence: '30 mil valores: a contagem vira 30 mil séries por unidade. Quem veio é pergunta para o registro de cada entrada.',
+          consequence: '30 mil valores: a contagem vira até 30 mil séries. Quem veio é pergunta para o registro de cada entrada.',
           hud: {},
         },
         {
@@ -640,7 +641,7 @@ export const alertasQueAcordamPorMotivoCerto = {
         ...cinema,
         add: [
           ...cinema.add,
-          { id: 'metricas', kind: 'banco', label: 'Métricas', col: 3, row: 0, meta: 'CPU 85% às 20h' },
+          { id: 'metricas', kind: 'banco', label: 'Métricas', col: 3, row: 0, meta: 'CPU até 92% às 20h' },
           { id: 'tecnico', kind: 'ator', label: 'Técnico', col: 4, row: 0, meta: '9 mensagens/semana' },
         ],
         addLinks: [
@@ -649,7 +650,7 @@ export const alertasQueAcordamPorMotivoCerto = {
           { id: 'metricas-tecnico', from: 'metricas', to: 'tecnico', label: 'CPU > 70%' },
         ],
         trace: [
-          { link: 'app-metricas', kind: 'req', note: 'CPU 85%' },
+          { link: 'app-metricas', kind: 'req', note: 'CPU 92%' },
           { link: 'metricas-tecnico', kind: 'falha', note: 'de novo?' },
         ],
       },
@@ -716,13 +717,13 @@ export const alertasQueAcordamPorMotivoCerto = {
         {
           id: 'cpu-90',
           label: 'CPU acima de 90%, para tocar menos',
-          consequence: 'O trailer ainda passa de 90% em 3 noites da semana: 3 avisos sem problema. E a falha de sábado, com CPU em 30%, continua sem tocar nada: ≈120 min.',
+          consequence: 'Em 3 noites da semana o trailer chega a 92%: 3 avisos sem problema. E a falha de sábado, com CPU em 30%, continua sem tocar nada: ≈120 min.',
           hud: { falsos: 3 },
         },
         {
           id: 'cada-erro',
           label: 'Cada linha com nível erro no log',
-          consequence: 'Todo cartão recusado pelo banco do cliente é uma linha de erro: ≈40 avisos por semana. No sábado, o aviso certo chega junto de outros 20, e alguém só percebe ≈60 min depois.',
+          consequence: 'Todo cartão recusado pela operadora ainda é registrado como erro: ≈40 avisos por semana. No sábado, o aviso certo chega junto de outros 20, e alguém só percebe ≈60 min depois.',
           hud: { falsos: 40, detectar: 60 },
           scene: { update: [{ id: 'tecnico', meta: '40 mensagens/semana', state: 'sobrecarga' }] },
         },
@@ -736,13 +737,13 @@ export const alertasQueAcordamPorMotivoCerto = {
         {
           id: 'compras',
           label: 'Compras falhando acima do normal por 5 min',
-          consequence: 'O trailer não faz compra falhar: o aviso das 20h some. A falha de sábado toca às 22h05, com 1 em 5 compras falhando: ≈7 min. Sobra ≈1 aviso por semana em dia de instabilidade do banco do cartão.',
+          consequence: 'O trailer não faz compra falhar: o aviso das 20h some. A falha de sábado toca às 22h05, com 1 em 5 compras falhando: ≈7 min. Sobra ≈1 aviso por semana que se resolve sozinho antes de alguém agir.',
           hud: { falsos: 1, detectar: 7 },
         },
       ],
       recommended: 'compras',
       explanation: [
-        'Compra falhando é **sintoma**: é o que o cliente sente. CPU alta é **causa** possível, e às vezes nem isso: o trailer põe a CPU em 85% e tudo funciona. Alerta que acorda alguém vigia o sintoma; a CPU fica no painel, para investigar depois.',
+        'Compra falhando é **sintoma**: é o que o cliente sente. CPU alta é **causa** possível, e às vezes nem isso: o trailer põe a CPU em até 92% e tudo funciona. Alerta que acorda alguém vigia o sintoma; a CPU fica no painel, para investigar depois.',
         'Cada aviso que toca sem nada errado é um **falso alarme**. Com 9 por semana, o técnico parou de abrir a mensagem, e uma regra que ninguém lê é igual a nenhuma.',
       ],
       diff: [
@@ -785,7 +786,7 @@ export const alertasQueAcordamPorMotivoCerto = {
       diff: [{ op: '+', text: 'Espaço dos logs acima de 70%: chamado, não acorda ninguém' }],
       hud: {},
       scene: {
-        add: [{ id: 'chamados', kind: 'nota', label: 'Chamados', col: 4, row: 1, meta: 'espaço dos logs: 15 dias' }],
+        add: [{ id: 'chamados', kind: 'arquivo', label: 'Chamados', col: 4, row: 1, meta: 'espaço dos logs: 15 dias' }],
         addLinks: [{ id: 'metricas-chamados', from: 'metricas', to: 'chamados', dashed: true, label: 'horário comercial' }],
       },
       aprofundar: ['observabilidade-e-operacao/13-principios-de-alertas'],
@@ -904,7 +905,7 @@ export const orcamentoDeErro = {
       title: 'A meta que ninguém confere',
       body: [
         'O Cine Aurora tem um **SLO**: 99,5% das compras concluídas, nos últimos 28 dias. Ele está escrito no documento do time desde o lançamento do site, e ninguém sabe dizer se está sendo cumprido.',
-        'Para medir, é preciso dizer o que conta. O cinema escolhe: **compras boas ÷ compras válidas**. Válida é a compra em que o cliente chegou a pagar; o cartão recusado pelo banco do cliente não conta contra o cinema. Boa é a que terminou com o ingresso no e-mail.',
+        'Para medir, é preciso dizer o que conta. O cinema escolhe: **compras boas ÷ compras válidas**. Válida é a compra em que o cliente chegou a pagar; o cartão recusado pela operadora do cartão não conta contra o cinema. Boa é a que terminou com o ingresso no e-mail.',
         'Essa conta vira uma métrica, como as que você já viu, e o painel passa a mostrar a meta em número.',
       ],
       conceitos: [
@@ -944,7 +945,7 @@ export const orcamentoDeErro = {
       kind: 'decisao',
       exercicio: 'revisao',
       short: 'Revisão',
-      title: 'Lembra da lição Alertas?',
+      title: 'Lembra da lição Alertas que acordam por motivo certo?',
       prompt: 'Uma regra de alerta que acorda alguém a cada compra que falha: é boa?',
       body: ['Uma pergunta da lição anterior, antes de seguir. Responda de cabeça.'],
       options: [
@@ -1017,7 +1018,7 @@ export const orcamentoDeErro = {
       title: 'O ritmo do gasto',
       body: [
         'Tão importante quanto o saldo é a velocidade com que ele some. Se 1 compra em 200 falha, o cinema gasta exatamente no ritmo da meta: o orçamento dura os 28 dias. Esse é o **ritmo 1**.',
-        'Se 1 compra em 10 falha, 10% ÷ 0,5% = **ritmo 20**: o orçamento de 28 dias acaba em 28 ÷ 20 = **1,4 dia**. No dia da estreia, 450 das 3.000 compras falharam: 15%, **ritmo 30**, quase um orçamento inteiro num dia só. Por isso falha forte acorda alguém na hora, e falha leve pode virar chamado: o ritmo diz quanto tempo resta.',
+        'Se 1 compra em 10 falha, 10% ÷ 0,5% = **ritmo 20**: o orçamento de 28 dias acaba em 28 ÷ 20 = **1,4 dia**. No dia da estreia, 450 das 3.000 compras falharam: 15%, **ritmo 30**, mais que o orçamento inteiro num dia só. Por isso falha forte acorda alguém na hora, e falha leve pode virar chamado: o ritmo diz quanto tempo resta.',
       ],
       conceitos: [
         {
@@ -1159,12 +1160,12 @@ export const monitorarDeFora = {
   ],
   premises: [
     { id: 'P1', text: 'Domingo, 10h: o certificado digital do site venceu. O navegador mostra um aviso de perigo e quase nenhum cliente passa dele.' },
-    { id: 'P2', text: 'Um robô compra de 3 lugares diferentes, a cada 1 min; o alerta toca quando 2 lugares falham em 2 rodadas seguidas: no pior caso, ≈2 min depois da falha.' },
-    { id: 'P3', text: '3 lugares × 1.440 rodadas por dia = 4.320 compras de teste por dia.' },
+    { id: 'P2', text: 'Um robô que compra a cada 1 min e avisa depois de 2 rodadas seguidas com falha percebe a falha em ≈2 min, no pior caso.' },
+    { id: 'P3', text: 'Cada lugar de onde o robô compra faz 1.440 compras por dia, uma por minuto.' },
   ],
   metrics: [
     { id: 'detectar', curto: 'Perceber', label: 'Tempo para perceber a falha', unit: 'min', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'relogio' },
-    { id: 'falsos', curto: 'Falsos', label: 'Falsos alarmes por semana', unit: '', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'bandeira' },
+    { id: 'falsos', curto: 'Falsos', label: 'Alertas falsos por semana', unit: '', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'bandeira' },
   ],
   steps: [
     {
@@ -1302,8 +1303,10 @@ export const monitorarDeFora = {
           consequence: 'De dentro, o robô fala direto com o App, sem passar pelo endereço público nem pelo certificado. No domingo ele compra normalmente, e a falha continua sendo percebida pela cliente: ≈180 min.',
           hud: {},
           scene: {
-            update: [{ id: 'robo', meta: 'dentro: não vê o certificado' }],
-            trace: [{ link: 'robo-bal', kind: 'res', note: 'tudo certo' }],
+            update: [{ id: 'robo', meta: 'por dentro' }],
+            removeLinks: ['robo-bal'],
+            addLinks: [{ id: 'robo-app', from: 'robo', to: 'app', label: 'direto' }],
+            trace: [{ link: 'robo-app', kind: 'res', reverse: true, note: 'tudo certo' }],
           },
         },
         {
@@ -1482,7 +1485,7 @@ export const incidenteEPostmortem = {
       short: 'Estreia',
       title: '19h40, três pessoas no canal',
       body: [
-        'Estreia, 19h40. Às 19h30 começou o envio agendado de 200 mil e-mails promocionais; desde então, 1 compra em 3 falha, e o alerta tocou às 19h35. No canal do time, três pessoas: uma reinicia uma instância, outra mexe na configuração do banco, a terceira procura no log. Ninguém sabe o que a outra fez.',
+        'Estreia, 19h40. Às 19h30 começou o envio agendado de 200 mil e-mails promocionais; desde então, 1 compra em 3 falha, e o alerta tocou às 19h35. No canal do time, três pessoas: Ana reinicia uma instância, Beto mexe na configuração do banco, Caio procura no log. Ninguém sabe o que o outro fez.',
         'O primeiro passo é dar nome à situação: isto é um **incidente**. Declarar muda o modo de trabalho: o resto espera, e o time passa a agir combinado. Na dúvida, declara-se; encerrar um incidente que era pequeno custa menos que descobrir tarde que era grande.',
       ],
       conceitos: [
@@ -1500,14 +1503,16 @@ export const incidenteEPostmortem = {
         ...cinema,
         add: [
           ...cinema.add,
-          { id: 'envio', kind: 'servico', label: 'Envio promocional', col: 4, row: 1, meta: '200 mil e-mails desde 19h30' },
-          { id: 'time', kind: 'pessoas', label: 'Time', col: 4, row: 0, meta: '3 pessoas, 3 mudanças' },
+          { id: 'envio', kind: 'servico', label: 'Envio promocional', col: 4, row: 2, meta: '200 mil e-mails desde 19h30' },
+          { id: 'ana', kind: 'ator', label: 'Ana', col: 2, row: 0, meta: 'reinicia uma instância' },
+          { id: 'beto', kind: 'ator', label: 'Beto', col: 3, row: 0, meta: 'mexe no banco' },
+          { id: 'caio', kind: 'ator', label: 'Caio', col: 4, row: 0, meta: 'procura no log' },
         ],
         update: [],
         addLinks: [
           ...cinema.addLinks,
           { id: 'envio-banco', from: 'envio', to: 'banco', label: 'disputa o banco' },
-          { id: 'time-envio', from: 'time', to: 'envio', dashed: true },
+          { id: 'caio-envio', from: 'caio', to: 'envio', dashed: true },
         ],
         trace: [
           { link: 'clientes-bal', kind: 'req' },
@@ -1579,19 +1584,19 @@ export const incidenteEPostmortem = {
           label: 'Achar a linha de código culpada antes de mexer em algo',
           consequence: 'A causa está fora do código: é o envio de e-mails disputando o banco. Até alguém olhar o que mudou às 19h30, as compras falham: ≈90 min, a estreia inteira.',
           hud: { recuperar: 90 },
-          scene: { update: [{ id: 'time', meta: '3 pessoas lendo código' }] },
+          scene: { update: [{ id: 'ana', meta: 'lendo código' }, { id: 'beto', meta: 'lendo código' }, { id: 'caio', meta: 'lendo código' }] },
         },
         {
           id: 'todos',
           label: 'Cada um tenta um conserto, para ganhar tempo',
           consequence: 'Uma pessoa muda a configuração do banco, outra reinicia instâncias e derruba compras no meio do caminho. Uma mudança esconde o efeito da outra: ≈60 min.',
           hud: { recuperar: 60 },
-          scene: { update: [{ id: 'banco', state: 'falha' }, { id: 'time', meta: '3 mudanças ao mesmo tempo' }] },
+          scene: { update: [{ id: 'banco', state: 'falha' }, { id: 'ana', meta: 'reinicia instâncias' }, { id: 'beto', meta: 'muda o banco' }] },
         },
         {
           id: 'coordena',
           label: 'Uma pessoa coordena; outra pausa o envio de e-mails',
-          consequence: 'A coordenadora pergunta o que mudou às 19h30: o envio. Uma só pessoa pausa o envio às 19h50; às 19h55 as compras estão normais: ≈25 min.',
+          consequence: 'Ana coordena e pergunta o que mudou às 19h30: o envio. Só Caio mexe: pausa o envio às 19h50; às 19h55 as compras estão normais: ≈25 min.',
           hud: { recuperar: 25 },
         },
       ],
@@ -1608,10 +1613,12 @@ export const incidenteEPostmortem = {
       scene: {
         update: [
           { id: 'envio', state: 'adiado', meta: 'pausado às 19h50' },
-          { id: 'time', meta: '1 coordena · 1 mexe' },
+          { id: 'ana', meta: 'coordena' },
+          { id: 'beto', meta: 'espera' },
+          { id: 'caio', meta: 'pausa o envio' },
         ],
         trace: [
-          { link: 'time-envio', kind: 'req', note: 'pausar' },
+          { link: 'caio-envio', kind: 'req', note: 'pausar' },
           { link: 'app-banco', kind: 'res', reverse: true, note: 'compras normais' },
         ],
       },
@@ -1643,7 +1650,7 @@ export const incidenteEPostmortem = {
       ],
       diff: [{ op: '+', text: 'Postmortem: linha do tempo, o que ajudou e o que atrapalhou' }],
       hud: { repete: 1 },
-      scene: { update: [{ id: 'time', meta: 'escrevendo o postmortem' }] },
+      scene: { update: [{ id: 'ana', meta: 'escreve o postmortem' }] },
       aprofundar: ['observabilidade-e-operacao/21-postmortem-e-aprendizado-com-incidentes'],
       objetivo: 2,
     },
@@ -1668,12 +1675,12 @@ export const incidenteEPostmortem = {
           label: 'A causa: quem agendou o envio na hora da estreia',
           consequence: 'A pessoa é advertida, e o resto fica igual. Na próxima falha, quem mexeu em algo pensa duas vezes antes de contar.',
           hud: { repete: 2 },
-          scene: { update: [{ id: 'time', meta: 'ninguém conta o que mexeu' }] },
+          scene: { update: [{ id: 'beto', meta: 'não conta o que mexeu' }] },
         },
         {
           id: 'somou',
           label: 'O que se somou, cada ação com seu dono e seu prazo',
-          consequence: 'Quatro condições se somaram, cada uma com uma ação: o envio passa a respeitar a agenda de estreias (marketing, dia 15), sai em lotes pequenos (Bia, dia 20), o banco ganha limite para o envio (Caio, dia 20), e o painel marca o início de cada envio (Davi, dia 10).',
+          consequence: 'Quatro condições se somaram, cada uma com uma ação: o envio passa a respeitar a agenda de estreias (marketing, dia 15), sai em lotes pequenos (Beto, dia 20), o banco ganha limite para o envio (Caio, dia 20), e o painel marca o início de cada envio (Ana, dia 10).',
           hud: { repete: 0 },
         },
         {
@@ -1691,7 +1698,7 @@ export const incidenteEPostmortem = {
       ],
       diff: [{ op: '+', text: '4 ações com dono e prazo: agenda, lotes, limite no banco, marca no painel' }],
       hud: { repete: 0 },
-      scene: { update: [{ id: 'envio', meta: 'em lotes, fora das estreias' }, { id: 'time', meta: '4 ações com dono' }] },
+      scene: { update: [{ id: 'envio', meta: 'em lotes, fora das estreias' }, { id: 'ana', meta: '4 ações com dono' }] },
       pratica: {
         text: 'Ferramentas comuns para conduzir o incidente e guardar o postmortem:',
         techs: ['incident.io', 'PagerDuty', 'FireHydrant', 'Jira'],

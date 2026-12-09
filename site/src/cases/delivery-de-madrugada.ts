@@ -27,11 +27,11 @@ export const deliveryDeMadrugada = {
     { id: 'P6', text: 'SLO: 99,9% dos pedidos pagos chegam ao restaurante em até 5 min, nos últimos 28 dias. 40.000 × 28 = 1.120.000 pedidos; orçamento de 0,1% = 1.120 pedidos ruins (em tempo, 28 × 24 × 60 × 0,001 ≈ 40 min).' },
     { id: 'P7', text: 'Com 100 perdidos por noite, o orçamento acaba em 1.120 ÷ 100 ≈ 11 noites; o saldo da janela é 1 − 2.800 ÷ 1.120 = −150%.' },
     { id: 'P8', text: 'O saldo volta a positivo quando a janela tiver no máximo 11 noites ruins: depois de 28 − 11 = 17 noites seguidas sem falha.' },
-    { id: 'P9', text: 'Logs: hoje, 10 frases de 200 B por requisição (4 GB por dia) em arquivos nas instâncias, dentro dos R$ 400 por mês de hoje. Uma linha de ≈1 KB por requisição: 2 GB por dia; o detalhe máximo, 20 linhas de 300 B: 12 GB por dia. Guardar logs num lugar de busca custa ≈R$ 50 por mês a cada GB por dia.' },
+    { id: 'P9', text: 'Logs: hoje, 10 frases de 200 B por requisição (4 GB por dia) em arquivos nas instâncias; hoje se pagam R$ 400 por mês de disco e cópias desses arquivos. Uma linha de ≈1 KB por requisição: 2 GB por dia; o detalhe máximo, 20 linhas de 300 B: 12 GB por dia. Guardar logs num lugar de busca custa ≈R$ 50 por mês a cada GB por dia.' },
     { id: 'P10', text: 'Métrica de pedidos com rótulos rota (10) × resultado (3) × instância (6) = 180 séries; com o id de 2.000 restaurantes, 360.000 séries. O serviço de métricas cobra ≈R$ 15 por mil séries por mês.' },
-    { id: 'P11', text: 'Das 2h às 4h, a taxa de queima é 25% ÷ 0,1% = 250. A regra de 1 h com ritmo 14,4 tem limiar de 14,4 × 0,1% = 1,44% e avisa em ≈60 min × 1,44% ÷ 25% ≈ 3,5 min.' },
-    { id: 'P12', text: 'Robô: 1 pedido de teste por minuto em cada um de 3 lugares, alerta com 2 lugares falhando em 2 rodadas: 3 × 1.440 = 4.320 pedidos de teste por dia; pior caso ≈2 rodadas + entrega da mensagem ≈3 min.' },
-    { id: 'P13', text: 'Com o incidente bem conduzido: falha percebida em 3 min e contida 9 min depois: 12 min × 400 ÷ 120 × 25% = 10 pedidos perdidos na noite.' },
+    { id: 'P11', text: 'Das 2h às 4h, a taxa de queima é 25% ÷ 0,1% = 250. A regra pelo ritmo avisa quando, na última hora, se gastou 2% do orçamento: a janela tem 672 h, então ritmo 2% × 672 ≈ 13,4 e limiar ≈13,4 × 0,1% ≈ 1,34% de pedidos ruins na hora, alcançado em ≈60 min × 1,34% ÷ 25% ≈ 3,2 min. Como um pedido só conta como ruim 5 min depois de feito, o aviso chega ≈8 min depois do começo da falha. Com meta de 99%, o limiar vira ≈13,4%: ≈32 + 5 ≈ 37 min.' },
+    { id: 'P12', text: 'Robô: 1 pedido por minuto em cada um de 3 lugares: 3 × 1.440 = 4.320 pedidos por dia. Avisando com 2 lugares falhando em 2 rodadas, o pior caso é ≈2 rodadas + entrega da mensagem ≈3 min.' },
+    { id: 'P13', text: 'Uma falha percebida em 3 min e contida 9 min depois perde 12 min × 400 ÷ 120 × 25% = 10 pedidos na noite.' },
   ],
   metrics: [
     { id: 'detectar', curto: 'Perceber', label: 'Tempo para perceber a falha (neste incidente)', unit: 'min', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'relogio' },
@@ -52,7 +52,7 @@ export const deliveryDeMadrugada = {
         'Um delivery de comida recebe 40 mil pedidos por dia. O App roda em 6 instâncias atrás de um balanceador, com banco, o cardápio em cache e as fotos dos pratos no armazenamento de objetos. Cada pedido pago entra numa fila de tarefas, a fila de avisos, e um trabalhador avisa o restaurante. Às 2h, uma tarefa agendada recalcula o ranking dos restaurantes.',
         'O dono pede: "Tem noite que o app cai de madrugada. Eu só fico sabendo de manhã, pelo suporte, quando o cliente já pediu estorno. Resolve isso."',
         'Dois relógios contam esta história. A falha começa às 2h, com a tarefa, e some sozinha às 4h, quando ela termina: **120 min** até voltar ao normal. Quem percebe é o suporte, às 8h: **360 min** depois. No meio, 100 pedidos perdidos por noite (P5).',
-        'Esses dois tempos valem para **esta** falha: servem para comparar as opções do caso, não para virar uma média de incidentes que se persegue como meta. Quanto o delivery é confiável se mede pelo SLO, mais adiante.',
+        'Esses dois tempos valem para **esta** falha: servem para comparar as opções do caso, não para virar uma média de incidentes que se persegue como meta. A confiabilidade do delivery se mede pelo SLO, mais adiante.',
       ],
       conceitos: [
         {
@@ -161,7 +161,7 @@ export const deliveryDeMadrugada = {
           consequence: 'Uma noite de espera (≈1.440 min) e 12 GB por dia para guardar e procurar: 400 + 12 × 50 = R$ 1.000 por mês.',
           hud: { achar: 1440, custo: 1000 },
           scene: {
-            add: [{ id: 'logs', kind: 'banco', label: 'Logs', col: 3, row: 0, meta: '12 GB/dia', state: 'sobrecarga' }],
+            add: [{ id: 'logs', kind: 'armazem', label: 'Logs', col: 3, row: 0, meta: '12 GB/dia', state: 'sobrecarga' }],
             addLinks: [{ id: 'app-logs', from: 'app', to: 'logs' }],
           },
         },
@@ -182,7 +182,7 @@ export const deliveryDeMadrugada = {
       ],
       hud: { achar: 20, custo: 500 },
       scene: {
-        add: [{ id: 'logs', kind: 'banco', label: 'Logs', col: 3, row: 0, meta: 'uma linha por requisição' }],
+        add: [{ id: 'logs', kind: 'armazem', label: 'Logs', col: 3, row: 0, meta: 'uma linha por requisição' }],
         addLinks: [
           { id: 'app-logs', from: 'app', to: 'logs', label: 'id_pedido' },
           { id: 'trab-logs', from: 'trab', to: 'logs' },
@@ -202,7 +202,7 @@ export const deliveryDeMadrugada = {
       title: 'Duas falhas, uma calada',
       body: [
         'A busca por campos mostra dois grupos das 2h às 4h, os dois começando junto com a tarefa noturna. No primeiro, o pagamento estoura o tempo de espera: o banco está ocupado com o ranking, e o cliente vê a mensagem de erro.',
-        'O segundo grupo é pior. São pedidos **pagos**, com resposta 200 (deu certo), que nunca chegaram ao restaurante: o aviso esperou o banco, as 3 tentativas falharam e o trabalhador desistiu sem registrar. Só se acharam porque o App escreve a linha do pedido pago e o restaurante não tem nenhuma.',
+        'O segundo grupo é pior. São pedidos **pagos**, com resposta 200 (deu certo), que nunca chegaram ao restaurante: o trabalhador fica preso esperando o banco, a fila para de andar e, quando ele finalmente tenta, as 3 tentativas falham e ele desiste sem registrar. Só foram achados porque há a linha do pedido pago e nenhuma linha de aviso entregue.',
         'Nenhum erro, nenhuma linha de erro, e o cliente esperando uma comida que ninguém está fazendo. Esse tipo de falha só aparece medindo o **resultado** (o restaurante recebeu?), não a resposta.',
       ],
       conceitos: [
@@ -251,9 +251,9 @@ export const deliveryDeMadrugada = {
         {
           id: 'quantos',
           label: 'Quantos pedidos esperam na fila',
-          consequence: 'Às 3h, 40 pedidos parados parece pouco: no jantar, 400 é normal. A fila fica verde, e os restaurantes seguem sem aviso.',
+          consequence: 'Às 3h, ≈150 pedidos parados parece pouco: no jantar, 400 é normal. A fila fica verde, e os restaurantes seguem sem aviso.',
           hud: {},
-          scene: { update: [{ id: 'fila', meta: '40 itens', state: 'ok' }] },
+          scene: { update: [{ id: 'fila', meta: '≈150 itens', state: 'ok' }] },
         },
         {
           id: 'cpu',
@@ -282,10 +282,9 @@ export const deliveryDeMadrugada = {
         add: [{ id: 'metricas', kind: 'banco', label: 'Métricas', col: 2, row: 0, meta: 'painel' }],
         update: [{ id: 'fila', meta: 'mais antigo: 47 min', state: 'falha' }],
         addLinks: [
-          { id: 'app-metricas', from: 'app', to: 'metricas' },
-          { id: 'fila-metricas', from: 'fila', to: 'metricas', label: 'idade' },
+          { id: 'app-metricas', from: 'app', to: 'metricas', label: 'idade da fila' },
         ],
-        trace: [{ link: 'fila-metricas', kind: 'falha', note: 'mais antigo: 47 min' }],
+        trace: [{ link: 'app-metricas', kind: 'falha', note: 'fila: mais antigo 47 min' }],
       },
       aprofundar: ['observabilidade-e-operacao/16-observabilidade-de-dependencias-e-processamento-assincrono', 'observabilidade-e-operacao/05-selecao-de-sinais-de-monitoramento'],
       objetivo: 1,
@@ -356,8 +355,8 @@ export const deliveryDeMadrugada = {
         {
           id: 'fila-100',
           label: 'Fila de avisos com mais de 100 pedidos',
-          consequence: 'Todo jantar passa de 100: ≈8 alertas falsos por semana. E às 3h a fila nunca chega a 100, mesmo parada.',
-          hud: { falsos: 8 },
+          consequence: 'Todo jantar passa de 100: ≈8 alertas falsos por semana. E às 3h, com ≈3,3 pedidos por minuto, a fila parada só passa de 100 depois de ≈30 min.',
+          hud: { falsos: 8, detectar: 30 },
         },
         {
           id: 'grupo',
@@ -462,30 +461,30 @@ export const deliveryDeMadrugada = {
       kind: 'decisao',
       short: 'Meta',
       title: 'A meta já estourou',
-      prompt: 'O time quer lançar amanhã o cupom de Natal, que deve trazer 40% mais pedidos também de madrugada. O que fazer?',
+      prompt: 'O time quer lançar amanhã o cupom de Natal, que deve trazer 40% mais pedidos na madrugada (promoção da meia-noite). O que fazer?',
       body: [
         'O SLO de 99,9% passa a ser medido de verdade: pedidos pagos que chegaram ao restaurante em até 5 min ÷ pedidos pagos. Esse indicador já conta a falha calada. Com 100 pedidos perdidos por noite, o saldo do orçamento é **−150%** (P7).',
-        'E o alerta passa a olhar o ritmo de gasto: das 2h às 4h a taxa de queima é **250**, e a regra de 1 h avisa em ≈3,5 min (P11), antes da regra de 5 min.',
+        'E o alerta passa a olhar o ritmo de gasto: das 2h às 4h a taxa de queima é **250**. A regra avisa quando, na última hora, se gastou 2% do orçamento (ritmo ≈13). Como um pedido só conta como ruim 5 min depois de feito, o aviso chega em ≈8 min (P11), antes da regra de 5 min.',
       ],
       options: [
         {
           id: 'lancar',
           label: 'Lançar o cupom amanhã e consertar a madrugada em paralelo',
-          consequence: 'Com 40% mais pedidos, a madrugada perde 400 × 1,4 × 25% = 140 por noite. Se as 28 noites da janela fossem assim: 1 − 3.920 ÷ 1.120 = −250%.',
-          hud: { perdidos: 140, orcamento: -250, detectar: 4 },
+          consequence: 'Com 40% mais pedidos na madrugada, ela perde 400 × 1,4 × 25% = 140 por noite. Se as 28 noites da janela fossem assim: 1 − 3.920 ÷ 1.120 = −250%.',
+          hud: { perdidos: 140, orcamento: -250, detectar: 8 },
         },
         {
           id: 'adiar',
           label: 'Adiar o cupom e consertar a madrugada primeiro',
-          consequence: 'O cupom espera alguns dias. O time usa esse tempo no que derruba os pedidos de madrugada, como manda a política do orçamento.',
-          hud: { orcamento: -150, detectar: 4 },
+          consequence: 'O cupom espera ≈1 semana, até a correção da madrugada estar no ar. A política pausa só novidades que aumentam a parte que quebra, e o saldo volta aos poucos (P8).',
+          hud: { orcamento: -150, detectar: 8 },
         },
         {
           id: 'baixar',
           label: 'Baixar a meta para 99% e lançar o cupom no prazo',
-          consequence: 'O orçamento vira 11.200 pedidos, e 1 − 2.800 ÷ 11.200 deixa o saldo em 75%: verde. O alerta de ritmo passa a exigir 14,4% de falha e só tocaria em ≈35 min, então quem avisa segue sendo a regra de 5 min, em ≈15. E os 100 pedidos por noite continuam se perdendo.',
-          hud: { orcamento: 75, detectar: 15 },
-          scene: { update: [{ id: 'metricas', meta: 'meta 99%: saldo 75%' }] },
+          consequence: 'O orçamento vira 11.200 pedidos. Com o cupom, a madrugada perde 140 por noite, e 1 − 3.920 ÷ 11.200 deixa o saldo em 65%: verde. O alerta de ritmo passa a exigir ≈13,4% de falha e só tocaria em ≈37 min, então quem avisa segue sendo a regra de 5 min, em ≈15. E 140 pedidos por noite se perdem.',
+          hud: { perdidos: 140, orcamento: 65, detectar: 15 },
+          scene: { update: [{ id: 'metricas', meta: 'meta 99%: saldo 65%' }] },
         },
       ],
       recommended: 'adiar',
@@ -495,18 +494,18 @@ export const deliveryDeMadrugada = {
       ],
       diff: [
         { op: '+', text: 'Indicador: pedidos pagos que chegam em 5 min ÷ pedidos pagos' },
-        { op: '+', text: 'Alerta pelo ritmo de gasto: avisa em ≈3,5 min' },
+        { op: '+', text: 'Alerta pelo ritmo de gasto: avisa em ≈8 min' },
         { op: '~', text: 'Cupom de Natal adiado' },
       ],
-      hud: { orcamento: -150, detectar: 4 },
+      hud: { orcamento: -150, detectar: 8 },
       scene: {
         update: [
           { id: 'metricas', meta: 'saldo −150%', state: 'falha' },
-          { id: 'alertas', meta: 'ritmo 250: avisa em 3,5 min' },
+          { id: 'alertas', meta: 'ritmo 250: avisa em ≈8 min' },
         ],
         trace: [
           { link: 'metricas-alertas', kind: 'falha', note: 'ritmo 250' },
-          { link: 'alertas-plantao', kind: 'falha', note: '≈4 min' },
+          { link: 'alertas-plantao', kind: 'falha', note: '≈8 min' },
         ],
       },
       aprofundar: [
@@ -529,7 +528,7 @@ export const deliveryDeMadrugada = {
         {
           id: 'inicial',
           label: 'Abrir a página inicial e conferir a resposta 200',
-          consequence: 'A página abre, 200, tudo verde: o robô não passa pela fila nem pelo restaurante. Custa ≈R$ 150 por mês e não melhora em nada os ≈4 min.',
+          consequence: 'A página abre, 200, tudo verde: o robô não passa pela fila nem pelo restaurante. Custa ≈R$ 150 por mês e não melhora em nada os ≈8 min.',
           hud: { custo: 650 },
           scene: {
             add: [{ id: 'robos', kind: 'cliente', label: 'Robôs', col: 0, row: 2, meta: 'página inicial: 200' }],
@@ -587,7 +586,7 @@ export const deliveryDeMadrugada = {
       short: '3h07',
       title: '3h07, o alerta toca',
       body: [
-        'Na noite seguinte, alguém do time muda a tarefa noturna para as 3h, achando que o problema era o horário. Às 3h04 os pedidos voltam a ficar sem aviso. Às 3h07, o robô em 2 lugares e o alerta de ritmo tocam juntos.',
+        'Na noite seguinte, alguém do time muda a tarefa noturna para as 3h, achando que o problema era o horário. Às 3h04 os pedidos voltam a ficar sem aviso. Às 3h07, o robô toca em 2 lugares; o alerta de ritmo confirma às 3h12.',
         'O roteiro do alerta manda abrir o painel. A idade da fila sobe desde 3h04, e a marca de mudança mostra: tarefa noturna, início às 3h00. A plantonista tem o problema na mão **3 min** depois de ele começar.',
       ],
       diff: [{ op: '~', text: 'Tarefa noturna mudou para 3h; alerta às 3h07' }],
@@ -677,7 +676,7 @@ export const deliveryDeMadrugada = {
         {
           id: 'fatores',
           label: 'Os fatores que se somaram, cada ação com dono e prazo',
-          consequence: 'Tarefa pesada no banco na hora errada, espera curta do trabalhador, desistência sem registro, nenhum alerta, ninguém olhando à noite. Cada um com dono e prazo: a tarefa vai para lotes pequenos às 5h, o trabalhador registra e conta toda desistência. Perdidos: ≈0.',
+          consequence: 'Tarefa pesada no banco na hora errada, espera curta do trabalhador, desistência sem registro, nenhum alerta, ninguém olhando à noite. Cada um com dono e prazo: a tarefa roda em lotes pequenos, de volta às 2h (Ana, dia 10); o trabalhador registra e conta toda desistência (Leo, dia 12). Perdidos: ≈0.',
           hud: { perdidos: 0 },
         },
         {
@@ -689,16 +688,16 @@ export const deliveryDeMadrugada = {
       ],
       recommended: 'fatores',
       explanation: [
-        'Não houve uma causa: houve cinco condições que se somaram. Cada uma vira uma ação que dá para conferir. Quem mudou o horário fez o que parecia sensato com o que sabia, e contar isso sem medo foi o que levou o time à marca das 3h00.',
+        'Não houve uma causa: houve cinco condições que se somaram. Cada uma vira uma ação que dá para conferir. Quem mudou o horário fez o que parecia sensato com o que sabia, e contar sem medo é o que mostra as mudanças que a marca não registra, como uma configuração mexida à mão.',
       ],
       diff: [
-        { op: '~', text: 'Tarefa noturna em lotes pequenos, às 5h' },
+        { op: '~', text: 'Tarefa noturna em lotes pequenos, de volta às 2h' },
         { op: '+', text: 'Trabalhador registra e conta toda desistência' },
       ],
       hud: { perdidos: 0 },
       scene: {
         update: [
-          { id: 'tarefa', state: 'ok', meta: '5h, em lotes pequenos' },
+          { id: 'tarefa', state: 'ok', meta: '2h, em lotes pequenos' },
           { id: 'trab', meta: 'registra cada desistência' },
         ],
         trace: [{ link: 'trab-logs', kind: 'req', note: 'desistiu: registrado' }],
