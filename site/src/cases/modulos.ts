@@ -93,7 +93,7 @@ export const planejados: Planejado[] = [
   item('03-dados-que-nao-se-corrompem', 'caso', 'Lista de tarefas da equipe', 'Contas, permissões e edição ao mesmo tempo.'),
   ...licoes('04-arquivos-e-segundo-plano', [
     ['Configuração e segredos', 'Senhas fora do código, desde o primeiro deploy.'],
-    ['Mais de um servidor', 'Várias cópias do App atrás de um balanceador.', ['instancia', 'balanceador', 'sem-estado', 'n-mais-1']],
+    ['Mais de um servidor', 'Várias cópias do App atrás de um balanceador.'],
     ['Armazenamento de objetos', 'Onde guardar arquivos grandes, e como entregá-los com link assinado.'],
     ['CDN', 'Entregar arquivos perto de quem pede.'],
     ['Trabalho em segundo plano', 'Fazer depois o que não precisa ser agora.'],

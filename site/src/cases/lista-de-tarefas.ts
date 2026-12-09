@@ -453,7 +453,7 @@ export const listaDeTarefas = {
       short: 'Prazo',
       title: 'O prazo é sexta',
       prompt: 'A equipe tem gente em São Paulo, Manaus e Lisboa. Como guardar o prazo "sexta, 11/12"?',
-      body: ['Uma tarefa tem duas datas: o prazo e o momento em que foi concluída. Pense se cada uma é um ponto no tempo ou um dia do calendário.'],
+      body: ['Uma tarefa tem duas datas: o prazo e o momento em que foi concluída. Pense se cada uma é um instante ou um dia do calendário.'],
       options: [
         {
           id: 'dia',
@@ -624,7 +624,7 @@ export const listaDeTarefas = {
       title: 'O que ficou de fora',
       body: [
         'Várias ideias boas ficaram para depois, cada uma com o gatilho que a traz de volta:',
-        '**Ver a mudança do colega sem recarregar**, quando as equipes pedirem edição ao vivo. **Histórico de quem mudou o quê**, quando alguém pedir auditoria. **Lembrete de prazo por e-mail**, quando os prazos perdidos aparecerem (trabalho em segundo plano, módulo 4). **Cópias do banco só para ler**, quando o banco passar de 70% de uso.',
+        '**Ver a mudança do colega sem recarregar**, quando as equipes pedirem edição ao vivo. **Histórico de quem mudou o quê**, quando alguém pedir auditoria. **Lembrete de prazo por e-mail**, quando os prazos perdidos aparecerem (módulo 4). **Cópias do banco só para ler**, quando o banco passar de 70% de uso.',
       ],
       callout: { tone: 'ideia', text: 'Estacionar não é esquecer: o gatilho diz quando voltar.' },
       diff: [{ op: '+', text: 'Estacionamento: ao vivo, histórico, lembrete, cópias' }],

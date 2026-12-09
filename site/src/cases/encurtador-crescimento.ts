@@ -198,15 +198,6 @@ export const encurtadorCrescimento = {
       body: [
         'Parece trivial. Mas pense no **link viral**: 40% do tráfego indo para a mesma linha do banco.',
       ],
-      conceitos: [
-        {
-          id: 'instancia',
-          termo: 'Instância',
-          texto: 'Uma cópia do App em execução. Hoje há uma; se ela cair, o que estava só na memória dela se perde.',
-          formas: ['instâncias'],
-          aprofunda: 'mais-de-um-servidor',
-        },
-      ],
       options: [
         {
           id: 'update',
@@ -315,22 +306,7 @@ export const encurtadorCrescimento = {
       title: 'O que fazer agora?',
       prompt: 'No pico chegam 926 pedidos por segundo. O App não dá conta, e o banco usa metade do que aguenta. O que você muda?',
       body: [
-        'Dá para escalar **verticalmente** (uma máquina maior) ou **horizontalmente** (mais máquinas iguais dividindo o trabalho). Três propostas chegaram na reunião.',
-      ],
-      conceitos: [
-        {
-          id: 'balanceador',
-          termo: 'Balanceador',
-          texto: 'Peça que recebe todas as requisições e as distribui entre as instâncias; se uma cai, para de mandar para ela.',
-          formas: ['balanceadores'],
-          aprofunda: 'mais-de-um-servidor',
-        },
-        {
-          id: 'sem-estado',
-          termo: 'Sem estado',
-          texto: 'Uma instância não guarda nada de que as outras precisem: qualquer uma atende qualquer pedido. O que precisa durar fica no banco.',
-          aprofunda: 'mais-de-um-servidor',
-        },
+        'Você viu em Mais de um servidor as duas saídas: a escala vertical (uma máquina maior) e a escala horizontal (mais cópias iguais dividindo o trabalho). Três propostas chegaram na reunião.',
       ],
       options: [
         {
@@ -404,7 +380,7 @@ export const encurtadorCrescimento = {
       short: 'Conta',
       title: 'O que ganhamos e o que pagamos',
       body: [
-        'Ganhamos: perder uma instância do App não derruba nada, e o p99 voltou para baixo da meta. Mas o banco continua sendo peça única: se ele cair, cai tudo. Por enquanto isso cabe no SLO de 99,9%; um banco de reserva vai para o estacionamento.',
+        'Ganhamos: a conta do N+1 que você já viu (N = 2 necessárias, 3 no ar) deixa perder uma instância do App sem derrubar nada, e o p99 voltou para baixo da meta. Mas o banco continua sendo peça única: se ele cair, cai tudo. Por enquanto isso cabe no SLO de 99,9%; um banco de reserva vai para o estacionamento.',
         'Pagamos: o custo subiu 2,2×; o deploy agora precisa ser gradual (uma instância por vez); e há três fontes de lote de cliques em vez de uma. O estacionamento continua cheio — e vigiado: o banco está em 51% do limite (o gatilho do cache é 70%) e os ~7 GB ocupam 7% do disco de 100 GB (o gatilho de dividir é 70%; nesse ritmo, uns 5 anos).',
       ],
       diff: [
@@ -426,14 +402,6 @@ export const encurtadorCrescimento = {
           },
         ],
       },
-      conceitos: [
-        {
-          id: 'n-mais-1',
-          termo: 'N+1',
-          texto: 'Ter uma instância além das N necessárias, para perder uma sem cair. Aqui, N = 2 e há 3.',
-          aprofunda: 'mais-de-um-servidor',
-        },
-      ],
       aprofundar: ['planejamento-e-requisitos/04-analise-de-trade-offs'],
     },
     {
