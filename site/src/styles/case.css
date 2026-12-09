@@ -395,7 +395,8 @@ a.termo:hover {
    a ponta aparece quando ele chega. Movimento reduzido zera as durações (aparece inteira). */
 .stage.is-iso .link.is-drawn {
   stroke-dasharray: 1;
-  animation: link-draw var(--dur-stage) var(--ease-out) var(--dur-enter) backwards;
+  /* Uma de cada vez: --i é a ordem da ligação nova no passo (Diagram: drawOrder). */
+  animation: link-draw var(--dur-stage) var(--ease-out) calc(var(--dur-enter) + var(--i, 0) * var(--dur-stage)) backwards;
 }
 @keyframes link-draw {
   0% { stroke-dashoffset: 1; opacity: 0; } /* sem o ponto da ponta redonda antes de começar */
@@ -404,7 +405,7 @@ a.termo:hover {
 }
 .link-head {
   fill: var(--text);
-  animation: fade var(--dur-fade) var(--ease-out) calc(var(--dur-enter) + var(--dur-stage)) backwards;
+  animation: fade var(--dur-fade) var(--ease-out) calc(var(--dur-enter) + (var(--i, 0) + 1) * var(--dur-stage)) backwards;
 }
 .link-label {
   animation: fade var(--dur-state) var(--ease-enter) var(--dur-stage) backwards;
@@ -421,10 +422,31 @@ a.termo:hover {
   white-space: nowrap;
   z-index: 2; /* acima do pacote: o pacote passa por baixo das etiquetas */
 }
+/* Ordem do caminho: selo redondo cheio com o algarismo (o glifo ① da fonte mono saía miúdo e colado ao texto). */
 .route-n {
-  color: var(--text);
-  margin-right: 0.25em;
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-right: var(--space-1);
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  flex: none;
 }
+.link-label { padding-block: 2px; }
+.link-label:has(.route-n) {
+  display: flex;
+  align-items: center;
+  padding-left: 3px;
+}
+.link-label:has(.route-n):not(:has(.link-text)) { padding-right: 3px; }
+.link-label:has(.route-n):not(:has(.link-text)) .route-n { margin-right: 0; }
 
 /* Nós: bloco isométrico + etiqueta. O ponto (left/top) é o centro da base do bloco. */
 .node {
@@ -641,55 +663,72 @@ a.termo:hover {
   pointer-events: none;
 }
 
-.packet {
-  /* Mensagem em trânsito: ponto pequeno (como na referência); a forma diz o tipo, não só a cor.
+/* Câmera aproximada (poucas peças, até 1,4×): o desenho cresce, o texto não. Rótulos, etiquetas e chips
+   voltam ao tamanho do DS dividindo a fonte pelo zoom. Abaixo de 1× não encolhem mais que o desenho. */
+.stage.is-iso .world {
+  --text-label: calc(0.6875rem / var(--zoom, 1));
+  --text-node: calc(0.8125rem / var(--zoom, 1));
+}
+.packet-run[hidden] { display: none; }
+.packet,
+.packet-ghost {
+  /* Mensagem em trânsito: ponto com contorno e halo do fundo do palco, que o separa do quadriculado e dos fios;
+     dois pontos menores atrás formam o rastro (Diagram: TRAIL). A forma diz o tipo, não só a cor.
      Requisição: ponto lilás cheio. Resposta: anel verde. Cache: verde com ✓. Fila: quadrado âmbar. Falha: quadrado vermelho com ×. */
+  --k: var(--packet-req);
   position: absolute;
-  left: -6px;
-  top: -6px;
-  width: 12px;
-  height: 12px;
+  left: -7px;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  z-index: 1; /* acima do fio, abaixo das etiquetas e das peças */
+  pointer-events: none;
+}
+.packet {
   display: grid;
   place-items: center;
   border: 1.5px solid var(--text);
   border-radius: 50%;
-  background: var(--packet-req);
+  background: var(--k);
+  box-shadow: 0 0 0 3px var(--diagram-stage);
   color: var(--text);
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 700;
   line-height: 1;
-  z-index: 1; /* acima do fio, abaixo das etiquetas e das peças */
-  pointer-events: none;
 }
-.packet[hidden] { display: none; }
-.packet[data-kind='res'] {
+.packet-ghost {
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--k);
+}
+:is(.packet-run, .packet)[data-kind='res'],
+:is(.packet-run, .packet)[data-kind='hit'] { --k: var(--packet-res); }
+:is(.packet-run, .packet)[data-kind='fila'] { --k: var(--solid-amarelo-side-b); }
+:is(.packet-run, .packet)[data-kind='falha'] { --k: var(--status-negative); }
+:is(.packet-run[data-kind='res'] .packet, .packet[data-kind='res']) {
   background: var(--diagram-stage);
-  border: 3px solid var(--packet-res);
-  box-shadow: 0 0 0 1.5px var(--text);
+  border: 3.5px solid var(--k);
+  box-shadow: 0 0 0 1.5px var(--text), 0 0 0 4px var(--diagram-stage);
 }
-.packet[data-kind='hit'] {
-  left: -8px;
-  top: -8px;
-  width: 16px;
-  height: 16px;
-  background: var(--packet-res);
+:is(.packet-run[data-kind='hit'] .packet, .packet[data-kind='hit']),
+:is(.packet-run[data-kind='falha'] .packet, .packet[data-kind='falha']) {
+  left: -9px;
+  top: -9px;
+  width: 18px;
+  height: 18px;
 }
-.packet[data-kind='hit']::after { content: '✓'; }
-.packet[data-kind='fila'] {
-  border-radius: 2px;
-  background: var(--solid-amarelo-side-b);
-}
-.packet[data-kind='falha'] {
-  left: -8px;
-  top: -8px;
-  width: 16px;
-  height: 16px;
-  border-radius: 3px;
-  background: var(--status-negative);
+:is(.packet-run[data-kind='hit'] .packet, .packet[data-kind='hit'])::after { content: '✓'; }
+:is(.packet-run[data-kind='fila'] .packet, .packet[data-kind='fila']) { border-radius: 3px; }
+:is(.packet-run[data-kind='fila'], .packet-run[data-kind='falha']) .packet-ghost { border-radius: 2px; }
+:is(.packet-run[data-kind='falha'] .packet, .packet[data-kind='falha']) {
+  border-radius: 4px;
   color: #fff;
 }
-.packet[data-kind='falha']::after { content: '×'; font-size: 13px; }
+:is(.packet-run[data-kind='falha'] .packet, .packet[data-kind='falha'])::after { content: '×'; font-size: 14px; }
 
 .diagram-text {
   position: relative;
@@ -1326,9 +1365,19 @@ a.termo:hover {
   .case {
     overflow: hidden;
   }
+  /* Palco e trilho em cartões, separados por vão (como na referência), em vez de colunas coladas por um fio. */
   .case-body {
     flex-direction: row;
     min-height: 0;
+    /* 8 px: a 1440 com a trilha fixa, o palco ainda passa de 720 px (vista iso). */
+    gap: var(--space-2);
+    padding: var(--space-2);
+  }
+  .stage-col,
+  .rail {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    overflow: clip;
   }
   .stage-col {
     flex: 1;
@@ -1348,8 +1397,6 @@ a.termo:hover {
   }
   .rail {
     width: clamp(27rem, 36vw, 34rem);
-    border-top: 0;
-    border-left: 1px solid var(--border);
     min-height: 0;
   }
   .rail-scroll {
@@ -1516,11 +1563,13 @@ a.termo:hover {
   align-items: center;
   gap: var(--space-2);
 }
-.packet.is-sample {
+.diagram-legend .packet.is-sample {
   position: relative;
   inset: auto;
   z-index: auto;
+  box-shadow: none;
 }
+.diagram-legend .packet.is-sample[data-kind='res'] { box-shadow: 0 0 0 1.5px var(--text); }
 
 /* Introdução do item (Astro, acima da ilha) */
 .item-intro {

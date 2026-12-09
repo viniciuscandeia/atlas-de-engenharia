@@ -217,6 +217,32 @@ const publicados = trilha.filter((i) => !isPlanejado(i));
       }
     }),
   );
+  // Troca de item: a tecla do item aberto desliza do item anterior até o novo, na trilha fixa.
+  const DE = 'pd:v1:trilha-de';
+  const atualA = g.querySelector<HTMLAnchorElement>('a[data-item][aria-current]');
+  addEventListener('pagehide', () => {
+    try {
+      if (atualA) sessionStorage.setItem(DE, atualA.dataset.item!);
+    } catch {}
+  });
+  try {
+    const de = sessionStorage.getItem(DE);
+    sessionStorage.removeItem(DE);
+    const velho = de ? g.querySelector<HTMLElement>(`a[data-item="${de}"]`) : null;
+    if (atualA && velho && velho !== atualA && fixa() && !reducedMotion()) {
+      const a = velho.getBoundingClientRect();
+      const b = atualA.getBoundingClientRect();
+      const e = parseFloat(getComputedStyle(atualA, '::before').top) || 0; // -edge-width
+      atualA.animate(
+        [
+          { top: `${a.top - b.top + e}px`, bottom: `${b.bottom - a.bottom + e}px` },
+          { top: `${e}px`, bottom: `${e}px` },
+        ],
+        { duration: 320, easing: EASE_STANDARD, pseudoElement: '::before' },
+      );
+    }
+  } catch {}
+
   // Módulo abre e fecha deslizando a altura da lista (o <details> nativo pula de uma vez).
   g.querySelectorAll<HTMLDetailsElement>('details.modulo').forEach((d) => {
     const lista = d.querySelector<HTMLElement>(':scope > .trail-steps');

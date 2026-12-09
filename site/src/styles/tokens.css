@@ -119,10 +119,13 @@
   --space-12: 3rem;
   --space-16: 4rem;
 
-  --radius-small: 3px; /* peças de até ~24 px de altura */
-  --radius-control: 6px;
+  /* Raios: escala da referência (controle 8, painel 12, cartão grande 16). Com corner-shape (global.css),
+     o canto vira squircle (curvatura contínua, G2) e o raio cresce ~1,4× para a mesma aparência de arredondado. */
+  --radius-small: 4px; /* peças de até ~24 px de altura */
+  --radius-control: 8px;
   --radius-pill: 999px;
-  --radius-panel: 10px;
+  --radius-panel: 12px;
+  --radius-card: 16px; /* palco e trilho da tela do item */
   /* Peça clicável: contorno de tinta + sombra dura. Só em coisas que se clicam. */
   --edge-width: 1.5px;
   --edge: var(--edge-width) solid var(--text);

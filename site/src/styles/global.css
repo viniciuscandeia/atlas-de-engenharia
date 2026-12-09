@@ -606,13 +606,27 @@ kbd {
 .trail-steps a:hover {
   background: var(--stage);
 }
-/* Item aberto: tecla (borda + sombra dura), o mesmo "selecionado" dos botões, como na referência. */
+/* Item aberto: tecla (borda + sombra dura), o mesmo "selecionado" dos botões, como na referência.
+   A tecla é um ::before atrás do texto: ao trocar de item, ela desliza do item anterior (Gaveta.astro). */
 .trail-steps a[aria-current] {
-  background: var(--action-subtle);
-  border-color: var(--text);
-  box-shadow: var(--lift);
+  position: relative;
+  isolation: isolate;
   font-weight: 600;
 }
+.trail-steps a[aria-current]::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--edge-width));
+  z-index: -1;
+  background: var(--action-subtle);
+  border: var(--edge-width) solid var(--text);
+  border-radius: inherit;
+  corner-shape: inherit;
+  box-shadow: var(--lift);
+}
+/* Na troca de página a trilha já mostra a página nova; a tecla anima por conta própria. */
+:active-view-transition-type(pagina)::view-transition-old(trilha) { animation: none; opacity: 0; }
+:active-view-transition-type(pagina)::view-transition-new(trilha) { animation: none; }
 /* Gaveta do curso */
 .gaveta {
   /* O rodapé fixo (~124 px) não pode cobrir o item que o Tab traz para a vista (WCAG 2.4.11). */
@@ -884,7 +898,8 @@ kbd {
   }
   /* Com a trilha fixa, o texto fica na largura mínima: o palco precisa de > 720 px para a vista iso. */
   :root:not([data-trilha='fechada']) body.app .rail {
-    width: clamp(27rem, 36vw - var(--trilha-w), 34rem);
+    /* 25,5rem: com os cartões (vão e borda de 8 px), 27rem deixava o palco em 702 px a 1440. */
+    width: clamp(25.5rem, 36vw - var(--trilha-w), 34rem);
   }
 }
 :root {
@@ -933,6 +948,24 @@ body.app .site-header {
   font-size: var(--text-label);
   font-weight: 500;
   white-space: nowrap;
+}
+
+/* Canto G2 (squircle) onde o navegador suporta corner-shape; nos outros, o arredondado circular dos tokens.
+   Só peças com raio de token: círculos (50%) e pílulas ficam como estão (a forma do passo diz o tipo). */
+@supports (corner-shape: squircle) {
+  :root {
+    --radius-small: 5px;
+    --radius-control: 11px;
+    --radius-panel: 17px;
+    --radius-card: 22px;
+  }
+  :is(
+    .btn, .prose pre, .modulo summary, .trail-steps .item, .gaveta-progresso-bloco, .case-card, .modulo-card,
+    .goals-panel, .metric, .node-pill:has(.node-parts), .diagram-text-panel, .steps-nav a, .callout, .pratica,
+    .decision, .option, .option-letter, .placar, .conceitos, .destaque, .pagefind-ui__button, .stage-col, .rail
+  ) {
+    corner-shape: squircle;
+  }
 }
 
 /* Tintas: fundo pastel, texto na cor do texto, borda um tom mais escuro da própria tinta. */
