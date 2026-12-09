@@ -90,15 +90,6 @@ export const t = {
   comecar: 'Começar',
   continuar: 'Continuar',
   heroMeta: '{m} módulos · {p} itens prontos, {i} a caminho',
-  comoFunciona: 'Como funciona',
-  como: [
-    { titulo: 'Você escolhe', texto: 'Em cada ponto de decisão, escolha uma opção antes de ler a resposta.' },
-    {
-      titulo: 'Vê a consequência',
-      texto: 'O diagrama e o painel mostram o que sua escolha causa: quanto demora para abrir, quanto tempo fica fora do ar, quanto custa.',
-    },
-    { titulo: 'Entende o porquê', texto: 'A explicação compara as opções e mostra quando a resposta mudaria.' },
-  ],
   extras: 'Extras',
   proximo: 'Próximo',
   licoesN: ['lição', 'lições'],

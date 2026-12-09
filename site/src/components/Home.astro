@@ -53,23 +53,6 @@ const grupos = (['iniciante', 'intermediario', 'avancado', 'extras'] as const).m
       </a>
     </section>
 
-    <section class="how" aria-labelledby="como">
-      <h2 id="como" class="sr-only">{t.comoFunciona}</h2>
-      <ol>
-        {
-          t.como.map((c, k) => (
-            <li>
-              <span class={`shape-big k-${['decisao', 'problema', 'solucao'][k]}`} aria-hidden="true">
-                {['◆', '▲', '●'][k]}
-              </span>
-              <h3>{c.titulo}</h3>
-              <p>{c.texto}</p>
-            </li>
-          ))
-        }
-      </ol>
-    </section>
-
     <section class="trilha" aria-labelledby="trilha">
       <h2 id="trilha">{t.trail}</h2>
       <p class="muted text-small">{fmt(t.heroMeta, { m: modulos.length, p: publicados.length, i: trilha.length - publicados.length })}</p>

@@ -22,33 +22,6 @@
   white-space: normal; /* "Continuar: <título longo>" quebra em vez de estourar a 320 px */
   text-align: center;
 }
-.how {
-  margin-top: var(--space-12);
-}
-.how ol {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  gap: var(--space-6);
-}
-@media (min-width: 48em) {
-  .how ol {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-.how h3 {
-  font-size: var(--text-h3);
-  margin: var(--space-2) 0;
-}
-.how p {
-  margin: 0;
-}
-.shape-big {
-  font-size: var(--text-h3);
-}
-.k-decisao.shape-big { color: var(--step-decisao); }
-.k-problema.shape-big { color: var(--step-problema); }
-.k-solucao.shape-big { color: var(--step-solucao); }
 .hero h1 {
   font-weight: 700;
   letter-spacing: -0.025em;
