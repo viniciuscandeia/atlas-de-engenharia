@@ -24,6 +24,7 @@ const M = {
   estornoAntes: { id: 'estorno-antes', curto: 'Fora de ordem', label: 'Clientes que veem o estorno antes da compra, por dia', unit: '', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'passos' },
   foraDeHora: { id: 'fora-de-hora', curto: 'Fora de hora', label: 'Promoções entregues depois das 22h, por campanha', unit: '', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'lua' },
   codigo: { id: 'codigo', curto: 'Código', label: 'Tempo até o código de acesso chegar, no pior caso', unit: 's', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'cronometro' },
+  semCampanha: { id: 'sem-campanha', curto: 'Sem campanha', label: 'Clientes que deixam de receber campanhas', unit: '', origem: 'calculado', better: 'down', format: 'int', icon: 'alvo' },
   custoSms: { id: 'custo-sms', curto: 'SMS', label: 'Gasto com SMS de códigos por dia', unit: 'R$', origem: 'calculado', better: 'down', format: 'brl', icon: 'moedas' },
 } satisfies Record<string, MetricDef>;
 
@@ -46,7 +47,7 @@ export const centralDeNotificacoes = {
     { id: 'P2', text: 'Três times mandam avisos: o cartão (compra aprovada), o login (código de acesso) e o marketing (campanhas). Telefone, aparelho e o que o cliente aceita receber estão no serviço Cadastro.' },
     { id: 'P3', text: 'O provedor de push aceita 500 avisos por segundo da conta do banco; o de SMS, 100 por segundo, a R$ 0,05 cada.' },
   ],
-  metrics: [M.timesCanal, S.quebras, M.dispAvisos, M.duplicados, M.perdidos, M.estornoAntes, S.idade, M.foraDeHora, M.codigo, M.custoSms],
+  metrics: [M.timesCanal, S.quebras, M.dispAvisos, M.duplicados, M.perdidos, M.estornoAntes, S.idade, S.separadas, M.foraDeHora, M.semCampanha, M.codigo, M.custoSms],
   steps: [
     {
       id: 'pedido',
@@ -56,7 +57,7 @@ export const centralDeNotificacoes = {
       body: [
         'O Banco Ipê pede: "Cada time manda avisos do seu jeito. O cartão chama o provedor de push direto, o login manda o código de acesso por SMS, o marketing dispara campanhas de uma planilha. Na noite da campanha o código chega atrasado, a promoção de ontem chegou às 3h da manhã e o aviso de compra às vezes chega duas vezes. Queremos um lugar só para avisar o cliente."',
         'As contas: 2 milhões de clientes × 1,5 compra = **3 milhões** de avisos de compra por dia, ≈35 por segundo na média. No almoço, das 12h às 14h, saem 25% do dia: 750.000 ÷ 7.200 s ≈ **104 por segundo**. Os 200 mil códigos por dia vão por SMS: 200.000 × R$ 0,05 = **R$ 10 mil por dia**. Mandar a compra por SMS custaria R$ 150 mil por dia; por isso ela vai por push.',
-        'A promoção chegou às 3h porque a planilha manda tudo de uma vez: o provedor recusa o que passa de 500 por segundo, e a planilha tenta de novo cada recusa, com pausas cada vez maiores. ≈600 mil clientes receberam a promoção depois das 22h.',
+        'A promoção chegou às 3h porque a planilha manda tudo de uma vez: o provedor recusa o que passa de 500 por segundo, com um aviso de quando tentar de novo, e a planilha ignora o aviso e repete cada recusa, com pausas cada vez maiores. ≈600 mil clientes receberam a promoção depois das 22h.',
       ],
       conceitos: [
         {
@@ -70,7 +71,7 @@ export const centralDeNotificacoes = {
         { op: '+', text: 'Cartão → push; login → SMS; marketing → planilha' },
         { op: '+', text: '3 milhões de compras por dia; 104 por segundo no almoço' },
       ],
-      hud: { 'times-canal': 3, quebras: null, 'disp-avisos': 99.9, duplicados: 3000, 'perdidos-compra': 300, 'estorno-antes': 30, idade: null, 'fora-de-hora': 600000, codigo: 40, 'custo-sms': 10000 },
+      hud: { 'times-canal': 3, quebras: null, 'disp-avisos': 99.9, duplicados: 3000, 'perdidos-compra': 300, 'estorno-antes': 30, idade: null, separadas: null, 'fora-de-hora': 600000, 'sem-campanha': 0, codigo: 40, 'custo-sms': 10000 },
       hudTargets: { 'times-canal': 1, duplicados: 0, 'perdidos-compra': 0, 'estorno-antes': 0, 'fora-de-hora': 0, codigo: 15, 'custo-sms': 5000 },
       scene: {
         add: [
@@ -124,7 +125,7 @@ export const centralDeNotificacoes = {
         },
       ],
       recommended: 'caixa',
-      explanation: ['A caixa de saída garante que o aviso sai. Falta decidir para onde ele vai: hoje, cada time fala com os provedores do seu jeito.'],
+      explanation: ['Gravar e chamar em seguida é a escrita dupla do módulo 7; a caixa de saída garante que o aviso sai. Falta decidir para onde ele vai: hoje, cada time fala com os provedores do seu jeito.'],
       diff: [],
       hud: {},
       scene: {},
@@ -173,7 +174,7 @@ export const centralDeNotificacoes = {
       recommended: 'central',
       explanation: [
         'A central tem os motivos medidos da lição Quando separar um serviço: carga muito diferente (uma campanha de 2 milhões contra ≈104 compras por segundo), provedores de fora que falham e mudam, e três times produzindo avisos. Separada, ela passa no teste do deploy independente: o WhatsApp entra sem mexer no cartão.',
-        'Um serviço por canal seria um monolito distribuído: decidir o canal de cada aviso precisa dos três juntos.',
+        'Um serviço por canal seria um monolito distribuído: decidir o canal de cada aviso precisa dos três juntos. Dentro da central, cada provedor fica atrás de um adaptador do parceiro, como no módulo 7: trocar de provedor de SMS muda só ele.',
       ],
       diff: [
         { op: '+', text: 'Central de notificações' },
@@ -285,7 +286,7 @@ export const centralDeNotificacoes = {
         { op: '+', text: 'Tópicos "compras", "códigos", "campanhas", "contatos"' },
         { op: '+', text: 'Caixa de saída no cartão; log de 7 dias' },
       ],
-      hud: { 'perdidos-compra': 0, idade: 1 },
+      hud: { 'perdidos-compra': 0, idade: 1, separadas: 0 },
       scene: {
         update: [
           { id: 'eventos', meta: 'log de 7 dias' },
@@ -305,7 +306,7 @@ export const centralDeNotificacoes = {
       kind: 'decisao',
       short: 'Repetido',
       title: 'O push de compra que chegou duas vezes',
-      prompt: 'Num deploy da central, ≈0,1% dos eventos de compra voltam a ser entregues ao leitor depois de o push já ter saído: 3.000 avisos repetidos por dia. Compras acima de R$ 1.000 avisam por push e por e-mail. Como evitar a repetição?',
+      prompt: 'Como já acontecia no cartão, num deploy da central ≈0,1% dos eventos de compra voltam a ser entregues ao leitor depois de o push já ter saído: 3.000 avisos repetidos por dia. Compras acima de R$ 1.000 avisam por push e por e-mail. Como evitar a repetição?',
       body: ['O painel mostra os avisos de compra repetidos e perdidos por dia.'],
       options: [
         {
@@ -404,22 +405,22 @@ export const centralDeNotificacoes = {
       options: [
         {
           id: 'insistir',
-          label: 'Tentar de novo até o provedor aceitar o push',
+          label: 'Tentar de novo, com uma pausa, até o provedor aceitar o push daquele token',
           consequence: 'Token inválido não volta a valer: cada um prende a partição até o fim das tentativas. No almoço, a idade volta a ≈12 minutos.',
-          hud: { idade: 12 },
+          hud: { idade: 12, separadas: 0 },
           scene: { update: [{ id: 'central', state: 'sobrecarga', meta: 'tenta 5 vezes' }] },
         },
         {
           id: 'por-motivo',
           label: 'Token inválido: avisar o Cadastro e seguir; erro desconhecido: separar',
-          consequence: 'Para token inválido e número inexistente, a central marca o contato como inválido na cópia, publica o aviso para o Cadastro e segue. O erro que ela não conhece vai para as mortas, com o motivo e um alerta. Provedor fora do ar: o leitor pausa.',
-          hud: { idade: 1 },
+          consequence: 'Para token inválido e número inexistente, a central guarda o token recusado numa lista própria, deixa de usá-lo e publica o aviso para o Cadastro, que é quem apaga. O erro que ela não conhece vai para as mortas, com o motivo e um alerta: ≈1 por dia. Provedor fora do ar: o leitor pausa.',
+          hud: { idade: 1, separadas: 1 },
         },
         {
           id: 'separar-tudo',
-          label: 'Separar à parte qualquer push que falhe, mesmo com o provedor fora do ar',
+          label: 'Separar à parte todo push que falhar, com o motivo',
           consequence: 'O dia normal vai bem. Mas na próxima queda de 20 minutos do provedor de push, no almoço, ≈125 mil avisos de compra vão para as mortas, para alguém devolver à mão.',
-          hud: { idade: 1 },
+          hud: { idade: 1, separadas: 125000 },
           scene: { update: [{ id: 'central', meta: '125 mil separadas' }] },
         },
       ],
@@ -429,11 +430,11 @@ export const centralDeNotificacoes = {
         'E quando o provedor inteiro cai, nenhuma mensagem tem defeito: a central pausa o consumo e segue quando ele volta.',
       ],
       diff: [
-        { op: '+', text: 'Token inválido: avisa o Cadastro e segue' },
+        { op: '+', text: 'Token inválido: lista própria, avisa o Cadastro' },
         { op: '+', text: 'Erro desconhecido: mensagens mortas, com alerta' },
         { op: '~', text: 'Provedor fora: pausa' },
       ],
-      hud: { idade: 1 },
+      hud: { idade: 1, separadas: 1 },
       scene: {
         update: [{ id: 'central', meta: 'separa por motivo' }],
         trace: [
@@ -464,7 +465,7 @@ export const centralDeNotificacoes = {
         {
           id: 'ritmo',
           label: 'A central lê os clientes aos poucos, no ritmo do provedor',
-          consequence: 'A central pede a próxima página de clientes só quando a anterior saiu, e manda 450 pushes por segundo, deixando 50 para as compras. 1.800.000 ÷ 450 = 4.000 s, ≈67 minutos: a campanha termina às 20h07.',
+          consequence: 'A central pede a próxima página de clientes só quando a anterior saiu, e manda 450 pushes por segundo, deixando 50 para as compras da noite (≈40 por segundo) e os códigos. 1.800.000 ÷ 450 = 4.000 s, ≈67 minutos: a campanha termina às 20h07.',
           hud: { idade: 1, 'fora-de-hora': 0 },
         },
         {
@@ -477,7 +478,7 @@ export const centralDeNotificacoes = {
       ],
       recommended: 'ritmo',
       explanation: [
-        'É limitar o consumo ao destino, da lição Pressão de volta: o destino é o provedor, que aceita 500 por segundo. A campanha é lida em páginas, e a próxima só vem quando a anterior saiu: nada se acumula na frente das compras.',
+        'É limitar o consumo ao destino, da lição Pressão de volta: o destino é o provedor, que aceita 500 por segundo da conta do banco: o limite por cliente do módulo 8, visto do lado de quem chama. A campanha é lida em páginas, e a próxima só vem quando a anterior saiu: nada se acumula na frente das compras.',
         'O horário de silêncio das preferências também vale: quem não quer promoção depois das 22h não recebe, mesmo se a campanha atrasar.',
       ],
       diff: [
@@ -525,14 +526,14 @@ export const centralDeNotificacoes = {
         {
           id: 'faixa',
           label: 'Uma fila à parte para códigos, com limite de SMS reservado',
-          consequence: 'Os códigos têm a sua fila e 30 SMS por segundo reservados; a campanha usa os outros 70 e termina em ≈48 minutos. O código chega em ≈3 s, com ou sem campanha.',
+          consequence: 'Os códigos têm a sua fila e uma parte reservada em cada provedor: 30 SMS por segundo e, no push, a folga deixada fora da campanha. A campanha usa os outros 70 SMS e termina em ≈48 minutos. O código chega em ≈3 s, com ou sem campanha.',
           hud: { codigo: 3 },
         },
         {
           id: 'sem-sms',
           label: 'Tirar o SMS da campanha e mandar a promoção só a quem tem o app',
           consequence: 'O código volta a ≈3 s, mas 200 mil clientes sem o app nunca mais recebem campanha, e a próxima campanha por SMS traz o problema de volta.',
-          hud: { codigo: 3 },
+          hud: { codigo: 3, 'sem-campanha': 200000 },
           scene: { update: [{ id: 'times', meta: '200 mil sem campanha' }] },
         },
         {
@@ -568,7 +569,7 @@ export const centralDeNotificacoes = {
     {
       id: 'push-depois-sms',
       kind: 'decisao',
-      short: 'Push e SMS',
+      short: 'Canais',
       title: 'Push, depois SMS',
       prompt: 'Os códigos por SMS custam R$ 10 mil por dia, e 70% dos clientes estão com o celular na mão e o app instalado quando pedem um. O código vale 5 minutos. Como mandar?',
       body: ['O painel mostra o tempo até o código chegar, no pior caso, e o gasto com SMS de códigos por dia.'],
@@ -583,7 +584,7 @@ export const centralDeNotificacoes = {
       options: [
         {
           id: 'os-dois',
-          label: 'Mandar push e SMS ao mesmo tempo, para garantir',
+          label: 'Mandar push e SMS ao mesmo tempo',
           consequence: 'O código chega rápido, e o gasto não muda: os 200 mil SMS continuam saindo, R$ 10 mil por dia.',
           hud: { codigo: 3, 'custo-sms': 10000 },
           scene: { update: [{ id: 'sms', meta: '200 mil por dia' }] },
@@ -603,7 +604,7 @@ export const centralDeNotificacoes = {
         },
         {
           id: 'reage',
-          label: 'O push avisa quando falha, e o SMS reage, sem ninguém coordenar',
+          label: 'O push publica quando falha, e o serviço de SMS reage ao evento',
           consequence: 'Ninguém sabe que o cliente já entrou nem que o código venceu: SMS saem para quem já está no app e para códigos vencidos. ≈80 mil por dia, R$ 4 mil.',
           hud: { codigo: 13, 'custo-sms': 4000 },
           scene: { update: [{ id: 'central', meta: 'sem coordenador' }] },

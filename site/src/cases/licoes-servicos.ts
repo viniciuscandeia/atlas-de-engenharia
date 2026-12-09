@@ -119,13 +119,13 @@ export const quandoSepararUmServico = {
       exercicio: 'revisao',
       short: 'Revisão',
       title: 'Lembra do Encurtador de URL?',
-      prompt: 'Com 3 pessoas e 2 pedidos por segundo, por que o encurtador começou com um programa só, dividido em módulos?',
+      prompt: 'Com 3 pessoas e 2,3 pedidos por segundo, por que o encurtador começou com um programa só, dividido em módulos?',
       body: ['Uma pergunta de um item anterior, antes de seguir. Responda de cabeça.'],
       options: [
         {
           id: 'carga',
-          label: 'Porque um programa por assunto não aguentaria 2 pedidos por segundo',
-          consequence: 'Aguentaria: 2 pedidos por segundo é pouco para qualquer desenho. O motivo era outro.',
+          label: 'Porque um programa por assunto não aguentaria 2,3 pedidos por segundo',
+          consequence: 'Aguentaria: 2,3 pedidos por segundo é pouco para qualquer desenho. O motivo era outro.',
           hud: {},
         },
         {
@@ -278,7 +278,7 @@ export const quandoSepararUmServico = {
         'Os motivos para separar são poucos, e cada um se mede: carga diferente (as rotas das 6h), ritmo de mudança diferente (três deploys por semana contra um), e uma falha ou um dado que precisa ficar isolado (o pagamento, se um dia a lei pedir). "Fica mais organizado" não é motivo: módulos já organizam.',
         'Os motivos para manter junto também: as partes precisam de uma transação entre elas, conversam a cada pedido ou mudam juntas. Pedidos e estoque têm os três.',
         'E há a conta de cada serviço no caminho do pedido. Cada um fica no ar 99,9% do tempo, e o pedido só fecha se todos responderem. Com o App e Entregas: 0,999 × 0,999 ≈ **99,8%**. Com os seis serviços, quatro deles em sequência: 0,999 × 0,999 × 0,999 × 0,999 ≈ **99,6%**, ou ≈2,9 horas por mês sem fechar pedido, contra ≈43 minutos de um programa só.',
-        'Por isso o primeiro a sair costuma ser o da borda: o que conversa pouco com os outros e não chama de volta. Entregas responde uma pergunta por pedido (a janela) e lê os pedidos para montar as rotas.',
+        'Por isso o primeiro a sair costuma ser o da ponta: o que conversa pouco com os outros e não chama de volta. Entregas responde uma pergunta por pedido (a janela) e lê os pedidos para montar as rotas.',
       ],
       conceitos: [
         {
@@ -466,7 +466,7 @@ export const cadaServicoComSeusDados = {
       body: [
         'O time de pedidos não fez nada errado: a tabela era dele, e o App funcionou. O problema é que a tabela virou um contrato da API sem ninguém saber. Entregas dependia do nome da coluna, do formato do endereço e até de quais linhas existiam, e nada disso estava escrito.',
         'Com um contrato da API, o de pedidos sabe o que promete, testa o que promete e pode mudar o resto à vontade. Entregas lê como leitor tolerante, e uma mudança que quebra ganha versão nova e prazo, como no módulo 8.',
-        'A pergunta é como Entregas recebe o endereço e os itens de 8.000 pedidos sem ler as tabelas do App. Para montar as rotas em 10 minutos, são 8.000 × 3 = 24.000 consultas: ≈40 por segundo a mais, bem às 6h.',
+        'A pergunta é como Entregas recebe o endereço, os itens e o nome de 8.000 pedidos por dia.',
       ],
       diff: [{ op: '~', text: 'O que Entregas lê vira contrato escrito' }],
       hud: {},
@@ -508,7 +508,7 @@ export const cadaServicoComSeusDados = {
         {
           id: 'perguntar',
           label: 'Entregas pergunta a pedidos, pela API, a cada etiqueta',
-          consequence: 'As tabelas ficam livres, mas às 6h chegam ≈40 perguntas por segundo a mais no App: o site volta a ≈700 ms no p99. E as rotas só saem se o App e Entregas estiverem no ar: 0,999 × 0,999 ≈ 99,8%.',
+          consequence: 'As tabelas ficam livres, mas as rotas pedem 8.000 × 3 = 24.000 respostas em 10 minutos: às 6h chegam ≈40 perguntas por segundo a mais no App, e o site volta a ≈700 ms no p99. E as rotas só saem se o App e Entregas estiverem no ar: 0,999 × 0,999 ≈ 99,8%.',
           hud: { quebras: 0, conversa: 0, 'p99-site': 700, 'disp-rotas': 99.8, 'atraso-copia': 0 },
           scene: {
             removeLinks: ['entregas-banco'],
@@ -792,7 +792,7 @@ export const filaEPublicarAssinar = {
       options: [
         {
           id: 'na-hora',
-          label: 'Chamar os quatro na hora do pagamento, com prazo e nova tentativa',
+          label: 'Chamar os quatro na hora do pagamento, com timeout e retentativa em cada um',
           consequence: 'O cliente espera as quatro chamadas: o p99 de fechar o pedido vai a ≈1.300 ms. E o pedido só fecha se App, Entregas, Marketing e Dados estiverem no ar: 0,999⁴ ≈ 99,6%. Um interessado novo ainda é uma mudança no App.',
           hud: { acoplamento: 1, 'atraso-coletas': 0, 'nao-recebidos': 0, 'p99-pedido': 1300, 'disp-pedido': 99.6 },
           scene: { update: [{ id: 'app', state: 'sobrecarga', meta: 'chama na hora' }] },
@@ -808,14 +808,14 @@ export const filaEPublicarAssinar = {
             addLinks: [
               { id: 'app-fila', from: 'app', to: 'fila' },
               { id: 'fila-entregas', from: 'fila', to: 'entregas', label: '1 em 4' },
-              { id: 'fila-marketing', from: 'fila', to: 'marketing' },
+              { id: 'fila-marketing', from: 'fila', to: 'marketing', label: 'fidelidade e avisos' },
               { id: 'fila-dados', from: 'fila', to: 'dados' },
             ],
           },
         },
         {
           id: 'anunciar',
-          label: 'O App anuncia o fato uma vez; cada interessado recebe uma cópia',
+          label: 'O App publica "pedido pago" uma vez; cada interessado recebe uma cópia',
           consequence: 'O retransmissor publica "pedido pago" uma vez, num canal chamado "pedidos pagos". Entregas, fidelidade, avisos e dados recebem cada um a sua cópia, no seu ritmo. O time de dados entra sem mudar o App, e uma queda de Marketing não segura as coletas.',
           hud: { acoplamento: 0, 'atraso-coletas': 0, 'nao-recebidos': 0, 'p99-pedido': 340, 'disp-pedido': 99.8 },
         },
@@ -982,8 +982,8 @@ export const logDeEventos = {
     'Voltar a leitura para refazer um trabalho',
   ],
   premises: [
-    { id: 'P1', text: 'O App publica "pedido pago", "endereço alterado" e "cancelado", e Entregas publica "saiu para entrega": ≈32.000 eventos por dia, de ≈2 KB cada.' },
-    { id: 'P2', text: 'Entregas, fidelidade, avisos e dados têm cada um a sua assinatura. A cópia de uma assinatura some depois de lida.' },
+    { id: 'P1', text: 'O App publica "pedido pago", "endereço alterado" e "cancelado", e Entregas publica "saiu para entrega": ≈17.600 eventos por dia (8.000 pagos, ≈1.200 endereços alterados, ≈400 cancelados e 8.000 saídas para entrega), de ≈2 KB cada.' },
+    { id: 'P2', text: 'Entregas, fidelidade, avisos e dados têm cada um a sua assinatura. A cópia de uma assinatura some depois de lida; a caixa de saída do App guarda as linhas enviadas por 30 dias.' },
     { id: 'P3', text: 'Os pedidos têm endereço e nome do cliente, dados pessoais com prazo de retenção de 5 anos, depois da última compra.' },
   ],
   metrics: [M.esperaHistorico, M.refazer, M.espaco, M.alemDoPrazo],
@@ -1090,34 +1090,35 @@ export const logDeEventos = {
           consequence: 'O time de pedidos leva ≈5 dias para montar e conferir a exportação, e o time de dados lê um arquivo num formato diferente dos eventos. A fidelidade continua sem como refazer a semana.',
           hud: { 'espera-historico': 5, refazer: 2, espaco: 0, 'alem-do-prazo': 0 },
           scene: {
-            add: [{ id: 'exportacao', kind: 'arquivo', label: 'Exportação', col: 2, row: 2, meta: '≈5 dias' }],
+            add: [{ id: 'exportacao', kind: 'arquivo', label: 'Exportação', col: 4, row: 2, meta: '≈5 dias' }],
             addLinks: [{ id: 'exportacao-dados', from: 'exportacao', to: 'dados' }],
           },
         },
         {
           id: 'guardar-30',
           label: 'Guardar os eventos em ordem por 30 dias; cada leitor anota até onde leu',
-          consequence: 'Os eventos ficam no intermediário, em ordem, por 30 dias: 64 MB por dia, ≈1,9 GB no total. O time de dados começa do primeiro evento guardado, e a fidelidade pode voltar uma semana.',
-          hud: { 'espera-historico': 0, refazer: 0, espaco: 1.9, 'alem-do-prazo': 0 },
+          consequence: 'O retransmissor republica no log os 30 dias que a caixa de saída guarda; daí em diante, o log guarda os eventos em ordem, por 30 dias: ≈35 MB por dia, ≈1,1 GB no total. O time de dados começa do primeiro evento, e a fidelidade pode voltar uma semana.',
+          hud: { 'espera-historico': 0, refazer: 0, espaco: 1.1, 'alem-do-prazo': 0 },
         },
         {
           id: 'para-sempre',
           label: 'Guardar os eventos para sempre, como a verdade sobre os pedidos',
-          consequence: 'O passado inteiro fica disponível, mas os eventos levam endereço e nome: guardados para sempre, passam do prazo de retenção dos dados pessoais. E crescem ≈23 GB por ano, sem fim.',
-          hud: { 'espera-historico': 0, refazer: 0, espaco: 23, 'alem-do-prazo': 2 },
-          scene: { update: [{ id: 'topico', state: 'sobrecarga', meta: '+23 GB por ano' }] },
+          consequence: 'O passado inteiro fica disponível, mas os eventos levam endereço e nome: guardados para sempre, passam do prazo de retenção dos dados pessoais. E crescem ≈13 GB por ano, sem fim.',
+          hud: { 'espera-historico': 0, refazer: 0, espaco: 13, 'alem-do-prazo': 2 },
+          scene: { update: [{ id: 'topico', state: 'sobrecarga', meta: '+13 GB por ano' }] },
         },
       ],
       recommended: 'guardar-30',
       explanation: [
         'O tópico vira um **log de eventos**: os eventos ficam em ordem e não somem quando alguém lê. O time de dados começa do início do log; os outros seguem de onde estão.',
-        'Cada leitor anota a sua **posição do leitor**: o número do último evento que tratou. A conta do espaço: ≈32.000 eventos por dia × 2 KB ≈ 64 MB por dia; 30 dias, ≈1,9 GB.',
+        'Cada leitor anota a sua **posição do leitor**: o número do último evento que tratou. Para o passado, o retransmissor republica as linhas que a caixa de saída ainda guarda. A conta do espaço: ≈17.600 eventos por dia × 2 KB ≈ 35 MB por dia; 30 dias, ≈1,1 GB.',
       ],
       diff: [
         { op: '~', text: 'Os eventos ficam 30 dias, em ordem' },
         { op: '+', text: 'Cada leitor anota a sua posição' },
+        { op: '+', text: 'Os 30 dias da caixa de saída republicados no log' },
       ],
-      hud: { 'espera-historico': 0, refazer: 0, espaco: 1.9, 'alem-do-prazo': 0 },
+      hud: { 'espera-historico': 0, refazer: 0, espaco: 1.1, 'alem-do-prazo': 0 },
       scene: {
         update: [
           { id: 'topico', meta: '30 dias, em ordem' },
@@ -1148,7 +1149,7 @@ export const logDeEventos = {
           texto: 'Por quanto tempo o log guarda os eventos antes de apagar os mais antigos. Sai do pior caso: o leitor parado por mais tempo mais a janela para refazer um trabalho, com folga.',
         },
       ],
-      diff: [{ op: '+', text: 'Retenção: 30 dias, ≈1,9 GB' }],
+      diff: [{ op: '+', text: 'Retenção: 30 dias, ≈1,1 GB' }],
       hud: {},
       scene: { update: [{ id: 'topico', meta: 'apaga após 30 dias' }] },
       aprofundar: ['mensageria-e-processamento-assincrono/03-filas-versus-logs-de-eventos'],
@@ -1222,7 +1223,7 @@ export const logDeEventos = {
       short: 'Resumo',
       title: 'O que aconteceu, guardado em ordem',
       body: [
-        'Um **log de eventos** guarda os eventos em ordem e não os apaga quando alguém lê; cada leitor anota a sua **posição do leitor**. A **retenção do log** sai do pior caso, aqui 30 dias e ≈1,9 GB, sem guardar dados pessoais para sempre. Para refazer um trabalho, o leitor pode **reler a partir de uma posição**. O time de dados começou com 30 dias de vendas no primeiro dia.',
+        'Um **log de eventos** guarda os eventos em ordem e não os apaga quando alguém lê; cada leitor anota a sua **posição do leitor**. A **retenção do log** sai do pior caso, aqui 30 dias e ≈1,1 GB, sem guardar dados pessoais para sempre. Para refazer um trabalho, o leitor pode **reler a partir de uma posição**. O time de dados começou com 30 dias de vendas no primeiro dia.',
         'Reler entrega a mesma mensagem duas vezes, e não só quando alguém pede. A próxima lição é sobre a mensagem repetida.',
       ],
       callout: { tone: 'ideia', text: 'A assinatura entrega e esquece; o log entrega e guarda, por um prazo.' },
@@ -1317,7 +1318,7 @@ export const entregaRepetidaEDeduplicacao = {
         },
       ],
       recommended: 'de-novo',
-      explanation: ['Gravar "os pontos do pedido 123 são 30" é idempotente, como no módulo 4; "somar 30" não é. Com o e-mail, não há como escrever de um jeito idempotente: ele sai ou não sai.'],
+      explanation: ['Gravar "os pontos do pedido 123 são 30" é idempotente, como no módulo 4; "somar 30" não é. Do nosso lado, o e-mail não tem como ser idempotente: ele sai ou não sai.'],
       diff: [],
       hud: {},
       scene: {},
@@ -1379,9 +1380,9 @@ export const entregaRepetidaEDeduplicacao = {
         },
         {
           id: 'conferindo',
-          label: 'Depois de mandar o e-mail, conferindo antes se ela já foi tratada',
-          consequence: 'O leitor anota cada mensagem que tratou e, antes de mandar, confere a anotação. A mensagem que volta depois do deploy é reconhecida e só confirmada. Sobra ≈1 por mês: a queda exata entre mandar o e-mail e anotar.',
-          hud: { repetidos: 1, perdidos: 0 },
+          label: 'Confirmar depois de mandar, e conferir antes se ela já foi tratada',
+          consequence: 'O leitor anota cada mensagem que tratou e, antes de mandar, confere a anotação. A mensagem que volta depois do deploy é reconhecida e só confirmada. Sobram ≈24 por mês, na queda entre mandar o e-mail e anotar, como em confirmar uma a uma; o ganho está no resto: a mensagem relida de uma posição antiga ou entregue a outra instância também é reconhecida.',
+          hud: { repetidos: 24, perdidos: 0 },
         },
         {
           id: 'exatamente',
@@ -1400,11 +1401,11 @@ export const entregaRepetidaEDeduplicacao = {
         { op: '+', text: 'Confere antes de mandar' },
         { op: '~', text: 'Confirma depois do e-mail' },
       ],
-      hud: { repetidos: 1, perdidos: 0 },
+      hud: { repetidos: 24, perdidos: 0 },
       scene: {
         update: [
           { id: 'marketing', state: 'ok', meta: 'confere antes' },
-          { id: 'clientes', meta: '≈1 em dobro' },
+          { id: 'clientes', meta: '≈24 em dobro' },
         ],
         trace: [
           { link: 'log-marketing', kind: 'fila', note: 'de novo' },
@@ -1422,7 +1423,7 @@ export const entregaRepetidaEDeduplicacao = {
       body: [
         'Confirmar antes do efeito também tem nome, e serve onde perder é aceitável e repetir não é: a posição do entregador no mapa, que a próxima atualiza.',
         'Para reconhecer a mensagem, ela precisa de um número que não muda na reentrega. Quem publica o cria antes do primeiro envio, como o id do evento do webhook do módulo 7. O leitor grava (leitor, id) numa tabela com índice único, na mesma transação do efeito quando o efeito é no banco dele (os pontos da fidelidade): a repetição esbarra no índice.',
-        'O e-mail não está no nosso banco. Por isso o leitor manda o id da mensagem como chave de idempotência ao provedor, como no módulo 7: na queda exata entre mandar e anotar, o provedor reconhece a chave e não manda de novo. Os 240 por mês caem a zero.',
+        'O e-mail não está no nosso banco. Por isso o leitor manda o id da mensagem como chave de idempotência ao provedor, como no módulo 7: na queda exata entre mandar e anotar, o provedor reconhece a chave e não manda de novo. Os ≈24 por mês que sobravam caem a zero.',
         'O registro fica 35 dias, mais que os 30 da retenção do log: uma mensagem relida precisa achar a anotação ainda lá.',
       ],
       conceitos: [
@@ -1497,7 +1498,7 @@ export const entregaRepetidaEDeduplicacao = {
         },
       ],
       recommended: 'registro',
-      explanation: ['Confirmar depois do efeito e deduplicar pelo número que chega na mensagem: o mesmo desenho do leitor de avisos.'],
+      explanation: ['Confirmar depois do efeito e deduplicar pelo número que chega na mensagem: aqui o número do pagamento é a chave natural. O mesmo desenho do leitor de avisos.'],
       diff: [],
       hud: {},
       scene: {},
@@ -1545,25 +1546,25 @@ export const ordemEParticoes = {
       short: 'Cancelado',
       title: 'O entregador na porta errada',
       body: [
-        'Para dar conta do sábado, Entregas lê com 4 leitores ao mesmo tempo: cada um pega o próximo evento livre. O cliente paga às 9h00 e cancela às 9h01. O leitor A pega o "pago" e fica preso 3 s na transportadora; o leitor B pega o "cancelado", não acha coleta para cancelar e segue. Depois, A cria a coleta.',
+        'Para dar conta do sábado, o leitor de Entregas passa cada evento a 4 trabalhadores, e cada um pega o próximo livre. O cliente paga às 9h00 e cancela às 9h01. O trabalhador A pega o "pago" e fica preso 3 s na transportadora; o trabalhador B pega o "cancelado", não acha coleta para cancelar e segue. Depois, A cria a coleta.',
         'O entregador sai com um pedido cancelado. Acontece **12 vezes por mês**, e cada vez é uma viagem perdida e um cliente irritado.',
       ],
       conceitos: [
         {
           id: 'leitores-concorrentes',
           termo: 'Leitores concorrentes',
-          texto: 'Vários leitores da mesma assinatura, cada um pegando o próximo evento livre. Dão vazão, mas dois eventos do mesmo pedido podem ser tratados ao mesmo tempo, e o segundo pode terminar primeiro.',
+          texto: 'Vários trabalhadores do mesmo leitor, cada um pegando o próximo evento livre. Dão vazão, mas dois eventos do mesmo pedido podem ser tratados ao mesmo tempo, e o segundo pode terminar primeiro.',
           formas: ['leitor concorrente'],
         },
       ],
-      diff: [{ op: '+', text: '4 leitores, cada um pega o próximo evento' }],
+      diff: [{ op: '+', text: '4 trabalhadores, cada um pega o próximo evento' }],
       hud: { cancelados: 12, idade: 1 },
       hudTargets: { cancelados: 0, idade: 5 },
       scene: {
         add: [
           { id: 'app', kind: 'servico', label: 'App', col: 0, row: 1, parts: ['pedidos', 'pagamento', 'estoque'] },
           { id: 'log', kind: 'fila', label: 'Eventos do pedido', col: 1, row: 1, meta: '6.400 por hora' },
-          { id: 'entregas', kind: 'servico', label: 'Entregas', col: 2, row: 1, state: 'falha', meta: '4 leitores' },
+          { id: 'entregas', kind: 'servico', label: 'Entregas', col: 2, row: 1, state: 'falha', meta: '4 trabalhadores' },
           { id: 'entregador', kind: 'ator', label: 'Entregador', col: 3, row: 1, meta: 'pedido cancelado' },
         ],
         addLinks: [
@@ -1609,7 +1610,7 @@ export const ordemEParticoes = {
         },
       ],
       recommended: 'registro',
-      explanation: ['Repetição já está resolvida. O problema agora é outro: dois eventos diferentes do mesmo pedido, tratados na ordem errada, como o aviso fora de ordem do módulo 7.'],
+      explanation: ['Repetição já está resolvida. O problema agora é outro: dois eventos diferentes do mesmo pedido, tratados na ordem errada, como o aviso fora de ordem do módulo 7, mas aqui os dois rodam ao mesmo tempo.'],
       diff: [],
       hud: {},
       scene: {},
@@ -1654,7 +1655,7 @@ export const ordemEParticoes = {
         {
           id: 'um-leitor',
           label: 'Voltar a um leitor só, que lê os eventos em ordem',
-          consequence: 'Nenhum cancelado sai para entrega. Mas no sábado chegam 1,8 por segundo e saem 1,25: às 10h há ≈1.900 eventos esperando, e o mais antigo tem ≈25 minutos.',
+          consequence: 'Nenhum cancelado sai para entrega. Mas no sábado chegam 1,8 por segundo e saem 1,25: às 10h há ≈1.900 esperando, e o último deles espera ≈25 minutos.',
           hud: { cancelados: 0, idade: 25 },
           scene: { update: [{ id: 'entregas', state: 'sobrecarga', meta: '1 leitor' }] },
         },
@@ -1675,7 +1676,7 @@ export const ordemEParticoes = {
       recommended: 'por-pedido',
       explanation: [
         'O log é dividido em **partições**, cada uma com a sua ordem e lida por um leitor de cada vez. O número do pedido é a **chave de partição**: todos os eventos do pedido 123 caem na mesma parte, um atrás do outro.',
-        'São 6 partições para 2 leitores: dá para crescer até 6 leitores, mais de 3 vezes o pico de hoje, sem mudar o número de partes. Mudar depois espalha os pedidos de novo e embaralha a ordem por um tempo.',
+        'A máquina de estados do módulo 7 pega o "cancelado" que chega antes, mas com 4 trabalhadores os dois rodam ao mesmo tempo; a partição tira a corrida. São 6 partições para 2 leitores: dá para crescer até 6 leitores, mais de 3 vezes o pico de hoje, sem mudar o número de partes. Mudar depois espalha os pedidos de novo e embaralha a ordem por um tempo.',
       ],
       diff: [
         { op: '+', text: '6 partições, pelo número do pedido' },
@@ -1704,7 +1705,7 @@ export const ordemEParticoes = {
       title: 'A ordem que importa, e o teto',
       body: [
         'A Feira em Casa não precisa que o pedido 123 seja tratado antes do 124: precisa que o "pago" do 123 venha antes do "cancelado" do 123. Ordem para todo o log exigiria um leitor só; ordem por pedido deixa o resto correr em paralelo.',
-        'O número de partições é o teto: com 6 partes, o sétimo leitor fica parado, porque cada parte é lida por um de cada vez. E um pedido com muito movimento (o mercadinho que faz 40 alterações por dia) atrasa os vizinhos da mesma parte, que esperam atrás dele.',
+        'O número de partições é o teto: com 6 partes, o sétimo leitor fica parado, porque cada parte é lida por um de cada vez. E um pedido com muito movimento (um pedido grande de restaurante, alterado 40 vezes na manhã) atrasa os vizinhos da mesma parte, que esperam atrás dele.',
       ],
       conceitos: [
         {
@@ -1770,7 +1771,7 @@ export const ordemEParticoes = {
       title: 'Em ordem onde importa',
       body: [
         '**Leitores concorrentes** dão vazão e embaralham a ordem. O log dividido em **partições**, pela **chave de partição** certa, dá **ordem por chave**: os eventos de cada pedido em fila, os pedidos diferentes em paralelo, com o **paralelismo limitado pelas partições**. Nenhum entregador sai com pedido cancelado, e o sábado espera ≈1 minuto.',
-        'Mas uma mensagem que nunca dá certo para a parte inteira atrás dela. A próxima lição é sobre o que fazer com ela.',
+        'Mas uma mensagem que nunca dá certo trava a parte inteira atrás dela. A próxima lição é sobre o que fazer com ela.',
       ],
       callout: { tone: 'ideia', text: 'A chave é o menor grupo que precisa de ordem.' },
       diff: [],
@@ -1796,7 +1797,7 @@ export const filaDeMensagensMortas = {
   premises: [
     { id: 'P1', text: 'O log de eventos do pedido tem 6 partições. Numa manhã de semana chegam ≈600 eventos por hora, ≈100 em cada partição.' },
     { id: 'P2', text: 'Para tratar um "pedido pago", Entregas pede a rota ao serviço de mapas, de outra empresa, usando o CEP.' },
-    { id: 'P3', text: 'Hoje, quando um evento falha, o leitor tenta de novo a cada poucos segundos, até dar certo.' },
+    { id: 'P3', text: 'Hoje, quando um evento falha, o leitor faz uma retentativa a cada poucos segundos, até dar certo.' },
   ],
   metrics: [M.idade, M.parados, M.semColeta, M.separadas],
   steps: [
@@ -1903,20 +1904,20 @@ export const filaDeMensagensMortas = {
         },
         {
           id: 'descartar',
-          label: 'Descartar a mensagem que falha e seguir com as outras',
+          label: 'Descartar a mensagem que falha e seguir em frente com as outras',
           consequence: 'A partição volta a andar na hora. Mas o pedido sem CEP some sem deixar sinal: o cliente pagou e ninguém sabe que ele existe. ≈4 por mês, descobertos quando o cliente liga.',
           hud: { idade: 1, parados: 0, 'sem-coleta': 4, separadas: 0 },
           scene: { update: [{ id: 'entregas', state: 'ok', meta: 'descarta' }] },
         },
         {
           id: 'separar',
-          label: 'Depois de 3 falhas iguais, guardar à parte com o motivo e avisar',
-          consequence: 'A mensagem sem CEP sai da partição em ≈1 minuto e vai para um lugar à parte, com o motivo. A partição volta a andar, e o plantão de Entregas recebe o aviso: 1 mensagem para olhar, nenhum pedido esquecido.',
+          label: 'Separar, com o motivo e um alerta, a que falha sempre igual',
+          consequence: 'O "CEP inválido" é um erro que o leitor conhece: na primeira falha, a mensagem sai da partição e vai para um lugar à parte, com o motivo. A partição volta a andar, e o plantão de Entregas recebe o aviso: 1 mensagem para olhar, nenhum pedido esquecido.',
           hud: { idade: 1, parados: 0, 'sem-coleta': 0, separadas: 1 },
         },
         {
           id: 'qualquer',
-          label: 'Guardar à parte qualquer mensagem que falha, mesmo com os mapas fora do ar',
+          label: 'Separar à parte toda mensagem que falhar 3 vezes',
           consequence: 'Resolve o CEP. Mas no sábado em que o serviço de mapas cair por 1 hora, todas as 6.400 mensagens daquela hora falham e vão para o lado: 6.400 para alguém devolver à mão, com a partição andando e nada sendo feito.',
           hud: { idade: 1, parados: 0, 'sem-coleta': 0, separadas: 6400 },
           scene: { update: [{ id: 'mapas', state: 'falha', meta: 'fora 1 h' }] },
@@ -1924,24 +1925,24 @@ export const filaDeMensagensMortas = {
       ],
       recommended: 'separar',
       explanation: [
-        'A mensagem sem CEP é uma **mensagem venenosa**: o defeito está nela, e tentar de novo só segura quem vem atrás. Depois de 3 falhas com o mesmo erro, ela vai para a **fila de mensagens mortas**, e a partição segue.',
+        'A mensagem sem CEP é uma **mensagem venenosa**: o defeito está nela, e tentar de novo só segura quem vem atrás. CEP_INVALIDO é erro permanente conhecido: vai direto para a **fila de mensagens mortas**, e a partição segue. As 3 tentativas ficam para o erro que o leitor não reconhece.',
         'Separar não é esquecer: a mensagem fica guardada, com dono e alerta, até alguém tratar. Descartar resolve a fila e perde o pedido.',
       ],
       diff: [
         { op: '+', text: 'Mensagens mortas, com alerta' },
-        { op: '~', text: '3 falhas iguais: a mensagem vai para o lado' },
+        { op: '~', text: 'Erro conhecido: direto para o lado; desconhecido: após 3 falhas' },
       ],
       hud: { idade: 1, parados: 0, 'sem-coleta': 0, separadas: 1 },
       scene: {
         update: [
           { id: 'log', state: 'ok', meta: 'parte 4 andando' },
-          { id: 'entregas', state: 'ok', meta: '3 falhas e separa' },
+          { id: 'entregas', state: 'ok', meta: 'separa por motivo' },
         ],
         add: [{ id: 'mortas', kind: 'fila', label: 'Mensagens mortas', col: 2, row: 2, state: 'adiado', meta: '1: sem CEP' }],
         addLinks: [{ id: 'entregas-mortas', from: 'entregas', to: 'mortas', label: 'separa' }],
         trace: [
           { link: 'log-entregas', kind: 'fila', note: 'pago, sem CEP' },
-          { link: 'entregas-mapas', kind: 'falha', reverse: true, note: '3ª falha' },
+          { link: 'entregas-mapas', kind: 'falha', reverse: true, note: 'CEP inválido' },
           { link: 'entregas-mortas', kind: 'fila', note: 'com o motivo' },
           { link: 'log-entregas', kind: 'fila', note: 'próximo pedido' },
         ],
@@ -1987,7 +1988,7 @@ export const filaDeMensagensMortas = {
       title: 'Quando o problema é de todos',
       body: [
         'No sábado, o serviço de mapas cai por 1 hora. Agora toda mensagem falha, e nenhuma tem defeito: o problema é de quem responde. Mandar para as mortas seria esvaziar o log em 6.400 mensagens que estavam certas.',
-        'Por isso o leitor olha o motivo antes de separar. Se o erro é da mensagem ("CEP inválido"), separa. Se é da dependência (sem resposta, "tente mais tarde") e acontece com todas, ele para de ler, tenta uma mensagem de vez em quando e, quando o mapa volta, segue de onde parou. Nada vai para o lado, e a idade do item mais antigo cresce enquanto ele espera, com alerta próprio.',
+        'Por isso o leitor olha o motivo antes de separar. Se o erro é da mensagem ("CEP inválido"), separa. Se é da dependência, um erro passageiro (sem resposta, "tente mais tarde"), e acontece com todas, ele para de ler, tenta uma mensagem de vez em quando e, quando o mapa volta, segue de onde parou. Nada vai para o lado, e a idade do item mais antigo cresce enquanto ele espera, com alerta próprio.',
       ],
       conceitos: [
         {
@@ -2021,7 +2022,7 @@ export const filaDeMensagensMortas = {
       body: [
         'Com o mapa de volta, a idade cai para ≈1 minuto em poucos minutos. E o pedido sem CEP? Primeiro a causa: o App passa a recusar pedido sem CEP no pagamento, e Entregas busca o CEP pelo endereço quando ele falta.',
         'Só então a mensagem volta ao log, para ser tratada de novo: primeiro uma amostra, devagar, com o leitor que já deduplica (lição 5). Sem corrigir a causa, ela morre de novo.',
-        'Tirar uma mensagem da partição quebra a ordem dela: um "cancelado" daquele pedido pode ter passado antes. Aqui é aceitável, porque "cancelado" sem "pago" não cria coleta; em outro sistema, essa conta precisa ser feita antes de separar.',
+        'Tirar uma mensagem da partição quebra a ordem dela: um "cancelado" daquele pedido pode ter passado antes. Aqui dá certo porque Entregas guarda o "cancelado" na cópia e, ao receber um "pago" de pedido já cancelado, não cria coleta (a máquina de estados do módulo 7); em outro sistema, essa conta precisa ser feita antes de separar.',
       ],
       conceitos: [
         {
@@ -2117,7 +2118,7 @@ export const pressaoDeVolta = {
     'Separar o pico que a fila absorve do acúmulo que nenhuma fila resolve',
   ],
   premises: [
-    { id: 'P1', text: 'Toda segunda às 5h, a importação lê os arquivos dos 40 fornecedores e publica 300 mil preços novos no tópico "preços", em 10 minutos.' },
+    { id: 'P1', text: 'Toda segunda às 5h, a importação lê os arquivos dos 40 fornecedores e publica 300 mil preços novos no tópico "preços", em 10 minutos, de ≈1 KB cada.' },
     { id: 'P2', text: 'O leitor de preços do App grava cada preço no banco do App, o mesmo que atende as buscas dos clientes. A busca leva 200 ms no p99.' },
     { id: 'P3', text: 'O banco aguenta 100 gravações por segundo sem atrasar a busca. Os preços novos precisam estar gravados até as 7h.' },
   ],
@@ -2175,7 +2176,7 @@ export const pressaoDeVolta = {
       options: [
         {
           id: 'mortas',
-          label: 'Sim: depois de 3 falhas, como a do CEP',
+          label: 'Sim: separar com o motivo, como a do CEP',
           consequence: 'Os preços não têm defeito; o banco é que está fora. Seriam milhares de mortas certas.',
           hud: {},
         },
@@ -2223,8 +2224,8 @@ export const pressaoDeVolta = {
         {
           id: 'memoria',
           label: 'Puxar tudo o que chega para a memória do App e gravar aos poucos',
-          consequence: 'O leitor esvazia o tópico e grava 100 por segundo. Mas às 5h10 ele segura (500 − 100) × 600 = 240.000 preços, ≈240 MB, numa instância que já usa ≈300 MB de 512: ela cai, reinicia e cai de novo. O que estava na memória já tinha sido confirmado: ≈60 mil preços perdidos, e esses produtos ficam com o preço velho a semana toda.',
-          hud: { 'p99-busca': 200, 'gravar-tudo': 50, 'precos-perdidos': 60000, 'preco-velho': 2 },
+          consequence: 'O leitor esvazia o tópico e grava 100 por segundo, segurando 400 preços a mais por segundo. A instância já usa ≈300 MB de 512: às 5h09, com ≈210 mil preços (≈210 MB) na memória, ela cai. Esses preços já tinham sido confirmados: ≈210 mil perdidos, e esses produtos ficam com o preço velho a semana toda.',
+          hud: { 'p99-busca': 200, 'gravar-tudo': null, 'precos-perdidos': 210000, 'preco-velho': 2 },
           scene: { update: [{ id: 'app', state: 'falha', meta: 'sem memória' }] },
         },
         {
@@ -2251,7 +2252,7 @@ export const pressaoDeVolta = {
       recommended: 'ritmo-do-banco',
       explanation: [
         'O leitor passa a **limitar o consumo ao destino**: 100 por segundo, o que o banco aguenta. As mensagens que sobram esperam no intermediário, que existe para isso; a busca não sente.',
-        'Isso é **pressão de volta**: o ritmo do mais lento manda. Hoje a fila absorve a diferença; se um dia ela encher, quem é freada é a importação, não a busca.',
+        'O leitor que pega só o que o banco aguenta é a **pressão de volta** no último salto: o ritmo do mais lento manda. Hoje a fila absorve a diferença; ela chega à importação quando a fila enche, no limite do próximo passo.',
       ],
       diff: [
         { op: '~', text: 'Leitor de preços: 100 por segundo' },
@@ -2282,7 +2283,7 @@ export const pressaoDeVolta = {
       body: [
         'A fila cresce enquanto entra mais do que sai: (500 − 100) × 600 s = 240.000 preços às 5h10, ≈240 MB. Depois a importação para, e a fila só desce. Para esvaziar: 300.000 ÷ 100 = 3.000 s, **50 minutos**.',
         'O limite sai da espera que o negócio aceita, não do tamanho do disco. Os preços precisam estar gravados até as 7h: 2 horas × 3.600 s × 100 por segundo = 720.000 preços. Com 300 mil por semana, sobra espaço para os 10 fornecedores novos. Passando de 720 mil, a importação é freada e avisa, em vez de os preços chegarem depois das 7h sem ninguém saber.',
-        'O sinal para acompanhar é a idade do item mais antigo, do módulo 5: às 5h50 deve voltar a perto de zero.',
+        'O sinal para acompanhar é a idade da fila, do módulo 5: às 5h50 deve voltar a perto de zero.',
       ],
       conceitos: [
         {
@@ -2418,7 +2419,7 @@ export const rastreamento = {
       title: 'Oito segundos sem dono',
       body: [
         'Clientes reclamam que, às vezes, confirmar o pedido leva **8 s**. São ≈40 pedidos por dia, 0,5% do total: pouco para mexer no p99 de qualquer serviço, que continua normal no painel.',
-        'O time procura pelo id de correlação e acha as linhas do pedido no App e em Entregas. Mas cada linha diz só quando foi escrita, em máquinas diferentes, cujos horários não batem por alguns milissegundos. Juntar à mão onde os 8 s foram gastos levou **90 minutos**, e a conclusão foi "parece que o App".',
+        'O time procura pelo id de correlação e acha as linhas do log estruturado do pedido no App e em Entregas. Cada linha diz o que aconteceu e quando, mas não quanto durou cada chamada nem quem chamou quem; e a espera pela trava no banco não aparece em log nenhum. Juntar à mão onde os 8 s foram gastos levou **90 minutos**, e a conclusão foi "parece que o App".',
       ],
       diff: [{ op: '+', text: '≈40 pedidos por dia levam 8 s' }],
       hud: { achar: 90, lentos: 40, 'custo-telemetria': 600, 'dado-na-telemetria': 0 },
@@ -2510,7 +2511,7 @@ export const rastreamento = {
       kind: 'decisao',
       short: 'Registrar',
       title: 'O que cada serviço registra?',
-      prompt: 'O time quer ver, para um pedido lento, onde os 8 s foram gastos, sem depender de horários de máquinas diferentes. O que cada serviço passa a registrar?',
+      prompt: 'O time quer ver, para um pedido lento, onde os 8 s foram gastos e quem chamou quem. O que cada serviço passa a registrar?',
       body: ['O painel mostra o tempo para achar a causa, os pedidos que levam mais de 5 s por dia, o custo da telemetria e se ela guarda dado pessoal.'],
       conceitos: [
         {
@@ -2537,7 +2538,7 @@ export const rastreamento = {
         {
           id: 'anotar',
           label: 'Cada serviço anota início e fim do seu pedaço e passa o número',
-          consequence: 'O App cria um número para o pedido 812 e o manda junto em cada chamada. Entregas e o banco anotam o pedaço deles com o mesmo número. A ferramenta monta o caminho inteiro sozinha: a causa aparece em ≈5 minutos. Guardar tudo custa: 720 MB por dia, ≈R$ 1.400 por mês.',
+          consequence: 'O App cria um número para o pedido 812 e o manda junto em cada chamada. Entregas anota o seu com o mesmo número, e o App anota o trecho da consulta ao banco. A ferramenta monta o caminho inteiro sozinha: a causa aparece em ≈5 minutos. Guardar tudo custa: 720 MB por dia, ≈R$ 1.400 por mês.',
           hud: { achar: 5, lentos: 40, 'custo-telemetria': 1400, 'dado-na-telemetria': 0 },
         },
         {
@@ -2568,7 +2569,7 @@ export const rastreamento = {
       hud: { achar: 5, lentos: 40, 'custo-telemetria': 1400, 'dado-na-telemetria': 0 },
       scene: {
         update: [{ id: 'app', state: 'ok', meta: 'abre o rastro' }],
-        add: [{ id: 'telemetria', kind: 'armazem', label: 'Telemetria', col: 1, row: 0, meta: '720 MB por dia' }],
+        add: [{ id: 'telemetria', kind: 'armazem', label: 'Telemetria', col: 0, row: 0, meta: '720 MB por dia' }],
         addLinks: [
           { id: 'app-telemetria', from: 'app', to: 'telemetria', label: 'trechos' },
           { id: 'entregas-telemetria', from: 'entregas', to: 'telemetria' },
@@ -2785,7 +2786,7 @@ export const fluxosLongosESaga = {
         {
           id: 'logs',
           label: 'Nos logs de cada serviço, juntando os horários',
-          consequence: 'Dá, em ≈90 minutos, com horários de máquinas que não batem.',
+          consequence: 'Dá, em ≈90 minutos, sem ver quanto durou cada chamada.',
           hud: {},
         },
       ],
@@ -2801,7 +2802,7 @@ export const fluxosLongosESaga = {
       short: 'Passos',
       title: 'Três lugares, nenhuma transação',
       body: [
-        'No módulo 3, uma transação garantia "tudo ou nada" dentro de um banco. Aqui são três lugares: o banco do App, o banco de Entregas e o provedor de pagamento, que é de outra empresa. Nenhuma transação abraça os três.',
+        'No módulo 3, uma transação garantia "tudo ou nada" dentro de um banco. Aqui são três lugares: o banco do App e o de Entregas são diferentes, e o provedor é de outra empresa.',
         'Então o fluxo é uma sequência de passos, cada um com a sua transação local, e alguém precisa decidir a ordem e o que fazer quando um passo do meio falha.',
       ],
       diff: [{ op: '~', text: 'Três transações locais, uma por lugar' }],
@@ -2860,8 +2861,8 @@ export const fluxosLongosESaga = {
         },
         {
           id: 'cada-reage',
-          label: 'Cada serviço reage ao aviso do anterior, sem ninguém cuidar do fluxo',
-          consequence: 'O estoque reserva e publica; Entregas segura a janela e publica; o pagamento cobra. Funciona, até Entregas cair no meio: o pedido fica "reservado" e nada acontece. ≈15 por semana, achados quando o cliente liga.',
+          label: 'Cada serviço reage ao evento do anterior e publica o seu',
+          consequence: 'O estoque reserva e publica; Entregas segura a janela e publica; o pagamento cobra. Funciona até a janela ser tomada: Entregas publica "janela recusada", e ninguém tem a tarefa de soltar a reserva. ≈15 por semana ficam "reservados", com estoque preso, achados quando o cliente liga.',
           hud: { 'sem-entrega': 0, 'p99-pedido': 340, 'parados-sem-ver': 15 },
           scene: { update: [{ id: 'app', meta: 'sem dono do fluxo' }] },
         },
@@ -2933,7 +2934,7 @@ export const fluxosLongosESaga = {
       body: [
         'Alguém precisa saber em que passo cada pedido está. O App guarda isso na máquina de estados do pedido: "reservado", "janela segura", "cobrado", "confirmado". Ele chama cada passo, espera a resposta e decide o próximo, ou a compensação.',
         'A outra forma é cada serviço reagir ao evento do anterior, sem ninguém no meio. Serve para fluxos curtos e sem desfazer. Com compensações e a necessidade de ver onde cada pedido parou, a Feira em Casa fica com um coordenador.',
-        'E o fluxo tem prazo: se em 30 s um pedido não chegou ao fim, o coordenador compensa o que fez. Se a compensação também falha (Entregas fora do ar para liberar a janela), ele tenta de novo e, depois de algumas vezes, marca o pedido como "precisa de alguém", com alerta para o plantão.',
+        'E o fluxo tem prazo: se em 30 s um pedido não chegou ao fim, o coordenador compensa o que fez. Se o passo pendente é cobrar, ele primeiro consulta o provedor pela chave de idempotência e só compensa se a cobrança não aconteceu. Se a compensação também falha (Entregas fora do ar para liberar a janela), ele tenta de novo e, depois de algumas vezes, marca o pedido como "precisa de alguém", com alerta para o plantão.',
       ],
       conceitos: [
         {
