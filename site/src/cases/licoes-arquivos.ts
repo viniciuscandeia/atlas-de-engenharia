@@ -44,7 +44,7 @@ export const configuracaoESegredos = {
       scene: {
         add: [
           { id: 'equipe', kind: 'ator', label: 'Quem acessa o repositório', col: 0, row: 0, meta: '60 pessoas' },
-          { id: 'repo', kind: 'nota', label: 'Repositório', col: 1, row: 0, parts: ['código', 'senha do banco'], state: 'sobrecarga' },
+          { id: 'repo', kind: 'externo', label: 'Repositório', col: 1, row: 0, parts: ['código', 'senha do banco'], state: 'sobrecarga' },
           { id: 'clientes', kind: 'cliente', label: 'Clientes', col: 0, row: 1 },
           { id: 'app', kind: 'servico', label: 'App de encomendas', col: 2, row: 1 },
           { id: 'banco', kind: 'banco', label: 'Banco', col: 4, row: 1, parts: ['encomendas'] },
@@ -111,7 +111,7 @@ export const configuracaoESegredos = {
         {
           id: 'configuracao',
           termo: 'Configuração',
-          texto: 'Tudo o que muda de um lugar para outro onde o sistema roda (endereço do banco, tamanho de lote, e-mail de avisos), mantido fora do código para que o mesmo código sirva em todo lugar.',
+          texto: 'Tudo o que muda de um lugar para outro onde o sistema roda (endereço do banco, quantas encomendas processar por vez, e-mail de avisos), mantido fora do código para que o mesmo código sirva em todo lugar.',
           formas: ['configurações'],
         },
         {
@@ -165,7 +165,7 @@ export const configuracaoESegredos = {
         },
         {
           id: 'servico',
-          label: 'Num serviço só de senhas, que as entrega ao App',
+          label: 'Num serviço só de senhas',
           consequence: 'O repositório fica sem senha. Só o App e 2 pessoas têm permissão de lê-la. Trocar vira mudar um valor no serviço e reiniciar o App: ≈12 min.',
           hud: { leem: 2, trocar: 0.2 },
         },
@@ -247,18 +247,18 @@ export const configuracaoESegredos = {
       exercicio: 'transferencia',
       short: 'Pratique',
       title: 'Outro sistema, a mesma pergunta',
-      prompt: 'Um app de celular mostra o mapa das lojas de uma rede de farmácias e usa uma chave paga do serviço de mapas. Onde fica a chave?',
+      prompt: 'O app de celular de uma rede de farmácias envia o código de confirmação por SMS e usa uma chave paga do serviço de SMS. Onde fica a chave?',
       body: ['Outro sistema, o mesmo raciocínio. Nada de conceito novo: só o que você já viu.'],
       options: [
         {
           id: 'no-app',
           label: 'Dentro do app, num arquivo de configuração separado do código',
-          consequence: 'O app é instalado no celular de qualquer um. Qualquer pessoa extrai o arquivo e usa a chave, e a conta do mapa vem para a farmácia.',
+          consequence: 'O app é instalado no celular de qualquer um. Qualquer pessoa extrai o arquivo e manda SMS com a chave, e a conta vem para a farmácia.',
           hud: {},
         },
         {
           id: 'servidor',
-          label: 'No cofre do servidor; o app pede o mapa ao servidor',
+          label: 'No cofre do servidor; o app pede o envio ao servidor',
           consequence: 'A chave nunca sai do servidor. Se vazar, a farmácia rotaciona no cofre sem publicar um app novo.',
           hud: {},
         },
@@ -359,10 +359,10 @@ export const maisDeUmServidor = {
       title: 'Sexta, hora do almoço',
       body: [
         'Toda sexta, no almoço, chegam as encomendas do fim de semana: bolos, salgados para festa, pães para o sábado. O site da Bom Grão recebe **180 requisições por segundo** numa máquina que satura em 200.',
-        'São **90% de uso**, longe da meta de 60%. As páginas demoram, algumas encomendas falham no meio, e cada deploy, que reinicia o App, tira o site do ar por alguns minutos. A disponibilidade do mês fica em **99,5%**.',
+        'São **90% de uso**, bem acima da meta de 60%. As páginas demoram, algumas encomendas falham no meio, e cada deploy, que reinicia o App, tira o site do ar por alguns minutos e apaga os carrinhos abertos na memória (≈15 por dia). A disponibilidade do mês fica em **99,5%**.',
       ],
       diff: [{ op: '+', text: 'Clientes, App numa máquina só e banco' }],
-      hud: { uso: 90, carrinhos: 0, disp: 99.5 },
+      hud: { uso: 90, carrinhos: 15, disp: 99.5 },
       hudTargets: { uso: 60 },
       scene: {
         add: [
@@ -472,7 +472,7 @@ export const maisDeUmServidor = {
         },
         {
           id: 'banco',
-          label: 'Guardar o carrinho no banco',
+          label: 'Carrinho no banco',
           consequence: 'Cada item do carrinho vira uma linha no banco, ≈2 ms por leitura ou gravação. Qualquer instância encontra o carrinho de qualquer cliente: carrinhos perdidos caem para 0, e a carga fica igual nas duas.',
           hud: { carrinhos: 0 },
         },
@@ -674,7 +674,7 @@ export const armazenamentoDeObjetos = {
       title: 'A foto do bolo',
       body: [
         'A encomenda de bolo personalizado agora pede uma **foto de referência**: o bolo do aniversário passado, um desenho, um personagem. Até 8 MB, **3 MB em média**, em **200 encomendas por dia**.',
-        'A conta: 200 × 3 MB = **600 MB por dia**, e 600 MB × 365 = **219 GB por ano**. O banco inteiro da padaria, com todas as encomendas, tem hoje 2 GB. A foto é cem vezes maior do que tudo o que o banco guarda sobre a encomenda.',
+        'A conta: 200 × 3 MB = **600 MB por dia**, e 600 MB × 365 = **219 GB por ano**. O banco inteiro da padaria, com todas as encomendas, tem hoje 2 GB. Um ano de fotos pesa cem vezes mais do que o banco inteiro; uma foto sozinha (3 MB) pesa 3.000 vezes mais do que a linha da encomenda (≈1 KB).',
         'Onde pôr essas fotos? O painel mostra quanto o banco cresce em um ano, quanto dura a cópia que se faz dele toda noite e quantas fotos somem quando alguém vai abri-las.',
       ],
       diff: [{ op: '+', text: 'Encomenda com foto de referência: 600 MB por dia' }],
@@ -728,7 +728,7 @@ export const armazenamentoDeObjetos = {
         },
         {
           id: 'servico',
-          label: 'Num serviço feito para guardar arquivos',
+          label: 'Fora do App e do banco',
           consequence: 'A foto vai para um serviço feito para isso. O banco guarda só nome, dono e endereço da foto, ≈1 KB por encomenda: 200 × 365 × 1 KB = 73 MB por ano. O banco termina o ano com 2,1 GB.',
           hud: { banco: 2.1 },
         },
@@ -885,7 +885,7 @@ export const cdn = {
     { id: 'P3', text: 'A página de cada encomenda mostra nome, telefone e endereço de quem encomendou.' },
   ],
   metrics: [
-    { id: 'p99', curto: 'p99 longe', label: 'Latência p99 de quem está longe', unit: 'ms', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'cronometro' },
+    { id: 'p99', curto: 'p99 longe', label: 'Latência p99 das fotos para quem está longe', unit: 'ms', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'cronometro' },
     { id: 'custo', curto: 'Custo', label: 'Custo a mais por mês', unit: 'R$/mês', origem: 'ilustrativo', better: 'down', format: 'brl', icon: 'moedas' },
     { id: 'expostos', curto: 'Expostos', label: 'Pedidos de outros clientes expostos', unit: '', origem: 'ilustrativo', better: 'down', format: 'estado', icon: 'escudo' },
   ],
@@ -931,7 +931,7 @@ export const cdn = {
       title: 'Um vídeo, e o cardápio do outro lado do mar',
       body: [
         'Um vídeo da padaria viralizou. O cardápio, com 12 fotos, passou a ser aberto no país inteiro e por brasileiros em Lisboa: **40 mil visitas por dia**. A conta: 40.000 × 12 fotos × 150 KB = **72 GB por dia** saindo do armazenamento de objetos, em São Paulo.',
-        'Quem está em Lisboa espera. Cada ida e volta até São Paulo leva ≈200 ms, e abrir o cardápio exige várias: a conexão, a página, as 12 fotos. O p99 de quem está longe chega a **1,8 s**.',
+        'Quem está em Lisboa espera. Cada ida e volta até São Paulo leva ≈200 ms, e trazer as 12 fotos do cardápio exige várias: a conexão e cada foto. O p99 das fotos para quem está longe chega a **1,8 s**.',
       ],
       diff: [{ op: '+', text: 'Clientes em Lisboa; 72 GB por dia saindo do armazenamento' }],
       hud: { p99: 1800, custo: 0, expostos: 0 },
@@ -1021,13 +1021,13 @@ export const cdn = {
         {
           id: 'fotos',
           label: 'CDN só para as fotos; foto trocada ganha nome novo',
-          consequence: 'Lisboa recebe as fotos da borda de Lisboa: p99 ≈150 ms. Só 3,6 GB por dia ainda chegam ao armazenamento. Foto trocada ganha outro nome, então ninguém vê a velha.',
+          consequence: 'Lisboa recebe as fotos da borda de Lisboa: p99 ≈150 ms. Só 3,6 GB por dia ainda chegam ao armazenamento, e a saída que o armazenamento deixa de cobrar paga a CDN. Foto trocada ganha outro nome, então ninguém vê a velha.',
           hud: { p99: 150, custo: 0 },
         },
         {
           id: 'tudo',
           label: 'CDN na frente do site inteiro, até da página de cada pedido',
-          consequence: 'Tudo fica rápido, até que a borda de Lisboa guarda a página do pedido da Ana e a entrega ao próximo cliente que abre aquele endereço: nome, telefone e endereço da Ana na tela de outra pessoa.',
+          consequence: 'Tudo fica rápido, até que a borda de Lisboa guarda a página "meu pedido" da Ana e a entrega ao próximo que abre "meu pedido": o endereço é o mesmo para todos, e a borda não sabe quem pede. Nome, telefone e endereço da Ana na tela de outra pessoa.',
           hud: { p99: 150, custo: 0, expostos: 2 },
           scene: {
             add: [{ id: 'borda', kind: 'cache', label: 'Borda em Lisboa', col: 1, row: 2, state: 'falha', meta: 'guardou o pedido da Ana' }],
@@ -1038,7 +1038,7 @@ export const cdn = {
               { id: 'borda-arquivos', from: 'borda', to: 'arquivos', label: 'na falta', dashed: true },
             ],
             trace: [
-              { link: 'lisboa-borda', kind: 'req', note: 'pedido 123' },
+              { link: 'lisboa-borda', kind: 'req', note: 'meu pedido' },
               { link: 'lisboa-borda', kind: 'hit', reverse: true, note: 'pedido da Ana' },
             ],
           },
@@ -1047,7 +1047,7 @@ export const cdn = {
       recommended: 'fotos',
       explanation: [
         'A **CDN** resolve a distância, e só para o que é igual para todos: as fotos do cardápio. A página de cada pedido continua saindo do App.',
-        'O **nome com versão** resolve a pergunta da revisão. Invalidar uma foto em centenas de bordas é lento e incerto; trocar o nome é imediato, porque a página nova já pede o arquivo novo. Com isso, a foto pode ficar na borda por um ano sem nunca estar velha.',
+        'O **nome com versão** resolve a pergunta da revisão. Invalidar a foto na borda não alcança a cópia que já está guardada no navegador de cada cliente; trocar o nome é imediato, porque a página nova já pede o arquivo novo. Com isso, a foto pode ficar na borda por um ano sem nunca estar velha.',
       ],
       diff: [
         { op: '+', text: 'CDN na frente das fotos (TTL de 1 ano)' },
@@ -1079,8 +1079,8 @@ export const cdn = {
       short: 'De um só',
       title: 'O que é de uma pessoa não vai para a borda',
       body: [
-        'A borda não sabe quem é quem. Ela guarda a resposta pelo endereço: se guardou `/pedido/123`, quem pedir `/pedido/123` recebe aquela cópia. Para a foto do cardápio, igual para todo mundo, isso é ótimo. Para o pedido da Ana, é um vazamento.',
-        'A regra: na borda, só o que é igual para todo mundo que pede aquele endereço (fotos do cardápio, estilos, o próprio cardápio). O que é de uma pessoa só, como a página do pedido ou a foto de referência do bolo de alguém, vai marcado como **privado**: nenhum cache compartilhado guarda. A foto da encomenda continua saindo por link assinado, direto do armazenamento.',
+        'A borda não sabe quem é quem. Ela guarda a resposta pelo endereço: se guardou `/meu-pedido` da Ana, o próximo que pedir `/meu-pedido` recebe aquela cópia. Para a foto do cardápio, igual para todo mundo, isso é ótimo. Para o pedido da Ana, é um vazamento.',
+        'A regra: na borda, só o que é igual para todo mundo que pede aquele endereço (fotos do cardápio, estilos, ícones). O que é de uma pessoa só, como a página do pedido ou a foto de referência do bolo de alguém, vai marcado como **privado**: nenhum cache compartilhado guarda. A foto da encomenda continua saindo por link assinado, direto do armazenamento.',
         'O preço é pequeno: a página do pedido continua vindo de São Paulo, ≈1 s para quem está em Lisboa. Cada pessoa abre a própria encomenda poucas vezes; o cardápio, todo mundo abre.',
       ],
       callout: { tone: 'cuidado', text: 'Antes de pôr uma resposta na CDN, pergunte: ela é igual para todo mundo que pede este endereço?' },
@@ -1089,7 +1089,7 @@ export const cdn = {
       scene: {
         update: [{ id: 'app', meta: 'pedido: privado' }],
         trace: [
-          { link: 'lisboa-app', kind: 'req', note: 'pedido 123' },
+          { link: 'lisboa-app', kind: 'req', note: 'meu pedido' },
           { link: 'lisboa-app', kind: 'res', reverse: true, note: 'só para a Ana' },
         ],
       },
@@ -1114,7 +1114,7 @@ export const cdn = {
         },
         {
           id: 'nome',
-          label: 'Dar nome novo aos arquivos e mudar a página',
+          label: 'Trocar o nome dos arquivos',
           consequence: 'A página nova pede `logo.v2.png` e `estilos.v2.css`; ninguém tem cópia deles, então todo mundo recebe a versão nova na hora.',
           hud: {},
         },
@@ -1214,7 +1214,7 @@ export const trabalhoEmSegundoPlano = {
       short: 'Espera',
       title: 'Quatro segundos e uma encomenda perdida',
       body: [
-        'O cliente escolhe o bolo, manda a foto de referência e toca em "confirmar". Antes de responder, o App faz tudo em fila indiana: grava a encomenda, gera o **PDF do pedido**, manda o **e-mail** de confirmação e **reduz a foto** para a tela da cozinha. O cliente olha a tela girando por **4 s** no p99.',
+        'O cliente escolhe o bolo, manda a foto de referência e toca em "confirmar". Antes de responder, o App faz uma coisa depois da outra: grava a encomenda, gera o **PDF do pedido**, manda o **e-mail** de confirmação e **reduz a foto** para a tela da cozinha. O cliente olha a tela girando por **4 s** no p99.',
         'Pior: o e-mail depende de um serviço de fora. Quando ele cai, o passo do e-mail dá erro, e o erro desfaz a encomenda inteira. São **6 encomendas por dia** que o cliente achou que fez e não fez, por causa de um e-mail.',
         'Nenhuma dessas 3 tarefas precisa estar pronta para o cliente ver "encomenda recebida". Ele precisa do número do pedido agora; o PDF pode chegar 10 s depois.',
       ],
@@ -1307,7 +1307,7 @@ export const trabalhoEmSegundoPlano = {
         },
         {
           id: 'tabela',
-          label: 'Anotar as tarefas numa tabela; outro programa as faz',
+          label: 'Anotar numa tabela e fazer depois',
           consequence: 'A confirmação só grava a encomenda e 3 linhas na tabela: 300 ms. O e-mail fora do ar atrasa o e-mail, não a encomenda: 0 falhas. E as tarefas estão no banco, então um deploy não apaga nada.',
           hud: { confirmar: 300, falham: 0, perdidas: 0 },
         },
@@ -1329,7 +1329,7 @@ export const trabalhoEmSegundoPlano = {
       recommended: 'tabela',
       explanation: [
         'A **fila de tarefas** guarda o que falta fazer no banco, onde um deploy ou uma instância que cai não alcança. O **trabalhador** pega uma tarefa, faz e marca como feita; se o e-mail está fora, a tarefa espera e tenta mais tarde, e a encomenda já está salva.',
-        'Uma tabela basta: são 900 tarefas por dia, e o atlas indica tabela como fila até dezenas ou centenas de tarefas por segundo. Um programa de fila dedicado fica no estacionamento, com esse gatilho.',
+        'Uma tabela basta: são 900 tarefas por dia, e uma tabela do banco aguenta como fila até dezenas de tarefas por segundo. Um programa de fila dedicado fica no estacionamento, com esse gatilho.',
         'Um efeito colateral para guardar: se o trabalhador cair no meio de uma tarefa, ela volta para a fila, e a tarefa pode rodar duas vezes. As próximas lições cuidam disso.',
       ],
       diff: [
@@ -1461,7 +1461,7 @@ export const tarefasAgendadas = {
   premises: [
     { id: 'P1', text: 'Toda noite, às 2h, a padaria manda "sua encomenda fica pronta amanhã" para 150 clientes.' },
     { id: 'P2', text: 'O site roda em 3 instâncias iguais, com o mesmo código e o mesmo horário das 2h.' },
-    { id: 'P3', text: 'Cada instância está fora do ar (queda ou deploy) às 2h em ≈3 noites por mês.' },
+    { id: 'P3', text: 'A equipe publica de madrugada ≈3 vezes por mês; nessas noites, a instância que reinicia às 2h perde o horário.' },
     { id: 'P4', text: 'O relatório de vendas roda de hora em hora e hoje leva 70 minutos.' },
   ],
   metrics: [
@@ -1487,7 +1487,7 @@ export const tarefasAgendadas = {
         {
           id: 'trabalhador',
           label: 'O trabalhador, que pega cada e-mail anotado na fila',
-          consequence: 'Isso: o que acorda às 2h só anota 150 tarefas na fila de tarefas; o trabalhador manda, e o e-mail fora do ar só atrasa o lembrete.',
+          consequence: 'Isso: o que acorda às 2h só anota na fila de tarefas "mandar os lembretes"; o trabalhador manda, e o e-mail fora do ar só atrasa o lembrete.',
           hud: {},
         },
         {
@@ -1603,7 +1603,7 @@ export const tarefasAgendadas = {
         },
         {
           id: 'indice',
-          label: 'Todas tentam gravar o lembrete do dia com índice único',
+          label: 'Índice único no lembrete do dia',
           consequence: 'As 3 tentam gravar "lembrete de 12/03"; o banco aceita a primeira e recusa as outras duas. Só quem gravou anota na fila: 1 e-mail por cliente. Se uma instância estiver fora, outra grava.',
           hud: { emails: 1, noites: 0 },
         },
@@ -1625,7 +1625,7 @@ export const tarefasAgendadas = {
       ],
       recommended: 'indice',
       explanation: [
-        'Nada de peça nova: o **índice único** do primeiro módulo resolve. A tabela de lembretes tem uma linha por **disparo** ("lembrete", "12/03"), e o banco não deixa entrar a segunda. Quem ganha anota na fila; quem perde recebe "já existe" e volta a dormir.',
+        'Nada de peça nova: o **índice único** do primeiro módulo resolve. A tabela de lembretes tem uma linha por **disparo** ("lembrete", "12/03"), e o banco não deixa entrar a segunda. Quem ganha anota na fila; quem perde recebe "já existe" e volta a dormir. E quem ganha grava o disparo e a tarefa na mesma transação, como na lição anterior: se cair no meio, nada fica gravado e outra instância assume.',
         'E ninguém precisa ser a instância especial: se a 1 estiver em deploy, a 2 ou a 3 gravam. As três tentam sempre; o banco escolhe.',
       ],
       diff: [
@@ -1681,7 +1681,7 @@ export const tarefasAgendadas = {
         ],
       },
       pratica: {
-        text: 'Agendadores que você vai encontrar (todos deixam escolher o que fazer com a sobreposição):',
+        text: 'Agendadores que você vai encontrar (o do Kubernetes deixa escolher o que fazer com a sobreposição; no cron, é você quem protege):',
         techs: ['cron', 'Kubernetes CronJob', 'pg_cron'],
       },
       aprofundar: ['mensageria-e-processamento-assincrono/14-agendamento-de-tarefas', 'escalabilidade-e-performance/12-servicos-stateless-e-externalizacao-de-estado'],
@@ -1890,8 +1890,8 @@ export const timeoutERetentativa = {
       options: [
         {
           id: 'esperar',
-          label: 'Esperar a resposta o tempo que for, sem desistir nunca',
-          consequence: 'Funciona em 999 de cada 1.000 chamadas. Na milésima, o trabalhador espera para sempre; mais uma, e os 2 de 2 estão presos de novo, com +40 tarefas por hora empilhando na fila.',
+          label: 'Esperar o tempo que a resposta levar',
+          consequence: 'Funciona enquanto o serviço responde. Na chamada que não volta nunca, o trabalhador espera para sempre; mais uma, e os 2 de 2 estão presos de novo, com +40 tarefas por hora empilhando na fila.',
           hud: { presos: 2 },
           scene: {
             update: [
@@ -1906,17 +1906,17 @@ export const timeoutERetentativa = {
         },
         {
           id: 'tres',
-          label: 'Até 2 s por tentativa, 3 tentativas, só em falha passageira',
+          label: 'Até 2 s, 3 tentativas, só em falha passageira',
           consequence: 'Nenhum trabalhador fica preso: no pior caso, a tarefa leva 9 s e libera. Como 1 em cada 10 chamadas falha e passa sozinha, as repetições dão ≈1,1 chamada por coleta. Endereço inválido falha na primeira. Sobra um risco: uma tentativa que só demorou pode ter chamado o motoboy.',
           hud: { presos: 0, chamadas: 1.1, dobro: 1 },
         },
         {
           id: 'sempre',
-          label: 'Desistir em 2 s e repetir até dar certo, seja qual for o erro',
-          consequence: 'Os trabalhadores se soltam, mas o endereço inválido repete para sempre: na média, ≈10 chamadas por coleta. E cada repetição de uma chamada que só demorou pode chamar mais um motoboy: coletas em dobro acontecem de fato.',
+          label: 'Desistir em 2 s e repetir até a chamada dar certo',
+          consequence: 'Os trabalhadores se soltam, mas o endereço inválido repete até alguém notar e cancelar: na média, ≈10 chamadas por coleta. E cada repetição de uma chamada que só demorou pode chamar mais um motoboy: coletas em dobro acontecem de fato.',
           hud: { presos: 0, chamadas: 10, dobro: 2 },
           scene: {
-            update: [{ id: 'entregas', state: 'sobrecarga', meta: 'mesmo pedido, de novo' }],
+            update: [{ id: 'entregas', state: 'sobrecarga', meta: 'mesmo pedido, de novo' }, { id: 'trab', state: 'ok', meta: 'soltos' }],
             trace: [
               { link: 'trab-entregas', kind: 'req' },
               { link: 'trab-entregas', kind: 'falha', reverse: true, note: 'endereço inválido' },
@@ -1937,7 +1937,7 @@ export const timeoutERetentativa = {
       ],
       hud: { presos: 0, chamadas: 1.1, dobro: 1 },
       scene: {
-        update: [{ id: 'trab', state: 'ok', meta: 'até 2 s × 3, prazo 30 s' }],
+        update: [{ id: 'trab', state: 'ok', meta: '2 s × 3 tentativas' }],
         trace: [
           { link: 'fila-trab', kind: 'fila' },
           { link: 'trab-entregas', kind: 'req' },
@@ -2175,7 +2175,7 @@ export const idempotencia = {
         },
         {
           id: 'linha',
-          label: 'Uma linha de pontos por pedido, com índice único',
+          label: 'Uma linha por pedido, com índice único',
           consequence: 'A tarefa grava "pedido 123: 10 pontos". Na repetição, o índice único recusa a segunda linha, e a tarefa só marca como feita. O saldo é a soma das linhas: 0 pontos em dobro.',
           hud: { dobro: 0, perdidos: 0 },
         },
@@ -2399,7 +2399,7 @@ export const dadosPessoais = {
       body: [
         'Antes de decidir o que guardar, é preciso enxergar o que há no banco. Nome, CPF e telefone apontam direto para alguém. Endereço e data de nascimento, juntos, quase sempre também: numa mesma rua, poucas pessoas nasceram no mesmo dia.',
         'Tudo isso é **dado pessoal**, e a Marta é a **titular** dos dela. A padaria guarda, mas não é dona: a titular pode perguntar o que a padaria tem, pedir correção e pedir para apagar.',
-        'Agora, campo por campo, para que a encomenda usa cada um: o nome vai na etiqueta, o e-mail recebe a confirmação, o endereço guia o motoboy. O telefone repete o aviso que o e-mail já dá. O CPF e a data de nascimento não servem a nada.',
+        'Agora, campo por campo, para que a encomenda usa cada um: o nome vai na etiqueta, o e-mail recebe a confirmação, o endereço guia o motoboy. O telefone repete o aviso que o e-mail já dá. O CPF e a data de nascimento não servem para nada.',
       ],
       conceitos: [
         {
@@ -2449,14 +2449,14 @@ export const dadosPessoais = {
       options: [
         {
           id: 'cifrar',
-          label: 'Guardar tudo, mas cifrado',
+          label: 'Guardar todos os campos, mas cifrados',
           consequence: 'Cifrar protege um disco levado embora. Mas o App precisa ler os dados para trabalhar, então a chave está ao alcance dele: quem invade o App, ou leva o banco com a chave junto, lê as 328.500. E os 6 campos continuam sendo pedidos.',
           hud: { campos: 6, expostos: 328500 },
           scene: { update: [{ id: 'banco', state: 'falha', meta: 'cifrado · chave ao lado' }] },
         },
         {
           id: 'menos',
-          label: 'Pedir menos e apagar os dados após 90 dias',
+          label: 'Pedir menos; apagar em 90 dias',
           consequence: 'O formulário fica com nome, e-mail e endereço: 3 campos. Toda noite, uma tarefa tira os dados da pessoa das encomendas entregues há mais de 90 dias. Ficam 300 × 90 = 27.000 encomendas com dados pessoais.',
           hud: { campos: 3, expostos: 27000 },
         },
@@ -2503,9 +2503,9 @@ export const dadosPessoais = {
       short: 'Apagar',
       title: 'O pedido da Marta',
       body: [
-        'Falta a Marta. No módulo anterior, desativar em vez de apagar marcava a linha como apagada, para poder desfazer se alguém se arrependesse. Isso serve para um clique errado, por pouco tempo. Mas a Marta, titular, pediu que os dados sumam, e uma linha marcada continua no banco e continua vazando.',
+        'Falta a Marta. Um jeito comum de "apagar" é desativar em vez de apagar: a linha continua no banco, só marcada como apagada, para poder desfazer se alguém se arrepender. Isso serve para um clique errado, por pouco tempo. Mas a Marta, titular, pediu que os dados sumam, e uma linha marcada continua no banco e continua vazando.',
         'Então a exclusão apaga de verdade: nome, e-mail e endereço saem das encomendas dela, e a conta dela também. O histórico de vendas fica, sem nome: "bolo de fubá, 12/03, R$ 45". A padaria continua sabendo quanto vendeu, sem saber para quem.',
-        'Para não sobrar um canto esquecido, a padaria mantém uma lista de onde há dado pessoal: o banco, a planilha de entregas, as fotos de referência dos bolos. O pedido da Marta passa por todos. Custa trabalho a cada pedido, e um cuidado: apagar a venda junto estragaria as contas da padaria.',
+        'Para não sobrar um canto esquecido, a padaria mantém uma lista de onde há dado pessoal: o banco, a planilha de entregas, as fotos de referência dos bolos. O pedido da Marta passa por todos. Custa trabalho a cada pedido, e um cuidado: apagar a venda junto estragaria as contas da padaria. E o pedido fica anotado numa lista de exclusões feitas: se um dia uma cópia antiga do banco voltar, a lista diz quem apagar de novo.',
       ],
       callout: { tone: 'cuidado', text: 'Marcar como apagado não é apagar. Para o pedido da titular, o dado precisa sair do banco.' },
       diff: [{ op: '+', text: 'Exclusão a pedido: apaga os dados da pessoa, mantém a venda sem nome' }],
@@ -2656,8 +2656,8 @@ export const backupERestauracao = {
           { id: 'clientes', kind: 'cliente', label: 'Clientes', col: 0, row: 1 },
           { id: 'func', kind: 'ator', label: 'Funcionário', col: 0, row: 2 },
           { id: 'app', kind: 'servico', label: 'App', col: 1, row: 1 },
-          { id: 'banco', kind: 'banco', label: 'Banco', col: 2, row: 1, state: 'falha', meta: 'semana: 0 encomendas' },
-          { id: 'sinc', kind: 'banco', label: 'Cópia sincronizada', col: 4, row: 1, state: 'falha', meta: 'hospedagem, outro disco' },
+          { id: 'banco', kind: 'banco', label: 'Banco', col: 2, row: 1, state: 'falha', meta: 'semana apagada' },
+          { id: 'sinc', kind: 'banco', label: 'Cópia sincronizada', col: 4, row: 0, state: 'falha', meta: 'outro disco' },
         ],
         addLinks: [
           { id: 'clientes-app', from: 'clientes', to: 'app', label: 'encomendas' },
@@ -2724,15 +2724,15 @@ export const backupERestauracao = {
           consequence: 'É a cópia que já existe, e ela copiou a exclusão em segundos. As 1.450 encomendas continuam perdidas: ela nunca traz de volta o que já foi apagado.',
           hud: { perdidas: 1450, volta: 2 },
           scene: {
-            update: [{ id: 'sinc', meta: 'copiou a exclusão' }],
+            update: [{ id: 'sinc', meta: 'apagou junto' }],
             trace: [{ link: 'banco-sinc', kind: 'falha', note: 'apagou junto' }],
           },
         },
         {
           id: 'isolada',
-          label: 'Cópia em outra conta, a cada mudança, com ensaio mensal de volta',
-          consequence: 'A cópia inteira sai toda noite e cada mudança segue em até 5 min para uma conta que o App não consegue apagar. A padaria volta a 16h55 e perde só esses 5 min: 25 por hora × 5/60 ≈ 2 encomendas.',
-          hud: { perdidas: 2, volta: 0 },
+          label: 'Cópia em outra conta, a cada mudança, ensaiada',
+          consequence: 'A cópia inteira sai toda noite e cada mudança segue em até 5 min para uma conta que o App não consegue apagar. A padaria volta a 16h55 e perde só esses 5 min: 25 por hora × 5/60 ≈2 encomendas.',
+          hud: { perdidas: 2, volta: 1 },
         },
         {
           id: 'noite',
@@ -2740,7 +2740,7 @@ export const backupERestauracao = {
           consequence: 'A cópia das 3h volta, mas tudo de sexta, das 7h às 17h, se perde: 10 h × 25 = 250 encomendas. E ninguém nunca tentou voltar essa cópia; se o servidor queimar ou for invadido, ela vai junto.',
           hud: { perdidas: 250, volta: 1 },
           scene: {
-            add: [{ id: 'pasta', kind: 'banco', label: 'Pasta no servidor', col: 2, row: 2, state: 'sobrecarga', meta: 'cópia das 3h · nunca testada' }],
+            add: [{ id: 'pasta', kind: 'banco', label: 'Pasta no servidor', col: 2, row: 2, state: 'sobrecarga', meta: 'nunca testada' }],
             addLinks: [{ id: 'banco-pasta', from: 'banco', to: 'pasta', label: 'toda noite', dashed: true }],
             trace: [{ link: 'banco-pasta', kind: 'res', reverse: true, note: 'volta às 3h' }],
           },
@@ -2756,7 +2756,7 @@ export const backupERestauracao = {
         { op: '+', text: 'Cópia inteira toda noite, em outra conta' },
         { op: '+', text: 'Cada mudança copiada em até 5 min' },
       ],
-      hud: { perdidas: 2, volta: 0 },
+      hud: { perdidas: 2, volta: 1 },
       scene: {
         update: [{ id: 'banco', state: 'ok', meta: 'de volta a 16h55' }],
         add: [{ id: 'copia', kind: 'banco', label: 'Cópia em outra conta', col: 3, row: 2, meta: 'toda noite + cada mudança' }],
@@ -2792,7 +2792,7 @@ export const backupERestauracao = {
         { op: '+', text: 'Ensaio mensal: voltar a cópia num banco à parte e conferir' },
         { op: '~', text: 'Tempo para voltar: ? → 40 min' },
       ],
-      hud: { tempo: 40 },
+      hud: { tempo: 40, volta: 0 },
       scene: {
         add: [{ id: 'ensaio', kind: 'banco', label: 'Banco de ensaio', col: 4, row: 2, meta: 'todo mês · 40 min' }],
         addLinks: [{ id: 'copia-ensaio', from: 'copia', to: 'ensaio', label: 'ensaio mensal' }],
@@ -2816,7 +2816,7 @@ export const backupERestauracao = {
       options: [
         {
           id: 'escondida',
-          label: 'Mais uma pasta de cópias, escondida no mesmo servidor',
+          label: 'Mais uma pasta de cópias, escondida num canto do mesmo servidor',
           consequence: 'O vírus cifra o que o servidor alcança, escondido ou não. Cópia no mesmo lugar some junto.',
           hud: {},
         },
@@ -2828,7 +2828,7 @@ export const backupERestauracao = {
         },
         {
           id: 'antivirus',
-          label: 'Um antivírus melhor no servidor, atualizado todo dia, e nenhuma cópia a mais',
+          label: 'Um antivírus melhor no servidor, atualizado todo dia',
           consequence: 'Ajuda a barrar o próximo, mas não traz de volta nenhuma planilha se um passar. Sem cópia fora do alcance, não há para onde voltar.',
           hud: {},
         },

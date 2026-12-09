@@ -24,11 +24,11 @@ export const albumDeFotos = {
     { id: 'P3', text: 'Os dados de cada foto no banco (dono, álbum, data, endereço do arquivo, estado) somam 1 KB: 50.000 × 1 KB × 365 = 18 GB por ano, cerca de 3.000× menos que as fotos.' },
     { id: 'P4', text: 'Cada foto é vista 20 vezes; a versão pequena da lista (30 KB) sempre, a versão de tela (300 KB) em 1 de cada 4 vezes: 1 milhão de visualizações por dia, 11,6 por segundo, 116 no pico; saem 105 GB por dia.' },
     { id: 'P5', text: 'Gerar as 2 versões menores de uma foto gasta 0,4 s de processador: no pico, 5,8 × 0,4 = 2,3 processadores ocupados só com isso.' },
-    { id: 'P6', text: 'Uma instância do App satura em 500 requisições por segundo; meta de 60% = 300. No pico: 116 visualizações + 5,8 envios × 2 pedidos (iniciar e confirmar) ≈ 128 por segundo.' },
+    { id: 'P6', text: 'Uma instância do App satura em 500 requisições por segundo; meta de 60% = 300. No pico: 116 visualizações + 5,8 envios × 2 pedidos (iniciar e confirmar) ≈128 por segundo.' },
     { id: 'P7', text: '1% dos envios não termina (celular sem bateria, app fechado): 500 envios pela metade por dia, 1,5 GB por dia, 547 GB por ano de lixo.' },
   ],
   metrics: [
-    { id: 'envio', curto: 'Envio', label: 'Tempo para confirmar o envio (p99)', unit: 'ms', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'cronometro' },
+    { id: 'envio', curto: 'Envio', label: 'Tempo do App para confirmar o envio (p99)', unit: 'ms', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'cronometro' },
     { id: 'abrir', curto: 'Abrir', label: 'Tempo para abrir o álbum no Japão (p99)', unit: 'ms', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'globo' },
     { id: 'disp', curto: 'Disponível', label: 'Disponibilidade', unit: '%', origem: 'ilustrativo', better: 'up', format: 'dec2', icon: 'atividade' },
     { id: 'custo', curto: 'Custo', label: 'Custo no mês 1', unit: 'R$/mês', origem: 'ilustrativo', better: 'down', format: 'brl', icon: 'moedas' },
@@ -101,8 +101,8 @@ export const albumDeFotos = {
       title: 'Conta de guardanapo',
       body: [
         'São 5.000 famílias × 10 fotos novas por dia: **50.000 fotos por dia**, 5,8 envios por segundo no pico de domingo à noite. Cada foto de celular tem 3 MB: **150 GB por dia, 54,75 TB por ano**.',
-        'Os dados sobre cada foto (dono, álbum, data, onde o arquivo está) somam 1 KB: **18 GB por ano**, cerca de 3.000× menos que as fotos. Para ver, cada foto é aberta 20 vezes, e a lista mostra uma versão pequena de 30 KB: 116 visualizações por segundo no pico, 105 GB por dia saindo.',
-        'Uma instância do App satura em 500 requisições por segundo, e o pico pede ≈ 128. As fotos são um problema de **volume**; os dados sobre elas, de **banco**. As metas de tempo e custo entram no painel.',
+        'Os dados sobre cada foto (dono, álbum, data, onde o arquivo está) somam 1 KB: **18 GB por ano**, cerca de 3.000× menos que as fotos. Para ver, cada foto é aberta 20 vezes, a lista mostra uma versão pequena de 30 KB, e 1 em cada 4 vezes a pessoa abre a versão de tela, de 300 KB: 116 visualizações por segundo no pico, 105 GB por dia saindo.',
+        'Uma instância do App satura em 500 requisições por segundo, e o pico pede ≈128. As fotos são um problema de **volume**; os dados sobre elas, de **banco**. As metas de tempo e custo entram no painel.',
       ],
       diff: [{ op: '+', text: 'Metas: envio ≤ 1.000 ms, abrir ≤ 1.500 ms, 99,9%, ≤ R$ 2.500/mês' }],
       hud: {},
@@ -131,14 +131,14 @@ export const albumDeFotos = {
         {
           id: 'armazenamento',
           label: 'Armazenamento de objetos; o banco guarda os metadados',
-          consequence: 'As fotos vão para um serviço feito para arquivos, que cobra por GB guardado: ≈ R$ 900 no primeiro mês. O banco guarda só nome, dono e endereço da foto. Ainda não há cópia de segurança: o risco de perda segue em aberto.',
+          consequence: 'As fotos vão para um serviço feito para arquivos, que cobra por GB guardado: ≈R$ 900 no primeiro mês. O banco guarda só nome, dono e endereço da foto. Ainda não há cópia de segurança: o risco de perda segue em aberto.',
           hud: { custo: 900, perda: 1 },
         },
         {
           id: 'banco',
           label: 'No banco, numa coluna da tabela, junto com os dados da foto',
-          consequence: 'São 55 TB em disco de banco por ano, a ≈ R$ 30.000 por mês, e a cópia noturna do banco passa de 24 h: nunca termina antes da próxima.',
-          hud: { custo: 30000, perda: 1 },
+          consequence: 'No mês 1 já são 4,5 TB em disco de banco, ≈R$ 3.000, acima da meta, e crescem 4,5 TB por mês. No fim do ano, a cópia noturna do banco passa de 24 h: nunca termina antes da próxima.',
+          hud: { custo: 3000, perda: 1 },
           scene: {
             remove: ['fotos'],
             add: [
@@ -215,13 +215,13 @@ export const albumDeFotos = {
         {
           id: 'link',
           label: 'O App dá um link assinado e o celular envia direto',
-          consequence: 'Antes, o App anota a foto como "esperando" e só dá o link depois de conferir que a pessoa é da família. O celular manda os 3 MB direto ao armazenamento; o App só confirma. Confirmar o envio leva ≈ 400 ms, e ninguém de fora lê nada.',
+          consequence: 'Antes, o App anota a foto como "esperando" e só dá o link depois de conferir que a pessoa é da família. O celular manda os 3 MB direto ao armazenamento; o App só confirma. Confirmar o envio leva ≈400 ms, e ninguém de fora lê nada.',
           hud: { envio: 400, privacidade: 0 },
         },
         {
           id: 'repassa',
           label: 'A foto passa pelo App, que repassa ao armazenamento',
-          consequence: 'O App segura 3 MB enquanto o 4G da avó manda: o envio confirma em ≈ 2.500 ms, e o pico pede 3 instâncias para o mesmo trabalho (R$ 1.200 no mês).',
+          consequence: 'O App segura 3 MB enquanto o 4G da avó manda: o envio confirma em ≈2.500 ms, e o pico pede 3 instâncias para o mesmo trabalho (R$ 1.200 no mês).',
           hud: { envio: 2500, custo: 1200, privacidade: 0 },
           scene: { update: [{ id: 'app', state: 'sobrecarga', meta: 'segura 3 MB por envio' }] },
         },
@@ -235,7 +235,7 @@ export const albumDeFotos = {
       ],
       recommended: 'link',
       explanation: [
-        'O link assinado vale para um arquivo, de escrita, por poucos minutos. O App nunca toca nos 3 MB: ele só **anota** a foto como **registro pendente**, dá o link e, quando o armazenamento confirma, muda o estado para "pronta".',
+        'O link assinado vale para um arquivo, de escrita, por poucos minutos. Os segundos de 4G continuam, mas quem os espera é o armazenamento, não uma instância do App; o App só atende dois pedidos curtos (iniciar e confirmar), ≈400 ms. O App nunca toca nos 3 MB: ele só **anota** a foto como **registro pendente**, dá o link e, quando o armazenamento confirma, muda o estado para "pronta".',
         'O link só sai depois de conferir que quem pede é da família: a mesma autorização da área do aluno, agora para o álbum. A chave do armazenamento fica no cofre de segredos do servidor, como no passo 2.',
       ],
       diff: [
@@ -268,25 +268,25 @@ export const albumDeFotos = {
       title: 'Uma cópia do App basta?',
       prompt: 'Pela conta, uma instância dá conta do pico com folga. Precisa de outra?',
       body: [
-        'O pico pede ≈ 128 requisições por segundo, e uma instância aguenta 300 na meta de 60%: N = 1. A pergunta não é de capacidade.',
+        'O pico pede ≈128 requisições por segundo, e uma instância aguenta 300 na meta de 60%: N = 1. A pergunta não é de capacidade.',
       ],
       options: [
         {
           id: 'duas',
-          label: 'Duas instâncias atrás do balanceador',
-          consequence: 'N = 1, mais uma de folga: cada uma usa ≈ 13% no pico, e perder uma não tira o álbum do ar. Disponibilidade 99,95%, custo R$ 1.050.',
+          label: 'Duas instâncias e balanceador',
+          consequence: 'N = 1, mais uma de folga: cada uma usa ≈13% no pico, e perder uma não tira o álbum do ar. Disponibilidade 99,95%, custo R$ 1.050.',
           hud: { disp: 99.95, custo: 1050 },
         },
         {
           id: 'uma',
           label: 'Uma instância só, que dá conta',
-          consequence: 'Dá conta do pico, mas cada deploy e cada queda tiram o álbum do ar, inclusive no Natal: ≈ 99,5% de disponibilidade.',
+          consequence: 'Dá conta do pico, mas cada deploy e cada queda tiram o álbum do ar, inclusive no Natal: ≈99,5% de disponibilidade.',
           hud: { disp: 99.5, custo: 900 },
           scene: { update: [{ id: 'app', state: 'falha', meta: 'único: cai e o álbum cai' }] },
         },
         {
           id: 'quatro',
-          label: 'Quatro instâncias atrás do balanceador, por garantia',
+          label: 'Quatro instâncias atrás do balanceador',
           consequence: 'Cada uma usa 6% no pico. A disponibilidade é a mesma da opção com duas, e o custo sobe para R$ 1.350 por nada.',
           hud: { disp: 99.95, custo: 1350 },
         },
@@ -298,7 +298,7 @@ export const albumDeFotos = {
       ],
       diff: [
         { op: '+', text: 'Balanceador e App 2' },
-        { op: '~', text: 'Disponibilidade: 99,5 → 99,95%' },
+        { op: '~', text: 'Disponibilidade: 99,95%' },
       ],
       hud: { disp: 99.95, custo: 1050 },
       scene: {
@@ -345,27 +345,27 @@ export const albumDeFotos = {
         {
           id: 'fila',
           label: 'Pôr na fila de tarefas; um trabalhador faz',
-          consequence: 'O envio confirma em ≈ 400 ms. A lista mostra "preparando" por alguns segundos e depois as versões pequenas. Abrir o álbum leva ≈ 3.000 ms no Japão, só pela distância, e o trabalhador custa R$ 200 a mais.',
+          consequence: 'O envio confirma em ≈400 ms. A lista mostra "preparando" por alguns segundos (o trabalhador roda com 3 processadores) e depois as versões pequenas. Abrir o álbum leva ≈3.000 ms no Japão, só pela distância, e o trabalhador custa R$ 200 a mais.',
           hud: { abrir: 3000, custo: 1250 },
         },
         {
           id: 'na-hora',
           label: 'Gerar dentro do envio, antes de responder',
-          consequence: 'O envio passa a levar ≈ 1.400 ms, e o App gasta 2,3 processadores no pico só encolhendo fotos.',
+          consequence: 'O envio passa a levar ≈1.400 ms, e o App gasta 2,3 processadores no pico só encolhendo fotos.',
           hud: { envio: 1400, abrir: 3000, custo: 1050 },
           scene: { update: [{ id: 'app', state: 'sobrecarga', meta: '2,3 processadores encolhendo' }] },
         },
         {
           id: 'celular',
           label: 'Mandar a original e o celular da família encolhe',
-          consequence: 'A lista baixa 30 fotos de 3 MB pelo 4G: abrir o álbum leva ≈ 9.000 ms.',
-          hud: { abrir: 9000, custo: 1050 },
+          consequence: 'A lista baixa 30 fotos de 3 MB pelo 4G: 90 MB levam dezenas de segundos, ≈36.000 ms para abrir o álbum.',
+          hud: { abrir: 36000, custo: 1050 },
         },
       ],
       recommended: 'fila',
       explanation: [
         'É a lição Trabalho em segundo plano: o envio só precisa **anotar** que as versões pequenas faltam. A tarefa vai para uma tabela do banco e um trabalhador a faz depois, sem segurar o celular da avó.',
-        'A **miniatura** pode ser refeita quando quiser: se o trabalhador falhar, nada se perde, porque a original está guardada. É a mesma ideia de fonte da verdade e dado derivado.',
+        'A **miniatura** pode ser refeita quando quiser: se o trabalhador falhar, nada se perde, porque a original está guardada. A original é a fonte da verdade; a miniatura é um dado derivado: se sumir, refaz-se.',
       ],
       diff: [
         { op: '+', text: 'Fila de tarefas e trabalhador' },
@@ -430,7 +430,7 @@ export const albumDeFotos = {
         {
           id: 'so-refeita',
           label: 'Guardar só a versão refeita; jogar fora a original',
-          consequence: 'A privacidade fica protegida, mas a qualidade original some de vez: a avó não consegue imprimir a foto grande, e a foto das crianças fica menor do que foi.',
+          consequence: 'A privacidade fica protegida, mas a qualidade original some de vez: nem quem enviou recupera a foto como tirou, e a promessa era não perder nenhuma.',
           hud: { privacidade: 0, perda: 2 },
         },
       ],
@@ -448,10 +448,10 @@ export const albumDeFotos = {
         update: [{ id: 'trabalhador', meta: 'recodifica' }],
         trace: [
           { link: 'app-fila', kind: 'fila' },
-          { link: 'fila-trab', kind: 'fila' },
           { link: 'trab-armaz', kind: 'req', note: 'refeita' },
         ],
       },
+      pratica: { text: 'Para recodificar imagens e ler o que vem escondido nelas:', techs: ['libvips', 'ImageMagick', 'exiftool'] },
       aprofundar: ['seguranca-por-design/07-seguranca-de-uploads', 'seguranca-por-design/19-privacidade-por-design'],
       objetivo: 1,
     },
@@ -462,33 +462,33 @@ export const albumDeFotos = {
       title: 'Os primos no Japão',
       prompt: 'No Japão, o álbum leva 3 segundos para abrir. O que fazer?',
       body: [
-        'A lista já mostra versões pequenas, mas cada arquivo ainda atravessa o oceano: a distância sozinha dá ≈ 3.000 ms. A meta é 1.500.',
+        'A lista já mostra versões pequenas, mas cada arquivo ainda atravessa o oceano: a distância sozinha dá ≈3.000 ms. A meta é 1.500.',
       ],
       options: [
         {
           id: 'cdn-telas',
-          label: 'CDN para telas e ícones; fotos por link curto',
-          consequence: 'Telas, ícones e scripts, com nome com versão, saem da borda perto do Japão. As fotos seguem por link assinado de poucos minutos, direto do armazenamento. Abrir leva ≈ 1.300 ms, e o custo sobe para R$ 1.330.',
+          label: 'CDN para telas; fotos por link curto',
+          consequence: 'Telas, ícones e scripts, com nome com versão, saem da borda perto do Japão. As fotos seguem por link assinado de poucos minutos, direto do armazenamento. Abrir leva ≈1.300 ms, e o custo sobe para R$ 1.330.',
           hud: { abrir: 1300, custo: 1330 },
         },
         {
           id: 'cdn-fotos',
-          label: 'CDN guardando também as fotos, com link que nunca expira',
-          consequence: 'Abre em ≈ 400 ms, mas o link vale para sempre e a borda entrega a quem tiver o endereço: uma foto encaminhada vira pública. A privacidade é violada.',
+          label: 'CDN guardando também as fotos, com link fixo',
+          consequence: 'Abre em ≈400 ms, mas o link vale para sempre e a borda entrega a quem tiver o endereço: uma foto encaminhada vira pública. A privacidade é violada.',
           hud: { abrir: 400, custo: 1330, privacidade: 2 },
           scene: { update: [{ id: 'armaz', state: 'falha', meta: 'links que nunca expiram' }] },
         },
         {
           id: 'copia-sistema',
           label: 'Cópia do sistema perto do Japão',
-          consequence: 'Abre em ≈ 600 ms, mas é outro App, outro banco e outro armazenamento para manter: ≈ R$ 2.600 por mês.',
+          consequence: 'Abre em ≈600 ms, mas é outro App, outro banco e outro armazenamento para manter: ≈R$ 2.600 por mês.',
           hud: { abrir: 600, custo: 2600 },
         },
       ],
       recommended: 'cdn-telas',
       explanation: [
         'Conteúdo privado não vai para a borda: quem tiver o endereço lê, e a borda não confere se é da família. Telas e ícones são iguais para todos; as fotos, não.',
-        'O link de leitura é curto, emitido só depois de conferir que quem pede é da família. A foto que a avó encaminha deixa de abrir depois de alguns minutos.',
+        'O link de leitura é curto, emitido só depois de conferir que quem pede é da família. O link que a avó encaminha deixa de abrir depois de alguns minutos.',
       ],
       diff: [
         { op: '+', text: 'CDN: telas, ícones e scripts' },
@@ -514,7 +514,7 @@ export const albumDeFotos = {
       kind: 'decisao',
       short: 'Órfãos',
       title: 'Envios pela metade',
-      prompt: '500 envios por dia não terminam: registros esperando sem foto e fotos sem registro. O que fazer com eles?',
+      prompt: '500 envios por dia não terminam: registros "esperando" que nunca ficam prontos, com pedaços de foto no armazenamento. O que fazer com eles?',
       body: [
         '1% dos envios não termina: celular sem bateria, app fechado, 4G que caiu. Cada um deixa um registro "esperando" no banco e, às vezes, parte de uma foto no armazenamento: **500 por dia, 1,5 GB por dia, 547 GB por ano** de lixo.',
       ],
@@ -529,20 +529,20 @@ export const albumDeFotos = {
       options: [
         {
           id: 'limpeza',
-          label: 'Limpeza noturna, uma vez só, do que passou de 24 h',
-          consequence: 'Toda noite, uma tarefa agendada apaga o que está pendente há mais de 24 h, registro e arquivo. O custo se estabiliza em R$ 1.330, e o envio lento da avó, que termina em minutos, nunca é tocado.',
+          label: 'Limpeza noturna do que passou de 24 h',
+          consequence: 'Toda noite, uma tarefa agendada apaga o que está pendente há mais de 24 h, registro e arquivo. O lixo para de se acumular, o custo segue em R$ 1.330, e o envio lento da avó, que termina em minutos, nunca é tocado.',
           hud: { custo: 1330 },
         },
         {
           id: 'deixar',
-          label: 'Deixar como está; é pouco',
-          consequence: 'Parecem 1,5 GB por dia, mas são 547 GB por ano, para sempre: o custo já é R$ 1.400 no mês seguinte e continua crescendo.',
-          hud: { custo: 1400 },
+          label: 'Deixar como está por enquanto',
+          consequence: 'No primeiro mês é pouco (≈R$ 1.335). Mas em um ano são 547 GB e ≈180 mil registros "esperando" que ninguém mais sabe se pode apagar.',
+          hud: { custo: 1335 },
         },
         {
           id: 'cada-instancia',
           label: 'Cada instância apaga na hora o que está pendente há 1 minuto',
-          consequence: 'O envio lento da avó, ainda em curso, é apagado no meio. E as 2 instâncias fazem o mesmo trabalho em dobro: a perda sobe para violado.',
+          consequence: 'O envio lento da avó, ainda em curso, é apagado no meio. E as 2 instâncias fazem o mesmo trabalho em dobro: a promessa de não perder nenhuma foto é quebrada (painel: violado).',
           hud: { perda: 2 },
           scene: { update: [{ id: 'app', state: 'sobrecarga', meta: 'apaga envios em curso' }] },
         },
@@ -550,13 +550,13 @@ export const albumDeFotos = {
       recommended: 'limpeza',
       explanation: [
         'Os **arquivos órfãos** nascem de um passo que não tem como ser feito junto: o banco e o armazenamento não gravam numa operação só. Deixar o registro pendente é o preço, e limpar o que ficou para trás é a conta.',
-        'A tarefa roda uma vez só, com um registro único "limpeza de 12/03" decidindo qual instância faz. E apaga por identificador: se rodar duas vezes, o segundo passo não acha nada para apagar e não estraga nada.',
+        'A tarefa roda uma vez só, com um registro único "limpeza de 12/03" decidindo qual instância faz. E apaga por identificador: se rodar duas vezes, a segunda execução não acha nada para apagar e não estraga nada.',
       ],
       diff: [{ op: '+', text: 'Trabalhador: limpeza às 2h, uma vez só' }],
       hud: { custo: 1330 },
       scene: {
         update: [{ id: 'trabalhador', meta: 'miniaturas · limpeza 2h' }],
-        trace: [{ link: 'trab-armaz', kind: 'req', note: 'apaga o que passou de 24 h' }],
+        trace: [{ link: 'trab-armaz', kind: 'req', note: '> 24 h' }],
       },
       aprofundar: ['mensageria-e-processamento-assincrono/14-agendamento-de-tarefas', 'componentes-comuns-de-produto/02-armazenamento-de-arquivos-e-metadados'],
       objetivo: 2,
@@ -573,8 +573,8 @@ export const albumDeFotos = {
       options: [
         {
           id: 'prazo',
-          label: 'Prazo, 3 tentativas e miniatura com nome fixo',
-          consequence: 'Cada tentativa tem 30 s e só se repete em erro passageiro; foto corrompida vira "falhou" sem tentar de novo. O nome "foto 812, tamanho 200" faz a repetição regravar a mesma miniatura.',
+          label: 'Limite, 3 tentativas e nome fixo',
+          consequence: 'Cada tentativa tem limite de 5 s (encolher leva 0,4 s). A foto corrompida estoura o limite nas 3 tentativas, vira "falhou" e o trabalhador segue para a próxima. O nome "foto 812, tamanho 200" faz a repetição regravar a mesma miniatura.',
           hud: {},
         },
         {
@@ -592,27 +592,26 @@ export const albumDeFotos = {
         {
           id: 'nome-novo',
           label: 'Gerar a miniatura com nome novo a cada tentativa',
-          consequence: 'Cada repetição deixa mais uma miniatura no armazenamento, e a anterior vira órfã: miniaturas em dobro, e o custo sobe para R$ 1.420.',
-          hud: { custo: 1420 },
+          consequence: 'Cada repetição deixa mais uma miniatura no armazenamento, e a anterior vira órfã sem registro pendente: a limpeza do passo anterior não as encontra, e o custo sobe a cada repetição (≈R$ 1.335).',
+          hud: { custo: 1335 },
         },
       ],
       recommended: 'prazo',
       explanation: [
-        'É a dupla das lições Timeout e retentativa e Idempotência. O prazo impede que uma foto ruim prenda o trabalhador; a repetição só vale para erro que passa sozinho. E, como o nome da miniatura é fixo, repetir a tarefa grava por cima: o resultado é o mesmo de fazer uma vez.',
+        'É a dupla das lições Timeout e retentativa e Idempotência. O limite de tempo impede que uma foto ruim prenda o trabalhador, e o limite de 3 tentativas impede que ela volte para sempre: o prazo total da tarefa fica em 30 s (3 × 5 s mais as pausas de 1 s e 2 s dão 18 s). E, como o nome da miniatura é fixo, repetir a tarefa grava por cima: o resultado é o mesmo de fazer uma vez.',
         'O aviso "foto nova no álbum" segue a mesma regra: a chave natural é (foto, aviso), com índice único, e sai uma vez só mesmo que a tarefa repita.',
       ],
       diff: [
-        { op: '+', text: 'Prazo de 30 s, 3 tentativas, só em erro passageiro' },
+        { op: '+', text: 'Limite de 5 s por tentativa, 3 tentativas, prazo total de 30 s' },
         { op: '~', text: 'Miniatura com nome fixo: repetir regrava a mesma' },
       ],
       hud: {},
       scene: {
-        update: [{ id: 'trabalhador', meta: 'prazo 30 s · nome fixo' }],
+        update: [{ id: 'trabalhador', meta: '5 s × 3 · nome fixo' }],
         trace: [
           { link: 'app-fila', kind: 'fila' },
-          { link: 'fila-trab', kind: 'fila' },
-          { link: 'trab-armaz', kind: 'falha', note: 'passageiro: tenta de novo' },
-          { link: 'trab-armaz', kind: 'req', note: 'foto 812, tam. 200' },
+          { link: 'trab-armaz', kind: 'falha' },
+          { link: 'trab-armaz', kind: 'req', note: 'regrava' },
         ],
       },
       aprofundar: ['resiliencia-e-tolerancia-a-falhas/04-timeouts-e-propagacao-de-prazos', 'resiliencia-e-tolerancia-a-falhas/06-idempotencia-conceito'],
@@ -630,19 +629,19 @@ export const albumDeFotos = {
       options: [
         {
           id: 'lixeira',
-          label: 'Lixeira de 30 dias, depois apagar de verdade',
+          label: 'Lixeira de 30 dias, depois apagar',
           consequence: 'A foto fica desativada por 30 dias e a avó a recupera. Depois, a limpeza noturna apaga foto, miniaturas e registro. O pedido do primo é atendido em até 30 dias.',
           hud: {},
         },
         {
           id: 'na-hora',
-          label: 'Apagar na hora, para sempre',
-          consequence: 'A foto da avó some de vez, sem volta: a perda fica violada, e a foto era das crianças.',
+          label: 'Apagar na hora, de vez',
+          consequence: 'A foto da avó some de vez, sem volta: a promessa de não perder nenhuma foto é quebrada (painel: violado).',
           hud: { perda: 2 },
         },
         {
           id: 'so-marcar',
-          label: 'Só marcar como apagada, e guardar o arquivo para sempre',
+          label: 'Só marcar como apagada e manter o arquivo',
           consequence: 'O primo pediu para sair, e as fotos dele continuam guardadas: a privacidade fica em risco, e o armazenamento só cresce (R$ 1.370).',
           hud: { privacidade: 1, custo: 1370 },
         },
@@ -650,7 +649,7 @@ export const albumDeFotos = {
       recommended: 'lixeira',
       explanation: [
         'É desativar em vez de apagar, com prazo: serve para desfazer por pouco tempo. Depois do prazo, a limpeza noturna apaga **tudo** (original, miniaturas e registro), por identificador, e o pedido do primo está atendido.',
-        'O mesmo trabalhador, a mesma tarefa agendada: apagar de verdade é só mais um passo da limpeza que já existe.',
+        'O mesmo trabalhador, a mesma tarefa agendada: apagar de verdade é só mais um passo da limpeza que já existe. O pedido do primo não precisa esperar a lixeira: 30 dias é o teto, não o prazo.',
       ],
       diff: [{ op: '+', text: 'Lixeira de 30 dias; depois, limpeza apaga tudo' }],
       hud: {},
@@ -669,14 +668,14 @@ export const albumDeFotos = {
       options: [
         {
           id: 'outra-conta',
-          label: 'Cópia em outra conta, com volta testada',
+          label: 'Cópia em outra conta, testada',
           consequence: 'Originais e banco ficam numa conta que o App não consegue apagar. O banco volta a qualquer ponto no tempo, e todo mês alguém ensaia a restauração. O risco de perda cai a zero, e o custo sobe para R$ 1.830.',
           hud: { perda: 0, custo: 1830 },
         },
         {
           id: 'nao',
-          label: 'Não: a durabilidade já basta',
-          consequence: 'Um defeito no código ou um comando errado apaga todas as cópias de uma vez, e a durabilidade guarda todas elas igualmente bem: a perda fica violada.',
+          label: 'Não: a durabilidade cobre isso',
+          consequence: 'Um defeito no código ou um comando errado apaga a foto em todos os discos de uma vez: a durabilidade guarda fielmente o que mandaram guardar, inclusive a exclusão. A promessa de não perder nenhuma é quebrada (painel: violado).',
           hud: { perda: 2 },
         },
         {
@@ -689,7 +688,7 @@ export const albumDeFotos = {
       recommended: 'outra-conta',
       explanation: [
         'A durabilidade protege do disco que quebra; o backup protege do erro. Só serve se estiver **fora do alcance** de quem errou e se alguém já viu a restauração voltar.',
-        'É a lição Backup e restauração: cópia isolada, volta a um ponto no tempo e ensaio mensal.',
+        'É a lição Backup e restauração: cópia isolada, volta a um ponto no tempo e ensaio mensal. E, ao voltar uma cópia, as exclusões pedidas depois dela são refeitas antes de reabrir o álbum.',
       ],
       diff: [
         { op: '+', text: 'Backup em outra conta (originais e banco)' },
@@ -717,7 +716,7 @@ export const albumDeFotos = {
       title: 'O que ganhamos e o que pagamos',
       body: [
         'Ganhamos: o envio confirma em **400 ms**, o álbum abre em **1,3 s** no Japão, as fotos só vão para quem é da família, e há uma cópia que volta.',
-        'Pagamos: **7 tipos de peça** em vez de 2, uma limpeza noturna para vigiar e um custo que cresce **4,5 TB por mês**. O custo de R$ 1.830 é o do mês 1; a cada mês entram mais 4,5 TB.',
+        'Pagamos: **8 tipos de peça** em vez de 2 (cofre, balanceador, App, banco, armazenamento, trabalhador, CDN e backup; a fila é uma tabela do banco), uma limpeza noturna para vigiar e um custo que cresce **4,5 TB por mês**. O custo de R$ 1.830 é o do mês 1; a cada mês entram mais 4,5 TB.',
         'No estacionamento, cada um com gatilho: **programa de fila dedicado** (centenas de tarefas por segundo); **guardar barato as originais antigas** (quando o armazenamento passar de metade do custo); **envio que retoma** (quando chegarem vídeos ao álbum); **link para parente sem conta** (quando os usuários pedirem); e **entregar as fotos pela borda conferindo o acesso lá** (quando mais de 30% das visitas forem de longe).',
       ],
       callout: { tone: 'cuidado', text: 'Cada peça nova se justificou por um número ou por uma promessa do pedido. O que não se justificou ainda está no estacionamento, com o gatilho que o traz de volta.' },
@@ -735,11 +734,11 @@ export const albumDeFotos = {
             row: 0,
             state: 'adiado',
             parts: [
-              'fila dedicada · centenas de tarefas/s',
-              'originais antigas baratas · armazenamento > ½ do custo',
-              'envio que retoma · vídeos no álbum',
-              'link para parente sem conta · pedido dos usuários',
-              'fotos pela borda · > 30% das visitas de longe',
+              'fila dedicada',
+              'originais baratas',
+              'envio que retoma',
+              'link para parente',
+              'fotos pela borda',
             ],
           },
         ],

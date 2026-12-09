@@ -92,7 +92,7 @@ Só reusam, sem reensinar: `slo` (Orçamento de erro), `pipeline-de-entrega` e `
 Resolver antes de escrever a lição que cada uma afeta:
 
 - **Palavras do texto já escrito que viram conceito depois.** A varredura do build falha quando a lição for escrita: "Métricas" (`encurtador-de-url.ts`, antes do M05), "papel" e "certificado" (mural e encurtador, antes do M02; por isso os termos planejados são "Papel de acesso" e "Certificado digital"), e "https" em exemplos de endereço. Para cada caso: reescrever a frase ou declarar `aprofunda`.
-- **"Fila" como palavra comum.** O M04 ensina `fila-de-tarefas`, e o M10 tem "Fila e publicar-assinar". "Fila" já aparece no M01 e no crescimento como palavra comum. Decidir se o termo é só "fila de tarefas" (M04) e se o M10 ensina "publicar e assinar".
+- **"Fila" como palavra comum.** Decidido no M04: o termo é só "Fila de tarefas", sem "fila" solta nas `formas`. Falta decidir se o M10 ensina "publicar e assinar" e revisa a fila de tarefas.
 - **Sem lição dona:** token de renovação (M08 ou M20?), muitas consultas pequenas por tela (o N+1 de consulta; cabe em Consulta lenta?) e segurança de uploads (Álbum e M19).
 - **Métricas novas no painel.** O M05 propõe `detectar`, `recuperar`, `achar`, `falsos`, `perdidos` e `orcamento`. M02 a M04 usam métricas `estado` novas. Elas entram em `MetricId` quando o item for escrito.
 - **Mais palavras do M01 que viram conceito:** "ambiente" e "build" (M06), "chave-valor" e "hash" (M13), "serverless" (M15) e "sob demanda" (M12). Mesma solução: reescrever a frase ou declarar `aprofunda`.
@@ -190,6 +190,11 @@ O caso **Álbum de fotos da família** (16 passos, ~30 min) ensina durabilidade,
 
 Diferenças do doc:
 - L2: o uso desigual das instâncias ficou em 25% e 65% (30% + 70% de 200 passava do pico de 180).
+- L2: com uma instância só, cada deploy apaga os carrinhos da memória (≈15 por dia), no problema e na opção "uma instância maior".
+- L4: a métrica é a latência p99 **das fotos** para quem está longe; a página de cada pedido continua vindo de São Paulo. O vazamento da borda usa o endereço `/meu-pedido`, igual para todos.
+- L10: "A cópia volta?" fica em risco na decisão e só vai a ok depois do ensaio.
+- Rótulos das opções: a recomendada é a mais curta em 13 das 42 decisões (uma por lição, quatro no caso) e nunca a mais longa; as erradas perderam absolutos como "para sempre", "por garantia" e "já basta", que entregavam a resposta.
+- Caso: a métrica de envio mede o tempo do App (o 4G da avó continua, mas espera o armazenamento); o banco com fotos custa ≈R$ 3.000 no mês 1; a tarefa da miniatura tem limite de 5 s por tentativa e prazo total de 30 s (o roteiro dizia 30 s por tentativa); foto corrompida falha depois das 3 tentativas.
 - L7: o termo é "Prazo total da tarefa", porque "prazo total" já aparece como texto comum no caso do M02.
 - L6: a revisão de abertura pergunta "quem deve mandar cada e-mail?", porque "agendador" só é apresentado no passo seguinte.
 - L9: a recomendada apaga os dados pessoais da encomenda (não só o endereço) depois de 90 dias, para fechar com os 27.000 registros; ganhou a métrica "Pedido de exclusão da cliente".

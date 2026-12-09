@@ -411,7 +411,7 @@ export const encurtador = {
       explanation: [
         'Identificador público é decisão de **mão única**: depois de impresso, você vive com ele. O aleatório não vaza volume nem ordem.',
         'E as colisões? Com 91 milhões de links, 1 em cada ~38 mil códigos novos já existe. O índice único recusa, o App sorteia de novo, e depois de 3 tentativas seguidas desiste e avisa um erro. É raro por link, mas acontece todo dia: precisa estar no código, não ser tratado como surpresa.',
-        'Atenção: aleatório **não protege nada**. Se um dia existir "link privado", ele precisa de outra proteção.',
+        'Atenção: código difícil de adivinhar **não é proteção**: quem recebe o link, abre. Se um dia existir "link privado", ele precisa de outra proteção.',
       ],
       callout: { tone: 'cuidado', text: 'Aleatório dificulta adivinhar; não autoriza ninguém.' },
       diff: [{ op: '~', text: 'App gera códigos aleatórios (ex.: k7Qa9Xz)' }],
