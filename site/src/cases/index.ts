@@ -23,6 +23,8 @@ import { licoesFalhas } from './licoes-falhas';
 import { vendaDeIngressosDoFestival } from './venda-de-ingressos-do-festival';
 import { licoesCopiar } from './licoes-copiar';
 import { paginaDeProdutoNaBlackFriday } from './pagina-de-produto-na-black-friday';
+import { licoesDividir } from './licoes-dividir';
+import { feedDeNoticias } from './feed-de-noticias';
 import { mural } from './mural-de-avisos';
 import { licoesTempoReal } from './licoes-tempo-real';
 import { chatEmGrupo } from './chat-em-grupo';
@@ -42,7 +44,7 @@ import { isDecision, isPlanejado } from './types';
 
 export { modulos };
 export { tintaNivel, tintas } from './modulos';
-export const cases: Case[] = [...licoesFundamentos, mural, encurtador, ...licoesContas, areaDoAluno, ...licoesDados, listaDeTarefas, ...licoesArquivos, albumDeFotos, encurtadorCrescimento, ...licoesVer, deliveryDeMadrugada, ...licoesMudar, noiteDaPromocao, ...licoesDinheiro, checkoutDeLojaPequena, ...licoesApi, apiDeFretes, ...licoesUsuario, appDePedidosDaPadaria, ...licoesServicos, centralDeNotificacoes, ...licoesFalhas, vendaDeIngressosDoFestival, ...licoesCopiar, paginaDeProdutoNaBlackFriday, ...licoesTempoReal, chatEmGrupo, ...licoesEditarJunto, editorColaborativo, ...licoesMapas, entregadorMaisPerto, ...licoesVideo, aulasEmVideo, ...licoesMuitosClientes, agendaParaClinicas, ...licoesVenderComoServico, agendaCobranca];
+export const cases: Case[] = [...licoesFundamentos, mural, encurtador, ...licoesContas, areaDoAluno, ...licoesDados, listaDeTarefas, ...licoesArquivos, albumDeFotos, encurtadorCrescimento, ...licoesVer, deliveryDeMadrugada, ...licoesMudar, noiteDaPromocao, ...licoesDinheiro, checkoutDeLojaPequena, ...licoesApi, apiDeFretes, ...licoesUsuario, appDePedidosDaPadaria, ...licoesServicos, centralDeNotificacoes, ...licoesFalhas, vendaDeIngressosDoFestival, ...licoesCopiar, paginaDeProdutoNaBlackFriday, ...licoesDividir, feedDeNoticias, ...licoesTempoReal, chatEmGrupo, ...licoesEditarJunto, editorColaborativo, ...licoesMapas, entregadorMaisPerto, ...licoesVideo, aulasEmVideo, ...licoesMuitosClientes, agendaParaClinicas, ...licoesVenderComoServico, agendaCobranca];
 
 const ordemModulo = new Map(modulos.map((m, i) => [m.id, i]));
 

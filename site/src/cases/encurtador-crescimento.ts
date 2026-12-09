@@ -34,7 +34,7 @@ export const encurtadorCrescimento = {
       title: 'O encurtador no ar',
       body: [
         'No primeiro caso, o encurtador foi ao ar: um **App** dividido em três módulos (links, estatísticas, moderação), um **banco relacional** com índice único no código, códigos aleatórios de 7 caracteres e redirecionamento **302** sem guardar a resposta. Tudo medido, com um SLO de 99,9%.',
-        'No estacionamento, duas decisões adiadas com gatilho: cache, se o banco passar de 70% do que aguenta; shards, se o disco passar de 70%. Agora o sistema começa a ser usado de verdade, e aparecem problemas que nenhuma conversa previu.',
+        'No estacionamento, duas decisões adiadas com gatilho: cache, se o banco passar de 70% do que aguenta; dividir o banco em várias máquinas, se o disco passar de 70%. Agora o sistema começa a ser usado de verdade, e aparecem problemas que nenhuma conversa previu.',
       ],
       callout: { tone: 'ideia', text: 'Crescer não é adivinhar o futuro: é reagir a números, com as decisões já anotadas.' },
       diff: [{ op: '+', text: 'O sistema do primeiro caso' }],
@@ -46,7 +46,7 @@ export const encurtadorCrescimento = {
           { id: 'app', kind: 'servico', label: 'App', col: 2, row: 1, parts: ['links', 'estatísticas', 'moderação'], meta: 'SLO 99,9% · medido' },
           { id: 'db', kind: 'banco', label: 'Banco relacional', col: 3, row: 1, meta: 'tabela links' },
           { id: 'dest', kind: 'externo', label: 'Site de destino', col: 4, row: 1 },
-          { id: 'park', kind: 'nota', label: 'Estacionamento', col: 0, row: 2, state: 'adiado', parts: ['cache · banco a 70% do limite', 'shards · disco 70% cheio'] },
+          { id: 'park', kind: 'nota', label: 'Estacionamento', col: 0, row: 2, state: 'adiado', parts: ['cache · banco a 70% do limite', 'dividir o banco · disco a 70%'] },
         ],
         addLinks: [
           { id: 'u-app', from: 'u', to: 'app', label: 'GET /abc' },
@@ -240,7 +240,7 @@ export const encurtadorCrescimento = {
       scene: {
         update: [
           { id: 'app', meta: 'cliques: lote a cada 10 s' },
-          { id: 'park', parts: ['cache · banco a 70% do limite', 'shards · disco 70% cheio', 'fila · se a contagem tiver de ser exata'] },
+          { id: 'park', parts: ['cache · banco a 70% do limite', 'dividir o banco · disco a 70%', 'fila · se a contagem tiver de ser exata'] },
         ],
         trace: [
           { link: 'u-app', kind: 'req' },
@@ -326,7 +326,7 @@ export const encurtadorCrescimento = {
       recommended: 'horizontal',
       explanation: [
         'O App é **sem estado** no que importa: os links e a contagem do limite de cada IP ficam no banco, e a única coisa em memória é a contagem em lote, que tolera perder 10 s. Por isso replicá-lo é barato. Duas instâncias aguentam a carga; a terceira é para perder uma sem cair.',
-        'Cache e shards continuam no estacionamento com gatilhos medidos: cache quando o banco passar de 70% do limite (1.260 leituras/s); shards quando o disco passar de 70%.',
+        'Cache e divisão do banco continuam no estacionamento com gatilhos medidos: cache quando o banco passar de 70% do limite (1.260 leituras/s); dividir o banco quando o disco passar de 70%.',
       ],
       diff: [
         { op: '+', text: 'Balanceador' },
@@ -389,7 +389,7 @@ export const encurtadorCrescimento = {
             meta: 'banco 51% (gatilho 70%) · disco 7% (gatilho 70%)',
             parts: [
               'cache · banco a 70% do limite',
-              'shards · disco 70% cheio',
+              'dividir o banco · disco a 70%',
               'fila · se a contagem tiver de ser exata',
               'banco de reserva · se uma queda estourar o SLO',
             ],
