@@ -259,7 +259,7 @@ export const encurtadorCrescimento = {
       title: 'Mês 6: as metas estouraram',
       body: [
         'O produto deu certo: **20 milhões de redirecionamentos por dia**, pico de **926 por segundo** (agora 4× a média: o tráfego ficou mais concentrado). Há três dias o p99 está em 180 ms e a disponibilidade do mês caiu para 99,2%.',
-        '**Testes de carga** (encher o sistema de pedidos simulados até ele não dar conta) mediram os limites: uma instância do App satura em 1.000 requisições por segundo; o banco aguenta 1.800 leituras por segundo, já descontada a folga. O banco já guarda **9 milhões de links** (cerca de 7 GB): o produto cria 50 mil links por dia, 50× o previsto, e cada um recebe uns 400 cliques, não 100. Nesse ritmo, a estimativa de 2 GB em cinco anos vira ~100 GB.',
+        'Uma **simulação de carga** (encher o sistema de pedidos de mentira até ele não dar conta) mediu os limites: uma instância do App satura em 1.000 requisições por segundo; o banco aguenta 1.800 leituras por segundo, já descontada a folga. O banco já guarda **9 milhões de links** (cerca de 7 GB): o produto cria 50 mil links por dia, 50× o previsto, e cada um recebe uns 400 cliques, não 100. Nesse ritmo, a estimativa de 2 GB em cinco anos vira ~100 GB.',
         'Olhe onde está a dor: a instância do App usa 93% do processador (**CPU**, quase no limite). O banco está em **51%** do seu limite, com consultas de 1 ms. O gargalo não é o banco.',
         'Aumentar a capacidade do sistema é **escalar**. Com cerca de 400× mais tráfego no pico, a empresa revê o orçamento: até **R$ 1.000/mês**.',
       ],
