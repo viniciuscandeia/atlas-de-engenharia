@@ -175,6 +175,12 @@ export const encurtador = {
         text: 'Os números escolhem o design. 23 rps e 20 GB cabem numa máquina comum, com sobra.',
       },
       diff: [{ op: '~', text: 'Pico: ? → 2,3 rps' }],
+      calculo: {
+        titulo: 'Pico do encurtador',
+        icone: 'atividade',
+        linhas: ['1.000 links × 100 cliques/dia', '100 mil ÷ 86.400 s ≈ 1,16 rps'],
+        destaque: 'pico (2× a média) ≈ 2,3 rps',
+      },
       hud: { pico: 2.3 },
       scene: { update: [{ id: 'q', meta: 'pico 2,3 rps · 2 GB em 5 anos' }] },
       objetivo: 1,

@@ -164,6 +164,12 @@ export const mural = {
         text: '1 acesso por segundo no pior momento. Qualquer computador atende isso com folga — o desafio aqui não é volume.',
       },
       diff: [{ op: '~', text: 'Pico: ? → 1 por s' }],
+      calculo: {
+        titulo: 'Pico do mural',
+        icone: 'atividade',
+        linhas: ['120 apt × 2,5 = 300 pessoas', '300 acessos em 300 s'],
+        destaque: '1 acesso por segundo',
+      },
       hud: { pico: 1 },
       scene: { update: [{ id: 'q', meta: 'pico 1 por s · 3 MB em 10 anos' }] },
       objetivo: 1,
