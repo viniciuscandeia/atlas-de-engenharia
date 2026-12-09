@@ -39,3 +39,4 @@ Especificação completa, com a justificativa de cada regra: [`docs/planejamento
 ## Não fazer
 
 - Sombra dura em peça que não se clica, faixa lateral colorida em callout, `transition: all`, animação em laço sem Pausar, informação só por cor ou só por movimento.
+- Home: a trilha é dividida em abas por nível (Iniciante, Intermediário, Avançado, Extras), uma pílula-botão por aba (`role=tablist`; aberta = preenchida com sombra, fechada = só contorno), setas/Home/End trocam. Abre a aba do módulo do `#modulo-…` na URL, senão a do próximo módulo a concluir. Sem JS a trilha inteira aparece.
