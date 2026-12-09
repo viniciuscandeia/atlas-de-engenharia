@@ -1470,7 +1470,7 @@ export const papeis = {
         {
           id: 'explosao-de-papeis',
           termo: 'Explosão de papéis',
-          texto: 'Quando cada exceção vira um papel novo ("atendente de sábado", "caixa sem estorno") e ninguém mais sabe o que cada um dá. Condições como horário ficam fora do papel.',
+          texto: 'Quando cada exceção vira um papel novo ("atendente de sábado", "caixa sem devolução") e ninguém mais sabe o que cada um dá. Condições como horário ficam fora do papel.',
         },
       ],
       callout: { tone: 'cuidado', text: 'Quem sai perde o papel e as sessões no mesmo dia. Papel trocado com sessão aberta ainda é acesso.' },

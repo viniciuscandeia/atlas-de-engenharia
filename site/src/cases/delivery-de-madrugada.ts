@@ -50,7 +50,7 @@ export const deliveryDeMadrugada = {
       title: 'O cliente avisou primeiro',
       body: [
         'Um delivery de comida recebe 40 mil pedidos por dia. O App roda em 6 instâncias atrás de um balanceador, com banco, o cardápio em cache e as fotos dos pratos no armazenamento de objetos. Cada pedido pago entra numa fila de tarefas, a fila de avisos, e um trabalhador avisa o restaurante. Às 2h, uma tarefa agendada recalcula o ranking dos restaurantes.',
-        'O dono pede: "Tem noite que o app cai de madrugada. Eu só fico sabendo de manhã, pelo suporte, quando o cliente já pediu estorno. Resolve isso."',
+        'O dono pede: "Tem noite que o app cai de madrugada. Eu só fico sabendo de manhã, pelo suporte, quando o cliente já pediu o dinheiro de volta. Resolve isso."',
         'Dois relógios contam esta história. A falha começa às 2h, com a tarefa, e some sozinha às 4h, quando ela termina: **120 min** até voltar ao normal. Quem percebe é o suporte, às 8h: **360 min** depois. No meio, 100 pedidos perdidos por noite (P5).',
         'Esses dois tempos valem para **esta** falha: servem para comparar as opções do caso, não para virar uma média de incidentes que se persegue como meta. A confiabilidade do delivery se mede pelo SLO, mais adiante.',
       ],
@@ -95,7 +95,7 @@ export const deliveryDeMadrugada = {
           { link: 'app-fila', kind: 'req' },
           { link: 'fila-trab', kind: 'req' },
           { link: 'trab-rest', kind: 'falha', note: 'sem aviso' },
-          { link: 'suporte-clientes', kind: 'res', reverse: true, note: 'estorno' },
+          { link: 'suporte-clientes', kind: 'res', reverse: true, note: 'devolução' },
         ],
       },
       aprofundar: ['observabilidade-e-operacao/25-metricas-operacionais-e-antipadroes', 'observabilidade-e-operacao/01-fundamentos-de-observabilidade-e-operabilidade'],
@@ -544,7 +544,7 @@ export const deliveryDeMadrugada = {
         {
           id: 'real',
           label: 'Fazer um pedido de verdade num restaurante de verdade, com o cartão da empresa',
-          consequence: '4.320 pedidos fantasmas por dia: os restaurantes recebem comida para preparar e cancelar, e as taxas de cartão e estornos somam ≈R$ 3.500 por mês.',
+          consequence: '4.320 pedidos fantasmas por dia: os restaurantes recebem comida para preparar e cancelar, e as taxas de cartão e as devoluções somam ≈R$ 3.500 por mês.',
           hud: { detectar: 3, custo: 4150 },
           scene: {
             add: [{ id: 'robos', kind: 'cliente', label: 'Robôs', col: 0, row: 2, meta: 'pedidos reais' }],
