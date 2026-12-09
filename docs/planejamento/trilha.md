@@ -239,3 +239,27 @@ Diferenças do doc:
 - Termos que colidiam: "Métricas e SLO" (encurtador) virou "Medições e SLO"; os cinco usos de "alerta" no M02 (lição HTTPS e certificado e o Wi-Fi da área do aluno) viraram "aviso de perigo" e "aviso automático". "Painel", "plantão" e "orçamento" seguem como palavras comuns; `orcamento-de-erro` só tem "orçamento de erro" nas formas, `nivel-do-log` só "nível do log", e `pedido-de-teste-marcado` não tem "pedido de teste" (o M03 usa a expressão).
 
 `modulos.ts` não mudou: nenhum item do M05 tinha `ensina`, e os planejados continuam lá porque o escrito de mesmo id os substitui na trilha (e `verificar_trilha.py` compara os ids do doc com eles).
+
+## Módulo 16 escrito
+
+Escrito em 2026-12-09, a partir de `docs/planejamento/modulos/16-tempo-real.md`, antes de M06 a M15 (escritos em paralelo por outra sessão): conceitos desses módulos aparecem como palavras comuns, explicados em meia frase, sem `Conceito`. As seis lições estão em `site/src/cases/licoes-tempo-real.ts`, com a Escuta (terapia por mensagens) como fio condutor; o caso está em `site/src/cases/chat-em-grupo.ts`. Cada lição tem revisão e transferência, e ensina:
+
+- L1 Conexão persistente: consulta periódica, consulta longa, fluxo do servidor, conexão persistente, batimento, servidor de conexões
+- L2 Presença: presença on-line, presença com prazo, tolerância antes de marcar fora, visto por último, evento efêmero, presença só para quem está olhando
+- L3 Ordem na conversa: chegada fora de ordem, número de sequência, sequenciador da conversa, lacuna na sequência, reordenar no aparelho
+- L4 Reconectar e recuperar: última sequência recebida, retomar pela sequência, janela de retomada, recarregar fora da janela, fim da retomada, saída planejada
+- L5 Funcionar sem rede: fila de envio no aparelho, estado do envio, conversas guardadas no aparelho, banco do aparelho, o servidor confere na chegada, apagar ao sair da conta
+- L6 Criptografia ponta a ponta: criptografia ponta a ponta, par de chaves, uma chave por aparelho, conferir a chave do outro, chaves que se renovam, metadados visíveis
+
+O caso **Chat em grupo** (16 passos, ~30 min) ensina caixa de entrada por aparelho, onde cada aparelho está conectado, recibo de entrega e de leitura e grupo grande vira canal. Revisado por um subagente Opus; as correções entraram antes do PR.
+
+Diferenças do doc:
+- L1: o custo soma as instâncias que gravam mensagens; recomendada e consulta longa empatam em R$ 1.800, e a consulta longa perde em pedidos (2.800 × 670 por segundo) e em espera (0,4 × 0,1 s). Os 670 batimentos contam como pedidos e sinais.
+- L2: a bolinha fica acesa porque o servidor de conexões travou e reiniciou (o "fora" nunca é gravado; a limpeza passa a cada 2 h), não por falta de batimento. Validade de 75 s (dois batimentos e uma folga), não 60 s.
+- L3: o problema é um relógio de servidor que escorregou 3 s. Um mecanismo só: contador na linha da conversa, na mesma transação, com escrita condicional. A opção do ID que segue o tempo virou "pelo ID do banco, que cresce", porque o M13 ainda não existia.
+- L4: a última sequência é "até onde não falta nenhuma"; a opção "reconectar na hora" virou "reabrir a conversa inteira"; a saída planejada abre a conexão nova antes de largar a antiga.
+- L5: 43.500 tentativas e 4.350 perdidas por noite (o doc arredondava para 43.000 e 4.300).
+- L6: 46 leitores = 6 do banco (que também alcançam as cópias) + 40 do suporte. O par fixo só combina chaves temporárias; conferir a chave de novo a cada aparelho novo.
+- Termos encurtados ou trocados para caber no texto e não colidir: "Chegada fora de ordem", "Chaves que se renovam", "Conferir a chave do outro" (o M08 fala de "conferir a chave" de API).
+- Caso: 25 mil conexões por servidor (700.000 ÷ 28); mensagens internas 2.800 × 28 ≈ 78.000/s; a métrica de custo é só o de segurar perguntas e conexões; comunidades de 5.000 são o próximo passo do produto e ficam fora da cifra ponta a ponta.
+- Pendente para o M17: se "relógio(s)" virar forma de Relógios que discordam, a L3 diz "relógio" antes; usar só a expressão completa como forma.
