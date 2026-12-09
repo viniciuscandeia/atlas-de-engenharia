@@ -43,7 +43,7 @@ Fio condutor das lições: o **Tempero Certo**, site de receitas com 200 mil rec
 - Black Friday, 0h → Contadores que não travam. O lançamento do ano recebe 4 milhões de visualizações na primeira hora (≈ 1.100/s), e cada uma soma 1 na linha do livro, a mesma que a compra trava para baixar o estoque: compras que falham por espera ≈ 8%. Recomendada: tirar o contador da linha do livro e somar as visualizações em lote, por minuto, numa tabela própria (aqui o atraso e uma perda pequena não importam); "vendidos" é contador derivado dos pedidos pagos. Diagrama: entra a ligação App → Fila de visualizações → Trabalhador.
 - Mais vendidos da semana, por categoria → Mais vistos e placar. 40 categorias × 20 livros, a partir de baldes por hora de itens de pedidos pagos (cancelado sai), lista pronta a cada 10 min no cache; a página do livro mostra "nº 3 em Romance" pelo conjunto ordenado de cada categoria. Erradas: somar os pedidos a cada visita à página inicial → o banco cai na Black Friday; ordenar por visualizações → curiosidade e robôs no lugar de vendas.
 
-**Conceitos novos do caso**: `faceta` Faceta · `conferir-na-fonte` Conferir na fonte · `prefixos-no-indice` Prefixos guardados no índice
+**Conceitos novos do caso**: `faceta` Faceta · `prefixos-no-indice` Prefixos guardados no índice (escrito: `conferir-na-fonte` saiu na revisão, porque quase duplicava Leitura que decide uma escrita e Preço exibido e preço cobrado, do M12, que o caso reusa)
 
 ## Pendências
 

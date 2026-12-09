@@ -86,7 +86,7 @@ export const buscaPorPalavra = {
       body: [
         'A pessoa digita "frangos" e não aparece o "Frango assado". Digita "pao de queijo", sem acento, e não aparece nada. **9% das buscas voltam vazias**, e quem não acha vai embora.',
         'E cada busca é lenta: **600 ms** no p99, com o banco ocupado o tempo todo.',
-        'As contas: 600 mil buscas por dia, 25% delas no jantar: 150.000 ÷ 7.200 s ≈ **21 buscas por segundo**. 21 × 0,6 s = 12,6 s de banco a cada segundo, ≈13 núcleos ocupados só com busca, num banco de 8. No jantar, o banco satura e o site inteiro fica lento.',
+        'As contas: 600 mil buscas por dia, 25% delas no jantar: 150.000 ÷ 7.200 s ≈ **21 buscas por segundo**. Toda busca lê tudo, então quase toda leva ≈0,6 s: 21 × 0,6 s = 12,6 s de banco a cada segundo, ≈13 núcleos ocupados só com busca, num banco de 8. No jantar, o banco satura e o site inteiro fica lento.',
       ],
       diff: [
         { op: '+', text: '21 buscas por segundo no jantar' },
@@ -205,11 +205,15 @@ export const buscaPorPalavra = {
       ],
       options: [
         {
-          id: 'comum',
-          label: 'Um índice comum na coluna do texto',
-          consequence: 'O índice comum acha pelo começo do valor; "frango" no meio do preparo não está no começo de nada. O banco ignora o índice e segue lendo as 200 mil: p99 de ≈600 ms, ≈13 núcleos no jantar.',
-          hud: { 'p99-busca': 600, 'nucleos-busca': 12.6, 'buscas-vazias': 9 },
-          scene: { update: [{ id: 'banco', meta: 'índice sem uso' }] },
+          id: 'replica',
+          label: 'Uma réplica de leitura só para a busca',
+          consequence: 'O primário fica livre da busca, mas a réplica faz o mesmo trabalho: lê as 200 mil a cada busca, ≈12,6 núcleos no jantar, p99 de ≈600 ms. E "frangos" segue sem achar frango, por ≈R$ 600 a mais por mês.',
+          hud: { 'p99-busca': 600, 'nucleos-busca': 12.6, 'buscas-vazias': 9, 'custo-a-mais': 600 },
+          scene: {
+            update: [{ id: 'banco', state: 'ok', meta: 'sem busca' }],
+            add: [{ id: 'replica', kind: 'banco', label: 'Réplica', col: 3, row: 0, state: 'sobrecarga', meta: 'lê 200 mil' }],
+            addLinks: [{ id: 'app-replica', from: 'app', to: 'replica', label: 'busca' }],
+          },
         },
         {
           id: 'separado',
@@ -253,7 +257,7 @@ export const buscaPorPalavra = {
           { link: 'app-banco', kind: 'res', reverse: true, note: 'Frango assado' },
         ],
       },
-      pratica: { text: 'Índices de texto em bancos relacionais:', techs: ['PostgreSQL (tsvector e GIN)', 'MySQL (FULLTEXT)'] },
+      pratica: { text: 'Índices de texto em bancos relacionais:', techs: ['PostgreSQL (tsvector, GIN e unaccent)', 'MySQL (FULLTEXT, sem raiz das palavras)'] },
       aprofundar: ['componentes-comuns-de-produto/06-fundamentos-de-busca-textual'],
       objetivo: 1,
     },
@@ -359,7 +363,7 @@ export const relevancia = {
       short: 'Cenoura',
       title: 'O bolo de cenoura em 9º',
       body: [
-        'Com o índice, "bolo de cenoura" acha 3.400 receitas. A primeira é uma torta salgada que cita "cenoura" 14 vezes no modo de preparo. O bolo de cenoura mais visitado do site aparece em **9º**, depois da dobra da tela.',
+        'Com o índice, "bolo de cenoura" acha 1.200 receitas. A primeira é uma torta salgada que cita "cenoura" 14 vezes no modo de preparo. O bolo de cenoura mais visitado do site aparece em **9º**, fora da primeira tela.',
         'A busca acha. O problema agora é a ordem: quem procura um bolo quer o bolo no topo.',
       ],
       diff: [{ op: '+', text: 'O bolo mais visitado em 9º lugar' }],
@@ -424,8 +428,8 @@ export const relevancia = {
       short: 'Nota',
       title: 'Uma nota para cada resultado, e uma régua',
       body: [
-        'Para cada busca, o índice dá a cada receita encontrada uma **nota de relevância** e ordena por ela. A nota sobe quando a receita tem mais palavras da busca e quando elas aparecem mais vezes.',
-        'Nem toda palavra vale igual. "bolo" está em 20 mil receitas e diz pouco; "cenoura", em 900, diz muito. Por isso a torta que repete "cenoura" 14 vezes no preparo sobe tanto.',
+        'Para cada busca, o índice dá a cada receita encontrada uma **nota de relevância** e ordena por ela. A nota sobe quando a receita tem mais palavras da busca e quando elas aparecem mais vezes. Aqui, a nota do índice do banco sobe a cada vez que a palavra aparece, sem teto: por isso a torta que repete "cenoura" 14 vezes sobe tanto. Os mecanismos de busca põem teto na repetição.',
+        'Nos mecanismos de busca, nem toda palavra vale igual. "bolo" está em 20 mil receitas e diz pouco; "cenoura", em 3.400, diz mais.',
         'Antes de mexer, uma régua. As 60 buscas de teste, com cada resultado avaliado por uma pessoa (ótimo, bom, fraco, errado), dão uma nota de 0 a 1 para a ordem: 1 é a ordem ideal. Hoje, **0,52**. Toda mudança na ordem passa por essa régua antes de ir ao ar.',
       ],
       conceitos: [
@@ -493,8 +497,8 @@ export const relevancia = {
         },
         {
           id: 'somar',
-          label: 'Somar as visitas direto na nota, sem limite',
-          consequence: 'Uma receita com 2 milhões de visitas passa à frente de qualquer texto: busca-se "moqueca" e aparece o pudim famoso. Nota ≈0,45.',
+          label: 'Somar as visitas à nota do texto',
+          consequence: 'Uma receita com 2 milhões de visitas passa à frente de qualquer texto: busca-se "calda de chocolate" e o bolo de cenoura famoso, que tem calda na cobertura, vem antes das receitas de calda. Nota ≈0,45.',
           hud: { 'nota-teste': 0.45 },
         },
         {
@@ -798,8 +802,8 @@ export const indiceEmDia = {
       short: 'Versão',
       title: 'Repetir e atrasar sem estragar',
       body: [
-        'O leitor anota a posição do leitor no log: se cai, volta de onde parou. Por isso o mesmo evento pode chegar duas vezes. E cada receita tem a versão do registro do módulo 3, que sobe a cada gravação.',
-        'A busca só aplica um evento se a versão dele for maior que a que ela já tem. A versão 8 que chega de novo é ignorada; a 7 que chega depois da 8 também. Repetição e atraso ficam inofensivos.',
+        'Quem aplica na busca anota a sua posição do leitor no log de eventos: se cai, volta de onde parou. Por isso o mesmo evento pode chegar duas vezes. E cada receita tem a versão do registro do módulo 3, que sobe a cada gravação.',
+        'A busca só aplica um evento se a versão dele for maior que a que ela já tem. A versão 8 que chega de novo é ignorada; a 7 que chega depois da 8 também. A remoção também viaja com versão e fica guardada como marca: a versão 7 que chega depois da remoção 8 não traz a receita de volta. Repetição e atraso ficam inofensivos.',
         'O tempo entre gravar no banco e aparecer na busca vira um número medido: ≈2 s no normal, com alerta se passar de 30 s. É a consistência eventual do módulo 12, agora entre o banco e o índice.',
       ],
       conceitos: [
@@ -831,7 +835,7 @@ export const indiceEmDia = {
       body: [
         'Três casos pedem tratamento à parte. A **remoção por denúncia** não espera: o App apaga do índice na hora, além do banco, e a página da receita confere no banco antes de mostrar. Se o apagar na busca falhar, a página já não abre a receita.',
         'Quem **acabou de editar** vê a própria receita lida do banco, não da busca: é ler o que acabou de escrever, do módulo 12.',
-        'E **mudar o preparo do texto** (entrar o espanhol, trocar as regras de raiz) não se faz no índice em uso. Monta-se uma nova geração do índice ao lado, a partir do banco, enquanto as mudanças continuam chegando às duas; quando a nova alcança a velha, troca-se o nome que o App usa.',
+        'E **mudar o preparo do texto** (incluir o espanhol, trocar as regras de raiz) não se faz no índice em uso. Monta-se uma nova geração do índice ao lado, a partir do banco, enquanto as mudanças continuam chegando às duas; quando a nova alcança a velha, troca-se o nome que o App usa.',
       ],
       conceitos: [
         {
@@ -1069,7 +1073,7 @@ export const autocompletar = {
       recommended: 'pronta',
       explanation: [
         'A lista pronta é uma **árvore de prefixos**: "b", "bo", "bol", um galho por letra. Em cada galho ficam os **melhores já calculados em cada prefixo**, as 8 buscas mais feitas que começam ali.',
-        'São ≈80 mil buscas diferentes, ≈2 MB de texto; com as 8 melhores em cada galho, ≈16 MB, que cabem com folga na memória de cada instância, que tem ≈2 GB livres. Uma tarefa agendada refaz a árvore de hora em hora.',
+        'Com o corte do próximo passo, são ≈80 mil buscas diferentes, ≈2 MB de texto; com as 8 melhores em cada galho, ≈16 MB, que cabem com folga na memória de cada instância, que tem ≈2 GB livres. Uma tarefa agendada refaz a árvore de hora em hora.',
       ],
       diff: [
         { op: '+', text: 'Árvore de prefixos em cada instância, ≈16 MB' },
@@ -1099,7 +1103,7 @@ export const autocompletar = {
       title: 'Só o que muita gente buscou',
       body: [
         'A árvore é feita das buscas do último mês, e uma busca feita uma vez pode ser de uma pessoa só: "bolo para a festa da Júlia, rua das Flores, 120" tem um endereço. Num prefixo raro, ela chegaria às 8 melhores.',
-        'Por isso, só entra na árvore a busca feita por pelo menos 20 pessoas diferentes no mês. Some o dado pessoal, some o lixo ("asdfg"), e as ≈80 mil buscas que sobram são as que valem sugerir.',
+        'Por isso, só entra na árvore a busca feita por pelo menos 20 pessoas diferentes no mês. Some o dado pessoal, some o lixo ("asdfg"), e, das ≈1,5 milhão de buscas diferentes do mês, sobram ≈80 mil, as que valem sugerir.',
       ],
       conceitos: [
         {
@@ -1308,8 +1312,8 @@ export const contadoresQueNaoTravam = {
         {
           id: 'maior',
           label: 'A mesma linha, num banco mais rápido',
-          consequence: 'A fila é na linha, não na máquina: cada soma ainda espera a anterior. p99 da curtida ≈2.500 ms, por ≈R$ 600 a mais por mês.',
-          hud: { 'p99-curtida': 2500, 'custo-a-mais': 600 },
+          consequence: 'A fila é na linha, não na máquina: cada soma ainda espera a anterior. p99 da curtida segue ≈4.000 ms, por ≈R$ 600 a mais por mês.',
+          hud: { 'p99-curtida': 4000, 'custo-a-mais': 600 },
           scene: { update: [{ id: 'banco', meta: 'maior, mesma fila' }] },
         },
         {
@@ -1385,7 +1389,7 @@ export const contadoresQueNaoTravam = {
       short: 'Distintos',
       title: 'Quantas pessoas viram',
       body: [
-        'O produto quer mostrar "cerca de 6 milhões de pessoas viram esta receita". Contar visitas é fácil; contar pessoas diferentes pede lembrar quem já viu. Guardar cada pessoa custa ≈16 B: 6 milhões × 16 B ≈ **96.000 KB** só para o pudim, e há 2 milhões de receitas.',
+        'O produto quer mostrar "cerca de 6 milhões de pessoas viram esta receita". Contar visitas é fácil; contar pessoas diferentes pede lembrar quem já viu. Guardar cada pessoa custa ≈16 B: 6 milhões × 16 B ≈ **96.000 KB** só para o pudim.',
         'Uma contagem aproximada guarda um resumo de ≈**12 KB** por receita, que não lembra quem viu, e erra ≈1% para mais ou para menos. A tela diz "cerca de", e ninguém decide nada com 1% de diferença.',
         'Aproximado nunca vale para dinheiro, estoque ou permissão: ali, cada unidade conta.',
       ],
@@ -1604,7 +1608,7 @@ export const maisVistosEPlacar = {
         {
           id: 'baldes',
           label: 'Somas por hora, lista pronta a cada 5 min',
-          consequence: 'Cada visualização soma 1 no balde (receita, hora). A cada 5 min, um trabalhador junta a hora nova, tira a que saiu da semana e grava as 20 primeiras. A página lê 20 linhas: ≈20 ms.',
+          consequence: 'As visualizações são somadas na memória e gravadas a cada 10 s no balde (receita, hora): são estatística sem dono, como os cliques do encurtador. A cada 5 min, um trabalhador junta a hora nova, tira a que saiu da semana e grava as 20 primeiras. A página lê 20 linhas: ≈20 ms.',
           hud: { 'p99-inicial': 20, 'somadas-visita': 0, 'lista-semana': 0 },
         },
         {
@@ -1616,7 +1620,7 @@ export const maisVistosEPlacar = {
       ],
       recommended: 'baldes',
       explanation: [
-        'Os **baldes de contagem** guardam uma soma por receita e por hora: ≈30 mil receitas vistas por hora × 168 h ≈ 5 milhões de linhas, em vez de 28 milhões de visualizações. A semana anda de hora em hora sem somar tudo de novo.',
+        'Os **baldes de contagem** guardam uma soma por receita e por hora: ≈30 mil receitas vistas por hora × 168 h ≈ 5 milhões de linhas, em vez de 28 milhões de visualizações. A semana anda de hora em hora sem somar tudo de novo. As visualizações chegam ao balde somadas na memória a cada 10 s, e nenhuma linha recebe uma escrita por visualização.',
         'O **ranking pré-calculado** sai de um trabalhador a cada 5 min, e a página só lê. A conta é exata: o catálogo cabe, e não há por que aproximar.',
       ],
       diff: [
@@ -1644,7 +1648,7 @@ export const maisVistosEPlacar = {
       title: 'Sua posição entre 300 mil',
       body: [
         'O perfil ainda conta, a cada abertura, quantos cozinheiros têm mais pontos: ≈300 ms. Os 300 mil cabem na memória de um cache, ≈100 B cada: ≈30 MB, numa estrutura que mantém todos em ordem de pontos. Pedir a posição de um é ≈1 ms.',
-        'O trabalhador dos 5 min também leva os pontos novos ao placar. Pontos iguais? Fica à frente quem chegou primeiro àquele total. O placar de dezembro é uma chave nova, e o de novembro fica guardado como está.',
+        'O trabalhador dos 5 min também leva os pontos novos ao placar. Pontos iguais? A nota guardada leva os pontos e, nas casas de trás, o momento em que o total foi alcançado: fica à frente quem chegou primeiro. O placar de dezembro é uma chave nova, e o de novembro fica guardado como está.',
       ],
       conceitos: [
         {

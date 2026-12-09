@@ -31,7 +31,7 @@ export const livrariaOnLine = {
     'Achar o livro pelo título e pelo autor, mesmo com uma letra errada',
     'Pôr o livro procurado entre os primeiros',
     'Mostrar preço e estoque certos',
-    'Buscar e sugerir em menos de 200 ms na Black Friday',
+    'Buscar em menos de 200 ms e sugerir em menos de 100 ms na Black Friday',
     'Mostrar os mais vendidos da semana sem travar a compra',
   ],
   premises: [
@@ -56,13 +56,13 @@ export const livrariaOnLine = {
         { op: '+', text: 'Busca por "contém": 2,4 s num dia comum' },
       ],
       hud: { 'p99-busca-bf': 9000, 'buscas-vazias': 12, 'nota-teste': null, 'cancelados-dia': null, 'p99-sugestao': null, 'fora-catalogo': 0, 'compras-falham': null, 'p99-inicial': null, 'custo-a-mais': 0, 'horas-manutencao': 0 },
-      hudTargets: { 'p99-busca-bf': 200, 'p99-sugestao': 200 },
+      hudTargets: { 'p99-busca-bf': 200, 'p99-sugestao': 100 },
       scene: {
         add: [
           { id: 'leitores', kind: 'pessoas', label: 'Leitores', col: 0, row: 1, meta: '25 buscas/s' },
           { id: 'app', kind: 'servico', label: 'App', col: 1, row: 1 },
           { id: 'banco', kind: 'banco', label: 'Banco', col: 3, row: 1, state: 'sobrecarga', meta: 'contém: 2,4 s' },
-          { id: 'importador', kind: 'servico', label: 'Importador', col: 4, row: 1, meta: '300 parceiros' },
+          { id: 'importador', kind: 'servico', label: 'Importador', col: 3, row: 0, meta: '300 parceiros' },
         ],
         addLinks: [
           { id: 'leitores-app', from: 'leitores', to: 'app' },
@@ -162,7 +162,7 @@ export const livrariaOnLine = {
         { op: '+', text: 'Mecanismo de busca gerenciado, com facetas' },
         { op: '+', text: 'Importador grava no banco e na busca' },
       ],
-      hud: { 'p99-busca-bf': 80, 'buscas-vazias': 4, 'custo-a-mais': 2500, 'horas-manutencao': 2 },
+      hud: { 'p99-busca-bf': 80, 'buscas-vazias': 4, 'custo-a-mais': 2500, 'horas-manutencao': 2, 'nota-teste': 0.48 },
       scene: {
         update: [{ id: 'banco', state: 'ok', meta: 'manda' }],
         add: [{ id: 'busca', kind: 'servico', label: 'Busca gerenciada', col: 1, row: 0, meta: '1,5 GB' }],
@@ -196,9 +196,9 @@ export const livrariaOnLine = {
         },
         {
           id: 'somar',
-          label: 'Somar as vendas na nota, sem limite',
-          consequence: 'Um campeão de vendas passa à frente de qualquer texto. Nota ≈0,50.',
-          hud: { 'nota-teste': 0.5 },
+          label: 'Somar as vendas à nota do texto',
+          consequence: 'Um campeão de vendas passa à frente de qualquer texto. Nota ≈0,40.',
+          hud: { 'nota-teste': 0.4 },
         },
         {
           id: 'campos',
@@ -214,12 +214,12 @@ export const livrariaOnLine = {
         },
       ],
       recommended: 'campos',
-      explanation: ['Peso por campo (autor e título acima da descrição) e vendas como sinal de negócio, com teto. As 100 buscas julgadas, da cabeça e da cauda, dizem se a mudança melhorou antes de ir ao ar.'],
+      explanation: ['Peso por campo (autor e título acima da descrição) e vendas como sinal de negócio, com teto. As 100 buscas julgadas, das mais feitas e das raras, dizem se a mudança melhorou antes de ir ao ar.'],
       diff: [
         { op: '+', text: 'Autor e título acima da descrição' },
         { op: '+', text: 'Vendas com teto, para desempatar' },
       ],
-      hud: { 'nota-teste': 0.79, 'horas-manutencao': 2 },
+      hud: { 'nota-teste': 0.79, 'horas-manutencao': 2, 'cancelados-dia': 120 },
       scene: {
         trace: [
           { link: 'leitores-app', kind: 'req', note: 'machado' },
@@ -288,24 +288,16 @@ export const livrariaOnLine = {
       id: 'conferir',
       kind: 'solucao',
       short: 'Conferir',
-      title: 'A busca escolhe; o banco confirma',
+      title: 'A busca escolhe; o primário confirma',
       body: [
-        'A busca serve para achar e ordenar os livros. Preço e estoque mostrados na página do livro e no carrinho vêm do banco, lidos pelo número do livro: ≈2 ms cada. A busca ainda mostra "em estoque" por 2 s, mas a página e o carrinho já dizem "esgotado".',
-        'Sobram ≈3 cancelados por dia: o parceiro que vende o último exemplar na própria loja e só avisa no lote seguinte.',
+        'A busca serve para achar e ordenar os livros. A página do livro mostra preço e estoque de uma cópia de poucos segundos; o carrinho e a compra leem do primário (módulo 12). É a leitura que decide uma escrita, e o preço cobrado sai do primário e é mostrado antes de confirmar.',
+        'O livro que acabou há 2 s ainda pode aparecer "em estoque" na página, mas o carrinho já diz "esgotado", e ninguém paga por ele. Sobram ≈3 cancelados por dia: o parceiro que vende o último exemplar na própria loja e só avisa no lote seguinte.',
       ],
-      conceitos: [
-        {
-          id: 'conferir-na-fonte',
-          termo: 'Conferir na fonte',
-          texto: 'O que é cópia escolhe os candidatos; o que decide (preço, estoque, permissão) é lido de novo no banco, a fonte de verdade, na hora de mostrar ou de comprar.',
-          formas: ['confere na fonte', 'conferidos na fonte'],
-        },
-      ],
-      diff: [{ op: '+', text: 'Página e carrinho: preço e estoque do banco' }],
+      diff: [{ op: '+', text: 'Carrinho e compra: preço e estoque do primário' }],
       hud: { 'cancelados-dia': 3 },
       scene: {
         trace: [
-          { link: 'leitores-app', kind: 'req', note: 'página do livro' },
+          { link: 'leitores-app', kind: 'req', note: 'carrinho' },
           { link: 'app-banco', kind: 'req', note: 'preço e estoque' },
           { link: 'app-banco', kind: 'res', reverse: true, note: 'esgotado' },
         ],
@@ -318,7 +310,7 @@ export const livrariaOnLine = {
       kind: 'decisao',
       short: 'Sugerir',
       title: 'Sugestões entre 1,7 milhão de nomes',
-      prompt: 'A caixa de busca vai sugerir títulos e autores: 1,7 milhão de nomes, sem sugerir livro esgotado há mais de um ano. Com espera entre teclas, são 4 × 250 = 1.000 pedidos por segundo na Black Friday. De onde vêm as sugestões?',
+      prompt: 'A caixa de busca vai sugerir títulos e autores: 1,7 milhão de nomes, sem sugerir livro que a editora retirou da venda, o que muda a qualquer hora. Com espera entre teclas, são 4 × 250 = 1.000 pedidos por segundo na Black Friday. De onde vêm as sugestões?',
       body: ['O painel mostra a latência p99 da sugestão e se ela sugere livro fora de catálogo.'],
       conceitos: [
         {
@@ -332,7 +324,7 @@ export const livrariaOnLine = {
         {
           id: 'arvore',
           label: 'Árvore de prefixos na memória de cada instância',
-          consequence: 'Rápida (≈15 ms), mas refeita de hora em hora: o livro que saiu de catálogo segue sugerido até a próxima. E 1,7 milhão de nomes com as melhores de cada começo passam de 400 MB por instância.',
+          consequence: 'Rápida (≈15 ms), mas refeita de hora em hora: o livro que a editora retirou da venda segue sugerido até a próxima. E 1,7 milhão de nomes com as melhores de cada começo passam de 400 MB por instância.',
           hud: { 'p99-sugestao': 15, 'fora-catalogo': 2 },
           scene: { update: [{ id: 'app', state: 'sobrecarga', meta: 'árvore 400 MB' }] },
         },
@@ -353,10 +345,10 @@ export const livrariaOnLine = {
       recommended: 'indice',
       explanation: [
         'Na lição Autocompletar, a lista era de buscas populares, cabia em 16 MB e não tinha filtro: memória. Aqui é grande e precisa de filtro, a outra linha: **prefixos guardados no índice**, que já sabe o que está fora de catálogo.',
-        'A tolerância a erro de digitação vale também aqui: "dom casm" sugere "Dom Casmurro".',
+        'A tolerância a erro de digitação vale também aqui: "dom cass" sugere "Dom Casmurro".',
       ],
       diff: [{ op: '+', text: 'Prefixos de título e autor no índice da busca' }],
-      hud: { 'p99-sugestao': 40, 'fora-catalogo': 0 },
+      hud: { 'p99-sugestao': 40, 'fora-catalogo': 0, 'compras-falham': 8 },
       scene: {
         update: [{ id: 'busca', meta: '+ prefixos' }],
         trace: [
@@ -374,13 +366,13 @@ export const livrariaOnLine = {
       short: '0h',
       title: 'Black Friday, 0h',
       prompt: 'À 0h, o lançamento do ano recebe ≈1.100 visualizações por segundo, e cada uma soma 1 na linha do livro, a mesma que a compra bloqueia para baixar o estoque. ≈8% das compras falham por espera. O que fazer?',
-      body: ['O lançamento recebe 4 milhões de visualizações na primeira hora: 4.000.000 ÷ 3.600 s ≈ 1.100 por segundo. O painel mostra as compras que falham por espera e o custo a mais por mês.'],
+      body: ['O lançamento recebe 4 milhões de visualizações na primeira hora: 4.000.000 ÷ 3.600 s ≈ 1.100 por segundo. Cada visualização segura a linha ≈0,8 ms, e a linha aguenta ≈1.250 por segundo: com 1.100, quase não sobra vez para as compras, que seguram a linha por mais tempo, e ≈8% delas passam do limite de espera.', 'O painel mostra as compras que falham por espera e o custo a mais por mês.'],
       options: [
         {
           id: 'dezesseis',
           label: 'Dividir a contagem do livro em 16 linhas à parte',
-          consequence: 'A compra deixa de disputar com as visualizações. Mas o banco passa a receber 1.100 escritas por segundo só para um número que ninguém confere visualização por visualização.',
-          hud: { 'compras-falham': 0 },
+          consequence: 'A compra deixa de disputar com as visualizações. Mas o banco precisa crescer para 1.100 escritas por segundo: ≈R$ 600 a mais por mês, para um número que ninguém confere visualização por visualização.',
+          hud: { 'compras-falham': 0, 'custo-a-mais': 3100 },
           scene: { update: [{ id: 'banco', state: 'sobrecarga', meta: '+1.100 escritas/s' }] },
         },
         {
@@ -391,8 +383,8 @@ export const livrariaOnLine = {
         },
         {
           id: 'maior',
-          label: 'Uma máquina de banco maior, sem mudar o código',
-          consequence: 'A espera é na linha, não na máquina: ≈6% das compras ainda falham, por ≈R$ 3.000 a mais por mês.',
+          label: 'Um banco maior, sem mudar o código',
+          consequence: 'Cada soma fica um pouco mais curta, mas a espera é na linha, não na máquina: ≈6% das compras ainda falham, por ≈R$ 3.000 a mais por mês.',
           hud: { 'compras-falham': 6, 'custo-a-mais': 5500 },
         },
       ],
@@ -438,13 +430,13 @@ export const livrariaOnLine = {
         {
           id: 'somar',
           label: 'Somar os pedidos pagos da semana a cada visita',
-          consequence: 'Cada visita soma uma semana de vendas para 40 categorias: p99 da página inicial ≈3.000 ms, e na Black Friday o banco não aguenta.',
-          hud: { 'p99-inicial': 3000 },
+          consequence: 'Cada visita soma uma semana de vendas para 40 categorias: p99 da página inicial ≈400 ms num dia comum; na Black Friday, 10 vezes mais visitas somando 10 vezes mais vendas, e o banco não aguenta.',
+          hud: { 'p99-inicial': 400 },
           scene: { update: [{ id: 'banco', state: 'sobrecarga', meta: 'soma a semana' }] },
         },
         {
           id: 'baldes',
-          label: 'Somas por hora dos pagos, lista a cada 10 min',
+          label: 'Vendas pagas por hora, lista a cada 10 min',
           consequence: 'Uma tarefa soma, a cada 10 min, os itens pagos por livro e por hora (o cancelado sai), junta as últimas 168 horas e grava as 40 listas no cache. A página só lê: ≈30 ms.',
           hud: { 'p99-inicial': 30 },
         },
@@ -489,7 +481,7 @@ export const livrariaOnLine = {
       title: '"nº 3 em Romance"',
       body: [
         'A página de cada livro quer mostrar a sua posição na categoria: "nº 3 em Romance". Contar no banco quantos venderam mais, a cada página aberta, seria a varredura da página inicial de novo.',
-        'A tarefa de 10 min também grava um conjunto ordenado por categoria no cache, com as vendas da semana de cada livro. A página pede a posição em ≈1 ms. Vendas iguais ficam com desempate por chegada: à frente, quem chegou primeiro àquele número.',
+        'A tarefa de 10 min também grava um conjunto ordenado por categoria no cache, com as vendas da semana de cada livro. A página pede a posição em ≈1 ms. Vendas iguais ficam na ordem da última venda, a mais antiga à frente.',
       ],
       diff: [{ op: '+', text: 'Conjunto ordenado por categoria, no cache' }],
       hud: {},
@@ -559,7 +551,7 @@ export const livrariaOnLine = {
       short: 'Resumo',
       title: 'Achar, ordenar, contar e listar',
       body: [
-        'A busca foi para um mecanismo gerenciado, por três requisitos: **facetas**, erro de digitação e 250 buscas por segundo. Autor e título pesam mais, e as vendas só desempatam (nota 0,48 → 0,79). A captura de mudanças mantém a busca em dia, e a página e o carrinho vão **conferir na fonte** preço e estoque: de ≈120 para ≈3 cancelados por dia.',
+        'A busca foi para um mecanismo gerenciado, por três requisitos: **facetas**, erro de digitação e 250 buscas por segundo. Autor e título pesam mais, e as vendas só desempatam (nota 0,48 → 0,79). A captura de mudanças mantém a busca em dia, e o carrinho e a compra leem preço e estoque do primário: de ≈120 para ≈3 cancelados por dia.',
         'As sugestões vêm dos **prefixos guardados no índice**, que já tiram o que está fora de catálogo. À 0h, as visualizações saíram da linha do livro, e os mais vendidos saem prontos a cada 10 min, com a posição de cada livro num conjunto ordenado.',
       ],
       callout: { tone: 'ideia', text: 'A busca é uma cópia que acha; o banco é quem decide. Tudo o que se soma ou se ordena muito pode ficar pronto antes de alguém pedir.' },
