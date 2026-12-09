@@ -60,7 +60,7 @@ export type EntityKind =
   | 'arquivo'
   /** Um vídeo (original, trecho, aula gravada). */
   | 'video'
-  /** Armazenamento grande: armazenamento de objetos, armazém de dados, base de vetores. */
+  /** Armazenamento grande: armazenamento de objetos, armazém de dados. Base de vetores consultada a cada pedido é `banco`. */
   | 'armazem'
   /** Modelo de linguagem (ou outro modelo de IA). */
   | 'modelo'
