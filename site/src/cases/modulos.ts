@@ -157,7 +157,7 @@ export const planejados: Planejado[] = [
   ]),
   item('09-do-lado-do-usuario', 'caso', 'App de pedidos da padaria', 'A padaria no celular, com rede ruim e versões antigas.'),
   ...licoes('10-servicos-e-mensagens', [
-    ['Quando separar um serviço', 'O que justifica um programa a mais.', ['microsservicos']],
+    ['Quando separar um serviço', 'O que justifica um programa a mais.'],
     ['Cada serviço com seus dados', 'Ninguém lê o banco do outro.'],
     ['Fila e publicar-assinar', 'Um trabalho para um, ou um evento para vários interessados.'],
     ['Log de eventos', 'Guardar os eventos em ordem para quem chegar depois.'],
