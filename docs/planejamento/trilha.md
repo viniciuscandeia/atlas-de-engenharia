@@ -297,3 +297,29 @@ Diferenças do doc:
 - Termos encurtados ou trocados para caber no texto e não colidir: "Chegada fora de ordem", "Chaves que se renovam", "Conferir a chave do outro" (o M08 fala de "conferir a chave" de API).
 - Caso: 25 mil conexões por servidor (700.000 ÷ 28); mensagens internas 2.800 × 28 ≈ 78.000/s; a métrica de custo é só o de segurar perguntas e conexões; comunidades de 5.000 são o próximo passo do produto e ficam fora da cifra ponta a ponta.
 - Pendente para o M17: se "relógio(s)" virar forma de Relógios que discordam, a L3 diz "relógio" antes; usar só a expressão completa como forma.
+
+## Módulo 17 escrito
+
+Escrito em 2026-12-09, a partir de `docs/planejamento/modulos/17-editar-junto.md`, antes de M06 a M15 (escritos em paralelo por outra sessão): conceitos desses módulos aparecem como palavras comuns, sem `Conceito`. As seis lições estão em `site/src/cases/licoes-editar-junto.ts`, com o Caderno (app de receitas da rede Panela de Barro: 15 cozinhas, 60 tablets) como fio condutor; o caso está em `site/src/cases/editor-colaborativo.ts`. Cada lição tem revisão e transferência, e ensina:
+
+- L1 Relógios que discordam: relógio de parede, deriva do relógio, relógio de autoridade, sincronizar o relógio pela rede, relógio que salta, relógio monotônico
+- L2 Relógio lógico: aconteceu antes, contador lógico, desempate pelo número do aparelho, edições concorrentes, vetor de versões, contexto da edição
+- L3 Conflito de edição: juntar campo a campo, versões irmãs, a pessoa escolhe lado a lado, regra por tipo de campo, remoção que deixa marca (lápide), mesma resposta em todo aparelho
+- L4 Mesclar sozinho: tipo que se junta sozinho, conjunto em que adicionar vence, juntar em qualquer ordem, contador que se junta, convergir não é acertar, poda das marcas
+- L5 Transformar operações: operação de texto, transformar a edição do outro, revisão do documento, uma edição em voo por vez, empate de posição, texto com identidade por letra
+- L6 Primeiro no aparelho: o dado mora no aparelho, servidor que só sincroniza, servidor que decide, confirmado e provisório, reaplicar as pendentes (5 conceitos)
+
+O caso **Editor de documentos colaborativo** (id `editor-de-documentos-colaborativo`, 15 passos, ~30 min) ensina um só processo decide cada documento, foto do documento mais as edições seguintes, restaurar como edição nova e desfazer só o que eu fiz. Revisado por um subagente Opus e pela checagem de sobreposição; as correções entraram antes do PR.
+
+Diferenças do doc:
+- Fio condutor: pimenta no lugar do sal ("Sal" é conceito do M02). Revisão da L1 sobre a Edição concorrente do M03 (versão do registro, escrita condicional), não sobre o M13, ainda não escrito.
+- Contas: L1 com 42 perdidas (12 da hora errada + 30 receitas mudadas por duas cozinhas). Disputas com uma definição só no módulo: 45 (L1) → 30 (L2) → 10 → 8 → 7 (L3) → 4 (L4) → 2 (L6).
+- L2: parte do estado da L1. Das 15 disputas falsas por semana, em ≈8 a correção sobe antes do erro e em ≈4 o valor errado volta. O contador põe o histórico em ordem (8 → 0); o vetor separa as disputas falsas (45 → 30). O contador fica com o maior que recebe e soma 1 a cada edição própria.
+- L3: "última" do título = contador maior, com desempate pelo aparelho. A chef da receita fala com o servidor, não com o banco.
+- L4: o problema são as 3 disputas de lista por semana; a opção "vale a lista inteira" perde ≈4 itens, a "somar as listas" devolve ≈2 retirados. "Adicionar vence" vale para a readição feita ao mesmo tempo, sem ver a remoção; num prato para alérgico, o item volta com aviso à chef. Poda com prazo de 30 dias.
+- L5: a reunião virou novidade "desde este mês".
+- L6: problema refeito (o doc dizia que o Caderno só edita com o servidor, o que contradiz L2 a L4): pedido ao fornecedor em dobro, estoque como dois contadores que se juntam (entrou menos o que cada tablet tirou), e a proposta "só com internet" já em teste (≈40 anotações no papel, arco 40 → 0). Sem o conceito "fora além da janela": o tablet de 3 meses recarrega como no M16 (`recarregar-fora-da-janela`, em palavras). Uma frase cada sobre permissão revogada sem internet e cifra ponta a ponta com o servidor só sincronizando.
+- Termos encurtados: "Sincronizar o relógio pela rede" (sem NTP, que fica no "Na prática"), "Juntar em qualquer ordem". Formas tiradas por colisão: "foto do documento" e "lado a lado" (texto do M04), "dono do documento", "sincronizar o relógio", "relógio(s)" solto.
+- Métricas novas além das do doc: `hora-historico`, `chamados`, `escolhas`, `trechos`, `espera`, `textos`; no caso, `somem`, `textos`, `espera`, `trafego`, `gravado`, `abrir`, `historico`, `offline`.
+- Caso: Relógios que discordam e Relógio lógico viram uma decisão (notebook adiantado); Conflito de edição e Mesclar sozinho, outra (campos; reações como conjunto em que adicionar vence, número = tamanho). O dono é achado por "um cálculo sobre o id do documento", sem citar o hash consistente do M13; a opção "qualquer servidor ajusta" admite a escrita condicional e perde pela espera das recusas (≈8 s). Gravar o texto inteiro a cada edição dá ≈26 TB por dia, 500 vezes o registro. Acima de 24 h ou 5.000 revisões, o notebook recebe cópia nova.
+- Resumo planejado da L6 no `modulos.ts`: "Quando o dado pode morar no aparelho e o servidor só sincroniza".
