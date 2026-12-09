@@ -328,10 +328,14 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
     const ok = !reducedMotion() && size.w > 0 && lastMode.current === mode;
     lastMode.current = mode;
     const next = new Map<string, { col: number; row: number }>();
+    const novos: string[] = [];
+    let moveu = false;
     for (const e of scene.entities) {
       const o = lastCell.current.get(e.id);
       next.set(e.id, { col: e.col, row: e.row });
+      if (!o && lastCell.current.size > 0) novos.push(e.id);
       if (!ok || !o || (o.col === e.col && o.row === e.row) || parked(e)) continue;
+      moveu = true;
       const [from, to] = [pos(o), pos(e)];
       nodeRefs.current.get(e.id)?.animate(
         [
@@ -341,6 +345,14 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
         { duration: 820, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' },
       );
     }
+    // Peça nova entra no lugar que outra está deixando (a coluna vazia volta a existir): espera a
+    // vizinha sair do caminho, senão as duas aparecem sobrepostas no começo do deslize.
+    if (moveu)
+      for (const id of novos)
+        nodeRefs.current.get(id)?.animate(
+          [{ opacity: 0, transform: 'translateY(6px) scale(0.85)' }, { opacity: 1, transform: 'none' }],
+          { duration: 400, delay: 620, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'backwards' },
+        );
     lastCell.current = next;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scene, mode]);
