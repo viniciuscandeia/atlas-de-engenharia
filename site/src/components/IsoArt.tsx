@@ -175,6 +175,32 @@ function Monitor() {
   );
 }
 
+/** Multidão: bonecos (corpo em cápsula, cabeça redonda) em grade sobre a placa, de trás para a frente. */
+const CORES = ['lilas', 'laranja', 'verde', 'amarelo', 'teal'];
+/** Três fileiras desencontradas, para os bonecos não se empilharem em colunas retas. */
+const LUGARES: V[] = (
+  [
+    [-0.7, -0.62], [-0.1, -0.62], [0.5, -0.62],
+    [-0.4, 0], [0.2, 0], [0.75, 0],
+    [-0.7, 0.62], [-0.1, 0.62], [0.5, 0.62],
+  ] as V[]
+).sort((u, v) => u[0] + u[1] - (v[0] + v[1]));
+function Pessoas() {
+  return (
+    <g>
+      {LUGARES.map(([a, b], i) => {
+        const [x, y] = proj([a, b], 0);
+        return (
+          <g key={i} className={`iso-pessoa cor-${CORES[(i * 2) % CORES.length]}`}>
+            <rect x={x - 4.2} y={y - 14} width={8.4} height={15} rx={4.2} />
+            <circle className="iso-cabeca" cx={x} cy={y - 18} r={4} />
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
 /** Ícone plano (traço 24 × 24) centrado num ponto da tela. */
 const Icon = ({ c, path, s = 0.55 }: { c: Pt; path: string; s?: number }) => (
   <path className="iso-icon" d={path} transform={`translate(${c[0] - 12 * s} ${c[1] - 12 * s}) scale(${s})`} />
@@ -276,6 +302,14 @@ export default function Block({ kind }: { kind: EntityKind }) {
         <>
           <Slab />
           <Laptop b0={-0.7} b1={0.7} />
+        </>
+      );
+      break;
+    case 'pessoas':
+      body = (
+        <>
+          <Slab />
+          <Pessoas />
         </>
       );
       break;

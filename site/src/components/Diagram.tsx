@@ -129,6 +129,7 @@ const SOLID: Partial<Record<Entity['kind'], { rx: number; h: number; side?: numb
   fila: { rx: 46, h: 15 },
   cliente: { rx: 46, h: 28, side: 8 },
   ator: { rx: 46, h: 28, side: 8 },
+  pessoas: { rx: 46, h: 30, side: 8 },
   externo: { rx: 46, h: 42, side: 8 },
 };
 /** Recua a ponta `p` (centro do nó e) na direção de `q` até sair do contorno do sólido, mais 4 px.

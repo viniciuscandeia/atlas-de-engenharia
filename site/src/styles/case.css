@@ -588,6 +588,17 @@ a.termo:hover {
    (as cores de tipo de passo não podem significar outra coisa aqui). */
 .node { --hue: var(--diagram-link); }
 .kind-ator { --hue: var(--text-muted); }
+.iso-pessoa :is(rect, circle) {
+  stroke: var(--text);
+  stroke-width: 1.4;
+}
+.iso-pessoa .iso-cabeca { fill: var(--surface); }
+.iso-pessoa rect { fill: color-mix(in oklab, var(--cor) 72%, var(--surface)); }
+.iso-pessoa.cor-lilas { --cor: var(--kind-banco); }
+.iso-pessoa.cor-laranja { --cor: var(--kind-servico); }
+.iso-pessoa.cor-verde { --cor: var(--kind-cache); }
+.iso-pessoa.cor-amarelo { --cor: var(--kind-fila); }
+.iso-pessoa.cor-teal { --cor: var(--kind-balanceador); }
 .kind-externo .iso-slab :is(.iso-side, .iso-top) {
   stroke-dasharray: 4 3;
   stroke: var(--border-strong);
@@ -1598,7 +1609,6 @@ a.termo:hover {
 }
 .pills li.tinted.pill-decisao {
   --tint: var(--step-decisao-subtle);
-  border-color: var(--step-decisao);
 }
 .pills .icon {
   color: var(--text);
