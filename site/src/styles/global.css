@@ -965,7 +965,7 @@ body.app .site-header {
     --radius-card: 22px;
   }
   :is(
-    .btn, .prose pre, .modulo summary, .trail-steps .item, .gaveta-progresso-bloco, .case-card, .modulo-card,
+    .btn, .prose pre, .modulo summary, .trail-steps .item, .gaveta-progresso-bloco,
     .goals-panel, .metric, .node-pill:has(.node-parts), .diagram-text-panel, .steps-nav a, .callout, .pratica,
     .decision, .option, .option-letter, .placar, .conceitos, .destaque, .pagefind-ui__button, .stage-col, .rail
   ) {

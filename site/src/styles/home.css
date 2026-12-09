@@ -22,16 +22,8 @@
   white-space: normal; /* "Continuar: <título longo>" quebra em vez de estourar a 320 px */
   text-align: center;
 }
-.hero .text-small {
-  margin-top: var(--space-3);
-}
-.how,
-.cases {
-  margin-top: var(--space-16);
-}
-.how h2,
-.cases h2 {
-  font-size: var(--text-h2);
+.how {
+  margin-top: var(--space-12);
 }
 .how ol {
   list-style: none;
@@ -64,95 +56,123 @@
 .nowrap {
   white-space: nowrap;
 }
-/* Card do caso: peça clicável */
-.case-card {
-  display: block;
-  padding: var(--space-6);
-  background: var(--surface);
-  border: var(--edge);
-  border-radius: var(--radius-panel);
-  box-shadow: var(--lift);
-  color: var(--text);
-  text-decoration: none;
-  transition:
-    translate var(--dur-press) var(--ease-standard),
-    box-shadow var(--dur-press) var(--ease-standard);
-}
-.case-card:hover {
-  translate: -1px -1px;
-  box-shadow: var(--lift-hover);
-  color: var(--text);
-}
-.case-card h3 {
-  margin: 0 0 var(--space-2);
-  font-size: var(--text-h3);
-}
-.case-card ul {
-  margin: var(--space-3) 0 0;
-  padding-left: var(--space-4);
-}
 .home-footer {
   margin-top: var(--space-16);
   padding-top: var(--space-6);
   border-top: 1px solid var(--border);
 }
 
-/* Módulos da trilha */
-.modulos {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  gap: var(--space-4);
+/* Trilha: mapa vertical. Um eixo por nível; módulo pronto é nó cheio com itens, "em breve" é uma linha. */
+.trilha {
+  margin-top: var(--space-12);
 }
-@media (min-width: 48em) {
-  .modulos {
-    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
-  }
+.trilha h2 {
+  font-size: var(--text-h2);
+  margin-bottom: var(--space-1);
 }
-.modulo-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-6);
-  background: var(--surface);
-  /* Informativo: o cartão não é clicável inteiro (os itens dentro é que são), então sem sombra dura. */
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-panel);
-  scroll-margin-top: var(--space-6);
+.nivel {
+  margin-top: var(--space-8);
 }
-.modulo-card.is-breve {
-  border-style: dashed;
+.nivel-titulo {
+  margin: 0 0 var(--space-3);
 }
-.modulo-card:target {
-  outline: 2px solid var(--action);
-  outline-offset: 2px;
-}
-.modulo-card h3 {
-  margin: 0;
-  font-size: var(--text-h3);
-}
-.modulo-card p {
-  margin: 0;
-}
-.modulo-topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.modulo-card .modulo-num {
-  font-family: var(--font-mono);
+.nivel-titulo .pill-nivel {
+  height: 1.75rem;
   font-size: var(--text-small);
+}
+.nos {
+  --marker: 1.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.no {
+  position: relative;
+  padding: 0 0 var(--space-4) calc(var(--marker) + var(--space-4));
+}
+.no::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--marker) / 2 - 1px);
+  top: calc(var(--marker) + 0.25rem);
+  bottom: 0.25rem;
+  width: 2px;
+  background: var(--border-strong);
+}
+.no:last-child::before {
+  display: none;
+}
+.no-num {
+  position: absolute;
+  left: 0;
+  top: 0.25rem;
+  display: grid;
+  place-items: center;
+  width: var(--marker);
+  height: var(--marker);
+  border: 2px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
 }
+.is-pronto > .no-num {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+.is-atual > .no-num {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+.no h4 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-h);
+  margin: 0;
+  font-size: var(--text-h3);
+}
+.no p {
+  margin: 0;
+}
+.no-atual {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--action);
+  border-radius: var(--radius-pill);
+  color: var(--action);
+  font-weight: 600;
+}
+.no summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-h);
+  cursor: pointer;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.no summary:hover {
+  color: var(--text);
+}
+.no details p {
+  padding-bottom: var(--space-2);
+}
 .modulo-itens {
   list-style: none;
-  margin: auto 0 0;
+  margin: var(--space-2) 0 0;
   padding: var(--space-2) 0 0;
   border-top: 1px solid var(--border);
   display: grid;
   gap: var(--space-1);
+}
+@media (min-width: 48em) {
+  .modulo-itens {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-6);
+  }
 }
 .modulo-itens a {
   display: flex;
@@ -173,11 +193,22 @@
 .modulo-itens a[data-status='concluido'] .item-estado {
   color: var(--status-positive);
 }
-.case-card h3 {
-  display: flex;
-  align-items: center;
+.no:target {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+.consulta {
+  margin-top: var(--space-12);
+}
+.consulta h2 {
+  font-size: var(--text-h2);
+}
+.consulta ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
   gap: var(--space-2);
 }
-.case-card + .case-card {
-  margin-top: var(--space-4);
+.consulta li a {
+  font-weight: 600;
 }
