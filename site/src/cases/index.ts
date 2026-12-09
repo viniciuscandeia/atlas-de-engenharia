@@ -50,13 +50,15 @@ import { licoesIaComoPeca } from './licoes-ia-como-peca';
 import { assistenteDeAtendimento } from './assistente-de-atendimento';
 import { licoesEvoluirAArquitetura } from './licoes-evoluir-a-arquitetura';
 import { sistemaDaCooperativa } from './sistema-da-cooperativa';
+import { licoesAgentes } from './licoes-agentes';
+import { agenteQueRemarca } from './agente-que-remarca';
 import { modulos, planejados } from './modulos';
 import type { Case, Conceito, Entity, Hud, ItemTrilha, Link, SceneDelta, Step } from './types';
 import { isDecision, isPlanejado } from './types';
 
 export { modulos };
 export { tintaNivel, tintas } from './modulos';
-export const cases: Case[] = [...licoesFundamentos, mural, encurtador, ...licoesContas, areaDoAluno, ...licoesDados, listaDeTarefas, ...licoesArquivos, albumDeFotos, encurtadorCrescimento, ...licoesVer, deliveryDeMadrugada, ...licoesMudar, noiteDaPromocao, ...licoesDinheiro, checkoutDeLojaPequena, ...licoesApi, apiDeFretes, ...licoesUsuario, appDePedidosDaPadaria, ...licoesServicos, centralDeNotificacoes, ...licoesFalhas, vendaDeIngressosDoFestival, ...licoesCopiar, paginaDeProdutoNaBlackFriday, ...licoesDividir, feedDeNoticias, ...licoesBuscar, livrariaOnLine, ...licoesCusto, aContaDaNuvemTriplicou, ...licoesTempoReal, chatEmGrupo, ...licoesEditarJunto, editorColaborativo, ...licoesMapas, entregadorMaisPerto, ...licoesVideo, aulasEmVideo, ...licoesMuitosClientes, agendaParaClinicas, ...licoesVenderComoServico, agendaCobranca, ...licoesDadosParaDecidir, contadorDeCliques, ...licoesDesign, classesDoEstacionamento, ...licoesIaComoPeca, assistenteDeAtendimento, ...licoesEvoluirAArquitetura, sistemaDaCooperativa];
+export const cases: Case[] = [...licoesFundamentos, mural, encurtador, ...licoesContas, areaDoAluno, ...licoesDados, listaDeTarefas, ...licoesArquivos, albumDeFotos, encurtadorCrescimento, ...licoesVer, deliveryDeMadrugada, ...licoesMudar, noiteDaPromocao, ...licoesDinheiro, checkoutDeLojaPequena, ...licoesApi, apiDeFretes, ...licoesUsuario, appDePedidosDaPadaria, ...licoesServicos, centralDeNotificacoes, ...licoesFalhas, vendaDeIngressosDoFestival, ...licoesCopiar, paginaDeProdutoNaBlackFriday, ...licoesDividir, feedDeNoticias, ...licoesBuscar, livrariaOnLine, ...licoesCusto, aContaDaNuvemTriplicou, ...licoesTempoReal, chatEmGrupo, ...licoesEditarJunto, editorColaborativo, ...licoesMapas, entregadorMaisPerto, ...licoesVideo, aulasEmVideo, ...licoesMuitosClientes, agendaParaClinicas, ...licoesVenderComoServico, agendaCobranca, ...licoesDadosParaDecidir, contadorDeCliques, ...licoesDesign, classesDoEstacionamento, ...licoesIaComoPeca, assistenteDeAtendimento, ...licoesEvoluirAArquitetura, sistemaDaCooperativa, ...licoesAgentes, agenteQueRemarca];
 
 const ordemModulo = new Map(modulos.map((m, i) => [m.id, i]));
 
