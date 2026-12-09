@@ -1741,7 +1741,7 @@ export const migracaoDeEsquemaSemParar = {
           texto: 'O comando que pede a tabela inteira entra na fila e, enquanto espera a vez, faz todos os pedidos que chegam depois esperarem atrás dele. Basta esperar para travar tudo; por isso ele recebe timeout curto e tenta de novo.',
         },
       ],
-      callout: { tone: 'cuidado', text: 'A mudança mais rápida trava o site se ficar esperando atrás de uma consulta longa. O que importa é quanto ela espera, não quanto ela dura.' },
+      callout: { tone: 'cuidado', text: 'A mudança mais rápida trava o site se ficar esperando atrás de uma consulta demorada. O que importa é quanto ela espera, não quanto ela dura.' },
       diff: [{ op: '+', text: 'Todo script: timeout de 2 s para pegar a tabela, e tenta de novo' }],
       hud: {},
       scene: {
