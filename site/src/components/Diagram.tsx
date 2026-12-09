@@ -3,7 +3,7 @@ import type { Entity, Hop, Link } from '../cases/types';
 import type { SceneState } from '../cases';
 import { EASE_STANDARD, onSummaryClick, reducedMotion } from './motion';
 import { t } from '../i18n/pt-br';
-import Block, { IsoDefs } from './IsoArt';
+import Block, { IsoDefs, hull } from './IsoArt';
 import Icon from './Icon';
 import type React from 'react';
 
@@ -131,6 +131,14 @@ const SOLID: Partial<Record<Entity['kind'], { rx: number; h: number; side?: numb
   ator: { rx: 46, h: 28, side: 8 },
   pessoas: { rx: 46, h: 30, side: 8 },
   externo: { rx: 46, h: 42, side: 8 },
+  arquivo: { rx: 46, h: 34, side: 6 },
+  video: { rx: 46, h: 34, side: 6 },
+  mapa: { rx: 46, h: 30, side: 6 },
+  armazem: { rx: 42, h: 26 },
+  modelo: { rx: 40, h: 22 },
+  veiculo: { rx: 40, h: 32 },
+  empresa: { rx: 30, h: 48 },
+  legado: { rx: 34, h: 46 },
 };
 /** Recua a ponta `p` (centro do nó e) na direção de `q` até sair do contorno do sólido, mais 4 px.
  *  O contorno é a pegada (elipse 2:1) esticada para cima pela altura do desenho. */
@@ -651,6 +659,32 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
   const entities = [...scene.entities, ...ghosts].sort((a, b) => (a.id < b.id ? -1 : 1));
   const linkLabel = (l: Link) => `${byId.get(l.from)?.label} → ${byId.get(l.to)?.label}`;
 
+  // Zonas: contorno tracejado em volta das peças que têm a mesma `zona`, com o nome no ponto mais alto.
+  const zonas = (() => {
+    const by = new Map<string, Entity[]>();
+    for (const e of scene.entities) if (e.zona && e.kind !== 'nota') by.set(e.zona, [...(by.get(e.zona) ?? []), e]);
+    return [...by].map(([nome, es]) => {
+      if (iso) {
+        // Losango um pouco maior que a pegada de cada peça, subindo pela altura do sólido e descendo até a pílula.
+        const pts = es.flatMap((e) => {
+          const c = isoPt(e);
+          return [
+            [c.x - 1.75 * S, c.y], [c.x + 1.75 * S, c.y], [c.x - 1.75 * S, c.y - 0.7 * S], [c.x + 1.75 * S, c.y - 0.7 * S],
+            [c.x, c.y - 1.55 * S], [c.x, c.y + 0.95 * S], [c.x - 0.9 * S, c.y + 0.6 * S], [c.x + 0.9 * S, c.y + 0.6 * S],
+          ] as [number, number][];
+        });
+        const h = hull(pts);
+        const top = h.reduce((a, b) => (b[1] < a[1] ? b : a));
+        return { nome, d: `M${h.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}Z`, label: { x: (top[0] / box.w) * 100, y: (top[1] / box.h) * 100 } };
+      }
+      // Grade plana: retângulo em volta das células, em %.
+      const ps = es.map(pos);
+      const [x0, x1, y0, y1] = [Math.min(...ps.map((p) => p.x)), Math.max(...ps.map((p) => p.x)), Math.min(...ps.map((p) => p.y)), Math.max(...ps.map((p) => p.y))];
+      const [px, py] = narrow ? [100 / span.r / 2.2, 100 / bands / 2.2] : [100 / COLS / 2.2, 100 / ROWS / 2.2];
+      return { nome, rect: { x: x0 - px, y: y0 - py, w: x1 - x0 + 2 * px, h: y1 - y0 + 2 * py }, label: { x: (x0 + x1) / 2, y: y0 - py } };
+    });
+  })();
+
   // Nota sem ligação, na vista iso: cartão fixo no canto (não ocupa célula).
   const cornered = (e: Entity) => iso && loose(e);
   const parked = (e: Entity) => narrow && loose(e);
@@ -658,8 +692,10 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
   const cam = (() => {
     const pts = scene.entities.filter((e) => !cornered(e)).map(isoPt);
     if (!iso || !pts.length) return { k: 1, tx: 0, ty: 0, cx: box.w / 2, cy: box.h / 2, corner: 'bl' };
-    const [x0, x1] = [Math.min(...pts.map((p) => p.x)) - 1.4 * S, Math.max(...pts.map((p) => p.x)) + 1.4 * S];
-    const [y0, y1] = [Math.min(...pts.map((p) => p.y)) - 1.4 * S, Math.max(...pts.map((p) => p.y)) + 1.2 * S];
+    // Com zona, folga maior: o contorno passa por fora das peças e o nome fica em cima dele.
+    const z = scene.entities.some((e) => e.zona) ? 0.5 * S : 0;
+    const [x0, x1] = [Math.min(...pts.map((p) => p.x)) - 1.4 * S - z, Math.max(...pts.map((p) => p.x)) + 1.4 * S + z];
+    const [y0, y1] = [Math.min(...pts.map((p) => p.y)) - 1.4 * S - 2 * z, Math.max(...pts.map((p) => p.y)) + 1.2 * S + z];
     const [cx, cy] = [(x0 + x1) / 2, (y0 + y1) / 2];
     const frame = (padL: number) => {
       const w = size.w - padL;
@@ -804,6 +840,22 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
             <rect width="100%" height="100%" fill="url(#pd-iso-grid)" />
           </svg>
         )}
+        {zonas.length > 0 && (
+          <svg className="zonas" viewBox={`0 0 ${box.w || 1} ${box.h || 1}`} preserveAspectRatio="none" aria-hidden="true">
+            {zonas.map((z) =>
+              z.d ? (
+                <path key={z.nome} className="zona" d={z.d} />
+              ) : (
+                <rect key={z.nome} className="zona" x={`${z.rect!.x}%`} y={`${z.rect!.y}%`} width={`${z.rect!.w}%`} height={`${z.rect!.h}%`} rx="12" />
+              ),
+            )}
+          </svg>
+        )}
+        {zonas.map((z) => (
+          <span key={z.nome} className="zona-nome" style={{ left: `${z.label.x}%`, top: `${z.label.y}%` }}>
+            {z.nome}
+          </span>
+        ))}
         <svg
           className="links"
           viewBox={`0 0 ${box.w || 1} ${box.h || 1}`}

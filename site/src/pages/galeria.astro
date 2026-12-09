@@ -1,0 +1,67 @@
+---
+// Galeria interna das peças do diagrama, com a regra de uso de cada uma. Fora da navegação; a busca a ignora.
+import Base from '../layouts/Base.astro';
+import Galeria from '../components/Galeria';
+import '../styles/case.css';
+---
+
+<Base title="Galeria de peças" description="Cada peça que pode aparecer no diagrama de uma lição, e quando usar.">
+  <div class="galeria" data-pagefind-ignore>
+    <h1>Galeria de peças</h1>
+    <p class="galeria-intro">
+      Referência para escrever lições e casos: cada peça desenhada pelo mesmo diagrama das lições, com quando usar e quando não.
+    </p>
+    <Galeria client:load />
+  </div>
+</Base>
+
+<style is:global>
+  .galeria {
+    max-width: var(--page-max);
+    margin-inline: auto;
+    padding: var(--space-6) var(--space-4) var(--space-8);
+  }
+  .galeria h1 { font-size: var(--text-h1); margin-bottom: var(--space-2); }
+  .galeria h2 { font-size: var(--text-h2); margin: var(--space-7) 0 var(--space-2); }
+  .galeria-intro { max-inline-size: 68ch; color: var(--text-muted); margin-bottom: var(--space-4); }
+  .galeria-grade {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: var(--space-4);
+  }
+  .galeria-demo {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .galeria-demo.is-larga { grid-column: 1 / -1; }
+  .galeria-demo > .galeria-palco { flex: none; height: 15rem; }
+  .galeria-demo.is-larga > .galeria-palco { height: 32rem; }
+  .galeria-palco .stage { min-height: 0; }
+  .galeria-peca {
+    position: relative;
+    height: 15rem;
+    display: grid;
+    place-items: center;
+    background: var(--diagram-stage);
+    --cell: 9rem;
+  }
+  .galeria-peca .node {
+    position: relative;
+    translate: none;
+    max-width: 90%;
+    animation: none;
+  }
+  .galeria-demo figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-4) var(--space-4);
+    font-size: var(--text-small);
+  }
+  .galeria-demo figcaption strong { font-size: 1rem; }
+</style>
