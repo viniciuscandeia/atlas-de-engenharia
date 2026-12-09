@@ -77,7 +77,6 @@ Detalhe de cada módulo em `docs/planejamento/modulos/NN-slug.md`: por lição, 
 | Lição | `ensina` | Item escrito com `aprofunda` |
 |---|---|---|
 | Mais de um servidor | `instancia`, `balanceador`, `sem-estado`, `n-mais-1` | encurtador-crescimento |
-| Edição concorrente | `bloqueio-de-linha` | encurtador-crescimento |
 | Limite de uso e cotas | `limite-por-origem` | encurtador-crescimento |
 | Dividir os dados | `shard` | encurtador-de-url |
 | Quando separar um serviço | `microsservicos` | encurtador-de-url |
@@ -108,7 +107,7 @@ Resolver antes de escrever a lição que cada uma afeta:
 - **Métricas novas.** Cada doc propõe as suas em Pendências; juntar numa lista única de `MetricId` antes de escrever o primeiro item do M02, para evitar sinônimos.
 - **Pendências desatualizadas.** Os docs de cada lote foram escritos em paralelo; algumas Pendências dizem que outro doc "ainda não existe" ou pedem para conferir ids. Valem os ids atuais dos docs.
 - **Ids de conceito iguais a ids de lição** (`orcamento-de-erro`, `disjuntor` e outros) são permitidos: conceitos e itens são mapas separados no `index.ts`.
-- **Crescimento depois de Mais de um servidor.** Quando a lição for escrita, o caso passa de 8 para 4 conceitos e só revisa instância, balanceador, sem estado e N+1.
+- **Crescimento depois de Mais de um servidor.** Com o M03 escrito, o caso já passou de 8 para 7 conceitos (bloqueio de linha saiu para Edição concorrente). Quando Mais de um servidor for escrita, passa para 3 e só revisa instância, balanceador, sem estado e N+1.
 
 ## Antes de escrever o M02
 
@@ -127,7 +126,7 @@ As cinco lições estão em `site/src/cases/licoes-fundamentos.ts`, com a Padari
 O mural (`mural-de-avisos.ts`) ensina deploy, gatilho e estacionamento. O encurtador foi partido em dois:
 
 - **Lançamento** (`encurtador-de-url.ts`, M01, ~15 min): do pedido vago ao sistema no ar. Ensina shard (de passagem, `aprofunda: 'dividir-os-dados'`), monolito modular, microsserviços (`aprofunda: 'quando-separar-um-servico'`), base62, colisão, esqueleto ambulante, pipeline de entrega e SLO.
-- **Crescimento** (`encurtador-crescimento.ts`, M04, ~15 min): seis meses depois, golpistas, cliques para contar e um link viral. Ensina limite por origem (`aprofunda: 'limite-de-uso-e-cotas'`), esquema do endereço, instância, balanceador, sem estado e N+1 (`aprofunda: 'mais-de-um-servidor'`), bloqueio de linha (`aprofunda: 'edicao-concorrente'`) e gargalo.
+- **Crescimento** (`encurtador-crescimento.ts`, M04, ~15 min): seis meses depois, golpistas, cliques para contar e um link viral. Ensina limite por origem (`aprofunda: 'limite-de-uso-e-cotas'`), esquema do endereço, instância, balanceador, sem estado e N+1 (`aprofunda: 'mais-de-um-servidor'`) e gargalo. Bloqueio de linha, que ele ensinava de passagem, passou para Edição concorrente (M03) quando ela foi escrita.
 
 Clássicos de entrevista (Alex Xu vol. 1/2, Grokking, roadmap.sh, `entrevistas/system-design`) com caso na trilha: encurtador, autenticação, notificações, feed, chat, álbum (Drive), checkout e carteira (pagamentos, ledger), API gateway e rate limiter (M08), ingressos (reserva), autocomplete e top-K, leaderboard, edição colaborativa, proximidade e corrida (entregador), streaming de vídeo, agregador de cliques, chat com LLM (assistente), gerador de IDs (M13) e métricas e alertas (M05).
 
@@ -147,4 +146,30 @@ Escrito em 2026-12-08, a partir de `docs/planejamento/modulos/02-contas-e-permis
 O caso **Área do aluno da escola de idiomas** (16 passos, ~30 min) ensina pulverização de senhas, expiração por inatividade, escopo do papel, permissão por campo e reautenticação. Diferenças do doc: no diagrama do caso, o mural da turma liga-se à área do aluno (e não a alunos e professores) para caber na grade; na troca de e-mail, a recomendada pede "a senha de novo", porque responsáveis ainda não têm segundo fator nesse passo.
 
 `verificar_trilha.py` passou a aceitar, no doc de um módulo já escrito, os conceitos ensinados pelo próprio item do doc (lição ou caso). Continua pendente a lista única de `MetricId` (cada item do M02 definiu as suas métricas).
+
+## Módulo 03 escrito
+
+Escrito em 2026-12-08, a partir de `docs/planejamento/modulos/03-dados-que-nao-se-corrompem.md`. As nove lições estão em `site/src/cases/licoes-dados.ts`, com o Sebo Folha Seca e as atendentes Ana, Beto e Clara como fio condutor; o caso está em `site/src/cases/lista-de-tarefas.ts`. Cada lição abre com revisão e fecha com transferência, e ensina:
+
+- L1 Modelar as tabelas: um para muitos, muitos para muitos, tabela de ligação, normalizar
+- L2 Chave estrangeira: chave estrangeira, registro órfão, apagar em cascata, impedir exclusão
+- L3 Validação de entrada: fronteira de confiança, validação de entrada, restrição no banco, lista de permitidos, regra de negócio
+- L4 Erros que ajudam: erro esperado, mensagem acionável, juntar os erros, falha inesperada, protocolo do erro
+- L5 Transação: escrita pela metade, transação, confirmar e desfazer, fronteira da transação
+- L6 Edição concorrente: atualização perdida, última escrita vence, bloqueio de linha, versão do registro, escrita condicional
+- L7 Datas e horas: fuso horário, instante, UTC, data civil
+- L8 Consulta lenta: plano da consulta, varredura completa, tempo total no banco, índice composto
+- L9 Testes automatizados: teste automatizado, regressão, teste de unidade, teste de integração, pirâmide de testes
+
+O caso **Lista de tarefas da equipe** (16 passos, ~30 min) ensina desativar em vez de apagar e sucesso parcial. `bloqueio-de-linha` saiu do crescimento do encurtador e passou a ser ensinado em Edição concorrente; o `ensina` correspondente saiu do `modulos.ts`. Em Autenticação (M02), "no mesmo instante" virou "no mesmo momento", porque `instante` agora é conceito.
+
+Diferenças do doc:
+
+- Os itens do pedido apontam para o **exemplar**, não para o livro (cada exemplar é único); o script de limpeza apaga exemplares parados.
+- Validação de entrada usa a quantidade de 1 a 5 em **itens novos com estoque** (sacolas, marcadores), porque um exemplar usado não tem quantidade.
+- Datas e horas ensina fuso horário no problema (o corte à meia-noite de Londres), antes da decisão, para as opções poderem falar de fuso.
+- Consulta lenta: na opção do cache, o banco fica em 7,5 h por dia (≈30 mil das 50 mil aberturas ainda caem numa categoria expirada) em vez de 9 h; a recomendada vai a 15 ms e 0,2 h por dia.
+- Testes automatizados: o pipeline passa de 6 para 8 min com os testes.
+- "Confirmar e desfazer" não tem `commit` nem `rollback` como formas, para não colidir com o commit do controle de versão.
+- No caso, `acesso` e `regressao` são `origem: 'ilustrativo'`, como o estado do caso do M02.
 
