@@ -7,6 +7,8 @@ import { licoesDados } from './licoes-dados';
 import { listaDeTarefas } from './lista-de-tarefas';
 import { licoesArquivos } from './licoes-arquivos';
 import { albumDeFotos } from './album-de-fotos';
+import { licoesVer } from './licoes-ver';
+import { deliveryDeMadrugada } from './delivery-de-madrugada';
 import { mural } from './mural-de-avisos';
 import { modulos, planejados } from './modulos';
 import type { Case, Conceito, Entity, Hud, ItemTrilha, Link, SceneDelta, Step } from './types';
@@ -14,7 +16,7 @@ import { isDecision, isPlanejado } from './types';
 
 export { modulos };
 export { tintaNivel, tintas } from './modulos';
-export const cases: Case[] = [...licoesFundamentos, mural, encurtador, ...licoesContas, areaDoAluno, ...licoesDados, listaDeTarefas, ...licoesArquivos, albumDeFotos, encurtadorCrescimento];
+export const cases: Case[] = [...licoesFundamentos, mural, encurtador, ...licoesContas, areaDoAluno, ...licoesDados, listaDeTarefas, ...licoesArquivos, albumDeFotos, encurtadorCrescimento, ...licoesVer, deliveryDeMadrugada];
 
 const ordemModulo = new Map(modulos.map((m, i) => [m.id, i]));
 

@@ -502,7 +502,7 @@ export const encurtador = {
       callout: { tone: 'ideia', text: 'Medir vem antes de otimizar: os próximos passos só existem porque há números.' },
       diff: [
         { op: '+', text: 'Pipeline, teste ponta a ponta, cópia de segurança' },
-        { op: '+', text: 'Métricas e SLO de 99,9%' },
+        { op: '+', text: 'Medições e SLO de 99,9%' },
       ],
       hud: { p99: 14, disp: 99.95, custo: 320 },
       scene: { update: [{ id: 'app', meta: 'SLO 99,9% · medido' }] },
