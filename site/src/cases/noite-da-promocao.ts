@@ -8,6 +8,7 @@ import { metricasMudar } from './licoes-mudar';
 const M = {
   errados: { id: 'errados', curto: 'Errados', label: 'Pedidos com erro ou desconto errado na sexta', unit: '', origem: 'calculado', better: 'down', format: 'int', icon: 'alvo' },
   travada: { id: 'travada', curto: 'Travada', label: 'Tabela de pedidos travada no deploy (previsto)', unit: 'min', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'relogio' },
+  apagados: { id: 'apagados', curto: 'Apagados', label: 'Pedidos apagados ou não feitos', unit: '', origem: 'calculado', better: 'down', format: 'int', icon: 'bandeira' },
   parado: { id: 'parado', curto: 'Fora', label: 'Minutos fora do ar nesta semana', unit: 'min', origem: 'calculado', better: 'down', format: 'int', icon: 'relogio' },
 } satisfies Record<string, MetricDef>;
 
@@ -32,7 +33,7 @@ export const noiteDaPromocao = {
     { id: 'P4', text: 'Ano passado: o deploy das 18h parou o site 3 min (3 × 3,3 ≈ 10 pedidos) e trouxe um defeito que quebrava 40% dos pedidos com cupom. Como ≈7,5% dos pedidos usam cupom, eram 3% do total: ≈12 pedidos das 18h03 às 20h e, na promoção, 50 × 3% = 1,5 por minuto. O suporte percebeu às 21h; a volta saiu às 21h30: 90 × 1,5 = 135. Total: ≈157 pedidos.' },
     { id: 'P5', text: 'Este ano, o cupom da promoção (SEXTA20, 20% de desconto) vale das 20h à meia-noite. ≈1 em 20 pedidos da noite o usa: 2,5 por minuto.' },
   ],
-  metrics: [M.errados, metricasMudar.recuperar, metricasMudar.vazamento, M.travada, M.parado, metricasMudar.errosDeploy, metricasMudar.exposicao],
+  metrics: [M.errados, metricasMudar.recuperar, metricasMudar.vazamento, M.travada, M.parado, metricasMudar.errosDeploy, metricasMudar.exposicao, M.apagados],
   steps: [
     {
       id: 'pedido',
@@ -50,7 +51,7 @@ export const noiteDaPromocao = {
         { op: '+', text: 'Versão 2.41: frete grátis e origem do cupom' },
       ],
       hud: { errados: 157, recuperar: 210 },
-      hudTargets: { errados: 60, recuperar: 20 },
+      hudTargets: { errados: 70, recuperar: 30 },
       scene: {
         add: [
           { id: 'pessoa', kind: 'ator', label: 'Suporte', col: 0, row: 0, meta: 'viu às 21h' },
@@ -89,7 +90,7 @@ export const noiteDaPromocao = {
       exercicio: 'revisao',
       short: 'Revisão',
       title: 'Lembra da lição Métricas?',
-      prompt: 'No ano passado, o painel mostrava 3% de erro no total, e ninguém se alarmou. Que mudança no painel teria mostrado o problema às 20h?',
+      prompt: 'No ano passado, o painel mostrava 3% de erro no total, e ninguém se alarmou. Que mudança no painel teria mostrado o problema logo depois das 18h?',
       body: ['Uma pergunta de uma lição anterior, antes de começar. Responda de cabeça.'],
       options: [
         {
@@ -122,7 +123,7 @@ export const noiteDaPromocao = {
     {
       id: 'homologacao',
       kind: 'decisao',
-      short: 'Homologação',
+      short: 'Ensaio',
       title: 'Funcionou na homologação',
       prompt: 'Quarta. Na homologação, o script da coluna nova (origem do cupom, obrigatória e ligada a cupons) levou 200 ms. O que fazer antes de sexta?',
       body: [
@@ -203,7 +204,7 @@ export const noiteDaPromocao = {
       title: 'A coluna nova na tabela de pedidos',
       prompt: 'Quinta à tarde. Como criar a coluna "origem do cupom" na tabela de 2 milhões de pedidos?',
       body: [
-        'O script trava a tabela ≈4 min (passo anterior). O painel mostra o tempo previsto de tabela travada e os minutos fora do ar nesta semana.',
+        'No ensaio de quarta, o script travou a tabela ≈4 min. O painel mostra o tempo previsto de tabela travada e os minutos fora do ar nesta semana.',
       ],
       options: [
         {
@@ -248,13 +249,64 @@ export const noiteDaPromocao = {
       objetivo: 0,
     },
     {
+      id: 'troca',
+      kind: 'decisao',
+      short: 'Troca',
+      title: 'Erros na troca de instâncias',
+      prompt: 'Quinta, ensaio da troca na homologação, agora com 2 instâncias: cada instância trocada fecha na hora e derruba as requisições dos ≈10 s em que ainda recebe. O que mudar antes de sexta?',
+      body: [
+        'Na produção, trocando as 6 uma a uma à tarde, seriam ≈11 requisições com erro por deploy: 66 ÷ 6 = 11 por minuto em cada instância, ≈1,8 em 10 s. O painel mostra os erros por deploy e os minutos fora do ar nesta semana.',
+      ],
+      options: [
+        {
+          id: 'banco',
+          label: 'Uma verificação que também testa o banco, para tirar a instância com problema',
+          consequence: 'No pico, o banco fica lento de vez em quando. Às 20h30, lento por 1 min, as 6 instâncias falham juntas na verificação e o balanceador tira todas: 1 min fora do ar no pico. E as trocas continuam derrubando ≈11 requisições.',
+          hud: { parado: 1, 'erros-deploy': 11 },
+          scene: { update: [{ id: 'app', meta: 'as 6 fora às 20h30', state: 'falha' }] },
+        },
+        {
+          id: 'devagar',
+          label: 'Trocar uma instância a cada 5 min, para os erros não se juntarem',
+          consequence: 'As 6 trocas levam 30 min, e cada uma ainda derruba ≈1,8 requisição: os mesmos ≈11, espalhados.',
+          hud: { 'erros-deploy': 11 },
+          scene: { update: [{ id: 'pipeline', meta: 'uma a cada 5 min', state: 'adiado' }] },
+        },
+        {
+          id: 'saida',
+          label: 'Só receber depois de pronta e, ao sair, esperar, terminar e fechar',
+          consequence: 'A instância nova entra quando a prontidão passa; a velha avisa que não está pronta, espera ≈10 s ainda atendendo, drena os pedidos e sai. Nenhuma das duas perguntas olha o banco.',
+          hud: { 'erros-deploy': 0 },
+        },
+      ],
+      recommended: 'saida',
+      explanation: [
+        'Prontidão e vivacidade separadas, sem o banco, e desligamento gracioso na saída, ensaiados na homologação na quinta. As trocas de sexta à tarde vão passar sem erro, e a lentidão do banco às 20h30 deixa o site devagar por 1 min, não fora.',
+      ],
+      diff: [
+        { op: '+', text: 'Prontidão e vivacidade sem o banco' },
+        { op: '+', text: 'Saída em ordem: espera, drena, fecha' },
+        { op: '~', text: 'Erros por deploy previstos: 11 → 0' },
+      ],
+      hud: { 'erros-deploy': 0 },
+      hudTargets: { 'erros-deploy': 0 },
+      scene: {
+        trace: [
+          { link: 'pipe-hom', kind: 'req', note: 'ensaio da troca' },
+          { link: 'pipe-hom', kind: 'res', reverse: true, note: '0 erros' },
+        ],
+      },
+      aprofundar: ['infraestrutura-e-runtime/10-verificacoes-de-saude-e-prontidao', 'infraestrutura-e-runtime/11-desligamento-gracioso'],
+      objetivo: 1,
+    },
+    {
       id: 'quando',
       kind: 'decisao',
       short: 'Quando',
       title: 'Quando pôr a 2.41 no ar',
       prompt: 'Quando e como pôr a versão 2.41 no ar na sexta?',
       body: [
-        'O painel mostra os erros por deploy e os minutos fora do ar nesta semana. Hoje, cada instância trocada fecha na hora e derruba as requisições dos ≈10 s seguintes.',
+        'O painel mostra os erros por deploy e os minutos fora do ar nesta semana. Desde o ensaio de quinta, trocar uma instância por vez não derruba requisições.',
       ],
       conceitos: [
         {
@@ -274,16 +326,16 @@ export const noiteDaPromocao = {
         },
         {
           id: 'vinte',
-          label: 'Às 20h05, logo depois de abrir a promoção, para tudo estrear junto',
-          consequence: 'A troca das 6 instâncias cai no pico, com 15 vezes o movimento da tarde: ≈165 requisições com erro, e qualquer defeito da 2.41 aparece já com 50 pedidos por minuto.',
-          hud: { 'erros-deploy': 165 },
+          label: 'Às 20h05, logo depois de abrir a promoção, trocando uma instância por vez',
+          consequence: 'A troca não derruba requisições, mas cai no pico, sem canário antes: qualquer defeito da 2.41 aparece já com 50 pedidos por minuto, e não sobra tempo de voltar antes de a noite encher.',
+          hud: {},
           scene: { update: [{ id: 'app', meta: 'troca no pico', state: 'sobrecarga' }] },
         },
         {
           id: 'tarde',
           label: 'Às 14h, por canário, e em todas as instâncias até as 16h',
-          consequence: 'Uma instância 2.41 com 10% dos pedidos das 14h às 15h, comparada às 2.40; depois 50% e 100% até as 16h. Sem parar o site; as trocas ainda derrubam ≈11 requisições (66 ÷ 6 = 11 por minuto em cada instância, ≈1,8 em 10 s, nas 6).',
-          hud: { 'erros-deploy': 11, parado: 0 },
+          consequence: 'Uma instância 2.41 com 10% dos pedidos das 14h às 15h, comparada às 2.40; depois 50% e 100% até as 16h. Sem parar o site e sem erro nas trocas.',
+          hud: { 'erros-deploy': 0, parado: 0 },
         },
       ],
       recommended: 'tarde',
@@ -294,8 +346,7 @@ export const noiteDaPromocao = {
         { op: '+', text: 'Janela: sexta 14h–16h; depois, só emergência' },
         { op: '+', text: 'Canário 2.41: 10% das 14h às 15h' },
       ],
-      hud: { 'erros-deploy': 11, parado: 0 },
-      hudTargets: { 'erros-deploy': 0 },
+      hud: { 'erros-deploy': 0, parado: 0 },
       scene: {
         add: [{ id: 'canario', kind: 'servico', label: 'App 2.41', col: 1, row: 0, meta: '10%' }],
         addLinks: [
@@ -313,60 +364,9 @@ export const noiteDaPromocao = {
       objetivo: 1,
     },
     {
-      id: 'troca',
-      kind: 'decisao',
-      short: 'Troca',
-      title: 'Erros na troca de instâncias',
-      prompt: '14h10. Cada instância trocada derruba os pedidos dos 10 s em que ainda recebe e já fechou. O que mudar antes de crescer o canário?',
-      body: [
-        'O painel mostra os erros por deploy e os minutos fora do ar nesta semana.',
-      ],
-      options: [
-        {
-          id: 'banco',
-          label: 'Uma verificação que também testa o banco, para tirar a instância com problema',
-          consequence: 'No pico, o banco fica lento de vez em quando. Às 20h30, lento por 1 min, as 6 instâncias falham juntas na verificação e o balanceador tira todas: 1 min fora do ar no pico. E as trocas continuam derrubando ≈11 requisições.',
-          hud: { parado: 1 },
-          scene: { update: [{ id: 'app', meta: 'as 6 fora às 20h30', state: 'falha' }] },
-        },
-        {
-          id: 'devagar',
-          label: 'Trocar uma instância a cada 5 min, para os erros não se juntarem',
-          consequence: 'As 6 trocas levam 30 min, e cada uma ainda derruba ≈1,8 requisição: os mesmos ≈11, espalhados.',
-          hud: {},
-          scene: { update: [{ id: 'canario', meta: 'uma a cada 5 min', state: 'adiado' }] },
-        },
-        {
-          id: 'saida',
-          label: 'Só receber depois de pronta e, ao sair, esperar, terminar e fechar',
-          consequence: 'A instância nova entra quando a prontidão passa; a velha avisa que não está pronta, espera ≈10 s ainda atendendo, drena os pedidos e sai. Nenhuma das duas perguntas olha o banco.',
-          hud: { 'erros-deploy': 0 },
-        },
-      ],
-      recommended: 'saida',
-      explanation: [
-        'Prontidão e vivacidade separadas, sem o banco, e desligamento gracioso na saída. As trocas das 14h às 16h passam sem erro, e a lentidão do banco às 20h30 deixa o site devagar por 1 min, não fora.',
-      ],
-      diff: [
-        { op: '+', text: 'Prontidão e vivacidade sem o banco' },
-        { op: '+', text: 'Saída em ordem: espera, drena, fecha' },
-        { op: '~', text: 'Erros por deploy: 11 → 0' },
-      ],
-      hud: { 'erros-deploy': 0 },
-      scene: {
-        update: [{ id: 'canario', meta: 'pronta: 10%' }],
-        trace: [
-          { link: 'bal-canario', kind: 'req', note: 'pronta?' },
-          { link: 'bal-canario', kind: 'res', reverse: true, note: 'sim' },
-        ],
-      },
-      aprofundar: ['infraestrutura-e-runtime/10-verificacoes-de-saude-e-prontidao', 'infraestrutura-e-runtime/11-desligamento-gracioso'],
-      objetivo: 1,
-    },
-    {
       id: 'canario-tarde',
       kind: 'tradeoff',
-      short: 'O que não viu',
+      short: 'Não viu',
       title: 'O que o canário da tarde não vê',
       body: [
         '15h. Em 1 h, a fatia de 10% atendeu ≈20 pedidos, 1 ou 2 com algum cupom e nenhum com o SEXTA20, que só vale a partir das 20h. A 2.41 errou igual à 2.40, e às 16h está em todas as instâncias.',
@@ -381,6 +381,7 @@ export const noiteDaPromocao = {
       hud: {},
       scene: {
         remove: ['canario'],
+        removeLinks: ['pessoa-clientes'],
         update: [
           { id: 'app', label: 'App 2.41', meta: '6 instâncias' },
           { id: 'pessoa', label: 'Bia', meta: 'plantão' },
@@ -473,22 +474,22 @@ export const noiteDaPromocao = {
         {
           id: 'corrigir',
           label: 'Achar o defeito do SEXTA20 e publicar a correção, passando pelo canário',
-          consequence: 'Achar, corrigir, testar e passar pelo canário: ≈1 h. Das 20h às 21h12, 72 min × 2,5 = 180 pedidos errados, metade deles com desconto em dobro.',
-          hud: { errados: 180, recuperar: 72 },
+          consequence: 'Achar e testar a correção leva até ≈20h55; o canário, mesmo encurtado para 30 min, e a troca das 6 levam mais ≈45. Das 20h às 21h40, 100 min × 2,5 = 250 pedidos errados, metade deles com desconto em dobro.',
+          hud: { errados: 250, recuperar: 100 },
           scene: { update: [{ id: 'pessoa', meta: 'caçando o defeito' }] },
         },
         {
           id: 'backup',
           label: 'Restaurar a cópia do banco de antes do deploy das 14h',
-          consequence: '45 min fora do ar no pico, e os ≈1.800 pedidos feitos das 14h às 20h12 apagados. E a 2.41 continua no ar: às 20h57, ainda é preciso voltar a versão, mais 5 min. Pedidos errados: 12 × 2,5 antes e 5 × 2,5 depois, ≈42.',
-          hud: { errados: 42, recuperar: 62, parado: 45 },
+          consequence: '45 min fora do ar no pico: 45 × 50 = 2.250 pedidos não feitos. Os ≈1.800 feitos das 14h às 20h12 (6 h × 200 + 12 min × 50) são apagados. E a 2.41 continua no ar: às 20h57, ainda é preciso voltar a versão, mais 12 min. Pedidos errados: 30 antes e ≈15 durante a volta, ≈45.',
+          hud: { errados: 45, recuperar: 69, parado: 45, apagados: 4050 },
           scene: { update: [{ id: 'banco', state: 'falha' }] },
         },
         {
           id: 'voltar',
           label: 'Voltar para a 2.40, que está guardada e lê a tabela como está',
-          consequence: 'O pipeline põe a 2.40 nas 6 instâncias, uma a uma, sem erro na troca: às 20h17, o SEXTA20 volta a funcionar, porque a 2.40 aplica qualquer cupom da tabela. O frete grátis, que é código da 2.41, sai junto. Das 20h às 20h17: 17 × 2,5 ≈ 42 pedidos errados.',
-          hud: { errados: 42, recuperar: 17 },
+          consequence: 'O pipeline põe a 2.40 nas 6 instâncias, uma a uma (2 min cada), sem erro na troca: às 20h24, o SEXTA20 volta a funcionar, porque a 2.40 aplica qualquer cupom da tabela. O frete grátis, que é código da 2.41, sai junto. Das 20h às 20h12, 12 × 2,5 = 30 pedidos errados; durante a volta, metade das instâncias em média, 12 × 2,5 ÷ 2 = 15. ≈45 no total.',
+          hud: { errados: 45, recuperar: 24 },
         },
       ],
       recommended: 'voltar',
@@ -497,20 +498,20 @@ export const noiteDaPromocao = {
         'Às 20h10, o Caio quis publicar um ajuste no texto do frete. Com o alarme tocando, nada entra: é **congelar mudanças**. Se o painel melhorar, todos sabem que foi a volta à 2.40.',
       ],
       diff: [
-        { op: '~', text: '20h17: App 2.41 → 2.40' },
+        { op: '~', text: '20h24: App 2.41 → 2.40' },
         { op: '+', text: 'Congelado: nada mais entra enquanto o alarme toca' },
       ],
-      hud: { errados: 42, recuperar: 17 },
+      hud: { errados: 45, recuperar: 24 },
       scene: {
         update: [
-          { id: 'app', label: 'App 2.40', meta: 'voltou às 20h17' },
+          { id: 'app', label: 'App 2.40', meta: 'voltou às 20h24' },
           { id: 'chaves', meta: 'frete: desligado' },
           { id: 'pipeline', meta: 'congelado' },
         ],
         trace: [
           { link: 'bal-app', kind: 'falha', note: 'SEXTA20: erro' },
           { link: 'pipe-app', kind: 'req', note: 'volta à 2.40' },
-          { link: 'bal-app', kind: 'res', reverse: true, note: '20h17: ok' },
+          { link: 'bal-app', kind: 'res', reverse: true, note: '20h24: ok' },
         ],
       },
       aprofundar: ['entrega-continua/12-rollback-e-roll-forward', 'entrega-continua/14-governanca-de-mudancas'],
@@ -522,26 +523,26 @@ export const noiteDaPromocao = {
       short: 'Efeitos',
       title: 'O que voltar atrás não desfaz',
       body: [
-        '20h20. A loja está normal, sem o frete grátis, que saiu com a 2.41 e só volta com a correção; a promoção segue com o SEXTA20. Mas a 2.40 não desfaz o que a 2.41 fez em 17 min: ≈21 pedidos foram pagos com 40% de desconto, e o e-mail de confirmação de cada um já saiu, com o valor errado. Outros ≈21 clientes viram erro e desistiram.',
-        'A loja decide honrar o preço. Um script corrige o registro dos ≈21 pedidos e manda a cada cliente um e-mail explicando o que houve. Ele é revisado por outra pessoa, roda primeiro em modo de ensaio (mostra o que faria, sem fazer) e é idempotente: só pega pedidos ainda não marcados, então rodar duas vezes não manda dois e-mails. Os ≈21 que desistiram recebem o SEXTA20 válido até domingo.',
+        '20h25. A loja está normal, sem o frete grátis, que saiu com a 2.41 e só volta com a correção; a promoção segue com o SEXTA20. Mas a 2.40 não desfaz o que a 2.41 fez em 24 min: ≈22 pedidos foram pagos com 40% de desconto, e o e-mail de confirmação de cada um já saiu, com o valor errado. Outros ≈23 clientes viram erro e desistiram.',
+        'A loja decide honrar o preço. Um script corrige o registro dos ≈22 pedidos e manda a cada cliente um e-mail explicando o que houve. Ele é revisado por outra pessoa, roda primeiro em modo de ensaio (mostra o que faria, sem fazer) e é idempotente: só pega pedidos ainda não marcados, então rodar duas vezes não manda dois e-mails. Os ≈23 que desistiram recebem o SEXTA20 válido até domingo.',
       ],
       conceitos: [
         {
           id: 'efeito-que-nao-volta',
           termo: 'O que voltar atrás não desfaz',
-          texto: 'Voltar a versão para o estrago, mas não desfaz o que já saiu do sistema: dinheiro cobrado, e-mail enviado, pedido gravado errado. Isso se corrige à parte, com um script revisado e idempotente, e avisando os clientes.',
+          texto: 'Voltar a versão interrompe o estrago, mas não desfaz o que já saiu do sistema: dinheiro cobrado, e-mail enviado, pedido gravado errado. Isso se corrige à parte, com um script revisado e idempotente, e avisando os clientes.',
         },
       ],
       callout: { tone: 'cuidado', text: 'Ao voltar a versão, pergunte logo: o que ela já fez lá fora? Cobranças e mensagens não voltam com o código.' },
       diff: [
-        { op: '+', text: 'Script revisado, em ensaio e idempotente para os ≈21 pedidos' },
+        { op: '+', text: 'Script revisado, em ensaio e idempotente para os ≈22 pedidos' },
         { op: '+', text: 'E-mail a cada cliente afetado; SEXTA20 até domingo' },
       ],
       hud: {},
       scene: {
         update: [{ id: 'chaves', meta: 'frete: fora' }],
         trace: [
-          { link: 'app-fila', kind: 'req', note: '21 e-mails' },
+          { link: 'app-fila', kind: 'req', note: '22 e-mails' },
           { link: 'fila-trab', kind: 'req' },
           { link: 'trab-email', kind: 'req', note: 'uma vez só' },
         ],
@@ -554,7 +555,7 @@ export const noiteDaPromocao = {
       kind: 'decisao',
       short: '20h38',
       title: 'Só um número na configuração',
-      prompt: '20h38. O alarme parou. O gerente de vendas pede para subir o limite de itens por pedido de 20 para 50, agora. Como fazer a mudança?',
+      prompt: '20h38. O alarme parou. O gerente de vendas pede para subir o limite de itens por pedido de 20 para 50, agora: kits com mais de 20 itens, o produto mais vendido da noite, estão sendo recusados. A dona aprova como exceção à janela. Como fazer a mudança?',
       body: [
         'Não há código novo: é só um número na configuração, que as 6 instâncias leem. O painel mostra os pedidos errados na sexta e o tempo para voltar ao normal.',
       ],
@@ -569,33 +570,33 @@ export const noiteDaPromocao = {
         {
           id: 'direto',
           label: 'Editar o valor direto na configuração, que as 6 instâncias leem em segundos',
-          consequence: 'Em segundos, o checkout quebra nas 6: o cálculo de estoque não foi feito para tantos itens num pedido. Ninguém liga a queda a um número mudado à mão: 6 min até alguém desfazer, 6 × 50 = 300 pedidos com erro. Na noite, 42 + 300 = 342.',
-          hud: { errados: 342, recuperar: 6 },
+          consequence: 'Em segundos, o checkout quebra nas 6: o cálculo de estoque não foi feito para tantos itens num pedido. Ninguém liga a queda a um número mudado à mão: 6 min até alguém desfazer, 6 × 50 = 300 pedidos com erro. Na noite, 45 + 300 = 345.',
+          hud: { errados: 345, recuperar: 6 },
           scene: { update: [{ id: 'app', meta: 'limite 50: quebrou', state: 'falha' }] },
         },
         {
           id: 'tabela',
           label: 'Gravar o limite numa tabela de ajustes no banco, que o App lê a cada pedido',
-          consequence: 'Parece diferente, mas é a mesma coisa: as 6 instâncias leem o valor novo no pedido seguinte. 6 min até achar e desfazer: 342 pedidos errados na noite.',
-          hud: { errados: 342, recuperar: 6 },
+          consequence: 'Parece diferente, mas é a mesma coisa: as 6 instâncias leem o valor novo no pedido seguinte. 6 min até achar e desfazer: 345 pedidos errados na noite.',
+          hud: { errados: 345, recuperar: 6 },
           scene: { update: [{ id: 'banco', meta: 'limite 50', state: 'falha' }] },
         },
         {
           id: 'pipeline',
           label: 'Pelo pipeline, como uma versão: revisado, numa instância primeiro',
-          consequence: 'A mudança passa pela revisão e entra numa instância só, com marca no painel. O checkout quebra nela (o cálculo de estoque não foi feito para 50 itens), o alarme compara com as outras 5, e o pipeline volta sozinho em 2 min: ≈50 ÷ 6 × 2 ≈ 17 pedidos com erro. Na noite, 42 + 17 = 59.',
-          hud: { errados: 59, recuperar: 2 },
+          consequence: 'A mudança passa pela revisão e entra numa instância só, com marca no painel. O checkout quebra nela (o cálculo de estoque não foi feito para 50 itens), o alarme compara com as outras 5, e o pipeline volta sozinho em 2 min: ≈50 ÷ 6 × 2 ≈ 17 pedidos com erro. Na noite, 45 + 17 = 62.',
+          hud: { errados: 62, recuperar: 2 },
         },
       ],
       recommended: 'pipeline',
       explanation: [
-        '**Configuração também é mudança**: o limite de itens passou pelo mesmo caminho da 2.41. Fora da janela, a dona aceitou a mudança como exceção, e a exceção não pulou nenhuma etapa. O defeito ficou numa instância por 2 min, em vez de nas 6 por 6 min.',
+        '**Configuração também é mudança**: o limite de itens passou pelo mesmo caminho da 2.41. A exceção à janela foi aprovada pela dona, e não pulou nenhuma etapa. O defeito ficou numa instância por 2 min, em vez de nas 6 por 6 min.',
       ],
       diff: [
         { op: '+', text: 'Configuração pelo pipeline: revisão, 1 instância, volta sozinha' },
         { op: '~', text: 'Limite 50: 17 pedidos com erro em vez de 300' },
       ],
-      hud: { errados: 59, recuperar: 2 },
+      hud: { errados: 62, recuperar: 2 },
       scene: {
         update: [{ id: 'pipeline', meta: 'config em 1' }],
         trace: [
@@ -649,8 +650,8 @@ export const noiteDaPromocao = {
       short: 'Resumo',
       title: 'A noite que não se perdeu',
       body: [
-        'A homologação com o volume de verdade achou a tabela travada na quarta. A 2.41 foi juntada em pedaços na quinta, a coluna nova entrou em passos, e a versão foi ao ar às 14h, na **janela de mudança**, por canário e sem erros na troca. O frete grátis ligou aos poucos.',
-        'Às 20h12, o defeito que o canário da tarde não podia ver apareceu. Com as mudanças **congeladas**, a volta à 2.40 levou 5 min (o frete grátis saiu junto, até a correção), e o script cuidou do **que voltar atrás não desfaz**. Às 20h38, a **configuração** passou pelo mesmo caminho do código. A noite fechou com ≈59 pedidos errados, contra ≈157 no ano passado, e 17 min no pior incidente, contra 210.',
+        'A homologação com o volume de verdade achou a tabela travada na quarta. A 2.41 foi juntada em pedaços na quinta, a coluna nova entrou em passos, e a troca de instâncias foi ensaiada; a versão foi ao ar às 14h, na **janela de mudança**, por canário e sem erros na troca. O frete grátis ligou aos poucos.',
+        'Às 20h12, o defeito que o canário da tarde não podia ver apareceu. Com as mudanças **congeladas**, a volta à 2.40 levou 12 min (o frete grátis saiu junto, até a correção), e o script cuidou do **que voltar atrás não desfaz**. Às 20h38, a **configuração** passou pelo mesmo caminho do código. A noite fechou com ≈62 pedidos errados, contra ≈157 no ano passado, e 24 min no pior incidente, contra 210.',
       ],
       callout: { tone: 'ideia', text: 'Mudar sem derrubar é decidir antes: quando entra, quem vê primeiro, que número decide e como se volta.' },
       diff: [],

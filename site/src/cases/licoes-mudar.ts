@@ -19,7 +19,7 @@ export const metricasMudar = {
   vazamento: { id: 'vazamento', curto: 'Exposto', label: 'Dado pessoal exposto', unit: '', origem: 'ilustrativo', better: 'down', format: 'estado', icon: 'escudo' },
   junta: { id: 'junta', curto: 'Juntar', label: 'Tempo para juntar o trabalho (por pacote)', unit: 'h', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'relogio' },
   vermelho: { id: 'vermelho', curto: 'Quebrado', label: 'Horas por semana com o build quebrado', unit: 'h', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'bandeira' },
-  build: { id: 'build', curto: 'Build', label: 'Tempo do build', unit: 'min', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'cronometro' },
+  build: { id: 'build', curto: 'Conferir', label: 'Minutos para conferir cada junção', unit: 'min', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'cronometro' },
   comErro: { id: 'com-erro', curto: 'Com erro', label: 'Agendamentos com erro até perceber e voltar', unit: '', origem: 'calculado', better: 'down', format: 'int', icon: 'alvo' },
   fora: { id: 'fora', curto: 'Fora', label: 'Minutos fora do ar por mês', unit: 'min', origem: 'calculado', better: 'down', format: 'int', icon: 'relogio' },
   instancias: { id: 'instancias', curto: 'Instâncias', label: 'Instâncias no ar durante a troca', unit: '', origem: 'calculado', better: 'down', format: 'int', icon: 'pecas' },
@@ -228,7 +228,7 @@ export const ambientesIguais = {
         },
         {
           id: 'pacote-proprio',
-          label: 'O mesmo tipo de banco, mas um pacote só da homologação, com os endereços de teste no código',
+          label: 'O mesmo tipo de banco e 2 instâncias, mas um pacote só da homologação, com os endereços de teste no código',
           consequence: 'O banco ajuda, mas o que foi testado não é o que vai ao ar: o pacote da produção é gerado de novo, com outro código dentro. ≈2 defeitos por mês ainda escapam pela diferença entre os dois pacotes.',
           hud: { escapam: 2, custo: 500 },
           scene: {
@@ -392,7 +392,7 @@ export const integracaoContinua = {
   ],
   premises: [
     { id: 'P1', text: 'O time da Bicho Feliz tem 3 pessoas (Rita, Davi e Lia). O "pacote de banhos" levou 3 semanas, cada pessoa no seu ramo.' },
-    { id: 'P2', text: 'Juntar os três ramos levou 2 dias de uma pessoa: 16 h. O build ficou quebrado da quinta à tarde à sexta à noite: ≈12 h naquela semana.' },
+    { id: 'P2', text: 'Juntar os três ramos levou 2 dias de uma pessoa: 16 h. O build ficou quebrado da quinta à tarde à sexta à noite: ≈12 h de expediente naquela semana.' },
     { id: 'P3', text: 'O pipeline compila e roda os testes de unidade e de integração em ≈8 min. Os testes que abrem o site e clicam como o cliente levam mais ≈40 min.' },
     { id: 'P4', text: 'Juntando todo dia, cada pessoa junta 2 a 3 vezes: ≈8 junções por dia.' },
   ],
@@ -510,7 +510,7 @@ export const integracaoContinua = {
           id: 'tela',
           label: 'Juntar todo dia, rodando antes de cada junção também os testes que clicam na tela',
           consequence: 'Cada junção espera 8 + 40 ≈ 50 min. O time junta menos para não esperar, e os pedaços voltam a ficar grandes: ≈6 h por pacote.',
-          hud: { junta: 6, build: 50 },
+          hud: { junta: 6, vermelho: 1, build: 50 },
           scene: { update: [{ id: 'pipeline', meta: 'testes: 50 min', state: 'sobrecarga' }] },
         },
         {
@@ -639,8 +639,8 @@ export const integracaoContinua = {
         },
         {
           id: 'parar',
-          label: 'Parar: consertar o teste hoje ou desfazer a mudança que o quebrou',
-          consequence: 'Isso: o vermelho é prioridade. Se o teste falha às vezes sem motivo, alguém fica dono de consertá-lo hoje; desligar sem dono não é opção.',
+          label: 'Parar: um dono conserta o teste hoje, ou o tira com prazo para voltar',
+          consequence: 'Isso: o vermelho é prioridade. O teste que falha às vezes sem motivo ganha um dono hoje: ou é consertado, ou sai do build com prazo para voltar. Desligar sem dono não é opção.',
           hud: {},
         },
       ],
@@ -1404,8 +1404,8 @@ export const liberacaoGradual = {
         {
           id: 'sortear',
           label: 'Sortear a cada pedido, com 5% de chance de ver',
-          consequence: 'O mesmo cliente vê o botão numa tela e não vê na seguinte; começa um banho recorrente e não acha onde terminar. Chamados: 3 → 40 por semana.',
-          hud: { 'em-dobro': 4, chamados: 40 },
+          consequence: 'Cada agendamento faz ≈25 pedidos ao servidor, e cada um sorteia de novo: 1 − 0,95²⁵ ≈ 72%, ≈3 em 4 clientes acabam vendo o botão em alguma tela. Na primeira hora, ≈29 mil clientes, 288 banhos recorrentes e ≈58 em dobro. E o botão aparece e some entre uma tela e outra: chamados 3 → 40 por semana.',
+          hud: { 'em-dobro': 58, chamados: 40 },
           scene: { update: [{ id: 'app', meta: 'aparece e some', state: 'falha' }] },
         },
         {
@@ -1680,8 +1680,8 @@ export const migracaoDeEsquemaSemParar = {
         {
           id: 'um-comando',
           label: 'Um comando só, que cria a coluna já obrigatória, rodando no deploy das 14h',
-          consequence: 'Na homologação foram 200 ms; aqui, criar a coluna já obrigatória reescreve a tabela inteira, travada por ≈4 min. Os pedidos param esperando, as conexões do App acabam esperando junto, e o site inteiro para: 2 por segundo × 240 s ≈ 480 requisições com erro, e 4 min fora do ar no mês.',
-          hud: { falham: 480, fora: 4 },
+          consequence: 'Na homologação foram 200 ms; aqui, criar a coluna já obrigatória confere a tabela inteira, linha a linha, com ela travada por ≈4 min. Os pedidos param esperando, as conexões do App acabam esperando junto, e o site inteiro para: 2 por segundo × 240 s ≈ 480 requisições com erro. Com 2 mudanças de tabela por mês, 2 × 4 = 8 min fora do ar por mês.',
+          hud: { falham: 480, fora: 8 },
           scene: { update: [{ id: 'banco', meta: 'travado 4 min', state: 'falha' }] },
         },
         {
@@ -1701,17 +1701,17 @@ export const migracaoDeEsquemaSemParar = {
         {
           id: 'passos',
           label: 'Em passos: coluna opcional, gravar nela, preencher o antigo, só então exigir',
-          consequence: 'Quatro passos, cada um no seu deploy. Criar a coluna opcional é instantâneo; a versão nova grava o porte; o histórico é preenchido aos poucos; e só no fim a coluna vira obrigatória. Nenhum passo trava a tabela por mais que uma fração de segundo.',
+          consequence: 'Quatro passos, cada um no seu deploy. Criar a coluna opcional é instantâneo; a versão nova grava o porte e continua gravando o tamanho; o histórico é preenchido aos poucos; e só no fim a coluna vira obrigatória. Nenhum passo trava a tabela por mais que uma fração de segundo.',
           hud: { falham: 0, fora: 0, p99: 300 },
         },
       ],
       recommended: 'passos',
       explanation: [
-        'Criar uma coluna já obrigatória reescreve a tabela e faz um **bloqueio da tabela inteira**: até a leitura espera. Com 5 mil linhas são 200 ms; com 3 milhões, minutos. O teste na homologação mediu a velocidade, não o tamanho.',
-        'A saída é **expandir, migrar, contrair**: a coluna nasce opcional (expandir), o código e o histórico passam a usá-la (migrar), e ela vira obrigatória só no fim (contrair). Enquanto não contrair, a versão anterior continua funcionando com a tabela nova.',
+        'Criar uma coluna já obrigatória confere a tabela inteira, linha a linha, sob um **bloqueio da tabela inteira**: até a leitura espera. Com 5 mil linhas são 200 ms; com 3 milhões, minutos. O teste na homologação mediu a velocidade, não o tamanho.',
+        'A saída é **expandir, migrar, contrair**: a coluna nasce opcional (expandir), o código grava nas duas e o histórico é preenchido (migrar), e ela vira obrigatória só no fim (contrair). Enquanto não contrair, a versão anterior continua funcionando com a tabela nova.',
       ],
       diff: [
-        { op: '+', text: '1) coluna opcional · 2) versão grava o porte' },
+        { op: '+', text: '1) coluna opcional · 2) versão grava porte e tamanho' },
         { op: '+', text: '3) preencher o histórico · 4) só então obrigatória' },
       ],
       hud: { falham: 0, fora: 0, p99: 300 },
@@ -1746,6 +1746,7 @@ export const migracaoDeEsquemaSemParar = {
       hud: {},
       scene: {
         add: [{ id: 'relatorio', kind: 'arquivo', label: 'Relatório', col: 4, row: 1, meta: 'lendo há 3 min' }],
+        addLinks: [{ id: 'rel-banco', from: 'relatorio', to: 'banco', label: 'lê' }],
         trace: [
           { link: 'script-banco', kind: 'falha', note: '2 s: desiste' },
           { link: 'script-banco', kind: 'req', note: 'tenta de novo' },
@@ -1829,7 +1830,7 @@ export const migracaoDeEsquemaSemParar = {
       short: 'Resumo',
       title: 'Acrescentar, mover, remover por último',
       body: [
-        'A **migração de esquema** de uma tabela grande não pode fazer um **bloqueio da tabela inteira** nem entrar numa **fila atrás do bloqueio** sem timeout. O caminho é **expandir, migrar, contrair**: a coluna nasce opcional, o código passa a gravá-la, o histórico é preenchido em lotes (**preencher em lotes**, ≈8 min) e só no fim ela vira obrigatória. Zero requisições com erro, zero minutos fora do ar.',
+        'A **migração de esquema** de uma tabela grande não pode fazer um **bloqueio da tabela inteira** nem entrar numa **fila atrás do bloqueio** sem timeout. O caminho é **expandir, migrar, contrair**: a coluna nasce opcional, o código passa a gravá-la, o histórico é preenchido aos poucos (**preencher em lotes**, ≈8 min) e só no fim ela vira obrigatória. Zero requisições com erro, zero minutos fora do ar.',
         'Tudo isso deu certo. Mas e quando uma versão vai ao ar e dá errado? É a última lição do módulo.',
       ],
       callout: { tone: 'ideia', text: 'Antes de cada mudança de tabela, pergunte: a versão que está no ar agora continua funcionando depois deste passo?' },
@@ -1844,7 +1845,7 @@ export const voltarAtras = {
   id: 'voltar-atras',
   locale: 'pt-br',
   title: 'Voltar atrás',
-  summary: 'Desfazer o deploy ou corrigir para frente.',
+  summary: 'Desfazer o deploy ou consertar com uma versão nova.',
   minutes: 12,
   formato: 'licao',
   modulo,
@@ -1968,15 +1969,15 @@ export const voltarAtras = {
         {
           id: 'corrigir',
           label: 'Achar o defeito no código e publicar a correção, pelo canário de sempre',
-          consequence: 'Achar, corrigir, testar e passar pelo canário: ≈70 min com o pagamento lento, 1 perdido por minuto: 70 agendamentos perdidos, e uma correção escrita às pressas indo ao ar.',
-          hud: { recuperar: 70, perdidos: 70 },
+          consequence: 'Achar, corrigir e testar leva ≈1 h, e o canário mais 1 h: ≈120 min com o pagamento lento, 1 perdido por minuto, 120 agendamentos perdidos. E uma correção escrita às pressas indo ao ar.',
+          hud: { recuperar: 120, perdidos: 120 },
           scene: { update: [{ id: 'lia', meta: 'caçando o defeito' }] },
         },
         {
           id: 'backup',
           label: 'Restaurar a cópia do banco feita antes do deploy das 14h, com tudo como era',
-          consequence: 'Restaurar leva ≈45 min com o site fora do ar (45 perdidos, 1 em 5 de quem tentou) e apaga os 80 agendamentos feitos depois das 14h (P4). E, no fim, a 4.2 continua no ar, lenta: falta voltar a versão, mais 5 min.',
-          hud: { recuperar: 50, perdidos: 50, apagados: 80 },
+          consequence: 'Restaurar leva ≈45 min com o site fora do ar: ninguém agenda, 45 × 5 = 225 perdidos. E apaga os 80 agendamentos feitos depois das 14h (P4). No fim, a 4.2 continua no ar, lenta: falta voltar a versão, mais 5 min e 5 perdidos. 230 no total.',
+          hud: { recuperar: 50, perdidos: 230, apagados: 80 },
           scene: {
             add: [{ id: 'backup', kind: 'armazem', label: 'Backup', col: 3, row: 2, meta: 'cópia das 14h' }],
             addLinks: [{ id: 'backup-banco', from: 'backup', to: 'banco', label: 'restaura' }],
@@ -2135,7 +2136,7 @@ export const voltarAtras = {
       ],
       recommended: 'frente',
       explanation: [
-        'A ordem começa por voltar, mas só quando voltar é seguro. Com dado gravado num formato que a versão velha não lê, a saída é corrigir para frente, sem pular o canário.',
+        'Na ordem, voltar vem antes de corrigir, mas só quando voltar é seguro. Com dado gravado num formato que a versão velha não lê, a saída é corrigir para frente, sem pular o canário.',
       ],
       diff: [],
       hud: {},
@@ -2147,7 +2148,7 @@ export const voltarAtras = {
       short: 'Resumo',
       title: 'Voltar primeiro, entender depois',
       body: [
-        'Diante de uma versão ruim, a saída vai **do mais rápido ao mais amplo**. **Voltar à versão anterior** trouxe o pagamento de volta em 5 min, com 5 agendamentos perdidos em vez de 70; **corrigir para frente** fica para quando voltar não é seguro. Voltar só funciona se as versões são **compatíveis nos dois sentidos**, e uma **porta de mão única** fecha esse caminho. Com a **reversão automática**, o pipeline volta sozinho quando o canário acusa.',
+        'Diante de uma versão ruim, a saída vai **do mais rápido ao mais amplo**. **Voltar à versão anterior** trouxe o pagamento de volta em 5 min, com 5 agendamentos perdidos em vez de 120; **corrigir para frente** fica para quando voltar não é seguro. Voltar só funciona se as versões são **compatíveis nos dois sentidos**, e uma **porta de mão única** fecha esse caminho. Com a **reversão automática**, o pipeline volta sozinho quando o canário acusa.',
         'O módulo termina aqui. O caso a seguir junta tudo numa noite de promoção.',
       ],
       callout: { tone: 'ideia', text: 'Antes de cada deploy, saiba responder: como volto, em quantos minutos, e o que voltar não desfaz?' },
