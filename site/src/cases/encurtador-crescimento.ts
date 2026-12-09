@@ -446,7 +446,7 @@ export const encurtadorCrescimento = {
       title: 'Decisões registradas',
       body: [
         'Em seis meses, o sistema foi de 2 para 3 tipos de peça (balanceador, App, banco), e **cada acréscimo foi justificado por um número**. O que ficou de fora não foi esquecido: está no estacionamento, com gatilho.',
-        'Cada decisão vira um **registro de decisão** de uma frase — contexto, escolha, porquê. É isso que deixa a próxima pessoa entender o sistema sem refazer a investigação.',
+        'Cada decisão fica anotada numa frase — contexto, escolha, porquê. É isso que deixa a próxima pessoa entender o sistema sem refazer a investigação.',
       ],
       callout: {
         tone: 'ideia',
