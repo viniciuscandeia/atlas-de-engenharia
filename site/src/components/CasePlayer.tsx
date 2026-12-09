@@ -422,7 +422,6 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
               ref={hudRef}
               onScroll={medirHud}
               data-fade={hudFade || undefined}
-              data-reserva={c.metrics.length > 0 || undefined}
               {...(hudRola && { tabIndex: 0, role: 'region', 'aria-label': t.metrics })}
             >
               <dl className="hud-list">
