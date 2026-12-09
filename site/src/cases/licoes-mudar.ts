@@ -404,7 +404,7 @@ export const integracaoContinua = {
       short: 'Pacote',
       title: 'Três semanas separados, dois dias para juntar',
       body: [
-        'O "pacote de banhos" (banho, tosa e hidratação com desconto) foi dividido em três partes. Rita, Davi e Lia trabalharam 3 semanas cada um numa cópia separada do código, um **ramo**, para um não atrapalhar o outro.',
+        'O "pacote de banhos" (banho, tosa e escovação com desconto) foi dividido em três partes. Rita, Davi e Lia trabalharam 3 semanas cada um numa cópia separada do código, um **ramo**, para um não atrapalhar o outro.',
         'Na quinta, chegou a hora de juntar. Os três tinham mexido no mesmo cálculo de preço, de jeitos diferentes. Juntar levou 2 dias inteiros de uma pessoa (16 h), e o agendamento quebrou na sexta: a parte da Lia contava com um campo que o Davi tinha renomeado.',
       ],
       conceitos: [

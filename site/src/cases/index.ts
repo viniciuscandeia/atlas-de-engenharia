@@ -15,6 +15,8 @@ import { licoesDinheiro } from './licoes-dinheiro';
 import { checkoutDeLojaPequena } from './checkout-de-loja-pequena';
 import { licoesApi } from './licoes-api';
 import { apiDeFretes } from './api-de-fretes-para-lojas-parceiras';
+import { licoesUsuario } from './licoes-usuario';
+import { appDePedidosDaPadaria } from './app-de-pedidos-da-padaria';
 import { mural } from './mural-de-avisos';
 import { licoesTempoReal } from './licoes-tempo-real';
 import { chatEmGrupo } from './chat-em-grupo';
@@ -28,7 +30,7 @@ import { isDecision, isPlanejado } from './types';
 
 export { modulos };
 export { tintaNivel, tintas } from './modulos';
-export const cases: Case[] = [...licoesFundamentos, mural, encurtador, ...licoesContas, areaDoAluno, ...licoesDados, listaDeTarefas, ...licoesArquivos, albumDeFotos, encurtadorCrescimento, ...licoesVer, deliveryDeMadrugada, ...licoesMudar, noiteDaPromocao, ...licoesDinheiro, checkoutDeLojaPequena, ...licoesApi, apiDeFretes, ...licoesTempoReal, chatEmGrupo, ...licoesEditarJunto, editorColaborativo, ...licoesMapas, entregadorMaisPerto];
+export const cases: Case[] = [...licoesFundamentos, mural, encurtador, ...licoesContas, areaDoAluno, ...licoesDados, listaDeTarefas, ...licoesArquivos, albumDeFotos, encurtadorCrescimento, ...licoesVer, deliveryDeMadrugada, ...licoesMudar, noiteDaPromocao, ...licoesDinheiro, checkoutDeLojaPequena, ...licoesApi, apiDeFretes, ...licoesUsuario, appDePedidosDaPadaria, ...licoesTempoReal, chatEmGrupo, ...licoesEditarJunto, editorColaborativo, ...licoesMapas, entregadorMaisPerto];
 
 const ordemModulo = new Map(modulos.map((m, i) => [m.id, i]));
 
