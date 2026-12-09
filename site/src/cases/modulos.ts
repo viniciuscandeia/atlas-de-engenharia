@@ -259,7 +259,7 @@ export const planejados: Planejado[] = [
     ['Inquilino e isolamento', 'Dados de um cliente nunca vazam para outro.'],
     ['Garantir que não vaza', 'Isolamento que não depende de lembrar um filtro.'],
     ['Vizinho barulhento', 'Um cliente não derruba os outros.'],
-    ['Agenda recorrente e horário de verão', 'Toda terça às 9h, mesmo quando o relógio muda.'],
+    ['Agenda recorrente e horário de verão', 'Toda terça às 7h, mesmo quando o relógio muda.'],
     ['Log de auditoria', 'Quem mudou o quê, e quando.'],
     ['Login da empresa', 'Funcionários entram com a conta da empresa.'],
     ['Configuração por cliente', 'Cada cliente do seu jeito, sem um código por cliente.'],
