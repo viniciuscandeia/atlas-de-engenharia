@@ -52,7 +52,7 @@ export const vendaDeIngressosDoFestival = {
       short: 'Pedido',
       title: 'Cem mil no mesmo minuto',
       body: [
-        'A produtora pede: "Esperamos 100 mil pessoas no mesmo minuto. No ano passado, o site caiu em 2 minutos e ficou 50 fora, vendemos 600 ingressos a mais do que havia, e o atendimento passou um mês devolvendo dinheiro. Depois que esgotou, ninguém avisou: milhares ficaram esperando a tarde toda."',
+        'A produtora pede: "Esperamos 100 mil pessoas no mesmo minuto. No ano passado, o site caiu em 2 minutos e ficou 50 minutos fora, vendemos 600 ingressos a mais do que havia, e o atendimento passou um mês devolvendo dinheiro. Depois que esgotou, ninguém avisou: milhares ficaram esperando a tarde toda."',
         'As contas: 100.000 ÷ 60 s ≈ **1.667 chegadas por segundo**. Sem fila, quem espera recarrega a página a cada ≈30 s: 100.000 ÷ 30 ≈ **3.333 pedidos por segundo** a mais. São ≈5.000 por segundo, para um site que atende bem ≈1.000.',
         'São 10.000 ingressos, até 2 por pessoa: no mínimo 5.000 compras. Noventa mil pessoas não vão conseguir, e o site precisa dizer isso.',
       ],
@@ -183,7 +183,7 @@ export const vendaDeIngressosDoFestival = {
       kind: 'decisao',
       short: 'Ordem',
       title: 'Quem fica na frente?',
-      prompt: 'A página da fila abre às 9h. Às 10h, 60 mil pessoas já estão nela, e alguns robôs também. Em que ordem elas entram?',
+      prompt: 'Se a página da fila abrir às 9h, às 10h uns 60 mil já estarão nela, e alguns robôs também. Em que ordem elas entram?',
       body: ['O painel passa a mostrar quantas das primeiras posições da fila vão para robôs.'],
       conceitos: [
         {
@@ -347,7 +347,7 @@ export const vendaDeIngressosDoFestival = {
       recommended: 'segurar-8',
       explanation: [
         'É a reserva com prazo, com o prazo conferido na própria gravação: "marca 2 ingressos livres, ou com prazo vencido, para esta pessoa até 10h14". Com a chave de idempotência da compra, apertar duas vezes não segura 4.',
-        'A confirmação também é condicional: só vale se os ingressos ainda forem dessa pessoa. O cartão fica segurado e só é cobrado com a confirmação; se o prazo venceu, o valor é solto, sem reembolso. Oito minutos são os 6 do pagamento, com folga.',
+        'A confirmação também é condicional: só vale se os ingressos ainda forem dessa pessoa. O cartão fica segurado e só é cobrado com a confirmação; se o prazo venceu, o valor segurado é solto, sem reembolso. Um Pix que chega depois do prazo, com os ingressos já de outra pessoa, é pagamento tardio (módulo 7): vira reembolso, que é raro porque o prazo tem folga. Oito minutos são os 6 do pagamento, com folga.',
       ],
       diff: [
         { op: '+', text: 'Ao escolher: 2 ingressos seguros por 8 min' },
@@ -401,7 +401,7 @@ export const vendaDeIngressosDoFestival = {
       ],
       recommended: 'degrau',
       explanation: [
-        'É o teste de pico, com chegadas que não esperam resposta: 2.000 por segundo, ande o site rápido ou devagar, como as pessoas de verdade. O critério de aprovação foi escrito antes: p99 da compra abaixo de 1 s e nenhum ingresso a mais.',
+        'De 0 a 2.000 por segundo em 10 s: as ≈1.667 chegadas por segundo da abertura, com folga. É o teste de pico, com chegadas que não esperam resposta: 2.000 por segundo, ande o site rápido ou devagar, como as pessoas de verdade. O critério de aprovação foi escrito antes: p99 da compra abaixo de 1 s e nenhum ingresso a mais.',
         'Os três achados viram os próximos passos: o parceiro lento, as vagas do e-mail e as conexões.',
       ],
       diff: [{ op: '+', text: 'Ensaio: 3 problemas achados' }],
@@ -420,7 +420,7 @@ export const vendaDeIngressosDoFestival = {
     {
       id: 'pagamento',
       kind: 'decisao',
-      short: 'Pagamento',
+      short: 'Pagar',
       title: 'O parceiro lento',
       prompt: 'Com 10 pagamentos por segundo, o parceiro passou de 200 ms para 30 s, sem dar erro. Ele promete melhorar, sem garantia. O que o site faz?',
       body: ['O painel passa a mostrar as vagas de atendimento presas esperando o parceiro, das 250 que o site tem.'],
@@ -434,7 +434,7 @@ export const vendaDeIngressosDoFestival = {
         },
         {
           id: 'prazo-3',
-          label: 'Prazo de 3 s; pagamento sem resposta fica em verificação',
+          label: 'Prazo de 3 s; pagamento sem resposta vai para verificação',
           consequence: 'Cada pagamento lento solta a vaga em 3 s: 10 × 3 = 30 vagas presas, e sobram 220. A tela diz "pagamento em verificação", e os ingressos seguem seguros pelos 8 min.',
           hud: { presas: 30, fora: 0 },
         },
@@ -449,7 +449,7 @@ export const vendaDeIngressosDoFestival = {
       recommended: 'prazo-3',
       explanation: [
         'Lento é pior que fora, e a conta dos pedidos em voo diz quanto: 300 vagas com 30 s, 30 com 3 s.',
-        'O pagamento que estourou o prazo tem resultado desconhecido (módulo 7). O site consulta o parceiro depois: se aprovou, confirma os ingressos; se o prazo de 8 min vencer antes, o valor segurado é solto.',
+        'O pagamento que estourou o prazo tem resultado desconhecido (módulo 7). O site consulta o parceiro depois: se aprovou, confirma os ingressos; se o prazo de 8 min vencer antes, o valor segurado do cartão é solto, e um Pix que chegue depois vira reembolso.',
       ],
       diff: [{ op: '+', text: 'Prazo de 3 s no parceiro; depois, consultar' }],
       hud: { presas: 30, fora: 0 },
@@ -532,7 +532,7 @@ export const vendaDeIngressosDoFestival = {
       title: 'O PDF e o relatório disputam o banco',
       body: [
         'O terceiro achado do ensaio: o pool esgotava em 450 pedidos por segundo. O PDF do ingresso era desenhado dentro do site, com a conexão aberta, 2 s cada; e o relatório "vendas ao vivo" da produtora contava as vendas no banco a cada 5 s, com uma consulta pesada.',
-        'Agora o trabalhador lê os dados do ingresso, devolve a conexão e só então desenha o PDF, com um pool próprio de 5 conexões. O relatório lê o "restam" que já está na borda. A compra espera no máximo 1 s por uma conexão. A conta das conexões fecha: 5 × 30 do site + 5 do trabalhador = 155, num banco que aceita 300. No novo ensaio, o pool passa dos 600.',
+        'Agora o trabalhador lê os dados do ingresso, devolve a conexão e só então desenha o PDF, com um pool próprio de 5 conexões. O relatório lê o "restam" que já está na borda. A compra espera no máximo 1 s por uma conexão. A conta das conexões fecha: 5 × 30 do site + 5 do trabalhador = 155, num banco que aceita 300. No novo ensaio, o pool só esgota acima de 1.000 pedidos por segundo: os 600 voltam a ser 60%.',
       ],
       diff: [
         { op: '~', text: 'PDF no trabalhador, com pool de 5' },
@@ -600,11 +600,11 @@ export const vendaDeIngressosDoFestival = {
     {
       id: 'antifraude',
       kind: 'solucao',
-      short: 'Antifraude',
+      short: 'Fraude',
       title: 'O antifraude cai às 10h04',
       body: [
         'No sábado, o antifraude do parceiro cai às 10h04, por 5 minutos. Com o disjuntor da lição de mesmo nome, metade de 20 chamadas falhando o abre por 30 s; a compra no cartão recebe a resposta em milissegundos, e o parceiro recebe só as chamadas de teste.',
-        'Sem antifraude, o cartão falha fechado: "cartão indisponível por alguns minutos; pague com Pix ou tente às 10h10". O Pix, que não passa pelo antifraude, segue. Os ingressos continuam seguros pelos 8 min, e quem volta às 10h10 paga com cartão.',
+        'Sem antifraude, o cartão falha fechado: "cartão indisponível agora; pague com Pix ou tente em alguns minutos". O Pix, que não passa pelo antifraude, segue. Os ingressos continuam seguros pelos 8 min, e quem volta depois das 10h09, quando o antifraude responde de novo, paga com cartão.',
       ],
       diff: [
         { op: '+', text: 'Disjuntor no antifraude' },
@@ -649,7 +649,7 @@ export const vendaDeIngressosDoFestival = {
         },
         {
           id: 'avisar',
-          label: 'Avisar todos que esgotou; 2 mil seguem para as sobras',
+          label: 'Avisar a todos que esgotou; 2 mil seguem para as sobras',
           consequence: 'Todos leem "esgotado" no mesmo segundo. Os 2 mil seguintes da fila ficam, com "chance pequena": ingressos seguros que vencem sem pagamento voltam para eles.',
           hud: { 'esperando-a-toa': 2000 },
         },

@@ -35,10 +35,10 @@ export const metricasFalhas = {
   errosPassageiros: { id: 'erros-passageiros', curto: 'Erros', label: 'Erros passageiros que chegam ao aluno, por dia', unit: '', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'bandeira' },
   esperaFalha: { id: 'espera-falha', curto: 'Espera', label: 'Espera da compra que vai falhar', unit: 'ms', origem: 'calculado', better: 'down', format: 'int', icon: 'cronometro' },
   chamadasAoCaido: { id: 'chamadas-ao-caido', curto: 'Ao caído', label: 'Chamadas que chegam ao antifraude enquanto ele está fora', unit: '%', origem: 'calculado', better: 'down', format: 'dec1', icon: 'alvo' },
-  recusadas: { id: 'recusadas-sem-motivo', curto: 'Recusadas', label: 'Compras recusadas sem motivo', unit: '%', origem: 'calculado', better: 'down', format: 'int', icon: 'bandeira' },
+  recusadas: { id: 'recusadas-sem-motivo', curto: 'Recusadas', label: 'Compras avulsas recusadas com o antifraude funcionando', unit: '%', origem: 'calculado', better: 'down', format: 'int', icon: 'bandeira' },
+  pixParado: { id: 'pix-parado', curto: 'Pix', label: 'Pix parado sem motivo?', unit: '', origem: 'ilustrativo', better: 'down', format: 'estado', icon: 'moedas' },
   reservasOk: { id: 'reservas-ok', curto: 'Reservas', label: 'Reservas concluídas durante a lentidão', unit: '%', origem: 'ilustrativo', better: 'up', format: 'dec1', icon: 'check' },
-  p99Pagina: { id: 'p99-pagina', curto: 'Página', label: 'Latência p99 da página da aula', unit: 'ms', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'cronometro' },
-  falhando: { id: 'falhando', curto: 'Falham', label: 'Reservas que falham', unit: '%', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'bandeira' },
+    falhando: { id: 'falhando', curto: 'Falham', label: 'Reservas que falham', unit: '%', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'bandeira' },
   p99Reserva: { id: 'p99-reserva', curto: 'Reserva', label: 'Latência p99 da reserva', unit: 'ms', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'cronometro' },
   conexoes: { id: 'conexoes', curto: 'Conexões', label: 'Conexões abertas no banco de lugares, que aceita 300', unit: '', origem: 'calculado', better: 'down', format: 'int', icon: 'nivel' },
   reinicios: { id: 'reinicios', curto: 'Reinícios', label: 'Reinícios de instância por hora', unit: '', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'voltar' },
@@ -71,7 +71,7 @@ export const falhaEmCascata = {
   premises: [
     { id: 'P1', text: 'A Movimento é uma rede de 40 academias com 60 mil alunos. Pelo app, o aluno vê os horários, reserva um lugar na aula e, se não tem plano, paga a aula avulsa. As reservas da semana seguinte abrem toda segunda às 12h.' },
     { id: 'P2', text: 'O serviço de aulas roda em 4 instâncias. Cada uma atende até 50 pedidos ao mesmo tempo: são as vagas de atendimento, 200 no total. Ele chama o banco de lugares e o parceiro de pagamento.' },
-    { id: 'P3', text: 'Na abertura, chegam 20 pagamentos por segundo, e o parceiro costuma responder em 200 ms. O serviço de aulas custa R$ 1.600 por mês.' },
+    { id: 'P3', text: 'Na abertura, chegam 20 pagamentos no cartão por segundo, e o parceiro costuma responder em 200 ms. O serviço de aulas custa R$ 1.600 por mês.' },
   ],
   metrics: [M.presas, M.fora, M.custo],
   steps: [
@@ -249,7 +249,7 @@ export const falhaEmCascata = {
       body: [
         'Reiniciar parece ajudar, e piora. Com as vagas presas, nem a verificação de saúde é atendida, e a plataforma reinicia as instâncias. Cada uma volta vazia e recebe de uma vez os alunos que apertam "tentar de novo" e os pedidos que se acumularam; enche em segundos e é reiniciada outra vez.',
         'O parceiro volta às 12h23, e o laço segue sozinho até 12h48. O gatilho foi o parceiro; o que segura o sistema no chão é o laço de reiniciar e encher. Para sair dele, tira-se carga: a chave de desligamento do módulo 6 apaga o pagamento avulso por alguns minutos, e as instâncias voltam uma de cada vez.',
-        'Por isso a vivacidade do módulo 6 pergunta só se o processo travou, nunca se ele está respondendo rápido.',
+        'Por isso a vivacidade do módulo 6 pergunta só se o processo travou, e é respondida fora das vagas de atendimento, nunca se ele está respondendo rápido.',
       ],
       conceitos: [
         {
@@ -464,7 +464,7 @@ export const tempestadeDeRetentativas = {
         {
           id: 'espera-aleatoria',
           termo: 'Pausa sorteada',
-          texto: 'Cada cliente sorteia a pausa antes de tentar de novo, dentro de um intervalo que cresce (entre 0 e 1 s, depois entre 0 e 2 s, depois entre 0 e 4 s). Sem o sorteio, todos que falharam no mesmo segundo voltam juntos, em ondas.',
+          texto: 'Cada cliente sorteia a pausa antes de tentar de novo, dentro de um intervalo que cresce (entre 0 e 1 s, depois entre 0 e 2 s, depois entre 0 e 4 s). Sem o sorteio, todos que falharam no mesmo segundo voltam juntos, em ondas. O cronograma de reenvio do módulo 8 já sorteava assim.',
           formas: ['pausas sorteadas', 'jitter'],
         },
       ],
@@ -500,7 +500,7 @@ export const tempestadeDeRetentativas = {
       recommended: 'app',
       explanation: [
         'A **amplificação** caiu de 64 para ≈1,1: só uma camada repete, e só até 10% a mais. As outras devolvem o erro na hora para quem as chamou.',
-        'A pausa que cresce é a do cronograma de reenvio do módulo 8; aqui ela ganha a **pausa sorteada**. Sem o sorteio, a espera que dobra só troca uma onda grande por ondas em 1, 2 e 4 s.',
+        'O cronograma de reenvio do módulo 8 já sorteava a pausa; aqui o sorteio ganha nome, **pausa sorteada**, e mostra por que é obrigatório: sem ele, a espera que dobra só troca uma onda grande por ondas em 1, 2 e 4 s.',
       ],
       diff: [
         { op: '~', text: 'Porta e serviço de aulas: sem novas tentativas' },
@@ -531,7 +531,7 @@ export const tempestadeDeRetentativas = {
       title: 'Quem tenta, quanto e o quê',
       body: [
         'Repete a camada que conhece o prazo total do pedido (módulo 4): aqui, o app, que sabe que o aluno espera no máximo ≈10 s. As camadas do meio desistem e devolvem o erro, com o motivo.',
-        'O teto: as novas tentativas não passam de 10% dos pedidos dos últimos 10 s. Num erro passageiro, quase ninguém repete, e o teto nem aparece; num soluço, ele se esgota em segundos, e o app para de repetir e mostra o botão "Tentar de novo" da lição Rede ruim.',
+        'O teto: cada app ganha uma ficha de nova tentativa a cada 10 pedidos que dão certo (até 3 guardadas) e gasta uma por repetição; sem ficha, não repete. Em média, são no máximo 10% de pedidos a mais. Num erro passageiro, sobra ficha, e o teto nem aparece; num soluço, as fichas acabam em segundos, e o app para de repetir e mostra o botão "Tentar de novo" da lição Rede ruim.',
         'E nem todo erro merece nova tentativa. "Lugar já ocupado" é erro de regra e daria o mesmo resultado. Um 429 ou 503 com o aviso de quando tentar de novo (módulo 8) diz quanto esperar, e o app espera isso.',
       ],
       conceitos: [
@@ -543,13 +543,13 @@ export const tempestadeDeRetentativas = {
         {
           id: 'orcamento-de-retentativas',
           termo: 'Orçamento de retentativas',
-          texto: 'Um teto para as novas tentativas, como fração dos pedidos (aqui, 10%). Enquanto sobra, o cliente repete; esgotou, desiste. Num problema longo, impede que as tentativas virem carga.',
+          texto: 'Um teto para as novas tentativas de cada cliente: ele ganha uma ficha a cada 10 pedidos que dão certo (até 3 guardadas) e gasta uma por repetição; sem ficha, desiste. Em média, no máximo 10% a mais; num problema longo, impede que as tentativas virem carga.',
           formas: ['orçamentos de retentativas'],
         },
       ],
       callout: { tone: 'cuidado', text: 'Muita biblioteca de chamadas já vem com "tentar 3 vezes" ligado. Confira cada camada.' },
       diff: [
-        { op: '+', text: 'Teto: 10% de tentativas a mais' },
+        { op: '+', text: 'Teto: 1 ficha a cada 10 acertos, até 3' },
         { op: '+', text: 'Erro de regra: não repetir' },
       ],
       hud: {},
@@ -630,7 +630,7 @@ export const disjuntor = {
     { id: 'P2', text: 'O serviço espera no máximo 2 s pelo antifraude. Na abertura, chegam 20 compras no cartão por segundo; as de Pix vêm além delas.' },
     { id: 'P3', text: 'Mesmo bem, o antifraude dá ≈1 erro passageiro a cada 1.000 chamadas. 40% das aulas avulsas são pagas com Pix, que não passa por ele.' },
   ],
-  metrics: [M.esperaFalha, M.presas, M.chamadasAoCaido, M.recusadas],
+  metrics: [M.esperaFalha, M.presas, M.chamadasAoCaido, M.recusadas, M.pixParado],
   steps: [
     {
       id: 'cada-compra-espera',
@@ -645,8 +645,8 @@ export const disjuntor = {
         { op: '+', text: 'Antifraude fora por 15 min' },
         { op: '+', text: 'Cada compra espera 2 s para falhar' },
       ],
-      hud: { 'espera-falha': 2000, presas: 40, 'chamadas-ao-caido': 100, 'recusadas-sem-motivo': 0 },
-      hudTargets: { 'espera-falha': 100, presas: 0, 'chamadas-ao-caido': 5, 'recusadas-sem-motivo': 0 },
+      hud: { 'espera-falha': 2000, presas: 40, 'chamadas-ao-caido': 100, 'recusadas-sem-motivo': 0, 'pix-parado': 0 },
+      hudTargets: { 'espera-falha': 100, presas: 0, 'chamadas-ao-caido': 5, 'recusadas-sem-motivo': 0, 'pix-parado': 0 },
       scene: {
         add: [
           { id: 'alunos', kind: 'pessoas', label: 'Alunos', col: 0, row: 1, meta: '20 compras/s' },
@@ -732,7 +732,7 @@ export const disjuntor = {
       short: 'Parar',
       title: 'Quando parar de chamar?',
       prompt: 'Como o serviço de aulas deve chamar o antifraude, que cai algumas vezes por mês e dá um erro solto de vez em quando?',
-      body: ['O painel mostra quanto espera a compra que vai falhar, as vagas presas, as chamadas que chegam ao antifraude enquanto ele está fora e as compras recusadas sem motivo.'],
+      body: ['O painel mostra quanto espera a compra que vai falhar, as vagas presas, as chamadas que chegam ao antifraude enquanto ele está fora, as compras avulsas recusadas com o antifraude funcionando e se o Pix para sem motivo.'],
       conceitos: [
         {
           id: 'disjuntor',
@@ -750,13 +750,13 @@ export const disjuntor = {
         {
           id: 'primeira',
           label: 'Parar de chamar por 30 s logo na primeira falha que aparecer',
-          consequence: 'O erro solto de 1 em 1.000 aparece a cada 50 s, com 20 compras no cartão por segundo, e cada um fecha a porta por 30 s: de cada 80 s, 30 ficam sem antifraude. O tempo todo, ≈38% das compras no cartão são recusadas com o parceiro funcionando.',
-          hud: { 'espera-falha': 5, presas: 0, 'chamadas-ao-caido': 0.5, 'recusadas-sem-motivo': 38 },
+          consequence: 'O erro solto de 1 em 1.000 aparece a cada 50 s, com 20 compras no cartão por segundo, e cada um fecha a porta por 30 s: de cada 80 s, 30 ficam sem antifraude. O tempo todo, ≈38% das compras no cartão, ≈23% de todas as compras avulsas, são recusadas com o parceiro funcionando.',
+          hud: { 'espera-falha': 5, presas: 0, 'chamadas-ao-caido': 0.5, 'recusadas-sem-motivo': 23, 'pix-parado': 0 },
         },
         {
           id: 'metade',
           label: 'Se metade de 20 chamadas falha, parar 30 s e depois testar',
-          consequence: 'Num erro solto, nada muda. Quando o antifraude cai, em 1 s já são 20 chamadas, quase todas falhando: por 30 s, a compra no cartão recebe "antifraude fora; tente em alguns minutos" em 5 ms. A cada 30 s, saem 3 chamadas de teste, das 600 que sairiam.',
+          consequence: 'Num erro solto, nada muda. Quando o antifraude cai, em ≈3 s já são 20 chamadas estouradas: por 30 s, a compra no cartão recebe "antifraude fora; tente em alguns minutos" em 5 ms. A cada 30 s, saem 3 chamadas de teste, das 600 que sairiam.',
           hud: { 'espera-falha': 5, presas: 0, 'chamadas-ao-caido': 0.5, 'recusadas-sem-motivo': 0 },
         },
         {
@@ -768,9 +768,9 @@ export const disjuntor = {
         },
         {
           id: 'tudo',
-          label: 'Parar todas as chamadas ao parceiro, até o Pix, quando uma falha',
-          consequence: 'O antifraude cai, e o Pix, que nem passa por ele, para junto: durante cada queda, as compras de Pix, 40% do total, são recusadas sem motivo.',
-          hud: { 'espera-falha': 5, presas: 0, 'chamadas-ao-caido': 0.5, 'recusadas-sem-motivo': 40 },
+          label: 'Parar todas as chamadas ao parceiro, até o Pix, quando o antifraude falha',
+          consequence: 'O antifraude cai, e o Pix, que nem passa por ele, para junto: durante cada queda, as compras de Pix, 40% das avulsas, são recusadas sem motivo.',
+          hud: { 'espera-falha': 5, presas: 0, 'chamadas-ao-caido': 0.5, 'recusadas-sem-motivo': 0, 'pix-parado': 2 },
           scene: { update: [{ id: 'pagamento', state: 'falha', meta: 'Pix parado' }] },
         },
       ],
@@ -899,10 +899,10 @@ export const anteparas = {
   ],
   premises: [
     { id: 'P1', text: 'A página da aula mostra horário, lugares livres, o botão de reservar e o bloco "aulas para você", que vem do serviço de recomendações.' },
-    { id: 'P2', text: 'As 200 vagas de atendimento do serviço de aulas atendem tudo junto. Numa segunda às 15h: reservas e horários, 60 por segundo, 0,1 s cada; recomendações, 100 por segundo, 0,05 s cada. O pagamento chega a 20 por segundo na abertura, 0,2 s cada.' },
+    { id: 'P2', text: 'As 200 vagas de atendimento do serviço de aulas atendem tudo junto. Numa segunda às 15h: reservas e horários, 60 por segundo, 0,1 s cada; recomendações, 100 por segundo, 0,05 s cada. O pagamento no cartão chega a 20 por segundo na abertura, 0,2 s cada.' },
     { id: 'P3', text: 'A primeira lista da semana de cada aluno, ≈1 em cada 1.000 chamadas, é montada na hora e leva até 8 s; por isso o prazo das recomendações é de 10 s. O serviço de aulas custa R$ 1.600 por mês.' },
   ],
-  metrics: [M.reservasOk, M.p99Pagina, M.custo],
+  metrics: [M.reservasOk, M.p99Reserva, M.custo],
   steps: [
     {
       id: 'recomendacao-lenta',
@@ -917,8 +917,8 @@ export const anteparas = {
         { op: '+', text: 'Recomendações: 10 s por chamada' },
         { op: '+', text: 'Reservas sem vaga de atendimento' },
       ],
-      hud: { 'reservas-ok': 5, 'p99-pagina': 10000, custo: 1600 },
-      hudTargets: { 'reservas-ok': 99, 'p99-pagina': 500 },
+      hud: { 'reservas-ok': 5, 'p99-reserva': 10000, custo: 1600 },
+      hudTargets: { 'reservas-ok': 99, 'p99-reserva': 500 },
       scene: {
         add: [
           { id: 'alunos', kind: 'pessoas', label: 'Alunos', col: 0, row: 1, meta: 'segunda, 15h' },
@@ -983,7 +983,7 @@ export const anteparas = {
       short: 'Dividir',
       title: 'Como dividir as vagas?',
       prompt: 'As recomendações vão ficar lentas de novo algum dia. Como dividir as 200 vagas de atendimento?',
-      body: ['O painel mostra as reservas concluídas durante a lentidão, a latência p99 da página da aula e o custo do serviço de aulas.'],
+      body: ['O painel mostra as reservas concluídas durante a lentidão, a latência p99 da reserva e o custo do serviço de aulas.'],
       conceitos: [
         {
           id: 'antepara',
@@ -1002,27 +1002,27 @@ export const anteparas = {
           id: 'mais-vagas',
           label: 'Quatro vezes mais vagas, 800 no total, em máquinas maiores',
           consequence: 'As recomendações lentas pedem 1.000 e ocupam as 800 também. A reserva continua sem vaga, agora numa conta maior.',
-          hud: { 'reservas-ok': 5, 'p99-pagina': 10000, custo: 2400 },
+          hud: { 'reservas-ok': 5, 'p99-reserva': 10000, custo: 2400 },
           scene: { update: [{ id: 'aulas', meta: '800 de 800 vagas' }] },
         },
         {
           id: 'limites',
           label: 'Limites de 10 vagas para recomendações e 10 para pagamento',
           consequence: 'As recomendações lentas ocupam as 10 delas, e as chamadas que passam disso são recusadas na hora: o bloco "aulas para você" quase sempre some da página. Reservas e horários seguem com as 180 vagas restantes.',
-          hud: { 'reservas-ok': 99.9, 'p99-pagina': 300, custo: 1600 },
+          hud: { 'reservas-ok': 99.9, 'p99-reserva': 300, custo: 1600 },
         },
         {
           id: 'uma-por',
           label: 'Uma instância só para cada dependência, separadas das outras',
           consequence: 'Funciona: cada dependência tem as suas instâncias. Mas cada grupo precisa de folga e de uma segunda cópia, para limitar o que um número já limita.',
-          hud: { 'reservas-ok': 99.9, 'p99-pagina': 300, custo: 4000 },
+          hud: { 'reservas-ok': 99.9, 'p99-reserva': 300, custo: 4000 },
           scene: { update: [{ id: 'aulas', meta: '3 grupos' }] },
         },
         {
           id: 'esperar',
           label: 'Deixar até 1.000 pedidos de recomendação esperando a vez',
-          consequence: 'Os pedidos de recomendação esperam fora das vagas, e a reserva acha vaga. Mas a página espera o bloco: 10 s para abrir, e 4 em cada 10 alunos desistem antes de reservar.',
-          hud: { 'reservas-ok': 60, 'p99-pagina': 10000, custo: 1600 },
+          consequence: 'Os pedidos de recomendação esperam fora das vagas, e a reserva acha vaga. Mas a página espera o bloco: 10 s para abrir, e 4 em cada 10 alunos desistem antes de reservar. Quem fica reserva em 300 ms.',
+          hud: { 'reservas-ok': 60, 'p99-reserva': 300, custo: 1600 },
           scene: { update: [{ id: 'recomendacoes', meta: '1.000 na espera' }] },
         },
       ],
@@ -1035,7 +1035,7 @@ export const anteparas = {
         { op: '+', text: 'Recomendações: até 10 vagas' },
         { op: '+', text: 'Pagamento: até 10 vagas' },
       ],
-      hud: { 'reservas-ok': 99.9, 'p99-pagina': 300, custo: 1600 },
+      hud: { 'reservas-ok': 99.9, 'p99-reserva': 300, custo: 1600 },
       scene: {
         update: [
           { id: 'aulas', state: 'ok', meta: '180 + 10 + 10', parts: ['reserva e horários: 180', 'recomendações: 10', 'pagamento: 10'] },
@@ -1150,7 +1150,7 @@ export const anteparas = {
       short: 'Resumo',
       title: 'Um furo não afunda o navio',
       body: [
-        'A **antepara** dividiu as vagas: **vagas separadas por dependência** para recomendações e pagamento, e **vagas guardadas para o crítico**, depois de separar **crítico e não crítico**. O **tamanho da antepara** sai da conta: 10 para cada dependência, 180 para o resto. Com as recomendações lentas, as reservas seguem a 99,9%, e a página abre em 300 ms.',
+        'A **antepara** dividiu as vagas: **vagas separadas por dependência** para recomendações e pagamento, e **vagas guardadas para o crítico**, depois de separar **crítico e não crítico**. O **tamanho da antepara** sai da conta: 10 para cada dependência, 180 para o resto. Com as recomendações lentas, as reservas seguem a 99,9%, e respondem em 300 ms.',
         'Vagas de atendimento não são o único recurso que acaba. Na próxima lição, um relatório esgota as conexões com o banco.',
       ],
       callout: { tone: 'ideia', text: 'Pergunte de cada dependência: se ela travar, o que ela leva junto?' },
@@ -1527,7 +1527,7 @@ export const descartarCargaEFilaDeEspera = {
         },
       ],
       recommended: 'nao-cabe',
-      explanation: ['Mais instâncias aumentam a conta das conexões. E hoje nem resolveriam: o que acaba na abertura é o banco de lugares.'],
+      explanation: ['Mais instâncias aumentam a conta das conexões. Hoje o problema é outro: gente demais chegando junto.'],
       diff: [],
       hud: {},
       scene: {},
@@ -1538,7 +1538,7 @@ export const descartarCargaEFilaDeEspera = {
       short: 'Recusar',
       title: 'Atender todos mal ou a maioria bem',
       body: [
-        'Quando chega mais do que cabe, atender todos é pior do que parece: cada pedido que entra divide o banco com os outros, todos ficam lentos, e os prazos estouram para todo mundo. Recusar o excedente logo na entrada, antes de gastar trabalho com ele, deixa os outros serem atendidos a tempo. A recusa vai com um 503 e o aviso de quando tentar de novo (módulo 8).',
+        'Quando chega mais do que cabe, atender todos é pior do que parece: cada pedido que entra divide o sistema com os outros, todos ficam lentos, e os prazos estouram para todo mundo. Recusar o excedente logo na entrada, antes de gastar trabalho com ele, deixa os outros serem atendidos a tempo. A recusa vai com um 503 e o aviso de quando tentar de novo (módulo 8).',
         'E nem tudo pesa igual. O relatório dos gerentes e o bloco "aulas para você" podem ser recusados antes de qualquer pedido de quem está reservando.',
       ],
       conceitos: [
@@ -1648,7 +1648,7 @@ export const descartarCargaEFilaDeEspera = {
       title: 'De onde saem os 48 por segundo',
       body: [
         'A meta é usar 60% dos ≈800, ou 480 pedidos por segundo, com folga para picos. Cada aluno faz 10 pedidos em 120 s. Cabem 480 × 120 ÷ 10 = **5.760 alunos** dentro ao mesmo tempo. Cada um fica 120 s, então entram 5.760 ÷ 120 = **48 por segundo**. Os 15.000 entram em 15.000 ÷ 48 ≈ 312 s, uns 5 minutos, e o último termina 2 minutos depois.',
-        'A posição e o tempo estimado são honestos: "posição 9.000, cerca de 3 min" é 9.000 ÷ 48 ≈ 187 s. Se o serviço fica mais lento, o ritmo cai, e a estimativa cai junto, em vez de prometer o que não vai cumprir.',
+        'A posição e o tempo estimado são honestos: "posição 9.000, cerca de 3 min" é 9.000 ÷ 48 ≈ 187 s. Se a espera antes do atendimento (o sinal de sobrecarga) sobe, o ritmo cai, e a estimativa sobe junto, em vez de prometer o que não vai cumprir.',
       ],
       conceitos: [
         {
@@ -1850,7 +1850,7 @@ export const degradarComElegancia = {
           id: 'tudo-segue',
           label: 'Seguir sem qualquer parte que caia, inclusive o antifraude',
           consequence: 'As reservas seguem. Mas na próxima queda do antifraude, toda compra no cartão passa sem conferir, e quem testa cartões roubados descobre em minutos.',
-          hud: { 'perdidas-hora': 0, fraude: 2, 'pela-metade-sem-saber': 0 },
+          hud: { 'perdidas-hora': 0, fraude: 1, 'pela-metade-sem-saber': 0 },
           scene: { update: [{ id: 'aulas', meta: 'tudo segue' }] },
         },
         {
@@ -1863,7 +1863,7 @@ export const degradarComElegancia = {
       ],
       recommended: 'sem-blocos',
       explanation: [
-        'A página passa a **degradar com elegância**: a parte que caiu some com um aviso, e a reserva segue. Isso depende de separar **núcleo e opcional**: horário, lugares e reservar são o núcleo; avaliações e recomendações, opcionais. O núcleo não espera o opcional.',
+        'A página passa a **degradar com elegância**: a parte que caiu some com um aviso, e a reserva segue. Isso depende de separar **núcleo e opcional**: horário, lugares e reservar são o núcleo; avaliações e recomendações, opcionais. O núcleo não espera o opcional. É a falha contida na região do módulo 9, agora no servidor.',
         'Mas "seguir sem a parte que caiu" não vale para tudo, e a recomendação fixa sem aviso esconde o problema. Os dois próximos passos explicam por quê.',
       ],
       diff: [
@@ -2018,7 +2018,7 @@ export const reservaComPrazo = {
   ],
   premises: [
     { id: 'P1', text: 'A aula de spinning das 7h tem 20 bicicletas, e na abertura ≈300 alunos tentam uma delas.' },
-    { id: 'P2', text: 'Quem tem plano reserva na hora. Quem paga aula avulsa escolhe a bicicleta e vai para o pagamento, que leva até 3 min.' },
+    { id: 'P2', text: 'Quem tem plano reserva na hora. Quem paga aula avulsa escolhe a bicicleta e vai para o pagamento: o aluno leva até 3 min para digitar o cartão ou pagar o Pix.' },
     { id: 'P3', text: 'Hoje, a bicicleta só é marcada no banco de lugares quando o pagamento termina.' },
   ],
   metrics: [M.mesmoLugar, M.p99Reserva, M.lugarVazio, M.reembolsos],
@@ -2223,7 +2223,7 @@ export const reservaComPrazo = {
           { link: 'ana-aulas', kind: 'res', reverse: true, note: 'confirmada' },
         ],
       },
-      aprofundar: ['concorrencia-e-estado/08-deadlock-livelock-e-starvation'],
+      aprofundar: ['sistemas-distribuidos-e-consistencia/16-reserva-reconciliacao-e-invariantes-entre-servicos'],
       objetivo: 2,
     },
     {
