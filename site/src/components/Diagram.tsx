@@ -12,16 +12,22 @@ const ROWS = 3;
 /** Altura de cada coluna da grade quando ela vira linha na tela estreita. */
 const FADE = 250; // ms: pacote esmaece ao sair e ao chegar em cada fio
 const STOP = 220; // ms: parada na peça entre um fio e o próximo
+const TRAIL = 70; // ms: atraso de cada ponto do rastro atrás do pacote
+const TRAIL_OPACITY = [0.3, 0.55, 1]; // rastro (mais velho primeiro) e pacote
 const NARROW = 720; // px: abaixo disso o eixo gira (camadas viram linhas)
 /** Vista iso: o desenho vive num "mundo" de escala fixa, espaçado o bastante para não sobrepor
  *  textos; uma câmera (escala + deslocamento, animados) enquadra os nós do passo no palco. */
 const S0 = 80;
 const ZOOM_MIN = 0.6;
 const ZOOM_MAX = 1.4; // poucos nós: a câmera aproxima em vez de deixar o palco vazio
-/** Caixa da grade projetada em unidades de S: largura 2(COLS+ROWS−2), altura COLS+ROWS−2, mais margem
- *  de um S em cima (sólido) e embaixo (pílula). */
-const ISO_W = 2 * (COLS + ROWS - 2) + 2;
-const ISO_H = COLS + ROWS - 2 + 2;
+/** Vista iso: a coluna do caso anda para a direita (2S por coluna) e a linha para baixo (2S); colunas ímpares
+ *  descem meio passo (S). Assim uma fileira do caso vira zigue-zague sobre a grade em losango, não uma reta
+ *  diagonal, e vizinhos ficam ligados por um trecho no eixo da grade (inclinação ±1/2).
+ *  Caixa em unidades de S: 2(COLS−1) de largura e 2(ROWS−1)+1 de altura, mais margem para sólido e pílula. */
+const ISO_W = 2 * (COLS - 1) + 3;
+const ISO_H = 2 * (ROWS - 1) + 1 + 2;
+/** Meio passo das colunas ímpares, contínuo entre colunas (onda triangular: 0 nas pares, 1 nas ímpares). */
+const zig = (c: number) => 1 - Math.abs((((c % 2) + 2) % 2) - 1);
 
 type Mark = 'novo' | 'alterado' | 'removido' | undefined;
 
@@ -50,6 +56,23 @@ function crossAt(p: Pt, q: Pt, u: Pt, v: Pt): number | null {
   return t >= 0 && t <= 1 && w >= 0 && w <= 1 ? t : null;
 }
 type Pt = { x: number; y: number };
+type Box = { x: number; y: number; w: number; h: number };
+
+/** Ponta `p` recuada até a borda de `r` (mais 4 px) vindo de `q`, se o trecho q→p entra em r. */
+function clipAt(p: Pt, q: Pt, r: Box | undefined): Pt {
+  if (!r) return p;
+  const [x0, y0, x1, y1] = [r.x - 4, r.y - 4, r.x + r.w + 4, r.y + r.h + 4];
+  if (q.x > x0 && q.x < x1 && q.y > y0 && q.y < y1) return p;
+  const c = [
+    crossAt(q, p, { x: x0, y: y0 }, { x: x1, y: y0 }),
+    crossAt(q, p, { x: x1, y: y0 }, { x: x1, y: y1 }),
+    crossAt(q, p, { x: x0, y: y1 }, { x: x1, y: y1 }),
+    crossAt(q, p, { x: x0, y: y0 }, { x: x0, y: y1 }),
+  ].filter((t): t is number => t !== null);
+  if (!c.length) return p;
+  const t = Math.min(...c);
+  return { x: q.x + (p.x - q.x) * t, y: q.y + (p.y - q.y) * t };
+}
 
 /** Vista iso: colunas e linhas sem nó somem (as ocupadas ficam vizinhas), e o vazio antes do
  *  primeiro nó também. Nós distantes na grade do caso ficam perto quando o meio ainda está vazio. */
@@ -127,8 +150,6 @@ function trim(p: Pt, q: Pt, e: Entity): Pt {
   return t < len ? { x: p.x + ux * t, y: p.y + uy * t } : p;
 }
 
-const circled = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨'];
-
 export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey, reduce }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
@@ -170,11 +191,13 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
   const S = S0;
   /** Caixa onde as posições em % valem: o mundo (iso) ou o próprio palco. */
   const box = iso ? { w: ISO_W * S0, h: ISO_H * S0 } : size;
-  const ox = S0 + 2 * (ROWS - 1) * S0;
+  const ox = 1.5 * S0;
   const oy = S0;
+  /** Ponto do mundo iso (px) de uma célula do caso. */
+  const isoPt = (e: Pick<Entity, 'col' | 'row'>): Pt => ({ x: ox + 2 * e.col * S, y: oy + (2 * e.row + zig(e.col)) * S });
   const pos = (e: Pick<Entity, 'col' | 'row'>) =>
     iso
-      ? { x: ((ox + 2 * (e.col - e.row) * S) / box.w) * 100, y: ((oy + (e.col + e.row) * S) / box.h) * 100 }
+      ? { x: (isoPt(e).x / box.w) * 100, y: (isoPt(e).y / box.h) * 100 }
       : narrow
         ? { x: ((e.row + 0.5) / span.r) * 100, y: ((e.col - span.c0 + 0.5 + span.top) / bands) * 100 }
         : { x: ((e.col + 0.5) / COLS) * 100, y: ((e.row + 0.5) / ROWS) * 100 };
@@ -217,6 +240,41 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
     const a = byId.get(l.from);
     const b = byId.get(l.to);
     if (!a || !b) return null;
+    if (iso) {
+      // Vista iso: trechos só nos eixos da grade (u = 2S×S, v = −2S×S). Escolhe a rota que não passa por
+      // outra peça; depois a que sai menos do vão entre as pontas; depois a de menos dobras; depois a de cima.
+      const p = isoPt(a);
+      const q = isoPt(b);
+      const al = ((q.x - p.x) / (2 * S) + (q.y - p.y) / S) / 2;
+      const be = ((q.y - p.y) / S - (q.x - p.x) / (2 * S)) / 2;
+      const pct = (r: Pt) => ({ x: (r.x / box.w) * 100, y: (r.y / box.h) * 100 });
+      if (Math.abs(al) < 1e-6 || Math.abs(be) < 1e-6) return [pct(p), pct(q)];
+      const others = scene.entities.filter((e) => e !== a && e !== b && !cornered(e)).map(isoPt);
+      const near = (u: Pt, v: Pt, c: Pt) => {
+        const [dx, dy] = [v.x - u.x, v.y - u.y];
+        const t = Math.max(0, Math.min(1, ((c.x - u.x) * dx + (c.y - u.y) * dy) / (dx * dx + dy * dy || 1)));
+        return Math.hypot(u.x + t * dx - c.x, u.y + t * dy - c.y) < 0.9 * S;
+      };
+      const u = { x: 2 * S, y: S };
+      const v = { x: -2 * S, y: S };
+      const add = (r: Pt, d: Pt, f: number) => ({ x: r.x + d.x * f, y: r.y + d.y * f });
+      // Candidatas: uma dobra (u depois v, ou v depois u) e duas dobras (meio eixo, o outro eixo, meio eixo),
+      // que mantém a rota íngreme dentro do vão entre as pontas.
+      const cands: Pt[][] = [
+        [p, add(p, u, al), q],
+        [p, add(p, v, be), q],
+        [p, add(p, u, al / 2), add(add(p, u, al / 2), v, be), q],
+        [p, add(p, v, be / 2), add(add(p, v, be / 2), u, al), q],
+      ];
+      const hits = (r: Pt[]) => others.filter((c) => r.slice(1).some((m, k) => near(r[k], m, c))).length;
+      // Quanto a rota sai do vão horizontal entre as pontas.
+      const out = (r: Pt[]) => Math.max(...r.map((m) => Math.max(0, m.x - Math.max(p.x, q.x), Math.min(p.x, q.x) - m.x)));
+      const top = (r: Pt[]) => Math.min(...r.map((m) => m.y));
+      const best = cands.sort(
+        (x, y) => hits(x) - hits(y) || out(x) - out(y) || x.length - y.length || top(x) - top(y),
+      )[0];
+      return best.map(pct);
+    }
     const at = (col: number, row: number) => pos({ col, row }); // x.5 = corredor entre células
     const hits = (row: number, c0: number, c1: number) =>
       scene.entities.filter(
@@ -278,6 +336,21 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scene, mode]);
 
+  // Ligações sólidas que entram (ou mudam de rota) neste render são desenhadas uma depois da outra
+  // (vista iso), na ordem da cena. drawn guarda a ordem de cada chave enquanto ela está na tela
+  // (um re-render não pode mudar o atraso de uma animação em curso); drawCount, quantas entram agora.
+  // Vista iso: pílula de cada peça no mundo (px), medida no DOM; a ligação que chega por baixo para nela.
+  const [pills, setPills] = useState<Record<string, Box>>({});
+  const drawn = useRef(new Map<string, number>());
+  const drawKeys = useRef<string[]>([]);
+  const drawCount = useRef(0);
+  const lastDraw = useRef(0); // quantas entraram no último commit
+  useEffect(() => {
+    const keep = new Set(drawKeys.current);
+    for (const k of drawn.current.keys()) if (!keep.has(k)) drawn.current.delete(k);
+    lastDraw.current = drawCount.current; // roda antes do efeito do traço, no mesmo commit
+  });
+
   // Traço: um pacote por vez, salto a salto.
   const packetRef = useRef<HTMLSpanElement>(null);
   const current = useRef<Animation | null>(null);
@@ -293,7 +366,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
   const cut = (p: Pt, q: Pt, id: string): Pt => {
     const e = byId.get(id);
     if (!e) return p;
-    if (iso) return trim(p, q, e);
+    if (iso) return clipAt(trim(p, q, e), q, pills[id]);
     const n = nodeRefs.current.get(id);
     const len = Math.hypot(q.x - p.x, q.y - p.y);
     if (!n || !len) return p;
@@ -353,11 +426,20 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
         { opacity: 1, offset: 1 - f },
         { opacity: last ? 1 : 0, offset: 1 },
       ];
-      el.getAnimations().forEach((a) => a.cancel()); // fill: forwards acumularia a cada volta
-      const move = el.animate(frames, { duration: dur, easing: EASE_STANDARD, fill: 'forwards' });
-      const fading = el.animate(fade, { duration: dur, fill: 'forwards' });
-      fading.playbackRate = move.playbackRate = slowRef.current ? 0.5 : 1;
-      if (!(await run(move))) return;
+      el.getAnimations({ subtree: true }).forEach((a) => a.cancel()); // fill acumularia a cada volta
+      // Rastro: os pontos menores fazem o mesmo caminho, atrasados e mais claros; só o pacote fica aceso na falha.
+      const parts = [...el.children] as HTMLElement[];
+      const anims = parts.flatMap((part, k) => {
+        const lag = (parts.length - 1 - k) * TRAIL;
+        const a = TRAIL_OPACITY[k] ?? 1;
+        const kf = fade.map((x) => ({ ...x, opacity: x.offset === 1 && lag ? 0 : x.opacity * a }));
+        return [
+          part.animate(frames, { duration: dur, delay: lag, easing: EASE_STANDARD, fill: 'both' }),
+          part.animate(kf, { duration: dur, delay: lag, fill: 'both' }),
+        ];
+      });
+      anims.forEach((x) => (x.playbackRate = slowRef.current ? 0.5 : 1));
+      if (!(await run(anims[0]))) return; // o ponto mais atrasado chega por último
       if (volta === 0) setArrived(i + 1);
       // Parada na peça antes do próximo fio.
       if (i < trace.length - 1 && !(await run(el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: STOP })))) return;
@@ -373,7 +455,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
   const stop = () => {
     clearTimeout(timer.current);
     token.current++;
-    packetRef.current?.getAnimations().forEach((a) => a.cancel());
+    packetRef.current?.getAnimations({ subtree: true }).forEach((a) => a.cancel());
     current.current = null;
     if (packetRef.current) packetRef.current.hidden = true;
     setPlaying(false);
@@ -410,6 +492,16 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
           r = R(p);
         }
         fixed.push(r);
+      }
+      if (iso) {
+        const next: Record<string, Box> = {};
+        nodeRefs.current.forEach((n, id) => {
+          const p = n.isConnected && n.querySelector(':scope > .node-pill');
+          if (!p) return;
+          const r = R(p);
+          next[id] = { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) };
+        });
+        setPills((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
       }
       // Sólido: só o miolo (o SVG tem folga em volta do desenho).
       const solids = [...st.querySelectorAll('.node .block')].map((b) => {
@@ -502,7 +594,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
     const seen = box ? Math.min(box.bottom, innerHeight) - Math.max(box.top, 0) : 0;
     if (!box || document.hidden || seen < 0.6 * Math.min(box.height, innerHeight)) return;
     // Vista iso: espera a ligação terminar de ser desenhada (--dur-enter 680 + --dur-stage 400).
-    timer.current = setTimeout(play, iso ? 1150 : 900);
+    timer.current = setTimeout(play, iso ? 1150 + Math.max(0, lastDraw.current - 1) * 400 : 900);
     return stop;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playKey, size.w > 0]);
@@ -515,7 +607,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
 
   const togglePause = () => {
     // Movimento e esmaecimento andam juntos: pausa todas as animações do pacote.
-    const all = packetRef.current?.getAnimations() ?? [];
+    const all = packetRef.current?.getAnimations({ subtree: true }) ?? [];
     if (!current.current || !all.length) return;
     all.forEach((a) => (paused ? a.play() : a.pause()));
     setPaused(!paused);
@@ -553,7 +645,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
   const parked = (e: Entity) => narrow && loose(e);
   // Câmera: enquadra os nós do passo (com folga para chips em cima e pílula embaixo).
   const cam = (() => {
-    const pts = scene.entities.filter((e) => !cornered(e)).map((e) => ({ x: ox + 2 * (e.col - e.row) * S, y: oy + (e.col + e.row) * S }));
+    const pts = scene.entities.filter((e) => !cornered(e)).map(isoPt);
     if (!iso || !pts.length) return { k: 1, tx: 0, ty: 0, cx: box.w / 2, cy: box.h / 2, corner: 'bl' };
     const [x0, x1] = [Math.min(...pts.map((p) => p.x)) - 1.4 * S, Math.max(...pts.map((p) => p.x)) + 1.4 * S];
     const [y0, y1] = [Math.min(...pts.map((p) => p.y)) - 1.4 * S, Math.max(...pts.map((p) => p.y)) + 1.2 * S];
@@ -656,7 +748,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
             )}
             <button type="button" className="btn btn-sm" aria-pressed={slow} aria-label={t.slowLabel} title={t.slowLabel} onClick={() => {
                 slowRef.current = !slow;
-                packetRef.current?.getAnimations().forEach((a) => a.updatePlaybackRate(slowRef.current ? 0.5 : 1));
+                packetRef.current?.getAnimations({ subtree: true }).forEach((a) => a.updatePlaybackRate(slowRef.current ? 0.5 : 1));
                 setSlow(!slow);
               }}>
               {t.slow}
@@ -672,7 +764,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
         <div
           className="world"
           ref={worldRef}
-          style={iso ? { width: box.w, height: box.h, transform: `translate(${cam.tx}px, ${cam.ty}px) scale(${cam.k})` } : undefined}
+          style={iso ? ({ width: box.w, height: box.h, transform: `translate(${cam.tx}px, ${cam.ty}px) scale(${cam.k})`, '--zoom': Math.max(1, cam.k) } as React.CSSProperties) : undefined}
         >
         {iso && (
           // Grade do chão: linhas nos dois eixos iso a cada meia célula, passando pelos centros; esmaece nas bordas.
@@ -707,6 +799,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
           preserveAspectRatio="none"
           aria-hidden="true"
         >
+          {((drawCount.current = 0), (drawKeys.current = []), null)}
           {scene.links.map((l) => {
             const pct = path(l);
             if (!pct) return null;
@@ -715,7 +808,12 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
             if (iso) {
               const a = byId.get(l.from)!;
               const b = byId.get(l.to)!;
-              pts = [trim(pts[0], pts[1], a), ...pts.slice(1, -1), trim(pts[pts.length - 1], pts[pts.length - 2], b)];
+              const [p1, q1] = [pts[1], pts[pts.length - 2]];
+              pts = [
+                clipAt(trim(pts[0], p1, a), p1, pills[l.from]),
+                ...pts.slice(1, -1),
+                clipAt(trim(pts[pts.length - 1], q1, b), q1, pills[l.to]),
+              ];
             }
             const d = toD(pts, iso ? 10 : 0);
             // Vista iso, ligação sólida: a linha é desenhada (pathLength 1 + dashoffset) e a ponta só aparece
@@ -723,8 +821,15 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
             const desenha = iso && !l.dashed;
             const [a, b] = pts.slice(-2);
             const ang = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+            // Chave pelas células das pontas (e pela vista): a ligação redesenha quando a rota muda,
+            // não quando só a ponta é recortada pela pílula medida.
+            const [ea, eb] = [byId.get(l.from)!, byId.get(l.to)!];
+            const key = `${l.id}:${iso}:${ea.col},${ea.row}:${eb.col},${eb.row}`;
+            drawKeys.current.push(key);
+            let ordem = drawn.current.get(key);
+            if (ordem === undefined) drawn.current.set(key, (ordem = desenha ? drawCount.current++ : 0));
             return (
-              <g key={`${l.id}:${d}`}>
+              <g key={key} style={{ '--i': ordem } as React.CSSProperties}>
                 <path
                   d={d}
                   className={`link${l.dashed ? ' is-dashed' : ''}${desenha ? ' is-drawn' : ''}`}
@@ -748,7 +853,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
           // se não couber, quebra em vez de invadir. Depois, afastamento simples entre rótulos.
           const placed: { x0: number; x1: number; y: number }[] = [];
           const CH = 7.4; // px por caractere (mono, rótulo)
-          const LINE = 18; // px
+          const LINE = 24; // px: altura da pílula com selo (22) + folga
           const routes = scene.links.map(path);
           const px = (p: { x: number; y: number }) => ({ x: (p.x / 100) * box.w, y: (p.y / 100) * box.h });
           const segs = (pts: { x: number; y: number }[]) => pts.slice(1).map((q, k) => [px(pts[k]), px(q)] as const);
@@ -798,7 +903,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
                   style={{ left: `${(c.x / box.w) * 100}%`, top: `${(y / box.h) * 100}%` }}
                   aria-hidden="true"
                 >
-                  {n !== undefined && <span className="route-n">{circled[n]}</span>}
+                  {n !== undefined && <span className="route-n">{n + 1}</span>}
                   {text && <span className="link-text">{text}</span>}
                 </span>
               );
@@ -844,14 +949,18 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
             const top = box.h ? (y / box.h) * 100 : mid.y;
             return (
               <span key={l.id} className="link-label" style={{ left: `${mid.x}%`, top: `${top}%`, maxWidth }} aria-hidden="true">
-                {n !== undefined && <span className="route-n">{circled[n]}</span>}
+                {n !== undefined && <span className="route-n">{n + 1}</span>}
                 {text && <span className="link-text">{text}</span>}
               </span>
             );
           });
         })()}
         {entities.filter((e) => !cornered(e)).map(renderNode)}
-        <span className="packet" ref={packetRef} hidden aria-hidden="true" />
+        <span className="packet-run" ref={packetRef} hidden aria-hidden="true">
+          <span className="packet-ghost" />
+          <span className="packet-ghost" />
+          <span className="packet" />
+        </span>
         </div>
         {iso && <div className={`stage-notes at-${cam.corner}`}>{entities.filter(cornered).map(renderNode)}</div>}
       </div>
@@ -875,7 +984,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
             {txt}
           </span>
         ))}
-        {trace.length > 0 && <span className="legend-item">①② ordem do caminho</span>}
+        {trace.length > 0 && <span className="legend-item"><span className="route-n">1</span>ordem do caminho</span>}
       </p>
       <details className="diagram-text">
         <summary
