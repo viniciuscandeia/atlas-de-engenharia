@@ -14,7 +14,7 @@ const modulo = '09-do-lado-do-usuario';
 
 // Uma definição por métrica, para o mesmo número ter o mesmo nome em todas as lições e no caso.
 export const metricasUsuario = {
-  verHorarios: { id: 'ver-horarios', curto: 'Ver horários', label: 'Tempo até ver os horários num celular de entrada', unit: 's', origem: 'ilustrativo', better: 'down', format: 'dec1', icon: 'cronometro' },
+  verHorarios: { id: 'ver-horarios', curto: 'Ver horários', label: 'Tempo até ver os horários num celular de entrada', unit: 's', origem: 'calculado', better: 'down', format: 'dec1', icon: 'cronometro' },
   previa: { id: 'previa', curto: 'Prévia', label: 'O link colado numa conversa mostra a página?', unit: '', origem: 'ilustrativo', better: 'down', format: 'estado', icon: 'busca' },
   vazamento: { id: 'vazamento', curto: 'Vazamento', label: 'Dado de um cliente aparece para outro?', unit: '', origem: 'ilustrativo', better: 'down', format: 'estado', icon: 'escudo' },
   custo: { id: 'custo', curto: 'Custo', label: 'Custo de montar e entregar as páginas', unit: 'R$/mês', origem: 'ilustrativo', better: 'down', format: 'brl', icon: 'moedas' },
@@ -68,7 +68,7 @@ export const ondeAPaginaEMontada = {
       title: 'Seis segundos de tela branca',
       body: [
         'A Viação Serra Azul vende 4.800 passagens por dia pela internet, metade pelo site. O site é um programa só: o navegador baixa 900 KB de código, executa, só então pede os horários ao servidor e desenha a página.',
-        'Num celular de entrada, num 4G fraco (≈0,19 MB por segundo), baixar 0,9 MB leva ≈4,8 s, e executar, ≈1,2 s: **≈6 s de tela branca** antes de "São Paulo → Curitiba" mostrar um horário.',
+        'Num celular de entrada, num 4G fraco (≈0,19 MB por segundo), são ≈1 s até a página vazia chegar, ≈4,7 s para baixar 0,9 MB e ≈1,2 s para executar: **≈7 s de tela branca** antes de "São Paulo → Curitiba" mostrar um horário.',
         'E 40% das vendas do site começam num buscador, que lê mal uma página vazia. O link de uma rota colado numa conversa chega sem prévia, só com o nome do site.',
       ],
       conceitos: [
@@ -87,9 +87,9 @@ export const ondeAPaginaEMontada = {
       ],
       diff: [
         { op: '+', text: 'Site montado no navegador: programa de 900 KB' },
-        { op: '+', text: '≈6 s até ver os horários num celular de entrada' },
+        { op: '+', text: '≈7 s até ver os horários num celular de entrada' },
       ],
-      hud: { 'ver-horarios': 6, previa: 2, vazamento: 0, custo: 40 },
+      hud: { 'ver-horarios': 7, previa: 2, vazamento: 0, custo: 40 },
       hudTargets: { 'ver-horarios': 2.5, previa: 0, vazamento: 0 },
       scene: {
         add: [
@@ -106,7 +106,7 @@ export const ondeAPaginaEMontada = {
           { link: 'cel-site', kind: 'res', reverse: true, note: '900 KB de programa' },
           { link: 'cel-site', kind: 'req', note: 'horários?' },
           { link: 'site-banco', kind: 'req' },
-          { link: 'cel-site', kind: 'res', reverse: true, note: '≈6 s' },
+          { link: 'cel-site', kind: 'res', reverse: true, note: '≈7 s' },
         ],
       },
       aprofundar: ['arquitetura-de-clientes/01-fundamentos-de-arquitetura-de-clientes', 'arquitetura-de-clientes/10-estrategias-de-renderizacao'],
@@ -123,7 +123,7 @@ export const ondeAPaginaEMontada = {
       options: [
         {
           id: 'ttl-curto',
-          label: 'Baixar o TTL para 1 minuto, em todas as páginas',
+          label: 'Baixar o TTL para 1 minuto, em todas as rotas',
           consequence: 'O preço novo aparece em até 1 minuto, mas o cache quase não acerta: quase toda visita volta a buscar a página.',
           hud: {},
         },
@@ -201,8 +201,8 @@ export const ondeAPaginaEMontada = {
         {
           id: 'girando',
           label: 'Continuar montando no navegador, com um ícone girando',
-          consequence: 'O ícone gira, mas a espera continua de ≈6 s, e o buscador e a prévia do link seguem vendo uma página vazia, só com o nome do site.',
-          hud: { 'ver-horarios': 6, previa: 2, vazamento: 0, custo: 40 },
+          consequence: 'O ícone gira, mas a espera continua de ≈7 s, e o buscador e a prévia do link seguem vendo uma página vazia, só com o nome do site.',
+          hud: { 'ver-horarios': 7, previa: 2, vazamento: 0, custo: 40 },
           scene: { update: [{ id: 'site', meta: 'ícone girando' }] },
         },
         {
@@ -337,7 +337,7 @@ export const ondeAPaginaEMontada = {
       short: 'Resumo',
       title: 'Cada página no seu lugar',
       body: [
-        '**Renderizar**, montar a página, acontece em um de três lugares. **Montar no navegador** serve à tela pessoal e interativa; **montar no servidor a cada pedido**, à página que muda a cada visita; **montar antes de alguém pedir**, à página igual para todos, com um **frescor tolerado** escrito. A **hidratação** liga os botões depois, e o essencial funciona antes dela. As rotas passaram de ≈6 s para ≈1,3 s, com o mesmo custo.',
+        '**Renderizar**, montar a página, acontece em um de três lugares. **Montar no navegador** serve à tela pessoal e interativa; **montar no servidor a cada pedido**, à página que muda a cada visita; **montar antes de alguém pedir**, à página igual para todos, com um **frescor tolerado** escrito. A **hidratação** liga os botões depois, e o essencial funciona antes dela. As rotas passaram de ≈7 s para ≈1,3 s, com o mesmo custo.',
         'Com a página rápida, o passageiro escolhe a poltrona. A próxima lição é sobre o que o app guarda e o que ele só copia do servidor.',
       ],
       callout: { tone: 'ideia', text: 'A escolha é por página: o site da Serra Azul usa os três lugares.' },
@@ -507,7 +507,7 @@ export const estadoNoClienteENoServidor = {
         {
           id: 'cada-tela',
           label: 'Cada tela guarda a própria cópia da poltrona escolhida',
-          consequence: 'A Lúcia troca a 12 pela 14 no mapa; o resumo, que guardou a dele, continua com a 12. ≈30 compras por dia saem com a poltrona que a pessoa não escolheu, e o mapa velho segue: 144 falhas no fim.',
+          consequence: 'A Lúcia troca a 12 pela 14 no mapa; o resumo, que guardou a própria cópia, continua com a 12. ≈30 compras por dia saem com a poltrona que a pessoa não escolheu, e o mapa velho segue: 144 falhas no fim.',
           hud: { 'poltrona-vendida': 144, 'poltrona-trocada': 30, requisicoes: 14, 'dados-moveis': 0.3 },
         },
         {
@@ -525,7 +525,7 @@ export const estadoNoClienteENoServidor = {
       ],
       diff: [
         { op: '~', text: 'Mapa: cópia do servidor que vale 1 minuto' },
-        { op: '+', text: 'Servidor confere a poltrona ao reservar' },
+        { op: '~', text: 'Servidor continua decidindo; a cópia só serve para escolher' },
         { op: '+', text: 'Poltrona escolhida num lugar só' },
       ],
       hud: { 'poltrona-vendida': 10, 'poltrona-trocada': 0, requisicoes: 18, 'dados-moveis': 0.4 },
@@ -601,7 +601,7 @@ export const estadoNoClienteENoServidor = {
         {
           id: 'cada-uma',
           label: 'Saldo buscado sempre, com a hora; agências por um dia',
-          consequence: 'Isso: o saldo tem prazo zero e mostra "atualizado há 1 min"; a lista de agências quase não muda.',
+          consequence: 'Isso: o saldo é buscado de novo sempre que a tela aparece, e mostra a hora da última leitura; a lista de agências quase não muda.',
           hud: {},
         },
         {
@@ -754,7 +754,7 @@ export const oQueDeixaAPaginaLenta = {
         },
         {
           id: 'tarde',
-          label: 'Carregar cada imagem só quando ela aparece na tela, inclusive a principal',
+          label: 'Carregar cada imagem só quando ela aparece na tela',
           consequence: 'A foto principal passa a esperar a página ser desenhada para saber se está na tela, e só então é pedida: ≈0,7 s a mais, 5,2 + 0,7 = 5,9 s.',
           hud: { lcp: 5.9, notebook: 0.9, inp: 650, 'custo-servidor': 300 },
         },
@@ -767,7 +767,7 @@ export const oQueDeixaAPaginaLenta = {
         {
           id: 'campo',
           label: 'Medir nos celulares dos passageiros e quebrar o tempo da foto',
-          consequence: 'A medição confirma: 5,2 s ou menos em 75 de cada 100 visitas. Quebrado, o tempo mostra onde está: a foto só é pedida depois que o programa roda. Citada na própria página, com prioridade alta e do tamanho da tela, ela aparece em ≈1,8 s.',
+          consequence: 'A medição confirma: 5,2 s ou menos em 75 de cada 100 visitas. Quebrado, o tempo mostra onde está: a foto só é pedida depois que o programa roda. A foto passa a ir no HTML que chega, como imagem comum com prioridade alta e do tamanho da tela, e o navegador a baixa e desenha sem esperar o programa: ≈1,8 s.',
           hud: { lcp: 1.8, notebook: 0.9, inp: 650, 'custo-servidor': 300 },
         },
       ],
@@ -775,11 +775,11 @@ export const oQueDeixaAPaginaLenta = {
       explanation: [
         'O notebook do time não é o celular de quem compra. **Medir no celular de quem usa** mostra 5,2 s no p75, e o número que importa é o do **maior elemento na tela (LCP)**: quando a foto aparece.',
         'Quebrado em quatro, ele se explica: 0,5 s até a primeira resposta do servidor; 2,4 s até a página descobrir que a foto existe, porque ela só é pedida depois que o programa baixa e roda; 1,8 s para baixar 1,4 MB a ≈0,8 MB por segundo; 0,5 s para desenhar. O servidor é o menor pedaço.',
-        'A correção ataca os dois maiores: a foto é citada na própria página, com prioridade alta, e o celular recebe uma versão do tamanho da tela dele, 480 KB. 0,5 + 0,2 + 0,6 + 0,5 = **1,8 s**.',
+        'A correção ataca os dois maiores: a foto vai no HTML que chega, como imagem comum com prioridade alta, e o navegador a baixa e desenha sem esperar o programa; e o celular recebe uma versão do tamanho da tela dele, 480 KB. 0,5 + 0,2 + 0,6 + 0,5 = **1,8 s**.',
       ],
       diff: [
         { op: '+', text: 'Medição nos celulares dos passageiros (p75)' },
-        { op: '~', text: 'Foto citada na página, com prioridade alta' },
+        { op: '~', text: 'Foto no HTML, com prioridade alta' },
         { op: '~', text: 'Foto do tamanho da tela: 1,4 MB → 480 KB' },
       ],
       hud: { lcp: 1.8, notebook: 0.9, inp: 650, 'custo-servidor': 300 },
@@ -787,7 +787,7 @@ export const oQueDeixaAPaginaLenta = {
         update: [{ id: 'cel', meta: '1,8 s' }],
         trace: [
           { link: 'cel-site', kind: 'req' },
-          { link: 'cel-site', kind: 'res', reverse: true, note: 'página cita a foto' },
+          { link: 'cel-site', kind: 'res', reverse: true, note: 'foto no HTML' },
           { link: 'cel-site', kind: 'req', note: 'foto, prioridade' },
           { link: 'cel-site', kind: 'res', reverse: true, note: '480 KB' },
         ],
@@ -814,7 +814,7 @@ export const oQueDeixaAPaginaLenta = {
         {
           id: 'cls',
           termo: 'Tela que pula (CLS)',
-          texto: 'Quanto o conteúdo muda de lugar sozinho enquanto a página carrega: o banner que entra e empurra o botão. Evita-se reservando o espaço do que chega depois.',
+          texto: 'Quanto o conteúdo muda de lugar sozinho enquanto a pessoa usa a página (quase sempre, quando algo chega depois): o banner que entra e empurra o botão. Evita-se reservando o espaço do que chega depois.',
           formas: ['CLS', 'telas que pulam'],
         },
       ],
@@ -841,8 +841,8 @@ export const oQueDeixaAPaginaLenta = {
       short: 'Limites',
       title: 'Não piorar de novo',
       body: [
-        'Consertar uma vez não basta: cada mudança nova pode trazer um programa a mais. O time escreve no requisito em que aparelho e em que rede mede: um Android de entrada num 4G fraco, o mesmo dos 6 s de tela branca da primeira lição do módulo. E escreve os limites: foto principal até 2,5 s no p75 e programa inicial até 200 KB. Hoje ele tem 900 KB: o time tem um trimestre para chegar lá, e nenhuma mudança pode aumentá-lo.',
-        'O pipeline confere os limites em cada mudança, simulando aquele aparelho e aquela rede, e barra a que estoura. A medição nos celulares dos passageiros continua, para pegar o que o laboratório não vê.',
+        'Consertar uma vez não basta: cada mudança nova pode trazer um programa a mais. O time escreve no requisito em que aparelho e em que rede mede: um Android de entrada num 4G fraco, o mesmo dos 7 s de tela branca da primeira lição do módulo. E escreve os limites: programa inicial até 200 KB (hoje são 900 KB: o time tem um trimestre para chegar lá, e nenhuma mudança pode aumentá-lo) e a foto principal até 2,5 s no p75 dos passageiros.',
+        'O pipeline confere, simulando aquele aparelho e aquela rede, o programa inicial até 200 KB e a foto até ≈4 s (≈1 s de conexão, 480 KB ÷ 0,19 ≈ 2,5 s para baixar e 0,5 s para desenhar), e barra a mudança que estoura. O limite de 2,5 s no p75 é conferido na medição dos passageiros, toda semana.',
       ],
       conceitos: [
         {
@@ -853,7 +853,7 @@ export const oQueDeixaAPaginaLenta = {
         {
           id: 'orcamento-de-desempenho',
           termo: 'Orçamento de desempenho',
-          texto: 'Limites escritos para o que pesa (programa inicial até 200 KB, maior elemento até 2,5 s no p75), conferidos no pipeline a cada mudança. A mudança que estoura é barrada antes de chegar ao passageiro.',
+          texto: 'Limites escritos para o que pesa. No pipeline, a cada mudança, no aparelho de referência simulado: programa inicial até 200 KB, foto até ≈4 s; a mudança que estoura é barrada. Na medição dos passageiros, toda semana: maior elemento até 2,5 s no p75.',
           formas: ['orçamentos de desempenho'],
         },
       ],
@@ -882,7 +882,7 @@ export const oQueDeixaAPaginaLenta = {
       options: [
         {
           id: 'servidor',
-          label: 'Por um servidor maior, que responda em 0,1 s',
+          label: 'Trocar por um servidor que responda em 0,1 s',
           consequence: 'Ganha 0,2 s de 4 s: o servidor era o menor pedaço.',
           hud: {},
         },
@@ -894,7 +894,7 @@ export const oQueDeixaAPaginaLenta = {
         },
         {
           id: 'redacao',
-          label: 'Por medir no computador da redação a cada publicação',
+          label: 'Medir no computador da redação a cada publicação',
           consequence: 'O computador da redação abre em 1 s e não vê o leitor no celular.',
           hud: {},
         },
@@ -956,7 +956,7 @@ export const redeRuim = {
         { op: '+', text: '96 passageiros por dia no guichê' },
       ],
       hud: { guiche: 96, 'pico-ao-voltar': 30 },
-      hudTargets: { guiche: 10, 'pico-ao-voltar': 100 },
+      hudTargets: { guiche: 40, 'pico-ao-voltar': 100 },
       scene: {
         add: [
           { id: 'cel', kind: 'cliente', label: 'Celular da Marta', col: 0, row: 1, meta: 'sinal fraco', parts: ['passagens', 'ofertas'] },
@@ -987,7 +987,7 @@ export const redeRuim = {
         {
           id: 'citar',
           label: 'Citar a foto na própria página, com prioridade alta',
-          consequence: 'Isso: o celular começa a baixar a foto assim que a página chega, sem esperar o programa.',
+          consequence: 'Isso: o celular começa a baixar e desenhar a foto assim que a página chega, sem esperar o programa.',
           hud: {},
         },
         {
@@ -1052,8 +1052,8 @@ export const redeRuim = {
         {
           id: 'com-a-hora',
           label: 'O que já estava na tela, com a hora, e tentar de novo',
-          consequence: 'A lista continua na tela com "atualizado às 9h12", e o app tenta de novo por trás. Marta vê a passagem e a poltrona. Vão ao guichê ≈8 por dia: quem nunca tinha aberto a lista com sinal.',
-          hud: { guiche: 8, 'pico-ao-voltar': 30 },
+          consequence: 'A lista continua na tela com "atualizado às 9h12", e o app tenta de novo por trás. Marta vê a passagem e a poltrona. Vão ao guichê ≈30 por dia: quem abriu o app já sem sinal; para esses, só guardando no aparelho (lição Funcionar sem rede).',
+          hud: { guiche: 30, 'pico-ao-voltar': 30 },
         },
       ],
       recommended: 'com-a-hora',
@@ -1065,7 +1065,7 @@ export const redeRuim = {
         { op: '+', text: 'Lista anterior na tela, "atualizado às 9h12"' },
         { op: '+', text: '"Vazio" só depois de a busca terminar' },
       ],
-      hud: { guiche: 8, 'pico-ao-voltar': 30 },
+      hud: { guiche: 30, 'pico-ao-voltar': 30 },
       scene: {
         update: [{ id: 'cel', meta: 'atualizado às 9h12' }],
         trace: [
@@ -1120,17 +1120,17 @@ export const redeRuim = {
       short: 'De novo',
       title: 'Tentar de novo sem derrubar ninguém',
       body: [
-        'Numa leitura, como a lista de passagens, o app tenta sozinho duas ou três vezes, esperando um pouco mais a cada vez, com uma parte sorteada para os 900 celulares não voltarem juntos. Depois disso, mostra um botão "Tentar de novo". Se o servidor responde 429 ou 503 com o aviso de quando tentar de novo do módulo 8, o app espera o que ele disse. Quando a torre volta, o pico fica em ≈60 pedidos por segundo.',
+        'Numa leitura, como a lista de passagens, o app faz a retentativa do módulo 4: duas ou três, com pausa crescente e uma parte sorteada, para os 900 celulares não voltarem juntos. Depois disso, mostra um botão "Tentar de novo", e a falha fica na tela, sem sumir. Se o servidor responde 429 ou 503 com o aviso de quando tentar de novo do módulo 8, o app espera o que ele disse. Quando a torre volta, o pico fica em ≈60 pedidos por segundo, o dobro do normal, porque quem esperava pede de novo espalhado por alguns segundos; sem o sorteio, seriam ≈900.',
         'O aviso de "sem conexão" do celular é só uma dica: o app continua tentando, porque o celular às vezes acha que tem rede e não tem, ou o contrário.',
       ],
       conceitos: [
         {
           id: 'tentar-de-novo-na-tela',
           termo: 'Tentar de novo, automático e manual',
-          texto: 'Numa leitura, duas ou três tentativas automáticas, com espera crescente e uma parte sorteada; depois, um botão para a pessoa tentar. Quando o servidor diz quando voltar, espera-se o que ele disse.',
+          texto: 'Depois das retentativas automáticas de uma leitura, um botão para a pessoa tentar de novo, e a falha que não some da tela: o dado anterior fica, com o aviso. Quando o servidor diz quando voltar, espera-se o que ele disse.',
         },
       ],
-      callout: { tone: 'cuidado', text: 'A compra não entra nas tentativas automáticas. O botão "comprar" trava enquanto espera, e o app só reenvia sozinho com a mesma chave de idempotência do módulo 7; sem ela, pergunta ao passageiro.' },
+      callout: { tone: 'cuidado', text: 'A compra não entra nessas tentativas cegas. O botão "comprar" trava enquanto espera, e o app só a reenvia sozinho com a mesma chave de idempotência do módulo 7; sem ela, pergunta ao passageiro.' },
       diff: [
         { op: '+', text: 'Leitura: 2 ou 3 tentativas, espera crescente e sorteada' },
         { op: '+', text: 'Depois, o botão "Tentar de novo"' },
@@ -1192,7 +1192,7 @@ export const redeRuim = {
       short: 'Resumo',
       title: 'Sem tela branca',
       body: [
-        'Cada região tem os seus **estados de cada região da tela**, e "vazio" só vale depois de a busca terminar. O que a tela já mostrava fica, como **dado anterior marcado com a hora**; o **esqueleto de conteúdo** ocupa a espera longa; a **falha contida na região** não derruba o resto; e **tentar de novo, automático e manual**, não vira multidão. O guichê caiu de 96 para ≈8 por dia.',
+        'Cada região tem os seus **estados de cada região da tela**, e "vazio" só vale depois de a busca terminar. O que a tela já mostrava fica, como **dado anterior marcado com a hora**; o **esqueleto de conteúdo** ocupa a espera longa; a **falha contida na região** não derruba o resto; e **tentar de novo, automático e manual**, não vira multidão. O guichê caiu de 96 para ≈30 por dia.',
         'A tela aguenta a rede ruim. Mas o app no celular de cada um tem a versão que tem: a próxima lição é sobre a versão de um ano atrás.',
       ],
       callout: { tone: 'ideia', text: 'Para cada região da tela, desenhe os quatro estados antes do caminho feliz.' },
@@ -1313,7 +1313,7 @@ export const appAntigoEmCampo = {
         {
           id: 'versao-no-pedido',
           termo: 'Versão do app em todo pedido',
-          texto: 'Todo pedido do app ao servidor leva a versão e a plataforma. Sem isso o servidor não sabe com quem fala nem quantos usam cada versão. Compara-se como número, parte a parte: 4.10 é maior que 4.2, embora como texto pareça menor.',
+          texto: 'É o uso medido por versão do módulo 8, agora no app: todo pedido leva a versão e a plataforma. Sem isso o servidor não sabe com quem fala nem quantos usam cada versão. Compara-se como número, parte a parte: 4.10 é maior que 4.2, embora como texto pareça menor.',
         },
         {
           id: 'versao-minima',
@@ -1354,7 +1354,7 @@ export const appAntigoEmCampo = {
       recommended: 'os-dois',
       explanation: [
         'O servidor responde a cada versão do jeito dela porque cada pedido traz a **versão do app em todo pedido**. A 4.0 e a 4.2 mandam "4.0" e "4.2"; a 3.6 não manda nada, e a falta já a identifica. É assim que o time sabe que ela tem 22% das compras, e vai saber quando cair abaixo de 3%.',
-        'O bloqueio vem depois, com uma **versão mínima**: no app, uma tela; no servidor, um erro próprio, `versao_nao_suportada`. A 3.6 nasceu antes dessa tela, então nela só o servidor bloqueia, e ela mostra a mensagem genérica que conhece. Ela aguenta o que não conhece porque foi escrita como leitor tolerante, do módulo 8: quando o servidor manda um estado de viagem novo, como "embarque aberto", ela mostra algo genérico e segue. Por isso se espera a cauda encolher: abaixo de 3%, são ≈70 compras por dia, que passam ao site com aviso.',
+        'O bloqueio vem depois, com uma **versão mínima**: no app, uma tela; no servidor, um erro próprio, `versao_nao_suportada`. A 3.6 nasceu antes dessa tela, então nela só o servidor bloqueia, e ela mostra a mensagem genérica que conhece. Ela aguenta o que não conhece porque foi escrita como leitor tolerante, do módulo 8: quando o servidor manda um estado de viagem novo, como "embarque aberto", ela mostra algo genérico e segue. O servidor pode esperar a cauda encolher porque aceita os dois formatos. Na API, o formato antigo sai quando o uso chega a zero; no app, a cauda não chega, então o bloqueio tem um limite: 3%, ≈70 compras por dia (3% de 2.400), que passam ao site com aviso.',
       ],
       diff: [
         { op: '~', text: 'Servidor aceita compra com e sem documento' },
@@ -1380,7 +1380,7 @@ export const appAntigoEmCampo = {
       title: 'Uma tela com saída',
       body: [
         'Um ano depois, o embarque passa a ser pelo código na tela do celular, que só a 4.2 mostra, e a versão mínima sobe para a 4.2. Na 4.0, a tela de bloqueio tem um botão para a loja de aplicativos, diz por quê ("esta versão não mostra o código de embarque") e o que fazer se o celular não aceitar a versão nova: comprar pelo site, com a mesma conta, e embarcar com o bilhete impresso.',
-        'Antes do bloqueio vêm duas semanas de aviso suave, que a pessoa pode fechar. Quem viaja duas vezes por ano vê o aviso numa viagem e atualiza antes da próxima.',
+        'Antes do bloqueio vêm seis meses de aviso suave, que a pessoa pode fechar. Quem viaja duas vezes por ano vê o aviso numa viagem e atualiza antes da próxima.',
       ],
       conceitos: [
         {
@@ -1391,7 +1391,7 @@ export const appAntigoEmCampo = {
         },
       ],
       diff: [
-        { op: '+', text: 'Aviso suave por duas semanas' },
+        { op: '+', text: 'Aviso suave por seis meses' },
         { op: '+', text: 'Tela de bloqueio: loja, motivo e o site' },
       ],
       hud: {},
@@ -1475,7 +1475,7 @@ export const appAntigoEmCampo = {
       short: 'Resumo',
       title: 'Várias versões, um servidor',
       body: [
-        'A **cauda de versões antigas** nunca chega a zero. Com a **versão do app em todo pedido**, o servidor sabe com quem fala e responde a cada versão do jeito dela; a **versão mínima** bloqueia com uma **atualização obrigatória com saída**, depois de a cauda encolher; e o **padrão embutido** impede que a checagem derrube o app. Nenhuma compra recusada, ninguém sem app.',
+        'A **cauda de versões antigas** nunca chega a zero. Com a **versão do app em todo pedido**, o servidor sabe com quem fala e responde a cada versão do jeito dela; a **versão mínima** bloqueia com uma **atualização obrigatória com saída**, depois de a cauda encolher; e o **padrão embutido** impede que a checagem derrube o app. Nenhuma compra recusada, ninguém sem app. Na 3.6, o documento é conferido no embarque até ela ser bloqueada, em mais de um ano.',
         'O app conversa com todas as versões. Falta conversar com todas as pessoas: a próxima lição é sobre quem não enxerga a tela.',
       ],
       callout: { tone: 'ideia', text: 'Antes de mudar o servidor, pergunte: o que a versão de um ano atrás faz com isso?' },
@@ -1611,7 +1611,7 @@ export const acessibilidade = {
         {
           id: 'marca',
           label: 'Pôr nos quadrados a marca de botão, sem texto',
-          consequence: 'O leitor passa a dizer "botão", 46 vezes, sem dizer qual poltrona é. E a tecla de confirmar não marca nada, porque o quadrado só responde ao dedo. Ele chega mais longe e para.',
+          consequence: 'O leitor passa a dizer "botão", 46 vezes, sem dizer qual poltrona é. E o toque duplo do leitor não marca nada, porque o quadrado só responde ao toque direto. Ele chega mais longe e para.',
           hud: { 'leitor-de-tela-compra': 1, telefone: 15, manutencao: 0 },
         },
         {
@@ -1629,20 +1629,20 @@ export const acessibilidade = {
         {
           id: 'botao',
           label: 'Cada poltrona vira um botão de verdade, com nome',
-          consequence: 'O leitor diz "Poltrona 12, janela, livre, botão", e a tecla de confirmar marca a poltrona. Seu Antônio compra sozinho; as compras por telefone caem para ≈3 por semana.',
-          hud: { 'leitor-de-tela-compra': 0, telefone: 3, manutencao: 0 },
+          consequence: 'O leitor diz "Poltrona 12, janela, livre, botão", e o toque duplo marca a poltrona. Seu Antônio compra sozinho; as compras por telefone caem para ≈7 por semana, quase todas de quem enxerga pouco.',
+          hud: { 'leitor-de-tela-compra': 0, telefone: 7, manutencao: 0 },
         },
       ],
       recommended: 'botao',
       explanation: [
-        'Desenhar um quadrado que parece botão dá trabalho em dobro e ainda falha. O **elemento nativo**, um botão de verdade, já vem com o papel ("botão"), a tecla de confirmar e o lugar na ordem de navegação.',
+        'Desenhar um quadrado que parece botão dá trabalho em dobro e ainda falha. O **elemento nativo**, um botão de verdade, já vem com o papel ("botão"), o toque duplo do leitor, a tecla de confirmar e o lugar na ordem de navegação.',
         'Falta dizer qual é a poltrona: o **nome acessível**, "Poltrona 12, janela, livre". A marca de botão sem nome só troca "imagem" por "botão"; a versão separada fica para trás na primeira mudança, porque ninguém mantém duas telas iguais por muito tempo.',
       ],
       diff: [
         { op: '~', text: 'Poltronas viram botões de verdade' },
         { op: '+', text: 'Nome: "Poltrona 12, janela, livre"' },
       ],
-      hud: { 'leitor-de-tela-compra': 0, telefone: 3, manutencao: 0 },
+      hud: { 'leitor-de-tela-compra': 0, telefone: 7, manutencao: 0 },
       scene: {
         update: [{ id: 'cel', parts: ['46 botões com nome'] }],
         trace: [
@@ -1688,24 +1688,24 @@ export const acessibilidade = {
       short: 'Contraste',
       title: 'Ver pouco e tocar errado',
       body: [
-        'Nem todo mundo usa leitor de tela. Dona Neusa enxerga pouco e usa letra grande. No mapa, as poltronas ocupadas são cinza-claro sobre branco, com contraste de 2,1 para 1, e ela não distingue a ocupada da livre: texto precisa de pelo menos 4,5 para 1. E os quadrados têm 30 pontos de lado; quem tem pouca firmeza na mão erra a poltrona. As plataformas de celular recomendam alvos de toque de 44 pontos ou mais.',
+        'Nem todo mundo usa leitor de tela. Dona Neusa enxerga pouco e usa letra grande. No mapa, as ocupadas são cinza-claro sobre branco (2,1 para 1) e só a cor as separa das livres: ela não distingue uma da outra. A ocupada ganha um X; a borda da poltrona passa a pelo menos 3 para 1, e o número dentro dela, que é texto, a 4,5 para 1. E os quadrados têm 30 pontos de lado; quem tem pouca firmeza na mão erra a poltrona. As plataformas de celular recomendam de 44 a 48 pontos.',
         'Um teste automático no pipeline pega falta de nome e contraste baixo em cada mudança. Ele não diz se dá para comprar. Por isso, a cada versão, alguém percorre a compra inteira com o leitor de tela, como o Seu Antônio faria.',
       ],
       conceitos: [
         {
           id: 'contraste-minimo',
           termo: 'Contraste mínimo',
-          texto: 'Quanto o texto precisa se destacar do fundo: pelo menos 4,5 vezes mais claro ou mais escuro, para texto comum. Junto vem o tamanho do alvo de toque: as plataformas de celular recomendam 44 pontos de lado ou mais.',
+          texto: 'Quanto o texto precisa se destacar do fundo: pelo menos 4,5 para 1 em texto comum, e 3 para 1 na borda de um botão ou ícone. E nunca só a cor para dizer o estado. Junto vem o tamanho do alvo de toque: as plataformas de celular recomendam de 44 a 48 pontos.',
         },
       ],
       callout: { tone: 'cuidado', text: 'O teste automático acha o que falta; só uma pessoa percorrendo a compra diz se dá para comprar.' },
       diff: [
-        { op: '~', text: 'Ocupadas: contraste 2,1 → 4,5 para 1' },
-        { op: '~', text: 'Poltronas: 30 → 44 pontos' },
+        { op: '~', text: 'Ocupada: X e contraste 3:1' },
+        { op: '~', text: 'Poltronas: 30 → 48 pontos' },
         { op: '+', text: 'Compra percorrida com leitor de tela a cada versão' },
       ],
-      hud: {},
-      scene: { update: [{ id: 'cel', meta: '44 pontos · 4,5:1' }] },
+      hud: { telefone: 3 },
+      scene: { update: [{ id: 'cel', meta: '48 pontos · X' }] },
       pratica: {
         text: 'A norma pública e ferramentas para conferir:',
         techs: ['WCAG 2.2, nível AA', 'axe', 'TalkBack', 'VoiceOver'],
@@ -1753,7 +1753,7 @@ export const acessibilidade = {
       short: 'Resumo',
       title: 'Para todo mundo comprar',
       body: [
-        '**Acessibilidade** é requisito, e o **leitor de tela** percorre a estrutura, não a aparência. O **elemento nativo** com um **nome acessível** resolve o mapa; o **foco do teclado** vai para a janela e volta; e o **contraste mínimo** e o alvo de 44 pontos servem a quem enxerga pouco ou tem pouca firmeza na mão. As compras por telefone caíram de 18 para ≈3 por semana.',
+        '**Acessibilidade** é requisito, e o **leitor de tela** percorre a estrutura, não a aparência. O **elemento nativo** com um **nome acessível** resolve o mapa; o **foco do teclado** vai para a janela e volta; e o **contraste mínimo** e o alvo de 48 pontos servem a quem enxerga pouco ou tem pouca firmeza na mão. As compras por telefone caíram de 18 para ≈3 por semana.',
         'Todo mundo consegue comprar, em português. A próxima lição é sobre quem lê em espanhol ou inglês.',
       ],
       callout: { tone: 'ideia', text: 'Feche os olhos e compre com o leitor de tela: o que ele fala é o que a tela diz.' },
@@ -1920,14 +1920,14 @@ export const variosIdiomas = {
       options: [
         {
           id: 'brasileiro',
-          label: 'Campo de texto dd/mm/aaaa, lido sempre do jeito brasileiro',
-          consequence: 'O site lê 4 de março. John chega a Foz um mês antes da passagem, e ≈40 por mês compram para o dia errado.',
+          label: 'Campo de texto dd/mm/aaaa, lido do jeito brasileiro',
+          consequence: 'O site lê 4 de março. John aparece na rodoviária em 3 de abril, um mês depois do ônibus dele, e ≈40 por mês compram para o dia errado.',
           hud: { 'data-lida': 2, 'dia-errado': 40, 'abandono-estrangeiro': 9 },
         },
         {
           id: 'pais',
           label: 'Escolher a ordem de dia e mês pelo país de onde vem a conexão do celular',
-          consequence: 'John acerta. Mas o brasileiro de férias em Miami e o argentino com o celular em inglês erram: ≈8 por mês.',
+          consequence: 'John acerta. Mas o brasileiro de férias em Miami e o americano que mora em Curitiba erram: ≈8 por mês.',
           hud: { 'data-lida': 1, 'dia-errado': 8, 'abandono-estrangeiro': 9 },
         },
         {
@@ -2023,7 +2023,7 @@ export const variosIdiomas = {
         },
         {
           id: 'cadastro',
-          label: 'Perguntar o país de origem no cadastro e decidir por ele, sempre',
+          label: 'Perguntar o país de origem no cadastro e decidir a ordem por ele',
           consequence: 'O país não diz como a pessoa escreve a data; o erro só muda de gente.',
           hud: {},
         },

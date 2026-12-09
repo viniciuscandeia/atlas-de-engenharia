@@ -6,7 +6,7 @@ import { metricasUsuario } from './licoes-usuario';
 // 40% das encomendas do app chegam entre 6h30 e 8h: 60 em 90 min; com ≈25 requisições cada, 60 × 25 ÷ 5.400 s ≈ 0,3 por segundo.
 // Versões em campo: 2.3 (70%), 2.1 (15%) e 1.6 (15%, de um ano atrás): 15% de 2.400 = 360 clientes.
 // Abrir o app do zero: 1,0 s (sistema) + 2,4 s (três programas de terceiros) + 2,0 s (catálogo de 80 itens) + 0,6 s (desenhar) = 6 s;
-// só com o cardápio do dia: 1,0 + 0,3 + 0,6 ≈ 1,9 s.
+// só com o cardápio do dia: 1,0 + ≈1,0 (conexão e o cardápio do dia em texto, ≈20 KB) + 0,6 ≈ 2,6 s.
 // A 2.4 sai para 5% (120 clientes); o modelo de celular que fecha é 5% deles: 6 clientes (120 se fosse para todos).
 // Ligações por semana: 6 de quem não consegue usar o app por acessibilidade + 15 dos vizinhos que falam espanhol = 21.
 // As contagens por dia, semana e mês são estimativas para comparar opções.
@@ -46,7 +46,7 @@ export const appDePedidosDaPadaria = {
       id: 'pedido',
       kind: 'problema',
       short: 'Pedido',
-      title: 'O app que todo mundo reclama',
+      title: 'O app de que todo mundo reclama',
       body: [
         'O dono da Bom Grão pede: "Das 300 encomendas por dia, metade já vem pelo app, que 2.400 clientes instalaram. E vêm as reclamações: o app demora para abrir, no ônibus fica tela branca, quem não atualiza há um ano não consegue pedir desde segunda, um cliente cego não consegue montar o pedido, e os vizinhos que falam espanhol continuam ligando. E o link do cardápio que mandamos no grupo do bairro chega sem foto nem nada."',
         '40% das encomendas do app chegam entre 6h30 e 8h: 60 em 90 minutos. Cada uma faz ≈25 requisições: 60 × 25 ÷ 5.400 s ≈ 0,3 por segundo. A carga é pequena de propósito; o difícil aqui está no celular de cada cliente.',
@@ -56,7 +56,7 @@ export const appDePedidosDaPadaria = {
         { op: '+', text: 'API da padaria, banco e CDN das fotos' },
       ],
       hud: { previa: 2, vazamento: 0, esgotado: 12, abrir: 6, desistem: 9, dobro: 4, antiga: 360, fecha: 0, 'leitor-de-tela-compra': 2, telefone: 21 },
-      hudTargets: { previa: 0, vazamento: 0, abrir: 2, dobro: 0, antiga: 0, fecha: 0, 'leitor-de-tela-compra': 0, telefone: 5 },
+      hudTargets: { previa: 0, vazamento: 0, abrir: 3, dobro: 0, antiga: 0, fecha: 0, 'leitor-de-tela-compra': 0, telefone: 5 },
       scene: {
         add: [
           { id: 'clientes', kind: 'pessoas', label: 'Clientes', col: 0, row: 1, meta: '2.400' },
@@ -122,7 +122,7 @@ export const appDePedidosDaPadaria = {
       title: 'O link no grupo do bairro',
       prompt: 'Como montar a página do cardápio do dia, a que vai no link do grupo?',
       body: [
-        'A padaria manda o link do cardápio do dia no grupo do bairro. O link abre a versão web do app de pedidos, feita no ano passado como um programa que monta tudo no navegador: a prévia chega só com o nome da padaria, sem foto nem pão, e num celular de entrada a página leva ≈5 s.',
+        'A padaria manda o link do cardápio do dia no grupo do bairro. O cardápio do site antigo não aceita encomenda; desde o ano passado, o link vai para a versão web do app de pedidos, feita como um programa que monta tudo no navegador: a prévia chega só com o nome da padaria, sem foto nem pão, e num celular de entrada a página leva ≈5 s.',
         'O cardápio do dia muda duas vezes: às 5h30, com os pães da manhã, e às 15h, com os da tarde. No topo, a versão web cumprimenta quem já tem conta: "Olá, Ana".',
       ],
       options: [
@@ -183,7 +183,7 @@ export const appDePedidosDaPadaria = {
         {
           id: 'prazo-curto',
           label: 'Cardápio com prazo curto; o servidor confere ao fechar',
-          consequence: 'O cardápio vale 1 minuto e é buscado de novo quando a tela volta a aparecer. Ao fechar o pedido, o servidor confere o estoque: quem pega o último pão no mesmo segundo que outro lê "O pão de queijo acabou agora; troque ou tire do pedido", antes de pagar.',
+          consequence: 'O cardápio vale 1 minuto e é buscado de novo quando a tela volta a aparecer. Ao fechar o pedido, o servidor confere o estoque: se dois pegam o último pão no mesmo segundo, o segundo lê "O pão de queijo acabou agora; troque ou tire do pedido", antes de pagar.',
           hud: { esgotado: 0 },
         },
         {
@@ -216,7 +216,7 @@ export const appDePedidosDaPadaria = {
     {
       id: 'abrir',
       kind: 'problema',
-      short: 'Seis s',
+      short: 'Abertura',
       title: 'Seis segundos para abrir',
       body: [
         'Num celular de entrada, o app leva 6 s do toque no ícone até o cardápio. Ao abrir do zero, ele inicia três programas de terceiros (análise, anúncios e chat) e carrega o catálogo inteiro, os 80 itens que a padaria já vendeu, com as fotos de todos, antes de desenhar a primeira tela.',
@@ -260,8 +260,8 @@ export const appDePedidosDaPadaria = {
         {
           id: 'cardapio',
           label: 'Primeira tela só com o cardápio do dia; o resto depois',
-          consequence: 'O app desenha o cardápio do dia (12 itens, fotos do tamanho da tela pela CDN) e só depois inicia os programas de terceiros e o resto do catálogo: 1,0 + 0,3 + 0,6 ≈ 1,9 s.',
-          hud: { abrir: 1.9 },
+          consequence: 'O app desenha o cardápio do dia (12 itens, fotos do tamanho da tela pela CDN) e só depois inicia os programas de terceiros e o resto do catálogo: 1,0 + ≈1,0 (conexão e o cardápio do dia em texto, ≈20 KB; as fotos chegam depois do primeiro desenho) + 0,6 ≈ 2,6 s.',
+          hud: { abrir: 2.6 },
         },
         {
           id: 'leves',
@@ -273,19 +273,19 @@ export const appDePedidosDaPadaria = {
       recommended: 'cardapio',
       explanation: [
         'Na **abertura do app do zero**, tudo o que roda antes da primeira tela entra na conta. A primeira tela precisa só do cardápio do dia; o resto vem depois dela, como o chat e a análise da Serra Azul. A tela de abertura mostra a espera, não a encurta.',
-        'O limite vira **orçamento de desempenho**: até 2 s para abrir, no aparelho de referência, conferido no pipeline a cada versão.',
+        'O limite vira **orçamento de desempenho**: até 3 s para abrir, no aparelho de referência, conferido no pipeline a cada versão.',
       ],
       diff: [
         { op: '~', text: 'Primeira tela: só o cardápio do dia' },
         { op: '~', text: 'Terceiros e catálogo inteiro depois' },
       ],
-      hud: { abrir: 1.9 },
+      hud: { abrir: 2.6 },
       scene: {
-        update: [{ id: 'app', meta: '1,9 s para abrir', parts: ['cardápio: 12 itens', 'terceiros depois'] }],
+        update: [{ id: 'app', meta: '2,6 s para abrir', parts: ['cardápio: 12 itens', 'terceiros depois'] }],
         trace: [
           { link: 'clientes-app', kind: 'req', note: 'toca no ícone' },
           { link: 'app-cdn', kind: 'hit', note: '12 fotos' },
-          { link: 'clientes-app', kind: 'res', reverse: true, note: '1,9 s' },
+          { link: 'clientes-app', kind: 'res', reverse: true, note: '2,6 s' },
         ],
       },
       aprofundar: ['arquitetura-de-clientes/18-performance-mobile', 'arquitetura-de-clientes/17-performance-web'],
@@ -322,7 +322,7 @@ export const appDePedidosDaPadaria = {
       ],
       recommended: 'com-a-hora',
       explanation: [
-        'O que já está na memória da tela fica, como **dado anterior marcado com a hora**, e as leituras usam **tentar de novo, automático e manual**. O pagamento não entra nessas tentativas: o botão trava e o app só repete com a mesma chave de idempotência do módulo 7.',
+        'O que já está na memória da tela fica, como **dado anterior marcado com a hora**, e as leituras usam **tentar de novo, automático e manual**. O pagamento não repete como as leituras: o botão trava, e o app só o reenvia com a mesma chave de idempotência do módulo 7.',
         'Nada é guardado no aparelho para mandar depois. Pedido que sai sem rede, numa fila no celular, é assunto da lição Funcionar sem rede.',
       ],
       diff: [
@@ -442,7 +442,7 @@ export const appDePedidosDaPadaria = {
         {
           id: 'saude-por-versao',
           termo: 'Saúde por versão',
-          texto: 'Os números do app (fechamentos a cada mil aberturas, pedidos concluídos) separados por versão, para comparar a nova com a anterior enquanto ela sai para poucos. Versão nova pior que a anterior pausa a liberação.',
+          texto: 'É o canário do módulo 6 no app: a versão anterior é o grupo de controle, e os números (fechamentos a cada mil aberturas, pedidos concluídos) são separados por versão, para comparar a nova com a anterior enquanto ela sai para poucos. Versão nova pior que a anterior pausa a liberação.',
         },
       ],
       diff: [
@@ -453,7 +453,7 @@ export const appDePedidosDaPadaria = {
       scene: {
         add: [
           { id: 'nova', kind: 'cliente', label: 'App 2.4', col: 1, row: 2, state: 'falha', meta: '5% · 120' },
-          { id: 'falhas', kind: 'arquivo', label: 'Falhas por versão', col: 0, row: 2, meta: '2.4: 30× a 2.3' },
+          { id: 'falhas', kind: 'externo', label: 'Relatórios de falhas', col: 0, row: 2, meta: 'por versão' },
         ],
         addLinks: [
           { id: 'nova-api', from: 'nova', to: 'api' },
@@ -598,7 +598,7 @@ export const appDePedidosDaPadaria = {
       hud: { telefone: 3 },
       scene: {
         update: [{ id: 'app', meta: 'pt · es' }],
-        trace: [{ link: 'app-api', kind: 'req', note: '450 centavos' }],
+        trace: [{ link: 'app-api', kind: 'req', note: '350 centavos' }],
       },
       aprofundar: ['arquitetura-de-clientes/20-internacionalizacao-de-texto', 'tempo-dinheiro-e-identificadores/18-formatacao-e-interpretacao-por-locale'],
       objetivo: 3,
@@ -643,7 +643,7 @@ export const appDePedidosDaPadaria = {
       short: 'Resumo',
       title: 'A padaria no celular de todo mundo',
       body: [
-        'O link do grupo mostra o pão do dia, e o app abre em ≈1,9 s, só com o cardápio do dia (**abertura do app do zero**). O cardápio é uma cópia com prazo, e o servidor confere ao fechar. No ônibus, a tela guarda o que tinha e o "pagar" cobra uma vez. A 1.6 voltou a pedir, o **link que abre uma tela do app** tem saída, e a 2.4 parou em 5% pelo **relatório de falhas do app** e pela **saúde por versão**. Seu Joaquim, Dona Cida e os vizinhos que falam espanhol pedem pelo app.',
+        'O link do grupo mostra o pão do dia, e o app abre em ≈2,6 s, só com o cardápio do dia (**abertura do app do zero**). O cardápio é uma cópia com prazo, e o servidor confere ao fechar. No ônibus, a tela guarda o que tinha e o "pagar" cobra uma vez. A 1.6 voltou a pedir, o **link que abre uma tela do app** tem saída, e a 2.4 parou em 5% pelo **relatório de falhas do app** e pela **saúde por versão**. Seu Joaquim, Dona Cida e os vizinhos que falam espanhol pedem pelo app.',
         'O módulo seguinte sai do celular e volta para o servidor: quando separar um serviço, e como os serviços conversam por mensagens.',
       ],
       callout: { tone: 'ideia', text: 'Do lado do usuário, o servidor é a parte fácil: o difícil é o celular fraco, a rede que cai, a versão velha e a pessoa que não é você.' },
