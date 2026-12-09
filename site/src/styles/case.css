@@ -1063,8 +1063,8 @@ a.termo:hover {
   gap: var(--space-3);
 }
 .decision legend {
-  font-size: var(--text-h3);
-  line-height: 1.3;
+  font-size: var(--text-lesson); /* corpo do passo em negrito: a pergunta não compete com o título */
+  line-height: 1.4;
   font-weight: 600;
   text-wrap: balance;
   margin-bottom: var(--space-4);

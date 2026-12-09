@@ -597,6 +597,7 @@ kbd {
   margin: var(--space-1) 0 var(--space-2);
 }
 .trail-steps {
+  isolation: isolate; /* a tecla do item aberto (z-index −1) fica atrás do texto de todos os itens, não só do seu */
   list-style: none;
   padding: 0;
   margin: 0 0 var(--space-4);
@@ -610,8 +611,10 @@ kbd {
    A tecla é um ::before atrás do texto: ao trocar de item, ela desliza do item anterior (Gaveta.astro). */
 .trail-steps a[aria-current] {
   position: relative;
-  isolation: isolate;
   font-weight: 600;
+}
+.trail-steps a[aria-current]:hover {
+  background: none; /* o fundo do hover cobriria a tecla, que agora fica atrás */
 }
 .trail-steps a[aria-current]::before {
   content: '';
@@ -623,6 +626,8 @@ kbd {
   border-radius: inherit;
   corner-shape: inherit;
   box-shadow: var(--lift);
+  transform-origin: top; /* a tecla desliza esticando a partir do topo (Gaveta.astro) */
+  will-change: transform;
 }
 /* Na troca de página a trilha já mostra a página nova; a tecla anima por conta própria. */
 :active-view-transition-type(pagina)::view-transition-old(trilha) { animation: none; opacity: 0; }

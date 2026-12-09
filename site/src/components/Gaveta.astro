@@ -123,6 +123,28 @@ const publicados = trilha.filter((i) => !isPlanejado(i));
     } catch {}
     if (quer && document.body.classList.contains('app') && matchMedia('(min-width: 90em) and (min-height: 36em)').matches)
       g.setAttribute('open', '');
+    // Troca de item: a tecla do item aberto desliza do item anterior até o novo. Começa aqui, antes da primeira
+    // pintura; no script de módulo a página nova aparecia com a tecla no lugar final e ela pulava de volta.
+    // O item anterior é gravado no pagehide (script de módulo, abaixo).
+    try {
+      const de = sessionStorage.getItem('pd:v1:trilha-de');
+      sessionStorage.removeItem('pd:v1:trilha-de');
+      const html = document.documentElement;
+      const reduz = html.dataset.motion === 'reduce' || (html.dataset.motion !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+      const atual = g.querySelector('a[data-item][aria-current]');
+      let velho = de ? g.querySelector('a[data-item="' + CSS.escape(de) + '"]') : null;
+      // Item anterior num módulo fechado não tem caixa: a tecla sai do título do módulo.
+      if (velho && !velho.checkVisibility()) velho = velho.closest('details')?.querySelector(':scope > summary') ?? null;
+      if (g.hasAttribute('open') && atual && velho && velho !== atual && !reduz) {
+        // transform (não top/bottom): roda no compositor e não trava enquanto a página nova carrega.
+        const a = velho.getBoundingClientRect();
+        const b = atual.getBoundingClientRect();
+        atual.animate(
+          [{ transform: 'translateY(' + (a.top - b.top) + 'px) scaleY(' + a.height / b.height + ')' }, { transform: 'none' }],
+          { duration: 320, easing: 'cubic-bezier(0.2, 0, 0.38, 0.9)', pseudoElement: '::before' }, // EASE_STANDARD
+        );
+      }
+    } catch {}
   })();
 </script>
 
@@ -217,31 +239,13 @@ const publicados = trilha.filter((i) => !isPlanejado(i));
       }
     }),
   );
-  // Troca de item: a tecla do item aberto desliza do item anterior até o novo, na trilha fixa.
-  const DE = 'pd:v1:trilha-de';
+  // Troca de item: grava o item aberto ao sair; a tecla desliza dele na página seguinte (script inline acima).
   const atualA = g.querySelector<HTMLAnchorElement>('a[data-item][aria-current]');
   addEventListener('pagehide', () => {
     try {
-      if (atualA) sessionStorage.setItem(DE, atualA.dataset.item!);
+      if (atualA) sessionStorage.setItem('pd:v1:trilha-de', atualA.dataset.item!);
     } catch {}
   });
-  try {
-    const de = sessionStorage.getItem(DE);
-    sessionStorage.removeItem(DE);
-    const velho = de ? g.querySelector<HTMLElement>(`a[data-item="${de}"]`) : null;
-    if (atualA && velho && velho !== atualA && fixa() && !reducedMotion()) {
-      const a = velho.getBoundingClientRect();
-      const b = atualA.getBoundingClientRect();
-      const e = parseFloat(getComputedStyle(atualA, '::before').top) || 0; // -edge-width
-      atualA.animate(
-        [
-          { top: `${a.top - b.top + e}px`, bottom: `${b.bottom - a.bottom + e}px` },
-          { top: `${e}px`, bottom: `${e}px` },
-        ],
-        { duration: 320, easing: EASE_STANDARD, pseudoElement: '::before' },
-      );
-    }
-  } catch {}
 
   // Módulo abre e fecha deslizando a altura da lista (o <details> nativo pula de uma vez).
   g.querySelectorAll<HTMLDetailsElement>('details.modulo').forEach((d) => {
