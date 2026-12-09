@@ -54,7 +54,24 @@ export type EntityKind =
   | 'fila'
   | 'balanceador'
   | 'externo'
+  /** Uma pessoa (ou duas ou três com nome, cada uma numa peça). */
   | 'ator'
+  /** Arquivo ou documento: folha, lista, fatura, log exportado. */
+  | 'arquivo'
+  /** Um vídeo (original, trecho, aula gravada). */
+  | 'video'
+  /** Armazenamento grande: armazenamento de objetos, armazém de dados, base de vetores. */
+  | 'armazem'
+  /** Modelo de linguagem (ou outro modelo de IA). */
+  | 'modelo'
+  /** Mapa, área, rota ou cerca geográfica. */
+  | 'mapa'
+  /** Veículo: moto, patinete, bicicleta, caminhão. */
+  | 'veiculo'
+  /** Empresa cliente (inquilino): clínica, academia, loja. */
+  | 'empresa'
+  /** Sistema antigo que ainda roda. */
+  | 'legado'
   /** Grupo de pessoas (clientes, equipe, alunos): uma multidão sobre a placa. */
   | 'pessoas'
   | 'nota';
@@ -73,6 +90,8 @@ export interface Entity {
   meta?: string;
   /** Itens listados dentro do nó (ex.: módulos de um monolito). */
   parts?: string[];
+  /** Nome da zona (região, data center, cozinha, faixa dedicada): peças com a mesma zona ganham um contorno tracejado em volta, com o nome. */
+  zona?: string;
 }
 
 export interface Link {

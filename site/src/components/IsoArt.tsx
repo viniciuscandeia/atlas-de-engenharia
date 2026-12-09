@@ -56,7 +56,7 @@ function polygon(n: number, r: number, start: number, cr = 0): V[] {
 }
 
 /** Fecho convexo (cadeia monótona). */
-function hull(pts: Pt[]): Pt[] {
+export function hull(pts: Pt[]): Pt[] {
   const p = [...pts].sort((u, v) => u[0] - v[0] || u[1] - v[1]);
   const cross = (o: Pt, a: Pt, b: Pt) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
   const lower: Pt[] = [];
@@ -201,6 +201,159 @@ function Pessoas() {
   );
 }
 
+/** Uma pessoa só: boneco maior, no centro da placa. */
+function Pessoa() {
+  const [x, y] = proj([0.05, 0.05], 0);
+  return (
+    <g className="iso-pessoa cor-laranja">
+      <rect x={x - 10} y={y - 27} width={20} height={29} rx={10} />
+      <circle className="iso-cabeca" cx={x} cy={y - 36} r={8.5} />
+    </g>
+  );
+}
+
+/** Ponto num plano vertical b = const (frente voltada para +b), em coordenadas (a, z). */
+const onB = (b: number) => (a: number, z: number) => proj([a, b], z);
+/** Ponto num plano vertical a = const (frente voltada para +a), em coordenadas (b, z). */
+const onA = (a: number) => (b: number, z: number) => proj([a, b], z);
+
+/** Círculo desenhado num plano vertical. */
+const circleOn = (P: (u: number, z: number) => Pt, u: number, z: number, r: number) =>
+  d(Array.from({ length: 24 }, (_, i) => P(u + r * Math.cos((i / 24) * 2 * Math.PI), z + r * 23 * Math.sin((i / 24) * 2 * Math.PI))));
+
+/** Folha em pé com a ponta dobrada e linhas de texto; `play` troca as linhas por um triângulo de vídeo. */
+function Folha({ a, b0, b1, z1, play = false }: { a: number; b0: number; b1: number; z1: number; play?: boolean }) {
+  const P = onA(a);
+  const dob = (b1 - b0) * 0.3;
+  const dz = dob * 23;
+  const corpo = d([P(b0, 0), P(b1, 0), P(b1, z1 - dz), P(b1 - dob, z1), P(b0, z1)]);
+  const orelha = d([P(b1 - dob, z1), P(b1 - dob, z1 - dz), P(b1, z1 - dz)]);
+  const B = (t: number) => b0 + (b1 - b0) * t;
+  const linhas = [0.72, 0.56, 0.4, 0.24].map((t, i) => line([P(B(0.15), z1 * t), P(B(i === 0 ? 0.6 : 0.85), z1 * t)])).join('');
+  const tri = d([P(B(0.38), z1 * 0.32), P(B(0.38), z1 * 0.68), P(B(0.7), z1 * 0.5)]);
+  return (
+    <g className="iso-folha">
+      <path className="iso-papel" d={corpo} />
+      <path className="iso-dobra" d={orelha} />
+      {play ? <path className="iso-play" d={tri} /> : <path className="iso-ui-line" d={linhas} />}
+    </g>
+  );
+}
+
+/** Veículo de entrega: baú atrás, cabine à frente com vidro, rodas no lado visível. */
+function Veiculo() {
+  const bau = rect(-0.85, 0.25, -0.42, 0.42, 0.06);
+  const cab = rect(0.25, 0.8, -0.42, 0.42, 0.12);
+  const P = onB(0.42);
+  return (
+    <g>
+      <Shadow foot={rect(-0.85, 0.8, -0.42, 0.42, 0.1)} />
+      <Prism foot={bau} z0={4} z1={30} className="iso-tone" />
+      <Prism foot={cab} top={rect(0.25, 0.62, -0.42, 0.42, 0.12)} z0={4} z1={20} className="iso-tone" />
+      <path className="iso-glass" d={d([proj([0.8, -0.32], 12), proj([0.8, 0.32], 12), proj([0.64, 0.32], 19), proj([0.64, -0.32], 19)])} />
+      {[-0.55, 0.52].map((a) => (
+        <g key={a}>
+          <path className="iso-roda" d={circleOn(P, a, 5, 0.17)} />
+          <path className="iso-cubo" d={circleOn(P, a, 5, 0.06)} />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/** Mapa: placa com quarteirões, uma rua que dobra e um alfinete em pé. */
+function Mapa() {
+  const quadras: V[][] = [rect(-0.85, -0.2, -0.85, -0.2, 0.06), rect(0.15, 0.85, -0.85, -0.2, 0.06), rect(-0.85, -0.2, 0.15, 0.85, 0.06)];
+  const parque = rect(0.15, 0.85, 0.15, 0.85, 0.2);
+  const rota = line([proj([-0.95, -0.02], 0.3), proj([-0.02, -0.02], 0.3), proj([-0.02, 0.95], 0.3)]);
+  const [px, py] = proj([0.5, 0.5], 0);
+  return (
+    <g>
+      <Slab h={5} />
+      {quadras.map((q, i) => (
+        <path key={i} className="iso-quadra" d={d(at(q, 0.2))} />
+      ))}
+      <path className="iso-parque" d={d(at(parque, 0.2))} />
+      <path className="iso-rota" d={rota} />
+      <g className="iso-alfinete">
+        <path d={`M${px} ${py}C${px - 2} ${py - 9} ${px - 8} ${py - 14} ${px - 8} ${py - 21}A8 8 0 1 1 ${px + 8} ${py - 21}C${px + 8} ${py - 14} ${px + 2} ${py - 9} ${px} ${py}Z`} />
+        <circle cx={px} cy={py - 21} r={3.2} />
+      </g>
+    </g>
+  );
+}
+
+/** Prédio de uma empresa cliente: bloco alto com janelas nas duas faces visíveis. */
+function Predio() {
+  const foot = rect(-0.6, 0.6, -0.6, 0.6, 0.06);
+  const h = 46;
+  const janelas: string[] = [];
+  for (const z of [10, 20, 30, 40])
+    for (const t of [-0.3, 0.12]) {
+      janelas.push(d([proj([0.6, t], z - 5), proj([0.6, t + 0.22], z - 5), proj([0.6, t + 0.22], z), proj([0.6, t], z)]));
+      janelas.push(d([proj([t, 0.6], z - 5), proj([t + 0.22, 0.6], z - 5), proj([t + 0.22, 0.6], z), proj([t, 0.6], z)]));
+    }
+  return (
+    <g>
+      <Shadow foot={foot} z={-2} />
+      <Prism foot={foot} z0={-2} z1={h} className="iso-tone" />
+      <path className="iso-janela" d={janelas.join('')} />
+    </g>
+  );
+}
+
+/** Sistema antigo: armário alto de quinas vivas, com duas fitas e frestas na frente. */
+function Legado() {
+  const foot = rect(-0.55, 0.55, -0.75, 0.75, 0.02);
+  const P = onA(0.551);
+  return (
+    <g>
+      <Shadow foot={foot} z={-2} />
+      <Prism foot={foot} z0={-2} z1={44} className="iso-legado" />
+      <path className="iso-glass" d={d([P(-0.62, 22), P(0.62, 22), P(0.62, 40), P(-0.62, 40)])} />
+      <path className="iso-roda" d={circleOn(P, -0.3, 31, 0.2) + circleOn(P, 0.3, 31, 0.2)} />
+      <path className="iso-cubo" d={circleOn(P, -0.3, 31, 0.06) + circleOn(P, 0.3, 31, 0.06)} />
+      <path className="iso-fita" d={line([P(-0.3, 31 - 0.2 * 23), P(0.3, 31 - 0.2 * 23)])} />
+      <path className="iso-ui-line" d={[6, 10, 14, 18].map((z) => line([P(-0.6, z), P(0.6, z)])).join('')} />
+    </g>
+  );
+}
+
+/** Modelo de linguagem: base neutra com um chip escuro em cima e uma faísca. */
+function Modelo() {
+  const base = rect(-0.85, 0.85, -0.85, 0.85, 0.3);
+  const chip = rect(-0.5, 0.5, -0.5, 0.5, 0.12);
+  const pinos: string[] = [];
+  for (const t of [-0.3, 0, 0.3]) {
+    pinos.push(line([proj([0.5, t], 12), proj([0.68, t], 12)]));
+    pinos.push(line([proj([t, 0.5], 12), proj([t, 0.68], 12)]));
+  }
+  return (
+    <g>
+      <Shadow foot={base} z={-2} />
+      <Prism foot={base} z0={-2} z1={12} className="iso-device" />
+      <path className="iso-pino" d={pinos.join('')} />
+      <Prism foot={chip} z0={12} z1={20} className="iso-ink" />
+      <Icon c={proj([0, 0], 20)} path={ICON.sparkle} s={0.75} />
+    </g>
+  );
+}
+
+/** Armazém: balde largo (boca maior que o fundo), para muito arquivo ou muito dado de análise. */
+function Armazem() {
+  const fundo = polygon(48, 0.62, 0);
+  const boca = polygon(48, 0.92, 0);
+  const front: V = [0.55, 0.55];
+  return (
+    <g>
+      <Shadow foot={fundo} z={-2} />
+      <Prism foot={fundo} top={boca} z0={-2} z1={24} className="iso-tone" />
+      <path className="iso-ring" d={ring(0.86, 18)} />
+      <Icon c={proj(front, 9)} path={ICON.layers} s={0.7} />
+    </g>
+  );
+}
+
 /** Ícone plano (traço 24 × 24) centrado num ponto da tela. */
 const Icon = ({ c, path, s = 0.55 }: { c: Pt; path: string; s?: number }) => (
   <path className="iso-icon" d={path} transform={`translate(${c[0] - 12 * s} ${c[1] - 12 * s}) scale(${s})`} />
@@ -210,6 +363,8 @@ const ICON = {
   code: 'M8 7 3 12l5 5M16 7l5 5-5 5',
   rows: 'M4 6h16M4 12h16M4 18h16',
   bolt: 'M13 3 5 14h6l-1 7 8-11h-6z',
+  sparkle: 'M12 3v4M12 17v4M3 12h4M17 12h4M12 7l1.6 3.4L17 12l-3.4 1.6L12 17l-1.6-3.4L7 12l3.4-1.6z',
+  layers: 'M12 4 3 8.5 12 13l9-4.5zM3 12.5 12 17l9-4.5M3 16.5 12 21l9-4.5',
   split: 'M3 12h6l5-6h6M9 12l5 6h6M9 12h11M17 3l3 3-3 3M17 9l3 3-3 3M17 15l3 3-3 3',
 };
 
@@ -264,6 +419,14 @@ export function IsoDefs() {
           <stop offset="0" style={{ stopColor: 'var(--solid-teal-side-a)' }} />
           <stop offset="1" style={{ stopColor: 'var(--solid-teal-side-b)' }} />
         </linearGradient>
+        <linearGradient id="pd-top-rosa" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" style={{ stopColor: 'var(--solid-rosa-top-a)' }} />
+          <stop offset="1" style={{ stopColor: 'var(--solid-rosa-top-b)' }} />
+        </linearGradient>
+        <linearGradient id="pd-side-rosa" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" style={{ stopColor: 'var(--solid-rosa-side-a)' }} />
+          <stop offset="1" style={{ stopColor: 'var(--solid-rosa-side-b)' }} />
+        </linearGradient>
         <linearGradient id="pd-top-placa" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" style={{ stopColor: 'var(--solid-placa-top-a)' }} />
           <stop offset="1" style={{ stopColor: 'var(--solid-placa-top-b)' }} />
@@ -301,9 +464,44 @@ export default function Block({ kind }: { kind: EntityKind }) {
       body = (
         <>
           <Slab />
-          <Laptop b0={-0.7} b1={0.7} />
+          <Pessoa />
         </>
       );
+      break;
+    case 'arquivo':
+      body = (
+        <>
+          <Slab h={5} />
+          <Folha a={-0.2} b0={-0.55} b1={0.45} z1={30} />
+          <Folha a={0.25} b0={-0.4} b1={0.6} z1={30} />
+        </>
+      );
+      break;
+    case 'video':
+      body = (
+        <>
+          <Slab h={5} />
+          <Folha a={0.05} b0={-0.55} b1={0.55} z1={32} play />
+        </>
+      );
+      break;
+    case 'mapa':
+      body = <Mapa />;
+      break;
+    case 'veiculo':
+      body = <Veiculo />;
+      break;
+    case 'empresa':
+      body = <Predio />;
+      break;
+    case 'legado':
+      body = <Legado />;
+      break;
+    case 'modelo':
+      body = <Modelo />;
+      break;
+    case 'armazem':
+      body = <Armazem />;
       break;
     case 'pessoas':
       body = (

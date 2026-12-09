@@ -178,7 +178,7 @@ export const albumDeFotos = {
         add: [
           { id: 'app', kind: 'servico', label: 'App', col: 2, row: 1 },
           { id: 'banco', kind: 'banco', label: 'Banco', col: 4, row: 0, meta: 'dados das fotos · 18 GB/ano' },
-          { id: 'armaz', kind: 'banco', label: 'Armazenamento de objetos', col: 4, row: 2, meta: 'fotos · 11 noves' },
+          { id: 'armaz', kind: 'armazem', label: 'Armazenamento de objetos', col: 4, row: 2, meta: 'fotos · 11 noves' },
         ],
         addLinks: [
           { id: 'familia-app', from: 'familia', to: 'app' },

@@ -43,7 +43,7 @@ export const configuracaoESegredos = {
       hud: { leem: 60, trocar: 6 },
       scene: {
         add: [
-          { id: 'equipe', kind: 'ator', label: 'Quem acessa o repositório', col: 0, row: 0, meta: '60 pessoas' },
+          { id: 'equipe', kind: 'pessoas', label: 'Quem acessa o repositório', col: 0, row: 0, meta: '60 pessoas' },
           { id: 'repo', kind: 'externo', label: 'Repositório', col: 1, row: 0, parts: ['código', 'senha do banco'], state: 'sobrecarga' },
           { id: 'clientes', kind: 'cliente', label: 'Clientes', col: 0, row: 1 },
           { id: 'app', kind: 'servico', label: 'App de encomendas', col: 2, row: 1 },
@@ -751,7 +751,7 @@ export const armazenamentoDeObjetos = {
       ],
       hud: { banco: 2.1 },
       scene: {
-        add: [{ id: 'arquivos', kind: 'externo', label: 'Armazenamento de objetos', col: 4, row: 2, meta: '600 MB por dia' }],
+        add: [{ id: 'arquivos', kind: 'armazem', label: 'Armazenamento de objetos', col: 4, row: 2, meta: '600 MB por dia' }],
         update: [{ id: 'banco', meta: '2,1 GB', parts: ['encomendas', 'foto: nome, dono, endereço'] }],
         addLinks: [{ id: 'app-arquivos', from: 'app', to: 'arquivos', label: 'foto' }],
         trace: [
@@ -940,7 +940,7 @@ export const cdn = {
           { id: 'brasil', kind: 'cliente', label: 'Clientes no Brasil', col: 0, row: 0 },
           { id: 'lisboa', kind: 'cliente', label: 'Clientes em Lisboa', col: 0, row: 2, state: 'sobrecarga', meta: 'p99 1,8 s' },
           { id: 'app', kind: 'servico', label: 'App', col: 3, row: 0, meta: 'São Paulo' },
-          { id: 'arquivos', kind: 'externo', label: 'Armazenamento de objetos', col: 3, row: 2, meta: 'São Paulo · 72 GB/dia' },
+          { id: 'arquivos', kind: 'armazem', label: 'Armazenamento de objetos', col: 3, row: 2, meta: 'São Paulo · 72 GB/dia' },
         ],
         addLinks: [
           { id: 'brasil-app', from: 'brasil', to: 'app', label: 'páginas' },

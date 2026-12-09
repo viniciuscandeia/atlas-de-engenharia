@@ -691,7 +691,7 @@ export const recuperarAConta = {
       diff: [{ op: '+', text: 'Resposta diferente revela quem é cliente' }],
       hud: { revela: 2 },
       scene: {
-        add: [{ id: 'curioso', kind: 'ator', label: 'Lista de e-mails', col: 0, row: 1, state: 'falha' }],
+        add: [{ id: 'curioso', kind: 'arquivo', label: 'Lista de e-mails', col: 0, row: 1, state: 'falha' }],
         addLinks: [{ id: 'curioso-site', from: 'curioso', to: 'site', dashed: true }],
         trace: [
           { link: 'curioso-site', kind: 'req' },
@@ -831,7 +831,7 @@ export const segundoFator = {
       hud: { tomadas: 40, segundos: 0, custo: 0 },
       scene: {
         add: [
-          { id: 'ladrao', kind: 'ator', label: 'Lista vazada', col: 0, row: 0, state: 'falha', meta: '400 do clube' },
+          { id: 'ladrao', kind: 'arquivo', label: 'Lista vazada', col: 0, row: 0, state: 'falha', meta: '400 do clube' },
           { id: 'clientes', kind: 'pessoas', label: 'Clientes do clube', col: 0, row: 2 },
           { id: 'site', kind: 'servico', label: 'Site do clube', col: 2, row: 1 },
           { id: 'banco', kind: 'banco', label: 'Banco', col: 4, row: 1, parts: ['contas: hash + sal', 'sessões', 'pontos'] },
