@@ -30,7 +30,7 @@ const modulo = '28-extra-produto-e-times';
 // Uma definição por métrica, para o mesmo número ter o mesmo nome em todas as lições e no caso.
 export const metricasTimes = {
   semanas: { id: 'semanas-ate-valor', curto: 'Até usar', label: 'Semanas até o primeiro cliente usar', unit: 'semanas', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'relogio' },
-  uso: { id: 'uso-semanal', curto: 'Uso', label: 'Clientes que usam toda semana', unit: '%', origem: 'ilustrativo', better: 'up', format: 'pct', icon: 'atividade' },
+  uso: { id: 'uso-semanal', curto: 'Uso', label: 'Clientes que usam quase toda semana', unit: '%', origem: 'ilustrativo', better: 'up', format: 'pct', icon: 'atividade' },
   prazo: { id: 'promessa-de-prazo', curto: 'Prazo', label: 'Prazo prometido', unit: '', origem: 'ilustrativo', better: 'down', format: 'estado', icon: 'bandeira' },
   chance: { id: 'chance-na-data', curto: 'Chance', label: 'Chance de ficar pronto até 1º de dezembro', unit: '%', origem: 'calculado', better: 'up', format: 'pct', icon: 'alvo' },
   sobra: { id: 'sobra-de-pao', curto: 'Sobra', label: 'Pães que sobram por loja no fim do dia', unit: '', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'nivel' },
@@ -114,15 +114,15 @@ export const descobrirOProblema = {
       body: ['Uma pergunta de um módulo anterior, antes de seguir. Responda de cabeça.'],
       options: [
         {
-          id: 'telas',
-          label: 'As telas, para o dono ver',
-          consequence: 'O dono aprova o visual, e ninguém sabe ainda quanto tempo fora do ar é aceitável.',
-          hud: {},
-        },
-        {
           id: 'requisitos',
           label: 'Os requisitos: o que faz e quão bem',
           consequence: 'Isso: o que o sistema faz e quão bem precisa fazer, com número, antes de desenhar.',
+          hud: {},
+        },
+        {
+          id: 'telas',
+          label: 'As telas, para o dono ver',
+          consequence: 'O dono aprova o visual, e ninguém sabe ainda quanto tempo fora do ar é aceitável.',
           hud: {},
         },
         {
@@ -174,7 +174,7 @@ export const descobrirOProblema = {
           id: 'conversar',
           label: 'Conversar com 8 clientes sobre a última compra de pão',
           consequence: 'Ninguém fala de assinatura. Seis contam a mesma coisa: chegaram depois das 9h, e o pão francês tinha acabado. A encomenda não ajuda: é só na loja Centro e pede a escolha na véspera. Uma reserva até as 8h, na loja do bairro, pode estar no ar em 3 semanas.',
-          hud: { 'semanas-ate-valor': 3, 'uso-semanal': 22 },
+          hud: { 'semanas-ate-valor': 3 },
         },
         {
           id: 'perguntar',
@@ -207,7 +207,7 @@ export const descobrirOProblema = {
         { op: '+', text: '8 conversas com clientes' },
         { op: '-', text: 'App de assinatura como ponto de partida' },
       ],
-      hud: { 'semanas-ate-valor': 3, 'uso-semanal': 22 },
+      hud: { 'semanas-ate-valor': 3 },
       scene: {
         addLinks: [{ id: 'time-clientes', from: 'time', to: 'clientes', label: 'conversa', dashed: true }],
         add: [{ id: 'achado', kind: 'nota', label: 'o pão acaba às 9h', col: 4, row: 2 }],
@@ -287,15 +287,15 @@ export const descobrirOProblema = {
           hud: {},
         },
         {
-          id: 'conversar',
-          label: 'Conversar com quem desistiu sobre a última ida',
-          consequence: 'Isso: eles contam que a esteira está sempre ocupada às 19h. Um app de treino não resolve esteira ocupada.',
-          hud: {},
-        },
-        {
           id: 'questionario',
           label: 'Mandar um questionário sobre o app',
           consequence: 'A maioria diz que sim, porque é fácil dizer sim. Isso mede intenção, não o motivo de desistir.',
+          hud: {},
+        },
+        {
+          id: 'conversar',
+          label: 'Conversar com quem desistiu sobre a última ida',
+          consequence: 'Isso: eles contam que a esteira está sempre ocupada às 19h. Um app de treino não resolve esteira ocupada.',
           hud: {},
         },
       ],
@@ -436,17 +436,17 @@ export const fatiarAEntrega = {
       ],
       options: [
         {
+          id: 'fatia',
+          label: 'Reservar pão francês numa loja, pagando na retirada',
+          consequence: 'Na semana 2, clientes da Jardim reservam pão francês pelo app e pagam no balcão. O uso é medido desde então: ≈ 6% dos clientes do Clube, todos de uma loja.',
+          hud: { 'semanas-ate-valor': 2, 'uso-semanal': 6, 'promessa-de-prazo': 0 },
+        },
+        {
           id: 'camadas',
           label: 'Banco no mês 1, telas no mês 2, pagamento no mês 3',
           consequence: 'Cada mês termina uma parte, e nenhuma serve sozinha. O primeiro cliente reserva na semana 12, duas semanas depois da Páscoa.',
           hud: { 'semanas-ate-valor': 12, 'uso-semanal': null, 'promessa-de-prazo': 2 },
           scene: { update: [{ id: 'reserva', state: 'adiado', meta: 'nada usável até a semana 12', parts: ['banco: mês 1', 'telas: mês 2', 'pagar: mês 3'] }] },
-        },
-        {
-          id: 'fatia',
-          label: 'Reservar pão francês numa loja, pagando na retirada',
-          consequence: 'Na semana 2, clientes da Jardim reservam pão francês pelo app e pagam no balcão. O uso é medido desde então: ≈ 6% dos clientes do Clube, todos de uma loja.',
-          hud: { 'semanas-ate-valor': 2, 'uso-semanal': 6, 'promessa-de-prazo': 0 },
         },
         {
           id: 'reforco',
@@ -508,7 +508,7 @@ export const fatiarAEntrega = {
       hud: {},
       scene: {
         add: [{ id: 'balcao', kind: 'cliente', label: 'Tela do balcão', col: 4, row: 0, meta: 'loja Jardim' }],
-        addLinks: [{ id: 'balcao-reserva', from: 'balcao', to: 'reserva', label: 'mostra' }],
+        addLinks: [{ id: 'balcao-reserva', from: 'balcao', to: 'reserva', label: 'espera a reserva' }],
         trace: [{ link: 'balcao-reserva', kind: 'res', reverse: true, note: 'reserva 7h40' }],
       },
       aprofundar: ['planejamento-e-requisitos/13-historias-de-usuario-e-fatiamento', 'planejamento-e-requisitos/14-criterios-de-aceite-e-bdd'],
@@ -604,7 +604,7 @@ export const estimar = {
   ],
   premises: [
     premissaRede,
-    { id: 'P2', text: 'Outubro: a rede tem 10 lojas e chega a 12 em novembro. A reserva roda em 4, e faltam 30 fatias para as 12.' },
+    { id: 'P2', text: 'Outubro: a rede tem 10 lojas e chega a 12 em novembro. A reserva roda em 4, e faltam 30 fatias: 10 do núcleo e 20 para as 8 lojas novas (2,5 por loja).' },
     { id: 'P3', text: '4 das 9 pessoas trabalham na reserva: 160 horas por semana. 1º de dezembro está a 8 semanas.' },
   ],
   metrics: [M.prazo, M.chance],
@@ -655,15 +655,15 @@ export const estimar = {
           hud: {},
         },
         {
-          id: 'retirada',
-          label: 'Na retirada: o teste vale igual',
-          consequence: 'Isso: sem pagar antes, o teste ainda vale. Menos a construir, e o primeiro cliente na semana 2.',
-          hud: {},
-        },
-        {
           id: 'escolher',
           label: 'Os dois, à escolha',
           consequence: 'Dois caminhos de pagamento na primeira fatia: o dobro de trabalho antes de saber se alguém reserva.',
+          hud: {},
+        },
+        {
+          id: 'retirada',
+          label: 'Na retirada: o teste vale igual',
+          consequence: 'Isso: sem pagar antes, o teste ainda vale. Menos a construir, e o primeiro cliente na semana 2.',
           hud: {},
         },
       ],
@@ -775,14 +775,14 @@ export const estimar = {
       short: 'Cone',
       title: 'Quando não há histórico',
       body: [
-        'Em fevereiro, quando a reserva começou, não havia semana para sortear. A faixa honesta era larga: no começo de um trabalho, o erro pode ir de 0,25 a 4 vezes o valor real, e isso é o melhor caso. É o **cone da incerteza**: a faixa fecha quando decisões e entregas tiram dúvidas, não com o calendário.',
+        'Em fevereiro, quando a reserva começou, não havia semana para sortear. A faixa honesta era larga: no começo de um trabalho, a estimativa pode sair entre 0,25 e 4 vezes o valor real, e isso é o melhor caso. É o **cone da incerteza**: a faixa fecha quando decisões e entregas tiram dúvidas, não com o calendário.',
         'Sem histórico, compara-se com **entregas parecidas**: o Clube, de tamanho parecido, levou 9 semanas. E com a data apertada corta-se escopo, como as 4 lojas que ficaram para janeiro, e não qualidade.',
       ],
       conceitos: [
         {
           id: 'cone-da-incerteza',
           termo: 'Cone da incerteza',
-          texto: 'No começo de um trabalho, a estimativa pode errar de 0,25 a 4 vezes o valor real, no melhor caso. A faixa fecha à medida que decisões e entregas eliminam dúvidas; o tempo passando, sozinho, não a fecha.',
+          texto: 'No começo de um trabalho, a estimativa pode sair entre 0,25 e 4 vezes o valor real, no melhor caso. A faixa fecha à medida que decisões e entregas eliminam dúvidas; o tempo passando, sozinho, não a fecha.',
         },
         {
           id: 'entregas-parecidas',
@@ -808,15 +808,15 @@ export const estimar = {
       body: ['Outro sistema, o mesmo raciocínio. Nada de conceito novo: só o que você já viu.'],
       options: [
         {
-          id: 'prometido',
-          label: 'Planejar as duas semanas que ele prometeu',
-          consequence: 'Se a reforma levar quatro, a loja abre sem cozinha, com as encomendas já marcadas.',
-          hud: {},
-        },
-        {
           id: 'historico',
           label: 'Ver quanto levaram as obras dele',
           consequence: 'Isso: as três últimas cozinhas dele levaram 3, 4 e 5 semanas. Dá para planejar 4, com folga até 5.',
+          hud: {},
+        },
+        {
+          id: 'prometido',
+          label: 'Planejar as duas semanas que ele prometeu',
+          consequence: 'Se a reforma levar quatro, a loja abre sem cozinha, com as encomendas já marcadas.',
           hud: {},
         },
         {
@@ -960,12 +960,6 @@ export const metricasDeProduto = {
           scene: { update: [{ id: 'reserva', state: 'falha', meta: '70% nunca reservaram' }] },
         },
         {
-          id: 'retiradas',
-          label: 'Quem retirou reserva em 3 das últimas 4 semanas',
-          consequence: '≈ 22% dos clientes do Clube retiram toda semana. E, separando por semana de entrada, aparece uma pista: quem fez a primeira reserva num sábado volta muito mais.',
-          hud: { 'uso-semanal': 22 },
-        },
-        {
           id: 'paes',
           label: 'Total de pães vendidos nas 12 lojas, balcão e reserva',
           consequence: 'O total mistura balcão e reserva, e cresce no Natal com reserva ou sem. Para bater o número, as lojas assam a mais, e a sobra vai a 40 pães por loja.',
@@ -977,6 +971,12 @@ export const metricasDeProduto = {
           consequence: '4,7 estrelas, de 40 avaliações, quase todas no dia do lançamento. A nota não muda quando a reserva muda.',
           hud: {},
           scene: { update: [{ id: 'reserva', meta: '4,7 de 40 avaliações' }] },
+        },
+        {
+          id: 'retiradas',
+          label: 'Quem retirou reserva em 3 das últimas 4 semanas',
+          consequence: '≈ 22% dos clientes do Clube retiram toda semana. E, separando por semana de entrada, aparece uma pista: as coortes de dezembro voltam bem menos que as de novembro.',
+          hud: { 'uso-semanal': 22 },
         },
       ],
       recommended: 'retiradas',
@@ -1172,15 +1172,15 @@ export const leiDeConway = {
       body: ['Uma pergunta da lição anterior, antes de seguir. Responda de cabeça.'],
       options: [
         {
-          id: 'sim',
-          label: 'Sim: são 30% mais clientes conhecendo a reserva',
-          consequence: 'Cadastro é métrica de vaidade: sobe sempre e não diz se alguém retirou pão.',
-          hud: {},
-        },
-        {
           id: 'coorte',
           label: 'Ver antes se a coorte nova retira',
           consequence: 'Isso: se os que entraram este mês retiram nas semanas seguintes, a reserva cresceu de verdade.',
+          hud: {},
+        },
+        {
+          id: 'sim',
+          label: 'Sim: são 30% mais clientes conhecendo a reserva',
+          consequence: 'Cadastro é métrica de vaidade: sobe sempre e não diz se alguém retirou pão.',
           hud: {},
         },
         {
@@ -1201,7 +1201,7 @@ export const leiDeConway = {
       kind: 'decisao',
       short: 'Decidir',
       title: 'Como dividir os 9?',
-      prompt: 'Os 9 não cabem mais numa reunião só, e o time vai se dividir. Como dividir?',
+      prompt: 'Os 9 não cabem mais numa reunião só. Como organizar o time?',
       body: ['O painel mostra quantos dias cada entrega espera por outras pessoas e quantos pares de pessoas precisam conversar.'],
       conceitos: [
         {
@@ -1217,12 +1217,6 @@ export const leiDeConway = {
         },
       ],
       options: [
-        {
-          id: 'jornada',
-          label: 'Um time por jornada do cliente, de ponta a ponta',
-          consequence: 'Reservas e Clube fica com 5 pessoas e tudo o que o cliente toca, e leva as notas fiscais, porque quem as escreveu está nele. Lojas e Produção, com 4, cuida do que acontece dentro das lojas. Quase toda mudança fica num time só: espera ≈ 0,5 dia, e 10 + 6 = 16 pares.',
-          hud: { 'dias-de-espera': 0.5, 'canais-de-conversa': 16 },
-        },
         {
           id: 'camadas',
           label: 'Um time de telas e um time de servidor',
@@ -1241,6 +1235,12 @@ export const leiDeConway = {
           },
         },
         {
+          id: 'jornada',
+          label: 'Um time por jornada do cliente, de ponta a ponta',
+          consequence: 'Reservas e Clube fica com 5 pessoas e quase tudo o que o cliente toca; as encomendas, que viram fornada na loja Centro, ficam com Lojas e Produção. Reservas e Clube leva também as notas fiscais, porque quem as escreveu está nele. Lojas e Produção, com 4, cuida do que acontece dentro das lojas. Quase toda mudança fica num time só: espera ≈ 0,5 dia, e 10 + 6 = 16 pares.',
+          hud: { 'dias-de-espera': 0.5, 'canais-de-conversa': 16 },
+        },
+        {
           id: 'servicos',
           label: 'Um time por serviço que já existe',
           consequence: '12 serviços para 9 pessoas: "times" de 1 e 2. Quem cuida das notas fiscais não pode tirar férias, e cada entrega atravessa 3 donos. Espera de 5 dias, e todo mundo ainda fala com todo mundo.',
@@ -1250,8 +1250,8 @@ export const leiDeConway = {
         {
           id: 'juntos',
           label: 'Não dividir: os 9 seguem juntos, com a reunião diária dos 9',
-          consequence: 'Com as 2 pessoas contratadas no trimestre, são 11: 11 × 10 ÷ 2 = 55 pares, e a reunião vai de 45 para 60 minutos.',
-          hud: { 'canais-de-conversa': 55 },
+          consequence: 'Com as 2 pessoas contratadas no trimestre, são 11: 11 × 10 ÷ 2 = 55 pares, e a reunião vai de 45 para 60 minutos. Num time desse tamanho, cada dúvida espera alguém livre: ≈ 5 dias por entrega.',
+          hud: { 'canais-de-conversa': 55, 'dias-de-espera': 5 },
           scene: { update: [{ id: 'time', meta: '11 pessoas · 60 min por dia' }] },
         },
       ],
@@ -1307,7 +1307,7 @@ export const leiDeConway = {
       hud: {},
       scene: {
         removeLinks: ['reservas-lojas'],
-        addLinks: [{ id: 'reservas-lojas-api', from: 'reservas', to: 'lojas', label: 'API combinada' }],
+        addLinks: [{ id: 'reservas-lojas-api', from: 'lojas', to: 'reservas', label: 'API combinada' }],
         trace: [{ link: 'reservas-lojas-api', kind: 'req', note: 'reservas de amanhã' }],
       },
       aprofundar: ['sociotecnico/03-alinhamento-entre-times-e-arquitetura', 'sociotecnico/09-evolucao-da-estrutura-de-times'],
@@ -1353,15 +1353,15 @@ export const leiDeConway = {
           hud: {},
         },
         {
-          id: 'jornadas',
-          label: 'Um time para a secretaria e um para os professores',
-          consequence: 'Isso: cada um cuida de uma jornada inteira, com vocabulário próprio, e a nota passa de um lado para o outro por uma API combinada.',
-          hud: {},
-        },
-        {
           id: 'tabelas',
           label: 'Um time por tabela do banco',
           consequence: 'Times donos de tabelas, e toda tela precisa de três deles para mudar.',
+          hud: {},
+        },
+        {
+          id: 'jornadas',
+          label: 'Um time para a secretaria e um para os professores',
+          consequence: 'Isso: cada um cuida de uma jornada inteira, com vocabulário próprio, e a nota passa de um lado para o outro por uma API combinada.',
           hud: {},
         },
       ],
@@ -1438,7 +1438,7 @@ export const cargaCognitivaETimes = {
         ],
         addLinks: [
           { id: 'clientes-reservas', from: 'clientes', to: 'reservas', label: 'espera 9 dias' },
-          { id: 'reservas-lojas', from: 'reservas', to: 'lojas', label: 'API combinada' },
+          { id: 'reservas-lojas', from: 'lojas', to: 'reservas', label: 'API combinada' },
         ],
         trace: [{ link: 'clientes-reservas', kind: 'req', note: 'mudança' }],
       },
@@ -1501,17 +1501,17 @@ export const cargaCognitivaETimes = {
       ],
       options: [
         {
-          id: 'contratar',
-          label: 'Contratar mais 4 pessoas para o mesmo time, que já conhece o código',
-          consequence: 'O time vai a 9 pessoas: 36 pares em vez de 10. Nos primeiros 3 meses, quem conhece o código passa o dia explicando, e a mudança leva 10 dias.',
-          hud: { 'dias-por-mudanca': 10, 'canais-de-conversa': 36 },
-          scene: { update: [{ id: 'reservas', meta: '9 pessoas' }] },
-        },
-        {
           id: 'juntar',
           label: 'Juntar o que muda junto e passar as notas fiscais adiante',
           consequence: 'Os 4 serviços da reserva viram 1, e as notas fiscais vão para Lojas e Produção, que já cuida do que a loja vende. Reservas e Clube fica com 4 serviços, e a mudança chega ao ar em 4 dias.',
           hud: { 'dias-por-mudanca': 4 },
+        },
+        {
+          id: 'contratar',
+          label: 'Contratar mais 4 pessoas para o time de hoje, que conhece o código',
+          consequence: 'O time vai a 9 pessoas: 36 pares em vez de 10. Nos primeiros 3 meses, quem conhece o código passa o dia explicando, e a mudança leva 10 dias.',
+          hud: { 'dias-por-mudanca': 10, 'canais-de-conversa': 36 },
+          scene: { update: [{ id: 'reservas', meta: '9 pessoas' }] },
         },
         {
           id: 'plataforma',
@@ -1571,6 +1571,7 @@ export const cargaCognitivaETimes = {
       hud: {},
       scene: {
         add: [{ id: 'reserva', kind: 'servico', label: 'Reserva', col: 2, row: 0, meta: '4 módulos' }],
+        addLinks: [{ id: 'reservas-reserva', from: 'reservas', to: 'reserva', label: 'cuida' }],
       },
       aprofundar: ['sociotecnico/04-carga-cognitiva-de-times', 'sociotecnico/06-ownership-de-codigo-e-servicos'],
       objetivo: 0,
@@ -1685,7 +1686,7 @@ export const debitoTecnico = {
       short: 'Cópias',
       title: '12 cópias da reserva',
       body: [
-        'Para caber no Natal, a reserva foi copiada uma vez por loja, com a lista de lojas escrita no código. Foi uma escolha, anotada e com data: "voltar a isso em fevereiro". Fevereiro passou.',
+        'Dentro do serviço da reserva, que a lição anterior juntou, o código de cada loja ainda é uma cópia: para caber no Natal, a reserva foi copiada uma vez por loja, com a lista de lojas escrita no código. Foi uma escolha, anotada e com data: "voltar a isso em fevereiro". Fevereiro passou.',
         'Hoje são 12 cópias. Pôr uma loja nova na reserva leva 6 dias, e toda correção precisa ser feita 12 vezes. O dono quer mais 3 lojas este ano.',
         setas,
       ],
@@ -1725,15 +1726,15 @@ export const debitoTecnico = {
           hud: {},
         },
         {
-          id: 'lojas',
-          label: 'Com Lojas e Produção, que cuida dele inteiro',
-          consequence: 'Isso: o time que cuida do que a loja vende constrói, põe no ar e cuida das notas.',
-          hud: {},
-        },
-        {
           id: 'ninguem',
           label: 'Com ninguém, para aliviar',
           consequence: 'Um serviço órfão: o primeiro erro de imposto fica parado.',
+          hud: {},
+        },
+        {
+          id: 'lojas',
+          label: 'Com Lojas e Produção, que cuida dele inteiro',
+          consequence: 'Isso: o time que cuida do que a loja vende constrói, põe no ar e cuida das notas.',
           hud: {},
         },
       ],
@@ -1794,7 +1795,7 @@ export const debitoTecnico = {
       recommended: 'junto',
       explanation: [
         'As 12 cópias são um **débito técnico**: um atalho que encarece o próximo trabalho. Os 4 dias a mais por loja nova são os **juros do débito**, pagos toda vez que alguém mexe ali.',
-        'Reescrever tudo para entrega por 2 meses; 20% sem lista vai para o que incomoda, e não para o que custa. Pagar onde a próxima entrega passa custa uma semana e corta os juros onde eles são cobrados.',
+        'Reescrever tudo deixa as entregas paradas por 2 meses; 20% sem lista vai para o que incomoda, e não para o que custa. Pagar onde a próxima entrega passa custa uma semana e corta os juros onde eles são cobrados.',
       ],
       diff: [
         { op: '~', text: 'Reserva: 12 cópias viram 1, lojas num cadastro' },
@@ -1872,19 +1873,19 @@ export const debitoTecnico = {
       exercicio: 'transferencia',
       short: 'Pratique',
       title: 'Outro sistema, a mesma pergunta',
-      prompt: 'No encurtador do módulo 1, o limite por origem foi feito às pressas na semana dos golpistas, com os números escritos no código. Ninguém mexeu nele desde então. Pagar agora?',
+      prompt: 'No encurtador, seis meses depois do lançamento (caso Encurtador de URL: o crescimento), o limite por origem foi feito às pressas na semana dos golpistas, com os números escritos no código. Ninguém mexeu nele desde então. Pagar agora?',
       body: ['Outro sistema, o mesmo raciocínio. Nada de conceito novo: só o que você já viu.'],
       options: [
-        {
-          id: 'pressa',
-          label: 'Sim: foi feito às pressas',
-          consequence: 'Feio não é caro. Sem mudança ali, arrumar agora tira tempo de algo que o cliente veria.',
-          hud: {},
-        },
         {
           id: 'registro',
           label: 'Não agora: sem mudança ali, não há juros',
           consequence: 'Isso: vai para o registro, com um gatilho, como "quando o limite precisar mudar".',
+          hud: {},
+        },
+        {
+          id: 'pressa',
+          label: 'Sim: foi feito às pressas',
+          consequence: 'Feio não é caro. Sem mudança ali, arrumar agora tira tempo de algo que o cliente veria.',
           hud: {},
         },
         {
@@ -2028,12 +2029,6 @@ export const decidirEmGrupo = {
           scene: { update: [{ id: 'lojas', state: 'sobrecarga', meta: 'perdeu a votação' }] },
         },
         {
-          id: 'aconselhar',
-          label: 'Quem vai fazer propõe, ouve os afetados e decide',
-          consequence: 'Bia, de Reservas e Clube, vai fazer a mudança: escreve a proposta, ouve Lojas e Produção e quem entende de banco por uma semana, e decide. As reservas ficam no banco de hoje, com um índice novo. A decisão vira uma página no repositório.',
-          hud: { 'semanas-por-decisao': 1, 'decisao-perdida': 0 },
-        },
-        {
           id: 'comite',
           label: 'Um comitê que aprova as mudanças técnicas do time',
           consequence: 'O banco é decidido em 2 semanas, e toda mudança pequena também passa a esperar o comitê: a troca de uma biblioteca espera 10 dias.',
@@ -2045,6 +2040,12 @@ export const decidirEmGrupo = {
           label: 'Esperar até que as 9 pessoas concordem com a escolha',
           consequence: 'Duas pessoas discordam por bons motivos e não mudam de ideia. Oito semanas depois, ainda não há decisão.',
           hud: { 'semanas-por-decisao': 8 },
+        },
+        {
+          id: 'aconselhar',
+          label: 'Quem vai fazer propõe, ouve os afetados e decide',
+          consequence: 'Bia, de Reservas e Clube, vai fazer a mudança: escreve a proposta, ouve Lojas e Produção e quem entende de banco por uma semana, e decide. As reservas ficam no banco de hoje, com um índice novo. A decisão vira uma página no repositório.',
+          hud: { 'semanas-por-decisao': 1, 'decisao-perdida': 0 },
         },
       ],
       recommended: 'aconselhar',
@@ -2092,7 +2093,7 @@ export const decidirEmGrupo = {
       scene: {
         update: [{ id: 'reservas', meta: 'decide: Bia' }],
         removeLinks: ['reservas-lojas'],
-        addLinks: [{ id: 'lojas-reservas', from: 'lojas', to: 'reservas', label: 'comenta a proposta' }],
+        addLinks: [{ id: 'lojas-reservas', from: 'lojas', to: 'reservas', label: 'comenta a proposta', dashed: true }],
         trace: [{ link: 'lojas-reservas', kind: 'req', note: 'comentário' }],
       },
       aprofundar: ['decisoes-e-documentacao/02-processo-de-decisao-e-governanca-de-arquitetura'],

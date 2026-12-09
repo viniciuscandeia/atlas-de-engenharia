@@ -83,15 +83,15 @@ export const aStartupDe5A50Pessoas = {
       body: ['Uma pergunta de um módulo anterior, antes de começar. Responda de cabeça.'],
       options: [
         {
-          id: 'ip',
-          label: 'Pelo endereço IP de onde a loja chama',
-          consequence: 'Várias lojas dividem o mesmo IP nas plataformas de loja virtual, e uma loja troca de IP quando quer.',
-          hud: {},
-        },
-        {
           id: 'chave',
           label: 'Com uma chave de API por loja',
           consequence: 'Isso: cada loja tem a sua, que pode ser trocada ou revogada sem afetar as outras.',
+          hud: {},
+        },
+        {
+          id: 'ip',
+          label: 'Pelo endereço IP de onde a loja chama',
+          consequence: 'Várias lojas dividem o mesmo IP nas plataformas de loja virtual, e uma loja troca de IP quando quer.',
           hud: {},
         },
         {
@@ -117,10 +117,10 @@ export const aStartupDe5A50Pessoas = {
       options: [
         {
           id: 'micro',
-          label: 'Separar já em 4 microsserviços, para estar pronto para crescer',
-          consequence: 'Cinco pessoas cuidando de 4 deploys de serviços que mudam juntos: cada entrega espera ≈ 2 dias pelo deploy dos outros, e uma mudança leva 2 dias até o ar.',
+          label: 'Separar já em 5 microsserviços, para estar pronto para crescer',
+          consequence: 'Cinco pessoas cuidando de cinco deploys de serviços que mudam juntos: cada entrega espera ≈ 2 dias pelo deploy dos outros, e uma mudança leva 2 dias até o ar.',
           hud: { 'dias-de-espera': 2, 'dias-por-mudanca': 2 },
-          scene: { update: [{ id: 'time', state: 'sobrecarga', meta: '5 pessoas · 4 serviços' }] },
+          scene: { update: [{ id: 'time', state: 'sobrecarga', meta: '5 pessoas · 5 serviços' }] },
         },
         {
           id: 'manter',
@@ -162,17 +162,17 @@ export const aStartupDe5A50Pessoas = {
           scene: { add: [{ id: 'app', kind: 'servico', label: 'App do motorista', col: 3, row: 0, state: 'falha', meta: 'poucos instalam' }] },
         },
         {
-          id: 'ouvir',
-          label: 'Ouvir 6 lojas e 6 motoristas sobre a última entrega',
-          consequence: 'Os motoristas não pedem app nenhum. As lojas reclamam de outra coisa: quando o cliente diz que não recebeu, não há prova de entrega. Uma foto do comprovante, mandada pelo celular que o motorista já usa, pode estar no ar em 3 semanas.',
-          hud: { 'semanas-ate-valor': 3 },
-        },
-        {
           id: 'formulario',
           label: 'Mandar um formulário aos 400 motoristas perguntando se usariam',
           consequence: '85% respondem que sim. O app sai em 16 semanas, e 1 em cada 10 motoristas instala.',
           hud: { 'semanas-ate-valor': 16 },
           scene: { add: [{ id: 'app', kind: 'servico', label: 'App do motorista', col: 3, row: 0, state: 'falha', meta: '1 em 10 instala' }] },
+        },
+        {
+          id: 'ouvir',
+          label: 'Ouvir 6 lojas e 6 motoristas sobre a última entrega',
+          consequence: 'Os motoristas não pedem app nenhum. As lojas reclamam de outra coisa: quando o cliente diz que não recebeu, não há prova de entrega. Uma foto do comprovante, mandada pelo celular que o motorista já usa, pode estar no ar em 3 semanas.',
+          hud: { 'semanas-ate-valor': 3 },
         },
       ],
       recommended: 'ouvir',
@@ -223,7 +223,7 @@ export const aStartupDe5A50Pessoas = {
       recommended: 'foto',
       explanation: [
         'Uma fatia vertical: uma transportadora, uma foto, visível para a loja. É o produto mínimo viável da prova de entrega: sem a assinatura e o GPS, o teste ainda vale.',
-        'Integrar as cinco antes é dividir por dado ao contrário: o mais caro primeiro, e ninguém usa nada até o fim.',
+        'Integrar as cinco antes é não fatiar: o mais caro primeiro, e ninguém usa nada até o fim.',
       ],
       diff: [{ op: '+', text: 'Prova de entrega: foto, 1 transportadora, semana 3' }],
       hud: {},
@@ -251,16 +251,16 @@ export const aStartupDe5A50Pessoas = {
       ],
       options: [
         {
-          id: 'aceitar',
-          label: 'Aceitar as 6 semanas para as cinco transportadoras',
-          consequence: 'Sorteando semanas do histórico, 24 fatias acabam em até 6 semanas em 2% das vezes. A data quebra, e a rede pede desconto no contrato.',
-          hud: { 'promessa-de-prazo': 2 },
-        },
-        {
           id: 'duas',
           label: 'Prometer 6 semanas com 2 das 5 transportadoras',
           consequence: 'São 12 fatias: 99% de chance em 6 semanas. A rede começa com as duas transportadoras que mais usa, e as outras 3 vêm depois, com data e chance (86% em 9 semanas para as 5).',
           hud: { 'promessa-de-prazo': 0 },
+        },
+        {
+          id: 'aceitar',
+          label: 'Aceitar as 6 semanas para as cinco transportadoras',
+          consequence: 'Sorteando semanas do histórico, 24 fatias acabam em até 6 semanas em 2% das vezes. A data quebra, e a rede pede desconto no contrato.',
+          hud: { 'promessa-de-prazo': 2 },
         },
         {
           id: 'nove',
@@ -342,17 +342,17 @@ export const aStartupDe5A50Pessoas = {
           },
         },
         {
-          id: 'jornada',
-          label: 'Cotar e contratar num time; coletar e entregar no outro',
-          consequence: 'Cotação e contratação fica com 7 pessoas; Coleta e entrega, com 8. Os módulos do monolito já seguem essa linha. Quase toda mudança fica num time: espera ≈ 0,5 dia, e 21 + 28 = 49 pares.',
-          hud: { 'canais-de-conversa': 49, 'dias-de-espera': 0.5 },
-        },
-        {
           id: 'junto',
           label: 'Seguir com um time de 15 pessoas, com uma reunião diária',
           consequence: 'Os 105 pares cobram todo dia: a reunião passa de uma hora, e cada entrega espera ≈ 1 dia por alguém.',
           hud: { 'canais-de-conversa': 105, 'dias-de-espera': 1 },
           scene: { update: [{ id: 'time', state: 'sobrecarga', meta: '15 pessoas · 1 h por dia' }] },
+        },
+        {
+          id: 'jornada',
+          label: 'Cotar e contratar num time; coletar e entregar no outro',
+          consequence: 'Cotação e contratação fica com 7 pessoas; Coleta e entrega, com 8. Os módulos do monolito já seguem essa linha. Quase toda mudança fica num time: espera ≈ 0,5 dia, e 21 + 28 = 49 pares.',
+          hud: { 'canais-de-conversa': 49, 'dias-de-espera': 0.5 },
         },
       ],
       recommended: 'jornada',
@@ -495,16 +495,16 @@ export const aStartupDe5A50Pessoas = {
       body: ['A cópia foi anotada, com data para pagar em janeiro. Com ela, ligar uma transportadora nova custa 8 dias de trabalho, e cada correção no cálculo é feita 5 vezes.'],
       options: [
         {
-          id: 'copiar',
-          label: 'Mais uma cópia: a sexta é mais uma',
-          consequence: 'A sexta entra em 2 semanas, e passam a ser 6 cópias. A próxima custa 10 dias, e uma correção de peso esquecida numa cópia cobra frete errado por um mês.',
-          hud: { 'dias-por-transportadora': 10, 'semanas-ate-valor': 2 },
-        },
-        {
           id: 'junto',
           label: 'Arrumar o cálculo junto da sexta transportadora',
           consequence: 'A sexta mexe no cálculo, então as cópias viram um cálculo só, com uma tabela por transportadora. Ela entra em 3 semanas, e as próximas custam 3 dias. O resto do atalho vai para o registro, com um gatilho.',
           hud: { 'dias-por-transportadora': 3, 'semanas-ate-valor': 3 },
+        },
+        {
+          id: 'copiar',
+          label: 'Mais uma cópia: a sexta é mais uma',
+          consequence: 'A sexta entra em 2 semanas, e passam a ser 6 cópias. A próxima custa 10 dias, e uma correção de peso esquecida numa cópia cobra frete errado por um mês.',
+          hud: { 'dias-por-transportadora': 10, 'semanas-ate-valor': 2 },
         },
         {
           id: 'reescrever',
@@ -554,8 +554,8 @@ export const aStartupDe5A50Pessoas = {
         {
           id: 'aos-poucos',
           label: 'Uma pessoa por vez em cada time, com tutor',
-          consequence: 'Cada time recebe uma pessoa por vez, com um tutor, e os times que passam de 8 se dividem em dois. Cotação vira Cotação e Grandes clientes; as integrações saem de Rastreio e entrega e ganham um time. Seis times de 7 e a Plataforma com 8: 6 × 21 + 28 = 154 pares, contra 1.225 se todos falassem com todos.',
-          hud: { 'canais-de-conversa': 154 },
+          consequence: 'Em 3 meses dá uma pessoa nova a cada 3 semanas em cada time, com um tutor, e a mudança passa a levar 1,5 dia até o ar enquanto elas aprendem. Os times que passam de 8 se dividem em dois. Cotação vira Cotação e Grandes clientes; as integrações saem de Rastreio e entrega e ganham um time. Seis times de 7 e a Plataforma com 8: 6 × 21 + 28 = 154 pares, contra 1.225 se todos falassem com todos.',
+          hud: { 'canais-de-conversa': 154, 'dias-por-mudanca': 1.5 },
         },
         {
           id: 'novos',
@@ -575,7 +575,7 @@ export const aStartupDe5A50Pessoas = {
         { op: '+', text: 'Transportadoras: time próprio das integrações' },
         { op: '~', text: '50 pessoas: 6 times de 7 e a Plataforma com 8' },
       ],
-      hud: { 'canais-de-conversa': 154 },
+      hud: { 'canais-de-conversa': 154, 'dias-por-mudanca': 1.5 },
       scene: {
         remove: ['lojas', 'transp'],
         update: [
@@ -612,17 +612,17 @@ export const aStartupDe5A50Pessoas = {
           hud: { 'semanas-por-decisao': 4, 'dias-de-espera': 5 },
         },
         {
-          id: 'proposta',
-          label: 'Proposta escrita, uma semana de consulta e um registro',
-          consequence: 'A Plataforma, que vai fazer a troca, escreve o documento de design, ouve os 6 times por uma semana e decide. A escolha, o porquê e quem discordou vão para um registro de decisão de arquitetura.',
-          hud: { 'semanas-por-decisao': 1 },
-        },
-        {
           id: 'votar',
           label: 'Votação entre os 7 times, um voto por time',
           consequence: 'Ganha o que a maioria já conhece. A Plataforma, que vai operar a troca, perde a votação, e o assunto volta em 3 meses.',
           hud: { 'semanas-por-decisao': 1.5 },
           scene: { update: [{ id: 'plat', state: 'sobrecarga', meta: 'perdeu a votação' }] },
+        },
+        {
+          id: 'proposta',
+          label: 'Proposta escrita, uma semana de consulta e um registro',
+          consequence: 'A Plataforma, que vai fazer a troca, escreve o documento de design, ouve os 6 times por uma semana e decide. A escolha, o porquê e quem discordou vão para um registro de decisão de arquitetura.',
+          hud: { 'semanas-por-decisao': 1 },
         },
       ],
       recommended: 'proposta',

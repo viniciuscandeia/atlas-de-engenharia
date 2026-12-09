@@ -9,7 +9,7 @@ Você sai sabendo descobrir o problema antes de construir a solução que pedira
 | id | Rótulo | format | better | origem |
 |---|---|---|---|---|
 | `semanas-ate-valor` | Semanas até o primeiro cliente usar | int | down | ilustrativo |
-| `uso-semanal` | Clientes que usam toda semana | pct | up | ilustrativo |
+| `uso-semanal` | Clientes que usam quase toda semana | pct | up | ilustrativo |
 | `promessa-de-prazo` | Prazo prometido | estado | down | ilustrativo |
 | `dias-de-espera` | Dias esperando por outras pessoas, por entrega | dec1 | down | ilustrativo |
 | `canais-de-conversa` | Pares de pessoas que precisam conversar | int | down | calculado |
