@@ -1717,13 +1717,13 @@ export const dadosEmDoisSistemas = {
       title: 'Um dono por vez',
       body: [
         'O módulo 10 deu um dono para cada dado. Na coexistência, o dono muda com o tempo: os clientes eram do antigo e passam a ser do novo; as faturas continuam do antigo.',
-        'A Serrano escreve isso numa tabela visível: tipo de dado, sistema que aceita a escrita, desde quando. Migrar é **trocar o dono entidade por entidade**.',
+        'A Serrano escreve isso numa tabela visível: tipo de dado, sistema que aceita a escrita, desde quando. Migrar é **trocar o dono um tipo de dado por vez**.',
         'Quem não é o dono não aceita edição. Para trocar: copiar em lotes os 400 clientes, travar a edição no antigo por minutos, conferir e só então virar o dono (o expandir, migrar, contrair do módulo 06).',
       ],
       conceitos: [
         {
           id: 'troca-de-dono-por-entidade',
-          termo: 'Trocar o dono entidade por entidade',
+          termo: 'Trocar o dono um tipo de dado por vez',
           texto: 'Para cada tipo de dado (clientes, cargas, faturas), um só sistema aceita a escrita em cada momento, registrado numa tabela visível. A migração avança trocando o dono de um tipo por vez.',
         },
       ],
@@ -1917,7 +1917,7 @@ export const dadosEmDoisSistemas = {
       short: 'Resumo',
       title: 'Um dono, um sentido',
       body: [
-        'Na **coexistência**, cada tipo de dado tem um dono por vez, e migrar é **trocar o dono entidade por entidade**. A **sincronização de mão única** leva as mudanças ao antigo, e a **comparação em paralelo** mostra o que ninguém veria: de 40 erros por mês para ≈ 0.',
+        'Na **coexistência**, cada tipo de dado tem um dono por vez, e migrar é **trocar o dono um tipo de dado por vez**. A **sincronização de mão única** leva as mudanças ao antigo, e a **comparação em paralelo** mostra o que ninguém veria: de 40 erros por mês para ≈ 0.',
         'A **sincronização reversa** mantém a volta aberta, e o que tem efeito fora roda em **execução em sombra**. A próxima lição trata dos arquivos que os embarcadores mandam toda noite.',
       ],
       callout: { tone: 'ideia', text: 'Para cada tipo de dado, a pergunta é uma só: quem aceita a escrita hoje?' },
