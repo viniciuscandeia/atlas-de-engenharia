@@ -30,6 +30,13 @@ const meta = (c: Case) => ({
   'data-href': url(itemPath(c)),
 });
 const contagem = (n: number, [um, varios]: string[]) => `${n} ${n === 1 ? um : varios}`;
+const chave = (m: (typeof modulos)[number]) => (m.numero > 26 ? 'extras' : m.nivel);
+const grupos = (['iniciante', 'intermediario', 'avancado', 'extras'] as const).map((k) => ({
+  k,
+  rotulo: k === 'extras' ? t.extras : t.niveis[k],
+  tinta: tintaNivel[k === 'extras' ? 'intermediario' : k],
+  ms: modulos.filter((m) => chave(m) === k),
+}));
 ---
 
 <Base title={t.siteName}>
@@ -44,11 +51,10 @@ const contagem = (n: number, [um, varios]: string[]) => `${n} ${n === 1 ? um : v
           aria-hidden="true">&nbsp;→</span
         >
       </a>
-      <p class="text-small muted">{fmt(t.heroMeta, { m: modulos.length, p: publicados.length, i: trilha.length - publicados.length })}</p>
     </section>
 
     <section class="how" aria-labelledby="como">
-      <h2 id="como">{t.comoFunciona}</h2>
+      <h2 id="como" class="sr-only">{t.comoFunciona}</h2>
       <ol>
         {
           t.como.map((c, k) => (
@@ -64,67 +70,70 @@ const contagem = (n: number, [um, varios]: string[]) => `${n} ${n === 1 ? um : v
       </ol>
     </section>
 
-    <section class="cases" aria-labelledby="trilha">
+    <section class="trilha" aria-labelledby="trilha">
       <h2 id="trilha">{t.trail}</h2>
-      <p class="muted">{t.trilhaIntro}</p>
-      <ol class="modulos">
-        {
-          modulos.map((m) => {
-            const itens = trilha.filter((i) => i.modulo === m.id);
-            const licoes = itens.filter((i) => i.formato === 'licao').length;
-            const casos = itens.length - licoes;
-            const pub = itens.filter((i): i is Case => !isPlanejado(i));
-            return (
-              <li id={`modulo-${m.id}`} class:list={['modulo-card', { 'is-breve': pub.length === 0 }]} data-modulo-card>
-                <p class="modulo-topo">
-                  <span class="modulo-num">{String(m.numero).padStart(2, '0')}</span>
-                  <span class={`pill-nivel tinted tint-${tintaNivel[m.nivel]}`}>
-                    <Icon name="nivel" size={14} /> {t.niveis[m.nivel]}
-                  </span>
-                </p>
-                <h3>{mod(m).titulo}</h3>
-                <p>{mod(m).resumo}</p>
-                <p class="text-small muted">
-                  {contagem(licoes, t.licoesN)} + {contagem(casos, t.casosN)}
-                  {pub.length > 0 && (
-                    <span data-modulo-prog data-total={pub.length} data-tpl={t.concluidosN}>
-                      {' '}
-                      · {fmt(t.concluidosN, { n: 0, total: pub.length })}
-                    </span>
-                  )}
-                </p>
-                {pub.length ? (
-                  <ul class="modulo-itens">
-                    {pub.map((c) => (
-                      <li>
-                        <a href={url(itemPath(c))} {...meta(c)}>
-                          <Icon name={c.formato} size={18} /> <span class="item-titulo" lang={pt}>{c.title}{t.soPt}</span>
-                          <span class="item-estado" aria-hidden="true"><Icon name="check" size={16} className="e-concluido" /><Icon name="andamento" size={16} className="e-andamento" /></span>
-                          <span class="sr-only" data-estado-sr />
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
+      <p class="muted text-small">{fmt(t.heroMeta, { m: modulos.length, p: publicados.length, i: trilha.length - publicados.length })}</p>
+      {
+        grupos.map((g) => (
+          <div class="nivel">
+            <h3 class="nivel-titulo">
+              <span class={`pill-nivel tinted tint-${g.tinta}`}>
+                <Icon name="nivel" size={14} /> {g.rotulo}
+              </span>
+            </h3>
+            <ol class="nos">
+              {g.ms.map((m) => {
+                const itens = trilha.filter((i) => i.modulo === m.id);
+                const licoes = itens.filter((i) => i.formato === 'licao').length;
+                const casos = itens.length - licoes;
+                const pub = itens.filter((i): i is Case => !isPlanejado(i));
+                const num = String(m.numero).padStart(2, '0');
+                return pub.length ? (
+                  <li id={`modulo-${m.id}`} class="no is-pronto" data-modulo-card>
+                    <span class="no-num" aria-hidden="true">{num}</span>
+                    <h4>{mod(m).titulo} <span class="no-atual text-small" data-atual hidden>{t.proximo}</span></h4>
+                    <p class="muted">{mod(m).resumo}</p>
+                    <p class="text-small muted">
+                      {contagem(licoes, t.licoesN)} + {contagem(casos, t.casosN)}
+                      <span data-modulo-prog data-total={pub.length} data-tpl={t.concluidosN}>
+                        {' '}
+                        · {fmt(t.concluidosN, { n: 0, total: pub.length })}
+                      </span>
+                    </p>
+                    <ul class="modulo-itens">
+                      {pub.map((c) => (
+                        <li>
+                          <a href={url(itemPath(c))} {...meta(c)}>
+                            <Icon name={c.formato} size={18} /> <span class="item-titulo" lang={pt}>{c.title}{t.soPt}</span>
+                            <span class="item-estado" aria-hidden="true"><Icon name="check" size={16} className="e-concluido" /><Icon name="andamento" size={16} className="e-andamento" /></span>
+                            <span class="sr-only" data-estado-sr />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
                 ) : (
-                  <p class="text-small muted">{t.emBreveCard}</p>
-                )}
-              </li>
-            );
-          })
-        }
-      </ol>
+                  <li id={`modulo-${m.id}`} class="no is-breve">
+                    <span class="no-num" aria-hidden="true">{num}</span>
+                    <details>
+                      <summary>{mod(m).titulo} <span class="sr-only">({t.emBreve})</span></summary>
+                      <p class="muted text-small">{mod(m).resumo} · {contagem(licoes, t.licoesN)} + {contagem(casos, t.casosN)}</p>
+                    </details>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        ))
+      }
     </section>
 
-    <section class="cases" aria-labelledby="consulta">
+    <section class="consulta" aria-labelledby="consulta">
       <h2 id="consulta">{t.paraConsultar}</h2>
-      <a class="case-card" href={url('/atlas/')}>
-        <h3><Icon name="atlas" /> {t.atlas}{t.soPt}</h3>
-        <p>{t.atlasCard}</p>
-      </a>
-      <a class="case-card" href={url('/conceitos/')}>
-        <h3><Icon name="conceitos" /> {t.conceitosPagina}{t.soPt}</h3>
-        <p>{t.conceitosCard}</p>
-      </a>
+      <ul>
+        <li><a href={url('/atlas/')}><Icon name="atlas" /> {t.atlas}{t.soPt}</a> <span class="muted text-small">{t.atlasCard}</span></li>
+        <li><a href={url('/conceitos/')}><Icon name="conceitos" /> {t.conceitosPagina}{t.soPt}</a> <span class="muted text-small">{t.conceitosCard}</span></li>
+      </ul>
     </section>
 
     <footer class="home-footer text-small muted">
@@ -141,7 +150,7 @@ const contagem = (n: number, [um, varios]: string[]) => `${n} ${n === 1 ? um : v
 
   const nomes = JSON.parse(document.getElementById('gaveta')!.dataset.estados!) as Record<string, string>;
   const marcas = { concluido: nomes.concluido, andamento: nomes.andamento, novo: '' };
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('.modulos a[data-item]')];
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.nos a[data-item]')];
   const estados = new Map(links.map((a) => [a, estado(metaDe(a))]));
   for (const [a, e] of estados) {
     a.dataset.status = e;
@@ -155,6 +164,11 @@ const contagem = (n: number, [um, varios]: string[]) => `${n} ${n === 1 ? um : v
   });
   // Botão principal: o primeiro item não concluído; "Continuar" se já houver progresso.
   const proximo = links.find((a) => estados.get(a) !== 'concluido');
+  const atual = proximo?.closest<HTMLElement>('[data-modulo-card]');
+  if (atual) {
+    atual.classList.add('is-atual');
+    atual.querySelector<HTMLElement>('[data-atual]')!.hidden = false;
+  }
   const algum = [...estados.values()].some((e) => e !== 'novo');
   if (proximo && algum) {
     const cta = document.querySelector<HTMLAnchorElement>('[data-continuar]')!;
