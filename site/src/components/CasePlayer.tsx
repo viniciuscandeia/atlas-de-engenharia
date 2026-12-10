@@ -3,7 +3,7 @@ import { inline, type Termos } from './Rich';
 import type { Case, Conceito, DecisionStep, Hud, MetricDef, SceneDelta, Step } from '../cases/types';
 import { isDecision } from '../cases/types';
 import { applyScene, emptyScene, formasDe, timeline, type SceneState } from '../cases';
-import Diagram, { faixasMax } from './Diagram';
+import Diagram from './Diagram';
 import Icon from './Icon';
 import { finishAll, reducedMotion, setMotionPref, closeDetails, onSummaryClick } from './motion';
 import { t } from '../i18n/pt-br';
@@ -84,17 +84,6 @@ const marcarFade = (el: HTMLElement) => {
 
 export default function CasePlayer({ c, base, atlasTitles, proximo, previos = [] }: Props) {
   const path = useMemo(() => timeline(c), [c]);
-  // Palco estreito com a altura do maior passo, contando as escolhas fora do recomendado.
-  const faixas = useMemo(
-    () =>
-      faixasMax([
-        ...path.map((p) => p.scene),
-        ...c.steps.flatMap((s, k) =>
-          isDecision(s) && k > 0 ? s.options.map((o) => applyScene(path[k - 1].scene, o.scene ?? {})) : [],
-        ),
-      ]),
-    [path, c],
-  );
   const n = c.steps.length;
   const [progress, setProgress] = useState<Progress>({ passo: 0, max: 0, escolhas: {} });
   const [ready, setReady] = useState(false);
@@ -540,7 +529,6 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
             scene={scene}
             prev={pending ? null : (veio.current?.scene ?? before.scene)}
             volta={!!veio.current && veio.current.de > i}
-            faixas={faixas}
             trace={trace}
             playKey={playKey}
             reduce={reduce}

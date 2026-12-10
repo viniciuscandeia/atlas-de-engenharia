@@ -35,8 +35,6 @@ interface Props {
   prev: SceneState | null;
   /** Voltou de um passo adiante: só o fantasma do que saiu, sem "+" nem "~". */
   volta?: boolean;
-  /** Faixas do palco estreito no maior passo do caso (faixasMax): a altura fica a mesma em todos os passos. */
-  faixas?: number;
   trace: Hop[];
   /** Muda a cada passo/escolha: dispara o traço. */
   playKey: string;
@@ -114,14 +112,6 @@ function spanOf(scene: SceneState, prev: SceneState | null) {
   // top: altura da faixa das notas soltas, em faixas (0,8 × 13rem; cabe a nota abaixo dos controles do traço).
   return { c: Math.max(2, n('col', c0)), r: n('row'), c0, top: grid.length < all.length ? 0.8 : 0 };
 }
-/** Faixas do palco estreito no maior passo do caso: a altura não muda a cada passo (nada empurra o trilho). */
-export const faixasMax = (scenes: SceneState[]) =>
-  Math.max(
-    ...scenes.map((s) => {
-      const sp = spanOf(s.entities.length ? compact(s, null).scene : s, null);
-      return sp.c + sp.top;
-    }),
-  );
 
 /** Polilinha com cantos arredondados (raio r, limitado à metade de cada trecho). */
 function toD(pts: Pt[], r: number): string {
@@ -185,7 +175,7 @@ function trim(p: Pt, q: Pt, e: Entity): Pt {
   return t < len ? { x: p.x + ux * t, y: p.y + uy * t } : p;
 }
 
-export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false, faixas = 0, trace, playKey, reduce }: Props) {
+export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false, trace, playKey, reduce }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -850,7 +840,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
       <div
         className={`stage is-${mode}`}
         ref={stageRef}
-        style={{ '--cell': `${cell}px`, '--span-c': Math.max(bands, faixas) } as React.CSSProperties} role="img" aria-label="Diagrama da arquitetura neste passo (descrição em texto abaixo)">
+        style={{ '--cell': `${cell}px`, '--span-c': bands } as React.CSSProperties} role="img" aria-label="Diagrama da arquitetura neste passo (descrição em texto abaixo)">
         <IsoDefs />
         <div
           className="world"
