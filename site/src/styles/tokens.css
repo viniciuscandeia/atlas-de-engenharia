@@ -98,7 +98,7 @@
   /* Densidade da referência em chrome e títulos; texto de leitura nunca abaixo de 16 px. */
   --text-display: clamp(2.25rem, 1.25rem + 3.5vw, 3.75rem);
   --text-h1: 1.75rem;
-  --text-h2: 1.25rem;
+  --text-h2: 1.5rem;
   --text-h3: 1.125rem;
   --text-lesson: 1rem;
   --text-prose: 1.0625rem;

@@ -188,24 +188,43 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
   // anterior do roteiro: ao voltar ou pular, são outros. Nulo ao carregar e ao escolher numa decisão (vale before).
   const veio = useRef<{ de: number; scene: SceneState; hud: Hud } | null>(null);
 
-  // Barra de passos: embaixo do palco; em janela baixa de desktop, o CSS mostra a cópia do topo do painel
-  // (só números) e o diagrama ganha a altura. A oculta fica em display: none, fora da árvore de acessibilidade.
+  // Primeira decisão sem resposta: os passos depois dela ficam travados (go para nela).
+  const gate = c.steps.findIndex((s) => isDecision(s) && !progress.escolhas[s.id]);
+  // Clique num passo travado leva à decisão pendente, foca a 1ª opção e pulsa o bloco (depois do render).
+  const [pulso, setPulso] = useState(0);
+  useEffect(() => {
+    if (!pulso) return;
+    const d = rootRef.current?.querySelector<HTMLElement>('.decision');
+    d?.querySelector('input')?.focus();
+    if (d && !reducedMotion())
+      d.animate([{ backgroundColor: 'transparent' }, { backgroundColor: getComputedStyle(d).getPropertyValue('--step-decisao-subtle') }, { backgroundColor: 'transparent' }], {
+        duration: 700,
+        easing: 'ease-in-out',
+      });
+  }, [pulso]);
+
+  // Barra de passos: embaixo do palco; em desktop de duas colunas, o CSS mostra a cópia do topo do trilho
+  // (só números). A oculta fica em display: none, fora da árvore de acessibilidade.
   const stepsNav = (onde: 'palco' | 'painel') => (
           <nav className={`steps-nav steps-nav-${onde}`} aria-label="Passos do caso">
             <ol onScroll={(e) => marcarFade(e.currentTarget)}>
-              {c.steps.map((s, k) => (
-                <li
-                  key={s.id}
-                  className={`${k === i ? 'is-current' : ''}${k < i ? ' is-past' : ''}${Math.abs(k - i) <= 1 ? ' is-near' : ''}`}
-                >
+              {c.steps.map((s, k) => {
+                const travado = gate !== -1 && k > gate;
+                const estado =
+                  k === i ? 'is-current' : k < i ? 'is-past' : travado ? 'is-locked' : k <= progress.max ? 'is-visited' : '';
+                return (
+                <li key={s.id} className={`${estado}${isDecision(s) && progress.escolhas[s.id] ? ' is-answered' : ''}`}>
                   <a
                     href={`#passo-${k + 1}`}
                     aria-current={k === i ? 'step' : undefined}
+                    aria-disabled={travado || undefined}
                     title={s.short}
-                    aria-label={`${t.step} ${k + 1} ${t.of} ${n}: ${t.stepKinds[s.kind]} — ${s.title}`}
+                    aria-label={`${t.step} ${k + 1} ${t.of} ${n}: ${t.stepKinds[s.kind]} — ${s.title}${travado ? ` (${t.stepLocked.replace('{n}', String(gate + 1))})` : ''}`}
                     onClick={(e) => {
                       e.preventDefault();
-                      go(k);
+                      if (!travado) return go(k);
+                      if (gate !== i) go(gate, false);
+                      setPulso((p) => p + 1);
                     }}
                   >
                     <span className={`steps-n k-${s.kind}`} aria-hidden="true">
@@ -214,7 +233,8 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
                     <span className="steps-short">{s.short}</span>
                   </a>
                 </li>
-              ))}
+                );
+              })}
             </ol>
           </nav>
   );
@@ -235,6 +255,8 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
     trace = delta.trace ?? [];
   }
   const offPath = !!decision && !!chosen && chosen !== decision.recommended;
+  // Ordem mostrada das opções: a mesma no bloco e no "Confirmar: B" do rodapé.
+  const opcoes = decision ? embaralhar(decision, semente) : [];
   // Painel de conta: segue o palco. Na troca de passo, o que estava esmaece; o do passo novo entra quando o palco
   // assenta (onSettle do Diagram), não no meio do movimento.
   const calc = offPath ? undefined : step.calculo;
@@ -332,7 +354,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
     });
     setSelected(null);
     setVerTudo(false);
-    requestAnimationFrame(() => rootRef.current?.querySelector<HTMLInputElement>('.decision input')?.focus());
+    requestAnimationFrame(() => rootRef.current?.querySelector<HTMLElement>('.decision legend')?.focus());
   };
 
   // Setas ← → fora de campos, grupos de rádio e faixas roláveis (lá a seta rola).
@@ -628,6 +650,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
               <div className="rail-meta">
                 <p className={`chip k-${kind}`}>
                   <span aria-hidden="true">{t.stepShapes[kind]}</span> {t.stepKinds[kind]}
+                  {decision?.exercicio && <> · {t.exercicio[decision.exercicio]}</>}
                 </p>
               </div>
               <h2 id="step-title" ref={titleRef} tabIndex={-1}>
@@ -636,6 +659,18 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
               {step.body.map((p, k) => (
                 <p key={k}>{rich(p)}</p>
               ))}
+
+              {(i === 0 || kind === 'resumo') && (
+                <section className="goals-inline" aria-labelledby="goals-inline-t">
+                  <p className="label" id="goals-inline-t">
+                    {t.goals}{' '}
+                    <span className="count">
+                      {reachedCount}/{c.objetivos.length}
+                    </span>
+                  </p>
+                  {goalsList('goals-list')}
+                </section>
+              )}
 
               {!decision && conceitosCard}
 
@@ -664,7 +699,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
               {decision && (
                 <DecisionBlock
                   d={decision}
-                  opcoes={embaralhar(decision, semente)}
+                  opcoes={opcoes}
                   verTudo={verTudo}
                   onVerTudo={() => setVerTudo(true)}
                   conceitos={conceitosCard}
@@ -742,14 +777,23 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
             <button type="button" className="btn" onClick={() => go(i - 1)} disabled={i === 0}>
               ← {t.back}
             </button>
-            {i < n - 1 ? (
+            {pending ? (
+              // Decisão pendente: o primário confirma a opção marcada (submit do form da decisão; Enter no rádio também).
               <button
-                type="button"
+                type="submit"
+                form="decision-form"
                 className="btn btn-primary"
-                aria-disabled={pending}
-                onClick={() => !pending && go(i + 1)}
-                aria-describedby={pending ? 'next-hint' : undefined}
+                aria-disabled={!selected}
+                aria-describedby={selected ? undefined : 'next-hint'}
               >
+                {selected
+                  ? `${t.confirm}: ${LETTERS[opcoes.findIndex((o) => o.id === selected)]}`
+                  : i < n - 1
+                    ? `${t.next}: ${c.steps[i + 1].short} →`
+                    : t.confirm}
+              </button>
+            ) : i < n - 1 ? (
+              <button type="button" className="btn btn-primary" onClick={() => go(i + 1)}>
                 {t.next}: {c.steps[i + 1].short} →
               </button>
             ) : (
@@ -757,25 +801,15 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
                 {proximo ? `${t.next}: ${proximo.title} →` : t.finish}
               </a>
             )}
-            {pending && (
-              <span id="next-hint" className="text-small muted next-hint">
-                Escolha e confirme para seguir
+            <span id="next-hint" role="status" className="text-small muted next-hint">
+              {pending && !selected ? t.chooseFirst : ''}
+            </span>
+            {i === 0 && (
+              <span className="text-small muted kbd-hint" aria-hidden="true">
+                <kbd>←</kbd> <kbd>→</kbd> passos · <kbd>R</kbd> repetir · <kbd>Espaço</kbd> pausar
               </span>
             )}
-            <span className="text-small muted kbd-hint" aria-hidden="true">
-              <kbd>←</kbd> <kbd>→</kbd> passos · <kbd>R</kbd> repetir · <kbd>Espaço</kbd> pausar
-            </span>
           </div>
-          {/* Em tela alta de desktop, os objetivos ficam sempre à vista sob a navegação (o botão some pelo CSS). */}
-          <section className="goals-fixas" aria-labelledby="goals-fixas-t">
-            <h2 id="goals-fixas-t" className="label">
-              {t.goals}{' '}
-              <span className="count">
-                {reachedCount}/{c.objetivos.length}
-              </span>
-            </h2>
-            {goalsList('goals-list')}
-          </section>
         </section>
       </div>
     </div>
@@ -842,39 +876,29 @@ function Delta({
 }
 
 function DecisionBlock({ d, opcoes, verTudo, onVerTudo, conceitos, rich, chosen, selected, onSelect, onConfirm, onRetry, consequenceRef, metrics, before }: DecisionProps) {
-  const head = (
-    <p className="decision-head">
-      <span aria-hidden="true">◆ </span>
-      {d.exercicio ? t.exercicio[d.exercicio] : t.decisionPoint}
-    </p>
-  );
   if (!chosen) {
+    // Sem botão próprio: o primário do rodapé vira "Confirmar: B" (form="decision-form").
     return (
       <form
+        id="decision-form"
         className="decision"
         onSubmit={(e) => {
           e.preventDefault();
           onConfirm();
         }}
       >
-        {head}
-        <div className="decision-body">
-          <fieldset>
-            <legend>{d.prompt}</legend>
-            {opcoes.map((o, k) => (
-              <label key={o.id} className={`option${selected === o.id ? ' is-selected' : ''}`}>
-                <input type="radio" name={d.id} value={o.id} checked={selected === o.id} onChange={() => onSelect(o.id)} />
-                <span className="option-letter" aria-hidden="true">
-                  {selected === o.id ? '✓' : LETTERS[k]}
-                </span>
-                <span>{o.label}</span>
-              </label>
-            ))}
-          </fieldset>
-          <button type="submit" className="btn btn-decide" aria-disabled={!selected}>
-            {t.confirm}
-          </button>
-        </div>
+        <fieldset>
+          <legend tabIndex={-1}>{d.prompt}</legend>
+          {opcoes.map((o, k) => (
+            <label key={o.id} className={`option${selected === o.id ? ' is-selected' : ''}`}>
+              <input type="radio" name={d.id} value={o.id} checked={selected === o.id} onChange={() => onSelect(o.id)} />
+              <span className="option-letter" aria-hidden="true">
+                {LETTERS[k]}
+              </span>
+              <span className="option-text">{o.label}</span>
+            </label>
+          ))}
+        </fieldset>
       </form>
     );
   }
@@ -888,82 +912,79 @@ function DecisionBlock({ d, opcoes, verTudo, onVerTudo, conceitos, rich, chosen,
   // Sobe só ao confirmar nesta visita; revisitar um passo decidido não reanima.
   return (
     <div className={`decision${selected === chosen ? ' is-revealed' : ''}`}>
-      {head}
-      <div className="decision-body">
-        {/* Veredito primeiro: o que você escolheu e qual era a recomendada. */}
-        <h3 ref={consequenceRef} tabIndex={-1} className={`consequence-title${isRec ? ' is-rec' : ''}`}>
-          {isRec ? (
-            <>
-              <span aria-hidden="true">✓ </span>
-              {t.verdictRec}
-            </>
-          ) : verTudo ? (
-            t.verdictOther.replace('{a}', letra(chosen)).replace('{b}', letra(d.recommended))
-          ) : (
-            t.verdictNotRec
-          )}
-        </h3>
-        {!isRec && verTudo && (
-          <p className="verdict-path">
-            <span aria-hidden="true">◆ </span>
-            {t.followsRecommended}
-          </p>
+      {/* Veredito primeiro: o que você escolheu e qual era a recomendada. */}
+      <h3 ref={consequenceRef} tabIndex={-1} className={`consequence-title${isRec ? ' is-rec' : ''}`}>
+        {isRec ? (
+          <>
+            <span aria-hidden="true">✓ </span>
+            {t.verdictRec}
+          </>
+        ) : verTudo ? (
+          t.verdictOther.replace('{a}', letra(chosen)).replace('{b}', letra(d.recommended))
+        ) : (
+          t.verdictNotRec
         )}
-        <ol className="options-result">
-          {mostradas.map((o) => {
-            const k = opcoes.indexOf(o);
-            const mine = o.id === chosen;
-            const rec = o.id === d.recommended;
-            return (
-              <li key={o.id} className={`${mine ? 'is-chosen' : ''}${rec ? ' is-rec' : ''}`} style={{ '--n': k } as React.CSSProperties}>
-                <span className="option-letter" aria-hidden="true">
-                  {LETTERS[k]}
-                </span>
-                <div className="result-main">
-                  <p className="result-label">
-                    {o.label}
-                    {mine && <span className="tag tag-mine">{t.yourChoice}</span>}
-                    {rec && (
-                      <span className="tag tag-rec">
-                        <span aria-hidden="true">◆ </span>
-                        {t.recommended}
-                      </span>
-                    )}
-                  </p>
-                  {deltas(o).length > 0 && (
-                    <p className="result-deltas">
-                      {deltas(o).map((m) => (
-                        <Delta key={m.id} m={m} from={before[m.id]} to={o.hud[m.id]} label />
-                      ))}
-                    </p>
+      </h3>
+      {!isRec && verTudo && (
+        <p className="verdict-path">
+          <span aria-hidden="true">◆ </span>
+          {t.followsRecommended}
+        </p>
+      )}
+      <ol className="options-result">
+        {mostradas.map((o) => {
+          const k = opcoes.indexOf(o);
+          const mine = o.id === chosen;
+          const rec = o.id === d.recommended;
+          return (
+            <li key={o.id} className={`${mine ? 'is-chosen' : ''}${rec ? ' is-rec' : ''}`} style={{ '--n': k } as React.CSSProperties}>
+              <span className="option-letter" aria-hidden="true">
+                {LETTERS[k]}
+              </span>
+              <div className="result-main">
+                <p className="result-label">
+                  {o.label}
+                  {mine && <span className="tag tag-mine">{t.yourChoice}</span>}
+                  {rec && (
+                    <span className="tag tag-rec">
+                      <span aria-hidden="true">◆ </span>
+                      {t.recommended}
+                    </span>
                   )}
-                  {/* Cada opção diz o que acontece: quem acerta também lê por que as outras falham. */}
-                  <p className="result-consequence">{rich(o.consequence)}</p>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-        {!revelado && <p className="verdict-hint">{d.exercicio ? t.tryOrSeeExercicio : t.tryOrSee}</p>}
-        {revelado && conceitos}
-        {revelado && (
-          <div className="explanation">
-            <p className="label explanation-label">{t.why}</p>
-            {d.explanation.map((p, k) => (
-              <p key={k}>{rich(p)}</p>
-            ))}
-          </div>
-        )}
-        <div className="decision-actions">
-          <button type="button" className="btn btn-sm" onClick={onRetry}>
-            ↺ {t.tryAnother}
-          </button>
-          {!verTudo && (
-            <button type="button" className="btn btn-sm" onClick={onVerTudo}>
-              {isRec ? t.seeOthers : t.seeAnswer}
-            </button>
-          )}
+                </p>
+                {deltas(o).length > 0 && (
+                  <p className="result-deltas">
+                    {deltas(o).map((m) => (
+                      <Delta key={m.id} m={m} from={before[m.id]} to={o.hud[m.id]} label />
+                    ))}
+                  </p>
+                )}
+                {/* Cada opção diz o que acontece: quem acerta também lê por que as outras falham. */}
+                <p className="result-consequence">{rich(o.consequence)}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      {!revelado && <p className="verdict-hint">{d.exercicio ? t.tryOrSeeExercicio : t.tryOrSee}</p>}
+      {revelado && conceitos}
+      {revelado && (
+        <div className="explanation">
+          <p className="label">{t.why}</p>
+          {d.explanation.map((p, k) => (
+            <p key={k}>{rich(p)}</p>
+          ))}
         </div>
+      )}
+      <div className="decision-actions">
+        <button type="button" className="btn btn-sm" onClick={onRetry}>
+          ↺ {t.tryAnother}
+        </button>
+        {!verTudo && (
+          <button type="button" className="btn btn-sm" onClick={onVerTudo}>
+            {isRec ? t.seeOthers : t.seeAnswer}
+          </button>
+        )}
       </div>
     </div>
   );
