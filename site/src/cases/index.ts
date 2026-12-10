@@ -61,7 +61,7 @@ import type { Case, Conceito, Entity, Hud, ItemTrilha, Link, SceneDelta, Step } 
 import { isDecision, isPlanejado } from './types';
 
 export { modulos };
-export { tintaNivel, tintas } from './modulos';
+export { grupoDe, grupos, tintaNivel, tintas } from './modulos';
 export const cases: Case[] = [...licoesFundamentos, mural, encurtador, ...licoesContas, areaDoAluno, ...licoesDados, listaDeTarefas, ...licoesArquivos, albumDeFotos, encurtadorCrescimento, ...licoesVer, deliveryDeMadrugada, ...licoesMudar, noiteDaPromocao, ...licoesDinheiro, checkoutDeLojaPequena, ...licoesApi, apiDeFretes, ...licoesUsuario, appDePedidosDaPadaria, ...licoesServicos, centralDeNotificacoes, ...licoesFalhas, vendaDeIngressosDoFestival, ...licoesCopiar, paginaDeProdutoNaBlackFriday, ...licoesDividir, feedDeNoticias, ...licoesBuscar, livrariaOnLine, ...licoesCusto, aContaDaNuvemTriplicou, ...licoesTempoReal, chatEmGrupo, ...licoesEditarJunto, editorColaborativo, ...licoesMapas, entregadorMaisPerto, ...licoesVideo, aulasEmVideo, ...licoesMuitosClientes, agendaParaClinicas, ...licoesVenderComoServico, agendaCobranca, ...licoesDadosParaDecidir, contadorDeCliques, ...licoesDesign, classesDoEstacionamento, ...licoesTimes, aStartupDe5A50Pessoas, ...licoesIaComoPeca, assistenteDeAtendimento, ...licoesEvoluirAArquitetura, sistemaDaCooperativa, ...licoesAgentes, agenteQueRemarca, ...licoesEscalaGlobal, carteiraDigital];
 
 const ordemModulo = new Map(modulos.map((m, i) => [m.id, i]));

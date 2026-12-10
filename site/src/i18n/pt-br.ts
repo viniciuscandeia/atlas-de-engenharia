@@ -76,7 +76,7 @@ export const t = {
   emBreve: 'em breve',
   estados: { concluido: 'concluído', andamento: 'em andamento', novo: 'não iniciado' },
   /** {n} e {total} trocados no navegador. */
-  totalConcluidos: '{n} de {total} itens concluídos',
+  totalConcluidos: '{n} de {total} concluídos',
   atlas: 'Atlas',
   conceitosPagina: 'Conceitos',
   outroIdioma: { rotulo: 'English', href: '/en/', lang: 'en' },
@@ -95,6 +95,8 @@ export const t = {
   licoesN: ['lição', 'lições'],
   casosN: ['caso', 'casos'],
   concluidosN: '{n}/{total} concluídos',
+  seuProgresso: 'Seu progresso',
+  salvoAqui: 'Fica salvo neste navegador, sem cadastro.',
   emBreve: 'em breve',
   paraConsultar: 'Para consultar',
   atlasCard: 'Assuntos de engenharia de sistemas, com regras, decisões e checklist. É a base de onde as lições tiram o conteúdo.',
