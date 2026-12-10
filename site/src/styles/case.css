@@ -34,6 +34,7 @@
 }
 .rail-bar .btn-icon-sm {
   flex: none;
+  margin-inline-start: auto; /* sem "Passo X de N" (desktop), o botão de movimento fica na ponta */
 }
 /* Barra estreita (1280 × 800, celular): os ícones de Objetivos, Glossário e Premissas saem antes de a barra
    quebrar em duas linhas; o nome fica. */
@@ -112,36 +113,17 @@
 :is(.goals-panel, .goals-list) li.is-done > span:first-child {
   color: var(--status-positive);
 }
-/* Objetivos fixos sob a navegação (como na referência): só em desktop com altura para isso; abaixo, botão e painel. */
-.goals-fixas {
-  display: none;
+/* Objetivos na prosa do passo 1 e do Resumo: lista curta; o que falta fica em cinza. */
+.goals-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+  color: var(--text-muted);
 }
-@media (min-width: 74em) and (min-height: 52em) {
-  .rail-bar .goals:not(.glossary) {
-    display: none;
-  }
-  .goals-fixas {
-    display: block;
-    padding: var(--space-3) var(--space-6) var(--space-4);
-    border-top: 1px solid var(--border);
-  }
-  .rail .goals-fixas h2 { /* vence .rail h2, que vem depois */
-    margin: 0 0 var(--space-2);
-    font-size: var(--text-label);
-    line-height: 1.4;
-  }
-  .goals-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: var(--space-1);
-    font-size: var(--text-small);
-    color: var(--text-muted);
-  }
-  .goals-list li.is-done {
-    color: var(--text);
-  }
+.goals-list li.is-done {
+  color: var(--text);
 }
 
 .shape {
@@ -961,28 +943,10 @@ a.termo:hover {
   .diagram-text-panel { grid-template-columns: 1fr; }
 }
 
-/* Trilho de passos: sem cartão, só uma linha divisória sobre o palco. Rótulo em todo passo, cortado com reticências. */
+/* Barra de passos. Coluna única: embaixo do palco, com nome. Desktop de duas colunas: só a cópia do topo do
+   trilho, só números (nome no title e no aria-label), e "Passo X de N" sai (a barra já diz). */
 .steps-nav-painel {
   display: none;
-}
-/* Janela baixa de desktop: a barra sai de baixo do palco (o diagrama ganha ~70 px de altura, escala 0,67 → 0,82
-   a 1280×620) e vai para o topo do painel, só com os números; o título do passo atual vem logo abaixo e cada
-   passo mantém nome no aria-label e no title. */
-@media (min-width: 74em) and (min-height: 36em) and (max-height: 46em) {
-  .steps-nav-palco {
-    display: none;
-  }
-  .steps-nav-painel {
-    display: block;
-    border-top: 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .steps-nav-painel .steps-short {
-    display: none;
-  }
-  .steps-nav-painel li {
-    min-inline-size: 2.5rem;
-  }
 }
 .steps-nav {
   border-top: 1px solid var(--border);
@@ -997,22 +961,23 @@ a.termo:hover {
   scrollbar-width: none;
 }
 .steps-nav li {
+  --dot: 1.625rem;
   position: relative;
   flex: 1 1 0;
   min-inline-size: 3.5rem;
 }
-/* Linha até o próximo passo */
+/* Linha até o próximo passo: de borda a borda dos marcadores. */
 .steps-nav li:not(:last-child)::after {
   content: '';
   position: absolute;
-  top: calc(var(--space-1) + 0.8125rem);
-  left: calc(50% + 0.9rem);
-  right: calc(-50% + 0.9rem);
+  top: calc(var(--space-1) + var(--dot) / 2 - 1px);
+  left: calc(50% + var(--dot) / 2);
+  right: calc(-50% + var(--dot) / 2);
   height: 2px;
   background: var(--border);
 }
 .steps-nav li.is-past::after {
-  background: var(--text-muted);
+  background: var(--text);
 }
 .steps-nav a {
   display: flex;
@@ -1027,41 +992,51 @@ a.termo:hover {
   text-decoration: none;
   font-size: var(--text-label);
 }
+/* Futuro (nunca aberto): vazio, borda clara, número apagado. */
 .steps-n {
   display: grid;
   place-items: center;
-  width: 1.625rem;
-  height: 1.625rem;
-  border: 1.5px solid var(--border-strong);
+  width: var(--dot);
+  height: var(--dot);
+  border: 1.5px solid var(--border);
   border-radius: 50%;
   background: var(--surface);
   font-family: var(--font-mono);
   font-size: var(--text-label);
   font-weight: 600;
-  color: var(--text);
+  color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
-/* Decisões: losango violeta (forma, não só cor) */
+/* Decisão: losango violeta de 18 px (forma, não só cor); respondida = cheio. */
 .steps-n.k-decisao {
-  border: 2px solid var(--step-decisao);
-  border-radius: var(--radius-small);
+  border-color: var(--step-decisao);
+  border-radius: 3px;
   rotate: 45deg;
-  width: 1.375rem;
-  height: 1.375rem;
-  margin-block: 0.125rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-block: calc((var(--dot) - 1.125rem) / 2);
 }
 .steps-n.k-decisao > span {
   rotate: -45deg;
 }
 .steps-nav a:hover .steps-n {
-  background: var(--stage);
+  border-color: var(--text);
 }
+/* Visitado à frente (voltou atrás): contorno de tinta, número legível; diferente do nunca aberto. */
+.steps-nav .is-visited .steps-n {
+  border-color: var(--text);
+  color: var(--text);
+}
+/* Passado: cheio de tinta. */
 .steps-nav .is-past .steps-n {
-  background: var(--stage);
-  border-color: var(--text-muted);
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--surface);
 }
-.steps-nav .is-past .steps-n.k-decisao {
+.steps-nav .is-answered:not(.is-current) .steps-n.k-decisao {
+  background: var(--step-decisao);
   border-color: var(--step-decisao);
+  color: var(--surface);
 }
 .steps-nav a[aria-current] {
   color: var(--text);
@@ -1071,19 +1046,60 @@ a.termo:hover {
   background: var(--action);
   border-color: var(--action);
   color: var(--on-action);
+  box-shadow: 0 0 0 3px var(--action-subtle);
 }
-.steps-short {
-  white-space: nowrap;
+/* Travado: depois de uma decisão sem resposta. O clique leva à decisão. */
+.steps-nav .is-locked a {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
-/* Rótulo ocupa a largura do passo e corta; o nome inteiro está no aria-label e no title. */
-/* O passo atual ganha largura para mostrar o nome inteiro. */
+.steps-nav .is-locked a:hover .steps-n {
+  border-color: var(--border);
+}
+.steps-nav .is-locked .steps-n.k-decisao {
+  border-color: var(--step-decisao);
+}
+/* O passo atual ganha largura para mostrar o nome inteiro; os outros cortam com reticências. */
 .steps-nav li.is-current {
   min-inline-size: max-content;
 }
 .steps-short {
+  white-space: nowrap;
   max-inline-size: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+@media (min-width: 74em) and (min-height: 36em) {
+  .steps-nav-palco,
+  .rail-count {
+    display: none;
+  }
+  .steps-nav.steps-nav-painel {
+    display: block;
+    border-top: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .steps-nav.steps-nav-painel ol {
+    padding: var(--space-2) var(--space-3);
+  }
+  .steps-nav-painel .steps-short {
+    display: none;
+  }
+  /* Itens compactos: crescem até 2.75rem e não esticam pela largura (12 passos cabem em 25,5rem). */
+  .steps-nav.steps-nav-painel li,
+  .steps-nav.steps-nav-painel li.is-current {
+    --dot: 1.5rem;
+    min-inline-size: 2rem;
+    max-inline-size: 2.75rem;
+  }
+  .steps-nav.steps-nav-painel li:not(:last-child)::after {
+    top: calc(var(--dot) / 2 - 1px);
+  }
+  .steps-nav.steps-nav-painel a {
+    min-height: 0;
+    padding: 0;
+  }
 }
 
 /* Trilho */
@@ -1136,12 +1152,18 @@ a.termo:hover {
   margin: var(--space-1) 0 var(--space-4);
 }
 
+/* Seções do corpo do passo: mesmo vão entre elas e um só estilo de rótulo, 8 px acima do conteúdo. */
 .callout,
 .diff,
 .pratica,
 .deeper,
+.conceitos,
+.goals-inline,
 .decision {
   margin: var(--space-6) 0 0;
+}
+.rail-content .label {
+  margin: 0 0 var(--space-2);
 }
 .callout {
   padding: var(--space-3) var(--space-4);
@@ -1153,12 +1175,12 @@ a.termo:hover {
   background: var(--status-attention-subtle);
 }
 .callout p:last-child {
-  margin: var(--space-1) 0 0;
+  margin: 0;
 }
 .diff ul,
 .deeper ul {
   list-style: none;
-  margin: var(--space-2) 0 0;
+  margin: 0;
   padding: 0;
   display: grid;
   gap: var(--space-2);
@@ -1189,6 +1211,9 @@ a.termo:hover {
   border: 1px dashed var(--border-strong);
   border-radius: var(--radius-panel);
 }
+.rail-content .pratica-legend {
+  margin: 0;
+}
 .pratica-legend {
   position: absolute;
   top: -0.55rem;
@@ -1203,45 +1228,33 @@ a.termo:hover {
   font-size: var(--text-small);
 }
 
-/* Decisão: moldura violeta com faixa; opções são peças clicáveis com letra. */
+/* Decisão: sem moldura; o selo ◆ do passo diz que é decisão. Pergunta em 20 px, opções direto no trilho.
+   Clique num passo travado: o bloco pisca em violeta claro (WAAPI no CasePlayer); o raio é para esse fundo. */
 .decision {
-  border: var(--edge-width) solid var(--step-decisao);
-  border-radius: var(--radius-panel);
-  overflow: clip;
   margin-top: var(--space-8);
-}
-.decision-head {
-  margin: 0;
-  padding: var(--space-2) var(--space-4);
-  background: var(--step-decisao-subtle);
-  border-bottom: 1px solid var(--step-decisao);
-  font-family: var(--font-mono);
-  font-size: var(--text-label);
-  line-height: 1.3;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text);
-}
-.decision-head > span {
-  color: var(--step-decisao);
-}
-.decision-body {
-  padding: var(--space-4);
+  border-radius: var(--radius-panel);
 }
 .decision fieldset {
   border: 0;
-  margin: 0 0 var(--space-6);
+  margin: 0;
   padding: 0;
   display: grid;
   gap: var(--space-3);
 }
 .decision legend {
-  font-size: var(--text-lesson); /* corpo do passo em negrito: a pergunta não compete com o título */
-  line-height: 1.4;
+  font-size: 1.25rem;
+  line-height: 1.3;
   font-weight: 600;
   text-wrap: balance;
   margin-bottom: var(--space-4);
   padding: 0;
+}
+.decision legend:focus {
+  outline: none;
+}
+.decision legend:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
 }
 .option {
   position: relative;
@@ -1281,19 +1294,23 @@ a.termo:hover {
   outline: 2px solid var(--text);
   outline-offset: 3px;
 }
+.option-text {
+  text-wrap: pretty;
+}
+/* Letra em círculo de contorno fino: marca, não botão (os botões têm contorno de tinta e sombra). */
 .option-letter {
   flex: none;
   display: grid;
   place-items: center;
-  inline-size: 2rem;
-  block-size: 2rem;
-  border: var(--edge-width) solid var(--text);
-  border-radius: var(--radius-control);
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 50%;
   font-family: var(--font-mono);
   font-size: var(--text-small);
   font-weight: 600;
 }
-/* Selecionado = azul de ação (regra do projeto); violeta fica para moldura, selo e "Recomendado". */
+/* Selecionado = azul de ação (regra do projeto); violeta fica para selo, losango e "Recomendado". */
 .option.is-selected {
   border: 2px solid var(--action);
   box-shadow: 3px 3px 0 var(--action);
@@ -1303,15 +1320,6 @@ a.termo:hover {
   background: var(--action);
   border-color: var(--action);
   color: var(--on-action);
-}
-.btn-decide {
-  background: var(--step-decisao);
-  border-color: var(--step-decisao);
-  color: var(--surface);
-}
-.btn-decide:hover {
-  background: color-mix(in oklab, var(--step-decisao) 85%, var(--text));
-  color: var(--surface);
 }
 
 /* Resultado: moldura parada; veredito e linhas sobem escalonados. */
@@ -1425,10 +1433,7 @@ a.termo:hover {
 .explanation {
   margin-top: var(--space-4);
 }
-.explanation-label {
-  margin: 0 0 var(--space-1) !important;
-  color: var(--text-muted);
-}
+
 .placar {
   margin-top: var(--space-4);
   padding: var(--space-3) var(--space-4);
@@ -1453,7 +1458,7 @@ a.termo:hover {
   font-size: var(--text-small);
   color: var(--text-muted);
 }
-.decision-body > .conceitos {
+.decision > .conceitos {
   margin-top: var(--space-4);
 }
 
@@ -1483,7 +1488,11 @@ a.termo:hover {
   order: 3;
   width: 100%;
 }
-.rail-nav:has(.next-hint) .kbd-hint {
+/* Vazia, a região viva continua na árvore (para anunciar quando ganhar texto), mas fora do fluxo. */
+.next-hint:empty {
+  position: absolute;
+}
+.rail-nav:has(.next-hint:not(:empty)) .kbd-hint {
   display: none !important;
 }
 
@@ -1661,15 +1670,16 @@ a.termo:hover {
   .diagram-text { bottom: 0.25rem; }
 }
 
-/* Conceitos novos do passo: aparecem antes da decisão. */
-.conceitos {
-  margin: var(--space-6) 0 0;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-panel);
-  background: var(--stage);
+/* Conceitos novos do passo (antes da decisão): lista simples, termo em negrito e fio de 2 px à esquerda. */
+.conceitos dl {
+  margin: 0;
+  display: grid;
+  gap: var(--space-3);
 }
-.conceitos dl,
+.conceitos dl > div {
+  padding-inline-start: var(--space-3);
+  border-inline-start: 2px solid var(--border);
+}
 .glossary-panel dl {
   margin: var(--space-2) 0 0;
   display: grid;

@@ -165,8 +165,9 @@ kbd {
 .btn[aria-disabled='true'],
 .btn:disabled {
   background: transparent;
-  border: var(--edge-width) dashed var(--border-strong);
-  color: var(--text-muted);
+  border: var(--edge-width) solid var(--border);
+  color: var(--text);
+  opacity: 0.55;
   box-shadow: none;
   translate: none;
   cursor: not-allowed;
@@ -313,7 +314,7 @@ kbd {
 }
 .prose table {
   border-collapse: collapse;
-  font-size: var(--text-lesson); /* célula é texto de leitura: 16 px */
+  font-size: var(--text-lesson); /* célula é texto de leitura: 16 px, como o corpo do passo */
   line-height: 1.5;
   /* anywhere (da prosa) deixa a tabela encolher coluna até partir "01" em "0/1"; break-word só quebra o que não cabe. */
   overflow-wrap: break-word;
@@ -970,7 +971,7 @@ body.app .site-header {
   :is(
     .btn, .prose pre, .modulo summary, .trail-steps .item, .gaveta-progresso-bloco,
     .goals-panel, .metric, .node-pill:has(.node-parts), .diagram-text-panel, .steps-nav a, .callout, .pratica,
-    .decision, .option, .option-letter, .placar, .conceitos, .destaque, .pagefind-ui__button, .stage-col, .rail
+    .decision, .option, .placar, .destaque, .pagefind-ui__button, .stage-col, .rail
   ) {
     corner-shape: squircle;
   }
