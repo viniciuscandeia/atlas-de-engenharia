@@ -243,7 +243,12 @@ const publicados = trilha.filter((i) => !isPlanejado(i));
   // mantém o atributo (que reserva a coluna) e a preferência salva em dia.
   g.addEventListener('close', () => pode() && lembrar('fechada'));
 
-  document.querySelectorAll('[data-gaveta-abrir]').forEach((b) =>
+  // ☰ diz se a trilha está aberta. O `open` muda por showModal, close, o atributo e o script do <head>: observa ele.
+  const abridores = document.querySelectorAll('[data-gaveta-abrir]');
+  const expandido = () => abridores.forEach((b) => b.setAttribute('aria-expanded', String(g.open)));
+  expandido();
+  new MutationObserver(expandido).observe(g, { attributes: true, attributeFilter: ['open'] });
+  abridores.forEach((b) =>
     b.addEventListener('click', () => {
       animar();
       if (fixa()) {

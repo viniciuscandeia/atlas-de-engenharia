@@ -157,7 +157,11 @@
 .hud-wrap {
   position: relative;
   min-width: 0;
-  padding-right: 8rem; /* lugar dos controles Pausar/0,5×, que sobem do diagrama para esta linha (como na referência) */
+}
+/* Lugar dos controles Pausar/0,5×, que sobem do diagrama para esta linha (como na referência). Só quando o passo tem
+   traço: sem controles, a faixa de métricas usa a largura toda. */
+.hud-wrap.tem-controles {
+  padding-right: 8rem;
 }
 
 /* Painel de conta sobre o palco: na troca de passo o anterior esmaece; o novo entra (fade curto) quando o palco
@@ -352,11 +356,11 @@ a.termo:hover {
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
   padding: 0 var(--space-2);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control); /* quase pílula numa linha; quebrada em duas, não corta o texto nos cantos */
   background: var(--surface);
   border: 1px solid var(--border-strong);
   color: var(--text);
-  white-space: nowrap;
+  overflow-wrap: anywhere; /* quebra em vez de vazar o trilho */
 }
 .metric-delta.is-worse {
   background: var(--status-negative-subtle);
@@ -391,7 +395,7 @@ a.termo:hover {
 /* Janela estreita: o painel de conta fica no fluxo entre métricas e diagrama, então os controles
    voltam ao topo do diagrama (depois da regra base, para valer). */
 @media (max-width: 45em) {
-  .hud-wrap { padding-right: 0; }
+  .hud-wrap.tem-controles { padding-right: 0; }
   .diagram-controls { top: 0; }
 }
 /* Movimento reduzido: o servidor não sabe a preferência e manda os controles; o CSS os esconde até o React tirá-los. */
@@ -665,7 +669,9 @@ a.termo:hover {
   border-radius: var(--radius-pill);
 }
 .node-parts + .node-note,
-.node-pill:has(.node-parts) {
+.node-pill:has(.node-parts),
+.node-pill:has(> :nth-child(2)) {
+  /* Pílula de mais de uma linha (partes, ou nome com meta na nota): o raio de pílula cortaria o texto nos cantos. */
   border-radius: var(--radius-panel);
 }
 .node-label {
@@ -1215,11 +1221,12 @@ a.termo:hover {
   .steps-nav-painel .steps-short {
     display: none;
   }
-  /* Itens compactos: crescem até 2.75rem e não esticam pela largura (12 passos cabem em 25,5rem). */
+  /* Itens compactos: crescem até 2.75rem e não esticam pela largura; encolhem até 1.75rem (13 passos cabem em
+     25,5rem, com a linha entre eles ainda à vista). */
   .steps-nav.steps-nav-painel li,
   .steps-nav.steps-nav-painel li.is-current {
     --dot: 1.5rem;
-    min-inline-size: 2rem;
+    min-inline-size: 1.75rem;
     max-inline-size: 2.75rem;
   }
   .steps-nav.steps-nav-painel li:not(:last-child)::after {
@@ -1515,6 +1522,7 @@ a.termo:hover {
 }
 .result-main {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* trilha automática cresceria com a pílula mais larga e vazaria o trilho */
   gap: var(--space-1);
   min-width: 0;
 }
@@ -1993,14 +2001,16 @@ a.termo:hover {
   justify-content: center;
   gap: 2px;
   width: max-content;
-  max-width: calc(var(--cell) * 2.6);
+  /* Estreito o bastante para não passar por cima da peça vizinha: chip longo quebra em duas linhas. */
+  max-width: calc(var(--cell) * 1.8);
   pointer-events: none;
 }
 .node-chips > span {
   padding: 0 calc(var(--space-1) / var(--zoom, 1));
   border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
+  border-radius: calc(var(--radius-control) / var(--zoom, 1)); /* pílula numa linha; em duas, não corta os cantos */
   background: var(--surface);
+  text-wrap: balance;
 }
 .node-chips > .node-note {
   border-color: color-mix(in oklab, var(--tint-lilas), var(--text) 25%);
@@ -2013,9 +2023,6 @@ a.termo:hover {
 }
 .stage.is-iso .node:has(.node-parts) {
   max-width: calc(var(--cell) * 1.9);
-}
-.node-chips > span {
-  white-space: nowrap;
 }
 /* Grade iso do chão: substitui o padrão da coluna e some aos poucos longe do centro. */
 .stage-col:has(.stage.is-iso) {

@@ -82,7 +82,7 @@ const ogImage = new URL(url(locale === 'en' ? '/og-en.png' : '/og-pt.png'), Astr
   <body class:list={{ app }}>
     <a class="skip" href="#conteudo">{t.skip}</a>
     <header class="site-header" data-pagefind-ignore>
-      <button class="btn btn-icon" type="button" data-gaveta-abrir aria-haspopup="dialog" aria-label={t.trail}>
+      <button class="btn btn-icon" type="button" data-gaveta-abrir aria-haspopup="dialog" aria-controls="gaveta" aria-expanded="false" aria-label={t.trail}>
         <Icon name="menu" />
       </button>
       <a class="brand" href={url(locale === 'en' ? '/en/' : '/')}>

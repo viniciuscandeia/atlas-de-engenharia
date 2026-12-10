@@ -164,9 +164,12 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
   const decision = isDecision(step) ? (step as DecisionStep) : null;
   const chosen = decision ? progress.escolhas[decision.id] : undefined;
   const pending = !!decision && !chosen;
+  // Escolha que não é a recomendada: palco, HUD e conta mostram o que ela causa. Depois de "Ver a recomendada", o caso
+  // segue pelo caminho recomendado (o texto diz isso), e o palco também.
+  const offPath = !!decision && !!chosen && chosen !== decision.recommended && !verTudo;
 
-  // Faixa que rola: ao trocar de passo, a última métrica que mudou ou entrou fica à vista
-  // (as novas entram no fim, justamente a parte escondida); sem mudança, a faixa volta ao começo.
+  // Faixa que rola: ao trocar de passo e ao confirmar (ou revelar) uma escolha, a última métrica que mudou, ganhou
+  // valor ou entrou fica à vista (as novas entram no fim, justamente a parte escondida); sem mudança, volta ao começo.
   useEffect(() => {
     const h = hudRef.current!;
     const m = [...h.querySelectorAll<HTMLElement>('.metric.is-changed, .metric.is-new')].pop();
@@ -181,7 +184,8 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
           ? m.offsetLeft - folga
           : null;
     if (alvo !== null) h.scrollTo({ left: alvo, behavior });
-  }, [i, chosen]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [i, chosen, offPath]);
 
   const before = i > 0 ? path[i - 1] : { scene: emptyScene(), hud: {} as Hud, targets: {} as Hud };
   // O que o aluno via antes de trocar de passo (go). Palco e setas da faixa comparam com isso, não com o passo
@@ -247,14 +251,13 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
     scene = before.scene;
     hud = before.hud;
     trace = [];
-  } else if (decision && chosen && chosen !== decision.recommended) {
-    const opt = decision.options.find((o) => o.id === chosen)!;
+  } else if (offPath) {
+    const opt = decision!.options.find((o) => o.id === chosen)!;
     const delta: SceneDelta = opt.scene ?? {};
     scene = applyScene(before.scene, delta);
     hud = { ...before.hud, ...opt.hud };
     trace = delta.trace ?? [];
   }
-  const offPath = !!decision && !!chosen && chosen !== decision.recommended;
   // Ordem mostrada das opções: a mesma no bloco e no "Confirmar: B" do rodapé.
   const opcoes = decision ? embaralhar(decision, semente) : [];
   // Painel de conta: segue o palco. Na troca de passo, o que estava esmaece; o do passo novo entra quando o palco
@@ -429,7 +432,8 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
     .slice(0, progress.max + 1)
     .flatMap((s) => s.conceitos ?? [])
     .sort((a, b) => a.termo.localeCompare(b.termo, 'pt-BR'));
-  const playKey = `${i}:${chosen ?? ''}`;
+  // Muda com o caminho mostrado (não com verTudo): "Ver as outras" depois da recomendada não repete o traço.
+  const playKey = `${i}:${pending ? '' : offPath ? chosen : 'rec'}`;
   // Fora das decisões, tudo aparece; numa decisão, só depois da escolha certa ou quando o aluno pede a resposta.
   const revelado = !decision || (!!chosen && (chosen === decision.recommended || verTudo));
   // Termo já ensinado, em negrito no texto, vira link para a página de conceitos (definição no title).
@@ -463,7 +467,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
             </p>
             <p className="step-peek-title">{step.title}</p>
           </div>
-          <div className="hud-wrap">
+          <div className={`hud-wrap${trace.length > 0 && !reduce ? ' tem-controles' : ''}`}>
             <div
               className="hud"
               ref={hudRef}
@@ -478,6 +482,8 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
                   const tgt = targets[m.id];
                   // Voltar a "?" (passo de antes da medida) não é variação.
                   const changed = old !== undefined && old !== null && old !== v && v !== undefined && v !== null;
+                  // De "?" para um número: não tem seta (não há de onde subir), mas mudou e precisa ficar à vista.
+                  const ganhou = old === null && v !== undefined && v !== null;
                   const novo = i > 0 && old === undefined && v !== undefined;
                   const worse =
                     m.better !== 'neutral' &&
@@ -489,7 +495,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
                   return (
                     <div
                       key={m.id}
-                      className={`metric${worse ? ' is-bad' : ''}${changed ? ' is-changed' : ''}${novo ? ' is-new' : ''}`}
+                      className={`metric${worse ? ' is-bad' : ''}${changed || ganhou ? ' is-changed' : ''}${novo ? ' is-new' : ''}`}
                       title={`${m.label}${hasTgt ? ` · meta ${tgtText}` : ''}${changed ? ` · era ${fmt(m, old)}` : ''}`}
                     >
                       <dt className="label">
@@ -702,7 +708,11 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
                   d={decision}
                   opcoes={opcoes}
                   verTudo={verTudo}
-                  onVerTudo={() => setVerTudo(true)}
+                  onVerTudo={() => {
+                    // O palco passa ao caminho recomendado: marcas e fantasmas comparam com o que o aluno via.
+                    veio.current = { de: i, scene, hud };
+                    setVerTudo(true);
+                  }}
                   conceitos={conceitosCard}
                   rich={rich}
                   chosen={chosen}
@@ -850,7 +860,8 @@ function Delta({
   m: MetricDef;
   from: number | null | undefined;
   to: number | null | undefined;
-  label?: boolean;
+  /** true: nome inteiro da métrica; 'curto': o nome da faixa (o inteiro vai no title). */
+  label?: boolean | 'curto';
   /** Na faixa de métricas: só a seta; o valor anterior vai para leitor de tela e para o title. */
   compact?: boolean;
 }) {
@@ -867,8 +878,11 @@ function Delta({
         </span>
       </span>
     ) : (
-    <span className={`metric-delta${worse ? ' is-worse' : num && m.better !== 'neutral' ? ' is-better' : ''}`}>
-      {label && <>{m.label}: </>}
+    <span
+      className={`metric-delta${worse ? ' is-worse' : num && m.better !== 'neutral' ? ' is-better' : ''}`}
+      title={label === 'curto' && m.curto ? m.label : undefined}
+    >
+      {label && <>{label === 'curto' ? (m.curto ?? m.label) : m.label}: </>}
       {from === undefined || from === null ? fmt(m, to) : `${fmt(m, from)} → ${fmt(m, to)}`}
       {arrow && <span aria-hidden="true"> {arrow}</span>}
     </span>
@@ -910,6 +924,9 @@ function DecisionBlock({ d, opcoes, verTudo, onVerTudo, conceitos, rich, chosen,
   const revelado = isRec || verTudo;
   const deltas = (o: (typeof d.options)[number]) =>
     metrics.filter((m) => o.hud[m.id] !== undefined && o.hud[m.id] !== before[m.id]);
+  // A dica aponta para onde a escolha aparece: o palco (a opção tem cena), o painel (só mexe nas métricas) ou nenhum.
+  const minha = d.options.find((o) => o.id === chosen)!;
+  const dica = d.exercicio || (!minha.scene && !deltas(minha).length) ? t.tryOrSeeExercicio : minha.scene ? t.tryOrSee : t.tryOrSeePainel;
   // Sobe só ao confirmar nesta visita; revisitar um passo decidido não reanima.
   return (
     <div className={`decision${selected === chosen ? ' is-revealed' : ''}`}>
@@ -956,7 +973,7 @@ function DecisionBlock({ d, opcoes, verTudo, onVerTudo, conceitos, rich, chosen,
                 {deltas(o).length > 0 && (
                   <p className="result-deltas">
                     {deltas(o).map((m) => (
-                      <Delta key={m.id} m={m} from={before[m.id]} to={o.hud[m.id]} label />
+                      <Delta key={m.id} m={m} from={before[m.id]} to={o.hud[m.id]} label="curto" />
                     ))}
                   </p>
                 )}
@@ -967,7 +984,7 @@ function DecisionBlock({ d, opcoes, verTudo, onVerTudo, conceitos, rich, chosen,
           );
         })}
       </ol>
-      {!revelado && <p className="verdict-hint">{d.exercicio ? t.tryOrSeeExercicio : t.tryOrSee}</p>}
+      {!revelado && <p className="verdict-hint">{dica}</p>}
       {revelado && conceitos}
       {revelado && (
         <div className="explanation">

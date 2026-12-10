@@ -1,7 +1,7 @@
 import type { Case } from './types';
 
 // Números do HUD saem das premissas (docs/planejamento/stack-e-roteiro.md).
-// Rps, armazenamento e instâncias são calculados; p99, disponibilidade e custo são ilustrativos.
+// Req/s, armazenamento e instâncias são calculados; p99, disponibilidade e custo são ilustrativos.
 
 export const encurtador = {
   id: 'encurtador-de-url',
@@ -25,7 +25,7 @@ export const encurtador = {
     { id: 'P6', text: 'Códigos de 7 letras e números: 3,5 trilhões de combinações.' },
   ],
   metrics: [
-    { id: 'pico', curto: 'Pico', label: 'Pico de acessos', unit: 'rps', origem: 'calculado', better: 'neutral', format: 'dec1', icon: 'atividade' },
+    { id: 'pico', curto: 'Pico', label: 'Pico de acessos', unit: 'req/s', origem: 'calculado', better: 'neutral', format: 'dec1', icon: 'atividade' },
     { id: 'p99', curto: 'p99', label: 'Latência p99', unit: 'ms', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'cronometro' },
     { id: 'disp', curto: 'No ar', label: 'Disponibilidade', unit: '%', origem: 'ilustrativo', better: 'up', format: 'dec2', icon: 'escudo' },
     { id: 'custo', curto: 'Custo', label: 'Custo', unit: 'R$/mês', origem: 'ilustrativo', better: 'down', format: 'brl', icon: 'moedas' },
@@ -42,7 +42,6 @@ export const encurtador = {
         'Um **encurtador de links** troca um endereço da web (uma **URL**) longo por um curto, como `sho.rt/abc`: quem abre o curto é levado ao longo. Sua líder pede um para o produto. Sem números, sem prazo de resposta, sem dizer o que acontece se ele cair.',
         'É assim que quase todo sistema começa: um pedido vago. A tentação é abrir o editor e desenhar caixas. Mas toda caixa que você desenhar agora é um **chute**, porque ainda não sabe o que precisa ser bom. No diagrama, o **?** é justamente isso: o sistema que ainda não existe.',
         'Acima do diagrama fica o **painel**, com seis números: pico, latência p99 (aqui medida no servidor, sem a viagem pela internet), disponibilidade, custo, tipos de peça para operar e tempo para **remover abuso** (tirar do ar um link de golpe). Cada "?" vira número no passo que o explica; o abuso, só quando aparecer o primeiro golpe.',
-        'Carga e espaço em disco saem de contas; latência, disponibilidade e custo, marcados com **≈**, são estimativas plausíveis, para comparar opções.',
       ],
       callout: {
         tone: 'ideia',
@@ -81,7 +80,7 @@ export const encurtador = {
           id: 'numero',
           label: "A conta: no pico, o mural já abria rápido",
           consequence:
-            "Isso: 1 acesso por segundo e 150 ms para abrir. O cache resolveria um problema que não existia.",
+            "Isso: 3 requisições por segundo no pico e o servidor respondendo em 150 ms. O cache resolveria um problema que não existia.",
           hud: {},
         },
         {
@@ -148,7 +147,7 @@ export const encurtador = {
       ],
       callout: {
         tone: 'ideia',
-        text: 'Metas: p99 ≤ 50 ms · 99,9% em 28 dias · abuso removido em ≤ 1 h · até R$ 500/mês.',
+        text: 'Metas: p99 ≤ 50 ms · 99,9% no mês · abuso removido em ≤ 1 h · até R$ 500/mês.',
       },
       diff: [{ op: '+', text: 'Metas no painel (linhas-alvo)' }],
       hud: {},
@@ -166,22 +165,22 @@ export const encurtador = {
       short: 'Estimativa',
       title: 'Conta de guardanapo',
       body: [
-        'Da conversa com a líder sai uma estimativa: **1.000 links criados por dia** no lançamento, cada um clicado umas 100 vezes. São 100 mil redirecionamentos por dia. Um dia tem 86.400 segundos: **1,16 requisição por segundo (rps)** em média. Sem um post que leve todos ao mesmo tempo, os cliques se espalham pelo dia; supor que o horário de **pico** tenha o dobro da média é comum nesse caso: **2,3 rps**.',
-        'Cada link ocupa ~500 bytes. Em 5 anos são ~1,8 milhão de links, ~0,9 GB. Somando o espaço extra que o banco usa para buscar rápido (×1,5) e uma folga para o disco não encher (÷0,7), dá **2 GB**. Mesmo se o produto for 10× melhor que o esperado: 23 rps e 20 GB.',
+        'Da conversa com a líder sai uma estimativa: **1.000 links criados por dia** no lançamento, cada um clicado umas 100 vezes. São 100 mil redirecionamentos por dia. Um dia tem 86.400 segundos: **1,16 requisição por segundo (req/s)** em média. Sem um post que leve todos ao mesmo tempo, os cliques se espalham pelo dia; supor que o horário de **pico** tenha o dobro da média é comum nesse caso: **2,3 req/s**.',
+        'Cada link ocupa ~500 bytes. Em 5 anos são ~1,8 milhão de links, ~0,9 GB. Somando o espaço extra que o banco usa para buscar rápido (×1,5) e uma folga para o disco não encher (÷0,7), dá **2 GB**. Mesmo se o produto for 10× melhor que o esperado: 23 req/s e 20 GB.',
       ],
       callout: {
         tone: 'ideia',
-        text: 'Os números escolhem o design. 23 rps e 20 GB cabem numa máquina comum, com sobra.',
+        text: 'Os números escolhem o design. 23 req/s e 20 GB cabem numa máquina comum, com sobra.',
       },
-      diff: [{ op: '~', text: 'Pico: ? → 2,3 rps' }],
+      diff: [{ op: '~', text: 'Pico: ? → 2,3 req/s' }],
       calculo: {
         titulo: 'Pico do encurtador',
         icone: 'atividade',
-        linhas: ['1.000 links × 100 cliques/dia', '100 mil ÷ 86.400 s ≈ 1,16 rps'],
-        destaque: 'pico (2× a média) ≈ 2,3 rps',
+        linhas: ['1.000 links × 100 cliques/dia', '100 mil ÷ 86.400 s ≈ 1,16 req/s'],
+        destaque: 'pico (2× a média) ≈ 2,3 req/s',
       },
       hud: { pico: 2.3 },
-      scene: { update: [{ id: 'q', meta: 'pico 2,3 rps · 2 GB em 5 anos' }] },
+      scene: { update: [{ id: 'q', meta: 'pico 2,3 req/s · 2 GB em 5 anos' }] },
       objetivo: 1,
       aprofundar: ['escalabilidade-e-performance/24-capacity-planning'],
     },
@@ -224,7 +223,7 @@ export const encurtador = {
       title: 'Por onde começar a estrutura?',
       prompt: 'O time tem 3 pessoas e o pico é de 2,3 pedidos por segundo. Como você organiza o código?',
       body: [
-        'O sistema cuida de três assuntos: os **links** (criar e redirecionar), as **estatísticas** de cliques e a **moderação** (tirar do ar o que for abuso). A pergunta é como separá-los. No diagrama, o **App** é o programa do encurtador.',
+        'O sistema cuida de três assuntos: os **links** (criar e redirecionar), as **estatísticas** de cliques e a **moderação** (tirar do ar o que for abuso). A pergunta é como separá-los. Depois da sua escolha, o programa (**App**) toma o lugar do **?** no diagrama.',
       ],
       conceitos: [
         {
@@ -283,6 +282,8 @@ export const encurtador = {
       scene: {
         remove: ['q'],
         removeLinks: ['u-q', 'q-dest'],
+        // O destino sobe uma linha: o "segue o redirecionamento" vai por cima, sem cruzar o App e o banco que vem depois.
+        update: [{ id: 'dest', row: 0 }],
         add: [
           {
             id: 'app',
@@ -338,7 +339,7 @@ export const encurtador = {
       diff: [{ op: '+', text: 'Banco relacional: links(código único, destino, dono, criado_em, status)' }],
       hud: { custo: 320, comp: 2 },
       scene: {
-        add: [{ id: 'db', kind: 'banco', label: 'Banco relacional', col: 3, row: 1, meta: 'tabela links · 2 GB' }],
+        add: [{ id: 'db', kind: 'banco', label: 'Banco relacional', col: 4, row: 1, meta: 'tabela links · 2 GB' }],
         addLinks: [{ id: 'app-db', from: 'app', to: 'db', label: 'busca por código' }],
         trace: [
           { link: 'u-app', kind: 'req' },
@@ -447,7 +448,7 @@ export const encurtador = {
       recommended: '302',
       explanation: [
         'A meta de remoção decide. Com 301, a decisão de derrubar um link não alcança quem já tem a resposta guardada. Junto do 302 vai o aviso `Cache-Control: no-store` ("não guarde esta resposta"), para nenhum servidor no caminho guardar o redirecionamento.',
-        'O preço do 302 — toda visita chega ao servidor — é pequeno com 2,3 rps, e é isso que torna possível a moderação e a contagem dos próximos passos.',
+        'O preço do 302 — toda visita chega ao servidor — é pequeno com 2,3 req/s, e é isso que torna possível a moderação e a contagem dos próximos passos.',
       ],
       diff: [{ op: '~', text: 'Resposta: 302 + Cache-Control: no-store' }],
       hud: {},

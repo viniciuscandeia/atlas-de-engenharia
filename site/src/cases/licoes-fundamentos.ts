@@ -37,10 +37,10 @@ export const abrirUmLink = {
       ],
       callout: {
         tone: 'ideia',
-        text: 'Nos passos ◆, errar faz parte: você vê no palco o que a escolha causou e pode tentar de novo antes de ler a resposta.',
+        text: 'Nos passos ◆, errar faz parte: você vê no palco ou no painel o que a escolha causou e pode tentar de novo antes de ler a resposta.',
       },
       diff: [{ op: '+', text: 'Um celular e um site' }],
-      hud: {},
+      hud: { media: null },
       scene: {
         add: [
           { id: 'cel', kind: 'cliente', label: 'Celular', col: 0, row: 1 },
@@ -218,7 +218,7 @@ export const abrirUmLink = {
       recommended: 'p99',
       explanation: [
         'Ordene as 100 medições da mais rápida para a mais lenta: a 99ª é o **p99**. Aqui ela cai no grupo de 1 s. A média mistura os poucos lentos com os muitos rápidos e os faz sumir.',
-        'E a abertura de 4 s? O p99 a deixa de fora de propósito: 1 caso em 100 costuma ser azar, como sinal ruim ou celular velho. Ele mostra os casos lentos que se repetem, não o pior de todos.',
+        'E a abertura de 4 s? É o 1 em 100 que fica acima do p99. Um caso isolado costuma ser azar (sinal ruim, celular velho); o p99 mostra os lentos que se repetem.',
         'Quem reclama de site lento está quase sempre nesses casos. Por isso as metas de rapidez da trilha usam o p99.',
       ],
       diff: [{ op: '+', text: 'p99 no painel: 1 s' }],
@@ -252,10 +252,10 @@ export const abrirUmLink = {
           hud: {},
         },
         {
-          id: 'comum',
-          label: "O tempo mais comum, 0,2 s, que é o normal do app",
+          id: 'p98',
+          label: "O p99: 0,2 s, porque 98 de cada 100 vezes levam isso",
           consequence:
-            "0,2 s é como o app se comporta quase sempre, mas não diz nada sobre quem espera 6 s.",
+            "Ordenadas as 100 medições, até a 98ª dá 0,2 s, mas a 99ª já é de 6 s. O p99 é 6 s; 0,2 s é o tempo comum, e não diz nada sobre quem espera.",
           hud: {},
         },
       ],
@@ -331,7 +331,7 @@ export const oQuePrecisaSerBom = {
       scene: {
         add: [
           { id: 'clientes', kind: 'pessoas', label: 'Clientes', col: 0, row: 2 },
-          { id: 'dono', kind: 'ator', label: 'Dono', col: 0, row: 0 },
+          { id: 'dono', kind: 'ator', label: 'Dono', col: 1, row: 0 },
           { id: 'q', kind: 'nota', label: '?', col: 2, row: 1 },
         ],
         addLinks: [
@@ -435,9 +435,9 @@ export const oQuePrecisaSerBom = {
       },
       diff: [{ op: '+', text: '99% = 7,2 h · 99,9% = 43 min · 99,99% = 4 min' }],
       calculo: {
-        titulo: 'Os noves',
+        titulo: 'Os noves (fora do ar por mês)',
         icone: 'escudo',
-        linhas: ['99%      → 720 h × 1% = 7,2 h fora por mês', '99,5%    → 3,6 h', '99,9%    → 43 min', '99,99%   → 4 min', '99,999%  → 26 s'],
+        linhas: ['99%      → 720 h × 1% = 7,2 h', '99,5%    → 3,6 h', '99,9%    → 43 min', '99,99%   → 4 min', '99,999%  → 26 s'],
         destaque: 'cada 9 a mais: tempo fora ÷ 10',
         tom: 'alerta',
       },
@@ -490,7 +490,7 @@ export const oQuePrecisaSerBom = {
       recommended: 'meio',
       explanation: [
         'A meta certa é a que cabe no estrago de uma queda. Encomenda para amanhã aguenta uma hora fora; pagamento com cartão na fila do caixa, não.',
-        'E a meta tem número: 99,5% permite 3,6 horas por mês. A porcentagem não escolhe a hora da queda, então vale medir à parte o horário das 19h às 22h. Se o site passar disso, a conversa com o dono já está pronta.',
+        'E a meta tem número: 99,5% permite 3,6 horas por mês. A porcentagem não escolhe a hora da queda, então vale medir à parte o horário das 19h às 22h. Se as quedas nesse horário passarem de uma hora no mês, a conversa com o dono já está pronta.',
       ],
       diff: [{ op: '~', text: 'Meta: 99,5% no ar' }],
       hud: { disp: 99.5, fora: 3.6, custo: 60 },
@@ -517,7 +517,7 @@ export const oQuePrecisaSerBom = {
       ],
       diff: [{ op: '~', text: 'Prioridade: no ar à noite e custo baixo' }],
       hud: {},
-      scene: {},
+      scene: { update: [{ id: 'q', parts: ['faz: cardápio, encomenda', 'prioridade: no ar à noite, custo baixo'] }] },
       objetivo: 2,
     },
     {
@@ -574,9 +574,27 @@ export const oQuePrecisaSerBom = {
         tone: 'ideia',
         text: 'Toda qualidade importante ganha um número. Sem número, não há como saber se a escolha foi boa.',
       },
-      diff: [],
+      diff: [
+        { op: '-', text: 'O "?"' },
+        { op: '+', text: 'Site de encomendas, com metas' },
+      ],
       hud: {},
-      scene: {},
+      // O "?" vira o site que a lição especificou: o que faz e as metas que ele precisa cumprir.
+      scene: {
+        remove: ['q'],
+        removeLinks: ['clientes-q', 'dono-q'],
+        add: [{ id: 'site', kind: 'servico', label: 'Site de encomendas', col: 2, row: 1, meta: '99,5% no ar · até R$ 100' }],
+        addLinks: [
+          { id: 'clientes-site', from: 'clientes', to: 'site', label: 'encomenda' },
+          { id: 'dono-site', from: 'dono', to: 'site', label: 'vê a lista' },
+        ],
+        trace: [
+          { link: 'clientes-site', kind: 'req' },
+          { link: 'clientes-site', kind: 'res', reverse: true },
+          { link: 'dono-site', kind: 'req' },
+          { link: 'dono-site', kind: 'res', reverse: true },
+        ],
+      },
     },
   ],
 } satisfies Case;
@@ -719,17 +737,17 @@ export const contaDeGuardanapo = {
       ],
       callout: {
         tone: 'cuidado',
-        text: '17 por segundo é a média desses 10 minutos. Logo depois do post chega mais: se o primeiro minuto tiver o dobro, são 34 por segundo. A folga do próximo passo existe para isso.',
+        text: '17 por segundo é a média desses 10 minutos. Logo depois do post chega mais: se o primeiro minuto tiver 50% a mais, são 25 por segundo, metade do que o site aguenta. A folga do próximo passo existe para isso.',
       },
       diff: [
-        { op: '~', text: 'Pico: 17 req/s (70× a média)' },
+        { op: '~', text: 'Pico: 17 req/s (mais de 70× a média)' },
         { op: '+', text: 'Hipótese: site feito para a média recusa o pico' },
       ],
       calculo: {
         titulo: 'Pico em 10 minutos',
         icone: 'atividade',
         linhas: ['1.000 visitas × 10 = 10.000 req', '10.000 ÷ 600 s'],
-        destaque: '≈ 17 req/s = 70× a média',
+        destaque: '≈ 17 req/s, mais de 70× a média',
         tom: 'alerta',
       },
       hud: { pico: 17 },
@@ -898,7 +916,7 @@ export const ondeGuardar = {
   premises: [
     { id: 'P1', text: '~45 encomendas por dia; em 3 anos, ~50 mil.' },
     { id: 'P2', text: 'Na retirada, o atendente busca a encomenda pelo telefone do cliente.' },
-    { id: 'P3', text: 'O banco é o plano mais barato da hospedagem: ler a tabela inteira do disco leva ~400 ms.' },
+    { id: 'P3', text: 'O banco é o plano mais barato da hospedagem: ler as tabelas inteiras do disco leva ~400 ms.' },
   ],
   metrics: [
     { id: 'busca', curto: 'Busca', label: 'Tempo para achar uma encomenda', unit: 'ms', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'busca' },
@@ -920,7 +938,7 @@ export const ondeGuardar = {
         add: [
           { id: 'clientes', kind: 'pessoas', label: 'Clientes', col: 0, row: 1 },
           { id: 'site', kind: 'servico', label: 'Site', col: 2, row: 1 },
-          { id: 'caderno', kind: 'nota', label: 'Caderno', col: 4, row: 1, state: 'falha', meta: '5 perdidas por mês' },
+          { id: 'caderno', kind: 'nota', label: 'Caderno', col: 4, row: 1, meta: '5 perdidas por mês' },
         ],
         addLinks: [
           { id: 'clientes-site', from: 'clientes', to: 'site', label: 'encomenda' },
@@ -997,7 +1015,8 @@ export const ondeGuardar = {
       hud: { perdidas: 0 },
       scene: {
         remove: ['caderno'],
-        add: [{ id: 'db', kind: 'banco', label: 'Banco', col: 4, row: 1, meta: 'encomendas' }],
+        // Linha 2: a ligação chega ao sólido por cima, não à pílula larga das tabelas (que a encurtava a quase nada).
+        add: [{ id: 'db', kind: 'banco', label: 'Banco', col: 4, row: 2, meta: 'encomendas' }],
         addLinks: [{ id: 'site-db', from: 'site', to: 'db', label: 'grava e lê' }],
         trace: [
           { link: 'clientes-site', kind: 'req' },
@@ -1065,7 +1084,7 @@ export const ondeGuardar = {
       short: 'Lento',
       title: 'Três anos depois, a busca demora',
       body: [
-        'São **50 mil encomendas**. Na retirada, o atendente digita o telefone e espera. O banco faz dois trabalhos: acha o cliente pelo telefone e depois as encomendas que apontam para ele. Nos dois, lê a tabela inteira, linha por linha, como quem procura um nome num caderno sem ordem.',
+        'São **50 mil encomendas**. Na retirada, o atendente digita o telefone e espera. O banco faz dois trabalhos: acha o cliente pelo telefone e depois as encomendas que apontam para ele. Para isso, lê as tabelas inteiras, linha por linha, como quem procura um nome num caderno sem ordem.',
         'Cada busca leva **400 ms** neste banco barato, e isso cresce junto com as tabelas. Na fila da manhã de sábado, o atendente espera mais do que o cliente.',
       ],
       diff: [{ op: '~', text: 'Busca: 400 ms (lê as tabelas inteiras)' }],
@@ -1233,7 +1252,7 @@ export const guardarAResposta = {
   ],
   metrics: [
     { id: 'tempo', curto: 'Servidor', label: 'Tempo do servidor para entregar o cardápio (p99, sem a rede)', unit: 'ms', origem: 'calculado', better: 'down', format: 'int', icon: 'cronometro' },
-    { id: 'consultas', curto: 'Banco', label: 'Consultas ao banco no almoço', unit: 'por min', origem: 'calculado', better: 'down', format: 'dec1', icon: 'atividade' },
+    { id: 'consultas', curto: 'Banco', label: 'Consultas ao banco na hora do almoço', unit: 'por hora', origem: 'calculado', better: 'down', format: 'int', icon: 'atividade' },
     { id: 'acerto', curto: 'Acerto', label: 'Taxa de acerto do cache no almoço', unit: '%', origem: 'calculado', better: 'up', format: 'dec2', icon: 'alvo' },
   ],
   steps: [
@@ -1244,10 +1263,10 @@ export const guardarAResposta = {
       title: 'A mesma pergunta, 2 mil vezes',
       body: [
         'Cada vez que alguém abre o cardápio da Bom Grão, o site pergunta ao banco: quais pães, que preços, quais fotos. Juntar as três tabelas e montar a página leva **300 ms**.',
-        'São 2 mil aberturas por dia, e o cardápio muda uma ou duas vezes. O site monta **a mesma resposta** 2 mil vezes. No almoço, são 25 consultas por minuto, todas iguais.',
+        'São 2 mil aberturas por dia, e o cardápio muda uma ou duas vezes. O site monta **a mesma resposta** 2 mil vezes. No almoço, são 25 consultas por minuto, 1.500 numa hora, todas iguais.',
       ],
       diff: [{ op: '+', text: 'Clientes, site e banco' }],
-      hud: { tempo: 300, consultas: 25 },
+      hud: { tempo: 300, consultas: 1500 },
       scene: {
         add: [
           { id: 'clientes', kind: 'pessoas', label: 'Clientes', col: 0, row: 1 },
@@ -1344,7 +1363,7 @@ export const guardarAResposta = {
       title: 'Quanto o cache acerta',
       body: [
         'Quando o cache tem a resposta, é um **acerto**: 5 ms, banco em paz. Quando não tem, é uma **falta**: o site vai ao banco (300 ms) e guarda o resultado.',
-        'Só vai ao banco a abertura que encontra o cache vazio: a primeira, e depois cada vez que a cópia é renovada (o passo **Validade** decide quando). Se a cópia durar o almoço inteiro, das 1.500 aberturas só 1 falta: **99,93% de acerto**. O banco, que respondia 25 consultas por minuto, passa a responder uma por almoço.',
+        'Só vai ao banco a abertura que encontra o cache vazio: a primeira, e depois cada vez que a cópia é renovada (o passo **Validade** decide quando). No almoço, 25 por minuto durante uma hora dão 1.500 aberturas. Se a cópia durar a hora toda, só a primeira vai ao banco: **99,93% de acerto**.',
       ],
       conceitos: [
         {
@@ -1360,7 +1379,7 @@ export const guardarAResposta = {
         linhas: ['1.500 aberturas no almoço', '1.499 acertos  →    5 ms', '    1 falta    →  300 ms'],
         destaque: 'a 99ª de cada 100 é acerto: p99 = 5 ms',
       },
-      hud: { acerto: 99.93, consultas: 0 },
+      hud: { acerto: 99.93, consultas: 1 },
       scene: {
         trace: [
           { link: 'clientes-site', kind: 'req' },
@@ -1392,7 +1411,7 @@ export const guardarAResposta = {
       hud: {},
       scene: {
         update: [
-          { id: 'cache', meta: 'pão de queijo R$ 3', state: 'sobrecarga' },
+          { id: 'cache', meta: 'cópia velha: R$ 3' },
           { id: 'db', meta: 'pão de queijo R$ 3,50' },
         ],
         trace: [
@@ -1429,23 +1448,23 @@ export const guardarAResposta = {
           id: 'dia',
           label: 'Um dia inteiro: o banco quase não trabalha',
           consequence:
-            'O banco quase não trabalha, mas o pão de queijo fica a R$ 3 até amanhã. Na retirada, o cliente reclama da diferença.',
-          hud: { acerto: 99.95, consultas: 0 },
-          scene: { update: [{ id: 'cache', meta: 'vale 1 dia · preço velho até amanhã' }] },
+            'A cópia feita de manhã serve o almoço inteiro: nenhuma consulta ao banco. Mas o pão de queijo fica a R$ 3 até amanhã, e na retirada o cliente reclama da diferença.',
+          hud: { acerto: 100, consultas: 0 },
+          scene: { update: [{ id: 'cache', meta: 'vale 1 dia · R$ 3 até amanhã' }] },
         },
         {
           id: 'cinco-min',
           label: '5 minutos: depois disso, a cópia se renova',
           consequence:
-            'O preço novo aparece em até 5 minutos. No almoço, o banco responde 1 consulta a cada 5 minutos em vez de 25 por minuto. O acerto cai para 99,2% (1 falta em 125 aberturas), e o p99 continua em 5 ms.',
-          hud: { acerto: 99.2, consultas: 0.2 },
+            'O preço novo aparece em até 5 minutos. No almoço, o banco responde 1 consulta a cada 5 minutos, 12 na hora, em vez de 1.500. O acerto cai para 99,2% (1 falta em 125 aberturas), e o p99 continua em 5 ms.',
+          hud: { acerto: 99.2, consultas: 12 },
         },
         {
           id: 'sem-cache',
           label: 'Nenhum: tirar o cache e sempre perguntar ao banco',
           consequence:
             'O preço está sempre certo e o cardápio volta a levar 300 ms. O banco volta a montar a mesma resposta milhares de vezes.',
-          hud: { tempo: 300, consultas: 25, acerto: null },
+          hud: { tempo: 300, consultas: 1500, acerto: null },
           scene: { remove: ['cache'] },
         },
       ],
@@ -1456,10 +1475,10 @@ export const guardarAResposta = {
         'E o preço que vale na encomenda é o que fica gravado nela, lido do banco na hora de confirmar. O cache só serve a vitrine; ele nunca decide quanto o cliente paga.',
       ],
       diff: [{ op: '+', text: 'TTL de 5 minutos' }],
-      hud: { acerto: 99.2, consultas: 0.2 },
+      hud: { acerto: 99.2, consultas: 12 },
       scene: {
         update: [
-          { id: 'cache', meta: 'vale 5 min', state: 'ok' },
+          { id: 'cache', meta: 'vale 5 min' },
           { id: 'db', meta: 'pães, preços, fotos · 300 ms' },
         ],
         trace: [
@@ -1476,36 +1495,36 @@ export const guardarAResposta = {
       exercicio: 'transferencia',
       short: 'Pratique',
       title: "O saldo da conta",
-      prompt: "O app de um banco mostra o saldo da conta na tela de transferência. O saldo muda a cada compra no cartão. Por quanto tempo a cópia do saldo no cache pode valer?",
+      prompt: "O app usa o saldo da tela para aprovar a transferência. Por quanto tempo essa cópia pode valer?",
       body: [
         "Outro sistema, o mesmo raciocínio. Nada de conceito novo: só o que você já viu.",
       ],
       options: [
         {
           id: 'minuto',
-          label: "1 minuto, para aliviar o banco de dados",
+          label: "1 minuto, para aliviar o banco nas horas de mais movimento",
           consequence:
-            "Quem acabou de pagar no cartão vê o saldo antigo e transfere um dinheiro que já não tem. Um minuto de saldo errado custa caro.",
+            "Quem acabou de pagar no cartão tem a transferência aprovada com o saldo antigo e gasta um dinheiro que já não tem.",
           hud: {},
         },
         {
           id: 'segundos',
-          label: "~5 segundos: quase ninguém percebe",
+          label: "~5 segundos: quase ninguém percebe uma diferença tão curta",
           consequence:
-            "Cinco segundos bastam para uma compra e uma transferência usarem o mesmo saldo. Aqui o dado velho não é incômodo, é erro.",
+            "Cinco segundos bastam para uma compra no cartão e uma transferência serem aprovadas com o mesmo saldo. Para aprovar, saldo velho não é incômodo, é erro.",
           hud: {},
         },
         {
           id: 'nenhum',
-          label: "Nenhum: ler o saldo sempre do banco",
+          label: "Nenhum: aprovar sempre com o saldo lido do banco na hora",
           consequence:
-            "Cada consulta vai ao banco, mais lenta e mais cara, e o saldo está sempre certo. Aqui é essa a troca que vale.",
+            "Cada aprovação vai ao banco, mais lenta e mais cara, e nunca usa saldo velho. Aqui é essa a troca que vale.",
           hud: {},
         },
       ],
       recommended: 'nenhum',
       explanation: [
-        "O **TTL** acompanha o ritmo da mudança e o estrago do dado velho. Cardápio: 5 minutos. Cotação do dólar numa página de notícias: segundos. Saldo antes de transferir: nenhum cache.",
+        "O **TTL** acompanha o ritmo da mudança e o estrago do dado velho. Cardápio: 5 minutos. Cotação do dólar numa página de notícias: segundos. Saldo que aprova uma transferência: nenhum cache. A decisão lê do banco, como o preço da encomenda na padaria.",
       ],
       diff: [],
       hud: {},

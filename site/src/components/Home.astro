@@ -83,7 +83,7 @@ const grupos = chaves.map((k) => {
 
     <section class="trilha" aria-labelledby="trilha">
       <h2 id="trilha">{t.trail}</h2>
-      <p class="muted text-small">{fmt(t.heroMeta, { m: modulos.length, p: publicados.length, i: trilha.length - publicados.length })}</p>
+      <p class="muted text-small">{fmt(trilha.length > publicados.length ? t.heroMeta : t.heroMetaPronto, { m: modulos.length, p: publicados.length, i: trilha.length - publicados.length })}</p>
       <div class="abas" role="tablist" aria-label={t.trail} hidden>
         {
           grupos.map((g) => (
@@ -111,7 +111,7 @@ const grupos = chaves.map((k) => {
                 return pub.length ? (
                   <li id={`modulo-${m.id}`} class="no is-pronto" data-modulo-card>
                     <span class="no-num" aria-hidden="true">{num}</span>
-                    <h4>{mod(m).titulo} <span class="no-atual text-small" data-atual hidden>{t.proximo}</span></h4>
+                    <h4>{mod(m).titulo} <a class="no-atual text-small" data-atual hidden>{t.proximo}</a></h4>
                     <p class="muted">{mod(m).resumo}</p>
                     <p class="text-small muted">
                       {contagem(licoes, t.licoesN)} + {contagem(casos, t.casosN)}
@@ -120,10 +120,11 @@ const grupos = chaves.map((k) => {
                         · {fmt(t.concluidosN, { n: 0, total: pub.length })}
                       </span>
                     </p>
-                    <ul class="modulo-itens">
-                      {pub.map((c) => (
+                    <ol class="modulo-itens">
+                      {pub.map((c, k) => (
                         <li>
                           <a href={url(itemPath(c))} {...meta(c)}>
+                            <span class="item-num" aria-hidden="true">{k + 1}</span>
                             <span class="item-titulo">
                               <span lang={pt}>{c.title}{t.soPt}</span>{c.formato === 'caso' && <span class="item-tipo">{t.casosN[0]}</span>}
                             </span>
@@ -132,7 +133,7 @@ const grupos = chaves.map((k) => {
                           </a>
                         </li>
                       ))}
-                    </ul>
+                    </ol>
                   </li>
                 ) : (
                   <li id={`modulo-${m.id}`} class="no is-breve">
@@ -189,7 +190,11 @@ const grupos = chaves.map((k) => {
   const atual = proximo?.closest<HTMLElement>('[data-modulo-card]');
   if (atual) {
     atual.classList.add('is-atual');
-    atual.querySelector<HTMLElement>('[data-atual]')!.hidden = false;
+    // Azul é do clicável: o selo "Próximo" leva ao item.
+    const selo = atual.querySelector<HTMLAnchorElement>('[data-atual]')!;
+    selo.href = proximo!.dataset.href!;
+    selo.setAttribute('aria-label', `${selo.textContent}: ${proximo!.dataset.titulo}`);
+    selo.hidden = false;
   }
   // Abas por nível. Sem JS a trilha inteira fica à vista; aqui o tablist aparece e só um painel fica aberto.
   const abas = [...document.querySelectorAll<HTMLButtonElement>('.abas [role=tab]')];

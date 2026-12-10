@@ -54,7 +54,8 @@ interface Props {
   reservaTopo?: number;
 }
 
-const STATE_TEXT: Record<string, string> = { sobrecarga: 'sobrecarga', falha: 'ameaça', adiado: 'decisões adiadas' };
+// falha: o que está errado na peça, seja defeito, queda ou brecha de segurança (a meta diz qual).
+const STATE_TEXT: Record<string, string> = { sobrecarga: 'sobrecarga', falha: 'falha', adiado: 'decisões adiadas' };
 /** Estado como marca: glifo colorido + palavra, no mesmo estilo das outras linhas secundárias. */
 const STATE_GLYPH: Record<string, string> = { sobrecarga: '▲', falha: '×', adiado: '◆' };
 
@@ -685,20 +686,24 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
         setPills((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
       }
       // Sólido: a caixa do que está desenhado (o SVG tem folga em volta), sem os cantos de fora do losango.
-      const solids = [...st.querySelectorAll('.node .block')].map((b) => {
+      const solidOf = (b: Element) => {
         const rs = [...b.children].filter((c) => !c.classList.contains('iso-shadow')).map(R).filter((r) => r.width && r.height);
         if (!rs.length) return R(b);
         const [x0, y0] = [Math.min(...rs.map((r) => r.left)), Math.min(...rs.map((r) => r.top))];
         const [x1, y1] = [Math.max(...rs.map((r) => r.right)), Math.max(...rs.map((r) => r.bottom))];
         const ix = (x1 - x0) * 0.1;
         return new DOMRect(x0 + ix, y0, x1 - x0 - 2 * ix, y1 - y0);
-      });
+      };
+      const blocks = [...st.querySelectorAll('.node .block')];
+      const solids = blocks.map(solidOf);
       const area = (a: DOMRect, o: DOMRect) =>
         Math.max(0, Math.min(a.right, o.right + 3) - Math.max(a.left, o.left - 3)) *
         Math.max(0, Math.min(a.bottom, o.bottom + 2) - Math.max(a.top, o.top - 2));
-      /** Desloca el para o candidato de menor sobreposição com obs (desempate: menor deslocamento). */
+      const tr = (el: HTMLElement) => `${el.style.translate} 0 0`.split(' ').map((v) => parseFloat(v) || 0);
+      /** Desloca el (a partir de onde está) para o candidato de menor sobreposição com obs (desempate: menor deslocamento). */
       const nudge = (el: HTMLElement, obs: DOMRect[], dxs: number[], ks: number[]) => {
         const b = R(el);
+        const [x0, y0] = tr(el);
         const step = b.height / 2 + 2;
         let best = { dx: 0, dy: 0, cost: Infinity };
         for (const f of dxs)
@@ -708,25 +713,45 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
             const cost = obs.reduce((sum, o) => sum + area(r, o), 0) * 100 + Math.abs(dx) + Math.abs(dy);
             if (cost < best.cost) best = { dx, dy, cost };
           }
-        el.style.translate = `${best.dx}px ${best.dy}px`;
+        el.style.translate = `${x0 + best.dx}px ${y0 + best.dy}px`;
         return new DOMRect(b.x + best.dx, b.y + best.dy, b.width, b.height);
       };
-      // Chips: sobem ou andam de lado para fugir de pílulas, sólidos e outros chips.
+      // Chips: presos à própria peça. Começam 4 px acima do topo do sólido desenhado (o sólido baixo, como o cache, não
+      // fica com um vão) e só sobem ou andam um quarto da largura para fugir de pílulas, sólidos, selos e outros chips:
+      // nunca derivam para perto de outra peça.
       const chipEls = [...st.querySelectorAll<HTMLElement>('.node-chips')];
       chipEls.forEach((c) => (c.style.translate = ''));
       const chips: DOMRect[] = [];
+      for (const c of chipEls) {
+        const b = c.parentElement?.querySelector(':scope > .block');
+        if (b) c.style.translate = `0px ${solidOf(b).top - 4 - R(c).bottom}px`;
+      }
       // A câmera enquadra sólidos e pílulas, não a largura dos chips: chip longo na borda volta para dentro do palco.
       const sb = R(st);
       const inside = (el: HTMLElement, r: DOMRect) => {
         const dx = Math.max(0, sb.left + 4 - r.left) + Math.min(0, sb.right - 4 - r.right);
         const dy = Math.max(0, sb.top + 4 - r.top) + Math.min(0, sb.bottom - 4 - r.bottom);
         if (!dx && !dy) return r;
-        const [x, y] = `${el.style.translate} 0 0`.split(' ').map((v) => parseFloat(v) || 0);
+        const [x, y] = tr(el);
         el.style.translate = `${x + dx}px ${y + dy}px`;
         return new DOMRect(r.x + dx, r.y + dy, r.width, r.height);
       };
-      const badges = [...st.querySelectorAll('.node-badge')].map(R);
-      for (const c of chipEls) chips.push(inside(c, nudge(c, [...fixed, ...solids, ...badges, ...chips], [0, -0.5, 0.5], [0, -1, -2, -3, -4])));
+      // Selo (+ ~ −) da própria peça não empurra os chips para longe dela: se os chips o cobrem, o selo vai para o lado
+      // direito deles, rente ao topo.
+      const badgeEls = [...st.querySelectorAll<HTMLElement>('.node-badge')];
+      badgeEls.forEach((b) => (b.style.translate = ''));
+      const badges = badgeEls.map(R);
+      for (const c of chipEls) {
+        const node = c.parentElement!;
+        const b = node.querySelector(':scope > .block');
+        const outros = solids.filter((_, k) => blocks[k] !== b);
+        const selo = node.querySelector<HTMLElement>(':scope > .node-badge');
+        const alheios = badges.filter((_, k) => badgeEls[k] !== selo);
+        const r = inside(c, nudge(c, [...fixed, ...outros, ...alheios, ...chips], [0, -0.25, 0.25], [0, -1, -2, -3, -4]));
+        chips.push(r);
+        const sr = selo && R(selo);
+        if (selo && sr && hit(sr, r)) selo.style.translate = `${r.right + 3 - sr.left}px ${r.top - sr.top}px`;
+      }
       // Notas: as de canto (.stage-notes) e as presas a uma ligação, que ficam na grade.
       const notes = [...st.querySelectorAll('.stage-notes, .node.kind-nota > .node-pill')].map(R);
       const obstacles = [...fixed, ...solids, ...chips, ...notes];
