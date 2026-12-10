@@ -31,12 +31,16 @@ type Mark = 'novo' | 'alterado' | 'removido' | undefined;
 
 interface Props {
   scene: SceneState;
-  /** Cena exibida no passo anterior, para marcar o que mudou. */
+  /** Cena que o aluno via antes desta, para marcar o que mudou. */
   prev: SceneState | null;
+  /** Voltou de um passo adiante: só o fantasma do que saiu, sem "+" nem "~". */
+  volta?: boolean;
+  /** Faixas do palco estreito no maior passo do caso (faixasMax): a altura fica a mesma em todos os passos. */
+  faixas?: number;
   trace: Hop[];
   /** Muda a cada passo/escolha: dispara o traço. */
   playKey: string;
-  /** Movimento reduzido; vem do CasePlayer (estado lido depois da hidratação). */
+  /** Movimento reduzido; vem do CasePlayer (falso no servidor, lido no cliente antes da primeira pintura). */
   reduce: boolean;
 }
 
@@ -89,13 +93,35 @@ function squeeze(used: number[], n: number): (x: number) => number {
 }
 function compact(scene: SceneState, prev: SceneState | null) {
   const ids = new Set(scene.entities.map((e) => e.id));
+  // O que saiu também guarda a coluna e a linha: o fantasma fica onde estava, em vez de cair na célula de outra peça
+  // (e sumir, ao voltar um passo).
   const all = [...scene.entities, ...(prev?.entities.filter((e) => !ids.has(e.id)) ?? [])];
-  const cols = squeeze([...new Set(scene.entities.flatMap((e) => [Math.floor(e.col), Math.ceil(e.col)]))], COLS);
-  const rows = squeeze([...new Set(scene.entities.flatMap((e) => [Math.floor(e.row), Math.ceil(e.row)]))], ROWS);
+  const cols = squeeze([...new Set(all.flatMap((e) => [Math.floor(e.col), Math.ceil(e.col)]))], COLS);
+  const rows = squeeze([...new Set(all.flatMap((e) => [Math.floor(e.row), Math.ceil(e.row)]))], ROWS);
   const at = new Map(all.map((e) => [e.id, { col: cols(e.col), row: rows(e.row) }]));
   const move = (st: SceneState): SceneState => ({ ...st, entities: st.entities.map((e) => ({ ...e, ...at.get(e.id)! })) });
   return { scene: move(scene), prev: prev && move(prev) };
 }
+
+/** Palco estreito: colunas (viram faixas) e linhas que a cena compactada usa, mais a faixa das notas soltas. */
+function spanOf(scene: SceneState, prev: SceneState | null) {
+  const linked = new Set(scene.links.flatMap((l) => [l.from, l.to]));
+  const all = [...scene.entities, ...(prev?.entities ?? [])];
+  const grid = all.filter((e) => !(e.kind === 'nota' && !linked.has(e.id)));
+  const used = grid.length ? grid : all;
+  const c0 = Math.min(...used.map((e) => e.col));
+  const n = (k: 'col' | 'row', from = 0) => Math.max(1, Math.ceil(Math.max(...used.map((e) => e[k])) - from) + 1);
+  // top: altura da faixa das notas soltas, em faixas (0,8 × 13rem; cabe a nota abaixo dos controles do traço).
+  return { c: Math.max(2, n('col', c0)), r: n('row'), c0, top: grid.length < all.length ? 0.8 : 0 };
+}
+/** Faixas do palco estreito no maior passo do caso: a altura não muda a cada passo (nada empurra o trilho). */
+export const faixasMax = (scenes: SceneState[]) =>
+  Math.max(
+    ...scenes.map((s) => {
+      const sp = spanOf(s.entities.length ? compact(s, null).scene : s, null);
+      return sp.c + sp.top;
+    }),
+  );
 
 /** Polilinha com cantos arredondados (raio r, limitado à metade de cada trecho). */
 function toD(pts: Pt[], r: number): string {
@@ -159,7 +185,7 @@ function trim(p: Pt, q: Pt, e: Entity): Pt {
   return t < len ? { x: p.x + ux * t, y: p.y + uy * t } : p;
 }
 
-export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey, reduce }: Props) {
+export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false, faixas = 0, trace, playKey, reduce }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -186,16 +212,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
   const linked = new Set(scene.links.flatMap((l) => [l.from, l.to]));
   const loose = (e: Entity) => e.kind === 'nota' && !linked.has(e.id);
   // Tela estreita: o palco só tem as colunas (viram linhas) e linhas que o passo usa, não a grade inteira.
-  const span = useMemo(() => {
-    const all = [...scene.entities, ...(prev?.entities ?? [])];
-    const grid = all.filter((e) => !loose(e));
-    const used = grid.length ? grid : all;
-    const c0 = Math.min(...used.map((e) => e.col));
-    const n = (k: 'col' | 'row', from = 0) => Math.max(1, Math.ceil(Math.max(...used.map((e) => e[k])) - from) + 1);
-    // top: altura da faixa das notas soltas, em faixas (0,8 × 13rem; cabe a nota abaixo dos controles do traço).
-    return { c: Math.max(2, n('col', c0)), r: n('row'), c0, top: grid.length < all.length ? 0.8 : 0 };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scene, prev]);
+  const span = useMemo(() => spanOf(scene, prev), [scene, prev]);
   const bands = span.c + span.top;
   const S = S0;
   /** Caixa onde as posições em % valem: o mundo (iso) ou o próprio palco. */
@@ -225,7 +242,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
     if (!prev) return { marks, ghosts };
     const before = new Map(prev.entities.map((e) => [e.id, e]));
     const now = new Set(scene.entities.map((e) => e.id));
-    for (const e of scene.entities) {
+    for (const e of volta ? [] : scene.entities) {
       const b = before.get(e.id);
       if (!b) marks.set(e.id, 'novo');
       else if (b.state !== e.state || b.meta !== e.meta || b.label !== e.label || String(b.parts) !== String(e.parts)) marks.set(e.id, 'alterado');
@@ -234,7 +251,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
     for (const b of prev.entities)
       if (!now.has(b.id) && !scene.entities.some((e) => e.col === b.col && e.row === b.row)) ghosts.push(b);
     return { marks, ghosts };
-  }, [scene, prev]);
+  }, [scene, prev, volta]);
 
   const byId = new Map([...scene.entities, ...ghosts].map((e) => [e.id, e]));
   const linkById = new Map(scene.links.map((l) => [l.id, l]));
@@ -381,7 +398,15 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
   const [slow, setSlow] = useState(false);
   const slowRef = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const [arrived, setArrived] = useState(trace.length);
+  // Traço marcado para daqui a pouco (espera o palco assentar): o botão já diz "Pausar", não "Repetir".
+  const [agendado, setAgendado] = useState(false);
+  // Notas que já chegaram, valendo para um playKey. No primeiro quadro de um passo novo, antes de o efeito decidir
+  // se o traço toca, nenhuma aparece se ele pode tocar (senão apareciam, sumiam no começo do traço e voltavam).
+  const [chegada, setChegada] = useState({ key: '', n: 0 });
+  const arrived = chegada.key === playKey ? chegada.n : reduce || !trace.length ? trace.length : 0;
+  // Ainda não decidido (HTML do servidor, primeiro quadro do passo) conta como agendado, como as notas.
+  const vaiTocar = agendado || (chegada.key !== playKey && !reduce && trace.length > 0);
+  const setArrived = (n: number) => setChegada({ key: playKey, n });
 
   /** Ponta do fio na borda da peça: contorno do sólido (iso) ou caixa do nó (estreito). */
   const cut = (p: Pt, q: Pt, id: string): Pt => {
@@ -397,6 +422,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
   };
   const play = async () => {
     clearTimeout(timer.current);
+    setAgendado(false);
     const my = ++token.current;
     const el = packetRef.current;
     if (!el || size.w === 0 || reducedMotion()) {
@@ -472,6 +498,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
     if (packetRef.current) packetRef.current.hidden = true;
     setPlaying(false);
     setPaused(false);
+    setAgendado(false);
     setArrived(trace.length);
   };
 
@@ -617,18 +644,22 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
 
   // Toca ao entrar no passo, depois da transição do diagrama, e repete em laço (Pausar para; movimento reduzido não anima).
   useEffect(() => {
+    if (size.w === 0) return; // sem medida o palco nem aparece: decide quando medir
     stop();
-    if (!trace.length || reducedMotion() || size.w === 0) return;
+    if (!trace.length || reducedMotion()) return;
     const stage = stageRef.current;
     const box = stage?.getBoundingClientRect();
     // Só toca se boa parte do palco estiver à vista; espera a cena assentar (nós e ligações).
     const seen = box ? Math.min(box.bottom, innerHeight) - Math.max(box.top, 0) : 0;
     if (!box || document.hidden || seen < 0.6 * Math.min(box.height, innerHeight)) return;
+    // Vai tocar: as notas esperam o pacote chegar.
+    setArrived(0);
+    setAgendado(true);
     // Vista iso: espera a ligação terminar de ser desenhada (--dur-enter 680 + --dur-stage 400).
     timer.current = setTimeout(play, iso ? 1150 + Math.max(0, lastDraw.current - 1) * 400 : 900);
     return stop;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playKey, size.w > 0]);
+  }, [playKey, size.w > 0, reduce]);
 
   // Redimensionar durante o traço: mostra o estado final.
   useEffect(() => {
@@ -700,9 +731,9 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
   // Nota sem ligação, na vista iso: cartão fixo no canto (não ocupa célula).
   const cornered = (e: Entity) => iso && loose(e);
   const parked = (e: Entity) => narrow && loose(e);
-  // Câmera: enquadra os nós do passo (com folga para chips em cima e pílula embaixo).
+  // Câmera: enquadra os nós do passo e os fantasmas (com folga para chips em cima e pílula embaixo).
   const cam = (() => {
-    const pts = scene.entities.filter((e) => !cornered(e)).map(isoPt);
+    const pts = [...scene.entities, ...ghosts].filter((e) => !cornered(e)).map(isoPt);
     if (!iso || !pts.length) return { k: 1, tx: 0, ty: 0, cx: box.w / 2, cy: box.h / 2, corner: 'bl' };
     // Com zona, folga maior: o contorno passa por fora das peças e o nome fica em cima dele.
     const z = scene.entities.some((e) => e.zona) ? 0.5 * S : 0;
@@ -796,8 +827,9 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
       <div className="diagram-controls" role="group" aria-label={t.traceControls}>
         {trace.length > 0 && !reduce && (
           <>
-            {playing ? (
-              <button type="button" className="btn btn-sm" onClick={togglePause}>
+            {playing || vaiTocar ? (
+              // Agendado: "Pausar" cancela o traço que ia começar.
+              <button type="button" className="btn btn-sm" onClick={vaiTocar ? stop : togglePause}>
                 {paused ? t.play : t.pause}
               </button>
             ) : (
@@ -818,7 +850,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
       <div
         className={`stage is-${mode}`}
         ref={stageRef}
-        style={{ '--cell': `${cell}px`, '--span-c': bands } as React.CSSProperties} role="img" aria-label="Diagrama da arquitetura neste passo (descrição em texto abaixo)">
+        style={{ '--cell': `${cell}px`, '--span-c': Math.max(bands, faixas) } as React.CSSProperties} role="img" aria-label="Diagrama da arquitetura neste passo (descrição em texto abaixo)">
         <IsoDefs />
         <div
           className="world"
@@ -896,10 +928,11 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
             const desenha = iso && !l.dashed;
             const [a, b] = pts.slice(-2);
             const ang = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
-            // Chave pelas células das pontas (e pela vista): a ligação redesenha quando a rota muda,
-            // não quando só a ponta é recortada pela pílula medida.
+            // Vista iso: chave só pelo id, então a ligação que já estava não é apagada e redesenhada quando as peças
+            // mudam de célula; o traçado desliza junto com elas (transição de `d`, CSS). Plano/girado: sem desenho,
+            // a ligação que mudou de célula entra de novo com fade depois das peças.
             const [ea, eb] = [byId.get(l.from)!, byId.get(l.to)!];
-            const key = `${l.id}:${iso}:${ea.col},${ea.row}:${eb.col},${eb.row}`;
+            const key = iso ? `${l.id}:iso` : `${l.id}:${ea.col},${ea.row}:${eb.col},${eb.row}`;
             drawKeys.current.push(key);
             let ordem = drawn.current.get(key);
             if (ordem === undefined) drawn.current.set(key, (ordem = desenha ? drawCount.current++ : 0));
@@ -907,6 +940,8 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
               <g key={key} style={{ '--i': ordem } as React.CSSProperties}>
                 <path
                   d={d}
+                  // Propriedade CSS `d` (atributo fica para quem não a tem): é ela que transiciona.
+                  style={iso ? ({ d: `path("${d}")` } as React.CSSProperties) : undefined}
                   className={`link${l.dashed ? ' is-dashed' : ''}${desenha ? ' is-drawn' : ''}`}
                   pathLength={desenha ? 1 : undefined}
                   vectorEffect={iso ? undefined : 'non-scaling-stroke'}
@@ -916,7 +951,8 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, trace, playKey
                     className="link-head"
                     d="M1 1.2L9 5L1 8.8z"
                     // Mesma forma e escala do antigo marcador: 5,2 × traço de 1,9 = 9,9 em 10 unidades; ponta em (8, 5).
-                    transform={`translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${ang.toFixed(1)}) scale(0.988) translate(-8 -5)`}
+                    // Transform em CSS (não atributo) para deslizar junto com o traçado.
+                    style={{ transform: `translate(${b.x.toFixed(1)}px, ${b.y.toFixed(1)}px) rotate(${ang.toFixed(1)}deg) scale(0.988) translate(-8px, -5px)` }}
                   />
                 )}
               </g>

@@ -1,9 +1,9 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { inline, type Termos } from './Rich';
 import type { Case, Conceito, DecisionStep, Hud, MetricDef, SceneDelta, Step } from '../cases/types';
 import { isDecision } from '../cases/types';
 import { applyScene, emptyScene, formasDe, timeline, type SceneState } from '../cases';
-import Diagram from './Diagram';
+import Diagram, { faixasMax } from './Diagram';
 import Icon from './Icon';
 import { finishAll, reducedMotion, setMotionPref, closeDetails, onSummaryClick } from './motion';
 import { t } from '../i18n/pt-br';
@@ -84,6 +84,17 @@ const marcarFade = (el: HTMLElement) => {
 
 export default function CasePlayer({ c, base, atlasTitles, proximo, previos = [] }: Props) {
   const path = useMemo(() => timeline(c), [c]);
+  // Palco estreito com a altura do maior passo, contando as escolhas fora do recomendado.
+  const faixas = useMemo(
+    () =>
+      faixasMax([
+        ...path.map((p) => p.scene),
+        ...c.steps.flatMap((s, k) =>
+          isDecision(s) && k > 0 ? s.options.map((o) => applyScene(path[k - 1].scene, o.scene ?? {})) : [],
+        ),
+      ]),
+    [path, c],
+  );
   const n = c.steps.length;
   const [progress, setProgress] = useState<Progress>({ passo: 0, max: 0, escolhas: {} });
   const [ready, setReady] = useState(false);
@@ -91,7 +102,9 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
   // Depois de uma escolha que não é a recomendada, a resposta só aparece quando o aluno pede.
   const [verTudo, setVerTudo] = useState(false);
   const [goalsOpen, setGoalsOpen] = useState(false);
-  const [reduce, setReduce] = useState(true);
+  // Falso no servidor (que não sabe a preferência; o CSS esconde Pausar/0,5× no movimento reduzido) e lido no
+  // cliente antes da primeira pintura.
+  const [reduce, setReduce] = useState(false);
   const goalsRef = useRef<HTMLDetailsElement>(null);
   const glossRef = useRef<HTMLDetailsElement>(null);
   const premRef = useRef<HTMLDetailsElement>(null);
@@ -124,8 +137,9 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
   }, []);
   const moved = useRef(false);
 
-  // Estado salvo: lido só no cliente para não divergir da hidratação.
-  useEffect(() => {
+  // Estado salvo: lido só no cliente para não divergir da hidratação, mas antes da primeira pintura (o script do
+  // <head> esconde o passo do servidor enquanto isso; data-passo sai aqui).
+  useLayoutEffect(() => {
     const raw = load<Progress>(key(c.id), { passo: 0, max: 0, escolhas: {} });
     // Descarta escolhas que não existem mais no caso (ids renomeados ou removidos).
     const valid = new Map(c.steps.filter(isDecision).map((d) => [d.id, new Set(d.options.map((o) => o.id))]));
@@ -142,6 +156,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
     setReduce(reducedMotion());
     setSemente(lerSemente());
     setReady(true);
+    delete document.documentElement.dataset.passo;
     const onHash = () => {
       const i = Number(location.hash.replace('#passo-', '')) - 1;
       if (Number.isInteger(i) && i >= 0 && i < n) goRef.current(i, false);
@@ -180,6 +195,9 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
   }, [i, chosen]);
 
   const before = i > 0 ? path[i - 1] : { scene: emptyScene(), hud: {} as Hud, targets: {} as Hud };
+  // O que o aluno via antes de trocar de passo (go). Palco e setas da faixa comparam com isso, não com o passo
+  // anterior do roteiro: ao voltar ou pular, são outros. Nulo ao carregar e ao escolher numa decisão (vale before).
+  const veio = useRef<{ de: number; scene: SceneState; hud: Hud } | null>(null);
 
   // Barra de passos: embaixo do palco; em janela baixa de desktop, o CSS mostra a cópia do topo do painel
   // (só números) e o diagrama ganha a altura. A oculta fica em display: none, fora da árvore de acessibilidade.
@@ -240,6 +258,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
       if (next === i) return;
     }
     finishAll(rootRef.current);
+    veio.current = { de: i, scene, hud };
     moved.current = focus;
     setProgress((p) => ({ ...p, passo: next, max: Math.max(p.max, next) }));
     history.replaceState(null, '', `#passo-${next + 1}`);
@@ -249,9 +268,20 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
   const goRef = useRef(go);
   goRef.current = go;
 
-  useEffect(() => {
-    if (moved.current) titleRef.current?.focus({ preventScroll: false });
+  // Layout effect: rola antes do efeito do traço checar se o palco está à vista.
+  useLayoutEffect(() => {
+    if (!moved.current) return;
     moved.current = false;
+    // Duas colunas: só o trilho rola, e o foco leva o título ao topo dele. Coluna única: o foco não rola a página
+    // (o palco sumia para cima); se o palco não está à vista o bastante para o traço tocar, volta ao topo da tela.
+    const unica = !matchMedia('(min-width: 74em) and (min-height: 36em)').matches;
+    titleRef.current?.focus({ preventScroll: unica });
+    const st = rootRef.current?.querySelector('.diagram > .stage')?.getBoundingClientRect();
+    if (!unica || !st) return;
+    const seen = Math.min(st.bottom, innerHeight) - Math.max(st.top, 0);
+    // Mesmo limite com que o Diagram decide tocar o traço.
+    if (seen < 0.6 * Math.min(st.height, innerHeight))
+      rootRef.current!.querySelector('.stage-col')!.scrollIntoView({ block: 'start', behavior: 'instant' });
   }, [i]);
 
   // Linha do tempo acompanha o passo atual.
@@ -291,6 +321,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
 
   const confirm = () => {
     if (!decision || !selected) return;
+    veio.current = null;
     setProgress((p) => ({
       ...p,
       escolhas: { ...p.escolhas, [decision.id]: selected },
@@ -300,6 +331,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
   };
   const retry = () => {
     if (!decision) return;
+    veio.current = null;
     setProgress((p) => {
       const escolhas = { ...p.escolhas };
       delete escolhas[decision.id];
@@ -357,7 +389,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
   };
 
   // Decisão pendente: o HUD é o do passo anterior, sem variações destacadas.
-  const prevHud = pending ? hud : before.hud;
+  const prevHud = pending ? hud : (veio.current?.hud ?? before.hud);
   const shownMetrics = c.metrics.filter((m) => hud[m.id] !== undefined || targets[m.id] !== undefined);
   // Fora das decisões (lá a consequência já mostra), o "antes → depois" das métricas vai por escrito em
   // "O que mudou": na faixa ele só existe no title e no leitor de tela.
@@ -382,7 +414,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
     .slice(0, progress.max + 1)
     .flatMap((s) => s.conceitos ?? [])
     .sort((a, b) => a.termo.localeCompare(b.termo, 'pt-BR'));
-  const playKey = `${i}:${chosen ?? ''}:${reduce}`;
+  const playKey = `${i}:${chosen ?? ''}`;
   // Fora das decisões, tudo aparece; numa decisão, só depois da escolha certa ou quando o aluno pede a resposta.
   const revelado = !decision || (!!chosen && (chosen === decision.recommended || verTudo));
   // Termo já ensinado, em negrito no texto, vira link para a página de conceitos (definição no title).
@@ -429,7 +461,8 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
                   const v = hud[m.id];
                   const old = prevHud[m.id];
                   const tgt = targets[m.id];
-                  const changed = old !== undefined && old !== null && old !== v && v !== undefined;
+                  // Voltar a "?" (passo de antes da medida) não é variação.
+                  const changed = old !== undefined && old !== null && old !== v && v !== undefined && v !== null;
                   const novo = i > 0 && old === undefined && v !== undefined;
                   const worse =
                     m.better !== 'neutral' &&
@@ -503,7 +536,15 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
             )}
           </div>
 
-          <Diagram scene={scene} prev={pending ? null : before.scene} trace={trace} playKey={playKey} reduce={reduce} />
+          <Diagram
+            scene={scene}
+            prev={pending ? null : (veio.current?.scene ?? before.scene)}
+            volta={!!veio.current && veio.current.de > i}
+            faixas={faixas}
+            trace={trace}
+            playKey={playKey}
+            reduce={reduce}
+          />
 
           {stepsNav('palco')}
         </section>

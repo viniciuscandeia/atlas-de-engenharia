@@ -27,7 +27,7 @@ const ogImage = new URL(url(locale === 'en' ? '/og-en.png' : '/og-pt.png'), Astr
 ---
 
 <!doctype html>
-<html lang={htmlLang[locale]}>
+<html lang={htmlLang[locale]} data-caso={atual}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -65,6 +65,18 @@ const ogImage = new URL(url(locale === 'en' ? '/og-en.png' : '/og-pt.png'), Astr
       } catch {
         document.documentElement.dataset.trilha = 'fechada';
       }
+      // Item com passo salvo (ou #passo-N) além do 1º: marca já na primeira pintura; o CSS esconde o texto do passo 1
+      // do HTML do servidor até o CasePlayer aplicar o passo certo. Se ele não hidratar, a marca sai em 8 s.
+      try {
+        const root = document.documentElement;
+        const id = root.dataset.caso;
+        const h = /^#passo-(\d+)$/.exec(location.hash);
+        const p = !id ? 0 : h ? h[1] - 1 : JSON.parse(localStorage.getItem('pd:v1:caso:' + id) || '{}').passo;
+        if (p > 0) {
+          root.dataset.passo = p;
+          setTimeout(() => delete root.dataset.passo, 8000);
+        }
+      } catch {}
     </script>
   </head>
   <body class:list={{ app }}>

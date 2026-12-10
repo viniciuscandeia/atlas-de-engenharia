@@ -402,6 +402,20 @@ a.termo:hover {
   .hud-wrap { padding-right: 0; }
   .diagram-controls { top: 0; }
 }
+/* Movimento reduzido: o servidor não sabe a preferência e manda os controles; o CSS os esconde até o React tirá-los. */
+:root[data-motion='reduce'] .diagram-controls {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .diagram-controls {
+    display: none;
+  }
+}
+/* Passo salvo além do 1º (data-passo, script do <head>): o que depende do passo fica invisível, sem mudar o
+   layout, até o React aplicar o passo certo. Senão o passo 1 do HTML do servidor pisca antes. */
+:root[data-passo] .case :is(.rail-count, .rail-content, .rail-nav, .steps-nav ol, .hud-list, .step-peek, .diagram-controls) {
+  visibility: hidden;
+}
 .stage {
   position: relative;
   flex: 1;
@@ -762,6 +776,13 @@ a.termo:hover {
 .mark-removido {
   opacity: 0.5;
 }
+/* Peça que saiu vira fantasma esmaecendo, sem repetir a entrada (.node anima node-in). */
+.node.mark-removido {
+  animation: ghost-out var(--dur-state) var(--ease-out);
+}
+@keyframes ghost-out {
+  from { opacity: 1; }
+}
 .mark-removido .block * {
   stroke-dasharray: 4 3;
   fill: transparent;
@@ -804,7 +825,13 @@ a.termo:hover {
 }
 
 /* Câmera aproximada (poucas peças, até 1,4×): o desenho cresce, o texto não. Rótulos, etiquetas e chips
-   voltam ao tamanho do DS dividindo a fonte pelo zoom. Abaixo de 1× não encolhem mais que o desenho. */
+   voltam ao tamanho do DS dividindo a fonte pelo zoom. Abaixo de 1× não encolhem mais que o desenho.
+   --zoom registrado (número) para transicionar junto com a câmera: sem isso, o texto pulava num quadro. */
+@property --zoom {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
 .stage.is-iso .world {
   --text-label: calc(0.6875rem / var(--zoom, 1));
   --text-node: calc(0.8125rem / var(--zoom, 1));
@@ -1860,6 +1887,15 @@ a.termo:hover {
   left: 0;
   top: 0;
   transform-origin: 0 0;
+  transition:
+    transform var(--dur-move) var(--ease-inout),
+    --zoom var(--dur-move) var(--ease-inout);
+}
+/* Ligação que já estava acompanha as peças quando elas mudam de célula (mesmo tempo do FLIP e da câmera). */
+.stage.is-iso .link {
+  transition: d var(--dur-move) var(--ease-inout);
+}
+.stage.is-iso .link-head {
   transition: transform var(--dur-move) var(--ease-inout);
 }
 /* Vista iso: o sólido cai de cima com leve rebote, de trás para a frente; a ligação chega depois. */
