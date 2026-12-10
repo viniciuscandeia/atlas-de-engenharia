@@ -49,7 +49,7 @@ export const mural = {
       hud: { pico: null, tempo: null, disp: null, custo: null },
       scene: {
         add: [
-          { id: 'sindico', kind: 'ator', label: 'Síndico', col: 0, row: 0 },
+          { id: 'sindico', kind: 'ator', label: 'Síndico', col: 1, row: 0 },
           { id: 'moradores', kind: 'pessoas', label: 'Moradores', col: 0, row: 2 },
           { id: 'q', kind: 'nota', label: '?', col: 2, row: 1 },
         ],
@@ -133,7 +133,7 @@ export const mural = {
           id: 'media',
           label: 'Tempo médio de resposta até 500 ms, 99% no ar, até R$ 50 por mês',
           consequence:
-            'Na falta d’água, alguns moradores esperam segundos e a média continua verde: as muitas respostas rápidas escondem as lentas. A meta não avisa justo quando importa.',
+            'Se um dia alguns moradores esperarem segundos, a média continua verde: as muitas respostas rápidas escondem as lentas. A meta não avisa justo quando importa.',
           hud: {},
           scene: { update: [{ id: 'q', meta: 'meta pela média: lentos escondidos' }] },
         },
@@ -192,7 +192,7 @@ export const mural = {
           hud: { tempo: 300, disp: 90, custo: 0 },
           scene: {
             remove: ['q'],
-            add: [{ id: 'app', kind: 'servico', label: 'PC do síndico', col: 2, row: 1, state: 'sobrecarga', meta: 'cai quando falta luz' }],
+            add: [{ id: 'app', kind: 'servico', label: 'PC do síndico', col: 2, row: 1, meta: 'cai quando falta luz' }],
             addLinks: [
               { id: 'sindico-app', from: 'sindico', to: 'app', label: 'publica' },
               { id: 'moradores-app', from: 'moradores', to: 'app', label: 'lê' },
@@ -272,7 +272,7 @@ export const mural = {
             'Simples, até a primeira atualização: a hospedagem recria o servidor do zero e o arquivo some com todos os avisos. E se síndico e zelador salvarem juntos, um apaga o do outro.',
           hud: { custo: 25 },
           scene: {
-            update: [{ id: 'app', meta: 'avisos.txt · some ao atualizar', state: 'sobrecarga' }],
+            update: [{ id: 'app', meta: 'avisos.txt · some ao atualizar' }],
           },
         },
         {
@@ -399,7 +399,7 @@ export const mural = {
         {
           id: 'gatilho',
           termo: 'Gatilho',
-          texto: 'O número que, se aparecer, faz você voltar a uma decisão adiada. Transforma "depois a gente vê" em "quando o tempo passar de 1 s, pomos cache".',
+          texto: 'O número que, se aparecer, faz você voltar a uma decisão adiada. Transforma "depois a gente vê" em "quando o p99 passar de 500 ms no pico, pomos cache".',
           formas: ['gatilhos'],
         },
         {
@@ -413,7 +413,7 @@ export const mural = {
           id: 'por-cache',
           label: 'Pôr o cache agora, por garantia, antes que alguém reclame',
           consequence:
-            'O servidor responde em 60 ms em vez de 150 — ninguém percebe a diferença. Em troca, mais uma peça para pagar (R$ 20) e um defeito novo: o síndico corrige um aviso e, por alguns minutos, os moradores ainda veem o antigo.',
+            'O servidor responde em 60 ms em vez de 150 — ninguém percebe a diferença. Em troca, mais uma peça para pagar (R$ 20, e o custo passa da meta de R$ 50) e um defeito novo: o síndico corrige um aviso e, por alguns minutos, os moradores ainda veem o antigo.',
           hud: { tempo: 60, custo: 60 },
           scene: {
             add: [{ id: 'cache', kind: 'cache', label: 'Cache', col: 3, row: 2 }],
@@ -498,7 +498,7 @@ export const mural = {
         },
         {
           id: 'conta',
-          label: "Refazer a conta antes: dá ~50 por segundo",
+          label: "Refazer a conta do pico antes do primeiro jogo",
           consequence:
             "2 mil em 120 s, 3 requisições cada: ~50 por segundo, 100% do plano menor, bem acima dos 60–70%. Plano maior antes do primeiro jogo, com o número na mão.",
           hud: {},

@@ -32,6 +32,9 @@ const P = {
   movimento: 'M3 8h5M2 12h6M3 16h5M15 6a6 6 0 1 0 0 12a6 6 0 1 0 0-12z',
   nivel: 'M5 19v-3M10 19v-7M15 19v-11M20 19V4',
   medidor: 'M4 17a8 8 0 1 1 16 0M12 17l4-5M7.5 17h9',
+  tocar: 'M7 4.5l12 7.5-12 7.5z',
+  pausar: 'M8.5 5v14M15.5 5v14',
+  repetir: 'M4 12a8 8 0 1 0 2.34-5.66L4 8.5M4 4v4.5h4.5',
 } satisfies Record<string, string>;
 
 export type IconName = keyof typeof P;

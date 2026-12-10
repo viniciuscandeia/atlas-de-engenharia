@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Entity, Hop, Link } from '../cases/types';
-import type { SceneState } from '../cases';
+import type { SceneState } from '../cases/scene';
 import { EASE_STANDARD, onSummaryClick, reducedMotion, cssMs, cssVar } from './motion';
 import { t } from '../i18n/pt-br';
 import Block, { IsoDefs, hull } from './IsoArt';
@@ -52,11 +52,20 @@ interface Props {
   onSettle?: () => void;
   /** Px no topo do palco cobertos por um painel (conta do passo): a câmera enquadra as peças abaixo dele. */
   reservaTopo?: number;
+  /** Nota das métricas ("≈ estimativa…"): vai na legenda do palco, não na faixa de métricas. */
+  legenda?: string;
 }
 
-const STATE_TEXT: Record<string, string> = { sobrecarga: 'sobrecarga', falha: 'ameaça', adiado: 'decisões adiadas' };
+// falha: o que está errado na peça, seja defeito, queda ou brecha de segurança (a meta diz qual).
+const STATE_TEXT: Record<string, string> = { sobrecarga: 'sobrecarga', falha: 'falha', adiado: 'decisões adiadas' };
 /** Estado como marca: glifo colorido + palavra, no mesmo estilo das outras linhas secundárias. */
 const STATE_GLYPH: Record<string, string> = { sobrecarga: '▲', falha: '×', adiado: '◆' };
+
+/** Número e unidade não se separam na quebra de linha ("460 ms", "2 GB em 5 anos", "R$ 3"): espaço vira U+00A0. */
+const unir = (s: string) =>
+  s
+    .replace(/(\d) (?=(?:ms|s|min|h|dias?|mês|meses|anos?|[KMGT]B|req\/s|mil)(?![\p{L}\p{N}]))/gu, '$1\u00a0')
+    .replace(/R\$ (?=\d)/g, 'R$\u00a0');
 
 /** Linhas secundárias do nó (medidor de carga, estado, meta, notas do traço), um estilo só. Também na galeria. */
 export function NodeChips({ e, notes }: { e: Entity; notes?: string[] }) {
@@ -77,10 +86,10 @@ export function NodeChips({ e, notes }: { e: Entity; notes?: string[] }) {
           {STATE_TEXT[e.state]}
         </span>
       )}
-      {e.meta && <span className="node-meta">{e.meta}</span>}
+      {e.meta && <span className="node-meta">{unir(e.meta)}</span>}
       {notes?.map((n, i) => (
         <span key={i} className="node-note">
-          {n}
+          {unir(n)}
         </span>
       ))}
     </>
@@ -144,11 +153,24 @@ function compact(scene: SceneState, prev: SceneState | null) {
   return { scene: move(scene), prev: prev && move(prev) };
 }
 
+/**
+ * Nota sem ligação. A que está no passo conta pelas ligações de agora; a que saiu (fantasma), pelas de antes: a
+ * ligação dela sai junto, e sem isso o fantasma pulava da grade para o canto.
+ */
+function solta(scene: SceneState, prev: SceneState | null) {
+  const ids = new Set(scene.entities.map((e) => e.id));
+  const linked = new Set([
+    ...scene.links.flatMap((l) => [l.from, l.to]),
+    ...(prev?.links ?? []).flatMap((l) => [l.from, l.to]).filter((id) => !ids.has(id)),
+  ]);
+  return (e: Entity) => e.kind === 'nota' && !linked.has(e.id);
+}
+
 /** Palco estreito: colunas (viram faixas) e linhas que a cena compactada usa, mais a faixa das notas soltas. */
 function spanOf(scene: SceneState, prev: SceneState | null) {
-  const linked = new Set(scene.links.flatMap((l) => [l.from, l.to]));
+  const loose = solta(scene, prev);
   const all = [...scene.entities, ...(prev?.entities ?? [])];
-  const grid = all.filter((e) => !(e.kind === 'nota' && !linked.has(e.id)));
+  const grid = all.filter((e) => !loose(e));
   const used = grid.length ? grid : all;
   const c0 = Math.min(...used.map((e) => e.col));
   const n = (k: 'col' | 'row', from = 0) => Math.max(1, Math.ceil(Math.max(...used.map((e) => e[k])) - from) + 1);
@@ -237,7 +259,7 @@ function trim(p: Pt, q: Pt, e: Entity): Pt {
   return t < len ? { x: p.x + ux * t, y: p.y + uy * t } : p;
 }
 
-export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false, trace, playKey, reduce, onSettle, reservaTopo = 0 }: Props) {
+export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false, trace, playKey, reduce, onSettle, reservaTopo = 0, legenda }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -261,8 +283,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
   );
   // Nota sem ligação: na vista iso vira cartão de canto; na estreita, faixa própria no topo, com a largura
   // do palco (dividindo a faixa com as peças, a 320–375 px ela encostava no "Usuário" e no "App").
-  const linked = new Set(scene.links.flatMap((l) => [l.from, l.to]));
-  const loose = (e: Entity) => e.kind === 'nota' && !linked.has(e.id);
+  const loose = useMemo(() => solta(scene, prev), [scene, prev]);
   // Tela estreita: o palco só tem as colunas (viram linhas) e linhas que o passo usa, não a grade inteira.
   const span = useMemo(() => spanOf(scene, prev), [scene, prev]);
   const bands = span.c + span.top;
@@ -685,20 +706,24 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
         setPills((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
       }
       // Sólido: a caixa do que está desenhado (o SVG tem folga em volta), sem os cantos de fora do losango.
-      const solids = [...st.querySelectorAll('.node .block')].map((b) => {
+      const solidOf = (b: Element) => {
         const rs = [...b.children].filter((c) => !c.classList.contains('iso-shadow')).map(R).filter((r) => r.width && r.height);
         if (!rs.length) return R(b);
         const [x0, y0] = [Math.min(...rs.map((r) => r.left)), Math.min(...rs.map((r) => r.top))];
         const [x1, y1] = [Math.max(...rs.map((r) => r.right)), Math.max(...rs.map((r) => r.bottom))];
         const ix = (x1 - x0) * 0.1;
         return new DOMRect(x0 + ix, y0, x1 - x0 - 2 * ix, y1 - y0);
-      });
+      };
+      const blocks = [...st.querySelectorAll('.node .block')];
+      const solids = blocks.map(solidOf);
       const area = (a: DOMRect, o: DOMRect) =>
         Math.max(0, Math.min(a.right, o.right + 3) - Math.max(a.left, o.left - 3)) *
         Math.max(0, Math.min(a.bottom, o.bottom + 2) - Math.max(a.top, o.top - 2));
-      /** Desloca el para o candidato de menor sobreposição com obs (desempate: menor deslocamento). */
+      const tr = (el: HTMLElement) => `${el.style.translate} 0 0`.split(' ').map((v) => parseFloat(v) || 0);
+      /** Desloca el (a partir de onde está) para o candidato de menor sobreposição com obs (desempate: menor deslocamento). */
       const nudge = (el: HTMLElement, obs: DOMRect[], dxs: number[], ks: number[]) => {
         const b = R(el);
+        const [x0, y0] = tr(el);
         const step = b.height / 2 + 2;
         let best = { dx: 0, dy: 0, cost: Infinity };
         for (const f of dxs)
@@ -708,25 +733,45 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
             const cost = obs.reduce((sum, o) => sum + area(r, o), 0) * 100 + Math.abs(dx) + Math.abs(dy);
             if (cost < best.cost) best = { dx, dy, cost };
           }
-        el.style.translate = `${best.dx}px ${best.dy}px`;
+        el.style.translate = `${x0 + best.dx}px ${y0 + best.dy}px`;
         return new DOMRect(b.x + best.dx, b.y + best.dy, b.width, b.height);
       };
-      // Chips: sobem ou andam de lado para fugir de pílulas, sólidos e outros chips.
+      // Chips: presos à própria peça. Começam 4 px acima do topo do sólido desenhado (o sólido baixo, como o cache, não
+      // fica com um vão) e só sobem ou andam um quarto da largura para fugir de pílulas, sólidos, selos e outros chips:
+      // nunca derivam para perto de outra peça.
       const chipEls = [...st.querySelectorAll<HTMLElement>('.node-chips')];
       chipEls.forEach((c) => (c.style.translate = ''));
       const chips: DOMRect[] = [];
+      for (const c of chipEls) {
+        const b = c.parentElement?.querySelector(':scope > .block');
+        if (b) c.style.translate = `0px ${solidOf(b).top - 4 - R(c).bottom}px`;
+      }
       // A câmera enquadra sólidos e pílulas, não a largura dos chips: chip longo na borda volta para dentro do palco.
       const sb = R(st);
       const inside = (el: HTMLElement, r: DOMRect) => {
         const dx = Math.max(0, sb.left + 4 - r.left) + Math.min(0, sb.right - 4 - r.right);
         const dy = Math.max(0, sb.top + 4 - r.top) + Math.min(0, sb.bottom - 4 - r.bottom);
         if (!dx && !dy) return r;
-        const [x, y] = `${el.style.translate} 0 0`.split(' ').map((v) => parseFloat(v) || 0);
+        const [x, y] = tr(el);
         el.style.translate = `${x + dx}px ${y + dy}px`;
         return new DOMRect(r.x + dx, r.y + dy, r.width, r.height);
       };
-      const badges = [...st.querySelectorAll('.node-badge')].map(R);
-      for (const c of chipEls) chips.push(inside(c, nudge(c, [...fixed, ...solids, ...badges, ...chips], [0, -0.5, 0.5], [0, -1, -2, -3, -4])));
+      // Selo (+ ~ −) da própria peça não empurra os chips para longe dela: se os chips o cobrem, o selo vai para o lado
+      // direito deles, rente ao topo.
+      const badgeEls = [...st.querySelectorAll<HTMLElement>('.node-badge')];
+      badgeEls.forEach((b) => (b.style.translate = ''));
+      const badges = badgeEls.map(R);
+      for (const c of chipEls) {
+        const node = c.parentElement!;
+        const b = node.querySelector(':scope > .block');
+        const outros = solids.filter((_, k) => blocks[k] !== b);
+        const selo = node.querySelector<HTMLElement>(':scope > .node-badge');
+        const alheios = badges.filter((_, k) => badgeEls[k] !== selo);
+        const r = inside(c, nudge(c, [...fixed, ...outros, ...alheios, ...chips], [0, -0.25, 0.25], [0, -1, -2, -3, -4]));
+        chips.push(r);
+        const sr = selo && R(selo);
+        if (selo && sr && hit(sr, r)) selo.style.translate = `${r.right + 3 - sr.left}px ${r.top - sr.top}px`;
+      }
       // Notas: as de canto (.stage-notes) e as presas a uma ligação, que ficam na grade.
       const notes = [...st.querySelectorAll('.stage-notes, .node.kind-nota > .node-pill')].map(R);
       const obstacles = [...fixed, ...solids, ...chips, ...notes];
@@ -925,6 +970,11 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
           // Vista iso: estado, meta e notas viram chips acima do sólido; a pílula embaixo fica só com o nome.
           const chipsOut = iso && e.kind !== 'nota';
           const chips = <NodeChips e={e} notes={notes.get(e.id)} />;
+          const selo = mark && (
+            <span className="node-badge" aria-hidden="true">
+              {mark === 'novo' ? '+' : mark === 'alterado' ? '~' : '−'}
+            </span>
+          );
           return (
             <div
               key={e.id}
@@ -944,11 +994,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
             >
               {e.state === 'sobrecarga' && <span className="node-glow" aria-hidden="true" />}
               {e.kind !== 'nota' && <Block kind={e.kind} />}
-              {mark && (
-                <span className="node-badge" aria-hidden="true">
-                  {mark === 'novo' ? '+' : mark === 'alterado' ? '~' : '−'}
-                </span>
-              )}
+              {e.kind !== 'nota' && selo}
               <span className="node-pill">
                 <span className="node-label">{e.label}</span>
                 {!chipsOut && chips}
@@ -959,6 +1005,8 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
                     ))}
                   </ul>
                 )}
+                {/* Nota não tem desenho: o selo vai no canto da própria pílula (a caixa que se vê). */}
+                {e.kind === 'nota' && selo}
               </span>
               {chipsOut && <span className="node-chips">{chips}</span>}
             </div>
@@ -987,12 +1035,14 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
           <>
             {playing || vaiTocar ? (
               // Agendado: "Pausar" cancela o traço que ia começar.
-              <button type="button" className="btn btn-sm" onClick={vaiTocar ? stop : togglePause}>
-                {paused ? t.play : t.pause}
+              <button type="button" className="btn btn-sm" onClick={vaiTocar ? stop : togglePause} title={paused ? t.play : t.pause}>
+                <Icon name={paused ? 'tocar' : 'pausar'} size={16} className="ctl-icone" />
+                <span className="ctl-rotulo">{paused ? t.play : t.pause}</span>
               </button>
             ) : (
-              <button type="button" className="btn btn-sm" onClick={play}>
-                {t.replay}
+              <button type="button" className="btn btn-sm" onClick={play} title={t.replay}>
+                <Icon name="repetir" size={16} className="ctl-icone" />
+                <span className="ctl-rotulo">{t.replay}</span>
               </button>
             )}
             <button type="button" className="btn btn-sm" aria-pressed={slow} aria-label={t.slowLabel} title={t.slowLabel} onClick={() => {
@@ -1183,6 +1233,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
           </span>
         ))}
         {trace.length > 0 && <span className="legend-item"><span className="route-n">1</span>ordem do caminho</span>}
+        {legenda && <span className="legend-item">{legenda}</span>}
       </p>
       <details className="diagram-text">
         <summary
@@ -1203,7 +1254,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
                     {e.state && e.state !== 'ok' && <span className="dt-state"> · {STATE_TEXT[e.state] ?? e.state}{e.carga !== undefined && ` ${e.carga}%`}</span>}
                   </dt>
                   {(e.meta || e.parts?.length) && (
-                    <dd>{[e.meta, e.parts?.join('; ')].filter(Boolean).join(' · ')}</dd>
+                    <dd>{unir([e.meta, e.parts?.join('; ')].filter(Boolean).join(' · '))}</dd>
                   )}
                 </div>
               ))}

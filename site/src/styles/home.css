@@ -207,6 +207,12 @@
   border-radius: var(--radius-pill);
   color: var(--action);
   font-weight: 600;
+  text-decoration: none;
+}
+.no-atual:hover,
+.no-atual:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
 }
 .no summary {
   display: flex;
@@ -227,13 +233,25 @@
   list-style: none;
   margin: var(--space-3) 0 0;
   padding: 0;
-  display: grid;
 }
+/* Duas colunas na ordem da trilha: desce a primeira, depois a segunda (não em linhas, que embaralhava a ordem). */
 @media (min-width: 48em) {
   .modulo-itens {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    columns: 2;
     column-gap: var(--space-6);
   }
+  .modulo-itens li {
+    break-inside: avoid;
+  }
+}
+.modulo-itens .item-num {
+  flex: none;
+  min-width: 1.25rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 400;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 .modulo-itens a {
   display: flex;
