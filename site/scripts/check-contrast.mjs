@@ -33,6 +33,9 @@ const pairs = [
   ['step-decisao', 'stage', 3],
   ['step-resumo', 'stage', 3],
   ['text', 'step-decisao-subtle', 4.5],
+  // Item aberto na gaveta: fundo --action-subtle (texto e selo "caso").
+  ['text', 'action-subtle', 4.5],
+  ['text-muted', 'action-subtle', 4.5],
   ['text', 'step-tradeoff-subtle', 4.5],
   ['border-strong', 'surface', 3],
   ['diagram-link', 'stage', 3],

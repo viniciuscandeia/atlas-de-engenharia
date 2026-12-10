@@ -1,7 +1,7 @@
 ---
 // Gaveta do curso: módulos, itens e progresso. Aberta pelo botão de menu do cabeçalho.
 import Icon from './Icon';
-import { modulos, tintaNivel, trilha } from '../cases';
+import { grupoDe, grupos, modulos, trilha } from '../cases';
 import { isDecision, isPlanejado } from '../cases/types';
 import { itemPath, url } from '../lib/url';
 import { fmt, strings } from '../i18n';
@@ -40,71 +40,83 @@ const publicados = trilha.filter((i) => !isPlanejado(i));
       </button>
     </div>
     {
-      modulos.map((m) => {
-        const itens = trilha.filter((i) => i.modulo === m.id);
-        const prontos = itens.filter((i) => !isPlanejado(i)).length;
-        return (
-          <details class="modulo" open={m.id === moduloAtual}>
-            <summary>
-              <span class={`modulo-num tint-${tintaNivel[m.nivel]}`}>{String(m.numero).padStart(2, '0')}</span>
-              <span class="modulo-titulo">{tituloModulo(m.id, m.titulo)}</span>
-              {prontos > 0 ? (
-                <span class="text-small muted" data-modulo-prog={m.id} data-total={prontos}>
-                  0/{prontos}
-                </span>
-              ) : (
-                <span class="item-breve" title={t.emBreve}><Icon name="relogio" size={14} /><span class="sr-only">{t.emBreve}</span></span>
-              )}
-            </summary>
-            <ol class="trail-steps">
-              {itens.map((i) =>
-                isPlanejado(i) ? (
-                  <li>
-                    <span class="item is-planejado" title={t.emBreve}>
-                      <Icon name={i.formato} size={16} />
-                      <span class="item-titulo" lang={tituloPlanejado(i.id) ? undefined : pt}>{tituloPlanejado(i.id) ?? i.title}</span>
-                      {/* "em breve" escrito em cada linha roubava largura e quebrava o nome em 2–3 linhas. */}
-                      <span class="item-breve"><Icon name="relogio" size={14} /></span>
-                      <span class="sr-only">({t.emBreve})</span>
-                    </span>
-                  </li>
-                ) : (
-                  <li>
-                    <a
-                      class="item"
-                      href={url(itemPath(i))}
-                      aria-current={i.id === atual ? 'page' : undefined}
-                      data-item={i.id}
-                      data-modulo={m.id}
-                      data-passos={i.steps.length}
-                      data-decisoes={i.steps.filter(isDecision).map((s) => s.id).join(',')}
-                    >
-                      <Icon name={i.formato} size={16} />
-                      <span class="item-titulo" lang={pt}>{i.title}{t.soPt}</span>
-                      <span class="item-estado" aria-hidden="true"><Icon name="check" size={16} className="e-concluido" /><Icon name="andamento" size={16} className="e-andamento" /></span>
-                      <span class="sr-only" data-estado-sr>{t.estados.novo}</span>
-                    </a>
-                  </li>
-                ),
-              )}
-            </ol>
-          </details>
-        );
-      })
+      grupos.map((k) => (
+        <Fragment>
+          <h3 class="label trail-grupo">{k === 'extras' ? t.extras : t.niveis[k]}</h3>
+          {modulos
+            .filter((m) => grupoDe(m) === k)
+            .map((m) => {
+              const itens = trilha.filter((i) => i.modulo === m.id);
+              const prontos = itens.filter((i) => !isPlanejado(i)).length;
+              return (
+                <details class="modulo" open={m.id === moduloAtual}>
+                  <summary>
+                    <span class="modulo-num">{String(m.numero).padStart(2, '0')}</span>
+                    <span class="modulo-titulo">{tituloModulo(m.id, m.titulo)}</span>
+                    {/* Contagem só com progresso (preenchida no navegador); módulo concluído leva check. */}
+                    {prontos > 0 ? (
+                      <span class="modulo-prog" data-modulo-prog={m.id} data-total={prontos}>
+                        <span data-n />
+                        <Icon name="check" size={14} />
+                      </span>
+                    ) : (
+                      <span class="item-breve" title={t.emBreve}>
+                        <Icon name="relogio" size={14} />
+                        <span class="sr-only">{t.emBreve}</span>
+                      </span>
+                    )}
+                  </summary>
+                  <ol class="trail-steps">
+                    {itens.map((i) => {
+                      // Lição é o comum; só o caso leva marca de tipo, logo depois do nome (a coluna da direita é do estado).
+                      const tipo = i.formato === 'caso' && <span class="item-tipo">{t.casosN[0]}</span>;
+                      return isPlanejado(i) ? (
+                        <li>
+                          <span class="item is-planejado" title={t.emBreve}>
+                            <span class="item-titulo">
+                              <span lang={tituloPlanejado(i.id) ? undefined : pt}>{tituloPlanejado(i.id) ?? i.title}</span>{tipo}
+                            </span>
+                            {/* "em breve" escrito em cada linha roubava largura e quebrava o nome em 2–3 linhas. */}
+                            <span class="item-breve"><Icon name="relogio" size={14} /></span>
+                            <span class="sr-only">({t.emBreve})</span>
+                          </span>
+                        </li>
+                      ) : (
+                        <li>
+                          <a
+                            class="item"
+                            href={url(itemPath(i))}
+                            aria-current={i.id === atual ? 'page' : undefined}
+                            data-item={i.id}
+                            data-modulo={m.id}
+                            data-passos={i.steps.length}
+                            data-decisoes={i.steps.filter(isDecision).map((s) => s.id).join(',')}
+                          >
+                            <span class="item-titulo"><span lang={pt}>{i.title}{t.soPt}</span>{tipo}</span>
+                            <span class="item-estado" aria-hidden="true"><Icon name="check" size={14} className="e-concluido" /><Icon name="andamento" size={14} className="e-andamento" /></span>
+                            <span class="sr-only" data-estado-sr>{t.estados.novo}</span>
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </details>
+              );
+            })}
+        </Fragment>
+      ))
     }
     <div class="gaveta-rodape">
-      <div class="gaveta-progresso-bloco">
-        <p class="gaveta-total" data-prog-total data-total={publicados.length}>
-          {fmt(t.totalConcluidos, { n: 0, total: publicados.length })}
-        </p>
-        <span class="gaveta-barra" aria-hidden="true"><span data-prog-barra></span></span>
-        <span class="gaveta-legenda" aria-hidden="true"><Icon name="relogio" size={12} /> {t.emBreve}</span>
-      </div>
+      <p class="gaveta-total">
+        <span data-prog-total data-total={publicados.length}>{fmt(t.totalConcluidos, { n: 0, total: publicados.length })}</span>
+        {publicados.length < trilha.length && <span class="gaveta-legenda" aria-hidden="true"><Icon name="relogio" size={12} /> {t.emBreve}</span>}
+      </p>
+      <span class="gaveta-barra" aria-hidden="true"><span data-prog-barra></span></span>
       <span class="gaveta-links">
-        <a href={url('/atlas/')}><Icon name="atlas" size={16} /> {t.atlas}{t.soPt}</a>
-        <a href={url('/conceitos/')}><Icon name="conceitos" size={16} /> {t.conceitosPagina}{t.soPt}</a>
+        <a href={url('/atlas/')}>{t.atlas}{t.soPt}</a>
+        <a href={url('/conceitos/')}>{t.conceitosPagina}{t.soPt}</a>
         <a href={url(t.outroIdioma.href)} hreflang={t.outroIdioma.lang} lang={t.outroIdioma.lang}>
-          <Icon name="globo" size={16} /> {t.outroIdioma.rotulo}
+          <Icon name="globo" size={14} /> {t.outroIdioma.rotulo}
         </a>
       </span>
     </div>
@@ -167,8 +179,14 @@ const publicados = trilha.filter((i) => !isPlanejado(i));
         total++;
       }
     });
+    // Módulo: nada sem progresso, "3/7" no meio, check (e "concluído" para leitor de tela) no fim.
     g.querySelectorAll<HTMLElement>('[data-modulo-prog]').forEach((s) => {
-      s.textContent = `${feitos.get(s.dataset.moduloProg!) ?? 0}/${s.dataset.total}`;
+      const n = feitos.get(s.dataset.moduloProg!) ?? 0;
+      const fim = n === Number(s.dataset.total);
+      s.toggleAttribute('data-concluido', fim);
+      const txt = s.querySelector<HTMLElement>('[data-n]')!;
+      txt.textContent = fim ? nomes.concluido : n ? `${n}/${s.dataset.total}` : '';
+      txt.classList.toggle('sr-only', fim);
     });
     const t = g.querySelector<HTMLElement>('[data-prog-total]')!;
     t.textContent = g.dataset.totalTpl!.replace('{n}', String(total)).replace('{total}', t.dataset.total!);

@@ -6,6 +6,9 @@ import type { Formato, Modulo, Nivel, Planejado } from './types';
 export const tintaNivel: Record<Nivel, string> = { iniciante: 'verde', intermediario: 'amarelo', avancado: 'rosa' };
 /** Ordem das tintas para listas (métricas do HUD). */
 export const tintas = ['amarelo', 'verde', 'lilas', 'pessego', 'rosa']; // sem azul: azul é só do clicável
+/** Grupos da trilha (home e gaveta): os módulos depois do 26 são extras, fora da progressão por nível. */
+export const grupos = ['iniciante', 'intermediario', 'avancado', 'extras'] as const;
+export const grupoDe = (m: Modulo) => (m.numero > 26 ? 'extras' : m.nivel);
 
 export const modulos: Modulo[] = [
   { id: '01-fundamentos', numero: 1, nivel: 'iniciante', titulo: 'Fundamentos', resumo: 'O caminho de um pedido, o que medir e onde guardar.' },
