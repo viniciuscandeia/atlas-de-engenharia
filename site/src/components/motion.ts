@@ -30,6 +30,14 @@ export function finishAll(root: Element | null) {
 
 export const EASE_STANDARD = 'cubic-bezier(0.2, 0, 0.38, 0.9)';
 
+/** Token de movimento lido do CSS (fonte única: tokens.css), para WAAPI. */
+export const cssVar = (el: Element, name: string) => getComputedStyle(el).getPropertyValue(name).trim();
+/** Duração de um token em ms (o build reescreve 240ms como .24s). */
+export const cssMs = (el: Element, name: string) => {
+  const v = cssVar(el, name);
+  return parseFloat(v) * (v.endsWith('ms') ? 1 : 1000);
+};
+
 /** Fecha um <details> com o painel (último filho) saindo animado; `done` fecha de fato. */
 export function closeDetails(d: HTMLDetailsElement | null, done?: () => void) {
   if (!d?.open || d.dataset.closing) return;

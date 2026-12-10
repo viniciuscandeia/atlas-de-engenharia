@@ -178,7 +178,8 @@
   padding-right: 8rem; /* lugar dos controles Pausar/0,5×, que sobem do diagrama para esta linha (como na referência) */
 }
 
-/* Painel de conta sobre o palco: sobe de 8 px ao entrar, depois do palco assentar. */
+/* Painel de conta sobre o palco: na troca de passo o anterior esmaece; o novo entra (fade curto) quando o palco
+   assenta (CasePlayer troca o conteúdo no onSettle do Diagram). */
 .calculo {
   position: absolute;
   z-index: 2;
@@ -194,7 +195,12 @@
   box-shadow: 2px 2px 0 var(--text);
   font: 500 var(--text-small) / 1.6 var(--font-mono);
   font-variant-numeric: tabular-nums;
-  animation: rise var(--dur-reveal) var(--ease-enter) var(--dur-reveal) backwards;
+  animation: fade var(--dur-state) var(--ease-enter);
+  transition: opacity var(--dur-state) var(--ease-enter);
+}
+.calculo.is-saindo {
+  opacity: 0;
+  transition-timing-function: var(--ease-exit);
 }
 .calculo p {
   margin: 0;
@@ -396,6 +402,10 @@ a.termo:hover {
   display: flex;
   gap: var(--space-1);
 }
+/* Reproduzir/Pausar/Repetir: largura do rótulo mais longo, para a troca não empurrar o 0,5×. */
+.diagram-controls > .btn:first-child {
+  min-width: 6.75rem;
+}
 /* Janela estreita: o painel de conta fica no fluxo entre métricas e diagrama, então os controles
    voltam ao topo do diagrama (depois da regra base, para valer). */
 @media (max-width: 45em) {
@@ -474,21 +484,12 @@ a.termo:hover {
   stroke: var(--diagram-link);
   stroke-dasharray: 5 4.5;
 }
-/* Ligação desenhada (vista iso, sólida): o traço corre da origem ao destino depois que as peças assentam;
-   a ponta aparece quando ele chega. Movimento reduzido zera as durações (aparece inteira). */
+/* Ligação desenhada (vista iso, sólida): pathLength 1, o Diagram anima o dashoffset (desenho e ponta). */
 .stage.is-iso .link.is-drawn {
   stroke-dasharray: 1;
-  /* Uma de cada vez: --i é a ordem da ligação nova no passo (Diagram: drawOrder). */
-  animation: link-draw var(--dur-stage) var(--ease-out) calc(var(--dur-enter) + var(--i, 0) * var(--dur-stage)) backwards;
-}
-@keyframes link-draw {
-  0% { stroke-dashoffset: 1; opacity: 0; } /* sem o ponto da ponta redonda antes de começar */
-  1% { opacity: 1; }
-  100% { stroke-dashoffset: 0; }
 }
 .link-head {
   fill: var(--text);
-  animation: fade var(--dur-fade) var(--ease-out) calc(var(--dur-enter) + (var(--i, 0) + 1) * var(--dur-stage)) backwards;
 }
 .link-label {
   animation: fade var(--dur-state) var(--ease-enter) var(--dur-stage) backwards;
@@ -769,7 +770,7 @@ a.termo:hover {
   border-color: var(--diff-added);
 }
 .mark-alterado .node-pill {
-  animation: pop var(--dur-stage) var(--ease-standard) var(--dur-reveal);
+  animation: pop var(--dur-stage) var(--ease-standard) var(--dur-stage);
   border-width: 2px;
   border-color: var(--diff-changed);
 }
@@ -817,11 +818,16 @@ a.termo:hover {
   content: '';
   position: absolute;
   inset: -6px;
-  border: 2px solid var(--kind);
+  border: 2px solid var(--diff-added);
   border-radius: var(--radius-panel);
   opacity: 0;
-  animation: cue var(--dur-cue) var(--ease-standard) 1 var(--dur-reveal);
+  /* Depois que a peça aparece: --d é o início da entrada (Diagram); a que mudou espera o movimento. */
+  animation: cue var(--dur-cue) var(--ease-standard) 1 calc(var(--d, 0ms) + var(--dur-reveal));
   pointer-events: none;
+}
+.mark-alterado .node-pill::after {
+  border-color: var(--diff-changed);
+  animation-delay: var(--dur-stage);
 }
 
 /* Câmera aproximada (poucas peças, até 1,4×): o desenho cresce, o texto não. Rótulos, etiquetas e chips
@@ -1097,8 +1103,8 @@ a.termo:hover {
   outline-offset: -2px;
 }
 .rail-content {
-  /* Troca de passo: o texto novo entra subindo, para a mudança ser percebida. */
-  animation: rise var(--dur-reveal) var(--ease-enter);
+  /* Troca de passo: fade curto; subir fica só para a consequência da decisão (o momento expressivo). */
+  animation: fade var(--dur-fade) var(--ease-standard);
 }
 .rail-content p {
   margin: 0 0 var(--space-4);
@@ -1888,28 +1894,20 @@ a.termo:hover {
   top: 0;
   transform-origin: 0 0;
   transition:
-    transform var(--dur-move) var(--ease-inout),
-    --zoom var(--dur-move) var(--ease-inout);
+    transform var(--dur-stage) var(--ease-standard),
+    --zoom var(--dur-stage) var(--ease-standard);
 }
 /* Ligação que já estava acompanha as peças quando elas mudam de célula (mesmo tempo do FLIP e da câmera). */
 .stage.is-iso .link {
-  transition: d var(--dur-move) var(--ease-inout);
+  transition: d var(--dur-stage) var(--ease-standard);
 }
 .stage.is-iso .link-head {
-  transition: transform var(--dur-move) var(--ease-inout);
+  transition: transform var(--dur-stage) var(--ease-standard);
 }
-/* Vista iso: o sólido cai de cima com leve rebote, de trás para a frente; a ligação chega depois. */
-.stage.is-iso .world > .node:not(.kind-nota, .mark-removido) {
-  animation:
-    node-drop var(--dur-enter) var(--ease-back) calc(var(--i, 0) * 70ms) backwards,
-    fade calc(var(--dur-enter) * 0.6) var(--ease-out) calc(var(--i, 0) * 70ms) backwards;
-}
-.stage.is-iso .link,
-.stage.is-iso .link-label {
-  animation-delay: var(--dur-enter);
-}
-@keyframes node-drop {
-  from { transform: translateY(-48px); }
+/* Vista iso: entrada das peças e das ligações é do Diagram (WAAPI, numa troca de passo), não do CSS. */
+.stage.is-iso .world > .node:not(.mark-removido),
+.stage.is-iso :is(.link, .link-label) {
+  animation: none;
 }
 /* Cor por tipo de peça (a forma e o nome continuam dizendo o tipo; a cor só ajuda a achar). */
 .kind-servico { --hue: var(--kind-servico); }
