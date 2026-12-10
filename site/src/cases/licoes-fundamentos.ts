@@ -1306,9 +1306,9 @@ export const guardarAResposta = {
         },
         {
           id: 'nao',
-          label: "Não: o tempo vai em montar a página, não em achar linhas",
+          label: "Não: o que pesa é refazer consulta e página iguais a cada abertura",
           consequence:
-            "Isso: o índice já fez a parte dele. O que sobra é repetir a mesma montagem milhares de vezes.",
+            "Isso: as linhas já são achadas rápido, o índice já fez a parte dele. O que sobra é repetir 2 mil vezes por dia um trabalho que dá sempre o mesmo resultado.",
           hud: {},
         },
         {
@@ -1363,7 +1363,7 @@ export const guardarAResposta = {
       title: 'Quanto o cache acerta',
       body: [
         'Quando o cache tem a resposta, é um **acerto**: 5 ms, banco em paz. Quando não tem, é uma **falta**: o site vai ao banco (300 ms) e guarda o resultado.',
-        'Só vai ao banco a abertura que encontra o cache vazio: a primeira, e depois cada vez que a cópia é renovada (o passo **Validade** decide quando). No almoço, 25 por minuto durante uma hora dão 1.500 aberturas. Se a cópia durar a hora toda, só a primeira vai ao banco: **99,93% de acerto**.',
+        'Só vai ao banco a abertura que encontra o cache vazio: a primeira, e depois cada vez que a cópia é renovada (daqui a dois passos você escolhe de quanto em quanto tempo). No almoço, 25 por minuto durante uma hora dão 1.500 aberturas. Se a cópia durar a hora toda, só a primeira vai ao banco: **99,93% de acerto**.',
       ],
       conceitos: [
         {

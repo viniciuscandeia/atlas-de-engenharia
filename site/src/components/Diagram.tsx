@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Entity, Hop, Link } from '../cases/types';
-import type { SceneState } from '../cases';
+import type { SceneState } from '../cases/scene';
 import { EASE_STANDARD, onSummaryClick, reducedMotion, cssMs, cssVar } from './motion';
 import { t } from '../i18n/pt-br';
 import Block, { IsoDefs, hull } from './IsoArt';
@@ -52,12 +52,20 @@ interface Props {
   onSettle?: () => void;
   /** Px no topo do palco cobertos por um painel (conta do passo): a câmera enquadra as peças abaixo dele. */
   reservaTopo?: number;
+  /** Nota das métricas ("≈ estimativa…"): vai na legenda do palco, não na faixa de métricas. */
+  legenda?: string;
 }
 
 // falha: o que está errado na peça, seja defeito, queda ou brecha de segurança (a meta diz qual).
 const STATE_TEXT: Record<string, string> = { sobrecarga: 'sobrecarga', falha: 'falha', adiado: 'decisões adiadas' };
 /** Estado como marca: glifo colorido + palavra, no mesmo estilo das outras linhas secundárias. */
 const STATE_GLYPH: Record<string, string> = { sobrecarga: '▲', falha: '×', adiado: '◆' };
+
+/** Número e unidade não se separam na quebra de linha ("460 ms", "2 GB em 5 anos", "R$ 3"): espaço vira U+00A0. */
+const unir = (s: string) =>
+  s
+    .replace(/(\d) (?=(?:ms|s|min|h|dias?|mês|meses|anos?|[KMGT]B|req\/s|mil)(?![\p{L}\p{N}]))/gu, '$1\u00a0')
+    .replace(/R\$ (?=\d)/g, 'R$\u00a0');
 
 /** Linhas secundárias do nó (medidor de carga, estado, meta, notas do traço), um estilo só. Também na galeria. */
 export function NodeChips({ e, notes }: { e: Entity; notes?: string[] }) {
@@ -78,10 +86,10 @@ export function NodeChips({ e, notes }: { e: Entity; notes?: string[] }) {
           {STATE_TEXT[e.state]}
         </span>
       )}
-      {e.meta && <span className="node-meta">{e.meta}</span>}
+      {e.meta && <span className="node-meta">{unir(e.meta)}</span>}
       {notes?.map((n, i) => (
         <span key={i} className="node-note">
-          {n}
+          {unir(n)}
         </span>
       ))}
     </>
@@ -145,11 +153,24 @@ function compact(scene: SceneState, prev: SceneState | null) {
   return { scene: move(scene), prev: prev && move(prev) };
 }
 
+/**
+ * Nota sem ligação. A que está no passo conta pelas ligações de agora; a que saiu (fantasma), pelas de antes: a
+ * ligação dela sai junto, e sem isso o fantasma pulava da grade para o canto.
+ */
+function solta(scene: SceneState, prev: SceneState | null) {
+  const ids = new Set(scene.entities.map((e) => e.id));
+  const linked = new Set([
+    ...scene.links.flatMap((l) => [l.from, l.to]),
+    ...(prev?.links ?? []).flatMap((l) => [l.from, l.to]).filter((id) => !ids.has(id)),
+  ]);
+  return (e: Entity) => e.kind === 'nota' && !linked.has(e.id);
+}
+
 /** Palco estreito: colunas (viram faixas) e linhas que a cena compactada usa, mais a faixa das notas soltas. */
 function spanOf(scene: SceneState, prev: SceneState | null) {
-  const linked = new Set(scene.links.flatMap((l) => [l.from, l.to]));
+  const loose = solta(scene, prev);
   const all = [...scene.entities, ...(prev?.entities ?? [])];
-  const grid = all.filter((e) => !(e.kind === 'nota' && !linked.has(e.id)));
+  const grid = all.filter((e) => !loose(e));
   const used = grid.length ? grid : all;
   const c0 = Math.min(...used.map((e) => e.col));
   const n = (k: 'col' | 'row', from = 0) => Math.max(1, Math.ceil(Math.max(...used.map((e) => e[k])) - from) + 1);
@@ -238,7 +259,7 @@ function trim(p: Pt, q: Pt, e: Entity): Pt {
   return t < len ? { x: p.x + ux * t, y: p.y + uy * t } : p;
 }
 
-export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false, trace, playKey, reduce, onSettle, reservaTopo = 0 }: Props) {
+export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false, trace, playKey, reduce, onSettle, reservaTopo = 0, legenda }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -262,8 +283,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
   );
   // Nota sem ligação: na vista iso vira cartão de canto; na estreita, faixa própria no topo, com a largura
   // do palco (dividindo a faixa com as peças, a 320–375 px ela encostava no "Usuário" e no "App").
-  const linked = new Set(scene.links.flatMap((l) => [l.from, l.to]));
-  const loose = (e: Entity) => e.kind === 'nota' && !linked.has(e.id);
+  const loose = useMemo(() => solta(scene, prev), [scene, prev]);
   // Tela estreita: o palco só tem as colunas (viram linhas) e linhas que o passo usa, não a grade inteira.
   const span = useMemo(() => spanOf(scene, prev), [scene, prev]);
   const bands = span.c + span.top;
@@ -1208,6 +1228,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
           </span>
         ))}
         {trace.length > 0 && <span className="legend-item"><span className="route-n">1</span>ordem do caminho</span>}
+        {legenda && <span className="legend-item">{legenda}</span>}
       </p>
       <details className="diagram-text">
         <summary
@@ -1228,7 +1249,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
                     {e.state && e.state !== 'ok' && <span className="dt-state"> · {STATE_TEXT[e.state] ?? e.state}{e.carga !== undefined && ` ${e.carga}%`}</span>}
                   </dt>
                   {(e.meta || e.parts?.length) && (
-                    <dd>{[e.meta, e.parts?.join('; ')].filter(Boolean).join(' · ')}</dd>
+                    <dd>{unir([e.meta, e.parts?.join('; ')].filter(Boolean).join(' · '))}</dd>
                   )}
                 </div>
               ))}

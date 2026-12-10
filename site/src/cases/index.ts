@@ -57,10 +57,12 @@ import { aStartupDe5A50Pessoas } from './a-startup-de-5-a-50-pessoas';
 import { licoesEscalaGlobal } from './licoes-escala-global';
 import { carteiraDigital } from './carteira-digital';
 import { modulos, planejados } from './modulos';
-import type { Case, Conceito, Entity, Hud, ItemTrilha, Link, SceneDelta, Step } from './types';
+import type { Case, Conceito, Hud, ItemTrilha, Step } from './types';
+import { applyScene, emptyScene, formasDe } from './scene';
 import { isDecision, isPlanejado } from './types';
 
 export { modulos };
+export { applyScene, emptyScene, formasDe, timeline, type SceneState } from './scene';
 export { grupoDe, grupos, tintaNivel, tintas } from './modulos';
 export const cases: Case[] = [...licoesFundamentos, mural, encurtador, ...licoesContas, areaDoAluno, ...licoesDados, listaDeTarefas, ...licoesArquivos, albumDeFotos, encurtadorCrescimento, ...licoesVer, deliveryDeMadrugada, ...licoesMudar, noiteDaPromocao, ...licoesDinheiro, checkoutDeLojaPequena, ...licoesApi, apiDeFretes, ...licoesUsuario, appDePedidosDaPadaria, ...licoesServicos, centralDeNotificacoes, ...licoesFalhas, vendaDeIngressosDoFestival, ...licoesCopiar, paginaDeProdutoNaBlackFriday, ...licoesDividir, feedDeNoticias, ...licoesBuscar, livrariaOnLine, ...licoesCusto, aContaDaNuvemTriplicou, ...licoesTempoReal, chatEmGrupo, ...licoesEditarJunto, editorColaborativo, ...licoesMapas, entregadorMaisPerto, ...licoesVideo, aulasEmVideo, ...licoesMuitosClientes, agendaParaClinicas, ...licoesVenderComoServico, agendaCobranca, ...licoesDadosParaDecidir, contadorDeCliques, ...licoesDesign, classesDoEstacionamento, ...licoesTimes, aStartupDe5A50Pessoas, ...licoesIaComoPeca, assistenteDeAtendimento, ...licoesEvoluirAArquitetura, sistemaDaCooperativa, ...licoesAgentes, agenteQueRemarca, ...licoesEscalaGlobal, carteiraDigital];
 
@@ -80,43 +82,6 @@ export const trilha: ItemTrilha[] = [
 export const conceitos = new Map<string, Conceito & { item: string; passo: string }>(
   cases.flatMap((c) => c.steps.flatMap((s) => (s.conceitos ?? []).map((k) => [k.id, { ...k, item: c.id, passo: s.id }] as const))),
 );
-
-export interface SceneState {
-  entities: Entity[];
-  links: Link[];
-}
-
-export const emptyScene = (): SceneState => ({ entities: [], links: [] });
-
-export function applyScene(prev: SceneState, d: SceneDelta): SceneState {
-  const removed = new Set(d.remove ?? []);
-  const removedLinks = new Set(d.removeLinks ?? []);
-  let entities = prev.entities.filter((e) => !removed.has(e.id));
-  for (const u of d.update ?? []) {
-    entities = entities.map((e) => (e.id === u.id ? { ...e, ...u } : e));
-  }
-  entities = [...entities, ...(d.add ?? [])];
-  const ids = new Set(entities.map((e) => e.id));
-  const links = [...prev.links.filter((l) => !removedLinks.has(l.id)), ...(d.addLinks ?? [])].filter(
-    (l) => ids.has(l.from) && ids.has(l.to),
-  );
-  return { entities, links };
-}
-
-/** Estado da cena e do HUD ao final de cada passo (caminho recomendado). */
-export function timeline(c: Case): { scene: SceneState; hud: Hud; targets: Hud }[] {
-  const out: { scene: SceneState; hud: Hud; targets: Hud }[] = [];
-  let scene = emptyScene();
-  let hud: Hud = {};
-  let targets: Hud = {};
-  for (const s of c.steps) {
-    scene = applyScene(scene, s.scene);
-    hud = { ...hud, ...s.hud };
-    targets = { ...targets, ...s.hudTargets };
-    out.push({ scene, hud, targets });
-  }
-  return out;
-}
 
 /** Lança erro se o caso for inconsistente. Roda no build. */
 export function validateCase(c: Case): void {
@@ -182,9 +147,6 @@ export function validateCase(c: Case): void {
   if (curtas.length > ds.length / 2)
     throw new Error(`[caso ${c.id}] a recomendada é a opção mais curta em ${curtas.length} de ${ds.length} decisões`);
 }
-
-/** Formas do termo que contam como uso no texto, em minúsculas. */
-export const formasDe = (k: Conceito) => [k.termo, ...(k.formas ?? [])].map((f) => f.toLowerCase());
 
 const escapar = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** O texto usa a forma como palavra inteira (não dentro de outra palavra). */

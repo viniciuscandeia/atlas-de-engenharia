@@ -342,11 +342,27 @@ a.termo:hover {
 .metric.is-bad .metric-target strong {
   color: var(--status-negative);
 }
-.hud-caption {
-  flex: none;
-  margin: 0 0 0 auto;
-  font-size: var(--text-label);
-  color: var(--text-muted);
+/* Faixa apertada (as metas não cabem): o valor da meta sai da vista, fica no title e no leitor de tela; o ✗ fica.
+   Vãos de 6 para 4 px, folga lateral da pílula de 8 para 6 px, ícone a 2 px do nome e a meta sem caixa própria (sem o vão do dd), para os números caberem numa linha. */
+.hud[data-apertado] .hud-list,
+.hud[data-apertado] .metric {
+  gap: 4px;
+}
+.hud[data-apertado] .metric {
+  padding: 0 6px;
+}
+.hud[data-apertado] .metric .label {
+  gap: 2px;
+}
+.hud[data-apertado] .metric-target {
+  display: contents;
+}
+.hud[data-apertado] .metric-target-valor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
 }
 /* Variação no resultado da decisão: pílula com valor antigo → novo. */

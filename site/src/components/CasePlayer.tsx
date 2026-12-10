@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { inline, type Termos } from './Rich';
 import type { Case, Conceito, DecisionStep, Hud, MetricDef, SceneDelta, Step } from '../cases/types';
 import { isDecision } from '../cases/types';
-import { applyScene, emptyScene, formasDe, timeline, type SceneState } from '../cases';
+import { applyScene, emptyScene, formasDe, timeline, type SceneState } from '../cases/scene';
 import Diagram from './Diagram';
 import Icon from './Icon';
 import { finishAll, reducedMotion, setMotionPref, closeDetails, onSummaryClick } from './motion';
@@ -105,8 +105,16 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
   // A borda que esconde métricas esmaece (l, r ou lr): sem barra visível, é o sinal de que a faixa rola.
   const [hudRola, setHudRola] = useState(false);
   const [hudFade, setHudFade] = useState('');
+  // Faixa que não cabe com as metas à vista fica apertada: a meta sai da pílula (fica no title, no leitor de tela e,
+  // fora da meta, o ✗), para os números que o texto cita caberem numa linha só. Decide pela largura com as metas,
+  // não pela atual (senão, apertada, ela caberia e voltaria a não caber).
+  const [hudApertado, setHudApertado] = useState(false);
   const medirHud = () => {
     const el = hudRef.current!;
+    el.removeAttribute('data-apertado');
+    const apertado = el.scrollWidth > el.clientWidth + 1;
+    if (apertado) el.setAttribute('data-apertado', '');
+    setHudApertado(apertado);
     setHudRola(el.scrollWidth > el.clientWidth + 1);
     setHudFade(fadeDe(el));
   };
@@ -171,6 +179,8 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
   // Faixa que rola: ao trocar de passo e ao confirmar (ou revelar) uma escolha, a última métrica que mudou, ganhou
   // valor ou entrou fica à vista (as novas entram no fim, justamente a parte escondida); sem mudança, volta ao começo.
   useEffect(() => {
+    // Metas que entram ou saem sem mudar a largura da faixa apertada não disparam o ResizeObserver: mede aqui.
+    medirHud();
     const h = hudRef.current!;
     const m = [...h.querySelectorAll<HTMLElement>('.metric.is-changed, .metric.is-new')].pop();
     if (h.scrollWidth <= h.clientWidth + 1) return;
@@ -262,7 +272,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
   const opcoes = decision ? embaralhar(decision, semente) : [];
   // Painel de conta: segue o palco. Na troca de passo, o que estava esmaece; o do passo novo entra quando o palco
   // assenta (onSettle do Diagram), não no meio do movimento.
-  const calc = offPath ? undefined : step.calculo;
+  const calc = pending || offPath ? undefined : step.calculo;
   const [conta, setConta] = useState(calc);
   // Metas e o que mudou só valem para o caminho recomendado e depois da escolha.
   const targets = pending || offPath ? (i > 0 ? path[i - 1].targets : ({} as Hud)) : path[i].targets;
@@ -473,6 +483,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
               ref={hudRef}
               onScroll={medirHud}
               data-fade={hudFade || undefined}
+              data-apertado={hudApertado ? '' : undefined}
               {...(hudRola && { tabIndex: 0, role: 'region', 'aria-label': t.metrics })}
             >
               <dl className="hud-list">
@@ -528,7 +539,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
                         {hasTgt && (
                           <span className="metric-target">
                             <span className="sr-only">meta </span>
-                            {tgtText}
+                            <span className="metric-target-valor">{tgtText}</span>
                             {worse && (
                               <>
                                 <strong aria-hidden="true"> ✗</strong>
@@ -542,7 +553,6 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
                   );
                 })}
               </dl>
-              {shownMetrics.some((m) => m.origem === 'ilustrativo') && <p className="hud-caption">{t.illustrative}</p>}
             </div>
             {conta && (
               <aside className={`calculo${conta === calc ? '' : ' is-saindo'}`} aria-label={conta.titulo} aria-hidden={conta !== calc || undefined}>
@@ -566,6 +576,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
             reduce={reduce}
             onSettle={() => setConta(calc)}
             reservaTopo={calc ? 152 : 0}
+            legenda={shownMetrics.some((m) => m.origem === 'ilustrativo') ? t.illustrative : undefined}
           />
 
           {stepsNav('palco')}

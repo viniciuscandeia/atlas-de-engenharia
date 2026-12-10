@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Diagram, { NodeChips } from './Diagram';
 import Block, { IsoDefs } from './IsoArt';
 import { reducedMotion } from './motion';
-import type { SceneState } from '../cases';
+import type { SceneState } from '../cases/scene';
 import type { Entity, EntityKind, Hop, Link } from '../cases/types';
 
 interface Demo {
