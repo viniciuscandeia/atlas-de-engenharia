@@ -109,7 +109,7 @@ const publicados = trilha.filter((i) => !isPlanejado(i));
     <div class="gaveta-rodape">
       <p class="gaveta-total">
         <span data-prog-total data-total={publicados.length}>{fmt(t.totalConcluidos, { n: 0, total: publicados.length })}</span>
-        <span class="gaveta-legenda" aria-hidden="true"><Icon name="relogio" size={12} /> {t.emBreve}</span>
+        {publicados.length < trilha.length && <span class="gaveta-legenda" aria-hidden="true"><Icon name="relogio" size={12} /> {t.emBreve}</span>}
       </p>
       <span class="gaveta-barra" aria-hidden="true"><span data-prog-barra></span></span>
       <span class="gaveta-links">
