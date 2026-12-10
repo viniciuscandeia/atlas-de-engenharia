@@ -86,6 +86,8 @@ export interface Entity {
   col: number;
   row: number;
   state?: EntityState;
+  /** Uso em % (só com `state: 'sobrecarga'`): mostra o medidor acima da peça. Sem ele, só a marca "sobrecarga". */
+  carga?: number;
   /** Texto curto extra no nó (ex.: "51/70%"). */
   meta?: string;
   /** Itens listados dentro do nó (ex.: módulos de um monolito). */

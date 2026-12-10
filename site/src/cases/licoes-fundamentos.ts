@@ -721,7 +721,10 @@ export const contaDeGuardanapo = {
         tone: 'cuidado',
         text: '17 por segundo é a média desses 10 minutos. Logo depois do post chega mais: se o primeiro minuto tiver o dobro, são 34 por segundo. A folga do próximo passo existe para isso.',
       },
-      diff: [{ op: '~', text: 'Pico: 17 req/s (70× a média)' }],
+      diff: [
+        { op: '~', text: 'Pico: 17 req/s (70× a média)' },
+        { op: '+', text: 'Hipótese: site feito para a média recusa o pico' },
+      ],
       calculo: {
         titulo: 'Pico em 10 minutos',
         icone: 'atividade',
@@ -730,12 +733,17 @@ export const contaDeGuardanapo = {
         tom: 'alerta',
       },
       hud: { pico: 17 },
+      // Hipótese do texto ("um site dimensionado pela média cairia"): uma peça à parte, no limite, recusando pedidos.
+      // O site de verdade (50 req/s) só é comparado no passo seguinte; esta peça sai lá.
       scene: {
+        add: [
+          { id: 'site-media', kind: 'servico', label: 'Site feito para a média', col: 3, row: 0, state: 'sobrecarga', carga: 100, meta: 'aguenta 0,23 req/s' },
+        ],
+        addLinks: [{ id: 'seg-media', from: 'seguidores', to: 'site-media' }],
         trace: [
-          { link: 'seg-site', kind: 'req' },
-          { link: 'seg-site', kind: 'req' },
-          { link: 'seg-site', kind: 'req' },
-          { link: 'seg-site', kind: 'res', reverse: true },
+          { link: 'seg-media', kind: 'falha' },
+          { link: 'seg-media', kind: 'falha' },
+          { link: 'seg-media', kind: 'falha' },
         ],
       },
       objetivo: 1,
@@ -757,7 +765,10 @@ export const contaDeGuardanapo = {
           formas: ['satura', 'saturado', 'saturar'],
         },
       ],
-      diff: [{ op: '~', text: 'Uso no pico: 34% da capacidade' }],
+      diff: [
+        { op: '~', text: 'Uso no pico: 34% da capacidade' },
+        { op: '-', text: 'Hipótese do site feito para a média' },
+      ],
       calculo: {
         titulo: 'Uso no pico',
         icone: 'pecas',
@@ -767,7 +778,7 @@ export const contaDeGuardanapo = {
       hud: { uso: 34 },
       hudTargets: { uso: 60 },
       objetivo: 2,
-      scene: {},
+      scene: { remove: ['site-media'], removeLinks: ['seg-media'] },
     },
     {
       id: 'o-que-fazer',

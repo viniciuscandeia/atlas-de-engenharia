@@ -41,6 +41,8 @@ const pairs = [
   ['diagram-link', 'diagram-stage', 3],
   ['border-strong', 'diagram-stage', 3],
   ...['amarelo', 'verde', 'lilas', 'pessego', 'rosa'].map((c) => ['text', `tint-${c}`, 4.5]),
+  // Nota do traço no nó: texto secundário sobre a tinta lilás.
+  ['text-muted', 'tint-lilas', 4.5],
   // Sólido do diagrama: a borda é o traço --text; o ícone (traço --text) fica sobre a face de cima,
   // que é 42% do matiz sobre a superfície (case.css).
   ...['servico', 'banco', 'cache', 'fila', 'balanceador', 'externo'].map((k) => ['text', `kind-${k}`, 3, 0.42]),
