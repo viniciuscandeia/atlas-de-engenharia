@@ -1344,7 +1344,7 @@ export const guardarAResposta = {
         },
       ],
       diff: [{ op: '+', text: 'Cache entre o site e o banco' }],
-      hud: { tempo: 5 },
+      hud: { tempo: 5, consultas: null },
       scene: {
         add: [{ id: 'cache', kind: 'cache', label: 'Cache', col: 3, row: 2, meta: 'cardápio pronto' }],
         addLinks: [{ id: 'site-cache', from: 'site', to: 'cache', label: 'tem pronto?' }],
@@ -1502,7 +1502,7 @@ export const guardarAResposta = {
       options: [
         {
           id: 'minuto',
-          label: "1 minuto, para aliviar o banco nas horas de mais movimento",
+          label: "1 minuto, para aliviar o banco de dados nas horas de mais movimento",
           consequence:
             "Quem acabou de pagar no cartão tem a transferência aprovada com o saldo antigo e gasta um dinheiro que já não tem.",
           hud: {},
@@ -1516,15 +1516,15 @@ export const guardarAResposta = {
         },
         {
           id: 'nenhum',
-          label: "Nenhum: aprovar sempre com o saldo lido do banco na hora",
+          label: "Nenhum: aprovar sempre com o saldo lido do banco de dados na hora",
           consequence:
-            "Cada aprovação vai ao banco, mais lenta e mais cara, e nunca usa saldo velho. Aqui é essa a troca que vale.",
+            "Cada aprovação vai ao banco de dados, mais lenta e mais cara, e nunca usa saldo velho. Aqui é essa a troca que vale.",
           hud: {},
         },
       ],
       recommended: 'nenhum',
       explanation: [
-        "O **TTL** acompanha o ritmo da mudança e o estrago do dado velho. Cardápio: 5 minutos. Cotação do dólar numa página de notícias: segundos. Saldo que aprova uma transferência: nenhum cache. A decisão lê do banco, como o preço da encomenda na padaria.",
+        "O **TTL** acompanha o ritmo da mudança e o estrago do dado velho. Cardápio: 5 minutos. Cotação do dólar numa página de notícias: segundos. Saldo que aprova uma transferência: nenhum cache. A decisão lê do banco de dados, como o preço da encomenda na padaria.",
       ],
       diff: [],
       hud: {},

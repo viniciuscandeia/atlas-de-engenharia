@@ -94,7 +94,7 @@ export const encurtador = {
           id: 'preco',
           label: "O preço: R$ 20 por mês é caro para um condomínio",
           consequence:
-            "O preço pesou pouco. Mesmo de graça, o cache traria aviso velho sem ganho que alguém notasse.",
+            "O preço contou (R$ 60 passaria da meta), mas não decidiu: mesmo de graça, o cache traria aviso velho sem ganho que alguém notasse.",
           hud: {},
         },
       ],
@@ -435,7 +435,7 @@ export const encurtador = {
           id: '301',
           label: 'Responder 301 (permanente): o navegador guarda e não volta a perguntar',
           consequence:
-            'Quem já visitou não passa mais pelo App: um link derrubado continua levando ao golpe até o navegador esquecer a resposta, o que pode levar semanas (no painel, 30 dias), e as estatísticas perdem as visitas repetidas.',
+            'Quem já visitou não passa mais pelo App: um link derrubado continua levando ao golpe até o navegador esquecer a resposta, o que pode levar semanas (no painel, 720 h: 30 dias), e as estatísticas perdem as visitas repetidas.',
           hud: { abuso: 720 },
         },
         {

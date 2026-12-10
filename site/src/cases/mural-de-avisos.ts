@@ -133,7 +133,7 @@ export const mural = {
           id: 'media',
           label: 'Tempo médio de resposta até 500 ms, 99% no ar, até R$ 50 por mês',
           consequence:
-            'Na falta d’água, alguns moradores esperam segundos e a média continua verde: as muitas respostas rápidas escondem as lentas. A meta não avisa justo quando importa.',
+            'Se um dia alguns moradores esperarem segundos, a média continua verde: as muitas respostas rápidas escondem as lentas. A meta não avisa justo quando importa.',
           hud: {},
           scene: { update: [{ id: 'q', meta: 'meta pela média: lentos escondidos' }] },
         },
@@ -413,7 +413,7 @@ export const mural = {
           id: 'por-cache',
           label: 'Pôr o cache agora, por garantia, antes que alguém reclame',
           consequence:
-            'O servidor responde em 60 ms em vez de 150 — ninguém percebe a diferença. Em troca, mais uma peça para pagar (R$ 20) e um defeito novo: o síndico corrige um aviso e, por alguns minutos, os moradores ainda veem o antigo.',
+            'O servidor responde em 60 ms em vez de 150 — ninguém percebe a diferença. Em troca, mais uma peça para pagar (R$ 20, e o custo passa da meta de R$ 50) e um defeito novo: o síndico corrige um aviso e, por alguns minutos, os moradores ainda veem o antigo.',
           hud: { tempo: 60, custo: 60 },
           scene: {
             add: [{ id: 'cache', kind: 'cache', label: 'Cache', col: 3, row: 2 }],

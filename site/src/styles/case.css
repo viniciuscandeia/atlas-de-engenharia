@@ -163,6 +163,10 @@
 .hud-wrap.tem-controles {
   padding-right: 10.5rem;
 }
+/* Faixa apertada: Pausar/Repetir só com ícone, e a reserva encolhe para a faixa ganhar o espaço. */
+.hud-wrap.tem-controles:has(> .hud[data-apertado]) {
+  padding-right: 6rem;
+}
 
 /* Painel de conta sobre o palco: na troca de passo o anterior esmaece; o novo entra (fade curto) quando o palco
    assenta (CasePlayer troca o conteúdo no onSettle do Diagram). */
@@ -342,28 +346,30 @@ a.termo:hover {
 .metric.is-bad .metric-target strong {
   color: var(--status-negative);
 }
-/* Faixa apertada (as metas não cabem): o valor da meta sai da vista, fica no title e no leitor de tela; o ✗ fica.
-   Vãos de 6 para 4 px, folga lateral da pílula de 8 para 6 px, ícone a 2 px do nome e a meta sem caixa própria (sem o vão do dd), para os números caberem numa linha. */
-.hud[data-apertado] .hud-list,
-.hud[data-apertado] .metric {
-  gap: 4px;
+/* Faixa apertada (as metas não cabem; CasePlayer escolhe o primeiro degrau que cabe, medindo a partir do 0).
+   Degrau 1: sem os ícones das métricas, vãos de 6 para 3 px, folga da pílula de 8 para 4 px e Pausar/Repetir só com ícone
+   (a reserva dos controles encolhe junto). Degrau 2: a unidade da meta sai da vista quando o valor ao lado já a mostra.
+   Degrau 3: o valor da meta sai da pílula (fica no title e no leitor de tela; o ✗ fica). */
+.hud[data-apertado] .metric-icon {
+  display: none;
+}
+.hud[data-apertado] :is(.hud-list, .metric, .metric dd) {
+  gap: 3px;
 }
 .hud[data-apertado] .metric {
-  padding: 0 6px;
+  padding: 0 4px;
 }
-.hud[data-apertado] .metric .label {
-  gap: 2px;
-}
-.hud[data-apertado] .metric-target {
-  display: contents;
-}
-.hud[data-apertado] .metric-target-valor {
+.hud:is([data-apertado='2'], [data-apertado='3']) .metric-un,
+.hud[data-apertado='3'] .metric-target-valor {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+.hud[data-apertado='3'] .metric-target {
+  display: contents;
 }
 /* Variação no resultado da decisão: pílula com valor antigo → novo. */
 .metric-delta {
@@ -404,14 +410,38 @@ a.termo:hover {
   display: flex;
   gap: var(--space-1);
 }
-/* Reproduzir/Pausar/Repetir: largura do rótulo mais longo, para a troca não empurrar o 0,5×. */
+/* Reproduzir/Pausar/Repetir: largura do rótulo mais longo, para a troca não empurrar o 0,5×. Na faixa apertada viram
+   só ícone (quadrado do tamanho do botão; o rótulo fica no leitor de tela e no title). */
 .diagram-controls > .btn:first-child {
   min-width: 5.5rem;
+}
+.ctl-icone {
+  display: none;
+}
+.case:has(.hud[data-apertado]) .diagram-controls > .btn {
+  padding: 0 var(--space-2);
+}
+.case:has(.hud[data-apertado]) .diagram-controls > .btn:first-child {
+  min-width: 0;
+  width: var(--control-h-sm);
+  padding: 0;
+}
+.case:has(.hud[data-apertado]) .ctl-icone {
+  display: block;
+}
+.case:has(.hud[data-apertado]) .ctl-rotulo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 /* Janela estreita: o painel de conta fica no fluxo entre métricas e diagrama, então os controles
    voltam ao topo do diagrama (depois da regra base, para valer). */
 @media (max-width: 45em) {
-  .hud-wrap.tem-controles { padding-right: 0; }
+  .hud-wrap.tem-controles,
+  .hud-wrap.tem-controles:has(> .hud[data-apertado]) { padding-right: 0; }
   .diagram-controls { top: 0; }
 }
 /* Movimento reduzido: o servidor não sabe a preferência e manda os controles; o CSS os esconde até o React tirá-los. */
@@ -1818,6 +1848,12 @@ a.termo:hover {
 .kind-nota .node-badge {
   top: -1.2rem;
   right: -1.4rem;
+}
+/* Nota no canto do palco: o selo encosta na pílula, para não sair pela borda nem pelo canto arredondado (o palco corta). */
+.stage-notes .node-badge {
+  top: -0.25rem;
+  right: -0.25rem;
+  z-index: 1; /* acima da pílula, que agora ele cobre em parte */
 }
 /* Duas colunas: legenda e "Componentes e ligações" numa régua só embaixo do palco (legenda à esquerda, botão à
    direita, como na coluna única); os controles ficam na linha das métricas. */

@@ -105,16 +105,20 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
   // A borda que esconde métricas esmaece (l, r ou lr): sem barra visível, é o sinal de que a faixa rola.
   const [hudRola, setHudRola] = useState(false);
   const [hudFade, setHudFade] = useState('');
-  // Faixa que não cabe com as metas à vista fica apertada: a meta sai da pílula (fica no title, no leitor de tela e,
-  // fora da meta, o ✗), para os números que o texto cita caberem numa linha só. Decide pela largura com as metas,
-  // não pela atual (senão, apertada, ela caberia e voltaria a não caber).
-  const [hudApertado, setHudApertado] = useState(false);
+  // Faixa que não cabe com as metas à vista aperta em degraus, do mais folgado ao mais apertado, e fica no primeiro que
+  // cabe: 1 tira os ícones, aperta os vãos e deixa Pausar/Repetir só com ícone; 2 tira da vista a unidade da meta ao
+  // lado de um valor (fica no title e no leitor de tela); 3 tira a meta da pílula (fica o ✗ de fora da meta). Mede
+  // sempre a partir do degrau 0 (senão, apertada, ela caberia e voltaria a não caber).
+  const [hudApertado, setHudApertado] = useState(0);
   const medirHud = () => {
     const el = hudRef.current!;
-    el.removeAttribute('data-apertado');
-    const apertado = el.scrollWidth > el.clientWidth + 1;
-    if (apertado) el.setAttribute('data-apertado', '');
-    setHudApertado(apertado);
+    let n = 0;
+    for (; ; n++) {
+      if (n) el.setAttribute('data-apertado', String(n));
+      else el.removeAttribute('data-apertado');
+      if (n === 3 || el.scrollWidth <= el.clientWidth + 1) break;
+    }
+    setHudApertado(n);
     setHudRola(el.scrollWidth > el.clientWidth + 1);
     setHudFade(fadeDe(el));
   };
@@ -483,7 +487,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
               ref={hudRef}
               onScroll={medirHud}
               data-fade={hudFade || undefined}
-              data-apertado={hudApertado ? '' : undefined}
+              data-apertado={hudApertado || undefined}
               {...(hudRola && { tabIndex: 0, role: 'region', 'aria-label': t.metrics })}
             >
               <dl className="hud-list">
@@ -502,7 +506,10 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
                     typeof tgt === 'number' &&
                     (m.better === 'down' ? v > tgt : v < tgt);
                   const hasTgt = tgt !== undefined && tgt !== null;
-                  const tgtText = hasTgt ? `${m.better === 'down' ? '≤' : '≥'} ${fmt(m, tgt)}` : '';
+                  const sinal = m.better === 'down' ? '≤' : '≥';
+                  const tgtText = hasTgt ? `${sinal}${fmt(m, tgt)}` : '';
+                  // Unidade da meta à parte: na faixa apertada (degrau 2) sai da vista quando o valor ao lado já a mostra.
+                  const un = v === null || v === undefined ? undefined : 'metric-un';
                   return (
                     <div
                       key={m.id}
@@ -539,7 +546,12 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
                         {hasTgt && (
                           <span className="metric-target">
                             <span className="sr-only">meta </span>
-                            <span className="metric-target-valor">{tgtText}</span>
+                            <span className="metric-target-valor">
+                              {sinal}
+                              {m.format === 'brl' && <span className={un}>R$ </span>}
+                              {fmt({ ...m, format: m.format === 'brl' ? undefined : m.format, unit: '' }, tgt)}
+                              {m.unit && m.format !== 'brl' && <span className={un}> {m.unit}</span>}
+                            </span>
                             {worse && (
                               <>
                                 <strong aria-hidden="true"> ✗</strong>

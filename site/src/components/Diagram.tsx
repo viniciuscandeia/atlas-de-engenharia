@@ -1032,12 +1032,14 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
           <>
             {playing || vaiTocar ? (
               // Agendado: "Pausar" cancela o traço que ia começar.
-              <button type="button" className="btn btn-sm" onClick={vaiTocar ? stop : togglePause}>
-                {paused ? t.play : t.pause}
+              <button type="button" className="btn btn-sm" onClick={vaiTocar ? stop : togglePause} title={paused ? t.play : t.pause}>
+                <Icon name={paused ? 'tocar' : 'pausar'} size={16} className="ctl-icone" />
+                <span className="ctl-rotulo">{paused ? t.play : t.pause}</span>
               </button>
             ) : (
-              <button type="button" className="btn btn-sm" onClick={play}>
-                {t.replay}
+              <button type="button" className="btn btn-sm" onClick={play} title={t.replay}>
+                <Icon name="repetir" size={16} className="ctl-icone" />
+                <span className="ctl-rotulo">{t.replay}</span>
               </button>
             )}
             <button type="button" className="btn btn-sm" aria-pressed={slow} aria-label={t.slowLabel} title={t.slowLabel} onClick={() => {
