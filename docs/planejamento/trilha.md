@@ -117,7 +117,7 @@ As cinco lições estão em `site/src/cases/licoes-fundamentos.ts`, com a Padari
 
 O mural (`mural-de-avisos.ts`) ensina deploy, gatilho e estacionamento. O encurtador foi partido em dois:
 
-- **Lançamento** (`encurtador-de-url.ts`, M01, ~15 min): do pedido vago ao sistema no ar. Ensina shard (de passagem, `aprofunda: 'dividir-os-dados'`), monolito modular, microsserviços (`aprofunda: 'quando-separar-um-servico'`), base62, colisão, esqueleto ambulante, pipeline de entrega e SLO.
+- **Lançamento** (`encurtador-de-url.ts`, M01, ~15 min): do pedido vago ao sistema no ar. Ensina monolito modular, base62, colisão, esqueleto ambulante, pipeline de entrega e SLO; dividir o banco e separar em vários programas aparecem só em palavras.
 - **Crescimento** (`encurtador-crescimento.ts`, M04, ~15 min): seis meses depois, golpistas, cliques para contar e um link viral. Ensina esquema do endereço e gargalo. Bloqueio de linha passou para Edição concorrente (M03), e instância, balanceador, sem estado e N+1 passaram para Mais de um servidor (M04), e limite por origem para Limite de uso e cotas (M08), quando cada lição foi escrita; o caso agora só os revisa.
 
 Clássicos de entrevista (Alex Xu vol. 1/2, Grokking, roadmap.sh, `entrevistas/system-design`) com caso na trilha: encurtador, autenticação, notificações, feed, chat, álbum (Drive), checkout e carteira (pagamentos, ledger), API gateway e rate limiter (M08), ingressos (reserva), autocomplete e top-K, leaderboard, edição colaborativa, proximidade e corrida (entregador), streaming de vídeo, agregador de cliques, chat com LLM (assistente), gerador de IDs (M13) e métricas e alertas (M05).

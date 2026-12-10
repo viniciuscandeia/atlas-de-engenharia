@@ -22,7 +22,7 @@ export const encurtador = {
   premises: [
     { id: 'P1', text: 'Lançamento: 1.000 links/dia; leitura:escrita 100:1; pico = 2× a média.' },
     { id: 'P2', text: '500 B por link × 5 anos × 1,5 (índices) ÷ 0,7 (ocupação do disco).' },
-    { id: 'P6', text: 'Códigos base62 de 7 caracteres: 3,5 × 10¹² combinações.' },
+    { id: 'P6', text: 'Códigos de 7 letras e números: 3,5 trilhões de combinações.' },
   ],
   metrics: [
     { id: 'pico', curto: 'Pico', label: 'Pico de acessos', unit: 'rps', origem: 'calculado', better: 'neutral', format: 'dec1', icon: 'atividade' },
@@ -41,7 +41,7 @@ export const encurtador = {
       body: [
         'Um **encurtador de links** troca um endereço da web (uma **URL**) longo por um curto, como `sho.rt/abc`: quem abre o curto é levado ao longo. Sua líder pede um para o produto. Sem números, sem prazo de resposta, sem dizer o que acontece se ele cair.',
         'É assim que quase todo sistema começa: um pedido vago. A tentação é abrir o editor e desenhar caixas. Mas toda caixa que você desenhar agora é um **chute**, porque ainda não sabe o que precisa ser bom. No diagrama, o **?** é justamente isso: o sistema que ainda não existe.',
-        'Acima do diagrama fica o **painel**. Ele mostra o **pico de acessos** (quantos pedidos chegam por segundo no momento mais movimentado), a **latência p99** (quanto a resposta demora nos 1% piores casos, visto na primeira lição; aqui, medida no servidor, sem a viagem pela internet), a **disponibilidade** (quanto tempo o sistema fica no ar), o **custo** por mês, quantos **tipos de peça** há para operar e quanto tempo leva para **remover abuso** (tirar do ar um link de golpe). Cada "?" vira número nos próximos passos, menos o abuso: esse só dá para medir quando aparecer o primeiro golpe.',
+        'Acima do diagrama fica o **painel**, com seis números: pico, latência p99 (aqui medida no servidor, sem a viagem pela internet), disponibilidade, custo, tipos de peça para operar e tempo para **remover abuso** (tirar do ar um link de golpe). Cada "?" vira número no passo que o explica; o abuso, só quando aparecer o primeiro golpe.',
         'Carga e espaço em disco saem de contas; latência, disponibilidade e custo, marcados com **≈**, são estimativas plausíveis, para comparar opções.',
       ],
       callout: {
@@ -115,8 +115,7 @@ export const encurtador = {
       prompt: 'Você tem uma hora com a líder para definir o que o encurtador precisa cumprir. O que sai dessa conversa?',
       body: [
         'Um encurtador faz duas coisas: **criar** um link curto e **redirecionar** quem clica nele. Elas não têm o mesmo peso — cada link criado é clicado muitas vezes.',
-        'Além do que o sistema **faz** (as **funcionalidades**), importa **quão bem** ele faz: quão rápido responde, quanto tempo fica no ar, quanto custa manter. Cada uma dessas qualidades é um **atributo de qualidade** — e são eles, mais que a lista de funcionalidades, que decidem a **arquitetura**: quais peças o sistema tem e como elas se ligam.',
-        'Funcionalidades e atributos juntos formam os **requisitos**: o que o sistema precisa atender. Escolha o que levar para o documento de requisitos.',
+        'Além do que o sistema faz, importa quão bem faz: rapidez, tempo no ar, custo. São esses **atributos de qualidade**, mais que a lista de funções, que decidem quais peças o sistema tem e como elas se ligam. Escolha o que levar para o documento de **requisitos**.',
       ],
       options: [
         {
@@ -167,8 +166,8 @@ export const encurtador = {
       short: 'Estimativa',
       title: 'Conta de guardanapo',
       body: [
-        'Da conversa com a líder sai uma estimativa: **1.000 links criados por dia** no lançamento, cada um clicado umas 100 vezes. São 100 mil redirecionamentos por dia. Um dia tem 86.400 segundos: **1,16 requisição por segundo (rps)** em média. O tráfego não é uniforme; supondo que o horário de **pico** tenha o dobro da média, **2,3 rps**.',
-        'Cada link ocupa ~500 bytes. Em 5 anos, somando o espaço extra que o **banco de dados** (o programa que guarda os links em disco; daqui em diante, "o banco") usa para buscar rápido e uma folga para o disco não encher, dá **2 GB**. Mesmo se o produto for 10× melhor que o esperado: 23 rps e 20 GB.',
+        'Da conversa com a líder sai uma estimativa: **1.000 links criados por dia** no lançamento, cada um clicado umas 100 vezes. São 100 mil redirecionamentos por dia. Um dia tem 86.400 segundos: **1,16 requisição por segundo (rps)** em média. Sem um post que leve todos ao mesmo tempo, os cliques se espalham pelo dia; supor que o horário de **pico** tenha o dobro da média é comum nesse caso: **2,3 rps**.',
+        'Cada link ocupa ~500 bytes. Em 5 anos são ~1,8 milhão de links, ~0,9 GB. Somando o espaço extra que o banco usa para buscar rápido (×1,5) e uma folga para o disco não encher (÷0,7), dá **2 GB**. Mesmo se o produto for 10× melhor que o esperado: 23 rps e 20 GB.',
       ],
       callout: {
         tone: 'ideia',
@@ -193,8 +192,9 @@ export const encurtador = {
       title: 'Decidir agora ou adiar com gatilho',
       body: [
         'Algumas decisões são **difíceis de desfazer**: o formato do código curto (está em links impressos), o tipo de redirecionamento (mais adiante), quem é dono dos dados (qual parte do sistema guarda cada dado e é a única que pode alterá-lo). Essas precisam de cuidado agora.',
-        'Outras podem esperar, como pôr um **cache** ou **dividir o banco em várias máquinas**: nada do que você fizer agora impede de tomá-las depois. Isto é um **trade-off** — uma escolha em que ganhar uma coisa custa outra: adiar poupa trabalho hoje e exige vigiar amanhã. Para elas, não decida "sim" ou "não": anote **o número que disparará a mudança** — o **gatilho**.',
-        'Todo recurso tem um limite: quantas leituras por segundo o banco aguenta, quanto cabe no disco. O gatilho fica antes do limite — aqui, em 70% — para sobrar tempo de agir. Essa lista de decisões adiadas é o **estacionamento**, no canto do diagrama: "cache · banco a 70% do limite" lê-se "pôr cache quando o banco chegar a 70% do que aguenta".',
+        'Outras podem esperar, como pôr um **cache** ou dividir o banco em várias máquinas: nada do que você fizer agora impede de tomá-las depois. Adiar é um **trade-off**: poupa trabalho hoje e exige vigiar amanhã. Para cada decisão adiada, anote o **gatilho** no **estacionamento**.',
+        'O gatilho fica antes do limite do recurso (quantas leituras por segundo o banco aguenta, quanto cabe no disco), aqui em 70%, para sobrar tempo de agir.',
+        'No canto do diagrama, "cache · banco a 70% do limite" lê-se: pôr cache quando o banco chegar a 70% do que aguenta.',
       ],
       callout: {
         tone: 'cuidado',
@@ -230,7 +230,7 @@ export const encurtador = {
         {
           id: 'monolito-modular',
           termo: 'Monolito modular',
-          texto: 'Um programa só (**monolito**), dividido por dentro em **módulos**: partes que só se chamam por funções combinadas e não mexem nos dados umas das outras — essas são as **fronteiras**.',
+          texto: 'Um programa só (**monolito**), dividido por dentro em **módulos**. Cada módulo cuida de um assunto e só pede coisas aos outros por pedidos combinados, sem mexer nos dados deles; esses limites são as **fronteiras**.',
           formas: ['monolito'],
         },
       ],
@@ -245,7 +245,7 @@ export const encurtador = {
           id: 'micro',
           label: 'Fazer um programa para cada assunto',
           consequence:
-            'Seis tipos de peça para operar (três programas e as peças que os conectam). Cada redirecionamento atravessa a rede interna: p99 projetado em ~25 ms, contra ~14 ms num processo só. Custo ~R$ 1.100.',
+            'Seis tipos de peça para operar (três programas e as peças que os conectam). Cada redirecionamento atravessa a rede interna: p99 projetado em ~25 ms, contra ~14 ms com tudo num programa só. Custo ~R$ 1.100.',
           hud: { custo: 1100, comp: 6, p99: 25 },
           scene: {
             remove: ['q'],
@@ -386,14 +386,14 @@ export const encurtador = {
           id: 'aleatorio',
           label: 'Sortear 7 letras e números; se já existir, sortear de novo',
           consequence:
-            '3,5 trilhões de combinações. Mesmo que um dia existam 91 milhões de links, um curioso precisa de ~39 mil tentativas para achar um, e bloquear quem erra muitos códigos seguidos faz cada acerto levar horas.',
+            '3,5 trilhões de combinações. Mesmo que o produto cresça até 90 milhões de links (50 mil por dia por 5 anos), um curioso precisa de ~39 mil tentativas para achar um, e bloquear quem erra muitos códigos seguidos faz cada acerto levar horas.',
           hud: {},
         },
         {
           id: 'hash',
-          label: 'Calcular um resumo do endereço de destino e cortar em 7 caracteres',
+          label: 'Tirar o código do próprio endereço de destino: o mesmo endereço gera sempre o mesmo código',
           consequence:
-            'Esse resumo (um **hash**: a mesma URL gera sempre o mesmo código) revela se alguém já encurtou aquela URL, e cortado em 7 caracteres ainda colide: você precisa do mesmo tratamento de colisão da opção aleatória.',
+            'Quem conhece um endereço descobre se alguém já o encurtou, e com só 7 caracteres dois endereços diferentes ainda podem dar o mesmo código: você precisa do mesmo tratamento de colisão da opção aleatória.',
           hud: {},
           scene: { update: [{ id: 'app', meta: 'código: resumo da URL · revela e colide' }] },
         },
@@ -401,10 +401,10 @@ export const encurtador = {
       recommended: 'aleatorio',
       explanation: [
         'Identificador público é decisão de **mão única**: depois de impresso, você vive com ele. O aleatório não vaza volume nem ordem.',
-        'E as colisões? Com 91 milhões de links, 1 em cada ~38 mil códigos novos já existe. O índice único recusa, o App sorteia de novo, e depois de 3 tentativas seguidas desiste e avisa um erro. É raro por link, mas acontece todo dia: precisa estar no código, não ser tratado como surpresa.',
+        'E as colisões? Com 90 milhões de links, 1 em cada ~39 mil códigos novos já existe. O índice único recusa, o App sorteia de novo, e depois de 3 tentativas seguidas desiste e avisa um erro. É raro por link, mas acontece todo dia: precisa estar no código, não ser tratado como surpresa.',
         'Atenção: código difícil de adivinhar **não é proteção**: quem recebe o link, abre. Se um dia existir "link privado", ele precisa de outra proteção.',
       ],
-      callout: { tone: 'cuidado', text: 'Aleatório dificulta adivinhar; não autoriza ninguém.' },
+      callout: { tone: 'cuidado', text: 'Aleatório dificulta adivinhar; não impede quem recebeu o link de abri-lo.' },
       diff: [{ op: '~', text: 'App gera códigos aleatórios (ex.: k7Qa9Xz)' }],
       hud: {},
       scene: {
@@ -417,7 +417,7 @@ export const encurtador = {
         ],
       },
       objetivo: 2,
-      pratica: { text: 'Geradores de ids curtos aleatórios:', techs: ['nanoid', 'crypto.randomBytes + base62'] },
+      pratica: { text: 'Geradores de ids curtos aleatórios:', techs: ['nanoid'] },
       aprofundar: ['tempo-dinheiro-e-identificadores/12-identificadores-aleatorios'],
     },
     {
@@ -427,15 +427,14 @@ export const encurtador = {
       title: 'Redirecionamento permanente ou temporário?',
       prompt: 'Alguém abre o link curto e o App manda o navegador para o destino. Que tipo de resposta o App usa?',
       body: [
-        'O HTTP tem dois jeitos principais de redirecionar. **301** diz "mudou para sempre": o navegador e os servidores no caminho podem guardar a resposta e nunca mais perguntar. **302** diz "por enquanto": toda visita volta a perguntar. Toda resposta HTTP leva **cabeçalhos**: linhas extras com instruções para quem a recebe. O cabeçalho `Cache-Control: no-store` diz "não guarde esta resposta".',
-        'Lembre da meta: link malicioso removido em até 1 hora.',
+        'O HTTP tem dois códigos para mandar o navegador a outro endereço (os que começam com 3, da primeira lição). **301** diz "mudou para sempre": o navegador guarda a resposta e não pergunta mais. **302** diz "por enquanto": cada visita pergunta de novo.',
       ],
       options: [
         {
           id: '301',
           label: 'Responder 301 (permanente): o navegador guarda e não volta a perguntar',
           consequence:
-            'Quem já visitou não passa mais pelo App: um link derrubado continua levando ao golpe, e as estatísticas perdem as visitas repetidas.',
+            'Quem já visitou não passa mais pelo App: um link derrubado continua levando ao golpe até o navegador esquecer a resposta, o que pode levar semanas (no painel, 30 dias), e as estatísticas perdem as visitas repetidas.',
           hud: { abuso: 720 },
         },
         {
@@ -447,7 +446,7 @@ export const encurtador = {
       ],
       recommended: '302',
       explanation: [
-        'A meta de remoção decide. Com 301, a decisão de derrubar um link não alcança quem já tem a resposta guardada.',
+        'A meta de remoção decide. Com 301, a decisão de derrubar um link não alcança quem já tem a resposta guardada. Junto do 302 vai o aviso `Cache-Control: no-store` ("não guarde esta resposta"), para nenhum servidor no caminho guardar o redirecionamento.',
         'O preço do 302 — toda visita chega ao servidor — é pequeno com 2,3 rps, e é isso que torna possível a moderação e a contagem dos próximos passos.',
       ],
       diff: [{ op: '~', text: 'Resposta: 302 + Cache-Control: no-store' }],
@@ -470,8 +469,9 @@ export const encurtador = {
       short: 'No ar',
       title: 'Esqueleto ambulante no ar',
       body: [
-        'Antes de qualquer refinamento, o sistema mínimo vai para **produção** (o ambiente que os usuários de verdade acessam), **de ponta a ponta**: um pipeline que compila (build), testa e publica (deploy); um teste que cria e redireciona um link; cópia de segurança diária.',
-        'E você passa a **medir**: redirecionamentos, erros e latência, com um objetivo de disponibilidade de 99,9% em 28 dias — um **SLO** (objetivo de nível de serviço). Sem medição, os gatilhos do estacionamento nunca disparam.',
+        'Antes de qualquer refinamento, o sistema mínimo vai para **produção** (o ambiente que os usuários de verdade acessam) inteiro, do clique ao destino: é o **esqueleto ambulante**.',
+        'Um **pipeline** faz sozinho, a cada mudança: monta o programa, testa criando e abrindo um link de verdade, e publica (o deploy). O banco ganha cópia de segurança diária.',
+        'E você passa a **medir** redirecionamentos, erros e latência. A meta de 99,9% no ar vira um **SLO**: um número medido o tempo todo, não só escrito. Sem medição, os gatilhos do estacionamento nunca disparam.',
       ],
       conceitos: [
         {
@@ -482,12 +482,12 @@ export const encurtador = {
         {
           id: 'pipeline-de-entrega',
           termo: 'Pipeline',
-          texto: 'Sequência automática que, a cada mudança no código, compila, testa e publica.',
+          texto: 'Sequência automática que, a cada mudança no código, monta o programa, testa e publica.',
         },
         {
           id: 'slo',
           termo: 'SLO',
-          texto: 'Objetivo de nível de serviço: a meta medida que o time promete cumprir, como "99,9% das requisições respondidas em 28 dias".',
+          texto: 'Objetivo de nível de serviço: meta interna e medida que o time persegue, como "99,9% das requisições respondidas sem erro em 28 dias". A promessa ao cliente, com multa se falhar, é outra coisa: o SLA.',
         },
       ],
       callout: { tone: 'ideia', text: 'Medir vem antes de otimizar: os próximos passos só existem porque há números.' },
@@ -516,14 +516,14 @@ export const encurtador = {
           id: 'sequencia',
           label: "Numerar em sequência: 1001, 1002…, fácil de ditar no telefone",
           consequence:
-            "Fácil de ditar, mas qualquer cliente descobre quantos pedidos a loja fez (compre hoje e amanhã e subtraia) e pode tentar ver o pedido 1003 de outra pessoa.",
+            "Fácil de ditar, mas qualquer cliente descobre quantos pedidos a loja fez: compre hoje e amanhã e subtraia.",
           hud: {},
         },
         {
           id: 'aleatorio',
           label: "Sortear 8 letras e números, de novo se repetir",
           consequence:
-            "Não revela volume nem deixa adivinhar pedidos alheios; com 8 posições, colisão é rara e o índice único resolve.",
+            "Não revela quantos pedidos a loja faz; com 8 posições, colisão é rara e o índice único resolve. Para ditar, dá para deixar de fora letras confusas, como O e 0.",
           hud: {},
         },
         {
@@ -537,6 +537,7 @@ export const encurtador = {
       recommended: 'aleatorio',
       explanation: [
         "Mesmo raciocínio do código curto: identificador público é decisão de mão única. Aleatório não vaza volume, e o índice único cuida das colisões.",
+        "E ver o pedido continua exigindo provar que ele é seu: o código, sozinho, não protege nada.",
       ],
       diff: [],
       hud: {},
@@ -549,7 +550,7 @@ export const encurtador = {
       title: 'No ar, medido e com o estacionamento cheio',
       body: [
         'Do pedido vago saíram metas com número, uma conta de 2,3 por segundo no pico e um sistema de duas peças: um **App** em três módulos e um **banco relacional**. As decisões difíceis de desfazer, o formato do código e o tipo de redirecionamento, foram tomadas com cuidado; as outras foram para o estacionamento, com gatilho.',
-        'Cada decisão fica anotada numa frase: contexto, escolha, porquê. O que acontece quando o sistema é usado de verdade, com golpistas e um link viral, é o caso **Encurtador de URL: o crescimento**, no módulo 03.',
+        'Cada decisão fica anotada numa frase: contexto, escolha, porquê. O que acontece quando o sistema é usado de verdade, com golpistas e um link viral, é o caso **Encurtador de URL: o crescimento**, no módulo 04.',
       ],
       callout: {
         tone: 'ideia',

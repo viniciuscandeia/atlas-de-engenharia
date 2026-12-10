@@ -25,8 +25,8 @@ export const mural = {
     { id: 'P5', text: 'Abrir o mural = ~3 requisições (página, estilo e ícone; só texto, sem fotos).' },
   ],
   metrics: [
-    { id: 'pico', curto: 'Pico', label: 'Pico de acessos', unit: 'por s', origem: 'calculado', better: 'neutral', format: 'dec1', icon: 'atividade' },
-    { id: 'tempo', curto: 'Abre em', label: 'Tempo para abrir o mural (p99)', unit: 'ms', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'cronometro' },
+    { id: 'pico', curto: 'Pico', label: 'Pico de requisições', unit: 'req/s', origem: 'calculado', better: 'neutral', format: 'dec1', icon: 'atividade' },
+    { id: 'tempo', curto: 'Servidor', label: 'Tempo de resposta do servidor (p99, sem a rede)', unit: 'ms', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'cronometro' },
     { id: 'disp', curto: 'No ar', label: 'Disponibilidade', unit: '%', origem: 'ilustrativo', better: 'up', format: 'dec1', icon: 'escudo' },
     { id: 'custo', curto: 'Custo', label: 'Custo', unit: 'R$/mês', origem: 'ilustrativo', better: 'down', format: 'brl', icon: 'moedas' },
   ],
@@ -39,7 +39,7 @@ export const mural = {
       body: [
         'Num prédio de **120 apartamentos**, os avisos ficam num papel colado no elevador: falta d’água, assembleia, obra na garagem. Metade dos moradores não vê a tempo. O síndico pede: "um site onde eu publico o aviso e todo mundo lê no celular".',
         'É o sistema mais simples que existe: alguém escreve, muita gente lê. Mesmo assim, há escolhas: onde ele roda, onde os avisos ficam guardados, quanto custa por mês. No diagrama, o **?** é o sistema que ainda não existe.',
-        'No **painel**: o **pico de acessos** (quantas pessoas abrem o mural por segundo no momento mais movimentado), quanto tempo ele leva para **abrir**, quanto tempo fica **no ar** e quanto **custa** por mês. Cada "?" vira número nos próximos passos.',
+        'No **painel**: o **pico** (quantas requisições chegam por segundo no momento mais movimentado), quanto tempo o servidor leva para **responder**, quanto tempo o mural fica **no ar** e quanto **custa** por mês. Cada "?" vira número nos próximos passos.',
       ],
       callout: {
         tone: 'ideia',
@@ -110,43 +110,42 @@ export const mural = {
       kind: 'decisao',
       short: 'Requisitos',
       title: 'O que precisa ser bom?',
-      prompt: 'Antes de começar, você conversa com o síndico. O que vocês combinam?',
+      prompt: 'O síndico diz: "tem que abrir rápido, não pode cair e tem que ser barato". Que metas você escreve?',
       body: [
-        'Além do que o mural **faz** (publicar e mostrar avisos), importa **quão bem** ele faz: quão rápido abre, quanto tempo fica no ar, quanto custa. Cada uma dessas qualidades é um **atributo de qualidade**. São eles que decidem as peças do sistema, mais do que a lista de funções.',
-        'O que o sistema faz e quão bem, juntos, são os **requisitos**. Escolha o que levar da conversa.',
+        'Cada frase do síndico é um **atributo de qualidade**. Para ajudar a decidir, cada uma precisa virar um número que dê para medir.',
       ],
       options: [
         {
           id: 'tudo',
-          label: 'Pedir tudo no máximo: abrir na hora e nunca sair do ar (99,99%)',
+          label: 'Tudo no máximo: abrir na hora e nunca sair do ar (99,99%)',
           consequence:
             'O síndico concorda, mas "nunca sair do ar" pede máquinas de reserva e alguém de plantão. O orçamento passa de R$ 2 mil por mês — para avisar falta d’água.',
           hud: { custo: 2000 },
         },
         {
           id: 'medidos',
-          label: 'Fechar três metas com número: p99 de 2 s, 99% no ar, R$ 50 por mês',
+          label: 'p99 do servidor até 500 ms, 99% no ar, até R$ 50 por mês',
           consequence:
             'As metas viram linhas no painel. Sair do ar uma noite por mês é aceitável: o papel do elevador continua lá como reserva.',
           hud: {},
         },
         {
-          id: 'depois',
-          label: 'Combinar só as funções (publicar e ler) e deixar rapidez e custo para depois',
+          id: 'media',
+          label: 'Tempo médio de resposta até 500 ms, 99% no ar, até R$ 50 por mês',
           consequence:
-            'Você começa rápido, mas qualquer escolha parece boa porque não há com o que comparar. O custo só aparece na primeira fatura.',
+            'Na falta d’água, alguns moradores esperam segundos e a média continua verde: as muitas respostas rápidas escondem as lentas. A meta não avisa justo quando importa.',
           hud: {},
-          scene: { update: [{ id: 'q', meta: 'sem metas: nada para comparar' }] },
+          scene: { update: [{ id: 'q', meta: 'meta pela média: lentos escondidos' }] },
         },
       ],
       recommended: 'medidos',
       explanation: [
-        'Atributo de qualidade só ajuda a decidir quando tem **número**: "99 de cada 100 aberturas em até 2 segundos no celular" (o p99), não "rápido". Sem número, toda opção parece igualmente boa — ou igualmente ruim.',
+        'Atributo de qualidade só ajuda a decidir quando tem **número**, e o número de rapidez é o p99: "99 de cada 100 respostas do servidor em até 500 ms", não "rápido" nem a média.',
         'E o número depende do contexto. Um mural de condomínio que cai uma noite não prejudica ninguém; um sistema de pagamento que cai uma noite perde dinheiro. Por isso 99% aqui é uma meta boa, não preguiça.',
       ],
       diff: [{ op: '+', text: 'Metas no painel (linhas-alvo)' }],
       hud: {},
-      hudTargets: { tempo: 2000, disp: 99, custo: 50 },
+      hudTargets: { tempo: 500, disp: 99, custo: 50 },
       scene: {},
       objetivo: 0,
     },
@@ -157,21 +156,21 @@ export const mural = {
       title: 'Conta de guardanapo',
       body: [
         'Antes de escolher qualquer peça, faça a conta. 120 apartamentos com 2,5 moradores são **300 pessoas**. Num dia comum, cada uma abre o mural 2 vezes: 600 acessos por dia. Um dia tem 86.400 segundos, então a média é **menos de 1 acesso a cada 2 minutos**.',
-        'O momento que importa é o **pico**: falta d’água, todo mundo abre o mural nos mesmos 5 minutos. São 300 acessos em 300 segundos: **1 acesso por segundo**. E o espaço? Um aviso tem ~1 KB; 5 por semana, por 10 anos, dão menos de 3 MB — cabe numa foto de celular.',
+        'O momento que importa é o **pico**: falta d’água, todo mundo abre o mural nos mesmos 5 minutos. São 300 aberturas em 300 segundos, 1 por segundo, e cada abertura pede ~3 coisas ao servidor (a página, o estilo, o ícone): **3 requisições por segundo**. E o espaço? Um aviso tem ~1 KB; 5 por semana, por 10 anos, dão menos de 3 MB — cabe numa foto de celular.',
       ],
       callout: {
         tone: 'ideia',
-        text: '1 acesso por segundo no pior momento. Qualquer computador atende isso com folga — o desafio aqui não é volume.',
+        text: '3 requisições por segundo no pior momento. O menor plano da hospedagem atende ~50 — o desafio aqui não é volume.',
       },
-      diff: [{ op: '~', text: 'Pico: ? → 1 por s' }],
+      diff: [{ op: '~', text: 'Pico: ? → 3 req/s' }],
       calculo: {
         titulo: 'Pico do mural',
         icone: 'atividade',
-        linhas: ['120 apt × 2,5 = 300 pessoas', '300 acessos em 300 s'],
-        destaque: '1 acesso por segundo',
+        linhas: ['120 apt × 2,5 = 300 pessoas', '300 aberturas em 300 s = 1 por s', '× 3 requisições cada'],
+        destaque: '3 requisições por segundo',
       },
-      hud: { pico: 1 },
-      scene: { update: [{ id: 'q', meta: 'pico 1 por s · 3 MB em 10 anos' }] },
+      hud: { pico: 3 },
+      scene: { update: [{ id: 'q', meta: 'pico 3 req/s · 3 MB em 10 anos' }] },
       objetivo: 1,
     },
     {
@@ -182,7 +181,7 @@ export const mural = {
       prompt: 'O mural precisa ficar ligado dia e noite em algum computador. Onde você o coloca?',
       body: [
         'Um site é um programa rodando num computador ligado à internet, esperando requisições. Esse computador é o **servidor**. Ele pode estar em qualquer lugar: na sua casa, numa empresa que aluga máquinas, num serviço que cuida de tudo por você.',
-        'O que muda entre as opções não é a velocidade — 1 acesso por segundo qualquer um aguenta. Muda **quem cuida** quando algo dá errado: falta luz, o disco enche, sai uma atualização de segurança.',
+        'O que muda entre as opções não é a velocidade — 3 requisições por segundo qualquer um aguenta. Muda **quem cuida** quando algo dá errado: falta luz, o disco enche, sai uma atualização de segurança.',
       ],
       options: [
         {
@@ -233,7 +232,7 @@ export const mural = {
       ],
       recommended: 'gerenciada',
       explanation: [
-        'Com 1 acesso por segundo, desempenho não decide nada. O que decide é **quem acorda quando quebra**. Para um mural sem equipe técnica, a resposta certa é "a empresa de hospedagem".',
+        'Com 3 requisições por segundo, desempenho não decide nada. O que decide é **quem acorda quando quebra**. Para um mural sem equipe técnica, a resposta certa é "a empresa de hospedagem".',
         'A máquina alugada não é errada: é a escolha de quem precisa de algo que a hospedagem não oferece. Aqui não há nada assim — você pagaria mais para ter mais trabalho.',
       ],
       diff: [
@@ -263,7 +262,7 @@ export const mural = {
       prompt: 'O síndico publica um aviso e os moradores leem depois. Onde você guarda o aviso?',
       body: [
         'O programa do mural esquece tudo quando reinicia — e a hospedagem reinicia sempre que você publica uma versão nova. Os avisos precisam ficar num lugar que sobreviva a isso.',
-        'São poucos dados (3 MB em 10 anos), mas há duas pessoas escrevendo — o síndico e o zelador — e os avisos não podem sumir.',
+        'São poucos dados (3 MB em 10 anos), mas há duas pessoas escrevendo — o síndico e o zelador, que também publica avisos — e os avisos não podem sumir.',
       ],
       options: [
         {
@@ -297,7 +296,7 @@ export const mural = {
           id: 'banco',
           label: 'Gravar no banco relacional que a hospedagem oferece',
           consequence:
-            'O plano gratuito ou de R$ 15 por mês já basta. Avisos sobrevivem a atualizações, duas gravações ao mesmo tempo não se atropelam, e a hospedagem faz cópia de segurança diária.',
+            'O plano gratuito ou de R$ 15 por mês já basta. Avisos sobrevivem a atualizações, dois avisos gravados ao mesmo tempo viram duas linhas sem um apagar o outro, e a hospedagem faz cópia de segurança diária.',
           hud: { custo: 40 },
         },
       ],
@@ -330,7 +329,7 @@ export const mural = {
       body: [
         'Você escreve o programa, liga ao banco e manda para a hospedagem. Esse envio de uma versão para onde os usuários acessam é o **deploy**. Na hospedagem gerenciada, é um botão (ou um comando): ela monta a máquina, instala, liga.',
         'A página de publicar pede senha: só o síndico e o zelador entram. Como fazer isso direito, e guardar a senha com segurança, é assunto do módulo 02.',
-        'O síndico publica "Assembleia na quinta, 19h" e manda o endereço no grupo do prédio. O mural abre em ~150 ms no celular, bem abaixo da meta de 2 s. Duas peças, R$ 40 por mês.',
+        'O síndico publica "Assembleia na quinta, 19h" e manda o endereço no grupo do prédio. O servidor responde em ~150 ms, bem abaixo da meta de 500 ms. Duas peças, R$ 40 por mês.',
       ],
       conceitos: [
         {
@@ -365,12 +364,12 @@ export const mural = {
       title: 'Falta d’água: todo mundo abre ao mesmo tempo',
       body: [
         'Terça, 7h: a caixa d’água esvazia. O síndico publica o aviso e, em 5 minutos, quase o prédio inteiro abre o mural. Um morador manda no grupo: "vai aguentar?".',
-        'Volte à conta do passo 3: **1 acesso por segundo**. Mas a máquina conta requisições, não acessos: cada abertura pede ~3 coisas (a página, o estilo, o ícone). São **3 requisições por segundo**. O menor plano da hospedagem atende ~50. O mural usa 6% do que aguenta; o tempo para abrir nem muda.',
+        'A conta de guardanapo já respondeu: **3 requisições por segundo**. O menor plano da hospedagem atende ~50. O mural usa 6% do que aguenta; o tempo de resposta nem muda.',
         'A sensação de "todo mundo ao mesmo tempo" engana. É por isso que a conta vem antes do medo.',
       ],
       callout: {
         tone: 'cuidado',
-        text: '"Muita gente" é uma impressão; "1 por segundo" é um número. Decida pelo número.',
+        text: '"Muita gente" é uma impressão; "3 por segundo" é um número. Decida pelo número.',
       },
       diff: [{ op: '~', text: 'Pico de verdade: 3 req/s (6% do limite)' }],
       hud: {},
@@ -391,7 +390,7 @@ export const mural = {
       kind: 'decisao',
       short: 'Cache?',
       title: 'Precisa de cache?',
-      prompt: 'Um morador que trabalha com tecnologia sugere "pôr um cache por garantia". Veja no painel quanto o mural leva para abrir hoje. O que você faz?',
+      prompt: 'Um morador que trabalha com tecnologia sugere "pôr um cache por garantia". Veja no painel quanto o servidor leva para responder hoje. O que você faz?',
       body: [
         'Cada vez que um morador abre o mural, o programa pergunta ao banco quais são os avisos. Como os avisos mudam pouco, dá para guardar a resposta pronta e não perguntar de novo — isso é um **cache**.',
         'Cache é uma das peças mais úteis que existem. A pergunta é se ela resolve algum problema **deste** sistema.',
@@ -414,7 +413,7 @@ export const mural = {
           id: 'por-cache',
           label: 'Pôr o cache agora, por garantia, antes que alguém reclame',
           consequence:
-            'O mural abre em 60 ms em vez de 150 — ninguém percebe a diferença. Em troca, mais uma peça para pagar (R$ 20) e um defeito novo: o síndico corrige um aviso e, por alguns minutos, os moradores ainda veem o antigo.',
+            'O servidor responde em 60 ms em vez de 150 — ninguém percebe a diferença. Em troca, mais uma peça para pagar (R$ 20) e um defeito novo: o síndico corrige um aviso e, por alguns minutos, os moradores ainda veem o antigo.',
           hud: { tempo: 60, custo: 60 },
           scene: {
             add: [{ id: 'cache', kind: 'cache', label: 'Cache', col: 3, row: 2 }],
@@ -428,7 +427,7 @@ export const mural = {
         },
         {
           id: 'nao',
-          label: 'Não pôr agora; voltar aqui se abrir passar de 1 s no pico',
+          label: 'Não pôr agora; voltar aqui se o p99 passar de 500 ms no pico',
           consequence:
             'Nenhuma peça nova, nenhum defeito novo. A decisão não some: fica no estacionamento, no canto do diagrama, com o número que a traz de volta.',
           hud: {},
@@ -447,7 +446,7 @@ export const mural = {
         'O cache resolveria um problema que o número diz que **não existe**. Cada peça a mais custa dinheiro, pede cuidado e traz defeitos próprios — aqui, mostrar aviso velho.',
         'Não pôr não é esquecer: o **gatilho** diz exatamente quando a resposta muda. Se o prédio virar um bairro inteiro, você volta aqui com um número na mão.',
       ],
-      diff: [{ op: '+', text: 'Estacionamento: cache, se abrir passar de 1 s no pico' }],
+      diff: [{ op: '+', text: 'Estacionamento: cache, se o p99 passar de 500 ms no pico' }],
       hud: {},
       scene: {
         add: [
@@ -458,7 +457,7 @@ export const mural = {
             col: 0,
             row: 1,
             state: 'adiado',
-            parts: ['cache · se abrir passar de 1 s no pico'],
+            parts: ['cache · se o p99 passar de 500 ms no pico'],
           },
         ],
       },
@@ -476,7 +475,7 @@ export const mural = {
       diff: [{ op: '~', text: 'Trocas anotadas' }],
       hud: {},
       scene: {
-        update: [{ id: 'park', parts: ['cache · se abrir passar de 1 s no pico', 'outra hospedagem · se o preço passar de R$ 50'] }],
+        update: [{ id: 'park', parts: ['cache · se o p99 passar de 500 ms no pico', 'outra hospedagem · se o preço passar de R$ 50'] }],
       },
     },
     {
@@ -494,14 +493,14 @@ export const mural = {
           id: 'igual',
           label: "Sim: um mural é simples, e o resto foi decidido",
           consequence:
-            "2 mil sócios em 2 minutos são ~17 acessos por segundo, ~50 requisições: o plano menor no limite. O jogo chega e o mural trava.",
+            "2 mil sócios em 2 minutos são ~17 aberturas por segundo, ~50 requisições: o plano menor no limite. O jogo chega e o mural trava.",
           hud: {},
         },
         {
           id: 'conta',
           label: "Refazer a conta antes: dá ~50 por segundo",
           consequence:
-            "2 mil em 120 s, 3 requisições cada: ~50 por segundo, 100% do plano menor. Agora o gatilho dispara: plano maior ou cache, com o número na mão.",
+            "2 mil em 120 s, 3 requisições cada: ~50 por segundo, 100% do plano menor, bem acima dos 60–70%. Plano maior antes do primeiro jogo, com o número na mão.",
           hud: {},
         },
         {
@@ -514,7 +513,7 @@ export const mural = {
       ],
       recommended: 'conta',
       explanation: [
-        "As decisões do mural valiam para 1 acesso por segundo. Mudou o número, refaça a conta: as mesmas perguntas, outra resposta.",
+        "As decisões do mural valiam para 3 requisições por segundo. Mudou o número, refaça a conta: as mesmas perguntas, outra resposta.",
       ],
       diff: [],
       hud: {},
@@ -526,8 +525,8 @@ export const mural = {
       short: 'Resumo',
       title: 'O mural pronto',
       body: [
-        'Duas peças — o programa e o banco, ambos cuidados pela hospedagem — atendem 300 moradores por R$ 40 por mês, abrindo em 150 ms. Tudo saiu de três números: **1 acesso por segundo** no pico, **3 MB** em 10 anos, **99%** no ar é suficiente.',
-        'O que fica para o próximo caso: quando o volume é 1.000 vezes maior, as mesmas perguntas têm respostas diferentes. É o que o **encurtador de URL** mostra.',
+        'Duas peças — o programa e o banco, ambos cuidados pela hospedagem — atendem 300 moradores por R$ 40 por mês, respondendo em 150 ms. Tudo saiu de três números: **3 requisições por segundo** no pico, **3 MB** em 10 anos, **99%** no ar é suficiente.',
+        'O que fica para o próximo caso: quando o volume diário é ~170 vezes maior (100 mil acessos contra 600), o pico ainda cabe numa máquina, mas algumas decisões ficam difíceis de desfazer. É o que o **encurtador de URL** mostra.',
       ],
       callout: {
         tone: 'ideia',
