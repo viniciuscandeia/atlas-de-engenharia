@@ -25,7 +25,7 @@ const NARROW = 720; // px: abaixo disso o eixo gira (camadas viram linhas)
  *  textos; uma câmera (escala + deslocamento, animados) enquadra os nós do passo no palco. */
 const S0 = 80;
 const ZOOM_MIN = 0.6;
-const ZOOM_MAX = 1.4; // poucos nós: a câmera aproxima em vez de deixar o palco vazio
+const ZOOM_MAX = 2; // poucos nós: a câmera aproxima em vez de deixar o palco vazio (o texto não cresce: CSS divide por --zoom)
 /** Vista iso: a coluna do caso anda para a direita (2S por coluna) e a linha para baixo (2S); colunas ímpares
  *  descem meio passo (S). Assim uma fileira do caso vira zigue-zague sobre a grade em losango, não uma reta
  *  diagonal, e vizinhos ficam ligados por um trecho no eixo da grade (inclinação ±1/2).
@@ -50,9 +50,42 @@ interface Props {
   reduce: boolean;
   /** O palco assentou depois da troca de passo (câmera, entradas e ligações), antes do traço. */
   onSettle?: () => void;
+  /** Px no topo do palco cobertos por um painel (conta do passo): a câmera enquadra as peças abaixo dele. */
+  reservaTopo?: number;
 }
 
 const STATE_TEXT: Record<string, string> = { sobrecarga: 'sobrecarga', falha: 'ameaça', adiado: 'decisões adiadas' };
+/** Estado como marca: glifo colorido + palavra, no mesmo estilo das outras linhas secundárias. */
+const STATE_GLYPH: Record<string, string> = { sobrecarga: '▲', falha: '×', adiado: '◆' };
+
+/** Linhas secundárias do nó (medidor de carga, estado, meta, notas do traço), um estilo só. Também na galeria. */
+export function NodeChips({ e, notes }: { e: Entity; notes?: string[] }) {
+  return (
+    <>
+      {e.state === 'sobrecarga' && e.carga !== undefined && (
+        <span className="node-load">
+          <Icon name="medidor" size={12} />
+          <span className="node-load-bar">
+            <span style={{ inlineSize: `${Math.min(100, Math.max(0, e.carga))}%` }} />
+          </span>
+          {e.carga}%
+        </span>
+      )}
+      {e.state && STATE_GLYPH[e.state] && (
+        <span className={`node-state is-${e.state}`}>
+          <span className="node-state-glyph" aria-hidden="true">{STATE_GLYPH[e.state]}</span>
+          {STATE_TEXT[e.state]}
+        </span>
+      )}
+      {e.meta && <span className="node-meta">{e.meta}</span>}
+      {notes?.map((n, i) => (
+        <span key={i} className="node-note">
+          {n}
+        </span>
+      ))}
+    </>
+  );
+}
 const HOP_TEXT: Record<Hop['kind'], string> = { req: 'requisição', res: 'resposta', falha: 'falha', hit: 'acerto de cache', fila: 'mensagem' };
 
 /** Fração (0–1) de p→q onde o segmento cruza u→v; null se não cruza. */
@@ -204,7 +237,7 @@ function trim(p: Pt, q: Pt, e: Entity): Pt {
   return t < len ? { x: p.x + ux * t, y: p.y + uy * t } : p;
 }
 
-export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false, trace, playKey, reduce, onSettle }: Props) {
+export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false, trace, playKey, reduce, onSettle, reservaTopo = 0 }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -367,6 +400,9 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
   const seen = useRef(new WeakSet<Element>());
   // Vista iso: pílula de cada peça no mundo (px), medida no DOM; a ligação que chega por baixo para nela.
   const [pills, setPills] = useState<Record<string, Box>>({});
+  // O traço é agendado antes da medida das pílulas: lê a mais recente, senão o pacote passava da ponta do fio.
+  const pillsRef = useRef(pills);
+  pillsRef.current = pills;
   useLayoutEffect(() => {
     const st = stageRef.current;
     // Só anima mudança de célula; troca de vista (ou redimensionar) não.
@@ -467,7 +503,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
   const cut = (p: Pt, q: Pt, id: string): Pt => {
     const e = byId.get(id);
     if (!e) return p;
-    if (iso) return clipAt(trim(p, q, e), q, pills[id]);
+    if (iso) return clipAt(trim(p, q, e), q, pillsRef.current[id]);
     const n = nodeRefs.current.get(id);
     const len = Math.hypot(q.x - p.x, q.y - p.y);
     if (!n || !len) return p;
@@ -507,14 +543,16 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
       let px = pts.map((p) => ({ x: (p.x / 100) * box.w, y: (p.y / 100) * box.h }));
       px = [cut(px[0], px[1], l!.from), ...px.slice(1, -1), cut(px[px.length - 1], px[px.length - 2], l!.to)];
       if (hop.reverse) px.reverse();
-      return [{ hop, i, px }];
+      // Falha que chega a uma peça em sobrecarga: recusada na borda (o pacote some ali, não atravessa a peça).
+      const recusa = hop.kind === 'falha' && byId.get(hop.reverse ? l!.from : l!.to)?.state === 'sobrecarga';
+      return [{ hop, i, px, recusa }];
     });
     const T = (p: Pt) => `translate(${p.x}px, ${p.y}px)`;
     const dot = el.firstElementChild as HTMLElement;
     el.getAnimations({ subtree: true }).forEach((a) => a.cancel()); // fill acumularia a cada vez
     el.hidden = false;
     // Uma passada só (R ou Repetir tocam de novo); as notas aparecem salto a salto.
-    for (const [n, { hop, i, px }] of hops.entries()) {
+    for (const [n, { hop, i, px, recusa }] of hops.entries()) {
       const dist = px.slice(1).reduce((s, p, k) => s + Math.hypot(p.x - px[k].x, p.y - px[k].y), 0);
       // Velocidade na tela: o mundo iso está na escala da câmera.
       const dur = Math.min(HOP_MAX, Math.max(HOP_MIN, ((dist * (iso ? cam.k : 1)) / SPEED) * 1000));
@@ -527,10 +565,10 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
       // Esmaece só ao sair da primeira peça e ao chegar na última; no meio fica à vista.
       const f = FADE / dur;
       const fade = [
-        { opacity: n === 0 ? 0 : 1 },
+        { opacity: n === 0 || hops[n - 1].recusa ? 0 : 1 },
         { opacity: 1, offset: f },
         { opacity: 1, offset: 1 - f },
-        { opacity: n === hops.length - 1 ? 0 : 1 },
+        { opacity: n === hops.length - 1 || recusa ? 0 : 1 },
       ];
       el.getAnimations({ subtree: true }).forEach((a) => a.cancel());
       const anims = [
@@ -540,6 +578,24 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
       anims.forEach((x) => (x.playbackRate = slowRef.current ? 0.5 : 1));
       if (!(await run(anims[0]))) return;
       setArrived(i + 1);
+      if (recusa) {
+        // Anel (450 ms) e estouro com × (650 ms) na borda; o próximo pacote sai do começo do fio dele.
+        const rj = el.querySelector<HTMLElement>('.reject')!;
+        rj.style.transform = T(px[px.length - 1]);
+        const [ring, burst, x] = [...rj.children];
+        const fx = [
+          ring.animate([{ scale: 0.8, opacity: 0.9 }, { scale: 2, opacity: 0 }], { duration: 450, easing: 'ease-out', fill: 'both' }),
+          burst.animate([{ scale: 0.7, opacity: 1 }, { scale: 1.25, opacity: 0.8, offset: 0.35 }, { scale: 2.3, opacity: 0 }], {
+            duration: 650,
+            easing: 'ease-out',
+            fill: 'both',
+          }),
+          x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 650, easing: 'ease-out', fill: 'both' }),
+        ];
+        fx.forEach((a) => (a.playbackRate = slowRef.current ? 0.5 : 1));
+        if (!(await run(fx[1]))) return;
+        continue;
+      }
       // Na peça: pulso, passando (por baixo dela) até onde sai o próximo fio.
       const nxt = hops[n + 1];
       if (
@@ -628,10 +684,14 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
         });
         setPills((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
       }
-      // Sólido: só o miolo (o SVG tem folga em volta do desenho).
+      // Sólido: a caixa do que está desenhado (o SVG tem folga em volta), sem os cantos de fora do losango.
       const solids = [...st.querySelectorAll('.node .block')].map((b) => {
-        const r = R(b);
-        return new DOMRect(r.x + r.width * 0.12, r.y + r.height * 0.12, r.width * 0.76, r.height * 0.76);
+        const rs = [...b.children].filter((c) => !c.classList.contains('iso-shadow')).map(R).filter((r) => r.width && r.height);
+        if (!rs.length) return R(b);
+        const [x0, y0] = [Math.min(...rs.map((r) => r.left)), Math.min(...rs.map((r) => r.top))];
+        const [x1, y1] = [Math.max(...rs.map((r) => r.right)), Math.max(...rs.map((r) => r.bottom))];
+        const ix = (x1 - x0) * 0.1;
+        return new DOMRect(x0 + ix, y0, x1 - x0 - 2 * ix, y1 - y0);
       });
       const area = (a: DOMRect, o: DOMRect) =>
         Math.max(0, Math.min(a.right, o.right + 3) - Math.max(a.left, o.left - 3)) *
@@ -665,35 +725,47 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
         el.style.translate = `${x + dx}px ${y + dy}px`;
         return new DOMRect(r.x + dx, r.y + dy, r.width, r.height);
       };
-      for (const c of chipEls) chips.push(inside(c, nudge(c, [...fixed, ...solids, ...chips], [0, -0.5, 0.5], [0, -1, -2, -3, -4])));
+      const badges = [...st.querySelectorAll('.node-badge')].map(R);
+      for (const c of chipEls) chips.push(inside(c, nudge(c, [...fixed, ...solids, ...badges, ...chips], [0, -0.5, 0.5], [0, -1, -2, -3, -4])));
       // Notas: as de canto (.stage-notes) e as presas a uma ligação, que ficam na grade.
       const notes = [...st.querySelectorAll('.stage-notes, .node.kind-nota > .node-pill')].map(R);
       const obstacles = [...fixed, ...solids, ...chips, ...notes];
-      // Rótulos de ligação: candidatos perto do ponto da rota.
-      // Perto da rota primeiro; sem lugar livre, encolhe para só o número (o texto está em "Componentes e ligações");
-      // a busca larga é o último recurso, porque um rótulo longe parece de outra ligação.
-      const near: [number[], number[]] = [[0, -0.5, 0.5, -1, 1], [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5]];
-      const wide: [number[], number[]] = [[0, -0.5, 0.5, -1, 1, -1.5, 1.5], [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7]];
+      // Rótulos de ligação: já estão sobre o fio (render). Se colidem, deslizam ao longo do próprio trecho (até data-room)
+      // e só então para o lado, perpendicular ao fio. Sem lugar livre: só o número (o texto está em "Componentes e
+      // ligações"); ainda sem lugar, a posição de menor sobreposição.
       const placed: DOMRect[] = [];
       labels.forEach((l) => l.classList.remove('is-short'));
       for (const l of labels) {
         const obs = [...obstacles, ...placed];
-        const free = (r: DOMRect) => obs.every((o) => area(r, o) === 0);
-        // nudge mede a partir da posição atual: zera o deslocamento antes de cada tentativa.
-        const tryAt = (c: [number[], number[]]) => {
+        const [ux, uy, room] = ['ux', 'uy', 'room'].map((k) => Number(l.dataset[k]) || 0);
+        const pick = () => {
           l.style.translate = '';
-          return nudge(l, obs, ...c);
+          const b = R(l);
+          const step = b.height / 2 + 2;
+          const along = [0];
+          for (let t = 8; t <= room; t += 8) along.push(t, -t);
+          const cands = [
+            ...along.map((t) => [ux * t, uy * t]),
+            ...[1, -1, 2, -2, 3, -3].map((k) => [-uy * k * step, ux * k * step]),
+          ];
+          let best = { dx: 0, dy: 0, cost: Infinity };
+          for (const [dx, dy] of cands) {
+            const cost = obs.reduce((sum, o) => sum + area(new DOMRect(b.x + dx, b.y + dy, b.width, b.height), o), 0);
+            if (cost < best.cost) best = { dx, dy, cost };
+            if (!cost) break;
+          }
+          l.style.translate = `${best.dx}px ${best.dy}px`;
+          return { r: new DOMRect(b.x + best.dx, b.y + best.dy, b.width, b.height), cost: best.cost };
         };
-        let r = tryAt(near);
-        if (!free(r) && l.querySelector('.route-n') && l.querySelector('.link-text')) {
+        let { r, cost } = pick();
+        if (cost && l.querySelector('.route-n') && l.querySelector('.link-text')) {
           l.classList.add('is-short');
-          r = tryAt(near);
+          const short = pick();
+          if (short.cost) {
+            l.classList.remove('is-short');
+            r = pick().r;
+          } else r = short.r;
         }
-        if (!free(r)) {
-          l.classList.remove('is-short');
-          r = tryAt(wide);
-        }
-        // A busca larga pode empurrar o rótulo para fora do palco (320 px): volta para dentro.
         placed.push(inside(l, r));
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -707,7 +779,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scene, size.w, size.h, arrived, iso, trace]);
+  }, [scene, size.w, size.h, arrived, iso, trace, pills]);
 
   // Toca uma vez ao entrar no passo, quando o palco assenta (fim real das animações, não um tempo fixo).
   // Pausar para; R e Repetir tocam de novo; movimento reduzido não anima. O assentar vale com ou sem traço
@@ -814,10 +886,11 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
     const [x0, x1] = [Math.min(...pts.map((p) => p.x)) - 1.4 * S - z, Math.max(...pts.map((p) => p.x)) + 1.4 * S + z];
     const [y0, y1] = [Math.min(...pts.map((p) => p.y)) - 1.4 * S - 2 * z, Math.max(...pts.map((p) => p.y)) + 1.2 * S + z];
     const [cx, cy] = [(x0 + x1) / 2, (y0 + y1) / 2];
+    const padT = Math.min(reservaTopo, size.h * 0.3);
     const frame = (padL: number) => {
-      const w = size.w - padL;
-      const k = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, w / (x1 - x0), size.h / (y1 - y0)));
-      return { k, tx: padL + w / 2 - k * cx, ty: size.h / 2 - k * cy, cx, cy };
+      const [w, h] = [size.w - padL, size.h - padT];
+      const k = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, w / (x1 - x0), h / (y1 - y0)));
+      return { k, tx: padL + w / 2 - k * cx, ty: padT + h / 2 - k * cy, cx, cy };
     };
     // Notas do canto (~240 × 150 px): vão para o primeiro canto do palco sem nó; sem canto livre,
     // ficam embaixo à esquerda e a câmera enquadra os nós na faixa à direita delas.
@@ -842,19 +915,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
           const mark: Mark = !scene.entities.includes(e) ? 'removido' : marks.get(e.id);
           // Vista iso: estado, meta e notas viram chips acima do sólido; a pílula embaixo fica só com o nome.
           const chipsOut = iso && e.kind !== 'nota';
-          const chips = (
-            <>
-              {e.state === 'sobrecarga' && <span className="node-state tone-atencao">sobrecarga</span>}
-              {e.state === 'falha' && <span className="node-state tone-ameaca">× ameaça</span>}
-              {e.state === 'adiado' && <span className="node-state tone-decisao">decisões adiadas</span>}
-              {e.meta && <span className="node-meta">{e.meta}</span>}
-              {notes.get(e.id)?.map((n, i) => (
-                <span key={i} className="node-note">
-                  {n}
-                </span>
-              ))}
-            </>
-          );
+          const chips = <NodeChips e={e} notes={notes.get(e.id)} />;
           return (
             <div
               key={e.id}
@@ -872,6 +933,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
                     } as React.CSSProperties
               }
             >
+              {e.state === 'sobrecarga' && <span className="node-glow" aria-hidden="true" />}
               {e.kind !== 'nota' && <Block kind={e.kind} />}
               {mark && (
                 <span className="node-badge" aria-hidden="true">
@@ -893,6 +955,21 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
             </div>
           );
   };
+
+  /** Traçado de cada ligação como é desenhado, em px do mundo (iso: para no contorno do sólido e na pílula). Serve ao
+   *  fio e ao rótulo, que fica sobre ele. */
+  const wires = new Map<string, Pt[]>();
+  for (const l of scene.links) {
+    const pct = path(l);
+    if (!pct) continue;
+    const pts = pct.map((p) => ({ x: (p.x / 100) * box.w, y: (p.y / 100) * box.h }));
+    if (iso) {
+      const [p1, q1] = [pts[1], pts[pts.length - 2]];
+      pts.splice(0, 1, clipAt(trim(pts[0], p1, byId.get(l.from)!), p1, pills[l.from]));
+      pts.splice(pts.length - 1, 1, clipAt(trim(pts[pts.length - 1], q1, byId.get(l.to)!), q1, pills[l.to]));
+    }
+    wires.set(l.id, pts);
+  }
 
   return (
     <div className="diagram">
@@ -920,7 +997,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
         )}
       </div>
       <div
-        className={`stage is-${mode}`}
+        className={`stage is-${mode}${playing && !paused ? ' is-tocando' : ''}`}
         ref={stageRef}
         style={{ '--cell': `${cell}px`, '--span-c': bands } as React.CSSProperties} role="img" aria-label="Diagrama da arquitetura neste passo (descrição em texto abaixo)">
         <IsoDefs />
@@ -979,20 +1056,8 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
           aria-hidden="true"
         >
           {scene.links.map((l) => {
-            const pct = path(l);
-            if (!pct) return null;
-            let pts = pct.map((p) => ({ x: (p.x / 100) * box.w, y: (p.y / 100) * box.h }));
-            // Vista iso: a ligação para no contorno do sólido (folga de 4 px) e chega com seta.
-            if (iso) {
-              const a = byId.get(l.from)!;
-              const b = byId.get(l.to)!;
-              const [p1, q1] = [pts[1], pts[pts.length - 2]];
-              pts = [
-                clipAt(trim(pts[0], p1, a), p1, pills[l.from]),
-                ...pts.slice(1, -1),
-                clipAt(trim(pts[pts.length - 1], q1, b), q1, pills[l.to]),
-              ];
-            }
+            const pts = wires.get(l.id);
+            if (!pts) return null;
             const d = toD(pts, iso ? 10 : 0);
             // Vista iso, ligação sólida: a linha é desenhada (pathLength 1 + dashoffset) e a ponta só aparece
             // quando o traço chega. A ponta é um path próprio: um marcador apareceria antes da linha.
@@ -1027,117 +1092,63 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
             );
           })}
         </svg>
-        {(() => {
-          // Rótulo no maior trecho livre da própria rota (sem desenho nas pontas nem cruzamento);
-          // se não couber, quebra em vez de invadir. Depois, afastamento simples entre rótulos.
-          const placed: { x0: number; x1: number; y: number }[] = [];
-          const CH = 7.4; // px por caractere (mono, rótulo)
-          const LINE = 24; // px: altura da pílula com selo (22) + folga
-          const routes = scene.links.map(path);
-          const px = (p: { x: number; y: number }) => ({ x: (p.x / 100) * box.w, y: (p.y / 100) * box.h });
-          const segs = (pts: { x: number; y: number }[]) => pts.slice(1).map((q, k) => [px(pts[k]), px(q)] as const);
-          return scene.links.map((l, i) => {
-            const pts = routes[i];
-            if (!pts) return null;
-            const n = routeNumber.get(l.id);
-            // No eixo girado não há espaço para o texto: fica só o número da rota (texto completo abaixo).
-            const text = narrow ? undefined : l.label;
-            if (!text && n === undefined) return null;
-            const half = (((text?.length ?? 0) + (n !== undefined ? 2 : 0)) * CH) / 2 + 6;
-            const w = 2 * half;
-            if (iso) {
-              // Vista iso: trechos diagonais. Rótulo no meio do maior trecho livre (sem cruzamento e longe
-              // dos sólidos nas pontas); afastamento simples entre rótulos.
-              const own = segs(pts);
-              let at: { free: number; x: number; y: number } | null = null;
-              own.forEach(([p, q], k) => {
-                const len = Math.hypot(q.x - p.x, q.y - p.y);
-                if (len < 1) return;
-                const cuts = [k === 0 ? cell * 0.45 : 0, len - (k === own.length - 1 ? cell * 0.45 : 0)];
-                routes.forEach((r, j) => {
-                  if (!r || j === i) return;
-                  segs(r).forEach(([u, v]) => {
-                    const d = crossAt(p, q, u, v);
-                    if (d !== null && d * len > cuts[0] && d * len < cuts[1]) cuts.push(d * len);
-                  });
-                });
-                cuts.sort((x, y) => x - y);
-                for (let j = 1; j < cuts.length; j++) {
-                  const free = cuts[j] - cuts[j - 1];
-                  const m = (cuts[j] + cuts[j - 1]) / 2;
-                  if (free > 0 && (!at || free > at.free))
-                    at = { free, x: p.x + ((q.x - p.x) * m) / len, y: p.y + ((q.y - p.y) * m) / len };
-                }
+        {scene.links.map((l) => {
+          // Rótulo centrado sobre o fio (a pílula cobre o fio), no meio do trecho reto mais longo e livre do traçado
+          // desenhado: sem cruzar outra ligação e longe das pontas. Colisão é com o DOM medido (efeito abaixo): primeiro
+          // desliza ao longo do trecho (data-ux/uy, até data-room), só depois para o lado.
+          const own = wires.get(l.id);
+          if (!own) return null;
+          const n = routeNumber.get(l.id);
+          // No eixo girado não há espaço para o texto: fica só o número da rota (texto completo abaixo).
+          const text = narrow ? undefined : l.label;
+          if (!text && n === undefined) return null;
+          const end = iso ? 8 : cell * 0.43; // iso: o traçado já para no sólido e na pílula; plano: vai de centro a centro
+          let at = { free: -1, x: (own[0].x + own[own.length - 1].x) / 2, y: (own[0].y + own[own.length - 1].y) / 2, ux: 1, uy: 0 };
+          own.slice(1).forEach((q, k) => {
+            const p = own[k];
+            const len = Math.hypot(q.x - p.x, q.y - p.y);
+            if (len < 1) return;
+            const cuts = [k === 0 ? end : 0, len - (k === own.length - 2 ? end : 0)];
+            wires.forEach((r, id) => {
+              if (id === l.id) return;
+              r.slice(1).forEach((v, j) => {
+                const c = crossAt(p, q, r[j], v);
+                if (c !== null && c * len > cuts[0] && c * len < cuts[1]) cuts.push(c * len);
               });
-              const a0 = px(pts[0]);
-              const a1 = px(pts[pts.length - 1]);
-              const c = (at as { x: number; y: number } | null) ?? { x: (a0.x + a1.x) / 2, y: (a0.y + a1.y) / 2 };
-              let y = c.y;
-              while (placed.some((r) => Math.abs(r.y - y) < LINE && c.x - half < r.x1 && c.x + half > r.x0)) y += LINE;
-              placed.push({ x0: c.x - half, x1: c.x + half, y });
-              return (
-                <span
-                  key={l.id}
-                  className="link-label"
-                  data-link={l.id}
-                  style={{ left: `${(c.x / box.w) * 100}%`, top: `${(y / box.h) * 100}%` }}
-                  aria-hidden="true"
-                >
-                  {n !== undefined && <span className="route-n">{n + 1}</span>}
-                  {text && <span className="link-text">{text}</span>}
-                </span>
-              );
-            }
-            let best: { fit: number; free: number; hz: boolean; x: number; y: number } | null = null;
-            const own = segs(pts);
-            own.forEach(([p, q], k) => {
-              const hz = Math.abs(p.y - q.y) < 0.5;
-              const len = Math.hypot(q.x - p.x, q.y - p.y);
-              if (len < 1) return;
-              const cuts = [k === 0 ? cell * 0.43 : 0, len - (k === own.length - 1 ? cell * 0.43 : 0)];
-              routes.forEach((r, j) => {
-                if (!r || j === i) return;
-                segs(r).forEach(([s, t]) => {
-                  if (Math.abs(s.y - t.y) < 0.5 === hz) return;
-                  const c = hz ? p.y : p.x;
-                  const [m0, m1] = hz ? [s.y, t.y] : [s.x, t.x];
-                  const d = Math.abs(hz ? s.x - p.x : s.y - p.y);
-                  if (c > Math.min(m0, m1) - 1 && c < Math.max(m0, m1) + 1 && d > cuts[0] && d < cuts[1]) cuts.push(d);
-                });
-              });
-              cuts.sort((x, y) => x - y);
-              for (let j = 1; j < cuts.length; j++) {
-                const free = cuts[j] - cuts[j - 1] - 8;
-                const fit = hz ? Math.min(free, w) : w <= 40 ? Math.min(free, w) : 0; // em trecho vertical só cabe número
-                const m = (cuts[j] + cuts[j - 1]) / 2;
-                if (free > 0 && (!best || fit > best.fit || (fit === best.fit && free > best.free)))
-                  best = { fit, free, hz, x: p.x + ((q.x - p.x) * m) / len, y: p.y + ((q.y - p.y) * m) / len };
-              }
             });
-            const a0 = pts[Math.floor((pts.length - 1) / 2)];
-            const a1 = pts[Math.ceil((pts.length - 1) / 2)];
-            const b = best as { fit: number; free: number; hz: boolean; x: number; y: number } | null;
-            const mid =
-              b && b.fit > 0 && box.w
-                ? { x: (b.x / box.w) * 100, y: (b.y / box.h) * 100 }
-                : { x: (a0.x + a1.x) / 2, y: (a0.y + a1.y) / 2 };
-            const maxWidth = b && b.hz && b.fit > 0 && b.free < w ? Math.max(b.free, 48) : undefined;
-            const x = (mid.x / 100) * box.w;
-            let y = (mid.y / 100) * box.h;
-            while (placed.some((r) => Math.abs(r.y - y) < LINE && x - half < r.x1 && x + half > r.x0)) y += LINE;
-            placed.push({ x0: x - half, x1: x + half, y });
-            const top = box.h ? (y / box.h) * 100 : mid.y;
-            return (
-              <span key={l.id} className="link-label" style={{ left: `${mid.x}%`, top: `${top}%`, maxWidth }} aria-hidden="true">
-                {n !== undefined && <span className="route-n">{n + 1}</span>}
-                {text && <span className="link-text">{text}</span>}
-              </span>
-            );
+            cuts.sort((x, y) => x - y);
+            for (let j = 1; j < cuts.length; j++) {
+              const free = cuts[j] - cuts[j - 1];
+              const m = (cuts[j] + cuts[j - 1]) / 2;
+              if (free > at.free)
+                at = { free, x: p.x + ((q.x - p.x) * m) / len, y: p.y + ((q.y - p.y) * m) / len, ux: (q.x - p.x) / len, uy: (q.y - p.y) / len };
+            }
           });
-        })()}
+          return (
+            <span
+              key={l.id}
+              className="link-label"
+              data-link={l.id}
+              data-ux={at.ux.toFixed(3)}
+              data-uy={at.uy.toFixed(3)}
+              data-room={Math.max(0, at.free / 2).toFixed(0)}
+              style={{ left: `${box.w ? (at.x / box.w) * 100 : 50}%`, top: `${box.h ? (at.y / box.h) * 100 : 50}%` }}
+              aria-hidden="true"
+            >
+              {n !== undefined && <span className="route-n">{n + 1}</span>}
+              {text && <span className="link-text">{text}</span>}
+            </span>
+          );
+        })}
         {entities.filter((e) => !cornered(e)).map(renderNode)}
         <span className="packet-run" ref={packetRef} hidden aria-hidden="true">
           <span className="packet" />
+          {/* Pedido recusado por peça em sobrecarga: anel, estouro e ×, na borda da peça. */}
+          <span className="reject">
+            <span className="reject-ring" />
+            <span className="reject-burst" />
+            <span className="reject-x">×</span>
+          </span>
         </span>
         </div>
         {iso && <div className={`stage-notes at-${cam.corner}`}>{entities.filter(cornered).map(renderNode)}</div>}
@@ -1180,7 +1191,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
                 <div key={e.id}>
                   <dt>
                     {e.label}
-                    {e.state && e.state !== 'ok' && <span className="dt-state"> · {STATE_TEXT[e.state] ?? e.state}</span>}
+                    {e.state && e.state !== 'ok' && <span className="dt-state"> · {STATE_TEXT[e.state] ?? e.state}{e.carga !== undefined && ` ${e.carga}%`}</span>}
                   </dt>
                   {(e.meta || e.parts?.length) && (
                     <dd>{[e.meta, e.parts?.join('; ')].filter(Boolean).join(' · ')}</dd>

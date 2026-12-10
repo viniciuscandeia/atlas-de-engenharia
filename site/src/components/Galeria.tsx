@@ -1,7 +1,7 @@
 // Galeria de peças do diagrama: cada elemento desenhado pelo próprio Diagram, com a regra de uso.
 // Página interna (/galeria/), fora da navegação; serve de referência para escrever os módulos.
 import { useEffect, useState } from 'react';
-import Diagram from './Diagram';
+import Diagram, { NodeChips } from './Diagram';
 import Block, { IsoDefs } from './IsoArt';
 import { reducedMotion } from './motion';
 import type { SceneState } from '../cases';
@@ -232,12 +232,25 @@ export const secoes: Secao[] = [
   {
     id: 'estados',
     titulo: 'Estados',
-    intro: 'Estado tem chip com palavra acima da peça. Usar só quando o passo fala dele.',
+    intro: 'Estado é marca (glifo colorido + palavra) num chip acima da peça, no mesmo texto das outras linhas secundárias. Usar só quando o passo fala dele.',
     demos: [
       {
         titulo: 'Sobrecarga',
-        usar: 'Peça no limite: CPU alta, fila crescendo.',
+        usar: 'Peça no limite: CPU alta, fila crescendo. Marca ▲ com a palavra e brilho vermelho atrás do sólido (pulsa enquanto o traço toca).',
         scene: so(e('b', 'banco', 'Banco', 0, 0, { state: 'sobrecarga', meta: 'CPU 70%' })),
+      },
+      {
+        titulo: 'Sobrecarga com medidor',
+        usar: 'Quando o passo dá o uso, o campo carga (em %) mostra o medidor acima da peça. Falha que chega nela é recusada na borda (anel, estouro e ×).',
+        naoUsar: 'Para chutar um número: se o passo não dá o uso, fica só a marca.',
+        scene: {
+          entities: [e('c', 'pessoas', 'Clientes', 0, 1), e('s', 'servico', 'Site', 2, 1, { state: 'sobrecarga', carga: 100, meta: 'aguenta 50 req/s' })],
+          links: [l('cs', 'c', 's')],
+        },
+        trace: [
+          { link: 'cs', kind: 'falha' },
+          { link: 'cs', kind: 'falha' },
+        ],
       },
       {
         titulo: 'Ameaça · falha',
@@ -314,6 +327,7 @@ function Peca({ e }: { e: Entity }) {
   return (
     <div className="galeria-peca">
       <div className={`node kind-${e.kind} state-${e.state ?? 'ok'}`}>
+        {e.state === 'sobrecarga' && <span className="node-glow" aria-hidden="true" />}
         {e.kind !== 'nota' && <Block kind={e.kind} />}
         <span className="node-pill">
           <span className="node-label">{e.label}</span>
@@ -326,10 +340,7 @@ function Peca({ e }: { e: Entity }) {
           )}
         </span>
         <span className="node-chips">
-          {e.state === 'sobrecarga' && <span className="node-state tone-atencao">sobrecarga</span>}
-          {e.state === 'falha' && <span className="node-state tone-ameaca">× ameaça</span>}
-          {e.state === 'adiado' && <span className="node-state tone-decisao">decisões adiadas</span>}
-          {e.meta && <span className="node-meta">{e.meta}</span>}
+          <NodeChips e={e} />
         </span>
       </div>
     </div>

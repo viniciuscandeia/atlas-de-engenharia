@@ -958,6 +958,18 @@ body.app .site-header {
   font-weight: 600;
   white-space: nowrap;
 }
+/* Pílula do cabeçalho do item é informativa, não se clica: chapada, sem sombra dura nem contorno de tinta. Borda
+   de 1 px um tom mais escuro da tinta; minutos e passos neutros (--surface + --border), tinta só no nível e na
+   decisão. (.pill-nivel na home é aba clicável e fica com contorno e sombra.) */
+.pills li {
+  margin-bottom: 0;
+  border: 1px solid color-mix(in oklab, var(--tint, var(--surface)), var(--text) 30%);
+  box-shadow: none;
+  background: var(--tint, var(--surface));
+}
+.pills li:not(.tinted) {
+  border-color: var(--border);
+}
 
 /* Canto G2 (squircle) onde o navegador suporta corner-shape; nos outros, o arredondado circular dos tokens.
    Só peças com raio de token: círculos (50%) e pílulas ficam como estão (a forma do passo diz o tipo). */

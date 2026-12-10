@@ -559,6 +559,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
             playKey={playKey}
             reduce={reduce}
             onSettle={() => setConta(calc)}
+            reservaTopo={calc ? 152 : 0}
           />
 
           {stepsNav('palco')}

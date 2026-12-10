@@ -31,6 +31,7 @@ const P = {
   globo: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z',
   movimento: 'M3 8h5M2 12h6M3 16h5M15 6a6 6 0 1 0 0 12a6 6 0 1 0 0-12z',
   nivel: 'M5 19v-3M10 19v-7M15 19v-11M20 19V4',
+  medidor: 'M4 17a8 8 0 1 1 16 0M12 17l4-5M7.5 17h9',
 } satisfies Record<string, string>;
 
 export type IconName = keyof typeof P;
