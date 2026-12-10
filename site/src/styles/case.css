@@ -1812,6 +1812,7 @@ a.termo:hover {
   .diagram-text-panel {
     left: auto;
     right: 0;
+    width: min(46rem, 100cqw); /* .diagram corta o que passa da largura (overflow: hidden) */
     transform-origin: right bottom;
   }
 }

@@ -742,8 +742,10 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
           l.style.translate = '';
           const b = R(l);
           const step = b.height / 2 + 2;
+          // Desliza só enquanto a pílula inteira cabe no trecho livre (meia projeção dela no eixo do fio).
+          const reach = room - (Math.abs(ux) * b.width + Math.abs(uy) * b.height) / 2;
           const along = [0];
-          for (let t = 8; t <= room; t += 8) along.push(t, -t);
+          for (let t = 8; t <= reach; t += 8) along.push(t, -t);
           const cands = [
             ...along.map((t) => [ux * t, uy * t]),
             ...[1, -1, 2, -2, 3, -3].map((k) => [-uy * k * step, ux * k * step]),
@@ -886,26 +888,33 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
     const [x0, x1] = [Math.min(...pts.map((p) => p.x)) - 1.4 * S - z, Math.max(...pts.map((p) => p.x)) + 1.4 * S + z];
     const [y0, y1] = [Math.min(...pts.map((p) => p.y)) - 1.4 * S - 2 * z, Math.max(...pts.map((p) => p.y)) + 1.2 * S + z];
     const [cx, cy] = [(x0 + x1) / 2, (y0 + y1) / 2];
-    const padT = Math.min(reservaTopo, size.h * 0.3);
-    const frame = (padL: number) => {
+    const frame = (padL: number, padT = 0) => {
       const [w, h] = [size.w - padL, size.h - padT];
       const k = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, w / (x1 - x0), h / (y1 - y0)));
       return { k, tx: padL + w / 2 - k * cx, ty: padT + h / 2 - k * cy, cx, cy };
     };
+    /** Algum nó (sólido, chips em cima e pílula embaixo) cai no retângulo [l, t, r, b] da tela com a câmera f? */
+    const covers = (f: ReturnType<typeof frame>, [l, t, r, b]: number[]) =>
+      pts.some((p) => {
+        const [nl, nr] = [f.tx + f.k * (p.x - 0.8 * S), f.tx + f.k * (p.x + 0.8 * S)];
+        const [nt, nb] = [f.ty + f.k * (p.y - 1.4 * S), f.ty + f.k * (p.y + 1.2 * S)];
+        return nl < r && nr > l && nt < b && nb > t;
+      });
+    // Painel de conta no canto de cima à direita (~22rem): só se ele cobriria um nó, a câmera enquadra abaixo dele.
+    let full = frame(0);
+    let padT = Math.min(reservaTopo, size.h * 0.3);
+    if (padT && covers(full, [size.w - 360, 0, size.w, padT])) full = frame(0, padT);
+    else padT = 0;
     // Notas do canto (~240 × 150 px): vão para o primeiro canto do palco sem nó; sem canto livre,
     // ficam embaixo à esquerda e a câmera enquadra os nós na faixa à direita delas.
-    const full = frame(0);
     if (!scene.entities.some(cornered)) return { ...full, corner: 'bl' };
     const [NW, NH] = [240, 150];
-    const free = (c: string) =>
-      !pts.some((p) => {
-        const [l, r] = [full.tx + full.k * (p.x - 0.8 * S), full.tx + full.k * (p.x + 0.8 * S)];
-        const [t, b] = [full.ty + full.k * (p.y - 1.4 * S), full.ty + full.k * (p.y + 1.2 * S)];
-        const [nl, nt] = [c[1] === 'l' ? 0 : size.w - NW, c[0] === 't' ? 0 : size.h - NH];
-        return l < nl + NW && r > nl && t < nt + NH && b > nt;
-      });
+    const free = (c: string) => {
+      const [nl, nt] = [c[1] === 'l' ? 0 : size.w - NW, c[0] === 't' ? 0 : size.h - NH];
+      return !covers(full, [nl, nt, nl + NW, nt + NH]);
+    };
     const corner = ['bl', 'tl', 'tr', 'br'].find(free);
-    return corner ? { ...full, corner } : { ...frame(NW), corner: 'bl' };
+    return corner ? { ...full, corner } : { ...frame(NW, padT), corner: 'bl' };
   })();
   // Grade some do centro da câmera para fora (raio ~ meia largura visível).
   const [mw, mh] = [(0.56 * size.w) / cam.k, (0.34 * size.w) / cam.k];
