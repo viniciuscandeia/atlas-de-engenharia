@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Entity, Hop, Link } from '../cases/types';
 import type { SceneState } from '../cases';
-import { EASE_STANDARD, onSummaryClick, reducedMotion } from './motion';
+import { EASE_STANDARD, onSummaryClick, reducedMotion, cssMs, cssVar } from './motion';
 import { t } from '../i18n/pt-br';
 import Block, { IsoDefs, hull } from './IsoArt';
 import Icon from './Icon';
@@ -10,8 +10,16 @@ import type React from 'react';
 const COLS = 5;
 const ROWS = 3;
 /** Altura de cada coluna da grade quando ela vira linha na tela estreita. */
-const FADE = 250; // ms: pacote esmaece ao sair e ao chegar em cada fio
-const STOP = 220; // ms: parada na peça entre um fio e o próximo
+/** Traço: ~500 px/s na tela, cada salto entre 450 e 900 ms; esmaece só na saída e na chegada final;
+ *  em cada peça, pulso curto (1 → 1,15 → 1) em vez de sumir. */
+const SPEED = 500;
+const HOP_MIN = 450;
+const HOP_MAX = 900;
+const FADE = 120;
+const PULSE = 180;
+/** Peças novas entram uma a uma (40 ms), no máximo 160 ms depois da primeira. */
+const STAGGER = 40;
+const STAGGER_MAX = 160;
 const NARROW = 720; // px: abaixo disso o eixo gira (camadas viram linhas)
 /** Vista iso: o desenho vive num "mundo" de escala fixa, espaçado o bastante para não sobrepor
  *  textos; uma câmera (escala + deslocamento, animados) enquadra os nós do passo no palco. */
@@ -40,6 +48,8 @@ interface Props {
   playKey: string;
   /** Movimento reduzido; vem do CasePlayer (falso no servidor, lido no cliente antes da primeira pintura). */
   reduce: boolean;
+  /** O palco assentou depois da troca de passo (câmera, entradas e ligações), antes do traço. */
+  onSettle?: () => void;
 }
 
 const STATE_TEXT: Record<string, string> = { sobrecarga: 'sobrecarga', falha: 'ameaça', adiado: 'decisões adiadas' };
@@ -113,6 +123,25 @@ function spanOf(scene: SceneState, prev: SceneState | null) {
   return { c: Math.max(2, n('col', c0)), r: n('row'), c0, top: grid.length < all.length ? 0.8 : 0 };
 }
 
+/** Animações em curso no palco (câmera, entrada e FLIP dos nós, desenho das ligações); o pacote fica de fora. */
+function stageAnims(st: Element) {
+  return st.getAnimations({ subtree: true }).filter((an) => {
+    const t = (an.effect as KeyframeEffect | null)?.target;
+    return an.playState === 'running' && an.effect?.getComputedTiming().endTime !== Infinity && !t?.closest('.packet-run');
+  });
+}
+/** Daqui a quanto (ms) o palco assenta: fim real das animações em curso, mínimo 150 ms. O anel de destaque e o pulo
+ *  da pílula que mudou são só ênfase: o traço não espera por eles. */
+function settleIn(st: Element) {
+  const left = stageAnims(st)
+    .filter((an) => {
+      const ef = an.effect as KeyframeEffect;
+      return !ef.pseudoElement && !['cue', 'pop'].includes((an as CSSAnimation).animationName);
+    })
+    .map((an) => (Number(an.effect!.getComputedTiming().endTime) - Number(an.currentTime ?? 0)) / (an.playbackRate || 1));
+  return Math.max(150, ...left);
+}
+
 /** Polilinha com cantos arredondados (raio r, limitado à metade de cada trecho). */
 function toD(pts: Pt[], r: number): string {
   let d = `M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
@@ -175,7 +204,7 @@ function trim(p: Pt, q: Pt, e: Entity): Pt {
   return t < len ? { x: p.x + ux * t, y: p.y + uy * t } : p;
 }
 
-export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false, trace, playKey, reduce }: Props) {
+export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false, trace, playKey, reduce, onSettle }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -326,21 +355,31 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
     return [pos(a), at(best.g, a.row), at(best.g, b.row), pos(b)];
   };
 
-  // FLIP pelo modelo: só anima quando a célula de um nó muda (não por medida do DOM).
+  // Coreografia da troca de passo, uma só: câmera e FLIP juntos (--dur-stage) → peças novas entram (--dur-reveal,
+  // 8 px, escalonadas) → ligações novas desenhadas quando as duas pontas já estão visíveis (--dur-draw) → traço.
+  // FLIP pelo modelo: só anima quando a célula de um nó muda (não por medida do DOM). Entrada e desenho só na vista
+  // iso e numa troca de passo (ao carregar, nada entra); no palco estreito, o CSS (node-in, fade) faz as entradas.
   const nodeRefs = useRef(new Map<string, HTMLDivElement>());
   const lastCell = useRef(new Map<string, { col: number; row: number }>());
   const lastMode = useRef(mode);
+  const lastCam = useRef('');
+  /** Elementos já pintados: o que não está aqui montou neste commit e entra. */
+  const seen = useRef(new WeakSet<Element>());
+  // Vista iso: pílula de cada peça no mundo (px), medida no DOM; a ligação que chega por baixo para nela.
+  const [pills, setPills] = useState<Record<string, Box>>({});
   useLayoutEffect(() => {
+    const st = stageRef.current;
     // Só anima mudança de célula; troca de vista (ou redimensionar) não.
-    const ok = !reducedMotion() && size.w > 0 && lastMode.current === mode;
+    const ok = !!st && !reducedMotion() && size.w > 0 && lastMode.current === mode;
     lastMode.current = mode;
+    const camKey = `${cam.k} ${cam.tx} ${cam.ty}`;
+    let moveu = iso && !!lastCam.current && lastCam.current !== camKey;
+    lastCam.current = camKey;
+    const ms = (name: string) => cssMs(st!, name);
     const next = new Map<string, { col: number; row: number }>();
-    const novos: string[] = [];
-    let moveu = false;
     for (const e of scene.entities) {
       const o = lastCell.current.get(e.id);
       next.set(e.id, { col: e.col, row: e.row });
-      if (!o && lastCell.current.size > 0) novos.push(e.id);
       if (!ok || !o || (o.col === e.col && o.row === e.row) || parked(e)) continue;
       moveu = true;
       const [from, to] = [pos(o), pos(e)];
@@ -349,35 +388,61 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
           { transform: `translate(${((from.x - to.x) / 100) * box.w}px, ${((from.y - to.y) / 100) * box.h}px)` },
           { transform: 'none' },
         ],
-        { duration: 820, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' },
+        { duration: ms('--dur-stage'), easing: cssVar(st!, '--ease-standard') },
       );
     }
-    // Peça nova entra no lugar que outra está deixando (a coluna vazia volta a existir): espera a
-    // vizinha sair do caminho, senão as duas aparecem sobrepostas no começo do deslize.
-    if (moveu)
-      for (const id of novos)
-        nodeRefs.current.get(id)?.animate(
-          [{ opacity: 0, transform: 'translateY(6px) scale(0.85)' }, { opacity: 1, transform: 'none' }],
-          { duration: 400, delay: 620, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'backwards' },
-        );
     lastCell.current = next;
+    const anima = ok && iso;
+    // Quando cada peça está inteira na tela: as que já estavam, ao fim do movimento; as novas, ao fim da entrada.
+    // A entrada começa no último quarto do movimento (a câmera já desacelerou; a vizinha já saiu do caminho).
+    const t0 = moveu ? ms('--dur-stage') * 0.75 : 0;
+    const pronto = new Map<string, number>();
+    const novos = scene.entities
+      .filter((e) => {
+        const el = nodeRefs.current.get(e.id);
+        return el && !cornered(e) && !seen.current.has(el);
+      })
+      .sort((a, b) => a.col + a.row - (b.col + b.row) || (a.id < b.id ? -1 : 1)); // de trás para a frente
+    if (anima)
+      novos.forEach((e, k) => {
+        const el = nodeRefs.current.get(e.id)!;
+        const d = t0 + Math.min(k * STAGGER, STAGGER_MAX);
+        el.style.setProperty('--d', `${d}ms`); // o anel de destaque (CSS) espera a peça aparecer
+        el.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], {
+          duration: ms('--dur-reveal'),
+          delay: d,
+          easing: cssVar(st!, '--ease-enter'),
+          fill: 'backwards',
+        });
+        pronto.set(e.id, d + ms('--dur-reveal'));
+      });
+    nodeRefs.current.forEach((el) => seen.current.add(el));
+    if (!st) return;
+    for (const g of st.querySelectorAll<SVGGElement>('.links > g[data-link]')) {
+      if (seen.current.has(g)) continue;
+      seen.current.add(g);
+      const l = linkById.get(g.dataset.link!);
+      const label = st.querySelector(`.link-label[data-link="${g.dataset.link}"]`);
+      if (label) seen.current.add(label);
+      if (!anima || !l) continue;
+      const d = Math.max(pronto.get(l.from) ?? t0, pronto.get(l.to) ?? t0);
+      const draw = ms('--dur-draw');
+      const line = g.querySelector('.link')!;
+      const head = g.querySelector('.link-head');
+      if (head) {
+        // Sem o ponto da ponta redonda antes de começar; a seta aparece nos últimos 80 ms do traço.
+        line.animate([{ strokeDashoffset: 1, opacity: 0 }, { opacity: 1, offset: 0.01 }, { strokeDashoffset: 0 }], {
+          duration: draw,
+          delay: d,
+          easing: cssVar(st, '--ease-draw'),
+          fill: 'backwards',
+        });
+        head.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms('--dur-fade'), delay: d + draw - 80, fill: 'backwards' });
+      } else line.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms('--dur-state'), delay: d, fill: 'backwards' });
+      label?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms('--dur-state'), delay: d + draw / 2, fill: 'backwards' });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scene, mode]);
-
-  // Ligações sólidas que entram (ou mudam de rota) neste render são desenhadas uma depois da outra
-  // (vista iso), na ordem da cena. drawn guarda a ordem de cada chave enquanto ela está na tela
-  // (um re-render não pode mudar o atraso de uma animação em curso); drawCount, quantas entram agora.
-  // Vista iso: pílula de cada peça no mundo (px), medida no DOM; a ligação que chega por baixo para nela.
-  const [pills, setPills] = useState<Record<string, Box>>({});
-  const drawn = useRef(new Map<string, number>());
-  const drawKeys = useRef<string[]>([]);
-  const drawCount = useRef(0);
-  const lastDraw = useRef(0); // quantas entraram no último commit
-  useEffect(() => {
-    const keep = new Set(drawKeys.current);
-    for (const k of drawn.current.keys()) if (!keep.has(k)) drawn.current.delete(k);
-    lastDraw.current = drawCount.current; // roda antes do efeito do traço, no mesmo commit
-  });
 
   // Traço: um pacote por vez, salto a salto.
   const packetRef = useRef<HTMLSpanElement>(null);
@@ -433,51 +498,68 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
       }
       return my === token.current;
     };
-    // Em laço: a primeira volta revela as notas salto a salto; as seguintes só repetem o caminho.
-    for (let volta = 0; ; volta++) {
-    for (let i = 0; i < trace.length; i++) {
-      const hop = trace[i];
+    // Saltos de ponta a ponta do fio, não de centro a centro: para na peça e o próximo começa onde o fio seguinte
+    // sai dela (como na referência).
+    const hops = trace.flatMap((hop, i) => {
       const l = linkById.get(hop.link);
       const pts = l && path(l);
-      if (!pts) continue;
+      if (!pts) return [];
       let px = pts.map((p) => ({ x: (p.x / 100) * box.w, y: (p.y / 100) * box.h }));
-      // O salto vai de ponta a ponta do fio, não de centro a centro: para na peça e o próximo começa
-      // onde o fio seguinte sai dela (como na referência).
       px = [cut(px[0], px[1], l!.from), ...px.slice(1, -1), cut(px[px.length - 1], px[px.length - 2], l!.to)];
       if (hop.reverse) px.reverse();
+      return [{ hop, i, px }];
+    });
+    const T = (p: Pt) => `translate(${p.x}px, ${p.y}px)`;
+    const dot = el.firstElementChild as HTMLElement;
+    el.getAnimations({ subtree: true }).forEach((a) => a.cancel()); // fill acumularia a cada vez
+    el.hidden = false;
+    // Uma passada só (R ou Repetir tocam de novo); as notas aparecem salto a salto.
+    for (const [n, { hop, i, px }] of hops.entries()) {
       const dist = px.slice(1).reduce((s, p, k) => s + Math.hypot(p.x - px[k].x, p.y - px[k].y), 0);
-      const dur = Math.min(2400, Math.max(1100, (dist / 180) * 1000));
+      // Velocidade na tela: o mundo iso está na escala da câmera.
+      const dur = Math.min(HOP_MAX, Math.max(HOP_MIN, ((dist * (iso ? cam.k : 1)) / SPEED) * 1000));
       el.dataset.kind = hop.kind;
-      el.hidden = false;
       let acc = 0;
       const frames = px.map((p, k) => {
         if (k > 0) acc += Math.hypot(p.x - px[k - 1].x, p.y - px[k - 1].y);
-        return { transform: `translate(${p.x}px, ${p.y}px)`, offset: dist ? acc / dist : k / (px.length - 1) };
+        return { transform: T(p), offset: dist ? acc / dist : k / (px.length - 1) };
       });
-      // Esmaece ao sair e ao chegar (250 ms, como na referência), a falha também: parada, ela ficava sob a peça.
-      const f = Math.min(0.3, FADE / dur);
+      // Esmaece só ao sair da primeira peça e ao chegar na última; no meio fica à vista.
+      const f = FADE / dur;
       const fade = [
-        { opacity: 0, offset: 0 },
+        { opacity: n === 0 ? 0 : 1 },
         { opacity: 1, offset: f },
         { opacity: 1, offset: 1 - f },
-        { opacity: 0, offset: 1 },
+        { opacity: n === hops.length - 1 ? 0 : 1 },
       ];
-      el.getAnimations({ subtree: true }).forEach((a) => a.cancel()); // fill acumularia a cada volta
-      const dot = el.firstElementChild as HTMLElement;
+      el.getAnimations({ subtree: true }).forEach((a) => a.cancel());
       const anims = [
         dot.animate(frames, { duration: dur, easing: EASE_STANDARD, fill: 'both' }),
         dot.animate(fade, { duration: dur, fill: 'both' }),
       ];
       anims.forEach((x) => (x.playbackRate = slowRef.current ? 0.5 : 1));
       if (!(await run(anims[0]))) return;
-      if (volta === 0) setArrived(i + 1);
-      // Parada na peça antes do próximo fio.
-      if (i < trace.length - 1 && !(await run(el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: STOP })))) return;
+      setArrived(i + 1);
+      // Na peça: pulso, passando (por baixo dela) até onde sai o próximo fio.
+      const nxt = hops[n + 1];
+      if (
+        nxt &&
+        !(await run(
+          dot.animate([{ transform: T(px[px.length - 1]), scale: 1 }, { scale: 1.15 }, { transform: T(nxt.px[0]), scale: 1 }], {
+            duration: PULSE,
+            easing: EASE_STANDARD,
+            fill: 'forwards',
+          }),
+        ))
+      )
+        return;
     }
-    // Fim da volta: some e recomeça.
+    el.getAnimations({ subtree: true }).forEach((a) => a.cancel());
     el.hidden = true;
-    if (!(await run(el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1600 })))) return;
-    }
+    current.current = null;
+    setPlaying(false);
+    setPaused(false);
+    setArrived(trace.length);
   };
 
   const stop = () => {
@@ -497,12 +579,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
   useLayoutEffect(() => {
     const st = stageRef.current;
     if (!st) return;
-    // Animações em curso que mexem na geometria (câmera, queda e FLIP dos nós, desenho das ligações); o pacote fica de fora.
-    const moving = () =>
-      st.getAnimations({ subtree: true }).filter((an) => {
-        const t = (an.effect as KeyframeEffect | null)?.target;
-        return an.playState === 'running' && an.effect?.getComputedTiming().endTime !== Infinity && !t?.closest('.packet-run');
-      });
+    const moving = () => stageAnims(st);
     // Mede na geometria final: avança cada animação até um instante antes do fim (sem terminar, para não disparar
     // `finished`), mede e devolve o tempo no mesmo tick, sem pintar. Medir no meio do caminho fazia rótulos e pontas
     // de ligação pularem quando o traço começava.
@@ -632,22 +709,29 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scene, size.w, size.h, arrived, iso, trace]);
 
-  // Toca ao entrar no passo, depois da transição do diagrama, e repete em laço (Pausar para; movimento reduzido não anima).
+  // Toca uma vez ao entrar no passo, quando o palco assenta (fim real das animações, não um tempo fixo).
+  // Pausar para; R e Repetir tocam de novo; movimento reduzido não anima. O assentar vale com ou sem traço
+  // (o painel de conta espera por ele).
   useEffect(() => {
     if (size.w === 0) return; // sem medida o palco nem aparece: decide quando medir
     stop();
-    if (!trace.length || reducedMotion()) return;
-    const stage = stageRef.current;
-    const box = stage?.getBoundingClientRect();
-    // Só toca se boa parte do palco estiver à vista; espera a cena assentar (nós e ligações).
-    const seen = box ? Math.min(box.bottom, innerHeight) - Math.max(box.top, 0) : 0;
-    if (!box || document.hidden || seen < 0.6 * Math.min(box.height, innerHeight)) return;
+    const stage = stageRef.current!;
+    const wait = reducedMotion() ? 0 : settleIn(stage);
+    const assenta = setTimeout(() => onSettle?.(), wait);
+    const fim = () => {
+      clearTimeout(assenta);
+      stop();
+    };
+    if (!trace.length || reducedMotion()) return fim;
+    const box = stage.getBoundingClientRect();
+    // Só toca se boa parte do palco estiver à vista.
+    const seen = Math.min(box.bottom, innerHeight) - Math.max(box.top, 0);
+    if (document.hidden || seen < 0.6 * Math.min(box.height, innerHeight)) return fim;
     // Vai tocar: as notas esperam o pacote chegar.
     setArrived(0);
     setAgendado(true);
-    // Vista iso: espera a ligação terminar de ser desenhada (--dur-enter 680 + --dur-stage 400).
-    timer.current = setTimeout(play, iso ? 1150 + Math.max(0, lastDraw.current - 1) * 400 : 900);
-    return stop;
+    timer.current = setTimeout(play, wait);
+    return fim;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playKey, size.w > 0, reduce]);
 
@@ -785,8 +869,6 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
                   : {
                       left: e.kind === 'nota' ? `clamp(var(--half), ${p.x}%, calc(100% - var(--half)))` : `${p.x}%`,
                       top: `${p.y}%`,
-                      // Entrada escalonada de trás para a frente (vista iso).
-                      '--i': e.col + e.row,
                     } as React.CSSProperties
               }
             >
@@ -896,7 +978,6 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
           preserveAspectRatio="none"
           aria-hidden="true"
         >
-          {((drawCount.current = 0), (drawKeys.current = []), null)}
           {scene.links.map((l) => {
             const pct = path(l);
             if (!pct) return null;
@@ -923,11 +1004,8 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
             // a ligação que mudou de célula entra de novo com fade depois das peças.
             const [ea, eb] = [byId.get(l.from)!, byId.get(l.to)!];
             const key = iso ? `${l.id}:iso` : `${l.id}:${ea.col},${ea.row}:${eb.col},${eb.row}`;
-            drawKeys.current.push(key);
-            let ordem = drawn.current.get(key);
-            if (ordem === undefined) drawn.current.set(key, (ordem = desenha ? drawCount.current++ : 0));
             return (
-              <g key={key} style={{ '--i': ordem } as React.CSSProperties}>
+              <g key={key} data-link={l.id}>
                 <path
                   d={d}
                   // Propriedade CSS `d` (atributo fica para quem não a tem): é ela que transiciona.
@@ -1001,6 +1079,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
                 <span
                   key={l.id}
                   className="link-label"
+                  data-link={l.id}
                   style={{ left: `${(c.x / box.w) * 100}%`, top: `${(y / box.h) * 100}%` }}
                   aria-hidden="true"
                 >

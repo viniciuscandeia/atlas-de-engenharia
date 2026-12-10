@@ -235,6 +235,10 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
     trace = delta.trace ?? [];
   }
   const offPath = !!decision && !!chosen && chosen !== decision.recommended;
+  // Painel de conta: segue o palco. Na troca de passo, o que estava esmaece; o do passo novo entra quando o palco
+  // assenta (onSettle do Diagram), não no meio do movimento.
+  const calc = offPath ? undefined : step.calculo;
+  const [conta, setConta] = useState(calc);
   // Metas e o que mudou só valem para o caminho recomendado e depois da escolha.
   const targets = pending || offPath ? (i > 0 ? path[i - 1].targets : ({} as Hud)) : path[i].targets;
 
@@ -512,15 +516,15 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
               </dl>
               {shownMetrics.some((m) => m.origem === 'ilustrativo') && <p className="hud-caption">{t.illustrative}</p>}
             </div>
-            {step.calculo && !offPath && (
-              <aside className="calculo" key={step.id} aria-label={step.calculo.titulo}>
+            {conta && (
+              <aside className={`calculo${conta === calc ? '' : ' is-saindo'}`} aria-label={conta.titulo} aria-hidden={conta !== calc || undefined}>
                 <p className="calculo-titulo">
-                  <Icon name={step.calculo.icone ?? 'cronometro'} size={16} /> {step.calculo.titulo}
+                  <Icon name={conta.icone ?? 'cronometro'} size={16} /> {conta.titulo}
                 </p>
-                {step.calculo.linhas.map((l) => (
+                {conta.linhas.map((l) => (
                   <p key={l}>{l}</p>
                 ))}
-                <p className={`calculo-destaque${step.calculo.tom === 'alerta' ? ' is-alerta' : ''}`}>{step.calculo.destaque}</p>
+                <p className={`calculo-destaque${conta.tom === 'alerta' ? ' is-alerta' : ''}`}>{conta.destaque}</p>
               </aside>
             )}
           </div>
@@ -532,6 +536,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
             trace={trace}
             playKey={playKey}
             reduce={reduce}
+            onSettle={() => setConta(calc)}
           />
 
           {stepsNav('palco')}
