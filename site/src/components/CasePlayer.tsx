@@ -107,17 +107,35 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
   const [hudFade, setHudFade] = useState('');
   // Faixa que não cabe com as metas à vista aperta em degraus, do mais folgado ao mais apertado, e fica no primeiro que
   // cabe: 1 tira os ícones, aperta os vãos e deixa Pausar/Repetir só com ícone; 2 tira da vista a unidade da meta ao
-  // lado de um valor (fica no title e no leitor de tela); 3 tira a meta da pílula (fica o ✗ de fora da meta). Mede
-  // sempre a partir do degrau 0 (senão, apertada, ela caberia e voltaria a não caber).
+  // lado de um valor (fica no title e no leitor de tela); 3 tira a meta da pílula (fica o ✗ de fora da meta).
+  // O degrau é do caso e da largura, não do passo: mede a faixa e os moldes (abaixo: o último passo sem a reserva dos
+  // controles e o último com traço com ela), e só sobe; volta a medir do 0 quando a largura da linha muda. Senão a faixa
+  // mudava de forma entre passos e entre opções da mesma decisão (ícones entrando e saindo).
   const [hudApertado, setHudApertado] = useState(0);
+  const hudDegrau = useRef({ w: -1, n: 0 });
   const medirHud = () => {
     const el = hudRef.current!;
-    let n = 0;
+    const wrap = el.parentElement!;
+    const w = wrap.offsetWidth;
+    if (w !== hudDegrau.current.w) hudDegrau.current = { w, n: 0 };
+    const comControles = wrap.classList.contains('tem-controles');
+    const moldes = [...wrap.querySelectorAll<HTMLElement>('.hud-molde')];
+    const cabe = (e: HTMLElement) => e.scrollWidth <= e.clientWidth + 1;
+    // Cada molde com a reserva dele; a faixa com a do passo.
+    const cabeTudo = () => {
+      const ok = moldes.every((m) => (wrap.classList.toggle('tem-controles', !!m.dataset.reserva), cabe(m)));
+      wrap.classList.toggle('tem-controles', comControles);
+      return ok && cabe(el);
+    };
+    let n = hudDegrau.current.n;
     for (; ; n++) {
-      if (n) el.setAttribute('data-apertado', String(n));
-      else el.removeAttribute('data-apertado');
-      if (n === 3 || el.scrollWidth <= el.clientWidth + 1) break;
+      for (const e of [el, ...moldes]) {
+        if (n) e.setAttribute('data-apertado', String(n));
+        else e.removeAttribute('data-apertado');
+      }
+      if (n === 3 || cabeTudo()) break;
     }
+    hudDegrau.current.n = n;
     setHudApertado(n);
     setHudRola(el.scrollWidth > el.clientWidth + 1);
     setHudFade(fadeDe(el));
@@ -397,9 +415,10 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
     return () => removeEventListener('keydown', onKey);
   });
 
-  // Objetivo alcançado: passo visitado e, se for decisão, respondida.
+  // Objetivo alcançado: passo visitado e, se for decisão, com a recomendada escolhida (de primeira ou depois de
+  // "Tentar de novo"; "Ver a recomendada" sozinho não conta).
   const reached = c.objetivos.map((_, k) =>
-    c.steps.some((s, si) => s.objetivo === k && si <= progress.max && (!isDecision(s) || !!progress.escolhas[s.id])),
+    c.steps.some((s, si) => s.objetivo === k && si <= progress.max && (!isDecision(s) || progress.escolhas[s.id] === s.recommended)),
   );
   const reachedCount = reached.filter(Boolean).length;
 
@@ -431,6 +450,89 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
         const o = before.hud[m.id];
         return o !== undefined && o !== null && hud[m.id] !== undefined && o !== hud[m.id];
       });
+
+  // Pílula de uma métrica na faixa (e no molde que mede o aperto).
+  const pilula = (m: MetricDef, hud: Hud, prevHud: Hud, targets: Hud) => {
+    const v = hud[m.id];
+    const old = prevHud[m.id];
+    const tgt = targets[m.id];
+    // Voltar a "?" (passo de antes da medida) não é variação.
+    const changed = old !== undefined && old !== null && old !== v && v !== undefined && v !== null;
+    // De "?" para um número: não tem seta (não há de onde subir), mas mudou e precisa ficar à vista.
+    const ganhou = old === null && v !== undefined && v !== null;
+    const novo = i > 0 && old === undefined && v !== undefined;
+    const worse =
+      m.better !== 'neutral' &&
+      typeof v === 'number' &&
+      typeof tgt === 'number' &&
+      (m.better === 'down' ? v > tgt : v < tgt);
+    const hasTgt = tgt !== undefined && tgt !== null;
+    const sinal = m.better === 'down' ? '≤' : '≥';
+    const tgtText = hasTgt ? `${sinal}${fmt(m, tgt)}` : '';
+    // Unidade da meta à parte: na faixa apertada (degrau 2) sai da vista quando o valor ao lado já a mostra.
+    const un = v === null || v === undefined ? undefined : 'metric-un';
+    return (
+      <div
+        key={m.id}
+        className={`metric${worse ? ' is-bad' : ''}${changed || ganhou ? ' is-changed' : ''}${novo ? ' is-new' : ''}`}
+        title={`${m.label}${hasTgt ? ` · meta ${tgtText}` : ''}${changed ? ` · era ${fmt(m, old)}` : ''}`}
+      >
+        <dt className="label">
+          {m.icon && (
+            <span className="metric-icon" aria-hidden="true">
+              <Icon name={m.icon} size={14} />
+            </span>
+          )}
+          <span aria-hidden={m.curto ? true : undefined}>{m.curto ?? m.label}</span>
+          {m.curto && <span className="sr-only">{m.label}</span>}
+        </dt>
+        <dd>
+          <span className="metric-value" key={String(v)}>
+            {v === null || v === undefined ? (
+              <>
+                <span aria-hidden="true">?</span>
+                <span className="sr-only">ainda sem valor</span>
+              </>
+            ) : m.origem === 'ilustrativo' ? (
+              <>
+                <span className="metric-aprox" aria-hidden="true">≈</span>
+                <span className="sr-only">estimativa: </span>
+                {fmt(m, v)}
+              </>
+            ) : (
+              fmt(m, v)
+            )}
+          </span>
+          {changed && <Delta m={m} from={old} to={v} compact />}
+          {hasTgt && (
+            <span className="metric-target">
+              <span className="sr-only">meta </span>
+              <span className="metric-target-valor">
+                {sinal}
+                {m.format === 'brl' && <span className={un}>R$ </span>}
+                {fmt({ ...m, format: m.format === 'brl' ? undefined : m.format, unit: '' }, tgt)}
+                {m.unit && m.format !== 'brl' && <span className={un}> {m.unit}</span>}
+              </span>
+              {worse && (
+                <>
+                  <strong aria-hidden="true"> ✗</strong>
+                  <span className="sr-only"> fora da meta</span>
+                </>
+              )}
+            </span>
+          )}
+        </dd>
+      </div>
+    );
+  };
+  // Moldes da faixa: o último passo (sem a reserva dos controles) e o último com traço (com ela), como o caminho
+  // recomendado os mostra. ponytail: as métricas só se acumulam, então o último é o mais largo; um passo ou opção mais
+  // largo ainda pode subir o degrau (que então fica).
+  const comTraco = c.steps.findLastIndex((s) => !!s.scene.trace?.length);
+  const moldes = [
+    { k: n - 1, reserva: false },
+    ...(comTraco >= 0 && !reduce ? [{ k: comTraco, reserva: true }] : []),
+  ];
 
   const kind = step.kind;
   // Acerto de primeira: conta só a primeira escolha confirmada de cada decisão.
@@ -490,82 +592,22 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
               data-apertado={hudApertado || undefined}
               {...(hudRola && { tabIndex: 0, role: 'region', 'aria-label': t.metrics })}
             >
-              <dl className="hud-list">
-                {shownMetrics.map((m) => {
-                  const v = hud[m.id];
-                  const old = prevHud[m.id];
-                  const tgt = targets[m.id];
-                  // Voltar a "?" (passo de antes da medida) não é variação.
-                  const changed = old !== undefined && old !== null && old !== v && v !== undefined && v !== null;
-                  // De "?" para um número: não tem seta (não há de onde subir), mas mudou e precisa ficar à vista.
-                  const ganhou = old === null && v !== undefined && v !== null;
-                  const novo = i > 0 && old === undefined && v !== undefined;
-                  const worse =
-                    m.better !== 'neutral' &&
-                    typeof v === 'number' &&
-                    typeof tgt === 'number' &&
-                    (m.better === 'down' ? v > tgt : v < tgt);
-                  const hasTgt = tgt !== undefined && tgt !== null;
-                  const sinal = m.better === 'down' ? '≤' : '≥';
-                  const tgtText = hasTgt ? `${sinal}${fmt(m, tgt)}` : '';
-                  // Unidade da meta à parte: na faixa apertada (degrau 2) sai da vista quando o valor ao lado já a mostra.
-                  const un = v === null || v === undefined ? undefined : 'metric-un';
-                  return (
-                    <div
-                      key={m.id}
-                      className={`metric${worse ? ' is-bad' : ''}${changed || ganhou ? ' is-changed' : ''}${novo ? ' is-new' : ''}`}
-                      title={`${m.label}${hasTgt ? ` · meta ${tgtText}` : ''}${changed ? ` · era ${fmt(m, old)}` : ''}`}
-                    >
-                      <dt className="label">
-                        {m.icon && (
-                          <span className="metric-icon" aria-hidden="true">
-                            <Icon name={m.icon} size={14} />
-                          </span>
-                        )}
-                        <span aria-hidden={m.curto ? true : undefined}>{m.curto ?? m.label}</span>
-                        {m.curto && <span className="sr-only">{m.label}</span>}
-                      </dt>
-                      <dd>
-                        <span className="metric-value" key={String(v)}>
-                          {v === null || v === undefined ? (
-                            <>
-                              <span aria-hidden="true">?</span>
-                              <span className="sr-only">ainda sem valor</span>
-                            </>
-                          ) : m.origem === 'ilustrativo' ? (
-                            <>
-                              <span className="metric-aprox" aria-hidden="true">≈</span>
-                              <span className="sr-only">estimativa: </span>
-                              {fmt(m, v)}
-                            </>
-                          ) : (
-                            fmt(m, v)
-                          )}
-                        </span>
-                        {changed && <Delta m={m} from={old} to={v} compact />}
-                        {hasTgt && (
-                          <span className="metric-target">
-                            <span className="sr-only">meta </span>
-                            <span className="metric-target-valor">
-                              {sinal}
-                              {m.format === 'brl' && <span className={un}>R$ </span>}
-                              {fmt({ ...m, format: m.format === 'brl' ? undefined : m.format, unit: '' }, tgt)}
-                              {m.unit && m.format !== 'brl' && <span className={un}> {m.unit}</span>}
-                            </span>
-                            {worse && (
-                              <>
-                                <strong aria-hidden="true"> ✗</strong>
-                                <span className="sr-only"> fora da meta</span>
-                              </>
-                            )}
-                          </span>
-                        )}
-                      </dd>
-                    </div>
-                  );
-                })}
-              </dl>
+              <dl className="hud-list">{shownMetrics.map((m) => pilula(m, hud, prevHud, targets))}</dl>
             </div>
+            {/* Moldes da faixa (invisíveis, altura 0): o degrau de aperto mede também neles, para a faixa ter a mesma
+                forma desde o passo 1. */}
+            {moldes.map(({ k, reserva }) => {
+              const p = path[k];
+              return (
+                <div key={k + String(reserva)} className="hud hud-molde" aria-hidden="true" data-reserva={reserva || undefined} data-apertado={hudApertado || undefined}>
+                  <dl className="hud-list">
+                    {c.metrics
+                      .filter((m) => p.hud[m.id] !== undefined || p.targets[m.id] !== undefined)
+                      .map((m) => pilula(m, p.hud, k > 0 ? path[k - 1].hud : p.hud, p.targets))}
+                  </dl>
+                </div>
+              );
+            })}
             {conta && (
               <aside className={`calculo${conta === calc ? '' : ' is-saindo'}`} aria-label={conta.titulo} aria-hidden={conta !== calc || undefined}>
                 <p className="calculo-titulo">
@@ -768,7 +810,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
                           <li key={m.id} className="op-chg">
                             <span className="diff-glyph" aria-hidden="true">~</span>
                             <span className="sr-only">{t.diffOps['~']}: </span>
-                            <Delta m={m} from={before.hud[m.id]} to={hud[m.id]} label />
+                            {m.curto ?? m.label}: {fmt(m, before.hud[m.id])} → {fmt(m, hud[m.id])}
                           </li>
                         ))}
                         {!offPath && step.diff.map((d, k) => (

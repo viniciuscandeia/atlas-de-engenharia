@@ -970,6 +970,11 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
           // Vista iso: estado, meta e notas viram chips acima do sólido; a pílula embaixo fica só com o nome.
           const chipsOut = iso && e.kind !== 'nota';
           const chips = <NodeChips e={e} notes={notes.get(e.id)} />;
+          const selo = mark && (
+            <span className="node-badge" aria-hidden="true">
+              {mark === 'novo' ? '+' : mark === 'alterado' ? '~' : '−'}
+            </span>
+          );
           return (
             <div
               key={e.id}
@@ -989,11 +994,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
             >
               {e.state === 'sobrecarga' && <span className="node-glow" aria-hidden="true" />}
               {e.kind !== 'nota' && <Block kind={e.kind} />}
-              {mark && (
-                <span className="node-badge" aria-hidden="true">
-                  {mark === 'novo' ? '+' : mark === 'alterado' ? '~' : '−'}
-                </span>
-              )}
+              {e.kind !== 'nota' && selo}
               <span className="node-pill">
                 <span className="node-label">{e.label}</span>
                 {!chipsOut && chips}
@@ -1004,6 +1005,8 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
                     ))}
                   </ul>
                 )}
+                {/* Nota não tem desenho: o selo vai no canto da própria pílula (a caixa que se vê). */}
+                {e.kind === 'nota' && selo}
               </span>
               {chipsOut && <span className="node-chips">{chips}</span>}
             </div>

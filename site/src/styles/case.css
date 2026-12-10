@@ -250,6 +250,13 @@
 .hud:focus-visible {
   outline-offset: -2px;
 }
+/* Molde da faixa (CasePlayer): mesma largura e mesmas pílulas, sem altura nem vista; só serve para medir o aperto. */
+.hud.hud-molde {
+  height: 0;
+  min-height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
 .hud:focus-visible,
 .steps-nav ol:has(:focus-visible) {
   mask-image: none; /* o anel de foco aparece inteiro */
@@ -716,7 +723,7 @@ a.termo:hover {
 }
 .node-parts + .node-note,
 .node-pill:has(.node-parts),
-.node-pill:has(> :nth-child(2)) {
+.node-pill:has(> :nth-child(2):not(.node-badge)) {
   /* Pílula de mais de uma linha (partes, ou nome com meta na nota): o raio de pílula cortaria o texto nos cantos. */
   border-radius: var(--radius-panel);
 }
@@ -886,8 +893,9 @@ a.termo:hover {
   /* No canto do desenho, não no canto da caixa do nó. */
   top: calc(var(--cell) * 0.04);
   right: calc(50% - var(--cell) * 0.5);
-  width: 1.25rem;
-  height: 1.25rem;
+  --selo: 1.25rem; /* tamanho na tela; os afastamentos da nota contam em selos, não em rem (que a câmera aumenta) */
+  width: var(--selo);
+  height: var(--selo);
   display: grid;
   place-items: center;
   font-family: var(--font-mono);
@@ -974,8 +982,7 @@ a.termo:hover {
   border-width: calc(2px / var(--zoom, 1));
 }
 .stage.is-iso .world .node-badge {
-  width: calc(1.25rem / var(--zoom, 1));
-  height: calc(1.25rem / var(--zoom, 1));
+  --selo: calc(1.25rem / var(--zoom, 1));
 }
 .packet-run[hidden] { display: none; }
 /* Cor do tipo: no traço vem do .packet-run (o pacote herda); na legenda, da própria amostra. */
@@ -1844,10 +1851,12 @@ a.termo:hover {
     overflow-wrap: anywhere;
   }
 }
-/* Selo de nota: fora do texto, no canto de fora da pílula (sem cobrir o "?" ou o rótulo). */
+/* Selo de nota: preso ao canto de cima à direita da pílula (está dentro dela), três quartos para fora: não cobre o
+   texto (a folga lateral da pílula é maior que o quarto de dentro) e precisa de pouco espaço até a borda do palco. */
 .kind-nota .node-badge {
-  top: -1.2rem;
-  right: -1.4rem;
+  top: calc(var(--selo) * -0.6);
+  right: calc(var(--selo) * -0.75);
+  z-index: 1;
 }
 /* Nota no canto do palco: o selo encosta na pílula, para não sair pela borda nem pelo canto arredondado (o palco corta). */
 .stage-notes .node-badge {
