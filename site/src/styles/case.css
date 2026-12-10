@@ -161,7 +161,7 @@
 /* Lugar dos controles Pausar/0,5×, que sobem do diagrama para esta linha (como na referência). Só quando o passo tem
    traço: sem controles, a faixa de métricas usa a largura toda. */
 .hud-wrap.tem-controles {
-  padding-right: 8rem;
+  padding-right: 10.5rem;
 }
 
 /* Painel de conta sobre o palco: na troca de passo o anterior esmaece; o novo entra (fade curto) quando o palco
@@ -406,7 +406,7 @@ a.termo:hover {
 }
 /* Reproduzir/Pausar/Repetir: largura do rótulo mais longo, para a troca não empurrar o 0,5×. */
 .diagram-controls > .btn:first-child {
-  min-width: 6.75rem;
+  min-width: 5.5rem;
 }
 /* Janela estreita: o painel de conta fica no fluxo entre métricas e diagrama, então os controles
    voltam ao topo do diagrama (depois da regra base, para valer). */
@@ -1714,7 +1714,9 @@ a.termo:hover {
     min-height: 0;
   }
   .diagram {
-    overflow: hidden;
+    /* Corta só de lado: os controles do traço sobem para a linha das métricas, acima do diagrama. */
+    overflow-x: clip;
+    overflow-y: visible;
   }
   .diagram-text {
     position: absolute;
@@ -1836,7 +1838,7 @@ a.termo:hover {
   .diagram-text-panel {
     left: auto;
     right: 0;
-    width: min(46rem, 100cqw); /* .diagram corta o que passa da largura (overflow: hidden) */
+    width: min(46rem, 100cqw); /* .diagram corta o que passa da largura */
     transform-origin: right bottom;
   }
 }

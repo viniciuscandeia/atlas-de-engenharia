@@ -1275,7 +1275,7 @@ export const guardarAResposta = {
         ],
         addLinks: [
           { id: 'clientes-site', from: 'clientes', to: 'site', label: 'cardápio' },
-          { id: 'site-db', from: 'site', to: 'db', label: 'pães, preços, fotos' },
+          { id: 'site-db', from: 'site', to: 'db', label: 'consulta' },
         ],
         trace: [
           { link: 'clientes-site', kind: 'req' },
@@ -1397,7 +1397,7 @@ export const guardarAResposta = {
     {
       id: 'velho',
       kind: 'problema',
-      short: 'Velho',
+      short: 'Cópia velha',
       title: 'O preço mudou, o cardápio não',
       body: [
         'O preço da farinha subiu e o dono muda o pão de queijo de R$ 3 para R$ 3,50. Salva no banco. Mas os clientes continuam vendo **R$ 3**: o cache ainda guarda a cópia antiga, e ninguém mandou ele esquecer.',
