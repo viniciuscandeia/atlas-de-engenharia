@@ -597,9 +597,11 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
           if (j > 0) acc += Math.hypot(p.x - px[j - 1].x, p.y - px[j - 1].y);
           return { translate: T(p), offset: dist ? acc / dist : j / (px.length - 1) };
         });
-        // Surge ao sair da primeira peça e some ao chegar na última; no meio fica à vista. Pedido que não sai de onde o
-        // anterior chegou (dois pedidos independentes) é outro pacote: o anterior some e este surge na peça dele.
-        const segue = (a: (typeof hops)[number], b: (typeof hops)[number]) => !a.recusa && a.para === b.de;
+        // Surge ao sair da primeira peça e some ao chegar na última; no meio fica à vista. É outro pacote (o anterior
+        // some ao chegar, este surge na peça) quando não sai de onde o anterior chegou (pedidos independentes) ou
+        // quando muda de tipo: o servidor recebe a requisição e emite a resposta, não devolve o mesmo ponto pintado.
+        const segue = (a: (typeof hops)[number], b: (typeof hops)[number]) =>
+          !a.recusa && a.para === b.de && a.hop.kind === b.hop.kind;
         const entra = n === 0 || !segue(hops[n - 1], hops[n]);
         const sai = n === hops.length - 1 || !segue(hops[n], hops[n + 1]);
         const show = [
