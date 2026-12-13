@@ -301,11 +301,16 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
 
   function go(next: number, focus = true) {
     if (next < 0 || next >= n) return;
-    // Não pula decisões pendentes: para na primeira sem escolha.
+    // Não pula decisões pendentes: para na primeira sem escolha entre o passo atual e o destino. Uma pendente que já
+    // ficou para trás (progresso salvo antes de ela existir, salto pelo endereço) não trava o avanço.
     if (next > i) {
-      const gate = c.steps.findIndex((s, k) => k < next && isDecision(s) && !progress.escolhas[s.id]);
-      if (gate !== -1 && gate < next) next = Math.max(gate, i);
-      if (next === i) return;
+      const gate = c.steps.findIndex((s, k) => k >= i && k < next && isDecision(s) && !progress.escolhas[s.id]);
+      if (gate !== -1) next = gate;
+      if (next === i) {
+        // Salto recusado (ex.: #passo-N além da decisão): o endereço volta ao passo em que a tela está.
+        history.replaceState(null, '', `#passo-${i + 1}`);
+        return;
+      }
     }
     finishAll(rootRef.current);
     veio.current = { de: i, scene, hud };
