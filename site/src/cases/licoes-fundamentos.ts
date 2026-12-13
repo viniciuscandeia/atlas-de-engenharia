@@ -157,7 +157,7 @@ export const abrirUmLink = {
       title: 'Quanto demorou?',
       body: [
         'O dono da padaria quer saber se o site é rápido. Você mede **100 aberturas** do cardápio: 95 levam 400 ms (menos de meio segundo), 4 levam 1 s e uma leva 4 s, num celular com sinal ruim.',
-        'A média dá **460 ms**. Parece ótimo. Mas 5 pessoas em cada 100 esperaram um segundo ou mais, e a média não conta isso para ninguém.',
+        'Somando tudo e dividindo por 100, a média dá **460 ms**. E 5 pessoas em cada 100 esperaram um segundo ou mais.',
       ],
       diff: [{ op: '~', text: 'Média: ? → 460 ms' }],
       hud: { media: 460 },
