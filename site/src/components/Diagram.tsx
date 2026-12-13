@@ -563,7 +563,9 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
       }
       return my === token.current;
     };
-    const T = (p: Pt) => `translate(${p.x}px, ${p.y}px)`;
+    // Posição pela propriedade translate, não por transform: o scale (surgir, sumir, pulso) vem depois do translate
+    // e antes do transform; com transform, a escala multiplicava também o deslocamento e o ponto saía do fio.
+    const T = (p: Pt) => `${p.x}px ${p.y}px`;
     const dot = el.firstElementChild as HTMLElement;
     const rate = (a: Animation) => (a.playbackRate = slowRef.current ? 0.5 : 1);
     const hopsOf = () =>
@@ -592,7 +594,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
         let acc = 0;
         const frames = px.map((p, j) => {
           if (j > 0) acc += Math.hypot(p.x - px[j - 1].x, p.y - px[j - 1].y);
-          return { transform: T(p), offset: dist ? acc / dist : j / (px.length - 1) };
+          return { translate: T(p), offset: dist ? acc / dist : j / (px.length - 1) };
         });
         // Surge ao sair da primeira peça e some ao chegar na última; no meio fica à vista.
         const entra = n === 0 || hops[n - 1].recusa;
@@ -614,7 +616,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
         if (recusa) {
           // Anel (450 ms) e estouro com × (650 ms) na borda; o próximo pacote sai do começo do fio dele.
           const rj = el.querySelector<HTMLElement>('.reject')!;
-          rj.style.transform = T(px[px.length - 1]);
+          rj.style.translate = T(px[px.length - 1]);
           const [ring, burst, x] = [...rj.children];
           const fx = [
             ring.animate([{ scale: 0.8, opacity: 0.9 }, { scale: 2, opacity: 0 }], { duration: 450, easing: 'ease-out', fill: 'both' }),
@@ -632,7 +634,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
         // Na peça: pulso, passando (por baixo dela) até onde sai o próximo fio.
         const nxt = n + 1 < hops.length && (hopsOf()[n + 1] ?? hops[n + 1]);
         if (nxt) {
-          const pulse = dot.animate([{ transform: T(px[px.length - 1]), scale: 1 }, { scale: 1.15 }, { transform: T(nxt.px[0]), scale: 1 }], {
+          const pulse = dot.animate([{ translate: T(px[px.length - 1]), scale: 1 }, { scale: 1.15 }, { translate: T(nxt.px[0]), scale: 1 }], {
             duration: PULSE,
             easing: EASE_HOP,
             fill: 'forwards',
