@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Entity, Hop, Link } from '../cases/types';
 import type { SceneState } from '../cases/scene';
-import { EASE_STANDARD, onSummaryClick, reducedMotion, cssMs, cssVar } from './motion';
+import { onSummaryClick, reducedMotion, cssMs, cssVar } from './motion';
 import { t } from '../i18n/pt-br';
 import Block, { IsoDefs, hull } from './IsoArt';
 import Icon from './Icon';
@@ -10,13 +10,18 @@ import type React from 'react';
 const COLS = 5;
 const ROWS = 3;
 /** Altura de cada coluna da grade quando ela vira linha na tela estreita. */
-/** Traço: ~500 px/s na tela, cada salto entre 450 e 900 ms; esmaece só na saída e na chegada final;
- *  em cada peça, pulso curto (1 → 1,15 → 1) em vez de sumir. */
-const SPEED = 500;
-const HOP_MIN = 450;
-const HOP_MAX = 900;
-const FADE = 120;
-const PULSE = 180;
+/** Traço: ~280 px/s na tela, cada salto entre 700 e 1300 ms, curva simétrica (sai e chega devagar); surge (240 ms) ao
+ *  sair da primeira peça e some (190 ms) ao chegar na última; em cada peça, pulso (1 → 1,15 → 1). Toca em laço, com
+ *  1,5 s de espera entre as voltas. */
+const SPEED = 280;
+const HOP_MIN = 700;
+const HOP_MAX = 1300;
+const FADE_IN = 240;
+const FADE_OUT = 190;
+const PULSE = 320;
+const LOOP_GAP = 1500;
+const EASE_HOP = 'cubic-bezier(0.45, 0, 0.55, 1)';
+const EASE_EXIT = 'cubic-bezier(0.4, 0, 1, 1)';
 /** Peças novas entram uma a uma (40 ms), no máximo 160 ms depois da primeira. */
 const STAGGER = 40;
 const STAGGER_MAX = 160;
@@ -278,8 +283,13 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
   const iso = size.w > 0 && !narrow;
   // Compacta sempre (também no HTML do servidor), para a altura do palco já vir certa antes da medida.
   const { scene, prev } = useMemo(
-    () => (rawScene.entities.length ? compact(rawScene, rawPrev) : { scene: rawScene, prev: rawPrev }),
-    [rawScene, rawPrev],
+    // Voltando um passo, o que "saiu" não saiu da história (ainda não existia): sem fantasma, e o layout é o da
+    // primeira visita ao passo.
+    () => {
+      const before = volta ? null : rawPrev;
+      return rawScene.entities.length ? compact(rawScene, before) : { scene: rawScene, prev: before };
+    },
+    [rawScene, rawPrev, volta],
   );
   // Nota sem ligação: na vista iso vira cartão de canto; na estreita, faixa própria no topo, com a largura
   // do palco (dividindo a faixa com as peças, a 320–375 px ela encostava no "Usuário" e no "App").
@@ -348,7 +358,8 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
       const be = ((q.y - p.y) / S - (q.x - p.x) / (2 * S)) / 2;
       const pct = (r: Pt) => ({ x: (r.x / box.w) * 100, y: (r.y / box.h) * 100 });
       if (Math.abs(al) < 1e-6 || Math.abs(be) < 1e-6) return [pct(p), pct(q)];
-      const others = scene.entities.filter((e) => e !== a && e !== b && !cornered(e)).map(isoPt);
+      // O fantasma também conta: fio que passa por ele parece ligado a ele.
+      const others = [...scene.entities, ...ghosts].filter((e) => e !== a && e !== b && !cornered(e)).map(isoPt);
       const near = (u: Pt, v: Pt, c: Pt) => {
         const [dx, dy] = [v.x - u.x, v.y - u.y];
         const t = Math.max(0, Math.min(1, ((c.x - u.x) * dx + (c.y - u.y) * dy) / (dx * dx + dy * dy || 1)));
@@ -376,7 +387,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
     }
     const at = (col: number, row: number) => pos({ col, row }); // x.5 = corredor entre células
     const hits = (row: number, c0: number, c1: number) =>
-      scene.entities.filter(
+      [...scene.entities, ...ghosts].filter(
         (e) => e !== a && e !== b && e.row === row && e.col > Math.min(c0, c1) && e.col < Math.max(c0, c1),
       ).length;
     const [lo, hi] = [Math.min(a.col, b.col), Math.max(a.col, b.col)];
@@ -421,9 +432,6 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
   const seen = useRef(new WeakSet<Element>());
   // Vista iso: pílula de cada peça no mundo (px), medida no DOM; a ligação que chega por baixo para nela.
   const [pills, setPills] = useState<Record<string, Box>>({});
-  // O traço é agendado antes da medida das pílulas: lê a mais recente, senão o pacote passava da ponta do fio.
-  const pillsRef = useRef(pills);
-  pillsRef.current = pills;
   useLayoutEffect(() => {
     const st = stageRef.current;
     // Só anima mudança de célula; troca de vista (ou redimensionar) não.
@@ -520,11 +528,8 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
   const vaiTocar = agendado || (chegada.key !== playKey && !reduce && trace.length > 0);
   const setArrived = (n: number) => setChegada({ key: playKey, n });
 
-  /** Ponta do fio na borda da peça: contorno do sólido (iso) ou caixa do nó (estreito). */
+  /** Palco estreito: ponta do fio na caixa do nó (na vista iso o fio desenhado já para no sólido e na pílula). */
   const cut = (p: Pt, q: Pt, id: string): Pt => {
-    const e = byId.get(id);
-    if (!e) return p;
-    if (iso) return clipAt(trim(p, q, e), q, pillsRef.current[id]);
     const n = nodeRefs.current.get(id);
     const len = Math.hypot(q.x - p.x, q.y - p.y);
     if (!n || !len) return p;
@@ -532,6 +537,9 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
     const t = Math.min(n.offsetWidth / 2 / Math.abs(ux || 1e-9), n.offsetHeight / 2 / Math.abs(uy || 1e-9)) + 4;
     return t < len ? { x: p.x + ux * t, y: p.y + uy * t } : p;
   };
+  /** Pontos de um salto, lidos na hora do salto do fio como está desenhado agora (a câmera e as pílulas podem ter
+   *  mudado depois de o traço sair); a escala da câmera vem junto, para a velocidade na tela. */
+  const hopRef = useRef<(hop: Hop) => { px: Pt[]; k: number } | null>(() => null);
   const play = async () => {
     clearTimeout(timer.current);
     setAgendado(false);
@@ -555,88 +563,94 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
       }
       return my === token.current;
     };
-    // Saltos de ponta a ponta do fio, não de centro a centro: para na peça e o próximo começa onde o fio seguinte
-    // sai dela (como na referência).
-    const hops = trace.flatMap((hop, i) => {
-      const l = linkById.get(hop.link);
-      const pts = l && path(l);
-      if (!pts) return [];
-      let px = pts.map((p) => ({ x: (p.x / 100) * box.w, y: (p.y / 100) * box.h }));
-      px = [cut(px[0], px[1], l!.from), ...px.slice(1, -1), cut(px[px.length - 1], px[px.length - 2], l!.to)];
-      if (hop.reverse) px.reverse();
-      // Falha que chega a uma peça em sobrecarga: recusada na borda (o pacote some ali, não atravessa a peça).
-      const recusa = hop.kind === 'falha' && byId.get(hop.reverse ? l!.from : l!.to)?.state === 'sobrecarga';
-      return [{ hop, i, px, recusa }];
-    });
     const T = (p: Pt) => `translate(${p.x}px, ${p.y}px)`;
     const dot = el.firstElementChild as HTMLElement;
-    el.getAnimations({ subtree: true }).forEach((a) => a.cancel()); // fill acumularia a cada vez
-    el.hidden = false;
-    // Uma passada só (R ou Repetir tocam de novo); as notas aparecem salto a salto.
-    for (const [n, { hop, i, px, recusa }] of hops.entries()) {
-      const dist = px.slice(1).reduce((s, p, k) => s + Math.hypot(p.x - px[k].x, p.y - px[k].y), 0);
-      // Velocidade na tela: o mundo iso está na escala da câmera.
-      const dur = Math.min(HOP_MAX, Math.max(HOP_MIN, ((dist * (iso ? cam.k : 1)) / SPEED) * 1000));
-      el.dataset.kind = hop.kind;
-      let acc = 0;
-      const frames = px.map((p, k) => {
-        if (k > 0) acc += Math.hypot(p.x - px[k - 1].x, p.y - px[k - 1].y);
-        return { transform: T(p), offset: dist ? acc / dist : k / (px.length - 1) };
+    const rate = (a: Animation) => (a.playbackRate = slowRef.current ? 0.5 : 1);
+    const hopsOf = () =>
+      trace.flatMap((hop, i) => {
+        const g = hopRef.current(hop);
+        if (!g) return [];
+        const px = hop.reverse ? [...g.px].reverse() : g.px;
+        const l = linkById.get(hop.link)!;
+        // Falha que chega a uma peça em sobrecarga: recusada na borda (o pacote some ali, não atravessa a peça).
+        const recusa = hop.kind === 'falha' && byId.get(hop.reverse ? l.from : l.to)?.state === 'sobrecarga';
+        return [{ hop, i, px, k: g.k, recusa }];
       });
-      // Esmaece só ao sair da primeira peça e ao chegar na última; no meio fica à vista.
-      const f = FADE / dur;
-      const fade = [
-        { opacity: n === 0 || hops[n - 1].recusa ? 0 : 1 },
-        { opacity: 1, offset: f },
-        { opacity: 1, offset: 1 - f },
-        { opacity: n === hops.length - 1 || recusa ? 0 : 1 },
-      ];
-      el.getAnimations({ subtree: true }).forEach((a) => a.cancel());
-      const anims = [
-        dot.animate(frames, { duration: dur, easing: EASE_STANDARD, fill: 'both' }),
-        dot.animate(fade, { duration: dur, fill: 'both' }),
-      ];
-      anims.forEach((x) => (x.playbackRate = slowRef.current ? 0.5 : 1));
-      if (!(await run(anims[0]))) return;
-      setArrived(i + 1);
-      if (recusa) {
-        // Anel (450 ms) e estouro com × (650 ms) na borda; o próximo pacote sai do começo do fio dele.
-        const rj = el.querySelector<HTMLElement>('.reject')!;
-        rj.style.transform = T(px[px.length - 1]);
-        const [ring, burst, x] = [...rj.children];
-        const fx = [
-          ring.animate([{ scale: 0.8, opacity: 0.9 }, { scale: 2, opacity: 0 }], { duration: 450, easing: 'ease-out', fill: 'both' }),
-          burst.animate([{ scale: 0.7, opacity: 1 }, { scale: 1.25, opacity: 0.8, offset: 0.35 }, { scale: 2.3, opacity: 0 }], {
-            duration: 650,
-            easing: 'ease-out',
-            fill: 'both',
-          }),
-          x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 650, easing: 'ease-out', fill: 'both' }),
+    // Laço: cada volta relê os fios; as notas chegam salto a salto só na primeira e depois ficam.
+    for (let volta = 0; ; volta++) {
+      el.getAnimations({ subtree: true }).forEach((a) => a.cancel()); // fill acumularia a cada vez
+      el.hidden = false;
+      const hops = hopsOf();
+      for (const [n, { hop, i, recusa }] of hops.entries()) {
+        // Saltos de ponta a ponta do fio, não de centro a centro: para na peça e o próximo começa onde o fio
+        // seguinte sai dela. Relido agora: o salto anterior pode ter durado o bastante para a câmera mudar.
+        const { px, k } = hopsOf()[n] ?? hops[n];
+        const dist = px.slice(1).reduce((s, p, j) => s + Math.hypot(p.x - px[j].x, p.y - px[j].y), 0);
+        // Velocidade na tela: o mundo iso está na escala da câmera.
+        const dur = Math.min(HOP_MAX, Math.max(HOP_MIN, ((dist * k) / SPEED) * 1000));
+        el.dataset.kind = hop.kind;
+        let acc = 0;
+        const frames = px.map((p, j) => {
+          if (j > 0) acc += Math.hypot(p.x - px[j - 1].x, p.y - px[j - 1].y);
+          return { transform: T(p), offset: dist ? acc / dist : j / (px.length - 1) };
+        });
+        // Surge ao sair da primeira peça e some ao chegar na última; no meio fica à vista.
+        const entra = n === 0 || hops[n - 1].recusa;
+        const sai = n === hops.length - 1 || recusa;
+        const show = [
+          { opacity: entra ? 0 : 1, scale: entra ? 0.6 : 1, easing: cssVar(el, '--ease-enter') || EASE_HOP },
+          { opacity: 1, scale: 1, offset: FADE_IN / dur },
+          { opacity: 1, scale: 1, offset: 1 - FADE_OUT / dur, easing: EASE_EXIT },
+          { opacity: sai ? 0 : 1, scale: sai ? 0.6 : 1 },
         ];
-        fx.forEach((a) => (a.playbackRate = slowRef.current ? 0.5 : 1));
-        if (!(await run(fx[1]))) return;
-        continue;
-      }
-      // Na peça: pulso, passando (por baixo dela) até onde sai o próximo fio.
-      const nxt = hops[n + 1];
-      if (
-        nxt &&
-        !(await run(
-          dot.animate([{ transform: T(px[px.length - 1]), scale: 1 }, { scale: 1.15 }, { transform: T(nxt.px[0]), scale: 1 }], {
+        el.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+        const anims = [
+          dot.animate(frames, { duration: dur, easing: EASE_HOP, fill: 'both' }),
+          dot.animate(show, { duration: dur, fill: 'both' }),
+        ];
+        anims.forEach(rate);
+        if (!(await run(anims[0]))) return;
+        if (volta === 0) setArrived(i + 1);
+        if (recusa) {
+          // Anel (450 ms) e estouro com × (650 ms) na borda; o próximo pacote sai do começo do fio dele.
+          const rj = el.querySelector<HTMLElement>('.reject')!;
+          rj.style.transform = T(px[px.length - 1]);
+          const [ring, burst, x] = [...rj.children];
+          const fx = [
+            ring.animate([{ scale: 0.8, opacity: 0.9 }, { scale: 2, opacity: 0 }], { duration: 450, easing: 'ease-out', fill: 'both' }),
+            burst.animate([{ scale: 0.7, opacity: 1 }, { scale: 1.25, opacity: 0.8, offset: 0.35 }, { scale: 2.3, opacity: 0 }], {
+              duration: 650,
+              easing: 'ease-out',
+              fill: 'both',
+            }),
+            x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 650, easing: 'ease-out', fill: 'both' }),
+          ];
+          fx.forEach(rate);
+          if (!(await run(fx[1]))) return;
+          continue;
+        }
+        // Na peça: pulso, passando (por baixo dela) até onde sai o próximo fio.
+        const nxt = n + 1 < hops.length && (hopsOf()[n + 1] ?? hops[n + 1]);
+        if (nxt) {
+          const pulse = dot.animate([{ transform: T(px[px.length - 1]), scale: 1 }, { scale: 1.15 }, { transform: T(nxt.px[0]), scale: 1 }], {
             duration: PULSE,
-            easing: EASE_STANDARD,
+            easing: EASE_HOP,
             fill: 'forwards',
-          }),
-        ))
-      )
-        return;
+          });
+          rate(pulse);
+          if (!(await run(pulse))) return;
+        }
+      }
+      // Fim da volta: notas à vista, espera (pausável, acompanha o 0,5×) e recomeça.
+      el.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+      dot.style.opacity = '0';
+      if (volta === 0) setArrived(trace.length);
+      const gap = el.animate([], { duration: LOOP_GAP });
+      rate(gap);
+      const ok = await run(gap);
+      dot.style.opacity = '';
+      if (!ok) return;
     }
-    el.getAnimations({ subtree: true }).forEach((a) => a.cancel());
-    el.hidden = true;
-    current.current = null;
-    setPlaying(false);
-    setPaused(false);
-    setArrived(trace.length);
   };
 
   const stop = () => {
@@ -828,7 +842,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scene, size.w, size.h, arrived, iso, trace, pills]);
 
-  // Toca uma vez ao entrar no passo, quando o palco assenta (fim real das animações, não um tempo fixo).
+  // Começa ao entrar no passo, quando o palco assenta (fim real das animações, não um tempo fixo), e segue em laço.
   // Pausar para; R e Repetir tocam de novo; movimento reduzido não anima. O assentar vale com ou sem traço
   // (o painel de conta espera por ele).
   useEffect(() => {
@@ -961,9 +975,10 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
     const corner = ['bl', 'tl', 'tr', 'br'].find(free);
     return corner ? { ...full, corner } : { ...frame(NW, padT), corner: 'bl' };
   })();
-  // Grade some do centro da câmera para fora (raio ~ meia largura visível).
-  const [mw, mh] = [(0.56 * size.w) / cam.k, (0.34 * size.w) / cam.k];
-  const gridMask = `radial-gradient(ellipse ${mw}px ${mh}px at ${cam.cx + box.w}px ${cam.cy + box.h}px, #000 0%, rgb(0 0 0 / .92) 42%, rgb(0 0 0 / .35) 78%, transparent 100%)`;
+  // Grade some do centro do palco para fora (raio ~ meia largura visível). A altura não passa de meia altura do
+  // palco: em palco largo e baixo a grade chegava quase inteira à borda de cima e era cortada seca.
+  const [mw, mh] = [(0.56 * size.w) / cam.k, Math.min(0.34 * size.w, 0.5 * size.h) / cam.k];
+  const gridMask = `radial-gradient(ellipse ${mw}px ${mh}px at ${(size.w / 2 - cam.tx) / cam.k + box.w}px ${(size.h / 2 - cam.ty) / cam.k + box.h}px, #000 0%, rgb(0 0 0 / .92) 42%, rgb(0 0 0 / .35) 78%, transparent 100%)`;
   const renderNode = (e: Entity) => {
           const p = parked(e) ? { x: 50, y: 0 } : pos(e);
           const mark: Mark = !scene.entities.includes(e) ? 'removido' : marks.get(e.id);
@@ -1027,6 +1042,13 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
     }
     wires.set(l.id, pts);
   }
+  hopRef.current = (hop) => {
+    const w = wires.get(hop.link);
+    const l = linkById.get(hop.link);
+    if (!w || !l) return null;
+    const px = iso ? w : [cut(w[0], w[1], l.from), ...w.slice(1, -1), cut(w[w.length - 1], w[w.length - 2], l.to)];
+    return { px, k: iso ? cam.k : 1 };
+  };
 
   return (
     <div className="diagram">

@@ -1581,44 +1581,38 @@ a.termo:hover {
 }
 .result-label {
   margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-2);
 }
-.result-deltas {
+.options-result li.is-chosen .result-label {
+  font-weight: 600;
+}
+/* Selos e deltas numa linha só, abaixo do rótulo: o chip do delta é a única caixa; os selos são texto com ícone
+   (✓ e ◆ dizem o que é sem depender da cor; o texto fica em --text, que tem contraste nos dois temas). */
+.result-meta {
   margin: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
 }
 .tag {
   display: inline-flex;
   align-items: center;
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-pill);
+  gap: 0.3em;
+  color: var(--text);
   font-family: var(--font-mono);
   font-size: var(--text-label);
   font-weight: 600;
   line-height: 1.5;
   white-space: nowrap;
 }
-.tag-mine {
-  border: 1.5px solid var(--action);
-  background: var(--action-subtle);
-  color: var(--text);
-}
+.tag-mine > span { color: var(--action); }
+.tag-rec > span { color: var(--step-decisao); }
 /* .rail-content p dá margem de parágrafo; dentro do resultado as peças se espaçam pelo gap. */
 .rail-content .result-main p {
   margin: 0;
 }
-.tag-rec {
-  border: 1.5px solid var(--step-decisao);
-  background: var(--step-decisao-subtle);
-  color: var(--text);
-}
-.tag-rec > span {
-  color: var(--step-decisao);
+.rail-content .result-main .result-consequence {
+  margin-top: var(--space-1); /* + gap do grid = --space-2 depois da linha de selos */
 }
 .explanation {
   margin-top: var(--space-4);
