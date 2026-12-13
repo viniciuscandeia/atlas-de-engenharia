@@ -982,10 +982,10 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
     const corner = ['bl', 'tl', 'tr', 'br'].find(free);
     return corner ? { ...full, corner } : { ...frame(NW, padT), corner: 'bl' };
   })();
-  // Grade some do centro do palco para fora (raio ~ meia largura visível). A altura não passa de meia altura do
-  // palco: em palco largo e baixo a grade chegava quase inteira à borda de cima e era cortada seca.
-  const [mw, mh] = [(0.56 * size.w) / cam.k, Math.min(0.34 * size.w, 0.5 * size.h) / cam.k];
-  const gridMask = `radial-gradient(ellipse ${mw}px ${mh}px at ${(size.w / 2 - cam.tx) / cam.k + box.w}px ${(size.h / 2 - cam.ty) / cam.k + box.h}px, #000 0%, rgb(0 0 0 / .92) 42%, rgb(0 0 0 / .35) 78%, transparent 100%)`;
+  // Grade cheia até a metade do raio e some só perto da borda: o raio (~ meia largura e meia altura visíveis)
+  // põe a borda do palco a ~94% dele, onde a grade já está quase transparente, sem corte seco.
+  const [mw, mh] = [(0.53 * size.w) / cam.k, (0.53 * size.h) / cam.k];
+  const gridMask = `radial-gradient(ellipse ${mw}px ${mh}px at ${(size.w / 2 - cam.tx) / cam.k + box.w}px ${(size.h / 2 - cam.ty) / cam.k + box.h}px, #000 0%, #000 50%, rgb(0 0 0 / .6) 80%, transparent 100%)`;
   const renderNode = (e: Entity) => {
           const p = parked(e) ? { x: 50, y: 0 } : pos(e);
           const mark: Mark = !scene.entities.includes(e) ? 'removido' : marks.get(e.id);
