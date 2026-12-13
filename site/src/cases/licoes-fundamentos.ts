@@ -177,16 +177,16 @@ export const abrirUmLink = {
       id: 'que-numero',
       kind: 'decisao',
       short: 'Que número?',
-      title: 'Que número acompanhar?',
-      prompt: 'Você vai pôr um número no painel da padaria para dizer se o site está rápido. Qual?',
+      title: 'Que número mostra a lentidão?',
+      prompt: 'O dono quer acompanhar um único número que diga se o site está lento para os clientes. Qual?',
       body: [
-        'O número escolhido vira a meta: é por ele que o dono vai decidir se precisa mexer em alguma coisa. Ele precisa mudar quando as pessoas sentem o site lento.',
+        'O dono não vai ler 100 medições toda semana: vai olhar esse número no painel e decidir por ele se precisa mexer em algo. Por isso o número escolhido vira a meta, e um bom número piora quando as pessoas sentem o site lento.',
       ],
       conceitos: [
         {
           id: 'latencia-p99',
           termo: 'Latência p99',
-          texto: 'Latência é o tempo entre o pedido e a resposta. **p99** é o tempo que 99 de cada 100 respostas não ultrapassam: só 1 em 100 fica acima dele. A média esconde os casos lentos; o p99, não.',
+          texto: 'Latência é quanto a resposta demora. Ponha 100 aberturas em fila, da mais rápida à mais lenta: o **p99** é o tempo da 99ª. Ou seja, 99 terminam nesse tempo ou antes, e só 1 demora mais. A média esconde os casos lentos; o p99, não.',
           formas: ['p99', 'latência'],
         },
       ],
@@ -201,7 +201,7 @@ export const abrirUmLink = {
         },
         {
           id: 'p99',
-          label: 'O tempo que só 1 em cada 100 aberturas ultrapassa: 1 s',
+          label: 'O tempo em que 99 de cada 100 aberturas já terminaram: 1 s',
           consequence:
             'O painel mostra 1 s, e isso incomoda: é o sinal de que há gente esperando demais. Quando o p99 cair, os piores casos melhoraram de verdade.',
           hud: { p99: 1000 },

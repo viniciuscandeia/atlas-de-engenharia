@@ -1025,18 +1025,21 @@ function DecisionBlock({ d, opcoes, verTudo, onVerTudo, conceitos, rich, chosen,
                 {LETTERS[k]}
               </span>
               <div className="result-main">
-                <p className="result-label">
-                  {o.label}
-                  {mine && <span className="tag tag-mine">{t.yourChoice}</span>}
-                  {rec && (
-                    <span className="tag tag-rec">
-                      <span aria-hidden="true">◆ </span>
-                      {t.recommended}
-                    </span>
-                  )}
-                </p>
-                {deltas(o).length > 0 && (
-                  <p className="result-deltas">
+                <p className="result-label">{o.label}</p>
+                {(mine || rec || deltas(o).length > 0) && (
+                  <p className="result-meta">
+                    {mine && (
+                      <span className="tag tag-mine">
+                        <span aria-hidden="true">✓</span>
+                        {t.yourChoice}
+                      </span>
+                    )}
+                    {rec && (
+                      <span className="tag tag-rec">
+                        <span aria-hidden="true">◆</span>
+                        {t.recommended}
+                      </span>
+                    )}
                     {deltas(o).map((m) => (
                       <Delta key={m.id} m={m} from={before[m.id]} to={o.hud[m.id]} label="curto" />
                     ))}
