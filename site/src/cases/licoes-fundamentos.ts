@@ -326,13 +326,13 @@ export const oQuePrecisaSerBom = {
         'O dono da Bom Grão quer receber encomendas pelo site: o cliente escolhe os pães à noite e retira de manhã. O pedido dele é um só: "precisa funcionar".',
         '"Funcionar" esconde várias perguntas. Abrir em quanto tempo? Ficar fora do ar quanto, no máximo? Custar até quanto? Sem essas respostas, qualquer desenho parece bom.',
       ],
-      diff: [{ op: '+', text: 'Clientes, o dono e um "?"' }],
-      hud: { custo: null },
+      diff: [{ op: '+', text: 'Clientes, o dono e uma pergunta' }],
+      hud: { disp: null, fora: null, custo: null },
       scene: {
         add: [
           { id: 'clientes', kind: 'pessoas', label: 'Clientes', col: 0, row: 2 },
           { id: 'dono', kind: 'ator', label: 'Dono', col: 1, row: 0 },
-          { id: 'q', kind: 'nota', label: '?', col: 2, row: 1 },
+          { id: 'q', kind: 'nota', label: 'O que é "funcionar"?', col: 2, row: 1 },
         ],
         addLinks: [
           { id: 'clientes-q', from: 'clientes', to: 'q', label: 'encomenda' },
@@ -410,7 +410,7 @@ export const oQuePrecisaSerBom = {
       ],
       diff: [{ op: '+', text: 'Funções e qualidades separadas' }],
       hud: {},
-      scene: { update: [{ id: 'q', parts: ['faz: cardápio, encomenda', 'quão bem: ?'] }] },
+      scene: { update: [{ id: 'q', parts: ['faz: cardápio, encomenda, lista do dia', 'quão bem: ?'] }] },
       objetivo: 0,
     },
     {
@@ -484,7 +484,7 @@ export const oQuePrecisaSerBom = {
           consequence:
             'Ninguém sabe se 5 horas fora em dezembro é normal ou um problema. A conversa só acontece depois da primeira noite de encomendas perdidas.',
           hud: { disp: null, fora: null },
-          scene: { update: [{ id: 'q', parts: ['faz: cardápio, encomenda', 'quão bem: sem meta'] }] },
+          scene: { update: [{ id: 'q', parts: ['faz: cardápio, encomenda, lista do dia', 'quão bem: sem meta'] }] },
         },
       ],
       recommended: 'meio',
@@ -495,7 +495,7 @@ export const oQuePrecisaSerBom = {
       diff: [{ op: '~', text: 'Meta: 99,5% no ar' }],
       hud: { disp: 99.5, fora: 3.6, custo: 60 },
       hudTargets: { disp: 99.5, custo: 100 },
-      scene: { update: [{ id: 'q', parts: ['faz: cardápio, encomenda', '99,5% no ar · R$ 100'] }] },
+      scene: { update: [{ id: 'q', label: 'Site de encomendas', parts: ['faz: cardápio, encomenda, lista do dia', '99,5% no ar · até R$ 100'] }] },
       objetivo: 2,
     },
     {
@@ -517,7 +517,7 @@ export const oQuePrecisaSerBom = {
       ],
       diff: [{ op: '~', text: 'Prioridade: no ar à noite e custo baixo' }],
       hud: {},
-      scene: { update: [{ id: 'q', parts: ['faz: cardápio, encomenda', 'prioridade: no ar à noite, custo baixo'] }] },
+      scene: { update: [{ id: 'q', parts: ['faz: cardápio, encomenda, lista do dia', '99,5% no ar · até R$ 100', 'prioridade: no ar à noite, custo baixo'] }] },
       objetivo: 2,
     },
     {
@@ -575,11 +575,11 @@ export const oQuePrecisaSerBom = {
         text: 'Toda qualidade importante ganha um número. Sem número, não há como saber se a escolha foi boa.',
       },
       diff: [
-        { op: '-', text: 'O "?"' },
+        { op: '-', text: 'A nota com os requisitos' },
         { op: '+', text: 'Site de encomendas, com metas' },
       ],
       hud: {},
-      // O "?" vira o site que a lição especificou: o que faz e as metas que ele precisa cumprir.
+      // A nota vira o site que a lição especificou: o que faz e as metas que ele precisa cumprir.
       scene: {
         remove: ['q'],
         removeLinks: ['clientes-q', 'dono-q'],

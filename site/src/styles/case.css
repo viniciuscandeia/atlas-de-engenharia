@@ -2014,7 +2014,8 @@ a.termo:hover {
 /* Vista isométrica: o ponto do nó é o centro da pegada do sólido no chão (y = 64% do desenho). */
 .stage.is-iso .node:not(.kind-nota) {
   translate: -50% calc(var(--cell) * -0.64);
-  max-width: calc(var(--cell) * 1.33);
+  /* 1,6 célula: nome de ~18 caracteres ("Site de encomendas") cabe numa linha; a vizinha fica a 2S (1,6 célula). */
+  max-width: calc(var(--cell) * 1.6);
 }
 .stage.is-iso .node-pill {
   margin-top: calc(var(--cell) * -0.2);

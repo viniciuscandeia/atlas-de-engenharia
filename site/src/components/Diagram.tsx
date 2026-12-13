@@ -575,8 +575,9 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
         const px = hop.reverse ? [...g.px].reverse() : g.px;
         const l = linkById.get(hop.link)!;
         // Falha que chega a uma peça em sobrecarga: recusada na borda (o pacote some ali, não atravessa a peça).
-        const recusa = hop.kind === 'falha' && byId.get(hop.reverse ? l.from : l.to)?.state === 'sobrecarga';
-        return [{ hop, i, px, k: g.k, recusa }];
+        const [de, para] = hop.reverse ? [l.to, l.from] : [l.from, l.to];
+        const recusa = hop.kind === 'falha' && byId.get(para)?.state === 'sobrecarga';
+        return [{ hop, i, px, k: g.k, recusa, de, para }];
       });
     // Laço: cada volta relê os fios; as notas chegam salto a salto só na primeira e depois ficam.
     for (let volta = 0; ; volta++) {
@@ -596,9 +597,11 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
           if (j > 0) acc += Math.hypot(p.x - px[j - 1].x, p.y - px[j - 1].y);
           return { translate: T(p), offset: dist ? acc / dist : j / (px.length - 1) };
         });
-        // Surge ao sair da primeira peça e some ao chegar na última; no meio fica à vista.
-        const entra = n === 0 || hops[n - 1].recusa;
-        const sai = n === hops.length - 1 || recusa;
+        // Surge ao sair da primeira peça e some ao chegar na última; no meio fica à vista. Pedido que não sai de onde o
+        // anterior chegou (dois pedidos independentes) é outro pacote: o anterior some e este surge na peça dele.
+        const segue = (a: (typeof hops)[number], b: (typeof hops)[number]) => !a.recusa && a.para === b.de;
+        const entra = n === 0 || !segue(hops[n - 1], hops[n]);
+        const sai = n === hops.length - 1 || !segue(hops[n], hops[n + 1]);
         const show = [
           { opacity: entra ? 0 : 1, scale: entra ? 0.6 : 1, easing: cssVar(el, '--ease-enter') || EASE_HOP },
           { opacity: 1, scale: 1, offset: FADE_IN / dur },
@@ -632,7 +635,7 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
           continue;
         }
         // Na peça: pulso, passando (por baixo dela) até onde sai o próximo fio.
-        const nxt = n + 1 < hops.length && (hopsOf()[n + 1] ?? hops[n + 1]);
+        const nxt = n + 1 < hops.length && segue(hops[n], hops[n + 1]) && (hopsOf()[n + 1] ?? hops[n + 1]);
         if (nxt) {
           const pulse = dot.animate([{ translate: T(px[px.length - 1]), scale: 1 }, { scale: 1.15 }, { translate: T(nxt.px[0]), scale: 1 }], {
             duration: PULSE,
@@ -1150,8 +1153,10 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
             // Vista iso: chave só pelo id, então a ligação que já estava não é apagada e redesenhada quando as peças
             // mudam de célula; o traçado desliza junto com elas (transição de `d`, CSS). Plano/girado: sem desenho,
             // a ligação que mudou de célula entra de novo com fade depois das peças.
+            // Se a rota muda de forma (outro número de pontos: reta ↔ dobra), `d` não interpola: a ligação é recriada
+            // (desenhada de novo) em vez de arriscar o traçado velho preso sob as peças novas.
             const [ea, eb] = [byId.get(l.from)!, byId.get(l.to)!];
-            const key = iso ? `${l.id}:iso` : `${l.id}:${ea.col},${ea.row}:${eb.col},${eb.row}`;
+            const key = iso ? `${l.id}:iso:${pts.length}` : `${l.id}:${ea.col},${ea.row}:${eb.col},${eb.row}`;
             return (
               <g key={key} data-link={l.id}>
                 <path
