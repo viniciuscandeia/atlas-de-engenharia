@@ -177,10 +177,10 @@ export const abrirUmLink = {
       id: 'que-numero',
       kind: 'decisao',
       short: 'Que número?',
-      title: 'Que número mostra a lentidão?',
-      prompt: 'O dono quer acompanhar um único número que diga se o site está lento para os clientes. Qual?',
+      title: 'Que número o dono deve olhar?',
+      prompt: 'Toda semana o dono vai olhar um número só para saber se tem cliente esperando demais. Qual você mostra a ele?',
       body: [
-        'O dono não vai ler 100 medições toda semana: vai olhar esse número no painel e decidir por ele se precisa mexer em algo. Por isso o número escolhido vira a meta, e um bom número piora quando as pessoas sentem o site lento.',
+        'Relembrando as 100 aberturas: 95 levaram 400 ms, 4 levaram 1 s e 1 levou 4 s.',
       ],
       conceitos: [
         {
@@ -193,31 +193,31 @@ export const abrirUmLink = {
       options: [
         {
           id: 'media',
-          label: 'A média de todas as aberturas, que resume bem o dia: 460 ms',
+          label: 'Mostrar a média de todas as 100 aberturas: 460 ms',
           consequence:
-            'O painel fica verde para sempre. Num dia em que 10 pessoas em cada 100 esperam 3 segundos, a média vai a 660 ms e ainda parece aceitável. Ninguém nota, só os clientes.',
+            'O número quase não se mexe. Num dia em que 10 de cada 100 clientes esperam 3 s, a média sobe só para 660 ms e ainda parece boa. O dono não percebe; os clientes, sim.',
           hud: { media: 460 },
-          scene: { update: [{ id: 'site', meta: 'painel: média 460 ms · sempre verde' }] },
+          scene: { update: [{ id: 'site', meta: 'dono vê: média 460 ms' }] },
         },
         {
           id: 'p99',
-          label: 'O tempo em que 99 de cada 100 aberturas já terminaram: 1 s',
+          label: 'Mostrar o tempo que 99 de cada 100 não passam: 1 s',
           consequence:
-            'O painel mostra 1 s, e isso incomoda: é o sinal de que há gente esperando demais. Quando o p99 cair, os piores casos melhoraram de verdade.',
+            'O dono vê 1 s, mais que o dobro do normal: sinal de que tem gente esperando demais. Esse número se chama p99, e só cai quando os mais lentos ficam mais rápidos.',
           hud: { p99: 1000 },
         },
         {
           id: 'melhor',
-          label: 'O tempo mais comum, com sinal bom: 400 ms',
+          label: 'Mostrar o tempo mais comum, o de 95 de cada 100: 400 ms',
           consequence:
-            'É o que o site faz no melhor dia, com o melhor sinal. Não diz nada sobre quem está esperando.',
+            'Dá 400 ms quase sempre, porque 95 de cada 100 aberturas levam isso. Os 5 que esperam 1 s ou mais não mexem nesse número, e o dono nunca fica sabendo deles.',
           hud: {},
-          scene: { update: [{ id: 'site', meta: 'painel: tempo comum 400 ms' }] },
+          scene: { update: [{ id: 'site', meta: 'dono vê: tempo comum 400 ms' }] },
         },
       ],
       recommended: 'p99',
       explanation: [
-        'Ordene as 100 medições da mais rápida para a mais lenta: a 99ª é o **p99**. Aqui ela cai no grupo de 1 s. A média mistura os poucos lentos com os muitos rápidos e os faz sumir.',
+        'Ordene as 100 medições da mais rápida para a mais lenta: a 99ª é o **p99**. Aqui ela cai no grupo de 1 s. A média mistura os poucos lentos com os muitos rápidos e os faz sumir; o tempo mais comum só fala dos 95 rápidos.',
         'E a abertura de 4 s? É o 1 em 100 que fica acima do p99. Um caso isolado costuma ser azar (sinal ruim, celular velho); o p99 mostra os lentos que se repetem.',
         'Quem reclama de site lento está quase sempre nesses casos. Por isso as metas de rapidez da trilha usam o p99.',
       ],
