@@ -35,6 +35,21 @@ npm run check:links       # todo href/src interno de dist/ existe; rodar depois 
 
 Abra um caso no `preview` e veja o console: nenhum erro de hidratação (React #418).
 
+### Pacote em cima do fio
+
+Mudou o traço (`Diagram.tsx`: `play`, fios, câmera, pílulas) ou o CSS do `.packet`? Confira que o pacote anda em cima
+do fio desenhado, do surgir ao sumir:
+
+1. `npm run build && npm run preview` e abra a lição ou o caso numa janela com 720 px ou mais (vista iso).
+2. Cole `scripts/check-packet.js` no console da página.
+3. `await __pacote(4000, true)` percorre os passos liberados (`#passo-N`); `await __pacote()` mede só o passo atual.
+4. Esperado: `desvio` ≤ 1 em todo passo com `amostras` > 0. O campo `pior` (em `__pacoteRes`) diz onde o ponto saiu do
+   fio, com a opacidade e a escala do momento.
+
+Repita numa janela larga (≈ 2000 px) e passando pelos passos com **Próximo** e **Voltar**: a câmera reenquadra e as
+pílulas mudam de tamanho no mundo. A medida é a posição **renderizada** (`getBoundingClientRect` do ponto), não o
+`transform`/`translate` declarado: a escala do surgir e do pulso só aparece no que é desenhado.
+
 ## Deploy
 
 Automático. **Todo push na `master` publica** pelo workflow `../.github/workflows/deploy.yml`:
@@ -82,7 +97,7 @@ src/
   styles/          tokens.css (cores, tintas, escala, temas claro e escuro), global, case, home
   lib/             remark-atlas-links (verifica e reescreve links do atlas), url, progresso, revisados
   content.config.ts  coleção do atlas: todo .md de ../assuntos
-scripts/           check-contrast.mjs, check-links.mjs
+scripts/           check-contrast.mjs, check-links.mjs, check-overlap.js e check-packet.js (colados no console)
 ```
 
 ### Trilha
