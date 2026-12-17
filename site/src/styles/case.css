@@ -888,6 +888,10 @@ a.termo:hover {
 .mark-removido .node-label {
   text-decoration: line-through;
 }
+/* O que saiu não segue em alarme: o halo de sobrecarga (que pulsa tocando) some com a peça. */
+.mark-removido .node-glow {
+  display: none;
+}
 .node-badge {
   position: absolute;
   /* No canto do desenho, não no canto da caixa do nó. */
