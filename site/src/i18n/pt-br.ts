@@ -99,7 +99,6 @@ export const t = {
   concluidosN: '{n}/{total} concluídos',
   seuProgresso: 'Seu progresso',
   salvoAqui: 'Fica salvo neste navegador, sem cadastro.',
-  emBreve: 'em breve',
   paraConsultar: 'Para consultar',
   atlasCard: 'Assuntos de engenharia de sistemas, com regras, decisões e checklist. É a base de onde as lições tiram o conteúdo.',
   conceitosCard: 'Todos os termos ensinados na trilha, em ordem alfabética, com o passo onde cada um aparece.',

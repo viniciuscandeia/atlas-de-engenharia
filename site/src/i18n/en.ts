@@ -85,7 +85,6 @@ export const t: Strings = {
   concluidosN: '{n}/{total} done',
   seuProgresso: 'Your progress',
   salvoAqui: 'Saved in this browser, no sign-up.',
-  emBreve: 'coming soon',
   paraConsultar: 'Reference',
   atlasCard: 'Systems engineering subjects, with rules, decisions and checklists. The lessons draw their content from it.',
   conceitosCard: 'Every term taught in the course, in alphabetical order, with the step where it shows up.',
