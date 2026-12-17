@@ -603,6 +603,18 @@ a.termo:hover {
   border-radius: var(--radius-pill);
   padding: 0 var(--space-2);
   white-space: nowrap;
+  /* Entra junto com o contorno (mesmo fade), não antes dele. */
+  animation: fade var(--dur-state) var(--ease-enter) backwards;
+}
+/* Deitado no chão, ao longo da aresta do contorno (a matriz vem do Diagram): sem pílula, letra maior e mais forte,
+   porque o chão achata a altura da letra. */
+.zona-nome.is-chao {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: var(--text-node);
+  font-weight: 600;
+  letter-spacing: 0.12em;
 }
 
 /* Nós: bloco isométrico + etiqueta. O ponto (left/top) é o centro da base do bloco. */
