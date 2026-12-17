@@ -916,32 +916,6 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
   const entities = [...scene.entities, ...ghosts].sort((a, b) => (a.id < b.id ? -1 : 1));
   const linkLabel = (l: Link) => `${byId.get(l.from)?.label} → ${byId.get(l.to)?.label}`;
 
-  // Zonas: contorno tracejado em volta das peças que têm a mesma `zona`, com o nome no ponto mais alto.
-  const zonas = (() => {
-    const by = new Map<string, Entity[]>();
-    for (const e of scene.entities) if (e.zona && e.kind !== 'nota') by.set(e.zona, [...(by.get(e.zona) ?? []), e]);
-    return [...by].map(([nome, es]) => {
-      if (iso) {
-        // Losango um pouco maior que a pegada de cada peça, subindo pela altura do sólido e descendo até a pílula.
-        const pts = es.flatMap((e) => {
-          const c = isoPt(e);
-          return [
-            [c.x - 1.75 * S, c.y], [c.x + 1.75 * S, c.y], [c.x - 1.75 * S, c.y - 0.7 * S], [c.x + 1.75 * S, c.y - 0.7 * S],
-            [c.x, c.y - 1.55 * S], [c.x, c.y + 0.95 * S], [c.x - 0.9 * S, c.y + 0.6 * S], [c.x + 0.9 * S, c.y + 0.6 * S],
-          ] as [number, number][];
-        });
-        const h = hull(pts);
-        const top = h.reduce((a, b) => (b[1] < a[1] ? b : a));
-        return { nome, d: `M${h.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}Z`, label: { x: (top[0] / box.w) * 100, y: (top[1] / box.h) * 100 } };
-      }
-      // Grade plana: retângulo em volta das células, em %.
-      const ps = es.map(pos);
-      const [x0, x1, y0, y1] = [Math.min(...ps.map((p) => p.x)), Math.max(...ps.map((p) => p.x)), Math.min(...ps.map((p) => p.y)), Math.max(...ps.map((p) => p.y))];
-      const [px, py] = narrow ? [100 / span.r / 2.2, 100 / bands / 2.2] : [100 / COLS / 2.2, 100 / ROWS / 2.2];
-      return { nome, rect: { x: x0 - px, y: y0 - py, w: x1 - x0 + 2 * px, h: y1 - y0 + 2 * py }, label: { x: (x0 + x1) / 2, y: y0 - py } };
-    });
-  })();
-
   // Nota sem ligação, na vista iso: cartão fixo no canto (não ocupa célula).
   const cornered = (e: Entity) => iso && loose(e);
   const parked = (e: Entity) => narrow && loose(e);
@@ -982,6 +956,88 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
     const corner = ['bl', 'tl', 'tr', 'br'].find(free);
     return corner ? { ...full, corner } : { ...frame(NW, padT), corner: 'bl' };
   })();
+  // Zonas: contorno tracejado em volta das peças que têm a mesma `zona`; o nome deita no chão ou fica no ponto mais alto.
+  const zonas = (() => {
+    const by = new Map<string, Entity[]>();
+    for (const e of scene.entities) if (e.zona && e.kind !== 'nota') by.set(e.zona, [...(by.get(e.zona) ?? []), e]);
+    return [...by].map(([nome, es]) => {
+      if (iso) {
+        // Losango um pouco maior que a pegada de cada peça, subindo pela altura do sólido e descendo até a pílula.
+        const pts = es.flatMap((e) => {
+          const c = isoPt(e);
+          return [
+            [c.x - 1.75 * S, c.y], [c.x + 1.75 * S, c.y], [c.x - 1.75 * S, c.y - 0.7 * S], [c.x + 1.75 * S, c.y - 0.7 * S],
+            [c.x, c.y - 1.55 * S], [c.x, c.y + 0.95 * S], [c.x - 0.9 * S, c.y + 0.6 * S], [c.x + 0.9 * S, c.y + 0.6 * S],
+          ] as [number, number][];
+        });
+        const h = hull(pts);
+        const d = `M${h.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}Z`;
+        // Nome deitado no chão, junto da aresta mais longa da frente à esquerda (a que desce para a direita no
+        // ângulo do chão), por fora do contorno; sem aresta assim (ou curta para o nome), fica no ponto mais alto.
+        const [mx, my] = [h.reduce((s, p) => s + p[0], 0) / h.length, h.reduce((s, p) => s + p[1], 0) / h.length];
+        // Largura do nome no mundo (mono 13 px, ~0,72 em por letra com o espaçamento; o texto não cresce com a câmera).
+        const meio = (nome.length * 0.72 * 13) / Math.max(1, cam.k) / 2;
+        // Cada peça põe um vértice no contorno: arestas seguidas no ângulo do chão viram um trecho só (a corda).
+        const fundo = h.map((p, k) => {
+          const q = h[(k + 1) % h.length];
+          const [dx, dy] = p[0] < q[0] ? [q[0] - p[0], q[1] - p[1]] : [p[0] - q[0], p[1] - q[1]];
+          const [ax, ay] = p[0] < q[0] ? p : q;
+          return dx > 0 && dy / dx > 0.3 && dy / dx < 0.8 && dx * (my - ay) - dy * (mx - ax) < 0; // miolo acima e à direita
+        });
+        const k0 = fundo.findIndex((f) => !f); // começa fora de um trecho (o contorno é um ciclo)
+        const trechos: [number, number][][] = [];
+        if (k0 >= 0)
+          for (let j = 1; j <= h.length; j++) {
+            const k = (k0 + j) % h.length;
+            if (!fundo[k]) continue;
+            const prev = (k - 1 + h.length) % h.length;
+            if (!fundo[prev] || !trechos.length) trechos.push([h[k]]);
+            trechos[trechos.length - 1].push(h[(k + 1) % h.length]);
+          }
+        const chao = trechos
+          .map((t) => {
+            const [a, b] = [t.reduce((u, v) => (v[0] < u[0] ? v : u)), t.reduce((u, v) => (v[0] > u[0] ? v : u))];
+            const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+            const len = Math.hypot(dx, dy);
+            // A corda de um trecho convexo passa por dentro: quanto o contorno estufa para fora (baixo e esquerda).
+            const bojo = Math.max(0, ...t.map((v) => (-(v[0] - a[0]) * dy + (v[1] - a[1]) * dx) / len));
+            return { a, dx, dy, len, bojo };
+          })
+          .filter((e) => e.len > 2 * meio + 0.3 * S) // o nome cabe na aresta, com folga nas pontas
+          .sort((u, v) => v.len - u.len)[0];
+        /** O nome deitado em (x, y) passaria por cima de uma pílula ou de um sólido? */
+        const bate = (x: number, y: number, c: number, sn: number) => {
+          const caixas = [
+            ...Object.values(pills),
+            ...scene.entities.filter((e) => !cornered(e)).map((e) => {
+              const q = isoPt(e);
+              return { x: q.x - 0.9 * S, y: q.y - 1.4 * S, w: 1.8 * S, h: 1.8 * S };
+            }),
+          ];
+          for (let t = -meio; t <= meio; t += 6)
+            for (const o of [-6, 0, 6]) {
+              const [px, py] = [x + t * c - o * sn, y + t * sn + o * c];
+              if (caixas.some((r) => px > r.x - 3 && px < r.x + r.w + 3 && py > r.y - 3 && py < r.y + r.h + 3)) return true;
+            }
+          return false;
+        };
+        if (chao) {
+          const [c, sn] = [chao.dx / chao.len, chao.dy / chao.len];
+          const fora = chao.bojo + 0.3 * S; // normal para fora (baixo e esquerda), além do contorno
+          const [x, y] = [chao.a[0] + chao.dx / 2 - sn * fora, chao.a[1] + chao.dy / 2 + c * fora];
+          if (!bate(x, y, c, sn)) return { nome, d, label: { x: (x / box.w) * 100, y: (y / box.h) * 100 }, chao: `matrix(${c.toFixed(3)}, ${sn.toFixed(3)}, ${(-c).toFixed(3)}, ${sn.toFixed(3)}, 0, 0)` };
+        }
+        const top = h.reduce((a, b) => (b[1] < a[1] ? b : a));
+        return { nome, d, label: { x: (top[0] / box.w) * 100, y: (top[1] / box.h) * 100 } };
+      }
+      // Grade plana: retângulo em volta das células, em %.
+      const ps = es.map(pos);
+      const [x0, x1, y0, y1] = [Math.min(...ps.map((p) => p.x)), Math.max(...ps.map((p) => p.x)), Math.min(...ps.map((p) => p.y)), Math.max(...ps.map((p) => p.y))];
+      const [px, py] = narrow ? [100 / span.r / 2.2, 100 / bands / 2.2] : [100 / COLS / 2.2, 100 / ROWS / 2.2];
+      return { nome, rect: { x: x0 - px, y: y0 - py, w: x1 - x0 + 2 * px, h: y1 - y0 + 2 * py }, label: { x: (x0 + x1) / 2, y: y0 - py } };
+    });
+  })();
+
   // Grade cheia até a metade do raio e some só perto da borda: o raio (~ meia largura e meia altura visíveis)
   // põe a borda do palco a ~94% dele, onde a grade já está quase transparente, sem corte seco.
   const [mw, mh] = [(0.53 * size.w) / cam.k, (0.53 * size.h) / cam.k];
@@ -1133,7 +1189,11 @@ export default function Diagram({ scene: rawScene, prev: rawPrev, volta = false,
           </svg>
         )}
         {zonas.map((z) => (
-          <span key={z.nome} className="zona-nome" style={{ left: `${z.label.x}%`, top: `${z.label.y}%` }}>
+          <span
+            key={z.nome}
+            className={`zona-nome${'chao' in z && z.chao ? ' is-chao' : ''}`}
+            style={{ left: `${z.label.x}%`, top: `${z.label.y}%`, transform: 'chao' in z ? z.chao : undefined }}
+          >
             {z.nome}
           </span>
         ))}
