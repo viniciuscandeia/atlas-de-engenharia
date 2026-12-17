@@ -1135,8 +1135,9 @@ a.termo:hover {
   .diagram-text-panel { grid-template-columns: 1fr; }
 }
 
-/* Barra de passos. Coluna única: embaixo do palco, com nome. Desktop de duas colunas: só a cópia do topo do
-   trilho, só números (nome no title e no aria-label), e "Passo X de N" sai (a barra já diz). */
+/* Barra de passos: embaixo do palco, com o nome de cada passo. Desktop de duas colunas em janela baixa (até 46em):
+   sai de baixo do palco (o diagrama ganha a altura) e vira a cópia do topo do trilho, só números (nome no title e
+   no aria-label). Em duas colunas, "Passo X de N" sai (a barra já diz). */
 .steps-nav-painel {
   display: none;
 }
@@ -1263,8 +1264,12 @@ a.termo:hover {
 }
 
 @media (min-width: 74em) and (min-height: 36em) {
-  .steps-nav-palco,
   .rail-count {
+    display: none;
+  }
+}
+@media (min-width: 74em) and (min-height: 36em) and (max-height: 46em) {
+  .steps-nav-palco {
     display: none;
   }
   .steps-nav.steps-nav-painel {

@@ -239,7 +239,7 @@ export default function CasePlayer({ c, base, atlasTitles, proximo, previos = []
       });
   }, [pulso]);
 
-  // Barra de passos: embaixo do palco; em desktop de duas colunas, o CSS mostra a cópia do topo do trilho
+  // Barra de passos: embaixo do palco; em desktop de duas colunas com janela baixa, o CSS mostra a cópia do topo do trilho
   // (só números). A oculta fica em display: none, fora da árvore de acessibilidade.
   const stepsNav = (onde: 'palco' | 'painel') => (
           <nav className={`steps-nav steps-nav-${onde}`} aria-label="Passos do caso">
