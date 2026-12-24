@@ -26,7 +26,7 @@ O que isso exige do texto:
 
 ## Critérios para escolher o que entra
 
-O atlas tem 31 assuntos e cerca de 650 tópicos; a trilha não cobre tudo, mas a base escolhida não pode ser rasa. Revisto em 2026-12-08 para não comprimir o conteúdo em poucos módulos.
+O atlas tem 32 assuntos e cerca de 650 tópicos; a trilha não cobre tudo, mas a base escolhida não pode ser rasa. Revisto em 2026-12-08 para não comprimir o conteúdo em poucos módulos.
 
 1. Toda lição tem uma decisão cujas opções mudam o diagrama ou o painel (métrica ou `format: 'estado'`). O que não cumpre vai para um módulo extra ou fica só no atlas.
 2. Cada lição serve a um passo do caso que fecha o módulo. Os casos cobrem os clássicos de entrevista (`entrevistas/system-design`).
