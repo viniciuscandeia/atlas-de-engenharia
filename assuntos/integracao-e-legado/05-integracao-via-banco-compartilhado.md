@@ -183,6 +183,8 @@ CREATE TABLE integracao.faturamento_resultado_v1 (
   criado_em       TIMESTAMP NOT NULL,
   estado          VARCHAR(20) NOT NULL DEFAULT 'PENDENTE', -- PENDENTE|PROCESSADO|ERRO
   tentativas      INT NOT NULL DEFAULT 0,
+  proxima_em      TIMESTAMP,                 -- espera entre tentativas
+  ultimo_erro     VARCHAR(500),
   processado_em   TIMESTAMP
 );
 GRANT INSERT ON integracao.faturamento_resultado_v1 TO papel_faturamento;
@@ -192,16 +194,21 @@ Pseudocódigo do processador do dono:
 
 ```
 loop a cada N segundos:
-  lote = SELECT ... FROM faturamento_resultado_v1
-         WHERE estado = 'PENDENTE' AND tentativas < MAX
-         ORDER BY criado_em LIMIT 100 (com bloqueio que pula linhas já travadas)
-  para cada msg em lote:
-    transação:
-      se pedido_existe(msg.pedido_id) e transição_válida(msg.resultado):
+  ids = SELECT mensagem_id FROM faturamento_resultado_v1
+        WHERE estado = 'PENDENTE' AND (proxima_em IS NULL OR proxima_em <= agora)
+        ORDER BY criado_em LIMIT 100
+  para cada id em ids:
+    tentar:
+      transação:
+        msg = ler e travar id SE ainda PENDENTE, pulando linha travada por outro processador
+        se msg é nula: seguir para o próximo id
+        se não pedido_existe(msg.pedido_id) ou não transição_válida(msg.resultado): lançar erro
         aplicar_regra_de_negócio(msg)          // regras do dono reaplicadas
-        marcar msg PROCESSADO
-      senão:
-        incrementar tentativas; se estourou, marcar ERRO e alertar
+        marcar msg PROCESSADO                  // mesma transação do efeito
+    em qualquer erro:                          // a transação acima foi desfeita
+      transação separada, SE ainda PENDENTE:   // o contador não pode se perder com o efeito
+        tentativas += 1; ultimo_erro = erro; proxima_em = agora + espera crescente
+        se tentativas >= MAX: marcar ERRO e alertar
 métrica: idade da mensagem PENDENTE mais antiga; alerta se maior que limite
 ```
 

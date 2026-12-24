@@ -243,7 +243,10 @@ funcao aplicarDesconto(total, regra) -> decimal    # nova, pura, testada com tab
     se total >= regra.limite: retornar total * (1 - regra.percentual)
     senão: retornar total
 
-# no legado, uma única linha nova:
+# no legado: a regra entra pelo construtor, com padrão de produção, e há uma única linha nova em fechar()
+    construtor(itens, moeda, cambio = ..., repo = ..., regra = REGRA_DE_DESCONTO_VIGENTE)
+        this.regra = regra
+    ...
         total = aplicarDesconto(soma(...), this.regra)
 ```
 

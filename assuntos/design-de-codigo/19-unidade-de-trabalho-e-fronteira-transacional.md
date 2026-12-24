@@ -30,7 +30,7 @@ relacionados: [design-de-codigo/18-repository, design-de-codigo/17-padroes-de-ma
 
 **Mapa de identidade** (Identity Map) garante que cada registro do armazenamento corresponda a no máximo um objeto em memória dentro da unidade. Sem ele, o mesmo registro carregado duas vezes gera dois objetos que divergem e se sobrescrevem na gravação. O escopo do mapa é a mesma unidade de trabalho: nasce e morre com ela. Na prática, o par mapa de identidade + rastreamento é o que uma biblioteca de mapeamento chama de "contexto de persistência" ou "sessão".
 
-**Relação com repositório e agregado.** O repositório ([18](./18-repository.md)) é a coleção de agregados: carrega e adiciona. A unidade de trabalho é o contexto compartilhado em que os repositórios operam: todos os repositórios usados em um caso de uso trabalham na mesma unidade, logo na mesma transação e no mesmo mapa de identidade. O repositório **não** confirma. O agregado ([13](./13-agregados.md)) é a unidade de consistência: a regra dominante é alterar **um agregado por transação** e usar consistência eventual entre agregados. A unidade tecnicamente aceita vários agregados (e às vezes isso é aceitável, ver Decisões), mas a regra existe para manter transações curtas e reduzir conflitos de concorrência.
+**Relação com repositório e agregado.** O repositório ([18](./18-repository.md)) é a coleção de agregados: carrega e adiciona. A unidade de trabalho é o contexto compartilhado em que os repositórios operam: todos os repositórios usados em um caso de uso trabalham na mesma unidade, logo na mesma transação e no mesmo mapa de identidade. O repositório **não** confirma. O agregado ([13](./13-agregados.md)) é a unidade de consistência: o padrão é alterar **um agregado por transação** e usar consistência eventual entre agregados. A unidade tecnicamente aceita vários, e [13](./13-agregados.md), regra 16, lista as exceções aceitas; o padrão existe para manter transações curtas e reduzir conflitos de concorrência.
 
 **Onde cada coisa vive.** O domínio não conhece transação nem unidade de trabalho. A camada de aplicação ([16](./16-servicos-de-aplicacao-e-objetos-de-transferencia.md)) demarca. A infraestrutura implementa a unidade com os recursos do armazenamento. O contrato da unidade é uma interface mínima (iniciar, confirmar, descartar, expor repositórios) definida perto da aplicação e implementada na infraestrutura ([09](./09-injecao-de-dependencia.md)), o que também permite uma unidade falsa em memória nos testes de caso de uso.
 
@@ -38,7 +38,7 @@ relacionados: [design-de-codigo/18-repository, design-de-codigo/17-padroes-de-ma
 
 ## Regras
 
-1. **DEVE** demarcar a transação no caso de uso (serviço de aplicação ou manipulador de comando): um caso de uso = uma unidade de trabalho = uma confirmação. Porque: só o caso de uso sabe quais mudanças precisam ter sucesso ou falhar juntas.
+1. **DEVE** demarcar a transação no caso de uso (serviço de aplicação ou manipulador de comando): um caso de uso = uma unidade de trabalho = uma confirmação. Exceção: quando uma chamada remota com efeito (cobrança) fica no meio, são duas unidades, uma antes e uma depois da chamada, e o estado gravado pela primeira permite retomar ([exemplo em 09](./09-injecao-de-dependencia.md)). Porque: só o caso de uso sabe quais mudanças precisam ter sucesso ou falhar juntas.
 2. **DEVE** manter repositórios sem poder de confirmar. Repositório adiciona, busca e remove dentro da unidade corrente; nunca chama `confirmar()`. Porque: um repositório enxerga um agregado por vez e não sabe se a operação faz parte de algo maior; confirmar ali quebra a atomicidade do caso de uso.
 3. **DEVE** manter o domínio livre de transação: entidades, objetos de valor e serviços de domínio não abrem, confirmam nem descartam unidades. Porque: transação é mecanismo de persistência; o domínio deve ser testável sem armazenamento.
 4. **DEVE** confirmar explicitamente e descartar por padrão: a unidade só persiste após uma chamada deliberada de confirmação; sair do bloco por exceção ou retorno antecipado descarta. Porque: o padrão seguro é perder trabalho não confirmado, não gravar estado parcial.
@@ -51,7 +51,7 @@ relacionados: [design-de-codigo/18-repository, design-de-codigo/17-padroes-de-ma
 11. **DEVE** configurar a demarcação declarativa para reverter em qualquer exceção, inclusive as verificadas/de negócio, salvo exceções listadas de forma explícita. Porque: o padrão de alguns mecanismos é confirmar na exceção verificada, e isso grava trabalho parcial após uma falha.
 12. **DEVE** assegurar que todo escritor no mesmo caso de uso participe da mesma transação (mesma conexão/contexto). Porque: um escritor com conexão própria confirma sozinho e o rollback não o desfaz.
 13. **DEVE** proteger edições que atravessam requisições com controle de concorrência otimista (número de versão verificado na gravação) e nunca com uma transação de sistema aberta durante o tempo de reflexão do usuário. Porque: transação aberta aguardando humano segura travas e conexão por tempo ilimitado.
-14. **DEVERIA** alterar um agregado por transação e coordenar os demais por consistência eventual (evento, mensagem). Porque: transação menor, menos conflito, limite claro de consistência.
+14. **DEVERIA** alterar um agregado por transação e coordenar os demais por consistência eventual (evento, mensagem); exceções em [13](./13-agregados.md), regra 16. Porque: transação menor, menos conflito, limite claro de consistência.
 15. **DEVERIA** repetir a unidade inteira (nova unidade, releitura, nova decisão de negócio) ao detectar conflito de versão ou falha de serialização, com limite de tentativas. Porque: repetir só a gravação aplica uma decisão tomada sobre dados obsoletos.
 16. **DEVERIA** preferir um só ponto de confirmação por caso de uso, sem confirmações intermediárias. Porque: confirmações espalhadas tornam impossível raciocinar sobre atomicidade.
 17. **DEVERIA** deixar consultas puras (leituras sem efeito) fora da unidade de escrita, usando um caminho de leitura sem rastreamento e sem transação de escrita. Porque: evita custo de instantâneos e travas desnecessárias.
@@ -67,12 +67,13 @@ relacionados: [design-de-codigo/18-repository, design-de-codigo/17-padroes-de-ma
 | Se | Faça | Senão |
 |---|---|---|
 | Caso de uso grava um agregado | Uma unidade, um commit no fim do caso de uso | — |
-| Caso de uso precisa alterar dois agregados e a regra de negócio exige atomicidade estrita entre eles | Aceitar a transação com ambos, registrar a exceção e rever se o limite do agregado está errado | Alterar um por transação e propagar por evento com consistência eventual |
+| Caso de uso precisa alterar dois agregados e o caso é uma das exceções de [13](./13-agregados.md), regra 16 | Aceitar a transação com ambos, registrar a exceção e rever se o limite do agregado está errado | Alterar um por transação e propagar por evento com consistência eventual |
 | Biblioteca de persistência já fornece contexto transacional com rastreamento | Usar o contexto como unidade; criar interface fina só se for necessária para isolar a aplicação ou para falsos em testes | Implementar unidade própria com registro explícito (lista de novos, alterados, removidos) |
 | Persistência escrita à mão, poucos agregados | Registro explícito: `adicionar`, `marcar_alterado`, `remover` + ordem de gravação | Rastreamento implícito por instantâneo (cuidado com custo em grafos grandes) |
 | Equipe pequena, sistema majoritariamente CRUD, fluxos simples | Demarcação declarativa na classe de caso de uso, regras de rollback explícitas e testadas | Bloco programático explícito |
 | Fluxo com decisões condicionais, repetição por conflito ou parte do trabalho fora da transação | Demarcação programática (bloco com commit explícito) em torno só do trecho transacional | Declarativa com métodos transacionais pequenos chamados por outro componente |
 | Efeito externo precisa acontecer "se e somente se" o commit ocorrer | Registrar a intenção na mesma transação (outbox) e entregar depois do commit | Fazer o efeito após o commit e aceitar que pode ser perdido, ou torná-lo repetível |
+| Resultado de um efeito externo decide o próximo estado (cobrança) | Duas unidades: gravar a tentativa e o estado "em andamento"; chamar fora da transação, com chave de idempotência; gravar o resultado | Se o resultado não é necessário agora, registrar a intenção (linha acima) |
 | Efeito externo é consulta (leitura remota) necessária à decisão | Executar antes de abrir a unidade e passar o resultado como dado | Se for inviável, reduzir a janela: abrir a unidade só depois da resposta |
 | Eventos de domínio precisam ser tratados na mesma transação (mesma base, mesma consistência) | Despachar antes do commit para tratadores em processo; todos participam da unidade | Despachar após o commit e aceitar consistência eventual, com entrega confiável |
 | Edição do usuário dura várias requisições | Controle otimista: carregar versão, devolver com a versão, verificar na gravação; cada requisição tem sua própria unidade curta | Se conflito for frequente e caro, travar de forma explícita com prazo (bloqueio pessimista de negócio) |
@@ -101,7 +102,7 @@ relacionados: [design-de-codigo/18-repository, design-de-codigo/17-padroes-de-ma
 **Ao revisar**
 
 - [ ] Nenhum repositório chama commit; nenhuma entidade ou serviço de domínio toca transação.
-- [ ] Existe um único commit por caso de uso, no fim, e a saída por exceção descarta.
+- [ ] Existe um único commit por caso de uso, no fim (ou dois, em volta de uma chamada remota com efeito), e a saída por exceção descarta.
 - [ ] Nenhuma chamada remota, envio de mensagem ou espera de usuário ocorre com a transação aberta.
 - [ ] A unidade não é compartilhada entre fluxos nem guardada em objeto de vida longa.
 - [ ] Qualquer método transacional chamado por outro método da mesma classe foi verificado (a demarcação declarativa realmente se aplica?).
@@ -143,6 +144,7 @@ Contrato da unidade e caso de uso com demarcação programática, rollback por p
 interface UnidadeDeTrabalho:
     pedidos: RepositorioDePedidos         // repositórios compartilham a mesma unidade
     estoques: RepositorioDeEstoques
+    registrarIntencao(evento)             // grava na caixa de saída, na mesma transação
     confirmar()                           // única operação que persiste
     descartar()                           // implícito ao sair sem confirmar
 

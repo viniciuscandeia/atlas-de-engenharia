@@ -49,7 +49,7 @@ Código aberto reduz o aprisionamento ao fornecedor comercial, mas não remove o
 5. **DEVE** manter propriedade e acesso aos próprios dados, ao código customizado e à propriedade intelectual própria no contrato. Porque: sem isso o fornecedor tem poder unilateral na saída.
 6. **DEVE** escrever plano de saída para toda dependência classificada como crítica (indisponibilidade ou perda para o negócio, difícil substituição, dados sensíveis ou regulatórios). Porque: o momento de planejar é antes da dependência, quando ainda há poder de negociação.
 7. **DEVE** definir gatilhos de saída observáveis e donos para monitorá-los (ver Decisões). Porque: sem gatilho, a decisão de sair é tomada sob crise, e por pessoas diferentes das que conhecem o custo.
-8. **DEVERIA** concentrar o acesso ao fornecedor atrás de uma interface própria do sistema quando a dependência for crítica e a probabilidade de troca não for desprezível, mantendo essa interface fina e orientada ao que o sistema precisa, não ao que o fornecedor oferece. Porque: localiza o custo de troca de interface em poucos pontos sem prometer portabilidade universal.
+8. **DEVE** manter a **fronteira do fornecedor** (porta estreita no vocabulário do sistema e um adaptador) para todo serviço remoto de terceiro, e só criar **interface substituível** entre provedores com segundo provedor concreto, ou em dependência crítica cuja probabilidade de troca, estimada e registrada, pague o custo dela. Porque: a fronteira localiza o custo de troca de interface sem prometer portabilidade; a promessa só se paga quando a troca é provável. Aqui ficam a decisão e o plano de saída; o desenho do adaptador e o roteamento ficam em [integração e legado, 17](../integracao-e-legado/17-dependencia-de-fornecedores-e-multiplos-provedores.md), regras 5 e 8.
 9. **DEVERIA** usar formatos, protocolos e padrões abertos quando o valor exclusivo do fornecedor for pequeno. Porque: reduz o custo de troca sem camada extra.
 10. **DEVERIA** limitar o escopo exposto: um serviço de uso restrito a um módulo ou a um sistema pequeno aceita aprisionamento que um serviço transversal não aceita. Porque: custo de troca cresce com a superfície de uso.
 11. **DEVERIA** evitar compromissos contratuais longos e mínimos de consumo altos quando o valor ainda não foi demonstrado, e incluir nos casos de negócio o custo após o fim de descontos promocionais e o tempo de saída. Porque: contrato prolonga o aprisionamento e alimenta a falácia do custo irrecuperável.
@@ -65,8 +65,8 @@ Código aberto reduz o aprisionamento ao fornecedor comercial, mas não remove o
 | Se | Faça | Senão |
 |---|---|---|
 | Valor exclusivo do fornecedor é alto e o sistema realmente o usa | Aceite o aprisionamento; registre ADR; use plenamente o recurso | Prefira alternativa padronizada com custo de troca menor |
-| Custo de troca alto e probabilidade de troca baixa | Aceite ou "segure": limite escopo, reserve orçamento, mantenha exportação de dados testada | Se probabilidade é alta, reduza o custo agora (interface própria, formatos abertos) |
-| Custo de troca baixo e probabilidade alta | Mantenha agilidade; não invista em abstração; troque quando convier | Reavalie a probabilidade em ciclo |
+| Custo de troca alto e probabilidade de troca baixa | Aceite ou "segure": limite escopo, reserve orçamento, mantenha exportação de dados testada | Se probabilidade é alta, reduza o custo agora (interface substituível, formatos abertos) |
+| Custo de troca baixo e probabilidade alta | Mantenha agilidade; não invista além da fronteira do fornecedor; troque quando convier | Reavalie a probabilidade em ciclo |
 | Gasto com portabilidade excede o custo de troca × probabilidade | Não gaste; aceite o risco residual | Gaste até o ponto em que o retorno esperado se esgota |
 | Dependência é crítica e dados são sensíveis ou regulados | Plano de saída escrito, exportação testada, gatilhos definidos | Registro curto de aceitação do risco no ADR |
 | Dependência é periférica, descartável ou de uso restrito a um módulo | Sem plano formal; apenas nota de como remover | — |
@@ -74,7 +74,8 @@ Código aberto reduz o aprisionamento ao fornecedor comercial, mas não remove o
 | O fornecedor é plataforma ou infraestrutura | Prefira componentes de código aberto e infraestrutura como código; use serviços proprietários onde o valor é alto; monitore o portfólio | Aceite serviços totalmente gerenciados quando o foco é velocidade e o custo de operar é maior |
 | Estratégia é de fornecedor único | Escreva plano de contingência por componente; reavalie ciclicamente | Em multi-fornecedor, mova componentes individualmente, nunca "tudo de uma vez" como plano, e teste a movimentação |
 | Sistema tem requisito regulatório de plano de saída ou continuidade | Plano de saída documentado, testado e ligado à política de continuidade de negócio | Siga a regra geral proporcional ao risco |
-| Interface própria isolando o fornecedor: vale o custo? | Sim, se a dependência é crítica, probabilidade de troca é relevante e a interface é fina (poucos métodos, vocabulário do domínio) | Não: use o fornecedor diretamente, mantenha chamadas localizadas por convenção de código |
+| O fornecedor é serviço remoto | Mantenha a fronteira do fornecedor, com uma implementação real e sem promessa de troca | Para biblioteca em processo, a fronteira vale quando o uso passar de um ponto (ver [14](./14-criterios-de-escolha-de-dependencias.md)) |
+| Há segundo provedor concreto, ou a dependência é crítica e o custo de troca × probabilidade registrada supera o custo da interface | Crie interface substituível, validada com dois provedores e com suíte de contrato | Fique na fronteira do fornecedor |
 
 **Quando aceitar o aprisionamento é correto**
 
@@ -152,7 +153,7 @@ Código aberto reduz o aprisionamento ao fornecedor comercial, mas não remove o
 - [ ] O custo de troca foi reestimado no ciclo (ao menos anual) e após mudança de preço, termos ou roteiro.
 - [ ] Os gatilhos foram monitorados; algum disparou?
 - [ ] O plano de saída está atualizado e a exportação de dados foi testada de novo.
-- [ ] Chamadas ao fornecedor continuam localizadas (ou a interface própria continua fina e usada).
+- [ ] Chamadas ao fornecedor continuam localizadas na fronteira do fornecedor, que continua fina.
 - [ ] Nenhuma camada de portabilidade existe sem justificativa registrada.
 - [ ] A concentração em um único fornecedor é conhecida e aceita explicitamente.
 - [ ] Novas funcionalidades não aumentaram o custo de troca sem decisão registrada.
@@ -161,10 +162,10 @@ Código aberto reduz o aprisionamento ao fornecedor comercial, mas não remove o
 
 | Sinal observável | Correção |
 |---|---|
-| Camada genérica "para trocar de fornecedor um dia", usada com um único fornecedor há anos | Medir custo de troca × probabilidade; remover a camada ou reduzi-la a uma interface fina para a dependência crítica |
+| Camada genérica "para trocar de fornecedor um dia", usada com um único fornecedor há anos | Medir custo de troca × probabilidade; reduzir a camada à fronteira do fornecedor |
 | Meta de "custo de troca zero" ou "zero lock-in" | Substituir por meta de custo de troca aceitável por dependência |
-| Meta declarada de portabilidade total, mas código usa recursos exclusivos em todo lugar | Escolher: aceitar o aprisionamento (e registrar) ou isolar atrás de interface |
-| Ferramenta de abstração que traduz para vários fornecedores e vaza as diferenças | Usar diretamente o fornecedor ou a menor interface suficiente |
+| Meta declarada de portabilidade total, mas código usa recursos exclusivos em todo lugar | Escolher: aceitar o aprisionamento (e registrar) ou criar interface substituível, se a probabilidade de troca justificar |
+| Ferramenta de abstração que traduz para vários fornecedores e vaza as diferenças | Reduzir à fronteira do fornecedor e usar o recurso exclusivo por trás dela |
 | Supor que código aberto elimina aprisionamento | Classificar os tipos restantes (versão, competência, arquitetura, suporte) |
 | Plano de saída que nunca foi lido ou testado | Testar exportação e migração de um componente em ciclo |
 | Plano de saída "migrar tudo para outro fornecedor" sem destino, prazo ou custo | Detalhar por componente: destino, dados, esforço, ordem, dono |
@@ -188,7 +189,7 @@ Registro de dependência e plano de saída (esquema neutro). Usar um registro po
 dependencia: servico-de-armazenamento-gerenciado-de-documentos
 criticidade: alta            # perda ou indisponibilidade para o negócio
 dono: equipe-plataforma
-adr: ADR-0042 (aceitar aprisionamento de produto; interface própria fina)
+adr: ADR-0042 (aceitar aprisionamento de produto; fronteira do fornecedor)
 
 aprisionamento:
   produto:      medio   # usa 3 recursos exclusivos de versionamento
@@ -198,7 +199,7 @@ aprisionamento:
   competencia:  baixo
 custo_de_troca_estimado: 9 pessoa-meses + 6 semanas de operação paralela
 probabilidade_de_troca_36m: 15%
-perda_esperada: 1,35 pessoa-mês   -> justifica interface fina, não camada genérica
+perda_esperada: 1,35 pessoa-mês   -> basta a fronteira do fornecedor; não paga interface substituível
 
 niveis_de_servico:
   contratado:   disponibilidade 99,9% mensal; durabilidade declarada alta
@@ -224,7 +225,7 @@ gatilhos_de_saida:
 revisao: anual, e a cada aviso de mudança de preço ou termos
 ```
 
-Interface própria fina (pseudocódigo):
+Fronteira do fornecedor (pseudocódigo):
 
 ```
 interface RepositorioDeDocumentos

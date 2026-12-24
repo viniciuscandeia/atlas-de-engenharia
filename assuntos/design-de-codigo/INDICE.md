@@ -21,7 +21,7 @@ Leia primeiro as regras-núcleo. Abra o tópico indicado só quando a tarefa toc
 9. DEVE injetar dependências voláteis por construtor, montar o grafo numa única raiz de composição e EVITAR localizador de serviços e contexto ambiente, porque escondem dependências e falham em execução. Ver [09](./09-injecao-de-dependencia.md).
 10. DEVE partir da força real (problema, contexto, consequências) antes de aplicar padrão do catálogo, e verificar se a linguagem já oferece o recurso; EVITAR instância única global, porque é estado global encapsulado. Ver [10](./10-padroes-de-projeto-gof/INDICE.md).
 11. DEVE escolher o padrão de organização da lógica pela complexidade das regras (roteiro, módulo, modelo de domínio) e manter a camada de serviço fina: orquestra, controla a transação e delega; invariantes moram no objeto que guarda o estado. Ver [11](./11-organizacao-da-logica-de-negocio.md), [16](./16-servicos-de-aplicacao-e-objetos-de-transferencia.md).
-12. DEVE desenhar agregados a partir de invariantes verdadeiras, pequenos, alterar no máximo um por transação e referenciar outros por identidade; entidade tem identidade estável, valor é imutável e comparado por atributos. Ver [12](./12-entidades-e-objetos-de-valor.md), [13](./13-agregados.md).
+12. DEVE desenhar agregados a partir de invariantes verdadeiras, pequenos, e referenciar outros por identidade; DEVERIA alterar um agregado por transação, com exceções registradas ([13](./13-agregados.md), regra 16); entidade tem identidade estável, valor é imutável e comparado por atributos. Ver [12](./12-entidades-e-objetos-de-valor.md), [13](./13-agregados.md).
 13. DEVE demarcar a transação no caso de uso (um caso de uso, uma unidade de trabalho, um commit), manter chamadas remotas fora da janela transacional e usar um repositório por raiz de agregado com interface no domínio. Ver [18](./18-repository.md), [19](./19-unidade-de-trabalho-e-fronteira-transacional.md), [17](./17-padroes-de-mapeamento-objeto-relacional-no-codigo.md).
 14. DEVE manter o grafo de pacotes acíclico, a superfície pública mínima e as dependências apontando do instável para o estável; verificar as regras no pipeline com linha de base congelada. Ver [20](./20-modularizacao-em-pacotes.md), [25](./25-metricas-e-analise-estatica-de-codigo.md).
 15. DEVE refatorar em passos pequenos com testes verdes, separar mudança estrutural de comportamental, e em código legado criar costura e testes de caracterização antes de mudar; EVITAR reescrita total de produto em uso. Ver [23](./23-refatoracao/INDICE.md), [24](./24-codigo-legado-e-costuras.md), [22](./22-code-smells.md).
@@ -102,7 +102,7 @@ Artigos e papers:
 - Norvig, Design Patterns in Dynamic Languages. https://norvig.com/design-patterns/design-patterns.pdf (10)
 - Bloch, How to Design a Good API and Why it Matters. https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/32713.pdf (21)
 - Hughes, Why Functional Programming Matters. https://www.cs.kent.ac.uk/people/staff/dat/miranda/whyfp90.pdf (08)
-- Wadler, The Expression Problem. https://homepages.inf.ed.ac.uk/wadler/papers/expression/expression.txt (05, 08)
+- Wadler, The Expression Problem. https://homepages.inf.ed.ac.uk/wadler/papers/expression/expression.txt (08)
 - Sonar, Cognitive Complexity. https://www.sonarsource.com/docs/CognitiveComplexity.pdf (25)
 - Nagappan e Ball, Use of relative code churn measures. https://www.st.cs.uni-saarland.de/edu/recommendation-systems/papers/ICSE05Churn.pdf (25)
 

@@ -65,7 +65,7 @@ A divisão é de responsabilidades, não de classes obrigatórias: camadas peque
 |---|---|---|
 | Modelo externo é fraco, instável ou semanticamente distinto do seu e você não controla o montante | Camada anticorrupção | Avalie conformista |
 | Modelo externo é bom, estável, próximo do seu, e o contexto é de apoio ou genérico, sem diferencial | Conformista (use o modelo do montante) | Camada anticorrupção |
-| O contexto jusante contém o domínio central (diferencial competitivo) | Camada anticorrupção, mesmo com custo | Conformista só se o modelo do montante for aceitável como seu |
+| O contexto jusante contém o subdomínio núcleo (diferencial competitivo) | Camada anticorrupção, mesmo com custo | Conformista só se o modelo do montante for aceitável como seu |
 | Montante é time da mesma organização e aceita negociar | Cliente-fornecedor com testes de aceitação conjuntos | Conformista ou ACL, se o montante não responde |
 | Montante tem poder total e nenhum incentivo para atender (fornecedor externo, produto de prateleira) | Conformista ou ACL; nunca contar com promessas de mudança | Cliente-fornecedor só com contrato formal |
 | Dois times dependem mutuamente e o fracasso de um derruba o outro | Parceria com planejamento conjunto | Cliente-fornecedor |

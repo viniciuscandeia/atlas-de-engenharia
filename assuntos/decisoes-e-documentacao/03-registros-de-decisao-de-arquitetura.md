@@ -251,7 +251,7 @@ reavaliar_se: "volume de notificações > 5 milhões/dia ou custo mensal da fila
 # 0015: Notificações por fila de mensagens
 
 ## Contexto
-- O serviço envia notificações de forma síncrona dentro da transação do pedido (medido: p95 de 1,8 s, 40% do tempo é o envio).
+- O serviço envia notificações de forma síncrona dentro da transação do pedido (medido: p95 de 1,8 s, 80% do tempo é o envio).
 - Falha do provedor de notificação causa falha de pedido (12 incidentes no último trimestre).
 - A equipe tem experiência operacional com filas; não tem com fluxo de eventos distribuído.
 - O requisito RNF-09 exige criação de pedido com p95 < 600 ms.

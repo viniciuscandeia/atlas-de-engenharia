@@ -95,7 +95,7 @@ Regra de partida: modele o domínio sem copiar o esquema e trate o esquema como 
 16. **DEVERIA** carregar por caso de uso: consultas específicas que trazem exatamente os dados necessários, em vez de uma política de carga global por classe. Porque: o custo certo varia por caso de uso e uma política única sempre erra em algum.
 17. **DEVERIA** usar objeto de consulta quando houver filtros dinâmicos ou muitos parâmetros opcionais; usar métodos de busca nomeados quando as consultas forem poucas e fixas. Porque: o objeto de consulta evita explosão de métodos e SQL duplicado, mas acrescenta uma linguagem a manter.
 18. **DEVERIA** servir leituras que não precisam de comportamento de domínio (listagens, relatórios, telas) por consultas diretas ao banco que devolvam objetos de transferência, fora do modelo de domínio. Porque: a leitura é o caso simples do problema; passar pelo modelo rico custa mapeamento e carga sem benefício (ver [serviços de aplicação e objetos de transferência](./16-servicos-de-aplicacao-e-objetos-de-transferencia.md)).
-19. **DEVE** manter no mapeador (ou no mapeamento) a informação puramente de persistência: chave substituta, versão para concorrência otimista, marcador de linha nova. Porque: são dados de implementação, não conceitos de negócio (ver [concorrência e estado](../concorrencia-e-estado/)).
+19. **DEVERIA** manter no mapeador (ou no mapeamento) a informação puramente de persistência: chave substituta, versão para concorrência otimista, marcador de linha nova. Exceção: a versão pode ser campo somente leitura da raiz quando precisa ir ao cliente e voltar ([19](./19-unidade-de-trabalho-e-fronteira-transacional.md)). Nos dois casos, só a gravação condicionada a incrementa ([13](./13-agregados.md)). Porque: são dados de implementação, não conceitos de negócio (ver [concorrência e estado](../concorrencia-e-estado/)).
 20. **DEVERIA** começar com uma classe por tabela e uma tabela por hierarquia, e só complicar o mapeamento quando medições mostrarem problema. Porque: é o mapeamento mais simples e evolui por refatoração; detalhes de herança em tabelas estão no assunto [banco de dados](../banco-de-dados/INDICE.md).
 21. **EVITAR** deixar o esquema ditar o modelo de domínio e **EVITAR** o oposto sem integrar com o banco em iterações curtas. Porque: modelo copiado do esquema vira modelo anêmico acoplado; modelo construído por meses sem banco esconde problemas de mapeamento e desempenho.
 22. **DEVE** testar o mapeamento contra o banco real (ou equivalente fiel) para cada tipo mapeado, e testar o domínio sem banco quando houver mapeador. Porque: o mapeamento é onde o descompasso se manifesta; o domínio isolado é o ganho do mapeador.
@@ -173,7 +173,7 @@ Regra de partida: modele o domínio sem copiar o esquema e trate o esquema como 
 | Tela lenta porque acessar uma propriedade dispara consulta para cada item | Carregar por caso de uso com consulta específica; evitar carga tardia implícita (ver [banco de dados: acesso pela aplicação](../banco-de-dados/11-acesso-a-dados-pela-aplicacao.md)) |
 | Todo o grafo carregado a cada leitura porque tudo está ligado | Quebrar em agregados; referências por identificador |
 | Política global de carga tardia ajustada a cada reclamação de desempenho | Carga por caso de uso; fronteiras por agregado |
-| Classes de domínio com campos só de persistência (versão, chave, marcador de nova) visíveis a todos | Mover para o mapeador ou deixar com visibilidade restrita à persistência |
+| Classes de domínio com campos só de persistência (versão, chave, marcador de nova) visíveis a todos | Mover para o mapeador ou deixar com visibilidade restrita à persistência; a versão pode ficar como campo somente leitura da raiz se o cliente precisa devolvê-la |
 | Modelo de domínio idêntico ao esquema, sem comportamento, e lógica nos serviços | Se o domínio é simples, assumir gateways ou registro ativo; senão, enriquecer o modelo |
 | Camada de mapeamento escrita à mão e crescendo (cache, carga, herança, concorrência) | Avaliar ferramenta madura; limitar o que se escreve à mão |
 | Mapeamento ou ferramenta usados para esconder o banco e ninguém sabe SQL | Treinar no banco relacional; manter saída para SQL direto onde o mapeamento não serve |
@@ -240,9 +240,11 @@ classe PedidoMapper:
         retorne p
 
     gravar(p, escopo):
+        versaoLida = escopo.versoes[p]
         atualizar pedido set status = :s, versao = versao + 1
                   onde id = :id e versao = :versaoLida   // concorrência otimista
         se linhasAfetadas == 0: erro de conflito
+        escopo.versoes[p] = versaoLida + 1              // permite nova gravação no mesmo escopo
         sincronizar item_pedido com p.itens             // inclui/remove itens da coleção
 ```
 

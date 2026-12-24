@@ -188,7 +188,7 @@ visao conteineres sobre pedidos titulo "Diagrama de contêineres do sistema de p
   legenda: linha tracejada = mensageria assíncrona; cilindro = armazenamento de dados
 ```
 
-Na visão de contexto aparecem só cliente, pedidos e pagamentos, com rótulos como "Faz pedidos usando" e "Envia pedidos para". Na de contêineres aparecem os quatro contêineres e a fila separada, com protocolo em cada seta. Como a fila tem um produtor e um consumidor, poderia ser dispensada e substituída por "via fila de pedidos criados" no rótulo da seta direta.
+Na visão de contexto aparecem só cliente, pedidos e pagamentos, com os rótulos derivados do modelo: "Faz pedidos usando" e "Consome pedido criado de". Na de contêineres aparecem os quatro contêineres e a fila separada, com protocolo em cada seta. Como a fila tem um produtor e um consumidor, poderia ser dispensada e substituída por "via fila de pedidos criados" no rótulo da seta direta.
 
 ## Referências
 

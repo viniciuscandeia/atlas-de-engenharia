@@ -32,7 +32,7 @@ relacionados: [arquitetura-e-estilos/01-fundamentos-de-estilos-arquiteturais, ar
 
 **Dependência invertida.** O núcleo declara as portas de que precisa; adaptadores dependem delas, não o contrário. Todas as dependências de código atravessam a fronteira apontando para dentro. A aplicação do princípio de inversão de dependência em escala arquitetural é o mecanismo que torna o isolamento real.
 
-**Onde ficam os casos de uso.** Dentro do núcleo, em uma camada de aplicação que orquestra: carrega estado por portas de saída, delega regra ao modelo de domínio, persiste o resultado por portas de saída e dispara eventos de aplicação. O caso de uso contém as regras que não pertencem a nenhuma entidade específica; a regra que pertence ao modelo permanece no modelo. A fronteira da aplicação descreve funções e eventos independentes de tecnologia, o que torna os casos de uso mais curtos e estáveis que scripts de interface.
+**Onde ficam os casos de uso.** Dentro do núcleo, em uma camada de aplicação que orquestra: carrega estado por portas de saída, delega regra ao modelo de domínio, persiste o resultado por portas de saída e registra, na mesma transação, os eventos e avisos a enviar depois do commit. O caso de uso contém as regras que não pertencem a nenhuma entidade específica; a regra que pertence ao modelo permanece no modelo. A fronteira da aplicação descreve funções e eventos independentes de tecnologia, o que torna os casos de uso mais curtos e estáveis que scripts de interface.
 
 **Efeito sobre testabilidade.** Qualquer função fica acessível por chamada programática, sem UI nem banco. O núcleo é testado em isolamento com dublês nas portas de saída. Adaptadores recebem testes próprios contra a tecnologia real. O que o estilo não elimina: testes que provem a montagem completa e o comportamento real dos adaptadores (ver [testes-e-qualidade](../testes-e-qualidade/)).
 
@@ -54,7 +54,7 @@ relacionados: [arquitetura-e-estilos/01-fundamentos-de-estilos-arquiteturais, ar
 
 1. O mecanismo de entrega (servidor, console, consumidor de fila, agendador, teste) recebe o sinal externo.
 2. O **adaptador primário** valida o que é formato e protocolo (sintaxe, autenticação do canal), traduz para um comando ou consulta e chama a porta de entrada.
-3. O **caso de uso** (implementação da porta de entrada) abre a transação, carrega estado por portas de saída, aciona o modelo de domínio, persiste por portas de saída e publica eventos de aplicação.
+3. O **caso de uso** (implementação da porta de entrada) abre a transação, carrega estado por portas de saída, aciona o modelo de domínio, persiste por portas de saída e registra os eventos de aplicação na mesma transação; um despachante os envia depois do commit ([outbox](../sistemas-distribuidos-e-consistencia/14-escrita-dupla-e-outbox.md)).
 4. **Adaptadores secundários** traduzem cada chamada de porta para a tecnologia e devolvem tipos do núcleo.
 5. O caso de uso devolve um resultado (valor, erro esperado explícito).
 6. O adaptador primário traduz o resultado para a resposta externa, incluindo mapeamento de erros do núcleo para códigos do protocolo.
@@ -197,59 +197,82 @@ Caso de uso "transferir valor entre contas" em pseudocódigo. Dependências apon
 interface TransferirValor
     executar(comando: ComandoTransferir) -> ResultadoTransferencia
 
-record ComandoTransferir(contaOrigem: IdConta, contaDestino: IdConta, valor: Dinheiro)
+record ComandoTransferir(idComando: Id, contaOrigem: IdConta, contaDestino: IdConta, valor: Dinheiro)
     // construtor valida: valor > 0, contas diferentes
 
 // Portas de saída: estreitas, nomeadas pela necessidade
 interface CarregarConta        obter(id: IdConta) -> Conta
-interface SalvarConta          salvar(conta: Conta)
-interface NotificarTitular     avisar(titular: IdPessoa, mensagem: Mensagem)
+interface SalvarConta          salvar(conta: Conta)      // só grava se a versão ainda é a lida;
+                                                         // senão, ErroDeConcorrencia
+interface RegistrarComando     abrir(cmd) -> Novo | JaTratado(resultado)   // chave única: idComando
+                               concluir(idComando, resultado)
+interface RegistrarAviso       registrar(titular: IdPessoa, mensagem: Mensagem)  // pendência durável
 interface FronteiraTransacional executarAtomicamente(trabalho: () -> T) -> T
+    // em ErroDeConcorrencia reverte tudo e refaz o trabalho, com limite de tentativas
 
 // Caso de uso: implementa a porta de entrada, usa portas de saída
 class TransferirValorUseCase implements TransferirValor
-    construtor(carregar: CarregarConta, salvar: SalvarConta,
-               notificar: NotificarTitular, transacao: FronteiraTransacional)
+    construtor(carregar: CarregarConta, salvar: SalvarConta, comandos: RegistrarComando,
+               avisos: RegistrarAviso, transacao: FronteiraTransacional)
 
     executar(cmd):
         return transacao.executarAtomicamente(() ->
+            anterior = comandos.abrir(cmd)                         // primeira escrita da transação
+            se anterior é JaTratado: retornar anterior.resultado   // reentrega não transfere de novo
             origem  = carregar.obter(cmd.contaOrigem)
             destino = carregar.obter(cmd.contaDestino)
             resultado = origem.transferirPara(destino, cmd.valor)  // regra no domínio
-            se resultado.falhou: retornar ResultadoTransferencia.recusada(resultado.motivo)
-            salvar.salvar(origem); salvar.salvar(destino)
-            notificar.avisar(origem.titular, "Transferência realizada")
-            retornar ResultadoTransferencia.ok())
+            se resultado.falhou:
+                saida = ResultadoTransferencia.recusada(resultado.motivo)
+            senao:
+                para cada conta em ordenarPorId(origem, destino): salvar.salvar(conta)
+                avisos.registrar(origem.titular, "Transferência realizada")
+                saida = ResultadoTransferencia.ok()
+            comandos.concluir(cmd.idComando, saida)
+            retornar saida)
+// duas contas na mesma transação: exceção registrada, porque o negócio exige que o débito e o
+// crédito valham juntos (ver design-de-codigo/13-agregados, regra 16, caso a)
 
 // ADAPTADORES PRIMÁRIOS (fora do núcleo) ---------------------------
 
 class AdaptadorRequisicao                          // protocolo de requisição e resposta
     construtor(porta: TransferirValor)
     tratar(requisicao):
-        cmd = ComandoTransferir(Id(requisicao.corpo.origem), Id(requisicao.corpo.destino),
+        cmd = ComandoTransferir(Id(requisicao.chaveDeIdempotencia), Id(requisicao.corpo.origem), Id(requisicao.corpo.destino),
                                 Dinheiro(requisicao.corpo.valor))
         r = porta.executar(cmd)
-        retornar mapearParaResposta(r)             // recusada -> 422, ok -> 200
+        retornar mapearParaResposta(r)             // recusada -> 422, ok -> 200,
+                                                   // ErroDeConcorrencia após o limite -> 409
 
 class AdaptadorMensagem                            // mesmo caso de uso, outro canal
     construtor(porta: TransferirValor)
-    aoReceber(mensagem): porta.executar(converter(mensagem))
+    aoReceber(mensagem):                           // o canal pode entregar a mesma mensagem de novo
+        porta.executar(converter(mensagem))        // idComando = identificador da mensagem
+        mensagem.confirmar()                       // só depois do commit
 
 // ADAPTADORES SECUNDÁRIOS ------------------------------------------
 
 class ContaNoBancoRelacional implements CarregarConta, SalvarConta
     obter(id):  linha = consultar("select ... where id = ?", id); retornar paraDominio(linha)
-    salvar(c):  executar("update ... ", paraLinha(c))     // erro de driver -> ErroDeArmazenamento
+    salvar(c):  n = executar("update ... set versao = versao + 1 where id = ? and versao = ?", ...)
+                se n == 0: lançar ErroDeConcorrencia       // erro de driver -> ErroDeArmazenamento
 
 class ContaEmMemoria implements CarregarConta, SalvarConta  // para testes e demonstração
-class NotificadorPorEmail implements NotificarTitular
+class ComandosNoBancoRelacional implements RegistrarComando   // mesma conexão das contas
+class AvisosNoBancoRelacional implements RegistrarAviso       // mesma conexão das contas
+class DespachanteDeAvisos                                     // processo à parte
+    executar(): para cada aviso pendente: enviarEmail(aviso, idEnvio = aviso.id); marcar enviado
+    // queda entre enviar e marcar repete o e-mail: ao menos uma vez
 
 // RAIZ DE COMPOSIÇÃO (única que conhece tudo) -----------------------
 
 principal():
     contas   = new ContaNoBancoRelacional(configuracao.banco)
-    caso     = new TransferirValorUseCase(contas, contas, new NotificadorPorEmail(...),
+    caso     = new TransferirValorUseCase(contas, contas,
+                                          new ComandosNoBancoRelacional(configuracao.banco),
+                                          new AvisosNoBancoRelacional(configuracao.banco),
                                           new TransacaoRelacional(configuracao.banco))
+    agendador.repetir(new DespachanteDeAvisos(configuracao.banco, configuracao.email))
     servidor.rota("POST /transferencias", new AdaptadorRequisicao(caso))
     consumidor.assinar("transferencias", new AdaptadorMensagem(caso))
 
@@ -257,10 +280,16 @@ principal():
 
 teste "recusa transferência com saldo insuficiente":
     contas = new ContaEmMemoria(conta("A", saldo=10), conta("B", saldo=0))
-    avisos = new NotificadorRegistrador()
-    caso   = new TransferirValorUseCase(contas, contas, avisos, new TransacaoNula())
-    r = caso.executar(ComandoTransferir("A", "B", 50))
+    avisos = new AvisosEmMemoria()
+    caso   = new TransferirValorUseCase(contas, contas, new ComandosEmMemoria(), avisos, new TransacaoNula())
+    r = caso.executar(ComandoTransferir("c1", "A", "B", 50))
     afirmar r.recusada e contas.obter("A").saldo == 10 e avisos.vazio()
+
+teste "repetir o mesmo comando transfere uma vez só":
+    contas = new ContaEmMemoria(conta("A", saldo=10), conta("B", saldo=0))
+    caso   = new TransferirValorUseCase(contas, contas, new ComandosEmMemoria(), new AvisosEmMemoria(), new TransacaoNula())
+    caso.executar(ComandoTransferir("c1", "A", "B", 4)); caso.executar(ComandoTransferir("c1", "A", "B", 4))
+    afirmar contas.obter("A").saldo == 6
 ```
 
 **Migração gradual a partir de um sistema em camadas** (um caso de uso por vez; a versão antiga permanece disponível até a nova ser verificada):

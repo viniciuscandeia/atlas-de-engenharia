@@ -69,6 +69,7 @@ Pontos de equilíbrio por contagem de tradutores unidirecionais, conforme o cat�
 22. **EVITAR** traduzir identificadores por regra de formatação (prefixo, subtração, hash) no lugar de tabela de correspondência. Porque: a regra funciona até o primeiro objeto migrado, mesclado ou recriado no outro sistema.
 23. **EVITAR** corrigir dado dentro do tradutor de forma silenciosa (trocar valor inválido por padrão, truncar texto longo sem registro). Porque: correção silenciosa esconde defeito na origem; o que não é traduzível deve ser rejeitado, quarentenado ou marcado. Validação de forma e semântica: ver [erros-e-validacao](../erros-e-validacao/).
 24. **EVITAR** duplicar a lógica de tradução do mesmo par em vários consumidores. Porque: cada cópia diverge; centralize em um componente ou biblioteca única com versão.
+25. **DEVE**, antes de ligar a sincronização entre sistemas que já têm dados, carregar a correspondência dos objetos preexistentes por chave natural validada (documento, e-mail verificado). Casamento único vincula; mais de um candidato, ou chave natural ausente, vai para fila manual; só se cria no destino o que a carga comprovou não existir lá. Porque: sem o pareamento inicial, todo objeto que já existia nos dois lados é criado de novo no primeiro dia (carga em [coexistência e migração](./16-coexistencia-e-migracao-de-dados-do-legado.md)).
 
 ## Decisões
 
@@ -151,6 +152,7 @@ tabela correspondencia_cliente
   chave_canonica   texto   -- gerada pela integração
   sistema          texto   -- 'crm' | 'faturamento' | 'logistica'
   id_nativo        texto   -- opaco, nunca convertido
+  chave_natural    texto   -- normalizada e validada; usada só para parear
   atualizado_em    instante
   unico(sistema, id_nativo)
 
@@ -161,10 +163,23 @@ mapa situacao_cliente:
   crm.'X'        -> canonico.INATIVO
   *              -> canonico.DESCONHECIDO   # nunca um valor "parecido"
 
-# Tradutor CRM -> canônico (função pura + consulta de correspondência)
-funcao traduzir_crm_para_canonico(msg, ctx):
+# Resolve a chave antes de traduzir. A carga inicial passa todos os objetos preexistentes por aqui
+# e termina antes de a sincronização ligar.
+funcao resolver_chave(sistema, id_nativo, chave_natural):
+  transacao, em série por chave_natural:           # duas mensagens do mesmo cliente não criam duas chaves
+      chave = correspondencia.buscar(sistema, id_nativo)
+      se chave existe: retornar chave
+      se chave_natural ausente ou inválida: retornar fila_manual(sistema, id_nativo)
+      candidatos = chaves canônicas já vinculadas a essa chave_natural
+      se mais de um, ou o candidato já tem outro id neste sistema: retornar fila_manual(sistema, id_nativo)
+      chave = o candidato único, ou uma nova se não há nenhum
+      correspondencia.vincular(chave, sistema, id_nativo, chave_natural)   # unico(sistema, id_nativo)
+      retornar chave
+# fila_manual devolve PENDENTE: a mensagem espera a decisão, não segue sem chave
+
+# Tradutor CRM -> canônico (função pura; a chave já vem resolvida)
+funcao traduzir_crm_para_canonico(msg, chave):
   # leitura tolerante: só os campos usados
-  id_crm   = msg.pegar('id')            # texto opaco
   nome     = normalizar_texto(msg.pegar('nome'))
   situacao = msg.pegar('situacao')
   telefone = msg.pegar_opcional('telefone')   # ausente != nulo != vazio
@@ -177,8 +192,6 @@ funcao traduzir_crm_para_canonico(msg, ctx):
   se tamanho(nome) > LIMITE_NOME_CANONICO:
       perdas.adicionar(regra='nome', original=nome, motivo='truncado')
       nome = cortar(nome, LIMITE_NOME_CANONICO)
-
-  chave = ctx.correspondencia.buscar_ou_criar('crm', id_crm)  # atômico e idempotente
 
   canonico = ClienteCanonico(
       versao        = 2,
@@ -208,7 +221,7 @@ teste ida-e-volta: crm -> canonico -> crm
   falha se algum campo muda sem perda registrada
 ```
 
-O tradutor canônico → faturamento é o espelho: consulta `correspondencia_cliente` por `(chave, 'faturamento')`; se não existe, decide entre criar o cliente no faturamento (gravando a correspondência na mesma transação) e enfileirar para tratamento, conforme a regra do fluxo. Ao evoluir o canônico para v3 com campo opcional novo, os tradutores v2 continuam válidos porque leem de forma tolerante e ignoram o campo desconhecido.
+O tradutor canônico → faturamento é o espelho: consulta `correspondencia_cliente` por `(chave, 'faturamento')`; se não existe, procura o cliente no faturamento pela chave natural. Achou um, vincula; achou mais de um, fila manual; não achou, cria com a chave canônica como chave de idempotência e grava a correspondência com o identificador devolvido. Repetir após queda entre a criação e a gravação não cria outro. Ao evoluir o canônico para v3 com campo opcional novo, os tradutores v2 continuam válidos porque leem de forma tolerante e ignoram o campo desconhecido.
 
 ## Referências
 

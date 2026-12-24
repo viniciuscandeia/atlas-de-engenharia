@@ -14,7 +14,7 @@ relacionados: [arquitetura-e-estilos/01-fundamentos-de-estilos-arquiteturais, ar
 Pontos que definem o estilo:
 
 - **Serviços grossos.** Cada serviço contém uma capacidade de negócio inteira, com sua própria estrutura interna (por exemplo, camadas ou subdomínios). Expõe uma fachada de API e esconde o resto.
-- **Poucas chamadas entre serviços.** Cada requisição do usuário idealmente termina dentro de um serviço. Quando uma operação cruza serviços, a orquestração fica na interface, em uma camada de API ou em um gateway, não em chamadas serviço a serviço.
+- **Poucas chamadas entre serviços.** Cada requisição do usuário idealmente termina dentro de um serviço. Quando uma operação só lê ou agrega dados de vários serviços, a composição fica na interface, em uma camada de API ou em um gateway. Quando ela escreve em dois serviços, um deles é o dono do processo e aciona o outro por mensagem durável.
 - **Transações locais.** Como um serviço é grosso, a maior parte das operações de negócio cabe em uma transação do banco do próprio serviço (atomicidade, consistência, isolamento e durabilidade), sem consistência eventual nem compensações.
 - **Variantes.** (a) Várias interfaces (web, móvel, interna) sobre os mesmos serviços. (b) Camada de API entre interfaces e serviços. (c) Banco dividido, até um por serviço, desde que nenhum outro serviço precise dos mesmos dados.
 - **Posição.** É o meio-termo pragmático entre o monolito (inclusive o [monolito modular](./07-monolito-modular.md)) e os [microsserviços](./09-microsservicos.md): ganha implantação independente por domínio, modularidade e isolamento parcial de falhas, mas paga bem menos complexidade operacional e de dados. Muitas fontes o descrevem como o estilo distribuído mais simples e barato de adotar.
@@ -38,7 +38,7 @@ Pontos que definem o estilo:
 1. **DEVE** dividir os serviços por domínio ou subdomínio de negócio, nunca por camada técnica (interface, regra, dados). Porque: serviços por camada exigem que toda mudança de negócio cruze todos eles.
 2. **DEVE** manter poucos serviços (faixa de referência de 4 a 12) e vigiar o crescimento da contagem. Porque: com banco compartilhado, mais serviços elevam o custo de controle de mudanças e o risco de falhas encadeadas, e o estilo degenera para um monolito distribuído (veja [granularidade e monolito distribuído](./10-granularidade-de-servicos-e-monolito-distribuido.md)).
 3. **DEVE** tratar chamada serviço a serviço frequente como sinal de partição errada de domínio, não como prática normal. Porque: serviços que se chamam o tempo todo são um módulo só com latência de rede.
-4. **DEVE** colocar a orquestração entre serviços na interface, em uma camada de API ou em um gateway fino, sem regra de negócio. Porque: preserva a autonomia dos serviços e evita recriar um barramento inteligente.
+4. **DEVE** colocar roteamento e agregação de leitura na interface, em uma camada de API ou em um gateway fino, sem regra de negócio; fluxo que escreve em dois ou mais serviços pertence a um serviço dono do processo, que guarda o estado e emite os passos seguintes por saída transacional ([outbox](../sistemas-distribuidos-e-consistencia/14-escrita-dupla-e-outbox.md)). Porque: a camada fina não tem estado durável, então uma queda no meio deixa o fluxo pela metade e ninguém o retoma; e regra nela recria o barramento inteligente.
 5. **DEVE** particionar logicamente o banco compartilhado em domínios de dados, um por serviço, com esquemas, prefixos ou objetos de acesso separados. Porque: quanto mais nítida a partição, mais modularidade sobrevive ao armazenamento comum.
 6. **DEVE** permitir escrita em cada tabela de um único serviço (o dono do domínio de dados); outros serviços só leem por visão ou pela API do dono. Porque: escritores múltiplos tornam o banco o verdadeiro acoplador.
 7. **DEVE** dividir bibliotecas de acesso a dados (entidades, repositórios) por domínio de dados, em vez de uma biblioteca global única. Porque: uma biblioteca global de entidades propaga qualquer mudança de tabela para todos os serviços; bibliotecas por domínio mostram quem é afetado.
@@ -60,7 +60,7 @@ Pontos que definem o estilo:
 | Basta modularidade interna e uma só implantação | [Monolito modular](./07-monolito-modular.md) | Serviços grossos, se partes distintas precisam de ciclos de implantação ou de escala diferentes |
 | Partes específicas exigem elasticidade, escala ou disponibilidade independentes e há cultura de automação e operação | Extrair só essas partes como serviços menores (microsserviços) e manter o resto grosso | Manter serviços grossos |
 | Necessita de transações fortes dentro do domínio (consistência imediata) | Serviços grossos com transação local no banco do serviço | Considerar saga e consistência eventual apenas se o domínio for dividido (veja [interação](./12-interacao-entre-servicos-orquestracao-e-coreografia.md)) |
-| Operações frequentes atravessam serviços e geram chamadas em cadeia | Revisar fronteiras: fundir os serviços ou mover a orquestração para a camada de API | Manter a separação só se as chamadas forem raras |
+| Operações frequentes atravessam serviços e geram chamadas em cadeia | Revisar fronteiras: fundir os serviços; compor leituras na camada de API; dar dono ao fluxo que escreve em vários | Manter a separação só se as chamadas forem raras |
 | Muitos serviços precisam dos mesmos dados | Fixar um dono de escrita por tabela; leitura por visão, API do dono ou réplica de leitura | Fundir os serviços que compartilham demais as mesmas tabelas |
 | Há legado pesado, protocolos heterogêneos e várias aplicações que precisam conversar | Mediação de integração na borda, limitada a roteamento e tradução de protocolo, sem regra de negócio (veja [integração e legado](../integracao-e-legado/)) | Chamadas diretas entre serviços com contratos explícitos ([apis e contratos](../apis-e-contratos/)) |
 | A organização quer reuso corporativo de um componente | Biblioteca versionada ou serviço de infraestrutura sem regra de domínio (autenticação, auditoria) | Duplicar e deixar cada contexto evoluir |
@@ -77,7 +77,7 @@ Pontos que definem o estilo:
 
 - [ ] Os candidatos a serviço correspondem a domínios de negócio, não a camadas técnicas.
 - [ ] A contagem de serviços está dentro da faixa de referência e cada serviço tem dono e capacidade claros.
-- [ ] Está definido onde fica a orquestração entre serviços (interface, camada de API ou gateway) e que ela não contém regra de domínio.
+- [ ] Está definido onde fica a composição de leituras (interface, camada de API ou gateway), sem regra de domínio, e qual serviço é dono de cada fluxo que escreve em mais de um.
 - [ ] O banco foi dividido em domínios de dados, com um dono de escrita por tabela.
 - [ ] Há bibliotecas de acesso a dados por domínio, não uma global.
 - [ ] Existe processo de mudança de esquema (versionado, revisado, compatível com a versão anterior).
@@ -107,7 +107,8 @@ Pontos que definem o estilo:
 | Biblioteca única de entidades usada por todos os serviços | Uma biblioteca por domínio de dados, versionada |
 | Mais de um serviço escreve na mesma tabela | Eleger dono único; os demais usam API ou visão de leitura |
 | Alteração de coluna quebra serviços alheios em produção | Esquema versionado, compatibilidade com a versão anterior, revisão pelo dono do domínio |
-| Serviços se chamam em cadeia a cada requisição | Revisar partição; fundir; orquestrar na camada de API |
+| Serviços se chamam em cadeia a cada requisição | Revisar partição; fundir; compor leituras na camada de API |
+| Camada de API grava em dois serviços em sequência e "compensa" em memória se o segundo falhar | Dar o fluxo a um serviço dono, com pedido do segundo passo na mesma transação do primeiro |
 | Contagem de serviços cresce sem critério ("só mais um") | Registrar decisão de granularidade; reavaliar com a heurística de coesão (o que muda junto fica junto) |
 | Serviços por camada técnica (um de dados, um de regra, um de apresentação) | Refazer por domínio de negócio |
 | Todo tráfego, inclusive interno, passa por um único ponto | Chamada direta entre serviços quando necessário; intermediário só nas bordas |
@@ -163,17 +164,34 @@ biblioteca_dados_d2  (entidades e repositórios de D2; usada só por Apólices)
 -- não existe biblioteca_dados_global
 ```
 
-Fluxo de uma operação que cruza domínios, orquestrada fora dos serviços:
+Fluxo de uma operação que escreve em dois domínios. Apólices é o dono do processo; a camada de API só roteia:
 
 ```
-função emitirApolice(pessoaId, produto):
-    pessoa = api.cadastro.obterPessoaPublica(pessoaId)       // contrato do serviço Cadastro
-    se pessoa inválida: falhar
-    apolice = api.apolices.criar(pessoaId, produto)          // transação local no domínio D2
-    api.cobranca.agendarParcelas(apolice.id, apolice.valor)  // transação local no domínio D4
-    retornar apolice
-// se a falha ocorre na etapa de cobrança, a camada de API compensa cancelando a apólice
-// (a operação cruza serviços; se ocorrer em todo fluxo, revisar a fronteira entre Apólices e Cobrança)
+camada de API: emitirApolice(chaveIdempotencia, pessoaId, produto):
+    retornar api.apolices.emitir(chaveIdempotencia, pessoaId, produto)
+
+serviço Apólices: emitir(chave, pessoaId, produto):
+    transação local (escreve só em d2_apolices):
+        inserir pedido(chave única); se já existe, reverter e devolver a resposta gravada
+        se pessoaId não está em d1_cadastro.v_pessoa_publica: resposta = recusada
+        senão:
+            apolice = criar(pessoaId, produto, situacao = EMITIDA_AGUARDANDO_COBRANCA)
+            saida.registrar(AgendarParcelas{idMensagem, apolice.id, apolice.valor})
+            resposta = apolice
+        gravar resposta no pedido
+    retornar resposta
+
+serviço Cobrança: ao receber AgendarParcelas (pode chegar repetida):
+    transação local (escreve só em d4_cobranca):
+        inserir agendamento(apoliceId único); se já existe, repetir a resposta já dada
+        gravar parcelas; saida.registrar(ParcelasAgendadas | AgendamentoRecusado(motivo))
+
+serviço Apólices: ao receber a resposta, só se ainda EMITIDA_AGUARDANDO_COBRANCA:
+    ParcelasAgendadas   -> ATIVA
+    AgendamentoRecusado -> CANCELADA(motivo)
+    sem resposta no prazo -> reenviar AgendarParcelas e alertar     // Cobrança repete a mesma resposta
+// o banco é compartilhado, mas nenhum serviço escreve no domínio de dados do outro
+// se todo fluxo cruza Apólices e Cobrança, revisar a fronteira entre os dois
 ```
 
 Regra de promoção: se Cobrança precisar escalar de forma independente, extrai-se Cobrança como serviço menor com seu próprio banco, pois nenhum outro serviço consulta suas tabelas diretamente; os demais permanecem grossos.

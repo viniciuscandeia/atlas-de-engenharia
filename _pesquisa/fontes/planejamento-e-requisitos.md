@@ -5,7 +5,7 @@ tipo: registro bruto de fontes
 
 # Fontes abertas: planejamento-e-requisitos
 
-Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (288 URLs), agrupadas por tipo. "Tópicos" lista os números dos tópicos que usaram a fonte (02 = subpasta atributos-de-qualidade). Livros foram em geral abertos só por página da editora, sumário, trecho, resenha ou material do autor, sem leitura de capítulo completo; ver ressalvas em cada tópico. Quando um tópico classificou a mesma URL em tipo diferente, vale o tipo mais frequente.
+Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (290 URLs), agrupadas por tipo. "Tópicos" lista os números dos tópicos que usaram a fonte (02 = subpasta atributos-de-qualidade). Livros foram em geral abertos só por página da editora, sumário, trecho, resenha ou material do autor, sem leitura de capítulo completo; ver ressalvas em cada tópico. Quando um tópico classificou a mesma URL em tipo diferente, vale o tipo mais frequente.
 
 ## Livros (51)
 
@@ -574,7 +574,7 @@ Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (288 URLs)
   - Tópicos: 19
   - Embasa: Iteração precisa ser planejada; incremento permite liberar o que existe se o prazo estourar
 
-## Sites e documentação (102)
+## Sites e documentação (104)
 
 - https://hub.ireb.org/legacy/hub-download/media/pages/downloads/cpre-glossary/510f672cfd-1760005471/ireb_cpre_glossary_en_2.2.pdf
   - Tópicos: 01
@@ -603,6 +603,12 @@ Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (288 URLs)
 - https://quality.arc42.org/tag-safe
   - Tópicos: 02
   - Embasa: Definição ISO 2023 de proteção (safety) e subqualidades
+- https://webstore.iec.ch/en/publication/90105
+  - Tópicos: 02
+  - Embasa: Resumo oficial da ISO/IEC 25019:2023 (24/11/2023): modelo de qualidade em uso com três características, sem nomeá-las
+- https://quality.arc42.org/standards/iso-25019
+  - Tópicos: 02
+  - Embasa: Nomes e subcaracterísticas da qualidade em uso na ISO/IEC 25019:2023; modelo antes contido na 25010:2011 (fonte secundária)
 - https://quality.arc42.org/qualities/availability
   - Tópicos: 02
   - Embasa: Definição de disponibilidade e qualidades relacionadas
@@ -888,7 +894,7 @@ Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (288 URLs)
 - Páginas da O'Reilly (livros de Bass, Richards e Ford, Khononov, Vernon, Newman, Patton, Cohn, Wiegers, Reinertsen, Freeman e Pryce, Hohpe e outros), DTIC e vários PDFs do SEI: 403 ou conteúdo ilegível; não citados como abertos.
 - Google Books: prévias bloqueadas por verificação anti-robô ou sem texto; não contornado.
 - Texto integral de livros não aberto em nenhum tópico; os livros aparecem nos tópicos como "(não aberto: citado por conhecimento consolidado)" quando citados sem leitura, e a lista acima traz só o que de fato abriu (sumário, trecho, resenha, material do autor ou do curso).
-- Normas ISO/IEC/IEEE 29148 e 25010 (texto): não abertas; usados resumos, catálogos e páginas de terceiros.
+- Normas ISO/IEC/IEEE 29148, 25010 e 25019 (texto): não abertas (página da 25019 em iso.org devolveu 403); usados resumos, catálogos e páginas de terceiros.
 - Cópias de capítulos de livros comerciais em sites de universidades: lidas em um caso, não citadas por dúvida de autorização.
 - Medium (Nick Tune, Wardley), jpattonassociates (ensaio original), agilealliance (alguns verbetes), pmi.org: 403 ou 404; não citados.
 - Lei de Gall e regra dos noventa-noventa (tópicos 16 e 17): página de Systemantics na Wikipedia aberta, mas sem o enunciado da lei, não citada; ACM Digital Library (coluna de Bentley, DOI 10.1145/4284.315122) 403; cópia em PDF da coluna em servidor de curso inacessível (falha de DNS); catb.org (Jargon File) com erro de certificado; Open Library só como metadados de edição. Nenhuma das duas fontes primárias (livro de Gall, coluna de Bentley) foi lida.

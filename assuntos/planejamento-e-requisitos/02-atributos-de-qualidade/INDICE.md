@@ -36,7 +36,7 @@ Este tópico foi dividido em subtópicos porque o catálogo completo dos atribut
 | Como escolher os três a cinco que dirigem a arquitetura? | Checklist, tradução de preocupações de negócio, extração de implícitos, filtro estrutural, escolha pelos interessados | [05](./05-selecao-dos-atributos-prioritarios.md) |
 | Quais atributos conflitam e quais se reforçam? | Mapa por mecanismo (indireção, verificação, redundância, instrumentação) e aglomerados de reforço | [04](./04-conflitos-e-reforcos-entre-atributos.md) |
 | Qual a diferença entre execução e evolução? | Execução: mede-se com o sistema rodando; evolução: mede-se ao mudar, testar, implantar | [01](./01-modelos-de-qualidade-e-classificacoes.md) |
-| Como a ISO/IEC 25010 organiza características? | 9 características e subcaracterísticas (edição 2023), mais o modelo de qualidade em uso | [01](./01-modelos-de-qualidade-e-classificacoes.md) |
+| Como a ISO/IEC 25010 organiza características? | 9 características e subcaracterísticas (edição 2023); a qualidade em uso está em norma própria, a ISO/IEC 25019:2023, com 3 características | [01](./01-modelos-de-qualidade-e-classificacoes.md) |
 | Que atributos costumam ser esquecidos? | Implantabilidade, operabilidade, observabilidade, custo, auditabilidade, conformidade, acessibilidade | [03](./03-atributos-de-evolucao-e-operacao.md) |
 
 ## Fora do escopo (ver irmãos e outros assuntos)
@@ -45,5 +45,5 @@ Este tópico foi dividido em subtópicos porque o catálogo completo dos atribut
 - Ponderar e decidir entre atributos em conflito: [Análise de trade-offs arquiteturais](../04-analise-de-trade-offs.md).
 - Táticas por atributo: [escalabilidade e performance](../../escalabilidade-e-performance/), [resiliência e tolerância a falhas](../../resiliencia-e-tolerancia-a-falhas/), [segurança por design](../../seguranca-por-design/), [observabilidade e operação](../../observabilidade-e-operacao/).
 - Custo em profundidade: [custo e eficiência](../../custo-e-eficiencia/).
-- Funções de aptidão (fitness functions) e verificação contínua: [arquitetura e estilos](../../arquitetura-e-estilos/) e [testes e qualidade](../../testes-e-qualidade/).
+- Funções de aptidão (fitness functions) e verificação contínua: [decisões e documentação](../../decisoes-e-documentacao/09-fitness-functions.md).
 - Requisitos funcionais, restrições e drivers: [Fundamentos de requisitos](../01-fundamentos-de-requisitos.md).

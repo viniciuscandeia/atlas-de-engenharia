@@ -29,7 +29,7 @@ relacionados: [decisoes-e-documentacao/13-avaliacao-e-selecao-de-tecnologia, dec
 
 **Adequação.** Relação entre o escopo necessário e o escopo oferecido. Trazer um framework inteiro para usar uma função multiplica superfície, transitivas e acoplamento sem retorno.
 
-**Custo de saída.** Esforço para remover ou trocar a dependência. É definido na adoção, pela forma como o código a usa: espalhada pelo sistema, a saída é uma reescrita; atrás de interface própria, é a troca de um adaptador.
+**Custo de saída.** Esforço para remover ou trocar a dependência. É definido na adoção, pela forma como o código a usa: espalhada pelo sistema, a saída é uma reescrita; atrás da fronteira do fornecedor, é a troca de um adaptador.
 
 **Alternativas a depender.** (1) Usar o que a plataforma ou a biblioteca padrão já oferece. (2) Escrever o pouco necessário. (3) Copiar para o repositório o trecho necessário (vendoring parcial), preservando avisos de licença, e assumir sua manutenção. (4) Reimplementar após prototipar com a dependência. A fórmula conhecida: um pouco de cópia é melhor que uma pequena dependência.
 
@@ -45,7 +45,7 @@ relacionados: [decisoes-e-documentacao/13-avaliacao-e-selecao-de-tecnologia, dec
 2. **DEVE** responder por escrito, antes de adotar: que problema resolve, qual fração da funcionalidade será usada, qual a alternativa sem dependência, quem a mantém, qual a licença, quantas transitivas traz, como será removida. Porque: a maioria das adoções ruins nasce de resposta nunca formulada.
 3. **DEVE** tratar a licença como critério eliminatório, verificada para a dependência e para as transitivas, antes de qualquer avaliação técnica (detalhes em [16](./16-licencas-de-codigo-aberto.md)). Porque: licença incompatível invalida o uso, por melhor que seja o código.
 4. **DEVE** enumerar e inspecionar as dependências transitivas, não só a direta. Porque: o risco do grafo é a soma dos nós, e a falha de um nó desconhecido é igualmente destrutiva.
-5. **DEVE** isolar a dependência atrás de interface própria, fina, que exponha só o que o sistema usa, quando ela for de execução, substituível e usada em mais de um ponto. Porque: reduz o custo de saída e impede que detalhes internos do pacote se espalhem.
+5. **DEVE** isolar tipos, erros e vocabulário da dependência atrás de uma **fronteira do fornecedor** (porta estreita própria e um adaptador): sempre, se for serviço remoto; quando o uso passar de um ponto, se for biblioteca de execução (framework que dita a estrutura do programa fica fora). Prometer **interface substituível** é outra decisão, reservada a segundo provedor concreto ou a dependência crítica com probabilidade de troca estimada e registrada (ver [integração e legado, 17](../integracao-e-legado/17-dependencia-de-fornecedores-e-multiplos-provedores.md), regras 5 e 8). Porque: a fronteira reduz o custo de saída e impede que detalhes do pacote se espalhem; a neutralidade sem segundo uso é especulação.
 6. **DEVE** escrever testes próprios sobre o comportamento da dependência de que o sistema realmente precisa (testes de caracterização) e mantê-los na suíte. Porque: detectam regressão em upgrade e revelam problemas de desempenho ou correção antes da adoção; um benchmark simples já evitou adoções ruins.
 7. **DEVE** fixar a versão exata resolvida e registrar o hash do artefato (mecanismo de bloqueio do gerenciador), e atualizar de forma deliberada. Porque: resolução flutuante torna a construção não reprodutível. A política de atualização está em [15](./15-ciclo-de-vida-e-atualizacao-de-dependencias.md).
 8. **DEVE** consultar a plataforma e a biblioteca padrão antes de procurar pacote externo. Porque: o que a plataforma já oferece tem o menor custo de manutenção e o maior horizonte de suporte.
@@ -69,12 +69,13 @@ relacionados: [decisoes-e-documentacao/13-avaliacao-e-selecao-de-tecnologia, dec
 | A licença é incompatível com a distribuição do produto | Eliminar a opção, sem avaliar o resto | Seguir a avaliação |
 | A plataforma ou biblioteca padrão resolve o problema com esforço comparável | Usar a plataforma | Avaliar pacote externo |
 | O necessário é pequeno, estável e bem definido (dezenas de linhas) | Escrever o código próprio, com testes | Avaliar dependência |
-| Só um trecho pequeno e estável de um pacote grande é necessário, e a licença permite | Copiar o trecho com aviso de licença e origem registrada, e assumir a manutenção | Depender do pacote, atrás de interface própria |
+| Só um trecho pequeno e estável de um pacote grande é necessário, e a licença permite | Copiar o trecho com aviso de licença e origem registrada, e assumir a manutenção | Depender do pacote, com fronteira do fornecedor se usado em mais de um ponto |
 | O domínio é complexo e de alto risco (criptografia, análise de formatos complexos, protocolos, datas e fusos) | Depender de implementação madura e amplamente revisada; não escrever o próprio | Considerar código próprio se o escopo for mínimo |
 | O projeto candidato tem um único mantenedor, sem atividade recente e sem política de segurança | Rejeitar, ou adotar só com isolamento e plano de saída escritos | Seguir avaliação de saúde |
 | O pacote traz muitas transitivas novas para uma função pequena | Preferir alternativa mais enxuta, copiar o trecho ou escrever o próprio | Aceitar, registrando a lista de transitivas |
-| A dependência será usada em um único ponto, com baixa chance de troca | Usar diretamente, com ponto de uso único e comentado | Encapsular em interface própria |
-| A dependência será usada em muitos pontos ou pode ser trocada (persistência, mensageria, cliente de serviço, registro de logs) | Encapsular atrás de interface própria expressa em termos do domínio | Mesmo assim, evitar vazar tipos do pacote na interface pública |
+| Biblioteca usada em um único ponto | Usar diretamente, com ponto de uso único e comentado | Fronteira do fornecedor |
+| Serviço remoto, ou biblioteca usada em muitos pontos (persistência, mensageria, registro de logs) | Fronteira do fornecedor, expressa em termos do domínio, com um adaptador | Mesmo assim, evitar vazar tipos do pacote na interface pública |
+| Há segundo provedor concreto, ou dependência crítica com probabilidade de troca registrada | Interface substituível, com suíte de contrato validada com dois provedores | Fronteira do fornecedor, sem promessa de troca |
 | A dependência é só de desenvolvimento (teste, formatação, análise estática) e não entra no artefato entregue | Critério mais leve de saúde; manter a licença e a segurança da cadeia de build sob controle | Aplicar critério completo |
 | A dependência é de plataforma (sistema operacional, runtime, banco, imagem-base, compilador) | Avaliar ciclo de suporte, calendário de fim de vida e política de correções; decidir como tecnologia (ver [13](./13-avaliacao-e-selecao-de-tecnologia.md)) | Tratar como dependência comum |
 | Duas opções empatam em saúde e adequação | Escolher a de menor superfície (menos transitivas, menos escopo) e a de saída mais barata | Registrar a decisão e a revisão futura |
@@ -99,7 +100,7 @@ relacionados: [decisoes-e-documentacao/13-avaliacao-e-selecao-de-tecnologia, dec
 - [ ] Política de compatibilidade lida: versionamento, depreciação, histórico de quebras.
 - [ ] Testes do projeto existem, rodam e passam; testes próprios de caracterização escritos.
 - [ ] Definido se a dependência é de execução, de desenvolvimento ou de plataforma, e o critério correspondente aplicado.
-- [ ] Definida a fronteira: interface própria, ponto de uso único ou uso direto, com justificativa.
+- [ ] Definida a fronteira: fronteira do fornecedor, interface substituível, ponto de uso único ou uso direto, com justificativa.
 - [ ] Definido o dono da dependência e o plano de saída (o que trocar, quanto custa, alternativa conhecida).
 - [ ] Decisão registrada, com alternativas rejeitadas e gatilho de reavaliação.
 
@@ -122,7 +123,7 @@ relacionados: [decisoes-e-documentacao/13-avaliacao-e-selecao-de-tecnologia, dec
 | Pacote instalado "só para testar" e nunca mais revisado | Exigir registro de decisão na primeira aparição no arquivo de dependências; revisão trimestral da lista |
 | Dependência inteira para uma função de poucas linhas | Escrever ou copiar o trecho, com teste |
 | Escolha por número de estrelas ou downloads | Avaliar o conjunto de sinais de saúde e a adequação |
-| Tipos e exceções do pacote em toda a base de código | Introduzir interface própria e adaptador; migrar usos gradualmente |
+| Tipos e exceções do pacote em toda a base de código | Introduzir a fronteira do fornecedor (porta e adaptador); migrar usos gradualmente |
 | Várias bibliotecas diferentes para o mesmo fim | Escolher uma, registrar a decisão e migrar as demais |
 | Versões flutuantes ("a mais recente") em produção | Fixar a versão e o hash; atualizar de forma deliberada |
 | Pacote de um mantenedor, sem commits há anos, em caminho crítico | Plano de saída, fork mantido pela organização ou substituição |
@@ -156,7 +157,7 @@ PEDIDO DE ADMISSÃO
   compatibilidade:
     versionamento: semântico | outro    quebras nos últimos 24 meses: <N>
     prazo de depreciação: <meses>
-  fronteira: interface própria | ponto único | uso direto     (justificar)
+  fronteira: do fornecedor | interface substituível | ponto único | uso direto     (justificar)
   dono: <equipe>   custo de saída: baixo | médio | alto   plano: <1 frase>
   gatilho de reavaliação: <condição, por exemplo, sem versão em 12 meses>
   decisão: aprovar | aprovar com exceção | rejeitar     data: <AAAA-MM-DD>

@@ -164,7 +164,8 @@ REGRA 2    O subtotal considera itens menos descontos de item; não inclui impos
   EX  "O do desconto que derruba abaixo": itens 105,00, desconto de item 10,00: subtotal 95,00: frete cobrado
 
 REGRA 3    O limite vale por região de entrega.
-  EX  "O de região sem limite definido": usa o padrão global
+  EX  "O da região com limite maior": região Sul, limite 150,00, subtotal 120,00: frete cobrado conforme tabela da região
+  EX  "O de região sem limite definido": padrão global 100,00, subtotal 120,00: frete 0,00
 
 PERGUNTA   Cupom de desconto de pedido entra no subtotal?   (responsável: produto; prazo: antes do início)
 PERGUNTA   O que ocorre se o carrinho muda após o cálculo do frete?   (responsável: desenvolvimento)
@@ -219,11 +220,12 @@ Esquema: Frete por subtotal
 ```text
 Cenário: Cálculo de frete sob carga de pico
   Dado o serviço de frete no ambiente de validação com dados de produção anonimizados
-  Quando 500 consultas simultâneas por segundo são enviadas por 30 minutos
+  Quando 500 consultas por segundo são enviadas por 30 minutos
   Então o percentil 95 do tempo de resposta fica abaixo de 300 ms
   E a taxa de erro fica abaixo de 0,1%
-  E o uso de CPU permanece abaixo de 80%
 ```
+
+Uso de CPU e outras métricas internas ficam em alerta de capacidade, fora do critério de aceite.
 
 **Imperativo (evitar) × declarativo (preferir):**
 

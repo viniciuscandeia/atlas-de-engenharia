@@ -122,7 +122,7 @@ Comando ConfirmarPedido { pedidoId, solicitadoEm, idDeduplicacao }
 EventoDeDominio PedidoConfirmado { pedidoId, itens[], total, ocorridoEm }
   tratadores internos: reservar-credito, registrar-comprador
 
-# Evento de integração (externo, contrato público, após o commit)
+# Evento de integração (externo, contrato público, gravado na transação, enviado após o commit)
 EventoDeIntegracao PedidoConfirmado.v1 {
   idEvento, tipo, ocorridoEm, correlacaoId,
   pedidoId, clienteId, valorTotal, moeda

@@ -93,7 +93,7 @@ Quando o mesmo modelo serve a ambas, aparecem: incompatibilidade de representaç
 23. **DEVE** escolher o modo de atualização por tela, não globalmente: síncrono (mesma transação da escrita) onde o usuário precisa ver o resultado imediatamente e o armazenamento é o mesmo; assíncrono onde o atraso é tolerável ou o armazenamento é distinto. Porque: síncrono dá leitura imediata ao custo de acoplamento e latência na escrita; assíncrono desacopla ao custo de atraso.
 24. **DEVE** tornar projeções idempotentes e tolerantes a reentrega. Opções: gravar estado resultante em vez de deltas (upsert), comparar versão ou posição do evento e ignorar o já visto, ou guardar posição processada (ponto de controle) junto com o dado na mesma transação. Porque: entrega ao-menos-uma-vez repete mensagens.
 25. **DEVE** garantir atomicidade entre a mudança de estado na escrita e o registro do que alimenta a projeção (evento, linha de saída ou registro de mudança), na mesma transação local. Porque: sem isso, uma falha entre os dois deixa a leitura permanentemente divergente (detalhes de entrega em [Mensageria e processamento assíncrono](../mensageria-e-processamento-assincrono/)).
-26. **DEVE** tratar ordem: aplicar mudanças de uma mesma entidade na ordem em que ocorreram (ordenação por entidade, número de sequência ou versão), descartando ou segurando as fora de ordem. Porque: aplicar fora de ordem deixa a leitura com estado antigo como se fosse o novo.
+26. **DEVE** tratar ordem: aplicar mudanças de uma mesma entidade na ordem em que ocorreram (ordenação por entidade, número de sequência ou versão). Descartar a mais antiga e pular versões só é correto quando a mensagem traz o estado completo que a projeção guarda; mensagem de diferença fora de ordem é segurada até chegar a anterior. Porque: aplicar fora de ordem deixa a leitura com estado antigo como se fosse o novo, e descartar uma diferença perde o efeito dela.
 27. **DEVERIA** manter um único escritor por modelo de leitura que agrupa dados relacionados. Porque: escritores concorrentes sobre o mesmo agregado de leitura causam corrida e perda de atualização.
 28. **DEVERIA** ter projeções versionadas e poder reconstruí-las (ver seção abaixo e Checklist). Porque: requisitos mudam, bugs corrompem dados derivados e novas telas precisam de carga inicial.
 29. **DEVERIA** medir e monitorar o atraso de cada projeção (diferença entre a posição da escrita e a processada) com alerta. Porque: o atraso é o contrato de desatualização com o negócio.
@@ -190,7 +190,7 @@ Garantias formais de sessão ("ler as próprias escritas", leitura monotônica) 
 - [ ] Nenhum manipulador de comando decide com base no modelo de leitura.
 - [ ] Comandos são tarefas, não "atualizar tudo"; clientes enviam a versão vista e recebem conflito quando divergente.
 - [ ] A mudança de estado e o registro que alimenta a projeção ocorrem na mesma transação local.
-- [ ] Projeções toleram reentrega e eventos fora de ordem; pontos de controle persistidos junto com o dado.
+- [ ] Projeções toleram reentrega e eventos fora de ordem (descarte só com estado completo; diferença exige a versão seguinte); pontos de controle persistidos junto com o dado.
 - [ ] Existe teste que derruba a projeção no meio, reentrega mensagens e reconstrói, e o resultado é igual.
 - [ ] A reconstrução não deixa consultas sem dados nem permite dois escritores simultâneos.
 - [ ] Nenhuma tela mostra dado antigo logo após comando sem técnica explícita.
@@ -234,75 +234,91 @@ comando ReservarLugares {
 }
 
 manipulador(ReservarLugares cmd) -> Resultado {
-  se jaProcessado(cmd.idComando):
-    retornar resultadoAnterior(cmd.idComando)          // idempotente
-
   validarEstrutura(cmd)                                // quantidade > 0, ids presentes
 
   transação {
-    lote = escrita.carregarLote(cmd.idEvento)          // modelo de escrita, fonte da verdade
-    se cmd.versaoEsperada != nulo e lote.versao != cmd.versaoEsperada:
-      retornar Conflito("lote mudou desde a leitura")
+    // primeira escrita: idComando é chave única; reenvio simultâneo espera aqui
+    comandos.inserir(cmd.idComando, resumo: hash(cmd))
+      em violação de chave: reverter e retornar resultadoAnterior(cmd)
 
-    se lote.disponivel < cmd.quantidade:               // regra de negócio, estado atual
-      retornar Rejeitado("sem lugares suficientes", alternativas)
+    lote = escrita.carregarLoteTravando(cmd.idEvento)  // disputa pelo mesmo lote entra em fila
+    versaoLida = lote.versao
 
-    lote.reservar(cmd.idPedido, cmd.quantidade)        // invariante protegida aqui
-    escrita.salvar(lote)                               // versao = versao + 1
+    se cmd.versaoEsperada != nulo e versaoLida != cmd.versaoEsperada:
+      resultado = Conflito("lote mudou desde a leitura")
+    senão se lote.disponivel < cmd.quantidade:         // regra de negócio, estado atual
+      resultado = Rejeitado("sem lugares suficientes", alternativas)
+    senão:
+      lote.reservar(cmd.idPedido, cmd.quantidade)
+      escrita.salvar(lote, se versao == versaoLida)    // grava versao = versaoLida + 1
+      saida.registrar({                                // mesma transação (saída transacional)
+        tipo: "LugaresReservados",
+        idEvento: cmd.idEvento,
+        idPedido: cmd.idPedido,
+        quantidade: cmd.quantidade,
+        disponivelApos: lote.disponivel,               // estado resultante, não delta
+        versao: versaoLida + 1                         // posição por entidade
+      })
+      resultado = Ok(idPedido, versao: versaoLida + 1) // devolve versão, não dados de leitura
 
-    saida.registrar({                                  // mesma transação (saída transacional)
-      tipo: "LugaresReservados",
-      idEvento: cmd.idEvento,
-      idPedido: cmd.idPedido,
-      quantidade: cmd.quantidade,
-      disponivelApos: lote.disponivel,                 // estado resultante: facilita upsert
-      versao: lote.versao                              // posição por entidade
-    })
-    registrarComoProcessado(cmd.idComando, Resultado.Ok(versao: lote.versao))
+    comandos.gravarResultado(cmd.idComando, resultado) // rejeição também é resposta definitiva
   }
-  retornar Ok(idPedido, versao: lote.versao)           // devolve versão, não dados de leitura
+  retornar resultado
 }
+// sem trava no banco: carregar sem travar e, se salvar falhar pela versão, reverter tudo
+// (inclusive o idComando) e refazer a transação, com limite de tentativas
+
+resultadoAnterior(cmd):
+  r = comandos.obter(cmd.idComando)
+  se r.resumo != hash(cmd): retornar Rejeitado("idComando reutilizado com outro conteúdo")
+  retornar r.resultado
 
 // ---------- Projeção (assíncrona, idempotente, ordenada por entidade) ----------
 projeção LotesDisponiveis {
   ao receber(msg: LugaresReservados) {
     transação {
-      linha = leitura.obter(msg.idEvento) ?? nova linha
+      leitura.criarSeAusente(msg.idEvento, ultimaVersaoAplicada: 0)
+      linha = leitura.obterTravando(msg.idEvento)
       se msg.versao <= linha.ultimaVersaoAplicada:
-        retornar                                       // reentrega ou antigo: ignora
-      se msg.versao > linha.ultimaVersaoAplicada + 1:
-        aguardar anteriores / reenfileirar             // fora de ordem
-      linha.disponivel = msg.disponivelApos            // estado, não delta
+        retornar                                       // reentrega ou mais antiga: ignora
+      linha.disponivel = msg.disponivelApos            // estado completo: pular versões é seguro
       linha.ultimaVersaoAplicada = msg.versao
       leitura.gravar(linha)                            // dado + posição, mesma transação
     }
   }
 }
+// se a mensagem trouxesse só a diferença, seria preciso exigir versao == ultima + 1, segurar a que
+// chegou cedo e consumir todos os tipos de evento que incrementam a versão do lote
 
 // ---------- Lado da consulta ----------
 consulta LugaresDisponiveis(idEvento, aoMenosVersao?: inteiro, esperarMs = 2000) -> LugaresDto {
   se aoMenosVersao != nulo:
     ate esperarMs:                                     // leitura do próprio efeito
       linha = leitura.obter(idEvento)
-      se linha.ultimaVersaoAplicada >= aoMenosVersao: retornar paraDto(linha)
+      se linha != nulo e linha.ultimaVersaoAplicada >= aoMenosVersao: retornar paraDto(linha)
       dormir curto
     retornar paraDto(linha, desatualizado = verdadeiro) // honesto: avisa a tela
   retornar paraDto(leitura.obter(idEvento))            // sem regra de domínio
+  // paraDto(nulo) = "ainda sem dados", nunca erro: a projeção pode não ter visto o evento
 }
 
 // ---------- Reconstrução lado a lado ----------
 reconstruir(LotesDisponiveis, v2):
-  criar tabela leitura_lotes_v2
-  posicao = 0
-  repetir:
-    lote = fonte.lerLoteApos(posicao)                  // fonte = armazenamento de escrita ou saída retida
-    gravar leitura_lotes_v2 a partir de lote
-    salvar ponto de controle(v2, posicao)              // retomável
-  até atraso(v2) < limite
-  trocar consultas para v2; descartar v1
+  criar tabela leitura_lotes_v2 e ponto de controle(v2) = 0, se ainda não existem   // retomável
+  repetir sempre:                                      // um único processo escreve em v2
+    transação {
+      posicao = travar e ler ponto de controle(v2)
+      (lote, proxima) = fonte.lerLoteApos(posicao)     // fonte = saída retida ou log, só até a posição segura
+      se lote é vazio: encerrar transação e esperar pelo próximo ciclo
+      aplicar lote em leitura_lotes_v2                 // mesma regra de versão da projeção acima
+      gravar ponto de controle(v2, proxima)
+    }
+    se consultas ainda em v1 e atraso(v2) < limite: trocar consultas para v2
+  // v2 continua sendo alimentada depois da troca; v1 só é descartada após o período de volta atrás
+  // posição segura: ver sistemas-distribuidos-e-consistencia/14
 ```
 
-Pontos a observar: o comando decide só com o modelo de escrita; a tela envia a versão que viu e recebe conflito se mudou; a projeção é idempotente e por entidade; a tela que volta logo após reservar passa `aoMenosVersao` recebido do comando; a reconstrução tem fonte, ponto de controle e troca controlada.
+Pontos a observar: o comando decide só com o modelo de escrita; a tela envia a versão que viu e recebe conflito se mudou; a disputa pelo lote é resolvida na escrita, por trava ou versão; a projeção é idempotente e por entidade; a tela que volta logo após reservar passa `aoMenosVersao` recebido do comando; a reconstrução tem fonte, ponto de controle e troca controlada.
 
 ## Referências
 

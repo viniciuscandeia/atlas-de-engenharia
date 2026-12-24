@@ -53,8 +53,8 @@ Este tópico consolida o assunto. Não repete o detalhe de cada prática: aponta
 
 19. **DEVE** aplicar critérios explícitos (necessidade, maturidade, manutenção, licença, segurança, custo de saída) antes de adotar dependência relevante (ver [14](./14-criterios-de-escolha-de-dependencias.md)). Porque: adoção sem critério acumula risco que só aparece em incidente ou auditoria.
 20. **DEVE** verificar a licença antes de incorporar a dependência, não na auditoria (ver [16](./16-licencas-de-codigo-aberto.md)). Porque: descobrir incompatibilidade depois da integração custa substituição ou reescrita.
-21. **DEVE** isolar dependência de alto impacto atrás de uma interface própria proporcional ao custo e ao risco de troca, e registrar a estratégia de saída das que não podem ser isoladas (ver [18](./18-dependencia-de-fornecedor-e-estrategia-de-saida.md)). Porque: o custo de sair deve ser conhecido antes de ficar caro.
-22. **EVITAR** abstrair tudo "para não ter lock-in". Porque: toda abstração tem custo e esconde recursos úteis; dependência de baixo risco, de baixo custo de troca ou de grande valor deve ser usada diretamente. O lock-in é aceitável quando o custo de sair, ponderado pela probabilidade de sair, é menor que o ganho.
+21. **DEVE** manter todo serviço remoto de terceiro atrás da fronteira do fornecedor, criar interface substituível só com segundo provedor concreto ou probabilidade de troca registrada, e registrar a estratégia de saída das dependências críticas (ver [18](./18-dependencia-de-fornecedor-e-estrategia-de-saida.md)). Porque: o custo de sair deve ser conhecido antes de ficar caro.
+22. **EVITAR** abstrair tudo "para não ter lock-in". Porque: toda abstração tem custo e esconde recursos úteis; dependência de baixo risco, de baixo custo de troca ou de grande valor deve ter seus recursos usados por inteiro, atrás da fronteira do fornecedor quando for serviço remoto. O lock-in é aceitável quando o custo de sair, ponderado pela probabilidade de sair, é menor que o ganho.
 
 ### Débito
 
@@ -97,7 +97,7 @@ Este tópico consolida o assunto. Não repete o detalhe de cada prática: aponta
 
 > Nota (posição minoritária): parte da prática ágil defende documentação mínima e quase nenhum registro formal, confiando no código e em conversas. A posição dominante nas fontes consultadas é que o código é a verdade, mas não toda a verdade: contexto, razões e restrições não estão no código, e um conjunto mínimo (contexto, contêineres, implantação, registros de decisão) vale o custo.
 
-> Nota (posição minoritária): há quem defenda adiar toda abstração contra lock-in até o dia da troca. A posição dominante é ponderar: isolar o que é caro de trocar e tem alta probabilidade de troca; aceitar a dependência direta nos demais casos.
+> Nota (posição minoritária): há quem defenda adiar toda abstração contra lock-in até o dia da troca. A posição dominante é ponderar: criar interface substituível para o que é caro de trocar e tem alta probabilidade de troca; nos demais casos basta a fronteira do fornecedor.
 
 ### Perguntas de revisão por situação
 
@@ -206,7 +206,7 @@ Ação: no pesado, cortar etapas até restar o que reduz risco real, delegar dec
 | Sinal observável | Correção |
 |---|---|
 | Biblioteca ou serviço adicionado por conveniência, sem avaliação de manutenção, segurança ou saída (adoção sem critério) | Critérios mínimos e registro curto; revisão de dependências novas |
-| Camadas de abstração "para trocar fornecedor um dia" sobre tudo, com recursos úteis desperdiçados (medo exagerado de lock-in) | Ponderar probabilidade e custo de saída; abstrair só o caro e provável; documentar saída |
+| Camadas de abstração "para trocar fornecedor um dia" sobre tudo, com recursos úteis desperdiçados (medo exagerado de lock-in) | Ponderar probabilidade e custo de saída; interface substituível só para o caro e provável, fronteira do fornecedor no resto; documentar saída |
 | Dependência crítica sem plano de saída, sem alternativa conhecida e com preço ou termos mutáveis | Estratégia de saída registrada; exportação de dados testada |
 | Licença só verificada em auditoria ou em due diligence (ignorar licenças) | Verificação na integração contínua e na entrada de dependência; política de licenças |
 | Muitas tecnologias equivalentes (vários bancos, várias linguagens, várias filas) sem dono | Catálogo reduzido; retirada planejada da tecnologia substituída |

@@ -180,7 +180,7 @@ Relatos publicados de times que consolidaram serviços convergem em causas, não
 - [ ] Teste de implantação independente: dá para liberar um serviço sem liberar outro? Quando foi a última vez que alguém fez isso?
 - [ ] Algum serviço lê ou escreve no armazenamento de outro?
 - [ ] Algum par de serviços muda quase sempre junto (histórico de commits e PRs)?
-- [ ] Algum fluxo de usuário depende de cadeia síncrona com mais de 2 ou 3 serviços?
+- [ ] Algum fluxo de usuário depende de cadeia síncrona com mais de 2 saltos sem justificativa ([10](./10-granularidade-de-servicos-e-monolito-distribuido.md))?
 - [ ] Interface expõe entidades internas ou campos sem consumidor conhecido?
 - [ ] Biblioteca compartilhada com regra de negócio ou versão forçada em todos os serviços?
 - [ ] Há serviços sem dono, sem runbook, sem alertas ou sem pipeline próprio?
@@ -230,7 +230,7 @@ servico "pedidos":
     interface: "pedidos.v1"               # modela o domínio, não tabelas
     compatibilidade: aditiva              # campo novo opcional; nunca remover sem versão nova
     eventos_publicados: ["pedido.criado", "pedido.cancelado"]
-  dependencias_sincronas:                 # limite: no máximo 1 salto por requisição de usuário
+  dependencias_sincronas:                 # ponto de partida: até 2 saltos síncronos por requisição de usuário (ver 10)
     - servico: "estoque"   limite_tempo: 300ms   se_falhar: "aceitar pedido, reservar depois"
   implantacao:
     pipeline: próprio

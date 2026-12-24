@@ -107,7 +107,7 @@ Um sistema híbrido combina estilos de eixos diferentes ou usa estilos diferente
 
 20. **DEVE** manter fronteiras de módulo com interface pública explícita, dependências sem ciclos e verificação automática dessas regras desde o primeiro dia. Porque: são o único ativo que torna a divisão futura uma extração, não uma reescrita.
 21. **DEVE** manter a propriedade de dados por módulo (cada módulo é o único que escreve em suas estruturas; sem junções nem chaves estrangeiras entre módulos; acesso a dados alheios pela interface do dono). Porque: dados compartilhados são o principal obstáculo à separação posterior.
-22. **DEVERIA** evitar transações que cruzem módulos e tratar fluxos entre módulos de forma que já tolere consistência eventual quando a fronteira for candidata a virar serviço. Porque: transação entre módulos é o acoplamento que mais custa desfazer.
+22. **DEVERIA** manter uma transação local por operação enquanto os módulos compartilham o banco e não há extração planejada ([monolito modular](./07-monolito-modular.md), regra 21, exceção registrada de [agregados](../design-de-codigo/13-agregados.md), regra 16); quando um módulo vira candidato concreto a serviço, redesenhar antes da extração os fluxos que o cruzam, para transações por módulo com passos repetíveis. Porque: a transação que cruza módulos é barata enquanto há um banco só e vira o principal obstáculo na hora de extrair.
 23. **DEVERIA** usar identificadores independentes de localização e de tabela, e contratos versionáveis entre módulos. Porque: permitem trocar chamada local por remota sem reescrever consumidores.
 24. **DEVERIA** construir cedo o que é barato e útil em qualquer topologia: implantação automatizada, correlação de requisições e métricas por módulo. Porque: são pré-requisitos de qualquer divisão e de qualquer diagnóstico.
 25. **EVITAR** montar antecipadamente a infraestrutura de distribuição (malha de comunicação, orquestração, mensageria completa) "para quando precisar". Porque: o custo é imediato e a necessidade é hipotética; o que se preserva é a fronteira, não a infraestrutura.
@@ -189,7 +189,7 @@ Um sistema híbrido combina estilos de eixos diferentes ou usa estilos diferente
 - [ ] O custo de cada estilo (operação, competência, consistência, depuração) foi estimado e há capacidade para pagá-lo?
 - [ ] Foram definidos os gatilhos mensuráveis que indicam a necessidade de mudar de estilo?
 - [ ] As fronteiras entre partes de estilos distintos são contratos explícitos?
-- [ ] Os dados por módulo têm dono único e não há transações entre módulos?
+- [ ] Os dados por módulo têm dono único e as transações entre módulos estão registradas como exceção, sem envolver módulo candidato a serviço?
 - [ ] A decisão e os trade-offs foram registrados conforme [decisoes-e-documentacao](../decisoes-e-documentacao/)?
 
 **Ao revisar**

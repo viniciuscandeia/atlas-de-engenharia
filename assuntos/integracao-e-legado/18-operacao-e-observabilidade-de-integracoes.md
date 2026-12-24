@@ -76,7 +76,7 @@ Esses padrões são a base conceitual; a implementação real pode ser uma tabel
 ### Reenvio e reprocessamento manual
 
 27. **DEVE** oferecer à operação ferramentas para: consultar trocas por qualquer identificador, ver conteúdo original e resultado, reenviar uma saída, reprocessar uma entrada, marcar como tratada e anotar motivo. Porque: sem elas, correção vira acesso direto a base de dados em produção.
-28. **DEVE** garantir idempotência em todo reprocessamento e reenvio (chave de deduplicação por troca ou por item de negócio). Porque: operador sob pressão repete a ação, e o parceiro pode receber duas vezes. Ver [mensageria-e-processamento-assincrono](../mensageria-e-processamento-assincrono/) para a mecânica de fila e de dead letter, que não é repetida aqui.
+28. **DEVE** garantir idempotência em todo reprocessamento e reenvio. O reenvio usa a chave de deduplicação original e é ignorado se já entregue. O reprocessamento converge: grava o resultado por chave de item com a versão da regra e substitui o anterior; repetir com a mesma versão não muda nada, e com versão nova corrige. Porque: "já vi, ignoro" faria o reprocessamento pular justamente os itens gravados com a regra errada, e o operador sob pressão repete a ação, e o parceiro pode receber duas vezes. Ver [mensageria-e-processamento-assincrono](../mensageria-e-processamento-assincrono/) para a mecânica de fila e de dead letter, que não é repetida aqui.
 29. **DEVE** distinguir três operações com nomes e permissões diferentes: **reprocessar** (reaplicar a entrada original nas nossas regras), **reenviar** (mandar de novo ao parceiro o mesmo conteúdo) e **corrigir e reemitir** (gerar conteúdo novo e ligá-lo ao original). Porque: o efeito no parceiro é diferente, e confundir as três gera duplicidade ou perda de rastreabilidade.
 30. **DEVE** exigir, para operações em lote ou de risco, pré-visualização do efeito (quantos itens, quais) e confirmação. Porque: reprocessar milhares de itens por engano é um incidente maior que o original.
 31. **DEVE** registrar quem executou, quando, sobre o quê, com qual motivo e qual resultado. Porque: a ação manual altera o estado do negócio e precisa ser explicável.
@@ -134,7 +134,7 @@ Esses padrões são a base conceitual; a implementação real pode ser uma tabel
 | Falha é transitória e a ação é idempotente | Nova tentativa automática com limite e interruptor por taxa de sucesso | Fila de pendência para decisão humana |
 | Ação afeta muitos itens ou o parceiro | Pré-visualização, confirmação, limite de taxa e aviso ao parceiro | Ação unitária com confirmação simples |
 | Erro é de formato do parceiro | Quarentena + alarme por taxa + contato com o parceiro com evidência | Ajustar a tradução só se o contrato permitir a variação |
-| Erro é nosso (regra, mapeamento) | Corrigir, reprocessar a partir do original, registrar o lote reprocessado | Se o original foi perdido, reconstruir do parceiro e registrar a lacuna |
+| Erro é nosso (regra, mapeamento) | Corrigir, reprocessar a partir do original com a nova versão da regra, registrar o lote reprocessado | Se o original foi perdido, reconstruir do parceiro e registrar a lacuna |
 | Integração sem dono ou sem contato | Tratar como risco: atribuir dono e contato antes de qualquer outra melhoria | Se o parceiro não responde, tratar a integração como fornecedor de risco (ver [17](./17-dependencia-de-fornecedores-e-multiplos-provedores.md)) |
 | Muitas integrações com perfis parecidos | Painel e alarmes por modelo, parametrizados por integração | Poucas integrações heterogêneas: painel por integração desenhado à mão |
 | Integração via plataforma de integração com monitoramento embutido | Usar a visão da plataforma e ainda manter os controles de ausência, volume e conteúdo | Monitoramento próprio mínimo conforme as Regras |
@@ -234,15 +234,19 @@ Verificação periódica de ausência (pseudocódigo):
 
 ```
 para cada expectativa ativa:
-    janela = proxima_ocorrencia_esperada(expectativa, agora)   // respeita calendário do parceiro
-    se agora > janela.fim + expectativa.tolerancia:
-        recebidas = trocas(id_integracao, janela, situacao em ('processada','validada'))
-        se vazio(recebidas):
-            registrar_ausencia(expectativa, janela)
-            se ausencias_consecutivas(expectativa) >= expectativa.alarme_apos_ausencias:
+    // janelas com fim + tolerância já passados, desde a última verificada; respeita calendário do parceiro
+    para cada janela em ocorrencias_vencidas(expectativa, agora):
+        chegadas  = trocas(id_integracao, janela)
+        recebidas = chegadas com situacao em ('processada','validada','reprocessada')
+        se vazio(recebidas) e não vazio(chegadas):
+            alarmar(dono(expectativa), "chegou e não foi aceito", janela, situacoes(chegadas))
+        senao se vazio(recebidas):
+            registrar_ausencia_se_nova(expectativa, janela.inicio)    // única por (expectativa, janela.inicio)
+            se ausencias_consecutivas(expectativa, até janela) >= expectativa.alarme_apos_ausencias:
                 alarmar(dono(expectativa), "item esperado não chegou", janela, contato_parceiro)
         senao se contagem(recebidas) fora de [volume_minimo, volume_maximo]:
             alarmar(dono(expectativa), "volume fora da faixa", contagem, faixa)
+        marcar_verificada(expectativa, janela)     // só agora; alarme deduplicado por (expectativa, janela, motivo)
 ```
 
 Reprocessamento seguro (pseudocódigo):
@@ -256,7 +260,11 @@ funcao reprocessar(id_troca, usuario, motivo):
     previa = simular(original)                                // quantos itens, quais efeitos
     confirmar(usuario, previa)
     para cada item em original:
-        aplicar_idempotente(chave = troca.id_externo_parceiro + item.id)  // repetição não duplica
+        // grava só se (versao_do_dado, versao_regra) for maior que a gravada: repetir não muda nada,
+        // regra nova corrige, e dado antigo não sobrescreve dado mais novo.
+        // efeito externo já emitido não é repetido: gera ajuste com chave (chave do item, versao_regra)
+        aplicar_convergente(chave = troca.id_integracao + troca.id_parceiro + item.id_negocio,
+                            versao_regra = atual, versao_do_dado = item.versao)
     registrar acao_operacao(id_troca, 'reprocessar', usuario, motivo, resultado)
 ```
 

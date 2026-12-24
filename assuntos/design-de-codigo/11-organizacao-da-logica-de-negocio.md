@@ -113,7 +113,7 @@ Os quatro padrões de referência (Fowler, catálogo de padrões de aplicações
 | 4 | Esconder o estado: trocar escrita direta de campos por comandos nomeados; fechar coleções internas | Nenhum chamador altera o estado fora do objeto |
 | 5 | Repetir para as demais regras, começando pelas mais duplicadas ou mais voláteis | Roteiro vai encolhendo |
 | 6 | Quando o roteiro virou "carregar, chamar o domínio, salvar", ele é um caso de uso fino: consolidar na camada de serviço | Roteiro sem regra de negócio |
-| 7 | Só então, se houver invariantes entre vários objetos, definir agregados e fronteiras transacionais (ver [13](./13-agregados.md)) | Cada transação altera um agregado |
+| 7 | Só então, se houver invariantes entre vários objetos, definir agregados e fronteiras transacionais (ver [13](./13-agregados.md)) | Cada transação altera um agregado, salvo exceção registrada |
 
 Para o cotidiano da refatoração e dos testes de caracterização, ver [23-refatoracao](./23-refatoracao/INDICE.md) e [24-codigo-legado-e-costuras](./24-codigo-legado-e-costuras.md). Para a calibragem geral do quanto de design aplicar, [26-calibragem-do-design-ao-contexto](./26-calibragem-do-design-ao-contexto.md).
 
@@ -218,13 +218,15 @@ Não há ganho sobre o roteiro e há custo de mapeamento. Qualquer outro chamado
 
 ```
 objeto Pedido:
-    estado privado: status, itens, tipoCliente, dataEntrega
+    estado privado: status, itens, tipoCliente, dataEntrega, taxaDeCancelamento, eventos = []
 
     comando cancelar(politicaDeTaxa, agora):
+        se status == CANCELADO: retornar taxaDeCancelamento      // repetição: sem novo evento
         invariante: status != ENVIADO   senão falhar("pedido enviado")
-        taxa = politicaDeTaxa.calcular(self, agora)    // estratégia por tipo de cliente
+        taxaDeCancelamento = politicaDeTaxa.calcular(self, agora)    // estratégia por tipo de cliente
         status = CANCELADO
-        retornar taxa
+        eventos.acrescentar(PedidoCancelado(id, taxaDeCancelamento, agora))   // só registra
+        retornar taxaDeCancelamento
 
 interface PoliticaDeTaxa: calcular(pedido, agora)
     implementações: TaxaPadrao, TaxaPreferencial, SemTaxa
@@ -235,8 +237,7 @@ caso de uso CancelarPedido(idPedido, motivo):      // camada de serviço: só or
     politica = fabricaDePoliticas.para(pedido.tipoCliente)
     taxa = pedido.cancelar(politica, relógio.agora())
     repositorio.salvar(pedido)
-    publicar PedidoCancelado(idPedido, taxa)
-    confirmar transação
+    confirmar transação          // grava pedido e eventos juntos; despacho pela unidade de trabalho (ver 15)
     retornar taxa
 
 controlador PUT /pedidos/{id}/cancelamento:        // ponto de entrada: só traduz

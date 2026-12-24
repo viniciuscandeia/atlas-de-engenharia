@@ -40,7 +40,7 @@ Taxonomia adotada aqui (baseada em preocupações):
 | **Qualidade específica** | Uma qualidade (confiabilidade, usabilidade, segurança, manutenibilidade, portabilidade etc.) | "Estamos exigindo uma qualidade que o sistema ou componente deve ter?" |
 | **Restrição** | Redução do espaço de solução além do necessário para atender aos demais | "É qualquer outra limitação sobre o que o sistema faz, como faz ou sobre uma solução prescrita?" |
 
-Aplique as perguntas nessa ordem; a primeira resposta afirmativa define o tipo. Desempenho e qualidade específica juntos formam os **atributos de qualidade**. O termo "requisito não funcional" é um guarda-chuva informal para "atributo de qualidade ou restrição" e deve ser evitado como categoria de trabalho: ele esconde justamente a diferença que importa (ver "Por que a diferença muda o projeto").
+Aplique as perguntas nessa ordem à preocupação que motivou o requisito, não à redação; a primeira resposta afirmativa define o tipo. Desempenho e qualidade específica juntos formam os **atributos de qualidade**. O termo "requisito não funcional" é um guarda-chuva informal para "atributo de qualidade ou restrição" e deve ser evitado como categoria de trabalho: ele esconde justamente a diferença que importa (ver "Por que a diferença muda o projeto").
 
 Uma terminologia alternativa, comum em glossários de engenharia de requisitos, trata desempenho como subcategoria de qualidade. As duas formas são compatíveis; mantenha desempenho destacado quando a equipe medir latência, vazão e volume separadamente das demais qualidades, porque esses atributos têm métricas amplamente aceitas e os outros exigem acordo sobre como medir.
 
@@ -199,7 +199,7 @@ O registro das decisões e de sua justificativa pertence a [../decisoes-e-docume
 5. **DEVE** escrever uma exigência por requisito, com identificador único estável. Porque: composição esconde conflitos e quebra rastreabilidade e cobertura de teste.
 6. **DEVE** registrar justificativa para todo requisito e questionar os que parecem solução. Porque: a solução disfarçada trava o projeto e resolve o problema errado.
 7. **DEVE** identificar os ASRs antes de escolher estrutura, tecnologia ou estimar prazo. Porque: são os requisitos cuja correção posterior é cara, por afetarem a estrutura.
-8. **DEVE** priorizar os ASRs e limitar os drivers a um conjunto pequeno (da ordem de uma dezena). Porque: tudo prioritário equivale a nada prioritário, e atributos competem entre si.
+8. **DEVE** priorizar os ASRs e limitar os atributos de qualidade prioritários a três a cinco (teto informal sete), detalhados em cerca de uma dezena de cenários (ver [02/05](./02-atributos-de-qualidade/05-selecao-dos-atributos-prioritarios.md)). Porque: tudo prioritário equivale a nada prioritário, e atributos competem entre si.
 9. **DEVE** percorrer uma lista de requisitos implícitos (operação, dados, auditoria, segurança, idioma, ciclo de vida, falha, custo) com os stakeholders antes de projetar. Porque: esses requisitos não são ditos e só aparecem como defeito em produção.
 10. **DEVE** registrar premissas com dono, método de validação e data limite. Porque: premissa não validada é risco não gerenciado e invalida decisões quando cai.
 11. **DEVE** manter rastreabilidade bidirecional entre objetivo de negócio, requisito, decisão de projeto e teste. Porque: sem ela, análise de impacto e prova de cobertura viram arqueologia.
@@ -220,13 +220,13 @@ O registro das decisões e de sua justificativa pertence a [../decisoes-e-docume
 
 | Se | Faça | Senão |
 |---|---|---|
-| A exigência descreve comportamento, dado ou reação a estímulo | Classifique como funcional e detalhe com técnica de especificação funcional ([12-casos-de-uso-e-especificacao-funcional](./12-casos-de-uso-e-especificacao-funcional.md)) | Teste as perguntas seguintes da taxonomia |
+| A preocupação que motivou a exigência é comportamento, dado ou reação a estímulo | Classifique como funcional e detalhe com técnica de especificação funcional ([12-casos-de-uso-e-especificacao-funcional](./12-casos-de-uso-e-especificacao-funcional.md)) | Teste as perguntas seguintes da taxonomia |
 | A exigência limita tempo, volume ou vazão | Classifique como desempenho; defina medida, carga e condição | Siga para qualidade específica |
 | A exigência pede uma qualidade (confiabilidade, segurança, usabilidade, manutenibilidade) | Classifique como qualidade específica; transforme em cenário mensurável e ligue a objetivo de negócio | Classifique como restrição |
 | A exigência impõe tecnologia, formato, norma, prazo ou orçamento | Classifique como restrição; registre origem, dono, justificativa e validade | Se ninguém a impõe, trate como preferência negociável ou descarte |
 | Parece restrição mas não tem dono nem justificativa | Volte ao stakeholder; se nada surgir, reclassifique como preferência de projeto | Mantenha como restrição com dono |
 | Um requisito afeta muitos componentes, é ponto de trade-off, é rigoroso ou quebra premissas | Marque como ASR e inclua entre os drivers ([04-analise-de-trade-offs](./04-analise-de-trade-offs.md)) | Trate como requisito comum, sem destaque arquitetural |
-| Há mais de ~10 ASRs "críticos" | Priorize com os stakeholders e rebaixe os demais a requisito comum ou a "desejável" ([18-priorizacao-de-escopo](./18-priorizacao-de-escopo.md)) | Prossiga com os drivers atuais |
+| Há mais de cinco atributos de qualidade prioritários ou mais de ~10 cenários "críticos" | Priorize com os stakeholders e rebaixe os demais a requisito comum ou a "desejável" ([18-priorizacao-de-escopo](./18-priorizacao-de-escopo.md)) | Prossiga com os drivers atuais |
 | O requisito pede uma solução específica | Pergunte "por quê?" até o problema; reescreva como necessidade e critério de aceitação | Se a solução é obrigatória, registre como restrição com origem |
 | O requisito não pode ser testado como está | Reescreva com limite mensurável, população e condição | Se não for quantificável, defina verificação alternativa (prototipação, julgamento de stakeholder, critério indireto) e registre a limitação |
 | Uma premissa sustenta decisão estrutural cara | Valide cedo (protótipo, medição, conversa) e marque data limite ([05-riscos-premissas-e-incertezas](./05-riscos-premissas-e-incertezas.md)) | Registre a premissa e siga, com revisão periódica |
@@ -320,7 +320,7 @@ Requisito
 | Pedido original | "O sistema tem que ser rápido e seguro e permitir exportar relatórios para planilha." |
 | Separação | (a) "rápido" = desempenho; (b) "seguro" = qualidade (precisa de ameaça e ativo); (c) "exportar para planilha" = possível solução disfarçada |
 | Perguntas | Rápido para quem e em que operação? Seguro contra quê? Por que a planilha? Quem usa o relatório, com que frequência, com que decisão? |
-| Resultado | **Desempenho**: "relatório mensal de até 100.000 linhas é gerado em até 30 s." **Qualidade**: "somente usuários com perfil de auditoria acessam relatórios de movimentação; todo acesso gera trilha com usuário, data e relatório." **Funcional**: "o analista obtém os dados do relatório em formato tabular processável por ferramenta de análise externa." **Restrição** (se a planilha é obrigatória): "formato de entrega imposto pelo departamento de controle; origem: política interna X." |
+| Resultado | **Desempenho**: "relatório mensal de até 100.000 linhas é gerado em até 30 s." **Qualidade específica (segurança), representação operacional**, em dois requisitos: "somente usuários com perfil de auditoria acessam relatórios de movimentação." e "todo acesso a relatório de movimentação gera trilha com usuário, data e relatório." A redação descreve comportamento, mas a preocupação que os motivou é segurança. **Funcional**: "o analista obtém os dados do relatório em formato tabular processável por ferramenta de análise externa." **Restrição** (se a planilha é obrigatória): "formato de entrega imposto pelo departamento de controle; origem: política interna X." |
 
 ### 3. Cadeia de rastreabilidade
 

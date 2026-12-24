@@ -16,7 +16,7 @@ Este tópico trata da gestão do débito: tornar itens visíveis, medir, prioriz
 - **Principal**: custo único de eliminar a deficiência (esforço de correção).
 - **Juros**: custo extra pago a cada vez que alguém trabalha na área afetada (custo de permanência), mais o risco de incidente que a deficiência mantém aberto.
 
-Se uma mudança custaria 4 dias em código limpo e custa 6 no código atual, os juros são 2 dias por mudança. Se limpar custa 5 dias e só uma mudança está prevista, o total (5 + 4 = 9) é pior que pagar os juros (6). Com duas ou mais mudanças previstas na área, limpar antes compensa. Consequência central: **débito só custa quando se mexe na área, ou quando a área falha**. Código feio e estável não gera juros.
+Se uma mudança custaria 4 dias em código limpo e custa 6 no código atual, os juros são 2 dias por mudança. Se limpar custa 5 dias e só uma mudança está prevista, o total (5 + 4 = 9) é pior que pagar os juros (6). Com duas, ainda não compensa (5 + 2 × 4 = 13 contra 2 × 6 = 12). A partir de três, a atual e mais duas, limpar antes compensa (5 + 3 × 4 = 17 contra 3 × 6 = 18). Consequência central: **débito só custa quando se mexe na área, ou quando a área falha**. Código feio e estável não gera juros.
 
 **Por que gerir.** Sem gestão, o débito não aparece como funcionalidade, afeta atributos de qualidade e perde toda disputa por capacidade contra entregas visíveis. Com acúmulo, os juros crescem até consumir a capacidade da equipe (singularidade do débito: o desenvolvimento praticamente para). Evidência empírica: em um estudo com 39 bases de código proprietárias, código de baixa saúde teve cerca de 15 vezes mais defeitos, mais que o dobro do tempo de implementação de tarefas equivalentes e variação muito maior no prazo (máximo até 9 vezes). A perda de previsibilidade é o dano que o negócio mais sente.
 
@@ -81,7 +81,7 @@ Se uma mudança custaria 4 dias em código limpo e custa 6 no código atual, os 
 19. **DEVE** priorizar por juros efetivamente pagos (carga mensal) e por retorno em meses, não por feiura, pureza técnica ou tamanho do alerta. Porque: item de juros zero não merece capacidade, mesmo que o código seja horrível.
 20. **DEVE** dar prioridade a itens em áreas de mudança frequente (pontos quentes) e àqueles sobre os quais já se sabe que haverá mudança no próximo ciclo. Porque: é onde o principal pago se converte em economia.
 21. **DEVE** deixar atributos de qualidade críticos (segurança, disponibilidade, conformidade) sobrepor a prioridade calculada. Porque: nesses casos o custo é risco, não esforço diário.
-22. **DEVERIA** usar uma de três variantes, conforme maturidade: (a) julgamento conjunto da equipe sobre os dados registrados; (b) média de notas 1 a 5 por atributo; (c) retorno em meses mapeado a faixas de prioridade (por exemplo: menos de 1 mês muito alta, menos de 2 alta, menos de 1 ano média, menos de 3 baixa, a partir de 3 muito baixa; ajustar por organização). Porque: começar simples e só complicar se a disputa por capacidade exigir.
+22. **DEVERIA** usar uma de três variantes, conforme maturidade: (a) julgamento conjunto da equipe sobre os dados registrados; (b) média de notas 1 a 5 por atributo; (c) retorno em meses mapeado a faixas de prioridade (por exemplo: menos de 1 mês muito alta, menos de 2 meses alta, menos de 1 ano média, menos de 3 anos baixa, 3 anos ou mais muito baixa; ajustar por organização). Porque: começar simples e só complicar se a disputa por capacidade exigir.
 23. **DEVERIA** priorizar também o que reduz o custo dos próximos pagamentos: parar a contaminação (garantir que código novo use a abordagem boa) antes de limpar o legado. Porque: pagar sem estancar é encher balde furado.
 24. **NÃO DEVE** colocar evento futuro dentro da nota de prioridade (por exemplo, "baixa porque o módulo será substituído"). Usar data de reavaliação. Porque: a prioridade deve refletir o estado atual e a premissa precisa de prazo de validade.
 
@@ -98,7 +98,7 @@ Se uma mudança custaria 4 dias em código limpo e custa 6 no código atual, os 
 
 ### Aceitar e conviver
 
-33. **DEVE** aceitar conscientemente itens com baixo retorno, de baixo juro ou em código estável ou prestes a ser descomissionado, registrando o motivo e uma data ou evento de reavaliação (sem evento concreto, no mínimo seis meses). Porque: aceitar sem registro é negligência; aceitar com registro é decisão.
+33. **DEVE** aceitar conscientemente itens com baixo retorno, de baixo juro ou em código estável ou prestes a ser descomissionado, registrando o motivo e uma data ou evento de reavaliação (sem evento concreto, data a pelo menos seis meses de distância). Porque: aceitar sem registro é negligência; aceitar com registro é decisão.
 34. **DEVERIA** tratar o inventário como lista viva com poda: itens sem juros observados por vários ciclos são fechados como "aceitos". Porque: inventário gigante e inútil desmoraliza.
 
 ### Comunicação com o negócio
@@ -118,7 +118,7 @@ Se uma mudança custaria 4 dias em código limpo e custa 6 no código atual, os 
 44. **DEVERIA** acrescentar à descrição de cada mudança três perguntas: "falamos de débito?", "esta mudança cria débito?", "esta mudança quita débito?". Porque: transforma o tema em hábito de rotina.
 45. **DEVERIA** quem causa paga: ao entregar uma mudança grande que gerou débito conhecido, criar o item de quitação e agendá-lo após a entrega. Porque: conecta responsabilidade a causa.
 46. **DEVERIA** observar sinais de alerta de débito não intencional: escopo ainda incerto ao entrar no ciclo, estimativas feitas por quem não executa, "depois a gente arruma", critérios de aceitação ausentes. Porque: informação faltante produz soluções piores.
-47. **EVITAR** contrair débito deliberado quando o prazo curto é a única justificativa e a área é de alta mudança. Porque: a vantagem de velocidade do atalho se esgota em semanas, não em meses; depois disso a equipe entrega mais devagar do que sem o atalho.
+47. **EVITAR** contrair débito deliberado quando o prazo curto é a única justificativa e a área é de alta mudança. Porque: segundo a hipótese da resistência do design (ver [08](./08-arquitetura-evolutiva.md)), a vantagem do atalho se esgota em geral em semanas, e depois a equipe entrega mais devagar; é juízo de experiência, não medição.
 
 ### Reescrever × evoluir
 
@@ -235,6 +235,7 @@ decisao_de_alocacao:
   se area_tem_mudanca_prevista: pagar_junto_da_mudanca (incluir 8 dias no escopo)
   senao se retorno_meses < 2:   usar_cota_de_capacidade
   senao se retorno_meses >= 36: aceitar_e_reavaliar
+  senao:                        priorizar_no_backlog_pela_faixa   # 2 a 36 meses
 ```
 
 Apresentação ao negócio (mesmo item):
@@ -274,7 +275,7 @@ revisao: trimestral, com tendência de trabalho não planejado e variação de p
 
 **Blogs**
 
-- Martin Fowler, "Technical Debt" — https://martinfowler.com/bliki/TechnicalDebt.html — embasa: principal, juros, pagar gradualmente, tolerância zero apenas em áreas de alta atividade, estimativas imprecisas, atalho só compensa por semanas.
+- Martin Fowler, "Technical Debt" — https://martinfowler.com/bliki/TechnicalDebt.html — embasa: principal, juros, pagar gradualmente, tolerância zero apenas em áreas de alta atividade, estimativas imprecisas, atalho só compensa por semanas (experiência do autor).
 - Martin Fowler, "Opportunistic Refactoring" — https://martinfowler.com/bliki/OpportunisticRefactoring.html — embasa: refatorar antes, durante e ao concluir; testes verdes; evitar o buraco do coelho; iniciativas dedicadas apenas para casos extremos; evitar propriedade rígida e ramos longos.
 - Joel Spolsky, "Things You Should Never Do, Part I" — https://www.joelonsoftware.com/2000/04/06/things-you-should-never-do-part-i/ — embasa: custo e risco da reescrita total, conhecimento embutido no código antigo, impressão de bagunça, alternativa de refatoração gradual.
 - Will Larson, "Migrations: the sole scalable fix to tech debt" — https://lethain.com/migrations/ — embasa: migração como mecanismo para débito multiequipe, fases de reduzir risco, habilitar e concluir, estancar crescimento, risco de migração abandonada, incentivo à conclusão.

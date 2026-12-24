@@ -5,7 +5,7 @@ tipo: registro bruto de fontes
 
 # Fontes abertas: decisoes-e-documentacao
 
-Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (166 URLs), agrupadas por tipo. "Tópicos" lista os números dos tópicos que usaram a fonte. Livros foram em geral abertos só por página da editora, sumário, trecho, resenha ou material do autor; textos de livros citados por conhecimento consolidado estão marcados como não abertos nos próprios tópicos. Quando uma URL aparece com tipos diferentes entre tópicos, vale o tipo do primeiro tópico que a usou.
+Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (173 URLs), agrupadas por tipo. "Tópicos" lista os números dos tópicos que usaram a fonte. Livros foram em geral abertos só por página da editora, sumário, trecho, resenha ou material do autor; textos de livros citados por conhecimento consolidado estão marcados como não abertos nos próprios tópicos. Quando uma URL aparece com tipos diferentes entre tópicos, vale o tipo do primeiro tópico que a usou.
 
 ## Livros (23)
 
@@ -20,7 +20,7 @@ Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (166 URLs)
   - Embasa: apenas listagem de metadados e snippets de Documenting Software Architectures; sem texto do livro
 - https://www.viewpoints-and-perspectives.info/home/viewpoints/
   - Tópicos: 04
-  - Embasa: seis pontos de vista de Rozanski e Woods (site oficial do livro)
+  - Embasa: sete pontos de vista de Rozanski e Woods, com o de contexto (site oficial do livro)
 - https://www.informit.com/articles/article.aspx?p=1641654&seqNum=5
   - Tópicos: 04
   - Embasa: sete regras de documentação sólida (prólogo de Views and Beyond)
@@ -190,7 +190,7 @@ Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (166 URLs)
   - Tópicos: 13
   - Embasa: Toby Ord, The Lindy Effect (arXiv, 2023), só resumo: tendência estatística, condições de aplicação, confirmado em algumas categorias e não em outras
 
-## Blogs (43)
+## Blogs (44)
 
 - https://martinfowler.com/articles/designDead.html
   - Tópicos: 01, 08
@@ -321,8 +321,11 @@ Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (166 URLs)
 - https://bikeshed.com/
   - Tópicos: 02
   - Embasa: Excerto do e-mail de Poul-Henning Kamp de 2 de outubro de 1999 (FreeBSD): origem do rótulo bikeshed a partir de Parkinson
+- https://redis.io/blog/redis-adopts-dual-source-available-licensing/
+  - Tópicos: 16
+  - Embasa: projeto permissivo que passou versões novas a fonte disponível
 
-## Sites (64)
+## Sites (70)
 
 - https://adr.github.io
   - Tópicos: 01, 03, 19
@@ -476,7 +479,7 @@ Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (166 URLs)
   - Embasa: compatibilidade
 - https://spdx.org/licenses/
   - Tópicos: 16
-  - Embasa: identificadores
+  - Embasa: identificadores; BSL-1.0 (Boost) distinta de BUSL-1.1; variantes -only e -or-later
 - https://choosealicense.com
   - Tópicos: 16
   - Embasa: escolha de licença
@@ -516,3 +519,21 @@ Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (166 URLs)
 - https://en.wikipedia.org/wiki/Lindy_effect
   - Tópicos: 13
   - Embasa: Efeito Lindy: definição, não perecível versus perecível, nome dado por Taleb (Antifragile, 2012), origem em 1964, ressalvas
+- https://spdx.org/licenses/GPL-3.0-only.html
+  - Tópicos: 16
+  - Embasa: texto da GPL-3.0: interação por rede sem cópia não é distribuição
+- https://spdx.org/licenses/AGPL-3.0-only.html
+  - Tópicos: 16
+  - Embasa: texto da AGPL-3.0: definição de modificar e seção 13
+- https://spdx.org/licenses/BUSL-1.1.html
+  - Tópicos: 16
+  - Embasa: conversão por versão na data de mudança ou em quatro anos
+- https://spdx.org/licenses/BSD-3-Clause.html
+  - Tópicos: 16
+  - Embasa: redistribuição com ou sem modificação, mantendo avisos
+- https://www.apache.org/licenses/GPL-compatibility.html
+  - Tópicos: 16
+  - Embasa: compatibilidade de Apache-2.0 com GPLv3 em um só sentido
+- https://redis.io/legal/licenses/
+  - Tópicos: 16
+  - Embasa: licença por versão; opção de copyleft de rede acrescentada depois

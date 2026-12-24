@@ -25,6 +25,8 @@ Por que a técnica existe: em um sistema grande, todas as partes parecem necess�
 | Abordagem de obtenção | Construir internamente, com os melhores profissionais | Construir de forma simples ou terceirizar | Comprar ou adotar |
 | Natureza do problema | "Interessante": exige descoberta | "Óbvio": a solução é direta | "Resolvido" |
 
+Termo canônico: **núcleo** ("subdomínio núcleo"). "Subdomínio central" e "subdomínio diferencial" são sinônimos rejeitados; "diferencial" nomeia a vantagem competitiva, não o tipo.
+
 Leitura dos critérios: o **núcleo** combina vantagem competitiva, complexidade e mudança frequente. **Suporte** e **genérico** não dão vantagem; separa-os a complexidade e a existência de solução pronta. Exemplos neutros: em uma operadora de entregas por veículos autônomos, roteirização e gestão da frota são núcleo, faturamento é suporte, contas de usuário e central de atendimento são genéricos. Em uma joalheria que vende pela internet, a loja virtual é importante mas o núcleo é o design das joias.
 
 **A classificação é relativa ao negócio, não ao tema.** Gestão de identidade é núcleo para uma empresa que vende identidade e genérica para uma empresa que vende CRM. Por isso a classificação nunca é copiada de outra organização nem de uma lista por setor.
@@ -67,7 +69,7 @@ Variantes de uso: portfólio de subdomínios ou contextos; mapa de contextos com
 |---|---|---|
 | Alta | Alta | Núcleo: construir, modelar com profundidade |
 | Alta | Baixa | Suspeito: diferencial simples dura pouco; verificar se a diferenciação é real ou se o valor está em outra parte (ex.: dados, marca, processo humano) |
-| Baixa | Alta | Genérico: comprar ou adotar |
+| Baixa | Alta | Genérico: comprar ou adotar; sem produto maduro que sirva, suporte de custo alto, a registrar como risco |
 | Baixa | Baixa | Suporte: solução simples, construir enxuto ou terceirizar |
 
 ### Capacidades de negócio e subdomínios
@@ -195,6 +197,7 @@ subdominios:
     diferenciacao: alta      # concorrente levaria anos para igualar
     complexidade: alta       # otimizacao com restricoes, dados em tempo real
     volatilidade: alta
+    produto_maduro: nao
     obtencao: construir
     modelagem: rica
     talento: [senior_a, senior_b]
@@ -204,13 +207,18 @@ subdominios:
     tipo: nucleo
     diferenciacao: alta
     complexidade: alta
+    volatilidade: alta
+    produto_maduro: nao
     obtencao: construir
     modelagem: rica
+    gatilho_de_revisao: "utilização da frota deixa de reduzir o custo por entrega"
 
   - nome: faturamento
     tipo: suporte
     diferenciacao: baixa
     complexidade: baixa      # regras de cobranca simples e estaveis
+    volatilidade: baixa
+    produto_maduro: nao      # os existentes exigiriam adaptar a regra
     obtencao: construir_simples   # ou terceirizar
     modelagem: logica_direta
     gatilho_de_revisao: "precificacao dinamica passa a ser fonte de margem"
@@ -218,26 +226,33 @@ subdominios:
   - nome: contas_de_usuario
     tipo: generico
     diferenciacao: baixa
-    complexidade: media_resolvida
+    complexidade: media
+    volatilidade: baixa
+    produto_maduro: sim      # complexidade ja resolvida pelo mercado
     obtencao: adotar_produto
     isolamento: interface_propria + camada_de_traducao
 
   - nome: atendimento
     tipo: generico
+    diferenciacao: baixa
+    complexidade: baixa
+    volatilidade: baixa
+    produto_maduro: sim
     obtencao: adotar_produto
 ```
 
 Regra de classificação como pseudocódigo, para uso em oficina ou em verificação automática de consistência do registro:
 
 ```
+# diferenciacao: alta | baixa     complexidade: alta | media | baixa     produto_maduro: sim | nao
 funcao classificar(s):
     se s.diferenciacao == alta e s.complexidade == alta:
         retornar NUCLEO
-    se s.diferenciacao == alta e s.complexidade == baixa:
-        retornar INVESTIGAR      # diferencial simples dura pouco
-    se existe_produto_maduro(s) e nao_diferencia(s):
+    se s.diferenciacao == alta:
+        retornar INVESTIGAR      # diferencial sem complexidade alta dura pouco
+    se s.produto_maduro == sim:
         retornar GENERICO
-    retornar SUPORTE
+    retornar SUPORTE             # com complexidade alta: suporte caro, registrar como risco
 
 funcao estrategia(tipo):
     NUCLEO   -> {obtencao: construir, modelagem: rica, talento: melhores}

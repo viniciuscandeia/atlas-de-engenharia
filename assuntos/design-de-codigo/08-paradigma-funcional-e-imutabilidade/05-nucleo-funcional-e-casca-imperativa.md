@@ -25,6 +25,8 @@ Event sourcing e fluxos de eventos como estilo de armazenamento estão em [arqui
 
 **Limite do padrão.** O trecho de composição impura (qual data consultar, em que ordem chamar) não é coberto por teste unitário do núcleo. Compensa-se com testes de integração baseados em estado, em proporção ao risco.
 
+**A pureza não protege contra leitura obsoleta.** Entre ler e aplicar, outro fluxo pode mudar o que foi lido: o núcleo decide certo sobre dados velhos e a casca grava o resultado errado. Os testes de tabela passam assim mesmo. A proteção é da casca: uma fronteira de consistência em volta de ler, decidir e aplicar ([unidade de trabalho](../19-unidade-de-trabalho-e-fronteira-transacional.md), [concorrência e estado](../../concorrencia-e-estado/)).
+
 **Relação com arquitetura em camadas e hexagonal.** O núcleo funcional corresponde ao domínio e a casca aos adaptadores e à orquestração do caso de uso ([16](../16-servicos-de-aplicacao-e-objetos-de-transferencia.md)); a regra de dependência (dentro não conhece fora) é a mesma, só que aqui garantida pela pureza e não por interface injetada.
 
 ## Regras
@@ -42,6 +44,8 @@ Event sourcing e fluxos de eventos como estilo de armazenamento estão em [arqui
 11. **EVITAR** reimplementar o domínio inteiro em estilo de "efeito como valor" quando o sanduíche simples resolve. Porque: a camada extra de interpretação custa mais que o problema.
 12. **EVITAR** o oposto: dividir em núcleo e casca coisa que é só "buscar e devolver" (consulta direta sem decisão). Porque: sem decisão não há o que isolar.
 13. **EVITAR** esconder escritas em getters, propriedades ou construtores do núcleo. Porque: é a quebra mais comum e menos visível da pureza.
+14. **DEVE** rodar o ciclo ler, decidir, aplicar dentro de uma fronteira de consistência (versão conferida na gravação, isolamento suficiente ou restrição no armazenamento) e, no conflito, repetir o ciclo inteiro a partir da leitura. Porque: a decisão só vale para os dados lidos; regravar uma decisão velha viola a regra que o núcleo garantiu.
+15. **DEVE** gravar os eventos decididos na mesma transação da mudança, para entrega posterior ([15](../15-eventos-de-dominio-no-codigo.md)), em vez de publicar depois de gravar. Porque: uma queda entre gravar e publicar perde o evento.
 
 ## Decisões
 
@@ -74,6 +78,7 @@ Event sourcing e fluxos de eventos como estilo de armazenamento estão em [arqui
 - [ ] A casca não contém regras (ramos sobre conteúdo).
 - [ ] Hora, identificador e aleatoriedade chegam como parâmetro.
 - [ ] A composição tem teste de integração proporcional ao risco.
+- [ ] Duas execuções simultâneas do caso de uso não aplicam decisões tomadas sobre a mesma leitura.
 - [ ] Os tipos de fronteira são valores imutáveis.
 
 ## Antipadrões
@@ -89,28 +94,41 @@ Event sourcing e fluxos de eventos como estilo de armazenamento estão em [arqui
 | Objetos de fronteira com métodos que chamam recursos | Registros simples e imutáveis |
 | Camadas e camadas de abstração para um fluxo de três passos | Sanduíche direto |
 | Teste unitário que precisa subir o contêiner de dependências | Mover a lógica para o núcleo |
+| Casca que lê, decide e grava sem versão, trava ou restrição | Fronteira de consistência em volta do ciclo; no conflito, reler e decidir de novo |
+| Casca que grava e depois publica o evento | Gravar o evento na mesma transação e entregar por processo separado |
 | Casca que repete a mesma decisão do núcleo "por segurança" | Decisão em um lugar só |
 
 ## Exemplo agnóstico
 
 ```
 // núcleo: puro; sem repositório, sem relógio, sem rede
-função decidirReserva(reservasDoDia, pedido, capacidade) -> Resultado<Reserva, Motivo>:
+função decidirReserva(reservasDoDia, pedido, capacidade) -> Decisão:
+    anterior = reservasDoDia.buscar(r -> r.id == pedido.idProposto)
+    se anterior existe:                                     // o cliente repetiu o pedido
+        devolve anterior.mesmosDados(pedido) ? JáFeita(anterior) : Falha(IdReutilizado)
     ocupados = soma(reservasDoDia.mapear(r -> r.lugares))
     se ocupados + pedido.lugares > capacidade:
         devolve Falha(SemLugares)
     senão:
-        devolve Sucesso(Reserva(novoId=pedido.idProposto, ...pedido))
+        devolve Sucesso(Reserva(id=pedido.idProposto, ...pedido))
 
-// casca: lê, chama o núcleo, executa
+// casca: lê, chama o núcleo, aplica; a agenda do dia tem uma versão, conferida na gravação
 função tratarPedido(pedido):
-    reservas = repositório.reservasDo(pedido.dia)          // impuro: lê
-    decisão  = decidirReserva(reservas, pedido, 40)         // puro: decide
-    casar decisão com
-        | Sucesso(r) -> repositório.gravar(r)               // impuro: aplica
-                        mensageria.publicar(ReservaFeita(r))
-                        responder(201, r)
-        | Falha(m)   -> responder(409, m)
+    repetir até LIMITE vezes:
+        tentar:
+            com uow = unidades.nova():                      // sair sem confirmar() descarta
+                agenda  = uow.agendas.obter(pedido.dia)     // impuro: lê a versão e depois as reservas
+                decisão = decidirReserva(agenda.reservas, pedido, 40)   // puro: decide
+                se decisão é Sucesso(r):
+                    uow.agendas.salvar(agenda.com(r))       // impuro: aplica; sobe a versão do dia
+                    uow.registrarIntencao(ReservaFeita(r))  // na mesma transação; entregue depois
+                    uow.confirmar()                         // versão mudou desde a leitura -> ConflitoDeVersao
+            casar decisão com
+                | Sucesso(r) -> devolve responder(201, r)
+                | JáFeita(r) -> devolve responder(200, r)
+                | Falha(m)   -> devolve responder(409, m)
+        capturar ConflitoDeVersao: continuar                // relê e decide de novo
+    devolve responder(503, TenteDeNovo)
 
 // teste do núcleo: valores de entrada e saída, nada de simulação
 afirma decidirReserva([reserva(lugares=38)], pedido(lugares=3), 40) == Falha(SemLugares)
@@ -123,6 +141,12 @@ laço:
     estado = novoEstado
     executar(saídas)                                        // casca
 ```
+
+Percurso da casca com 38 lugares ocupados:
+
+- Dois pedidos de 2 lugares ao mesmo tempo: os dois decidem `Sucesso`, mas a gravação é condicionada à versão do dia. Um confirma e chega a 40; o outro recebe o conflito, relê e responde `SemLugares`. Num dia ainda sem agenda, a chave única do dia faz a segunda inserção falhar com o mesmo conflito.
+- Queda antes de confirmar: nada foi gravado. Queda depois: a reserva e o evento estão gravados juntos, e o processo de entrega publica o evento.
+- O cliente não recebeu a resposta e repete com o mesmo `idProposto`: o núcleo encontra a reserva e devolve `JáFeita`, sem segunda gravação nem segundo evento.
 
 ## Referências
 

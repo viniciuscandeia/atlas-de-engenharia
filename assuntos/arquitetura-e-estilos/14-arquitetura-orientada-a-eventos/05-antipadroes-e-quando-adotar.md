@@ -117,12 +117,18 @@ publica PedidoAtualizado { pedidoId }                  # nome genérico
 
 # Correção A: não há motivo de evento (um interessado, resultado necessário)
 Pedidos.confirmar():
-  fatura = Faturamento.emitir(pedido)                  # chamada direta com prazo e retentativa
-  persiste estado
+  em transação: se estado == Aberto, persiste AguardandoFatura      # confirmado antes de chamar
+  resposta = Faturamento.emitir(pedido, idDeduplicacao = pedidoId)  # prazo e retentativa; repetir devolve a mesma resposta
+  em transação, só se estado ainda == AguardandoFatura:
+    emitida: persiste Confirmado
+    recusada: persiste Recusado(motivo)
+  sem resposta: fica AguardandoFatura                               # resultado desconhecido, não é recusa
+Varredura: retoma todo pedido em AguardandoFatura há mais que o prazo, com o mesmo idDeduplicacao
 
 # Correção B: motivo real de evento (vários interessados, extensível)
 publica PedidoConfirmado.v1 { pedidoId, clienteId, valorTotal, ocorridoEm, correlacaoId }
-  Faturamento: emite fatura e publica FaturaEmitida | FaturaRecusada
+  # gravado na mesma transação que confirma o pedido; um despachante envia depois
+  Faturamento: emite uma fatura por pedidoId, mesmo com evento repetido, e publica FaturaEmitida | FaturaRecusada
   Expedicao: programa envio
   Auditoria: registra
   Processo "pedido" tem dono e temporizador: se não houver FaturaEmitida em 10 min,

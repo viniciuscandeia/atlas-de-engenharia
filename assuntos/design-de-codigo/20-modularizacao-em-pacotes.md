@@ -24,7 +24,7 @@ O que um pacote **não** é: um diretório com nome bonito. Se todos os tipos s�
 - **Fechamento comum (CCP):** reúna no mesmo pacote o que muda pelas mesmas razões e ao mesmo tempo. É o princípio de responsabilidade única aplicado ao pacote. Se uma mudança de requisito tende a tocar um único pacote, o custo de mudar, revalidar e liberar fica localizado. O fechamento é estratégico: nenhum pacote é fechado contra todas as mudanças; escolhe-se contra quais.
 - **Reúso comum (CRP):** não force consumidores a depender do que não usam. Tipos reutilizados juntos ficam juntos; tipos que quase nunca são usados juntos ficam separados. Depender de um pacote é depender de todo ele: qualquer mudança nele obriga o consumidor a revalidar, mesmo que a mudança seja em tipo que ele não toca.
 
-**Tensão entre os três.** REP e CRP são inclusivos (tendem a pacotes maiores e depois menores, respectivamente, conforme o consumidor); CCP é inclusivo para o mantenedor (reunir tudo que muda junto) mas exclusivo contra pacotes que mudam por motivos distintos. Não há solução fixa. No início de um sistema pesa o CCP (manutenção e localidade de mudança); com o crescimento e o surgimento de consumidores distintos, passam a pesar REP e CRP (reúso). Pacotes que privilegiam só o CCP viram blocos que misturam consumidores; os que privilegiam só o CRP fragmentam a mudança por muitos pacotes.
+**Tensão entre os três.** Dois juntam e um separa. REP junta o que é lançado e reutilizado junto; CCP junta o que muda junto; os dois levam a pacotes maiores. CRP separa o que nem todo consumidor usa e leva a pacotes menores. Não há solução fixa. No início de um sistema pesa o CCP (manutenção e localidade de mudança); com o crescimento e o surgimento de consumidores distintos, passam a pesar REP e CRP (reúso). Pacotes que privilegiam só o CCP viram blocos que misturam consumidores; os que privilegiam só o CRP fragmentam a mudança por muitos pacotes.
 
 ### Princípios de acoplamento (como os pacotes se ligam)
 
@@ -251,6 +251,7 @@ Contornar para o repositorio nao compila.
 - Martin Fowler, "PresentationDomainDataLayering" — https://martinfowler.com/bliki/PresentationDomainDataLayering.html — embasa: camadas no topo só em sistemas pequenos; módulos orientados ao domínio, internamente em camadas, quando crescem.
 - Simon Brown, "Layers, hexagons, features and components" — https://www.goodreads.com/author_blog_posts/14401770-layers-hexagons-features-and-components — embasa: pacote por componente, interface pública única, visibilidade restrita, compilador como imposição.
 - Robert C. Martin, "Screaming Architecture" — https://blog.cleancoder.com/uncle-bob/2011/09/30/Screaming-Architecture.html — embasa: estrutura de topo que revela o propósito do sistema, framework como detalhe.
+- Brandon Gautama, "Software Component Design Principles" — https://dev.to/brandongautama/software-component-design-principles-2g2c — embasa: REP e CCP tendem a aumentar os pacotes, CRP a diminuí-los (resumo de terceiro do cap. 13 de *Clean Architecture*).
 
 **Sites/guias de referência**
 

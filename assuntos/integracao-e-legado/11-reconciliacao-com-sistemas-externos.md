@@ -75,6 +75,8 @@ A abordagem eficiente é **em funil**: totais primeiro; só nas fatias que diver
 23. **EVITAR** sobrescrever o local com o dado do terceiro (ou o contrário) sem consultar a tabela de autoridade por campo. Porque: gera ida e volta e apaga fatos legítimos.
 24. **EVITAR** executar reconciliação que consome a mesma cota e capacidade do tráfego operacional do terceiro. Porque: o controle derruba o fluxo que deveria proteger; use janelas de baixa carga e limitação de taxa (veja [Consumo de APIs de terceiros](./06-consumo-de-apis-de-terceiros.md)).
 25. **EVITAR** tratar a reconciliação como substituta do fluxo principal. Porque: ela detecta com atraso; o fluxo principal ainda precisa ser correto e idempotente (veja [Polling e sincronização incremental](./10-polling-e-sincronizacao-incremental.md) e [Consumo de webhooks](./09-consumo-de-webhooks-de-terceiros.md)).
+26. **DEVE** condicionar o reparo a partir de retrato do terceiro à versão, ou ao instante de atualização dado pelo terceiro, na própria escrita: o retrato só é aplicado se for mais novo que o último estado externo já aplicado no local. Porque: uma notificação pode ter atualizado o local depois da geração do retrato, e o reparo devolveria o registro ao estado antigo.
+27. **DEVE** indexar os dois lados pela mesma chave e dividir em fatias por essa chave ou por outro atributo igual nos dois lados, nunca por campo comparado. Porque: status ou data diferente põe o mesmo registro em fatias distintas, e a divergência aparece como um faltante de cada lado.
 
 ## Decisões
 
@@ -120,7 +122,7 @@ A abordagem eficiente é **em funil**: totais primeiro; só nas fatias que diver
 - [ ] A comparação usa chave de correlação e não valor mais data.
 - [ ] "Em trânsito" está separado de "divergente" e vence por prazo.
 - [ ] Os dados dos dois lados são normalizados antes de comparar.
-- [ ] Todo reparo automático é idempotente, reversível ou compensatório, e limitado em volume.
+- [ ] Todo reparo automático é idempotente, reversível ou compensatório, limitado em volume e condicionado a o retrato ser mais novo que o estado local.
 - [ ] Casos ambíguos vão para a fila manual com contexto, nunca são casados à força.
 - [ ] Cada decisão (automática ou humana) registra autor, horário e motivo, sem apagar o resultado anterior.
 - [ ] O job não compete com o tráfego operacional pela cota do terceiro.
@@ -153,37 +155,47 @@ Cenário: sistema local envia ordens a um terceiro e guarda o status que ele dev
 
 ```text
 -- esquema neutro
-ordem_local(id_local PK, id_externo NULL, valor, moeda, status, criada_em, atualizada_em)
-ordem_externa_snapshot(janela, id_externo, id_local_ref, valor, moeda, status, atualizada_em_externa)
+ordem_local(id_local PK, id_externo NULL, valor, moeda, status, criada_em, atualizada_em,
+            externo_aplicado_em NULL)                 -- instante do terceiro no último estado externo aplicado
+ordem_externa_snapshot(janela, gerado_em, id_externo, id_local_ref NULL, valor, moeda, status,
+                       atualizada_em_externa)
 excecao(id PK, chave_correlacao, classe, janela, estado, versao_regra,
         aberta_em, vence_em, ultima_decisao_por, ultima_decisao_em, motivo)
 
 AUTORIDADE = { status: EXTERNO, valor: EXTERNO, moeda: EXTERNO, id_externo: EXTERNO,
                vinculo_cliente: LOCAL }
-TOLERANCIA = { valor: abs<=0.01, status: exata, atualizada_em: +-5min }
+TOLERANCIA = { valor: abs<=0.01, status: exata }
 PRAZO_EM_TRANSITO = { criar_ordem: 30min, liquidacao: 1 dia util }
 
 funcao reconciliar(janela_inicio, janela_fim):
-    corte = agora() - ATRASO_DE_ASSENTAMENTO          -- mesmo corte nos dois lados
+    corte = menor(agora(), gerado_em do retrato) - ATRASO_DE_ASSENTAMENTO   -- mesmo corte nos dois lados
     janela_fim = min(janela_fim, corte)
 
-    -- 1) totais por fatia
-    para cada fatia em fatias(janela_inicio, janela_fim, por="dia,status"):
-        t_local = agregar(ordem_local, fatia)         -- contagem e soma
-        t_ext   = agregar(ordem_externa_snapshot, fatia)
-        se t_local == t_ext e digest(local, fatia) == digest(ext, fatia):
+    -- 1) totais por fatia: faixa da chave de correlação, igual nos dois lados
+    para cada fatia em hash(id_local) mod B, mais a fatia SEM_REFERENCIA (só do externo, id_local_ref nulo):
+        t_local = agregar(ordem_local, janela, fatia)         -- contagem e soma
+        t_ext   = agregar(ordem_externa_snapshot, janela, fatia)   -- retrato mais recente
+        se t_local == t_ext e digest(local, fatia) == digest(ext, fatia):   -- digest cobre chave, valor, moeda, status
             continuar
         -- 2) registro a registro, só na fatia que divergiu
         comparar_registros(fatia)
 
 funcao comparar_registros(fatia):
-    local = indexar_por(ordem_local, fatia, chave=id_externo ou id_local)
-    ext   = indexar_por(ordem_externa_snapshot, fatia, chave=id_local_ref ou id_externo)
+    local = indexar_por(ordem_local, fatia, chave=id_local)
+    ext   = indexar_por(ordem_externa_snapshot, fatia, chave=id_local_ref)   -- mesma chave
 
     para cada chave em uniao(local.chaves, ext.chaves):
-        l, e = local[chave], ext[chave]
-        classe = classificar(l, e)
-        tratar(chave, classe, l, e)
+        -- segunda passada antes de dar por faltante: sem o filtro da janela (criação perto da
+        -- virada do dia) e por id_externo (o terceiro perdeu ou não recebeu a referência local)
+        l = local[chave] ou buscar(ordem_local, id_local = chave)
+        e = ext[chave]   ou buscar(ordem_externa_snapshot, id_local_ref = chave)
+                         ou (se l.id_externo existe) buscar(ordem_externa_snapshot, id_externo = l.id_externo)
+        tratar(chave, classificar(l, e), l, e)
+
+    se fatia == SEM_REFERENCIA:
+        para cada e em ordem_externa_snapshot da fatia:
+            l = buscar(ordem_local, id_externo = e.id_externo)
+            tratar(l.id_local ou e.id_externo, classificar(l, e), l, e)
 
 funcao classificar(l, e):
     se l == nulo:  retornar FALTANTE_LOCAL
@@ -192,6 +204,7 @@ funcao classificar(l, e):
         retornar FALTANTE_EXTERNO
     se duplicado(l) ou duplicado(e): retornar DUPLICADO
     se dentro_da_tolerancia(l, e, TOLERANCIA): retornar EXPLICADO
+    se l.externo_aplicado_em > e.atualizada_em_externa: retornar EM_TRANSITO   -- o retrato é mais velho que o local
     retornar DIVERGENTE
 
 funcao tratar(chave, classe, l, e):
@@ -199,23 +212,29 @@ funcao tratar(chave, classe, l, e):
       EM_TRANSITO:   registrar_observacao(chave); retornar     -- reavalia na próxima execução
       EXPLICADO:     registrar_delta(chave, l, e); retornar
       FALTANTE_LOCAL (e com id_local_ref valido, e causa=evento perdido):
-                     se reparos_na_execucao < LIMITE:
-                         aplicar_operacao_idempotente(criar_ou_atualizar_local, e)
-                         registrar_decisao(chave, "SISTEMA", "reparo por evento perdido")
-                     senão: abrir_ou_atualizar_excecao(chave, classe)
-      DIVERGENTE em campo com AUTORIDADE = EXTERNO e valor_monetario nao muda:
-                     aplicar_operacao_idempotente(atualizar_local, e)   -- nova versão, não apaga a anterior
-                     registrar_decisao(chave, "SISTEMA", "alinhado ao externo")
+                     reparar(chave, classe, e, "reparo por evento perdido")
+      DIVERGENTE em campo com AUTORIDADE = EXTERNO e valor_monetario nao muda
+                e (l.externo_aplicado_em nulo ou < e.atualizada_em_externa):
+                     reparar(chave, classe, e, "alinhado ao externo")
       outros:        abrir_ou_atualizar_excecao(chave, classe)           -- fila manual, mesma identidade se repetir
 
-    se reparos_na_execucao > LIMITE: interromper_e_alertar()
+funcao reparar(chave, classe, e, motivo):
+    se reparos_na_execucao >= LIMITE:
+        abrir_ou_atualizar_excecao(chave, classe); interromper_reparos_e_alertar(); retornar
+    transacao:
+        -- insere se ausente; se existe, atualiza SE externo_aplicado_em nulo ou < e.atualizada_em_externa.
+        -- a condição vai na própria escrita: um webhook pode ter chegado depois da leitura de l.
+        -- grava externo_aplicado_em = e.atualizada_em_externa e uma nova versão, sem apagar a anterior
+        aplicou = aplicar_estado_externo(e)
+        se aplicou: registrar_decisao(chave, "SISTEMA", motivo); reparos_na_execucao += 1
+    -- não aplicou: o local já é mais novo; reavalia na próxima execução
 
 -- métricas por execução
 publicar(taxa_casamento_auto, qtd_por_classe, idade_maxima_excecao_aberta,
          valor_em_aberto, duracao_do_job, ultima_execucao_ok)
 ```
 
-Leitura do exemplo: o corte evita comparar o que ainda está assentando; "em trânsito" vence por prazo; o reparo automático só atinge classes com causa conhecida e autoridade clara; o resto vira exceção com identidade estável; e o job publica métricas para que a própria reconciliação seja monitorada.
+Leitura do exemplo: o corte evita comparar o que ainda está assentando; os dois lados usam a mesma chave e a mesma fatia; o retrato só corrige o local quando é mais novo, e um local alterado com o mesmo instante externo é divergência real, que vira exceção; "em trânsito" vence por prazo; o reparo automático só atinge classes com causa conhecida e autoridade clara; o resto vira exceção com identidade estável; e o job publica métricas para que a própria reconciliação seja monitorada.
 
 ## Referências
 

@@ -179,15 +179,19 @@ antes
     escrever("Cliente: " + fatura.cliente)
     escrever("Total: " + total)
 
-passo 1  Substituir Temporária por Consulta
+passo 1  Extrair Função (o laço inteiro, com o acumulador)
   funcao total(fatura): soma de quantidade*precoUnitario sobre fatura.itens
-  imprimirFatura passa a usar total(fatura) no lugar da variável  -> teste verde
+  imprimirFatura passa a fazer: total = total(fatura)              -> teste verde
+  // se o laço fizesse outra tarefa, Separar Laço viria antes
 
-passo 2  Extrair Função (o trecho comentado)
+passo 2  Internalizar Variável
+  imprimirFatura usa total(fatura) direto e perde a variável       -> teste verde
+
+passo 3  Extrair Função (o trecho comentado)
   funcao imprimirCabecalho(fatura): escreve cliente
   imprimirFatura chama imprimirCabecalho(fatura)                  -> teste verde
 
-passo 3  Mover Função
+passo 4  Mover Função
   total(fatura) usa só dados de fatura  ->  vira método de Fatura
   imprimirFatura chama fatura.total()                              -> teste verde
 

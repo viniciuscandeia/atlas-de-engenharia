@@ -100,6 +100,7 @@ Fora do escopo, com os links certos:
 42. **DEVERIA** verificar pré-requisitos antes de iniciar (arquivo presente e íntegro, dependências no ar, credenciais válidas, espaço, lote anterior concluído) e falhar rápido se não atendidos. Porque: descobrir na hora 3 que faltava a entrada desperdiça a janela.
 43. **DEVERIA** limitar chamadas a sistemas externos dentro do lote com tempo máximo por chamada, e interromper tentativas contra dependência que falha repetidamente. Porque: uma chamada pendurada sem limite trava o lote inteiro.
 44. **DEVE** reconciliar o resultado periodicamente com a origem ([11-reconciliacao-com-sistemas-externos](./11-reconciliacao-com-sistemas-externos.md)). Porque: idempotência garante ausência de duplicata, não ausência de perda.
+45. **DEVE** garantir uma única execução ativa por chave lógica, com reserva atômica, prazo e geração conferida em cada gravação de progresso. Porque: dois disparos do agendador, ou um retorno após pausa longa, processariam os mesmos blocos e dobrariam contadores e rejeitados.
 
 ## Decisões
 
@@ -204,20 +205,23 @@ CREATE TABLE execucao_lote (
   tipo_lote       VARCHAR(40)  NOT NULL,
   data_referencia DATE         NOT NULL,
   sequencia       INTEGER      NOT NULL,
-  estado          VARCHAR(20)  NOT NULL,   -- RECEBIDO, EM_ANDAMENTO, CONCLUIDO, FALHO, SUSPEITO, ABANDONADO
+  estado          VARCHAR(20)  NOT NULL,   -- RECEBIDO, AGUARDANDO, EM_ANDAMENTO, CONCLUIDO, FALHO, SUSPEITO, ABANDONADO
   resumo_entrada  VARCHAR(64)  NOT NULL,   -- hash do conteúdo
   qtd_declarada   INTEGER,
   ultimo_ponto    VARCHAR(120),            -- última chave confirmada
   lidos INTEGER DEFAULT 0, aplicados INTEGER DEFAULT 0,
   ignorados INTEGER DEFAULT 0, rejeitados INTEGER DEFAULT 0,
   reinicios INTEGER DEFAULT 0,
+  reservada_ate TIMESTAMP,                 -- posse da execução
+  geracao INTEGER DEFAULT 0,               -- sobe a cada posse
   PRIMARY KEY (origem, tipo_lote, data_referencia, sequencia)
 );
 
 CREATE TABLE item_rejeitado (
   origem VARCHAR(40), tipo_lote VARCHAR(40), data_referencia DATE, sequencia INTEGER,
   chave_item VARCHAR(120), motivo VARCHAR(200), conteudo TEXT,
-  estado VARCHAR(20) DEFAULT 'PENDENTE'     -- PENDENTE, CORRIGIDO, REAPLICADO, DESCARTADO
+  estado VARCHAR(20) DEFAULT 'PENDENTE',    -- PENDENTE, CORRIGIDO, REAPLICADO, DESCARTADO
+  PRIMARY KEY (origem, tipo_lote, data_referencia, sequencia, chave_item)   -- sem chave legível: a posição
 );
 ```
 
@@ -229,38 +233,53 @@ função executar(lote):
 
   exec = obter_ou_criar(chave, resumo = hash(lote.conteudo))
   se exec.existe e exec.resumo != hash(lote.conteudo):  alertar("mesma chave, conteúdo diferente"); retornar
-  se exec.estado == CONCLUIDO:                          retornar            # reentrega: nada a fazer
+  se exec.estado em (CONCLUIDO, SUSPEITO, ABANDONADO):  retornar            # nada a fazer, ou espera decisão humana
+
+  exec = assumir(chave)
+  # uma atualização condicional: estado em (RECEBIDO, AGUARDANDO, FALHO), ou EM_ANDAMENTO com reserva vencida.
+  # grava EM_ANDAMENTO, reservada_ate, geracao += 1, e reinicios += 1 se o estado era EM_ANDAMENTO ou FALHO
+  se exec é nulo: retornar                              # outra execução tem a posse
+  # daqui em diante, marcar e fechar_bloco só valem com a mesma geracao; marcar libera a reserva
+
   se exec.reinicios >= LIMITE_REINICIOS:                escalar_humano(exec); retornar
   se não pre_condicoes_ok(lote):                        marcar(exec, AGUARDANDO); retornar
   se não completo(lote):                                marcar(exec, SUSPEITO); alertar(); retornar
 
-  marcar(exec, EM_ANDAMENTO); exec.reinicios += (exec.ultimo_ponto != nulo ? 1 : 0)
+  # passada 1: valida tudo, sem efeito; num reinício é refeita e só recalcula a contagem
+  se total_de_inválidos(lote) > LIMIAR:
+      marcar(exec, SUSPEITO); alertar(); retornar       # nada foi aplicado
 
+  # passada 2: aplica
   para cada bloco em ler_ordenado(lote, a_partir_de = exec.ultimo_ponto, tamanho = N):
-    resultado = classificar(bloco)                  # válidos, inválidos
-    gravar_rejeitados(resultado.inválidos, chave)   # com motivo
-    se rejeitados_acumulados(exec) > LIMIAR:
-        marcar(exec, SUSPEITO); alertar(); retornar
-
-    tentar:
-      iniciar_transação()
+    resultado = classificar(bloco)                  # válidos, inválidos com motivo
+    tentar, repetindo erro_transitório com espera crescente até o limite:
+      transação:
         para item em resultado.válidos:
-          upsert(destino, chave_natural(item), item) SE item.versão > estado_atual.versão
-        exec.ultimo_ponto = ultima_chave(bloco)     # progresso na MESMA transação
-        exec.contadores  += contar(resultado)
-      confirmar_transação()
-    exceto erro_transitório:
-      repetir com espera crescente até limite; se esgotar: marcar(exec, FALHO); retornar
-    exceto erro_de_gravação:
-      reverter()
-      para item em resultado.válidos:              # uma transação por item, isola o culpado
-        tentar: aplicar_em_transação_própria(item)
-        exceto erro_de_dado: gravar_rejeitado(item)
+          upsert(destino, chave_natural(item), item) SE item.versão > estado_atual.versão   # senão conta em ignorados
+        fechar_bloco(exec, bloco, resultado.inválidos)
+    se o limite de repetições esgotou:
+      marcar(exec, FALHO); retornar
+    se a transação falhou por erro_de_dado:         # desfeita por inteiro: refaz item a item
+      culpados = []
+      para item em resultado.válidos:
+        tentar: aplicar_em_transação_própria(item)  # mesmo upsert condicional; transitório repete como acima
+        exceto erro_de_dado: culpados.adicionar(item)
+      transação: fechar_bloco(exec, bloco, resultado.inválidos + culpados)
+    se exec.rejeitados > LIMIAR:                    # erros que só a gravação revela
+      marcar(exec, SUSPEITO); alertar(); retornar
 
   verificar_contadores(exec)                        # lidos == aplicados + ignorados + rejeitados
-  publicar_atomicamente(exec)                       # consumidor vê tudo ou nada
+  publicar_atomicamente(exec)                       # consumidor vê tudo ou nada; repetir não muda o resultado
   marcar(exec, CONCLUIDO)
+
+função fechar_bloco(exec, bloco, rejeitados):       # sempre dentro da transação de quem chama
+  atualizar execucao_lote: ultimo_ponto = ultima_chave(bloco), contadores += contagem do bloco,
+                           reservada_ate = agora + PRAZO   SE geracao == exec.geracao
+  zero linhas: desfazer a transação e encerrar      # perdeu a posse
+  inserir_se_ausente(item_rejeitado, rejeitados com motivo)
 ```
+
+Queda durante o caminho item a item: o bloco não foi fechado e é refeito. Os itens já aplicados têm a mesma versão, entram como ignorados, e a soma dos contadores fecha.
 
 Detector de ausência (roda no prazo de entrega, usa o calendário):
 

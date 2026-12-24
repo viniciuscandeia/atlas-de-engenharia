@@ -77,7 +77,7 @@ A causa de chamados de suporte e ações repetidas é ignorar a lacuna entre ace
 | O negócio tolera atraso por fluxo | Defina o prazo, meça a propagação, projete a UI com estado pendente | Se não tolera, chamada direta e transação local |
 | A tela precisa mostrar o que o usuário acabou de fazer | Devolver o estado na resposta da escrita ou leitura por versão | Se o resultado é previsível, atualização otimista |
 | Resultado depende de cálculo ou validação posterior | Estado pendente explícito, sem otimismo | Para resultado previsível e raro de falhar, otimista |
-| O consumidor precisa de ordem | Ordem por chave; versão no evento; descartar o antigo | Se não precisa, projetar sem ordem |
+| O consumidor precisa de ordem | Ordem por chave e versão no evento; descartar o antigo só se o evento traz o estado completo; se traz só a diferença, segurar até chegar a versão anterior | Se não precisa, projetar sem ordem |
 | Um evento vai mudar de forma | Nova versão compatível; período de convivência; depreciação anunciada | Se quebrante, novo evento com nome novo |
 | Um evento contém dado sensível | Reduzir, mascarar ou criar canal por público | Se necessário, controlar acesso ao canal |
 
@@ -106,7 +106,7 @@ A causa de chamados de suporte e ações repetidas é ignorar a lacuna entre ace
 | Consumidores quebram quando o produtor "só" muda o significado de um campo | Contrato semântico documentado; testes de contrato; nova versão |
 | Tela mostra dado antigo logo após o usuário salvar e ele salva de novo | Estado pendente, retorno do estado na escrita, leitura por versão |
 | Regra de unicidade ou de saldo garantida por eventos entre serviços | Mover a invariante para uma fronteira transacional ou aceitar a violação com compensação |
-| Consumidor depende de receber `A` antes de `B` | Versão por entidade, ordem por chave, ou projeto que tolere troca |
+| Consumidor depende de receber `A` antes de `B` | Ordem por chave e versão por entidade (descarte do antigo só com estado completo), ou projeto que tolere troca |
 | Mudança de evento exige reunião com cinco times | Evento externo com dono, versionamento e depreciação; reduzir consumidores por evento |
 | Usuário vê "sucesso" e depois a operação é desfeita sem explicação | Estado pendente até o desfecho; mensagem clara de reversão |
 | "Consistência eventual" aceita sem prazo e ninguém mede | Requisito de latência de propagação e alarme |

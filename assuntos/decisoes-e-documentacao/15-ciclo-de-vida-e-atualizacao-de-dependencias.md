@@ -54,14 +54,18 @@ relacionados: [decisoes-e-documentacao/14-criterios-de-escolha-de-dependencias, 
 6. **DEVE** manter inventário de dependências com dono nomeado por sistema (e por componente compartilhado). Porque: sem dono, ninguém decide, e dependência vira órfã sem que ninguém perceba.
 7. **DEVE** iniciar a migração de uma versão de plataforma antes do EOL com folga igual ou maior que o tempo medido da última migração equivalente. Porque: a migração é limitada por testes, aprovações e janelas de implantação, não por digitação.
 8. **DEVERIA** fixar versões exatas de dependências diretas em aplicações, usando automação para propor as atualizações. Porque: cada mudança fica revisável, o retorno é simples, e o ruído é controlável por agrupamento e agendamento.
-9. **DEVERIA** declarar intervalos (piso, com teto na próxima versão maior) para dependências de bibliotecas publicadas, e testar contra os extremos do intervalo. Porque: fixar versão exata na biblioteca impõe a escolha a todos os consumidores e provoca conflitos.
-10. **DEVERIA** automatizar a *proposta* de atualização (mudança pronta com testes executados), mas não a *aceitação* para tudo. Porque: automação reduz o esforço de detecção, mas o julgamento sobre riscos permanece humano para mudanças maiores.
+9. **DEVERIA** declarar intervalos para dependências de bibliotecas publicadas, com piso sempre, e testar contra os extremos do intervalo. Pôr teto na próxima versão maior só quando o ecossistema admite várias cópias da mesma dependência ou quando a incompatibilidade já é conhecida; em ecossistema de versão única por ambiente, testar contra a versão mais nova na integração contínua em vez de pôr teto preventivo. Porque: versão exata impõe a escolha a todos os consumidores, e teto preventivo bloqueia versões que funcionariam, criando o diamante.
+10. **DEVERIA** automatizar a *proposta* de atualização (mudança pronta com testes executados), mas só automatizar a *aceitação* quando todas estas condições valerem; faltando uma, a revisão é humana. Porque: teste verde não detecta código malicioso, e a versão recém-publicada é a mais exposta (ver [segurança da cadeia de suprimentos](../seguranca-por-design/13-seguranca-da-cadeia-de-suprimentos.md), regras 9 e 11).
+    - a mudança é correção ou menor, de dependência em `1.0.0` ou acima;
+    - a versão cumpriu a quarentena de idade mínima definida na política, dispensada só para correção de segurança com aviso publicado;
+    - o diff do arquivo de trava foi verificado e contém apenas a versão proposta, sem transitiva nova ou alterada nem troca de origem;
+    - os testes cobrem o uso da dependência e passaram.
 11. **DEVERIA** ler notas de versão e o diff de dependência de maior risco antes de aceitar, e observar *novas dependências transitivas* introduzidas. Porque: toda transitiva nova amplia a superfície de confiança.
 12. **DEVERIA** medir defasagem por sistema com a mesma métrica ao longo do tempo e definir limite de alerta (por exemplo, orçamento de defasagem). Porque: sem número, a degradação é invisível até a crise.
 13. **DEVERIA** remover dependências não usadas. Porque: cada uma é custo de atualização e risco sem benefício.
-14. **DEVERIA** encapsular dependências de maior risco atrás de interface própria fina. Porque: trocar ou bifurcar torna-se mudança local.
+14. **DEVERIA** manter as dependências de maior risco atrás da fronteira do fornecedor (ver [14](./14-criterios-de-escolha-de-dependencias.md), regra 5). Porque: trocar ou bifurcar torna-se mudança local.
 15. **EVITAR** intervalos abertos sem teto ("qualquer versão a partir de") em aplicações. Porque: uma versão maior nova entra sem revisão e quebra a construção do dia seguinte.
-16. **EVITAR** automerge de mudanças maiores ou de dependências sem testes cobrindo o uso. Porque: transfere o risco sem verificação.
+16. **EVITAR** automerge fora das condições da regra 10: versões maiores, série `0.y.z`, versão em quarentena, transitiva nova ou uso sem testes. Porque: transfere o risco sem verificação.
 17. **EVITAR** atualizar tudo num único salto ou numa única mudança gigante. Porque: impede bissecção da causa.
 18. **EVITAR** corrigir o arquivo de trava à mão ou ignorar divergência entre manifesto e trava. Porque: o estado verdadeiro passa a ser desconhecido.
 19. **EVITAR** substituir a dependência por cópia interna sem dono. Porque: a internalização transfere a manutenção ao time, que precisa assumi-la de fato (ver Decisões).
@@ -72,16 +76,16 @@ relacionados: [decisoes-e-documentacao/14-criterios-de-escolha-de-dependencias, 
 | Se | Faça | Senão |
 |---|---|---|
 | Artefato é aplicação (ninguém depende dele) | Fixar versões diretas, versionar o arquivo de trava, automação propõe atualizações | — |
-| Artefato é biblioteca publicada | Intervalos com piso e teto de versão maior nas dependências; testar no piso e no topo; arquivo de trava só para desenvolvimento | Se o ambiente de execução é de um só servidor e duplicação não importa, fixar é aceitável |
-| Dependência tem boa cobertura de testes no seu uso e histórico estável | Cadência contínua, automerge de correções e menores após testes verdes | Revisão humana de cada atualização |
-| Atualização é de versão maior | Mudança isolada, uma dependência (ou grupo estritamente acoplado) por vez, aprovação explícita, ler notas de versão | Tratar como correção/menor com testes verdes |
-| Muitas propostas inundam o time | Agrupar atualizações de baixo risco por tipo (ex.: só correções), limitar propostas simultâneas, agendar janelas, automerge de baixo risco | Priorizar por gravidade e por defasagem; descartar o grupo que ninguém lê |
+| Artefato é biblioteca publicada | Intervalo com piso; teto na próxima maior só se o ecossistema admite cópias múltiplas ou a incompatibilidade é conhecida; testar no piso e na versão mais nova; arquivo de trava só para desenvolvimento | — |
+| Dependência tem boa cobertura de testes no seu uso e histórico estável | Cadência contínua, automerge de correções e menores que cumprem as condições da regra 10 | Revisão humana de cada atualização |
+| Atualização é de versão maior | Mudança isolada, uma dependência (ou grupo estritamente acoplado) por vez, aprovação explícita, ler notas de versão | Tratar como correção ou menor, com as condições da regra 10 |
+| Muitas propostas inundam o time | Agrupar atualizações de baixo risco por tipo (ex.: só correções), limitar propostas simultâneas, agendar janelas, automerge do que cumpre as condições da regra 10 | Priorizar por gravidade e por defasagem; descartar o grupo que ninguém lê |
 | Dependências de um mesmo ecossistema precisam andar juntas (ex.: família de pacotes acoplados) | Agrupar em uma mudança | Separar; agrupar o que tem versões diferentes gera títulos e histórico confusos |
 | Conflito em diamante entre transitivas | 1) Atualizar o elo mais antigo para versão compatível; 2) forçar versão comum só se testes cobrirem ambos; 3) isolar versões se tipos não cruzam fronteiras; 4) corrigir upstream ou bifurcar | Congelar a combinação, registrar o motivo e a data de revisão |
 | Linguagem/plataforma chega ao EOL em menos de uma janela de migração | Declarar iniciativa com dono, escopo e data; subir a versão intermediária suportada | Se impossível, contratar suporte estendido com data final de saída e registrar o risco aceito |
 | Linguagem/plataforma tem LTS e versão corrente | Aplicações de longa vida: seguir o LTS e migrar a cada novo LTS | Aplicações de vida curta ou com boa automação de testes: acompanhar a corrente |
 | Dependência sem lançamentos, com defeitos sem resposta | Verificar sinais (segurança, compatibilidade com plataformas novas, sucessão); estável e "pronta" pode seguir | Declarar como abandonada e escolher caminho abaixo |
-| Dependência abandonada e substituta madura existe | Substituir, com interface própria fina e testes de caracterização | Bifurcar |
+| Dependência abandonada e substituta madura existe | Substituir, com fronteira do fornecedor e testes de caracterização | Bifurcar |
 | Abandonada, sem substituta, e uso é amplo/crítico | Bifurcar com dono e financiamento; tentar passar a manutenção ao projeto original ou a uma comunidade | — |
 | Abandonada, pequena e uso restrito | Internalizar o trecho necessário (cópia com licença e atribuição preservadas) | Remover a necessidade |
 | Organização com muitos repositórios | Inventário central, dono por repositório, métrica de defasagem agregada, política única com exceções registradas | — |
@@ -98,18 +102,19 @@ relacionados: [decisoes-e-documentacao/14-criterios-de-escolha-de-dependencias, 
 
 - [ ] O artefato é aplicação ou biblioteca? A regra de declaração (fixa ou intervalo) corresponde?
 - [ ] Existe arquivo de trava versionado e usado em CI e produção?
-- [ ] Há política escrita: cadência, grupos, quem aprova versões maiores, o que pode ser automerge?
+- [ ] Há política escrita: cadência, grupos, quem aprova versões maiores, o que pode ser automerge, qual a quarentena de versões novas?
 - [ ] Cada dependência relevante (e cada plataforma) tem dono e data de EOL no inventário?
 - [ ] Os testes exercitam o uso real das dependências críticas, incluindo integração com o ambiente?
 - [ ] Há métrica de defasagem e limite de alerta definidos?
 - [ ] Há janela de capacidade reservada para atualização (porcentagem fixa do tempo do time)?
-- [ ] Dependências de maior risco estão atrás de interface própria?
+- [ ] Dependências de maior risco estão atrás da fronteira do fornecedor?
 - [ ] Existe plano de saída para plataformas com EOL em até 24 meses?
 
 **Ao revisar**
 
 - [ ] A proposta de atualização é pequena e isolada, com testes verdes e notas de versão lidas?
-- [ ] A atualização trouxe nova dependência transitiva? Foi avaliada?
+- [ ] O diff do arquivo de trava foi revisado? Trouxe transitiva nova? Foi avaliada?
+- [ ] A versão cumpriu a quarentena, ou é correção de segurança com aviso publicado?
 - [ ] A trava e o manifesto estão coerentes; ninguém editou a trava à mão?
 - [ ] Alguma dependência está sem lançamentos há mais de 12 meses com defeitos abertos?
 - [ ] Alguma versão de plataforma tem EOL dentro do horizonte de migração?
@@ -126,9 +131,10 @@ relacionados: [decisoes-e-documentacao/14-criterios-de-escolha-de-dependencias, 
 | Defasagem de vários anos em dependências centrais; salto único planejado como "projeto" | Dividir o salto em versões intermediárias suportadas, uma por vez, com testes de caracterização |
 | Construção diferente entre máquina local, CI e produção | Versionar a trava, instalar estritamente a partir dela |
 | Intervalos abertos em aplicação; build quebra "sozinho" | Fixar versões diretas, propor atualizações por automação |
-| Biblioteca com versões exatas gera conflitos nos consumidores | Intervalos com piso e teto de maior |
-| Fila de dezenas de propostas automáticas fechadas ou ignoradas | Agrupar, limitar simultâneas, agendar, automerge de baixo risco; reduzir ruído antes de ampliar cobertura |
+| Biblioteca com versões exatas gera conflitos nos consumidores | Intervalo com piso; teto só nos casos da regra 9 |
+| Fila de dezenas de propostas automáticas fechadas ou ignoradas | Agrupar, limitar simultâneas, agendar, automerge do que cumpre as condições da regra 10; reduzir ruído antes de ampliar cobertura |
 | Automerge sem testes relevantes | Exigir cobertura do uso da dependência antes de habilitar automerge |
+| Versão mesclada sozinha logo após ser publicada | Quarentena de idade mínima e verificação do diff da trava antes de mesclar |
 | Propostas "grupo de tudo" fechadas pelo time e depois nunca recriadas | Grupos pequenos, por risco e acoplamento; revisar configuração quando propostas viram lixo |
 | Atualização de versão maior misturada com mudança funcional | Mudança isolada, só atualização |
 | Dependência congelada "temporariamente" há anos | Exceção com motivo, dono e data de revisão; revisão obrigatória |
@@ -147,15 +153,21 @@ Política por repositório (declarativa, ilustrativa):
 ```
 politica_dependencias:
   tipo_artefato: aplicacao          # ou biblioteca
-  declaracao: fixa                  # aplicacao -> fixa; biblioteca -> intervalo(piso, <proxima_maior)
+  declaracao: fixa                  # aplicacao -> fixa; biblioteca -> intervalo(piso; teto conforme regra 9)
   arquivo_trava: obrigatorio
   automacao_propostas:
     agenda: "dias_uteis, fora_de_horario_de_pico"
     max_propostas_abertas: 5
+    quarentena_minima: <dias, definido com segurança>
     grupos:
       - nome: correcoes-e-menores-de-baixo-risco
         inclui: [correcao, menor]
-        automerge: se_testes_verdes
+        automerge: se_todas           # senão, revisão do dono
+        condicoes:
+          - versao >= 1.0.0
+          - idade_da_versao >= quarentena_minima OU correcao_de_seguranca_com_aviso
+          - diff_da_trava == so_a_versao_proposta   # sem transitiva nova ou alterada
+          - testes_verdes_cobrindo_o_uso
       - nome: familia_acoplada_X
         inclui: [pacote_a, pacote_b, pacote_c]   # sempre juntos
     versoes_maiores:
@@ -196,8 +208,11 @@ para cada nova versao disponivel:
   classificar(correcao|menor|maior)
   gerar mudança com manifesto e trava atualizados
   executar testes do repositório + testes de caracterização da dependência
-  se classe em {correcao, menor} e testes verdes e grupo permite: mesclar
-  senão: abrir revisão para o dono, anexando notas de versão e novas transitivas
+  verificar diff da trava (pacotes, versões, origem)
+  se versao ainda em quarentena e não é correção de segurança com aviso: aguardar e reavaliar
+  se classe em {correcao, menor} e versao >= 1.0.0 e diff só traz a versão proposta
+     e testes verdes cobrindo o uso e grupo permite: mesclar
+  senão: abrir revisão para o dono, anexando notas de versão, diff da trava e novas transitivas
   atualizar inventário
 ```
 
@@ -215,7 +230,7 @@ se t > EOL e migração incompleta:
 
 **Livros**
 
-- Titus Winters, Tom Manshreck, Hyrum Wright, *Software Engineering at Google*, cap. 21 "Dependency Management" — https://abseil.io/resources/swe-book/html/ch21.html — embasa: diamante, limites do semver, fixação versus intervalos, seleção de versão mínima, quatro estratégias (nada muda, semver, distribuição empacotada, live at head), custo de importar dependências.
+- Titus Winters, Tom Manshreck, Hyrum Wright, *Software Engineering at Google*, cap. 21 "Dependency Management" — https://abseil.io/resources/swe-book/html/ch21.html — embasa: diamante, limites do semver (excesso de restrição por teto de versão maior), fixação versus intervalos, seleção de versão mínima, quatro estratégias (nada muda, semver, distribuição empacotada, live at head), custo de importar dependências.
 - Marianne Bellotti, *Kill It with Fire* (No Starch Press, 2021), cap. 3 "Evaluating Your Architecture" — (não aberto: citado por conhecimento consolidado; indicado como leitura complementar de modernização de sistemas envelhecidos, sem regra deste tópico dependendo dele).
 
 **Artigos/papers**

@@ -65,7 +65,7 @@ relacionados: [sociotecnico/01-fundamentos-de-sistemas-sociotecnicos, sociotecni
 | Decisão afeta outros times ou tem custo alto de reversão | Quem decide consulta afetados e especialistas, registra o conselho, decide | Se há conflito com princípios, exigir justificativa forte |
 | Decisão exige expertise de domínio que o time não tem | Delegar a especialista ou arquiteto do domínio com mandato explícito | Time decide e pede revisão |
 | Decisão tem consequência de negócio ou financiamento | Levar a dirigente e usar patrocínio do engenheiro de escopo amplo | Tratar dentro da engenharia |
-| Organização pequena (poucos times) | Arquitetura como atividade distribuída entre líderes de time | Se há domínio central complexo, considerar arquiteto de domínio |
+| Organização pequena (poucos times) | Arquitetura como atividade distribuída entre líderes de time | Se há subdomínio núcleo complexo, considerar arquiteto de domínio |
 | Organização grande, domínio longevo e transversal (contrato de API, armazenamento, infraestrutura) | Papel dedicado de arquiteto de domínio, consultivo e com presença em código | Distribuir a atividade e manter princípios compartilhados |
 | Trabalho conduzido por times com metas claras (conceito forte de time) | Arquétipo líder técnico ou arquiteto de domínio | Em conceito fraco, solucionador e relações pessoais pesam mais |
 | Problema crítico sem caminho claro, prioridade já definida pela liderança | Solucionador com tempo limitado, plano de transferência a quem mantém | Líder técnico absorve no time |

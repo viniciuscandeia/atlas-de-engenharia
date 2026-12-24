@@ -196,12 +196,12 @@ funcao podeSerFechado(pedido) -> booleano:
 // Consulta: o desconto é regra de negócio, não parâmetro do chamador.
 funcao calcularTotal(pedido) -> dinheiro:
     subtotal = soma(pedido.itens, item -> item.precoUnitario * item.quantidade)
-    retorna subtotal - descontoDe(pedido)
+    retorna subtotal - descontoDe(pedido.cliente, subtotal)
 
-funcao descontoDe(pedido) -> dinheiro:
+funcao descontoDe(cliente, subtotal) -> dinheiro:
     // Desconto de fidelidade acordado com o comercial; aplica-se só a clientes premium.
-    se pedido.cliente.ehPremium():
-        retorna subtotal(pedido) * TAXA_DESCONTO_PREMIUM
+    se cliente.ehPremium():
+        retorna subtotal * TAXA_DESCONTO_PREMIUM
     retorna zero
 
 // Comando: muda estado, não retorna valor de negócio.

@@ -265,25 +265,39 @@ Se falsa: adotar fila com limitação de vazão no nosso lado (R-07, contingênc
 
 ```
 SPIKE S-03
-Pergunta: a biblioteca X processa o arquivo de 2 GB do cliente em menos de 10 min
-          com 4 GB de memória?
-Risco/premissa atacado: R-07, P-02
-Limite de tempo: 1 dia (decisão ao fim, mesmo sem resposta completa)
-Critério de resposta: tempo e memória medidos em 3 execuções
+Pergunta: o serviço externo de emissão sustenta 50 requisições/s por 10 min, com erro < 1%
+          e p95 <= 2 s, no ambiente de homologação?
+Risco/premissa atacado: P-02 (premissa associada a R-07)
+Limite de tempo: 2 dias (decisão ao fim, mesmo sem resposta completa)
+Critério de resposta: taxa de erro e p95 medidos em 3 execuções
 Artefato: código descartável em ramo isolado, sem merge; nota de resultado
-Resultado: [preencher] -> decisão: adotar / descartar / mais um dia (justificar)
+Resultado: [preencher] -> decisão: P-02 confirmada / adotar fila com limitação de vazão / mais um dia (justificar)
 ```
 
 ### Pseudocódigo da decisão "parar de planejar e construir"
 
 ```
-repita por no máximo ORCAMENTO_TEMPO_DE_REDUCAO:
+orcamento = ORCAMENTO_TEMPO_DE_REDUCAO
+repita:
     riscos = priorizar(riscos_abertos)                 # exposição, alavancagem
-    se exposicao(riscos.topo) < exposicao_nao_tecnica: # prazo, construir a coisa certa
-        pare
+    se riscos vazio ou exposicao(riscos.topo) < exposicao_nao_tecnica:   # prazo, construir a coisa certa
+        pare                                           # saída 1: risco técnico deixou de ser o principal
+    se orcamento <= 0:                                 # estouro é sinal: quem decide é o dono do risco
+        decisao = escalar_ao_dono(riscos.topo)
+        se decisao == aceitar_por_escrito:
+            registrar_aceite(riscos.topo, dono, justificativa)
+            pare                                       # saída 2: risco alto, aceito de forma explícita
+        se decisao == encerrar:
+            retornar NAO_CONSTRUIR                     # saída 3
+        se decisao == reduzir_escopo ou decisao == mudar_abordagem:
+            revisar_plano_e_arquitetura()              # muda riscos_abertos; volta a priorizar
+        se decisao == novo_ciclo ou decisao == mudar_abordagem:
+            orcamento = novo_orcamento(decisao)
+        volte ao início do laço
     tecnica = escolher_tecnica(riscos.topo)            # análise, spike, PoC, protótipo, esqueleto
-    evidencia = aplicar(tecnica, limite_de_tempo)
-    atualizar(riscos, premissas, evidencia)
+    evidencia = aplicar(tecnica, min(limite_de_tempo, orcamento))
+    orcamento = orcamento - tempo_gasto(tecnica)
+    atualizar(riscos_abertos, premissas, evidencia)
     se premissa_critica_refutada(evidencia):
         revisar_plano_e_arquitetura()                  # resultado negativo é resultado útil
 registrar_argumento_de_parada(riscos_aceitos, riscos_reduzidos, evidencias)

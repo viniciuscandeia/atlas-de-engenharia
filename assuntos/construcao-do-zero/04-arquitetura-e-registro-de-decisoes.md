@@ -85,7 +85,7 @@ relacionados: [construcao-do-zero/03-riscos-e-escopo-minimo, construcao-do-zero/
 |---|---|---|
 | o time é pequeno, o domínio é novo e as fronteiras são incertas | Uma unidade implantável modular | Considerar poucos serviços de grão grosso, com fronteiras já estáveis |
 | a conta de carga da fase 02 cabe em uma instância | Não introduzir cache, fila nem réplica; registrar gatilho | Adicionar só a peça que o cenário medido exige |
-| o subdomínio é genérico | Comprar ou adotar, atrás de interface própria | Construir, se for diferencial |
+| o subdomínio é genérico | Comprar ou adotar, atrás de interface própria | Construir, se virar núcleo |
 | a decisão só se desfaz com migração de dados ou quebra de contrato | Registro de decisão com alternativas e evidência | Decidir rápido, sem registro formal |
 | duas alternativas empatam nos cenários | Escolher a que o time já domina | Escolher pela que atende ao cenário prioritário |
 | trabalho lento atrapalha a resposta ao usuário | Tarefa em segundo plano na mesma unidade | Manter síncrono |

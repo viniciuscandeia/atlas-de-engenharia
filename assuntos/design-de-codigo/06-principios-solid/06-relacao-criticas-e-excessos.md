@@ -52,7 +52,7 @@ OCP    resultado: extensão por nova implementação, sem editar o cliente
 | Crítica | Quem | Em que contexto procede | Resposta dominante |
 |---|---|---|---|
 | "Responsabilidade" é vaga; quase todo código tem vários motivos para mudar | North | Contra a leitura "uma coisa só" e contra divisão especulativa | A versão por ator é verificável; o princípio não exige prever mudança |
-| Princípios criam regras com fronteiras rígidas; melhor propriedades que se aproximam do centro (composável, de propósito claro visto pelo usuário, previsível, idiomático, baseado no domínio: CUPID) | North | Quando aplicados por fiscalização, sem contexto | Os princípios são heurísticas a ponderar; as propriedades não os substituem, complementam |
+| Princípios criam regras com fronteiras rígidas; melhor propriedades que se aproximam do centro (composável, filosofia Unix: faz uma coisa bem, previsível, idiomático, baseado no domínio: CUPID) | North | Quando aplicados por fiscalização, sem contexto | Os princípios são heurísticas a ponderar; as propriedades não os substituem, complementam |
 | Aberto-fechado vem de um tempo em que mudar era caro; hoje o código é maleável | North | Em sistema pequeno, interno, com bom conjunto de testes e dono único | Continua válido em bibliotecas, fronteiras de entrega e núcleo isolado |
 | O nome e a redação do aberto-fechado confundem; "variação protegida" é mais claro | Skeet | Quando a discussão fica na palavra | A ideia útil é a mesma; usar a formulação clara |
 | Substituição confunde subtipo com subclasse e reforça o "é-um" | North | Equipes que modelam por herança | O princípio sempre tratou de subtipos e contratos; vale para toda implementação |
@@ -77,7 +77,7 @@ OCP    resultado: extensão por nova implementação, sem editar o cliente
 2. **DEVE** justificar cada abstração por um motivo concreto: variação real ou provável, fronteira de volatilidade, de propriedade ou de entrega, ou necessidade de teste. Porque: abstração sem motivo é custo de indireção sem benefício ([04-abstracao-duplicacao-e-simplicidade](../04-abstracao-duplicacao-e-simplicidade.md)).
 3. **DEVE** aplicar a mesma intenção (coesão por ator, variação protegida, contrato respeitado, dependência mínima, direção para a política) em estilos não orientados a objetos, usando as abstrações disponíveis (funções, módulos, contratos de serviço). Porque: os princípios descrevem estrutura, não classes.
 4. **DEVERIA** começar do código mais simples que atende aos requisitos atuais e aplicar os princípios quando houver evidência de mudança divergente (histórico, segundo cliente, segunda variante, fronteira) ou quando a fronteira for cara de mudar depois. Porque: reduz a especulação e mantém o custo de mudar pequeno ([23-refatoracao](../23-refatoracao/INDICE.md), [26-calibragem-do-design-ao-contexto](../26-calibragem-do-design-ao-contexto.md)).
-5. **DEVERIA** usar as propriedades de CUPID como segunda checagem (composável, de propósito claro, previsível, idiomático, baseado no domínio), em complemento aos princípios. Porque: medem o resultado (quão fácil é mudar) e não só a conformidade.
+5. **DEVERIA** usar as propriedades de CUPID como segunda checagem (composável, filosofia Unix: faz uma coisa bem, previsível, idiomático, baseado no domínio), em complemento aos princípios. Porque: medem o resultado (quão fácil é mudar) e não só a conformidade.
 6. **EVITAR** interface por classe por padrão. Porque: é interface-cabeçalho, sem ganho de desacoplamento ([04-segregacao-de-interfaces](./04-segregacao-de-interfaces.md)).
 7. **EVITAR** classes por "uma responsabilidade" medida em métodos. Porque: a unidade é o ator e o motivo de mudança, não o tamanho da classe ([01-responsabilidade-unica](./01-responsabilidade-unica.md)).
 8. **EVITAR** usar os princípios como argumento de autoridade em revisão. Porque: a pergunta útil é "que mudança isto torna mais barata e qual custo adiciona?".
@@ -173,13 +173,13 @@ fecharPedido(pedido, regras[pedido.cliente.tipo])   // escolha no ponto de compo
 
 - Robert C. Martin, "The Dependency Inversion Principle" (C++ Report, 1996) — https://courses.cs.duke.edu/compsci307d/current/readings/dip.pdf — embasa: o princípio como consequência estrutural do aberto-fechado e da substituição; inversão sem classes.
 - Robert C. Martin, "The Interface Segregation Principle" (C++ Report, 1996) — https://courses.cs.duke.edu/compsci307d/current/readings/isp.pdf — embasa: ligação entre segregação, inversão e substituição.
-- Robert C. Martin, "The Liskov Substitution Principle" (C++ Report, 1996) — https://courses.cs.duke.edu/compsci307d/current/readings/lsp.pdf — embasa: a violação da substituição como violação do aberto-fechado.
+- Robert C. Martin, "The Liskov Substitution Principle" (C++ Report, 1996) — https://www.labri.fr/perso/clement/enseignements/ao/LSP.pdf — embasa: a violação da substituição como violação do aberto-fechado.
 - Kevlin Henney, "SOLID Deconstruction" (slides, ACCU 2012) — http://accu.org/conf-docs/PDFs_2012/Kevlin_SOLID_Deconstruction.pdf — embasa: leitura crítica de cada princípio (coesão, contrato, interface coesa).
 - Overload (ACCU), "KISSing SOLID Goodbye" — https://www.accu.org/journals/overload/22/122/oldwood_1957 — embasa: redução a separação de preocupações e programar para uma interface, mau uso literal da responsabilidade única e do aberto-fechado.
 
 **Blogs**
 
-- Dan North, "CUPID — for joyful coding" — https://dannorth.net/blog/cupid-for-joyful-coding/ — embasa: propriedades CUPID (composável, de propósito claro, previsível, idiomático, baseado no domínio), "princípios criam regras; propriedades definem um centro", críticas ao princípio da responsabilidade única.
+- Dan North, "CUPID — for joyful coding" — https://dannorth.net/blog/cupid-for-joyful-coding/ — embasa: propriedades CUPID (composável, filosofia Unix: faz uma coisa bem, previsível, idiomático, baseado no domínio), "princípios criam regras; propriedades definem um centro", críticas ao princípio da responsabilidade única.
 - Dan North, "CUPID — the back story" — https://dannorth.net/blog/cupid-the-back-story/ — embasa: crítica a cada princípio (vagueza, código caro de mudar, subtipo confundido com subclasse, padrão e não princípio, desperdício na inversão).
 - Entropy Wins, "Why every single argument of Dan North is wrong" — https://www.entropywins.wtf/blog/2017/02/17/why-every-single-argument-of-dan-north-is-wrong/ — embasa: réplicas por princípio e a objeção a "escreva código simples" como resposta única.
 - Robert C. Martin, "SOLID Relevance" (The Clean Code Blog, 2020) — https://blog.cleancoder.com/uncle-bob/2020/10/18/Solid-Relevance.html — embasa: relevância atual, microsserviços, tipagem dinâmica, "simples" exige disciplina.

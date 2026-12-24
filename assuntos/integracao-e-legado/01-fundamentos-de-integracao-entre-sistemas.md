@@ -147,7 +147,7 @@ Detalhes de operação em [operação e observabilidade de integrações](./18-o
 - [ ] Defini chave de idempotência e identificador de correlação.
 - [ ] Defini como detectar e corrigir divergência (reconciliação) e quem atua nela.
 - [ ] Defini ambiente de teste e como simular o parceiro.
-- [ ] Avaliei os cinco tipos de acoplamento e registrei os que aceito conscientemente.
+- [ ] Avaliei os seis tipos de acoplamento e registrei os que aceito conscientemente.
 
 **Ao revisar**
 
@@ -188,16 +188,23 @@ Cenário: o sistema de pedidos (próprio) precisa de confirmação de pagamento 
 ```
 # 1. Pagamento: o usuário espera o resultado -> chamada síncrona na borda, protegida.
 function autorizarPagamento(pedido):
+    # A tentativa só avança, por atualização condicional, depois de a anterior ser recusada.
+    chave = pedido.id + ":" + pedido.tentativa
     requisicao = traduzirParaContratoDoTerceiro(pedido)      # tradutor na borda
-    requisicao.chaveIdempotencia = pedido.id                  # repetível
+    requisicao.chaveIdempotencia = chave                      # repetível; outro meio de pagamento, outra tentativa
     requisicao.correlacao = pedido.idCorrelacao               # rastreável
+    criou = inserirSeAusente(pagamento, chave, requisicao, estado = "PAGAMENTO_SOLICITADO")  # confirmado antes de chamar
+    se nao criou: return estadoAtual(chave)                   # pedido repetido não chama de novo
     try:
         resposta = chamarRemoto(cobranca, requisicao, tempoLimite = 3s)
-    catch (TempoEsgotado | ParceiroIndisponivel):
-        registrar(pedido.id, estado = "PAGAMENTO_INDETERMINADO")
-        agendarConsultaDeStatus(pedido.id)                    # reconcilia depois
+    catch (TempoEsgotado | ParceiroIndisponivel | ErroInternoDoParceiro):
+        registrar(chave, estado = "PAGAMENTO_INDETERMINADO")
         return Pendente
-    return traduzirParaModeloInterno(resposta)                # valida e converte
+    resultado = traduzirParaModeloInterno(resposta)           # valida e converte: pago ou recusado
+    registrar(chave, resultado)
+    return resultado
+# Rotina periódica: SOLICITADO além do tempo limite (o processo caiu) ou INDETERMINADO
+# é resolvido por consulta de status ou repetição com a mesma chave (tópico 06).
 
 # 2. Estoque: fluxo interno, o pedido não precisa esperar -> evento assíncrono.
 transacao:
@@ -207,9 +214,10 @@ transacao:
 # deduplicação por pedidoId (repetível) e ignora campos desconhecidos.
 
 # 3. Reconciliação diária com a cobrança (terceiro):
-para cada pedido com estado em {PAGAMENTO_INDETERMINADO, PAGO} no dia:
-    statusExterno = consultarRemoto(cobranca, pedido.id)
-    se divergente(pedido, statusExterno): abrirDivergencia(pedido.id)
+externas = listarCobrancas(cobranca, dia)                     # os dois sentidos: o que há aqui e o que há lá
+para cada chave em uniao(chaves dos pagamentos do dia, chaves de externas):
+    se divergente(pagamento[chave], externas[chave]): abrirDivergencia(chave)
+    # inclui "cobrado lá e ausente ou recusado aqui"; corte e classes de diferença no tópico 11
 ```
 
 Acoplamentos resultantes, aceitos conscientemente: de domínio (pedido precisa de pagamento); temporal só no passo 1, com degradação definida; de formato isolado no tradutor; de semântica coberta pela reconciliação; estoque desacoplado no tempo e na disponibilidade.

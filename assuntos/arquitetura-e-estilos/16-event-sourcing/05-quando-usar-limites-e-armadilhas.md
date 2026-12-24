@@ -66,11 +66,11 @@ Sinais de que **não** compensa:
 
 ### Custos e armadilhas em produção
 
-- **Curva de aprendizado.** Pensar em eventos e transições de estado em vez de estado e transações é uma mudança grande; consistência eventual é o principal obstáculo. Em pesquisa com engenheiros, mais da metade apontou essa curva. Bugs típicos: decidir a partir de consulta atrasada.
+- **Curva de aprendizado.** Pensar em eventos e transições de estado em vez de estado e transações é uma mudança grande. Em pesquisa com 25 engenheiros, mais da metade apontou essa curva, e a consistência eventual aparece dentro dela como um dos obstáculos citados. Bugs típicos: decidir a partir de consulta atrasada.
 - **Eventos mal modelados.** Eventos técnicos, genéricos ou centrados em campos mudam mais ao longo do tempo e produzem o custo maior: versionamento perpétuo. A causa costuma ser pouco entendimento do domínio.
 - **Evolução de esquema.** Maior dor relatada; ver [04](./04-evolucao-correcao-e-dados-pessoais.md).
 - **Projeções.** Reconstrução lenta, consistência eventual, mais superfície de teste (projeções, idempotência, caminhos de evolução). Ver [03](./03-projecoes-e-modelos-de-leitura.md).
-- **Ferramentas imaturas.** Padronização e manutenção de frameworks e armazéns costumam ser fracas; o custo de construir o que falta é real. Em tentativas de construir o próprio armazém, a infraestrutura consumiu pelo menos o dobro do previsto.
+- **Ferramentas imaturas.** Padronização e manutenção de frameworks e armazéns costumam ser fracas; o custo de construir o que falta é real. Em um projeto documentado que construiu a própria infraestrutura de mensagens e o próprio armazém, muitas tarefas levaram pelo menos o dobro do tempo planejado.
 - **Efeitos externos em reprodução.** Reenvio de mensagens e consultas a valores externos exigem desenho específico ([03](./03-projecoes-e-modelos-de-leitura.md)).
 - **Privacidade.** Dados pessoais em registro imutável exigem mecanismo desde o início ([04](./04-evolucao-correcao-e-dados-pessoais.md)).
 - **Consultas.** Não há consulta por conteúdo no armazém; tudo que não for "por identificador" vira projeção.

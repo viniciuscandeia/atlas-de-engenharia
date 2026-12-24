@@ -115,7 +115,7 @@ Operação, métricas e rastreio de ponta a ponta em [Operação e observabilida
 | Quer observar um canal sem risco | Grampo de escuta para armazém de mensagens | Desvio, se precisa modificar ou validar |
 | Quer reconstruir o caminho de uma mensagem | Histórico de mensagem e armazém de mensagens | Correlação por ID nos logs, se o custo do cabeçalho pesa |
 | Muitas equipes, regras de negócio mudam por domínio | Lógica nas pontas, canal simples, coreografia por eventos | Mediador central só para roteamento e transformação |
-| Um processo de negócio único, explícito e auditável, com poucos participantes | Orquestrador (gerente de processo) com estado visível | Coreografia, se o processo precisa ser entendido ponta a ponta e o desenho já é opaco |
+| Um processo de negócio único, explícito e auditável, com poucos participantes | Orquestrador (gerente de processo) com estado visível | Coreografia, se os participantes são muitos e mudam de forma independente, e ninguém precisa da visão única do processo |
 | Muitos sistemas legados com protocolos distintos, sem time para mudá-los | Mediador com adaptadores e tradutores, mantendo regras de negócio fora dele | Faça adaptação na ponta quando a equipe controla o sistema |
 
 ### Quando o mediador central ajuda e quando atrapalha
@@ -206,11 +206,13 @@ canal entrada: pedido_cotacao
   -> [dispersão e coleta]            por item, envia a cada fornecedor do grupo
         cada resposta passa por [normalizador] (tradutor por formato do fornecedor)
   -> [agregador por item]            correlação = (pedido_id, item_id)
-                                     completude = 3 respostas OU 5 s, o que ocorrer primeiro
-                                     algoritmo = menor preço entre os recebidos
+                                     completude = todos os fornecedores do grupo OU 5 s
+                                     algoritmo = lista das respostas recebidas, sem escolher
+                                     resposta tardia: chave fechada fica marcada por um prazo maior
+                                     que o maior atraso; vai a canal_tardias, não abre agregado novo
   -> [agregador por pedido]          correlação = pedido_id
                                      completude = N itens recebidos OU 30 s
-                                     item faltante marcado como "sem cotação"
+                                     item faltante marcado como "sem cotação"; tardia, idem
   -> [filtro de conteúdo]            remove dados internos
   -> [tradutor]                      formato do sistema de destino
 canal saída: cotacao_consolidada
@@ -222,7 +224,7 @@ observação
   canal de controle separado: pausa fornecedor, altera tabela de rotas, altera tempos limite
 ```
 
-Regras de negócio (como escolher o menor preço, política de desconto) ficam nas pontas: no serviço de cotação e nos fornecedores. O fluxo só roteia, traduz, junta e observa.
+Regras de negócio (como escolher o menor preço, política de desconto) ficam nas pontas: o serviço de cotação recebe a lista consolidada e escolhe. O fluxo só roteia, traduz, junta e observa.
 
 ## Referências
 

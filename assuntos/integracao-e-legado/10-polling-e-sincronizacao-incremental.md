@@ -61,7 +61,7 @@ Os mitigadores correspondentes aparecem nas Regras.
 5. **DEVE** gravar o novo ponto de progresso apenas depois da última página aplicada com sucesso, em operação durável e atômica com (ou posterior a) a aplicação dos dados. Porque: avançar antes cria lacuna permanente em caso de falha.
 6. **DEVE** tornar a aplicação idempotente: upsert por chave externa estável; apagar um registro já apagado é sucesso. Porque: sobreposição, repetição de rodada e reentrega pela origem produzem o mesmo item várias vezes.
 7. **DEVE** tolerar o mesmo registro várias vezes na mesma rodada e em ordem arbitrária entre páginas; vence a versão mais nova segundo um critério verificável (versão ou "modificado em" do registro, nunca a ordem de chegada). Porque: consultas delta listam mudanças, não consolidam entidades.
-8. **DEVE**, em marca-d'água por tempo, usar a marca vinda **dos dados lidos** (maior "modificado em" visto), não o relógio local do consumidor. Porque: misturar relógios cria lacunas quando há desvio.
+8. **DEVE**, em marca-d'água por tempo, usar a marca vinda **dos dados lidos** (maior "modificado em" visto), não o relógio local do consumidor, limitada ao instante da origem no início da rodada (cabeçalho de data da resposta ou campo de servidor). Registro com carimbo à frente desse instante é aplicado, gera alerta e não move a marca. Porque: misturar relógios cria lacunas quando há desvio, e um único carimbo no futuro levaria a marca adiante de tudo o que ainda vai mudar.
 9. **DEVE**, em marca-d'água por tempo, aplicar janela de sobreposição: consultar `modificado_em >= marca - margem`. Porque: absorve transações longas, atraso de réplica e imprecisão de relógio. Dimensione a margem pelo pior atraso de visibilidade observado, com folga, e some a ele a duração da rodada.
 10. **DEVE** usar comparação inclusiva (`>=`) na fronteira combinada com a idempotência, ou desempate por par (marca, identificador) com paginação estável. Porque: com `>` o grupo de registros de mesma marca é cortado; com `>=` e sem idempotência há duplicação.
 11. **DEVE** garantir que a ordenação da consulta seja total e estável (marca, depois ID) e que a página seguinte use o par como cursor, não deslocamento (offset). Porque: inserções durante a paginação deslocam offsets e pulam ou repetem itens.
@@ -234,7 +234,9 @@ Rodada por data de modificação (sem token), com sobreposição:
 
 ```
 margem = pior_atraso_de_visibilidade_observado + duração_típica_da_rodada
-desde  = e.marca - margem
+desde  = e.marca - margem                             -- sem marca ainda: rodada completa
+maior_visto = e.marca                                 -- rodada vazia não altera a marca
+teto   = instante_da_origem()                         -- relógio da origem, lido antes da primeira página
 cursor = (desde, "")                                  -- (marca, chave)
 repetir:
     lote = origem.listar(modificado_em >= cursor.marca
@@ -243,7 +245,8 @@ repetir:
     aplicar(lote)                                     -- idempotente
     se lote vazio: sair
     cursor = (ultimo(lote).modificado_em, ultimo(lote).chave)
-    maior_visto = max(maior_visto, cursor.marca)
+    se cursor.marca > teto: alertar("carimbo no futuro", itens do lote com modificado_em > teto)
+    maior_visto = max(maior_visto, min(cursor.marca, teto))
 gravar(estado_sync, marca = maior_visto)              -- dos dados, só ao final com sucesso
 ```
 
@@ -283,13 +286,30 @@ ao_receber_mudanca(lado_origem, item):
     se correlacao_recente(item.chave, item.valor): ignorar            -- escrita nossa esperada, TTL curto
     se já_processado(item.evento_id): ignorar
     destino = oposto(lado_origem)
-    atual   = ler(destino, mapa_ids[item.chave])
-    se dono(item.campo) == destino: pular                              -- propriedade por campo
-    se atual.versao != item.versao_base_conhecida: conflito → regra única ou fila de revisão
-    se normalizar(atual.valor) == normalizar(item.valor): pular        -- sem diferença, sem escrita
-    escrever(destino, item, marcar_origem = "integracao", correlacao = nova_correlacao)
-    registrar(sync_metadata, origem, ator, correlacao, direção)
+    se dono(item.campo) == destino: concluir(item, "pulado"); retornar        -- propriedade por campo
+
+    id_destino = mapa_ids[item.chave]
+    se id_destino não existe:                                          -- criação
+        novo = criar_ou_obter(destino, item, chave_externa = item.chave)      -- upsert: repetir não cria outro
+        concluir(item, "criado", mapa = novo.id, versao_base = novo.versao); retornar
+
+    atual = ler(destino, id_destino)                                   -- excluído no destino: regra 43
+    se normalizar(atual.valor) == normalizar(item.valor):              -- iguais: nem escrita nem conflito
+        concluir(item, "sem diferença", versao_base = atual.versao); retornar
+    se atual.versao != versao_base(item.chave, destino):               -- mudou desde a última sincronização
+        conflito(item, atual); retornar
+    r = escrever(destino, id_destino, item, se_versao = atual.versao,
+                 marcar_origem = "integracao", correlacao = correlacao_registrada_antes(item))
+    se r == VERSAO_MUDOU: conflito(item, ler(destino, id_destino)); retornar  -- editado entre ler e escrever
+    concluir(item, "escrito", versao_base = r.versao)
+
+concluir(item, desfecho, ...):                                         -- uma transação
+    gravar evento_id como processado, mapa_ids e versao_base quando informados, e sync_metadata(origem, ator, direção)
+conflito(item, atual):
+    aplicar a regra determinística; o que ela não resolve vai à fila de revisão, na transação de concluir(item, "conflito")
 ```
+
+Queda entre `escrever` e `concluir`: a repetição lê o destino já igual ao item e só registra. Se o destino não aceita escrita condicional, resta a janela entre `ler` e `escrever`; uma edição nela é sobrescrita, e a reconciliação da regra 45 é a rede.
 
 ## Referências
 

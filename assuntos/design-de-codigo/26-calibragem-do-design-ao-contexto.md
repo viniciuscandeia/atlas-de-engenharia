@@ -28,7 +28,7 @@ O design adequado dimensiona a estrutura pela complexidade essencial e elimina a
 
 1. *Complexidade do domínio*: quantidade e interdependência de regras de negócio.
 2. *Volatilidade*: frequência com que as regras mudam.
-3. *Valor estratégico*: o módulo diferencia o produto (subdomínio central), apoia o negócio sem diferenciar (suporte) ou resolve problema comum já bem resolvido (genérico). A classificação em si é técnica de descoberta, tratada em `../planejamento-e-requisitos/`; aqui ela é consumida como entrada.
+3. *Valor estratégico*: o módulo diferencia o produto (subdomínio núcleo), apoia o negócio sem diferenciar (suporte) ou resolve problema comum já bem resolvido (genérico). A classificação em si é técnica de descoberta, tratada em `../planejamento-e-requisitos/`; aqui ela é consumida como entrada.
 4. *Custo de reverter*: o quanto uma escolha de código é barata de desfazer.
 5. *Horizonte de vida*: protótipo descartável, produto em evolução ou sistema de longa duração.
 6. *Contexto humano*: tamanho e experiência da equipe, estilo vigente da base.
@@ -57,7 +57,7 @@ O design adequado dimensiona a estrutura pela complexidade essencial e elimina a
 
 1. **DEVE** dimensionar o padrão de organização da lógica pela complexidade essencial do módulo, não pelo padrão que a equipe prefere ou conhece melhor. Porque: padrão mais elaborado que o problema vira complexidade acidental, e padrão mais simples que o problema gera duplicação e inconsistência.
 2. **DEVE** usar roteiro de transação (ou registro ativo) em módulos de suporte e genéricos com regras simples, tipicamente leitura/gravação com validação e poucos cálculos. Porque: o ganho de um modelo rico é proporcional à complexidade das regras, que ali é baixa.
-3. **DEVERIA** reservar modelo de domínio rico (entidades, objetos de valor, agregados) para subdomínios centrais ou de regras realmente complexas e voláteis. Porque: é onde a diferença competitiva e a taxa de mudança pagam a cerimônia.
+3. **DEVERIA** reservar modelo de domínio rico (entidades, objetos de valor, agregados) para subdomínios núcleo ou de regras realmente complexas e voláteis. Porque: é onde a diferença competitiva e a taxa de mudança pagam a cerimônia.
 4. **DEVE** tratar a escolha do padrão como reversível por módulo e por degraus: promover quando os sintomas de pressão aparecerem, não antes. Porque: migrar de degrau em degrau é incremental e barato; antecipar o degrau mais alto paga o custo sem ter a necessidade.
 5. **DEVE** exigir pelo menos um sintoma observável antes de introduzir uma abstração, um padrão de projeto ou uma camada nova (duplicação real de regra em três ou mais lugares, mudança que força editar vários arquivos, teste impossível sem a separação, segunda implementação já existente). Porque: abstração sem evidência é funcionalidade presuntiva e paga os quatro custos de antecipar.
 6. **DEVE** distinguir funcionalidade presuntiva de prática habilitadora. Testes, refatoração e integração frequente não são antecipação e nunca se adiam em nome de YAGNI. Porque: sem elas, adiar decisões deixa de ser barato.
@@ -89,7 +89,7 @@ O design adequado dimensiona a estrutura pela complexidade essencial e elimina a
 |---|---|---|
 | Módulo de suporte ou genérico, regras simples, fluxo por caso de uso, poucas invariantes entre dados | Roteiro de transação com validações explícitas e subrotinas para tarefas repetidas | Se as regras crescem, siga a próxima linha |
 | Estrutura de dados complexa ou muitas tabelas relacionadas, regras ainda simples | Registro ativo (objeto envolve linha de tabela) com camada de serviço orquestrando | Se o objeto cresce sem controle ou a regra se duplica, vá para modelo de domínio |
-| Subdomínio central, regras complexas e voláteis, invariantes entre vários dados, duplicação de regra já visível | Modelo de domínio com objetos de valor, entidades e agregados pequenos | Evite o conjunto tático inteiro se só algumas peças têm regra real (use as peças que pagam) |
+| Subdomínio núcleo, regras complexas e voláteis, invariantes entre vários dados, duplicação de regra já visível | Modelo de domínio com objetos de valor, entidades e agregados pequenos | Evite o conjunto tático inteiro se só algumas peças têm regra real (use as peças que pagam) |
 | Requisito real de histórico completo, auditoria detalhada, múltiplas projeções ou reconstrução temporal | Modelo de domínio com eventos como fonte de verdade | Não adote só por modismo: o custo de aprendizado e de operação é alto |
 | Dúvida entre dois degraus | Escolha o mais simples e registre os sintomas que disparam a promoção | Se promover for caro (dados persistidos acoplados ao modelo), compare duas alternativas antes |
 
@@ -101,7 +101,7 @@ O design adequado dimensiona a estrutura pela complexidade essencial e elimina a
 | De suporte (necessário, não diferencia) | Baixa a média: roteiro de transação ou registro ativo, testes de integração | Resistir a enriquecer; simples e legível basta |
 | Genérico (problema comum resolvido) | Mínima: adotar o existente e isolar por uma interface fina de adaptação | A decisão construir × comprar está em `../decisoes-e-documentacao/` |
 | Descartável (protótipo, experimento) | Mínima, com rota de saída decidida | Endurecer ou jogar fora, nunca deixar crescer |
-| Subdomínio que muda de tipo (suporte vira central) | Subir de degrau de forma incremental, com proteção por testes | Reavaliar a classificação periodicamente |
+| Subdomínio que muda de tipo (suporte vira núcleo) | Subir de degrau de forma incremental, com proteção por testes | Reavaliar a classificação periodicamente |
 
 **Design antecipado × emergente**
 
@@ -160,7 +160,7 @@ O design adequado dimensiona a estrutura pela complexidade essencial e elimina a
 
 **Ao planejar**
 
-- [ ] Classifiquei o módulo (central, suporte, genérico, descartável) e registrei a hipótese de volatilidade?
+- [ ] Classifiquei o módulo (núcleo, suporte, genérico, descartável) e registrei a hipótese de volatilidade?
 - [ ] Escolhi o degrau mais simples que dá conta das regras conhecidas e anotei os sintomas que disparam a promoção?
 - [ ] Listei as decisões do módulo por custo de reverter e separei as caras das baratas?
 - [ ] Para as caras (formato persistido, contrato externo, fronteira de agregado, identificador), comparei ao menos duas alternativas?
@@ -220,7 +220,7 @@ decisão do módulo A (suporte, regras simples, baixa volatilidade)
   testes: poucos, de ponta a ponta no caso de uso
   gatilho de promoção: regra de negócio nova que apareça duplicada em 3 lugares
 
-decisão do módulo B (central, regras complexas e voláteis)
+decisão do módulo B (núcleo, regras complexas e voláteis)
   padrão: modelo de domínio, com núcleo puro
   forma:
     objeto de valor Dinheiro(valor, moeda)                 // imutável, com arredondamento único

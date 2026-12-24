@@ -78,8 +78,8 @@ A reversibilidade calibra tudo: decisão fácil de desfazer pede pouco rigor e d
 | Equipes autônomas, entrega contínua, arquitetos poucos para cobrir tudo | Processo de aconselhamento + fórum aberto + princípios | Comitê, se a organização exige aprovação formal por regulação |
 | Regulação exige aprovação formal de alguma classe de decisão | Comitê restrito a essa classe, com prazo máximo de resposta | Aconselhamento para o resto |
 | Lista de consultados longa demais | Reduzir o escopo ou dividir a decisão | Seguir a consulta |
-| Discussão não converge no prazo | Decisor ou subgrupo responsável decide, resume os trade-offs e registra a discordância | Estender o prazo uma única vez, com motivo escrito |
-| Argumentos materialmente novos aparecem no período final | Cancelar o encerramento e voltar ao desenvolvimento | Encerrar conforme o prazo |
+| Discussão não converge no prazo e não há fato novo | Decisor ou subgrupo responsável decide, resume os trade-offs e registra a discordância | Ver próxima linha |
+| Argumentos materialmente novos aparecem no período final | Reabrir uma única vez, com motivo escrito e novo prazo; ao fim dele, decidir | Encerrar conforme o prazo |
 | Decisão fere um princípio | Registro com justificativa e princípios conflitantes; revisar o princípio se repetir | Seguir o princípio |
 | Decisão tomada sem registro nem consulta | Tratar como aprendizado: registrar depois, sem punição | Nada a corrigir |
 
@@ -192,7 +192,8 @@ função decidir(proposta):
     abrir_comentários(proposta, prazo = PRAZO[rigor])
 
     quando prazo_esgotado:
-        se surgiram_argumentos_novos_relevantes: reabrir_uma_vez_com_motivo()
+        se surgiram_argumentos_novos_relevantes e ainda_não_reaberta:
+            reabrir_uma_vez(motivo_escrito, novo_prazo)
         senão:
             decisor.decide(aceitar | rejeitar | adiar)
             registrar(decisão, conselhos, discordância_restante, gatilho_de_revisão)
@@ -229,7 +230,7 @@ Princípios e decisões se encaixam com [fundamentos de decisões arquiteturais]
 - Gergely Orosz, "RFCs and Design Docs" (The Pragmatic Engineer) — https://blog.pragmaticengineer.com/rfcs-and-design-docs/ — embasa: núcleo comum de modelos de documento, uso de registro curto versus documento longo, aprovadores no topo, risco de copiar processos sem contexto.
 - Gregor Hohpe, The Architect Elevator — https://architectelevator.com/ — embasa: "fazer menos decisões" e custo de indecisão.
 - Poul-Henning Kamp, e-mail de 2 de outubro de 1999 às listas de desenvolvedores do FreeBSD (excerto publicado na página abaixo) — https://bikeshed.com/ — embasa: origem do rótulo "bikeshed" no meio de software, discussão longa sobre detalhe pequeno de um comando, pessoas opinam sobre o simples para mostrar engajamento, apoio em Parkinson.
-- Oxide Computer, "RFD 1: Requests for Discussion" — https://rfd.shared.oxide.computer/rfd/0001 — embasa: estados da proposta, quando escrever, janela de comentários de 3 a 5 dias úteis, rigor proporcional à urgência, decisão por consenso na discussão, o processo como RFD de si mesmo.
+- Oxide Computer, "RFD 1: Requests for Discussion" — https://rfd.shared.oxide.computer/rfd/0001 — embasa: estados da proposta, quando escrever, janela de comentários de 3 a 5 dias úteis, rigor proporcional à urgência, dono da proposta escolhe quais comentários aceitar e quando fundir, não fundir sem que outra pessoa tenha lido, o processo como RFD de si mesmo.
 
 **Sites/guias de referência**
 

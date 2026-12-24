@@ -18,7 +18,9 @@ A separação entre modelos de escrita e leitura em geral (por que separar, quan
 - *Em linha*: atualizada na mesma transação do anexar. Dá consistência imediata para aquela leitura, mas alonga a transação de escrita, impede escrita em lote e deixa uma projeção defeituosa bloquear a gravação de eventos. Serve a casos simples, de um só fluxo.
 - *Assíncrona*: um processador lê o log a partir de um ponto e atualiza o modelo depois. É o padrão para projeções complexas, entre fluxos ou com muita carga. Traz **consistência eventual**: entre anexar e projetar há atraso, e novos eventos podem chegar nesse intervalo.
 
-**Checkpoint.** Cada evento tem posição global monotônica. O processador grava a posição do último evento tratado, na mesma transação que grava o efeito no modelo, e retoma dali após queda. Reconstruir é, em essência, zerar o checkpoint e reprocessar.
+**Checkpoint.** O processador grava a posição global do último evento tratado, na mesma transação que grava o efeito no modelo, e retoma dali após queda. Reconstruir é, em essência, zerar o checkpoint e reprocessar.
+
+**Posição segura.** A posição global é atribuída ao anexar, mas o evento só fica visível no commit. Se a transação da posição 101 confirma antes da 100, um processador que lê até a 101 grava o checkpoint e nunca mais vê a 100: a projeção perde um evento em silêncio. Por isso a leitura vai só até a **posição segura**, abaixo da menor posição de transação ainda aberta. Alternativas: atribuir a posição com um único escritor por vez (mais simples, limita a vazão) ou ler pelo log de transações do banco, que já sai em ordem de commit. O mesmo problema e as mesmas saídas estão em [outbox](../../sistemas-distribuidos-e-consistencia/14-escrita-dupla-e-outbox.md).
 
 **Consistência eventual e leitura do próprio efeito.** O modelo de leitura pode estar atrás do armazém. O que o negócio vê muda: após um comando aceito, a tela pode ainda mostrar o estado anterior. Estratégias: devolver a versão ou posição produzida pelo comando e consultar apenas quando o checkpoint da projeção a alcançar; atualizar a tela otimisticamente; avisar que a atualização está em curso. Nunca decidir comandos com base no modelo de leitura.
 
@@ -48,7 +50,7 @@ A decisão padrão é criar um modelo novo para um requisito novo, em vez de alt
 ## Regras
 
 1. **DEVE** tratar o modelo de leitura como descartável e reconstruível a partir dos eventos. Porque: se ele não puder ser refeito, vira uma segunda fonte de verdade que diverge.
-2. **DEVE** gravar o checkpoint na mesma transação que grava o efeito da projeção. Porque: gravar em separado deixa janelas de duplicidade ou perda em caso de queda.
+2. **DEVE** gravar o checkpoint na mesma transação que grava o efeito da projeção. Se o modelo vive em armazenamento sem transação comum com o checkpoint, grave o efeito primeiro e o checkpoint depois, com tratador repetível (escrita por chave, condicionada à versão do evento). Porque: em separado, uma queda entre os dois duplica o evento, que o tratador repetível absorve; na ordem inversa, ela perde o evento.
 3. **DEVE** tornar tratadores idempotentes, guardando o último evento processado ou usando operações repetíveis. Porque: a entrega ao menos uma vez gera duplicatas e reconstruções reprocessam o passado.
 4. **DEVE** separar projeção (determinística, reproduzível) de reação (efeito externo). Porque: reprocessar uma projeção não pode reenviar mensagem nem cobrar de novo.
 5. **DEVE** manter um único processador ativo por projeção e registrar de forma durável o estado `reconstruindo`. Porque: duas instâncias reconstruindo ao mesmo tempo ou escrita em linha sobre estado parcial corrompem o modelo.
@@ -62,6 +64,7 @@ A decisão padrão é criar um modelo novo para um requisito novo, em vez de alt
 13. **EVITAR** consultas bitemporais e reprocessamento de eventos antigos com regras novas, a menos que o negócio exija. Porque: a complexidade cresce rapidamente e a semântica fica ambígua.
 14. **EVITAR** reconstruir uma projeção reemitindo eventos aos mesmos assinantes que outros contextos também consomem. Porque: os demais veem fluxo duplicado; reconstrua lendo o log em separado, sem republicar.
 15. **EVITAR** acoplar duas projeções ao mesmo modelo físico sem necessidade. Porque: a reconstrução de uma afeta a outra.
+16. **DEVE** limitar a leitura do log, e portanto o avanço do checkpoint, à posição segura, ou garantir que a ordem das posições seja a ordem de commit. Porque: posição atribuída antes do commit aparece fora de ordem, e o checkpoint que passa por cima de uma transação aberta perde os eventos dela.
 
 ## Decisões
 
@@ -87,6 +90,7 @@ A decisão padrão é criar um modelo novo para um requisito novo, em vez de alt
 - [ ] Cada consulta tem um modelo de leitura dedicado e conhecido seu consumidor.
 - [ ] Definido se a projeção é em linha ou assíncrona, e por quê.
 - [ ] Há checkpoint por projeção, gravado com o efeito.
+- [ ] A leitura do log para na posição segura, ou o armazém garante ordem de commit.
 - [ ] Reconstrução tem estratégia, dono único, estado persistente e tempo estimado.
 - [ ] Reações com efeito externo estão separadas das projeções.
 - [ ] Eventos trazem horário de negócio, autor, causa e dados externos necessários.
@@ -105,7 +109,8 @@ A decisão padrão é criar um modelo novo para um requisito novo, em vez de alt
 
 | Sinal observável | Correção |
 |---|---|
-| Rebuild de projeção reenvia e-mails ou refaz cobranças | Separar reação de projeção; suprimir efeitos em reprodução ou usar idempotência por chave de negócio |
+| Rebuild de projeção reenvia e-mails ou refaz cobranças | Separar reação de projeção; suprimir efeitos em reprodução; registrar a intenção de envio com chave única de negócio |
+| Projeção com um evento faltando, sem erro no processamento, sob escrita concorrente | Ler só até a posição segura; reconstruir a projeção afetada |
 | Dois processos reconstruindo a mesma projeção | Exclusão mútua durável e estado persistente |
 | Tabela de leitura sem forma de ser refeita | Garantir reconstrução a partir do log; tratar como derivada |
 | Comando validado contra a projeção | Decidir com o estado reidratado |
@@ -120,32 +125,52 @@ A decisão padrão é criar um modelo novo para um requisito novo, em vez de alt
 ```
 // Projeção: pedidos em aberto por cliente (modelo de leitura em tabela)
 aplicar(evento):
-  caso PedidoCriado:    inserir pedidos_abertos(pedido_id, cliente_id, total, criado_em)
+  caso PedidoCriado:    inserir ou substituir pedidos_abertos(pedido_id, cliente_id, total, criado_em)
   caso PedidoCancelado: remover pedidos_abertos onde pedido_id = evento.pedido_id
   caso PedidoEntregue:  remover pedidos_abertos onde pedido_id = evento.pedido_id
 
+posicao_segura():
+  limite   = maior_posicao_ja_atribuida() + 1          // ler ANTES das transações abertas
+  aberta   = menor_posicao_de_transacao_ainda_aberta()   // nulo se não há nenhuma
+  devolver (min(limite, aberta) se aberta existe, senão limite) - 1
+
 processar_lote(projecao):
-  posicao = ler checkpoint(projecao.nome)            // 0 se novo
-  eventos = armazem.ler_log(a_partir_de = posicao + 1, limite = 500)
   inicia transação
-    para cada e em eventos: projecao.aplicar(e)        // idempotente: remove/insere por chave
+    posicao = travar e ler checkpoint(projecao.nome)   // linha criada com 0 no registro da projeção
+    eventos = armazem.ler_log(a_partir_de = posicao + 1, ate = posicao_segura(), limite = 500)
+    se eventos é vazio: encerrar sem gravar            // o checkpoint não muda
+    para cada e em eventos: projecao.aplicar(e)
     gravar checkpoint(projecao.nome, posicao_do_ultimo(eventos))
   confirma
+// queda antes do commit: nem efeito nem checkpoint; o lote é refeito
+// segunda instância: espera a trava e lê o checkpoint já avançado
 
 // Reconstrução azul e verde
 reconstruir(projecao_v2):
-  marcar estado(projecao_v2) = RECONSTRUINDO         // persistido; sobrevive a queda
-  checkpoint(projecao_v2) = 0
-  enquanto checkpoint(projecao_v2) < posicao_atual_do_log - TOLERANCIA:
+  criar projecao_v2 com estado RECONSTRUINDO e checkpoint 0, se ainda não existe   // retomável após queda
+  enquanto posicao_segura() - checkpoint(projecao_v2) > TOLERANCIA:
     processar_lote(projecao_v2)
-  marcar estado(projecao_v2) = ATIVA
-  roteador_de_consultas.apontar_para(projecao_v2)    // troca; v1 fica para voltar atrás
+  marcar estado(projecao_v2) = ATIVA                 // o processador contínuo segue daqui
+  roteador_de_consultas.apontar_para(projecao_v2)    // troca; v1 segue atualizada para voltar atrás
 
-// Reação separada, com efeito externo
-reagir(evento PedidoEntregue):
-  se ja_notificado(evento.pedido_id): retornar        // idempotência por chave de negócio
-  enviar_aviso(...)
-  registrar_notificado(evento.pedido_id)
+// Reação separada, com efeito externo: primeiro a intenção durável, depois o envio
+processar_lote_de_avisos():
+  inicia transação
+    posicao = travar e ler checkpoint("aviso-de-entrega")
+    eventos = armazem.ler_log(posicao + 1, posicao_segura(), 500)
+    se eventos é vazio: encerrar sem gravar
+    para cada e do tipo PedidoEntregue:
+      inserir avisos(chave = (e.pedido_id, "entrega"), situacao = PENDENTE) se a chave não existe
+    gravar checkpoint("aviso-de-entrega", posicao_do_ultimo(eventos))
+  confirma
+
+despachar_avisos():                                   // repetido até não haver pendente
+  para cada aviso PENDENTE, tomado com prazo de posse:
+    enviar_aviso(id_envio = aviso.chave, ...)
+    marcar ENVIADO
+// queda entre enviar e marcar: o aviso sai de novo com o mesmo id_envio. Destino que deduplica
+// por id_envio mostra um só; se ele não deduplica, a garantia é "ao menos uma vez"
+// reconstruir uma projeção não toca neste checkpoint, então não reenvia nada
 ```
 
 ## Referências

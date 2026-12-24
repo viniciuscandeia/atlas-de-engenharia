@@ -68,7 +68,7 @@ O erro mais comum é pesar só a coluna da esquerda. Cada divisão tem custo (ch
 
 **Medição do acoplamento entre serviços.** Dois grupos de medidas:
 
-1. **Estrutural (grafo de chamadas):** importância absoluta do serviço (número de consumidores), dependência absoluta (número de serviços de que ele depende), fator de acoplamento do sistema (densidade do grafo: chamadas totais divididas por N² − N, com N serviços), média de serviços diretamente conectados, profundidade e ciclos das cadeias, número de serviços por fluxo de negócio.
+1. **Estrutural (grafo de chamadas):** importância absoluta do serviço (número de consumidores), dependência absoluta (número de serviços de que ele depende), fator de acoplamento do sistema (densidade do grafo: pares ordenados de serviços em que um chama o outro, cada par contado uma vez, divididos por N² − N, com N serviços), média de serviços diretamente conectados, profundidade e ciclos das cadeias, número de serviços por fluxo de negócio.
 2. **Lógico (histórico de mudanças):** dois serviços são logicamente acoplados quando mudam juntos repetidamente, sem depender de dependência de código. Uma heurística usada na literatura conta pares alterados na mesma unidade de trabalho mais de 5 vezes no histórico; a própria literatura reconhece que o limiar deve ser calibrado por projeto e que a medida simples não captura quando o acoplamento deixou de existir (daí olhar a evolução no tempo e agrupar commits próximos numa janela). Mudanças que cruzam serviços de forma recorrente ("shotgun surgery") são o sinal mais barato de fronteira errada.
 3. **Teste prático:** o serviço pode ser implantado e testado sem os outros? Qualquer time pode implantá-lo agora, sem falar com ninguém?
 
@@ -82,7 +82,7 @@ O erro mais comum é pesar só a coluna da esquerda. Cada divisão tem custo (ch
 6. **DEVE** dar a cada serviço a propriedade exclusiva dos seus dados, acessíveis só por contrato. Porque: banco compartilhado é acoplamento intrusivo (a forma mais forte) e anula implantação independente. Detalhes em [11-dados-em-arquiteturas-de-servicos](./11-dados-em-arquiteturas-de-servicos.md).
 7. **DEVE** tratar a necessidade de transação atômica entre duas partes como forte indício para mantê-las no mesmo serviço. Porque: transação distribuída traz acoplamento temporal e problemas de consistência; quando a divisão é inevitável, os padrões de consistência ficam em [sistemas-distribuidos-e-consistencia](../sistemas-distribuidos-e-consistencia/).
 8. **DEVE** projetar contratos de integração como o único conhecimento compartilhado entre serviços (acoplamento por contrato), com versionamento compatível para trás. Porque: reduzir a força de integração é a forma de compensar a distância.
-9. **DEVERIA** limitar as chamadas síncronas encadeadas em uma requisição de usuário a poucas (como ponto de partida, uma ou duas, calibrar por orçamento de disponibilidade). Porque: a disponibilidade composta é o produto das disponibilidades; cinco serviços de 99,9% em cadeia entregam cerca de 99,5%.
+9. **DEVERIA** limitar as chamadas síncronas encadeadas em uma requisição de usuário a até 2 saltos (um salto é uma chamada de um serviço a outro), como ponto de partida a calibrar; acima disso, calcular a disponibilidade composta e justificar. Porque: a disponibilidade composta é o produto das disponibilidades; cinco serviços de 99,9% em cadeia entregam cerca de 99,5%.
 10. **DEVERIA** preferir interfaces remotas de grão grosso (uma chamada que traz o que o caso de uso precisa) a várias chamadas finas. Porque: cada chamada remota custa latência e pode falhar.
 11. **DEVERIA** compartilhar código entre serviços somente se for estável e fino (utilitários técnicos, contratos); aceitar duplicação controlada de código de domínio. Porque: código de domínio compartilhado é volátil e força reimplantação conjunta.
 12. **DEVERIA** monitorar de forma contínua os indicadores de acoplamento (pares que mudam juntos, profundidade de cadeia, fator de acoplamento, implantações conjuntas) e tratá-los como regras de governança com limite. Porque: o acoplamento volta sozinho se ninguém o mede.
@@ -106,7 +106,7 @@ O erro mais comum é pesar só a coluna da esquerda. Cada divisão tem custo (ch
 | Dados ou funções sensíveis têm requisito de segurança, privacidade ou conformidade distinto | Isole em serviço com dados próprios | Mantenha junta com controle de acesso por módulo |
 | Há necessidade de acrescentar capacidades novas sem tocar nas existentes | Separe a extensão em serviço novo | Mantenha dentro do módulo extensível |
 | O fluxo exige transação atômica entre as partes | Una no mesmo serviço (ou fatie de outro modo, para que a atomicidade fique dentro de um serviço) | Se a divisão é inevitável, aceite consistência eventual e use padrão de consistência |
-| Uma requisição de negócio atravessa três ou mais serviços de forma síncrona | Funda ou redesenhe a fronteira; reveja se o corte espelha etapas de fluxo | Troque por interação assíncrona somente se o resultado não precisar ser imediato |
+| Uma requisição de negócio passa de 2 saltos síncronos entre serviços | Funda ou redesenhe a fronteira; reveja se o corte espelha etapas de fluxo | Troque por interação assíncrona somente se o resultado não precisar ser imediato |
 | Dois serviços compartilham modelo de domínio ou regra de negócio e mudam juntos | Funda (mesma regra, mesma fronteira) | Extraia a regra para um dono único e deixe o outro consumi-la por contrato |
 | Há dependência forte de dados (junções, integridade referencial) entre as partes | Mantenha o mesmo serviço, ou o mesmo banco em arquitetura baseada em serviços (ver nota) | Reduza a dependência (duplicação controlada de dados de leitura por evento) e aceite a latência da consistência |
 | Código compartilhado é de domínio e muda com frequência | Una os serviços ou duplique | Biblioteca fina e estável de utilitários, com versão |
@@ -175,7 +175,7 @@ O erro mais comum é pesar só a coluna da esquerda. Cada divisão tem custo (ch
 | Todos os serviços leem e escrevem as mesmas tabelas | Definir dono de dado e expor por contrato, ou fundir os serviços |
 | Serviço por entidade (conta, produto, pedido) com CRUD, chamado por quase todos | Substituir por serviços de comportamento ou de ciclo de vida; fundir os de entidade com quem os usa |
 | Serviços por camada (interface, regra, dados) | Recortar verticalmente por capacidade de negócio |
-| Cadeia de cinco ou mais chamadas síncronas por requisição | Fundir elos, trazer dado local por replicação de leitura ou tornar assíncrono o que não precisa de resposta imediata |
+| Cadeia de 5 ou mais saltos síncronos por requisição | Fundir elos, trazer dado local por replicação de leitura ou tornar assíncrono o que não precisa de resposta imediata |
 | Ciclo de chamadas entre serviços (A chama B, B chama A) | Fundir A e B ou extrair o conhecimento comum para um terceiro com dono único |
 | Dezenas de serviços minúsculos para um sistema pequeno, com mais código de comunicação que de domínio | Fundir em serviços coesos (granularidade por capacidade de negócio) |
 | Biblioteca compartilhada de modelo de domínio que obriga reimplantar todos | Reduzir a contratos estáveis; duplicar o resto |
@@ -221,8 +221,8 @@ Indicadores de saúde calculados periodicamente sobre o grafo de chamadas e o hi
 #          cada uma com o conjunto de serviços alterados
 
 N   = número de serviços
-SC  = soma das chamadas entre serviços
-SCF = SC / (N*N - N)                      # fator de acoplamento do sistema: densidade do grafo
+SC  = número de pares (a, b), a != b, em que a chama b    # o par conta uma vez, qualquer que seja o volume
+SCF = SC / (N*N - N)                      # fator de acoplamento do sistema: densidade do grafo, de 0 a 1
 AIS(s) = número de consumidores distintos de s
 ADS(s) = número de serviços dos quais s depende
 ciclos = componentes fortemente conexos com mais de 1 serviço

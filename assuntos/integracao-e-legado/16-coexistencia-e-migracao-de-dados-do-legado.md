@@ -49,7 +49,7 @@ relacionados: [integracao-e-legado/14-encapsulamento-de-sistemas-legados, integr
 6. **DEVE** definir, antes de ligar qualquer sincronização bidirecional, a regra de conflito (por exemplo: dono por campo, versão, último evento por relógio lógico), a prevenção de eco e o prazo de existência. Porque: sem regra determinística os dois lados convergem para estados diferentes.
 7. **DEVE** usar identificadores estáveis entre os sistemas (mapa de correlação entre o identificador antigo e o novo, ou preservar o antigo como chave alternativa). Porque: reconciliação, retorno e referências externas dependem de correlacionar registros.
 8. **DEVE** passar a sincronização pela tradução de modelo (camada anticorrupção) em vez de espelhar o modelo antigo no novo. Porque: o espelhamento perpetua o modelo legado ([camada anticorrupção](./04-camada-anticorrupcao.md), [modelo canônico](./03-modelo-canonico-e-traducao-de-dados.md)).
-9. **DEVE** garantir que uma carga em lote (backfill) não sobrescreva dado mais novo gravado durante a coexistência: comparar versão ou instante de modificação, ou aplicar a carga apenas a registros ainda não alterados. Porque: carga de histórico concorrente com escrita viva destrói dados corretos.
+9. **DEVE** garantir que uma carga em lote (backfill) não sobrescreva dado mais novo gravado durante a coexistência: comparar versão ou instante de modificação, ou aplicar a carga apenas a registros ainda não alterados. A captura de mudanças começa antes da extração, e exclusão vinda dela vira lápide com versão no destino, mesmo que o registro ainda não exista lá. Porque: carga de histórico concorrente com escrita viva destrói dados corretos, e "registro ausente" sem lápide faz a carga recriar o que foi apagado.
 10. **DEVERIA** copiar dados "preguiçosamente" (na primeira atualização do registro) combinado a um backfill final para o restante, e executar o backfill fora do horário de pico e fora do banco de produção quando possível (réplica, extração offline). Porque: reduz carga no sistema vivo e diminui o volume que o backfill precisa tratar.
 
 ### Validação e execução paralela
@@ -69,7 +69,7 @@ relacionados: [integracao-e-legado/14-encapsulamento-de-sistemas-legados, integr
 20. **DEVE** perfilar os dados de origem antes de projetar a carga (distribuição, nulos, duplicidades, violações de integridade, formatos de data e texto, códigos não documentados). Porque: o perfil dimensiona a limpeza e revela regras implícitas.
 21. **DEVE** decidir, por classe de dado inválido, entre corrigir na origem, corrigir na transformação, carregar marcado (com indicador de qualidade) ou rejeitar para fila de tratamento manual, sem descartar nada em silêncio. Porque: perda silenciosa de registros é a falha mais comum e mais cara.
 22. **DEVE** separar três camadas: extração fiel (cópia bruta preservada), transformação (regras versionadas) e carga. Porque: permite reexecutar a transformação sem reextrair e reconciliar contra a cópia bruta.
-23. **DEVE** reconciliar após a carga: contagens por entidade e por partição, somas de controle de campos numéricos relevantes (totais monetários, quantidades), amostragem de registros comparada campo a campo, verificação de integridade referencial e de unicidade no destino, e conferência de invariantes de negócio (por exemplo, saldo = soma dos lançamentos). Porque: contagem igual não prova conteúdo igual.
+23. **DEVE** reconciliar após a carga: contagens por entidade e por partição, somas de controle de campos numéricos relevantes (totais monetários, quantidades), amostragem de registros comparada campo a campo, verificação de integridade referencial e de unicidade no destino, e conferência de invariantes de negócio (por exemplo, saldo = soma dos lançamentos). Compare também o conjunto de identificadores nos dois sentidos. Porque: contagem igual não prova conteúdo igual, e um registro ressuscitado compensa um perdido.
 24. **DEVE** tratar a conciliação como relatório com diferenças explicadas, cada uma com causa e decisão (aceita, corrigida, aberta); a migração só encerra com zero diferenças abertas. Porque: diferença não explicada é defeito latente.
 25. **DEVERIA** migrar o histórico em ondas ordenadas por dependência (cadastros de referência, entidades principais, dependentes, movimentos) e por relevância (dados ativos antes dos inativos). Porque: reduz o volume da janela final e permite ensaiar cedo com o subconjunto que mais importa.
 26. **DEVERIA** avaliar se todo o acervo precisa migrar: dados sem uso, fora do prazo de retenção ou apenas consultáveis podem ficar em arquivo somente leitura acessível por consulta, em vez de entrar no novo modelo ([ciclo-de-vida-dos-dados](../ciclo-de-vida-dos-dados/)). Porque: cada registro migrado é registro a limpar, validar e manter.
@@ -180,6 +180,8 @@ assinatura   | F4 escrita trocada  | NOVO         | NOVO                | NOVO -
 assinatura   | F5 contrair         | NOVO         | NOVO                | nenhuma; legado só leitura, depois removido
 ```
 
+Em F3 a escrita vai ao legado e a leitura ao novo, que recebe a mudança com atraso. O fluxo precisa tolerar esse atraso, ou a leitura logo após a escrita do mesmo cliente vai ao dono (ver [captura de mudanças](../banco-de-dados/23-cdc-captura-de-mudancas.md)).
+
 Roteamento por cliente (ponto único):
 
 ```
@@ -211,6 +213,8 @@ funcao comparar(a, b, contexto):
 Carga do histórico, idempotente e segura contra escrita viva:
 
 ```
+pré-condição: captura de mudanças LEGADO->NOVO ligada antes da primeira extração; exclusão capturada grava
+              lápide com versão em NOVO, mantida até o fim das cargas (inclusive reexecuções da cópia bruta)
 para cada lote de ids ordenados no legado:
     linha_bruta = legado.extrair(lote)                  # cópia fiel preservada
     para cada reg em linha_bruta:
@@ -220,7 +224,7 @@ para cada lote de ids ordenados no legado:
             continuar
         novo.inserir_ou_atualizar_se(
             chave = mapa_id[reg.id],
-            condicao = destino.versao ausente ou destino.versao <= reg.versao,   # não sobrescrever mais novo
+            condicao = destino.versao ausente ou destino.versao <= reg.versao,   # lápide conta como versão
             valor = resultado.valor)
     registrar_checkpoint(lote)                           # reexecução retoma daqui
 ```
@@ -230,6 +234,7 @@ Reconciliação pós-carga (relatório com diferenças explicadas):
 ```
 para cada particao (ex.: cliente_id mod 100):
     comparar contagem(legado, novo) - rejeitos
+    comparar conjunto de ids: só no legado (perdido) e só no novo (ressuscitado)
     comparar soma(valor_mensal) e soma(saldo)
     comparar amostra aleatoria de 1% campo a campo
 verificar integridade referencial e unicidade no destino
@@ -245,11 +250,16 @@ pré-condições: divergência não explicada = 0 por 2 ciclos de fechamento; at
                sync reverso NOVO->LEGADO testado e ligado em modo sombra
 1. congelar escrita do cliente no legado (janela de segundos)
 2. drenar sincronização LEGADO->NOVO até atraso 0; conferir soma de controle do cliente
-3. inverter sincronização: ligar NOVO->LEGADO, desligar LEGADO->NOVO
+3. inverter sincronização: desligar LEGADO->NOVO; ligar NOVO->LEGADO a partir da posição atual do log de NOVO
 4. rotear escrita do cliente para NOVO (fase F4); descongelar
 5. monitorar 30 min: erros, divergência reversa, métricas de negócio
 retorno (gatilho: erro > limite ou divergência de saldo):
-   congelar escrita; drenar NOVO->LEGADO até atraso 0; rotear de volta para LEGADO (fase F3)
+1'. congelar escrita do cliente em NOVO
+2'. drenar NOVO->LEGADO até atraso 0; conferir soma de controle do cliente
+3'. inverter de novo: desligar NOVO->LEGADO; ligar LEGADO->NOVO a partir da posição atual do log do LEGADO,
+    lida depois da drenagem, para não reaplicar o eco do sincronizador; ignorar também origem = sincronizador
+4'. rotear escrita para LEGADO (fase F3); descongelar
+    (a versão de cada registro continua do maior valor já usado nos dois lados, senão NOVO recusa a mudança)
 ponto sem retorno: remoção do sync reverso, após estabilização de 2 ciclos de fechamento
 ```
 

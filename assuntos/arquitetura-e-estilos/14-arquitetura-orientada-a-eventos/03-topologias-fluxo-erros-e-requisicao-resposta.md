@@ -137,10 +137,19 @@ PedidoConfirmado
 # Topologia com mediador: processo sequencial com compensação
 Mediador "ProcessoDePedido" (estado por pedidoId)
   recebe PedidoConfirmado
+  # cada mensagem: uma transação com trava do estado, idMensagem único, novo estado
+  # e comandos/eventos na saída transacional
   envia comando  ReservarEstoque   -> espera EstoqueReservado | EstoqueInsuficiente
-  envia comando  CobrarPagamento   -> espera PagamentoAprovado | PagamentoRecusado
+  se EstoqueInsuficiente: publica PedidoCancelado
+  se EstoqueReservado: envia comando CobrarPagamento -> espera PagamentoAprovado | PagamentoRecusado
+  se PagamentoAprovado: publica PedidoPago; fim
   se PagamentoRecusado: envia comando LiberarEstoque; publica PedidoCancelado
-  se nada em 15 min: publica ProcessoExpirado e alerta
+  se nada em 15 min, em qualquer espera:
+    envia comandos CancelarCobranca e LiberarEstoque   # idempotentes; valem mesmo antes do comando original
+    publica ProcessoExpirado; alerta
+  resposta que chega depois do fim: EstoqueReservado -> LiberarEstoque; PagamentoAprovado -> CancelarCobranca
+    (só se o processo terminou cancelado ou expirado; se terminou pago, ignora)
+  # tabela completa de estado por mensagem: ../12-interacao-entre-servicos-orquestracao-e-coreografia.md
   todos os eventos e comandos carregam correlacaoId = pedidoId
 
 # Requisição e resposta sobre canais (uso restrito)

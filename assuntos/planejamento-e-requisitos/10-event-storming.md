@@ -247,7 +247,8 @@ Trecho de um mural de nível de processo para um domínio de pedidos (notação 
 (cmd) Reservar estoque -> {evt} Estoque reservado    | {evt} Estoque insuficiente (ramo)
 {evt} Estoque insuficiente -> <pol> "Sempre que estoque insuficiente em pedido pré-pago, avisar atendimento"
                               -> (cmd) Notificar atendimento -> {evt} Atendimento notificado
-{evt} Estoque reservado -> (cmd) Solicitar pagamento -> [sistema externo: Cobrança] -> {evt} Pagamento aprovado | {evt} Pagamento recusado
+{evt} Estoque reservado -> <pol> "Sempre que estoque reservado, solicitar pagamento" -> (cmd) Solicitar pagamento
+                       -> [sistema externo: Cobrança] -> {evt} Pagamento aprovado | {evt} Pagamento recusado
 [leitura: Painel de pedidos pendentes] -> [ator: Atendente] -> (cmd) Cancelar pedido -> {evt} Pedido cancelado
 |== evento pivotal ==|  {evt} Pagamento aprovado   (antes: venda; depois: atendimento logístico)
 !! hotspot: "Cliente" aqui é quem paga ou quem recebe? (Vendas e Logística usam o termo diferente)

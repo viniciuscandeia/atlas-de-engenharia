@@ -37,7 +37,7 @@ Elementos do caso de uso:
 
 **Tabela de decisão.** Grade com condições nas linhas e regras nas colunas (cada coluna é uma combinação de escolhas), mais as saídas. Responde "sob que condições ocorre esta saída?" ou "dadas estas condições, qual saída?". Serve quando **não há ordem** de avaliação entre as condições; se a ordem importa, use árvore de decisão. Vantagem: garante completude (todas as combinações aparecem), rastreia saída até condição e é rápida de construir. Propriedades verificáveis: **completude** (todo caso tem resultado) e **consistência** (todo caso casa com exatamente uma regra, ou todas as regras que o casam dão o mesmo resultado).
 
-**EARS (Easy Approach to Requirements Syntax).** Notação leve para requisitos de uma frase, com ordem fixa de cláusulas que segue a lógica temporal: `[Enquanto <pré-condição>,] [Quando <gatilho>,] o <sistema> deverá <resposta>`. Seis padrões, cada um marcado por uma palavra-chave:
+**EARS (Easy Approach to Requirements Syntax).** Notação leve para requisitos de uma frase, com ordem fixa de cláusulas que segue a lógica temporal: `[Enquanto <pré-condição>,] [Quando <gatilho>,] o <sistema> deverá <resposta>`. Seis padrões: o ubíquo não tem palavra-chave; estado, evento, opcional e indesejado têm a sua; o complexo combina as anteriores:
 
 | Padrão | Sintaxe | Uso |
 |---|---|---|
@@ -181,7 +181,7 @@ Stakeholders e interesses:
   Estoque   — reserva coerente com a disponibilidade
 Pré-condição: cliente identificado; carrinho com ao menos 1 item
 Gatilho: cliente pede para fechar o pedido
-Garantia mínima: nenhuma cobrança sem pedido registrado; nenhuma reserva sem pedido
+Garantia mínima: ao terminar, nenhuma cobrança sem pedido registrado; nenhuma reserva sem pedido
 Garantia de sucesso: pedido registrado, estoque reservado, cobrança autorizada
 
 Cenário principal
@@ -198,17 +198,25 @@ Extensões
       1a1. Sistema informa a restrição e oferece retirada.
       1a2. Cliente escolhe retirada: volta ao passo 2. Cliente desiste: falha (garantia mínima).
   3a. T-APROV resulta em "aprovação manual":
-      3a1. Sistema registra o pedido como pendente e notifica o aprovador.
-      3a2. Caso de uso termina em sucesso parcial (pedido pendente; estoque reservado).
+      3a1. Sistema reserva o estoque como no passo 4 (vale a extensão 4a), registra o pedido
+           como pendente e notifica o aprovador.
+      3a2. Caso de uso termina em sucesso parcial (pedido pendente; estoque reservado; nada
+           cobrado). A cobrança ocorre no caso de uso "Aprovar pedido pendente".
   4a. Item sem estoque suficiente:
       4a1. Sistema oferece reduzir quantidade ou remover item.
       4a2. Cliente aceita: volta ao passo 2. Recusa: falha (nenhuma reserva persiste).
+  5a. Cliente desiste ou não informa a forma de pagamento no prazo da reserva:
+      5a1. Sistema libera a reserva. Falha (garantia mínima).
   6a. Autorização recusada:
-      6a1. Sistema libera a reserva e oferece outra forma de pagamento.
-      6a2. Cliente informa outra: volta ao passo 6. Desiste: falha.
+      6a1. Sistema mantém a reserva e oferece outra forma de pagamento.
+      6a2. Cliente informa outra: volta ao passo 6. Desiste ou o prazo da reserva vence:
+           sistema libera a reserva; falha.
   6b. Tempo esgotado na autorização, resultado desconhecido:
-      6b1. Sistema consulta o resultado; se ainda desconhecido, mantém o pedido
-           pendente de conciliação e informa o cliente. Termina em falha segura.
+      6b1. Sistema consulta o resultado. Autorizada: segue para o passo 7. Recusada: 6a.
+      6b2. Ainda desconhecido: sistema registra o pedido como pendente de conciliação, mantém
+           a reserva e informa o cliente. Termina em falha segura.
+  7a. Registro do pedido falha depois da autorização:
+      7a1. Sistema cancela a autorização e libera a reserva; informa o cliente. Falha.
 ```
 
 Regra e tabela de decisão, separadas do fluxo:
@@ -247,7 +255,7 @@ Fatiamento (Use-Case 2.0), do caso "Fechar pedido":
 Fatia 1: fluxo básico (passos 1..7) com pagamento por uma forma, entrega no endereço
          teste: pedido fechado de ponta a ponta → registrado, reservado, cobrado
 Fatia 2: extensão 4a (estoque insuficiente com redução de quantidade)
-Fatia 3: extensões 6a e 6b (recusa e resultado desconhecido)
+Fatia 3: extensões 5a, 6a, 6b e 7a (desistência, recusa, resultado desconhecido, falha no registro)
 Fatia 4: extensão 3a (aprovação manual)
 Fatia 5: extensão 1a (retirada)
 Cada fatia atravessa todas as camadas e traz seus testes.
