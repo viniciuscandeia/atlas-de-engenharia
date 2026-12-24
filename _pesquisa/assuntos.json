@@ -641,6 +641,36 @@
         "fusos horários (14)",
         "CDN e cache HTTP (5)"
       ]
+    },
+    {
+      "n": 32,
+      "slug": "construcao-do-zero",
+      "escopo": [
+        "roteiro de construção de um sistema do zero: fases em ordem, do entendimento do problema à evolução",
+        "foco de cada fase: a preocupação principal do momento e o que sai pronto",
+        "critério verificável para avançar de fase",
+        "o que adiar em cada fase e o gatilho que encerra o adiamento",
+        "o que corre em paralelo e quando se volta a uma fase anterior",
+        "fios contínuos entre as fases: segurança, testes e operação desde o início",
+        "rigor de cada fase conforme o porte: protótipo descartável, produto pequeno, sistema crítico ou regulado",
+        "uso dos critérios de avanço para auditar um projeto já começado",
+        "exemplo único que atravessa todas as fases"
+      ],
+      "topicos_obrigatorios": [
+        "sequência das fases com critério para avançar",
+        "esqueleto ambulante com pipeline antes das funcionalidades",
+        "variações por contexto"
+      ],
+      "nao_cobre": [
+        "técnicas de requisitos, modelagem de domínio, MVP e arquitetura mínima viável (1)",
+        "estilos de arquitetura (2) e registros de decisão (18)",
+        "modelagem e migração de dados (4), dinheiro, tempo e identificadores (14)",
+        "design de API e contratos (9)",
+        "pipeline, implantação e releases (13) e infraestrutura (26)",
+        "modelagem de ameaças e controles (10), autenticação e autorização (29)",
+        "técnicas de teste (11)",
+        "observabilidade, SLO, alertas e incidentes (12)"
+      ]
     }
   ],
   "fronteiras": [
@@ -743,6 +773,10 @@
     {
       "tema": "dados geográficos",
       "dono": "modelo, índice e consultas espaciais em 31; tipos de coluna e índices do banco em geral em 4; minimização e retenção de dados pessoais em 17"
+    },
+    {
+      "tema": "ordem de construção de um sistema novo",
+      "dono": "ordem das fases, foco de cada fase, critério para avançar e gatilhos de adiamento em 32; o conteúdo técnico de cada fase fica nos assuntos donos (1 a 31), que 32 apenas aponta"
     }
   ]
 }

@@ -1,0 +1,200 @@
+---
+assunto: construcao-do-zero
+tipo: registro bruto de fontes
+---
+
+# Fontes abertas: construcao-do-zero
+
+Registro das URLs abertas na pesquisa dos 12 tópicos (fases), sem duplicatas, agrupadas por tipo. "Tópicos" lista os números das fases que usaram a fonte. Vários livros não tiveram o texto aberto, só sumário, página da editora ou site de apresentação (Freeman e Pryce, Humble e Farley, Ford e outros, Kleppmann, Lauret, Adkins e outros, e o padrão Money de Fowler pelo resumo do catálogo); a ressalva está em cada item e na referência do tópico. O livro de SRE e o Workbook foram lidos online nos capítulos citados. Tentadas e não abertas, portanto não citadas: dois artigos da InfoQ sobre arquitetura mínima viável (resposta vazia), theleanstartup.com/principles (certificado expirado) e o artigo de Glinz sobre requisitos não funcionais (tempo esgotado). Aberta e não citada: página da editora de Release It! (pragprog.com/titles/mnee2/release-it-second-edition/).
+
+## Livros (15)
+
+- https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf
+  - Tópicos: 01
+  - Embasa: Eric Evans, *Domain-Driven Design Reference: Definitions and Pattern Summaries* (2015), seções de linguagem ubíqua, bounded context e destilação: contexto como fronteira dentro da qual um modelo é definido e aplicável (PDF oficial do autor, sob licença aberta; texto extraído do arquivo).
+- https://basecamp.com/shapeup/1.2-chapter-03
+  - Tópicos: 01, 03
+  - Embasa: Ryan Singer, *Shape Up*, cap. 3 ("Set Boundaries"): estreitar o problema perguntando o que realmente está dando errado em vez de o que poderia ser construído (capítulo lido na íntegra no site da editora).; apetite como orçamento de tempo, não estimativa; prazo fixo com escopo variável (capítulo lido na íntegra no site da editora).
+- https://www.informit.com/articles/article.aspx?p=2738304&seqNum=4
+  - Tópicos: 02
+  - Embasa: Humberto Cervantes e Rick Kazman, *Designing Software Architectures: A Practical Approach*, seção 2.4 ("Architectural Drivers"): direcionadores (propósito, atributos de qualidade, funcionalidade primária, preocupações, restrições) e priorização de cenários por importância para o negócio e risco técnico (trecho do livro publicado pela editora).
+- https://sre.google/workbook/implementing-slos/
+  - Tópicos: 02, 10
+  - Embasa: Google, *The Site Reliability Workbook*, cap. 2 ("Implementing SLOs"): partir das interações mais críticas do usuário, meta abaixo de 100% e aceite das partes interessadas (capítulo lido online).; indicador como razão de eventos bons sobre o total; objetivo abaixo de 100%; política de orçamento de erro combinada entre as partes; começar com objetivos imperfeitos e refinar.
+- https://evolutionaryarchitecture.com/
+  - Tópicos: 04, 12
+  - Embasa: Neal Ford, Rebecca Parsons e Patrick Kua, *Building Evolutionary Architectures*: arquitetura construída em incrementos pequenos, com o que significa "adequado" tornado explícito e verificado de forma automática (aberto só o site de apresentação do livro, que enuncia os três princípios; texto do livro não aberto).; mudança incremental guiada, com funções de aptidão verificando de forma automática as características que importam, em várias dimensões (aberto só o site de apresentação do livro; texto do livro não aberto).
+- https://dataintensive.net/
+  - Tópicos: 05
+  - Embasa: Martin Kleppmann, *Designing Data-Intensive Applications*: escolha de armazenamento guiada por confiabilidade, escalabilidade e manutenibilidade e pela comparação de trade-offs (aberta só a página de apresentação do livro; conteúdo citado por conhecimento consolidado).
+- https://martinfowler.com/eaaCatalog/money.html
+  - Tópicos: 05
+  - Embasa: Martin Fowler, *Patterns of Enterprise Application Architecture*, padrão Money (catálogo online): dinheiro como tipo próprio que cuida de moeda e de arredondamento para não perder centavos (aberto só o resumo do catálogo; a discussão completa está no cap. 18, não aberto).
+- https://www.manning.com/books/the-design-of-web-apis-second-edition
+  - Tópicos: 06
+  - Embasa: Arnaud Lauret, *The Design of Web APIs*, 2ª ed.: projetar a partir das necessidades do consumidor, descrever a API em especificação formal e evoluí-la sem quebrar compatibilidade (aberta só a página da editora, com a descrição do livro; texto não aberto).
+- https://growing-object-oriented-software.com/toc.html
+  - Tópicos: 07, 09
+  - Embasa: Steve Freeman e Nat Pryce, *Growing Object-Oriented Software, Guided by Tests*, cap. 4 ("Kick-Starting the Test-Driven Cycle") e cap. 10 ("The Walking Skeleton"): o esqueleto ambulante como primeiro teste e primeiro passo de um projeto (aberto só o sumário oficial, que traz os títulos das seções; texto dos capítulos não aberto, citado por conhecimento consolidado).; crescer o sistema funcionalidade a funcionalidade a partir do esqueleto, guiado por testes (aberto só o sumário oficial; texto dos capítulos não aberto, citado por conhecimento consolidado).
+- https://continuousdelivery.com/foundations/
+  - Tópicos: 07
+  - Embasa: Jez Humble e David Farley, *Continuous Delivery* (2010), site do livro: entrega contínua apoiada em três fundamentos: gestão de configuração abrangente, integração contínua e teste contínuo (aberta a página de fundamentos do site, que lista o livro; a página não cita o nome de Farley; texto do livro não aberto).
+- https://google.github.io/building-secure-and-reliable-systems/raw/toc.html
+  - Tópicos: 08
+  - Embasa: Heather Adkins e outros, *Building Secure and Reliable Systems* (texto online): segurança e confiabilidade tratadas desde o projeto, com capítulos de trade-offs de design, menor privilégio, design para recuperação e implantação de código (aberto só o sumário, que lista os capítulos; texto dos capítulos não aberto; os nomes dos autores não constam da página aberta e são citados por conhecimento consolidado).
+- https://sre.google/sre-book/monitoring-distributed-systems/
+  - Tópicos: 10
+  - Embasa: Google, *Site Reliability Engineering*, cap. 6 ("Monitoring Distributed Systems"): os quatro sinais (latência, tráfego, erros, saturação); sintoma e causa; todo acionamento deve ser urgente, acionável e exigir inteligência humana; manter o monitoramento simples.
+- https://sre.google/sre-book/evolving-sre-engagement-model/
+  - Tópicos: 10
+  - Embasa: Google, *Site Reliability Engineering*, cap. 32 ("The Evolving SRE Engagement Model"): revisão de prontidão para produção como verificação, antes de assumir um serviço, de aspectos como arquitetura e dependências, instrumentação e monitoramento, resposta a emergências, capacidade e gestão de mudanças; vantagem de envolver operação cedo.
+- https://sre.google/sre-book/reliable-product-launches/
+  - Tópicos: 11
+  - Embasa: Google, *Site Reliability Engineering*, cap. 27 ("Reliable Product Launches at Scale"): lista de conferência de lançamento; liberação gradual e em estágios; canário; chaves de funcionalidade; plano de liberação com responsável por passo.
+- https://sre.google/sre-book/launch-checklist/
+  - Tópicos: 11
+  - Embasa: Google, *Site Reliability Engineering*, apêndice E ("Launch Coordination Checklist"): itens a conferir antes de lançar, agrupados em arquitetura, capacidade, confiabilidade e failover, monitoramento, segurança, automação, crescimento, dependências externas e planejamento da liberação.
+
+## Artigos (9)
+
+- https://www.sei.cmu.edu/library/quality-attribute-workshops-qaws-third-edition/
+  - Tópicos: 02
+  - Embasa: Mario Barbacci e outros, *Quality Attribute Workshops (QAWs), Third Edition* (SEI, CMU/SEI-2003-TR-016): oficina com partes interessadas, aplicada cedo, antes de existir arquitetura, que produz cenários priorizados e refinados (aberta só a página do relatório, com o resumo).
+- https://www.methodsandtools.com/archive/agilearchi.html
+  - Tópicos: 03, 04
+  - Embasa: George Fairbanks, "A Risk-Driven Model for Agile Software Architecture" (Methods & Tools), trecho do cap. 3 de *Just Enough Software Architecture*: três passos (identificar e priorizar riscos, aplicar técnicas, avaliar a redução), risco como cenário de falha testável, esforço proporcional ao risco.; projetar só as áreas com risco de falha e parar quando o risco estiver tratado.
+- https://martinfowler.com/articles/designDead.html
+  - Tópicos: 04, 12
+  - Embasa: Martin Fowler, "Is Design Dead?": ponto de partida amplo de arquitetura (camadas, interação com banco) no início; adiar decisões ou torná-las reversíveis; na dúvida, simplicidade; práticas habilitadoras.; design evolutivo viável quando sustentado por testes, integração contínua e refatoração; decisões difíceis de reverter merecem mais cuidado; simplicidade primeiro.
+- https://martinfowler.com/articles/evodb.html
+  - Tópicos: 05
+  - Embasa: Pramod Sadalage e Martin Fowler, "Evolutionary Database Design": toda mudança de banco como migração pequena e versionada, artefatos de banco no mesmo repositório, banco próprio por pessoa, integração contínua das mudanças, fase de transição para mudanças destrutivas.
+- https://martinfowler.com/articles/continuousIntegration.html
+  - Tópicos: 07
+  - Embasa: Martin Fowler, "Continuous Integration": build automatizado e autotestável, envio diário à linha principal, conserto imediato de build quebrado, orientação de build de dez minutos, teste em clone de produção, implantação automatizada.
+- https://martinfowler.com/articles/agile-threat-modelling.html
+  - Tópicos: 08
+  - Embasa: Gayathri Mohan e Jim Gumbley, "Threat Modeling Guide for Software Teams" (martinfowler.com, 2025): modelagem de ameaças em sessões curtas e frequentes ligadas ao trabalho corrente, em três passos, com resultado entrando no backlog como critérios de aceite, histórias e definição de pronto.
+- https://martinfowler.com/articles/practical-test-pyramid.html
+  - Tópicos: 09
+  - Embasa: Ham Vocke, "The Practical Test Pyramid" (martinfowler.com, 2018): as duas regras (falha em nível alto sem falha embaixo pede teste embaixo; empurrar os testes para o nível mais baixo possível), papel de unidade, integração, contrato e ponta a ponta, poucas jornadas no topo.
+- https://martinfowler.com/articles/domain-oriented-observability.html
+  - Tópicos: 10
+  - Embasa: Pete Hodgson, "Domain-Oriented Observability" (martinfowler.com, 2019): instrumentar eventos de negócio como conceito de primeira classe do código, separado do detalhe de log e métrica, e testável.
+- https://martinfowler.com/articles/feature-toggles.html
+  - Tópicos: 11
+  - Embasa: Pete Hodgson, "Feature Toggles (aka Feature Flags)" (martinfowler.com): separar implantação de liberação por chaves; categorias de chave com tempo de vida e dinamismo diferentes; custo de manter chaves e necessidade de removê-las.
+
+## Blogs (15)
+
+- https://martinfowler.com/bliki/BoundedContext.html
+  - Tópicos: 01
+  - Embasa: Martin Fowler, "BoundedContext": o mesmo termo com sentidos diferentes entre grupos como sinal de contextos distintos; um modelo por contexto.
+- https://blog.crisp.se/2016/01/25/henrikkniberg/making-sense-of-mvp
+  - Tópicos: 03
+  - Embasa: Henrik Kniberg, "Making sense of MVP": entregar cedo a menor coisa utilizável de ponta a ponta; fazer análise antecipada sem confiar demais nela (lidos os primeiros 100 mil caracteres da página; o restante não foi lido).
+- https://martinfowler.com/bliki/Yagni.html
+  - Tópicos: 03, 12
+  - Embasa: Martin Fowler, "Yagni": custos de construção, atraso, carga e reparo do que é construído antes da necessidade; a regra não cobre esforço para manter o código fácil de mudar.; custos de construir, de atrasar, de carregar e de reparar uma capacidade presumida; a regra só vale com o código fácil de mudar.
+- https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions
+  - Tópicos: 04
+  - Embasa: Michael Nygard, "Documenting Architecture Decisions" (2011): registro curto por decisão, com contexto, decisão, status e consequências (inclusive negativas), guardado no repositório; decisão revertida é marcada como substituída, não apagada.
+- https://martinfowler.com/bliki/MonolithFirst.html
+  - Tópicos: 04
+  - Embasa: Martin Fowler, "MonolithFirst": começar com unidade única porque a necessidade não está provada e as fronteiras são difíceis de acertar cedo; posição contrária para times com experiência em serviços.
+- https://martinfowler.com/bliki/ParallelChange.html
+  - Tópicos: 05
+  - Embasa: Danilo Sato, "ParallelChange": mudança incompatível em três fases (expandir, migrar, contrair).
+- https://stripe.com/blog/idempotency
+  - Tópicos: 06
+  - Embasa: Brandur Leach, "Designing robust and predictable APIs with idempotency" (Stripe, 2017): a resposta pode se perder depois de o efeito ocorrer; chave única por operação torna a repetição segura; repetir com recuo exponencial e variação aleatória.
+- https://martinfowler.com/bliki/ContractTest.html
+  - Tópicos: 06
+  - Embasa: Martin Fowler, "ContractTest": dublê de serviço externo diverge do serviço real e precisa de verificação periódica contra ele, no ritmo de mudança do fornecedor.
+- https://gojko.net/2014/06/09/forget-the-walking-skeleton-put-it-on-crutches/
+  - Tópicos: 07
+  - Embasa: Gojko Adzic, "Forget the walking skeleton, put it on crutches" (2014): definição de esqueleto ambulante atribuída a Alistair Cockburn (implementação minúscula que executa uma função de ponta a ponta e liga os componentes principais) e a alternativa minoritária das muletas.
+- https://www.jpattonassociates.com/the-new-backlog/
+  - Tópicos: 07, 09
+  - Embasa: Jeff Patton, "The New User Story Backlog is a Map": o esqueleto como o menor sistema possível com funcionalidade de ponta a ponta, construído primeiro.; fatias de release cortadas na horizontal do mapa, cada uma com funcionalidade de ponta a ponta; o esqueleto é a primeira.
+- https://martinfowler.com/bliki/SelfTestingCode.html
+  - Tópicos: 09
+  - Embasa: Martin Fowler, "SelfTestingCode": testes automatizados junto com o código como detector de defeitos que dá confiança para mudar e refatorar, e como condição da entrega contínua.
+- https://martinfowler.com/bliki/CanaryRelease.html
+  - Tópicos: 11
+  - Embasa: Danilo Sato, "CanaryRelease" (martinfowler.com): reduzir o risco de uma versão nova expondo-a primeiro a um subconjunto pequeno de usuários, ampliando aos poucos e mantendo a reversão rápida.
+- https://www.joelonsoftware.com/2000/04/06/things-you-should-never-do-part-i/
+  - Tópicos: 12
+  - Embasa: Joel Spolsky, "Things You Should Never Do, Part I" (2000): reescrever do zero descarta o conhecimento embutido em correções de anos e entrega o mercado ao concorrente enquanto dura.
+- https://martinfowler.com/bliki/StranglerFigApplication.html
+  - Tópicos: 12
+  - Embasa: Martin Fowler, "StranglerFigApplication": substituir um sistema aos poucos, em torno do existente, em vez de reescrita com virada única.
+- https://martinfowler.com/bliki/TechnicalDebtQuadrant.html
+  - Tópicos: 12
+  - Embasa: Martin Fowler, "TechnicalDebtQuadrant": dívida deliberada ou inadvertida, prudente ou imprudente; a dívida prudente e deliberada é uma decisão consciente com pagamento previsto.
+
+## Sites e guias (21)
+
+- https://github.com/ddd-crew/ddd-starter-modelling-process
+  - Tópicos: 01
+  - Embasa: DDD Crew, *Domain-Driven Design Starter Modelling Process*: ordem entender, descobrir, decompor e classificar o núcleo antes de conectar, organizar e codificar; aviso de que o processo não é sequência linear.
+- https://www.gov.uk/service-manual/agile-delivery/how-the-discovery-phase-works
+  - Tópicos: 01
+  - Embasa: GOV.UK Service Manual, "How the discovery phase works": aprender usuários, problema e restrições; não construir o serviço na descoberta; reescrever solução como problema; parar é saída legítima; saber como medir sucesso antes de avançar.
+- https://quality.arc42.org/
+  - Tópicos: 02
+  - Embasa: arc42 Quality Model: catálogo de características de qualidade e exemplos de requisitos de qualidade escritos como cenários mensuráveis.
+- https://iso25000.com/index.php/en/iso-25000-standards/iso-25010
+  - Tópicos: 02
+  - Embasa: ISO 25000 Portal, "ISO/IEC 25010": existência de um modelo padronizado de nove características de qualidade de produto para usar como lista de conferência (o texto da página nomeia quatro delas; as demais estão em figura, não lida).
+- https://www.agilealliance.org/glossary/mvp/
+  - Tópicos: 03
+  - Embasa: Agile Alliance, glossário, "Minimum Viable Product (MVP)": produto mínimo como meio de aprendizado validado com o menor esforço; armadilhas (menor conjunto de funcionalidades sem teste de viabilidade, qualidade baixa que torna o retorno não confiável).
+- https://www.georgefairbanks.com/software-architecture/risk-driven-model/
+  - Tópicos: 03
+  - Embasa: George Fairbanks, página do modelo dirigido por risco: fazer arquitetura até o risco técnico cair abaixo dos riscos não técnicos.
+- https://adr.github.io/
+  - Tópicos: 04
+  - Embasa: ADR GitHub Organization: definições de decisão arquitetural, requisito arquiteturalmente significativo e registro de decisão; conjunto de registros como log de decisões do projeto.
+- https://c4model.com/
+  - Tópicos: 04
+  - Embasa: Simon Brown, The C4 model: quatro níveis de diagrama (contexto, contêiner, componente, código).
+- https://www.rfc-editor.org/rfc/rfc9562
+  - Tópicos: 05
+  - Embasa: IETF, RFC 9562, "Universally Unique IDentifiers (UUIDs)" (2024): identificador ordenável por tempo com melhor localidade em índice de banco; tratar o identificador como opaco; nunca usá-lo como capacidade de segurança (lidos os primeiros 100 mil caracteres do documento).
+- https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design
+  - Tópicos: 06
+  - Embasa: Microsoft, Azure Architecture Center, "Web API design best practices": não espelhar a estrutura interna do banco; cliente e serviço evoluem de forma independente; adicionar campo não quebra cliente que ignora o desconhecido; paginação com limite máximo; abordagem de contrato primeiro; identificação do cliente em API compartilhada por vários clientes.
+- https://www.rfc-editor.org/rfc/rfc9457
+  - Tópicos: 06
+  - Embasa: IETF, RFC 9457, "Problem Details for HTTP APIs" (2023): formato padronizado de erro legível por máquina, com tipo, título, detalhe e instância, e membros de extensão que o cliente deve ignorar se não conhecer.
+- https://12factor.net/
+  - Tópicos: 07
+  - Embasa: The Twelve-Factor App: base de código única versionada, dependências declaradas, configuração no ambiente, separação entre build, release e execução, paridade entre desenvolvimento e produção, logs como fluxo de eventos.
+- https://dora.dev/capabilities/
+  - Tópicos: 07, 09
+  - Embasa: DORA, "Capabilities": integração contínua, automação de implantação, desenvolvimento na linha principal, automação de testes e gestão de mudanças de banco catalogadas como capacidades associadas ao desempenho de entrega (aberta a página de catálogo, não os artigos de cada capacidade).; automação de testes, trabalho em lotes pequenos e desenvolvimento na linha principal catalogados como capacidades associadas ao desempenho de entrega (aberta a página de catálogo, não os artigos de cada capacidade).
+- https://www.threatmodelingmanifesto.org/
+  - Tópicos: 08
+  - Embasa: Threat Modeling Manifesto: as quatro perguntas; análise cedo e frequente; refinamento contínuo em vez de entrega única.
+- https://asvs.owasp.org/
+  - Tópicos: 08
+  - Embasa: OWASP, Application Security Verification Standard (ASVS) 5.0.0: lista de requisitos verificáveis de segurança para projetar, desenvolver e testar aplicações, utilizável como métrica e como orientação (aberta a página do projeto; os níveis de verificação não aparecem nela).
+- https://csrc.nist.gov/pubs/sp/800/218/final
+  - Tópicos: 08
+  - Embasa: NIST, SP 800-218, *Secure Software Development Framework (SSDF)* versão 1.1 (2022): práticas de desenvolvimento seguro integráveis a qualquer ciclo de desenvolvimento, para reduzir vulnerabilidades, limitar impacto e tratar causas raiz (aberto o resumo da publicação).
+- https://docs.aws.amazon.com/wellarchitected/latest/operational-readiness-reviews/wa-operational-readiness-reviews.html
+  - Tópicos: 10
+  - Embasa: AWS Well-Architected, "Operational Readiness Reviews (ORR)": revisão de prontidão como lista de perguntas derivada de incidentes passados, aplicada antes do lançamento e ao longo da vida do serviço, para encontrar lacunas de operação.
+- https://www.gov.uk/service-manual/agile-delivery/how-the-beta-phase-works
+  - Tópicos: 11
+  - Embasa: GOV.UK Service Manual, "How the beta phase works": fase de exposição controlada a usuários reais antes da abertura ampla (beta privado e depois público), com o serviço já em ambiente real e melhorado a partir do uso.
+- https://en.wikipedia.org/wiki/Lehman%27s_laws_of_software_evolution
+  - Tópicos: 12
+  - Embasa: Wikipedia, "Lehman's laws of software evolution": sistema em uso precisa ser adaptado continuamente ou perde utilidade; a complexidade cresce com a evolução se não houver trabalho para contê-la (fonte terciária; os artigos originais de Lehman não foram abertos).
+- https://www.gov.uk/service-manual/agile-delivery/how-the-live-phase-works
+  - Tópicos: 12
+  - Embasa: GOV.UK Service Manual, "How the live phase works": depois de aberto, o serviço segue sendo melhorado com base em uso, pesquisa e dados, com time mantido para isso.
+- https://www.gov.uk/service-manual/agile-delivery
+  - Tópicos: 01, 11, 12
+  - Embasa: Página de entrada das fases de entrega do manual (só os nomes das fases: descoberta, alfa, beta, ao vivo); citada na bibliografia do índice

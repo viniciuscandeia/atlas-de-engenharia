@@ -1,0 +1,501 @@
+{
+ "topicos": [
+  {
+   "ordem": 1,
+   "slug": "entender-o-problema-e-o-dominio",
+   "titulo": "Fase 01: entender o problema e o domínio",
+   "escopo": "Fase 01 da construção do zero: o foco é entender o problema, quem o sente e o vocabulário do domínio, e sair com problema declarado, glossário, subdomínios classificados e contextos candidatos, sem escrever código de produto.",
+   "perguntas_chave": [
+    "Qual é o problema, de quem, e como se sabe?",
+    "Que termos o domínio usa e onde o mesmo termo muda de sentido?",
+    "O que é núcleo, suporte e genérico?",
+    "O que fica de fora do problema?"
+   ],
+   "nao_cobre": [
+    "técnicas de oficina e de modelagem de domínio (planejamento-e-requisitos)",
+    "métodos de pesquisa com usuários (produto-ux-e-processo)"
+   ],
+   "cobre_obrigatorios": [
+    "sequência das fases com critério para avançar",
+    "variações por contexto (tabela de rigor conforme o porte)"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Eric Evans, Domain-Driven Design Reference: Definitions and Pattern Summaries (2015), seções de linguagem ubíqua, bounded context e destilação",
+     "Ryan Singer, Shape Up, cap. 3 (\"Set Boundaries\")"
+    ],
+    "artigos": [],
+    "blogs": [
+     "Martin Fowler, \"BoundedContext\""
+    ],
+    "sites": [
+     "DDD Crew, Domain-Driven Design Starter Modelling Process",
+     "GOV.UK Service Manual, \"How the discovery phase works\""
+    ]
+   },
+   "termos_busca": [
+    "discovery phase",
+    "ubiquitous language",
+    "bounded context",
+    "problem framing"
+   ]
+  },
+  {
+   "ordem": 2,
+   "slug": "requisitos-e-atributos-de-qualidade",
+   "titulo": "Fase 02: requisitos e atributos de qualidade",
+   "escopo": "Fase 02 da construção do zero: o foco é transformar o problema entendido em fluxo central, restrições e de três a cinco cenários de qualidade mensuráveis que vão dirigir a arquitetura.",
+   "perguntas_chave": [
+    "Qual é o fluxo central?",
+    "Qual é a carga esperada, em conta explícita?",
+    "Quais 3 a 5 atributos dirigem a arquitetura e com que medida?",
+    "Quais restrições não se negociam?"
+   ],
+   "nao_cobre": [
+    "catálogo e técnica de cenários de qualidade (planejamento-e-requisitos)",
+    "definição de SLO (observabilidade-e-operacao)"
+   ],
+   "cobre_obrigatorios": [
+    "variações por contexto (tabela de rigor conforme o porte)"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Humberto Cervantes e Rick Kazman, Designing Software Architectures: A Practical Approach, seção 2.4 (\"Architectural Drivers\")",
+     "Google, The Site Reliability Workbook, cap. 2 (\"Implementing SLOs\")"
+    ],
+    "artigos": [
+     "Mario Barbacci e outros, Quality Attribute Workshops (QAWs), Third Edition (SEI, CMU/SEI-2003-TR-016)"
+    ],
+    "blogs": [],
+    "sites": [
+     "arc42 Quality Model",
+     "ISO 25000 Portal, \"ISO/IEC 25010\""
+    ]
+   },
+   "termos_busca": [
+    "quality attribute scenario",
+    "architecturally significant requirements",
+    "back-of-envelope capacity"
+   ]
+  },
+  {
+   "ordem": 3,
+   "slug": "riscos-e-escopo-minimo",
+   "titulo": "Fase 03: riscos e escopo mínimo",
+   "escopo": "Fase 03 da construção do zero: o foco é listar o que pode matar o projeto, testar primeiro a incerteza mais barata de testar e cortar o escopo até a menor versão que ainda prova a hipótese, com o que ficou fora registrado e com gatilho.",
+   "perguntas_chave": [
+    "O que pode fazer o projeto falhar e em que fase cada risco é tratado?",
+    "Qual é a hipótese e o critério numérico de sucesso e de fracasso?",
+    "Qual é a menor lista de operações que testa a hipótese?",
+    "O que foi adiado e com que gatilho?"
+   ],
+   "nao_cobre": [
+    "técnica de spike, pre-mortem, estimativa e priorização (planejamento-e-requisitos)",
+    "modelagem de ameaças em profundidade (seguranca-por-design)"
+   ],
+   "cobre_obrigatorios": [
+    "variações por contexto (tabela de rigor conforme o porte)"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Ryan Singer, Shape Up, cap. 3 (\"Set Boundaries\")"
+    ],
+    "artigos": [
+     "George Fairbanks, \"A Risk-Driven Model for Agile Software Architecture\" (Methods & Tools), trecho do cap. 3 de Just Enough Software Architecture"
+    ],
+    "blogs": [
+     "Henrik Kniberg, \"Making sense of MVP\"",
+     "Martin Fowler, \"Yagni\""
+    ],
+    "sites": [
+     "Agile Alliance, glossário, \"Minimum Viable Product (MVP)\"",
+     "George Fairbanks, página do modelo dirigido por risco"
+    ]
+   },
+   "termos_busca": [
+    "risk-driven architecture",
+    "minimum viable product",
+    "appetite fixed time variable scope",
+    "YAGNI"
+   ]
+  },
+  {
+   "ordem": 4,
+   "slug": "arquitetura-e-registro-de-decisoes",
+   "titulo": "Fase 04: arquitetura e registro de decisões",
+   "escopo": "Fase 04 da construção do zero: o foco é tomar as poucas decisões estruturais caras de reverter (forma de implantação, módulos e dono dos dados, plataforma, o que comprar), registrá-las com gatilho de revisão e adiar todo o resto.",
+   "perguntas_chave": [
+    "Quais decisões são de mão única e precisam ser tomadas agora?",
+    "Uma unidade implantável ou várias?",
+    "O que comprar ou adotar?",
+    "O que fica adiado e com qual número de gatilho?"
+   ],
+   "nao_cobre": [
+    "catálogo de estilos (arquitetura-e-estilos)",
+    "formato e ciclo de vida de ADR (decisoes-e-documentacao)"
+   ],
+   "cobre_obrigatorios": [
+    "variações por contexto (tabela de rigor conforme o porte)"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Neal Ford, Rebecca Parsons e Patrick Kua, Building Evolutionary Architectures"
+    ],
+    "artigos": [
+     "George Fairbanks, \"A Risk-Driven Model for Agile Software Architecture\" (Methods & Tools), trecho do cap. 3 de Just Enough Software Architecture",
+     "Martin Fowler, \"Is Design Dead?\""
+    ],
+    "blogs": [
+     "Michael Nygard, \"Documenting Architecture Decisions\" (2011)",
+     "Martin Fowler, \"MonolithFirst\""
+    ],
+    "sites": [
+     "ADR GitHub Organization",
+     "Simon Brown, The C4 model"
+    ]
+   },
+   "termos_busca": [
+    "minimum viable architecture",
+    "architecture decision record",
+    "monolith first",
+    "C4 model"
+   ]
+  },
+  {
+   "ordem": 5,
+   "slug": "decisoes-de-dados",
+   "titulo": "Fase 05: decisões de dados",
+   "escopo": "Fase 05 da construção do zero: o foco é fechar as decisões de dados que não se desfazem sem migração (entidades centrais e invariantes, isolamento entre clientes, identificadores, dinheiro, tempo, classificação e retenção) e adiar o resto do esquema.",
+   "perguntas_chave": [
+    "Quais invariantes o banco precisa garantir?",
+    "Como os dados de um cliente se separam dos de outro?",
+    "Como são identificadores, dinheiro e tempo?",
+    "Que dados sensíveis existem e por quanto tempo ficam?"
+   ],
+   "nao_cobre": [
+    "modelagem e migração em profundidade (banco-de-dados)",
+    "modelos de isolamento (multi-tenancy)",
+    "dinheiro, tempo e identificadores (tempo-dinheiro-e-identificadores)"
+   ],
+   "cobre_obrigatorios": [
+    "variações por contexto (tabela de rigor conforme o porte)"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Martin Kleppmann, Designing Data-Intensive Applications",
+     "Martin Fowler, Patterns of Enterprise Application Architecture, padrão Money (catálogo online)"
+    ],
+    "artigos": [
+     "Pramod Sadalage e Martin Fowler, \"Evolutionary Database Design\""
+    ],
+    "blogs": [
+     "Danilo Sato, \"ParallelChange\""
+    ],
+    "sites": [
+     "IETF, RFC 9562, \"Universally Unique IDentifiers (UUIDs)\" (2024)"
+    ]
+   },
+   "termos_busca": [
+    "evolutionary database design",
+    "money pattern",
+    "time-ordered identifier",
+    "expand contract"
+   ]
+  },
+  {
+   "ordem": 6,
+   "slug": "contratos",
+   "titulo": "Fase 06: contratos",
+   "escopo": "Fase 06 da construção do zero: o foco é fixar, antes do primeiro código, as convenções de contrato que quebram consumidores se mudarem depois (estilo, descrição formal, formato de erro, semântica de escrita, idempotência, política de evolução) e o contrato das operações do escopo mínimo e das integrações com terceiros.",
+   "perguntas_chave": [
+    "Quais convenções de contrato são caras de mudar depois?",
+    "Como se repete uma escrita com segurança?",
+    "Qual é a política de evolução?",
+    "Como isolar o sistema do modelo de cada terceiro?"
+   ],
+   "nao_cobre": [
+    "design de API em profundidade (apis-e-contratos)",
+    "padrões de integração (integracao-e-legado)"
+   ],
+   "cobre_obrigatorios": [
+    "variações por contexto (tabela de rigor conforme o porte)"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Arnaud Lauret, The Design of Web APIs, 2ª ed."
+    ],
+    "artigos": [],
+    "blogs": [
+     "Brandur Leach, \"Designing robust and predictable APIs with idempotency\" (Stripe, 2017)",
+     "Martin Fowler, \"ContractTest\""
+    ],
+    "sites": [
+     "Microsoft, Azure Architecture Center, \"Web API design best practices\"",
+     "IETF, RFC 9457, \"Problem Details for HTTP APIs\" (2023)"
+    ]
+   },
+   "termos_busca": [
+    "API design first",
+    "problem details",
+    "idempotency key",
+    "contract test"
+   ]
+  },
+  {
+   "ordem": 7,
+   "slug": "esqueleto-ambulante-com-pipeline",
+   "titulo": "Fase 07: esqueleto ambulante com pipeline",
+   "escopo": "Fase 07 da construção do zero: o foco é pôr no ar a fatia mais fina que atravessa todos os componentes e a integração de maior risco, em código de produção, com build, testes, migração e implantação automatizados, autenticação real e observabilidade mínima.",
+   "perguntas_chave": [
+    "Qual é a fatia mais fina que atravessa tudo?",
+    "O que precisa estar de pé e em que ordem?",
+    "Que segurança, teste e telemetria já entram no esqueleto?",
+    "Quando o esqueleto está pronto?"
+   ],
+   "nao_cobre": [
+    "desenho de pipeline e estratégias de implantação (entrega-continua)",
+    "plataforma e ambientes (infraestrutura-e-runtime)"
+   ],
+   "cobre_obrigatorios": [
+    "esqueleto ambulante com pipeline antes das funcionalidades",
+    "variações por contexto (tabela de rigor conforme o porte)"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Steve Freeman e Nat Pryce, Growing Object-Oriented Software, Guided by Tests, cap. 4 (\"Kick-Starting the Test-Driven Cycle\") e cap. 10 (\"The Walking Skeleton\")",
+     "Jez Humble e David Farley, Continuous Delivery (2010), site do livro"
+    ],
+    "artigos": [
+     "Martin Fowler, \"Continuous Integration\""
+    ],
+    "blogs": [
+     "Gojko Adzic, \"Forget the walking skeleton, put it on crutches\" (2014)",
+     "Jeff Patton, \"The New User Story Backlog is a Map\""
+    ],
+    "sites": [
+     "The Twelve-Factor App",
+     "DORA, \"Capabilities\""
+    ]
+   },
+   "termos_busca": [
+    "walking skeleton",
+    "continuous integration",
+    "deployment pipeline",
+    "twelve-factor"
+   ]
+  },
+  {
+   "ordem": 8,
+   "slug": "linha-de-base-de-seguranca-e-identidade",
+   "titulo": "Fase 08: linha de base de segurança e identidade",
+   "escopo": "Fase 08 da construção do zero: o foco é fechar a linha de base de segurança antes de qualquer dado real entrar (modelo de ameaças completo do fluxo central, autorização por objeto e por papel, prova de isolamento, segredos, verificações no pipeline, trilha de auditoria e privacidade), aprofundando o que as fases 03 a 07 iniciaram.",
+   "perguntas_chave": [
+    "O que um adversário ou um erro nosso conseguiria fazer com dado real?",
+    "Onde fica o ponto único de autorização?",
+    "Como se prova o isolamento em toda operação?",
+    "Que verificações entram no pipeline?"
+   ],
+   "nao_cobre": [
+    "controles e técnicas de segurança (seguranca-por-design)",
+    "protocolos e modelos de autenticação e autorização (identidade-e-acesso)"
+   ],
+   "cobre_obrigatorios": [
+    "variações por contexto (tabela de rigor conforme o porte)"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Heather Adkins e outros, Building Secure and Reliable Systems (texto online)"
+    ],
+    "artigos": [
+     "Gayathri Mohan e Jim Gumbley, \"Threat Modeling Guide for Software Teams\" (martinfowler.com, 2025)"
+    ],
+    "blogs": [],
+    "sites": [
+     "Threat Modeling Manifesto",
+     "OWASP, Application Security Verification Standard (ASVS) 5.0.0",
+     "NIST, SP 800-218, Secure Software Development Framework (SSDF) versão 1.1 (2022)"
+    ]
+   },
+   "termos_busca": [
+    "threat modeling four questions",
+    "secure development framework",
+    "application security verification",
+    "least privilege"
+   ]
+  },
+  {
+   "ordem": 9,
+   "slug": "primeira-fatia-vertical-com-testes",
+   "titulo": "Fase 09: primeira fatia vertical com testes",
+   "escopo": "Fase 09 da construção do zero: o foco é entregar sobre o esqueleto a primeira fatia vertical do fluxo central, com critérios de aceite por exemplos, regra de negócio coberta nos níveis baixos de teste e definição de pronto que todas as fatias seguintes repetem.",
+   "perguntas_chave": [
+    "Qual é a primeira fatia e por quê?",
+    "Como distribuir os testes por nível?",
+    "O que entra na definição de pronto?",
+    "O que não generalizar ainda?"
+   ],
+   "nao_cobre": [
+    "técnicas de teste (testes-e-qualidade)",
+    "design de código (design-de-codigo)"
+   ],
+   "cobre_obrigatorios": [
+    "variações por contexto (tabela de rigor conforme o porte)"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Steve Freeman e Nat Pryce, Growing Object-Oriented Software, Guided by Tests, cap. 4 (\"Kick-Starting the Test-Driven Cycle\") e cap. 10 (\"The Walking Skeleton\")"
+    ],
+    "artigos": [
+     "Ham Vocke, \"The Practical Test Pyramid\" (martinfowler.com, 2018)"
+    ],
+    "blogs": [
+     "Jeff Patton, \"The New User Story Backlog is a Map\"",
+     "Martin Fowler, \"SelfTestingCode\""
+    ],
+    "sites": [
+     "DORA, \"Capabilities\""
+    ]
+   },
+   "termos_busca": [
+    "vertical slice",
+    "test pyramid",
+    "self-testing code",
+    "acceptance criteria examples"
+   ]
+  },
+  {
+   "ordem": 10,
+   "slug": "prontidao-para-operar",
+   "titulo": "Fase 10: prontidão para operar",
+   "escopo": "Fase 10 da construção do zero: o foco é tornar o sistema operável por quem não o escreveu antes de haver usuários (objetivo de nível de serviço com orçamento de erro, poucos alertas acionáveis, runbooks, restauração ensaiada, reversão ensaiada, plantão e limites de custo), aprofundando a telemetria mínima do esqueleto.",
+   "perguntas_chave": [
+    "Como sabemos que está ruim para o usuário?",
+    "Quem é avisado e o que faz?",
+    "Como voltamos atrás e como recuperamos dados?",
+    "O que pode ficar como lacuna aceita?"
+   ],
+   "nao_cobre": [
+    "telemetria, SLO, alertas e incidentes em profundidade (observabilidade-e-operacao)",
+    "padrões de resiliência (resiliencia-e-tolerancia-a-falhas)"
+   ],
+   "cobre_obrigatorios": [
+    "variações por contexto (tabela de rigor conforme o porte)"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Google, The Site Reliability Workbook, cap. 2 (\"Implementing SLOs\")",
+     "Google, Site Reliability Engineering, cap. 6 (\"Monitoring Distributed Systems\")",
+     "Google, Site Reliability Engineering, cap. 32 (\"The Evolving SRE Engagement Model\")"
+    ],
+    "artigos": [
+     "Pete Hodgson, \"Domain-Oriented Observability\" (martinfowler.com, 2019)"
+    ],
+    "blogs": [],
+    "sites": [
+     "AWS Well-Architected, \"Operational Readiness Reviews (ORR)\""
+    ]
+   },
+   "termos_busca": [
+    "production readiness review",
+    "SLO error budget",
+    "four golden signals",
+    "operational readiness review"
+   ]
+  },
+  {
+   "ordem": 11,
+   "slug": "lancamento",
+   "titulo": "Fase 11: lançamento",
+   "escopo": "Fase 11 da construção do zero: o foco é expor o sistema a usuários reais de forma gradual e reversível (ondas pequenas, critério de avanço e de recuo definido antes, carga inicial de dados conferida, suporte e comunicação prontos), tratando o lançamento como experimento que testa a hipótese do produto.",
+   "perguntas_chave": [
+    "Quem entra em cada onda?",
+    "Qual é o critério numérico de avançar, parar e reverter?",
+    "Como os dados iniciais entram e são conferidos?",
+    "Como a hipótese é medida?"
+   ],
+   "nao_cobre": [
+    "estratégias de implantação e feature flags (entrega-continua)",
+    "experimentação (produto-ux-e-processo)"
+   ],
+   "cobre_obrigatorios": [
+    "variações por contexto (tabela de rigor conforme o porte)"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Google, Site Reliability Engineering, cap. 27 (\"Reliable Product Launches at Scale\")",
+     "Google, Site Reliability Engineering, apêndice E (\"Launch Coordination Checklist\")"
+    ],
+    "artigos": [
+     "Pete Hodgson, \"Feature Toggles (aka Feature Flags)\" (martinfowler.com)"
+    ],
+    "blogs": [
+     "Danilo Sato, \"CanaryRelease\" (martinfowler.com)"
+    ],
+    "sites": [
+     "GOV.UK Service Manual, \"How the beta phase works\""
+    ]
+   },
+   "termos_busca": [
+    "launch checklist",
+    "canary release",
+    "feature toggles",
+    "private beta"
+   ]
+  },
+  {
+   "ordem": 12,
+   "slug": "evolucao",
+   "titulo": "Fase 12: evolução",
+   "escopo": "Fase 12 da construção do zero: o foco é decidir com dados de uso (perseverar, pivotar ou parar), reabrir decisões adiadas só quando o gatilho medido dispara, pagar dívida de forma deliberada e manter o sistema mutável, voltando às fases anteriores sempre que a mudança pedir.",
+   "perguntas_chave": [
+    "Perseverar, pivotar ou parar?",
+    "Que gatilho de adiamento disparou?",
+    "Que dívida pagar e quando?",
+    "Quando voltar a uma fase anterior?"
+   ],
+   "nao_cobre": [
+    "gestão de débito e arquitetura evolutiva em profundidade (decisoes-e-documentacao)",
+    "técnicas de escala (escalabilidade-e-performance)"
+   ],
+   "cobre_obrigatorios": [
+    "variações por contexto (tabela de rigor conforme o porte)"
+   ],
+   "provavel_subpasta": false,
+   "fontes_sugeridas": {
+    "livros": [
+     "Neal Ford, Rebecca Parsons e Patrick Kua, Building Evolutionary Architectures"
+    ],
+    "artigos": [
+     "Martin Fowler, \"Is Design Dead?\""
+    ],
+    "blogs": [
+     "Martin Fowler, \"Yagni\"",
+     "Joel Spolsky, \"Things You Should Never Do, Part I\" (2000)",
+     "Martin Fowler, \"StranglerFigApplication\"",
+     "Martin Fowler, \"TechnicalDebtQuadrant\""
+    ],
+    "sites": [
+     "Wikipedia, \"Lehman's laws of software evolution\"",
+     "GOV.UK Service Manual, \"How the live phase works\""
+    ]
+   },
+   "termos_busca": [
+    "evolutionary architecture",
+    "strangler fig",
+    "technical debt quadrant",
+    "rewrite from scratch"
+   ]
+  }
+ ]
+}

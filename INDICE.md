@@ -13,14 +13,16 @@ quando_ler: antes de planejar, projetar, revisar ou evoluir qualquer sistema; us
 
 Os nomes de tecnologia aparecem apenas nas Referências. As regras valem para qualquer stack.
 
-## Sequência sugerida para planejar um sistema novo
+## Sequência para construir um sistema do zero
 
-1. Planejamento e requisitos: atributos de qualidade, domínio e escopo mínimo viável.
-2. Arquitetura e estilos, depois decisões e documentação (registre as escolhas em ADRs).
-3. Banco de dados, tempo, dinheiro e identificadores, e ciclo de vida dos dados.
-4. APIs e contratos, mensageria e sistemas distribuídos, quando houver mais de um processo.
-5. Resiliência, escalabilidade, segurança e multi-tenancy.
-6. Testes, entrega contínua, infraestrutura, observabilidade e custo.
+O roteiro completo, com o que sai pronto, o que adiar e o critério para avançar de cada fase, está em [construção do zero](assuntos/construcao-do-zero/INDICE.md). Em resumo:
+
+1. **Entender:** problema e domínio; requisitos e atributos de qualidade com número; riscos e escopo mínimo.
+2. **Decidir:** só o que é caro de reverter: estrutura e dono dos dados, isolamento, identificadores, dinheiro, tempo e contratos.
+3. **Construir:** esqueleto ambulante em produção pelo pipeline; linha de base de segurança; primeira fatia vertical com testes.
+4. **Operar:** prontidão para operar, lançamento em ondas e evolução guiada por medição.
+
+As fases são focos sucessivos, não cascata: segurança, testes e operação começam nas primeiras e só se aprofundam depois.
 
 ## Assuntos
 
@@ -59,6 +61,7 @@ Legenda de status: ✅ pronto · ⏳ pendente
 | 29 | [identidade-e-acesso](assuntos/identidade-e-acesso/INDICE.md) | houver login, sessões, permissões ou identidade entre serviços | ✅ |
 | 30 | [engenharia-de-dados-e-analitica](assuntos/engenharia-de-dados-e-analitica/INDICE.md) | houver ETL, pipelines, streams, warehouse ou qualidade de dados | ✅ |
 | 31 | [geoespacial-e-localizacao](assuntos/geoespacial-e-localizacao/INDICE.md) | houver coordenadas, mapas, proximidade, geocodificação, rotas ou rastreamento | ✅ |
+| 32 | [construcao-do-zero](assuntos/construcao-do-zero/INDICE.md) | for começar um sistema novo e precisar saber o que fazer primeiro, o que adiar e quando avançar | ✅ |
 
 ## Entrevistas
 
