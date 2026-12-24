@@ -21,7 +21,7 @@ Um componente, no sentido de arquitetura, é uma unidade substituível e atualiz
 
 **Auditabilidade**: o componente registra quem pediu o quê, quando, com que resultado e por qual caminho (usuário, administrador, sistema), de forma consultável e imutável.
 
-**Isolamento do núcleo de domínio**: o domínio central não conhece o mecanismo do componente. Fala com ele por uma interface expressa na linguagem do próprio produto ("indexar documento", "enviar mensagem transacional"), não na do fornecedor ou da biblioteca.
+**Isolamento do núcleo de domínio**: o núcleo de domínio não conhece o mecanismo do componente. Fala com ele por uma interface expressa na linguagem do próprio produto ("indexar documento", "enviar mensagem transacional"), não na do fornecedor ou da biblioteca.
 
 **Construir, comprar ou integrar**: três modos de obter o componente. Construir é ter código e operação próprios. Comprar é contratar um serviço gerenciado e pagar por uso. Adotar código aberto é hospedar e operar um software de terceiros. O custo de cada um não está na adoção, está na operação e na mudança ao longo de anos.
 

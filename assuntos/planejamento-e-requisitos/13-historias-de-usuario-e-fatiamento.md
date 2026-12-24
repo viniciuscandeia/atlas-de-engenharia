@@ -171,7 +171,7 @@ TAREFAS:      buscar | ver detalhe   | adicionar | revisar  | informar | confirm
 **2. Fatia 1, cada história vertical (interface, regra, persistência, integração, teste):**
 
 - "Cliente busca produto por nome e vê resultado" (um critério, dados de teste carregados à mão).
-- "Cliente compra 1 unidade de 1 produto com 1 meio de pagamento e vê confirmação" (sem frete, sem cupom, estoque fixo).
+- "Cliente compra 1 unidade de 1 produto com 1 meio de pagamento e vê confirmação" (sem frete, sem cupom, estoque em planilha atualizada à mão).
 - "Cliente consulta o status do pedido" (status fixo: confirmado).
 
 **3. Divisões aplicadas.**
@@ -186,11 +186,12 @@ TAREFAS:      buscar | ver detalhe   | adicionar | revisar  | informar | confirm
 ```
 História: Cliente compra 1 unidade com 1 meio de pagamento
 Como cliente cadastrado, quero pagar um pedido de 1 item, para receber a confirmação da compra.
-Restrição deliberada: 1 item, 1 meio de pagamento, sem frete/cupom.
+Restrição deliberada: 1 item, 1 meio de pagamento, sem frete/cupom; o sistema não altera o estoque.
 Confirmação (exemplos):
-  dado carrinho com 1 item disponível; ao pagar com meio válido -> pedido "confirmado", estoque -1
-  dado meio de pagamento recusado -> pedido "não confirmado", estoque inalterado
-Fora desta fatia (histórias seguintes): 2º meio, quantidade >1, frete, cupom, e-mail.
+  dado carrinho com 1 item disponível; ao pagar com meio válido -> pedido "confirmado"
+  dado meio de pagamento recusado -> pedido "não confirmado", nada cobrado
+Fora desta fatia (histórias seguintes): 2º meio, quantidade >1, frete, cupom, e-mail,
+  baixa automática de estoque.
 ```
 
 **5. Requisitos não funcionais.** "Dados de cartão nunca persistidos em claro" e "toda ação de pedido é auditável" aplicam-se a todas as histórias de pagamento: entram como critério de pronto com verificação objetiva, não como história isolada. "Trilha de auditoria de pedidos" só vira história própria se o trabalho de construir o mecanismo for grande e compartilhado, e nesse caso entra dentro da primeira fatia que o exija.

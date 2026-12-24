@@ -29,7 +29,7 @@ relacionados: [arquitetura-e-estilos/01-fundamentos-de-estilos-arquiteturais, ar
 | **Escritor de dados** | Consome mensagens da bomba e aplica as mudanças no banco. Junto com o leitor, forma uma camada de abstração de dados que isola as unidades do esquema físico. |
 | **Leitor de dados** | Carrega dados do banco para as unidades por uma bomba reversa. Só é usado em casos restritos: todas as unidades de um conjunto caíram, todas foram reimplantadas, ou é preciso um dado arquivado que não está na memória. |
 
-**Fluxo de uma escrita.** (1) a grade de mensagens entrega a requisição a uma unidade; (2) a unidade altera o estado em memória; (3) o motor da grade replica a alteração para as unidades irmãs (síncrona ou assincronamente, conforme a configuração, ver Regras); (4) a unidade publica na bomba de dados uma mensagem de mudança (inclusão, alteração, exclusão; alterações levam só os campos mudados); (5) o escritor de dados aplica no banco; (6) a resposta ao usuário foi dada no passo 2 ou 3, sem esperar 5. O banco fica **eventualmente consistente** com a memória.
+**Fluxo de uma escrita.** (1) a grade de mensagens entrega a requisição a uma unidade; (2) a unidade altera o estado em memória; (3) o motor da grade replica a alteração para as unidades irmãs (síncrona ou assincronamente, conforme a configuração, ver Regras); (4) a unidade publica na bomba de dados uma mensagem de mudança (inclusão, alteração, exclusão; alterações podem levar só os campos mudados, e então o escritor precisa aplicar todas, na ordem e sem lacuna, ou o registro completo, e então basta aplicar a versão maior); (5) o escritor de dados aplica no banco; (6) a resposta ao usuário sai sem esperar 5: depois do passo 3, com menor latência, ou depois do 4, para que o confirmado já esteja na bomba. O banco fica **eventualmente consistente** com a memória.
 
 **Duas topologias de dados em memória.**
 
@@ -50,7 +50,7 @@ taxa_colisao = N * (TA^2 / S) * LR
 
 Exemplo-base: N=5, TA=20/s, S=50.000 linhas, LR=0,1 s dá 0,004 colisões/s, ou cerca de 14,4 por hora em 72.000 atualizações (≈0,02%). Sensibilidade: LR de 1 ms cai para 0,144/h (fator 100); 2 instâncias em vez de 5 dá 5,76/h; conjunto de 10.000 linhas sobe para 72/h (≈0,1%). Leituras: a taxa **sobe** com mais instâncias, com mais atualizações (quadraticamente), com menor tamanho do conjunto e com maior latência. Sem medição, assumir latência de 100 ms para planejamento. Calcular três cenários (mínimo, normal, pico) e decidir pelo pico. É uma estimativa de ordem de grandeza, não um modelo exato: as fontes usam unidades inconsistentes para TA e o resultado depende de distribuição real das chaves.
 
-**Falhas, aquecimento a frio e recarga.** Como a bomba é assíncrona, atualizações aceitas na memória mas ainda não aplicadas no banco formam a **janela de perda**: se todas as unidades que detêm esses dados caírem antes do escritor aplicá-los, a alteração se perde. Falha de uma unidade isolada não perde dados (as irmãs têm o estado); falha de todo o conjunto força recarga a partir do banco pelo leitor de dados, caminho que o estilo foi desenhado para evitar e que é lento: um bloqueio elege uma instância temporária como dona do cache, ela requisita e carrega os dados, e as demais aguardam a liberação. Partida a frio (primeira implantação ou reimplantação total) usa o mesmo caminho. Unidades novas em um sistema saudável **não** vão ao banco: copiam o estado de uma irmã.
+**Falhas, aquecimento a frio e recarga.** A **janela de perda** são as alterações aceitas na memória e ainda não publicadas na bomba: se todas as unidades que detêm esses dados caem nesse intervalo, elas somem. O que já está em uma bomba durável sobrevive e será aplicado; se a bomba não é durável, o que ela ainda não entregou também entra na janela. Atraso da bomba, por si só, é defasagem do banco, não perda. Falha de uma unidade isolada não perde dados (as irmãs têm o estado); falha de todo o conjunto força recarga a partir do banco pelo leitor de dados, caminho que o estilo foi desenhado para evitar e que é lento: um bloqueio elege uma instância temporária como dona do cache, ela espera a bomba daquele conjunto esvaziar, carrega os dados com suas versões, e as demais aguardam a liberação. Carregar antes de a bomba esvaziar traz estado antigo e faz a memória divergir do banco quando as mensagens pendentes são aplicadas. Partida a frio (primeira implantação ou reimplantação total) usa o mesmo caminho. Unidades novas em um sistema saudável **não** vão ao banco: copiam o estado de uma irmã.
 
 **Relação com o modelo de atores.** Ator é uma entidade com estado privado que só interage por mensagens e, ao receber uma, pode enviar mensagens, criar atores e definir o comportamento para a próxima. Não há estado global compartilhado nem bloqueios entre atores. É uma alternativa de estado em memória distribuído que resolve o mesmo problema (tirar o estado do banco central e do caminho síncrono) por um caminho diferente: em vez de dados replicados em um espaço comum com colisões possíveis, **cada entidade tem um dono único que serializa o acesso a ela**. Colisões de dados desaparecem por construção, ao custo de rotear toda mensagem ao dono da entidade e de tratar a persistência por entidade (frequentemente com registro de eventos, ver [Event sourcing](./16-event-sourcing/INDICE.md)). O estilo baseado em espaço é "dados em primeiro plano, unidades intercambiáveis"; o de atores é "entidade em primeiro plano, dono único". O princípio de sistemas reativos (comunicação por mensagens, elasticidade, resiliência, sem pontos centrais de contenção) é comum às duas abordagens.
 
@@ -63,10 +63,10 @@ Exemplo-base: N=5, TA=20/s, S=50.000 linhas, LR=0,1 s dá 0,004 colisões/s, ou 
 1. **DEVE** justificar o estilo por medição ou projeção de pico de concorrência que o banco (mesmo escalado e com cache) não suporta. Porque: é um dos estilos mais caros e complexos; adotá-lo sem o problema é prejuízo certo.
 2. **DEVE** tirar o banco do caminho síncrono da transação: a unidade de processamento responde com base em memória e nunca consulta o banco no fluxo normal. Porque: manter a leitura ou a escrita síncrona no banco reintroduz o gargalo que o estilo existe para remover.
 3. **DEVE** persistir por bomba de dados assíncrona, com entrega garantida e ordem FIFO por entidade, e escritores idempotentes. Porque: reentregas após falha são esperadas, e a ordem preserva o estado final correto.
-4. **DEVE** declarar e aceitar explicitamente a janela de perda (dados na memória ainda não aplicados no banco) e a consistência eventual entre memória e banco. Porque: se o negócio não tolera perder nenhuma transação aceita, este estilo (ou esta configuração de persistência) não serve.
+4. **DEVE** declarar e aceitar explicitamente a janela de perda (alterações na memória ainda não publicadas na bomba, mais o conteúdo da bomba se ela não for durável) e a consistência eventual entre memória e banco. Porque: se o negócio não tolera perder nenhuma transação aceita, este estilo (ou esta configuração de persistência) não serve.
 5. **DEVE** estimar colisões de dados antes de escolher topologia replicada, usando taxa de pico e latência medida (ou 100 ms por padrão). Porque: colisão silenciosa corrompe estado sem erro visível.
 6. **DEVE** escolher topologia por conjunto de dados, não pelo sistema inteiro: replicada para dados pequenos, estáveis e de leitura intensiva; particionada com cópias de reserva para dados grandes ou de alta escrita. Porque: cada topologia otimiza um eixo diferente (leitura local e tolerância a falhas contra consistência e capacidade).
-7. **DEVE** garantir que uma unidade nova obtenha estado de uma unidade irmã, e que a recarga completa pelo leitor de dados seja um caminho raro, protegido por bloqueio de dono único e testado. Porque: recarga simultânea por várias unidades sobrecarrega o banco e gera estado divergente.
+7. **DEVE** garantir que uma unidade nova obtenha estado de uma unidade irmã, e que a recarga completa pelo leitor de dados seja um caminho raro, protegido por bloqueio de dono único, iniciado só com a bomba do conjunto vazia, e testado. Porque: recarga simultânea por várias unidades sobrecarrega o banco, e recarga com mensagens pendentes ressuscita estado antigo.
 8. **DEVE** isolar as unidades do esquema físico por uma camada de leitores e escritores de dados. Porque: mudanças de esquema do banco não devem exigir reimplantar as unidades.
 9. **DEVE** automatizar a criação e a destruição de unidades pelo gerente de implantação com base em métricas, e antecipar picos conhecidos com escala programada. Porque: o pico começa mais rápido do que a reação reativa.
 10. **DEVERIA** manter conjuntos replicados abaixo de algumas dezenas a poucas centenas de megabytes e limitar o número de réplicas por conjunto. Porque: tamanho e número de réplicas multiplicam custo de sincronização, de memória e de partida de unidades novas.
@@ -85,7 +85,7 @@ Exemplo-base: N=5, TA=20/s, S=50.000 linhas, LR=0,1 s dá 0,004 colisões/s, ou 
 |---|---|---|
 | Pico de concorrência é extremo, imprevisível, e o banco (escalado, com cache) não suporta a carga síncrona | Considere o estilo baseado em espaço para o subsistema afetado | Serviços sem estado, cache e escala do banco (ver [escalabilidade-e-performance](../escalabilidade-e-performance/)) |
 | O gargalo é leitura repetida | Cache em frente ao banco | Estilo baseado em espaço só se escrita também for o gargalo |
-| Não se tolera perder nenhuma atualização aceita | Persistência síncrona (descartar o estilo no caminho crítico) ou registro durável de eventos antes de responder | Aceitar a janela de perda, mensurada e documentada |
+| Não se tolera perder nenhuma atualização aceita | Persistência síncrona (descartar o estilo no caminho crítico) ou publicação na bomba durável antes de responder | Aceitar a janela de perda, mensurada e documentada |
 | Conjunto de dados pequeno, estável, leitura intensiva, taxa de escrita baixa | Topologia replicada | Particionada com cópias de reserva |
 | Conjunto grande ou taxa de escrita alta | Particionada com cópias de reserva e roteamento por chave | Replicada só se a estimativa de colisões e o custo de memória forem aceitáveis |
 | Estimativa de colisões no pico é inaceitável | Reduzir réplicas, particionar por chave, reduzir latência de replicação, ou trocar para dono único por entidade | Aceitar colisões e definir regra de reconciliação (ver [sistemas-distribuidos-e-consistencia](../sistemas-distribuidos-e-consistencia/)) |
@@ -103,12 +103,12 @@ Exemplo-base: N=5, TA=20/s, S=50.000 linhas, LR=0,1 s dá 0,004 colisões/s, ou 
 
 - [ ] O pico projetado de concorrência foi medido ou estimado e comparado com o limite do banco escalado e com cache?
 - [ ] Foi descartada, com número, a alternativa de serviços sem estado com cache e escala do banco?
-- [ ] A perda máxima aceitável (janela da bomba) foi acordada com o negócio?
+- [ ] A perda máxima aceitável (alterações não publicadas na bomba) foi acordada com o negócio?
 - [ ] Cada conjunto de dados tem topologia (replicada ou particionada), tamanho estimado e taxa de escrita no pico?
 - [ ] A taxa de colisões foi calculada para mínimo, normal e pico, com latência medida ou 100 ms?
 - [ ] Existe chave de afinidade para roteamento e partição?
 - [ ] A bomba de dados tem contrato de mensagem, ordem por entidade, entrega garantida e escritor idempotente?
-- [ ] O caminho de recarga a frio (leitor de dados, bloqueio de dono único) está desenhado e dimensionado?
+- [ ] O caminho de recarga a frio (espera da bomba, leitor de dados, bloqueio de dono único) está desenhado e dimensionado?
 - [ ] Gerente de implantação tem métricas de escala e escala programada para picos conhecidos?
 - [ ] Custo de memória (réplicas x tamanho x unidades) está orçado?
 - [ ] Há estratégia de teste de pico, falha e recarga, e ambiente capaz de executá-la?
@@ -154,7 +154,8 @@ Cenário: venda de ingressos com abertura simultânea para dezenas de milhares d
 grade_de_mensagens   -> roteia por id_evento a uma unidade dona
 unidade_de_processamento[N]
     dados replicados:   evento{id, nome, preco_base}
-    dados particionados: assento{id_evento, id_assento, estado, reserva_ate}
+    dados particionados: assento{id_evento, id_assento, estado, id_cliente, reserva_ate,
+                                 versao, publicada_ate}
                          primario + 1 backup por particao
 bomba_de_dados[assento] -> escritor_de_dados -> banco_relacional
 leitor_de_dados          -> usado só em recarga a frio
@@ -162,36 +163,56 @@ gerente_de_implantacao   -> escala N por latencia p95 e por agenda (antes da abe
 
 // Reserva de assento (caminho sincrono, sem banco)
 funcao reservar(id_evento, id_assento, id_cliente):
-    unidade = rotear(id_evento)                  // dono da particao
+    unidade = rotear(id_evento)                  // dono da particao; processa um pedido por vez por assento
     assento = unidade.memoria.assento[id_evento, id_assento]
-    se assento.estado != "livre":
+    vencida = assento.estado == "reservado" e assento.reserva_ate < agora()
+    se assento.estado == "reservado" e nao vencida e assento.id_cliente == id_cliente:
+        // repeticao do mesmo cliente: nao cria outra reserva, so garante a publicacao abaixo
+    senao se assento.estado == "livre" ou vencida:
+        novo = copia de assento com {estado: "reservado", id_cliente, reserva_ate: agora() + 10min,
+                                     versao: assento.versao + 1}   // publicada_ate continua a antiga
+        se nao backup.copiar(novo, epoca_da_particao): retornar "tente de novo"
+                                                 // backup promovido recusa epoca antiga;
+                                                 // na mesma epoca, a copia nova substitui a anterior
+        unidade.memoria.assento[id_evento, id_assento] = novo; assento = novo   // so vale depois de aceito pelo backup
+    senao:
         retornar "indisponivel"
-    assento.estado = "reservado"; assento.reserva_ate = agora() + 10min
-    // primario atualiza; backup recebe a copia antes de confirmar
-    bomba_de_dados.publicar({tipo: "alterar", chave: [id_evento, id_assento],
-                             campos: {estado, reserva_ate}, versao: assento.versao++})
-    retornar "ok"
+    se nao publicar(assento): retornar "tente de novo"    // resultado incerto; a reserva fica e a
+                                                          // repeticao do cliente termina o caminho
+    retornar "ok"                                         // "ok" implica alteracao na bomba duravel
 
-// Escritor (idempotente, ordenado por chave)
+funcao publicar(assento):
+    se assento.publicada_ate >= assento.versao: retornar verdadeiro
+    confirmou = bomba_de_dados.publicar({chave: [id_evento, id_assento], versao: assento.versao,
+                                         registro: {estado, id_cliente, reserva_ate}})   // registro completo
+    se confirmou: assento.publicada_ate = assento.versao
+    retornar confirmou
+
+// Queda do primario: o backup assume com epoca maior e, antes de atender, publica todo assento com
+// publicada_ate < versao. Mensagem repetida nao faz mal ao escritor.
+
+// Escritor (idempotente; o registro completo permite pular versoes)
 funcao aplicar(msg):
-    se msg.versao <= banco.versao_de(msg.chave): ignorar    // reentrega
-    banco.atualizar(msg.chave, msg.campos, msg.versao)
+    gravar msg.registro e msg.versao onde chave == msg.chave e versao < msg.versao   // uma so operacao
 
 // Estimativa de colisao antes de replicar um conjunto
 N=5, TA=20/s (pico), S=50000, LR=0.1s
 taxa = N * (TA^2 / S) * LR = 0.004/s  (~14.4/h)
 // aceitavel? se nao: reduzir N, particionar por chave ou usar dono unico
 
-// Recarga a frio
+// Recarga a frio (nenhuma copia do conjunto em memoria)
 funcao recarregar(conjunto):
-    se obter_bloqueio(conjunto):                 // uma instancia vira dona temporaria
-        dados = leitor_de_dados.carregar(conjunto)
-        memoria.popular(dados); liberar_bloqueio(conjunto)
+    se obter_bloqueio(conjunto, com_validade):   // uma instancia vira dona temporaria
+        recusar reservas do conjunto             // "tente de novo" ate terminar
+        aguardar bomba_de_dados[conjunto] vazia e aplicada pelo escritor
+        dados = leitor_de_dados.carregar(conjunto)        // com as versoes gravadas
+        memoria.popular(dados, epoca = nova_epoca(conjunto))
+        liberar_bloqueio(conjunto)               // so agora volta a aceitar reservas
     senao:
         aguardar_liberacao(conjunto); copiar_de_irma(conjunto)
 ```
 
-Neste desenho a reserva nunca toca o banco no caminho síncrono; a perda máxima é o conteúdo da bomba ainda não aplicado se primário e backup caírem juntos, risco que o negócio deve aceitar de forma explícita (ou mitigar com confirmação em duas cópias, que já ocorre aqui).
+Neste desenho a reserva nunca toca o banco no caminho síncrono, e todo "ok" já está na bomba durável. Se primário e backup caírem juntos, somem só reservas que não chegaram a ser confirmadas ao cliente. O preço é somar ao tempo de resposta a cópia no backup e a publicação. Responder antes de publicar é mais rápido e abre a janela de perda, que o negócio deve aceitar de forma explícita.
 
 ## Referências
 

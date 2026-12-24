@@ -168,14 +168,14 @@ A **simulação de Monte Carlo** sorteia, milhares de vezes, valores da vazão h
 item  a   m   b    E=(a+4m+b)/6   DP=(b-a)/6
 A     2   4   12   5.0            1.67
 B     3   5   9    5.3            1.00
-C     1   2   10   3.0            1.50
+C     1   2   10   3.2            1.50
 
-E_total  = 5.0 + 5.3 + 3.0 = 13.3
+E_total  = 5.0 + 5.3 + 3.2 = 13.5
 DP_total = raiz(1.67^2 + 1.00^2 + 1.50^2) = raiz(6.03) = 2.46   (supõe independência)
-faixa ~90%: 13.3 ± 1.645*2.46  ->  9.3 a 17.4 dias-pessoa
+faixa ~90%: 13.5 ± 1.645*2.46  ->  9.5 a 17.5 dias-pessoa
 ```
 
-Ressalva: se A, B e C compartilham a mesma dependência, o desvio real é maior. Some um buffer pela correlação, e não pela independência. Para comprometer externamente, escolha o limite superior da faixa e não o valor central.
+Ressalva: com três itens a aproximação normal é grosseira, e a faixa é só ilustrativa. Se A, B e C compartilham a mesma dependência, o desvio real é maior. Some um buffer pela correlação, e não pela independência. Para comprometer externamente, escolha o limite superior da faixa e não o valor central.
 
 **2. Previsão por vazão com simulação (pseudocódigo)**
 
@@ -193,8 +193,15 @@ função simular(restantes, historico, crescimento, N = 10000):
             faltam = faltam - amostra_aleatoria(historico)
             faltam = faltam + amostra_aleatoria(crescimento)
             periodos = periodos + 1
-        resultados.adicionar(periodos)
-    retornar percentil(resultados, [50, 70, 85, 95])
+        se faltam > 0:
+            resultados.adicionar(INFINITO)      // não terminou: LIMITE não é prazo
+        senão:
+            resultados.adicionar(periodos)
+    para cada p em [50, 70, 85, 95]:
+        v = valor na posição teto(p/100 * N) de resultados em ordem crescente
+        previsao[p] = v, se v < INFINITO
+                      senão "não converge em LIMITE períodos: o escopo cresce perto da vazão ou acima dela"
+    retornar previsao
 
 saída exemplo:  p50 = 6 períodos, p70 = 7, p85 = 8, p95 = 10
 comunicação:    "50% de chance de terminar em 6 períodos ou menos; 85% em 8 ou menos."

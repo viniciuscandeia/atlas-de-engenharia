@@ -275,16 +275,16 @@ export const fronteirasDoDominio = {
       short: 'Mapa',
       title: 'Nem toda parte merece o mesmo cuidado',
       body: [
-        'Três partes são três modelos para manter. Gaste onde a empresa ganha: a operação da carga (rota, prazo, tentativas) é o **subdomínio central** da Serrano. O faturamento é de suporte; a folha de pagamento é genérica e se compra pronta.',
+        'Três partes são três modelos para manter. Gaste onde a empresa ganha: a operação da carga (rota, prazo, tentativas) é o **subdomínio núcleo** da Serrano. O faturamento é de suporte; a folha de pagamento é genérica e se compra pronta.',
         'O **mapa de contextos** mostra quem depende de quem: o faturamento depende da operação ("carga entregue"), e a operação, da cotação ("frete fechado").',
         'A bola de lama não se reforma por dentro: as partes novas falam com a tabela de 94 colunas só por uma tradução, e ela para de crescer.',
       ],
       conceitos: [
         {
           id: 'subdominio-central',
-          termo: 'Subdomínio central, de suporte e genérico',
-          texto: 'O central é o que diferencia a empresa e merece o melhor modelo e o melhor time. O de suporte é necessário, mas comum. O genérico (folha, e-mail) se compra pronto.',
-          formas: ['subdomínio central', 'subdomínios centrais'],
+          termo: 'Subdomínio núcleo, de suporte e genérico',
+          texto: 'O núcleo é o que diferencia a empresa e merece o melhor modelo e o melhor time. O de suporte é necessário, mas comum. O genérico (folha, e-mail) se compra pronto.',
+          formas: ['subdomínio núcleo', 'subdomínios núcleo'],
         },
         {
           id: 'mapa-de-contextos',
@@ -355,7 +355,7 @@ export const fronteirasDoDominio = {
       title: 'A palavra mostra a fronteira',
       body: [
         'A **linguagem do domínio** leva as palavras do negócio para o código. Onde a **mesma palavra tem sentidos diferentes**, passa a fronteira de um **contexto delimitado**: cotação, operação da carga e faturamento. As quebras caíram de 3 para ≈ 0,5 por trimestre.',
-        'O **subdomínio central** recebe o melhor cuidado, e o **mapa de contextos** diz quem depende de quem. A **grande bola de lama** fica cercada. A próxima lição separa, dentro da operação, o jeito de gravar do jeito de mostrar.',
+        'O **subdomínio núcleo** recebe o melhor cuidado, e o **mapa de contextos** diz quem depende de quem. A **grande bola de lama** fica cercada. A próxima lição separa, dentro da operação, o jeito de gravar do jeito de mostrar.',
       ],
       callout: { tone: 'ideia', text: 'Antes de perguntar "quantos serviços?", pergunte "onde a palavra muda de sentido?".' },
       diff: [],
@@ -2115,7 +2115,7 @@ export const integracaoPorArquivoELote = {
       recommended: 'conferir',
       explanation: [
         'Erro de estrutura, sequência ou totais faz **rejeitar o arquivo inteiro**; erro numa nota, **só a linha**. Aqui o rodapé fecha exato, sem a folga do módulo 22: é o mesmo arquivo, com as mesmas linhas, e não dois sistemas medindo em horas diferentes.',
-        'O número segue o módulo 16: esperado é o último + 1; menor ou igual é repetição, maior é lacuna. E a **remessa e retorno** fecha o ciclo: o embarcador manda de novo só o que faltou.',
+        'O número segue o módulo 16: esperado é o último + 1; menor ou igual é repetição, maior é lacuna. O arquivo recusado também gasta o número dele: o corrigido vem com o próximo, senão a fila para nele. E a **remessa e retorno** fecha o ciclo: o embarcador manda, em arquivo de número novo, só o que faltou.',
       ],
       diff: [
         { op: '+', text: 'Confere número, contagem e soma antes de aplicar' },
@@ -2133,7 +2133,7 @@ export const integracaoPorArquivoELote = {
         trace: [
           { link: 'arquivo-leitor', kind: 'req', note: 'sem rodapé: recusado' },
           { link: 'leitor-retorno', kind: 'falha', note: 'arquivo recusado' },
-          { link: 'retorno-embarcadores', kind: 'res', note: 'mande de novo' },
+          { link: 'retorno-embarcadores', kind: 'res', note: 'corrija e mande com número novo' },
         ],
       },
       aprofundar: ['integracao-e-legado/12-integracao-por-arquivo', 'integracao-e-legado/11-reconciliacao-com-sistemas-externos'],

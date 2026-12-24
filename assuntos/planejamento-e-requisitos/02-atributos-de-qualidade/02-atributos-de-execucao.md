@@ -63,7 +63,7 @@ Escopo: o que cada atributo **significa** e **exige do sistema**. Táticas para 
   - **Tolerância a falhas**: operar como pretendido apesar de falhas de hardware ou software.
   - **Recuperabilidade**: após interrupção ou falha, recuperar os dados afetados e restaurar o estado desejado.
 - **Vocabulário de dependabilidade** (taxonomia do SEI): **falha** (o sistema se afasta do comportamento esperado), **erro** (estado que pode levar a falha se não corrigido), **falta** (causa suposta do erro). Meios: prevenção, remoção, previsão e tolerância a faltas.
-- **Disponibilidade x confiabilidade.** Disponibilidade é prontidão para uso; confiabilidade é continuidade sem interrupção. Um sistema que cai por 1 s a cada minuto e volta em 1 s tem alta disponibilidade e baixa confiabilidade para uma sessão longa.
+- **Disponibilidade x confiabilidade.** Disponibilidade é prontidão para uso; confiabilidade é continuidade sem interrupção. Um sistema que cai por 1 ms a cada hora tem disponibilidade acima de 99,9999% e, mesmo assim, baixa confiabilidade para uma sessão que dura horas e não tolera interrupção.
 - **O que exige do sistema.** Modelo de falhas declarado (o que pode falhar e como), tratamento explícito de cada modo, idempotência de operações repetíveis, estado recuperável (dados e fluxo), limites de dano (isolamento de falha).
 - **Medidas típicas.** Tempo médio até falha, tempo médio de reparo, objetivo de ponto de recuperação (quanto dado se aceita perder) e objetivo de tempo de recuperação (quanto tempo parado se aceita), taxa de erro por operação.
 
@@ -135,7 +135,7 @@ Escopo: o que cada atributo **significa** e **exige do sistema**. Táticas para 
 8. **DEVERIA** declarar as dimensões de crescimento (usuários, dados, eventos, parceiros) e o horizonte. Porque: escalar uma dimensão não escala as demais.
 9. **DEVERIA** fixar contratos de interoperabilidade como requisito, com política de versão. Porque: integração é a primeira fonte de acoplamento e de falha em cadeia.
 10. **DEVERIA** separar a parte arquitetural de usabilidade (desfazer, cancelar, feedback) da parte de projeto de interface. Porque: só a primeira vira restrição estrutural.
-11. **EVITAR** perseguir nove noves sem custo e necessidade declarados. Porque: cada nove adicional multiplica redundância, complexidade operacional e custo.
+11. **EVITAR** pedir um nove a mais sem declarar o custo da indisponibilidade e o custo de atendê-lo. Porque: cada nove adicional multiplica redundância, complexidade operacional e custo.
 12. **EVITAR** declarar "tempo real" quando o requisito é "rápido". Porque: tempo real é cumprir prazos individuais com previsibilidade; confundir os dois leva a soluções erradas.
 
 ## Decisões

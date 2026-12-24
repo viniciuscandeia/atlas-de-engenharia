@@ -179,16 +179,21 @@ Fatia de escrita com regra no domínio compartilhado:
 
 ```
 fatia criar-pedido:
-  entrada:  { idCliente, itens[{idProduto, quantidade}] }
+  entrada:  { idComando, idCliente, itens[{idProduto, quantidade}] }
   saida:    { idPedido }
   executar(entrada, contexto):
     validar(entrada)                          # regras de forma: obrigatório, faixa
     cliente = contexto.dados.carregar_cliente(entrada.idCliente)
     pedido  = Pedido.criar(cliente, entrada.itens)   # invariantes e desconto vivem no domínio
-    contexto.dados.salvar(pedido)
-    contexto.mensagens.publicar(PedidoCriado(pedido.id))   # efeito para outras funcionalidades
+    em transação:                             # pedido e evento juntos; envio depois do commit
+      contexto.dados.registrar_comando(entrada.idComando, pedido.id)
+        em chave repetida: reverter e retornar o idPedido já gravado   # reenvio não cria outro pedido
+      contexto.dados.salvar(pedido)
+      contexto.saida.registrar(PedidoCriado(pedido.id))    # efeito para outras funcionalidades
     retornar { idPedido: pedido.id }
 ```
+
+O evento vai para a saída transacional porque publicar depois de salvar perde o evento se o processo cai entre os dois ([outbox](../sistemas-distribuidos-e-consistencia/14-escrita-dupla-e-outbox.md)).
 
 Regra de compartilhamento aplicada:
 

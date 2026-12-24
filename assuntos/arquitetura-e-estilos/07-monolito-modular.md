@@ -33,8 +33,14 @@ O monolito modular entrega a maior parte do benefício estrutural dos serviços 
 **Três níveis de isolamento de dados** (do mais fraco ao mais forte, todos dentro do mesmo sistema):
 
 1. Tabelas no mesmo esquema, separadas só por convenção de nome. Degrada com o crescimento.
-2. **Esquema (espaço de nomes) por módulo** no mesmo banco, com credencial por módulo. É o ponto de partida recomendado.
+2. **Esquema (espaço de nomes) por módulo** no mesmo banco, com um papel de acesso por módulo quando o banco permite trocar de papel dentro da transação (ver "Papel por módulo e transação única"). É o ponto de partida recomendado.
 3. **Banco separado por módulo**, ainda dentro de um único monolito. Isolamento rígido; custo operacional maior; é o passo que prepara a extração de fato.
+
+**Papel por módulo e transação única.** Uma transação vive em uma conexão, e a conexão entra no banco com uma credencial. Se a credencial de cada módulo só enxerga o próprio esquema, não existe transação que grave em dois módulos. Há três saídas, e só as duas primeiras mantêm a transação única:
+
+1. **Troca de papel na transação**, se o banco oferecer: a aplicação conecta com um papel sem acesso direto a nenhuma tabela, autorizado a assumir o papel de cada módulo. A fachada do módulo assume o papel dele ao entrar e restaura o anterior ao sair, com efeito limitado à transação. Isso pega o acesso acidental a esquema alheio; não é isolamento contra código hostil, porque qualquer código na conexão pode trocar de papel.
+2. **Uma credencial da aplicação** com acesso a todos os esquemas, e isolamento garantido por teste de dependência e de consultas no pipeline. Mantém a transação única.
+3. **Credencial e conexão por módulo**, com transações por módulo e passos repetíveis. Isolamento real, sem transação única; é o desenho de quem vai extrair o módulo.
 
 A mecânica de esquemas e permissões no banco é tratada em [banco-de-dados](../banco-de-dados/INDICE.md) e a propriedade de dados entre serviços em [11-dados-em-arquiteturas-de-servicos](./11-dados-em-arquiteturas-de-servicos.md).
 
@@ -63,7 +69,7 @@ A mecânica de esquemas e permissões no banco é tratada em [banco-de-dados](..
 11. **DEVE** dar a cada módulo propriedade exclusiva dos seus dados: nenhum outro módulo lê ou escreve nas suas estruturas, mesmo estando no mesmo banco. Porque: é o acoplamento mais difícil de desfazer e a parte mais difícil de uma extração futura.
 12. **DEVE** proibir chaves estrangeiras e junções entre estruturas de módulos diferentes. Dentro de um módulo, ambas são permitidas. Porque: uma chave estrangeira cruzada impede separar os dados, e uma junção cruzada acopla consultas à estrutura interna do outro módulo.
 13. **DEVE** obter dados de outro módulo pela interface pública, ou por um modelo de leitura próprio mantido por eventos, nunca pela consulta direta. Porque: preserva o encapsulamento do esquema.
-14. **DEVERIA** usar um esquema por módulo com credencial própria e permissão restrita a esse esquema, como padrão inicial. Porque: transforma a regra em barreira técnica e deixa evidente a que módulo cada estrutura pertence.
+14. **DEVERIA** usar um esquema por módulo como padrão inicial e, para impor o acesso, um papel por módulo assumido dentro da transação, se o banco permitir; se não, uma credencial da aplicação com teste automático de consultas. **EVITAR** credencial e conexão separadas por módulo enquanto valer a transação única da regra 21. Porque: o esquema deixa evidente a que módulo cada estrutura pertence, e conexões separadas não compartilham transação.
 15. **DEVERIA** guardar, no módulo consumidor, o identificador do registro do outro módulo como valor simples (sem restrição referencial), validando existência pela interface pública quando necessário. Porque: mantém a referência sem acoplar a estrutura.
 
 **Comunicação**
@@ -76,8 +82,8 @@ A mecânica de esquemas e permissões no banco é tratada em [banco-de-dados](..
 **Transações**
 
 20. **DEVE** decidir explicitamente, para cada operação que altera dois ou mais módulos, entre uma única transação local e uma sequência de transações com compensação (ver tabela em Decisões). Porque: sem decisão, cada equipe improvisa uma variante diferente.
-21. **DEVERIA** preferir uma única transação do banco por operação de negócio, mesmo atravessando módulos, enquanto o banco for um só e a extração não for iminente. Porque: dá atomicidade e isolamento sem compensação, outbox ou idempotência; o acoplamento fica na demarcação da transação, não nos dados. Uma transação que cobre esquemas de módulos diferentes não viola a proibição de junções e chaves cruzadas, pois nada nos dados é compartilhado.
-22. **DEVE**, quando observadores em processo reagem a um evento dentro da mesma operação, executá-los dentro da transação dessa operação. Porque: preserva a atomicidade; observadores fora da transação criam consistência eventual sem mecanismo de entrega que a sustente.
+21. **DEVERIA** preferir uma única transação do banco por operação de negócio, mesmo atravessando módulos, enquanto o banco for um só e a extração não for iminente. Esta é a exceção (b) da regra 16 de [agregados](../design-de-codigo/13-agregados.md) à regra de um agregado por transação: um registro vale para o sistema inteiro, cada agregado mantém suas invariantes e sua versão conferida na gravação, os agregados são gravados em ordem fixa de identificador, nenhuma chamada remota roda dentro da transação, e a exceção acaba quando um dos módulos vira candidato a serviço. Porque: dá atomicidade e isolamento entre módulos sem compensação nem mensageria; o acoplamento fica na demarcação da transação, não nos dados. Uma transação que cobre esquemas de módulos diferentes não viola a proibição de junções e chaves cruzadas, pois nada nos dados é compartilhado.
+22. **DEVE**, quando observadores em processo reagem a um evento dentro da mesma operação, executá-los dentro da transação dessa operação; se a reação tem efeito externo, o observador grava ali só o pedido durável, e o envio ocorre depois do commit. Porque: preserva a atomicidade; observadores fora da transação criam consistência eventual sem mecanismo de entrega que a sustente.
 23. **DEVERIA**, ao optar por transações separadas, estruturar a operação com um primeiro passo que concentra as regras de negócio que podem falhar e passos seguintes que nunca falham por regra (só por infraestrutura) e podem ser repetidos. Porque: elimina a necessidade de compensações.
 
 **Manutenção das fronteiras ao longo do tempo**
@@ -105,9 +111,11 @@ A mecânica de esquemas e permissões no banco é tratada em [banco-de-dados](..
 | Módulo precisa do resultado de outro para continuar | Chamada à interface pública | — |
 | Módulo emite um fato e outros reagem; reação é secundária ou há vários interessados | Evento em processo; observadores dentro da transação por padrão | Chamada direta se houver um único interessado central |
 | Reação precisa sobreviver a falha ou rodar fora da operação do usuário | Evento assíncrono com registro durável e consumidor idempotente | Observador síncrono, na transação |
-| Operação altera dois módulos, mesmo banco, sem extração iminente | **Uma transação do banco** cobrindo a operação | Passo com regras que falham + passos repetíveis, via evento durável |
+| Operação altera dois módulos, mesmo banco, sem extração iminente | **Uma transação do banco** cobrindo a operação, sob a exceção registrada da regra 21 | Passo com regras que falham + passos repetíveis, via evento durável |
 | Módulo é candidato próximo a serviço, ou terá armazenamento separado | Dividir em transações por módulo, com o desenho "primeiro passo que pode falhar, passos seguintes repetíveis", antes da extração | Uma transação enquanto não houver separação |
-| Módulo novo, equipe pequena | Esquema por módulo e credencial por módulo | Mesmo esquema com prefixo, só em sistema minúsculo e com teste de acesso |
+| Módulo novo, equipe pequena | Esquema por módulo | Mesmo esquema com prefixo, só em sistema minúsculo e com teste de acesso |
+| Transação única que cruza módulos e o banco troca de papel na transação | Papel por módulo, assumido pela fachada e restaurado na saída | Credencial única da aplicação e teste de consultas no pipeline |
+| Credencial e conexão separadas por módulo são exigidas (auditoria, extração próxima) | Transações por módulo com passos repetíveis | Papel assumido na transação ou credencial única |
 | Requisitos de isolamento rígido, cargas distintas ou extração planejada | Banco separado para o módulo | Esquema separado |
 | Consulta de tela precisa de dados de vários módulos | Modelo de leitura dedicado (módulo próprio ou em um dos módulos) alimentado por eventos | Compor pela interface pública no consumidor, se volume for pequeno |
 | Dois módulos mudam sempre juntos | Fundir | Reabrir a fronteira |
@@ -116,7 +124,7 @@ A mecânica de esquemas e permissões no banco é tratada em [banco-de-dados](..
 
 > Nota (posição minoritária 1, comunicação): existe a defesa de comunicar módulos **somente** por eventos assíncronos, proibindo chamadas diretas, com barramento em memória e registro durável de saída e entrada. Isso torna a extração mais barata (os módulos já falam por mensagens) ao custo de consistência eventual, idempotência e ordenação desde o início. A posição dominante nas fontes é mista: fachada síncrona para o caso comum e eventos para reações desacopladas.
 
-> Nota (posição minoritária 2, transações): a mesma corrente afirma que não é possível nem desejável uma transação que cruze módulos. A posição dominante (e a deste tópico) é preferir uma transação única enquanto os dados estiverem no mesmo banco, e só passar a transações por módulo quando a separação física for decisão tomada, porque a transação por módulo "adiciona complexidade" sem o benefício de implantação independente.
+> Nota (posição minoritária 2, transações): a mesma corrente afirma que não é possível nem desejável uma transação que cruze módulos. A posição dominante (e a deste tópico) é preferir uma transação única enquanto os dados estiverem no mesmo banco, tratada como exceção registrada à regra de um agregado por transação ([agregados](../design-de-codigo/13-agregados.md), regra 16, caso b), e só passar a transações por módulo quando um módulo vira candidato a serviço, porque a transação por módulo "adiciona complexidade" sem o benefício de implantação independente.
 
 > Nota (posição minoritária 3, integridade): uma fonte lista a integridade referencial entre módulos (impedir apagar o que outro módulo usa, sem lógica de compensação) como vantagem do monolito. É verdadeira como capacidade do banco, mas contradiz a regra de proibir chaves estrangeiras cruzadas. Adote a proibição se houver chance de extração; valide a existência pela interface pública e trate a remoção por evento ou verificação.
 
@@ -146,7 +154,7 @@ Nem todo problema de produtividade é de arquitetura: o monolito modular também
 - [ ] Cada módulo tem uma frase dizendo qual decisão de projeto ou área de negócio ele esconde?
 - [ ] O grafo de dependências entre módulos foi desenhado, com direção, e é acíclico?
 - [ ] Cada módulo tem interface pública definida por casos de uso, com objetos de transferência próprios?
-- [ ] Ficou decidido o nível de isolamento de dados (esquema por módulo como mínimo) e como cada módulo acessa seus dados?
+- [ ] Ficou decidido o nível de isolamento de dados (esquema por módulo como mínimo) e a forma de acesso (papel na transação, credencial única com teste, ou conexão por módulo), compatível com a escolha de transação?
 - [ ] Há uma regra escrita para chamada direta × evento, e para transação única × sequência de transações?
 - [ ] Os testes automáticos de fronteira (dependências, acesso a internos, acesso a dados) entram no pipeline antes do primeiro módulo?
 - [ ] Os critérios que indicariam extração de um módulo (escala, ciclo de release, falha, tecnologia) estão registrados?
@@ -159,7 +167,8 @@ Nem todo problema de produtividade é de arquitetura: o monolito modular também
 - [ ] Existe ciclo de dependência entre módulos (inclusive por entidades ou por associação bidirecional)?
 - [ ] Os eventos publicados expõem modelo interno ou só dados de contrato?
 - [ ] Observadores síncronos rodam dentro da transação da operação?
-- [ ] Operações que cruzam módulos têm decisão registrada de transação?
+- [ ] Operações que cruzam módulos têm decisão registrada de transação (exceção da regra 21 ou sequência de passos)?
+- [ ] Dentro da transação única não há chamada remota, e cada agregado confere a própria versão?
 - [ ] O pipeline falha quando uma regra de fronteira é violada, ou só avisa?
 - [ ] O módulo "comum" cresceu? Contém regra de negócio?
 - [ ] Mudanças recentes em um módulo dispararam testes de módulos não relacionados?
@@ -173,7 +182,7 @@ Nem todo problema de produtividade é de arquitetura: o monolito modular também
 | Um módulo importa o repositório ou a entidade de outro | Criar interface pública de casos de uso e objetos de transferência próprios; esconder o resto |
 | Associação entre entidades de módulos distintos (incluindo bidirecional) | Substituir por identificador simples e consulta pela interface, ou por modelo de leitura |
 | Chave estrangeira ou junção entre estruturas de módulos | Remover a chave; guardar o identificador; compor por interface ou modelo de leitura |
-| Todos os módulos usam as mesmas credenciais de banco e o mesmo esquema | Esquema por módulo, credencial por módulo, permissão restrita |
+| Todos os módulos usam as mesmas credenciais de banco e o mesmo esquema | Esquema por módulo; papel por módulo assumido na transação ou, sem esse recurso, teste automático que recusa consulta a esquema alheio |
 | Módulo `comum`/`utilidades` com regras de negócio | Devolver a regra ao módulo dono; manter só código técnico e estável |
 | Ciclo de dependência entre dois módulos | Inverter com evento/observador, extrair o conceito comum para um terceiro módulo ou fundir os dois |
 | Interface pública que é um CRUD genérico de entidade | Redesenhar em torno de casos de uso do consumidor |
@@ -217,7 +226,7 @@ Regras verificadas automaticamente:
 regra 1: impl/ de X só é referenciado por X
 regra 2: X.api só depende de tipos primitivos, de objetos de transferência e de outras api/
 regra 3: grafo de dependências entre módulos é acíclico
-regra 4: nenhum módulo abre conexão com credencial de outro módulo
+regra 4: só a fachada de X assume o papel de X; nenhum módulo abre conexão própria
 regra 5: nenhuma consulta em pedidos/impl menciona objetos do esquema "clientes"
 ```
 
@@ -231,36 +240,65 @@ CREATE TABLE clientes.cliente (
   id UUID PRIMARY KEY,
   nome VARCHAR(200) NOT NULL,
   limite_total NUMERIC(14,2) NOT NULL,
-  limite_reservado NUMERIC(14,2) NOT NULL DEFAULT 0
+  limite_reservado NUMERIC(14,2) NOT NULL DEFAULT 0,
+  versao INTEGER NOT NULL DEFAULT 1
 );
 
 CREATE TABLE pedidos.pedido (
   id UUID PRIMARY KEY,
   cliente_id UUID NOT NULL,          -- valor simples; sem REFERENCES para clientes.*
   total NUMERIC(14,2) NOT NULL,
-  situacao VARCHAR(20) NOT NULL
+  situacao VARCHAR(20) NOT NULL,
+  versao INTEGER NOT NULL DEFAULT 1
 );
+```
 
--- credencial de cada módulo só enxerga o próprio esquema
-GRANT ALL ON SCHEMA pedidos TO papel_pedidos;
-REVOKE ALL ON SCHEMA clientes FROM papel_pedidos;
+Permissões (a sintaxe varia por banco; permissão sobre o esquema e permissão sobre as tabelas dele costumam ser concedidas à parte):
+
+```
+papel_clientes : ler e gravar só nas tabelas de clientes.*
+papel_pedidos  : ler e gravar só nas tabelas de pedidos.*
+papel_aplicacao: abre a conexão; nenhum acesso direto a tabela;
+                 pode assumir papel_clientes e papel_pedidos, sem herdar os direitos deles
+
+fachada do módulo M, em cada operação:
+    anterior = papel atual
+    assumir papel_M, com efeito só nesta transação
+    executar a operação
+    assumir anterior                 # falha no meio: a transação inteira é revertida
 ```
 
 Caso padrão, uma transação por operação, atravessando módulos pela interface:
 
 ```
-operação criarPedido(clienteId, total):
+operação criarPedido(idComando, clienteId, total):
   iniciar transação                                  # uma só, no limite da operação
-    resultado = clientes.api.reservarCredito(clienteId, total)   # chamada à fachada
-    se resultado.falhou: abortar com "crédito insuficiente"
+    pedidos.impl.registrarComando(idComando)         # chave única; se já existe, reverter e
+                                                     # devolver o resultado gravado
+    resultado = clientes.api.reservarCredito(clienteId, total)   # chamada local à fachada
+    se resultado.falhou: reverter com "crédito insuficiente"
     pedido = pedidos.impl.criar(clienteId, total)
     publicar EventoPedidoCriado(pedido.id, clienteId, total)     # observadores rodam aqui dentro
+    pedidos.impl.concluirComando(idComando, pedido.id)
   confirmar transação                                # atomicidade garantida pelo banco
+# exceção registrada (regra 21): agregados Cliente e Pedido na mesma transação,
+# gravados sempre nesta ordem em toda operação que toca os dois
+
+clientes.impl.reservarCredito(clienteId, valor):
+  cliente = carregar(clienteId)
+  se cliente.limite_total - cliente.limite_reservado < valor: devolver Falhou
+  gravar limite_reservado + valor e versao + 1, só se versao == cliente.versao
+  se nenhuma linha mudou: conflito -> reverter e refazer a operação inteira, com limite
 ```
 
-`notificacoes` registra-se como observador de `EventoPedidoCriado`: `pedidos` não depende de `notificacoes` (a dependência foi invertida), e o envio é descrito como reação dentro da mesma transação (ou, se for externo e tolerar atraso, grava um registro durável de saída consumido depois por um processo que repete até conseguir).
+`notificacoes` registra-se como observador de `EventoPedidoCriado`: `pedidos` não depende de `notificacoes` (a dependência foi invertida), e a reação dentro da transação só grava o pedido de envio. Um processo à parte lê esse registro depois do commit e repete até conseguir, porque chamar o provedor de mensagens dentro da transação avisaria um pedido que ainda pode ser revertido.
 
-Quando o módulo `clientes` virar candidato à extração, a operação muda para: primeiro passo local concentra as regras que podem falhar (criar pedido pendente e reservar crédito via chamada), grava o evento no registro de saída na mesma transação; os passos seguintes (confirmar pedido, notificar) são consumidores idempotentes que só podem falhar por infraestrutura e portanto podem ser repetidos.
+Quando o módulo `clientes` virar candidato à extração, a exceção termina e a operação vira uma sequência, ainda antes de separar os processos:
+
+1. `pedidos` grava, em uma transação local, o pedido `PENDENTE` e a mensagem `ReservarCredito(pedidoId, valor)` no registro de saída.
+2. `clientes` recebe, reserva em transação local (idempotente por `pedidoId`) e grava a resposta `CreditoReservado` ou `CreditoRecusado` na própria saída. É o único passo remoto que pode falhar por regra, e por isso vem antes de qualquer outro efeito.
+3. `pedidos` confirma ou cancela, só se o pedido ainda está `PENDENTE`. Vencido o prazo sem resposta, cancela e envia `LiberarCredito(pedidoId)`, que vale mesmo se chegar antes da reserva; reserva que responde depois do cancelamento recebe a mesma liberação.
+4. Notificar e as demais reações partem da confirmação, em consumidores idempotentes.
 
 ## Referências
 
@@ -289,3 +327,4 @@ Quando o módulo `clientes` virar candidato à extração, a operação muda par
 **Sites/guias de referência**
 
 - Kamil Grzybek, repositório "Modular Monolith with DDD" (README) — https://github.com/kgrzybek/modular-monolith-with-ddd — embasa: posição minoritária (comunicação só por eventos em memória, esquema por módulo, sem transação entre módulos, registro de saída e entrada), testes de arquitetura no pipeline, visibilidade restrita por módulo.
+- PostgreSQL, documentação oficial, *GRANT*, *SET ROLE* e *SET* — https://www.postgresql.org/docs/current/sql-grant.html , https://www.postgresql.org/docs/current/sql-set-role.html , https://www.postgresql.org/docs/current/sql-set.html — embasa: permissão de esquema separada da permissão de tabelas; papel que pode ser assumido sem herdar direitos; após assumir, a verificação de permissão usa o papel assumido; efeito limitado à transação com `SET LOCAL`; qualquer usuário pode voltar ao papel original, logo não é isolamento contra código hostil (um banco como exemplo; outros podem não ter o recurso).

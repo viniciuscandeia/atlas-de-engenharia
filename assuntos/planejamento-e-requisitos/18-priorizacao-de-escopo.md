@@ -269,39 +269,57 @@ Aplicar só aos itens negociáveis; calibrar pesos contra resultados de produtos
 
 ```
 função ordenar(itens, capacidade):
-    # 1. Condições de entrada: fora da pontuação
+    para cada i em itens:
+        i.duracao = tempoNoGargaloRestante(i)   # ignora custo já gasto
+
+    # 1. Condições de entrada: fora da pontuação, mas ocupam capacidade
     obrigatorios = [i em itens se i.tipo em {norma, limite_contratual, nivel_minimo_seguranca}]
+                   + habilitadores que algum deles exige
     candidatos   = itens - obrigatorios
+    livre        = capacidade - soma(o.duracao para o em obrigatorios)
+    se livre < 0:
+        retornar escalar("os inegociáveis não cabem: rever capacidade ou prazo")
 
     # 2. Pontuação econômica por quociente
     para cada i em candidatos:
         i.cod     = estimarCoD(i)               # valor/tempo, com perfil de urgência e confiança
-        i.duracao = tempoNoGargaloRestante(i)   # ignora custo já gasto
         i.score   = i.cod / i.duracao
 
     # 3. Ajustes de risco e aprendizado (deslocamento limitado, com motivo registrado)
     para cada i em candidatos:
-        se i.risco_alto e i.certo:      i.score = subirNaFila(i, ate = 2 ciclos)
-        se i.risco_alto e não i.certo:  i.score = descerNaFila(i)       # até a necessidade ficar clara
-        se i.gera_aprendizado:          i.score = subirNaFila(i, ate = 1 ciclo)
+        i.ajuste = 0                                     # em posições na fila (positivo adianta); não altera o score
+        se i.risco_alto e i.certo:      i.ajuste += 2
+        se i.risco_alto e não i.certo:  i.ajuste -= 2    # até a necessidade ficar clara
+        se i.gera_aprendizado:          i.ajuste += 1
 
     # 4. Dependências: elevar habilitador mínimo
     # pacote = habilitador + itens que ele destrava; avaliado por (soma CoD) / (soma duração)
     para cada i em candidatos:
+        i.scoreEfetivo = i.score
         se i.dependentes não vazio:
-            pacote = {i} + i.dependentes_bloqueados_apenas_por_i
+            pacote = {i} + i.dependentes_bloqueados_apenas_por_i (só os que estão em candidatos)
             i.scoreEfetivo = max(i.score, soma(p.cod for p in pacote) / soma(p.duracao for p in pacote))
 
     # 5. Ordem final com sequenciamento topológico e faixas de empate
+    # a cada passo entra o maior scoreEfetivo entre os itens com pré-requisitos já colocados
     ordem = ordenarPorScoreEfetivo(candidatos, respeitandoPrecedencia = verdadeiro)
+    para cada i em candidatos com i.ajuste != 0:
+        mover(ordem, i, i.ajuste)                # sem passar pré-requisito nem dependente
     marcarEmpateTecnico(ordem, margem = 20%)     # empate decidido por risco/aprendizado/dependência
 
-    # 6. Corte de escopo por capacidade
-    dentro = obrigatorios + prefixoQueCabe(ordem, capacidade - reservaParaHabilitadores)
-    fora   = restante                            # registrado como "won't desta vez", com motivo
+    # 6. Corte de escopo por capacidade (prefixoQueCabe para no primeiro item que não cabe)
+    reserva  = min(reservaParaHabilitadores, livre)
+    tecnicos = [i em ordem se i.tipo em {habilitador, requisito_nao_funcional}
+                e i não depende, direta ou indiretamente, de funcionalidade em candidatos]
+    dentroTecnicos = prefixoQueCabe(tecnicos, reserva)
+    sobra    = livre - soma(t.duracao para t em dentroTecnicos)     # reserva não usada volta à fila comum
+    dentro   = obrigatorios + dentroTecnicos + prefixoQueCabe(ordem - dentroTecnicos, sobra)
+    fora     = itens - dentro                    # registrado como "won't desta vez", com motivo
 
     retornar (dentro, fora, premissas = registrar(candidatos))
 ```
+
+Conferência com capacidade 20 e reserva 4 (CoD/duração): obrigatório N dura 5; candidatos A 10/4, B 6/2 (exige H), H 1/3 (habilitador), C 4/4, D 3/3. `livre` = 15. Scores: B 3,0; A 2,5; C e D 1,0 (empate técnico); H 0,33, que sobe para (1+6)/(3+2) = 1,4 pelo pacote com B. Ordem: A, H, B, C, D. H usa a reserva (3 de 4), `sobra` = 12, entram A, B e C (10) e D fica fora. Total: 5 + 3 + 10 = 18, dentro de 20.
 
 ### 5. Requisito não funcional na mesma fila
 

@@ -194,14 +194,14 @@ Cenário: sistema novo de pedidos precisa criar e consultar contratos num legado
 // Contrato novo (versionado, vocabulário do negócio)
 POST /contratos            -> 202 { idOperacao }      // assíncrono
 GET  /contratos/{id}       -> estado, defasagemMaxSegundos
-GET  /operacoes/{idOp}     -> PENDENTE | APLICADA | REJEITADA | DESCONHECIDA
+GET  /operacoes/{idOp}     -> PENDENTE | EM_EXECUCAO | APLICADA | REJEITADA | DESCONHECIDA
 
 // Fachada
 receber(pedido):
     validar(pedido)                                  // antes de tocar o legado
-    se existe operacao com mesma chaveIdempotencia: devolver a existente
-    gravar operacao(estado=PENDENTE, intencao=pedido) // persistida antes de qualquer chamada
-    publicar na fila_absorcao(operacao)
+    // chaveIdempotencia única: quem perde a inserção devolve a operação existente
+    inserir_se_ausente operacao(chaveIdempotencia, estado=PENDENTE, intencao=pedido) // antes de qualquer chamada
+    publicar na fila_absorcao(operacao)              // se falhar, o varredor republica
     devolver 202
 
 // Trabalhador (único consumidor da fila; concorrência = licencas_disponiveis)
@@ -210,27 +210,37 @@ laco:
     se disjuntor aberto: esperar; continuar
     op = fila_absorcao.pegar()
     se limite_taxa.excedido(): devolver op à fila; continuar
+    // confirmado antes de tocar o legado: PENDENTE -> EM_EXECUCAO, prazo_envio = agora + T;
+    // zero linhas = já saiu de PENDENTE: nunca é submetida pela segunda vez
+    se não iniciar(op): continuar
     resultado = com_tempo_maximo(T, executar_no_legado(op))
-    escolher resultado:
+    escolher resultado:                              // só altera EM_EXECUCAO ou DESCONHECIDA
         sucesso confirmado:  op.estado = APLICADA
         erro de negócio:     op.estado = REJEITADA(motivo traduzido)
+        falhou antes de submeter: op.estado = PENDENTE; o varredor republica
         timeout/sem resposta:
             op.estado = DESCONHECIDA
             agendar verificacao(op)                  // consultar efeito antes de repetir
+
+// Varredor
+PENDENTE parada há > X minutos:                 publicar de novo na fila_absorcao
+EM_EXECUCAO com prazo_envio + margem vencido:   op.estado = DESCONHECIDA; agendar verificacao(op)
 
 executar_no_legado(op):                              // mecanismo escolhido: tela
     sessao = pool_sessoes.adquirir(op.chaveRegistro) // serializa por registro e por licença
     abrir_formulario(sessao)
     preencher(sessao, mapear(op.intencao))           // mapeamento isolado num único módulo
-    submeter(sessao)
+    se agora >= op.prazo_envio: devolver "falhou antes de submeter"   // nunca submeter fora do prazo
+    submeter(sessao)                                 // leva op.chaveNegocio num campo consultável do legado
     esperar_ate(sessao.estado == CONFIRMACAO or ERRO, T)
     ler numero_do_contrato da tela de confirmação
     devolver sucesso(numero) ou erro(codigo_legado)
 
 verificacao(op):
-    existe = consultar_replica_somente_leitura(op.chaveNegocio)
-    se existe: op.estado = APLICADA; senão se expirou(op): op.estado = REJEITADA("expirada")
-                                       senão reagendar
+    se copia tem op.chaveNegocio: op.estado = APLICADA; fim
+    // ausência só prova algo quando a cópia já cobre o último instante em que a submissão era possível
+    se copia.atualizada_ate > op.prazo_envio + folga: op.estado = REJEITADA("não aplicada no legado"); fim
+    reagendar; alertar se a cópia não avança
 
 // Leitura: nunca vai ao legado em tempo de requisição
 GET /contratos/{id}: ler da copia_local, atualizada por captura de mudanças ou pelo arquivo noturno
@@ -239,7 +249,7 @@ GET /contratos/{id}: ler da copia_local, atualizada por captura de mudanças ou 
 // Registro de transição: fachada-por-tela (dono, saída quando o legado oferecer rotina de entrada)
 ```
 
-Pontos a notar: a intenção é persistida antes da chamada; o estado desconhecido existe e é resolvido por verificação, não por repetição às cegas; leitura não consome o legado; a fachada pode ser reimplementada sobre o sistema substituto sem mudar o contrato.
+Pontos a notar: a intenção é persistida antes da chamada; o estado desconhecido existe e é resolvido por verificação, não por repetição às cegas; ausência na cópia só conclui depois que ela passa do prazo de envio (com arquivo noturno, no dia seguinte); leitura não consome o legado; a fachada pode ser reimplementada sobre o sistema substituto sem mudar o contrato.
 
 ## Referências
 

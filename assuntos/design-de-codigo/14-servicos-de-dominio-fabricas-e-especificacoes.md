@@ -100,7 +100,7 @@ Extensões: **subsunção** (comparar duas especificações para saber se uma é
 | É preciso explicar por que um candidato não satisfaz | Composta com especificação parcialmente satisfeita | `satisfeitaPor` simples |
 | É preciso saber se uma exigência cobre outra sem candidato | Subsunção | `satisfeitaPor` |
 | A regra é algoritmo intercambiável reconhecido pelo negócio | Política (estratégia nomeada) | Condicional local |
-| Vários agregados mudam e a consistência pode ser eventual | Evento de domínio com tratador separado ([15](./15-eventos-de-dominio-no-codigo.md)) | Serviço de domínio em uma transação |
+| Vários agregados mudam e a consistência pode ser eventual | Evento de domínio com tratador separado ([15](./15-eventos-de-dominio-no-codigo.md)) | Serviço de domínio em uma transação, como exceção registrada ([13](./13-agregados.md), regra 16) |
 
 > Nota (posição minoritária): a regra de ouro "serviço de domínio não acessa repositório" não é unânime. Uma corrente permite que o serviço de domínio dependa de abstração de repositório quando o caso de uso não consegue carregar de forma razoável os dados entre agregados; outra, dominante neste tópico, mantém o serviço puro e deixa o serviço de aplicação carregar e passar os dados. Adote a posição dominante e relaxe só com justificativa registrada.
 
@@ -172,12 +172,13 @@ Pseudocódigo. Domínio: cobrança com saldo, transferência entre contas e envi
 servico TransferenciaDeFundos
     operacao transferir(origem: Conta, destino: Conta, valor: Dinheiro)
         # decisão de negócio: ordem e regra
+        se origem.id == destino.id entao lancar MesmaConta
         se origem.moeda != destino.moeda entao lancar MoedaIncompativel
         origem.sacar(valor)        # a conta protege o próprio saldo (invariante)
         destino.depositar(valor)
 ```
 
-O serviço de aplicação carrega as contas, chama o serviço, grava e controla a transação. Se a consistência entre contas puder ser eventual, prefira evento de domínio e dois tratadores.
+O serviço de aplicação carrega as contas, chama o serviço, grava e controla a transação. O padrão é alterar um agregado por transação ([13](./13-agregados.md), regra 3). Este exemplo é a exceção (a) da regra 16 do mesmo tópico: o negócio exige que débito e crédito valham juntos, e uma conta não contém a outra. Condições: as duas contas no mesmo armazenamento transacional, versão conferida em cada uma, gravação em ordem fixa de identificador e a exceção registrada. As outras exceções aceitas estão na mesma regra: módulos de um monolito de banco único sem extração planejada, criação em lote, falta de mecanismo assíncrono e transação global imposta. Se a consistência entre as contas puder ser eventual, prefira evento de domínio e dois tratadores.
 
 ```
 servicoDeAplicacao TransferirFundos
@@ -186,9 +187,12 @@ servicoDeAplicacao TransferirFundos
             origem  = contas.obter(comando.idOrigem)
             destino = contas.obter(comando.idDestino)
             TransferenciaDeFundos.transferir(origem, destino, comando.valor)
-            contas.salvar(origem); contas.salvar(destino)
-        confirmar
+            para cada c em ordenarPorId([origem, destino]):   # ordem fixa evita impasse entre transferências cruzadas
+                contas.salvar(c)                              # condicionada à versão lida
+        confirmar                                             # conflito em qualquer uma desfaz as duas
 ```
+
+Se o chamador puder repetir o comando, o identificador da operação é reservado nesta mesma transação ([idempotência](../resiliencia-e-tolerancia-a-falhas/06-idempotencia-conceito.md)); sem isso, a repetição transfere duas vezes.
 
 **2. Duplo despacho: o agregado usa um cálculo sem depender de infraestrutura.**
 

@@ -120,7 +120,7 @@ Cada linha traz o sintoma observável, a causa provável, a refatoração indica
 
 ### Smells específicos de paradigma funcional (visão geral)
 
-Dos 22 smells do catálogo clássico, 20 se aplicam a código funcional; **Herança recusada** e **Hierarquias paralelas** não, pois não há herança. Há ainda smells próprios, catalogados a partir de literatura cinzenta e validados por pesquisa com desenvolvedores de um ecossistema funcional (35 smells, 23 deles específicos). Os de maior generalidade:
+Dos 22 smells do catálogo clássico, 20 se aplicam a código funcional; **Herança recusada** e **Hierarquias paralelas** não, pois não há herança. Há ainda smells próprios, catalogados em um ecossistema funcional por estudo de método misto e validados por questionário com 181 desenvolvedores (35 smells: 23 específicos e 12 clássicos). Os de maior generalidade:
 
 | Sintoma (genérico) | Por que cheira |
 |---|---|
@@ -317,6 +317,7 @@ Critério de parada: um país novo vira uma classe e uma linha na fábrica (muda
 - Tracy Hall, Min Zhang, David Bowes e Yi Sun, "Some Code Smells Have a Significant but Small Effect on Faults", *ACM TOSEM*, 2014 — https://uhra.herts.ac.uk/id/eprint/4627/ — embasa: cinco smells (Data Clumps, Switch Statements, Speculative Generality, Message Chains, Middle Man) em três sistemas; efeito sobre defeitos sempre abaixo de 10%, às vezes redutor, variando por sistema; refatoração arbitrária provavelmente não reduz defeitos.
 - Dag Sjøberg, Aiko Yamashita, Bente Anda, Audris Mockus e Tore Dybå, "Quantifying the Effect of Code Smells on Maintenance Effort", *IEEE TSE*, 2013 — https://cms.simula.no/sites/default/files/publications/Simula.simula.1460.pdf — embasa: seis desenvolvedores profissionais, quatro sistemas equivalentes, 298 arquivos, 12 smells; nenhum aumentou esforço de forma significativa após controlar tamanho e número de mudanças; Refused Bequest associado a esforço menor; tamanho e número de mudanças explicam quase toda a variação.
 - Mika Mäntylä e Casper Lassenius, "Subjective Evaluation of Software Evolvability Using Code Smells", *Empirical Software Engineering*, 2006 — https://mmantyla.github.io/wiki/Subjective+Evaluation+of+Software+Evolvability+Using+Code+Smells+-++An+Empirical+Study.html — embasa: discordância entre avaliadores, correlação parcial entre julgamento humano e métricas, recomendação de combinar ambos.
+- Lucas Vegi, *Code Smells and Refactorings for Elixir*, tese de doutorado, UFMG, 2024 — https://homepages.dcc.ufmg.br/~mtov/diss/2024-lucas.pdf — embasa: catálogo de 35 smells (23 novos, 12 clássicos) e validação por questionário com 181 desenvolvedores de 37 países.
 - Lucas Vegi e Marco Túlio Valente, "Code Smells in Elixir: Early Results from a Grey Literature Review" — https://ar5iv.labs.arxiv.org/html/2203.08877 — embasa: 20 dos 22 smells clássicos se aplicam a código funcional (herança recusada e hierarquias paralelas não); smells próprios de ecossistema funcional.
 
 **Blogs**

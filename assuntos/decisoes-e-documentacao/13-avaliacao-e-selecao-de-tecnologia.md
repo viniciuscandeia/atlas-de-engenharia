@@ -174,11 +174,14 @@ comparativos (peso soma 100):
 
 ```
 candidata            C1  C2  C3  C4  C5  C6  C7   total
-A (pilha atual)       3   5   5   5   4   5   5    4.15
-B (consolidada nova)  4   3   3   4   4   4   3    3.55
-C (inovadora)         5   2   2   2   2   2   2    2.65
+A (pilha atual)       3   5   5   5   4   5   5    4,45
+B (consolidada nova)  4   3   3   4   4   4   3    3,60
+C (inovadora)         5   2   2   2   2   2   2    2,60
 
-análise de sensibilidade: C1 sobe para peso 40 -> C ainda < A? (sim/não)
+total = soma(nota * peso) / 100
+
+análise de sensibilidade: C1 sobe para peso 40, demais pesos * 0,75
+  A = 4,09   B = 3,70   C = 3,20  -> a ordem se mantém; a decisão não depende do peso de C1
 decisão: A ou B conforme a prova de conceito do ponto de maior incerteza
 ```
 

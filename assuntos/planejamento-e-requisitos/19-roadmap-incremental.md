@@ -175,7 +175,7 @@ roadmap "sistema-de-pedidos":
       criterio_de_saida:
         - 20 pedidos reais concluídos em ambiente de produção
         - rollback de pagamento verificado em teste
-        - cenário de carga base executado (ver CEN-01)
+        - CEN-01 aprovado (carga base, p95 <= 800 ms)
       iteracao_planejada: "revisar fluxo de pagamento após primeiros 20 pedidos"
 
   horizonte PROXIMO (alto nível, pode mudar com o que I1 revelar):
@@ -184,7 +184,7 @@ roadmap "sistema-de-pedidos":
       resultado_alvo: "O1"
     incremento T1 "separação de leitura e escrita do catálogo"
       tipo: arquitetura
-      justificativa: "O2 exige 5x; teste de carga em I1 mostrou saturação em 2x"
+      justificativa: "O2 exige 5x; entra em AGORA se o teste de carga de I1 mostrar saturação abaixo de 5x"
       cenario_mensuravel: CEN-02 (carga 5x, p95 <= 800 ms)
       depende_de: [resultado do teste de carga de I1]
 
@@ -195,13 +195,13 @@ roadmap "sistema-de-pedidos":
   datas:
     - "obrigação fiscal do módulo de nota entra em vigor em <data externa>"  # compromisso explícito, risco: ALTO
 
-release_plan I1..I3 (data alvo D):
+release_plan I1, I2 e T1 (data alvo D):
   vazão_ciclo: 8 a 12 pontos      # faixa, não média
   ciclos_ate_D: 6
-  entra:        itens cujo total <= 8 * 6
-  pode_entrar:  itens entre 8*6 e 12*6
-  fora_do_plano: o restante
   folga_desconhecido: 20% do total conhecido
+  entra:        itens, na ordem, cujo total acumulado * 1,2 <= 8*6 = 48     # até 40 pontos conhecidos
+  pode_entrar:  os seguintes, com total acumulado * 1,2 <= 12*6 = 72        # de 40 a 60 pontos conhecidos
+  fora_do_plano: o restante
 
 gatilhos_de_replanejamento:
   - teste de carga de I1 reprova CEN-01 ou CEN-02

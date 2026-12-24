@@ -85,7 +85,7 @@ relacionados: [planejamento-e-requisitos/05-riscos-premissas-e-incertezas, plane
 15. **DEVERIA** usar ACL quando o upstream é legado, instável, mal fatorado ou sem motivação para atender ao downstream e a integração é necessária. Porque: a interface grande com um modelo estranho acaba por distorcer o modelo do downstream de forma ad hoc.
 16. **DEVERIA** oferecer OHS com linguagem publicada quando o contexto atende muitos clientes. Porque: um tradutor sob medida por cliente atola o time com manutenção e medo de mudar.
 17. **DEVERIA** escolher separate ways quando duplicar é mais barato do que coordenar, o subdomínio é genérico e não se espera colaboração futura. Porque: a integração é sempre cara e às vezes o benefício é pequeno.
-18. **DEVERIA** declarar o upstream como cliente do downstream, em customer/supplier, por meio de testes de aceitação conjuntos incluídos na integração contínua do upstream. Porque: libera o upstream para mudar sem medo de efeitos colaterais e protege o downstream de regressões silenciosas.
+18. **DEVERIA**, em customer/supplier, tratar o downstream como cliente e o upstream como fornecedor: negociar e orçar os requisitos do downstream no planejamento do upstream e incluir testes de aceitação conjuntos na integração contínua do upstream. Porque: dá ao downstream compromisso e prazo conhecidos, libera o upstream para mudar sem medo de efeitos colaterais e protege o downstream de regressões silenciosas.
 19. **DEVERIA** cruzar o mapa com o roadmap ([19-roadmap-incremental](./19-roadmap-incremental.md)) e com a priorização ([18-priorizacao-de-escopo](./18-priorizacao-de-escopo.md)): toda entrega que atravessa uma aresta carrega a dependência de planejamento daquela aresta. Porque: o mapa é onde as dependências entre times aparecem antes de virarem atraso.
 20. **EVITAR** partnership ou shared kernel entre times sem colaboração real (fusos distantes, falta de cadência comum, um time controlando a integração). Porque: o padrão exige comunicação que não existe e a relação degenera.
 21. **EVITAR** confiar em promessas do upstream sem incentivo para cumpri-las e planejar sobre funcionalidades que não existem. Porque: o downstream atrasa até aprender a viver com o que recebe; sem incentivo, tratar a relação como conformista ou usar ACL.
@@ -115,7 +115,8 @@ relacionados: [planejamento-e-requisitos/05-riscos-premissas-e-incertezas, plane
 | Pergunta | Se a resposta é "sim" |
 |---|---|
 | Este contexto pode mudar seu modelo ou contrato sem pedir permissão ao outro? | Ele é upstream em relação ao outro |
-| A falha do outro contexto impede este de entregar? | Há dependência mútua: considere partnership |
+| A falha do outro contexto impede este de entregar, e o outro entrega sem este? | Este é downstream: escolha customer/supplier, conformist ou ACL conforme o poder |
+| A falha de qualquer um dos dois impede o outro de entregar? | Há dependência mútua: considere partnership, se houver cadência comum |
 | Este contexto seguiria seu caminho com o outro desaparecendo? | Ele é upstream ou livre; se não houver relação, separate ways |
 | O outro contexto precisa de aprovação do dono deste para mudar o que usa? | Este é upstream com poder; o downstream precisa de padrão defensivo ou de negociação |
 
@@ -212,18 +213,20 @@ RELAÇÕES   (U = upstream, D = downstream)
       padrão: customer/supplier
       contrato: consulta de itens/preço; testes de aceitação conjuntos na integração do U
       poder do downstream: influência no planejamento (orçado a cada ciclo)
-      risco: médio (capacidade do T3 limitada)
+      capacidade do upstream: limitada
+      risco: médio (T3 atende poucos pedidos por ciclo)
   R3  FISCAL_EXT(U) -> PEDIDOS(D)
       padrão U: nenhum (fornecedor decide)      padrão D: ACL
       contrato: formato do fornecedor, traduzido na borda para o modelo de PEDIDOS
-      poder do downstream: sem voz
+      poder do downstream: sem voz              estabilidade do upstream: baixa
       risco: alto (mudança do fornecedor sem aviso; prazo fora do controle)
   R4  LEGADO_ESTOQUE(U) -> PEDIDOS(D)
-      padrão D: ACL  (estoque é big ball of mud; nada do seu modelo entra em PEDIDOS)
-      propriedade do upstream: incerta
+      padrão U: nenhum                          padrão D: ACL  (estoque é big ball of mud; nada do seu modelo entra em PEDIDOS)
+      propriedade do upstream: incerta          poder do downstream: sem voz (não há com quem negociar)
       risco: alto (quem aprova mudança? quem responde por incidente?)
   R5  PEDIDOS(U) -> RELATORIOS(D)
       padrão U: PL (esquema de extração versionado)    padrão D: conformista
+      poder do downstream: voz consultiva
       risco: baixo
   R6  CATALOGO <-> LEGADO_ESTOQUE
       padrão: separate ways (nenhuma integração; reconciliação manual por ora)
@@ -235,14 +238,27 @@ RELAÇÕES   (U = upstream, D = downstream)
 
 ```
 para cada relação r no mapa:
+    se r.padrao == separate_ways:  r.risco = aceito; próxima relação    # não há dependência
     exposicao = 0
     se r.padrao_D == conformista e r.U.qualidade_modelo == fraca:  exposicao += 2
-    se r.poder_D in (sem_voz, consultiva) e r.U.dono != nosso_time:  exposicao += 2
+    se r.U.time != r.D.time e r.poder_D == sem_voz:                   exposicao += 2
+    se r.U.time != r.D.time e r.poder_D in (informal, consultiva):    exposicao += 1
     se r.U.propriedade == incerta:                                    exposicao += 2
-    se r.U.estabilidade == baixa e r.padrao_D == conformista:         exposicao += 1
+    se r.U.estabilidade == baixa:                                     exposicao += 2   # com qualquer padrão: a ACL
+                                                                      # barateia a mudança, não a torna menos provável
+    se r.U.capacidade == limitada:                                    exposicao += 2
+    se r.padrao_U inclui PL versionada:                               exposicao -= 1
     se r.padrao in (partnership, shared_kernel) e not r.cadencia_comum: exposicao += 3
     se r.divergencia_entre_lados:                                     exposicao += 2
-    r.risco = classificar(exposicao)      # baixo, médio, alto
+    r.risco = classificar(exposicao)      # até 1 = baixo; 2 ou 3 = médio; 4 ou mais = alto
+
+conferência com o registro acima:
+    R1: consultiva 1, PL versionada -1             = 0  baixo
+    R2: capacidade limitada 2                      = 2  médio
+    R3: sem voz 2, estabilidade baixa 2            = 4  alto
+    R4: sem voz 2, propriedade incerta 2           = 4  alto
+    R5: consultiva 1, PL versionada -1             = 0  baixo
+    R6: separate ways                                   aceito
 
 para cada item i do roadmap:
     arestas = relações atravessadas por i

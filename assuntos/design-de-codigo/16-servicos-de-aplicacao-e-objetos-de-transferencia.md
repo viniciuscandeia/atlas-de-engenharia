@@ -33,7 +33,7 @@ relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-co
 
 1. **DEVE** manter o serviço de aplicação sem regra de negócio: ele carrega, delega ao domínio, persiste e responde. Porque: regra na orquestração é duplicada por cada ponto de entrada e esvazia o modelo (domínio anêmico).
 2. **DEVE** dar a cada caso de uso uma entrada e uma saída explícitas, tipadas e específicas daquele caso. Porque: assinatura enxuta documenta o caso, impede parâmetros "por via das dúvidas" e permite evoluir um caso sem afetar outro.
-3. **DEVE** definir a fronteira transacional no caso de uso (um caso de uso, uma transação; um agregado alterado por transação como regra padrão). Porque: só o caso de uso sabe o que precisa ser atômico; o domínio não deve gerenciar transação e o ponto de entrada não conhece a operação. Detalhes em [19-unidade-de-trabalho-e-fronteira-transacional](./19-unidade-de-trabalho-e-fronteira-transacional.md) e [13-agregados](./13-agregados.md).
+3. **DEVE** definir a fronteira transacional no caso de uso (um caso de uso, uma transação; um agregado alterado por transação como padrão, com as exceções de [13](./13-agregados.md), regra 16). Porque: só o caso de uso sabe o que precisa ser atômico; o domínio não deve gerenciar transação e o ponto de entrada não conhece a operação. Detalhes em [19-unidade-de-trabalho-e-fronteira-transacional](./19-unidade-de-trabalho-e-fronteira-transacional.md) e [13-agregados](./13-agregados.md).
 4. **DEVE** realizar no caso de uso (ou em decoração aplicada a ele) a verificação de permissão *da chamada* ("este chamador pode executar esta operação?"). Porque: é a primeira linha de defesa e não pode depender de cada ponto de entrada lembrar. Regras de permissão que dependem do estado do domínio ("só o dono edita") são regras de negócio e vão ao domínio. Modelos de autorização: [identidade-e-acesso](../identidade-e-acesso/).
 5. **DEVE** impedir que a camada de serviço dependa de tecnologia de borda (tipos de requisição HTTP, de sessão web, de mensagem do broker, de tela). Porque: o caso de uso deve ser chamável por qualquer ponto de entrada e testável sem infraestrutura. Ver [09-injecao-de-dependencia](./09-injecao-de-dependencia.md).
 6. **DEVE** converter entrada externa em comando/consulta na borda e traduzir exceções ou resultados do caso de uso em resposta da interface na borda. Porque: o código de caso de uso não conhece códigos de status, formatos de erro nem serialização.
@@ -65,7 +65,7 @@ relacionados: [design-de-codigo/01-fundamentos-de-design-de-codigo, design-de-co
 | Ponto de entrada é interno, mesmo processo, mesmo time | Chamar o caso de uso passando comando e recebendo modelo de saída; sem DTO extra | DTO de contrato só na borda externa |
 | Várias bordas (API, fila, lote) executam o mesmo caso | Um caso de uso único; cada borda traduz sua entrada para o mesmo comando | — |
 | Permissão depende só de papel/escopo do chamador | Verificar no início do caso de uso (ou em decoração) | Permissão depende de estado/propriedade: verificar no domínio ou após carregar o agregado, dentro do caso |
-| O caso de uso toca mais de um agregado | Uma transação por agregado e consistência eventual por evento; ou, se inevitável e dentro do mesmo armazenamento, uma transação com custo registrado | — |
+| O caso de uso toca mais de um agregado | Uma transação por agregado e consistência eventual por evento; ou uma transação só, se o caso for uma exceção registrada ([13](./13-agregados.md), regra 16) | — |
 
 ### Estratégias de mapeamento (da mais barata à mais isolada)
 
@@ -146,7 +146,7 @@ resposta PedidoRegistrado
 // Caso de uso: orquestra, não decide
 classe RegistrarPedidoManipulador
     dependências: repositórioDePedidos, repositórioDeClientes,
-                  catálogoDePreços (porta), publicadorDeEventos, relógio
+                  catálogoDePreços (porta), caixaDeSaída, relógio
 
     executar(comando, chamador) -> PedidoRegistrado
         exigir chamador.podeExecutar("pedido.registrar")      // permissão da chamada
@@ -155,7 +155,7 @@ classe RegistrarPedidoManipulador
             // serviço de domínio/fábrica decide as regras de montagem
             pedido = Pedido.registrar(cliente, comando.itens, catálogoDePreços, relógio.agora())
             repositórioDePedidos.adicionar(pedido)
-            publicadorDeEventos.enfileirar(pedido.eventosPendentes())  // enviados após commit
+            caixaDeSaída.acrescentar(pedido.eventosPendentes())  // gravados aqui, entregues após o commit
         confirmar transação
         retornar PedidoRegistrado(pedido.id, pedido.total.texto(), pedido.situação.nome)
 
@@ -178,7 +178,7 @@ consulta ListarPedidosDoCliente { clienteId, página, tamanho }
     -> lista de PedidoResumo (modelo de saída próprio)
 ```
 
-Observações do exemplo: o identificador do cliente vem da identidade do chamador, não do corpo; a regra de montagem do pedido está no domínio; o evento sai após o commit; a consulta não carrega agregados.
+Observações do exemplo: o identificador do cliente vem da identidade do chamador, não do corpo; a regra de montagem do pedido está no domínio; o evento é gravado com o pedido e entregue após o commit ([15](./15-eventos-de-dominio-no-codigo.md)); a consulta não carrega agregados.
 
 ## Referências
 

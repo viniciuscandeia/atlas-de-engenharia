@@ -85,7 +85,7 @@ Relação entre eles: o ponto de sensibilidade diz onde olhar; o ponto de trade-
 | Se | Faça | Senão |
 |---|---|---|
 | Poucas alternativas, critérios heterogêneos, decisão de mão dupla | Comparação qualitativa por cenário: quem vence em cada cenário e quanto custa a perda | Se há divergência entre pessoas, passe para a matriz ponderada |
-| Várias alternativas e vários critérios, pesos negociáveis | Matriz ponderada em escala comum, com teste de sensibilidade dos pesos | Se o ranking inverte com pequena mudança de peso, a decisão não é sensível aos números: decida por restrição ou reversibilidade |
+| Várias alternativas e vários critérios, pesos negociáveis | Matriz ponderada em escala comum, com teste de sensibilidade dos pesos | Se o ranking inverte com pequena mudança de peso, a matriz não discrimina as alternativas: decida por restrição, por reversibilidade ou pelo atributo que o negócio aceita perder |
 | Investimento relevante, estratégias concorrentes disputam orçamento | Análise de custo e benefício (utilidade por cenário, ponderada, dividida pelo custo) | Se não há como estimar utilidade, use comparação qualitativa e proteja a decisão com gatilho |
 | Custo de flexibilidade em dúvida | Comparar custo total esperado: investimento inicial mais probabilidade de troca vezes custo de troca | Se não há estimativa de probabilidade, calcule o ponto de equilíbrio da probabilidade e julgue se é plausível |
 | Decisão de mão única e sistema crítico | Avaliação completa por trade-offs com partes interessadas | Avaliação leve (abaixo) |
@@ -193,13 +193,16 @@ tomada pela matriz. Voltar ao cenario: qual atributo o negocio aceita perder?
 custo_base            = 100          # alternativa sem flexibilidade, sem troca
 custo_flexivel        = 150          # alternativa preparada para trocar (+50%)
 custo_troca_depois    = 250          # custo extra se trocar na alternativa sem flexibilidade
+custo_troca_flex      = 0            # premissa: exercer a opção na alternativa flexível custa ~0
 p_troca               = 0.10         # probabilidade estimada de precisar trocar
 
 custo_esperado_sem_flex = custo_base + p_troca * custo_troca_depois   = 125
-custo_esperado_flex     = custo_flexivel                              = 150
+custo_esperado_flex     = custo_flexivel + p_troca * custo_troca_flex = 150
 => sem flexibilidade ganha (125 < 150)
 
-ponto de equilibrio: 100 + p * 250 = 150  =>  p = 0.20
+ponto de equilibrio: p = (custo_flexivel - custo_base) / (custo_troca_depois - custo_troca_flex)
+                       = (150 - 100) / (250 - 0) = 0.20
+se a premissa cair e custo_troca_flex = 50:  p = 50 / 200 = 0.25
 regra: so compre a flexibilidade se p_troca estimada for maior que 0.20
        (ou se o custo_troca_depois for muito maior que 250).
 ```

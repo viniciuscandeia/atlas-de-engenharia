@@ -174,7 +174,7 @@ export const centralDeNotificacoes = {
       recommended: 'central',
       explanation: [
         'A central tem os motivos medidos da lição Quando separar um serviço: carga muito diferente (uma campanha de 2 milhões contra ≈104 compras por segundo), provedores de fora que falham e mudam, e três times produzindo avisos. Separada, ela passa no teste do deploy independente: o WhatsApp entra sem mexer no cartão.',
-        'Um serviço por canal seria um monolito distribuído: decidir o canal de cada aviso precisa dos três juntos. Dentro da central, cada provedor fica atrás de um adaptador do parceiro, como no módulo 7: trocar de provedor de SMS muda só ele.',
+        'Um serviço por canal seria um monolito distribuído: decidir o canal de cada aviso precisa dos três juntos. Dentro da central, cada provedor fica atrás de um adaptador do parceiro, como no módulo 7: trocar de provedor de SMS mexe no adaptador, e não no resto da central.',
       ],
       diff: [
         { op: '+', text: 'Central de notificações' },

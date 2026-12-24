@@ -194,15 +194,20 @@ pipeline = [
 # Filtro genérico (ativo, um item por vez, entrega "pelo menos uma vez")
 funcao executar_filtro(entrada, saida, quarentena, tentativas_max):
   repetir:
-    item = entrada.receber()                       # item fica invisível, não apagado
-    se ja_processado(item.id, nome_do_filtro):     # idempotência por chave
-        entrada.confirmar(item); continuar
+    item  = entrada.receber()                      # item fica invisível, não apagado
+    chave = (item.id, nome_do_filtro)
+    posse = novo_identificador()
+    situacao = reservar(chave, posse, validade = prazo_de_posse)   # uma operação atômica, chave única:
+                                                   # cria, ou toma uma reserva vencida
+    se situacao == CONCLUIDO:    entrada.confirmar(item); continuar
+    se situacao == EM_ANDAMENTO: entrada.devolver(item, espera = prazo_de_posse); continuar   # não conta tentativa
     tentar:
-        resultado = aplicar(item)                  # puro em relação ao item
+        resultado = aplicar(item)                  # puro em relação ao item; mantém item.id
         saida.enviar(resultado)                    # saída durável primeiro
-        registrar_conclusao(item.id, nome_do_filtro)
+        concluir(chave, se a posse ainda é minha)  # se não é, outro executor concluirá
         entrada.confirmar(item)                    # só depois da saída durável
     falha transitoria:
+        liberar(chave, se a posse ainda é minha)
         se item.tentativas < tentativas_max:
             entrada.devolver(item, espera = exponencial(item.tentativas))
         senao:
@@ -210,7 +215,14 @@ funcao executar_filtro(entrada, saida, quarentena, tentativas_max):
             entrada.confirmar(item)
     falha de validacao:
         quarentena.enviar(item, motivo, estagio)
+        liberar(chave, se a posse ainda é minha)   # permite reprocessar depois de corrigido
         entrada.confirmar(item)
+
+# a quarentena guarda um registro por (item.id, estagio): cópias não se acumulam
+
+# Último estágio: o efeito externo é condicional à chave, no próprio destino
+funcao publicar(item):
+  destino.gravar_se_ausente(chave = item.id, item)   # repetir não publica de novo
 
 # Cadeia de interceptadores em processo (mesma ideia, bidirecional)
 funcao interceptador_excecao(requisicao, proximo):
@@ -225,7 +237,7 @@ cadeia = [interceptador_excecao, interceptador_registro,
           interceptador_autenticacao, interceptador_roteamento]   # a ordem importa
 ```
 
-Pontos a observar: a confirmação só ocorre após a saída durável; reentrega é segura pela chave de idempotência; o item defeituoso sai do fluxo com motivo e identificador; a ordem dos filtros fica no montador; a cadeia de interceptadores trata exceção no início e permite curto-circuito.
+Pontos a observar: a confirmação só ocorre após a saída durável. A reserva reduz trabalho repetido, mas não impede toda cópia: uma queda entre enviar e concluir, ou uma posse que vence com o filtro ainda rodando, manda a mesma saída duas vezes. A reentrega é segura porque a cópia leva o mesmo `item.id`, o estágio seguinte a reconhece pela chave e o efeito final é condicional à chave no destino. Se o destino não aceita essa condição, a garantia é "ao menos uma vez". Checar antes e registrar depois, em passos separados, não basta com instâncias paralelas; o item defeituoso sai do fluxo com motivo e identificador; a ordem dos filtros fica no montador; a cadeia de interceptadores trata exceção no início e permite curto-circuito.
 
 ## Referências
 

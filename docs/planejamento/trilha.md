@@ -867,7 +867,7 @@ Pendências do doc: (1) fronteira com o M24: o caso não consulta pedidos nem le
 `modulos.ts` não mudou: nenhum item do M23 tinha `ensina`, e o título e o resumo do caso são os planejados.
 ## Módulo 25 escrito
 Escrito em 2026-12-09, a partir de `docs/planejamento/modulos/25-evoluir-a-arquitetura.md`, em paralelo ao M23 e ao M24 (outra worktree): nenhum conceito deles é usado. As oito lições estão em `site/src/cases/licoes-evoluir-a-arquitetura.ts`, com a Expresso Serrano (transportadora regional, 1.500 cargas por dia, 400 embarcadores, um programa de 12 anos num banco só) como fio condutor; as métricas das lições têm uma definição só (`metricasEvoluir`), e o caso reusa três delas. O caso está em `site/src/cases/sistema-da-cooperativa.ts` (id `trocar-o-sistema-de-20-anos-da-cooperativa`). Cada lição tem revisão (segundo passo) e transferência, e ensina:
-- L1 Fronteiras do domínio: grande bola de lama, linguagem do domínio, contexto delimitado, mesma palavra com sentidos diferentes, subdomínio central, de suporte e genérico, mapa de contextos
+- L1 Fronteiras do domínio: grande bola de lama, linguagem do domínio, contexto delimitado, mesma palavra com sentidos diferentes, subdomínio núcleo, de suporte e genérico, mapa de contextos
 - L2 Separar leitura de escrita: modelo de escrita, comando por tarefa, modelo de leitura, projeção de leitura, do mesmo banco ao banco separado, reconstruir a projeção lado a lado
 - L3 Eventos como verdade: evento de domínio, fluxo de eventos, somar os eventos, eventos como fonte da verdade, estado num instante passado, evento publicado separado do interno
 - L4 Estrangular o legado: sistema legado, reescrita total, estrangulamento, roteador na frente do legado, fatia de migração, arquitetura transitória

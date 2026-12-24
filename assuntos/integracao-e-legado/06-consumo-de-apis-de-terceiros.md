@@ -29,7 +29,7 @@ O que este tópico **não** cobre, e onde está: desenho das próprias APIs, con
 1. **DEVE** concentrar todo acesso a cada fornecedor em um gateway próprio, com interface expressa em termos do domínio local. Porque: sem esse ponto único, tipos, nomes e erros do fornecedor vazam para o domínio e qualquer mudança externa vira alteração espalhada.
 2. **DEVE** impedir que tipos, códigos de erro, enumerações e identificadores do fornecedor cruzem a fronteira do gateway sem tradução. Porque: o que cruza vira dependência permanente do domínio no modelo do fornecedor.
 3. **DEVE** definir a interface do gateway pela necessidade do domínio (o que o sistema quer pedir e saber), não pelo espelho dos endpoints do fornecedor. Porque: espelhar endpoints transfere o acoplamento em vez de removê-lo.
-4. **DEVERIA** declarar a interface do gateway separada da implementação, para permitir substituir o fornecedor ou simular o gateway em testes. Porque: viabiliza troca de provedor e testes sem rede (ver [Dependência de fornecedores e múltiplos provedores](./17-dependencia-de-fornecedores-e-multiplos-provedores.md)).
+4. **DEVERIA** declarar a interface do gateway separada da implementação, para simular o gateway em testes e concentrar a mudança em um ponto. Porque: viabiliza testes sem rede e localiza uma troca futura, sem prometer substituição entre provedores, que exige interface neutra validada com dois (ver [Dependência de fornecedores e múltiplos provedores](./17-dependencia-de-fornecedores-e-multiplos-provedores.md)).
 5. **EVITAR** SDK do fornecedor espalhado pelo código de domínio. Porque: o SDK carrega tipos e comportamento de retentativa que o sistema não controla; deve ficar dentro do gateway.
 6. **EVITAR** um gateway que acumule regra de negócio. Porque: ele traduz e protege; decisões do domínio ficam fora dele.
 
@@ -46,8 +46,8 @@ O que este tópico **não** cobre, e onde está: desenho das próprias APIs, con
 ### Resultado ambíguo e operações com efeito colateral
 
 14. **DEVE** tratar tempo esgotado, conexão interrompida e erro interno do servidor, em operação com efeito colateral, como **resultado desconhecido**. Porque: a operação pode ter sido aplicada; assumir falha gera duplicidade, assumir sucesso gera perda.
-15. **DEVE** persistir a intenção da operação (identificador local único, parâmetros, estado "em andamento") **antes** de chamar o fornecedor. Porque: é a âncora que permite consultar, repetir ou reconciliar depois, inclusive após queda do próprio processo.
-16. **DEVE** gerar o identificador de correlação local uma única vez por operação lógica e reutilizá-lo em toda repetição e em toda consulta. Porque: um identificador novo por tentativa cria operações distintas no fornecedor.
+15. **DEVE** persistir a intenção da operação (identificador local único, fornecedor escolhido, parâmetros enviados, estado "em andamento") **antes** de chamar o fornecedor. Porque: é a âncora que permite consultar, repetir ou reconciliar depois, inclusive após queda do próprio processo.
+16. **DEVE** gerar o identificador de correlação local uma única vez por operação lógica, derivado da operação de negócio e gravado sob chave única antes da primeira chamada, e reutilizá-lo em toda repetição e em toda consulta. Porque: um identificador novo por chamada cria operações distintas no fornecedor, inclusive quando a função é invocada duas vezes para o mesmo pedido.
 17. **DEVE**, quando o fornecedor oferece mecanismo de chave de idempotência, repetir com a mesma chave e os mesmos parâmetros dentro da janela de retenção declarada, e parar de repetir quando a janela expira (mecanismo em [apis-e-contratos](../apis-e-contratos/)). Porque: fora da janela a mesma chave pode executar uma operação nova.
 18. **DEVE**, quando o fornecedor **não** oferece idempotência, **consultar o estado** pelo identificador local (ou por atributo natural único) antes de qualquer repetição de operação com efeito colateral. Porque: repetir às cegas é a causa clássica de cobrança, envio ou cadastro em duplicidade.
 19. **DEVE** enviar o identificador local ao fornecedor como metadado ou referência externa sempre que a API permitir. Porque: é o que permite casar objetos criados durante recuperação de incidente do fornecedor, ou notificados por evento, com os registros locais.
@@ -119,7 +119,7 @@ O que este tópico **não** cobre, e onde está: desenho das próprias APIs, con
 | Fornecedor oferece evento de mudança | Combinar evento com consulta de verificação periódica | Fazer consulta incremental com janela e sobreposição |
 | A coleção é grande e muda durante a leitura | Paginar com cursor, deduplicar por chave natural, rever o fim da janela | Se a completude é crítica: reconciliar por fonte independente |
 | O fornecedor tem modelo muito diferente do domínio | Gateway evoluído a camada anticorrupção ([ver tópico](./04-camada-anticorrupcao.md)) | Gateway fino com tradução simples |
-| Há mais de um fornecedor para a capacidade | Interface de gateway única e implementações por fornecedor ([ver tópico](./17-dependencia-de-fornecedores-e-multiplos-provedores.md)) | Gateway único; separar a interface já deixa a troca barata |
+| Há mais de um fornecedor para a capacidade | Interface substituível e uma implementação por fornecedor, com o fornecedor gravado na operação antes da chamada ([ver tópico](./17-dependencia-de-fornecedores-e-multiplos-provedores.md)) | Gateway único; a interface separada localiza a troca, mas não a promete |
 | O fornecedor anuncia descontinuação | Abrir tarefa com data, responsável e plano de teste; migrar com liberação gradual | Não esperar a data-limite |
 | Chamada move valor ou pode ser contestada | Guardar corpo completo e prova por prazo de retenção | Guardar só metadados quando não há risco de disputa |
 
@@ -184,62 +184,97 @@ Operação de criação de cobrança junto a um fornecedor, com resultado em tr�
 ```text
 // Interface do domínio (o domínio só conhece isto)
 interface GatewayCobranca:
-    criar(pedido) -> ResultadoCriacao      // Confirmado | Rejeitado(motivo) | Desconhecido
+    criar(op) -> Resultado                 // Confirmado | Rejeitado(motivo) | Desconhecido
+                                           // | Adiado(ate): comprovadamente não executado nesta chamada
     consultar(refLocal) -> EstadoRemoto    // Existe(estado) | NaoExiste | Indisponivel
 
 // Esquema neutro da tabela de operações externas
 operacao_externa(
-    ref_local        TEXT PRIMARY KEY,     // gerado uma vez por operação lógica
-    fornecedor       TEXT,
+    ref_local        TEXT PRIMARY KEY,     // derivada da operação de negócio, não sorteada na chamada
+    fornecedor       TEXT,                 // fixado antes da chamada; não muda
     tipo             TEXT,
-    parametros_hash  TEXT,
-    estado           TEXT,                 // EM_ANDAMENTO | CONFIRMADA | REJEITADA | DESCONHECIDA
+    parametros       TEXT,                 // o que foi enviado, com dado sigiloso tokenizado
+    estado           TEXT,                 // EM_ANDAMENTO | ADIADA | CONFIRMADA | REJEITADA | DESCONHECIDA
     id_remoto        TEXT NULL,
     id_requisicao_fornecedor TEXT NULL,
     tentativas       INT,
     criada_em        TIMESTAMP,
-    limite_repeticao_seguro TIMESTAMP      // fim da janela de retenção da chave do fornecedor
-)
+    proxima_tentativa_em    TIMESTAMP,     // também é a reserva de quem está executando
+    limite_repeticao_seguro TIMESTAMP      // envio + retenção da chave no fornecedor; sem chave, envio
+)                                          // + a maior demora possível até a consulta enxergar a operação
 
-// Caso de uso
+// Caso de uso. RESERVA > espera máxima de orçamento + T + margem
 funcao cobrar(pedido):
-    ref = novo_id()                                  // uma vez
-    gravar operacao_externa(ref, estado=EM_ANDAMENTO, ...)   // antes de chamar
-    resultado = gateway.criar(pedido com referencia_externa = ref)
-    aplicar(resultado, ref)
+    // pedido.tentativa só avança, por atualização condicional, com a tentativa anterior REJEITADA
+    ref = "cobranca:" + pedido.id + ":" + pedido.tentativa
+    criou = inserir_se_ausente operacao_externa(ref, fornecedor, parametros = congelar(pedido),
+                estado = EM_ANDAMENTO, tentativas = 0, proxima_tentativa_em = agora + RESERVA, ...)
+    // transação curta, confirmada antes de chamar
+    se não criou: retorna estado_atual(ref)          // fila repetiu, duplo clique: não chama de novo
+    aplicar(ref, gateway.criar(ler(ref)))
+    retorna estado_atual(ref)
+
+funcao aplicar(ref, resultado):                      // transação curta, junto com o estado do pedido
+    Confirmado:   CONFIRMADA   se estado em (EM_ANDAMENTO, DESCONHECIDA)
+    Rejeitado:    REJEITADA    se estado em (EM_ANDAMENTO, DESCONHECIDA)
+    Desconhecido: DESCONHECIDA se estado em (EM_ANDAMENTO, DESCONHECIDA)
+    Adiado(ate):  proxima_tentativa_em = ate; EM_ANDAMENTO vira ADIADA (nada foi executado);
+                  DESCONHECIDA continua DESCONHECIDA (a chamada anterior segue em dúvida)
+    // resultado conclusivo igual ao gravado: ignora. Contrário ao gravado (confirmação tardia
+    // de operação dada como REJEITADA): não aplica, abre exceção para tratamento e alerta
 
 // Dentro do gateway (único lugar que conhece o fornecedor)
-funcao criar(pedido):
-    esperar_orcamento(fornecedor="X", prioridade=pedido.prioridade)   // token bucket compartilhado
-    resp = http_post(endpoint, corpo=traduzir(pedido),
-                     chave_idempotencia = pedido.referencia_externa,
+funcao criar(op):
+    se não esperar_orcamento(op.fornecedor, prioridade, espera_max):   // token bucket compartilhado
+        retorna Adiado(proxima_janela)
+    resp = http_post(endpoint, corpo = op.parametros,
+                     chave_idempotencia = op.ref_local,
                      versao_api = VERSAO_FIXADA,
                      timeout = T)
-    registrar_evidencia(ref, requisicao_mascarada, resp, duracao)
-    se resp.sucesso:                      retorna Confirmado(extrair_campos_usados(resp))
-    se resp.rejeicao_de_negocio:          retorna Rejeitado(mapear_motivo(resp))
-    se resp.limite_excedido:              reenfileirar(ref, apos = resp.espera); retorna Desconhecido
-    se resp.erro_requisicao ou credencial: retorna Rejeitado(erro_tecnico_classificado)
+    registrar_evidencia(op.ref_local, requisicao_mascarada, resp, duracao)
+    se resp.sucesso:              retorna Confirmado(extrair_campos_usados(resp))
+    se resp.rejeicao_de_negocio:  retorna Rejeitado(mapear_motivo(resp))
+    se resp.limite_excedido:      retorna Adiado(resp.espera)
+    se resp.erro_credencial:      pausar_fornecedor(op.fornecedor); alertar_dono_da_credencial()
+                                  retorna Adiado(quando a pausa terminar)
+    se resp.erro_requisicao:
+        se op.estado == EM_ANDAMENTO: retorna Rejeitado(erro_tecnico_classificado)
+        alertar(); retorna Desconhecido              // uma chamada anterior pode ter sido executada
     // timeout, conexão interrompida, erro interno do servidor:
     retorna Desconhecido
 
-// Resolução do desconhecido (job periódico)
-para cada op em operacoes onde estado in (EM_ANDAMENTO, DESCONHECIDA) e idade > T_min:
-    se agora < op.limite_repeticao_seguro e fornecedor aceita idempotência:
-        repetir gateway.criar com a mesma ref_local e os mesmos parâmetros
-    senao:
-        estado = gateway.consultar(op.ref_local)
-        se Existe(e):      marcar CONFIRMADA ou REJEITADA conforme e
-        se NaoExiste:      se agora > op.limite_repeticao_seguro e consulta é considerada confiável:
-                               marcar REJEITADA e liberar nova tentativa com NOVA ref_local
-                           senão: manter DESCONHECIDA
-        se Indisponivel:   manter DESCONHECIDA; alertar se idade > limite_de_alerta
+// Resolução (job periódico): único caminho que repete
+para cada op com estado em (EM_ANDAMENTO, ADIADA, DESCONHECIDA), proxima_tentativa_em < agora, fornecedor não pausado:
+    // reserva por atualização condicional a proxima_tentativa_em não ter mudado; zero linhas afetadas = pula.
+    // proxima_tentativa_em = agora + RESERVA, e:
+    //   ADIADA -> EM_ANDAMENTO, com limite_repeticao_seguro recalculado
+    //   EM_ANDAMENTO ou DESCONHECIDA -> DESCONHECIDA, tentativas + 1 (alguém pode ter enviado)
+    op = reservar(op); se nulo: continuar
+    se op.estado == EM_ANDAMENTO:
+        aplicar(op.ref_local, gateway.criar(op))     // primeira execução de fato
+    senao se fornecedor aceita idempotência e agora + RESERVA < op.limite_repeticao_seguro e op.tentativas < K:
+        aplicar(op.ref_local, gateway.criar(op))     // mesma ref, mesmos parâmetros, mesmo fornecedor
+    senao:                                           // sem chave, fora da janela, ou a repetição não resolveu
+        caso gateway.consultar(op.ref_local):
+            Existe(e):    aplicar(op.ref_local, Confirmado, Rejeitado ou Desconhecido, conforme e)
+            NaoExiste:    se agora > op.limite_repeticao_seguro e a consulta é confiável:
+                              aplicar(op.ref_local, Rejeitado("nunca executada"))   // libera nova tentativa
+                          senão: manter o estado e reagendar
+            Indisponivel: manter o estado; alertar se idade > limite_de_alerta
 
 // Evento do fornecedor (outro canal) também resolve:
-ao receber evento com referencia_externa = ref: aplicar de forma idempotente
+ao receber evento com referencia_externa = ref: aplicar(ref, resultado do evento)
 ```
 
-Pontos a observar: a referência local nasce uma única vez; o estado é gravado antes da chamada; o gateway devolve só três resultados; nada do fornecedor sai do gateway; a quota é consumida de um orçamento compartilhado; a evidência é gravada sempre, com mascaramento; o desconhecido é resolvido por repetição segura, consulta ou evento, nunca por suposição.
+Percurso sob falha:
+
+- Queda antes ou depois da chamada: a linha `EM_ANDAMENTO` já existe com os parâmetros. Vencida a reserva, o job repete com a mesma chave ou consulta.
+- Duas execuções de `cobrar` para o mesmo pedido: a chave única deixa uma só chamar.
+- Credencial vencida: nenhuma cobrança é rejeitada. O trabalho fica gravado e volta ao job quando a pausa termina, mesmo que a retenção da chave já tivesse vencido, porque nada foi enviado.
+- Fornecedor que guarda e devolve o próprio erro interno para a mesma chave: depois de K repetições, o job passa a consultar.
+- Evento e job concluindo juntos: vale o primeiro resultado conclusivo; o contrário vira exceção.
+
+Pontos a observar: a referência local nasce uma única vez; o estado é gravado antes da chamada; "adiado" não é um quarto desfecho, só diz que aquela chamada não foi executada; nada do fornecedor sai do gateway; a quota é consumida de um orçamento compartilhado; a evidência é gravada sempre, com mascaramento; o desconhecido é resolvido por repetição segura, consulta ou evento, nunca por suposição.
 
 ## Referências
 
@@ -262,5 +297,6 @@ Pontos a observar: a referência local nasce uma única vez; o estado é gravado
 
 - Guia de tratamento de erros de um provedor de pagamentos — https://docs.stripe.com/error-handling — embasa: resultado de erro de conexão e de servidor como indeterminado, recuperação por consulta de estado, webhooks e idempotência, uso do identificador de requisição para suporte, erro de limitação e de credencial como categorias próprias.
 - Guia de tratamento avançado de erros do mesmo provedor — https://docs.stripe.com/error-low-level — embasa: erros de conteúdo, rede e servidor; chave de idempotência com janela de retenção; reconciliar antes de iniciar nova operação; identificador local em metadados; cabeçalho de orientação de retentativa.
+- Referência de requisições idempotentes do mesmo provedor — https://docs.stripe.com/api/idempotent_requests — embasa: mesma chave com parâmetros diferentes é erro; chave removida após a retenção (a partir de 24 horas) vira requisição nova; repetição pode devolver o erro interno guardado da primeira execução.
 - Guia de limites de taxa do mesmo provedor — https://docs.stripe.com/rate-limits — embasa: limites por endpoint e globais, limite de concorrência, contrapressão com recuo exponencial e aleatoriedade, controle de taxa no cliente, serialização de mutações no mesmo objeto, cotas de leitura, filtros para reduzir paginação, pedido antecipado de aumento de limite.
 - Guia de atualização de versão do mesmo provedor — https://docs.stripe.com/upgrades — embasa: fixar a versão da API no código, revisar mudanças incompatíveis relevantes, testar em ambiente de teste, atualização cuidadosa de destinos de eventos.

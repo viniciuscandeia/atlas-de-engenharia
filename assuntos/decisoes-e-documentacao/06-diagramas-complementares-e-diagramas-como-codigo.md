@@ -157,7 +157,7 @@ Frase-guia: abrangência é inimiga da compreensibilidade. Um diagrama que tenta
 
 ```
 diagrama sequencia
-  titulo "Sequência: emitir pedido (caminho feliz e falha de pagamento)"
+  titulo "Sequência: emitir pedido (caminho feliz, recusa e sem resposta)"
   versao_do_sistema "contrato-pedidos v3"
 
   participante cliente  tipo pessoa
@@ -174,10 +174,14 @@ diagrama sequencia
     pagto --> pedidos: autorizado
     pedidos -> fila: publica PedidoConfirmado (assíncrono)
     pedidos --> app: 201 criado
-  senão "pagamento recusado ou tempo esgotado"
-    pagto --> pedidos: recusado / sem resposta
+  senão "pagamento recusado"
+    pagto --> pedidos: recusado
     pedidos --> app: 402 recusado
-    nota "não publica evento; cliente pode tentar de novo com a mesma chave de idempotência"
+    nota "não publica evento"
+  senão "tempo esgotado: resultado desconhecido, não é recusa"
+    pedidos --> app: 202 pedido pendente de confirmação, com endereço de consulta
+    pedidos -> pagto: consulta o resultado depois, pela mesma chave de idempotência (assíncrono)
+    nota "só publica PedidoConfirmado se a consulta confirmar a autorização"
   fim
 
 legenda
@@ -190,6 +194,9 @@ legenda
 estados pedido
   criado    --pagamento_autorizado--> confirmado
   criado    --pagamento_recusado-->   cancelado
+  criado    --pagamento_sem_resposta--> pendente_de_confirmacao
+  pendente_de_confirmacao --consulta_autorizado--> confirmado
+  pendente_de_confirmacao --consulta_recusado-->   cancelado
   confirmado --enviado-->             em_transporte
   em_transporte --entregue-->         concluido
   confirmado --cancelamento_pedido--> cancelado   [guarda: antes do envio]

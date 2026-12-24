@@ -173,36 +173,60 @@ Relação: o DIP diz que a dependência deve apontar para uma abstração; a DI 
 
 ## Exemplo agnóstico
 
-Alvo: caso de uso de confirmação de pedido. Dependências voláteis: repositório de pedidos, gateway de pagamento, relógio. Dependência estável: cálculo de total (função pura sobre valores).
+Alvo: caso de uso de confirmação de pedido. Dependências voláteis: fábrica de unidades de trabalho, gateway de pagamento, relógio. Dependência estável: cálculo de total (função pura sobre valores).
+
+A cobrança é remota e fica fora da transação. Por isso o caso de uso tem duas transações curtas: uma registra a tentativa e congela o pedido, a outra registra o resultado.
 
 ```
 // ---- Código de negócio: só declara o que precisa (construtor), sem novo, sem localizador ----
 
-interface RepositorioPedidos { buscar(id): Pedido; salvar(p: Pedido) }
-interface GatewayPagamento   { cobrar(valor, meio): ResultadoCobranca }
+interface UnidadesDeTrabalho { nova(): UnidadeDeTrabalho }      // cada unidade expõe `pedidos`, confirmar(), descartar()
+interface GatewayPagamento   { cobrar(valor, meio, chave): ResultadoCobranca }  // mesma chave = mesma cobrança
 interface Relogio            { agora(): Instante }
 
 classe ConfirmarPedido {
-    campos somente-leitura: pedidos, pagamentos, relogio
+    campos somente-leitura: unidades, pagamentos, relogio
 
-    construtor(pedidos, pagamentos, relogio) {
+    construtor(unidades, pagamentos, relogio) {
         // só guarda e valida; nada mais
-        this.pedidos    = exigirNaoNulo(pedidos)
+        this.unidades   = exigirNaoNulo(unidades)
         this.pagamentos = exigirNaoNulo(pagamentos)
         this.relogio    = exigirNaoNulo(relogio)
     }
 
     executar(idPedido, meio) {
-        p = pedidos.buscar(idPedido)
-        total = calcularTotal(p.itens)          // estável: usado direto, não injetado
-        r = pagamentos.cobrar(total, meio)
-        se r.aprovado: p.confirmar(relogio.agora()); pedidos.salvar(p)
+        // 1) transação curta: valida o estado e registra a tentativa antes de cobrar
+        com un = unidades.nova() {                  // sair do bloco sem confirmar() descarta
+            p = un.pedidos.buscar(idPedido)
+            se p.estado == CONFIRMADO: retorna APROVADO              // repetição: não cobra de novo
+            se p.estado == RASCUNHO {
+                // calcularTotal é estável: usado direto, não injetado
+                p.iniciarCobranca(calcularTotal(p.itens), meio)      // AGUARDANDO_PAGAMENTO, tentativa + 1
+                un.pedidos.salvar(p)                                 // itens não mudam mais nesse estado
+                un.confirmar()
+            } senão se p.estado != AGUARDANDO_PAGAMENTO: falhar(EstadoNaoPermiteConfirmar)
+            c = p.cobrancaAtual                     // {tentativa, valor, meio}; se já aguardava, retoma a mesma
+        }
+
+        // 2) chamada remota, sem transação aberta
+        r = pagamentos.cobrar(c.valor, c.meio, chave = idPedido + ":" + c.tentativa)
+
+        // 3) transação curta: relê e registra o resultado
+        com un = unidades.nova() {
+            p = un.pedidos.buscar(idPedido)
+            // aprovado -> CONFIRMADO; recusado -> RASCUNHO; sem efeito se a tentativa já foi resolvida
+            se p.registrarResultado(c.tentativa, r, relogio.agora()) {
+                un.pedidos.salvar(p)
+                un.confirmar()
+            }
+        }
         retorna r
     }
 }
 
 // ---- Decoradores para preocupações transversais (reduzem parâmetros) ----
 classe PagamentoComRepeticao implementa GatewayPagamento {
+    // só é seguro porque cobrar() é idempotente pela chave, repassada igual em toda tentativa
     construtor(interno: GatewayPagamento, politica) { ... }
 }
 classe PagamentoComRegistro implementa GatewayPagamento {
@@ -213,46 +237,55 @@ classe PagamentoComRegistro implementa GatewayPagamento {
 
 funcao principal() {
     config   = lerConfiguracao()                           // detalhe de ambiente fica aqui
+    registro = novo RegistroDeEventos(config.registro)
     relogio  = novo RelogioDoSistema()                     // único: sem estado, seguro p/ concorrência
     gateway  = novo PagamentoComRegistro(
                    novo PagamentoComRepeticao(novo GatewayHttp(config.urlPagamento), config.politica),
                    registro)                               // único: seguro p/ concorrência
+    unidades = novo UnidadesSql(config.conexao)            // único: a fábrica não guarda unidade alguma
 
     servidor.aoReceberRequisicao(requisicao => {
-        // por escopo: criado no início da requisição, descartado ao fim
-        unidade   = novo UnidadeDeTrabalho(config.conexao)
-        pedidos   = novo RepositorioPedidosSql(unidade)    // compartilha a unidade DENTRO da requisição
-        caso      = novo ConfirmarPedido(pedidos, gateway, relogio)  // transitório: inline, sem guardar
-        tentar { retorna caso.executar(requisicao.id, requisicao.meio) }
-        finalmente { unidade.descartar() }                 // quem cria, descarta
+        caso = novo ConfirmarPedido(unidades, gateway, relogio)      // transitório: inline, sem guardar
+        retorna caso.executar(requisicao.id, requisicao.meio)
     })
 }
-// Captive dependency evitada: gateway/relogio (únicos) não guardam `unidade` (por escopo).
-// Se `ConfirmarPedido` fosse único e guardasse `pedidos`, `unidade` ficaria cativa e seria
+// Dependência cativa evitada: o caso de uso guarda a fábrica, e cada unidade vive só dentro do bloco `com`.
+// Se `ConfirmarPedido` fosse único e guardasse uma `UnidadeDeTrabalho`, ela ficaria cativa e seria
 // compartilhada entre requisições concorrentes.
 
 // ---- Teste: mesmas costuras do construtor, sem estado estático ----
-teste "pedido aprovado grava confirmação":
-    pedidos    = novo RepositorioEmMemoria(pedidoPronto)
-    pagamentos = novo GatewayQueAprova()
+teste "pedido aprovado grava confirmação e não cobra duas vezes":
+    unidades   = novo UnidadesEmMemoria(pedidoPronto)      // só guarda o que passou por confirmar()
+    pagamentos = novo GatewayQueAprova()                   // registra as chaves recebidas
     relogio    = novo RelogioFixo(instante)
-    caso       = novo ConfirmarPedido(pedidos, pagamentos, relogio)
-    r = caso.executar(pedidoPronto.id, meioQualquer)
-    afirmar r.aprovado e pedidos.buscar(pedidoPronto.id).confirmadoEm == instante
+    caso       = novo ConfirmarPedido(unidades, pagamentos, relogio)
+    r1 = caso.executar(pedidoPronto.id, meioQualquer)
+    r2 = caso.executar(pedidoPronto.id, meioQualquer)
+    afirmar r1 e r2 aprovados e unidades.gravado(pedidoPronto.id).confirmadoEm == instante
+    afirmar pagamentos.chaves == [pedidoPronto.id + ":1"]
 
-// ---- Estilo funcional: dependência rejeitada (sanduíche impuro-puro-impuro) ----
+// ---- Estilo funcional: dependência rejeitada (sanduíche impuro-puro-impuro), na etapa 3 ----
 
 // puro: recebe dados, devolve a decisão
-decidirConfirmacao(pedido, resultadoCobranca, agora): Decisao
+decidirRegistro(pedido, tentativa, resultadoCobranca, agora): Decisao
 
 // borda impura: lê, chama o puro, executa o efeito
-confirmarPedido(id, meio) {
-    p = pedidos.buscar(id)                      // impuro
-    r = pagamentos.cobrar(total(p), meio)       // impuro
-    d = decidirConfirmacao(p, r, relogio.agora())  // puro
-    se d.confirmar: pedidos.salvar(d.pedido)    // impuro
+registrarCobranca(id, tentativa, r) {
+    com un = unidades.nova() {
+        p = un.pedidos.buscar(id)                              // impuro
+        d = decidirRegistro(p, tentativa, r, relogio.agora())  // puro
+        se d.mudou { un.pedidos.salvar(d.pedido); un.confirmar() }   // impuro
+    }
 }
 ```
+
+Percurso sob falha:
+
+- Queda ou tempo esgotado entre as etapas 1 e 3: o pedido fica em `AGUARDANDO_PAGAMENTO`. Repetir o caso de uso retoma a mesma tentativa, com a mesma chave, e o gateway devolve o resultado da cobrança já feita. Uma rotina periódica repete o caso de uso nos pedidos parados nesse estado, dentro da janela em que o gateway guarda a chave; passada a janela, consulte a cobrança antes de repetir.
+- Duas requisições simultâneas: a gravação da etapa 1 é condicionada à versão do pedido, então só uma cria a tentativa. A outra recebe conflito e, se repetir, retoma a mesma chave.
+- Cobrança recusada: o pedido volta a `RASCUNHO`, e outro meio de pagamento abre nova tentativa, com chave nova. Um resultado atrasado da tentativa anterior não altera o pedido.
+
+Um gateway sem idempotência por chave não pode receber o decorador de repetição: ver [idempotência](../resiliencia-e-tolerancia-a-falhas/06-idempotencia-conceito.md) e [unidade de trabalho](./19-unidade-de-trabalho-e-fronteira-transacional.md).
 
 ## Referências
 

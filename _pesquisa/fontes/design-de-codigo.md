@@ -282,7 +282,7 @@ tipo: registro bruto de fontes
   - tópicos: 26-calibragem-do-design-ao-contexto
   - embasa: Registro do livro Learning Domain-Driven Design (sem texto)
 
-## Artigos (54)
+## Artigos (56)
 
 - https://cse.sc.edu/~mgv/csce330f24/ParnasCriteria.pdf
   - tópicos: 01-fundamentos-de-design-de-codigo, 20-modularizacao-em-pacotes
@@ -320,6 +320,12 @@ tipo: registro bruto de fontes
 - https://courses.cs.duke.edu/compsci307d/current/readings/ocp.pdf
   - tópicos: 06-principios-solid
   - embasa: Martin 1996, OCP: abstração como chave, fechamento estratégico
+- https://www.labri.fr/perso/clement/enseignements/ao/LSP.pdf
+  - tópicos: 06-principios-solid
+  - embasa: Artigo de Martin (1996) com a citação da propriedade de substituição de Liskov (aberto em 2026-12-24; a cópia abaixo não respondeu nessa data)
+- https://homepages.dcc.ufmg.br/~mtov/diss/2024-lucas.pdf
+  - tópicos: 22-code-smells
+  - embasa: Tese de Vegi (UFMG, 2024): 35 smells, 23 novos e 12 clássicos, validados por questionário com 181 desenvolvedores
 - https://courses.cs.duke.edu/compsci307d/current/readings/lsp.pdf
   - tópicos: 06-principios-solid
   - embasa: Martin 1996, LSP: retângulo e quadrado, validade não intrínseca
@@ -447,7 +453,7 @@ tipo: registro bruto de fontes
   - tópicos: 25-metricas-e-analise-estatica-de-codigo
   - embasa: Validação empírica das métricas OO como preditores de classes propensas a falhas
 
-## Blogs (122)
+## Blogs (123)
 
 - https://fs.blog/chestertons-fence/
   - tópicos: 23-refatoracao
@@ -815,6 +821,9 @@ tipo: registro bruto de fontes
 - https://www.endpointdev.com/blog/2026/05/applying-it-in-practice-ddd-part-4/
   - tópicos: 26-calibragem-do-design-ao-contexto
   - embasa: Migração entre padrões e estratégia de testes por padrão
+- https://dev.to/brandongautama/software-component-design-principles-2g2c
+  - tópicos: 20-modularizacao-em-pacotes
+  - embasa: Resumo de terceiro do cap. 13 de Clean Architecture: REP e CCP aumentam os componentes, CRP diminui
 
 ## Sites (130)
 

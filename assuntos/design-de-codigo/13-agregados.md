@@ -22,7 +22,7 @@ relacionados: [design-de-codigo/11-organizacao-da-logica-de-negocio, design-de-c
 
 **Unidade de carga e de gravação.** O agregado é carregado inteiro e gravado inteiro (ou de forma que o resultado seja equivalente). Isso dá ao repositório uma regra simples: um repositório por agregado, retornando apenas raízes. O custo do agregado é, portanto, o custo de carregar e gravar tudo que ele contém.
 
-**Versão do agregado.** Para impedir que duas alterações concorrentes sobre o mesmo agregado se sobrescrevam, o agregado carrega um número de versão que cresce a cada alteração e é conferido na gravação; a gravação baseada em versão antiga é rejeitada. Aqui interessa o efeito no modelo: **quanto maior a fronteira, maior a chance de duas operações não relacionadas colidirem na mesma versão**. O mecanismo no banco está em [locks e contenção](../banco-de-dados/13-locks-e-contencao-no-banco.md) e a escolha otimista × pessimista está no assunto `concorrencia-e-estado` (link: `../concorrencia-e-estado/`).
+**Versão do agregado.** Para impedir que duas alterações concorrentes sobre o mesmo agregado se sobrescrevam, a raiz guarda a versão com que foi lida, e a gravação só vale se essa ainda for a versão armazenada; a própria gravação incrementa o número. Aqui interessa o efeito no modelo: **quanto maior a fronteira, maior a chance de duas operações não relacionadas colidirem na mesma versão**. O mecanismo no banco está em [locks e contenção](../banco-de-dados/13-locks-e-contencao-no-banco.md) e a escolha otimista × pessimista está no assunto `concorrencia-e-estado` (link: `../concorrencia-e-estado/`).
 
 **Local identity.** Entidades internas ao agregado só precisam de identidade local (única dentro do agregado); ninguém de fora as referencia diretamente. Só a raiz precisa de identidade global.
 
@@ -32,7 +32,7 @@ relacionados: [design-de-codigo/11-organizacao-da-logica-de-negocio, design-de-c
 
 1. **DEVE** desenhar a fronteira a partir das invariantes verdadeiras: inclua no agregado apenas os dados que precisam estar consistentes entre si a cada transação. Porque: a fronteira existe para impor regras atômicas, não para refletir a estrutura de composição do modelo.
 2. **DEVE** permitir acesso ao interior somente pela raiz; objetos internos não são retornados para fora de forma que permita alterá-los sem passar pela raiz. Porque: se o interior é alterável por fora, a raiz não consegue garantir as invariantes.
-3. **DEVE** alterar no máximo um agregado por transação. Porque: transação sobre vários agregados reintroduz contenção, impede particionar os dados por identidade e indica fronteira errada.
+3. **DEVERIA** alterar um agregado por transação e propagar o efeito nos demais por evento, em outra transação. As exceções aceitas estão na regra 16. Porque: transação sobre vários agregados reintroduz contenção, impede particionar os dados por identidade e costuma indicar fronteira errada.
 4. **DEVE** referenciar outros agregados por identidade (identificador global), não por referência direta de objeto. Porque: referência direta puxa o outro agregado para dentro da carga e da tentação de modificá-lo, e impede mover ou particionar o armazenamento.
 5. **DEVE** validar todas as invariantes do agregado dentro da raiz (ou de objetos internos que ela controla), de modo que o agregado nunca saia de uma operação em estado inválido. Porque: a promessa do agregado é consistência ao fim de cada operação.
 6. **DEVERIA** projetar agregados pequenos: raiz mais o mínimo de atributos e objetos de valor necessários. Porque: agregados pequenos carregam menos dados, colidem menos e têm menos falhas de transação.
@@ -45,7 +45,14 @@ relacionados: [design-de-codigo/11-organizacao-da-logica-de-negocio, design-de-c
 13. **DEVERIA** definir, para toda coleção interna, um limite esperado e verificável (ou removê-la do agregado). Porque: coleção sem limite faz o agregado crescer com o tempo e degrada carga, gravação e contenção.
 14. **EVITAR** agregados criados por conveniência de navegação ou de composição ("Cliente contém Pedidos, que contêm Itens, que contêm..."). Porque: o grafo cresce sem limite e todas as operações passam a pagar o custo do todo.
 15. **EVITAR** restrições de remoção ou de existência entre agregados impostas por estrutura ("não remover enquanto houver filhos") quando o negócio não as exige como atômicas. Porque: são invariantes falsas e forçam a fusão de agregados; trate com verificação, evento ou estado do filho.
-16. **EVITAR** modificar dois agregados na mesma transação. Quando houver razão forte (conveniência de interface, ausência de mecanismo assíncrono, transação global imposta, desempenho de consulta), registre a exceção, mantenha afinidade usuário-agregado e confie no controle de versão. Porque: a regra é heurística e a exceção deve ser consciente, nunca padrão.
+16. **DEVE** limitar as exceções à regra 3 aos casos abaixo e registrar cada uma (caso de uso, agregados, motivo e o que a encerraria):
+    - (a) o negócio exige atomicidade entre agregados que não cabem em um só, como a transferência entre duas contas;
+    - (b) a operação cruza módulos de um monolito de banco único, sem extração planejada ([monolito modular](../arquitetura-e-estilos/07-monolito-modular.md), regra 21); um registro vale para o sistema inteiro, e a exceção acaba quando um dos módulos vira candidato a serviço;
+    - (c) criação em lote de agregados novos, por conveniência de interface;
+    - (d) não há mecanismo assíncrono (mensagem, temporizador, tarefa em segundo plano);
+    - (e) uma transação global é imposta por política ou sistema legado.
+
+    Em todas elas, cada agregado mantém suas invariantes e sua versão conferida na gravação, os agregados são gravados em ordem fixa de identificador, e nenhuma chamada remota roda dentro da transação. Exceto em (e), todos ficam no mesmo armazenamento transacional. Porque: a exceção troca contenção por atomicidade, e só compensa quando a troca é consciente.
 17. **EVITAR** que o agregado dependa de infraestrutura (repositório, relógio global, serviços externos) em suas operações. Porque: dificulta teste e esconde cargas e efeitos fora da fronteira.
 18. **EVITAR** dividir um agregado a ponto de a regra verdadeira ficar sem dono. Porque: agregado pequeno demais não consegue impor a invariante e a regra migra para código de serviço sem proteção transacional.
 
@@ -55,15 +62,15 @@ relacionados: [design-de-codigo/11-organizacao-da-logica-de-negocio, design-de-c
 |---|---|---|
 | Duas informações precisam estar consistentes a cada transação, mesmo sem regra explícita do negócio (ex.: nome e descrição do mesmo item) | Coloque no mesmo agregado | Separe em agregados distintos |
 | A regra só envolve dados de um objeto e suas partes | Imponha na raiz | Se envolve outros agregados, veja as linhas abaixo |
-| A regra envolve mais de um agregado e o negócio tolera atraso | Consistência eventual: a operação altera um agregado e publica evento; outro tratador altera o seguinte em outra transação | Se o negócio exige imediatez, é indício de invariante que precisa de um agregado só: reavalie a fronteira |
-| Um caso de uso "precisa" alterar vários agregados atomicamente | Questione o caso de uso: o objetivo do usuário pode abranger várias transações; ou descubra conceito novo que una os agregados | Fundir apenas se a invariante for verdadeira e o agregado resultante continuar pequeno |
+| A regra envolve mais de um agregado e o negócio tolera atraso | Consistência eventual: a operação altera um agregado e publica evento; outro tratador altera o seguinte em outra transação | Se o negócio exige imediatez, é indício de invariante que precisa de um agregado só: reavalie a fronteira; se eles não cabem em um só, exceção (a) da regra 16 |
+| Um caso de uso "precisa" alterar vários agregados atomicamente | Questione o caso de uso: o objetivo do usuário pode abranger várias transações; ou descubra conceito novo que una os agregados | Fundir se a invariante for verdadeira e o agregado resultante continuar pequeno; se não, uma transação sobre os dois como exceção registrada (regra 16) |
 | A parte interna é substituível por inteiro quando muda | Modele como objeto de valor | Se tem ciclo de vida e identidade local, entidade interna |
 | Coleção interna cresce sem limite ou além de dezenas a poucas centenas de itens | Promova o item a agregado próprio, com identidade da raiz anterior; mantenha na raiz só o que a invariante exige (ex.: contador, soma, limite) | Se o conjunto é pequeno, limitado e usado quase sempre junto, mantenha dentro |
 | A invariante é do tipo "soma dos itens não pode ultrapassar X" com muitos escritores concorrentes | Mantenha itens e total no mesmo agregado e trate conflito com controle de versão e nova tentativa | Se a contenção é alta, avalie reservar capacidade em passos (consistência eventual com compensação) |
 | A regra é global entre instâncias (unicidade de e-mail, de documento) | Serviço de domínio ou de aplicação consulta, com restrição de unicidade no armazenamento como defesa final | Não coloque a consulta dentro do agregado |
 | A interface precisa exibir dados de vários agregados | Monte a visão por consulta própria (vários repositórios, ou modelo de leitura dedicado) | Não una agregados só para facilitar a tela |
 | Há parte grande e raramente usada (texto longo, anexo) que pesa na carga | Mova para objeto de valor de carga tardia, ou para agregado próprio referenciado por identidade | Mantenha no agregado só se for pequeno ou sempre usado |
-| Não há mecanismo de mensagens ou tarefa assíncrona disponível | Reavalie modelo; como último recurso, altere dois agregados numa transação com afinidade usuário-agregado | Não torne o agregado grande para compensar a falta de mecanismo |
+| Não há mecanismo de mensagens ou tarefa assíncrona disponível | Reavalie o modelo; se não houver saída, exceção (d) da regra 16, de preferência quando um só usuário trabalha naqueles agregados por vez | Não torne o agregado grande para compensar a falta de mecanismo |
 | O mesmo agregado sofre conflitos de versão frequentes entre usuários que fazem trabalhos independentes | Divida: separe a parte contestada em agregado próprio | Se o conflito é raro, repita a operação com a versão nova |
 
 > Nota (posição minoritária): parte dos autores aceita agregados maiores quando as invariantes realmente exigem e o uso é de baixo paralelismo (por exemplo, um item de pedido que precisa respeitar o limite do pedido). No caso trabalhado por Vernon, o agregado com tarefas internas foi mantido porque a proteção da invariante valia mais que o custo estimado, deixando a divisão como opção futura.
@@ -71,6 +78,8 @@ relacionados: [design-de-codigo/11-organizacao-da-logica-de-negocio, design-de-c
 > Nota (posição minoritária): quando o armazenamento controla versão por entidade interna e não só pela raiz, alterações em partes diferentes não colidem; a análise de contenção muda. Se o agregado é gravado como um único documento, a raiz é alterada a cada mudança de qualquer parte, e a conta de contenção volta a ser a do agregado inteiro.
 
 > Nota (posição minoritária): permitir referência direta de objeto (carga tardia) a outro agregado é aceito por Vernon como exceção, para aliviar o custo de consultas, desde que o tamanho e o desempenho tenham sido pesados. A posição dominante é referência por identidade.
+
+> Nota (posição minoritária): Percival e Gregory preferem o número de versão no domínio, incrementado pelo próprio agregado ao mudar de estado. Funciona se a condição da gravação usar a versão lida, guardada à parte. A posição daqui evita o incremento duplo.
 
 ### Como descobrir a fronteira a partir das invariantes
 
@@ -81,7 +90,7 @@ relacionados: [design-de-codigo/11-organizacao-da-logica-de-negocio, design-de-c
 5. Se duas invariantes compartilham dados, os dois grupos se fundem; se compartilham apenas identidade, ficam separados e se relacionam por identidade.
 6. Estime o tamanho (quantidade de objetos e bytes) na carga típica e na pior carga; estime a concorrência (quantos usuários alteram a mesma instância ao mesmo tempo).
 7. Se o custo for alto, procure a regra que forçou o agrupamento e teste com o negócio se ela admite consistência eventual.
-8. Valide com os casos de uso: cada comando deve alterar um agregado. Caso de uso que altera vários é sinal para voltar ao passo 2.
+8. Valide com os casos de uso: cada comando deve alterar um agregado. Caso de uso que altera vários é sinal para voltar ao passo 2 ou para registrar uma exceção da regra 16.
 
 ### Dimensionamento a partir de padrões de uso
 
@@ -104,8 +113,8 @@ Dimensione com contas de ordem de grandeza, não com intuição: quantos objetos
 ### Carregamento, gravação e versão
 
 - O repositório devolve o agregado completo e grava o agregado completo; a unidade de trabalho confirma uma transação por comando (ver [Repository](./18-repository.md) e [Unit of Work](./19-unidade-de-trabalho-e-fronteira-transacional.md)).
-- O número de versão faz parte do modelo do agregado: é incrementado quando uma operação altera o estado e verificado na gravação.
-- Alterações independentes que não afetam a invariante central não precisam bumpar a versão da raiz se o armazenamento controla versão por parte; se o agregado é gravado como um todo, qualquer alteração sobe a versão.
+- A versão é incrementada em um só lugar: a gravação condicionada (`versao = versao + 1 onde versao = :lida`). A raiz, ou o mapeador, só guarda a versão lida e nunca a altera. Se a raiz também incrementasse, a condição compararia com um número que o armazenamento ainda não tem e toda gravação falharia. Quem precisa do número novo na mesma transação (por exemplo, na mensagem de saída) usa `lida + 1`.
+- Alterações independentes que não afetam a invariante central não precisam subir a versão da raiz se o armazenamento controla versão por parte; se o agregado é gravado como um todo, qualquer alteração sobe a versão, mesmo em parte interna.
 - Conflito de versão é um resultado esperado do modelo, não exceção rara: o código de aplicação decide entre repetir o comando com o agregado recarregado e devolver o erro ao usuário (assunto `concorrencia-e-estado`: `../concorrencia-e-estado/`).
 - Bloqueio no banco, nível de isolamento e deadlock são assunto de [transações e isolamento](../banco-de-dados/12-transacoes-e-niveis-de-isolamento.md) e [locks e contenção](../banco-de-dados/13-locks-e-contencao-no-banco.md).
 
@@ -124,20 +133,20 @@ Dimensione com contas de ordem de grandeza, não com intuição: quantos objetos
 
 - [ ] Liste as invariantes verdadeiras e descarte as falsas; para cada uma, anote quem é responsável por manter a consistência.
 - [ ] Cada agregado candidato tem uma raiz clara e identidade global; as partes internas têm identidade local ou são valores.
-- [ ] Cada caso de uso altera exatamente um agregado; os que alteram vários foram questionados com o negócio.
+- [ ] Cada caso de uso altera um agregado; os que alteram vários foram questionados com o negócio e se enquadram em uma exceção da regra 16.
 - [ ] Referências a outros agregados são identificadores.
 - [ ] Toda regra entre agregados tem um prazo de consistência acordado com o negócio.
 - [ ] Toda coleção interna tem limite esperado ou foi promovida a agregado.
 - [ ] Foi feita a estimativa de objetos carregados, bytes e escritores concorrentes por instância.
 - [ ] Regras globais (unicidade) têm dono fora do agregado e defesa no armazenamento.
-- [ ] A interface não exige uma única transação sobre vários agregados.
+- [ ] A interface não exige uma única transação sobre vários agregados, salvo criação em lote registrada como exceção.
 - [ ] Os eventos entre agregados carregam identidades e são tratados de forma idempotente.
 
 **Ao revisar**
 
 - [ ] Nenhum método retorna coleção interna mutável ou entidade interna que permita alterar o estado sem a raiz.
 - [ ] Nenhum campo guarda referência direta a outro agregado (exceto exceção documentada).
-- [ ] Nenhum serviço de aplicação grava dois agregados na mesma transação.
+- [ ] Nenhum serviço de aplicação grava dois agregados na mesma transação, exceto exceção registrada (regra 16).
 - [ ] A raiz não chama repositório, relógio global nem serviço externo.
 - [ ] Todo estado novo é validado antes de ser aceito; o agregado nunca fica inválido entre chamadas.
 - [ ] Há teste de concorrência: duas alterações simultâneas na mesma instância, uma é rejeitada e a invariante vale.
@@ -152,7 +161,7 @@ Dimensione com contas de ordem de grandeza, não com intuição: quantos objetos
 | Agregado raiz contém coleções de várias categorias de filhos (itens, marcos, ciclos) e cresce com o tempo | Separe cada categoria em agregado próprio e referencie o pai por identidade |
 | Conflitos de versão frequentes entre usuários fazendo trabalhos sem relação | Divida a fronteira; a invariante que forçou a união provavelmente é falsa |
 | Operação simples carrega milhares de objetos para adicionar um elemento | Promova a coleção a agregado próprio, ou mantenha na raiz só o resumo exigido pela invariante |
-| Mesma transação grava dois ou mais agregados | Reavalie a fronteira ou use evento com consistência eventual |
+| Mesma transação grava dois ou mais agregados, sem exceção registrada | Reavalie a fronteira ou use evento com consistência eventual |
 | Retentativas em cadeia por falha de transação em casos de uso comuns | Reduza o agregado; use limite de tentativas e compensação |
 | Modelo "travado": toda mudança de regra exige alterar muitos objetos e testes | A fronteira está larga ou fina demais; reveja as invariantes |
 | Objetos internos retornados e alterados por fora da raiz | Feche o acesso e exponha comandos na raiz |
@@ -184,7 +193,7 @@ agregado Produto        { id: ProdutoId; nome; descricao }          # nome e des
 agregado ItemBacklog    { id: ItemId; produtoId: ProdutoId;         # referência por identidade
                           cicloId: CicloId?; lancamentoId: LancamentoId?;
                           tarefas: Lista<Tarefa> (<= ~12)           # limite esperado
-                          status; versao }
+                          status; versao /* lida; só a gravação incrementa */ }
 agregado Lancamento     { id: LancamentoId; produtoId; periodo; itensAgendados: Lista<ItemId> }
 agregado Ciclo          { id: CicloId; produtoId; periodo; itensComprometidos: Lista<ItemId> }
 ```
@@ -193,18 +202,20 @@ Invariante verdadeira dentro de `ItemBacklog`: o status é "concluído" se e som
 
 ```
 classe ItemBacklog (raiz) {
-  estimarHorasRestantes(tarefaId, horas) {
+  eventos = []                                        # só registra; a unidade de trabalho despacha (ver 15)
+
+  estimarHorasRestantes(tarefaId, horas, hoje) {
     tarefa = this.tarefas.buscar(tarefaId)            # só a raiz acessa o interior
     tarefa.definirHorasRestantes(horas, hoje)         # valor por dia substitui o anterior
     if (todasTarefasZeradas() and status != CONCLUIDO) status = CONCLUIDO
     else if (horas > 0 and status == CONCLUIDO)        status = COMPROMETIDO
-    versao = versao + 1
   }
 
   comprometerCom(ciclo: Ciclo /* dados já carregados pelo chamador */) {
     exigir status == AGENDADO
     this.cicloId = ciclo.id                           # guarda só a identidade
-    publicar ItemComprometido(this.id, this.cicloId)  # efeito no Ciclo vem por evento
+    status = COMPROMETIDO
+    eventos.acrescentar(ItemComprometido(this.id, this.cicloId))   # efeito no Ciclo vem por evento
   }
 }
 
@@ -226,7 +237,7 @@ ao receber ItemComprometido(itemId, cicloId) {
 }
 ```
 
-Controle de versão visto do modelo: duas pessoas carregam `ItemBacklog` na versão 5; a primeira grava e vira 6; a segunda tenta gravar com base na 5 e recebe conflito. O chamador recarrega, reaplica o comando e tenta de novo, ou devolve o erro. Em agregados pequenos esse conflito é raro; em um agregado "Produto" grande ele seria rotineiro.
+Controle de versão visto do modelo: duas pessoas carregam `ItemBacklog` na versão 5; a primeira gravação encontra a 5 e a troca por 6; a segunda, também condicionada à 5, não encontra a linha e recebe conflito. O chamador recarrega, reaplica o comando e tenta de novo, ou devolve o erro. Em agregados pequenos esse conflito é raro; em um agregado "Produto" grande ele seria rotineiro.
 
 Regra global fora do agregado:
 
@@ -247,12 +258,12 @@ comando alterarEmail(usuarioId, novoEmail) {
 
 - Eric Evans, *Domain-Driven Design: Tackling Complexity in the Heart of Software*, cap. 6 (agregados) (não aberto: citado por conhecimento consolidado) — definição de agregado como unidade para alteração de dados, raiz, regra de que regras entre agregados não precisam estar atualizadas a todo instante (citada por Vernon, p. 128 da obra) — confirmado por Vernon, partes I e II, e pelo capítulo 7 de Percival e Gregory.
 - Vaughn Vernon, *Implementing Domain-Driven Design*, cap. 10 (agregados) (não aberto: citado por conhecimento consolidado; o conteúdo equivalente foi lido nos artigos do mesmo autor abaixo) — regras de projeto de agregados — confirmado pelos artigos de Vernon.
-- Harry Percival, Bob Gregory, *Architecture Patterns with Python*, cap. 7 "Aggregates and Consistency Boundaries" — https://www.cosmicpython.com/book/chapter_07_aggregate.html — embasa: agregado como fronteira de consistência, um repositório por agregado, escolha de agregado por invariantes, controle de versão no modelo, concorrência e tamanho estimado do agregado, custos e benefícios.
+- Harry Percival, Bob Gregory, *Architecture Patterns with Python*, cap. 7 "Aggregates and Consistency Boundaries" — https://www.cosmicpython.com/book/chapter_07_aggregate.html — embasa: agregado como fronteira de consistência, um repositório por agregado, escolha de agregado por invariantes, três lugares possíveis para incrementar a versão (domínio, serviço, unidade de trabalho), concorrência e tamanho estimado do agregado, custos e benefícios.
 
 **Artigos/papers**
 
 - Vaughn Vernon, *Effective Aggregate Design, Part I: Modeling a Single Aggregate* — https://www.dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_1.pdf — embasa: invariantes verdadeiras e falsas, agregados pequenos, valores como partes internas, falhas de transação por contenção, custo de coleções ilimitadas, "não confiar em todo caso de uso".
-- Vaughn Vernon, *Effective Aggregate Design, Part II: Making Aggregates Work Together* — https://www.dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_2.pdf — embasa: referência por identidade, navegação resolvida pelo serviço de aplicação, consistência eventual por eventos de domínio com nova tentativa, pergunta "de quem é o trabalho?", razões para quebrar a regra.
+- Vaughn Vernon, *Effective Aggregate Design, Part II: Making Aggregates Work Together* — https://www.dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_2.pdf — embasa: referência por identidade, navegação resolvida pelo serviço de aplicação, consistência eventual por eventos de domínio com nova tentativa, pergunta "de quem é o trabalho?", razões para gravar vários agregados na mesma transação (lote pela interface, falta de mecanismo assíncrono, transação global).
 - Vaughn Vernon, *Effective Aggregate Design, Part III: Gaining Insight Through Discovery* — https://www.dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_3.pdf — embasa: estimativa de custo do agregado por contas de ordem de grandeza, alternativa de dividir com consistência eventual, decisão de manter o agregado e deixar a divisão em reserva, exceção de referência direta com carga tardia.
 - Pat Helland, *Life beyond Distributed Transactions: an Apostate's Opinion* — https://www.ics.uci.edu/~cs223/papers/cidr07p15.pdf — embasa: entidade (equivalente ao agregado) com chave única como escopo de serialização, dados disjuntos entre entidades, transações atômicas não atravessam entidades, mensagens endereçadas por chave com entrega ao menos uma vez e processamento idempotente.
 

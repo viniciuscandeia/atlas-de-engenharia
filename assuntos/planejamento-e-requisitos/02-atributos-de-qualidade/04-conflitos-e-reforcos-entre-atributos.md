@@ -34,7 +34,7 @@ Escopo: mapa de **interações** entre atributos e o mecanismo de cada uma. O m�
 | Desempenho x modificabilidade | Indireção, abstração, contratos genéricos | Caminho quente com forte restrição de latência | Abstrair fora do caminho quente; medir antes de otimizar |
 | Desempenho x portabilidade | Camada de independência de plataforma | Uso de capacidade específica de ambiente | Isolar só o que é de fato variável |
 | Desempenho x observabilidade/testabilidade | Instrumentação consome recurso | Alta taxa de eventos | Amostragem, instrumentação ajustável em execução |
-| Disponibilidade x custo | Redundância e capacidade ociosa | Requisito de "nove noves" | Redundância seletiva por fluxo crítico |
+| Disponibilidade x custo | Redundância e capacidade ociosa | Requisito com mais noves do que o custo da parada justifica | Redundância seletiva por fluxo crítico |
 | Disponibilidade x consistência | Replicação distribuída | Particionamento de rede inevitável | Escolher por fluxo o que sacrificar (ver [sistemas distribuídos e consistência](../../sistemas-distribuidos-e-consistencia/)) |
 | Disponibilidade x manutenibilidade | Failover e redundância complicam mudança e atualização | Atualizações sem parada | Reduzir o número de modos de falha; automatizar reversão |
 | Segurança x usabilidade | Autenticação, confirmações, mensagens opacas | Fluxos de alto volume ou usuários não técnicos | Autenticação adaptativa por risco, boa recuperação de erro |

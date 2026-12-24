@@ -1109,7 +1109,7 @@ export const agregados = {
         {
           id: 'um-agregado-por-transacao',
           termo: 'Um agregado por transação',
-          texto: 'Cada transação muda um agregado só. O que precisa mudar em outro acontece depois, em outra transação, e aparece alguns segundos mais tarde.',
+          texto: 'Por padrão, cada transação muda um agregado só; exceção existe, mas é decisão registrada. O que precisa mudar em outro acontece depois, em outra transação, e aparece alguns segundos mais tarde.',
         },
         {
           id: 'referencia-por-identificador',

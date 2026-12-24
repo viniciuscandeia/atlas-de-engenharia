@@ -235,7 +235,7 @@ Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas, agrupadas
   - Tópicos: 18
   - Embasa: SLA por parceiro, alarme por risco de descumprimento, agrupamento e inibição, runbooks, comunicação com o parceiro
 
-## Sites (54)
+## Sites (55)
 
 - https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageBroker.html
   - Tópicos: 02
@@ -312,6 +312,9 @@ Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas, agrupadas
 - https://docs.stripe.com/error-low-level
   - Tópicos: 06
   - Embasa: chave de idempotência com janela de retenção, reconciliar antes de nova operação, identificador local em metadados
+- https://docs.stripe.com/api/idempotent_requests
+  - Tópicos: 06
+  - Embasa: mesma chave com parâmetros diferentes é erro; chave removida após ao menos 24 horas vira requisição nova; repetição pode devolver o erro interno guardado
 - https://docs.stripe.com/rate-limits
   - Tópicos: 06
   - Embasa: limites de taxa e de concorrência, recuo com aleatoriedade, controle de taxa no cliente, cotas de leitura

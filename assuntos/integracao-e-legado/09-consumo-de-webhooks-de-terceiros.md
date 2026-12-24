@@ -130,7 +130,7 @@ Mecanismo genérico de deduplicação, filas e DLQ: [mensageria e processamento 
 | Nenhuma checagem de carimbo; mesma requisição capturada funciona semanas depois | Validar tolerância de tempo e deduplicar por identificador do evento |
 | Tolerância de carimbo zerada ou enorme "para parar de falhar" | Corrigir sincronização de relógio; manter tolerância curta |
 | Deduplicação por "select antes de insert" sem restrição única | Restrição única no identificador e inserção que trata conflito como "já visto" |
-| Dedup que descarta o evento inteiro quando o efeito original falhou no meio | Marcar estado (recebido, processando, concluído) e permitir reprocessar os não concluídos |
+| Dedup que descarta o evento inteiro quando o efeito original falhou no meio | Marcar estado (recebido, processando, concluído), dar prazo à reserva e retomar os não concluídos, inclusive `processando` com prazo vencido |
 | Confundir carimbo da tentativa com carimbo do evento para ordenar | Ordenar por versão do objeto ou carimbo do próprio objeto; na dúvida, buscar o estado |
 | Estado local sobrescrito por evento antigo ("cancelado" volta a "ativo") | Guarda de versão: aplicar só se mais novo; ou sempre ler o estado atual |
 | Evento "atualizado" chega antes do "criado" e é descartado com erro | Buscar o objeto na origem ou parquear e reprocessar |
@@ -159,6 +159,8 @@ CREATE TABLE inbox_evento (
   corpo_bruto       BYTEA       NOT NULL,   -- bytes exatamente como chegaram
   estado            TEXT        NOT NULL,   -- recebido | processando | concluido | falho | ignorado
   tentativas        INT         NOT NULL DEFAULT 0,
+  reservado_ate     TIMESTAMP,              -- posse do consumidor; vencida, outro retoma
+  proxima_tentativa_em TIMESTAMP,
   ultimo_erro       TEXT,
   UNIQUE (emissor, evento_id_externo)
 );
@@ -200,30 +202,60 @@ Processamento assíncrono (idempotente, tolerante a desordem):
 
 ```
 funcao processar(id):
-    ev = reservar(id)    // UPDATE ... SET estado='processando' WHERE id=? AND estado IN ('recebido','falho')
-    se ev nulo: retornar // outro consumidor pegou ou já concluiu
+    ev = reservar(id)
+    // UPDATE ... SET estado='processando', tentativas=tentativas+1, reservado_ate=agora()+PRAZO
+    // WHERE id=? AND tentativas < MAX AND (estado='recebido'
+    //        OR (estado='falho' AND proxima_tentativa_em <= agora())
+    //        OR (estado='processando' AND reservado_ate < agora()))     -- consumidor anterior caiu
+    se ev nulo: retornar // outro consumidor pegou, já concluiu ou esgotou as tentativas
 
     obj_id = extrair_id_objeto(ev.corpo_bruto)
-    estado_atual = origem.consultar(obj_id)            // evento é dica, não verdade
-    se estado_atual nao existe: marcar(ev, "ignorado", "objeto ausente na origem"); retornar
+    antes  = repositorio.obter(obj_id)                 // versão local antes da consulta (nulo se não existe)
+    r = origem.consultar(obj_id)                       // evento é dica, não verdade
+    // tempo esgotado e erro da origem são falha transitória; AUSENTE é só o "não encontrado" explícito
+
+    se ev é de exclusão:
+        se r != AUSENTE e não (r.versao > ev.versao_do_objeto):
+            adiar(ev, "origem ainda mostra o objeto excluído"); retornar
+        se r == AUSENTE:
+            em transacao:
+                // lápide com versão, não exclusão física: barra o evento velho que chegar depois
+                // (versão: a maior entre a do evento e a local; sem nenhuma das duas, não há cópia a remover)
+                marcar_removido(obj_id, versao = maior(ev.versao_do_objeto, antes.versao))
+                    se a versão local ainda é antes.versao; senão desfazer e adiar(ev)
+                marcar(ev, "concluido")
+            retornar
+        // r mais novo que a exclusão: o objeto foi recriado; segue como atualização
+    senao se r == AUSENTE:                             // leitura atrasada na origem, ou excluído depois do evento
+        se ev.tentativas < MAX: adiar(ev, "objeto ausente na origem")
+        senao se antes existe:  falhar_e_alertar(ev, "cópia local sem objeto na origem")   // não apaga por suposição
+        senao:                  marcar(ev, "ignorado", "objeto ausente na origem")
+        retornar
 
     em transacao:
-        local = repositorio.obter(obj_id)
-        se local existe e local.versao >= estado_atual.versao:
-            marcar(ev, "concluido")                    // evento velho, nada a aplicar
-        senao:
-            repositorio.gravar(obj_id, estado_atual)   // upsert com guarda de versão
-            marcar(ev, "concluido")
+        // upsert condicional: grava só se não há linha local (nem lápide) com versão >= r.versao
+        repositorio.gravar_se_mais_novo(obj_id, r)
+        marcar(ev, "concluido")                        // evento velho também conclui, sem nada a aplicar
 
-    em erro transitorio: tentativas++, marcar "falho", reagendar com recuo exponencial e jitter
-    em erro permanente ou tentativas > MAX: marcar "falho" e alertar (fila de análise)
+    em erro transitorio: adiar(ev, erro)
+    em erro permanente:  falhar_e_alertar(ev, erro)
+
+// adiar: estado='falho', proxima_tentativa_em com recuo exponencial e jitter; em tentativas = MAX, falhar_e_alertar
+// falhar_e_alertar: estado='falho', tentativas=MAX (fila de análise; reprocessar zera o contador)
+// marcar, adiar e falhar_e_alertar só alteram a linha se ela ainda está 'processando' com o meu reservado_ate
 ```
+
+Consumidores do mesmo objeto rodam em série (partição por `obj_id`). Sem isso, uma consulta feita antes da exclusão e gravada depois pode recriar a cópia quando o emissor não informa versão; a reconciliação é a rede.
 
 Varredor e recuperação:
 
 ```
 a cada minuto:
-    reenfileirar eventos em 'recebido' ou 'falho' com tentativas < MAX e parados há > X minutos
+    reenfileirar com tentativas < MAX:
+        'recebido' parado há > X minutos                 // a publicação na fila falhou
+        'falho' com proxima_tentativa_em vencida
+        'processando' com reservado_ate vencido          // o consumidor caiu depois de reservar
+    'processando' vencido com tentativas = MAX: marcar 'falho' e alertar
 
 a cada hora (e após qualquer incidente ou rotação de segredo):
     para cada emissor:

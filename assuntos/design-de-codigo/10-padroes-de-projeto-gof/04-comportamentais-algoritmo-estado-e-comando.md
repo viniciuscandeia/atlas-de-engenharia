@@ -164,9 +164,9 @@ classe MoverUnidade implementa Comando:
     executar(): anterior = unidade.posicao; unidade.moverPara(destino)
     desfazer(): unidade.moverPara(anterior)
 
-historico = []; atual = 0
-executarComando(c): c.executar(); historico[atual++] = c   // descarta o que vem depois
-desfazerUltimo():  se atual > 0: historico[--atual].desfazer()
+historico = pilha vazia
+executarComando(c): c.executar(); historico.empilhar(c)
+desfazerUltimo():  se historico não vazio: historico.desempilhar().desfazer()
 ```
 
 ## Referências

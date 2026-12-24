@@ -69,7 +69,7 @@ Os três temas respondem à mesma pergunta: o armazém é um registro imutável,
 **Mecanismos, em ordem de preferência.**
 
 1. *Não gravar dado pessoal no evento*: manter os dados pessoais em armazenamento mutável separado e gravar no evento apenas um identificador (ou URN) que o referencia. A exclusão acontece no armazenamento separado, sem tocar o fluxo. Riscos: corridas, cópias em cache nos leitores, perda de controle sobre cópias, e leitores que ficam sem o dado (devem tratar ausência como valor válido).
-2. *Fragmentação criptográfica (crypto-shredding)*: quando não é possível separar, cifrar os campos pessoais com uma chave por titular; excluir a chave torna os dados irrecuperáveis e mantém a estrutura dos eventos. Custos: cifra e decifra em toda escrita e leitura, gestão robusta de chaves (serviço de gestão de chaves, rotação), risco de longo prazo para algoritmos. Chave ausente na leitura: tratar como dado indisponível ou devolver valor anonimizado. Apagar a chave elimina o dado também nos backups, sem restaurá-los.
+2. *Fragmentação criptográfica (crypto-shredding)*: quando não é possível separar, cifrar os campos pessoais com uma chave por titular; destruir **todas as cópias** da chave torna os dados irrecuperáveis, inclusive nos backups do armazém, e mantém a estrutura dos eventos. Condições: réplicas e backups do serviço de chaves expiram dentro do prazo de atendimento; restaurar esse serviço não ressuscita chave destruída (a lista de destruídas é reaplicada); o identificador do titular no evento é opaco, e o mapeamento dele para a pessoa é apagado junto, porque sem isso o que sobra ainda é dado ligado à pessoa. Confirme com o responsável por privacidade se o regime aplicável aceita a técnica como eliminação. Ver [gestão de chaves](../../seguranca-por-design/09-gestao-de-chaves-criptograficas.md) e [propagação da exclusão](../../ciclo-de-vida-dos-dados/07-propagacao-da-exclusao-e-eliminacao-definitiva.md). Custos: cifra e decifra em toda escrita e leitura, gestão robusta de chaves (serviço de gestão de chaves, rotação), risco de longo prazo para algoritmos. Chave ausente na leitura: tratar como dado indisponível ou devolver valor anonimizado.
 3. *Evento de remoção ou anonimização (marcador de lápide)*: registrar a remoção com identificador e data, ou um evento-resumo sem dados pessoais (ou com dados anonimizados) para manter as decisões do negócio.
 4. *Fluxos curtos e arquivamento*: com fluxos de ciclo de vida limitado, dados sensíveis mudam de quente para frio e a exclusão por prazo acompanha o ciclo.
 5. *Reescrita ou cópia do armazém sem os dados*: último recurso, e exige reescrever eventos; faça uma cópia nova e deixe o original intacto até confirmar, porque a recuperabilidade custa armazenamento e a janela de retenção do original precisa terminar.
@@ -128,6 +128,8 @@ Os três temas respondem à mesma pergunta: o armazém é um registro imutável,
 - [ ] Mapeamento de onde há dado pessoal (eventos, projeções, snapshots, backups, logs, consumidores).
 - [ ] Mecanismo de exclusão escolhido (separação, chave por titular ou anonimização) antes de gravar o primeiro evento com dado pessoal.
 - [ ] Gestão de chaves definida: onde ficam, rotação, quem apaga, comportamento com chave ausente.
+- [ ] Restaurar backup do serviço de chaves não traz de volta chave destruída; retenção desses backups menor que o prazo de atendimento.
+- [ ] Identificador do titular nos eventos é opaco, com mapeamento apagável.
 
 **Ao revisar**
 
@@ -184,18 +186,24 @@ decide(CorrigirEndereco{pedido_id, endereco_correto, motivo: "erro de digitaçã
 
 // Dado pessoal: chave por titular
 gravar_evento(evento com campo pessoal):
+  // titular_id é opaco; o vínculo com a pessoa fica em armazenamento mutável
   chave = servico_de_chaves.obter_ou_criar(evento.titular_id)
+  se chave está DESTRUIDA: recusar                          // não recria chave de titular excluído
   evento.campo_pessoal = cifrar(evento.campo_pessoal, chave)
 
 ler_evento(bruto):
   chave = servico_de_chaves.obter(bruto.titular_id)
-  se chave ausente: bruto.campo_pessoal = INDISPONIVEL      // anonimizado; o evento continua legível
+  se chave ausente ou DESTRUIDA: bruto.campo_pessoal = INDISPONIVEL      // anonimizado; o evento continua legível
   senão: bruto.campo_pessoal = decifrar(bruto.campo_pessoal, chave)
 
 atender_exclusao(titular_id):
-  servico_de_chaves.apagar(titular_id)                       // inviabiliza todos os eventos desse titular
+  // cada passo é repetível; o pedido só é encerrado quando todos confirmarem
+  servico_de_chaves.destruir(titular_id)                     // deixa a marca DESTRUIDA, reaplicada após restauração
+  invalidar_caches_de_chave(titular_id)
+  apagar(mapeamento titular_id -> pessoa)
   invalidar(projecoes_e_snapshots_com_dado_do_titular)
   reconstruir_derivados_afetados()
+  aguardar_expiracao(backups do serviço de chaves e do mapeamento)
 ```
 
 ## Referências

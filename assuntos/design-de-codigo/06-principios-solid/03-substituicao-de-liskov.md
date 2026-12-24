@@ -9,7 +9,7 @@ relacionados: [design-de-codigo/05-fundamentos-de-orientacao-a-objetos, design-d
 
 ## Conceitos
 
-**Propriedade de substituição (Liskov, 1987/88).** Se para cada objeto o1 do tipo S existe um objeto o2 do tipo T tal que, para todo programa P escrito em termos de T, o comportamento de P não muda quando o1 é substituído por o2, então S é um subtipo de T. A formulação de Martin: funções que usam referências a uma base devem poder usar objetos derivados sem saber disso.
+**Propriedade de substituição (Liskov, 1987/88).** Se para cada objeto o1 do tipo S existe um objeto o2 do tipo T tal que, para todo programa P escrito em termos de T, o comportamento de P não muda quando o2 é substituído por o1 (o1 é usado no lugar de o2), então S é um subtipo de T. A formulação de Martin: funções que usam referências a uma base devem poder usar objetos derivados sem saber disso.
 
 **Subtipagem comportamental (Liskov e Wing, 1994).** Subtipo é uma questão semântica sobre comportamento: os objetos do subtipo devem se comportar como os do supertipo, no que qualquer programa que use objetos do supertipo possa perceber. Exigência central (*requisito do subtipo*): toda propriedade demonstrável sobre objetos do supertipo vale também para objetos do subtipo. O relacionamento "é-um" que importa é o comportamental, visto de fora, que os clientes dependem: não o comportamento privado e interno. Um quadrado matemático é um retângulo, mas um objeto quadrado mutável não se comporta como um objeto retângulo mutável.
 
@@ -159,7 +159,7 @@ para cada implementacao em [ColecaoA, ColecaoB, ColecaoC]
 **Artigos/papers**
 
 - Barbara Liskov e Jeannette Wing, "A Behavioral Notion of Subtyping", ACM TOPLAS 16(6), 1994 — https://www.cs.cmu.edu/~wing/publications/LiskovWing94.pdf — embasa: requisito do subtipo, regras de assinatura, de métodos e de propriedades (invariante e restrição de histórico), exemplos de pilha e coleção, conjunto que cresce e encolhe, par e trio imutáveis.
-- Robert C. Martin, "The Liskov Substitution Principle" (C++ Report, 1996) — https://courses.cs.duke.edu/compsci307d/current/readings/lsp.pdf — embasa: citação da formulação de Liskov, retângulo e quadrado, "validade não é intrínseca", regra de Meyer, caso do conjunto persistente e a separação de hierarquias; a citação de Liskov, "Data Abstraction and Hierarchy" (1987/88), só é conhecida por esta fonte.
+- Robert C. Martin, "The Liskov Substitution Principle" (C++ Report, 1996) — https://www.labri.fr/perso/clement/enseignements/ao/LSP.pdf (cópia em material de curso) — embasa: citação da formulação de Liskov, retângulo e quadrado, "validade não é intrínseca", regra de Meyer, caso do conjunto persistente e a separação de hierarquias; a citação de Liskov, "Data Abstraction and Hierarchy" (1987/88), só é conhecida por esta fonte.
 - Kevlin Henney, "SOLID Deconstruction" (slides, ACCU 2012) — http://accu.org/conf-docs/PDFs_2012/Kevlin_SOLID_Deconstruction.pdf — embasa: o exemplo de lista de usados recentemente herdando de lista comum (pré e pós-condições de `adicionar`) como violação.
 
 **Blogs**

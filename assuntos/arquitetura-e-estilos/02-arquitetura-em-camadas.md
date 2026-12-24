@@ -38,6 +38,8 @@ Camadas extras (serviço, modelo de apresentação, mapeador) não quebram o est
 - **Domínio:** estado do negócio e regras: validações semânticas, cálculos, invariantes. Independe de interface e trata o acesso a dados como funções abstratas de ler e gravar.
 - **Persistência / infraestrutura:** mapeia o domínio para o armazenamento e fala com sistemas externos.
 
+Direção do código entre domínio e persistência. Nas camadas clássicas o domínio importa a persistência, que fica abaixo. Se o domínio precisa ficar independente do armazenamento, adota-se uma **exceção deliberada** à ordem de cima para baixo: o domínio define a interface do repositório, a aplicação define a do registro de eventos, e a infraestrutura importa as duas para implementá-las ([hexagonal](./03-arquitetura-hexagonal.md)). Escolha uma das duas direções e configure o teste de arquitetura com ela. O exemplo deste tópico usa a segunda.
+
 **Camadas fechadas e abertas.**
 
 - **Fechada:** uma requisição precisa passar pela camada imediatamente inferior; não pode saltá-la. Esse é o mecanismo das **camadas de isolamento**: uma mudança dentro de uma camada não se propaga às outras enquanto o contrato entre elas for mantido, e uma camada pode ser substituída (um mecanismo de interface, um armazenamento) se seu contrato for estável.
@@ -75,7 +77,7 @@ Camadas extras (serviço, modelo de apresentação, mapeador) não quebram o est
 ## Regras
 
 1. **DEVE** definir as camadas por responsabilidade e nível de abstração, escrevendo para cada uma o que contém e o que não pode conter. Porque: camada sem definição vira pasta técnica e a lógica escorre para onde for mais fácil.
-2. **DEVE** fazer as dependências apontarem em uma só direção (de cima para baixo) e manter o grafo entre camadas acíclico. Porque: dependência para cima ou circular elimina a substituibilidade e o isolamento, que são o motivo do estilo.
+2. **DEVE** fazer as dependências apontarem em uma só direção (de cima para baixo) e manter o grafo entre camadas acíclico. Porque: dependência para cima ou circular elimina a substituibilidade e o isolamento, que são o motivo do estilo. Única exceção admitida, se declarada: a infraestrutura importar as interfaces que o domínio e a aplicação definem (ver "Direção do código entre domínio e persistência").
 3. **DEVE** impedir chamada para cima por código. Quando a camada baixa precisa notificar a alta, usar evento, callback ou interface que a baixa define e a alta implementa. Porque: a notificação não pode criar dependência de código para cima.
 4. **DEVE** documentar, para cada camada, se é fechada ou aberta e por quê, e registrar cada exceção ao fechamento. Porque: abertura não documentada produz acoplamento forte e arquitetura frágil e difícil de testar.
 5. **DEVE** tratar camadas e tiers como decisões independentes e decidir cada tier por requisito de implantação, escala, segurança ou falha, não por simetria com as camadas. Porque: cada fronteira de rede custa latência, serialização e falha parcial.
@@ -130,7 +132,7 @@ Camadas extras (serviço, modelo de apresentação, mapeador) não quebram o est
 
 **Ao revisar**
 
-- [ ] Nenhuma camada importa de uma camada acima; não há ciclos entre camadas.
+- [ ] Nenhuma camada importa de uma camada acima, salvo a inversão declarada da persistência; não há ciclos entre camadas.
 - [ ] Todo salto de camada está documentado e é limitado a casos sem regra de negócio.
 - [ ] A camada de aplicação só coordena: sem cálculos, sem condições de negócio.
 - [ ] Entidades do domínio têm comportamento; a lógica não está concentrada só em serviços.
@@ -165,8 +167,10 @@ Camadas extras (serviço, modelo de apresentação, mapeador) não quebram o est
 Quatro camadas por responsabilidade, com casos de uso, e uma verificação de dependências no build.
 
 ```text
-camadas (de cima para baixo):
+ordem das chamadas em execução (de cima para baixo):
   apresentacao  ->  aplicacao  ->  dominio  ->  infraestrutura(persistencia)
+dependência de código: igual, menos no último elo, que é invertido de propósito
+  infraestrutura  ->  dominio (interface do repositório) e aplicacao (interface do registro de eventos)
   política: fechadas; exceção declarada: leitura de listagem sem regra (apresentacao -> consulta)
   transversal aberta: registro_de_eventos, utilitarios_de_texto_e_data
 
@@ -179,6 +183,7 @@ class Pedido:
         itens.adicionar(Item(produto, quantidade))
     metodo total(): soma(item.preco * item.quantidade)
     metodo confirmar():
+        exigir estado == ABERTO
         exigir itens nao vazio
         exigir total() <= limite_de_credito_do_cliente
         estado = CONFIRMADO
@@ -190,8 +195,8 @@ class ConfirmarPedido:
         em_transacao:
             pedido = repositorio_de_pedidos.obter(comando.id_pedido)
             pedido.confirmar()                       // regra no dominio
-            repositorio_de_pedidos.gravar(pedido)
-        publicar(PedidoConfirmado(pedido.id))        // evento, sem chamar para cima
+            repositorio_de_pedidos.gravar(pedido)    // só se a versão ainda é a lida; senão, conflito
+            registro_de_eventos.registrar(PedidoConfirmado(pedido.id))   // mesma transação; enviado depois
 
 // apresentacao: sintaxe, formato, chamada do caso de uso
 funcao tratar_requisicao_confirmar(entrada):
@@ -207,7 +212,7 @@ regras_de_dependencia = {
   apresentacao:   pode_depender_de [aplicacao, transversais],
   aplicacao:      pode_depender_de [dominio, transversais],
   dominio:        pode_depender_de [transversais],
-  infraestrutura: pode_depender_de [dominio, transversais]   // implementa interfaces do domínio
+  infraestrutura: pode_depender_de [dominio, aplicacao, transversais]   // implementa as interfaces de ambos
 }
 para cada importacao (origem -> destino):
     se destino nao esta em regras_de_dependencia[camada(origem)]:

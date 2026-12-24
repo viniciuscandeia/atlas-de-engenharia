@@ -44,7 +44,7 @@ relacionados: [planejamento-e-requisitos/06-linguagem-ubiqua, planejamento-e-req
 6. **DEVE** deixar o mesmo conceito ter modelos diferentes em contextos diferentes, com mesma identidade e atributos específicos de cada contexto, e traduzir nas fronteiras. Porque: cada modelo carrega só o necessário, reduz duplicação e define um dono para cada dado.
 7. **DEVE** usar como critério de implantação: nenhum serviço mistura modelos de contextos diferentes; um contexto pode ter vários serviços. Porque: serviço que mistura modelos conflitantes volta a ser um modelo ambíguo, agora distribuído.
 8. **DEVERIA** projetar fronteiras em torno de capacidades e políticas de negócio, não de camadas técnicas (acesso a dados, mensageria). Porque: camadas horizontais geram acoplamento por mudança, pois toda funcionalidade atravessa todas.
-9. **DEVERIA** aplicar mais cautela a subdomínios centrais: respeitar o limite do subdomínio e decompor além dele só depois de ter conhecimento do domínio; subdomínios de suporte podem ser subdivididos cedo; genéricos devem ser comprados ou adotados, protegidos por camada anticorrupção. Porque: o custo de errar é maior onde a lógica é complexa e muda com frequência.
+9. **DEVERIA** aplicar mais cautela ao subdomínio núcleo (core): respeitar o limite do subdomínio e decompor além dele só depois de ter conhecimento do domínio; subdomínios de suporte podem ser subdivididos cedo; genéricos devem ser comprados ou adotados, protegidos por camada anticorrupção. Porque: o custo de errar é maior onde a lógica é complexa e muda com frequência.
 10. **DEVERIA** casar o estilo de comunicação entre partes com o requisito de consistência: controle de concorrência exige mesma unidade de implantação; leitura do último escrito exige chamada síncrona; consistência eventual admite comunicação assíncrona. Porque: fronteira que exige consistência forte entre os lados está no lugar errado (ver [sistemas distribuídos e consistência](../sistemas-distribuidos-e-consistencia/)).
 11. **DEVERIA** partir de fronteiras mais grossas na dúvida. Porque: dividir um contexto ou serviço depois é mais fácil do que reorganizar funcionalidade espalhada em vários.
 12. **DEVERIA** registrar suposições, perguntas em aberto e métricas de verificação junto de cada contexto (ver Canvas abaixo) e revisá-las. Porque: o desenho das fronteiras repousa em conhecimento incompleto e precisa ser testado contra a realidade.
@@ -63,8 +63,8 @@ relacionados: [planejamento-e-requisitos/06-linguagem-ubiqua, planejamento-e-req
 | Uma parte precisa de requisitos de qualidade distintos (carga, disponibilidade, retenção, segurança) | Candidata a serviço ou unidade de implantação própria, dentro do mesmo contexto se o modelo for o mesmo | Mantenha junto |
 | Duas partes exigem controle de concorrência ou invariante forte entre si | Mesma unidade de implantação e mesmo contexto | Admita consistência eventual e fronteira assíncrona |
 | A divisão gera chamadas "tagarelas" ou joins frequentes entre os lados | Junte (fronteira errada) | Mantenha a divisão |
-| Subdomínio genérico | Adote solução pronta; isole com camada anticorrupção | Construa só se virar diferencial |
-| Subdomínio central ainda mal compreendido | Contexto grosso, uma fronteira só; subdivida quando o conhecimento amadurecer | Subdivida cedo se for de suporte e simples |
+| Subdomínio genérico | Adote solução pronta; isole com camada anticorrupção | Construa só se virar núcleo |
+| Subdomínio núcleo ainda mal compreendido | Contexto grosso, uma fronteira só; subdivida quando o conhecimento amadurecer | Subdivida cedo se for de suporte e simples |
 | Sistema legado sem fronteiras | Cercar como bola de lama; criar contexto novo ao lado com tradução (bubble) | Refatore por fatias se há testes e entendimento |
 | Um time precisa dominar vários contextos sem relação, ou um contexto precisa de coordenação de muitos times | Revise fronteiras ou estrutura de times | Mantenha |
 | Não há informação suficiente sobre uma seção do contexto | Registre como pergunta em aberto e investigue com outra técnica (ver [Event storming](./10-event-storming.md)) | Prossiga com a suposição registrada |
@@ -85,7 +85,7 @@ Nenhuma é mecânica; use várias e confronte os resultados. O resultado é hip�
 | Ritmo e motivo de mudança | Pergunte se partes mudam pelas mesmas razões e na mesma cadência | Cadências diferentes que podem ser desacopladas |
 | Autonomia de decisão | Quem decide sobre este conceito? | Donos diferentes, ciclos de aprovação diferentes |
 | Requisitos de qualidade distintos | Compare carga, latência, consistência, retenção, sensibilidade de dados | Perfis que não cabem na mesma solução (ver [Atributos de qualidade](./02-atributos-de-qualidade/INDICE.md)) |
-| Classificação do subdomínio | Central, suporte, genérico | Genéricos e suporte podem sair; centrais merecem contexto dedicado |
+| Classificação do subdomínio | Núcleo, suporte, genérico | Genéricos e suporte podem sair; núcleo merece contexto dedicado |
 | Consistência exigida | Onde a invariante precisa ser forte | Fronteira de consistência forte envolve o que precisa ser atômico |
 | Forma e história dos times | Quem trabalha com quem; relações históricas | Fronteiras por razões históricas ou humanas existem e podem ser legítimas |
 | Análise do código existente | Agrupe o código em pacotes candidatos a contextos, mova, e olhe o que sobra e as dependências entre pacotes | O código que não cabe em nenhum pacote revela contextos esquecidos; dependências que contradizem a interação real entre as áreas do negócio indicam fronteira errada |
@@ -112,7 +112,7 @@ Instrumento de oficina para projetar e documentar **um** contexto. Torna as esco
 |---|---|---|
 | Nome | Nome acordado pelo time | Nomear enquadra o desenho |
 | Propósito | Por que existe e o que faz, em linguagem de negócio, sem detalhe técnico; atores beneficiados | Se não cabe em poucas frases, tem mais de um propósito |
-| Classificação estratégica | Tipo de domínio (central, suporte, genérico); papel no modelo de negócio (gerador de receita, criador de engajamento, garantidor de conformidade); evolução (gênese, sob medida, produto, commodity) | Ligue à [destilação](./07-subdominios-e-destilacao-do-dominio.md) |
+| Classificação estratégica | Tipo de subdomínio (núcleo, suporte, genérico); papel no modelo de negócio (gerador de receita, criador de engajamento, garantidor de conformidade); evolução (gênese, sob medida, produto, commodity) | Ligue à [destilação](./07-subdominios-e-destilacao-do-dominio.md) |
 | Papéis de domínio | Comportamento do contexto (ex.: analisa dados, executa fluxo, enforça regra) | Evita acoplar responsabilidades sem relação |
 | Comunicação de entrada | Mensagens (comando, consulta, evento), colaboradores, tipo de relação | Mensagens independem de implementação |
 | Comunicação de saída | Idem, iniciada pelo contexto | Revise coerência de nomes e se o tipo da mensagem está certo; interface grande demais ou expondo internos é sinal de fronteira ruim |
@@ -128,7 +128,7 @@ Formato alternativo: organizar a comunicação por sequência (mensagem de entra
 
 **Sinais** (também listados em Antipadrões): modelo que absorve conceitos novos sem parar; ninguém é dono; uma mudança de negócio simples exige alterar vários contextos ou serviços; implantações precisam ser coordenadas; chamadas síncronas "tagarelas" entre contextos; joins ou cópias de dados frequentes entre contextos; prefixos de termo só no código; dois times alterando o mesmo modelo; fronteira que repete o organograma e causa custo de integração.
 
-**Quando redesenhar.** Fronteiras não são fixas. Redesenhe quando: o conhecimento do domínio mudou; a linguagem mudou ou divergiu; o negócio se reorganizou; uma métrica de verificação mostra custo de mudança ou integração acima do esperado; requisitos de qualidade novos separam ou unem partes; um subdomínio mudou de classificação (genérico que virou diferencial). Um subdomínio central não é estável para sempre.
+**Quando redesenhar.** Fronteiras não são fixas. Redesenhe quando: o conhecimento do domínio mudou; a linguagem mudou ou divergiu; o negócio se reorganizou; uma métrica de verificação mostra custo de mudança ou integração acima do esperado; requisitos de qualidade novos separam ou unem partes; um subdomínio mudou de classificação (genérico que virou núcleo). Um subdomínio núcleo não é estável para sempre.
 
 **Como redesenhar.**
 
@@ -150,7 +150,7 @@ Contextos maduros construídos sobre conceitos centrais ultrapassados são caros
 - [ ] Termos polissêmicos foram listados e atribuídos a contextos.
 - [ ] Cada candidato a contexto tem apoio de pelo menos três heurísticas independentes (linguagem, capacidade, autonomia, ritmo de mudança, qualidade, consistência).
 - [ ] Cada contexto tem time dono nomeado; nenhum time possui contextos sem relação entre si.
-- [ ] Classificação (central, suporte, genérico) feita; genéricos têm plano de adoção e proteção.
+- [ ] Classificação (núcleo, suporte, genérico) feita; genéricos têm plano de adoção e proteção.
 - [ ] Requisitos de consistência entre partes foram identificados e a fronteira respeita invariantes fortes.
 - [ ] Requisitos de qualidade distintos foram mapeados e decidiu-se se justificam serviço próprio.
 - [ ] Suposições, perguntas em aberto e métricas de verificação registradas por contexto.
@@ -184,7 +184,7 @@ Contextos maduros construídos sobre conceitos centrais ultrapassados são caros
 | Prefixos nos nomes de classes e campos (`MarketingLead`, `SalesLead`) sem correspondência na fala dos especialistas | Ou existem dois contextos com nomes de negócio, ou o prefixo some |
 | Fronteira cortada onde há invariante forte, com transações distribuídas ou compensações complexas | Juntar o que precisa de consistência forte |
 | Dependência pesada de um contexto genérico externo vazando o esquema dele para dentro | Camada anticorrupção; modelo local |
-| Divisão prematura de um subdomínio central ainda mal compreendido | Voltar a uma fronteira grossa; subdividir quando o conhecimento amadurecer |
+| Divisão prematura de um subdomínio núcleo ainda mal compreendido | Voltar a uma fronteira grossa; subdividir quando o conhecimento amadurecer |
 | Contexto sem nome, propósito ou dono ("módulo comum", "core", "utils") | Nomear, descrever o propósito, atribuir dono ou desfazer |
 | Bola de lama tratada como se tivesse modelo | Cercar, rotular, impedir expansão, extrair por fatias |
 | Canvas preenchido uma vez e esquecido | Revisitar métricas e suposições a cada ciclo; atualizar após mudança de fronteira |
@@ -208,7 +208,7 @@ cada contexto guarda só seus atributos
 ```text
 Nome:                Logística de entrega
 Propósito:           Planejar e acompanhar a entrega física de cargas confirmadas.
-Classificação:       domínio central | gerador de receita indireto | sob medida
+Classificação:       subdomínio núcleo | gerador de receita indireto | sob medida
 Papéis:              execução de fluxo; análise de rotas
 Entrada:             evento PedidoConfirmado (de vendas)
                      comando CancelarEntrega (de atendimento)
@@ -260,7 +260,7 @@ Os limiares são decisões de cada organização; registrá-los na seção de m�
 **Artigos/papers**
 
 - Eric Evans (palestra reportada), "bounded context", InfoQ — https://www.infoq.com/news/2019/06/bounded-context-eric-evans — embasa: definição como parte do software onde termos e regras valem de forma consistente, contexto versus subdomínio, quatro formas de contexto com microsserviços, riscos de contexto compartilhado e de legado.
-- Nick Tune (palestra reportada), "Bounded contexts" em DDD Europe, InfoQ — https://www.infoq.com/news/2020/02/bounded-contexts-ddd-europe/ — embasa: fronteiras evoluem, linguagem acima de fronteira, domínios central e genérico mudam.
+- Nick Tune (palestra reportada), "Bounded contexts" em DDD Europe, InfoQ — https://www.infoq.com/news/2020/02/bounded-contexts-ddd-europe/ — embasa: fronteiras evoluem, linguagem acima de fronteira, domínios núcleo e genérico mudam.
 - Microsoft, "Use domain analysis to model microservices" — https://learn.microsoft.com/en-us/azure/architecture/microservices/model/domain-analysis — embasa: mesma entidade com modelos diferentes por contexto, passos de análise, alinhamento de times e fronteiras, revisão quando um time possui contextos sem relação.
 - Microsoft, "Identify microservice boundaries" — https://learn.microsoft.com/en-us/azure/architecture/microservices/model/microservice-boundaries — embasa: serviço não ultrapassa um contexto, critérios de validação (sem chamadas tagarelas, implantação independente, consistência), começar grosso na dúvida.
 - Microsoft, "Identifying domain-model boundaries for each microservice" — https://learn.microsoft.com/dotnet/architecture/microservices/architect-microservice-container-applications/identify-microservice-domain-model-boundaries — embasa: não unificar termos, mesma identidade com atributos diferentes, critério de tamanho por autonomia e poucas relações, tamanho como processo iterativo.

@@ -31,7 +31,7 @@ relacionados: [integracao-e-legado/14-encapsulamento-de-sistemas-legados, integr
 **Três famílias de técnica, com escopos diferentes**
 
 - **Interceptação na borda (nível de sistema).** Um ponto na frente do legado roteia por URL, cabeçalho, tipo de mensagem, produto ou cliente. É o strangler fig em sentido estrito. Todo strangler fig implica alguma forma de interceptação de eventos.
-- **Ramificação por abstração (nível de código, dentro do mesmo processo ou base de código).** Cria-se uma abstração entre os clientes e um módulo/biblioteca a ser trocado; duas implementações convivem atrás dela; clientes migram um a um; remove-se a implementação antiga e, por fim, a abstração. Serve quando não há borda de rede para interceptar. Mantém o sistema compilando e entregável o tempo todo.
+- **Ramificação por abstração (nível de código, dentro do mesmo processo ou base de código).** Cria-se uma abstração entre os clientes e um módulo/biblioteca a ser trocado; duas implementações convivem atrás dela; clientes migram um a um; remove-se a implementação antiga; a abstração sai também, ou fica se continuar útil como costura. Serve quando não há borda de rede para interceptar. Mantém o sistema compilando e entregável o tempo todo.
 - **Decoração e captura de eventos do legado.** Decorar: envolver um colaborador existente para adicionar comportamento novo sem mexer nele. Capturar: copiar eventos ou mudanças de estado do legado (mensagens, gatilhos, leitura de log de alterações) para o componente novo, que os consome em paralelo. Captura de mudanças de dados não é interceptação estrita, pois só observa.
 
 **Por que preferir à reescrita total.** A reescrita total (construir tudo e trocar de uma vez) concentra risco e atraso no final, não entrega valor até o corte, exige paridade completa de comportamento que ninguém consegue documentar, e o legado continua mudando enquanto se constrói o substituto. A fonte dominante relata que esse plano, na experiência do autor, falhou na maioria das vezes. A substituição incremental espalha investimento e retorno no tempo, torna o progresso visível, reduz o raio de impacto de cada erro e permite aprender e ajustar a cada fatia. O custo é construir e depois descartar a arquitetura transitória.
@@ -51,7 +51,7 @@ relacionados: [integracao-e-legado/14-encapsulamento-de-sistemas-legados, integr
 9. **DEVE** descobrir o contrato implícito do legado (efeitos colaterais, relatórios derivados, consumidores não documentados) antes de desviar uma fatia. Porque: o mímico precisa honrar o que o legado entrega de fato, e dados que alimentam relatórios são o caso típico esquecido.
 10. **DEVERIA** começar por fatia pequena, de baixo risco e valor visível. Porque: reduz o custo do erro e ensina o time a executar fatias maiores.
 11. **DEVERIA** escolher fatias por capacidade de negócio, fluxo de valor, linha de produto ou segmento de clientes, não por camada técnica. Porque: fatia por camada não entrega valor completo nem permite desligar nada do legado.
-12. **DEVERIA** comparar o resultado do novo com o do legado (execução em paralelo com decisão pelo legado, ou chamada sombra sem uso do resultado) antes de dar autoridade ao novo. Porque: encontra divergência sem impacto no usuário. Ver [Entrega contínua](../entrega-continua/).
+12. **DEVERIA** comparar o resultado do novo com o do legado (execução em paralelo com decisão pelo legado, ou chamada sombra sem uso do resultado) antes de dar autoridade ao novo. Sombra só em operação sem efeito colateral, ou com saídas externas desligadas e destino isolado (ver [16](./16-coexistencia-e-migracao-de-dados-do-legado.md), regra 13). Porque: encontra divergência sem impacto no usuário. Ver [Entrega contínua](../entrega-continua/).
 13. **DEVERIA** migrar leituras antes de escritas quando a fatia permitir. Porque: leitura é idempotente e fácil de reverter; escrita exige decidir quem é dono do dado.
 14. **DEVERIA** medir o roteador (latência adicionada, taxa de erro, saturação) e dimensioná-lo como componente crítico. Porque: ele passa a estar no caminho de todas as requisições.
 15. **DEVERIA** medir progresso por processo de negócio de ponta a ponta concluído e por tráfego/dados efetivamente servidos pelo novo, não por número de telas ou tabelas copiadas. Porque: percentual de código escrito não prova que algo foi desligado.
@@ -159,9 +159,9 @@ Roteador na borda (pseudocódigo):
 // configuração do roteamento (dados, não código; editável sem deploy)
 rotas:
   - casar: caminho começa com "/precos"
-    destino: NOVO
-    regra: segmento in {"clientes_piloto"} ou percentual <= P_PRECO   // P_PRECO: 0 -> 100
-    sombra: true               // chama o legado também e compara; resposta ao cliente vem do destino
+    regra_novo: segmento in {"clientes_piloto"} ou faixa(cliente) < P_PRECO   // P_PRECO: 0 -> 100
+    destino: NOVO se regra_novo, senão LEGADO
+    sombra: true               // chama também o outro lado e compara; só em operação sem efeito colateral
     fallback_em_erro: LEGADO   // apenas para leitura
   - casar: caminho começa com "/pedidos"
     destino: LEGADO            // ainda não migrado
@@ -170,12 +170,13 @@ rotas:
 
 funcao tratar(req):
   rota = escolher_rota(rotas, req)           // sem lógica de negócio
-  se rota.destino == NOVO:
-    resp = chamar(NOVO, req)
-    se rota.sombra: comparar_assincrono(resp, chamar(LEGADO, req))   // registra divergência
-    retornar resp
-  senao:
-    retornar chamar(LEGADO, req)
+  resp = chamar(rota.destino, req)
+  se resp é erro técnico ou tempo esgotado, rota.destino == NOVO e rota.fallback_em_erro existe:
+    registrar_fallback(rota)                 // conta como erro do NOVO no critério de avanço
+    retornar chamar(rota.fallback_em_erro, req)
+  se rota.sombra:                            // fora do caminho da resposta, com limite de tempo próprio
+    em segundo plano: comparar(resp, chamar(o outro lado, req))      // registra divergência
+  retornar resp
 ```
 
 Ramificação por abstração dentro do código (para trocar um módulo de cálculo):
@@ -192,7 +193,7 @@ classe CalculadoraNova  implementa CalculadoraDePreco { ... }    // nova
 funcao escolher(cliente) -> CalculadoraDePreco:
   se config.usa_nova(cliente): retornar CalculadoraNova
   retornar CalculadoraAntiga
-// 4) quando ninguém usa CalculadoraAntiga: remover a classe e, por fim, a interface se não servir mais
+// 4) quando ninguém usa CalculadoraAntiga: remover a classe; a interface sai junto só se não servir mais como costura
 ```
 
 Ordem e critérios (esquema neutro):
@@ -208,7 +209,8 @@ Estado do roteamento ao longo do tempo:
 
 ```
 t0: tudo -> LEGADO       (roteador já em produção, sem efeito)
-t1: /precos 1% -> NOVO   (sombra ligada)
+t0,5: /precos 100% -> LEGADO, sombra no NOVO, até divergência <= 0,1% em 2 ciclos
+t1: /precos 1% -> NOVO   (sombra no LEGADO)
 t2: /precos 100% -> NOVO (legado de reserva)
 t3: código de preço do legado removido; regra da rota removida
 ...

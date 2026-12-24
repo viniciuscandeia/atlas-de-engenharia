@@ -96,6 +96,8 @@ Esse é o teto ideal; na prática a latência de cauda e a lentidão pioram o qu
 | Assíncrona | Eventual | Orquestrada | Boa vazão e controle: etapas em paralelo, estado e erros centralizados |
 | Assíncrona | Eventual | Coreografada | Maior desacoplamento e vazão; menor visibilidade e controle de erro |
 
+"Atômica" nesta tabela quer dizer **tudo ou nada no desfecho**, obtido por compensação ou por transação distribuída. Com compensação não há isolamento: outros leitores veem os passos intermediários, e a própria compensação pode falhar e precisa de nova tentativa e de escalada ([saga](../sistemas-distribuidos-e-consistencia/15-saga.md)).
+
 Regra prática: **atomicidade e coreografia são tensões opostas**; quanto mais se exige consistência forte, mais se precisa de coordenação explícita, e quanto mais se aceita consistência eventual, mais viável a coreografia e a comunicação assíncrona. Detalhe de sagas, compensações e saída transacional: [sistemas-distribuidos-e-consistencia](../sistemas-distribuidos-e-consistencia/). Mecanismo de execução durável de fluxos longos: [mensageria-e-processamento-assincrono](../mensageria-e-processamento-assincrono/).
 
 **Postura dominante: nem "sempre orquestrar" nem "sempre coreografar".** A literatura converge em que a escolha é **por fluxo de negócio**, com trade-offs explícitos. O arranjo mais citado combina os dois: **coreografia entre serviços (fronteiras de contexto) e orquestração dentro de um serviço (ou de um contexto delimitado)**, com uma "tradução de evento em comando" na borda: o serviço dono do processo recebe um evento de negócio e passa a emitir comandos para realizá-lo.
@@ -133,12 +135,12 @@ Regra prática: **atomicidade e coreografia são tensões opostas**; quanto mais
 | O receptor pode estar indisponível ou o trabalho é demorado | Mensagem em canal durável; resposta assíncrona correlacionada se houver | Síncrona, desde que a dependência temporal seja aceitável |
 | O remetente não deve conhecer quem reage a um fato | Publicação-assinatura de evento no passado | Comando dirigido a um destinatário conhecido |
 | O remetente espera que um serviço específico execute algo | Comando (explícito, endereçado) | Se for fato, evento |
-| A cadeia síncrona do caminho crítico tem mais de 2 ou 3 elos | Reduzir: cópia local de dados por eventos, agregação, ou trecho assíncrono | Documentar a disponibilidade composta e aceitar |
+| A cadeia síncrona do caminho crítico tem mais de 2 saltos (chamadas em sequência entre serviços) | Reduzir: cópia local de dados por eventos, agregação, ou trecho assíncrono | Aceitar, com a disponibilidade composta registrada |
 | O fluxo tem muitas compensações, auditoria, consulta de status ou perda de etapa é grave | Orquestração, com estado do fluxo próprio | Coreografia ou orquestração leve local |
 | O fluxo é simples, de alto volume e com erros locais | Coreografia com eventos | Orquestração local no serviço dono |
 | Preciso de status do fluxo mas quero evitar coordenador compartilhado | Orquestrar localmente no serviço dono do processo e coreografar entre serviços | Controlador de entrada (*front controller*) |
 | Fluxo cruza contextos delimitados de equipes distintas | Coreografia entre contextos, com contratos de evento versionados | Orquestração dentro de cada contexto |
-| Exige-se consistência atômica entre vários serviços | Rever a fronteira dos serviços (ver [10](./10-granularidade-de-servicos-e-monolito-distribuido.md)) ou usar orquestração síncrona com coordenação explícita | Aceitar consistência eventual e estados intermediários visíveis |
+| Exige-se consistência atômica entre vários serviços | Rever a fronteira dos serviços (ver [10](./10-granularidade-de-servicos-e-monolito-distribuido.md)) e manter juntos os dados que precisam mudar juntos; orquestração com compensação só serve se estados intermediários visíveis forem aceitáveis ([saga](../sistemas-distribuidos-e-consistencia/15-saga.md)) | Aceitar consistência eventual e estados intermediários visíveis |
 | O orquestrador está acumulando regra de domínio dos participantes | Devolver a regra aos participantes; o orquestrador só sequencia | Dividir o orquestrador por contexto |
 | A coreografia exige mudar vários serviços por regra nova ou ninguém descreve o fluxo | Introduzir coordenador local (orquestração) para esse fluxo | Reforçar catálogo, correlação e modelo de leitura do fluxo |
 | Nada indica qual estilo | Começar com o estilo mais simples de visualizar e operar (orquestração local ou chamada síncrona curta) e reavaliar com medições | Decidir por experimento com um fluxo representativo |
@@ -164,7 +166,7 @@ Regra prática: **atomicidade e coreografia são tensões opostas**; quanto mais
 
 **Ao revisar**
 
-- [ ] Existe cadeia síncrona com mais de 2 ou 3 elos no caminho de uma requisição do usuário?
+- [ ] Existe cadeia síncrona com mais de 2 saltos no caminho de uma requisição do usuário sem disponibilidade composta calculada e justificada?
 - [ ] Algum evento é, na prática, um comando para um consumidor específico?
 - [ ] O orquestrador contém regra de negócio dos participantes, validações de invariantes alheios ou acesso a dados alheios?
 - [ ] Há um orquestrador compartilhado entre domínios ou equipes?
@@ -178,7 +180,7 @@ Regra prática: **atomicidade e coreografia são tensões opostas**; quanto mais
 
 | Sinal observável | Correção |
 |---|---|
-| Requisição do usuário percorre 5 ou mais serviços em sequência síncrona; disponibilidade menor que a de qualquer componente | Reduzir elos: cópia local por eventos, agregação, trecho assíncrono; reavaliar fronteiras ([10](./10-granularidade-de-servicos-e-monolito-distribuido.md)) |
+| Requisição do usuário percorre 5 ou mais saltos síncronos em sequência; disponibilidade menor que a de qualquer componente | Reduzir elos: cópia local por eventos, agregação, trecho assíncrono; reavaliar fronteiras ([10](./10-granularidade-de-servicos-e-monolito-distribuido.md)) |
 | Chamada síncrona para tudo "porque parece chamada local"; serviço lento derruba o chamador por esgotamento de recursos | Limites de tempo e isolamento ([resiliência](../resiliencia-e-tolerancia-a-falhas/)); mover para assíncrono o que não precisa de resposta imediata |
 | Evento publicado esperando que um serviço específico faça algo (comando disfarçado) | Transformar em comando endereçado ou explicitar a dependência |
 | Produtor muda de formato e quebra vários consumidores desconhecidos | Catálogo de eventos, contrato versionado, testes de contrato ([apis-e-contratos](../apis-e-contratos/)) |
@@ -204,46 +206,89 @@ função criarPedido(dados):
     pedido = salvar(dados)
     estoque.reservar(pedido)      // espera
     pagamento.cobrar(pedido)      // espera
-    envio.agendar(pedido)         // espera
+    envio.agendar(pedido)         // espera; falha aqui deixa pedido cobrado e sem envio
     notificacao.avisar(pedido)    // espera; falha aqui derruba tudo?
     retornar pedido.concluído
 // disponibilidade ≈ A_pedido × A_estoque × A_pagamento × A_envio × A_notificação
 // latência ≈ soma das cinco
+// limite de tempo em qualquer passo = resultado desconhecido, e ninguém é dono de desfazer
 ```
 
 **2. Orquestração local, estado explícito, mensagens assíncronas.** O serviço de pedidos é dono do processo e do estado; os demais só executam comandos.
 
 ```
-// serviço de pedidos (único dono do fluxo "cumprir pedido")
+// Cada mensagem é tratada em UMA transação local do serviço de pedidos:
+//   1. travar a linha do processo (pedidoId) e ler o estado
+//   2. inserir idMensagem com chave única; se já existe, nada a fazer
+//   3. gravar o novo estado, o prazo da etapa e os comandos/eventos na saída transacional
+// Só depois do commit um despachante envia o que está na saída, repetindo até a confirmação.
+// Pedido e processo (AGUARDANDO_RESERVA + comando ReservarEstoque) nascem na mesma transação.
+// Prazo é registro durável; ao vencer vira a mensagem Expirou(etapa).
+
 máquina CumprirPedido:
-    estado AGUARDANDO_RESERVA:
-        ao entrar:    enviar comando ReservarEstoque(pedidoId)
-        ao receber EstoqueReservado:      ir para AGUARDANDO_PAGAMENTO
-        ao receber EstoqueIndisponível:   ir para CANCELADO(motivo)
-        ao expirar(10 min):               ir para CANCELADO("sem resposta de estoque")
-    estado AGUARDANDO_PAGAMENTO:
-        ao entrar:    enviar comando CobrarPedido(pedidoId, valor)
-        ao receber PagamentoAprovado:     ir para AGUARDANDO_ENVIO
-        ao receber PagamentoRecusado:     enviar LiberarEstoque(pedidoId); ir para CANCELADO(motivo)
-        ao expirar(7 dias):               enviar LiberarEstoque(pedidoId); ir para CANCELADO("pagamento não concluído")
-    estado AGUARDANDO_ENVIO:
-        ao entrar:    enviar comando AgendarEnvio(pedidoId)
-        ao receber EnvioAgendado:         ir para CONCLUÍDO
-    estado CONCLUÍDO:
-        publicar evento PedidoConcluído   // fato; quem reage não é problema do fluxo
+    estado AGUARDANDO_RESERVA (prazo 10 min):
+        EstoqueReservado      → CobrarPedido(valor);  ir para AGUARDANDO_PAGAMENTO
+        EstoqueIndisponível   → ir para CANCELADO(motivo)
+        Expirou               → LiberarEstoque;  ir para CANCELADO("sem resposta de estoque")
+    estado AGUARDANDO_PAGAMENTO (prazo 7 dias):
+        PagamentoAprovado     → AgendarEnvio;  ir para AGUARDANDO_ENVIO
+        PagamentoRecusado     → LiberarEstoque;  ir para CANCELADO(motivo)
+        Expirou               → CancelarCobrança, LiberarEstoque;  ir para CANCELADO("não pago")
+    estado AGUARDANDO_ENVIO (prazo 1 dia):
+        EnvioAgendado         → ir para CONCLUÍDO
+        EnvioFalhou           → CancelarCobrança, LiberarEstoque;  ir para CANCELADO(motivo)
+        Expirou               → CancelarEnvio;  ir para CANCELANDO_ENVIO   // não se sabe se saiu
+    estado CANCELANDO_ENVIO (prazo 1 h, renovado):
+        EnvioCancelado        → CancelarCobrança, LiberarEstoque;  ir para CANCELADO(motivo)
+        EnvioJáDespachado     → ir para CONCLUÍDO
+        Expirou               → CancelarEnvio de novo;  alertar uma pessoa
+    estado CONCLUÍDO (final):  ao entrar, registrar evento PedidoConcluído na saída
+    estado CANCELADO (final):  ao entrar, registrar evento PedidoCancelado na saída;
+                               cada compensação fica pendente até a confirmação e, vencido o
+                               prazo, é reenviada e alertada
 // responder ao usuário imediatamente: "aceito" + consulta de estado por pedidoId
 // regras de preço, estoque e cobrança permanecem nos serviços participantes
 ```
+
+O que cada estado faz com **toda** mensagem possível, inclusive a que chega tarde. "Avança" é a transição acima; "ignora" confirma a mensagem sem efeito; "alerta" registra a contradição para uma pessoa e não muda o estado.
+
+| Mensagem | AGUARDANDO_RESERVA | AGUARDANDO_PAGAMENTO | AGUARDANDO_ENVIO | CANCELANDO_ENVIO | CONCLUÍDO | CANCELADO |
+|---|---|---|---|---|---|---|
+| EstoqueReservado | avança | ignora | ignora | ignora | ignora | reenvia LiberarEstoque |
+| EstoqueIndisponível | avança | alerta | alerta | alerta | alerta | ignora |
+| PagamentoAprovado | alerta | avança | ignora | ignora | ignora | reenvia CancelarCobrança |
+| PagamentoRecusado | alerta | avança | alerta | alerta | alerta | ignora |
+| EnvioAgendado | alerta | alerta | avança | ignora: vale a resposta ao cancelamento | ignora | reenvia CancelarEnvio |
+| EnvioFalhou | alerta | alerta | avança | ignora: vale a resposta ao cancelamento | alerta | ignora |
+| EnvioCancelado | alerta | alerta | alerta | avança | alerta | ignora |
+| EnvioJáDespachado | alerta | alerta | alerta | avança | ignora | alerta: enviado e estornado |
+| EstoqueLiberado, CobrançaCancelada | alerta | alerta | alerta | alerta | alerta | baixa a pendência |
+| CompensaçãoFalhou | alerta | alerta | alerta | alerta | alerta | alerta; a pendência continua |
+| Expirou(etapa) da própria etapa | avança | avança | avança | reenvia e alerta | não existe | reenvia a compensação pendente |
+| Expirou(etapa) de outra etapa | ignora | ignora | ignora | ignora | ignora | ignora |
+
+A tabela só funciona se os participantes cumprirem três pontos do contrato:
+
+- **Idempotência por `pedidoId`.** Comando repetido devolve a mesma resposta, sem novo efeito.
+- **Compensação vale em qualquer ordem.** `LiberarEstoque`, `CancelarCobrança` e `CancelarEnvio` desfazem o que existir (cobrança pendente é cancelada, aprovada é estornada). Se chegarem antes do comando original, deixam uma marca que faz o comando atrasado ser recusado.
+- **Respostas definitivas.** `EnvioFalhou` significa que o serviço esgotou as próprias tentativas e não despachará mais; `CancelarEnvio` sempre termina em `EnvioCancelado` ou `EnvioJáDespachado`.
+
+Saga, compensação e saída transacional em profundidade: [saga](../sistemas-distribuidos-e-consistencia/15-saga.md) e [outbox](../sistemas-distribuidos-e-consistencia/14-escrita-dupla-e-outbox.md).
 
 **3. Coreografia entre serviços (cada um reage a fatos).**
 
 ```
 // estoque:      ao receber PedidoRealizado           → reservar; publicar EstoqueReservado | EstoqueIndisponível
 // pagamento:    ao receber EstoqueReservado          → cobrar;    publicar PagamentoAprovado | PagamentoRecusado
-// envio:        ao receber PagamentoAprovado         → agendar;   publicar EnvioAgendado
+// envio:        ao receber PagamentoAprovado         → agendar;   publicar EnvioAgendado | EnvioFalhou
+// estoque:      ao receber PagamentoRecusado | EnvioFalhou → liberar reserva
+// pagamento:    ao receber EnvioFalhou               → estornar
+// pedidos:      ao receber EnvioAgendado             → marcar como concluído; publicar PedidoConcluído
+// pedidos:      ao receber EstoqueIndisponível | PagamentoRecusado | EnvioFalhou → marcar como cancelado
 // notificação:  ao receber PedidoConcluído           → avisar o cliente
-// estoque:      ao receber PagamentoRecusado         → liberar reserva
-// pedidos:      ao receber EnvioAgendado             → marcar como concluído
+// cada reação grava efeito, idMensagem e evento de saída na mesma transação local
+// sem dono: ninguém percebe o evento que nunca chegou; o prazo e as respostas tardias do
+// exemplo 2 teriam de ser repartidos entre os quatro serviços
 ```
 
 Leitura comparativa do exemplo 3: pagamento depende de quem emite `EstoqueReservado` (evento que só existe para ele: comando disfarçado); uma regra "cliente especial paga por fatura" obriga a alterar pagamento **e** estoque; e a pergunta "em que passo está o pedido X?" não tem resposta em um único lugar.

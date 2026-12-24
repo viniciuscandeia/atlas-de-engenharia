@@ -45,8 +45,8 @@ relacionados: [integracao-e-legado/01-fundamentos-de-integracao-entre-sistemas, 
 5. **DEVE** fixar no contrato como a contagem trata cabeçalho, rodapé e linha de colunas, e como totais tratam sinal, escala e arredondamento (inteiros na menor unidade; sem ponto flutuante). Porque: divergência de definição é a causa mais comum de rejeição falsa.
 6. **DEVE** garantir entrega atômica no emissor: escrever em nome temporário ou diretório de trabalho e só então tornar o arquivo visível por renomeação na mesma unidade de armazenamento, ou publicar um sinalizador de fim depois dos dados. Porque: o consumidor que varre a pasta lê o arquivo antes do fim da escrita.
 7. **DEVE** no receptor ignorar nomes temporários e nunca processar arquivo cujo fim não esteja provado por um sinal explícito (arquivo de controle, rodapé válido, resumo conferido). Espera de tempo ou estabilidade de tamanho é só reforço, nunca prova. Porque: tamanho estável é compatível com transferência pausada ou abortada.
-8. **DEVE** atribuir a cada arquivo um número sequencial contínuo por parceiro e tipo, e o receptor mantém o último aceito. Esperado = último + 1. Menor ou igual: duplicado ou retrocesso. Maior: lacuna, que bloqueia o arquivo, alerta e solicita reenvio do faltante. Porque: só a sequência distingue faltante, repetido e fora de ordem.
-9. **DEVE** detectar duplicidade por mais de um sinal: sequência, nome e resumo criptográfico do conteúdo, todos registrados num registro de arquivos recebidos com restrição de unicidade. Nome igual com conteúdo diferente é incidente, não duplicata. Porque: reenvios com nome novo e conteúdo igual são comuns, e a duplicata não detectada duplica efeitos financeiros.
+8. **DEVE** atribuir a cada arquivo um número sequencial contínuo por parceiro e tipo, e o receptor mantém o último encerrado (processado ou rejeitado). Esperado = último + 1. Menor ou igual: duplicado ou retrocesso. Maior: lacuna, que bloqueia o arquivo, alerta e solicita reenvio do faltante. A rejeição de um arquivo autêntico consome a sequência, e a correção vem com a seguinte, citando a rejeitada; falha de transferência ou de autenticidade não a consome. Porque: só a sequência distingue faltante, repetido e fora de ordem, e rejeição que não encerra a sequência bloqueia todos os arquivos seguintes.
+9. **DEVE** detectar duplicidade por mais de um sinal: sequência (com restrição de unicidade), nome, resumo criptográfico do arquivo e resumo só dos detalhes, todos num registro de arquivos recebidos. O resumo dos detalhes pega o reenvio com sequência nova, que muda o cabeçalho e o resumo do arquivo; compare-o só com arquivos processados e não vazios. Nome igual com conteúdo diferente é incidente, não duplicata. Porque: reenvios com nome novo e conteúdo igual são comuns, e a duplicata não detectada duplica efeitos financeiros.
 10. **DEVE** garantir idempotência também por registro: cada registro de detalhe tem identificador de negócio estável e o processamento o usa como chave de idempotência. Porque: reprocessar um arquivo ou receber o mesmo registro em arquivos diferentes não pode repetir o efeito.
 11. **DEVE** registrar cada arquivo recebido ou enviado antes de processar (nome, origem, tamanho, resumo, sequência, instante, estado) e manter estados explícitos: recebido, validado, em processamento, processado, rejeitado, em quarentena. Porque: sem registro não há como responder o que aconteceu com um arquivo nem retomar após falha.
 12. **DEVE** preservar o arquivo original imutável (arquivamento) pelo prazo de auditoria, com resumo registrado, e nunca editar o original para "corrigi-lo". Porque: o original é a evidência e a fonte de reprocessamento.
@@ -71,9 +71,9 @@ relacionados: [integracao-e-legado/01-fundamentos-de-integracao-entre-sistemas, 
 |---|---|---|
 | Erro no cabeçalho, rodapé, sequência, resumo ou assinatura | Rejeitar o arquivo todo, gerar retorno técnico e alertar | Seguir para validação de registros |
 | Erro de conteúdo em registros isolados e o contrato permite | Rejeição parcial: aplicar válidos, devolver rejeitados com motivo | Se o lote é indivisível (ex.: totais devem fechar entre si), rejeitar o lote ou o arquivo |
-| Totais de controle não fecham | Rejeitar o arquivo e não aplicar nada | Prosseguir |
+| Totais de controle não fecham | Rejeitar o arquivo, não aplicar nada e encerrar a sequência; o corrigido vem com a seguinte | Prosseguir |
 | Número de sequência > esperado (lacuna) | Reter em quarentena, alertar e pedir o faltante; processar na ordem quando chegar | Se a ordem não importa ao negócio e o contrato permite, processar e registrar a lacuna |
-| Número de sequência ≤ último aceito e resumo igual | Descartar como duplicata, registrar e responder idempotentemente | Se conteúdo difere: incidente, quarentena, contato com o parceiro |
+| Número de sequência ≤ último encerrado e resumo igual | Descartar como duplicata, registrar e devolver o mesmo retorno; se o registro ainda não foi encerrado, retomar o processamento | Se conteúdo difere: incidente, quarentena, contato com o parceiro |
 | Sequência igual, resumo diferente | Quarentena e incidente | Tratar como reenvio acordado só com identificação explícita no cabeçalho |
 | Parceiro só sabe publicar o arquivo direto no destino final | Exigir convenção de nome temporário + renomeação, ou sinalizador final, e rodapé verificável | Se nada disso é possível, usar espera por estabilidade de tamanho apenas como reforço e validar rodapé e resumo antes de processar |
 | Parceiro pode publicar manifesto | Usar manifesto com tamanho, linhas, resumo e sequência de cada arquivo e totais do conjunto, e verificar todos antes de processar | Usar rodapé do próprio arquivo |
@@ -106,6 +106,7 @@ relacionados: [integracao-e-legado/01-fundamentos-de-integracao-entre-sistemas, 
 
 - [ ] Nenhum efeito de negócio é aplicado antes de validar nome, resumo, cabeçalho, sequência e totais.
 - [ ] Registro de arquivos recebidos tem unicidade e estados; arquivos originais são imutáveis e arquivados.
+- [ ] Arquivo não encerrado é retomado, não tratado como duplicata; arquivo rejeitado encerra a sequência.
 - [ ] Lacuna de sequência bloqueia e alerta; duplicata é descartada com registro; sequência igual com conteúdo diferente vira incidente.
 - [ ] Processamento por registro é idempotente e retomável.
 - [ ] Nomes temporários são ignorados e o fim do arquivo é provado por sinal explícito.
@@ -161,30 +162,59 @@ Recepção:
 
 ```
 funcao receber(arquivo):
-    se nome termina com sufixo temporário: ignorar
+    se nome termina com sufixo temporário: ignorar; fim
+    // falhas antes do registro não consomem a sequência: o mesmo arquivo pode ser entregue de novo
+    se resumo(arquivo) != manifesto.resumo ou bytes != manifesto.bytes: QUARENTENA("transferência"); fim
+    se não verificar_assinatura(arquivo): recusar("autenticidade"); alertar; fim
+
     r = registro_arquivos.buscar(parceiro, tipo, arquivo.seq)
     se r existe:
-        se r.resumo == resumo(arquivo): marcar DUPLICADO e responder idempotente; fim
-        senão: QUARENTENA + incidente; fim
-    se resumo(arquivo) != manifesto.resumo ou bytes != manifesto.bytes: QUARENTENA; fim
-    se não verificar_assinatura(arquivo): REJEITAR_ARQUIVO("autenticidade"); fim
-    se arquivo.seq > ultimo_aceito(parceiro, tipo) + 1: QUARENTENA("lacuna"); alertar; fim
-    se arquivo.seq <= ultimo_aceito(parceiro, tipo): QUARENTENA("retrocesso"); fim
-    registro_arquivos.inserir(arquivo, estado=RECEBIDO)   // unicidade (parceiro,tipo,seq) e resumo
-    arquivar_original_imutavel(arquivo)
+        se r.resumo != resumo(arquivo): QUARENTENA + incidente; fim
+        se r.estado em (PROCESSADO, REJEITADO): registrar duplicata; reenviar o retorno de r; fim
+        // RECEBIDO ou EM_PROCESSAMENTO: não é duplicata, é trabalho a concluir
+    senão:
+        esperado = ultimo_encerrado(parceiro, tipo) + 1
+        se arquivo.seq > esperado: RETER("lacuna"); alertar; fim      // reavaliado quando a sequência avança
+        se arquivo.seq < esperado: QUARENTENA("retrocesso"); fim
+        arquivar_original_imutavel(arquivo)                           // antes do registro que aponta para ele
+        registro_arquivos.inserir_se_ausente(arquivo, estado=RECEBIDO, linha_atual=0)  // único (parceiro, tipo, seq)
+    processar(parceiro, tipo, arquivo.seq)
 
+funcao processar(parceiro, tipo, seq):
+    // atualização condicional: estado em (RECEBIDO, EM_PROCESSAMENTO) e reserva nula ou vencida;
+    // grava EM_PROCESSAMENTO, reservado_ate = agora + PRAZO, geracao += 1
+    r = reservar(parceiro, tipo, seq)
+    se r é nulo: fim                                                  // outro processador tem a posse
+
+    // passada 1: só leitura, sobre o original arquivado; numa retomada, refaz e dá o mesmo resultado
     qtd = 0; soma = 0; erros = []
     para cada linha detalhe em fluxo:
         qtd += 1; soma += valor
         se registro_invalido(linha): erros.adicionar(linha.n, codigo)
-    se qtd != T.qtd ou soma != T.soma: REJEITAR_ARQUIVO("controle"); retorno técnico; fim
+    se qtd != T.qtd ou soma != T.soma: encerrar(r, REJEITADO, "controle"); fim
+    se qtd > 0 e existe outro arquivo PROCESSADO do parceiro e tipo com o mesmo resumo de detalhes:
+        encerrar(r, REJEITADO, "conteúdo repetido"); fim
 
-    transacao por lote de N registros:
-        para cada linha valida:
-            aplicar_idempotente(chave = id de negócio)
-        registrar_progresso(arquivo, linha_atual)
-    registro_arquivos.atualizar(arquivo, PROCESSADO, ultimo_aceito = seq)
-    gerar_retorno(seq_retorno, referencia = seq, aceitos, rejeitados = erros)
+    // passada 2: aplica a partir do ponto gravado
+    para cada lote de N registros com linha.n > r.linha_atual:
+        transacao:
+            // SE geracao == r.geracao; zero linhas = perdeu a posse: desfaz e termina
+            atualizar registro: linha_atual = última linha do lote, reservado_ate = agora + PRAZO
+            para cada linha do lote:
+                se válida: resultado = aplicar_idempotente(chave = id de negócio)
+                gravar resultado_linha(seq, linha.n, ACEITO ou REJEITADO, motivo)
+    encerrar(r, PROCESSADO)
+
+funcao encerrar(r, estado, motivo):
+    transacao:                                                        // SE geracao == r.geracao
+        atualizar registro: estado, motivo
+        ultimo_encerrado(parceiro, tipo) = r.seq                      // rejeitado também encerra
+        inserir retorno_a_enviar(referencia = r.seq, seq_retorno = próxima)
+    // outra rotina monta o retorno a partir de resultado_linha e o envia até confirmar
+
+varredor periódico:
+    processar os registros RECEBIDO ou EM_PROCESSAMENTO com reserva nula ou vencida
+    receber de novo os arquivos retidos cuja sequência agora é a esperada
 ```
 
 Retorno:
@@ -195,6 +225,14 @@ D|1|id=PGT-9001|status=ACEITO
 D|2|id=PGT-9002|status=REJEITADO|motivo=CONTA_INEXISTENTE
 T|qtd_detalhes=2|aceitos=1|rejeitados=1
 ```
+
+Percurso sob falha:
+
+- Queda no meio dos lotes: o varredor, ou a reentrega do arquivo, retoma de `linha_atual`. Efeito e progresso do lote são confirmados juntos.
+- Queda depois do último lote: a retomada não acha linhas a aplicar e encerra.
+- Queda depois de encerrar: o retorno já está gravado para envio.
+- Arquivo 124 rejeitado por controle: a sequência avança, e o 125 corrigido é o esperado.
+- Arquivo 126 chega enquanto o 125 está em processamento: fica retido e o varredor o recebe quando o 125 encerra.
 
 Reprocessamento: um operador solicita reprocessar a remessa 000124; o sistema relê o original arquivado, confere o resumo registrado e reaplica com a mesma idempotência por registro, gravando quem pediu, quando e o resultado. Um arquivo corrigido pelo parceiro entra como nova remessa com nova sequência e referência à anterior.
 

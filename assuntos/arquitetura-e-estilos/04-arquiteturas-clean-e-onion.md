@@ -153,28 +153,39 @@ modulo contas/
     # portas de saída: declaradas aqui, implementadas fora
     interface RepositorioDeContas
       obter(idConta) -> Conta
-      salvar(conta)
-    interface PublicadorDeEventos
-      publicar(evento)
+      salvar(conta)                       # só grava se a versão ainda é a lida; senão, ErroDeConcorrencia
+    interface RegistroDeComandos
+      abrir(entrada) -> Novo | JaTratado(saida)         # chave única: idComando
+      concluir(idComando, saida)
+    interface RegistroDeEventos
+      registrar(evento)                   # grava na saída transacional; o envio vem depois do commit
+    interface FronteiraTransacional
+      executar(trabalho) -> resultado     # em ErroDeConcorrencia, reverte e refaz com limite
 
     # porta de entrada: contrato do caso de uso
     interface TransferirValor
       executar(entrada: EntradaTransferencia) -> SaidaTransferencia
 
-    registro EntradaTransferencia { idOrigem, idDestino, valor }   # valor simples
+    registro EntradaTransferencia { idComando, idOrigem, idDestino, valor }   # valores simples
     registro SaidaTransferencia   { idTransferencia, saldoOrigem }
 
     classe TransferirValorServico implementa TransferirValor
-      construtor(repositorio: RepositorioDeContas, publicador: PublicadorDeEventos)
+      construtor(repositorio, comandos, eventos, transacao)        # só as interfaces acima
       executar(entrada):
         validar(entrada)                                # valor > 0, contas distintas
-        origem  = repositorio.obter(entrada.idOrigem)
-        destino = repositorio.obter(entrada.idDestino)
-        origem.sacar(entrada.valor)                     # regra de negócio: no domínio
-        destino.depositar(entrada.valor)
-        repositorio.salvar(origem); repositorio.salvar(destino)   # uma transação
-        publicador.publicar(TransferenciaRealizada(...))
-        devolver SaidaTransferencia(...)
+        devolver transacao.executar(() ->
+          anterior = comandos.abrir(entrada)            # primeira escrita
+          se anterior é JaTratado: devolver anterior.saida
+          origem  = repositorio.obter(entrada.idOrigem)
+          destino = repositorio.obter(entrada.idDestino)
+          origem.sacar(entrada.valor)                   # regra de negócio: no domínio
+          destino.depositar(entrada.valor)
+          para cada conta em ordenar_por_id(origem, destino): repositorio.salvar(conta)
+          eventos.registrar(TransferenciaRealizada(...))
+          saida = SaidaTransferencia(...)
+          comandos.concluir(entrada.idComando, saida)
+          devolver saida)
+        # limite violado em sacar(): falha, reverte tudo; repetir reavalia com o saldo atual
 
   adaptadores/                              # anel 3 (importa aplicacao/ e dominio/)
     entrada/
@@ -186,13 +197,16 @@ modulo contas/
     saida/
       RepositorioDeContasPersistente implementa RepositorioDeContas
         obter(id):  linha = consulta(...); devolver paraDominio(linha)    # mapeia na borda
-        salvar(c):  gravar(paraLinha(c))
-      PublicadorDeEventosViaFila implementa PublicadorDeEventos
+        salvar(c):  gravar(paraLinha(c)) se a versão gravada é a lida
+      RegistroDeComandosPersistente  implementa RegistroDeComandos     # mesma conexão
+      RegistroDeEventosNaSaida       implementa RegistroDeEventos      # mesma conexão
+      DespachanteDaSaida             lê a saída e envia à fila, repetindo até a confirmação
 
 raiz de composição/                         # anel 4 (borda; conhece todos)
   repositorio = RepositorioDeContasPersistente(conexao)
-  publicador  = PublicadorDeEventosViaFila(fila)
-  casoDeUso   = TransferirValorServico(repositorio, publicador)
+  casoDeUso   = TransferirValorServico(repositorio, RegistroDeComandosPersistente(conexao),
+                                       RegistroDeEventosNaSaida(conexao), TransacaoPersistente(conexao))
+  iniciar DespachanteDaSaida(conexao, fila)
   registrar rota "transferir" -> ControladorDeTransferencia(casoDeUso)
 ```
 
@@ -206,7 +220,7 @@ composicao/  importa: tudo
 proibido:    qualquer seta de dominio/ ou aplicacao/ para adaptadores/ ou composicao/
 ```
 
-Teste do caso de uso sem infraestrutura: instanciar `TransferirValorServico` com um repositório em memória e um publicador falso; nenhuma rede, nenhum banco, nenhum servidor.
+Teste do caso de uso sem infraestrutura: instanciar `TransferirValorServico` com repositório e registros em memória e uma transação que só executa o trabalho; nenhuma rede, nenhum banco, nenhum servidor.
 
 Versão reduzida do mesmo exemplo (cadastro com pouca regra): um módulo com `RepositorioDeClientes` (interface no módulo), uma função `cadastrarCliente(entrada)` que valida e salva, e o controlador chamando essa função; sem anel separado de entidades, sem objetos de saída por caso de uso, mapeamento de via única; a regra de dependência (função não importa nada de transporte ou persistência concreta) permanece.
 

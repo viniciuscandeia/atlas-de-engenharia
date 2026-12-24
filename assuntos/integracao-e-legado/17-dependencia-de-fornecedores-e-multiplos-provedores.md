@@ -20,15 +20,19 @@ relacionados: [integracao-e-legado/04-camada-anticorrupcao, integracao-e-legado/
 | Versão | Custo de atualizar quando a nova versão quebra customizações |
 | Arquitetura | Estilo adotado (por exemplo, orientado a eventos do fornecedor) que molda o resto |
 | Plataforma | Identidade, segurança, rede e serviços adjacentes do mesmo ambiente |
-| Dados | Formato, identificadores e regras de negócio que só existem no fornecedor |
 | Habilidades | Escassez de pessoas que dominem o produto |
 | Legal | Conformidade, residência de dados, licenciamento |
+| Mental | Hábitos e premissas do time que descartam alternativas sem exame |
+| Dados (acréscimo deste tópico) | Formato, identificadores e regras de negócio que só existem no fornecedor |
 
 **Modelo de decisão: exposição esperada.** Custo de aprisionamento = custo de troca × probabilidade de a troca ser necessária. Reduzir o custo de troca é comprar uma opção, e o preço sobe de forma desproporcional perto de zero. O custo de evitar o aprisionamento tem cinco componentes: esforço, despesa, subutilização (recursos diferenciados que não se usa), complexidade (camadas) e novo aprisionamento (a própria abstração ou a ferramenta de portabilidade vira dependência). Existe um ponto ótimo; investir além dele aumenta o custo total.
 
 **Utilidade única × custo de troca.** Quando o fornecedor entrega valor que as alternativas não entregam, aceitar a dependência pode ser a melhor escolha. O quadrante perigoso é alto custo de troca com pouca utilidade única: nele a dependência não é paga por benefício algum.
 
-**Interface própria (porta) e adaptador.** O sistema define uma interface expressa na linguagem do domínio e implementa um adaptador por fornecedor. O adaptador traduz modelo, erros, identificadores e semântica; é o mesmo mecanismo da [camada anticorrupção](./04-camada-anticorrupcao.md), aplicado ao caso de vários fornecedores equivalentes.
+**Interface própria: dois artefatos com critérios diferentes.**
+
+- **Fronteira do fornecedor.** Porta estreita, no vocabulário do sistema, com um adaptador que traduz modelo, erros, identificadores e semântica (o mesmo mecanismo da [camada anticorrupção](./04-camada-anticorrupcao.md)). Tem uma implementação real e os dublês de teste. Custa pouco, localiza a mudança e **não promete troca**.
+- **Interface substituível.** Porta neutra entre provedores, validada com dois deles, com capacidades opcionais e a mesma suíte de contrato para cada adaptador. Custa caro, pode errar a forma e só se paga com troca ou roteamento concretos.
 
 **Mínimo denominador comum.** Uma interface que expõe apenas o que todos os provedores têm descarta justamente os recursos que motivariam escolher um deles. Abstrações também vazam: detalhes do fornecedor reaparecem em erros, limites, consistência e latência. A abstração desloca o aprisionamento (para a própria camada), não o elimina.
 
@@ -44,10 +48,10 @@ Fora de escopo, com ponteiros: otimização financeira em [custo e eficiência](
 2. **DEVE** estimar custo de troca e probabilidade de troca para cada dependência relevante e registrar o resultado (aceita, mitiga, evita). Porque: sem número, a decisão vira ideologia (aprisionamento a qualquer custo ou abstração a qualquer custo).
 3. **DEVE** manter a propriedade dos dados e a capacidade de exportá-los em formato aberto e completo, e verificar isso por teste de exportação, não só por contrato. Porque: dados são a parte mais cara de migrar e a que mais prende.
 4. **DEVE** guardar um identificador interno estável para toda entidade que existe também no fornecedor, e o identificador do fornecedor como atributo mapeado, nunca como chave do domínio. Porque: o identificador externo muda na troca; o interno preserva histórico, referências e reconciliação.
-5. **DEVE** isolar o vocabulário do fornecedor (tipos, códigos de erro, estados, nomes de campo) em um adaptador na borda; o domínio não importa tipos do fornecedor. Porque: vazamento de modelo externo é o principal gerador de custo de troca no código.
+5. **DEVE** manter uma **fronteira do fornecedor** para todo serviço remoto de terceiro: porta estreita no vocabulário do sistema e um adaptador que traduz tipos, códigos de erro, estados e nomes de campo. Uma implementação real basta, e a fronteira não promete troca. Para biblioteca em processo, a fronteira vale quando o uso passar de um ponto (ver [critérios de escolha de dependências](../decisoes-e-documentacao/14-criterios-de-escolha-de-dependencias.md)). Porque: vazamento de modelo externo é o principal gerador de custo de troca no código, e sem a porta não há dublê de teste.
 6. **DEVE** persistir junto de cada operação com fornecedor o provedor usado, a versão do contrato e a referência externa. Porque: auditoria, reconciliação, estorno e migração dependem de saber quem executou o quê.
 7. **DEVE** ter plano de saída escrito, com estimativa de prazo e custo, para dependências críticas (aquelas cuja falha de relacionamento para o negócio). Porque: negociar a saída durante a crise elimina o poder de negociação.
-8. **DEVERIA** criar interface própria apenas quando houver segundo provedor concreto (já contratado, em avaliação formal ou exigido por região, regulação ou custo) ou quando o fornecedor for volátil e o custo de adaptador for baixo. Porque: abstração sem segundo uso é generalidade especulativa e quase sempre erra a forma da interface.
+8. **DEVERIA** criar **interface substituível** (neutra entre provedores, validada com dois, com suíte de contrato) apenas quando houver segundo provedor concreto (já contratado, em avaliação formal ou exigido por região, regulação ou custo) ou dependência crítica com probabilidade de troca estimada e registrada (regra 2). Fora disso, basta a fronteira do fornecedor (regra 5). Porque: neutralidade sem segundo uso é generalidade especulativa e quase sempre erra a forma da interface.
 9. **DEVERIA** desenhar a interface a partir do caso de uso do domínio, validando-a com pelo menos dois provedores reais (ou um real e um simulado com semântica do segundo) antes de congelá-la. Porque: interface desenhada sobre um só provedor herda a forma dele.
 10. **DEVERIA** modelar recursos diferenciados como capacidades opcionais declaradas (o adaptador informa o que suporta) em vez de reduzir tudo ao mínimo comum. Porque: preserva o valor do fornecedor sem quebrar os demais.
 11. **DEVERIA** manter contrato de testes de adaptador (a mesma suíte executada contra cada adaptador) e usar o [sandbox do fornecedor](./07-sandbox-e-testes-de-integracoes-com-terceiros.md) ou simulador. Porque: o contrato de testes é o que mantém os adaptadores intercambiáveis de fato.
@@ -55,7 +59,7 @@ Fora de escopo, com ponteiros: otimização financeira em [custo e eficiência](
 13. **DEVERIA** limitar o número de provedores ativos ao necessário e tratar cada um como componente a operar (credenciais, quotas, monitoramento, contrato, revisão). Porque: cada provedor adicional multiplica a superfície operacional.
 14. **DEVERIA** evitar contratos longos e cláusulas de compromisso mínimo desproporcionais à certeza de uso; quando inevitáveis, incluir cláusulas de assistência na saída e de exportação. Porque: contrato longo é custo de troca financeiro.
 15. **EVITAR** abstração universal (uma interface "para qualquer fornecedor") e camadas de portabilidade que apenas trocam a dependência do fornecedor pela dependência da camada. Porque: o custo de manter e entender a camada supera o ganho esperado.
-16. **EVITAR** roteamento dinâmico entre provedores sem observabilidade por provedor e sem idempotência ponta a ponta. Porque: duplicidade e falhas ficam invisíveis ou irreversíveis.
+16. **EVITAR** roteamento dinâmico entre provedores sem observabilidade por provedor e sem fixar o provedor na operação. O provedor escolhido **DEVE** ser gravado antes da chamada e não muda enquanto o resultado for desconhecido; a repetição vai ao mesmo provedor com a mesma chave. Porque: cada provedor só deduplica as chaves que ele mesmo recebeu, e a mesma chave enviada a dois provedores executa a operação duas vezes.
 17. **EVITAR** perseguir custo de troca zero. Porque: a opção custa mais que a exposição esperada; reduza até o ponto ótimo e pare.
 18. **EVITAR** depender de comportamento não documentado do fornecedor. Porque: não há contrato; a troca de versão o quebra sem aviso.
 
@@ -65,7 +69,7 @@ Fora de escopo, com ponteiros: otimização financeira em [custo e eficiência](
 |---|---|---|
 | Há um único provedor viável, a troca é improvável e o custo de troca é tolerável | Aceite o aprisionamento, isole em adaptador fino, registre a decisão e o gatilho de revisão | Avalie mitigação conforme as linhas abaixo |
 | O fornecedor entrega valor único forte e a capacidade é diferencial do negócio | Aceite a dependência, aprofunde o uso, mantenha exportação de dados e plano de saída | Use caminho padronizado e troque com baixo esforço |
-| Dois ou mais provedores equivalentes já existem (custo, região, regulação, taxa de sucesso) | Interface própria validada com ambos, política de roteamento explícita | Um adaptador com fronteira bem marcada; abstraia quando surgir o segundo |
+| Dois ou mais provedores equivalentes já existem (custo, região, regulação, taxa de sucesso) | Interface substituível validada com ambos, política de roteamento explícita | Fronteira do fornecedor com um adaptador; interface substituível quando surgir o segundo |
 | Provedor é commodity com contrato de API quase padronizado e custo de troca baixo | Adaptador mínimo, sem camada própria elaborada | Considere se o produto padronizado vale a dependência |
 | Alto custo de troca e pouca utilidade única | Reduza a dependência: mude de fornecedor ou padronize o acesso e extraia dados periodicamente | Mantenha, com monitoramento da probabilidade de troca |
 | Recursos diferenciados importam para parte dos casos de uso | Capacidades opcionais declaradas; o domínio consulta o que há | Mínimo comum apenas se os recursos extras forem dispensáveis |
@@ -100,7 +104,7 @@ Fora de escopo, com ponteiros: otimização financeira em [custo e eficiência](
 - [ ] Critérios de avaliação técnica aplicados a cada candidato, com evidência (documentação, sandbox, prova de conceito).
 - [ ] Custo de troca estimado por dimensão (dados, código, processo, contrato, habilidades) e probabilidade de troca estimada.
 - [ ] Decisão registrada: aceitar, mitigar ou evitar, com gatilhos de revisão (preço, depreciação, incidentes, mudança de controle do fornecedor).
-- [ ] Existe um segundo provedor concreto? Se não, adaptador fino sem interface genérica.
+- [ ] Existe um segundo provedor concreto? Se não, fronteira do fornecedor com um adaptador, sem pretensão de neutralidade.
 - [ ] Identificador interno estável definido para cada entidade espelhada no fornecedor.
 - [ ] Exportação de dados verificada por teste real, em formato aberto e completo.
 - [ ] Plano de saída escrito: o que migra, para onde, em quanto tempo, com que custo.
@@ -111,13 +115,13 @@ Fora de escopo, com ponteiros: otimização financeira em [custo e eficiência](
 
 - [ ] Nenhum tipo, erro, estado ou identificador do fornecedor aparece no domínio.
 - [ ] Cada registro de operação guarda provedor, versão de contrato e referência externa.
-- [ ] A interface própria foi validada com mais de um provedor real ou com simulação fiel.
+- [ ] A interface substituível, se existe, foi validada com mais de um provedor real ou com simulação fiel.
 - [ ] Recursos diferenciados estão expostos como capacidades opcionais, não perdidos nem vazados.
 - [ ] Suíte de contrato roda contra todos os adaptadores.
-- [ ] Roteamento tem métricas por provedor (sucesso, latência, custo) e idempotência ponta a ponta.
+- [ ] Roteamento tem métricas por provedor (sucesso, latência, custo), e o provedor de cada operação é gravado antes da chamada.
 - [ ] Credenciais, quotas e vencimentos de contrato de cada provedor têm responsável e alerta.
 - [ ] A saída foi exercitada (exportação ou tráfego parcial) dentro do último período definido.
-- [ ] Nenhuma camada de portabilidade existe sem segundo uso real.
+- [ ] Nenhuma camada de portabilidade existe sem segundo uso real ou probabilidade de troca registrada.
 
 ## Antipadrões
 
@@ -130,7 +134,7 @@ Fora de escopo, com ponteiros: otimização financeira em [custo e eficiência](
 | Camada de portabilidade enorme sem segundo provedor após meses | Remova ou reduza a adaptador fino; reintroduza quando houver segundo uso |
 | Multi-provedor "por segurança" sem requisito, com dois contratos e metade do tráfego em cada | Meça exposição esperada; mantenha segundo provedor só se justificado |
 | Roteamento por custo sem observar taxa de sucesso, gerando falhas que custam mais que a economia | Inclua taxa de sucesso e latência na política; limites e fallback |
-| Mesma operação enviada a dois provedores em retentativa, gerando duplicidade | Idempotência ponta a ponta; chave de idempotência por operação, independente do provedor |
+| Mesma operação enviada a dois provedores em retentativa, gerando duplicidade | Fixar o provedor na operação antes da chamada; repetir no mesmo provedor com a mesma chave; trocar só com o resultado anterior resolvido como rejeitado ou inexistente (ver [indisponibilidade de terceiros](./08-indisponibilidade-de-terceiros.md), regra 19) |
 | Dados históricos só consultáveis pela interface do fornecedor | Cópia própria sob seu controle e ciclo de exportação |
 | Plano de saída inexistente ou nunca exercitado | Escreva, estime e exercite por teste periódico |
 | Contrato longo com compromisso mínimo assinado por conveniência de preço | Renegocie; inclua cláusulas de saída e egresso razoável |
@@ -140,7 +144,7 @@ Fora de escopo, com ponteiros: otimização financeira em [custo e eficiência](
 
 ## Exemplo agnóstico
 
-**Interface própria com capacidades opcionais e roteamento por política.**
+**Interface substituível com capacidades opcionais e roteamento por política.** Há dois provedores concretos, por isso a interface é neutra.
 
 ```text
 // Porta do domínio: vocabulário próprio
@@ -152,7 +156,7 @@ interface ServicoDeCobranca {
 
 PedidoDeCobranca {
   idInterno: IdCobranca            // estável, gerado por nós
-  chaveIdempotencia: Texto         // a mesma em qualquer provedor
+  tentativa: Inteiro               // só avança, por atualização condicional, com a anterior REJEITADA ou INEXISTENTE
   valor: Dinheiro
   exigencias: Conjunto<Capacidade>
   regiao: Regiao
@@ -162,7 +166,7 @@ PedidoDeCobranca {
 class AdaptadorProvedorA implements ServicoDeCobranca {
   cobrar(p):
     reqA = traduzirParaA(p)
-    respA = chamarA(reqA, idempotencia = p.chaveIdempotencia)
+    respA = chamarA(reqA, idempotencia = p.idInterno + ":" + p.tentativa)   // só deduplica dentro de A
     return ResultadoDeCobranca(
       status = mapearStatusA(respA.status),        // taxonomia própria
       erro   = mapearErroA(respA.erro),            // nunca expõe o código bruto
@@ -170,9 +174,12 @@ class AdaptadorProvedorA implements ServicoDeCobranca {
       provedor = "A", versaoContrato = "2024-03")
 }
 
-// Tabela de mapeamento: identificador interno é a chave do domínio
-cobranca_externa(id_interno PK, provedor, ref_externa, versao_contrato, criada_em)
+// Uma linha por tentativa: trocar de provedor cria linha nova, não sobrescreve quem foi acionado antes
+tentativa_externa(id_interno, n, provedor, estado, parametros, ref_externa, versao_contrato, criada_em)
+  // estado: EM_ANDAMENTO | DESCONHECIDA | CONFIRMADA | REJEITADA | INEXISTENTE
+PRIMARY KEY (id_interno, n)
 UNIQUE (provedor, ref_externa)
+UNIQUE (id_interno) ONDE estado em (EM_ANDAMENTO, DESCONHECIDA, CONFIRMADA)   // no máximo uma em aberto ou paga
 
 // Roteamento por política declarativa
 politica = [
@@ -185,10 +192,21 @@ politica = [
 function executar(pedido):
   cand = candidatosQueSuportam(pedido.exigencias)    // capacidades opcionais
   prov = escolher(politica, cand, saude = metricasPorProvedor())
-  res  = prov.cobrar(pedido)
-  registrar(pedido.idInterno, prov, res)             // auditoria e reconciliação
+  // confirmado antes da chamada; conflito em qualquer uma das chaves únicas = não criou
+  criou = inserirSeAusente tentativa_externa(pedido.idInterno, pedido.tentativa, prov,
+                                             estado = EM_ANDAMENTO, parametros = congelar(pedido))
+  se não criou: return estadoAtual(pedido.idInterno) // repetição: não escolhe de novo nem chama
+  res = prov.cobrar(pedido)                          // tempo esgotado ou erro interno -> DESCONHECIDA
+  registrar(pedido.idInterno, pedido.tentativa, res) // só altera linha EM_ANDAMENTO ou DESCONHECIDA
   return res
 ```
+
+Percurso sob falha:
+
+- Tempo esgotado em A, com a saúde de A piorando: a linha fica `DESCONHECIDA` com `provedor = A`. A repetição do pedido devolve o estado e não chega a B. A rotina de resolução repete ou consulta só em A (ver [consumo de APIs de terceiros](./06-consumo-de-apis-de-terceiros.md)).
+- Queda antes ou depois da chamada: a linha `EM_ANDAMENTO` já nomeia o provedor, e a mesma rotina a resolve.
+- Duas execuções simultâneas: uma insere e chama; a outra recebe conflito, mesmo que tenha escolhido outro provedor.
+- A recusou, ou comprovadamente não recebeu o pedido (conexão recusada, disjuntor aberto): a linha vira `REJEITADA` ou `INEXISTENTE`, e só então a tentativa seguinte pode ir a B.
 
 **Troca em produção (esqueleto).**
 
@@ -214,7 +232,7 @@ function executar(pedido):
 
 **Blogs**
 
-- Gregor Hohpe, "Don't get locked up into avoiding lock-in" (martinfowler.com) — https://www.martinfowler.com/articles/oss-lockin.html — embasa: custo de troca × probabilidade, custo de evitar (esforço, despesa, subutilização, complexidade, novo aprisionamento), oito dimensões, quadrantes de utilidade única × custo de troca, cautela com multi-provedor, "não mire custo de troca zero"
+- Gregor Hohpe, "Don't get locked up into avoiding lock-in" (martinfowler.com) — https://www.martinfowler.com/articles/oss-lockin.html — embasa: custo de troca × probabilidade, custo de evitar (esforço, despesa, subutilização, complexidade, novo aprisionamento), oito dimensões (fornecedor, produto, versão, arquitetura, plataforma, habilidades, legal e mental), quadrantes de utilidade única × custo de troca, cautela com multi-provedor, "não mire custo de troca zero"
 - Gregor Hohpe, página de resumo do mesmo tema (architectelevator.com) — https://architectelevator.com/architecture/cloud-oss-lockin — embasa: software aberto não elimina aprisionamento; minimizar custo de troca raramente é a escolha mais econômica
 
 **Sites/guias de referência**

@@ -819,3 +819,15 @@ Registro das URLs abertas na pesquisa dos 21 tópicos, sem duplicatas, agrupadas
 - https://www.thoughtworks.com/insights/podcasts/technology-podcasts/three-new-fallacies-distributed-computing
   - Tópicos: 21
   - Embasa: 2ª edição de Fundamentals: escolha por características, monolito modular como etapa ou destino
+- https://www.postgresql.org/docs/current/sql-grant.html
+  - Tópicos: 07
+  - Embasa: Permissão sobre esquema separada da permissão sobre tabelas; papel concedido sem herança de direitos
+- https://www.postgresql.org/docs/current/sql-set-role.html
+  - Tópicos: 07
+  - Embasa: Após assumir o papel, a permissão é verificada por ele; qualquer usuário pode voltar ao papel original
+- https://www.postgresql.org/docs/current/sql-set.html
+  - Tópicos: 07
+  - Embasa: Efeito limitado à transação com SET LOCAL
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-managed-instances.html
+  - Tópicos: 19
+  - Embasa: Uma invocação por ambiente no padrão e várias simultâneas nas instâncias gerenciadas

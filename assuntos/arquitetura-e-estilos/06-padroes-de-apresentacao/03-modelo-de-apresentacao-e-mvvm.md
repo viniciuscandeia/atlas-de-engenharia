@@ -111,10 +111,13 @@ modelo de visão EdicaoDeContato(servico: ServicoDeContatos):
 
     // comandos (a visão liga botões a eles)
     comando Editar:   executar(): modo = "edicao"
+    aoMudar(campo, valor):                           // chamado pela ligação de duas vias
+        gravar valor em campo
+        erros[campo] = validarFormato(campo, valor)  // sem erro, remove a entrada e reabilita Salvar
     comando Cancelar: executar(): recarregar(); modo = "visualizacao"
     comando Salvar(habilitado: podeSalvar):
         executar():
-            erros = validarCampos(nome, email)       // validação de formato; invariantes ficam no domínio
+            erros = validarFormatoDeTodos(nome, email)       // validação de formato; invariantes ficam no domínio
             se erros.vazio():
                 salvando = sim
                 resultado = servico.atualizar(contatoId, nome, email)
@@ -123,7 +126,7 @@ modelo de visão EdicaoDeContato(servico: ServicoDeContatos):
                 senao:               modo = "visualizacao"
 
 visão (declarativa, sem código):
-    campoNome.texto       <-> modelo.nome          // duas vias
+    campoNome.texto       <-> modelo.nome          // duas vias; a mudança passa por aoMudar("nome", valor)
     campoNome.erro        <-  modelo.erros["nome"] // uma via
     botaoSalvar.aoClicar  ->  modelo.Salvar
     botaoSalvar.ativo     <-  modelo.Salvar.habilitado
@@ -133,6 +136,11 @@ teste "não permite salvar sem editar":
     afirmar m.Salvar.habilitado == nao
     m.Editar.executar()
     afirmar m.Salvar.habilitado == sim
+
+teste "corrigir o campo reabilita salvar":
+    m = EdicaoDeContato(servicoFalso); m.Editar.executar()
+    m.aoMudar("email", "x");              afirmar m.Salvar.habilitado == nao
+    m.aoMudar("email", "a@exemplo.com");  afirmar m.Salvar.habilitado == sim
 ```
 
 ## Referências

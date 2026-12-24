@@ -147,7 +147,7 @@ export const sistemaDaCooperativa = {
       recommended: 'sentidos',
       explanation: [
         'É a lição Fronteiras do domínio: a mesma palavra com sentidos diferentes marca três contextos delimitados. O mapa de contextos fica: o financeiro depende da captação (litros) e da loja (descontos).',
-        'O sistema da sede é a grande bola de lama: não se reforma por dentro. As três partes nascem ao lado, e a captação, que é o subdomínio central da cooperativa, vem primeiro.',
+        'O sistema da sede é a grande bola de lama: não se reforma por dentro. As três partes nascem ao lado, e a captação, que é o subdomínio núcleo da cooperativa, vem primeiro.',
       ],
       diff: [
         { op: '+', text: 'Captação, financeiro e loja: três partes novas' },

@@ -54,7 +54,7 @@ Separar as duas coisas mantém o agregado testável (assere-se sobre a lista de 
 |---|---|---|
 | Imediato (no meio do método) | efeitos ocorrem antes de o agregado terminar | acopla modelo a efeitos, teste difícil |
 | Diferido, **antes da confirmação** (mesma transação) | efeito dos manipuladores e mudança original confirmam ou revertem juntos | falha de um manipulador reverte tudo; manipulador não pode fazer chamada externa irreversível; transação cresce e pode tocar vários agregados |
-| Diferido, **depois da confirmação** | a mudança original já é durável; manipuladores rodam em transações próprias | consistência eventual entre agregados; falha do manipulador deixa estado inconsistente; o evento pode se perder entre a confirmação e o despacho |
+| Diferido, **depois da confirmação** | a mudança original já é durável; manipuladores rodam em transações próprias | consistência eventual entre agregados; falha do manipulador deixa estado inconsistente; se o despacho for só em memória, o evento se perde numa queda entre a confirmação e o despacho |
 
 **Manipuladores.** Um manipulador reage a um tipo de evento. Pode haver zero, um ou vários por evento, e a lista deve poder crescer sem alterar o código que cria o evento (aberto para extensão). Diferente de um comando, que é processado uma vez, um evento pode ser tratado por N consumidores independentes com propósitos diferentes. Manipuladores ficam na camada de aplicação (eles carregam repositórios e coordenam agregados), não dentro do modelo. Ver [serviços de aplicação](./16-servicos-de-aplicacao-e-objetos-de-transferencia.md).
 
@@ -92,14 +92,14 @@ Semanticamente ambos são notificações de algo que aconteceu; o que muda é o 
 3. **DEVE** despachar os eventos fora do modelo, depois que a lógica do caso de uso terminou, e não no meio do método do agregado. Porque: despacho imediato esconde a ordem de execução e impede testar o agregado isoladamente.
 4. **DEVE** tornar o evento imutável, com estado completo na construção. Porque: ele é um fato; consumidores e logs não podem ver o fato mudar.
 5. **DEVE** decidir explicitamente, por manipulador, se roda na mesma transação (antes da confirmação) ou depois dela, e documentar a decisão. Porque: as duas escolhas têm garantias e modos de falha opostos.
-6. **DEVE** manter apenas um agregado alterado por transação como padrão; efeitos em outros agregados via evento tratado em transação própria. Porque: transações que cobrem vários agregados ampliam bloqueios e acoplam as fronteiras de consistência. Aceitar exceção quando o negócio exigir atomicidade (ver nota minoritária).
+6. **DEVERIA** alterar um agregado por transação, com efeitos em outros agregados via evento tratado em transação própria. Exceções aceitas, sempre registradas ([13](./13-agregados.md), regra 16): atomicidade exigida pelo negócio, módulos de um monolito de banco único sem extração planejada, criação em lote, falta de mecanismo assíncrono, transação global imposta. Porque: transações que cobrem vários agregados ampliam bloqueios e acoplam as fronteiras de consistência.
 7. **DEVE** tornar idempotente todo manipulador que roda depois da confirmação (ou de forma assíncrona). Porque: o mesmo evento pode ser entregue mais de uma vez; repetir o efeito não pode corromper o estado.
 8. **DEVE** manter os manipuladores independentes entre si, sem depender da ordem de execução. Porque: a ordem entre manipuladores do mesmo evento não é parte do contrato; dependência de ordem é fluxo implícito.
-9. **DEVE** manter chamadas externas lentas ou irreversíveis (e-mail, serviço remoto) fora de manipuladores que rodam dentro da transação; em vez disso, enfileirar uma mensagem ou usar um manipulador pós-confirmação. Porque: bloquear a transação por I/O externo prende recursos e, se a transação reverter, o efeito externo já aconteceu.
+9. **DEVE** manter chamadas externas lentas ou irreversíveis (e-mail, serviço remoto) fora de manipuladores que rodam dentro da transação; em vez disso, gravar a mensagem na caixa de saída da mesma transação ou usar um manipulador pós-confirmação. Porque: bloquear a transação por I/O externo prende recursos e, se a transação reverter, o efeito externo já aconteceu.
 10. **DEVE** publicar para fora do contexto um evento de integração próprio, traduzido do evento de domínio, e somente depois da confirmação. Porque: eventos internos acompanham o modelo; contratos externos precisam de estabilidade, e publicar antes de confirmar anuncia um fato que pode ser revertido.
 11. **DEVERIA** incluir no evento identidades e os valores de que os consumidores precisam, e não uma referência ao agregado vivo. Porque: em tratamento posterior à transação (ou assíncrono) o agregado pode já ter mudado, e a referência impede serializar o evento.
 12. **DEVERIA** colocar os manipuladores na camada de aplicação, um por intenção, com nome que combine evento e efeito. Porque: eles usam repositórios e coordenam agregados; o nome permite localizar a regra e entender o fluxo.
-13. **DEVERIA** limitar a profundidade da cascata (evento que gera evento que gera evento) e detectar ciclos no despachador. Porque: laços entre manipuladores levam a recursão infinita e a efeitos impossíveis de depurar.
+13. **DEVERIA** limitar a profundidade da cascata (evento que gera evento que gera evento) e, ao atingir o limite, falhar com erro e manter os eventos pendentes, nunca descartá-los em silêncio. Porque: laços entre manipuladores levam a recursão infinita e a efeitos impossíveis de depurar.
 14. **DEVERIA** registrar em log, com um identificador de correlação, cada evento despachado e cada manipulador executado. Porque: o fluxo não aparece no código-fonte de quem criou o evento; o log é o único mapa em produção.
 15. **DEVERIA** testar o agregado verificando a lista de eventos registrada, e testar cada manipulador com o evento construído à mão. Porque: a separação criar/despachar existe também para permitir esse teste sem mocks.
 16. **EVITAR** evento de domínio para o que é etapa obrigatória e ordenada do próprio caso de uso, ou que precisa devolver resultado ao chamador. Porque: chamada direta é mais legível, e eventos não retornam valor.
@@ -113,8 +113,8 @@ Semanticamente ambos são notificações de algo que aconteceu; o que muda é o 
 | Se | Faça | Senão |
 |---|---|---|
 | O efeito precisa ser atômico com a mudança original (ou ambos falham, ou ambos acontecem) e mexe no mesmo armazenamento transacional | Despachar antes da confirmação, na mesma transação, com manipulador sem I/O externo | Despachar depois da confirmação e aceitar consistência eventual |
-| O efeito toca outro agregado e o negócio tolera atraso | Evento tratado depois da confirmação, em transação própria, com manipulador idempotente | Se o negócio exige atomicidade entre os dois, revisar se são o mesmo agregado; só então usar a mesma transação |
-| O efeito é chamada externa (e-mail, serviço remoto, outro contexto) | Manipulador pós-confirmação que enfileira mensagem ou produz evento de integração | Não colocar I/O externo no manipulador in-transação |
+| O efeito toca outro agregado e o negócio tolera atraso | Evento tratado depois da confirmação, em transação própria, com manipulador idempotente | Se o negócio exige atomicidade entre os dois, revisar se são o mesmo agregado; se não couberem em um só, usar a mesma transação como exceção registrada ([13](./13-agregados.md), regra 16) |
+| O efeito é chamada externa (e-mail, serviço remoto, outro contexto) | Manipulador que grava a mensagem ou o evento de integração na caixa de saída, na mesma transação; a entrega ocorre depois da confirmação | Não colocar I/O externo no manipulador in-transação |
 | O efeito não pode ser perdido se o processo cair entre confirmar e despachar | Persistir o evento na mesma transação da mudança e entregá-lo por processo separado (entrega confiável) | Despacho em memória após confirmação basta quando perder o evento é tolerável ou há reconciliação |
 | Existe um único efeito, no mesmo agregado ou no mesmo caso de uso, sem previsão de novos consumidores | Chamada direta explícita | Evento só quando há ou se espera mais de um consumidor, ou o desacoplamento tem valor real |
 | O consumidor está em outro contexto, módulo ou serviço | Evento de integração próprio, publicado após a confirmação | Evento de domínio interno fica no contexto |
@@ -125,7 +125,7 @@ Semanticamente ambos são notificações de algo que aconteceu; o que muda é o 
 
 > Nota (posição minoritária 1, despacho imediato): a formulação original defendida por Udi Dahan usa um despachador estático chamado no ponto em que o evento é criado, com manipuladores rodando de imediato na mesma transação. A posição dominante hoje é registrar e despachar de forma diferida, pelos motivos de teste e rastreabilidade acima. O próprio autor, em comentários posteriores, passou a preferir modelar certos fluxos como processos de longa duração com mensagens comuns.
 
-> Nota (posição minoritária 2, uma transação por vários agregados): Evans e Vernon defendem uma transação por agregado e consistência eventual entre agregados. Jimmy Bogard aceita despachar antes da confirmação para que efeitos sobre outros agregados, originados do mesmo comando, entrem na mesma transação lógica. As duas posições são aceitas; a escolha depende do que o negócio exige (atomicidade) e do custo de bloqueios. Se uma operação sempre exige atomicidade entre dois agregados, avalie se eles não deveriam ser um só.
+> Nota (posição minoritária 2, uma transação por vários agregados): Evans e Vernon defendem uma transação por agregado e consistência eventual entre agregados. Jimmy Bogard aceita despachar antes da confirmação para que efeitos sobre outros agregados, originados do mesmo comando, entrem na mesma transação lógica. Este tópico segue a primeira como padrão e aceita a segunda só nas exceções de [13](./13-agregados.md), regra 16. Se uma operação sempre exige atomicidade entre dois agregados, avalie se eles não deveriam ser um só.
 
 > Nota (posição minoritária 3, antes × depois da confirmação): há fontes que recomendam despachar depois da confirmação por padrão (a unidade de trabalho publica após confirmar) e outras antes. Este tópico adota a decisão por manipulador, conforme a tabela acima. O ponto comum às fontes: eventos de integração só depois.
 
@@ -148,7 +148,7 @@ Semanticamente ambos são notificações de algo que aconteceu; o que muda é o 
 - [ ] O agregado apenas registra o evento; nenhum manipulador é chamado dentro do modelo?
 - [ ] O despachador roda em um ponto único e previsível (fim do caso de uso ou confirmação da transação)?
 - [ ] Os eventos são imutáveis e têm identificador e instante de ocorrência?
-- [ ] Manipuladores pós-confirmação são idempotentes?
+- [ ] Manipuladores pós-confirmação são idempotentes, e a falha de um não impede os outros nem perde o evento?
 - [ ] Nenhum manipulador in-transação faz I/O externo irreversível?
 - [ ] Os manipuladores não dependem da ordem entre si e a cascata tem limite?
 - [ ] O fluxo evento -> manipuladores está documentado ou listável, e há log com correlação?
@@ -163,7 +163,7 @@ Semanticamente ambos são notificações de algo que aconteceu; o que muda é o 
 | Nome como "pedido atualizado" ou "dados alterados" | Renomear para o fato de negócio ("endereço de entrega corrigido") ou não criar o evento |
 | Agregado chama diretamente um despachador global ao mudar de estado | Registrar em lista interna e despachar fora do modelo |
 | Manipulador altera o agregado que criou o evento, dentro da mesma transação, e dispara outro evento que volta ao primeiro | Cortar o ciclo: mover a lógica para o agregado ou orquestrar no serviço de aplicação; impor limite de profundidade |
-| Manipulador envia e-mail ou chama serviço remoto dentro da transação | Enfileirar mensagem ou mover para manipulador pós-confirmação |
+| Manipulador envia e-mail ou chama serviço remoto dentro da transação | Gravar a mensagem na caixa de saída ou mover para manipulador pós-confirmação |
 | Evento publicado para fora com a mesma classe do evento interno | Criar evento de integração separado e traduzi-lo em um manipulador |
 | Evento publicado para fora antes da confirmação | Publicar só após a confirmação, com persistência junto da transação quando perder for inaceitável |
 | Evento perdido quando o processo cai entre confirmar e despachar, sem reconciliação | Persistir o evento na mesma transação e entregar por processo separado (ver entrega confiável) |
@@ -178,59 +178,81 @@ Semanticamente ambos são notificações de algo que aconteceu; o que muda é o 
 | Teste do agregado depende de manipuladores reais | Assertar sobre a lista de eventos registrada |
 
 ## Exemplo agnóstico
-Cenário: confirmar um pedido deve (a) reservar estoque em outro agregado e (b) avisar outro contexto. A reserva tolera consistência eventual; o aviso externo não pode ser perdido.
+Cenário: confirmar um pedido (de um só produto) deve (a) reservar estoque em outro agregado e (b) avisar outro contexto. A reserva tolera atraso, mas nem ela nem o aviso podem ser perdidos.
 
 ```
 // --- modelo -------------------------------------------------
-evento PedidoConfirmado { idEvento, idPedido, idCliente, itens[{sku, qtd}], ocorridoEm }
+evento PedidoConfirmado { idEvento, idPedido, idCliente, sku, qtd, ocorridoEm }
 
 agregado Pedido:
-    estado, itens, eventos = []
+    estado, sku, qtd, eventos = []
 
     confirmar(agora):
+        se estado == CONFIRMADO: retornar      // comando repetido: sem segundo evento
         exigir estado == RASCUNHO              // invariante
-        exigir itens não vazios
+        exigir qtd > 0
         estado = CONFIRMADO
-        eventos.acrescentar(PedidoConfirmado(novoId(), id, idCliente, copiaDosItens(), agora))
+        eventos.acrescentar(PedidoConfirmado(novoId(), id, idCliente, sku, qtd, agora))
     // nenhum manipulador chamado aqui
 
 // --- caso de uso (camada de aplicação) ----------------------
 funcao confirmarPedido(idPedido):
-    unidade = abrirUnidadeDeTrabalho()
-    pedido  = unidade.pedidos.obter(idPedido)
-    pedido.confirmar(relogio.agora())
-    unidade.confirmar()          // ver abaixo: coleta, persiste, despacha
+    com un = abrirUnidadeDeTrabalho():         // sair sem confirmar() descarta
+        pedido = un.pedidos.obter(idPedido)
+        pedido.confirmar(relogio.agora())
+        un.confirmar()
+
+// --- registro: quem reage, e em que momento -----------------
+antes da confirmação:   PedidoConfirmado -> TraduzirParaOutroContexto
+depois da confirmação:  PedidoConfirmado -> ReservarEstoque
 
 // --- unidade de trabalho ------------------------------------
 UnidadeDeTrabalho.confirmar():
-    eventos = coletarEventosDosAgregadosVistos()
-    persistirMudancasEEventosNaMesmaTransacao(eventos)   // "caixa de saída" local
+    // tudo até confirmarTransacao() é uma transação só: um erro em qualquer linha descarta tudo
+    gravarMudancas()                                          // condicionada à versão lida
+    para cada e em coletarEventosDosAgregadosVistos():
+        para cada m em registro.antesDaConfirmacao(tipo(e)):
+            m.executar(e, esta)                               // só escrita local
+        para cada m em registro.depoisDaConfirmacao(tipo(e)):
+            se profundidade > LIMITE: lançar CascataExcedida(e, m)
+            pendencias.inserir(e.idEvento, m.nome, e, profundidade, estado = PENDENTE)
     confirmarTransacao()
-    despacharEmMemoria(eventos)                          // pós-confirmação
 
-despacharEmMemoria(eventos):
-    fila = eventos
-    profundidade = 0
-    enquanto fila não vazia e profundidade <= LIMITE:
-        e = fila.retirar()
-        para cada manipulador em registro.manipuladoresDe(tipo(e)):
-            novos = executarEmNovaUnidade(manipulador, e)  // transação própria
-            fila.acrescentar(novos)
-        profundidade += 1
+// --- despachante: processo contínuo, separado da requisição ---
+processo despachante():                                       // várias instâncias podem rodar
+    para cada p em pendencias prontas (PENDENTE e com espera vencida):
+        tentar:
+            com un = abrirUnidadeDeTrabalho(profundidade = p.profundidade + 1):
+                // trava a linha até o fim da transação; ocupada ou já concluída -> próxima
+                se não un.pendencias.travarSePendente(p.idEvento, p.manipulador): continuar
+                registro.obter(p.manipulador).executar(p.evento, un)
+                un.pendencias.concluir(p.idEvento, p.manipulador)     // mesma transação do efeito
+                un.confirmar()                                // eventos novos viram pendências novas
+        capturar erro:                                        // a falha não afeta as outras pendências
+            // em transação própria, e só se ainda estiver PENDENTE: tentativas + 1, espera crescente;
+            // ao passar do limite de tentativas, estado = QUARENTENA e alerta
+            registrarFalha(p.idEvento, p.manipulador, erro)
 
 // --- manipuladores ------------------------------------------
-manipulador ReservarEstoqueQuandoPedidoConfirmado(e: PedidoConfirmado):
-    se jaTratado(e.idEvento): retornar                    // idempotência
-    estoque = repositorioEstoque.obter(e.itens)
-    estoque.reservar(e.idPedido, e.itens)                 // outro agregado, outra transação
-    marcarTratado(e.idEvento)
+manipulador TraduzirParaOutroContexto(e: PedidoConfirmado, un):
+    un.registrarIntencao(PedidoConfirmadoV1 {                 // linha na caixa de saída, não envio
+        id: e.idEvento, idPedido: e.idPedido, sku: e.sku, qtd: e.qtd, ocorridoEm: e.ocorridoEm })
 
-manipulador PublicarFatoParaOutroContexto(e: PedidoConfirmado):
-    integracao = PedidoConfirmadoV1 { idPedido: e.idPedido, itens: e.itens, ocorridoEm: e.ocorridoEm }
-    caixaDeSaida.acrescentar(integracao)                  // entrega confiável, fora deste tópico
+manipulador ReservarEstoque(e: PedidoConfirmado, un):
+    estoque = un.estoques.obter(e.sku)                        // outro agregado, outra transação
+    estoque.reservar(e.idPedido, e.qtd)                       // sem saldo: registra EstoqueInsuficiente,
+                                                              // que o pedido trata; repetir não resolveria
 ```
 
-Leitura do exemplo: o agregado só registra; o despacho está em um ponto único (a unidade de trabalho); a reserva roda depois da confirmação, em transação própria e idempotente; o evento de integração é um tipo distinto, com contrato versionado, entregue por mecanismo confiável (ver [sistemas-distribuidos-e-consistencia](../sistemas-distribuidos-e-consistencia/)). A variante "antes da confirmação" move `despacharEmMemoria` para antes de `confirmarTransacao` e executa os manipuladores na mesma unidade, sem I/O externo.
+Percurso sob falha:
+
+- Queda antes de `confirmarTransacao()`: pedido, aviso e pendência são desfeitos juntos.
+- Queda logo depois: o aviso já está na caixa de saída e a reserva já está em `pendencias`; o retransmissor e o despachante continuam de onde pararam.
+- Queda no meio de `ReservarEstoque`: reserva e conclusão da pendência são desfeitas juntas, e a pendência é executada de novo. Como as duas confirmam na mesma transação, a reserva não acontece duas vezes.
+- Dois despachantes na mesma pendência: a trava deixa um só executar; o outro passa adiante.
+- Manipulador que falha sempre, ou cascata que passa do limite: a pendência vai para quarentena com alerta. As demais seguem, e o evento continua gravado.
+
+Leitura do exemplo: o agregado só registra; o caso de uso não conhece as reações; a falha de uma reação não aparece como falha da confirmação, que já é durável. O evento de integração é um tipo distinto, com contrato versionado. Ele é gravado antes da confirmação e enviado só depois, por um retransmissor (ver [escrita dupla e outbox](../sistemas-distribuidos-e-consistencia/14-escrita-dupla-e-outbox.md)). O despachante não garante ordem entre pendências. Um manipulador com efeito fora do banco (e-mail, serviço remoto) não ganha essa proteção contra repetição: ele repassa `idEvento` como chave para o destino descartar duplicatas.
 
 ## Referências
 **Livros**

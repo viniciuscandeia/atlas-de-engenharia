@@ -54,12 +54,12 @@ Os temas que têm tópico próprio são apenas apontados: definição dos atribu
 4. **DEVE** versionar a verificação junto com o código, no mesmo repositório e na mesma revisão que a decisão que ela protege. Porque: regra e arquitetura evoluem juntas; regra fora do repositório apodrece.
 5. **DEVE** dar a cada função um responsável nomeado e um canal para contestá-la. Porque: verificação sem dono vira ruído e é desativada em silêncio.
 6. **DEVE** produzir mensagem de falha que diga qual regra foi violada, onde, por que existe e como corrigir (link para a decisão). Porque: a falha é o principal momento de comunicação da arquitetura.
-7. **DEVE** introduzir regra em base que já a viola por catraca (ratchet): registrar as violações existentes como linha de base versionada, falhar somente diante de violação nova e permitir que a linha de base apenas encolha. Porque: o gate verde desde o primeiro dia preserva a credibilidade e impede regressão enquanto o legado é pago.
+7. **DEVE** introduzir regra em base que já a viola por catraca (ratchet): registrar as violações existentes como linha de base versionada, falhar diante de violação nova e também de registro já corrigido que continua na linha de base, que só pode encolher. Porque: o gate verde desde o primeiro dia preserva a credibilidade e impede regressão enquanto o legado é pago; registro obsoleto na linha de base deixaria a violação corrigida voltar sem falha.
 8. **DEVE** tratar exceções como dado explícito: lista versionada com motivo, responsável e data de expiração. Porque: exceção sem prazo é desativação permanente disfarçada.
 9. **DEVE** garantir que a função consegue falhar: manter um caso de violação sintética ou verificar que o conjunto casado não é vazio. Porque: padrão que não casa nada passa para sempre e dá falsa segurança.
 10. **DEVERIA** começar pelas características mais fáceis de automatizar e de maior risco (regras de dependência, vulnerabilidades, orçamentos de desempenho) e crescer por demanda. Porque: nem toda a arquitetura é conhecida no início; novas funções surgem com a evolução do sistema.
 11. **DEVERIA** preferir poucas funções de alto sinal a muitas de baixo sinal. Porque: cada função tem custo de manutenção, tempo de execução e atenção.
-12. **DEVERIA** usar limiar dinâmico (relativo ao contexto) quando o valor aceitável depende de carga, versão ou perfil de uso, e limiar estático quando o requisito é absoluto. Porque: limiar fixo errado produz falso positivo permanente ou falsa tranquilidade.
+12. **DEVERIA** usar limiar dinâmico (relativo ao contexto) quando o valor aceitável depende de carga, versão ou perfil de uso, e limiar estático quando o requisito é absoluto. Limiar dinâmico calculado sobre medições recentes DEVE ter teto absoluto vindo do requisito. Porque: limiar fixo errado produz falso positivo permanente ou falsa tranquilidade, e limiar só relativo sobe junto com a degradação lenta.
 13. **DEVERIA** classificar toda característica não automatizável como função manual com cadência, responsável e evidência registrada (ata, checklist assinado), e reavaliar periodicamente se virou automatizável. Porque: o manual é aceitável, o implícito não.
 14. **DEVERIA** revisar o conjunto de funções com as equipes em cadência fixa (ao menos anual; trimestral em sistema que muda rápido), removendo as obsoletas. Porque: padrões, riscos e entendimento do sistema mudam.
 15. **DEVERIA** validar o próprio pipeline: verificar que as etapas obrigatórias e os gates existem e não foram removidos. Porque: a função mais fácil de burlar é a que deixou de rodar.
@@ -74,7 +74,7 @@ Os temas que têm tópico próprio são apenas apontados: definição dos atribu
 | A propriedade é estrutural (dependência, camada, ciclo, convenção) e observável no código | Função atômica, disparada, estática, no teste local e na integração | Ver linhas seguintes |
 | A propriedade depende de comportamento em execução (latência, throughput, erro) | Teste dinâmico em ambiente representativo na implantação, mais monitor contínuo em produção | Se só existe em produção (padrão real de uso), usar só o monitor com alerta |
 | A propriedade combina atributos (segurança com escala, dados pessoais ponta a ponta) | Função holística: ambiente integrado, executada em estágio posterior ou periodicamente | Decompor em atômicas onde possível e manter uma holística de fumaça |
-| O limiar depende de contexto (carga, volume, perfil) | Limiar dinâmico calculado ou parametrizado | Limiar estático documentado e revisto na cadência |
+| O limiar depende de contexto (carga, volume, perfil) | Limiar dinâmico calculado ou parametrizado, com teto absoluto do requisito | Limiar estático documentado e revisto na cadência |
 | A base já viola a regra | Catraca com linha de base versionada; meta de redução no planejamento | Se violações são poucas, corrigir antes e ativar com tolerância zero |
 | A violação é intencional e justificada | Exceção registrada com motivo, dono e expiração | Corrigir o código ou revogar a regra via nova decisão |
 | A característica não é automatizável (julgamento, exigência legal) | Função manual com cadência, responsável e evidência; revisar se há proxy objetivo parcial | Descartar só se nenhum risco depender dela |
@@ -153,12 +153,16 @@ Atributo: modificabilidade do domínio. Decisão registrada: "O núcleo de domí
 ```
 # regra: núcleo não depende de infraestrutura (origem: DEC-014, dono: time-plataforma)
 regra "dominio-sem-infra":
-    violacoes = dependencias(de = pacote("dominio.*"), para = pacote("infra.*"))
-                - ler_linha_de_base("baseline/dominio-sem-infra.txt")
+    atuais        = dependencias(de = pacote("dominio.*"), para = pacote("infra.*"))
+    linha_de_base = ler("baseline/dominio-sem-infra.txt")
+    violacoes     = atuais - linha_de_base - excecoes_validas(hoje)   # só as com expira >= hoje
+    obsoletas     = linha_de_base - atuais                            # já corrigidas no código
     assert pacote("dominio.*") não vazio          # evita regra vácua
     se violacoes não vazio:
         falhar("Violação de DEC-014: " + violacoes +
                ". Inverta a dependência com uma interface no domínio. Ver decisões/DEC-014")
+    se obsoletas não vazio:
+        falhar("Já corrigidas; remova da linha de base: " + obsoletas)
 
 # invariantes da catraca
 regra "baseline-so-encolhe":
@@ -175,7 +179,8 @@ excecoes:
 
 # orçamento de desempenho (dinâmica, disparada em pré-produção, contínua em produção)
 funcao "latencia-rota-pedido":
-    limiar = base_medida("rota-pedido", janela = 14d) * 1.10
+    teto   = 300 ms                               # origem: cenário de qualidade da rota
+    limiar = min(base_medida("rota-pedido", janela = 14d) * 1.10, teto)
     assert p95(teste_de_carga("rota-pedido", perfil = "pico")) <= limiar
     producao: alertar se p95(janela = 5m) > limiar por 15m
 

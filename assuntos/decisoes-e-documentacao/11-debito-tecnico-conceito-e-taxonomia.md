@@ -50,7 +50,7 @@ relacionados: [decisoes-e-documentacao/01-fundamentos-de-decisoes-arquiteturais,
 
 Dimensões úteis, em ordem de importância: (1) prudente × imprudente, que mede a qualidade da decisão; (2) deliberado × inadvertido, que mede a consciência. A pergunta útil não é "isto é débito?", e sim "que tipo de débito é, e o ganho compensa os juros?".
 
-**Linha de retorno do design.** Há um ponto a partir do qual design cuidadoso passa a acelerar a entrega. Relatos de campo situam esse ponto em semanas, não em meses. Por isso o atalho "para ganhar tempo" costuma atrasar o próprio projeto que o contraiu.
+**Linha de retorno do design.** Há um ponto a partir do qual design cuidadoso passa a acelerar a entrega. Segundo a hipótese da resistência do design (ver [08](./08-arquitetura-evolutiva.md)), ele chega em geral em semanas; é juízo de experiência, não medição. Se a estimativa valer, o atalho "para ganhar tempo" atrasa o próprio projeto que o contraiu.
 
 ### Taxonomia por tipo
 
@@ -114,7 +114,7 @@ Aprofundamento de operação e testes desses sistemas: [ia-como-componente](../i
 3. **DEVE** registrar o atalho deliberado no momento em que é decidido, com contexto, alternativa rejeitada, juros esperados, gatilho de pagamento e responsável, em um registro de decisão (ver [registros de decisão de arquitetura](./03-registros-de-decisao-de-arquitetura.md)). Porque: débito sem registro vira inadvertido e some da conversa.
 4. **DEVE** tratar débito arquitetural como categoria própria, com revisão periódica contra os requisitos de qualidade vigentes. Porque: ferramentas locais não o detectam e ele tem o maior custo de posse.
 5. **DEVE** estimar juros pela frequência de mudança da região, pelo esforço extra por mudança e pelo risco de incidente, e não pelo "tamanho da sujeira". Porque: código feio e estável cobra pouco.
-6. **DEVE** separar débito prudente de imprudente ao decidir; só o prudente-deliberado e o prudente-inadvertido são aceitáveis como política. Porque: o imprudente reduz a velocidade em semanas, não em meses.
+6. **DEVE** separar débito prudente de imprudente ao decidir; só o prudente-deliberado e o prudente-inadvertido são aceitáveis como política. Porque: o imprudente cobra juros sem que ninguém os tenha avaliado, e a perda de velocidade pode chegar já em semanas (estimativa de experiência, ver [08](./08-arquitetura-evolutiva.md)).
 7. **DEVERIA** contrair débito deliberado apenas com horizonte de pagamento definido (evento, data ou condição) ou com decisão explícita de nunca pagar (produto descartável). Porque: débito sem horizonte é premissa de que os juros nunca importarão.
 8. **DEVERIA** pagar por amortização na região que será alterada (princípio do escoteiro) em vez de projetos grandes de limpeza isolados. Porque: concentra o pagamento onde há juros.
 9. **DEVERIA** acrescentar a categoria de débitos de aprendizado de máquina (entradas não versionadas, consumidores sem contrato, laços de realimentação, configuração) à revisão de qualquer sistema que contenha modelos. Porque: eles não aparecem em análise de código.
@@ -189,8 +189,8 @@ debito:
   alternativa_rejeitada: "módulo de localização com configuração por região (+5 semanas)"
   principal_estimado: "15 a 25 dias-pessoa para extrair o módulo"
   juros:
-    esforco_extra_por_mudanca: "30% a 50% em regras de região"
-    frequencia_de_mudanca: "~6 mudanças por trimestre"
+    esforco_extra_por_mudanca: "1 a 2 dias-pessoa (25% a 50% de uma mudança típica de 4 dias)"
+    frequencia_de_mudanca: "~6 mudanças por trimestre (2 por mês)"
     risco: "regressão entre regiões"
   gatilho_de_pagamento: "ao entrar o terceiro mercado OU juros acima de 2 dias-pessoa por mudança"
   dono: "equipe de pedidos"
@@ -201,8 +201,8 @@ debito:
 Cálculo de decisão (pagar × conviver):
 
 ```
-juros_por_mes = mudancas_por_mes * esforco_extra_por_mudanca
-meses_para_quitar_pelo_juros = principal / juros_por_mes
+juros_por_mes = mudancas_por_mes * esforco_extra_por_mudanca    # 2 * (1 a 2) = 2 a 4 dias por mês
+meses_para_quitar_pelo_juros = principal / juros_por_mes        # 15/4 a 25/2 = cerca de 4 a 12 meses
 se meses_para_quitar_pelo_juros < horizonte_de_vida_da_regiao: pagar
 senão: conviver e revisar no gatilho
 ```

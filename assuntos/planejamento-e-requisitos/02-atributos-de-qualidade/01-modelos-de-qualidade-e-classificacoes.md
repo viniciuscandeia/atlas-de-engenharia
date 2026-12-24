@@ -37,7 +37,7 @@ Norma que organiza a qualidade do produto em **características** e **subcaracte
 
 Mudanças relevantes de 2011 para 2023: "usabilidade" virou "capacidade de interação" e ganhou engajamento, inclusividade e assistência; "portabilidade" foi absorvida por "flexibilidade", que passou a incluir escalabilidade; "proteção" (safety) surgiu como característica própria; "maturidade" deu lugar a "ausência de falhas". Qualquer documento citando "8 características" usa a edição de 2011.
 
-**Modelo de qualidade em uso** (conceito do mesmo conjunto de normas): mede o efeito do produto em contexto real (eficácia, eficiência, satisfação, ausência de risco, cobertura de contexto) (não aberto: citado por conhecimento consolidado). Só se mede com o produto em uso real. A cadeia usual é: qualidade interna determina qualidade externa, que determina qualidade em uso.
+**Modelo de qualidade em uso**: mede o efeito do produto em contexto real. Desde a revisão de 2023 está em norma própria, a ISO/IEC 25019:2023, e não na 25010. Tem **três características**: benefício (*beneficialness*: usabilidade, acessibilidade, adequação), ausência de risco (*freedom from risk*: econômico, ambiental e social, à saúde, à vida) e aceitabilidade (*acceptability*: experiência, confiança, conformidade). Os nomes em português são tradução deste documento. Lista com cinco características (eficácia, eficiência, satisfação, ausência de risco, cobertura de contexto) é a da 25010:2011 (norma não aberta: citada por conhecimento consolidado). Só se mede com o produto em uso real. A cadeia usual é: qualidade interna determina qualidade externa, que determina qualidade em uso.
 
 ### Modelo 2: FURPS+
 
@@ -199,4 +199,6 @@ classificação:
 - Wikipedia, FURPS — https://en.wikipedia.org/wiki/FURPS — embasa: categorias do FURPS+ e origem.
 - Wikipedia, ISO/IEC 25010 — https://en.wikipedia.org/wiki/ISO/IEC_25010 — embasa: mudanças da edição de 2011 em relação à ISO 9126 e a cadeia qualidade interna, externa e em uso.
 - Wikipedia, List of system quality attributes — https://en.wikipedia.org/wiki/List_of_system_quality_attributes — embasa: sinônimos ("-ilidades"), subconjuntos usuais e a divisão atributos internos e externos.
-- Edição 2023 de flexibilidade (adaptabilidade, escalabilidade, instalabilidade, substituibilidade) e modelo de qualidade em uso: citados por conhecimento consolidado (não aberto), confirmados em parte pelas páginas do arc42 acima.
+- IEC Webstore, ISO/IEC 25019:2023 — https://webstore.iec.ch/en/publication/90105 — embasa: resumo oficial da norma, publicada em 24/11/2023, com modelo de qualidade em uso de três características (o resumo não traz os nomes).
+- Modelo de qualidade arc42, ISO/IEC 25019 — https://quality.arc42.org/standards/iso-25019 — embasa: nomes e subcaracterísticas das três características de qualidade em uso e a saída do modelo da 25010:2011 (fonte secundária; o texto da norma não foi aberto).
+- Edição 2023 de flexibilidade (adaptabilidade, escalabilidade, instalabilidade, substituibilidade): citada por conhecimento consolidado (não aberto), confirmada em parte pelas páginas do arc42 acima.

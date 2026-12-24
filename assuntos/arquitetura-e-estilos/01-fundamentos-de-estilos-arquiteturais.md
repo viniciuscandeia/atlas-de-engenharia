@@ -166,10 +166,10 @@ Descrição de uma arquitetura como componentes, conectores e restrições, com 
 ```
 -- modelo
 componentes:
-  pedidos      { particao: dominio, armazenamento: dados_pedidos }
-  cobranca     { particao: dominio, armazenamento: dados_cobranca }
-  catalogo     { particao: dominio, armazenamento: dados_catalogo }
-  relatorios   { particao: dominio, armazenamento: dados_pedidos }   -- compartilha armazenamento com pedidos
+  pedidos      { particao: dominio, armazenamento: dados_pedidos,  quantum_alvo: vendas }
+  cobranca     { particao: dominio, armazenamento: dados_cobranca, quantum_alvo: financeiro }
+  catalogo     { particao: dominio, armazenamento: dados_catalogo, quantum_alvo: vendas }
+  relatorios   { particao: dominio, armazenamento: dados_pedidos,  quantum_alvo: relatorios }   -- compartilha armazenamento com pedidos
 
 conectores:
   pedidos  -> cobranca    { forma: assincrona, contrato: por_nome_e_tipo }
@@ -178,7 +178,7 @@ conectores:
 
 restricoes_do_estilo:
   R1: nenhum componente le armazenamento de outro componente exceto por contrato publicado
-  R2: conectores entre quanta sao assincronos
+  R2: conectores entre quanta pretendidos (quantum_alvo) sao assincronos
   R3: sem ciclos de dependencia entre componentes
 
 -- contagem de quanta: une componentes que dependem do mesmo ponto de acoplamento
@@ -201,11 +201,13 @@ funcao contar_quanta(componentes, conectores):
 funcao verificar(modelo):
   para cada conector c:
     se c.forma == leitura_direta_de_dados: violacao(R1, c)
-    se origem e destino de c estao em quanta distintos e c.forma == sincrona: violacao(R2, c)
+    -- usa o quantum pretendido, declarado no modelo: contar_quanta ja une quem se chama de forma
+    -- sincrona, entao comparar com o resultado dela nunca acusaria violacao
+    se c.origem.quantum_alvo != c.destino.quantum_alvo e c.forma == sincrona: violacao(R2, c)
   se existe ciclo no grafo de componentes: violacao(R3)
 ```
 
-Leitura do resultado: `relatorios` lendo o armazenamento de `pedidos` viola R1 e funde os dois no mesmo quantum; corrigir significa publicar um contrato de leitura (ou réplica de leitura própria) para `relatorios`. A chamada síncrona de `pedidos` para `catalogo` mantém os dois no mesmo quantum, o que é aceitável se ambos precisam das mesmas características de escala e disponibilidade; se o catálogo precisa escalar de forma diferente, a chamada deve se tornar assíncrona ou o catálogo deve ser consultado por cópia local.
+Leitura do resultado: `relatorios` lendo o armazenamento de `pedidos` viola R1 e funde os dois no mesmo quantum; corrigir significa publicar um contrato de leitura (ou réplica de leitura própria) para `relatorios`. A chamada síncrona de `pedidos` para `catalogo` mantém os dois no mesmo quantum e não viola R2, porque o alvo declarado é o mesmo; isso é aceitável se ambos precisam das mesmas características de escala e disponibilidade; se o catálogo precisa escalar de forma diferente, ele ganha outro `quantum_alvo`, R2 passa a acusar a chamada, e ela deve se tornar assíncrona ou o catálogo deve ser consultado por cópia local.
 
 ## Referências
 

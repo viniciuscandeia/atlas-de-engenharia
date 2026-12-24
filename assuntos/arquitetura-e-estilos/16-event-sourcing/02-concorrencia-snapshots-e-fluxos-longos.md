@@ -13,7 +13,7 @@ relacionados: [arquitetura-e-estilos/16-event-sourcing/01-eventos-fluxos-e-reidr
 
 **Concorrência otimista por versão esperada.** O anexar é condicional: "anexe estes eventos se, e somente se, a versão atual do fluxo ainda for N". Se outro escritor anexou no meio tempo, a versão atual é maior que N e o armazém rejeita. O primeiro escritor vence; o segundo recebe um conflito, recarrega o fluxo (aplicando os eventos que perdeu), reavalia a decisão sobre o estado novo e tenta de novo, ou devolve o conflito a quem pediu. Não há bloqueio durante a decisão: a lógica de negócio roda sobre estado lido sem lock, e a verificação é atômica só no momento do anexar. O mesmo mecanismo vale para qualquer escritor: duas instâncias do serviço, duas threads, dois comandos simultâneos.
 
-**Valores especiais de expectativa.** Além de "versão N": "o fluxo não deve existir" (cria-se a instância, com unicidade garantida pelo identificador do fluxo), "o fluxo deve existir" e "qualquer versão" (sem verificação). O primeiro é a forma de impor unicidade (por exemplo, um único turno aberto por posto); o último desliga a proteção e só serve para eventos sem invariante.
+**Valores especiais de expectativa.** Além de "versão N": "o fluxo não deve existir" (cria-se a instância, com unicidade garantida pelo identificador do fluxo), "o fluxo deve existir" e "qualquer versão" (sem verificação). O primeiro garante uma só criação por identificador (um único turno de número 8 no posto 3). Ele não garante sozinho "no máximo um turno aberto por posto", porque o turno 9 é outro identificador (ver regra 6). O último desliga a proteção e só serve para eventos sem invariante.
 
 **Dois tipos de conflito, dois tratamentos.**
 
@@ -46,7 +46,7 @@ relacionados: [arquitetura-e-estilos/16-event-sourcing/01-eventos-fluxos-e-reidr
 3. **DEVE** gravar de forma atômica todos os eventos que um comando produz para um mesmo fluxo. Porque: um fluxo com metade da decisão é um estado inválido que nenhuma regra previu.
 4. **DEVE** usar a versão do fluxo, e não o horário, para ordenar eventos de um fluxo. Porque: relógios de máquinas diferentes divergem e empatam.
 5. **DEVE** fazer a leitura devolver a versão do fluxo e o comando de edição trazê-la de volta, quando o usuário edita com base em dado exibido. Porque: o conflito deixa de ser silencioso e vira decisão do usuário.
-6. **DEVE** impor unicidade por "fluxo não deve existir" sobre um identificador derivado da regra (por exemplo, um único turno aberto por posto). Porque: é a invariante verificada no armazém, sem corrida.
+6. **DEVE** impor unicidade por "fluxo não deve existir" sobre um identificador derivado da regra. Para "no máximo um período aberto", use um destes desenhos: fluxo corrente único por posto, em que `decide` recusa abrir com outro aberto; ou fluxo por período em cadeia, em que o período n+1 só abre a partir do evento de fechamento do n, e fluxo fechado nunca reabre. Porque: a chave impede criar o mesmo período duas vezes, mas não impede abrir o 9 com o 8 ainda aberto.
 7. **DEVE** tornar todo snapshot descartável, gravado com a versão do fluxo que representa e invalidado quando a função `evolve` ou a forma do estado mudar. Porque: um snapshot gerado por código antigo reidrata um estado errado sem avisar.
 8. **DEVERIA** medir o tempo de reidratação antes de introduzir snapshots e só introduzi-los quando o requisito de desempenho estiver confirmado. Porque: snapshot é custo permanente (armazenamento, migração, obsolescência) para um ganho que muitas vezes não existe.
 9. **DEVERIA** preferir fluxos curtos por ciclo de vida a snapshots como primeira resposta a fluxos que crescem. Porque: resolve também esquemas antigos, conflitos e complexidade, não só a leitura.
@@ -65,7 +65,7 @@ relacionados: [arquitetura-e-estilos/16-event-sourcing/01-eventos-fluxos-e-reidr
 | Conflito de edição sobre dado exibido ao usuário | Devolver o conflito ao usuário com o estado atual | Repetição automática só se o comando for comutativo com a mudança concorrente |
 | Fluxo pequeno (dezenas a centenas de eventos) | Reidratar sempre | Medir e então decidir |
 | Fluxo grande e leitura medida como gargalo | Primeiro, ciclos de vida com fechamento; depois, cache em memória; por último, snapshot | Snapshot direto se não houver ciclo natural no domínio |
-| Há ciclo natural de abertura e fechamento | Fluxo por período, com evento de fechamento carregando resumo | Fluxo corrente único, se correções em período fechado são frequentes |
+| Há ciclo natural de abertura e fechamento | Fluxo por período, com evento de fechamento carregando resumo; se correções em período fechado são frequentes, mantenha os fluxos fechados acessíveis, sem arquivar | Fluxo corrente único, se a operação simples pesa mais e correções em período fechado são raras |
 | Períodos fechados raramente lidos | Arquivar em armazenamento frio após abrir o próximo | Manter no armazém se houver correção ou reconstrução frequente |
 | Invariante abrange dois fluxos | Reconciliação de negócio com eventos compensatórios | Reunir os dois dentro de um limite de consistência, se a regra exigir consistência imediata |
 | Snapshot necessário | Gerar em ponto escolhido, com versão do fluxo e do esquema do estado | Gerar em segundo plano se o custo de escrita for crítico |
@@ -84,7 +84,7 @@ relacionados: [arquitetura-e-estilos/16-event-sourcing/01-eventos-fluxos-e-reidr
 - [ ] A leitura para telas devolve a versão do fluxo.
 - [ ] Estimativa de eventos por fluxo ao longo da vida da instância; ciclo de vida identificado quando o fluxo cresce sem limite.
 - [ ] Decisão de snapshot depende de medição documentada, não de suposição.
-- [ ] Regras de unicidade mapeadas para "fluxo não deve existir".
+- [ ] Regras de unicidade mapeadas para "fluxo não deve existir"; regra de "no máximo um aberto" com fluxo corrente único ou cadeia de fechamento e abertura.
 - [ ] Política de arquivamento de períodos fechados e de correção em período fechado definida.
 
 **Ao revisar**
@@ -116,27 +116,45 @@ anexar(fluxo_id, eventos, versao_esperada):
   inicia transação
     versao_atual = max(versao) em eventos onde fluxo_id = ?   // 0 se não existe
     se versao_esperada é NAO_DEVE_EXISTIR e versao_atual > 0: abortar ConflitoDeVersao
-    senão se versao_esperada é numérica e versao_atual != versao_esperada: abortar ConflitoDeVersao
-    para cada evento i em eventos:
+    se versao_esperada é DEVE_EXISTIR e versao_atual == 0: abortar ConflitoDeVersao
+    se versao_esperada é numérica e versao_atual != versao_esperada: abortar ConflitoDeVersao
+    para cada evento em eventos, com i = 0, 1, 2...:
       inserir (fluxo_id, versao_atual + 1 + i, proxima_posicao_global(), evento...)
-  confirma  // a chave única (fluxo_id, versao) é a barreira final contra corrida
+  confirma
+  se violou a chave única (fluxo_id, versao):          // outro escritor anexou depois do max()
+    transação revertida, nada gravado
+    se versao_esperada é DEVE_EXISTIR ou QUALQUER: repetir anexar, com limite de tentativas
+    senão: devolver ConflitoDeVersao                    // o mesmo conflito da verificação acima
+// a leitura do max() é só um atalho; quem decide a corrida é a chave única
+// a ordem em que proxima_posicao_global() aparece para leitores é tratada em 03
 
 tratar_com_repeticao(comando, max_tentativas = 3):
   repetir ate max_tentativas:
     (estado, versao) = carregar(comando.fluxo_id)   // recarrega: vê eventos que perdeu
     resultado = decide(comando, estado)
+    se resultado é Rejeitado: devolver resultado
+    se resultado é vazio: devolver Aceito           // comando repetido, já atendido
     tentar anexar(comando.fluxo_id, resultado, versao)
       sucesso: devolver Aceito
       ConflitoDeVersao: continuar
   devolver Conflito
 
-// Fechamento de período
+// Fechamento de período: no máximo um turno aberto por posto, com um fluxo por turno
 decide(FecharTurno{}, estado Aberto):
   devolver [TurnoFechado{posto_id, numero, saldo_final, divergencia}]
-decide(AbrirTurno{posto_id}, estado):                 // fluxo "Turno-{posto}-{n+1}"
-  saldo = ultimo evento TurnoFechado.saldo_final do período anterior (lido por quem abre)
-  devolver [TurnoAberto{posto_id, numero = n+1, saldo_inicial = saldo}]
-// anexar com versao_esperada = NAO_DEVE_EXISTIR no fluxo do novo período
+decide(qualquer comando que reabra, estado Fechado):
+  devolver Rejeitado("turno fechado é definitivo")    // correção entra como evento de ajuste
+
+abrir_proximo_turno(posto_id, n):                     // n = número do último turno conhecido; 0 = nenhum
+  se n == 0: saldo = saldo inicial informado na instalação do posto
+  senão:
+    ultimo = último estado do fluxo "Turno-{posto_id}-{n}"
+    se ultimo não está Fechado: devolver Rejeitado("turno {n} ainda aberto ou inexistente")
+    saldo = ultimo.saldo_final
+  eventos = decide(AbrirTurno{posto_id, numero = n+1, saldo_inicial = saldo}, EstadoInicial)
+  anexar("Turno-{posto_id}-{n+1}", eventos, NAO_DEVE_EXISTIR)
+// duas aberturas simultâneas a partir do mesmo n: a segunda recebe ConflitoDeVersao
+// n desatualizado: o fluxo n+1 já existe, e a abertura também falha
 ```
 
 ## Referências

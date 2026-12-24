@@ -53,8 +53,8 @@ O custo dos extremos: no fino demais, explosão de artefatos, de permissões e d
 **Estado e unidade de computação**
 
 1. **DEVE** tratar toda função como sem estado e externalizar o estado durável (banco, armazenamento de objetos, cache distribuído, fluxo de trabalho). Porque: o ambiente é descartado a qualquer momento e nada local é garantido entre invocações.
-2. **DEVE** tratar memória e disco locais apenas como cache oportunista, nunca como fonte de verdade, e reinicializar sem dependência dele. Porque: o reaproveitamento do ambiente existe mas não é garantido, e duas invocações concorrentes nunca compartilham o mesmo ambiente ao mesmo tempo.
-3. **DEVE** escrever cada função para execução concorrente e para ambiente sem afinidade de hardware (sem depender de instruções de CPU ou de máquina específica). Porque: a infraestrutura subjacente muda sem aviso e a escala cria muitas cópias simultâneas.
+2. **DEVE** tratar memória e disco locais apenas como cache oportunista, nunca como fonte de verdade, e reinicializar sem dependência dele. Porque: o reaproveitamento do ambiente existe mas não é garantido.
+3. **DEVE** escrever cada função para execução concorrente, dentro e fora do mesmo ambiente: estado global só de leitura depois da inicialização, ou protegido e isolado por invocação; e para ambiente sem afinidade de hardware (sem depender de instruções de CPU ou de máquina específica). Porque: a infraestrutura subjacente muda sem aviso, a escala cria muitas cópias simultâneas, e o mesmo ambiente pode atender uma invocação por vez ou várias ao mesmo tempo, conforme a plataforma e a configuração.
 4. **DEVERIA** manter cada função curta, de propósito único e rápida de iniciar, com poucas dependências. Porque: tempo de inicialização e duração entram na latência e na conta.
 
 **Composição**
@@ -156,6 +156,7 @@ O custo dos extremos: no fino demais, explosão de artefatos, de permissões e d
 | Rajada de funções esgota conexões ou cota do recurso a jusante; erros de conexão sob carga | Teto de concorrência, fila para nivelar a carga, intermediário de conexões, ou recurso que escale |
 | Teste de carga ou lote derruba produção por consumir a concorrência compartilhada | Contas separadas e reserva de concorrência para funções críticas |
 | Estado em variável global ou disco local assumido entre invocações | Externalizar o estado; usar apenas como cache descartável |
+| Dado de uma requisição guardado em variável global; aparece na resposta de outra | Passar o dado por parâmetro ou contexto da invocação; global só de leitura após a inicialização |
 | Retentativa sem idempotência: cobrança ou envio duplicados | Chave de idempotência e registro de processamento |
 | Mensagem venenosa reprocessada sem limite | Limite de tentativas, fila de mensagens não processadas e alarme |
 | Lógica de negócio e transformações complexas na configuração do gateway | Mover para código versionado e testável |
@@ -173,22 +174,29 @@ Cenário: recebimento de documentos enviados por clientes, validação e process
 
 ```
 Fluxo
-  cliente -> gateway(HTTP) -> F_receber
-  F_receber: valida, grava documento em armazenamento de objetos,
-             grava registro "recebido" (chave = idDocumento) e publica evento DocumentoRecebido
-             responde 202 com idDocumento              # não espera o processamento
+  cliente -> gateway(HTTP) -> F_receber (com teto de concorrência)
+  F_receber(requisição, chaveIdempotencia do cliente):
+      idDocumento = derivar(cliente, chaveIdempotencia)       # repetir a requisição dá o mesmo id
+      valida; grava o documento no armazenamento de objetos, sob idDocumento, se ainda não existe
+      em transação curta:
+          inserir registro(idDocumento único, "recebido")     # se já existe, segue: requisição repetida
+          inserir saida(DocumentoRecebido, idDocumento) se ainda não existe
+      responde 202 com idDocumento                            # não espera o processamento
+
+  F_despachar (acionada pela inserção em saida e, por agenda, para o que ficou para trás):
+      para cada linha de saida ainda não enviada: publicar; marcar enviada
+      # queda entre publicar e marcar repete o evento; o consumidor é idempotente
 
   evento DocumentoRecebido -> fila_processar (com DLQ, maxTentativas=5)
   fila_processar -> F_processar (concorrenciaMaxima = 20)   # = capacidade segura do banco
 
   F_processar(evento):
-      idemKey = evento.idDocumento
-      se registro.estado(idemKey) == "processado": retorna        # idempotente
-      resultado = nucleo.processar(carregar(evento.idDocumento))  # regra pura, sem tipos do provedor
+      se registro.estado(evento.idDocumento) == "processado": retorna   # atalho; não é a proteção
+      resultado = nucleo.processar(carregar(evento.idDocumento))        # regra pura, sem tipos do provedor
       em transação curta:
-          gravar(resultado, idemKey)
-          registro.estado(idemKey) = "processado"
-      publicar DocumentoProcessado (correlationId = evento.correlationId)
+          inserir resultado(idDocumento único)      # violação: outra entrega já gravou; reverter e retornar
+          registro.estado(idDocumento) = "processado"
+          inserir saida(DocumentoProcessado, idDocumento, correlationId = evento.correlationId)
 
   Processo com várias etapas (verificar -> enriquecer -> aprovar/rejeitar -> notificar):
       fluxoDeTrabalho DocumentoFlow
@@ -199,7 +207,7 @@ Fluxo
       # cada função é curta e sem estado; o estado do processo vive no fluxo
 ```
 
-Pontos do exemplo: o recebimento responde sem esperar (sem espera ociosa paga); a fila nivela a carga e a concorrência máxima de `F_processar` protege o banco; a idempotência torna segura a reentrega; o núcleo de regra é puro e testável fora do provedor; o handler só traduz evento em comando; o fluxo de trabalho concentra a orquestração e a compensação; todo evento carrega `correlationId`; a DLQ com limite de tentativas impede reprocessamento infinito.
+Pontos do exemplo: o recebimento responde sem esperar (sem espera ociosa paga); a fila nivela a carga e a concorrência máxima de `F_processar` protege o banco; a reentrega é segura porque resultado, estado e evento de saída são gravados juntos, sob chave única, e o evento só é publicado a partir desse registro ([outbox](../sistemas-distribuidos-e-consistencia/14-escrita-dupla-e-outbox.md)); a agenda de `F_despachar` recupera o que uma queda deixou sem publicar; o núcleo de regra é puro e testável fora do provedor; o handler só traduz evento em comando; o fluxo de trabalho concentra a orquestração e a compensação; todo evento carrega `correlationId`; a DLQ com limite de tentativas impede reprocessamento infinito.
 
 ## Referências
 
@@ -220,4 +228,5 @@ Pontos do exemplo: o recebimento responde sem esperar (sem espera ociosa paga); 
 **Sites/guias de referência**
 
 - AWS Well-Architected Framework, *Serverless Applications Lens* (princípios gerais de projeto) — https://docs.aws.amazon.com/wellarchitected/latest/serverless-applications-lens/general-design-principles.html — embasa: funções curtas e de propósito único, pensar em concorrência, nada compartilhado, sem afinidade de hardware, orquestrar com máquina de estados e não com funções, acionar por eventos, projetar para falhas e duplicatas.
+- AWS Lambda, *Lambda Managed Instances*, seção "Concurrency model" — https://docs.aws.amazon.com/lambda/latest/dg/lambda-managed-instances.html — embasa: existem os dois modelos, uma invocação por ambiente (padrão) e várias invocações simultâneas no mesmo ambiente, e no segundo a segurança entre threads, o estado e o isolamento de contexto precisam de tratamento próprio.
 - Microsoft Azure Architecture Center, *Event-driven architecture style* — https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/event-driven — embasa: consequências do desenho orientado a eventos sobre funções acionadas por eventos (correlação, idempotência, consistência eventual, tratamento de erro e mensagens não processadas, ordem, observabilidade) e critérios de adequação.

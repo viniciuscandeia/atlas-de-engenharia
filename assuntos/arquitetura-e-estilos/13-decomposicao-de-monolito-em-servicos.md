@@ -64,7 +64,7 @@ relacionados: [arquitetura-e-estilos/07-monolito-modular, arquitetura-e-estilos/
 16. **DEVE** tratar lógica de **domínio** compartilhada por dois componentes como sinal de acoplamento a resolver, não como serviço comum. Porque: infraestrutura comum é legítima; regra de negócio comum disfarçada de utilitário é acoplamento.
 17. **DEVE** achatar a hierarquia de pacotes até um nível uniforme de componente (referência de resenha: no máximo dois níveis abaixo da raiz), movendo classes órfãs da raiz. Porque: hierarquias profundas são empacotamento, não fronteira arquitetural.
 18. **DEVE** montar a matriz de dependências entre componentes e eliminar **ciclos** antes da extração, por extração de um componente intermediário, inversão de dependência ou fusão dos componentes que formam um conceito só. Porque: ciclos impedem a extração limpa e são o achado mais perigoso.
-19. **DEVERIA** ler a matriz assim: componente muito dependido (alta aferência) é núcleo ou candidato a comum e fica para o fim; componente que depende de muitos e quase ninguém depende dele (folha) é bom primeiro candidato. Porque: extrair primeiro o que tem mais dependentes obriga a religar todos eles.
+19. **DEVERIA** ler a matriz assim: componente muito dependido (alta aferência) é núcleo ou candidato a comum e fica para o fim; bom primeiro candidato é o componente de que quase ninguém depende (pouco a religar) e que depende de pouco (pouco retorno ao monolito). Quando os dois critérios divergem, prevalece o da regra 25. Porque: extrair primeiro o que tem mais dependentes obriga a religar todos eles, e extrair o que mais depende dos outros prende o serviço ao monolito.
 20. **DEVE** agrupar componentes em domínios por capacidade de negócio (equivalente a contextos delimitados), com chamadas diretas dentro do domínio e interfaces definidas entre domínios, e nomear por capacidade, não por tecnologia. Porque: o domínio é a fronteira candidata a serviço.
 21. **DEVERIA** validar o agrupamento com dados de dependência e com teste de conceito compartilhado (mesma entidade principal, costumam ser implantados juntos, exigiriam chamadas síncronas constantes se separados). Porque: fronteira de domínio é subjetiva e os dados encerram a discussão.
 22. **DEVERIA** governar a estrutura com verificações automatizadas rápidas e com limite: nenhum ciclo, nenhuma referência de componente não comum a utilitário compartilhado, limite de profundidade, razão de dependências entre domínios sobre internas. Porque: sem automação a estrutura regride durante os meses da migração.
@@ -224,8 +224,10 @@ para d em dominios:
     d.saida    = de_quantos_dominios_d_depende(d)
     d.tabelas  = tabelas_escritas_por(d)
     d.valor    = frequencia_de_mudanca(d) x prioridade_de_roteiro(d)
-ordem = ordenar(dominios, por = [saida crescente, entrada crescente, valor decrescente])
-# Resultado esperado: Recomendação, Estoque, Catálogo, Finanças; núcleo (Pedido) por último
+candidatos = {d em dominios | d atende ao objetivo declarado}   # Estoque (prazo), Finanças (isolamento)
+ordem = ordenar(candidatos, por = [saida crescente, entrada crescente, valor decrescente])
+# Resultado esperado: Estoque, depois Finanças
+# Recomendação e Catálogo não têm dor mensurável: ficam no monolito
 ```
 
 **2. Quebra de junção e chave estrangeira (esquema neutro)**
@@ -253,10 +255,15 @@ Passo D. Só então mover o esquema de Finanças para outro servidor, com execu�
 
 ```
 1. construir servico_estoque com banco proprio (esquema já separado)
-2. sincronizar dados: monolito -> estoque (leitura) ; estoque -> monolito (colunas legadas), com reconciliação diária
+2. sincronizar dados monolito -> estoque, enquanto o monolito é o único dono da escrita; reconciliação diária
 3. rotear 1% das leituras para o novo caminho; comparar com o antigo; subir gradualmente
-4. migrar escritas; desligar sincronização reversa
-5. quando 100% do tráfego e todos os consumidores usam o servico_estoque: remover o código e as tabelas de estoque do monolito
+4. migrar as escritas e inverter a sincronização, no mesmo passo:
+   a. bloquear por instantes a escrita de estoque no monolito
+   b. esperar a cópia monolito -> estoque chegar ao fim e conferir; desligá-la
+   c. ligar a cópia estoque -> colunas legadas (somente leitura no monolito), com reconciliação diária
+   d. liberar a escrita só no servico_estoque
+   # em nenhum momento há dois donos da escrita nem cópia nos dois sentidos
+5. quando nenhum consumidor lê as tabelas antigas: desligar a cópia, remover código e tabelas de estoque do monolito
 6. registrar métricas: prazo de entrega de mudanças em Estoque, linhas removidas, tabelas com dois donos = 0
 ```
 

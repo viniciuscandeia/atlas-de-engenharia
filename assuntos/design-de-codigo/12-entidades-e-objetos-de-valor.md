@@ -213,7 +213,7 @@ entidade Pedido
     estado: EstadoPedido                       // mudanças só por operações nomeadas
     enderecoEntrega: Endereco                  // valor, trocado por inteiro
     itens: Itens                               // valor (coleção encapsulada)
-    versao: Inteiro                            // técnico: concorrência; fora da igualdade
+    versao: Inteiro                            // técnico: versão lida, só leitura; a gravação incrementa (ver 13); fora da igualdade
 
     criar(id, endereco, itens): estado = RASCUNHO
     confirmar(): exige estado == RASCUNHO E itens nao vazio; estado = CONFIRMADO

@@ -90,7 +90,7 @@ Os quatro formam um quadrante: ação vs. cognição (fazer vs. saber) e estudo 
 | Há links externos para um documento descartado | Deixar um aviso curto apontando o substituto | Apagar completamente |
 | A documentação é consumida por agentes | Arquivos curtos, metadados, índice, termos fixos, texto autocontido por seção; verificar com perguntas reais | Para humanos apenas: pode ser mais discursivo, mas ainda curto |
 | Repositório novo | Documento de entrada + mapa do código + comandos de construção e teste desde o primeiro commit | Em repositório antigo, começar pelo documento de entrada e o mapa do código |
-| O código-fonte é pequeno (menos de milhares de linhas) | Documento de entrada basta | Acima disso, adicionar mapa do código |
+| O código-fonte tem menos de cerca de 10 mil linhas | Documento de entrada basta | A partir daí, adicionar mapa do código |
 | Há técnicos de escrita na organização | Concentrá-los nos documentos que cruzam equipes e fronteiras de API; equipes escrevem o restante | Sem redatores, usar revisão de público por pessoa de fora do domínio |
 | É preciso dar visibilidade à documentação de um sistema vivo (dependências entre serviços, uso) | Extrair do sistema em execução (traces, catálogo de serviços) e publicar como visão gerada | Diagrama desenhado à mão só se estável e com dono e data |
 | A mudança altera comportamento visível | Bloquear o merge sem a atualização do documento afetado (verificação na revisão ou em CI) | Registrar dívida de documentação com dono e prazo, só em exceção |
@@ -246,7 +246,7 @@ Resposta a "onde está o código que faz X?" a partir do mapa do código (trecho
 
 **Blogs**
 
-- Aleksey Kladov (matklad), "ARCHITECTURE.md" — https://matklad.github.io/2021/02/06/ARCHITECTURE.md.html — embasa: conteúdo do mapa do código (visão geral, codemap, nomes em vez de links, invariantes por ausência, fronteiras, preocupações transversais), brevidade e revisão poucas vezes ao ano.
+- Aleksey Kladov (matklad), "ARCHITECTURE.md" — https://matklad.github.io/2021/02/06/ARCHITECTURE.md.html — embasa: conteúdo do mapa do código (visão geral, codemap, nomes em vez de links, invariantes por ausência, fronteiras, preocupações transversais), brevidade e revisão poucas vezes ao ano; recomendação do mapa para projetos de 10 mil a 200 mil linhas.
 - Peter Hilton, "Martraire's principles of documentation" — https://hilton.org.uk/blog/martraire-documentation-principles — embasa: princípios de seleção do que documentar e o princípio de não documentar o que se recria a baixo custo.
 
 **Sites/guias de referência**

@@ -32,7 +32,7 @@ A **conformidade** é a medida da distância entre a implementada e a pretendida
 
 **Sintomas** (o que se observa antes do colapso): dependências cíclicas e acoplamento crescente entre elementos que deveriam ser separados; camadas e encapsulamento furados "por desempenho"; código morto ou sobreposto; bibliotecas obsoletas; mudanças simples que quebram partes distantes; estimativas inflando; defeitos de regressão; dificuldade de integrar pessoas novas; aumento de rotatividade.
 
-**Custo.** Queda de produtividade (cada atalho acelera hoje e retarda toda mudança futura, e o custo é composto), mais defeitos, qualidades de execução degradadas (confiabilidade, desempenho), refatorações caras e, no limite, reescrita. O horizonte em que cortar qualidade interna compensa é de semanas, não de meses.
+**Custo.** Queda de produtividade (cada atalho acelera hoje e retarda toda mudança futura, e o custo é composto), mais defeitos, qualidades de execução degradadas (confiabilidade, desempenho), refatorações caras e, no limite, reescrita. Segundo a hipótese da resistência do design (ver [08](./08-arquitetura-evolutiva.md)), cortar qualidade interna só compensa por algumas semanas; é juízo de experiência, não medição.
 
 **Recuperação da arquitetura.** Conjunto de métodos para extrair informação arquitetural de representações de baixo nível, normalmente agrupando entidades de código (arquivos, classes, funções) em subsistemas. Abordagens estáticas (código, manifestos de build, esquemas) são a base; em código com forte polimorfismo e ligação dinâmica, a análise dinâmica (traços de execução, telemetria, mapa de chamadas observado) é indispensável. Uma terceira fonte é o histórico de versionamento, que mostra como o sistema é de fato alterado.
 
@@ -43,7 +43,7 @@ A **conformidade** é a medida da distância entre a implementada e a pretendida
 3. Define um **mapeamento** de entidades de código para módulos do modelo.
 4. Uma ferramenta calcula o resultado e rotula cada interação como **convergência** (esperada e presente), **divergência** (presente e não esperada) ou **ausência** (esperada e não encontrada).
 
-Cada aresta resume N interações de código, e o engenheiro abre qualquer uma para ver as chamadas concretas. O processo é iterativo (começa com mapeamento grosso, refina), parcial (só o que importa para a tarefa) e barato (um modelo útil em cerca de uma hora).
+Cada aresta resume N interações de código, e o engenheiro abre qualquer uma para ver as chamadas concretas. O processo é iterativo (começa com mapeamento grosso, refina), parcial (só o que importa para a tarefa) e barato (modelos úteis em poucas horas, no relato original).
 
 **Acoplamento por mudança conjunta** (change coupling, acoplamento temporal). Módulos que mudam juntos repetidamente, nos mesmos commits ou em janela curta, estão acoplados mesmo sem dependência estática. Revela dependências implícitas (duplicação, produtor-consumidor, responsabilidade deslocada, acoplamento entre linguagens ou entre serviços) que a análise de código não vê. Combinado a **pontos quentes** (hotspots: alta frequência de mudança sobreposta a alta complexidade), prioriza onde gastar atenção escassa.
 
@@ -155,6 +155,7 @@ Cálculo de reflexão (esboço):
 ```
 fonte  = extrair_dependencias(codigo)             # estático; complementar com traços de execução
 reais  = agregar(fonte, mapeamento)               # arestas componente -> componente, com contagem
+         sem arestas de um componente para ele mesmo
 
 para cada aresta em reais:
   se aresta em modelo.permitido:   marcar CONVERGENCIA
@@ -172,6 +173,7 @@ para cada divergencia:
 linha_base = divergencias_aceitas_hoje
 no_pipeline:
   falhar se existir divergencia fora da linha_base
+  falhar se linha_base contiver divergencia que já não existe   # obriga a encolher
   falhar se excecao vencida
   relatar: total_de_violacoes / mil_linhas, ciclos, tendencia vs versao_anterior
 ```

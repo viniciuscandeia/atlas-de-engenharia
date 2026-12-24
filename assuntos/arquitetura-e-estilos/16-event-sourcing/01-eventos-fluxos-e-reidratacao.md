@@ -41,13 +41,13 @@ relacionados: [arquitetura-e-estilos/14-arquitetura-orientada-a-eventos, arquite
 |---|---|
 | identificador do fluxo | a que instância pertence |
 | versão no fluxo | número sequencial dentro do fluxo; base do controle de concorrência e da ordem |
-| posição global | posição monotônica no log inteiro; base de consumidores e projeções |
+| posição global | posição única e crescente no log inteiro; base de consumidores e projeções. É atribuída ao anexar e só aparece no commit, então a ordem de aparição pode diferir (ver [03](./03-projecoes-e-modelos-de-leitura.md)) |
 | tipo do evento | nome estável e explícito, independente de nomes de classe ou módulo |
 | versão do esquema | para conversão na leitura ([04](./04-evolucao-correcao-e-dados-pessoais.md)) |
 | identificadores de correlação e causa | rastrear qual comando e qual evento originaram este |
 | autor e horários | quem agiu; quando ocorreu no negócio; quando foi registrado |
 
-**Armazém de eventos.** Exige apenas: ler um fluxo inteiro em ordem; anexar um lote de eventos a um fluxo de modo atômico e condicional à versão esperada; ler o log a partir de uma posição global (para projeções e assinaturas). Um banco relacional serve, com uma tabela de eventos de chave única `(fluxo_id, versao)`, desde que o controle de versão e a leitura por posição sejam construídos. Um broker de mensagens não é armazém de eventos (ver [05](./05-quando-usar-limites-e-armadilhas.md)).
+**Armazém de eventos.** Exige apenas: ler um fluxo inteiro em ordem; anexar um lote de eventos a um fluxo de modo atômico e condicional à versão esperada; ler o log a partir de uma posição global (para projeções e assinaturas), sem pular transações ainda abertas. Um banco relacional serve, com uma tabela de eventos de chave única `(fluxo_id, versao)`, desde que o controle de versão e a leitura por posição sejam construídos. Um broker de mensagens não é armazém de eventos (ver [05](./05-quando-usar-limites-e-armadilhas.md)).
 
 ## Regras
 
@@ -89,7 +89,7 @@ relacionados: [arquitetura-e-estilos/14-arquitetura-orientada-a-eventos, arquite
 - [ ] Cada evento responde "o que aconteceu e por quê", não "o que mudou no campo".
 - [ ] Dados externos de que o fato depende estão no evento.
 - [ ] Envelope definido: versão do fluxo, posição global, tipo explícito, versão do esquema, correlação, causa, autor e horários.
-- [ ] Armazém suporta anexar condicional por versão e leitura por posição global.
+- [ ] Armazém suporta anexar condicional por versão e leitura por posição global limitada à posição segura ([03](./03-projecoes-e-modelos-de-leitura.md)).
 - [ ] Há estimativa de tamanho de fluxo por instância e ciclo de vida (abertura e fechamento) definido.
 
 **Ao revisar**
@@ -147,6 +147,7 @@ tratar(comando):
   (estado, versao) = carregar(comando.conf_id)
   resultado = decide(comando, estado)
   se resultado é Rejeitado: devolver resultado
+  se resultado é vazio: devolver Aceito                  // comando repetido, nada a gravar
   armazem.anexar(comando.conf_id, resultado, versao_esperada = versao)   // ver 02
   devolver Aceito
 ```
@@ -157,7 +158,7 @@ Esquema relacional neutro para o armazém:
 CREATE TABLE eventos (
   fluxo_id        VARCHAR(100) NOT NULL,
   versao          INTEGER      NOT NULL,           -- 1, 2, 3... dentro do fluxo
-  posicao_global  BIGINT       NOT NULL,           -- monotônica no log
+  posicao_global  BIGINT       NOT NULL UNIQUE,    -- crescente; pode aparecer fora de ordem (ver 03)
   tipo            VARCHAR(100) NOT NULL,
   versao_esquema  INTEGER      NOT NULL,
   carga           TEXT         NOT NULL,

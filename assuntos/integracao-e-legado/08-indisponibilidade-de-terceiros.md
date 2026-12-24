@@ -128,7 +128,7 @@ Este tópico trata da **decisão** (de produto e de arquitetura) sobre o que o s
 | Meta própria de quatro "9" com três dependências críticas de dois "9" | Recalcular com histórico medido; adiar, opcionalizar ou reduzir a promessa |
 | Equipe cita o número do contrato do fornecedor como disponibilidade esperada | Medir; compor com histórico; usar contrato só como piso |
 | Provedor alternativo integrado e nunca exercitado | Ensaios periódicos de alternância com tráfego real baixo |
-| Alternância automática gera cobrança ou pedido em dois fornecedores | Resolver o resultado desconhecido antes; idempotência; chave de correlação entre fornecedores |
+| Alternância automática gera cobrança ou pedido em dois fornecedores | Gravar o provedor na intenção antes da chamada e resolver o resultado desconhecido nele antes de trocar; a chave de idempotência só vale dentro do provedor que a recebeu |
 | Contingência que só uma pessoa sabe acionar | Procedimento escrito, critério objetivo, reversão simples, automação onde o risco for baixo |
 | Erros em rajada toda semana no mesmo horário | Calendário de manutenção do fornecedor; pausar o encaminhamento antes da janela |
 | Pendentes acumulam por semanas sem alarme | Métricas de idade do mais antigo e alerta |
@@ -146,11 +146,14 @@ tabela intencao_externa(
   id                 // identificador estável; também é a chave de idempotência
   operacao           // tipo: emitir_documento, notificar_parceiro, ...
   payload
-  estado             // PENDENTE | EM_ENVIO | DESCONHECIDO | CONCLUIDO | REJEITADO | EXPIRADO
+  provedor           // gravado antes da chamada; não muda enquanto o resultado for desconhecido
+  estado             // PENDENTE | EM_ENVIO | DESCONHECIDO | CONCLUIDO | REJEITADO | EXPIRADO | TRATAMENTO_MANUAL
   criada_em
   expira_em          // limite de idade
   tentativas
   proxima_tentativa_em
+  reservada_ate      // posse do encaminhador; maior que consulta + envio + margem
+  geracao            // sobe a cada reserva; toda gravação confere que ainda é a sua
   resultado_externo  // referência retornada pelo terceiro, se houver
 )
 
@@ -163,33 +166,54 @@ funcao aceitar(fato, operacao, payload, validade):
   retornar "aceito, em processamento"       // o usuário vê PENDENTE
 
 // 2) Encaminhador: roda separado do fluxo do usuário.
-funcao encaminhar(intencao):
-  se agora() > intencao.expira_em:
-    aplicar_politica_de_vencimento(intencao)  // descartar com aviso, escalar, compensar
-    retornar
+funcao encaminhar(id):
   se politica.pausada(operacao) ou em_janela_de_manutencao(operacao):
     retornar                                  // acumula, não falha
-  se intencao.estado == DESCONHECIDO:
-    r = consultar_estado_no_terceiro(intencao.id)
-    se r.indisponivel: reagendar(intencao); retornar
-    se r.existe:       marcar(CONCLUIDO ou REJEITADO, r); retornar
-    // r.nao_existe: seguro reenviar com a mesma chave
-  resp = enviar(intencao.payload, chave_idempotencia=intencao.id, limite_tempo=T)
+
+  i = reservar(id)                            // confirmado antes de qualquer chamada
+    // uma só atualização condicional, em estado PENDENTE | EM_ENVIO | DESCONHECIDO, com reservada_ate e
+    // proxima_tentativa_em vencidos: geracao += 1, tentativas += 1, reservada_ate = agora() + RESERVA;
+    // EM_ENVIO vira DESCONHECIDO: alguém caiu entre enviar e marcar
+  se i é nulo: retornar                       // outro encaminhador tem a posse, ou já terminou
+
+  // Primeiro resolver o desconhecido, no provedor que recebeu a chamada; só depois olhar o vencimento.
+  se i.estado == DESCONHECIDO:
+    r = consultar_estado(i.provedor, i.id)
+    se r.existe:       marcar(i, CONCLUIDO ou REJEITADO, r); retornar
+    se r.indisponivel:
+      se agora() > i.expira_em: alertar_pendente_vencido(i)
+      reagendar(i, estado = DESCONHECIDO); retornar
+    // r.nao_existe não prova que o pedido não está a caminho
+    se agora() > i.expira_em ou i.provedor não deduplica por chave
+       ou a retenção da chave no provedor já venceu:
+      marcar(i, TRATAMENTO_MANUAL); retornar  // nunca descartar, compensar nem reenviar às cegas
+
+  se agora() > i.expira_em:                   // só chega aqui quem está PENDENTE: nunca foi executada
+    aplicar_politica_de_vencimento(i)         // EXPIRADO: descartar com aviso, escalar, compensar
+    retornar
+
+  // grava EM_ENVIO e o provedor, com confirmação, antes da chamada; zero linhas = perdeu a posse
+  se não gravar(i, estado = EM_ENVIO, provedor = i.provedor ou escolher_provedor(i.operacao)): retornar
+  resp = enviar(i.provedor, i.payload, chave_idempotencia = i.id, limite_tempo = T)
   caso resp:
-    sucesso:        marcar(CONCLUIDO, resp.ref)
-    rejeicao_def:   marcar(REJEITADO, resp.motivo)
-    erro_claro:     reagendar(intencao, espera_com_aleatoriedade)
-    limite_tempo / conexao_caida_apos_envio:
-                    marcar(DESCONHECIDO); reagendar(intencao)
+    sucesso:        marcar(i, CONCLUIDO, resp.ref)
+    rejeicao_def:   marcar(i, REJEITADO, resp.motivo)
+    nao_executado:                            // conexão recusada, limite excedido: o pedido não entrou
+                    se i estava DESCONHECIDO: reagendar(i, DESCONHECIDO)  // a chamada anterior segue em dúvida
+                    senão: reagendar(i, PENDENTE, provedor = nulo, espera_com_aleatoriedade)
+    limite_tempo / conexao_caida / erro_interno:
+                    reagendar(i, DESCONHECIDO)
+// marcar, reagendar e gravar só valem com a mesma geracao; marcar e reagendar liberam a reserva
 
 // 3) Drenagem controlada: lado do chamador respeitando o limite do terceiro.
 laco drenar():
   taxa = taxa_inicial                                  // baixa
   enquanto existe pendente:
+    // pendentes: PENDENTE, DESCONHECIDO e EM_ENVIO com reserva e espera vencidas
     lote = selecionar_pendentes(ordem = urgencia desc, criada_em asc,
                                 limite = min(taxa, cota_de_lote))
     // a cota de lote nunca consome a cota reservada ao tráfego novo
-    para cada i em lote com concorrencia <= C: encaminhar(i)
+    para cada i em lote com concorrencia <= C: encaminhar(i.id)
     se taxa_de_erro(janela) > limite_erro ou latencia_p99(janela) > limite_lat:
       taxa = taxa / 2                                  // recua
     senao:
@@ -201,12 +225,19 @@ funcao escolher_provedor(operacao):
   se contingencia.ativa(operacao) e criterio_objetivo_atendido():
     retornar provedor_alternativo
   retornar provedor_principal
-// Alternar só com resultado desconhecido da chamada anterior já resolvido.
+// Só é consultada quando a intenção não tem provedor gravado, isto é, nenhuma chamada em dúvida.
 
 // 5) Teto de disponibilidade (conta): promessa <= produto das dependências críticas únicas
 //    (histórico medido), dado que cada uma contribui com ~1/N do orçamento de indisponibilidade.
 //    Ex.: 5 críticas independentes com 99,9% => teto próximo de 99,5%, antes dos defeitos próprios.
 ```
+
+Percurso sob falha:
+
+- Queda antes de `EM_ENVIO`: vencida a reserva, a intenção segue `PENDENTE` e é enviada como nova.
+- Queda depois de `EM_ENVIO`, antes ou depois do envio: a próxima reserva a lê como `DESCONHECIDO` e consulta o mesmo provedor.
+- Encaminhador que trava com a posse e acorda depois: a geração mudou, e o resultado dele não é gravado. Se já tinha gravado `EM_ENVIO`, ele ainda pode enviar; o provedor deduplica pela chave. Por isso, sem chave, a intenção vai para tratamento manual em vez de reenvio.
+- Vencimento com resultado em dúvida: nunca é descarte nem compensação automática.
 
 ## Referências
 

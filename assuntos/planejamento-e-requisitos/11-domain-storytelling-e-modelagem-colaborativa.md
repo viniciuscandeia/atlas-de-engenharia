@@ -248,29 +248,30 @@ Leitura para modelo: "reserva" vira entidade; "registra" vira comando; "verifica
 
 **Fluxo de mensagens de domínio para o mesmo cenário (contextos candidatos: Reservas, Estoque, Pagamento)**
 ```
-1. Cliente         --Comando: SolicitarReserva(equipamento, periodo)--> Reservas
+1. Cliente         --Comando: SolicitarReserva(clienteId, equipamento, periodo)--> Reservas
 2. Reservas        --Consulta: DisponibilidadeDe(equipamento, periodo)--> Estoque
 3. Estoque         --Resposta: Disponivel(sim|nao, quantidade)-----------> Reservas
 4. Reservas        --Comando: CobrarAdiantamento(reservaId, valor)-----> Pagamento
 5. Pagamento       --Evento: AdiantamentoConfirmado(reservaId)----------> Reservas
-6. Reservas        --Evento: ReservaConfirmada(reservaId, periodo)-------> Cliente, Estoque
+6. Reservas        --Evento: ReservaConfirmada(reservaId, clienteId, equipamento, periodo, valor)--> Cliente, Estoque
 ```
-Sinal de alerta: se Estoque também precisasse chamar Reservas para obter dados, haveria relação bidirecional; reavaliar fronteira ([./09-context-mapping.md](./09-context-mapping.md)).
+Sinal de alerta: Reservas depende da consulta a Estoque (2) e Estoque depende do evento de Reservas (6), dependência nos dois sentidos. Avaliar se Estoque deve mesmo reagir ao evento ou se a disponibilidade por período pertence a Reservas ([./09-context-mapping.md](./09-context-mapping.md)).
 
 **Trecho de event model (fatia "confirmar reserva")**
 ```
 Tela: Confirmação de reserva (campos: equipamento, período, valor)
 Comando: ConfirmarReserva(reservaId)
-Evento: ReservaConfirmada(reservaId, equipamento, periodo, valor)
+Evento: ReservaConfirmada(reservaId, clienteId, equipamento, periodo, valor)
+Origem dos campos: evento anterior ReservaSolicitada(reservaId, clienteId, equipamento, periodo, valor)
 Visão: ReservasDoCliente(clienteId) -> lista de reservas confirmadas
 
 Cenário (dado-quando-então):
-  Dado: AdiantamentoConfirmado(reservaId=R1)
+  Dado: ReservaSolicitada(R1, C1, E1, P1, V1) e AdiantamentoConfirmado(R1)
   Quando: ConfirmarReserva(R1)
-  Então: ReservaConfirmada(R1, ...)
+  Então: ReservaConfirmada(R1, C1, E1, P1, V1)
 
 Cenário de visão (dado-então):
-  Dado: ReservaConfirmada(R1, cliente=C1)
+  Dado: ReservaConfirmada(R1, C1, E1, P1, V1)
   Então: ReservasDoCliente(C1) contém R1
 ```
 

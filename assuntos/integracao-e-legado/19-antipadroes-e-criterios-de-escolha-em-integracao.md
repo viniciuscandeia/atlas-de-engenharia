@@ -79,8 +79,8 @@ Este tópico é uma síntese de decisão. Cada técnica citada é detalhada em s
 | O terceiro é periférico, a API é estável, simples e usa conceitos próximos ao seu domínio, e a troca de fornecedor é improvável | Adaptador fino: uma interface sua, uma implementação, tradução mínima de erros e tipos | Suba de nível se qualquer condição falhar |
 | O modelo do terceiro difere do seu (estados, identificadores, semântica), ou o terceiro muda com frequência | Camada anticorrupção com tradução de modelo, erros e estados, testes de contrato próprios | Adaptador fino com monitoramento de mudança |
 | A integração toca o núcleo do negócio, ou há legado com modelo de dados ruim | Camada anticorrupção completa mais modelo próprio; ninguém fora da borda vê o modelo externo | Não aceite o modelo externo "só por ora" |
-| Pode haver mais de um fornecedor para a mesma capacidade | Interface por capacidade, com contrato de comportamento e testes que rodam contra qualquer implementação. Ver [dependência de fornecedores](./17-dependencia-de-fornecedores-e-multiplos-provedores.md) | Evite abstração prévia para fornecedor único sem expectativa de troca |
-| O modelo canônico é proposto para N sistemas | Use só onde há ao menos três participantes e ritmo de mudança coordenado. Ver [modelo canônico](./03-modelo-canonico-e-traducao-de-dados.md) | Tradução ponto a ponto na borda de cada consumidor |
+| Pode haver mais de um fornecedor para a mesma capacidade | Interface substituível por capacidade, com contrato de comportamento e testes que rodam contra qualquer implementação. Ver [dependência de fornecedores](./17-dependencia-de-fornecedores-e-multiplos-provedores.md) | Fronteira do fornecedor com um adaptador; evite interface neutra entre provedores sem segundo provedor concreto nem probabilidade de troca registrada |
+| O modelo canônico é proposto para N sistemas | Use só onde há ao menos quatro participantes (com três, o número de tradutores empata) e ritmo de mudança coordenado. Ver [modelo canônico](./03-modelo-canonico-e-traducao-de-dados.md) | Tradução ponto a ponto na borda de cada consumidor |
 
 Regra prática de custo: isolamento é seguro de contratar e caro de remover. Comece com adaptador fino em integração periférica e promova a camada completa ao primeiro sinal de vazamento do modelo externo (tipos do terceiro em assinaturas do domínio, condicionais por fornecedor fora da borda).
 
@@ -183,8 +183,8 @@ função escolherIntegracao(req):
 função escolherEstrategiaLegado(l):
     se l.atende e l.mudaPouco:                      retornar MANTER (com testes de caracterização)
     se l.contaminaSistemasNovos e não l.vaiSair:    retornar ENCAPSULAR
-    se l.temSeams ou l.podeCriarSeam:               retornar ESTRANGULAR(fatias, criterioDeDesligamento, data)
     se l.pequeno e l.bemEntendido e l.temTestes:    retornar REESCREVER(execucaoParalela, comparacao)
+    se l.temSeams ou l.podeCriarSeam:               retornar ESTRANGULAR(fatias, criterioDeDesligamento, data)
     retornar ESTRANGULAR   // padrão seguro quando há dúvida
 ```
 
