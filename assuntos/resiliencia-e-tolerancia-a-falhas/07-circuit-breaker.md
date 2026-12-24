@@ -38,7 +38,7 @@ O estado deriva de dois dados: o contador/taxa de falhas e o tempo desde a abert
 - *Limiares por classe de erro*: tolerar mais timeouts que erros de conexão recusada, por exemplo.
 - *Abertura acelerada*: a própria resposta da dependência pode indicar "não volte antes de X", e o disjuntor abre de imediato por ao menos esse tempo.
 
-**Janelas.** Por contagem (últimas N chamadas) reage na mesma velocidade qualquer que seja o tráfego, mas com tráfego baixo olha para um passado distante. Por tempo (últimos T segundos) é previsível em duração, mas precisa de volume mínimo. Contador que zera periodicamente é a versão mais simples; janela deslizante em baldes é mais suave e evita efeito de borda.
+**Janelas.** Por contagem (últimas N chamadas) reage na mesma velocidade qualquer que seja o tráfego, mas com tráfego baixo olha para um passado distante. Por tempo (últimos T segundos) é previsível em duração, mas precisa de volume mínimo. Contador que zera periodicamente é a versão mais simples; janela deslizante em baldes é mais suave e evita efeito de borda. A janela é reiniciada quando o circuito volta a fechado; do contrário, as falhas que o abriram ainda contam e o reabrem na primeira chamada.
 
 **Granularidade.** O disjuntor deve cobrir o menor conjunto de chamadas que compartilha a mesma causa de falha:
 
@@ -81,7 +81,7 @@ Granularidade muito fina dá amostra estatística pequena e muitos circuitos par
 4. **DEVE** tratar explicitamente o circuito aberto no chamador (erro tipado, fallback ou enfileiramento). Porque: o disjuntor só converte lentidão em erro; sem decisão, o erro estoura para o usuário ou vira falha do próprio chamador.
 5. **DEVE** limitar as chamadas de prova no estado meio aberto a poucas e exigir sucesso consecutivo antes de fechar. Porque: soltar todo o tráfego de uma vez reintroduz a sobrecarga que causou a abertura.
 6. **DEVE** emitir evento e métrica a cada mudança de estado, com contagem de chamadas rejeitadas e, se possível, a causa. Porque: abertura indica problema real e circuito aberto silencioso mascara falha. Detalhes de alertas em [../observabilidade-e-operacao/](../observabilidade-e-operacao/).
-7. **DEVE** parar as retentativas quando o disjuntor sinaliza circuito aberto, e posicionar a retentativa *fora* (acima) do disjuntor para que cada tentativa seja contabilizada, ou usar orçamento de retentativas. Porque: retentar contra um circuito aberto é desperdício e retentativa mal posicionada esconde falhas do disjuntor.
+7. **DEVE** posicionar a retentativa *por fora* do disjuntor (a retentativa envolve o disjuntor, e cada tentativa passa por ele) e parar de retentar quando ele sinaliza circuito aberto. Porque: assim cada tentativa alimenta a contagem e consulta o estado; com o disjuntor por fora, ele só vê o resultado final da sequência. A cadeia completa está em [21](./21-analise-de-modos-de-falha-e-composicao-de-padroes.md).
 8. **DEVERIA** escolher a granularidade pela independência das causas de falha (instância, operação, partição), não por conveniência de código. Porque: circuito grosso corta tráfego saudável; fino demais gera amostra insuficiente.
 9. **DEVERIA** aumentar o tempo de espera a cada reabertura consecutiva, com jitter. Porque: evita sondagem sincronizada de muitos clientes e dá mais tempo a falhas longas.
 10. **DEVERIA** oferecer abertura e fechamento manuais por operação. Porque: recuperação de duração muito variável exige decisão humana em incidentes.
@@ -113,6 +113,8 @@ Granularidade muito fina dá amostra estatística pequena e muitos circuitos par
 
 > Nota (posição minoritária): parte da literatura recomenda aplicar o disjuntor *apenas às retentativas*, mantendo a primeira tentativa sempre ativa. Isso evita cortar tráfego que teria sucesso em falha parcial e reduz a carga extra gerada por retentativas. Outra crítica sustenta que disjuntores de cliente são piores que mecanismos contínuos (orçamento de retentativas, limitação adaptativa) por serem modais. A posição dominante em guias de arquitetura continua sendo o disjuntor de três estados; adote-o por padrão em chamadas síncronas e use as variantes quando a falha parcial for o caso comum.
 
+> Nota (posição minoritária): a ordem inversa, disjuntor por fora da retentativa, é configurável em bibliotecas de resiliência. Vale quando se quer que o circuito julgue a operação inteira, isto é, conte só a falha que sobrevive às retentativas, por exemplo para não abrir por erro transitório isolado que a segunda tentativa resolve. O preço: o disjuntor recebe uma amostra por operação em vez de uma por tentativa, demora mais a abrir e não interrompe uma sequência já iniciada.
+
 > Nota (posição minoritária): técnicas de ajuste automático de limiares por aprendizado a partir do histórico de falhas são citadas como evolução, mas têm menos evidência de uso corrente que limiares fixos bem escolhidos e revisados.
 
 ## Checklist
@@ -126,7 +128,7 @@ Granularidade muito fina dá amostra estatística pequena e muitos circuitos par
 - [ ] Granularidade escolhida conforme independência das causas de falha.
 - [ ] Tempo de espera, política de crescimento e número de provas no meio aberto definidos.
 - [ ] O chamador sabe o que fazer com circuito aberto (erro tipado, fallback, enfileirar).
-- [ ] Posição relativa de retentativa e disjuntor decidida.
+- [ ] Retentativa por fora do disjuntor, ou a ordem inversa justificada pela nota acima.
 - [ ] Eventos, métricas e alertas de mudança de estado previstos.
 - [ ] Existe controle manual de abrir e fechar.
 - [ ] Verificado se rede, gateway ou malha já fazem circuit breaking, para evitar duplicação.
@@ -172,36 +174,44 @@ config circuito(dependencia, operacao):
     espera_inicial    = 10 s ; espera_max = 120 s ; fator = 2
     provas_max        = 3 simultâneas ; sucessos_para_fechar = 3
 
-estado = FECHADO ; espera = espera_inicial ; aberto_ate = 0
+estado = FECHADO ; espera = espera_inicial ; aberto_ate = 0 ; geracao = 0
 
 função chamar(req):
-    se estado == ABERTO:
-        se agora() < aberto_ate: devolver ErroCircuitoAberto(retry_depois = aberto_ate)
-        estado = MEIO_ABERTO ; sucessos = 0 ; provas = 0
-    se estado == MEIO_ABERTO e provas >= provas_max:
-        devolver ErroCircuitoAberto
-    se estado == MEIO_ABERTO: provas++
+    atomicamente:                              // decide e reserva a prova; não chama a dependência aqui
+        se estado == ABERTO:
+            se agora() < aberto_ate: devolver ErroCircuitoAberto(retry_depois = aberto_ate)
+            mudar(MEIO_ABERTO)
+        se estado == MEIO_ABERTO:
+            se provas >= provas_max: devolver ErroCircuitoAberto
+            provas++
+        minha_geracao = geracao
 
     t0 = agora()
     resultado = chamar_dependencia(req, timeout = 1 s)
     falha = classificar(resultado, t0)   // timeout, conexão, sobrecarga, lenta => true
                                          // erro de negócio/entrada => false
-    registrar(janela, falha)
 
-    se estado == MEIO_ABERTO:
-        provas--
-        se falha:
-            espera = min(espera * fator, espera_max)
-            abrir(espera com jitter)
-        senão:
-            sucessos++
-            se sucessos >= sucessos_para_fechar: fechar() ; espera = espera_inicial
-    senão se estado == FECHADO:
-        se total(janela) >= volume_minimo e taxa_falha(janela) >= taxa_limite:
+    atomicamente:
+        se minha_geracao != geracao: devolver resultado   // começou antes da última mudança de estado: não conta
+        registrar(janela, falha)
+        se estado == MEIO_ABERTO:
+            provas--
+            se falha:
+                espera = min(espera * fator, espera_max)
+                abrir(espera com jitter)
+            senão:
+                sucessos++
+                se sucessos >= sucessos_para_fechar: espera = espera_inicial ; mudar(FECHADO)
+        senão se total(janela) >= volume_minimo e taxa_falha(janela) >= taxa_limite:
             abrir(espera com jitter)
     devolver resultado
 
-função abrir(t): estado = ABERTO ; aberto_ate = agora() + t ; emitir_evento(estado, motivo)
+função abrir(t): aberto_ate = agora() + t ; mudar(ABERTO)
+
+função mudar(novo):
+    estado = novo ; geracao++ ; provas = 0 ; sucessos = 0
+    limpar(janela)                       // as falhas que abriram o circuito não podem reabri-lo
+    emitir_evento(novo, motivo)
 
 // chamador
 r = chamar(req)
@@ -236,10 +246,12 @@ função enviar(req):
 
 **Blogs**
 
-- Martin Fowler, "CircuitBreaker" — https://martinfowler.com/bliki/CircuitBreaker.html — embasa: três estados, limiar por contagem e taxa, o que conta como falha, registro e alerta de mudanças de estado, controle manual, reação do cliente (fallback/enfileirar).
+- Martin Fowler, "CircuitBreaker" — https://martinfowler.com/bliki/CircuitBreaker.html — embasa: três estados, limiar por contagem e taxa, o que conta como falha, registro e alerta de mudanças de estado, controle manual, zerar a contagem ao fechar, reação do cliente (fallback/enfileirar).
 - Marc Brooker, "Fixing retries with token buckets and circuit breakers" — https://brooker.co.za/blog/2022/02/28/retries.html — embasa: comportamento modal, abertura precoce com muitos clientes, piora de falha parcial, orçamento de retentativas e variante só para retentativas.
 
 **Sites/guias de referência**
 
-- Azure Architecture Center, "Circuit Breaker pattern" — https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker — embasa: relação com retentativa, tipos de exceção, recuperabilidade, sondagem por verificação de saúde, diferenciação de recursos (shards), abertura acelerada, quando não usar.
+- Azure Architecture Center, "Circuit Breaker pattern" — https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker — embasa: retentativa por fora do disjuntor, contador zerado ao voltar a fechado, tipos de exceção, recuperabilidade, sondagem por verificação de saúde, diferenciação de recursos (shards), abertura acelerada, quando não usar.
 - microservices.io, "Pattern: Circuit Breaker" — https://microservices.io/patterns/reliability/circuit-breaker.html — embasa: contexto de chamadas síncronas entre serviços, esgotamento de threads e dificuldade de escolher timeouts sem falsos positivos.
+- Resilience4j, "Getting started" (ordem dos decoradores) — https://resilience4j.readme.io/docs/getting-started-3 — embasa: ordem padrão com a retentativa envolvendo o disjuntor, e a ordem inversa como opção configurável.
+- Microsoft Learn, "Build resilient HTTP apps: Key development patterns" — https://learn.microsoft.com/en-us/dotnet/core/resilience/http-resilience — embasa: cadeia padrão, de fora para dentro: limite de concorrência, prazo total, retentativa, disjuntor, timeout por tentativa; na cadeia com requisições redundantes, o limite de concorrência fica dentro da repetição, antes do disjuntor.

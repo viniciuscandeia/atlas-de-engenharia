@@ -19,7 +19,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/03-falhas-em-cascata-sobrecarga
 
 **Sinais de sobrecarga.** Fila crescente, tempo de espera na fila, concorrência em andamento, uso de CPU/memória e latência percebida. Cada um tem falha própria (ver Decisões).
 
-**Fila boa e fila ruim.** Fila boa absorve rajada: o atraso sobe e volta. Fila ruim (fila permanente, "standing queue") nunca esvazia: atraso alto, utilização sem ganho. Só a fila ruim exige intervenção. O indicador é o atraso mínimo observado numa janela, não o médio.
+**Fila boa e fila ruim.** Fila boa absorve rajada: o atraso sobe e volta. Fila ruim (fila permanente, "standing queue") nunca esvazia: atraso alto, utilização sem ganho. Só a fila ruim exige intervenção. O atraso mínimo numa janela curta é o indicador que melhor separa as duas; a média também serve, com janela e alvo maiores (ver Decisões).
 
 **Limite de concorrência.** Número máximo de requisições simultâneas em processamento. Pela lei de Little, concorrência = taxa × latência, então um limite de concorrência acompanha automaticamente mudanças de escala e de custo por requisição, enquanto um limite em requisições por segundo envelhece. Limite adaptativo estima esse valor continuamente a partir da latência, com a mesma lógica de controle de congestão de redes: aumentar devagar enquanto não há sinal de fila, reduzir rápido quando há.
 
@@ -56,7 +56,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/03-falhas-em-cascata-sobrecarga
 
 | Se | Faça | Senão |
 |---|---|---|
-| Quer decidir "estou sobrecarregado" e o servidor processa em fila ou pool de threads | Use atraso de fila (mínimo numa janela de ~1 s ou ~2000 requisições) acima de um alvo pequeno em relação ao prazo (ordem de dezenas de ms para prazo de centenas de ms) | Se não há fila visível, use concorrência em andamento ou carga do executor (threads prontas por processador, suavizada) |
+| Quer decidir "estou sobrecarregado" e o servidor processa em fila ou pool de threads | Use atraso de fila acima de um alvo pequeno em relação ao prazo, em uma de duas variantes, sem misturar os parâmetros: **média** em janela de 1 s ou 2.000 requisições, alvo de ~20 ms; ou **mínimo** em intervalo de ~100 ms, alvo de ~5 ms | Se não há fila visível, use concorrência em andamento ou carga do executor (threads prontas por processador, suavizada) |
 | O custo por requisição é uniforme e a saturação é de CPU | Utilização de CPU como sinal secundário, com limiares por criticidade | Não use CPU sozinha: CPU alta com requisições ainda atendidas a tempo não é sobrecarga |
 | O serviço é limitado por E/S ou por dependência lenta | Sinal baseado em latência ou atraso de fila; limite de concorrência | CPU subestima a sobrecarga porque a CPU fica ociosa |
 | Há escalonamento automático por utilização | Iniciar o descarte só acima do alvo de utilização do escalonador | Sem escalonador, limiar pode ser mais baixo |
@@ -124,7 +124,7 @@ Admissão na borda do serviço com sinal de atraso de fila, prioridade e prazo (
 
 ```text
 constantes:
-  ALVO_ATRASO      = 20 ms        # alvo de atraso de fila (pequeno vs prazo de 500 ms)
+  ALVO_ATRASO      = 20 ms        # alvo do atraso MÉDIO de fila (pequeno vs prazo de 500 ms)
   JANELA           = min(1 s, 2000 requisições)
   PASSO_REDUCAO    = 5 %          # reduz a admissão quando sobrecarregado
   PASSO_RECUPERA   = 1 %          # recupera devagar (evita oscilação)
@@ -137,8 +137,8 @@ estado:
 
 ao_chegar(req):
   histograma[req.prioridade] += 1
-  se req.classe == SAUDE: aceitar_direto(req)            # nunca descartar
-  se req.prazo_restante <= custo_minimo: rejeitar(req, "PRAZO_VENCIDO")
+  se req.classe == SAUDE: aceitar_direto(req); retornar  # nunca descartar
+  se req.prazo_restante <= custo_minimo: rejeitar(req, "PRAZO_VENCIDO"); retornar
   se req.prioridade pior que nivel_corte:
       rejeitar(req, "SOBRECARGA", retentar = false_se_muitas_instancias)
       retornar                                           # decisão barata, sem log síncrono
@@ -150,8 +150,10 @@ ao_desenfileirar(req):
   janela.registrar_atraso(espera)
   se espera > req.prazo_restante ou espera > TETO_IDADE:
       rejeitar(req, "EXPIRADA"); retornar
-  se em_andamento >= limite_conc: devolver_a_fila_ou_rejeitar(req)
-  processar(req)
+  se em_andamento >= limite_conc: devolver_a_fila_ou_rejeitar(req); retornar   # conferir e somar é atômico
+  em_andamento += 1
+  tentar: processar(req)
+  finalmente: em_andamento -= 1
 
 a_cada_fim_de_janela:
   se janela.atraso_medio > ALVO_ATRASO:
@@ -161,6 +163,7 @@ a_cada_fim_de_janela:
   nivel_corte = menor_nivel_tal_que(soma_acumulada(histograma) >= alvo)
   limite_conc = ajustar_por_latencia(limite_conc)        # sobe 1 sem fila; cai rápido com fila
   resposta.inclui(nivel_corte)                           # chamador descarta localmente antes de enviar
+  histograma.zerar(); janela.zerar()                     # a próxima janela conta do zero
 ```
 
 Ajuste adaptativo do limite (esboço): se o percentil de latência da janela ficar bem acima da latência de referência, reduzir o limite de forma multiplicativa; se ficar abaixo, aumentar em 1; aplicar mínimo (núcleos disponíveis) e máximo (por exemplo, 10 × concorrência observada).
@@ -190,7 +193,7 @@ Prioridade composta na borda: `prioridade = (classe_de_negocio, hash(usuario, se
 
 **Artigos/papers**
 
-- Zhou et al., "Overload Control for Scaling WeChat Microservices", SoCC 2018 (versão HTML do arXiv 1806.04075) — https://ar5iv.labs.arxiv.org/html/1806.04075 — embasa: sobrecarga subsequente, atraso de fila como sinal (limiar 20 ms), prioridade de negócio e de usuário com hash rotacionado, ajuste adaptativo dos níveis de admissão (−5% / +1%), controle de admissão colaborativo, comparação com controle de atraso de fila e com SEDA.
+- Zhou et al., "Overload Control for Scaling WeChat Microservices", SoCC 2018 (versão HTML do arXiv 1806.04075) — https://ar5iv.labs.arxiv.org/html/1806.04075 — embasa: sobrecarga subsequente, atraso médio de fila como sinal (janela de 1 s ou 2.000 requisições, limiar 20 ms), prioridade de negócio e de usuário com hash rotacionado, ajuste adaptativo dos níveis de admissão (−5% / +1%), controle de admissão colaborativo, comparação com controle de atraso de fila e com SEDA.
 **Blogs**
 
 - Yanacek, "Using load shedding to avoid overload", Amazon Builders' Library — https://builder.aws.com/content/3Eun1EEyX6p2e3VYNyRLSJzLuMV/using-load-shedding-to-avoid-overload — embasa: vazão total × vazão útil, laço de retroalimentação da sobrecarga, custo da rejeição, testes além da ruptura, métricas, priorização (saúde, humano × rastreador), prazos, filas por idade, interação com escalonamento e folga de zona.

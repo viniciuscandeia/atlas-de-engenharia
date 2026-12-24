@@ -119,7 +119,7 @@ Registro das URLs abertas na pesquisa dos 21 tópicos, sem duplicatas, agrupadas
   - Embasa: resumo de Fail at Scale: concorrência no cliente, controlled delay, LIFO adaptativo
 - https://ar5iv.labs.arxiv.org/html/1806.04075
   - Tópicos: 12
-  - Embasa: DAGOR: atraso de fila como sinal, prioridade de negócio e de usuário, admissão colaborativa, sobrecarga subsequente
+  - Embasa: DAGOR: atraso médio de fila como sinal (janela de 1 s ou 2.000 requisições, 20 ms), prioridade de negócio e de usuário, admissão colaborativa, sobrecarga subsequente
 - https://users.ece.cmu.edu/%7Eadrian/731-sp04/readings/FB-cap.pdf
   - Tópicos: 13
   - Embasa: harvest e yield, decomposição em subsistemas, mecanismos ortogonais
@@ -151,7 +151,7 @@ Registro das URLs abertas na pesquisa dos 21 tópicos, sem duplicatas, agrupadas
   - Tópicos: 20
   - Embasa: injeção guiada por linhagem: abordagem e limites (notas de terceiro)
 
-## Blogs (33)
+## Blogs (35)
 
 - https://builder.aws.com/content/3F08f7GPFiZMCgXD8gny6OjxR0Z/challenges-with-distributed-systems
   - Tópicos: 01
@@ -194,7 +194,7 @@ Registro das URLs abertas na pesquisa dos 21 tópicos, sem duplicatas, agrupadas
   - Embasa: três pontos de falha, idempotência natural, chave do cliente, backoff com jitter
 - https://martinfowler.com/bliki/CircuitBreaker.html
   - Tópicos: 07
-  - Embasa: estados, limiares, o que conta como falha, monitoramento
+  - Embasa: estados, limiares, o que conta como falha, monitoramento, contagem zerada ao fechar
 - https://builder.aws.com/content/3Eupj3d2bo4fEvlzYbICMZNhQ3B/fairness-in-multi-tenant-systems
   - Tópicos: 08, 11
   - Embasa: separação de cargas por prioridade, cotas, admissão e empréstimo de capacidade; justiça, chave, custo ponderado, contador distribuído, cotas versus capacidade
@@ -207,12 +207,18 @@ Registro das URLs abertas na pesquisa dos 21 tópicos, sem duplicatas, agrupadas
 - https://stripe.com/blog/rate-limiters
   - Tópicos: 10, 11
   - Embasa: balde de fichas, limitador de concorrência, falhar aberto, modo observação, chave de desligamento; quatro limitadores, falhar aberto, dark launch, kill switch
+- https://gist.github.com/ptarjan/e38f45f2dfe601419ca3af937fff574d
+  - Tópicos: 10
+  - Embasa: limitador de concorrência com conjunto ordenado e uma entrada datada por requisição
 - https://blog.cloudflare.com/counting-things-a-lot-of-different-things/
   - Tópicos: 10
   - Embasa: contador deslizante ponderado, medição de erro, contagem assíncrona, marcador de mitigação, isolamento por ponto de presença
 - https://www.figma.com/blog/an-alternative-approach-to-rate-limiting/
   - Tópicos: 10
   - Embasa: condição de corrida no balde de fichas, sub-janelas, memória registro versus contadores
+- https://brandur.org/idempotency-keys
+  - Tópicos: 06
+  - Embasa: chave com instante de trava e prazo para outra tentativa assumir
 - https://brandur.org/rate-limiting
   - Tópicos: 10
   - Embasa: GCRA com valor único (TAT), vantagem sobre balde furado com processo de fundo, relógio do armazenamento
@@ -253,7 +259,7 @@ Registro das URLs abertas na pesquisa dos 21 tópicos, sem duplicatas, agrupadas
   - Tópicos: 20
   - Embasa: funcionamento e limites da LDFI, comparação com injeção aleatória
 
-## Sites e documentação (42)
+## Sites e documentação (44)
 
 - https://learn.microsoft.com/en-us/azure/well-architected/reliability/principles
   - Tópicos: 01
@@ -283,8 +289,8 @@ Registro das URLs abertas na pesquisa dos 21 tópicos, sem duplicatas, agrupadas
   - Tópicos: 06
   - Embasa: estado por identificador, TTL, antipadrões, propagação do token
 - https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker
-  - Tópicos: 07
-  - Embasa: relação com retentativa, sondagem, granularidade, quando não usar
+  - Tópicos: 07, 21
+  - Embasa: retentativa por fora do disjuntor, contador zerado ao fechar, sondagem, granularidade, quando não usar
 - https://microservices.io/patterns/reliability/circuit-breaker.html
   - Tópicos: 07
   - Embasa: contexto de chamadas síncronas e dificuldade de escolher timeouts
@@ -303,6 +309,12 @@ Registro das URLs abertas na pesquisa dos 21 tópicos, sem duplicatas, agrupadas
 - https://github.com/Netflix/Hystrix/wiki/How-it-Works
   - Tópicos: 08
   - Embasa: pool por dependência, pool x semáforo, overhead medido, rejeição ao encher e limite de timeout sem cancelamento
+- https://resilience4j.readme.io/docs/getting-started-3
+  - Tópicos: 07, 21
+  - Embasa: ordem padrão dos decoradores (retentativa por fora do disjuntor) e ordem configurável
+- https://learn.microsoft.com/en-us/dotnet/core/resilience/http-resilience
+  - Tópicos: 07, 21
+  - Embasa: ordem da cadeia padrão e da cadeia com requisições redundantes
 - https://resilience4j.readme.io/docs/bulkhead
   - Tópicos: 08
   - Embasa: semáforo x pool com fila limitada, espera máxima e monitoramento por eventos
@@ -323,7 +335,7 @@ Registro das URLs abertas na pesquisa dos 21 tópicos, sem duplicatas, agrupadas
   - Embasa: limites de concorrência adaptativos, lei de Little, particionamento
 - https://en.wikipedia.org/wiki/CoDel
   - Tópicos: 12
-  - Embasa: fila boa e ruim, alvo e intervalo do controle de atraso de fila
+  - Embasa: fila boa e ruim, atraso mínimo como sinal, alvo (5 ms) e intervalo (100 ms)
 - https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_mitigate_interaction_failure_graceful_degradation.html
   - Tópicos: 13
   - Embasa: dependências duras para suaves, anti-padrões, defaults embarcados

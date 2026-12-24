@@ -174,6 +174,7 @@ funcao resumo_conta(requisicao):
     para bloco em [recomendacoes, historico_recente, cotacoes]:
         se nivel_atual() == SOMENTE_NUCLEO:
             resposta.omitidos.adicionar(bloco.nome)
+            medir("resposta_degradada", bloco = bloco.nome, tipo = "omitido", motivo = "nivel")
             continuar
         r = chamar_isolado(bloco.servico, prazo = bloco.prazo_curto,
                            pool = bloco.pool_proprio)
@@ -182,9 +183,10 @@ funcao resumo_conta(requisicao):
         senao se bloco.tem_copia_local e idade(bloco.copia) <= bloco.idade_maxima:
             resposta[bloco.nome] = bloco.copia
             resposta.degradado.adicionar({bloco.nome, "copia", idade(bloco.copia)})
+            medir("resposta_degradada", bloco = bloco.nome, tipo = "copia", motivo = r.motivo)
         senao:
             resposta.omitidos.adicionar(bloco.nome)
-        medir("resposta_degradada", bloco = bloco.nome, motivo = r.motivo)
+            medir("resposta_degradada", bloco = bloco.nome, tipo = "omitido", motivo = r.motivo)
 
     se resposta.degradado ou resposta.omitidos nao vazio:
         resposta.estado = SEM_ENRIQUECIMENTO

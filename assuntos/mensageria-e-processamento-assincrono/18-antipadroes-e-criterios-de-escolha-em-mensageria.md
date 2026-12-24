@@ -72,7 +72,7 @@ relacionados: [mensageria-e-processamento-assincrono/01-fundamentos-de-comunicac
 | Picos curtos e consumo normalmente acompanha a chegada | Fila para nivelar carga, com limite e TTL | Controle de admissão na entrada e rejeição explícita |
 | Chegada excede saída de forma sustentada | Aumente capacidade do gargalo ou rejeite/descarte na borda | Não adicione fila ou trabalhadores à frente do mesmo gargalo |
 | Carga volumosa em cada mensagem | Referência a armazenamento externo (cheque de reivindicação) | Compressão, divisão em partes independentes ou camada de transporte com limite maior |
-| Precisa de ordem por entidade | Chave de partição ou de grupo e consumo serial por chave | Consumidor tolerante a fora de ordem (versão ou marca temporal por entidade) |
+| Precisa de ordem por entidade | Chave de partição ou de grupo e consumo serial por chave | Consumidor tolerante a fora de ordem: tratamento comutativo, ou versão por entidade se cada mensagem traz o estado completo |
 | Fluxo ponta a ponta atravessa 3 ou mais serviços e alguém pergunta "o que está travado?" | Orquestração explícita (motor ou supervisor de estado) | Coreografia com rastreamento correlacionado, aceitando consulta limitada |
 | Time sem experiência operacional com broker e carga baixa | Fila de jobs sobre armazenamento já operado, com limites conhecidos | Broker dedicado quando volume, isolamento ou durabilidade exigirem |
 | Duas escritas em sistemas distintos (estado e mensagem) | Caixa de saída transacional com retransmissor | Evento como fonte única do estado (apenas se houver motivo de auditoria) |
@@ -187,29 +187,45 @@ job gerarRelatorio(clienteSnapshot, filtros):      # snapshot de quando foi enfi
 
 -- Desenho adequado: aceitar, identificar, processar com idempotência, notificar
 handler solicitarRelatorio(req):
-  idPedido = req.chaveIdempotencia ?? novoId()
   transacao:
-    inserir pedido_relatorio(idPedido, clienteId=req.clienteId, filtros=req.filtros, estado="aceito")
-    inserir caixa_saida(idPedido, tipo="gerar_relatorio")      # atômico com o pedido
-  return 202 {idPedido, consultar: "/relatorios/" + idPedido}  # cliente consulta ou recebe notificação
+    novo = inserir pedido_relatorio(id=novoId(), clienteId=req.clienteId, chave=req.chaveIdempotencia ?? novoId(),
+                                    filtros=req.filtros, estado="aceito", prazo=agora()+24h)
+           se ausente por (clienteId, chave)                     # único; repetição não insere nada
+    se novo: inserir caixa_saida(novo.id, tipo="gerar_relatorio")   # atômico com o pedido
+  p = novo ?? ler pedido_relatorio por (clienteId, chave)
+  return 202 {idPedido: p.id, consultar: "/relatorios/" + p.id}  # cliente consulta ou recebe notificação
+
+destino = {gerar_relatorio: fila_trabalho, notificar_cliente: fila_notificacao}
 
 retransmissor():                                   # publica linhas da caixa de saída, marca como enviadas
   para cada linha em caixa_saida onde enviada=falso ordenado por id:
-    fila_trabalho.publicar({idPedido: linha.idPedido}, ttl=24h)
-    marcarEnviada(linha)                           # pode publicar 2x: o consumidor é idempotente
+    destino[linha.tipo].publicar({id: linha.id, tipo: linha.tipo, idPedido: linha.idPedido})
+    marcarEnviada(linha)                           # pode publicar 2x: os consumidores são idempotentes
 
-consumidor gerarRelatorio(msg):
+consumidor gerarRelatorio(msg):                    # lê fila_trabalho
   p = ler pedido_relatorio onde id = msg.idPedido  # recarrega estado atual
-  se p.estado em ["concluido", "cancelado"]: confirmar(); return     # idempotência
+  se p.estado != "aceito": confirmar(); return     # concluído, cancelado ou expirado: evita trabalho inútil
   cliente = ler cliente(p.clienteId)               # dados atuais
   caminho = gravarArmazenamentoExterno(montar(cliente, p.filtros), chave = "rel/" + p.id)  # chave determinística
   transacao:
-    atualizar pedido_relatorio set estado="concluido", localizacao=caminho where id = p.id
-    inserir caixa_saida(p.id, tipo="notificar_cliente")
+    n = atualizar pedido_relatorio set estado="concluido", localizacao=caminho
+        where id = p.id e estado = "aceito"        # a condição decide entre entregas concorrentes
+    se n == 1: inserir caixa_saida(p.id, tipo="notificar_cliente")
   confirmar()                                      # só após efeito durável
 
-política da fila_trabalho:
-  tamanho máximo, ttl, tentativas=5 com espera crescente e aleatória, depois fila_morta(dono="time-relatorios")
+consumidor notificarCliente(msg):                  # lê fila_notificacao
+  p = ler pedido_relatorio onde id = msg.idPedido
+  enviarNotificacao(p.clienteId, p.estado, chaveIdempotencia = msg.id); confirmar()
+
+varredor():                                        # periódico: nenhum pedido fica em "aceito" para sempre
+  para cada p em pedido_relatorio onde estado="aceito" e prazo < agora():   # mensagem expirada, morta ou travada
+    transacao:
+      n = atualizar pedido_relatorio set estado="expirado" where id = p.id e estado = "aceito"
+      se n == 1: inserir caixa_saida(p.id, tipo="notificar_cliente")
+
+política de fila_trabalho e fila_notificacao:
+  tamanho máximo, ttl=24h, tentativas=5 com espera crescente e aleatória
+  expirada ou esgotada -> fila_morta(dono="time-relatorios")
   alarmes: idade da mais antiga > 10min; fila_morta > 0; mensagens em voo > 80% do limite
 ```
 

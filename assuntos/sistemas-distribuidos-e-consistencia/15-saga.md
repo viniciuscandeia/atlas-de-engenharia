@@ -140,34 +140,47 @@ saga CriarPedido(pedido_id):
     1. criarPedidoPendente        compensável   C1: marcarPedidoCancelado
     2. reservarCredito            compensável   C2: liberarReservaCredito
     3. reservarEstoque            compensável   C3: liberarReservaEstoque
-    4. autorizarPagamento         PIVÔ          (compensável por cancelar autorização;
-                                                 depois dele, só avançar)
+    4. autorizarPagamento         PIVÔ          (recusado: volta; autorizado: só avança;
+                                                 sem resposta: repete com a mesma chave até saber)
     5. capturarPagamento          reexecutável  (idempotente por pedido_id)
     6. aprovarPedido              reexecutável  (nunca recusa por negócio)
 
-estado_saga(saga_id, pedido_id, passo, direção ∈ {frente, trás, intervenção}, tentativas, prazo)
+estado_saga(saga_id, pedido_id, passo, direção ∈ {frente, trás, intervenção}, compensar_de, tentativas, prazo)
 
 executar(saga):
   enquanto saga.passo ≤ 6 e saga.direção == frente:
-    r = enviarComando(passo, chave = saga_id + ":" + passo)   # idempotente
-    se r == ok:            avançar(saga)                       # persiste com a próxima mensagem
-    se r == recusa_negócio: se passo < pivô: saga.direção = trás; senão: escalar(saga)  # não deveria ocorrer
-    se r == transitório:    reagendar com recuo; se tentativas > limite: alerta
+    se prazo expirou e saga.passo < pivô: voltar(saga, saga.passo); sair   # o passo atual pode ter executado
+    r = enviarComando(saga.passo, chave = saga_id + ":" + saga.passo)      # idempotente
+    se r == ok:             avançar(saga)                # persiste com a próxima mensagem; zera tentativas
+    se r == recusa_negócio: se saga.passo ≤ pivô: voltar(saga, saga.passo - 1)   # recusa confirmada: nada a desfazer nele
+                            senão: escalar(saga)         # não deveria ocorrer
+    se r == transitório ou sem resposta:                 # resultado desconhecido
+      se tentativas ≤ limite:       reagendar com recuo
+      senão se saga.passo < pivô:   voltar(saga, saga.passo)
+      senão:                        alerta; continuar repetindo ou consultando  # nunca volta sem saber do pivô
+
+voltar(saga, de):                                        # uma transação local, com a próxima mensagem
+  saga.direção = trás; saga.compensar_de = de
 
 compensar(saga):
-  para i de saga.passo-1 até 1 em ordem decrescente:
+  enquanto saga.compensar_de ≥ 1:
+    i = saga.compensar_de
     r = enviarComando(Ci, chave = saga_id + ":C" + i)
-    se r != ok após limite de tentativas:
-      saga.direção = intervenção; alerta; parar          # não compensa i-1 sem i
+    se r == ok: saga.compensar_de = i - 1; persistir      # queda aqui repete Ci, que é idempotente
+    senão, após o limite de tentativas:
+      saga.direção = intervenção; alerta; parar           # não compensa i-1 sem i
+
+# No participante, Ci vale mesmo que Ti não tenha executado: grava "cancelado" para a chave de Ti
+# na mesma transação, e um Ti atrasado que encontre essa marca é recusado sem efeito.
 
 # Contramedidas
 # - bloqueio semântico: pedido em PENDENTE não aceita cancelar nem alterar; cancelar pedido PENDENTE responde "tente depois"
 # - delta comutativo: crédito reservado é incremento/decremento do saldo, nunca gravação do saldo calculado
-# - releitura de valor: antes de aprovarPedido, relê a versão do pedido; se mudou, aborta e reinicia
+# - releitura de valor: antes de autorizarPagamento (pivô), relê a versão do pedido; se mudou, volta e reinicia
 # - visão pessimista: o saldo exibido ao usuário só reflete reservas após a confirmação
 ```
 
-Cenários de falha esperados: recusa de estoque no passo 3 leva a compensar 2 e 1; falha de rede no passo 5 leva a retentar até ter sucesso; compensação C2 que falha repetidamente leva à intervenção com C1 intocado e alerta.
+Cenários de falha esperados: recusa de estoque no passo 3 leva a compensar 2 e 1; pagamento recusado no passo 4 leva a compensar 3, 2 e 1; prazo esgotado com o passo 3 sem resposta leva a compensar 3, 2 e 1; falha de rede no passo 5 leva a retentar até ter sucesso; compensação C2 que falha repetidamente leva à intervenção com C1 intocado e alerta.
 
 ## Referências
 

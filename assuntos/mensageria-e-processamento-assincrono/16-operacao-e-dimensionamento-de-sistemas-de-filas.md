@@ -44,7 +44,7 @@ Este tópico trata do que medir e de como agir em produção sobre filas e logs 
 9. **DEVE** calcular o tempo de drenagem antes de agir sobre qualquer acúmulo: `T = B ÷ (μ − λ)`, com `μ > λ`. Se `μ ≤ λ`, o acúmulo nunca drena e é preciso mudar μ ou λ. Porque: decide entre esperar, escalar, descartar ou isolar.
 10. **DEVE** dimensionar consumidores com folga para drenar acúmulos sem sobrecarregar as dependências. Porque: capacidade igual à carga média faz toda rajada virar acúmulo permanente.
 11. **DEVE** limitar a escala máxima de consumidores por (a) número de partições, em log particionado, e (b) capacidade das dependências a jusante. Porque: consumidores acima do número de partições ficam ociosos, e consumidores acima da capacidade da dependência a derrubam e ampliam o acúmulo.
-12. **DEVE** escalar consumidores sobre um sinal de backlog por consumidor (ou idade), com subida rápida e descida lenta. Porque: subir devagar prolonga o acúmulo; descer rápido provoca oscilação (flapping), rebalanceamentos e novo acúmulo.
+12. **DEVE** escalar consumidores sobre um sinal de backlog por consumidor (ou idade), com piso dado pela taxa de entrada, subida rápida e descida lenta. Porque: backlog sozinho só mantém réplicas enquanto há fila, e o sistema se estabiliza com atraso permanente e sem folga; subir devagar prolonga o acúmulo; descer rápido provoca oscilação (flapping), rebalanceamentos e novo acúmulo.
 13. **DEVE** garantir encerramento gracioso de consumidores no escalonamento para baixo: parar de buscar mensagens novas, concluir ou devolver o que está em voo, só então sair, com prazo de encerramento maior que o tempo máximo de uma mensagem. Porque: o orquestrador escolhe o consumidor a remover, mesmo no meio de uma tarefa.
 14. **DEVE** ter um limite de mensagens em voo por consumidor (prefetch ou janela) finito e pequeno. Porque: confirmação automática ou janelas enormes inundam consumidores lentos, aumentam memória, e causam entregas duplicadas quando o prazo de visibilidade expira.
 15. **DEVE** garantir que o tempo de processamento fique abaixo do prazo de visibilidade/confirmação, ou que o consumidor estenda o prazo periodicamente. Porque: estouro de prazo gera entrega paralela da mesma mensagem justamente em sobrecarga, o que a piora.
@@ -56,7 +56,7 @@ Este tópico trata do que medir e de como agir em produção sobre filas e logs 
 21. **DEVE** monitorar recursos do próprio intermediário (memória, disco livre, descritores de arquivo, rede, latência de disco, replicação) além das filas. Porque: esgotamento de disco ou memória bloqueia a publicação de todos e pode causar perda de dados.
 22. **DEVE** tratar mudança de número de partições como mudança de contrato de ordem. Porque: o mapeamento chave → partição muda e a ordem por chave pode ser violada durante a transição. Ver [07-particionamento-ordem-e-grupos-de-consumidores](./07-particionamento-ordem-e-grupos-de-consumidores.md).
 23. **DEVE** migrar tópicos, filas ou intermediário por etapas reversíveis, com verificação de contagem e atraso em cada etapa. Porque: migração é a operação de maior risco de perda e de duplicação de mensagens.
-24. **DEVERIA** priorizar trabalho recente na drenagem de acúmulo: desviar mensagens antigas para uma fila de pendências e processar primeiro o fluxo vivo. Porque: usuários querem resultados atuais, e mensagens antigas podem estar obsoletas.
+24. **DEVERIA**, quando o dado perde valor com o tempo e não há requisito de ordem por chave (ou cada mensagem traz o estado completo com versão), priorizar trabalho recente na drenagem de acúmulo: desviar mensagens antigas para uma fila de pendências e processar primeiro o fluxo vivo. Porque: usuários querem resultados atuais, e mensagens antigas podem estar obsoletas; fora dessas condições, o desvio aplica a mensagem antiga depois da mais nova da mesma chave ou adia sem fim trabalho que não perde valor (ver [07](./07-particionamento-ordem-e-grupos-de-consumidores.md)).
 25. **DEVERIA** descartar ou expirar mensagens cujo valor expirou (deltas substituídos por sincronização completa, comandos com prazo). Porque: processá-las consome capacidade que retarda o que ainda importa.
 26. **DEVERIA** isolar cargas por fila ou por conjunto de filas (por tenant, por tipo de trabalho) com consumidores e limites próprios. Porque: um único tenant ou tipo de mensagem caro cria acúmulo que atrasa todos. Ver [13-prioridade-justica-e-isolamento-de-cargas](./13-prioridade-justica-e-isolamento-de-cargas.md).
 27. **DEVERIA** usar mais de uma fila ou partição por carga em vez de uma única fila gigante. Porque: uma fila costuma ser limitada ao processamento de um núcleo no intermediário, e é ponto único de contenção.
@@ -72,18 +72,18 @@ Este tópico trata do que medir e de como agir em produção sobre filas e logs 
 
 | Se | Faça | Senão |
 |---|---|---|
-| Idade da mais antiga acima do objetivo e `μ > λ` | Calcule `T = B ÷ (μ − λ)`; se `T` couber na tolerância, aguarde ou aumente μ moderadamente | Se `T` não couber, escale, sidelinhe antigas ou descarte |
+| Idade da mais antiga acima do objetivo e `μ > λ` | Calcule `T = B ÷ (μ − λ)`; se `T` couber na tolerância, aguarde ou aumente μ moderadamente | Se `T` não couber, escale; sidelinhe antigas ou descarte só nas condições da regra 24 |
 | `μ ≤ λ` sustentado | Aumente μ (consumidores, concorrência, lote) ou reduza λ (limite de taxa, back-pressure) | Aceite que o acúmulo cresce e proteja com limites e descarte |
 | Atraso alto e consumidores com baixa utilização | Investigue consumidor travado, partição presa, mensagem lenta ou dependência | Atraso alto e utilização alta: falta capacidade, escale |
 | Atraso concentrado em uma partição | Procure mensagem venenosa/lenta, chave quente ou líder do intermediário defeituoso | Atraso uniforme: capacidade geral insuficiente |
 | Taxa de reentrega e fila de mortas subindo | Corrija o defeito, depois reprocesse | Não escale: escala não resolve defeito |
 | Log particionado e consumidores = partições | Aumente partições (com plano de ordem) ou reduza o tempo por mensagem | Consumidores a menos que partições: escale consumidores |
 | Fila tradicional e consumidores concorrentes | Escale consumidores até o limite da dependência | Dependência saturada: limite concorrência, não escale |
-| Acúmulo enorme (idade ≫ tolerância) e dados perecíveis | Priorize fluxo recente; desvie ou descarte antigas | Dados não perecíveis: drene tudo com capacidade extra gradual |
+| Acúmulo enorme (idade ≫ tolerância), dados perecíveis e sem ordem por chave | Priorize fluxo recente; desvie ou descarte antigas | Dados não perecíveis ou com ordem: drene tudo, em ordem, com capacidade extra gradual |
 | Defeito corrigido e mensagens ainda dentro da retenção | Reposicione o consumidor por instante, com consumidores parados e idempotência | Fora da retenção: reconstrua a partir da fonte de verdade |
 | Poucas mensagens a reprocessar (conjunto conhecido) | Reenvie com redrive da fila de mortas, com taxa limitada | Muitas mensagens: reposicione o ponteiro ou use grupo de consumidores separado |
 | Reprocessamento deve conviver com tráfego vivo | Use grupo de consumidores ou fila separados com taxa limitada | Pode parar o tráfego: reposicione o grupo existente |
-| Precisa trocar de intermediário ou topologia | Execute em etapas: criar destino, publicar nos dois, migrar consumidores, aposentar origem | Pode ter janela de parada: pare, drene, troque |
+| Precisa trocar de intermediário ou topologia | Execute em etapas. Topologia: criar destino, trocar produtores, drenar origem, aposentar. Intermediário: ponte da origem para o destino, migrar consumidores, depois produtores | Pode ter janela de parada: pare, drene, troque |
 | Mensagem sem ordem exigida | Migre consumidores livremente entre origem e destino | Ordem exigida: drene a origem inteira antes de ligar o destino por chave |
 | Carga muito variável com cauda longa | Escale por backlog por consumidor com subida rápida e descida lenta | Carga estável: capacidade fixa com folga |
 
@@ -99,14 +99,14 @@ Notação: λ = taxa de entrada (msg/s); s = tempo médio de processamento por m
 - Consumidores para drenar `B` em `T`: `N = ceil((λ + B ÷ T) × s ÷ c)`. Aqui a utilização alvo vale 1 durante a drenagem; limite o resultado pela dependência a jusante e pelo número de partições.
 - Tempo de drenagem com `N` consumidores: `T = B ÷ (N × μ₁ − λ)`, válido apenas se `N × μ₁ > λ`.
 - Tempo de recuperação após interrupção de duração `D` com taxa constante: `T = λ × D ÷ (μ − λ)`. Se `μ = 2λ`, a recuperação dura tanto quanto a interrupção; se `μ = 1,2λ`, dura 5× a interrupção.
-- Alvo de backlog por consumidor para escala automática: `B_alvo = latência_alvo × μ₁`. Se cada consumidor processa 20 msg/s e a latência tolerada é 30 s, `B_alvo = 600` mensagens por consumidor. Réplicas desejadas = `ceil(B_total ÷ B_alvo)`.
+- Alvo de backlog por consumidor para escala automática: `B_alvo = latência_alvo × μ₁`. Se cada consumidor processa 20 msg/s e a latência tolerada é 30 s, `B_alvo = 600` mensagens por consumidor. Réplicas desejadas = `max(N em regime com a λ medida, ceil(B_total ÷ B_alvo))`. Só o segundo termo estabilizaria com fila permanente, de atraso próximo da latência alvo, e utilização 1.
 - Memória em voo: `λ × s × tamanho médio da mensagem`, mais o prefetch total `N × prefetch × tamanho`.
 - Banda: `taxa p95 × tamanho p95 × 1,1 × 8` bits/s, acrescida do tráfego de replicação (fator de replicação − 1) e de consumidores (grupos de consumidores × tráfego de saída).
 - Armazenamento do log: `taxa de produção × tamanho médio × retenção × fator de replicação`, com 30% a 40% de folga para picos e recuperação.
 
 ## Escala automática de consumidores
 
-1. **Sinal.** Escale por backlog por consumidor (`profundidade ÷ réplicas`) ou por idade; nunca por CPU isolada em consumidores limitados por E/S, que ficam esperando dependências com CPU baixa.
+1. **Sinal.** Escale por backlog por consumidor (`profundidade ÷ réplicas`) ou por idade; sempre com o piso `N` em regime calculado da taxa de entrada medida; nunca por CPU isolada em consumidores limitados por E/S, que ficam esperando dependências com CPU baixa.
 2. **Limites.** Defina mínimo (cobre a carga base e a latência de arranque), máximo (partições, dependência) e, se houver escala a zero, uma condição de ativação (limiar acima de zero para sair do zero, evitando flapping em acúmulos mínimos).
 3. **Assimetria.** Janela de estabilização curta ou nula na subida; janela longa na descida (minutos). Limite a velocidade de descida (por exemplo, no máximo 10% a 20% das réplicas por intervalo).
 4. **Intervalo de avaliação.** Metade a um quarto do tempo que a carga tolera para reagir, mas nunca menor que o intervalo de coleta da métrica.
@@ -135,10 +135,10 @@ Notação: λ = taxa de entrada (msg/s); s = tempo médio de processamento por m
 
 1. Confirme que as mensagens ainda estão na retenção e identifique o intervalo (por instante ou posição).
 2. Garanta que o consumidor corrigido é idempotente, ou que o efeito do reprocessamento é seguro.
-3. Decida entre reposicionar o grupo existente ou criar um grupo novo para o reprocessamento. Grupo novo evita parar o tráfego vivo e permite reprocessar em paralelo, com a velocidade limitada.
+3. Defina como o reprocessamento passa pela deduplicação: com a mesma identidade de consumidor, as marcas antigas o tornam sem efeito; com identidade nova, ele reaplica todos os efeitos do intervalo. Reaplique só o efeito corrigido, sob identidade própria do reprocessamento. Depois, decida entre reposicionar o grupo existente ou criar um grupo novo para o reprocessamento. Grupo novo evita parar o tráfego vivo e permite reprocessar em paralelo, com a velocidade limitada.
 4. Se reposicionar o grupo existente: pare todos os consumidores do grupo; execute a simulação (mostra posições novas sem aplicar); confira partições e instantes; aplique; reinicie.
 5. Reposicione por instante (a partir do primeiro erro, com margem), por deslocamento relativo ou por posição explícita por partição. Posições fora do intervalo válido são ajustadas para o limite do log; verifique que isso não oculta perda.
-6. Limite a taxa para não saturar dependências e para não deixar o fluxo vivo atrasado.
+6. Limite a taxa para não saturar dependências e para não deixar o fluxo vivo atrasado. Em grupo separado, a taxa máxima é a folga da dependência (`teto − consumo vivo`) e `T = B ÷ taxa`. No grupo existente, a taxa precisa superar λ, ou o reprocessamento nunca termina, e o tráfego vivo espera `T = B ÷ (μ − λ)`.
 7. Acompanhe atraso, idade e erros durante o reprocessamento; defina critério de término e de abortar.
 
 **Procedimento para fila tradicional.** Mensagens consumidas deixam de existir; o reprocessamento depende de ter preservado cópia (fila de mortas, fila de arquivo, log de auditoria). Redrive da fila de mortas: mova mensagens de volta à fila de origem a taxa limitada, só depois de corrigir a causa, com limite de tentativas para não recriar o ciclo. Ver [09-dead-letter-queue-e-reprocessamento](./09-dead-letter-queue-e-reprocessamento.md). Se a origem foi esvaziada, reconstrua a partir da fonte de verdade (tabela de origem, saída transacional), não da fila.
@@ -159,10 +159,11 @@ Princípios: o destino existe e está verificado antes do corte; nenhuma etapa a
 **Migração de topologia dentro do mesmo intermediário (renomear, dividir, mudar partições).**
 
 1. Crie a nova fila ou tópico com a configuração alvo.
-2. Publique nos dois (escrita dupla) ou encaminhe da origem para o destino.
-3. Ligue os consumidores novos no destino; mantenha os antigos na origem até esvaziar.
-4. Quando a origem estiver vazia (idade da mais antiga igual a zero e nenhuma mensagem em voo) e o atraso do destino estiver estável, mude os produtores só para o destino.
+2. Troque os produtores para o destino, sem escrita dupla. Produtores da mesma chave trocam juntos quando há ordem.
+3. Mantenha os consumidores antigos na origem até esvaziar. A origem só está vazia depois de o último produtor ter trocado (inclusive retransmissores, agendadas e retentativas), com idade da mais antiga igual a zero e nenhuma mensagem em voo ou com atraso pendente.
+4. Ligue os consumidores novos no destino: de imediato, se não há ordem por chave; só depois da drenagem da origem, se há.
 5. Aposente a origem após um período de observação.
+- Escrita dupla só para comparar: toda mensagem chega aos dois lados, então apenas um deles aplica efeito (o outro roda em modo sombra), ou ambos compartilham o mesmo registro de deduplicação com o mesmo identificador de mensagem.
 - Se há ordem por chave, drene totalmente a origem de uma chave antes de o destino começar a processar essa chave, ou migre por partição de chave; do contrário, haverá reordenação.
 - Para aumentar partições com ordem por chave: crie um tópico novo com o número desejado e migre, em vez de alterar o existente.
 
@@ -226,7 +227,7 @@ Princípios: o destino existe e está verificado antes do corte; nenhuma etapa a
 | Prefetch alto e memória do consumidor crescendo | Prefetch pequeno com confirmação manual |
 | Retentativas e mensagem venenosa dominando o tráfego | Atraso exponencial, limite de tentativas, fila de mortas; não escalar |
 | Uma fila única para todos os clientes e um cliente atrasa todos | Filas por carga, divisão por hash (shuffle sharding), fila de transbordo, limite de taxa por cliente |
-| Acúmulo drenado em ordem antiga primeiro enquanto usuários esperam o novo | Desviar antigas para fila de pendências, processar o fluxo vivo primeiro |
+| Acúmulo drenado em ordem antiga primeiro enquanto usuários esperam o novo | Se não há ordem por chave e o dado perde valor, desviar antigas para fila de pendências e processar o fluxo vivo primeiro; senão, mais capacidade de drenagem |
 | Mensagens expiradas ainda processadas | Descartar mensagens obsoletas por idade ou versão |
 | Retenção igual ao padrão e defeito descoberto depois dela | Dimensionar retenção pela fórmula; arquivar para reconstrução |
 | Reposicionamento com consumidores ativos e posição sobrescrita | Parar o grupo, simular, aplicar, reiniciar |
@@ -234,7 +235,7 @@ Princípios: o destino existe e está verificado antes do corte; nenhuma etapa a
 | Purga total "para limpar" sem cópia | Escopo mínimo, cópia, auditoria, preferir expiração |
 | Aumentar partições e ordem por chave quebrou | Criar novo tópico com o número alvo e migrar, ou aceitar a quebra só em transição |
 | Disco do intermediário cheio e publicações bloqueadas | Alarme de espaço livre em margem ampla, limites por fila, disco superprovisionado |
-| Troca de intermediário com corte único | Ponte, escrita dupla, migração por etapas, reconciliação, reversão |
+| Troca de intermediário com corte único | Ponte, migração por etapas, reconciliação, reversão |
 | Limite de reatribuição de partições acima da folga de rede | Limitar a banda e remover o limite ao final |
 | Alertas só de infraestrutura, sem sinais de fila | Combinar sinais de recurso do intermediário com idade, taxas e atraso |
 
@@ -259,35 +260,43 @@ capacidade com N = 40: mu = 40 * 20 = 800 msg/s
 T_drenagem = B / (mu - lambda) = 240000 / (800 - 400) = 600 s
 ```
 
-A drenagem leva 10 minutos, e a idade da mais antiga chega a 600 s antes de cair: viola o objetivo de 60 s. Ações da regra de decisão: (1) desviar mensagens com idade acima de 60 s para a fila de pendências e processar primeiro o fluxo vivo; (2) subir consumidores com passo limitado pela dependência, voltando ao regime depois da drenagem.
+A drenagem leva 10 minutos, e a idade da mais antiga chega a 600 s antes de cair: a fila passa cerca de 20 minutos acima de 60 s. Medido por tempo, isso cabe no 1% mensal que o objetivo tolera (432 minutos em 30 dias), mas consome parte dele. Pedidos não perdem valor e têm ordem por pedido, então não se desviam mensagens antigas. Ação: subir ao teto de 40 consumidores, drenar tudo em ordem, avisar do atraso e voltar ao regime depois. Se 10 minutos de drenagem forem inaceitáveis, o que muda é o teto da dependência ou o tempo por mensagem.
 
-Regra de escala automática (pseudocódigo):
+Regra de escala automática (pseudocódigo). O primeiro termo garante a folga em regime (34 réplicas para λ = 400); o segundo acrescenta réplicas para drenar:
 
 ```text
 cada 15 s:
-  backlog_por_consumidor = profundidade_pronta / replicas_atuais
-  alvo = latencia_alvo * mu1            # 30 s * 20 = 600
-  desejado = ceil(profundidade_pronta / alvo)
-  desejado = clamp(desejado, minimo = 6, maximo = min(partitions, teto_dependencia))
-  se metrica_indisponivel:
-      desejado = replicas_atuais        # nunca zera
+  se metrica_indisponivel: continuar    # mantém as réplicas atuais; nunca zera
+  regime   = ceil(lambda_medida * s / (c * u))          # lambda_medida: média de poucos minutos
+  drenagem = ceil(profundidade_pronta / (latencia_alvo * mu1))   # 30 s * 20 = 600 por réplica
+  desejado = clamp(max(regime, drenagem), minimo = 6, maximo = min(particoes, teto_dependencia))
+  estavel  = max(valores de desejado dos ultimos 10 min, inclusive o atual)
   se desejado > replicas_atuais:
       replicas = desejado               # sobe de uma vez
-  senao se menor que todos os valores desejados dos ultimos 10 min:
-      replicas = max(desejado, replicas_atuais - ceil(0.1 * replicas_atuais))   # desce até 10% por passo
+  senao se estavel < replicas_atuais:
+      replicas = max(estavel, replicas_atuais - ceil(0.1 * replicas_atuais))   # desce até 10% por passo
 ```
 
-Reposicionamento após correção de defeito (log particionado):
+Reprocessamento após correção de defeito (log particionado), em grupo separado para não atrasar o tráfego vivo:
 
 ```text
 1. defeito introduzido em T0 = 14:02; corrigido e implantado em 16:30
-2. retencao = 72 h, idade da mais antiga atual = 2 min: dentro da retencao
-3. parar o grupo "pedidos-v2"
-4. simular: reposicionar o grupo para o instante 14:00 (margem de 2 min antes de T0)
-5. conferir a lista de partições e os instantes resultantes
-6. aplicar; iniciar consumidores com limite de taxa = 50% de mu
-7. acompanhar a idade; terminar quando a posição alcançar o fim do log
+2. intervalo: de 14:00 (margem de 2 min) até a posição de cada partição no fim da implantação
+   B = 2,5 h * 400 msg/s = 3.600.000 mensagens
+3. folga da dependencia = 40 (teto) - 34 (grupo vivo, limitado a 34 enquanto durar) = 6 consumidores
+   taxa = 6 * 20 = 120 msg/s;  T = 3.600.000 / 120 = 30.000 s = 8 h 20 min
+4. retencao = 72 h; 14:00 terá cerca de 11 h no fim do reprocessamento: dentro da retencao
+5. criar o grupo "pedidos-v2-reproc-1" e simular o posicionamento em 14:00;
+   conferir a lista de partições, os instantes e a posição final de cada uma
+6. o consumidor deste grupo aplica só o efeito corrigido, com marca propria (reproc-1, id da mensagem),
+   sem efeitos externos, e nao sobrescreve entidade alterada depois (condicao por versao
+   ou recalculo da entidade a partir da origem)
+7. iniciar com 6 consumidores; pausar o grupo se a idade do grupo vivo passar de 30 s
+8. cada partição para ao chegar à sua posição final; terminar quando todas chegarem;
+   reconciliar por contagem e remover o grupo
 ```
+
+Alternativa: reposicionar o próprio grupo vivo, com ele parado, e usar os 40 consumidores: `T = 3.600.000 ÷ (800 − 400) = 9.000 s`. Termina antes, mas o tráfego vivo chega a ficar 2 h 30 min atrasado; só serve se essa parada for aceita. Limitar a taxa a 50% de μ (400 msg/s) nesse caso igualaria λ e o atraso nunca cairia.
 
 ## Referências
 

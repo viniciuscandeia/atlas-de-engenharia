@@ -169,7 +169,7 @@ função rotear(requisição):
     bucket = hash_estavel(chave) mod BUCKETS             // hash estável, igual em toda a frota
     celula = tabela_bucket_celula[bucket]
   se celula está_drenada ou indisponível:
-    devolver erro 503 com cabeçalho "celula=<id>"        // não desvia para outra: isolaria a falha
+    devolver erro 503 com cabeçalho "celula=<id>"        // não desvia para outra célula: desviar espalharia a falha
   encaminhar(requisição, endpoint_da(celula))            // sem lógica de negócio aqui
 
 ao perder o plano de controle:
@@ -179,14 +179,18 @@ ao perder o plano de controle:
 **2. Migração online de uma chave entre células (quatro fases)**
 
 ```
-migrar(chave, origem, destino):
+migrar(chave, origem, destino):                  // cada passo é gravado e pode ser repetido
   1. clonar:        copiar dados de origem → destino como cópia NÃO autoritativa; manter replicação
-  2. travar escrita: breve janela em que a origem recusa escrita para a chave
-  3. promover:      marcar a cópia do destino como autoritativa
-  4. redirecionar:  override[chave] = destino (versão nova do mapeamento); origem deixa marcador
+  2. promover:
+     a. travar:     a origem recusa escrita para a chave ("tente após N"); anotar a posição final dela
+     b. drenar:     esperar posição do destino == posição final da origem; conferir contagem e soma
+                    de verificação
+     c. trocar:     marcar a cópia do destino como autoritativa; a origem segue travada
+  3. redirecionar:  override[chave] = destino (versão nova do mapeamento); origem deixa marcador
                     que responde "moveu para destino" a requisições atrasadas
-  5. esquecer:      após o período de segurança, apagar dados da origem e remover marcador
-  se qualquer passo falhar antes do 4: reverter; a origem continua autoritativa
+  4. esquecer:      após o período de segurança, apagar dados da origem e remover marcador
+  falha ou prazo estourado antes de 2c: destravar a origem, que continua autoritativa, e descartar a cópia
+  falha de 2c em diante: não voltar; repetir a partir do passo gravado (destravar a origem criaria dois donos)
 ```
 
 **3. Shuffle sharding: atribuição e verificação**

@@ -165,7 +165,7 @@ loop:
       se repositorio.ja_processado(msg.id): ja_feito = verdadeiro   // idempotência: efeito único
       senão:
         aplicar_efeito(msg)
-        repositorio.registrar_processado(msg.id)                   // mesma transação do efeito
+        repositorio.registrar_processado(msg.id)                   // chave única, mesma transação: em entrega concorrente, a segunda falha aqui e desfaz o efeito
     se perdido: abortar sem confirmar          // não confirma o que não é mais seu
     fila.apagar(msg)                           // confirmar SOMENTE depois do efeito durável
   capturar erro_transitorio:

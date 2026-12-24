@@ -92,8 +92,8 @@ Na prática muitos produtos oferecem só uma fila morta e os dois casos caem nel
 ### Ordem
 
 37. **DEVE** decidir, por fluxo, entre **ordem estrita** e **entrega sem ordem** antes de adotar fila morta; em fluxo que exige ordem, a fila morta quebra a ordem por definição. Porque: enquanto a mensagem N está fora, a N+1 pode ser processada, e a reinjeção posterior de N viola a sequência.
-38. **DEVE**, em fluxo ordenado por chave, escolher uma entre estas políticas: (a) **bloquear a chave** (ou a partição) até a mensagem ser resolvida, aceitando o atraso; (b) enviar à fila morta e **reter** as mensagens seguintes da mesma chave em uma área de espera; (c) tornar o consumidor tolerante a ordem (versões, estado monotônico, descarte de eventos obsoletos). Porque: sem escolha, o sistema escolhe sozinho e silenciosamente a pior (processar fora de ordem).
-39. **DEVE** conferir, na reinjeção, o **estado atual** da entidade afetada antes de reaplicar (número de versão, carimbo de tempo de negócio). Porque: reaplicar um evento velho sobre estado novo corrompe o estado; o consumidor deve ignorar o que já foi superado.
+38. **DEVE**, em fluxo ordenado por chave, escolher uma entre estas políticas: (a) **bloquear a chave** (ou a partição) até a mensagem ser resolvida, aceitando o atraso; (b) enviar à fila morta e **reter** as mensagens seguintes da mesma chave em uma área de espera; (c) tornar o consumidor tolerante a ordem, por tratamento comutativo ou por versão com descarte da mais antiga; o descarte só é válido quando cada mensagem traz o estado completo da entidade ou é integralmente superada pelas seguintes. Porque: sem escolha, o sistema escolhe sozinho e silenciosamente a pior (processar fora de ordem).
+39. **DEVE** conferir, na reinjeção, o **estado atual** da entidade afetada antes de reaplicar (número de versão, carimbo de tempo de negócio). Mensagem de estado completo já superada é ignorada e contada; evento incremental cuja vez passou **NÃO DEVE** ser ignorado: ressincronize a entidade a partir da origem. Porque: reaplicar um evento velho sobre estado novo corrompe o estado, e descartar um incremento perde o efeito em silêncio.
 40. **EVITAR** reinjetar por uma fila compartilhada com tráfego novo quando a ordem importa. Porque: a reinjeção se intercala com mensagens novas e destrói o que restava da sequência. O particionamento e a ordem estão em [07](./07-particionamento-ordem-e-grupos-de-consumidores.md).
 
 ### Descarte
@@ -164,7 +164,7 @@ Na prática muitos produtos oferecem só uma fila morta e os dois casos caem nel
 | Reinjeção em massa sem taxa e sem pausa derruba o consumidor | Rampa, monitoração da fila de destino, cancelamento |
 | Reinjetar sem corrigir a causa e as mensagens voltam em ciclo | Teste com amostra, contador de reinjeções, quarentena |
 | Reinjeção cria cobranças ou notificações duplicadas | Idempotência e preservação do identificador lógico antes de reinjetar |
-| Fila morta de fluxo ordenado reinjetada junto com tráfego novo e o estado fica corrompido | Política explícita de ordem; verificação de versão ou carimbo antes de aplicar |
+| Fila morta de fluxo ordenado reinjetada junto com tráfego novo e o estado fica corrompido | Política explícita de ordem; verificação de versão antes de aplicar, com descarte só de mensagem de estado completo |
 | Retenção da fila morta menor ou igual à da origem; mensagens somem em horas | Retenção maior, exportação para armazenamento durável, alerta de idade |
 | Fila morta compartilhada entre dezenas de serviços sem metadados de origem | Uma por origem ou metadados obrigatórios com roteamento de triagem por dono |
 | Fila morta usada como espera de reentrada (expira e volta à origem) | Mecanismo nativo de atraso; reservar a fila morta para falhas |
@@ -235,7 +235,11 @@ replay(group, rate_limit_start, rate_limit_max):
   for batch in group:
     for m in batch:
       if m.replay_count >= MAX_REPLAYS: quarantine(m); continue
-      if semantically_expired(m) or stale_for_entity(m): mark_for_discard(m); continue
+      if semantically_expired(m): mark_for_discard(m); continue
+      if version_already_passed(m):
+        if carries_full_state(m): mark_for_discard(m)      -- superada pelas seguintes; contar
+        else: resync_entity_from_source(m.key)             -- incremental: descartar perderia o efeito
+        continue
       publish(replay_queue, m.body, m.headers + {message_id: m.message_id,
                                                   replay_count: m.replay_count + 1})
       await destination_ack

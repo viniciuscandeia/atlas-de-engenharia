@@ -151,10 +151,10 @@ Registro das URLs abertas na pesquisa dos 23 tópicos, sem duplicatas, agrupadas
   - Tópicos: 11
   - Embasa: push, pull, push-pull, anti-entropia vs rumor, convergência logarítmica
 - https://raft.github.io/raft.pdf
-  - Tópicos: 11, 12
-  - Embasa: reconfiguração por configuração conjunta; segurança, commit no mandato corrente, eleição restrita, snapshots, leitura linearizável
+  - Tópicos: 11, 12, 22
+  - Embasa: Figura 2 e seção 8 (estado persistido antes de responder, avanço do commit do seguidor, série por cliente); reconfiguração por configuração conjunta; segurança, commit no mandato corrente, eleição restrita, snapshots, leitura linearizável
 - https://lamport.azurewebsites.net/pubs/paxos-simple.pdf
-  - Tópicos: 12
+  - Tópicos: 01, 12
   - Embasa: fases do Paxos, restrição P2c, múltiplas instâncias
 - https://www.cs.cornell.edu/fbs/publications/SMSurvey.pdf
   - Tópicos: 12
@@ -415,8 +415,8 @@ Registro das URLs abertas na pesquisa dos 23 tópicos, sem duplicatas, agrupadas
   - Tópicos: 06, 07, 08, 10, 13, 21, 22, 23
   - Embasa: modelo de consistência como conjunto de históricos legais; propriedade de segurança; apoio genérico para testes
 - https://jepsen.io/consistency/models
-  - Tópicos: 21
-  - Embasa: classificação de disponibilidade: ler as próprias escritas no máximo sticky
+  - Tópicos: 06, 21, 22
+  - Embasa: operação que nunca completa é concorrente com todas as posteriores; classificação de disponibilidade: ler as próprias escritas no máximo sticky
 - https://jepsen.io/consistency/models/linearizable
   - Tópicos: 05, 06, 09
   - Embasa: definição de linearizabilidade, indisponível sob partição
@@ -501,3 +501,12 @@ Registro das URLs abertas na pesquisa dos 23 tópicos, sem duplicatas, agrupadas
 - https://lamport.azurewebsites.net/tla/tla.html
   - Tópicos: 22
   - Embasa: ferramentas, curso em vídeo, uso industrial
+- https://groups.google.com/g/raft-dev/c/t4xj6dJTP6E
+  - Tópicos: 11, 12
+  - Embasa: na mudança de um membro por vez, o líder só anexa configuração depois de comprometer entrada do próprio mandato; contraexemplos
+- https://www.bipm.org/en/cgpm-2026/resolution-5
+  - Tópicos: 02
+  - Embasa: UTC contínuo a partir de 20 de maio de 2027; |UT1−UTC| de até 3 600 s
+- https://www.bipm.org/en/cgpm-2022/resolution-4
+  - Tópicos: 02
+  - Embasa: decisão anterior de ampliar a tolerância até 2035, revista em 2026

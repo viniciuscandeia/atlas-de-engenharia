@@ -66,7 +66,7 @@ relacionados: [banco-de-dados/03-modelagem-logica-e-normalizacao, banco-de-dados
 2. **DEVE** manter uma granularidade por tabela fato; grãos diferentes vão em tabelas diferentes. Porque: misturar grãos faz somas contarem o mesmo valor duas vezes ou linhas sem sentido.
 3. **DEVERIA** começar pelo grão atômico (o menor nível em que o processo captura dado). Porque: resiste a perguntas imprevisíveis; resumos só respondem às perguntas previstas.
 4. **DEVE** usar chaves substitutas nas dimensões e referenciá-las nas fatos. Porque: isola o modelo das chaves de origem e viabiliza versões (SCD 2).
-5. **DEVE** gerar a chave substituta da dimensão e a chave correspondente na fato da mesma forma (mesmas colunas de origem, mesma função). Porque: chaves calculadas diferentes fazem a junção descartar linhas sem erro aparente.
+5. **DEVE** gerar a chave substituta da dimensão e a chave correspondente na fato da mesma forma (mesmas colunas de origem, mesma função) em dimensão sem versões (SCD 0 e 1); com SCD 2, a fato obtém a chave por consulta à dimensão pela chave natural e pela data do evento, e o hash, se usado, inclui o início de vigência. Porque: chaves calculadas diferentes fazem a junção descartar linhas sem erro aparente, e o hash só da chave natural se repete em todas as versões.
 6. **DEVE** tratar a chave natural de origem como atributo da dimensão, não como chave primária. Porque: com SCD 2 uma entidade tem várias linhas.
 7. **DEVE** classificar cada medida como aditiva, semiaditiva ou não aditiva e documentar como agregar no tempo. Porque: somar saldo ao longo do tempo gera números sem sentido.
 8. **DEVE** armazenar componentes aditivos de razões e calcular a razão após somar. Porque: média de razões não é a razão das somas.
@@ -125,7 +125,7 @@ relacionados: [banco-de-dados/03-modelagem-logica-e-normalizacao, banco-de-dados
 - [ ] Tipo de SCD decidido por atributo, com o negócio.
 - [ ] Linha padrão (desconhecido, não aplicável) definida por dimensão.
 - [ ] Dimensão de data criada, com calendário fiscal e feriados.
-- [ ] Estratégia de chave substituta definida (sequência ou hash determinístico) e única para fato e dimensão.
+- [ ] Estratégia de chave substituta definida (sequência ou hash determinístico) e única para fato e dimensão; com SCD 2, a fato consulta a dimensão pela data do evento.
 - [ ] Estratégia para fato tardia e dimensão tardia definida.
 - [ ] Origem de cada coluna mapeada no modelo transacional, com regra de transformação.
 

@@ -61,7 +61,7 @@ Resumo do que cada classe de máquina permite: hardware de ordenação forte (es
 
 **Escape de referência na construção.** Se o construtor entrega `this` a outro código visível a outras threads (registra listener, inicia thread, guarda em coleção global) antes de terminar, o objeto é publicado incompleto. Nem campos imutáveis ficam protegidos nesse caso.
 
-**Campos imutáveis e inicialização segura.** Campo declarado como imutável e atribuído só no construtor recebe garantia especial: qualquer thread que obtenha a referência, mesmo por corrida de dados, vê o valor final do campo e o conteúdo alcançável a partir dele que foi escrito antes do fim do construtor, desde que `this` não tenha escapado. Campos mutáveis atribuídos no construtor não têm essa garantia.
+**Campos imutáveis e inicialização segura.** Alguns modelos de memória dão garantia especial ao campo declarado como imutável e atribuído só no construtor: qualquer thread que obtenha a referência, mesmo por corrida de dados, vê o valor final do campo e o conteúdo alcançável a partir dele que foi escrito antes do fim do construtor, desde que `this` não tenha escapado. Campos mutáveis atribuídos no construtor não têm essa garantia. Ela depende da linguagem: há modelos sem exceção para dado nunca modificado, nos quais a referência obtida por corrida pode mostrar o campo ainda não inicializado. Confirme na especificação; sem garantia explícita, objeto imutável também exige publicação segura.
 
 **Leitura rasgada (tearing).** Acesso não atômico: tipos maiores que a largura que o hardware lê/escreve de uma vez (inteiros e pontos flutuantes de 64 bits em plataforma de 32 bits, estruturas, strings, pares de campos) podem ser lidos metade novos, metade antigos. Também existe **rasgo de palavra**: escrever um campo pequeno não deve alterar campos vizinhos (linguagens seguras proíbem isso; em linguagens de baixo nível, campos de bits e pacotes de flags contíguos não são seguros sem sincronização).
 
@@ -78,10 +78,10 @@ Resumo do que cada classe de máquina permite: hardware de ordenação forte (es
 1. **DEVE** eliminar toda corrida de dados: todo dado mutável acessado por mais de uma thread tem, entre quaisquer dois acessos conflitantes, uma aresta happens-before criada por lock, variável de sincronização/atômica, fila segura, início/término de thread ou inicialização única do runtime. Porque: sem isso o modelo não garante nada, nem ausência de valores antigos, nem ordem.
 2. **DEVE** usar o mesmo mecanismo de sincronização em leitores e escritores do mesmo dado. Porque: lock só em quem escreve não cria aresta para quem lê; a visibilidade exige o par release/acquire na mesma variável ou no mesmo lock.
 3. **DEVE** sinalizar flags de parada, de pronto e de configuração entre threads com variável de sincronização (atômica ou equivalente), nunca com campo comum. Porque: o compilador pode manter o campo em registrador e o laço nunca terminar, e o dado associado à flag pode ser lido antes da flag.
-4. **DEVE** publicar objetos mutáveis só por idioma seguro: inicializador estático/de classe feito pelo runtime; atribuição a variável de sincronização/atômica; atribuição a campo imutável de objeto bem construído; atribuição sob lock com leitura sob o mesmo lock; entrega por coleção ou fila segura entre threads. Porque: cada um cria a aresta HB entre as escritas do objeto e a leitura da referência.
+4. **DEVE** publicar objetos mutáveis só por idioma seguro: inicializador estático/de classe feito pelo runtime; atribuição a variável de sincronização/atômica; atribuição a campo imutável de objeto bem construído, onde a linguagem dá a garantia de inicialização segura; atribuição sob lock com leitura sob o mesmo lock; entrega por coleção ou fila segura entre threads. Porque: cada um cria a aresta HB entre as escritas do objeto e a leitura da referência.
 5. **DEVE** garantir que `this` não escape no construtor: sem iniciar thread, sem registrar callbacks, sem guardar em estrutura compartilhada. Se precisar, termine a construção e exponha por método de fábrica que faça o registro depois. Porque: o objeto publicado cedo é visto incompleto e a garantia de campos imutáveis não vale.
-6. **DEVE** tornar imutáveis (atribuídos só no construtor) todos os campos que não precisam mudar. Porque: dá publicação segura de graça para o estado imutável e documenta a intenção.
-7. **DEVE** tratar objeto efetivamente imutável (não declarado imutável, mas nunca alterado após a construção) como mutável para fins de publicação: publique com idioma seguro. Porque: sem os campos imutáveis a garantia especial não existe.
+6. **DEVE** tornar imutáveis (atribuídos só no construtor) todos os campos que não precisam mudar. Porque: elimina corridas após a publicação e documenta a intenção. Só dispensa o idioma seguro da regra 4 onde o modelo de memória da linguagem garante a publicação de campos imutáveis.
+7. **DEVE** tratar objeto efetivamente imutável (não declarado imutável, mas nunca alterado após a construção) como mutável para fins de publicação: publique com idioma seguro. Porque: a garantia especial, onde existe, vale só para campos declarados imutáveis.
 8. **DEVE** proteger acessos a dados que podem rasgar (64 bits em plataformas de 32 bits, estruturas, pares de campos relacionados) com sincronização ou trocar por referência atômica a objeto imutável. Porque: leitores veem metade nova e metade antiga e invariantes entre campos se quebram.
 9. **DEVE** garantir que invariantes que envolvem mais de uma variável sejam protegidas por lock único ou por troca atômica de objeto imutável. Porque: variável de sincronização individual dá visibilidade e ordem, não atomicidade composta.
 10. **DEVE** corrigir inicialização tardia por um destes caminhos: (a) inicialização única do runtime (inicializador estático preguiçoso do próprio runtime); (b) variável de sincronização na referência, com a verificação dupla; (c) objeto de resultado imutável; (d) simples lock em toda leitura. Porque: a verificação dupla ingênua é uma corrida de dados.
@@ -99,7 +99,7 @@ Resumo do que cada classe de máquina permite: hardware de ordenação forte (es
 
 | Se | Faça | Senão |
 |---|---|---|
-| O dado é imutável após a construção | Campos imutáveis, construtor sem escape, publique de qualquer forma (ou idioma seguro se não puder declarar imutável) | Siga as linhas abaixo |
+| O dado é imutável após a construção | Campos imutáveis, construtor sem escape e publicação por idioma seguro (regra 4); publicar sem sincronização só se a especificação da linguagem garantir a visibilidade de campos imutáveis | Siga as linhas abaixo |
 | Só uma thread acessa o dado | Confine à thread, sem sincronização ([Confinamento](./10-confinamento-imutabilidade-e-estruturas-concorrentes.md)) | Siga as linhas abaixo |
 | Uma flag/sinal simples com um escritor e a leitura não depende de outro estado | Variável de sincronização/atômica | Lock ou fila |
 | A flag sinaliza que outros dados estão prontos | Escrita de flag com release e leitura com acquire (ou acesso de sincronização padrão): os dados escritos antes ficam visíveis | Entregue os dados por fila segura |
@@ -147,7 +147,7 @@ Resumo do que cada classe de máquina permite: hardware de ordenação forte (es
 | Sinal observável | Correção |
 |---|---|
 | Laço `while (!pronto) {}` com `pronto` comum que nunca termina em build otimizado | Variável de sincronização/atômica, ou espera em primitiva bloqueante |
-| Objeto lido por outra thread tem campos nulos ou zerados, só às vezes | Publicação insegura: use idioma seguro e/ou campos imutáveis |
+| Objeto lido por outra thread tem campos nulos ou zerados, só às vezes | Publicação insegura: use idioma seguro (regra 4) |
 | Verificação dupla com campo comum, sem semântica de sincronização na referência | Variável de sincronização, holder de inicialização do runtime ou lock simples |
 | Construtor que inicia thread ou registra listener com `this` | Método de fábrica que constrói primeiro e registra depois |
 | Lock só no setter, getter sem lock | Mesmo lock no getter ou variável de sincronização |
@@ -241,4 +241,5 @@ contadores = array[N_THREADS] de inteiro            # contíguos: mesma linha
 
 **Sites/guias de referência**
 
+- Especificação do modelo de memória de uma linguagem compilada, *The Go Memory Model*, seção "Incorrect synchronization" — https://go.dev/ref/mem — embasa: modelo sem exceção para dado nunca modificado; referência publicada por corrida pode mostrar campo não inicializado, e a correção é sincronização explícita.
 - cppreference, "std::memory_order" — https://en.cppreference.com/w/cpp/atomic/memory_order — embasa: definições de happens-before, synchronizes-with, corrida de dados, tabela de ordens, publicação por release/acquire, `seq_cst` como padrão, ressalvas sobre `volatile` e mistura de modos.

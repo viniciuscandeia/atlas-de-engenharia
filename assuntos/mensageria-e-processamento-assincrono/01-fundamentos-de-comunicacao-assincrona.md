@@ -43,7 +43,7 @@ relacionados: [mensageria-e-processamento-assincrono/02-modelos-de-troca-e-rotea
 **Problemas que a assincronia resolve.**
 
 1. **Disponibilidade composta.** Numa cadeia de chamadas síncronas, a disponibilidade da operação tende ao produto das disponibilidades dos componentes (dois componentes de 99% rendem cerca de 98%). Com intermediário durável, a falha do consumidor não derruba o produtor.
-2. **Absorção de picos.** O intermediário guarda o excesso e o consumidor drena no seu ritmo. Dimensiona-se o consumidor para a carga média, não para o pico. Ver [10](./10-back-pressure-e-controle-de-fluxo.md) e [escalabilidade-e-performance](../escalabilidade-e-performance/).
+2. **Absorção de picos.** O intermediário guarda o excesso e o consumidor drena no seu ritmo. Dimensiona-se o consumidor acima da carga média, com folga para drenar o acúmulo do pico dentro do prazo entre aceite e conclusão, e não para o próprio pico: com capacidade igual à média, o acúmulo nunca drena. Ver [16](./16-operacao-e-dimensionamento-de-sistemas-de-filas.md), [10](./10-back-pressure-e-controle-de-fluxo.md) e [escalabilidade-e-performance](../escalabilidade-e-performance/).
 3. **Isolamento de falhas.** Uma dependência lenta ou fora do ar atrasa o processamento, mas não bloqueia a intake. Ver [resiliencia-e-tolerancia-a-falhas](../resiliencia-e-tolerancia-a-falhas/).
 4. **Throttling natural.** Quem consome decide a taxa; o destino frágil não é inundado por requisições concorrentes.
 5. **Reentrega após falha.** Uma mensagem não confirmada volta a ser entregue, em vez de se perder junto com a requisição.
@@ -101,7 +101,7 @@ relacionados: [mensageria-e-processamento-assincrono/02-modelos-de-troca-e-rotea
 | O chamador precisa do resultado para decidir o próximo passo (preço, disponibilidade, validação com regra externa) | Mantenha síncrono, com timeout, retentativa limitada e proteção contra dependência lenta | Avalie as linhas abaixo |
 | O trabalho é lento (acima do orçamento de latência da resposta) e o resultado pode chegar depois | Aceite, enfileire, responda com identificador e estado consultável | Mantenha síncrono |
 | O destino é instável, lento ou com limite de taxa e o chamador não depende dele para concluir | Intermediário entre o chamador e o destino, com consumo limitado em taxa | Chamada direta com isolamento de falhas |
-| A carga chega em rajadas acima da capacidade do destino, mas a média cabe nela | Nivelar carga com fila e dimensionar consumidor para a média | Escale o destino ou rejeite no limite (shed load) |
+| A carga chega em rajadas acima da capacidade do destino, mas a média cabe nela | Nivelar carga com fila e dimensionar o consumidor acima da média, com folga para drenar o acúmulo no prazo ([16](./16-operacao-e-dimensionamento-de-sistemas-de-filas.md)) | Escale o destino ou rejeite no limite (shed load) |
 | Vários consumidores independentes precisam reagir ao mesmo fato | Publicar a mensagem uma vez com distribuição a vários destinatários ([02](./02-modelos-de-troca-e-roteamento-de-mensagens.md)) | Chamada direta se houver um só destinatário estável e do mesmo dono |
 | O trabalho é um efeito colateral externo (e-mail, notificação, integração com terceiros) | Fora do caminho, com retentativa e idempotência | Síncrono só se o usuário precisa ver o resultado do efeito |
 | O trabalho é longo (minutos a horas) ou tem várias etapas | Job em background ou fluxo durável ([12](./12-jobs-em-background.md), [15](./15-workflows-de-longa-duracao-e-execucao-duravel.md)) | Síncrono |
@@ -211,14 +211,15 @@ tabela trabalho(
 -- Caminho da requisição (curto: valida, grava, enfileira, responde)
 funcao aceitar_pedido(pedido, chave_idempotencia):
     validar(pedido)                       -- erro imediato se inválido
-    existente = buscar_trabalho(chave_idempotencia)
-    se existente: retornar aceito(existente.id, url_estado(existente.id))
     em transacao:
-        t = inserir trabalho(estado = ACEITO, chave_idempotencia)
-        registrar_para_publicacao(mensagem(
-            cabecalho{ id_mensagem, id_correlacao = t.id, criado_em },
-            corpo{ trabalho_id = t.id, dados = pedido }
-        ))                                -- atomicidade: ver tópico 05
+        novo = inserir trabalho(id = novo_id(), estado = ACEITO, chave_idempotencia) se ausente
+                                          -- a chave única decide; não há consulta prévia
+        se novo:
+            registrar_para_publicacao(mensagem(
+                cabecalho{ id_mensagem, id_correlacao = novo.id, criado_em },
+                corpo{ trabalho_id = novo.id, dados = pedido }
+            ))                            -- atomicidade: ver tópico 05
+    t = novo ou buscar_trabalho(chave_idempotencia)   -- repetição recebe o mesmo identificador
     retornar aceito(t.id, url_estado(t.id), sugestao_de_espera = 5s)
 
 -- Consulta de estado (barata, sempre responde)

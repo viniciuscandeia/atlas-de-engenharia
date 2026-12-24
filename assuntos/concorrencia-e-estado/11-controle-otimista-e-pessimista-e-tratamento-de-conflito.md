@@ -245,18 +245,22 @@ tabela bloqueio_logico(
 adquirir(recurso, usuario, duracao):
   -- atômico: insere se não existe ou se expirou
   inserir/atualizar bloqueio_logico
-     onde recurso_id = recurso e (não existe ou expira_em < agora() ou dono = usuario)
+     onde recurso_id = recurso e (não existe ou expira_em <= agora() ou dono = usuario)
      definir dono = usuario, expira_em = agora() + duracao, token = token + 1
   se não alterou nenhuma linha:
      retornar ocupado(dono_atual, expira_em)          -- mostrado na interface
   retornar token
 
-renovar(recurso, usuario): estende expira_em só se dono = usuario e não expirou
-liberar(recurso, usuario): remove se dono = usuario
-liberar_forcado(recurso, admin): remove e registra auditoria (quem, quando, de quem)
+-- a linha nunca é removida: apagá-la reiniciaria o token
+renovar(recurso, usuario, token): estende expira_em só se dono = usuario, token igual e não expirou
+liberar(recurso, usuario, token): se dono = usuario e token igual,
+                                  define dono = nulo, expira_em = agora()
+liberar_forcado(recurso, admin):  define dono = nulo, expira_em = agora(), token = token + 1
+                                  (invalida já o token do dono) e registra auditoria (quem, quando, de quem)
 
 gravação do documento:
-  exige (versao_lida) sempre; opcionalmente exige token do bloqueio
+  exige (versao_lida) sempre; opcionalmente exige token igual ao vigente do bloqueio,
+  na mesma transação da escrita, com a linha do bloqueio travada
   se o bloqueio expirou e outro assumiu: versão (ou token) diverge -> conflito
 ```
 

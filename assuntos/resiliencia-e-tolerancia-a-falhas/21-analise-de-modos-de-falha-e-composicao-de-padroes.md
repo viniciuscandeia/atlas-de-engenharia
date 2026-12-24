@@ -44,7 +44,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/01-fundamentos-de-resiliencia-e
 
 11. **DEVE** definir um prazo total (deadline) da operação na borda e propagá-lo; cada chamada a jusante usa o tempo restante, e o trabalho cujo prazo já estourou é descartado, não executado. Porque: sem prazo total, retentativas e filas somam tempos e trabalho inútil continua consumindo recursos depois que o cliente desistiu ([04](./04-timeouts-e-propagacao-de-prazos.md)).
 12. **DEVE** aplicar timeout **por tentativa**, menor que o prazo total restante, e a retentativa **fora** do timeout. Porque: o timeout limita cada tentativa; a retentativa só repete se ainda houver orçamento de prazo.
-13. **DEVE** encadear, de fora para dentro: fallback/degradação → prazo total → controle de admissão e limitação do lado cliente → bulkhead (limite de concorrência por dependência) → circuit breaker → retentativa com orçamento → timeout por tentativa → chamada. Fallback fica por fora para mascarar a falha final; o bulkhead e o disjuntor ficam por fora da retentativa quando se quer que cada tentativa conte contra o limite e que um circuito aberto interrompa as tentativas. Porque: essa ordem faz cada padrão enxergar a carga real e evita que um padrão interno atropele o externo. Veja a nota minoritária sobre variações.
+13. **DEVE** encadear, de fora para dentro: fallback/degradação → prazo total → controle de admissão e limitação do lado cliente → retentativa com orçamento → bulkhead (limite de concorrência por dependência) → circuit breaker → timeout por tentativa → chamada. "Por fora" quer dizer que envolve: o padrão de fora vê só o resultado do que está dentro. Fallback fica por fora de tudo para mascarar a falha final. Porque: com bulkhead e disjuntor por dentro da retentativa, cada tentativa disputa vaga, consulta o circuito e alimenta sua contagem, e a vaga é devolvida durante o backoff; por fora, eles veriam a operação inteira como uma só chamada. Veja a nota minoritária sobre variações.
 14. **DEVE** contar o tempo de espera por vaga no bulkhead e na fila contra o prazo total, e rejeitar imediatamente quando a vaga não vier a tempo. Porque: fila sem limite transforma sobrecarga em latência e depois em timeout em massa.
 15. **DEVE** tratar "circuito aberto" e "rejeitado por limitação/bulkhead cheio" como erros **não retentáveis** no mesmo nível. Porque: retentar contra um circuito aberto ou contra um limite local reintroduz a carga que o padrão acabou de recusar.
 16. **DEVE** retentar em **um único nível** da pilha de chamadas (normalmente o mais próximo do usuário ou o mais próximo da dependência, por decisão explícita) e nos demais níveis falhar rápido. Porque: retentativas em N camadas com k tentativas multiplicam a carga por k elevado a N sobre a camada inferior já em dificuldade (três tentativas em cinco camadas geram 243 vezes a carga).
@@ -87,10 +87,12 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/01-fundamentos-de-resiliencia-e
 | Servidor próximo da saturação | Descartar cedo com sinal de sobrecarga e priorizar tráfego crítico | Enfileirar com limite curto e descarte por idade |
 | Falha com probabilidade muito baixa e redundância já cobre | Aceitar e registrar | Mitigar na medida do custo do risco |
 | Falha de alta severidade e média ou alta probabilidade | Mitigar, detectar e testar com injeção de falhas | Registrar como risco aceito com dono |
-| Retentativa e circuito ambos desejados | Circuito por fora da retentativa, retentativa com orçamento | Só orçamento de retentativa quando o circuito for difícil de testar |
-| Prazo restante menor que o timeout normal da tentativa | Falhar imediatamente | Executar a tentativa com o prazo restante |
+| Retentativa e circuito ambos desejados | Retentativa com orçamento por fora do circuito ([07](./07-circuit-breaker.md)); circuito aberto encerra a sequência | Só orçamento de retentativa quando o circuito for difícil de testar |
+| Prazo restante menor que a latência mínima útil da dependência | Falhar imediatamente | Executar a tentativa com o menor entre o timeout normal e o prazo restante |
 
-> Nota (posição minoritária): parte da literatura de operação em larga escala desaconselha o circuito aberto "global" por seu comportamento modal (difícil de testar, recuperação lenta) e prefere orçamento de retentativas por balde de fichas, que é gradual. A posição dominante em bibliotecas e livros de estabilidade mantém o disjuntor como padrão de primeira classe. Este tópico adota ambos, com preferência pelo orçamento quando há muitos clientes pequenos. Também há variação sobre a ordem exata: algumas bibliotecas colocam o bulkhead por dentro da retentativa (cada tentativa disputa vaga de novo) e outras por fora; as duas funcionam se a espera por vaga é contada no prazo e o erro de rejeição não é retentado.
+> Nota (posição minoritária): parte da literatura de operação em larga escala desaconselha o circuito aberto "global" por seu comportamento modal (difícil de testar, recuperação lenta) e prefere orçamento de retentativas por balde de fichas, que é gradual. A posição dominante em bibliotecas e livros de estabilidade mantém o disjuntor como padrão de primeira classe. Este tópico adota ambos, com preferência pelo orçamento quando há muitos clientes pequenos.
+
+> Nota (posição minoritária): há variação sobre a ordem exata. **Disjuntor por fora da retentativa**: vale quando se quer que o circuito julgue a operação inteira e conte só a falha que sobrevive às retentativas; em troca, ele recebe uma amostra por operação, demora mais a abrir e não interrompe a sequência em curso. **Bulkhead por fora da retentativa**: vale quando o limite deve ser de operações, não de chamadas em voo; a vaga fica presa durante o backoff e o limite precisa ser maior. Nas duas, a espera por vaga conta no prazo e a rejeição não é retentada.
 
 > Nota (posição minoritária): matrizes de FMEA com notas numéricas de severidade, ocorrência e detecção (número de prioridade de risco) vêm da engenharia de manufatura. Em software, a escala qualitativa e a priorização por efeito no fluxo são o uso corrente; use pontuação numérica só se a organização já a adota.
 
@@ -106,7 +108,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/01-fundamentos-de-resiliencia-e
 - [ ] Leitura e escrita analisadas separadamente.
 - [ ] Prazo total definido na borda e regra de propagação do prazo restante.
 - [ ] Um único nível de retentativa por caminho de chamada, decidido e documentado; orçamento de retentativas definido.
-- [ ] Ordem de encadeamento dos padrões definida e registrada para cada tipo de chamada remota.
+- [ ] Ordem de encadeamento dos padrões definida e registrada para cada tipo de chamada remota (padrão: regra 13).
 - [ ] Limites de recurso por dependência (concorrência, filas, conexões) com valores justificados.
 - [ ] Fallbacks de cada dependência fraca descritos, locais e sem chamada remota quando possível.
 - [ ] Nível de resiliência por fluxo justificado por risco e custo; falhas aceitas registradas com dono.
@@ -185,21 +187,35 @@ Cadeia da chamada ao serviço de pagamento (de fora para dentro):
 funcao cobrar(pedido, prazo_total):
     tentar:
         retorna com_prazo(prazo_total) {                     // prazo propagado da borda
-            admitir_ou_rejeitar(limite_cliente)             // limitação do lado do cliente
-            vaga = bulkhead_pagamento.obter(espera_max = min(50ms, prazo_restante))
-            se circuito_pagamento.aberto(): lançar CircuitoAberto  // não retentável
+            admitir_ou_rejeitar(limite_cliente)              // lança LimiteExcedido
             para tentativa em 1..MAX_TENTATIVAS (=3):
-                se prazo_restante < timeout_min: lançar PrazoEsgotado
-                t = min(timeout_tentativa, prazo_restante)
-                resultado = chamar(pagamento, chave_idempotencia = pedido.id, timeout = t)
-                se resultado.ok: circuito.registrar_sucesso(); orcamento.depositar(0,1); retorna resultado
-                se resultado.erro_permanente ou resultado.sobrecarga: lançar erro   // não retenta
-                circuito.registrar_falha()
-                se não orcamento.consumir(1): lançar erro      // orçamento de retentativas esgotado
-                dormir(backoff_exponencial_com_jitter(tentativa), limitado ao prazo_restante)
+                resultado = tentar_uma_vez(pedido)           // CircuitoAberto, BulkheadCheio e PrazoEsgotado
+                                                             // saem do laço: não são retentados
+                se resultado.ok: orcamento.depositar(0,1); retorna resultado
+                se resultado.erro_permanente: retorna resultado       // ex.: cobrança recusada; não é indisponibilidade
+                se resultado.sobrecarga: lançar ErroFinal             // servidor pediu recuo; não retenta
+                se tentativa == MAX_TENTATIVAS: lançar ErroFinal
+                espera = backoff_exponencial_com_jitter(tentativa)
+                se prazo_restante <= espera + timeout_min: lançar PrazoEsgotado
+                se não orcamento.consumir(1): lançar ErroFinal        // orçamento de retentativas esgotado
+                dormir(espera)                                        // sem reter vaga
         }
-    capturar CircuitoAberto, PrazoEsgotado, BulkheadCheio, ErroFinal:
-        retorna fallback_local(pedido)   // ex.: aceitar pedido como "pagamento pendente" e enfileirar cobrança
+    capturar LimiteExcedido, CircuitoAberto, PrazoEsgotado, BulkheadCheio, ErroFinal:
+        // uma tentativa anterior pode ter cobrado sem responder: a fila repete com a MESMA chave
+        retorna fallback_local(pedido, chave_idempotencia = pedido.id)   // "pagamento pendente" + cobrança enfileirada
+
+funcao tentar_uma_vez(pedido):
+    vaga = bulkhead_pagamento.obter(espera_max = min(50ms, prazo_restante))   // lança BulkheadCheio
+    tentar:
+        se prazo_restante < timeout_min: lançar PrazoEsgotado
+        // o disjuntor consulta o estado, chama e registra o resultado de cada tentativa (tópico 07;
+        // o erro de circuito aberto devolvido lá é lançado aqui);
+        // erro permanente não conta como falha; timeout e sobrecarga contam
+        retorna circuito_pagamento.chamar(                                    // lança CircuitoAberto
+            () => chamar(pagamento, chave_idempotencia = pedido.id,
+                         timeout = min(timeout_tentativa, prazo_restante)))
+    finalmente:
+        vaga.liberar()
 ```
 
 Perguntas de revisão de prontidão para este fluxo (resposta registrada, com dono e data):
@@ -232,3 +248,6 @@ Perguntas de revisão de prontidão para este fluxo (resposta registrada, com do
 **Sites/guias de referência**
 
 - Microsoft Azure Well-Architected Framework, Reliability, *Architecture strategies for performing failure mode analysis* — https://learn.microsoft.com/en-us/azure/well-architected/reliability/failure-mode-analysis — embasa: processo de FMA (fluxos, decomposição, dependências, pontos de falha, mitigação, detecção, documentação), distinção entre falha e erro, dependências fortes e fracas, priorização por severidade e probabilidade, tabela de exemplo.
+- Resilience4j, "Getting started" (ordem dos decoradores) — https://resilience4j.readme.io/docs/getting-started-3 — embasa: ordem padrão com a retentativa envolvendo o disjuntor, e a ordem inversa como opção configurável.
+- Microsoft Learn, "Build resilient HTTP apps: Key development patterns" — https://learn.microsoft.com/en-us/dotnet/core/resilience/http-resilience — embasa: cadeia padrão, de fora para dentro: limite de concorrência, prazo total, retentativa, disjuntor, timeout por tentativa; na cadeia com requisições redundantes, o limite de concorrência fica dentro da repetição, antes do disjuntor.
+- Azure Architecture Center, "Circuit Breaker pattern" — https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker — embasa: retentativa que invoca a operação através do disjuntor e desiste quando ele indica falha não transitória.

@@ -111,12 +111,12 @@ Perder o lease é um evento normal, não uma exceção. Protocolo:
 
 - **Registro de lease por partição**: chave da partição, dono, contador de versão, prazo, checkpoint, estado (livre, ativa, concluída).
 - **Aquisição**: atualização condicional "se livre ou expirada ou meu dono anterior". O contador é incrementado a cada troca.
-- **Renovação**: atualização condicional no contador esperado. Se falhar, a partição foi perdida e o processamento dela cessa.
-- **Cota justa**: cada instância conhece o número de instâncias vivas (por ler os donos distintos dos leases não expirados) e calcula `alvo = ceil(partições / instâncias)`. Instâncias abaixo do alvo adquirem livres, depois podem tomar de instâncias acima do alvo, uma partição por ciclo.
-- **Entrada**: a nova instância encontra poucas partições livres; ela só toma de instâncias acima do alvo, em passos pequenos, para evitar troca em massa.
+- **Renovação**: atualização condicional no contador esperado, que a renovação não altera, e só enquanto a partição progride. Se falhar, a partição foi perdida e o processamento dela cessa.
+- **Cota justa**: cada instância conhece o número de instâncias vivas (por ler os donos distintos dos leases não expirados) e calcula `alvo = ceil(partições / instâncias)`, contando a si mesma ainda que não tenha lease. Instâncias abaixo do alvo adquirem livres e, se não houver, tomam uma partição por ciclo da instância que tem mais, enquanto a diferença entre as duas for de pelo menos duas.
+- **Entrada**: a nova instância encontra poucas partições livres; ela toma das que têm mais, em passos pequenos, para evitar troca em massa.
 - **Saída ordenada**: a instância que sai para os trabalhos, grava checkpoint e libera cada lease; as demais veem partições livres no ciclo seguinte.
 - **Saída por falha**: os leases expiram; a lacuna por partição é de até um prazo, mais o intervalo de varredura das demais instâncias.
-- **Movimento custa**: cada troca perde cache e estado em memória; limite a taxa de redistribuição e adicione histerese (tolerância de uma partição acima do alvo antes de ceder).
+- **Movimento custa**: cada troca perde cache e estado em memória; limite a taxa de redistribuição e adicione histerese: diferença de uma partição entre duas instâncias não dispara troca. Com 10 partições e 3 instâncias, o equilíbrio é 4, 3, 3.
 - **Descoberta de partições novas**: se as partições mudam (divisão, junção), um posto único (líder) cria os registros de lease; uma auditoria periódica detecta lacunas ou sobreposições no espaço coberto e dispara correção. A criação dos registros também deve ser idempotente.
 - **Ordem entre partições pai e filha**: filha só inicia quando o pai foi concluído, registrado no lease.
 - A distribuição de chaves por hash consistente é outro assunto; ver [escalabilidade-e-performance](../escalabilidade-e-performance/).
@@ -222,80 +222,101 @@ Metas: sem lacuna prolongada (nenhum trabalho essencial parado por mais que a me
 
 ## Exemplo agnóstico
 
-Pseudocódigo de um posto de processo único com fencing e perda de lease segura. `armazem.adquirir` e `armazem.renovar` são operações condicionais atômicas que devolvem a versão do lease; a versão é o token de fencing.
+Pseudocódigo de um posto de processo único com fencing e perda de lease segura. `armazem.adquirir` e `armazem.renovar` são operações condicionais atômicas. A versão do lease cresce a cada aquisição, não muda na renovação nem volta atrás na liberação, e serve de token de fencing. `recurso` e `banco` guardam o maior token por posto e recusam token menor na mesma operação da escrita ([tópico 12](./12-locks-distribuidos-leases-e-fencing-tokens.md)).
 
 ```
-const PRAZO        = 30s        // validade do lease
-const INTERVALO    = PRAZO / 3  // renovação
-const MARGEM       = 5s         // maior que a duração máxima de um efeito
+const PRAZO          = 30s        // validade do lease
+const INTERVALO      = PRAZO / 3  // renovação
+const LIMITE_CHAMADA = 2s         // prazo de cada chamada ao armazém de lease
+const LIMITE_EFEITO  = 4s         // prazo de cada efeito externo
+const MARGEM         = 5s         // maior que LIMITE_EFEITO
 
 funcao rodarPosto(nomePosto, identidade, trabalho):
   enquanto aplicacao_ativa:
-    posse = armazem.adquirir(nomePosto, identidade, PRAZO)   // atômico; nulo se ocupado
-    se posse == nulo:
-      dormir(INTERVALO + aleatorio(0, INTERVALO))
-      continuar
-
-    // posse = { versao, inicio_local_monotonico }
-    cancelamento = novoSinalDeCancelamento()
-    tarefaRenovacao = executarJunto(renovar(nomePosto, identidade, posse, cancelamento))
-    tentar:
-      trabalho(posse, cancelamento)      // recebe a posse e o sinal
-    finalmente:
-      cancelamento.acionar()
-      aguardar(tarefaRenovacao)
-      se encerramento_ordenado:
-        armazem.liberar(nomePosto, identidade, posse.versao)   // depois de parar o trabalho
-
-funcao renovar(nome, id, posse, cancelamento):
-  enquanto nao cancelamento.acionado:
-    dormir(INTERVALO)
     t0 = relogio_monotonico()                       // contado do início do pedido
-    ok = armazem.renovar(nome, id, posse.versao, PRAZO)   // condicional na versão
-    se nao ok:
-      cancelamento.acionar()                        // perdeu: parar já
-      retornar
-    posse.valido_ate = t0 + PRAZO                   // nunca a hora da resposta
+    posse = armazem.adquirir(nomePosto, identidade, PRAZO, limite = LIMITE_CHAMADA)
+    se posse == SEM_RESPOSTA:                       // a concessão pode ter ocorrido: verificar
+      posse = armazem.posseVigente(nomePosto, identidade, limite = LIMITE_CHAMADA)
+        // nulo se o dono é outro ou se também não houver resposta; t0 continua o do primeiro pedido
+    se posse != nulo:                               // nulo se ocupado
+      // posse = { nome, identidade, versao, valido_ate, renovar_em }
+      posse.valido_ate = t0 + PRAZO
+      posse.renovar_em = t0 + INTERVALO
+      tentar:
+        trabalho(posse)
+      finalmente:                                   // o trabalho já parou
+        armazem.liberar(nomePosto, identidade, posse.versao, limite = LIMITE_CHAMADA)
+          // condicional na versão: sem efeito se o posto já é de outro
+    se aplicacao_ativa: dormir(INTERVALO + aleatorio(0, INTERVALO))
 
-funcao temposRestante(posse):
+// chamada pelo próprio trabalho, entre unidades: se ele travar, a renovação para junto
+funcao manterPosse(posse):
+  se relogio_monotonico() >= posse.renovar_em:
+    t0 = relogio_monotonico()
+    r = armazem.renovar(posse.nome, posse.identidade, posse.versao, PRAZO, limite = LIMITE_CHAMADA)
+    se r == PERDIDO: retornar falso
+    se r == OK:
+      posse.valido_ate = t0 + PRAZO                 // nunca a hora da resposta
+      posse.renovar_em = t0 + INTERVALO
+    // sem resposta: valido_ate não avança; tenta de novo na próxima chamada
+  retornar tempoRestante(posse) > 0
+
+funcao tempoRestante(posse):
   retornar posse.valido_ate - relogio_monotonico() - MARGEM
 
 // trabalho do líder: idempotente, com checkpoint, fencing e verificação antes do efeito
-funcao trabalhoDoLider(posse, cancelamento):
-  enquanto nao cancelamento.acionado:
-    unidade = proximaUnidadePendente()              // lida do estado durável
+funcao trabalhoDoLider(posse):
+  // registra o token antes de ler o estado: daqui em diante o líder antigo é recusado
+  se recurso.assumir(posse.nome, posse.versao, limite = LIMITE_CHAMADA) != OK: retornar
+  se banco.assumir(posse.nome, posse.versao, limite = LIMITE_CHAMADA) != OK: retornar
+
+  falhas = 0
+  enquanto aplicacao_ativa:
+    unidade = proximaUnidadePendente(limite = LIMITE_CHAMADA)   // lida do estado durável
+    se nao manterPosse(posse): retornar             // perdeu o posto ou a margem: parar
     se unidade == nulo: dormir(1s); continuar
 
-    se temposRestante(posse) <= 0: retornar         // margem esgotada: parar
-    // efeito em recurso externo com token
-    recurso.aplicar(unidade.id, unidade.dados, token = posse.versao)
-      // o recurso recusa se token < maior token já visto, e é idempotente por unidade.id
-    banco.gravarCheckpoint(unidade.id, condicao = "versao_do_lease == " + posse.versao)
-      // gravação condicional: se outro líder já avançou, falha e o laço termina
+    r = recurso.aplicar(posse.nome, unidade.id, unidade.dados,
+                        token = posse.versao, limite = LIMITE_EFEITO)
+      // recusa token menor que o maior já visto e é idempotente por unidade.id
+    se r == TOKEN_ANTIGO: retornar
+    se r == SEM_RESPOSTA:                           // sem checkpoint: a unidade será repetida
+      falhas = falhas + 1
+      se falhas >= MAX_FALHAS: retornar             // sem progresso: cede o posto em vez de renovar
+      continuar
+    falhas = 0
+    se banco.gravarCheckpoint(posse.nome, unidade.id, token = posse.versao,
+                              limite = LIMITE_CHAMADA) == TOKEN_ANTIGO: retornar
 ```
 
 Variante com partições (um lease por partição, com redistribuição por cota):
 
 ```
-ciclo a cada INTERVALO:
-  leases = armazem.listarLeases()
-  vivos  = donosDistintos(leases onde nao expirado)
-  alvo   = teto(totalPartições / max(1, |vivos|))
-  meus   = leases onde dono == eu
+ciclo a cada INTERVALO / 2:
+  // renovar o que é meu, só se a partição progride
+  para cada posse em minhasPosses:
+    se semProgresso(posse, LIMITE_SEM_PROGRESSO) ou nao manterPosse(posse):
+      pararProcessamento(posse); minhasPosses.remover(posse)   // o lease expira sozinho
 
-  // renovar o que é meu
-  para cada p em meus: se nao armazem.renovar(p.chave, eu, p.versao): pararProcessamento(p)
+  leases = armazem.listarLeases()
+  vivos  = donosDistintos(leases onde nao expirado) ∪ {eu}   // conto mesmo sem ter lease
+  alvo   = teto(totalPartições / |vivos|)
 
   // adquirir livres até o alvo
-  se |meus| < alvo:
-    para p em leases onde livre ou expirado, até completar o alvo:
-      armazem.adquirir(p.chave, eu, PRAZO)         // condicional; pode perder a disputa
+  para p em leases onde livre ou expirado, enquanto |minhasPosses| < alvo:
+    assumirPosse(armazem.adquirir(p.chave, eu, PRAZO))         // condicional; pode perder a disputa
 
-  // se ainda abaixo e há donos acima do alvo, tomar UMA partição por ciclo
-  se |meus| < alvo e existeDonoAcimaDoAlvo(leases, alvo):
-    p = escolherParticaoDoMaiorDono(leases)
-    armazem.tomar(p.chave, eu, p.versao)           // condicional na versão atual
+  // sem livres suficientes: tomar UMA partição por ciclo de quem tem mais
+  doador = donoComMaisPartições(leases onde nao expirado)
+  se |minhasPosses| < alvo e quantidade(doador) - |minhasPosses| >= 2:
+    p = escolherParticao(doador)
+    assumirPosse(armazem.tomar(p.chave, eu, p.versao, PRAZO))  // condicional na versão lida; incrementa a versão
 
+  // semProgresso: há trabalho pendente na partição e nada concluído no período
+  // assumirPosse: se obteve, valido_ate e renovar_em contam do início do pedido,
+  //   registra o token no recurso, lê o checkpoint e só então processa
+  // o processamento verifica tempoRestante(posse) antes de cada efeito, como acima;
+  //   valido_ate é lido por ele e escrito pelo ciclo: variável atômica
   // desligamento: parar, checkpoint, liberar cada partição antes de sair
 ```
 

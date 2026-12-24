@@ -103,7 +103,7 @@ relacionados: [mensageria-e-processamento-assincrono/07-particionamento-ordem-e-
 | Originador isolado precisa de contenção imediata | Mover para fila e pool de quarentena | Limite por chave mais severo |
 | Dependência de destino tem capacidade finita | Limite global por dependência além do por originador | Só por originador |
 | Mensagens de uma chave precisam de ordem estrita | Concorrência 1 por chave (ver [07](./07-particionamento-ordem-e-grupos-de-consumidores.md)) | Concorrência N por chave |
-| Backlog enorme após interrupção | Sidelining do antigo, LIFO aproximado, capacidade extra temporária | Esperar drenar em FIFO |
+| Backlog enorme após interrupção | Sem ordem por chave e com dado perecível: sidelining do antigo, LIFO aproximado, capacidade extra temporária | Drenar em FIFO com capacidade extra |
 | Trabalho com perda aceitável (obsolescência) | TTL e descarte | Atraso com transbordamento |
 | Quotas contratuais e modelo de isolamento por inquilino | Seguir [multi-tenancy](../multi-tenancy/) | — |
 | Pool dedicado custa mais que o ganho | Pool compartilhado com reserva mínima e empréstimo | Pool dedicado só para a classe crítica |
@@ -154,7 +154,7 @@ relacionados: [mensageria-e-processamento-assincrono/07-particionamento-ordem-e-
 | Pool dedicado por cliente com capacidade ociosa e operação pesada | Pool compartilhado com reserva; dedicar só em contratos que exigem |
 | Percentil agregado ok, clientes reclamando | Medir atraso por originador |
 | Limite de taxa descartando trabalho que não pode ser perdido | Throttling (atraso) ou transbordamento |
-| Backlog pós-incidente processado em FIFO enquanto dado novo espera | Sidelining do antigo e LIFO aproximado |
+| Backlog pós-incidente processado em FIFO enquanto dado novo espera | Sidelining do antigo e LIFO aproximado, se não há ordem por chave e o dado perde valor com o tempo |
 | Dois identificadores para o mesmo cliente nas mensagens | Normalizar a chave na publicação |
 | Pré-busca grande segurando muitas mensagens de uma chave | Limitar itens em voo por chave e por trabalhador |
 

@@ -143,7 +143,7 @@ funcao chamar(destino, requisicao, prazo, timeout_tentativa, margem = 100 ms):
 # Laço de retentativa com prazo total e timeout por tentativa
 funcao chamar_com_retentativa(destino, req, prazo, p99_9):
     para tentativa em 1..3:
-        se restante(prazo) < p99_9: lancar PrazoExcedido   # sem tempo útil
+        se restante(prazo) <= latencia_minima(destino): lancar PrazoExcedido   # nem a resposta mais rápida caberia
         tente:
             return chamar(destino, req, prazo, timeout_tentativa = p99_9)
         capture Timeout, ErroTransitorio:

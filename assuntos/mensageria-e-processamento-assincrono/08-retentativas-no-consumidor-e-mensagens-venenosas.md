@@ -60,7 +60,7 @@ relacionados: [mensageria-e-processamento-assincrono/04-semanticas-de-entrega-e-
 16. **EVITAR** devolver mensagem à fila com a operação que não incrementa a contagem de entregas, quando se conta com o limite do broker. Porque: o laço passa a ser ilimitado; use a operação de rejeição que conta como falha ou mantenha contagem própria.
 17. **EVITAR** desligar o limite de entregas do broker. Porque: devoluções repetidas desestabilizam a fila.
 18. **EVITAR** retentar quando o prazo do chamador original já expirou ou quando a operação tem efeito colateral sem idempotência. Porque: o resultado seria ignorado ou duplicado.
-19. **EVITAR** que um nível de retentativa retenha mensagens por mais do que a janela de utilidade do dado (por exemplo, atualizar um estado já superado). Porque: reprocessar uma mensagem velha após eventos mais novos pode sobrescrever o estado correto; descarte por expiração ou compare versões.
+19. **EVITAR** que um nível de retentativa retenha mensagens por mais do que a janela de utilidade do dado (por exemplo, atualizar um estado já superado). Porque: reprocessar uma mensagem velha após eventos mais novos pode sobrescrever o estado correto. Descarte por expiração ou por versão só quando a mensagem traz o estado completo da entidade; mudança parcial exige preservar a ordem por chave ([07](./07-particionamento-ordem-e-grupos-de-consumidores.md)).
 
 ## Decisões
 
@@ -122,7 +122,7 @@ relacionados: [mensageria-e-processamento-assincrono/04-semanticas-de-entrega-e-
 | Carga na dependência desproporcional ao tráfego de entrada | Retentativa em várias camadas: manter em um único ponto |
 | Mensagens saudáveis chegam ao destino final | Prazo de confirmação menor que o processamento ou lote grande descartado junto: ajustar prazo, reduzir prefetch |
 | Assinante B reprocessa mensagem já tratada por A | Canal de retentativa compartilhado: um canal por assinante |
-| Estado recente sobrescrito por mensagem antiga reprocessada | Retentativa não bloqueante sem versão: comparar versão ou descartar por expiração |
+| Estado recente sobrescrito por mensagem antiga reprocessada | Retentativa não bloqueante sem versão: com estado completo na mensagem, comparar versão ou descartar por expiração; com mudança parcial, redirecionamento ordenado por chave |
 | Duplicidade de efeito (cobrança, e-mail) após retentativa | Handler sem idempotência: chave de idempotência |
 | Todas as mensagens vão ao destino final de uma vez | Falha sistêmica de dependência classificada como permanente: reclassificar e reprocessar; pausa de consumo |
 | Descarte sem rastro após o último nível | Destino final obrigatório, com motivo e origem |
@@ -155,19 +155,22 @@ funcao consumir(msg, canal_origem):
       enviar(destino_final, msg.bruta, motivo="ENTRADA_INVALIDA", detalhe=erro_entrada)
       confirmar(msg); retornar
 
-  # 3. processamento com idempotência
+  # 3. processamento com idempotência: marca e efeito na mesma transação
   tentar:
-      se ja_processado(chave_idempotencia(dado)): confirmar(msg); retornar
-      processar(dado)                              # efeitos protegidos por chave
-      registrar_processado(chave_idempotencia(dado))
-      confirmar(msg)
-  capturar erro:
+      transacao:
+          se inserir_marca_unica(CONSUMIDOR, chave_idempotencia(dado)):   # violação = duplicata
+              processar(dado)                      # efeito local; do externo, só a intenção (tópico 06)
+  capturar erro:                                   # transação desfeita: a marca some junto
       classe = classificar(erro)                   # TRANSITORIO | PERMANENTE | AMBIGUO
       tentativa = msg.meta.tentativa ou 1
 
       se classe == PERMANENTE:
           enviar(destino_final, msg, motivo=nome(erro), tentativas=tentativa)
-      senao se tentativa >= max_tentativas ou nao orcamento.tentar():
+      senao se disjuntor_aberto(erro.dependencia) ou (tentativa < max_tentativas e nao orcamento.tentar()):
+          pausar_consumo(canal_origem)             # retoma quando a sondagem da dependência passar
+          devolver_com_atraso(msg)                 # não confirma; meta.tentativa não muda
+          retornar
+      senao se tentativa >= max_tentativas:
           enviar(destino_final, msg, motivo="TENTATIVAS_ESGOTADAS", tentativas=tentativa)
       senao:
           nivel = niveis[tentativa - 1]
@@ -176,10 +179,10 @@ funcao consumir(msg, canal_origem):
                           primeira_falha: msg.meta.primeira_falha ou agora(),
                           ultima_causa: nome(erro),
                           momento_alvo: agora() + nivel.atraso_min })
-      confirmar(msg)   # só depois da publicação bem-sucedida: sucesso = estado conclusivo
+  confirmar(msg)       # só depois do commit ou da publicação bem-sucedida: sucesso = estado conclusivo
 ```
 
-Observações do exemplo: a confirmação do original só ocorre depois de a publicação no próximo canal ser durável; se a publicação falhar, o consumidor não confirma e a mensagem é reentregue (por isso o handler é idempotente). Para ordem por chave, acrescente antes do passo 3: `se chave_em_retentativa(dado.chave) então enviar ao nível 1 sem processar`, e a conclusão da retentativa emite o aviso que remove a marca.
+Observações do exemplo: a confirmação do original só ocorre depois de a publicação no próximo canal ser durável; se a publicação falhar, o consumidor não confirma e a mensagem é reentregue (por isso o handler é idempotente). Dependência fora do ar ou orçamento esgotado pausam o canal e deixam as mensagens na origem: nada vai ao destino final por falha que não é da mensagem. Quem decide que a dependência caiu é o disjuntor, alimentado por todas as mensagens e pela sondagem, e não o erro desta: a mensagem que falha sozinha com a dependência saudável conta tentativa e esgota. Se o intermediário também limita entregas, essa devolução não pode contar no limite dele. Para ordem por chave, acrescente antes do passo 3: `se chave_em_retentativa(dado.chave) então enviar ao nível 1 sem processar`, e a conclusão da retentativa emite o aviso que remove a marca.
 
 ## Referências
 

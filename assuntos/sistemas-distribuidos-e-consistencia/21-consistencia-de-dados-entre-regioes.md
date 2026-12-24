@@ -16,7 +16,7 @@ relacionados: [sistemas-distribuidos-e-consistencia/05-cap-e-pacelc, sistemas-di
 - **Coordenação síncrona entre regiões:** consistência forte, latência de escrita (e às vezes de leitura) de pelo menos um RTT inter-regional, e indisponibilidade das operações que perdem contato com o quórum.
 - **Replicação assíncrona entre regiões:** latência local, mas leitores em outras regiões veem estado defasado e, se a região de origem cair, escritas confirmadas e ainda não replicadas podem ser perdidas ou ficar presas.
 
-**Quatro formas de distribuir escritas** (classificação de Abadi): (1) enviar a escrita a todas as réplicas ao mesmo tempo, o que diverge sem um protocolo de ordenação; (2) enviar a escrita a um nó "dono" acordado, que ordena e replica; (3) enviar a um nó arbitrário, que aplica e propaga. Cada uma combinada com replicação síncrona, assíncrona ou mista tem um ponto fixo no espaço consistência × latência. Não existe opção que evite o tradeoff quando a replicação atravessa a WAN.
+**Três formas de distribuir escritas** (classificação de Abadi): (1) enviar a escrita a todas as réplicas ao mesmo tempo, o que diverge sem um protocolo de ordenação; (2) enviar a escrita a um nó "dono" acordado, que ordena e replica; (3) enviar a um nó arbitrário, que aplica e propaga. Cada uma combinada com replicação síncrona, assíncrona ou mista tem um ponto fixo no espaço consistência × latência. Não existe opção que evite o tradeoff quando a replicação atravessa a WAN.
 
 **Dono da escrita (home region, região de origem).** A região que ordena todas as escritas de um registro. Escritas originadas em outra região são encaminhadas ao dono antes de confirmar. A granularidade importa: dono por registro (ou por usuário, tenant, agregado) aproveita a localidade natural das escritas; dono por tabela ou por shard faz muitas escritas pagarem RTT inter-regional. Em carga real de um serviço de dados de usuários, em média 85% das escritas de um registro vinham do mesmo datacenter, o que justifica o dono por registro.
 
@@ -33,7 +33,7 @@ relacionados: [sistemas-distribuidos-e-consistencia/05-cap-e-pacelc, sistemas-di
 | Global forte | Linearizável ou serializável entre regiões | saldo, unicidade global (e-mail, nome de usuário), estoque finito, alocação de identificador escasso, credenciais e revogação | consenso entre regiões, ou dono único síncrono para esse dado |
 | Regional | Forte dentro da região dona, convergente fora | perfil, carrinho, pedido em andamento, configurações do usuário | dono por registro + replicação assíncrona |
 | Local | Sem replicação entre regiões ou descartável | cache, sessão, filas de trabalho regionais, telemetria bruta | sem replicação, ou replicação eventual sem ordem |
-| Convergente sem conflito | Qualquer região escreve, merge determinístico | contadores, conjuntos, marcações, curtidas | tipos replicados livres de conflito ([ver tópico](./17-coordenacao-minima-e-monotonicidade.md)) |
+| Convergente sem conflito | Qualquer região escreve, merge determinístico | contadores, conjuntos, marcações, curtidas | tipos replicados livres de conflito ([ver tópico](./19-crdts.md)) |
 
 Tópicos adjacentes (não cobertos aqui): arquitetura multi-região, ativo-ativo, roteamento geográfico e residência de dados em [resiliência e tolerância a falhas](../resiliencia-e-tolerancia-a-falhas/); RTO e RPO como prática de recuperação de desastre no mesmo assunto; mecânica de replicação de um banco entre regiões em [replicação e réplicas de leitura](../banco-de-dados/17-replicacao-e-replicas-de-leitura.md); CDN e cache de borda em [escalabilidade e performance](../escalabilidade-e-performance/).
 
@@ -150,9 +150,12 @@ function write(region, id, change, idem_key):
         return forward(rec.owner_region, id, change, idem_key)  -- falha vira erro; sem retry em outro dono
     if already_applied(idem_key): return stored_result(idem_key)
     new_version = rec.version + 1
-    durable_commit(region, id, change, new_version)   -- durável na região (zonas) antes de responder
-    publish_to_replication_stream(id, change, new_version)    -- ordem por registro
-    record_origin(id, region)
+    durable_commit atômico, durável na região (zonas) antes de responder:
+        aplicar change com new_version SE version = rec.version E owner_region = region E não congelado
+        gravar resultado de idem_key e origem da escrita
+        gravar entrada (id, change, new_version, idem_key) no log de replicação
+    se a condição falhou: reler e recomeçar           -- outra escrita ou migração de dono venceu
+    -- o fluxo entre regiões lê esse log em ordem por registro; publicar à parte seria escrita dupla
     return ack(new_version)           -- token entregue ao cliente
 
 -- Leitura: local por padrão, condicionada à versão do cliente
@@ -210,7 +213,7 @@ perda_potencial_em_falha      ≈ taxa_de_escrita × atraso_de_replicação_no_m
 
 **Blogs**
 
-- Daniel Abadi, *The Strict Serializability vs. Low Latency Tradeoff* (DBMS Musings, 2019) — https://dbmsmusings.blogspot.com/2019/10 — embasa: para transações arbitrárias, não há como combinar serialização estrita e baixa latência em sistemas geodistribuídos; escritas por consenso entre continentes não passam de ~100 ms; sistemas de referência limitam a distância entre regiões votantes (cerca de mil milhas).
+- Daniel Abadi, *The Strict Serializability vs. Low Latency Tradeoff* (DBMS Musings, 2019) — https://dbmsmusings.blogspot.com/2019/10 — embasa: para transações arbitrárias, não há como combinar serialização estrita e baixa latência em sistemas geodistribuídos; escritas por consenso entre continentes não se completam em menos de ~100 ms; sistemas de referência limitam a distância entre regiões votantes (cerca de mil milhas).
 - Peter Bailis, *Communication Costs in Real-world Networks* — https://www.bailis.org/blog/communication-costs-in-real-world-networks/ — embasa: números de latência (inter-região de 44 a 720 vezes mais lenta que dentro de uma zona; mínimo teórico ~115 ms contra média ~350 ms entre dois continentes; cauda muito acima da média); técnicas que evitam comunicação.
 
 **Sites/guias de referência**

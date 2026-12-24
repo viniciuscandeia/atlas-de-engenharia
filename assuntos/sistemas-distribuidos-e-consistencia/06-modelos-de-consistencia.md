@@ -247,7 +247,8 @@ Teste de histórico para verificar uma alegação de linearizabilidade (esboço)
 histórico = []                     // entradas: (cliente, tipo, chave, valor, t_inicio, t_fim)
 repetir N vezes, em paralelo, com injeção de partição e pausa de nó:
     registrar cada operação com t_inicio e t_fim medidos no cliente
-ok = existe_ordem_total(histórico) tal que
+    sem resposta (tempo esgotado): t_fim = infinito; o efeito pode ocorrer a qualquer momento ou nunca
+ok = existe_ordem_total(histórico, com ou sem cada operação sem resposta) tal que
         - cada leitura devolve a última escrita anterior na ordem
         - se A.t_fim < B.t_inicio então A precede B na ordem
 se não ok: o componente não é linearizável nas condições testadas
@@ -273,6 +274,7 @@ se não ok: o componente não é linearizável nas condições testadas
 **Sites/guias de referência**
 
 - Jepsen, *Consistency Models* — https://jepsen.io/consistency — embasa: modelo como conjunto de históricos legais.
+- Jepsen, *Consistency Models*, seção sobre quedas — https://jepsen.io/consistency/models — embasa: operação que nunca completa é concorrente com todas as posteriores e pode ou não ter efeito.
 - Jepsen, *Linearizable* — https://jepsen.io/consistency/models/linearizable — embasa: definição, restrição de tempo real, escopo de objeto único, indisponível sob partição.
 - Jepsen, *Strict Serializable* — https://jepsen.io/consistency/models/strict-serializable — embasa: serializabilidade estrita implica serializável e linearizável; indisponível.
 - Jepsen, *Serializable* — https://jepsen.io/consistency/models/serializable — embasa: ausência de tempo real e anomalias permitidas (leitura velha, perda de escritas próprias entre transações).

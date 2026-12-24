@@ -85,7 +85,7 @@ Projetar DFs não é só filtrar colunas: com `A → B` e `B → C`, a projeçã
 16. **DEVE** colocar todo esquema transacional em 1FN, 2FN e 3FN no mínimo, e visar BCNF. Porque: elimina as anomalias de atualização, inserção e remoção para DFs.
 17. **DEVE** garantir que toda decomposição seja sem perda de junção: a interseção das partes é chave de pelo menos uma delas. Porque: decomposição com perda produz linhas falsas.
 18. **DEVERIA** preferir decomposições que preservam dependências. Porque: DF que atravessa relações só é verificável por junção a cada escrita, custosa, ou fica sem garantia.
-19. **DEVE**, quando BCNF e preservação de dependências forem incompatíveis, ficar em 3FN e proteger a DF não preservada por outro meio (restrição de unicidade em coluna redundante, verificação por gatilho ou por regra transacional). Porque: 3FN sempre admite decomposição sem perda e com preservação; BCNF nem sempre.
+19. **DEVE**, quando BCNF e preservação de dependências forem incompatíveis, ficar em 3FN e proteger por outro meio a DF cujo determinante não é superchave (tabela do determinante com chave estrangeira composta, verificação por gatilho ou por regra transacional). Porque: 3FN sempre admite decomposição sem perda e com preservação, BCNF nem sempre; mas em 3FN a chave não impede que o mesmo determinante apareça com dois valores.
 20. **DEVE** separar, em relações distintas, fatos multivalorados independentes sobre o mesmo sujeito (4FN). Porque: manter os dois na mesma relação exige produto cartesiano e multiplica linhas a cada inserção.
 21. **DEVERIA** verificar 5FN somente em relações ternárias ou maiores cujas colunas formam chave composta inteira. Porque: é onde dependências de junção aparecem; em relações com chave simples ela é consequência de BCNF.
 22. **DEVE** usar valores atômicos conforme o domínio: se a aplicação consulta ou restringe a parte de um valor (dia de uma data, DDD de um telefone), a parte deve ser coluna; se trata o valor como opaco, pode ficar em uma coluna. Porque: atomicidade é relativa ao uso, não ao formato.
@@ -112,7 +112,7 @@ Projetar DFs não é só filtrar colunas: com `A → B` e `B → C`, a projeçã
 |---|---|---|
 | Existe DF `X → Y` com `X` não superchave e `Y` formado só por colunas primas | Relação está em 3FN mas não em BCNF; decida pela tabela de baixo | Já em BCNF |
 | Decomposição em BCNF preserva todas as DFs | Decomponha em BCNF | Escolha entre as duas linhas abaixo |
-| Redundância residual da 3FN é pequena e a DF perdida pode ser protegida | Fique em 3FN | |
+| Redundância residual da 3FN é pequena e a DF de determinante não chave pode ser protegida | Fique em 3FN | |
 | A redundância da 3FN é grande ou exige nulos para fatos legítimos | Decomponha em BCNF e proteja a DF perdida fora da estrutura | |
 
 Exemplo do caso em que importa: relação `orientação(aluno, orientador, departamento)` com `orientador → departamento` e `(aluno, departamento) → orientador`. Chaves candidatas: `(aluno, departamento)` e `(aluno, orientador)`. Está em 3FN (`departamento` é primo), mas não em BCNF (`orientador` não é superchave). Qualquer decomposição para BCNF perde a DF `(aluno, departamento) → orientador`, porque nenhuma parte contém as três colunas, e a regra "um aluno não tem dois orientadores no mesmo departamento" deixa de ser verificável sem junção. O custo de ficar em 3FN é repetir o departamento a cada par aluno-orientador.
@@ -277,7 +277,15 @@ CHECK ( (tipo = 'empregado' AND salario IS NOT NULL AND limite IS NULL)
      OR (tipo = 'cliente'   AND limite  IS NOT NULL AND salario IS NULL) )
 ```
 
-Caso de 3FN sem BCNF (resolvido em Decisões): `orientacao(aluno, orientador, departamento)`. Se a regra "um aluno não tem dois orientadores no mesmo departamento" precisa ser garantida, manter a relação inteira em 3FN e declarar unicidade em `(aluno, departamento)` preserva a regra; a repetição de `departamento` por orientador passa a ser aceita e registrada.
+Caso de 3FN sem BCNF (resolvido em Decisões): `orientacao(aluno, orientador, departamento)`. Se a regra "um aluno não tem dois orientadores no mesmo departamento" precisa ser garantida, manter a relação inteira em 3FN e declarar unicidade em `(aluno, departamento)` preserva a regra. Falta proteger `orientador -> departamento`, que essa chave não cobre; a tabela do determinante com FK composta impede que o mesmo orientador apareça em dois departamentos:
+
+```
+orientador (orientador, departamento)         PK orientador; UNIQUE (orientador, departamento)
+orientacao (aluno, orientador, departamento)  PK (aluno, departamento);
+                                              FK (orientador, departamento) -> orientador (orientador, departamento)
+```
+
+A repetição de `departamento` permanece, mas não pode mais divergir.
 
 ## Referências
 

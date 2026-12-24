@@ -45,7 +45,7 @@ Leia primeiro as regras-núcleo. Abra o tópico indicado só quando a tarefa toc
 | 13 | [Execução exclusiva e eleição de líder](13-execucao-exclusiva-e-eleicao-de-lider-na-aplicacao.md) | Líder, posse de partições, item reivindicado, janelas de dois líderes, implantações | Job agendado único, consumidor exclusivo, partições |
 | 14 | [Máquinas de estado explícitas](14-maquinas-de-estado-explicitas.md) | Tabela de transições, escrita condicional, idempotência, eventos fora de ordem, evolução | Entidade com status, booleanos demais, pedido, pagamento |
 | 15 | [Diagnóstico de problemas de concorrência](15-diagnostico-de-problemas-de-concorrencia.md) | Sintomas por família, dumps, off-CPU, detectores dinâmicos, reprodução determinística | Incidente de lentidão, travamento ou dado corrompido |
-| 16 | [Antipadrões e critérios de escolha](16-antipadroes-e-criterios-de-escolha-em-concorrencia.md) | Ordem de preferência, tabelas de decisão, 16 antipadrões, checklists | Planejar ou revisar qualquer desenho concorrente |
+| 16 | [Antipadrões e critérios de escolha](16-antipadroes-e-criterios-de-escolha-em-concorrencia.md) | Ordem de preferência, tabelas de decisão, 17 antipadrões, checklists | Planejar ou revisar qualquer desenho concorrente |
 
 ## Ordem de leitura sugerida
 

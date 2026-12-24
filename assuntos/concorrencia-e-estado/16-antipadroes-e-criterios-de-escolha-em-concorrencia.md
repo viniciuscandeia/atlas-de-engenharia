@@ -168,12 +168,13 @@ Responda na ordem. A primeira resposta que servir encerra a busca.
 Roteiro de decisão aplicado a um serviço de pagamentos replicado que precisa evitar cobrança dupla.
 
 ```
-# Estado: Pagamento { id, versao, estado, valor }
+# Estado: Pagamento { id, versao, estado, valor, chave_idempotencia, iniciado_em }
 # estado ∈ {CRIADO, AUTORIZANDO, AUTORIZADO, CAPTURADO, FALHOU}
 # Transições válidas:
 #   CRIADO -> AUTORIZANDO -> AUTORIZADO -> CAPTURADO
-#   AUTORIZANDO -> FALHOU
-# Todo outro par é inválido (CAPTURADO é terminal).
+#   AUTORIZANDO -> FALHOU       (só por recusa explícita)
+# Todo outro par é inválido (CAPTURADO e FALHOU são terminais).
+# AUTORIZANDO sem desfecho após 1 min: a reconciliação resolve com o gateway.
 
 # Classificação do estado:
 #   - Pagamento: compartilhado entre instâncias -> coordenar no armazenamento (degrau 3)
@@ -181,23 +182,40 @@ Roteiro de decisão aplicado a um serviço de pagamentos replicado que precisa e
 #   - Cache de leitura local: confinado à instância, descartável, nunca fonte de decisão (degrau 1)
 
 funcao autorizar(pagamento_id, chave_idempotencia):
-    # Transição condicional: só uma instância vence
+    # Transição condicional: só uma instância vence. A chave fica gravada antes da chamada.
     linhas = armazenamento.executar(
-        "UPDATE pagamento SET estado = 'AUTORIZANDO', versao = versao + 1
-          WHERE id = :id AND estado = 'CRIADO'", id = pagamento_id)
+        "UPDATE pagamento SET estado = 'AUTORIZANDO', versao = versao + 1,
+                chave_idempotencia = :chave, iniciado_em = agora()
+          WHERE id = :id AND estado = 'CRIADO'", chave_idempotencia, id = pagamento_id)
     se linhas == 0:
-        # outra instância já assumiu, ou estado inválido: ler e decidir
+        # outra instância já assumiu, ou repetição do pedido: ler e responder o que existe
         atual = armazenamento.ler(pagamento_id)
-        retorne resultado_idempotente(atual, chave_idempotencia)
+        se atual.chave_idempotencia != chave_idempotencia: retorne ERRO_CHAVE_DIFERENTE
+        retorne atual.estado                           # AUTORIZANDO = em andamento, consulte depois
+    retorne concluir(pagamento_id, chave_idempotencia)
 
-    # Chamada externa FORA de qualquer lock, com prazo e idempotência
-    resposta = gateway.autorizar(pagamento_id, chave_idempotencia, prazo = 3s)
+funcao concluir(pagamento_id, chave):                  # pode repetir e rodar em paralelo
+    # Chamada externa FORA de qualquer lock, com prazo. Mesma chave = mesmo desfecho no gateway.
+    resposta = gateway.autorizar(pagamento_id, chave, prazo = 3s)
+    escolha resposta:
+        APROVADA:     destino = AUTORIZADO
+        RECUSADA:     destino = FALHOU
+        SEM_RESPOSTA: retorne AUTORIZANDO              # prazo ou transporte: desconhecido, não é falha
 
-    destino = AUTORIZADO se resposta.ok senão FALHOU
     linhas = armazenamento.executar(
         "UPDATE pagamento SET estado = :destino, versao = versao + 1
           WHERE id = :id AND estado = 'AUTORIZANDO'", destino, id = pagamento_id)
-    se linhas == 0: registrar_anomalia(pagamento_id)   # nunca engolir
+    atual = armazenamento.ler(pagamento_id)
+    se linhas == 0 e nao (atual.estado == destino
+                          ou (destino == AUTORIZADO e atual.estado == CAPTURADO)):
+        registrar_anomalia(pagamento_id)               # desfechos divergentes; nunca engolir
+    retorne atual.estado
+
+# Resolve queda no meio e resposta perdida
+funcao reconciliar():
+    para p em pagamentos onde estado = 'AUTORIZANDO' e iniciado_em < agora() - 1 min:
+        se idade(p) > validade da chave no gateway: alertar(p); continuar   # repetir poderia cobrar de novo
+        concluir(p.id, p.chave_idempotencia)
 
 # Retentativa de conflito: limitada, com recuo e jitter, em uma só camada
 funcao com_retentativa(operacao, maximo = 4):
@@ -207,14 +225,16 @@ funcao com_retentativa(operacao, maximo = 4):
         dormir(aleatorio(0, min(teto, base * 2^n)))    # jitter
     retorne ERRO_CONFLITO_PERSISTENTE                  # tratado pelo chamador
 
-# Tarefa de reconciliação periódica (um só executor por vez):
+# Execução periódica de reconciliar() (um só executor por vez):
 #   eficiência: a tarefa é idempotente; lock aproximado com lease evita trabalho repetido
 #   correção: não depende do lock; cada passo usa a transição condicional acima
-#   Se a correção dependesse do lock, o armazenamento teria de rejeitar token antigo:
-#       UPDATE ... WHERE id = :id AND token_cerca <= :meu_token
+#   Se a correção dependesse do lock, o armazenamento teria de rejeitar token antigo
+#   na mesma transação da escrita (tópico 12):
+#       UPDATE cerca SET maior_token = :meu_token
+#        WHERE nome_lock = 'reconciliacao' AND maior_token <= :meu_token   -- 0 linhas: rejeitar
 ```
 
-Observações: (1) nenhuma região crítica em memória cobre mais de uma instância; (2) a chamada externa não segura lock nem transação aberta; (3) a transição inválida é rejeitada pelo armazenamento, não por convenção; (4) a duplicação da tarefa periódica é tolerada por idempotência.
+Observações: (1) nenhuma região crítica em memória cobre mais de uma instância; (2) a chamada externa não segura lock nem transação aberta; (3) a transição inválida é rejeitada pelo armazenamento, não por convenção; (4) a duplicação da tarefa periódica é tolerada por idempotência; (5) prazo esgotado não vira `FALHOU`: o pagamento fica em `AUTORIZANDO` até o gateway dar resposta explícita.
 
 ## Referências
 

@@ -176,11 +176,13 @@ Serviço de pedidos chama três dependências (pagamento, estoque, recomendaçã
 # Configuração declarativa dos compartimentos
 compartimento pagamento:
   tipo: pool_dedicado          # cliente de rede pode travar sem cancelar
-  threads: 12                  # R=150/s * L=60ms = 9 -> margem ~1,3
+  threads: 14                  # R=150/s * L=60ms = 9 -> margem ~1,5
   fila_max: 4
   espera_max_ms: 50
   timeout_chamada_ms: 800
-  ao_rejeitar: erro_rapido("pagamento_indisponivel")
+  ao_rejeitar: erro_rapido("pagamento_indisponivel")    # nada foi enviado
+  ao_estourar: resultado_desconhecido_e_reconciliar     # a cobrança pode ter ocorrido: consultar o estado
+                                                        # ou reenviar com a mesma chave de idempotência
 
 compartimento estoque:
   tipo: semaforo               # cliente assíncrono com timeout confiável
@@ -188,6 +190,7 @@ compartimento estoque:
   espera_max_ms: 0
   timeout_chamada_ms: 400
   ao_rejeitar: usar_ultimo_valor_em_cache_ou_erro_rapido
+  ao_estourar: usar_ultimo_valor_em_cache_ou_erro_rapido   # só consulta, sem efeito colateral
 
 compartimento recomendacao:    # não crítico
   tipo: semaforo
@@ -195,6 +198,7 @@ compartimento recomendacao:    # não crítico
   espera_max_ms: 0
   timeout_chamada_ms: 150
   ao_rejeitar: omitir_bloco_na_resposta
+  ao_estourar: omitir_bloco_na_resposta
 
 compartimento lote_conciliacao: # não crítico, tolera atraso
   tipo: pool_dedicado
@@ -202,6 +206,7 @@ compartimento lote_conciliacao: # não crítico, tolera atraso
   fila_max: 100                # com idade máxima
   idade_max_s: 3600
   ao_rejeitar: adiar_para_proxima_janela
+  ao_estourar: adiar_para_proxima_janela       # a conciliação é reexecutável
 
 # Reserva global: a soma dos limites cabe no recurso físico
 assert pagamento.threads + lote.threads + folga_trabalho_proprio <= threads_do_processo
@@ -216,7 +221,7 @@ funcao chamar(compartimento c, operacao op, prazo_restante):
     retornar op.executar(timeout = min(c.timeout, prazo_restante))
   senao em timeout:
     metrica.incrementar(c.nome, "timeout")
-    retornar c.ao_rejeitar()
+    retornar c.ao_estourar()                   # já foi enviada: timeout não é rejeição
   finalmente:
     c.liberar(permissao)
 

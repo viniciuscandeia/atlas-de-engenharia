@@ -51,7 +51,7 @@ Limitações que a aplicação precisa conhecer:
 
 - A tabela é **piso mínimo**, não implementação. Um banco pode oferecer mais do que o nível declara (por exemplo, repeatable read que também impede phantom).
 - A definição por três fenômenos é incompleta: ignora dirty write, lost update, read skew e write skew. Um nível "serializable" que apenas impeça os três fenômenos ainda pode produzir resultados não serializáveis.
-- O nome **repeatable read** é usado com significados diferentes: em um banco é snapshot isolation (que permite write skew); em outro, bloqueio que impede lost update mas pode ter comportamento diferente em leituras só de leitura; em outro ainda, equivale a serializable. Nunca presuma garantia pelo nome.
+- O nome **repeatable read** é usado com significados diferentes: em um banco é snapshot isolation (que permite write skew); em outro, bloqueio que impede lost update mas pode ter comportamento diferente em leituras só de leitura; em outro, é leitura por instantâneo **sem** detecção de conflito de escrita: a segunda escrita espera o lock e sobrescreve, então lost update e write skew passam, e só leituras com bloqueio (`FOR UPDATE`/`FOR SHARE`) protegem; em outro ainda, equivale a serializable. Nunca presuma garantia pelo nome.
 - Alguns bancos tratam o nível "serializable" como snapshot isolation, que **não** é serializável.
 
 ### Implementações
@@ -78,7 +78,7 @@ Em SI e SSI o banco pode abortar uma transação válida porque ela conflita com
 1. **DEVE** conhecer, por escrito, o nível de isolamento padrão do banco usado e o que ele permite, e testar com cenários reais de concorrência em vez de confiar no nome do nível. Porque: nomes iguais escondem garantias diferentes entre bancos.
 2. **DEVE** tratar toda leitura-modificação-escrita (ler valor, calcular na aplicação, escrever) como candidata a lost update e escolher explicitamente a defesa: atualização atômica no próprio comando, bloqueio de leitura para escrita, controle otimista por versão ou nível que detecte o conflito. Porque: em read committed o padrão perde atualizações silenciosamente.
 3. **DEVE** preferir `UPDATE t SET x = x + 1 WHERE ...` (cálculo dentro do banco) a ler, somar na aplicação e escrever. Porque: o comando é atômico e dispensa isolamento forte para esse caso.
-4. **DEVE** proteger invariantes que dependem de várias linhas (somas, "pelo menos um", contagens, reservas por faixa) com uma de: nível serializable, bloqueio de uma linha-guarda comum, constraint declarativa ou restrição de unicidade que torne o conflito físico. Porque: snapshot isolation e read committed deixam write skew passar.
+4. **DEVE** proteger invariantes que dependem de várias linhas (somas, "pelo menos um", contagens, reservas por faixa) com uma de: nível serializable, **atualização** de uma linha-guarda comum como primeiro comando da transação, constraint declarativa ou restrição de unicidade que torne o conflito físico. Porque: snapshot isolation e read committed deixam write skew passar, e sob instantâneo fixo só travar a linha-guarda não basta: quem esperou o lock continua lendo o instantâneo antigo (ver regra 16).
 5. **DEVE** implementar nova tentativa para falhas de serialização e conflito de escrita (reexecutar a transação **inteira**, com limite de tentativas, atraso com backoff e jitter). Porque: nesses níveis o aborto é parte do contrato.
 6. **DEVE** garantir que o corpo da transação seja seguro para reexecução: sem efeitos externos irreversíveis (e-mail, chamada HTTP, publicação de mensagem) dentro dela, ou com idempotência. Porque: a nova tentativa repete tudo o que está dentro.
 7. **DEVE** manter transações curtas e restritas ao que a integridade exige; nenhuma chamada de rede, espera de usuário ou processamento pesado entre BEGIN e COMMIT. Porque: transação longa segura versões antigas e bloqueios, aumenta conflitos e abortos, e esgota conexões.
@@ -101,10 +101,10 @@ Em SI e SSI o banco pode abortar uma transação válida porque ela conflita com
 | Se | Faça | Senão |
 |---|---|---|
 | Operação é incremento, decremento ou ajuste simples de uma linha | Atualização atômica no comando (`x = x + d`) em read committed | Veja a linha seguinte |
-| Leitura-modificação-escrita sobre linha única com lógica na aplicação | Leitura com bloqueio de escrita (`SELECT ... FOR UPDATE`) ou coluna de versão com `WHERE versao = :lida` e checagem de linhas afetadas | Subir para nível com detecção (SI com first-committer-wins) e repetir em caso de aborto |
-| Invariante envolve várias linhas lidas e escritas em itens diferentes (write skew) | Serializable com nova tentativa | Linha-guarda comum bloqueada antes da checagem, ou constraint declarativa/unicidade |
+| Leitura-modificação-escrita sobre linha única com lógica na aplicação | Leitura com bloqueio de escrita (`SELECT ... FOR UPDATE`) ou coluna de versão com `WHERE versao = :lida` e checagem de linhas afetadas | Subir para nível com detecção (SI com first-committer-wins), só se o teste de lost update (P4) confirmar que o banco aborta a segunda escrita nesse nível, e repetir em caso de aborto |
+| Invariante envolve várias linhas lidas e escritas em itens diferentes (write skew) | Serializable com nova tentativa | Linha-guarda comum **atualizada** como primeiro comando da transação (só travá-la vale apenas em read committed), ou constraint declarativa/unicidade |
 | Invariante é de unicidade ou de integridade referencial | Constraint declarativa | Bloqueio ou serializable, só se a regra não for declarável |
-| Invariante é "inserção não pode coincidir com faixa" (reserva de horário, intervalo) | Constraint de exclusão/unicidade sobre o intervalo, se o banco suportar | Serializable, ou bloqueio de linha-guarda do recurso |
+| Invariante é "inserção não pode coincidir com faixa" (reserva de horário, intervalo) | Constraint de exclusão/unicidade sobre o intervalo, se o banco suportar | Serializable, ou atualização da linha-guarda do recurso como primeiro comando da transação |
 | Relatório ou exportação que precisa de visão consistente de várias tabelas | Transação somente leitura em instantâneo (repeatable read/SI) ou serializable somente leitura com snapshot seguro | Réplica com atraso conhecido, aceitando a defasagem |
 | Consulta isolada que lê uma linha, sem decisão posterior | Read committed (autocommit) | n/a |
 | Alta contenção sobre poucos itens ("hot row") e taxa de aborto alta | Reduzir a janela da transação, serializar acesso à linha quente (fila, bloqueio explícito curto) ou usar atualização atômica | Reavaliar a modelagem; ver [locks e contenção](./13-locks-e-contencao-no-banco.md) |
@@ -132,7 +132,7 @@ Em SI e SSI o banco pode abortar uma transação válida porque ela conflita com
 **Ao revisar**
 
 - [ ] Nenhuma leitura-modificação-escrita sem defesa explícita contra lost update.
-- [ ] Nenhum padrão "checar e agir" sobre conjunto de linhas abaixo de serializable sem linha-guarda ou constraint.
+- [ ] Nenhum padrão "checar e agir" sobre conjunto de linhas abaixo de serializable sem linha-guarda atualizada ou constraint.
 - [ ] Nenhuma chamada de rede, espera de usuário ou tarefa pesada dentro da transação.
 - [ ] A tentativa de reexecução refaz a transação inteira, incluindo as leituras.
 - [ ] Erros de serialização, de deadlock e de unicidade concorrente são distinguidos de erros de validação e de bugs.
@@ -145,14 +145,14 @@ Em SI e SSI o banco pode abortar uma transação válida porque ela conflita com
 | Sinal observável | Correção |
 |---|---|
 | Saldo, estoque ou contador "perde" incrementos sob carga | Atualização atômica no comando, bloqueio de leitura para escrita ou versão otimista |
-| Duas operações concorrentes violam uma regra que cada uma checou antes de escrever (plantão vazio, estoque negativo, reserva dupla) | Serializable com nova tentativa, linha-guarda bloqueada ou constraint declarativa |
+| Duas operações concorrentes violam uma regra que cada uma checou antes de escrever (plantão vazio, estoque negativo, reserva dupla) | Serializable com nova tentativa, linha-guarda atualizada antes da checagem ou constraint declarativa |
 | Soma de duas contas ou relatório não bate durante uma transferência | Ler em instantâneo único (transação de leitura em repeatable read/SI ou serializable somente leitura) |
 | Transação aberta enquanto chama serviço externo ou espera resposta do usuário | Fazer o trabalho externo antes do BEGIN ou depois do COMMIT, usar reserva/estado intermediário curto |
 | Conexões em "idle in transaction" e tabelas inchando por versões antigas | Fechar transações ao fim do caso de uso, timeout de ociosidade, revisar escopo implícito de ORM |
 | Erro de serialização exibido ao usuário ou tratado como falha fatal | Capturar `40001`, reexecutar a transação inteira com limite e backoff |
 | Nova tentativa só repete o último comando | Reexecutar desde o BEGIN, relendo os dados |
 | Tentativa repete um envio de e-mail ou cobrança | Mover efeito para depois do commit ou torná-lo idempotente |
-| Transação pega e solta bloqueio de linha mas outro processo insere linha nova que invalida a checagem | Bloqueio de linha não cobre linhas inexistentes; usar linha-guarda, constraint ou serializable |
+| Transação pega e solta bloqueio de linha mas outro processo insere linha nova que invalida a checagem | Bloqueio de linha não cobre linhas inexistentes; usar linha-guarda atualizada, constraint ou serializable |
 | Toda a aplicação em serializable e vazão desaba por aborts | Restringir serializable às transações com invariantes multilinha; usar atualização atômica no resto |
 | Toda a aplicação em read committed "porque funciona em teste" | Teste intercalado dirigido; elevar nível ou usar mecanismo explícito nos pontos críticos |
 | Rollback do ORM não desfaz efeito esperado (contador de sequência, cache) | Sequências e efeitos fora do banco não são transacionais; não depender deles para ausência de lacunas |
@@ -221,12 +221,17 @@ FUNÇÃO sair_do_plantao(eu):
       ROLLBACK; esperar(backoff_com_jitter(tentativa))
   FALHAR("conflito persistente")
 
--- (b) Linha-guarda: toda decisão sobre o grupo bloqueia a mesma linha antes de checar
+-- (b) Linha-guarda: toda decisão sobre o grupo ATUALIZA a mesma linha, como primeiro comando
+--     (dentro do mesmo laço de nova tentativa de (a), por causa do 40001)
 BEGIN
-  SELECT * FROM grupo_plantao WHERE id = :g FOR UPDATE      -- serializa os decisores
+  UPDATE grupo_plantao SET versao = versao + 1 WHERE id = :g   -- serializa os decisores
   qtd = SELECT COUNT(*) FROM plantao WHERE grupo = :g AND ativo = true
-  SE qtd >= 2 ENTÃO UPDATE plantao SET ativo = false WHERE pessoa = :eu
+  SE qtd >= 2 ENTÃO UPDATE plantao SET ativo = false WHERE pessoa = :eu AND grupo = :g
 COMMIT
+-- Read committed: a segunda transação espera a primeira e o COUNT roda com instantâneo novo: lê 1 e não desativa.
+-- Snapshot isolation: a segunda espera e aborta com 40001, porque a linha-guarda mudou; a repetição lê 1.
+-- Trocar o UPDATE por SELECT ... FOR UPDATE só funciona em read committed: sob instantâneo fixo no primeiro
+-- comando, a segunda obtém o lock sem erro, conta no instantâneo antigo (lê 2) e o write skew acontece.
 ```
 
 ### 3. Anomalia de leitura inconsistente (read skew)
@@ -280,9 +285,9 @@ ESPERADO sob garantia X: S2 falha com 40001 ou fica bloqueada, e o estado final 
 
 **Sites/guias de referência**
 
-- Documentação do PostgreSQL, *Transaction Isolation* — https://www.postgresql.org/docs/current/transaction-iso.html — embasa: fenômenos do padrão, read committed com reavaliação de linhas, repeatable read como snapshot isolation com erro de serialização, serializable com SSI e conselhos de nova tentativa e transações curtas.
+- Documentação do PostgreSQL, *Transaction Isolation* — https://www.postgresql.org/docs/current/transaction-iso.html — embasa: fenômenos do padrão, read committed com reavaliação de linhas, repeatable read como snapshot isolation com instantâneo fixado no primeiro comando e erro de serialização só quando a outra transação alterou a linha (não quando só a travou), serializable com SSI e conselhos de nova tentativa e transações curtas.
 - Documentação do PostgreSQL, *Explicit Locking* — https://www.postgresql.org/docs/current/explicit-locking.html — embasa: bloqueio de leitura para escrita (FOR UPDATE) contra lost update e seus limites sob repeatable read e serializable.
 - PostgreSQL Wiki, *SSI* — https://wiki.postgresql.org/wiki/SSI — embasa: exemplos de write skew, relatório em lote, nova tentativa e não determinismo de qual transação falha.
 - Documentação do MySQL, *InnoDB Transaction Isolation Levels* — https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html — embasa: padrão repeatable read com bloqueios de intervalo, read committed sem bloqueio de intervalo, serializable que converte leituras em leituras com bloqueio, diferenças de implementação.
-- Hermitage (repositório de testes), Martin Kleppmann — https://github.com/ept/hermitage — embasa: catálogo de anomalias (G0, G1a, G1b, G1c, OTV, PMP, P4, G-single, G2-item, G2) e tabela de comparação entre bancos.
+- Hermitage (repositório de testes), Martin Kleppmann — https://github.com/ept/hermitage — embasa: catálogo de anomalias (G0, G1a, G1b, G1c, OTV, PMP, P4, G-single, G2-item, G2) e tabela de comparação entre bancos, incluindo o repeatable read por instantâneo que não impede lost update.
 - Jepsen, *Snapshot Isolation* — https://jepsen.io/consistency/models/snapshot-isolation — embasa: definição de SI, first-committer-wins, anomalias proibidas e permitidas, relação com serializabilidade.

@@ -231,10 +231,12 @@ função escrever(chave, valor):
 
 função ler(chave):
     v = memtable.achar(chave)
+    se v != nulo: retornar v           # escrita mais recente; pode ser lápide
     para arquivo em arquivos_do_mais_novo_ao_mais_velho(chave):
         se filtro(arquivo).pode_conter(chave):          # evita I/O em ausentes
             v = arquivo.buscar(chave)
             se v != nulo: retornar v   # PUT ou marca de remoção (lápide)
+    retornar nulo
 
 processo compactar():                   # em segundo plano
     escolher arquivos sobrepostos; fundir por chave;

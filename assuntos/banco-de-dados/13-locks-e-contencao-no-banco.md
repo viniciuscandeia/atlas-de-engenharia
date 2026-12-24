@@ -95,6 +95,7 @@ O banco só garante atomicidade do teste-e-escrita; quem interpreta "0 linhas af
 18. **EVITAR** `FOR UPDATE` em `SELECT` com agregação, `DISTINCT`, `GROUP BY` ou operações de conjunto (geralmente proibido) e `ORDER BY` em nível de isolamento baixo sem entender que as linhas podem sair fora de ordem após o desbloqueio. Porque: o lock é aplicado depois da ordenação; valores de ordenação podem mudar enquanto esperava.
 19. **EVITAR** usar a tabela de trabalho (fila) com transações longas rodando no mesmo banco, inclusive em réplicas com feedback de snapshot. Porque: versões mortas não podem ser removidas e cada varredura da fila passa a pular lixo.
 20. **EVITAR** depender de qual transação será a vítima do deadlock. Porque: o critério é interno e instável.
+21. **DEVE** tornar idempotente o processamento de item reivindicado com prazo, conferir linhas afetadas ao concluir e ao renovar, e usar prazo maior que o pior caso do lote ou renovado por batimento. Porque: worker lento perde a reivindicação e outro processa o mesmo item; a entrega é ao menos uma vez. Ver [consumidores idempotentes](../mensageria-e-processamento-assincrono/06-consumidores-idempotentes-e-deduplicacao.md) e [leases e fencing](../concorrencia-e-estado/12-locks-distribuidos-leases-e-fencing-tokens.md).
 
 ## Decisões
 
@@ -104,7 +105,7 @@ O banco só garante atomicidade do teste-e-escrita; quem interpreta "0 linhas af
 | Conflito frequente ou retentativa cara (saldo, estoque, reserva) | `SELECT ... FOR UPDATE` dentro de transação curta, na ordem canônica | Considerar atualização atômica em um comando (`SET x = x - n WHERE x >= n`) sem ler antes |
 | Cálculo é uma única expressão sobre a linha | Atualização atômica no comando, sem lock explícito | Ler-modificar-escrever com versão ou `FOR UPDATE` |
 | Vários consumidores tiram itens de uma tabela-fila | `FOR UPDATE SKIP LOCKED ... LIMIT n` em transação curta; marcar como em processamento e commitar logo | Se precisa de ordem estrita global, um único consumidor ou partição por chave |
-| Item de fila precisa de processamento longo | Reivindicar (status + dono + prazo) em transação curta, processar fora, concluir em outra transação, recuperar prazos vencidos | Manter o lock por todo o processamento só se for curto e o motor tolerar |
+| Item de fila precisa de processamento longo | Reivindicar (status + dono + prazo) em transação curta, processar fora de forma idempotente, concluir em outra transação conferindo linhas afetadas, recuperar prazos vencidos | Manter o lock por todo o processamento só se for curto e o motor tolerar |
 | Operação pode ser pulada ou recusada se ocupada | `NOWAIT`, responder "ocupado" | timeout de espera por lock com repetição |
 | Exclusão mútua de tarefa lógica sem linha natural | Lock advisory de transação | Linha-semáforo com `FOR UPDATE` quando precisa de auditoria/estado |
 | Atualização em lote de várias linhas | Ordenar chaves e atualizar na mesma ordem; lotes pequenos | Se a ordem for impossível, aceitar e repetir após deadlock |
@@ -139,7 +140,7 @@ O banco só garante atomicidade do teste-e-escrita; quem interpreta "0 linhas af
 - [ ] Nenhum `FOR UPDATE` sem índice de apoio na condição.
 - [ ] Lotes ordenados antes de atualizar; sem leitura compartilhada seguida de promoção.
 - [ ] Nenhum `LOCK TABLE`/DDL sem timeout de espera por lock e repetição em caminho com tráfego.
-- [ ] Consumidor de fila não segura transação durante o trabalho longo.
+- [ ] Consumidor de fila não segura transação durante o trabalho longo, processa de forma idempotente e confere linhas afetadas ao concluir.
 - [ ] Nenhuma sessão fica "ociosa em transação" por mais que o limite; pool não vaza conexão com transação aberta.
 - [ ] Locks advisory por sessão não são usados com pool de conexões sem liberação garantida.
 - [ ] Testes de concorrência (duas sessões intercaladas) cobrem o cenário de conflito.
@@ -195,22 +196,27 @@ se n = 0: conflito -> reler, mostrar diferença, pedir nova confirmação
 **3. Consumidor de fila sem contenção (reivindicar curto, processar fora).**
 
 ```
+reivindicacao = identificador_unico()    -- novo a cada reivindicação, não por worker
 BEGIN
   t = SELECT id FROM tarefa
        WHERE status = 'pendente'
        ORDER BY criada_em
        LIMIT 10
        FOR UPDATE SKIP LOCKED
-  UPDATE tarefa SET status = 'em_processamento', dono = :worker,
-                    prazo = agora() + intervalo
+  UPDATE tarefa SET status = 'em_processamento', dono = :reivindicacao,
+                    prazo = agora() + intervalo      -- maior que o pior caso do lote
    WHERE id IN (t.ids)
 COMMIT                                   -- lock liberado em milissegundos
 
-processar(t)                             -- fora da transação
+para cada id em t:                       -- fora da transação
+  processar(id, chave_idempotencia = id) -- pode repetir: queda antes de concluir ou prazo vencido
+  n = UPDATE tarefa SET status = 'concluida' WHERE id = :id AND dono = :reivindicacao
+  se n = 0: perdeu a reivindicação; registrar possível duplicidade e parar o lote
 
-BEGIN
-  UPDATE tarefa SET status = 'concluida' WHERE id = :id AND dono = :worker
-COMMIT
+-- batimento, se o trabalho puder passar do prazo
+n = UPDATE tarefa SET prazo = agora() + intervalo
+     WHERE dono = :reivindicacao AND status = 'em_processamento'
+se n = 0: parar o lote                   -- não resta item em posse deste worker
 
 -- recuperação de abandonados (job periódico)
 UPDATE tarefa SET status = 'pendente', dono = NULL

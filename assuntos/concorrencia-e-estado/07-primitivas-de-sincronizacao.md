@@ -76,7 +76,7 @@ Escopo: primitivas de exclusão e coordenação **dentro de um processo**. Fora 
 24. **EVITAR** confiar em ordem de despertar, justiça ou FIFO que a primitiva não documenta. Porque: a ordem varia entre implementações e versões.
 25. **EVITAR** reusar uma barreira ou latch de uso único após quebra por erro ou tempo esgotado sem reiniciá-lo explicitamente. Porque: esperadores recebem erro de barreira quebrada e o resto do grupo trava ou falha em cascata.
 26. **EVITAR** reter lock de thread através de ponto de suspensão em código cooperativo. Porque: o lock fica preso por toda a E/S e outra tarefa na mesma thread pode esperar por ele e travar o laço.
-27. **DEVERIA** usar o equivalente cooperativo do lock (próprio do modelo) em código assíncrono e mantê-lo apenas em trechos **sem** pontos de suspensão. Porque: sem suspensão no meio, o trecho já é atômico em relação a outras tarefas da mesma thread, e o lock só é necessário quando a invariante atravessa uma suspensão.
+27. **DEVERIA** dispensar o lock em trecho **sem** ponto de suspensão acessado por tarefas da mesma thread, e usar o lock cooperativo (próprio do modelo) só quando a invariante atravessa uma suspensão, com seção curta e prazo. Porque: sem suspensão no meio, o trecho já é atômico entre essas tarefas; com suspensão, outra tarefa pode intercalar e ver a invariante quebrada.
 
 ## Decisões
 

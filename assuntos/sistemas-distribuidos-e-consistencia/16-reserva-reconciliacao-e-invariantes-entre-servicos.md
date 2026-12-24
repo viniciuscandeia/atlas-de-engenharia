@@ -172,16 +172,26 @@ tarefa periódica varrer_expiradas():
 Orquestração do consumidor (try-confirm-cancel) com desculpa quando a promessa não pode ser cumprida:
 
 ```
-função comprar(pedido_id, itens, pagamento):
-  reservas = []
-  para cada item: r = dono_estoque.reservar(chave(pedido_id,item), ..., ttl=10min)
+função comprar(pedido_id, itens, pagamento):              -- estado do pedido persistido entre os passos (ver 15)
+  para cada item: r = dono_estoque.reservar(chave(pedido_id, item), ..., ttl=10min)
                   se NEGADO: cancelar todas as reservas; retorne SEM_ESTOQUE
   resultado = cobranca.cobrar(chave_idempotente = pedido_id, valor)
   se resultado == FALHA_DEFINITIVA: cancelar reservas; retorne PAGAMENTO_RECUSADO
-  se resultado == INCERTO: agendar consulta de estado por pedido_id; mantenha reservas (prazo renovável com limite)
-  para cada r: confirmar(r)
-     se FALHA_RESERVA_EXPIRADA: tentar reservar de novo
-        se negado: estornar cobrança (lançamento compensatório) + notificar cliente + crédito  -- desculpa projetada
+  se resultado == INCERTO:
+     agendar consultar_pagamento(pedido_id); renovar reservas (com limite)
+     retorne PENDENTE                                     -- nada é confirmado sem saber do pagamento
+  retorne concluir(pedido_id)
+
+tarefa consultar_pagamento(pedido_id):                    -- repete com recuo até resultado definitivo
+  PAGO: concluir(pedido_id)      FALHA_DEFINITIVA: cancelar reservas; pedido = PAGAMENTO_RECUSADO
+  ainda INCERTO: renovar reservas até o limite; depois dele, deixar expirar e seguir consultando
+
+função concluir(pedido_id):                               -- idempotente; só roda com pagamento confirmado
+  para cada reserva r: confirmar(r)
+     se FALHA_RESERVA_EXPIRADA: reservar com chave nova (pedido_id, item, tentativa 2) e confirmar
+        -- a chave antiga devolveria a reserva expirada
+        se negado: estornar a parte do item (lançamento compensatório, chave por item) + notificar cliente + crédito  -- desculpa projetada
+  retorne CONCLUIDO
 ```
 
 Reconciliação entre o dono do estoque, o serviço de pedidos e a cobrança:

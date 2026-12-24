@@ -58,6 +58,7 @@ Toda leitura tem duas fases: (1) **esperar** que o dado esteja disponível no ke
 
 - CPU-bound: `N_threads ≈ N_núcleos` (às vezes `N_núcleos + 1` para cobrir faltas de página ou pausas ocasionais).
 - Com espera: `N_threads ≈ N_núcleos × U × (1 + W/C)`, em que `U` é a utilização alvo da CPU (0 a 1), `W` o tempo médio de espera e `C` o tempo médio de computação por tarefa.
+- A fórmula supõe que o pool tem os núcleos só para si. Com vários pools no mesmo processo, reparta `U` entre eles (e o laço de eventos): a soma das utilizações alvo não passa de 1.
 - Equivalente por concorrência necessária: `em_voo ≈ vazão_alvo × latência_média` (lei de Little). O pool precisa comportar o número de tarefas em voo, mas nunca mais que o recurso mais escasso permite.
 - **Teto do recurso a jusante**: se cada tarefa precisa de uma conexão e há 10 conexões, o pool de threads se comporta como se tivesse 10 threads. O número efetivo é o mínimo entre a fórmula e o limite de qualquer recurso escasso. Dimensionamento do pool de conexões em si: [banco-de-dados](../banco-de-dados/11-acesso-a-dados-pela-aplicacao.md).
 - Pool pequeno com clientes esperando é o estado saudável: o excesso aguarda na fila (limitada), não consome recursos do recurso a jusante. Aumentar o pool além da capacidade do recurso derruba a vazão (mais troca de contexto, mais contenção).
@@ -86,7 +87,7 @@ Toda leitura tem duas fases: (1) **esperar** que o dado esteja disponível no ke
 - **Não se faz pool de threads leves**: uma thread leve representa uma tarefa, não um recurso escasso. Pool é para recursos caros.
 - O que passa a limitar a concorrência é o recurso a jusante (conexões, serviço externo, CPU), e o limite deve ser expresso por **semáforo ou limitador explícito** em volta do uso do recurso, não pelo tamanho de um pool de threads. As threads bloqueadas no semáforo formam a fila.
 - Threads leves aumentam vazão (mais tarefas em voo), não reduzem latência. Não ajudam cargas CPU-bound; para estas continua valendo `N_núcleos`.
-- Ressalvas típicas: trechos que prendem a thread de sistema subjacente durante uma espera (seção crítica com monitor, chamada nativa) reduzem a escalabilidade; estado por thread (armazenamento local) multiplicado por milhões de threads vira consumo de memória; limitar a concorrência continua sendo obrigatório.
+- Ressalvas típicas: trechos que prendem a thread de sistema subjacente durante uma espera (chamada nativa e, em versões antigas de algumas plataformas, seção crítica com monitor; confirme na documentação da versão em uso) reduzem a escalabilidade; estado por thread (armazenamento local) multiplicado por milhões de threads vira consumo de memória; limitar a concorrência continua sendo obrigatório.
 
 ## Regras
 
@@ -101,7 +102,7 @@ Toda leitura tem duas fases: (1) **esperar** que o dado esteja disponível no ke
 9. **DEVE** manter código bloqueante fora do laço de eventos: ou a operação tem versão não bloqueante, ou é delegada a um pool dedicado a trabalho bloqueante, com resultado devolvido por notificação. Porque: um manipulador bloqueado congela todas as conexões da thread.
 10. **DEVE** limitar o tamanho e a complexidade de entradas processadas no laço de eventos (tamanho de corpo, profundidade de documento, expressões regulares sem retrocesso explosivo). Porque: o custo por manipulador deve ter pior caso conhecido.
 11. **DEVE** particionar trabalho longo no laço de eventos em fatias curtas que devolvem o controle, ou movê-lo para fora. Porque: justiça entre clientes depende de manipuladores curtos.
-12. **DEVE** evitar que uma tarefa submeta outra ao mesmo pool e espere o resultado. Se for inevitável, usar pool distinto para cada nível de dependência ou fila de tamanho ilimitado só para essa relação, ou reescrever em continuação (não esperar, encadear). Porque: é a causa do deadlock por fome de threads.
+12. **DEVE** evitar que uma tarefa submeta outra ao mesmo pool e espere o resultado. Se for inevitável, usar pool distinto para cada nível de dependência ou reescrever em continuação (não esperar, encadear). Porque: é a causa do deadlock por fome de threads. Aumentar a fila não resolve: com todas as threads esperando, a subtarefa fica enfileirada para sempre.
 13. **DEVE** definir tempo limite em toda espera por recurso externo executada por thread de pool. Porque: sem limite, uma dependência travada prende threads para sempre. Política de timeouts e bulkhead como padrão: [resiliencia-e-tolerancia-a-falhas](../resiliencia-e-tolerancia-a-falhas/).
 14. **DEVERIA** separar pools por tipo de trabalho quando houver diferença grande de duração ou de criticidade (requisições interativas × tarefas de lote; chamadas a dependências distintas). Porque: uma classe lenta não deve consumir a capacidade de outra.
 15. **DEVERIA** manter tarefas de um mesmo pool homogêneas em duração e independentes entre si. Porque: misturar longas e curtas entope o pool; dependências entre tarefas criam deadlock.
@@ -193,18 +194,19 @@ Pseudocódigo de um serviço com laço de eventos, pool para trabalho bloqueante
 ```
 // Constantes derivadas de medição (não de palpite)
 NUCLEOS_DISPONIVEIS = cota_de_cpu_do_processo()
-U_ALVO              = 0.8
+U_CPU               = 0.7           // os pools dividem os mesmos núcleos: a soma, com o laço, não passa de 1
+U_BLOQ              = 0.2
 W_SOBRE_C_BLOQ      = 40            // medido: espera 40x maior que computação
 
 pool_cpu      = Executor(
-    threads = NUCLEOS_DISPONIVEIS,
+    threads = max(1, floor(NUCLEOS_DISPONIVEIS * U_CPU)),
     fila    = FilaLimitada(capacidade = 2 * NUCLEOS_DISPONIVEIS),
     rejeicao = ABORTAR)
 
 // Teto: conexões disponíveis para o recurso lento
 conexoes_recurso = 20
 pool_bloq     = Executor(
-    threads = min(ceil(NUCLEOS_DISPONIVEIS * U_ALVO * (1 + W_SOBRE_C_BLOQ)),
+    threads = min(ceil(NUCLEOS_DISPONIVEIS * U_BLOQ * (1 + W_SOBRE_C_BLOQ)),
                   conexoes_recurso),
     fila    = FilaLimitada(capacidade = vazao_alvo * atraso_max_aceitavel),
     rejeicao = ABORTAR)
@@ -221,6 +223,8 @@ laco.ao_receber(requisicao):
         responder(requisicao, INDISPONIVEL_TEMPORARIAMENTE, tentar_novamente_em = 1s)
         retornar
 
+    tarefa.ao_falhar(erro =>                    // inclui o tempo limite de 800 ms
+        laco.agendar(() => responder(requisicao, INDISPONIVEL_TEMPORARIAMENTE)))
     tarefa.ao_concluir(resultado =>             // callback, nunca tarefa.esperar()
         pool_cpu.submeter(() => renderizar(resultado))
                 .ao_concluir(resposta => laco.agendar(() => responder(requisicao, resposta))))
@@ -244,7 +248,7 @@ para cada requisicao:
     })
 ```
 
-Verificação por simulação: com `consultar_recurso_lento` demorando 30 s, `pool_bloq` enche, a fila enche e novas requisições recebem rejeição em milissegundos; `pool_cpu` e o laço seguem atendendo requisições que não usam o recurso.
+Verificação por simulação: com o recurso sem responder, cada `consultar_recurso_lento` estoura em 800 ms. Se a chegada passa de `threads / 0,8 s`, `pool_bloq` e a fila enchem e as novas requisições recebem rejeição em milissegundos, sem espera acumulada; o laço continua livre para aceitar conexões e rejeitar.
 
 ## Referências
 **Livros**
@@ -269,5 +273,5 @@ Verificação por simulação: com `consultar_recurso_lento` demorando 30 s, `po
 - Guia oficial de um runtime de laço de eventos, *Don't Block the Event Loop (or the Worker Pool)* — https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop — embasa: callbacks curtos, complexidade em função da entrada, expressões regulares com retrocesso explosivo, APIs síncronas a evitar, particionamento e delegação do trabalho pesado, pool de trabalho com tarefas de duração homogênea e pools separados para tarefas curtas e longas.
 - Manual do Linux, *epoll(7)* — https://man7.org/linux/man-pages/man7/epoll.7.html — embasa: notificação por nível × por borda, necessidade de modo não bloqueante e de drenar até "tentar depois", starvation em borda, uso de lista de prontos.
 - Manual do Linux, *aio(7)* — https://man7.org/linux/man-pages/man7/aio.7.html — embasa: modelo POSIX de E/S assíncrona por conclusão, notificação por sinal ou thread, implementação em espaço de usuário baseada em threads e suas limitações, buffer válido até a conclusão.
-- Documentação oficial, *Virtual Threads* (guia da plataforma Java 21) — https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html — embasa: threads leves como escala e não velocidade, não fazer pool delas, limitar concorrência com semáforo, fixação (pinning) da thread de sistema, inadequação a CPU-bound, cuidado com estado por thread.
+- Documentação oficial, *Virtual Threads* (guia da plataforma Java 25) — https://docs.oracle.com/en/java/javase/25/core/virtual-threads.html (a da versão 21, https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html, ainda lista a seção crítica com monitor como causa de fixação) — embasa: threads leves como escala e não velocidade, não fazer pool delas, limitar concorrência com semáforo, fixação (pinning) da thread de sistema, inadequação a CPU-bound, cuidado com estado por thread.
 - Wikipedia, *Staged event-driven architecture* — https://en.wikipedia.org/wiki/Staged_event-driven_architecture — embasa: resumo de estágios, filas, controle de admissão e controladores dinâmicos (apoio ao artigo original).

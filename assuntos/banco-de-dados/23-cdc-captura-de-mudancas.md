@@ -37,9 +37,11 @@ relacionados: [banco-de-dados/17-replicacao-e-replicas-de-leitura, banco-de-dado
 
 Quanto da imagem "antes" aparece depende da **identidade de réplica** da tabela (o que o motor registra sobre a linha antiga em atualizações e remoções): só a chave (padrão), chave de um índice único escolhido, linha inteira, ou nada. Sem chave nem identidade adequada, atualizações e remoções podem não ser capturáveis.
 
+A imagem "depois" também pode vir incompleta: em motores que guardam valores grandes fora da linha, um valor grande que **não mudou** fica fora do log, e o captador põe um marcador de "valor indisponível" no lugar (exceto com identidade de linha inteira). Gravar o marcador no destino destrói o valor real.
+
 **Tabela × domínio.** O CDC bruto publica **mudanças de armazenamento** (linha X da tabela Y passou de A para B). Eventos de domínio descrevem **fatos de negócio** ("pedido confirmado"). Publicar mudanças brutas torna o schema interno o contrato público: toda refatoração de tabela quebra consumidores. Quando o consumo é por outros serviços, o contrato deve ser um evento de domínio estável. O CDC pode servir apenas como **transporte** disso (por exemplo, capturando uma tabela dedicada de eventos gravada na mesma transação do dado de negócio — padrão detalhado em outro assunto, ver abaixo). Para alimentar cópias técnicas do mesmo domínio (warehouse, busca, cache), a mudança de tabela é adequada.
 
-**Limites deste tópico.** Padrão outbox e saga: ver [../sistemas-distribuidos-e-consistencia/](../integracao-e-legado/) (aqui só a menção de que CDC pode transportá-los). Brokers, streams e consumidores idempotentes: ver [../mensageria-e-processamento-assincrono/](../mensageria-e-processamento-assincrono/). Evolução do schema de eventos como contrato: ver [../apis-e-contratos/](../apis-e-contratos/). Replicação entre nós do mesmo banco: [./17-replicacao-e-replicas-de-leitura.md](./17-replicacao-e-replicas-de-leitura.md). ETL em lote com legado: ver [../integracao-e-legado/](../integracao-e-legado/). Trilha de auditoria: ver [../ciclo-de-vida-dos-dados/](../ciclo-de-vida-dos-dados/).
+**Limites deste tópico.** Padrão outbox e saga: ver [escrita dupla e outbox](../sistemas-distribuidos-e-consistencia/14-escrita-dupla-e-outbox.md) e [saga](../sistemas-distribuidos-e-consistencia/15-saga.md) (aqui só a menção de que CDC pode transportá-los). Brokers, streams e consumidores idempotentes: ver [../mensageria-e-processamento-assincrono/](../mensageria-e-processamento-assincrono/). Evolução do schema de eventos como contrato: ver [../apis-e-contratos/](../apis-e-contratos/). Replicação entre nós do mesmo banco: [./17-replicacao-e-replicas-de-leitura.md](./17-replicacao-e-replicas-de-leitura.md). ETL em lote com legado: ver [../integracao-e-legado/](../integracao-e-legado/). Trilha de auditoria: ver [../ciclo-de-vida-dos-dados/](../ciclo-de-vida-dos-dados/).
 
 ## Regras
 
@@ -63,6 +65,7 @@ Quanto da imagem "antes" aparece depende da **identidade de réplica** da tabela
 18. **EVITAR** expor eventos de mudança de tabela a consumidores externos ao contexto do dono do dado. Porque: o schema interno vira contrato público e bloqueia refatoração. Publique eventos de domínio.
 19. **EVITAR** consultar o destino assumindo leitura do que acabou de escrever na origem. Porque: o CDC dá consistência eventual; o destino fica atrás da origem por um atraso variável.
 20. **DEVERIA** carregar nos eventos a posição de log, o id de transação e o indicador de snapshot, e preservar o limite de transação quando o consumidor precisar de atomicidade multi-linha. Porque: permite deduplicar, reconstruir ordem e aplicar transações inteiras.
+21. **DEVE** aplicar atualização parcial no destino, ignorando colunas marcadas como indisponíveis em `depois`, ou capturar a tabela com identidade de linha inteira (pagando o volume de log). Porque: gravar a imagem como veio troca o valor grande não alterado pelo marcador.
 
 ## Decisões
 
@@ -112,7 +115,8 @@ Quanto da imagem "antes" aparece depende da **identidade de réplica** da tabela
 - [ ] Nenhum slot órfão; slots de ambientes extintos removidos.
 - [ ] Alarmes em atraso do slot, bytes de log retidos e uso de disco do log.
 - [ ] Heartbeat ativo para bancos de baixa escrita em instância compartilhada.
-- [ ] Consumidor idempotente, deduplicando por posição ou chave+versão.
+- [ ] Consumidor idempotente, deduplicando por posição ou chave+versão, sem rebaixar a versão gravada ao ignorar repetido.
+- [ ] Colunas marcadas como indisponíveis não sobrescrevem o destino.
 - [ ] Particionamento por chave, sem reordenação por paralelismo cego.
 - [ ] Mudanças de schema recentes passaram pelo fluxo; nenhum evento descartado em silêncio.
 - [ ] Teste de reconciliação periódico (contagem/checksum por faixa) entre origem e destino.
@@ -171,7 +175,7 @@ Snapshot inicial emendado ao fluxo (carga única, sem perda nem lacuna):
 ```text
 1. posicao0 = criar_slot(pub_pedido)          # exporta snapshot consistente em posicao0
 2. em transação_consistente(posicao0):
-     para cada linha de pedido:  emitir {op:"r", depois:linha, origem.snapshot:true}
+     para cada linha de pedido:  emitir {op:"r", depois:linha, origem.snapshot:true, origem.posicao_log:posicao0}
 3. fim_snapshot: gravar offset = posicao0
 4. fluxo: ler log a partir de posicao0 em ordem de commit
      para cada transação confirmada:
@@ -190,20 +194,30 @@ para cada chunk de N linhas ordenadas por chave (a partir de ultima_chave):
             remover essa chave do buffer      # a mudança do log é mais nova que a linha lida
         emitir o evento normalmente
     ao ver marca_alta:
-        emitir o que sobrou no buffer como {op:"r"}
+        emitir o que sobrou no buffer como {op:"r"}, com posicao_log = posição da marca_alta
     ultima_chave = maior chave do chunk; persistir progresso
 ```
 
 Consumidor idempotente (destino com chave primária):
 
 ```text
+-- posicao_log é a da própria mudança: única e crescente para cada chave
 ao receber evento e:
-   se e.op em {"c","u","r"}:
-        upsert destino[e.chave] = e.depois  SE e.origem.posicao_log >= versao_gravada[e.chave]
-   se e.op == "d":
-        remover destino[e.chave]            SE e.origem.posicao_log >= versao_gravada[e.chave]
-   versao_gravada[e.chave] = e.origem.posicao_log
-   confirmar offset após persistir o efeito
+   em uma transação do destino:
+      se existe versao_gravada[e.chave] e e.origem.posicao_log <= versao_gravada[e.chave]:
+           ignorar                              # repetido ou antigo: não toca dado nem versão
+      senão se e.op == "d":
+           remover destino[e.chave]
+           versao_gravada[e.chave] = e.origem.posicao_log   # fica como lápide
+      senão:                                    # c, u, r
+           campos = colunas de e.depois não marcadas como indisponíveis
+           se faltam colunas em campos e destino[e.chave] não existe:
+                solicitar re-snapshot da chave  # não há valor real para preencher; não gravar versão
+           senão:
+                upsert destino[e.chave] com campos          # colunas ausentes mantêm o valor atual
+                versao_gravada[e.chave] = e.origem.posicao_log
+   confirmar offset após a transação            # queda antes daqui só repete eventos, que serão ignorados
+-- a lápide só pode ser expurgada depois da maior janela de reenvio; sem ela, atualização antiga recria a linha
 ```
 
 Verificação periódica (reconciliação):
@@ -236,6 +250,6 @@ para cada faixa de chaves:
 
 - Documentação do PostgreSQL, *Logical Decoding Concepts* — https://www.postgresql.org/docs/current/logicaldecoding-explanation.html — embasa: slots, retenção de log e catálogo por slots, persistência da posição apenas em checkpoints, snapshot exportado na criação do slot, plugins de saída, slots sincronizados em failover, identidade de réplica.
 - Documentação do PostgreSQL, *Logical Replication — Publications* — https://www.postgresql.org/docs/current/logical-replication-publication.html — embasa: operações publicadas, requisito de identidade de réplica para atualização/remoção, DDL fora do escopo.
-- Documentação do Debezium, *Connector for PostgreSQL* — https://debezium.io/documentation/reference/stable/connectors/postgresql.html — embasa: modos de snapshot, snapshot incremental por marcas d'água e chunks, envelope do evento (antes/depois/op/origem), metadados de transação, DDL não decodificado, troca de chave primária e ordem por posição de log.
+- Documentação do Debezium, *Connector for PostgreSQL* — https://debezium.io/documentation/reference/stable/connectors/postgresql.html — embasa: modos de snapshot, snapshot incremental por marcas d'água e chunks, envelope do evento (antes/depois/op/origem), metadados de transação, DDL não decodificado, troca de chave primária, ordem por posição de log e marcador para valor grande não alterado.
 - Documentação do Debezium, *Connector for MySQL* — https://debezium.io/documentation/reference/stable/connectors/mysql.html — embasa: histórico de schema para DDL em origem que registra DDL no log, bloqueio durante snapshot, posição descartada e re-snapshot, requisito de identificadores globais de transação para snapshot incremental somente leitura.
 - Documentação do MySQL, *The Binary Log* — https://dev.mysql.com/doc/refman/8.0/en/binary-log.html — embasa: log de transações como base de replicação e recuperação, formatos por linha/instrução/misto, retenção e expurgo.

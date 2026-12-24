@@ -455,7 +455,7 @@ Registro das URLs abertas na pesquisa dos 18 tópicos, sem duplicatas, agrupadas
   - Embasa: Padrão de interação humana com prazo (saída truncada, só abertura da página)
 - https://docs.aws.amazon.com/step-functions/latest/dg/concepts-standard-vs-express.html
   - Tópicos: 15
-  - Embasa: Modo durável × curta duração
+  - Embasa: Modo durável × curta duração; no curto, ao menos uma vez no assíncrono e no máximo uma vez no síncrono, sem estado persistido entre transições (reaberta em 2026-12-24)
 - https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html
   - Tópicos: 15
   - Embasa: Callback com token, heartbeat, aprovação humana

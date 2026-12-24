@@ -100,7 +100,7 @@ Coerência entre camadas: limite da borda **maior ou igual** ao do serviço para
 3. Defina a capacidade utilizável (com margem para falha de uma unidade de isolamento e para o tempo de escalar).
 4. Reparta em cotas: soma das cotas pode exceder a capacidade (sobre-assinatura), na proporção da probabilidade de pico simultâneo, e proteja o restante com load shedding.
 5. Execute em modo de observação, compare com tráfego real, ajuste, ative.
-6. Mantenha a taxa de falso positivo (rejeitou requisição que havia capacidade para atender) em zero; qualquer valor não nulo indica limite sensível demais.
+6. Meça as rejeições de chamadores que estão dentro do uso planejado: devem ser zero. Reveja a cota de quem é rejeitado de forma recorrente enquanto a frota tem folga. Rejeitar acima da cota com folga na frota é esperado; o critério de falso positivo zero por capacidade vale para o [load shedding](./12-load-shedding.md).
 
 **Quando o limitador falha: aberto ou fechado**
 
@@ -167,7 +167,7 @@ O risco central: rejeitar não é gratuito, e um cliente rejeitado tende a tenta
 - [ ] Rejeições registram chave, limite, operação, identidade e camada.
 - [ ] Falha do armazenamento de contadores testada por injeção de falha; comportamento confere com a política.
 - [ ] Nenhuma camada intermediária retenta silenciosamente sinais de limitação.
-- [ ] Falso positivo (rejeição com capacidade disponível) medido e próximo de zero.
+- [ ] Rejeições de chamadores dentro do uso planejado medidas e próximas de zero; cotas com rejeição recorrente e folga na frota revistas.
 - [ ] Limites têm data de próxima revisão e dono.
 
 ## Antipadrões
@@ -201,7 +201,7 @@ Limitador de serviço com chave por chamador, limite de taxa e de concorrência,
 limites:
   rate_by_caller:      { tokens_por_s: 100, rajada: 200, modo: "enforce" }   # justiça
   concorrencia_por_chamador: { max: 20 }                                    # protege recurso caro
-  anonimo:             { tokens_por_s: 10, rajada: 20 }                     # tráfego sem identidade
+  anonimo:             { tokens_por_s: 10, rajada: 20, modo: "enforce" }    # tráfego sem identidade
   falha_do_contador:   "aberto"            # objetivo: justiça; "fechado" para operações críticas
   teto_local_por_instancia: { tokens_por_s: 400 }                           # rede de segurança
 
@@ -209,9 +209,13 @@ custo_por_operacao = { "leitura": 1, "escrita": 5, "relatorio": 20 }
 
 funcao admitir(req):
     # 1. rejeitar barato e cedo, antes de autenticação pesada e parsing do corpo
-    chave = identidade_barata(req)            # credencial verificada de forma leve
+    # a verificação leve não pode ser forjável (assinatura ou resumo da credencial conferido em cache
+    # local); identidade só declarada devolve nulo, senão um terceiro gasta a cota de outro chamador
+    chave = identidade_barata(req)
+    limite = limites.rate_by_caller
     se chave é nula:
         chave = "anonimo:" + faixa_de_origem(req)
+        limite = limites.anonimo
 
     custo = custo_por_operacao[req.operacao]
 
@@ -222,13 +226,13 @@ funcao admitir(req):
 
     # 3. limite principal, com falha controlada
     tentar com timeout_curto:
-        ok = contador_central.tentar_consumir(chave, custo, limites.rate_by_caller)
+        ok = contador_central.tentar_consumir(chave, custo, limite)
     capturar qualquer_falha:
         metrica("limitador_falhou")                    # alarme obrigatório
         ok = (limites.falha_do_contador == "aberto")   # decisão consciente por limitador
 
     se não ok:
-        se limites.rate_by_caller.modo == "observar":
+        se limite.modo == "observar":
             registrar(rejeicao_simulada, chave, req.operacao)    # dark launch: não bloqueia
         senão:
             registrar(rejeicao, chave, "taxa", req.operacao)
@@ -249,10 +253,10 @@ funcao admitir(req):
 funcao chamar(dependencia, req):
     stats = janela_de_2_minutos[dependencia][req.criticidade]
     K = 2
+    stats.tentadas += 1                                # antes do sorteio: o descarte local também conta
     p_rejeitar = max(0, (stats.tentadas - K * stats.aceitas) / (stats.tentadas + 1))
     se aleatorio() < p_rejeitar:
         retornar erro_local("limitado_no_cliente")      # nunca chegou à rede
-    stats.tentadas += 1
     resp = enviar(dependencia, req)
     se resp.aceita: stats.aceitas += 1
     se resp.é_erro_de_cota ou resp.é_indisponibilidade:

@@ -135,7 +135,7 @@ Fluxo de pedido com contador derivado, convergência em duas camadas e tela com 
 ```text
 -- Esquema neutro
 pedido(id, cliente_id, valor, estado)          -- estado: pendente | confirmado | falhou
-mensagem_saida(id, tipo, payload, criada_em, entregue)   -- na MESMA unidade transacional de pedido
+mensagem_saida(id, tipo, payload, criada_em, entregue)   -- uma por unidade, na MESMA transação do efeito
 aplicado(mensagem_id)                          -- chave de deduplicação no consumidor
 resumo_cliente(cliente_id, total_gasto, versao)  -- derivado, tolera defasagem
 
@@ -145,10 +145,10 @@ INICIAR TRANSAÇÃO
   inserir mensagem_saida(id=M1, tipo='pedido_criado', payload={P1,C1,100})
 CONFIRMAR
 
--- Entrega (processo separado, repete até sucesso)
+-- Entrega (processo separado, em cada unidade; repete até sucesso)
 PARA CADA m EM mensagem_saida ONDE entregue = falso:
   publicar(m)               -- pode duplicar; consumidor é idempotente
-  marcar m.entregue = verdadeiro
+  marcar m.entregue = verdadeiro   -- só depois da confirmação do canal
 
 -- Consumidor (unidade B), idempotente
 AO RECEBER m:
@@ -157,8 +157,12 @@ AO RECEBER m:
     SENÃO
       resumo_cliente.total_gasto += m.valor
       inserir aplicado(m.id)
-  CONFIRMAR
-  publicar confirmação ao pedido -> estado = 'confirmado'
+      inserir mensagem_saida(id=derivado_de(m.id), tipo='pedido_aplicado', payload={P1})
+  CONFIRMAR                 -- efeito, deduplicação e confirmação existem juntos ou não existem
+
+-- Confirmação de volta (unidade A), idempotente
+AO RECEBER 'pedido_aplicado':
+  atualizar pedido definir estado='confirmado' ONDE id=P1 E estado='pendente'
 
 -- Convergência em duas camadas
 rápida:   entrega contínua + reentrega com recuo exponencial
@@ -167,6 +171,8 @@ de fundo: a cada T minutos, por faixa de clientes:
             h_b = hash_hierárquico(contribuições aplicadas, unidade B)
             SE h_a != h_b ENTÃO descer na árvore, listar divergentes,
                                 reenfileirar mensagens faltantes
+          pedido 'pendente' além do limite COM contribuição aplicada:
+                                reenfileirar 'pedido_aplicado'; sem isso o hash confere e ninguém percebe
 
 -- Medição da janela
 a cada N segundos:

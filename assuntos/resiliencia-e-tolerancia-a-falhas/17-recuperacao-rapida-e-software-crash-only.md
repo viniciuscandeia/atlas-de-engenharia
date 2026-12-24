@@ -13,7 +13,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/01-fundamentos-de-resiliencia-e
 
 **Software crash-only.** Um componente é crash-only quando só existe um jeito de pará-lo (derrubá-lo abruptamente, por um mecanismo externo que não executa código do componente) e um jeito de iniciá-lo (executar a recuperação). Em equação: `parar = falhar` e `partir = recuperar`. Consequências:
 
-- Não existe caminho de "desligamento limpo" separado. Todo o código tem de ser seguro contra interrupção em qualquer instante.
+- A correção não depende de "desligamento limpo": todo o código tem de ser seguro contra interrupção em qualquer instante. Drenar antes de uma parada planejada continua valendo para não gerar erro visível ao cliente, mas nenhum dado pode depender disso.
 - O código de recuperação roda em toda partida, portanto é exercitado constantemente, e não só em situações raras e mal testadas.
 - O espaço de estados de falha encolhe: toda falha detectada é convertida em queda do componente, e o sistema só precisa saber se recuperar de um tipo de falha.
 - Parar limpo pode ser mais lento que cair e recuperar; o desempenho de regime que se ganha adiando escritas ou mantendo estado só em memória é pago com fragilidade na queda.
@@ -48,13 +48,13 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/01-fundamentos-de-resiliencia-e
 
 ## Regras
 
-1. **DEVE** tratar a queda abrupta como o único modelo de parada: todo componente tolera interrupção em qualquer instrução, em qualquer momento. Porque: a queda real não avisa, e um caminho de desligamento limpo separado nunca cobre os casos que importam.
+1. **DEVE** garantir correção (nenhum dado confirmado perdido ou corrompido) sob queda abrupta em qualquer instante. O [desligamento gracioso](../infraestrutura-e-runtime/11-desligamento-gracioso.md) continua obrigatório em paradas planejadas, como proteção da disponibilidade, e nunca pode ser requisito de correção. Porque: a queda real não avisa nem passa pelo caminho limpo; sem drenagem, por outro lado, cada implantação gera erro visível.
 2. **DEVE** fazer da partida e da recuperação o mesmo caminho de código. Porque: o caminho que roda em toda partida é o único caminho de recuperação testado de verdade.
 3. **DEVE** manter todo estado importante em repositórios de estado dedicados e deixar o processo de aplicação descartável. Porque: sem isso o reinício perde dados ou exige recuperação lenta e específica.
 4. **DEVE** tornar operações reexecutáveis: idempotentes ou protegidas por chave de deduplicação e número de sequência. Porque: reinício e retentativa transparente só são seguros quando repetir não duplica efeito ([idempotência](./06-idempotencia-conceito.md)).
 5. **DEVE** impor tempo limite em toda interação e arrendamento com expiração em todo recurso reservado. Porque: o dono que cai não pode reter o recurso para sempre, e o chamador não pode esperar para sempre por quem caiu.
-6. **DEVE** limitar a taxa de reinícios por janela e escalar ao nível superior (grupo, nó, humano) quando o limite estoura, com atraso crescente entre tentativas. Porque: reinício ilimitado vira laço que esconde o defeito e consome capacidade.
-7. **DEVE** fazer a instância nova só receber tráfego depois de pronta (dependências conectadas, estado carregado e validado, caminhos críticos exercitados) e distinguir "processo vivo" de "serviço apto a atender". Porque: tráfego enviado a instância fria a derruba e reduz a capacidade em vez de aumentá-la.
+6. **DEVE** limitar os reinícios e escalar ao nível superior (grupo, nó, humano) quando o limite estoura, com atraso crescente entre tentativas. Contar reinícios consecutivos sem período estável, ou por janela bem maior que a soma dos atrasos. Porque: reinício ilimitado vira laço que esconde o defeito e consome capacidade; com janela curta, o próprio atraso crescente tira as quedas da contagem e o limite nunca estoura.
+7. **DEVE** fazer a instância nova só receber tráfego depois de pronta (dependências conectadas uma vez, estado carregado e validado, caminhos críticos exercitados) e distinguir "processo vivo" de "serviço apto a atender". Porque: tráfego enviado a instância fria a derruba e reduz a capacidade em vez de aumentá-la.
 8. **DEVE** reintroduzir tráfego de forma gradual (rampa em degraus com critério de avanço por saúde) em instância ou dependência recém-recuperada. Porque: carga total instantânea sobre capacidade e caches frios provoca a segunda queda.
 9. **DEVE** distinguir verificação de vida (o binário responde) de verificação de aptidão (consegue atender esta classe de requisição agora), e não ligar o reinício automático à segunda sob sobrecarga. Porque: reiniciar instâncias que falham por sobrecarga remove ainda mais capacidade.
 10. **DEVE** validar o estado recuperado antes de servir tráfego (versão, integridade, invariantes, continuidade de sequência) e falhar a partida se a validação reprovar. Porque: servir estado corrompido é pior que ficar indisponível, e reiniciar não cura corrupção persistente.
@@ -94,14 +94,14 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/01-fundamentos-de-resiliencia-e
 
 > Nota (posição minoritária): parte da literatura de projeto de sistemas críticos considera que "deixar falhar" é inadequado quando a falha tem custo de segurança (equipamentos físicos, finanças) ou o estado em memória é caro e insubstituível; nesses casos prefere tratamento local, redundância ativa e desligamento controlado. A posição dominante em serviços de Internet com estado externalizado é a crash-only, e este tópico a adota; a minoritária se aplica a componentes com estado não externalizável.
 
-> Nota (posição minoritária): alguns defendem desligar limpo por padrão e reservar a queda para falhas. A dominante é que o caminho limpo só vale como otimização opcional (esvaziar conexões), nunca como requisito de correção.
+> Nota (posição minoritária): alguns defendem desligar limpo por padrão e reservar a queda para falhas. A dominante é que o caminho limpo protege a disponibilidade em paradas planejadas (esvaziar conexões, devolver trabalho) e nunca é requisito de correção.
 
 ## Checklist
 
 **Ao planejar**
 
 - [ ] Todo estado importante está identificado, classificado (transacional, sessão, derivável, descartável) e vive em repositório próprio.
-- [ ] Cada componente tem uma única operação de parar (externa) e uma única de partir (recuperação).
+- [ ] Cada componente continua correto se for derrubado de fora em qualquer instante, com ou sem drenagem prévia, e tem um único caminho de partida (recuperação).
 - [ ] Operações repetíveis têm chave de idempotência ou sequência; quais não são repetíveis está documentado.
 - [ ] Toda chamada tem tempo limite e prazo propagado; todo recurso reservado tem arrendamento.
 - [ ] Tempo de partida até aptidão tem orçamento e métrica; fases de partida estão listadas.
@@ -117,7 +117,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/01-fundamentos-de-resiliencia-e
 
 - [ ] Matar o processo em momento arbitrário durante teste de carga não perde nem corrompe dado.
 - [ ] Reiniciar toda a frota em ambiente representativo não causa falha em cascata.
-- [ ] Contador de reinícios por instância e por janela é observado e alarmado; não há reinício silencioso.
+- [ ] Contador de reinícios por instância é observado e alarmado; não há reinício silencioso.
 - [ ] Laço de reinício para sozinho ao atingir o limite e gera alerta.
 - [ ] O orquestrador não reinicia instância por falha de aptidão sob sobrecarga.
 - [ ] A instância nova não entra no balanceamento antes da aptidão e não recebe carga total de imediato.
@@ -157,37 +157,46 @@ Supervisor com limite de frequência, aptidão separada de vida e reentrada grad
 ```text
 // Política de supervisão por unidade reiniciável
 politica:
-  max_reinicios = 5 em janela de 60 s
+  max_reinicios = 5 consecutivos ; periodo_estavel = 10 min     // apto por esse tempo zera a contagem
   atraso_inicial = 1 s ; fator = 2 ; atraso_max = 60 s ; jitter = +-25%
   escalonamento = [reiniciar_unidade, reiniciar_grupo, reiniciar_processo, retirar_de_rotacao_e_alertar]
 
 funcao supervisionar(unidade):
-  tentativas = 0
+  consecutivos = 0
   enquanto verdadeiro:
-    esperar(unidade.sair())                  // queda é o único caminho de parada
+    esperar(unidade.sair())                  // por queda ou parada, o supervisor só vê que saiu
     registrar_evento("queda", unidade.id, unidade.causa)
     capturar_evidencia(unidade)              // antes de reiniciar
-    tentativas = contar_na_janela(unidade, 60 s)
-    se tentativas > max_reinicios:
+    se unidade.tempo_apta() >= periodo_estavel:
+      consecutivos = 0                       // ficou estável: a contagem recomeça, no mesmo nível
+    consecutivos += 1
+    se consecutivos > max_reinicios:
       nivel = proximo_nivel(escalonamento, unidade)
       se nivel == ultimo: alertar_humano(); parar_automacao(unidade); retornar
       unidade = nivel.alvo(unidade)          // sobe para o pai
-    esperar(min(atraso_inicial * fator^tentativas, atraso_max) com jitter)
+      consecutivos = 1
+    esperar(min(atraso_inicial * fator^(consecutivos - 1), atraso_max) com jitter)
+    unidade.derrubar_se_viva()               // o pai escalado ainda pode estar rodando
     unidade.iniciar()                        // partir = recuperar
+
+// Unidade que cai logo ao partir: 5 reinícios com atrasos nominais de 1, 2, 4, 8 e 16 s;
+// a 6ª queda, por volta de 31 s, escala. Se roda alguns segundos ou minutos antes de cair, escala
+// na mesma 6ª queda, só que mais tarde.
 
 // Partida = recuperação (mesmo caminho)
 funcao iniciar():
   estado = repositorio.carregar()
   se nao validar(estado.versao, estado.integridade, estado.invariantes):
     falhar_partida("estado invalido")        // não serve estado corrompido
-  abrir_conexoes(dependencias)               // pré-conecta
+  abrir_conexoes(dependencias)               // pré-conecta, uma vez, com prazo; opcional ausente não impede
   exercitar_caminhos_criticos()              // aquece o que dá
   carregar_essencial(estado); agendar_em_segundo_plano(resto)
   declarar_apto()                            // só agora o balanceador pode enviar tráfego
 
 // Verificações distintas
 vivo():  retornar processo_responde()
-apto():  retornar dependencias_conectadas() e estado_validado() e nao_em_recuperacao()
+apto():  retornar partida_concluida() e estado_validado() e nao_em_recuperacao()   // só condições locais:
+         // dependência compartilhada lenta reprovaria a frota inteira de uma vez (tópico 16, regras 15 e 16)
 // Orquestrador reinicia por vivo()==falso; apto()==falso apenas retira de rotação
 
 // Reentrada de tráfego por degraus

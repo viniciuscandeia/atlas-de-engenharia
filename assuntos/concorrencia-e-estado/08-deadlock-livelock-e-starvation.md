@@ -88,7 +88,7 @@ Starvation-freedom é garantia mais forte que deadlock-freedom: um algoritmo pod
 | Callback ou código externo precisa rodar durante a operação | Chamada aberta: copiar estado sob lock, soltar, chamar | Se não puder soltar, documentar que o callback não pode travar nem chamar de volta, e proibir por verificação |
 | Tarefa de pool precisa do resultado de subtarefa | Pool distinto para a subtarefa, ou compor sem esperar (encadear continuação) | Executar a subtarefa na própria thread (em linha) |
 | Código síncrono precisa chamar código assíncrono | Tornar o chamador assíncrono até o ponto de entrada | Ponte síncrona só em ponto de entrada sem contexto serializado, com prazo |
-| Unidade de trabalho precisa de mais de uma conexão de pool | Reestruturar para uma conexão por vez, ou reservar pool dedicado com tamanho > concorrência máxima | Limitar a concorrência de entrada abaixo do tamanho do pool menos o número de conexões extras |
+| Unidade de trabalho precisa de mais de uma conexão de pool | Reestruturar para uma conexão por vez | Limitar a concorrência de entrada `T` e reservar pool dedicado com pelo menos `T × (C − 1) + 1` conexões, sendo `C` o número de conexões simultâneas por unidade ([05](./05-es-bloqueante-e-nao-bloqueante-e-pools-de-threads.md)) |
 | Locks com atividades de prioridades diferentes e prioridade de preempção disponível | Herança ou teto de prioridade | Pools isolados por classe e nenhum lock compartilhado entre classes |
 | Latência de cauda limitada é requisito | Lock/fila justa, envelhecimento | Lock injusto + prazo + observação de cauda |
 | Lock com contenção alta (comboio) | Fatiar por chave, estrutura sem bloqueio, reduzir seção crítica | Reduzir paralelismo na região (fila única com um consumidor) |
@@ -121,7 +121,7 @@ Starvation-freedom é garantia mais forte que deadlock-freedom: um algoritmo pod
 - [ ] Nenhuma tarefa espera, de forma bloqueante, subtarefa submetida ao mesmo pool/executor.
 - [ ] Nenhum bloqueio síncrono sobre resultado assíncrono em contexto de thread única ou serializado.
 - [ ] Nenhum lock de thread retido através de suspensão assíncrona.
-- [ ] Cada unidade de trabalho segura no máximo uma conexão de pool por vez; o tamanho do pool excede a concorrência máxima de entrada.
+- [ ] Cada unidade de trabalho segura no máximo uma conexão de pool por vez; se segurar `C` > 1, a concorrência de entrada `T` é limitada e o pool tem pelo menos `T × (C − 1) + 1` conexões. A espera por conexão tem prazo.
 - [ ] Ao falhar em try-lock, tudo é liberado, há recuo aleatório e limite de tentativas.
 - [ ] Reprocessamento tem limite de tentativas e destino terminal.
 - [ ] Locks compartilhados entre prioridades diferentes têm herança/teto, ou as classes estão isoladas.
@@ -138,7 +138,7 @@ Starvation-freedom é garantia mais forte que deadlock-freedom: um algoritmo pod
 | Tarefa do pool submete subtarefa ao mesmo pool e espera o resultado | Pool distinto para a subtarefa, ou composição sem espera, ou execução em linha |
 | Método síncrono que espera `resultado.aguardar()` de método assíncrono dentro de contexto serializado, travando só em ambiente de produção (em console de teste funciona) | Assíncrono até o fim; ponte síncrona só em ponto de entrada sem contexto, com prazo |
 | Lock de thread mantido através de `await` ou suspensão | Primitiva de exclusão assíncrona; não segurar lock entre suspensões |
-| Transação segura conexão A e pede conexão B do mesmo pool para uma subtarefa | Reestruturar para uma conexão por unidade de trabalho; pool maior que a concorrência não resolve, só adia |
+| Transação segura conexão A e pede conexão B do mesmo pool para uma subtarefa | Reestruturar para uma conexão por unidade de trabalho; aumentar o pool só resolve com concorrência de entrada `T` limitada e pool de pelo menos `T × (C − 1) + 1`; sem limite de entrada, só adia |
 | Chamada A → B → A com pool limitado em cada serviço | Remover o ciclo, ou pools e prazos decrescentes por nível, ou torná-la assíncrona |
 | Duas threads usando try-lock + soltar + repetir em sincronia; CPU alta, nenhum progresso | Recuo aleatório com crescimento exponencial e limite de tentativas; ou ordem global |
 | Mensagem/tarefa devolvida para a fila indefinidamente, CPU alta, nenhum item concluído | Limite de tentativas, fila de falhas, alarme de reprocessamento acima do limite |
@@ -173,17 +173,19 @@ Duas chamadas concorrentes `transferir(A,B)` e `transferir(B,A)` travam na mesma
 
 ```
 funcao com_dois_locks(l1, l2, corpo, max_tentativas, prazo_total):
-    inicio = agora()
+    inicio = relogio_monotonico()
+    // resto(...) = prazo_total menos o decorrido, nunca negativo
     para tentativa em 1..max_tentativas:
-        se !l1.tentar(prazo = resto(prazo_total, inicio)):  // não espera para sempre
-            continuar
-        se l2.tentar(prazo = curto):
-            tentar: corpo()
-            finalmente: l2.soltar(); l1.soltar()
-            retornar OK
-        l1.soltar()                                         // solta TUDO antes de retentar
-        dormir(aleatorio(0, base * 2^tentativa))            // quebra a simetria (anti-livelock)
-    erro("não obteve os dois locks no prazo")               // falha visível, nunca espera infinita
+        se resto(prazo_total, inicio) == 0: sair do laço
+        se l1.tentar(prazo = resto(prazo_total, inicio)):       // não espera para sempre
+            se l2.tentar(prazo = min(curto, resto(prazo_total, inicio))):
+                tentar: corpo()
+                finalmente: l2.soltar(); l1.soltar()
+                retornar OK
+            l1.soltar()                                         // solta TUDO antes de retentar
+        // recuo nas duas falhas: quebra a simetria (anti-livelock)
+        dormir(min(aleatorio(0, base * 2^tentativa), resto(prazo_total, inicio)))
+    erro("não obteve os dois locks no prazo")                   // falha visível, nunca espera infinita
 ```
 
 **3. Deadlock por esgotamento de pool e a correção por hierarquia.**

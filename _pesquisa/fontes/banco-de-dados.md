@@ -388,7 +388,7 @@ Registro das URLs abertas na pesquisa dos 24 tópicos, sem duplicatas, agrupadas
   - Tópicos: 24
   - Embasa: Diagnóstico de autovacuum
 
-## Sites e documentação (164)
+## Sites e documentação (168)
 
 - https://www.postgresql.org/docs/current/functions-comparison.html
   - Tópicos: 01
@@ -509,7 +509,7 @@ Registro das URLs abertas na pesquisa dos 24 tópicos, sem duplicatas, agrupadas
   - Embasa: Commit assíncrono
 - https://www.postgresql.org/docs/current/routine-vacuuming.html
   - Tópicos: 08, 24
-  - Embasa: Bloat, wraparound, autovacuum; Limpeza, bloat, wraparound
+  - Embasa: Bloat, wraparound, autovacuum; Limpeza, bloat, wraparound; limpeza forçada como rotina em tabela pouco alterada
 - https://www.postgresql.org/docs/current/storage-page-layout.html
   - Tópicos: 08
   - Embasa: Layout de página, LSN, CTID
@@ -617,7 +617,7 @@ Registro das URLs abertas na pesquisa dos 24 tópicos, sem duplicatas, agrupadas
   - Embasa: Lotes por keyset, pausas, idempotência
 - https://www.postgresql.org/docs/current/transaction-iso.html
   - Tópicos: 12
-  - Embasa: Fenômenos e níveis
+  - Embasa: Fenômenos e níveis; instantâneo de repeatable read fixado no primeiro comando; linha só travada não gera erro de serialização
 - https://www.postgresql.org/docs/current/explicit-locking.html
   - Tópicos: 12, 13, 15
   - Embasa: FOR UPDATE contra lost update; Modos de lock, deadlocks, advisory; Lock exclusivo
@@ -629,7 +629,7 @@ Registro das URLs abertas na pesquisa dos 24 tópicos, sem duplicatas, agrupadas
   - Embasa: Níveis com bloqueio de intervalo
 - https://github.com/ept/hermitage
   - Tópicos: 12
-  - Embasa: Catálogo de anomalias por banco
+  - Embasa: Catálogo de anomalias por banco; repeatable read por instantâneo que não impede lost update
 - https://jepsen.io/consistency/models/snapshot-isolation
   - Tópicos: 12
   - Embasa: Definição de snapshot isolation
@@ -667,8 +667,8 @@ Registro das URLs abertas na pesquisa dos 24 tópicos, sem duplicatas, agrupadas
   - Tópicos: 14
   - Embasa: Migrações versionadas e repetíveis
 - https://www.postgresql.org/docs/current/sql-altertable.html
-  - Tópicos: 15
-  - Embasa: Locks, reescrita, NOT VALID
+  - Tópicos: 15, 16
+  - Embasa: Locks, reescrita, NOT VALID; índice equivalente vinculado ou criado no anexo de partição; NOT NULL não validado
 - https://dev.mysql.com/doc/refman/8.4/en/innodb-online-ddl-operations.html
   - Tópicos: 15
   - Embasa: DDL online
@@ -686,7 +686,7 @@ Registro das URLs abertas na pesquisa dos 24 tópicos, sem duplicatas, agrupadas
   - Embasa: Declarativo x versionado
 - https://www.postgresql.org/docs/current/ddl-partitioning.html
   - Tópicos: 16
-  - Embasa: Métodos, unicidade, pruning, anexo
+  - Embasa: Métodos, unicidade, pruning, anexo; gatilho de linha não muda a partição de destino
 - https://dev.mysql.com/doc/refman/8.4/en/partitioning.html
   - Tópicos: 16
   - Embasa: Visão geral
@@ -728,7 +728,7 @@ Registro das URLs abertas na pesquisa dos 24 tópicos, sem duplicatas, agrupadas
   - Embasa: Vindex, lookup, roteamento
 - https://vitess.io/docs/reference/vreplication/reshard/
   - Tópicos: 18
-  - Embasa: Resharding online
+  - Embasa: Resharding online; origem somente leitura durante o corte de escrita
 - https://www.mongodb.com/docs/manual/core/sharding-shard-key/
   - Tópicos: 18
   - Embasa: Hashed x ranged, cardinalidade
@@ -857,7 +857,7 @@ Registro das URLs abertas na pesquisa dos 24 tópicos, sem duplicatas, agrupadas
   - Embasa: Publicações e operações
 - https://debezium.io/documentation/reference/stable/connectors/postgresql.html
   - Tópicos: 23
-  - Embasa: Modos de snapshot, envelope, DDL
+  - Embasa: Modos de snapshot, envelope, DDL; marcador para valor grande não alterado
 - https://debezium.io/documentation/reference/stable/connectors/mysql.html
   - Tópicos: 23
   - Embasa: Histórico de schema, locks de snapshot
@@ -869,7 +869,7 @@ Registro das URLs abertas na pesquisa dos 24 tópicos, sem duplicatas, agrupadas
   - Embasa: Reindexação
 - https://www.postgresql.org/docs/current/pgupgrade.html
   - Tópicos: 24
-  - Embasa: Upgrade de versão maior
+  - Embasa: Upgrade de versão maior; clone mantém o cluster antigo intacto; troca de diretórios o destrói; preservação de slots lógicos
 - https://wiki.postgresql.org/wiki/Number_Of_Database_Connections
   - Tópicos: 24
   - Embasa: Dimensionamento de conexões
@@ -882,6 +882,18 @@ Registro das URLs abertas na pesquisa dos 24 tópicos, sem duplicatas, agrupadas
 - https://dev.mysql.com/doc/refman/8.4/en/performance-schema-quick-start.html
   - Tópicos: 24
   - Embasa: Instrumentação interna
+- https://dev.mysql.com/doc/refman/8.4/en/innodb-online-ddl-limitations.html
+  - Tópicos: 15
+  - Embasa: Lock exclusivo de metadados na fase final e atraso de réplica em DDL online
+- https://www.postgresql.org/docs/18/release-18.html
+  - Tópicos: 15
+  - Embasa: NOT NULL criado sem validar linhas existentes
+- https://www.postgresql.org/docs/current/sql-merge.html
+  - Tópicos: 11
+  - Embasa: MERGE não equivale ao upsert por conflito sob inserção concorrente
+- https://raw.githubusercontent.com/postgres/postgres/REL_18_STABLE/src/backend/commands/tablecmds.c
+  - Tópicos: 16
+  - Embasa: Índice de restrição só é aproveitado no anexo se a tabela anexada tiver restrição do mesmo tipo
 
 ## Fontes tentadas e não usadas
 

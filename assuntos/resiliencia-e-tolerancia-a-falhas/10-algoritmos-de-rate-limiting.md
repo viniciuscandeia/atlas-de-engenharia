@@ -25,12 +25,12 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/03-falhas-em-cascata-sobrecarga
 6. **Janela deslizante por registro (sliding window log).** Guarda o instante de cada unidade admitida; a cada chegada, descarta os que saíram da janela e conta o restante. Exato, mas memória O(L) por chave e custo de limpeza por requisição; guardar também rejeitadas (variante comum) piora o consumo sob ataque.
 7. **Janela deslizante por contador ponderado (sliding window counter).** Dois contadores (janela atual `c`, anterior `p`). Estimativa: `taxa ≈ p · (1 − f) + c`, em que `f` é a fração já decorrida da janela atual. Ex.: limite 50/min, anterior 42, atual 18, decorridos 15 s: `42·0,75 + 18 = 49,5`. Pressupõe distribuição uniforme na janela anterior; é aproximação, com erro pequeno na prática (a medição pública citada em Referências encontrou erro médio de 6% na taxa e 0,003% de decisões erradas em centenas de milhões de requisições). Estado: 2 inteiros.
 8. **Janela deslizante por sub-janelas (bucketed sliding window).** Divide a janela em `n` sub-janelas (ex.: 60) com um contador cada e soma as que cobrem a janela. Erro limitado a `1/n` da janela; memória O(n) por chave, bem menor que o registro. Para não subcontar quando o instante não alinha com a sub-janela, somar a sub-janela parcial extra (pende para o lado rígido).
-9. **Marcadores de duas cores/três cores (medidores de tráfego).** Dois baldes de fichas encadeiam compromisso e excesso: no de taxa única, o transbordo do balde comprometido (`CBS`) enche o balde de excesso (`EBS`); no de taxa dupla, um balde de pico (`PIR/PBS`) e um comprometido (`CIR/CBS`). Resultado em três classes: conforme (verde), excedente tolerado (amarelo), violação (vermelho). Útil para política em camadas: aceitar, aceitar com prioridade baixa/marcar, rejeitar.
+9. **Marcadores de três cores, de taxa única e de taxa dupla (medidores de tráfego).** Dois baldes de fichas encadeiam compromisso e excesso: no de taxa única, o transbordo do balde comprometido (`CBS`) enche o balde de excesso (`EBS`); no de taxa dupla, um balde de pico (`PIR/PBS`) e um comprometido (`CIR/CBS`). Resultado em três classes: conforme (verde), excedente tolerado (amarelo), violação (vermelho). Útil para política em camadas: aceitar, aceitar com prioridade baixa/marcar, rejeitar.
 
 ### Limite de concorrência versus limite de taxa
 
 - **Taxa** limita chegadas por unidade de tempo. **Concorrência** limita o número de unidades **em andamento**. Pela lei de Little, `L = λ · W`: concorrência = taxa × latência. Com `W` constante, os dois são equivalentes; quando `W` sobe (dependência lenta, contenção), um limite de taxa continua admitindo `λ` e a concorrência cresce sem teto, enquanto um limite de concorrência **reduz a taxa admitida automaticamente**.
-- Implementação: contador/semáforo por chave incrementado na entrada e decrementado na saída. Exige **liberação garantida** (finally/desistência/timeout) e **expiração do contador** (lease com TTL) para não vazar permissões quando o processo morre.
+- Implementação: conjunto das permissões ativas por chave; a entrada insere uma permissão e a saída a remove. Exige **liberação garantida** (finally/desistência/timeout) e **prazo de validade em cada permissão** (lease), para recuperar a vaga quando o processo morre. Um TTL no contador inteiro não serve: renovado a cada entrada, nunca vence sob tráfego contínuo e as permissões vazadas se acumulam; contado desde a criação, zera com trabalhos ainda em andamento e admite acima do limite.
 - Use taxa para proteger orçamento (custo, quota, abuso); concorrência para proteger recursos que saturam por contenção (CPU, conexões, trabalho caro e lento). Muitos sistemas usam os dois em camadas. Ver também [Bulkhead e isolamento de recursos](./08-bulkhead-e-isolamento-de-recursos.md).
 
 ### Propriedades comparadas
@@ -64,7 +64,7 @@ Relógio: em estado central, usar o relógio do próprio armazenamento, não o d
 3. **DEVE** tornar a atualização de estado atômica (incremento atômico, script atômico ou CAS sobre valor único). Porque: ler-calcular-gravar concorrente deixa passar mais que o limite.
 4. **DEVE** calcular o reabastecimento de forma preguiçosa na chegada (ou usar GCRA), sem processo de fundo por chave. Porque: tarefas periódicas por balde não escalam e, se atrasam, rejeitam indevidamente.
 5. **DEVE** definir TTL/expiração do estado por chave igual ao tempo para o balde voltar ao cheio (ou ao fim da janela). Porque: sem expiração, chaves inativas ou aleatórias consomem memória indefinidamente.
-6. **DEVE** liberar a permissão de concorrência em todos os caminhos de saída e dar TTL ao contador de concorrência. Porque: crash ou exceção sem liberação trava a chave para sempre.
+6. **DEVE** liberar a permissão de concorrência em todos os caminhos de saída e dar prazo de validade a cada permissão (não ao contador), maior que o prazo máximo do trabalho. Porque: queda sem liberação prende a vaga; TTL no contador não a recupera sob tráfego contínuo.
 7. **DEVE** decidir explicitamente o comportamento quando o armazenamento do limitador falha (abrir ou fechar) e ter chave de desligamento do limitador. Porque: o limitador não pode ser a causa de indisponibilidade; abrir é o padrão para proteção de capacidade, fechar só quando o limite é requisito de segurança/custo.
 8. **DEVE** lançar um novo limitador primeiro em modo observação (calcula e registra o que bloquearia, sem aplicar). Porque: limites mal calibrados derrubam tráfego legítimo.
 9. **DEVERIA** preferir contador ponderado ou sub-janelas à janela fixa quando o limite protege capacidade. Porque: a borda de janela fixa permite o dobro do limite justamente nos picos.
@@ -118,7 +118,7 @@ Relógio: em estado central, usar o relógio do próprio armazenamento, não o d
 - [ ] Nenhum fluxo ler-calcular-gravar sem atomicidade.
 - [ ] Reabastecimento preguiçoso, sem tarefas de fundo por chave.
 - [ ] Estado de chaves inativas expira.
-- [ ] Permissões de concorrência liberadas em todos os caminhos e com TTL.
+- [ ] Permissões de concorrência liberadas em todos os caminhos, cada uma com prazo de validade próprio.
 - [ ] Teste de borda: rajada no fim e no início de janela não excede o pior caso declarado.
 - [ ] Teste de concorrência: N requisições simultâneas não ultrapassam o limite além da tolerância documentada.
 - [ ] Teste de falha do armazenamento do limitador confirma o comportamento escolhido.
@@ -135,7 +135,7 @@ Relógio: em estado central, usar o relógio do próprio armazenamento, não o d
 | Memória alta por chave em limites de milhares por janela | Sair do registro deslizante para contador ponderado/sub-janelas |
 | Requisições legítimas rejeitadas após fila antiga cheia | Não usar balde furado fila para tráfego interativo; balde de fichas |
 | Dependência lenta continua recebendo a taxa nominal e satura | Acrescentar limite de concorrência |
-| Chaves de concorrência "presas" após crash | TTL/lease no contador e liberação em finally |
+| Chaves de concorrência "presas" após crash | Prazo de validade por permissão (não no contador) e liberação em finally |
 | Falha do armazenamento do limitador derruba a API | Política de abrir em falha, timeout curto, desligamento por chave |
 | Decisões inconsistentes entre instâncias, falsos bloqueios | Fonte de tempo única (armazenamento) ou algoritmo sem instantes |
 | Limite global estoura com N instâncias, cada uma com o limite cheio | Dividir o limite entre instâncias, usar fatias de quota ou estado central |
@@ -174,12 +174,20 @@ function permitir_janela(chave, L, janela):
     se p * (1 - f) + c > L: retornar NEGADO   // incrementa mesmo negado: simples, pende ao rigor
     retornar ADMITIDO
 
-// Limite de concorrencia com lease
+// Limite de concorrencia com lease por permissao (conjunto ordenado: id -> instante de expiracao)
+// PRAZO_PERMISSAO > prazo_maximo_do_trabalho, senao a vaga volta com o trabalho ainda em curso
 function executar_limitado(chave, maximo, trabalho):
-    n = incrementar(chave, ttl = prazo_maximo_do_trabalho)
-    se n > maximo: decrementar(chave); retornar REJEITADO
-    tentar: retornar trabalho()
-    finalmente: decrementar(chave)
+    id = identificador_unico()
+    atomico:
+        agora = relogio_do_armazenamento()
+        remover_expirados(chave, ate = agora)          // recupera vagas de processos que morreram
+        admitido = contar(chave) < maximo
+        se admitido:
+            inserir(chave, id, expira = agora + PRAZO_PERMISSAO)
+            definir_ttl(chave, PRAZO_PERMISSAO)        // so limpa a chave ociosa; nao decide a vaga
+    se nao admitido: retornar REJEITADO
+    tentar: retornar trabalho(prazo = prazo_maximo_do_trabalho)
+    finalmente: remover(chave, id)                     // remover id ja expirado nao tem efeito
 ```
 
 Cálculo de exemplo: `r = 10/s`, `B = 20`. Em 3 s o máximo admitido é `20 + 10·3 = 50`. Com janela fixa de 1 s e `L = 10`, a borda permite 20 em ~0 s de intervalo.
@@ -199,6 +207,7 @@ Cálculo de exemplo: `r = 10/s`, `B = 20`. Em 3 s o máximo admitido é `20 + 10
 **Blogs**
 
 - Paul Tarjan, Stripe Blog, *Scaling your API with rate limiters* — https://stripe.com/blog/rate-limiters — embasa: balde de fichas, limitador de concorrência, falhar aberto, chave de desligamento, lançamento em modo observação.
+- Paul Tarjan, código do limitador de requisições concorrentes ligado ao artigo acima — https://gist.github.com/ptarjan/e38f45f2dfe601419ca3af937fff574d — embasa: conjunto ordenado com uma entrada datada por requisição, remoção das vencidas antes de contar, inserção só abaixo do limite e remoção ao terminar.
 - Cloudflare Blog, *How we built rate limiting capable of scaling to millions of domains* — https://blog.cloudflare.com/counting-things-a-lot-of-different-things/ — embasa: contador deslizante ponderado, exemplo numérico, medição de erro, contagem assíncrona fora do caminho da requisição, marcador de mitigação em cache, isolamento por ponto de presença.
 - Figma Blog, *An alternative approach to rate limiting* — https://www.figma.com/blog/an-alternative-approach-to-rate-limiting/ — embasa: condição de corrida no balde de fichas, sub-janelas, estimativa de memória registro versus contadores, rejeição silenciosa (nota minoritária).
 - Brandur Leach, *Rate Limiting, Cells, and GCRA* — https://brandur.org/rate-limiting — embasa: GCRA com um valor (TAT), vantagem sobre balde furado com processo de fundo, relógio do armazenamento contra desvio.

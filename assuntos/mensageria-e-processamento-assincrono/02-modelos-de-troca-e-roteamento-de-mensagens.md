@@ -173,10 +173,14 @@ publicar(topico="pedidos",
 consumidor faturamento(replica_i):
     modo = push, em_voo_maximo = 10          # limite de mensagens não confirmadas
     ao_receber(msg):
-        se ja_processado(msg.id): confirmar(msg); retornar     # idempotência
-        faturar(msg.corpo)
-        enfileirar(fila="emitir_nota", corpo={pedido_id})      # comando derivado
-        confirmar(msg)
+        em transacao:                        # banco local do faturamento
+            se nao inserir_marca_unica("faturamento", msg.id):     # violação de unicidade = duplicata
+                desfazer; confirmar(msg); retornar
+            faturar(msg.corpo)
+            registrar_para_publicacao(fila="emitir_nota",          # comando derivado sai após o commit (ver 05)
+                                      id=msg.id + ":emitir_nota",
+                                      corpo={pedido_id: msg.corpo.pedido_id})
+        confirmar(msg)                       # se cair antes daqui, a reentrega para na marca
 
 # Consumidor de lote noturno: pull, controla o próprio ritmo
 consumidor relatorio_noturno:
@@ -187,7 +191,8 @@ consumidor relatorio_noturno:
 consumidor estoque:
     ao_receber(msg):
         se nao item_controlado_localmente(msg.corpo.item): confirmar(msg); retornar
-        reservar(msg.corpo)
+        em transacao:
+            se inserir_marca_unica("estoque", msg.id): reservar(msg.corpo)   # violação = duplicata
         confirmar(msg)
 ```
 

@@ -262,8 +262,14 @@ Registro das URLs abertas na pesquisa dos 16 tópicos, sem duplicatas, agrupadas
   - Tópicos: 16
   - Embasa: Antipadrões de estabilidade de Nygard (resumo)
 
-## Sites (64)
+## Sites (66)
 
+- https://go.dev/ref/mem
+  - Tópicos: 03
+  - Embasa: Modelo de memória sem exceção para dado nunca modificado; publicação por corrida pode mostrar campo não inicializado (aberta em 2026-12-24)
+- https://docs.oracle.com/en/java/javase/25/core/virtual-threads.html
+  - Tópicos: 04, 05
+  - Embasa: Fixação só em método nativo e função estrangeira; monitor não aparece mais como causa (aberta em 2026-12-24)
 - https://en.wikipedia.org/wiki/Safety_and_liveness_properties
   - Tópicos: 01
   - Embasa: Safety e liveness, decomposição de Alpern-Schneider

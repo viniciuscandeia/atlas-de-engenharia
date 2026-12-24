@@ -34,7 +34,7 @@ A mesma linguagem descreve o desenho (o "como") e a propriedade desejada (o "o q
 **Técnicas complementares de verificação da implementação.** O modelo verifica o desenho, não o código. Duas técnicas específicas de consistência reduzem a lacuna:
 
 - **Simulação determinística**: o código real roda sob um ambiente simulado (tempo, rede, disco, aleatoriedade) em um único fio de execução controlado por uma semente. Falhas são injetadas segundo a semente; qualquer execução com defeito é reproduzida exatamente com a mesma semente.
-- **Checagem de históricos**: registra-se o histórico de operações dos clientes (invocação, resposta, falha, tempo esgotado) e verifica-se se existe uma ordem legal que respeite um modelo de consistência. Para linearizabilidade, o problema geral é NP-completo e explode com concorrência e registradores; para isolamento transacional, pode-se inferir um grafo de dependências entre transações e procurar ciclos em tempo linear se as operações do teste forem escolhidas de modo a revelar a ordem de versões.
+- **Checagem de históricos**: registra-se o histórico de operações dos clientes (invocação, resposta, falha, tempo esgotado) e verifica-se se existe uma ordem legal que respeite um modelo de consistência. Operação com tempo esgotado tem efeito desconhecido: fica aberta e concorrente com todas as posteriores até o fim do histórico. Contá-la como falha acusa violação que não houve; descartá-la esconde a causa de uma leitura. Para linearizabilidade, o problema geral é NP-completo e explode com concorrência e registradores; para isolamento transacional, pode-se inferir um grafo de dependências entre transações e procurar ciclos em tempo linear se as operações do teste forem escolhidas de modo a revelar a ordem de versões.
 
 ## Regras
 
@@ -52,7 +52,7 @@ A mesma linguagem descreve o desenho (o "como") e a propriedade desejada (o "o q
 12. **DEVERIA** versionar a especificação junto do desenho/código, validar toda mudança de protocolo primeiro no modelo e executar a verificação com instância pequena em integração contínua quando o custo permitir. Porque: o valor recorrente é responder "essa mudança é segura?" sem risco; especificação desatualizada vira documentação enganosa.
 13. **DEVERIA** converter invariantes do modelo em asserções no código e em verificações de tempo de execução. Porque: asserção verifica uma parte local do invariante global; a especificação ajuda a achar invariantes fortes o bastante para provar a segurança.
 14. **DEVERIA** executar o código real sob simulação determinística com injeção de falhas guiada por semente, registrando a semente de cada execução. Porque: reproduz defeitos de implementação (que o modelo não vê) com depuração exata.
-15. **DEVERIA** checar históricos de execuções reais ou simuladas contra o modelo de consistência prometido (linearizável, serializável, snapshot etc.), usando valores únicos nas escritas e estruturas que revelem a ordem de versões (ex.: listas só com acréscimo). Porque: é o oráculo de consistência independente da implementação e produz anomalias nomeadas e explicáveis.
+15. **DEVERIA** checar históricos de execuções reais ou simuladas contra o modelo de consistência prometido (linearizável, serializável, snapshot etc.), usando valores únicos nas escritas e estruturas que revelem a ordem de versões (ex.: listas só com acréscimo), e mantendo aberta até o fim a operação com tempo esgotado. Porque: é o oráculo de consistência independente da implementação e produz anomalias nomeadas e explicáveis.
 16. **EVITAR** especificar quando o custo de erro é baixo e reversível, quando a lógica essencial está em detalhes de código (transformação de dados, aritmética) ou quando as propriedades ainda são ambíguas. Porque: nesses casos prototipação, teste e revisão têm melhor retorno.
 17. **EVITAR** tratar a especificação como prova de que o código está correto, ou gerar a falsa confiança "modelo passou, logo está pronto". Porque: sem mecanismo de refinamento verificado, erros de implementação passam por baixo de um modelo de alto nível.
 18. **EVITAR** usar o modelo para prever degradação de desempenho emergente (tempestade de retentativas, lentidão sustentada, realimentação). Porque: não há propriedade de tempo real realista nem lógica de deadlock; use teste de carga, simulação de desempenho e controle de admissão (ver [resiliência](../resiliencia-e-tolerancia-a-falhas/)).
@@ -129,50 +129,66 @@ A mesma linguagem descreve o desenho (o "como") e a propriedade desejada (o "o q
 Modelo mínimo de replicação com líder por época, em pseudocódigo neutro. Objetivo: encontrar o defeito "dois líderes confirmam valores diferentes na mesma posição".
 
 ```
-CONSTANTES  Nos = {n1, n2, n3}   MaxEpoca = 3   Valores = {a, b}
+CONSTANTES  Nos = {n1, n2, n3}   MaxEpoca = 4   Valores = {a, b}
 
 ESTADO
   epoca[n]     : inteiro por nó, inicial 0
-  papel[n]     : seguidor | lider, inicial seguidor
+  papel[n]     : seguidor | candidato | lider, inicial seguidor
   log[n]       : sequência de (epoca, valor), inicial vazia
   confirmado   : conjunto de (posicao, valor), inicial vazio
-  rede         : conjunto de mensagens em trânsito, inicial vazio
+  eleitos      : conjunto de (epoca, nó), inicial vazio      // só para checar a propriedade
+  rede         : conjunto de mensagens já enviadas, inicial vazio
 
 AÇÕES (cada uma é atômica; o verificador escolhe qualquer habilitada)
-  Eleger(n, e):         habilita se e = epoca[n] + 1 e e <= MaxEpoca
-                        efeito: epoca[n] = e; envia PEDIDO_VOTO(n, e)
-  Votar(m, msg):        habilita se msg = PEDIDO_VOTO(n, e) e e > epoca[m]
-                        efeito: epoca[m] = e; envia VOTO(m, n, e, log[m])
-  Virar_Lider(n, e):    habilita se maioria votos em e recebidos
-                        efeito: papel[n] = lider
-  Replicar(n, v):       habilita se papel[n] = lider e v em Valores
-                        efeito: acrescenta (epoca[n], v) ao log[n]; envia APPEND(...)
-  Aceitar(m, msg):      habilita se msg.epoca >= epoca[m]; efeito: aplica ao log[m]
-  Confirmar(n, pos):    habilita se maioria tem o mesmo (epoca, valor) em pos
-                        efeito: confirmado += (pos, valor)
+  Eleger(n):            habilita se papel[n] != lider e epoca[n] < MaxEpoca
+                        efeito: epoca[n] += 1; papel[n] = candidato; o voto de n é dele mesmo
+                                envia PEDIDO_VOTO(n, epoca[n], ultima(log[n]))
+  Votar(m, msg):        habilita se msg = PEDIDO_VOTO(n, e, u) e e > epoca[m]
+                                e u >= ultima(log[m])                              // (R1)
+                        efeito: epoca[m] = e; papel[m] = seguidor; envia VOTO(m, n, e)
+  Virar_Lider(n):       habilita se papel[n] = candidato e maioria votou em n na epoca[n]
+                        efeito: papel[n] = lider; eleitos += (epoca[n], n)
+  Propor(n, v):         habilita se papel[n] = lider; efeito: acrescenta (epoca[n], v) ao log[n]
+  Replicar(n):          habilita se papel[n] = lider; efeito: envia APPEND(n, epoca[n], log[n])
+  Aceitar(m, msg):      habilita se msg = APPEND(n, e, L) e e >= epoca[m]
+                        efeito: epoca[m] = e; papel[m] = seguidor
+                                se L não é prefixo de log[m]: log[m] = L
+  Confirmar(n, pos):    habilita se papel[n] = lider, a maioria tem a entrada log[n][pos]
+                                e log[n][pos].epoca = epoca[n]                     // (R2)
+                        efeito: confirmado += (i, log[n][i].valor) para todo i <= pos
+
+  ultima(log) = (época da última entrada, tamanho), comparada nessa ordem
 
 AMBIENTE (ações do ambiente, iguais em status às do protocolo)
-  PerderMensagem(msg), DuplicarMensagem(msg), Reiniciar(n)  // perde papel; mantém o que foi persistido
+  mensagem nunca sai de rede: perder = nunca receber; duplicar e atrasar = receber de novo, depois
+  Reiniciar(n): papel[n] = seguidor; epoca[n] e log[n] sobrevivem                  // (R3)
 
 PROPRIEDADES
   Segurança (invariante):
     para todo pos, existe no máximo um valor v com (pos, v) em confirmado
-    para toda época e, existe no máximo um líder
-  Progresso (sob equidade fraca em Eleger, Votar, Replicar, Aceitar, Confirmar,
-             e sem perdas após um instante T):
+    para toda época e, existe no máximo um nó n com (e, n) em eleitos
+  Progresso (sob equidade fraca nas ações do protocolo, e supondo que, após um instante T,
+             não há perda nem reinício e ninguém se candidata enquanto há líder):
     "eventualmente, para sempre, existe líder"
-    "todo valor aceito por um líder leva a ser confirmado"
+    "todo valor proposto pelo líder estável leva a ser confirmado"
 
-VERIFICAÇÃO
-  Instância: 3 nós, 2 valores, épocas até 3, no máximo 4 mensagens em trânsito.
-  Resultado típico de um desenho com erro: contraexemplo, por exemplo:
-    1 Eleger(n1,1)  2 Votar(n2)  3 Virar_Lider(n1)
-    4 Replicar(n1,a) 5 Reiniciar(n1)   // se o voto/época não foi persistido
-    6 Eleger(n1,1) de novo -> n1 volta como líder na mesma época
-    7 Replicar(n1,b) -> duas posições iguais com valores diferentes
-  Correção: persistir a época antes de responder ou enviar; reexecutar até zerar violações.
-  Teste do próprio teste: remover "persistir antes" deve reproduzir o contraexemplo.
+VERIFICAÇÃO: retirar uma regra por vez precisa produzir contraexemplo
+  Sem R1 (voto que não compara logs):
+    Eleger(n1) Votar(n2) Virar_Lider(n1) Propor(n1,a) Replicar(n1) Aceitar(n2) Confirmar(n1,1)
+    Eleger(n3) Eleger(n3) Votar(n2) Virar_Lider(n3)          // n3 vence na época 2 com log vazio
+    Propor(n3,b) Replicar(n3) Aceitar(n2) Confirmar(n3,1)    -> (1,a) e (1,b) confirmados
+  Sem R3 (época não persistida: Reiniciar zera epoca[n]):
+    Eleger(n1) Votar(n2) Virar_Lider(n1)                     // n1 líder na época 1
+    Reiniciar(n2) Eleger(n3) Votar(n2) Virar_Lider(n3)       -> dois líderes na época 1
+  Sem R2 (confirmar por contagem uma entrada de época antiga):
+    n1 grava a na época 1, sem replicar; n3 grava b na época 2, sem replicar
+    n1 volta como líder na época 3, replica a em n2 e confirma (1,a)
+    n3 vence na época 4 (sua última entrada é de época maior), sobrescreve n2 e confirma (1,b)
 ```
+
+O último caso precisa de 4 épocas (o traço acima usa dois reinícios). Com `MaxEpoca = 3`, um único valor proposto por líder e até dois reinícios, a busca exaustiva termina sem violação e o defeito passa despercebido: registre os limites da instância junto do resultado (regra 7) e confira que o modelo ainda falha quando a regra é retirada (regra 19).
+
+O modelo omite mudança de membros, compactação e confirmação por mensagens (`Confirmar` olha os logs diretamente); passar aqui não autoriza essas partes. As regras R1 a R3 são as do [log replicado com líder](./12-consenso-e-maquina-de-estados-replicada.md).
 
 Ligação com a implementação (fora do modelo):
 
@@ -206,6 +222,7 @@ Checagem de históricos (isolamento transacional):
 
 - Newcombe et al., *Use of Formal Methods at Amazon Web Services* (2014) — https://lamport.azurewebsites.net/tla/formal-methods-amazon.pdf — embasa: valor em sistemas reais, contraexemplo de 35 passos, "o que precisa dar certo", segurança/progresso, abstração em níveis, limites (sem verificação do código, sem desempenho emergente), "exaustivamente testável", especificação como documentação e ferramenta de "e se", experiência de 2 a 3 semanas, defeito de progresso não detectado por não checar.
 - Kingsbury, Alvaro, *Elle: Inferring Isolation Anomalies from Experimental Observations*, PVLDB 14(3), 2021 — https://www.vldb.org/pvldb/vol14/p268-alvaro.pdf — embasa: checagem de históricos contra modelos de isolamento, grafo de dependências, ciclos em tempo linear, valores únicos e listas só de acréscimo (rastreabilidade e recuperabilidade), limites NP-completos de verificadores de linearizabilidade e serializabilidade.
+- Diego Ongaro, John Ousterhout, *In Search of an Understandable Consensus Algorithm* — https://raft.github.io/raft.pdf — embasa: as três regras do exemplo: voto só para log ao menos tão atualizado (seção 5.4.1), confirmação por contagem só na época corrente (5.4.2) e estado persistido antes de responder (Figura 2).
 
 **Blogs**
 
@@ -216,4 +233,5 @@ Checagem de históricos (isolamento transacional):
 
 - learntla.com, *Propriedades temporais* — https://www.learntla.com/core/temporal-logic.html — embasa: segurança vs. progresso, invariantes, *stuttering*, equidade fraca/forte, contraexemplos e uso de constantes menores. Página inicial (https://www.learntla.com/) também aberta: guia complementa a engenharia e não a substitui.
 - Página da notação de Leslie Lamport — https://lamport.azurewebsites.net/tla/tla.html — embasa: ferramentas (verificador de modelos, sistema de provas), ambiente de desenvolvimento, curso em vídeo, uso industrial.
+- Jepsen, *Consistency Models* — https://jepsen.io/consistency/models — embasa: operação que nunca completa é tratada como concorrente com todas as posteriores à sua invocação.
 - Jepsen, *Consistency Models* — https://jepsen.io/consistency — embasa: modelos de consistência como conjuntos de históricos legais; fenômenos e dependências formando grafo cujos ciclos definem modelos.

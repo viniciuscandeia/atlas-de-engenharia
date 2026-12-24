@@ -127,7 +127,7 @@ Operações de conjunto em SQL: `UNION`, `INTERSECT`, `EXCEPT` eliminam duplicat
 | Chave composta com colunas anuláveis | Evite; torne as colunas `NOT NULL` | Use modo de correspondência total da FK, ou desmembre |
 | Unicidade deve rejeitar vários NULLs | Opção "NULLs não distintos" ou índice único parcial/por expressão | Aceite o padrão (vários NULLs passam) e documente |
 | Filtro "linhas de A sem correspondente em B" | `NOT EXISTS` ou `LEFT JOIN ... WHERE b.chave IS NULL` | `NOT IN` só se a coluna da subconsulta for `NOT NULL` garantida |
-| Filtro "linhas de A com correspondente em B" | `EXISTS` (semijunção); `IN` é equivalente seguro quando só há NULLs na lista | `JOIN` + `DISTINCT` apenas se também precisar de colunas de B |
+| Filtro "linhas de A com correspondente em B" | `EXISTS` (semijunção); `IN` é equivalente seguro mesmo quando há NULLs na lista (a armadilha é só do `NOT IN`) | `JOIN` + `DISTINCT` apenas se também precisar de colunas de B |
 | Quer manter linhas de A sem par em B | `LEFT JOIN`, filtro de B no `ON` | `INNER JOIN` quando a ausência deve excluir a linha |
 | Duplicatas são impossíveis ou aceitáveis | `UNION ALL`, sem `DISTINCT` | `UNION`/`DISTINCT` apenas quando a unicidade é requisito |
 | Comparar com NULL tratando NULL = NULL | `IS NOT DISTINCT FROM` (ou `COALESCE` com sentinela fora do domínio) | `=` quando NULL deve descartar a linha |

@@ -181,7 +181,9 @@ Fichas por sistema e cenário:
 sistema: pagamentos        nivel: N1
 cenarios_cobertos:
   perda_de_local:        reserva quente + replicacao continua       rto 15m / rpo 1m
-  corrupcao_logica:      copia pontual imutavel, dominio separado   rto 4h  / rpo 15m
+  corrupcao_logica:      copia pontual imutavel, dominio separado   rto 4h  / rpo 15m + tempo de detecção
+                                                                    # 15m é a granularidade da cópia; meta de
+                                                                    # detecção: 1h, por validação contínua de invariantes
   exclusao_acidental:    exclusao reversivel + versionamento        rto 1h  / rpo 0..15m
   conta_comprometida:    copia imutavel em outra conta              rto 8h  / rpo 1h
 cenarios_nao_cobertos: [perda simultanea de ambos os fornecedores]  # registrado e aceito
@@ -225,7 +227,7 @@ exercicio:
 Verificação contínua entre exercícios:
 
 ```
-a_cada_hora:  alerta se defasagem_de_replicacao > rpo * 0.5
+continuo (intervalo <= rpo / 4): alerta se defasagem_de_replicacao > rpo * 0.5
 diario:       restaurar_ultima_copia(ambiente_isolado); validar(contagens, somas_de_controle); medir(tempo)
 semanal:      conferir cotas e capacidade reservadas no local de recuperacao
 mensal:       conferir acesso de emergencia, contatos e versao do plano
