@@ -81,7 +81,7 @@ Pontos de desenho: o `id` nasce na transação do emissor (não no retransmissor
 11. **DEVE** definir retenção e limpeza da tabela de outbox e da tabela de inbox. Porque: crescem sem limite, degradam índices e a varredura, e pressionam armazenamento do banco primário.
 12. **DEVERIA** centralizar a inserção na outbox em um ponto da camada de domínio ou de persistência (por exemplo, registrar eventos no agregado e persisti-los junto com ele). Porque: o ponto fraco declarado do padrão é o desenvolvedor esquecer de inserir a mensagem após alterar o banco.
 13. **DEVERIA** publicar um contrato explícito no `payload`, versionado, e não um espelho da linha alterada. Porque: o evento é API do produtor e acoplá-lo ao modelo interno bloqueia refatorações (ver [mensageria e processamento assíncrono](../mensageria-e-processamento-assincrono/)).
-14. **DEVERIA** incluir a versão do agregado na mensagem quando o consumidor precisar detectar reordenação ou perda. Porque: permite descartar mensagem obsoleta e identificar lacuna sem depender só da ordem do canal.
+14. **DEVERIA** incluir a versão do agregado na mensagem quando o consumidor precisar detectar reordenação ou perda. Porque: permite descartar mensagem obsoleta e identificar lacuna sem depender só da ordem do canal. Pular versões só é seguro quando cada mensagem traz o estado completo; com mensagem incremental, a lacuna retém a chave até a versão que falta chegar (ver [particionamento e ordem](../mensageria-e-processamento-assincrono/07-particionamento-ordem-e-grupos-de-consumidores.md)).
 15. **DEVERIA** manter a transação do emissor curta e sem chamadas externas. Porque: transação longa atrasa a visibilidade das linhas de outbox e pode segurar o horizonte seguro de leitura do retransmissor.
 16. **DEVERIA** projetar a interface assumindo defasagem entre a escrita e a chegada do evento. Porque: o efeito derivado só aparece depois do retransmissor; quem precisa ler a própria escrita deve ler da fonte (ver [garantias de sessão](./08-garantias-de-sessao.md) e [consistência eventual na prática](./07-consistencia-eventual-na-pratica.md)).
 17. **EVITAR** publicar diretamente do código de negócio "como otimização" em paralelo ao outbox. Porque: reintroduz as duas janelas e gera duplicata mais ordem imprevisível.
@@ -151,6 +151,7 @@ Pontos de desenho: o `id` nasce na transação do emissor (não no retransmissor
 - [ ] Há teste que mata o retransmissor entre publicar e marcar e confirma que a duplicata é inofensiva.
 - [ ] Há teste de rollback: a transação que falha não deixa linha de outbox nem mensagem publicada.
 - [ ] A limpeza não apaga mensagem ainda não publicada.
+- [ ] Mensagem em quarentena bloqueia as seguintes do mesmo agregado até liberação explícita.
 - [ ] Existe painel/alerta de atraso de retransmissão com limite acordado e dono.
 
 ## Antipadrões
@@ -182,7 +183,7 @@ Pontos de desenho: o `id` nasce na transação do emissor (não no retransmissor
 
 ```
 function criarPedido(cmd):
-    transacao_local:
+    transacao_local:                 # em alteração, travar a linha do agregado antes de inserir na outbox
         pedido = novoPedido(cmd)
         pedido.versao = 1
         gravar(pedido)
@@ -202,9 +203,12 @@ function criarPedido(cmd):
 
 ```
 loop a cada intervalo curto:
-    horizonte = menorSequenciaDeTransacaoAindaAberta() ?? maxSeq()   # evita buraco de visibilidade
-    lote = SELECT * FROM outbox
+    limite    = maxSeq() + 1                                         # ler ANTES das transações abertas
+    horizonte = min(limite, menorSequenciaDeTransacaoAindaAberta() ?? limite)   # evita buraco de visibilidade
+    lote = SELECT * FROM outbox o
            WHERE status = 'PENDING' AND seq < horizonte AND hash(aggregate_id) % N = minhaParticao
+             AND NOT EXISTS (SELECT 1 FROM outbox q          # agregado com quarentena fica bloqueado
+                             WHERE q.aggregate_id = o.aggregate_id AND q.status = 'QUARANTINED' AND q.seq < o.seq)
            ORDER BY seq LIMIT 100
     para cada grupo de lote agrupado por aggregate_id, em ordem de seq:
         para cada msg do grupo:
@@ -216,11 +220,15 @@ loop a cada intervalo curto:
                 UPDATE outbox SET status = 'PUBLISHED', published_at = agora() WHERE seq = msg.seq
             senão:
                 UPDATE outbox SET attempts = attempts + 1 WHERE seq = msg.seq
-                se msg.attempts >= LIMITE:
+                se msg.attempts + 1 >= LIMITE:
                     UPDATE outbox SET status = 'QUARANTINED' WHERE seq = msg.seq
                     alertar(msg)
                 parar o grupo      # preserva a ordem do agregado
     # se o processo cair entre publicar e UPDATE, a mensagem sai de novo: duplicata esperada
+
+# decisão explícita e registrada de quem responde pela quarentena; o retransmissor nunca a toma sozinho
+liberar(seq, 'REENVIAR'): status = 'PENDING', attempts = 0     # volta a ser a primeira do agregado
+liberar(seq, 'PULAR'):    status = 'SKIPPED'                   # as seguintes saem; o consumidor verá a lacuna de versão
 ```
 
 **3. Variante com leitura do log**
@@ -242,11 +250,17 @@ function aoReceber(msg):
     transacao_local:
         se existe inbox(consumidor = EU, message_id = msg.id):
             retornar             # duplicata: já processada
-        se msg.aggregate_ver <= versaoJaAplicada(msg.aggregate_id):
-            inserir inbox(EU, msg.id); retornar     # mensagem obsoleta: ignora
+        ultima = lerETravarVersaoAplicada(msg.aggregate_id)
+        se msg.aggregate_ver <= ultima:
+            inserir inbox(EU, msg.id); retornar     # já aplicada, ou superada por estado completo mais novo
+        se msg é incremental e msg.aggregate_ver > ultima + 1:
+            reterNaFilaLateral(msg); contar("lacuna")   # durável; drenada quando a versão que falta chegar
+            inserir inbox(EU, msg.id); retornar
         aplicarEfeito(msg)       # mudança de estado local do consumidor
+        gravarVersaoAplicada(msg.aggregate_id, msg.aggregate_ver)
         inserir inbox(consumidor = EU, message_id = msg.id, processada_em = agora())
-    # commit: efeito e marca são atômicos
+    # commit: efeito, versão e marca são atômicos
+    # a lacuna só é detectável se cada evento do agregado recebe a sua própria versão, sem saltos
     confirmarAoCanal(msg)        # se cair antes disso, o canal reentrega e a inbox absorve
 ```
 
@@ -263,10 +277,12 @@ limpeza:
     apagar em lote PUBLISHED com published_at < agora() - RETENCAO
     apagar inbox com processada_em < agora() - JANELA_MAXIMA_DE_REENTREGA
 reprocessamento:
-    escolher a faixa; republicar mensagens com o mesmo id; os consumidores deduplicam
+    dentro da retenção da inbox: republicar com o mesmo id; os consumidores deduplicam
+    além dela: a inbox já esqueceu o id; só com efeito protegido por versão do agregado (aggregate_ver)
+               ou com consumidor novo que reconstrói do zero
 ```
 
-Invariantes verificáveis: (a) toda linha de negócio confirmada tem sua mensagem de outbox (ou nenhuma delas existe); (b) para cada agregado, a ordem de publicação segue a de commit; (c) nenhuma mensagem é marcada publicada sem confirmação do destino; (d) efeito do consumidor aplicado no máximo uma vez por `id`.
+Invariantes verificáveis: (a) toda linha de negócio confirmada tem sua mensagem de outbox (ou nenhuma delas existe); (b) para cada agregado, a ordem da primeira publicação segue a de commit (vale porque a linha do agregado é travada antes de a mensagem receber `seq`); (c) nenhuma mensagem é marcada publicada sem confirmação do destino; (d) efeito do consumidor aplicado no máximo uma vez por `id`.
 
 ## Referências
 

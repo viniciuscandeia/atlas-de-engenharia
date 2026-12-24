@@ -199,23 +199,29 @@ Roteador global + regiões com afinidade por região de origem + evacuação por
 
 ```
 # Dados
-tabela usuario_regiao(usuario_id PK, regiao_origem, jurisdicao)   # replicada em TODAS as regiões (somente leitura nas demais)
-tabela conta(usuario_id, ...)  # dado regional: gravado só na regiao_origem
+tabela usuario_regiao(usuario_id PK, regiao_origem, jurisdicao, epoca)   # replicada em TODAS as regiões (somente leitura nas demais)
+tabela conta(usuario_id, ...)  # dado regional: gravado só na regiao_origem; réplicas só em regiões da mesma jurisdição
 
 # Entrada (cada região)
 funcao tratar(req):
-  origem = usuario_regiao.buscar(req.usuario_id).regiao_origem
-  se req.é_escrita ou req.exige_leitura_própria:
+  usuario = usuario_regiao.buscar(req.usuario_id)
+  origem = usuario.regiao_origem
+  fora_da_jurisdicao = dado_regional(req) e jurisdicao(REGIAO_LOCAL) != usuario.jurisdicao
+  se req.é_escrita ou req.exige_leitura_própria ou fora_da_jurisdicao:
       se origem == REGIAO_LOCAL: processar_local(req)
-      senão:                      encaminhar(origem, req)        # custo de latência só aqui
+      senão:                      encaminhar(origem, req)        # custo de latência só aqui; não registra nem guarda o corpo
   senão:
-      processar_local(req)        # leitura de réplica local; carrega marcador de versão do cliente
+      processar_local(req)        # dado global, ou regional com réplica na mesma jurisdição; carrega marcador de versão do cliente
 
 # Roteador global
 funcao escolher_regiao(req, estado):
-  candidatas = regioes onde saudavel[r] e capacidade_livre[r] > limite
+  permitidas = regioes que não estão em evacuação
   se req.jurisdicao_fixa:
-      candidatas = candidatas ∩ regioes_da_jurisdicao(req.usuario)   # nunca cruza jurisdição
+      permitidas = permitidas ∩ regioes_da_jurisdicao(req.usuario)   # nunca cruza jurisdição
+  saudaveis = permitidas onde saudavel[r]
+  se saudaveis vazio e permitidas não vazio:                         # todas reprovadas: a causa provável é comum
+      alertar; retornar ultima_distribuicao_valida(req, permitidas)  # falha aberto, dentro da jurisdição
+  candidatas = saudaveis onde capacidade_livre[r] > limite
   retornar a de menor latência_medida(req.rede_origem, candidatas)   # vazio => degradação, não desvio
 
 # Capacidade
@@ -228,7 +234,19 @@ funcao evacuar(R):
       reduzir_peso_roteamento(R, fase, passos=[100%,50%,10%,0%])
       aguardar saude_e_capacidade_das_demais(R) dentro do limite   # realimentação
       se violou: pausar e alertar
-  promover_particoes_de_escrita(R) conforme política (mesma jurisdição)
+  para cada partição p com origem em R: transferir_dono(p, R, destino(p))   # mesma jurisdição; sem destino: fica em R e alerta
+
+funcao transferir_dono(p, R, D):                  # passos gravados; após queda, retoma do último
+  bloquear_escrita(R, p)                          # cerca confirmada por R; escritas recebem "tente após N"
+  aguardar posicao_replicada(D, p) == posicao_final(R, p)
+  se não drenou no prazo: desbloquear_escrita(R, p); pausar e alertar; retornar   # R continua dona
+  # daqui em diante só avança: desbloquear R criaria dois donos
+  promover(D, p, epoca = epoca_atual(p) + 1)      # o armazenamento recusa escrita de época anterior
+  atualizar usuario_regiao de p: regiao_origem = D, nova época
+  liberar_escrita(D, p)                           # R segue bloqueada para p e encaminha a D o que chegar atrasado
+
+# Se R já morreu, não há como drenar: cercar R sem a cooperação dela (concessão expirada, acesso revogado)
+# e promover aceitando a perda declarada no RPO (regras 22 a 24 do tópico 16)
 funcao restaurar(R): inverter a ordem, com os mesmos controles
 
 # Exercício periódico

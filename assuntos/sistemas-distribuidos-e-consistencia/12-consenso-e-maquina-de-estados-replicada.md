@@ -66,7 +66,7 @@ Leitura em seguidor, por padrão, é defasada (consistência de sessão ou seque
 **Mudança de composição do grupo (reconfiguração).** Trocar o conjunto de membros é perigoso porque duas maiorias de configurações diferentes podem não se interseccionar: dois líderes legítimos no mesmo mandato. Soluções aceitas:
 
 - **Consenso conjunto:** a configuração intermediária exige maioria **de ambas** (antiga e nova) para eleger e comprometer. A transição é replicada como entradas do próprio log: primeiro a configuração conjunta, depois a nova.
-- **Um membro por vez:** adicionar ou remover um único membro garante que toda maioria da configuração antiga intersecciona toda maioria da nova, sem fase conjunta. Mudanças maiores viram sequência de mudanças unitárias. Exige que a mudança anterior esteja comprometida antes de iniciar a próxima, e, em alguns protocolos, que o líder comprometa uma entrada do seu mandato antes de aceitar a primeira mudança (condição cuja omissão já causou perda de dados).
+- **Um membro por vez:** adicionar ou remover um único membro garante que toda maioria da configuração antiga intersecciona toda maioria da nova, sem fase conjunta. Mudanças maiores viram sequência de mudanças unitárias. Exige que a mudança anterior esteja comprometida antes de iniciar a próxima e que o líder tenha comprometido uma entrada do próprio mandato antes de anexar a primeira mudança. Sem a segunda condição, mudanças iniciadas em mandatos diferentes podem formar maiorias disjuntas e sobrescrever entrada comprometida.
 - **Configuração como parte do estado, aplicada na leitura do log** (não ao comprometer): a configuração vale no momento em que a entrada entra no log, não quando é comprometida. Isso evita janela em que dois grupos discordam sobre quem vota.
 - Novos membros entram primeiro como **não votantes** (aprendizes) até alcançarem o líder, para não reduzir a disponibilidade durante a cópia de estado.
 - O membro removido não recebe mais heartbeats e pode disparar eleições com mandatos crescentes e atrapalhar o grupo; o protocolo precisa de proteção (ignorar pedidos de voto enquanto há líder recente, ou fase de pré-voto).
@@ -106,7 +106,7 @@ Não exige consenso (alternativa mais barata): contadores, conjuntos e registros
 9. **DEVE** responder ao cliente só depois de comprometer a entrada. Porque: resposta antes do commit pode prometer algo que a eleição seguinte descarta.
 10. **DEVE** tornar comandos idempotentes por cliente: identificador de cliente e número de série por comando, com a máquina de estados guardando o último número executado e sua resposta. Porque: o cliente repete o comando após timeout sem saber se foi comprometido; sem deduplicação, executa duas vezes ([ilusão do exactly-once](./18-ilusao-do-exactly-once.md)).
 11. **DEVE** servir leitura linearizável por uma das técnicas seguras (passar pelo log, confirmação por quórum, ou lease com limite de deriva conhecido e margem). Porque: leitura local do líder sem verificação devolve dado defasado quando ele já foi deposto.
-12. **DEVE** fazer reconfiguração por consenso conjunto ou um membro por vez, com cada mudança comprometida antes da próxima, e tratar a configuração como entrada do log. Porque: duas configurações com maiorias disjuntas elegem dois líderes no mesmo mandato.
+12. **DEVE** fazer reconfiguração por consenso conjunto ou um membro por vez, com cada mudança comprometida antes da próxima, e tratar a configuração como entrada do log. Na mudança de um membro por vez, o líder só anexa configuração depois de comprometer uma entrada do próprio mandato. Porque: duas configurações com maiorias disjuntas elegem dois líderes no mesmo mandato.
 13. **DEVE** adicionar membro novo como não votante, e só promovê-lo a votante após alcançar o líder. Porque: um votante vazio reduz a disponibilidade efetiva e pode votar com log incompleto.
 14. **DEVE** proteger o grupo contra membro removido ou isolado que dispara eleições com mandatos crescentes (pré-voto ou recusa de votos enquanto há líder recente). Porque: um nó perturbador força trocas de líder repetidas.
 15. **DEVE** compactar o log com snapshots e suportar instalação de snapshot em réplica atrasada ou nova. Porque: log infinito esgota disco e alonga a recuperação.
@@ -172,7 +172,7 @@ Não exige consenso (alternativa mais barata): contadores, conjuntos e registros
 - [ ] Voto, mandato e entradas aceitas sincronizados em disco antes de responder.
 - [ ] Resposta ao cliente só após commit.
 - [ ] Leitura linearizável protegida (log, quórum ou lease com margem de relógio).
-- [ ] Reconfiguração com consenso conjunto ou um membro por vez; mudança anterior comprometida antes da seguinte.
+- [ ] Reconfiguração com consenso conjunto ou um membro por vez; mudança anterior comprometida antes da seguinte; líder com entrada do próprio mandato comprometida antes de mudar membros.
 - [ ] Remoção de membro tratada: nó removido não perturba o grupo; estado local dele arquivado ou apagado com segurança.
 - [ ] Instalação de snapshot atualiza índice, mandato e configuração incluídos.
 - [ ] Nenhuma dependência de hora local, aleatoriedade ou chamada externa na aplicação do comando.
@@ -210,64 +210,114 @@ Não exige consenso (alternativa mais barata): contadores, conjuntos e registros
 
 ## Exemplo agnóstico
 
-Pseudocódigo de um grupo com líder, mandatos e log replicado (falha por parada, quórum de maioria). Persistência síncrona indicada por `persistir`.
+Pseudocódigo do núcleo de um grupo com líder, mandatos e log replicado (falha por parada, quórum de maioria), segundo a Figura 2 do artigo citado em Referências. `persistir` grava e sincroniza antes de a execução seguir.
+
+**Omite de propósito:** snapshot e compactação, pré-voto, consenso conjunto, lotes e recuperação de disco perdido. Serve para revisar uma implementação, não para substituir uma já testada (regra 2).
 
 ```text
 estado persistente por nó:
-  mandato_corrente, voto_em (candidato neste mandato ou nulo), log[]  # entrada = (mandato, comando)
+  mandato_corrente = 0, voto_em = nulo
+  log[]                                    # entrada = (mandato, comando); log[0] é sentinela de mandato 0
 estado volátil:
-  indice_commit, indice_aplicado, papel, proximo_indice[seguidor], casado_indice[seguidor]
+  papel = seguidor, indice_commit = 0, indice_aplicado = 0
+  no líder, refeito a cada eleição: proximo_indice[nó], casado_indice[nó]
+máquina de estados: dados, ultima_serie[cliente], resposta[cliente]   # muda só ao aplicar o log
+
+# --- primeiro passo ao receber QUALQUER pedido ou resposta com mandato m ---
+observar_mandato(m):
+  se m > mandato_corrente:
+     mandato_corrente = m; voto_em = nulo; papel = seguidor
+     persistir(mandato_corrente, voto_em)
+  # com m igual ao corrente, voto_em NÃO é zerado: isso daria um segundo voto no mesmo mandato
 
 # --- eleição ---
-ao expirar timeout_eleicao_aleatorio:
+ao expirar timeout_eleicao_aleatorio e papel != líder:
   papel = candidato; mandato_corrente += 1; voto_em = eu
-  persistir(mandato_corrente, voto_em)
-  enviar PedirVoto(mandato_corrente, ultimo_indice(log), ultimo_mandato(log)) a todos
-  se maioria concede: papel = líder; anexar(log, (mandato_corrente, NOOP)); iniciar replicação
+  persistir(mandato_corrente, voto_em); reiniciar timeout_eleicao
+  enviar PedirVoto(mandato_corrente, eu, ultimo_indice(log), ultimo_mandato(log)) aos demais
 
-ao receber PedirVoto(m, ult_ind, ult_man):
-  se m < mandato_corrente: negar
-  se m > mandato_corrente: mandato_corrente = m; voto_em = nulo; papel = seguidor
+ao receber PedirVoto(m, candidato, ult_ind, ult_man):
+  observar_mandato(m)
   log_candidato_ok = (ult_man > ultimo_mandato(log))
                   ou (ult_man == ultimo_mandato(log) e ult_ind >= ultimo_indice(log))
-  se voto_em é nulo e log_candidato_ok:
-     voto_em = candidato; persistir(mandato_corrente, voto_em); conceder
-  senão negar
+  se m == mandato_corrente e voto_em em {nulo, candidato} e log_candidato_ok:
+     voto_em = candidato; persistir(voto_em); reiniciar timeout_eleicao
+     responder Voto(mandato_corrente, concedido)
+  senão: responder Voto(mandato_corrente, negado)
+
+ao receber Voto(m, resultado) do nó v:
+  observar_mandato(m)
+  se papel != candidato ou m != mandato_corrente: ignorar      # resposta de eleição antiga
+  se nós distintos que concederam, contando eu, formam maioria:
+     papel = líder
+     para cada nó s: proximo_indice[s] = ultimo_indice(log) + 1; casado_indice[s] = 0
+     anexar_no_lider(NOOP)
 
 # --- replicação (líder) ---
-ao receber comando c de cliente (cliente_id, serie):
-  se serie já executada para cliente_id: devolver resposta guardada
-  anexar(log, (mandato_corrente, c)); persistir(log)
-  enviar AnexarEntradas(mandato_corrente, prev_indice, prev_mandato, entradas, indice_commit) a cada seguidor
+anexar_no_lider(c):
+  acrescentar (mandato_corrente, c) ao log; persistir(log)
+  casado_indice[eu] = ultimo_indice(log)
+  replicar para cada seguidor
 
-ao receber confirmação de seguidor s até índice i:
-  casado_indice[s] = i
-  n = maior índice tal que maioria tem casado_indice >= n
-  se log[n].mandato == mandato_corrente e n > indice_commit:   # só mandato corrente, por contagem
-     indice_commit = n; aplicar entradas até n; responder clientes dessas entradas
+ao receber comando (cliente, serie, op):
+  se papel != líder: redirecionar
+  anexar_no_lider((cliente, serie, op))      # não deduplica aqui: outra cópia pode estar no log sem aplicar
+
+replicar(s):                                 # repetida até confirmar; sem entradas novas, é o heartbeat
+  p = proximo_indice[s]
+  enviar AnexarEntradas(mandato_corrente, p-1, log[p-1].mandato, log[p..], indice_commit) a s
+
+ao receber Anexou(m, sucesso, ate) do nó s:
+  observar_mandato(m)
+  se papel != líder ou m != mandato_corrente: ignorar          # resposta atrasada
+  se não sucesso: proximo_indice[s] = max(casado_indice[s] + 1, proximo_indice[s] - 1); replicar(s); parar
+  casado_indice[s] = max(casado_indice[s], ate)                # respostas podem chegar fora de ordem
+  proximo_indice[s] = casado_indice[s] + 1
+  n = maior índice tal que uma maioria de nós tem casado_indice >= n
+  se n > indice_commit e log[n].mandato == mandato_corrente:   # só mandato corrente, por contagem
+     indice_commit = n; aplicar_comprometidas()
 
 # --- replicação (seguidor) ---
 ao receber AnexarEntradas(m, prev_ind, prev_man, entradas, commit_lider):
-  se m < mandato_corrente: rejeitar (com mandato_corrente)
-  papel = seguidor; reiniciar timeout_eleicao; mandato_corrente = m
-  se log[prev_ind].mandato != prev_man: rejeitar          # líder recua e tenta de novo
-  apagar entradas conflitantes a partir de prev_ind+1; anexar novas; persistir(log)
-  indice_commit = min(commit_lider, ultimo_indice(log)); aplicar até indice_commit
-  confirmar até ultimo índice casado
+  observar_mandato(m)
+  se m < mandato_corrente: responder Anexou(mandato_corrente, falha, 0) e parar
+  papel = seguidor; reiniciar timeout_eleicao                  # candidato reconhece o líder do mesmo mandato
+  se log não tem prev_ind ou log[prev_ind].mandato != prev_man:
+     responder Anexou(mandato_corrente, falha, 0) e parar      # líder recua e tenta de novo
+  para cada entrada e, de índice j a partir de prev_ind + 1:
+     se log[j] existe e log[j].mandato != e.mandato: apagar log[j] e tudo depois
+     se log[j] não existe: log[j] = e
+  # sem conflito nada é apagado: mensagem antiga e curta não trunca o que já foi confirmado
+  persistir(log) se mudou
+  ultima_nova = prev_ind + tamanho(entradas)                   # num heartbeat, é prev_ind
+  indice_commit = max(indice_commit, min(commit_lider, ultima_nova))
+  # nunca min(commit_lider, ultimo_indice(log)): a cauda local pode ser de um líder antigo
+  aplicar_comprometidas()
+  responder Anexou(mandato_corrente, sucesso, ultima_nova)
+
+# --- aplicação (todos os nós) ---
+aplicar_comprometidas():
+  enquanto indice_aplicado < indice_commit:
+    indice_aplicado += 1; e = log[indice_aplicado]
+    se e.comando é (cliente, serie, op):
+       se serie > ultima_serie[cliente]:                       # deduplicação determinística, na aplicação
+          resposta[cliente] = executar(op); ultima_serie[cliente] = serie
+       se sou líder e o cliente aguarda esta serie: responder resposta[cliente]
+  # premissa: cada cliente tem um comando em aberto por vez; série menor que a última é ignorada
 
 # --- leitura linearizável (read index) ---
-ao receber leitura:
+ao receber leitura, sendo líder:
   exigir: já existe entrada comprometida do mandato_corrente (o NOOP)
   i = indice_commit
-  confirmar com maioria que ainda sou líder do mandato_corrente (rodada de heartbeat)
+  confirmar com maioria, em rodada iniciada depois de anotar i, que ainda lidero o mandato_corrente
   esperar indice_aplicado >= i
   responder do estado local
 
 # --- reconfiguração (um membro por vez) ---
-ao receber pedido de mudança de membro:
-  recusar se há mudança anterior não comprometida
-  anexar(log, (mandato_corrente, MUDAR_CONFIG(nova_config)))   # vale desde que entra no log
-  novo membro entra como não votante até alcançar o líder
+ao receber pedido de mudança de membro, sendo líder:
+  se for adição: replicar para o nó novo como não votante até ele alcançar o líder
+  recusar se não há entrada comprometida do mandato_corrente ou se há mudança anterior não comprometida
+  anexar_no_lider(MUDAR_CONFIG(nova_config))   # vale, em cada nó, desde que entra no log
 ```
 
 Invariante a conferir em teste: para toda posição `i`, nenhuma réplica jamais aplica comandos diferentes em `i`; para todo mandato, no máximo um líder; toda entrada comprometida aparece no log de todo líder de mandato maior.
@@ -281,7 +331,7 @@ Invariante a conferir em teste: para toda posição `i`, nenhuma réplica jamais
 
 **Artigos/papers**
 
-- Diego Ongaro, John Ousterhout, *In Search of an Understandable Consensus Algorithm* — https://raft.github.io/raft.pdf — embasa: propriedades de segurança do log com líder, regra de commit no mandato corrente (seção 5.4.2), eleição restrita, consenso conjunto, snapshots, no-op inicial e leituras linearizáveis por confirmação de maioria ou lease.
+- Diego Ongaro, John Ousterhout, *In Search of an Understandable Consensus Algorithm* — https://raft.github.io/raft.pdf — embasa: resumo do algoritmo na Figura 2 (estado persistido antes de responder, avanço do commit do seguidor até a última entrada nova), série por cliente guardada na máquina de estados (seção 8), propriedades de segurança do log com líder, regra de commit no mandato corrente (seção 5.4.2), eleição restrita, consenso conjunto, snapshots, no-op inicial e leituras linearizáveis por confirmação de maioria ou lease.
 - Leslie Lamport, *Paxos Made Simple* — https://lamport.azurewebsites.net/pubs/paxos-simple.pdf — embasa: duas fases, restrições de segurança (P2c), proponente distinto para progresso, máquina de estados com múltiplas instâncias.
 - Fred B. Schneider, *Implementing Fault-Tolerant Services Using the State Machine Approach: A Tutorial* — https://www.cs.cornell.edu/fbs/publications/SMSurvey.pdf — embasa: abordagem de máquina de estados (determinismo, acordo e ordem, replicação 2f+1 versus bizantina).
 - Patrick Hunt et al., *ZooKeeper: Wait-free Coordination for Internet-scale Systems* — https://www.usenix.org/legacy/event/atc10/tech/full_papers/Hunt.pdf — embasa: serviço de coordenação delegado, escritas linearizáveis, leituras locais possivelmente defasadas e leitura com sincronização, nós efêmeros para membros e eleição.
@@ -295,6 +345,7 @@ Invariante a conferir em teste: para toda posição `i`, nenhuma réplica jamais
 
 **Sites/guias de referência**
 
+- Diego Ongaro, *bug in single-server membership changes* (lista raft-dev, 2015) — https://groups.google.com/g/raft-dev/c/t4xj6dJTP6E — embasa: na mudança de um membro por vez, o líder não pode anexar configuração antes de comprometer uma entrada do próprio mandato; contraexemplos com perda de entrada comprometida; o consenso conjunto não é afetado.
 - Jepsen, *etcd 3.4.3* — https://jepsen.io/analyses/etcd-3.4.3 — embasa: leituras linearizáveis versus serializáveis e inseguranças de locks baseados em lease com pausas (usar token de cerca).
 - Jepsen, lista de análises — https://jepsen.io/analyses — embasa: tipos de falhas observadas em sistemas baseados em consenso.
 - Site do Raft — https://raft.github.io/ — embasa: visão geral, visualização, referência à tese com mudança de membros simplificada e especificação formal.

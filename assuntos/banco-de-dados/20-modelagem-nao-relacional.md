@@ -221,8 +221,8 @@ Modelo de chave composta (tabela única, chaves genéricas PK/SK, prefixo indica
 ```text
 PK              SK                      tipo      atributos
 CLIENTE#c1      PERFIL                  cliente   nome, email, schema_version=2
-CLIENTE#c1      PEDIDO#2026-11-30#p9    pedido    status, total, nome_cliente(cópia)      <- P2: faixa por SK
-PEDIDO#p9       CAB                     pedido    cliente_id, status, total, endereco_na_compra(histórico)
+CLIENTE#c1      PEDIDO#2026-11-30#p9    pedido    status(cópia), total(cópia), nome_cliente(cópia)      <- P2: faixa por SK
+PEDIDO#p9       CAB                     pedido    cliente_id, criado_em, status, total, endereco_na_compra(histórico)
 PEDIDO#p9       ITEM#prod7              item      qtd, preco_na_compra, nome_produto(cópia)  <- P3: PK=PEDIDO#p9
 PRODUTO#prod7   PEDIDO#p9               relação   qtd                                     <- P5: PK=PRODUTO#prod7
 ABERTO#2026-11-30  PEDIDO#p9            índice    (só existe se status=aberto)            <- P4: esparso, sufixo se quente
@@ -235,7 +235,7 @@ P5: consultar(PK=PRODUTO#prod7, SK começa com PEDIDO#)
 P4: consultar(PK=ABERTO#2026-11-30)             # +sufixo calculado se o volume diário passar o teto
 ```
 
-Decisões embutidas: itens são coleção própria do pedido (limitada pelo negócio, lida junto); `nome_cliente` e `nome_produto` são cópias de campos que mudam raramente (referência estendida); `preco_na_compra` e `endereco_na_compra` são cópias históricas e não se sincronizam; a linha `PRODUTO#…/PEDIDO#…` é adjacência duplicada para P5, mantida na mesma transação curta que grava o pedido; P6 sai por fluxo de mudanças para armazenamento analítico.
+Decisões embutidas: itens são coleção própria do pedido (limitada pelo negócio, lida junto); `nome_cliente` e `nome_produto` são cópias de campos que mudam raramente (referência estendida); `preco_na_compra` e `endereco_na_compra` são cópias históricas e não se sincronizam; a linha `PRODUTO#…/PEDIDO#…` é adjacência duplicada para P5, mantida na mesma transação curta que grava o pedido; `status` e `total` têm fonte em `PEDIDO#…/CAB` e uma cópia em `CLIENTE#…/PEDIDO#…` para P2: toda mudança grava, na mesma transação curta e condicionada ao `status` atual do `CAB`, o `CAB`, a cópia e a criação ou remoção de `ABERTO#…` (até três escritas por mudança; se esse custo pesar, guarde só a cópia das chaves e leia o `CAB`); P6 sai por fluxo de mudanças para armazenamento analítico.
 
 Mesmo domínio em documentos, com a regra de limite:
 

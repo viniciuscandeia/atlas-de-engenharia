@@ -293,22 +293,37 @@ funcao reservar(evento, pedido, qtd, chave_op):
         inserir outbox(evento = "ReservaCriada" ou "ReservaNegada", pedido)
     retornar resultado
 
-// INV-2: unicidade imposta no armazenamento do servico de pagamento.
-restricao unica sobre pagamentos(pedido) onde estado = CONFIRMADO
+// INV-2: unicidade imposta no armazenamento do servico de pagamento, ja na intencao.
+restricao unica sobre pagamentos(chave_op)
+restricao unica sobre pagamentos(pedido) onde estado em (EM_ANDAMENTO, CONFIRMADO)
 
 funcao confirmar_pagamento(pedido, chave_op_pagamento):
-    // idempotente: a repeticao devolve o mesmo resultado, sem cobrar duas vezes
+    // 1. intencao duravel, em transacao curta
     transacao_local(pagamento):
-        se existe(operacoes, chave_op_pagamento): retornar resultado_salvo
-        r = chamar_provedor_externo(pedido, chave_op_pagamento)   // o provedor tambem recebe a chave
-        gravar pagamento(pedido, r.estado), operacoes(chave_op_pagamento, r.estado)
-        inserir outbox(evento = "PagamentoConfirmado" ou "PagamentoNegado")
+        se existe pagamento com esta chave: retornar seu estado       // EM_ANDAMENTO: a rotina abaixo resolve
+        se existe pagamento ativo do pedido com outra chave: retornar PAGAMENTO_EM_CURSO
+        inserir pagamento(pedido, chave_op_pagamento, EM_ANDAMENTO)   // concorrente perde na restricao unica
+    // 2. efeito externo, fora de transacao; o provedor tambem recebe a chave
+    r = chamar_provedor_externo(pedido, chave_op_pagamento)
+    se r nao e definitivo (expirou, erro de rede): retornar EM_ANDAMENTO
+    retornar registrar_resultado(chave_op_pagamento, r)
+
+funcao registrar_resultado(chave, r):
+    // 3. resultado e evento juntos, em transacao curta
+    transacao_local(pagamento):
+        atualizar pagamento definir estado = r.estado onde chave_op = chave e estado = EM_ANDAMENTO
+        se linhas_afetadas == 1: inserir outbox(evento = "PagamentoConfirmado" ou "PagamentoNegado")
+    retornar estado gravado
+
+rotina resolver_pagamentos(): para cada EM_ANDAMENTO mais antigo que o limite, consultar o provedor pela
+    chave e registrar_resultado; "nao encontrado" => reenviar com a MESMA chave, que o provedor deduplica
+    (provedor sem chave: ver topico 18)
 
 // INV-3: saga orquestrada por estados, cada passo uma transacao local.
 estados do pedido: PENDENTE -> RESERVADO -> PAGO -> EMITIDO
                    qualquer -> CANCELADO (compensacao: liberar reserva, estornar se pago)
 passos: reservar (compensavel) -> pagar (compensavel por estorno) -> emitir ingresso (por ultimo; repetivel)
-reconciliacao diaria: pedidos PAGO sem ingresso EMITIDO; reservas expiradas ainda contadas; pagamentos sem pedido
+reconciliacao diaria: pedidos PAGO sem ingresso EMITIDO; reservas expiradas ainda contadas; pagamentos sem pedido ou EM_ANDAMENTO alem do limite
 
 // INV-4: vitrine le de projecao derivada do log de eventos.
 leitura "vagas_restantes": projecao (pode atrasar ate 30s); a decisao de reservar nunca usa a projecao.

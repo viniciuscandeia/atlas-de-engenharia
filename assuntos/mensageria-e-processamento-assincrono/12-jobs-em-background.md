@@ -67,7 +67,7 @@ relacionados: [mensageria-e-processamento-assincrono/01-fundamentos-de-comunicac
 19. **DEVE** ter um mecanismo que devolva à fila o job de um trabalhador que morreu: expiração de arrendamento, desconexão detectada pelo intermediário, ou varredura de jobs “em execução” sem sinal de vida recente. Porque: sem isso o job fica preso em “em execução” para sempre e ninguém é alertado.
 20. **DEVE** confirmar o job (marcar como concluído) somente depois do trabalho terminar, e não ao recebê-lo, quando o job for idempotente. Porque: confirmar antes perde o job se o trabalhador morrer; confirmar depois o repete, o que a regra 6 já tolera.
 21. **DEVE** dimensionar o arrendamento pelo tempo esperado de uma unidade de trabalho e estendê-lo por sinal de vida periódico enquanto houver progresso. Porque: um prazo fixo longo atrasa a recuperação; um curto demais reentrega um job que ainda está vivo.
-22. **DEVE** impedir que um trabalhador cujo arrendamento expirou grave resultado ou confirme conclusão por cima do novo dono (verificar dono e versão ao concluir). Porque: dois trabalhadores concluindo o mesmo job produzem efeitos duplicados.
+22. **DEVE** impedir que um trabalhador cujo arrendamento expirou grave resultado ou confirme conclusão por cima do novo dono (exigir em toda gravação, inclusive devolução e cancelamento, a ficha recebida na reivindicação, que cresce a cada uma). Porque: dois trabalhadores concluindo o mesmo job produzem efeitos duplicados, e só a identidade do trabalhador não distingue duas reivindicações feitas por ele. Ver [leases e tokens de cerca](../concorrencia-e-estado/12-locks-distribuidos-leases-e-fencing-tokens.md).
 23. **DEVERIA** respeitar um teto absoluto de arrendamento do intermediário (quando existir) e dividir o trabalho em etapas, em vez de estendê-lo sem fim. Porque: intermediários impõem limites duros; jobs maiores que o limite precisam ser divididos.
 24. **DEVERIA** limitar o número de tentativas e rotear falhas permanentes direto para a fila morta, distinguindo-as das transitórias. Porque: retentar payload malformado só consome tentativas. Ver [08](./08-retentativas-no-consumidor-e-mensagens-venenosas.md) e [09](./09-dead-letter-queue-e-reprocessamento.md).
 
@@ -104,7 +104,7 @@ relacionados: [mensageria-e-processamento-assincrono/01-fundamentos-de-comunicac
 
 ### Desligamento, drenagem e implantação
 
-44. **DEVE** tratar o sinal de término no trabalhador: parar de buscar jobs novos, deixar o job corrente terminar ou checkpointar dentro do prazo, e devolver à fila o que sobrou. Porque: um desligamento abrupto reentrega trabalho e arrisca execução duplicada.
+44. **DEVE** tratar o sinal de término no trabalhador: parar de buscar jobs novos, deixar o job corrente terminar ou checkpointar dentro do prazo, e devolver à fila o que sobrou sem consumir tentativa. Porque: um desligamento abrupto reentrega trabalho e arrisca execução duplicada.
 45. **DEVE** configurar o prazo de graça da plataforma maior que o prazo interno de desligamento do trabalhador, e este maior que a unidade de trabalho típica. Porque: se a plataforma matar antes do trabalhador terminar de devolver o job, a recuperação cai para a expiração do arrendamento.
 46. **DEVE** projetar para morte súbita, não só para término limpo. Porque: falha de hardware e morte por falta de memória não enviam sinal; o desligamento gracioso é otimização, e a recuperação por arrendamento é a garantia.
 47. **DEVE** manter compatível o formato dos argumentos entre a versão que enfileira e a que executa: adicionar campos opcionais com padrão, nunca renomear nem remover campo ou manipulador enquanto houver jobs antigos em trânsito. Porque: jobs enfileirados antes da implantação rodam no código novo, e reversões os fazem rodar no antigo.
@@ -209,7 +209,8 @@ jobs(
   estado        enum(pendente, em_execucao, concluido, falho, cancelado),
   disponivel_em instante,            -- agendamento e backoff
   tentativas    inteiro,
-  dono          texto nulo,          -- trabalhador atual
+  dono          texto nulo,          -- trabalhador atual, só para diagnóstico
+  ficha         inteiro padrão 0,    -- cresce a cada reivindicação, nunca volta; prova a posse
   arrendado_ate instante nulo,       -- sinal de vida estende este campo
   cursor        documento nulo,      -- progresso retomável
   cancelar      booleano,            -- pedido cooperativo
@@ -233,31 +234,38 @@ iniciar_transacao
         ordenar por disponivel_em
         bloqueando a linha e PULANDO linhas já bloqueadas
   se j existe:
-    atualizar j: estado=em_execucao, dono=eu, arrendado_ate=agora+60s, tentativas+=1
+    atualizar j: estado=em_execucao, dono=eu, ficha+=1, arrendado_ate=agora+60s, tentativas+=1
 confirmar_transacao
+POSSE = (id=j.id E estado=em_execucao E ficha=j.ficha)   -- ficha já incrementada; condição de toda gravação abaixo
 
 -- 3. Trabalhador: executar FORA da transação
 laço sobre unidades a partir de j.cursor:
-  se sinal_de_término ou j.cancelar relido:
-      gravar cursor; se término: devolver j a pendente; se cancelar: estado=cancelado; parar
-  processar_unidade()                      -- idempotente; E/S com tempo limite
+  se sinal_de_término:
+      atualizar jobs onde POSSE: cursor=atual, estado=pendente, dono=nulo, disponivel_em=agora,
+                                 tentativas-=1          -- interrupção não é falha do job
+      parar
+  se j.cancelar relido:
+      atualizar jobs onde POSSE: cursor=atual, estado=cancelado
+      parar
+  processar_unidade()                      -- idempotente por (job, unidade); E/S com tempo limite;
+                                           -- dura bem menos que o arrendamento
   a cada 5s ou N unidades:
-      atualizar j onde id=j.id E dono=eu:  -- falha se perdi o arrendamento
-          cursor=atual, arrendado_ate=agora+60s
-      se 0 linhas afetadas: abortar sem gravar resultado
-atualizar j onde id=j.id E dono=eu: estado=concluido, resultado=...
+      atualizar jobs onde POSSE: cursor=atual, arrendado_ate=agora+60s
+      se 0 linhas afetadas: abortar sem gravar resultado   -- perdi a posse
+atualizar jobs onde POSSE: estado=concluido, resultado=...
 
--- 4. Recuperador (periódico)
-atualizar jobs
-   onde estado=em_execucao e arrendado_ate < agora
-   definir estado=pendente, dono=nulo, disponivel_em=agora+backoff(tentativas)
--- ao ultrapassar o teto de tentativas: estado=falho e copiar para a fila morta
+-- 4. Recuperador (periódico): a morte do trabalhador conta tentativa
+para jobs onde estado=em_execucao e arrendado_ate < agora:     -- condição repetida na própria atualização
+   se tentativas < TETO: estado=pendente, dono=nulo, disponivel_em=agora+backoff(tentativas)
+   senão, na mesma transação: estado=falho e inserir na fila morta
 
--- 5. Falha tratada pelo executor
+-- 5. Falha tratada pelo executor (sempre onde POSSE)
 se erro permanente (argumento inválido, entidade inexistente de forma definitiva):
     estado=falho, motivo registrado   -- sem retentar
 se erro transitório:
-    estado=pendente, disponivel_em=agora+backoff_com_jitter(tentativas)
+    se tentativas < TETO: cursor=atual, estado=pendente, dono=nulo,
+                          disponivel_em=agora+backoff_com_jitter(tentativas)
+    senão, na mesma transação: estado=falho e inserir na fila morta
 
 -- 6. Compatibilidade na implantação
 executor aceita argumentos.versao em {1,2}

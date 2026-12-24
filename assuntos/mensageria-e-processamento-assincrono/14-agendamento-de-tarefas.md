@@ -3,7 +3,7 @@ assunto: mensageria-e-processamento-assincrono
 topico: agendamento-de-tarefas
 resumo: "Como disparar trabalho por tempo (periódico, pontual, com atraso) sem disparo duplicado, sem sobreposição, sem perda silenciosa e sem picos sincronizados, separando disparar de executar."
 quando_ler: "ao projetar tarefas periódicas, mensagens com atraso, lembretes ou agendamentos criados por usuários, ou ao rodar um agendador em mais de um nó"
-relacionados: [mensageria-e-processamento-assincrono/12-jobs-em-background, mensageria-e-processamento-assincrono/04-semanticas-de-entrega-e-confirmacao, mensageria-e-processamento-assincrono/06-consumidores-idempotentes-e-deduplicacao, mensageria-e-processamento-assincrono/13-prioridade-justica-e-isolamento-de-cargas, mensageria-e-processamento-assincrono/15-workflows-de-longa-duracao-e-execucao-duravel, mensageria-e-processamento-assincrono/10-back-pressure-e-controle-de-fluxo, tempo-dinheiro-e-identificadores, sistemas-distribuidos-e-consistencia]
+relacionados: [mensageria-e-processamento-assincrono/12-jobs-em-background, mensageria-e-processamento-assincrono/04-semanticas-de-entrega-e-confirmacao, mensageria-e-processamento-assincrono/06-consumidores-idempotentes-e-deduplicacao, mensageria-e-processamento-assincrono/13-prioridade-justica-e-isolamento-de-cargas, mensageria-e-processamento-assincrono/15-workflows-de-longa-duracao-e-execucao-duravel, mensageria-e-processamento-assincrono/10-back-pressure-e-controle-de-fluxo, tempo-dinheiro-e-identificadores, sistemas-distribuidos-e-consistencia, concorrencia-e-estado/12-locks-distribuidos-leases-e-fencing-tokens, concorrencia-e-estado/13-execucao-exclusiva-e-eleicao-de-lider-na-aplicacao]
 ---
 # Agendamento de tarefas e execução adiada
 
@@ -33,7 +33,7 @@ Não existe agendador com "exatamente uma vez" fim a fim: o disparo é no melhor
 
 **Agendador único × distribuído.** Um agendador de nó único é simples, mas é ponto único de falha: se cai, nada dispara. Para alta disponibilidade rodam-se várias réplicas, e então surge o problema central: garantir que apenas uma réplica dispare cada ocorrência. Duas famílias de solução:
 
-1. **Líder único**: uma réplica eleita é a única que lê a agenda e dispara; as demais acompanham o estado e assumem na falha. A eleição e o lock são tema de outro assunto (ver [sistemas-distribuidos-e-consistencia](../sistemas-distribuidos-e-consistencia/)).
+1. **Líder único**: uma réplica eleita é a única que lê a agenda e dispara; as demais acompanham o estado e assumem na falha. A eleição está em [execução exclusiva e eleição de líder](../concorrencia-e-estado/13-execucao-exclusiva-e-eleicao-de-lider-na-aplicacao.md) e o lock em [locks distribuídos, leases e tokens de cerca](../concorrencia-e-estado/12-locks-distribuidos-leases-e-fencing-tokens.md).
 2. **Todas disparam, o armazenamento deduplica**: todas as réplicas tentam registrar o disparo `(tarefa, instante)` com inserção condicional ou chave única; só uma tem sucesso e só ela enfileira. Mais simples, sem eleição, e correto desde que o registro e o enfileiramento sejam recuperáveis (ver Regras 2 e 3).
 
 **Armazenamento de agendamentos em grande volume.** Para milhões de agendamentos individuais (um por usuário, por pedido), varrer toda a tabela a cada tick não escala. O modelo é um índice ordenado por próximo instante de disparo, consultado por janela (`WHERE proximo_disparo <= agora`), com particionamento da agenda entre réplicas. Em memória, para temporizadores de curta duração, usam-se estruturas de temporizadores:
@@ -49,7 +49,7 @@ Não existe agendador com "exatamente uma vez" fim a fim: o disparo é no melhor
 
 Na roda com hash, um temporizador que expira em `j` ticks vai para a posição `j mod N` com contador de voltas `j div N`; a cada tick avança-se o ponteiro e expiram os itens da posição com contador zero. Na hierárquica, rodas de granularidades diferentes (segundos, minutos, horas) são encadeadas, e os temporizadores migram para a roda mais fina ao se aproximar. Para armazenamento durável de longo prazo, a estrutura em memória é só cache de curto horizonte: a fonte de verdade é o índice ordenado no armazenamento, e o agendador carrega à frente a janela dos próximos minutos.
 
-**Fronteira.** Fusos horários, horário de verão e aritmética de calendário ficam em [tempo-dinheiro-e-identificadores](../tempo-dinheiro-e-identificadores/). Relógios físicos e incerteza de tempo em [sistemas-distribuidos-e-consistencia](../sistemas-distribuidos-e-consistencia/). Locks, leases e eleição de líder também. Orquestração de pipelines de dados em [engenharia-de-dados-e-analitica](../engenharia-de-dados-e-analitica/). Este tópico trata do desenho do disparo.
+**Fronteira.** Fusos horários, horário de verão e aritmética de calendário ficam em [tempo-dinheiro-e-identificadores](../tempo-dinheiro-e-identificadores/). Relógios físicos, incerteza de tempo e consenso em [sistemas-distribuidos-e-consistencia](../sistemas-distribuidos-e-consistencia/). Locks, leases e tokens de cerca em [concorrencia-e-estado/12](../concorrencia-e-estado/12-locks-distribuidos-leases-e-fencing-tokens.md); eleição de líder na aplicação em [concorrencia-e-estado/13](../concorrencia-e-estado/13-execucao-exclusiva-e-eleicao-de-lider-na-aplicacao.md). Orquestração de pipelines de dados em [engenharia-de-dados-e-analitica](../engenharia-de-dados-e-analitica/). Este tópico trata do desenho do disparo.
 
 ## Regras
 
@@ -57,7 +57,7 @@ Na roda com hash, um temporizador que expira em `j` ticks vai para a posição `
 2. **DEVE** identificar cada disparo por `(id_da_tarefa, instante_agendado)` e tornar o registro desse par atômico e único (inserção condicional ou chave única). Porque: é o que impede duplicação entre réplicas, reinícios e trocas de líder, e permite saber se um disparo já ocorreu.
 3. **DEVE** derivar o id da mensagem de trabalho de forma determinística a partir da identidade do disparo. Porque: se o agendador cair entre registrar e enfileirar, quem assumir reenfileira com o mesmo id e o consumidor ou a fila deduplicam.
 4. **DEVE** tratar a tarefa executada como ao-menos-uma-vez: o executor é idempotente ou consulta se a operação já ocorreu, usando a identidade do disparo como chave de idempotência (ver [06-consumidores-idempotentes-e-deduplicacao](./06-consumidores-idempotentes-e-deduplicacao.md)). Porque: nenhum mecanismo de agendamento elimina duplicata em todos os cenários de falha.
-5. **DEVE** definir, por tarefa, a política de concorrência: permitir, proibir (pular se a anterior não terminou) ou substituir (cancelar a anterior). Porque: o padrão implícito (permitir) acumula execuções sobrepostas quando a tarefa fica mais lenta que o intervalo.
+5. **DEVE** definir, por tarefa, a política de concorrência: permitir, proibir (pular se a anterior não terminou, inclusive se ainda está na fila) ou substituir (cancelar a anterior). Porque: o padrão implícito (permitir) acumula execuções sobrepostas quando a tarefa fica mais lenta que o intervalo.
 6. **DEVE** definir, por tarefa, a política de disparo perdido: ignorar, executar uma vez para o mais recente perdido, ou executar todos os perdidos em ordem, com um prazo máximo de atraso tolerado após o qual o disparo é descartado (e registrado como pulado). Porque: sem política, a recuperação após indisponibilidade ou dispara uma rajada incontrolada ou perde trabalho sem ninguém saber.
 7. **DEVE** limitar a recuperação em massa: se há muitos disparos perdidos acumulados, colapsar em um só (o mais recente) ou aplicar limite, e emitir alerta. Porque: reexecutar centenas de ocorrências de uma só vez derruba o sistema que já estava se recuperando.
 8. **DEVE** espalhar horários que não precisam ser exatos: deixar o sistema escolher minuto/segundo a partir de um hash estável da tarefa, ou aplicar jitter limitado. Porque: horários redondos (início do minuto, meia-noite) sincronizam milhares de tarefas e geram picos que exigem capacidade ociosa.
@@ -153,7 +153,7 @@ Na roda com hash, um temporizador que expira em `j` ticks vai para a posição `
 
 ## Exemplo agnóstico
 
-Esquema neutro e pseudocódigo. Cada réplica roda o laço; o registro único decide quem dispara.
+Esquema neutro e pseudocódigo. Cada réplica roda o laço; o registro único decide quem dispara. Depois da publicação, a linha de `disparo`, e não a mensagem, é a fonte de verdade: toda mudança de estado é uma atualização condicional.
 
 ```sql
 CREATE TABLE tarefa_agendada (
@@ -172,8 +172,12 @@ CREATE INDEX ix_proximo ON tarefa_agendada (proximo_disparo) WHERE ativa;
 CREATE TABLE disparo (
   tarefa_id        TEXT NOT NULL,
   instante         TIMESTAMP NOT NULL,   -- instante lógico agendado
-  estado           TEXT NOT NULL,        -- ENFILEIRADO | EXECUTANDO | CONCLUIDO | PULADO | FALHO
-  concluir_ate     TIMESTAMP,
+  estado           TEXT NOT NULL,        -- ENFILEIRADO | EXECUTANDO | CONCLUIDO | PULADO | CANCELADO | FALHO
+  publicado_em     TIMESTAMP,            -- nulo: falta publicar na fila
+  ficha            INTEGER NOT NULL DEFAULT 0,  -- cresce a cada início; prova a posse
+  arrendado_ate    TIMESTAMP,            -- renovado por sinal de vida
+  concluir_ate     TIMESTAMP,            -- prazo total, fixado no primeiro início; não é renovado
+  cancelar         BOOLEAN NOT NULL DEFAULT FALSE,
   tentativas       INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (tarefa_id, instante)      -- unicidade = deduplicação
 );
@@ -187,37 +191,68 @@ laço_agendador():                                  # em todas as réplicas
               WHERE ativa AND proximo_disparo <= agora
               ORDER BY proximo_disparo LIMIT lote
     para cada t em devidas:
-      ocorrencias = ocorrencias_perdidas(t, agora)          # instantes lógicos <= agora
-      ocorrencias = aplicar(t.politica_perdido, ocorrencias) # ULTIMO colapsa; TODOS limita taxa
-      para cada inst em ocorrencias:
-        se agora - inst > t.prazo_inicio_s:
-          registrar_unico(t.id, inst, PULADO); continuar
-        se t.politica_conc == PROIBIR e existe_executando(t.id):
-          registrar_unico(t.id, inst, PULADO); continuar
-        se t.politica_conc == SUBSTITUIR:
-          solicitar_cancelamento(execucao_atual(t.id))
-        se INSERT INTO disparo(t.id, inst, ENFILEIRADO, agora + t.prazo_conclusao_s)
-             ON CONFLICT DO NOTHING afetou 1 linha:           # só uma réplica vence
-          fila.publicar(id = hash(t.id, inst), corpo = {t.id, inst})
-      avancar proximo_disparo de t para a próxima ocorrência futura + t.deslocamento_s
-      # a mesma operação atômica evita repetir o avanço em outra réplica
+      transação:
+        travar a linha de t, pulando se outra réplica a detém; reler t
+        se t.proximo_disparo > agora: continuar               # outra réplica já avançou
+        ocorrencias = ocorrencias_perdidas(t, agora)          # instantes lógicos <= agora
+        ocorrencias = aplicar(t.politica_perdido, ocorrencias) # ULTIMO colapsa; TODOS limita taxa
+        para cada inst em ocorrencias:
+          se agora - inst > t.prazo_inicio_s:
+            registrar_unico(t.id, inst, PULADO); continuar
+          abertos = disparos de t com estado em (ENFILEIRADO, EXECUTANDO)
+          se t.politica_conc == PROIBIR e abertos não vazio:
+            se t.politica_perdido == TODOS: reter inst e as seguintes para o próximo tick; sair do laço
+            registrar_unico(t.id, inst, PULADO); continuar
+          se t.politica_conc == SUBSTITUIR:
+            abertos ENFILEIRADO -> PULADO; abertos EXECUTANDO -> cancelar = verdadeiro
+          INSERT INTO disparo(t.id, inst, ENFILEIRADO) ON CONFLICT DO NOTHING
+        avançar t.proximo_disparo para a próxima ocorrência não tratada + t.deslocamento_s
 
-supervisor():                                     # periódico, também idempotente
-  para cada d em disparo onde estado em (ENFILEIRADO, EXECUTANDO) e concluir_ate < agora:
-    se d.tentativas < LIMITE:
-      reenfileirar com o MESMO id determinístico; d.tentativas += 1
-    senão:
-      marcar FALHO e alertar operador
-
-# Recuperação do disparo aberto: um registro ENFILEIRADO cujo publicar falhou
-# é detectado pelo supervisor (prazo vencido) e reenfileirado com o mesmo id.
+publicador():                                     # periódico, em qualquer réplica
+  para cada d em disparo onde estado = ENFILEIRADO e publicado_em é nulo:
+    fila.publicar(id = hash(d.tarefa_id, d.instante, d.tentativas), corpo = {d.tarefa_id, d.instante})
+    UPDATE d SET publicado_em = agora WHERE estado = ENFILEIRADO
+    # queda entre as duas linhas publica de novo com o mesmo id; a cópia não consegue iniciar o disparo duas vezes.
+    # tentativas entra no id para a fila não descartar a nova tentativa como repetição da anterior
 
 trabalhador(msg):
-  t = carregar(msg.tarefa_id)
-  se não t.ativa: marcar CONCLUIDO sem agir; retornar     # cancelamento tardio
-  se operacao_ja_feita(chave = (msg.tarefa_id, msg.inst)): retornar
-  executar(t); marcar CONCLUIDO
+  transação:
+    travar a linha da tarefa t
+    d = ler disparo(msg.tarefa_id, msg.inst)
+    se não t.ativa ou (d.tentativas == 0 e agora - d.instante > t.prazo_inicio_s):
+      UPDATE d SET estado = PULADO WHERE estado = ENFILEIRADO; confirmar(msg) após o commit; retornar
+    se t.politica_conc != PERMITIR e existe outro disparo de t EXECUTANDO:
+      devolver msg com atraso; retornar           # SUBSTITUIR espera a anterior parar
+    UPDATE d SET estado = EXECUTANDO, ficha = ficha + 1, tentativas = tentativas + 1,
+                 arrendado_ate = agora + ARRENDAMENTO,
+                 concluir_ate = concluir_ate ou agora + t.prazo_conclusao_s
+             WHERE estado = ENFILEIRADO
+  confirmar(msg)                                  # a recuperação agora depende da linha, não da mensagem
+  se 0 linhas afetadas: retornar                  # cópia repetida: já iniciado ou encerrado
+  POSSE = (estado = EXECUTANDO E ficha = a ficha obtida)
+  executar(t, msg.inst) em unidades idempotentes por (tarefa, instante, unidade); entre elas:
+    UPDATE d SET arrendado_ate = agora + ARRENDAMENTO
+             WHERE POSSE E não cancelar E concluir_ate > agora
+    se 0 linhas ou sem resposta antes do fim do arrendamento: parar o trabalho
+  se concluiu: UPDATE d SET estado = CONCLUIDO WHERE POSSE
+  senão:       encerrar_tentativa(d) WHERE POSSE
+
+encerrar_tentativa(d):                            # uma única atualização condicional
+  se d.cancelar:                                    estado = CANCELADO
+  senão se d.concluir_ate < agora ou d.tentativas >= LIMITE: estado = FALHO; alertar operador
+  senão:                                            estado = ENFILEIRADO, publicado_em = nulo
+
+supervisor():                                     # periódico, também idempotente
+  para cada d EXECUTANDO com arrendado_ate < agora:
+    encerrar_tentativa(d) WHERE estado = EXECUTANDO E arrendado_ate < agora
+    # execução lenta mas viva renova o arrendamento e não entra aqui
+  para cada d ENFILEIRADO:
+    se d.tentativas == 0 e agora - d.instante > prazo_inicio_s: estado = PULADO; alertar
+    se d.tentativas > 0 e d.concluir_ate < agora:               estado = FALHO; alertar
+    # sempre WHERE estado = ENFILEIRADO; sem isso, mensagem perdida bloquearia PROIBIR para sempre
 ```
+
+A unidade de trabalho dura bem menos que o arrendamento. Uma execução pausada além dele pode acordar depois de outra ter começado: ela não consegue mais gravar em `disparo`, e o efeito fora do banco depende da idempotência por unidade ou de o recurso recusar `ficha` antiga.
 
 Para mensagens com atraso, a mesma tabela serve com `regra = instante único` e `proximo_disparo = envio + atraso`; o laço move a mensagem para a fila de trabalho no horário. Atrasos curtos e sem cancelamento podem usar o atraso nativo da fila.
 

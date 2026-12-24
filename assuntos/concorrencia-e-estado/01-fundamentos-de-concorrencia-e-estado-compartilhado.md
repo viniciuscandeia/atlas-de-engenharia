@@ -165,6 +165,7 @@ funcao transferir(de, para, valor):
 -- Correto (sincronizar): uma seção crítica para toda a invariante,
 -- com ordem global fixa de aquisição para evitar deadlock
 funcao transferir(de, para, valor):
+    se de.id == para.id: retornar CONTAS_IGUAIS   -- adquirir a mesma trava duas vezes trava a si mesmo
     primeiro, segundo = ordenar_por_id(de, para)
     adquirir(primeiro.trava)
     adquirir(segundo.trava)

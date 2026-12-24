@@ -27,7 +27,7 @@ relacionados: [banco-de-dados/04-chaves-e-integridade-referencial, banco-de-dado
 
 **Três famílias de técnica**
 
-1. **DDL metadado-apenas ou online nativo**: o motor altera o catálogo (ou constrói índice sem bloquear escritas) sem reescrever dados ou sem bloquear DML.
+1. **DDL metadado-apenas ou online nativo**: o motor altera o catálogo (ou constrói índice sem bloquear escritas) sem reescrever dados ou sem bloquear DML. O modo online não é livre de lock: ainda toma lock exclusivo breve de metadados, no mínimo ao final, e por isso espera transações abertas e forma fila como qualquer DDL. Em replicação que reexecuta o comando, a réplica só o inicia depois que ele termina na origem e segura as escritas concorrentes até concluir: operação de horas gera horas de atraso.
 2. **Online schema change externo (tabela sombra)**: cria cópia da tabela com o novo esquema, copia linhas em pedaços, mantém a cópia sincronizada com as escritas em andamento, e troca as tabelas com um rename atômico. A sincronização usa **triggers** na tabela original ou **leitura do log de replicação** (assíncrona, sem custo na transação, pausável).
 3. **Parallel change (expand → migrate → contract)** na camada de dados: adiciona a estrutura nova ao lado da velha, migra dados e leitores, remove a velha depois. Para mudanças incompatíveis (renomear, trocar tipo, dividir tabela). A coordenação com versões de aplicação e pipeline de deploy está em `../entrega-continua/` (não coberta aqui).
 
@@ -57,23 +57,23 @@ relacionados: [banco-de-dados/04-chaves-e-integridade-referencial, banco-de-dado
 15. **DEVE** verificar e remover índice inválido deixado por construção concorrente que falhou (violação de unicidade, deadlock, cancelamento). Porque: o índice inválido é ignorado pelas consultas, mas continua custando escrita.
 16. **DEVE** adicionar constraint (chave estrangeira, check, não nulo) em duas fases quando o motor suportar: registrar sem validar linhas existentes (só novas linhas são checadas) e validar depois com lock fraco. Porque: a validação completa sob lock forte varre a tabela inteira.
 17. **DEVE** adicionar coluna **sem reescrita**: nula ou com default constante/não volátil quando o motor guarda o default no catálogo. Para default volátil ou calculado, adicionar a coluna sem default, definir o default, e preencher em lotes. Porque: o default volátil reescreve a tabela.
-18. **DEVERIA** adicionar coluna não nula em passos: coluna nula → default para novas linhas → backfill → constraint não nula (com a técnica de duas fases acima). Porque: `NOT NULL` direto varre a tabela sob lock forte.
+18. **DEVERIA** adicionar coluna não nula em passos: coluna nula → default para novas linhas → backfill → constraint não nula (em duas fases, como na regra 16). Porque: `NOT NULL` direto varre a tabela sob lock forte.
 19. **DEVERIA** definir chave primária na criação da tabela. Porque: adicioná-la depois reconstrói a tabela.
 20. **EVITAR** trocar tipo de coluna, reordenar colunas, converter charset/collation ou remover chave primária em lugar. Porque: normalmente reescrevem a tabela e bloqueiam escrita. Alargar texto de tamanho variável costuma ser exceção, mas depende dos limites internos de armazenamento do motor.
 21. **EVITAR** combinar vários subcomandos de alteração em um único `ALTER` sem checar o lock resultante. Porque: o lock efetivo é o do subcomando mais forte.
 
 ### Mudanças incompatíveis
 
-22. **DEVE** fazer **expand → migrate → contract** para renomear coluna/tabela, trocar tipo, dividir ou fundir estruturas: criar a nova, escrever nas duas (dual write), preencher o histórico, mover leituras, parar de escrever na velha, remover a velha em migration posterior. Porque: renomear em lugar quebra imediatamente todo cliente que usa o nome antigo.
+22. **DEVE** fazer **expand → migrate → contract** para renomear coluna/tabela, trocar tipo, dividir ou fundir estruturas: criar a nova, escrever nas duas (dual write), preencher o histórico, mover leituras, tornar a velha opcional (remover `NOT NULL` ou dar default), parar de escrever nela, remover a velha em migration posterior. Porque: renomear em lugar quebra imediatamente todo cliente que usa o nome antigo.
 23. **DEVE** entregar a migration de **expansão** (aditiva, retrocompatível) antes do código que a usa, e a de **contração** (destrutiva) só depois que nenhum cliente, job, relatório ou consumidor externo usa a estrutura velha. Porque: cada passo deve ser compatível com a versão de código imediatamente anterior e posterior (nunca mais de duas versões coexistem).
 24. **DEVERIA** comparar, em produção, o resultado lido da estrutura velha com o da nova e alertar em qualquer divergência antes de trocar as leituras. Porque: bugs de dual write só aparecem com tráfego real.
 25. **DEVERIA** tornar a estrutura velha ruidosa (falhar ou logar) antes de apagá-la. Porque: revela chamadores esquecidos enquanto ainda é reversível.
-26. **DEVERIA** rerodar o backfill depois da troca de escrita. Porque: registros escritos na janela entre dual write e corte podem ter escapado.
+26. **DEVE** iniciar o backfill só depois que todas as instâncias estiverem em dual write; se a ordem for inversa, rerodá-lo do início (checkpoint zerado) depois disso. Porque: linhas gravadas por instância sem dual write, atrás do ponto já percorrido, ficam sem a estrutura nova.
 27. **DEVE** expor estrutura antiga por visão ou trigger de compatibilidade durante o período de transição quando há consumidores que não controlamos, e removê-la com data. Porque: a transição sem prazo vira dívida permanente.
 
 ### Tabela sombra (online schema change externo)
 
-28. **DEVE** usar ferramenta de online schema change quando a operação exige reescrita de tabela grande e o motor não faz online nativo. Porque: cópia em pedaços com sincronização mantém a tabela disponível.
+28. **DEVE** usar ferramenta de online schema change quando a operação exige reescrita de tabela grande e o motor não faz online nativo, e preferi-la mesmo com modo online quando há réplicas de leitura ou perda máxima apertada e o DDL atrasaria as réplicas pela duração inteira. Porque: cópia em pedaços com sincronização mantém a tabela disponível e pode ser estrangulada por atraso.
 29. **DEVERIA** preferir sincronização por **leitura do log de replicação** a triggers em tabelas de tráfego alto. Porque: triggers pagam custo dentro da transação do cliente, competem por locks, não podem ser pausados sem perder dados e tornam impraticável rodar várias migrações ao mesmo tempo.
 30. **DEVE** estrangular (throttle) a cópia por atraso de réplicas, carga do servidor (conexões ativas) e sinal manual (arquivo ou comando), com limite crítico que aborta. Porque: a cópia compete com o tráfego e pode atrasar réplicas.
 31. **DEVE** exigir chave primária ou única na tabela migrada. Porque: o replay de deletes e atualizações precisa identificar linhas.
@@ -86,7 +86,7 @@ relacionados: [banco-de-dados/04-chaves-e-integridade-referencial, banco-de-dado
 
 36. **DEVE** executar backfill **em lotes pequenos** por faixa de chave primária (ex.: 1.000 a 10.000 linhas), com transação por lote, pausa entre lotes e retomada pela última chave processada. Porque: uma única `UPDATE` gigante segura locks, incha o log de transações e atrasa réplicas.
 37. **DEVE** rodar backfill **fora da transação da migration de esquema**, como job separado e reexecutável. Porque: misturá-lo mantém lock de DDL durante toda a cópia.
-38. **DEVE** tornar o backfill **idempotente** (só atualiza linhas ainda não preenchidas; predicado `WHERE nova_coluna IS NULL` ou marca de progresso). Porque: permite parar, retomar e rerodar.
+38. **DEVE** tornar o backfill **idempotente** (só atualiza linhas ainda não preenchidas), com o predicado `nova_coluna IS NULL` repetido **no comando que grava** e o valor calculado a partir do dado atual da linha. Porque: permite parar, retomar e rerodar, e impede que valor lido antes sobrescreva o que o dual write gravou no intervalo.
 39. **DEVE** monitorar atraso de réplicas, carga e duração por lote, e ajustar tamanho do lote e pausa dinamicamente. Porque: o backfill é carga de produção.
 40. **DEVERIA** ler da réplica ou de uma fonte offline e escrever com baixa prioridade. Porque: não disputa recursos do caminho crítico.
 41. **DEVERIA** validar o resultado por contagem e amostra (ou checksum por faixa) antes de apertar constraints ou trocar leituras. Porque: backfill silenciosamente incompleto corrompe a fase seguinte.
@@ -129,10 +129,11 @@ relacionados: [banco-de-dados/04-chaves-e-integridade-referencial, banco-de-dado
 | Criar índice em tabela grande com tráfego | Modo concorrente/online, fora de transação | Janela de manutenção só se o motor não tem modo online |
 | Criar índice único em tabela grande | Concorrente + verificar duplicatas antes | Backfill de limpeza antes de criar |
 | Adicionar FK ou check | Registrar sem validar, validar depois | Em motor sem isso, avaliar tabela sombra ou janela |
-| Remover coluna | Parar de ler → parar de escrever → esperar → drop em migration posterior | Se o motor faz drop como metadado, ainda assim exigir contração tardia |
+| Remover coluna | Parar de ler → torná-la opcional (sem `NOT NULL` ou com default) → parar de escrever → esperar → drop em migration posterior | Se o motor faz drop como metadado, ainda assim exigir contração tardia |
 | Renomear coluna ou tabela | Expand/contract com dual write e backfill | Visão de compatibilidade durante a transição |
 | Trocar tipo de coluna | Coluna nova + dual write + backfill + troca de leitura + drop | Em lugar apenas para alargamento comprovadamente sem reescrita |
 | Operação que reescreve tabela grande e o motor não faz online | Tabela sombra via log de replicação | Triggers se não há acesso ao log; janela se tabela pequena |
+| Motor faz online nativo, a operação é longa e há réplicas de leitura ou failover que depende delas | Tabela sombra com throttle por atraso | Online nativo com timeout de lock e checagem de transações longas, se o atraso das réplicas for aceitável |
 | Tabela pequena (milissegundos de lock) e baixo tráfego | DDL direto com timeout de lock | — |
 | Backfill > poucos milhares de linhas | Job em lotes, idempotente, com throttle | `UPDATE` único só em tabela pequena |
 | Migration aditiva falhou em produção | Avançar corrigindo ou recuar o código; manter estrutura | Evitar rollback do DDL |
@@ -148,7 +149,7 @@ relacionados: [banco-de-dados/04-chaves-e-integridade-referencial, banco-de-dado
 | Coluna com default volátil | Reescreve a tabela | Sem default → definir default → backfill em lotes |
 | Índice no modo padrão | Bloqueia escritas durante toda a construção | Modo concorrente/online (fora de transação) |
 | FK/check validado na criação | Lock forte + varredura total | Sem validar → validar em migration separada |
-| `NOT NULL` direto | Varredura total sob lock forte | Check "não nulo" sem validar → validar → `NOT NULL` → remover check |
+| `NOT NULL` direto | Varredura total sob lock forte | Se o motor aceita `NOT NULL` não validado: registrar sem validar → validar. Senão: check "não nulo" sem validar → validar → `NOT NULL` → remover check |
 | Renomear coluna/tabela | Quebra clientes ativos | Expand/contract |
 | Trocar tipo de coluna | Reescrita da tabela | Coluna nova + migração |
 | Remover coluna | Quebra clientes e perde dados | Parar de usar → contrair depois |
@@ -208,7 +209,7 @@ relacionados: [banco-de-dados/04-chaves-e-integridade-referencial, banco-de-dado
 | Dois ramos criaram a mesma versão de migration | Renumerar; prefixo temporal; checagem de conflito no CI |
 | Ambientes com esquemas diferentes sem explicação | Detecção de deriva; proibir DDL manual |
 | Migration só testada em banco pequeno | Testar sobre cópia com volume realista |
-| `NOT NULL` direto em tabela de 100M linhas | Duas fases com check não validado |
+| `NOT NULL` direto em tabela de 100M linhas | Duas fases: `NOT NULL` não validado, ou check não validado onde o motor não o aceita |
 | Dados de correção misturados com DDL na mesma migration | Separar em passos com intenção única |
 | Ferramenta de sombra com triggers em tabela de tráfego muito alto | Sombra por log de replicação |
 | Migração dependente de dados específicos do ambiente | Parametrizar por seed/fixture; evitar IDs de produção embutidos |
@@ -227,18 +228,23 @@ ALTER TABLE cliente ADD COLUMN sobrenome TEXT;
 -- Deploy A: aplicação grava nas DUAS formas (dual write)
 --   gravar(nome_completo); gravar(primeiro_nome, sobrenome = dividir(nome_completo))
 --   leitura ainda usa nome_completo
+--   o backfill só começa quando TODAS as instâncias estiverem no Deploy A
 
 -- Job de backfill (fora de migration; idempotente; retomável)
 ultima = checkpoint("cliente_split") ou 0
 loop:
-    lote = SELECT id, nome_completo FROM cliente
+    lote = SELECT id FROM cliente
            WHERE id > ultima AND primeiro_nome IS NULL
            ORDER BY id LIMIT 5000
     se lote vazio: parar
+    fim = maior id do lote
     BEGIN
-      para cada linha: UPDATE cliente SET primeiro_nome=..., sobrenome=... WHERE id=linha.id
-    COMMIT
-    ultima = ultimo id do lote; salvar checkpoint
+      -- parte1/parte2: mesma regra de divisão da aplicação; parte1 nunca devolve nulo
+      UPDATE cliente SET primeiro_nome = parte1(nome_completo), sobrenome = parte2(nome_completo)
+       WHERE id > ultima AND id <= fim
+         AND primeiro_nome IS NULL     -- linha que o dual write preencheu após o SELECT fica intacta
+    COMMIT                             -- conflito de serialização: repetir o lote
+    ultima = fim; salvar checkpoint    -- queda antes daqui só repete um lote já preenchido
     enquanto atraso_replica > 1s ou carga > limite: dormir()   -- throttle
     dormir(pausa_entre_lotes)
 
@@ -250,10 +256,12 @@ ALTER TABLE cliente ADD CONSTRAINT nn_primeiro CHECK (primeiro_nome IS NOT NULL)
 VALIDATE CONSTRAINT nn_primeiro                              -- lock fraco
 
 -- Deploy B: aplicação LÊ de primeiro_nome/sobrenome; compara com a forma antiga e alerta
--- Deploy C: aplicação para de gravar nome_completo; reexecutar backfill (pega a janela)
+-- Migration 0104 (relaxar a estrutura velha; antes do Deploy C, senão todo INSERT falha)
+ALTER TABLE cliente ALTER COLUMN nome_completo DROP NOT NULL  -- se a coluna for obrigatória
+-- Deploy C: aplicação deixa de comparar com nome_completo e de gravá-lo
 -- Deploy D: nome_completo falha ruidosamente se lida; aguardar ciclo completo de relatórios/jobs
 
--- Migration 0104 (CONTRAÇÃO, destrutiva, semanas depois; backup verificado)
+-- Migration 0105 (CONTRAÇÃO, destrutiva, semanas depois; backup verificado)
 ALTER TABLE cliente DROP COLUMN nome_completo;
 ```
 
@@ -284,6 +292,8 @@ Se em vez disso a operação exigisse reescrita (trocar tipo do identificador), 
 - PostgreSQL, *Client Connection Defaults* — https://www.postgresql.org/docs/current/runtime-config-client.html — embasa: tempos limite de lock, de comando e de transação ociosa
 - PostgreSQL, *Explicit Locking* — https://www.postgresql.org/docs/current/explicit-locking.html — embasa: lock exclusivo conflita com todos os modos e quais comandos o adquirem
 - MySQL, *Online DDL Operations* — https://dev.mysql.com/doc/refman/8.4/en/innodb-online-ddl-operations.html — embasa: algoritmos instantâneo/in-place/cópia, matriz de operações por permitir DML concorrente e reconstruir a tabela
+- MySQL, *Online DDL Limitations* — https://dev.mysql.com/doc/refman/8.4/en/innodb-online-ddl-limitations.html — embasa: lock exclusivo de metadados breve e sempre exigido na fase final, espera por transações abertas, atraso de réplica pela duração do DDL
+- PostgreSQL, *Release 18* — https://www.postgresql.org/docs/18/release-18.html — embasa: `NOT NULL` criado sem validar linhas existentes
 - Percona Toolkit, *pt-online-schema-change* — https://docs.percona.com/percona-toolkit/pt-online-schema-change.html — embasa: tabela sombra com triggers, limitações (PK, FKs, triggers existentes), throttle por lag e carga
 - Strong Migrations (README) — https://github.com/ankane/strong_migrations — embasa: catálogo de operações perigosas e alternativas, backfill em lotes, timeouts de lock
 - Flyway, *Versioned Migrations* — https://documentation.red-gate.com/flyway/flyway-concepts/migrations/versioned-migrations — embasa: execução única em ordem, checksum, imutabilidade, tabela de histórico, avanço corretivo

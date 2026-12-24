@@ -144,12 +144,12 @@ Um modelo tem três eixos independentes.
 
 ## Exemplo agnóstico
 
-Especificação de um registro replicado em estilo de modelo, separando modelo, safety e liveness, e mostrando o tratamento de "sem resposta".
+Contrato de um registro replicado em estilo de modelo: modelo, safety, liveness e o tratamento de "sem resposta" no chamador. É só a especificação. O protocolo que a cumpre está em [12-consenso-e-maquina-de-estados-replicada](./12-consenso-e-maquina-de-estados-replicada.md) e deve vir de componente verificado (regra 13).
 
 ```
 MODELO
   rede:      perda justa (perda, duplicação e reordenação possíveis; reenvio infinito entrega)
-  nós:       parada com recuperação; estado durável = {promessa, valor_aceito}
+  nós:       parada com recuperação; estado durável = tudo o que o protocolo de acordo promete aos pares
   tempo:     parcialmente síncrono (limites desconhecidos; valem após instante T desconhecido)
   falhas:    no máximo f de n nós indisponíveis ao mesmo tempo, com n = 2f + 1
 
@@ -159,28 +159,24 @@ SAFETY   (vale sempre, sob qualquer atraso, partição ou pausa)
   S3 durabilidade: valor decidido sobrevive a qualquer reinício de f nós
 
 LIVENESS (vale se, a partir de T, existir maioria de nós correta e comunicante)
-  L1 terminação: toda proposta de um cliente correto é eventualmente decidida
+  L1 terminação: toda posição que recebeu proposta de um cliente correto é eventualmente decidida
+                 (não necessariamente com o valor daquele cliente)
 
 OPERAÇÃO escrever(posicao, valor, id_requisicao):
-  enviar a todos com id_requisicao                 # id torna reenvio idempotente
-  esperar respostas de maioria até prazo
-  se maioria confirmou:      retornar SUCESSO
-  se maioria recusou:        retornar FALHA
-  senão (prazo estourou):    retornar DESCONHECIDO  # nunca presumir sucesso nem falha
-  
-  # quem recebe DESCONHECIDO:
-  #   consultar(posicao) até obter decisão, ou reenviar com o mesmo id_requisicao
+  proposta = (id_requisicao, valor)                # o id distingue o meu valor de outro igual
+  d = acordo.propor(posicao, proposta, prazo)      # componente de consenso; ver tópico 12
+  se d é decisão e d == proposta:  retornar SUCESSO
+  se d é decisão e d != proposta:  retornar OCUPADA(d)   # definitivo: outro valor venceu a posição
+  senão (prazo estourou, ou só chegaram recusas):
+                                   retornar DESCONHECIDO # nunca presumir sucesso nem falha
 
-NÓ (receptor):
-  ao receber proposta(p, v, id):
-     se id já processado: responder o resultado anterior       # deduplicação
-     se p >= promessa:
-         gravar_duravel(promessa = p, valor_aceito = v)        # antes de responder
-         responder ACEITO
-     senão: responder RECUSADO(promessa)
+  # quem recebe DESCONHECIDO: repetir na MESMA posição com o MESMO id, ou consultar a decisão.
+  # Levar o pedido a outra posição antes de conhecer a decisão pode gravá-lo duas vezes.
 ```
 
 O prazo da operação afeta apenas a liveness (quanto tempo até desistir de esperar). Nenhuma das regras S1 a S3 depende dele.
+
+**Por que não basta "enviar a todos e contar maioria".** Um receptor que aceita qualquer proposta de número maior viola S1: X é aceito por uma maioria e dado como decidido; depois chega Y com número maior, e a mesma maioria o aceita. O protocolo precisa de uma fase anterior, em que o proponente consulta uma maioria e adota o valor já aceito de maior número. Pelo mesmo motivo, recusa da maioria não é falha definitiva: um valor aceito por uma minoria ainda pode ser adotado e decidido por outro proponente.
 
 ## Referências
 
@@ -192,6 +188,7 @@ O prazo da operação afeta apenas a liveness (quanto tempo até desistir de esp
 **Artigos/papers**
 
 - Leslie Lamport, Robert Shostak, Marshall Pease, *The Byzantine Generals Problem* — https://lamport.org/pubs/byz.pdf — embasa: condições IC1 e IC2, impossibilidade com três generais e um traidor, requisito `3m + 1` com mensagens orais, caso de mensagens assinadas.
+- Leslie Lamport, *Paxos Made Simple*, seção 2.2 — https://lamport.azurewebsites.net/pubs/paxos-simple.pdf — embasa: condição P2c e fase de preparação, que obrigam a proposta posterior a carregar o valor já aceito de maior número.
 - Martin Kleppmann cita nas notas de aula (abaixo) os artigos de Fischer, Lynch e Paterson (impossibilidade do consenso), Dwork, Lynch e Stockmeyer (sincronia parcial) e Chandra e Toueg (detectores de falha); o conteúdo desses resultados foi lido nas fontes secundárias abertas listadas aqui, não nos artigos originais (os links diretos dos originais não puderam ser lidos).
 - Martin Fowler, "Distributed Objects Microservices" (artigo sobre a primeira lei e microsserviços) — https://martinfowler.com/articles/distributed-objects-microservices.html — embasa: chamada local rápida versus remota ordens de grandeza mais lenta e com falhas próprias, interfaces remotas de grão grosso, microsserviços cumprem a letra da lei, ressalva sobre a multiplicação de comunicação remota; Fowler declara a evidência sobre microsserviços ainda inconclusiva.
 

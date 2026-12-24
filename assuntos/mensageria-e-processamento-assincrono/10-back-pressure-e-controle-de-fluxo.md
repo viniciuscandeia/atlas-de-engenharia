@@ -191,10 +191,15 @@ laço:
         tentar:
             dependencia.processar(msg)
             fila.confirmar(msg)
-        senão em erro transitório:
+        em erro transitório ou não classificado, com msg.entregas < limite_entregas:
             fila.rejeitar_com_atraso(msg, espera_exponencial_com_jitter)
+        em qualquer outro erro:             # permanente, ou limite esgotado
+            fila_morta.enviar(msg, motivo)  # durável antes de confirmar; se falhar, rejeitar com atraso
+            fila.confirmar(msg)             # nenhum caminho deixa a vaga de não confirmada presa
         finalmente:
             semáforo.liberar()
+
+# Dependência fora do ar: pausar o consumo, em vez de esgotar entregas (tópico 08)
 
 # Observabilidade e alarme
 a cada 10 s:

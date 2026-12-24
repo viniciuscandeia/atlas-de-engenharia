@@ -146,19 +146,18 @@ adicionar(item, qtd):
 remover(id_op_alvo):
     removidos.inserir(id_op_alvo)            -- lápide; comuta com adicionar
 
-conteudo():                                  -- função monotônica sobre os dois conjuntos
-    return { a in adicionados : a.id_op not in removidos }   -- cuidado: conteudo() lido em um
-                                                              -- instante é visão parcial; só vale
-                                                              -- como palpite até o fechamento
+conteudo():                                  -- NÃO monotônica: é diferença de conjuntos, e a saída
+    return { a in adicionados : a.id_op not in removidos }   -- encolhe quando removidos cresce.
+                                             -- Antes do fechamento é só palpite
 
 merge(A, B):
-    return (A.adicionados ∪ B.adicionados, A.removidos ∪ B.removidos)  -- assoc, comut, idemp
+    return (A.adicionados ∪ B.adicionados, A.removidos ∪ B.removidos)  -- monotônica; assoc, comut, idemp
 
 -- Fechamento do carrinho NÃO comuta com adicionar/remover: precisa saber o que veio antes.
 -- Reformulação monotônica: o fechamento carrega o manifesto das operações que o precedem.
 fechar(manifesto_ids):
     esperar até que todas as ops em manifesto_ids estejam aplicadas neste nó   -- espera por dados,
-    pedido = conteudo()                                                        -- não por consenso
+    pedido = conteudo() só com as adições e remoções do manifesto             -- não por consenso
 
 -- Estoque com limite inferior (qtd >= 0): decremento NÃO é I-confluente.
 -- Reformulação por cotas: cada nó recebe direito local de decremento.
@@ -179,7 +178,7 @@ redistribuir(no_origem, no_destino, qtd):    -- operação coordenada, rara, por
 -- Só quando o negócio aceita o custo de cancelar; medir a taxa.
 ```
 
-Leitura do exemplo: carrinho (inserção e remoção) é livre de coordenação; fechamento vira espera por dados via manifesto; limite de estoque é o único ponto intrinsecamente não confluente, isolado em redistribuição rara por produto.
+Leitura do exemplo: acumular inserções e remoções é livre de coordenação, porque os dois conjuntos só crescem; consultar o conteúdo não é monotônico, e por isso o fechamento vira espera por dados via manifesto; limite de estoque é o único ponto intrinsecamente não confluente, isolado em redistribuição rara por produto.
 
 ## Referências
 

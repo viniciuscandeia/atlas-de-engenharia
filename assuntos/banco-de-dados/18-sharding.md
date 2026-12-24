@@ -76,7 +76,7 @@ Bancos SQL distribuídos movem para dentro do banco o que no sharding manual é 
 14. **DEVERIA** evitar transações multi-shard no caminho crítico, preferindo desenho que as torne desnecessárias (agregado dentro de um shard) ou sagas com compensação para o que sobrar. Porque: protocolo de confirmação distribuída reduz disponibilidade e eleva latência.
 15. **DEVE** usar índice secundário local quando o filtro quase sempre traz a chave de shard e global (lookup particionado por seu próprio valor) quando consultas por outro atributo são frequentes e precisam ser direcionadas; aceitar que o global custa escrita em dois shards e fica assíncrono ou exige coordenação. Porque: é a troca central entre custo de leitura e custo de escrita.
 16. **DEVE** isolar entidades desproporcionais (tenant gigante, usuário celebridade) em shard dedicado via diretório ou divisão de faixa, e monitorar tamanho por valor de chave. Porque: um valor de chave não se divide sozinho.
-17. **DEVE** executar resharding como fluxo online: criar destino, copiar o histórico mantendo replicação contínua das mudanças, verificar a equivalência, trocar leituras, depois escritas com pausa curta e replicação reversa para rollback, e só então remover a origem. Porque: é o único roteiro sem janela de indisponibilidade longa e reversível.
+17. **DEVE** executar resharding como fluxo online: criar destino, copiar o histórico mantendo replicação contínua das mudanças, verificar a equivalência, trocar leituras, depois escritas com pausa curta **imposta na própria origem** e replicação reversa para rollback, e só então remover a origem. Porque: é o único roteiro sem janela de indisponibilidade longa e reversível; pausar só no roteador deixa passar a escrita de quem tem mapa defasado, que se perde com a origem.
 18. **DEVE** validar cópia com comparação de dados por faixas e leituras sombra (ler dos dois lados e comparar) antes de trocar tráfego; a verificação deveria ser feita por pessoa ou código independente do que migrou. Porque: erro de cópia pode passar despercebido pela própria lógica que o gerou.
 19. **DEVE** limitar a pressão da cópia sobre a origem (taxa, janela, réplica como fonte) e exigir lag de replicação baixo antes do corte. Porque: copiar pesado derruba a produção que se quer proteger.
 20. **DEVERIA** preparar a aplicação para sharding em duas fases quando houver risco: fase lógica (shards lógicos no mesmo servidor, ex.: views ou schemas, com roteamento já ativo e reversível por configuração) e depois fase física (mover dados e trocar tráfego). Porque: separa o risco de reescrever o código do risco de mover dados.
@@ -205,8 +205,15 @@ Mover o shard lógico 17 do srv1 para o srv9 (resharding online, nível de shard
 2. iniciar replicação contínua srv1.s017 -> srv9.s017 e copiar o histórico (taxa limitada)
 3. comparar por faixas de tenant_id (contagem e checksum) e amostras de leitura sombra
 4. quando lag < limite: trocar leituras do shard 17 para srv9; observar
-5. pausar escritas do shard 17 por poucos segundos, esperar lag zero, publicar shard_map(17) = srv9 com versao+1
-6. ativar replicação reversa srv9 -> srv1 por um período (rollback)
+5. corte de escrita, com limite de poucos segundos:
+   a. em srv1, negar escrita em s017 aos papéis da aplicação (o papel da replicação continua escrevendo)
+      e esperar terminarem as transações já abertas
+   b. esperar lag zero; se o limite estourar, devolver a escrita em srv1 e abortar o corte
+   c. parar srv1 -> srv9 e iniciar a replicação reversa srv9 -> srv1 a partir desse ponto (rollback)
+   d. liberar escrita em srv9.s017 e publicar shard_map(17) = srv9 com versao+1
+   -- queda no meio: enquanto o mapa não foi publicado, srv1 ainda é o dono; desfazer d, c e a, e recomeçar
+6. srv1.s017 segue negando escrita da aplicação: roteador com mapa defasado recebe "shard movido",
+   recarrega o mapa e repete; nenhuma escrita cai na origem
 7. após período de segurança e nova verificação, apagar s017 do srv1
 ```
 
@@ -232,7 +239,7 @@ Isolar um tenant grande: criar entrada de diretório `tenant_shard(tenant_id -> 
 **Sites/guias de referência**
 
 - Documentação do Vitess, *Vindexes* — https://vitess.io/docs/reference/features/vindexes/ — embasa: vindex primário e secundário, unicidade, hash funcional vs lookup, roteamento de consultas.
-- Documentação do Vitess, *Reshard* — https://vitess.io/docs/reference/vreplication/reshard/ — embasa: fluxo de resharding online (criar, copiar, verificar, trocar tráfego, replicação reversa, concluir) e cuidados.
+- Documentação do Vitess, *Reshard* — https://vitess.io/docs/reference/vreplication/reshard/ — embasa: fluxo de resharding online (criar, copiar, verificar, trocar tráfego, replicação reversa, concluir), origem somente leitura durante o corte de escrita, erro se o prazo estourar e cuidados.
 - Documentação do MongoDB, *Shard Keys* — https://www.mongodb.com/docs/manual/core/sharding-shard-key/ — embasa: hashed vs ranged, cardinalidade, frequência, monotonicidade, chunks indivisíveis, consulta direcionada vs scatter-gather, refinar e refazer chave.
 - Documentação do Citus, *Choosing a distribution column* — https://docs.citusdata.com/en/stable/sharding/data_modeling.html — embasa: co-localização, tabelas de referência, multi-tenant vs analítico, séries temporais.
 - Documentação do Citus, *Cluster management* — https://docs.citusdata.com/en/stable/admin_guide/cluster_management.html — embasa: rebalanceamento com replicação lógica, isolamento de tenant, contagem de shards, limite de conexões.

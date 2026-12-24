@@ -50,19 +50,19 @@ Fundir as duas (todos enviam batimento a todos) gera carga quadrática em N, ou 
 
 **Partição de visão (visão dividida).** Dois subconjuntos de nós, cada um com uma visão internamente consistente que *exclui* ou *ignora* o outro, ambos acreditando ser o grupo legítimo. Não exige partição de rede: pode nascer só de entrada de nós por administradores diferentes, em pontos de contato diferentes, sem que as visões se encontrem. Com visão fraca isso é consequência esperada do desenho, não um defeito. Vira corrupção quando o sistema permite que cada lado tome decisões exclusivas (escritas aceitas como autoritativas, dois líderes). O problema geral é de consistência de associação: o grupo é um recurso que precisa ser decidido de forma única, e não apenas observado.
 
-**Reconfiguração.** Mudança do conjunto de membros que participam de decisões (quórum). Trocar diretamente da configuração antiga para a nova **não é seguro**: os nós não mudam atomicamente, então há um intervalo em que duas maiorias disjuntas (uma da antiga, uma da nova) podem decidir ao mesmo tempo. A solução segura usa duas fases (configuração conjunta, em que decisões exigem maioria da antiga *e* da nova, ou desabilitar a antiga antes de habilitar a nova) ou restringe a mudança a um membro por vez, de modo que toda maioria antiga intersecte toda maioria nova.
+**Reconfiguração.** Mudança do conjunto de membros que participam de decisões (quórum). Trocar diretamente da configuração antiga para a nova **não é seguro**: os nós não mudam atomicamente, então há um intervalo em que duas maiorias disjuntas (uma da antiga, uma da nova) podem decidir ao mesmo tempo. A solução segura usa duas fases (configuração conjunta, em que decisões exigem maioria da antiga *e* da nova, ou desabilitar a antiga antes de habilitar a nova) ou restringe a mudança a um membro por vez, de modo que toda maioria antiga intersecte toda maioria nova; nesse caso, o líder precisa antes comprometer uma entrada do próprio mandato (ver [consenso](./12-consenso-e-maquina-de-estados-replicada.md), regra 12).
 
 ## Regras
 
 1. **DEVE** usar difusão epidêmica só para informação **monotônica e mesclável**, em que entregas atrasadas, duplicadas e fora de ordem são inofensivas. Porque: o gossip não oferece ordem nem entrega única; sem mescla idempotente, o estado diverge.
-2. **DEVE** versionar cada entrada de estado espalhado por quem a escreve (contador por escritor, encarnação, tempo lógico) e fazer a mescla escolher a maior versão. Porque: sem versão não se distingue notícia nova de velha, e um estado removido ressuscita.
+2. **DEVE** versionar cada entrada de estado espalhado por quem a escreve (contador por escritor, encarnação, tempo lógico) e fazer a mescla escolher a maior versão. A versão é o par (geração, contador), comparado primeiro pela geração; a geração é persistida e cresce a cada início do processo. Porque: sem versão não se distingue notícia nova de velha, e um estado removido ressuscita; sem geração, o nó reiniciado volta a publicar versões baixas e os pares as descartam como velhas.
 3. **DEVE** representar remoções como marcadores (lápide com versão e tempo de retenção) e mantê-los por mais tempo que a maior ausência tolerada de um nó. Porque: se a lápide expira antes de um nó atrasado voltar, o dado antigo reaparece e é propagado de novo.
 4. **DEVE** dimensionar as rodadas de disseminação em função de log N e do fanout, e medir a cobertura (resíduo) em teste de simulação antes de produção. Porque: o resíduo do rumor mongering é probabilístico e depende de parâmetros que não têm valor universal.
 5. **DEVE** combinar um canal rápido (rumor ou carona) com um canal de garantia (anti-entropia periódica ou push-pull). Porque: o rumor sozinho deixa nós sem a informação; a reconciliação periódica fecha a lacuna com probabilidade 1.
 6. **DEVE** passar a suspeita antes da declaração de falha e dar ao suspeito o direito e o meio de refutar (encarnação que só ele incrementa; avisar o suspeito diretamente). Porque: nó lento, pausado ou com enlace ruim é indistinguível de nó morto, e declarar falha de imediato expulsa nós saudáveis.
 7. **DEVE** usar sondagem indireta por *k* intermediários antes de suspeitar. Porque: separa falha do alvo de falha do enlace entre o sondador e o alvo.
 8. **DEVE** exigir visão acordada (consenso) sempre que a segurança depender de quem é membro: quórum de escrita, eleição de líder, decisão de posse de dados com exclusividade. Porque: com visão fraca, dois grupos podem ter quóruns disjuntos.
-9. **DEVE** tratar entrada e saída de membros em grupos que decidem por quórum como reconfiguração em duas fases (configuração conjunta) ou um membro por vez, nunca como troca direta. Porque: a troca direta admite duas maiorias independentes durante a transição.
+9. **DEVE** tratar entrada e saída de membros em grupos que decidem por quórum como reconfiguração em duas fases (configuração conjunta) ou um membro por vez, este só depois de o líder comprometer uma entrada do próprio mandato; nunca como troca direta. Porque: a troca direta admite duas maiorias independentes durante a transição, e mudanças de um membro iniciadas em mandatos diferentes também.
 10. **DEVE** adicionar o novo membro primeiro sem direito a voto, deixá-lo alcançar o estado e só então promovê-lo. Porque: um membro vazio no quórum pode paralisar o progresso até alcançar.
 11. **DEVE** impedir que membros removidos perturbem o grupo (ignorar solicitações de eleição de quem não está na configuração, ou enquanto há líder ativo recente). Porque: um nó removido que não recebe sinais de vida inicia eleições com número maior e derruba o líder repetidamente.
 12. **DEVE** usar um mecanismo externo ao gossip para unir grupos recém-criados (pontos de contato conhecidos de todos, configuração estática ou serviço de configuração) e fazer todo nó reconciliar periodicamente com eles. Porque: sem isso, entradas feitas em pontos diferentes geram grupos que nunca se descobrem.
@@ -154,6 +154,12 @@ Estado espalhado, push-pull com mescla por versão do escritor:
 
 ```
 estado: mapa  nó -> { versao, valor }          // só o próprio nó escreve a sua entrada
+versao = (geracao, contador)                    // comparação lexicográfica; entrada ausente é a menor
+
+iniciar(p, valor):                              // antes da primeira troca com qualquer par
+  geracao = ler_duravel(p.id) + 1; gravar_duravel(p.id, geracao)
+  p.estado[p.id] = { versao: (geracao, 0), valor }
+  // disco perdido: entrar com identidade nova, nunca com geração reiniciada
 
 mesclar(a, b):                                  // comutativa, associativa, idempotente
   para cada nó n em chaves(a) ∪ chaves(b):
@@ -168,7 +174,7 @@ rodada(p):                                      // a cada T
   enviar(q, entradas(p.estado, faltam_em_q))
 
 atualizar_proprio(p, valor):
-  p.estado[p.id] = { versao: p.estado[p.id].versao + 1, valor }
+  p.estado[p.id] = { versao: (geracao, contador + 1), valor }   // contador da versão atual
 ```
 
 Associação com suspeita, refutação e encarnação:
@@ -234,5 +240,6 @@ rejeitar(mensagem) se mensagem.época < minha.época
 
 **Sites/guias de referência**
 
+- Diego Ongaro, *bug in single-server membership changes* (lista raft-dev, 2015) — https://groups.google.com/g/raft-dev/c/t4xj6dJTP6E — embasa: mudança de um membro por vez exige entrada comprometida do mandato corrente antes de anexar a configuração.
 - Martin Fowler, Patterns of Distributed Systems: Gossip Dissemination — https://martinfowler.com/articles/patterns-of-distributed-systems/gossip-dissemination.html — embasa: problema (metadados sem armazenamento compartilhado nem comunicação todos-para-todos) e solução (par aleatório em intervalo regular).
 - Martin Fowler, Patterns of Distributed Systems: Generation Clock — https://martinfowler.com/articles/patterns-of-distributed-systems/generation.html — embasa: número de geração monotônico, rejeição de mensagens de líder antigo.

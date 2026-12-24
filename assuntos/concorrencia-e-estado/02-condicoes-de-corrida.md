@@ -236,16 +236,20 @@ função resgatar(usuario, pedidoId, custo):
     retorna OK
 ```
 
-Pontos: (1) a verificação de saldo faz parte da própria escrita, então não há janela entre check e act; (2) a unicidade por `pedidoId` converte o duplo clique em conflito tratável, com resposta igual; (3) as duas mudanças formam uma unidade, preservando o invariante "débito e registro existem juntos"; (4) nada depende de memória local, então vale com N instâncias; (5) o cliente pode desabilitar o botão, mas a garantia vem do servidor. Se o armazenamento não oferecer unidade atômica com condição, use leitura com versão e escrita condicional em ciclo de repetição:
+Pontos: (1) a verificação de saldo faz parte da própria escrita, então não há janela entre check e act; (2) a unicidade por `pedidoId` converte o duplo clique em conflito tratável, com resposta igual; (3) as duas mudanças formam uma unidade, preservando o invariante "débito e registro existem juntos"; (4) nada depende de memória local, então vale com N instâncias; (5) o cliente pode desabilitar o botão, mas a garantia vem do servidor. Se o armazenamento só oferecer escrita condicional por registro, sem unidade que abranja dois registros, guarde o saldo e os pedidos já aplicados **no mesmo registro** e grave os dois na mesma escrita condicional:
 
 ```
 repetir até N vezes:
-    (saldo, versão) = armazem.lêComVersão("saldo", usuario)
-    se saldo < custo: retorna ERRO_SALDO
-    ok = armazem.gravaSe("saldo", usuario, saldo - custo, versãoEsperada = versão)
-    se ok: sair
-# esgotou tentativas: devolver erro de conflito ao chamador
+    (conta, versão) = armazem.lêComVersão("conta", usuario)     # { saldo, resgates }
+    se pedidoId em conta.resgates: retorna OK                   # repetição: já debitado
+    se conta.saldo < custo: retorna ERRO_SALDO
+    nova = { saldo: conta.saldo - custo, resgates: conta.resgates + pedidoId }
+    ok = armazem.gravaSe("conta", usuario, nova, versãoEsperada = versão)
+    se ok: retorna OK
+retorna ERRO_CONFLITO                                           # esgotou as tentativas
 ```
+
+Débito e registro do pedido entram juntos ou não entram: queda antes de `gravaSe` não deixa rastro, e queda depois é reconhecida na repetição. Gravar o registro do pedido em separado, antes ou depois do débito, reabre o problema, porque após uma queda não se sabe se o débito ocorreu. Descarte identificadores de `resgates` só depois da janela em que o cliente ainda pode repetir o pedido.
 
 Variante em memória (mesma ideia, escopo de processo): em vez de `se !cache.contém(k) então cache.põe(k, calcular())`, usar `cache.calculaSeAusente(k, calcular)` do componente, que é uma única operação atômica, ou proteger a sequência inteira com um único lock.
 

@@ -37,11 +37,11 @@ relacionados: [mensageria-e-processamento-assincrono/04-semanticas-de-entrega-e-
 4. **DEVE** simular a falha entre efeito e confirmação injetando erro no ponto exato (após gravar, antes de confirmar) e deixando o intermediário reentregar. Porque: é a janela que gera duplicata real, e só a reentrega real prova que o consumidor sobrevive a ela.
 5. **DEVE** usar espera por condição com limite máximo e mensagem de falha descritiva em todo teste que cruze fronteira assíncrona. Porque: elimina pausas fixas e instabilidade.
 6. **DEVE** definir o limite máximo da espera com folga sobre o pior caso do ambiente de integração contínua e nunca usá-lo como medida de desempenho. Porque: limite apertado vira instabilidade em máquina lenta; desempenho se mede em teste próprio.
-7. **DEVE** provar a ausência de efeito (mensagem descartada, duplicata ignorada) esperando um sinal positivo posterior, como uma mensagem sentinela enviada depois e processada, e só então conferindo que o efeito indevido não ocorreu. Porque: esperar por algo que não deve acontecer só pode ser feito por pausa fixa; a sentinela dá um ponto de sincronização.
+7. **DEVE** provar a ausência de efeito (mensagem descartada, duplicata ignorada) esperando um sinal positivo posterior, como uma mensagem sentinela enviada depois e processada, e só então conferindo que o efeito indevido não ocorreu. A sentinela só vale se o consumidor a processa depois da mensagem sob teste: mesma chave de ordenação, processamento serial por chave e nenhum desvio para retentativa com atraso. Nos demais casos, espere um sinal terminal da própria mensagem (registro de processada ou descartada, confirmação observada no intermediário, entrada na fila de falhas). Porque: esperar por algo que não deve acontecer só pode ser feito por pausa fixa; a sentinela dá um ponto de sincronização.
 8. **DEVE** isolar dados por teste (chaves, tópicos, filas ou prefixos únicos, correlation id próprio). Porque: mensagens remanescentes de um teste contaminam o seguinte e geram falhas que dependem da ordem de execução.
 9. **DEVE** executar uma suíte de integração contra o tipo real de intermediário usado em produção, em ambiente efêmero e descartável, para os cenários em que confirmação, reentrega, ordem por partição, retenção ou atraso sejam parte do comportamento sob teste. Porque: substitutos em memória escondem exatamente esses defeitos.
 10. **DEVE** usar tempo injetável (relógio abstrato, ambiente de tempo virtual) em qualquer código com temporizador, expiração, agendamento, backoff ou prazo. Porque: esperar o tempo real torna o teste lento ou impraticável, e o relógio de parede torna o teste não determinístico.
-11. **DEVE** expressar retentativas e backoff em termos do relógio injetado e verificar a sequência de tentativas e intervalos com tempo virtual. Porque: o teste deve conferir a política (ex.: crescimento e teto), não esperar que ela transcorra. Ver [retentativas](./08-retentativas-no-consumidor-e-mensagens-venenosas.md).
+11. **DEVE** expressar retentativas e backoff em termos do relógio injetado e verificar a sequência de tentativas e intervalos com tempo virtual. Porque: o teste deve conferir a política (crescimento do limite, teto e aleatoriedade, com a fonte aleatória também injetada), não esperar que ela transcorra. Ver [retentativas](./08-retentativas-no-consumidor-e-mensagens-venenosas.md).
 12. **DEVE**, para workflows duráveis, executar replay do código modificado contra históricos reais representativos (abertos e fechados) em integração contínua, e falhar a construção com qualquer divergência. Porque: mudança incompatível com execuções em andamento só aparece quando elas são retomadas, em produção.
 13. **DEVE** selecionar para replay os históricos dos tipos de workflow afetados pela mudança, incluindo caminhos raros (compensação, cancelamento, timeout, retentativa). Porque: replay só cobre os caminhos presentes no histórico.
 14. **DEVERIA** manter um pequeno conjunto de históricos gravados e versionados como fixtures, além dos baixados do ambiente real. Porque: protegem caminhos raros contra regressão mesmo quando o ambiente não os contém mais.
@@ -65,7 +65,7 @@ relacionados: [mensageria-e-processamento-assincrono/04-semanticas-de-entrega-e-
 | Comportamento depende de confirmação, reentrega, ordem por partição, retenção, atraso ou transação | Intermediário real, efêmero e isolado | Substituto em memória aceitável |
 | Intermediário real é pesado demais para todo teste | Suíte rápida com substituto + suíte menor com broker real em CI, cobrindo a matriz de falhas | Broker real em tudo |
 | Teste precisa esperar efeito assíncrono | Espera por condição com limite máximo | Se a condição não é observável, expor um ponto de observação (evento, contador, tabela) |
-| Teste precisa provar que algo não ocorreu | Enviar sentinela posterior, esperar por ela, então conferir ausência | Pausa fixa curta só como último recurso, documentada |
+| Teste precisa provar que algo não ocorreu | Com ordem serial por chave, enviar sentinela posterior na mesma chave, esperar por ela, então conferir ausência; sem essa ordem, esperar o sinal terminal da própria mensagem | Pausa fixa curta só como último recurso, documentada |
 | Código usa temporizador, expiração ou backoff | Relógio injetado e tempo virtual | Se a plataforma não oferece relógio controlável, encapsular o tempo atrás de interface própria |
 | Agendador externo já mantém o tempo | Testar a lógica da tarefa direta e a configuração do agendamento (expressão de periodicidade, fuso) com tempo virtual | Testar o agendador de produção em ambiente de integração para disparo real |
 | Workflow durável tem execuções em andamento e vai mudar | Replay de históricos reais em CI antes do merge | Sem execuções em andamento, replay ainda protege regressões de determinismo |
@@ -96,7 +96,7 @@ relacionados: [mensageria-e-processamento-assincrono/04-semanticas-de-entrega-e-
 - [ ] Testes de duplicata comparam estado final entre 1 e N entregas?
 - [ ] Existe teste da falha entre efeito e confirmação com reentrega real?
 - [ ] Existe teste de reordenação por chave e de mensagem atrasada?
-- [ ] Testes de ausência usam sentinela?
+- [ ] Testes de ausência usam sentinela na mesma chave ou o sinal terminal da própria mensagem?
 - [ ] Testes de ordem usam mais de um consumidor ou partição?
 - [ ] Cenários dependentes de contrato do intermediário rodam contra broker real?
 - [ ] Temporizadores e backoff rodam em tempo virtual?
@@ -113,7 +113,7 @@ relacionados: [mensageria-e-processamento-assincrono/04-semanticas-de-entrega-e-
 | Só existe teste do caminho feliz do consumidor | Aplicar a matriz de falhas de entrega |
 | Teste de idempotência chama o tratador uma vez | Entregar N vezes e comparar o estado com 1 entrega |
 | Consumidor testado só com substituto em memória e defeito de confirmação ou ordem apareceu em produção | Suíte com broker real efêmero para esses cenários |
-| Teste de ausência passa porque a conferência rodou antes do processamento | Sentinela posterior |
+| Teste de ausência passa porque a conferência rodou antes do processamento | Sentinela posterior na mesma chave, ou sinal terminal da própria mensagem |
 | Teste de agendamento dura o tempo real do intervalo | Relógio injetado ou tempo virtual |
 | Backoff validado por esperar a soma dos atrasos | Verificar a sequência de intervalos em tempo virtual |
 | Afirmações sobre contagem de chamadas ao serviço de mensagens simulado | Afirmar sobre o estado final observável |
@@ -146,7 +146,8 @@ por_teste:
     fila_saida   = broker.criar_fila(prefixo + "-saida")
     banco = banco_limpo()
     relogio = RelogioVirtual(inicio = T0)
-    consumidor = Consumidor(broker, banco, relogio, fila_entrada, fila_saida)
+    aleatorio = GeradorAleatorio(semente = 42)           // semente registrada na saída do teste
+    consumidor = Consumidor(broker, banco, relogio, aleatorio, fila_entrada, fila_saida)
     consumidor.iniciar()
 
 // ---------- 1. duplicata ----------
@@ -180,7 +181,7 @@ teste "falha após gravar e antes de confirmar é seguida de reentrega sem efeit
 teste "reinício do consumidor não perde mensagem":
     consumidor.pausar_no_meio_de("m3")                   // mensagem recebida, não confirmada
     consumidor.encerrar_abruptamente()
-    novo = Consumidor(broker, banco, relogio, fila_entrada, fila_saida)
+    novo = Consumidor(broker, banco, relogio, aleatorio, fila_entrada, fila_saida)
     novo.iniciar()
     esperar_ate(() => banco.existe_efeito("m3"), "m3 processada após reinício")
 
@@ -200,7 +201,9 @@ teste "tentativas seguem a política de backoff":
         esperar_ate(() => consumidor.tentativas_registradas > intervalos.tamanho, "nova tentativa")
         intervalos.adicionar(consumidor.ultimo_atraso_agendado)
         relogio.avancar(consumidor.ultimo_atraso_agendado)   // sem espera real
-    afirmar intervalos == [1s, 2s, 4s, 8s]               // política com teto definido em configuração
+    para n em 0..3:                                      // jitter total: base = 1s, teto = 30s
+        afirmar 0 <= intervalos[n] <= minimo(30s, 1s * 2^n)
+    afirmar nem_todos_iguais_ao_limite(intervalos)       // a aleatoriedade está ligada
 
 // ---------- 7. tempo virtual: agendamento ----------
 teste "tarefa diária dispara uma vez por dia":

@@ -24,7 +24,7 @@ relacionados: [sistemas-distribuidos-e-consistencia/12-consenso-e-maquina-de-est
 
 - Participante grava "preparado" antes de responder sim; no reinício, se encontra "preparado" sem decisão, volta ao estado de dúvida e consulta o coordenador (ou outros participantes que possam conhecer a decisão). Se não encontra "preparado", pode abortar sozinho.
 - Coordenador grava a decisão antes de enviá-la; no reinício, reenvia a decisão registrada aos participantes que não confirmaram. Se não há decisão registrada, a política padrão (*presumed abort*) é tratar como abort, o que dispensa registrar aborts e reduz escritas e mensagens.
-- Participantes que perguntam por uma transação desconhecida recebem "abort" sob *presumed abort*.
+- Participantes que perguntam por uma transação desconhecida recebem "abort" sob *presumed abort*. "Desconhecida" significa sem registro no log **e** sem votação em curso: enquanto o coordenador ainda pode decidir commit, a resposta é "sem decisão" e o participante continua em dúvida.
 
 **Variantes e alternativas.**
 
@@ -57,7 +57,7 @@ Fora de escopo aqui: níveis de isolamento e transações locais ([banco-de-dado
 10. **DEVERIA** colocar dados que mudam juntos na mesma partição (chave de partição escolhida pelo agregado transacional). Porque: transforma transações distribuídas em locais e elimina a rodada de commit.
 11. **DEVERIA** preferir transação local por entidade com mensagens idempotentes e invariantes protegidos por reserva ou reconciliação quando a escala ou o número de serviços for grande. Porque: disponibilidade e vazão não degradam com o número de participantes.
 12. **DEVERIA**, quando a atomicidade entre partições for requisito real, usar commit atômico sobre grupos replicados (ou execução determinística) em vez de um coordenador único não replicado. Porque: remove o ponto único de bloqueio por falha de máquina.
-13. **DEVERIA** aplicar a otimização de participantes somente-leitura (que votam sem preparar e saem do protocolo) e de aborto presumido. Porque: reduz escritas forçadas e mensagens sem alterar garantias.
+13. **DEVERIA** aplicar a otimização de participantes somente-leitura (que votam sem preparar e saem do protocolo) e de aborto presumido, este só para transação sem registro e sem votação em curso no coordenador. Porque: reduz escritas forçadas e mensagens sem alterar garantias; presumir aborto durante a votação deixa um participante abortar e outro confirmar.
 14. **DEVERIA** declarar, em transações determinísticas, o conjunto de chaves lido e escrito, e reexecutar quando acessos dependentes de dados mudarem o conjunto. Porque: o escalonamento determinístico só funciona com conjuntos conhecidos de antemão.
 15. **EVITAR** transação distribuída entre recursos heterogêneos (banco + broker + outro serviço) como mecanismo padrão de integração. Porque: acopla disponibilidade, exige suporte de preparar em todos, tem coordenador frágil e recuperação manual; use [outbox](./14-escrita-dupla-e-outbox.md) ou [saga](./15-saga.md).
 16. **EVITAR** 3PC como solução de não bloqueio em redes reais. Porque: depende de atraso limitado e sem partições; use commit sobre consenso.
@@ -103,6 +103,8 @@ Fora de escopo aqui: níveis de isolamento e transações locais ([banco-de-dado
 
 - [ ] Nenhum voto "sim" é enviado antes da escrita durável do preparado.
 - [ ] A decisão do coordenador é gravada antes de ser enviada.
+- [ ] Consulta que chega durante a votação recebe "sem decisão", nunca "abort".
+- [ ] Decisão contrária à já aplicada gera alerta, nunca confirmação.
 - [ ] Reenvio de decisão e reconsulta de participante em dúvida existem e são idempotentes.
 - [ ] Nenhuma chamada externa lenta ocorre entre preparar e decidir.
 - [ ] Há métrica e alerta de transações em dúvida e bloqueios retidos por idade.
@@ -135,40 +137,58 @@ Dois exemplos em pseudocódigo neutro.
 
 ```
 // Coordenador
+ativas = conjunto em memória                    // transações em votação; some se o processo cair
+
 funcao coordenar(tx, participantes):
+    ativas.incluir(tx.id)                       // antes do primeiro "preparar"
     para p em participantes (em paralelo, com limite de tempo T):
-        voto[p] = p.preparar(tx.id)            // pode estourar o tempo -> "nao"
+        voto[p] = p.preparar(tx.id)             // estourou o tempo -> "nao"
     se todos(voto == "sim"):
-        log.gravar_forcado(tx.id, "COMMIT")     // ponto sem retorno
+        log.gravar_forcado(tx.id, "COMMIT", participantes)   // ponto sem retorno
         decisao = "COMMIT"
     senao:
         decisao = "ABORT"                       // aborto presumido: nao precisa gravar
+    ativas.remover(tx.id)                       // so depois de gravar o COMMIT
+    entregar(tx.id, decisao, participantes)
+
+funcao entregar(id, decisao, participantes):
     para p em participantes:
-        repetir_ate_ack: p.decidir(tx.id, decisao)   // idempotente
+        repetir com recuo p.decidir(id, decisao) ate ACK ou DIVERGENCIA
+        se DIVERGENCIA: alertar e tratar como incidente      // nunca conta como ACK
+    // o registro de COMMIT so pode ser descartado depois do ACK de todos
 
-funcao ao_receber_consulta(tx.id):              // participante em duvida pergunta
-    d = log.buscar(tx.id)
-    retornar d ou "ABORT"                       // sem registro => aborto presumido
+funcao ao_receber_consulta(id):                 // participante em duvida pergunta
+    se id em ativas: retornar "SEM_DECISAO"     // checar ANTES do log: na ordem inversa, o COMMIT
+    d = log.buscar(id)                          // pode ser gravado entre as duas checagens
+    retornar d ou "ABORT"                       // sem votacao e sem registro => aborto presumido
 
-funcao recuperar_coordenador():
+funcao recuperar_coordenador():                 // votacao interrompida nunca e retomada
     para cada tx com "COMMIT" e sem todos os ACKs:
-        reenviar decisao
+        entregar(tx.id, "COMMIT", participantes registrados)
 
-// Participante
-funcao preparar(tx.id):
-    se nao consegue concluir: retornar "nao"
-    gravar_forcado(tx.id, "PREPARADO", desfazer, refazer)
-    manter_bloqueios(tx)
+// Participante: as funcoes sobre o mesmo id executam uma por vez
+funcao preparar(id):
+    se ja ha registro de id: retornar "nao" se ABORT, senao "sim"   // pedido repetido ou atrasado
+    se nao consegue concluir: gravar_forcado(id, "ABORT"); retornar "nao"
+    gravar_forcado(id, "PREPARADO", desfazer, refazer)
+    manter_bloqueios(id)
     retornar "sim"                              // promessa irrevogavel
 
-funcao decidir(tx.id, d):                       // idempotente
-    se ja aplicado(tx.id): retornar ACK
-    aplicar(d); liberar_bloqueios(tx); gravar(tx.id, d); retornar ACK
+funcao decidir(id, d):                          // idempotente
+    atual = registro(id)
+    se atual == d: retornar ACK                 // decisao repetida
+    se atual e a decisao contraria, ou (d == "COMMIT" e atual != "PREPARADO"):
+        alertar; retornar DIVERGENCIA
+    em uma so transacao local, com escrita forcada:
+        se atual == "PREPARADO": aplicar(d)
+        gravar(id, d)                           // sem "PREPARADO", o ABORT barra um preparar atrasado
+    liberar_bloqueios(id); retornar ACK
 
-funcao recuperar_participante():
-    para cada tx com "PREPARADO" sem decisao:
-        d = coordenador.consultar(tx.id)        // repetir com recuo ate responder
-        decidir(tx.id, d)
+funcao resolver_duvidas():                      // ao reiniciar e periodicamente
+    para cada id em "PREPARADO" ha mais que o limite:
+        d = coordenador.consultar(id)
+        se d em {"COMMIT", "ABORT"}: decidir(id, d)
+        senao: manter bloqueios e repetir com recuo          // sem resposta ou SEM_DECISAO
 ```
 
 **2. Limitar a transação à entidade (sem commit distribuído).**
@@ -192,7 +212,9 @@ ao_receber(msg RESERVAR):
         outbox.inserir({ para: Pedido(pedido_id), tipo: conta.atividades[msg.chave] })
 ```
 
-A invariante "saldo nunca negativo" fica dentro de uma entidade; a relação entre as duas é conduzida por mensagens idempotentes, sem janela de dúvida entre serviços.
+No exemplo 1, os dois casos que mais enganam: a consulta de quem votou sim e reiniciou enquanto outro ainda vota recebe "SEM_DECISAO", e o participante segue em dúvida; a queda do coordenador antes de gravar COMMIT esvazia `ativas`, e a mesma consulta passa a receber "ABORT", o que é seguro porque aquela votação não será retomada.
+
+No exemplo 2, a invariante "saldo nunca negativo" fica dentro de uma entidade; a relação entre as duas é conduzida por mensagens idempotentes, sem janela de dúvida entre serviços.
 
 ## Referências
 

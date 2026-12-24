@@ -134,71 +134,53 @@ relacionados: [sistemas-distribuidos-e-consistencia/03-relogios-logicos-e-causal
 
 ## Exemplo agnóstico
 
-Item acumulativo com remoção (lista de itens de um carrinho) replicado em várias réplicas, com versões irmãs e fusão determinística. A remoção é representada por lápide versionada; a fusão é união por identificador de elemento com regra para remoção × adição.
+Carrinho replicado em várias réplicas que aceitam escrita, com fusão na réplica (regra 13). Cada elemento guarda as escritas ainda não vistas umas pelas outras, cada uma com o seu **ponto**; a remoção é uma escrita como as demais, cujo valor é a lápide.
 
 ```
--- Esquema neutro
-Elemento {
-  id_elemento: UUID            -- gerado no cliente, único
-  quantidade: inteiro
-  ponto_criacao: (replica, contador)
-  lapide: ponto_remocao | nulo -- (replica, contador) quando removido
+-- Esquema neutro: um Estado por carrinho em cada réplica
+Estado {
+  elementos: mapa<id_elemento, conjunto<Escrita>>   -- mais de uma Escrita = irmãs concorrentes
+  vetor: mapa<replica, contador>                    -- todos os pontos que esta réplica já incorporou
 }
+Escrita { ponto: (replica, contador), valor: quantidade | REMOVIDO }
 
-Versao {
-  elementos: mapa<id_elemento, Elemento>
-  vetor: mapa<replica, contador>   -- vetor de versões da versão
-  ponto: (replica, contador)       -- identifica este evento de escrita
-}
+cobre(vetor, (r, n)) = vetor[r] >= n
 
--- Comparação de causalidade
-funcao comparar(a, b):
-  se tudo(a.vetor[r] <= b.vetor[r]) para todo r: retorna ANTERIOR   -- b descende de a
-  se tudo(b.vetor[r] <= a.vetor[r]) para todo r: retorna POSTERIOR
-  senão: retorna CONCORRENTE
+-- Leitura: valor resolvido, irmãs e contexto
+funcao ler(estado):
+  retorna (resolver de cada elemento, estado.elementos, contexto = estado.vetor)
 
--- Leitura: devolve irmãs + contexto
-funcao ler(chave):
-  irmas = replicas.versoes_nao_dominadas(chave)   -- descarta as ancestrais
-  contexto = uniao_dos_vetores(irmas)
-  retorna (irmas, contexto)
+-- Escrita (alterar quantidade, adicionar ou remover) na réplica r; atômica e durável
+funcao alterar(estado, r, id_elemento, valor, contexto):
+  se contexto não <= estado.vetor: sincronizar antes ou recusar   -- o cliente viu o que r ainda não tem
+  estado.vetor[r] += 1
+  nova = Escrita{ ponto: (r, estado.vetor[r]), valor }
+  mantidas = { e em estado.elementos[id_elemento] : não cobre(contexto, e.ponto) }
+  estado.elementos[id_elemento] = mantidas + {nova}               -- só some o que o cliente viu
 
--- Escrita com contexto
-funcao escrever(chave, nova_versao, contexto):
-  nova_versao.vetor = contexto + {replica_local: ++contador_local}
-  nova_versao.ponto = (replica_local, contador_local)
-  armazenar(chave, nova_versao)
-  -- toda irmã cujo vetor <= contexto é dominada e descartada
-  -- irmãs concorrentes ao contexto permanecem
-
--- Fusão determinística (comutativa, associativa, idempotente)
-funcao fundir(irmas):
-  resultado = mapa vazio
-  para cada id em uniao_de_ids(irmas):
-    versoes = [v.elementos[id] para v em irmas se id em v.elementos]
-    el = escolher_elemento(versoes)
-    resultado[id] = el
+-- Fusão de dois estados inteiros (comutativa, associativa, idempotente)
+funcao fundir(A, B):
+  para cada id em A.elementos ou B.elementos:
+    resultado.elementos[id] =
+        { e de A : e está em B, ou não cobre(B.vetor, e.ponto) }
+      + { e de B : e está em A, ou não cobre(A.vetor, e.ponto) }
+      -- coberta e ausente = o outro lado viu e substituiu; não coberta = o outro lado não viu
+  resultado.vetor = maximo por entrada (A.vetor, B.vetor)         -- parte da fusão, não acessório
   retorna resultado
 
-funcao escolher_elemento(versoes):
-  -- quantidade: maximo (idempotente e independente da ordem)
-  -- lapide: se alguma versao tem lapide e nenhuma versao posterior a ela
-  --         (por vetor) readicionou o elemento, a lapide prevalece
-  q = maximo(v.quantidade para v em versoes)
-  lapide = lapide_mais_recente_nao_superada(versoes)   -- por comparacao de vetores
-  retorna Elemento{ quantidade: q, lapide: lapide, ... }
+-- Regra semântica: só para irmãs, e só na leitura
+funcao resolver(irmas):
+  vivas = { e em irmas : e.valor != REMOVIDO }
+  se vivas é vazio: retorna REMOVIDO
+  retorna maximo(e.valor para e em vivas)
+  -- política declarada: alteração vence remoção concorrente; entre reduções concorrentes vale a menor
+  -- redução. Se cada incremento precisa contar, use um contador convergente (tópico 19).
 
--- Remoção
-funcao remover(chave, id_elemento, contexto):
-  v = nova versao copiando o estado do contexto
-  v.elementos[id_elemento].lapide = ponto_local_novo
-  escrever(chave, v, contexto)
-
--- Coleta de lapides: somente apos retencao maior que o pior atraso de replica
-funcao coletar_lapides(chave):
-  para cada elemento com lapide:
-    se agora - tempo(lapide) > RETENCAO e todas_replicas_confirmaram(lapide):
-      remover_fisicamente(elemento)
+-- Coleta de lapides: todas as réplicas viram, e passou a retenção para réplica ausente
+funcao coletar_lapides(estado):
+  para cada Escrita e com valor REMOVIDO:
+    se idade(e) > RETENCAO e todas as réplicas têm vetor que cobre e.ponto: descartar e
+    -- o vetor permanece: é ele que impede uma cópia antiga de voltar
 
 -- Invariante entre itens (unicidade): nao e resolvido por fusao de versoes
 funcao registrar_email(email, usuario):
@@ -206,7 +188,13 @@ funcao registrar_email(email, usuario):
   retorna dono.inserir_se_ausente(email, usuario)  -- falha se ja existir
 ```
 
-Propriedades verificadas por teste: `fundir(A,B) == fundir(B,A)`; `fundir(fundir(A,B),C) == fundir(A,fundir(B,C))`; `fundir(A,A) == A`; e, após partição seguida de cura, todas as réplicas devolvem o mesmo conjunto de elementos e nenhum elemento adicionado e confirmado desaparece, exceto os removidos por regra.
+Três traços para conferir:
+
+- **Redução × outra alteração.** Estado comum X = 3, ponto `(A,1)`. A réplica A reduz X para 1, ponto `(A,2)`; B, sem ver isso, só adiciona Y. Na fusão, `(A,1)` está coberto pelo vetor de A e sai; `(A,2)` não está coberto por B e fica. X = 1. Aplicar `maximo` às duas cópias do carrinho devolveria 3 e apagaria a redução.
+- **Remoção × cópia parada.** A remove X; B só guarda a cópia antiga. O vetor de A cobre o ponto antigo e X continua removido.
+- **Remoção × alteração concorrente.** A remove X e B muda X para 5 sem ver a remoção. As duas escritas ficam como irmãs, e a política declarada devolve 5.
+
+Propriedades a verificar por teste, sobre estados completos (elementos **e** vetor): `fundir(A,B) == fundir(B,A)`; `fundir(fundir(A,B),C) == fundir(A,fundir(B,C))`; `fundir(A,A) == A`; e, após partição seguida de cura, toda escrita confirmada está no estado ou foi substituída por outra que a viu.
 
 ## Referências
 

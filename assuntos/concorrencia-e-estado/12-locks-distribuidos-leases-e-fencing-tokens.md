@@ -22,7 +22,7 @@ Causas de "dono que não sabe que deixou de ser dono":
 
 Consequência estrutural: **nenhuma checagem do lado do dono é suficiente**. Verificar "meu lease ainda é válido?" imediatamente antes de escrever deixa uma janela entre a checagem e a escrita. Só o **recurso protegido** vê a ordem real em que as escritas chegam, e só ele pode rejeitar a escrita de um dono antigo.
 
-**Token de cerca (fencing token)** é um número estritamente crescente emitido a cada concessão do lock. O cliente o anexa a toda escrita feita sob o lock; o recurso guarda o maior token já aceito e rejeita qualquer escrita com token menor. Assim, mesmo que dois processos acreditem ser donos, a escrita do antigo é recusada. O mesmo mecanismo aparece como número de geração ou época em protocolos de liderança.
+**Token de cerca (fencing token)** é um número estritamente crescente emitido a cada concessão do lock. O cliente o anexa a toda escrita feita sob o lock; o recurso guarda o maior token já aceito e rejeita qualquer escrita com token menor. Assim, depois que o recurso registra o token do dono novo, a escrita do antigo é recusada, mesmo que os dois acreditem ser donos. Entre a concessão e esse registro, o recurso ainda aceita o antigo; por isso o dono novo registra o token antes de ler o estado. O mesmo mecanismo aparece como número de geração ou época em protocolos de liderança.
 
 **Lock por eficiência × lock por correção**
 
@@ -38,11 +38,11 @@ A distinção decide o mecanismo. Eficiência tolera coordenador simples, replic
 1. **DEVE** classificar cada lock como de eficiência ou de correção antes de escolher o mecanismo, e registrar a classificação junto ao código. Porque: o custo e a complexidade corretos dependem dela, e a maioria dos incidentes vem de lock de eficiência usado, sem verificação, como lock de correção.
 2. **DEVE** tratar lock de correção como inseguro sem verificação no recurso: o recurso protegido precisa aplicar token de cerca, escrita condicional ou equivalente em toda escrita feita sob o lock. Porque: pausa, atraso de rede e partição fazem dois donos coexistirem, e nenhum lock sozinho impede isso.
 3. **DEVE** obter o token de cerca de uma fonte estritamente monotônica e atômica com a concessão (contador de um coordenador com consenso, versão do registro de lock, número de geração). Porque: um valor aleatório ou um contador por nó independente não permite ordenar donos.
-4. **DEVE** fazer o recurso guardar o maior token aceito e rejeitar token menor **na mesma operação atômica** da escrita. Porque: verificar e escrever em passos separados reabre a corrida.
-5. **DEVE** rejeitar também token **igual** quando a operação não é idempotente por dono, e aceitar igual apenas para o mesmo dono repetindo a mesma operação. Porque: duas concessões nunca compartilham token; igual significa o mesmo dono.
+4. **DEVE** fazer o recurso guardar o maior token aceito **por lock** (não por chave gravada) e rejeitar token menor **na mesma operação atômica** da escrita, com a comparação dentro do comando que atualiza o maior token. Porque: ler, comparar e escrever em passos separados reabre a corrida, e token por chave deixa o dono antigo escrever nas chaves que o novo ainda não tocou.
+5. **DEVE** aceitar token **igual** e tratar a repetição de operação não idempotente com identificador de operação, separado do token. Porque: duas concessões nunca compartilham token, então igual é o mesmo dono, que faz várias escritas na mesma posse; a cerca ordena donos, não detecta repetição.
 6. **DEVE** medir duração do lease com relógio monotônico local do dono e do coordenador, nunca comparando instantes de parede entre máquinas. Porque: saltos de relógio quebram a exclusão sem qualquer falha de processo.
 7. **DEVE** fazer o dono assumir o pior caso no cálculo de tempo restante: descontar o tempo de ida e volta da renovação e uma margem para deriva de relógio, e considerar o lease vencido antes do coordenador considerá-lo. Porque: o dono precisa parar antes que outro possa começar.
-8. **DEVE** identificar o dono com valor único por concessão (identificador aleatório ou token) e liberar com operação atômica "se o valor ainda é o meu, remova". Porque: liberação por chave pura apaga o lock de outro dono que adquiriu depois do vencimento do primeiro.
+8. **DEVE** identificar o dono com valor único por concessão (identificador aleatório ou token) e liberar com operação atômica "se o valor ainda é o meu, libere", sem apagar o contador de token. Porque: liberação por chave pura apaga o lock de outro dono que adquiriu depois do vencimento do primeiro.
 9. **DEVE** fazer o dono parar imediatamente de agir ao perder ou não conseguir renovar o lease, tratando "não sei se ainda sou dono" como "não sou dono". Porque: continuar trabalhando em dúvida é a origem dos dois donos simultâneos.
 10. **DEVE** definir lease finito em todo lock; nunca lock sem prazo. Porque: sem prazo, a morte do dono bloqueia o recurso para sempre.
 11. **DEVERIA** dimensionar o lease como múltiplo do intervalo de renovação (ordem de três renovações possíveis dentro do prazo) e do pior atraso observado, e renovar em torno de um terço do prazo. Porque: tolera perda de uma ou duas renovações sem perder o lock por jitter.
@@ -57,6 +57,7 @@ A distinção decide o mecanismo. Eficiência tolera coordenador simples, replic
 20. **EVITAR** lease curto demais (menor que algumas pausas plausíveis) e longo demais (bloqueia o recurso após falha). Porque: o primeiro gera perda espúria de lock, o segundo gera indisponibilidade.
 21. **EVITAR** lock fino (por operação, segundos ou menos) em coordenador compartilhado de uso geral. Porque: a taxa de aquisição vira carga no coordenador; locks de longa duração (eleição de dono) são o uso natural.
 22. **EVITAR** reentrada, aninhamento e aquisição de vários locks distribuídos. Porque: multiplicam os modos de falha e trazem deadlock sem detector confiável (veja [deadlock](./08-deadlock-livelock-e-starvation.md)).
+23. **DEVE** fazer o dono novo registrar seu token no recurso **antes de ler** o estado que vai alterar, ou condicionar toda escrita também à versão do dado lido. Porque: até o recurso ver o token novo, uma escrita atrasada do dono antigo é aceita, e o novo gravaria por cima sem tê-la visto.
 
 ## Decisões
 
@@ -88,7 +89,7 @@ Requisitos do armazenamento para lock seguro: escrita linearizável (aquisição
 
 > Nota (posição minoritária): defensores de locks por maioria de instâncias independentes afirmam que basta tempo relativo com erro limitado, que a verificação em duas etapas (antes e depois de contatar a maioria) cobre atrasos durante a aquisição, e que a pausa depois da última checagem é problema de todo lock com liberação automática. Afirmam também que um token só protege recursos transacionais e que um valor aleatório com comparação e troca no recurso cumpre papel equivalente. A posição dominante, adotada aqui, é a oposta quanto à segurança: sem token monotônico verificado no recurso e sem consenso, o lock vale para eficiência, não para correção. O ponto de convergência é que relógio monotônico é obrigatório e que a pausa pós-checagem é irredutível sem cooperação do recurso.
 
-> Nota (limite do token): o token ordena **concessões**, não garante que o trabalho do dono antigo, já iniciado em recurso não transacional, seja desfeito. O token impede escritas **novas** do dono antigo; efeitos já aplicados exigem compensação ou idempotência.
+> Nota (limite do token): o token ordena **concessões**, não garante que o trabalho do dono antigo, já iniciado em recurso não transacional, seja desfeito. O token impede escritas do dono antigo que cheguem **depois** do registro do token novo no recurso (regra 23); efeitos já aplicados exigem compensação ou idempotência.
 
 ## Checklist
 
@@ -105,8 +106,10 @@ Requisitos do armazenamento para lock seguro: escrita linearizável (aquisição
 
 **Ao revisar**
 
-- [ ] A liberação compara o valor do dono antes de remover, de forma atômica.
-- [ ] Toda escrita sob lock de correção carrega o token e é verificada na mesma operação atômica da escrita.
+- [ ] A liberação compara o valor do dono de forma atômica e preserva o contador de token.
+- [ ] Toda escrita sob lock de correção carrega o token e é verificada na mesma operação atômica da escrita, contra o maior token guardado por lock.
+- [ ] O dono novo registra o token no recurso antes da primeira leitura do estado protegido.
+- [ ] Só renovação confirmada estende o prazo local, contado do início do pedido.
 - [ ] O tempo restante usa relógio monotônico e desconta ida e volta e deriva.
 - [ ] O dono para ao falhar a renovação; não há renovador em segundo plano independente do trabalho.
 - [ ] Efeitos externos checam tempo restante antes de executar.
@@ -167,24 +170,51 @@ liberar(nome, dono_id, token):
 
 -- Lado do dono
 trabalhar():
-  t0 = relogio_monotonico()
-  (token, prazo) = adquirir("fatura:123", meu_id, 30s)
+  nome = "fatura:123"
+  t0 = relogio_monotonico()                               -- antes do pedido
+  concessao = adquirir(nome, meu_id, 30s)
+  se concessao == recusado: retornar
+  (token, prazo) = concessao
   limite_local = t0 + prazo - margem(ida_volta + deriva)   -- pessimista
-  para cada passo do trabalho:
-      se relogio_monotonico() >= limite_local: abortar()    -- assume que perdeu
-      resultado = recurso.escrever(chave, valor, token)
-      se resultado == TOKEN_ANTIGO: abortar()               -- fui deposto
-      a cada prazo/3: se renovar(...) == perdido: abortar()
-  liberar("fatura:123", meu_id, token)
+  renovar_em   = t0 + prazo/3
 
--- Lado do recurso protegido (verificação atômica com a escrita)
-escrever(chave, valor, token):
+  se recurso.assumir(nome, token) == TOKEN_ANTIGO: abortar()   -- registra o token antes de ler
+  estado = recurso.ler(...)
+
+  para cada passo do trabalho:                             -- cada passo dura bem menos que prazo/3
+      se relogio_monotonico() >= renovar_em:
+          t1 = relogio_monotonico()                        -- antes do pedido
+          r = renovar(nome, meu_id, token, prazo)          -- com tempo limite curto; o token não muda
+          se r == perdido: abortar()
+          se r == ok:
+              limite_local = t1 + prazo - margem(ida_volta + deriva)
+              renovar_em   = t1 + prazo/3
+          -- sem resposta: limite_local não avança; tenta de novo no próximo passo
+      se relogio_monotonico() >= limite_local: abortar()    -- assume que perdeu
+      resultado = recurso.escrever(nome, chave, valor, token)
+      se resultado == TOKEN_ANTIGO: abortar()               -- fui deposto
+  liberar(nome, meu_id, token)
+
+-- Lado do recurso protegido
+cerca(nome_lock PK, maior_token)                            -- uma linha por lock, não por chave
+
+registrar_token(nome_lock, token):                          -- roda dentro da transação de quem chama
+  inserir em cerca (nome_lock, 0) se ausente
+  afetadas = atualizar cerca definir maior_token = :token
+             onde nome_lock = :nome_lock e maior_token <= :token   -- igual: mesmo dono
+  retorna afetadas == 1
+
+assumir(nome_lock, token):
   transação:
-    maior = ler(chave_meta, "maior_token")                  -- 0 se ausente
-    se token < maior: rejeitar(TOKEN_ANTIGO)
+    se não registrar_token(nome_lock, token): rejeitar(TOKEN_ANTIGO)
+
+escrever(nome_lock, chave, valor, token):
+  transação:
+    se não registrar_token(nome_lock, token): rejeitar(TOKEN_ANTIGO)   -- desfaz a transação
     gravar(chave, valor)
-    gravar(chave_meta, "maior_token", token)                 -- token == maior só para o mesmo dono
 ```
+
+A atualização de `cerca` vem antes do dado e trava a linha até o fim da transação, o que põe as escritas concorrentes em fila: com os tokens 33 e 34 ao mesmo tempo, ou a de 33 confirma antes e a de 34 vem depois, ou a de 34 confirma antes e a de 33 afeta zero linhas. `maior_token` nunca regride. Cada chave deve ser protegida por um único lock.
 
 Alternativa sem lock, quando o recurso é transacional:
 

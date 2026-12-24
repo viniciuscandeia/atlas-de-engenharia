@@ -13,7 +13,7 @@ relacionados: [resiliencia-e-tolerancia-a-falhas/03-falhas-em-cascata-sobrecarga
 
 **Retentativa é egoísta.** Cada tentativa extra consome capacidade do servidor. Quando a causa da falha é sobrecarga, retentar aumenta a carga que causou a falha. Com N retentativas por chamada e falha total, o sistema recebe 1+N vezes o trabalho original. Esse é o mecanismo de **amplificação de carga** e a base da **tempestade de retentativas** (retry storm, ou thundering herd): clientes que retentam demais e cedo demais impedem a recuperação do serviço. Em falhas metaestáveis, a retentativa é o efeito sustentador mais comum: o gatilho (pico, falha parcial) já passou, mas a carga extra de retentativas mantém o serviço degradado (ver [03](./03-falhas-em-cascata-sobrecarga-e-metaestabilidade.md)).
 
-**Amplificação por camadas.** Se cada camada de uma pilha retenta k vezes, as tentativas se multiplicam: com 3 retentativas por camada em 5 camadas, a camada mais baixa recebe até 3^5 = 243 vezes a carga original (cenário de pior caso das fontes: 3 camadas de 3 tentativas geram 64 chamadas ao banco a partir de uma ação do usuário, contando a tentativa original).
+**Amplificação por camadas.** Se cada camada faz k **tentativas** (1 original + k−1 retentativas), a camada mais baixa de n camadas recebe até k^n vezes a carga original: 3 tentativas em 5 camadas dão 3^5 = 243; 4 tentativas (3 retentativas) em 3 camadas dão 4^3 = 64.
 
 **Backoff** é a espera crescente entre tentativas. O **backoff exponencial** dobra a espera a cada tentativa até um **teto** (cap):
 
@@ -59,7 +59,7 @@ Resultado das simulações de contenção (clientes disputando um mesmo recurso)
 5. **DEVERIA** usar jitter total como padrão. Porque: é o mais simples e, nas simulações, combina o menor trabalho total com o menor tempo de conclusão; usar jitter igual ou descorrelacionado só com razão específica (garantir espera mínima, por exemplo).
 6. **DEVE** aplicar jitter também a temporizadores periódicos e tarefas agendadas (renovação de cache, verificações de saúde, sincronizações, trabalhos diários). Porque: clientes alinhados ao relógio disparam no mesmo segundo e geram picos previsíveis.
 7. **DEVE** impor um orçamento de retentativas por cliente/processo (balde de fichas ou proporção de retentativas sobre tráfego) além do limite por requisição. Porque: o limite por requisição ainda permite amplificação de até (1+N)x em falha generalizada; o orçamento a reduz para perto de 1,1x.
-8. **DEVE** retentar em uma única camada da pilha e fazer as demais falharem rápido. Porque: tentativas se multiplicam entre camadas (3^5 = 243x em cinco camadas com três retentativas cada).
+8. **DEVE** retentar em uma única camada da pilha e fazer as demais falharem rápido. Porque: tentativas se multiplicam entre camadas (3^5 = 243x em cinco camadas com três tentativas cada).
 9. **DEVERIA** escolher a camada de retentativa pela posse do contexto: quem sabe se a operação é idempotente, quanto prazo resta e se há alternativa. Porque: retentar muito acima desperdiça trabalho já feito por camadas inferiores; retentar muito abaixo não enxerga o prazo nem a semântica.
 10. **DEVE** retentar operação com efeito colateral apenas se for idempotente ou carregar chave/token de idempotência (ver [06](./06-idempotencia-conceito.md) e [apis-e-contratos](../apis-e-contratos/)). Porque: o servidor pode ter processado a requisição e perdido a resposta; sem idempotência a retentativa duplica o efeito.
 11. **DEVE** garantir que a soma de tentativas, esperas e timeouts caiba no prazo total da requisição original e propagar o prazo restante (ver [04](./04-timeouts-e-propagacao-de-prazos.md)). Porque: retentar depois que o chamador desistiu é trabalho puro de desperdício, e cada tentativa deve ter timeout menor ou igual ao prazo restante.
@@ -84,7 +84,7 @@ Resultado das simulações de contenção (clientes disputando um mesmo recurso)
 | Falha é conexão interrompida, timeout, indisponibilidade ou limitação temporária | Retente com backoff exponencial, teto e jitter total | Trate como permanente e devolva o erro |
 | Operação tem efeito colateral e não é idempotente | Torne-a idempotente (chave, token) antes de habilitar retentativa; sem isso, não retente | Retente normalmente |
 | Orçamento de retentativas esgotado | Devolva o erro sem retentar | Consuma ficha e retente |
-| Prazo restante menor que a próxima espera mais timeout | Devolva o erro agora | Aguarde e tente |
+| Prazo restante não comporta a próxima espera mais o tempo mínimo útil da chamada | Devolva o erro agora | Aguarde e tente |
 | Pilha tem várias camadas | Retente só em uma (a que tem contexto e prazo); as demais falham rápido | Sem camadas: retente no cliente |
 | Cliente interativo (usuário aguardando) | Poucas retentativas, esperas curtas, falhe rápido com mensagem | Cliente em lote: mais tentativas e teto maior, sem passar do prazo do lote |
 | Falha rara e isolada (um pacote perdido) | Uma retentativa imediata, de preferência em outra instância | Espera com backoff |
@@ -172,7 +172,7 @@ funcao chamar(requisicao, prazo_absoluto):
       retornar resposta
 
     ultimo_erro = resposta.erro
-    se nao retentavel(resposta.erro):               # validação, autorização, regra de negócio
+    se nao retentavel(resposta.erro):               # validação, autorização, regra de negócio, circuito aberto
       retornar erro(resposta.erro)
     se resposta.sinal == NAO_RETENTE:               # servidor já viu sobrecarga ampla
       retornar erro(resposta.erro)
@@ -184,7 +184,8 @@ funcao chamar(requisicao, prazo_absoluto):
 
     balde = balde - 1
     espera = aleatorio(0, min(TETO, BASE * 2^n))    # jitter total
-    espera = max(espera, resposta.espera_indicada)  # piso dado pelo servidor
+    se resposta.espera_indicada:                    # piso dado pelo servidor, mais o jitter
+      espera = resposta.espera_indicada + espera
     se espera >= prazo_absoluto - agora():
       retornar erro(PRAZO_ESGOTADO, resposta.erro)
     dormir(espera)

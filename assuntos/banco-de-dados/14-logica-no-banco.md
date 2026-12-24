@@ -146,8 +146,9 @@ visão v_pedido AS
 
 -- 3. Regra de leitura concentrada: uma fonte da verdade
 visão v_pedido_com_desconto AS
-  SELECT v.*, CASE WHEN c.pedidos_ultimos_12m >= 10 THEN v.valor_bruto * 0.95
-                   ELSE v.valor_bruto END AS valor_final
+  SELECT v.pedido_id, v.cliente_id, v.status, v.valor_bruto,
+         CASE WHEN c.pedidos_ultimos_12m >= 10 THEN v.valor_bruto * 0.95
+              ELSE v.valor_bruto END AS valor_final
   FROM v_pedido v JOIN v_cliente_resumo c ON c.cliente_id = v.cliente_id
 
 -- 4. Função pura declarada com volatilidade correta

@@ -54,7 +54,7 @@ Identidade atrelada a uma conexão ou sessão falha quando o cliente retenta em 
 
 **Efeitos colaterais externos.** Proteger o estado interno não protege o que já saiu do sistema: e-mail enviado, cobrança num provedor de pagamento, mensagem publicada, chamada a serviço de terceiros, ação física. A repetição desses efeitos só é segura se o destinatário também for idempotente e receber a mesma identidade de operação (propagação da chave a cada salto). Se o destino não é idempotente, o sistema precisa consultar antes de reenviar, aceitar o risco ou compensar depois. O fluxo coordenado dessas compensações pertence a [saga e outbox](../sistemas-distribuidos-e-consistencia/).
 
-**Concorrência entre a tentativa original e a repetição.** A repetição pode chegar enquanto a original ainda executa (cliente impaciente, proxy que retenta, timeout menor que a latência real). Há quatro cenários de interleaving: a original terminou antes da repetição (resposta registrada, devolver); a original está em andamento (a repetição deve esperar, ser rejeitada com sinal de "em andamento" ou ser serializada, nunca executar em paralelo); a original falhou e foi desfeita (a repetição executa como nova); a original falhou parcialmente (a repetição deve continuar ou completar o trabalho). A defesa é um **estado por identidade** com transição atômica: `inexistente → em andamento → concluído(resposta)` ou `→ falho`. A reserva do identificador (inexistente → em andamento) tem de ser atômica, para que apenas uma tentativa vença.
+**Concorrência entre a tentativa original e a repetição.** A repetição pode chegar enquanto a original ainda executa (cliente impaciente, proxy que retenta, timeout menor que a latência real). Há quatro cenários de interleaving: a original terminou antes da repetição (resposta registrada, devolver); a original está em andamento (a repetição deve esperar, ser rejeitada com sinal de "em andamento" ou ser serializada, nunca executar em paralelo); a original falhou e foi desfeita (a repetição executa como nova); a original falhou parcialmente (a repetição deve continuar ou completar o trabalho). A defesa é um **estado por identidade** com transição atômica: `inexistente → em andamento → concluído(resposta)` ou `→ falho`. A reserva do identificador (inexistente → em andamento) tem de ser atômica, para que apenas uma tentativa vença. Quando reserva, efeito e resposta cabem em uma única transação, "em andamento" é a própria transação aberta: a queda desfaz tudo e não sobra estado a recuperar. Quando a reserva é confirmada antes do efeito (efeito longo ou externo), ela precisa de **prazo de posse**: sem ele, a queda no meio deixa o identificador preso em "em andamento".
 
 **Janela de validade e limites.** O receptor não pode lembrar identificadores para sempre. A garantia vale enquanto o registro existe. Políticas típicas: a vida do recurso mais uma margem, ou um prazo fixo maior que o maior atraso plausível de retentativa (incluindo tempo de espera máximo do cliente e filas intermediárias). Fora da janela, a mesma identidade é tratada como nova operação. Além do tempo, a garantia tem **escopo**: vale por identidade, no escopo (cliente, operação, recurso) em que foi registrada, e só para os efeitos dentro do mesmo limite atômico.
 
@@ -70,12 +70,12 @@ Identidade atrelada a uma conexão ou sessão falha quando o cliente retenta em 
 6. **DEVE** persistir o identificador e o efeito da operação na mesma unidade atômica (tudo ou nada). Porque: identificador gravado sem efeito perde a operação; efeito sem identificador permite duplicar na repetição.
 7. **DEVE** devolver, na repetição, resposta semanticamente equivalente à da primeira execução bem-sucedida, em vez de erro de "já existe". Porque: o erro deixa o chamador sem saber se foi seu pedido que criou o recurso e obriga a ramo de controle extra.
 8. **DEVE** rejeitar, com erro de validação, a reutilização de um identificador com parâmetros diferentes dos originais. Porque: indica nova intenção ou bug do cliente; tratar como repetição aplicaria o efeito errado em silêncio.
-9. **DEVE** tratar a repetição concorrente por estado atômico por identidade (em andamento, concluído, falho), com reserva atômica do identificador. Porque: verificar-e-agir sem atomicidade deixa duas execuções passarem juntas.
+9. **DEVE** tratar a repetição concorrente por estado atômico por identidade (em andamento, concluído, falho), com reserva atômica do identificador, de preferência na mesma transação do efeito. Se a reserva for confirmada antes, **DEVE** ter prazo de posse maior que o prazo da requisição, e a conclusão só vale se a tentativa ainda detiver a posse. Porque: verificar-e-agir sem atomicidade deixa duas execuções passarem juntas; reserva sem prazo fica presa após uma queda, e a tentativa lenta que perdeu a posse aplicaria o efeito de novo.
 10. **DEVE** propagar o identificador da operação a cada dependência externa chamada, derivando identificadores determinísticos por passo quando uma operação gera várias chamadas. Porque: a proteção termina no primeiro salto que não recebe a identidade.
 11. **DEVE** definir e documentar a janela de retenção do registro maior que o maior atraso plausível de retentativa, e a ação após a janela. Porque: expirar cedo reabre a duplicidade; reter para sempre custa armazenamento e causa colisões futuras.
 12. **DEVERIA** guardar apenas identificador, hash dos parâmetros, estado e resposta (ou referência a ela), não o conteúdo completo do pedido. Porque: reduz custo de escrita e de armazenamento do mecanismo.
 13. **DEVERIA** usar escrita condicional por versão ou precondição quando houver escritores concorrentes no mesmo recurso. Porque: a repetição não deve sobrescrever mudança legítima feita entre as tentativas.
-14. **DEVERIA** tratar erro de validação como não retentável e todos os demais erros como retentáveis no contrato idempotente. Porque: simplifica o cliente e evita retentar o que nunca terá sucesso.
+14. **DEVERIA** classificar os erros do contrato idempotente como em [05](./05-retentativas-backoff-e-jitter.md): erro permanente (validação, permissão, regra de negócio) encerra a sequência; só falha transitória ou resultado desconhecido é repetido, com o mesmo identificador. Porque: evita retentar o que nunca terá sucesso.
 15. **DEVERIA** registrar o identificador em logs e rastros e expô-lo nos recursos criados. Porque: permite auditar qual pedido gerou qual efeito e depurar reprocessamento.
 16. **EVITAR** idempotência como mecanismo universal: aplicar só a operações que mudam estado e serão retentadas. Porque: custo e complexidade sem benefício em leituras e em operações que o chamador nunca retenta.
 17. **EVITAR** derivar identidade do resumo do conteúdo quando duas intenções idênticas podem ser legítimas. Porque: colapsa duas operações distintas em uma.
@@ -110,7 +110,7 @@ Identidade atrelada a uma conexão ou sessão falha quando o cliente retenta em 
 - [ ] Para cada operação cumulativa, avaliar a reformulação por estado-alvo antes de criar memória de identificadores.
 - [ ] Definir quem gera a identidade, em que granularidade (por intenção) e como ela chega a cada salto.
 - [ ] Definir a unidade atômica que grava identificador e efeito juntos.
-- [ ] Definir a máquina de estados por identidade (em andamento, concluído, falho) e o comportamento da repetição em cada estado.
+- [ ] Definir a máquina de estados por identidade (em andamento, concluído, falho) e o comportamento da repetição em cada estado; se a reserva é confirmada antes do efeito, definir também o prazo de posse.
 - [ ] Definir a janela de retenção e o comportamento após ela, com base no pior atraso de retentativa.
 - [ ] Inventariar efeitos externos (notificações, pagamentos, mensagens, integrações) e decidir como cada um é protegido.
 - [ ] Definir a resposta da repetição (equivalente) e o erro para parâmetros divergentes.
@@ -143,6 +143,7 @@ Identidade atrelada a uma conexão ou sessão falha quando o cliente retenta em 
 | Mesmo identificador com corpo diferente é aceito e ignora o novo corpo | Comparar hash dos parâmetros e devolver erro de validação |
 | Estado interno protegido, mas a notificação ou a cobrança externa sai duas vezes | Propagar identidade ao destino, ou registrar intenção e reconciliar; não disparar efeito dentro de transação que pode ser repetida |
 | Duas execuções simultâneas da mesma chave ambas completam | Reserva atômica do identificador com estado "em andamento" |
+| Identificador preso em "em andamento" depois de uma queda, até o fim da retenção | Reserva na mesma transação do efeito, ou prazo de posse com retomada |
 | Registro de idempotência guardado indefinidamente, com crescimento sem limite | Definir retenção por janela e expirar |
 | Registro expira antes de retentativa tardia (fila, cliente em segundo plano) | Alinhar janela com o pior atraso; tratar retentativa pós-janela como nova operação conscientemente |
 | Resumo do corpo usado como identidade e duas compras idênticas legítimas viram uma | Identificador explícito por intenção |
@@ -152,7 +153,7 @@ Identidade atrelada a uma conexão ou sessão falha quando o cliente retenta em 
 
 ## Exemplo agnóstico
 
-Cenário: transferir valor entre duas contas. A operação é cumulativa (debita e credita). O cliente pode sofrer timeout e repetir.
+Cenário: transferir valor entre duas contas. A operação é cumulativa (debita e credita). O cliente pode sofrer timeout e repetir. Reserva, efeito, resposta e intenção de notificar ficam na mesma transação.
 
 Esquema neutro:
 
@@ -161,56 +162,75 @@ tabela operacao_registrada(
   escopo_cliente  texto,
   id_operacao     texto,
   hash_parametros texto,
-  estado          texto,      -- 'em_andamento' | 'concluido' | 'falho'
-  resposta        texto,      -- resposta serializada quando concluído
+  resposta        texto,      -- resposta serializada, inclusive erro de negócio
   criado_em       instante,
-  expira_em       instante,
+  expira_em       instante,   -- rotina separada apaga os vencidos
   chave primária (escopo_cliente, id_operacao)
 )
 
 tabela conta(id, saldo, versao)
+
+tabela intencao_externa(id_efeito texto chave primária, destinatario, conteudo, enviado_em)
 ```
 
 Pseudocódigo do receptor:
 
 ```
 função transferir(escopo_cliente, id_operacao, origem, destino, valor):
+  se valor <= 0 ou origem == destino: retornar ERRO_VALIDACAO
   h = hash(origem, destino, valor)
 
-  // 1. reserva atômica da identidade
-  resultado = inserir_se_ausente operacao_registrada(
-      escopo_cliente, id_operacao, h, estado='em_andamento', expira_em=agora()+JANELA)
-
-  se resultado.ja_existia:
-      reg = ler operacao_registrada(escopo_cliente, id_operacao)
-      se reg.hash_parametros != h:
-          retornar ERRO_VALIDACAO("identificador reutilizado com parâmetros diferentes")
-      se reg.estado == 'concluido':
-          retornar reg.resposta              // equivalente à primeira
-      se reg.estado == 'em_andamento':
-          retornar SINAL_EM_ANDAMENTO_RETENTAVEL   // ou aguardar o término
-      se reg.estado == 'falho':
-          // reabrir de forma atômica e continuar como nova tentativa
-          se não atualizar_se(reg.estado=='falho' -> 'em_andamento'):
-              retornar SINAL_EM_ANDAMENTO_RETENTAVEL
-
-  // 2. efeito e registro de conclusão na MESMA unidade atômica
   iniciar_transação()
-    atualizar conta set saldo = saldo - valor, versao = versao + 1
-        onde id = origem e saldo >= valor
-    atualizar conta set saldo = saldo + valor, versao = versao + 1
-        onde id = destino
-    resposta = serializar({status:'ok', origem, destino, valor})
-    atualizar operacao_registrada set estado='concluido', resposta=resposta
+    // 1. reserva: a chave única faz a repetição concorrente esperar o fim desta transação
+    resultado = inserir_se_ausente operacao_registrada(
+        escopo_cliente, id_operacao, h, resposta=nulo, expira_em=agora()+JANELA)
+
+    se resultado.espera_esgotada:
+        reverter_transação()
+        retornar SINAL_EM_ANDAMENTO_RETENTAVEL
+    se resultado.ja_existia:
+        reverter_transação()                 // a leitura abaixo enxerga o que já foi confirmado
+        reg = ler operacao_registrada(escopo_cliente, id_operacao)
+        se reg ausente: retornar SINAL_EM_ANDAMENTO_RETENTAVEL   // apagado por retenção entre os dois passos
+        se reg.hash_parametros != h:
+            retornar ERRO_VALIDACAO("identificador reutilizado com parâmetros diferentes")
+        retornar reg.resposta                // equivalente à primeira
+
+    // 2. validação e efeito, com as contas travadas em ordem fixa de id (evita impasse)
+    contas = ler e travar conta onde id em (origem, destino), em ordem de id
+    se origem ou destino ausente em contas:
+        resposta = erro_de_negocio('conta_inexistente')
+    senão se contas[origem].saldo < valor:
+        resposta = erro_de_negocio('saldo_insuficiente')
+    senão:
+        atualizar conta set saldo = saldo - valor, versao = versao + 1 onde id = origem
+        atualizar conta set saldo = saldo + valor, versao = versao + 1 onde id = destino
+        // 3. efeito externo: só a intenção entra na transação
+        inserir intencao_externa(escopo_cliente + ':' + id_operacao + ':notif-1',
+                                 destinatario, conteudo, enviado_em=nulo)
+        resposta = serializar({status:'ok', origem, destino, valor})
+
+    // o erro de negócio também é gravado: uma cópia atrasada do pedido não pode
+    // transferir depois que o cliente já recebeu "saldo insuficiente"
+    atualizar operacao_registrada set resposta=resposta
         onde escopo_cliente=... e id_operacao=...
   confirmar_transação()
-  // se a transação falhar, o estado volta a 'em_andamento' (ou o registro
-  // é revertido); uma repetição posterior reabre e tenta de novo
-
-  // 3. efeitos externos: derivar identidade determinística por passo
-  enviar_notificacao(destinatario, id = id_operacao + ':notif-1')
   retornar resposta
+
+processo despachar_intencoes():              // contínuo, independente da requisição
+  para cada i em intencao_externa onde enviado_em é nulo:
+      enviar_notificacao(i.destinatario, i.conteudo, id = i.id_efeito)
+      atualizar intencao_externa set enviado_em = agora() onde id_efeito = i.id_efeito
 ```
+
+Percurso sob falha:
+
+- Queda antes de confirmar: reserva, saldos e intenção são desfeitos; a repetição executa como nova.
+- Queda depois de confirmar: a repetição recebe a resposta gravada, e o despachante envia a notificação.
+- Queda entre o envio e a marcação `enviado_em`: a notificação sai de novo com o mesmo `id_efeito`, e o destino a descarta. Se o destino não deduplica, pode haver aviso repetido.
+- Duas cópias simultâneas: a segunda espera a primeira e devolve a mesma resposta, ou recebe o sinal de "em andamento".
+
+O padrão de gravar a intenção junto com o efeito é detalhado em [escrita dupla e outbox](../sistemas-distribuidos-e-consistencia/14-escrita-dupla-e-outbox.md).
 
 Cliente:
 
@@ -218,7 +238,8 @@ Cliente:
 id = gerar_identificador_aleatorio()     // uma vez por intenção
 repetir com espera crescente e jitter, até prazo:
     resposta = chamar(transferir, id, origem, destino, valor)
-    se resposta é sucesso ou erro_de_validação: parar
+    se resposta é sucesso ou erro permanente (validação, permissão, regra de negócio): parar
+    // corrigida a causa (por exemplo, depósito feito), nova intenção usa novo id
     // timeout, indisponibilidade, "em andamento": repetir com o MESMO id
 ```
 
@@ -239,6 +260,7 @@ Variante sem memória: em vez de "debite 10", enviar "defina o saldo da conta A 
 
 - Malcolm Featonby, *Making retries safe with idempotent APIs* (Amazon Builders' Library) — https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/ — embasa: identificador do cliente em vez de resumo de parâmetros, registro atômico do identificador e dos efeitos, resposta semanticamente equivalente em vez de erro de "já existe", erro para parâmetros divergentes, janela de retenção e retentativa tardia.
 - Brandur Leach, *Designing robust and predictable APIs with idempotency* (Stripe Blog) — https://stripe.com/blog/idempotency — embasa: três pontos de falha (conexão, meio da operação, resposta perdida), idempotência natural de atribuições e remoções, chave gerada pelo cliente, retentativa com espera crescente e jitter.
+- Brandur Leach, *Implementing Stripe-like Idempotency Keys in Postgres* — https://brandur.org/idempotency-keys — embasa: reserva da chave confirmada antes do efeito, com instante de trava e prazo após o qual outra tentativa pode assumir.
 
 **Sites/guias de referência**
 

@@ -31,7 +31,7 @@ Qual modelo o motor usa é propriedade do motor ([08](./08-armazenamento-interno
 ## Regras
 
 1. **DEVE** escolher o menor tipo que comporta com folga o domínio real do dado pelo ciclo de vida do sistema, e nunca um tipo que não consiga representar o valor máximo plausível. Porque: tipo menor reduz tabela, índices, cache e I/O; tipo pequeno demais gera estouro e migração dolorosa ([15](./15-migrations-de-schema.md)).
-2. **DEVE** usar inteiro de 32 bits como padrão para contadores e identificadores com teto conhecido, e inteiro de 64 bits quando o crescimento puder passar de ~2 bilhões de valores (incluindo valores consumidos por inserções revertidas ou lacunas de sequência). Porque: 32 bits dá o melhor equilíbrio entre faixa e custo; estourar uma chave primária em produção exige reescrever tabela e todas as chaves estrangeiras.
+2. **DEVE** usar inteiro de 64 bits para chave primária substituta e para todo identificador gerado por sequência, e 32 bits ou menos só para domínio fechado e pequeno (tabela de domínio, contador com teto de negócio). Ver [identificadores sequenciais](../tempo-dinheiro-e-identificadores/11-identificadores-sequenciais.md). Porque: a sequência também gasta valores em inserções revertidas e lacunas; os 4 bytes poupados raramente compensam, e estourar uma chave primária em produção exige reescrever tabela e todas as chaves estrangeiras.
 3. **DEVE** usar tipo numérico exato (decimal com precisão e escala declaradas, ou inteiro em menor unidade) para qualquer valor em que arredondamento importe, e **EVITAR** ponto flutuante binário nesses casos. Porque: ponto flutuante binário só aproxima muitos decimais, e comparações de igualdade falham. A semântica de dinheiro, moeda e arredondamento está no assunto 14 (modelagem de tipos de valor); aqui vale apenas a regra de tipo.
 4. **DEVE** usar ponto flutuante apenas para grandezas medidas ou científicas, em que erro relativo pequeno é aceitável. Porque: é mais rápido e compacto que o decimal exato, mas inexato por definição.
 5. **DEVE** armazenar instantes no tempo em tipo com semântica de fuso (instante absoluto, normalizado para um referencial único) e **EVITAR** data-hora "ingênua" para eventos. Porque: aritmética sobre valores sem fuso erra em mudanças de horário de verão. Detalhes de fuso e calendário estão no assunto 14.
@@ -191,7 +191,7 @@ Pseudocódigo da decisão de chave:
 
 ```
 se tabela_clusterizada:
-    se banco_gera_id:          chave = inteiro_crescente(64 bits se crescimento incerto)
+    se banco_gera_id:          chave = inteiro_crescente(64 bits)
     senão se id_global_preciso: chave = id_global_ordenavel_binario
     senão:                      chave = inteiro_crescente
     coluna_unica(id_global) se exposta

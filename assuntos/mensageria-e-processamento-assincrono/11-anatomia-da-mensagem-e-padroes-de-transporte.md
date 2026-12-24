@@ -70,7 +70,7 @@ A escolha de estilo de evento (o que o evento significa) pertence a [arquitetura
 12. **DEVE** basear a expiração em duração relativa ao instante de envio, ou em instante absoluto com tolerância para dessincronia de relógios, e decidir a expiração no intermediário quando possível. Porque: relógios de produtor e consumidor divergem; expiração absoluta sem tolerância descarta mensagens válidas.
 13. **DEVE** usar referência a conteúdo externo quando o conteúdo ultrapassa o limite do canal, quando degrada a vazão de todos os produtores e consumidores, ou quando é sensível e não deve atravessar o intermediário. Porque: limite de tamanho rejeita a mensagem e mensagens grandes consomem recursos que outros fluxos precisam.
 14. **DEVE** gravar o conteúdo externo com sucesso confirmado antes de publicar a referência. Porque: referência publicada antes do conteúdo é irresolúvel para o consumidor; o inverso deixa apenas conteúdo órfão, que a limpeza recolhe.
-15. **DEVE** atribuir a um componente a posse do ciclo de vida do conteúdo externo (quem apaga e com que critério) e manter a retenção do conteúdo maior que a expiração/retenção da mensagem. Porque: o armazenamento externo não expira junto com a mensagem; sem dono, acumula lixo, ou apaga o que uma referência válida ainda aponta.
+15. **DEVE** atribuir a um componente a posse do ciclo de vida do conteúdo externo (quem apaga e com que critério) e manter a retenção do conteúdo maior que a maior entre: retenção do canal, retenção da fila morta e janela de reprocessamento, com folga. Porque: o armazenamento externo não expira junto com a mensagem, e ela pode ser reinjetada ou relida muito depois do primeiro consumo; sem dono, acumula lixo, ou apaga o que uma referência válida ainda aponta.
 16. **DEVE** deixar o envelope declarar se o conteúdo vem embutido ou por referência. Porque: quando a decisão é por mensagem (só acima de um limiar), o consumidor precisa saber qual caminho seguir.
 17. **DEVE** manter autorização do conteúdo externo independente da mensagem: a referência não carrega credencial; consumidor e produtor obtêm acesso por sua própria identidade (ou por acesso temporário emitido sob demanda). Porque: credencial dentro da mensagem vaza para todo quem lê, replica e registra mensagens.
 18. **DEVERIA** incluir resumo criptográfico (hash) ou assinatura do conteúdo externo na mensagem quando o consumidor precisa verificar integridade, com protocolo para divergência (rejeitar, repetir a busca, encaminhar para investigação). Porque: o conteúdo mora fora do canal e pode ser alterado ou corrompido.
@@ -121,7 +121,7 @@ A escolha de estilo de evento (o que o evento significa) pertence a [arquitetura
 - [ ] Contexto de rastreio propagado pela mesma camada.
 - [ ] Para cada requisição com resposta: endereço de retorno, tempo-limite do requisitante, expiração da requisição, idempotência do replicador, destino de respostas tardias.
 - [ ] Para cada tipo de mensagem: tamanho típico e máximo medido; limite do canal com margem; decisão embutir × referência × fatiar.
-- [ ] Para referência externa: dono do ciclo de vida, retenção maior que a da mensagem, autorização independente, integridade (hash) se necessário.
+- [ ] Para referência externa: dono do ciclo de vida, retenção maior que a do canal, a da fila morta e a janela de reprocessamento, autorização independente, integridade (hash) se necessário.
 - [ ] Para cada tipo: expiração sim/não, valor, destino das expiradas, alerta de taxa.
 - [ ] Classificação de dado sensível por campo; o que fica fora de cabeçalhos, logs e canais de mensagens mortas.
 - [ ] Estilo de transporte por evento: magro ou estado completo, com justificativa de autonomia/carga.
@@ -133,7 +133,7 @@ A escolha de estilo de evento (o que o evento significa) pertence a [arquitetura
 - [ ] Logs de cada tratamento trazem identificador da mensagem e correlação.
 - [ ] Nenhum dado pessoal em cabeçalho, identificador, chave de roteamento ou contexto de rastreio.
 - [ ] Referência externa só é publicada após gravação confirmada; nenhuma credencial na mensagem.
-- [ ] Existe rotina que remove conteúdo externo órfão e respeita a retenção das mensagens.
+- [ ] Existe rotina que remove conteúdo externo órfão e respeita a retenção do canal, a da fila morta e a janela de reprocessamento.
 - [ ] Expiração tem destino monitorado; consumidor descarta mensagem vencida antes de processar.
 - [ ] Requisitante não bloqueia sem tempo-limite; replicador idempotente.
 - [ ] Lote tem limites e tratamento de falha parcial por item.
@@ -153,7 +153,7 @@ A escolha de estilo de evento (o que o evento significa) pertence a [arquitetura
 | Requisição e resposta usada para tudo, equivalente a chamada síncrona sobre fila | Reservar para resposta realmente necessária; trocar o resto por eventos |
 | Mensagem de 5 MB trafega em canal desenhado para KB; vazão cai para todos | Referência a conteúdo externo ou fatiamento |
 | Referência publicada antes de o conteúdo estar legível; consumidores falham ao resolver | Gravar, confirmar, só então publicar |
-| Conteúdo externo acumula sem dono; ou é apagado enquanto referências válidas existem | Dono do ciclo de vida; retenção do conteúdo > retenção da mensagem |
+| Conteúdo externo acumula sem dono; ou é apagado enquanto referências válidas existem | Dono do ciclo de vida; retenção do conteúdo > maior entre retenção do canal, da fila morta e janela de reprocessamento |
 | Credencial de acesso ao conteúdo dentro da referência | Autorização independente por identidade, ou acesso temporário emitido sob demanda |
 | Mensagem sem expiração acumula e é processada horas depois, com efeito indevido | Expiração por tipo + descarte pelo consumidor |
 | Expiradas somem sem registro; ninguém nota a perda | Destino monitorado e métrica de taxa de expiração |
@@ -217,11 +217,14 @@ aoReceber(meuCanalDeRespostas, resp):
 // replicador
 aoReceber(canalDeRequisicoes, req):
     se expirada(req): descartar(req); contar("expiradas"); retornar
-    se jaProcessada(req.cabecalho.id): reenviarRespostaGuardada(req); retornar   // idempotente
-    resultado = processar(req.corpo)
+    transacao:
+        se inserirMarcaUnica(req.cabecalho.id):          // violação = duplicata: nada a processar
+            guardarResposta(req.cabecalho.id, processar(req.corpo))
     publicar(req.cabecalho.enderecoRetorno, Mensagem{
-        id: novoId(), correlacao: req.cabecalho.id, causalidade: req.cabecalho.id,
-        corpo: resultado })
+        id: req.cabecalho.id + ":resposta",              // estável: o reenvio é reconhecível
+        correlacao: req.cabecalho.id, causalidade: req.cabecalho.id,
+        corpo: respostaGuardada(req.cabecalho.id) })
+    confirmar(req)
 ```
 
 Referência a conteúdo externo (gravar, confirmar, publicar):
@@ -241,7 +244,7 @@ funcao receber(msg):
         se hash(dados) != msg.corpo.hash: rejeitar(msg)
     processar(dados ou msg.corpo)
 
-// limpeza: armazenamento.removerOnde(idade > retencaoDaMensagem + folga e sem referencia pendente)
+// limpeza: armazenamento.removerOnde(idade > max(retencaoDoCanal, retencaoDaFilaMorta, janelaDeReprocessamento) + folga)
 ```
 
 ## Referências

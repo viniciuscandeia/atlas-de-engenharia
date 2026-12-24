@@ -111,7 +111,7 @@ Transação aberta e ociosa segura locks e impede a limpeza de versões antigas 
 39. **DEVE** agrupar escritas em lotes (várias linhas por comando ou por viagem), com tamanho calibrado por medição, em geral dezenas a poucos milhares de linhas por lote. Porque: reduz viagens de rede e commits sem criar transações longas.
 40. **DEVE** processar grandes volumes de atualização ou remoção em lotes limitados por chave (percorrendo a chave primária ou o índice com keyset), com transação curta por lote e pequena pausa entre lotes. Porque: um único comando gigante segura locks, infla o log, atrasa réplicas e pode escalar locks.
 41. **DEVE** tornar o processamento em lote idempotente e retomável (guardar o último cursor processado). Porque: o processo pode ser interrompido por timeout, deploy ou falha, e deve continuar de onde parou sem duplicar efeito.
-42. **DEVE** usar *upsert* atômico por chave única (inserir ou atualizar em um comando) em vez de "consulta, depois insere/atualiza". Porque: o padrão consulta-depois-escreve tem condição de corrida sob concorrência; o upsert garante um dos dois resultados.
+42. **DEVE** usar *upsert* atômico por chave única (inserir ou atualizar em um comando) em vez de "consulta, depois insere/atualiza". Porque: o padrão consulta-depois-escreve tem condição de corrida sob concorrência; o upsert garante um dos dois resultados. O comando de fusão genérico (`MERGE`) não equivale a ele em todos os motores: sob inserção concorrente pode falhar por duplicidade; confirme a garantia do motor ou repita a operação.
 43. **DEVE** deduplicar por chave de conflito dentro do mesmo lote antes de enviar um upsert. Porque: dois registros do mesmo lote que colidem com a mesma linha podem causar erro de cardinalidade ou resultado dependente de ordem.
 44. **DEVERIA** usar o caminho de carga em massa dedicado do banco para cargas muito grandes e, nelas: uma transação (ou transações grandes por partes), criar índices depois de carregar, suspender verificações de integridade apenas se a carga for validada depois, e atualizar as estatísticas do planejador ao final. Porque: índices e verificações linha a linha dominam o custo de cargas grandes; estatísticas ruins geram planos ruins.
 45. **DEVERIA** confirmar que o lote envia mesmo um comando por conjunto: muitos drivers e mapeadores só agrupam se configurados e a geração da chave primária permite (chave gerada no banco por linha pode forçar uma viagem por linha; chave de sequência alocada em blocos ou gerada na aplicação permite agrupar). Porque: "batching" ligado na configuração, mas anulado pelo modo de geração de chave, é falha silenciosa.
@@ -120,7 +120,7 @@ Transação aberta e ociosa segura locks e impede a limpeza de versões antigas 
 
 ### Roteamento leitura/escrita
 
-48. **DEVE** enviar ao primário toda leitura que acompanha uma escrita do mesmo fluxo e que precise ver o próprio efeito (ler o que acabou de escrever). Porque: réplicas têm defasagem e a leitura pode não enxergar a escrita recém-confirmada.
+48. **DEVE** servir a leitura que precisa ver escrita recente do mesmo usuário, no mesmo fluxo ou nas requisições seguintes, por nó que já a contém: o primário, ou réplica que alcançou a posição da escrita. Porque: réplicas têm defasagem e a leitura pode não enxergar a escrita recém-confirmada. Mecanismos em [17](./17-replicacao-e-replicas-de-leitura.md).
 49. **DEVERIA** rotear para réplicas apenas leituras que toleram defasagem (relatórios, listagens, buscas) e escolher o destino por caso de uso, de forma explícita, e não por heurística global. Porque: roteamento implícito por tipo de comando falha em casos de leitura-após-escrita e dentro de transação.
 50. **DEVERIA** manter dentro de uma transação todas as operações no mesmo nó. Porque: dividir uma transação entre nós quebra o isolamento esperado.
 
@@ -145,7 +145,7 @@ Transação aberta e ociosa segura locks e impede a limpeza de versões antigas 
 | Fila no pool com banco saturado | Otimizar consultas e índices, reduzir trabalho; não aumentar o pool | Escalar o banco |
 | Pool precisa servir cargas curtas e longas | Pools separados com tetos próprios | Um pool só se as cargas são homogêneas |
 | Operação de manutenção/DDL em tabela em uso | Lock timeout baixo + retentativa | Janela de manutenção |
-| Leitura logo após escrita no mesmo fluxo | Ler do primário | Réplica se há garantia de posição de replicação alcançada |
+| Leitura logo após escrita do mesmo usuário (mesmo fluxo ou requisição seguinte) | Ler do primário | Réplica se há garantia de posição de replicação alcançada |
 | Relatório pesado ou busca tolerante a defasagem | Réplica de leitura | Primário se não há réplica |
 
 > Nota (posição minoritária): parte dos autores defende abandonar o mapeador relacional em favor de SQL explícito em todo o acesso a dados, ou de modelos orientados a conjunto, com o argumento de que o mapeamento objeto-relacional é um problema intratável a longo prazo. A posição dominante (adotada acima) é usar um mapeador para o trivial e manter saídas para SQL explícito.
@@ -165,7 +165,7 @@ Transação aberta e ociosa segura locks e impede a limpeza de versões antigas 
 - [ ] Decidido se há proxy de conexões e em que modo; levantado se a aplicação usa estado de sessão.
 - [ ] Timeouts definidos por papel: statement, lock, idle-in-transaction e (se aplicável) transação, com ordem coerente com o timeout do chamador.
 - [ ] Cargas e atualizações em massa desenhadas em lotes por chave, idempotentes e retomáveis, fora do caminho web.
-- [ ] Leituras classificadas por tolerância a defasagem; leitura-após-escrita vai ao primário.
+- [ ] Leituras classificadas por tolerância a defasagem; leitura-após-escrita vai ao primário ou a réplica que já alcançou a escrita.
 - [ ] Definido onde o código sai do mapeador para SQL explícito.
 
 **Ao revisar**
@@ -209,7 +209,7 @@ Transação aberta e ociosa segura locks e impede a limpeza de versões antigas 
 | Upsert feito por "consulta e depois insere ou atualiza" com erros de duplicidade esporádicos | Upsert atômico por chave única |
 | Upsert com lote contendo a mesma chave duas vezes e erro intermitente | Deduplicar o lote por chave antes de enviar |
 | "Batching" habilitado, mas o log mostra um comando por linha | Verificar geração de chave e configuração do driver; usar chave alocada em blocos ou gerada na aplicação |
-| Usuário não vê o que acabou de salvar | Ler do primário no fluxo de leitura-após-escrita |
+| Usuário não vê o que acabou de salvar | Ler do primário, ou de réplica que alcançou a posição da escrita, inclusive nas requisições seguintes |
 | Statement timeout global alto ou zero em todos os papéis | Timeouts por papel; teto para o interativo |
 
 ## Exemplo agnóstico
@@ -260,7 +260,8 @@ repetir:
     ids = consulta("SELECT id FROM pedido WHERE id > :cursor AND status = 'ANTIGO' ORDER BY id LIMIT 1000", cursor)
     se ids vazio: parar
     iniciar transação
-        executa("UPDATE pedido SET status = 'ARQUIVADO' WHERE id IN (:ids)", ids)
+        executa("UPDATE pedido SET status = 'ARQUIVADO' WHERE id IN (:ids) AND status = 'ANTIGO'", ids)
+        # repetir o predicado: linha cujo status mudou após a seleção fica intacta
     confirmar transação
     cursor = max(ids)
     persistir(cursor)            # retomável
@@ -319,5 +320,6 @@ papel migration:    timeout_espera_lock = 2 s, com retentativa
 - Documentação do PostgreSQL, conexões (`max_connections`) — https://www.postgresql.org/docs/current/runtime-config-connection.html — embasa: o servidor aloca recursos com base no máximo de conexões, relação com standby.
 - Documentação do PostgreSQL, `PREPARE` — https://www.postgresql.org/docs/current/sql-prepare.html — embasa: parse uma vez e execução repetida, plano genérico × customizado, vida do statement na sessão.
 - Documentação do PostgreSQL, `INSERT` — https://www.postgresql.org/docs/current/sql-insert.html — embasa: inserção multilinha, upsert atômico, violação de cardinalidade com chave repetida no lote.
+- Documentação do PostgreSQL, `MERGE` — https://www.postgresql.org/docs/current/sql-merge.html — embasa: diferença entre fusão genérica e inserção com tratamento de conflito sob inserção concorrente.
 - Documentação do PostgreSQL, "Populating a Database" — https://www.postgresql.org/docs/current/populate.html — embasa: carga em massa (comando dedicado, transação única, índices e chaves estrangeiras depois, estatísticas ao final).
 - GitLab, "Batching best practices" — https://docs.gitlab.com/development/database/batching_best_practices/ — embasa: lotes por keyset sobre chave, evitar offset, pausas entre lotes, limite de tempo e de linhas por job, idempotência.

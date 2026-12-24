@@ -43,7 +43,7 @@ relacionados: [banco-de-dados/04-chaves-e-integridade-referencial, banco-de-dado
 6. **DEVE** automatizar a criação de partições futuras com antecedência (várias à frente) e monitorar que a próxima existe. Porque: inserção sem partição de destino falha, ou cai na partição padrão e a engorda.
 7. **DEVE** automatizar a rotação (descarte ou desanexação de partições expiradas) com a mesma ferramenta e o mesmo agendamento da criação. Porque: rotação manual é esquecida e o ganho de retenção barata se perde.
 8. **DEVE** manter estatísticas atualizadas também no nível da tabela particionada, quando o banco não as atualiza automaticamente para a tabela pai. Porque: sem estatísticas do pai, o planejador estima mal junções e agregações e escolhe planos ruins.
-9. **DEVE** pré-criar e validar a partição antes de anexá-la quando o banco permitir (restrição equivalente aos limites já validada na tabela a anexar). Porque: sem a restrição, o anexo varre a tabela inteira sob bloqueio forte.
+9. **DEVE** pré-criar e validar a partição antes de anexá-la quando o banco permitir (restrição equivalente aos limites já validada e índices equivalentes aos da tabela particionada já criados na tabela a anexar). Porque: sem a restrição, o anexo varre a tabela inteira sob bloqueio forte; sem os índices, constrói-os sob o mesmo bloqueio.
 10. **DEVERIA** manter o número de partições na casa de dezenas a poucas centenas para tabelas transacionais, e só ir além com pruning garantido e medição. Porque: planejamento, memória de metadados e bloqueios crescem com o número de partições, inclusive as podadas na inicialização.
 11. **DEVERIA** preferir partições por intervalo de tempo (ou de id monotônico) quando o objetivo é retenção, e hash quando o objetivo é espalhar escrita ou evitar partições quentes sem relação com tempo. Porque: o intervalo casa com descarte e com localidade temporal; o hash casa com distribuição uniforme.
 12. **DEVERIA** usar hash com número fixo e razoável de partições, em vez de lista por entidade (por exemplo, uma partição por cliente) quando o número de valores puder crescer. Porque: lista por entidade vira milhares de partições; mudar N do hash depois exige redistribuir dados.
@@ -53,7 +53,7 @@ relacionados: [banco-de-dados/04-chaves-e-integridade-referencial, banco-de-dado
 16. **EVITAR** chave estrangeira entre tabelas particionadas, e para elas, quando o banco a restringe; garantir a integridade por outra via (aplicação, rotina de verificação, tabela de referência não particionada). Porque: alguns bancos proíbem FK em tabela particionada, e onde é permitida há custo de verificação em cada partição. Ver [chaves e integridade referencial](./04-chaves-e-integridade-referencial.md).
 17. **EVITAR** particionar tabelas pequenas ou médias que cabem em memória e já têm índice adequado. Porque: o custo fixo do particionamento supera o ganho.
 18. **EVITAR** subparticionamento e chaves de partição com várias colunas sem necessidade comprovada. Porque: o número de partições explode e o ganho de pruning é marginal.
-19. **EVITAR** gatilhos que alterem a chave de partição da linha na inserção. Porque: o roteamento ocorre depois do gatilho de linha em muitos bancos e a linha não muda de destino.
+19. **EVITAR** gatilhos que alterem a chave de partição da linha na inserção. Porque: a linha é roteada antes de o gatilho de linha da partição disparar, então ele não pode mudar o destino; o banco rejeita ou ignora a alteração.
 20. **EVITAR** repartir tabela grande depois. Porque: reparticionar é caro e lento; decida cedo, com simulação de carga.
 
 ## Decisões
@@ -66,7 +66,7 @@ relacionados: [banco-de-dados/04-chaves-e-integridade-referencial, banco-de-dado
 | Escrita concentra-se na faixa recente de uma chave monotônica | Intervalo, para manter a partição quente pequena em memória | Hash, se o hot spot na última partição virar gargalo de contenção |
 | Consulta dominante não usa a chave de partição | Não particionar por essa chave; considerar índice, outra chave ou nenhum particionamento | Aceitar scatter-gather só se o volume for pequeno |
 | Existe chave única que não contém a coluna de partição | Incluir a coluna de partição na chave (e aceitar unicidade só por esse par), ou escolher outra chave | Não particionar, ou impor unicidade por tabela de referência não particionada |
-| Há FKs entrando ou saindo da tabela | Verificar se o banco permite; se não, substituir por verificação externa ou manter a tabela sem particionar | Particionar apenas tabelas folha (sem FK entrando) |
+| Há FKs entrando ou saindo da tabela | Verificar se o banco permite; se não, substituir por verificação externa ou manter a tabela sem particionar | Onde o banco não aceita FK para tabela particionada, particionar apenas tabelas folha (sem FK entrando) |
 | Número de partições projetado passa de algumas centenas | Aumentar a granularidade (mês em vez de dia), usar hash com N menor ou reduzir a janela retida | Medir planejamento e memória com N real antes de aprovar |
 | Colunas largas e raramente lidas inflam a linha | Particionamento vertical (tabela 1:1 para colunas frias) | Manter na mesma tabela se a coluna é lida quase sempre junto |
 | Dado frio e quente têm vida e custo de armazenamento diferentes | Partições antigas em armazenamento mais barato, quando o banco permitir | Descartar ou arquivar (ver retenção em outro assunto) |
@@ -98,9 +98,10 @@ Na maioria dos bancos relacionais, uma tabela comum **não pode ser convertida i
 
 1. Criar a tabela particionada nova com a mesma estrutura (e a chave primária ajustada para conter a chave de partição).
 2. Na tabela antiga, adicionar restrição de verificação equivalente aos limites da partição e validá-la (sem bloqueio forte, em duas fases quando o banco permitir).
-3. Em transação curta, com limite de tempo de bloqueio: renomear a antiga, renomear a nova para o nome original, anexar a antiga como partição cobrindo o intervalo existente.
-4. Remover a restrição, agora redundante. Dividir a partição grande em partições menores aos poucos, em lotes, por movimento controlado.
-5. Exige bloqueio forte breve no passo 3; o tempo depende de a restrição ter sido validada antes.
+3. Na tabela antiga, criar com construção concorrente/online um índice válido equivalente a cada índice da tabela particionada, inclusive o único da nova chave primária. Para índice que sustenta chave primária ou unicidade, alguns bancos só o aproveitam se a tabela anexada tiver restrição do mesmo tipo sobre ele: em transação curta, trocar a chave primária antiga pela nova usando o índice já construído (colunas já `NOT NULL`; FKs que apontam para a chave antiga precisam ser tratadas antes).
+4. Em transação curta, com limite de tempo de bloqueio: renomear a antiga, renomear a nova para o nome original, anexar a antiga como partição cobrindo o intervalo existente.
+5. Remover a restrição, agora redundante. Dividir a partição grande em partições menores aos poucos, em lotes, por movimento controlado.
+6. Exige bloqueio forte breve no passo 4; o tempo depende de a restrição ter sido validada **e** de os índices equivalentes existirem. Faltando um índice, o anexo o constrói sobre a tabela inteira sob bloqueio.
 
 **Rota B: cópia em lotes com troca.**
 
@@ -163,7 +164,7 @@ Em ambas: testar o tempo de bloqueio em cópia do banco, ter plano de reversão 
 | Inserção falha por falta de partição de destino | Criar partições com antecedência e monitorar a próxima |
 | Partição padrão cresce sem parar | Automação parou; mover dados, corrigir a rotina e alertar |
 | Tentativa de criar chave primária só com `id` em tabela particionada por data | Chave primária composta `(id, data)`; aceitar que unicidade de `id` sozinho não é imposta pelo banco, ou impô-la por outra via |
-| FK de outra tabela apontando para a tabela particionada | Substituir por verificação na aplicação, tabela de referência não particionada ou remover a FK com decisão registrada |
+| FK apontando para tabela particionada em banco que não a suporta | Manter a FK quando o banco a suporta, medindo o custo de verificação; onde não suporta, substituir por verificação na aplicação, tabela de referência não particionada ou remover a FK com decisão registrada |
 | Estimativas de linhas absurdas em junção com tabela particionada, picos de CPU | Atualizar estatísticas da tabela pai manualmente; incluir no agendamento |
 | Teste de carga com uma partição só passou, produção degradou | Repetir o teste com muitas partições populadas, junções e volume real |
 | Descarte de partição por `DELETE` linha a linha | Desanexar ou descartar a partição inteira |
@@ -255,6 +256,8 @@ copiar resíduo (linhas de evento_aposentada com id > último copiado)
 **Sites/guias de referência**
 
 - Documentação do PostgreSQL, "Table Partitioning" — https://www.postgresql.org/docs/current/ddl-partitioning.html — embasa: métodos intervalo, lista e hash; limites inclusivo/exclusivo; restrição de unicidade e de exclusão com a chave de partição; pruning em planejamento e execução; anexo com restrição prévia; partição padrão; bloqueios de anexar, desanexar e descartar; limitações; boas práticas sobre número de partições.
+- Documentação do PostgreSQL, "ALTER TABLE" — https://www.postgresql.org/docs/current/sql-altertable.html — embasa: no anexo, índice equivalente válido é vinculado e índice ausente é criado; bloqueio exclusivo na tabela anexada.
+- Código-fonte do PostgreSQL, `tablecmds.c` (`AttachPartitionEnsureIndexes`) — https://raw.githubusercontent.com/postgres/postgres/REL_18_STABLE/src/backend/commands/tablecmds.c — embasa: índice que sustenta restrição só é aproveitado no anexo se a tabela anexada tiver restrição do mesmo tipo.
 - Documentação do MySQL 8.4, "Partitioning" — https://dev.mysql.com/doc/refman/8.4/en/partitioning.html — embasa: visão geral dos tipos, gerenciamento, motores suportados.
 - Documentação do MySQL 8.4, "Partitioning Keys, Primary Keys, and Unique Keys" — https://dev.mysql.com/doc/refman/8.4/en/partitioning-limitations-partitioning-keys-unique-keys.html — embasa: toda chave única deve conter as colunas da expressão de partição; casos sem solução; mesma regra ao particionar tabela existente.
 - Documentação do MySQL 8.4, "Restrictions and Limitations on Partitioning" — https://dev.mysql.com/doc/refman/8.4/en/partitioning-limitations.html — embasa: ausência de FK em tabelas particionadas, limite de 8192 partições, subpartição só por hash ou chave, restrições de tipos e de busca de texto completo.

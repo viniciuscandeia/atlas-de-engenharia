@@ -2237,7 +2237,7 @@ export const idempotencia = {
       },
       pratica: {
         text: 'No banco, o comando que grava só se a chave ainda não existe:',
-        techs: ['INSERT … ON CONFLICT DO NOTHING (PostgreSQL)', 'INSERT IGNORE (MySQL)', 'MERGE (SQL Server)'],
+        techs: ['INSERT … ON CONFLICT DO NOTHING (PostgreSQL)', 'INSERT IGNORE (MySQL)', 'MERGE com HOLDLOCK (SQL Server)'],
       },
       aprofundar: ['resiliencia-e-tolerancia-a-falhas/06-idempotencia-conceito', 'mensageria-e-processamento-assincrono/12-jobs-em-background'],
       objetivo: 2,

@@ -28,7 +28,7 @@ Este tópico cobre o que o banco exige de manutenção por conta da sua própria
 ## Regras
 
 1. **DEVE** manter a limpeza automática de versões mortas ligada em todas as tabelas e nunca desabilitá-la para "ganhar desempenho". Porque: desligar apenas adia o custo e leva a bloat e a esgotamento de IDs de transação.
-2. **DEVE** monitorar a idade do ID de transação mais antigo não congelado por banco e por tabela, com alerta bem antes dos limiares do motor (por exemplo, a 50% do limite de congelamento forçado e novamente a 80%). Porque: o motor só avisa quando restam ~100 milhões de IDs e recusa escritas a ~3 milhões; a janela de reação já é curta.
+2. **DEVE** monitorar a idade do ID de transação mais antigo não congelado por banco e por tabela, com dois alertas: aviso quando a idade passar com margem do limite de congelamento forçado (por exemplo, 1,5 vez) e crítico quando consumir fração fixa do espaço total (por exemplo, 50% dos ~2 bilhões), o que vier primeiro. Porque: chegar perto do limite de congelamento forçado é rotina em tabela pouco alterada; ultrapassá-lo com folga indica que a limpeza forçada não conclui. O motor só avisa quando restam ~100 milhões de IDs e recusa escritas a ~3 milhões; a janela de reação já é curta.
 3. **DEVE** monitorar o mesmo para o contador de travas compartilhadas de linha quando o motor o tiver. Porque: cargas com muita chave estrangeira e `SELECT ... FOR SHARE` esgotam esse contador de forma independente.
 4. **DEVE** registrar em log cada execução da limpeza automática acima de uma duração mínima (verbosidade ligada) e alertar sobre tabelas cuja última limpeza é antiga. Porque: uma limpeza que falha ou trava em silêncio foi a causa de um dos incidentes públicos mais conhecidos de esgotamento de IDs.
 5. **DEVE** limitar a duração de transações e de sessões ociosas dentro de transação por configuração (timeout de instrução, timeout de ociosidade em transação) e por política de aplicação. Porque: o horizonte de limpeza é global; uma sessão esquecida causa bloat em tudo.
@@ -63,7 +63,7 @@ Este tópico cobre o que o banco exige de manutenção por conta da sua própria
 | Bloat de tabela severo e espaço crítico | Ferramenta de reescrita online que só prende trava exclusiva na troca de arquivos; ou migre para partições | Limpeza frequente |
 | Pico de conexões ao subir réplicas da aplicação | Pool com teto global e fila; reserve folga para deploy (que dobra conexões temporariamente) | Reduza o tamanho do pool por instância |
 | Consulta lenta recorrente | Ordene o agregado por tempo total, depois por tempo médio e blocos lidos; analise o plano ([10](./10-otimizacao-de-consultas.md)) | Amplie a coleta com log de lentas |
-| Upgrade de versão maior com pouca janela | Modo de upgrade sem cópia de dados (ligação física) **somente** com backup validado, pois o cluster antigo fica inutilizável após subir o novo | Modo de cópia (mais lento, rollback trivial) |
+| Upgrade de versão maior com pouca janela | Clone de arquivos, se o sistema de arquivos suportar: rápido e com o cluster antigo intacto | Ligação física ou troca de diretórios **somente** com backup validado, pois o cluster antigo fica inutilizável; ou modo de cópia (mais lento, rollback trivial) |
 | Upgrade com zero ou quase zero downtime | Replicação lógica para cluster novo, com troca controlada | Janela curta com upgrade físico |
 | Instância cresce em carga operacional sem fim | Revise decisões de projeto (próxima seção) | — |
 
@@ -120,7 +120,7 @@ Este tópico cobre o que o banco exige de manutenção por conta da sua própria
 | Linhas mortas estáveis em número alto, limpeza "roda" mas nada some | Procurar transação longa, ociosa em transação, preparada ou slot parado |
 | Disco enche por log de transações | Slot de replicação ou consumidor de CDC parado: reativar ou remover |
 | Escrita recusada por proteção de IDs | Ver Decisões; reforçar monitoramento e ajustar limpeza, sem esperar o limiar |
-| Idade de ID só é verificada depois do alarme do motor | Alerta em 50% e 80% do limite de congelamento forçado |
+| Idade de ID só é verificada depois do alarme do motor | Alerta ao passar 1,5 vez o limite de congelamento forçado e a 50% do espaço total de IDs |
 | Fila implementada como tabela com `UPDATE status` da mesma linha | Fila dedicada, ou estrutura de inserção/remoção com partição, ou limpeza muito agressiva nessa tabela |
 | `max_connections` elevado para centenas ou milhares | Pool; reduzir conexões ativas; fila na frente do banco |
 | Memória de trabalho global alta "porque ordenação estava em disco" | Aumentar só por papel/consulta que precisa; conferir pior caso |
@@ -162,9 +162,11 @@ ORDER BY 5 DESC;
 
 -- 4. Folga até a proteção contra esgotamento de IDs
 SELECT banco, idade(id_congelado_mais_antigo) AS idade,
-       idade(id_congelado_mais_antigo) / limite_forcado AS fracao_do_limite
+       1.0 * idade(id_congelado_mais_antigo) / limite_forcado AS razao_congelamento,
+       1.0 * idade(id_congelado_mais_antigo) / 2000000000     AS fracao_do_espaco
 FROM bancos;
--- alertar em fracao_do_limite >= 0.5 (aviso) e >= 0.8 (crítico)
+-- razao_congelamento perto de 1 é rotina; > 1.5 = aviso (a limpeza forçada não está concluindo)
+-- fracao_do_espaco >= 0.5 = crítico (a recusa de escrita ocorre perto de 1)
 ```
 
 Parâmetros por tabela (pseudoconfiguração):
@@ -197,10 +199,13 @@ Roteiro de upgrade de versão maior:
 ```
 1. inventariar extensões, tipos e parâmetros removidos; ler notas de incompatibilidade
 2. restaurar backup recente em ambiente de ensaio; rodar a verificação prévia do upgrade
-3. escolher modo: cópia (rollback trivial) | ligação física/clone (rápido; rollback só por backup após subir)
+3. escolher modo:
+     cópia: lento; cluster antigo intacto, rollback trivial
+     clone de arquivos: rápido; antigo intacto, rollback trivial; depende do sistema de arquivos
+     ligação física ou troca de diretórios: rápido; antigo inutilizável, rollback só por backup
 4. ensaio completo com carga replay; comparar planos das 20 maiores consultas
 5. produção: parar escritas, upgrade, subir, regenerar estatísticas (por estágios, em paralelo),
-   recriar slots e réplicas, validar métricas contra a linha de base
+   recriar réplicas e os slots que o upgrade não preserva (verificar por versão), validar métricas contra a linha de base
 6. manter o cluster antigo (ou o backup) até passar a janela de observação
 ```
 
@@ -226,7 +231,7 @@ Roteiro de upgrade de versão maior:
 - PostgreSQL Documentation, "pg_stat_statements" — https://www.postgresql.org/docs/current/pgstatstatements.html — embasa: estatísticas por consulta normalizada, colunas, reinício, custo e parâmetros.
 - PostgreSQL Documentation, "The Cumulative Statistics System" — https://www.postgresql.org/docs/current/monitoring-stats.html — embasa: visões de atividade, replicação, banco e eventos de espera.
 - PostgreSQL Documentation, "Resource Consumption" — https://www.postgresql.org/docs/current/runtime-config-resource.html — embasa: memória compartilhada, memória de trabalho por operação, memória de manutenção.
-- PostgreSQL Documentation, "pg_upgrade" — https://www.postgresql.org/docs/current/pgupgrade.html — embasa: upgrade de versão maior, modos, verificação prévia, rollback, regeneração de estatísticas, réplicas e slots.
+- PostgreSQL Documentation, "pg_upgrade" — https://www.postgresql.org/docs/current/pgupgrade.html — embasa: upgrade de versão maior, modos (cópia, clone, ligação física, troca de diretórios), verificação prévia, rollback, regeneração de estatísticas, réplicas e slots.
 - PostgreSQL Wiki, "Number Of Database Connections" — https://wiki.postgresql.org/wiki/Number_Of_Database_Connections — embasa: joelho de vazão, pool, fórmula de dimensionamento.
 - MySQL Reference Manual 8.4, "The Slow Query Log" — https://dev.mysql.com/doc/refman/8.4/en/slow-query-log.html — embasa: log de consultas lentas, limiar, throttle, campos.
 - MySQL Reference Manual 8.4, "OPTIMIZE TABLE Statement" — https://dev.mysql.com/doc/refman/8.4/en/optimize-table.html — embasa: reconstrução online de tabela, fragmentação em motor com MVCC.

@@ -48,9 +48,9 @@ Não vale a pena: entidade com um único ciclo trivial (ativa/inativa) sem pré-
 3. **DEVE** proibir escrita direta do campo de estado fora da função de transição (visibilidade, módulo único, permissões de escrita, gatilho ou restrição no armazenamento quando viável). Porque: um único caminho de bypass desfaz a garantia da tabela.
 4. **DEVE** tratar a tabela como deny by default: par (estado, evento) ausente é transição proibida e é rejeitado com erro explícito contendo estado atual, evento e transições permitidas. Porque: erro claro acelera diagnóstico; aceitar silenciosamente cria estados fantasmas.
 5. **DEVE** aplicar a transição de forma atômica e condicionada ao estado lido: `atualizar ... definir estado = destino onde id = X e estado = origem esperada`, e verificar que exatamente uma linha mudou. Porque: sem a condição, duas requisições concorrentes lidas no mesmo estado aplicam transições conflitantes (atualização perdida).
-6. **DEVE** distinguir três resultados de uma tentativa de transição: aplicada; repetição idempotente (já está no destino pelo mesmo evento); rejeitada (inválida ou perdeu a corrida). Porque: cada um pede resposta diferente ao chamador e à fila de reentrega.
+6. **DEVE** distinguir os resultados de uma tentativa de transição: aplicada; repetição idempotente (já está no destino desse evento); ainda não aplicável (evento adiantado); rejeitada em definitivo; perdeu a corrida. Porque: cada um pede resposta diferente ao chamador e à fila de reentrega.
 7. **DEVE** tornar eventos externos idempotentes: deduplicar por identificador de evento ou tratar "já no destino" como sucesso sem efeito. Porque: entrega "pelo menos uma vez" duplica eventos por construção.
-8. **DEVE** classificar a rejeição de evento inválido como **não retentável** na camada de entrega (confirmar/descartar com registro), não como falha transitória. Porque: reentregar um evento que nunca será válido gera laço infinito de retentativas.
+8. **DEVE** separar, na camada de entrega, a rejeição **definitiva** (estado terminal, ou evento de etapa já ultrapassada), que é não retentável e se confirma com registro, do evento **ainda não aplicável** (a tabela tem caminho do estado atual até uma origem dele), que é reentregue com recuo e teto ou estacionado e reavaliado após a próxima transição. Porque: reentregar um evento que nunca será válido gera laço infinito, e confirmar um adiantado perde o evento e prende a entidade.
 9. **DEVE** gravar a mudança de estado e o registro de histórico na mesma transação. Porque: histórico fora da transação diverge do estado após falha.
 10. **DEVE** manter ações com efeito externo (e-mail, chamada a terceiros) fora da transação de transição, disparadas depois do commit por mecanismo que sobreviva a falha (registro de intenção na mesma transação, entrega separada). Porque: efeito externo não é revertido por rollback e pode ser executado em tentativa que perde a corrida.
 11. **DEVE** declarar explicitamente estados terminais e rejeitar qualquer transição a partir deles. Porque: "cancelado que volta a ativo" é fonte clássica de inconsistência contábil.
@@ -74,7 +74,7 @@ Não vale a pena: entidade com um único ciclo trivial (ativa/inativa) sem pré-
 | Contenção alta e transição curta | Escrita condicional e repetição limitada do pedido (reler, revalidar, reaplicar) | Se contenção é crônica, serialize por entidade (fila por chave) ([./13-execucao-exclusiva-e-eleicao-de-lider-na-aplicacao.md](./13-execucao-exclusiva-e-eleicao-de-lider-na-aplicacao.md)) |
 | Evento chega e a entidade já está no destino desse evento | Sucesso idempotente, sem reexecutar ações, sem nova linha de histórico (ou linha marcada como repetição) | Se destino igual mas dados do evento diferem, registre conflito para análise |
 | Evento chega para estado ultrapassado (ex.: "enviado" após "entregue") | Descartar com registro de rejeição e confirmar a mensagem; não reaplicar | Se o evento carrega dado útil que não altera estado (ex.: código de rastreio), grave-o como dado sem transitar |
-| Evento chega adiantado (pressupõe transição anterior que não ocorreu) | Escolha uma política única: (a) rejeitar e deixar o produtor reenviar; (b) adiar o evento e reavaliar após a próxima transição; (c) aplicar transição implícita só se a tabela a declarar | Nunca aplicar "salto" não declarado na tabela |
+| Evento chega adiantado (pressupõe transição anterior que não ocorreu) | Escolha uma política única: (a) não confirmar e deixar reentregar, com recuo e teto; (b) estacionar o evento e reavaliar após a próxima transição, com prazo; (c) aplicar transição implícita só se a tabela a declarar | Esgotado o teto ou o prazo, fila de falhas e alerta; nunca aplicar "salto" não declarado na tabela |
 | Produtor garante ordem por chave | Processe em ordem e trate violação como defeito, com alerta | Se não garante, use versão/sequência no evento e ordene ou descarte por ela |
 | Várias fontes de evento com semânticas diferentes (usuário, terceiro) | Mapeie cada evento externo para evento interno canônico antes da tabela; códigos desconhecidos são registrados e ignorados | Não deixe a tabela depender de vocabulário de terceiros |
 | Estados se multiplicam por combinação de dimensões independentes (pagamento × entrega) | Duas máquinas (ou regiões paralelas) com dimensão própria, ligadas por regras de coordenação explícitas | Se a dimensão é só um dado, mantenha um campo comum |
@@ -116,7 +116,7 @@ Não vale a pena: entidade com um único ciclo trivial (ativa/inativa) sem pré-
 - [ ] Teste de concorrência: duas transições simultâneas do mesmo estado; só uma vence, a outra recebe rejeição clara.
 - [ ] Teste de duplicidade e ordem: evento repetido, adiantado e tardio produzem o resultado definido.
 - [ ] Teste de grafo: tudo alcançável do inicial; todo não terminal tem saída; terminais intencionais.
-- [ ] Rejeição de evento inválido não provoca reentrega infinita.
+- [ ] Rejeição definitiva não provoca reentrega; evento adiantado não é confirmado e perdido, e sua reentrega tem teto.
 - [ ] Migração cobre linhas existentes em todos os estados removidos ou renomeados.
 - [ ] Histórico registra origem, destino, evento, ator, instante e identificador de correlação.
 
@@ -130,7 +130,8 @@ Não vale a pena: entidade com um único ciclo trivial (ativa/inativa) sem pré-
 | Atualização `definir estado = novo onde id = X` sem condição no estado | Acrescentar `e estado = origem` e checar linhas afetadas |
 | Ler estado, validar em memória, gravar depois sem proteção | Escrita condicional ou controle otimista por versão |
 | Estado terminal que aceita transição ("reabrir" cancelado por atalho) | Criar nova entidade ou novo estado declarado na tabela com regras próprias |
-| Consumidor falha com erro 5xx em evento inválido e a fila reentrega para sempre | Classificar como não retentável, registrar e confirmar |
+| Consumidor falha com erro 5xx em evento que nunca será válido e a fila reentrega para sempre | Classificar como rejeição definitiva, registrar e confirmar |
+| Evento adiantado é confirmado e descartado; entidade presa à espera de um evento que já chegou | Tratar como ainda não aplicável: reentrega com recuo e teto, ou estacionar e reavaliar |
 | Evento duplicado executa a ação duas vezes (dois e-mails, dois estornos) | Idempotência por identificador de evento ou por estado destino já alcançado |
 | Evento tardio sobrescreve estado mais avançado | Ordenação por versão/sequência ou grafo sem arestas para trás; descartar tardios |
 | Estado `processando` sem timeout, entidades presas por dias | Expiração com transição para `falhou` ou `pendente`, mais rotina de recuperação |
@@ -158,6 +159,11 @@ transicoes (origem, evento, destino, guarda):
   pago       , cancelar            , cancelado , -        # estorno é ação da transição
   separando  , entregar            , entregue  , -
   entregue   , devolver            , devolvido , dentro_do_prazo
+
+dados gravados com o estado de destino:
+  pago      : pago_em = instante do evento
+  entregue  : entregue_em = instante do evento
+  cancelado : pago_em = nulo
 ```
 
 Verificação estática (roda em teste a cada mudança da tabela):
@@ -183,14 +189,21 @@ funcao transitar(id, evento, id_evento, versao_conhecida?):
        retornar REPETICAO
     regra = tabela[(linha.estado, evento)]
     se regra ausente:
+       se linha.estado em destinos(tabela, evento):   # mesmo fato com outro identificador
+          registrar_divergencia_se_dados_diferem(id, evento)
+          retornar REPETICAO
+       se existe_caminho(tabela, linha.estado, origens(tabela, evento)):
+          retornar AINDA_NAO_APLICAVEL                # adiantado: reentregar com teto ou estacionar
        registrar_rejeicao(id, evento, linha.estado)
-       retornar REJEITADA(estado_atual = linha.estado,
-                          permitidos = eventos_validos(linha.estado))
+       retornar REJEITADA_DEFINITIVA(estado_atual = linha.estado,
+                                     permitidos = eventos_validos(linha.estado))
     se regra.guarda existe e nao avaliar(regra.guarda, linha):
-       retornar REJEITADA(motivo = "guarda")
+       registrar_rejeicao(id, evento, linha.estado)
+       retornar REJEITADA_DEFINITIVA(motivo = "guarda")
     afetadas = executar:
        UPDATE entidade
-          SET estado = :destino, versao = versao + 1
+          SET estado = :destino, versao = versao + 1,
+              <dados do estado de destino>            # ex.: pago_em = :instante
         WHERE id = :id AND estado = :origem AND versao = :versao_lida
     se afetadas != 1:
        reverter; retornar PERDEU_CORRIDA            # chamador relê e decide
@@ -201,7 +214,7 @@ funcao transitar(id, evento, id_evento, versao_conhecida?):
   retornar APLICADA
 ```
 
-Pontos de leitura: a condição `estado = :origem` é a garantia contra transições conflitantes; a deduplicação por `id_evento` (com restrição de unicidade no histórico) cobre corrida entre duas entregas do mesmo evento; `PERDEU_CORRIDA` leva a uma repetição limitada (reler, reavaliar a tabela, tentar de novo) e, se o estado novo já é o destino, o resultado vira REPETICAO.
+Pontos de leitura: a condição `estado = :origem` é a garantia contra transições conflitantes; a deduplicação por `id_evento` (com restrição de unicidade no histórico) cobre corrida entre duas entregas do mesmo evento; `PERDEU_CORRIDA` leva a uma repetição limitada (reler, reavaliar a tabela, tentar de novo) e, se o estado novo já é o destino, o resultado vira REPETICAO. Para comando síncrono de usuário, `AINDA_NAO_APLICAVEL` vira erro com os eventos permitidos, sem reentrega. Em máquina com ciclos, um evento tardio também pode ter caminho até a origem; aí a distinção exige versão ou sequência no evento, e o teto de reentrega limita o erro.
 
 ### 3. Restrições de esquema que aproximam "estados ilegais irrepresentáveis"
 
@@ -229,10 +242,17 @@ Observação: a restrição `devolvido` exigindo `pago_em` assume que só pedido
 
 ```
 estado atual: entregue
-chega:        evento "separacao_iniciada" (atrasado)
+chega:        evento "iniciar_separacao" (atrasado)
 tabela:       (entregue, iniciar_separacao) ausente
-resultado:    REJEITADA(permitidos = [devolver]); registrado; mensagem confirmada.
+resultado:    REJEITADA_DEFINITIVA(permitidos = [devolver]); registrado; mensagem confirmada.
               Dado útil do evento (ex.: instante) gravado como dado, sem transitar.
+
+estado atual: rascunho
+chega:        evento "pagamento_confirmado" (adiantado: "enviar" ainda não foi processado)
+tabela:       (rascunho, pagamento_confirmado) ausente, mas rascunho -> enviado leva à origem
+resultado:    AINDA_NAO_APLICAVEL; mensagem não confirmada, reentregue com recuo.
+              Depois de "enviar", a reentrega aplica enviado -> pago.
+              Esgotado o teto: fila de falhas e alerta.
 ```
 
 ### 5. Evolução sem derrubar instâncias

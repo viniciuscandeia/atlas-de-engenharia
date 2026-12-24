@@ -92,7 +92,7 @@ O runtime mapeia **muitas** threads leves (milhões possíveis) sobre **poucas**
 - **O que muda no dimensionamento**: o limite deixa de ser "threads" e passa a ser o **recurso escasso real** (conexões ao banco, chamadas ao serviço externo, memória). Limite de concorrência deve ser expresso com semáforo ou fila de admissão no recurso, não com tamanho de pool de threads ([05](./05-es-bloqueante-e-nao-bloqueante-e-pools-de-threads.md)). Pela lei de Little (concorrência = taxa × latência), para sustentar alta vazão com latência alta é preciso muita concorrência simultânea; threads leves tornam isso barato. Se a aplicação nunca tem dezenas de milhares de tarefas simultâneas, o ganho é pequeno.
 - **Não resolve**: trabalho de CPU (não fica mais rápido; thread leve dá escala, não velocidade); corrida de dados (o estado compartilhado continua exigindo travas e modelo de memória); excesso de demanda sobre um recurso a jusante (mais concorrência sem limite apenas derruba o banco mais rápido).
 - **Falhas típicas**:
-  - **Fixação (pinning)**: a thread leve fica presa à thread do SO durante bloqueio (trava do tipo monitor antigo, chamada nativa, região que o runtime não consegue desmontar); poucas fixações longas esgotam as transportadoras e travam tudo.
+  - **Fixação (pinning)**: a thread leve fica presa à thread do SO durante bloqueio (chamada nativa, região que o runtime não consegue desmontar e, em versões antigas de algumas plataformas, trava do tipo monitor); poucas fixações longas esgotam as transportadoras e travam tudo.
   - **Agendamento cooperativo sem preempção**: laço de CPU sem ponto de cessão monopoliza a transportadora; alguns runtimes mitigam com preempção assíncrona.
   - **Dado local à thread usado como cache de objeto caro**: com milhões de threads de vida curta, cada tarefa recria o objeto e a memória explode.
   - **Vazamento de tarefas**: milhões de tarefas penduradas sem tempo-limite, sem dono e sem cancelamento.
@@ -204,7 +204,7 @@ Em vez de estruturar a **lógica** em atividades concorrentes, divide-se o **dad
 | Um único ator/trava/fila global com utilização perto de 100% | Particionar por chave; reduzir seção crítica |
 | Uma thread (ou tarefa) por entidade criada sem limite, sem pool, sem fila | Limite de concorrência no recurso; admissão limitada; tarefa com dono |
 | Pool de tarefas leves de tamanho fixo imitando pool de threads | Uma tarefa por trabalho, limite por semáforo no recurso escasso |
-| Muita fixação de threads leves (sempre travadas nas transportadoras) | Substituir a trava incompatível por uma do runtime; mover chamada nativa para fora |
+| Muita fixação de threads leves (sempre travadas nas transportadoras) | Mover chamada nativa para fora das threads leves; trocar trava do tipo monitor só se a documentação da versão em uso a listar como causa |
 | Cache de objeto caro em dado local à thread com muitas threads curtas | Objeto imutável compartilhado ou pool explícito |
 | Bug que só aparece sob carga e some ao depurar | Suspeitar de corrida de dados ou de visibilidade; estruturas concorrentes; confinamento ([02](./02-condicoes-de-corrida.md), [03](./03-modelo-de-memoria-e-visibilidade.md)) |
 | Callbacks aninhados em vários níveis, estado em variáveis soltas | Corrotinas/`await` ou máquina de estados explícita |
@@ -225,30 +225,49 @@ cpu_pool       = WorkerPool(size = núcleos, queue_limit = 200)
 accounts       = ActorRegion(key = account_id, mailbox_limit = 1000, overflow = reject)
 supervisor     = Supervisor(strategy = restart_child_only, max_restarts = 5 per 60s, on_exceed = escalate)
 
-# Ator de conta: processa uma mensagem por vez, estado privado
+# Ator de conta: processa uma mensagem por vez, estado privado e gravado antes de cada
+# envio ou resposta; ao reiniciar com pending != null, age como em Timeout
 actor Account(id):
-  state = { balance, status = IDLE, pending = null }
+  state = { balance, status = IDLE, pending = null }  # pending = { msg_id, amount, client, since }
 
   on Deposit(amount, msg_id):
-    if seen(msg_id): return Ack(msg_id)              # idempotência
+    if seen(msg_id): reply Ack(msg_id); return       # idempotência
     state.balance += amount
-    remember(msg_id)
+    remember(msg_id, Ack(msg_id))
     reply Ack(msg_id)
 
   on Charge(amount, msg_id):
-    if state.status != IDLE: reply Busy; return      # reentrância explícita
+    if seen(msg_id): reply remembered(msg_id); return            # já concluída: mesma resposta
+    if state.pending != null and state.pending.msg_id == msg_id:
+      reply InProgress(msg_id); return                           # repetida durante a espera
+    if state.status != IDLE: reply Busy; return                  # reentrância explícita
     state.status = AWAITING_AUTH
-    state.pending = msg_id
-    send(auth_service, Authorize(id, amount), reply_to = self, timeout = 2s)
+    state.pending = { msg_id, amount, client = sender, since = now() }
+    authorize()
 
-  on AuthorizeResult(ok, msg_id):
-    if state.status != AWAITING_AUTH or state.pending != msg_id: return   # resposta tardia/duplicada
-    if ok: state.balance -= pending_amount
-    state.status = IDLE
-    reply Result(ok)
+  function authorize():                              # msg_id é a chave de idempotência no serviço
+    send(auth_service, Authorize(id, state.pending.amount, key = state.pending.msg_id),
+         reply_to = self, timeout = 2s)
 
-  on Timeout(msg_id):                                  # espera sempre com tempo-limite
-    if state.pending == msg_id: state.status = IDLE; reply Result(timeout)
+  on AuthorizeResult(outcome, msg_id):               # outcome: APPROVED ou DECLINED, resposta explícita
+    if state.pending == null or state.pending.msg_id != msg_id: return   # duplicada
+    if outcome == APPROVED: state.balance -= state.pending.amount
+    client = state.pending.client
+    remember(msg_id, Result(outcome))
+    state.pending = null; state.status = IDLE
+    send(client, Result(outcome))
+
+  on Timeout(msg_id):                                # resultado desconhecido, não falha
+    if state.pending == null or state.pending.msg_id != msg_id: return   # já concluída
+    if state.status == AWAITING_AUTH:
+      state.status = UNKNOWN
+      send(state.pending.client, InProgress(msg_id))
+    if waiting_time(state.pending) > auth_key_validity:  # repetir depois disso poderia autorizar de novo
+      alert(msg_id); return                              # segue UNKNOWN até resposta ou conciliação
+    after(backoff_with_jitter, RetryAuthorize(msg_id))
+
+  on RetryAuthorize(msg_id):
+    if state.pending != null and state.pending.msg_id == msg_id: authorize()   # mesma chave: não autoriza duas vezes
 
 # Fronteira de E/S: o laço nunca bloqueia
 handler io_loop.on_request(req):
@@ -259,7 +278,7 @@ handler io_loop.on_request(req):
     on result: respond(result) | on overflow: respond_429
 ```
 
-Pontos a observar: filas todas limitadas com transbordo definido; um dono por conta (sem travas); espera com tempo-limite e estado explícito `AWAITING_AUTH` em vez de reentrância implícita; cálculo pesado fora do laço; supervisor com limite de reinícios; idempotência por `msg_id` porque a entrega pode duplicar.
+Pontos a observar: filas todas limitadas com transbordo definido; um dono por conta (sem travas); espera com tempo-limite e estados explícitos `AWAITING_AUTH` e `UNKNOWN` em vez de reentrância implícita; tempo esgotado não é recusa, então o ator repete o pedido com a mesma chave enquanto ela vale no serviço e, depois disso, alerta e segue em `UNKNOWN` até a conciliação; a resposta tardia ainda é aceita; cálculo pesado fora do laço; supervisor com limite de reinícios; idempotência por `msg_id` em depósito, cobrança e autorização porque a entrega pode duplicar.
 
 ## Referências
 
@@ -287,6 +306,6 @@ Pontos a observar: filas todas limitadas com transbordo definido; um dono por co
 - Documentação de princípios de supervisão do mesmo runtime, https://www.erlang.org/doc/system/sup_princ.html — embasa: estratégias de reinício, intensidade de reinícios por janela, tipos de reinício.
 - Documentação de sistemas de atores de um framework, https://doc.akka.io/libraries/akka-core/current/general/actor-systems.html — embasa: hierarquia e supervisão, isolamento (mensagens imutáveis), perigos de bloquear dentro de atores, transparência de localização.
 - Documentação de caixas de mensagens do mesmo framework, https://doc.akka.io/libraries/akka-core/current/typed/mailboxes.html — embasa: risco de caixa ilimitada, caixa limitada com política de transbordo, caixas de prioridade.
-- Documentação de threads virtuais de uma plataforma de execução, https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html — embasa: threads leves M:N, desmontagem em bloqueio, estilo uma-thread-por-requisição, não fazer pool, limitar com semáforo, fixação (pinning), inadequação a CPU, cuidado com dado local à thread.
+- Documentação de threads virtuais de uma plataforma de execução, https://docs.oracle.com/en/java/javase/25/core/virtual-threads.html (versão corrente; a da versão 21, https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html, ainda lista a trava do tipo monitor como causa de fixação) — embasa: threads leves M:N, desmontagem em bloqueio, estilo uma-thread-por-requisição, não fazer pool, limitar com semáforo, fixação (pinning), inadequação a CPU, cuidado com dado local à thread.
 - Documentação do laço de eventos de um runtime, https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick — embasa: fases do laço, thread única com E/S delegada ao kernel, efeito de bloqueio sobre temporizadores, fome de E/S por reagendamento recursivo.
 - Verbete *Communicating sequential processes*, https://en.wikipedia.org/wiki/Communicating_sequential_processes — embasa: encontro síncrono, escolha externa/interna, diferença entre CSP (canais anônimos) e atores (identidades).

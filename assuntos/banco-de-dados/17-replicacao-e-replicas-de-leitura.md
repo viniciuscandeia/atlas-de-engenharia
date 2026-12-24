@@ -61,30 +61,17 @@ Líder único com fluxo ordenado já dá escritas monotônicas e escritas-seguem
 
 ### Quórum (sem líder)
 
-Com *N* cópias, escrita exige *W* confirmações e leitura consulta *R* cópias. Se **R + W > N**, todo conjunto de leitura intersecta todo conjunto de escrita e a leitura vê a última escrita **em condições normais**. A latência é a da mais lenta entre as *R* (ou *W*) consultadas, por isso se usa *R* e *W* menores que *N*. Mecanismos de convergência:
-
-- **Reparo na leitura:** o coordenador vê versões divergentes e reescreve a mais nova nas cópias atrasadas.
-- **Anti-entropia:** processo em segundo plano compara cópias (árvores de hash por faixa de chaves) e sincroniza diferenças.
-- **Quórum frouxo e entrega por dica:** com cópias indisponíveis, escrita vai a outros nós saudáveis, que guardam a mensagem e a devolvem ao dono quando ele volta. Mantém disponibilidade de escrita, mas **remove a garantia de interseção**: R + W > N deixa de impedir leitura velha.
-- **Relógios vetoriais:** distinguem versões sucessoras de versões concorrentes. Concorrentes são devolvidas ao cliente (reconciliação semântica) ou resolvidas por regra.
-
-Mesmo com R + W > N há casos de leitura velha: quórum frouxo, escritas concorrentes resolvidas por relógio de parede, escrita parcialmente falha que não foi desfeita, nó restaurado de cópia antiga. Quórum **não é linearizável** por padrão. Teoria de consistência e consenso: ver o assunto de sistemas distribuídos em [`../`](../).
+Com *N* cópias, escrita exige *W* confirmações e leitura consulta *R* cópias. Com **R + W > N** os conjuntos se intersectam e a leitura encontra a última escrita confirmada em condições normais; a latência é a da mais lenta entre as *R* (ou *W*) exigidas. Efeito operacional: quórum frouxo mantém a escrita disponível, mas remove essa garantia; cópias divergentes dependem de reparo na leitura e de sincronização em segundo plano, que precisam ser monitorados; e quórum **não é linearizável** por padrão. Condições, exceções e mecanismos: ver [quóruns](../sistemas-distribuidos-e-consistencia/09-quoruns.md).
 
 ### Conflitos de escrita (multi-líder e sem líder)
 
-Duas cópias aceitam escritas na mesma linha sem se verem. Estratégias, da mais segura à mais perigosa:
-
-1. **Evitar conflito:** toda escrita de uma entidade vai sempre ao mesmo líder (afinidade por dono, região de origem ou chave). Funciona enquanto a afinidade vale; falha ao trocar de líder.
-2. **Tipos convergentes** (contadores, conjuntos, mapas, texto colaborativo desenhados para fundir sem perda). Resolução determinística e independente de ordem.
-3. **Fusão por regra de negócio** (somar deltas, união de itens, manter ambos e pedir revisão).
-4. **Guardar irmãos** (todas as versões concorrentes) e resolver na leitura ou por revisão humana.
-5. **Última escrita vence** por relógio de parede: converge, mas **descarta escritas silenciosamente** e depende de relógios sincronizados. Só serve para dado onde perda é aceitável (cache, sessão, telemetria).
+Duas cópias aceitam escritas na mesma linha sem se verem. Prefira evitar o conflito: toda escrita de uma entidade vai ao mesmo líder (afinidade por dono, região ou chave), sabendo que a afinidade falha ao trocar de líder. Quando não der, a resolução é decisão de domínio (tipos convergentes, fusão por regra, guardar versões concorrentes); última escrita vence por relógio de parede **descarta escritas silenciosamente**. Estratégias e critérios: ver [conflitos em replicação multi-líder e sem líder](../sistemas-distribuidos-e-consistencia/10-conflitos-em-replicacao-multi-lider-e-sem-lider.md).
 
 Multi-líder acrescenta riscos que o líder único não tem: violação de unicidade e de integridade referencial entre líderes, chaves autogeradas colidindo, gatilhos e restrições avaliados com visão parcial, e ciclos de replicação.
 
 ### Promoção, falha e divisão de cérebro
 
-**Promoção** (failover) transforma uma réplica em novo líder. Passos: detectar falha, escolher candidata, garantir que ela tem todas as escritas confirmadas, torná-la gravável, redirecionar clientes, reconfigurar demais réplicas, **cercar o líder antigo**.
+**Promoção** (failover) transforma uma réplica em novo líder. Passos: detectar falha, **cercar o líder antigo**, escolher candidata, garantir que ela tem todas as escritas confirmadas, torná-la gravável, redirecionar clientes, reconfigurar demais réplicas. O cerco vem primeiro porque, em falso positivo, o líder vivo continua confirmando escritas e invalida qualquer posição já medida.
 
 Riscos do ponto de vista do banco:
 
@@ -94,7 +81,7 @@ Riscos do ponto de vista do banco:
 - **Falso positivo de detecção:** timeout curto demais promove em pico de carga e causa a própria queda.
 - **Líder antigo voltando:** deve ser **descartado ou refeito como réplica** (reclone ou rebobinamento verificado), nunca religado como líder nem simplesmente como réplica sem verificar divergência.
 
-Estratégia de failover, RTO/RPO e DR: ver o assunto de resiliência em [`../`](../). Backup e restauração: ver o assunto de operação e continuidade em [`../`](../).
+Estratégia de failover: ver [detecção de falhas e failover](../resiliencia-e-tolerancia-a-falhas/16-deteccao-de-falhas-e-failover.md). RTO/RPO e DR: ver [recuperação de desastre](../resiliencia-e-tolerancia-a-falhas/19-recuperacao-de-desastre-rto-e-rpo.md). Backup e restauração: ver [estratégia de backup](../ciclo-de-vida-dos-dados/10-estrategia-de-backup.md) e [restore testado](../ciclo-de-vida-dos-dados/11-restore-testado.md).
 
 ### Roteamento de leituras
 
@@ -106,7 +93,7 @@ Leitura pode ir à réplica quando tolera atraso. Leitura que **decide uma escri
 - **Limite de atraso:** réplica com atraso acima do limite sai do conjunto de leitura.
 - **Duas conexões distintas:** pool de escrita e pool de leitura, com a escolha explícita no ponto de uso, nunca "mágica" por inspeção do texto SQL.
 
-Dentro de transação: **uma transação inteira usa um só nó**. Misturar leitura em réplica e escrita no líder na mesma transação lógica quebra o isolamento ([12-transacoes-e-niveis-de-isolamento](./12-transacoes-e-niveis-de-isolamento.md)). Balanceamento de carga genérico: ver o assunto de redes e infraestrutura em [`../`](../).
+Dentro de transação: **uma transação inteira usa um só nó**. Misturar leitura em réplica e escrita no líder na mesma transação lógica quebra o isolamento ([12-transacoes-e-niveis-de-isolamento](./12-transacoes-e-niveis-de-isolamento.md)). Balanceamento de carga genérico: ver [balanceamento de carga](../escalabilidade-e-performance/13-balanceamento-de-carga.md). Garantias de sessão como modelo de consistência: ver [garantias de sessão](../sistemas-distribuidos-e-consistencia/08-garantias-de-sessao.md).
 
 ### Conflito entre replicação e consulta na réplica
 
@@ -121,10 +108,10 @@ Na réplica física a aplicação do fluxo não pode ser pulada. Se uma consulta
 1. **DEVE** tratar toda réplica assíncrona como potencialmente defasada e escrever a aplicação para isso. Porque: o atraso não tem teto garantido e aparece justamente sob carga e falha.
 2. **DEVE** enviar ao líder toda leitura que antecede uma decisão de escrita (ler-modificar-gravar, checar unicidade, saldo, estoque, `SELECT ... FOR UPDATE`). Porque: decidir com dado velho gera escrita incorreta que nenhuma réplica corrige depois.
 3. **DEVE** garantir "ler as próprias escritas" para dados que o próprio usuário acabou de alterar (por token de posição, janela de leitura no líder ou espera pela réplica). Porque: é a anomalia que o usuário mais percebe e reporta como bug.
-4. **DEVE** garantir leituras monotônicas por sessão (afinidade de réplica ou token de posição). Porque: alternar entre réplicas com atrasos diferentes faz dados aparecerem e sumirem.
+4. **DEVE** garantir leituras monotônicas por sessão (token com a maior posição já lida; afinidade de réplica só reduz trocas e não cobre a troca). Porque: alternar entre réplicas com atrasos diferentes faz dados aparecerem e sumirem.
 5. **DEVE** executar cada transação inteira em um único nó. Porque: isolamento e atomicidade só valem dentro de um nó.
 6. **DEVE** definir, por tipo de escrita, o nível de durabilidade exigido (assíncrono, semissíncrono, síncrono por quórum) e documentar a perda máxima aceitável. Porque: o padrão assíncrono perde escritas confirmadas ao falhar o líder.
-7. **DEVE** garantir que o líder antigo seja **cercado** (impedido de aceitar escrita) antes ou no mesmo ato da promoção. Porque: sem cerco, dois líderes divergem e a reconciliação é manual e com perda.
+7. **DEVE** garantir que o líder antigo seja **cercado** (impedido de aceitar escrita) antes de medir posições e escolher a candidata. Porque: sem cerco, dois líderes divergem e a reconciliação é manual e com perda; e posição medida com o líder vivo não inclui o que ele confirmou depois.
 8. **DEVE** promover apenas réplica cuja posição de log alcança todas as escritas confirmadas (síncrona ou de quórum) ou cujo atraso esteja dentro do limite de perda aceito. Porque: promover réplica atrasada transforma atraso em perda definitiva.
 9. **DEVE** monitorar atraso por réplica em **tempo** e em **volume de log**, separando o gargalo em envio (rede/líder), recebimento e aplicação (réplica). Porque: tempo sozinho engana em líder ocioso; bytes sozinhos não dizem o impacto ao usuário.
 10. **DEVE** tirar do conjunto de leitura a réplica cujo atraso excede o limite definido, e voltar a incluí-la só depois de recuperar. Porque: evita servir dados muito velhos sem derrubar o serviço.
@@ -165,7 +152,7 @@ Na réplica física a aplicação do fluxo não pode ser pulada. Se uma consulta
 | Promoção automática | Só com cerco do líder antigo, detecção robusta (vários observadores) e candidata verificada | Promoção manual guiada |
 | Réplica de leitura com muitos cancelamentos de consulta | Aumentar tolerância de aplicação da réplica ou usar feedback ao líder (aceitando inchaço) | Mover consulta longa a réplica dedicada |
 
-> Nota (posição minoritária): parte da literatura de sistemas distribuídos recomenda abandonar replicação assíncrona com promoção automática em favor de replicação baseada em consenso (cada commit exige maioria), que elimina perda e divisão de cérebro por construção. A posição dominante em bancos relacionais de uso geral continua sendo líder único com modos assíncrono/semissíncrono, por custo de latência e simplicidade operacional. Consenso: ver o assunto de sistemas distribuídos em [`../`](../).
+> Nota (posição minoritária): parte da literatura de sistemas distribuídos recomenda abandonar replicação assíncrona com promoção automática em favor de replicação baseada em consenso (cada commit exige maioria), que elimina perda e divisão de cérebro por construção. A posição dominante em bancos relacionais de uso geral continua sendo líder único com modos assíncrono/semissíncrono, por custo de latência e simplicidade operacional. Consenso: ver [consenso e máquina de estados replicada](../sistemas-distribuidos-e-consistencia/12-consenso-e-maquina-de-estados-replicada.md).
 
 > Nota (posição minoritária): em multi-líder, há quem trate conflito como problema resolvido por infraestrutura (última escrita vence). A literatura dominante o trata como decisão de domínio e recomenda evitar o conflito por afinidade antes de resolvê-lo.
 
@@ -182,7 +169,7 @@ Na réplica física a aplicação do fluxo não pode ser pulada. Se uma consulta
 - [ ] Réplicas separadas por finalidade; réplica candidata a promoção não recebe consulta pesada.
 - [ ] Domínios de falha das réplicas definidos (zona/região) e latência de enlace medida.
 - [ ] Forma de replicação escolhida (física ou lógica) e restrições conhecidas (esquema, sequências, objetos grandes, identidade de linha).
-- [ ] Procedimento de promoção: detecção, escolha da candidata, cerco do líder antigo, redirecionamento, reconfiguração.
+- [ ] Procedimento de promoção: detecção, cerco do líder antigo, escolha da candidata, redirecionamento, reconfiguração.
 - [ ] Estratégia para chaves autogeradas após promoção (sem reutilização de identificadores).
 - [ ] Se multi-líder ou sem líder: estratégia de conflito escolhida e testada; unicidade e integridade referencial analisadas.
 - [ ] Retenção máxima de log no líder por réplica lenta configurada.
@@ -236,6 +223,7 @@ Pseudocódigo de roteamento com garantia de ler as próprias escritas e atraso l
 ```text
 // Estado por sessão (cookie assinado, cache de sessão ou cabeçalho)
 sessao.ultima_posicao_escrita   // posição de log retornada pelo líder no último commit da sessão
+sessao.ultima_posicao_lida      // maior posição de log já observada em leitura da sessão
 
 funcao escrever(sessao, operacao):
     tx = lider.iniciar_transacao()
@@ -245,34 +233,52 @@ funcao escrever(sessao, operacao):
 
 funcao ler(sessao, consulta, tolera_atraso: bool):
     se nao tolera_atraso ou dentro_de_transacao_de_escrita:
-        retornar lider.executar(consulta)
+        retornar ler_em(sessao, lider, consulta)
 
+    piso = max(sessao.ultima_posicao_escrita, sessao.ultima_posicao_lida)   // próprias escritas + monotonia
     candidatas = replicas onde saudavel e atraso_bytes < LIMITE_BYTES e atraso_ms < LIMITE_MS
-    // monotonia: preferir a réplica já usada pela sessão
-    preferida = sessao.replica_fixa se sessao.replica_fixa em candidatas
+    se vazio(candidatas): retornar ler_em(sessao, lider, consulta)
 
-    para r em ordenar(candidatas, preferida primeiro):
-        se r.posicao_aplicada >= sessao.ultima_posicao_escrita:
+    // preferir a réplica já usada só evita trocas; quem garante a monotonia é o piso
+    ordenadas = ordenar(candidatas, sessao.replica_fixa primeiro)
+    para r em ordenadas:
+        se r.posicao_aplicada >= piso:
             sessao.replica_fixa = r
-            retornar r.executar(consulta)
+            retornar ler_em(sessao, r, consulta)
 
-    // nenhuma réplica alcançou a posição da sessão
-    se esperar_ate(candidatas[0].posicao_aplicada >= sessao.ultima_posicao_escrita, timeout=50ms):
-        retornar candidatas[0].executar(consulta)
-    retornar lider.executar(consulta)     // último recurso: líder
+    // nenhuma réplica alcançou o piso da sessão
+    se esperar_ate(ordenadas[0].posicao_aplicada >= piso, timeout=50ms):
+        retornar ler_em(sessao, ordenadas[0], consulta)
+    retornar ler_em(sessao, lider, consulta)     // último recurso: líder
 
-// Promoção segura (resumo)
+funcao ler_em(sessao, no, consulta):
+    resultado = no.executar(consulta)
+    // posição lida DEPOIS da consulta: nunca menor que o estado que ela enxergou
+    sessao.ultima_posicao_lida = max(sessao.ultima_posicao_lida, no.posicao_atual())
+    retornar resultado
+
+// Promoção segura (resumo); um único executor por vez
 funcao promover(cluster):
+    // grava uma vez quem é o antigo; na repetição, o líder publicado já pode ser o novo
+    lider_antigo = registrar_se_ausente(promocao_em_curso.lider_antigo, cluster.lider_publicado)
+    // desativar escrita, isolar rede/tomada de energia, revogar acesso; repetir é seguro
+    se nao cercar(lider_antigo): abortar("cerco não confirmado; não promover")
+    // posições só valem daqui em diante: o líder antigo parou de confirmar
     candidatas = replicas onde posicao_recebida >= max(posicao_confirmada_pelo_quorum)
-    se vazio(candidatas) e modo != assincrono_com_perda_aceita:
+    se vazio(candidatas) e modo == assincrono_com_perda_aceita:
+        candidatas = replicas onde atraso está dentro do limite de perda aceito
+    se vazio(candidatas):
+        // o cluster fica sem escrita até decisão humana: é o preço de não perder escrita confirmada
         abortar("nenhuma réplica alcança todas as escritas confirmadas")
-    escolhida = candidata com maior posicao_aplicada, em domínio de falha preferido
-    cercar(lider_antigo)                  // desativar escrita, isolar rede/tomada de energia, revogar acesso
+    escolhida = candidata com maior posicao_recebida; empate: domínio de falha preferido
+    // grava uma vez; se o executor cair e repetir, devolve a mesma escolha em vez de criar outro líder
+    escolhida = registrar_se_ausente(promocao_em_curso.escolhida, escolhida)
     escolhida.aplicar_log_restante()
     escolhida.tornar_gravavel()
     atualizar_servico_de_descoberta(escolhida)
     para r em outras_replicas: r.reapontar_para(escolhida)
     marcar(lider_antigo, "descartar_ou_reconstruir")
+    encerrar(promocao_em_curso)
 ```
 
 Monitoramento mínimo por réplica: atraso em bytes de log (líder − aplicado), atraso em tempo (marcador de tempo gravado periodicamente no líder e lido na réplica), estado da conexão, posição recebida versus aplicada, retenção de log no líder atribuída à réplica, cancelamentos por conflito. Atenção: a réplica pode parecer saudável enquanto a aplicação está parada; alerte pela posição aplicada.
@@ -286,7 +292,7 @@ Monitoramento mínimo por réplica: atraso em bytes de log (líder − aplicado)
 
 **Artigos/papers**
 
-- Giuseppe DeCandia et al., *Dynamo: Amazon's Highly Available Key-value Store*, SOSP 2007 — https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf — embasa: quórum R + W > N, quórum frouxo e entrega por dica, relógios vetoriais, reconciliação semântica, reparo na leitura, anti-entropia com árvores de hash
+- Giuseppe DeCandia et al., *Dynamo: Amazon's Highly Available Key-value Store*, SOSP 2007 — https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf — embasa: quórum R + W > N, quórum frouxo, reparo na leitura, sincronização em segundo plano, versões concorrentes e reconciliação
 - Douglas Terry et al., *Session Guarantees for Weakly Consistent Replicated Data*, 1994 — https://www.cs.cornell.edu/courses/cs734/2000fa/cached%20papers/SessionGuaranteesPDIS_1.html — embasa: definições de ler as próprias escritas, leituras monotônicas, escritas seguem leituras, escritas monotônicas e implementação por vetores de versão
 - Alexandre Verbitski et al., *Amazon Aurora: Design Considerations for High Throughput Cloud-Native Relational Databases*, SIGMOD 2017 — https://www.amazon.science/publications/amazon-aurora-design-considerations-for-high-throughput-cloud-native-relational-databases — embasa: apenas o resumo (replicação via armazenamento compartilhado de redo e failover sem perda); detalhes do corpo não foram lidos
 

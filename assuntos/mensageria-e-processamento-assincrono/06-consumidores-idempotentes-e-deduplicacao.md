@@ -49,9 +49,9 @@ relacionados: [mensageria-e-processamento-assincrono/04-semanticas-de-entrega-e-
 7. **DEVE** confirmar a mensagem também quando a duplicata é detectada. Porque: sem confirmação, o intermediário reentrega indefinidamente e a mensagem vira venenosa ([08](./08-retentativas-no-consumidor-e-mensagens-venenosas.md)).
 8. **DEVE** definir e documentar a janela de retenção do registro com base no maior atraso possível de duplicata (retenção da fila, reprocessamento, reenvio do produtor) e garantir que o registro dure ao menos isso. Porque: expirar antes da última cópia possível reabre a porta à duplicata.
 9. **DEVE** tratar a resposta a uma duplicata como sucesso equivalente ao original (descartar e confirmar, ou reproduzir o resultado), não como erro. Porque: tratar como falha dispara retentativas e DLQ por algo que já deu certo.
-10. **DEVE** propagar uma chave de idempotência determinística (derivada da chave de deduplicação da mensagem) a todo efeito externo que a suporte. Porque: o sistema externo é o único que pode recusar o segundo efeito.
+10. **DEVE** propagar uma chave de idempotência determinística (derivada da chave de deduplicação da mensagem) a todo efeito externo que a suporte, e contar com ela só durante o prazo em que o sistema externo guarda a chave. Para cópia que possa chegar depois (reinjeção da fila morta, replay), **DEVE** guardar localmente o efeito concluído com o identificador externo, por prazo ao menos igual ao da regra 8, e consultá-lo antes de chamar. Porque: o sistema externo é o único que pode recusar o segundo efeito, e deixa de recusá-lo quando esquece a chave.
 11. **DEVERIA** preferir chave de negócio quando a intenção é única no domínio e existe no payload; usar identificador de mensagem quando a mesma intenção pode legitimamente ocorrer várias vezes. Porque: a chave deve ter a mesma granularidade da intenção que não pode repetir.
-12. **DEVERIA** usar escrita condicional por versão ou por maior identificador monotônico por entidade quando o armazenamento não oferece transação multi-registro. Porque: verificação e efeito viram uma única operação atômica sem tabela auxiliar.
+12. **DEVERIA** usar escrita condicional por versão ou por maior identificador monotônico por entidade (este, só quando a mensagem traz o estado completo ou a entrega não pula nenhuma) quando o armazenamento não oferece transação multi-registro. Porque: verificação e efeito viram uma única operação atômica sem tabela auxiliar.
 13. **DEVERIA** armazenar junto da chave um resumo do payload (ou o resultado) quando a repetição com chave igual e conteúdo diferente deve ser detectada. Porque: mesma chave com conteúdo diferente é erro de produtor, não duplicata.
 14. **DEVERIA** limpar o registro por processo em lote, por partição de tempo (descartar partições antigas) ou por TTL do armazenamento. Porque: remoção linha a linha em tabela quente gera contenção e inchaço.
 15. **DEVERIA** medir a taxa de duplicatas detectadas e alertar em variação. Porque: aumento súbito indica problema de confirmação, prazo de processamento curto demais ou produtor reenviando.
@@ -68,12 +68,12 @@ relacionados: [mensageria-e-processamento-assincrono/04-semanticas-de-entrega-e-
 | O efeito é atribuir valor absoluto, upsert por chave de negócio ou apagar por id | Nenhum registro de deduplicação: a semântica já é idempotente | Aplicar uma das linhas abaixo |
 | O efeito é relativo (incrementar, subtrair, anexar) e há banco com transação multi-registro | Tabela de mensagens processadas com chave única, inserida na mesma transação do efeito | Escrita condicional por versão ou por maior id por entidade |
 | Armazenamento sem transação multi-registro (só operação atômica por item) | Guardar o conjunto de ids processados ou o maior id visto dentro do próprio item alterado, com atualização condicional | Mover o estado para armazenamento transacional |
-| Mensagens de uma mesma entidade chegam com identificador monotônico e em ordem por entidade | Guardar maior id por entidade e rejeitar id menor ou igual | Conjunto de ids ou tabela de processadas (não depende de ordem) |
+| Mensagens de uma mesma entidade chegam com identificador monotônico e em ordem por entidade, e nenhuma é ultrapassada (por exemplo, enquanto está na fila morta) | Guardar maior id por entidade e rejeitar id menor ou igual | Conjunto de ids ou tabela de processadas (não depende de ordem) |
 | Há muitos produtores por entidade ou ids não monotônicos | Tabela/conjunto de ids de mensagem | Não usar "maior id visto": descartaria mensagens válidas fora de ordem |
 | A intenção é única no domínio (pedido, pagamento, transferência) | Chave de negócio como chave de deduplicação | Identificador de mensagem gerado pelo produtor |
 | Vários consumidores independentes recebem a mesma mensagem | Chave composta (consumidor, id) | Chave simples só se há um único consumidor lógico |
 | Entregas simultâneas da mesma mensagem a instâncias diferentes | Restrição de unicidade na transação; quem perde a inserção descarta e confirma | Particionar por chave para serializar o processamento ([07](./07-particionamento-ordem-e-grupos-de-consumidores.md)) como reforço, nunca como único mecanismo |
-| O efeito é chamada externa com suporte a chave de idempotência | Enviar chave derivada do id da mensagem em toda tentativa | Registro local de intenção + executor idempotente separado |
+| O efeito é chamada externa com suporte a chave de idempotência | Enviar chave derivada do id da mensagem em toda tentativa; registro local do efeito concluído para cópias que cheguem depois de o externo esquecer a chave | Registro local de intenção + executor idempotente separado |
 | O efeito externo não é idempotente e não aceita chave | Estados "iniciado/concluído" locais, consulta ao externo antes de repetir, e compensação ou revisão manual para o resultado incerto | Trocar o sistema externo ou aceitar e documentar o risco de efeito duplicado |
 | Intermediário oferece deduplicação de publicação | Usar como redução de ruído, mantendo a deduplicação do consumidor | Deduplicação só no consumidor |
 | Mensagens podem ser reprocessadas depois do prazo normal (replay, DLQ) | Janela do registro ≥ prazo de replay, ou replay com identificador novo e semântica idempotente | Replay só com registro correspondente preservado |
@@ -181,20 +181,28 @@ atualizar item
    definir saldo = novo_saldo, ultimo_evento = mensagem.evento_id
    onde ultimo_evento é nulo OU ultimo_evento < mensagem.evento_id
 // condição falsa => duplicata ou mensagem antiga: descartar e confirmar
+// seguro porque a mensagem traz o saldo completo; se trouxesse só a variação, descartar a antiga perderia o efeito
 ```
 
 Efeito externo com registro de intenção e executor idempotente:
 
 ```
 // Passo 1: dentro da transação do consumidor (junto da marca)
-inserir tarefas_externas(chave_idempotencia = "notificar:" + chave, estado = PENDENTE, ...)
+inserir se ausente tarefas_externas(chave_idempotencia = "notificar:" + chave,   // única
+                                    estado = PENDENTE, tentada_em = nulo, ...)
+// a linha concluída é guardada por prazo >= janela de replay: replay tardio encontra a chave e não cria outra
 
 // Passo 2: executor separado, repetível
 para cada tarefa em tarefas_externas onde estado = PENDENTE:
+    se tarefa.tentada_em é nulo:
+        atualizar tarefa definir tentada_em = agora()          // antes da primeira chamada
+    senão se agora() - tarefa.tentada_em >= retencao_da_chave_no_externo - margem:
+        consultar o estado no sistema externo; se já executada, marcar CONCLUIDA; senão, revisão manual
+        continuar                                              // não chamar às cegas
     resposta = sistema_externo.executar(tarefa.dados, chave_idempotencia = tarefa.chave_idempotencia)
-    atualizar tarefa definir estado = CONCLUIDA
+    atualizar tarefa definir estado = CONCLUIDA, id_externo = resposta.id
 // Queda entre executar e atualizar repete a chamada com a MESMA chave;
-// o sistema externo devolve o resultado original em vez de repetir o efeito.
+// enquanto guarda a chave, o sistema externo devolve o resultado original em vez de repetir o efeito.
 ```
 
 Entregas simultâneas: duas instâncias iniciam a transação, ambas tentam inserir a mesma chave; a restrição de unicidade faz uma esperar a outra. Se a primeira confirma, a segunda recebe violação e descarta. Se a primeira reverte, a segunda insere e processa.

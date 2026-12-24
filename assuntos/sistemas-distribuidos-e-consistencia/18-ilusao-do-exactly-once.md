@@ -103,7 +103,7 @@ Se cai antes do commit, tudo é revertido e a releitura reprocessa; se cai depoi
 8. **DEVE** definir a janela de deduplicação a partir do **maior atraso possível de reentrega** (retenção da fila, tempo de parada de consumidor, reprocessamento permitido) com folga, ou usar efeito naturalmente idempotente que dispensa janela. Porque: reentrega fora da janela é tratada como nova.
 9. **DEVE** documentar o que acontece quando a janela expira e como reprocessamentos deliberados evitam reaplicar efeitos. Porque: sem isso o reprocessamento duplica silenciosamente.
 10. **DEVE** usar cerca por época ou geração quando puder haver duas instâncias ativas para a mesma partição de trabalho. Porque: um zumbi escreve depois de substituído e burla a deduplicação por posição.
-11. **DEVE** registrar a intenção antes de chamar um efeito externo e, em resultado desconhecido, consultar o estado externo pelo identificador antes de repetir. Porque: repetir às cegas duplica; não repetir perde.
+11. **DEVE** registrar a intenção antes de chamar um efeito externo e, em resultado desconhecido, consultar o estado externo pelo identificador antes de repetir. Em serviço sem chave de operação, "não encontrado" só autoriza repetir depois de esgotado o prazo máximo de processamento do serviço; antes disso, o resultado continua desconhecido. Porque: repetir às cegas duplica; não repetir perde; e o pedido original ainda pode estar em trânsito quando a consulta chega.
 12. **DEVE** tratar a garantia de um componente como válida somente dentro da fronteira que ele controla e mapear o que fica fora. Porque: a promessa nunca cobre efeito em sistema que não participa da transação.
 13. **DEVERIA** preferir operações naturalmente idempotentes (valor absoluto com versão, definir estado, apagar por chave) a registro de identificadores. Porque: elimina janela de deduplicação e o armazenamento do registro.
 14. **DEVERIA** usar o transporte com deduplicação por produtor e transação (quando existir) como otimização que reduz duplicatas, mantendo a deduplicação na aplicação. Porque: o argumento fim a fim vale; a camada baixa só reduz custo.
@@ -122,7 +122,7 @@ Se cai antes do commit, tudo é revertido e a releitura reprocessa; se cai depoi
 | O efeito é uma escrita absoluta (definir valor, apagar por chave, estabelecer estado) | Use efeito naturalmente idempotente com versão; sem registro de identificadores | Use identificador de operação com registro atômico ao efeito |
 | O efeito está no mesmo armazenamento transacional que o registro | Insira identificador e aplique efeito na mesma transação; identificador duplicado vira repetição, devolva resultado anterior | Use outbox e estado compartilhado com operação condicional; se impossível, trate como efeito externo |
 | Entrada, estado e saída estão no mesmo sistema transacional | Use processamento transacional consumir-processar-produzir; efeito único dentro da fronteira | Reentrega com deduplicação na aplicação |
-| O efeito é uma chamada a serviço externo que aceita chave de operação | Envie o identificador de operação; em resultado desconhecido, repita com a mesma chave | Se o serviço permite consulta, consulte pelo identificador antes de repetir |
+| O efeito é uma chamada a serviço externo que aceita chave de operação | Envie o identificador de operação; em resultado desconhecido, repita com a mesma chave | Se o serviço permite consulta, consulte pelo identificador antes de repetir; "não encontrado" antes do prazo máximo de processamento não autoriza repetir (regra 11) |
 | O serviço externo não aceita chave nem permite consulta | Registre intenção, limite impacto, reconcilie e compense; documente o risco residual | Não prometa efeito único; prefira no máximo uma vez para efeito mais caro duplicado do que perdido |
 | Perder é pior do que duplicar (cobrança, pedido, auditoria) | Pelo menos uma vez com deduplicação | Se duplicar é pior (disparo irreversível, notificação sensível), no máximo uma vez com reconciliação de perdas |
 | A janela de dedup pode ser menor que o atraso máximo de reentrega | Estenda retenção do registro ou use versão no estado que sobrevive à janela | Aceite apenas se a reentrega tardia for impossível por construção (fila com retenção menor que a janela) |
@@ -237,12 +237,15 @@ Chamada externa com resultado desconhecido:
 
 ```
 funcao cobrar_externo(op_id, valor):
-    registrar_intencao(op_id, valor, estado = "PENDENTE")        // transacao local
-    resposta = servico_externo.cobrar(chave = op_id, valor = valor)
+    op = registrar_intencao_se_ausente(op_id, valor, estado = "PENDENTE")   // transacao local
+    se op ja tem resultado: retornar op.resultado
+    resposta = servico_externo.cobrar(chave = op_id, valor = valor)   // chave repetida nao cobra de novo
     se resposta expirou:
-        estado = servico_externo.consultar(chave = op_id)        // nao repetir as cegas
-        se estado desconhecido: agendar reconciliacao; retornar "INCERTO"
-    registrar_resultado(op_id, resposta)
+        resposta = servico_externo.consultar(chave = op_id)           // nao repetir as cegas
+        se resposta nao e definitiva:                // sem resposta, em processamento ou "nao encontrado"
+            agendar reconciliacao; retornar "INCERTO"
+    registrar_resultado(op_id, resposta)             // o estado consultado, nunca a resposta que expirou
+    retornar resposta
 ```
 
 ## Referências

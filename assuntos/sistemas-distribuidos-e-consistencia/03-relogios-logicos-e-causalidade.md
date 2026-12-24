@@ -96,7 +96,7 @@ recebimento de mensagem com (l_m, c_m):
 - Com vetores: tomando em cada nó `i` o vetor `V_i` do último evento dentro do corte, o corte é consistente se e somente se `V_i[j] ≤ V_j[j]` para todo par `i, j` (nenhum nó conhece mais eventos de `j` do que `j` registrou no corte).
 - Estado global registrado em um corte inconsistente pode ser um estado que o sistema nunca poderia ter visitado (efeito sem causa).
 - **Snapshot de Chandy-Lamport** (sem relógio, com marcadores; canais FIFO, sem perda): o iniciador registra seu estado e envia um marcador por cada canal de saída. Ao receber o primeiro marcador num canal `c`, um nó registra seu estado, registra o estado de `c` como vazio, e envia marcadores por todos os canais de saída. Ao receber marcador em outro canal `c'` depois de já ter registrado o estado, registra o estado de `c'` como as mensagens recebidas por `c'` desde o registro do estado até o marcador. O resultado é um estado global consistente (possivelmente nunca visitado exatamente, mas alcançável a partir do estado em que o snapshot começou e que alcança o estado em que terminou).
-- **Snapshot por relógio híbrido**: ler o estado de cada nó no instante lógico `(l, c)` fixo, tomando o último estado com timestamp `≤` esse valor. Como o HLC respeita `→`, o conjunto de eventos com timestamp `≤ t` é fechado à esquerda: o corte é consistente, sem coordenação. Detalhe prático: o nó só pode responder a leitura em `t` depois que seu relógio local passou de `t` (senão ainda pode aceitar eventos com timestamp menor).
+- **Snapshot por relógio híbrido**: ler o estado de cada nó no instante lógico `(l, c)` fixo, tomando o último estado com timestamp `≤` esse valor. Como o HLC respeita `→`, o conjunto de eventos com timestamp `≤ t` é fechado à esquerda: o corte é consistente, sem coordenação. Detalhe prático: o nó só pode responder a leitura em `t` depois que o seu HLC (não apenas `pt()`) passou de `t` e que as escritas já carimbadas com timestamp `≤ t` terminaram; senão, um evento com timestamp menor ou igual a `t` ainda pode aparecer depois da resposta.
 
 ### Relógios físicos, lógicos e híbridos: o que cada um dá
 
@@ -230,7 +230,18 @@ função cobre(vetor, (r, n)) := vetor[r] >= n
 
 Cenário (carrinho): cliente 1 lê vazio, escreve `{leite}` em A: valor `((A,1), {leite})`, vetor `{A:1}`. Cliente 2 lê vazio e escreve `{ovos}` em A com contexto vazio: `n = max(1, 0) + 1 = 2`, ponto `(A,2)`; `ctx[A] = 0 < 1`, então `{leite}` permanece: irmãos `{leite}` e `{ovos}`, vetor `{A:2}`. Cliente 1 escreve `{leite, farinha}` com contexto `{A:1}`: ponto `(A,3)`; remove `{leite}` (coberto), mantém `{ovos}` (`ctx[A] = 1 < 2`). Um cliente que leu os dois irmãos (contexto `{A:3}`), faz o merge e escreve a união: todos são cobertos e restam um único valor. Sem pontos, a segunda escrita em A seria vista como sucessora da primeira e `{leite}` seria perdido, ou o sistema trataria toda escrita em A como concorrente.
 
-Exemplo de HLC em leitura consistente: nó `X` quer ler todos os itens "no instante" `t = (l=100, c=0)`. Cada réplica espera `pt() ≥ 100`, responde com a última versão de timestamp `≤ t` e o conjunto devolvido é um corte consistente, pois nenhum efeito com timestamp `≤ t` tem causa com timestamp `> t`.
+Exemplo de HLC em leitura consistente: nó `X` quer ler todos os itens "no instante" `t = (l=100, c=0)`. Cada item tem um único nó que carimba as suas escritas, e a leitura vai a esse nó, que segue esta ordem:
+
+```
+ler_em(t):
+  se t.l > pt() + desvio_maximo: esperar ou recusar           // mesma proteção da regra 11
+  avançar o HLC como se t tivesse sido recebido em mensagem   // o resultado é sempre > t
+  persistir o HLC avançado (regra 10)
+  esperar terminar toda escrita local já carimbada com timestamp ≤ t
+  devolver, de cada item, a última versão com timestamp ≤ t
+```
+
+Depois do segundo passo, toda escrita nova recebe timestamp `> t`, e a mesma leitura em `t` devolve sempre o mesmo estado. Esperar só `pt() ≥ 100` não basta: um nó com HLC em `(99, k)` e `pt() = 100` responderia à leitura e depois criaria uma escrita com timestamp `(100, 0)`, que pertence ao corte. O conjunto devolvido é um corte consistente, pois nenhum efeito com timestamp `≤ t` tem causa com timestamp `> t`. Ler em réplica que não carimba exige, além disso, saber que todas as escritas com timestamp `≤ t` já chegaram a ela.
 
 ## Referências
 **Livros**

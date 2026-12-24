@@ -253,10 +253,17 @@ Contador de alta frequência (linha quente) com acúmulo em lote:
 -- escrita barata, sem contenção
 INSERT INTO log_visualizacao(objeto_id, em) VALUES (:id, agora)
 
--- lote periódico, atômico (trocar o log por um vazio, agregar o antigo)
+-- lote periódico, um executor por vez
+-- 1. congelar o conjunto a somar; pular se log_antigo tem linhas (lote anterior caiu antes de agregar)
+SE log_antigo está vazio:
+  trocar os nomes log_visualizacao <-> log_antigo   -- atômico; espera as inserções em aberto
+
+-- 2. agregar e esvaziar na mesma transação: ou soma e apaga, ou nada; reexecutar não soma duas vezes
 INICIAR TRANSAÇÃO
-  UPDATE contador_visualizacao c
-     SET valor = valor + (SELECT COUNT(*) FROM log_antigo l WHERE l.objeto_id = c.objeto_id)
+  INSERT INTO contador_visualizacao (objeto_id, valor)
+    SELECT objeto_id, COUNT(*) FROM log_antigo GROUP BY objeto_id
+    EM CONFLITO (objeto_id) ATUALIZAR valor = contador_visualizacao.valor + novo.valor
+  DELETE FROM log_antigo     -- na mesma transação da soma
 CONFIRMAR
 ```
 

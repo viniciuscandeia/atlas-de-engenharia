@@ -63,7 +63,7 @@ Gravar em "cache de página do SO" não é durável contra falha do SO ou do nó
 5. **DEVE** dar a cada mensagem lógica um identificador estável, gerado uma vez, reutilizado em todo reenvio. Porque: é a única base de dedupe que sobrevive a reinício do produtor.
 6. **DEVE** habilitar o modo idempotente do produtor, quando o intermediário o oferecer, e deixar a retentativa a cargo do cliente de publicação, não de laço manual na aplicação. Porque: reenvio manual recebe nova sequência e a dedupe do intermediário não o reconhece.
 7. **DEVE** combinar, para dados importantes: mensagem persistente, destino durável, replicação com fator de pelo menos 3 e confirmação que exija maioria ou conjunto sincronizado, com piso de réplicas sincronizadas de pelo menos 2 (maioria do fator). Porque: cada elemento isolado deixa uma janela de perda.
-8. **DEVE** definir um limite de tempo total para a publicação (da primeira tentativa até desistir) e tratar o estouro como falha explícita para a aplicação. Porque: retentativa sem teto esconde indisponibilidade e acumula memória.
+8. **DEVE** definir um limite de tempo total para a publicação (da primeira tentativa até desistir) e tratar o estouro como falha explícita para a aplicação. Com armazenamento durável local, esse limite vale para cada tentativa, e a pendência gravada tem prazo de vida próprio (horas ou dias), compatível com o tamanho do armazenamento. Porque: retentativa sem teto esconde indisponibilidade e acumula memória; um prazo único e curto descarta o que foi gravado para sobreviver à indisponibilidade.
 9. **DEVE** desabilitar eleição de líder fora do conjunto sincronizado (ou equivalente) para dados que não toleram perda. Porque: promover réplica atrasada descarta mensagens já confirmadas.
 10. **DEVE** escolher e documentar, por fluxo, o comportamento quando o intermediário está indisponível (bloquear, armazenar localmente com teto, ou descartar). Porque: o padrão implícito da biblioteca costuma ser bloquear ou perder sem que ninguém tenha decidido.
 11. **DEVE** ordenar por destino de ordenação (partição, fila) com no máximo uma tentativa em voo por vez, ou usar produtor idempotente que preserva ordem em retentativa, quando a ordem importa. Porque: com várias requisições em voo, a falha da primeira e o sucesso da segunda invertem a ordem após reenvio.
@@ -85,7 +85,7 @@ Gravar em "cache de página do SO" não é durável contra falha do SO ou do nó
 |---|---|---|
 | Perda de uma mensagem é inaceitável | Persistente + replicada + confirmação por maioria/sincronizados + piso de réplicas + sem eleição suja + retentativa com id estável | Nível de confirmação mais barato conforme a tolerância |
 | Perda ocasional é aceitável (métricas, telemetria) | Confirmação mínima ou nenhuma, sem retentativa, lote grande | Subir um nível de confirmação |
-| Latência de publicação é crítica (milissegundos) e a perda tem custo | Confirmação líder-apenas com réplicas síncronas rápidas, aceitar janela residual documentada; ou confirmar em maioria em rede de baixa latência | Aceitar latência extra da replicação |
+| Latência de publicação é crítica (milissegundos) e a perda tem custo | Manter confirmação por maioria/sincronizados e reduzir a latência por outros meios: réplicas em rede de baixa latência, lote curto, confirmação assíncrona | Confirmação só do líder apenas se a perda das últimas mensagens em troca de líder estiver aceita e documentada |
 | Disponibilidade de escrita pesa mais que perda | Eleição fora do conjunto sincronizado e piso baixo, com alarme e reconciliação posterior | Priorizar durabilidade: recusar escrita sem réplicas |
 | Intermediário indisponível e o chamador pode esperar | Bloquear com teto de tempo e devolver erro/pedido de nova tentativa ao chamador | Armazenar localmente |
 | Intermediário indisponível e o chamador não pode esperar, mensagem importante | Gravar em armazenamento durável local ao produtor (com escrita atômica junto ao dado de negócio quando existir, ver outbox em [../sistemas-distribuidos-e-consistencia/](../sistemas-distribuidos-e-consistencia/)) e reenviar depois | Buffer em memória com teto, aceitando perda em queda do processo |
@@ -154,51 +154,56 @@ Gravar em "cache de página do SO" não é durável contra falha do SO ou do nó
 
 ## Exemplo agnóstico
 
-Produtor com id estável, lote, confirmações assíncronas, teto de tempo e buffer persistente local para mensagens importantes.
+Produtor com id estável, teto de tempo por tentativa e buffer persistente local, para mensagens importantes com ordem por chave. Cada chave tem um envio por vez; o lote e o paralelismo vêm de chaves diferentes.
 
 ```text
-estrutura Pendente { id, destino, chave_ordem, corpo, criada_em, tentativas }
+estrutura Pendente { id, destino, chave_ordem, seq_local, corpo, criada_em, estado }
+#   estado: PENDENTE | FALHA
 
 # produtor configurado:
-#   idempotente = verdadeiro
+#   idempotente = verdadeiro            # cobre as retentativas internas do cliente
 #   confirmacao = maioria_ou_sincronizados
-#   teto_publicacao = 30 s
-#   max_em_voo_por_destino = 5 (seguro com idempotência) ou 1 (sem)
+#   teto_tentativa = 30 s               # por envio, com as retentativas internas
+#   vida_maxima_pendencia = 3 dias      # quanto uma indisponibilidade pode durar sem perda
 #   lote: max 500 mensagens ou 20 ms
-#   buffer_local: max 100 MB em disco
+#   buffer_local: em disco, dimensionado para vida_maxima_pendencia
 
 função publicar(msg):
-    p = Pendente(id = novo_id(), ...msg, criada_em = agora())
-    armazenamento_local.gravar(p)            # durável antes de tentar enviar
-    enviar_assincrono(p)
+    p = Pendente(id = novo_id(), ...msg, criada_em = agora(), estado = PENDENTE)
+    armazenamento_local.gravar(p)            # durável, atribui seq_local crescente;
+                                             # buffer cheio: erro explícito ao chamador
+    acionar(despachar, p.destino, p.chave_ordem)
     retornar p.id                            # chamador sabe que está registrada
 
-função enviar_assincrono(p):
-    cliente.enviar(p.destino, p.chave_ordem, p.id, p.corpo,
-                   ao_concluir = resultado -> tratar(p, resultado))
+# no máximo uma execução por (destino, chave_ordem); acionar de novo durante a execução a faz reler o buffer
+função despachar(destino, chave):
+    enquanto existe p = armazenamento_local.primeira(destino, chave, ordem = seq_local):
+        se p.estado == FALHA: retornar       # chave retida: as posteriores esperam a decisão
+        resultado = cliente.enviar(p.destino, p.chave_ordem, p.id, p.corpo, prazo = teto_tentativa)
+        se resultado.ok:
+            armazenamento_local.remover(p.id)          # só então a próxima da chave sai
+            métrica.confirmadas++
+        senão se resultado.erro é permanente (tamanho, autorização, destino inexistente)
+              ou agora() - p.criada_em > vida_maxima_pendencia:
+            armazenamento_local.marcar(p.id, FALHA); alertar(p); retornar
+        senão:                               # conexão, réplicas insuficientes, líder trocando, timeout
+            esperar(backoff_com_jitter)      # repete a mesma mensagem com o mesmo id
 
-função tratar(p, resultado):
-    se resultado.ok:
-        armazenamento_local.remover(p.id)
-        métrica.confirmadas++
-    senão se resultado.erro é transitório (conexão, réplicas insuficientes, líder trocando):
-        se agora() - p.criada_em > teto_publicacao_total:
-            marcar_falha_definitiva(p)       # alarme; decisão de negócio (reprocessar, DLQ local)
-        senão:
-            agendar_reenvio(p)               # mesmo id; backoff em 06 de resiliência
-    senão:                                   # erro permanente (tamanho, autorização, destino inexistente)
-        marcar_falha_definitiva(p)
+# decisão registrada sobre a chave retida
+liberar(p, REENVIAR): estado = PENDENTE, criada_em = agora(); acionar(despachar, ...)
+liberar(p, PULAR):    remover(p.id); acionar(despachar, ...)   # o consumidor verá a falta de p
 
 # na partida do processo:
-para p em armazenamento_local.todos():
-    enviar_assincrono(p)                     # mesmo id; consumidor ou intermediário deduplica
+para (destino, chave) em armazenamento_local.chaves_com_pendencia():
+    acionar(despachar, destino, chave)       # mesmo id; só o consumidor deduplica este reenvio
 
 # consumidor:
-se ja_processado(msg.id): ignorar e confirmar
-senão: processar; registrar(msg.id) na mesma transação do efeito
+em transacao:
+    se inserir_marca_unica(CONSUMIDOR, msg.id): processar(msg)   # violação = duplicata, nada a fazer
+confirmar(msg)
 ```
 
-Pontos a observar: (1) o id nasce antes da primeira tentativa e sobrevive a reinício; (2) a gravação local antecede o envio, então queda do processo não perde nada confirmado ao chamador; (3) o estado "indeterminado" (timeout) cai no ramo transitório e reenvia; (4) falha definitiva é explícita; (5) a dedupe no consumidor cobre o reenvio pós-reinício que o produtor idempotente não cobre. A atomicidade entre o dado de negócio e a gravação local é o problema do outbox, tratado fora deste tópico.
+Pontos a observar: (1) o id nasce antes da primeira tentativa e sobrevive a reinício; (2) a gravação local antecede o envio, então queda do processo não perde nada confirmado ao chamador; (3) o estado "indeterminado" (timeout) cai no ramo transitório e reenvia antes de qualquer posterior da mesma chave; (4) falha definitiva é explícita e retém a chave até uma decisão, para não abrir lacuna em silêncio; (5) todo reenvio feito por este laço, inclusive após reinício, tem nova sequência para o intermediário, então só o consumidor o deduplica. O algoritmo de espera está em [retentativas, backoff e jitter](../resiliencia-e-tolerancia-a-falhas/05-retentativas-backoff-e-jitter.md). A atomicidade entre o dado de negócio e a gravação local é o problema do outbox, tratado fora deste tópico.
 
 Configuração conceitual do destino para dados críticos:
 

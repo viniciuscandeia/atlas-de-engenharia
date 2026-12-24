@@ -186,22 +186,28 @@ Destino analítico (pseudocódigo):
 ```
 -- extração incremental (origem -> destino), a cada N minutos ou contínua
 mudancas = origem.ler_mudancas(desde = ultimo_marcador)     -- ver captura de mudanças
-lote = agrupar(mudancas, tamanho = 100_000 linhas)
-destino.anexar(tabela = fato_item, lote)                    -- nunca linha a linha
-destino.gravar_marcador(max(mudancas.posicao))
+para cada lote em agrupar(mudancas em ordem de posicao, tamanho = 100_000 linhas):
+    em uma operação atômica do destino:
+        anexar(tabela = fato_item, lote)                    -- nunca linha a linha
+        gravar_marcador(max(lote.posicao))
+-- sem operação atômica: anexar e só depois gravar o marcador (ao menos uma vez; queda entre os dois reanexa o lote)
+
+-- consultas leem a visão, nunca a tabela anexada: ela guarda todas as versões de cada item
+visao fato_item_atual = de cada item_id, tomar a linha de maior versao_origem; depois descartar as que têm removido_em
 
 tabela fato_item
   armazenamento = colunar
   particionar por mes(data)
   ordenar por (data, produto_id)
-  colunas: produto_id  codificacao dicionario
+  colunas: item_id     chave de origem
+           produto_id  codificacao dicionario
            data        codificacao delta
            quantidade  inteiro pequeno
            valor       decimal fixo
-           versao_origem, removido_em   -- reconciliar atualização/exclusão
+           versao_origem, removido_em   -- posição da mudança e exclusão; deduplicam por (item_id, versao_origem)
 
 -- controle
-a cada hora: comparar contagem e soma(valor) por dia entre origem e destino
+a cada hora: comparar contagem e soma(valor) por dia entre origem e fato_item_atual
 alertar se atraso > limite_acordado ou divergência > 0
 ```
 

@@ -41,7 +41,7 @@ Ordem tem custo contínuo em throughput e em complexidade operacional. O escopo 
 | Por tenant ou por região | limite agregado por cliente | paralelismo = número de tenants, risco de chave quente |
 | Global | contabilidade com sequência única | um processador, sem paralelismo |
 
-Pergunte, para cada fluxo: "se estas duas mensagens forem trocadas, o estado final fica errado?" Se o estado final é o mesmo (operações comutativas, ou o consumidor guarda versão e descarta a mais antiga), a ordem não é necessária.
+Pergunte, para cada fluxo: "se estas duas mensagens forem trocadas, o estado final fica errado?" Se o estado final é o mesmo (operações comutativas, ou cada mensagem traz o estado completo da entidade e o consumidor descarta a versão mais antiga), a ordem não é necessária.
 
 ## Regras
 
@@ -75,8 +75,8 @@ Pergunte, para cada fluxo: "se estas duas mensagens forem trocadas, o estado fin
 | Chave quente (uma chave domina) | Medir primeiro. Se a ordem por essa chave importa, otimizar o processamento por mensagem e agrupar em lote; se não importa, dividir a chave (sufixo aleatório ou fatiado) | Se tolera ordem parcial, dividir em subchaves e reconciliar na leitura ou no agregador |
 | Precisa de mais paralelismo que partições | Paralelismo por chave dentro do consumidor (regra 11) | Criar nova versão do tópico com mais partições e migrar |
 | Precisa aumentar partições com ordem por chave | Parar produção, drenar consumidores, aumentar, retomar; ou criar novo tópico e migrar com corte controlado | Se a ordem não importa, aumentar a qualquer momento |
-| Mensagem falha repetidamente | Limite de tentativas, depois fila de mensagens mortas e liberar o subfluxo | Se pular é inaceitável, parar o subfluxo e alertar (ver [08](./08-retentativas-no-consumidor-e-mensagens-venenosas.md)) |
-| Mensagens chegam fora de ordem no transporte | Número de sequência por chave e reordenador com buffer e tempo limite | Se a ordem não é essencial, aplicar "última versão vence" por versão |
+| Mensagem falha repetidamente | Limite de tentativas, depois fila de mensagens mortas e liberar o subfluxo, se as seguintes não dependem dela | Se dependem (evento incremental), fila lateral por chave ou parar o subfluxo e alertar (ver [08](./08-retentativas-no-consumidor-e-mensagens-venenosas.md)) |
+| Mensagens chegam fora de ordem no transporte | Número de sequência por chave e reordenador com buffer e tempo limite | Se cada mensagem traz o estado completo da entidade, aplicar "última versão vence"; em evento incremental, descartar a versão menor perde o efeito |
 | Implantações causam redistribuições frequentes | Identidade estável por instância e redistribuição incremental | Reduzir a frequência de reinício, aumentar a tolerância ao silêncio |
 | Cargas distintas disputam o mesmo grupo | Separar por grupos de consumidores ou tópicos (ver [13](./13-prioridade-justica-e-isolamento-de-cargas.md)) | Manter juntos só se perfis de carga são equivalentes |
 
@@ -150,9 +150,9 @@ Saídas, da mais para a menos preservadora de ordem:
 2. **Parada do subfluxo com alerta** quando pular a mensagem seria incorreto (ordem estrita, lançamento financeiro). Aceita atraso até intervenção humana.
 3. **Desvio para fila de mensagens mortas e continuação**: a mensagem sai do fluxo e as seguintes são processadas. Quebra a ordem de **uma** mensagem, aceitável se as seguintes não dependem dela.
 4. **Fila lateral por chave:** a chave com falha passa a ter suas mensagens seguintes desviadas para uma fila de espera, para manter a ordem relativa dessa chave, enquanto outras chaves da partição seguem. Exige estado ("chave bloqueada") e liberação ordenada depois do reprocessamento.
-5. **Versão e "última vence"** quando o consumidor aceita mensagens fora de ordem: a mensagem velha reprocessada depois é descartada pela versão.
+5. **Versão e "última vence"**: a mensagem velha reprocessada depois é descartada pela versão. Válido só quando cada mensagem traz o estado completo da entidade ou é integralmente superada pelas seguintes. Em evento incremental (item adicionado, débito, mudança parcial), o descarte perde o efeito em silêncio: use as saídas 2 ou 4, ou ressincronize a entidade a partir da origem.
 
-Detalhes de classificação de falhas e mensagens venenosas: [08](./08-retentativas-no-consumidor-e-mensagens-venenosas.md). Reprocessamento da fila de mensagens mortas: [09](./09-dead-letter-queue-e-reprocessamento.md). Reprocessar uma mensagem fora de lugar depois de as seguintes terem sido aplicadas **quebra a ordem**: o consumidor precisa de versão ou de tratamento comutativo.
+Detalhes de classificação de falhas e mensagens venenosas: [08](./08-retentativas-no-consumidor-e-mensagens-venenosas.md). Reprocessamento da fila de mensagens mortas: [09](./09-dead-letter-queue-e-reprocessamento.md). Reprocessar uma mensagem fora de lugar depois de as seguintes terem sido aplicadas **quebra a ordem**: só é seguro com tratamento comutativo ou com estado completo versionado.
 
 ## Checklist
 
@@ -196,14 +196,14 @@ Detalhes de classificação de falhas e mensagens venenosas: [08](./08-retentati
 | Um único grupo de mensagens para toda a fila "para garantir a ordem" | Escopo menor: um grupo por entidade; vazão cai a um consumidor efetivo caso contrário |
 | Subfluxo parado por uma mensagem que nunca é concluída | Limite de tentativas e desvio para fila de mensagens mortas; alerta |
 | Retentativa do produtor inverte lotes | Produção idempotente com sequência, ou um envio em voo |
-| Dois serviços publicam para a mesma chave e o estado final oscila | Um produtor por chave, ou versão por entidade e "última versão vence" |
+| Dois serviços publicam para a mesma chave e o estado final oscila | Um produtor por chave, ou, se a mensagem traz o estado completo, versão por entidade e "última versão vence" |
 | Chave baseada em país, tenant grande ou tipo de evento | Chave de maior cardinalidade (entidade), ou composta |
 | Confirmação automática periódica enquanto o trabalho está pendente em segundo plano | Confirmar manualmente após conclusão (marca d'água); perda silenciosa de mensagens caso contrário |
 | Exigência de "ordem global" sem análise | Voltar ao escopo mínimo; mover a invariante para um único dono |
 
 ## Exemplo agnóstico
 
-Consumidor de uma partição com executor por chave, marca d'água e tratamento de revogação. Pseudocódigo neutro.
+Consumidor de uma partição com executor por chave, marca d'água, fila lateral por chave e tratamento de revogação. As mensagens são incrementais: só a versão seguinte à última aplicada pode ser aplicada. Se cada uma trouxesse o estado completo, a condição seria `m.versao > ultima` e a lacuna seria inofensiva. Pseudocódigo neutro.
 
 ```
 const N_TRABALHADORES = 8
@@ -226,15 +226,42 @@ função trabalhador(t):
   loop:
     (partição, m) = fila[t].proximo()
     se partição não é mais minha: continue       # revogada
-    tentar:
-      se m.versao <= ultima_versao_aplicada(m.chave):
-        descartar como duplicata ou fora de ordem   # idempotência
+    tratar(m); drenar(m.chave)
+    concluir(partição, m.deslocamento)     # tudo que veio de m já está durável
+  # se tratar ou drenar terminar em INDISPONIVEL: pausar a partição, esperar a sondagem
+  # e repetir com a mesma m, sem concluir (tópico 08)
+
+função tratar(m):
+  tentar até K vezes, com espera crescente:
+    transação:
+      inserir (m.chave, versao 0) se ausente              # sem linha não há o que travar
+      ultima = ler_e_travar_ultima_versao(m.chave)
+      se m.versao <= ultima:
+        contar("versao_descartada")                       # já aplicada: nenhuma versão foi pulada
+      senão se m.versao > ultima + 1:                     # lacuna: falta uma anterior
+        fila_lateral.inserir_se_ausente(m.chave, m.versao, m, RETIDA)
+        contar("lacuna")                                  # alerta se a chave não drenar no prazo
       senão:
-        aplicar(m)                               # efeito atômico com a versão
-    falhou_definitivamente após K tentativas:
-      enviar_para_fila_de_mensagens_mortas(m)
-      alertar(m.chave)
-    concluir(partição, m.deslocamento)
+        aplicar(m); gravar_ultima_versao(m.chave, m.versao)
+  falhou nas K vezes:
+    se disjuntor_aberto(): retornar INDISPONIVEL          # a falha não é da mensagem
+    fila_lateral.gravar(m.chave, m.versao, m, FALHOU)     # as próximas da chave caem na lacuna e esperam
+    alertar(m.chave)
+
+função drenar(chave):                      # também chamada pelo operador depois da correção
+  loop:
+    transação:
+      ultima = ler_e_travar_ultima_versao(chave)
+      fila_lateral.apagar(chave, versões <= ultima)
+      p = fila_lateral.ler(chave, ultima + 1)
+      se p é nulo ou p.estado == FALHOU: retornar         # espera a versão que falta ou a correção
+      aplicar(p); gravar_ultima_versao(chave, p.versao); fila_lateral.apagar(chave, p.versao)
+    falhou nas K vezes:
+      se disjuntor_aberto(): retornar INDISPONIVEL
+      marcar p como FALHOU; alertar(chave); retornar
+
+# correção: FALHOU volta a RETIDA e drenar(chave), ou ressincronizar a entidade a partir da origem
+# e gravar a versão do estado copiado como última; nunca pular a versão sem isso
 
 função concluir(partição, d):
   pendentes.remove(d); concluidos.add(d)
@@ -259,7 +286,8 @@ Produtor, lado do envio:
 ```
 função publicar(evento):
   chave  = evento.id_da_entidade             # nunca tipo de evento
-  versao = proxima_versao_da_entidade(chave) # sequência por entidade
+  versao = proxima_versao_da_entidade(chave) # sequência por entidade, atribuída na transação da mudança;
+                                             # versão atribuída e nunca publicada vira lacuna permanente (ver 05)
   enviar(topico, chave, {versao, ...evento}, idempotente=true, envios_em_voo<=5)
 ```
 

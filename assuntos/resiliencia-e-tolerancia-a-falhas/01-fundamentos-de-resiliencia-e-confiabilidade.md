@@ -26,7 +26,7 @@ Propriedades que importam no projeto:
 - **Falha é relativa à especificação.** Sem um critério de "serviço correto" (incluindo latência aceitável), não há como declarar falha. Resposta lenta demais é falha quando a especificação traz prazo.
 - **Defeitos podem ser de projeto, operação, físicos ou humanos; transitórios, intermitentes ou permanentes.** A estratégia muda: transitório admite retentativa; permanente exige substituição ou reparo; de projeto exige remoção.
 
-Quatro **meios** para obter dependabilidade (termo guarda-chuva do campo): **prevenção de defeitos** (processo, revisão, rigor), **tolerância a defeitos** (detecção de erro e recuperação), **remoção de defeitos** (teste, verificação) e **previsão de defeitos** (estimar presença e consequências). Este assunto trata do terceiro e do segundo meio na operação: aceitar que prevenção e remoção nunca são completas e projetar para o que sobra.
+Quatro **meios** para obter dependabilidade (termo guarda-chuva do campo): **prevenção de defeitos** (processo, revisão, rigor), **tolerância a defeitos** (detecção de erro e recuperação), **remoção de defeitos** (teste, verificação) e **previsão de defeitos** (estimar presença e consequências). Este assunto trata sobretudo do segundo meio (tolerância) e, na análise de modos de falha, do quarto (previsão): aceitar que prevenção e remoção nunca são completas e projetar para o que sobra.
 
 ### Atributos
 
@@ -85,7 +85,7 @@ Aproximação útil para valores altos: as indisponibilidades **somam** (U_total
 - O serviço próprio a 99,99% com cinco dependências críticas a 99,99%: ≈ 99,94%. Nenhuma das partes é pior que o alvo e o conjunto fica 6 vezes pior.
 - Um serviço **nunca** é mais disponível que a interseção de suas dependências críticas.
 
-**Regra do nove extra.** Para que as dependências críticas sejam ruído e não o fator dominante, cada uma precisa de aproximadamente um nove a mais que o alvo do serviço (alvo 99,99% implica dependências a 99,999%). A conta sai do orçamento: com 5 a 10 dependências críticas únicas, cada uma pode consumir 1/10 a 1/20 do orçamento total. Não se multiplica um nove extra por nível de profundidade na árvore de dependências: contam-se as **dependências críticas únicas** (N), cada uma contribuindo 1/N, em qualquer profundidade, e uma dependência que aparece por vários caminhos conta uma vez.
+**Regra do nove extra.** Para que as dependências críticas sejam ruído e não o fator dominante, cada uma precisa de aproximadamente um nove a mais que o alvo do serviço (alvo 99,99% implica dependências a 99,999%). A conta sai do orçamento: reserve uma parte (por exemplo, metade) para o próprio serviço e divida o restante pelas N dependências críticas únicas. Um nove a mais (1/10 do orçamento cada) só fecha essa conta com até 5 dependências; acima disso, exija mais que um nove ou reduza N. Não se multiplica um nove extra por nível de profundidade na árvore de dependências: contam-se as **dependências críticas únicas**, em qualquer profundidade, e uma dependência que aparece por vários caminhos conta uma vez.
 
 **Componentes em paralelo (redundância ativa).** O serviço funciona se pelo menos uma de N réplicas funciona. Com falhas independentes:
 
@@ -151,7 +151,7 @@ Pontos de partida para escolher uma meta:
 1. **DEVE** distinguir defeito, erro e falha em análises, requisitos e código de tratamento. Porque: tratamento difere por degrau (prevenir ativação, detectar e conter erro, mascarar falha); misturar os termos leva a corrigir sintomas.
 2. **DEVE** definir "serviço correto" (incluindo prazo de resposta) para cada fluxo crítico antes de falar em disponibilidade. Porque: sem critério de correção não existe falha mensurável.
 3. **DEVE** calcular o teto de disponibilidade a partir das dependências críticas únicas antes de prometer uma meta. Porque: o serviço não supera a interseção de suas dependências críticas.
-4. **DEVE** tratar cada dependência crítica como orçamento de indisponibilidade (≈ 1/N do total) e exigir dela, ou mitigar, aproximadamente um nove a mais que o alvo. Porque: dependências somam indisponibilidade e dominam o resultado.
+4. **DEVE** tratar cada dependência crítica como consumidora do orçamento de indisponibilidade: separar a parte do próprio serviço (por exemplo, metade), dividir o restante por N e exigir de cada dependência essa cota, ou mitigar (até 5 dependências, equivale a cerca de um nove a mais que o alvo). Porque: dependências somam indisponibilidade e dominam o resultado.
 5. **DEVE** mitigar toda dependência que não atinge o nível exigido (cache de capacidade, falhar aberto quando seguro, degradação graciosa, desacoplamento por fila) ou revisar a meta publicada. Porque: o descompasso será corrigido por um incidente se não for corrigido por projeto.
 6. **DEVE** tratar a falha como evento normal em todo código que atravessa rede, disco ou processo: assumir que qualquer chamada falha, tem prazo e pode ter resultado desconhecido. Porque: em escala, falhas parciais ocorrem continuamente.
 7. **DEVE** medir MTTR de ponta a ponta como o usuário percebe (detecção + mobilização + diagnóstico + mitigação). Porque: otimizar só a fase de conserto ignora a maior parte do tempo perdido.
@@ -263,7 +263,8 @@ funcao paralelo(a, n):                       # n replicas realmente independente
 funcao viavel(meta, a_proprio, deps):
     retorne teto_serie(a_proprio, deps) >= meta
 
-teto_serie(0,9999, [0,99999]*5)  = 0,9999 × 0,99995 ≈ 0,99985   # cabe em 99,99% com folga pequena
+teto_serie(0,99995, [0,99999]*5) = 0,99995 × 0,99995 ≈ 0,99990  # cabe no limite: orcamento proprio de ~26 min/ano
+teto_serie(0,9999, [0,99999]*5)  = 0,9999 × 0,99995 ≈ 0,99985   # nao cabe: o proprio servico ja consome o orcamento inteiro
 teto_serie(0,9999, [0,999]*5)    = 0,9999 × 0,99501 ≈ 0,99491   # nao cabe: mitigar ou revisar a meta
 ```
 
