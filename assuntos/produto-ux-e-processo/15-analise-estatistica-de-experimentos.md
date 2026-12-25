@@ -34,7 +34,7 @@ Desenho do experimento, escolha de métrica e cálculo de tamanho de amostra fic
 
 - *Sequencial em grupos* (group sequential): número finito de análises pré-planejadas; o orçamento de α é gasto em fronteiras (por exemplo, fronteiras conservadoras no início, como as do tipo O'Brien-Fleming, que exigem evidência muito forte cedo e quase α no final).
 - *Valores-p e ICs "sempre válidos"* (always valid): processos de valor-p que controlam o erro de tipo I em qualquer instante de parada escolhido com base nos dados, o que permite monitoramento contínuo. Construídos a partir de testes de razão de verossimilhança sequenciais com mistura sobre alternativas (mSPRT). Custo: intervalos mais largos em cada instante que o equivalente de horizonte fixo; ganho: parada precoce quando o efeito é grande.
-- *Regra de passeio aleatório simples*: com tamanho máximo N pré-fixado, para-se quando a diferença acumulada entre sucessos do tratamento e do controle atinge ~2√N (unilateral, α = 5%); funciona melhor com baixas taxas de conversão (≲10%) e economiza amostra para efeitos pequenos, mas pode gastar mais que o horizonte fixo quando não há efeito.
+- *Regra de passeio aleatório simples*: fixa-se antes N, o **total de conversões** (tratamento T + controle C, não o número de usuários) em que o teste termina sem vencedor. Para-se antes se T − C atingir 2√N (unilateral, α = 5%) ou, no teste bilateral, se |T − C| atingir 2,25√N. Supõe divisão 50/50. Tende a economizar amostra quando 1,5·p + δ < 36% (p = conversão base, δ = MDE como ganho relativo; 10% a mais de conversões é δ = 0,10); sem efeito, costuma gastar mais que o horizonte fixo.
 
 **Comparações múltiplas.** Ao testar m hipóteses (métricas × variantes × segmentos × momentos), a chance de pelo menos um falso positivo cresce: com m testes independentes a α, ≈ 1 − (1 − α)^m. Dois alvos de controle:
 
@@ -102,7 +102,7 @@ A estimativa do efeito permanece não viesada porque a randomização torna X in
 | Há prior informativo legítimo e custos assimétricos | Análise bayesiana com perda esperada | Frequentista com limiar de relevância prática |
 | Pergunta é "qual segmento responde" | Pré-especificar, corrigir multiplicidade, teste de interação | Tratar como hipótese; replicar antes de agir |
 | IC inclui zero e o limiar de relevância | Resultado inconclusivo: aumentar amostra ou aceitar incerteza | Decidir por custo de errar, não por p |
-| IC inteiro acima do limiar de relevância | Lançar | Se IC cruza o limiar mas é positivo: decisão de negócio explícita |
+| IC inteiro acima do limiar de relevância | Lançar | Se IC cruza o limiar mas é positivo: decisão de negócio explícita, de preferência já escrita na regra (exemplo em [14](./14-fundamentos-de-experimentacao-e-testes-a-b.md)) |
 
 > Nota (posição minoritária): defensores da abordagem bayesiana (por exemplo, o guia do autor do site de referência listado abaixo) afirmam que as fórmulas bayesianas dispensam tamanho de amostra pré-fixado e permitem parar a qualquer momento. A leitura dominante na literatura frequentista é que isso vale para a validade da probabilidade posterior sob o prior assumido, mas não para a taxa de erro de longo prazo da regra de decisão; por isso esta base recomenda calibrar por simulação (regra 19). Outra posição minoritária: alguns times dispensam a correção de multiplicidade para métricas secundárias e a tratam como informativas; adote isso só se essas métricas nunca dispararem decisão de lançamento sozinhas.
 
@@ -211,7 +211,7 @@ senão se modo == "sequencial_sempre_valido":
 **Blogs**
 
 - Evan Miller, *How Not To Run an A/B Test* — https://www.evanmiller.org/how-not-to-run-an-ab-test.html — embasa: problema da espiada, exemplo de 26% de falsos positivos, regra n ≈ 16σ²/δ², recomendação de não reportar significância durante o teste.
-- Evan Miller, *Sequential A/B Testing* — https://www.evanmiller.org/sequential-ab-testing.html — embasa: regra sequencial de passeio aleatório, fronteira ~2√N, limitações com altas taxas de conversão.
+- Evan Miller, *Sequential A/B Testing* — https://www.evanmiller.org/sequential-ab-testing.html — embasa: regra sequencial de passeio aleatório, N como total de conversões, fronteiras 2√N (unilateral) e 2,25√N (bilateral), regra 1,5p + δ < 36%.
 - Microsoft Research, *Deep Dive Into Variance Reduction* — https://www.microsoft.com/en-us/research/articles/deep-dive-into-variance-reduction/ — embasa: equivalência de CUPED com regressão ajustada, multiplicador efetivo de tráfego 1/(1 − R²), distinção entre ajuste e tratamento de extremos.
 
 **Sites/guias de referência**

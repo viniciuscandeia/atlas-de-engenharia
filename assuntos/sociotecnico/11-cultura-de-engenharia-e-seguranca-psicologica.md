@@ -57,7 +57,7 @@ Um estudo interno amplo de times numa grande empresa de tecnologia concluiu que 
 14. **EVITAR** competição interna entre membros ou times (ranking individual, bônus relativo) em trabalho que exige colaboração. Porque: inibe a transferência de conhecimento e a ajuda mútua que sustentam times saudáveis.
 15. **DEVE** tratar exceções de processo como dívida visível: toda exceção (pular revisão, desabilitar teste, ignorar alerta) tem dono, motivo registrado e prazo para reverter. Porque: desvio sem registro vira norma por inércia.
 16. **DEVERIA** manter "inquietação crônica": reconhecer que sistemas operam degradados, que ausência de acidente não prova segurança, e perguntar periodicamente "o que estamos tolerando que antes não toleraríamos?". Porque: é a defesa contra a deriva gradual.
-17. **DEVE** medir cultura e satisfação por pesquisa periódica anônima e agir sobre os resultados de forma visível. Porque: percepção não se obtém de telemetria; pesquisa sem consequência destrói a confiança no próprio instrumento.
+17. **DEVE** medir cultura e satisfação por pesquisa periódica anônima, publicada só para recortes com pelo menos 5 respostas (time menor é agregado ao grupo acima; ver [medição, regra 7](./13-fundamentos-e-medicao-da-experiencia-do-desenvolvedor.md)), e agir sobre os resultados de forma visível. Porque: percepção não se obtém de telemetria; pesquisa sem consequência destrói a confiança no próprio instrumento.
 18. **DEVE** garantir patrocínio da liderança sênior e tratar cultura além do time local. Porque: o time não consegue ser mais seguro que o ambiente que pune seus líderes por transparência.
 19. **DEVERIA** mudar cultura começando por comportamentos e práticas concretas (feedback rápido, responsabilidade compartilhada por produção, experimentação com tempo dedicado, reconhecimento de trabalho de melhoria). Porque: crença segue comportamento, não o contrário.
 20. **EVITAR** tratar segurança psicológica como "ausência de conflito". Porque: times seguros discordam mais e melhor; o objetivo é conflito de ideias sem custo interpessoal.
@@ -71,7 +71,7 @@ Um estudo interno amplo de times numa grande empresa de tecnologia concluiu que 
 | Métrica melhorou mas o resultado real não | Suspeitar de Goodhart: investigar como o número foi obtido; trocar ou combinar a métrica | Manter, com revisão agendada |
 | Incidente ocorreu | Investigar condições do sistema, tornar a conversa segura e registrar ações | Se houve violação deliberada ou negligência reincidente, tratar à parte, com critérios conhecidos antecipadamente |
 | Alerta, teste ou etapa de revisão foi desligado "temporariamente" | Registrar exceção com dono e prazo; reverter ou formalizar como decisão | Sem registro, tratar como normalização do desvio e abrir ação |
-| Time tem hora extra recorrente | Reduzir escopo, aumentar capacidade ou renegociar prazo; investigar causa-raiz da demanda | Se for pico pontual e voluntário, limitar duração e compensar |
+| Time tem hora extra recorrente | Reduzir escopo, aumentar capacidade ou renegociar prazo; investigar causa-raiz da demanda | Se for pico pontual, limitar a duração, registrar as horas e pagar ou compensar conforme a lei e o acordo coletivo locais; ser voluntário não dispensa isso. No Brasil, em regra: até 2 horas extras por dia, adicional de pelo menos 50% ou compensação acordada, e 11 horas de descanso entre jornadas (CLT, arts. 59 e 66) |
 | Discordância técnica sendo suprimida em reuniões | Pedir crítica por escrito antes da reunião, convidar a pessoa mais júnior a falar primeiro, líder fala por último | Manter formato, com retrospectiva sobre quem falou |
 | Time tem alta segurança mas baixo desempenho | Elevar clareza de metas e padrões, tornar o desempenho visível, desafiar | Manter e proteger o que funciona |
 | Time tem baixa segurança e padrões altos | Priorizar reparo de segurança (resposta ao erro, reconhecimento) antes de elevar mais a pressão | Se ambos baixos, reconstruir significado e clareza de propósito |
@@ -155,7 +155,7 @@ diagnostico_de_metrica(time):
     # uso: conversa de diagnóstico; proibido: bônus ou ranking individual
 ```
 
-Pesquisa de cultura (seis afirmações, escala de 1 a 7, anônima, média por time, tendência trimestral):
+Pesquisa de cultura (seis afirmações, escala de 1 a 7, anônima, média por time só com 5 respostas ou mais, senão agregada ao grupo acima; tendência trimestral):
 
 ```
 1. Informação é buscada ativamente.
@@ -188,5 +188,6 @@ Pesquisa de cultura (seis afirmações, escala de 1 a 7, anônima, média por ti
 **Sites/guias de referência**
 
 - DORA, "Generative organizational culture" — https://dora.dev/capabilities/generative-organizational-culture/ — embasa: tabela de Westrum, questionário de seis itens, relação com desempenho, melhoria por mudança de comportamento e armadilhas.
+- Brasil, Consolidação das Leis do Trabalho (Decreto-Lei 5.452/1943, texto compilado) — https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm — embasa: limite e pagamento de horas extras, compensação (art. 59) e descanso entre jornadas (art. 66). Há categorias e acordos com regra própria: confirme com o jurídico.
 - DORA, "Job satisfaction" — https://dora.dev/capabilities/job-satisfaction/ — embasa: satisfação prediz desempenho organizacional, escolha de ferramentas pelo time, tempo para melhoria e adaptação, medição por pergunta direta.
 - Nielsen Norman Group, "Campbell's Law" — https://www.nngroup.com/articles/campbells-law/ — embasa: métrica ponderada em decisões é manipulada, exemplos de distorção e mitigação por métricas combinadas e dados qualitativos.

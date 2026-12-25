@@ -62,7 +62,7 @@ E pelo estágio: estratégia (generativo: descobrir direção), design (formativ
 12. **DEVE** separar o consentimento de gravação (áudio, vídeo) do consentimento de participação. Porque: o participante pode aceitar participar e recusar ser gravado.
 13. **EVITAR** consentimento "guarda-chuva" para estudos futuros indefinidos. Porque: perde especificidade e não é informado.
 14. **DEVE** tratar menores e pessoas sem capacidade plena exigindo consentimento do responsável além do assentimento do participante. Porque: não podem consentir sozinhos.
-15. **DEVE** parar a sessão e descartar os dados se o participante retirar o consentimento, e repetir o lembrete de desistência no início e no fim. Porque: a retirada só é real se for fácil e respeitada.
+15. **DEVE** parar a sessão e descartar os dados, inclusive cópias derivadas e as entregues a terceiros, se o participante retirar o consentimento, e repetir o lembrete de desistência no início e no fim. Porque: a retirada só é real se for fácil e respeitada.
 16. **DEVERIA** coletar o mínimo de dados pessoais necessário para gerenciar a participação, separar a identidade do participante do conteúdo dos achados e compartilhar apenas com quem precisa. Porque: o achado raramente precisa do nome; reduzir identificação reduz risco. Retenção e direitos do titular seguem a política geral em [ciclo de vida dos dados](../ciclo-de-vida-dos-dados/).
 17. **DEVE** registrar cada achado como unidade com observação, evidência (trecho de vídeo, áudio, captura ou texto) e etiquetas, com link para o estudo de origem. Porque: achado sem evidência não pode ser verificado nem reavaliado.
 18. **DEVE** manter fato separado de interpretação: fatos são observações sem opinião; interpretação vive no insight, que referencia os fatos. Porque: misturar impede refutar um insight com dado novo.
@@ -74,6 +74,7 @@ E pelo estágio: estratégia (generativo: descobrir direção), design (formativ
 24. **DEVE** definir, ao democratizar, o que não especialistas podem conduzir, o treinamento exigido, os modelos obrigatórios, o ponto de revisão e quem apoia. Porque: pesquisa mal feita leva a design ruim e erode a confiança na pesquisa.
 25. **DEVERIA** reservar pesquisadores experientes para escolha de método, definição de perguntas e estudos quantitativos ou complexos, e delegar estudos táticos e de baixo risco. Porque: concentra a expertise onde o erro custa mais.
 26. **EVITAR** começar a operação por ferramenta. Porque: sem estratégia e processo, a ferramenta automatiza o caos. Comece por projetos pequenos e focados, ligados a objetivos de negócio.
+27. **DEVE** registrar o destino de cada cópia de evidência que sai do repositório (relatório, apresentação, clipe, ferramenta de terceiro). Porque: a retirada de consentimento só alcança as cópias conhecidas; a propagação segue [ciclo de vida dos dados](../ciclo-de-vida-dos-dados/07-propagacao-da-exclusao-e-eliminacao-definitiva.md).
 
 ## Decisões
 
@@ -88,7 +89,7 @@ E pelo estágio: estratégia (generativo: descobrir direção), design (formativ
 | Estudo de pesquisador e participante tem relação pessoal ou comercial | Use moderador sem vínculo ou reforce que críticas são bem-vindas | Aceite o viés e registre-o no relatório |
 | Participante é menor ou vulnerável | Consentimento do responsável mais assentimento | Se não houver como obter, não recrute |
 | Estudo exige dado sensível ou gravação de vídeo com rosto | Consentimento específico, acesso restrito, prazo curto de retenção | Se dispensável, não grave |
-| Teste A/B ou análise de uso rotineiro sem contato direto | Aviso na política de uso; consentimento individual geralmente dispensável | Se há contato direto ou dado adicional, consentimento |
+| Teste A/B ou análise de uso rotineiro sem contato direto | Aviso na política de uso; o consentimento *de pesquisa* (ético) geralmente é dispensável. A base legal do tratamento continua obrigatória: registrar qual hipótese se aplica, respeitar a recusa de rastreamento na atribuição e na coleta, e conferir a regra do mercado atendido para identificadores no aparelho. Ver [ciclo de vida dos dados](../ciclo-de-vida-dos-dados/01-fundamentos-do-ciclo-de-vida-dos-dados.md) e [segurança por design](../seguranca-por-design/) | Se há contato direto ou dado adicional, consentimento |
 | Repositório tem poucos estudos isolados | Pasta padronizada com índice, plano e relatório por estudo | Muitos estudos, times e canais: repositório com achados atômicos e taxonomia |
 | Pergunta é tática e de baixo risco | Não especialista conduz, com modelo e revisão | Pergunta estratégica, de método ou quantitativa: pesquisador conduz ou orienta de perto |
 | Time sem pesquisador | Treino, modelos, regras de uso do acesso a participantes e apoio externo pontual | Com pesquisadores: horário de atendimento e revisão |
@@ -122,7 +123,7 @@ E pelo estágio: estratégia (generativo: descobrir direção), design (formativ
 
 - [ ] A amostra realizada corresponde ao perfil planejado, e desvios estão registrados.
 - [ ] Todo participante tem prova de consentimento ligada aos seus dados.
-- [ ] Dados de quem retirou o consentimento foram descartados.
+- [ ] Dados de quem retirou o consentimento foram descartados, com cópias derivadas removidas e confirmação de cada terceiro.
 - [ ] Cada achado tem evidência e estudo de origem.
 - [ ] Fatos não carregam interpretação; insights citam os fatos.
 - [ ] Etiquetas seguem a taxonomia; duplicatas e sinônimos tratados.
@@ -181,6 +182,7 @@ Consentimento
 Evidencia
   id, estudo_id, tipo (video|audio|captura|texto), trecho_inicio, trecho_fim, uri
   id_participante_pseudonimo                                   # sem nome
+  copias[] (destino, responsavel, data)                        # relatorio, clipe, ferramenta de terceiro
 
 Fato                                 # imutavel; sem interpretacao
   id, estudo_id, evidencia_id, observacao, etiquetas[]
@@ -208,9 +210,17 @@ funcao aprovarPedido(pedido):
 # Rotina de retirada de consentimento
 funcao retirarConsentimento(id_participante, estudo_id):
     marcar consentimento.retirado_em = agora
+    abrir pedido de eliminacao com uma sub-tarefa por copia        # ver ciclo-de-vida-dos-dados/07
+    para cada terceiro em consentimento.terceiros_processadores:
+        pedir eliminacao; registrar a confirmacao
+    para cada copia em evidencias do participante no estudo:
+        remover, ou trocar por versao sem o participante
+    para cada fato apoiado nessas evidencias:
+        se a observacao tem citacao literal ou detalhe que identifica: reescrever sem isso ou eliminar
+        se nao restou outra evidencia: marcar "sem evidencia"
     descartar dados brutos, evidencias e anotacoes ligadas ao participante no estudo
-    marcar fatos que dependiam exclusivamente dessas evidencias como "sem evidencia"
-    registrar a retirada sem guardar o conteudo
+    backups: deixar expirar e reaplicar a eliminacao apos restore
+    concluir so quando todas as sub-tarefas confirmarem; registrar a retirada sem guardar o conteudo
 ```
 
 ## Referências
@@ -238,4 +248,5 @@ funcao retirarConsentimento(id_participante, estudo_id):
 
 - GOV.UK Service Manual, "Getting users' consent for research" — https://www.gov.uk/service-manual/user-research/getting-users-consent-for-research — embasa: folha de informação, prova de consentimento ligada ao dado, retirada, quem processa os dados.
 - GOV.UK Service Manual, "Find user research participants" — https://www.gov.uk/service-manual/user-research/find-user-research-participants — embasa: fontes de participantes, incentivos, inclusão, viés, 4 a 8 participantes por rodada, minimização de dados.
+- Lei 13.709/2018 (LGPD), arts. 7º, 10, 18 (§ 6º) e 37 — https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm — embasa: todo tratamento exige uma hipótese legal, com registro das operações, e a eliminação é comunicada a quem recebeu os dados.
 - ResearchOps Community — https://researchops.community — embasa: definição de ResearchOps como pessoas, mecanismos e estratégias, e recursos da comunidade (repositórios, toolkit).

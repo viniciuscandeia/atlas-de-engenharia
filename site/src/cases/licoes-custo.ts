@@ -688,7 +688,7 @@ export const escalarSozinho = {
       short: 'Sozinho',
       title: 'Máquinas que ligam e desligam sozinhas',
       body: [
-        'O provedor liga e desliga instâncias sozinho, por uma regra: "se a CPU média passar de 60%, liga mais; se ficar abaixo de 30% por um tempo, desliga". De madrugada, ficam 2; numa abertura comum, a regra sobe até 5.',
+        'O provedor liga e desliga instâncias sozinho, por uma regra: "se a CPU média passar de 60%, liga mais; se ficar abaixo de 30% por um tempo, desliga". De madrugada, ficam 2; numa abertura comum, a regra sobe até 5. Os 60% contam com várias no ar: com só 2 perto disso, a queda de uma afoga a outra. No tráfego normal não há esse risco, porque cada uma das 2 fica em ≈ 9%.',
         'Com a regra, a média do mês fica em ≈ 2,4 instâncias: 2,4 × R$ 600 ≈ **R$ 1.440**, contra R$ 2.400 das 4 fixas.',
       ],
       conceitos: [

@@ -37,7 +37,7 @@ relacionados: [sociotecnico/13-fundamentos-e-medicao-da-experiencia-do-desenvolv
 8. **DEVE** medir o onboarding em agregado por coorte (mediana e percentis), nunca para ranquear indivíduos. Porque: uso individual faz as pessoas esconderem dificuldades e corrompe o sinal.
 9. **DEVE** medir antes de mudar o processo e comparar coortes. Porque: sem linha de base não se sabe se uma mudança ajudou.
 10. **DEVERIA** escolher a primeira tarefa com: escopo pequeno, valor real, critério de aceite claro, risco baixo (reversível, atrás de testes ou de chave de funcionalidade), toque em mais de um componente do caminho de entrega e revisor definido. Porque: ensina o sistema sem custo de erro alto.
-11. **DEVERIA** progredir por degraus: mudança trivial até produção (semana 1), funcionalidade pequena em par (semana 2), âncora em uma história (semanas 3–5), dono de uma área (por volta de 60 dias), alguém que já integrou o próximo (por volta de 90). Porque: autonomia crescente e explícita reduz ansiedade e superaquecimento.
+11. **DEVERIA** progredir por degraus: mudança trivial até produção (semana 1), funcionalidade pequena em par (semana 2), âncora em uma história (semanas 3–5), referência do time para uma área, como responsável principal ou secundário (por volta de 60 dias; o dono continua sendo o time, ver [06](./06-ownership-de-codigo-e-servicos.md) e [17](./17-distribuicao-de-conhecimento-em-times.md)), alguém que já integrou o próximo (por volta de 90). Porque: autonomia crescente e explícita reduz ansiedade e superaquecimento.
 12. **DEVERIA** parear em trabalho real nas duas primeiras semanas, com rodízio entre pessoas, e usar revisão de código sombra (o novato revisa antes do revisor e compara). Porque: transfere conhecimento tácito e convenções que não estão escritas.
 13. **DEVERIA** dar revisão cuidadosa e didática ao primeiro PR relevante. Porque: ensina convenções e infraestrutura compartilhada, e o tom define como a pessoa pedirá ajuda.
 14. **DEVERIA** aplicar plantão e suporte em degraus: observar, acompanhar como copiloto por semanas, só então assumir sozinho. Porque: exposição gradual a produção protege o sistema e a pessoa.
@@ -142,7 +142,7 @@ D3-5 mudanca trivial real, em par, ate producao   (marco: encanamento ok)
 S2   funcionalidade pequena, em par; revisao sombra de PR
 S3-5 ancora em uma historia; primeira revisao feita em PR de outra pessoa
 D30  conversa de feedback; "onde fica X?" cai; primeira mudanca independente nao trivial
-D60  dono de uma area; 10o PR integrado (referencia)
+D60  referencia do time para uma area, com um segundo responsavel; 10o PR integrado (referencia)
 D90  pesquisa de percepcao; ja ajudou a integrar o proximo
 
 MEDICAO (por coorte, agregada)

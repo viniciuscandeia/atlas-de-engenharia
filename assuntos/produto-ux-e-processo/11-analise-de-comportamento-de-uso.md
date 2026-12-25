@@ -84,7 +84,7 @@ Quase todo produto acaba decaindo no longo prazo; o objetivo prático é: se dec
 21. **DEVERIA** tratar toda conclusão de coorte como gerador de hipótese e registrar o próximo passo (experimento, entrevista, revisão de sessões). Porque: análise que termina no gráfico não muda decisão.
 22. **EVITAR** comparar retenção com um "número bom" universal. Porque: o mesmo percentual significa coisas diferentes por categoria, frequência de uso e fase do produto; comparar com pares comparáveis e com o histórico próprio.
 23. **EVITAR** otimizar o produto para coortes de adotantes iniciais como se representassem o mercado. Porque: adotantes iniciais costumam reter mais e não representam o usuário seguinte.
-24. **EVITAR** relatórios de retenção sem data de corte de maturidade. Porque: coortes recentes têm células incompletas que parecem piora; marcar células ainda imaturas ou excluí-las.
+24. **EVITAR** relatórios de retenção sem data de corte de maturidade. Porque: coortes recentes têm células incompletas que parecem piora; marcar células ainda imaturas ou excluí-las. Na retenção ilimitada, comparar toda coorte com o mesmo horizonte de observação: sem ele, a coorte antiga teve mais tempo para voltar e a recente parece pior mesmo com comportamento igual.
 25. **EVITAR** tratar queda de retenção como pior quando houve mudança de mix de entrada (novo canal, novo país). Porque: o mix de entrada altera o agregado sem que o produto tenha piorado.
 
 ## Decisões
@@ -163,7 +163,7 @@ eventos(usuario_id, tipo_evento, ocorrido_em)
 usuarios(usuario_id, entrou_em, canal, plano)
 ```
 
-Retenção ilimitada ("N ou depois") por coorte semanal, produto de uso semanal, evento crítico = `valor_entregue`:
+Retenção ilimitada ("N ou depois") por coorte semanal, com horizonte fixo H = 8 semanas, produto de uso semanal, evento crítico = `valor_entregue`:
 
 ```sql
 -- semana de entrada de cada usuário
@@ -172,29 +172,32 @@ WITH base AS (
          date_trunc('week', entrou_em) AS semana_coorte
   FROM usuarios
 ),
--- última semana com evento crítico de cada usuário
-ultima AS (
-  SELECT usuario_id,
-         max(date_trunc('week', ocorrido_em)) AS ultima_semana
+-- semanas em que cada usuário teve evento crítico
+ativas AS (
+  SELECT DISTINCT usuario_id,
+         date_trunc('week', ocorrido_em) AS semana_ativa
   FROM eventos
   WHERE tipo_evento = 'valor_entregue'
-  GROUP BY usuario_id
 )
 SELECT b.semana_coorte,
        n.k AS semanas_desde_entrada,
        count(*) AS tamanho_coorte,
-       avg(CASE WHEN u.ultima_semana >= b.semana_coorte + n.k * INTERVAL '7 days'
+       -- voltou em alguma semana entre k e k + 8 (mesmo horizonte para toda coorte)
+       avg(CASE WHEN EXISTS (
+             SELECT 1 FROM ativas a
+             WHERE a.usuario_id = b.usuario_id
+               AND a.semana_ativa BETWEEN b.semana_coorte + n.k * INTERVAL '7 days'
+                                      AND b.semana_coorte + (n.k + 8) * INTERVAL '7 days')
                 THEN 1.0 ELSE 0.0 END) AS retencao_n_ou_depois
 FROM base b
-LEFT JOIN ultima u USING (usuario_id)
 CROSS JOIN (VALUES (0),(1),(2),(4),(8),(12)) AS n(k)
--- somente células maduras: a semana da coorte + k já terminou
-WHERE b.semana_coorte + n.k * INTERVAL '7 days' + INTERVAL '7 days' <= current_date
+-- somente células maduras: o horizonte inteiro (semana k + 8) já terminou
+WHERE b.semana_coorte + (n.k + 8 + 1) * INTERVAL '7 days' <= current_date
 GROUP BY b.semana_coorte, n.k
 ORDER BY b.semana_coorte, n.k;
 ```
 
-Regras embutidas: coorte pelo tempo relativo à entrada; tamanho da coorte ao lado do percentual; células imaturas excluídas; evento crítico em vez de login. Para a versão limitada (no período exato N), troque a condição por `u.semana_ativa = b.semana_coorte + k semanas`, usando a tabela de semanas ativas por usuário. Repita a consulta com `GROUP BY canal` e confirme que a direção da tendência é a mesma em cada canal antes de aceitar a leitura agregada.
+Regras embutidas: coorte pelo tempo relativo à entrada; tamanho da coorte ao lado do percentual; células sem o horizonte completo excluídas; evento crítico em vez de login. Para a versão limitada (no período exato N), troque o `BETWEEN` por `a.semana_ativa = b.semana_coorte + k semanas`; a célula fica madura quando a semana k termina. Repita a consulta com `GROUP BY canal` e confirme que a direção da tendência é a mesma em cada canal antes de aceitar a leitura agregada.
 
 Validação de um comportamento inicial candidato (pseudocódigo):
 

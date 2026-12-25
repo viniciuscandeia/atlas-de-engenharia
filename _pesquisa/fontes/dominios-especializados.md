@@ -26,10 +26,14 @@ Limites conhecidos da pesquisa: nenhum livro de referência teve o texto dos cap
 |-----|---------|--------|
 | https://spinroot.com/gerard/pdf/P10.pdf | 01 | Holzmann, Power of Ten: poucas regras verificáveis, sem recursão, laços limitados, sem alocação dinâmica após a inicialização |
 | https://research.google/pubs/the-tail-at-scale/ | 01, 02 | The Tail at Scale: latência de cauda em requisição e resposta distinta de garantia de prazo (só o abstract) |
-| https://www.cs.unc.edu/~anderson/teach/comp790/papers/mars_pathfinder_long_version.html | 02 | Caso Mars Pathfinder: inversão de prioridade, vigilante de prazo, correção por herança |
+| https://www.math.unipd.it/~tullio/RTS/2009/SRL-1990.pdf | 02 | Sha, Rajkumar e Lehoczky (1990), texto aberto em 2026-12-25: herança bloqueia até min(n, m) seções críticas; teto, no máximo uma, sem deadlock |
+| https://www.cs.unc.edu/~anderson/teach/comp790/papers/mars_pathfinder_long_version.html | 02 | Caso Mars Pathfinder: inversão de prioridade, vigilante de prazo, correção por herança; reinício visto antes do pouso e não reproduzido (reaberta em 2026-12-25) |
 | https://www.rfc-editor.org/rfc/rfc7228.html | 03 | Classes de dispositivos restritos, energia e estratégias de comunicação |
 | https://www.rfc-editor.org/rfc/rfc9019.html | 03 | Arquitetura de atualização de firmware, manifesto, anti-retrocesso e recuperação |
 | https://www.rfc-editor.org/rfc/rfc7252.html | 03 | Mensagens confirmáveis, retransmissão com recuo e cabeçalho curto (leitura parcial) |
+| https://www.rfc-editor.org/rfc/rfc7959.html | 03 | Transferência em blocos para o protocolo restrito |
+| https://www.rfc-editor.org/rfc/rfc8613.html | 03 | Segurança de objeto fim a fim |
+| https://www.rfc-editor.org/rfc/rfc9175.html | 03 | Frescor da requisição e proteção contra amplificação |
 | https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html | 03 | Níveis de garantia, sessão persistente e validade de mensagem (leitura parcial) |
 | https://gafferongames.com/post/deterministic_lockstep/ | 04 | Lockstep, determinismo, entradas redundantes |
 | https://gafferongames.com/post/floating_point_determinism/ | 04 | Ponto flutuante e determinismo entre máquinas |
@@ -41,6 +45,7 @@ Limites conhecidos da pesquisa: nenhum livro de referência teve o texto dos cap
 | https://www.rfc-editor.org/rfc/rfc8216 | 05 | Modelo de playlist, duração alvo, janela deslizante, regras entre variantes, cifragem de segmento |
 | https://web.stanford.edu/class/cs244/papers/sigcomm2014-video.pdf | 05 | Adaptação por buffer (reserva e colchão), VBR, partida; o PDF veio binário e o conteúdo foi lido pela versão HTML do pré-impresso |
 | https://arxiv.org/html/1401.2209 | 05 | Texto do algoritmo baseado em buffer e resultados do teste A/B |
+| https://arxiv.org/abs/1905.01517 | 06 | Sun et al. (só o resumo): OT e CRDT seguem a mesma abordagem geral de transformação |
 | https://www.inkandswitch.com/essay/local-first/ | 06 | Local-first: réplica primária, offline, conflito na mesma propriedade, histórico, limites |
 | https://martin.kleppmann.com/2019/03/25/papoc-interleaving-anomalies.html | 06 | Anomalia de intercalação; convergência não basta; errata |
 | https://martin.kleppmann.com/2020/04/27/papoc-list-move.html | 06 | Mover elementos em listas: duplicação ao remover e reinserir |
@@ -52,8 +57,8 @@ Limites conhecidos da pesquisa: nenhum livro de referência teve o texto dos cap
 | https://gafferongames.com/post/fix_your_timestep/ | 01, 04 | Passo fixo, acumulador, espiral da morte, interpolação, determinismo |
 | https://betterembsw.blogspot.com/ | 01, 03 | Análise estática, avisos de compilador, revisão por pares, dívida técnica e longevidade de produto em embarcados |
 | https://groups.google.com/g/mechanical-sympathy/c/icNZJejUHfE/m/BfDekfBEs_sJ | 02 | Omissão coordenada: exemplo numérico e remédio |
-| https://interrupt.memfault.com/blog/device-firmware-update-cookbook | 03 | DFU separado, bootloader imutável, marca de validade, contador de boot |
-| https://interrupt.memfault.com/blog/firmware-watchdog-best-practices | 03 | Cão de guarda de hardware e software, causa de reinício |
+| https://interrupt.nordicsemi.com/blog/device-firmware-update-cookbook | 03 | DFU separado, bootloader imutável, marca de validade, contador de boot (lido no endereço antigo, interrupt.memfault.com; o novo respondeu 403 em 2026-12-25) |
+| https://interrupt.nordicsemi.com/blog/firmware-watchdog-best-practices | 03 | Cão de guarda de hardware e software, causa de reinício (lido no endereço antigo; o novo respondeu 403 em 2026-12-25) |
 | https://memfault.com/blog/ota-testing-101-the-ultimate-guide/ | 03 | Testes de OTA, falhas injetadas, ondas e critérios de promoção |
 | https://memfault.com/blog/ota-update-checklist-for-embedded-devices/ | 03 | Coortes, monitoramento, reversão e delta |
 | https://gafferongames.com/post/what_every_programmer_needs_to_know_about_game_networking/ | 04 | Três modelos de rede e quando usar cada um |
@@ -70,6 +75,7 @@ Limites conhecidos da pesquisa: nenhum livro de referência teve o texto dos cap
 | https://www.mux.com/articles/qoe | 05 | Métricas de QoE e ações associadas |
 | https://streamingmedia.com/Articles/Editorial/Featured-Articles/How-Netflix-Pioneered-Per-Title-Video-Encoding-Optimization-108547.aspx | 05 | Crítica à escada fixa e método por título |
 | https://www.figma.com/blog/how-figmas-multiplayer-technology-works/ | 06 | Servidor autoritativo por documento, registrador por propriedade, posição fracionária, ciclos, offline, desfazer |
+| https://www.figma.com/blog/realtime-editing-of-ordered-sequences/ | 06 | Posição em cadeia de precisão arbitrária; posição única para a segunda inserção no mesmo ponto |
 | https://tiny.cloud/blog/real-time-collaboration-ot-vs-crdt | 06 | Comparação OT × CRDT em texto rico e escolha de produção |
 | https://dev.to/beefedai/crdt-vs-ot-choosing-the-right-collaboration-algorithm-50io | 06 | Critérios de escolha, tombstones, instantâneos, presença separada, híbrido (fonte de prática, não primária) |
 | https://edgegap.com/blog/game-backend-deep-dive-overwatch-2016-netcode-architecture-rollback | 04 | Resumo secundário: taxa de ciclo, relógio do cliente, ajuste de ritmo (indicativo) |
@@ -88,9 +94,19 @@ Limites conhecidos da pesquisa: nenhum livro de referência teve o texto dos cap
 | https://docs.aws.amazon.com/iot/latest/developerguide/device-shadow-document.html | 03 | Modelo desejado, reportado e delta; versionamento do documento de estado |
 | https://uptane.org/learn-more/threat | 03 | Ataques de retrocesso, congelamento, mix-and-match e comprometimento de chave |
 | https://en.wikipedia.org/wiki/The_Power_of_10:_Rules_for_Developing_Safety-Critical_Code | 03 | As dez regras de código crítico |
+| https://en.wikipedia.org/wiki/Flash_memory | 03 | Resistência típica de 10 mil a 100 mil apagamentos, até 1 milhão |
+| https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act | 03 | Datas de vigência do regulamento europeu |
+| https://digital-strategy.ec.europa.eu/en/policies/cra-reporting | 03 | Prazos de notificação (24 h e 72 h) |
+| https://www.gov.uk/government/publications/the-uk-product-security-and-telecommunications-infrastructure-product-security-regime | 03 | Regime britânico: vigência e três requisitos |
+| https://webstore.iec.ch/en/publication/5515 | 03 | IEC 61508 (só a página do catálogo) |
+| https://webstore.iec.ch/en/publication/22794 | 03 | IEC 62304 (só a página do catálogo) |
+| https://webstore.iec.ch/en/publication/34421 | 03 | IEC 62443-4-2 (só a página do catálogo) |
+| https://www.faa.gov/regulations_policies/advisory_circulars/index.cfm/go/document.information/documentID/1032046 | 03 | AC 20-115D, que cita a DO-178C |
+| https://www.etsi.org/deliver/etsi_en/303600_303699/303645/ | 03 | Diretório de versões da ETSI EN 303 645 |
+| https://misra.org.uk/ | 03 | MISRA C (só a página oficial) |
 | https://github.com/pond3r/ggpo | 04 | Rollback como execução especulativa de entradas previstas |
 | https://en.wikipedia.org/wiki/Discrete-event_simulation | 04 | Lista de eventos, salto de relógio, réplicas, aquecimento |
-| https://developer.apple.com/documentation/http-live-streaming/hls-authoring-specification-for-apple-devices | 05 | Segmento de 6 s, quadro-chave a cada 2 s, razão entre degraus, margens de taxa, janela ao vivo, partes da baixa latência |
+| https://developer.apple.com/streaming/hls-authoring-specification-for-apple-devices.html | 05 | Segmento de 6 s, quadro-chave a cada 2 s, tabela de exemplo de taxas (sem razão fixa entre degraus), margens de taxa, janela ao vivo, partes da baixa latência |
 | https://howvideo.works/ | 05 | Vocabulário de processamento, papel de origem e CDN, multi-CDN, medição de qualidade |
 | https://web.dev/articles/media-session | 05 | Integração do player com controles do sistema (uso marginal) |
 | https://en.wikipedia.org/wiki/Operational_transformation | 06 | Fundamentos de OT, TP1/TP2, servidor central, desfazer em grupo, Ellis e Gibbs |
@@ -108,7 +124,7 @@ Limites conhecidos da pesquisa: nenhum livro de referência teve o texto dos cap
 
 ### 02 sistemas-de-tempo-real
 - Nenhum livro teve o texto aberto: Buttazzo só catálogo (Springer exigiu login); Liu, Kopetz e Burns e Wellings por conhecimento consolidado.
-- PDFs de Liu e Layland e de Wilhelm et al. bloqueados (403) ou ilegíveis; Sha et al., Vestal e Liu e Layland por conhecimento consolidado, com confirmação parcial na Wikipedia.
+- PDFs de Liu e Layland e de Wilhelm et al. bloqueados (403) ou ilegíveis; Vestal e Liu e Layland por conhecimento consolidado, com confirmação parcial na Wikipedia.
 - PDF de Burns, Baruah e Guo (2016) baixado mas ilegível; criticidade mista apoiada em resultados de busca e conhecimento consolidado.
 - Wiki de tempo real da Linux Foundation retornou 403; palestra de Gil Tene no YouTube falhou; substituídos pelo post do Mechanical Sympathy.
 - The Tail at Scale: só o abstract; técnicas de tolerância à cauda (requisições com cobertura) não citadas por falta de texto aberto.
@@ -122,26 +138,28 @@ Limites conhecidos da pesquisa: nenhum livro de referência teve o texto dos cap
 - Padrão Uptane deu 404; só o modelo de ameaças foi aberto, sem detalhe de chaves offline e limiar de assinaturas (apoiado em conhecimento consolidado e no RFC 9019).
 - Página do livro de White na O'Reilly deu 403; Interrupt "ota-for-embedded-systems" deu 404; MQTT v5 e RFC 7252 lidos só em parte por truncamento.
 
+- Conferência de 2026-12-25: norma automotiva de segurança funcional (403) e texto do regulamento europeu no EUR-Lex não abriram; não citados como conferidos.
+
 ### 04 jogos-e-simulacao
 - Página da Valve Developer Community e PDF de Bernier (GDC 2001) retornaram 403; não citados.
 - Livros de Gregory, Glazer e Madhav e Law não abertos nem citados; Fabian só com o índice lido.
 - Palestra de Ford (GDC 2017) só com a descrição da sessão; detalhes numéricos de taxa de ciclo e ajuste de ritmo vêm de resumo secundário (Edgegap), indicativo.
 - A página do GGPO não detalha requisitos (estado salvável, determinismo); essa parte vem de conhecimento consolidado.
-- Valores de ajuste (teto de 200 a 250 ms de rebobinagem, taxas de ciclo de 20 a 30) são heurísticas sem fonte aberta direta.
+- Valores de ajuste (teto de rebobinagem de 200 ms, taxas de ciclo de 20 a 30) são heurísticas sem fonte aberta direta.
 
 ### 05 midia-e-streaming-de-audio-e-video
-- O livro de Jan Ozer (Video Encoding by the Numbers) não foi aberto; citado por conhecimento consolidado, e o espaçamento dos degraus é confirmado pelo guia de autoria da Apple e pelas fontes sobre escada por título. O livro de Grigorik foi aberto (hpbn.co, gratuito pelo autor), cumprindo o mínimo de 1 livro sem depender do citado.
+- O livro de Jan Ozer (Video Encoding by the Numbers) não foi aberto; citado por conhecimento consolidado, e o espaçamento dos degraus segue a tabela de exemplo do guia de autoria da Apple e as fontes sobre escada por título. O livro de Grigorik foi aberto (hpbn.co, gratuito pelo autor), cumprindo o mínimo de 1 livro sem depender do citado.
 - O post original da Netflix sobre escada por título retornou 403; o método foi embasado pelo artigo da Streaming Media e pelo blog da Mux.
 - O Google Books pediu CAPTCHA e não foi contornado.
 - O PDF do paper de buffer (SIGCOMM 2014) veio como binário comprimido; o conteúdo foi lido pela versão HTML do pré-impresso no arXiv, que traz o mesmo núcleo. A versão do SIGCOMM pode ter diferenças de detalhe.
 - A RFC 8216 foi lida só até a seção 6.2.4, porque a página foi truncada; as responsabilidades do cliente (6.3) ficaram sem leitura direta.
 - A ISO/IEC 23009-1 (DASH) não foi aberta, por ser paga; o formato é citado só por conhecimento geral e pelo site howvideo.works. A página da Mux sobre assinatura de URL e DRM e as buscas por métricas de QoE retornaram 404 em algumas URLs. As regras de proteção de conteúdo e de cache se apoiam em resultado de busca e na página multi-DRM da Mux, sem confirmação em fonte primária aberta (a DASH-IF Security Guidelines apareceu na busca mas não foi aberta).
-- Os valores de meta de QoE (travamento abaixo de 1%, falhas abaixo de 0,5%, saídas antes do início abaixo de 5%) vêm de guias de fornecedor e estão marcados no texto como referência a calibrar.
+- Meta de QoE: só a de travamento (abaixo de 1%, melhores em 0,5% ou menos) está na fonte; as de falha e de saída antes do início saíram do texto em 2026-12-25 por falta de fonte.
 - O texto cita HLS, DASH, CMAF e WebRTC como nomes de formatos padronizados do domínio, o que pode ser lido como tensão com a regra de agnosticismo; nomes de fornecedores e de DRM ficaram só em Referências.
 
 ### 06 colaboracao-em-tempo-real
 - Texto do livro DDIA cap. 5 não acessível: Google Books bloqueou com CAPTCHA, o O'Reilly retornou 403 e os PDFs do ScyllaDB vieram em binário ilegível. Citado como não aberto, por conhecimento consolidado, com confirmação nas demais fontes.
 - Papers de Ellis e Gibbs (1989) e Sun et al. (1998) não foram abertos diretamente; a Wikipedia sobre OT foi usada como confirmação, e as três propriedades seguem a literatura consolidada.
-- PDFs do arXiv (Sun, OT × CRDT), da Prakash e Knister (desfazer seletivo) e a FAQ de OT de Sun (HTTP 500) não puderam ser lidos. O desfazer seletivo foi redigido por conhecimento consolidado, pela Wikipedia e pelo Figma, sem citar essas URLs.
+- PDFs do arXiv (Sun, OT × CRDT; em 2026-12-25 só o resumo foi lido), da Prakash e Knister (desfazer seletivo) e a FAQ de OT de Sun (HTTP 500) não puderam ser lidos. O desfazer seletivo foi redigido por conhecimento consolidado, pela Wikipedia e pelo Figma, sem citar essas URLs.
 - Escala por documento quente, roteamento sticky e fencing de escritor não têm fonte aberta que detalhe o tema; o Figma só indica um processo por documento. O restante é conhecimento consolidado, sem fonte aberta própria.
 - A fonte dev.to é de prática, não primária. Há 4 tipos de fonte (livro, artigo, blog, site), mas o livro não foi lido em texto.

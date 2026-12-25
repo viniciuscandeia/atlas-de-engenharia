@@ -131,7 +131,7 @@ relacionados: [sociotecnico/06-ownership-de-codigo-e-servicos, sociotecnico/16-o
 
 ## Exemplo agnóstico
 
-Cálculo simples de fator ônibus por área a partir do histórico de alterações, seguido de decisão de ação. O indicador de autoria combina quem criou, quanto contribuiu e quanto outros alteraram depois (peso decrescente por alteração alheia). Os coeficientes são exemplos e devem ser calibrados com o levantamento do time.
+Cálculo simples de fator ônibus por área a partir do histórico de alterações, seguido de decisão de ação. O indicador de autoria combina quem criou, quanto contribuiu e quanto outros alteraram depois (peso decrescente por alteração alheia). Os coeficientes são os do artigo de origem (Avelino et al.); calibre com o levantamento do time.
 
 ```
 # Entrada: para cada arquivo, lista de (pessoa, nº de alterações, criou?, nº de alterações de outros)
@@ -141,29 +141,32 @@ função autoria(pessoa, arquivo):
     primeira = 1 se pessoa criou o arquivo senão 0
     próprias = alterações da pessoa no arquivo
     alheias  = alterações de outras pessoas no arquivo
-    retorna  a*primeira + b*log(1 + próprias) - c*log(1 + alheias)     # a, b, c: calibrar
+    retorna  BASE + 1.098*primeira + 0.164*próprias - 0.321*ln(1 + alheias)   # BASE = 3.293
 
 função autores_do_arquivo(arquivo):
     pontos = { p: autoria(p, arquivo) para p em pessoas_ativas }
+    se pontos é vazio: retorna {}               # ninguém ativo: arquivo órfão
     máx = máximo(pontos)
-    retorna { p | pontos[p] >= 0.75 * máx }     # quase tão forte quanto o maior
+    # dois cortes: forte em relação ao maior E em termos absolutos.
+    # sem o segundo, quem fez uma alteração marginal vira "autor" de arquivo que ninguém domina
+    retorna { p | pontos[p] > 0.75 * máx e pontos[p] >= BASE }
 
 função fator_onibus(área):
     arquivos = arquivos_da(área)
+    se arquivos é vazio: retorna sem_dado
     autores = { f: autores_do_arquivo(f) para f em arquivos }
     removidos = {}
     laço:
-        # remove quem mais é autor de arquivos ainda cobertos
-        p = pessoa_com_mais_arquivos_cobertos(autores, removidos)
-        removidos += p
         órfãos = contar(f em arquivos onde autores[f] - removidos é vazio)
-        se órfãos / tamanho(arquivos) > 0.5: retorna tamanho(removidos)
+        se órfãos / tamanho(arquivos) > 0.5: retorna tamanho(removidos)   # 0 = área já sem autores
+        # remove quem mais é autor de arquivos ainda cobertos
+        removidos += pessoa_com_mais_arquivos_cobertos(autores, removidos)
 
 # Combinação com levantamento subjetivo
 para cada área:
     f_obj  = fator_onibus(área)
     f_subj = quantas pessoas dizem conseguir mudar e operar a área sozinhas
-    f = mínimo(f_obj, f_subj)               # postura conservadora
+    f = mínimo(dos valores com dado)        # postura conservadora; sem nenhum dado, tratar como 0
     se f <= 1:
         ação = "plano de transferência: secundário conduz, par fixo por um ciclo, registrar decisões"
     senão se f == 2 e área é crítica:
@@ -200,7 +203,7 @@ semana 4  : verificação: sucessor altera e libera uma mudança sem ajuda; se n
 **Artigos/papers**
 
 - Peter Naur, "Programming as Theory Building", 1985 (transcrição) — https://gist.github.com/onlurking/fc5c81d18cfce9ff81bc968a7f342fb1 — embasa: definição de teoria, três componentes, insuficiência de documentação, morte e revival do programa, implicações para a equipe.
-- Guilherme Avelino, Leonardo Passos, André Hora, Marco Tulio Valente, "A Novel Approach for Estimating Truck Factors", 2016 — https://arxiv.org/abs/1604.06766 — embasa: definição de fator ônibus como proxy de concentração de conhecimento, estimativa automatizada a partir do histórico, 65% de 133 sistemas com fator menor ou igual a 2, validação com desenvolvedores. O detalhe do cálculo de autoria (pesos, limiares) vem de conhecimento consolidado e deve ser conferido no artigo.
+- Guilherme Avelino, Leonardo Passos, André Hora, Marco Tulio Valente, "A Novel Approach for Estimating Truck Factors", 2016 — https://arxiv.org/abs/1604.06766 — embasa: definição de fator ônibus como proxy de concentração de conhecimento, estimativa automatizada a partir do histórico, 65% de 133 sistemas com fator menor ou igual a 2, validação com desenvolvedores. Fórmula do grau de autoria, cortes de 0,75 (relativo) e 3,293 (absoluto) e laço de remoção conferidos no texto (seção III): https://arxiv.org/pdf/1604.06766.
 - Jabrayilzade et al., "Bus Factor In Practice", ICSE SEIP 2022 — https://arxiv.org/abs/2202.01523 — embasa: levantamento com 269 engenheiros mostrando relevância do problema, estimativa combinando histórico com revisões e reuniões, necessidade de validar o indicador com a opinião das pessoas.
 
 **Blogs**

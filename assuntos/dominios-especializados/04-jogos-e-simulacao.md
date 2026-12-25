@@ -93,16 +93,16 @@ Artefatos: predição errada causa correção visível (puxão); interpolação 
 ### Rede
 
 29. **DEVE** partir de que o cliente não é confiável: o servidor valida e decide tudo que afeta outros jogadores. Porque: um cliente adulterado pode declarar vida, posição ou ações impossíveis.
-30. **DEVE** usar transporte não confiável e sem ordenação para o fluxo contínuo de estado e entradas, com numeração de sequência e confirmações no cabeçalho, e confiabilidade seletiva só para eventos que não podem se perder (reenviados pela aplicação com identificador próprio). Porque: retransmissão e entrega em ordem pausam o fluxo, e o dado mais novo costuma ser o único útil.
+30. **DEVE**, em jogo de ação com estado contínuo, em que o dado novo substitui o antigo, usar transporte não confiável e sem ordenação para estado e entradas, com numeração de sequência e confirmações no cabeçalho, e confiabilidade seletiva só para eventos que não podem se perder (reenviados pela aplicação com identificador próprio). Porque: retransmissão e entrega em ordem pausam o fluxo, e o dado mais novo costuma ser o único útil. Em jogo por turnos ou de ritmo lento, canal confiável e ordenado basta. Confira antes que transporte cada plataforma-alvo oferece: em navegador não há datagrama cru.
 31. **DEVE** incluir em cada pacote de entradas todas as entradas ainda não confirmadas. Porque: perda de um pacote não causa espera nem retransmissão.
 32. **DEVE** manter no cliente que prediz um histórico de entradas desde a última confirmada, e reaplicá-lo sobre cada estado oficial. Porque: é a reconciliação.
-33. **DEVE** interpolar entidades remotas com atraso de renderização suficiente para tolerar a perda de dois pacotes seguidos mais margem de jitter (ex.: perto de 2 intervalos de envio + margem). Porque: com menos, o buffer esvazia e aparece engasgo.
+33. **DEVE** interpolar entidades remotas com atraso de renderização suficiente para as perdas seguidas que decidiu tolerar: (perdas + 1) × intervalo de envio + margem de jitter. Para duas perdas, 3 intervalos (a 10 envios por segundo, 300 ms + margem). Porque: com menos, o buffer esvazia e aparece engasgo.
 34. **DEVERIA** suavizar correções de predição com um desvio de erro visual que decai ao longo do tempo (rápido para erros grandes, suave para pequenos), sem alterar a simulação. Porque: evita o puxão.
 35. **DEVERIA** deixar o cliente simular à frente do servidor por meia ida e volta mais um passo de colchão, e ajustar o ritmo de simulação (um pouco mais rápido ou lento) conforme o servidor reporta falta ou sobra de entradas. Porque: as entradas chegam antes de serem necessárias sem acúmulo de atraso.
 36. **DEVERIA** quantizar o estado replicado (faixas limitadas, inteiros, rotação com o maior componente omitido) e codificar em delta contra uma linha de base **confirmada** pelo receptor; objetos que pararam são reenviados com prioridade até a confirmação. Porque: reduz banda em ordens de grandeza sem depender de estado perdido.
 37. **DEVERIA** priorizar com acumulador de prioridade por objeto e por cliente, preenchendo cada pacote até um orçamento de bytes ajustável pela condição da rede. Porque: objetos importantes vão primeiro e todos acabam sendo atualizados.
-38. **DEVERIA** reduzir a taxa de envio quando a rede piora (modo bom/modo ruim com retorno cauteloso). Porque: o transporte não tem controle de congestionamento próprio.
-39. **DEVE** limitar a compensação de latência a um máximo (ex.: 200 a 250 ms de rebobinagem). Porque: sem teto, jogadores com latência alta ou forjada punem os demais.
+38. **DEVERIA** reduzir a taxa de envio quando a rede piora (modo bom/modo ruim com retorno cauteloso). Porque: datagrama cru não tem controle de congestionamento próprio. Se o transporte escolhido já o tiver, ajuste a taxa pelo sinal dele.
+39. **DEVE** limitar a compensação de latência a um máximo calibrado por jogo (200 ms, por exemplo) e derivar o instante no servidor, do último instantâneo que o cliente confirmou, não de carimbo declarado por ele. Porque: sem teto, jogadores com latência alta ou forjada punem os demais.
 40. **DEVE** implementar gestão de interesse por cliente em mundos grandes e não enviar o que o jogador não poderia perceber. Porque: reduz banda, CPU e a informação disponível a quem trapaceia (revelar posições ocultas).
 
 ### Persistência e sessões
@@ -146,7 +146,7 @@ Artefatos: predição errada causa correção visível (puxão); interpolação 
 - Mínimo de informação: não envie ao cliente o que ele não deve perceber (posições atrás de obstáculos, estado de inimigos distantes).
 - Aleatoriedade com efeito sobre resultado é decidida no servidor.
 - O cliente é apresentação e predição; a predição nunca é aceita como resultado.
-- Compensação de latência com teto; descarte de comandos com tempo implausível ou fora de janela.
+- Compensação de latência com teto e instante derivado pelo servidor; descarte de comandos fora de janela.
 - Detecção estatística e repetições para auditoria são complemento, não substituto.
 - Modelo lockstep é frágil a trapaça de informação (todas as pontas conhecem todo o estado): use só onde isso for aceitável.
 
@@ -182,8 +182,9 @@ Artefatos: predição errada causa correção visível (puxão); interpolação 
 - [ ] Mudança estrutural de entidades adiada para fim de fase.
 - [ ] Soma de verificação de estado em modo de desenvolvimento e abortagem com dump.
 - [ ] Pacotes carregam entradas não confirmadas e números de sequência/confirmação.
-- [ ] Buffer de interpolação cobre perda de 2 pacotes + jitter.
-- [ ] Compensação de latência com teto; comandos validados por limites físicos.
+- [ ] Buffer de interpolação cobre (perdas toleradas + 1) intervalos + jitter, e há comportamento definido para buffer vazio.
+- [ ] Estado oficial antigo ou repetido é descartado antes da reconciliação.
+- [ ] Compensação de latência com teto, testada com disparo honesto, antigo e do futuro; comandos validados por limites físicos.
 - [ ] Estado do cliente não contém informação que o jogador não deveria ter.
 - [ ] Migração de formatos testada com arquivos antigos reais.
 - [ ] Teste de pior perfil de rede passou sem divergência nem congelamento.
@@ -233,13 +234,15 @@ loop:
         rede.enviar(cmd + naoConfirmados)
         estado = simular(estado, cmd, DT)     // ordem fixa de sistemas
         acc -= DT; passoAtual++; passos++
-    se passos == MAX_STEPS: acc = 0           // desacelera, não entra em espiral
+    se acc >= DT: acc = 0                     // sobrou passo inteiro: desacelera, não entra em espiral
     alpha = acc / DT
     desenhar(interpolar(estadoAnt, estado, alpha))
 
 // ---------- Predição e reconciliação (cliente) ----------
 ao enviar cmd:   historico.push(cmd); estadoLocal = aplicar(estadoLocal, cmd)
 ao receber estadoOficial(ultimoCmdProcessado):
+    se ultimoCmdProcessado <= ultimoConfirmado: retornar   // atrasado ou repetido
+    ultimoConfirmado = ultimoCmdProcessado
     historico.descartar_ate(ultimoCmdProcessado)
     estadoLocal' = estadoOficial
     para cmd em historico: estadoLocal' = aplicar(estadoLocal', cmd)
@@ -247,16 +250,21 @@ ao receber estadoOficial(ultimoCmdProcessado):
     estadoLocal = estadoLocal'
 
 // ---------- Interpolação de entidades remotas ----------
-atrasoRender = 2 * intervaloEnvio + margemJitter
+atrasoRender = 3 * intervaloEnvio + margemJitter     // tolera 2 perdas seguidas
 tRender = tServidorEstimado - atrasoRender
-(a, b) = dois instantâneos que cercam tRender
-posRemota = lerp(a.pos, b.pos, (tRender - a.t) / (b.t - a.t))
+a = instantâneo mais novo com t <= tRender; b = mais antigo com t > tRender   // logo b.t > a.t
+se existem a e b: posRemota = lerp(a.pos, b.pos, (tRender - a.t) / (b.t - a.t))
+senao se existe a: extrapolar a partir de a até LIMITE_EXTRAPOLACAO, depois congelar; contar o evento
+senao: não desenhar ainda                 // entidade acabou de entrar
 
 // ---------- Compensação de latência (servidor) ----------
-ao receber disparo(tCliente, dir):
-    t = min(tCliente, agora - TETO_REBOBINA)
-    mundoPassado = historicoMundo.em(t)
-    resultado = tracar_raio(mundoPassado, dir)
+ao receber disparo(cliente, cmd):
+    // o que o atirador via: último instantâneo que ele confirmou, menos o atraso de exibição
+    tVisto = tempoDoInstantaneo(cliente.ultimoConfirmado) - atrasoRender
+    t = min(max(tVisto, agora - TETO_REBOBINA), agora)      // nunca além do teto nem no futuro
+    alvos = historicoMundo.em(t)
+    origem = posicaoNoServidor(cliente)      // não a posição enviada; validar cadência e alcance antes
+    resultado = tracar_raio(alvos, origem, cmd.dir)
     aplicar(resultado)                       // autoritativo
 
 // ---------- Priorização com acumulador ----------
@@ -268,12 +276,13 @@ para obj em ordenado:
         pacote.add(obj_delta); orcamento -= bytes; obj.acum = 0
 
 // ---------- Simulação por eventos discretos ----------
-fila = FilaPrioridade(por tempo); relogio = 0
+fila = FilaPrioridade(por (tempo, prioridade, numeroDeInsercao)); relogio = 0   // empate determinístico
 fila.inserir(Evento(0, chegada))
-enquanto fila não vazia e relogio < T_FIM:
+enquanto fila não vazia e fila.espiar().tempo <= T_FIM:
     ev = fila.remover_menor()
     relogio = ev.tempo                       // salta ao próximo evento
     ev.tratar(estado, fila, rng)             // gerador com semente
+relogio = T_FIM                              // médias ponderadas pelo tempo fecham no horizonte
 ```
 
 ## Referências
@@ -288,7 +297,7 @@ enquanto fila não vazia e relogio < T_FIM:
 - Glenn Fiedler, "Deterministic Lockstep" — https://gafferongames.com/post/deterministic_lockstep/ — embasa: lockstep, requisitos de determinismo, entradas redundantes por pacote, buffer de reprodução.
 - Glenn Fiedler, "Floating Point Determinism" — https://gafferongames.com/post/floating_point_determinism/ — embasa: riscos de ponto flutuante entre máquinas e mitigações.
 - Glenn Fiedler, "Snapshot Compression" — https://gafferongames.com/post/snapshot_compression/ — embasa: quantização e delta contra linha de base confirmada.
-- Glenn Fiedler, "Snapshot Interpolation" — https://gafferongames.com/post/snapshot_interpolation/ — embasa: buffer de interpolação, jitter, perda, taxa de envio.
+- Glenn Fiedler, "Snapshot Interpolation" — https://gafferongames.com/post/snapshot_interpolation/ — embasa: buffer de interpolação de 3 intervalos para perder dois pacotes seguidos (300 ms a 10 por segundo), jitter, taxa de envio.
 - Glenn Fiedler, "State Synchronization" — https://gafferongames.com/post/state_synchronization/ — embasa: priorização por acumulador, orçamento de banda, suavização de erro.
 - Glenn Fiedler, "Reliability, Ordering and Congestion Avoidance over UDP" — https://gafferongames.com/post/reliability_ordering_and_congestion_avoidance_over_udp/ — embasa: sequência, confirmações, modo bom/ruim.
 - Timothy Ford, "Overwatch Gameplay Architecture and Netcode" (GDC, 2017), página da sessão — https://gdcvault.com/play/1024001 — embasa: ECS e determinismo na arquitetura de um jogo em rede (só a descrição); detalhes numéricos (taxa de ciclo, ajuste de ritmo do cliente) vêm do resumo secundário https://edgegap.com/blog/game-backend-deep-dive-overwatch-2016-netcode-architecture-rollback, tratado como indicativo.
@@ -298,7 +307,7 @@ enquanto fila não vazia e relogio < T_FIM:
 
 - Glenn Fiedler, "Fix Your Timestep!" — https://gafferongames.com/post/fix_your_timestep/ — embasa: espiral da morte, acumulador, interpolação, limite de quadro.
 - Glenn Fiedler, "What Every Programmer Needs To Know About Game Networking" — https://gafferongames.com/post/what_every_programmer_needs_to_know_about_game_networking/ — embasa: três modelos de rede e quando escolher cada um.
-- Gabriel Gambetta, "Fast-Paced Multiplayer" — https://www.gabrielgambetta.com/client-server-game-architecture.html — embasa: servidor autoritativo, cliente não confiável; https://www.gabrielgambetta.com/client-side-prediction-server-reconciliation.html — predição e reconciliação; https://www.gabrielgambetta.com/entity-interpolation.html — interpolação de entidades; https://www.gabrielgambetta.com/lag-compensation.html — compensação de latência e seus artefatos; https://www.gabrielgambetta.com/client-side-prediction-live-demo.html — papel de cada técnica.
+- Gabriel Gambetta, "Fast-Paced Multiplayer" — https://www.gabrielgambetta.com/client-server-game-architecture.html — embasa: servidor autoritativo, cliente não confiável; https://www.gabrielgambetta.com/client-side-prediction-server-reconciliation.html — predição e reconciliação; https://www.gabrielgambetta.com/entity-interpolation.html — interpolação de entidades; https://www.gabrielgambetta.com/lag-compensation.html — compensação de latência e seus artefatos (a fonte não trata de teto nem de carimbo forjado; esses dois vêm da regra de não confiar no cliente); https://www.gabrielgambetta.com/client-side-prediction-live-demo.html — papel de cada técnica.
 - Sander Mertens, "ECS FAQ" — https://github.com/SanderMertens/ecs-faq — embasa: definição de ECS, tabelas × conjunto esparso, benefícios e custos.
 
 **Sites/guias de referência**

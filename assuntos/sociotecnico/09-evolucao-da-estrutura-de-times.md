@@ -27,14 +27,14 @@ relacionados: [sociotecnico/01-fundamentos-de-sistemas-sociotecnicos, sociotecni
 
 **Deriva organizacional.** Distância crescente entre o desenho de times e a arquitetura real: serviços sem dono claro, times com fronteiras que cortam módulos, dependências entre times que não correspondem às dependências do código. Nasce de crescimento, fusão de domínios e reorganizações feitas sem olhar a arquitetura, e ocorre também quando a arquitetura muda e os times não.
 
-**Dimensionamento.** Capacidade de um time é limitada por tamanho (faixa estável de 6 a 8 pessoas), por carga cognitiva ([carga cognitiva de times](./04-carga-cognitiva-de-times.md)) e por obrigações operacionais (plantão sustentável). A pergunta de dimensionamento não é "quantas pessoas a carga exige", mas "quantos times, com que fronteiras, cabem na carga sem estourar nenhum limite".
+**Dimensionamento.** Capacidade de um time é limitada por tamanho (estado estável de 6 a 8 pessoas; limites na [tabela de tamanho](./04-carga-cognitiva-de-times.md)), por carga cognitiva ([carga cognitiva de times](./04-carga-cognitiva-de-times.md)) e por obrigações operacionais (plantão sustentável). A pergunta de dimensionamento não é "quantas pessoas a carga exige", mas "quantos times, com que fronteiras, cabem na carga sem estourar nenhum limite".
 
 Fora do escopo: evolução da arquitetura e fitness functions em [arquitetura-e-estilos](../arquitetura-e-estilos/); roadmap incremental em [planejamento-e-requisitos](../planejamento-e-requisitos/); carreira e avaliação de desempenho não são tratadas na base.
 
 ## Regras
 
 1. **DEVE** tratar divisão e fusão de times como mudança de arquitetura organizacional, decidida junto com a fronteira de domínio e de ownership. Porque: dividir o time sem dividir a responsabilidade cria dois times com um só sistema e acoplamento entre eles.
-2. **DEVE** manter times estáveis em faixa de 6 a 8 pessoas como estado normal. Porque: abaixo de 4 o time vira frágil (férias, saída e plantão quebram a capacidade); acima de 8 a 10 decisões e reuniões desaceleram.
+2. **DEVE** manter times estáveis em faixa de 6 a 8 pessoas como estado normal. Porque: abaixo de 4 o time vira frágil (férias, saída e plantão quebram a capacidade); a partir de 10, decisões e reuniões tendem a desacelerar. Quando investigar e quando dividir: [tabela de tamanho](./04-carga-cognitiva-de-times.md).
 3. **DEVE** criar um time novo dividindo um time existente que cresceu (8 a 10 pessoas em dois times de 4 a 5), nunca criando time vazio para depois contratar. Porque: time vazio não tem contexto, cultura nem ownership; time que nasce de divisão herda conhecimento.
 4. **EVITAR** times de 1 a 2 pessoas. Porque: não sustentam plantão, revisão, férias nem continuidade; são indivíduos com nome de time.
 5. **DEVE** deixar o time participar da decisão de divisão e do desenho da nova estrutura (retrospectiva de estrutura, proposta do próprio time, feedback antes de fechar). Porque: quem faz o trabalho conhece os planos de fratura reais; divisão imposta destrói engajamento e frequentemente erra a fronteira.
@@ -58,8 +58,8 @@ Fora do escopo: evolução da arquitetura e fitness functions em [arquitetura-e-
 
 | Se | Faça | Senão |
 |---|---|---|
-| Time com mais de 8 a 10 pessoas e decisões/reuniões lentas, trabalho dividido em frentes que não se tocam | Dividir em times de 4 a 5, na fronteira dessas frentes | Manter; tentar reduzir reuniões e ajustar papéis |
-| Time maior de 8 pessoas mas com fronteira indivisível (um só componente fortemente acoplado) | Manter temporariamente, planejar separação de componente antes da separação de pessoas | Dividir normalmente |
+| Time com 10 pessoas ou mais e decisões/reuniões lentas, trabalho dividido em frentes que não se tocam | Dividir na fronteira dessas frentes, com pelo menos 4 a 5 pessoas em cada time | Manter; tentar reduzir reuniões e ajustar papéis |
+| Time com 10 pessoas ou mais, mas com fronteira indivisível (um só componente fortemente acoplado) | Manter temporariamente, planejar separação de componente antes da separação de pessoas | Dividir normalmente |
 | Time com menos de 4 pessoas | Fundir com time vizinho de domínio próximo ou crescer para 6 a 8 | Manter se o time é transitório e tem prazo curto |
 | Dois times com responsabilidades sobrepostas ou dependência de ida e volta em quase toda mudança | Fundir, ou mover a responsabilidade contestada para um deles | Manter separados e formalizar contrato e modo de interação |
 | Time sem carga própria e sem previsão de nova | Encerrar; realocar pessoas e ownership | Manter se a carga é sazonal e há outro uso planejado |
@@ -72,7 +72,7 @@ Fora do escopo: evolução da arquitetura e fitness functions em [arquitetura-e-
 
 > Nota (posição minoritária): parte dos praticantes defende que times muito estáveis acomodam e perdem iniciativa, e que a reformação frequente, inclusive por autosseleção periódica, renova o engajamento. A posição dominante, adotada aqui, é preferir estabilidade longa e rotação planejada e voluntária; reformações em larga escala são exceção e exigem custo explícito.
 
-> Nota (posição minoritária): alguns tratam times de 8 a 10 como estado normal em vez de transição. A posição adotada é 6 a 8 como estado estável, com 8 a 10 como pico antes da divisão.
+> Nota (posição minoritária): alguns tratam times de 8 a 10 como estado normal em vez de transição. A posição adotada é 6 a 8 como estado estável; 8 a 10 é o ponto em que um time que cresce de propósito já tem gente para virar dois.
 
 ## Checklist
 
@@ -83,7 +83,7 @@ Fora do escopo: evolução da arquitetura e fitness functions em [arquitetura-e-
 - [ ] Mapa de ownership antes e depois está escrito: serviços, dados, módulos, plantão, painéis, pipelines?
 - [ ] Todo componente tem pelo menos duas pessoas com conhecimento profundo, uma de cada lado quando migra?
 - [ ] O time (ou quem faz o trabalho) participou do desenho e deu feedback?
-- [ ] O tamanho resultante de cada time fica entre 4 e 10 e tende a 6 a 8?
+- [ ] O tamanho resultante de cada time fica entre 4 e 9 e tende a 6 a 8?
 - [ ] O plantão de cada time resultante é sustentável?
 - [ ] Contratação ou entrada de pessoas foi planejada com onboarding e tutor, uma de cada vez?
 - [ ] O plano de transição tem datas, responsáveis e critério de término?
@@ -132,7 +132,8 @@ para cada time T:
   dependencias = pedidos_pendentes_para_outros_times(T) + pedidos_recebidos(T)
   sinais = []
 
-  se tamanho > 10:                          sinais += "dividir"
+  se tamanho > 15:                          sinais += "dividir"
+  senao se tamanho >= 10:                   sinais += "investigar sintomas de tamanho"
   se tamanho < 4:                           sinais += "fundir ou crescer"
   se carga > limite_cognitivo(T):           sinais += "dividir dominio ou mover sistema"
   se nao plantao_ok:                        sinais += "pool de plantao ou fundir"
@@ -164,7 +165,7 @@ proposta de divisao de T em T1, T2:
 
 **Artigos/papers**
 
-- Martin Fowler e James Lewis, "Products Over Projects" — https://martinfowler.com/articles/products-over-projects.html — embasa: time duradouro versus time de projeto, financiamento contínuo, construir e operar, risco de insularidade, rotação a cada 18 a 24 meses.
+- Sriram Narayan, "Products Over Projects", 2018 — https://martinfowler.com/articles/products-over-projects.html — embasa: time duradouro versus time de projeto, financiamento contínuo, construir e operar, risco de insularidade, rotação a cada 18 a 24 meses.
 
 **Blogs**
 

@@ -13,7 +13,7 @@ relacionados: [custo-e-eficiencia/01-fundamentos-de-custo-como-requisito-de-arqu
 
 **Energia e potência.** Potência (W) é a taxa instantânea; energia (kWh) é potência integrada no tempo. A emissão vem da energia, não da potência. Reduzir o tempo em que o hardware fica ligado reduz energia tanto quanto reduzir a potência.
 
-**Proporcionalidade energética.** Um servidor ideal consumiria potência proporcional ao trabalho feito. Servidores reais consomem cerca de metade da potência máxima quase sem trabalho, e operam na prática entre 10% e 50% de utilização, faixa em que a eficiência energética (trabalho por joule) cai para menos da metade da eficiência de pico. Consequência: **a energia por unidade de trabalho cai fortemente quando se aumenta a utilização**, e uma máquina ociosa e ligada é desperdício quase integral de energia e de carbono incorporado. Duas máquinas a 30% gastam mais que uma a 60%.
+**Proporcionalidade energética.** Um servidor ideal consumiria potência proporcional ao trabalho feito. Medições publicadas em 2007 mostravam servidores consumindo cerca de metade da potência máxima quase sem trabalho e operando entre 10% e 50% de utilização, faixa em que a eficiência energética (trabalho por joule) caía para menos da metade da eficiência de pico. Os números variam com a geração do equipamento: meça o seu. A direção se mantém. Consequência: **a energia por unidade de trabalho cai fortemente quando se aumenta a utilização**, e uma máquina ociosa e ligada é desperdício quase integral de energia e de carbono incorporado. Com potência ociosa de metade da máxima, duas máquinas a 30% gastam mais que uma a 60%.
 
 **Eficiência da instalação.** O consumo do equipamento de TI é multiplicado por um fator de sobrecarga da instalação (refrigeração, distribuição elétrica), a eficiência no uso de energia (PUE: energia total da instalação dividida pela energia dos equipamentos de TI; 1,0 é o ideal). Valores típicos de grandes provedores ficam perto de 1,1 a 1,2; instalações próprias costumam ser piores. O PUE é propriedade do local, não do software, mas entra na conta.
 
@@ -144,9 +144,11 @@ Cálculo da intensidade de carbono por unidade funcional e política de execuç�
 ```text
 # --- Métrica por unidade funcional ---
 funcao intensidade_por_unidade(periodo, fronteira, R_total):
-    E = soma(energia_kWh(c, periodo) para c em fronteira)        # inclui ocioso e redundância
-    E = E * fator_sobrecarga_instalacao                          # eficiência da instalação
-    O = soma(energia_kWh(c, h) * intensidade(c.regiao, h)        # horária, localização
+    se R_total == 0 ou cobertura_de_medicao(fronteira, periodo) < LIMIAR:
+        retornar INCOMPLETO                                      # componente sem medição não vale zero
+    O = soma(energia_kWh(c, h)                                   # inclui ocioso e redundância
+             * fator_sobrecarga[c.local]                         # eficiência da instalação (PUE)
+             * intensidade(c.regiao, h)                          # horária, localização
              para c em fronteira, h em horas(periodo))
     M = soma(TE[c] * (horas_reservadas[c] / vida_util_horas[c])
                     * (recursos_reservados[c] / recursos_totais[c])
@@ -158,13 +160,18 @@ registrar(linha_de_base, intensidade_por_unidade(...), fronteira, metodo, fontes
 # --- Execução adiável com carbono-consciência ---
 tarefa lote_relatorios:
     janela        = [agora, agora + prazo_maximo]                # ex.: 12 horas
-    duracao       = estimativa_duracao()
+    duracao       = estimativa_duracao()                         # DESCONHECIDA sem histórico
+    ocupacao      = duracao * (1 + margem_de_retomada)           # refazer trecho perdido em interrupção
     previsao      = obter_previsao_intensidade(regiao, janela)   # pode falhar
 
-    se previsao indisponivel ou duracao > 0.5 * tamanho(janela):
+    se duracao DESCONHECIDA ou previsao indisponivel ou ocupacao > 0.5 * tamanho(janela):
         inicio = agora                                           # fallback: cumpre o prazo
     senao:
-        inicio = argmin(media(previsao, t, t + duracao) para t em candidatos(janela))
+        candidatos = { t em janela : t + ocupacao <= fim(janela) }
+        melhores   = os k de menor media(previsao, t, t + duracao)
+        inicio     = sortear entre os melhores com reserva_de_capacidade(t, duracao) aceita
+                     # todos escolhendo o mesmo mínimo criariam um pico na hora mais limpa
+        se nenhum aceito: inicio = agora
 
     agendar(tarefa, inicio, interrupcao_permitida = verdadeiro)
 
@@ -188,7 +195,7 @@ Leitura: a unidade funcional e a fronteira fazem parte do dado registrado; o des
 - Udit Gupta et al., *Chasing Carbon: The Elusive Environmental Footprint of Computing*, HPCA 2021 — https://arxiv.org/abs/2011.02839 — embasa: carbono incorporado domina a pegada de equipamentos modernos; o total continua crescendo.
 - Philipp Wiesner et al., *Let's Wait Awhile: How Temporal Workload Shifting Can Reduce Carbon Emissions in the Cloud*, Middleware 2021 — https://arxiv.org/abs/2110.13234 — embasa: deslocamento temporal de cargas tolerantes a atraso, dependência da região, efeito da previsão.
 - Thanathorn Sukprasert et al., *On the Limitations of Carbon-Aware Temporal and Spatial Workload Shifting in the Cloud*, EuroSys 2024 — https://arxiv.org/html/2306.06502v2 — embasa: limites práticos do deslocamento (capacidade, latência, duração das cargas, benefício decrescente em redes mais limpas, sensibilidade a erro de previsão).
-- Eric Masanet et al., *Recalibrating global data center energy-use estimates*, Science, 2020 — https://www.mccormick.northwestern.edu/news/articles/2020/02/data-centers-use-less-energy-than-you-think.html (nota de divulgação do estudo) — embasa: consumo global de data centers praticamente estável apesar do aumento de demanda, graças à eficiência.
+- Eric Masanet et al., *Recalibrating global data center energy-use estimates*, Science, 2020 — https://www.mccormick.northwestern.edu/news/articles/2020/02/data-centers-use-less-energy-than-you-think.html (nota de divulgação do estudo) — embasa: consumo global de data centers praticamente estável na década anterior a 2020 apesar do aumento de demanda, graças à eficiência. Não descreve o período atual: ver a projeção abaixo.
 
 **Blogs**
 
@@ -197,6 +204,8 @@ Leitura: a unidade funcional e a fronteira fazem parte do dado registrado; o des
 **Sites/guias de referência**
 
 - Green Software Foundation, *Software Carbon Intensity Specification* — https://sci.greensoftware.foundation/ — embasa: fórmula `((E × I) + M) por R`, fronteira, unidade funcional, linha de base, exclusão de compensações, itens de relatório.
+- ISO/IEC 21031:2024, *Software Carbon Intensity (SCI) specification* — https://webstore.iec.ch/en/publication/93436 — embasa: a especificação acima foi publicada como norma internacional em março de 2024 (aberta só a página de catálogo).
+- Scientific American, *AI Will Drive Doubling of Data Center Energy Demand by 2030* (2025) — https://www.scientificamerican.com/article/ai-will-drive-doubling-of-data-center-energy-demand-by-2030 — embasa: projeção da Agência Internacional de Energia de 415 TWh em 2024 para 945 TWh em 2030 em data centers (o relatório original recusou acesso).
 - AWS Well-Architected Framework, *Sustainability Pillar*, princípios de projeto — https://docs.aws.amazon.com/wellarchitected/latest/sustainability-pillar/design-principles-for-sustainability-in-the-cloud.html — embasa: entender impacto, metas, maximizar utilização, serviços gerenciados e impacto a jusante.
 - AWS Well-Architected Framework, *Sustainability Pillar*, alinhamento à demanda — https://docs.aws.amazon.com/wellarchitected/latest/sustainability-pillar/alignment-to-demand.html — embasa: escalar dinamicamente, alinhar SLAs, remover ativos não usados, posicionar recursos, achatar a curva de demanda.
 - Cloud Carbon Footprint, *Methodology* — https://www.cloudcarbonfootprint.org/docs/methodology/ — embasa: estimativa por utilização e potência, PUE, coeficientes de armazenamento e rede, fatores de emissão, incorporado só para computação e limitações (estimativa pontual, utilização média assumida, sem intervalo de confiança).

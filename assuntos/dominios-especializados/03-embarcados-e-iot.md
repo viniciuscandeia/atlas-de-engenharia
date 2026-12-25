@@ -35,10 +35,10 @@ relacionados: [dominios-especializados/01-fundamentos-e-criterio-de-entrada, dom
 ### Restrições de recursos e projeto de firmware
 
 1. **DEVE** definir orçamento de memória de código, RAM, armazenamento não volátil e energia no início, e medir o consumo real a cada versão. Porque: orçamento estourado em campo só se corrige com redesenho de hardware.
-2. **DEVE** alocar toda a memória estaticamente ou em reservatórios de tamanho fixo na inicialização, sem alocação dinâmica depois dela. Porque: fragmentação e falha de alocação são imprevisíveis e surgem só após semanas de operação.
+2. **DEVE**, em firmware sem memória virtual (laço principal, núcleo de tempo real) e em todo caminho com prazo ou função de segurança, alocar a memória estaticamente ou em reservatórios de tamanho fixo na inicialização, sem alocação dinâmica depois dela. Com sistema operacional completo, fora desses caminhos, **DEVERIA** limitar memória por processo e tratar a falha de alocação. Porque: fragmentação e falha de alocação são imprevisíveis e surgem só após semanas de operação.
 3. **DEVE** dimensionar pilhas por análise (profundidade máxima de chamadas mais pior caso de interrupções) e instrumentar detecção de estouro (padrão de guarda na pilha, verificação periódica). Porque: estouro de pilha corrompe dados vizinhos em silêncio.
 4. **DEVE** limitar todo laço por um número máximo de iterações verificável, evitar recursão e manter fluxo de controle simples. Porque: permite análise estática e impede travamento por laço sem fim (regras de código crítico).
-5. **DEVE** tratar memória não volátil como recurso com desgaste: limitar ciclos de escrita por região, distribuir escritas (rotação de endereços, registro circular) e nunca gravar em frequência de telemetria. Porque: células têm vida finita; uma gravação por segundo esgota a região em meses.
+5. **DEVE** tratar memória não volátil como recurso com desgaste: limitar ciclos de escrita por região, distribuir escritas (rotação de endereços, registro circular) e nunca gravar em frequência de telemetria. Porque: células têm vida finita. Com resistência típica de 10 mil a 100 mil apagamentos, regravar o mesmo setor uma vez por segundo o esgota em cerca de 3 a 28 horas. Calcule e registre no orçamento: vida em dias = ciclos × gravações por apagamento × setores em rotação ÷ gravações por dia.
 6. **DEVE** projetar a gravação em memória não volátil para sobreviver a queda de energia a qualquer instante: gravar em área nova, validar (soma de verificação ou assinatura), só então marcar como válida. Porque: queda de energia no meio de uma escrita é o caso normal, não exceção.
 7. **DEVERIA** usar modos de baixo consumo e ciclo de trabalho: dormir por padrão, acordar por temporizador ou evento, agrupar trabalho (rádio, sensores, gravação) em janelas curtas. Porque: o rádio e a gravação em memória dominam o consumo; o processador ocioso em sono profundo custa quase nada.
 8. **DEVERIA** acordar por interrupção em vez de consultar (polling) quando houver periférico que a suporte. Porque: consulta mantém o processador ligado.
@@ -61,13 +61,15 @@ relacionados: [dominios-especializados/01-fundamentos-e-criterio-de-entrada, dom
 
 17. **DEVE** garantir que o dispositivo nunca fique inutilizável durante atualização: imagens redundantes (duas áreas de aplicação, ou área de aplicação mais área de preparo com troca) e troca atômica de "qual imagem é a ativa". Porque: queda de energia no meio da atualização é inevitável em frota grande.
 18. **DEVE** só marcar a nova imagem como válida depois de ela estar completa e verificada; a marca (cabeçalho, bit de estado) é a última coisa gravada. Porque: uma atualização interrompida deixa a imagem sem marca e o carregador a ignora.
-19. **DEVE** exigir **confirmação pós-inicialização**: a imagem nova entra em período de prova; só a própria aplicação, depois de verificar sua saúde (rede, sensores essenciais, tempo mínimo estável), a confirma. Se reiniciar sem confirmar um número limitado de vezes, o carregador reverte à imagem anterior. Porque: imagem que inicia mas não funciona (travamento, perda de conectividade) não pode se confirmar sozinha.
+19. **DEVE** exigir **confirmação pós-inicialização com prazo**: a imagem nova entra em período de prova; só a própria aplicação, depois de verificar sua saúde (rede, sensores essenciais, tempo mínimo estável), a confirma. Se o prazo da prova vencer sem confirmação, a aplicação reinicia; o travamento fica com o cão de guarda. Esgotadas as tentativas, o carregador volta à imagem confirmada. O prazo é maior que a pior janela normal sem cobertura. Durante a prova, comando de atualização repetido não apaga nada. Porque: imagem que inicia mas não funciona (travamento, perda de conectividade) não reinicia sozinha, e sem prazo o dispositivo fica nela para sempre.
 20. **DEVE** verificar assinatura do manifesto e da imagem antes de aplicar, e de novo na inicialização quando a cadeia de confiança exigir, usando chaves públicas ancoradas em armazenamento resistente a alteração. Porque: autenticidade e integridade são requisito mínimo de qualquer atualização remota.
-21. **DEVE** verificar no manifesto: aplicabilidade ao dispositivo (fabricante, classe, identificador de hardware), número de sequência maior que o instalado (proteção contra retrocesso) e, quando houver dependências, que elas estão satisfeitas. Porque: manifesto antigo e válido pode reintroduzir vulnerabilidade já corrigida; manifesto de outro hardware pode inutilizar o dispositivo.
+21. **DEVE** verificar no manifesto: aplicabilidade ao dispositivo (fabricante, classe, identificador de hardware), número de sequência maior que o mínimo aceito (proteção contra retrocesso) e, quando houver dependências, que elas estão satisfeitas. O mínimo só sobe junto com a confirmação da imagem nova, nunca antes, e o carregador também o aplica à imagem que vai iniciar. Porque: manifesto antigo e válido pode reintroduzir vulnerabilidade já corrigida; manifesto de outro hardware pode inutilizar o dispositivo.
 22. **DEVE** manter o carregador de inicialização pequeno, imutável (ou atualizável por mecanismo próprio extremamente conservador) e separado da aplicação. Porque: falha no carregador é falha sem recuperação em campo.
 23. **DEVERIA** manter uma imagem de recuperação mínima (apenas conectividade e atualização) quando as duas imagens da aplicação forem inválidas. Porque: evita visita técnica.
 24. **DEVERIA** usar atualização diferencial quando banda ou energia forem o gargalo, mantendo caminho de imagem completa para dispositivos cuja versão de origem não tem delta. Porque: delta depende da versão exata de origem; dispositivos meses desligados saltam muitas versões.
 25. **DEVERIA** separar assinatura e autorização: o autor assina a imagem, o operador autoriza a implantação; para frotas críticas, exigir mais de uma assinatura (limiar). Porque: o comprometimento de uma chave não deve bastar para atacar a frota. Chaves de assinatura de maior valor ficam offline.
+    - **DEVE** gravar mais de uma âncora de confiança na fabricação, cada uma revogável por contador que só avança, e indicar no manifesto a chave e o algoritmo usados. Porque: com carregador imutável, a raiz não se troca em campo; rotacionar é passar para a âncora seguinte.
+    - **DEVERIA** escolher o algoritmo da raiz pela vida útil do dispositivo: assinatura dupla (clássica e pós-quântica padronizada) ou, se o carregador não comportar duas, só a pós-quântica padronizada. Datas e critério: regra 45 de [criptografia aplicada](../seguranca-por-design/08-criptografia-aplicada.md). Porque: o dispositivo dura mais que o prazo de aceitação das assinaturas clássicas.
 26. **DEVE** incluir expiração e frescor nos metadados de atualização quando houver risco de repetição de metadados antigos (ataque de congelamento), e para isso o dispositivo precisa de uma noção mínima de tempo confiável (ou de sequência monotônica). Porque: sem frescor, um intermediário pode servir sempre o último manifesto conhecido.
 27. **EVITAR** que o código de atualização dependa de variáveis não inicializadas, ou de estado da aplicação anterior. Porque: o mecanismo funciona "por acaso" até uma nova versão mudar o conteúdo da pilha.
 
@@ -84,10 +86,10 @@ relacionados: [dominios-especializados/01-fundamentos-e-criterio-de-entrada, dom
 33. **DEVE** armazenar localmente e encaminhar: dados vão para fila local persistente de tamanho limitado, são enviados quando houver conexão e só saem da fila após confirmação. Porque: conexão perdida não pode perder dado, nem a fila pode esgotar a memória.
 34. **DEVE** definir política explícita de estouro da fila local (descartar o mais antigo, descartar o menos importante, agregar/reduzir resolução) e registrar o descarte em contador. Porque: fila cheia é a situação normal após horas sem rede.
 35. **DEVE** reconectar com recuo exponencial e espalhamento aleatório (jitter), com teto de espera e comportamento diferenciado quando a causa é conhecida (sem cobertura vs. rejeição do servidor). Porque: milhares de dispositivos reconectando juntos após uma queda derrubam o servidor.
-36. **DEVE** tornar mensagens idempotentes e identificá-las de forma única e estável, aceitando entrega ao menos uma vez e duplicatas. Porque: retransmissão após perda de confirmação é normal; "exatamente uma vez" custa mais trocas de pacotes e energia.
-37. **DEVERIA** usar protocolo leve: publicação e assinatura com sessão persistente e validade de mensagem para telemetria e comandos, e requisição/resposta restrita sobre datagramas com confirmação opcional para dispositivos classes 0 e 1; escolher nível de garantia por tipo de mensagem (sem garantia para amostra periódica substituível, ao menos uma vez para eventos importantes). Porque: cabeçalhos pequenos e garantias ajustáveis poupam banda e energia.
+36. **DEVE** tornar mensagens idempotentes e identificá-las de forma única e estável, aceitando entrega ao menos uma vez e duplicatas. Porque: retransmissão após perda de confirmação é normal, e o nível "exatamente uma vez" do protocolo cobre só o trecho entre dispositivo e intermediário, não a fila local, o reinício no meio do envio nem o consumidor final. Ver [semânticas de entrega](../mensageria-e-processamento-assincrono/04-semanticas-de-entrega-e-confirmacao.md).
+37. **DEVERIA** usar protocolo leve: publicação e assinatura com sessão persistente e validade de mensagem para telemetria e comandos, e requisição/resposta restrita sobre datagramas com confirmação opcional, e transferência em blocos para carga maior que um datagrama, para dispositivos classes 0 e 1; escolher nível de garantia por tipo de mensagem (sem garantia para amostra periódica substituível, ao menos uma vez para eventos importantes). Porque: cabeçalhos pequenos e garantias ajustáveis poupam banda e energia.
 38. **DEVERIA** usar codificação binária compacta com esquema versionado e compactação em lote quando o custo por byte for relevante. Porque: texto verboso multiplica o custo de rádio.
-39. **DEVERIA** definir validade (tempo de vida) para comandos pendentes. Porque: ligar um atuador conforme comando de horas atrás pode ser perigoso.
+39. **DEVE** dar validade a todo comando que aciona atuador, conferida pelo servidor antes de entregar e, no dispositivo, pelo tempo decorrido em relógio monotônico desde o recebimento; para os demais comandos, **DEVERIA**. Porque: ligar um atuador conforme comando de horas atrás pode ser perigoso, e a hora local não é confiável.
 
 ### Estado desejado e reportado
 
@@ -102,12 +104,13 @@ relacionados: [dominios-especializados/01-fundamentos-e-criterio-de-entrada, dom
 45. **DEVE** dar a cada dispositivo uma identidade e credencial únicas, geradas e gravadas na fabricação, com a chave privada nunca saindo de um elemento seguro ou de armazenamento protegido por hardware. Porque: credencial compartilhada por lote transforma um comprometimento em comprometimento de todos.
 46. **DEVE** permitir revogar e rotacionar credencial por dispositivo, e registrar o estado do ciclo de vida (fabricado, provisionado, ativo, suspenso, aposentado). Porque: dispositivo roubado, clonado ou descartado deve parar de ser aceito.
 47. **DEVE** desativar interfaces de depuração em produção, ou protegê-las por autenticação, e não deixar segredos em texto claro no firmware. Porque: acesso físico é parte do modelo de ameaça de dispositivo.
-48. **DEVERIA** planejar fim de vida: janela de suporte declarada, apagamento seguro de dados e credenciais, e remoção da identidade na plataforma. Porque: dispositivo descartado com credencial válida é vetor de ataque e de vazamento de dados.
+48. **DEVERIA** planejar fim de vida (**DEVE** quando o mercado-alvo exigir): janela de suporte declarada, apagamento seguro de dados e credenciais, e remoção da identidade na plataforma. Porque: dispositivo descartado com credencial válida é vetor de ataque e de vazamento de dados.
+    - **DEVE** levantar, antes do projeto, a regulação de segurança de produto conectado de cada mercado-alvo e tratá-la como requisito. No Reino Unido, desde 29/04/2024, produto de consumo conectável exige senha única por produto ou definida pelo usuário, canal para relatar vulnerabilidade e período mínimo de atualização publicado. Na União Europeia, o regulamento de resiliência cibernética obriga a notificar vulnerabilidade explorada desde 11/09/2026 (alerta em 24 h, notificação em 72 h) e aplica as obrigações principais a partir de 11/12/2027. Porque: esses itens mudam provisionamento, atualização e operação, e não se acrescentam na homologação. Confirme o texto legal com o jurídico.
 Para criptografia, gestão de segredos e modelagem de ameaças em geral, ver [Segurança por design](../seguranca-por-design/); para autenticação e autorização em geral, ver [Identidade e acesso](../identidade-e-acesso/).
 
 ### Robustez em campo
 
-49. **DEVE** usar cão de guarda de hardware, com janela maior que o tempo normal de tratamento de eventos (ordem de segundos a dezenas de segundos), alimentado só quando **todas** as tarefas essenciais confirmarem progresso, e não por uma tarefa de baixa prioridade que alimenta incondicionalmente. Porque: alimentação incondicional não detecta travamento (deadlock) das demais tarefas.
+49. **DEVE** usar cão de guarda de hardware, com janela maior que o pior ciclo legítimo e, havendo atuador, menor que o tempo que o processo físico tolera com a saída travada (sem atuador, segundos a dezenas de segundos), alimentado só quando **todas** as tarefas essenciais confirmarem progresso, e não por uma tarefa de baixa prioridade que alimenta incondicionalmente. Porque: alimentação incondicional não detecta travamento (deadlock) das demais tarefas.
 50. **DEVERIA** complementar com cão de guarda de software, com limite menor que o de hardware, que roda antes do reinício e salva registradores, pilha e causa. Porque: o reinício de hardware dá pouco ou nenhum tempo para registrar a causa.
 51. **DEVE** ler e registrar a causa do último reinício (energia, cão de guarda, queda de tensão, software) em cada inicialização, e limpar o registro depois de lido. Porque: sem causa, falha em campo não é diagnosticável.
 52. **DEVE** habilitar detecção de queda de tensão (brownout) e entrar em estado seguro antes de a tensão sair da faixa em que memória e lógica funcionam; durante a queda, evitar gravação em memória não volátil. Porque: gravação com tensão baixa corrompe dados e imagens.
@@ -132,9 +135,9 @@ Para criptografia, gestão de segredos e modelagem de ameaças em geral, ver [Se
 ### Ingestão no servidor
 
 64. **DEVE** projetar a ingestão para rajadas de reconexão (limitação de taxa por cliente, filas amortecedoras, rejeição com instrução de recuo, espalhamento no lado do cliente). Porque: eventos de rede ou de energia sincronizam a frota inteira.
-65. **DEVE** deduplicar por identificador de mensagem e dispositivo e aceitar mensagens fora de ordem e atrasadas; ordenar pelo carimbo de evento (quando confiável) ou pelo número de sequência do dispositivo, nunca só pela ordem de chegada. Porque: retransmissão e armazenar-e-encaminhar quebram a ordem.
+65. **DEVE** deduplicar por (dispositivo, época, sequência) e aceitar mensagens fora de ordem e atrasadas; ordenar pelo carimbo de evento (quando confiável) ou pelo número de sequência do dispositivo, nunca só pela ordem de chegada. A época muda a cada inicialização e fica gravada em área que atualização e restauração de fábrica não apagam. A memória de "já visto" é limitada: maior sequência contígua por época mais um conjunto pequeno acima dela. Porque: retransmissão e armazenar-e-encaminhar quebram a ordem, e um contador que volta a zero faz a mensagem nova parecer repetida.
 66. **DEVE** registrar dois tempos: tempo do evento (do dispositivo) e tempo de recebimento (do servidor), e tratar o primeiro como não confiável (relógio zerado, deriva, salto): marcar a qualidade do relógio, corrigir pela diferença conhecida na sincronização, rejeitar datas impossíveis. Porque: relógio sem bateria reinicia em data fixa antiga.
-67. **DEVERIA** aceitar lote de amostras com sequência por dispositivo e tratar lacunas explícitas. Porque: o consumidor precisa distinguir "sem dado" de "dado perdido".
+67. **DEVERIA** aceitar lote de amostras com sequência por dispositivo e tratar lacunas explícitas, inclusive na troca de época. Porque: o consumidor precisa distinguir "sem dado" de "dado perdido".
 Mensageria, garantias de entrega e filas em geral: [Mensageria e processamento assíncrono](../mensageria-e-processamento-assincrono/). Sincronização offline e resolução de conflitos: [Sistemas distribuídos e consistência](../sistemas-distribuidos-e-consistencia/). Séries temporais analíticas: [Engenharia de dados e analítica](../engenharia-de-dados-e-analitica/).
 
 ### Testes
@@ -146,7 +149,7 @@ Mensageria, garantias de entrega e filas em geral: [Mensageria e processamento a
 
 ### Segurança funcional e normas de codificação
 
-72. **DEVE**, quando a falha puder causar dano físico, identificar a norma funcional do setor (cada setor tem a sua), classificar o nível de integridade exigido e conduzir análise de perigos antes de projetar. Porque: o nível de integridade define processo, cobertura de teste e independência de verificação, e custa muito mudá-lo depois.
+72. **DEVE**, quando a falha puder causar dano físico, identificar a norma funcional do setor (cada setor tem a sua; ponto de partida em Referências, Normas), classificar o nível de integridade exigido e conduzir análise de perigos antes de projetar. Porque: o nível de integridade define processo, cobertura de teste e independência de verificação, e custa muito mudá-lo depois.
 73. **DEVE** adotar norma de codificação para código crítico (subconjunto restrito da linguagem, análise estática obrigatória, avisos do compilador no máximo rigor tratados como erro) e fazer revisão por pares depois da análise estática. Porque: a norma elimina construções que dificultam análise e revisão.
 74. **DEVERIA** aplicar as dez regras de código crítico: fluxo simples, laços limitados, sem alocação dinâmica após inicialização, funções curtas (~60 linhas), duas asserções por função em média, menor escopo de dados, verificar retornos e parâmetros, pré-processador restrito, ponteiros restritos, zero avisos com análise estática diária. Porque: tornam o código analisável.
 75. **DEVERIA** projetar com defesa em profundidade para segurança (monitor independente, limites de atuador em hardware, intertravamentos) e não depender de uma só rotina de software. Porque: software falha; o estado seguro precisa existir fora dele.
@@ -163,7 +166,7 @@ Mensageria, garantias de entrega e filas em geral: [Mensageria e processamento a
 | Frota crítica ou chave de assinatura de alto valor | Múltiplas assinaturas, chaves offline, expiração de metadados | Assinatura única com chave protegida e rotação |
 | Dispositivo fica offline por longos períodos | Estado desejado retido no servidor, convergência ao voltar | Comando direto com validade curta |
 | Amostras periódicas substituíveis | Sem garantia de entrega, sem fila persistente | Garantia ao menos uma vez e fila local |
-| Evento importante (alarme, medição de cobrança) | Ao menos uma vez com identificador único e deduplicação | Exatamente uma vez só se o custo de duplicata superar o de troca |
+| Evento importante (alarme, medição de cobrança) | Ao menos uma vez com identificador único e deduplicação | Sem alternativa: identificador estável e deduplicação na ingestão valem em qualquer nível de garantia do protocolo |
 | Classe 0, rádio local ou protocolo sem rede IP | Gateway | Conexão direta |
 | Decisão de segurança física ou latência de controle estrita | Borda | Nuvem |
 | Dado bruto grande, lógica que muda sempre, modelos pesados | Nuvem (ou gateway) | Borda com atualização remota segura |
@@ -196,7 +199,7 @@ Mensageria, garantias de entrega e filas em geral: [Mensageria e processamento a
 - [ ] Camada de abstração de hardware com interfaces mínimas e plano de teste fora do alvo.
 - [ ] Layout de memória com carregador imutável, duas imagens ou área de preparo, área de configuração e registro de falhas.
 - [ ] Desenho de atualização: manifesto, assinatura, número de sequência, confirmação, reversão, imagem de recuperação, delta (se necessário).
-- [ ] Política de chaves: raiz de confiança, separação autor/operador, rotação e revogação.
+- [ ] Política de chaves: raiz de confiança, separação autor/operador, várias âncoras para rotação e revogação, algoritmo compatível com a vida útil.
 - [ ] Provisionamento na fabricação, identidade única, estados do ciclo de vida e fim de vida.
 - [ ] Protocolo dispositivo-plataforma: garantia por tipo de mensagem, versão de protocolo, codificação, política de fila local e de recuo.
 - [ ] Modelo de estado desejado/reportado, versionamento e validade de comandos.
@@ -205,24 +208,24 @@ Mensageria, garantias de entrega e filas em geral: [Mensageria e processamento a
 - [ ] Orçamento de telemetria e conjunto mínimo de saúde por contato.
 - [ ] Estratégia de cão de guarda, queda de tensão, modo seguro e causa de reinício.
 - [ ] Divisão borda/gateway/nuvem decidida por latência, custo, privacidade e autonomia.
-- [ ] Análise de perigos e norma funcional identificadas se houver dano físico possível.
+- [ ] Análise de perigos e norma funcional identificadas se houver dano físico possível; regulação de produto conectado levantada por mercado.
 - [ ] Plano de testes por nível, com injeção de falhas em atualização e energia.
 
 **Ao revisar**
 
-- [ ] Nenhuma alocação dinâmica depois da inicialização; pilhas dimensionadas e monitoradas.
+- [ ] Nenhuma alocação dinâmica depois da inicialização no firmware sem memória virtual e nos caminhos com prazo; pilhas dimensionadas e monitoradas.
 - [ ] Dados compartilhados com interrupções protegidos; rotinas de interrupção curtas.
 - [ ] Escritas em memória não volátil com limite de frequência e resistência a queda de energia.
-- [ ] Imagem só marcada como válida depois de verificada; confirmação só pela aplicação saudável.
+- [ ] Imagem só marcada como válida depois de verificada; confirmação só pela aplicação saudável, dentro de prazo; sem confirmação, o dispositivo reinicia e volta à anterior.
 - [ ] Verificação de assinatura, aplicabilidade e número de sequência antes de instalar.
 - [ ] Cão de guarda alimentado só com progresso de todas as tarefas essenciais.
 - [ ] Causa de reinício lida e registrada; laço de reinício limitado.
 - [ ] Fila local limitada com política de estouro e contador de descarte.
 - [ ] Reconexão com recuo exponencial e espalhamento aleatório.
-- [ ] Mensagens com identificador único; ingestão deduplica e aceita fora de ordem.
+- [ ] Mensagens com identificador único que sobrevive a reinício e atualização; ingestão deduplica e aceita fora de ordem.
 - [ ] Servidor guarda tempo do evento e tempo de recebimento, com qualidade do relógio.
 - [ ] Credencial por dispositivo, depuração desativada em produção, revogação testada.
-- [ ] Atualização testada com corte de energia, imagem corrompida e manifesto antigo.
+- [ ] Atualização testada com corte de energia em cada gravação, imagem corrompida, imagem que inicia e não fica saudável, comando repetido e manifesto antigo.
 - [ ] Zero avisos do compilador, análise estática limpa, revisão feita após a análise.
 
 ## Antipadrões
@@ -231,11 +234,12 @@ Mensageria, garantias de entrega e filas em geral: [Mensageria e processamento a
 |---|---|
 | Dispositivos "inutilizados" após atualização com falta de energia | Imagens redundantes, marca de validade gravada por último, confirmação e reversão |
 | Imagem nova confirma-se no primeiro boot | Confirmar só após verificação de saúde pela aplicação |
+| Dispositivo parado em período de prova, sem confirmar nem reverter | Prazo na prova: vencido, reiniciar e consumir uma tentativa |
 | Servidor aceita firmware sem checar sequência | Número de sequência no manifesto e proteção contra retrocesso |
 | Mesma chave/credencial em todo o lote | Identidade única por dispositivo, gerada na fabricação |
 | Cão de guarda alimentado por temporizador ou laço ocioso | Alimentar só com confirmação de progresso de cada tarefa |
 | Laço de reinício sem fim após versão defeituosa | Contador persistente de falhas, reversão e modo seguro |
-| Memória não volátil gasta em meses | Orçamento de escrita, registro circular, agrupar gravações |
+| Memória não volátil gasta muito antes da vida útil | Orçamento de escrita, registro circular, agrupar gravações |
 | Todos os dispositivos reconectam juntos após queda e derrubam o servidor | Recuo exponencial com jitter, limitação de taxa, rejeição com instrução de espera |
 | Fila local cresce até esgotar a memória | Fila limitada e política explícita de descarte |
 | Dados duplicados ou fora de ordem corrompem agregados | Identificador único, deduplicação, ordenar por sequência |
@@ -257,44 +261,54 @@ Mensageria, garantias de entrega e filas em geral: [Mensageria e processamento a
 Estados e transições de atualização no dispositivo, com troca atômica e reversão.
 
 ```
-// Layout: [carregador imutável][config][imagem A][imagem B][registro de falhas]
-// Metadados em área pequena e redundante: ativa, tentativa, tentativas_restantes, sequencia_instalada
+// Layout: [carregador imutável][recuperação][imagem A][imagem B][metadados x2][registro de falhas]
+// Metadados em duas cópias, com contador e soma de verificação: grava sempre na mais antiga.
+// Queda no meio da gravação preserva a outra cópia, então cada gravar_metadados é tudo ou nada.
+// meta = { estado: CONFIRMADA | EM_PROVA, ativa, sequencia_minima,
+//          tentativa, sequencia_tentativa, tentativas_restantes, sequencia_reprovada }
+// Invariante: "ativa" é sempre a última imagem confirmada; só a confirmação a troca.
 
 funcao carregador_inicio():
-    meta = ler_metadados_redundantes()           // valida soma de verificação; usa cópia boa
-    causa = ler_causa_reinicio(); registrar(causa); limpar_causa()
-    se meta.estado == "EM_PROVA":
-        se meta.tentativas_restantes == 0:
-            meta.ativa = outra(meta.ativa); meta.estado = "CONFIRMADA"   // reverte
-            gravar_metadados(meta)
-        senao:
-            meta.tentativas_restantes -= 1; gravar_metadados(meta)
+    meta = ler_metadados_redundantes()
+    registrar(ler_causa_reinicio()); limpar_causa()
     imagem = meta.ativa
-    se !verificar_assinatura(imagem) ou !sequencia_valida(imagem):
-        imagem = outra(meta.ativa)               // cai para a anterior
-        se !verificar_assinatura(imagem): entrar_em_recuperacao()
-    saltar_para(imagem)
+    se meta.estado == EM_PROVA:
+        se meta.tentativas_restantes > 0 e valida(meta.tentativa, minimo = meta.sequencia_tentativa):
+            meta.tentativas_restantes -= 1; gravar_metadados(meta)      // desconta antes de saltar
+            imagem = meta.tentativa
+        senao:                                                          // reverte: "ativa" não mudou
+            meta.estado = CONFIRMADA; meta.sequencia_reprovada = meta.sequencia_tentativa
+            gravar_metadados(meta)
+    se imagem == meta.ativa e !valida(imagem, minimo = meta.sequencia_minima):
+        entrar_em_recuperacao()     // a outra área tem versão anterior ou incompleta: iniciá-la seria retrocesso
+    saltar_para(imagem)             // valida = assinatura confere e sequência assinada >= minimo
 
-funcao aplicacao_atualizar(manifesto):
-    verificar_assinatura(manifesto, ancora_confianca)
+funcao aplicacao_atualizar(manifesto):               // uma por vez; o comando pode chegar repetido
+    se atualizacao_em_curso ou meta.estado == EM_PROVA: responder("em andamento"); retornar
+    verificar_assinatura(manifesto, ancoras_confianca)
     exigir manifesto.hardware == este_hardware
-    exigir manifesto.sequencia > meta.sequencia_instalada
-    destino = outra(meta.ativa)
-    apagar(destino)
-    para cada bloco de manifesto.imagem:        // retomável: guarda posição a cada bloco
-        gravar(destino, bloco); gravar_posicao_persistente()
-    exigir hash(destino) == manifesto.hash
-    meta.tentativa = destino; meta.estado = "EM_PROVA"
-    meta.tentativas_restantes = 3
-    gravar_metadados(meta); reiniciar()
+    se manifesto.sequencia == meta.sequencia_minima: responder("já instalada"); retornar
+    exigir manifesto.sequencia > max(meta.sequencia_minima, meta.sequencia_reprovada)
+    destino = outra(meta.ativa)                      // fora da prova, a imagem em execução é a ativa
+    se progresso.hash != manifesto.hash: gravar_progresso(manifesto.hash, setor = 0)
+    para cada setor a partir de progresso.setor:     // retomável: refazer um setor é inofensivo
+        apagar(destino, setor); gravar(destino, setor); gravar_progresso(manifesto.hash, setor + 1)
+    se hash(destino) != manifesto.hash: zerar_progresso(); responder("falhou"); retornar
+    meta.tentativa = destino; meta.sequencia_tentativa = manifesto.sequencia
+    meta.tentativas_restantes = 3; meta.estado = EM_PROVA
+    gravar_metadados(meta); reiniciar()              // única gravação que põe a imagem nova em jogo
 
-funcao aplicacao_apos_boot():                    // dentro da janela de prova
-    se saudavel(rede, sensores_essenciais, tempo_estavel >= T):
-        meta.sequencia_instalada = sequencia_desta_imagem
-        meta.estado = "CONFIRMADA"; gravar_metadados(meta)
-        reportar(estado_reportado = {versao: esta_versao})
-    // senão: não confirma; após reinícios esgotados, o carregador reverte
+funcao aplicacao_apos_boot():
+    se meta.estado != EM_PROVA: retornar             // na prova, quem executa é a tentativa
+    esperar até saudavel(rede, sensores_essenciais, tempo_estavel) ou vencer T_PROVA
+    se !saudavel: reiniciar()                        // gasta uma tentativa; travamento: cão de guarda
+    meta.ativa = meta.tentativa; meta.sequencia_minima = meta.sequencia_tentativa
+    meta.estado = CONFIRMADA
+    gravar_metadados(meta)                           // troca, mínimo e estado na mesma gravação
+    reportar({versao: esta_versao})
 ```
+
+Queda de energia em qualquer gravação leva a um destes finais: a imagem confirmada anterior ou a nova já confirmada. Uma sequência reprovada não é tentada de novo: o dispositivo a reporta, e a correção sai com número maior (regra 32), mesmo que a prova tenha falhado por causa externa. Contra quem consegue escrever na memória, a soma de verificação não basta: autentique os metadados ou guarde a sequência mínima em contador de hardware, elevado só depois da confirmação gravada.
 
 Estado desejado e reportado de um dispositivo que volta depois de meses.
 
@@ -311,12 +325,14 @@ ao reconectar (dispositivo):
   receber(delta)                          // só o que difere, versão >= última aplicada
   para cada campo do delta, na ordem de prioridade:
       validar(campo) -> aplicar() -> reportar(campo)
-  esvaziar_fila_local()                   // mensagens com id único + sequencia do dispositivo
+  esvaziar_fila_local()                   // cada mensagem mantém a época e a sequência de quando foi gerada
 
 ao receber (servidor):
-  se id já visto para este dispositivo: confirmar e descartar
-  gravar(evento, tempo_evento, tempo_recebido, qualidade_relogio, sequencia)
-  ordenar para consumo por (dispositivo, sequencia)
+  // id = (dispositivo, epoca, sequencia); época gravada antes do primeiro envio de cada inicialização
+  se ja_visto(id): confirmar e descartar  // janela por época: maior contígua + conjunto limitado
+  gravar(evento, tempo_evento, tempo_recebido, qualidade_relogio, epoca, sequencia); confirmar
+  ordenar para consumo por (dispositivo, epoca, sequencia)
+  lacuna na sequência ou época nova: marcar "possível dado perdido"
 ```
 
 ## Referências
@@ -330,15 +346,15 @@ ao receber (servidor):
 **Artigos/papers e padrões**
 
 - C. Bormann, M. Ersue, A. Keranen, *RFC 7228 — Terminology for Constrained-Node Networks* — https://www.rfc-editor.org/rfc/rfc7228.html — embasa: classes de dispositivos, classes de energia, estratégias de comunicação, ciclo de trabalho.
-- B. Moran, M. Meriac, H. Tschofenig, D. Brown, *RFC 9019 — A Firmware Update Architecture for the Internet of Things* — https://www.rfc-editor.org/rfc/rfc9019.html — embasa: requisitos de atualização, manifesto, anti-retrocesso, recuperação, autorização separada, bootloader pequeno.
-- Z. Shelby, K. Hartke, C. Bormann, *RFC 7252 — The Constrained Application Protocol (CoAP)* — https://www.rfc-editor.org/rfc/rfc7252.html — embasa: mensagens confirmáveis/não confirmáveis, retransmissão com recuo exponencial, cabeçalho binário curto, proxies.
+- B. Moran, H. Tschofenig, D. Brown, M. Meriac, *RFC 9019 — A Firmware Update Architecture for the Internet of Things* — https://www.rfc-editor.org/rfc/rfc9019.html — embasa: requisitos de atualização, manifesto, anti-retrocesso, recuperação, autorização separada, carregador (ou uma parte mínima dele) que não é atualizado.
+- Z. Shelby, K. Hartke, C. Bormann, *RFC 7252 — The Constrained Application Protocol (CoAP)* — https://www.rfc-editor.org/rfc/rfc7252.html — embasa: mensagens confirmáveis/não confirmáveis, retransmissão com recuo exponencial, cabeçalho binário curto, proxies. Ler com as atualizações: RFC 7959 (transferência em blocos), https://www.rfc-editor.org/rfc/rfc7959.html; RFC 8613 (segurança de objeto fim a fim), https://www.rfc-editor.org/rfc/rfc8613.html; RFC 9175 (frescor da requisição), https://www.rfc-editor.org/rfc/rfc9175.html.
 - OASIS, *MQTT Version 5.0* — https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html — embasa: níveis de garantia, sessão persistente, validade de mensagem, última vontade, keep alive. (Leitura parcial da especificação.)
 - Gerard J. Holzmann, *The Power of Ten: Rules for Developing Safety-Critical Code* (IEEE Computer, 2006). O PDF original estava ilegível na ferramenta; as dez regras foram confirmadas pela página de resumo abaixo.
 
 **Blogs**
 
-- Memfault, *Device Firmware Update Cookbook* (Interrupt) — https://interrupt.memfault.com/blog/device-firmware-update-cookbook — embasa: separação do DFU, bootloader imutável, marca de validade gravada por último, contador de boot, armadilhas (variável não inicializada, laço de reinício).
-- Memfault, *Firmware Watchdog Best Practices* (Interrupt) — https://interrupt.memfault.com/blog/firmware-watchdog-best-practices — embasa: cão de guarda de hardware e de software, alimentação por todas as tarefas, causa do reinício, testes.
+- Memfault, *Device Firmware Update Cookbook* (Interrupt) — https://interrupt.nordicsemi.com/blog/device-firmware-update-cookbook (endereço novo; na conferência de 2026-12-25 respondeu 403 e o texto não foi relido) — embasa: separação do DFU, bootloader imutável, marca de validade gravada por último, contador de boot, armadilhas (variável não inicializada, laço de reinício).
+- Memfault, *Firmware Watchdog Best Practices* (Interrupt) — https://interrupt.nordicsemi.com/blog/firmware-watchdog-best-practices (endereço novo; na conferência de 2026-12-25 respondeu 403 e o texto não foi relido) — embasa: cão de guarda de hardware e de software, alimentação por todas as tarefas, causa do reinício, testes.
 - Memfault, *OTA Testing 101* — https://memfault.com/blog/ota-testing-101-the-ultimate-guide/ — embasa: cenários de falha, ondas de implantação, critérios de promoção, testes de recuperação.
 - Memfault, *OTA Update Checklist for Embedded Devices* — https://memfault.com/blog/ota-update-checklist-for-embedded-devices/ — embasa: coortes, monitoramento durante a implantação, reversão, delta com imagem completa.
 - Philip Koopman, *Better Embedded System SW* — https://betterembsw.blogspot.com/ — embasa: análise estática, revisão por pares depois dos avisos do compilador, longevidade de produto e problema de tempo de 32 bits em 2038.
@@ -348,3 +364,16 @@ ao receber (servidor):
 - AWS IoT Core, *Device Shadow service documents* — https://docs.aws.amazon.com/iot/latest/developerguide/device-shadow-document.html — embasa: modelo desejado/reportado/delta, versão do documento, carimbos de tempo por campo, vetores tratados como valor.
 - Uptane, *Threat Model* — https://uptane.org/learn-more/threat — embasa: ataques de retrocesso, congelamento, mix-and-match e comprometimento de chave em atualização.
 - Wikipedia, *The Power of 10: Rules for Developing Safety-Critical Code* — https://en.wikipedia.org/wiki/The_Power_of_10:_Rules_for_Developing_Safety-Critical_Code — embasa: lista das dez regras de código crítico.
+- Wikipedia, *Flash memory* — https://en.wikipedia.org/wiki/Flash_memory — embasa: resistência típica de 10 mil a 100 mil apagamentos, até 1 milhão.
+- Comissão Europeia, *Cyber Resilience Act* — https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act e https://digital-strategy.ec.europa.eu/en/policies/cra-reporting — embasa: datas de vigência e prazos de notificação. O texto do regulamento não abriu; o período mínimo de suporte ficou de fora por isso.
+- Governo do Reino Unido, *Product Security and Telecommunications Infrastructure (product security) regime* — https://www.gov.uk/government/publications/the-uk-product-security-and-telecommunications-infrastructure-product-security-regime — embasa: vigência em 29/04/2024 e os três requisitos.
+
+**Normas** (só a página oficial foi aberta, não o texto; consulte a edição vigente)
+
+- IEC 61508, segurança funcional genérica — https://webstore.iec.ch/en/publication/5515
+- IEC 62304, software de dispositivo médico — https://webstore.iec.ch/en/publication/22794
+- IEC 62443-4-2, componentes de automação industrial — https://webstore.iec.ch/en/publication/34421
+- DO-178C, software aeronáutico, pela circular AC 20-115D da autoridade de aviação dos EUA — https://www.faa.gov/regulations_policies/advisory_circulars/index.cfm/go/document.information/documentID/1032046
+- ETSI EN 303 645, segurança de IoT de consumo — https://www.etsi.org/deliver/etsi_en/303600_303699/303645/
+- MISRA C, codificação restrita — https://misra.org.uk/
+- O setor automotivo tem norma própria de segurança funcional; a página oficial não abriu nesta pesquisa e por isso não é citada aqui.

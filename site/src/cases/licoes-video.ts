@@ -787,7 +787,7 @@ export const videoQueSeAdaptaARede = {
         {
           id: 'escada-de-qualidades',
           termo: 'Escada de qualidades',
-          texto: 'As versões do mesmo vídeo em taxas crescentes, cada degrau ≈1,5 vez o anterior. Do degrau mais baixo, que toca em rede ruim, ao mais alto, para a TV no Wi-Fi.',
+          texto: 'As versões do mesmo vídeo em taxas crescentes, cada degrau ≈1,5 a 1,7 vez o anterior. Do degrau mais baixo, que toca em rede ruim, ao mais alto, para a TV no Wi-Fi.',
           formas: ['escadas de qualidades'],
         },
       ],

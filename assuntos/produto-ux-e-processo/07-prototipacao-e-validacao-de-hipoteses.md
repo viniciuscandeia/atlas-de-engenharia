@@ -198,7 +198,9 @@ Hipótese: Acreditamos que oferecer reserva antecipada com taxa de sinal
           Saberemos que é verdade quando ≥ 8% dos visitantes qualificados
           pagarem o sinal em 14 dias, com ≥ 300 visitantes qualificados.
 Critério de sucesso: ≥ 8% pagam sinal
-Critério de descarte: < 3% pagam sinal, ou < 150 visitantes ao fim do prazo
+Critério de descarte: < 150 visitantes ao fim do prazo (canal não alcança o segmento),
+                      ou < 3% pagam sinal com ≥ 300 visitantes
+Entre 150 e 299 visitantes: inconclusivo por amostra → repetir uma vez
 Entre 3% e 8%: inconclusivo → entrevistar não compradores, ajustar proposta,
                repetir uma vez
 Técnica: página de apresentação com pagamento real do sinal (nível 3),
@@ -220,9 +222,12 @@ Aprendizado: ___
 Pseudocódigo de decisão automática depois do prazo (evita reinterpretação):
 
 ```
-função decidir(visitantes, pagantes, minimo_visitantes, limite_sucesso, limite_descarte):
-    se visitantes < minimo_visitantes:
-        retornar "inconclusivo: amostra insuficiente"
+função decidir(visitantes, pagantes, minimo_alcance, minimo_amostra, limite_sucesso, limite_descarte):
+    # T-014: minimo_alcance = 150, minimo_amostra = 300, limites 8% e 3%
+    se visitantes < minimo_alcance:
+        retornar "descartar: canal não alcança o segmento"
+    se visitantes < minimo_amostra:
+        retornar "inconclusivo: amostra insuficiente; repetir uma vez"
     taxa = pagantes / visitantes
     se taxa >= limite_sucesso:  retornar "construir"
     se taxa < limite_descarte:  retornar "descartar"

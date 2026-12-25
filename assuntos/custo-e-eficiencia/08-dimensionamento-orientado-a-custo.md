@@ -54,9 +54,17 @@ Não existe uma meta universal. A meta depende de **quão caro é errar para cim
 | Rede | Perda, retransmissão | 50% a 70% do teto no pico | Rajadas curtas são invisíveis em médias |
 | Banco de dados | Contenção, bloqueios, fila de conexões | 40% a 60% de CPU no pico; memória por conjunto de trabalho | Ver seção de bancos |
 
-Os números são **pontos de partida** para ajuste por serviço, não normas. Uma regra de bolso publicada por fornecedor de nuvem: se o máximo de CPU e memória ficou abaixo de 40% durante quatro semanas, é seguro reduzir o recurso à metade; ao escolher o recipiente novo, manter o pico abaixo de cerca de 80% da capacidade dele. Ambas pressupõem janela que cubra os ciclos da carga.
+**As metas valem depois da falha, não antes.** Se a promessa de disponibilidade manda tolerar a perda de um domínio de falha, a carga de cada réplica restante sobe por `c/(c − x)`, com `c` réplicas e `x` no maior domínio (ver [escalabilidade 03](../escalabilidade-e-performance/03-leis-de-escalabilidade-e-teoria-de-filas.md) e [24](../escalabilidade-e-performance/24-capacity-planning.md)). A meta a observar com a frota íntegra é, portanto:
 
-**Custo da folga, em linguagem de decisão.** Cada ponto percentual de utilização abaixo da meta custa `custo_mensal / 100` por ponto. A pergunta correta nunca é "quanta folga existe?", e sim "**quanta dessa folga eu consigo defender como seguro?**" Se a folga não tem motivo registrado, trate-a como desperdício.
+```
+meta_com_frota_integra = meta_de_saturacao * (c - x) / c      # 70% em três zonas -> 47%; em duas -> 35%
+```
+
+Uma frota em três zonas a 70% de CPU no pico iria a 105% ao perder uma. O mesmo fator vale para a memória proporcional à carga (conexões, sessões, filas em memória), não para a memória fixa do processo.
+
+Os números são **pontos de partida** para ajuste por serviço, não normas. Uma regra de bolso publicada por fornecedor de nuvem: se o máximo de CPU e memória ficou abaixo de 40% durante quatro semanas, é seguro reduzir o recurso à metade; ao escolher o recipiente novo, manter o pico abaixo de cerca de 80% da capacidade dele. Ambas pressupõem janela que cubra os ciclos da carga e não descontam a perda de um domínio de falha: em três zonas, os 80% viram 53% com a frota íntegra.
+
+**Custo da folga, em linguagem de decisão.** Cada ponto percentual de utilização abaixo da meta custa `custo_mensal / (100 × meta)`: com meta de 70%, cerca de 1,4% do custo por ponto, e um recurso a 35% desperdiça metade do que custa. A meta aqui é a da frota íntegra, já com a folga de falha. A pergunta correta nunca é "quanta folga existe?", e sim "**quanta dessa folga eu consigo defender como seguro?**" Se a folga não tem motivo registrado, trate-a como desperdício.
 
 ### Quatro mecanismos que reduzem a folga sem reduzir o recurso físico
 
@@ -69,14 +77,14 @@ Os números são **pontos de partida** para ajuste por serviço, não normas. Um
 
 1. **DEVE** definir o requisito técnico (latência-alvo, vazão, disponibilidade) antes de dimensionar. Porque: sem requisito, qualquer redução é aposta e qualquer folga é indefensável.
 2. **DEVE** medir CPU, memória, rede e I/O de disco, não só CPU. Porque: recomendação baseada em um único recurso desconhece o gargalo real e subestima o tamanho necessário, ou deixa de achar o superdimensionamento de memória.
-3. **DEVE** decidir sobre percentil alto ou máximo da janela (p95 a p99, ou pico para memória), nunca sobre média. Porque: a média esconde picos; o usuário percebe os picos.
+3. **DEVE** decidir sobre percentil alto ou máximo da janela (p95 a p99, ou pico para memória), nunca sobre média, e comparar o resultado com a meta de frota íntegra, `meta × (c − x)/c`. Exceção: CPU de lote que tolera atraso. Porque: a média esconde picos, e o pico que conta é o que sobra para as réplicas restantes depois da falha.
 4. **DEVE** usar janela de observação que cubra todos os ciclos relevantes da carga (diário, semanal, mensal, sazonal, fechamento contábil, campanhas). Porque: duas semanas de dados não enxergam um pico mensal e levam a subdimensionar.
 5. **DEVE** tratar memória como recurso de falha dura e CPU como recurso de degradação gradual ao definir margens. Porque: memória acima do limite mata o processo; CPU acima do limite só atrasa (e, em muitas plataformas, é limitada por estrangulamento).
-6. **DEVE** registrar, para cada recurso relevante, a folga de segurança deliberada (percentual e motivo). Porque: separa seguro defensável de desperdício e evita que a próxima revisão a reduza sem saber.
+6. **DEVE** registrar, para cada recurso relevante, a folga de segurança deliberada (percentual e motivo), com a perda do maior domínio de falha como componente próprio sempre que a disponibilidade prometida a exigir. Porque: separa seguro defensável de desperdício e evita que a próxima revisão a reduza sem saber.
 7. **DEVE** validar a mudança de tamanho de forma reversível (canário, uma fração, rollback rápido, SLO monitorado) antes de generalizar. Porque: o dado histórico não prevê o comportamento sob a nova restrição.
 8. **DEVE** incluir o custo do esforço e o risco na decisão: ajuste cuja economia no ciclo de vida da carga não paga o esforço não deve ser feito. Porque: dimensionamento tem custo de engenharia e de risco.
 9. **DEVE** ajustar o tamanho **antes** de comprar compromisso de capacidade, e reavaliar ao mudar o tamanho. Porque: compromisso sobre base superdimensionada cristaliza o desperdício e distorce a economia estimada.
-10. **DEVE** definir requisições (piso garantido) e limites (teto) separadamente em plataformas compartilhadas, com requisição próxima do uso típico em carga e limite calibrado ao pico tolerado. Porque: o escalonador empacota pela requisição; o teto protege os vizinhos e o próprio processo.
+10. **DEVE** definir requisições (piso garantido) e limites (teto) por recurso em plataformas compartilhadas. Memória: requisição igual ao limite, pelo pico com margem. CPU: requisição que cumpra a meta de utilização; limite só com razão explícita (isolar vizinho, cobrança por limite), nunca para economizar. Porque: o escalonador empacota pela requisição, falta de memória mata o processo e estrangulamento de CPU degrada a latência de cauda (ver [gestão de recursos do processo](../infraestrutura-e-runtime/07-gestao-de-recursos-do-processo.md)).
 11. **DEVE** tornar o dimensionamento contínuo: dono nomeado, cadência fixa, recomendações visíveis ao dono do recurso, fila de ações e métrica de adoção. Porque: mutirão esporádico volta ao estado anterior em poucos meses.
 12. **DEVE** aplicar histerese e amortecimento ao automatizar (usar o máximo das últimas horas, reduzir devagar, subir rápido). Porque: oscilar o tamanho gera reinícios, perda de cache e instabilidade.
 13. **DEVERIA** escolher família e tamanho de recurso pela razão **custo por unidade de trabalho entregue** medida na carga real, não pelo preço por hora nem pelo número de núcleos. Porque: o recurso mais barato por hora pode ser o mais caro por transação.
@@ -95,16 +103,16 @@ Os números são **pontos de partida** para ajuste por serviço, não normas. Um
 
 | Se | Faça | Senão |
 |---|---|---|
-| Pico < 40% (CPU e memória) em janela que cobre os ciclos | Reduzir à metade em etapas, com canário | Manter e reavaliar na próxima cadência |
+| Pico < 40% (CPU e memória) em janela que cobre os ciclos, e o dobro disso ainda cabe em `meta × (c − x)/c` | Reduzir à metade em etapas, com canário | Manter e reavaliar na próxima cadência |
 | Recurso ocioso (utilização desprezível por janela longa, sem dono ou sem tráfego) | Desligar após confirmação do dono; manter cópia para retorno | Se há dono e uso sazonal, agendar liga/desliga |
 | Uso varia muito ao longo do dia/semana | Dimensionar o piso e deixar a variação para elasticidade ([09](./09-elasticidade-e-capacidade-ociosa-sob-otica-de-custo.md)) | Dimensionar para o percentil alto da janela se a carga é estável |
 | Memória é o recurso dominante | Escolher família com mais memória por núcleo; dimensionar pelo pico de memória | Se CPU domina, escolher família orientada a computação |
-| Carga tolera atraso (lote) | Meta alta (média próxima de 80% a 90%), limite de CPU próximo da média | Latência crítica: meta baixa, limite pelo percentil alto |
+| Carga tolera atraso (lote) | Meta alta (média próxima de 80% a 90%), requisição de CPU próxima da média | Latência crítica: meta baixa, requisição pelo percentil alto dividido pela meta |
 | Carga sem estado e pequena | Unidades menores, empacotamento denso | Com estado em memória ou custo fixo por instância: unidades maiores |
 | Gasto no recurso é pequeno | Regra simples e automática; sem análise manual | Gasto grande: modelagem de custo e benchmark antes de decidir |
 | Novas gerações ou famílias de preço-desempenho melhor disponíveis | Reavaliar: trocar quando o custo por unidade de trabalho cair e o esforço de migração compensar | Manter, registrar a decisão e rever na cadência |
 | Compromisso de capacidade já comprado e recurso superdimensionado | Reduzir dentro do compromisso e redirecionar a capacidade sobrando para outras cargas | Não renovar em tamanho antigo; renovar com base ajustada |
-| Plataforma compartilhada com escalonador por requisição | Requisição = uso típico sob carga; limite = pico tolerado; sobrealocação controlada só para carga tolerante | Carga crítica: requisição igual ao limite (garantia total) |
+| Plataforma compartilhada com escalonador por requisição | Memória: requisição = limite, pelo pico com margem. CPU: requisição pela meta de utilização, limite só com razão explícita | Sobrealocar memória só em carga que tolera ser encerrada, com isso declarado |
 | Pouca visibilidade de memória | Instalar coleta de memória antes de dimensionar | Se impossível, aplicar margem maior e reduzir só CPU |
 | Mudança aprovada | Aplicar em fração, monitorar SLO por janela completa, ter rollback | Se o SLO degradar, reverter e registrar o limite descoberto |
 
@@ -126,6 +134,7 @@ Os números são **pontos de partida** para ajuste por serviço, não normas. Um
    - memória com tolerância intermediária: o maior entre p60 e metade do pico.
 5. **Ponderar pela carga**: o percentil que importa é o do trabalho **processado**, não o do tempo. Um minuto em carga alta pesa mais que um minuto ocioso.
 6. **Adicionar margem de segurança** (da ordem de 10% a 15%, menor para limites grandes) e depois **estabilizar**: usar o maior valor recomendado nas últimas horas para evitar oscilação.
+   Antes da margem, multiplicar por `c/(c − x)` o que cresce com a carga e cobrir o pico do mesmo ponto do ciclo anterior, lido em janela longa **sem** decaimento: com meia-vida de horas, a amostra de 30 dias atrás já não pesa nada.
 7. **Aplicar a assimetria**: subir rápido, descer devagar; reduzir só depois de confirmar que a recomendação se mantém por vários ciclos.
 8. **Medir o resultado** pelo par (folga, eventos de falta de recurso). Dimensionamento só melhorou se a folga caiu **sem** aumento de falhas, estrangulamento e latência de cauda.
 
@@ -159,7 +168,7 @@ Passos:
 Em plataformas que alocam carga de vários serviços sobre um conjunto de máquinas:
 
 - **Requisição**: quantidade que o escalonador **reserva** e usa para decidir onde colocar a carga. Define o custo que o serviço "ocupa" na frota.
-- **Limite**: teto de consumo aplicado em tempo de execução. Para **CPU** (recurso compressível), o excedente é estrangulado: o serviço fica lento. Para **memória** (não compressível), o excedente leva ao encerramento do processo. Consequência de projeto: **limite de memória deve ter margem; limite de CPU pode ser mais próximo do uso**.
+- **Limite**: teto de consumo aplicado em tempo de execução. Para **CPU** (recurso compressível), o excedente é estrangulado: o serviço fica lento. Para **memória** (não compressível), o excedente leva ao encerramento do processo. Consequência de projeto: **o limite de memória precisa de margem sobre o pico; o de CPU só existe com razão explícita** (ver [gestão de recursos do processo](../infraestrutura-e-runtime/07-gestao-de-recursos-do-processo.md)).
 - **Soma de limites maior que a capacidade** é sobrealocação deliberada: serviços podem estourar acima da requisição se houver folga na máquina; se todos estourarem juntos, há estrangulamento de CPU e encerramento por memória.
 - **Classe de qualidade**: requisição = limite dá a classe mais protegida (últimos a sair sob pressão); requisição menor que limite dá classe intermediária; sem requisição e sem limite, é a primeira a sair. Escolha pela criticidade.
 
@@ -234,9 +243,9 @@ medir  ->  recomendar  ->  triar  ->  validar  ->  aplicar  ->  verificar  ->  (
 - [ ] Há coleta de CPU, memória, rede e I/O com máximo por intervalo curto.
 - [ ] A janela de observação cobre os ciclos diário, semanal e mensal, e a sazonalidade conhecida.
 - [ ] A meta de utilização por classe de recurso e por criticidade está definida.
-- [ ] A folga de segurança está explícita (percentual e motivo).
+- [ ] A folga de segurança está explícita (percentual e motivo) e inclui a perda do maior domínio de falha.
 - [ ] A comparação de opções usa custo por unidade de trabalho medido na carga real.
-- [ ] Em plataforma compartilhada, requisição e limite estão definidos separadamente, com política para memória.
+- [ ] Em plataforma compartilhada, memória tem requisição igual ao limite, e todo limite de CPU tem razão registrada.
 - [ ] Existe dono por recurso e cadência de revisão.
 - [ ] Existe plano de validação (canário, critérios de sucesso e de reversão).
 - [ ] Compromissos de capacidade serão decididos depois do ajuste.
@@ -267,7 +276,7 @@ medir  ->  recomendar  ->  triar  ->  validar  ->  aplicar  ->  verificar  ->  (
 | Mesmo tamanho "padrão" para todos os serviços | Dimensionar por carga; padrões só como ponto de partida |
 | Compromisso de capacidade comprado sobre recursos ainda superdimensionados | Ajustar primeiro; comprar compromisso sobre a base ajustada |
 | Limite de memória igual ao uso médio | Margem sobre o pico; limite abaixo do pico mata o processo |
-| Memória sobrealocada na máquina em carga crítica, sem ordem de despejo | Requisição = limite para crítica; sobrealocar só carga tolerante |
+| Memória sobrealocada na máquina em carga crítica, sem ordem de despejo | Memória com requisição = limite; sobrealocar só carga que tolera ser encerrada |
 | Recurso escolhido pelo menor preço por hora | Comparar custo por unidade de trabalho sob o SLO |
 | Redução global sem canário | Aplicar em fração, com critérios de reversão |
 | Reduzir banco por baixa utilização de CPU sem olhar conjunto de trabalho e I/O | Dimensionar memória pelo conjunto de trabalho; checar I/O e consultas |
@@ -279,11 +288,14 @@ medir  ->  recomendar  ->  triar  ->  validar  ->  aplicar  ->  verificar  ->  (
 
 ## Exemplo agnóstico
 
-Pseudocódigo de recomendador de limite por recurso, com decaimento, percentil ponderado pela carga, margem e estabilização.
+Pseudocódigo de recomendador de requisição (reserva) por recurso, com decaimento, percentil ponderado pela carga, ciclo longo, folga de falha e estabilização. A saída é a reserva, não um teto de CPU: usar o percentil do consumo como limite rígido estrangularia o serviço justamente nos intervalos acima dele.
 
 ```
-function recomendar_limite(serie_de_uso, classe, tolerancia_a_falta):
+function recomendar_requisicao(recurso, serie_de_uso, classe, tolerancia_a_falta):
     # serie_de_uso: lista de (instante, maximo_no_intervalo) em granularidade curta
+    if amostras(serie_de_uso) < MINIMO or cobertura(serie_de_uso, janela_longa) < 0.9:
+        return MANTER                                  # dado ausente não é uso baixo
+
     peso(t)   = 0.5 ^ ((agora - t) / meia_vida[classe.recurso])   # CPU ~12h, memoria ~48h
     hist      = histograma_ponderado(serie_de_uso, peso, ponderar_por_carga = true)
 
@@ -293,21 +305,41 @@ function recomendar_limite(serie_de_uso, classe, tolerancia_a_falta):
         else:                               base = max(percentil(hist, 60), 0.5 * maximo(hist))
     else: # cpu
         if classe.tipo == "lote":           base = media_ponderada(hist)
-        elif classe.sensivel_a_latencia:    base = percentil(hist, 90)
-        else:                               base = percentil(hist, 95)
+        elif classe.sensivel_a_latencia:    base = percentil(hist, 95)   # menos tolerância, percentil maior
+        else:                               base = percentil(hist, 90)
 
-    base       = base * (1 + margem(base))             # 10-15%, menor para limites grandes
-    recomend   = max(recomendacoes_das_ultimas_horas + [base])   # estabiliza
-    return recomend
+    if classe.tipo != "lote":               # pico mensal: janela longa, sem decaimento
+        base = max(base, pico_do_mesmo_ponto_do_ciclo_anterior(recurso))
+    if houve_estrangulamento_ou_morte_por_memoria(recurso, janela_longa):
+        base = max(base, teto_vigente(recurso) * 1.2)  # uso medido estava truncado no teto antigo
+    if classe.proporcional_a_carga:
+        base = base * c / (c - x)                      # réplicas que sobram após o maior domínio de falha
 
-function aplicar(recurso, recomend):
-    atual = recurso.limite
-    if recomend > atual:                  # subir: rapido
-        definir_limite(recurso, recomend)
+    if classe.recurso == "cpu" and classe.sensivel_a_latencia:
+        base = base / meta_de_saturacao                # ex.: 0.7
+    else:
+        base = base * (1 + margem(base))               # 10-15%, menor para valores grandes
+    return max(recomendacoes_das_ultimas_horas + [base])   # estabiliza
+
+function aplicar(recurso, recomend):                   # uma execução por recurso (trava ou escrita condicional)
+    if recomend == MANTER: return
+    atual = recurso.requisicao
+    if mudanca_em_curso(recurso):
+        if recomend <= atual: return                   # não abre segundo canário
+        reverter_canario(recurso)                      # precisa subir: a descida em curso perde
+    if recomend > atual:                               # subir: rapido, com teto
+        if recomend > TETO_DE_SUBIDA * recurso.valor_aprovado:
+            alertar_dono(recurso, "possível vazamento ou mudança de carga"); return
+        definir(recurso, recomend)
     elif recomend < atual * 0.9 and estavel_por(recurso, ciclos = 3):
-        novo = atual - 0.5 * (atual - recomend)   # descer: em degraus
+        novo = atual - 0.5 * (atual - recomend)        # descer: em degraus
         canario(recurso, novo, criterios = {latencia_p99, erros, estrangulamento, faltas_de_memoria},
                 janela = ciclo_completo, reverter_se = criterios_violados)
+
+function definir(recurso, valor):
+    recurso.requisicao = valor
+    if recurso.tipo == "memoria": recurso.limite = valor     # requisição = limite
+    # CPU: sem limite; se houver razão registrada para um, 1,5 a 2 vezes o pico
 
 function escolher_opcao(carga, opcoes, slo):
     for o in opcoes:
@@ -322,7 +354,7 @@ Esquema neutro para o registro de folga de segurança de um serviço:
 servico: checkout
 recurso: memoria
 alocado: 8 GiB
-pico_p99_30d: 5.2 GiB
+pico_30d: 5.2 GiB          # máximo, não percentil
 margem_deliberada: 15%  -> alvo = 6.0 GiB
 folga_alem_da_margem: 2 GiB  -> candidata a reducao
 motivo_da_margem: crescimento ate a proxima revisao (90 dias) + variacao de campanha
@@ -339,7 +371,7 @@ proxima_revisao: 2026-03-01
 **Artigos/papers**
 
 - Verma et al., "Large-scale cluster management at Google with Borg", EuroSys 2015, seções 3.2 (pontuação, melhor e pior encaixe, recurso encalhado) e 5.5 (reclamação de recursos) — https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/43438.pdf — embasa: requisição versus limite, reserva estimada com decaimento e subida rápida, cerca de 20% da carga em recurso reclamado, ajuste de margem e aumento leve de falta de memória, 3% a 5% de ganho de empacotamento do híbrido sobre o melhor encaixe, recursos compressíveis versus não compressíveis.
-- Rzadca et al., "Autopilot: Workload Autoscaling at Google Scale", EuroSys 2020 — https://homepages.dcc.ufmg.br/~cunha/teaching/20221/cloudcomp/readings/10-readings/rzadca20autopilot.pdf (resumo oficial: https://research.google/pubs/autopilot-workload-autoscaling-at-google-scale/) — embasa: folga de 46% a 60% (manual) versus 23% a 31% (automático), redução de dez vezes em tarefas severamente atingidas por falta de memória, janela deslizante com meia-vida de 12 h (CPU) e 48 h (memória), estatísticas por tolerância (média, p90/p95, p98, máximo), margem de 10% a 15%, estabilização pelo máximo da última hora, escolha de modelo por carga, lições de adoção.
+- Rzadca et al., "Autopilot: Workload Autoscaling at Google Scale", EuroSys 2020 — https://homepages.dcc.ufmg.br/~cunha/teaching/20221/cloudcomp/readings/10-readings/rzadca20autopilot.pdf (resumo oficial: https://research.google/pubs/autopilot-workload-autoscaling-at-google-scale/) — embasa: folga de 46% a 60% (manual) versus 23% a 31% (automático), redução de dez vezes em tarefas severamente atingidas por falta de memória, janela deslizante com meia-vida de 12 h (CPU) e 48 h (memória), estatísticas por tolerância (média para lote, p95 ou p90 conforme a sensibilidade à latência, p98, máximo), limite de CPU que só estrangula quando há disputa na máquina, margem de 10% a 15%, estabilização pelo máximo da última hora, escolha de modelo por carga, lições de adoção.
 
 **Blogs**
 

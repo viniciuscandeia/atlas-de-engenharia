@@ -376,7 +376,7 @@ export const consistenciaEventual = {
   ],
   premises: [
     premissaNena,
-    { id: 'P2', text: 'O App lê nas réplicas A e B (≈50% de CPU cada) e escreve no primário (≈15%). Uma réplica atende bem até ≈560 consultas por segundo, 80% de CPU.' },
+    { id: 'P2', text: 'O App lê nas réplicas A e B (≈50% de CPU cada) e escreve no primário (≈15%). Uma réplica atende bem até ≈560 consultas por segundo, 80% de CPU. Se uma sair, a outra não segura tudo sozinha: iria a ≈100%.' },
     { id: 'P3', text: 'Numa terça, alguém agendou a importação de 50 mil receitas novas para as 19h, no meio do jantar.' },
   ],
   metrics: [M.idade, M.voltou, M.cpu, M.cpuExtra],

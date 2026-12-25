@@ -38,14 +38,14 @@ relacionados: [custo-e-eficiencia/01-fundamentos-de-custo-como-requisito-de-arqu
 6. **DEVE** respeitar a permanência mínima e o tamanho mínimo faturável de cada classe ao desenhar a trilha de transições. Porque: mover antes do mínimo cobra o restante do período, e objetos menores que o mínimo pagam como se tivessem o mínimo.
 7. **DEVE** agregar objetos pequenos em objetos maiores (lotes, arquivos compactados, segmentos) antes de enviá-los a classes frias. Porque: cobrança por operação e sobrecarga de metadados por objeto superam a economia de capacidade em objetos pequenos.
 8. **DEVE** expressar o custo de dados como fator de multiplicação explícito (bytes físicos / bytes lógicos) na estimativa de cada sistema. Porque: réplicas, índices, backups e instantâneos são o gasto escondido mais comum.
-9. **DEVE** definir expiração por padrão em dados derivados e temporários (resultados intermediários, caches, exportações, ambientes de teste). Porque: o que é recriável não deve ser retido para sempre.
+9. **DEVE** definir expiração por padrão em dados derivados e temporários (resultados intermediários, caches, exportações, ambientes de teste). Antes de expirar ou apagar qualquer dado, consultar o ponto central de suspensões de descarte e o piso de retenção da classe do dado; sem resposta, não apagar (ver [retenção](../ciclo-de-vida-dos-dados/03-politica-de-retencao.md) e [suspensão de descarte](../ciclo-de-vida-dos-dados/04-retencao-legal-e-suspensao-de-descarte.md)). Porque: o que é recriável não deve ser retido para sempre, e o que está sob obrigação ou litígio não pode sair por regra de custo.
 10. **DEVE** impor teto de bytes lidos por consulta, cota por usuário ou projeto e estimativa prévia (simulação sem execução) em qualquer motor cobrado por volume varrido. Porque: uma consulta mal escrita pode custar mais que um mês de armazenamento.
 11. **DEVE** particionar e ordenar fisicamente dados varridos por consulta pelas colunas de filtro mais comuns, e selecionar só as colunas necessárias. Porque: em cobrança por volume varrido, poda de partição e leitura colunar reduzem diretamente o custo (ver [banco-de-dados/16-particionamento](../banco-de-dados/16-particionamento.md) e [banco-de-dados/21-oltp-olap-e-armazenamento-colunar](../banco-de-dados/21-oltp-olap-e-armazenamento-colunar.md)).
 12. **DEVERIA** usar formato colunar compactado para dados analíticos lidos por coluna e formato por linha para escrita intensa e leitura de registros inteiros. Porque: o formato determina quanto se lê por consulta e quanto se comprime.
 13. **DEVERIA** aplicar compressão onde o dado é escrito uma vez e lido raramente, e medir o custo de CPU na leitura antes de comprimir dados quentes. Porque: compressão troca capacidade por processamento, e o troco só compensa no frio.
 14. **DEVERIA** usar codificação por apagamento (ou equivalente) para dados mornos, imutáveis e volumosos, mantendo replicação completa só no quente. Porque: o fator de redundância cai de cerca de 3x para cerca de 1,4x a 2,1x, ao custo de latência maior e reconstrução mais pesada.
 15. **DEVERIA** usar backup incremental, compressão de backup, retenção escalonada e camada fria para backups antigos. Porque: backup completo diário retido por muito tempo é crescimento linear garantido (a estratégia de backup em si está em [ciclo-de-vida-dos-dados](../ciclo-de-vida-dos-dados/)).
-16. **DEVERIA** limitar a janela de retenção de versões, histórico e instantâneos ao necessário para recuperação. Porque: bancos e armazenamentos com histórico cobram o dado substituído até o fim da janela, e reescritas frequentes multiplicam essa retenção.
+16. **DEVERIA** limitar a janela de retenção de versões, histórico e instantâneos ao necessário para os cenários de perda da estratégia de backup (ver [ciclo-de-vida-dos-dados/10](../ciclo-de-vida-dos-dados/10-estrategia-de-backup.md)). Porque: bancos e armazenamentos com histórico cobram o dado substituído até o fim da janela, e reescritas frequentes multiplicam essa retenção.
 17. **DEVERIA** deduplicar onde há redundância comprovada (imagens de máquina, backups, conteúdo repetido por tenant) e medir o ganho real antes de adotar. Porque: deduplicação tem custo de cálculo e de índice, e o ganho depende do dado.
 18. **DEVERIA** manter registro de índices, réplicas e visões materializadas com o benefício que cada um paga (consulta que acelera, requisito de disponibilidade que atende). Porque: índice sem consulta e réplica sem requisito são custo permanente sem retorno (ver [banco-de-dados/09-indices](../banco-de-dados/09-indices.md) e [banco-de-dados/17-replicacao-e-replicas-de-leitura](../banco-de-dados/17-replicacao-e-replicas-de-leitura.md)).
 19. **DEVERIA** guardar dados de alto volume e baixa estrutura (arquivos binários, logs brutos, eventos) em armazenamento de objetos ou de arquivos, e não em banco transacional. Porque: o preço por unidade de capacidade de banco gerenciado é muito superior, e o dado ocupa também cópias, índices e backups do banco.
@@ -137,11 +137,12 @@ relacionados: [custo-e-eficiencia/01-fundamentos-de-custo-como-requisito-de-arqu
 Esquema neutro de política de camadas para um conjunto de objetos de log e anexos, com cálculo do ponto de equilíbrio.
 
 ```
-// Parâmetros de cada classe (valores ilustrativos, substituir pelos reais)
+// Parâmetros por GB, em múltiplos do repouso mensal da classe quente (ordem de grandeza de uma
+// tabela pública consultada em 2026; substituir pelos reais, inclusive a permanência mínima)
 classe QUENTE   { repouso: 1.00,  recuperacao: 0.00, permanencia_min_dias: 0,   tam_min_kb: 0 }
-classe MORNA    { repouso: 0.55,  recuperacao: 0.02, permanencia_min_dias: 30,  tam_min_kb: 128 }
-classe FRIA     { repouso: 0.18,  recuperacao: 0.05, permanencia_min_dias: 90,  tam_min_kb: 128 }
-classe ARQUIVO  { repouso: 0.05,  recuperacao: 0.30, permanencia_min_dias: 180, tam_min_kb: 128 }
+classe MORNA    { repouso: 0.55,  recuperacao: 0.50, permanencia_min_dias: 30,  tam_min_kb: 128 }
+classe FRIA     { repouso: 0.18,  recuperacao: 1.00, permanencia_min_dias: 90,  tam_min_kb: 128 }
+classe ARQUIVO  { repouso: 0.05,  recuperacao: 2.50, permanencia_min_dias: 180, tam_min_kb: 128 }
 custo_transicao_por_objeto = 0.000005
 
 // Ponto de equilíbrio: leituras do dado inteiro por mês acima das quais
@@ -150,15 +151,20 @@ funcao equilibrio(barata, cara):
     economia_repouso = cara.repouso - barata.repouso          // por unidade e mês
     return economia_repouso / barata.recuperacao              // leituras integrais/mês
 
-equilibrio(FRIA, QUENTE)     // ≈ (1.00-0.18)/0.05 = 16.4 leituras integrais/mês
-equilibrio(ARQUIVO, QUENTE)  // ≈ (1.00-0.05)/0.30 = 3.2 leituras integrais/mês
+equilibrio(MORNA, QUENTE)    // (1.00-0.55)/0.50 = 0.90 leitura integral/mês
+equilibrio(FRIA, QUENTE)     // (1.00-0.18)/1.00 = 0.82
+equilibrio(ARQUIVO, QUENTE)  // (1.00-0.05)/2.50 = 0.38
+// ler o conjunto inteiro uma vez por mês já anula o ganho de esfriar
 
 // Transição só compensa se o dado ficar tempo suficiente e for grande o bastante:
 funcao compensa_transicao(objeto, destino, meses_previstos):
+    origem = objeto.classe_atual                              // nem sempre é a quente
     se objeto.tamanho_kb < destino.tam_min_kb: retorne falso
-    ganho  = (QUENTE.repouso - destino.repouso) * objeto.tamanho_gb * meses_previstos
+    ganho  = (origem.repouso - destino.repouso) * objeto.tamanho_gb * meses_previstos
     custo  = custo_transicao_por_objeto
-           + destino.recuperacao * objeto.tamanho_gb * leituras_previstas(objeto)
+           + (destino.recuperacao - origem.recuperacao) * objeto.tamanho_gb
+             * leituras_previstas(objeto, meses_previstos)
+           + penalidade_saida_antecipada(origem, objeto.dias_na_classe_atual)
            + penalidade_remocao_antecipada(destino, meses_previstos)
     retorne ganho > custo
 
@@ -166,9 +172,11 @@ funcao compensa_transicao(objeto, destino, meses_previstos):
 politica anexos_e_logs:
     escopo: objetos com tamanho >= 128 KB            // pequenos agregados antes
     regra_1: apos 30 dias sem leitura -> MORNA
-    regra_2: apos 120 dias            -> FRIA         // respeita 30 dias de MORNA e mais
-    regra_3: apos 365 dias            -> ARQUIVO
-    expirar: apos 1095 dias           -> remover      // prazo definido pelo requisito de retenção
+    regra_2: idade >= 120 dias E >= 30 dias em MORNA  -> FRIA      // só a idade não garante a permanência
+    regra_3: idade >= 365 dias E >= 90 dias em FRIA   -> ARQUIVO
+    expirar: idade >= 1095 dias E >= 180 dias em ARQUIVO E idade >= piso_de_retencao(objeto)
+             -> remover pelo executor que obtém licença do ponto central de suspensões
+                (sem resposta: não remover; nunca por expiração nativa que não consulta a central)
     modo: simulacao primeiro, relatorio de objetos/volume/custo de operacoes, depois ativar
 
 // Multiplicador de cópias para a estimativa
@@ -179,10 +187,14 @@ custo_dado_mensal = tamanho_logico * fator * preco_classe_media
 
 // Controle de consulta cobrada por volume varrido
 antes de executar(consulta):
-    bytes = estimar_varredura(consulta)               // simulação sem execução
-    se bytes > teto_por_consulta: rejeitar
-    se consumo_diario(usuario) + bytes > cota_usuario: rejeitar
     exigir filtro na coluna de particionamento
+    bytes = estimar_varredura(consulta)               // simulação sem execução
+    se bytes desconhecido: bytes = teto_por_consulta  // reserva o pior caso; o motor corta nele
+    se bytes > teto_por_consulta: rejeitar
+    se não reservar(usuario, consulta.id, bytes, cota_usuario): rejeitar   // soma e teste num passo atômico
+executar(consulta, teto_de_bytes_no_motor = bytes)    // o motor aborta se passar
+ao terminar, com sucesso ou falha:
+    acertar(consulta.id, bytes_cobrados)              // repetível; reserva sem acerto expira e é conferida na fatura
 ```
 
 ## Referências
@@ -207,4 +219,5 @@ antes de executar(consulta):
 - Amazon Web Services, *S3 Lifecycle: transition considerations* — https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html — embasa: objetos pequenos não devem ser transicionados (custo da requisição supera a economia), cobrança do restante da permanência mínima, sobrecarga de metadados por objeto arquivado, restauração gera cópia temporária paga, aconselhamento de agregar objetos pequenos.
 - Amazon Web Services, *Amazon S3 pricing* — https://aws.amazon.com/s3/pricing/ — embasa: dimensões de cobrança (capacidade, requisições, recuperação, transição, remoção antecipada, transferência).
 - Amazon Web Services, *AWS Well-Architected Framework: Cost Optimization Pillar* — https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html — embasa: custo como prática contínua, gestão do ciclo de vida de recursos, equilíbrio entre custo e valor de negócio.
+- Google Cloud, *Cloud Storage pricing* — https://cloud.google.com/storage/pricing — embasa: ordem de grandeza das razões do exemplo (recuperação por GB de 0,5, 1 e 2,5 vezes o repouso mensal da classe padrão nas classes de 30, 90 e 365 dias de permanência mínima, em uma região dos Estados Unidos, consulta de dezembro de 2026).
 - Google Cloud, *BigQuery: Control costs* — https://docs.cloud.google.com/bigquery/docs/best-practices-costs — embasa: prévia gratuita, estimativa por simulação, teto de bytes cobrados, cotas diárias, `LIMIT` não reduz leitura em tabela sem agrupamento, janela de histórico e armazenamento de longo prazo com preço menor, expiração de tabelas de resultado.

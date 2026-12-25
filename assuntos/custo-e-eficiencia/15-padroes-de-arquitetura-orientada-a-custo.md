@@ -44,7 +44,7 @@ Uma quinta preocupação atravessa as outras: **reversibilidade**. O perfil de c
 
 6. **DEVE** classificar cada operação como síncrona (o usuário espera o resultado) ou adiável (o resultado pode chegar depois) antes de escolher a infraestrutura. Porque: só o trabalho adiável pode ser movido para janelas baratas, agrupado ou processado por capacidade menor.
 7. **DEVERIA** processar trabalho adiável em lote, com tamanho de lote e janela definidos por custo fixo por execução versus latência tolerada. Porque: o custo fixo de abrir conexão, iniciar processo ou cruzar fronteira paga-se uma vez por lote.
-8. **DEVERIA** usar nivelamento de carga por fila entre produtor e consumidor, com número máximo de consumidores definido por orçamento (mecanismo em [mensageria](../mensageria-e-processamento-assincrono/)). Porque: dimensiona-se o consumo para a média, não para o pico, e o teto de consumidores impede explosão de custo.
+8. **DEVERIA** usar nivelamento de carga por fila entre produtor e consumidor, com número máximo de consumidores definido por orçamento (mecanismo em [mensageria](../mensageria-e-processamento-assincrono/)). Dimensione o consumo por `capacidade ≥ max(média / ocupação_alvo, trabalho_do_pico / prazo_máximo)`. Porque: não se paga o pico, e o teto de consumidores impede explosão de custo; mas consumo igual à média nunca drena o acúmulo, e a fila cresce sem limite.
 9. **DEVERIA** agrupar chamadas pequenas ao mesmo destino em uma só (escrita em lote, consulta por lista de chaves, mensagem com vários itens). Porque: preço e latência por chamada, e não por byte, dominam em muitas fronteiras pagas.
 10. **DEVE** definir, para todo lote ou fila, o prazo máximo de espera, a política de falha parcial e idempotência da reexecução. Porque: adiar sem limite vira perda de dados silenciosa ou atraso inaceitável.
 11. **DEVERIA** executar cargas adiáveis e tolerantes a interrupção em capacidade interruptível ou ociosa, com ponto de retomada (checkpoint). Porque: a capacidade interrompível custa uma fração da estável, e a perda de uma execução custa só o trecho desde o último ponto salvo.
@@ -75,7 +75,7 @@ Uma quinta preocupação atravessa as outras: **reversibilidade**. O perfil de c
 27. **DEVERIA** separar fluxos com perfis de recurso muito diferentes em recursos distintos e agrupar fluxos semelhantes. Porque: cada fluxo recebe o tamanho e a escala certos, em vez de todos herdarem o requisito do mais exigente.
 28. **DEVERIA** oferecer ao cliente camadas de serviço com níveis diferentes de garantia e preço (prazo de processamento, frequência de atualização, retenção, prioridade de atendimento). Porque: transfere o custo da garantia a quem a valoriza.
 29. **DEVE** testar a recuperação de cada camada contra a meta dela. Porque: garantia barata não testada é ausência de garantia.
-30. **DEVERIA** preferir modelos de recuperação de desastre que aproveitem a capacidade paga (ativo-ativo) ou não a mantenham ligada (frio, reimplantação a partir de código de infraestrutura) quando o tempo de recuperação exigido permitir. Porque: o modo quente-parado paga por capacidade que só trabalha em desastre.
+30. **DEVERIA** preferir modelos de recuperação de desastre que não mantenham capacidade ligada (frio, reimplantação a partir de código de infraestrutura) quando o tempo de recuperação exigido permitir. Ativo-ativo não reduz a capacidade paga com dois locais: cada um precisa aguentar o pico sozinho, 2 vezes o pico no total, como no quente-parado. Com três locais são 1,5 vez. Porque: o ganho do ativo-ativo é a capacidade estar provada em uso; a economia só aparece com três ou mais locais ou com degradação na falha, aceita e registrada.
 
 ### Limitar e modelar demanda
 
@@ -100,7 +100,7 @@ Uma quinta preocupação atravessa as outras: **reversibilidade**. O perfil de c
 
 | Se | Faça | Senão |
 |---|---|---|
-| O usuário não precisa do resultado imediato | Torne assíncrono, agrupe e dimensione para a média | Mantenha síncrono; reduza custo por outra alavanca (densidade, eliminação de trabalho) |
+| O usuário não precisa do resultado imediato | Torne assíncrono, agrupe e dimensione pela média sobre a ocupação-alvo e pelo prazo de drenagem do pico | Mantenha síncrono; reduza custo por outra alavanca (densidade, eliminação de trabalho) |
 | O custo fixo por execução ou chamada domina o custo por item | Agrupe em lote com prazo máximo de espera | Processe item a item; lote só adicionaria latência |
 | O trabalho é adiável e tolera interrupção | Rode em capacidade interruptível com checkpoint | Use capacidade estável |
 | A carga tem pico muito acima da média e é adiável | Nivele com fila e teto de consumidores | Escale elasticamente e imponha teto de escala |
@@ -118,7 +118,7 @@ Uma quinta preocupação atravessa as outras: **reversibilidade**. O perfil de c
 
 > Nota (posição minoritária): parte da literatura de arquitetura de serviços trata a decomposição fina e a escala independente de cada etapa como padrão por si só desejável, e vê o retorno a processos agrupados como regressão. A posição adotada aqui é a dominante nas orientações de custo: a granularidade é uma escolha com custo por fronteira, e o caso de uma única consolidação bem documentada (uma aplicação de monitoramento de vídeo que reduziu o custo em cerca de 90% ao juntar etapas e manter dados em memória) vale como evidência de que a decisão depende do perfil de volume e de acoplamento, não como regra geral para outros sistemas. O resultado é autorrelatado e não detalha o que se perdeu em isolamento de falha e implantação independente.
 
-> Nota (posição minoritária): parte das orientações de custo sugere reservar capacidade ociosa de reserva (ativo-passivo) como mais simples de operar. Aqui prevalece a recomendação de aproveitar a capacidade paga ou de não mantê-la ligada, desde que o tempo de recuperação exigido seja atendido e testado.
+> Nota (posição minoritária): parte das orientações de custo sugere reservar capacidade ociosa de reserva (ativo-passivo) como mais simples de operar. Com dois locais, o custo de capacidade é o mesmo do ativo-ativo, e a escolha é entre simplicidade e capacidade provada em uso. Aqui prevalece não manter a capacidade ligada quando o tempo de recuperação exigido, testado, permitir.
 
 ## Checklist
 
@@ -173,17 +173,20 @@ Um serviço de processamento de documentos com duas camadas de cliente, trabalho
 
 ```
 // Configuração por camada (essencial / padrão / econômica)
-tier["essencial"] = { prazo_max: 1 min,  prioridade: 0, max_consumidores: 20 }
-tier["padrao"]    = { prazo_max: 15 min, prioridade: 1, max_consumidores: 8  }
-tier["economica"] = { prazo_max: 6 h,    prioridade: 2, max_consumidores: 2  }
+tier["essencial"] = { prazo_max: 1 min,  min_consumidores: 1, max_consumidores: 20 }
+tier["padrao"]    = { prazo_max: 15 min, min_consumidores: 0, max_consumidores: 8  }
+tier["economica"] = { prazo_max: 6 h,    min_consumidores: 0, max_consumidores: 2  }
 
 // Borda: limite por cliente, ligado ao plano
 funcao receber(cliente, documento):
-    se cota_restante(cliente, janela_atual) == 0:
-        retornar REJEITAR(tentar_depois = fim_da_janela)
-    registrar_consumo(cliente, 1)          // unidade de negócio: documento
+    // decremento condicional num passo só; repetir com a mesma chave não consome nem cobra de novo
+    r = consumir_cota(cliente, janela_atual, 1, chave = documento.id)
+    se r == ESGOTADA: retornar REJEITAR(tentar_depois = fim_da_janela)
     camada = cliente.plano.camada
-    fila[camada].publicar(referencia(documento), prazo = agora + tier[camada].prazo_max)
+    tentar: fila[camada].publicar(referencia(documento), chave = documento.id,
+                                  prazo = r.aceito_em + tier[camada].prazo_max)
+    se a fila recusou: devolver_cota(chave = documento.id); retornar TENTAR_DE_NOVO
+    se o resultado é desconhecido: retornar TENTAR_DE_NOVO   // sem devolver; a repetição usa a mesma chave
     retornar ACEITO
 
 // Consumidor: lote por camada, teto de consumidores, dado em memória
@@ -191,29 +194,40 @@ funcao consumir(camada):
     enquanto verdadeiro:
         lote = fila[camada].pegar_ate(
                  itens = 200,
-                 espera_max = min(tier[camada].prazo_max * 0.5, 60 s))
+                 espera_max = min(tier[camada].prazo_max * 0.5, 60 s))   // o mais perto do prazo primeiro
         se vazio(lote): continuar
+        acumulado = []                                // novo a cada lote
         para cada item em lote:                       // etapas no mesmo processo
-            bytes     = ler_origem(item.referencia)   // uma leitura por item
-            texto     = extrator.extrair(bytes)       // interface substituível
-            resultado = classificar(texto)            // sem armazenar o intermediário
-            acumular(resultado)
-        gravar_em_lote(acumulado)                     // uma escrita por lote
-        confirmar(lote)                               // idempotente por chave do item
+            se agora > item.prazo: registrar_violacao_de_prazo(item)     // processa assim mesmo e alerta
+            tentar:
+                bytes     = ler_origem(item.referencia)   // uma leitura por item
+                texto     = extrator.extrair(bytes)       // interface substituível
+                acumulado += (item.chave, classificar(texto))   // sem armazenar o intermediário
+            se falhar:                                // não derruba o lote
+                se item.tentativas >= N: enviar_a_fila_de_falhas(item); confirmar(item)
+                senão: devolver_a_fila(item, com espera)
+        gravar_em_lote(acumulado)                     // uma escrita por lote, idempotente por chave do item
+        confirmar(itens de acumulado)                 // caiu antes daqui: reentrega e regrava igual
 
-// Escala: por trabalho pendente, com teto por camada
+// Escala: por trabalho pendente, com piso e teto por camada
 funcao escalar():
     para cada camada em tier:
         alvo = ceil(fila[camada].pendentes / itens_por_consumidor_por_prazo)
-        consumidores[camada] = min(alvo, tier[camada].max_consumidores)
+        consumidores[camada] = limitar(alvo, tier[camada].min_consumidores, teto_vigente(camada))
     // acima do teto: o prazo da camada pode estourar; alerta, sem aumento do teto
 
-// Orçamento: degradação controlada
+funcao teto_vigente(camada):
+    se degradacao[camada] existe e agora < degradacao[camada].ate: retornar degradacao[camada].teto
+    retornar tier[camada].max_consumidores            // volta sozinho ao configurado
+
+// Orçamento: degradação controlada, com validade
 funcao guardar_orcamento():
-    se gasto_mes_projetado() > 0.9 * orcamento_mes:
-        suspender_reprocessamentos_opcionais()
-        tier["economica"].max_consumidores = 1
-    se gasto_mes_projetado() > 1.0 * orcamento_mes:
+    se dias_completos_no_mes < 5: usar só o detector de anomalia por uso; retornar   // projeção ainda oscila
+    projetado = gasto_mes_projetado(só dias completos)
+    se projetado > 0.9 * orcamento_mes:
+        suspender_reprocessamentos_opcionais(ate = fim_do_mes)
+        degradacao["economica"] = { teto: 1, ate: fim_do_mes }
+    se projetado > 1.0 * orcamento_mes:
         alertar_dono_do_custo()                    // nunca reduz a camada essencial
 
 // Gatilho de reavaliação (registro da decisão)
@@ -225,7 +239,7 @@ decisao_extrator = {
 }
 ```
 
-Efeitos econômicos e riscos no exemplo: o custo por documento cai porque a leitura e a escrita se pagam por lote; a camada econômica tolera atraso e usa pouca capacidade; o teto de consumidores limita o gasto ao custo de degradar o prazo da camada baixa; o preço da camada alta cobre a garantia. Os riscos são o prazo estourado em picos acima do teto, a falha de um lote inteiro (mitigada por tamanho e idempotência) e a dependência do extrator (mitigada pela interface e pelo gatilho).
+Efeitos econômicos e riscos no exemplo: o custo por documento cai porque a leitura e a escrita se pagam por lote; a camada econômica tolera atraso e usa pouca capacidade; o teto de consumidores limita o gasto ao custo de degradar o prazo da camada baixa; o preço da camada alta cobre a garantia. Os riscos são o prazo estourado em picos acima do teto, a falha de itens ou do lote (mitigada por fila de falhas, tamanho e idempotência) e a dependência do extrator (mitigada pela interface e pelo gatilho).
 
 ## Referências
 

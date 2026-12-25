@@ -127,7 +127,7 @@ team_api:
   atualizado_em: 2026-11-30
   revisar_ate:   2027-02-28
   time: "Pagamentos"
-  tipo: "plataforma de domínio"
+  tipo: "alinhado a fluxo"
   oferece:
     - nome: "serviço de cobrança"
       contrato_tecnico: "ver catálogo de APIs"

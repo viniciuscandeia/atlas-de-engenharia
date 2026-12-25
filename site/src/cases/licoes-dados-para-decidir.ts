@@ -59,7 +59,7 @@ export const metricasDados = {
   receitaAbaixo: { id: 'receita-abaixo', curto: 'Abaixo', label: 'Receita de março e abril abaixo do real no relatório', unit: 'R$', origem: 'calculado', better: 'down', format: 'brl', icon: 'moedas' },
   resumosNaoBatem: { id: 'resumos-nao-batem', curto: 'Resumos', label: 'Resumos mensais que não batem com o detalhe', unit: '', origem: 'ilustrativo', better: 'down', format: 'estado', icon: 'livro' },
   atrasoLote: { id: 'atraso-lote', curto: 'Atraso', label: 'Atraso do lote de hoje', unit: 'h', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'relogio' },
-  acaso: { id: 'erradas-por-acaso', curto: 'Acaso', label: 'Chance de lançar por acaso uma tela que não muda nada', unit: '%', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'alvo' },
+  acaso: { id: 'erradas-por-acaso', curto: 'Acaso', label: 'Chance de ver por acaso uma diferença que não existe', unit: '%', origem: 'ilustrativo', better: 'down', format: 'int', icon: 'alvo' },
 } satisfies Record<string, MetricDef>;
 
 const md = metricasDados;
@@ -2543,7 +2543,7 @@ export const testeAB = {
       title: 'Como saber se a tela funciona?',
       prompt: 'Como saber se a tela nova faz mais gente andar, sem a Bici perder dinheiro?',
       body: [
-        'O painel mostra se a decisão sai errada e a chance de lançar por acaso uma tela que não muda nada. O mês passado teve 6 dias de chuva a mais que este.',
+        'O painel mostra se a decisão sai errada e a chance de ver por acaso uma diferença que não existe. O mês passado teve 6 dias de chuva a mais que este.',
       ],
       conceitos: [
         {
@@ -2577,7 +2577,7 @@ export const testeAB = {
         {
           id: 'parar',
           label: 'Sortear metade das pessoas e parar no dia em que aparecer diferença',
-          consequence: 'No 3º dia, a fração até agora mostra o grupo novo 4 pontos à frente (de 40% para 44%) e o time lança. Olhando todo dia, a chance de lançar por acaso vai de 5% para ≈ 20%; e a receita por pessoa, que caiu, ninguém olhou.',
+          consequence: 'No 3º dia, a fração até agora mostra o grupo novo 4 pontos à frente (de 40% para 44%) e o time lança. Olhando todo dia, a chance de ver uma diferença que não existe vai de 5% para ≈ 20%; e a receita por pessoa, que caiu, ninguém olhou.',
           hud: { 'decisao-errada': 2, 'erradas-por-acaso': 20 },
           scene: { update: [{ id: 'produto', meta: 'parou no 3º dia' }] },
         },
@@ -2617,7 +2617,7 @@ export const testeAB = {
       short: 'Escrito',
       title: 'O que decide, escrito antes',
       body: [
-        'Antes de ligar, o time escreve numa página: a hipótese ("a tela nova faz mais gente andar"), a **métrica de decisão** (a fração que faz uma viagem paga nos 14 dias, hoje 40%), as proteções e a regra: "lançar se a fração subir de forma clara (fora do acaso, a 5%) e em ≈ 2 pontos ou mais, e se a receita por pessoa não cair de forma clara". Os 2 pontos (de 40% para 42%) são a menor diferença que importa.',
+        'Antes de ligar, o time escreve numa página: a hipótese ("a tela nova faz mais gente andar"), a **métrica de decisão** (a fração que faz uma viagem paga nos 14 dias, hoje 40%), as proteções e a regra: "lançar se a fração subir de forma clara (fora do acaso, a 5%) e em ≈ 1 ponto ou mais, e se a receita por pessoa não cair de forma clara". 1 ponto é o menor ganho que paga a mudança; a amostra é calculada para notar 2 (de 40% para 42%), senão uma tela que rende 2 seria recusada metade das vezes.',
         'Escrito antes, ninguém escolhe depois o número que ficou bonito. Os números saem do evento "viagem_paga" da lição 2, com o grupo como propriedade.',
       ],
       conceitos: [
@@ -2636,11 +2636,11 @@ export const testeAB = {
       ],
       diff: [
         { op: '+', text: 'Decide: fração que anda em 14 dias (hoje 40%)' },
-        { op: '+', text: 'Regra: subida clara, ≥ 2 pontos; receita sem queda clara' },
+        { op: '+', text: 'Regra: subida clara, ≥ 1 ponto; receita sem queda clara' },
       ],
       hud: {},
       scene: {
-        add: [{ id: 'regra', kind: 'arquivo', label: 'Plano do teste', col: 3, row: 0, meta: '≥ 2 pontos · receita sem queda' }],
+        add: [{ id: 'regra', kind: 'arquivo', label: 'Plano do teste', col: 3, row: 0, meta: '≥ 1 ponto · receita sem queda' }],
         addLinks: [{ id: 'regra-produto', from: 'regra', to: 'produto', dashed: true }],
         trace: [{ link: 'armazem-produto', kind: 'res', note: 'confere com a regra' }],
       },
@@ -2654,14 +2654,14 @@ export const testeAB = {
       title: 'Quantas pessoas, quantos dias',
       body: [
         'Com **5%** de chance de engano por acaso e **80%** de chance de notar 2 pontos sobre 40%, a regra de bolso pede 16 × 0,4 × 0,6 ÷ 0,02² = **9.600 pessoas por grupo**. Entram ≈ 100 mil por grupo: a duração vem da métrica, que olha **14 dias**, e das semanas inteiras.',
-        'Com 100 mil, a fração nota até 0,6 ponto; a receita por pessoa varia mais, e a proteção só nota quedas de ≈ 2% ou mais. E ninguém para no meio: olhando todo dia, a chance de lançar por acaso uma tela que não muda nada vai de 5% para ≈ 20%.',
+        'Com 100 mil, a fração nota até 0,6 ponto; a receita por pessoa varia mais, e a proteção só nota quedas de ≈ 2% ou mais. E ninguém para no meio: olhando todo dia, a chance de ver por acaso uma diferença que não existe vai de 5% para ≈ 20%.',
       ],
       callout: { tone: 'cuidado', text: 'Resultado bom demais merece mais desconfiança, não menos: confira o sorteio e os eventos antes de comemorar.' },
       conceitos: [
         {
           id: 'tamanho-da-amostra',
           termo: 'Tamanho da amostra e duração',
-          texto: 'Quantas pessoas por grupo bastam para notar a menor diferença que importa, e quantos dias o teste roda: a janela da métrica e semanas inteiras, mesmo que a amostra chegue antes.',
+          texto: 'Quantas pessoas por grupo bastam para notar a diferença que se espera, e quantos dias o teste roda: a janela da métrica e semanas inteiras, mesmo que a amostra chegue antes.',
           formas: ['tamanho da amostra'],
         },
         {

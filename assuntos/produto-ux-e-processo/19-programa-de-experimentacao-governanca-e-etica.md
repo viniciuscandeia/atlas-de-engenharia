@@ -68,7 +68,7 @@ Este tópico trata da camada organizacional da experimentação: quem pode exper
 | Experimento alvo da triagem ética positiva (ver gatilhos abaixo) | Revisão ética formal por grupo com pessoas de fora da equipe do experimento; decidir aprovar, modificar (consentimento, salvaguardas, limitação de exposição) ou recusar | Seguir o fluxo normal e registrar a triagem |
 | Resultado favorável, significativo, mas guarda crítica degradada | Não lançar; investigar a causa ou ajustar o tratamento | Lançar conforme a regra pré-registrada |
 | Resultado inconclusivo e a mudança é barata de manter e reversível | Decidir pelo critério não estatístico pré-declarado (custo de manutenção, benefícios qualitativos, alinhamento estratégico); registrar | Se a mudança tem custo ou risco, não lançar |
-| Resultado inconclusivo e o efeito mínimo relevante é plausível | Ampliar amostra ou duração **uma vez**, conforme plano sequencial pré-registrado; ou refazer com variante mais forte | Encerrar, registrar como "sem evidência de efeito" e liberar a capacidade |
+| Resultado inconclusivo e o efeito mínimo relevante é plausível | Ampliar amostra ou duração **uma vez**, conforme plano sequencial pré-registrado, com o alfa dividido entre as análises; ou refazer com variante mais forte | Encerrar, registrar como "sem evidência de efeito" e liberar a capacidade |
 | Resultado inconclusivo e o objetivo era descartar dano (teste de não inferioridade) | Lançar se o limite superior do intervalo de dano estiver dentro da margem aceita | Não lançar ou ampliar a amostra |
 | Decisor de alta autoridade discorda do resultado pré-registrado | Aplicar a regra pré-registrada; se for contrariada, registrar justificativa e responsável, e acompanhar o desfecho | Seguir o resultado |
 | O mesmo tema foi testado antes | Consultar o repositório e justificar por que o contexto mudou (usuário, produto, época) | Prosseguir normalmente |
@@ -83,7 +83,7 @@ Este tópico trata da camada organizacional da experimentação: quem pode exper
 | Participantes são pessoas vulneráveis (menores, pessoas em crise, dependentes, pessoas com autonomia diminuída) | Existe proteção adicional e a necessidade de usar esse grupo é real? |
 | Exposição deliberada a conteúdo ou fricção ruim para medir o efeito (experimento de degradação) | Magnitude, duração e reversibilidade estão limitadas? Há ponto de parada? |
 | Tratamento esconde informação relevante ou induz a erro | O participante pode se sentir enganado? Há alternativa sem engano? |
-| O experimento coleta dado novo ou usa dado para finalidade distinta da informada | Verificar com o fluxo de privacidade (fora do escopo deste tópico) |
+| O experimento coleta dado novo ou usa dado para finalidade distinta da informada | Qual a base legal do tratamento? A recusa de rastreamento é respeitada na atribuição e na coleta? Verificar com o fluxo de privacidade ([ciclo-de-vida-dos-dados](../ciclo-de-vida-dos-dados/01-fundamentos-do-ciclo-de-vida-dos-dados.md)) |
 | O experimento será publicado ou usado como pesquisa generalizável | Aplicar o regime de pesquisa com humanos da instituição; não usar parceria corporativa para contornar a revisão |
 
 **Revisão de desenho: itens obrigatórios.** Hipótese em uma frase; métrica primária, guardas e métrica de qualidade de dados; unidade de randomização; população elegível; efeito mínimo relevante e poder; duração e regra de parada; regra de decisão (incluindo inconclusivo); riscos aos participantes e plano de desligamento; resultado da triagem ética; ligação com o repositório (testes anteriores).
@@ -121,7 +121,7 @@ Este tópico trata da camada organizacional da experimentação: quem pode exper
 | Sinal observável | Correção |
 |---|---|
 | Hipótese e métrica escritas depois de o resultado sair | Pré-registro obrigatório com carimbo de data; bloquear ativação sem ele |
-| Cada resultado inconclusivo vira "mais uma semana" | Plano sequencial ou duração fixa pré-registrada; no máximo uma extensão |
+| Cada resultado inconclusivo vira "mais uma semana" | Duração fixa, ou plano sequencial pré-registrado em que a extensão é uma das análises e já consome alfa |
 | Resultado inconclusivo reportado como "sem efeito" | Reportar intervalo de confiança e efeito mínimo detectável; "sem evidência", não "prova de ausência" |
 | Executivo decide contra o resultado sem registro | Registro de desvio com justificativa e responsável; revisar taxa de desvios |
 | Só experimentos vencedores aparecem em apresentações | Prêmio e espaço para melhores aprendizados, inclusive de testes negativos |
@@ -152,9 +152,11 @@ experimento {
   populacao: novos_visitantes_pais_X
   metrica_primaria: taxa_conclusao_compra
   metricas_guarda: [latencia_p95, taxa_erro_pagamento, reclamacoes_suporte]
-  metrica_qualidade_dados: razao_amostras (alerta se p < 0.001)
-  efeito_minimo_relevante: +0.5 ponto percentual
-  poder: 0.8 ; alfa: 0.05 ; duracao: 14 dias (2 ciclos semanais completos)
+  metrica_qualidade_dados: razao_amostras (bloqueia se p < 0.0005; tópico 16)
+  efeito_minimo_detectavel: +0.5 ponto percentual    // dimensiona a amostra
+  limiar_pratico: +0.25 ponto percentual             // menor ganho que paga lançar e manter
+  analises: 2 (dia 14 e dia 28, contados do patamar de 50%) ; alfa_por_analise: 0.029 (total 0.05)
+  poder_da_regra: lança com efeito real de +0.5pp em 73% ate o dia 14 e 97% ate o dia 28 (simulado)
   escalonamento: 1% -> 10% -> 50% se guardas estaveis por 24h
   previsoes_decisores: [ {pessoa: P1, delta_previsto: +1.0pp}, {pessoa: P2, delta_previsto: 0.0pp} ]
   triagem_etica {
@@ -165,23 +167,27 @@ experimento {
     resultado: "sem revisao formal"; triado_por: revisor-etico-C
   }
   regra_decisao {
-    se guarda_critica degradada (IC 95% fora da margem) -> NAO lancar
-    se primaria significativa e >= efeito_minimo_relevante -> lancar
-    se IC contem 0 e limite_superior < efeito_minimo_relevante -> NAO lancar; registrar "sem evidencia"
-    se IC contem 0 e limite_superior >= efeito_minimo_relevante e custo_manutencao baixo -> 1 extensao pre-registrada (+14 dias)
-    se ainda inconclusivo apos extensao -> encerrar; decidir por criterio nao estatistico declarado; registrar
+    // IC de 97.1% (alfa por analise); vale a primeira linha verdadeira, em cada analise
+    1. guarda_critica degradada (IC fora da margem) -> NAO lancar
+    2. limite_superior < limiar_pratico -> NAO lancar; registrar "efeito menor que o limiar"
+    3. limite_inferior > 0 e estimativa >= limiar_pratico -> lancar
+    4. outro caso, no dia 14 -> seguir ate o dia 28
+    5. outro caso, no dia 28 -> encerrar como inconclusivo; decidir pelo criterio nao estatistico declarado
+       (lancar so se custo_manutencao baixo e reversivel); registrar que nao ha evidencia de ganho
   }
 }
 
 resultado {
-  data: 2026-03-16
-  efeito: +0.2pp ; IC95: [-0.3, +0.7] ; guardas: ok
-  decisao_aplicada: "inconclusivo -> extensao 1/1"
+  data: 2026-03-18
+  efeito: +0.2pp ; IC97.1: [-0.19, +0.59] ; guardas: ok
+  decisao_aplicada: "linha 4 -> seguir ate o dia 28 (analise 2 de 2)"
   desvio_da_regra: nenhum
-  aprendizado: "efeito provavelmente menor que o minimo relevante; testar variante com destaque maior"
+  aprendizado: "ainda nao separa efeito nulo de efeito acima do limiar; preparar variante com destaque maior"
   ligacoes: [EXP-0388]
 }
 ```
+
+Por que alfa de 0,029: duas análises a 5% dão cerca de 8% de falso positivo; a 2,9% cada, o total fica em 5%. Com efeito real nulo, a regra acima lança pela linha 3 em 2,5% das vezes (só o lado positivo lança) e descarta em 46% até o dia 28; o resto é inconclusivo. Com esta amostra, toda estimativa significativa já passa do limiar prático; a condição "estimativa >= limiar_pratico" só decide em amostras maiores.
 
 Fluxo do programa, em pseudocódigo:
 
@@ -190,6 +196,7 @@ funcao submeter(experimento):
     se repositorio.buscar_similares(experimento) nao vazio e sem justificativa: rejeitar
     se campos_obrigatorios incompletos: rejeitar
     revisao = revisor_desenho.avaliar(experimento)
+    se revisao.reprovada: devolver com os pontos a corrigir
     se experimento.triagem_etica.gatilho_positivo:
         decisao = comite_etico.avaliar(experimento)   // pessoas de fora da equipe
         se decisao != aprovado: devolver com modificacoes ou recusar
@@ -221,6 +228,7 @@ funcao concluir(experimento):
 
 - Lukas Vermeer, *It takes a Flywheel to Fly* — https://www.lukasvermeer.nl/publications/2021/01/01/it-takes-a-flywheel-to-fly.html — embasa: volante da experimentação, previsões antes do teste, distinguir sucesso do teste e da ideia, divulgação e revisão ampla dos resultados.
 - Microsoft Research, *It takes a Flywheel to Fly: Kickstarting and Keeping the A/B Testing Momentum* — https://www.microsoft.com/en-us/research/articles/it-takes-a-flywheel-to-fly-kickstarting-and-keeping-the-a-b-testing-momentum/ — embasa: escolha dos primeiros testes, A/A e verificação de razão de amostras, métricas de guarda e programa de comunicação.
+- Evan Miller, *How Not To Run an A/B Test* — https://www.evanmiller.org/how-not-to-run-an-ab-test.html — embasa: com uma espiada além da leitura final, é preciso 2,9% em cada análise para 5% no total.
 
 **Sites/guias de referência**
 

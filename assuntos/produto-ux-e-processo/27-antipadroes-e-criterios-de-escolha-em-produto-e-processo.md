@@ -165,19 +165,28 @@ efeito_minimo_relevante: +2 pontos percentuais sobre linha de base de 30%
 #   n ≈ 16 * 0,30*0,70 / 0,02^2 = 8.400 por grupo → 16.800 no total
 #   a 3.000 visitas/semana: ~5,6 semanas de coleta
 
+# duração em semanas inteiras, pelo efeito que o teste precisa enxergar:
+#   2pp → 6 semanas | 3pp → 3 | 4pp → 2 | 6pp → 1 (~930 por grupo)
+
 escolha:
-  se prazo_de_espera_aceitavel < 5 semanas e o efeito esperado é < 2pp:
+  efeito_do_teste = menor efeito cuja duração cabe no prazo aceitável
+  se existe e o efeito esperado é >= efeito_do_teste:
+       teste controlado com essa duração; declarar que efeitos menores
+       que efeito_do_teste não serão vistos
+       critério (escrito antes): regra de decisão do tópico 14
+  senão (nenhuma duração cabe, ou o efeito esperado é menor):
        NAO fazer teste controlado
        fazer: 5 sessões de usabilidade com o formulário novo
               + lançamento gradual para 20% com métrica de guarda
-              (qualidade das contas) + comparação antes/depois com cautela
-  senão se o efeito esperado é >= 6pp (n por grupo cai para ~930):
-       teste controlado de ~1 semana
-  critério de decisão (escrito antes):
-       lançar se conclusão sobe e guarda não cai além de 1pp
-       reverter se guarda cai mais que 1pp
+              (qualidade das contas)
+       critério (escrito antes):
+         lançar se as sessões não mostram bloqueio e a guarda não cai mais que
+         2 erros-padrão da variação semanal histórica; senão, reverter
+         o ganho de conversão fica declarado como NAO medido
   registrar: hipótese, método, resultado, decisão tomada e data
 ```
+
+Sem o teste, não decida por "a conclusão subiu": com 20% do tráfego (600 visitas por semana) contra a semana anterior, o erro-padrão da diferença é de cerca de 2 pontos, e subir ou cair é ruído na maioria das vezes. A comparação antes e depois só mostra efeitos grandes.
 
 O cálculo mostra por que "testar tudo" não funciona com pouco tráfego: efeitos pequenos exigem semanas de coleta, enquanto efeitos grandes e a avaliação qualitativa respondem mais rápido.
 

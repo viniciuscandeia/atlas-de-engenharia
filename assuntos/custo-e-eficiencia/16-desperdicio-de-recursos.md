@@ -51,9 +51,9 @@ Sistemas de agendamento em larga escala enfrentam o mesmo problema: usuários pe
 2. **DEVE** exigir dono e prazo no momento da criação (rejeitar ou marcar para remoção automática o que nascer sem). Porque: prevenir na origem custa uma fração de caçar depois.
 3. **DEVE** distinguir ocioso de raramente usado usando função declarada, padrão esperado de uso e custo da falta, nunca só uma métrica de utilização. Porque: remover reserva de recuperação ou rotina sazonal por parecer ociosa causa incidente.
 4. **DEVE** usar janela de observação compatível com o ciclo do recurso (inclui o ciclo mais longo de uso legítimo: fim de mês, trimestre, ano). Porque: janela curta confunde sazonalidade com abandono.
-5. **DEVE** remover em etapas reversíveis: marcar, notificar o dono, desligar ou isolar sem apagar, aguardar período de quarentena, preservar cópia recuperável e só então apagar. Porque: o erro de remoção é assimétrico, e apagar o que era necessário custa mais do que meses de gasto.
+5. **DEVE** remover em etapas reversíveis: marcar, notificar o dono, desligar ou isolar sem apagar, aguardar período de quarentena, preservar cópia recuperável e só então apagar. Logo antes de apagar, reconferir uso, renovação, piso de retenção e o ponto central de suspensões de descarte; sem resposta de qualquer um, não apagar (ver [suspensão de descarte](../ciclo-de-vida-dos-dados/04-retencao-legal-e-suspensao-de-descarte.md)). Porque: o erro de remoção é assimétrico, e apagar o que era necessário custa mais do que meses de gasto.
 6. **DEVE** registrar cada remoção (o que, quem decidiu, quando, como reverter). Porque: sem trilha não há reversão nem aprendizado.
-7. **DEVE** tratar a lista de candidatos como **hipótese**, com dono confirmando. Porque: ferramentas de recomendação não conhecem o contexto de negócio; aplicar recomendação às cegas é causa comum de incidente.
+7. **DEVE** tratar a lista de candidatos como **hipótese**, com dono confirmando, e tratar falta de telemetria como dado ausente, não como falta de uso. Silêncio do dono só autoriza isolamento automático em ambiente não produtivo; em produção, escala ao gestor. Porque: ferramentas de recomendação não conhecem o contexto de negócio; aplicar recomendação às cegas é causa comum de incidente.
 8. **DEVE** definir política de ciclo de vida para toda classe de recurso que acumula (ambientes temporários, instantâneos, versões de artefato, filas e tópicos, dados intermediários) com expiração padrão e renovação explícita. Porque: acúmulo sem teto é crescimento garantido.
 9. **DEVE** desligar por agenda ambientes não produtivos fora do horário de uso e medir a aderência. Porque: um ambiente usado 50 horas por semana e ligado 168 desperdiça cerca de 70% do tempo contratado.
 10. **DEVE** medir a taxa de desperdício (gasto sem valor sobre gasto total, por categoria, por equipe, com tendência). Porque: sem número não há meta, prioridade nem prova de melhora.
@@ -72,9 +72,9 @@ Sistemas de agendamento em larga escala enfrentam o mesmo problema: usuários pe
 
 | Se | Faça | Senão |
 |---|---|---|
-| Recurso sem dono identificável e sem uso na janela completa de ciclo | Marque, notifique canais e ex-donos, isole, aguarde quarentena, preserve cópia e remova | Mantenha e registre dono e função |
+| Recurso sem dono identificável e sem uso na janela completa de ciclo | Marque, notifique canais e ex-donos, isole (em produção, só com decisão do gestor), aguarde quarentena, preserve cópia e remova | Mantenha e registre dono e função |
 | Uso baixo mas função declarada justifica (recuperação, pico, auditoria) | Marque como "ocioso por projeto", revise a necessidade de custo menor (por exemplo, modo reduzido) | Trate como candidato |
-| Uso baixo e função não declarada | Peça confirmação ao dono com prazo; sem resposta, siga o fluxo de remoção | Se o dono confirmar função, documente |
+| Uso baixo e função não declarada | Peça confirmação ao dono com prazo; sem resposta, siga o fluxo de remoção em ambiente não produtivo e escale ao gestor em produção | Se o dono confirmar função, documente |
 | Pico real muito menor que a alocação | Reduza o tamanho com margem e acompanhe métrica de saturação; reverta se degradar | Mantenha; investigue se há risco de pico não observado |
 | Ambiente não produtivo ligado fora do horário | Agende desligamento e religamento automático | Se houver trabalho noturno legítimo, agende por janela |
 | Recurso com dados que podem ser perdidos | Desligue, preserve cópia recuperável com prazo, só então apague | Se os dados forem regenerados de forma barata, apague após quarentena |
@@ -110,7 +110,7 @@ Sistemas de agendamento em larga escala enfrentam o mesmo problema: usuários pe
 **Ao revisar**
 
 - [ ] Nenhum recurso sem dono ou sem expiração além do prazo de tolerância.
-- [ ] Toda remoção recente tem registro e caminho de reversão testado.
+- [ ] Toda remoção recente tem registro, consulta às suspensões de descarte e caminho de reversão testado.
 - [ ] Janela de observação cobre o ciclo mais longo de uso legítimo.
 - [ ] Candidatos de limpeza foram confirmados por dono, não só por ferramenta.
 - [ ] Taxa de desperdício por categoria está estável ou caindo; mudança tem explicação.
@@ -128,6 +128,7 @@ Sistemas de agendamento em larga escala enfrentam o mesmo problema: usuários pe
 | "Faxina trimestral" que ninguém aceita executar | Troque por política automática de detecção e expiração, com dono responsável |
 | Recursos com nomes como "teste", "tmp", "antigo" há meses | Exija expiração na criação; remova o que vencer |
 | Apagar por métrica de baixo uso e quebrar processo sazonal | Considere ciclo completo e função declarada |
+| Recurso sem métrica de uso tratado como sem uso | Exigir cobertura mínima da coleta na janela; sem ela, instrumentar antes |
 | Aplicar recomendação de redução sem validar | Valide com uso de pico, contexto e reversão |
 | Superalocação "por precaução" em todos os serviços | Dimensione por pico medido com margem; reclame a diferença (ver [dimensionamento](./08-dimensionamento-orientado-a-custo.md)) |
 | Ambientes de homologação ligados 24 horas | Agende desligamento e recriação |
@@ -151,40 +152,85 @@ Inventário neutro, política declarativa e fluxo de remoção reversível.
 -- esquema neutro
 recurso(id, tipo, ambiente, dono, finalidade, criado_em,
         expira_em, funcao_declarada, padrao_uso,   -- continuo|sazonal|sob_demanda|so_em_falha
-        estado,                                   -- ativo|marcado|isolado|removido
-        custo_mensal)
-uso(recurso_id, dia, utilizacao_media, utilizacao_pico, acionamentos)
-remocao(recurso_id, decidido_por, decidido_em, motivo, como_reverter, cópia_ref)
+        estado,                                   -- ativo|marcado|isolado|removendo|removido
+        notificado_em, isolado_em, copia_ref, custo_mensal)
+uso(recurso_id, dia, utilizacao_media, utilizacao_pico, acionamentos)   -- linha com zero = medido e sem uso
+remocao(recurso_id, decidido_por, decidido_em, motivo, como_reverter, copia_ref)
 
--- candidatos: sem acionamento na janela do ciclo completo, não sazonal/ só_em_falha
+-- candidatos à remoção: nunca reserva nem sazonal, nunca recém-criado, nunca por falta de telemetria
 SELECT r.id, r.dono, r.custo_mensal
 FROM recurso r
 WHERE r.estado = 'ativo'
   AND r.padrao_uso IN ('continuo','sob_demanda')
-  AND NOT EXISTS (SELECT 1 FROM uso u
-                  WHERE u.recurso_id = r.id
-                    AND u.dia >= HOJE - janela(r.padrao_uso)
-                    AND u.acionamentos > 0)
-  OR r.dono IS NULL
-  OR r.expira_em < HOJE
+  AND r.criado_em < HOJE - janela(r.padrao_uso)
+  AND (    ( cobertura_de_uso(r.id, janela(r.padrao_uso)) >= 0.9        -- dias com medição / dias da janela
+             AND NOT EXISTS (SELECT 1 FROM uso u
+                             WHERE u.recurso_id = r.id
+                               AND u.dia >= HOJE - janela(r.padrao_uso)
+                               AND u.acionamentos > 0) )
+        OR r.dono IS NULL
+        OR r.expira_em < HOJE )
 
--- fluxo (executado em periodicidade fixa)
+-- fila de REVISÃO humana, sem isolamento automático: reservas e sazonais vencidos ou sem dono, coleta falha
+SELECT r.id FROM recurso r
+WHERE r.estado = 'ativo'
+  AND (    (    r.padrao_uso IN ('so_em_falha','sazonal')
+                AND (r.expira_em < HOJE OR r.dono IS NULL) )
+        OR r.padrao_uso IS NULL
+        OR cobertura_de_uso(r.id, janela(r.padrao_uso)) < 0.9 )
+```
+
+O fluxo roda em periodicidade fixa e pode rodar em paralelo ou cair no meio. Cada mudança de estado é um `UPDATE ... WHERE id = ? AND estado = <anterior>`; quem não altera nenhuma linha para. As ações externas são repetíveis e vêm **antes** do estado que afirma que elas aconteceram.
+
+```
 para cada candidato c:
-    se c.dono é nulo: dono = ultimo_criador(c) ou equipe_do_ambiente(c)
-    notificar(dono, c, prazo = 14 dias)
-    se sem resposta no prazo:
-        c.estado = 'marcado'
-        isolar(c)                  -- reduzir a zero, bloquear acesso, sem apagar
-        registrar_cópia(c)         -- dados recuperáveis, ou definição versionada
-        iniciar_quarentena(c, 30 dias)
-    se erro/falha atribuível a c na quarentena: reverter(c); manter; registrar
-    se quarentena termina sem falha: apagar(c); registrar remoção
+    mudar(c, 'ativo' -> 'marcado')                       -- mesma transação grava o aviso a enviar
 
+para cada c em estado 'marcado':
+    se renovado(c): mudar(c, 'marcado' -> 'ativo', limpando datas); próximo
+    se c.notificado_em é nulo:
+        enviar aviso a dono, ou a equipe_do_ambiente(c)   -- chave = c.id + data da marcação
+        gravar c.notificado_em; próximo                   -- o prazo conta do aviso enviado
+    se houve_uso(c, janela) ou uso sem medição: cobrar dono e renovação; próximo   -- em uso nunca é isolado
+    se HOJE < c.notificado_em + 14 dias: próximo
+    se c.ambiente é produtivo e não há decisão registrada do gestor: escalar_uma_vez(c); próximo
+    c.copia_ref = garantir_copia(c)                       -- repetível; falhou: não isola
+    isolar(c)                                             -- reduzir a zero e bloquear acesso; repetível
+    mudar(c, 'marcado' -> 'isolado', isolado_em = agora)  -- quarentena conta do isolamento confirmado
+
+para cada c em estado 'isolado':
+    se renovado(c) ou houve_tentativa_de_uso(c) ou há falha atribuível a c:
+        religar(c); mudar(c, 'isolado' -> 'ativo', limpando datas); registrar; próximo
+    se HOJE < c.isolado_em + 30 dias: próximo
+    se medição de uso indisponível na quarentena
+       ou não restauração_testada(c.copia_ref): manter; alertar; próximo
+    mudar(c, 'isolado' -> 'removendo', se não renovado)   -- daqui em diante renovar() é recusado; resta a cópia
+
+para cada c em estado 'removendo':                        -- também retoma o que caiu no meio
+    adquirir trava exclusiva de c; ocupada: próximo       -- só retoma quando a execução anterior terminou
+    se há licença aberta para c:
+        se existe(c): encerrar_licenca(licença, "desfeita")
+        senão: encerrar_licenca(licença, "executada")
+    se não existe(c): registrar remoção; mudar(c, 'removendo' -> 'removido'); próximo
+    se antes_do_piso_de_retencao(c) ou piso desconhecido:
+        mudar(c, 'removendo' -> 'isolado'); registrar; próximo
+    lic = autorizar_descarte("limpeza", c.id, [c], "prazo")   -- erro ou tempo esgotado: não apaga, tenta depois
+    se c não está em lic.permitidos:
+        encerrar_licenca(lic, "desfeita"); mudar(c, 'removendo' -> 'isolado'); registrar; próximo
+    apagar(c); confirmar que não existe
+    encerrar_licenca(lic, "executada")
+    registrar remoção; mudar(c, 'removendo' -> 'removido')
+```
+
+A licença impede que uma suspensão criada entre a consulta e o apagamento passe despercebida. A cópia tem prazo próprio e, ao vencer, segue o mesmo caminho de descarte.
+
+```
 -- política de ciclo de vida (por classe)
 classe ambiente_temporario: expiração 14 dias, renovação explícita por dono
-classe instantaneo:         expiração 30 dias salvo marca "retenção"
+classe instantaneo:         expiração 30 dias ou a retenção da estratégia de backup, a que for maior
 classe versao_artefato:     manter N=10 mais recentes + as em produção
-classe fila/topico:         remover após 30 dias sem consumidor
+classe fila/topico:         candidata após 30 dias sem consumidor; mensagens retidas contam como dado
+-- expirar aqui é virar candidato: todo apagamento passa pela licença de descarte e pelo piso de retenção
 
 -- taxa de desperdício (por categoria e por equipe, semanal)
 taxa_desperdicio = SUM(custo_mensal dos recursos em categoria desperdício) / SUM(custo_mensal total)

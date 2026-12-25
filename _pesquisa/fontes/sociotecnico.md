@@ -69,7 +69,8 @@ Limites conhecidos da pesquisa: livros como Team Topologies, The Mythical Man-Mo
 | https://news.gallup.com/businessjournal/23146/Too-Many-Interruptions-Work.aspx | 14 | custo de interrupção e retomada (Gloria Mark) |
 | https://www.infoq.com/news/2022/03/lyft-cloud-local-dev | 15 | ida e volta local/remoto, laço interno em segundos, dados de semente |
 | https://gist.github.com/onlurking/fc5c81d18cfce9ff81bc968a7f342fb1 | 17 | Naur 1985: teoria do programa, insuficiência da documentação (transcrição de terceiros) |
-| https://arxiv.org/abs/1604.06766 | 17 | Avelino et al. 2016: truck factor, 65% de 133 sistemas com TF <= 2 (só resumo) |
+| https://arxiv.org/abs/1604.06766 | 17 | Avelino et al. 2016: truck factor, 65% de 133 sistemas com TF <= 2 (resumo) |
+| https://arxiv.org/pdf/1604.06766 | 17 | texto completo: fórmula do grau de autoria (3,293; 1,098; 0,164; 0,321), cortes 0,75 e 3,293, algoritmo guloso |
 | https://arxiv.org/abs/2202.01523 | 17 | Bus Factor In Practice: survey com 269 engenheiros (só resumo) |
 | https://web.mit.edu/6.033/2004/wwwdocs/papers/Therac_5.html | 18 | Therac-25: causas sistêmicas, reuso, QA, usabilidade versus segurança |
 | https://web.mit.edu/6.033/2004/wwwdocs/papers/Therac_2.html | 18 | Therac-25: histórico dos acidentes, resposta do fabricante, condição de corrida |
@@ -77,7 +78,7 @@ Limites conhecidos da pesquisa: livros como Team Topologies, The Mythical Man-Mo
 | https://en.wikipedia.org/wiki/Do_Artifacts_Have_Politics%3F | 19 | tese de Winner: arranjos técnicos ordenam a vida social |
 | https://homepages.cwi.nl/~steven/sigchi/bulletin/1996.1/friedman.html | 20 | taxonomia de viés (preexistente, técnico, emergente) e recomendações |
 | https://www.cs.yale.edu/homes/jf/BarocasDisparateImpact.pdf | 20 | dados históricos enviesados, proxies, redundância de codificação, necessidade do negócio |
-| https://academic.oup.com/jla/article/13/1/43/6180579 | 21 | experimentos de Luguri e Strahilevitz: taxas de adesão, reação negativa |
+| https://academic.oup.com/jla/article/13/1/43/6180579 | 21 | experimentos de Luguri e Strahilevitz: taxas de adesão, reação negativa, preços por experimento sem efeito significativo |
 | https://arxiv.org/pdf/2101.04843 | 21 | Mathur et al. 2021: lentes normativas, baseline e limiar, cronômetros falsos |
 | https://arxiv.org/abs/1907.07032 | 21 | Dark Patterns at Scale: 11 mil sites, 1.818 instâncias, 15 tipos (só resumo) |
 | https://www.ftc.gov/system/files/ftc_gov/pdf/P214800%20Dark%20Patterns%20Report%209.14.2022%20-%20FINAL.pdf | 21 | relatório da FTC: taxonomia, preço gotejado, cancelamento tão fácil quanto contratação |
@@ -85,6 +86,7 @@ Limites conhecidos da pesquisa: livros como Team Topologies, The Mythical Man-Mo
 | https://arxiv.org/abs/2302.06590 | 23 | Peng et al.: experimento controlado, tarefa 55,8% mais rápida (só resumo) |
 | https://arxiv.org/abs/2108.09293 | 23 | Pearce et al.: 89 cenários, 1.689 programas, cerca de 40% vulneráveis (só resumo) |
 | https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/ | 23 | METR: RCT com 16 desenvolvedores, 19% mais lento, percepção divergente |
+| https://metr.org/blog/2026-02-24-uplift-update/ | 23 | METR, fev. 2026: continuação com estimativa de ganho, intervalos e viés de seleção declarado |
 
 ## Blogs
 
@@ -96,7 +98,7 @@ Limites conhecidos da pesquisa: livros como Team Topologies, The Mythical Man-Mo
 | https://samnewman.io/patterns/organizational/temporary-service-ownership/ | 06 | propriedade temporária de serviço |
 | https://samnewman.io/patterns/organizational/roving-custodian/ | 06 | custódia itinerante e registro de donos |
 | https://www.scrum.org/node/101842 | 07 | resumo secundário de Reinertsen: filas, utilização e folga, custo de atraso dividido pela duração |
-| https://martinfowler.com/articles/talk-about-platforms.html | 08 | autosserviço, plataforma opcional e atraente, time de longa duração |
+| https://martinfowler.com/articles/talk-about-platforms.html | 08 | autosserviço, relato de espera de 10 a 12 vezes, plataforma opcional e atraente, time de longa duração |
 | https://www.redhat.com/es/blog/why-platform-engineering-fails-scale-product-and-adoption-design-practice | 08 | problema, usuários, jornadas, fronteira, capacidade de adoção |
 | https://lethain.com/sizing-engineering-teams/ | 09, 22 | 09: tamanho 6 a 8, dividir 8 a 10 em 4 a 5, não criar times vazios; 22: tamanhos de time e span |
 | https://martinfowler.com/articles/scaling-architecture-conversationally.html | 10 | processo de conselho, fórum, ADRs, papel do arquiteto |
@@ -131,7 +133,12 @@ Limites conhecidos da pesquisa: livros como Team Topologies, The Mythical Man-Mo
 | https://www.slideshare.net/slideshow/teams-and-monoliths-matthew-skelton-londoncd-2016/67032982 | 03 | planos de fratura e perigos da divisão (slides do autor de Team Topologies) |
 | https://raw.githubusercontent.com/wondelai/skills/main/team-topologies/SKILL.md | 03 | resumo secundário dos planos de fratura e do sequenciamento |
 | https://teamtopologies.com/news-blogs-newsletters/when-teams-grow-too-large-solving-cognitive-load-issues | 04 | Dunbar 5 e 15, time de ~8, 190 caminhos em 20 pessoas, sintomas e divisão |
-| https://www.infoq.com/news/2019/07/team-topologies-cognitive-loa | 04 | tipos de carga em times, autoavaliação 1 a 5, limite de serviço por time |
+| https://www.infoq.com/news/2019/07/team-topologies-cognitive-loa/ | 04 | tipos de carga em times, autoavaliação 1 a 5, limite de serviço por time, Dunbar 150 (lido pela cópia do Internet Archive de 19/01/2022) |
+| https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm | 11, 12 | CLT, arts. 4º, 59 e 66: tempo à disposição, horas extras, descanso entre jornadas |
+| https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm | 20 | LGPD, arts. 5º, II, 11 e 20 |
+| https://www.law.cornell.edu/cfr/text/29/1607.4 | 20 | regra dos quatro quintos e ressalva de números pequenos |
+| https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/L15211.htm | 21 | Lei 15.211/2025, arts. 1º, 8º, 17, 18, 20 e 41-A |
+| https://dora.dev/guides/dora-metrics/ | 22 | cinco métricas de entrega, em vazão e instabilidade |
 | https://docs.aws.amazon.com/wellarchitected/latest/devops-guidance/oa.bcl.8-determine-team-sizes-based-on-cognitive-capacity.html | 04 | tamanho de time de 7 a 10 pelo 7±2 e Dunbar |
 | https://web.devopstopologies.com/ | 05, 22 | 05: tipos e antitipos de topologia DevOps; 22: anti-tipos DevOps/silos |
 | https://docs.aws.amazon.com/wellarchitected/latest/devops-guidance/oa.ti.10-choose-interaction-modes-for-optimal-efficiency-and-cost-savings.html | 05 | custo relativo e escolha dos modos de interação |
@@ -191,10 +198,10 @@ Limites conhecidos da pesquisa: livros como Team Topologies, The Mythical Man-Mo
 - 14: artigo DevEx 403; Farley e Accelerate só por resumos; orçamentos operacionais são regra prática do redator.
 - 15: nenhum livro com texto relevante aberto; Continuous Delivery por conhecimento consolidado; limiares da tabela são heurísticas; resumo do InfoQ via modelo de extração.
 - 16: Feathers não aberto; GitLab Handbook só navegação; benchmarks de DX vêm de fornecedor.
-- 17: Nonaka e Takeuchi e Software Teaming não abertos; PDF de Naur ilegível; PDF de Avelino binário (só resumo); Bus Factor in Practice só resumo.
+- 17: Nonaka e Takeuchi e Software Teaming não abertos; PDF de Naur ilegível; PDF de Avelino lido na revisão de dezembro de 2026; Bus Factor in Practice só resumo.
 - 18: livros de Leveson e Quinn não abertos; código ACM/IEEE de engenharia de software 403; site da ACM 403 (usada cópia do PDF em página de curso).
 - 19: Design Justice e Automating Inequality não abertos; ethicalexplorer.org inacessível; PDF de Winner 404.
 - 20: Eubanks e O'Neil só via entrevista e resenha; Invisible Women ilegível; PMC e PubMed bloqueados.
-- 21: Brignull só índice; Nodder e Gray et al. não abertos; Mathur 2019 só resumo; regulação brasileira não pesquisada.
+- 21: Brignull só índice; Nodder e Gray et al. não abertos; Mathur 2019 só resumo; regulação brasileira: só a Lei 15.211/2025 foi aberta; lei de consumo não pesquisada.
 - 22: Team Topologies só página da editora; Kniberg e Ivarsson não aberto; acm.org 403; faixas de tamanho por estágio são heurísticas.
 - 23: páginas do DORA abertas só trazem resumo e lista de recursos, então o texto não cita números de vazão e estabilidade do relatório; o abstract de Peng et al. não dá tamanho de amostra nem detalha heterogeneidade (o texto cita só o efeito médio e que há heterogeneidade); não foram abertas fontes sobre licença e propriedade do código gerado nem o guia OWASP sobre código gerado por IA (regras apoiadas em Pearce et al., conhecimento consolidado e referência cruzada a outros tópicos); a nota minoritária sobre ganhos de campo em ambiente corporativo e a confusão de dependência por alucinação vêm de conhecimento consolidado, sem fonte aberta específica; Google Research blog e martinfowler.com não foram abertos.

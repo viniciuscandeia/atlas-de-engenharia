@@ -93,7 +93,9 @@ Registro bruto das URLs abertas na pesquisa dos 27 tópicos. Formato: URL; tópi
 - https://services.google.com/fh/files/blogs/google_delayexp.pdf; 12; experimento de atraso em busca (PDF ilegível; números de resumo secundário)
 - https://www.svpg.com/team-objectives-overview/; 13; metas de time, posição minoritária
 - https://www.martinfowler.com/bliki/OutcomeOverOutput.html; 13; entrega versus resultado
-- https://exp-platform.com/Documents/GuideControlledExperiments.pdf; 14; Kohavi et al. 2009: causalidade, OEC, A/A, 50/50, semanas inteiras
+- https://ai.stanford.edu/~ronnyk/2009controlledExperimentsOnTheWebSurvey.pdf; 14; Kohavi et al. 2009: causalidade, OEC, 16σ²/Δ² por variante, 1/(4p(1 − p)), A/A, semanas inteiras
+- https://exp-platform.com/Documents/GuideControlledExperiments.pdf; 14, 16; Kohavi, Henne e Sommerfield (KDD 2007): (4rσ/Δ)² no total, degraus, testes de independência de hash (só o MD5 passou)
+- https://www.nngroup.com/articles/summary-quant-sample-sizes/; 06; 40 participantes em estudo quantitativo, margens de 15% e 20%
 - https://exp-platform.com/Documents/2013%20controlledExperimentsAtScale.pdf; 14; KDD 2013: OEC, múltiplos tratamentos
 - https://hbr.org/2017/09/the-surprising-power-of-online-experiments; 14, 19; dificuldade de prever o valor de ideias (só introdução)
 - https://www.exp-platform.com/Documents/2013-02-CUPED-ImprovingSensitivityOfControlledExperiments.pdf; 15; CUPED
@@ -114,7 +116,8 @@ Registro bruto das URLs abertas na pesquisa dos 27 tópicos. Formato: URL; tópi
 - https://research.google/pubs/inferring-causal-impact-using-bayesian-structural-time-series-models/; 18; impacto causal bayesiano
 - https://arxiv.org/abs/1003.0146; 18; bandido contextual e avaliação offline
 - https://www.microsoft.com/en-us/research/?p=162219; 18; intercalação em busca (resumo)
-- https://arxiv.org/abs/2104.12222; 18; viés e variância em mercados de dois lados
+- https://arxiv.org/abs/2002.05670; 18; lado a randomizar conforme a escassez; viés do tamanho do efeito (texto completo lido por busca)
+- https://arxiv.org/abs/2104.12222; 18; viés e variância em mercados de dois lados; demanda limitada → compradores, oferta limitada → oferta
 - https://arxiv.org/abs/2012.08724; 18; orçamento dividido em mercados
 - https://research.chalmers.se/en/publication/251573; 19; modelo de evolução da experimentação (ICSE 2017)
 - https://pmc.ncbi.nlm.nih.gov/articles/PMC6561206; 19; efeito A/B, consentimento, objeção legítima
@@ -174,9 +177,9 @@ Registro bruto das URLs abertas na pesquisa dos 27 tópicos. Formato: URL; tópi
 - https://www.webperformance.com/load-testing-tools/blog/2009/06/velocity-conference-business-impact-of-performance/; 12; atraso controlado (Velocity 2009)
 - https://www.intercom.com/blog/podcasts/josh-seiden-on-why-product-teams-should-focus-on-outcome-vs-output; 13; definição de resultado, modelo lógico
 - https://cwodtke.com/; 13; Radical Focus e tema BAU
-- https://www.evanmiller.org/how-not-to-run-an-ab-test.html; 14, 15; amostra fixa, problema de espiar, 16σ²/δ²
+- https://www.evanmiller.org/how-not-to-run-an-ab-test.html; 14, 15, 19; amostra fixa, problema de espiar, 2,9% por análise com uma espiada, 16σ²/δ²
 - https://statsig.com/blog/what-are-guardrail-metrics-in-ab-tests; 14; métricas de proteção (fornecedor)
-- https://www.evanmiller.org/sequential-ab-testing.html; 15; teste sequencial por passeio aleatório
+- https://www.evanmiller.org/sequential-ab-testing.html; 15; teste sequencial: N = total de conversões, 2√N e 2,25√N, regra 1,5p + δ < 36%
 - https://www.microsoft.com/en-us/research/articles/deep-dive-into-variance-reduction/; 15; CUPED como regressão ajustada
 - https://www.microsoft.com/en-us/research/articles/diagnosing-sample-ratio-mismatch-in-a-b-testing/; 16; taxonomia de SRM, qui-quadrado
 - https://engineering.atspotify.com/2020/11/spotifys-new-experimentation-platform-part-2/; 16; sal e buckets, holdbacks, SRM, guardrails
@@ -220,6 +223,10 @@ Registro bruto das URLs abertas na pesquisa dos 27 tópicos. Formato: URL; tópi
 
 ## Sites
 
+- https://www.w3.org/WAI/test-evaluate/involving-users/; 06; avaliação de acessibilidade com usuários e conformidade
+- https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13146.htm; 06; Lei 13.146/2015, art. 63
+- http://publications.europa.eu/resource/celex/32019L0882; 06; Diretiva (UE) 2019/882, arts. 2º e 4º
+- https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm; 08; LGPD, arts. 7º, 10, 18 e 37
 - https://lawsofux.com/aesthetic-usability-effect/; 06; efeito estético-usabilidade, origem 1995
 - https://lawsofux.com/millers-law/; 06; lei de Miller e aviso contra limites arbitrários de design
 - https://www.servicedesigntools.org/tools/service-blueprint; 03; blueprint por matriz atores x etapas

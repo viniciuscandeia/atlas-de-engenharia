@@ -34,7 +34,7 @@ Este tópico trata de ameaças à validade que sobrevivem a uma análise estatí
 ## Regras
 
 1. **DEVE** rodar, antes de interpretar qualquer métrica, um conjunto fixo de verificações de confiabilidade: teste de SRM no total e em cada segmento analisado, verificação de que a proporção atribuída foi estável durante o experimento, taxa de perda de telemetria por variante, contagem de valores afetados por tratamento de outliers por variante e métricas de qualidade de dados. Porque: resultado de experimento com SRM não é confiável e a análise de efeito sobre ele é inútil.
-2. **DEVE** tratar SRM como invalidação do experimento (limiar de alarme típico muito baixo, como p < 0,001, para evitar alarme falso com muitos experimentos) e investigar a causa antes de qualquer decisão. NÃO **DEVE** "corrigir" por reponderação. Porque: a causa do desbalanceamento costuma estar correlacionada com o resultado.
+2. **DEVE** tratar SRM como invalidação do experimento (limiares de bloqueio e de alerta na regra 48 de [16](./16-infraestrutura-de-experimentacao.md)) e investigar a causa antes de qualquer decisão. NÃO **DEVE** "corrigir" por reponderação. Porque: a causa do desbalanceamento costuma estar correlacionada com o resultado.
 3. **DEVE** tratar resultado exageradamente favorável como suspeito: investigar instrumentação, atribuição, duplicação de eventos, perda de rastreamento e mudança no conjunto de observações antes de comemorar. Considere alertas automáticos para movimentos grandes em qualquer direção, com desligamento automático. Porque: a Lei de Twyman; o impacto de um erro de medição é igual ao de um efeito real na decisão.
 4. **DEVE** replicar resultados surpreendentes ou apenas marginalmente significativos antes de lançar. Combine as evidências por meta-análise. Porque: com prior baixo de que a ideia funcione, p próximo de 0,05 ainda deixa a probabilidade de efeito real baixa.
 5. **DEVE** executar o experimento por pelo menos um ciclo semanal completo e, preferencialmente, duas semanas, e analisar o efeito por dia de exposição. Porque: o comportamento varia por dia da semana e o efeito de novidade ou primazia só aparece na série temporal.
@@ -135,7 +135,7 @@ função verificar_confiabilidade(exp):
     para cada escopo em [total] + exp.segmentos_planejados:
         esperado = exp.proporcao_planejada * n(escopo)
         p = teste_qui_quadrado(observado(escopo), esperado)
-        se p < 0.001:
+        se p < 0.0005:                      # bloqueio; limiar único, tópico 16
             falhas.adicionar("SRM em " + escopo)
 
     # 2. proporção estável ao longo dos dias (evita Simpson)

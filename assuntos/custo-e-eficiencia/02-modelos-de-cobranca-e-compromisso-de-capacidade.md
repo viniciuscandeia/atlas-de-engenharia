@@ -36,9 +36,9 @@ relacionados: [custo-e-eficiencia/01-fundamentos-de-custo-como-requisito-de-arqu
 
 **Métricas de um compromisso.**
 
-- *Cobertura:* fração do consumo elegível que está protegida por compromisso. `cobertura = consumo_coberto / consumo_elegível_total`.
+- *Cobertura:* fração do consumo elegível que está protegida por compromisso. `cobertura = consumo_coberto / consumo_elegível_total`, com os dois medidos à tarifa sob demanda e sobre a demanda elegível, não sobre a fatura inteira.
 - *Utilização:* fração do compromisso comprado que foi realmente consumida. `utilização = compromisso_consumido / compromisso_comprado`.
-- *Taxa efetiva de economia:* redução percentual sobre a tarifa sob demanda depois de tudo. `economia_efetiva = utilização × cobertura × desconto_nominal` (exemplo da própria fonte: 90% × 100% × 50% = 45%).
+- *Taxa efetiva de economia:* redução percentual sobre a tarifa sob demanda depois de tudo. `economia_efetiva = 1 − custo_pago / custo_equivalente_sob_demanda`. Em função das outras duas: `cobertura × (1 − (1 − desconto) / utilização)`. Com 90% de utilização, 100% de cobertura e 50% de desconto, a economia é 44,4%. Só com utilização de 100% a conta se reduz a `cobertura × desconto`. Quando `utilização < 1 − desconto`, a economia é negativa: com desconto de 40% e utilização de 50%, a parte coberta custa 20% a mais que sob demanda.
 - Cobertura sozinha incentiva comprar demais; utilização sozinha incentiva comprar de menos. As duas precisam ser lidas juntas, e a taxa efetiva as resume.
 
 **Economia de longo prazo: posse vs. aluguel.** Capacidade própria ou de custo fixo precisa ser dimensionada para o pico e custa o pico o tempo todo. Capacidade paga por uso custa proporcionalmente à média. Sejam `P` o pico, `A` a média, `B` o custo unitário próprio e `U` o prêmio de utilidade (custo unitário por uso ÷ custo unitário próprio):
@@ -49,7 +49,10 @@ custo_por_uso     = A × U × B × T
 por_uso é mais barato  <=>  P / A  >  U
 ```
 
-Regra híbrida para demanda variável: a parcela de carga necessária durante mais de `1/U` do tempo deve ser própria ou comprometida; a parcela necessária menos que `1/U` do tempo deve ser paga por uso. Compromisso de longo prazo é o meio-termo: ele aproxima o custo unitário do próprio (reduz `U` para a parcela comprometida) sem comprar hardware.
+Regra híbrida para demanda variável: a parcela de carga necessária durante mais de `1/U` do tempo deve sair da alternativa de custo fixo; a necessária por menos tempo deve ser paga por uso. `U` é próprio de cada alternativa, e os dois limites não se misturam:
+
+- *Compromisso:* `U = 1/(1 − desconto)`, logo o limite é `1 − desconto`. Com desconto de 40%, `U = 1,67` e só compensa comprometer a camada usada em mais de 60% das horas do prazo.
+- *Posse:* `U = tarifa por uso ÷ custo unitário próprio completo`. Com posse a um terço da tarifa, `U = 3` e o limite é 33% do tempo.
 
 ## Regras
 
@@ -67,7 +70,7 @@ Regra híbrida para demanda variável: a parcela de carga necessária durante ma
 12. **DEVE** diversificar capacidade interruptível por tipo de recurso e por zona de disponibilidade, e gerenciá-la como capacidade agregada (alvo total) em vez de instâncias individuais. Porque: cada combinação tipo-zona é um conjunto de capacidade independente, e um conjunto único tem mais chance de ser reclamado ou esgotar.
 13. **EVITAR** capacidade interruptível para cargas com estado, tolerância zero a perda de capacidade, acoplamento forte entre nós ou latência sob SLA rígido; a fonte do fornecedor também desaconselha usar recuperação por capacidade sob demanda como plano de contingência. Porque: a recuperação em massa para sob demanda pode provocar novas interrupções e esgotar a capacidade sob demanda daquele conjunto.
 14. **EVITAR** decidir por preço de lista sem custo total: incluir transferência, operações, armazenamento e pessoal. Porque: a unidade barata pode ser compensada por unidades cobradas em outro eixo (por exemplo, tráfego entre fronteiras).
-15. **DEVE** modelar a economia de posse vs. aluguel com `P/A` e `U` calculados sobre dados reais, incluindo custo de pessoal, instalação, reposição, energia, rede e armazenamento, e custo de saída da nuvem. Porque: a vantagem de posse some quando os custos operacionais omitidos entram na conta, e a vantagem do aluguel some quando a carga é plana.
+15. **DEVE** modelar a economia de posse vs. aluguel com `P/A` e `U` calculados sobre dados reais, incluindo custo de pessoal, instalação, reposição, energia, rede e armazenamento, e custo de saída da nuvem depois de verificar a isenção aplicável (ver [13](./13-custo-de-rede-e-transferencia-de-dados.md), regra 14). Porque: a vantagem de posse some quando os custos operacionais omitidos entram na conta, e a vantagem do aluguel some quando a carga é plana.
 16. **DEVERIA** preservar portabilidade onde o custo é pequeno (empacotamento padrão, dados em formatos abertos) se existir chance real de migrar. Porque: o poder de negociação e a opção de sair têm valor econômico. Estratégia de saída em si: ver `../infraestrutura-e-runtime/`.
 17. **DEVERIA** consolidar consumo para atingir faixas de desconto por volume e negociar descontos contratuais sobre gasto total previsto. Porque: tarifa por volume é a única alavanca que não exige mudar a arquitetura.
 
@@ -83,14 +86,14 @@ Regra híbrida para demanda variável: a parcela de carga necessária durante ma
 | Carga sem estado local, idempotente, com retomada, e atraso aceitável | capacidade interruptível, diversificada, gerenciada como grupo | sob demanda ou compromisso |
 | Carga com estado, latência rígida ou nós fortemente acoplados | não use interruptível; use sob demanda ou compromisso | — |
 | Carga de lote que aceita atraso | interruptível com checkpoint e fila de reentrega | sob demanda |
-| Pico muito maior que a média (`P/A > U`) | aluguel por uso para a parcela de pico, compromisso para o piso | capacidade própria ou fixa para a parte plana |
+| Pico muito maior que a média (`P/A > U`, com o `U` da alternativa comparada) | aluguel por uso para a parcela de pico, compromisso para o piso | capacidade própria ou fixa para a parte plana |
 | Demanda quase plana e alta (`P/A <= U`) e capacidade operacional disponível | avalie infraestrutura própria ou alugada de custo fixo, sobre o piso, com custo total | permaneça no modelo por uso com compromisso |
 | Cada requisição é barata, mas o volume é muito alto | compare custo por requisição com custo de capacidade provisionada no ponto de equilíbrio | permaneça por requisição |
 | Armazenamento volumoso com acesso raro | camada fria e política de ciclo de vida; ver `./12-custo-de-armazenamento-e-de-dados.md` | camada padrão |
 | Tráfego entre fronteiras domina a fatura | reposicione componentes e cacheie; ver `./13-custo-de-rede-e-transferencia-de-dados.md` | mantenha |
 | Gasto cresce e se aproxima de faixa de desconto por volume | consolide contas e contratos, negocie por piso de gasto | mantenha tarifa de lista |
 
-> Nota (posição minoritária): argumenta-se que, passada a fase de crescimento, o custo da nuvem erode a margem bruta e que parte relevante da carga deveria voltar à infraestrutura própria, com economia de 30% a 50% do custo (e casos de metade a dois terços reportados por operadores específicos). A posição dominante nos guias de referência é cobrir o piso com compromisso, manter o variável por uso e repatriar só cargas grandes, estáveis e previsíveis, conservando uma parte na nuvem. Os números de repatriação vêm de estimativas dos próprios autores ou operadores, não de medições independentes, e dependem de já existir capacidade operacional interna. Tratar como hipótese a validar, não como regra.
+> Nota (posição minoritária): argumenta-se que, passada a fase de crescimento, o custo da nuvem erode a margem bruta e que parte relevante da carga deveria voltar à infraestrutura própria, com custo de um terço a metade do equivalente na nuvem segundo os autores, que adotam 50% de redução na própria conta (os 30% a 50% de desconto que eles citam são de compromisso de uso, não de repatriação). A posição dominante nos guias de referência é cobrir o piso com compromisso, manter o variável por uso e repatriar só cargas grandes, estáveis e previsíveis, conservando uma parte na nuvem. Os números de repatriação vêm de estimativas dos próprios autores ou operadores, não de medições independentes, e dependem de já existir capacidade operacional interna. Tratar como hipótese a validar, não como regra.
 
 > Nota (posição minoritária): parte da literatura de nuvem enfatiza a elasticidade como valor principal e trata o custo por unidade como secundário (pagar mais por unidade pode ser compensado por não superdimensionar para o pico). Ambas as posições são compatíveis com a regra `P/A > U`; a divergência é de ênfase, e a regra acima decide o caso concreto.
 
@@ -137,19 +140,26 @@ Regra híbrida para demanda variável: a parcela de carga necessária durante ma
 | Compromisso vence sem renovar e a tarifa volta ao preço cheio | calendário de vencimentos e renovação planejada |
 | Provisionado "para sempre" sem revisão (capacidade comprada que ninguém usa) | revise a utilização do provisionado e reduza ou migre para por uso |
 | Serviço por requisição usado em carga de volume altíssimo e contínuo sem comparar com capacidade provisionada | calcule o ponto de equilíbrio por requisição vs. capacidade |
-| Economia medida só como desconto nominal | meça taxa efetiva (utilização × cobertura × desconto) |
+| Economia medida só como desconto nominal | meça a taxa efetiva: 1 − custo pago ÷ custo equivalente sob demanda |
 
 ## Exemplo agnóstico
 
 Cálculo do piso a comprometer e da taxa efetiva (pseudocódigo):
 
 ```
-# série horária de consumo elegível (unidades de capacidade por hora), 12 meses
+# série horária de consumo elegível BRUTO (antes de abater compromissos vigentes), 12 meses
 serie = carregar_consumo_horario(janela = 12 meses)
+serie = preencher_horas_sem_registro(serie, valor = 0)    # a fatura não traz linha para hora sem consumo
+se a exportação tem lacuna de coleta: parar               # lacuna não é consumo zero
 
-# piso: nível excedido em quase todas as horas
-piso = percentil(serie, 5)          # excedido em 95% das horas
-meta_compromisso = piso * 0.8       # margem de segurança: cobertura-alvo < 100%
+# piso: nível excedido em 95% das horas, hoje e no prazo que será comprado
+piso = min(percentil(serie, 5),
+           percentil(ultimos_3_meses(serie), 5),
+           piso_previsto_apos_mudancas_planejadas)        # migração, redimensionamento, queda de uso
+meta_total       = piso * 0.8                             # margem de segurança: cobertura-alvo < 100%
+compra           = max(0, meta_total - compromisso_vigente)
+se compra == 0: não comprar
+compromisso      = compromisso_vigente + compra           # supõe o mesmo desconto nos dois
 
 # preços (unitários, por unidade de capacidade-hora)
 tarifa_sob_demanda = 1.00
@@ -158,17 +168,19 @@ tarifa_compromisso = tarifa_sob_demanda * (1 - desconto_nominal)
 
 # simulação do período seguinte (consumo realizado)
 consumo_total     = soma(realizado)
-compromisso_pago  = meta_compromisso * horas_no_periodo          # pago, usado ou não
-consumo_coberto   = soma(min(realizado[h], meta_compromisso) for h in horas)
+compromisso_pago  = compromisso * horas_no_periodo               # pago, usado ou não
+consumo_coberto   = soma(min(realizado[h], compromisso) for h in horas)
 consumo_excedente = consumo_total - consumo_coberto
 
 custo_com_compromisso = compromisso_pago * tarifa_compromisso
                       + consumo_excedente * tarifa_sob_demanda
 custo_sem_compromisso = consumo_total * tarifa_sob_demanda
 
+se compromisso_pago == 0 ou consumo_total == 0: reportar custo pago, sem razões
 cobertura   = consumo_coberto / consumo_total
 utilizacao  = consumo_coberto / compromisso_pago
 economia_efetiva = 1 - custo_com_compromisso / custo_sem_compromisso
+                 # == cobertura * (1 - (1 - desconto_nominal) / utilizacao)
 
 # ponto de virada de utilização: abaixo dele o compromisso custa mais que não ter
 utilizacao_minima = 1 - desconto_nominal       # aqui, 60%
@@ -181,16 +193,15 @@ Quando `utilizacao < 1 - desconto_nominal`, o compromisso custa mais que a tarif
 Decisão por forma da demanda (híbrido posse/aluguel):
 
 ```
-U = custo_unitario_por_uso / custo_unitario_proprio       # ex.: 3.0
+custo_compromisso = 1 - desconto_nominal                    # por hora do prazo, em fração da tarifa; ex.: 0.60
+custo_posse       = custo_unitario_proprio_total / tarifa_sob_demanda   # 1/U de posse; ex.: 0.33
 para cada camada de carga (ordenada do piso para o pico):
-    fracao_do_tempo_necessaria = horas_em_que_a_camada_e_usada / horas_totais
-    se fracao_do_tempo_necessaria > 1 / U:
-        modelo = proprio_ou_comprometido
-    senao:
-        modelo = por_uso
+    f = horas_em_que_a_camada_sera_usada / horas_do_prazo_inteiro
+    # custo por hora do prazo: por uso paga f; compromisso e posse pagam sempre
+    modelo = o menor entre { por_uso: f, compromisso: custo_compromisso, posse: custo_posse se disponível }
 ```
 
-Com `U = 3`, a camada usada em mais de 33% do tempo vale mais comprometida ou própria; a usada em menos vale mais por uso.
+Com desconto de 40%, a camada usada em 40% do tempo custa 0,60 comprometida e 0,40 por uso: fica por uso. Só acima de 60% das horas o compromisso compensa. Com posse a um terço da tarifa, a camada usada em mais de 33% do tempo vale própria, desde que o custo próprio inclua pessoal, energia, reposição e a ociosidade da folga. A fração é medida sobre o prazo inteiro: queda de demanda no meio do prazo conta como hora não usada.
 
 Gabarito para carga interruptível:
 

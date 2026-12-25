@@ -17,7 +17,7 @@ relacionados: [produto-ux-e-processo/10-metricas-de-produto-e-arvore-de-metricas
 - **Métricas de produto sensíveis ao técnico:** conversão, ações por usuário, sessões por usuário, retenção, abandono. São o "efeito".
 - **Métricas de proteção (guardrails):** métricas que **não devem piorar** quando se persegue um ganho. Duas classes: (a) *organizacionais*, protegem o negócio e a experiência (latência, taxa de erro, receita, cancelamentos, reclamações); (b) *de confiança*, protegem a validade do experimento (razão de amostras esperada, perda de eventos, falhas de instrumentação).
 
-**Estimativa causal do efeito técnico.** A forma mais confiável de medir quanto o desempenho vale é o **experimento de lentidão**: degradar de propósito, de modo controlado, uma fração aleatória de usuários (por exemplo +100 ms e +250 ms) e medir a queda nas métricas de produto. Assume-se aproximação linear em torno do ponto de operação, de modo que o ganho de uma aceleração equivalente tem módulo próximo ao da perda. Evita-se assim ter de construir a melhoria para medi-la. Serve também para isolar o efeito de uma funcionalidade nova que adiciona carga: compara-se a funcionalidade com um braço apenas lento.
+**Estimativa causal do efeito técnico.** A forma mais confiável de medir quanto o desempenho vale é o **experimento de lentidão**: degradar de propósito, de modo controlado, uma fração aleatória de usuários (por exemplo +100 ms e +250 ms) e medir a queda nas métricas de produto. Assume-se aproximação linear em torno do ponto de operação, de modo que o ganho de uma aceleração equivalente tem módulo próximo ao da perda. A sensibilidade medida vale para um deslocamento uniforme da latência e perto do ponto de operação; fora disso é extrapolação. Evita-se assim ter de construir a melhoria para medi-la. Serve também para isolar o efeito de uma funcionalidade nova que adiciona carga: compara-se a funcionalidade com um braço apenas lento.
 
 **Ordem de grandeza (referência, não alvo).** Experimentos publicados por grandes serviços de busca e varejo mostram que cada 100 ms de latência adicional custa algo entre ~0,2% e ~1% de consultas por usuário ou de receita, e que atrasos de segundos custam percentuais de um dígito. Os valores dependem de produto, dispositivo, ponto da jornada e linha de base. Use como hipótese a ser testada, nunca como parâmetro de cálculo sem medir localmente. Efeitos podem persistir após a remoção do atraso, o que indica dano de longo prazo ao hábito de uso.
 
@@ -25,7 +25,7 @@ relacionados: [produto-ux-e-processo/10-metricas-de-produto-e-arvore-de-metricas
 
 **Qualidade percebida e uso.** Qualidade percebida (fluidez, ausência de saltos de layout, consistência de dados exibidos, correção) é medida por sinais técnicos de experiência mais pesquisas curtas. O elo com uso é frequentemente fraco e lento; trate-o como hipótese de longo prazo, validada por coortes ([11](./11-analise-de-comportamento-de-uso.md)).
 
-**Orçamento de desempenho.** Limite numérico por jornada e por percentil para uma métrica de experiência, derivado de uma meta de produto e verificado continuamente (em integração contínua e em produção). Diferente de SLO: o orçamento restringe o que se pode adicionar a uma página ou fluxo; o SLO descreve o nível de serviço prometido. A definição e o cálculo de SLI, SLO e error budget estão em [observabilidade-e-operacao](../observabilidade-e-operacao/). Técnicas de otimização estão em [escalabilidade-e-performance](../escalabilidade-e-performance/). Cenários de atributos de qualidade estão em [planejamento-e-requisitos](../planejamento-e-requisitos/). Custo como requisito está em [custo-e-eficiencia](../custo-e-eficiencia/).
+**Orçamento de desempenho.** Limite numérico por jornada e por percentil para uma métrica de experiência, derivado de uma meta de produto e verificado continuamente (em integração contínua e em produção). Diferente de SLO: o orçamento restringe o que se pode adicionar a uma página ou fluxo; o SLO descreve o nível de serviço prometido. A definição e o cálculo de SLI, SLO e error budget estão em [observabilidade-e-operacao](../observabilidade-e-operacao/). Limiares de experiência na web estão em [arquitetura-de-clientes](../arquitetura-de-clientes/17-performance-web.md). Técnicas de otimização estão em [escalabilidade-e-performance](../escalabilidade-e-performance/). Cenários de atributos de qualidade estão em [planejamento-e-requisitos](../planejamento-e-requisitos/). Custo como requisito está em [custo-e-eficiencia](../custo-e-eficiencia/).
 
 ## Regras
 
@@ -53,7 +53,7 @@ relacionados: [produto-ux-e-processo/10-metricas-de-produto-e-arvore-de-metricas
 | Precisa saber quanto vale reduzir latência e não há estimativa local | Rodar experimento de lentidão em fração pequena (dois níveis de atraso, duração suficiente para cobrir ciclo semanal) | Se não for possível randomizar, usar experimento natural ou série temporal com controle e declarar menor confiança |
 | Mudança de produto adiciona carga (mais dados, mais scripts, mais chamadas) | Incluir braço "apenas lento" para separar efeito da funcionalidade do efeito do atraso | Se o custo de teste for alto, medir a latência adicionada e subtrair o efeito estimado por sensibilidade conhecida |
 | Experimento melhora métrica de produto e piora guardrail técnico dentro da margem | Liberar, registrar a dívida e agendar correção | Se fora da margem, reverter ou corrigir antes de ampliar |
-| Meta de produto é qualitativa ("tela rápida") | Converter em métrica de experiência, percentil e limite (ex.: p75 abaixo de X ms na jornada Y) com base em pesquisa de usuário e dados de sensibilidade | Se não houver dados, começar com limite frouxo e apertar conforme aprender |
+| Meta de produto é qualitativa ("tela rápida") | Converter em métrica de experiência, percentil e limite (ex.: p75 abaixo de X ms na jornada Y) com base em pesquisa de usuário e dados de sensibilidade | Se não houver dados, começar pelos limiares de [performance web](../arquitetura-de-clientes/17-performance-web.md), no percentil e na medição de campo definidos lá, e apertar conforme a sensibilidade medida |
 | Precisa justificar trabalho técnico sem experimento possível | Apresentar cadeia causal explícita, dados de correlação com controles, referência externa rotulada como hipótese e intervalo de efeito | Se a evidência for só correlação bruta, pedir um piloto ou experimento antes do compromisso grande |
 | Correlação forte aparece entre métrica técnica e de produto | Verificar confundidores (dispositivo, rede, mix de usuários), direção causal e agregação; confirmar por experimento | Se não for possível, tratá-la como indício para priorizar teste, não como estimativa de efeito |
 | Alvo de confiabilidade em debate | Derivar da tolerância do usuário, do custo da falha e das alternativas dele; ver [observabilidade-e-operacao](../observabilidade-e-operacao/) | Se faltar dado, começar com alvo menos rígido e tornar o orçamento de erro explícito |
@@ -121,12 +121,18 @@ guardrail_de_confiança : razão de amostras esperada, cobertura de eventos
 resultado (hipotético): conversao: -0,5% por +100 ms (IC 95%: -0,7% a -0,3%)
                         pós-período: efeito residual de -0,1% por 1 semana
 
-# 3. Estimativa para a melhoria proposta (linearidade assumida, validada pelos 2 níveis)
-ganho_conversao       = 3 * 0,5% = 1,5%   (IC: 0,9% a 2,1%)
+# 3. Estimativa para a melhoria proposta (hipótese, não medida)
+#    O teste deslocou todas as requisições; a melhoria mexe no p75. Usar a redução MÉDIA por sessão.
+reducao_p75           = 300 ms
+reducao_media_sessao  = 180 ms            # medida em piloto: o ganho se concentra em parte das sessões
+ganho_conversao       = 1,8 * 0,5% = 0,9%  (IC do teste: 0,54% a 1,26%)
 fracao_do_tráfego_na_pagina = 60%
-ganho_total_esperado  = 1,5% * 60% = 0,9%  da conversão geral
+ganho_total_esperado  = 0,9% * 60% = 0,54% da conversão geral   (0,32% a 0,76%)
+ressalva              = os 2 níveis validam a reta só entre 0 e +250 ms; acelerar está fora dessa faixa,
+                        e o IC não cobre esse erro de modelo
 valor_anual           = ganho_total * receita_anual_base
-decisão               = comparar valor_anual (intervalo inferior) com custo de 6 semanas-pessoa
+decisão               = comparar valor_anual (intervalo inferior) com custo de 6 semanas-pessoa;
+                        confirmar com a própria melhoria em teste A/B antes de contar o ganho
 
 # 4. Guardrails da mudança
 proteger: p95 de latência da página, taxa de erro visível, custo por requisição, taxa de abandono do checkout
@@ -134,13 +140,13 @@ limite  : nenhum pode piorar mais que a margem (p95 +50 ms; erro +0,1 p.p.)
 ação    : violação bloqueia ampliação do rollout e reverte
 
 # 5. Orçamento derivado da meta
-meta_de_produto  : conversão +1% no trimestre via página de produto
+meta_de_produto  : conversão +0,5% no trimestre via página de produto
 alvo_técnico     : p75 <= 2,0 s em rede móvel mediana (era 2,3 s)
 orçamento_de_peso: não adicionar bytes ao caminho crítico sem remover equivalente
 verificação      : integração contínua (lab) + monitoramento real por percentil
 ```
 
-Interpretação: a decisão usa o limite inferior do intervalo, não o ponto central, e o trabalho só avança se esse limite superar o custo. O orçamento de desempenho mantém o ganho depois da entrega.
+Interpretação: a decisão usa o limite inferior do intervalo, não o ponto central, e o trabalho só avança se esse limite superar o custo; mesmo assim, o ganho é hipótese até o teste da melhoria. O orçamento de desempenho mantém o ganho depois da entrega.
 
 ## Referências
 

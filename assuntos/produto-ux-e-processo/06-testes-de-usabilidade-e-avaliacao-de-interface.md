@@ -3,7 +3,7 @@ assunto: produto-ux-e-processo
 topico: testes-de-usabilidade-e-avaliacao-de-interface
 resumo: "Como avaliar uma interface ou estrutura de navegação com usuários (teste moderado ou não, pensar em voz alta, ordenação de cartões, teste de árvore) e sem usuários (avaliação heurística, percurso cognitivo), com desenho de tarefas, amostra, medidas e severidade."
 quando_ler: "ao planejar uma rodada de teste de usabilidade, ao validar navegação antes de construir a interface, ao decidir entre avaliação por especialista e teste com usuários, ou ao priorizar problemas de usabilidade encontrados"
-relacionados: [produto-ux-e-processo/04-pesquisa-qualitativa-com-usuarios, produto-ux-e-processo/05-pesquisa-quantitativa-e-questionarios, produto-ux-e-processo/07-prototipacao-e-validacao-de-hipoteses, produto-ux-e-processo/08-operacao-de-pesquisa-e-gestao-de-achados, produto-ux-e-processo/02-descoberta-continua-e-mapeamento-de-oportunidades]
+relacionados: [produto-ux-e-processo/04-pesquisa-qualitativa-com-usuarios, produto-ux-e-processo/05-pesquisa-quantitativa-e-questionarios, produto-ux-e-processo/07-prototipacao-e-validacao-de-hipoteses, produto-ux-e-processo/08-operacao-de-pesquisa-e-gestao-de-achados, produto-ux-e-processo/02-descoberta-continua-e-mapeamento-de-oportunidades, arquitetura-de-clientes/19-acessibilidade]
 ---
 # Testes de usabilidade e avaliação de interface
 
@@ -64,12 +64,14 @@ relacionados: [produto-ux-e-processo/04-pesquisa-qualitativa-com-usuarios, produ
 19. **EVITAR** quantificar (percentuais, médias de tempo) com amostra de teste formativo sem intervalo de confiança. Porque: amostras pequenas dão estimativas imprecisas da população.
 20. **EVITAR** ordenação de cartões com mais de cerca de 50 cartões ou com cartões de rótulos parecidos. Porque: cansaço gera grupo "diversos", e palavras repetidas induzem agrupamento por semelhança de texto.
 21. **EVITAR** ordenação híbrida, salvo confiança em uma ou duas categorias. Porque: categorias pré-definidas empurram o participante para a estrutura existente.
+22. **DEVE** incluir na avaliação uma passada de acessibilidade: executar as tarefas críticas só com teclado e com leitor de tela, e inspecionar a interface contra os critérios de [acessibilidade](../arquitetura-de-clientes/19-acessibilidade.md). Porque: uma interface aprovada em usabilidade pode ser inutilizável com tecnologia assistiva, e o acesso é exigência legal em vários mercados.
+23. **DEVERIA** incluir, em cada ciclo de rodadas, ao menos um participante que usa tecnologia assistiva (recrutamento na regra 7 de [operação de pesquisa](./08-operacao-de-pesquisa-e-gestao-de-achados.md)), sem generalizar o resultado dele. Porque: usuários revelam problemas que a conferência de critérios não mostra, e a sessão sozinha não comprova conformidade; os dois se completam.
 
 ## Decisões
 
 | Se | Faça | Senão |
 |---|---|---|
-| Objetivo é achar e corrigir problemas de um design em evolução | Teste formativo, moderado, 3 a 5 participantes por grupo, várias rodadas | Se o objetivo é medir ou comparar, teste somativo com amostra maior e intervalos de confiança |
+| Objetivo é achar e corrigir problemas de um design em evolução | Teste formativo, moderado, 3 a 5 participantes por grupo, várias rodadas | Se o objetivo é medir ou comparar, teste somativo com intervalo de confiança: ~40 participantes para estimar uma taxa (±15 pontos); para comparar dois designs, amostra calculada pela diferença que importa |
 | Precisa entender o porquê do comportamento, protótipo ainda instável ou pergunta aberta | Moderado, com pensar em voz alta | Se a pergunta é focada em um elemento ou uma mudança pequena, ou o prazo é curto, não moderado |
 | Quer rapidez e menor custo de logística | Remoto | Se há dispositivo físico, contexto de uso ou público sem acesso remoto, presencial |
 | Teste não moderado | Tarefas autoexplicativas, piloto, recrutamento acima do necessário (no-show e sessões inúteis) | Se não dá para escrever tarefa sem esclarecimento, mudar para moderado |
@@ -81,6 +83,7 @@ relacionados: [produto-ux-e-processo/04-pesquisa-qualitativa-com-usuarios, produ
 | Público tem 2 grupos muito distintos | 3 a 4 participantes por grupo | 3 ou mais grupos: ao menos 3 por grupo |
 | Problema com baixa frequência (p. ex. 10% dos usuários) | Aumentar amostra ou combinar com dados de uso em produção | Se o problema atinge cerca de 31% ou mais, cinco participantes bastam para vê-lo |
 | Resultado pede decisão de lançar ou não | Severidade 0 a 4: bloquear com qualquer 4 aberto; vários 3 pedem revisão | Se restam só 1 e 2, liberar e registrar a dívida |
+| Barreira impede concluir tarefa crítica com tecnologia assistiva | Severidade 4: bloqueia o lançamento, qualquer que seja a frequência na amostra | Se há caminho, mas com esforço maior, severidade pelo impacto |
 | Quer um número de satisfação para acompanhar | Questionário padronizado de 10 itens (0 a 100, média de mercado cerca de 68), com intervalo de confiança | Se só precisa de diagnóstico por tarefa, uma pergunta de facilidade percebida após cada tarefa |
 
 > Nota (posição minoritária): a regra de que cinco usuários revelam cerca de 85% dos problemas (modelo de descoberta com taxa média de 31% por usuário) é criticada por tratar 31% como constante. Em produtos maduros, problemas costumam afetar menos de 10% dos usuários e exigem amostras bem maiores (cerca de 18 usuários para 85% de confiança em um problema de 10%; cerca de 189 para um de 1%). A posição dominante prática, adotada aqui, é: cinco por grupo e por rodada, várias rodadas, e total acumulado de 15 a 20 participantes, ampliando quando o problema procurado é raro.
@@ -102,6 +105,7 @@ relacionados: [produto-ux-e-processo/04-pesquisa-qualitativa-com-usuarios, produ
 - [ ] Para ordenação de cartões: 30 a 50 cartões, rótulos sem palavras repetidas, rotulagem dos grupos após agrupar.
 - [ ] Para teste de árvore: árvore até o nível dos destinos, respostas corretas por tarefa, tarefa de aquecimento, tarefas sobre pontos controversos.
 - [ ] Para inspeção: escopo, conjunto de heurísticas, avaliadores (3 a 5), formato de registro e cronograma.
+- [ ] Passada só com teclado e com leitor de tela planejada para as tarefas críticas.
 - [ ] Observadores da equipe convidados e horário de debrief reservado.
 
 **Ao revisar**
@@ -125,7 +129,7 @@ relacionados: [produto-ux-e-processo/04-pesquisa-qualitativa-com-usuarios, produ
 | Facilitador explica a tela quando o participante hesita | Silêncio, depois prompt neutro; registrar a dúvida como achado. |
 | Perguntas indutoras: "isso foi fácil, né?" | Perguntas abertas: "o que você achou desse passo?". |
 | Relatório só com opiniões soltas do tipo "participante gostou" | Reportar sucesso, tempo, erros e problemas com severidade. |
-| "Cinco usuários bastam" usado para estimar taxa de sucesso ou comparar dois designs | Usar amostra para medição (da ordem de 20) com intervalo de confiança; 5 vale só para descoberta. |
+| "Cinco usuários bastam" usado para estimar taxa de sucesso ou comparar dois designs | Para estimar uma taxa, ~40 participantes (margem de ±15 pontos a 95%); 20 dão ±20 pontos, só ordem de grandeza (14 sucessos em 20: de 48% a 86%). Para comparar designs, n por grupo ≈ 16·p(1 − p)/δ² (tópico [14](./14-fundamentos-de-experimentacao-e-testes-a-b.md)): 70% contra 85% pede ~120 por grupo; ou desenho pareado, com cada participante usando os dois em ordem alternada. 5 vale só para descoberta. |
 | Um único estudo grande com 20 participantes sem correção intermediária | Quatro rodadas de 5 com correção entre elas. |
 | Um participante apenas, conclusões generalizadas | Mínimo de 3 por grupo para ver a variação de comportamento. |
 | Heurística aplicada por uma pessoa só, resultado tratado como verdade | 3 a 5 avaliadores independentes e confirmação com usuários. |
@@ -213,6 +217,7 @@ DECISAO: mover/duplicar item sob "Conta" (hierarquia polimórfica) e retestar
 - Nielsen Norman Group, *Tree Testing* — https://www.nngroup.com/articles/tree-testing/ — embasa: procedimento, métricas, tarefas, amostra, relação com ordenação de cartões.
 - Nielsen Norman Group, *Card Sorting: Uncover Users' Mental Models* — https://www.nngroup.com/articles/card-sorting-definition/ — embasa: tipos, amostras, análise, armadilhas.
 - Nielsen Norman Group, *Remote Usability Tests: Moderated and Unmoderated* — https://www.nngroup.com/articles/remote-usability-tests/ — embasa: trade-offs entre moderado e não moderado.
+- Nielsen Norman Group, *How Many Participants for Quantitative Usability Studies* — https://www.nngroup.com/articles/summary-quant-sample-sizes/ — embasa: 40 participantes como recomendação para estudo quantitativo; margem de 15% com 39 e de 20% com 21, a 95%.
 
 **Blogs**
 
@@ -222,6 +227,9 @@ DECISAO: mover/duplicar item sob "Conta" (hierarquia polimórfica) e retestar
 
 **Sites/guias de referência**
 
+- W3C WAI, *Involving Users in Evaluating Web Accessibility* — https://www.w3.org/WAI/test-evaluate/involving-users/ — embasa: combinar avaliação com usuários e conferência de conformidade; poucos participantes não permitem generalizar.
+- Lei 13.146/2015 (Lei Brasileira de Inclusão), art. 63 — https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13146.htm — embasa: acessibilidade obrigatória em sítios de empresas com sede ou representação comercial no país e de órgãos de governo.
+- Diretiva (UE) 2019/882, arts. 2º e 4º — http://publications.europa.eu/resource/celex/32019L0882 — embasa: exigências de acessibilidade para os serviços listados, prestados a consumidores depois de 28 de junho de 2025, com isenção para microempresas prestadoras de serviço.
 - Laws of UX, "Aesthetic-Usability Effect" — https://lawsofux.com/aesthetic-usability-effect/ — embasa: efeito, origem (Kurosu e Kashimura, Hitachi Design Center, 1995) e risco de problemas passarem despercebidos em teste.
 - Laws of UX, "Miller's Law" — https://lawsofux.com/millers-law/ — embasa: enunciado (Miller, 1956), aviso contra usar o "número mágico" para justificar limites de design; a página não trata de menus nem explica Cowan, apenas o lista em leituras adicionais.
 - ISO 9241-11, definição de usabilidade (eficácia, eficiência, satisfação, contexto de uso), conforme citada em https://en.wikipedia.org/wiki/Usability — embasa: definição de usabilidade (norma em si não aberta: acesso negado).

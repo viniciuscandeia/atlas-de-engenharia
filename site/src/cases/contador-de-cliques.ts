@@ -733,7 +733,7 @@ export const contadorDeCliques = {
         {
           id: 'parar',
           label: 'Sortear pessoas e parar no primeiro dia em que a receita por mil páginas subir',
-          consequence: 'Olhando todo dia e parando na primeira subida, a chance de lançar por acaso vai de 5% para ≈ 20%, e ninguém olhou se as pessoas voltam.',
+          consequence: 'Olhando todo dia e parando na primeira subida, a chance de ver uma diferença que não existe vai de 5% para ≈ 20%, e ninguém olhou se as pessoas voltam.',
           hud: { 'decisao-errada': 2 },
           scene: { update: [{ id: 'quem', meta: 'parou no 3º dia' }] },
         },

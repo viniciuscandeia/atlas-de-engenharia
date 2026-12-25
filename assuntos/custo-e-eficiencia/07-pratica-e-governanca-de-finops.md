@@ -9,7 +9,7 @@ relacionados: [custo-e-eficiencia/01-fundamentos-de-custo-como-requisito-de-arqu
 
 ## Conceitos
 
-**Gestão financeira de nuvem** (prática conhecida como FinOps) é o modelo operacional que trata custo de infraestrutura variável como responsabilidade compartilhada. O gasto deixa de ser fatura mensal que finanças paga e passa a ser resultado de decisões de engenharia tomadas todo dia (tamanho de recurso, retenção de dados, padrão de chamada). A prática existe porque o custo em nuvem é variável, granular e gerado por quem escreve e opera código, enquanto orçamento, previsão e contrato ficam com quem não vê o código. Sem processo que ligue os dois lados, ou engenharia ignora custo, ou finanças tenta controlar por corte linear e prejudica entrega.
+**Gestão financeira de nuvem** (prática conhecida como FinOps) é o modelo operacional que trata custo de infraestrutura variável como responsabilidade compartilhada. O gasto deixa de ser fatura mensal que finanças paga e passa a ser resultado de decisões de engenharia tomadas todo dia (tamanho de recurso, retenção de dados, padrão de chamada). O escopo da prática é declarado (nuvem pública, data center, SaaS e licenças, e o que mais o time gerencia); as mesmas regras de dono, alocação e cadência valem para cada escopo. A prática existe porque o custo em nuvem é variável, granular e gerado por quem escreve e opera código, enquanto orçamento, previsão e contrato ficam com quem não vê o código. Sem processo que ligue os dois lados, ou engenharia ignora custo, ou finanças tenta controlar por corte linear e prejudica entrega.
 
 **Princípios** (posição dominante, consolidada pela comunidade da prática):
 
@@ -56,7 +56,7 @@ Este tópico cobre o **como se opera**. Visibilidade e anomalias estão em [06](
 8. **DEVE** estimar custo de mudanças relevantes na fase de projeto, usando o modelo de custo da carga como linha de base. Porque: custo é requisito não funcional ([01](./01-fundamentos-de-custo-como-requisito-de-arquitetura.md)); descobrir depois da implantação é a forma mais cara de corrigir ([03](./03-modelagem-e-previsao-de-custo.md)).
 9. **DEVE** automatizar salvaguardas preventivas (metadados obrigatórios, tipos e tamanhos permitidos, limites de quantidade e duração, regiões permitidas, expiração de dados, encerramento de ambientes ociosos, orçamentos com alerta e previsão). Porque: política manual não escala e chega depois do gasto.
 10. **DEVE** implantar política nova em modo de auditoria (apenas relata), validar com os times e só então passar a bloquear, em estágios com tempo para feedback. Porque: bloqueio abrupto quebra entrega e destrói a confiança na prática.
-11. **DEVE** definir limites máximos de escala com base em teste, e tratar o limite como compromisso entre custo e desempenho. Porque: teto baixo demais degrada o serviço; ausência de teto expõe a picos e a abuso de credenciais ([10](./10-trade-off-custo-desempenho-e-confiabilidade.md)).
+11. **DEVE** definir limites máximos de escala a partir do pico planejado com folga para perda do maior domínio de falha, confirmados em teste (ver [06](./06-visibilidade-orcamentos-e-anomalias-de-custo.md), regra 25), e tratar o limite como compromisso entre custo e desempenho. Porque: teto baixo demais degrada o serviço; ausência de teto expõe a picos e a abuso de credenciais ([10](./10-trade-off-custo-desempenho-e-confiabilidade.md)).
 12. **DEVERIA** separar permissões de ver custo, gerir orçamento e provisionar recurso, e limitar identidades de automação ao que cada uma gerencia. Porque: acesso irrestrito a provisionamento é causa comum de estouro.
 13. **DEVERIA** colocar estimativa de custo e porta de aprovação no fluxo de entrega para mudanças de infraestrutura declarada como código, aprovando automaticamente o que está dentro do limite e exigindo revisão só acima dele. Porque: feedback no momento da mudança é o mais barato; revisão humana universal vira gargalo.
 14. **DEVERIA** definir metas de eficiência como razão entre custo e valor (custo por transação, por cliente, por unidade de receita) com piso de confiabilidade e desempenho no mesmo quadro. Porque: meta de redução absoluta de gasto incentiva corte de redundância, observabilidade e capacidade de reserva.
@@ -134,25 +134,34 @@ Revisão de custo no fluxo de entrega, com salvaguarda escalonada (pseudocódigo
 politica custo_no_pipeline:
   entrada: mudanca_de_infra (declarada como codigo)
 
-  estimativa  = estimar_custo(mudanca_de_infra)        # usa o modelo de custo da carga
-  linha_base  = modelo_de_custo(carga).limite_mensal
-  delta       = estimativa.mensal - estado_atual.mensal
-
+  # uma avaliação por vez por carga (trava); recalcular na fusão se o estado mudou
   se faltam_metadados(mudanca_de_infra, [dono, ambiente, centro_de_custo]):
-      reprovar("metadados obrigatórios ausentes")       # estágio 3: bloqueio
+      reprovar("metadados obrigatórios ausentes"); encerrar   # estágio 3: bloqueio
   se recurso_fora_da_lista_permitida(mudanca_de_infra):
       modo = config.estagio_da_politica                 # auditoria -> alerta -> bloqueio
       aplicar(modo, "recurso fora do padrão")
-  se delta <= 0.05 * linha_base:
-      aprovar_automaticamente(registrar=estimativa)
-  senão se delta <= 0.20 * linha_base:
+      se modo == bloqueio: encerrar
+
+  modelo      = modelo_de_custo(carga)
+  se modelo ausente: exigir modelo de custo; encerrar
+  limite      = modelo.limite_mensal
+  estimativa  = estimar_custo(mudanca_de_infra)        # usa o modelo de custo da carga
+  delta       = estimativa.mensal - estado_atual.mensal
+  acumulado   = soma(deltas aprovados no mês) + delta   # vinte mudanças de 4% não passam como pequenas
+  projetado   = custo_mensal_no_inicio_do_mes + acumulado
+
+  se projetado > limite ou acumulado > 0.20 * limite:
+      exigir_revisao_de_arquitetura(pauta="custo × valor × confiabilidade")
+  senão se estimativa.cobertura < 100%:                 # recurso cobrado por uso, sem preço estimável
+      exigir_aprovacao(dono_do_custo, com premissa de uso declarada)
+  senão se acumulado > 0.05 * limite:
       exigir_aprovacao(dono_do_custo)
   senão:
-      exigir_revisao_de_arquitetura(pauta="custo × valor × confiabilidade")
+      aprovar_automaticamente(registrar=estimativa)
 
-  pos_implantacao(janela=14_dias):
+  pos_implantacao(janela=14_dias, avaliar quando o custo do período estiver completo):
       comparar(custo_real, estimativa)
-      se desvio > 25%: abrir_incidente_de_custo(dono)
+      se |desvio| > 25%: abrir_incidente_de_custo(dono)
 
 meta_de_eficiencia:
   indicador  = custo_total / transacoes_concluidas       # custo unitário
