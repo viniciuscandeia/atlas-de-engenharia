@@ -36,7 +36,7 @@ Uma sexta variante é comum: **compartilhar só a lógica** (domínio, regras, r
 
 **Notificação push (lado cliente).** O servidor do produto envia a mensagem ao serviço de entrega da plataforma, que a entrega ao dispositivo. Há dois tipos de carga: *de notificação* (o sistema exibe sozinho quando o aplicativo está em segundo plano ou encerrado; o código só roda se o aplicativo estiver em primeiro plano ou quando o usuário toca) e *de dados* (entregue ao código do aplicativo, sujeita às restrições de segundo plano e de economia de energia). Um push com ação é, na prática, um link profundo: toca, abre uma tela específica com contexto. Entregabilidade, preferências e fan-out do lado do servidor estão em [componentes-comuns-de-produto](../componentes-comuns-de-produto/).
 
-**Permissões em tempo de uso.** Acesso a dados ou sensores sensíveis (localização, câmera, microfone, contatos, notificações) exige consentimento do usuário no momento do uso. O sistema exibe um diálogo padrão que o aplicativo **não pode customizar**; o aplicativo só controla *quando* pede e o que mostra antes e depois. Duas recusas costumam tornar a recusa permanente: o sistema deixa de exibir o diálogo. Existem concessões únicas (só desta vez), revogação a qualquer momento (o que pode matar o processo) e redefinição automática de permissões de aplicativos sem uso.
+**Permissões em tempo de uso.** Acesso a dados ou sensores sensíveis (localização, câmera, microfone, contatos, notificações) exige consentimento do usuário no momento do uso. O sistema exibe um diálogo padrão que o aplicativo **não pode customizar**; o aplicativo só controla *quando* pede e o que mostra antes e depois. Quantas vezes o diálogo aparece depende da plataforma: numa, a segunda recusa já é permanente; noutra, o sistema pergunta uma única vez e guarda a resposta. Projete como se houvesse um só pedido. Existem concessões únicas (só desta vez), revogação a qualquer momento (o que pode matar o processo) e redefinição automática de permissões de aplicativos sem uso.
 
 ## Regras
 
@@ -47,7 +47,7 @@ Uma sexta variante é comum: **compartilhar só a lógica** (domínio, regras, r
 5. **DEVE** restaurar o estado com um mecanismo em dois níveis: o mantenedor de estado em memória cobre a recriação por mudança de configuração; um mecanismo de estado salvo, pequeno e serializável (identificadores, não objetos), cobre a morte do processo; o dado volumoso vem da camada de dados persistente. Porque: o primeiro é rápido mas não sobrevive à morte do processo; o segundo sobrevive mas tem cota pequena.
 6. **DEVE** guardar no estado salvo só identificadores e entradas do usuário e recarregar o conteúdo da fonte de verdade. Porque: estado salvo grande estoura cota e fica obsoleto.
 7. **DEVE** testar a morte do processo explicitamente (matar em segundo plano e reabrir, em todas as telas e fluxos de várias etapas). Porque: o teste normal nunca exercita esse caminho e a falha só aparece em produção.
-8. **DEVE** pedir permissão em contexto, quando o usuário inicia a funcionalidade que a exige, nunca na abertura do aplicativo. Porque: o pedido sem contexto é negado com mais frequência e duas negações podem fechar a porta.
+8. **DEVE** pedir permissão em contexto, quando o usuário inicia a funcionalidade que a exige, nunca na abertura do aplicativo. Porque: o pedido sem contexto é negado com mais frequência e a primeira negação já pode ser a última: há plataforma que não pergunta de novo.
 9. **DEVE** verificar a permissão a cada uso do recurso, não só uma vez. Porque: o usuário pode revogar a qualquer momento e o sistema pode redefinir automaticamente.
 10. **DEVE** degradar com elegância na recusa: manter o que funciona sem a permissão, indicar na própria interface o que ficou indisponível e por quê, sem bloquear a tela inteira. Porque: o usuário precisa poder continuar e a recusa é uma decisão legítima.
 11. **DEVE** respeitar a recusa: não reinsistir nem empurrar o usuário às configurações com insistência. Porque: pressão repetida corrói a confiança e as plataformas penalizam o comportamento.
@@ -119,7 +119,8 @@ Critérios ponderáveis, em ordem usual de peso: profundidade de acesso ao dispo
 | Se | Faça | Senão |
 |---|---|---|
 | A permissão é para funcionalidade que o usuário acabou de acionar | Pedir agora, com contexto | Tela explicativa e depois pedir |
-| O sistema indica que vale explicar (recusa anterior única) | Mostrar explicação dispensável e pedir de novo | Pedir direto |
+| O diálogo ainda não foi exibido e o motivo não é óbvio pela ação | Explicação própria e dispensável antes do diálogo do sistema | Pedir direto |
+| A plataforma dá o sinal de que vale explicar depois de uma recusa | Mostrar explicação dispensável e pedir de novo | Sem esse sinal: tratar a recusa como permanente |
 | Recusa permanente (o diálogo não aparece mais) | Mostrar o estado indisponível e oferecer caminho opcional para as configurações do sistema, sem insistir | Degradar |
 | Existe alternativa sem permissão (seletor do sistema, teclado, entrada manual) | Preferir a alternativa | Pedir a permissão mais estreita |
 | A funcionalidade precisa de acesso em segundo plano | Exigir a permissão de segundo plano separadamente, depois da de uso em primeiro plano, com justificativa | Reavaliar a necessidade |
@@ -233,14 +234,18 @@ ao_criar_tela(mapaSalvo):
 
 // Permissão em contexto
 ao_tocar("Escanear cartão"):
-    se permissão(CÂMERA) == concedida: abrir_scanner()
-    senão se sistema.recomenda_explicar(CÂMERA):
-        mostrar_explicação(dispensável) -> se aceitou: solicitar(CÂMERA)
-    senão: solicitar(CÂMERA)
+    escolher estado_da_permissão(CÂMERA):          // consultado a cada uso: pode ter sido revogada
+        concedida:         abrir_scanner()
+        nunca_pedida:      mostrar_explicação(dispensável) -> aceitou ? solicitar(CÂMERA) : entrada_manual()
+        pode_pedir_de_novo: mostrar_explicação(dispensável) -> aceitou ? solicitar(CÂMERA) : entrada_manual()
+                                                    // só na plataforma que dá esse sinal
+        recusada, restrita: entrada_manual()        // o diálogo não aparece mais
 
 ao_resultado_permissão(CÂMERA, concedida):
-    se concedida: abrir_scanner()
-    senão: mostrar_inline("Digite os dados do cartão manualmente")  // degradação sem bloqueio
+    concedida ? abrir_scanner() : entrada_manual()
+
+entrada_manual():                                   // degradação sem bloqueio
+    mostrar_inline("Digite os dados do cartão", ação_opcional = "Permitir câmera nas configurações")
 
 // Entrada única de rota (push, link profundo, restauração)
 roteador.abrir(intenção):
@@ -268,7 +273,8 @@ ao_receber_push(mensagem):
 - Android Developers, *Guide to app architecture* — https://developer.android.com/topic/architecture — embasa: camadas de interface e dados, fonte única de verdade, fluxo unidirecional, não guardar estado em componentes, adaptação a múltiplos formatos de tela.
 - Android Developers, *Handle activity state changes* — https://developer.android.com/guide/components/activities/state-changes — embasa: recriação por mudança de configuração, mantenedor de estado mais estado salvo para sobreviver à morte do processo, ausência de garantia de callback de encerramento.
 - Apple Developer Documentation, *Managing your app's life cycle* — https://developer.apple.com/documentation/uikit/managing-your-app-s-life-cycle — embasa: estados do aplicativo, salvar ao entrar em segundo plano, restauração de estado por cena. Observação: a extração automática da página retornou conteúdo parcial, completado por conhecimento consolidado da documentação; revalidar nomes de callbacks na fonte antes de implementar.
-- Android Developers, *Request runtime permissions* — https://developer.android.com/training/permissions/requesting — embasa: pedir em contexto, não bloquear, degradação graciosa, recusa permanente após duas negações, permissão de uso único, redefinição de permissões sem uso.
+- Android Developers, *Request runtime permissions* — https://developer.android.com/training/permissions/requesting — embasa: pedir em contexto, não bloquear, degradação graciosa, recusa permanente após mais de uma negação, permissão de uso único, redefinição de permissões sem uso.
+- Apple Developer Documentation, *Requesting access to protected resources* — https://developer.apple.com/documentation/uikit/requesting-access-to-protected-resources (texto lido em https://developer.apple.com/tutorials/data/documentation/uikit/requesting-access-to-protected-resources.json) — embasa: o sistema pergunta na primeira tentativa, guarda a escolha e não pergunta de novo; conferir a autorização a cada acesso.
 - Android Developers, *Background tasks overview* — https://developer.android.com/develop/background-work/background-tasks — embasa: categorias de trabalho em segundo plano e critérios de escolha, limite prático de execução de tarefas agendadas, push como sinal para sincronizar.
 - Android Developers, *Broadcasts overview* — https://developer.android.com/develop/background-work/background-tasks/broadcasts — embasa: receptor de evento com vida curta, não iniciar trabalho longo no receptor, registro no menor escopo, não usar mecanismo entre processos dentro do processo.
 - Android Developers, *Window size classes* — https://developer.android.com/develop/ui/compose/layouts/adaptive/window-size-classes — embasa: classes de tamanho por largura e altura, janela dinâmica, não decidir por tipo de aparelho.

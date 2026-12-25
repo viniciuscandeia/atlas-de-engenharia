@@ -80,13 +80,13 @@ O nível 2 é o piso prático da indústria. A posição original do estilo é q
 21. **DEVE** responder 405 com a lista de métodos aceitos para o recurso quando o método não for suportado, e 501 quando o servidor não reconhece o método. Porque: é como o cliente descobre o que pode fazer sem ler documentação.
 22. **EVITAR** enviar corpo em GET e DELETE. Porque: o protocolo não define significado para ele, e intermediários podem descartá-lo.
 23. **EVITAR** usar POST como túnel para tudo (um endpoint, uma ação no corpo). Porque: perde segurança, idempotência e cache por método, e leva a API ao nível 0.
-24. **DEVERIA** aceitar POST para consultas só quando os critérios não cabem na URL (tamanho, dados sensíveis) e documentar que a operação é de leitura. Porque: o método informa aos intermediários que há efeito possível; quando for leitura, o contrato precisa dizer o contrário. Filtros em [filtragem, ordenação e projeção](./08-filtragem-ordenacao-e-projecao.md).
+24. **DEVERIA** usar o método QUERY quando os critérios da consulta não cabem na URL ou são sensíveis, e cliente, servidor e intermediários do caminho o suportam; senão, aceitar POST e documentar que a operação é de leitura. Porque: QUERY leva corpo e é seguro, idempotente e cacheável, então intermediários podem repetir; POST não diz nada disso. O método é de 2026: verificar o suporte em proxies, gateways e bibliotecas caso a caso. Filtros em [filtragem, ordenação e projeção](./08-filtragem-ordenacao-e-projecao.md).
 
 ### Códigos de status
 
 25. **DEVE** usar a classe correta: 2xx sucesso, 3xx redireção, 4xx erro causado pelo cliente (repetir sem mudar não ajuda), 5xx erro do servidor (repetir pode ajudar). Porque: clientes genéricos, bibliotecas e monitores decidem retentativa e alarme só pela classe.
 26. **DEVERIA** usar 5xx apenas para falha do servidor e nunca para entrada inválida do cliente. Porque: monitores e retentativas tratam 5xx como defeito a corrigir ou repetir.
-27. **DEVE** nunca devolver 2xx com falha no corpo. Porque: quebra todo tratamento genérico de erro, de métricas e de retentativa.
+27. **DEVE** nunca devolver 2xx com falha no corpo, salvo resposta de vários resultados declarada no contrato, como lote parcial com 207 e resultado por item ([11](./11-contrato-de-escrita-e-concorrencia.md)). Porque: quebra todo tratamento genérico de erro, de métricas e de retentativa.
 28. **DEVE** usar o código mais específico entre os oficiais e restringir-se ao subconjunto comum que o cliente distingue de fato. Porque: códigos raros exigem lógica específica no cliente que ninguém escreve; o detalhe fino vai no corpo de erro ([formato de erro](./10-formato-de-erro.md)).
 29. **DEVE** associar sucesso a método assim:
 
@@ -116,7 +116,7 @@ O nível 2 é o piso prático da indústria. A posição original do estilo é q
 | 429 | Limite de uso excedido ([rate limiting](./18-contrato-de-rate-limiting-e-quotas.md)) | Esperar |
 
 31. **DEVE** documentar, no contrato, qual dos 400 ou 422 a API usa para erro de validação e usar sempre o mesmo. Porque: a escolha entre os dois é convenção; o que importa é a consistência.
-32. **DEVERIA** usar 404 em vez de 403 quando revelar a existência do recurso for vazamento de informação. Porque: o protocolo permite esse ocultamento deliberadamente.
+32. **DEVE** dar a quem não tem direito a mesma resposta, com o mesmo corpo, exista ou não o recurso: 403 nos dois casos quando o direito é decidido sem consultar o recurso (sobre a coleção ou o pai); 404 nos dois casos quando depende do próprio recurso (dono, inquilino). Porque: responder 403 para o que existe e 404 para o que não existe revela a existência; o protocolo permite o 404 como ocultamento.
 33. **DEVE** em 301/308 (permanente) e 302/307 (temporária) usar 307 e 308 quando o método e o corpo precisam ser preservados. Porque: 301 e 302 permitem que clientes troquem POST por GET.
 34. **DEVERIA** evitar redireções em API de máquina para máquina, salvo o 303 de fim de operação assíncrona e migração de endereço. Porque: cada salto custa uma ida e volta e clientes diferem em segui-las com credenciais.
 
@@ -166,7 +166,7 @@ O nível 2 é o piso prático da indústria. A posição original do estilo é q
 | Operação não conclui dentro do tempo da requisição | 202 e recurso de acompanhamento | Resposta síncrona com 200/201 |
 | Estado inválido para a transição pedida | 409 | 422 se for validação de dado |
 | Corpo ilegível ou parâmetro malformado | 400 | 422 se legível e semanticamente inválido |
-| Revelar existência é vazamento | 404 | 403 |
+| Revelar existência é vazamento | Mesma resposta exista ou não o recurso (regra 32): 404 se o direito depende dele, 403 se é decidido antes de consultá-lo | 403 com o motivo |
 | Clientes são terceiros e longevos, e o fluxo varia por estado e perfil | Considerar links de ações (nível 3 parcial) | Nível 2 com `self` e links de paginação |
 | Clientes são conhecidos e atualizáveis em conjunto | Nível 2 com documentação formal | Nível 3 só onde a navegação por estado compensa |
 
@@ -217,7 +217,7 @@ O nível 2 é o piso prático da indústria. A posição original do estilo é q
 | PUT parcial que ignora campos ausentes | PATCH para parcial, PUT para substituição total |
 | POST de criação repetido pelo cliente duplica o recurso | Chave de idempotência ou identificador determinístico |
 | Mesmo erro de validação ora 400 ora 422 | Uma regra, documentada |
-| 403 revela que o recurso existe | 404 quando a existência for sensível |
+| 403 para o que existe e 404 para o que não existe | A mesma resposta nos dois casos (regra 32) |
 | Status 500 para entrada inválida do cliente | 4xx específico |
 | Estado do recurso editável como texto livre e transições sem validação | Máquina de estados no servidor, 409 para transição inválida |
 | Chamar de REST uma API sem hipermídia e com endereços fixos | Descrever como HTTP orientada a recursos, ou adotar hipermídia de fato |
@@ -308,6 +308,7 @@ Raciocínio do exemplo: "pagar" tem estado, histórico e consulta, então é rec
 **Sites/guias de referência**
 
 - Google, AIP-121 *Resource-oriented design* — https://google.aip.dev/121 — embasa: recursos e coleções, métodos padrão, singleton, consistência forte, sem estado, grafo de pais sem ciclos, não espelhar o banco.
+- IETF, *RFC 10008, The HTTP QUERY Method* (junho de 2026) — https://www.rfc-editor.org/rfc/rfc10008.html — embasa: método com corpo, seguro, idempotente e com resposta cacheável, chave de cache que inclui o conteúdo.
 - Google, AIP-136 *Custom methods* — https://google.aip.dev/136 — embasa: quando usar método customizado, nomes, verbo com delimitador, POST versus GET, métodos sobre recurso e sobre coleção.
 - Microsoft, *Web API design best practices* — https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design — embasa: substantivos e plurais, limite de aninhamento, APIs tagarelas, não espelhar o banco, status por método, 202 com acompanhamento e 303, PATCH e formatos de patch, HATEOAS.
 - Zalando, *RESTful API Guidelines* — https://opensource.zalando.com/restful-api-guidelines/ — embasa: nomes de recursos e sub-recursos, até três níveis, número de tipos de recurso, ações como recursos, subconjunto de status, negociação de conteúdo, nível 2 obrigatório e nível 3 opcional.

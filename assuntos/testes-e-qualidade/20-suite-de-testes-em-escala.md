@@ -170,7 +170,7 @@ função planejar_execução(C):
             a_executar.adicionar(t)
 
     # pré-integração só aceita testes pequenos e não suspeitos de intermitência
-    pre = filtrar(a_executar, t -> t.tamanho == PEQUENO e t.taxa_intermitência < LIMITE)
+    pre = filtrar(a_executar, t -> t.tamanho == PEQUENO e t.taxa_intermitência < LIMITE)   # LIMITE = orçamento do estágio / nº de testes
     pos = a_executar - pre                                            # vão para pós-integração
 
     # priorização: mais provável de falhar e mais barato primeiro
@@ -208,7 +208,10 @@ Esquema de indicadores de saúde (neutro):
 indicador                          cadência    alerta
 tempo_feedback_commit_p90          por dia     > 80% do orçamento
 tempo_feedback_preintegração_p90   por dia     > 80% do orçamento
-fração_falhas_não_relacionadas     por semana  > limite (referência: perto de 1% já corrói a confiança)
+taxa_intermitência                 por semana  > limite; execuções de teste que falham sem defeito /
+                                               execuções de teste (perto de 1% a suíte já perde valor)
+falso_vermelho_do_estágio          por semana  > orçamento (ex.: 1% das execuções do estágio);
+                                               1 - (1 - taxa)^N com N testes independentes
 tempo_médio_para_consertar_verde   por semana  > meta (minutos)
 custo_computacional_por_mudança    por semana  tendência de alta
 testes_sem_falha_em_N_meses        por mês     > limite -> rodada de poda

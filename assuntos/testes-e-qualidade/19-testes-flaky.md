@@ -15,12 +15,24 @@ relacionados: [testes-e-qualidade/05-anatomia-de-testes-e-test-smells, testes-e-
 
 - Falso alarme: tempo de depuração gasto em falha que não vem da mudança recente.
 - Defeito real mascarado: quem ignora falhas "conhecidas" deixa passar regressões. Em um estudo sobre um navegador de grande porte, builds com falha intermitente tolerada estiveram associados a uma mediana de centenas de relatos de queda em produção, contra dois para builds totalmente verdes. Isso é associação, não prova de causa.
-- Custo de escala: com taxa de 0,1% por teste e 10 000 testes por dia, são cerca de 10 investigações diárias. Perto de 1% de intermitência a suíte perde o valor. Uma grande organização relata taxa em torno de 0,15% e ainda assim milhares de falhas intermitentes por dia, e cerca de 4,5% das falhas diárias de testes atribuídas a flakiness em um levantamento citado na literatura.
+- Custo de escala: com taxa de 0,1% por teste e 10 000 testes por dia, são cerca de 10 investigações diárias. A mesma fonte relata que os testes começam a perder valor perto de 1% de intermitência, sem dizer sobre que total. Aqui, taxa de intermitência é a fração das execuções de teste (um teste, uma vez) que falham sem defeito. Uma grande organização relata taxa em torno de 0,15% e ainda assim milhares de falhas intermitentes por dia, e cerca de 4,5% das falhas diárias de testes atribuídas a flakiness em um levantamento citado na literatura.
 - Fluxo de entrega: merges bloqueados, reexecuções de pipeline, relatos de defeito duplicados, fila de integração parada.
 
 **Modelo mental.** Todo resultado de teste é função de: código sob teste, código do teste, dados, ordem e concorrência de execução, tempo, aleatoriedade, rede e serviços externos, estado do ambiente (arquivos, portas, memória, conexões) e capacidade da infraestrutura. Teste determinístico fixa ou controla todas essas entradas. Flakiness é uma entrada não controlada que varia entre execuções. Diagnosticar é achar qual.
 
 **Intermitência não é binária.** Um teste tem uma taxa de falha em uma versão. Um teste que falha 1 vez em 1 000 é flaky tanto quanto o que falha 50%, mas o custo e o método de reprodução diferem.
+
+**Quantas execuções provam alguma coisa.** Com taxa de falha p e execuções independentes, a chance de n verdes seguidos sem correção alguma é (1 − p)^n. Para detectar com confiança 1 − α, n ≥ ln(α) / ln(1 − p): cerca de **3/p** para 95% e 4,6/p para 99%.
+
+| Taxa p | 100 verdes seguidos por acaso | Execuções para 95% |
+|---|---|---|
+| 10% | menos de 0,01% | 30 |
+| 1% | 37% | 300 |
+| 0,1% | 90% | 3000 |
+
+Cem execuções só detectam com 95% de confiança taxas a partir de cerca de 3%.
+
+**Efeito no estágio.** Com N testes independentes de taxa p, o estágio fica vermelho sem defeito em 1 − (1 − p)^N das execuções. Com 500 testes, 1% por teste deixa só 0,7% das execuções verdes, e 0,1% por teste deixa 61%. Por isso o orçamento se fixa no estágio, e o limite por teste é aproximadamente orçamento ÷ N: para 1% de falso vermelho com 500 testes, 0,002% por teste. Uma taxa assim não se mede teste a teste (seriam cerca de 150 mil execuções); na prática, mede-se o agregado e o teste sai do gate na primeira divergência confirmada para o mesmo código.
 
 **Taxonomia de causas** (a ordem reflete frequência relatada em estudo empírico de correções: espera assíncrona 45%, concorrência 20%, dependência de ordem 12%, o restante dividido entre as demais):
 
@@ -57,10 +69,10 @@ relacionados: [testes-e-qualidade/05-anatomia-de-testes-e-test-smells, testes-e-
 5. **DEVE** registrar a semente de toda aleatoriedade usada no teste e imprimi-la quando o teste falhar. Porque: sem semente a falha rara não é reproduzível; com semente, é.
 6. **DEVE** garantir que teardown falhe de forma visível. Porque: teardown silencioso deixa estado sujo que quebra outro teste distante.
 7. **DEVE** substituir serviços remotos, rede e dependências não controladas por dublês ou fakes nos testes que gateiam o merge, e validar o dublê contra o real por teste de contrato separado e periódico. Porque: remoto varia e a variação não é falha do código ([dublês](./07-dubles-de-teste.md), [hermeticidade](./14-isolamento-hermeticidade-e-dependencias-externas.md)).
-8. **DEVE** medir flakiness com dado: taxa de intermitência por teste, por versão, e taxa agregada da suíte. Porque: sem número não há prioridade, meta nem prova de melhora.
+8. **DEVE** medir flakiness com dado: taxa de intermitência por teste, por versão, e fração de execuções do estágio vermelhas sem defeito. Porque: sem número não há prioridade, meta nem prova de melhora.
 9. **DEVE** dar dono e prazo a todo teste em quarentena e limitar o tamanho da quarentena. Porque: quarentena sem dono vira cemitério e o risco coberto desaparece.
 10. **DEVE** registrar toda reexecução automática (teste, tentativa, resultado) e tratar "passou na segunda tentativa" como evento contabilizado. Porque: reexecução silenciosa esconde a taxa real e defeitos de produção intermitentes.
-11. **DEVERIA** exigir que teste novo passe repetidamente (dezenas a centenas de execuções, em ordens variadas e sob carga) antes de entrar no gate de merge. Porque: a maioria nasce flaky, e a detecção na criação é a mais barata.
+11. **DEVERIA** exigir que teste novo passe repetidamente (centenas de execuções, em ordens variadas e sob carga) antes de entrar no gate de merge, declarando a taxa que esse número detecta (3/n com 95% de confiança). Porque: a maioria nasce flaky, e a detecção na criação é a mais barata; taxas menores passam pelo portão e ficam para a medição contínua.
 12. **DEVERIA** embaralhar a ordem de execução dos testes, ao menos em execução periódica fora do gate. Porque: é a forma mais direta de expor dependência de ordem.
 13. **DEVERIA** rodar testes novos e suspeitos sob estresse (CPU limitada, paralelismo alto, atrasos injetados). Porque: a maioria das intermitências de espera e de concorrência aparece quando a margem de tempo some.
 14. **DEVERIA** limitar a reexecução automática a um número pequeno (uma a três tentativas), restrita a testes cuja causa conhecida é externa ou a falhas de infraestrutura classificadas, e nunca ao conjunto inteiro por padrão. Porque: reexecução cobre custo de engenharia com custo de máquina e mascara defeitos reais.
@@ -84,13 +96,14 @@ relacionados: [testes-e-qualidade/05-anatomia-de-testes-e-test-smells, testes-e-
 | Falha em hora, dia ou fuso específicos | Injetar relógio; testar bordas (meia-noite, fim de mês, ano bissexto, mudança de fuso) | Se não correlaciona com tempo, descartar a hipótese |
 | Falha aleatória em testes diferentes, perto do fim da execução | Hipótese de vazamento de recurso: reduzir o tamanho do pool de recursos a 1 em teste | Se localizada em um teste, corrigir o teste |
 | Falha concentrada em um nó, imagem ou horário de CI | Classificar como infraestrutura; tratar fora do teste ([confiabilidade de CI](../entrega-continua/)) | Se distribuída em todos os nós, voltar às causas do teste |
-| Taxa de falha do teste é baixa (<1%) e a causa é desconhecida | Repetir em massa (centenas de execuções) com semente registrada, registro detalhado e estresse | Se alta (>10%), poucas repetições bastam |
+| Taxa de falha do teste é baixa (<1%) e a causa é desconhecida | Repetir em massa (cerca de 3/p execuções: 300 para 1%, 3000 para 0,1%) com semente registrada, registro detalhado e estresse | Se alta (>10%), 30 repetições bastam |
 | Falha parece vir do produto (corrida real, vazamento real) | Tratar como defeito de produção com severidade própria; manter o teste ativo | Se é só defeito de teste, corrigir o teste |
 | Reexecução automática está ativa | Contabilizar tentativas, limitar a 1 a 3, relatar "passou com reexecução" | Sem contabilidade, desativar |
-| Teste novo | Rodar em laço longo antes de entrar no gate de merge | Se não há infraestrutura, ao menos executar em ordem aleatória e sob estresse em CI noturno |
+| Teste novo | Rodar em laço longo antes de entrar no gate de merge, sabendo que 100 execuções só pegam taxas de cerca de 3% para cima | Se não há infraestrutura, ao menos executar em ordem aleatória e sob estresse em CI noturno |
+| Teste em quarentena foi corrigido | Devolver ao gate após 3/p execuções consecutivas verdes, com p medido na entrada e sob o estresse que reproduzia a falha | Se p é desconhecida, medi-la antes; sem isso, verde não prova correção |
 | Teste grande (ponta a ponta) é flaky de forma crônica | Reduzir escopo: reescrever como teste menor ou de contrato; manter só caminhos críticos | Se o caminho é crítico, investir em ferramentas de espera e isolamento |
 
-> Nota (posição minoritária): a literatura prefere correção de causa sobre reexecução, e a prática de grandes empresas combina as duas: reexecução limitada para dar vazão ao desenvolvimento enquanto a causa é tratada. Algumas fontes aceitam flakiness residual (na casa de 0,1% a 0,15%) como custo de escala; outras defendem tolerância zero para o que bloqueia o merge. A posição adotada aqui: reexecução só com contabilidade e prazo, e meta de taxa explícita por suíte. Há ainda opinião, vinda de comentários de praticantes, de que suítes com taxa muito baixa acham menos defeitos, o que não está estabelecido por dados e não deve guiar a tolerância.
+> Nota (posição minoritária): a literatura prefere correção de causa sobre reexecução, e a prática de grandes empresas combina as duas: reexecução limitada para dar vazão ao desenvolvimento enquanto a causa é tratada. Algumas fontes aceitam flakiness residual (na casa de 0,1% a 0,15%) como custo de escala; outras defendem tolerância zero para o que bloqueia o merge. A posição adotada aqui: reexecução só com contabilidade e prazo, e orçamento explícito de falso vermelho por estágio. Há ainda opinião, vinda de comentários de praticantes, de que suítes com taxa muito baixa acham menos defeitos, o que não está estabelecido por dados e não deve guiar a tolerância.
 
 > Nota (posição minoritária): uma fonte classifica "espera assíncrona" como categoria separada de "concorrência" por ser, em geral, violação de ordem entre teste e código sob teste, e não corrida entre threads. Outras agrupam as duas. Este texto mantém separadas porque as correções diferem.
 
@@ -98,11 +111,11 @@ relacionados: [testes-e-qualidade/05-anatomia-de-testes-e-test-smells, testes-e-
 
 **Ao planejar**
 
-- [ ] A suíte tem meta de taxa de intermitência por teste e agregada, com dono.
+- [ ] Cada estágio que bloqueia merge tem orçamento de falso vermelho (fração das execuções do estágio), com dono, e o limite por teste foi derivado dele.
 - [ ] Relógio, aleatoriedade, identificadores e acesso à rede passam por interfaces substituíveis.
 - [ ] Existe utilitário padrão de espera condicional (retorno de chamada ou sondagem com limite) e proibição de espera fixa.
 - [ ] A estratégia de isolamento de estado está definida (reconstruir por teste, transação revertida, cópia de base pronta) e documentada.
-- [ ] Testes novos têm um portão de entrada: repetição longa, ordem aleatória, estresse.
+- [ ] Testes novos têm um portão de entrada: repetição longa, ordem aleatória, estresse, e a taxa mínima que ele detecta está escrita.
 - [ ] A política de reexecução e a de quarentena (dono, prazo, teto) estão escritas antes da primeira necessidade.
 - [ ] Há painel de flakiness e relatório por teste e por configuração.
 - [ ] A infraestrutura de execução expõe nó, imagem e carga junto ao resultado, para separar causa do teste de causa do ambiente.
@@ -117,6 +130,7 @@ relacionados: [testes-e-qualidade/05-anatomia-de-testes-e-test-smells, testes-e-
 - [ ] Recursos abertos (arquivos, conexões, portas) são fechados.
 - [ ] Comparações de flutuante usam tolerância; coleções sem ordem são ordenadas antes de comparar.
 - [ ] Toda correção de flakiness tem causa-raiz registrada no item e, quando couber, tarefa para o produto.
+- [ ] Correção de flaky foi confirmada com cerca de 3/p execuções verdes, não com um número fixo.
 - [ ] Teste em quarentena tem dono, data-limite e link para a investigação.
 - [ ] Reexecução não esconde falha: o relatório mostra tentativas e quais testes só passaram na repetição.
 
@@ -132,6 +146,8 @@ relacionados: [testes-e-qualidade/05-anatomia-de-testes-e-test-smells, testes-e-
 | Fixture compartilhada mutável alterada por vários testes | Reconstruir por teste, ou fixture imutável com reversão rígida em teardown |
 | Testes que gravam em diretório temporário ou porta com nome fixo | Gerar nome e porta únicos por teste e limpar ao final |
 | Quarentena com centenas de testes e sem datas | Teto de tamanho, prazo máximo, dono, revisão semanal; vencido: corrigir ou apagar com justificativa |
+| Teste sai da quarentena após 100 verdes e volta a falhar semanas depois | Dimensionar pela taxa original (3/p) e repetir sob o mesmo estresse |
+| Limite de "1% por teste" em estágio com centenas de testes | Orçar no estágio e dividir por N |
 | Teste desabilitado "temporariamente" há meses | Mesmo tratamento da quarentena; remover ou corrigir |
 | Verificação de desempenho em teste funcional com limite de tempo absoluto | Mover para teste de desempenho em ambiente dedicado ([carga](./21-testes-de-carga.md)) |
 | Teste de ponta a ponta que atravessa serviços de terceiros | Substituir por dublê com teste de contrato periódico; manter poucos testes reais |
@@ -162,20 +178,22 @@ aguardarCondicao(
 afirmar(estado == CONCLUIDO)
 ```
 
-**2. Relógio e aleatoriedade injetados.**
+**2. Relógio injetado, com os dois lados da fronteira.**
 
 ```
-teste "assinatura expira ao fim do mes":
-    relogio = RelogioFixo("2024-02-29T23:59:59Z")
-    semente = lerSementeDoAmbiente() ou novaSemente()
-    imprimir("semente=", semente)             # reprodutível se falhar
-    gerador = GeradorComSemente(semente)
-
-    servico = criarServico(relogio, gerador)
+# regra: válida enquanto agora < início do mês seguinte, em UTC (intervalo semiaberto)
+teste "assinatura expira ao fim do mês em UTC":
+    relogio = RelogioFixo("2024-02-10T12:00:00Z")       # criada no meio do mês, longe da fronteira
+    servico = criarServico(relogio)
     assinatura = servico.criarAssinatura(planoMensal)
+
+    relogio.definir("2024-02-29T23:59:59Z")
+    afirmar(servico.estaAtiva(assinatura) == verdadeiro)  # pega "já nasce expirada" e fevereiro de 28 dias
     relogio.avancar(1s)
-    afirmar(servico.estaAtiva(assinatura) == falso)
+    afirmar(servico.estaAtiva(assinatura) == falso)       # pega "<=", 30 dias corridos e fuso errado
 ```
+
+Se a regra do negócio for o fuso da conta, a fronteira é o início do mês naquele fuso convertido para instante; diga o fuso no nome do teste. Semântica de validade em [relógio como dependência](../tempo-dinheiro-e-identificadores/05-relogio-como-dependencia.md). Aleatoriedade com semente registrada está no exemplo de [dados de teste](./13-dados-de-teste.md).
 
 **3. Isolamento: cada teste cria seu estado.**
 
@@ -196,6 +214,7 @@ depoisDeCadaTeste:
 para cada teste novo:
     executar N vezes (ex.: 100) em ordens aleatórias, com CPU limitada
     se qualquer falha: bloquear entrada no gate e abrir item
+    # N = 100 detecta com 95% de confiança só taxas >= 3%; as menores ficam para (b) e (c)
 
 # b) execução periódica da suíte em ordem aleatória
 para i em 1..K:
@@ -226,8 +245,8 @@ pontuacao = media_movel_exponencial(entropia, versoes_recentes)
    - rodar em máquina mais lenta; variar relógio e fuso; varrer sementes.
 4. Escalonar o rigor da repetição: mesmo processo -> processos separados -> ambiente limpo e reiniciado.
 5. Bisseção de ordem: reduzir a lista de testes anteriores ao que faz a vítima falhar (acha o poluidor).
-6. Hipótese -> mudança mínima -> repetir em massa. Uma correção só vale se a taxa cair a zero em número
-   de repetições compatível com a taxa original (para 1/1000, algumas milhares).
+6. Hipótese -> mudança mínima -> repetir em massa. Uma correção só vale se a falha não aparecer em cerca de
+   3/p repetições sob o mesmo estresse (p = 1/1000 -> 3000), com p medido nessas condições antes da correção.
 7. Registrar causa-raiz no item e, se for defeito de produção, abrir tarefa separada.
 ```
 
@@ -235,13 +254,15 @@ pontuacao = media_movel_exponencial(entropia, versoes_recentes)
 
 ```
 registro_quarentena:
-    teste, dono, data_entrada, prazo (ex.: 7 dias), issue_de_investigacao, hipótese_de_causa
+    teste, dono, data_entrada, prazo (ex.: 7 dias), issue_de_investigacao, hipótese_de_causa,
+    taxa_medida (p) e condições de estresse da medição
 
 politica:
     - quarentena fora do gate de merge, mas com execução contínua e resultado visível
     - teto: no máximo X testes ou Y% da suíte
     - no vencimento: corrigir, ou apagar com justificativa de que o risco está coberto por outro teste
-    - saída: N execuções consecutivas verdes (mesma exigência da entrada de teste novo)
+    - saída: 3/p execuções consecutivas verdes (95% de confiança), com p medido na entrada da quarentena
+      e sob o mesmo estresse que reproduzia a falha; 100 verdes deixariam voltar 9 em 10 testes de taxa 1/1000 sem correção
     - relatório semanal: entradas, saídas, vencidos, tempo médio de permanência
 ```
 

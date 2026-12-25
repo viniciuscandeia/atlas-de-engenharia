@@ -77,6 +77,7 @@ A escolha é função do dano de uma janela de N minutos, não de preferência t
 28. **EVITAR** lista de negação consultada de forma síncrona e centralizada em todo caminho quente sem cache nem plano de falha. Porque: vira ponto único de falha e latência; defina fail-open ou fail-closed por classe de operação.
 29. **EVITAR** guardar o token de renovação em claro na base ou nos logs. Porque: o log vira repositório de credenciais.
 30. **EVITAR** reativar token ou sessão revogados ao reativar a conta. Porque: a reativação deve exigir nova autenticação.
+31. **DEVE** separar, no `code` do 401 final, a sessão que expirou da que foi revogada ou pertence a conta desativada, e só dar o motivo a quem apresentou uma credencial que o emissor reconhece como sua; credencial desconhecida ou malformada recebe a resposta genérica. Porque: o cliente preserva o trabalho não enviado na expiração e apaga tudo na revogação ([persistência local](../arquitetura-de-clientes/15-persistencia-local-no-cliente.md), regra 17); sem o código, ele trata as duas como expiração.
 
 ## Decisões
 
@@ -129,6 +130,7 @@ A escolha é função do dano de uma janela de N minutos, não de preferência t
 - [ ] Logout revoga no servidor todas as credenciais da sessão, inclusive as em tolerância.
 - [ ] Troca de senha e desativação derrubam sessões e famílias, e são testadas.
 - [ ] Revogação é idempotente, sem vazar existência do token, e autenticada.
+- [ ] O 401 final distingue, por `code`, sessão expirada de sessão revogada ou conta desativada, e não dá motivo para credencial desconhecida.
 - [ ] Lista de negação descarta entradas vencidas; versão de conta é verificada onde exigido.
 - [ ] Receptor de evento é idempotente, tolera duplicata e fora de ordem e usa corte monotônico.
 - [ ] Teste de concorrência: N renovações paralelas do mesmo token não deslogam o usuário nem criam dois ramos.

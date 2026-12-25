@@ -45,13 +45,13 @@ Fora de escopo, com link: a execução interna (filas, workers, jobs em backgrou
 8. **DEVE** responder 202 mesmo quando o trabalho terminou antes de a resposta ser enviada, se o contrato dessa operação é assíncrono. Porque: um contrato que ora responde 202, ora responde 200, sem pedido explícito do cliente, é imprevisível.
 9. **DEVE** incluir no corpo do aceite o estado atual da operação (normalmente não iniciada ou em execução). Porque: o corpo do 202 deve descrever o status e apontar o monitor, e poupa uma consulta imediata.
 10. **DEVERIA** incluir a dica de intervalo de consulta já no aceite (ver regra de consulta). Porque: o primeiro polling é o mais provável de ser feito cedo demais.
-11. **DEVE** suportar chave de idempotência no pedido que cria a operação e, em repetição com a mesma chave, devolver a operação já existente em vez de criar outra. Porque: o cliente não distingue resposta de aceite perdida de pedido nunca recebido e vai reenviar. Ver [idempotency keys](./12-idempotency-keys.md).
-12. **DEVE** gravar o registro da operação de forma durável antes de responder o aceite. Porque: uma referência devolvida que depois responde "não encontrado" é indistinguível de identificador inválido.
+11. **DEVE** suportar chave de idempotência no pedido que cria a operação e, em repetição com a mesma chave, devolver a operação já existente em vez de criar outra. A unicidade de (dono, chave) é do armazenamento, e a mesma chave com conteúdo diferente é rejeitada. Porque: o cliente não distingue resposta de aceite perdida de pedido nunca recebido e vai reenviar. Ver [idempotency keys](./12-idempotency-keys.md).
+12. **DEVE** gravar, de forma durável e na mesma transação, a operação e o pedido de execução, antes de responder o aceite: tabela de saída, ou a própria tabela de operações servindo de fila. **NÃO DEVE** gravar a operação e publicar o trabalho em passos separados. Porque: uma referência devolvida que depois responde "não encontrado" é indistinguível de identificador inválido; e uma queda entre gravar e publicar deixa a operação parada para sempre, já que a repetição do cliente encontra a operação e não publica de novo. Ver [publicação confiável](../mensageria-e-processamento-assincrono/05-publicacao-confiavel-e-durabilidade-de-mensagens.md).
 
 ### Recurso de operação
 
 13. **DEVE** modelar a operação como recurso consultável por identificador, com no mínimo: identificador, estado, momento de criação, momento da última atualização, e (no estado terminal) resultado ou erro. Porque: sem esses campos o cliente não distingue operação parada de operação em andamento.
-14. **DEVE** usar um conjunto fechado, documentado e pequeno de estados, com subconjunto terminal explícito. Conjunto recomendado: `nao_iniciada`, `em_execucao`, `sucedida`, `falhada`, `cancelada`. Porque: clientes escrevem máquina de estados sobre o contrato, e estado novo é mudança incompatível.
+14. **DEVE** usar um conjunto fechado, documentado e pequeno de estados, com subconjunto terminal explícito. Conjunto recomendado: `nao_iniciada`, `em_execucao`, `sucedida`, `falhada`, `cancelada`. Porque: clientes escrevem máquina de estados sobre o contrato. Estado terminal novo é mudança incompatível; estado não terminal novo é compatível se o contrato exige a regra 54.
 15. **DEVE** tratar `sucedida`, `falhada` e `cancelada` como terminais e imutáveis. Porque: o cliente pára de consultar ao ver estado terminal e nunca deve ser surpreendido por mudança posterior.
 16. **DEVE** responder a leitura do recurso de operação com sucesso de protocolo para qualquer estado, inclusive `falhada` e `cancelada`. Porque: a falha do trabalho não é falha da consulta, e misturar as duas confunde retentativa de transporte com resultado de negócio.
 17. **DEVE** distinguir "operação não existe ou expirou" (não encontrado) de "operação existe e está pendente". Porque: consultar diretamente o recurso-alvo e receber não encontrado até ele existir é ambíguo com identificador errado.
@@ -94,7 +94,7 @@ Fora de escopo, com link: a execução interna (filas, workers, jobs em backgrou
 
 ### Retenção e expiração
 
-45. **DEVE** definir e publicar o período de retenção do recurso de operação após o estado terminal, e devolvê-lo ao cliente (por exemplo, momento de expiração no corpo ou cabeçalho de expiração). Porque: o cliente precisa saber até quando o resultado fica consultável.
+45. **DEVE** definir e publicar o período de retenção do recurso de operação após o estado terminal, e devolvê-lo ao cliente (por exemplo, momento de expiração no corpo ou cabeçalho de expiração). A chave de idempotência do aceite **NÃO DEVE** sobreviver à operação. Porque: o cliente precisa saber até quando o resultado fica consultável, e chave que dura mais devolve referência a uma operação que já responde não encontrado.
 46. **DEVE** garantir retenção mínima na ordem de pelo menos 24 horas após a conclusão, e DEVERIA adotar prazo mais longo (a ordem de dias, na referência dominante cerca de 30) quando o cliente pode demorar a consultar. Porque: o cliente pode estar offline, em reinício ou em janela de manutenção quando a operação termina.
 47. **DEVE** responder não encontrado, e não outro estado, depois da expiração; o recurso criado pela operação (se houver) continua existindo independentemente. Porque: a operação é um registro de acompanhamento, não a fonte do dado de negócio.
 48. **DEVERIA** manter o resultado derivado (arquivo gerado, relatório) com retenção igual ou superior à da operação que o referencia. Porque: referência para resultado já apagado é erro silencioso.
@@ -109,7 +109,7 @@ Fora de escopo, com link: a execução interna (filas, workers, jobs em backgrou
 ### Compatibilidade
 
 53. **DEVE** tratar como mudança incompatível: trocar o tipo de resultado ou de metadados, remover estado, adicionar estado terminal novo sem aviso e mudar uma operação de síncrona para assíncrona. Porque: clientes têm máquina de estados e tratamento de resposta escritos contra o contrato. Ver [compatibilidade e evolução de schema](./14-compatibilidade-e-evolucao-de-schema.md).
-54. **DEVERIA** documentar que o cliente deve tratar estado desconhecido como não terminal e continuar consultando até o limite de tempo dele. Porque: permite acrescentar estados intermediários sem quebrar clientes.
+54. **DEVE** documentar que o cliente trata estado desconhecido como não terminal e continua consultando até o limite de tempo dele. Porque: permite acrescentar estados intermediários sem quebrar clientes.
 
 ## Decisões
 
@@ -155,8 +155,8 @@ Fora de escopo, com link: a execução interna (filas, workers, jobs em backgrou
 **Ao revisar**
 
 - [ ] O aceite valida o pedido antes de criar a operação e responde erro síncrono para o que já é inválido.
-- [ ] O aceite devolve 202, localização da operação e estado atual, e a operação já está gravada de forma durável.
-- [ ] Repetir o pedido com a mesma chave devolve a mesma operação.
+- [ ] O aceite devolve 202, localização da operação e estado atual, e a operação e o pedido de execução foram confirmados na mesma transação.
+- [ ] Repetir o pedido com a mesma chave, inclusive em paralelo, devolve a mesma operação; com conteúdo diferente, erro.
 - [ ] A leitura de operação falhada ou cancelada responde sucesso de protocolo, com o erro no corpo no formato de erro da API.
 - [ ] Respostas não terminais trazem a dica de intervalo; o cliente de referência a respeita.
 - [ ] Estado terminal é imutável, e estado desconhecido é tratado como não terminal.
@@ -176,6 +176,7 @@ Fora de escopo, com link: a execução interna (filas, workers, jobs em backgrou
 | Consulta em laço fechado, sem intervalo, derrubando o serviço | Dica de intervalo do servidor, recuo com jitter, limite de taxa na consulta |
 | Falha do trabalho devolvida como 500 na consulta da operação | Leitura com sucesso de protocolo e estado `falhada` com erro no corpo |
 | Operação que nunca chega a estado terminal (worker morreu) | Detecção de operação travada por prazo e transição para `falhada` |
+| Operação gravada e nunca executada, porque o processo caiu antes de publicar o trabalho | Operação e pedido de execução na mesma transação |
 | Estados em texto livre ("quase pronto", "processando 80%") | Conjunto fechado de estados e progresso em campo separado |
 | Cancelar apaga o registro da operação e o cliente não sabe o desfecho | Cancelar vira estado terminal visível; excluir é ação separada |
 | Cancelamento prometido como garantido, mas o trabalho já tinha aplicado efeitos | Documentar melhor esforço e garantias; desfecho lido na operação |
@@ -243,7 +244,15 @@ GET /operacoes/op_9f3a...
 {
   "id": "op_9f3a...",
   "estado": "falhada",
-  "erro": { "codigo": "FONTE_INDISPONIVEL", "mensagem": "...", "detalhes": [ ... ] },
+  "erro": {                                  # mesmo formato de erro da API
+    "type": "https://api.exemplo/erros/fonte-indisponivel",
+    "code": "FONTE_INDISPONIVEL",
+    "status": 503,                           # o que a versão síncrona responderia
+    "title": "Fonte de dados indisponível",
+    "detail": "...",
+    "instance": "req_5e10c7",
+    "retryable": true
+  },
   "expira_em": "2026-12-31T10:01:30Z"
 }
 
@@ -251,7 +260,8 @@ GET /operacoes/op_9f3a...
 POST /operacoes/op_9f3a...:cancelar
 -> 200 OK   { "id": "op_9f3a...", "estado": "em_execucao" }   # pedido registrado
 GET  /operacoes/op_9f3a...
--> 200 OK   { "estado": "cancelada", "erro": { "codigo": "CANCELADA" } }
+-> 200 OK   { "estado": "cancelada", "erro": { "type": "https://api.exemplo/erros/operacao-cancelada",
+             "code": "OPERACAO_CANCELADA", "title": "Operação cancelada", "retryable": false } }
 # Se o término venceu a corrida, o estado final é "sucedida". O cliente lê e decide.
 
 # 5. Exclusão do registro (não cancela nada)
@@ -261,26 +271,42 @@ DELETE /operacoes/op_9f3a...   -> 204 No Content
 # Pseudocódigo do cliente
 def aguardar(op_url, prazo_total):
     espera = 1
-    enquanto agora() < prazo_total:
-        resp = GET(op_url)
-        se resp.estado em {"sucedida", "falhada", "cancelada"}:
+    fim = agora() + prazo_total
+    enquanto agora() < fim:
+        resp = GET(op_url)                    # tempo limite próprio, menor que o restante
+        se resp é erro definitivo (4xx, exceto 429): lancar resp   # 404: expirou ou não existe
+        se resp é 200 e resp.estado em {"sucedida", "falhada", "cancelada"}:
             retornar resp
-        espera = resp.cabecalho("Retry-After") ou min(espera * 2, 60) + jitter()
-        dormir(espera)
+        # não terminal, estado desconhecido, 429, 5xx ou erro de rede: esperar e continuar
+        espera = min(espera * 2, 60)
+        pausa = maximo(resp.cabecalho("Retry-After") se houver, espera) + jitter()
+        dormir(min(pausa, fim - agora()))
     lancar TempoEsgotadoDoCliente   # a operação continua; o cliente pode retomar pelo id
 ```
 
-Servidor, ordem obrigatória no aceite:
+Servidor, aceite:
 
 ```
 def aceitar(pedido, chave):
     validar(pedido)                           # erro síncrono se inválido
-    op = buscar_por_chave(chave)
-    se op existe: retornar 202(op)            # idempotência
-    op = gravar_operacao(estado="nao_iniciada", dono=pedido.identidade)  # durável
-    enfileirar_trabalho(op.id, pedido)        # execução interna: fora do escopo deste tópico
-    retornar 202(op, localizacao=op.url, intervalo=estimar())
+    impressao = hash(canonicalizar(pedido))
+    transação:
+        op = operacao(dono=pedido.identidade, chave, impressao, estado="nao_iniciada")
+        se inserir_se_ausente(op):            # unicidade em (dono, chave)
+            inserir pedido_de_trabalho(op.id, pedido) na tabela de saída
+        senao:
+            op = ler_operacao(dono=pedido.identidade, chave)
+            se op nao existe: retornar 409 OPERACAO_EM_ANDAMENTO        # removida agora: repetir
+            se op.impressao != impressao: retornar 422 CHAVE_COM_OUTRO_CONTEUDO
+    retornar 202(op, localizacao=op.url, intervalo=estimar())           # só depois do commit
 ```
+
+| Situação | Resultado |
+|---|---|
+| Queda antes do commit | Nada foi gravado; a repetição cria a operação |
+| Queda depois do commit, ou resposta perdida | O trabalho já está na tabela de saída; a repetição devolve a mesma operação |
+| Duas requisições simultâneas com a mesma chave | A segunda espera a transação da primeira e devolve a mesma operação |
+| Trabalho entregue duas vezes ao executor | O executor reivindica a operação com dono e prazo e só grava se ainda a detém ([idempotency keys](./12-idempotency-keys.md), regra 10) |
 
 ## Referências
 

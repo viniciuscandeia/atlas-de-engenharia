@@ -64,7 +64,7 @@ Regra prática: **divisão vertical tende a composição no navegador com hosped
 19. **DEVE** manter um serviço ou arquivo de descoberta (manifesto: nome, URL, versão, fallback) que o hospedeiro consulta, em vez de endereços fixos no código do hospedeiro. Porque: permite implantação progressiva, liberação para fatia de usuários e retorno imediato sem rebuild do hospedeiro.
 20. **DEVE** implantar de forma incremental e frequente, com liberação progressiva e reversão rápida por parte. Porque: implantação em bloco anula a autonomia.
 21. **DEVERIA** dar a cada parte uma camada de back-end própria (ou um agregador por parte) e posse de ponta a ponta (interface, API, dados, infraestrutura) quando funcionalidades exigem mudança de back-end com frequência. Se uma API estável única serve, o agregador por parte é desnecessário. Ver [12 Fronteira entre cliente e back-end](./12-fronteira-entre-cliente-e-back-end.md).
-22. **DEVE** tratar autenticação como responsabilidade do hospedeiro: obtém a credencial e a entrega às partes, que a enviam em suas requisições. Porque: evita fluxos de login divergentes e vazamento de segredos.
+22. **DEVE** tratar autenticação como responsabilidade do hospedeiro e do intermediário dele no servidor: a sessão é um cookie opaco inacessível ao código da página, as partes chamam APIs de mesma origem e recebem do hospedeiro só a identidade para exibição, nunca a credencial. Sem componente servidor, vale a exceção de [autenticação por tipo de cliente](../identidade-e-acesso/12-autenticacao-por-tipo-de-cliente.md) (regra 11): token só em memória e de vida curta, com as chamadas feitas por uma função do hospedeiro, sem que a parte o guarde. Porque: evita fluxos de login divergentes, e um token entregue a cada parte pode ser lido por um script injetado em qualquer uma.
 23. **DEVE** testar cada parte isoladamente de forma completa e limitar testes de ponta a ponta à montagem da página e a jornadas entre partes; usar testes de contrato dirigidos pelo consumidor para os contratos. Porque: ambientes integrados completos são lentos e instáveis.
 24. **DEVE** garantir que a parte rode sozinha em desenvolvimento e também seja exercitada regularmente dentro do hospedeiro em ambiente semelhante à produção. Porque: o modo isolado esconde estilos e globais que o hospedeiro injeta.
 25. **DEVE** ligar observabilidade desde a primeira implantação: erros, rastros e métricas de carregamento e estabilidade por parte. Ver [24 Observabilidade no cliente](./24-observabilidade-no-cliente.md). Porque: sem isso, falhas de composição são invisíveis.
@@ -73,6 +73,7 @@ Regra prática: **divisão vertical tende a composição no navegador com hosped
 28. **EVITAR** fragmentação excessiva: dezenas de partes em execução ao mesmo tempo na mesma página indicam monolito distribuído. Porque: cada parte soma latência, risco de falha e custo operacional.
 29. **EVITAR** feature flags que cruzam todas as partes. Porque: exigem a coordenação que a divisão quis eliminar.
 30. **DEVERIA** migrar legado de forma incremental, uma URL ou categoria por vez, com roteamento na borda ou no hospedeiro entre o antigo e o novo, e reversão por roteamento. Porque: troca total é arriscada e adiada.
+31. **DEVE** controlar que código o hospedeiro pode executar: lista fechada de origens na política de conteúdo, manifesto com escrita restrita e trilha de auditoria e, em pacote versionado e imutável, resumo criptográfico no manifesto, verificado na carga. Porque: toda parte roda com a sessão do usuário, então quem altera o manifesto executa código no produto inteiro. Ver [segurança no navegador](../seguranca-por-design/05-seguranca-no-navegador.md) e [cadeia de suprimentos](../seguranca-por-design/13-seguranca-da-cadeia-de-suprimentos.md).
 
 ## Decisões
 
@@ -108,6 +109,7 @@ Regra prática: **divisão vertical tende a composição no navegador com hosped
 - [ ] Divisão escolhida (vertical ou horizontal) e forma de composição definidas, com motivo.
 - [ ] Existe time responsável pelo hospedeiro e pela plataforma de entrega (descoberta, implantação progressiva, reversão).
 - [ ] Contrato hospedeiro-parte escrito (montar, desmontar, configuração inicial, eventos) e versionado.
+- [ ] Origens permitidas, controle de escrita do manifesto e verificação de integridade dos pacotes definidos.
 - [ ] Política de dependências compartilhadas: o que é compartilhado, faixa de versão, comportamento de falha.
 - [ ] Sistema de design distribuído como pacote versionado, com custodiante e processo de contribuição.
 - [ ] Estratégia de isolamento de estilo e de globais (prefixos, escopo, DOM encapsulado ou documento isolado).
@@ -160,35 +162,41 @@ Regra prática: **divisão vertical tende a composição no navegador com hosped
 Contrato mínimo hospedeiro-parte, manifesto de descoberta e comunicação por evento e URL, em pseudocódigo.
 
 ```text
-// Manifesto servido pela descoberta (JSON neutro)
+// Manifesto servido pela descoberta (JSON neutro); escrita restrita e auditada
 {
-  "catalogo": { "url": "https://static.exemplo/catalogo/v12/entrada.js",
-                "versao": "12.3.1", "fallback": "indisponivel-catalogo", "prefixo": "cat" },
-  "pedidos":  { "url": "https://static.exemplo/pedidos/v7/entrada.js",
-                "versao": "7.0.4",  "fallback": "indisponivel-pedidos",  "prefixo": "ped" }
+  "catalogo": { "url": "https://static.exemplo/catalogo/v12/entrada.js", "resumo": "sha384-…",
+                "versao": "12.3.1", "prefixo": "cat", "rota": "/catalogo", "alturaMinima": 640 },
+  "pedidos":  { "url": "https://static.exemplo/pedidos/v7/entrada.js",   "resumo": "sha384-…",
+                "versao": "7.0.4",  "prefixo": "ped", "rota": "/pedidos",  "alturaMinima": 480 }
 }
 
 // Contrato que toda parte cumpre (duas superfícies)
 interface Parte {
+  // config leva identidade para exibição, nunca credencial
   montar(ponto: ElementoDOM, config: { usuario: Identidade, tema: Tema, rotaBase: string }): void
   desmontar(ponto: ElementoDOM): void
 }
 
 // Hospedeiro (nenhuma regra de negócio)
 funcao iniciar():
-  manifesto = buscar("/descoberta/manifesto")      // sem endereços fixos no código
+  manifesto = buscar("/descoberta/manifesto", limite = 3s)   // sem endereços fixos no código
+  se falhou: mostrar(telaIndisponivel, acao = iniciar); retornar
   para cada rota em tabelaDeRotasDeNivelSuperior:  // "/catalogo/*" -> "catalogo"
-    registrar(rota.padrao, ativa => carregarEMontar(manifesto[rota.parte]))
+    registrar(rota.padrao, () => carregarEMontar(rota.parte, manifesto[rota.parte]))
 
-funcao carregarEMontar(entrada):
+funcao carregarEMontar(nome, entrada):
+  navegacao = idDaNavegacaoAtual()
+  ponto = elementoReservado(altura = entrada?.alturaMinima, esqueleto = verdadeiro)
   try:
-    parte = importarComTempoMaximo(entrada.url, 3s)
+    exigir entrada existe e origem(entrada.url) em ORIGENS_PERMITIDAS   // a política de conteúdo repete a lista
+    parte = importarComTempoMaximo(entrada.url, integridade = entrada.resumo, 3s)
+    se navegacao != idDaNavegacaoAtual(): retornar  // o usuário já saiu desta rota
     verificarFaixaDeVersaoDasCompartilhadas(parte)  // falha -> usa cópia própria
-    ponto = elementoReservado(altura = entrada.alturaMinima, esqueleto = verdadeiro)
     parte.montar(ponto, { usuario: sessao.identidade, tema: tema, rotaBase: entrada.rota })
   catch erro:
-    registrarErro(entrada.nome, erro)               // observabilidade por parte
-    mostrar(entrada.fallback)                       // a página continua utilizável
+    registrarErro(nome, erro)                       // observabilidade por parte
+    se navegacao == idDaNavegacaoAtual():
+      ponto.mostrar(FALLBACK[nome], acao = tentar de novo)   // a página continua utilizável
 
 // Comunicação entre partes: sem chamada direta, sem estado compartilhado
 // Parte catálogo emite (nome com prefixo do time, esquema versionado):

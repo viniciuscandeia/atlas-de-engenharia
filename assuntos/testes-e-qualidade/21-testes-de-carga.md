@@ -258,7 +258,8 @@ TESTE "checkout sob carga de pico"
                           pedidos por sessão ~ distribuição observada (média 4,2)
                           reflexão entre pedidos ~ distribuição observada
                           15% das sessões abandonam no meio
-    dados:                contas, produtos e termos de busca amostrados de produção (anonimizados)
+    dados:                contas, produtos e termos de busca gerados com a distribuição de produção; se vierem de cópia sanitizada,
+                          valem as regras de dado pessoal (tópico 13)
     carga_de_fundo:       lote de reconciliação de pedidos rodando como em produção
     variantes:            esperado; melhor caso (compra 5%); pior caso (compra 30%)
 

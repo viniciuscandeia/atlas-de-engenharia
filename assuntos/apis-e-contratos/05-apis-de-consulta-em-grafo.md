@@ -84,7 +84,7 @@ Esta é uma diferença central em relação ao [estilo orientado a recursos](./0
 
 23. **DEVE** modelar mutações como **ações de negócio** com verbos do domínio (`publicarColecao`, `despublicarColecao`), não CRUD genérico com um grande "atualizar". Porque: cada ação tem validações, efeitos e permissões próprios.
 24. **DEVE** usar um único argumento de entrada (objeto de entrada) e retornar um **tipo de resposta** (payload) próprio de cada mutação, nunca a entidade crua. Porque: o payload aceita campos novos (erros, objetos afetados) sem quebrar.
-25. **DEVE** separar, em atualizações, o argumento que seleciona o alvo (normalmente não-nulo) dos dados da mudança. Porque: evita ambiguidade entre "campo omitido" e "campo a limpar".
+25. **DEVE** separar, em atualizações, o argumento que seleciona o alvo (normalmente não-nulo) dos dados da mudança. Quando a entrada aceita exatamente uma de várias formas (por identificador ou por código, por exemplo), **DEVERIA** usar objeto de entrada do tipo "um só campo" (OneOf), em vez de vários campos opcionais validados à mão. Porque: evita ambiguidade entre "campo omitido" e "campo a limpar", e o schema passa a dizer que as formas se excluem.
 26. **DEVERIA** marcar campos de entrada como obrigatórios só quando a operação é impossível sem eles, preferir tipos fracos (texto) quando o formato é inequívoco mas caro de validar no cliente, e tipos fortes quando o formato é ambíguo mas fácil de validar. Porque: o servidor valida de qualquer forma; obrigatoriedade excessiva trava a evolução.
 27. **DEVERIA** aceitar vários itens em mutações de relacionamento (adicionar ou remover vários produtos de uma coleção). Porque: o caso comum é em lote. Concorrência e lote em geral: [11-contrato-de-escrita-e-concorrencia](./11-contrato-de-escrita-e-concorrencia.md); repetição segura: [12-idempotency-keys](./12-idempotency-keys.md).
 28. **DEVERIA** prefixar o nome das mutações com o objeto (`colecaoCriar`) ou adotar verbo-primeiro de forma consistente. Porque: agrupar facilita descoberta em schemas grandes.
@@ -94,7 +94,7 @@ Esta é uma diferença central em relação ao [estilo orientado a recursos](./0
 
 30. **DEVE** retornar falhas de negócio esperadas (validação, conflito, regra violada) como **dados tipados** no payload da operação (lista de erros do usuário com campo e mensagem, ou união de resultado com tipos de erro) e reservar o mecanismo de erros da resposta para falhas inesperadas (infraestrutura, bug, indisponibilidade). Porque: o cliente trata erro de negócio com código normal e não precisa interpretar texto.
 31. **DEVE** fazer a maioria dos campos do payload de mutação ser anulável, exceto os sempre disponíveis mesmo na falha. Porque: em caso de erro o objeto resultante não existe.
-32. **DEVE** incluir no erro de campo mensagem, caminho e um código estável legível por máquina em extensões; **NÃO DEVE** vazar rastros, SQL ou nomes internos em produção. Porque: o código é o contrato de tratamento; detalhes internos ajudam atacantes a inferir o schema.
+32. **DEVE** incluir no erro de execução ("erro de campo" nas edições antigas da especificação) mensagem, caminho e um código estável legível por máquina em extensões; **NÃO DEVE** vazar rastros, SQL ou nomes internos em produção. Porque: o código é o contrato de tratamento; detalhes internos ajudam atacantes a inferir o schema.
 33. **DEVE** documentar ao cliente que uma resposta com erros e dados é válida e deve ser consumida como parcial. Porque: clientes que descartam a resposta ao ver erros jogam fora dados corretos.
 34. **EVITAR** devolver sempre sucesso no transporte quando a requisição inteira é inválida: erro de requisição (sintaxe, validação, autenticação ausente) DEVERIA usar o código de falha apropriado do transporte. Porque: balanceadores, monitoramento e retentativas dependem dele.
 
@@ -125,7 +125,7 @@ Esta é uma diferença central em relação ao [estilo orientado a recursos](./0
 **Evolução**
 
 50. **DEVE** preferir mudanças **aditivas**: novos campos, tipos, mutações e argumentos opcionais com padrão que preserve o comportamento. Porque: clientes antigos nunca pedem o que não conhecem.
-51. **DEVE** classificar cada mudança: **segura** (adicionar campo; tornar entrada opcional), **perigosa** (adicionar valor de enum, adicionar implementação de interface ou membro de união: clientes podem não tratar o desconhecido) e **quebra** (remover ou renomear, mudar tipo, tornar argumento obrigatório, mudar nulabilidade de saída). Porque: o veredito automático em CI depende dessa classificação.
+51. **DEVE** classificar cada mudança: **segura** (adicionar campo; tornar entrada opcional), **perigosa** (adicionar valor de enum, adicionar implementação de interface ou membro de união: clientes podem não tratar o desconhecido) e **quebra** (remover ou renomear, mudar tipo, tornar argumento obrigatório, tornar anulável uma saída não-nula). O inverso, tornar não-nula uma saída anulável, não quebra o cliente que já tratava o nulo, mas **DEVERIA** ser classificado como perigoso: a partir daí a falha do campo anula o pai (regra 18). Porque: o veredito automático em CI depende dessa classificação.
 52. **DEVE** executar o ciclo: adicionar substituto, marcar o antigo como depreciado com motivo e caminho de migração, manter o antigo funcional (delegando ao novo), migrar, remover. Porque: depreciar sem substituto deixa o cliente sem saída.
 53. **DEVE** medir o uso de cada campo depreciado por cliente (log de operações e contador no resolvedor) e remover só com uso zero ou abaixo de limite acordado, com janela de observação longa (a prática comum é cerca de 30 dias). Porque: remover por calendário e não por uso quebra clientes silenciosos.
 54. **DEVE** rodar detecção de mudança incompatível em CI a cada alteração do schema e exigir aprovação manual para uma quebra intencional. Porque: o schema é o contrato, ver [06-descricao-formal-de-contratos](./06-descricao-formal-de-contratos.md).
@@ -160,8 +160,9 @@ Esta é uma diferença central em relação ao [estilo orientado a recursos](./0
 | Mudança aditiva | Publicar | Dependendo do tipo: depreciar e migrar |
 | Mudança quebra | Substituto, depreciar, medir uso, remover | Ruptura total de domínio: avaliar nova API versionada |
 | Entrada precisa distinguir "omitido", "nulo" e "valor" | Documentar a semântica ou usar indicador explícito (`limparBio`) | Campo único ambíguo |
+| Entrada aceita exatamente uma entre várias formas | Objeto de entrada OneOf, com cada forma em um campo | Vários campos opcionais com validação no servidor, só se as ferramentas dos clientes não suportarem OneOf |
 
-> Nota (posição minoritária): parte da comunidade prefere nulabilidade **semântica**: declarar mais campos como não-nulos (comunicando que o nulo só ocorre por erro) e deixar o cliente tratar o erro de campo, em vez de anular "por segurança". O argumento é que o nulo anulável induz verificações inúteis. A posição dominante, adotada aqui, é anular campos que dependem de falhas externas. Há também uma proposta de marca "não-nulo semântico" que separa as duas intenções. Outra divergência: erros de negócio como união tipada versus lista genérica de erros do usuário; ambas são aceitáveis, a união é mais precisa e a lista é mais simples de evoluir.
+> Nota (posição minoritária): parte da comunidade prefere nulabilidade **semântica**: declarar mais campos como não-nulos (comunicando que o nulo só ocorre por erro) e deixar o cliente tratar o erro de execução, em vez de anular "por segurança". O argumento é que o nulo anulável induz verificações inúteis. A posição dominante, adotada aqui, é anular campos que dependem de falhas externas. Há também uma proposta de marca "não-nulo semântico" que separa as duas intenções. Outra divergência: erros de negócio como união tipada versus lista genérica de erros do usuário; ambas são aceitáveis, a união é mais precisa e a lista é mais simples de evoluir.
 
 > Nota (posição minoritária): mutações com nome noun-first ou verb-first dividem equipes; o essencial é a consistência.
 
@@ -175,7 +176,7 @@ Esta é uma diferença central em relação ao [estilo orientado a recursos](./0
 - [ ] Cada campo tem decisão explícita de nulabilidade, com a fonte da falha anotada.
 - [ ] Toda lista foi classificada: paginada por conexão ou pequena e limitada.
 - [ ] Mutações são ações de negócio, com entrada única e payload próprio.
-- [ ] A política de erro (negócio como dado; inesperado em erros de campo; códigos estáveis) está definida.
+- [ ] A política de erro (negócio como dado; inesperado em erros de execução; códigos estáveis) está definida.
 - [ ] A estratégia de carregamento agrupado por requisição está decidida para toda relação.
 - [ ] Os limites de profundidade, largura, página, custo, tempo e taxa estão definidos antes de abrir a API.
 - [ ] Há decisão sobre consultas persistidas e lista de permissão por tipo de cliente.
@@ -210,7 +211,7 @@ Esta é uma diferença central em relação ao [estilo orientado a recursos](./0
 | Tudo é anulável sem critério | Revisar campo a campo; listas e booleanos não-nulos |
 | Mutação `atualizarX` com dezenas de campos opcionais | Dividir em ações de negócio |
 | Mutação devolve a entidade crua | Payload próprio com erros e campos anuláveis |
-| Erro de validação aparece só como texto no erro de campo | Erro tipado com campo e código no payload |
+| Erro de validação aparece só como texto no erro de execução | Erro tipado com campo e código no payload |
 | Cliente descarta toda resposta que tem `erros` | Consumir como parcial e tratar por caminho |
 | Cliente interpreta ou monta o cursor | Cursor opaco; devolver só o que o servidor gerou |
 | Lista sem teto de `first` | Teto de página e custo estático |
@@ -271,19 +272,28 @@ type Mutacoes {
 Resolvedor com carregamento agrupado, em pseudocódigo:
 
 ```
-// uma instância por requisição
-carregarProdutosPorColecao = novoCarregador(lote(chaves) {
-  linhas = SELECT colecao_id, p.* FROM produto p JOIN produto_colecao pc ...
-           WHERE pc.colecao_id IN (chaves)
-  porChave = agruparPor(linhas, colecao_id)
-  return chaves.map(k => porChave[k] ?? [])      // mesmo tamanho e ordem das chaves
+// uma instância por requisição; a chave leva todos os argumentos que mudam o resultado
+carregarProdutos = novoCarregador(lote(chaves) {   // chave = (colecaoId, ordem, apos, primeiros), por valor
+  para cada grupo de chaves com a mesma (ordem, primeiros):
+    linhas do grupo =
+      SELECT * FROM (
+        SELECT k.indice, p.*,
+               ROW_NUMBER() OVER (PARTITION BY k.indice ORDER BY <ordem>, p.id) AS posicao
+        FROM chaves_do_grupo k
+        JOIN produto_colecao pc ON pc.colecao_id = k.colecao_id
+        JOIN produto p          ON p.id = pc.produto_id
+        WHERE k.apos IS NULL OR <p vem depois de k.apos na mesma ordem>
+      ) WHERE posicao <= primeiros + 1             // limite por coleção, no banco
+  return chaves.map(k => linhasDaChave(k) ?? [])   // mesmo tamanho e ordem das chaves
 })
 
 resolver Colecao.produtos(colecao, args, ctx):
-  validar(args.primeiros entre 1 e 100)           // teto de página
-  return ctx.carregarProdutosPorColecao.carregar(colecao.id)
-         |> aplicarCursor(args.apos, args.primeiros)
+  validar(args.primeiros entre 1 e 100)            // teto de página
+  linhas = ctx.carregarProdutos.carregar((colecao.id, args.ordem, args.apos, args.primeiros))
+  return conexao(linhas.primeiras(args.primeiros), temProxima = tamanho(linhas) > args.primeiros)
 ```
+
+Relação paginada só pode ser agrupada com limite por grupo no banco. Buscar todos os filhos com `IN` e cortar em memória lê a coleção inteira, e o custo estático deixa de valer.
 
 Pipeline de entrada de uma consulta:
 
@@ -320,7 +330,7 @@ Ciclo de depreciação: (1) publicar `preco.original`; (2) marcar `precoAntigo` 
 **Artigos/papers**
 
 - GraphQL Cursor Connections Specification — https://relay.dev/graphql/connections.htm — embasa: conexões, arestas, informação de página, cursor opaco, ordem estável, argumentos para frente e para trás, casos limite.
-- GraphQL Specification (outubro de 2021) — https://spec.graphql.org/October2021/ — embasa: tipo não-nulo, erros de requisição e de campo, entrada nula, raízes de operação, introspecção.
+- GraphQL Specification (edição de setembro de 2026) — https://spec.graphql.org/September2026/ — embasa: tipo não-nulo, erros de requisição e de execução ("erro de campo" em edições antigas), objetos de entrada OneOf, entrada nula, raízes de operação, introspecção.
 - GraphQL Cost Specification (rascunho da comunidade) — https://ibm.github.io/graphql-specs/cost-spec.html — embasa: peso, tamanho de lista, argumentos de fatiamento, custo estático, dinâmico e pós-resposta.
 
 **Blogs**
@@ -336,7 +346,7 @@ Ciclo de depreciação: (1) publicar `preco.original`; (2) marcar `precoAntigo` 
 - graphql.org, Best Practices — https://graphql.org/learn/best-practices/ — embasa: índice de práticas (versionamento, paginação, cache, identificação).
 - graphql.org, Schema Design — https://graphql.org/learn/schema-design/ — embasa: evolução sem versões, nulabilidade por padrão e propagação.
 - graphql.org, Naming Conventions and Design Standards — https://graphql.org/learn/naming-design/ — embasa: convenções de nome, payloads, nulabilidade de listas e entradas, escalares, antipadrões.
-- graphql.org, Schema Change Management — https://graphql.org/learn/governance-versioning/ — embasa: mudanças seguras, perigosas e quebras, ciclo de depreciação, rastreio de uso, detecção em CI.
+- graphql.org, Schema Change Management — https://graphql.org/learn/governance-versioning/ — embasa: mudanças seguras, perigosas e quebras (inclui tornar anulável uma saída não-nula; não classifica o inverso), ciclo de depreciação, rastreio de uso, detecção em CI.
 - graphql.org, Security — https://graphql.org/learn/security/ — embasa: profundidade, complexidade, taxa, documentos confiáveis, limites de paginação e largura, introspecção.
 - graphql.org, Global Object Identification — https://graphql.org/learn/global-object-identification/ — embasa: interface de objeto identificável, campo de raiz de recarga, unicidade e campos plurais.
 - graphql.org, Federation — https://graphql.org/learn/federation/ — embasa: sub-schemas, entidades e chaves, composição, roteamento, quando usar.

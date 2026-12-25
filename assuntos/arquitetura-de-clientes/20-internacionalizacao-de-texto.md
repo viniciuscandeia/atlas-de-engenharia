@@ -21,7 +21,7 @@ Modelo mental em cinco camadas:
 
 Idioma declarado importa além da tradução: o marcador de idioma (etiqueta BCP 47, ex.: `pt-BR`, `zh-Hans`) permite escolher fonte, hifenização e pronúncia por trecho. Direção **não** é deduzida do idioma: é atributo separado.
 
-Expansão: textos traduzidos a partir do inglês crescem, e quanto menor a string, maior o crescimento. Referência da indústria: até 10 caracteres, +200% a +300%; 11 a 20, +180% a +200%; 21 a 30, +160% a +180%; 31 a 50, +140% a +160%; acima de 70, +30%. Palavras compostas (alemão, finlandês, holandês) viram uma "palavra" longa sem ponto de quebra. Chinês e coreano têm menos caracteres, mas cada um ocupa largura de dois latinos e pede mais altura de linha.
+Expansão: textos traduzidos a partir do inglês crescem, e quanto menor a string, maior o crescimento. Referência da indústria: até 10 caracteres, o texto fica com 2 a 3 vezes o tamanho original (+100% a +200%); 11 a 20, +80% a +100%; 21 a 30, +60% a +80%; 31 a 50, +40% a +60%; 51 a 70, +51% a +70%; acima de 70, +30%. Palavras compostas (alemão, finlandês, holandês) viram uma "palavra" longa sem ponto de quebra. Chinês e coreano têm menos caracteres, mas cada um ocupa largura de dois latinos e pede mais altura de linha.
 
 **Pseudolocalização** transforma o texto de origem automaticamente (acentos, alongamento de cerca de 40%, preenchimento com outros alfabetos, delimitadores nas pontas, identificador da chave) para revelar problemas sem traduzir de verdade. Texto que aparece sem transformação é texto não externalizado.
 
@@ -184,10 +184,13 @@ funcao resolverIdioma(ctx):
   retorna PADRAO
 
 funcao mensagem(chave, args):
-  para loc em cadeia(idiomaAtivo):               // [pt-BR, pt, reserva]
-    se catalogo(loc).tem(chave): retorna formatar(catalogo(loc)[chave], args, loc)
-  registrar("traducao_ausente", chave, idiomaAtivo)   // observabilidade
-  retorna formatar(catalogo(RESERVA)[chave], args, RESERVA)
+  para loc em cadeia(idiomaAtivo):               // [pt-BR, pt, RESERVA], sem repetição
+    se catalogo(loc).tem(chave):
+      se loc == RESERVA e base(loc) != base(idiomaAtivo):
+        registrar("traducao_ausente", chave, idiomaAtivo)   // pt-BR achar em pt é herança normal, não falta
+      retorna formatar(catalogo(loc)[chave], args, loc)
+  registrar("chave_inexistente", chave, idiomaAtivo)        // erro de código ou de publicação
+  retorna TEXTO_NEUTRO[idiomaAtivo] ou ""                   // nunca a chave crua nem exceção
 ```
 
 Verificação no build:

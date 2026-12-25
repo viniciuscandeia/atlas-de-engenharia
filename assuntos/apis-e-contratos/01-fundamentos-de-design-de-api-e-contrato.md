@@ -165,8 +165,8 @@ Ponto de partida errado, a partir do modelo interno, versus ponto de partida cor
      -> Cobranca { id: opaco, estado: ENUM_EXTENSIVEL, motivo?: Motivo }
   op consultar_cobranca(id)
      -> Cobranca
-  erros: { codigo: estavel_e_documentado, mensagem: texto_livre_nao_contratual,
-           detalhes?: estrutura_para_diagnostico }
+  erros: { code: estavel_e_documentado, detail: texto_livre_nao_contratual,
+           errors?: lista_por_campo }
 
 # Declaração explícita do contrato:
   garantido:      campos obrigatórios, codigos de erro, semântica de cobrar_pedido

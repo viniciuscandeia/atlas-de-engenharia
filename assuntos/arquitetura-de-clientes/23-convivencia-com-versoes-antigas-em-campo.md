@@ -60,7 +60,7 @@ relacionados: [arquitetura-de-clientes/22-distribuicao-de-clientes-moveis, arqui
 23. **EVITAR** atualização forçada como resposta padrão a qualquer mudança. Porque: cada bloqueio custa usuários; o instrumento pertence a incompatibilidade, segurança e aposentadoria planejada.
 24. **EVITAR** lógica de versão espalhada pelo cliente (`if versão < X` em muitos pontos). Porque: concentra-se a decisão num ponto de capacidade ou de configuração, ou o código antigo nunca poderá ser removido.
 25. **EVITAR** reutilizar uma chave de configuração ou interruptor com significado novo. Porque: clientes antigos continuam lendo a chave com o significado antigo.
-26. **EVITAR** que o servidor retorne erro HTTP genérico para versão abaixo do piso. Porque: o cliente precisa distinguir "atualize" de "tente de novo" para mostrar a tela certa.
+26. **EVITAR** que a resposta para versão abaixo do piso só se distinga pelo status HTTP. Use 400 com o corpo de erro padrão e um `code` próprio, e não o 426, que pede troca de protocolo e exige o cabeçalho correspondente. Porque: o cliente precisa distinguir "atualize" de "tente de novo" para mostrar a tela certa, e intermediários podem interpretar o 426 pelo significado do protocolo. Ver [formato de erro](../apis-e-contratos/10-formato-de-erro.md).
 
 ## Decisões
 
@@ -142,9 +142,11 @@ Cabeçalhos: cliente-versao: 4.12.0, cliente-plataforma: movel-a, cliente-capaci
 
 200 OK
 {
-  "versao_minima":      "4.8.0",        // abaixo: bloqueio
-  "versao_recomendada": "4.12.0",       // entre minima e recomendada: aviso suave
-  "bloqueio_a_partir_de": "2027-03-01", // data fixa do encerramento, para aviso crescente
+  "versao_minima":         "4.8.0",     // em vigor agora, a mesma que o servidor aplica: abaixo, bloqueio
+  "proxima_versao_minima": "4.10.0",    // anunciada; ausente se não há encerramento marcado
+  "vigora_em":             "2027-03-01T03:00:00Z",   // só define a urgência do aviso, nunca bloqueia
+  "versao_recomendada":    "4.12.0",    // abaixo dela e fora do encerramento: aviso dispensável
+  "hora_do_servidor":      "2027-01-10T14:00:00Z",
   "motivo": "encerramento-da-janela",
   "url_atualizacao": "<destino da distribuição da plataforma>",
   "interruptores": {
@@ -158,8 +160,10 @@ Cabeçalhos: cliente-versao: 4.12.0, cliente-plataforma: movel-a, cliente-capaci
 Resposta do servidor a qualquer rota quando a versão está abaixo do piso:
 
 ```text
-426 Atualização necessária
-{ "codigo": "CLIENTE_VERSAO_NAO_SUPORTADA", "versao_minima": "4.8.0", "url_atualizacao": "..." }
+400
+{ "type": "https://api.exemplo/erros/cliente-versao-nao-suportada", "code": "CLIENTE_VERSAO_NAO_SUPORTADA",
+  "status": 400, "title": "Atualize o aplicativo para continuar", "instance": "/ocorrencias/8f2c",
+  "retryable": false, "versao_minima": "4.8.0", "url_atualizacao": "..." }
 ```
 
 Decisão no cliente (pseudocódigo):
@@ -167,13 +171,21 @@ Decisão no cliente (pseudocódigo):
 ```text
 funcao avaliarPolitica(versaoInstalada, politica):
     politica = politica ?? ultimoValorConhecido ?? PADRAO_EMBUTIDO
-    se comparar(versaoInstalada, politica.versao_minima) < 0:
-        se dataAtual >= politica.bloqueio_a_partir_de ou politica.motivo == "defeito-grave":
-            retornar TELA_BLOQUEIO(motivo, urlAtualizacao, ajudaSeNaoHouverVersao)
-        retornar AVISO_SUAVE(urgenciaCrescente(dataAtual, bloqueio_a_partir_de))
-    se comparar(versaoInstalada, politica.versao_recomendada) < 0:
+    se compararVersao(versaoInstalada, politica.versao_minima) < 0:
+        retornar TELA_BLOQUEIO(politica.motivo, politica.url_atualizacao, ajudaSeNaoHouverVersao)
+    se politica.proxima_versao_minima existe e compararVersao(versaoInstalada, politica.proxima_versao_minima) < 0:
+        falta = politica.vigora_em - politica.hora_do_servidor     // o relógio do aparelho não participa
+        retornar AVISO_DE_ENCERRAMENTO(politica.vigora_em, urgencia(falta), politica.url_atualizacao)
+    se compararVersao(versaoInstalada, politica.versao_recomendada) < 0:
         retornar AVISO_DISPENSAVEL(limiteDeReapresentacoes)
     retornar LIBERADO
+
+// vale para toda resposta, mesmo com política em cache antiga: quem aplica o piso é o servidor
+funcao aoReceberErro(erro):
+    se erro.code == "CLIENTE_VERSAO_NAO_SUPORTADA":
+        preservarTrabalhoNaoEnviado()
+        mostrar(TELA_BLOQUEIO(erro.title, erro.url_atualizacao, ajudaSeNaoHouverVersao))
+        // a tela consulta a política de novo ao voltar ao primeiro plano: piso baixado por engano desbloqueia
 
 funcao funcionalidadeLigada(chave, politica):
     i = politica.interruptores[chave]
@@ -183,7 +195,7 @@ funcao funcionalidadeLigada(chave, politica):
 
 funcao compararVersao(a, b):
     // por componentes numéricos, nunca como texto
-    para (x, y) em zip(partes(a), partes(b)):
+    para (x, y) em zip(partes(a), partes(b), completar com 0):   // 4.8 e 4.8.0 são iguais
         se x != y: retornar x < y ? -1 : 1
     retornar 0
 ```
@@ -203,10 +215,10 @@ status = valorConhecido(resposta.status) ?? "desconhecido"   // caso padrão def
 Encerramento em etapas de uma versão, por regra de janela:
 
 ```text
-T0   política publicada: aviso suave dispensável + data de bloqueio (>= 90 dias)
+T0   política publica proxima_versao_minima e vigora_em (>= 90 dias): aviso dispensável com a data
 T0+  métrica por versão: usuários ativos, valor transacionado, tráfego por rota
 T-30 aviso crescente no cliente + comunicação externa; revisar fração residual
-T    versao_minima sobe; servidor responde CLIENTE_VERSAO_NAO_SUPORTADA ao piso antigo
+T    versao_minima recebe o valor anunciado e proxima_versao_minima sai; servidor responde CLIENTE_VERSAO_NAO_SUPORTADA ao piso antigo
 T+N  remover rotas e campos usados apenas pelas versões encerradas
 ```
 
@@ -233,5 +245,6 @@ T+N  remover rotas e campos usados apenas pelas versões encerradas
 - Firebase, *Enforce a minimum app version with Remote Config* — https://firebase.google.com/docs/remote-config/use-cases/minimum-version — embasa: versão mínima (bloqueio) versus mais recente (sugestão), URL de atualização, valores padrão embutidos, comparação numérica e não textual de versões, teste em grupo restrito, atualização em tempo real para urgência.
 - Code With Andrea, *Intro to Force Update* — https://pro.codewithandrea.com/flutter-in-production/06-force-update/01-intro — embasa: argumentos para atualização forçada (segurança, aposentar endpoints, reduzir testes), janela móvel de versões suportadas versus versão mínima única, necessidade de incluir o mecanismo na primeira versão.
 - Apple Developer, *App Store support* (adoção de versões do sistema) — https://developer.apple.com/support/app-store/ — embasa: adoção da versão mais recente do sistema medida sobre dispositivos ativos na loja, com diferença entre aparelhos recentes e a base total, o que sustenta usar usuários ativos por versão de sistema como dado para decidir o piso de sistema.
+- MDN, *426 Upgrade Required* — https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/426 — embasa: o 426 pede troca de protocolo e acompanha o cabeçalho que indica o protocolo exigido.
 
 **Observação sobre fontes**: a página de sumário do livro de Nygard e a de distribuição de versões do Android responderam com erro de acesso, e o artigo de blog sobre interruptor remoto numa publicação aberta não pôde ser lido; os pontos correspondentes foram sustentados apenas pelas fontes acima.

@@ -36,7 +36,7 @@ Tipos de dublê no nível do código (mock, spy, fake, stub) são tratados em [D
 2. **DEVE** fazer o código receber suas dependências externas por injeção (endereço, cliente, relógio), nunca por construção interna ou valor fixo. Porque: sem isso não há como apontar o SUT para instâncias locais ou simuladas ([Testabilidade](./06-testabilidade.md)).
 3. **DEVE** usar simulador, gravação ou sandbox no lugar de serviço de terceiro em testes automatizados de rotina. Porque: o terceiro raramente garante disponibilidade, não deve ser sobrecarregado por testes, pode cobrar por chamada e pode ter efeitos reais.
 4. **DEVE** dividir testes na fronteira do terceiro: um lado verifica seu código contra o simulador; outro lado verifica, em frequência menor, que o simulador ainda se comporta como o serviço real. Porque: sem a segunda metade, o simulador envelhece em silêncio.
-5. **DEVE** versionar e datar toda gravação ou simulador, com forma automatizada de regravar e de comparar com o serviço real (verificação de fidelidade). Porque: gravação sem processo de renovação vira especificação obsoleta tratada como verdade.
+5. **DEVE** versionar e datar toda gravação ou simulador, com forma automatizada de regravar e de comparar com o serviço real (verificação de fidelidade). Se a operação tem efeito, a verificação usa chave de idempotência nova a cada rodada, contra o sandbox. Porque: gravação sem processo de renovação vira especificação obsoleta tratada como verdade.
 6. **DEVE** normalizar, na chave de correspondência da gravação, os campos não determinísticos que não afetam o resultado (carimbos de tempo, identificadores gerados, ordem de parâmetros). Porque: sem isso a mesma requisição lógica não encontra sua resposta gravada.
 7. **DEVE** manter a gravação sob controle de quem escreve o teste: regravar precisa ser fácil, estável e documentado. Porque: se regravar é doloroso, a equipe adia e a gravação apodrece.
 8. **DEVE** isolar o estado por execução: banco, filas, armazenamento e identificadores próprios de cada teste ou execução, descartados ao final. Porque: estado compartilhado causa escritas concorrentes nos mesmos dados e resultados não determinísticos ([Dados de teste](./13-dados-de-teste.md)).
@@ -96,6 +96,7 @@ Tipos de dublê no nível do código (mock, spy, fake, stub) são tratados em [D
 - [ ] Rodar o teste duas vezes seguidas, em paralelo e em ordem aleatória, dá o mesmo resultado?
 - [ ] O teste cria seus dados e os descarta, sem depender de registro preexistente?
 - [ ] Nenhuma pausa fixa é usada para esperar dependência; esperas são por evento ou polling com limite.
+- [ ] Cada gravação tem chave própria: a mesma requisição normalizada não aparece com duas respostas.
 - [ ] Gravações têm data, origem e chave normalizada; não contêm segredos nem dados pessoais reais.
 - [ ] Existe pelo menos um teste (ou suíte agendada) que compara simulador com o real; a última execução passou.
 - [ ] Falhas de teste identificam se a causa foi produto, dependência ou infraestrutura.
@@ -118,6 +119,8 @@ Tipos de dublê no nível do código (mock, spy, fake, stub) são tratados em [D
 | Ambientes efêmeros esquecidos, custo sobe | Prazo de vida, etiqueta de criação/PR, varredura agendada, destruição ao fechar o PR |
 | Todo o SUT sobe para cada teste e leva dezenas de minutos | Trocar dependências pesadas por fakes; testes menores por fronteira; pool pré-aquecido só se compensar |
 | Dois simuladores imprecisos combinados dão confiança falsa | Medir/verificar cada um contra o real; manter alguns testes com componentes reais |
+| Mesma requisição gravada com duas respostas (aprovada em um arquivo, recusada em outro) | Fazer a entrada determinar o resultado, como dados de teste que o sandbox recusa; um só conjunto de gravações |
+| Verificação de fidelidade volta "duplicada" na segunda rodada | Chave de idempotência nova por verificação, ignorada na comparação |
 | Chave de gravação inclui carimbo de tempo e nunca encontra resposta | Normalizar campos voláteis na chave |
 | Teste com banco compartilhado entre execuções paralelas colide | Instância ou esquema por execução; identificadores únicos |
 
@@ -135,7 +138,7 @@ class ServicoCobranca(clientePagamento):          // interface: cobrar(req) -> r
 // Simulador com autoinicialização (modo gravar/reproduzir).
 class FakeAutoInicializavel(clienteReal, arquivo, modo):
     cobrar(req):
-        chave = normalizar(req)                    // remove id_gerado, carimbo_tempo, ordem de campos
+        chave = normalizar(req)                    // remove chave_idempotencia, id_gerado, carimbo_tempo, ordem de campos
         se arquivo.contem(chave):
             return arquivo.ler(chave)              // reproduz
         se modo == "reproduzir":
@@ -146,21 +149,24 @@ class FakeAutoInicializavel(clienteReal, arquivo, modo):
 
 // Teste de rotina: hermético, sem rede.
 teste "cobrança aprovada gera recibo":
-    fake = FakeAutoInicializavel(null, "gravacoes/aprovada.dados", "reproduzir")
-    servico = ServicoCobranca(fake)
-    resultado = servico.cobrar(pedidoValido())
+    fake = FakeAutoInicializavel(null, "gravacoes/pagamento.dados", "reproduzir")
+    resultado = ServicoCobranca(fake).cobrar(pedidoComCartaoDeAprovacao())
     afirmar resultado.status == APROVADO
+    afirmar resultado.recibo.autorizacao == "A-77"    // valor que está na gravação
 
 teste "cobrança recusada não gera recibo":          // caso de erro vindo de gravação real
-    fake = FakeAutoInicializavel(null, "gravacoes/recusada.dados", "reproduzir")
-    afirmar ServicoCobranca(fake).cobrar(pedidoValido()).status == RECUSADO
+    fake = FakeAutoInicializavel(null, "gravacoes/pagamento.dados", "reproduzir")
+    resultado = ServicoCobranca(fake).cobrar(pedidoComCartaoDeRecusa())   // a entrada determina o resultado:
+    afirmar resultado.status == RECUSADO                                  // chaves distintas, um só arquivo
+    afirmar resultado.recibo == nulo
 
 // Verificação de fidelidade: agendada, contra sandbox do terceiro.
 teste_de_verificacao "gravações ainda batem com o serviço real":
     real = ClienteSandboxTerceiro(credenciais_de_teste)
-    para cada (chave, gravada) em arquivo.todas():
-        atual = real.cobrar(reconstruir(chave))
-        afirmar equivalente(atual, gravada, ignorar=[id_gerado, carimbo_tempo])
+    para cada (chave, gravada) em ler("gravacoes/pagamento.dados").todas():
+        // cobrar tem efeito: chave de idempotência nova, ou a segunda rodada volta como "duplicada"
+        atual = real.cobrar(reconstruir(chave, chave_idempotencia = novo_id()))
+        afirmar equivalente(atual, gravada, so_formato=[autorizacao, id_gerado, carimbo_tempo])
     // falha => alerta; regravar em modo gravar e revisar o diff
     // não bloqueia a integração de mudanças alheias a este componente
 

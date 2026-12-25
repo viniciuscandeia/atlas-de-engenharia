@@ -76,7 +76,7 @@ Este tópico não cobre a escolha do esquema de versões ([16](./16-versionament
 
 ### Desligamento
 
-30. **DEVERIA** executar brownouts antes do desligamento definitivo: janelas curtas e crescentes (ex.: 1 hora, depois 12, depois 24 ou 48 horas), em horários anunciados, em que o elemento deprecado falha com a resposta pós-desligamento real. Porque: revela dependentes ocultos com dano limitado e dá a eles um sinal de que o aviso é real.
+30. **DEVERIA** executar brownouts antes do desligamento definitivo: janelas curtas e crescentes (ex.: 1 hora, depois 12, depois 24 ou 48 horas), em horários anunciados, em que o elemento deprecado falha com status de indisponibilidade temporária, código de erro próprio de brownout, fim previsto da janela e link do guia. A resposta definitiva de removido **DEVE** ficar para depois do desligamento. Porque: revela dependentes ocultos com dano limitado; já o "removido permanentemente" faz clientes e intermediários desistirem de vez de algo que volta em horas.
 31. **DEVE** anunciar o calendário completo dos brownouts no canal oficial e por contato direto, com data, hora em UTC e duração. Porque: brownout surpresa é indisponibilidade não comunicada.
 32. **DEVE** definir a resposta pós-desligamento antes de desligar: status de erro estável e distinto de erro genérico (ex.: "removido permanentemente", ou redirecionamento quando existir equivalente exato), corpo no formato de erro padrão com código de erro específico e link do guia de migração ([10](./10-formato-de-erro.md)). Porque: quem esqueceu de migrar precisa descobrir a causa em segundos.
 33. **DEVE** desligar de forma reversível primeiro: bloqueio no gateway/roteamento, com código ainda no lugar, e só depois de um período de observação remover código e dados. Porque: permite religar se aparecer dependente crítico.
@@ -183,11 +183,12 @@ T0+6m   Revisão: uso restante por consumidor; contato direto aos que
 T0+9m   Contato direto com quem tem uso > 1% do tráfego; plano individual.
 T0+11m  Brownout 1: 1 hora, em horário comercial, anunciado.
 T0+11m+1w  Brownout 2: 12 horas. Uma semana depois, brownout 3: 24 horas.
-        Durante a janela: HTTP 4xx com código de erro "versão-em-brownout"
-        e link do guia.
+        Durante a janela: 503 com Retry-After até o fim dela, código
+        "VERSAO_EM_BROWNOUT" e link do guia.
 T0+12m  Desligamento: bloqueio no gateway. Resposta fixa:
           status "removido permanentemente"
-          corpo: { tipo: "versao-removida", detalhe: "...", guia: "<url>" }
+          corpo: { type: "https://api.exemplo/erros/versao-removida", code: "VERSAO_REMOVIDA",
+                   status: 410, title: "Versão removida", detail: "...", instance: "req_...", guia: "<url>" }
 T0+12m+30d  Sem incidentes: remover código, regras e documentação.
         Resposta de túmulo mantida por tempo longo.
 ```

@@ -42,9 +42,9 @@ Este tópico trata do que o consumidor enxerga: o que é limitado, por qual iden
 
 1. **DEVE** definir e documentar, para cada limite, quatro coisas: identidade limitada, unidade, janela (ou período) e escopo (global ou por operação). Porque: sem as quatro, o cliente não consegue prever consumo nem diagnosticar um 429.
 2. **DEVE** responder ao limite excedido com status 429, nunca com 200 e erro no corpo, nem com 5xx. Porque: 429 diz "o problema é o ritmo do cliente, espere"; 5xx dispara alarmes e retentativas de falha de servidor, e 200 esconde o problema de proxies, métricas e bibliotecas.
-3. **DEVE** incluir em toda resposta 429 uma indicação de quando tentar de novo (cabeçalho padrão de espera, em segundos relativos). Porque: é o que permite ao cliente recuperar-se sozinho sem adivinhar; segundos relativos evitam erro por defasagem de relógio entre cliente e servidor.
+3. **DEVE** incluir em toda resposta 429 de taxa, concorrência ou quota por período uma indicação de quando tentar de novo (cabeçalho padrão de espera, em segundos relativos). Porque: é o que permite ao cliente recuperar-se sozinho sem adivinhar; segundos relativos evitam erro por defasagem de relógio entre cliente e servidor. Quota de alocação não se recompõe com o tempo: **NÃO DEVE** trazer espera inventada.
 4. **DEVE** descrever no corpo do 429, no formato de erro padrão da API (ver [formato de erro](./10-formato-de-erro.md)), qual limite foi violado, de que tipo (taxa, quota, concorrência) e o que fazer. Porque: o padrão HTTP recomenda explicar a condição, e o tipo determina se esperar adianta.
-5. **DEVE** distinguir no contrato limite de taxa de quota esgotada, por código de erro estável legível por máquina (por exemplo `rate_limited`, `quota_exhausted`, `concurrency_limited`), e informar o horário ou espera até a recomposição quando existir. Porque: clientes automáticos decidem entre esperar segundos e parar e alertar.
+5. **DEVE** distinguir no contrato limite de taxa de quota esgotada, por código de erro estável legível por máquina (por exemplo `LIMITE_DE_TAXA_EXCEDIDO`, `QUOTA_ESGOTADA`, `LIMITE_DE_CONCORRENCIA_EXCEDIDO`), e informar o horário ou espera até a recomposição quando existir. Porque: clientes automáticos decidem entre esperar segundos e parar e alertar.
 6. **DEVE** garantir que a indicação de espera nunca aponte para antes do que o servidor de fato aceitará. Porque: espera subestimada gera nova rodada de 429 e tráfego inútil; se ambos existirem (cabeçalho de espera e campos de janela), o de espera prevalece e não deve ser menor que o fim da janela efetiva.
 7. **DEVERIA** expor em respostas bem-sucedidas, não só em 429, o estado do limite: limite/política, restante e tempo até o reinício. Porque: permite ao cliente ajustar o ritmo antes de ser bloqueado.
 8. **DEVERIA** adotar os nomes de campo do padrão em rascunho para os cabeçalhos de estado, em vez de inventar novos, e documentar explicitamente qual versão adota. Porque: aumenta a chance de bibliotecas genéricas entenderem a API; o rascunho pode mudar, então registre a versão.
@@ -70,9 +70,10 @@ Este tópico trata do que o consumidor enxerga: o que é limitado, por qual iden
 
 | Se | Faça | Senão |
 |---|---|---|
-| O consumo se recompõe sozinho em segundos a horas | Trate como limite de taxa: 429, código `rate_limited`, espera relativa curta | Se só volta com o ciclo ou com ação do cliente, trate como quota: código `quota_exhausted`, informe o horário de reinício e que esperar curto não adianta |
+| O consumo se recompõe sozinho em segundos a horas | Trate como limite de taxa: 429, código `LIMITE_DE_TAXA_EXCEDIDO`, espera relativa curta | Se só volta com o ciclo ou com ação do cliente, trate como quota: código `QUOTA_ESGOTADA`, informe o horário de reinício e que esperar curto não adianta |
 | Operações têm custos muito diferentes | Unidade de custo ponderado (pontos por operação), documente a tabela | Se as diferenças são pequenas, conte requisições e dê limites por operação só nas caras |
-| Operação é longa ou pesada | Limite de concorrência separado, código `concurrency_limited` | Se for curta e barata, limite de taxa basta |
+| Operação é longa ou pesada | Limite de concorrência separado, código `LIMITE_DE_CONCORRENCIA_EXCEDIDO` | Se for curta e barata, limite de taxa basta |
+| Quota de alocação esgotada (número de recursos existentes) | Código próprio (`QUOTA_DE_ALOCACAO_ESGOTADA`), `retryable: false`, sem espera; ação do cliente: liberar recurso ou pedir aumento. Status 409 ou 403, um só, documentado | 429 só se o contrato já o usa para todas as quotas, porque bibliotecas genéricas o repetem |
 | Cliente tem credencial ou aplicação identificada | Limite por essa identidade, no plano contratado | Se não identificado: limite menor por origem de rede, documentado, com mensagem "autentique-se" |
 | Muitas pessoas compartilham a mesma origem de rede legítima (rede corporativa) | Estimule identidade autenticada e não use origem como único eixo | Se não há como autenticar, aceite limite mais alto por origem e proteja por outros meios |
 | Existem planos | Limites por plano, tabela documentada, plano visível ao cliente | Se há um único nível, documente o limite único e o processo de aumento |
@@ -102,7 +103,7 @@ Este tópico trata do que o consumidor enxerga: o que é limitado, por qual iden
 
 **Ao revisar**
 
-- [ ] Todo 429 traz espera relativa, código de erro e corpo no formato de erro padrão.
+- [ ] Todo 429 de taxa, concorrência ou quota por período traz espera relativa; todo 429 traz código e corpo no formato de erro padrão; quota de alocação não traz espera.
 - [ ] 429 de taxa e de quota são distinguíveis por máquina.
 - [ ] O cabeçalho de espera nunca é menor que o tempo real até a próxima requisição aceita.
 - [ ] O estado do limite aparece em respostas de sucesso (ou a omissão está documentada).
@@ -119,7 +120,7 @@ Este tópico trata do que o consumidor enxerga: o que é limitado, por qual iden
 |---|---|
 | Excesso retorna 200 com erro no corpo, ou 500/503 | Retornar 429 com espera e código estável |
 | 429 sem indicação de espera nem corpo | Incluir espera em segundos e erro no formato padrão |
-| Clientes retentam em laço fechado contra quota mensal esgotada | Código `quota_exhausted` distinto, com data de reinício e orientação de parar |
+| Clientes retentam em laço fechado contra quota mensal esgotada | Código `QUOTA_ESGOTADA` distinto, com data de reinício e orientação de parar |
 | Reinício ora em segundos, ora em instante absoluto, entre endpoints | Padronizar em segundos relativos e documentar |
 | Limite global único para leitura e escrita | Limites por operação ou custo ponderado |
 | Limite só por endereço de rede, atingindo usuários atrás de um mesmo ponto de saída | Limitar por credencial/aplicação, endereço só para anônimos |
@@ -156,12 +157,15 @@ RateLimit: "curta";a=0;w=22
 Content-Type: application/problem+json
 
 {
-  "tipo": "limite_de_taxa_excedido",
-  "codigo": "rate_limited",
+  "type": "https://api.exemplo/erros/limite-excedido",
+  "code": "LIMITE_DE_TAXA_EXCEDIDO",
   "status": 429,
-  "detalhe": "Limite 'curta' (100 requisições por 60 s) excedido para esta credencial.",
-  "politicas_violadas": ["curta"],
-  "tentar_novamente_em_segundos": 22
+  "title": "Limite de requisições excedido",
+  "detail": "Limite 'curta' (100 requisições por 60 s) excedido para esta credencial.",
+  "instance": "req_c04d22",
+  "retryable": true,
+  "retry_after_seconds": 22,
+  "politicas_violadas": ["curta"]
 }
 ```
 
@@ -174,10 +178,14 @@ RateLimit: "diaria";a=0;w=51000
 Content-Type: application/problem+json
 
 {
-  "tipo": "quota_esgotada",
-  "codigo": "quota_exhausted",
+  "type": "https://api.exemplo/erros/quota-esgotada",
+  "code": "QUOTA_ESGOTADA",
   "status": 429,
-  "detalhe": "Quota diária do plano 'basico' esgotada.",
+  "title": "Quota esgotada",
+  "detail": "Quota diária do plano 'basico' esgotada.",
+  "instance": "req_c04d31",
+  "retryable": true,
+  "retry_after_seconds": 51000,
   "politicas_violadas": ["diaria"],
   "reinicio_em": "2026-12-02T00:00:00Z",
   "como_aumentar": "Solicite aumento ou mude de plano; ver documentação de limites."
@@ -191,8 +199,16 @@ HTTP/1.1 429 Too Many Requests
 Retry-After: 2
 Content-Type: application/problem+json
 
-{ "codigo": "concurrency_limited",
-  "detalhe": "Máximo de 10 exportações simultâneas por conta." }
+{
+  "type": "https://api.exemplo/erros/limite-de-concorrencia",
+  "code": "LIMITE_DE_CONCORRENCIA_EXCEDIDO",
+  "status": 429,
+  "title": "Limite de concorrência excedido",
+  "detail": "Máximo de 10 exportações simultâneas por conta.",
+  "instance": "req_c04d47",
+  "retryable": true,
+  "retry_after_seconds": 2
+}
 ```
 
 Cliente bem-comportado (esqueleto):
@@ -202,8 +218,8 @@ function chamar(req):
     repetir até limite_de_tentativas:
         resp = enviar(req)
         se resp.status != 429: devolver resp
-        se resp.codigo == "quota_exhausted":
-            alertar_responsavel(resp.reinicio_em)
+        se resp.corpo.code == "QUOTA_ESGOTADA":
+            alertar_responsavel(resp.corpo.reinicio_em)   // ausente em quota de alocação
             falhar("quota esgotada")              // não retentar
         espera = resp.retry_after ?? 1
         dormir(espera + aleatorio(0, espera * 0.2))

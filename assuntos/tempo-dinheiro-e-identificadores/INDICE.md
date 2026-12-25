@@ -39,7 +39,7 @@ Leia primeiro as regras-núcleo. Abra o tópico indicado só quando a tarefa toc
 | 02 | [Fusos e horário de verão](02-fusos-horarios-e-horario-de-verao.md) | Fuso como regras mutáveis, lacuna e sobreposição, base de regras versionada, dia por fuso | Evento futuro, agendamento, corte diário, cobrança por fuso |
 | 03 | [Persistência e transporte de tempo](03-persistencia-e-transporte-de-tempo.md) | UTC versus hora civil mais zona, precisão, faixa e época, RFC 3339 e 9557, conversões implícitas | Colunas, payloads, drivers e sessão com datas |
 | 04 | [Aritmética de calendário e recorrência](04-aritmetica-de-calendario-e-recorrencia.md) | Soma de meses, semanas ISO, idade, dias úteis, prazos, recorrência, pró-rata | Vencimento, aniversário, "daqui a N meses", ciclos de faturamento |
-| 05 | [Relógio como dependência](05-relogio-como-dependencia.md) | Parede versus monotônico, saltos, segundo intercalar, relógio injetável, "agora" único | Código que lê a hora, expiração, teste de datas-limite |
+| 05 | [Relógio como dependência](05-relogio-como-dependencia.md) | Parede versus monotônico, saltos, relógio injetável, "agora" único | Código que lê a hora, expiração, teste de datas-limite |
 | 06 | [Representação numérica e precisão decimal](06-representacao-numerica-e-precisao-decimal.md) | Binário flutuante, decimal, inteiro escalado, faixa, 2^53-1, comparação | Escolher tipo numérico, somar decimais, serializar números |
 | 07 | [Arredondamento](07-arredondamento.md) | Modos e viés, onde arredondar, precisão intermediária, incrementos, reprodutibilidade | Cálculo monetário ou fiscal, divergência de um centavo |
 | 08 | [Modelagem de dinheiro](08-modelagem-de-dinheiro.md) | Quantia mais moeda, unidade mínima, expoente por moeda, alocação por maior resto | Preço, saldo, imposto, desconto, rateio |
@@ -81,7 +81,7 @@ Livros:
 - Fowler, Analysis Patterns, tempo e eventos recorrentes. https://martinfowler.com/apsupp/recurring.pdf (01, 04)
 - Dershowitz e Reingold, Calendrical Calculations. https://en.wikipedia.org/wiki/Calendrical_Calculations (01, 02, 04)
 - Evans, Domain-Driven Design, padrão Entities. https://domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf (10)
-- The Unicode Standard, caps. 3 e 5. https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/ (15, 16, 17)
+- The Unicode Standard, caps. 3 e 5. https://www.unicode.org/versions/Unicode18.0.0/core-spec/chapter-3/ (15, 16, 17)
 - Karwin, SQL Antipatterns. https://pragprog.com/titles/bksqla/sql-antipatterns/ (19)
 
 Artigos e normas:

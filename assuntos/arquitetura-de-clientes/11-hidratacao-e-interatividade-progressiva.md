@@ -139,15 +139,19 @@ Marcação do servidor para uma ilha com carregamento sob demanda, mais formulá
   <island id="comentarios" componente="Comentarios" quando="visivel">
     <!-- marcação já renderizada no servidor -->
     <form method="POST" action="/comentarios">      <!-- funciona sem código -->
+      <input type="hidden" name="token_antifalsificacao" value="...">   <!-- por sessão, conferido no servidor -->
       <textarea name="texto"></textarea>
       <button>Enviar</button>
     </form>
+    <!-- estado inicial: escapado, sem segredos; dentro do elemento só cabe JSON, nenhum comentário -->
     <script type="application/json" data-estado="comentarios">
-      {"postId": 42, "total": 3}                    <!-- escapado, sem segredos -->
+      {"postId": 42, "total": 3}
     </script>
   </island>
 </main>
 ```
+
+O campo oculto protege o envio sem código contra requisição forjada por outro site; ver [segurança no navegador](../seguranca-por-design/05-seguranca-no-navegador.md).
 
 Pseudocódigo do carregador de ilhas no cliente:
 

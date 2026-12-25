@@ -38,14 +38,14 @@ Critérios gerais de escolha de identificador estão em [10-propriedades-e-crite
 2. **DEVE** tratar a ordem do identificador como ordem de alocação, não de confirmação. Porque: transações confirmam em ordem diferente da que alocaram.
 3. **DEVE** usar largura de 64 bits (ou maior) para identificadores internos novos de tabelas que crescem. Porque: 32 bits esgotam com lacunas e blocos bem antes do que a contagem de linhas sugere, e a migração de largura é cara.
 4. **DEVE** monitorar a ocupação da faixa (valor atual / máximo da largura) com alerta em limiares (por exemplo 50%, 70%, 85%) e projeção de data de esgotamento pela taxa de consumo. Porque: a exaustão deve virar tarefa planejada, não incidente.
-5. **DEVE** usar contador transacional, na mesma transação que grava o documento, quando regra de negócio ou norma exigir numeração sem lacunas. Porque: só o incremento atrelado ao commit é desfeito junto com a transação.
+5. **DEVE** usar contador transacional, na mesma transação que grava o documento, quando regra de negócio ou norma exigir numeração sem lacunas. A emissão DEVE ser idempotente por documento: repetir a chamada devolve o número já atribuído. Porque: só o incremento atrelado ao commit é desfeito junto com a transação, e a repetição após resposta perdida consumiria outro número.
 6. **DEVE** separar o número de negócio (sem lacunas, atribuído na emissão) do identificador técnico (chave, com lacunas, atribuído na criação). Porque: a serialização cara fica restrita ao momento da emissão e não ao ciclo de vida inteiro do registro.
 7. **DEVE** atribuir o número sem lacunas o mais tarde possível dentro da transação (último passo antes do commit) e manter a transação curta. Porque: a trava no contador dura até o commit, e tudo o que vem depois dela serializa.
 8. **DEVE** definir explicitamente o escopo do contador (tenant, série, ano, tipo) e criar uma linha de contador por escopo. Porque: cada escopo serializa só a si mesmo e a reinicialização anual ou por série é regra de negócio.
 9. **DEVE** tratar cancelamento em numeração sem lacunas como evento registrado: o número já emitido é mantido e o documento é marcado como cancelado ou inutilizado, nunca apagado, e a reutilização do número é proibida. Porque: a continuidade exigida é do conjunto de números, e a trilha de auditoria precisa explicar cada um.
 10. **DEVERIA** consumir sequencial por polling incremental ("id maior que o último") apenas com margem de segurança ou com marcador de confirmação (por exemplo, só ler ids abaixo do menor id de transação em aberto, ou usar um carimbo gravado no commit). Porque: o id alocado pode aparecer depois de ids maiores.
 11. **DEVERIA** usar alocação em blocos quando a taxa de geração tornar o contador central um gargalo e o consumidor aceitar lacunas. Porque: reduz as idas ao ponto de coordenação por um fator igual ao tamanho do bloco.
-12. **DEVERIA** dimensionar o bloco pela taxa de consumo por nó e pelo desperdício tolerável em reinício (bloco inteiro perdido). Porque: bloco grande reduz contenção e aumenta lacuna e consumo de faixa.
+12. **DEVERIA** dimensionar o bloco pela taxa de consumo por nó e pelo desperdício tolerável em reinício (bloco inteiro perdido). O tamanho fica livre para mudar se o alocador guarda o próximo valor; se guarda só o número do bloco (faixa = bloco × N), N é fixo. Porque: bloco grande reduz contenção e aumenta lacuna e consumo de faixa, e mudar N em `bloco × N` sobrepõe faixas já entregues.
 13. **DEVERIA** fazer todo escritor da mesma tabela usar o mesmo esquema de alocação (inclusive cargas em lote, scripts e outras aplicações). Porque: quem insere fora do esquema colide com faixas reservadas.
 14. **DEVERIA** reservar bit ou faixa para o nó de origem apenas se a divisão for estável (número de nós conhecido e fixo), e registrar a divisão como parte do contrato. Porque: reconfigurar faixas estáticas com dados já gerados é difícil.
 15. **EVITAR** expor identificador sequencial interno em superfície pública (URL, API, documento, protocolo) quando volume, ritmo ou ordem forem sensíveis. Porque: contiguidade revela volume e permite estimar o total e enumerar; usar identificador separado (ver [14-identificadores-expostos-e-legiveis](./14-identificadores-expostos-e-legiveis.md)).
@@ -92,6 +92,7 @@ Critérios gerais de escolha de identificador estão em [10-propriedades-e-crite
 - [ ] Nenhuma lógica de negócio ordena por id como se fosse ordem de confirmação.
 - [ ] Todos os escritores da tabela usam o mesmo esquema de alocação.
 - [ ] Contador sem lacunas é incrementado na mesma transação do documento e no fim dela.
+- [ ] Emitir duas vezes o mesmo documento, em sequência ou ao mesmo tempo, devolve o mesmo número e não avança o contador.
 - [ ] Cancelamento mantém o número e o registro; número não é reutilizado.
 - [ ] Largura do tipo e ocupação atual medidas; alerta ativo.
 - [ ] IDs sequenciais não aparecem em URLs ou respostas públicas sem autorização por objeto.
@@ -103,6 +104,7 @@ Critérios gerais de escolha de identificador estão em [10-propriedades-e-crite
 |---|---|
 | Relatório fiscal "pula" números e alguém tenta preencher manualmente | Separar número de negócio; usar contador transacional; registrar cancelados/inutilizados |
 | `max(numero) + 1` ou `count(*) + 1` para numerar | Linha de contador por escopo, travada na transação |
+| Documento já emitido muda de número, ou surge lacuna, depois de timeout e nova tentativa | Travar o documento, devolver o número existente se já emitido e só então tocar no contador |
 | Número de documento atribuído na criação do rascunho | Atribuir na emissão, no fim da transação |
 | Job incremental perde registros esporádicos | Ler apenas ids abaixo do limite confirmado, ou usar marcador de commit/log de mudanças |
 | Duplicata de número após "reaproveitar lacuna" | Proibir reuso; lacuna entre identificadores técnicos é aceita |
@@ -136,32 +138,42 @@ tabela documento(
 )
 
 função emitir(documento_id):
+  validar e preparar tudo que for caro (cálculos, regras, assinatura prévia)
   iniciar transação
-    validar e preparar tudo que for caro (cálculos, regras, assinatura prévia)
-    -- criar a linha do contador se não existir (idempotente), depois:
+    doc = SELECT ... FROM documento WHERE id_tecnico = documento_id FOR UPDATE
+    se doc.estado = emitido: retornar doc.numero     -- repetição: mesmo número, contador intacto
+    se doc.estado != rascunho: erro "documento não pode ser emitido"
+    se doc mudou desde a preparação: desfazer e preparar de novo
+    -- criar a linha do contador se não existir (inserir se ausente), depois:
     novo = incrementar_e_ler(
       UPDATE contador_documento
          SET ultimo_numero = ultimo_numero + 1
        WHERE escopo = (t, s, a)
        RETURNING ultimo_numero)       -- trava a linha até o commit
-    gravar documento.numero = novo; estado = emitido
+    linhas = UPDATE documento SET numero = novo, estado = emitido
+              WHERE id_tecnico = documento_id AND estado = rascunho
+    se linhas = 0: desfazer a transação e falhar     -- outro caminho mudou o estado sem a trava
   confirmar transação                 -- rollback desfaz também o incremento
+  retornar novo
 -- Ao desfazer, o número volta ao contador: sem lacuna.
+-- Resposta perdida após o commit: a repetição encontra "emitido" e devolve o mesmo número.
+-- Ordem de travas fixa, documento e depois contador, para não haver deadlock.
 -- Vazão por escopo ≈ 1 / duração da transação (do incremento ao commit).
 
 função cancelar(documento_id):        -- nunca apaga, nunca reusa o número
-  estado = cancelado; registrar motivo e autor
+  UPDATE documento SET estado = cancelado, motivo, autor
+   WHERE id_tecnico = documento_id AND estado = emitido   -- 0 linhas: já cancelado ou nunca emitido
 
 -- Alocação em blocos por nó (hi/lo)
-tabela alocador(nome, proximo_bloco inteiro64)
+tabela alocador(nome, proximo_valor inteiro64)
 
 função novo_bloco(tamanho):
-  hi = incrementar_e_ler(alocador, passo = 1)   -- uma ida ao ponto central
-  retorna faixa [hi * tamanho, hi * tamanho + tamanho - 1]
+  fim = incrementar_e_ler(alocador.proximo_valor, passo = tamanho)   -- atômico; uma ida ao ponto central
+  retorna faixa [fim - tamanho, fim - 1]        -- faixas nunca se sobrepõem, mesmo com tamanhos diferentes
 
 nó:
   faixa = novo_bloco(N); cursor = faixa.início
-  proximo_id():
+  proximo_id():                     -- sob exclusão mútua no processo
     se cursor > faixa.fim: faixa = novo_bloco(N); cursor = faixa.início
     retorna cursor++                -- local, sem coordenação
 -- Reinício do nó descarta o resto do bloco: lacuna esperada.

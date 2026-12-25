@@ -183,7 +183,7 @@ ESTRATÉGIA DE TESTES — sistema "pedidos"           versão 1.2   revisão: tr
 
 7. ORÇAMENTO
    análise estática + unidade: < 2 min | integração: < 10 min | topo: < 15 min
-   instabilidade tolerada: < 1% das execuções
+   instabilidade tolerada: < 1% das execuções do estágio vermelhas sem defeito (não 1% por teste; ver tópico 19)
 
 8. REVISÃO (cadência: trimestral e a cada mudança de arquitetura)
    para cada defeito escapado: componente, nível mais baixo que detectaria, causa

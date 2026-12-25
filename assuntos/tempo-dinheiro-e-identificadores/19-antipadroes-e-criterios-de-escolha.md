@@ -43,7 +43,7 @@ Este tópico é uma síntese para decisão e revisão. Não ensina cada técnica
 9. **DEVE** representar valor monetário como quantidade decimal exata ou inteiro na menor unidade, acompanhado da moeda, nunca como ponto flutuante binário. Porque: frações decimais simples não têm representação binária exata e o erro se acumula. Ver [06](./06-representacao-numerica-e-precisao-decimal.md) e [08](./08-modelagem-de-dinheiro.md).
 10. **DEVE** obter o número de casas decimais da tabela de moedas, não de constante global (zero, duas, três ou quatro casas existem). Porque: assumir duas casas quebra moedas sem subunidade e moedas com três casas.
 11. **DEVE** declarar uma única regra de arredondamento (modo, escala, momento) por tipo de cálculo e aplicá-la em um único lugar. Porque: componentes que arredondam de formas diferentes produzem centavos de divergência entre telas, extratos e conciliação. Ver [07](./07-arredondamento.md).
-12. **DEVE** distribuir (ratear) valores com algoritmo de alocação que preserva a soma exata (o resto vai para parcelas definidas), em vez de dividir e arredondar cada parte. Porque: dividir 100,00 em três partes arredondadas dá 99,99 ou 100,01.
+12. **DEVE** distribuir (ratear) valores com algoritmo de alocação que preserva a soma exata (o resto vai para parcelas definidas), em vez de dividir e arredondar cada parte. Porque: 100,00 em três partes arredondadas ao mais próximo soma 99,99, e 200,00 soma 200,01.
 13. **DEVE** impedir soma, subtração e comparação entre moedas diferentes sem conversão explícita, com taxa, data e fonte da taxa registradas. Porque: o tipo precisa tornar o erro impossível, não improvável. Ver [09](./09-multiplas-moedas-e-cambio.md).
 14. **DEVE** manter precisão maior em cálculos intermediários (taxas, juros, impostos unitários) e arredondar só no momento que a regra de negócio determina. Porque: arredondar cedo acumula erro; arredondar tarde demais diverge do documento emitido.
 15. **EVITAR** usar valor formatado, com símbolo e separadores, como representação de armazenamento ou de transporte entre serviços. Porque: separadores decimais variam por região e a leitura inverte milhar e fração.
@@ -110,7 +110,7 @@ Este tópico é uma síntese para decisão e revisão. Não ensina cada técnica
 | Se o texto é... | Faça | Senão |
 |---|---|---|
 | Chave técnica (código, enum, nome de campo) | Restrinja ao alfabeto ASCII e compare por bytes | Se aceita Unicode, normalize antes |
-| Texto livre exibido (descrição, comentário) | Preserve exatamente o que o usuário digitou; grave em forma canônica de composição única apenas se o produto precisar | Se há risco de ataque visual, aplique validação de confusáveis |
+| Texto livre exibido (descrição, comentário) | Normalize na entrada para a forma canônica de composição única (NFC) e preserve o resto como digitado ([16](./16-normalizacao-e-comparacao-de-texto.md), regras 2 e 3) | Se há risco de ataque visual, aplique validação de confusáveis |
 | Identificador digitado pelo usuário (login, e-mail, apelido) | Normalize + dobra de caixa + política de confusáveis; unicidade sobre a forma normalizada; guarde também a forma original | Se o sistema é só-ASCII por contrato, valide e rejeite o resto |
 | Busca textual | Índice sobre forma normalizada, sem acento e sem caixa conforme o idioma; mantenha o original | Para busca semântica ou por relevância, motor de busca dedicado |
 | Ordenação para exibição | Regra de ordenação do idioma do leitor | Ordem binária só para chaves técnicas |
@@ -179,7 +179,7 @@ Os casos abaixo definem o mínimo que um conjunto de testes deve conter. Como pr
 | Virada de ano, de século e semana do ano em torno de 1º de janeiro | Ano de calendário não é ano de semana |
 | Zona com deslocamento fracionário (meia hora ou 45 minutos) | Nenhum código supõe deslocamento em horas inteiras |
 | Mudança de regra de zona entre gravação e evento | Compromisso futuro recalculado com a regra nova |
-| Segundo intercalar e instantes muito antigos ou muito futuros | Faixa do tipo e política de segundo 60 |
+| Instante histórico com segundo 60 e instantes muito antigos ou muito futuros | Faixa do tipo e tratamento do segundo 60 na entrada |
 | Duas zonas distintas, mesmo deslocamento no mesmo instante | Identidade da zona não é deduzida do deslocamento |
 | Relógio de parede que recua durante medição | Duração medida nunca é negativa |
 | Intervalo que toca outro (fim de um = início de outro) | Fim exclusivo evita sobreposição falsa |
@@ -293,7 +293,7 @@ tabela lancamento
 
 tabela usuario
   login_original    texto (UTF-8)                     -- como digitou
-  login_chave       texto = dobra_caixa(normalizar(login_original))  -- único
+  login_chave       texto = nfc(dobra_caixa(nfc(login_original)))    -- único; função única de chave do tópico 16
 
 função derivar_instante(data_civil, hora_civil, zona, politica):
   candidatos = instantes_possiveis(data_civil, hora_civil, zona)   -- 0, 1 ou 2
@@ -302,6 +302,9 @@ função derivar_instante(data_civil, hora_civil, zona, politica):
   retornar candidatos[0]
 
 função ratear(total_menor_unid, n):
+  exigir n > 0
+  se total_menor_unid < 0:                                          -- estorno: ratear o módulo e devolver o sinal
+    retornar -ratear(-total_menor_unid, n)                          -- nega cada parte
   base  = total_menor_unid div n
   resto = total_menor_unid mod n
   partes = lista de n elementos, todos = base
@@ -317,10 +320,11 @@ função truncar_por_grafemas(texto, limite_grafemas, limite_bytes):
   retornar resultado
 
 -- Rotina diária (job): para cada compromisso com versao_regras antiga,
--- recalcular instante_derivado com derivar_instante e atualizar versao_regras.
+-- recalcular instante_derivado com derivar_instante e atualizar versao_regras,
+-- com atualização condicionada e aviso por tabela de saída (exemplo do tópico 02).
 ```
 
-Roteiro de teste mínimo: `ratear(100, 3)` soma 100; `ratear(1, 2)` soma 1; moeda sem subunidade com escala 0; compromisso na hora inexistente e na ambígua; login com acento composto e decomposto colidindo na mesma chave; truncar emoji composto sem cortá-lo.
+Roteiro de teste mínimo: `ratear(100, 3)` soma 100; `ratear(-100, 3)` soma -100; `ratear(1, 2)` soma 1; moeda sem subunidade com escala 0; compromisso na hora inexistente e na ambígua; login com acento composto e decomposto colidindo na mesma chave; truncar emoji composto sem cortá-lo.
 
 ## Referências
 

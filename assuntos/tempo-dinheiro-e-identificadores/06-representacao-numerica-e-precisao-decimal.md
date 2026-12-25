@@ -151,9 +151,13 @@ multiplicar(a, b):                                        // escalas somam
 
 dividir(a, b, escalaResultado, modo):                     // escala e modo são parâmetros obrigatórios
     // valor = a/b, com o expoente alvo explícito
+    exigir b.unidades != 0
     deslocamento = escalaResultado + b.escala - a.escala
-    numerador   = a.unidades * 10^deslocamento
-    retornar Valor(arredondar(numerador / b.unidades, modo), escalaResultado)
+    se deslocamento >= 0: n = a.unidades * 10^deslocamento;  d = b.unidades
+    senão:                n = a.unidades;                    d = b.unidades * 10^(-deslocamento)
+    sinal = sinal(n) * sinal(d)
+    (q, r) = quocienteEResto(|n|, |d|)                    // inteiros: o resto não se perde
+    retornar Valor(sinal * aplicarModo(q, r, |d|, sinal, modo), escalaResultado)   // compara 2r com |d|
 
 igual(a, b):                                              // igualdade por valor: normaliza a escala
     e = max(a.escala, b.escala)
@@ -182,6 +186,7 @@ afirmar(0.1 + 0.2 != 0.3)                                 // em binário
 afirmar(igual(somar(Valor(1,1), Valor(2,1)), Valor(3,1))) // 0,1 + 0,2 == 0,3 em escalado
 afirmar(lerComoPonto64("9007199254740993") != 9007199254740993)  // 2^53 + 1 se perde
 afirmar(igual(Valor(21,1), Valor(210,2)))                 // 2,1 e 2,10 são o mesmo valor
+afirmar(dividir(Valor(7350,4), Valor(1,0), 2, METADE_PARA_PAR) == Valor(74,2))   // reduzir escala não trunca
 ```
 
 ## Referências

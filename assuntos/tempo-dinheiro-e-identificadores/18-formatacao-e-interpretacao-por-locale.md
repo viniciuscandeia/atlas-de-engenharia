@@ -194,7 +194,9 @@ email.metadados = { locale, fuso, moeda: registro.moeda, versao_dados_locale }
 teste "formata moeda em pt-BR":
   partes = formatar_em_partes_moeda("1234.56", "BRL", "pt-BR")
   afirmar partes.tipos == [moeda, literal, inteiro, grupo, inteiro, decimal, fracao]
-  afirmar ler_decimal_digitado(montar(partes), "pt-BR") == decimal_exato("1234.56")
+  numero = juntar(partes de tipo inteiro, grupo, decimal ou fracao)     // sem símbolo da moeda nem espaço
+  afirmar ler_decimal_digitado(numero, "pt-BR") == decimal_exato("1234.56")
+  // ida e volta só como verificação de teste, nunca como serialização (regra 21)
 ```
 
 ## Referências

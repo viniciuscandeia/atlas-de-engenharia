@@ -214,11 +214,11 @@
    "ordem": 5,
    "slug": "relogio-como-dependencia",
    "titulo": "O relógio como dependência: parede, monotônico e tempo testável",
-   "escopo": "O uso do tempo corrente pelo código de aplicação: relógio de parede versus monotônico e qual usar para rótulo, medição, prazo e expiração; saltos, ajustes e retrocesso do relógio; segundo intercalar e diluição do segundo; relógio do cliente não confiável e tempo de autoridade do servidor; relógio injetável e tempo controlado em testes; tempo corrente único por requisição ou transação; expiração e validade calculadas com tolerância; testes de datas-limite (viradas de dia, mês, ano, transições de fuso).",
+   "escopo": "O uso do tempo corrente pelo código de aplicação: relógio de parede versus monotônico e qual usar para rótulo, medição, prazo e expiração; saltos, ajustes e retrocesso do relógio; segundo intercalar histórico e o UTC contínuo a partir de 2027; relógio do cliente não confiável e tempo de autoridade do servidor; relógio injetável e tempo controlado em testes; tempo corrente único por requisição ou transação; expiração e validade calculadas com tolerância; testes de datas-limite (viradas de dia, mês, ano, transições de fuso).",
    "perguntas_chave": [
     "Quando usar relógio de parede e quando usar monotônico?",
     "Como o código deve se comportar quando o relógio salta para frente ou para trás?",
-    "Como o segundo intercalar é tratado na prática e que incidentes ele já causou?",
+    "Que incidentes o segundo intercalar já causou e o que resta dele com o UTC contínuo?",
     "Por que injetar o relógio e como testar lógica dependente de tempo de forma determinística?",
     "Quando a hora do cliente pode ser usada e quando só a do servidor vale?",
     "Como evitar que uma mesma operação observe dois 'agoras' diferentes?"

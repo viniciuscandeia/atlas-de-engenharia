@@ -63,10 +63,10 @@ Este tópico não cobre: técnica de retentativa, backoff e prazo em si (ver `..
 ### Comportamentos embutidos
 
 23. **DEVE** embutir o que é correto em quase todos os usos e **DEVE** tornar configurável ou desligável tudo que tem custo, efeito colateral ou política de negócio. A tabela em Decisões classifica cada comportamento. Porque: embutir demais esconde custo (cobrança por tentativa); embutir de menos devolve o trabalho ao consumidor.
-24. **DEVE** retentar por padrão apenas falhas transitórias (falha de rede, esgotamento de tempo, 5xx de classes retentáveis, limitação de taxa) e apenas operações seguras: leituras, operações idempotentes por natureza, e escritas que levam chave de idempotência. **NÃO DEVE** retentar 4xx de validação ou autorização. Técnica de backoff: `../resiliencia-e-tolerancia-a-falhas/`. Porque: retentar escrita não idempotente duplica efeitos.
-25. **DEVE** respeitar a orientação de espera do servidor (cabeçalho de tempo de espera sugerido, ver [18](./18-contrato-de-rate-limiting-e-quotas.md)) acima do cálculo local de backoff, com teto máximo configurável, e **DEVE** aplicar jitter ao backoff local. Porque: o servidor sabe quando estará disponível; ignorar a orientação agrava a sobrecarga.
+24. **DEVE** retentar por padrão apenas falhas transitórias (falha de rede, esgotamento de tempo, 5xx de classes retentáveis, limitação de taxa, operação com a mesma chave ainda em andamento) e apenas operações seguras: leituras, operações idempotentes por natureza, e escritas que levam chave de idempotência. **NÃO DEVE** retentar 4xx de validação ou autorização. Técnica de backoff: `../resiliencia-e-tolerancia-a-falhas/`. Porque: retentar escrita não idempotente duplica efeitos.
+25. **DEVE** respeitar a orientação de espera do servidor (cabeçalho de tempo de espera sugerido, ver [18](./18-contrato-de-rate-limiting-e-quotas.md)) acima do cálculo local de backoff, e **DEVE** aplicar jitter ao backoff local. Se a espera sugerida passa do teto configurado ou do prazo restante, **NÃO DEVE** retentar antes da hora: devolve o erro com a espera sugerida. Porque: o servidor sabe quando estará disponível; retentar antes agrava a sobrecarga.
 26. **DEVE** limitar retentativas por número máximo e por prazo total, honrar cancelamento do chamador antes de cada tentativa, reposicionar corpos em fluxo (stream) no início antes de reenviar e atualizar qualquer cabeçalho que informe o prazo restante ao servidor. **DEVE** permitir desligar retentativas por completo. Porque: algumas APIs cobram por tentativa e alguns chamadores já têm sua própria política.
-27. **DEVE** gerar a chave de idempotência uma vez por operação lógica, no início, para toda operação de escrita que o contrato declare aceitá-la, e reenviar **a mesma chave** em cada retentativa (ver [12](./12-idempotency-keys.md)). **DEVERIA** permitir que o consumidor forneça a própria chave. Porque: sem a mesma chave, a retentativa vira nova operação.
+27. **DEVE** gerar a chave de idempotência uma vez por operação lógica, no início, para toda operação de escrita que o contrato declare aceitá-la, e reenviar **a mesma chave** em cada retentativa (ver [12](./12-idempotency-keys.md)). **DEVE** aceitar a chave do consumidor e documentar o limite da gerada: ela cobre só as tentativas daquela chamada. Repetir pelo chamador, por outro processo ou após reinício exige chave do consumidor, guardada junto da intenção de negócio. Porque: sem a mesma chave, a retentativa vira nova operação.
 28. **DEVE** manter o identificador de requisição do cliente estável entre retentativas e devolvê-lo em erros e logs. Porque: correlaciona tentativas nos logs do servidor com a chamada lógica.
 29. **DEVE** expor listagens paginadas como iterador idiomático (assíncrono quando a linguagem o tem) que busca a próxima página sob demanda, sem exigir manipulação manual de cursor no caso comum ([09](./09-paginacao.md)). **DEVE** permitir também iterar por página (para acessar metadados) e retomar de um cursor opaco, inclusive em outra máquina. **NÃO DEVERIA** oferecer método que carrega todas as páginas em memória nem iterador que faz uma requisição por item. Porque: carregar tudo estoura memória em coleções grandes; uma requisição por item multiplica a latência.
 30. **DEVE** modelar operação longa como objeto de acompanhamento (poller) com: estado atual (consulta síncrona não vai à rede), espera até a conclusão, cancelamento da operação se o servidor suportar, interrupção do acompanhamento sem cancelar a operação, sondagem manual, progresso se existir e serialização do estado para retomar depois ([13](./13-operacoes-de-longa-duracao.md)). Nomear métodos que o iniciam com prefixo que sinalize operação longa (`begin`/`start`). Porque: o consumidor precisa distinguir "iniciar" de "concluir".
@@ -77,7 +77,7 @@ Este tópico não cobre: técnica de retentativa, backoff e prazo em si (ver `..
 ### Erros
 
 34. **DEVE** mapear o formato de erro do contrato ([10](./10-formato-de-erro.md)) para uma hierarquia de erros tipados pequena e estável: erro base do SDK; erro de resposta do servidor com status, código de erro estável, mensagem, identificador de requisição e corpo; subtipos para classes que o chamador trata de forma diferente (não autenticado, proibido, não encontrado, conflito/pré-condição falhou, validação, limitação de taxa, indisponível); erro de rede e esgotamento de tempo distintos de erro do servidor. Porque: o consumidor decide ação por tipo, não por análise de texto.
-35. **DEVE** distinguir esgotamento de tempo sem resposta (resultado da operação desconhecido) de falha definitiva, e documentar que, para escritas, o primeiro caso exige consultar o estado ou repetir com a mesma chave de idempotência. Porque: tratar "desconhecido" como "falhou" leva a duplicação.
+35. **DEVE** distinguir esgotamento de tempo sem resposta (resultado da operação desconhecido) de falha definitiva, devolver nesse erro (e no de rede) a chave de idempotência e o identificador de requisição usados, e documentar que, para escritas, o caso exige consultar o estado ou repetir com essa mesma chave. Porque: tratar "desconhecido" como "falhou" leva a duplicação, e quem não recebe a chave gerada pelo SDK só consegue repetir com outra.
 36. **DEVE** lançar erro distinto para conflito e pré-condição falhou, e **NÃO DEVERIA** tratar "não modificado" em leitura condicional como erro. Porque: são resultados esperados do protocolo de concorrência ([11](./11-contrato-de-escrita-e-concorrencia.md)).
 37. **DEVE** incluir em mensagens de erro dados acionáveis (o que falhou, identificador de requisição, sugestão de configuração quando for o caso) sem vazar segredos. **EVITAR** criar tipo de erro novo quando o chamador não tem ação programática distinta. Porque: cada tipo novo é compromisso de compatibilidade.
 38. **DEVE** tratar campos desconhecidos em respostas como tolerados e valores desconhecidos de enumeração como valor "desconhecido" preservando o texto original, em vez de falhar na desserialização. Porque: o servidor pode evoluir de forma compatível ([14](./14-compatibilidade-e-evolucao-de-schema.md)) sem quebrar clientes já instalados.
@@ -202,7 +202,7 @@ cliente = ClienteDeServico(
         versao_da_api       = PADRAO_DESTE_RELEASE,   // fixável
         prazo_total         = 30s,
         prazo_conexao       = 5s,
-        max_tentativas      = 3,                       // 0 desliga
+        max_tentativas      = 3,                       // total de envios; 1 desliga a retentativa
         teto_de_espera      = 60s,
         id_de_aplicacao     = "meu-app",              // opcional, vai na identificação
         transporte          = null,                    // injetável
@@ -220,30 +220,35 @@ pipeline = [ identificacao_do_sdk, id_da_requisicao,
 funcao criar_pedido(corpo, opcoes):
     se contrato.aceita_idempotencia("criar_pedido"):
         chave = opcoes.chave_de_idempotencia ou novo_uuid()
-        cabecalhos["chave-de-idempotencia"] = chave   // mesma em toda tentativa
+        cabecalhos["chave-de-idempotencia"] = chave   // mesma em toda tentativa desta chamada
     id_req = novo_uuid()                               // idem: estável entre tentativas
     return pipeline.enviar(requisicao(corpo, cabecalhos, id_req))
 
 // 4. Política de retentativa
 funcao enviar_com_retentativa(req):
-    para tentativa em 1..max_tentativas + 1:
-        resp = proximo(req)                            // erro de rede também cai aqui
-        se nao retentavel(resp, req): retornar resp
-        se tentativa == max_tentativas + 1 ou cancelado() ou estourou(prazo_total):
-            retornar resp
-        espera = resp.espera_sugerida_pelo_servidor
-                 ou backoff_exponencial(tentativa) com jitter
-        dormir(min(espera, teto_de_espera))
+    para tentativa em 1..max_tentativas:
+        resp = proximo(req)                            // resposta ou falha de rede/tempo
+        se nao retentavel(resp, req) ou tentativa == max_tentativas ou cancelado():
+            retornar resultado(resp, req)
+        sugerida = resp.espera_sugerida se resp veio do servidor, senao nula
+        espera = sugerida ou minimo(backoff_exponencial(tentativa) com jitter, teto_de_espera)
+        se espera > teto_de_espera ou espera >= prazo_restante(req):
+            retornar resultado(resp, req)              // LimitacaoDeTaxa leva a espera sugerida
+        dormir(espera)
         req = reposicionar_corpo(req); atualizar_prazo_restante(req)
 
+// falha de rede ou tempo vira erro que carrega req.chave_de_idempotencia e req.id_requisicao
+
 retentavel(resp, req) =
-    (falha_de_rede ou resp.status em CLASSES_RETENTAVEIS ou resp.limitacao_de_taxa)
+    (falha_de_rede ou resp.status em CLASSES_RETENTAVEIS ou resp.limitacao_de_taxa
+     ou resp.code == OPERACAO_EM_ANDAMENTO)         // a tentativa anterior ainda executa; mesma chave
     e (req.e_leitura ou req.idempotente_por_natureza ou req.tem_chave_de_idempotencia)
 
 // 5. Erros tipados
 ErroDoSdk
- ├─ ErroDeRede, ErroDeTempoEsgotado        // resultado desconhecido em escritas
- └─ ErroDeResposta(status, codigo, mensagem, id_requisicao, corpo)
+ ├─ ErroDeRede, ErroDeTempoEsgotado(chave_de_idempotencia, id_requisicao)
+ │                                          // resultado desconhecido em escritas: repetir com esta chave
+ └─ ErroDeResposta(status, code, detail, id_requisicao, corpo)
      ├─ NaoAutenticado, Proibido, NaoEncontrado
      ├─ Conflito, PreCondicaoFalhou
      ├─ ValidacaoInvalida(campos[])
@@ -280,7 +285,7 @@ Tabela de comportamentos do SDK, para registrar no guia de design:
 
 | Comportamento | Embutido por padrão | Configurável | Desligável |
 |---|---|---|---|
-| Retentativa de leitura e de escrita com chave | sim | máximo, teto, classes | sim |
+| Retentativa de leitura e de escrita com chave | sim | total de envios, teto, classes | sim |
 | Retentativa de escrita sem chave | não | opt-in | n/a |
 | Respeito à espera sugerida | sim | teto | via desligar retentativa |
 | Geração da chave de idempotência | sim, em operações que a aceitam | chave própria | sim |

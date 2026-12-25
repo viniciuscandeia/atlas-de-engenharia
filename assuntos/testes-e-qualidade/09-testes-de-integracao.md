@@ -34,7 +34,7 @@ Este tópico trata principalmente da forma estreita, que é a que deve dominar o
 
 **Divergência de duplo.** Dublê de serviço vizinho só é confiável enquanto fiel ao real. Teste estreito com dublê deve ser acompanhado de verificação do dublê por contrato ([10-testes-de-contrato](./10-testes-de-contrato.md)).
 
-**Efeito eventual.** Resultado que aparece depois de um intervalo não determinístico (consumidor processa a mensagem, projeção é atualizada, cache expira). O teste não pode assumir quando; deve observar até a condição valer, com limite de tempo.
+**Efeito eventual.** Resultado que aparece depois de um intervalo não determinístico (consumidor processa a mensagem, projeção é atualizada, cache expira). O teste não pode assumir quando; deve observar até a condição valer, com limite de tempo. Asserção de ausência ("não houve segunda cobrança") exige antes um sinal positivo de que o trabalho terminou; sem ele, nenhum prazo a torna correta. Fila vazia não é esse sinal: a mensagem pode ter sido entregue e ainda estar em processamento.
 
 **Fora do escopo deste tópico.** Técnica de migrations: [banco-de-dados/15-migrations-de-schema](../banco-de-dados/15-migrations-de-schema.md). Compatibilidade entre serviços por contrato: [10-testes-de-contrato](./10-testes-de-contrato.md). Provisionamento de ambientes: ver [infraestrutura-e-runtime](../infraestrutura-e-runtime/).
 
@@ -50,7 +50,7 @@ Este tópico trata principalmente da forma estreita, que é a que deve dominar o
 8. **DEVE** confirmar a gravação no teste de persistência por uma leitura feita em unidade de trabalho e conexão separadas daquela que gravou. Porque: leitura na mesma sessão pode ser servida do cache de objetos e esconder falha de mapeamento ou de commit.
 9. **DEVE** esperar efeitos assíncronos por observação com limite de tempo: repetir a verificação em intervalo curto até que valha ou o prazo estoure, com mensagem de falha que nomeia a condição esperada. Porque: espera fixa ou é longa demais (suíte lenta) ou é curta demais (falha sob carga).
 10. **DEVE** deixar o prazo máximo de espera generoso (ordem de segundos a dezenas de segundos) e o intervalo de observação curto (dezenas a centenas de milissegundos). Porque: o teste passa assim que a condição vale, então prazo largo só custa tempo em caso de falha real.
-11. **DEVE** testar consumidores contra redelivery: processar a mesma mensagem duas vezes e verificar que o estado final é o mesmo. Porque: a maioria dos brokers entrega ao-menos-uma-vez.
+11. **DEVE** testar consumidores contra redelivery: processar a mesma mensagem duas vezes e verificar que o estado final é o mesmo, só depois de as duas entregas terminarem de ser tratadas. Porque: a maioria dos brokers entrega ao-menos-uma-vez.
 12. **DEVE** testar o caminho de falha do consumo: mensagem malformada seguida de válida (o consumidor continua), falha persistente (reentrada limitada e envio à fila de mensagens mortas, sem perda). Porque: é o comportamento que mais quebra em produção e o que menos se testa.
 13. **DEVE** usar nomes únicos de fila, tópico, bucket, chave de cache ou prefixo por teste (ou por execução) quando o recurso é compartilhado e não pode ser recriado barato. Porque: elimina colisão sem precisar de limpeza global.
 14. **DEVE** manter dados mínimos e explícitos em cada teste: criar apenas as linhas relevantes ao comportamento, com construtores de dados de teste ([13-dados-de-teste](./13-dados-de-teste.md)). Porque: seeds enormes compartilhados escondem a causa da falha e acoplam testes.
@@ -77,7 +77,7 @@ Este tópico trata principalmente da forma estreita, que é a que deve dominar o
 | O código sob teste abre suas próprias transações, confirma depois do commit (ouvintes pós-commit, outbox, consumidores) | Não use rollback; use limpeza por truncamento no início, ou banco/schema por teste | Transação revertida (mais rápida) |
 | Muitos testes, alto paralelismo, alto custo de truncamento | Schema ou banco por worker, com clone a partir de modelo já migrado | Uma instância serial com truncamento antes de cada teste |
 | Cada teste cria o recurso (fila, tópico, bucket) com nome único | Dispense limpeza global; remova no fim por conveniência | Limpe o recurso compartilhado antes de cada teste |
-| Efeito assíncrono observável por consulta ao estado ou por captura de mensagem de saída | Observação com limite de tempo e intervalo curto | Exponha ponto de sincronização de teste (sinal de conclusão, latch, contador) apenas se não houver estado observável |
+| Efeito assíncrono observável por consulta ao estado ou por captura de mensagem de saída | Observação com limite de tempo e intervalo curto | Exponha ponto de sincronização de teste (sinal de conclusão, latch, contador) apenas se não houver estado observável ou se a asserção for de ausência |
 | O consumidor puder ser acionado direto (handler chamado com a mensagem) | Teste a lógica do handler e o mapeamento da mensagem sem broker, e mantenha poucos testes com broker real para entrega, reentrega e mensagem morta | Teste tudo via broker real, com poucos cenários |
 | A suíte de integração passa de poucos minutos | Separe em camadas: estreita rápida a cada mudança, ampla/lenta no merge ou agendada | Otimize arranque e reuso de instância antes de cortar cobertura |
 | O fluxo cruza vários serviços reais | Teste amplo, em número mínimo (fumaça), em ambiente de teste | Prefira estreito com dublê verificado por contrato |
@@ -117,6 +117,7 @@ Este tópico trata principalmente da forma estreita, que é a que deve dominar o
 - [ ] Nenhum teste depende de ordem, de dados de outro teste ou de seed global opaco.
 - [ ] A limpeza ocorre no início (ou os dados são únicos), não só no fim.
 - [ ] Não há espera fixa; toda espera é observação com limite de tempo e mensagem de falha clara.
+- [ ] Toda asserção de ausência espera antes um sinal de término, e não "fila vazia".
 - [ ] Consumidor testado para reentrega (idempotência), mensagem malformada e falha persistente com fila de mensagens mortas.
 - [ ] Teste com rollback não está verificando algo que só acontece após commit.
 - [ ] Nomes de recursos compartilhados são únicos por teste ou por execução.
@@ -141,7 +142,8 @@ Este tópico trata principalmente da forma estreita, que é a que deve dominar o
 | Dublê de HTTP antigo e a integração real quebrou | Adicionar teste de contrato; atualizar dublê a partir do contrato |
 | Teste de integração roda contra ambiente compartilhado ou de produção | Mover para dependência efêmera local ou ambiente de teste dedicado |
 | Todas as combinações de regra de negócio passam pelo banco | Mover para unidade; deixar no banco só os casos que dependem de persistência |
-| Consumidor nunca testado com a mesma mensagem duas vezes | Teste de reentrega: duas entregas, estado idêntico |
+| Consumidor nunca testado com a mesma mensagem duas vezes | Teste de reentrega: duas entregas tratadas até o fim, estado idêntico |
+| Teste de reentrega passa com consumidor que cobra duas vezes | A asserção roda antes de a duplicata terminar; esperar as duas conclusões do tratador |
 | Mensagem venenosa trava a fila de testes | Teste que envia inválida seguida de válida e confirma que a válida foi processada |
 
 ## Exemplo agnóstico
@@ -192,7 +194,12 @@ before_all:
 before_each:
     fila = broker.criar_fila(nome="pedidos-" + id_unico())     // recurso por teste
     fila_morta = broker.criar_fila(nome="mortas-" + id_unico())
-    consumidor = iniciar_consumidor(fila, morta=fila_morta, max_tentativas=3)
+    tratadas = contador_por_id()
+    consumidor = iniciar_consumidor(fila, morta=fila_morta, max_tentativas=3,
+                                    ao_concluir = (msg) => tratadas.somar(msg.id))
+    // ao_concluir roda sempre que o tratador termina sem erro, também quando descarta a duplicata;
+    // na primeira entrega, isso é depois do commit do efeito;
+    // contar confirmações ao broker não serve se o consumidor confirmar antes de gravar
 
 // Espera sem sleep fixo
 funcao eventualmente(condicao, prazo=15s, intervalo=100ms, mensagem):
@@ -206,9 +213,9 @@ test "processa evento uma vez e é idempotente na reentrega":
     evento = evento_pedido_pago(id="E1", pedido="P1")
     fila.publicar(evento)
     fila.publicar(evento)                                       // duplicata
-    eventualmente(() => repo.status("P1") == PAGO, mensagem="P1 deve estar PAGO")
-    eventualmente(() => fila.vazia(), mensagem="fila deve esvaziar")
-    assert repo.contar_cobrancas("P1") == 1
+    eventualmente(() => tratadas.de("E1") >= 2, mensagem="as duas entregas de E1 devem terminar")
+    assert repo.status("P1") == PAGO
+    assert repo.contar_cobrancas("P1") == 1                     // consumidor não idempotente: 2 ou mais, sempre
 
 test "mensagem malformada não trava consumo":
     fila.publicar(bytes_invalidos())

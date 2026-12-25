@@ -73,7 +73,7 @@ Limites conhecidos da pesquisa: vários livros só tiveram a página da editora,
 | https://csrc.nist.gov/pubs/sp/800/142/final | 04 | Autoria e escopo da SP 800-142 |
 | https://www.cs.tufts.edu/~nr/cs257/archive/john-hughes/quick.pdf | 15 | QuickCheck: propriedades, geradores, distribuição, pré-condições |
 | https://www.cs.tufts.edu/~nr/cs257/archive/john-hughes/quviq-testing.pdf | 15 | Testes com estado e modelo, redução |
-| https://research.chalmers.se/publication/517894/file/517894_Fulltext.pdf | 15 | Cinco abordagens de propriedades, validade de gerador e redutor |
+| https://research.chalmers.se/publication/517894/file/517894_Fulltext.pdf | 15 | Cinco abordagens de propriedades, validade de gerador e redutor, eficácia por família com oito defeitos injetados (5.1, 5.2, Figs. 8 e 9) |
 | https://eprints.whiterose.ac.uk/110335/1/segura16-tse.pdf | 15 | Definição de relação metamórfica e problema do oráculo (trechos) |
 | https://research.google/pubs/state-of-mutation-testing-at-google/ | 16 | Mutação baseada em diff, nós áridos, uso em revisão de código (resumo) |
 | https://homes.cs.washington.edu/~mernst/pubs/mutation-effectiveness-fse2014.pdf | 16 | 357 defeitos reais, 73% acoplados, 17% não acoplados |
@@ -94,7 +94,7 @@ Limites conhecidos da pesquisa: vários livros só tiveram a página da editora,
 | https://conf.researchr.org/details/icst-2023/cciw-2023-papers/3/How-we-use-Hermetic-Ephemeral-Test-Environments-at-Google-to-reduce-Test-Flakiness | 14 | SUTs herméticos e efêmeros por teste, custo de subida, gravação e reprodução |
 | https://www.ida.liu.se/~TDDD04/labs/2019/exploratory_testing/stqe-sbtm.pdf | 23 | Bach, Session-Based Test Management: sessão, debriefing, métricas |
 | https://www.satisfice.com/download/session-based-test-management | 23 | Página do artigo sobre gestão por atividades |
-| https://sback.it/publications/icse2018seip.pdf | 24 | Sadowski et al.: expectativas, latência mediana, tamanho de mudança, tom |
+| https://sback.it/publications/icse2018seip.pdf | 24 | Sadowski et al.: expectativas, latência mediana, tamanho de mudança, número de revisores (menos de 25% com mais de um), rodadas de comentários (mais de 80% com no máximo uma), tom |
 | https://web.eecs.umich.edu/~weimerw/2018-481/readings/codereview.pdf | 24 | Bacchelli e Bird: defeitos como motivação, resultado em conhecimento e compreensão |
 | https://users.ece.utexas.edu/~miryung/teaching/EE379K-Spring2014/Papers/Paper%204.pdf | 24 | Rigby e Bird: práticas convergentes de revisão moderna |
 | https://rebels.cs.uwaterloo.ca/papers/msr2014_mcintosh.pdf | 24 | McIntosh et al.: cobertura e participação de revisão associadas a defeitos (resumo e conclusões) |
@@ -155,7 +155,6 @@ Limites conhecidos da pesquisa: vários livros só tiveram a página da editora,
 | https://hypothesis.works/articles/integrated-shrinking/ | 15 | Redução integrada versus por tipo |
 | https://hypothesis.works/articles/what-is-hypothesis/ | 15 | Banco de falhas, reprodutibilidade |
 | https://hypothesis.works/articles/hypothesis-pytest-fixtures/ | 15 | Fixtures por função versus por entrada gerada |
-| https://www.infoq.com/news/2020/02/property-based-testing-guide | 15 | Percentuais de eficácia por família de propriedade |
 | https://blog.acolyer.org/2014/10/21/coverage-is-not-strongly-correlated-with-test-suite-effectiveness/ | 17 | Segunda leitura do estudo ICSE 2014 |
 | https://www.hillelwayne.com/post/why-dont-people-use-formal-methods/ | 18 | Especificação leve e model checking |
 | https://engineering.fb.com/2018/11/21/developer-tools/predictive-test-selection/ | 20 | Modelo treinado sobre histórico, retreino, tratamento de intermitência |
@@ -185,12 +184,13 @@ Limites conhecidos da pesquisa: vários livros só tiveram a página da editora,
 | https://docs.pact.io/ | 10 | Contrato por exemplo, mensagens, só o consumido é testado |
 | https://docs.pact.io/getting_started/how_pact_works | 10 | Fluxo consumidor e provedor |
 | https://docs.pact.io/getting_started/provider_states | 10 | Estados do provedor |
-| https://docs.pact.io/getting_started/matching | 10 | Matching estrito e frouxo |
+| https://docs.pact.io/getting_started/matching | 10 | Matching estrito e frouxo; matcher de tipo com valor de exemplo devolvido ao consumidor |
 | https://docs.pact.io/pact_broker/can_i_deploy | 10 | Matriz de compatibilidade e decisão de implantar |
 | https://docs.pact.io/pact_broker/advanced_topics/pending_pacts | 10 | Contratos pendentes |
 | https://docs.pact.io/getting_started/comparisons | 10 | Prós e contras do dirigido pelo consumidor |
 | https://docs.pact.io/pact_nirvana | 10 | Rollout em etapas |
 | https://playwright.dev/docs/best-practices | 11 | Localizadores, auto-espera, isolamento, rastros |
+| https://playwright.dev/docs/test-use-options | 11 | Modos de gravação de rastro: reter só em falha, só na primeira repetição |
 | https://quii.gitbook.io/learn-go-with-tests/testing-fundamentals/scaling-acceptance-tests | 11 | Especificação, DSL, driver, sistema |
 | https://continuousdelivery.com/implementing/patterns/ | 11, 20 | Smoke tests, estágios do pipeline, estágio de commit de poucos minutos |
 | https://continuousdelivery.com/ | 11 | Página do livro Continuous Delivery (só título e formatos) |
@@ -235,7 +235,7 @@ Limites conhecidos da pesquisa: vários livros só tiveram a página da editora,
 - 12: Feathers (O'Reilly 403) e Meszaros inacessíveis; docs do ApprovalTests só com o shell da página.
 - 13: xunitpatterns e natpryce.com inacessíveis; só 3 fontes claramente independentes; trecho sobre schema por trabalhador sem página aberta.
 - 14: Hermetic Servers só comentários; HackerNoon é relato de experiência; limites de sandboxes de terceiros por conhecimento consolidado.
-- 15: livro de Hebert só sumário e geradores; PDFs lidos com pdftotext; percentuais por família vêm de um resumo do InfoQ.
+- 15: livro de Hebert só sumário e geradores; PDFs lidos com pdftotext; os percentuais 79% e 90% por família, vindos só do resumo do InfoQ (https://www.infoq.com/news/2020/02/property-based-testing-guide, vazio em nova consulta), foram retirados.
 - 16: nenhum livro lido (Ammann e Offutt por conhecimento consolidado); corpo do post de 2021 não recuperado; DeMillo 1978 não aberto.
 - 17: Code Coverage Best Practices sem corpo; Code Coverage at Google só resumo; Accelerate não aberto.
 - 18: PDF do CHESS ilegível; artigo AWS só resumo; DDIA não acessível.

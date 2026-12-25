@@ -70,6 +70,7 @@ Em ambos, **pausar ou interromper não desinstala nada**: quem já recebeu conti
 23. **EVITAR** planejar lançamento de data cravada (campanha, evento regulatório) com submissão na véspera. Porque: um dia de rejeição inviabiliza a data.
 24. **EVITAR** acoplar a versão mínima aceita pelo back-end ao dia do lançamento do aplicativo. Porque: a adoção é lenta e parcial; o contrato é discutido em [./23-convivencia-com-versoes-antigas-em-campo.md](./23-convivencia-com-versoes-antigas-em-campo.md).
 25. **EVITAR** compartilhar a mesma chave de assinatura entre ambientes de teste e produção, ou entre equipes sem necessidade. Porque: amplia a superfície de vazamento e impede revogação isolada.
+26. **DEVE** manter um calendário das exigências de base técnica de cada loja (versão alvo do sistema, versão das ferramentas de compilação, versão mínima de sistema, declarações obrigatórias) e subir a base com meses de folga. Porque: fora do prazo a loja recusa qualquer envio, inclusive a correção urgente de uma linha, e pode deixar de oferecer o aplicativo parado a usuários novos.
 
 ## Decisões
 
@@ -86,6 +87,7 @@ Em ambos, **pausar ou interromper não desinstala nada**: quem já recebeu conti
 | Chave de envio vazou ou foi perdida | Revogar via processo de recuperação da loja, emitir nova chave e auditar compilações recentes | Chave de assinatura própria vazada: abra incidente, planeje migração de chave suportada ou novo identificador de aplicativo, assumindo perda da base |
 | Distribuição para funcionários ou clientes específicos | Canal privado da loja ou gestão de dispositivos, conforme elegibilidade | Fora da loja só quando o ecossistema permitir e a organização assumir assinatura, atualização e confiança |
 | Primeira submissão, categoria regulada ou data comprometida | Submeta com semanas de folga; revisão da beta externa antes | Versões rotineiras: 2 a 3 dias de folga no mínimo no calendário do trem |
+| A loja anunciou nova versão alvo ou de ferramentas de compilação | Migração como item do trem, concluída meses antes do prazo | Perto do prazo: pedir extensão onde a loja oferece e suspender outras entregas até migrar |
 
 > Nota (posição minoritária): parte da indústria, ao operar com muitas equipes e infraestrutura de flags madura, lança a partir do tronco a cada commit aprovado (cadência contínua) e usa apenas controle remoto e liberação gradual para conter risco. A posição dominante em clientes móveis é o trem de cadência fixa, porque revisão, QA manual e curva de adoção impõem custo por versão que a cadência contínua multiplica. Outra divergência: parte dos autores prefere liberação gradual com calendário da loja (simples, sem decisão), outra prefere porcentagem manual (controle). Adote a manual quando o time tiver telemetria por versão e responsável de plantão; senão o calendário fixo é melhor que nada.
 
@@ -95,6 +97,7 @@ Em ambos, **pausar ou interromper não desinstala nada**: quem já recebeu conti
 
 **Ao planejar**
 
+- [ ] Prazos de base técnica de cada loja no calendário, com dono e data relida na fonte neste ciclo.
 - [ ] A estratégia de correção assume que não há reversão do binário instalado.
 - [ ] Cadência do trem definida, com data de corte, data de submissão e data de liberação publicadas em calendário compartilhado.
 - [ ] Folga para revisão incluída, inclusive para rejeição e reenvio.
@@ -211,3 +214,5 @@ perda_da_chave_de_envio -> solicitar redefinição à loja com prova de titulari
 - Apple Developer, "TestFlight overview" — https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/ — embasa: testadores internos (até 100) e externos (até 10.000), revisão da primeira compilação externa, expiração em 90 dias.
 - Apple Developer, "Apple Developer Enterprise Program" — https://developer.apple.com/programs/enterprise/ — embasa: distribuição corporativa só para funcionários, requisitos e alternativas.
 - Expo Docs, "EAS Update" — https://docs.expo.dev/eas-update/introduction/ — embasa: o que pode ir pelo ar (JS e recursos) e o que exige novo binário, versão de runtime, liberação gradual e republicação da versão anterior.
+- Google Play Console Help, *Target API level requirements* — https://support.google.com/googleplay/android-developer/answer/11926878 — embasa: exigência recorrente de versão alvo; desde 31/08/2026, envio novo ou atualização com alvo no nível 36, e aplicativo abaixo do nível 35 indisponível a usuários novos em sistemas mais recentes; extensão até 01/11/2026.
+- Apple Developer, *Upcoming requirements* — https://developer.apple.com/news/upcoming-requirements/ — embasa: desde 28/04/2026, envio só com as ferramentas e o SDK da versão 26; desde 09/09/2026, alvo mínimo de sistema 13 para aplicativos móveis.

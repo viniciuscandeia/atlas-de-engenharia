@@ -31,7 +31,7 @@ Dados exclusivos do dispositivo são o único caso em que perda é falha de prod
 
 **Durabilidade real.** "Gravei com sucesso" não significa "está em disco" nem "vai continuar lá". Há três camadas: a transação confirmou (pode estar apenas em memória do navegador), o dado chegou ao disco (queda de energia pode perdê-lo) e o dado sobrevive à política de despejo. Cada camada tem tratamento diferente.
 
-**Modelo de despejo por origem (navegador).** A unidade de armazenamento é a origem, e o despejo remove **todos** os dados da origem de uma vez, para evitar estado parcial inconsistente. Há dois modos: *melhor esforço* (padrão; o navegador pode despejar sob pressão de disco, em ordem de uso menos recente) e *persistente* (só o usuário remove; a concessão depende do navegador, que pode pedir permissão, negar ou conceder automaticamente por histórico de uso). Alguns navegadores aplicam ainda despejo proativo por política de privacidade: dados criados por script em site sem interação do usuário por cerca de sete dias podem ser apagados, com exceção de aplicativos instalados na tela inicial. Em plataformas móveis nativas o dado em diretório de dados do app persiste até a desinstalação, exceto diretórios de cache e temporários, que o sistema limpa.
+**Modelo de despejo por origem (navegador).** A unidade de armazenamento é a origem, e o despejo remove **todos** os dados da origem de uma vez, para evitar estado parcial inconsistente. Há dois modos: *melhor esforço* (padrão; o navegador pode despejar sob pressão de disco, em ordem de uso menos recente) e *persistente* (só o usuário remove; a concessão depende do navegador, que pode pedir permissão, negar ou conceder automaticamente por histórico de uso). Alguns navegadores aplicam ainda despejo proativo por política de privacidade: dados criados por script em site sem interação do usuário por cerca de sete dias podem ser apagados. O aplicativo instalado na tela inicial tem contador próprio de dias de uso, por isso não se espera que perca os dados por essa regra; isso não o protege da falta de espaço. Em plataformas móveis nativas o dado em diretório de dados do app persiste até a desinstalação, exceto diretórios de cache e temporários, que o sistema limpa.
 
 **Cotas.** Variam por navegador, por modo e por dispositivo, e são calculadas sobre o tamanho total do disco, não sobre o espaço livre. A estimativa de uso e cota retornada pela plataforma é aproximada e pode ser deliberadamente imprecisa. Estourar a cota faz a gravação falhar com erro específico; a maioria dos navegadores não pergunta ao usuário.
 
@@ -55,7 +55,7 @@ Dados exclusivos do dispositivo são o único caso em que perda é falha de prod
 14. **DEVE** garantir que o script do intermediário de requisições e o documento de entrada nunca sejam servidos por cache eterno, e que a atualização do script seja detectada por mudança de conteúdo. Porque: o cache do próprio mecanismo de atualização prende o usuário em versão antiga.
 15. **DEVE** limitar crescimento de caches preenchidos por resposta da rede (imagens, avatares) com política própria de limpeza (idade, tamanho ou quantidade). Porque: a ativação só remove caches de versões antigas, não entradas que cresceram dentro da versão atual.
 16. **DEVE** guardar segredos e chaves criptográficas no armazenamento protegido pelo sistema, e chaves de cifragem de dados locais sensíveis nele, nunca junto aos dados cifrados. Porque: chaves do cofre do sistema não saem do processo ou do hardware; arquivos comuns podem ser lidos em dispositivo comprometido ou cópia de backup.
-17. **DEVE** apagar, no encerramento de sessão, todo dado local ligado ao usuário (bancos, caches de resposta autenticada, arquivos, preferências por usuário, chaves do cofre e dados de memória), e fazê-lo também no caso de sessão expirada ou revogada. Porque: o dispositivo pode ser compartilhado e o próximo usuário não pode ver nem herdar dados.
+17. **DEVE** tratar o fim da sessão conforme a causa, seguindo a tabela "O que fazer quando a sessão termina": saída pedida apaga tudo, sessão expirada bloqueia e preserva o que só existe no dispositivo, revogação ou conta desativada apaga tudo sem exceção. Porque: o dispositivo pode ser compartilhado e o próximo usuário não pode ver nem herdar dados, mas apagar tudo numa simples expiração destrói trabalho que ninguém mais tem.
 18. **DEVE** separar dados por usuário (chave de partição ou banco por usuário) quando o app permitir trocar de conta. Porque: a limpeza fica completa e verificável, e a mistura entre contas deixa de ser possível.
 19. **DEVERIA** cifrar dados locais sensíveis que precisem existir no dispositivo, com chave guardada no cofre do sistema e, quando fizer sentido, exigência de autenticação do usuário para uso. Porque: reduz o dano de extração de arquivos e de backup.
 20. **DEVERIA** consultar estimativa de uso e cota antes de baixar volumes grandes para uso sem rede, e deixar o usuário escolher o que remover. Porque: a cota é imprevisível por dispositivo.
@@ -66,6 +66,16 @@ Dados exclusivos do dispositivo são o único caso em que perda é falha de prod
 25. **EVITAR** colocar dado do usuário em diretório de cache, temporário ou de recursos do app. Porque: o sistema pode limpar cache e temporários, e o pacote do app é somente leitura.
 26. **EVITAR** guardar segredo (senha, chave de API de servidor, material de assinatura) no pacote do app ou em armazenamento comum. Porque: o pacote é extraível e o armazenamento comum é legível em dispositivo comprometido.
 27. **EVITAR** esquema local em formato opaco sem versão (objeto serializado inteiro). Porque: qualquer alteração de campo vira migração manual sem rastreio e sem teste.
+
+### O que fazer quando a sessão termina
+
+| Causa | Como o cliente sabe | Apaga | Mantém |
+|---|---|---|---|
+| Saída pedida pela pessoa | Ação na interface | Tudo da conta: bancos, caches de resposta autenticada, arquivos, preferências, chaves do cofre, memória. Se há dado exclusivo não enviado, avisar antes e oferecer enviar, descartar ou cancelar a saída | Nada |
+| Sessão expirada | 401 com `code` de expiração, ou 401 sem causa reconhecida | Caches de resposta autenticada, credencial de sessão, memória | Dados exclusivos do dispositivo (rascunho, fila de envio) ligados ao id da conta e a chave que os cifra no cofre, sem acesso até a mesma conta entrar de novo |
+| Revogação, conta desativada ou sinal de comprometimento | 401 com `code` próprio, ou aviso do servidor | Tudo da conta, inclusive rascunhos e fila, sem perguntar | Nada |
+
+O estado bloqueado da sessão expirada tem quatro saídas: a mesma conta entra e os dados voltam; outra conta entra, e tudo da anterior é apagado antes; o prazo máximo definido pelo produto vence, e tudo é apagado; o servidor informa, na nova entrada, que a conta foi desativada, e vale a terceira linha. No navegador não há cofre do sistema: o rascunho preservado continua legível para quem controla o dispositivo, então dado sensível não entra nele.
 
 ### O que nunca guardar no dispositivo
 
@@ -98,7 +108,7 @@ Regra prática: se o dado não for necessário para operar sem rede e puder ser 
 | Dados locais não migram com segurança | Recriar a partir do servidor se recriáveis | Preservar cópia antiga com aviso |
 | Nova versão do app precisa ativar já | Oferecer "atualizar agora" e recarregar após pular a espera | Aguardar fechamento natural das abas |
 | Atualização do script do cache não chega | Garantir revalidação do script e do documento de entrada; nome do script estável | Forçar verificação periódica de atualização |
-| Há troca de conta no mesmo dispositivo | Partição por usuário e limpeza completa na saída | Um banco por usuário |
+| Há troca de conta no mesmo dispositivo | Partição por usuário e tratamento de fim de sessão pela causa (regra 17) | Um banco por usuário |
 
 > Nota (posição minoritária): parte dos autores recomenda pular a espera e assumir os clientes imediatamente em toda atualização, para eliminar versões antigas em campo. A posição dominante nas fontes é cautelosa: esse atalho mistura versões na mesma página e só é seguro quando os recursos são compatíveis entre versões ou quando o usuário aprova a troca.
 
@@ -116,7 +126,7 @@ Regra prática: se o dado não for necessário para operar sem rede e puder ser 
 - [ ] O esquema local tem versão, e a política de versões suportadas (quantas atrás) está definida.
 - [ ] A convivência de abas ou processos durante upgrade está definida (fechar conexões, aviso de recarga).
 - [ ] O cache de recursos tem nome versionado, prefixo próprio, lista de itens de pré-carga e política de atualização.
-- [ ] A rotina de encerramento de sessão lista todos os locais a limpar.
+- [ ] A rotina de fim de sessão lista todos os locais a limpar e distingue saída pedida, expiração e revogação; o prazo dos dados bloqueados está definido.
 - [ ] Segredos e chaves de cifragem ficam no cofre do sistema.
 
 **Ao revisar**
@@ -129,7 +139,7 @@ Regra prática: se o dado não for necessário para operar sem rede e puder ser 
 - [ ] O script do intermediário de requisições e o documento de entrada não ficam presos em cache de longa duração.
 - [ ] A ativação apaga caches antigos e só os do próprio prefixo.
 - [ ] Caches preenchidos por resposta da rede têm limite.
-- [ ] Logout, expiração e revogação apagam bancos, caches autenticados, arquivos e chaves.
+- [ ] Saída pedida e revogação apagam bancos, caches autenticados, arquivos e chaves; expiração apaga caches e credencial e mantém os dados exclusivos, com sua chave, inacessíveis até a mesma conta entrar (regra 17).
 - [ ] Nenhum segredo ou dado sensível em chave-valor comum, em cookie ou em log.
 - [ ] Arquivos grandes e recriáveis estão fora do backup.
 - [ ] Houve teste de despejo simulado (apagar o armazenamento com o app instalado) e de cota reduzida.
@@ -150,7 +160,8 @@ Regra prática: se o dado não for necessário para operar sem rede e puder ser 
 | Apagar "todos os caches" na ativação, derrubando outra aplicação do mesmo domínio | Filtrar por prefixo próprio |
 | Dado de usuário em diretório de cache do sistema, sumindo após limpeza | Diretório de dados do app, com backup se for do usuário |
 | Token ou dado pessoal visível em armazenamento comum | Cofre do sistema ou não persistir |
-| Logout só remove o token; dados da conta anterior aparecem para a próxima pessoa | Rotina completa de limpeza no encerramento de sessão |
+| Logout só remove o token; dados da conta anterior aparecem para a próxima pessoa | Rotina completa de limpeza na saída, na revogação e quando outra conta entra (regra 17) |
+| Sessão expira durante a noite e o rascunho não enviado some | Bloquear os dados exclusivos até a mesma conta entrar, sem apagá-los (regra 17) |
 | Chave de cifragem guardada ao lado do banco cifrado | Chave no cofre do sistema |
 | Suposição de que o armazenamento persiste porque "sempre persistiu" | Tratar como descartável; testar início com vazio |
 | Aba antiga bloqueia upgrade indefinidamente | Fechar conexão no evento de mudança de versão e avisar |
@@ -163,6 +174,7 @@ Pseudocódigo de abertura de banco local com migração encadeada, falha de cota
 ```text
 SCHEMA_ATUAL = 5
 MIGRACOES = {                       // chave: versão de origem
+  0: (db) -> criarEsquemaInicial(db),                // banco inexistente começa na versão 0
   1: (db) -> adicionarColuna(db, "pedido", "criado_em"),
   2: (db) -> criarTabela(db, "rascunho", [id, corpo, atualizado_em]),
   3: (db) -> dividirTabela(db, "contato", em: ["pessoa", "telefone"]),
@@ -172,11 +184,9 @@ MIGRACOES = {                       // chave: versão de origem
 funcao abrir():
   db = bancoLocal.abrir(nome, versaoDesejada = SCHEMA_ATUAL,
           aoPrecisarMigrar = migrar,
-          aoSerBloqueado = () -> avisar("feche outras abas"),
-          aoOutroContextoPedirUpgrade = () -> db.fechar())
-  se db.versaoNoDisco > SCHEMA_ATUAL:
-      retornar modoSeguro()          // app mais antigo que o dado: não alterar
-  retornar db
+          aoSerBloqueado = () -> avisar("feche outras abas"),   // continua sozinho quando fecharem
+          aoOutroContextoPedirUpgrade = () -> { db.fechar(); avisar("recarregue esta aba") })
+  retornar db                        // versão no disco maior que a pedida: a abertura falha com versaoMaior
 
 funcao migrar(db, versaoOrigem, versaoDestino):
   transacao(db) {
@@ -187,15 +197,18 @@ funcao migrar(db, versaoOrigem, versaoDestino):
   }
 
 funcao iniciar():
+  retomarFimDeSessao()
   tentar:
     db = abrir()
   falhar com semCaminho:
-    exportarExclusivosParaArquivo(rascunhos)    // preserva o que só existe aqui
-    recriarBanco()
-    reconstruirDoServidor()                     // dados recriáveis
+    antigo = bancoLocal.abrirSemMigrar(nome)
+    se nao exportarExclusivosParaArquivo(antigo): retornar modoSeguro()   // não apagar o que não foi salvo
+    recriarBanco(); db = abrir()                // cria o esquema inicial e migra até o atual
     avisarUsuario("alguns dados locais foram refeitos")
+  falhar com qualquer outro erro:               // versaoMaior (app mais antigo que o dado), disco, transação
+    retornar modoSeguro()                       // não toca no banco; usa a rede e memória e pede atualização
   se banco vazio e usuario autenticado:
-    reconstruirDoServidor()                     // pós-despejo ou primeira execução
+    reconstruirDoServidor()                     // primeira execução, recriação ou pós-despejo
   se existem dadosExclusivos e nao persistenciaConcedida:
     pedirPersistencia()                         // negação: segue, avisando se relevante
 
@@ -203,16 +216,43 @@ funcao gravar(db, registro):
   tentar:
     transacao(db) { db.inserir(registro) }
   falhar com cotaExcedida:
-    liberarEspaco(db, politica = "mais antigos primeiro", ate = 20%)
+    liberarEspaco(db, classes = [recriavel], politica = "mais antigos primeiro", ate = 20%)   // nunca exclusivos
     tentar de novo uma vez
     se falhar de novo: marcarModoDegradado(); avisar("sem espaço local")
 
-funcao encerrarSessao():
-  para cada banco em bancosDoUsuario: apagar(banco)
-  para cada cache em cachesAutenticados: apagar(cache)
-  apagarDiretorio(dadosDoUsuario)
-  cofre.removerChaves(usuario)
-  limparMemoria()                               // inclusive após expiração e revogação
+// causa: "saida" | "expirada" | "revogada"
+funcao encerrarSessao(causa, usuario):
+  se causa == "saida" e existem dadosExclusivosNaoEnviados(usuario):
+    escolha = perguntar("enviar agora", "descartar", "cancelar")
+    se escolha == "cancelar" ou (escolha == "enviar agora" e nao enviarTudo()): retornar   // continua na conta
+  gravarMarca({ usuario, causa, desde: agora() })   // antes de apagar: se o app fechar, retoma ao abrir
+  difundirParaOutrasAbas("sessao_encerrada")
+  aplicarMarca()
+
+funcao aplicarMarca():                          // repetível: apagar o que já foi apagado não é erro
+  m = lerMarca()
+  pararFilaEGravacoes(); fecharBancos(); limparMemoria()
+  apagar(cachesAutenticados(m.usuario)); apagar(credencialDeSessao)
+  se m.causa == "expirada" e agora() - m.desde <= PRAZO_BLOQUEADO:
+    retornar                                    // exclusivos e sua chave ficam; a marca impede o acesso
+  apagar(bancosDoUsuario(m.usuario)); apagarDiretorio(m.usuario); cofre.removerChaves(m.usuario)
+  removerMarca()                                // por último
+
+retomarFimDeSessao():             se lerMarca() existe: aplicarMarca()
+aoReceber("sessao_encerrada"):    pararFilaEGravacoes(); fecharBancos(); limparMemoria(); mostrarEntrada()
+
+aoReceber401(resposta, requisicao):
+  se requisicao.iniciadaEm < ultimaEntradaEm: repetir(requisicao); retornar   // outra aba já entrou de novo
+  revogada = resposta.code em CODIGOS_DE_REVOGACAO
+  se lerMarca() existe e nao revogada: retornar                               // já em tratamento
+  encerrarSessao(revogada ? "revogada" : "expirada", usuarioDaRequisicao(requisicao))
+
+aoEntrar(conta):                                // antes de abrir qualquer banco da conta
+  m = lerMarca()
+  se m existe e m.causa == "expirada" e m.usuario == conta.id e agora() - m.desde <= PRAZO_BLOQUEADO:
+    removerMarca()                              // rascunhos e fila voltam
+  senao se m existe:
+    gravarMarca({ ...m, causa: "saida" }); aplicarMarca()   // outra conta ou prazo vencido: apaga a anterior
 ```
 
 Ciclo do cache de recursos versionado:
@@ -231,7 +271,7 @@ aoAtivar:
   migrarBancoSeNecessario()                       // só o que não pôde ocorrer com a versão antiga ativa
 
 aoRequisitar(req):
-  se req é navegação: rede primeiro, cache como reserva, página offline por último
+  se req é navegação: rede com limite curto (ex.: 3 s), depois cache, depois página offline
   se req é recurso estático: cache primeiro
   se req é dado de API autenticado: rede; não cachear em cache compartilhado
   se req é imagem de resposta: cache e revalida em segundo plano; limitar tamanho
@@ -256,6 +296,7 @@ aoReceberMensagem("atualizar agora"):
 **Blogs**
 
 - web.dev e jakearchibald.com, citados pelos artigos acima como autoria dos textos (domínios de origem dos artigos; nenhum post adicional aberto).
+- WebKit, *Full Third-Party Cookie Blocking and More* — https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/ — embasa: despejo após sete dias de uso do navegador sem interação; contador próprio do aplicativo na tela inicial, sem expectativa de perda dos dados.
 
 **Sites/guias de referência**
 
@@ -265,3 +306,4 @@ aoReceberMensagem("atualizar agora"):
 - Android Developers, "Migrate your Room database" — https://developer.android.com/training/data-storage/room/migrating-db-versions — embasa: migração automática e manual, encadeamento por versão, esquemas exportados, teste de migração, recriação destrutiva como último recurso.
 - Android Developers, "Android Keystore system" — https://developer.android.com/privacy-and-security/keystore — embasa: cofre de chaves não exportáveis, vínculo a hardware, uso condicionado à autenticação do usuário.
 - Apple Developer, "File System Basics" (File System Programming Guide) — https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/FileSystemOverview/FileSystemOverview.html — embasa: diretórios do app, o que entra em backup, o que o sistema pode apagar (cache e temporário), exclusão de backup de arquivos recriáveis.
+- MDN, *IDBVersionChangeEvent: oldVersion* — https://developer.mozilla.org/en-US/docs/Web/API/IDBVersionChangeEvent/oldVersion — embasa: versão de origem 0 quando o banco ainda não existe.

@@ -71,9 +71,9 @@ relacionados: [apis-e-contratos/01-fundamentos-de-design-de-api-e-contrato, apis
 |---|---|---|
 | Poucos campos filtráveis, predicados de igualdade ou intervalo, combinados só por "e" | Parâmetros simples, um por campo; intervalos com par de limites explícitos | Avalie linguagem de filtro |
 | Clientes precisam de "ou", negação, agrupamento ou comparações variadas em vários campos | Linguagem de filtro textual com gramática formal, lista branca de campos e operadores, limites de tamanho | Mantenha parâmetros simples e adicione parâmetros por caso real |
-| Filtro é grande, aninhado ou gerado por máquina e excede limites de URL | Consulta com corpo estruturado (operação de leitura segura, documentada como tal) | Mantenha em parâmetros de URL, que são cacheáveis e auditáveis |
+| Filtro é grande, aninhado ou gerado por máquina e excede limites de URL | Consulta com corpo pelo método QUERY, se o caminho inteiro o suporta; senão, POST documentado como leitura ([03](./03-apis-orientadas-a-recursos.md), regra 24) | Mantenha em parâmetros de URL, que são cacheáveis e auditáveis |
 | Filtro serve a um caso de uso recorrente e nomeado | Atalho nomeado (visão ou consulta salva) em vez de ampliar a gramática | Deixe o cliente compor com os parâmetros existentes |
-| Há busca textual por relevância além do filtro exato | Parâmetro de busca separado; relevância como ordem especial documentada; veja [busca e indexação de texto](../banco-de-dados/INDICE.md) para a implementação | Use apenas filtros exatos e prefixos sobre campos indexados |
+| Há busca textual por relevância além do filtro exato | Parâmetro de busca separado; relevância como ordem especial documentada; veja [busca e indexação de texto](../componentes-comuns-de-produto/06-fundamentos-de-busca-textual.md) para a implementação | Use apenas filtros exatos e prefixos sobre campos indexados |
 | Cliente precisa só de alguns atributos de itens grandes | Seleção de campos por lista de caminhos, validada contra lista branca | Se a economia é irrelevante, devolva visão única |
 | Há dois ou três perfis de uso estáveis (lista, detalhe) | Visões nomeadas (resumida, completa) | Seleção livre se os perfis forem muitos e imprevisíveis |
 | Cliente precisa de relacionados na mesma resposta e o custo é controlável | Expansão por lista branca, profundidade 1, limite de caminhos | Devolva só identificadores e links; o cliente faz chamadas separadas |
@@ -131,8 +131,8 @@ relacionados: [apis-e-contratos/01-fundamentos-de-design-de-api-e-contrato, apis
 | Mudança de filtro entre páginas aceita sem erro | Vincular o token de continuação à consulta original |
 | Filtro por campo sensível retorna vazio versus não vazio para quem não pode ler | Aplicar autorização por campo antes de aceitar o filtro; tratar como campo não filtrável |
 | Contagem total exata em toda resposta | Opt-in e possivelmente aproximada |
-| Busca textual implementada como filtro de substring sem índice | Delegar a mecanismo de busca adequado e declarar o escopo (veja [23](../banco-de-dados/INDICE.md)) |
-| Consultas muito grandes forçando GET com URL enorme | Operação de consulta com corpo estruturado, mantendo semântica de leitura segura |
+| Busca textual implementada como filtro de substring sem índice | Delegar a mecanismo de busca adequado e declarar o escopo (veja [fundamentos de busca textual](../componentes-comuns-de-produto/06-fundamentos-de-busca-textual.md)) |
+| Consultas muito grandes forçando GET com URL enorme | Método QUERY com corpo; POST documentado como leitura onde ele não é suportado |
 | Linguagem de filtro a ponto de reimplementar o motor de consulta | Oferecer endpoint agregador ou estilo de [consulta em grafo](./05-apis-de-consulta-em-grafo.md) |
 
 ## Exemplo agnóstico
@@ -146,14 +146,15 @@ colecao: GET /chamados
 filtros:                      # lista branca, cada um com operadores e índice de apoio
   estado:        { tipo: enum[aberto, fechado], operadores: [=, em], indice: idx_estado_criado }
   prioridade:    { tipo: inteiro,   operadores: [=, >=, <=],         indice: idx_prioridade_criado }
+                 # na URL: prioridade=3, prioridade_min=3, prioridade_max=5
   criado_em:     { tipo: instante,  operadores: [>=, <],             indice: idx_criado }
   responsavel_id:{ tipo: id,        operadores: [=],                 indice: idx_responsavel_criado }
 
 ordenacao:
   chaves_permitidas: [criado_em, prioridade]
   padrao: "-criado_em"        # '-' = descendente
-  desempate: id               # implícito, sempre ascendente, não aparece no contrato
-  nulos: primeiro_ao_ascender
+  desempate: id               # implícito, na direção da última chave, não aparece no contrato
+  nulos: primeiro_ao_ascender # prioridade e criado_em não admitem nulo; ver regra 27 da paginação
 
 busca:
   parametro: q
@@ -186,7 +187,7 @@ erros:
 **Requisição de exemplo** (parâmetros simples):
 
 ```
-GET /chamados?estado=aberto&prioridade>=3&q=reembolso
+GET /chamados?estado=aberto&prioridade_min=3&q=reembolso
               &ordem=-prioridade,criado_em&campos=resumo&expandir=responsavel&limite=50
 ```
 
@@ -202,15 +203,17 @@ filtro = (estado = "aberto" OU estado = "pendente") E prioridade >= 3 E NAO resp
 function listar(requisicao, principal):
   rejeitar_se_parametro_desconhecido(requisicao.parametros, contrato)
   arvore = parsear_filtro(requisicao.filtro)            # parser formal, nunca texto cru
-  validar(arvore, contrato.filtros, limites)            # campos, operadores, tipos, tamanho
-  validar(requisicao.ordem, contrato.ordenacao, limites)
+  validar(arvore, contrato.filtros, limites, principal)  # campos, operadores, tipos, tamanho;
+                                                        # campo que o principal não lê = não filtrável
+  validar(requisicao.ordem, contrato.ordenacao, limites, principal)
   validar(requisicao.expandir, contrato.expansao, limites)
   validar(requisicao.campos, contrato.projecao)
 
   escopo = autorizar_leitura(principal, recurso)         # antes de filtrar
-  ordem_total = requisicao.ordem + [id]                  # desempate determinístico
-  pagina = consultar(escopo, arvore, ordem_total, limite, token_continuacao)  # parametrizado
-  verificar_token_corresponde_a_consulta(token_continuacao, arvore, ordem_total)
+  ordem_total = requisicao.ordem + [id na direção da última chave]    # desempate determinístico
+  verificar_token_corresponde_a_consulta(token_continuacao, arvore, ordem_total)   # antes de consultar
+  pagina = consultar(escopo, arvore, ordem_total, limite, token_continuacao)  # parametrizado; direções
+                                                        # mistas usam continuação expandida (paginação)
 
   itens = carregar_em_lote(pagina, expandir_validado, principal)  # evita N+1, checa permissão nos relacionados
   return projetar(itens, campos_validados)
@@ -236,6 +239,7 @@ function listar(requisicao, principal):
 
 **Sites/guias de referência**
 
+- IETF, *RFC 10008, The HTTP QUERY Method* — https://www.rfc-editor.org/rfc/rfc10008.html — embasa: consulta com corpo por método seguro, idempotente e cacheável.
 - Google AIP-160, Filtering — https://google.aip.dev/160 — embasa: um único campo de filtro textual, gramática formal, operadores lógicos e de comparação, navegação por caminho, erro de argumento inválido, limites documentados pelo serviço.
 - Google AIP-132, Standard methods: List (ordenação) — https://google.aip.dev/132 — embasa: lista de campos separados por vírgula, ascendente por padrão, descendente por sufixo, subcampos por ponto, adicionar é possível e remover é quebra, parâmetros iguais entre páginas.
 - Google AIP-157, Partial responses — https://google.aip.dev/157 — embasa: seleção de campos como parâmetro auxiliar opcional, omissão devolve tudo ou a visão padrão, mudar o padrão quebra o contrato, campos repetidos intermediários desencorajados.

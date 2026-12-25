@@ -11,7 +11,7 @@ relacionados: [testes-e-qualidade/07-dubles-de-teste, testes-e-qualidade/06-test
 
 **Por que testes convencionais falham aqui.** Um teste convencional executa uma intercalação de eventos (a que o escalonador e a rede produzirem naquela execução) e declara sucesso. Um defeito de concorrência só se manifesta em intercalações específicas, e o número de intercalações cresce de forma combinatória com o número de passos e de participantes. Rodar o mesmo teste mil vezes amostra quase sempre a mesma região do espaço, a mais provável. Os defeitos relevantes vivem nas regiões improváveis: uma preempção no ponto exato, uma mensagem atrasada mais que outra, um reinício entre duas escritas. Além disso, a observação perturba o experimento: log e depurador mudam o tempo e fazem o defeito sumir (o chamado "heisenbug").
 
-**Três problemas distintos, três famílias de técnica.**
+**Quatro problemas distintos, quatro famílias de técnica.**
 
 | Problema | Técnica | O que controla |
 |---|---|---|
@@ -65,7 +65,7 @@ Detalhes dos modelos em si ficam em [Modelos de consistência e consenso](../sis
 6. **DEVE** distinguir resultado indeterminado (timeout, conexão cortada) de falha definitiva ao registrar histórico, tratando o indeterminado como "pode ou não ter ocorrido". Porque: tratá-lo como falha gera falsos positivos, tratá-lo como sucesso gera falsos negativos.
 7. **DEVE** verificar o comportamento do sistema com um oráculo explícito (checker de histórico, invariante global, modelo de referência simples), nunca só com "não deu exceção". Porque: perda silenciosa e leitura obsoleta não lançam exceção.
 8. **DEVE** gerar cargas de teste com escritas identificáveis (valores únicos, listas anexáveis, contadores) quando o objetivo é verificar consistência. Porque: valores repetidos tornam a inferência de ordem ambígua e o verificador perde poder.
-9. **DEVE** fazer o teste falhar quando o sistema sob teste nunca chegou a exercitar a falha injetada ou o cenário (checagem de que a falha ocorreu, contadores de eventos, cobertura de pontos de injeção). Porque: teste "verde" em que a falha nunca disparou é pior que nenhum teste.
+9. **DEVE** fazer o teste falhar quando o sistema sob teste nunca chegou a exercitar a falha injetada ou o cenário (checagem de que a falha ocorreu, contadores de eventos, cobertura de pontos de injeção). Quando as falhas são sorteadas, checar por tipo no agregado da rodada de seeds, e não em cada seed. Porque: uma seed sem partição é sorteio legítimo; nenhuma partição em toda a rodada é gerador quebrado, e teste "verde" em que a falha nunca disparou é pior que nenhum teste.
 10. **DEVERIA** executar a simulação determinística em escala contínua (muitas seeds por execução de CI e uma busca longa noturna), guardando seeds que já falharam como regressão permanente. Porque: o poder vem do volume de cenários e a seed antiga protege contra reintrodução.
 11. **DEVERIA** rodar cenários com poucos nós (3 a 5 réplicas) e sequências curtas, em vez de clusters grandes. Porque: quase todos os defeitos se reproduzem em escala mínima e o espaço pequeno é explorável.
 12. **DEVERIA** tornar a simulação mais agressiva que a produção: falhas mais frequentes, correlacionadas (vários nós ao mesmo tempo), latências extremas, recursos escassos. Porque: eventos de uma em um milhão passam a ocorrer em minutos.
@@ -116,7 +116,7 @@ Fronteiras: chaos engineering em ambiente real fica em [Testes em produção](./
 
 - [ ] Nenhum teste usa sleep de tempo real nem depende de ordem não controlada.
 - [ ] Todo bloco de tratamento de erro tem teste que o executa por falha injetada (cobertura de ponto de injeção).
-- [ ] O teste confirma que a falha realmente ocorreu e que as operações foram exercitadas.
+- [ ] O teste (ou a rodada de seeds, se as falhas são sorteadas) confirma que cada tipo de falha realmente ocorreu e que as operações foram exercitadas.
 - [ ] Resultados indeterminados são registrados como tal no histórico.
 - [ ] Cargas usam escritas identificáveis quando se verifica consistência.
 - [ ] Contraexemplos são reduzidos (shrinking) e salvos como regressão determinística.
@@ -142,7 +142,8 @@ Fronteiras: chaos engineering em ambiente real fica em [Testes em produção](./
 | Especificação formal escrita uma vez e abandonada | Ligar a testes e revisá-la a cada mudança de protocolo |
 | Resultado verde do model checker tratado como garantia de produção | Registrar escopo (configuração, propriedades) e complementar com testes de implementação |
 | Detector de corrida desligado "porque é lento" | Rodar em pipeline próprio, não no ciclo rápido |
-| Falha injetada nunca dispara por erro no gerador | Contadores e asserção de que cada tipo de falha ocorreu |
+| Falha injetada nunca dispara por erro no gerador | Contadores e asserção, no agregado da rodada, de que cada tipo de falha ocorreu |
+| Simulação entrega evento antes ou depois do seu tempo virtual | Uma fila única para operações, falhas, temporizadores e entregas de rede; retirar sempre o menor tempo |
 
 ## Exemplo agnóstico
 
@@ -155,15 +156,17 @@ interface Ambiente { agora(); dormirAte(t); aleatorio(); enviar(de, para, msg); 
 function rodarSimulacao(seed, config):
     rng       = novoGerador(seed)
     relogio   = RelogioVirtual(inicio = 0)
-    rede      = RedeSimulada(rng, perda = config.perda, atrasoMax = config.atrasoMax)
+    agenda    = FilaDeEventos()          // única, ordenada por tempo virtual e ordem de inserção
+    rede      = RedeSimulada(rng, agenda, perda = config.perda, atrasoMax = config.atrasoMax)
+                                         // enviar() agenda a entrega; temporizadores dos nós também entram na agenda
     discos    = DiscosSimulados(rng, erroLeitura = config.pErroLeitura, escritaRasgada = config.pRasgada)
-    nos       = [criarNo(i, Ambiente(relogio, rede, discos, rng)) for i in 1..3]
-    historico = []
-    agenda    = FilaDeEventos()          // ordenada por tempo virtual
+    nos       = [criarNo(i, Ambiente(relogio, agenda, rede, discos, rng)) for i in 1..3]
+    historico = []; traco = []            // traco: cada evento despachado, com seu tempo
 
     // 1. gerador intercala operações de clientes e falhas, tudo derivado do rng
+    t = 0
     for passo in 1..config.passos:
-        t = relogio.agora() + rng.exponencial(config.mediaEntreEventos)
+        t = t + rng.exponencial(config.mediaEntreEventos)
         if rng.prob(config.pFalha):
             agenda.add(t, escolher(rng, [
                 ParticaoAleatoria(duracao = rng.faixa(1, 30)),   // inclui parcial e assimétrica
@@ -175,33 +178,41 @@ function rodarSimulacao(seed, config):
             ]))
         else:
             cliente = rng.escolha(config.clientes)
-            op = rng.prob(0.5) ? Escrever(chave = rng.escolha(CHAVES), valor = valorUnico()) : Ler(chave)
+            op = rng.prob(0.5) ? Escrever(chave = rng.escolha(CHAVES), valor = rng.valorUnico())
+                               : Ler(chave = rng.escolha(CHAVES))
             agenda.add(t, ExecutarOperacao(cliente, op))
 
     // 2. laço determinístico: nenhum sleep real, nenhum thread do sistema
-    while evento = agenda.proximo() or rede.temPendencias():
-        relogio.avancarPara(min(evento.tempo, rede.proximaEntrega()))
-        despachar(evento, nos, rede, historico)   // registra inicio/fim e resultado;
-                                                  // timeout => resultado INDETERMINADO
+    function processarAte(limite):
+        while agenda.temEventoAte(limite):
+            evento = agenda.retirarMenor()
+            relogio.avancarPara(evento.tempo)         // nunca volta, nunca pula um evento
+            traco.adicionar(evento)
+            despachar(evento, nos, rede, historico)   // registra inicio/fim e resultado;
+                                                      // timeout => resultado INDETERMINADO
+        relogio.avancarPara(limite)
+    processarAte(t)                                   // limite explícito: temporizador periódico nunca esvazia a agenda
 
     // 3. fim: cura tudo, aguarda convergência e lê estado final
-    curarFalhas(rede, nos); relogio.avancarPara(relogio.agora() + config.tempoDeAssentamento)
+    curarFalhas(rede, nos); processarAte(t + config.tempoDeAssentamento)
     estadoFinal = lerTodasAsChaves(nos)
 
     // 4. oráculos
     resultado = verificarLinearizabilidade(historico, modeloRegistro)   // indeterminado = pode ou não ter ocorrido
     invariantes = [todasReplicasConvergiram(estadoFinal), nenhumaEscritaConfirmadaPerdida(historico, estadoFinal)]
-    cobertura = contagemDeFalhasOcorridas()
-    assert cobertura.particoes > 0 and cobertura.reinicios > 0     // a falha realmente aconteceu
-    return {seed, resultado, invariantes, historico, cobertura}
+    cobertura = contagemDeFalhasOcorridas()           // por tipo; conta o efeito, não o agendamento
+    return {seed, resultado, invariantes, historico, traco, cobertura}
 
 // Execução em escala e reprodução
+total = contadorPorTipo()
 for seed in sequencia(0, N):                    // N grande, paralelo, noturno
     r = rodarSimulacao(seed, config)
+    total.somar(r.cobertura)
     if falhou(r):
         minimo = reduzirCenario(seed, config, r)  // remove ops e falhas enquanto a violação persistir
         salvarRegressao(minimo)                   // seed e configuração versionadas
         relatar(seed, minimo.historico, minimo.cicloDeDependencias)
+for tipo in TIPOS_DE_FALHA: assert total[tipo] > 0   // na rodada, não por seed: uma seed sem partição é legítima
 
 // Sanidade do próprio harness
 assert rodarSimulacao(42, c).traco == rodarSimulacao(42, c).traco   // mesma seed, mesmo traço

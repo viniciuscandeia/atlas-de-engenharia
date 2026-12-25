@@ -174,13 +174,16 @@ funcao buscarMetodos(pais): Lista<MetodoPagamento>
     retorna resposta.itens.mapear(item -> MetodoPagamento(item.id, item.rotulo, item.prov, pais))
 
 // 3. Lógica de interação reutilizável (sem marcação)
+// em produto real esta busca passa pela camada de cache do tópico 07; aqui só ilustra a separação
 funcao usarMetodos(pais)
-    estado = {metodos: [], carregando: verdadeiro, erro: nulo}
-    efeito(quando pais muda):
-        estado = {carregando: verdadeiro}
-        buscarMetodos(pais).entao(m -> estado = {metodos: m, carregando: falso})
-                          .senao(e -> estado = {erro: e, carregando: falso})
-        retorna limpeza: cancelarRequisicao()
+    estado = estadoLocal({fase: "carregando"})      // união fechada: carregando | falha | pronto
+    tentativa = estadoLocal(0)
+    efeito(quando tentativa muda):
+        pedido = buscarMetodos(pais)
+        pedido.entao(m -> estado = {fase: "pronto", metodos: m})
+              .senao(e -> estado = {fase: "falha", erro: e, recarregar})
+        retorna limpeza: pedido.cancelar()          // pedido cancelado não altera estado
+    recarregar = () -> { estado = {fase: "carregando"}; tentativa += 1 }
     retorna estado
 
 // 4. Apresentação pura: mesma entrada, mesma saída
@@ -193,16 +196,21 @@ componente ListaMetodos(metodos, selecionadoId, aoSelecionar)
 
 // 5. Orquestração: sem visual próprio, só liga as peças
 componente Pagamento(pais)
-    {metodos, carregando, erro} = usarMetodos(pais)
+    consulta = usarMetodos(pais)
     // estado mínimo: só o que o usuário escolheu
     selecionadoId = estadoLocal(nulo)
-    metodosComRegras = metodos.mapear(m -> m com ehPadrao = ehPadrao(m, pais))
 
-    se carregando: retorna Esqueleto()
-    se erro: retorna MensagemErro(erro, aoTentarNovamente = recarregar)
+    se consulta.fase == "carregando": retorna Esqueleto()
+    se consulta.fase == "falha":
+        retorna MensagemErro(consulta.erro, aoTentarNovamente = consulta.recarregar)
+
+    metodosComRegras = consulta.metodos.mapear(m -> m com ehPadrao = ehPadrao(m, pais))
+    selecaoValida = consulta.metodos.algum(m -> m.id == selecionadoId)     // derivado, não guardado
     retorna Secao(titulo = "Pagamento")
         ListaMetodos(metodosComRegras, selecionadoId, aoSelecionar = id -> selecionadoId = id)
-        BotaoConfirmar(habilitado = selecionadoId != nulo)
+        BotaoConfirmar(habilitado = selecaoValida)
+
+uso: Pagamento(pais = pais, chave = pais)           // trocar de país recria o componente: busca e seleção recomeçam
 
 // 6. Controlado e não controlado no mesmo componente reutilizável
 componente CampoTexto(valor?, valorInicial?, aoMudar?)

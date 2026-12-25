@@ -178,7 +178,7 @@ uso(janela = 30 dias):
     derivados:
         consumidores_ativos_por_versao
         operacoes_sem_chamada_na_janela              # candidatas a retirada
-        participacao_da_versao_nova                  # começar a comunicar perto de ~80%
+        participacao_da_versao_nova                  # aviso sai no anúncio; perto de ~70%, contato direto com o restante
         consumidores_que_ainda_usam_versao_antiga    # lista para contato direto
         tempo_ate_primeira_chamada_bem_sucedida      # qualidade da adoção
 ```

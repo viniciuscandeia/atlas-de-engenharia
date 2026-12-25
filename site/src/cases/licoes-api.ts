@@ -234,7 +234,7 @@ export const desenhoDeApi = {
       explanation: [
         'O status separa os dois mundos, como no módulo 1: **4xx**, o pedido tem um problema e repetir igual não adianta; **5xx**, a falha é nossa e pode valer tentar de novo. O 409 é "conflito": o horário existe, mas já foi tomado.',
         'O motivo vai no **código de erro para máquinas**, `horario_ocupado`, que é contrato e não muda. A frase continua lá, para quem está programando a integração, e o número da ocorrência é o protocolo do erro do módulo 3: o suporte o usa para achar o detalhe no log.',
-        'E o molde é um só, o **formato único de erro**: `{"codigo": "horario_ocupado", "mensagem": "Horário já reservado", "ocorrencia": "oc_3k9"}` para toda recusa, inclusive as que saem antes do código da reserva.',
+        'E o molde é um só, o **formato único de erro**: `{"type": "/erros/horario-ocupado", "status": 409, "code": "horario_ocupado", "title": "Horário já reservado", "instance": "oc_3k9"}` para toda recusa, inclusive as que saem antes do código da reserva. Os nomes em inglês são os do padrão da internet para erros de API (RFC 9457); só o `code` é acréscimo da Quadra Livre.',
       ],
       diff: [
         { op: '+', text: '409 com o código horario_ocupado' },
@@ -1997,7 +1997,7 @@ export const webhookEnviado = {
       explanation: [
         'O aviso nasce na mesma transação do cancelamento, na caixa de saída do módulo 7, e sai pelo trabalhador do módulo 4: o clube não espera ninguém. Cada parceiro tem a sua **fila por destino**, então o que está fora atrasa só a si mesmo.',
         'Quando a entrega falha, entra o **cronograma de reenvio**: a retentativa com pausa crescente do módulo 4, agora esticada para dias, 1 min, 5 min, 30 min, 2 h, depois a cada 12 h até 3 dias, cada pausa com um pouco de sorteio. Um 410 do parceiro quer dizer "não mande mais", e a Quadra Livre para.',
-        'O resto é o que a Raiz esperava do provedor, agora prometido no contrato: cada aviso leva a assinatura do webhook e o mesmo id do evento em todas as tentativas, e o contrato diz que ele pode chegar duas vezes e fora de ordem. É entrega pelo menos uma vez.',
+        'O resto é o que a Raiz esperava do provedor, agora prometido no contrato: cada aviso leva a assinatura do webhook e o mesmo id do evento em todas as tentativas, e o contrato diz que ele pode chegar duas vezes e fora de ordem, até dias depois. Por isso diz também por quanto tempo o parceiro guarda os ids já recebidos: os 3 dias de reenvio, mais o prazo em que ele pode pedir um reenvio à mão. É entrega pelo menos uma vez.',
       ],
       diff: [
         { op: '+', text: 'Uma fila de avisos por parceiro' },
@@ -2066,7 +2066,7 @@ export const webhookEnviado = {
       title: 'O que vai no aviso, e para onde',
       body: [
         'O aviso leva pouco: `{"tipo": "reserva.cancelada", "reserva": "rsv_8f3k2", "revisao": 7}`. Nada do nome do jogador nem do valor. O parceiro que quer o resto busca pela API, com a chave dele, e sempre lê o estado atual: se dois avisos chegarem fora de ordem, a busca resolve. Se o aviso for parar no lugar errado, ele não conta nada.',
-        'O endereço de destino é escolhido pelo parceiro, e é aí que mora a armadilha: um parceiro mal-intencionado cadastra `http://10.0.0.5/admin`, um endereço da rede interna da Quadra Livre, e o trabalhador, que está lá dentro, chama o painel de administração por ele. O envio sai por uma saída que recusa endereços internos, conferidos na hora de conectar, e não só no cadastro, porque o nome pode passar a apontar para outro lugar depois. Cada destino tem também o seu segredo de assinatura, trocado com duas chaves ativas, como a chave da lição 3.',
+        'O endereço de destino é escolhido pelo parceiro, e é aí que mora a armadilha: um parceiro mal-intencionado cadastra `http://10.0.0.5/admin`, um endereço da rede interna da Quadra Livre, e o trabalhador, que está lá dentro, chama o painel de administração por ele. O envio sai por uma saída que só aceita endereço público, conferido na hora de conectar, e não só no cadastro, porque o nome pode passar a apontar para outro lugar depois. Cada destino tem também o seu segredo de assinatura, trocado com duas chaves ativas, como a chave da lição 3.',
       ],
       conceitos: [
         {
@@ -2078,7 +2078,7 @@ export const webhookEnviado = {
         {
           id: 'destino-interno',
           termo: 'Endereço que aponta para dentro',
-          texto: 'Um endereço cadastrado por quem é de fora que leva à rede interna de quem envia (o banco, o painel de administração). O envio sai por uma saída que recusa endereços internos, conferidos na hora de conectar.',
+          texto: 'Um endereço cadastrado por quem é de fora que leva à rede interna de quem envia (o banco, o painel de administração). O envio sai por uma saída que só aceita endereço público, conferido na hora de conectar.',
           formas: ['endereços que apontam para dentro'],
         },
       ],

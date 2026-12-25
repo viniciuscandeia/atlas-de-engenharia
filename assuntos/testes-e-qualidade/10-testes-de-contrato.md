@@ -44,9 +44,9 @@ Escopo deste tópico: a técnica de teste que verifica compatibilidade entre par
 ## Regras
 
 1. **DEVE** usar teste de contrato quando duas partes têm ciclos de entrega independentes ou pertencem a equipes diferentes. Porque: é onde a quebra de compatibilidade acontece e onde o teste amplo é mais caro e menos informativo.
-2. **DEVE** verificar o contrato nos dois lados: o consumidor contra um dublê derivado do contrato e o provedor contra as expectativas registradas. Porque: verificar só um lado deixa dublê e implementação divergirem sem alarme.
+2. **DEVE** verificar o contrato nos dois lados: o consumidor contra um dublê derivado do contrato e o provedor contra as expectativas registradas. O teste do consumidor afirma o valor de exemplo que o dublê devolveu, já mapeado para o objeto do consumidor. Porque: verificar só um lado deixa dublê e implementação divergirem sem alarme, e afirmar só o tipo aprova um cliente que lê o campo errado.
 3. **DEVE** gerar o contrato a partir do código ou dos testes do consumidor, nunca mantê-lo à mão em paralelo. Porque: contrato manual deriva da realidade e vira documentação desatualizada.
-4. **DEVE** ser estrito nas requisições e frouxo nas respostas: valores exatos só onde o consumidor controla o dado; nas respostas verificar tipo e estrutura do que é efetivamente usado. Porque: expectativa rígida de resposta quebra o provedor por mudança inofensiva e gera atrito entre equipes.
+4. **DEVE** ser estrito nas requisições e frouxo nas respostas: valores exatos só onde o consumidor controla o dado; na verificação do provedor, checar das respostas só tipo e estrutura do que é efetivamente usado. Porque: expectativa rígida de resposta quebra o provedor por mudança inofensiva e gera atrito entre equipes.
 5. **DEVE** ignorar campos extras na resposta durante a verificação. Porque: outros consumidores podem depender deles e adição compatível não pode falhar o contrato.
 6. **DEVE** declarar no contrato só o que o consumidor realmente usa. Porque: cada campo declarado é um compromisso que trava a evolução do provedor.
 7. **DEVE** manter cada interação verificável de forma isolada, sem depender de outra interação executada antes. Porque: dependência entre interações recria a fragilidade dos testes de integração.
@@ -99,7 +99,9 @@ Escopo deste tópico: a técnica de teste que verifica compatibilidade entre par
 **Ao revisar**
 
 - [ ] O contrato é gerado pelos testes do consumidor e declara só o que é usado?
-- [ ] Respostas verificam tipo e estrutura, não valores literais desnecessários?
+- [ ] A verificação do provedor checa tipo e estrutura das respostas, não valores literais desnecessários?
+- [ ] O teste do consumidor afirma o valor de exemplo do contrato, e falharia se o cliente lesse outro campo ou caísse em valor padrão?
+- [ ] Dinheiro aparece como valor decimal em texto mais moeda, nunca como "número"?
 - [ ] Cada interação roda sozinha, sem depender de outra?
 - [ ] Estados do provedor descrevem dados do provedor e têm nomes estáveis?
 - [ ] Verificação do provedor roda no pipeline dele e é disparada por contrato novo ou alterado?
@@ -114,6 +116,7 @@ Escopo deste tópico: a técnica de teste que verifica compatibilidade entre par
 | Sinal observável | Correção |
 |---|---|
 | Contrato com todos os campos e valores literais da resposta; provedor quebra a cada ajuste inofensivo | Verificar tipo e estrutura; declarar só o consumido; ignorar campos extras |
+| Teste do consumidor só afirma "é número" ou "não é nulo" | Declarar exemplo com casamento por tipo e afirmar o valor do exemplo |
 | Contrato escrito à mão e desatualizado em relação ao código | Gerar a partir dos testes do consumidor |
 | Interações que só passam em sequência (criar, depois consultar) | Isolar cada uma com estado do provedor apropriado |
 | Estados do provedor numerosos, com nomes que carregam dados do consumidor | Reduzir a poucos estados que descrevem o provedor |
@@ -139,15 +142,19 @@ Cenário: serviço de pedidos (consumidor) lê preço de um serviço de catálog
 test "obtém preço de produto existente":
   contrato.dado("produto P1 existe")                      # estado do provedor
   contrato.quando(GET "/produtos/P1")
-  contrato.entao(status 200, corpo { id: texto, preco: numero })   # tipos, não valores
+  contrato.entao(status 200, corpo {
+      id:    tipo(texto, exemplo "P1"),
+      preco: { valor: formato(decimal em texto, 2 casas, exemplo "10.50"),
+               moeda: formato(3 letras maiúsculas, exemplo "BRL") } })
+  # o dublê devolve o exemplo; a verificação do provedor checa só tipo e formato
   dublê = contrato.iniciarDublê()
   preco = clienteCatalogo(dublê).preco("P1")
-  afirmar preco é número
+  afirmar preco == Dinheiro("10.50", "BRL")               # campo errado ou valor padrão 0 falha aqui
 
 # o contrato resultante é publicado com: consumidor=pedidos, versão=<commit>, branch=<b>
 
 # 2. Verificação do provedor (catálogo) — no pipeline dele
-estado "produto P1 existe": inserir produto{id:"P1", preco:10}
+estado "produto P1 existe": inserir produto{id:"P1", preco:{valor:"10.50", moeda:"BRL"}}
 verificar(contratosPublicadosPara("catalogo"), alvo=catalogoEmExecuçãoLocal)
 publicarResultado(provedor=catalogo, versão=<commit>)
 # campos extras na resposta são ignorados; só id e preco são checados
@@ -155,12 +162,15 @@ publicarResultado(provedor=catalogo, versão=<commit>)
 # 3. Mensagem — lado provedor (pedidos produz evento)
 test "gera PedidoConfirmado":
   mensagem = servicoDePedidos.montarEventoConfirmado(pedido(id="O1"))   # lógica de domínio
-  contrato.afirmar(mensagem, { tipo: "PedidoConfirmado", pedidoId: texto, total: numero })
+  contrato.afirmar(mensagem, { tipo: "PedidoConfirmado", pedidoId: tipo(texto, exemplo "O1"),
+                               total: { valor: formato(decimal em texto, 2 casas, exemplo "21.00"),
+                                        moeda: formato(3 letras maiúsculas, exemplo "BRL") } })
 
 # 3b. Mensagem — lado consumidor (faturamento trata evento)
 test "trata PedidoConfirmado":
   faturamento.tratar(mensagemDoContrato)                  # sem broker
-  afirmar fatura criada
+  fatura = faturamento.faturaDoPedido("O1")
+  afirmar fatura.total == Dinheiro("21.00", "BRL")
 
 # 4. Decisão no pipeline, após build e antes de implantar
 se naoPodeImplantar(aplicacao="pedidos", versao=<commit>, ambienteAlvo="producao"):
@@ -168,6 +178,8 @@ se naoPodeImplantar(aplicacao="pedidos", versao=<commit>, ambienteAlvo="producao
 implantar
 registrarImplantacao(aplicacao="pedidos", versao=<commit>, ambiente="producao")
 ```
+
+Dinheiro vai como decimal em texto mais moeda, conforme [convenções de representação de dados](../apis-e-contratos/07-convencoes-de-representacao-de-dados.md): "número" aceitaria ponto flutuante.
 
 Fluxo: o consumidor publica contrato; o provedor verifica e publica resultado; a consulta cruza o contrato da versão a implantar com os resultados das versões presentes no ambiente alvo; o registro de implantação mantém a matriz fiel.
 
@@ -191,7 +203,7 @@ Fluxo: o consumidor publica contrato; o provedor verifica e publica resultado; a
 - Documentação do Pact, página inicial — https://docs.pact.io/ — embasa: contrato por exemplo, só o consumido é testado, mensagens como objeto de teste, distinção do teste de conformidade com especificação.
 - Documentação do Pact, como funciona — https://docs.pact.io/getting_started/how_pact_works — embasa: teste do consumidor contra dublê, replay na verificação do provedor, estados do provedor, mensagens e separação porta/adaptador.
 - Documentação do Pact, estados do provedor — https://docs.pact.io/getting_started/provider_states — embasa: estados como precondições do provedor, isolamento entre interações, estado descreve o provedor.
-- Documentação do Pact, regras de correspondência — https://docs.pact.io/getting_started/matching — embasa: estrito em requisições e frouxo em respostas, campos extras ignorados, evitar dados aleatórios, excesso de matchers como mau cheiro.
+- Documentação do Pact, regras de correspondência — https://docs.pact.io/getting_started/matching — embasa: estrito em requisições e frouxo em respostas, matcher de tipo com valor de exemplo (o dublê devolve o exemplo ao consumidor, o provedor é verificado só pelo tipo), campos extras ignorados, evitar dados aleatórios, excesso de matchers como mau cheiro.
 - Documentação do Pact, can-i-deploy — https://docs.pact.io/pact_broker/can_i_deploy — embasa: matriz de compatibilidade, registro de implantações, versão exata, resolução automática de dependências, modo dry run.
 - Documentação do Pact, pacts pendentes — https://docs.pact.io/pact_broker/advanced_topics/pending_pacts — embasa: contrato pendente não quebra o build do provedor.
 - Documentação do Pact, comparações — https://docs.pact.io/getting_started/comparisons — embasa: vantagens e limites do dirigido pelo consumidor frente a abordagens dirigidas pelo provedor.

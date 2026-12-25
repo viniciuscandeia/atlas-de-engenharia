@@ -117,7 +117,7 @@ data: 2026-12-24
 - **Consequência:** nenhuma regra fica errada (diluição uniforme e relógio monotônico continuam valendo), mas o leitor não sabe que o risco tem data para sair de cena nem que o cenário que resta até lá inclui o segundo intercalar negativo, que o texto cita só como "em teoria".
 - **Correção:** uma frase em Conceitos: "A CGPM decidiu em 2022 ampliar a tolerância UT1−UTC até 2035; até lá, mantenha a política uniforme e teste também o caso de segundo removido."
 - **Fonte:** BIPM, Resolução 4 da 27ª CGPM (2022), https://www.bipm.org/en/cgpm-2022/resolution-4 (aberta nesta revisão).
-- **Destino:** aplicado em parte, com correção diferente da proposta: a Resolução 4 de 2022 foi revista pela Resolução 5 da 28ª CGPM (2026), que torna o UTC contínuo em 20 de maio de 2027 com tolerância de 3 600 s; é isso que o 02 diz agora. Falta em assuntos/tempo-dinheiro-e-identificadores/01-modelo-de-tempo-e-tipos-temporais.md (linha 33) e 05-relogio-como-dependencia.md (linha 18): registrar a mesma data. O 03 daquela pasta não contradiz.
+- **Destino:** aplicado, com correção diferente da proposta: a Resolução 4 de 2022 foi revista pela Resolução 5 da 28ª CGPM (2026), que torna o UTC contínuo em 20 de maio de 2027 com tolerância de 3 600 s; é isso que o 02 diz agora. A mesma data foi registrada depois em assuntos/tempo-dinheiro-e-identificadores, tópicos 01, 03, 05, 13 e 19. O 03 daquela pasta não contradiz.
 
 ### A17 · baixa · [verificável] · `21-consistencia-de-dados-entre-regioes.md` › Referências (Abadi, 2019)
 - **Problema:** a anotação da referência diz "escritas por consenso entre continentes **não passam de** ~100 ms", que em português se lê como teto ("no máximo 100 ms"). A fonte afirma o contrário: 100 ms é piso.

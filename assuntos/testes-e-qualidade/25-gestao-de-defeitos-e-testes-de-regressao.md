@@ -172,8 +172,9 @@ Relato → caso mínimo → localização → teste vermelho → correção → 
 # 1. Relato acionável (campos mínimos)
 id:           D-1042
 resumo:       total do pedido incorreto com desconto e item de quantidade zero
-passos:       1) criar pedido com itens [A:q=2, B:q=0]; 2) aplicar cupom "10%"; 3) calcular total
-observado:    total = -3.40   (erro literal: nenhum; valor negativo)
+passos:       1) criar pedido com itens [A: 2 x 1.80, B: 0 x 9.90, C: 5 x 0.70, D: 1 x 3.90];
+              2) aplicar cupom "10%"; 3) calcular total
+observado:    total = -2.60   (erro literal: nenhum; valor negativo)
 esperado:     total >= 0
 ambiente:     versão 2.14.0, banco relacional, fuso horário UTC
 frequência:   100% com esse pedido
@@ -181,9 +182,10 @@ hipótese:     (rotulada) arredondamento do cupom
 
 # 2. Redução automática do caso
 funcao falha(itens):  return calcular_total(itens, cupom="10%") < 0
-itens = [A:q=2, B:q=0, C:q=5, D:q=1]         # caso original, falha
+itens = [A: 2 x 1.80, B: 0 x 9.90, C: 5 x 0.70, D: 1 x 3.90]   # o pedido do relato, falha
+                                             # linhas: 0.20, -3.40, 0.10, 0.50 -> total -2.60
 reduzir(itens, falha)  # remove elementos; mantém remoção se falha continua
-resultado minimo: [B:q=0]                     # nenhum elemento restante pode ser removido
+resultado minimo: [B: 0 x 9.90] -> -3.40      # nenhum elemento restante pode ser removido (lista vazia dá 0)
 
 # 3. Localização no histórico
 bom = versao "2.10.0" ; ruim = "2.14.0"      # n candidatas ~ 120 -> ~7 execuções
@@ -191,24 +193,26 @@ para cada versao candidata no ponto médio:
     aplicar teste de reprodução (fora da versão)  # regra 15
     se não compila ou sobe -> marcar intestável
     se falha -> ruim = ponto; senão bom = ponto
-primeira versão ruim: mudança "ignorar linhas com preço unitário nulo" (introduziu divisão por quantidade)
+primeira versão ruim: mudança "desconto mínimo de 3.40 por linha com cupom"
+    desconto = max(10% da linha, 3.40)        # linha de valor 0 recebe 3.40 de desconto -> -3.40
 
 # 4. Teste que falha antes da correção (nível de unidade)
 teste "total_com_cupom_nao_e_negativo_para_item_de_quantidade_zero":
-    itens = [B:q=0]
+    itens = [B: 0 x 9.90]
     total = calcular_total(itens, cupom="10%")
     afirmar total == 0                         # hoje: -3.40 -> VERMELHO pelo motivo certo
-    # generalização (regra 23): q=0 com e sem cupom, q=1, quantidades negativas rejeitadas
+    # generalização (regra 23): q=0 com e sem cupom, linha entre 0 e 3.40, q=1, quantidades negativas rejeitadas
 
 # 5. Correção na causa (não no ponto de uso)
-em calcular_desconto: tratar base zero antes da divisão (retornar 0)
+em calcular_desconto: desconto = min(max(10% da linha, 3.40), valor da linha)
+                                             # caso mínimo -> 0; pedido do relato -> 0.80
 # NÃO FAZER: em exibir_total: se total < 0 então total = 0   (sintoma)
 rodar teste -> VERDE; rodar suíte; reverter a correção -> teste volta a VERMELHO
 
 # 6. Análise de escape (sem culpado, sistema como sujeito)
 camada mais cedo que deveria pegar: testes de unidade do cálculo de desconto
 decisão: um teste comum, no nível de unidade, poderia ter pego; não existia -> LACUNA DE TESTE
-ativo de prevenção: teste de propriedade "total >= 0 para quaisquer itens e cupom"
+ativo de prevenção: teste de propriedade "0 <= total <= subtotal para quaisquer itens e cupom"
 conferência: ativo falha na mudança que introduziu o defeito: sim
 agrupamento: componente=preço; origem=codificação; nível devido=unidade
 ```

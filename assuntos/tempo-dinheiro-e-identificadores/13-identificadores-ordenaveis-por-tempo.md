@@ -59,7 +59,7 @@ A RFC recomenda contador de 12 a 42 bits, tratamento de estouro (esperar o tempo
 4. **DEVE** comparar IDs como bytes sem sinal ou como texto em ordem de código de caractere, nunca com collation por idioma. Porque: collation reordena maiúsculas, minúsculas e símbolos e destrói a ordem (ver [17](./17-ordenacao-de-texto.md)). Se o ID tiver parte maiúscula e minúscula, normalize para um só caso na entrada.
 5. **DEVE** manter, por instância do gerador, o último instante emitido e um contador, e garantir que o ID emitido seja estritamente maior que o anterior da mesma instância. Porque: sem isso, IDs do mesmo milissegundo colidem ou saem fora de ordem.
 6. **DEVE** definir comportamento explícito para estouro do contador no mesmo milissegundo: bloquear até o próximo milissegundo ou falhar com erro. Porque: voltar ao início do contador gera duplicata, e ignorar o estouro corrompe a unicidade. Nunca devolver ID duplicado conscientemente.
-7. **DEVE** definir comportamento explícito para retrocesso do relógio de parede (ver Decisões). Porque: o gerador lê o relógio de parede, que pode retroceder por correção de sincronização, ajuste manual, migração de máquina virtual ou segundo intercalar (ver [05](./05-relogio-como-dependencia.md)). Sem política, o gerador reemite pares tempo+contador já usados.
+7. **DEVE** definir comportamento explícito para retrocesso do relógio de parede (ver Decisões). Porque: o gerador lê o relógio de parede, que pode retroceder por correção de sincronização, ajuste manual ou migração de máquina virtual (ver [05](./05-relogio-como-dependencia.md)). Sem política, o gerador reemite pares tempo+contador já usados.
 8. **DEVE** obter o relógio por uma abstração injetável. Porque: o retrocesso e o estouro só são testáveis com relógio controlado (ver [05](./05-relogio-como-dependencia.md)).
 9. **DEVE** garantir que dois geradores simultâneos nunca compartilhem o mesmo identificador de nó, quando o formato usa nó explícito. Porque: nó repetido com mesmo milissegundo e mesma sequência produz colisão certa, não probabilística.
 10. **DEVE** escolher a época personalizada uma vez e registrá-la como parte do contrato do formato, quando o formato for de época própria. Porque: mudar a época depois reinterpreta todos os IDs antigos. Escolha uma época próxima do início do sistema, para consumir pouco do intervalo de vida útil.
@@ -196,11 +196,16 @@ const MAX_SEQ = (1 << BITS_SEQ) - 1
 const TOLERANCIA_RETROCESSO_MS = 5
 
 estado:
-  ultimo = -1          # maior instante já usado (ms desde EPOCA)
+  ultimo = -1          # maior instante já usado por esta instância (ms desde EPOCA)
   seq = 0
   trava = exclusao_mutua()
   relogio = relogio_de_parede_injetavel()
-  no = <valor arrendado, 0 .. 2^BITS_NO - 1>
+  arrendamento = registro.arrendar_no()   # NOVO a cada partida, nunca o da execução anterior;
+                       # o registro só reatribui um nó após validade + folga maior que a
+                       # diferença máxima entre relógios de dois nós
+  no = arrendamento.no # 0 .. 2^BITS_NO - 1
+  # arrendamento.validade_monotonica = ponto monotônico lido antes do pedido + prazo;
+  # usar relógio monotônico que conte o tempo de suspensão da máquina
 
 funcao novo_id():
   trava.adquirir()
@@ -230,6 +235,14 @@ funcao novo_id():
     continuar
   fim repita
 
+  # conferir DEPOIS de ler o relógio: uma pausa longa antes da leitura pode ter vencido o arrendamento
+  se relogio_monotonico() >= arrendamento.validade_monotonica:
+    trava.liberar()
+    erro("arrendamento de nó vencido; geração recusada")
+  se ultimo < 0 ou ultimo >= 2^41:
+    trava.liberar()
+    erro("instante fora do campo de tempo")
+
   id = (ultimo << (BITS_NO + BITS_SEQ)) | (no << BITS_SEQ) | seq
   trava.liberar()
   retornar id
@@ -239,6 +252,9 @@ funcao novo_id():
 #  2. seq nunca ultrapassa MAX_SEQ no mesmo ultimo
 #  3. retrocesso > TOLERANCIA gera erro e nenhum id
 #  4. retrocesso <= TOLERANCIA nunca reemite (ultimo, seq) já usado
+#  5. reinício ou pausa longa nunca reemite (ultimo, no, seq): nó novo na partida, recusa após a validade
+# Com nó estático não há o invariante 5: na partida, espere mais que o erro máximo de relógio
+# ou retome de um teto de `ultimo` gravado antes de emitir.
 ```
 
 Esquema neutro de armazenamento e de cursor:

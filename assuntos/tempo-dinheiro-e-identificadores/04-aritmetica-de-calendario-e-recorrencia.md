@@ -23,9 +23,10 @@ Fora de escopo, com ponteiro: o mecanismo que dispara jobs agendados fica em [..
 **Fim de mês: a regra tem de ser escolhida.** Somar 1 mês a 31/jan tem mais de uma resposta defensável:
 
 1. **Truncar** para o último dia válido do mês de destino (28 ou 29/fev). Dominante em bibliotecas modernas.
-2. **Transbordar** para o mês seguinte (1º ou 2/mar), como faziam APIs antigas de data mutável.
+2. **Transbordar** para o mês seguinte (3/mar em ano comum, 2/mar em bissexto), como faziam APIs antigas de data mutável.
 3. **Rejeitar** como erro, exigindo que o chamador decida.
 4. **Âncora preservada** (dia desejado 31 mantido ao longo de uma série; cada mês usa `min(31, último dia)`), que é a forma correta de modelar "todo dia 31".
+5. **Dia imediato**: quando o dia não existe no mês de destino, vale o primeiro dia do mês seguinte (1º/mar). É a contagem de prazos em meses e anos de algumas legislações, entre elas a brasileira.
 
 **Não associatividade.** `(d + 1 mês) + 1 mês` difere de `d + 2 meses`: 31/jan + 1 mês = 28/fev, + 1 mês = 28/mar; já 31/jan + 2 meses = 31/mar. Com truncamento, cada passo perde informação (o 31 vira 28 e não volta).
 
@@ -36,7 +37,7 @@ Fora de escopo, com ponteiro: o mecanismo que dispara jobs agendados fica em [..
 **Diferença entre datas em unidades de calendário.** Duas perguntas distintas:
 
 - *Total em uma unidade* (dias entre A e B): exato, usa contagem contínua de dias (número de dia fixo desde uma época), imune a fim de mês.
-- *Decomposição* (anos, meses, dias): procura, da maior unidade para a menor, o maior valor que **não ultrapassa** B ao ser somado a A. Resultado de A→B e de B→A pode ser assimétrico: 28/fev → 31/mar = 1 mês e 3 dias; 31/mar → 28/fev = −1 mês e −1 dia. De 31/jan a 28/fev o resultado é 1 mês e 0 dia (somar 1 mês a 31/jan trunca em 28/fev).
+- *Decomposição* (anos, meses, dias): procura, da maior unidade para a menor, o maior valor que **não ultrapassa** B ao ser somado a A. Resultado de A→B e de B→A pode ser assimétrico. Em ano comum: 28/fev → 31/mar = 1 mês e 3 dias, mas 31/mar → 28/fev = −1 mês e 0 dia (subtrair 1 mês de 31/mar trunca em 28/fev); 31/jan → 28/fev = 1 mês e 0 dia. Em ano bissexto, 31/mar → 28/fev = −1 mês e −1 dia.
 
 **Dia de calendário contínuo.** Todo calendário civil pode ser convertido para um contador linear de dias (número de dia fixo desde uma época), e a aritmética de dias é feita nesse contador. A conversão entre calendários passa por ele. Isso torna "dias entre" e "dia da semana" cálculos de inteiros, sem tabelas.
 
@@ -52,7 +53,7 @@ Fora de escopo, com ponteiro: o mecanismo que dispara jobs agendados fica em [..
 **Prazo, vencimento e horário de corte.** Três conceitos:
 
 - *Prazo de calendário*: "N dias/meses a partir de", contado em data civil.
-- *Vencimento*: data civil (ou instante) após a qual há consequência. Precisa de convenção para o último dia: inclusivo ou exclusivo, até que hora, em que fuso.
+- *Vencimento*: data civil (com hora civil e zona, quando a norma fala em hora) após a qual há consequência. Precisa de convenção para o último dia: inclusivo ou exclusivo, até que hora, em que fuso.
 - *Horário de corte*: hora local de um lugar definido (ex.: 17:00 do fuso da instituição) que separa "mesmo dia" de "próximo dia útil". Toda operação recebida após o corte desloca-se para o próximo dia útil.
 
 **Recorrência.** Uma série é descrita por **regra** (frequência, intervalo, restrições por dia do mês, dia da semana, mês, posição no conjunto), **início** (primeira ocorrência, que ancora hora e fuso), **fim** (por contagem ou por data limite, mutuamente exclusivos), **exclusões** (datas removidas) e **adições** (datas extras). O conjunto de ocorrências é: (regra expandida ∪ adições) − exclusões. A alternativa é a abordagem de **expressão temporal** composta (dia do mês, intervalo do ano, união/interseção/diferença) que responde "esta data pertence à série?" sem enumerar; boa para consulta pontual, ruim para exibir lista.
@@ -63,8 +64,8 @@ Fora de escopo, com ponteiro: o mecanismo que dispara jobs agendados fica em [..
 
 ## Regras
 
-1. **DEVE** tornar explícita a regra de fim de mês em todo ponto que soma meses ou anos (truncar, transbordar ou rejeitar) e documentá-la como contrato. Porque: não há resposta universal e o padrão implícito muda com a biblioteca.
-2. **DEVE** usar truncamento ao último dia válido como regra padrão para somar meses e anos a datas civis, salvo requisito legal em contrário. Porque: é o comportamento predominante e o menos surpreendente (31/jan + 1 mês = último dia de fevereiro).
+1. **DEVE** tornar explícita a regra de fim de mês em todo ponto que soma meses ou anos (truncar, transbordar, dia imediato ou rejeitar) e documentá-la como contrato. Porque: não há resposta universal e o padrão implícito muda com a biblioteca.
+2. **DEVE** usar truncamento ao último dia válido como regra padrão para somar meses e anos a datas civis, salvo requisito legal em contrário (prazo legal ou contratual em meses tem regra própria, ver Decisões). Porque: é o comportamento predominante e o menos surpreendente (31/jan + 1 mês = último dia de fevereiro).
 3. **DEVE** fixar a ordem de aplicação das unidades de um período composto (da maior para a menor, um passo por vez) e testá-la com casos de fim de mês. Porque: `1 mês − 3 dias` aplicado a 30/jan dá resultados diferentes conforme a ordem.
 4. **DEVE** tratar aritmética de calendário como não associativa e não reversível: nunca "desfazer" uma soma de meses subtraindo e nunca encadear somas mensais para obter uma série. Porque: perde-se o dia original no primeiro truncamento.
 5. **DEVE** gerar o N-ésimo vencimento de uma série a partir da **âncora original** (`âncora + n meses`, ou `min(dia_alvo, último dia)`), não a partir do anterior. Porque: encadear faz o dia "derivar" para baixo permanentemente (31 → 28 → 28 → 28...).
@@ -79,8 +80,8 @@ Fora de escopo, com ponteiro: o mecanismo que dispara jobs agendados fica em [..
 14. **DEVE** representar calendário de negócio (dias não úteis, feriados, meios-expedientes, pontes) como **dado versionado, com vigência**, identificado por calendário nomeado, com fonte e data de efeito, carregável sem implantar código. Porque: feriados mudam por decreto e o histórico precisa reproduzir cálculos passados.
 15. **DEVE** parametrizar toda função de dia útil por calendário explícito (`proximo_dia_util(data, calendario)`) e, quando houver dois calendários, definir se vale a interseção de dias úteis ou a ordem de aplicação. Porque: uma operação internacional é útil em dois lugares ao mesmo tempo.
 16. **DEVE** definir a convenção de ajuste para dia não útil como regra nomeada e testável: *seguinte*, *seguinte exceto se mudar de mês (então anterior)*, *anterior*, *sem ajuste*. Porque: contratos e normas escolhem uma dessas, e a escolha afeta juros e multas.
-17. **DEVE** declarar em todo prazo: início contado ou não (dia zero), fim inclusivo ou exclusivo, unidade (dias corridos ou úteis), fuso de referência e hora-limite. Porque: "dentro de 5 dias" tem pelo menos oito leituras.
-18. **DEVE** guardar o vencimento como **data civil** quando a norma fala em dia ("vence em 10/05") e como **instante com fuso de referência declarado** quando a norma fala em hora ("até as 17h de Brasília"). Porque: converter data civil para instante cedo cria um vencimento que muda quando a regra de fuso muda.
+17. **DEVE** declarar em todo prazo: início contado ou não (dia zero), fim inclusivo ou exclusivo, unidade (dias corridos ou úteis), fuso de referência e hora-limite. Prazo em meses ou anos declara também o que vale quando o dia não existe no mês de destino. Porque: "dentro de 5 dias" tem pelo menos oito leituras.
+18. **DEVE** guardar o vencimento como **data civil** quando a norma fala em dia ("vence em 10/05") e como **data e hora civil mais identificador de zona** quando a norma fala em hora ("até as 17h de Brasília"), com o instante derivado e recalculável ([03](./03-persistencia-e-transporte-de-tempo.md), regra 2). Porque: converter cedo para instante cria um vencimento que muda quando a regra de fuso muda.
 19. **DEVE** definir o horário de corte como hora civil num fuso nomeado do negócio, comparar `hora_local(instante, fuso_do_negocio) < corte` e tratar corte em dia não útil e corte que cai em lacuna de horário de verão. Porque: o corte do negócio não acompanha o fuso do usuário.
 20. **DEVE** descrever recorrência por regra + âncora (início com hora local e fuso nomeado) + fim + exclusões + adições, e expandir em **hora civil local do fuso da âncora** convertendo cada ocorrência a instante individualmente. Porque: preserva "toda terça às 9h" através de mudanças de horário de verão; somar 7×24 h desloca a hora.
 21. **DEVE** definir, para ocorrência que cai em data inexistente (31 em abril) ou hora inexistente (lacuna de horário de verão), uma política: **pular** (padrão do formato de intercâmbio, a ocorrência não conta no limite de repetições), **truncar** (último dia válido) ou **deslocar** (próxima hora válida). Porque: a série "todo dia 31" pula meses curtos por padrão; truncar é decisão de produto e precisa ser pedida.
@@ -108,12 +109,13 @@ Fora de escopo, com ponteiro: o mecanismo que dispara jobs agendados fica em [..
 |---|---|---|
 | Intervalo fixo em tempo físico (timeout, TTL, janela de 90 min) | Duração somada ao instante | Se é "N dias/meses" civis, período somado à data civil |
 | Somar meses/anos a data e o dia não existe no destino | Truncar ao último dia válido (padrão); documentar | Transbordar só por requisito legal explícito; rejeitar se a regra deve ser decidida pelo chamador |
+| Prazo legal ou contratual em meses ou anos sob direito brasileiro | Dia de igual número ao do início ou, se não existir, o imediato (31/jan + 1 mês = 1º/mar); excluir o dia do começo, incluir o do vencimento; vencimento em feriado vai ao dia útil seguinte. Validar com o jurídico | Se o contrato ou lei especial fixar outra contagem, segui-la e registrá-la |
 | Série mensal "todo dia D" (D ≥ 29) | Guardar D e calcular cada ocorrência da âncora com `min(D, último dia)` | Se o negócio quer pular meses curtos, regra "pular" explícita |
 | Contrato diz "último dia do mês" | Guardar como "último dia" (posição −1), não como 30 ou 31 | Dia fixo se a norma diz "dia 30" |
 | Dias entre duas datas | Diferença de contador linear de dias | Decomposição ano/mês/dia só para exibição, com regra "sem ultrapassar" |
 | Idade | Decomposição nascimento → referência, com regra de 29/fev definida | Em contexto jurídico, seguir a norma do domínio |
 | Agrupar por semana em dados e intercâmbio | Semana de data-ISO com ano de semana | Semana de localidade só para exibição ao usuário, com parâmetros regionais |
-| Vencimento citado como dia | Data civil, regra de dia não útil nomeada | Se citado como hora e fuso, instante com fuso de referência |
+| Vencimento citado como dia | Data civil, regra de dia não útil nomeada | Se citado como hora e fuso, data e hora civil mais identificador de zona; instante só derivado |
 | Operação sensível a cutoff | Hora civil no fuso do negócio, com calendário de dias úteis | Cutoff por usuário só se o produto o prometer |
 | Calendário de negócio muda com frequência | Dado versionado com vigência, fora do código | Constante em código só para calendário fixo e imutável (ex.: fim de semana de um sistema interno) |
 | Série de eventos com hora local (reunião, rotina) | Regra + âncora local com fuso nomeado, expandida em civil e convertida por ocorrência | Se o evento é físico ("a cada 8 h"), duração fixa sobre instantes |
@@ -122,7 +124,7 @@ Fora de escopo, com ponteiro: o mecanismo que dispara jobs agendados fica em [..
 | Pró-rata sobre juros | Base do contrato (360 ou 365; dias corridos ou úteis) | Nunca misturar bases no mesmo cálculo |
 | Calendário do usuário não gregoriano | Armazenar forma canônica e converter na borda | Se a regra de negócio é do calendário local (festas, jejum), calcular nele com biblioteca que o suporte |
 
-> Nota (posição minoritária) — fim de mês: algumas bibliotecas e normas contábeis preferem "transbordar" (31/jan + 1 mês = 3/mar ou 2/mar), e a regra de juros em alguns mercados trabalha com "mês comercial de 30 dias" (31 vira 30). A posição dominante em bibliotecas de data modernas é truncar. Use a minoritária apenas por requisito explícito e escreva-a no contrato.
+> Nota (posição minoritária) — fim de mês: algumas bibliotecas e normas contábeis preferem "transbordar" (31/jan + 1 mês = 3/mar ou 2/mar), e a regra de juros em alguns mercados trabalha com "mês comercial de 30 dias" (31 vira 30). A posição dominante em bibliotecas de data modernas é truncar. Use a minoritária apenas por requisito explícito e escreva-a no contrato. O "dia imediato" de prazos legais (1º/mar) não é nenhuma das duas: ver a linha de prazo legal em Decisões.
 
 > Nota (posição minoritária) — período composto: há implementações que aplicam cada unidade em passo separado, mas com ordem ou ajuste distintos (uma delas resolve `1 mês − 3 dias` a partir de 30/jan para 27/fev, outra para 25/fev; `1 mês − 1 dia` a partir de 31/jan dá 27/fev num modelo passo a passo com ajuste intermediário e 28/fev num modelo de passo único). A posição adotada aqui é mês primeiro, depois dias. Escolha uma e teste com esses casos.
 
@@ -135,7 +137,7 @@ Fora de escopo, com ponteiro: o mecanismo que dispara jobs agendados fica em [..
 - [ ] Listar todo uso de "daqui a N unidades" e classificar cada um em duração fixa ou período civil.
 - [ ] Escolher e documentar: regra de fim de mês, ordem das unidades, convenção de ajuste para dia não útil, aniversário de 29/fev, base de pró-rata.
 - [ ] Definir quais calendários de negócio existem (país, mercado, empresa), quem os mantém, com que vigência e como são carregados sem implantar.
-- [ ] Para cada prazo e vencimento: tipo (data civil ou instante), fuso de referência, inclusivo ou exclusivo, dias corridos ou úteis, hora-limite.
+- [ ] Para cada prazo e vencimento: tipo (data civil, ou data e hora civil com zona), fuso de referência, inclusivo ou exclusivo, dias corridos ou úteis, hora-limite.
 - [ ] Para cada recorrência: âncora com fuso nomeado, fim por contagem ou data, exclusões, política de data/hora inexistente, janela máxima de expansão.
 - [ ] Decidir convenção de semana (ISO ou localidade) por contexto: armazenamento e intercâmbio, exibição.
 - [ ] Identificar se algum cliente usa calendário não gregoriano e onde a conversão acontece.
@@ -168,7 +170,7 @@ Fora de escopo, com ponteiro: o mecanismo que dispara jobs agendados fica em [..
 | Lista de feriados em constante no código ou em condicional | Calendário versionado com vigência e fonte |
 | `proximo_dia_util(data)` sem parâmetro de calendário | Exigir calendário nomeado |
 | Feriado novo exige deploy | Mover para dado carregável com revisão e auditoria |
-| Vencimento calculado e gravado como instante; muda de dia quando a regra de fuso é atualizada | Gravar data civil e fuso de referência; converter na leitura |
+| Vencimento calculado e gravado como instante; muda de dia quando a regra de fuso é atualizada | Gravar data civil (e hora civil, se houver) e identificador de zona; converter na leitura |
 | "Prazo de 5 dias" sem dizer se inclui o dia do evento, se são úteis, ou o fuso | Parâmetros explícitos no contrato do prazo |
 | Cutoff comparado em UTC do servidor | Converter ao fuso do negócio e comparar hora civil |
 | Reunião semanal "toda terça 9h" que passa a 8h ou 10h após a mudança de horário de verão | Expandir em hora civil do fuso da âncora e converter cada ocorrência |
@@ -226,21 +228,24 @@ func ajustar(d, cal, convencao):          // convencao ∈ {seguinte, anterior,
 func data_efetiva(instante, cal, zona_negocio, corte: HoraCivil): DataCivil
     local = para_civil(instante, zona_negocio)
     base  = local.data
-    se local.hora >= corte ou não eh_util(base, cal): base = proximo_util(base, cal)
+    se local.hora >= corte ou não eh_util(base, cal): base = proximo_util_apos(base, cal)   // estritamente depois de base
     return base
 
 // 6. Recorrência semanal preservando a hora local
 serie = { âncora: DataHoraCivil(2027-03-02 09:00), zona: Z, regra: SEMANAL(intervalo=1, dias={terça}),
-          fim: ATÉ(2027-12-31) /* ou CONTAGEM(n), nunca ambos */, exclusões: {...}, adições: {...} }
+          fim: ATÉ(2027-12-31 23:59:59) /* inclusivo, mesmo tipo da âncora; ou CONTAGEM(n), nunca ambos */, exclusões: {...}, adições: {...} }
 
 func expandir(serie, de, ate, teto): lista<Instante>
-    out = []
-    para civil em regra_expandida(serie.regra, serie.âncora, de, ate):   // em hora civil
-        se civil em serie.exclusões: continue
-        se civil inexistente na zona: aplica política (pular|deslocar)
+    // tudo em hora civil; janela [de, ate) vale também para as adições
+    civis = regra_expandida(serie.regra, serie.âncora, serie.fim, de, ate) ∪ adições_em(serie, de, ate)
+    out = conjunto_ordenado()                            // sem duplicatas
+    para civil em ordenar(civis − serie.exclusões):
+        se civil inexistente na zona:
+            se política == pular: continue
+            civil = próxima_hora_válida(civil, serie.zona)          // deslocar
         out.add(para_instante(civil, serie.zona, desambiguar = primeira_ocorrência))
-        se len(out) >= teto: break
-    return união(out, adições) ordenado e sem duplicatas
+        se len(out) >= teto: break                       // depois da união, então conta as adições
+    return out
 
 // 7. Pró-rata com base declarada
 func pro_rata(valor, inicio_uso, fim_ciclo_exclusivo, inicio_ciclo):
@@ -258,6 +263,7 @@ func pro_rata(valor, inicio_uso, fim_ciclo_exclusivo, inicio_ciclo):
 
 **Artigos/papers**
 
+- Brasil, Lei nº 10.406/2002 (Código Civil), art. 132, caput e §§ 1º, 3º e 4º — https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm — embasa: exclusão do dia do começo e inclusão do vencimento, prorrogação em feriado, prazo em meses e anos no dia de igual número ou no imediato, prazo em horas contado de minuto a minuto. Regra supletiva ("salvo disposição legal ou convencional em contrário"); a aplicação a um caso concreto precisa de validação jurídica.
 - IETF, RFC 5545, *Internet Calendaring and Scheduling Core Object Specification (iCalendar)*, seções 3.3.5, 3.3.10, 3.8.5 — https://datatracker.ietf.org/doc/html/rfc5545 — embasa: regra de recorrência (frequência, intervalo, contagem ou limite mutuamente exclusivos), início como primeira ocorrência, data inexistente ignorada e fora da contagem, exclusões com precedência, adições, regra de limite do tipo coerente com o início, ordem de processamento dos filtros, hora local com fuso nomeado e duração nominal.
 - ISO 8601 (datas de semana), conforme descrito em https://en.wikipedia.org/wiki/ISO_week_date — embasa: segunda como início, semana 1 contém a primeira quinta (4/jan), 52 ou 53 semanas, ano de semana distinto do civil, fórmula da semana.
 

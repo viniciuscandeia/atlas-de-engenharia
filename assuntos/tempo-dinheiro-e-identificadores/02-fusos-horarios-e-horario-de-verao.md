@@ -13,7 +13,7 @@ relacionados: [tempo-dinheiro-e-identificadores/01-modelo-de-tempo-e-tipos-tempo
 
 **Fuso (zona) com regras.** Identificador estável de uma região cujos relógios concordam em todos os instantes de um período relevante, mais o conjunto de regras que mapeia instante em deslocamento: deslocamento-padrão, transições de horário de verão, mudanças históricas. Duas regiões no mesmo deslocamento-padrão podem ser zonas distintas porque uma adota horário de verão e a outra não. A zona não tem "deslocamento base" único: o conjunto de deslocamentos muda ao longo do tempo e pode ter mais de dois valores num ano.
 
-**Base pública de regras de fuso.** Dataset mantido por voluntários, publicado várias vezes por ano (cerca de vinte versões anuais), que serve de referência para sistemas operacionais, bibliotecas de data e protocolos. Seus identificadores têm a forma `Área/Localidade` (continente ou oceano, mais cidade), evitando nomes de países para sobreviver a renomeações e mudanças de fronteira. Ela registra com fidelidade o relógio desde 1970; antes disso, os dados são incompletos e frequentemente incertos. A própria base declara que suas previsões futuras estarão erradas sempre que um governo mudar a regra.
+**Base pública de regras de fuso.** Dataset mantido por voluntários, publicado sem calendário fixo (de duas a sete versões por ano entre 2020 e 2026), que serve de referência para sistemas operacionais, bibliotecas de data e protocolos. Seus identificadores têm a forma `Área/Localidade` (continente ou oceano, mais cidade), evitando nomes de países para sobreviver a renomeações e mudanças de fronteira. Ela registra com fidelidade o relógio desde 1970; antes disso, os dados são incompletos e frequentemente incertos. A própria base declara que suas previsões futuras estarão erradas sempre que um governo mudar a regra.
 
 **Natureza política.** Quem define a hora civil é um governo, não a física. As mudanças podem ter aviso de meses ou de poucos dias, podem ser revertidas, podem pular um dia do calendário, podem dividir ou fundir regiões. Exemplos reais: um país abolir o horário de verão com semanas de antecedência; outro reinstituí-lo no ano seguinte; outro reverter, antes de entrar em vigor, uma abolição já publicada; um país parar de mudar o relógio e ficar permanentemente em um deslocamento. Regras futuras na base são previsão baseada na lei vigente, não fato.
 
@@ -138,7 +138,7 @@ Esquema e funções neutros. `resolver_local(civil, fuso, politica)` devolve um 
 tabela evento:
   id                  identificador
   hora_civil_local    data_hora_sem_fuso      -- fonte da verdade: "2027-07-10 09:00"
-  fuso_id             texto                   -- ex.: "Europa/Amsterdam" (identificador de região)
+  fuso_id             texto                   -- ex.: "Europe/Amsterdam" (identificador da base, nunca traduzido)
   politica_lacuna     enum(AVANCAR, REJEITAR)
   politica_sobrep     enum(PRIMEIRA, SEGUNDA, REJEITAR)
   instante_derivado   instante_utc            -- cache recalculável
@@ -157,13 +157,20 @@ funcao resolver_local(civil, fuso, politica_lacuna, politica_sobrep):
 
 -- Reconciliação após atualizar a base de regras
 rotina reconciliar(versao_nova):
-  para cada evento com instante_derivado >= agora E versao_regras != versao_nova:
+  -- MARGEM (ex.: 1 dia) alcança o evento que as regras antigas punham no passado e as novas, no futuro
+  para cada evento com versao_regras != versao_nova E instante_derivado >= agora - MARGEM:
      novo = resolver_local(evento.hora_civil_local, evento.fuso_id, ...)
-     se novo != evento.instante_derivado:
-        atualizar evento (instante_derivado = novo, versao_regras = versao_nova)
-        publicar mudança para quem depende do instante (lembretes, jobs, convites)
-     senão:
-        atualizar apenas versao_regras
+     se novo é erro (a hora deixou de existir): marcar para decisão do usuário; continuar
+     em uma transação:
+        linhas = UPDATE evento
+                    SET instante_derivado = novo, versao_regras = versao_nova
+                  WHERE id = evento.id
+                    AND hora_civil_local = evento.hora_civil_local AND fuso_id = evento.fuso_id
+                    AND versao_regras = evento.versao_regras       -- valores lidos no início
+        se linhas == 0: continuar             -- remarcado ou já reconciliado; se preciso, a próxima passada pega
+        se novo != evento.instante_derivado:
+           inserir na tabela de saída ("instante mudou", evento.id, novo)
+  repetir até a seleção não trazer nada além dos marcados
 
 -- Dia civil de negócio como intervalo semiaberto
 funcao intervalo_do_dia(data_civil, fuso_negocio):
@@ -179,7 +186,8 @@ SELECT SUM(valor) FROM pagamento
 Observações sobre o exemplo:
 
 - `AVANCAR` na meia-noite lida com zonas em que a transição ocorre à meia-noite (o dia começa às 01:00).
-- O dia do evento `2027-07-10 09:00` em Europa/Amsterdam permanece 09:00 mesmo que a regra de verão mude; só `instante_derivado` muda.
+- O dia do evento `2027-07-10 09:00` em `Europe/Amsterdam` permanece 09:00 mesmo que a regra de verão mude; só `instante_derivado` muda.
+- Instante, versão e linha de saída são gravados juntos: se o processo cair entre dois eventos, a nova execução retoma os que faltam, e nenhum aviso se perde ([outbox](../sistemas-distribuidos-e-consistencia/14-escrita-dupla-e-outbox.md)). Lembretes, jobs e convites consomem essa linha de forma idempotente.
 - Registros de pagamento guardam instantes e não são tocados pela reconciliação.
 
 ## Referências
@@ -191,7 +199,7 @@ Observações sobre o exemplo:
 **Artigos/papers**
 
 - IANA, "Theory and pragmatics of the tz code and data" — https://data.iana.org/time-zones/theory.html — embasa: definição de zona como região de relógios concordantes desde 1970; nomes Área/Localidade; abreviações ambíguas; natureza política e imprevisível das mudanças; recomendação de guardar identificador de zona para eventos futuros; limitações pré-1970.
-- IETF, RFC 6557, "Procedures for Maintaining the Time Zone Database" (BCP 175) — https://www.rfc-editor.org/rfc/rfc6557.html — embasa: base atualizada cerca de vinte vezes por ano, reflete o consenso local e não define política; distribuição assinada; papel normativo para protocolos.
+- IETF, RFC 6557, "Procedures for Maintaining the Time Zone Database" (BCP 175) — https://www.rfc-editor.org/rfc/rfc6557.html — embasa: a base reflete o consenso local e não define política; distribuição assinada; papel normativo para protocolos.
 - IETF, RFC 9557, "Date and Time on the Internet: Timestamps with Additional Information" — https://www.rfc-editor.org/rfc/rfc9557.html — embasa: sufixo de zona entre colchetes após o carimbo; marcador crítico; consistência entre deslocamento e zona; tratamento de inconsistência; limite para horas locais futuras; proibição de copiar deslocamento para zona de deslocamento fixo; `Z` como "deslocamento local desconhecido".
 
 **Blogs**
@@ -205,5 +213,5 @@ Observações sobre o exemplo:
 - Noda Time, referência da API de resolvedores — https://nodatime.org/3.2.x/api/NodaTime.TimeZones.Resolvers.html — embasa: políticas de resolução de hora ambígua (primeira, segunda, rejeitar) e inexistente (deslocar pela lacuna, fim do intervalo anterior, início do intervalo seguinte, rejeitar); resolvedor estrito vs. leniente.
 - Noda Time, guia "Core types" — https://nodatime.org/3.2.x/userguide/core-types — embasa: "um deslocamento não é um fuso"; data-hora com fuso = instante + zona; deslocamento distingue sobreposição.
 - Noda Time, guia de atualização da base de fusos — https://nodatime.org/3.2.x/userguide/tzdb — embasa: base de fusos como dependência versionada e atualizável sem trocar a biblioteca; verificação condicional por versão.
-- IANA, notas de versão da base de fusos — https://data.iana.org/time-zones/tzdb/NEWS — embasa: exemplos reais de mudanças de regra (fim do horário de verão no México em 2022, reinstituição no Egito em 2023, reversão de decisão na Groenlândia, Paraguai em horário permanente em 2025).
+- IANA, notas de versão da base de fusos — https://data.iana.org/time-zones/tzdb/NEWS — embasa: exemplos reais de mudanças de regra (fim do horário de verão no México em 2022, reinstituição no Egito em 2023, reversão de decisão na Groenlândia, Paraguai em horário permanente desde outubro de 2024, Colúmbia Britânica, Alberta e Manitoba em deslocamento permanente em 2026, recuo de Cuba de 1º/11/2026 cancelado na versão publicada cinco dias antes) e ritmo de publicação (6 versões em 2020, 5 em 2021, 7 em 2022, 4 em 2023, 2 em 2024, 3 em 2025, 6 em 2026).
 - Unicode CLDR, "Time zones and city names" — https://cldr.unicode.org/translation/time-zones-and-city-names — embasa: nomes de exibição (metazonas e cidades de exemplo) separados dos identificadores; cidade de exemplo como rótulo na interface.

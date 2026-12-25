@@ -59,7 +59,7 @@ relacionados: [tempo-dinheiro-e-identificadores/15-unicode-e-codificacao-de-text
 2. **DEVE** armazenar texto em uma codificação Unicode única (ver [15](./15-unicode-e-codificacao-de-texto.md)) e deveria normalizar a NFC na fronteira de entrada para texto livre. Porque: equivalentes canônicos distintos quebram comparação, índice e hash sem que ninguém veja a diferença.
 3. **DEVE** preservar o texto original digitado (ou a forma de exibição escolhida) em coluna separada da chave de comparação, sempre que o texto for mostrado ao humano. Porque: normalização agressiva destrói maiúsculas de nome próprio, ligaduras desejadas e fidelidade, e não é reversível.
 4. **DEVE** derivar uma *chave canônica* determinística (função pura, versionada) para unicidade e busca exata, gravá-la e impor a restrição de unicidade sobre ela, não sobre o original. Porque: a unicidade precisa ser garantida pelo armazenamento, não por checagem em código aplicacional sujeita a corrida.
-5. **DEVE** comparar sem distinção de caixa por *dobra* (com normalização ao redor), nunca por conversão para minúsculas ou maiúsculas. Porque: minúsculas é dependente de contexto/idioma e não unifica "ß", sigma final e outros casos.
+5. **DEVE** comparar sem distinção de caixa por *dobra* (com normalização ao redor), nunca por conversão para minúsculas ou maiúsculas, exceto ao implementar um perfil padronizado que especifica minúsculas. Porque: minúsculas é dependente de contexto/idioma e não unifica "ß", sigma final e outros casos.
 6. **DEVE** aplicar a mesma função de chave em escrita, consulta, importação e migração (um único módulo). Porque: duas implementações divergem em borda e a chave deixa de casar.
 7. **DEVE** escolher idioma fixo (ou nenhum) para dobra; não usar a localidade do usuário ou do processo. Porque: a regra turca aplicada por locale do servidor torna "I" e "i" distintos para alguns e iguais para outros, quebrando unicidade e login.
 8. **DEVE** rejeitar na entrada de identificadores: caracteres de controle, não atribuídos, substitutos soltos, não caracteres, ignoráveis e espaços exóticos. Porque: invisíveis geram identificadores visualmente idênticos mas distintos.
@@ -83,21 +83,21 @@ relacionados: [tempo-dinheiro-e-identificadores/15-unicode-e-codificacao-de-text
 |---|---|---|
 | O texto é exibido ao humano e também comparado | Guardar original + chave canônica derivada | Se só é comparado (token técnico), guardar só a forma canônica |
 | Identificador técnico interno, vocabulário fechado | Restringir a ASCII imprimível, comparação sensível a caixa ou dobra ASCII | Se aberto a não ASCII, usar classe de identificador + perfil de caixa mapeada |
-| Username: preservar capitalização visível | Chave = perfil de caixa mapeada (largura, dobra, NFC); exibir o original | Se capitalização não importa ao produto, perfil caixa preservada só quando houver legado que exija |
+| Username: preservar capitalização visível | Chave = perfil de caixa mapeada (largura, minúsculas conforme o perfil, NFC), ou dobra no lugar de minúsculas se a chave é própria e não precisa interoperar; exibir o original | Se capitalização não importa ao produto, perfil caixa preservada só quando houver legado que exija |
 | Unicidade de e-mail | Parte local sensível a decisão de produto: chave = domínio em minúsculas/IDNA + parte local normalizada NFC e dobrada, sem regras de provedor (pontos, sufixos "+") | Se quiser unir variantes de provedor, fazer opt-in explícito e só após confirmação de posse |
 | Código/rótulo digitado por humano (cupom, SKU) | Aparar bordas, colapsar espaços, dobrar caixa, normalizar NFC; considerar mapa de confusão 0/O/1/l no *gerador* de códigos, não na comparação | Se o código é gerado por você, usar alfabeto sem ambíguos (ver [14](./14-identificadores-expostos-e-legiveis.md)) |
 | Comparação sem caixa e sem acento para *busca/filtro* | Chave de busca: NFD, remover marcas combinantes, dobrar; é chave auxiliar, nunca de unicidade | Para busca com relevância, radicalização, fuzzy: fora de escopo, ver [banco-de-dados](../banco-de-dados/INDICE.md) |
 | Senha ou segredo textual | Perfil de segredo opaco (NFC + espaços), depois resumo lento com sal | Se plataforma antiga já gravou resumos sem normalização, versionar o esquema e migrar no login (aceitar ambos, regravar no novo) |
 | Entrada com mistura de escritas num identificador | Rejeitar ou sinalizar conforme nível de restrição; comparar esqueleto com existentes | Se o produto é multilíngue legítimo (ex.: latino + japonês), permitir combinações reconhecidas e só alertar |
 | Idioma do campo é conhecido e é turco/azeri/lituano | Dobra customizada para aquele idioma, fixada no esquema do campo | Idioma desconhecido ou misto: dobra padrão, sem customização |
-| Atualização da versão do padrão altera chaves | Recalcular chaves em lote versionado, detectar colisões antes de ativar a restrição nova | Se não há como recalcular, congelar a função na versão anterior e carregar a tabela fixa |
+| Atualização da versão do padrão altera chaves | Calcular a chave nova em coluna paralela com unicidade própria, gravar as duas em toda escrita, preencher o legado em lote, resolver colisões e só então trocar a leitura ([migrations](../banco-de-dados/15-migrations-de-schema.md)) | Se não há como recalcular, congelar a função na versão anterior e carregar a tabela fixa |
 | Texto de origem não confiável chega a componente que "respeita" normalização | Normalizar na fronteira (NFC) ou rejeitar não normalizado | Se o componente comprovadamente respeita equivalência canônica, comparar sem renormalizar |
 
 > Nota (posição minoritária): a especificação de casamento de strings da web recomenda, para vocabulários novos, comparação *sensível a caixa e sem normalização*, e ver normalização/dobra como exceção. Para identificadores que o próprio sistema emite, isso é correto e simples (preferir). A posição dominante para campos digitados por humanos continua sendo normalizar e dobrar.
 
 > Nota (posição minoritária): o perfil de username do framework de strings internacionalizadas prefere caixa mapeada; o de caixa preservada existe por legado. Produtos que exibem capitalização escolhida pelo usuário combinam ambos: original preservado + chave mapeada, o que cobre as duas posições.
 
-> Nota (divergência de perfil): o framework atual usa NFC (não NFKC) para usernames, ao contrário do predecessor. Consequência: caracteres como "ſ" ou "Ⅳ" deixam de colidir com "s" e "IV". Se a unicidade precisar cobrir compatibilidade, é política adicional (chave com NFKC ou esqueleto), não padrão do perfil.
+> Nota (divergência de perfil): o framework atual usa NFC (não NFKC) para usernames, ao contrário do predecessor. Consequência: "ſ", "Ⅳ" e "ﬁ" não são mais mapeados para "s", "IV" e "fi"; a classe de identificador rejeita todo caractere com equivalente de compatibilidade. Quem migra do predecessor procura nomes com esses caracteres e os troca pelo equivalente onde não houver conflito. Em perfil próprio que os aceite, cobrir compatibilidade é política adicional (chave com NFKC ou esqueleto).
 
 ## Checklist
 
@@ -138,7 +138,7 @@ relacionados: [tempo-dinheiro-e-identificadores/15-unicode-e-codificacao-de-text
 | NFKC aplicado ao texto armazenado; "x²" vira "x2" | Armazenar NFC, usar NFKC só na chave |
 | Nome real rejeitado por "caracteres inválidos" | Aceitar texto livre amplo; restringir só identificadores técnicos |
 | Remoção de acentos como chave de unicidade ("Jose" bloqueia "José") | Acento é distinção de identidade; usar remoção só em busca tolerante |
-| Chave gravada, tabela do padrão atualizada, colisões novas em produção | Versionar a função, recalcular em lote, detectar colisão antes |
+| Chave gravada, tabela do padrão atualizada, colisões novas em produção | Versionar a função, calcular em coluna paralela, detectar colisão antes de trocar |
 | Limite de 20 bytes cortando caractere no meio | Limitar por pontos de código/grafemas na forma gravada; nunca cortar meio de sequência |
 | Concatenar duas strings normalizadas e supor resultado normalizado | Renormalizar após concatenação (normalização não é fechada sob concatenação) |
 | Comparar e-mail após aplicar regras de um provedor a todos | Não assumir semântica de provedor; normalização de domínio e NFC apenas |
@@ -157,8 +157,8 @@ tabela conta
 
 função chave_nome_v1(entrada):
   s = nfc(entrada)
-  s = remover_ignoraveis_e_invisiveis(s)       -- junções, seletores, hífen discreto, marcas de direção
-  s = aparar_bordas_e_colapsar_espacos(s)      -- espaços exóticos viram espaço comum
+  s = aparar_bordas_e_colapsar_espacos(s)      -- espaços e invisíveis de borda saem; espaços exóticos viram espaço comum
+  se s contém controle, ignorável, invisível ou marca de direção: rejeitar   -- regra 8: recusar, não remover em silêncio
   s = mapear_largura(s)                        -- largura total/meia largura
   s = dobra_completa(s)                        -- idioma fixo, sem locale
   s = nfc(s)                                   -- dobra não preserva normalização
@@ -182,12 +182,15 @@ função senha_para_resumo(senha):               -- perfil de segredo opaco
   se s vazio ou contém controle: rejeitar
   retornar resumo_lento(s, sal)                -- NÃO dobrar caixa, NÃO mapear largura
 
-migração da versão do padrão:
-  para cada conta em lote:
-     k2 = chave_nome_v2(nome_exibicao)
-     se k2 colide com outra conta: fila de revisão humana
-     senão atualizar chave_nome = k2, chave_versao = 2
-  só então tornar v2 a função ativa
+migração da versão do padrão (nunca regravar chave_nome no lugar: v1 e v2 misturadas quebram login e unicidade):
+  1. criar chave_nome_v2, anulável, com UNIQUE própria
+  2. toda escrita passa a gravar as duas chaves; esperar sair do ar a última instância que só grava v1
+  3. para cada conta com chave_nome_v2 nula, em lote repetível:
+       k2 = chave_nome_v2(nome_exibicao)
+       atualizar chave_nome_v2 = k2 SE nome_exibicao ainda é o lido
+       em violação de UNIQUE ou rejeição: fila de revisão humana, e seguir   -- a conta continua entrando pela v1
+  4. sem nulas e com a fila vazia: trocar leitura e unicidade para a v2
+  5. depois que nenhuma instância ler a v1: parar de gravá-la e remover a coluna
 ```
 
 ## Referências

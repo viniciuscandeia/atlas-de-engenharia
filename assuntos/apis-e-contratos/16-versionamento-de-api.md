@@ -58,6 +58,7 @@ Modelo de comportamento:
 - **Módulo de mudança de versão**: cada mudança incompatível é encapsulada em uma unidade com descrição, recurso afetado, tipo antigo e novo do campo e uma função de transformação. Existe uma lista mestra associando cada versão aos módulos que ela introduziu.
 - A resposta é construída **na versão atual** e então percorre, **em ordem decrescente**, os módulos até chegar à versão alvo. Cada módulo pressupõe que recebe os dados exatamente no formato que tinham quando foi escrito, por isso a ordem é obrigatória.
 - Mudanças que **não podem** ser expressadas como transformação de resposta (efeito colateral, regra de negócio, validação) são marcadas como tal; a transformação vira operação nula e o código consulta se o módulo está ativo para a versão da requisição. São caras: evitá-las.
+- Mudanças cuja transformação **perde informação** (a versão antiga não tem onde colocar a moeda, a unidade ou a precisão nova) são uma terceira classe: a conversão funciona, mas entrega um dado enganoso.
 - Mudanças só de entrada (requisição) seguem o caminho inverso: da versão do cliente para a atual, em ordem crescente.
 - O registro de mudanças da API e os avisos da documentação por conta podem ser **gerados** da mesma lista mestra.
 
@@ -93,6 +94,7 @@ Modelo de comportamento:
 20. **EVITAR** colocar rótulos transitórios (`beta`, `novo`, `experimental`) em nomes que se tornarão permanentes, como identificadores de recurso ou tipos de mídia. Porque: o nome sobrevive ao estado.
 21. **EVITAR** mudanças de efeito colateral sem transformação possível quando houver camada de versões. Porque: cada uma vira ramificação permanente no código.
 22. **EVITAR** responder com a **última** versão para quem não declarou. Porque: cada versão nova quebra, sem aviso, todos os clientes que dependiam do padrão.
+23. **DEVE** classificar cada módulo de transformação como sem perda ou com perda. Na transformação com perda, o valor que não cabe na versão antiga **DEVE** ser recusado com erro próprio ou, em listagem, omitido com aviso no corpo; **NÃO DEVE** ser rebaixado em silêncio. Em escrita, a checagem vem antes do efeito. Porque: o cliente antigo leria 100 numa moeda como 100 em outra, sem erro algum.
 
 ## Decisões
 
@@ -204,7 +206,9 @@ api:
     padrao_sem_declaracao: versao_fixada_da_conta
     versoes_vivas_max: 3
     erro_ausente: 400 / VERSAO_AUSENTE
-    erro_invalida: 400 / VERSAO_NAO_SUPORTADA (lista as suportadas)
+    erro_malformada: 400 / VERSAO_MALFORMADA (mostra o formato)
+    erro_nao_suportada: 400 / VERSAO_NAO_SUPORTADA (lista as suportadas)
+    erro_sem_representacao: 409 / NAO_REPRESENTAVEL_NESTA_VERSAO (indica a versão mínima)
 ```
 
 Lista mestra (da mais nova para a mais antiga) e módulos de mudança:
@@ -220,10 +224,13 @@ modulo mod_moeda_explicita_no_preco:
   descricao: "preco deixa de ser inteiro em moeda padrão; passa a objeto {valor, moeda}"
   recurso: Pedido
   de_resposta(dado_novo) -> dado_antigo:
-    dado_antigo.preco = dado_novo.preco.valor      # perde a moeda na versão antiga
+    se dado_novo.preco.moeda != MOEDA_PADRAO_LEGADA:
+      erro NAO_REPRESENTAVEL_NESTA_VERSAO(minima = "2025-01-15")   # nunca devolver só o número
+    dado_antigo.preco = dado_novo.preco.valor
   de_requisicao(dado_antigo) -> dado_novo:
     dado_novo.preco = { valor: dado_antigo.preco, moeda: MOEDA_PADRAO_LEGADA }
   efeito_colateral: nao
+  perda: sim (moeda)
 ```
 
 Resolução da versão de uma requisição:
@@ -232,13 +239,17 @@ Resolução da versão de uma requisição:
 funcao resolver_versao(req):
   v = req.cabecalho["versao-api"]
   se v existe:
+    se v nao tem o formato AAAA-MM-DD[-preview]: erro 400 VERSAO_MALFORMADA
     se v nao em VERSOES: erro 400 VERSAO_NAO_SUPORTADA(lista = VERSOES)
     retorne v
   se req.aplicacao_autorizada e req.aplicacao.versao:   # age em nome de outra conta
     retorne req.aplicacao.versao
   conta = req.conta
   se conta.versao_fixada e vazia:
-    conta.versao_fixada = VERSOES[0]       # primeira chamada: fixa na mais recente
+    # primeira chamada: fixa na mais recente; a condição evita que duas simultâneas,
+    # durante uma publicação, fixem versões diferentes
+    atualizar conta com versao_fixada = VERSOES[0] onde id = conta.id e versao_fixada e vazia
+    conta = reler(conta.id)
   retorne conta.versao_fixada
 ```
 
@@ -267,10 +278,12 @@ Teste obrigatório por módulo:
 
 ```
 teste mod_moeda_explicita_no_preco:
-  entrada_atual = { preco: {valor: 100, moeda: "XXX"} }
+  entrada_atual = { preco: {valor: 100, moeda: MOEDA_PADRAO_LEGADA} }
   esperado_antigo = { preco: 100 }
   afirme mod.de_resposta(entrada_atual) == esperado_antigo
   afirme mod.de_requisicao(esperado_antigo).preco.moeda == MOEDA_PADRAO_LEGADA
+  afirme mod.de_resposta({ preco: {valor: 100, moeda: OUTRA_MOEDA} })
+         falha com NAO_REPRESENTAVEL_NESTA_VERSAO
 ```
 
 ## Referências

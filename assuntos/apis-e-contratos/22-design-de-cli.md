@@ -94,7 +94,7 @@ relacionados: [apis-e-contratos/01-fundamentos-de-design-de-api-e-contrato, apis
 39. **DEVE** sair com 0 em sucesso e não zero em qualquer falha, inclusive falha parcial (ver regra 41). Porque: é o único canal confiável para encadeamento (`&&`, `if`, `set -e`).
 40. **DEVE** evitar códigos já reservados pelo shell e pelo sistema: 126 (não executável), 127 (não encontrado), 128+n (morto por sinal n; 130 para Ctrl-C), e **DEVERIA** evitar 2 quando conflitar com "uso incorreto" da convenção local e 255. Porque: o chamador já os interpreta.
 41. **DEVERIA** mapear os modos de falha mais importantes para poucos códigos documentados e estáveis (uso incorreto/argumento inválido; dado ausente; sem permissão; indisponibilidade de dependência; conflito; interrupção) e usar um código genérico (1) para o resto. Falha parcial em lote **DEVE** ter código distinto de sucesso total e de falha total, ou ao menos não zero. Porque: automação precisa distinguir "tente de novo" de "corrija a entrada". Os códigos documentados são contrato (superfície 1).
-42. **DEVERIA** ficar na faixa de códigos de usuário baixa e livre (por exemplo 64 a 113, seguindo a convenção de códigos de sistema padronizados) quando definir códigos próprios. Porque: reduz colisão com convenções do sistema.
+42. **DEVERIA** respeitar o sentido dos códigos já convencionados (64 a 78, em que 75 é falha temporária que convida a repetir) e, para sentido próprio, usar um número livre acima deles e até 113. Porque: scripts que seguem a convenção repetem sozinhos no 75; dar a ele outro sentido causa reprocessamento.
 43. **DEVE** ter comandos de consulta com semântica de saída documentada: se "nada encontrado" for estado normal, definir se é 0 com saída vazia ou código próprio. Porque: ferramenta de teste/pesquisa que usa código para responder é uso legítimo, mas precisa ser explícito.
 44. **EVITAR** devolver 0 após imprimir erro. Porque: scripts concluem "deu certo" e seguem.
 
@@ -248,11 +248,12 @@ stderr : progresso, avisos, erros, dicas, avisos de deprecação
 saída  : 0 sucesso
          1 falha genérica
          64 uso incorreto (opção desconhecida, operando ausente)
-         66 recurso não encontrado
-         69 serviço indisponível (transitório: vale repetir)
-         73 conflito (já existe com configuração diferente)
+         69 serviço indisponível
          77 sem permissão
-         75 falha parcial em lote (alguns itens falharam; ver stderr e --json)
+         75 falha temporária: vale repetir o mesmo comando
+         80 falha parcial em lote (alguns itens falharam; ver stderr e --json antes de repetir)
+         81 recurso não encontrado
+         82 conflito (já existe com configuração diferente)
          130 interrompido por Ctrl-C
 ```
 
@@ -287,7 +288,7 @@ funcao remover(ids, dry_run, force, confirm, no_input, tty):
             erro("passe --force para remover sem confirmação"); sair(64)
     resultado = executar(plano)
     stderr("removidos: N")                         # confirmação curta
-    sair(0 se resultado.ok senao 75 se resultado.parcial senao 1)
+    sair(0 se resultado.ok senao 80 se resultado.parcial senao 1)
 ```
 
 **Precedência (valor de "região")**
@@ -321,8 +322,9 @@ regiao = primeiro_definido(
 
 **Artigos/papers**
 
-- The Open Group, *Base Specifications, Utility Conventions (cap. 12: Utility Argument Syntax e Utility Syntax Guidelines)* — https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap12.html — embasa: guidelines 1 a 14 de sintaxe (opções, operandos, `--`, `-`, agrupamento, opção antes de operando, option-arguments não opcionais).
+- The Open Group, *Base Specifications, Utility Conventions (cap. 12: Utility Argument Syntax e Utility Syntax Guidelines)* — https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap12.html (edição de 2024) — embasa: guidelines 1 a 14 de sintaxe (opções, operandos, `--`, `-`, agrupamento, opção antes de operando, option-arguments não opcionais).
 - Free Software Foundation, *GNU Coding Standards, Command-Line Interfaces* — https://www.gnu.org/prep/standards/html_node/Command_002dLine-Interfaces.html — embasa: `--version` e `--help`, opções longas equivalentes às curtas, nomes longos consistentes, saída por `-o/--output`.
+- *sysexits.h(3head)*, página de manual do Linux — https://man7.org/linux/man-pages/man3/sysexits.h.3head.html — embasa: códigos 64 a 78 e o sentido de cada um; 69 indisponível, 75 falha temporária a repetir depois.
 - Mendel Cooper, *Advanced Bash-Scripting Guide, Appendix E: Exit Codes With Special Meanings* — https://tldp.org/LDP/abs/html/exitcodes.html — embasa: códigos reservados 2, 126, 127, 128+n, 130 e a faixa de códigos de usuário 64 a 113.
 
 **Blogs**

@@ -63,7 +63,7 @@ Registro bruto das URLs abertas na pesquisa, sem duplicatas, agrupadas por tipo.
 - https://www.oreilly.com/library/view/building-micro-frontends/9781492082989/ch03.html | tópicos 05 | livro de Mezzalira (página 403, não aberto; conteúdo confirmado por outras fontes)
 - https://www.smashingmagazine.com/printed-books/form-design-patterns | tópicos 09 | sumário de Form Design Patterns (Adam Silver): uma coisa por página, validação, formulários longos
 
-## Artigos (76)
+## Artigos (77)
 
 - https://www.nngroup.com/articles/fitts-law/ | tópicos 19 | lei de Fitts: distância e tamanho, borda de tela em mouse x toque
 - https://alistapart.com/article/inline-validation-in-web-forms/ | tópicos 09 | momento da validação inline, mensagens persistentes, limites do estudo
@@ -125,7 +125,8 @@ Registro bruto das URLs abertas na pesquisa, sem duplicatas, agrupadas por tipo.
 - https://web.dev/articles/vitals | tópicos 01, 17, 24 | limiares, percentil 75, campo versus laboratório; métricas e metas; percentil 75 por dispositivo e necessidade de RUM próprio
 - https://web.dev/learn/performance/image-performance | tópicos 17 | imagens
 - https://webaim.org/projects/million/ | tópicos 19 | falhas mais comuns e efeito de ARIA
-- https://www.designtokens.org/tr/drafts/format/ | tópicos 03 | formato de tokens, aliases, tipo herdável, marca de depreciação
+- https://www.designtokens.org/tr/2025.10/format/ | tópicos 03 | versão 2025.10, relatório final do grupo comunitário, estável: formato de tokens, aliases, tipo herdável, marca de depreciação
+- https://www.designtokens.org/tr/drafts/format/ | tópicos 03 | rascunho de edição da mesma especificação, ainda em mudança
 - https://www.gatsbyjs.com/blog/2019-07-11-user-testing-accessible-client-routing/ | tópicos 19 | foco em navegação client-side
 - https://www.industrialempathy.com/posts/version-skew/ | tópicos 16 | estratégias contra version skew
 - https://www.infoq.com/presentations/mobile-server-driven-ui-scale | tópicos 13 | gerações de SDUI, esquema como árvore de expressões, cache offline, custos
@@ -142,7 +143,7 @@ Registro bruto das URLs abertas na pesquisa, sem duplicatas, agrupadas por tipo.
 - https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/ | tópicos 03, 19 | foco, teclado e semântica de diálogo modal; contrato do diálogo modal
 - https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/ | tópicos 03, 19 | papel semântico é promessa, teclado obrigatório; princípios ARIA
 
-## Blogs (36)
+## Blogs (39)
 
 - https://lawsofux.com/teslers-law/ | tópicos 12 | lei de Tesler: complexidade inerente deslocada; crítica de Tognazzini
 - https://adamsilver.io/blog/the-problem-with-disabled-buttons-and-what-to-do-instead/ | tópicos 09 | manter botão de envio habilitado
@@ -158,7 +159,7 @@ Registro bruto das URLs abertas na pesquisa, sem duplicatas, agrupadas por tipo.
 - https://engineeringblog.yelp.com/2021/11/building-a-server-driven-foundation-for-mobile-app-development.html | tópicos 13 | tela, componentes, ações genéricos, versionamento por componente
 - https://gomakethings.com/how-to-accessibly-disable-a-form-button-when-submitting-with-ajax-using-vanilla-js/ | tópicos 09 | guarda de envio e região de status
 - https://hidde.blog/accessible-page-titles-in-a-single-page-app/ | tópicos 08 | título, foco e anúncio em SPAs
-- https://infrequently.org/2024/01/performance-inequality-gap-2024/ | tópicos 16, 17 | orçamento e dispositivo de base; dispositivo/rede de referência e orçamentos em bytes
+- https://infrequently.org/2025/11/performance-inequality-gap-2026/ | tópicos 16, 17 | orçamento e dispositivo de base; dispositivo/rede de referência e orçamentos em bytes
 - https://infrequently.org/2024/11/if-not-react-then-what/ | tópicos 25 | regra de partida para SPA, escolha por tipo de app, dados de campo, reversibilidade
 - https://jasonformat.com/islands-architecture/ | tópicos 11 | definição de ilhas e relação com hidratação progressiva e melhoria progressiva
 - https://kentcdodds.com/blog/application-state-management-with-react | tópicos 02, 06 | colocation de estado, composição antes de contexto; colocalização, elevação de estado, cache de servidor separado de estado de interface
@@ -180,8 +181,11 @@ Registro bruto das URLs abertas na pesquisa, sem duplicatas, agrupadas por tipo.
 - https://www.thoughtworks.com/radar/techniques/micro-frontends | tópicos 05 | histórico de anéis do radar
 - https://www.uber.com/blog/plugins | tópicos 04 | módulos de funcionalidade isolados, ponto de plug-in, ganhos de compilação
 - https://www.uxpin.com/studio/blog/managing-teams-large-scale-design-systems/ | tópicos 03 | modelos central, federado e híbrido
+- https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components | tópicos 10 | execução remota de código na desserialização de chamadas a funções de servidor
+- https://tkdodo.eu/blog/concurrent-optimistic-updates-in-react-query | tópicos 07 | revalidar só quando termina a última escrita relacionada
+- https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/ | tópicos 15 | despejo em sete dias e contador próprio do aplicativo na tela inicial
 
-## Sites (113)
+## Sites (123)
 
 - https://lawsofux.com/fittss-law/ | tópicos 19 | lei de Fitts: origem 1954, tamanho e espaçamento de alvos de toque
 - https://en.wikipedia.org/wiki/Law_of_conservation_of_complexity | tópicos 12 | conservação da complexidade e objeção de Tognazzini
@@ -296,6 +300,16 @@ Registro bruto das URLs abertas na pesquisa, sem duplicatas, agrupadas por tipo.
 - https://www.w3.org/WAI/policies/ | tópicos 19 | regimes legais e versões da norma
 - https://www.w3.org/WAI/test-evaluate/ | tópicos 19 | abordagens de avaliação
 - https://www.w3.org/WAI/tutorials/forms/notifications/ | tópicos 09 | notificações de erro acessíveis
+- https://developer.apple.com/news/upcoming-requirements/ | tópicos 22 | ferramentas, SDK e alvo mínimo exigidos no envio
+- https://developer.apple.com/tutorials/data/documentation/uikit/requesting-access-to-protected-resources.json | tópicos 21 | pedido único de permissão e conferência a cada acesso (dados da página de mesmo nome, que depende de script)
+- https://developer.mozilla.org/en-US/docs/Web/API/IDBVersionChangeEvent/oldVersion | tópicos 15 | versão de origem 0 em banco inexistente
+- https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API | tópicos 14 | trava entre abas da mesma origem
+- https://developer.mozilla.org/en-US/docs/Web/API/Window/popstate_event | tópicos 08 | endereço já trocado quando o evento chega
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/426 | tópicos 23 | troca de protocolo e cabeçalho exigido
+- https://react.dev/reference/rsc/use-server | tópicos 10 | funções de servidor como endpoints, argumentos não confiáveis
+- https://support.google.com/googleplay/android-developer/answer/11926878 | tópicos 22 | nível de API alvo exigido e prazos
+- https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults | tópicos 07 | padrão de frescor zero
+- https://www.apollographql.com/docs/react/data/queries | tópicos 07 | padrão cache primeiro
 
 ## Fontes citadas e não abertas
 

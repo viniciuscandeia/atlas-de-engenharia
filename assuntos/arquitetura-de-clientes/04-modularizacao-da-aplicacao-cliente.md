@@ -17,7 +17,7 @@ relacionados: [arquitetura-de-clientes/01-fundamentos-de-arquitetura-de-clientes
 - **Domínio**: validações, cálculos, regras de negócio.
 - **Acesso a dados**: persistência local e serviços remotos, convertendo formatos externos em tipos de domínio.
 
-A dependência corre de cima para baixo: apresentação depende de domínio, domínio depende de uma abstração de dados. Camadas são lógicas, não camadas físicas de implantação, e não definem sequência de construção nem organização de times. Camadas adicionais (serviço de aplicação, modelo de apresentação) não quebram o modelo. Sobre os estilos em si (em camadas, hexagonal, fatias verticais) e sobre MVC, MVP e MVVM, ver [arquitetura-e-estilos](../arquitetura-e-estilos/); este tópico trata só da aplicação deles à estrutura de um cliente.
+A dependência aponta para o domínio: apresentação → domínio ← dados. O domínio define os modelos e o contrato do repositório; os dados implementam esse contrato. Cliente sem camada de domínio põe modelos e contrato na API pública do módulo de dados, e a apresentação depende dela. Camadas são lógicas, não camadas físicas de implantação, e não definem sequência de construção nem organização de times. Camadas adicionais (serviço de aplicação, modelo de apresentação) não quebram o modelo. Sobre os estilos em si (em camadas, hexagonal, fatias verticais) e sobre MVC, MVP e MVVM, ver [arquitetura-e-estilos](../arquitetura-e-estilos/); este tópico trata só da aplicação deles à estrutura de um cliente.
 
 **Fatia vertical (módulo por funcionalidade).** Em vez de usar as camadas como agrupamento de topo (todas as telas juntas, todos os repositórios juntos), o topo é dividido por domínio ou funcionalidade, e cada módulo é internamente em camadas. Funcionalidade é uma parte isolada do comportamento do produto, geralmente uma tela ou um fluxo curto (cadastro, pagamento). Estruturas "por tipo técnico" (pastas de componentes, de estado, de modelos) servem a bases pequenas e viram problema quando muitos times mexem no mesmo código.
 
@@ -26,8 +26,9 @@ A dependência corre de cima para baixo: apresentação depende de domínio, dom
 | Tipo | Conteúdo | Pode depender de |
 |---|---|---|
 | Aplicação (entrada) | Raiz, navegação de topo, composição final, ligação de implementações | Funcionalidades, núcleo |
-| Funcionalidade | Interface, estado de tela, lógica de apresentação de um fluxo | Dados, núcleo |
-| Dados (por domínio) | Repositório como API pública, fontes de dados escondidas, modelos | Núcleo |
+| Funcionalidade | Interface, estado de tela, lógica de apresentação de um fluxo | Domínio (ou a API pública de dados, se não houver domínio), núcleo |
+| Domínio (opcional) | Modelos, contrato do repositório, regras de negócio | Núcleo mínimo |
+| Dados (por domínio) | Implementação do repositório como API pública, fontes de dados escondidas | Domínio, núcleo |
 | Núcleo/comum | Biblioteca de interface, rede, análise de uso, utilitários | Outros módulos de núcleo mínimos |
 | Teste | Dados e utilitários de teste compartilhados, testes de integração | Conforme necessário |
 
@@ -40,7 +41,7 @@ A dependência corre de cima para baixo: apresentação depende de domínio, dom
 ## Regras
 
 1. **DEVE** separar código de interface de código sem interface (estado, regras, acesso a dados) antes de qualquer outra divisão. Porque: é a divisão que mais barateia teste e reuso, e é pré-requisito das demais.
-2. **DEVE** manter a dependência entre camadas em um sentido só: apresentação → domínio → dados (via abstração). Domínio nunca importa apresentação. Porque: domínio sem dependência de interface é testável sem tela e reaproveitável.
+2. **DEVE** manter a dependência entre camadas em um sentido só: apresentação → domínio ← dados, com os dados implementando o contrato que o domínio define. Domínio nunca importa apresentação nem dados. Porque: domínio sem dependência de interface é testável sem tela e reaproveitável.
 3. **DEVE** manter o código de domínio livre de tipos de interface, de rede e de armazenamento. Porque: tipos de borda vazando para dentro forçam mudanças em cascata quando o formato externo muda.
 4. **DEVE** converter formatos externos em tipos de domínio em um único ponto (camada anticorrupção no acesso a dados). Porque: mudança no formato remoto passa a tocar um só arquivo.
 5. **DEVE** organizar módulos de topo por funcionalidade/domínio, com camadas dentro de cada módulo, assim que mais de um time contribuir ou a base passar de um tamanho que um time único compreenda. Porque: autonomia, propriedade clara e menos colisão em revisão.
@@ -92,7 +93,7 @@ A dependência corre de cima para baixo: apresentação depende de domínio, dom
 **Ao planejar**
 
 - [ ] Cada funcionalidade tem um módulo (ou pasta com fronteira) e um dono.
-- [ ] A direção de dependência está desenhada e escrita: aplicação → funcionalidade → dados → núcleo, sem laterais nem ciclos.
+- [ ] A direção de dependência está desenhada e escrita: aplicação → funcionalidade → domínio ← dados, todos podendo usar o núcleo, sem laterais nem ciclos.
 - [ ] Cada módulo tem lista de exportações públicas, mínima e deliberada.
 - [ ] Definido onde mora a raiz de composição e como implementações são escolhidas por variante e por teste.
 - [ ] Definido que lógica de domínio o cliente executa e onde ela fica (módulo sem tipos de interface).
@@ -149,15 +150,17 @@ features/
     public/                   # ÚNICO ponto de importação externo
   checkout/
     ui/  state/  public/
+domain/
+  pedidos/
+    public/   Pedido, PedidosRepositorio (interface), RegrasDePreco   # sem tipos de interface nem de rede
+  catalogo/
+    public/   Produto, CatalogoRepositorio (interface)
 data/
   pedidos/
-    public/   PedidosRepositorio (interface) + modelos
+    public/   PedidosRepositorioRemotoComCache      # implementa o contrato do domínio
     internal/ FonteRemota, FonteLocal, mapeadores   # invisíveis fora
   catalogo/
-    public/   CatalogoRepositorio + modelos
-    internal/
-domain/
-  pedidos-regras/             # regras sem tipos de interface; usável também no servidor
+    public/  internal/
 core/
   ui-kit/  rede/  analitica/  utilitarios-minimos/
 ```
@@ -166,8 +169,8 @@ Regras verificáveis (declarativas, avaliadas na integração contínua):
 
 ```
 tag(app)      pode depender de: features, data, domain, core
-tag(feature)  pode depender de: data, domain, core      # nunca de outra feature
-tag(data)     pode depender de: domain, core
+tag(feature)  pode depender de: domain, core            # nunca de outra feature nem da implementação em data
+tag(data)     pode depender de: domain, core            # implementa os contratos do domínio
 tag(domain)   pode depender de: nada (ou core mínimo)   # sem interface, sem rede
 tag(core)     pode depender de: core
 importar de outro módulo: somente via <modulo>/public
@@ -178,7 +181,7 @@ módulo sem tag: não pode depender de nada
 Contrato e injeção:
 
 ```
-# data/pedidos/public
+# domain/pedidos/public
 interface PedidosRepositorio:
     obter(idPedido) -> Pedido
     observarPedidosAbertos() -> Fluxo<Lista<Pedido>>

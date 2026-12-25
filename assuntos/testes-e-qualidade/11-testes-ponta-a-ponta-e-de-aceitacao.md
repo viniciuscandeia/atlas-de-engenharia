@@ -53,7 +53,7 @@ Complexidade essencial (regras de negócio) fica nos casos e na DSL; complexidad
 15. **DEVE** substituir por dublês as dependências de terceiros fora do seu controle e validar esses dublês com [testes de contrato](./10-testes-de-contrato.md). Porque: o teste não pode quebrar por indisponibilidade alheia, e o dublê só vale se espelha o real.
 16. **DEVE** executar o teste contra o artefato que será implantado (mesma imagem, mesma configuração) em ambiente com dados estáveis. Porque: aceitação contra um sistema montado diferente não prova nada sobre produção.
 17. **DEVE** coletar evidências automaticamente em toda falha: rastro de execução com linha do tempo de ações, capturas de tela, registros do navegador e do servidor, requisições de rede, identificador de correlação, versão do sistema e dados usados. Porque: a falha deve ser diagnosticável sem reexecução; reproduzir teste amplo é caro e às vezes impossível.
-18. **DEVERIA** registrar rastro completo apenas na repetição de teste que falhou (ou sempre localmente), e capturas e vídeo só como complemento. Porque: gravar tudo em todo teste custa tempo; rastro com linha do tempo informa mais que vídeo.
+18. **DEVERIA** gravar rastro em toda execução e reter só o das que falharam, com capturas e vídeo como complemento. Se o custo de gravar sempre for proibitivo, gravar só na repetição e aceitar, por escrito, que a falha intermitente fica sem rastro, compensando com registros do servidor e identificador de correlação. Porque: a falha que some na repetição é a que mais precisa do rastro da execução original.
 19. **DEVE** definir dono explícito para a suíte ponta a ponta, que cruza serviços e não pertence naturalmente a nenhum time. Porque: sem dono, falha vira ruído ignorado.
 20. **DEVE** tratar teste instável como defeito urgente: corrija a causa ([testes flaky](./19-testes-flaky.md)) ou remova da suíte bloqueante. **EVITAR** repetição automática cega como solução. Porque: confiança na suíte é o ativo real.
 21. **DEVERIA** executar um conjunto de fumaça após cada implantação em qualquer ambiente, antes de rodar a aceitação completa. Porque: falha de configuração aparece em segundos, não depois de dezenas de minutos de testes lentos.
@@ -75,6 +75,7 @@ Complexidade essencial (regras de negócio) fica nos casos e na DSL; complexidad
 | Serviço de terceiro no caminho | Dublê validado por contrato | Ambiente do terceiro só em verificação separada e não bloqueante |
 | Não dá para subir todos os serviços localmente | Ambiente compartilhado de teste com dados controlados e dono definido | Dublês para o que estiver fora do escopo da jornada |
 | Falha de teste amplo sem evidência suficiente | Ampliar a coleta (rastro, registros, rede) antes de investigar | — |
+| Gravar rastro em toda execução estoura o orçamento de tempo | Gravar só nas jornadas críticas ou instáveis, retendo o das falhas | Gravar na repetição, sabendo que a falha intermitente fica sem rastro |
 | Layout é risco real e a tela é estável | Regressão visual pontual com referência aprovada | Revisão exploratória manual |
 | Lançamento ou implantação | Fumaça mínima após implantar | Aceitação completa nunca substitui fumaça |
 
@@ -106,7 +107,7 @@ Complexidade essencial (regras de negócio) fica nos casos e na DSL; complexidad
 - [ ] Nenhuma pausa de duração fixa; toda espera é por condição com limite.
 - [ ] Nenhuma dependência de ordem entre testes nem de dados residuais.
 - [ ] Testes que repetem borda já coberta abaixo foram removidos ou descidos.
-- [ ] Falha gera rastro, captura, registros de cliente e servidor e identificador de correlação.
+- [ ] Falha gera, já na primeira execução, rastro, captura, registros de cliente e servidor e identificador de correlação.
 - [ ] Mudança simulada de interface (trocar o controle) alteraria só um driver.
 - [ ] Tempo total e taxa de falha espúria da suíte medidos e dentro do orçamento.
 - [ ] Regressão visual restrita a telas estáveis, com regiões dinâmicas mascaradas.
@@ -124,6 +125,7 @@ Complexidade essencial (regras de negócio) fica nos casos e na DSL; complexidad
 | Teste de aceitação que passa pela tela para montar pré-condição | Montar estado por API ou fixture |
 | Teste que quebra quando o serviço de terceiro cai | Dublê validado por contrato |
 | Falha só diagnosticada reexecutando e olhando a tela | Coletar rastro, capturas, registros e rede automaticamente |
+| Teste instável "não reproduz, sem evidência": rastro só é gravado na repetição | Gravar sempre e reter o das execuções que falharam |
 | Suíte sem dono, falhas ignoradas | Atribuir dono, indicador público de saúde e regra de bloqueio |
 | Regressão visual com ruído constante | Fixar ambiente de renderização, mascarar dados dinâmicos, restringir escopo |
 | Objeto de página que reflete a hierarquia interna da marcação | Remodelar pelo que o usuário vê e faz |
@@ -194,5 +196,6 @@ O mesmo caso roda com o driver de tela (jornada crítica, poucas vezes), com o d
 **Sites/guias de referência**
 
 - Documentação de práticas recomendadas de uma ferramenta de teste de navegador (Playwright), *Best Practices* — https://playwright.dev/docs/best-practices — embasa: localizadores voltados ao usuário, espera automática e asserções com repetição, isolamento, dublê de terceiros, rastro de execução na repetição da falha.
+- Documentação do Playwright, *Test use options* — https://playwright.dev/docs/test-use-options — embasa: modos de rastro; há modo que grava toda execução e retém só as que falharam, e modo que grava só na primeira repetição. A página de boas práticas acima prefere o segundo na integração contínua, por custo de desempenho.
 - Quii, *Learn Go with Tests: Scaling acceptance tests* — https://quii.gitbook.io/learn-go-with-tests/testing-fundamentals/scaling-acceptance-tests — embasa: separação especificação, DSL, driver e sistema; drivers configuráveis para vários ambientes; testes de aceitação só para jornadas e comportamentos-chave; armadilhas de acoplamento à marcação.
 - continuousdelivery.com, *Patterns* — https://continuousdelivery.com/implementing/patterns/ — embasa: teste de fumaça pós-implantação, estágios do pipeline e implantação consistente entre ambientes.

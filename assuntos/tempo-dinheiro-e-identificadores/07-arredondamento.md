@@ -45,7 +45,7 @@ Arredondamento **não comuta** com soma nem com multiplicação:
 
 - `round(a) + round(b) ≠ round(a + b)` em geral. Exemplo com incremento 0,01: a = 0,004 e b = 0,004; soma dos arredondados = 0,00, arredondado da soma = 0,01. Com três itens de 0,005 cada em metade para longe de zero: 0,03 contra 0,02 (round(0,015)).
 - `round(preço × quantidade × taxa)` difere de `round(round(preço × taxa) × quantidade)`.
-- Um documento com N linhas e imposto proporcional pode diferir em até aproximadamente N × meio incremento entre "imposto por linha, somado" e "imposto sobre a soma das bases". Um provedor de conformidade fiscal cita diferença de até 3 centavos em fatura de três itens e discrepâncias maiores por período com várias jurisdições. Ambos os métodos são tratados como corretos quando permitidos pela norma aplicável; o que é erro é misturá-los ou não registrar qual foi usado.
+- Um documento com N linhas e T tributos calculados em separado pode diferir em até aproximadamente N × T × meio incremento entre "imposto por linha, somado" e "imposto sobre a soma das bases". Um provedor de conformidade fiscal cita diferença de até 3 centavos em fatura de três itens, com três tributos por item (estadual, local e distrital), e discrepâncias maiores por período com várias jurisdições. Ambos os métodos são tratados como corretos quando permitidos pela norma aplicável; o que é erro é misturá-los ou não registrar qual foi usado.
 
 Estratégias reconhecidas:
 

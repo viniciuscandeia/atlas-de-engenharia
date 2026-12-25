@@ -69,50 +69,51 @@ Problemas que o tópico resolve: testes que dependem uns dos outros pelo estado,
 
 ### Dados derivados de produção
 
-26. **DEVE** tratar cópia de produção em teste como dado pessoal e regulado, com a mesma obrigação legal da origem, até prova em contrário de anonimização efetiva. Porque: ambientes de teste costumam ter menos controle de acesso, monitoramento e retenção que produção.
-27. **DEVE** transformar os dados (remover, mascarar, anonimizar ou substituir por sintéticos) **antes** de saírem do perímetro de produção, por processo automatizado e auditável. Porque: etapa manual ou posterior deixa janelas de exposição e cópias não rastreadas. As técnicas em si estão em [ciclo-de-vida-dos-dados](../ciclo-de-vida-dos-dados/) e [seguranca-por-design](../seguranca-por-design/).
+26. **DEVE** tratar cópia de produção em teste como dado pessoal, com os mesmos controles de acesso, prazo de vida e alcance dos pedidos de titular da origem, mesmo depois de sanitizada. Trocar identificadores de forma consistente é pseudonimizar, e o resultado continua dado pessoal; só sai desse escopo a cópia que passou no teste de reidentificação de [anonimização](../ciclo-de-vida-dos-dados/12-anonimizacao.md). Porque: ambientes de teste costumam ter menos controle que produção, e o rótulo "anônimo" sem teste tira a cópia do inventário.
+27. **DEVE** sanitizar os dados (remover, generalizar, mascarar, pseudonimizar ou substituir por fabricados) **antes** de saírem do perímetro de produção, por processo automatizado e auditável. Porque: etapa manual ou posterior deixa janelas de exposição e cópias não rastreadas. O processo está em [dados de produção fora de produção](../ciclo-de-vida-dos-dados/14-dados-de-producao-fora-de-producao.md) e as técnicas em [pseudonimização, tokenização e mascaramento](../ciclo-de-vida-dos-dados/13-pseudonimizacao-tokenizacao-e-mascaramento.md).
 28. **DEVE** classificar quais campos são sensíveis antes de copiar e falhar a cópia se houver campo não classificado. Porque: campo novo de produção entra em teste sem revisão se a regra for "lista de exclusão".
-29. **DEVE** manter integridade referencial e consistência entre campos transformados (a mesma pessoa vira o mesmo pseudônimo em todas as tabelas, quando o teste precisar). Porque: transformação que quebra relações produz dado inutilizável.
+29. **DEVE** manter integridade referencial e consistência entre campos transformados (a mesma pessoa vira o mesmo pseudônimo em todas as tabelas, quando o teste precisar). Porque: transformação que quebra relações produz dado inutilizável. A correspondência estável que o teste precisa é a mesma que mantém o dado pseudonimizado (regra 26).
 30. **DEVERIA** usar **subconjunto** (amostra com fechamento referencial: copiar o mínimo necessário para cobrir os casos) em vez de cópia completa. Porque: reduz volume, tempo e superfície de exposição, e facilita raciocinar sobre o resultado.
 31. **DEVE** registrar origem, data, transformações aplicadas e responsável de cada cópia, e expirar cópias. Porque: sem inventário, cópias se multiplicam fora de governança e dados desatualizados geram falsos resultados.
 32. **EVITAR** dado de produção em teste de unidade e de componente. Porque: o caso necessário é pequeno e conhecido; o dado real traria risco sem ganho.
 33. **EVITAR** gravação de dados de teste em produção. Porque: altera estado real, pode quebrar premissas de outros usuários e pode ser descoberto por usuários finais; quando for inevitável (ver [testes em produção](./22-testes-em-producao.md)), marque os dados como de teste e isole-os por construção.
 34. **DEVERIA** completar o dado de produção com casos escritos à mão para o que produção ainda não contém (erros raros, valores-limite, formatos novos). Porque: dado capturado só cobre o que já aconteceu.
+35. **DEVE** bloquear, ou redirecionar para captura, todo envio externo (e-mail, SMS, notificação, integração com terceiro) em ambiente que recebeu cópia de produção, mesmo sanitizada. Porque: um contato que escapou da sanitização vira mensagem real a uma pessoa real; ver [dados de produção fora de produção](../ciclo-de-vida-dos-dados/14-dados-de-producao-fora-de-producao.md).
 
 ### Seeds de ambiente
 
-35. **DEVE** separar três coisas: dados de **domínio** (tabelas de referência, necessárias para o sistema iniciar), dados de **ambiente** (contas, parâmetros de teste) e dados **de cenário** (criados por cada teste). Porque: misturá-los impede refazer um ambiente do zero e faz testes dependerem de dados que ninguém sabe a origem.
-36. **DEVE** carregar seeds por script versionado, idempotente e executado pelo mesmo caminho de evolução de schema que produção. Porque: seed escrito diretamente no armazenamento contorna validações e gatilhos que o sistema real executaria.
-37. **DEVE** fazer o ambiente de teste ser reconstruível por completo com um comando. Porque: ambiente que só existe "porque sempre esteve lá" acumula estado desconhecido e impede reproduzir falhas.
-38. **EVITAR** que testes dependam de linhas específicas do seed de ambiente além do mínimo documentado. Porque: ele deixa de ser configuração e vira fixture compartilhada global.
+36. **DEVE** separar três coisas: dados de **domínio** (tabelas de referência, necessárias para o sistema iniciar), dados de **ambiente** (contas, parâmetros de teste) e dados **de cenário** (criados por cada teste). Porque: misturá-los impede refazer um ambiente do zero e faz testes dependerem de dados que ninguém sabe a origem.
+37. **DEVE** carregar seeds por script versionado, idempotente e executado pelo mesmo caminho de evolução de schema que produção. Porque: seed escrito diretamente no armazenamento contorna validações e gatilhos que o sistema real executaria.
+38. **DEVE** fazer o ambiente de teste ser reconstruível por completo com um comando. Porque: ambiente que só existe "porque sempre esteve lá" acumula estado desconhecido e impede reproduzir falhas.
+39. **EVITAR** que testes dependam de linhas específicas do seed de ambiente além do mínimo documentado. Porque: ele deixa de ser configuração e vira fixture compartilhada global.
 
 ### Isolamento e limpeza
 
-39. **DEVE** garantir que cada teste possa rodar sozinho, em qualquer ordem e em paralelo com outros. Porque: dependência de ordem e de estado residual é a causa mais comum de intermitência.
-40. **DEVE** gerar identificadores e nomes únicos por teste (sufixo derivado de execução, trabalhador e teste) para tudo que for visível fora do teste: chaves de negócio, e-mails, nomes de fila, caminhos temporários. Porque: duas execuções simultâneas colidem em chave única quando o valor é fixo.
-41. **DEVE** escolher, por camada de armazenamento, uma estratégia de isolamento explícita (tabela em Decisões) e documentá-la. Porque: isolamento "por convenção" falha na primeira execução paralela.
-42. **DEVE** limpar no início do teste o que ele precisa (ou criar dados novos), e não confiar na limpeza do teste anterior. Porque: o teste anterior pode ter sido interrompido; a limpeza no fim não é garantida.
-43. **DEVERIA** fazer o teste construir seus dados em estado conhecido e consultar apenas o que ele criou (filtrando por identificador único), e não contar totais globais. Porque: asserções sobre totais quebram com dados de outros testes.
-44. **EVITAR** desfazer por transação quando o teste cruza conexões, processos, filas ou caches, ou executa mudança de estrutura. Porque: o desfazer só alcança a conexão do teste, e o resto fica sujo.
-45. **EVITAR** ambiente compartilhado entre pessoas ou pipelines sem reserva ou namespace. Porque: colisões e sobrescritas viram intermitência e fila de espera que não escala.
-46. **DEVE** isolar também estado em memória do processo (singletons, caches, variáveis globais). Porque: isolar o armazenamento não isola o estado do processo.
+40. **DEVE** garantir que cada teste possa rodar sozinho, em qualquer ordem e em paralelo com outros. Porque: dependência de ordem e de estado residual é a causa mais comum de intermitência.
+41. **DEVE** gerar identificadores e nomes únicos por teste (sufixo derivado de execução, trabalhador e teste) para tudo que for visível fora do teste: chaves de negócio, e-mails, nomes de fila, caminhos temporários. Porque: duas execuções simultâneas colidem em chave única quando o valor é fixo.
+42. **DEVE** escolher, por camada de armazenamento, uma estratégia de isolamento explícita (tabela em Decisões) e documentá-la. Porque: isolamento "por convenção" falha na primeira execução paralela.
+43. **DEVE** limpar no início do teste o que ele precisa (ou criar dados novos), e não confiar na limpeza do teste anterior. Porque: o teste anterior pode ter sido interrompido; a limpeza no fim não é garantida.
+44. **DEVERIA** fazer o teste construir seus dados em estado conhecido e consultar apenas o que ele criou (filtrando por identificador único), e não contar totais globais. Porque: asserções sobre totais quebram com dados de outros testes.
+45. **EVITAR** desfazer por transação quando o teste cruza conexões, processos, filas ou caches, ou executa mudança de estrutura. Porque: o desfazer só alcança a conexão do teste, e o resto fica sujo.
+46. **EVITAR** ambiente compartilhado entre pessoas ou pipelines sem reserva ou namespace. Porque: colisões e sobrescritas viram intermitência e fila de espera que não escala.
+47. **DEVE** isolar também estado em memória do processo (singletons, caches, variáveis globais). Porque: isolar o armazenamento não isola o estado do processo.
 
 ### Dados para testes de carga e ponta a ponta
 
-47. **DEVE** gerar dados de carga com **volume, distribuição e cardinalidade** semelhantes à produção (concentração em poucos clientes, tamanhos de documento, proporção de ativos e inativos). Porque: dado uniforme e pequeno esconde planos de consulta ruins, pontos quentes e efeitos de cache. Ver [testes de carga](./21-testes-de-carga.md).
-48. **DEVE** gerar dados de carga por processo repetível e escalável (parametrizado por volume e semente), não por cópia manual. Porque: precisa-se refazer o ambiente a cada rodada e comparar resultados.
-49. **DEVERIA** parametrizar o tráfego de carga com valores variados (identificadores distintos, conteúdo diverso) e evitar repetir o mesmo registro. Porque: repetição produz acertos de cache irreais.
-50. **DEVE** em teste ponta a ponta criar dados de cenário pela via mais estável e rápida disponível (interface de preparação ou API interna), e usar a interface do usuário apenas para o fluxo sob teste. Porque: montar tudo pela tela torna o teste lento e frágil. Ver [testes ponta a ponta](./11-testes-ponta-a-ponta-e-de-aceitacao.md).
-51. **DEVE** dar a cada execução ponta a ponta suas próprias contas e entidades, descartáveis. Porque: contas fixas compartilhadas acumulam estado e travam execuções paralelas.
-52. **DEVERIA** marcar de forma inequívoca dados criados por testes em qualquer ambiente persistente e ter varredura periódica para removê-los. Porque: dados de teste esquecidos poluem relatórios e confundem usuários.
+48. **DEVE** gerar dados de carga com **volume, distribuição e cardinalidade** semelhantes à produção (concentração em poucos clientes, tamanhos de documento, proporção de ativos e inativos). Porque: dado uniforme e pequeno esconde planos de consulta ruins, pontos quentes e efeitos de cache. Ver [testes de carga](./21-testes-de-carga.md).
+49. **DEVE** gerar dados de carga por processo repetível e escalável (parametrizado por volume e semente), não por cópia manual. Porque: precisa-se refazer o ambiente a cada rodada e comparar resultados.
+50. **DEVERIA** parametrizar o tráfego de carga com valores variados (identificadores distintos, conteúdo diverso) e evitar repetir o mesmo registro. Porque: repetição produz acertos de cache irreais.
+51. **DEVE** em teste ponta a ponta criar dados de cenário pela via mais estável e rápida disponível (interface de preparação ou API interna), e usar a interface do usuário apenas para o fluxo sob teste. Porque: montar tudo pela tela torna o teste lento e frágil. Ver [testes ponta a ponta](./11-testes-ponta-a-ponta-e-de-aceitacao.md).
+52. **DEVE** dar a cada execução ponta a ponta suas próprias contas e entidades, descartáveis. Porque: contas fixas compartilhadas acumulam estado e travam execuções paralelas.
+53. **DEVERIA** marcar de forma inequívoca dados criados por testes em qualquer ambiente persistente e ter varredura periódica para removê-los. Porque: dados de teste esquecidos poluem relatórios e confundem usuários.
 
 ### Evolução com o schema
 
-53. **DEVE** passar toda mudança de schema por construtores e fábricas de teste primeiro; testes que constroem dados à mão são o sinal de que a camada falta. Porque: o custo de evoluir o schema deve ser proporcional ao número de fábricas, não ao de testes.
-54. **DEVE** carregar seeds, fixtures em arquivo e dados de referência por meio de migração ou script versionado junto do schema. Porque: arquivo de dados estático envelhece e falha na primeira coluna nova.
-55. **DEVERIA** validar a fábrica contra o schema e as invariantes em um teste próprio (objeto padrão é válido e persiste). Porque: detecta divergência entre fábrica e schema em um único ponto.
-56. **DEVERIA** versionar subconjuntos e cópias derivadas de produção junto à versão do schema de origem e reexecutar migrações sobre eles no pipeline. Porque: cópia antiga não reflete o formato atual e falha em silêncio. Ver [migrations de schema](../banco-de-dados/15-migrations-de-schema.md).
-57. **EVITAR** compartilhar uma única fábrica entre contextos de domínio distintos. Porque: acopla contextos que deveriam evoluir separados.
+54. **DEVE** passar toda mudança de schema por construtores e fábricas de teste primeiro; testes que constroem dados à mão são o sinal de que a camada falta. Porque: o custo de evoluir o schema deve ser proporcional ao número de fábricas, não ao de testes.
+55. **DEVE** carregar seeds, fixtures em arquivo e dados de referência por meio de migração ou script versionado junto do schema. Porque: arquivo de dados estático envelhece e falha na primeira coluna nova.
+56. **DEVERIA** validar a fábrica contra o schema e as invariantes em um teste próprio (objeto padrão é válido e persiste). Porque: detecta divergência entre fábrica e schema em um único ponto.
+57. **DEVERIA** registrar a versão do schema de origem de cada subconjunto derivado de produção (o registro no repositório, os dados na área controlada) e reexecutar migrações sobre ele no pipeline. Porque: cópia antiga não reflete o formato atual e falha em silêncio. Ver [migrations de schema](../banco-de-dados/15-migrations-de-schema.md).
+58. **EVITAR** compartilhar uma única fábrica entre contextos de domínio distintos. Porque: acopla contextos que deveriam evoluir separados.
 
 ## Decisões
 
@@ -128,19 +129,19 @@ Problemas que o tópico resolve: testes que dependem uns dos outros pelo estado,
 | Entradas muito variadas, regra geral conhecida | Geração com semente registrada, ou teste de propriedade | Exemplos escolhidos à mão |
 | Regra de negócio com valores-limite conhecidos | Dados escolhidos à mão (ver [técnicas de projeto de casos](./04-tecnicas-de-projeto-de-casos-de-teste.md)) | Geração aleatória complementar |
 | Falha aleatória não reproduz | Reexecutar com a semente registrada | Adicionar registro de semente antes de investigar |
-| Precisa de realismo de volume e distribuição | Gerador sintético calibrado com estatísticas de produção (sem registros) | Subconjunto anonimizado, com governança |
-| Precisa de anomalias reais difíceis de imaginar | Subconjunto anonimizado de produção, acesso restrito | Casos sintéticos escritos a partir de incidentes passados |
+| Precisa de realismo de volume e distribuição | Gerador sintético calibrado com estatísticas de produção (sem registros) | Subconjunto sanitizado, tratado como dado pessoal (regra 26) |
+| Precisa de anomalias reais difíceis de imaginar | Subconjunto sanitizado de produção, com acesso restrito, prazo e envio externo bloqueado | Casos sintéticos escritos a partir de incidentes passados |
 | Camada única de banco, testes só nesse banco, sem DDL | Isolamento por transação desfeita, mais um banco ou schema por trabalhador | Banco por trabalhador com limpeza |
 | Teste cruza conexões, filas ou caches | Banco ou ambiente por trabalhador, ou por teste | Dados com identificadores únicos e limpeza explícita |
 | Preparação do banco é lenta | Banco-modelo clonado por trabalhador ou por teste | Migrar uma vez por trabalhador |
 | Versão ou configuração do motor de dados importa | Instância real, efêmera, do mesmo tipo da produção | Substituto em memória só para testes que não dependem do motor |
 | Ambiente compartilhado inevitável | Prefixo ou namespace por execução e varredura de resíduos | Reserva de ambiente (não escala) |
-| Dado de produção seria usado | Anonimizar na origem, com subconjunto, auditoria e expiração | Dado sintético |
+| Dado de produção seria usado | Sanitizar na origem, com subconjunto, auditoria, expiração e envio externo bloqueado | Dado sintético |
 | Teste em produção real é necessário | Contas e dados marcados como teste, isolados por construção | Ambiente pré-produção |
 
 > Nota (posição minoritária): parte dos praticantes prefere object mother ao builder por ser mais simples, gerar menos código e ser mais fácil de depurar, reservando o builder para cenários complexos; outros usam builder para objetos de valor e mother para entidades. A posição dominante adotada aqui é builder (ou fábrica parametrizada) como padrão e mother só para poucos cenários estáveis.
 
-> Nota (posição minoritária): fornecedores de gestão de dados de teste defendem cópia mascarada de produção como caminho normal, e outros fornecedores defendem geração sintética como único caminho que elimina o risco por completo. O consenso prudente aqui: sintético por padrão, produção transformada como complemento controlado, nunca crua.
+> Nota (posição minoritária): fornecedores de gestão de dados de teste defendem cópia mascarada de produção como caminho normal, e outros fornecedores defendem geração sintética como único caminho que elimina o risco por completo. O consenso prudente aqui: sintético por padrão, produção sanitizada como complemento controlado, ainda tratada como dado pessoal, nunca crua.
 
 > Nota (posição minoritária): há quem aceite fixture compartilhada mutável com restauração ao final por ganho de velocidade. A posição dominante trata isso como exceção documentada, porque a velocidade perdida com fresh fixture quase sempre se recupera com paralelismo e banco leve.
 
@@ -154,7 +155,7 @@ Problemas que o tópico resolve: testes que dependem uns dos outros pelo estado,
 - [ ] Separei seed de domínio, de ambiente e de cenário, e todos são versionados e idempotentes.
 - [ ] Decidi a estratégia de isolamento de armazenamento e de estado em memória para execução paralela.
 - [ ] Defini como cada teste obtém identificadores únicos.
-- [ ] Se houver dados de produção: classifiquei os campos, defini transformação na origem, subconjunto, inventário e expiração, e quem aprova.
+- [ ] Se houver dados de produção: classifiquei os campos, defini transformação na origem, subconjunto, inventário e expiração, quem aprova, como os pedidos de titular alcançam a cópia e como o envio externo fica bloqueado.
 - [ ] Para carga: defini volume, distribuição, cardinalidade e processo repetível de geração.
 - [ ] Para ponta a ponta: defini como as contas e entidades são criadas e descartadas por execução.
 - [ ] Defini quem mantém as fábricas quando o schema muda e como a mudança de schema as aciona.
@@ -169,9 +170,10 @@ Problemas que o tópico resolve: testes que dependem uns dos outros pelo estado,
 - [ ] A semente é registrada nos resultados e pode ser reaplicada.
 - [ ] Chaves, e-mails, nomes de fila e caminhos de arquivo são únicos por teste e por trabalhador.
 - [ ] Nenhuma asserção usa total global quando deveria filtrar pelo que o teste criou.
-- [ ] Nenhum dado pessoal real aparece em fixtures, logs ou capturas de teste.
+- [ ] Nenhum dado pessoal, nem pseudonimizado, aparece em fixtures versionadas, logs ou capturas de teste.
 - [ ] Defaults de teste não foram parar no código de produção.
-- [ ] Dados de cópia de produção têm origem, data, transformação e prazo registrados.
+- [ ] Dados de cópia de produção têm origem, data, transformação e prazo registrados, e nenhuma é chamada de anônima sem teste de reidentificação.
+- [ ] Ambiente com cópia de produção não consegue enviar nada para fora.
 
 ## Antipadrões
 
@@ -191,9 +193,11 @@ Problemas que o tópico resolve: testes que dependem uns dos outros pelo estado,
 | Gerador global compartilhado entre testes | Gerador por teste derivado da semente |
 | Asserção com valor literal que o gerador devolveu | Asserir contra o valor que o teste passou à criação |
 | Semente fixa em todos os testes, para sempre | Semente aleatória e registrada, fixa só para depuração e reprodutibilidade |
-| Dump completo de produção em ambiente de teste | Subconjunto anonimizado na origem, com inventário e expiração |
+| Dump completo de produção em ambiente de teste | Subconjunto sanitizado na origem, com inventário e expiração |
 | Campo novo de produção aparece em teste sem revisão | Lista de campos permitidos (inclusão), não de exclusão |
-| Cópia anonimizada com relações quebradas | Transformação consistente (mesmo pseudônimo para a mesma pessoa) |
+| Cópia sanitizada com relações quebradas | Transformação consistente (mesmo pseudônimo para a mesma pessoa); o resultado é pseudonimizado |
+| Cópia com pseudônimos rotulada "anônima" e fora do inventário de dado pessoal | Devolver ao inventário, com acesso, prazo e pedidos de titular, até passar no teste de [anonimização](../ciclo-de-vida-dos-dados/12-anonimizacao.md) |
+| Cliente real recebe mensagem disparada pelo ambiente de teste | Bloquear ou capturar toda saída antes de carregar a cópia |
 | Cópia de dados com meses, "ninguém sabe de onde veio" | Registro de origem, versão do schema, data e validade |
 | Teste de unidade lê arquivo de dados reais | Dados mínimos e sintéticos criados no teste |
 | Dados de teste gravados em produção sem marca | Marcar, isolar por construção e varrer; preferir pré-produção |
@@ -215,13 +219,14 @@ Pseudocódigo neutro. Entidade com invariantes; builder com defaults válidos, i
 // --- Contexto da execução (criado uma vez por trabalhador paralelo) ---
 contexto.semente_base = ler_config("SEMENTE_TESTE") ou sortear_inteiro()
 registrar_no_relatorio("semente_base", contexto.semente_base)
+contexto.execucao     = id_aleatorio()               // muda a cada execução da suíte
 contexto.trabalhador  = id_do_trabalhador()          // 0, 1, 2...
 contexto.banco        = criar_ou_clonar_banco("teste_" + contexto.trabalhador)
 
 // --- Por teste ---
-teste.id       = nome_do_teste + "#" + contador()
-teste.gerador  = novo_gerador(hash(contexto.semente_base, teste.id))   // não é global
-teste.sufixo   = contexto.trabalhador + "-" + teste.id                 // único
+teste.id       = caminho_da_suite + "/" + nome_do_teste + "/" + indice_do_parametro   // igual rodando só ele ou a suíte
+teste.gerador  = novo_gerador(hash_estavel(contexto.semente_base, teste.id))          // não é global; mesmo hash em todo processo
+teste.sufixo   = contexto.execucao + "-" + contexto.trabalhador + "-" + contador()   // único; nunca alimenta o gerador
 
 // --- Builder imutável com defaults válidos ---
 classe ClienteBuilder:
@@ -251,27 +256,33 @@ teste "recusa pedido acima do limite de cliente inadimplente":
 
 // --- Teste com dados gerados, reprodutível ---
 teste "importa lote de clientes válidos":
-    lote = repetir(50, () => gerar_cliente_valido(teste.gerador))   // respeita invariantes
+    lote = repetir(50, i => gerar_cliente_valido(teste.gerador, sufixo = teste.sufixo + "-" + i))   // respeita invariantes
     resultado = importador.importar(lote)
     afirmar resultado.importados == 50
     afirmar contar(contexto.banco, clientes_com_sufixo(teste.sufixo)) == 50
-    // em falha: o relatório traz semente_base e teste.id → mesma sequência
+    // em falha: o relatório traz semente_base e teste.id → mesma sequência, mesmo reexecutando só este teste
+    // o sufixo muda entre execuções e só serve para achar os registros deste teste, nunca como valor esperado fixo
 
 // --- Teste de contrato da fábrica (um só lugar vigia o schema) ---
 teste "builder padrão produz entidade válida e persistível":
-    c = ClienteBuilder().construir()
+    c = um_cliente(teste).construir()       // defaults mais e-mail único: repetir a execução não colide
     afirmar validar_invariantes(c) == OK
     afirmar persistir(contexto.banco, c) nao_lanca
 
 // --- Subconjunto derivado de produção (processo, não teste) ---
-processo preparar_amostra():
-    origem  = exportar_subconjunto(producao, fechamento_referencial = verdadeiro,
-                                   volume = 0.5%)
-    limpo   = transformar_na_origem(origem, regras = lista_de_campos_permitidos)
-    se existe_campo_nao_classificado(limpo): abortar
-    registrar_inventario(origem = "producao", schema = versao_schema, data = hoje,
-                         validade = 30_dias, responsavel = quem)
-    publicar(limpo)         // só depois de transformado e registrado
+processo preparar_amostra(destino):
+    // verificar o esquema de origem: depois da lista de permitidos o campo novo já sumiu, e a falha nunca dispararia
+    se existe_campo_nao_classificado(esquema(producao)): abortar
+    origem  = subconjunto_em_area_intermediaria(producao, fechamento_referencial = verdadeiro,
+                                                volume = 0.5%)      // dentro do perímetro de produção
+    tentar:
+        limpo = sanitizar(origem, regras = lista_de_campos_permitidos)
+        registrar_inventario(origem = "producao", classificacao = "pessoal pseudonimizado",
+                             schema = versao_schema, data = hoje, validade = prazo_curto, responsavel = quem)
+        bloquear_envio_externo(destino)      // e-mail, SMS, notificação, terceiros: antes de carregar
+        publicar(limpo, destino)
+    finalmente:
+        destruir(origem)                     // o intermediário cru não sobrevive nem a uma falha
 ```
 
 ## Referências

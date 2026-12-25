@@ -231,10 +231,12 @@ GET /orders?status=open&page_size=50&page_token=<opaco>
 POST /orders
   cabeçalho: chave-de-idempotência: <uuid do cliente>                              # repetição devolve o resultado original
   -> 201 { id: "ord_...", ... }
-  -> 409 { type: "idempotency_key_reused_with_different_body", ... }
-  -> 429 { type: "rate_limited", retry_after_seconds: 12 }                         # limite sinalizado
-  -> 503 { type: "temporarily_unavailable", retryable: true }                      # sem detalhe interno
-  # erros em formato único: { type, title, detail, fields: [ {path, rule} ], correlation_id }
+  -> 409 { code: "OPERACAO_EM_ANDAMENTO", retryable: true, ... }                   # mesma chave, ainda executando
+  -> 422 { code: "CHAVE_COM_OUTRO_CONTEUDO", retryable: false, ... }               # chave reutilizada com outro corpo
+  -> 429 { code: "LIMITE_DE_TAXA_EXCEDIDO", retry_after_seconds: 12, ... }         # limite sinalizado
+  -> 503 { code: "INDISPONIVEL", retryable: true, ... }                            # sem detalhe interno
+  # erros em formato único: { type, code, status, title, detail, instance, retryable,
+  #                           errors: [ {pointer, code, detail} ] }
 
 GET /orders/{id}?expand=customer         # evita N chamadas quando o cliente precisa do cliente junto
 ```

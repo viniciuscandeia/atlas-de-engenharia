@@ -48,14 +48,14 @@ Este tópico é a síntese para decisão. Cada técnica é detalhada em tópico 
 3. **DEVE** testar comportamento observável pela interface pública, não detalhes de implementação. Porque: teste acoplado à estrutura quebra a cada refatoração e passa a punir a melhoria do código.
 4. **DEVE** empurrar cada verificação para o nível mais baixo que a detecta. Quando um teste de nível alto encontra um defeito e nenhum teste de nível baixo falha, escreva o teste de nível baixo. Porque: feedback rápido e falha específica.
 5. **DEVE** transformar todo defeito escapado em teste automatizado antes de corrigir (regressão). Porque: defeito já ocorrido é a evidência mais barata de risco real.
-6. **DEVE** manter a suíte rápida e determinística; teste flaky tem prioridade de correção ou quarentena imediata. Porque: acima de cerca de 1% de intermitência o time deixa de confiar no resultado; ver [19](./19-testes-flaky.md).
+6. **DEVE** manter a suíte rápida e determinística; teste flaky tem prioridade de correção ou quarentena imediata. Porque: perto de 1% de execuções de teste falhando sem defeito a suíte já perde valor, e o efeito no estágio é muito maior, 1 − (1 − p)^N para N testes; ver [19](./19-testes-flaky.md).
 7. **DEVE** tratar código de teste com o mesmo rigor do código de produção (revisão, nomes, remoção de duplicação). Porque: suíte ruim vira passivo.
 8. **DEVERIA** usar proporção aproximada por quantidade de casos de 80% pequenos, 15% médios e 5% grandes como ponto de partida, e ajustar com base em onde os defeitos escapam e no custo de execução. Porque: é um bom prior; o ajuste vem de dados do próprio sistema.
 9. **DEVERIA** reduzir dublês ao necessário: substituir apenas o que é lento, não determinístico, caro ou fora do controle (relógio, rede externa, cobrança, envio de e-mail) e preferir dependências reais ou fiéis no restante. Porque: dublê em excesso verifica o dublê, não o sistema; ver [07](./07-dubles-de-teste.md).
-10. **DEVERIA** usar cobertura como ferramenta de descoberta (onde nada executa) e nunca como meta imposta. Porque: a medida vira alvo e é atingida com testes sem asserção útil; ver [17](./17-cobertura-e-metricas-de-eficacia-de-testes.md).
+10. **DEVERIA** usar cobertura como ferramenta de descoberta (onde nada executa) e nunca como meta global imposta. Piso medido à parte para uma classe de código de alto risco é legítimo: o caso canônico é todo tratador de erro que protege dados ou recursos exercitado ao menos uma vez com falha injetada (ver [verificação dos caminhos de erro](../erros-e-validacao/22-verificacao-dos-caminhos-de-erro.md)). Porque: a medida global vira alvo e é atingida com testes sem asserção útil; ver [17](./17-cobertura-e-metricas-de-eficacia-de-testes.md).
 11. **DEVERIA** cobrir também requisitos não funcionais que o negócio quer manter (desempenho, falhas e degradação, segurança, acessibilidade) com testes ou verificações automáticas. Porque: o que importa e não tem teste regride sem aviso.
 12. **DEVERIA** combinar testes automatizados com exploração manual orientada a risco. Porque: automação confirma o que já se sabe; exploração encontra o que ninguém previu.
-13. **EVITAR** perseguir percentual de cobertura (inclusive 100%) como critério de aceite. Porque: leva a testar código trivial e detalhes internos.
+13. **EVITAR** perseguir percentual global de cobertura (inclusive 100%) como critério de aceite; o piso por classe de alto risco da regra 10 não entra aqui. Porque: leva a testar código trivial e detalhes internos.
 14. **EVITAR** duplicar o mesmo caso em vários níveis. Porque: multiplica o custo de manutenção sem aumentar a confiança.
 15. **EVITAR** ambiente de homologação compartilhado como único lugar de validação. Porque: é contendido, instável, divergente da produção e esconde a causa das falhas.
 16. **EVITAR** concentrar a verificação de qualidade numa etapa final separada. Porque: defeito descoberto tarde custa mais e gera atrito entre quem constrói e quem verifica.
@@ -74,7 +74,7 @@ Este tópico é a síntese para decisão. Cada técnica é detalhada em tópico 
 | Sistema que é majoritariamente cola entre serviços | Peso maior em testes de integração e de contrato; poucos testes de unidade (a lógica é fina) | Se há regra de negócio embutida, extraia-a e teste-a em unidade |
 | Muitos serviços, vários times | Contratos dirigidos por consumidor, testes de componente por serviço, poucos ponta a ponta, observabilidade e testes em produção para o resto | Se o time é único e os serviços são poucos, ponta a ponta limitado ao essencial basta |
 | Time pequeno (1 a 5 pessoas) | Menos camadas, automação máxima do que quebra com frequência, review entre pares, exploração antes de cada entrega | Se o time cresce, introduza contratos e padrões compartilhados de teste |
-| Time grande ou muitos times no mesmo repositório | Seleção de testes por impacto, quotas de flakiness, propriedade de teste por equipe; ver [20](./20-suite-de-testes-em-escala.md) | Se a suíte ainda roda em minutos, mantenha simples |
+| Time grande ou muitos times no mesmo repositório | Seleção de testes por impacto, orçamento de falso vermelho por estágio, propriedade de teste por equipe; ver [20](./20-suite-de-testes-em-escala.md) | Se a suíte ainda roda em minutos, mantenha simples |
 | Base legada com poucos testes que precisa mudar | Antes de tocar: teste de caracterização na área, depois mude; amplie a cada alteração | Se não há ponto de entrada testável, crie uma costura mínima e teste por ela |
 | Dependência externa instável ou cobrada | Dublê fiel (simulador) mais teste de contrato contra a dependência real em frequência baixa | Se o provedor oferece ambiente de teste confiável, use-o em uma camada pequena |
 
@@ -111,7 +111,7 @@ Este tópico é a síntese para decisão. Cada técnica é detalhada em tópico 
 - [ ] Cada risco tem ao menos uma técnica atribuída e um nível alvo.
 - [ ] O estágio do produto (protótipo, crescimento, crítico) está explícito e o investimento foi calibrado a ele.
 - [ ] O time concordou nas definições de "unitário", "integração" e "ponta a ponta".
-- [ ] Há tamanho máximo e orçamento de tempo de execução por etapa do pipeline.
+- [ ] Há tamanho máximo, orçamento de tempo de execução e orçamento de falso vermelho por etapa do pipeline.
 - [ ] Dependências externas têm estratégia definida (real, fiel, dublê, contrato).
 - [ ] Existe caminho para exercitar o sistema sem ambiente compartilhado.
 - [ ] A estratégia prevê como defeitos escapados viram testes.
@@ -126,7 +126,7 @@ Este tópico é a síntese para decisão. Cada técnica é detalhada em tópico 
 - [ ] Nenhum teste lento ou flaky foi adicionado sem plano de correção.
 - [ ] Os testes passam sozinhos, em qualquer ordem e em paralelo.
 - [ ] Mudança de comportamento atualiza testes; refatoração pura não exige atualizar testes.
-- [ ] A cobertura é usada para achar lacunas, não para aprovar.
+- [ ] A cobertura global é usada para achar lacunas, não para aprovar; os tratadores de erro têm piso próprio, medido à parte.
 - [ ] Defeito corrigido veio com teste de regressão.
 - [ ] A suíte recente foi avaliada por sinais de saúde (ver Antipadrões).
 
@@ -138,7 +138,7 @@ Este tópico é a síntese para decisão. Cada técnica é detalhada em tópico 
 |---|---|
 | **Portfólio invertido (cone de sorvete):** maioria dos testes é de interface ou ponta a ponta, quase nada de unidade ou integração; pipeline lento, falhas difíceis de diagnosticar | Para cada teste largo que pega defeito, criar o teste de nível baixo equivalente; só então reduzir os largos; tornar a lógica testável isoladamente (ver [06](./06-testabilidade.md)) |
 | **Ampulheta:** muitos testes de unidade e muitos ponta a ponta, quase nenhum no meio; defeitos de integração só aparecem no fim | Introduzir testes de integração estreitos por fronteira; reduzir acoplamento que impede instanciar dependências reais |
-| **Cobertura como meta:** número exigido em política, testes sem asserção ou que só executam código, getters e construtores testados "para bater" | Suspender a meta; usar cobertura para localizar lacunas; auditar asserções e aplicar mutação em amostra |
+| **Cobertura como meta:** número exigido em política, testes sem asserção ou que só executam código, getters e construtores testados "para bater" | Suspender a meta global; usar cobertura para localizar lacunas; manter só pisos por classe de alto risco; auditar asserções e aplicar mutação em amostra |
 | **Mocks em excesso:** o teste repete a implementação via verificações de chamadas; refatoração quebra dezenas de testes; defeito de integração escapa com suíte verde | Testar via interface pública; trocar dublês por dependências reais ou fiéis; manter dublê só na fronteira externa |
 | **Suíte lenta e ignorada:** pipeline demora o suficiente para o time fazer outra coisa; falhas são rerodadas até passar; passa-se a integrar sem esperar | Definir orçamento de tempo; paralelizar; mover testes largos para etapas posteriores; corrigir causa da lentidão; ver [20](./20-suite-de-testes-em-escala.md) |
 | **Dependência de homologação compartilhada:** testes só rodam em ambiente comum; fila para usar; dados contaminados; "funciona em homologação, quebra em produção" | Ambiente efêmero por mudança ou por time; dependências simuladas com contrato; testes em produção com liberação gradual; ver [14](./14-isolamento-hermeticidade-e-dependencias-externas.md), [22](./22-testes-em-producao.md) |
@@ -197,11 +197,14 @@ estrategia_de_testes:
   orcamento:
     pipeline_por_commit: ate 10 minutos (unidade + integracao + contrato)
     etapa_posterior: ate 40 minutos (ponta_a_ponta + carga reduzida)
-    intermitencia_maxima: 1% por teste, quarentena automatica acima disso
+    falso_vermelho_por_commit: ate 1% das execucoes do estagio vermelhas sem defeito
+      limite_por_teste: orcamento / N  (500 testes -> 0,002%; a 1% por teste so 0,7% das execucoes sairiam verdes)
+      acao: quarentena no primeiro resultado divergente confirmado para o mesmo codigo
 
   regras_de_processo:
     - todo defeito escapado gera teste_de_regressao no nivel mais baixo possivel
-    - cobertura usada apenas para listar arquivos de logica sem execucao; sem limiar de aprovacao
+    - cobertura usada apenas para listar arquivos de logica sem execucao; sem limiar global de aprovacao
+    - piso a parte: todo tratador de erro que protege dinheiro ou dado duravel roda ao menos uma vez com falha injetada
     - duplas_de_dublê_somente_para: relogio, provedor_de_cartao_externo, envio_de_email
 
   revisao_trimestral:
@@ -214,7 +217,7 @@ estrategia_de_testes:
 
 **Livros**
 
-- Titus Winters, Tom Manshreck, Hyrum Wright, *Software Engineering at Google*, cap. 11 "Testing Overview" (texto aberto pelos autores) — https://abseil.io/resources/swe-book/html/ch11.html — embasa: tamanho versus escopo, proporção de 80/15/5 como ponto de partida, antipadrões cone de sorvete e ampulheta, testes flaky e perda de confiança acima de cerca de 1%, cobertura como indicador e não meta, regra "se gostou, coloque um teste", testes frágeis e mocks.
+- Titus Winters, Tom Manshreck, Hyrum Wright, *Software Engineering at Google*, cap. 11 "Testing Overview" (texto aberto pelos autores) — https://abseil.io/resources/swe-book/html/ch11.html — embasa: tamanho versus escopo, proporção de 80/15/5 como ponto de partida, antipadrões cone de sorvete e ampulheta, testes flaky e perda de valor perto de 1% (a fonte não define a unidade nem um limite por teste), cobertura como indicador e não meta, regra "se gostou, coloque um teste", testes frágeis e mocks.
 - Vladimir Khorikov, *Unit Testing Principles, Practices, and Patterns* (página oficial da editora; sumário detalhado não aberto) — https://www.manning.com/books/unit-testing — embasa: avaliação de testes por critérios gerais, antipadrões de teste, teste frágil e falso positivo, comportamento observável versus detalhe de implementação, uso de testes de integração, remoção de testes inúteis.
 - Michael Feathers, *Working Effectively with Legacy Code* (não aberto: citado por conhecimento consolidado, caps. sobre testes de caracterização e costuras) — embasa: regra de caracterizar antes de mudar código legado sem testes; confirmada pelo guia de pirâmide prática, que prescreve transformar bugs encontrados em testes automatizados (ver Blogs).
 - Cem Kaner, James Bach, Bret Pettichord, *Lessons Learned in Software Testing* (não aberto: citado por conhecimento consolidado, caps. sobre estratégia de testes e testes exploratórios) — embasa: teste orientado a risco e complemento exploratório; confirmado pelo guia de pirâmide prática, que recomenda exploração manual como complemento (ver Blogs).

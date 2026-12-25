@@ -187,17 +187,24 @@ para cada schema_novo em mudancas_de_schema:
 
 # produtor
 evento = Envelope(id=gerar_id_unico_persistido(), ...)
-armazenar(evento)          # o mesmo id sai em qualquer reenvio
-publicar(canal_publico, serializar(evento, schema=evento.versao_schema))
+transação:
+    mudar_estado(pedido)
+    armazenar(evento)      # saída transacional: estado e evento juntos, ou nenhum
+# publicador, em processo separado: parte do que foi armazenado
+para cada evento armazenado e não publicado:
+    publicar(canal_publico, serializar(evento, schema=evento.versao_schema))
+    marcar_publicado(evento)   # se cair antes daqui, o evento sai de novo com o mesmo id
 
 # consumidor (leitor tolerante)
 envelope = desserializar(mensagem)
-se ja_processado(envelope.origem, envelope.id): descartar()
 payload = envelope.dados
 canal   = payload.canal ?? "desconhecido"     # campo opcional ausente em v1
 ignorar campos desconhecidos
-se payload.versao_entidade <= versao_local(payload.pedido_id): descartar()  # evento atrasado
-aplicar(payload)
+transação:
+    se inserir_se_ausente(processados, (envelope.origem, envelope.id)):   # repetido: não fazer nada
+        aplicar(payload) onde versao_local(payload.pedido_id) < payload.versao_entidade
+                                                  # evento atrasado: zero linhas, sem efeito
+confirmar(mensagem)        # só depois do commit
 ```
 
 Convivência de uma quebra inevitável:
@@ -220,7 +227,7 @@ Convivência de uma quebra inevitável:
 **Artigos/papers**
 
 - Pat Helland, *Data on the Outside versus Data on the Inside*, CIDR 2005 — https://www.cidrdb.org/cidr2005/papers/P12.pdf — embasa: dados que cruzam a fronteira são do passado, mensagens imutáveis e identificadas, schema versionado com identificador dependente de versão, não reutilizar identificadores, evitar "atual", dado de fora com schema aberto e dado de dentro encapsulado.
-- Cloud Native Computing Foundation, *CloudEvents Specification v1.0* — https://raw.githubusercontent.com/cloudevents/spec/main/cloudevents/spec.md — embasa: atributos de envelope (id, origem, versão da especificação, tipo, tipo de conteúdo do dado, referência de schema, assunto, momento), unicidade de origem + id, tipo com prefixo de namespace de domínio, referência de schema que muda em alteração incompatível, atributos de extensão.
+- Cloud Native Computing Foundation, *CloudEvents Specification v1.0.2* — https://github.com/cloudevents/spec/blob/ce@v1.0.2/cloudevents/spec.md — embasa: atributos de envelope (id, origem, versão da especificação, tipo, tipo de conteúdo do dado, referência de schema, assunto, momento), unicidade de origem + id, tipo com prefixo de namespace de domínio, referência de schema que muda em alteração incompatível, atributos de extensão.
 - AsyncAPI Initiative, *AsyncAPI Specification 3.1.0* — https://www.asyncapi.com/docs/reference/specification/latest — embasa: descrição formal de APIs assíncronas (canais, operações de envio e recebimento, mensagens, schemas reutilizáveis em componentes, vínculos por protocolo).
 
 **Blogs**
