@@ -7,7 +7,7 @@ relacionados: [sociotecnico/01-fundamentos-de-sistemas-sociotecnicos, sociotecni
 ---
 # Topologias de times: tipos de time e modos de interação
 
-Tópicos vizinhos: [fundamentos](./01-fundamentos-de-sistemas-sociotecnicos.md), [lei de Conway](./02-lei-de-conway.md), [alinhamento entre times e arquitetura](./03-alinhamento-entre-times-e-arquitetura.md), [carga cognitiva](./04-carga-cognitiva-de-times.md), [coordenação e dependências](./07-coordenacao-e-dependencias-entre-times.md), [plataforma interna como produto](./08-plataforma-interna-como-produto.md) (a plataforma em profundidade fica lá), [evolução da estrutura de times](./09-evolucao-da-estrutura-de-times.md) e [antipadrões sociotécnicos](./22-antipadroes-e-criterios-de-escolha-sociotecnicos.md). Cadência e processo ágil dentro do time e escalas de on-call estão fora do escopo deste tópico (ver [trabalho distribuído](./12-trabalho-distribuido-e-comunicacao-assincrona.md) e [entrega contínua](../entrega-continua/)).
+Tópicos vizinhos: [fundamentos](./01-fundamentos-de-sistemas-sociotecnicos.md), [lei de Conway](./02-lei-de-conway.md), [alinhamento entre times e arquitetura](./03-alinhamento-entre-times-e-arquitetura.md), [carga cognitiva](./04-carga-cognitiva-de-times.md), [coordenação e dependências](./07-coordenacao-e-dependencias-entre-times.md), [plataforma interna como produto](./08-plataforma-interna-como-produto.md) (a plataforma em profundidade fica lá), [evolução da estrutura de times](./09-evolucao-da-estrutura-de-times.md) e [antipadrões sociotécnicos](./22-antipadroes-e-criterios-de-escolha-sociotecnicos.md). Cadência e processo ágil dentro do time e escalas de on-call estão fora do escopo deste tópico (ver [produto, UX e processo](../produto-ux-e-processo/) e [on-call](../observabilidade-e-operacao/17-on-call.md)).
 
 ## Conceitos
 
@@ -89,7 +89,7 @@ Regra de ouro do modelo: o time alinhado a fluxo é o tipo majoritário; os outr
 | Sistema e organização pequenos (um produto, poucos times) | Poucos times alinhados a fluxo; evite plataforma e habilitadores formais | Crie especialização só quando a carga justificar |
 | Sistema cresce e times alinhados a fluxo se sobrecarregam com o mesmo trabalho comum | Extrair capacidades comuns para plataforma, começando por colaboração e migrando para serviço consumido | Aguarde |
 | Plataforma amadurece e estabiliza | Passar a interação com consumidores de colaboração para serviço consumido | Continue em colaboração enquanto a incerteza for real |
-| Um fluxo cresce além da carga de um time | Dividir o time ao longo de plano de fratura do domínio, mantendo ownership claro | Não divida: adicionar pessoas acima de 9 degrada confiança |
+| Um fluxo cresce além da carga de um time | Dividir o time ao longo de plano de fratura do domínio, mantendo ownership claro | Não divida; se o time passar de 9 pessoas, siga a [tabela de tamanho](./04-carga-cognitiva-de-times.md) |
 | Uma competência nova se espalha pela organização | Habilitador temporário e depois dissolução ou realocação | Treinamento interno |
 | Colaboração permanente entre dois times | Fundir os times, ou redesenhar a fronteira para torná-la um serviço | Mantenha temporariamente com prazo |
 
@@ -154,7 +154,7 @@ Regra de ouro do modelo: o time alinhado a fluxo é o tipo majoritário; os outr
 
 ## Exemplo agnóstico
 
-Organização hipotética de uma plataforma de pedidos, com 8 times. Descrição declarativa da topologia, em pseudocódigo neutro:
+Organização hipotética de uma plataforma de pedidos, com 6 times. Descrição declarativa da topologia, em pseudocódigo neutro:
 
 ```
 topologia (revisão trimestral)

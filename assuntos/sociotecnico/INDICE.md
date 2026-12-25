@@ -22,7 +22,7 @@ Este índice orienta agentes de IA. Leia as regras-núcleo primeiro, depois abra
 10. EVITAR reorganizações grandes e frequentes; preferir ajustes pequenos com hipótese, mapa de ownership, plano de transferência e retrospectiva. Porque reorganização destrói conhecimento tácito e confiança. Ver [09](09-evolucao-da-estrutura-de-times.md) e [22](22-antipadroes-e-criterios-de-escolha-sociotecnicos.md).
 11. DEVE definir por tipo de decisão quem decide, quem é consultado e quem é informado; arquiteto aconselha e facilita, quem convive com a consequência decide. Porque papel transversal sem direito de decisão claro vira gargalo ou arquitetura-sombra. Ver [10](10-papeis-de-lideranca-tecnica.md).
 12. DEVE investigar falhas pelo sistema, não por culpado, e usar métricas só como diagnóstico, em conjunto contrabalançado, nunca como meta individual. Porque segurança psicológica sustenta o fluxo de informação e métrica-alvo se distorce (Goodhart). Ver [11](11-cultura-de-engenharia-e-seguranca-psicologica.md) e [13](13-fundamentos-e-medicao-da-experiencia-do-desenvolvedor.md).
-13. DEVE fazer da escrita autocontida o padrão de comunicação e registrar por escrito decisões tomadas em conversa síncrona; fronteiras devem fazer a maioria dos itens fechar dentro de um fuso. Porque trabalho que cruza locais leva cerca de 2,5 vezes mais tempo de calendário. Ver [12](12-trabalho-distribuido-e-comunicacao-assincrona.md).
+13. DEVE fazer da escrita autocontida o padrão de comunicação e registrar por escrito decisões tomadas em conversa síncrona; fronteiras devem fazer a maioria dos itens fechar dentro de um fuso. Porque, no estudo de referência (2003, uma empresa), itens que cruzaram locais levaram cerca de 2,5 vezes mais tempo de calendário, efeito associado ao maior número de pessoas envolvidas; é ordem de grandeza, não constante. Ver [12](12-trabalho-distribuido-e-comunicacao-assincrona.md).
 14. DEVE medir experiência do desenvolvedor em várias dimensões, combinando percepção e telemetria, por time ou sistema, e priorizar o ciclo interno de feedback. Porque ganho de tempo é multiplicado pela frequência e métricas de atividade ou individuais induzem distorção. Ver [13](13-fundamentos-e-medicao-da-experiencia-do-desenvolvedor.md) e [14](14-ciclos-de-feedback-rapido.md).
 15. DEVE garantir que um comando idempotente leve do clone limpo ao sistema rodando, com ambiente declarado no repositório, e medir o tempo até o primeiro resultado. Porque ambiente irreprodutível degrada onboarding e feedback. Ver [15](15-ambiente-de-desenvolvimento-local.md) e [16](16-onboarding-de-desenvolvedores.md).
 16. DEVE tratar conhecimento concentrado como risco de sistema, com dono e prazo, e medir concentração por autoria combinada a levantamento subjetivo, sem ranquear pessoas. Porque documento não substitui a teoria do programa, que passa por trabalho conjunto. Ver [17](17-distribuicao-de-conhecimento-em-times.md).
@@ -100,10 +100,10 @@ Artigos e blogs mais citados:
 - Fowler, Conway's Law: https://martinfowler.com/bliki/ConwaysLaw.html
 - Fowler, Team Topologies (resenha): https://martinfowler.com/bliki/TeamTopologies.html
 - Fowler, Code Ownership: https://martinfowler.com/bliki/CodeOwnership.html
-- Fowler, Talk About Platforms: https://martinfowler.com/articles/talk-about-platforms.html
-- Fowler, Developer Effectiveness: https://martinfowler.com/articles/developer-effectiveness.html
-- Fowler, Products Over Projects: https://martinfowler.com/articles/products-over-projects.html
-- Fowler, On Pair Programming: https://martinfowler.com/articles/on-pair-programming.html
+- Bottcher, Talk About Platforms: https://martinfowler.com/articles/talk-about-platforms.html
+- Cochran, Maximizing Developer Effectiveness: https://martinfowler.com/articles/developer-effectiveness.html
+- Narayan, Products Over Projects: https://martinfowler.com/articles/products-over-projects.html
+- Böckeler e Siessegger, On Pair Programming: https://martinfowler.com/articles/on-pair-programming.html
 - Naur, Programming as Theory Building (notas e transcrição): https://nrinaudo.github.io/articles/programming_as_theory_building.html e https://gist.github.com/onlurking/fc5c81d18cfce9ff81bc968a7f342fb1
 - Trist e Bamforth, 1951 (resumo): https://explore.psychsafety.com/n/trist-bamforth-1951.md
 - MacCormack, Baldwin e Rusnak, Exploring the Duality between Product and Organizational Architectures: https://dash.harvard.edu/bitstream/handle/1/34403525/maccormack,baldwin,rusnak_exploring-the-duality.pdf
@@ -124,7 +124,7 @@ Artigos e blogs mais citados:
 - Microsoft, Harms Modeling: https://learn.microsoft.com/en-us/azure/architecture/guide/responsible-innovation/harms-modeling/
 - Peng et al., The Impact of AI on Developer Productivity (experimento controlado): https://arxiv.org/abs/2302.06590
 - Pearce et al., Asleep at the Keyboard? (segurança do código gerado): https://arxiv.org/abs/2108.09293
-- METR, estudo com desenvolvedores experientes e IA (percepção versus medida): https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/
+- METR, estudo com desenvolvedores experientes e IA (percepção versus medida) e a continuação de 2026: https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/ e https://metr.org/blog/2026-02-24-uplift-update/
 - Willison, Here's how I use LLMs to help me write code: https://simonwillison.net/2025/Mar/11/using-llms-for-code/
 - AGENTS.md, arquivo de instruções para agentes: https://agents.md
 

@@ -11,11 +11,11 @@ Este tópico trata da **decisão financeira** de alinhar capacidade à demanda. 
 
 ## Conceitos
 
-**Capacidade ociosa.** Diferença entre a capacidade paga e a capacidade usada em cada instante. Quando a cobrança é por capacidade reservada (ligada, alocada, comprometida), o ocioso é cobrado integralmente. O custo do ocioso é a área entre a curva de capacidade provisionada e a curva de demanda.
+**Capacidade ociosa.** Diferença entre a capacidade paga e a capacidade **necessária** em cada instante. Necessária é a demanda dividida pela ocupação-alvo com a frota íntegra, que já desconta a perda do maior domínio de falha (ver [08](./08-dimensionamento-orientado-a-custo.md)). A folga dentro da necessária é deliberada; o que passa dela é ocioso. Quando a cobrança é por capacidade reservada (ligada, alocada, comprometida), o ocioso é cobrado integralmente. O custo do ocioso é a área entre a curva de capacidade provisionada e a de capacidade necessária.
 
 **Razão pico/média (P/A).** P é a demanda máxima no período de planejamento; A, a média. Quem provisiona para o pico paga `P × T` unidades de capacidade-tempo, mas só usa `A × T`. A utilização média máxima possível é `A/P`. Cargas de serviço costumam ter P/A entre 2 e 10, o que explica utilização média de servidores na faixa de 5% a 20% quando não há elasticidade.
 
-**Exemplo de ordem de grandeza.** Pico de 500 unidades ao meio-dia, vale de 100 à meia-noite, média de 300. Capacidade fixa no pico: 500 × 24 = 12.000 unidade-hora. Uso real: 300 × 24 = 7.200. Pago a mais: fator 1,67 (cerca de 40% do gasto é ocioso). Elasticidade perfeita zeraria esse ocioso; a elasticidade real recupera uma fração dele.
+**Exemplo de ordem de grandeza.** Capacidade necessária com pico de 500 unidades ao meio-dia, vale de 100 à meia-noite e média de 300. Capacidade fixa no pico: 500 × 24 = 12.000 unidade-hora. Uso real: 300 × 24 = 7.200. Pago a mais: fator 1,67 (cerca de 40% do gasto é ocioso). Elasticidade perfeita zeraria esse ocioso; a elasticidade real recupera uma fração dele.
 
 **Elasticidade com custo.** Capacidade que se adiciona e remove em granularidade fina e com latência baixa em relação ao ciclo da demanda. Só gera economia se a cobrança acompanhar o uso (por tempo ligado, por requisição, por unidade alocada) e se o tempo de aquecimento e o piso mínimo cobrado forem pequenos frente ao tamanho do vale.
 
@@ -23,7 +23,7 @@ Este tópico trata da **decisão financeira** de alinhar capacidade à demanda. 
 
 **Regra de equilíbrio pico/média.** Capacidade sob demanda vence capacidade fixa dimensionada no pico quando `P/A > U`. Com preço linear por uso, o custo elástico depende da média, não do pico. Se a demanda é plana (`P/A ≤ U`), capacidade fixa custa menos.
 
-**Faixas de demanda e mistura ótima.** Cada faixa de demanda (a parcela entre dois níveis) é necessária durante uma fração `f` do período. A faixa deve ser coberta por capacidade comprometida se `f > 1/U` e por capacidade elástica se `f < 1/U`. Em termos de desconto de compromisso `d` (compromisso custa `1 − d` do preço sob demanda), a faixa vai para a base comprometida quando `f > 1 − d`. A mistura ótima é: base chata comprometida, corpo variável sob demanda, picos raros e tolerantes a interrupção em capacidade barata e preemptível.
+**Faixas de demanda e mistura ótima.** Cada faixa de demanda (a parcela entre dois níveis) é necessária durante uma fração `f` do período. Com `U` do compromisso, a faixa deve ser coberta por capacidade comprometida se `f > 1/U` e por capacidade elástica se `f < 1/U`; capacidade própria tem outro `U` e outro limite (ver [02](./02-modelos-de-cobranca-e-compromisso-de-capacidade.md)). Em termos de desconto de compromisso `d` (compromisso custa `1 − d` do preço sob demanda), a faixa vai para a base comprometida quando `f > 1 − d`. A mistura ótima é: base chata comprometida, corpo variável sob demanda, picos raros e tolerantes a interrupção em capacidade barata e preemptível.
 
 **Escala até zero.** Capacidade cai a nenhuma unidade cobrada quando não há demanda. Troca custo fixo por custo por evento, e traz três custos ocultos: latência de partida a frio na primeira requisição, perda de estado em memória (e custo de reconstruí-lo ou externalizá-lo) e complexidade operacional (provisionar, aquecer, depurar).
 
@@ -38,14 +38,14 @@ Este tópico trata da **decisão financeira** de alinhar capacidade à demanda. 
 ## Regras
 
 1. **DEVE** medir a curva de demanda (por hora, por dia da semana, por sazonalidade) e calcular P/A, utilização média e custo do ocioso antes de decidir qualquer mecanismo elástico. Porque: sem a curva não há como saber se `P/A > U` nem quanto do gasto é ocioso.
-2. **DEVE** tratar o custo do ocioso como métrica explícita: `ocioso = (capacidade paga − capacidade usada) × preço`, por carga e por ambiente. Porque: o que não é medido persiste como hábito.
+2. **DEVE** tratar o custo do ocioso como métrica explícita: `ocioso = (capacidade paga − capacidade necessária) × preço`, por carga e por ambiente, com a folga deliberada reportada à parte. Porque: o que não é medido persiste como hábito, e somar a folga ao ocioso convida a cortar a reserva de falha.
 3. **DEVE** desligar por calendário os ambientes não produtivos fora do horário de uso, salvo exceção registrada com dono e justificativa. Porque: uma semana tem 168 horas e um ambiente usado 50 horas por semana ocioso paga cerca de 70% de compute sem benefício.
 4. **DEVE** separar o que é computação (desligável) do que é armazenamento e rede (cobrado mesmo desligado) ao estimar a economia de qualquer desligamento. Porque: a economia real é `fração_compute × (1 − horas_ligadas/168)`, não o gasto total do ambiente.
 5. **DEVE** criar ambientes de teste e de revisão por demanda a partir de definição declarativa, com prazo de vida (expiração) obrigatório e destruição automática. Porque: ambiente sem dono nem prazo vira ocioso permanente.
 6. **DEVE** cobrir a base estável da demanda com capacidade comprometida e o restante com capacidade elástica, decidindo faixa a faixa pela regra `f > 1/U`. Porque: comprometer o pico paga ocioso; deixar a base sob demanda paga o prêmio sem necessidade.
 7. **DEVE** comprometer apenas o que já se observou estável por tempo suficiente (e que sobrevive a otimizações planejadas), e dimensionar o compromisso abaixo da base medida. Porque: compromisso sobre capacidade que depois é reduzida vira ocioso pré-pago.
 8. **DEVE** incluir na conta de escala até zero: custo de partida a frio (latência e capacidade extra durante o aquecimento), custo de reidratar estado e piso mínimo de cobrança. Porque: o ganho aparente do vale pode ser menor que o custo oculto.
-9. **DEVE** exigir que cada capacidade de reserva para contingência tenha custo declarado, objetivo de tempo e de perda de dados associados e dono de negócio. Porque: reserva é seguro; sem objetivo, não se sabe se o prêmio é justo.
+9. **DEVE** exigir que cada capacidade de reserva para contingência tenha custo declarado, objetivo de tempo e de perda de dados associados e dono de negócio, e que diga de onde vem a capacidade na ativação e se ela é garantida. Se a meta depende dela, o custo da opção inclui a reserva explícita de capacidade no destino, ou a parcela mantida ligada, e a ativação é testada em escala de produção. Porque: reserva é seguro; e, numa falha regional, todos os afetados pedem capacidade sob demanda ao mesmo tempo.
 10. **DEVERIA** deslocar demanda tolerante a atraso (lotes, relatórios, reprocessamentos) para janelas de vale, por fila, limitação de taxa ou agendamento. Porque: achatar o pico reduz P/A e, portanto, a capacidade que precisa ser paga.
 11. **DEVERIA** classificar componentes por criticidade (essencial, importante e reduzível, dispensável) e permitir reduzir capacidade dos dois últimos grupos em pico de custo ou escassez. Porque: controles granulares permitem trocar custo por experiência sem derrubar o essencial.
 12. **DEVERIA** manter ambientes não produtivos com o mesmo tipo de arquitetura e serviços da produção, mas em escala, retenção de dados e logs menores. Porque: paridade de comportamento evita defeitos que só surgem em produção; paridade de tamanho raramente é necessária.
@@ -72,8 +72,8 @@ Este tópico trata da **decisão financeira** de alinhar capacidade à demanda. 
 | Ambiente não produtivo é usado só em horário comercial | Agendar parada e partida, preservar dados em armazenamento persistente | Se há testes noturnos, agende só nas janelas livres, ou use ambiente efêmero |
 | Revisão de mudança precisa de ambiente completo | Ambiente efêmero com expiração | Ambiente compartilhado de integração, se o custo de subir for maior que o ganho |
 | Demanda tolerante a atraso pode ser adiada | Fila e janela de vale; capacidade preemptível | Capacidade elástica para o pico, com teto de custo |
-| Contingência exige recuperação em minutos e perda quase zero | Reserva quente | Reserva fria com dados replicados e definição declarativa de infraestrutura, aceitando horas de recuperação |
-| Meta de recuperação intermediária | Reserva mínima: dados replicados, computação mínima ligada, escala na ativação | Reserva fria se a meta relaxar; quente se apertar |
+| Contingência exige recuperação em minutos e perda quase zero | Reserva quente | Reserva fria com dados replicados e definição declarativa de infraestrutura, aceitando horas de recuperação e o risco de faltar capacidade no destino |
+| Meta de recuperação intermediária | Reserva mínima: dados replicados, computação mínima ligada, escala na ativação com capacidade garantida no destino | Reserva fria se a meta relaxar; quente se apertar |
 | Compromisso de longo prazo é oferecido com desconto d | Comprometa a base medida × (1 − margem de segurança); revise a cada trimestre | Mantenha sob demanda enquanto a base não estiver estável |
 | Vale curto frente ao piso mínimo de cobrança ou ao tempo de aquecimento | Não desligue; mantenha capacidade | Compare: `ganho = vale × preço_hora − (aquecimento + piso)` |
 
@@ -129,11 +129,13 @@ Este tópico trata da **decisão financeira** de alinhar capacidade à demanda. 
 Cálculo de custo do ocioso, ponto de equilíbrio e mistura de faixas, em pseudocódigo.
 
 ```
-# Entrada: série horária de demanda D[h], h = 0..T-1 (em unidades de capacidade)
+# Entrada: série horária de capacidade NECESSÁRIA D[h], h = 0..T-1
+#   D[h] = demanda[h] / ocupacao_alvo_com_frota_integra     # ex.: 70% em três zonas -> 0,47 (ver 08)
+#   usar a demanda bruta subestima todas as opções em 1/ocupação-alvo
 # Preços: p_od (sob demanda por unidade-hora), p_com (comprometida por unidade-hora)
 
 P = max(D); A = mean(D); T = len(D)
-U = p_od / p_com
+U = p_od / p_com                 # U do compromisso = 1/(1 - desconto); o de posse é outro
 
 custo_fixo_no_pico   = P * T * p_com            # capacidade comprometida no pico
 custo_elastico_puro  = A * T * p_od             # tudo sob demanda, sem piso
@@ -164,9 +166,10 @@ custo_oculto    = n_partidas_frio * (custo_aquecimento + custo_latencia) + custo
 escala_a_zero_compensa = economia_ociosa > custo_oculto
 
 # Reserva para contingência: custo mensal por opção
-custo_fria   = armazenamento_de_copias + manutenção_de_definicao_e_testes
-custo_minima = custo_fria + capacidade_minima_ligada
-custo_morna  = custo_fria + k * capacidade_producao      # 0 < k < 1
+# garantia = reserva explícita de capacidade no destino, se a meta de tempo depender dela (senão 0)
+custo_fria   = armazenamento_de_copias + manutenção_de_definicao_e_testes + garantia
+custo_minima = custo_fria + capacidade_minima_ligada     # garantia cobre só o que falta ligar
+custo_morna  = custo_fria + k * capacidade_producao      # 0 < k < 1; idem
 custo_quente = capacidade_producao + replicação_continua
 # Escolher a mais barata que atenda a meta de tempo e de perda de dados;
 # comparar com (probabilidade_de_evento × custo_da_indisponibilidade).

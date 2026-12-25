@@ -7,7 +7,7 @@ relacionados: [testes-e-qualidade/01-fundamentos-de-testes-e-qualidade, testes-e
 ---
 # Estratégia de testes: pirâmide, troféu e outras formas de portfólio
 
-Este tópico trata da **distribuição** do esforço entre níveis de teste. A definição de cada nível está em [02 Níveis e escopos de teste](./02-niveis-e-escopos-de-teste.md). As etapas do pipeline de entrega pertencem a [entrega-continua](../entrega-continua/) e a definição de pronto a [decisoes-e-documentacao](../decisoes-e-documentacao/); aqui só se aponta para elas.
+Este tópico trata da **distribuição** do esforço entre níveis de teste. A definição de cada nível está em [02 Níveis e escopos de teste](./02-niveis-e-escopos-de-teste.md). As etapas do pipeline de entrega pertencem a [entrega-continua](../entrega-continua/) e a definição de pronto a [produto-ux-e-processo](../produto-ux-e-processo/25-definicao-de-pronto-e-politicas-explicitas.md); aqui só se aponta para elas.
 
 ## Conceitos
 

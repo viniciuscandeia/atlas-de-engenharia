@@ -50,12 +50,13 @@ Sem análise estática viável, o valor é uma estimativa, não um limite: apliq
 - EDF, D = T: escalonável se, e somente se, U ≤ 1. Com D < T, o teste de utilização não vale (conjuntos com U próximo de 1 podem falhar); use análise de demanda de processador (demanda acumulada em qualquer intervalo ≤ comprimento do intervalo).
 - Multiprocessador: os resultados monoprocessador não se transferem. Prefira particionar tarefas por núcleo e analisar cada núcleo como monoprocessador. Escalonamento global tem anomalias e análise mais pessimista.
 
-**Compartilhamento de recursos e inversão de prioridade.** Inversão: tarefa de alta prioridade bloqueia em recurso (trava) mantido por tarefa de baixa prioridade; se uma tarefa de prioridade intermediária preempta a de baixa, o bloqueio da alta se torna ilimitado, porque o tempo depende de trabalho não relacionado. Caso real: numa sonda espacial, tarefa de baixa prioridade segurava uma trava de comunicação, tarefas intermediárias a preemptavam, a tarefa de alta prioridade não concluiu seu ciclo, o vigilante de prazo detectou e o computador reiniciou repetidamente; a correção foi ligar herança de prioridade na trava e a causa só apareceu sob carga que o teste pré-lançamento não cobriu.
+**Compartilhamento de recursos e inversão de prioridade.** Inversão: tarefa de alta prioridade bloqueia em recurso (trava) mantido por tarefa de baixa prioridade; se uma tarefa de prioridade intermediária preempta a de baixa, o bloqueio da alta se torna ilimitado, porque o tempo depende de trabalho não relacionado. Caso real: numa sonda espacial, tarefa de baixa prioridade segurava uma trava de comunicação, tarefas intermediárias a preemptavam, a tarefa de alta prioridade não concluiu seu ciclo, o vigilante de prazo detectou e o computador reiniciou repetidamente; a correção foi ligar herança de prioridade na trava. O reinício já tinha sido visto em teste antes do pouso, não se repetiu e ficou com prioridade baixa; o teste também só cobria a taxa de dados do melhor caso prevista. Lição: reinício sem explicação em teste com prazo é defeito aberto, não ruído.
 
 - Herança de prioridade: o detentor da trava assume a maior prioridade entre os bloqueados nela e a devolve ao liberar. Limita a inversão, mas permite bloqueio encadeado (uma tarefa pode bloquear uma vez por trava) e não evita deadlock.
 - Teto de prioridade (original): cada trava tem teto igual à maior prioridade de quem pode usá-la; uma tarefa só entra em seção crítica se sua prioridade superar o teto de todas as travas em uso por outras. Garante no máximo um bloqueio, por no máximo uma seção crítica, e evita deadlock por travas.
 - Teto imediato (emulação do teto): ao adquirir, a tarefa sobe imediatamente ao teto da trava. Mais simples de implementar, mesmas garantias de limite de bloqueio.
-- Com qualquer protocolo, Bi = duração da maior seção crítica relevante de tarefa de menor prioridade. Seções críticas curtas e conhecidas são requisito de projeto.
+- O termo Bi depende do protocolo. Com teto (original ou imediato), Bi = duração da **maior** seção crítica de tarefa de menor prioridade cuja trava tem teto maior ou igual à prioridade de i. Com herança simples, Bi = **soma** de até min(n, m) seções críticas: n é o número de tarefas de menor prioridade que podem bloquear i e m, o de travas que podem bloqueá-la; conte a maior seção de cada trava. Usar o máximo com herança aprova conjunto que perde prazo.
+- Seções críticas curtas e conhecidas são requisito de projeto nos dois casos.
 
 **Fontes de não determinismo.**
 
@@ -84,7 +85,7 @@ Sem análise estática viável, o valor é uma estimativa, não um limite: apliq
 3. **DEVE** associar a cada tarefa com prazo um WCET com método declarado (análise, medição ou híbrido) e margem registrada. Porque: toda análise de escalonabilidade é tão válida quanto os valores de C que recebe.
 4. **DEVE** provar escalonabilidade por análise (teste de utilização, tempo de resposta ou demanda) antes de implementar para requisito rígido, e incluir bloqueio por recursos, interrupções e custo de troca de contexto no cálculo. Porque: teste empírico não cobre o pior alinhamento de ativações.
 5. **DEVE** usar protocolo de herança ou teto de prioridade em toda trava compartilhada entre tarefas de prioridades diferentes com prazo. Porque: sem protocolo, a inversão é ilimitada.
-6. **DEVE** manter seções críticas curtas, com duração máxima conhecida e sem chamadas bloqueantes, E/S ou alocação dentro. Porque: a duração máxima entra no termo de bloqueio B da análise.
+6. **DEVE** manter seções críticas curtas, com duração máxima conhecida e sem chamadas bloqueantes, E/S ou alocação dentro. Porque: a duração máxima entra no termo de bloqueio B da análise, somada por trava na herança e pelo máximo no teto.
 7. **DEVE** pré-alocar memória na inicialização e bloquear páginas em memória física em tarefas de tempo real. Porque: alocação dinâmica e falhas de página têm tempo imprevisível.
 8. **DEVE** isolar temporalmente tarefas de criticidades diferentes por orçamento de execução imposto pelo escalonador, partição de núcleos ou ambos. Porque: sem imposição, o excesso de uma tarefa viola o prazo de outra.
 9. **DEVE** definir explicitamente o comportamento em sobrecarga (o que é descartado, degradado ou interrompido) e testá-lo. Porque: sem política, a falha surge onde a carga cai, não onde o projeto permite.
@@ -110,9 +111,9 @@ Sem análise estática viável, o valor é uma estimativa, não um limite: apliq
 | Resultado atrasado não tem valor, perdas isoladas aceitas | Classe firme: defina taxa máxima de perda; descarte o resultado vencido | Se atraso ainda tem valor decrescente, brando |
 | Qualidade degrada com o atraso | Classe brando: alvo de percentil alto e máximo medido sem omissão | Se não há alvo de cauda, não é requisito de tempo real |
 | Conjunto de tarefas fixo, conhecido e pequeno, certificação exige previsibilidade máxima | Executivo cíclico ou disparado por tempo | Prioridade fixa preemptiva |
-| Tarefas periódicas, D ≤ T, precisa de prova e comportamento previsível em sobrecarga | Prioridade fixa (DM/RM) + análise de tempo de resposta | Se utilização deve passar de ~69% com D = T e há controle de sobrecarga, EDF |
+| Tarefas periódicas, D ≤ T, precisa de prova e comportamento previsível em sobrecarga | Prioridade fixa (DM/RM) + análise de tempo de resposta | Se a análise de tempo de resposta reprovar com U ≤ 1, tentar períodos harmônicos; depois, com controle de sobrecarga, EDF. Passar de ~69% não reprova: esse limite é só suficiente |
 | Quer utilização até 100% em monoprocessador, D = T | EDF com teste U ≤ 1 e controle de admissão | Prioridade fixa com análise de tempo de resposta |
-| Tarefas compartilham travas e têm prioridades distintas | Herança de prioridade (simples) ou teto (bloqueio único, sem deadlock) | Evite compartilhamento: copie dados, use fila de passagem de mensagem com tamanho limitado |
+| Tarefas compartilham travas e têm prioridades distintas | Uma trava: herança ou teto. Mais de uma: teto (bloqueio único, sem deadlock); com herança, somar uma seção crítica por trava em Bi | Evite compartilhamento: copie dados, use fila de passagem de mensagem com tamanho limitado |
 | Precisa de bloqueio único e ausência de deadlock por travas | Teto de prioridade (imediato, se simples de implantar) | Herança, com revisão de ordem de aquisição |
 | Requisito brando ou firme, latência máxima na ordem de dezenas a centenas de µs | Núcleo de propósito geral com preempção total + isolamento de processador | Núcleo de tempo real dedicado |
 | Requisito rígido com certificação ou latência de poucos µs garantidos | Núcleo de tempo real ou partição de hardware, com evidência de limites | Núcleo preemptivo ajustado, só se o requisito for brando |
@@ -188,8 +189,10 @@ tarefas = [
 ]
 trava_dados = { teto: prioridade_de("controle"), secao_critica_max: 60 }
 
-// Bloqueio máximo: maior seção crítica de tarefa de MENOR prioridade que usa trava
-// compartilhada com tarefa de prioridade >= i (teto de prioridade: no máximo 1 bloqueio).
+// Bloqueio máximo com teto: maior seção crítica de tarefa de MENOR prioridade que usa trava
+// compartilhada com tarefa de prioridade >= i (no máximo 1 bloqueio).
+// Aqui há uma trava só, então herança daria o mesmo B. Se "controle" usasse também uma trava
+// com "sensor" (seção de 40), herança somaria: B = 60 + 40 = 100, R = 300; teto: B = 60, R = 260.
 B(controle) = 60      // "registro" pode estar na seção crítica
 B(sensor)   = 60      // teto da trava alcança a prioridade de "sensor": bloqueio possível
 B(registro) = 0
@@ -203,7 +206,7 @@ funcao tempo_de_resposta(i):
     R = R_novo
 
 // controle: R = 200 + 60 = 260  <= 1000  ok
-// sensor:   R = 400+60 = 460 -> 460 + teto(460/1000)*200 = 660 -> 660 + 1*200 = 660 ok  (660 <= 2500)
+// sensor:   R = 400+60 = 460 -> 460 + teto(460/1000)*200 = 660 -> 460 + teto(660/1000)*200 = 660 ok (ponto fixo, <= 2500)
 // registro: R = 900 -> 900+200+400 = 1500 -> 900+2*200+400 = 1700 -> 1700 (converge)  <= 10000  ok
 // Aceitar somente com folga (D - R) >= margem registrada sobre os WCETs.
 
@@ -218,19 +221,26 @@ tarefa_periodica(corpo, T):
   proximo = relogio_monotonico() + T
   laco:
     corpo()                            // sem alocação, sem E/S bloqueante
-    se relogio_monotonico() > proximo: registrar_perda_de_prazo()   // vigilância
+    se relogio_monotonico() > proximo:  // vigilância
+      vencidas = teto((relogio_monotonico() - proximo) / T)
+      registrar_perda_de_prazo(vencidas)
+      proximo += vencidas * T          // tarefa firme: pula as vencidas, sem rajada de ciclos atrasados
     dormir_ate_absoluto(proximo)       // instante absoluto evita deriva acumulada
     proximo += T
 
 // Medição sem omissão coordenada (malha aberta)
-medir(taxa, duracao):
-  intervalo = 1 / taxa
+medir(taxa, duracao, prazo):           // prazo bem acima do pior caso esperado
+  intervalo = 1 / taxa; perdidas = 0
   para k em 0 .. taxa*duracao:
     programado = inicio + k * intervalo
     aguardar_ate(programado)
-    enviar_assincrono(requisicao_k, aoResponder: (agora) -> histograma.registrar(agora - programado))
+    enviar_assincrono(requisicao_k, vence_em: programado + prazo,
+      aoResponder: (agora) -> histograma.registrar(agora - programado),
+      aoFalharOuVencer:    -> { histograma.registrar(prazo); perdidas += 1 })   // só um dos dois ocorre
     // latência contada desde o instante programado, mesmo que o emissor tenha atrasado
-  relatar(histograma.percentis(50, 99, 99.9, 99.99), histograma.maximo)
+  aguardar_todas()                     // no máximo "prazo" após o último envio: nenhuma fica de fora
+  relatar(histograma.percentis(50, 99, 99.9, 99.99), histograma.maximo, perdidas)
+  // com perdidas > 0, percentil que alcança "prazo" é um piso ("pelo menos"), não o valor real
 ```
 
 Observação: em conjuntos reais, execute a iteração por ferramenta; o ponto de projeto é o critério de aceitação (R final ≤ D com folga) e o registro dos valores de C e B.
@@ -245,8 +255,8 @@ Observação: em conjuntos reais, execute a iteração por ferramenta; o ponto d
 **Artigos/papers**
 
 - Liu e Layland, "Scheduling Algorithms for Multiprogramming in a Hard-Real-Time Environment", JACM, 1973 (não aberto: PDF bloqueado, citado por conhecimento consolidado) — embasa: limite de utilização do RM e ótimo do EDF; confirmado em https://en.wikipedia.org/wiki/Rate-monotonic_scheduling e https://en.wikipedia.org/wiki/Earliest_deadline_first_scheduling.
-- Sha, Rajkumar, Lehoczky, "Priority Inheritance Protocols", IEEE Trans. Computers, 1990 (não aberto: citado por conhecimento consolidado) — embasa: herança e teto de prioridade; confirmado em https://en.wikipedia.org/wiki/Priority_inheritance.
-- Mike Jones / Glenn Reeves, relato sobre a inversão de prioridade na sonda Mars Pathfinder — https://www.cs.unc.edu/~anderson/teach/comp790/papers/mars_pathfinder_long_version.html — embasa: caso real de inversão de prioridade, vigilante de prazo, reinícios, correção por herança de prioridade e lição de teste sob carga.
+- Sha, Rajkumar, Lehoczky, "Priority Inheritance Protocols", IEEE Trans. Computers, 1990 — https://www.math.unipd.it/~tullio/RTS/2009/SRL-1990.pdf — embasa: herança limita o bloqueio a min(n, m) seções críticas e não evita deadlock; teto limita a uma seção crítica e evita deadlock.
+- Mike Jones / Glenn Reeves, relato sobre a inversão de prioridade na sonda Mars Pathfinder — https://www.cs.unc.edu/~anderson/teach/comp790/papers/mars_pathfinder_long_version.html — embasa: caso real de inversão de prioridade, vigilante de prazo, reinícios, correção por herança de prioridade; o problema foi visto antes do pouso, não se repetiu e recebeu prioridade menor.
 - Wilhelm et al., "The Worst-Case Execution-Time Problem", ACM TECS, 2008 (não aberto: citado por conhecimento consolidado) — embasa: métodos de WCET; confirmado em https://en.wikipedia.org/wiki/Worst-case_execution_time.
 - Vestal, "Preemptive Scheduling of Multi-criticality Systems with Varying Degrees of Execution Time Assurance", RTSS, 2007 (não aberto) e Burns, Baruah e Guo, ECRTS 2016, https://eprints.whiterose.ac.uk/102488/1/doc.pdf (PDF baixado, texto ilegível pela ferramenta; descrição do modelo vem de resultados de busca) — embasa: modelo de criticidade mista com WCETs por nível de garantia.
 - Dean e Barroso, "The Tail at Scale", CACM, 2013 — https://research.google/pubs/the-tail-at-scale/ (apenas resumo aberto) — embasa: previsibilidade do todo a partir de partes menos previsíveis; técnicas de tolerância de cauda.
@@ -258,7 +268,7 @@ Observação: em conjuntos reais, execute a iteração por ferramenta; o ponto d
 **Sites/guias de referência**
 
 - Documentação do núcleo Linux, "Theory of operation" (PREEMPT_RT) — https://www.kernel.org/doc/html/latest/core-api/real-time/theory.html — embasa: travas dormentes com herança de prioridade, interrupções em threads, preempção quase total do núcleo.
-- Wikipedia, "Rate-monotonic scheduling" — https://en.wikipedia.org/wiki/Rate-monotonic_scheduling — embasa: limite n(2^(1/n)−1), teste hiperbólico, hipóteses do modelo.
+- Wikipedia, "Rate-monotonic scheduling" — https://en.wikipedia.org/wiki/Rate-monotonic_scheduling — embasa: limite n(2^(1/n)−1) como condição suficiente, períodos harmônicos até 100%, teste hiperbólico, hipóteses do modelo, bloqueio encadeado na herança.
 - Wikipedia, "Earliest deadline first scheduling" — https://en.wikipedia.org/wiki/Earliest_deadline_first_scheduling — embasa: otimalidade do EDF, limite U ≤ 1, comportamento em sobrecarga, prazo restrito.
 - Wikipedia, "Worst-case execution time" — https://en.wikipedia.org/wiki/Worst-case_execution_time — embasa: métodos de WCET, efeitos de hardware, margem de segurança.
 - Wikipedia, "Priority inheritance" — https://en.wikipedia.org/wiki/Priority_inheritance — embasa: inversão e herança de prioridade.

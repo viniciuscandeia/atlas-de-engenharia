@@ -83,7 +83,7 @@ Registro das URLs abertas na pesquisa dos 18 tópicos, sem duplicatas, agrupadas
   - Embasa: Borg: reserva e reclamação de recursos, requisição versus limite, empacotamento; Borg: reclamação de recursos, recursos presos, margem de segurança
 - https://homepages.dcc.ufmg.br/~cunha/teaching/20221/cloudcomp/readings/10-readings/rzadca20autopilot.pdf
   - Tópicos: 08
-  - Embasa: Autopilot: folga 46%-60% versus 23%-31%, meia-vida, percentis, margem 10%-15%
+  - Embasa: Autopilot: folga 46%-60% versus 23%-31%, meia-vida, percentis, margem 10%-15%; p95 ou p90 conforme a sensibilidade; limite de CPU só estrangula em disputa
 - https://research.google/pubs/autopilot-workload-autoscaling-at-google-scale/
   - Tópicos: 08
   - Embasa: Resumo do Autopilot: folga e redução de casos de falta de memória
@@ -193,7 +193,7 @@ Registro das URLs abertas na pesquisa dos 18 tópicos, sem duplicatas, agrupadas
   - Tópicos: 11
   - Embasa: Golden, CIO (2015), opinião: computação mais barata e gasto total maior como momento Jevons; dados de um trimestre em segunda mão
 
-## Sites (59)
+## Sites (66)
 
 - https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/principles
   - Tópicos: 01, 15, 18
@@ -245,7 +245,7 @@ Registro das URLs abertas na pesquisa dos 18 tópicos, sem duplicatas, agrupadas
   - Embasa: Mitigações: limite de taxa, guardas de custo, cotas e limites de concorrência
 - https://learn.microsoft.com/en-us/cloud-computing/finops/framework/finops-framework
   - Tópicos: 07
-  - Embasa: Princípios, fases, personas, capacidades e maturidade da FinOps Foundation
+  - Embasa: Princípios, escopos (nuvem, data center, SaaS, serviços), fases, personas, capacidades e maturidade da FinOps Foundation
 - https://learn.microsoft.com/en-us/cloud-computing/finops/framework/manage/governance
   - Tópicos: 07
   - Embasa: Política e governança automatizada, auditoria antes de bloqueio
@@ -372,3 +372,24 @@ Registro das URLs abertas na pesquisa dos 18 tópicos, sem duplicatas, agrupadas
 - https://ghgprotocol.org/corporate-standard
   - Tópicos: 17
   - Embasa: Escopos 2 e 3 e objetivos do inventário
+- https://digital-strategy.ec.europa.eu/en/factpages/data-act-explained
+  - Tópicos: 13
+  - Embasa: Regulamento europeu de dados: vigência desde 12/09/2025 e fim dos encargos de troca, inclusive saída, em 12/01/2027
+- https://cloud.google.com/exit-cloud
+  - Tópicos: 13
+  - Embasa: Programa de isenção de saída de um fornecedor e suas condições
+- https://cloud.google.com/cdn/pricing
+  - Tópicos: 13
+  - Embasa: Borda cobra entrega por GB em acerto e falta, preenchimento e consultas
+- https://cloud.google.com/storage/pricing
+  - Tópicos: 12
+  - Embasa: Razões entre recuperação e repouso por classe; permanência mínima de 30, 90 e 365 dias
+- https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec
+  - Tópicos: 05
+  - Embasa: FOCUS 1.5: custo cobrado e custo efetivo (arquivos das colunas lidos no repositório)
+- https://webstore.iec.ch/en/publication/93436
+  - Tópicos: 17
+  - Embasa: Página de catálogo da ISO/IEC 21031:2024 (Software Carbon Intensity)
+- https://www.scientificamerican.com/article/ai-will-drive-doubling-of-data-center-energy-demand-by-2030
+  - Tópicos: 17
+  - Embasa: Projeção da IEA: 415 TWh em 2024 e 945 TWh em 2030 (relatório original não aberto)

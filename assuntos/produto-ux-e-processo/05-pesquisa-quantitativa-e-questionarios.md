@@ -33,7 +33,11 @@ relacionados: [produto-ux-e-processo/04-pesquisa-qualitativa-com-usuarios, produ
 - *Esforço (CES)*: um item sobre o esforço para resolver algo específico (em geral um contato de suporte ou tarefa). A versão original usava 5 pontos de "esforço"; a corrente usa 7 pontos de concordância com uma afirmação de facilidade, sem a palavra "esforço", reportada como média ou como proporção das três respostas mais altas. Versões diferentes não são comparáveis.
 - *Satisfação (CSAT)*: item de satisfação com uma interação ou com o produto; reportado como média ou proporção das respostas mais favoráveis.
 
-**Margem de erro.** Intervalo de confiança que expressa a incerteza amostral de um número. Para dados contínuos (notas): média ± ~2 × (desvio padrão / √n), com multiplicador maior para n pequeno. Para proporções: método de Wald ajustado (somar 2 aos sucessos e 4 ao total antes de calcular). Não corrige viés de cobertura, não resposta ou mensuração.
+**Margem de erro.** Intervalo de confiança que expressa a incerteza amostral de um número. Para dados contínuos (notas): média ± ~2 × (desvio padrão / √n), com multiplicador maior para n pequeno. Para proporções: método de Wald ajustado (somar 2 aos sucessos e 4 ao total antes de calcular). Não corrige viés de cobertura, não resposta ou mensuração. Contas úteis, a 95%:
+
+- *Respostas para uma proporção com margem e*: n ≈ 1/e² (±5 pontos pedem ~400; ±7 pontos, ~200).
+- *NPS*: é diferença de duas proporções da mesma amostra, com erro-padrão √((p_prom + p_detr − NPS²)/n), NPS em fração. A fórmula de uma proporção subestima a margem. Exemplo: 50% de promotores, 19% de detratores e n = 400 dão NPS 31 ± 7,5 pontos.
+- *Comparar duas ondas de NPS*: nesse exemplo, ~5.100 respostas por onda dão margem de ±3 pontos na diferença; para detectar 3 pontos com 80% de poder são ~10.400 por onda.
 
 **Triangulação.** Combinar o que a pessoa diz (atitude) com o que ela faz (comportamento observado em teste, em registros de uso, em dados operacionais) e com o porquê (qualitativo). Um método sozinho tem ponto cego conhecido; a convergência dá confiança, a divergência é achado a investigar.
 
@@ -116,7 +120,7 @@ relacionados: [produto-ux-e-processo/04-pesquisa-qualitativa-com-usuarios, produ
 | Item do tipo "quão satisfeito você está com nosso rápido e fácil atendimento?" | Separar em itens de um conceito, com enunciado neutro. |
 | Todas as opções de escala são afirmações positivas, ou tudo é concordo/discordo | Misturar polaridade só se houver ganho, preferir rótulos do próprio construto. |
 | Pesquisa enviada só a quem já usa muito o produto | Definir o quadro amostral para incluir usuários ocasionais e quem abandonou; ponderar. |
-| Relatório mostra "NPS subiu de 31 para 34" sem n nem intervalo | Calcular o intervalo; se a diferença cabe nele, não é achado. |
+| Relatório mostra "NPS subiu de 31 para 34" sem n nem intervalo | Calcular o intervalo da diferença entre as ondas pela variância do NPS (ver Margem de erro); se ele inclui zero, não é achado. |
 | Pontuação de usabilidade lida como "72%" | Converter para posição percentil e comparar a referência ou histórico. |
 | Itens do instrumento padronizado reescritos "para o nosso caso" e comparados a benchmark | Voltar aos itens originais ou abandonar a comparação. |
 | Survey de ideias futuras usado como validação de demanda | Validar com comportamento (protótipo, compromisso real); ver [prototipação](./07-prototipacao-e-validacao-de-hipoteses.md). |
@@ -139,7 +143,7 @@ objetivo:
 população-alvo:  usuários que iniciaram o cadastro nos últimos 14 dias
 quadro amostral: registros de início de cadastro (inclui quem abandonou)
 gatilho:         convite logo após o fim ou abandono da sessão; 1 lembrete em 3 dias
-meta:            200 respostas; taxa esperada 12% -> convidar ~1700
+meta:            200 respostas (margem de ±7 pontos em proporções); taxa esperada 12% -> convidar ~1700
 
 questionário (6 itens, ~2 min):
   Q1  Você concluiu o cadastro hoje?                    [sim | não | ainda não]

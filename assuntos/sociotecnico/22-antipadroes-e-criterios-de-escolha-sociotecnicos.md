@@ -40,7 +40,7 @@ Este tópico é uma síntese de decisão. Antipadrões de arquitetura estão em 
 
 ### Escolha de estrutura conforme tamanho e estágio
 
-Faixas são heurísticas de fonte única de prática (times de 6 a 8 como estado estável; divisão ao chegar a 8 a 10, em duas partes de 4 a 5), não leis.
+Limites de tamanho de um time: [tabela de tamanho](./04-carga-cognitiva-de-times.md). As faixas de número de engenheiros abaixo são heurísticas, não leis.
 
 | Se | Faça | Senão |
 |---|---|---|
@@ -144,34 +144,36 @@ Faixas são heurísticas de fonte única de prática (times de 6 a 8 como estado
 
 ## Exemplo agnóstico
 
-Diagnóstico por pergunta, em pseudocódigo. Entrada: sintoma e dados de fluxo; saída: natureza provável e primeira ação.
+Diagnóstico por pergunta, em pseudocódigo. Entrada: dados de fluxo; saída: natureza provável e primeira ação. A avaliação de uma proposta (reorganizar, copiar modelo) é um passo separado, porque vale qualquer que seja o diagnóstico.
 
 ```
-function diagnosticar(sintoma, dados):
-    # 1. a espera é entre times ou dentro de um time?
+function diagnosticar(dados):
+    se dados.mudancas_total == 0 ou esperas não medidas:
+        return acao("medir o fluxo antes de decidir", natureza="indefinida")
+
+    # a espera é entre times ou dentro de um time?
     se dados.espera_media_entre_times > dados.espera_media_dentro_do_time:
-        natureza = "organizacao"
         se dados.areas_sem_dono > 0:
-            return acao("atribuir dono unico a cada area", prioridade=1)
-        se dados.mudancas_que_cruzam_camadas / dados.mudancas_total > 0.6:
-            return acao("reagrupar por fluxo de valor", prioridade=2)
+            return acao("atribuir dono unico a cada area", natureza="organizacao", prioridade=1)
+        se dados.mudancas_que_cruzam_camadas / dados.mudancas_total > LIMITE_CRUZAMENTO:   # ex.: 0.6, calibrar
+            return acao("reagrupar por fluxo de valor", natureza="organizacao", prioridade=2)
         se dados.dependencias_sem_modo_de_interacao > 0:
-            return acao("definir modo e prazo de saida por dependencia", prioridade=3)
+            return acao("definir modo e prazo de saida por dependencia", natureza="organizacao", prioridade=3)
+        return acao("investigar: espera entre times sem causa mapeada", natureza="organizacao")
     senao:
         se dados.modulos_tocados_por_mudanca > limite_de_acoplamento:
             return acao("refatorar fronteira de modulo", natureza="arquitetura")
+        return acao("investigar dentro do time: carga, ambiente, revisao", natureza="indefinida")
 
-    # 2. antes de qualquer reorganizacao
-    se proposta.eh_reorganizacao:
-        exigir(problema_ja_existe and duracao_prevista >= 6_meses
-               and nao_ha_conflito_interpessoal_mascarado)
-        se nao: rejeitar("tratar causa real")
-
-    # 3. antes de copiar modelo externo
-    se proposta.origem == "outra_empresa":
-        exigir(contexto_comparavel(tamanho, estagio, tipo_produto)
-               and modelo_ainda_usado_na_origem)
-        se nao: tratar_como_hipotese(experimento_em_um_time, criterio_de_saida)
+function avaliar_proposta(proposta):          # condição não respondida conta como não cumprida
+    se proposta.eh_reorganizacao e nao (proposta.problema_ja_existe
+            e proposta.duracao_prevista_do_problema >= 6 meses
+            e proposta.conflito_interpessoal_descartado):
+        return rejeitar("tratar a causa real")
+    se proposta.origem == "outra_empresa" e nao (proposta.contexto_comparavel   # tamanho, estagio, produto
+            e proposta.modelo_ainda_usado_na_origem):
+        return tratar_como_hipotese(experimento_em_um_time, criterio_de_saida)
+    return seguir("com hipotese, medida de sucesso e data de revisao")
 ```
 
 Tese de investimento em plataforma, esquema neutro:
@@ -193,7 +195,7 @@ tese_plataforma:
 **Livros**
 
 - Matthew Skelton e Manuel Pais, *Team Topologies*, descrição da obra (equipes como meio de entrega, carga cognitiva, quatro tipos de time, três modos de interação) — https://itrevolution.com/product/team-topologies/ — embasa: carga cognitiva como restrição, tipos de time e modos de interação. Capítulo de anti-padrões e de plataforma citado por conhecimento consolidado (não aberto: citado por conhecimento consolidado), confirmado nas fontes abertas do site do livro e de DevOps Topologies.
-- Nicole Forsgren, Jez Humble e Gene Kim, *Accelerate* — resumo aberto de Will Larson — https://lethain.com/accelerate-developer-productivity/ — embasa: as quatro medidas de entrega (lead time, frequência de implantação, tempo de restauração, taxa de falha de mudança) como métricas de sistema.
+- Nicole Forsgren, Jez Humble e Gene Kim, *Accelerate* — resumo aberto de Will Larson — https://lethain.com/accelerate-developer-productivity/ — embasa: medidas de entrega como métricas de sistema. O livro traz quatro; o modelo atual tem cinco, em vazão (tempo de espera de mudança, frequência de implantação, tempo de recuperação de implantação com falha) e instabilidade (taxa de falha de mudança, taxa de retrabalho de implantação): https://dora.dev/guides/dora-metrics/ e [métricas do fluxo de entrega](../entrega-continua/15-metricas-e-melhoria-do-fluxo-de-entrega.md).
 
 **Artigos/papers**
 

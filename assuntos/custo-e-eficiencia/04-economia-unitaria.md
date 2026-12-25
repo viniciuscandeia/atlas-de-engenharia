@@ -14,7 +14,7 @@ relacionados: [custo-e-eficiencia/01-fundamentos-de-custo-como-requisito-de-arqu
 Vocabulário:
 
 - **Unidade (métrica de negócio):** a atividade valiosa que se conta: requisição atendida, transação concluída, pedido, usuário ativo, cliente (tenant), documento processado, funcionalidade usada.
-- **Custo unitário:** soma dos custos atribuídos a uma unidade. `custo_unitário = custo_atribuído_no_período / unidades_no_período`. Também chamado de custo marginal médio quando todo o custo é dividido por todas as unidades.
+- **Custo unitário:** soma dos custos atribuídos a uma unidade. `custo_unitário = custo_atribuído_no_período / unidades_no_período`. Dividir todo o custo por todas as unidades dá o custo **médio** por unidade, totalmente carregado. O custo **marginal**, que decide se vale crescer, é o custo variável da unidade adicional mais o degrau de capacidade que ela provoca (ver [01](./01-fundamentos-de-custo-como-requisito-de-arquitetura.md)).
 - **Custo de servir (cost to serve):** custo total para atender um cliente ou segmento: infraestrutura de execução, armazenamento, rede, serviços de terceiros, licenças e, quando o escopo permitir, suporte e operação.
 - **Margem bruta:** `(receita − custo dos bens vendidos) / receita`. Em software, a infraestrutura de produção é a maior parte do custo dos bens vendidos. O custo unitário é o numerador de margem em nível de unidade: `margem_unitária = receita_por_unidade − custo_por_unidade`.
 - **Piso de preço:** o custo unitário define o menor preço que não gera prejuízo por unidade.
@@ -120,8 +120,11 @@ Pseudocódigo para custo unitário por cliente e por operação, com recurso com
 
 ```
 # Entradas do período (mês)
-custo_linhas[]      : {recurso, tipo (direto_cliente | compartilhado | fixo_plataforma | ocioso), valor}
-uso_eventos[]       : {cliente, funcionalidade, operações, cpu_ms, bytes_armazenados, bytes_saida}
+custo_linhas[]      : {recurso, tipo (direto_cliente | compartilhado | fixo_plataforma), cliente?, valor}
+                      # valor = custo amortizado do período: compromisso e pagamento adiantado
+                      # distribuídos pelo prazo, não o desembolso do mês
+uso_eventos[]       : {cliente?, funcionalidade, operações, cpu_ms, bytes_armazenados, bytes_saida}
+capacidade_paga[]   : por recurso, na unidade do direcionador (ausente se a cobrança já é por uso)
 preço_cliente[]     : {cliente, plano, receita_mensal}
 
 # 1. Direcionador por recurso compartilhado
@@ -132,30 +135,42 @@ direcionador = {
   "fila e banco": operações        # proxy declarado
 }
 
-# 2. Rateio
-para cada linha em custo_linhas onde tipo == "compartilhado":
-    total_dir = soma(uso_eventos[*][direcionador[linha.recurso]])
+# 2. Custo direto e rateio
+custo_cliente = zeros; sobrecarga = 0; ocioso = 0
+para cada linha com tipo == "direto_cliente":
+    custo_cliente[linha.cliente] += linha.valor
+para cada linha com tipo == "compartilhado":
+    dir       = direcionador[linha.recurso]
+    total_dir = soma(uso_eventos[*][dir])               # inclui eventos sem cliente
+    se total_dir == 0:                                  # sem uso medido ou telemetria fora do ar
+        sobrecarga += linha.valor; sinalizar; próxima   # o custo não some
+    usado = linha.valor
+    se existe capacidade_paga[linha.recurso]:           # a fatura não traz linha de ocioso: derivar
+        usado = linha.valor * min(1, total_dir / capacidade_paga[linha.recurso])
+    ocioso += linha.valor - usado
     para cada cliente c:
-        custo_cliente[c] += linha.valor * uso(c, direcionador[linha.recurso]) / total_dir
+        custo_cliente[c] += usado * uso(c, dir) / total_dir
+    sobrecarga += usado * uso(sem cliente, dir) / total_dir   # não autenticado, tarefa interna
 
-# 3. Itens que não entram no unitário direto
+# 3. Itens que não entram no unitário direto, e reconciliação
 fixo_plataforma = soma(linhas tipo == "fixo_plataforma")
-ocioso          = soma(linhas tipo == "ocioso")
-sobra           = custo_total - soma(custo_cliente) - fixo_plataforma - ocioso
-assert abs(sobra) / custo_total < LIMITE_RECONCILIAÇÃO
+diferença       = custo_total - soma(custo_cliente) - fixo_plataforma - ocioso - sobrecarga
+assert abs(diferença) <= LIMITE_RECONCILIAÇÃO * custo_total
 
 # 4. Métricas
 para cada cliente c:
-    custo_por_operação[c] = custo_cliente[c] / operações(c)
-    margem_bruta[c]       = (receita[c] - custo_cliente[c]) / receita[c]
+    custo_por_operação[c] = SEM_OPERAÇÕES se operações(c) == 0 senão custo_cliente[c] / operações(c)
+    margem_bruta[c]       = SEM_RECEITA se receita[c] == 0       # oferta gratuita: reportar o custo absoluto
+                            senão (receita[c] - custo_cliente[c]) / receita[c]
 
-custo_unitário_global = (soma(custo_cliente) + fixo_plataforma) / soma(operações)
+custo_unitário_global = custo_total / soma(operações)            # médio, carregado; se há operações
 fração_ociosa         = ocioso / custo_total
 
 # 5. Leitura da curva (série dos últimos N meses)
 ajuste = regressão(custo_total ~ operações)     # inclinação = custo variável; intercepto = fixo
+custo_variável_unitário = ajuste.inclinação     # base da decisão de crescer; somar o degrau, se houver
 se custo_unitário_global sobe com operações: investigar amplificação, gargalo, ociosidade
-se margem_bruta[c] < piso_de_margem: sinalizar plano ou arquitetura para revisão
+se margem_bruta[c] é número e < piso_de_margem: sinalizar plano ou arquitetura para revisão
 ```
 
 Leitura de exemplo: se o custo total cresceu 40% e as operações 60%, o custo unitário caiu cerca de 12,5%: crescimento saudável. Se cresceu 40% com operações a +10%, o custo unitário subiu cerca de 27%: investigar antes de aprovar mais crescimento.

@@ -157,9 +157,11 @@ direcionadores:
   bytes_resp_por_req   médio 20 KB, faixa [10 KB, 40 KB]
   dados_armazenados    cresce 2 TB/mês, retenção 12 meses
   fração_saída_externa 0.3 do volume trafegado
+  razao_pico_media     3, faixa [1.5, 6]        fonte: curva horária medida
+  utilizacao_alvo      0.47                     70% de saturação com três zonas e perda de uma (tópico 08)
 
 preços (versão da tabela: v7):
-  A.unidade_capacidade      50 por mês, atende 10M req/mês, mínimo 3 unidades
+  A.unidade_capacidade      50 por mês, atende 10 req/s no limite (teste de carga), mínimo 3 unidades
   A.operação                600 por mês fixo
   B.por_milhão_req          9
   B.operação                200 por mês fixo
@@ -170,7 +172,9 @@ preços (versão da tabela: v7):
 **2. Funções de custo mensal**
 
 ```
-unidades_A(req)   = max(3, ceil(req / 10M))        # degraus
+taxa_pico(req)    = req / 2.592.000 s * razao_pico_media
+unidades_A(req)   = max(3, ceil(taxa_pico(req) / (10 * utilizacao_alvo)))   # degraus
+                    # capacidade se compra pela taxa de pico, não pelo volume do mês
 custo_A(req)      = unidades_A(req) * 50 + 600 + comuns(req)
 custo_B(req)      = (req / 1M) * 9 + 200 + comuns(req)
 comuns(req)       = armazenamento + saída_externa
@@ -183,32 +187,39 @@ saída_externa     = req * bytes_resp * fração_saída / 1GB * 0.08
 **3. Ponto de equilíbrio (ignorando degraus)**
 
 ```
-marginal_A = 50 / 10M req = 5 por milhão;  marginal_B = 9 por milhão
-fixo_A = 600;  fixo_B = 200
-req* = (fixo_A - fixo_B) / (marginal_B - marginal_A) = 400 / 4 = 100 (milhões de req/mês)
+marginal_A = 50 * razao_pico_media / (10 * 0.47 * 2,592)  por milhão  = 4,10 * razao_pico_media
+marginal_B = 9 por milhão;  fixo_A = 600;  fixo_B = 200
+req* = 400 / (9 - marginal_A)   se marginal_A < 9;  senão não existe
 ```
 
-Abaixo de `req*`, B é mais barato; acima, A. Com degraus, o cruzamento muda um pouco: A tem piso de 3 unidades (150 por mês) e salta a cada 10M. Calcular a tabela de custo para req = 10M, 20M, 40M, 60M, 100M, 200M e identificar a faixa em que o sinal da diferença muda. Aqui `req*` (100M) cai dentro da faixa de carga [20M, 200M], logo a decisão depende da premissa de carga.
+| Razão pico/média | marginal_A (por milhão) | `req*` (milhões/mês) |
+|---|---|---|
+| 1,5 | 6,2 | ~141 |
+| 2 | 8,2 | ~505 |
+| 3 | 12,3 | não existe: B vence em todo volume |
+| 6 | 24,6 | não existe |
+
+Abaixo de `req*`, B é mais barato; acima, A. O cruzamento só existe com razão pico/média menor que cerca de 2,2. Com degraus o ponto se espalha: na razão 1,5, o sinal alterna entre 145 e 155 milhões, e em 200 milhões A custa 1.850 contra 2.000 de B. Calcule a tabela para os volumes da faixa. Aqui a decisão depende da forma da demanda antes de depender do volume: dentro da faixa de carga [20M, 200M], A só vence com demanda quase plana. Se A escalar automaticamente, troque o pico pela fração dele que fica provisionada.
 
 **4. Sensibilidade**
 
 ```
-para cada premissa p em {req, bytes_resp, fração_saída, preço_B, operação_A}:
+para cada premissa p em {razao_pico_media, utilizacao_alvo, req, bytes_resp, fração_saída, preço_B, operação_A}:
     custo_baixo = modelo(p = faixa.min)   # para decisão, medir a mudança em req*
     custo_alto  = modelo(p = faixa.max)
     impacto[p]  = (custo_alto - custo_baixo) / custo_esperado
 ordenar por impacto decrescente
-medir primeiro as 2 premissas do topo
+medir primeiro as 2 premissas do topo      # aqui, razao_pico_media decide se req* existe
 ```
 
 **5. Decisão**
 
 ```
-se req* fora da faixa [20M, 200M] em todos os cenários:
-    escolher pela alternativa dominante e registrar premissas
+se req* não existe ou fica fora da faixa [20M, 200M] em todos os cenários de razao_pico_media:
+    escolher a alternativa dominante e registrar premissas
 senão:
     escolher a alternativa reversível (B), definir métrica gatilho
-    "req_por_mês > req* por 2 meses seguidos" para reavaliar
+    "req_por_mês > req*(razão pico/média medida) por 2 meses seguidos" para reavaliar
 ```
 
 **6. Previsão em operação**
@@ -218,7 +229,9 @@ previsão[mês] = Σ_categoria método[categoria](mês)
   - categoria "serviço de pedidos": direcionador (req prevista × custo unitário observado)
   - categoria "armazenamento": tendência (crescimento linear de TB × preço)
   - categoria "iniciativas": pipeline (custo estimado × probabilidade, por data)
-variância[mês, categoria] = real - previsão
+se a cobrança do mês não está fechada:
+    comparar só até o último dia com dado completo, real e previsão no mesmo intervalo
+senão: variância[mês, categoria] = real - previsão
 se |variância| > max(10% da previsão, valor mínimo): abrir investigação
 na investigação: decompor em preço, volume, mistura, modelo; atualizar premissa
 ```
@@ -228,7 +241,7 @@ na investigação: decompor em preço, volume, mistura, modelo; atualizar premis
 ```
 para fator em [1, 10, 100]:
     custo_unitário[fator] = custo_total(req_atual * fator) / pedidos(req_atual * fator)
-comparar com margem_por_pedido; alarmar se custo_unitário[fator] > 0.2 * margem_por_pedido
+comparar com receita_por_pedido; alarmar se custo_unitário[fator] > 0.2 * receita_por_pedido   # margem já desconta o custo
 ```
 
 ## Referências

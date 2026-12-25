@@ -7,6 +7,8 @@ quando_ler: "ao receber um pedido de funcionalidade, ao planejar pesquisa ou exp
 
 Assunto com 27 tópicos em arquivo único. Parte 1 (01-09): resultado, descoberta e pesquisa com usuários. Parte 2 (10-13): métricas e metas. Parte 3 (14-19): experimentação. Parte 4 (20-26): agilidade e fluxo. O 27 fecha com antipadrões e critérios de escolha.
 
+Fora do escopo: desenho de mensagens e estados de erro na interface (ver [formulários](../arquitetura-de-clientes/09-formularios-e-entrada-de-dados.md) e [estados de interface](../arquitetura-de-clientes/14-estados-de-interface-e-resiliencia-a-rede.md)) e critérios de acessibilidade (ver [acessibilidade](../arquitetura-de-clientes/19-acessibilidade.md)); o 06 trata só de como avaliá-los com usuários.
+
 ## Regras-núcleo
 
 1. DEVE declarar o resultado esperado (mudança de comportamento) separado da entrega, porque entregar não garante valor. Ver [01](01-fundamentos-de-produto-e-processo.md).
@@ -19,7 +21,7 @@ Assunto com 27 tópicos em arquivo único. Parte 1 (01-09): resultado, descobert
 8. DEVE medir retenção pelo evento de valor e por coorte em tempo relativo, e tratar preditor de retenção como hipótese até validar por experimento. Ver [11](11-analise-de-comportamento-de-uso.md).
 9. DEVE tratar o efeito do desempenho sobre o negócio como hipótese causal e justificar trabalho técnico com cadeia causal e intervalo de efeito. Ver [12](12-metricas-de-produto-e-decisoes-tecnicas.md).
 10. DEVE descrever meta como mudança observável com linha de base, alvo e prazo, e EVITAR ligar OKR a remuneração individual. Ver [13](13-metas-e-alinhamento-por-resultados.md).
-11. DEVE definir antes do início hipótese, métrica primária, proteções, MDE, amostra, duração e regra de decisão do experimento, porque só randomização permite afirmar causa. Ver [14](14-fundamentos-de-experimentacao-e-testes-a-b.md).
+11. DEVE definir antes do início hipótese, métrica primária, proteções, limiar prático, MDE, amostra, duração e regra de decisão do experimento, porque só randomização permite afirmar causa. Ver [14](14-fundamentos-de-experimentacao-e-testes-a-b.md).
 12. EVITAR espiar resultado com teste de horizonte fixo; usar método sequencial planejado e corrigir multiplicidade. Ver [15](15-analise-estatistica-de-experimentos.md).
 13. DEVE rodar o teste de SRM (desbalanceio de amostra) antes de ler qualquer efeito e bloquear resultado com SRM. Ver [16](16-infraestrutura-de-experimentacao.md) e [17](17-validade-e-armadilhas-de-experimentos.md).
 14. DEVERIA usar desenho alternativo (grupo, alternância no tempo, diferença em diferenças) quando o A/B clássico não se aplica, declarando a premissa de identificação. Ver [18](18-alternativas-ao-teste-a-b-classico.md).
@@ -94,7 +96,8 @@ Artigos e guias:
 - NN/g, métodos de pesquisa: https://www.nngroup.com/articles/which-ux-research-methods/
 - NN/g, regra dos 5 usuários: https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/
 - Google, HEART: https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/36299.pdf
-- Kohavi et al. 2009, guia de experimentos controlados: https://exp-platform.com/Documents/GuideControlledExperiments.pdf
+- Kohavi et al. 2009, guia de experimentos controlados: https://ai.stanford.edu/~ronnyk/2009controlledExperimentsOnTheWebSurvey.pdf
+- Kohavi, Henne e Sommerfield (KDD 2007), guia prático anterior: https://exp-platform.com/Documents/GuideControlledExperiments.pdf
 - Tang et al. 2010, infraestrutura de experimentos sobrepostos: https://research.google.com/pubs/archive/36500.pdf
 - Deng et al., CUPED: https://www.exp-platform.com/Documents/2013-02-CUPED-ImprovingSensitivityOfControlledExperiments.pdf
 - Johari et al., inferência sempre válida: https://arxiv.org/pdf/1512.04922

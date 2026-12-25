@@ -17,16 +17,16 @@ relacionados: [custo-e-eficiencia/01-fundamentos-de-custo-como-requisito-de-arqu
 |---|---|---|
 | Mesma máquina ou mesmo host | Nenhuma | Comunicação local |
 | Mesma zona de disponibilidade, endereço privado | Nenhuma ou desprezível | Passar por endereço público pode transformar em tráfego cobrado |
-| Entre zonas da mesma região | Por GB, geralmente nos dois sentidos | Tarifa pequena por GB, mas multiplicada por volume e por chamadas |
+| Entre zonas da mesma região | Por GB, geralmente nos dois sentidos (some os dois na tarifa do fluxo) | Tarifa pequena por GB, mas multiplicada por volume e por chamadas |
 | Entre regiões | Por GB, varia por par de regiões | Pode diferir várias vezes entre pares de regiões |
 | Saída para a internet | Por GB, em faixas de volume, varia por destino | Entrada da internet costuma ser gratuita |
 | Saída para outro fornecedor ou rede corporativa | Como saída para a internet, ou tarifa reduzida via conexão dedicada | É o que torna a saída uma barreira de mudança |
 
-**Assimetria entrada × saída.** Quase todos os fornecedores não cobram tráfego de entrada e cobram o de saída. Consequência de desenho: trazer dados para a nuvem é barato; tirá-los é caro. Isso cria um incentivo estrutural à permanência.
+**Assimetria entrada × saída.** Quase todos os fornecedores não cobram tráfego de entrada e cobram o de saída. Consequência de desenho: trazer dados para a nuvem é barato; tirá-los no uso corrente é caro. Isso cria um incentivo estrutural à permanência. A retirada definitiva é um caso à parte: pode estar isenta por programa do fornecedor ou por regulação (regra 14).
 
 **Intermediários cobrados por volume.** Componentes de caminho cobram uma taxa de processamento por GB além da tarifa de transferência: tradução de endereços para saída de redes privadas, balanceadores, gateways de conexão privada, inspeção e proxies gerenciados. Eles não aparecem como "transferência" no diagrama, e sim como linhas de serviço. O custo é o do volume que os atravessa, tenha ou não utilidade.
 
-**Gravidade dos dados.** Conjuntos grandes atraem aplicações, serviços e outros dados, porque mover o cômputo é mais barato que mover o dado e porque latência e largura de banda degradam com a distância. A gravidade tem uma parte natural (volume, latência) e uma parte artificial (tarifa de saída, restrições contratuais, regulatória). O efeito econômico: quanto maior o conjunto, maior o custo de qualquer decisão que o deixe longe de quem o consome, e maior o custo de sair.
+**Gravidade dos dados.** Conjuntos grandes atraem aplicações, serviços e outros dados, porque mover o cômputo é mais barato que mover o dado e porque latência e largura de banda degradam com a distância. A gravidade tem uma parte natural (volume, latência) e uma parte artificial (tarifa de saída do tráfego recorrente, restrições contratuais, regulatória). O efeito econômico: quanto maior o conjunto, maior o custo de qualquer decisão que o deixe longe de quem o consome, e maior o custo de sair.
 
 **Comunicação tagarela.** Alto número de chamadas pequenas entre componentes separados por fronteira cobrada multiplica volume por overhead de cabeçalho, de serialização e de confirmação. A fatura sobe com o produto (chamadas × bytes por chamada × fração que cruza fronteira cobrada).
 
@@ -44,14 +44,14 @@ relacionados: [custo-e-eficiencia/01-fundamentos-de-custo-como-requisito-de-arqu
 8. **DEVERIA** colocar o processamento junto do dado de maior massa e mover o resultado agregado, não o dado bruto. Porque: gravidade de dados torna mover cômputo mais barato que mover volume.
 9. **DEVERIA** reduzir bytes por fluxo cobrado: compressão de payload, formato binário com esquema quando o volume justificar, projeção de campos, paginação, requisições condicionais e entrega só de diferenças. Porque: o custo é linear em bytes e a redução é multiplicada em todo o tráfego.
 10. **DEVERIA** reduzir o número de chamadas entre fronteiras cobradas: agrupar em lote, preferir contratos de granularidade grossa, evitar N+1 entre serviços e evitar chamadas síncronas encadeadas que atravessam zonas. Porque: o custo e a latência crescem com o número de travessias.
-11. **DEVERIA** usar borda e cache para conteúdo repetido servido ao exterior, de modo que a origem emita o byte uma vez e a borda o repita. Porque: a tarifa de saída da origem para a borda costuma ser menor que a de saída direta para usuários, e a taxa de acerto reduz o volume. O desenho da técnica está em [escalabilidade-e-performance](../escalabilidade-e-performance/).
+11. **DEVERIA** usar borda e cache para conteúdo repetido servido ao exterior, calculando a economia como `saída_direta − (entrega_borda + origem→borda × (1 − acerto) + requisições)`. Porque: a borda cobra a entrega ao usuário sobre 100% do volume; a taxa de acerto reduz a carga e o tráfego da origem, não o volume entregue, e a economia vem da diferença de tarifa. O desenho da técnica está em [escalabilidade-e-performance](../escalabilidade-e-performance/).
 12. **DEVERIA** priorizar roteamento zonal, quando o ambiente de execução permitir, para que o cliente fale primeiro com instâncias da própria zona e use outra zona só em falha. Porque: elimina a fração de tráfego entre zonas sem reduzir a tolerância a falhas.
 13. **DEVERIA** avaliar conexão dedicada, compromisso de volume ou tarifa negociada quando o tráfego de saída ou híbrido for alto e estável ([02](./02-modelos-de-cobranca-e-compromisso-de-capacidade.md)). Porque: o preço por GB cai com previsibilidade e volume, mas só compensa acima de um ponto de equilíbrio calculado.
-14. **DEVERIA** incluir o custo de retirada dos dados (volume total × tarifa de saída, mais custo de rede de transição e do período de operação em dobro) no caso de negócio de qualquer migração ou de adoção de um segundo fornecedor. A estratégia de saída em si está em [../resiliencia-e-tolerancia-a-falhas/](../resiliencia-e-tolerancia-a-falhas/) e nos tópicos de decisão do assunto, não aqui. Porque: a saída raramente é incluída no orçamento original.
+14. **DEVERIA** incluir o custo de retirada dos dados (volume total × tarifa de saída, mais custo de rede de transição e do período de operação em dobro) no caso de negócio de qualquer migração ou de adoção de um segundo fornecedor, verificando antes a isenção aplicável: programa do fornecedor, com suas condições, e regulação. Na União Europeia, o regulamento de dados vale desde 12/09/2025, limita os encargos de troca ao custo incorrido e os elimina, inclusive a saída de dados, a partir de 12/01/2027. Não estenda a isenção de troca ao acesso recorrente entre fornecedores nem à operação em dobro sem confirmar. A estratégia de saída em si está em [../resiliencia-e-tolerancia-a-falhas/](../resiliencia-e-tolerancia-a-falhas/) e nos tópicos de decisão do assunto, não aqui. Porque: a saída raramente é incluída no orçamento original.
 15. **DEVERIA** definir alertas de anomalia sobre linhas de transferência e intermediários ([06](./06-visibilidade-orcamentos-e-anomalias-de-custo.md)). Porque: um laço de repetição, um erro de roteamento ou um download em massa gera custo em horas.
 16. **EVITAR** chamar serviços do mesmo fornecedor por endereço público ou por nome que resolva para endereço público a partir de dentro da rede privada. Porque: o tráfego sai e volta pela internet e passa a ser cobrado como saída e por intermediário.
 17. **EVITAR** replicar entre regiões "por segurança" sem requisito de recuperação que o justifique. Porque: pode dobrar o armazenamento e adicionar tráfego contínuo por GB sem ganho no objetivo de recuperação ([../resiliencia-e-tolerancia-a-falhas/](../resiliencia-e-tolerancia-a-falhas/)).
-18. **EVITAR** registro de fluxo, de requisição e de logs em nível máximo, com envio entre zonas, sem amostragem. Porque: o próprio telemetria é tráfego e armazenamento cobrados e pode superar o custo do que observa ([../observabilidade-e-operacao/](../observabilidade-e-operacao/)).
+18. **EVITAR** registro de fluxo, de requisição e de logs em nível máximo, com envio entre zonas, sem amostragem. Amostre o detalhe gravando a taxa em cada item; o volume usado em rateio e no modelo vem de contadores exatos (bytes por interface ou balanceador, linha da fatura), e a amostra só distribui esse total entre pares de origem e destino. Porque: a própria telemetria é tráfego e armazenamento cobrados e pode superar o custo do que observa ([../observabilidade-e-operacao/](../observabilidade-e-operacao/)).
 19. **EVITAR** projetar a dependência de um serviço crítico em um fornecedor com dados de alta massa fora dele sem calcular o custo de acesso recorrente. Porque: o volume de leituras cruzando fornecedores vira despesa permanente.
 20. **EVITAR** comparar preços de fornecedores apenas por computação e armazenamento. Porque: a transferência pode ser a maior diferença entre desenhos equivalentes.
 
@@ -62,7 +62,7 @@ relacionados: [custo-e-eficiencia/01-fundamentos-de-custo-como-requisito-de-arqu
 | Dois componentes de alto volume conversam continuamente | Coloque-os na mesma zona e roteie preferencialmente local | Aceite tráfego entre zonas e calcule o custo |
 | Requisito de disponibilidade exige várias zonas | Distribua, mas com roteamento que prefira a zona local e réplicas de leitura locais | Use zona única só para cargas que toleram perda da zona |
 | Serviço do próprio fornecedor é muito acessado de rede privada | Use caminho privado do serviço sem cobrança por volume | Use a conexão privada tarifada ou o intermediário, sabendo o custo por GB |
-| Saída para a internet de conteúdo repetido | Sirva pela borda com cache e alta taxa de acerto | Comprima e use requisições condicionais na origem |
+| Saída para a internet de conteúdo repetido | Sirva pela borda com cache quando a entrega da borda mais a origem custar menos que a saída direta | Comprima e use requisições condicionais na origem |
 | Saída para a internet de conteúdo único (download pessoal, exportação) | Comprima, pagine, considere níveis de rede de menor custo se a latência tolerar | Aceite a tarifa e a modele por usuário |
 | Replicação entre regiões é proposta | Calcule taxa de escrita × tarifa por GB × 12 e compare com o custo da perda evitada | Use cópia periódica de menor frequência ou de menos dados |
 | Dados grandes ficam em um fornecedor e o consumo é em outro | Leve o processamento ao dado e transfira apenas resultados | Replique uma vez por carga (não por consulta) e meça |
@@ -71,7 +71,7 @@ relacionados: [custo-e-eficiencia/01-fundamentos-de-custo-como-requisito-de-arqu
 | Migração ou segundo fornecedor em avaliação | Inclua custo de saída, de duplicidade e de acesso recorrente no caso | Não aprove sem esse número |
 | Intermediário cobrado por volume é o maior item de rede | Remova do caminho o tráfego que não precisa dele (caminhos privados, resolução interna) | Considere múltiplos intermediários por zona para evitar tráfego entre zonas |
 
-> Nota (posição minoritária): parte da indústria, e a análise de um fornecedor de borda, sustenta que a tarifa de saída dos grandes fornecedores está muito acima do custo de trânsito e funciona como retenção de clientes, e defende exigir isenção de saída para quem está de saída. A posição dominante em práticas de gestão financeira é tratar a tarifa como dado fixo do desenho e otimizar o que se controla (topologia, formato, cache). Adote a segunda posição para projetar e a primeira só como argumento de negociação e de saída.
+> Nota (posição minoritária): parte da indústria, e a análise de um fornecedor de borda, sustenta que a tarifa de saída dos grandes fornecedores está muito acima do custo de trânsito e funciona como retenção de clientes, e defende que ela seja eliminada. A isenção para quem troca de fornecedor deixou de ser só reivindicação (regra 14); segue em disputa a tarifa do tráfego normal. A posição dominante em práticas de gestão financeira é tratar a tarifa como dado fixo do desenho e otimizar o que se controla (topologia, formato, cache). Adote a segunda posição para projetar e a primeira só como argumento de negociação.
 
 > Nota (posição minoritária): consolidar tudo em uma zona reduz o custo, mas fornecedores e guias de arquitetura alertam que contradiz disponibilidade. A posição dominante é manter a multizona onde a disponibilidade manda e reduzir tráfego entre zonas por roteamento e por desenho, não por remoção de zonas.
 
@@ -87,8 +87,8 @@ relacionados: [custo-e-eficiencia/01-fundamentos-de-custo-como-requisito-de-arqu
 - [ ] Fluxos entre regiões justificados por requisito, com custo anual.
 - [ ] Estratégia de cache e de borda para saída de conteúdo repetido.
 - [ ] Contratos entre serviços revisados quanto a granularidade, tamanho de payload e compressão.
-- [ ] Custo de saída dos dados incluído em decisões de fornecedor e de migração.
-- [ ] Marcação de custo e registros de fluxo habilitados desde o início, com amostragem.
+- [ ] Custo de saída dos dados incluído em decisões de fornecedor e de migração, com a isenção de troca verificada.
+- [ ] Marcação de custo e registros de fluxo habilitados desde o início, com amostragem de taxa gravada; volume cobrado lido de contador exato.
 
 **Ao revisar**
 
@@ -113,7 +113,7 @@ relacionados: [custo-e-eficiencia/01-fundamentos-de-custo-como-requisito-de-arqu
 | Réplica entre regiões sem leitor nem requisito de recuperação | Remover ou trocar por cópia periódica |
 | Pipeline de dados que lê todo o conjunto em outra região a cada execução | Mover o processamento ao dado, ou replicar incrementalmente uma vez |
 | Telemetria completa enviada entre zonas ou regiões, custo próximo ao da aplicação | Amostragem, agregação local, retenção menor, coletor por zona |
-| Download repetido do mesmo objeto direto da origem | Cache de borda, cabeçalhos de validade, requisição condicional |
+| Download repetido do mesmo objeto direto da origem | Cache de borda (com a entrega da borda na conta), cabeçalhos de validade, requisição condicional |
 | Comparação de fornecedores sem custo de saída | Incluir o custo da retirada completa no cenário |
 | Dados de alta massa em um fornecedor e cômputo em outro com leitura frequente | Realocar o cômputo, ou replicar o subconjunto necessário |
 | Fatura de rede sem dono nem atribuição por equipe | Marcação, rateio por fluxo e responsável por fluxo cobrado |
@@ -129,16 +129,17 @@ fluxos = [
   ("api->cliente",        zonaA,    internet,   saida_internet,   4000,   [balanceador]),
   ("api->banco",          zonaA,    zonaB,      entre_zonas,      9000,   []),
   ("worker->objetos",     zonaA,    servico_ob, caminho_privado,  12000,  []),   # sem tarifa por volume
-  ("worker->objetos(nat)",zonaA,    servico_ob, via_traducao,     0,      [traducao_enderecos]),
+  ("worker->objetos(nat)",zonaA,    servico_ob, via_traducao,     DESCONHECIDO, [traducao_enderecos]),  # sem medição não é zero
   ("banco->replica_reg2", regiao1,  regiao2,    entre_regioes,    1500,   []),
 ]
 
+# tarifa[entre_zonas] já é a soma dos dois sentidos cobrados
 custo_fluxo(f) = f.GB_mes * (
     tarifa[f.fronteira] +
     soma(tarifa_proc[i] for i in f.intermediarios)
 )
 
-total = soma(custo_fluxo(f) for f in fluxos)
+total = soma(custo_fluxo(f) for f in fluxos) + custo_fixo      # custo_fixo = 0 na base
 
 # Cenários: cada decisão de topologia altera `fronteira` ou `intermediarios` de um fluxo
 cenario("api e banco na mesma zona"):
@@ -146,14 +147,20 @@ cenario("api e banco na mesma zona"):
 cenario("replica de leitura por zona"):
     api->banco.GB_mes -= leituras_locais     # escritas continuam entre zonas
 cenario("cache de borda 85% de acerto"):
-    api->cliente.GB_mes *= (1 - 0.85) + trafego_origem_para_borda
+    remover api->cliente
+    incluir ("borda->cliente", borda, internet, entrega_borda,    4000,              [])   # todo byte entregue
+    incluir ("api->borda",     zonaA, borda,    origem_para_borda, 4000 * (1 - 0.85), [balanceador])   # 600 GB
+    custo_fixo += requisicoes_na_borda * tarifa_por_requisicao
 
 # Regra de decisão
 para cada cenario:
-    delta_custo = total(base) - total(cenario)
+    se algum fluxo alterado pelo cenario tem GB_mes DESCONHECIDO: medir antes de decidir
+    delta_custo_mensal = total(base) - total(cenario)
     delta_risco = requisito_disponibilidade_violado(cenario)
-    aprovar se delta_custo > custo_de_implementar_em_12_meses e not delta_risco
+    aprovar se 12 * delta_custo_mensal > custo_de_implementar e not delta_risco
 ```
+
+Com saída direta a 0,12 por GB, entrega da borda a 0,08 e origem para borda a 0,01 (tarifas ilustrativas), os 4.000 GB passam de 480 para 326 por mês antes das requisições: 320 de entrega e 6 de origem. Tratar os 85% de acerto como tráfego gratuito daria 72.
 
 Saída esperada do exercício: tabela ordenada por custo mensal, com os três maiores fluxos destacados e a decisão (manter, reduzir, mover) registrada para cada um.
 
@@ -179,4 +186,7 @@ Saída esperada do exercício: tabela ordenada por custo mensal, com os três ma
 
 - Google Cloud, "Network pricing" — https://cloud.google.com/vpc/network-pricing — embasa: categorias de tarifa (intrazona, entre zonas, entre regiões, internet) e entrada geralmente gratuita; a página foi lida em forma truncada, valores não usados.
 - AWS Well-Architected Framework, Cost Optimization Pillar, "Data transfer" — https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/select-the-service-to-reduce-data-transfer-costs.html — embasa: orientação do pilar para reduzir custos de transferência. A página aberta trazia só título e resumo; as demais regras (modelagem de transferência, caminhos privados, tradução de endereços na mesma zona, decisão deliberada de multirregião) coincidem com as demais fontes e com resultados de busca da prática COST08-BP02, que não foi aberta.
+- Google Cloud, "Cloud CDN pricing" — https://cloud.google.com/cdn/pricing — embasa: a borda cobra por GB a entrega ao usuário, tanto em acerto quanto em falta, mais o preenchimento a partir da origem e as consultas ao cache por requisição.
+- Comissão Europeia, "Data Act explained" — https://digital-strategy.ec.europa.eu/en/factpages/data-act-explained — embasa: aplicação desde 12/09/2025; encargos de troca limitados ao custo incorrido até 12/01/2027 e eliminados, inclusive os de saída de dados, a partir dessa data. A página não trata da saída no uso paralelo de fornecedores.
+- Google Cloud, "Exit Cloud" — https://cloud.google.com/exit-cloud — embasa: exemplo de programa de isenção de saída com condições (aviso prévio, retirada completa do serviço, prazo e encerramento).
 - InfoQ, "Data Gravity Formula" — https://www.infoq.com/news/2012/06/datagravity-formula — embasa: conceito de gravidade de dados (massa de dados atrai aplicações; relativa à rede em que o dado está; fórmula tratada como trabalho em andamento).

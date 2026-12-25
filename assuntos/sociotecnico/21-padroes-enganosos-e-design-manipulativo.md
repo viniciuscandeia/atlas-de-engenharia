@@ -48,7 +48,7 @@ relacionados: [sociotecnico/18-etica-e-responsabilidade-profissional, sociotecni
 **Evidência de efeito.** Resultados experimentais e de medição mostram que o efeito é grande e que o custo reputacional é mensurável.
 
 - Experimento com amostra representativa de adultos (n ≈ 1.963) oferecendo uma proteção paga: adesão de 11,3% na interface neutra, 25,8% com padrões leves (pré-seleção, recomendação, recusa reenquadrada) e 41,9% com padrões agressivos (telas de leitura forçada com contagem, insistência, pergunta capciosa). Os padrões leves mais que dobraram a adesão; os agressivos quase quadruplicaram.
-- Num segundo experimento (n ≈ 3.777), esconder informação relevante dobrou a adesão (14,8% para 30,1%); confirmshaming e prova social subiram menos; obstrução e opção padrão elevaram a adesão de forma moderada; a pergunta capciosa subiu de 19,2% para 33,4%. Triplicar o preço não mudou a adesão: o usuário desconta custos que espera evitar cancelando.
+- Num segundo experimento (n ≈ 3.777), esconder informação relevante dobrou a adesão (14,8% para 30,1%); confirmshaming e prova social subiram menos; obstrução e opção padrão elevaram a adesão de forma moderada; a pergunta capciosa subiu de 19,2% para 33,4%. Preço mais alto não reduziu a adesão de forma significativa em nenhum dos dois experimentos (triplicado no primeiro, mais que quadruplicado no segundo): o usuário desconta custos que espera evitar cancelando.
 - Padrões agressivos geraram raiva, abandono e menor disposição de interagir de novo; padrões leves quase não geraram reação negativa, por isso passam despercebidos. Pessoas com menos escolaridade foram mais suscetíveis aos leves.
 - Medição em larga escala de páginas de compra (cerca de 53 mil páginas em cerca de 11 mil sites) encontrou 1.818 instâncias de 15 tipos em 7 categorias; mais de 40% dos cronômetros observados reiniciavam ou eram irrelevantes para a oferta; 22 empresas terceiras vendiam padrões como solução pronta.
 - Estudo sobre preço gotejado em venda de ingressos: quem não via as taxas de início gastou cerca de 20% a mais e teve 14% mais chance de concluir a compra.
@@ -72,7 +72,7 @@ relacionados: [sociotecnico/18-etica-e-responsabilidade-profissional, sociotecni
 15. **DEVERIA** tratar usuários vulneráveis (crianças, idosos, pouca familiaridade digital, baixa renda) como o público de referência de teste quando o produto os atinge. Porque: a suscetibilidade é maior e o padrão leve já surte efeito.
 16. **EVITAR** implementar contagem regressiva, mensagens de atividade e rótulos de "mais popular" desconectados de dados reais, mesmo "temporariamente". Porque: é o tipo de engano que vira prova em processo.
 17. **EVITAR** esconder o caminho de cancelamento, exclusão de conta ou revogação atrás de contato humano obrigatório, formulário, ou ofertas de retenção obrigatórias, quando o cadastro foi feito sem isso. Porque: viola o princípio de simetria e é a infração de assinatura mais comum.
-18. **EVITAR** projeto de engajamento que estenda o uso contra o objetivo declarado do usuário (reprodução automática sem pausa, rolagem sem fim sem limite configurável, notificações para reativar quem as desativou). Porque: é padrão aditivo catalogado e alvo de propostas regulatórias.
+18. **EVITAR** projeto de engajamento que estenda o uso contra o objetivo declarado do usuário (reprodução automática sem pausa, rolagem sem fim sem limite configurável, notificações para reativar quem as desativou). Porque: é padrão aditivo catalogado e alvo de regulação, já vigente em algumas jurisdições para produto acessível a crianças e adolescentes (ver Posição regulatória).
 19. **EVITAR** deixar a decisão de "pode ou não" só com quem implementa: a posição do engenheiro é registrar a objeção e escalar (ver Decisões). Porque: a responsabilidade é compartilhada, e silêncio equivale a aceitar.
 
 ## Decisões
@@ -97,11 +97,12 @@ relacionados: [sociotecnico/18-etica-e-responsabilidade-profissional, sociotecni
 - **Assinatura e cancelamento.** Leis de venda recorrente online exigem divulgação clara dos termos, consentimento expresso e mecanismo de cancelamento simples, interpretado como pelo menos tão fácil quanto o de contratação, no mesmo meio, sem ofertas de retenção que atrasem. Grandes acordos de centenas de milhões a bilhões de dólares por inscrição enganosa e cancelamento difícil mostram que o risco é financeiro e real.
 - **Regra setorial específica pode cair e a lei geral continua.** Uma regra federal norte-americana específica de "clique para cancelar" foi anulada por vício de procedimento (não de mérito) em 2025; a regra antiga de opção negativa e a vedação geral a práticas desleais ou enganosas continuam, e regras estaduais seguem. Conclusão para projeto: não projetar para o piso mínimo da regra mais nova; projetar para o princípio.
 - **Consentimento.** A lealdade e a transparência são princípios que cobrem padrões enganosos em consentimento; a opção padrão que coleta mais, pedidos contínuos, labirintos de configuração e emoção dirigida são tratados como infração. Veja [ciclo de vida dos dados](../ciclo-de-vida-dos-dados/) para o tratamento de dados.
+- **Crianças e adolescentes no Brasil.** A Lei 15.211/2025, em vigor desde 17 de março de 2026, vale para produto direcionado a esse público ou de acesso provável por ele. Entre outros deveres: não projetar interface que comprometa a autonomia ou a escolha do usuário (art. 18, § 2º); adotar por padrão configuração que evite uso compulsivo (art. 8º, IV); limitar, na configuração padrão da supervisão parental, recursos que estendem o uso artificialmente, como reprodução automática, recompensa por tempo de uso e notificações (art. 17, § 4º, II); não oferecer caixas de recompensa em jogos (art. 20).
 - **Mesmo padrão em dois regimes.** O mesmo design pode violar a lei de consumo (engano) e a de dados (consentimento inválido); a mitigação de um não resolve o outro.
 
 > Nota (posição minoritária): parte da literatura jurídica e de negócios sustenta que muitos desses padrões são marketing agressivo comum, equivalente ao comércio físico, e que regular por "design" arrisca limites vagos. A posição dominante em reguladores e pesquisa é que a escala, a personalização e a medição contínua digitais tornam o efeito maior e mais difícil de o usuário perceber, e que a falta de um conceito único pede critérios explícitos (como os quatro testes acima) em vez de proibição geral.
 
-> Nota (posição minoritária 2): algumas fontes de catálogo tratam "engajamento aditivo" como padrão enganoso; outras o veem como questão distinta de bem-estar e regulação futura, sem engano factual. Trate como risco de revisão ética mesmo sem proibição expressa.
+> Nota (posição minoritária 2): algumas fontes de catálogo tratam "engajamento aditivo" como padrão enganoso; outras o veem como questão distinta, de bem-estar, sem engano factual. Trate como risco de revisão ética mesmo onde não há proibição expressa e como requisito legal onde há, a começar por produto acessível a crianças e adolescentes.
 
 ## Checklist
 
@@ -171,7 +172,7 @@ fluxo "assinatura_plano" {
   entrada: { passos: 3, canal: "app", destaque_aceitar: "primario", destaque_recusar: "primario" }
   saida:   { passos: 3, canal: "app", exige_contato_humano: false, oferta_retencao: "opcional_pulavel" }
   preco:   { exibido_inicial: "total_obrigatorio", taxas_ocultas: false }
-  recorrencia: { aviso_antes_primeira_cobranca_dias: 3, consentimento_explicito: true }
+  recorrencia: { teste_gratis: true, aviso_antes_primeira_cobranca_dias: 3, consentimento_explicito: true }
   padroes: { caixas_extras_marcadas: false }
   afirmacoes: [
     { texto: "restam {n} vagas", fonte: "estoque.real", verificavel: true }
@@ -180,13 +181,22 @@ fluxo "assinatura_plano" {
 
 funcao auditar(fluxo):
   achados = []
+  // dado ausente nao e conformidade: sem declaracao completa, nao ha aprovacao
+  para campo em todos_os_campos_da_especificacao_acima:
+    se campo nao declarado em fluxo:                       achados.add("nao declarado: " + campo)
+  se achados nao vazio: retorne achados
+
   se fluxo.saida.passos > fluxo.entrada.passos:           achados.add("assimetria de passos")
   se fluxo.saida.canal != fluxo.entrada.canal:             achados.add("canal de saida diferente")
   se fluxo.saida.exige_contato_humano:                     achados.add("saida exige contato humano")
+  se fluxo.saida.oferta_retencao nao em ["nenhuma", "opcional_pulavel"]: achados.add("retencao obrigatoria")
   se fluxo.entrada.destaque_aceitar != fluxo.entrada.destaque_recusar: achados.add("hierarquia visual assimetrica")
   se fluxo.preco.exibido_inicial != "total_obrigatorio":    achados.add("preco gotejado")
+  se fluxo.preco.taxas_ocultas:                            achados.add("taxa oculta")
+  se fluxo.recorrencia.teste_gratis e fluxo.recorrencia.aviso_antes_primeira_cobranca_dias < 1:
+                                                           achados.add("sem lembrete antes da cobranca")
   se fluxo.recorrencia.consentimento_explicito == falso:    achados.add("assinatura sem consentimento explicito")
-  para a em fluxo.afirmacoes:
+  para a em fluxo.afirmacoes:                              // lista vazia e valida
     se nao a.verificavel ou a.fonte == nulo:               achados.add("afirmacao sem lastro: " + a.texto)
   se fluxo.padroes.caixas_extras_marcadas:                  achados.add("pre-selecao contra o usuario")
   retorne achados   // bloquear lancamento se nao vazio
@@ -208,7 +218,7 @@ decidir_variante(v):
 
 **Artigos/papers**
 
-- Jamie Luguri e Lior Strahilevitz, "Shining a Light on Dark Patterns", *Journal of Legal Analysis*, 2021 — https://academic.oup.com/jla/article/13/1/43/6180579 — embasa: experimentos, taxas de adesão (11,3%, 25,8%, 41,9%), reação negativa, pergunta capciosa, limiar de "dobrar a adesão".
+- Jamie Luguri e Lior Strahilevitz, "Shining a Light on Dark Patterns", *Journal of Legal Analysis*, 2021 — https://academic.oup.com/jla/article/13/1/43/6180579 — embasa: experimentos, taxas de adesão (11,3%, 25,8%, 41,9%), reação negativa, pergunta capciosa, limiar de "dobrar a adesão", ausência de efeito significativo do preço (US$ 2,99 e 8,99 no primeiro experimento; 8,99 e 38,99 no segundo).
 - Arunesh Mathur, Jonathan Mayer, Mihir Kshirsagar, "What Makes a Dark Pattern... Dark? Design Attributes, Normative Considerations, and Measurement Methods", CHI 2021 — https://arxiv.org/pdf/2101.04843 — embasa: ausência de definição única, lentes normativas, baseline e limiar para identificação, cronômetros que reiniciam.
 - Arunesh Mathur et al., "Dark Patterns at Scale: Findings from a Crawl of 11K Shopping Websites", 2019 (apenas resumo aberto) — https://arxiv.org/abs/1907.07032 — embasa: 53 mil páginas, 11 mil sites, 1.818 instâncias, 15 tipos em 7 categorias, 22 fornecedores terceiros.
 - FTC Staff Report, "Bringing Dark Patterns to Light", setembro de 2022 (PDF) — https://www.ftc.gov/system/files/ftc_gov/pdf/P214800%20Dark%20Patterns%20Report%209.14.2022%20-%20FINAL.pdf — embasa: tabela de padrões (preço gotejado, assinatura oculta, moeda intermediária, falsa hierarquia, isca e troca), cancelamento tão fácil quanto a contratação, dados de preço gotejado (20% e 14%), casos de cobrança em compras de crianças e de cancelamento difícil.
@@ -221,4 +231,5 @@ decidir_variante(v):
 
 - Deceptive Design, "Deceptive pattern types" — https://www.deceptive.design/types — embasa: catálogo de 18 tipos (obstrução, furtividade, cancelamento difícil, pré-seleção, urgência e escassez falsas, confirmshaming, insistência, projeto aditivo etc.).
 - EDPB, Guidelines 03/2022 on deceptive design patterns in social media platform interfaces, versão 2.0 (PDF) — https://www.edpb.europa.eu/system/files/2023-02/edpb_03-2022_guidelines_on_deceptive_design_patterns_in_social_media_platform_interfaces_v2_en_0.pdf — embasa: seis categorias por efeito (sobrecarga, salto, direcionamento, obstrução, volúvel, deixado no escuro), lealdade como princípio guarda-chuva, relação com regime de plataformas digitais.
+- Brasil, Lei 15.211/2025 (proteção de crianças e adolescentes em ambientes digitais) — https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/L15211.htm — embasa: alcance (art. 1º), uso compulsivo (art. 8º, IV), supervisão parental por padrão (art. 17, § 4º), interface manipulativa (art. 18, § 2º), caixas de recompensa (art. 20) e vigência (art. 41-A).
 - DLA Piper, "FTC's click-to-cancel rule voided", julho de 2025 — https://www.dlapiper.com/en-us/insights/publications/2025/07/ftcs-click-to-cancel-rule-voided — embasa: anulação por vício de procedimento, permanência da regra antiga de opção negativa e da vedação geral, regras estaduais.

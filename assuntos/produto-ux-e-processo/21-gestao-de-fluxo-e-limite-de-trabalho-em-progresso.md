@@ -157,20 +157,25 @@ fluxo "entrega-de-funcionalidades":
     expedicao: { criterio: "dano em curso", teto_simultaneo: 1, violar_wip: sim, registrar: sim }
     intangivel:{ capacidade_reservada: "10% do WIP total" }
 
+# todo avanço de estado passa por aqui, não só a entrada no fluxo
+funcao pode_avancar(estado_destino):
+  retornar wip(estado_destino) < limite_wip[estado_destino]   # senão o item espera onde está
+
 # regra de puxar (executada por quem tem capacidade livre)
 funcao proximo_trabalho(pessoa):
   # 1. terminar antes de começar
   se existe item bloqueado em estado onde pessoa pode ajudar: desbloquear
   senao se existe item no estado mais à direita (próximo do fim) com tarefa livre: ajudar a terminá-lo
+    e movê-lo só se pode_avancar(próximo estado); se não, ajudar no estado cheio
   # 2. só então puxar
-  senao se wip(estado_inicial) < limite_wip[estado_inicial] e wip_total < limite_wip.total:
+  senao se pode_avancar(estado_inicial) e wip_total < limite_wip.total:
         puxar item da fila_entrada segundo a classe e a prioridade
   senao: (ociosidade é aceitável) ajudar no gargalo, melhorar o fluxo, reduzir custo de transação
 
 # exceção de urgência
 funcao aceitar_expedicao(item):
-  se nao satisfaz criterio_expedicao: reclassificar como padrao ou data_fixa
-  se expedicoes_ativas >= teto_simultaneo: negociar qual expedição sai; não aceitar mais uma
+  se nao satisfaz criterio_expedicao: reclassificar como padrao ou data_fixa; retornar
+  se expedicoes_ativas >= teto_simultaneo: negociar qual expedição sai; se nenhuma sair: retornar
   registrar_violacao(wip, item, motivo, data)
   iniciar item; ao terminar, o WIP volta ao limite (sem elevar o limite permanentemente)
 

@@ -35,7 +35,7 @@ relacionados: [produto-ux-e-processo/14-fundamentos-de-experimentacao-e-testes-a
 
 1. **DEVE** declarar antes de rodar qual premissa de identificação sustenta o desenho e como será checada. Porque: sem premissa explícita, o resultado vira opinião com intervalo de confiança.
 2. **DEVE** preferir desenho randomizado a quase-experimento sempre que alguma forma de randomização, mesmo grossa (região, tempo, orçamento), for viável. Porque: sorteio elimina viés de seleção que modelo nenhum remove por completo.
-3. **DEVE** testar interferência antes de confiar em A/B por usuário em mercado de dois lados ou rede: comparar o estimado por randomização por usuário com um desenho que a contenha (grupo, tempo, orçamento) ao menos uma vez. Porque: o viés por interferência pode superestimar o efeito em mais de 100% em mercados com demanda limitada.
+3. **DEVE** testar interferência antes de confiar em A/B por usuário em mercado de dois lados ou rede: comparar o estimado por randomização por usuário com um desenho que a contenha (grupo, tempo, orçamento) ao menos uma vez. Porque: em mercados, o viés por interferência pode ser tão grande quanto o próprio efeito.
 4. **DEVE**, em randomização por grupo, analisar no nível do grupo (ou com erros-padrão robustos por grupo) e dimensionar a potência pelo número de grupos, não de usuários. Porque: observações dentro do grupo são correlacionadas; tratar usuários como independentes subestima o erro.
 5. **DEVE**, em alternância no tempo, escolher o tamanho do bloco a partir de uma estimativa do tempo de persistência do efeito (carryover) e descartar ou modelar um período de transição. Porque: o efeito de um bloco vaza para o seguinte; blocos curtos demais enviesam, longos demais perdem potência.
 6. **DEVE**, em alternância no tempo, randomizar os horários de início e fim dos blocos e cobrir ciclos (hora do dia, dia da semana). Porque: horários fixos confundem tratamento com sazonalidade e com intervenções simultâneas.
@@ -57,7 +57,7 @@ relacionados: [produto-ux-e-processo/14-fundamentos-de-experimentacao-e-testes-a
 | Se | Faça | Senão |
 |---|---|---|
 | Unidades independentes, tráfego suficiente, sem competição por recurso | A/B por usuário ([14](./14-fundamentos-de-experimentacao-e-testes-a-b.md)) | Linhas abaixo |
-| Mercado de dois lados com oferta e demanda compartilhadas; mudança afeta preço, alocação ou orçamento | Orçamento dividido (se há orçamento), randomização por região/aglomerado ou alternância no tempo | Randomização por um lado só, escolhendo o lado conforme a escassez relativa |
+| Mercado de dois lados com oferta e demanda compartilhadas; mudança afeta preço, alocação ou orçamento | Orçamento dividido (se há orçamento), randomização por região/aglomerado ou alternância no tempo | Randomização por um lado só: o lado escasso (ver a tabela de mercados abaixo) |
 | Efeito de rede social (amigos influenciam) | Randomização por aglomerados do grafo | Randomização por usuário com estimativa de viés via desenho cruzado |
 | Intervenção global ou por mercado único (despacho, preço de cidade) e o efeito se dissipa em minutos ou horas | Alternância no tempo (switchback) | Randomização por região, se há muitas regiões |
 | Efeito dura dias ou semanas (hábito, aprendizado, expectativa) | Randomização por região ou grupo | Quase-experimento (DiD, controle sintético) |
@@ -76,7 +76,7 @@ relacionados: [produto-ux-e-processo/14-fundamentos-de-experimentacao-e-testes-a
 
 | Se | Faça | Senão |
 |---|---|---|
-| Mudança altera como se disputa oferta (ranking, preço, desconto) | Randomizar do lado em que a escassez é menor (o lado abundante é o que gera menos viés); confirmar com dados de mercado | Aglomerados de mercado (cidade, categoria) |
+| Mudança altera como se disputa oferta (ranking, preço, desconto) | Randomizar o lado escasso: compradores quando a demanda limita o mercado (sobra oferta), oferta (anúncios, vendedores, motoristas) quando ela limita. Unidades do lado abundante, se randomizadas, disputam entre si o lado escasso, e essa disputa enviesa o efeito. Confirmar o regime com dados de ocupação; no meio-termo os dois desenhos são enviesados | Aglomerados de mercado (cidade, categoria) |
 | Há orçamento finito de comprador (anúncios, cupons) | Dividir o orçamento entre variantes simultaneamente | Alternância no tempo |
 | Mercados geográficos independentes e numerosos | Randomização por região | Alternância no tempo por região (região × tempo) |
 | Poucos mercados | Alternância no tempo em cada mercado (replicando) | DiD ou controle sintético sobre o rollout |
@@ -191,7 +191,7 @@ relacionados: [produto-ux-e-processo/14-fundamentos-de-experimentacao-e-testes-a
 
 | Sinal observável | Correção |
 |---|---|
-| A/B por comprador em mercado com oferta escassa; o "ganho" some no lançamento | Testar interferência com desenho por aglomerado, tempo ou orçamento; escolher o lado conforme escassez |
+| A/B por comprador em mercado com oferta escassa; o "ganho" some no lançamento | Testar interferência com desenho por aglomerado, tempo ou orçamento; com oferta escassa, randomizar a oferta, não o comprador |
 | Alternância a cada poucos minutos sem estimar carryover | Estimar persistência; aumentar bloco; descartar transição |
 | Blocos alternados em horário fixo (sempre manhã = tratamento) | Randomizar blocos e cobrir ciclos |
 | Teste t sobre pedidos individuais dentro de blocos/regiões | Agregar ao bloco-região ou usar modelo multinível |
@@ -270,6 +270,7 @@ reportar: beta[k>=0] com IC, grafico de pre-tendencia, resultado dos placebos
 - Kay Brodersen et al., *Inferring Causal Impact Using Bayesian Structural Time-Series Models* (Annals of Applied Statistics, 2015) — https://research.google/pubs/inferring-causal-impact-using-bayesian-structural-time-series-models/ — embasa: contrafactual por série temporal estrutural bayesiana, efeito variável no tempo, covariáveis (resumo aberto; premissas inferidas do resumo e de conhecimento consolidado).
 - Lihong Li, Wei Chu, John Langford e Robert Schapire, *A Contextual-Bandit Approach to Personalized News Article Recommendation* (WWW 2010) — https://arxiv.org/abs/1003.0146 — embasa: bandido contextual, avaliação offline com tráfego aleatório registrado, ganho em dados escassos.
 - Olivier Chapelle, Thorsten Joachims, Filip Radlinski e Yisong Yue, *Large-Scale Validation and Analysis of Interleaved Search Evaluation* (ACM TOIS, 2012) — https://www.microsoft.com/en-us/research/?p=162219 — embasa: intercalação, concordância com julgamentos, eficiência estatística, funções de crédito aprendidas (só o resumo foi aberto; ordem de grandeza da sensibilidade é conhecimento consolidado).
+- Ramesh Johari, Hannah Li, Inessa Liskovich e Gabriel Weintraub, *Experimental Design in Two-Sided Platforms: An Analysis of Bias* — https://arxiv.org/abs/2002.05670 — embasa: com demanda muito limitada, randomizar compradores é não viesado e randomizar oferta é viesado; o inverso com oferta muito limitada; vieses relatados tão grandes quanto o efeito.
 - *Interference, Bias, and Variance in Two-Sided Marketplace Experimentation: Guidance for Platforms* — https://arxiv.org/abs/2104.12222 — embasa: escolha do lado da randomização conforme oferta e demanda; compromisso viés-variância da proporção de tratamento.
 - Artigo sobre o desenho de orçamento dividido (budget-split) em mercados de dois lados (arXiv 2012.08724; título exato não confirmado na página lida) — https://arxiv.org/abs/2012.08724 — embasa: desenho com orçamento dividido não viesado e mais potente que outros desenhos não viesados na literatura.
 

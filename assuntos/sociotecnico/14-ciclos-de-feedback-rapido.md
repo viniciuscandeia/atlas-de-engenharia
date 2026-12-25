@@ -9,7 +9,7 @@ relacionados: [sociotecnico/04-carga-cognitiva-de-times, sociotecnico/08-platafo
 
 ## Conceitos
 
-**Ciclo de feedback**: intervalo entre uma ação do desenvolvedor (editar, executar, publicar, perguntar) e a informação que diz se a ação foi correta. Todo ciclo tem três propriedades: **duração** (quanto se espera), **frequência** (quantas vezes por dia ocorre) e **qualidade** (o resultado é confiável, claro e acionável?). O custo total de um ciclo é duração × frequência × número de pessoas que o executam.
+**Ciclo de feedback**: intervalo entre uma ação do desenvolvedor (editar, executar, publicar, perguntar) e a informação que diz se a ação foi correta. Todo ciclo tem três propriedades: **duração** (quanto se espera), **frequência** (quantas vezes por dia ocorre) e **qualidade** (o resultado é confiável, claro e acionável?). O custo total de um ciclo é duração média × frequência × número de pessoas que o executam.
 
 **Ciclo interno (inner loop)**: sequência executada dezenas a centenas de vezes por dia na máquina do desenvolvedor: editar, compilar ou interpretar, executar, testar, depurar, observar o resultado. É o ciclo de maior frequência e, por isso, o de maior alavancagem.
 
@@ -59,7 +59,7 @@ Princípio por trás das faixas: abaixo de poucos segundos o desenvolvedor perma
 
 ## Regras
 
-1. **DEVE** tratar o ciclo interno como a primeira prioridade de otimização. Porque: sua frequência multiplica qualquer ganho; reduzir um passo de 2 minutos para 15 segundos, repetido dezenas de vezes por dia por pessoa, devolve horas por dia e protege o foco.
+1. **DEVE** tratar o ciclo interno como a primeira prioridade de otimização. Porque: sua frequência multiplica qualquer ganho; reduzir um passo de 2 minutos para 15 segundos, devolve cerca de uma hora e meia por dia a quem o repete 50 vezes, e protege o foco.
 2. **DEVE** definir um orçamento de tempo explícito para cada ciclo (alvo e limite) e tratar violação como defeito de engenharia. Porque: sem número, a degradação é gradual e ninguém a percebe até o ciclo virar um bloqueio.
 3. **DEVE** medir a duração real de cada ciclo (percentis, não só média) antes de otimizar. Porque: a dor percebida muitas vezes não é o gargalo real; o cauda (p90, p95) é o que causa troca de tarefa.
 4. **DEVE** tornar a execução seletiva: rodar apenas build e testes afetados pela mudança, com cache de resultados e construção incremental. Porque: o custo de cada ciclo deve crescer com o tamanho da mudança, não com o tamanho do sistema.
@@ -180,7 +180,7 @@ verificacoes_servidor = verificacoes_locais
 criar ambiente_pre_visualizacao(mudanca)  se mudanca.tem_interface_ou_integracao
 ```
 
-Decisão de exemplo: se p95 da inicialização = 40 s e frequência = 60 por dia por pessoa, custo = 40 min por pessoa por dia. Reduzir para 5 s devolve ~35 min por pessoa por dia, mais que a maioria das melhorias de teste, e protege o foco.
+Decisão de exemplo: se a média da inicialização = 40 s e frequência = 60 por dia por pessoa, custo = 40 min por pessoa por dia. Reduzir para 5 s devolve ~35 min por pessoa por dia, mais que a maioria das melhorias de teste, e protege o foco. Use a média (ou a soma das durações) para o custo e o percentil alto só para o orçamento: multiplicar o p95 pela frequência infla o ganho.
 
 ## Referências
 

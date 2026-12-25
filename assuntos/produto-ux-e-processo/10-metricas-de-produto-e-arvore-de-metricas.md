@@ -161,23 +161,27 @@ Métrica norte (valor entregue por semana)
   N = contas distintas com >= 1 reserva concluída e confirmada na semana ISO
       (conclui = estado "realizada", não "criada")
 
-Árvore (identidade aproximada)
-  N = base_ativavel * taxa_ativacao_7d * taxa_retorno_semanal
+Árvore (a primeira linha é identidade aritmética)
+  N(S) = estreantes(S) + N(S-1) * E3(S) + reativadas(S)
+         estreantes = contas cuja 1ª reserva concluída cai em S
+         reativadas = contas já ativadas antes, sem reserva em S-1, que concluem em S
   entradas:
-    E1 ativação    = contas novas com 1ª reserva concluída em até 7 dias / contas novas
-    E2 frequência  = reservas concluídas por conta ativa na semana
-    E3 retorno     = contas ativas em S que concluem >= 1 reserva em S+4 / contas ativas em S
-    E4 sucesso     = reservas iniciadas que terminam concluídas / reservas iniciadas
+    E1 ativação    = contas novas com 1ª reserva concluída em até 7 dias / contas novas  -> estreantes
+    E2 reativação  = reativadas(S) / contas já ativadas que ficaram sem reserva em S-1   -> reativadas
+    E3 retorno     = contas ativas em S-1 que concluem >= 1 reserva em S / contas ativas em S-1
+    E4 sucesso     = reservas iniciadas que terminam concluídas / reservas iniciadas     -> as três parcelas
+  fora da árvore:
+    reservas por conta ativa (profundidade): 1 ou 5 reservas contam a mesma conta uma vez, logo não move N
   contrapesos:
     C1 satisfação (pesquisa pós-uso, mediana) -- não cair
     C2 taxa de cancelamento pelo cliente        -- não subir
     C3 custo de atendimento por reserva         -- não subir
 
 Definição operacional (E3)
-  nome:        retorno_semanal_4
+  nome:        retorno_semanal_1
   decisão:     priorizar melhoria de lembretes e reengajamento
-  numerador:   contas_ativas(S) ∩ contas_com_reserva_concluida(S+4)
-  denominador: contas_ativas(S)
+  numerador:   contas_ativas(S-1) ∩ contas_com_reserva_concluida(S)
+  denominador: contas_ativas(S-1)
   conta:       evento "reserva.concluida" com conta_id válido
   exclui:      contas de teste, contas internas, reservas geradas por importação
   janela:      semana ISO em UTC-3; corte às 00:00 de segunda
@@ -195,7 +199,7 @@ Verificação de vaidade
   -> descartada como alvo; mantida como contexto.
 
 Verificação de jogo
-  Se E2 sobe e C3 sobe: divisão de reservas inflando contagem? amostrar 30 contas.
+  Se E1 ou E2 sobe e E3 cai: reserva irrisória só para a conta contar como ativa? amostrar 30 contas.
 ```
 
 ## Referências

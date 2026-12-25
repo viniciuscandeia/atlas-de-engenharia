@@ -68,7 +68,7 @@ Um direcionador útil tem três propriedades: é mensurável em telemetria, é c
 **Como escrever requisito de custo verificável.** Requisito de custo deve ter: unidade, limiar, condição de carga, janela de medição e método de medição. Formas úteis:
 
 1. Teto absoluto: "O gasto mensal de infraestrutura do sistema não excede X sob carga de referência Y."
-2. Custo por unidade de negócio: "O custo de infraestrutura por pedido concluído não excede X no percentil mensal."
+2. Custo por unidade de negócio: "O custo de infraestrutura por pedido concluído não excede X no mês fechado."
 3. Margem alvo: "O custo de atender um usuário ativo não excede X% da receita média por usuário."
 4. Teto de crescimento relativo: "Ao dobrar o volume, o custo cresce no máximo Z%" (elasticidade de custo).
 5. Orçamento de ambiente: "Ambientes não produtivos custam no máximo X% do ambiente produtivo."
@@ -175,9 +175,11 @@ MODELO (valores ilustrativos)
   degrau           = custo_adicional_por_bloco_de_capacidade a cada N pedidos/mês
   pessoas_mensal   = horas_operacao * custo_hora          # fora da fatura, mas parte do TCO
 
-  custo_total(v)   = fixo_mensal + variavel_unidade * v + degraus(v) + pessoas_mensal
-  custo_medio(v)   = custo_total(v) / v
-  custo_marginal(v)= custo_total(v+1) - custo_total(v)
+  custo_infra(v)   = fixo_mensal + variavel_unidade * v + degraus(v)     # o que o requisito limita
+  custo_total(v)   = custo_infra(v) + pessoas_mensal                     # só para o TCO
+  custo_medio(v)   = custo_infra(v) / v
+  Δ                = tamanho do bloco de capacidade                      # inclui o degrau, não depende da borda
+  custo_marginal(v)= (custo_infra(v + Δ) - custo_infra(v)) / Δ
 
   para v em {50.000, 200.000, 800.000}:
       imprimir custo_medio(v), custo_marginal(v), custo_medio(v) <= limiar

@@ -1,9 +1,9 @@
 ---
 assunto: dominios-especializados
 topico: fundamentos-e-criterio-de-entrada
-resumo: "O que torna um domínio especializado (tempo real, embarcados e IoT, jogos e simulação), quais regras gerais deixam de valer, como reconhecer, isolar o núcleo e decidir se um caso é falso positivo."
-quando_ler: "ao receber um requisito de prazo rígido, de recurso fixo, de dispositivo em campo ou de simulação interativa, e antes de escolher estilo arquitetural ou técnicas de um desses domínios"
-relacionados: [dominios-especializados/02-sistemas-de-tempo-real, dominios-especializados/03-embarcados-e-iot, dominios-especializados/04-jogos-e-simulacao, planejamento-e-requisitos, arquitetura-e-estilos, escalabilidade-e-performance, resiliencia-e-tolerancia-a-falhas, concorrencia-e-estado, infraestrutura-e-runtime]
+resumo: "O que torna um domínio especializado (tempo real, embarcados e IoT, jogos e simulação, mídia, colaboração em tempo real), quais regras gerais deixam de valer, como reconhecer, isolar o núcleo e decidir se um caso é falso positivo."
+quando_ler: "ao receber um requisito de prazo rígido, de recurso fixo, de dispositivo em campo, de simulação interativa, de áudio e vídeo em escala ou de edição simultânea, e antes de escolher estilo arquitetural ou técnicas de um desses domínios"
+relacionados: [dominios-especializados/02-sistemas-de-tempo-real, dominios-especializados/03-embarcados-e-iot, dominios-especializados/04-jogos-e-simulacao, dominios-especializados/05-midia-e-streaming-de-audio-e-video, dominios-especializados/06-colaboracao-em-tempo-real, planejamento-e-requisitos, arquitetura-e-estilos, escalabilidade-e-performance, resiliencia-e-tolerancia-a-falhas, concorrencia-e-estado, infraestrutura-e-runtime]
 ---
 # Fundamentos de domínios especializados e critério de entrada
 
@@ -33,7 +33,7 @@ As regras gerais (escalar horizontalmente, tentar de novo, reverter versão, tol
 
 Um sistema com vários prazos é classificado como rígido se ao menos um prazo for rígido. Tempo real **não** é sinônimo de rápido: é previsibilidade comprovável do pior caso.
 
-**Os três domínios cobertos nesta base**:
+**Os cinco domínios cobertos nesta base.** Três são dominados por prazo, recurso ou laço de simulação:
 
 | Aspecto | Tempo real | Embarcados e IoT | Jogos e simulação |
 |---|---|---|---|
@@ -42,6 +42,15 @@ Um sistema com vários prazos é classificado como rígido se ao menos um prazo 
 | Custo do erro | De desconforto (brando) a dano físico ou perda de vida (rígido) | Recolha em massa, visita técnica, dano físico, brecha de segurança replicada em milhares de unidades | Experiência ruim, desequilíbrio da partida, trapaça; raramente dano físico |
 | Fonte do tempo | Relógio do ambiente físico | Relógio local, deriva, amostragem de sensores | Relógio da simulação desacoplado do relógio real |
 | Tolerância a pausa | Nenhuma além do prazo | Limitada pela energia e pelo prazo dos laços de controle | Menor que um quadro |
+
+Os outros dois não têm prazo físico; o que os torna especializados é outra restrição:
+
+| Aspecto | Mídia e streaming | Colaboração em tempo real |
+|---|---|---|
+| Restrição dominante | Volume de bytes e custo de saída de rede por minuto assistido | Edição local visível sem esperar a rede, com convergência entre réplicas |
+| Atributo de qualidade prioritário | Reprodução contínua, medida no cliente | Convergência com a intenção de cada autor preservada |
+| Custo do erro | Travamento, abandono e conta de rede que cresce com a audiência | Edição perdida ou documento divergente entre participantes |
+| Premissa geral que cai | A latência de requisição medida no servidor resume a experiência | O servidor confirma antes de o usuário ver o efeito |
 
 **Técnicas compartilhadas** (cada uma é detalhada nos tópicos irmãos):
 
@@ -52,7 +61,7 @@ Um sistema com vários prazos é classificado como rígido se ao menos um prazo 
 5. **Laço de controle explícito**: ler entradas, atualizar estado, escrever saídas, repetir (laço de controle, ciclo de varredura, laço de jogo).
 6. **Degradação planejada**: o que se corta quando o orçamento estoura (pular quadro, descartar amostra, reduzir qualidade) é decidido no projeto.
 
-**Onde divergem**: o tempo real rígido exige garantia demonstrável e aceita sacrificar média por pior caso; o embarcado prioriza recurso e vida longa em campo; o jogo prioriza percepção e aceita perder fidelidade para manter fluidez, e tem o adversário (cliente hostil) que os outros dois normalmente não têm.
+**Onde divergem** os três primeiros: o tempo real rígido exige garantia demonstrável e aceita sacrificar média por pior caso; o embarcado prioriza recurso e vida longa em campo; o jogo prioriza percepção e aceita perder fidelidade para manter fluidez, e tem o adversário (cliente hostil) que os outros dois normalmente não têm.
 
 **Núcleo especializado** é a parte do sistema que sofre a restrição dominante. O restante (cadastro, relatório, painel, integração, armazenamento histórico) segue as regras gerais. O projeto decide **onde fica a fronteira** e o que a atravessa.
 
@@ -84,22 +93,24 @@ Um sistema com vários prazos é classificado como rígido se ao menos um prazo 
 | Resultado tardio perde valor, mas perda ocasional é tolerável (leitura de sensor, quadro descartado) | Tempo real firme ou brando: orçamento por ciclo e política de descarte explícita | Seguir a regra seguinte |
 | A meta é "p99 abaixo de X ms" numa requisição e resposta, sem consequência física e com capacidade elástica | Não é tempo real. Tratar com orçamento de latência, filas e capacidade ([escalabilidade e performance](../escalabilidade-e-performance/)) | Seguir a regra seguinte |
 | Memória, energia ou custo unitário são fixos pelo hardware e o dispositivo roda em campo sem operador | Tratar como embarcado/IoT; ver [embarcados e IoT](./03-embarcados-e-iot.md) | Seguir a regra seguinte |
-| O sistema é interativo, avança em quadros, tem simulação com estado e jogadores adversários ou latência perceptível | Tratar como jogo e simulação; ver [jogos e simulação](./04-jogos-e-simulacao.md) | Sistema comum: arquitetura geral ([arquitetura e estilos](../arquitetura-e-estilos/)) |
+| O sistema é interativo, avança em quadros, tem simulação com estado e jogadores adversários ou latência perceptível | Tratar como jogo e simulação; ver [jogos e simulação](./04-jogos-e-simulacao.md) | Seguir a regra seguinte |
+| Áudio ou vídeo é o produto ou o maior item de custo | Ver [mídia e streaming](./05-midia-e-streaming-de-audio-e-video.md) | Seguir a regra seguinte |
+| Duas ou mais pessoas editam o mesmo artefato ao mesmo tempo e veem a edição alheia em segundos | Ver [colaboração em tempo real](./06-colaboracao-em-tempo-real.md) | Sistema comum: arquitetura geral ([arquitetura e estilos](../arquitetura-e-estilos/)) |
 | Parte do sistema sofre a restrição e o resto não | Isolar o núcleo; aplicar o domínio só nele; fronteira assíncrona com amostragem | Domínio inteiro: raro, justificar por escrito |
 | O requisito diz "tempo real", "instantâneo" ou "sem atraso" | Levantar prazo numérico, consequência e frequência (checklist abaixo) | Registrar como meta de desempenho |
 | O núcleo precisa enviar dados a um serviço comum | Publicar estado amostrado por fila limitada ou buffer; o serviço lê no seu ritmo | Nunca chamar o serviço de forma síncrona dentro do ciclo |
-| O domínio candidato não está entre os três cobertos | Aplicar o critério de admissão (abaixo) | Usar os tópicos existentes |
+| O domínio candidato não está entre os cinco cobertos | Aplicar o critério de admissão (abaixo) | Usar os tópicos existentes |
 
 **Critério para admitir um novo domínio na base** (todos devem valer):
 
 1. Há restrição física, temporal ou de recurso **dominante** e mensurável.
 2. Pelo menos duas premissas gerais deixam de valer **por causa dela**, e não por falta de rigor.
 3. As técnicas necessárias **não** se reduzem a combinar tópicos gerais já existentes com mais cuidado.
-4. O custo do erro difere em ordem de grandeza do de um sistema de informação comum (dano físico, irreversibilidade, impossibilidade de reparo remoto, perda de fidelidade que invalida o produto).
+4. O custo do erro difere em ordem de grandeza do de um sistema de informação comum (dano físico, irreversibilidade, impossibilidade de reparo remoto, perda de fidelidade ou de trabalho do usuário que invalida o produto, custo unitário que inviabiliza a operação).
 5. Existe corpo de conhecimento consolidado e independente (normas, livros, literatura revisada) com técnicas próprias.
 6. Um agente que ignorar o domínio produz projeto **errado**, não apenas subótimo.
 
-**Sinais de falso positivo** (o sistema só precisa das técnicas gerais com mais rigor):
+**Sinais de falso positivo** para tempo real, embarcados e jogos (o sistema só precisa das técnicas gerais com mais rigor). Não use esta lista para descartar mídia ou colaboração: nesses dois, vale o critério de entrada do próprio tópico.
 
 - A meta é expressa em percentil de latência com consequência apenas de experiência de uso.
 - O recurso "limitado" pode ser aumentado trocando a configuração, sem custo físico ou de recolha.
@@ -167,14 +178,16 @@ Pseudocódigo do isolamento de um núcleo especializado e da fronteira com a par
 ```
 // ----- Núcleo especializado -----
 const PERIODO      = 10 ms          // vem do processo físico ou do quadro
-const ORCAMENTO    = 6 ms           // folga de 40% sobre o pior caso medido
+const ORCAMENTO    = 6 ms           // 60% do período; o pior caso medido mais a margem cabe aqui
 const MAX_AMOSTRAS = 256            // fila limitada, alocada na inicialização
 
-estado_publicado = anel_limitado(MAX_AMOSTRAS)   // pré-alocado
+// Fila sem espera, de um produtor (núcleo) e um consumidor (sincronizador).
+// Só o núcleo move a ponta de escrita; só o sincronizador move a de leitura.
+estado_publicado = fila_limitada(MAX_AMOSTRAS)   // pré-alocada
 relogio          = entrada_injetada()            // real em produção, simulado em teste
 
 procedimento ciclo_do_nucleo():
-    proximo = relogio.agora()
+    proximo = relogio.agora(); seq = 0
     repita para sempre:
         entradas = ler_sensores_ou_entrada()          // amostragem
         estado   = atualizar(estado, entradas, PERIODO)  // passo fixo, determinístico
@@ -182,16 +195,19 @@ procedimento ciclo_do_nucleo():
         escrever_atuadores(saidas)
 
         // fronteira: nunca bloqueia, nunca espera a parte geral
-        se estado_publicado.cheio():
-            estado_publicado.descartar_mais_antigo()  // política de perda explícita
-            contador_descartes += 1
-        estado_publicado.inserir(resumo(estado))
+        seq += 1
+        se !estado_publicado.tentar_inserir({seq, resumo(estado)}):
+            contador_descartes += 1                   // cheia: perde a amostra nova; política explícita
 
         gasto = relogio.agora() - proximo
         se gasto > ORCAMENTO:
             registrar_estouro(gasto)                  // métrica, não decisão ad hoc
             aplicar_degradacao()                      // ação planejada: pular, reduzir
         proximo += PERIODO
+        se relogio.agora() > proximo:                 // passou do período: pula as ativações vencidas
+            perdidos = teto((relogio.agora() - proximo) / PERIODO)
+            registrar_perda(perdidos)                 // política de tarefa firme, sem rajada de atrasados
+            proximo += perdidos * PERIODO
         esperar_ate(proximo)
 
 // ----- Parte geral (regras comuns de sistemas de informação) -----
@@ -199,13 +215,14 @@ procedimento sincronizador():
     repita a cada intervalo qualquer:
         lote = estado_publicado.ler_sem_remover(ate = 100)
         tente:
-            enviar_para_servico(lote)                  // pode falhar, repetir, escalar
-            estado_publicado.confirmar(lote)
+            enviar_para_servico(lote)                  // pode repetir: o serviço deduplica por seq
+            estado_publicado.liberar_ate(lote.ultima_seq)
+            // salto em seq é amostra descartada: o serviço registra a lacuna, não inventa valor
         exceto indisponivel:
             esperar_com_recuo()                        // o núcleo nem percebe
 ```
 
-O que o exemplo demonstra: o núcleo tem período, orçamento e política de perda definidos; não aloca nem espera nada elástico; o tempo é injetável; a parte geral mantém retentativa, recuo e escala sem poder atrasar o núcleo.
+O que o exemplo demonstra: o núcleo tem período, orçamento e política de perda definidos; não aloca nem espera nada elástico (inserir na fila cheia falha na hora, sem trava); o tempo é injetável; a parte geral mantém retentativa, recuo e escala sem poder atrasar o núcleo.
 
 ## Referências
 

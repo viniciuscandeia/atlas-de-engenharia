@@ -61,7 +61,7 @@ Fatores que o agravam: carga alta e pressão de tempo, pouca experiência ou bai
 5. **DEVE** oferecer caminho alternativo para quem não se encaixa no modelo (campo livre, revisão humana, atendimento por outro canal), com prazo e responsável definidos. Porque: todo modelo de dados tem exceções reais; sem válvula, a exceção vira exclusão.
 6. **DEVE** tratar como proxy suspeita toda variável que correlacione com atributo protegido (localização, histórico de contato com serviços, dispositivo, provedor, sobrenome, idioma, horário de acesso) e justificar seu uso por relação causal com o objetivo, não por correlação. Porque: proxies reproduzem a discriminação sem nomeá-la.
 7. **DEVE** medir o efeito das regras por grupo antes de ativar (taxa de aprovação, recusa, tempo de decisão, taxa de recurso e de reversão) e comparar entre grupos. Porque: viés de efeito só aparece em agregação por grupo.
-8. **DEVE** garantir que toda decisão automatizada com efeito relevante sobre uma pessoa tenha motivo legível, canal de contestação com prazo, revisão por quem tenha autoridade e informação para reverter, e registro do resultado do recurso. Porque: sem contestação não há correção e o erro se repete em escala.
+8. **DEVE** garantir que toda decisão automatizada com efeito relevante sobre uma pessoa tenha motivo legível, canal de contestação com prazo, revisão por quem tenha autoridade e informação para reverter, e registro do resultado do recurso. Porque: sem contestação não há correção e o erro se repete em escala. Onde a lei de proteção de dados prevê, isso é direito do titular, não opção de produto: no Brasil, ele pode pedir revisão de decisão tomada unicamente por tratamento automatizado e informação sobre critérios e procedimentos (LGPD, art. 20).
 9. **DEVE** preservar o dado original informado pela pessoa e o resultado da normalização separados. Porque: normalização com perda (remover acentos, truncar, mapear para um domínio menor) apaga informação e não é reversível.
 10. **DEVERIA** usar valores padrão neutros ou ausentes (campo vazio obrigatório de escolha) quando o padrão influenciar o resultado do negócio, e padrão explícito só quando for o caso comprovadamente mais comum e inofensivo. Porque: o padrão é a decisão da maioria desatenta.
 11. **DEVERIA** definir os limiares por análise de custo do erro para cada grupo (falso positivo e falso negativo têm custos diferentes para quem decide e para quem sofre), e documentar quem arca com cada erro. Porque: o corte é uma escolha ética, não estatística.
@@ -145,7 +145,7 @@ Fatores que o agravam: carga alta e pressão de tempo, pouca experiência ou bai
 
 ## Exemplo agnóstico
 
-Auditoria de uma regra de elegibilidade por pontuação, em pseudocódigo. A auditoria roda sobre as decisões passadas e a cada ciclo; o atributo protegido vive em base separada, só para auditoria, com acesso restrito.
+Auditoria de uma regra de elegibilidade por pontuação, em pseudocódigo. A auditoria roda sobre as decisões passadas e a cada ciclo; o atributo protegido vive em base separada, só para auditoria, com acesso restrito. Essa base costuma guardar dado sensível (no Brasil, origem racial ou étnica, religião, saúde e vida sexual, entre outros; LGPD, arts. 5º, II, e 11): exige base legal, finalidade declarada, retenção definida e avaliação de impacto antes de existir. Ver [privacidade por design](../seguranca-por-design/19-privacidade-por-design.md).
 
 ```
 # Entradas: decisoes(id, pontuacao, resultado, data), perfil(id, variaveis...),
@@ -153,15 +153,25 @@ Auditoria de uma regra de elegibilidade por pontuação, em pseudocódigo. A aud
 
 funcao auditar_regra(janela):
     base = juntar(decisoes[janela], grupo_auditoria, por = id)
+    registrar("decisões sem grupo informado", contar(decisoes[janela]) - contar(base))
+    grupos = valores distintos de base.grupo
 
     # 1. taxa de resultado por grupo
-    para cada grupo g:
-        taxa[g] = contar(base onde grupo = g e resultado = "aprovado") / contar(base onde grupo = g)
-    referencia = maximo(taxa)
-    para cada grupo g:
-        razao[g] = taxa[g] / referencia          # razão de seleção
-        se razao[g] < 0.80:                      # alerta, não veredito
-            registrar_alerta("disparidade de resultado", g, razao[g])
+    para cada g em grupos:
+        n = contar(base onde grupo = g)
+        se n < N_MINIMO:                         # poucas pessoas: uma decisão a mais cruza o corte
+            registrar("amostra insuficiente, ampliar a janela", g, n)
+            continuar
+        taxa[g] = contar(base onde grupo = g e resultado = "aprovado") / n
+    se tamanho(taxa) < 2 ou maximo(taxa) == 0:
+        registrar("sem base de comparação entre grupos")   # não é prova de ausência de viés
+    senao:
+        para cada g em taxa:
+            razao[g] = taxa[g] / maximo(taxa)    # razão de seleção
+            # 0.80: regra dos quatro quintos, convenção de triagem de seleção de pessoal nos EUA;
+            # trocar pelo critério do domínio e da jurisdição
+            se razao[g] < 0.80:                  # alerta, não veredito
+                registrar_alerta("disparidade de resultado", g, razao[g])
 
     # 2. proxies: variaveis que preveem o grupo
     para cada variavel v em perfil.variaveis_usadas_na_regra:
@@ -171,20 +181,25 @@ funcao auditar_regra(janela):
 
     # 3. sensibilidade do limiar
     para cada corte em [corte_atual - 10, corte_atual, corte_atual + 10]:
-        recalcular razao por grupo
+        recalcular razao por grupo, com as mesmas guardas do passo 1
         registrar(corte, razoes)
 
     # 4. caminho de contestação
-    para cada grupo g:
+    para cada g em grupos:
         recurso[g]   = taxa de recursos abertos
-        reversao[g]  = taxa de decisões revertidas no recurso
-        tempo[g]     = mediana de tempo até resposta
-    se reversao[g] muito diferente entre grupos: registrar_alerta("erro desigual", g)
+        se recursos_julgados(g) >= N_MINIMO_RECURSOS:
+            reversao[g] = recursos_revertidos(g) / recursos_julgados(g)
+            tempo[g]    = mediana de tempo até resposta
+        senao:
+            registrar("recursos insuficientes para comparar", g)   # pode indicar canal desconhecido do grupo
+    se tamanho(reversao) >= 2 e maximo(reversao) - minimo(reversao) > LIMITE_REVERSAO:
+        registrar_alerta("erro desigual", grupo_de_maior(reversao), reversao)
 
     # 5. viés de automação: quando uma pessoa decide
-    discordancia = proporcao de recomendações rejeitadas pela pessoa operadora
-    se discordancia < PISO_DISCORDANCIA: registrar_alerta("provável carimbo", ...)
-    controle = acerto da pessoa nos casos de controle com erro conhecido
+    se houve recomendações revisadas por pessoa na janela:
+        discordancia = proporcao de recomendações rejeitadas pela pessoa operadora
+        se discordancia < PISO_DISCORDANCIA: registrar_alerta("provável carimbo", discordancia)
+        controle = acerto da pessoa nos casos de controle com erro conhecido
 
     retornar relatorio com alertas, dono de cada regra, próxima revisão
 ```
@@ -234,4 +249,6 @@ atributo_social(
 
 **Sites/guias de referência**
 
+- Estados Unidos, 29 CFR 1607.4(D), diretrizes de seleção de pessoal — https://www.law.cornell.edu/cfr/text/29/1607.4 — embasa: regra dos quatro quintos como indício de impacto adverso e a ressalva para números pequenos sem significância estatística.
+- Brasil, Lei 13.709/2018 (LGPD) — https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm — embasa: dado pessoal sensível (art. 5º, II), hipóteses de tratamento (art. 11), revisão de decisão automatizada e informação sobre critérios (art. 20).
 - Wikipedia, "Automation bias" — https://en.wikipedia.org/wiki/Automation_bias — embasa: definição, erros de comissão e omissão, fatores agravantes, mitigação por projeto, treinamento com erros introduzidos, responsabilização e transparência do raciocínio. Fonte secundária; os trabalhos originais sobre complacência e viés de automação (Parasuraman e Manzey, 2010) foram localizados mas não abertos.

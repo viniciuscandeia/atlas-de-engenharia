@@ -37,7 +37,7 @@ relacionados: [sociotecnico/01-fundamentos-de-sistemas-sociotecnicos, sociotecni
 ## Regras
 
 1. **DEVE** definir, por tipo de decisão, quem decide, quem é consultado e quem é informado, antes de criar qualquer papel transversal. Porque: papel sem direito de decisão explícito vira cargo decorativo ou gargalo informal.
-2. **DEVE** atribuir um dono técnico nomeado a cada time, serviço e domínio relevante (ver [Ownership de código, serviços e dados](./06-ownership-de-codigo-e-servicos.md)). Porque: ausência de dono técnico faz decisões ficarem sem responsável e a dívida crescer sem ninguém para priorizá-la.
+2. **DEVE** atribuir um dono técnico nomeado a cada time, serviço e domínio relevante; é papel dentro do time dono, e o serviço continua sendo do time (ver [Ownership de código, serviços e dados](./06-ownership-de-codigo-e-servicos.md)). Porque: ausência de dono técnico faz decisões ficarem sem responsável e a dívida crescer sem ninguém para priorizá-la.
 3. **DEVE** separar formalmente direção técnica e gestão de pessoas em carreira, avaliação e expectativas, mesmo quando a mesma pessoa acumula os dois papéis num time pequeno. Porque: misturar os dois sem declarar produz conflito de interesses e sobrecarga.
 4. **DEVE** deixar a decisão com quem vai conviver com a consequência, dentro de princípios e restrições acordados. Porque: aproxima autoridade da informação e encurta o ciclo de feedback.
 5. **DEVE** exigir que quem decide consulte os afetados e os especialistas relevantes antes de decidir, registre o conselho recebido e então decida sem obrigação de seguir o conselho (processo de conselho; formalização em [Decisões e documentação](../decisoes-e-documentacao/)). Porque: preserva velocidade e ainda captura conhecimento disperso.
@@ -144,9 +144,9 @@ tipo_decisao: mudança no contrato público usado por outros times
   registro: registro de decisão completo (contexto, opções, consequências, conselho recebido com nome e data)
 
 tipo_decisao: estratégia técnica de longo prazo do domínio de armazenamento
-  decide: arquiteto_de_dominio_com_patrocinador_executivo
-  consultados: [times_afetados, lideres_tecnicos, finanças_se_custo_relevante]
-  informados: [engenharia_inteira]
+  decide: lider_tecnico_do_time_dono_do_armazenamento
+  consultados: [arquiteto_do_dominio, times_afetados, lideres_tecnicos, finanças_se_custo_relevante]
+  informados: [patrocinador_executivo, engenharia_inteira]
   registro: documento de estratégia + princípios
 
 processo de conselho(decisao):

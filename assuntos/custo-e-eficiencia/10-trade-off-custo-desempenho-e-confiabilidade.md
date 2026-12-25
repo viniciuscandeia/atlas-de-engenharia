@@ -154,8 +154,9 @@ senão:
     e revisar o teto de custo no trimestre
 
 # Camadas por criticidade (exemplo)
-camada 1: pedido e pagamento    -> 99,95%, p99 < 400 ms, replicação em outro local, recuperação < 15 min
-camada 2: catálogo e busca      -> 99,9%,  p99 < 800 ms, replicação na mesma região, recuperação < 2 h
+camada 1: pedido e pagamento    -> 99,9%,  p99 < 400 ms, replicação em outra zona, recuperação testada < 1 h
+                                   (decisão acima; rever com réplica em outro local se a receita dobrar)
+camada 2: catálogo e busca      -> 99,5%,  p99 < 800 ms, replicação em outra zona, recuperação < 2 h
 camada 3: relatórios e exportes -> 99%,    sem meta de latência, cópia diária, recuperação < 24 h
 
 # Degradação deliberada (ordem de desligamento sob estresse)

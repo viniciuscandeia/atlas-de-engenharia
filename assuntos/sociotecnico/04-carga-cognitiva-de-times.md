@@ -36,10 +36,20 @@ Os dois se conectam: módulos profundos (interface simples sobre implementação
 
 - Dunbar: cerca de 5 relações próximas, cerca de 15 de alta confiança e cerca de 150 como limite de relações estáveis. A confiança profunda fica difícil acima de ~15 pessoas e surgem dinâmicas de "nós e eles" em torno de 150.
 - Time de trabalho típico: em torno de 8 pessoas (faixa comum 5 a 9; algumas fontes dizem até 10). Acima disso, os caminhos de comunicação crescem em n(n-1)/2: 8 pessoas têm 28; 20 pessoas têm 190.
+- Tabela de referência do assunto (os demais tópicos apontam para cá):
+
+| Tamanho do time | Leitura | O que fazer |
+|---|---|---|
+| Menos de 4 | Frágil: férias, saída e plantão quebram a capacidade | Fundir com time vizinho ou crescer |
+| 4 | Mínimo viável, comum logo após uma divisão | Crescer até a faixa de referência |
+| 5 a 9 | Faixa de referência; 6 a 8 é o estado estável mais comum | Manter; se há crescimento previsto, planejar a próxima fronteira ([evolução da estrutura](./09-evolucao-da-estrutura-de-times.md)) |
+| 10 a 15 | Sinal de investigação, não gatilho de divisão | Procurar sintomas (decisão lenta, frentes que não se tocam, reuniões de alinhamento); dividir só se aparecerem |
+| Mais de 15 | Acima do limite de alta confiança | Dividir por área de negócio ou persona |
+
 - Time grande não é só mais caro de coordenar: ele **eleva a carga extrínseca** (mais alinhamento, mais reunião, decisão mais lenta) e dilui a confiança necessária para trabalho de alta interdependência.
 - Agrupamentos de times (times de times) aproveitam o limite de ~150 para organizar muitos times pequenos sem perder confiança entre vizinhos.
 
-> Nota (posição minoritária): os números exatos (5, 8, 9, 10, 15) variam entre fontes e são heurísticas, não leis. Use-os como ordem de grandeza e valide com sintomas observados, nunca como corte rígido.
+> Nota (posição minoritária): os números exatos (5, 8, 9, 10, 15) variam entre fontes e são heurísticas, não leis. Use-os como ordem de grandeza e valide com sintomas observados, nunca como corte rígido: a tabela acima diz quando olhar, os sintomas dizem o que fazer.
 
 ## Regras
 
@@ -63,7 +73,8 @@ Os dois se conectam: módulos profundos (interface simples sobre implementação
 | Autoavaliação de compreensão do sistema baixa e persistente (ex.: nota 1 a 2 de 5) | Investigar: falta de habilidade (intrínseca) ou sistema grande/opaco (arquitetura); agir na causa | Manter acompanhamento periódico |
 | Time tem mais serviços ou domínios do que consegue explicar, operar e evoluir com segurança | Reduzir a carga: transferir domínios, consolidar peças, fundir serviços com ruído | Manter a atribuição |
 | Domínio é grande demais para um time pequeno | Dividir o domínio em subdomínios coesos com fronteiras claras e atribuir a times distintos | Manter sob um único time |
-| Time ultrapassa ~10 a 15 pessoas | Dividir por área de negócio ou persona, com mínima interação entre os novos times | Manter como está |
+| Time com 10 a 15 pessoas | Investigar sintomas; dividir só se decisões estiverem lentas e o trabalho já correr em frentes separadas | Sem sintomas, manter e reavaliar no próximo ciclo |
+| Time com mais de 15 pessoas | Dividir por área de negócio ou persona, com mínima interação entre os novos times | Se a fronteira ainda é indivisível, separar o componente antes das pessoas |
 | Carga extrínseca alta por infraestrutura e mecanismo de entrega | Criar capacidade de plataforma que ofereça o mecanismo como serviço consumível ([plataforma interna](./08-plataforma-interna-como-produto.md)) | Padronizar e automatizar localmente |
 | Existe subsistema que exige especialização rara (ex.: algoritmos, protocolo, matemática) | Isolar sob um time especializado com interface estável, mesmo com um único cliente interno | Manter no time do fluxo principal |
 | Time precisa de nova habilidade para uma tarefa pontual | Time facilitador temporário, pareamento ou treinamento; evitar tornar o time dependente | Absorver o aprendizado no ritmo do time |
@@ -77,7 +88,7 @@ Os dois se conectam: módulos profundos (interface simples sobre implementação
 
 Não existe medida única. Combinar sinais independentes e ler em tendência:
 
-1. **Autoavaliação de compreensão**: cada membro dá uma nota de 1 a 5 sobre o quanto entende cada sistema, coletada com frequência baixa (semanal ou mensal). Notas baixas apontam pessoas que precisam de apoio ou software que precisa de mudança arquitetural.
+1. **Autoavaliação de compreensão**: nota de 1 a 5 sobre o quanto se entende cada sistema, anônima e agregada por sistema, mensal ou trimestral. Média baixa aponta sistema que precisa de simplificação ou de mais gente capaz de mantê-lo, nunca pessoas; o resultado não entra em avaliação de desempenho. Com poucas respostas, não publique a média do recorte ([medição, regra 7](./13-fundamentos-e-medicao-da-experiencia-do-desenvolvedor.md)).
 2. **Inventário de superfície**: contar sistemas operados, domínios, tecnologias distintas, integrações externas e pontos de contato com outros times por time.
 3. **Sinais de fluxo**: tempo de entrega, fila de trabalho, retrabalho, esperas por outros times, proporção de tempo em interrupções e em mecanismo contra trabalho de domínio.
 4. **Sinais de operação**: tempo para recuperar de incidentes, quantidade de chamadas fora do horário, existência de partes que "ninguém toca".
@@ -134,7 +145,7 @@ estrutura Time:
     nome
     pessoas                 # inteiro
     servicos[]              # cada um com: nome, tamanho_relativo, dominio, tecnologias[]
-    notas_compreensao{}     # servico -> lista de notas 1..5 dos membros
+    notas_compreensao{}     # servico -> lista anônima de notas 1..5
     horas_mecanismo_pct     # % do tempo em mecanismo (esperas, ferramentas, processo)
     dependencias_externas   # número de times de que depende para entregar
 
@@ -142,9 +153,11 @@ função avaliar(time):
     sinais = []
 
     se time.pessoas > 15:
-        sinais.add("tamanho acima do limite de confiança")
+        sinais.add("tamanho acima do limite")
     senão se time.pessoas > 9:
-        sinais.add("tamanho acima da faixa recomendada")
+        sinais.add("tamanho a investigar")
+    senão se time.pessoas < 4:
+        sinais.add("tamanho abaixo do mínimo")
 
     dominios = conjunto(s.dominio para s em time.servicos)
     se tamanho(dominios) > LIMITE_DOMINIOS:                 # ex.: 1 a 2, calibrar por time
@@ -155,11 +168,13 @@ função avaliar(time):
         sinais.add("carga intrínseca por heterogeneidade")
 
     para cada servico em time.servicos:
-        media = média(time.notas_compreensao[servico.nome])
-        se media < 3:
+        notas = time.notas_compreensao[servico.nome] ou []
+        se tamanho(notas) < MINIMO_RESPOSTAS:               # ex.: 5; protege o anonimato
+            sinais.add("compreensão não medida em " + servico.nome)
+        senão se média(notas) < LIMITE_COMPREENSAO:         # ex.: 3, calibrar
             sinais.add("baixa compreensão em " + servico.nome)
 
-    se time.horas_mecanismo_pct > 30:
+    se time.horas_mecanismo_pct > LIMITE_MECANISMO_PCT:      # ex.: 30, calibrar
         sinais.add("carga extrínseca alta")
     se time.dependencias_externas > LIMITE_DEPENDENCIAS:
         sinais.add("dependências externas demais")
@@ -171,7 +186,9 @@ função acao_recomendada(sinais):
     se "domínios demais" em sinais:             sugerir "transferir ou consolidar domínios"
     se "baixa compreensão em X" em sinais:      sugerir "simplificar X, documentar, parear, ou reduzir superfície"
     se "tamanho acima do limite" em sinais:     sugerir "dividir time por área de negócio"
-    se "carga intrínseca por heterogeneidade":  sugerir "padronizar tecnologias"
+    se "tamanho a investigar" em sinais:        sugerir "procurar sintomas antes de pensar em divisão"
+    se "tamanho abaixo do mínimo" em sinais:    sugerir "fundir com time vizinho ou crescer"
+    se "carga intrínseca por heterogeneidade" em sinais: sugerir "padronizar tecnologias"
 ```
 
 Os limites (`LIMITE_*`) são calibrados por organização e revisados em tendência; o pseudocódigo ilustra a lógica, não números universais.
@@ -195,5 +212,5 @@ Os limites (`LIMITE_*`) são calibrados por organização e revisados em tendên
 
 **Sites/guias de referência**
 
-- InfoQ, "Facilitating the Spread of Knowledge and Innovation in Professional Software Development" (cobertura de Team Topologies e carga cognitiva) — https://www.infoq.com/news/2019/07/team-topologies-cognitive-loa — embasa: tipos de carga aplicados a times, autoavaliação de compreensão de 1 a 5, limite de serviço ao que o time mantém, Dunbar e ~150, troca de contexto como carga extrínseca.
+- InfoQ, "DOES London: Team Topologies and Cognitive Load", 2019 — https://www.infoq.com/news/2019/07/team-topologies-cognitive-loa/ (o endereço termina assim mesmo; lido na cópia do Internet Archive de 19/01/2022) — embasa: tipos de carga aplicados a times, autoavaliação de compreensão de 1 a 5, limite de serviço ao que o time mantém, Dunbar e ~150, troca de contexto como carga extrínseca.
 - AWS Well-Architected DevOps Guidance, "OA.BCL.8 Determine team sizes based on cognitive capacity" — https://docs.aws.amazon.com/wellarchitected/latest/devops-guidance/oa.bcl.8-determine-team-sizes-based-on-cognitive-capacity.html — embasa: tamanho de time de 7 a 10 pessoas por Dunbar e 7±2; times de times até ~150.

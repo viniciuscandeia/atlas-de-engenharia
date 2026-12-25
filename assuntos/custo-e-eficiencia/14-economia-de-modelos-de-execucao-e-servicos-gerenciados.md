@@ -18,14 +18,14 @@ relacionados: [custo-e-eficiencia/02-modelos-de-cobranca-e-compromisso-de-capaci
 | Execução sob demanda por invocação | Invocações × duração × memória, mais serviços acessórios (orquestração, fila, API) | Quase zero em repouso | Baixo para operar, mas custo de modelagem e depuração distribuída |
 | Serviço totalmente gerenciado | Unidade do serviço (requisição, GB, capacidade provisionada, licença implícita) | Depende: alguns cobram por uso, outros por capacidade reservada | Mínimo: o fornecedor opera |
 
-**Utilidade versus capacidade fixa.** Seja `U` o custo unitário por tempo da capacidade fixa e `p` o **sobrepreço de utilidade** (razão entre o custo unitário pago por uso e o da capacidade fixa). Capacidade fixa é dimensionada para o pico e paga o tempo todo; cobrança por uso é proporcional ao consumo médio. Logo:
+**Utilidade versus capacidade fixa.** Seja `B` o custo unitário por tempo da capacidade fixa e `U` o **sobrepreço de utilidade** (razão entre o custo unitário pago por uso e o da capacidade fixa), os mesmos símbolos de [02](./02-modelos-de-cobranca-e-compromisso-de-capacidade.md). Capacidade fixa é dimensionada para o pico e paga o tempo todo; cobrança por uso é proporcional ao consumo médio. Logo:
 
-- Custo fixo ≈ `U × pico`.
-- Custo por uso ≈ `p × U × média`.
-- Por uso vence quando `pico / média > p` (razão pico-média maior que o sobrepreço). Equivalentemente, a **utilização média da capacidade fixa** abaixo de `1/p` favorece pagar por uso.
-- Arranjo **híbrido** (base fixa + excedente por uso) é ótimo quando o tempo gasto no pico é menor que `1/p` do período total: a base cobre a demanda estável e o excedente curto vai para a modalidade por uso.
+- Custo fixo ≈ `B × pico`.
+- Custo por uso ≈ `U × B × média`.
+- Por uso vence quando `pico / média > U` (razão pico-média maior que o sobrepreço). Equivalentemente, a **utilização média da capacidade fixa** abaixo de `1/U` favorece pagar por uso.
+- Arranjo **híbrido** (base fixa + excedente por uso) é ótimo quando o tempo gasto no pico é menor que `1/U` do período total: a base cobre a demanda estável e o excedente curto vai para a modalidade por uso.
 
-**Ponto de equilíbrio por volume.** Cobrança por invocação tem custo linear no volume: `custo_uso = V × (c_inv + t × m × c_gb_s)`, onde `V` é o número de execuções, `t` a duração, `m` a memória e `c_*` os preços unitários. Capacidade provisionada tem custo quase constante por degrau: `custo_prov = ceil(V / capacidade_por_instância) × preço_instância`, mais custo operacional. O volume de equilíbrio é `V* = custo_fixo_mensal / custo_unitário_por_uso`. Abaixo de `V*` o uso é mais barato; acima, a capacidade provisionada vence, e a diferença cresce linearmente. O sobrepreço da modalidade por uso é o preço de não ter ociosidade e de não escalar manualmente.
+**Ponto de equilíbrio por volume.** Cobrança por invocação tem custo linear no volume: `custo_uso = V × (c_inv + t × m × c_gb_s)`, onde `V` é o número de execuções, `t` a duração, `m` a memória e `c_*` os preços unitários. Capacidade provisionada tem custo quase constante por degrau: `custo_prov = ceil(pico(V) / (capacidade_por_instância × ocupação_alvo)) × preço_instância`, mais custo operacional, com `pico(V) = V / segundos_do_mês × razão_pico_média`. O volume de equilíbrio `V*` é o menor `V` em que `custo_uso ≥ custo_prov`; por causa dos degraus, resolva por tabela, não por uma divisão única. Ele só existe se a razão pico-média for menor que o sobrepreço `U`: acima disso, o provisionado também cresce com o volume, e mais depressa que o uso. O sobrepreço da modalidade por uso é o preço de não ter ociosidade e de não escalar manualmente.
 
 **Custos que o preço unitário esconde:**
 
@@ -39,7 +39,7 @@ relacionados: [custo-e-eficiencia/02-modelos-de-cobranca-e-compromisso-de-capaci
 ## Regras
 
 1. **DEVE** comparar modelos de execução pelo custo total do ciclo de vida (preço de recursos + serviços acessórios + horas de pessoas + custo de migração e saída), nunca só pelo preço unitário de computação. Porque: o preço unitário omite os itens que costumam dominar a fatura e o orçamento de equipe.
-2. **DEVE** modelar a curva de custo por volume de cada candidato (`custo(V)`) e calcular o volume de equilíbrio contra capacidade provisionada antes de escolher cobrança por invocação. Porque: custo linear por uso cruza um custo quase fixo em algum volume, e acima dele a escolha vira perda crescente.
+2. **DEVE** modelar a curva de custo por volume de cada candidato (`custo(V)`) e calcular o volume de equilíbrio contra capacidade provisionada antes de escolher cobrança por invocação. Porque: com demanda plana, o custo linear por uso cruza o provisionado em algum volume, e acima dele a escolha vira perda crescente; com pico alto, pode nunca cruzar.
 3. **DEVE** medir o perfil de demanda real: razão pico-média, fração do tempo no pico, taxa de ocupação da capacidade fixa. Porque: a regra de decisão de utilidade versus fixo depende dessas três quantidades, e estimativas por intuição erram em direção ao pico imaginado.
 4. **DEVE** incluir no modelo de execução por invocação todos os serviços cobrados por operação que a arquitetura aciona (orquestração, fila, armazenamento intermediário, gateway, logs). Porque: a conta estoura por esses itens mesmo com computação barata.
 5. **DEVE** converter o sobrepreço de serviço gerenciado em horas de equipe equivalentes e comparar com a capacidade real de operar (plantão 24x7, backup, atualização, segurança, ensaio de recuperação). Porque: o ganho só existe se a organização realmente evitaria contratar ou desviar essas pessoas; dividir uma pessoa por vários sistemas não elimina o custo de plantão.
@@ -56,9 +56,9 @@ relacionados: [custo-e-eficiencia/02-modelos-de-cobranca-e-compromisso-de-capaci
 
 | Se | Faça | Senão |
 |---|---|---|
-| Razão pico-média da demanda > sobrepreço de utilidade (`p`) | Favoreça modalidade por uso (função, serviço gerenciado por requisição) | Capacidade provisionada ou comprometida |
-| Pico ocupa menos que `1/p` do tempo | Híbrido: base provisionada + excedente por uso | Tudo provisionado (pico frequente) |
-| Volume mensal `V` < `V*` (equilíbrio por invocação vs. provisionado) | Cobrança por invocação | Provisionar, comprometer capacidade ou usar contêiner compartilhado |
+| Razão pico-média da demanda > sobrepreço de utilidade (`U`) | Favoreça modalidade por uso (função, serviço gerenciado por requisição) | Capacidade provisionada ou comprometida |
+| Pico ocupa menos que `1/U` do tempo | Híbrido: base provisionada + excedente por uso | Tudo provisionado (pico frequente) |
+| Volume mensal `V` < `V*` (equilíbrio por invocação vs. provisionado), ou `V*` não existe com a razão pico-média medida | Cobrança por invocação | Provisionar, comprometer capacidade ou usar contêiner compartilhado |
 | Carga constante, alta e previsível, com equipe de operação já existente | Dedicado ou contêiner com compromisso de capacidade | Manter modelo elástico |
 | Carga esporádica, baixa, sem equipe de operação | Função por invocação ou serviço gerenciado | Contêiner compartilhado de plataforma existente |
 | Sobrepreço do gerenciado < custo anual das horas de operação evitadas (incluindo plantão e risco) | Comprar o serviço gerenciado | Operar por conta própria só se a equipe e o plantão já existem e a diferença é grande |
@@ -74,7 +74,7 @@ relacionados: [custo-e-eficiencia/02-modelos-de-cobranca-e-compromisso-de-capaci
 
 - Custo unitário (por requisição, por usuário) sobe com o volume em vez de cair; ver [economia unitária](./04-economia-unitaria.md).
 - Fração da fatura em serviços acessórios (orquestração, fila, armazenamento intermediário, logs) supera a da computação.
-- Capacidade provisionada com utilização média estável abaixo de `1/p`, ou, no sentido inverso, carga por uso com utilização equivalente acima de `1/p` o mês inteiro.
+- Capacidade provisionada com utilização média estável abaixo de `1/U`, ou, no sentido inverso, carga por uso com utilização equivalente acima de `1/U` o mês inteiro.
 - Atingimento repetido de limites de conta ou de serviço que forçam contorno caro.
 - Tabela de preços ou compromisso mudou; ordem de grandeza de volume mudou.
 - Custo de horas de operação do modelo atual passou a ser maior que o sobrepreço do alternativo, ou o contrário.
@@ -89,7 +89,7 @@ relacionados: [custo-e-eficiencia/02-modelos-de-cobranca-e-compromisso-de-capaci
 
 - [ ] Perfil de demanda medido ou estimado com faixa: média, pico, razão pico-média, duração do pico.
 - [ ] Curva `custo(V)` de cada candidato, com serviços acessórios por operação incluídos.
-- [ ] Volume de equilíbrio `V*` entre uso e provisionado calculado, com folga para erro de previsão.
+- [ ] Volume de equilíbrio `V*` entre uso e provisionado calculado com a razão pico-média, com folga para erro de previsão.
 - [ ] Sobrepreço de gerenciado convertido em horas de operação, plantão e risco de incidente.
 - [ ] Custo de migração e de saída (dados, reescrita, transferência) estimado.
 - [ ] Fronteiras de serviço revisadas: fluxo de dados entre componentes e custo por operação nas fronteiras.
@@ -100,7 +100,7 @@ relacionados: [custo-e-eficiencia/02-modelos-de-cobranca-e-compromisso-de-capaci
 
 - [ ] Custo unitário real versus modelo; diferença explicada.
 - [ ] Fração da fatura por categoria (computação, orquestração, fila, armazenamento intermediário, rede, logs).
-- [ ] Utilização média da capacidade provisionada versus `1/p`.
+- [ ] Utilização média da capacidade provisionada versus `1/U`.
 - [ ] Volume atual cruzou `V*` ou saiu da ordem de grandeza da decisão original?
 - [ ] Preços, compromissos ou limites do fornecedor mudaram?
 - [ ] Horas de operação reais versus as previstas na comparação.
@@ -142,20 +142,21 @@ custo_uso(V)  = V * (c_inv + t*m*c_gb_s + acessórios_por_exec)
 custo_dedicado = ceil(40/25) * 150 + 800 = 2*150 + 800 = 1.100 por mês
 custo_gerenciado (por requisição, sobrepreço embutido) = ~60 por mês
 
-# Ponto de equilíbrio uso vs provisionado (sem pessoas)
-custo_unit_uso = 0,00000587
-V* = 300 / 0,00000587 = ~51 milhões de execuções por mês   # ~20 req/s médios
-# Com pessoas, V* sobe: 1.100 / 0,00000587 = ~187 milhões/mês
+# Regra de utilidade
+custo_unit_uso  = 0,00000587
+custo_unit_prov = 150 / (25 req/s * 2.592.000 s) = 0,0000023   # instância ocupada 100% do tempo
+U               = 0,00000587 / 0,0000023 = ~2,5
+razão pico/média (20) > U (2,5)  -> por uso vence o provisionado no pico
+base fora do pico       = ~1,6 req/s = 6% de uma instância, abaixo de 1/U (40%) -> nem a base justifica instância; tudo por uso
 
-# Regra de utilidade: razão pico/média (20) > sobrepreço p?
-# p = custo_uso_por_unidade_de_trabalho / custo_provisionado_por_unidade_de_trabalho
-# Se p < 20, uso vence; híbrido se tempo_no_pico (1%) < 1/p
+# Volume de equilíbrio, com ceil(V/segundos * razão / 25) instâncias (ocupação-alvo de 100%, a favor do provisionado)
+razão 20:                 não existe: cada execução a mais custa mais em instâncias que por uso
+razão 1 (demanda plana):  ~26 milhões/mês sem pessoas (1 instância); ~239 milhões/mês com pessoas (4 instâncias)
 
-# Sinais de reavaliação: se V crescer 10x (-> 52M/mês) ou acessórios passarem a >70% da conta,
-# recalcular V* e considerar contêiner compartilhado ou consolidação
+# Sinais de reavaliação: razão pico/média medida abaixo de ~3, ou acessórios acima de 70% da conta
 ```
 
-Leitura: abaixo de ~51 milhões/mês (sem pessoas) ou ~187 milhões/mês (com pessoas) a cobrança por invocação vence. Se o volume crescer 10x e a razão pico-média cair (tráfego estável), a capacidade provisionada passa a vencer; o ponto de revisão é a ordem de grandeza.
+Leitura: com os números dados, a cobrança por invocação vence em qualquer volume, porque o pico de 20 vezes a média obriga a pagar capacidade parada. O que muda a decisão é a forma da demanda: crescer 10 vezes com a mesma razão não muda nada; ficar plana muda. Uma ocupação-alvo realista, abaixo de 100%, afasta ainda mais o equilíbrio.
 
 Segundo exemplo, consolidação: pipeline com 5 etapas ligadas por armazenamento intermediário e orquestrador por transição de estado. Para cada unidade de trabalho: 5 gravações + 5 leituras + ~5 transições de estado, com ~10 unidades por segundo de fluxo analisado por 24 h em milhares de fluxos. Os itens por operação dominam a fatura. Mover as 5 etapas para um único processo (dados em memória, orquestração local) elimina gravações, leituras e transições e reduz a fatura em ordem de grandeza; o custo passa a ser computação provisionada com folga e perda de escala independente por etapa.
 

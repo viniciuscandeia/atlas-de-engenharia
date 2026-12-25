@@ -46,7 +46,7 @@ relacionados: [custo-e-eficiencia/01-fundamentos-de-custo-como-requisito-de-arqu
 
 | Se | Faça | Senão |
 |---|---|---|
-| Não há atribuição de custo por produto/equipe | Primeiro padronizar identificação de recursos e alocar o gasto; só então otimizar | Seguir para o direcionador dominante |
+| Não há atribuição de custo por produto/equipe | Primeiro padronizar identificação de recursos e alocar o gasto; em paralelo, só remover desperdício evidente com dono conhecido | Seguir para o direcionador dominante |
 | Há recursos ociosos, órfãos ou ambientes não produtivos ligados fora do horário | Eliminar e agendar desligamento (alto retorno, baixo esforço). Ver [desperdício](./16-desperdicio-de-recursos.md) | Ir para dimensionamento |
 | Utilização média de recursos é baixa e estável | Dimensionar para a demanda real. Ver [dimensionamento](./08-dimensionamento-orientado-a-custo.md) | Verificar elasticidade |
 | Carga varia muito e a capacidade é fixa | Introduzir elasticidade e reduzir ociosidade. Ver [elasticidade](./09-elasticidade-e-capacidade-ociosa-sob-otica-de-custo.md) | Verificar base estável |
@@ -90,7 +90,7 @@ Regra de leitura: percorrer de cima para baixo; a primeira linha verdadeira com 
 | Exige mecanismo novo complexo | Custo recorrente de manter e risco de falha | Só se economia superar com folga o custo de complexidade |
 | Adia manutenção, atualização ou correção | Dívida acumulada e risco de segurança | Tratar como empréstimo, registrar |
 
-> Nota (posição minoritária): parte da literatura de empresas de software em escala defende repatriar cargas para infraestrutura própria quando carga é estável e a equipe é experiente, citando custos de nuvem de 1/3 a 1/2 do equivalente. O posicionamento dominante em guias de arquitetura é que a decisão é caso a caso, depende de custo total (pessoal, capital, risco) e é raramente a primeira ação. Os números citados vêm de estimativas aproximadas de fontes com interesse na tese.
+> Nota (posição minoritária): parte da literatura de empresas de software em escala defende repatriar cargas para infraestrutura própria quando carga é estável e a equipe é experiente, citando custo de infraestrutura própria de um terço a metade do equivalente em nuvem. O posicionamento dominante em guias de arquitetura é que a decisão é caso a caso, depende de custo total (pessoal, capital, risco) e é raramente a primeira ação. Os números citados vêm de estimativas aproximadas de fontes com interesse na tese.
 
 ## Checklist
 
@@ -128,7 +128,7 @@ Para prontidão de produção como um todo, ver [observabilidade-e-operacao](../
 | **Custo ignorado até a fatura.** Ninguém sabe o custo previsto de uma mudança; surpresa mensal; custo nunca aparece em revisão de desenho | Custo como requisito não funcional; estimativa na revisão; orçamentos e alertas; [fundamentos](./01-fundamentos-de-custo-como-requisito-de-arquitetura.md) |
 | **Economia que degrada confiabilidade.** Redundância, capacidade de recuperação, testes de falha ou segurança cortados; incidentes após "otimização" | Teste de deslocamento; reduzir retenção/detalhe, não garantia; revisar objetivos formalmente; [trade-offs](./10-trade-off-custo-desempenho-e-confiabilidade.md) |
 | **Otimização prematura.** Produto sem demanda comprovada gastando semanas em ganho de centavos; compromisso antes de conhecer a carga | Rigor por fase; velocidade de aprendizado primeiro; otimizar quando o gasto ou a trajetória justificar; [priorização](./11-retorno-da-otimizacao-e-priorizacao-de-iniciativas-de-custo.md) |
-| **Compromisso de capacidade mal calibrado.** Compras grandes e raras; cobertura sobre uso inflado; compromisso sem dono; ninguém revisa utilização | Uso antes de taxa; compras menores e frequentes; compromisso só na base estável; alocação do compromisso por uso; métrica única de economia efetiva (utilização, cobertura, desconto); [modelos de cobrança](./02-modelos-de-cobranca-e-compromisso-de-capacidade.md) |
+| **Compromisso de capacidade mal calibrado.** Compras grandes e raras; cobertura sobre uso inflado; compromisso sem dono; ninguém revisa utilização | Uso antes de taxa; compras menores e frequentes; compromisso só na base estável; alocação do compromisso por uso; métrica única de economia efetiva (1 − custo pago ÷ custo equivalente sob demanda); [modelos de cobrança](./02-modelos-de-cobranca-e-compromisso-de-capacidade.md) |
 | **Alocação inexistente.** Parcela alta do gasto sem identificação; "custo compartilhado" sem regra; disputas sobre quem paga | Padrão obrigatório de identificação desde o início (primeiros 90 dias); regras de rateio por uso; [alocação](./05-alocacao-e-atribuicao-de-custo.md) |
 | **Meta de custo sem unidade de negócio.** "Reduzir 20% da fatura" enquanto o negócio cresce 50%; times são punidos por crescer | Custo por unidade de valor; meta relativa à unidade; [economia unitária](./04-economia-unitaria.md) |
 | **Complexidade para economizar pouco.** Camada própria de escalonamento, cache ou roteamento para poupar valor menor que o custo de mantê-la | Calcular economia líquida com custo de operação, falha e onboarding; preferir recurso padrão da plataforma; rejeitar abaixo de limiar definido |
@@ -148,14 +148,15 @@ Roteiro de decisão e teste de economia falsa em pseudocódigo.
 ```
 função iniciar_reducao_de_custo(sistema):
     se fracao_sem_atribuicao(sistema) > LIMITE_ATRIBUICAO:       # ex.: 10%
-        retornar plano("padronizar identificação e alocar gasto")
+        retornar plano("padronizar identificação e alocar gasto",
+                       + acoes_de_desperdicio(sistema, dono = conhecido))   # não espera a atribuição completa
 
     candidatos = []
     para cada direcionador em ordenar_por_gasto(sistema.direcionadores):
         para cada acao em acoes_possiveis(direcionador):         # desperdício, dimensionamento,
             c = estimar(acao)                                     # elasticidade, taxa, dados, rede...
             c.economia_liquida = c.economia_mensal
-                                 - c.custo_esforco_amortizado
+                                 - c.custo_esforco / MESES_DE_AMORTIZACAO   # ex.: 12; declarar, decide o sinal
                                  - c.custo_operacao_recorrente
             c.risco = avaliar_deslocamento(acao)
             candidatos.adicionar(c)
@@ -179,8 +180,9 @@ função avaliar_deslocamento(acao):
                                                # e aprovação do dono afetado
 
 # Meta em unidade de negócio
-meta_custo = custo_total_do_produto / pedidos_concluidos   # acompanhar tendência
-alerta se meta_custo crescer 2 períodos seguidos
+se pedidos_concluidos == 0: reportar o custo absoluto
+custo_unitario = custo_total_do_produto / pedidos_concluidos
+alerta se custo_unitario > META_DE_CUSTO ou crescer 2 períodos seguidos
 ```
 
 ## Referências

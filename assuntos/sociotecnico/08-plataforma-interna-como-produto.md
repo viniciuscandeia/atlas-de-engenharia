@@ -15,7 +15,7 @@ relacionados: [sociotecnico/04-carga-cognitiva-de-times, sociotecnico/05-topolog
 
 **Plataforma como produto.** Os desenvolvedores são clientes. O time de plataforma pesquisa necessidades, mantém roadmap, prioriza por demanda comum a muitos times, mede satisfação e uso, divulga e dá suporte. Um time de infraestrutura tradicional entrega projetos, atende por fila de chamados e mede a si mesmo por disponibilidade e volume atendido; o time de produto de plataforma entrega capacidades de autosserviço e mede o resultado nos clientes (tempo até a primeira mudança em produção, adoção, satisfação).
 
-**Autosserviço.** Característica definidora. Existe para eliminar acoplamento por backlog: uma tarefa que espera na fila de outro time leva uma ordem de grandeza a mais de tempo decorrido (a ordem citada na literatura é 10 a 12 vezes). Autosserviço cobre provisionamento, configuração e operação. Um formulário que cria um recurso a partir de modelo fixo, mas exige chamado para qualquer alteração, é fachada de autosserviço.
+**Autosserviço.** Característica definidora. Existe para eliminar acoplamento por backlog: uma tarefa que espera na fila de outro time leva muito mais tempo decorrido. Um relato de caso, em uma empresa de telecomunicações, mediu 10 a 12 vezes; trate como ilustração e meça a sua fila. Autosserviço cobre provisionamento, configuração e operação. Um formulário que cria um recurso a partir de modelo fixo, mas exige chamado para qualquer alteração, é fachada de autosserviço.
 
 **Caminho pavimentado (golden path).** Fluxo de ponta a ponta já montado e mantido pela plataforma para o caso mais comum (por exemplo: criar serviço, construir, testar, escanear, implantar, observar). É o padrão cômodo, não uma obrigação. Quem sai do caminho assume o custo de manter a alternativa. Variante: capacidades composáveis ("tijolos") em vez de um trilho único, para evitar a gaiola de ouro.
 
@@ -142,7 +142,9 @@ metricas (revisao mensal, lidas em conjunto):
   adocao:       times_ativos / times_alvo ; retencao_trimestral
   satisfacao:   pesquisa_curta (nota + comentario) a cada 90 dias
   eficiencia:   tempo_de_pedido_ate_entrega ; dias_ate_primeira_mudanca_de_novo_integrante
-  entrega:      frequencia_de_implantacao ; lead_time ; tempo_de_restauracao ; taxa_de_falha_de_mudanca
+  entrega:      # ver entrega-continua/15
+    vazao:         tempo_de_espera_de_mudanca ; frequencia_de_implantacao ; tempo_de_recuperacao_de_implantacao_com_falha
+    instabilidade: taxa_de_falha_de_mudanca ; taxa_de_retrabalho_de_implantacao
   sinais_ruins: chamados_recorrentes_por_tema ; uso_fora_do_caminho_sem_motivo_declarado
 
 capacidade_do_time: ~1/3 dedicado a divulgacao, capacitacao e suporte a adocao
@@ -161,7 +163,7 @@ capacidade_do_time: ~1/3 dedicado a divulgacao, capacitacao e suporte a adocao
 
 **Blogs**
 
-- Evan Bottcher, "What I Talk About When I Talk About Platforms", martinfowler.com — https://martinfowler.com/articles/talk-about-platforms.html — embasa: autosserviço contra acoplamento por backlog, plataforma atraente e opcional, time de produto de longa duração, pré-requisitos de financiamento e responsabilidade de operar.
+- Evan Bottcher, "What I Talk About When I Talk About Platforms", martinfowler.com — https://martinfowler.com/articles/talk-about-platforms.html — embasa: autosserviço contra acoplamento por backlog, relato de espera de 10 a 12 vezes, plataforma atraente e opcional, time de produto de longa duração, pré-requisitos de financiamento e responsabilidade de operar.
 - Red Hat, "Why platform engineering fails to scale: product and adoption design practice" — https://www.redhat.com/es/blog/why-platform-engineering-fails-scale-product-and-adoption-design-practice — embasa: problema, usuários reais, jornadas, fronteira de responsabilidade, capacidade para divulgação e adoção.
 - Thoughtworks Technology Radar, "Platform engineering product teams" — https://www.thoughtworks.com/radar/techniques/platform-engineering-product-teams — embasa: antipadrões de rotular times, camadas de plataforma, modelo de chamados, "DevOps" como time separado.
 

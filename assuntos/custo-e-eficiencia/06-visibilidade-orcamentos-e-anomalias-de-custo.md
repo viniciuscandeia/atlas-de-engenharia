@@ -60,14 +60,14 @@ relacionados: [custo-e-eficiencia/01-fundamentos-de-custo-como-requisito-de-arqu
 18. **DEVE** medir o desvio contra uma linha de base sazonal (mesmo horário ou dia da semana, tendência de crescimento), não contra um valor fixo. Porque: sem sazonalidade, todo pico de segunda-feira é anomalia e todo desvio pequeno em fim de semana passa.
 19. **DEVE** definir o escopo de cada monitor (por serviço, por dono, por tenant, por ambiente) e ter pelo menos um monitor cobrindo todo o gasto. Porque: monitores só por escopo deixam lacunas; um monitor global sozinho dilui um desvio local pequeno no total.
 20. **DEVE** classificar anomalias por impacto estimado em moeda e por velocidade de crescimento, e atrelar a resposta à gravidade. Porque: uma anomalia pequena que dobra a cada hora é mais urgente que uma grande e estável.
-21. **DEVERIA** permitir que equipes declarem eventos planejados (lançamento, migração, teste de carga) que suprimem ou anotam alertas no período. Porque: reduz falsos positivos; mas a supressão deve expirar e manter o limite rígido de contenção ativo.
+21. **DEVERIA** permitir que equipes declarem eventos planejados (lançamento, migração, teste de carga) que suprimem ou anotam alertas no período. A supressão expira e mantém ativo o limite rígido de contenção; a contenção automática também tem prazo, dono e caminho de volta. Porque: reduz falsos positivos sem abrir brecha, e contenção sem volta vira degradação permanente.
 22. **DEVERIA** medir o próprio processo: número de anomalias, impacto total em moeda, tempo para detectar, tempo para resolver, falsos positivos e falsos negativos. Porque: sem essas métricas não se sabe se a detecção está melhorando.
 23. **DEVERIA** revisar tendências periodicamente por inspeção humana além da detecção automática. Porque: desvios lentos e graduais (deriva) escapam de modelos calibrados para saltos.
 24. **EVITAR** depender de um único detector opaco sem possibilidade de explicar o desvio. Porque: alerta sem causa provável (serviço, região, tipo de uso, dono) obriga investigação do zero.
 
 ### Contenção contra gasto descontrolado
 
-25. **DEVE** impor teto de escala (quantidade máxima de instâncias, concorrência, taxa de requisições, tamanho de fila e de lote) em todo componente que escala sob demanda e cobra por uso. Porque: sem teto, a escala automática é um cheque em branco assinado por quem controla a entrada.
+25. **DEVE** impor teto de escala (quantidade máxima de instâncias, concorrência, taxa de requisições, tamanho de fila e de lote) em todo componente que escala sob demanda e cobra por uso. O teto é a capacidade do pico planejado, já com a folga pela perda do maior domínio de falha (ver [escalabilidade 23](../escalabilidade-e-performance/23-elasticidade-e-autoscaling.md) e [24](../escalabilidade-e-performance/24-capacity-planning.md)), vezes um fator declarado, por exemplo 1,5; alerte a 80% dele e confirme que o gasto máximo por hora que ele permite é suportável pelo tempo de detecção e resposta. Porque: teto abaixo do pico legítimo troca custo por indisponibilidade, e, sem teto, a escala automática é um cheque em branco assinado por quem controla a entrada.
 26. **DEVE** impor limite de duração e de tamanho por operação (timeout, número máximo de tentativas, profundidade máxima de cadeia, tamanho máximo de entrada). Porque: operações ilimitadas são o vetor de laços e de cargas abusivas.
 27. **DEVE** limitar tentativas automáticas com recuo exponencial e orçamento de tentativas, e impedir ciclos entre componentes que se acionam mutuamente. Porque: o laço de retentativa ou de gatilho recursivo é a causa mais comum de explosão de custo interna.
 28. **DEVE** proteger toda entrada pública que dispara recurso pago com autenticação, limite de taxa por identidade e filtro de tráfego ilegítimo. Porque: sem isso qualquer cliente anônimo converte requisições em fatura (algoritmos em [resiliencia-e-tolerancia-a-falhas](../resiliencia-e-tolerancia-a-falhas/) e controles em [seguranca-por-design](../seguranca-por-design/)).
@@ -198,6 +198,7 @@ politica_custo:
   orcamento:
     periodo: mensal_recorrente
     valor: 12000
+    // "previsto" parte só de dias completos; o realizado parcial do dia corrente fica fora
     alertas:
       - { base: realizado, limiar: 50%,  destino: fila_equipe,        gravidade: baixa }
       - { base: realizado, limiar: 80%,  destino: fila_equipe+lider,  gravidade: media }
@@ -207,15 +208,25 @@ politica_custo:
   anomalia:
     rapida:   # sobre uso, a cada 5 minutos
       metrica: custo_estimado_hora = sum(uso[recurso] * preco[recurso])
-      linha_base: mediana(mesmo_dia_da_semana_e_hora, ultimas_6_semanas) * (1 + tendencia)
-      dispara_se: custo_estimado_hora > 3 * linha_base POR 3 janelas seguidas
-                  OU crescimento_20min > 200%
-    lenta:    # sobre cobranca, a cada ciclo de atualizacao
+      linha_base: max(PISO_BASE, mediana(mesmo_dia_da_semana_e_hora, ultimas_6_semanas) * (1 + tendencia))
+                  // sem histórico: valor do modelo de custo, nunca zero
+      dispara_se: custo_estimado_hora - linha_base > PISO_DE_IMPACTO
+                  E ( custo_estimado_hora > 3 * linha_base POR 3 janelas seguidas
+                      OU crescimento_20min > 200% )
+      sem_sinal:  uso de qualquer recurso sem amostra por 2 janelas -> alerta { origem: ausencia_de_sinal, gravidade: alta }
+                  // ausência de amostra não vale zero; chama humano, não aciona a contenção
+    lenta:    # sobre cobrança, a cada ciclo de atualizacao
+      avaliar: só dias marcados como completos; reavaliar os últimos N dias a cada ciclo
+               // N = atraso máximo de consolidação do fornecedor; um alerta por escopo e dia
       dispara_se: custo_dia > linha_base_sazonal + 3 * desvio  E  impacto > 150
       anotar: servico, regiao, tipo_uso, dono
 
   contencao:
     tetos_de_escala: { instancias_max: 20, concorrencia_max: 200, fila_max: 50000 }
+      // 20 = 9 no pico planejado * 1,5 (perda de uma de três zonas) = 14, * 1,4 de fator declarado
+      // gasto máximo por hora = 20 * preço da instância; alerta em 16 (80%)
+    pisos: { exportacao: 2 }                // mínimo que a contenção automática respeita
+    prazo_da_contencao: 4h
     limites_por_operacao: { timeout_s: 30, tentativas_max: 3, profundidade_cadeia_max: 4 }
     entrada: { autenticacao: obrigatoria, taxa_por_identidade: "100/min", filtro_abuso: ativo }
     criticidade:
@@ -224,23 +235,44 @@ politica_custo:
       dispensavel: [geracao-lote, previa] // pode ser pausada
     interruptores: [geracao-lote.ligado, previa.ligado, chamadas-pagas-terceiros.ligado]
 
-// Ao disparar alerta de gravidade alta:
+// Ao disparar alerta (pode repetir a cada 5 minutos e chegar em paralelo):
 funcao ao_disparar_alerta(alerta):
-    abrir_incidente(alerta, dono = politica.dono)
+    inc = obter_ou_abrir_incidente(chave = alerta.escopo + alerta.regra)   // chave única: repetir não abre outro
+    registrar_linha_do_tempo(inc, alerta)
     se alerta.gravidade == alta e alerta.origem == anomalia_rapida:
-        desligar(interruptores.dispensavel)       // estancar primeiro
-        reduzir(tetos.importante, fator = 0.5)
-        notificar(plantao, resumo = alerta.fatores_principais)
-    // essencial nunca e desligado automaticamente; decisao humana
-    registrar_linha_do_tempo(alerta, acao_tomada)
+        conter(alerta.escopo)
+    notificar_uma_vez(inc, plantao, resumo = alerta.fatores_principais)
+    // essencial nunca é desligado automaticamente; decisão humana
+
+// Uma contenção por escopo, compartilhada por todos os incidentes dele
+funcao conter(escopo):
+    criar_se_nao_existe(contencao[escopo], { estado: aplicando, revisar_em: agora + prazo_da_contencao })
+    se contencao[escopo].estado == aplicada: retornar
+    // valores absolutos, calculados do configurado e não do atual: repetir dá no mesmo
+    definir(interruptores.dispensavel, desligado)
+    para cada c em criticidade.importante:
+        definir(teto[c], min(configurado[c], max(piso[c], 0.5 * configurado[c])))
+    contencao[escopo].estado = aplicada     // caiu antes daqui: o próximo disparo ou a varredura refaz
+
+// Sob a mesma trava por escopo usada em conter():
+funcao ao_encerrar_incidente(inc):
+    se existe outro incidente aberto de anomalia_rapida no escopo: retornar
+    restaurar interruptores e tetos aos valores CONFIGURADOS vigentes
+    remover contencao[inc.escopo]
+
+// Varredura periódica, sob a mesma trava por escopo:
+para cada contencao:
+    se estado == aplicando: conter(escopo)
+    se não há incidente aberto que a sustente: restaurar e remover
+    se agora > revisar_em: chamar o dono para manter com novo prazo ou restaurar   // não restaura sozinha com o gasto ativo
 
 // Ao atingir teto de escala:
 funcao ao_atingir_teto(componente):
     rejeitar_excedente(componente, resposta = "indisponivel_tente_depois")
-    emitir_metrica("teto_atingido", componente)   // gera alerta, nao silencia
+    emitir_metrica("teto_atingido", componente)   // gera alerta, não silencia
 ```
 
-Fluxo de resposta: detectar (uso rápido) → classificar por impacto e velocidade → conter (interruptores e tetos) → identificar a causa (escopo, dono, tenant, origem do tráfego, mudança recente) → corrigir → reconciliar com a cobrança → revisão sem culpa → novo controle.
+Fluxo de resposta: detectar (uso rápido) → classificar por impacto e velocidade → conter uma vez (interruptores e tetos, com piso) → identificar a causa (escopo, dono, tenant, origem do tráfego, mudança recente) → corrigir → restaurar os valores configurados → reconciliar com a cobrança → revisão sem culpa → novo controle.
 
 ## Referências
 

@@ -532,7 +532,7 @@ export const vendaDeIngressosDoFestival = {
       title: 'O PDF e o relatório disputam o banco',
       body: [
         'O terceiro achado do ensaio: o pool esgotava em 450 pedidos por segundo. O PDF do ingresso era desenhado dentro do site, com a conexão aberta, 2 s cada; e o relatório "vendas ao vivo" da produtora contava as vendas no banco a cada 5 s, com uma consulta pesada.',
-        'Agora o trabalhador lê os dados do ingresso, devolve a conexão e só então desenha o PDF, com um pool próprio de 5 conexões. O relatório lê o "restam" que já está na borda. A compra espera no máximo 1 s por uma conexão. A conta das conexões fecha: 5 × 30 do site + 5 do trabalhador = 155, num banco que aceita 300. No novo ensaio, o pool só esgota acima de 1.000 pedidos por segundo: os 600 voltam a ser 60%.',
+        'Agora o trabalhador lê os dados do ingresso, devolve a conexão e só então desenha o PDF, com um pool próprio de 5 conexões. O relatório lê o "restam" que já está na borda. A compra espera no máximo 1 s por uma conexão. A conta das conexões fecha: 5 × 30 do site + 5 do trabalhador = 155, num banco que aceita 300. Os 300 são o teto, não o alvo: quem diz se 155 rendem é o ensaio. No novo, o pool só esgota acima de 1.000 pedidos por segundo: os 600 voltam a ser 60%.',
       ],
       diff: [
         { op: '~', text: 'PDF no trabalhador, com pool de 5' },

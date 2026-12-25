@@ -498,7 +498,7 @@ export const aContaDaNuvemTriplicou = {
       body: [
         'A conta: R$ 38.250 → **≈ R$ 8.890** por mês, de R$ 5,88 para **R$ 1,37** por família. O que entra todo mês passa a somar ≈ R$ 210 na conta, contra ≈ R$ 1.230 antes. Nenhuma foto perdida, e o álbum abre no mesmo tempo.',
         'Pagamos: uma regra de ciclo de vida para vigiar, um ensaio de backup que volta só uma amostra, um monitor de custo com plantão e um compromisso de 1 ano.',
-        'No estacionamento, cada um com gatilho: **entregar as fotos pela borda conferindo o acesso lá** (quando mais de 30% das visitas forem de longe, gatilho do módulo 4 que ainda não foi medido); **classe que muda sozinha pelo acesso** (quando chegarem vídeos ao álbum, com uma curva que ninguém conhece); e **mudar de provedor** (só com o custo de sair na conta: ≈ 138 TB × R$ 0,40 ≈ R$ 55 mil, fora o backup).',
+        'No estacionamento, cada um com gatilho: **entregar as fotos pela borda conferindo o acesso lá** (quando mais de 30% das visitas forem de longe, gatilho do módulo 4 que ainda não foi medido); **classe que muda sozinha pelo acesso** (quando chegarem vídeos ao álbum, com uma curva que ninguém conhece); e **mudar de provedor** (só com o custo de sair na conta: ≈ 138 TB × R$ 0,40 ≈ R$ 55 mil, fora o backup, salvo isenção do provedor para quem sai de vez).',
       ],
       callout: { tone: 'cuidado', text: 'O custo acumulado volta a crescer devagar, mas não para. Uma vez por trimestre, a conta por família e as curvas de acesso merecem uma olhada.' },
       diff: [{ op: '+', text: 'Estacionamento: fotos pela borda, classe automática, outro provedor' }],

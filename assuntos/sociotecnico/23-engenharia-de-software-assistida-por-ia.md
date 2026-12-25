@@ -26,7 +26,7 @@ relacionados: [sociotecnico/13-fundamentos-e-medicao-da-experiencia-do-desenvolv
 
 **Responsabilidade.** Quem submete a mudança responde por ela, independentemente de quem ou o que a escreveu. Um modelo não é autor responsável nem revisor independente.
 
-**Percepção versus medição.** Há ganhos medidos em tarefas bem delimitadas e isoladas (ordem de dezenas de pontos percentuais de redução de tempo em tarefa de laboratório). Em tarefas reais, em bases grandes e maduras, com desenvolvedores experientes e padrões altos de qualidade, houve estudo controlado com aumento de tempo (cerca de 19% mais lento) apesar de os participantes acreditarem ter ficado mais rápidos (cerca de 20%). A distância entre percepção e medida é, por si só, um risco de decisão: não decida política só por impressão do time.
+**Percepção versus medição.** Há ganhos medidos em tarefas bem delimitadas e isoladas (ordem de dezenas de pontos percentuais de redução de tempo em tarefa de laboratório). Em tarefas reais, em bases grandes e maduras, com desenvolvedores experientes e padrões altos de qualidade, houve estudo controlado com aumento de tempo (cerca de 19% mais lento) apesar de os participantes acreditarem ter ficado mais rápidos (cerca de 20%). A continuação desse estudo, publicada em fevereiro de 2026 com dados a partir de agosto de 2025, estimou 18% menos tempo entre participantes que voltaram (intervalo de 38% menos a 9% mais) e 4% menos entre os novos (15% menos a 9% mais). Os próprios autores tratam o resultado como evidência muito fraca do tamanho do ganho: parte das pessoas não aceitou trabalhar sem IA ou deixou de submeter tarefas, o que provavelmente subestima o efeito. Ou seja, a estimativa mudou de lado em um ano, mas os dois intervalos novos incluem efeito nulo: nem a direção está estabelecida. A distância entre percepção e medida é, por si só, um risco de decisão: não decida política só por impressão do time.
 
 **Verificação como pré-condição.** Delegar a um agente é seguro na proporção da qualidade do oráculo automático que decide se o resultado está certo: testes, tipos, análise estática, contratos, ambiente reprodutível. Sem oráculo, delegar é transferir o trabalho de verificação para o revisor humano, que é o recurso mais escasso.
 
@@ -84,13 +84,13 @@ relacionados: [sociotecnico/13-fundamentos-e-medicao-da-experiencia-do-desenvolv
 
 ### Efeito no time e medição
 
-36. **DEVE** medir efeito em resultados de entrega e qualidade (tempo de ciclo, frequência de implantação, taxa de falha de mudança, tempo de restauração, retrabalho, defeitos escapados, tempo de revisão), comparando antes e depois ou com grupos de controle. Porque: percepção de velocidade se mostrou desalinhada da medida.
+36. **DEVE** medir efeito em resultados de entrega e qualidade (tempo de ciclo, frequência de implantação, taxa de falha de mudança, tempo de recuperação de implantação com falha, taxa de retrabalho, defeitos escapados, tempo de revisão), comparando antes e depois ou com grupos de controle. Porque: percepção de velocidade se mostrou desalinhada da medida.
 37. **DEVE** acompanhar o tamanho do lote e o tempo de revisão. Porque: aumento de volume de código gerado pode empurrar mudanças maiores e revisões mais rasas, e a estabilidade de entrega cai primeiro.
 38. **EVITAR** métricas de vaidade: linhas geradas, taxa de aceitação de sugestões, número de prompts, "horas economizadas" autodeclaradas. Porque: medem uso, não valor, e incentivam geração em vez de resultado.
 39. **DEVERIA** prever uma queda inicial de produtividade na adoção e janela de aprendizado antes de julgar a ferramenta. Porque: o uso eficaz é uma habilidade que se adquire.
 40. **DEVERIA** preservar prática deliberada de entendimento: iniciantes escrevem e depuram parte do código sem assistente, explicam o código gerado em revisão, rodam sessões de leitura de código e de pareamento com pessoa experiente. Porque: quem aceita sem entender não constrói modelo mental do sistema e não aprende; ver [16](./16-onboarding-de-desenvolvedores.md) e [17](./17-distribuicao-de-conhecimento-em-times.md).
 41. **DEVERIA** acompanhar o efeito na carga cognitiva: revisar muito código que não se escreveu cansa e é mais difícil que escrever. Porque: o trabalho humano migra de produzir para julgar; ver [04](./04-carga-cognitiva-de-times.md).
-42. **DEVERIA** manter dono humano nominal para cada área, independentemente de quanto dela foi gerada; ver [06](./06-ownership-de-codigo-e-servicos.md). Porque: sem dono o conhecimento evapora.
+42. **DEVERIA** manter um time humano dono de cada área, com pessoas que a compreendem, independentemente de quanto dela foi gerada; ver [06](./06-ownership-de-codigo-e-servicos.md) e [17](./17-distribuicao-de-conhecimento-em-times.md). Porque: sem dono o conhecimento evapora.
 43. **EVITAR** impor uso obrigatório ou meta de adoção. Porque: adoção forçada gera aceitação sem critério e esconde onde a ferramenta atrapalha.
 
 ### Política de uso
@@ -113,7 +113,7 @@ relacionados: [sociotecnico/13-fundamentos-e-medicao-da-experiencia-do-desenvolv
 | Testes do agente espelham a implementação | Escreva ou revise os testes de comportamento à parte; considere teste de mutação | Aceite apenas com teste definido pela especificação |
 | Ganho percebido alto, medida de entrega estável ou pior | Siga a medida; investigue lote, revisão e retrabalho | Continue medindo por janela maior |
 
-> Nota (posição minoritária): parte da literatura de campo com grande amostra em ambiente corporativo reporta ganhos médios consistentes de produtividade (por exemplo, aumento de tarefas concluídas), enquanto o estudo controlado com desenvolvedores experientes em bases maduras mostrou piora. A leitura compatível é que o efeito depende do perfil da tarefa, da experiência da pessoa, do tamanho e da maturidade da base e da qualidade da verificação, e que as ferramentas evoluem rápido; resultados de 2023 a 2025 não devem ser extrapolados sem reavaliação local. Os próprios autores do estudo controlado afirmam que ele não prova que a IA falha para a maioria dos desenvolvedores ou no futuro.
+> Nota (posição minoritária): parte da literatura de campo com grande amostra em ambiente corporativo reporta ganhos médios consistentes de produtividade (por exemplo, aumento de tarefas concluídas), enquanto o estudo controlado de 2025 com desenvolvedores experientes em bases maduras mostrou piora, e a continuação de 2026 apontou ganho incerto. A leitura compatível é que o efeito depende do perfil da tarefa, da experiência da pessoa, do tamanho e da maturidade da base e da qualidade da verificação, e que as ferramentas evoluem rápido; resultados de qualquer ano não devem ser extrapolados sem reavaliação local. Os próprios autores do estudo de 2025 afirmam que ele não prova que a IA falha para a maioria dos desenvolvedores ou no futuro.
 
 > Nota (posição minoritária): há quem defenda geração sem leitura do código ("vibe coding") com foco apenas no comportamento observado. A posição dominante restringe isso a protótipos descartáveis e aprendizado; para produção, a leitura e a verificação são obrigatórias.
 
@@ -128,7 +128,7 @@ relacionados: [sociotecnico/13-fundamentos-e-medicao-da-experiencia-do-desenvolv
 - [ ] O agente roda em ambiente isolado, com privilégio mínimo e sem credenciais de produção?
 - [ ] Há política publicada de uso, revisão, atribuição e licença?
 - [ ] As métricas de resultado (não de uso) e a linha de base foram definidas antes da adoção?
-- [ ] Há plano para preservar aprendizado de iniciantes e dono humano por área?
+- [ ] Há plano para preservar aprendizado de iniciantes e time humano dono de cada área?
 
 **Ao revisar**
 - [ ] O submissor consegue explicar o que a mudança faz e por quê?
@@ -213,6 +213,7 @@ função aceitar(mudanca):
 - Peng et al., *The Impact of AI on Developer Productivity: Evidence from GitHub Copilot* (2023) — https://arxiv.org/abs/2302.06590 — embasa: experimento controlado com tarefa delimitada, redução de cerca de 56% no tempo, efeitos heterogêneos.
 - Pearce et al., *Asleep at the Keyboard? Assessing the Security of GitHub Copilot's Code Contributions* (2022) — https://arxiv.org/abs/2108.09293 — embasa: 89 cenários, 1.689 programas, cerca de 40% vulneráveis, necessidade de tratar código gerado como não confiável.
 - METR, *Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity* (2025) — https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/ — embasa: estudo randomizado com 16 desenvolvedores e 246 tarefas, 19% mais lento com IA, percepção contrária, ressalvas de generalização.
+- METR, *We are Changing our Developer Productivity Experiment Design* (24 fev. 2026) — https://metr.org/blog/2026-02-24-uplift-update/ — embasa: estimativas da continuação (-18%, intervalo de -38% a +9%; -4%, de -15% a +9%), viés de seleção declarado e mudança do desenho do estudo.
 
 **Blogs**
 - Simon Willison, *Here's how I use LLMs to help me write code* (2025) — https://simonwillison.net/2025/Mar/11/using-llms-for-code/ — embasa: gestão de contexto, modelo como par confiante e falível, alucinação de bibliotecas, testes não delegáveis, responsabilidade de quem entrega.

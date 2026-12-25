@@ -24,7 +24,8 @@ relacionados: [produto-ux-e-processo/10-metricas-de-produto-e-arvore-de-metricas
 - **Métrica de sucesso (objetivo/orientadora)**: a que o experimento pretende mover; compõe ou é o OEC.
 - **Métrica de proteção (guardrail)**: não pode piorar além de um limite, mesmo que a de sucesso melhore (latência, taxa de erro, cancelamento, custo por usuário, receita quando o foco é engajamento).
 - **Métrica de diagnóstico (depuração)**: explica o porquê de um resultado (cliques por etapa, tempo por tela, taxa de carregamento); não decide, ajuda a interpretar e a achar defeitos.
-- **Efeito mínimo detectável (MDE)**: menor diferença verdadeira que o experimento deve ser capaz de detectar com o poder escolhido. Decisão de negócio, não resultado estatístico.
+- **Efeito mínimo detectável (MDE)**: menor diferença verdadeira que o experimento deve ser capaz de detectar com o poder escolhido. Dimensiona a amostra; não é o corte de lançamento.
+- **Limiar prático**: menor ganho que justifica lançar e manter a mudança. Decisão de negócio, usada na regra de decisão. Fica abaixo do MDE: exigir estimativa maior ou igual ao MDE derruba o poder para 50% quando o efeito real é o próprio MDE.
 - **Nível de significância (α)**: probabilidade aceita de erro tipo I (concluir diferença quando não há); típico 5%.
 - **Poder (1−β)**: probabilidade de detectar o MDE se ele existir; típico 80% a 90%. β é o erro tipo II.
 - **Teste A/A**: as duas "variantes" são a mesma experiência. Valida o sistema de experimentação e mede a variabilidade das métricas.
@@ -34,8 +35,8 @@ relacionados: [produto-ux-e-processo/10-metricas-de-produto-e-arvore-de-metricas
 ## Regras
 
 1. **DEVE** atribuir variantes por randomização verdadeira (hash determinístico e independente por unidade), nunca por critério escolhido (região, horário, cliente "mais fácil", quem aderiu). Porque: qualquer critério correlacionado ao resultado reintroduz viés de seleção e destrói a inferência causal.
-2. **DEVE** escrever a hipótese, o OEC, as métricas de proteção, a regra de decisão, o MDE, o tamanho de amostra e a duração **antes** de iniciar. Porque: escolher métrica ou corte depois de ver os dados multiplica comparações e produz "significância" por acaso (erro tipo I familiar).
-3. **DEVE** fixar a regra de decisão em termos de ação ("lançar se OEC ≥ +δ e nenhuma proteção piora além de Δ; descartar se ...; iterar se ..."). Porque: decisão ambígua vira negociação após o resultado.
+2. **DEVE** escrever a hipótese, o OEC, as métricas de proteção, a regra de decisão, o limiar prático, o MDE, o tamanho de amostra e a duração **antes** de iniciar. Porque: escolher métrica ou corte depois de ver os dados multiplica comparações e produz "significância" por acaso (erro tipo I familiar).
+3. **DEVE** fixar a regra de decisão em termos de ação ("lançar se o intervalo do OEC fica acima de zero, a estimativa alcança o limiar prático e nenhuma proteção é violada; descartar se ...; iterar nos demais casos"), cobrir todos os resultados possíveis e calcular o poder da regra escrita, não só o do teste. Porque: decisão ambígua vira negociação após o resultado, e cada condição extra muda a chance de lançar.
 4. **DEVE** escolher a unidade de randomização igual à unidade de análise sempre que possível, e quando diferirem, tratar a dependência na análise (erros-padrão por cluster, método delta para razões). Porque: observações da mesma unidade randomizada não são independentes; tratá-las como independentes subestima a variância e infla falsos positivos.
 5. **DEVE** usar a unidade de randomização com a granularidade mínima que preserve a experiência consistente e evite interferência. Porque: randomizar por página ou sessão quando o efeito é cumulativo ou visível entre visitas faz o mesmo usuário ver variantes diferentes e contamina a medição.
 6. **DEVE** ter um único OEC (ou combinação ponderada explícita) mais métricas de proteção, em vez de dezenas de métricas "de decisão". Porque: um critério único força o trade-off a ser feito uma vez e alinha a organização; muitas métricas aumentam falsos positivos.
@@ -90,10 +91,11 @@ relacionados: [produto-ux-e-processo/10-metricas-de-produto-e-arvore-de-metricas
 - [ ] Métricas de diagnóstico listadas para explicar o resultado.
 - [ ] Unidade de randomização e de análise definidas; se diferem, o método de variância está escolhido.
 - [ ] Público elegível e condição de exposição definidos (quem conta no experimento).
-- [ ] MDE decidido pelo negócio (menor ganho que justifica o custo de lançar e manter).
+- [ ] Limiar prático decidido pelo negócio (menor ganho que justifica o custo de lançar e manter), separado do MDE usado na amostra.
 - [ ] Variância estimada (A/A ou histórico), α, poder, divisão do tráfego e tamanho de amostra calculados, inclusive para as proteções.
 - [ ] Duração em semanas inteiras, considerando sazonalidade, novidade e adaptação.
-- [ ] Regra de decisão escrita (lançar, descartar, iterar) e quem decide.
+- [ ] Regra de decisão escrita (lançar, descartar, iterar), sem caso descoberto, com o poder da própria regra e quem decide.
+- [ ] Métrica de proteção com janela longa tem data de leitura própria, e o lançamento espera por ela.
 - [ ] Plano de degraus de exposição e critérios de aborto.
 - [ ] Teste A/A recente ou contínuo confirma atribuição e coleta.
 - [ ] Sobreposição com outros experimentos nas mesmas unidades e telas verificada.
@@ -120,13 +122,14 @@ relacionados: [produto-ux-e-processo/10-metricas-de-produto-e-arvore-de-metricas
 | Randomização por sessão em funcionalidade com estado ou aprendizado do usuário | Randomize por usuário |
 | Randomização por conta com análise por evento tratado como independente | Analise por conta ou use erros-padrão por cluster |
 | Experimento com 1% do tráfego "por segurança" durante semanas | Degraus curtos até 50%; use o menor tempo de degrau que detecta defeitos, depois divida igual |
-| Amostra calculada sem MDE ("rodar até dar") | Defina o MDE do negócio e calcule a amostra |
+| Amostra calculada sem MDE ("rodar até dar") | Defina o MDE e calcule a amostra |
+| Regra de lançamento exige estimativa maior ou igual ao MDE | Use um limiar prático abaixo do MDE e calcule o poder da regra |
 | Teste só em dias úteis ou só 2 dias | Semanas inteiras |
 | Resultado "sem diferença" interpretado como "sem efeito" | Relate o intervalo de confiança e o MDE; um teste sem poder não prova ausência de efeito |
 | Receita da sessão como único OEC | Combine com retenção, retorno ou valor esperado de longo prazo e proteções de experiência |
 | Variante "vencedora" escolhida entre muitas sem correção | Pré-defina comparação principal; confirme a vencedora em novo teste |
 | Primeiro experimento do sistema novo sem A/A | Rode A/A para validar atribuição, coleta e taxa de falsos positivos |
-| Divisão 50/50 planejada, 52/48 observada, ignorada | Trate como defeito; investigue a razão de amostra antes de analisar |
+| Teste da razão de amostra falhou (por exemplo 50,6/49,4 em 1 milhão de unidades) e foi ignorado | Trate como defeito e investigue antes de analisar. Decida pelo teste e pelos limiares da regra 48 de [16](./16-infraestrutura-de-experimentacao.md), não pela razão bruta: 52/48 em 500 unidades é ruído |
 | Impacto surpreendentemente grande aceito sem questionar | Aplique cautela (lei de Twyman): procure defeito de coleta, filtro ou atribuição |
 | Teste A/B em contexto sem usuários suficientes ou com interferência forte | Use pesquisa qualitativa, quase-experimento ou desenho por cluster |
 
@@ -137,18 +140,18 @@ Planejamento de um experimento sobre a simplificação da etapa de pagamento.
 ```
 experimento: simplificar_pagamento
 hipotese: "Reduzir de 3 para 2 telas no pagamento aumenta a taxa de conclusão
-           de compra entre quem iniciou o pagamento em pelo menos 2 pontos
-           percentuais sem piorar o cancelamento em 30 dias."
+           de compra entre quem iniciou o pagamento em cerca de 2 pontos
+           percentuais (efeito suposto na amostra, não corte) sem piorar o cancelamento em 30 dias."
 unidade_randomizacao: usuario            # persistente; hash(id_usuario + sal_experimento)
 unidade_analise: usuario                 # igual à randomização
 populacao_analisada: usuarios que iniciaram pagamento (condição anterior à atribuição ou idêntica nos braços)
 oec: taxa_conclusao_pagamento
 protecoes:
   - latencia_p95: nao_pior_que +5%
-  - taxa_erro_pagamento: nao_pior_que +0.2 pp
-  - cancelamento_30d: acompanhado; poder suficiente só para piora >= 1 pp
+  - taxa_erro_pagamento: nao_pior_que +0.2 pp   # base de 1%: bloqueia 27% das vezes se a piora real é 0,2 pp, 74% se é 0,4 pp
+  - cancelamento_30d: nao_pior_que +1 pp   # por usuário que iniciou; base de 6%: bloqueia 50% das vezes se a piora real é 1 pp, 80% se é 1,3 pp
 diagnostico: [abandono_por_tela, tempo_por_tela, erro_por_navegador]
-alfa: 0.05 (bicaudal)   poder: 0.80   mde_absoluto: 0.02
+alfa: 0.05 (bicaudal)   poder: 0.80   mde_absoluto: 0.02   limiar_pratico: 0.01
 baseline: p = 0.50      # estimado do histórico e de A/A
 divisao: 50/50
 
@@ -161,11 +164,30 @@ duracao = max(7, arredonda_para_cima_em_multiplos_de_7(dias))
 
 rampa: [1% por 1 dia, 10% por 1 dia, 50% ate fim]; aborta se protecao degradar
 pre_checagens: razao_de_amostra, aa_continuo_ok
-decisao:
-  lancar:   oec >= +2pp e intervalo exclui 0 e nenhuma protecao viola o limite
-  descartar: intervalo do oec dentro de [-1pp, +1pp] ou protecao violada
-  iterar:   caso contrario (inconclusivo): reavalie MDE e custo antes de repetir
+leituras:
+  L1 = fim da duracao: encerra a entrada de novos usuarios; quem entrou mantem a variante
+  L2 = ultima exposicao + 30 dias: le cancelamento_30d
+protecao violada: piora estimada passa do limite e o intervalo de 95% exclui 0
+decisao (primeira linha que valer):
+  1. descartar: alguma protecao violada (em L1 ou em L2)
+  2. descartar: limite superior do intervalo do oec < limiar_pratico (em L1)
+  3. lancar:    limite inferior > 0 e estimativa >= limiar_pratico, sem protecao violada
+                (oec lido em L1; o lancamento so sai em L2)
+  4. iterar:    qualquer outro caso: reavalie MDE e custo antes de repetir
 ```
+
+Poder da regra escrita (simulação da parte do OEC, 10.000 por variante, p = 0,50; meia-largura do intervalo de 95%: 1,39 pp):
+
+| Efeito real | Lança | Descarta | Itera |
+|---|---|---|---|
+| 0 | 2,5% | 29% | 68% |
+| +1 pp (limiar prático) | 29% | 2,5% | 68% |
+| +2 pp (MDE) | 81% | menos de 0,1% | 19% |
+
+- Cada proteção sem piora real bloqueia por acaso no máximo 2,5% das vezes, o que reduz um pouco a coluna "Lança".
+- As proteções também têm poder limitado: piora real igual ao limite passa em metade das vezes ou mais (números na ficha). Se isso for inaceitável, aumente a amostra ou aperte o limite.
+- Com esta amostra, toda estimativa significativa já passa de 1 pp; a condição "estimativa ≥ limiar" só decide em amostras maiores.
+- Se descartar cedo ideias nulas importa, dimensione pelo limiar: com 40.000 por variante, o efeito zero é descartado em 81% das vezes. É também a amostra para exigir o intervalo inteiro acima do limiar, a regra mais estrita de [15](./15-analise-estatistica-de-experimentos.md), com 80% de poder no MDE.
 
 Observações sobre o exemplo: restringir a análise a quem iniciou o pagamento reduz a variância e a amostra frente a analisar todos os visitantes (a fração que nunca vê a mudança só soma ruído). Se a mesma pergunta fosse feita sobre receita por usuário, com muitos zeros e cauda longa, σ seria muito maior e a amostra, ordens de grandeza maior; por isso a conclusão do exemplo usa a proporção. Para a análise dos resultados, intervalos e correções, veja [15](./15-analise-estatistica-de-experimentos.md).
 
@@ -185,7 +207,8 @@ Observações sobre o exemplo: restringir a análise a quem iniciou o pagamento 
 
 **Artigos/papers**
 
-- Ron Kohavi, Roger Longbotham, Dan Sommerfield e Randal Henne, *Controlled Experiments on the Web: Survey and Practical Guide* (2009) — https://exp-platform.com/Documents/GuideControlledExperiments.pdf — embasa: causalidade por randomização, OEC único e de longo prazo, fórmula de tamanho de amostra, exemplo numérico (conversão vs receita), A/A contínuo, 50/50, duração em semanas inteiras, ramp-up e aborto automático, comparações planejadas.
+- Ron Kohavi, Roger Longbotham, Dan Sommerfield e Randal Henne, *Controlled Experiments on the Web: Survey and Practical Guide* (2009) — https://ai.stanford.edu/~ronnyk/2009controlledExperimentsOnTheWebSurvey.pdf — embasa: causalidade por randomização, OEC único e de longo prazo, n = 16σ²/Δ² por variante (80% de poder), exemplo numérico (conversão vs receita), A/A contínuo, duração em semanas inteiras, comparações planejadas e o multiplicador de duração 1/(4p(1 − p)), de onde saem 2,8 vezes para 90/10 e 25 vezes para 99/1.
+- Ron Kohavi, Randal Henne e Dan Sommerfield, *Practical Guide to Controlled Experiments on the Web: Listen to Your Customers not to the HiPPO* (KDD 2007) — https://exp-platform.com/Documents/GuideControlledExperiments.pdf — embasa: fórmula conservadora (4rσ/Δ)² no total (90% de poder), ampliação em degraus e aborto automático.
 - Ron Kohavi et al., *Online Controlled Experiments at Large Scale* (KDD 2013) — https://exp-platform.com/Documents/2013%20controlledExperimentsAtScale.pdf — embasa: OEC formalizado como pré-requisito, taxa de falsos positivos crescente com iterações e múltiplos tratamentos, interferência entre experimentos.
 - Ron Kohavi e Stefan Thomke, *The Surprising Power of Online Experiments* (Harvard Business Review, 2017) — https://hbr.org/2017/09/the-surprising-power-of-online-experiments — embasa: o exemplo de que a organização erra ao prever o valor de ideias e de que testes baratos revelam valor.
 

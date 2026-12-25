@@ -202,8 +202,9 @@ CONDIÇÃO ATUAL: mediana de tempo de ciclo = 9 dias; 20% dos itens voltam por d
 PRÓXIMA CONDIÇÃO-ALVO (até <data, 6 semanas>): mediana <= 5 dias; reabertos <= 10%
 EXPERIMENTOS (um por retrospectiva, registrados):
    # | mudança | esperado | observado | aprendizado | próximo obstáculo
-   1 | limite de itens em andamento por pessoa = 2 | espera cai | ... | ... | ...
+   1 | limite de itens em andamento no estado de construção = 5 | espera cai | ... | ... | ...
    2 | revisão em até 4 h úteis | tempo em revisão cai | ... | ... | ...
+(limite por estado ou global, não por pessoa: ver tópico 21)
 perguntas após cada experimento:
    qual era o passo esperado? o que aconteceu? o que aprendemos?
    qual é o obstáculo agora? qual é o próximo passo?

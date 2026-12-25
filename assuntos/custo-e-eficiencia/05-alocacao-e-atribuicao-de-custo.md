@@ -58,8 +58,8 @@ O mesmo gasto compartilhado produz totais diferentes em cada método: com custo 
 7. **DEVE** documentar cada custo compartilhado: o que é, quem o administra, método de rateio, direcionador, periodicidade de revisão. Porque: rateio sem regra escrita vira disputa a cada fechamento.
 8. **DEVE** tornar visível o custo não alocável e atribuí-lo a um dono explícito (central ou plataforma), em vez de diluí-lo silenciosamente. Porque: custo órfão esconde ineficiência e distorce margens.
 9. **DEVE** propagar o identificador de inquilino (ou cliente) em toda requisição, log, evento e mensagem quando o recurso é compartilhado entre clientes. Porque: sem ele não há consumo por cliente, e nenhum rótulo de recurso o substitui.
-10. **DEVE** gravar eventos de consumo com o mesmo identificador estável de dimensão usado no custo (serviço, inquilino, funcionalidade), para permitir a junção entre uso e fatura. Porque: a junção é o cálculo de custo por unidade de consumo.
-11. **DEVE** normalizar os dados de cobrança de todas as fontes (nuvem, SaaS, local) para um esquema comum (custo, conta, serviço, rótulos, período, tipo de cobrança) antes de alocar. Porque: regras de rateio sobre esquemas diferentes produzem totais incomparáveis e dupla contagem.
+10. **DEVE** gravar eventos de consumo com o mesmo identificador estável de dimensão usado no custo (serviço, inquilino, funcionalidade), para permitir a junção entre uso e fatura, e medir a completude da coleta por período. Porque: evento que falta transfere a fatia de um consumidor aos demais sem aviso; a junção é o cálculo de custo por unidade de consumo.
+11. **DEVE** normalizar os dados de cobrança de todas as fontes (nuvem, SaaS, local) para um esquema comum (custo cobrado, custo efetivo, conta, serviço, rótulos, período, tipo de cobrança) antes de alocar; há especificação aberta para isso (ver Referências). Alocar o custo **efetivo amortizado**, com compromissos e pagamentos adiantados distribuídos pelo prazo e atribuídos a quem usou a capacidade coberta, e reconciliar com a fatura pelo custo cobrado. Porque: regras de rateio sobre esquemas diferentes produzem totais incomparáveis e dupla contagem, e o custo de caixa joga uma compra anual inteira em um mês e em uma conta.
 12. **DEVERIA** desenhar a hierarquia de contas/projetos pelo nível de isolamento e governança desejado (por time, por aplicação ou por ambiente) e usar rótulos para as demais dimensões. Porque: hierarquia dá atribuição gratuita e rótulos cobrem o que a árvore não representa.
 13. **DEVERIA** começar de cima para baixo: primeiro custo por departamento ou produto, depois ambiente e componente. Porque: entrega valor cedo e deixa o refinamento para quando houver dado.
 14. **DEVERIA** iniciar com um rateio simples (proporcional ou fixo) para custos compartilhados e migrar para consumo medido apenas nos custos de maior valor. Porque: instrumentar tudo raramente se paga.
@@ -148,7 +148,8 @@ Esquema neutro de custo normalizado, regras de rateio e cobertura.
 -- Linha de custo normalizada (uma por item de fatura por período)
 custo(
   periodo, fonte, conta_id, servico_nome, tipo_cobranca,
-  valor, rotulos MAP<texto,texto>
+  valor_cobrado, valor,                  -- valor = custo efetivo amortizado, o que se aloca
+  rotulos MAP<texto,texto>
 )
 
 -- Dimensões resolvidas (rótulos + herança de conta + tabela de mapeamento)
@@ -171,7 +172,9 @@ evento_consumo(
 ```
 
 ```
-funcao ratear(custo_compartilhado, regra, periodo):
+funcao ratear(custo_compartilhado, periodo):
+    regra = regras vigentes no período para o custo    # exatamente uma; zero ou mais de uma: falhar
+    provisoria = falso
     se regra.metodo == 'igual':
         pesos = {o: 1 para o em objetos_consumidores}
     senao se regra.metodo == 'fixo':
@@ -182,13 +185,21 @@ funcao ratear(custo_compartilhado, regra, periodo):
         pesos = soma(evento_consumo.quantidade
                      onde direcionador == regra.direcionador
                      agrupado por inquilino ou objeto)
+        se cobertura_eventos(regra.direcionador, periodo) < LIMIAR:
+            pesos = pesos do último período fechado    # sem ele: tudo em 'central'
+            provisoria = verdadeiro
 
+    pesos = {o: max(0, p) para o, p em pesos}          # crédito ou estorno não gera fatia negativa
     total = soma(pesos)
     se total == 0:
-        retornar {'central': custo_compartilhado}   # nunca perder o custo
-    retornar {o: custo_compartilhado * pesos[o] / total para o em pesos}
+        retornar {'central': custo_compartilhado}, provisoria   # nunca perder o custo
+    fatias = {o: arredondar(custo_compartilhado * pesos[o] / total) para o em pesos}
+    fatias[maior consumidor] += custo_compartilhado - soma(fatias)   # resíduo de centavos
+    retornar fatias, provisoria
 
--- Invariante: soma(alocado) + soma(nao_alocavel) == soma(fatura) no período
+-- Invariante 1: soma(alocado) + soma(nao_alocavel) == soma(valor efetivo) no período
+-- Invariante 2: soma(valor_cobrado) == fatura; a diferença entre efetivo e cobrado é a amortização, explicada
+-- Fechamento em data fixa: evento ou crédito tardio entra como ajuste do período seguinte, sem reabrir o fechado
 ```
 
 ```
@@ -236,5 +247,6 @@ ao receber requisição:
 **Sites/guias de referência**
 
 - Microsoft Learn, *Allocation (FinOps Framework)* — https://learn.microsoft.com/en-us/cloud-computing/finops/framework/understand/allocation — embasa: definição de alocação, estratégia de hierarquia e rótulos, enforcement por política, herança de rótulos, KPIs de custo compartilhado não alocado, ciclos de limpeza
+- FinOps Open Cost and Usage Specification (FOCUS), versão 1.5, dezembro de 2026 — https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec (lidas as definições das colunas de custo cobrado e custo efetivo no ramo principal) — embasa: esquema comum de custo e uso; distinção entre custo cobrado e custo efetivo, que distribui compras antecipadas e compromissos pelo uso coberto.
 - OpenCost, *Specification* — https://www.opencost.io/docs/specification — embasa: custo de carga como máximo entre reservado e usado, custo ocioso, distribuição de custo compartilhado (igual, proporcional, métrica própria), dimensões de agregação
 - AWS Well-Architected SaaS Lens, *Expenditure awareness* — https://docs.aws.amazon.com/wellarchitected/latest/saas-lens/expenditure-awareness.html — embasa: medição de consumo por inquilino, captura mínima por chamadas, instrumentação por microsserviço, junção de percentual de consumo com custo, foco nos componentes dominantes

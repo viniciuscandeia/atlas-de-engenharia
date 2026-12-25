@@ -13,7 +13,7 @@ Este tópico trata da engenharia da plataforma de experimentos. O desenho estat�
 
 **Unidade de randomização.** A entidade que recebe a variante: usuário autenticado, identificador de dispositivo/navegador, sessão, requisição, conta/organização, par motorista-passageiro, região. A unidade define consistência da experiência, independência das observações e o que é possível medir. Regra geral: randomizar na granularidade em que o usuário percebe a mudança e na qual não há vazamento entre variantes.
 
-**Atribuição.** Função que mapeia (unidade, experimento) para uma variante. É o coração do sistema. Deve ser determinística (mesma entrada, mesma saída), sem estado central por unidade, independente entre experimentos e estável quando a alocação cresce.
+**Atribuição.** Função que mapeia (unidade, experimento) para uma variante. É o coração do sistema. Deve ser determinística (mesma entrada, mesma saída), sem estado central por unidade como padrão (exceções na regra 1), independente entre experimentos e estável quando a alocação cresce.
 
 **Atribuição por hash com sal (salt).** Concatena-se um sal por experimento (ou por camada) ao identificador da unidade, aplica-se um hash de boa difusão e reduz-se o resultado a um número uniforme em um espaço fixo de *buckets* (por exemplo, 10.000). Faixas de buckets são alocadas a experimentos e variantes. Não há tabela unidade-variante: a função recalcula a mesma resposta em qualquer serviço e linguagem, desde que a especificação do hash seja idêntica.
 
@@ -42,9 +42,9 @@ Experimentos de camadas diferentes se sobrepõem de forma independente (cada uni
 
 ### Atribuição
 
-1. **DEVE** derivar a variante por função determinística de (sal do experimento, identificador da unidade), sem consultar estado por unidade. Porque: garante a mesma experiência em visitas repetidas e em serviços diferentes sem armazenamento central.
+1. **DEVE** derivar a variante por função determinística de (sal do experimento, identificador da unidade), sem estado por unidade como padrão; persistir a atribuição quando ela não pode mudar nem sob alteração de configuração (experimento longo, grupo de retenção), conforme a regra 22 de [feature flags](../entrega-continua/07-feature-flags.md). Porque: a função garante a mesma experiência em visitas repetidas e em serviços diferentes sem armazenamento central, mas depende de faixa e sal inalterados.
 2. **DEVE** usar sal distinto por experimento (ou por camada), concatenado ao identificador antes do hash. Porque: sem sal único, quem está no controle de um experimento tende a estar no controle de outro, criando atribuições correlacionadas e interação não medida.
-3. **DEVE** usar hash não criptográfico de 64 bits ou mais com boa difusão, com especificação idêntica (algoritmo, codificação da cadeia, separador, redução ao intervalo) em todos os serviços e linguagens. Porque: diferenças mínimas de implementação quebram a consistência entre camadas, e hashes de baixa difusão já produziram SRM e dependência entre experimentos em teste real.
+3. **DEVE** usar hash de boa difusão (criptográfico truncado ou não criptográfico, 64 bits ou mais), com especificação idêntica (algoritmo, codificação da cadeia, separador, redução ao intervalo) em todos os serviços e linguagens, e validar uniformidade e independência entre experimentos antes de adotar (regra 6). Custo de CPU é critério de escolha, não obrigação. Porque: diferenças mínimas de implementação quebram a consistência entre camadas, e hashes de baixa difusão já produziram SRM e dependência entre experimentos em teste real.
 4. **DEVE** separar a decisão de "entra no experimento" (exposição de tráfego, por exemplo 10%) da decisão "qual variante", usando valores derivados do mesmo hash de modo que a primeira só dependa da faixa alta e a segunda da faixa baixa, ou dois hashes com sufixos distintos e **validar** a independência estatística entre os dois. Porque: uma implementação ingênua em que o grau de exposição altera a distribuição dentro dos braços gera SRM quando a exposição é menor que 100%.
 5. **DEVE** fazer a rampa de forma monotônica: aumentar a fração de tráfego só adiciona unidades; quem já estava atribuído mantém a variante. Porque: unidade que muda de variante durante o teste contamina ambos os braços e distorce efeitos de aprendizado.
 6. **DEVE** testar o serviço de atribuição com testes A/A contínuos e testes estatísticos de uniformidade (qui-quadrado) e de independência entre pares de experimentos. Porque: erros de atribuição são silenciosos e só aparecem como SRM ou como falsos positivos.
@@ -107,7 +107,7 @@ Experimentos de camadas diferentes se sobrepõem de forma independente (cada uni
 
 46. **DEVE** executar o teste de SRM antes de qualquer leitura de efeito e bloquear a exibição do resultado quando falhar. Porque: resultado com SRM não é confiável e o painel que mostra o efeito mesmo assim induz decisão errada.
 47. **DEVE** usar teste de qualidade de ajuste (qui-quadrado) sobre contagens de unidades por variante contra a proporção configurada, nunca a razão bruta. Porque: a razão não considera o tamanho da amostra.
-48. **DEVE** adotar limiar conservador de significância para SRM (a prática de referência usa valores da ordem de 0,0005) e alertar também sobre p-valores moderados. Porque: o teste roda em todo experimento e todo dia e limiares comuns geram alarmes falsos em massa; p-valor extremamente baixo indica causa grave.
+48. **DEVE** bloquear o resultado quando o teste de SRM der p < 0,0005 e alertar para investigação quando der p < 0,01. É o limiar único deste assunto; os outros tópicos apontam para cá. Porque: o teste roda em todo experimento e todo dia e limiares comuns geram alarmes falsos em massa; p-valor extremamente baixo indica causa grave.
 49. **DEVE** rodar a verificação de SRM em cada nível: população atribuída, população exposta, cada segmento relevante (país, plataforma, versão do cliente) e cada dia. Porque: a localização do desvio aponta a causa.
 50. **DEVE** calcular as métricas em um único serviço de análise, com definições, filtros (robôs, spam) e computação compartilhados, versionados e testados em integração contínua. Porque: definições divergentes entre equipes tornam resultados incomparáveis.
 51. **DEVE** mostrar intervalos de confiança corretos, com indicação de poder insuficiente, e avisar sobre comparações impróprias (entre camadas diferentes) e sobre múltiplas métricas. Porque: sem isso se confundem "não houve efeito" e "dados insuficientes" (ver [15](./15-analise-estatistica-de-experimentos.md)).
@@ -187,7 +187,7 @@ Experimentos de camadas diferentes se sobrepõem de forma independente (cada uni
 | Sinal observável | Correção |
 |---|---|
 | Resultado com efeito alto e proporção de unidades 50,6%/49,4% em milhões | Executar teste de SRM; tratar como invalidado até achar a causa |
-| Atribuição consulta tabela central por requisição | Hash determinístico com sal; tabela apenas para exceções e auditoria |
+| Atribuição consulta tabela central em toda requisição, sem cache nem valor padrão | Hash determinístico com sal; atribuição persistida só onde a regra 1 pede, com cache e valor padrão |
 | Mesmo sal em vários experimentos | Sal por experimento/camada; teste de independência |
 | Usuário aparece nas duas variantes | Verificar identificadores (anônimo e autenticado), reembaralhamento de sal, versão de cliente |
 | Exposição registrada ao carregar a página, mesmo sem a funcionalidade visível | Mover para o ponto de contato; registrar contrafactual |
@@ -238,7 +238,7 @@ funcao atribuir(camada, unidade, contexto):
     para exp em camada.experimentos ordenados por id:
         se b dentro de exp.faixa e exp.condicao(contexto):
             // segunda derivação independente para a variante
-            v = hash64_bom(exp.sal_variante + ":" + string(unidade.id)) mod 100
+            v = hash64_bom(exp.sal_variante + "." + string(unidade.tipo) + ":" + string(unidade.id)) mod 100
             return (exp, escolher(exp.variantes, v))
     // tráfego elegível e não atribuído: marcado como enviesado para tipos de desvio posteriores
     se elegivel_por_desvio(camada, b):
@@ -248,17 +248,18 @@ funcao atribuir(camada, unidade, contexto):
 // Rampa monotônica: aumentar a faixa só inclui buckets novos ([2000,3999] -> [2000,5999]);
 // quem já estava dentro mantém b e mantém v.
 
+// Devolve sempre (valor, exp, variante); exp = nada quando não há exposição a registrar
 funcao ler_parametro(nome, unidade, contexto):
     camada = camada_do_parametro(nome)
     r = atribuir(camada, unidade, contexto)
     se r == nada:
-        return padrao(nome)
+        return (padrao(nome), nada, nada)
     (exp, variante) = r
-    se nome em exp.parametros e variante tem valor para nome:
-        valor = exp.parametros[nome][variante]
-    senao:
-        valor = padrao(nome)
-    return (valor, exp, variante)
+    se nome nao esta em exp.parametros:    // outro experimento da camada, que não altera este parâmetro
+        return (padrao(nome), nada, nada)
+    se variante tem valor em exp.parametros[nome]:
+        return (exp.parametros[nome][variante], exp, variante)
+    return (padrao(nome), exp, variante)   // controle: contrafactual, registra exposição
 
 // Ponto de exposição: ao lado da decisão que muda o que o usuário vê
 funcao renderizar_resumo(unidade, contexto):
@@ -310,6 +311,7 @@ exposicao(
 - Aleksander Fabijan et al., *Diagnosing Sample Ratio Mismatch in Online Controlled Experiments: A Taxonomy and Rules of Thumb for Practitioners* (KDD 2019) — resumo e síntese da taxonomia em https://www.microsoft.com/en-us/research/articles/diagnosing-sample-ratio-mismatch-in-a-b-testing/ (aberto; o PDF direto retornou 404) — embasa: taxonomia (atribuição, execução, processamento de logs, análise, causas transversais), teste qui-quadrado, limiar conservador de p-valor, exemplos de *triggering* assimétrico e de filtro de robôs.
 - Netflix (autores do artigo sobre plataforma de análise centrada em ciência), *Engineering for a Science-Centric Experimentation Platform* — https://arxiv.org/pdf/1910.03878 (aberto, texto parcialmente extraído) — embasa: separação entre cálculo de métricas e visualização, serviço único de métricas e testes em integração contínua.
 - Somit Gupta et al., *The Anatomy of a Large-Scale Experimentation Platform* (ICSA 2018) — apenas resumo e metadados vistos em resultado de busca; não aberto — não usado como base de regra.
+- Ron Kohavi, Randal Henne e Dan Sommerfield, *Practical Guide to Controlled Experiments on the Web* (KDD 2007) — https://exp-platform.com/Documents/GuideControlledExperiments.pdf (aberto) — embasa: independência entre experimentos como requisito do hash; nos testes de 2007, só o MD5, que é criptográfico, não gerou correlação (resultado da época, não condena hashes atuais).
 
 **Blogs**
 

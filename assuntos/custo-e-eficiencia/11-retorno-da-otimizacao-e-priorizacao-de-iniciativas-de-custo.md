@@ -11,11 +11,11 @@ relacionados: [custo-e-eficiencia/01-fundamentos-de-custo-como-requisito-de-arqu
 
 **Otimização de custo é investimento.** Toda iniciativa consome tempo de engenharia, risco de regressão e atenção da equipe, e devolve um fluxo de economia recorrente. A pergunta correta não é "dá para economizar?", e sim "a economia, descontado o custo total da mudança, supera o que a mesma equipe entregaria em outra coisa?".
 
-**Custo total da iniciativa** = esforço de engenharia (análise, implementação, testes, migração) + risco esperado (probabilidade de falha × custo do incidente) + custo operacional adicional recorrente (complexidade, monitoramento, manutenção) + custo de oportunidade (o que a equipe deixa de fazer).
+**Custo da iniciativa** tem duas partes que não se misturam. O *custo único* é esforço de engenharia (análise, implementação, testes, migração) + risco esperado (probabilidade de falha × custo do incidente) + custo de oportunidade (o que a equipe deixa de fazer). O *custo recorrente* é a operação adicional (complexidade, monitoramento, manutenção) e é descontado da economia mensal, uma vez só.
 
-**Economia da iniciativa** = redução mensal de custo na linha de base ajustada ao volume × horizonte de validade. O horizonte é limitado: a carga muda, o preço muda, a arquitetura é substituída. Economia com horizonte curto não paga investimento grande.
+**Economia da iniciativa** = (redução mensal de custo na linha de base ajustada ao volume − custo recorrente) × horizonte de validade. O horizonte é limitado: a carga muda, o preço muda, a arquitetura é substituída. Economia com horizonte curto não paga investimento grande.
 
-**Prazo de retorno (payback)** = custo total da iniciativa ÷ economia líquida por período. Complemento: valor presente líquido da economia ao longo do horizonte, quando o horizonte é longo ou a taxa de desconto importa.
+**Prazo de retorno (payback)** = custo único ÷ economia líquida por período. Com economia líquida zero ou negativa não há retorno: descarte. Complemento: valor presente líquido da economia ao longo do horizonte, quando o horizonte é longo ou a taxa de desconto importa.
 
 **Custo de oportunidade.** Tempo de engenharia tem preço (salário, mas principalmente a funcionalidade ou a confiabilidade não entregue). Em equipe pequena e produto em crescimento, o custo de oportunidade costuma dominar; em escala grande de gasto, a economia domina (ver Decisões).
 
@@ -34,7 +34,7 @@ relacionados: [custo-e-eficiencia/01-fundamentos-de-custo-como-requisito-de-arqu
 
 ## Regras
 
-1. **DEVE** calcular custo total, economia líquida recorrente, horizonte e prazo de retorno antes de aprovar iniciativa que consuma mais que poucos dias de engenharia. Porque: sem a conta, a decisão vira opinião e o esforço é gasto onde a economia é pequena.
+1. **DEVE** calcular custo único, economia líquida recorrente, horizonte e prazo de retorno antes de aprovar iniciativa que consuma mais que poucos dias de engenharia. Porque: sem a conta, a decisão vira opinião e o esforço é gasto onde a economia é pequena.
 2. **DEVE** incluir na conta o custo operacional recorrente que a mudança introduz (complexidade, observabilidade extra, plantão, atualização). Porque: economia de infraestrutura que cria custo de operação maior é prejuízo líquido.
 3. **DEVE** estabelecer linha de base por unidade de saída (custo por transação, por usuário, por job) antes de mudar. Porque: custo absoluto mistura efeito da mudança com crescimento de volume; ver [04-economia-unitaria](./04-economia-unitaria.md).
 4. **DEVE** medir a economia realizada depois da mudança, comparando custo por unidade de saída com a linha de base, e registrar a diferença para a estimativa. Porque: estimativas sem verificação são otimistas por viés e o portfólio não se corrige.
@@ -57,7 +57,7 @@ relacionados: [custo-e-eficiencia/01-fundamentos-de-custo-como-requisito-de-arqu
 
 | Se | Faça | Senão |
 |---|---|---|
-| Iniciativa tem payback curto (dias a poucos meses), baixo risco e é reversível | Execute sem análise formal | Faça a conta completa (custo total × economia líquida × horizonte) |
+| Iniciativa tem payback curto (dias a poucos meses), baixo risco e é reversível | Execute sem análise formal | Faça a conta completa (custo único × economia líquida × horizonte) |
 | Existe recurso sem uso ou retenção sem finalidade | Elimine primeiro, antes de qualquer outra iniciativa | Passe ao dimensionamento |
 | Uso real é muito menor que o provisionado | Dimensione corretamente, depois negocie preço sobre a nova base | Avalie compromisso de capacidade sobre a base estável |
 | Há base de uso estável e previsível por muito tempo | Assuma compromisso de capacidade cobrindo parte da base, com folga | Mantenha cobrança por demanda; compromisso só quando a base se estabilizar |
@@ -127,15 +127,21 @@ Priorização por retorno ajustado a risco e confiança, com medição posterior
 // Entrada: lista de iniciativas com estimativas
 
 para cada iniciativa i:
-    custo_total[i]  = esforco_dias[i] * custo_dia
+    custo_unico[i]  = esforco_dias[i] * custo_dia
                     + risco_prob[i] * custo_incidente[i]
-                    + operacao_recorrente_mensal[i] * horizonte_meses[i]
-    economia_liquida_mensal[i] = economia_bruta_mensal[i] - operacao_recorrente_mensal[i]
+                    + custo_oportunidade[i]
+    economia_liquida_mensal[i] = economia_bruta_mensal[i] - operacao_recorrente_mensal[i]   // recorrente só aqui
+    se economia_liquida_mensal[i] * confianca[i] <= 0: descartar(i); próxima
+    // a confiança reduz só a economia; o risco já está ponderado pela própria probabilidade
     economia_total[i] = economia_liquida_mensal[i] * horizonte_meses[i] * confianca[i]   // 0..1
-    payback_meses[i]  = custo_total[i] / (economia_liquida_mensal[i] * confianca[i])
-    retorno[i]        = (economia_total[i] - custo_total[i]) / custo_total[i]
+    payback_meses[i]  = custo_unico[i] / (economia_liquida_mensal[i] * confianca[i])
+    retorno[i]        = (economia_total[i] - custo_unico[i]) / custo_unico[i]
 
-elegiveis = [i onde payback_meses[i] <= limite_payback E economia_total[i] > custo_total[i]]
+elegiveis = [i onde payback_meses[i] <= limite_payback E economia_total[i] > custo_unico[i]]
+
+// Conferência: custo único 10.000, economia bruta 2.000/mês, operação extra 500/mês, 24 meses, confiança 1
+// líquida = 1.500/mês; payback = 6,7 meses; retorno = (36.000 - 10.000) / 10.000 = 2,6
+// somar a operação também ao custo daria 14,7 meses e 0,64, e descartaria uma boa iniciativa
 
 // Ordem de ataque: primeiro por tipo de alavanca, depois por retorno
 ordem_alavanca = [eliminacao, dimensionamento, preco, eficiencia_de_codigo, reescrita]
@@ -143,11 +149,14 @@ ordenar(elegiveis, chave = (indice_em(ordem_alavanca, i.tipo), -retorno[i]))
 
 // Medição da economia realizada (após a mudança)
 para cada iniciativa concluida i:
-    custo_unitario_antes  = linha_base[i].custo / linha_base[i].volume
-    custo_unitario_depois = observado[i].custo / observado[i].volume
-    economia_realizada = (custo_unitario_antes - custo_unitario_depois) * observado[i].volume
+    se a cobrança do mês observado não está consolidada: esperar
+    // o que o mês teria custado sem a mudança: fixo + variável * volume + degraus (tópico 03)
+    contrafactual = modelo_de_custo_linha_base[i](volume = observado[i].volume,
+                                                  precos = precos_do_mes_observado)
+    economia_realizada = contrafactual - observado[i].custo      // por mês, como a estimada
+    // comparar custo unitário antes e depois atribuiria à iniciativa a diluição do fixo pelo volume
     registrar(i, estimada = economia_liquida_mensal[i], realizada = economia_realizada)
-    se realizada < 0.5 * estimada: reduzir confianca de propostas do mesmo tipo
+    se economia_realizada < 0.5 * economia_liquida_mensal[i]: reduzir confianca de propostas do mesmo tipo
 ```
 
 Esquema de contas neutro para checar o limite de uma reescrita:
