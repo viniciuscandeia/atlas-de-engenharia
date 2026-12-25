@@ -222,8 +222,8 @@ function request_access(user, system, role, ticket, duration):
   approver = pick_approver(role, exclude=[user, ticket.author])
   approval = ask(approver, context={who: user, what: role, why: ticket, how_long: duration})
   require approval.granted
+  require audit.log(who=user, role=role, ticket=ticket.id, approver=approver, ttl=duration)   # antes de emitir
   grant = issue_credential(user, role, ttl=duration, bound_to=user.device)
-  audit.log(who=user, role=role, ticket=ticket.id, approver=approver, ttl=duration)
   schedule(revoke(grant), at=now()+duration)
   return grant
 
@@ -231,15 +231,26 @@ function request_access(user, system, role, ticket, duration):
 function break_glass(user, reason):
   require user in emergency_group
   require request.origin in controlled_locations
-  alert(security_team, user, reason)                   # alerta imediato
-  audit.log(level="critical", who=user, why=reason)
+  require reason not empty
+  entry = {level: "critical", who: user, why: reason, when: now()}
+  # gravação confirmada antes de emitir; a trilha local é à prova de adulteração e reenvia à central depois
+  recorded = try audit.log(entry) or try local_trail.append(entry)
+  if not recorded: deny("sem registro possível")
+  alert_queue.push(security_team, entry)               # fila durável local: alerta não se perde se o canal cair
   schedule(review, within="7d")
   return short_lived_credential(emergency_role, ttl="1h")
 
 # 6. Falha fechada ao carregar política
 function load_policy():
-  p = fetch_policy() or local_last_known_good()
-  return p if p and valid(p) else DENY_ALL
+  good = try local_last_known_good()                   # qualquer erro vale como ausente
+  p    = try fetch_policy()
+  if p and valid(p) and (no good or p.version >= good.version):   # valid: assinatura, esquema, não vazia
+    try save_last_known_good(p, confirmed_at=now())    # troca atômica; falha ao gravar só alerta
+    return p                                           # reverter é publicar versão nova com o conteúdo antigo
+  alert("política remota ausente, inválida ou mais antiga")
+  if good and valid(good) and now() - good.confirmed_at <= MAX_AGE:   # limite: revogação não fica congelada
+    return good
+  return DENY_ALL
 
 # 7. Execução de código não confiável
 function run_untrusted(code, input):
@@ -250,9 +261,10 @@ function run_untrusted(code, input):
          filesystem="somente_leitura + tmp_efemero",
          limits={cpu, memoria, tempo, processos},
          secrets=none)
-  result = box.run(code, input, timeout=T)
-  box.destroy()
-  return sanitize(result)
+  try:
+    return sanitize(box.run(code, input, timeout=T))
+  finally:
+    box.destroy()                                      # também em erro e tempo esgotado; varredura remove órfãs
 ```
 
 ## Referências

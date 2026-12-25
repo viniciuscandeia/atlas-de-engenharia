@@ -45,7 +45,7 @@ relacionados: [erros-e-validacao/12-fundamentos-de-validacao-e-camadas, erros-e-
 14. **DEVERIA** separar o objeto de transporte da fronteira (dados crus, validação estrutural) do modelo de domínio (invariantes, sempre válido), com a conversão entre eles sendo o ponto único de validação de entrada. Porque: impede que dados não validados circulem como se fossem do domínio.
 15. **DEVERIA** expor o conhecimento da regra como consulta reutilizável (por exemplo, "esta operação é permitida?") usada tanto pela validação de entrada quanto pela proteção interna. Porque: evita reescrever a regra em dois formatos.
 16. **DEVERIA** versionar o schema compartilhado e o contrato de erros, e deixar o servidor aceitar por uma janela definida versões anteriores de cliente. Porque: o cliente em campo não atualiza no mesmo instante do servidor. Detalhes de evolução em [compatibilidade e evolução de contrato](../apis-e-contratos/).
-17. **DEVERIA** tornar o servidor tolerante a campos desconhecidos enviados por clientes mais novos quando o contrato permite extensão, e rigoroso com campos conhecidos. Porque: durante rollout, cliente novo e servidor antigo coexistem. Ver [rigor e tolerância](./14-rigor-tolerancia-e-normalizacao-de-entrada.md).
+17. **DEVERIA** rejeitar campo desconhecido em comando com código estável, e resolver a coexistência de versões implantando o servidor antes do cliente ou negociando versão. A tolerância a campo desconhecido fica restrita à leitura de dados de terceiros e de respostas consumidas. Porque: ignorar o campo de um cliente mais novo devolve sucesso e descarta em silêncio o que ele enviou. Ver [rigor e tolerância](./14-rigor-tolerancia-e-normalizacao-de-entrada.md).
 18. **DEVERIA** incluir no retorno de erro de validação um identificador estável da regra violada (código), de modo que o cliente possa associar o erro ao campo e à mensagem local sem depender do texto do servidor. Porque: mantém o cliente coerente com o servidor mesmo quando a regra muda. Ver [códigos de erro](./06-design-de-tipos-e-codigos-de-erro.md).
 19. **DEVERIA** executar a verificação de consistência entre camadas no pipeline de integração: testes que alimentam o mesmo conjunto de casos (valores válidos e inválidos, limites) às implementações de cada camada e comparam o veredito. Porque: é a única defesa confiável contra divergência silenciosa quando não há geração completa.
 20. **EVITAR** duplicar manualmente a mesma regra em cada camada sem teste de equivalência nem inventário. Porque: a divergência é só questão de tempo.
@@ -68,7 +68,7 @@ relacionados: [erros-e-validacao/12-fundamentos-de-validacao-e-camadas, erros-e-
 | Invariante estável cuja violação corrompe dados | Restrição no armazenamento, além da validação no servidor | Se for regra volátil, deixe no servidor e monitore violações no armazenamento por consulta |
 | Armazenamento é acessado por outros sistemas ou por cargas manuais | Restrições no armazenamento são obrigatórias e o dado lido é entrada externa | Se o único escritor é o servidor, restrições ainda são recomendadas para as invariantes estáveis |
 | Regra nova mais restritiva e há dados existentes que violam | Aplicar a escritas novas primeiro, medir violadores, corrigir, depois validar universalmente (ver "Endurecendo uma regra") | Se violadores são poucos e corrigíveis, corrija antes e aplique a regra de uma vez |
-| Registros antigos precisam continuar legíveis mas não devem receber novos violadores | Restrição aplicada a escritas novas e não retroativa, com plano de limpeza | Se a regra é só para exibição, adapte a leitura e não o dado |
+| Registros antigos precisam continuar legíveis mas não devem receber novos violadores | Regra no servidor para criações e para alteração do campo; restrição no armazenamento só depois da limpeza. Se toda edição puder corrigir o campo (políticas (a) ou (c) abaixo), a restrição sem varredura pode entrar antes | Se a regra é só para exibição, adapte a leitura e não o dado |
 | Cliente antigo ainda envia o formato antigo | Servidor aceita o formato antigo por janela definida e devolve erro com código estável quando deixar de aceitar | Forçar atualização do cliente, se existir mecanismo e custo aceitável |
 | O cliente é totalmente controlado e atualizado junto com o servidor (implantação atômica) | Compartilhar regra por biblioteca é simples | Caso contrário, trate como versões coexistentes |
 
@@ -82,12 +82,14 @@ Sequência recomendada, em fases (padrão expandir, migrar, contrair):
 
 1. **Medir**: consulta que conta registros existentes que violam a nova regra e levantamento das requisições recentes que a violariam.
 2. **Expandir**: introduzir a nova regra em modo de **observação** (registra violação, não rejeita) no servidor; publicar o schema novo com a regra marcada como "em transição".
-3. **Aplicar a escritas novas**: rejeitar violações em criações e atualizações. No armazenamento, adicionar a restrição de modo que valha para escritas futuras sem varrer imediatamente os dados antigos, quando o mecanismo permitir.
+3. **Aplicar a escritas novas no servidor**: rejeitar violações em criações e em atualizações, conforme a política de registro legado abaixo.
 4. **Corrigir os dados antigos**: migração ou preenchimento em lotes, com o plano de rollback. Registros que não podem ser corrigidos automaticamente seguem para revisão manual ou ganham marcação explícita de legado.
-5. **Validar universalmente**: depois de zerar (ou isolar) os violadores, validar a restrição para todos os registros e tornar a regra definitiva.
+5. **Restringir no armazenamento**: depois de zerar os violadores, criar a restrição sem varredura, quando o mecanismo permitir, e validá-la em seguida para todos os registros. Se a validação achar violador novo, gravado por outro caminho, voltar à fase 4.
 6. **Contrair**: remover o modo de observação, os caminhos de compatibilidade e a aceitação do formato antigo, depois de confirmar que não há mais clientes que dependam dele.
 
 Atualização de registro legado: a atualização de um registro que já viola a regra deve ter política explícita. Opções: (a) exigir correção do campo violador na atualização (rígido; pode bloquear edições não relacionadas); (b) permitir atualizar sem tocar no campo violador (a regra vale só para o que mudou); (c) corrigir automaticamente quando houver transformação determinística e segura. Registrar a opção escolhida.
+
+Restrição "não retroativa" significa apenas que a criação não varre as linhas existentes. Restrição de verificação ou de não nulo é avaliada sobre a nova versão inteira da linha: assim que existe, toda atualização de linha violadora falha, mesmo que altere só outro campo. Por isso, com a política (b), a restrição só entra depois da correção (fase 5). Com (a) ou (c), que corrigem o campo em toda edição, ela pode ser criada já na fase 3 e validada na 5.
 
 ## Checklist
 
@@ -98,7 +100,7 @@ Atualização de registro legado: a atualização de um registro que já viola a
 - [ ] As invariantes estáveis (unicidade, referência, não nulo, faixa/domínio simples) estão previstas como restrições no armazenamento.
 - [ ] Está decidido quais regras são geradas ou compartilhadas do schema e quais são escritas à mão; os limites do schema (relações entre campos, estado) estão reconhecidos.
 - [ ] Há plano para o erro que escapa para o armazenamento (corrida): tradução para erro de domínio com código estável.
-- [ ] Existe estratégia de versões coexistentes: janela de suporte a clientes antigos e tolerância a campos novos.
+- [ ] Existe estratégia de versões coexistentes: janela de suporte a clientes antigos e servidor implantado antes do cliente que envia campo novo.
 - [ ] Todos os escritores do armazenamento estão listados; os que não passam pelo servidor são tratados como fronteira.
 - [ ] Mudanças de regra têm procedimento padrão para endurecimento (medir, observar, aplicar a novas escritas, corrigir, validar).
 
@@ -123,7 +125,7 @@ Atualização de registro legado: a atualização de um registro que já viola a
 | Erro 500 por violação de unicidade em duas requisições simultâneas | Capturar a violação de restrição e traduzir para conflito de domínio com código estável |
 | Campo obrigatório no banco mas opcional no servidor e no cliente, sem validação entre eles | Alinhar: o servidor valida a obrigatoriedade antes de chegar ao banco |
 | Ausência de restrições no armazenamento porque "só a aplicação escreve" | Adicionar restrições para invariantes estáveis; outros escritores aparecem com o tempo |
-| Restrição única adicionada com dados duplicados já existentes, causando falha de migração ou bloqueio prolongado | Medir violadores, corrigir, usar aplicação não retroativa seguida de validação, conforme "Endurecendo uma regra" |
+| Restrição única adicionada com dados duplicados já existentes, causando falha de migração ou bloqueio prolongado | Medir violadores, corrigir e só então criar a restrição, com construção do índice que não bloqueie escritas; unicidade, em geral, não aceita criação sem varredura ([migrations](../banco-de-dados/15-migrations-de-schema.md)) |
 | Regra endurecida ativada de uma vez: clientes antigos recebem erro, registros antigos não podem ser editados | Fases: observação, escritas novas, correção de legado, universalização |
 | Regra de negócio volátil como restrição de banco, alterada por migration a cada trimestre | Manter no servidor; restrição só para invariantes estáveis |
 | Schema compartilhado tenta expressar regra entre campos e estado e vira linguagem de programação improvisada | Limitar o schema à estrutura; semântica em código com consulta reutilizável |
@@ -144,7 +146,7 @@ schema ItemPedido (versão 3)
   quantidade: inteiro, mínimo 1, máximo 200, obrigatório      # código de regra: QTD_FAIXA
   codigoProduto: texto, tamanho 3..20, padrão [A-Z0-9-]+, obrigatório   # código: PROD_FORMATO
   observacao: texto, tamanho máximo 500, opcional              # código: OBS_TAMANHO
-campos desconhecidos: ignorar (tolerância a clientes mais novos)
+campos desconhecidos: rejeitar com código CAMPO_DESCONHECIDO (é entrada de comando)
 ```
 
 Derivações a partir da definição:
@@ -191,14 +193,13 @@ Endurecimento: regra nova "`observacao` máximo 200 (antes 500)".
 ```
 1. SELECT contar(*) FROM item WHERE tamanho(observacao) > 200        -- medir violadores
 2. servidor: se tamanho > 200 → registrar métrica "OBS_TAMANHO_v2_violada", ainda aceita   -- observação
-3. banco: adicionar restrição de tamanho 200 aplicável só a escritas novas (não retroativa)
-   servidor: passa a rejeitar > 200 em criação e em atualização do campo observacao
+3. servidor: passa a rejeitar > 200 em criação e em atualização que altere observacao      -- política (b)
 4. migração em lotes: truncar ou revisar observacoes > 200 (decisão de negócio), registrar rollback
-5. banco: validar a restrição para todos os registros existentes
+5. banco: criar a restrição de tamanho 200 sem varredura e validá-la em seguida para todas as linhas
 6. remover modo de observação e a aceitação antiga; publicar schema versão 4
 ```
 
-Atualizar um item legado (observação com 350 caracteres) sem tocar na observação é permitido durante as fases 3 a 4 (política (b)); ao tocar nela, o valor deve respeitar 200.
+Atualizar um item legado (observação com 350 caracteres) sem tocar na observação é permitido nas fases 3 e 4 (política (b)), porque o banco ainda não tem a restrição; ao tocar nela, o valor deve respeitar 200. Criar a restrição já na fase 3 faria o banco recusar a edição de qualquer campo desse item.
 
 ## Referências
 
@@ -222,4 +223,4 @@ Atualizar um item legado (observação com 350 caracteres) sem tocar na observa�
 - OWASP, *Input Validation Cheat Sheet* — https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html — embasa: validação obrigatória no servidor, validação sintática e semântica, lista de permissão, revalidação em cada fronteira de confiança, rejeitar em vez de reparar.
 - MDN Web Docs, *Client-side form validation* — https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Form_validation — embasa: validação do cliente como conveniência de uso, não medida de segurança; necessidade de repetir toda a validação no servidor.
 - JSON Schema, *Understanding JSON Schema — About* — https://json-schema.org/understanding-json-schema/about — embasa: schema declarativo descreve a estrutura superficial; relações mais profundas exigem uma segunda fase semântica em código.
-- PostgreSQL Global Development Group, *ALTER TABLE* (restrições NOT VALID e VALIDATE CONSTRAINT) — https://www.postgresql.org/docs/current/sql-altertable.html — embasa: restrição aplicada somente a escritas novas e validada depois sobre os dados existentes, reduzindo bloqueio (exemplo de mecanismo de endurecimento não retroativo).
+- PostgreSQL Global Development Group, *ALTER TABLE* (restrições NOT VALID e VALIDATE CONSTRAINT) — https://www.postgresql.org/docs/current/sql-altertable.html — embasa: criação de restrição sem varredura e validação posterior, só para chave estrangeira, verificação e não nulo; inserções e atualizações seguintes falham se a nova linha não satisfaz a condição (conferido também por execução na versão 16).

@@ -15,7 +15,7 @@ relacionados: [ciclo-de-vida-dos-dados/01-fundamentos-do-ciclo-de-vida-dos-dados
 
 **Exclusão profunda.** Os efeitos da exclusão precisam se propagar por dependências de dados: contagens, agregados, modelos, extratos e relatórios derivados. Em sistemas de armazenamento que gravam fora do lugar (log estruturado, compactação em segundo plano, volumes imutáveis), "excluir" costuma ser só invalidar: o dado físico permanece até a próxima compactação ou reescrita, por tempo potencialmente ilimitado. Eliminação com prazo exige forçar essa reescrita ou usar eliminação criptográfica.
 
-**Eliminação criptográfica (crypto-shredding).** Cifrar o dado com uma chave dedicada ao escopo da exclusão (titular, tenant, registro) e, para eliminar, destruir a chave. O texto cifrado pode permanecer em qualquer cópia, inclusive imutável e em backup, mas torna-se inacessível. Ela converte "apagar N cópias espalhadas" em "destruir 1 chave" (e todas as cópias da chave).
+**Eliminação criptográfica (crypto-shredding).** Cifrar o dado com uma chave dedicada ao escopo da exclusão (titular, tenant, registro) e, para eliminar, destruir a chave. O texto cifrado pode permanecer em qualquer cópia, inclusive imutável e em backup, mas torna-se inacessível. É o que alcança os backups que ainda não expiraram, e por isso esperar que eles expirem para destruir a chave anula a técnica. Ela converte "apagar N cópias espalhadas" em "destruir 1 chave" (e todas as cópias da chave).
 
 **Carga útil esquecível (forgettable payload).** Alternativa para eventos imutáveis: o evento guarda só identificadores e uma referência; os campos pessoais ficam num repositório separado e mutável. Excluir é apagar o repositório de payload; o evento permanece e a referência passa a resolver para vazio.
 
@@ -35,11 +35,11 @@ relacionados: [ciclo-de-vida-dos-dados/01-fundamentos-do-ciclo-de-vida-dos-dados
 8. **DEVE** excluir em cadeia os dados derivados: índices de busca, caches, visões materializadas, tabelas analíticas, extratos e arquivos exportados. Porque: a cópia derivada é dado pessoal enquanto permitir reidentificação.
 9. **DEVE** garantir que dados pessoais não entram em registros de log, eventos e mensagens sem decisão explícita, e que, quando entrarem, haja mecanismo de eliminação (criptográfica ou carga esquecível). Porque: apagar dentro de estruturas só de acréscimo é caro ou inviável; evitar a entrada é a solução mais barata.
 10. **DEVE** executar a eliminação em backups por expiração natural (rotação com retenção conhecida) e registrar as exclusões pendentes para reaplicação após um restore. Porque: reescrever backups imutáveis é impraticável, mas restaurar sem reaplicar ressuscita o dado (ver [Estratégia de backup](./10-estrategia-de-backup.md) e [Restore testado](./11-restore-testado.md)).
-11. **DEVE** manter o registro das exclusões (o que precisa ser reaplicado) sem conter o dado excluído: apenas identificador, escopo, data e tipo, e preferivelmente identificador não reversível. Porque: o registro não pode reintroduzir o dado pessoal que serve para apagar.
+11. **DEVE** manter o registro de eliminações definido em [Restore testado](./11-restore-testado.md) (regras 30, 43 e 44), gravando a ordem antes da primeira exclusão e a conclusão por sistema, sem conter o dado excluído: apenas identificador interno opaco (ou HMAC com chave guardada fora do registro), escopo, instantes e tipo. Porque: o registro não pode reintroduzir o dado pessoal que serve para apagar.
 12. **DEVE** comunicar a eliminação aos destinatários que receberam os dados (processadores, parceiros, serviços de terceiros), exigir confirmação e registrar a resposta; quando impossível ou desproporcional, registrar a justificativa. Porque: a obrigação do controlador não termina na fronteira do sistema.
 13. **DEVE** anexar evidência a cada sub-tarefa concluída (identificador da execução, sistema, escopo, momento, resultado, contagem de itens afetados) e guardar o dossiê do pedido sem dado pessoal além do mínimo. Porque: auditor e titular pedem prova, e a prova não pode ser nova cópia do dado.
-14. **DEVE** checar impedimentos (retenção legal, litígio, obrigação regulatória) antes de executar e registrar a isenção por sub-tarefa, parcial quando só parte dos dados é retida. Porque: excluir dado sob suspensão é violação tão grave quanto reter indevidamente.
-15. **DEVE** usar eliminação criptográfica só com chave isolada por escopo de exclusão, material cifrado de ponta a ponta nas cópias e destruição comprovada de todas as cópias da chave (incluindo backups de chaves). Porque: chave compartilhada entre titulares apaga todos juntos; cópia esquecida da chave desfaz a eliminação.
+14. **DEVE** checar impedimentos (retenção legal, litígio, obrigação regulatória) no momento de executar cada sub-tarefa, pela licença de descarte do [ponto central de suspensões](./04-retencao-legal-e-suspensao-de-descarte.md), e registrar a isenção por sub-tarefa, parcial quando só parte dos dados é retida; quando o impedimento acaba, a sub-tarefa volta a pendente. Porque: excluir dado sob suspensão é violação tão grave quanto reter indevidamente.
+15. **DEVE** usar eliminação criptográfica só com chave isolada por escopo de exclusão, material cifrado de ponta a ponta nas cópias e destruição comprovada de todas as cópias da chave (regra 28). Porque: chave compartilhada entre titulares apaga todos juntos; cópia esquecida da chave desfaz a eliminação.
 16. **DEVERIA** priorizar, no projeto, o desenho que evita cópias: referenciar em vez de copiar, derivar sob demanda, limitar vida de caches e exportações. Porque: cada cópia é uma exclusão a mais a orquestrar.
 17. **DEVERIA** usar um evento de exclusão publicado em canal confiável para que consumidores apaguem suas cópias locais, com confirmação de retorno, e não depender apenas do evento sem rastreio. Porque: consumidor que perde a mensagem mantém o dado; o motor de fluxo precisa detectar a ausência de confirmação.
 18. **DEVERIA** impor, por contrato e por esquema, que consumidores não persistam campos pessoais que não precisem. Porque: o melhor consumidor é o que só guarda referência.
@@ -50,6 +50,10 @@ relacionados: [ciclo-de-vida-dos-dados/01-fundamentos-do-ciclo-de-vida-dos-dados
 23. **EVITAR** usar a chave de cifra de volume ou de banco (de escopo amplo) como ferramenta de exclusão por titular. Porque: destruí-la apaga tudo, não apenas o titular.
 24. **EVITAR** declarar "excluído" ao usuário antes de a camada primária concluir; mas EVITAR também esperar a conclusão de todas as camadas para negar acesso. Porque: acesso deve ser cortado imediatamente (bloqueio e "beyond use"), a eliminação física segue o cronograma.
 25. **EVITAR** reutilizar o identificador do titular excluído para outro titular. Porque: cópias residuais passariam a pertencer, aparentemente, a outra pessoa.
+26. **DEVE** destruir a chave como parte da eliminação, depois de consultar o ponto central de suspensões. Só a **obrigação de reter** o dado (guarda legal, prazo contratual de recuperação, suspensão de descarte, disputa) adia a destruição; a vida residual de um backup não adia. Porque: tornar ilegíveis os backups e réplicas que ainda existem é a finalidade da operação; quando o último deles expira, destruir a chave já não elimina nada.
+27. **DEVE**, quando só parte do que a chave cifra está sob obrigação de reter, segregar essa parte antes: recifrá-la sob chave própria, conferir a leitura e só então destruir a chave original. Se não der para segregar, esperar a obrigação acabar, com o acesso ao restante bloqueado. Porque: destruir a chave sobre dado de guarda obrigatória ou sob suspensão é perda irreversível de prova, e manter tudo por causa de uma parte retém o que devia sumir.
+28. **DEVE** destruir **todas** as cópias da chave: todas as versões, réplicas, material importado ou em custódia, cópias de segurança do serviço de chaves e chaves de dados em cache. Com chave raiz do cliente, que o provedor não pode destruir, destruir a chave intermediária sob controle do provedor e as chaves de dados embrulhadas. Chave de escopo não entra em cópia de segurança que não se possa purgar; se entrou, a eliminação não é declarada concluída enquanto essa cópia existir. Porque: uma cópia restante da chave desfaz a eliminação.
+29. **DEVE** fazer a destruição em dois passos, desabilitar (reversível) e destruir após uma janela curta contada no prazo prometido, repetir a consulta de suspensão antes do segundo passo e deixar uma lápide que impeça recriar chave para o escopo. Porque: a janela é a última chance de desfazer uma eliminação indevida, e uma escrita atrasada sob chave nova traria o dado de volta. A rotação é outro caso: ali a versão antiga é mantida enquanto houver cópia sob ela, porque o objetivo é continuar lendo (regras 10 e 18 de [Gestão de chaves criptográficas](../seguranca-por-design/09-gestao-de-chaves-criptograficas.md)).
 
 ## Decisões
 
@@ -59,11 +63,14 @@ relacionados: [ciclo-de-vida-dos-dados/01-fundamentos-do-ciclo-de-vida-dos-dados
 | Dado reside em muitas cópias ou em repositório que reescreve devagar | Orquestração com registro de sistemas e confirmação por sub-tarefa | Considerar eliminação criptográfica para as cópias de difícil alcance |
 | Evento ou log é imutável e contém dado pessoal | Mover o dado para carga esquecível ou cifrar por escopo e descartar a chave | Se o evento puder nascer sem dado pessoal, é a melhor opção |
 | Titular é identificado por relações (grafo) mesmo sem campos pessoais | Avaliar anonimização real ([Anonimização](./12-anonimizacao.md)); descartar payload não basta | Apagar também as arestas que identificam |
+| Camada bruta de lake contém dado pessoal | Chave por titular ou carga esquecível já na ingestão | Regravar as partições afetadas e expirar os instantâneos que ainda as referenciam, dentro do prazo do pedido |
+| Parte do que a chave cifra tem obrigação de reter | Segregar essa parte sob chave própria e destruir a original (regra 27) | Se não der para segregar, bloquear o acesso e esperar a obrigação acabar |
+| Backups ou réplicas sob a chave ainda não expiraram, sem obrigação de reter | Destruir a chave agora (regra 26) | Não se aplica: a vida residual do backup não adia |
 | Precisa de eliminação por titular, recurso e escopo bem definidos | Chave por escopo (titular, tenant, conversa) e destruição auditável | Se o escopo é indefinido, apagar o dado em vez de cifrar |
-| Cifrar tudo com uma chave de escopo amplo | Não usar para exclusão individual | Reservar para exclusão do escopo inteiro (ex.: encerramento de tenant) |
+| Cifrar tudo com uma chave de escopo amplo | Não usar para exclusão individual | Reservar para exclusão do escopo inteiro (ex.: encerramento de tenant), pelas regras 26 a 29 |
 | Algoritmo de cifra ou chave podem ser quebrados no horizonte de retenção do texto cifrado | Reavaliar: cópias cifradas que sobrevivem têm vida longa; ressifrar ou apagar de fato | Aceitar só se o risco for baixo e documentado |
-| Backups têm retenção finita e conhecida | Deixar expirar e reaplicar exclusões após restore (registro de exclusões) | Se não é possível reaplicar, restringir o uso de restore e documentar |
-| Backup contém dado sob exigência de eliminação imediata (ordem, incidente) | Eliminação criptográfica do backup, se estiver cifrado por escopo | Restringir acesso (inacessível a processamento) e eliminar no ciclo seguinte |
+| Backups têm retenção finita e conhecida | Deixar expirar e reaplicar exclusões após restore (registro de eliminações) | Se não é possível reaplicar, restringir o uso de restore e documentar |
+| Backup contém dado sob exigência de eliminação imediata (ordem, incidente) | Eliminação criptográfica do escopo, se o conteúdo do backup estiver cifrado por escopo | Restringir acesso (inacessível a processamento) e eliminar no ciclo seguinte |
 | Terceiro recebeu o dado | Enviar pedido de eliminação e exigir confirmação | Se for impossível ou desproporcional, registrar a justificativa e o que foi tentado |
 | Há retenção legal sobre parte dos dados | Eliminar o restante, restringir o retido a esse fim e registrar | Se tudo está retido, bloquear uso e agendar a eliminação ao fim da retenção |
 | Mídia física sai de operação | Sanitizar conforme sensibilidade e documentar | Destruir fisicamente quando a sanitização não puder ser verificada |
@@ -81,9 +88,10 @@ relacionados: [ciclo-de-vida-dos-dados/01-fundamentos-do-ciclo-de-vida-dos-dados
 - [ ] Há identificador comum para localizar o titular em todas as cópias.
 - [ ] A entidade "pedido de exclusão" tem estados, sub-tarefas, evidência e prazo.
 - [ ] Logs, eventos e mensagens foram revistos: dado pessoal evitado ou protegido por carga esquecível ou cifra por escopo.
-- [ ] Backups: retenção, rotação e registro de exclusões a reaplicar após restore estão definidos.
+- [ ] Backups: retenção, rotação e registro de eliminações a reaplicar após restore estão definidos.
 - [ ] Os terceiros e seus contratos exigem eliminação e confirmação.
-- [ ] Impedimentos legais são consultados antes da execução.
+- [ ] Impedimentos legais são consultados na execução de cada sub-tarefa e de novo antes de destruir chave.
+- [ ] A chave de escopo tem lápide, janela de destruição e nenhuma cópia que não possa ser purgada.
 - [ ] Sanitização de mídia física está contratada e prevê certificado.
 
 **Ao revisar**
@@ -92,7 +100,7 @@ relacionados: [ciclo-de-vida-dos-dados/01-fundamentos-do-ciclo-de-vida-dos-dados
 - [ ] Sub-tarefa sem confirmação dentro do prazo gera alerta e escalonamento.
 - [ ] Não há caminho que recrie o dado excluído (réplica, reprocessamento, importação, restore).
 - [ ] Chaves usadas para eliminação criptográfica são isoladas por escopo, e suas cópias, inclusive em backup, são destruídas.
-- [ ] O registro de exclusões não contém o dado excluído.
+- [ ] O registro de eliminações não contém o dado excluído, fica fora do domínio restaurado e distingue ordem, conclusão por sistema e anulação.
 - [ ] A verificação de residuais roda e seus achados são tratados.
 - [ ] O dossiê de evidência do pedido existe, é consultável e não duplica dados pessoais.
 - [ ] Teste de restore inclui a reaplicação de exclusões e o resultado é verificado.
@@ -106,9 +114,11 @@ relacionados: [ciclo-de-vida-dos-dados/01-fundamentos-do-ciclo-de-vida-dos-dados
 | "Apagamos" e ninguém sabe dizer em quais sistemas | Registro de sistemas e evidência por sub-tarefa |
 | Dado pessoal em log de aplicação, evento ou mensagem sem estratégia de eliminação | Retirar do payload; carga esquecível; cifra por escopo |
 | Chave única para todos os titulares usada como "eliminação criptográfica" | Chave por escopo de exclusão |
-| Cópia da chave destruída permanece em backup de chaves ou em cache | Inventariar e destruir todas as cópias; rotacionar |
-| Restore em produção sem reaplicar exclusões | Procedimento de restore que reexecuta o registro de exclusões antes de liberar o acesso |
-| Registro de exclusões guarda o CPF, e-mail ou nome do titular em claro | Guardar identificador interno estável ou hash com sal, e escopo |
+| Cópia da chave destruída permanece em backup de chaves ou em cache | Inventariar e destruir todas as cópias; não guardar chave de escopo em cópia que não se possa purgar |
+| Chave mantida até o último backup expirar, "para não perder a restauração" | Destruir na eliminação; só obrigação de reter adia, e sobre a parte segregada |
+| Serviço de chaves cria chave nova para titular já eliminado | Lápide do escopo; a escrita atrasada é descartada |
+| Restore em produção sem reaplicar exclusões | Procedimento de restore que reexecuta o registro de eliminações antes de a aplicação subir |
+| Registro de exclusões guarda o CPF, e-mail ou nome do titular em claro | Guardar identificador interno opaco, ou HMAC com chave fora do registro, e escopo; sal guardado ao lado não impede enumerar |
 | Tarefa de exclusão assíncrona sem confirmação, sem retentativa e sem alerta | Idempotência, retentativa, confirmação e alerta de prazo |
 | Terceiros nunca são avisados | Fluxo de comunicação com confirmação ou justificativa registrada |
 | Backups reescritos manualmente para remover um titular | Expirar, restringir e reaplicar após restore |
@@ -117,71 +127,94 @@ relacionados: [ciclo-de-vida-dos-dados/01-fundamentos-do-ciclo-de-vida-dos-dados
 
 ## Exemplo agnóstico
 
-Pedido de exclusão com sub-tarefas por sistema, evidência e registro para reaplicação após restore.
+Pedido de exclusão com sub-tarefas por sistema, evidência e registro para reaplicação após restore. `registro` é o registro de eliminações do [tópico 11](./11-restore-testado.md) e `autorizar_descarte` é a licença do [tópico 04](./04-retencao-legal-e-suspensao-de-descarte.md); os dois ficam fora do banco que guarda os pedidos.
 
 ```text
 entidade PedidoExclusao:
-  id, escopo (tipo=TITULAR, ref=titular_id), aberto_em, prazo_limite
-  estado: ABERTO | EM_EXECUCAO | CONCLUIDO | CONCLUIDO_COM_ISENCAO | FALHOU
+  id, ordem_id, escopo (tipo=TITULAR, ref=titular_id), aberto_em, prazo_limite
+  estado: ABERTO | EM_EXECUCAO | CONCLUIDO | CONCLUIDO_COM_ISENCAO | CANCELADO
   subtarefas: lista de SubTarefa
 
 entidade SubTarefa:
   sistema, mecanismo (APAGAR | DESCARTAR_CHAVE | REFERENCIA | NOTIFICAR_TERCEIRO)
-  estado: PENDENTE | EM_ANDAMENTO | CONCLUIDA | FALHOU | ISENTA
+  estado: PENDENTE | EM_ANDAMENTO | CONCLUIDA | ISENTA | CANCELADA
   evidencia: { execucao_id, itens_afetados, concluido_em, resultado }
-  motivo_isencao (opcional)
+  isencoes: lista de { itens, impedimento }      // vazia se nada ficou retido
 
-funcao abrir_pedido(titular_id):
-  se existe_retencao_legal(titular_id):
-      isencoes = consultar_retencoes(titular_id)
-  p = novo PedidoExclusao(escopo=titular_id)
-  para cada sistema em registro_de_sistemas.onde_vive(titular_id):
-      p.subtarefas += SubTarefa(sistema, sistema.mecanismo, PENDENTE)
-  para cada terceiro em destinatarios(titular_id):
-      p.subtarefas += SubTarefa(terceiro, NOTIFICAR_TERCEIRO, PENDENTE)
-  registro_de_exclusoes.gravar(id_interno(titular_id), escopo, data_pedido)  // sem dado pessoal
-  bloquear_acesso_imediato(titular_id)
-  publicar("exclusao.solicitada", p.id)
+funcao abrir_pedido(ordem_id, titular_id):       // repetível: mesma ordem_id devolve o mesmo pedido
+  transacao:
+    p = obter ou criar PedidoExclusao(ordem_id, escopo=titular_id)
+    para cada sistema em registro_de_sistemas.onde_vive(titular_id):
+        p.subtarefas += SubTarefa(sistema, sistema.mecanismo, PENDENTE)
+    para cada terceiro em destinatarios(titular_id):
+        p.subtarefas += SubTarefa(terceiro, NOTIFICAR_TERCEIRO, PENDENTE)
+    bloquear_acesso_imediato(titular_id)
+    gravar_saida("exclusao.solicitada", p.id)    // caixa de saída: queda não deixa pedido sem executor
   retornar p
 
-funcao executar(subtarefa):                // idempotente
-  se subtarefa.estado em {CONCLUIDA, ISENTA}: retornar
-  se subtarefa.sistema tem retencao ativa para o escopo:
-      subtarefa.estado = ISENTA; motivo = retencao.id; retornar
-  r = subtarefa.sistema.excluir(subtarefa.escopo)      // pode demorar horas
-  se r.ok:
-      subtarefa.evidencia = r.evidencia
-      subtarefa.estado = CONCLUIDA
-  senao:
-      agendar_retentativa(subtarefa)
+ao consumir "exclusao.solicitada"(p):            // repetível
+  registro.garantir_ordem(p.ordem_id, id_opaco(titular_id), escopo, INICIADA)   // antes de apagar qualquer coisa
+  para cada subtarefa: executar(p, subtarefa)
+
+funcao executar(p, subtarefa):                   // idempotente; erro em qualquer passo agenda retentativa
+  se subtarefa.estado em {CONCLUIDA, ISENTA, CANCELADA}: retornar
+  se registro.anulada(p.ordem_id): subtarefa.estado = CANCELADA; retornar
+  encerrar a licença que uma tentativa anterior deixou aberta, conferindo o que ela apagou   // tópico 04
+  itens = subtarefa.sistema.localizar(p.escopo)
+  guarda = politica.guarda_obrigatoria(itens)    // tópico 03
+  lic = autorizar_descarte(subtarefa.sistema, p.ordem_id, itens - guarda, "pedido_titular")
+  r = subtarefa.sistema.excluir(lic.permitidos)  // pode demorar horas; chave de idempotência = ordem + sistema
+  se r.falhou: agendar_retentativa(subtarefa); retornar      // a licença segue aberta; a retentativa a encerra e pede outra
+  encerrar_licenca(lic, "executada")
+  subtarefa.isencoes = guarda + lic.bloqueados; restringir_uso(subtarefa.isencoes)
+  se isencoes vazio: registro.concluir(p.ordem_id, subtarefa.sistema, agora)
+                                                 // com isenção a ordem segue pendente: um restore a reaplica
+  subtarefa.evidencia = r.evidencia
+  subtarefa.estado = (isencoes vazio ? CONCLUIDA : ISENTA)
+
+ao terminar um impedimento(x):                   // hold liberado ou guarda vencida
+  para cada subtarefa ISENTA por x: estado = PENDENTE; executar de novo
 
 funcao fechar_pedido(p):
-  se todas subtarefas em {CONCLUIDA, ISENTA}:
-      verificar_residuais(p.escopo)   // varredura por identificador em todos os repositorios
-      p.estado = (algum ISENTA ? CONCLUIDO_COM_ISENCAO : CONCLUIDO)
-      dossie.gravar(p, sem_dado_pessoal=true)
-  senao se agora > p.prazo_limite: escalar(p)
+  se existe subtarefa PENDENTE ou EM_ANDAMENTO:
+      se agora > p.prazo_limite: escalar(p)
+      retornar
+  se todas CANCELADAS: p.estado = CANCELADO; retornar
+  residuais = verificar_residuais(p.escopo) - isencoes declaradas - backups ainda na retenção
+  se residuais nao vazio: devolver a PENDENTE as subtarefas dos sistemas achados; alertar; retornar
+  p.estado = (algum ISENTA ? CONCLUIDO_COM_ISENCAO : CONCLUIDO)
+  dossie.gravar(p, sem_dado_pessoal=true)
+  gravar_saida("exclusao.fechada", p.ordem_id)   // o pedido do titular (tópico 15) responde a partir daqui
 
 // carga esquecivel em eventos
 evento PedidoCriado { id, cliente_ref, itens_ref, payload_ref }
 repositorio_payload[payload_ref] = { nome, endereco, ... }   // mutavel, acesso restrito
 excluir(cliente) = repositorio_payload.remover(payload_ref); evento permanece
 
-// cifra por escopo
+// cifra por escopo; estado da chave: ATIVA | DESABILITADA | DESTRUIDA (lápide permanente)
 ao_gravar(dado, titular_id):
-  chave = cofre_de_chaves.obter_ou_criar(escopo=titular_id)
+  chave = cofre_de_chaves.obter_ou_criar(escopo=titular_id)   // atômico; recusa escopo DESABILITADA ou DESTRUIDA
+  se recusado: descartar a escrita; contar(escrita_apos_eliminacao); retornar
   gravar(cifrar(dado, chave))
-eliminar(titular_id):
-  cofre_de_chaves.destruir(escopo=titular_id)   // todas as copias e versoes da chave
+
+eliminar_por_chave(ordem_id, titular_id):        // sub-tarefa DESCARTAR_CHAVE; repetível
+  retidos = guarda obrigatória ou sob suspensão, cifrados por esta chave
+  se retidos nao vazio:
+      se nao segregavel(retidos): bloquear acesso; adiar até o fim da obrigação; retornar
+      recifrar(retidos, chave_propria_da_obrigacao); conferir leitura     // regra 27
+  cofre_de_chaves.desabilitar(titular_id)        // já ilegível, ainda reversível
+  esperar JANELA_CURTA                           // estado persistido, sem bloquear o executor
+  se registro.anulada(ordem_id): cofre_de_chaves.reabilitar(titular_id); retornar
+  lic = autorizar_descarte("cofre", ordem_id, itens ainda só sob esta chave, "pedido_titular")
+  se lic tem bloqueados: encerrar_licenca(lic, "desfeita"); recomeçar pela segregação
+  cofre_de_chaves.destruir(titular_id)           // versões, cópias de segurança, custódia, cache; deixa lápide
+  // raiz do cliente: destruir a intermediária do provedor e as chaves de dados embrulhadas
+  encerrar_licenca(lic, "executada"); registro.concluir(ordem_id, "cofre", agora)
   registrar_evidencia(destruicao_de_chave, titular_id)
 
 // apos restore
-procedimento_restore():
-  restaurar(backup)
-  para cada e em registro_de_exclusoes onde e.data_pedido > backup.data:
-      reaplicar(e)             // executa de novo a eliminacao
-  validar(zero_residuais_dos_titulares_excluidos)
-  liberar_acesso()
+//   reaplicar_eliminacoes e a ordem dos passos estão no tópico 11.
+//   Restauração do serviço de chaves segue o mesmo caminho: a lápide é refeita pelo registro e a chave destruída não volta.
 ```
 
 Cópias e como cada uma é tratada:

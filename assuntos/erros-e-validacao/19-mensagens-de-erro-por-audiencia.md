@@ -194,7 +194,7 @@ Resultado externo para falha corrigível: `{codigo: "ARQUIVO_GRANDE", mensagem: 
 **Artigos/papers**
 
 - MITRE, *CWE-209: Generation of Error Message Containing Sensitive Information* — https://cwe.mitre.org/data/definitions/209.html — embasa: mensagem mínima útil à audiência, detalhe em registro protegido, tratamento interno de exceções, remoção de depuração em produção, consistência para não revelar estado interno.
-- IETF, *RFC 9457: Problem Details for HTTP APIs* — https://www.rfc-editor.org/rfc/rfc9457.html — embasa: título estável e detalhe voltado a corrigir o problema (não depurar), proibição de parsing do detalhe, identificador de ocorrência opaco, não expor rastros de pilha.
+- IETF, *RFC 9457: Problem Details for HTTP APIs* — https://www.rfc-editor.org/rfc/rfc9457.html — embasa: título estável e detalhe voltado a corrigir o problema (não depurar), recomendação de não fazer parsing do detalhe, identificador da ocorrência (`instance`), não expor rastros de pilha.
 
 **Blogs**
 

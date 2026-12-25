@@ -45,7 +45,7 @@ relacionados: [ciclo-de-vida-dos-dados/01-fundamentos-do-ciclo-de-vida-dos-dados
 8. **DEVE** tornar a fonte do subconjunto e da sanitização reprodutível (script ou configuração versionada junto do esquema) e executada por pipeline, não manualmente. Porque: processo manual varia por pessoa e não deixa evidência.
 9. **DEVE** atribuir a toda cópia de produção: dono nominal, finalidade, data de criação, data-limite de vida, classificação e local; e registrá-la no inventário ([Inventário e classificação](./02-inventario-e-classificacao-de-dados.md)). Porque: cópia sem dono e sem prazo nunca é descartada.
 10. **DEVE** dar prazo de vida máximo a cópias (preferencialmente efêmeras, recriadas sob demanda e destruídas ao fim do uso) e descartar com a mesma garantia de eliminação exigida em produção para a classificação do dado. Porque: a exposição cresce com o tempo de existência.
-11. **DEVE** incluir ambientes não produtivos e extrações registradas no escopo das exclusões e dos pedidos de titulares: ou a cópia é sanitizada (e a classe de dado já não é pessoal), ou é recriada a partir de produção após a exclusão, ou recebe a exclusão reaplicada. Porque: o titular pode exigir eliminação em todas as cópias.
+11. **DEVE** incluir ambientes não produtivos e extrações registradas no escopo das exclusões e dos pedidos de titulares: ou a cópia passou no teste de reidentificação de [Anonimização](./12-anonimizacao.md) e deixou de conter dado pessoal, ou é recriada a partir de produção dentro do prazo do pedido, ou recebe a exclusão reaplicada. Trocar identificadores de forma consistente é pseudonimizar: a cópia continua no escopo. Porque: o titular pode exigir eliminação em todas as cópias.
 12. **DEVE** restringir o acesso a cópias com dado real a quem executa o teste ou a análise, com autenticação própria do ambiente (credenciais distintas das de produção) e trilha de auditoria. Porque: quanto maior o número de pessoas, maior a chance de vazamento, e ambientes de teste costumam ter acesso amplo.
 13. **DEVE** neutralizar efeitos externos em ambientes com dado real ou sanitizado: bloquear envio de e-mail, SMS, notificação e integrações reais com terceiros, ou redirecioná-los para destinos de captura. Porque: dados reais de contato em ambiente de teste disparam mensagens reais a titulares.
 14. **DEVE** impedir por política e por controle técnico que dado real de produção seja levado a ferramentas pessoais (máquinas não gerenciadas, serviços de terceiros, assistentes e plataformas de treino de modelos) sem exceção registrada. Porque: são destinos fora do inventário e geralmente sem possibilidade de exclusão.
@@ -73,7 +73,7 @@ relacionados: [ciclo-de-vida-dos-dados/01-fundamentos-do-ciclo-de-vida-dos-dados
 | O dado sensível é chave natural em várias tabelas ou sistemas | Substitua por mapa consistente e determinístico controlado e protegido, gerado na área intermediária | Troque por chave substituta antes de copiar, se o esquema permitir |
 | Há texto livre, anexos, imagens ou áudio | Trate como não sanitizável de forma confiável; exclua do conjunto ou trate com controles de produção | Aplique detecção de entidades com revisão amostral e aceite risco residual documentado |
 | Dado biométrico ou categoria especial | Não copie para fora de produção; use sintético | Exceção só com avaliação formal de impacto e aprovação do responsável |
-| Pedido de exclusão chega e existem cópias não produtivas | Se a cópia é sanitizada de forma irreversível, registre que a classe já não é pessoal; se não é, reaplique a exclusão ou recrie a cópia | Se a cópia não está no inventário, trate como incidente de governança e inventarie |
+| Pedido de exclusão chega e existem cópias não produtivas | Se a cópia passou no teste de reidentificação, com resultado registrado, já não é dado pessoal; se não passou, reaplique a exclusão ou recrie a cópia | Se a cópia não está no inventário, trate como incidente de governança e inventarie |
 | Cópia ultrapassou a data-limite | Descarte automaticamente; exija renovação justificada com novo dono | Registre a exceção com data e quem aprovou |
 | Equipe pede extração avulsa | Exija registro (quem, o quê, para quê, até quando), local controlado e descarte confirmado | Bloqueie exportação em massa nos canais de produção e ofereça consulta auditada |
 | O gerador sintético é treinado em dado real | Audite vazamento por inferência de pertencimento e proteja os registros raros (privacidade diferencial ou exclusão de outliers do treino) | Use geração por regras |
@@ -103,6 +103,7 @@ relacionados: [ciclo-de-vida-dos-dados/01-fundamentos-do-ciclo-de-vida-dos-dados
 
 - [ ] Varredura de dado pessoal no ambiente de teste não encontra valores reais fora do escopo registrado.
 - [ ] Uma amostra da cópia sanitizada foi inspecionada manualmente, inclusive texto livre e colunas novas.
+- [ ] Nenhum identificador de produção (inclusive chave interna e o que foi derivado dela) aparece na cópia, e o instantâneo da área intermediária foi destruído, também após falha.
 - [ ] Teste de reidentificação (junção de quase-identificadores, busca por valores conhecidos de produção) foi feito.
 - [ ] A verificação de integridade referencial do subconjunto passou, sem linhas órfãs.
 - [ ] A cópia mais antiga do ambiente respeita o prazo ou tem exceção vigente.
@@ -122,6 +123,7 @@ relacionados: [ciclo-de-vida-dos-dados/01-fundamentos-do-ciclo-de-vida-dos-dados
 | Ambiente de teste com a mesma senha, chave ou integração de produção | Segredos distintos por ambiente; revogação imediata dos compartilhados |
 | Ambiente "temporário" com 3 anos e dado real | Data-limite obrigatória, descarte automático e renovação justificada |
 | Sanitização feita por e-mail aleatório, mas CPF, endereço e datas reais | Classificar todas as colunas; falhar a cópia em coluna não classificada |
+| Nome e documento trocados, mas o id da conta igual ao de produção | Derivar também as chaves com o segredo da área intermediária |
 | Substituição diferente a cada execução ou em cada tabela | Substituição determinística e consistente entre tabelas e sistemas |
 | Subconjunto com chaves estrangeiras quebradas ou tabelas vazias | Fechamento sobre o grafo, inclusive relações da aplicação; validação de integridade |
 | Texto livre (observações, descrições, conversas) copiado sem tratamento | Excluir do conjunto ou tratar com detecção de entidades e revisão; senão, controles de produção |
@@ -145,14 +147,19 @@ copia = {
   destino: "homologacao.vendas",
   finalidade: "teste de migração de esquema e de desempenho de consulta",
   dono: "equipe-vendas",
-  classificacao: "interna, sem dado pessoal (apos sanitizacao)",
-  criada_em: 2026-12-02, expira_em: 2026-12-16,
+  classificacao: "pessoal pseudonimizado",   # sai do escopo só com o teste de reidentificacao do topico 12
+  situacao: criando,                         # criando -> ativa -> destruida
+  criada_em: 2026-12-02, expira_em: 2026-12-16,   # vida menor que o prazo do pedido de titular, ou exclusao reaplicada
   metodo_descarte: "destruir volume e chaves do ambiente",
   versao_regras_sanitizacao: "v14"
 }
 
+registrar(copia)                                     # antes de qualquer carga: falha no meio também expira
+tentar:                                              # passos 1 a 6; o bloco "finalmente" está no fim
+
 # 1. Área intermediária dentro do perímetro de produção
 snapshot = restaurar_snapshot_para_area_intermediaria(origem)
+reaplicar_eliminacoes(snapshot, ponto = snapshot.instante, registrar = falso)   # tópico 11
 
 # 2. Checagem de cobertura: coluna sem classe falha a geração
 para coluna em esquema(snapshot):
@@ -167,30 +174,36 @@ copiar_inteiras(["produto", "pais"])                 # tabelas de domínio
 tratar_ciclos(regra = "anular referência opcional na borda")
 
 # 4. Sanitização (consistente, determinística)
-mapa_chave  = tabela de substituição gerada com segredo efêmero do pipeline
-cliente.nome        = gerar_nome_ficticio(semente = mapa_chave[cliente.id])
-cliente.documento   = documento_ficticio_valido(semente = mapa_chave[cliente.documento])
-cliente.email       = "u" + cliente.id + "@exemplo.invalido"
-cliente.nascimento  = generalizar_para_mes(cliente.nascimento) deslocar_aleatorio(±15 dias)
+d(campo, valor) = mac(segredo_sanitizacao, campo + valor)   # segredo só na área intermediária, rotacionado,
+                                                     # o mesmo para os sistemas testados juntos; é informação adicional (13)
+novo_id             = d("cliente", cliente.id)       # aplicado em cliente.id e em pedido.cliente_id
+pedido.id, item.pedido_id = d("pedido", pedido.id) ; item.id = d("item", item.id)
+cliente.nome        = gerar_nome_ficticio(semente = d("nome", cliente.id))
+cliente.documento   = documento_ficticio_valido(semente = d("documento", cliente.documento))   # colisão falha no passo 5
+cliente.email       = "u" + novo_id + "@exemplo.invalido"
+cliente.nascimento  = generalizar_para_mes(cliente.nascimento) + deslocar(±15 dias, semente = d("nascimento", cliente.id))
 cliente.observacoes = NULL                           # texto livre removido
-destruir(mapa_chave)                                 # após a geração; o mapa não sai da área intermediária
 
 # 5. Verificações de saída (bloqueiam a publicação)
 assert integridade_referencial(alvo) == 0 órfãos
-assert varredura_dado_pessoal(alvo) == 0 ocorrências
+assert varredura_dado_pessoal(alvo) == 0 ocorrências          # inclusive ids e valores conhecidos de produção
 assert unicidade(documento) e formato(documento) válidos
 assert distribuicao(valor_pedido) dentro de tolerância da produção
 
 # 6. Publicação e neutralização
 carregar(alvo, destino, credenciais = só_deste_ambiente)
 desativar_integracoes_externas(destino); capturar_saidas(destino)
-registrar(copia)
+copia.situacao = ativa
+
+finalmente:
+  destruir(snapshot e área intermediária)            # sucesso ou falha
+  se copia.situacao != ativa: destruir(destino); copia.situacao = destruida
 
 # 7. Ciclo de vida
-a cada dia: para cada copia em inventario onde hoje > expira_em:
-  destruir(copia); registrar_evidencia(copia.id)
-# Exclusão de titular em produção: copia sanitizada irreversivelmente nao contém o titular;
-# copia nao sanitizada (excecao) recebe a exclusao reaplicada no mesmo ciclo do pedido.
+a cada dia: para cada copia em inventario onde situacao != destruida e hoje > expira_em:
+  destruir(copia); copia.situacao = destruida; registrar_evidencia(copia.id)
+# Exclusão de titular em produção: a sub-tarefa "nao produtivo" do pedido (tópico 07) recalcula novo_id na área
+# intermediária, elimina o registro em cada cópia viva e só então conclui; ou destrói e recria a cópia no prazo do pedido.
 ```
 
 Extração avulsa, mesmo esquema:

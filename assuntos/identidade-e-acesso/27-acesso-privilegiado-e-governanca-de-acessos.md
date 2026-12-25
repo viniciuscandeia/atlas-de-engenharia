@@ -246,11 +246,16 @@ scheduler every minute:
 function break_glass(operator, failure_mode, incident_id):
     require failure_mode in DOCUMENTED_EMERGENCIES     -- cada modo tem procedimento próprio
     require strong_hardware_auth(operator)             -- independente do provedor normal
-    session = open_session(emergency_account_of(operator))
-    emit("emergency.used", operator, failure_mode, incident_id)
-    alert(security_oncall, severity=HIGH)
-    if incident_id is null or not open: alert(severity=CRITICAL, reason="uso sem incidente")
-    on_session_end: rotate_credentials(operator); open_review(session, reviewers=peers + central_security)
+    expires_at = now + EMERGENCY_MAX                   -- curto; renovar exige novo uso registrado
+    in transaction on emergency_log:                   -- armazenamento independente do sistema em crise
+        use = append("emergency.used", operator, failure_mode, incident_id, expires_at)
+        enqueue(alert(security_oncall, severity=(incident_id open ? HIGH : CRITICAL), use))
+        schedule(at=expires_at, revoke_session + rotate_credentials(operator), use)
+        schedule(at=expires_at, open_review(use, reviewers=peers + central_security))
+    if the transaction failed: deny                    -- sem registro durável, sem sessão
+    return open_session(emergency_account_of(operator), expires_at)
+    -- alerta não entregue: a fila repete, a sessão não espera
+    -- on_session_end: antecipa a rotação e a revisão já agendadas
 ```
 
 **Revisão periódica**

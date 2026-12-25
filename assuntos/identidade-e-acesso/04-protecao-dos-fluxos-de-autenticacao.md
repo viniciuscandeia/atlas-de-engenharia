@@ -54,9 +54,9 @@ Nenhum dos dois basta sozinho. O mecanismo de contagem em si (balde de fichas, j
 11. **DEVE** impor um teto de falhas consecutivas por autenticador e, ao atingi-lo, desativar aquele autenticador exigindo religação por caminho seguro; o teto deve ser alto o bastante (ordem de dezenas, norma de referência aceita até 100) para que erros humanos não disparem o bloqueio. Porque: a norma de referência define esse teto como limite máximo e o teto alto reduz negação de serviço.
 12. **DEVE** zerar o contador de falhas após autenticação bem-sucedida, sem elevar o nível de garantia da sessão por causa do reset. Porque: usuário legítimo que acerta não deve herdar penalidade.
 13. **DEVE** aplicar limite próprio e mais rígido à verificação de segredos curtos (códigos de uso único, códigos enviados por canal externo, códigos de recuperação) e **NÃO DEVE** zerar a contagem quando um novo código é gerado. Porque: gerar código novo a cada rodada devolveria tentativas ilimitadas ao atacante.
-14. **DEVERIA** preferir atraso progressivo curto (segundos, crescendo) e desafio sobre a tentativa a bloqueio de conta, com no máximo 2 ou 3 degraus antes de exigir verificação mais forte. Porque: o atraso freia automação sem bloquear o titular; escalonamento ilimitado vira bloqueio disfarçado.
+14. **DEVERIA** preferir atraso progressivo curto (segundos, crescendo) e desafio sobre a tentativa a bloqueio de conta, com no máximo 2 ou 3 degraus antes de exigir verificação mais forte. Porque: o atraso freia automação sem bloquear o titular; escalonamento ilimitado vira bloqueio disfarçado. Aplique o atraso recusando a tentativa com o tempo de espera, não segurando a conexão aberta: conexões presas consomem o servidor e não freiam tentativas paralelas.
 15. **DEVERIA** permitir que o titular legítimo saia do estado de limitação por um caminho que o atacante não controla (link enviado ao contato verificado, dispositivo já conhecido, fator forte). Porque: sem saída própria, o bloqueio externo vira negação de serviço.
-16. **DEVERIA** dar peso diferente à falha conforme a origem: tentativa a partir de dispositivo ou rede já associados com sucesso à conta tem limite mais folgado que tentativa de origem nunca vista. Porque: o atacante raramente reproduz o histórico de dispositivos do titular; isso protege o titular mesmo sob bloqueio externo.
+16. **DEVERIA** dar peso diferente à falha conforme a origem: tentativa a partir de dispositivo ou rede já associados com sucesso à conta tem limite próprio e mais folgado que tentativa de origem nunca vista. O dispositivo é reconhecido por um segredo aleatório que o servidor emitiu após login bem-sucedido e guarda como hash, nunca por impressão declarada pelo cliente. Porque: impressão é copiável; o atacante raramente reproduz o histórico de dispositivos do titular; isso protege o titular mesmo sob bloqueio externo.
 17. **EVITAR** bloqueio permanente ou que exija intervenção manual como resposta padrão a falhas. Porque: dá ao atacante uma arma de negação de serviço contra qualquer conta cujo identificador ele conheça.
 18. **EVITAR** bloquear conta em resposta a atividade de recuperação de senha. Porque: o identificador é público para quem inicia a recuperação, então o bloqueio seria acionável por terceiros.
 19. **DEVE** limitar, por conta e por destino, o número de mensagens que os fluxos de cadastro, recuperação e verificação podem disparar (e-mail, SMS, ligação, push). Porque: o fluxo vira canal de assédio e de custo (spam ao titular, fraude de tráfego de SMS) se não houver teto.
@@ -160,48 +160,64 @@ Nenhum dos dois basta sozinho. O mecanismo de contagem em si (balde de fichas, j
 Pseudocódigo do ponto de entrada de login, com resposta uniforme, limitação em camadas e atraso por tentativa.
 
 ```
-constante TETO_POR_AUTENTICADOR = 100          // falhas consecutivas até desativar o autenticador
-constante DEGRAUS_DE_ATRASO     = [0, 2s, 8s]  // no máximo 3 degraus, sem bloqueio da conta
+constante TETO_POR_AUTENTICADOR = 100            // falhas consecutivas até desativar o autenticador
+constante DEGRAUS               = [0, 2s, 8s]    // espera após a 1ª, 2ª e da 3ª tentativa em diante
+constante DEGRAUS_DISPOSITIVO   = [0, 0, 0, 0, 2s, 8s]   // dispositivo reconhecido: folga maior, nunca ilimitada
 constante RESPOSTA_PADRAO       = { status: 401, corpo: "Credenciais inválidas." }
+resposta_de_limite(espera)      = { status: 429, repetir_apos: espera, corpo: "Muitas tentativas. Tente mais tarde." }
 
 função login(requisição):
-  ident   = normalizar(requisição.identificador)
-  origem  = classificar(requisição.endereco, requisição.dispositivo)
+  ident  = normalizar(requisição.identificador)
+  chave  = hash(ident)                           // identificador digitado, exista ou não a conta
+  origem = classificar(requisição.endereco, requisição.dispositivo)
 
-  // 1. limites por origem e por dispositivo, antes de tocar a conta
-  se excedeu(limite_por_origem(origem)) ou excedeu(limite_por_dispositivo(requisição.dispositivo)):
-      registrar_evento("limite_origem", ident_interno(ident), origem)
-      exigir_desafio_ou_atraso(origem)
-      devolver RESPOSTA_PADRAO_DE_LIMITE      // idêntica para conta real e inexistente
+  // 1. limite por origem, antes de tocar a conta
+  se excedeu(limite_por_origem(origem)):
+      registrar_evento("limite_origem", chave, origem)
+      devolver resposta_de_limite(espera_da_origem)
 
-  // 2. mesma quantidade de trabalho com ou sem conta
-  conta = buscar_conta(ident)
-  hash  = conta?.hash_senha ?? HASH_FICTICIO_DE_CUSTO_EQUIVALENTE
-  ok    = verificar_senha(requisição.senha, hash)
+  // 2. reservar a tentativa ANTES de verificar a senha; idêntico para conta real e inexistente
+  conta       = buscar_conta(ident)              // pode ser nula; não muda o caminho
+  dispositivo = buscar_dispositivo(conta?.id, hash(requisição.segredo_dispositivo))
+  se dispositivo existe: (balde, degraus) = ("disp:" + dispositivo.id, DEGRAUS_DISPOSITIVO)
+  senão:                 (balde, degraus) = ("ident:" + chave, DEGRAUS)
+  r = reservar_tentativa(balde, degraus)
+  se r falhou:      devolver { status: 503 }     // sem contador não há login: falha fechado
+  se r.recusada:    devolver resposta_de_limite(r.espera)
+  total = incrementar_e_ler(falhas_consecutivas, conta?.id ?? chave)   // atômico; soma todos os baldes e identificadores da conta
+  se total falhou:  devolver { status: 503 }
 
-  // 3. limitação por conta: só atraso, o bloqueio é do autenticador, não da conta
-  se conta existe:
-      atraso = DEGRAUS_DE_ATRASO[min(conta.falhas_recentes, tamanho-1)]
-      se conta.dispositivo_conhecido(requisição.dispositivo): atraso = 0   // titular legítimo não paga o atraso
-      se atraso > 0: aguardar(atraso)
-      se conta.falhas_consecutivas(autenticador_senha) >= TETO_POR_AUTENTICADOR:
-          desativar_autenticador(conta, senha)          // exige recuperação ou religação
-          notificar(conta, "autenticador_desativado")
-          ok = falso
+  // 3. mesma quantidade de trabalho com ou sem conta
+  senha_ok = verificar_senha(requisição.senha, conta?.hash_senha ?? HASH_FICTICIO_DE_CUSTO_EQUIVALENTE)
 
-  // 4. resultado e telemetria
-  se ok e conta existe:
-      zerar_falhas(conta, autenticador_senha)
-      se senha_em_base_vazada(requisição.senha) ou dispositivo_novo(conta, requisição):
-          exigir_fator_adicional(conta)                 // ver tópico de MFA
-          se dispositivo_novo: notificar(conta, "login_dispositivo_novo")
-      registrar_evento("sucesso", conta.id, origem)
-      devolver sessão
-  senão:
-      se conta existe: incrementar_falhas(conta, autenticador_senha)
-      incrementar_contadores_agregados(origem, ident_hash)   // detecta pulverização e preenchimento
+  // 4. só agora entram existência e estado
+  ok = senha_ok e conta existe e conta.situacao == ATIVA
+       e autenticador(conta, senha).estado == ATIVO e total <= TETO_POR_AUTENTICADOR
+
+  se não ok:
+      se total >= TETO_POR_AUTENTICADOR: desativar_autenticador_uma_vez(conta?.id, senha)
+      incrementar_contadores_agregados(origem, chave)        // detecta pulverização e preenchimento
       registrar_evento("falha", conta?.id, origem, motivo_interno)
-      devolver RESPOSTA_PADRAO                              // mesma resposta, mesmo código, mesmo tamanho
+      devolver RESPOSTA_PADRAO                               // mesma resposta, mesmo código, mesmo tamanho
+
+  zerar(balde); zerar(falhas_consecutivas, conta.id)
+  registrar_evento("senha_correta", conta.id, origem)
+  se senha_em_base_vazada(requisição.senha) ou dispositivo é nulo:
+      devolver exigir_fator_adicional(conta)                 // ver tópico de MFA; aviso e novo segredo de dispositivo só ao concluir
+  devolver criar_sessao(conta)                               // grava só se situacao e versao_credencial não mudaram desde a leitura
+
+// Um único comando atômico no armazenamento: paralelas são enfileiradas pela linha do balde.
+função reservar_tentativa(balde, degraus):
+  se agora < balde.proxima_em: devolver RECUSADA(espera = balde.proxima_em - agora)   // não conta como falha
+  balde.tentativas += 1
+  balde.proxima_em  = agora + degraus[min(balde.tentativas, tamanho(degraus)) - 1]
+  devolver ACEITA
+
+função desativar_autenticador_uma_vez(id_da_conta, tipo_autenticador):
+  em transação:
+      linhas = UPDATE autenticador SET estado = DESATIVADO
+               WHERE conta_id = id_da_conta AND tipo = tipo_autenticador AND estado = ATIVO
+      se linhas == 1: inserir_saida("autenticador_desativado", id_da_conta)   // um aviso por transição; conta nula: 0 linhas
 
 função recuperar_senha(requisição):
   enfileirar(tarefa_envio_se_existir, ident_normalizado)    // assíncrono: tempo independe da existência
@@ -212,12 +228,21 @@ função cadastrar(requisição):
   devolver { status: 202, corpo: "Enviamos um e-mail para continuar." }
 ```
 
+O que acontece em cada caso:
+
+- **N tentativas paralelas:** cada uma reserva sua vez na mesma linha. Passam as que os degraus permitem; as demais são recusadas sem verificar a senha, e nenhuma verificação ocorre fora da contagem do teto.
+- **Conta inexistente:** percorre o mesmo caminho, com os mesmos degraus e as mesmas respostas, inclusive a de limite.
+- **Queda depois da reserva:** a tentativa conta como falha e o próximo sucesso zera a contagem.
+- **Resposta de sucesso perdida:** o usuário tenta de novo com a contagem zerada; a sessão órfã expira por inatividade.
+- **Titular sob ataque:** o dispositivo reconhecido usa balde próprio, sem a espera provocada por terceiros. Se o teto desativar a senha, a saída é a recuperação ou um fator forte (regra 15).
+
 Esquema neutro de contadores (a lógica de balde ou janela fica no assunto de limitação):
 
 ```
-contador_falhas_autenticador(conta_id, tipo_autenticador, consecutivas, atualizado_em)
+balde_tentativas(balde, tentativas, proxima_em)                       // expira após a janela sem uso
+falhas_consecutivas(conta_id ou hash_identificador, tipo_autenticador, total, atualizado_em)
 contador_origem(chave_origem, janela, tentativas, ident_distintos, falhas)
-dispositivo_conhecido(conta_id, impressao, primeiro_uso, ultimo_uso)
+dispositivo_conhecido(id, conta_id, hash_segredo, primeiro_uso, ultimo_uso, revogado_em)
 evento_autenticacao(id, conta_id?, tipo, resultado, motivo_interno, origem, dispositivo, instante)
 ```
 

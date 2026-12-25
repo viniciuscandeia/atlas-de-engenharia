@@ -60,7 +60,7 @@ Uma técnica que cobre só um dos riscos não anonimiza; o parecer conclui que n
 1. **DEVE** tratar anonimização como decisão por conjunto, finalidade e destinatário, com modelo de adversário explícito (quem recebe, que dados auxiliares possui, que recursos tem). Porque: o mesmo conjunto é anônimo para um público e reidentificável para outro.
 2. **DEVE** classificar cada atributo como identificador direto, quase-identificador, sensível ou neutro antes de transformar ([02-inventario-e-classificacao-de-dados](./02-inventario-e-classificacao-de-dados.md)). Porque: a técnica certa depende do papel do atributo; erro de classificação é a falha mais comum.
 3. **DEVE** remover ou transformar todos os identificadores diretos, inclusive os escondidos em texto livre, anexos, metadados de arquivo, nomes de arquivo, logs e imagens. Porque: um identificador residual anula todo o resto.
-4. **DEVE** considerar todos os QIs plausíveis ao medir k; nunca reduzir a lista de QIs para "alcançar" um k maior. Porque: é o erro apontado pelo parecer europeu; o k real é o do conjunto completo de QIs.
+4. **DEVE** considerar todos os QIs plausíveis ao medir k; nunca reduzir a lista de QIs para "alcançar" um k maior. Contar **pessoas distintas** por classe, não linhas, medindo antes de remover o identificador. Porque: reduzir QIs é o erro apontado pelo parecer europeu, e dez linhas da mesma pessoa formam uma classe de tamanho dez que não esconde ninguém.
 5. **DEVE** tratar pseudonimização como dado pessoal: não declarar anonimizado conjunto que preserva chave, tabela de correspondência, identificador estável por pessoa ou hash sem segredo. Porque: mantém ligabilidade e caminho de volta.
 6. **DEVE** testar os três riscos (individualização, ligabilidade, inferência) e registrar o resultado de cada um. Porque: k-anonimato isolado não cobre inferência nem ligabilidade entre liberações.
 7. **DEVE** avaliar o risco com ataque simulado: ligar o conjunto a bases auxiliares realistas que o destinatário poderia obter, e medir a taxa de registros únicos e de acerto. Porque: o risco depende de dados externos que o publicador não controla.
@@ -121,7 +121,7 @@ Uma técnica que cobre só um dos riscos não anonimiza; o parecer conclui que n
 **Ao revisar**
 
 - [ ] Nenhum identificador direto sobrevive (inclusive em texto livre, nomes de arquivo, metadados, logs).
-- [ ] k medido com a lista completa de QIs; menor classe de equivalência reportada; registros únicos contados.
+- [ ] k e l medidos em pessoas distintas, com a lista completa de QIs; menor classe de equivalência reportada; registros únicos contados.
 - [ ] Diversidade do atributo sensível por classe verificada; classes homogêneas tratadas.
 - [ ] Ataque de ligação simulado contra bases auxiliares realistas; taxa de reidentificação registrada.
 - [ ] Os três riscos (individualização, ligabilidade, inferência) avaliados e registrados.
@@ -139,6 +139,7 @@ Uma técnica que cobre só um dos riscos não anonimiza; o parecer conclui que n
 | Identificador substituído por hash simples do documento, e-mail ou telefone | Hash sem segredo é enumerável; usar token com segredo (pseudonimização) ou remover o atributo |
 | Chave de pseudonimização guardada no mesmo ambiente ou equipe que acessa o conjunto "anônimo" | Separar custódia; ou aceitar que é dado pessoal |
 | k escolhido reduzindo a lista de QIs para o número "bater" | Medir k com todos os QIs plausíveis |
+| k calculado sobre linhas em tabela com várias linhas por pessoa | Contar titulares distintos por classe; uma linha por pessoa ou agregar |
 | k-anonimato com classes em que todos têm o mesmo valor sensível | Adicionar l-diversidade ou t-proximidade; fundir ou suprimir classes |
 | Várias versões da mesma base com generalizações distintas publicadas | Fixar uma única liberação ou modelar composição; preferir privacidade diferencial |
 | Série temporal, trajetória ou histórico por usuário liberado "só com ID aleatório" | O padrão é o identificador; agregar ou aplicar privacidade diferencial por pessoa |
@@ -165,22 +166,25 @@ quase_ident = [data_nascimento, cep, sexo, data_atendimento]
 sensivel    = [diagnostico]
 
 # 2. Transformação (liberação única, microdados de baixa dimensionalidade)
-para cada linha:
-    remover(direto)
+# uma linha por paciente: escolher um atendimento ou agregar; histórico por paciente é longitudinal e não sai assim
+base = uma_linha_por(id_paciente, consulta)
+para cada linha de base:
+    remover(nome)                                  # id_paciente fica até o passo 4, só para medir
     data_nascimento  -> faixa_etaria(5 anos); acima de 90 -> "90+"
     cep              -> primeiros 3 dígitos
     data_atendimento -> trimestre (ano-trimestre)
 
 # 3. Medição
 classes = agrupar_por(quase_ident)
-k_real  = min(tamanho(c) para c em classes)
-l_real  = min(valores_distintos(c.diagnostico) para c em classes)
+k_real  = min(contar_distintos(c.id_paciente) para c em classes)
+l_real  = min(contar_distintos(c.diagnostico) para c em classes)   # com uma linha por pessoa
 
 # 4. Correção até atingir o limite aprovado (k >= 10, l >= 3)
 enquanto k_real < K_MIN ou l_real < L_MIN:
     generalizar_mais_um_nivel(atributo_de_maior_cardinalidade)
     ou suprimir(classes_que_violam)
     recalcular(k_real, l_real)
+liberado = remover(base, id_paciente)
 
 # 5. Teste de ataque
 base_auxiliar = cadastro_publico_plausivel
@@ -199,12 +203,12 @@ Variante para estatística recorrente (privacidade diferencial):
 ```
 orcamento_total = epsilon_total             # definido por política, por conjunto de origem
 para cada consulta q (contagem por categoria):
+    debitar atomicamente epsilon_q do orçamento se restante >= epsilon_q; senão recusar q
+                                                # antes de responder: consultas simultâneas não estouram o total
     limitar_contribuicao(cada_pessoa, max=C)    # corte por pessoa, antes de contar
     sens = C                                    # sensibilidade da contagem
     resposta = q(dados) + ruido(escala = sens / epsilon_q)
-    orcamento_total -= epsilon_q
-    se orcamento_total <= 0: recusar novas consultas
-liberar(resposta)                               # pós-processamento não custa ε
+    liberar(resposta)                           # pós-processamento não custa ε
 ```
 
 ## Referências
@@ -217,7 +221,7 @@ liberar(resposta)                               # pós-processamento não custa 
 **Artigos/papers**
 
 - Pierangela Samarati e Latanya Sweeney, *Protecting Privacy when Disclosing Information: k-Anonymity and Its Enforcement through Generalization and Suppression* — https://dataprivacylab.org/dataprivacy/projects/kanonymity/paper3.pdf — embasa: definição de quase-identificador, requisito de k-anonimato, generalização e supressão, dependência da lista completa de QIs.
-- Article 29 Data Protection Working Party, *Opinion 05/2014 on Anonymisation Techniques* (WP216) — https://ec.europa.eu/justice/article-29/documentation/opinion-recommendation/files/2014/wp216_en.pdf — embasa: individualização, ligabilidade e inferência; pseudonimização não é anonimização; limites de generalização e k-anonimato; erros comuns (reduzir QIs, k pequeno).
+- Article 29 Data Protection Working Party, *Opinion 05/2014 on Anonymisation Techniques* (WP216) — https://ec.europa.eu/justice/article-29/documentation/opinion-recommendation/files/2014/wp216_en.pdf — embasa: individualização, ligabilidade e inferência; pseudonimização não é anonimização; limites de generalização e k-anonimato, definido como agrupar com ao menos k outros indivíduos (3.2.1); erros comuns (reduzir QIs, k pequeno).
 - NIST, *SP 800-188: De-Identifying Government Datasets* (2023) — https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-188.pdf — embasa: definições de anonimização × pseudonimização, probabilidades de reidentificação, comitê de revisão de divulgação, k-anonimato, l-diversidade, t-proximidade, privacidade diferencial, dados sintéticos, risco de hash e criptografia de identificadores diretos, aumento do risco ao longo do tempo.
 
 **Blogs**

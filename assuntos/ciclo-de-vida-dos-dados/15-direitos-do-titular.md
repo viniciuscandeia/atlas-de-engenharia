@@ -24,7 +24,7 @@ relacionados: [ciclo-de-vida-dos-dados/01-fundamentos-do-ciclo-de-vida-dos-dados
 | Oposição | Cessar tratamento fundado em base que não seja consentimento (ex.: interesse legítimo) | Marketing direto: oposição prevalece no GDPR. |
 | Restrição de tratamento (GDPR) / bloqueio (LGPD) | Reter o dado sem usá-lo para nada além de guarda | Hipóteses: exatidão contestada, tratamento ilícito sem eliminação desejada, litígio. |
 | Revogação de consentimento | Cessar o tratamento ancorado nesse consentimento; eliminar o que dependia só dele | Deve ser tão fácil quanto conceder. |
-| Revisão de decisão automatizada | Reavaliação por pessoa e explicação dos critérios | LGPD art. 20; GDPR art. 22. |
+| Revisão de decisão automatizada | Reavaliação da decisão e explicação dos critérios | LGPD art. 20: direito à revisão, sem exigir que seja feita por pessoa (o § 3º, que o previa, foi vetado). GDPR art. 22(3): direito a intervenção humana. |
 | Saber com quem houve compartilhamento | Listar entidades destinatárias | LGPD art. 18, VII. |
 
 **Modelo mental.** Um pedido é uma instância de workflow com estado, prazo e dono. Entra por um canal, tem a identidade verificada de forma proporcional, é classificado por tipo de direito, expandido em tarefas por sistema (fan-out), consolidado, revisado por pessoa quando há julgamento (exceção, dado de terceiro) e respondido com evidência. A viabilidade de todo o fluxo depende de uma capacidade anterior: **localizar os dados de uma pessoa em todos os armazenamentos**. Sem inventário e sem chave de correlação, o atendimento vira busca manual e estoura o prazo.
@@ -54,7 +54,7 @@ relacionados: [ciclo-de-vida-dos-dados/01-fundamentos-do-ciclo-de-vida-dos-dados
 17. **DEVE** aplicar as exceções à eliminação (obrigação legal de guarda, exercício de direitos em processo, interesse público, pesquisa, liberdade de expressão) por regra explícita, com decisão registrada, e informar o titular do motivo e da possibilidade de reclamação. Porque: recusa sem motivação é infração, e eliminação cega destrói provas e obrigações de guarda (ver [04-retencao-legal-e-suspensao-de-descarte](./04-retencao-legal-e-suspensao-de-descarte.md)).
 18. **DEVE** executar a eliminação cobrindo bancos transacionais, índices, cache, filas, data lakes, logs com dados pessoais, ferramentas de terceiros e arquivos; para cópias derivadas e backup, aplicar o tópico de propagação (ver [07-propagacao-da-exclusao-e-eliminacao-definitiva](./07-propagacao-da-exclusao-e-eliminacao-definitiva.md)). Porque: eliminar só na tabela principal deixa o dado vivo.
 19. **DEVE** registrar evidência do atendimento sem reter o dado eliminado: tipo, data de recebimento, data da resposta, sistemas tocados, resultado por sistema, decisão e responsável. Porque: o controlador precisa demonstrar conformidade (ver [09-auditoria-de-dados](./09-auditoria-de-dados.md)).
-20. **DEVE** preservar o dado sob pedido em aberto até a resposta, ainda que a retenção vença nesse intervalo (suspender o descarte do dado desse titular enquanto o pedido de acesso corre). Porque: política de retenção curta não pode eliminar o dado antes da entrega.
+20. **DEVE** preservar o dado sob pedido de acesso, confirmação ou portabilidade em aberto até a resposta, ainda que a retenção vença nesse intervalo: suspensão do tipo próprio no ponto central ([04](./04-retencao-legal-e-suspensao-de-descarte.md), regra 24), com vencimento, encerrada na resposta. Ela barra o descarte por prazo, não a eliminação que o próprio titular pediu; havendo os dois pedidos, responda o acesso primeiro. Porque: política de retenção curta não pode eliminar o dado antes da entrega.
 21. **DEVE** calcular o prazo no recebimento, acompanhar com alertas antes do vencimento e escalar; a extensão permitida só vale se o titular for informado dentro do prazo original, com motivo. Porque: a extensão tardia não tem efeito.
 22. **DEVE** limitar abuso do canal sem negar direito: rate limit por identidade e origem, detecção de pedidos em lote automatizados, CAPTCHA acessível, e tratamento de pedido manifestamente infundado ou excessivo por critério documentado, com ônus de demonstração do controlador. Porque: o canal é vetor de engenharia social e de negação de serviço operacional.
 23. **EVITAR** cobrar pelo atendimento: a regra geral é gratuidade. Cobrança ou recusa só em pedido manifestamente infundado ou excessivo, interpretado de forma restrita. Porque: cobrança indevida inviabiliza o exercício do direito.
@@ -79,7 +79,7 @@ relacionados: [ciclo-de-vida-dos-dados/01-fundamentos-do-ciclo-de-vida-dos-dados
 | Prazo não será cumprido | Informe o titular antes do vencimento, com motivo e nova data, dentro do que a lei permite | Responda no prazo |
 | Revogação de consentimento | Cesse o tratamento fundado nele; elimine dados que dependiam só dele; mantenha os que têm outra base e informe qual | Se a revogação é de consentimento de marketing, aplique a supressão imediata |
 | Oposição a tratamento por interesse legítimo | Avalie a prevalência de motivo legítimo e registre; marketing direto cessa sempre | Se procedente, cesse e elimine quando cabível |
-| Decisão automatizada contestada | Encaminhe a revisão por pessoa e explique critérios (resguardados segredos) | Mantenha o registro da decisão original |
+| Decisão automatizada contestada | Reavalie e explique os critérios (resguardados segredos). Revisão por pessoa é exigida no GDPR e é a recomendação deste projeto também sob a LGPD | Mantenha o registro da decisão original |
 
 > Nota (posição minoritária): parte da literatura de engenharia de privacidade defende que a verificação por documento oficial é o padrão mais seguro para pedidos de acesso sem conta. A posição dominante das autoridades europeias é a contrária: proporcionalidade e reaproveitamento da autenticação existente, com documento só por necessidade. O estudo de Di Martino et al. mostra que verificação frágil (identidade forjada com informação falsa ou pública conseguiu acesso completo em 15 de 55 organizações) vaza dados, o que reforça escalonar o fator por risco, sem fixar o mínimo nem o máximo como padrão único.
 
@@ -110,6 +110,7 @@ relacionados: [ciclo-de-vida-dos-dados/01-fundamentos-do-ciclo-de-vida-dos-dados
 - [ ] O pacote de exportação é cifrado, de uso único e expira.
 - [ ] Dados de terceiros foram tratados, com a decisão registrada.
 - [ ] A eliminação deixou cópia derivada ou cache com dado vivo? Um teste busca o titular depois do atendimento.
+- [ ] O pedido de eliminação só é respondido como concluído depois de todos os sistemas concluírem ou declararem isenção, e a suspensão criada pelo pedido de acesso termina.
 - [ ] Prazo e extensão são medidos; alerta antes do vencimento funciona.
 - [ ] Recusas e exceções têm motivo registrado e comunicação ao titular com a via de reclamação.
 - [ ] Contratos com operadores prevêem prazo e interface para pedidos do titular.
@@ -144,9 +145,10 @@ tabela pedido_titular(
   id, tipo,            -- CONFIRMACAO | ACESSO | CORRECAO | ELIMINACAO | PORTABILIDADE
                        -- | OPOSICAO | RESTRICAO | REVOGACAO | REVISAO_DECISAO
   canal, recebido_em, prazo_em, estado,   -- RECEBIDO | VERIFICANDO | EM_EXECUCAO
-                                          -- | REVISAO_HUMANA | RESPONDIDO | RECUSADO
+                                          -- | AGUARDANDO_ACESSO | REVISAO_HUMANA | RESPONDIDO | RECUSADO | DUPLICADO
   id_pessoa,           -- nulo até a verificação
   nivel_verificacao, representante_de,
+  codigo_expira_em, id_original, id_suspensao,
   decisao, motivo, responsavel, respondido_em)
 
 tabela tarefa_pedido(
@@ -157,40 +159,65 @@ tabela evidencia_pedido(id_pedido, sistema, operacao, resultado, quando, quem)
 ```
 
 ```
-funcao receber(canal, conteudo):
+funcao receber(canal, conteudo):                          # repetível por id da mensagem de entrada
   p = criar pedido(tipo = classificar(conteudo), recebido_em = agora())
   p.prazo_em = calcular_prazo(regime_aplicavel, tipo, p.recebido_em)
+  se ja existe pedido aberto do mesmo titular alegado, tipo e janela: p.id_original = ele   # confirmado após verificar
   responder_ao_titular("pedido recebido", p.id)         -- resposta uniforme, sem revelar cadastro
   enfileirar(verificar_identidade, p.id)
 
 funcao verificar_identidade(id):
   p = carregar(id)
   nivel = nivel_exigido(p.tipo, sensibilidade_dos_dados_alcancaveis)
-  se titular autenticado no canal e nivel <= BAIXO: p.id_pessoa = sessao.pessoa
-  senao: enviar_codigo_para_contato_cadastrado(p) ; aguardar(prazo_curto)   -- relógio segue
-  se nao verificado: recusar(p, motivo)                 -- informa titular e via de reclamação
-  senao: expandir(p)
+  se titular autenticado no canal e nivel <= BAIXO: p.id_pessoa = sessao.pessoa ; expandir(p)
+  senao: enviar_codigo_para_contato_cadastrado(p)       -- reenviável
+         p.estado = VERIFICANDO ; p.codigo_expira_em = agora() + prazo_curto   -- estado gravado; ninguém fica esperando
+  -- projete com o relógio correndo; se ele pode parar durante a verificação depende do regime
 
-funcao expandir(p):
-  suspender_descarte(p.id_pessoa, ate = p.respondido_em)        -- tópico 04
-  para cada sistema em inventario.sistemas_com(p.id_pessoa):    -- tópico 02
-    chaves = mapa_correlacao.chaves(p.id_pessoa, sistema)
-    criar tarefa(sistema, operacao_para(p.tipo), chaves)        -- idempotente por (pedido, sistema)
+ao receber codigo(p, codigo):
+  se p.estado = VERIFICANDO e valido(codigo) e agora() < p.codigo_expira_em:
+    p.id_pessoa = dono do contato ; expandir(p)
 
-funcao consolidar(p):
-  se p.tipo em {ACESSO, PORTABILIDADE}:
-    pacote = montar(resultados, esquema_publicado, excluir = lista_de_exclusao(p.tipo))
-    pacote = aplicar_protecao_de_terceiros(pacote)              -- tarja só o trecho afetado
-    se p.tipo == PORTABILIDADE: restringir a dados fornecidos e observados
-    link = publicar_cifrado(pacote, uso_unico = verdadeiro, expira_em = curto)
-    notificar(p.id_pessoa, link)
+funcao expandir(p):                                             -- repetível
+  se p.id_original é pedido aberto da mesma pessoa e tipo: p.estado = DUPLICADO ; retornar
+  se p.tipo em {CONFIRMACAO, ACESSO, PORTABILIDADE}:
+    p.id_suspensao = criar_hold(tipo = pedido_titular, titular = p.id_pessoa,
+                                vence_em = prazo máximo com prorrogação + folga)       -- tópico 04, regra 24
   se p.tipo == ELIMINACAO:
-    para cada tarefa: se excecao(tarefa.dados) -> restringir_uso + decisao_registrada
-                      senao -> eliminar(tarefa)
-    agendar verificar_pos_eliminacao(p.id_pessoa)               -- busca em todos os sistemas
-  registrar evidencia sem conteudo ; p.estado = RESPONDIDO
+    se ha ACESSO ou PORTABILIDADE aberto da mesma pessoa:
+      p.estado = AGUARDANDO_ACESSO ; retornar                   -- consolidar do outro pedido, ou monitorar, retoma
+    abrir_pedido(ordem_id = p.id, p.id_pessoa)                  -- tópico 07 executa, com guarda, isenções e registro
+  senao:
+    para cada sistema em inventario.sistemas_com(p.id_pessoa):  -- tópico 02
+      chaves = mapa_correlacao.chaves(p.id_pessoa, sistema)
+      criar tarefa(sistema, operacao_para(p.tipo), chaves)      -- única por (pedido, sistema)
+  p.estado = EM_EXECUCAO
+
+funcao consolidar(p):                                           -- a cada tarefa concluída, quando o pedido do tópico 07 fecha, e por monitorar; repetível
+  se p.estado != EM_EXECUCAO: retornar
+  se p.tipo == ELIMINACAO:
+    e = pedido de exclusao(ordem_id = p.id)
+    se e.estado nao em {CONCLUIDO, CONCLUIDO_COM_ISENCAO, CANCELADO}: retornar
+    resposta = o que foi eliminado, o que ficou retido, por que e ate quando, e o prazo dos backups
+  senao:
+    se existe tarefa nao concluida: retornar
+    se p.tipo em {ACESSO, PORTABILIDADE}:
+      pacote = montar(resultados, esquema_publicado, excluir = lista_de_exclusao(p.tipo))
+      pacote = aplicar_protecao_de_terceiros(pacote)            -- tarja só o trecho afetado
+      se p.tipo == PORTABILIDADE: restringir a dados fornecidos e observados
+      resposta = publicar_cifrado(pacote, uso_unico = verdadeiro, expira_em = curto)
+    senao: resposta = resultado por sistema
+  registrar evidencia sem conteudo
+  notificar(contato verificado de p, resposta)                  -- na eliminação, guardado só até este envio
+  p.respondido_em = agora() ; p.estado = RESPONDIDO             -- só depois da notificação aceita
+  liberar(p.id_suspensao)
+  para cada pedido AGUARDANDO_ACESSO da mesma pessoa: expandir(pedido)
 
 funcao monitorar():
+  para cada p em VERIFICANDO com codigo_expira_em vencido:
+    reenviar uma vez ; depois recusar(p, "identidade não verificada")   -- informa a via de reclamação
+  para cada p em AGUARDANDO_ACESSO sem acesso aberto: expandir(p)
+  para cada p em EM_EXECUCAO: consolidar(p)             -- recupera chamada perdida
   para cada p com estado aberto:
     se agora() > p.prazo_em - margem: alertar(p.responsavel) ; escalar se necessario
     se prazo prorrogavel e tarefas pendentes: notificar_titular_da_extensao(p) antes do prazo original
@@ -206,7 +233,7 @@ Formato de exportação sugerido: um arquivo por categoria (cadastro, contatos, 
 
 **Artigos/papers**
 
-- EDPB, *Guidelines 01/2022 on data subject rights – Right of access*, versão 2.1, 2023 — https://www.edpb.europa.eu/system/files/2023-04/edpb_guidelines_202201_data_subject_rights_access_v2_en.pdf — embasa: verificação proporcional, uso de autenticação existente, cópia de documento inadequada, busca em todos os sistemas e operadores, dados de terceiros, camadas, prazos e suspensão do relógio, backup, pedidos excessivos.
+- EDPB, *Guidelines 01/2022 on data subject rights – Right of access*, versão 2.1, adotada em 28/03/2023, com correção de 30/05/2024 — https://www.edpb.europa.eu/system/files/2023-04/edpb_guidelines_202201_data_subject_rights_access_v2_en.pdf — embasa: verificação proporcional, uso de autenticação existente, cópia de documento inadequada, busca em todos os sistemas e operadores, dados de terceiros, camadas, prazos e suspensão do relógio durante a verificação de identidade pedida sem demora (§ 159), backup, pedidos excessivos.
 - Article 29 Working Party, *Guidelines on the right to data portability* (WP 242 rev.01), 2017 — https://ec.europa.eu/newsroom/article29/redirection/document/45685 — embasa: escopo (dados fornecidos e observados, não inferidos), formato estruturado e legível por máquina, interoperabilidade, metadados, dados de terceiros, API, segurança na entrega.
 - Di Martino et al., *Personal Information Leakage by Abusing the GDPR Right of Access*, SOUPS 2019 — https://www.usenix.org/conference/soups2019/presentation/dimartino — embasa: o canal de acesso como vetor de engenharia social (15 de 55 organizações vazaram dados com identidade forjada) e a necessidade de política de verificação.
 
@@ -218,4 +245,5 @@ Formato de exportação sugerido: um arquivo por categoria (cadastro, contatos, 
 
 - GDPR, art. 12 — https://gdpr-info.eu/art-12-gdpr/ — embasa: forma, prazo de um mês e extensão, recusa motivada, verificação de identidade, gratuidade, pedido manifestamente infundado ou excessivo.
 - GDPR, art. 17 — https://gdpr-info.eu/art-17-gdpr/ — embasa: hipóteses de eliminação, dever de informar terceiros e exceções.
-- Lei nº 13.709/2018 (LGPD), arts. 15 a 22 — https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm — embasa: catálogo de direitos, prazos de confirmação e acesso, gratuidade, comunicação a agentes com quem houve compartilhamento, exceções de conservação do art. 16, revisão de decisão automatizada.
+- GDPR, art. 22 — https://gdpr-info.eu/art-22-gdpr/ — embasa: direito a intervenção humana na decisão automatizada (22(3)).
+- Lei nº 13.709/2018 (LGPD), arts. 15 a 22 — https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm — embasa: catálogo de direitos, prazos de confirmação e acesso, gratuidade, comunicação a agentes com quem houve compartilhamento, exceções de conservação do art. 16, revisão de decisão automatizada (art. 20, com o § 3º vetado).

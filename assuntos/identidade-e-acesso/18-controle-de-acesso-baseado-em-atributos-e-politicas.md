@@ -41,7 +41,7 @@ relacionados: [identidade-e-acesso/16-fundamentos-de-autorizacao, identidade-e-a
 2. **DEVE** definir explicitamente o algoritmo de combinação e a precedência entre permitir e negar, e documentá-lo junto das políticas. Porque: o mesmo conjunto de políticas produz decisões opostas sob algoritmos diferentes.
 3. **DEVERIA** adotar o padrão dominante: **negar vence permitir**, com negação padrão (nenhuma política aplicável nega). Negações explícitas servem de guarda global (isolamento entre inquilinos, bloqueio de conta suspensa) que nenhuma permissão consegue sobrepor. Porque: torna a segurança monotônica, pois adicionar permissão nunca remove proteção.
 4. **DEVE** tornar o resultado independente da ordem de avaliação das políticas, salvo quando o algoritmo "primeira aplicável" for escolha consciente e documentada. Porque: ordem implícita gera decisões que mudam com um reordenamento de arquivo.
-5. **DEVE** tratar erro de avaliação (atributo ausente, tipo errado, divisão inválida) como resultado distinto, registrá-lo e negar. Porque: política que silenciosamente "não casa" por erro pode abrir permissão alternativa ou esconder negação necessária.
+5. **DEVE** tratar erro de avaliação (atributo ausente, tipo errado, divisão inválida) como resultado distinto, registrá-lo e negar a requisição inteira, mesmo que outra política permita. Porque: política que silenciosamente "não casa" por erro pode abrir permissão alternativa ou esconder negação necessária.
 6. **DEVE** obter atributos de fonte autoritativa, nunca de entrada controlada pelo chamador. Atributo de sujeito vem do provedor de identidade ou do diretório; de recurso, do dono dos dados; de ambiente, da infraestrutura. Porque: atributo mentido pelo cliente transforma a política em enfeite.
 7. **DEVE** definir para cada atributo: autoridade, esquema e tipo, valores permitidos, frescor máximo tolerado, comportamento se ausente e se a fonte estiver indisponível. Porque: sem contrato de atributo a política depende de acaso.
 8. **DEVERIA** separar atributos de **autorização** de atributos de negócio: criar um catálogo curado e nomeado, em vez de ler campos de tabelas e documentos livres. Porque: campos de negócio mudam sem aviso e quebram regras de segurança.
@@ -88,6 +88,8 @@ relacionados: [identidade-e-acesso/16-fundamentos-de-autorizacao, identidade-e-a
 | Negar a menos que permita / permitir a menos que negue | Nunca devolve não aplicável nem indeterminado | Quando o chamador não sabe tratar resultado intermediário; deixe indeterminado visível nos logs |
 
 Conflito em definições de regras que produzem valores diferentes para o mesmo resultado deve ser **erro**, não escolha silenciosa.
+
+> Nota (posição minoritária): há motores de política que descartam a política com erro e decidem com as restantes, para que uma política defeituosa não derrube uma aplicação inteira. Nessa semântica, a guarda de negação que erra some e a permissão vale. Quem usa um motor assim deve recusar no ponto de aplicação toda decisão que venha com erro no diagnóstico, ou escrever a guarda de modo que a ausência do atributo negue (negar quando o atributo não existe ou é diferente de "ativo").
 
 ## Checklist
 
@@ -159,17 +161,18 @@ Avaliação (negar vence, negação padrão, erro vira indeterminado e nega):
 ```
 função decidir(sujeito, ação, recurso, ambiente, politicas):
     permitidas = []; negadas = []; erros = []
-    para p em politicas onde p.alvo.ação casa com ação:
+    para p em politicas:
         tente:
-            se p.condição(sujeito, recurso, ambiente):
+            se p.alvo.ação casa com ação e p.condição(sujeito, recurso, ambiente):
                 (p.efeito == negar ? negadas : permitidas).adicionar(p.id)
         capture ErroDeAvaliação como e:
             erros.adicionar((p.id, e))
-    se negadas não vazio:    resultado = NEGAR,   determinantes = negadas
-    senão se permitidas:     resultado = PERMITIR, determinantes = permitidas
-    senão:                   resultado = NEGAR,   determinantes = []
+    se negadas não vazio:      resultado = NEGAR,    determinantes = negadas
+    senão se erros não vazio:  resultado = NEGAR,    determinantes = ids(erros)   // antes de permitir: a política com erro podia ser a que nega
+    senão se permitidas:       resultado = PERMITIR, determinantes = permitidas
+    senão:                     resultado = NEGAR,    determinantes = []
     registrar(requisição, atributos_usados, versão_politicas, resultado, determinantes, erros)
-    devolver resultado, determinantes
+    devolver resultado, determinantes          // o ponto de aplicação trata exceção ou tempo esgotado como NEGAR
 ```
 
 Casos de teste que a integração contínua deve conter:
@@ -178,13 +181,14 @@ Casos de teste que a integração contínua deve conter:
 teste "suspenso nunca lê":      sujeito.status="suspenso", mesma unidade, habilitação alta -> NEGAR [P1]
 teste "habilitação insuficiente": nivel=1, sensibilidade=2, mesma unidade, ler -> NEGAR []
 teste "atributo ausente":       recurso sem sensibilidade, ler -> NEGAR (erro registrado)
+teste "status ausente":         sujeito sem status, mesma unidade, habilitação alta, ler -> NEGAR (erro em P1)
 teste "exportar sensível fora de dispositivo gerenciado" -> NEGAR [P2]
-propriedade: para toda requisição com status="suspenso", resultado == NEGAR
+propriedade: para toda requisição com status="suspenso" ou sem status, resultado == NEGAR
 ```
 
 Frescor: `sujeito.status` vem do diretório com invalidação por evento e prazo máximo de 60 s; `recurso.sensibilidade` tem prazo de 10 min; `ambiente.dispositivo_gerenciado` vem de verificação assinada na borda.
 
-Pipeline de implantação: mudança em repositório, revisão, validação contra esquema, testes e comparação de decisões entre versões sobre amostra de registros reais, sombra por um período, fração do tráfego, total. Reversão por versão anterior.
+Pipeline de implantação: mudança em repositório, revisão, validação contra esquema, testes e comparação de decisões entre versões sobre amostra de registros reais, sombra por um período, fração do tráfego, total. Reversão publicando o conteúdo anterior com versão nova ([20](./20-arquitetura-de-decisao-de-autorizacao.md), regra 7).
 
 ## Referências
 
@@ -207,7 +211,7 @@ Pipeline de implantação: mudança em repositório, revisão, validação contr
 
 - NIST, *Attribute Based Access Control (projeto)* — https://csrc.nist.gov/projects/attribute-based-access-control — embasa: definição de ABAC, benefício para novos usuários, espectro ACL, papéis, atributos.
 - Cedar, documentação: terminologia — https://docs.cedarpolicy.com/overview/terminology.html — embasa: política com efeito, escopo e condições, templates, esquema, contexto, validação por esquema.
-- Cedar, documentação: autorização — https://docs.cedarpolicy.com/auth/authorization.html — embasa: forbid vence permit, negação por padrão, políticas determinantes, política com erro ignorada e reportada.
+- Cedar, documentação: autorização — https://docs.cedarpolicy.com/auth/authorization.html — embasa: forbid vence permit, negação por padrão, políticas determinantes, política com erro ignorada e reportada no diagnóstico, com a justificativa dessa escolha (nota minoritária; a regra 5 adota o contrário).
 - Open Policy Agent, *Policy Language* — https://www.openpolicyagent.org/docs/policy-language — embasa: negação por padrão via valor padrão, conflito de regras completas como erro, regras parciais cumulativas, rótulos de decisão.
 - Open Policy Agent, *Policy Testing* — https://www.openpolicyagent.org/docs/policy-testing — embasa: testes de política em integração contínua, dados e mocks, testes parametrizados, cobertura.
 - Open Policy Agent, *Policy Performance* — https://www.openpolicyagent.org/docs/policy-performance — embasa: indexação de regras, forma indexável de condições, medição e perfilamento, custo de memória de dados carregados.

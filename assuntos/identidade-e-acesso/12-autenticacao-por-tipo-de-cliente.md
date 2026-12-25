@@ -15,7 +15,7 @@ relacionados: [identidade-e-acesso/09-sessoes, identidade-e-acesso/10-tokens-de-
 
 **Agente de usuário externo** é o navegador do sistema (ou uma aba de navegador integrada ao sistema que roda fora do controle do aplicativo). **Visão web embutida** é um componente de renderização controlado pelo próprio aplicativo: o aplicativo enxerga teclas digitadas, cookies e pode preencher formulários. Por isso, login de terceiros em visão embutida é inaceitável.
 
-**Intermediário no servidor para o navegador (padrão BFF / token handler)**: um componente confidencial, no mesmo site da SPA, executa o fluxo OAuth, guarda os tokens no servidor e associa o navegador a uma sessão por cookie. A SPA chama apenas o intermediário, que anexa o token de acesso ao repassar a chamada à API. Nenhum token chega ao JavaScript. Na classificação do rascunho do grupo de trabalho (hoje publicado como RFC), é o padrão mais seguro; em seguida vem o **backend mediador de tokens** (o servidor obtém os tokens, guarda o de renovação e entrega o de acesso ao navegador), e por último o **cliente puramente no navegador**, exposto a todos os cenários de ataque.
+**Intermediário no servidor para o navegador (padrão BFF / token handler)**: um componente confidencial, no mesmo site da SPA, executa o fluxo OAuth, guarda os tokens no servidor e associa o navegador a uma sessão por cookie. A SPA chama apenas o intermediário, que anexa o token de acesso ao repassar a chamada à API. Nenhum token chega ao JavaScript. Na orientação do IETF para aplicações de navegador (RFC 10017), é o padrão mais seguro; em seguida vem o **backend mediador de tokens** (o servidor obtém os tokens, guarda o de renovação e entrega o de acesso ao navegador), e por último o **cliente puramente no navegador**, exposto a todos os cenários de ataque.
 
 **Por que o armazenamento no navegador não resolve o XSS.** Qualquer script injetado roda com os mesmos privilégios do código legítimo: lê armazenamento persistente, chama a API a partir da origem da aplicação, pode abrir um iframe oculto e executar um novo fluxo de autorização silencioso, e até interceptar canais de mensagem para capturar tokens guardados "em memória". Logo, memória, worker ou armazenamento persistente apenas mudam o esforço do atacante. O que o BFF muda é o que o roubo rende: o atacante consegue usar a sessão enquanto a vítima estiver com a página aberta (proxy de requisições), mas não exfiltra um token reutilizável fora do navegador, e a revogação é uma ação de servidor.
 
@@ -157,16 +157,35 @@ GET /auth/callback?code&state
 
 ANY /api/*   (SPA -> BFF)
     exigir cabecalho_anti_csrf_presente()                    # defesa de CSRF própria
-    s = carregar_sessao(cookie); exigir s.valida
+    s = carregar_sessao(cookie); exigir s.valida e agora() < s.teto_absoluto    else 401
     se s.access vence em < 60s:
-        novos = POST servidor_auth.token {refresh=s.refresh}  # rotação: guardar o novo refresh
-        s = atualizar(s, novos); respeitar teto_absoluto
+        r = renovar_sob_trava(s.id)
+        caso r:
+            ENCERRADA:   apagar_cookie(); responder 401      # a SPA leva o usuário ao login
+            TRANSITORIA: se s.access ja venceu: responder 503   # sem encerrar a sessão; senão segue com o access atual
+            OK(nova):    s = nova
     resposta = encaminhar(requisicao, Authorization="Bearer " + s.access)
     devolver(resposta)
 
+renovar_sob_trava(id):                                       # uma renovação por sessão; as demais esperam e releem
+    se nao adquirir_trava("sessao:" + id, espera=5s, prazo=15s): retornar TRANSITORIA
+    ao sair: liberar_trava
+    s = reler_sessao(id)
+    se s nula ou encerrada:            retornar ENCERRADA
+    se s.access vence em >= 60s:       retornar OK(s)        # outra requisição já renovou
+    novos = POST servidor_auth.token {refresh=s.refresh}, tempo_limite=5s     # menor que o prazo da trava
+    se novos.erro == "invalid_grant":  encerrar_sessao(id); retornar ENCERRADA
+    se novos falhou (rede, 5xx):       retornar TRANSITORIA  # nova tentativa usa o mesmo refresh
+    gravou = UPDATE sessao SET access, refresh = novos WHERE id = id AND refresh = s.refresh AND nao encerrada
+    se gravou == 0:                    revogar(novos.refresh); retornar ENCERRADA     # logout durante a renovação
+    retornar OK(s com novos)                                 # responde só depois de gravar
+
 POST /auth/logout
-    revogar(s.refresh); apagar_sessao(s.id); apagar_cookie()
+    encerrar_sessao(s.id); apagar_cookie()                   # primeiro o estado local, que nega na hora
+    revogar(s.refresh)                                       # com repetição se o servidor de autorização falhar
 ```
+
+Se o BFF cair entre receber e gravar o token novo, a repetição com o token antigo só funciona dentro da tolerância do servidor de autorização ([11](./11-renovacao-e-revogacao-de-credenciais.md), regra 20); fora dela, o usuário entra de novo. A tolerância complementa a trava, não a substitui.
 
 Fluxo de dispositivo (cliente):
 
@@ -208,7 +227,7 @@ cliente: ao receber "credencial_expirada" -> obter token novo, reconectar com ba
 
 - IETF, *OAuth 2.0 for Native Apps* (RFC 8252) — https://www.rfc-editor.org/rfc/rfc8252 — embasa: agente de usuário externo obrigatório, tipos de redirecionamento, PKCE, `state`, segredos e registro.
 - IETF, *OAuth 2.0 Device Authorization Grant* (RFC 8628) — https://www.rfc-editor.org/rfc/rfc8628 — embasa: parâmetros, código de usuário, intervalo, desaceleração, erros e riscos de phishing e força bruta.
-- IETF OAuth WG, *OAuth 2.0 for Browser-Based Applications* (rascunho 27, publicado depois como RFC) — https://datatracker.ietf.org/doc/html/draft-ietf-oauth-browser-based-apps — embasa: padrões BFF, backend mediador e cliente de navegador, ameaças de XSS, regras de cookie e de token de renovação (leitura parcial: primeiros 100000 caracteres).
+- IETF, *OAuth 2.0 for Browser-Based Applications* (RFC 10017, BCP 212, agosto de 2026) — https://www.rfc-editor.org/rfc/rfc10017.html — embasa: padrões BFF, backend mediador e cliente de navegador; ameaças de XSS; cookies do BFF (`Secure` e `HttpOnly` exigidos; `SameSite` estrito, caminho, ausência de domínio e prefixo recomendados); renovação com rotação ou vínculo ao remetente, prazo máximo ou por inatividade, sem estender o prazo original. As regras 9 e 12 são mais estritas que a RFC nos cookies e ao exigir os dois prazos.
 
 **Blogs**
 

@@ -237,7 +237,7 @@ export const agendaParaClinicas = {
         {
           id: 'unicidade-por-inquilino',
           termo: 'Unicidade dentro do inquilino',
-          texto: 'O que é único (CPF, e-mail, número do prontuário) é único dentro de cada clínica, não no sistema todo. Senão, a recusa conta a uma clínica o que existe em outra.',
+          texto: 'O que é único no cadastro do paciente (CPF, e-mail de contato, número do prontuário) é único dentro de cada clínica, não no sistema todo. O e-mail de login é outro caso: é da conta da pessoa, única no sistema. Senão, a recusa conta a uma clínica o que existe em outra.',
         },
       ],
       options: [

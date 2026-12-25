@@ -149,10 +149,13 @@ function bordaAtender(req):
 
 // 2. Serviço intermediário: valida, autoriza, chama o próximo
 function servicoPedidos.criar(req):
+    chamador = autenticarServico(req.conexao)                   // regra 1: quem abriu a conexão, à parte do token
+    se chamador invalido: return 401
     ctx = validar(req.cabecalhos["interno-token"],
-                  emissorConfiavel, audiencia = "dominio-interno",
-                  tipo = "interno", exigir = [assinatura, validade])
+                  emissorConfiavel, audiencia = "dominio-interno",   // exceção à regra 4: token propagado no domínio (ver Decisões)
+                  algoritmos = PERMITIDOS, tipo = "interno", exigir = [assinatura, validade])
     se ctx invalido: return 401                                 // falha fechada
+    se chamador != ctx.ator e chamador nao em autorizadosARepassar("pedidos"): return 403   // token capturado não basta
     se !politica.permite(sujeito = ctx.sujeito, ator = ctx.ator,
                          acao = "criar", recurso = req.pedido): return 403
     // precisa de outra audiência ou delegação explícita:
@@ -168,6 +171,7 @@ function servicoPedidos.criar(req):
 function servicoPedidos.agendarExportacao(ctx, filtro):
     alca = emissor.emitirAlcaDelegacao(                         // opcional: ver Decisões
         solicitante  = identidadeDoServico("pedidos"),
+        executor     = "trabalhador",                           // regra 13: o emissor recusa renovação de qualquer outro
         tokenSujeito = ctx,
         audiencia    = "relatorios", escopo = ["ler-pedidos"],
         renovacoesMax = 6, validade = horas(24))
@@ -176,11 +180,19 @@ function servicoPedidos.agendarExportacao(ctx, filtro):
                     filtro, escopo: ["ler-pedidos"] })          // sem credencial
 
 function trabalhador.executar(msg):
+    se tarefa(msg.tarefa).estado é final: return                // reentrega da mensagem
     alca  = cofre.obter(msg.tarefa)
     token = emissor.renovar(solicitante = identidadeDoServico("trabalhador"),
-                            alca)                               // reavalia política e sujeito atual
-    se token falhou: marcarTarefa(msg.tarefa, "nao-autorizada"); return
+                            alca)                               // confere o executor; reavalia política e sujeito atual
+    se token.erro é transitorio: repetir depois                 // emissor fora do ar: a tarefa espera, sem outra credencial
+    se token recusado:                                          // sujeito sem direito, alça vencida ou renovações esgotadas
+        encerrar(msg.tarefa, "nao-autorizada"); return
     chamar("relatorios", msg.filtro, token)                     // o receptor autoriza sujeito+ator
+    encerrar(msg.tarefa, "concluida")
+
+function encerrar(tarefa, estado):                              // sucesso ou falha definitiva
+    marcarTarefa(tarefa, estado)
+    emissor.revogarAlca(tarefa); cofre.apagar(tarefa)           // idempotentes; varredura periódica cobre queda no meio
     // se não há alça: reautorizar via emissor com sujeitoId (reconsulta) ou executar como ação de sistema
 ```
 

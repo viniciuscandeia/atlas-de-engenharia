@@ -32,8 +32,8 @@ relacionados: [multi-tenancy/01-fundamentos-e-modelos-de-tenancy, multi-tenancy/
 5. **DEVE** vincular o uso da chave ao contexto do tenant (contexto de cifragem autenticado, escopo de política por tenant). Porque: impede que um tenant, ou um bug de roteamento, decifre dado de outro mesmo dentro da mesma chave compartilhada.
 6. **DEVE** conceder ao provedor, na chave do cliente, somente as operações de uso (cifrar, decifrar, gerar chave de dados, descrever). Porque: administrar, apagar ou alterar a política da chave dá ao provedor poderes que o cliente quer reter.
 7. **DEVE** definir e publicar, por escrito, a semântica de revogação da chave do cliente: tempo máximo até o acesso cessar, comportamento da aplicação (erro explícito, não degradação silenciosa), e caminho de restauração. Porque: o cache de chaves determina quanto tempo o acesso persiste após a revogação, e o cliente baseia a decisão de risco nesse número.
-8. **DEVE** tratar a perda ou destruição não intencional da chave como perda do dado, com salvaguardas operacionais (agendamento de exclusão com janela, confirmação em duas etapas, alerta ao tenant). Porque: a revogação é irreversível depois do descarte.
-9. **DEVE** apagar a chave de um tenant só depois que todas as cópias cifradas por ela tiverem passado do período de retenção (backups, réplicas, retenção legal), a menos que essas cópias também sejam destruídas. Porque: destruir a chave antes viola retenção legal e impede restauração legítima.
+8. **DEVE** tratar a perda ou destruição não intencional da chave como perda do dado, com salvaguardas operacionais: desabilitar primeiro (reversível), destruir após janela curta contada no prazo prometido, confirmação em duas etapas, alerta ao tenant. Porque: desabilitar tem volta, destruir não.
+9. **DEVE** destruir a chave do tenant como parte da eliminação, no encerramento. Só a **obrigação de reter** (guarda legal, prazo contratual de recuperação, suspensão de descarte, disputa) adia; backup que ainda não expirou não adia. O que está sob obrigação é segregado antes sob chave própria, e a destruição alcança todas as cópias da chave (com raiz do cliente, a chave intermediária do provedor e as DEKs embrulhadas). As condições e os passos são os de [propagação da exclusão](../ciclo-de-vida-dos-dados/07-propagacao-da-exclusao-e-eliminacao-definitiva.md). Porque: tornar ilegíveis backups e réplicas que ainda existem é a finalidade do descarte; depois que todos expiram, destruir a chave já não elimina nada.
 10. **DEVE** produzir telemetria própria sobre uso de chave por tenant (decifrações, falhas, negações), mesmo quando o log do cliente existir. Porque: cache de chaves reduz a visibilidade no log do serviço de chaves.
 11. **DEVE** definir a evidência de isolamento junto com o controle: inventário de armazenamentos que guardam dado do tenant, trilha de auditoria por tenant, resultado de testes de isolamento, configuração verificável. Porque: cliente e auditor pedem prova, e reconstruir evidência depois é inviável.
 12. **DEVE** estar preparado para um tenant pedir auditoria de seus dados e para listar todos os locais onde dado dele pode estar: bancos, armazenamento de objetos, sistemas de identidade compartilhados, logs, data warehouse, caches, backups. Porque: o escopo de auditoria é o conjunto de armazenamentos, não só o banco principal.
@@ -62,7 +62,7 @@ relacionados: [multi-tenancy/01-fundamentos-e-modelos-de-tenancy, multi-tenancy/
 | Exigência contratual de “instância dedicada” sem base regulatória | Negocie o requisito real (chave, rede, acesso) e atenda com a camada mais leve possível | Ambiente dedicado cobrado como camada premium |
 | Poucos tenants com exigência estrita | Camada premium dedicada (pilha ou partição), mesma versão do compartilhado | Segmento compartilhado com controles adicionais |
 | Muitos tenants no mesmo conjunto de exigências | Segmento (pilha de implantação, região, assinatura) com política comum | Linha de base comum para todos |
-| Cliente quer eliminar o dado e há backups imutáveis | Descarte por destruição da chave do tenant, com janela de segurança | Apagar todas as cópias (inviável em backups imutáveis) |
+| Cliente quer eliminar o dado e há backups imutáveis | Destruição da chave do tenant já na eliminação, em dois passos, com o que está sob obrigação de reter segregado antes | Sem chave por tenant: apagar as cópias vivas, declarar o prazo de expiração dos backups e reaplicar a eliminação em todo restore |
 | Tenant exige que os dados não sejam usados em agregação ou treino | Exclusão técnica do tenant dos pipelines analíticos e registro contratual | Dados agregados ou anonimizados, comunicados ao tenant |
 
 > Nota (posição minoritária): parte da prática prefere uma chave compartilhada com contexto de cifragem e política por tenant, pelo custo menor, e reserva a chave por tenant para quem exige. Uma segunda corrente desconfia de chave hospedada no equipamento do cliente por causa da latência e da disponibilidade. A posição dominante adotada aqui: chave por tenant onde há requisito ou camada de produto, contexto de cifragem no restante, e chave do cliente em serviço de chaves gerenciado.
@@ -103,7 +103,7 @@ Regras de operação das evidências: acesso de administrador de tenant nunca d�
 - [ ] Decidi onde há chave por tenant e onde há contexto de cifragem em chave compartilhada.
 - [ ] Desenhei a hierarquia de chaves (raiz, KEK por tenant, DEK) e o plano de rotação por reembrulho.
 - [ ] Defini a semântica de revogação da chave do cliente, o tempo de cache e o comportamento da aplicação sem a chave.
-- [ ] Defini o processo de descarte por destruição de chave e a janela de segurança.
+- [ ] Defini o processo de descarte por destruição de chave e a janela de segurança: consulta de suspensões, segregação do que é retido, lista de todas as cópias da chave.
 - [ ] Listei todos os armazenamentos com dado de tenant (bancos, objetos, logs, cache, analítico, backups).
 - [ ] Planejei as evidências (inventário, testes, auditoria, log de uso de chave) junto com cada controle.
 - [ ] Estimei o custo incremental de cada camada e o incluí no preço.
@@ -114,7 +114,8 @@ Regras de operação das evidências: acesso de administrador de tenant nunca d�
 - [ ] Nenhuma chave de dados cifra dados de mais de um tenant onde a chave por tenant é prometida.
 - [ ] O provedor não tem permissão de administrar, desabilitar ou apagar a chave do cliente.
 - [ ] Revogar a chave do cliente produz erro explícito e é testado, inclusive com o cache ativo.
-- [ ] Nenhuma chave de tenant é apagada antes de backups, réplicas e retenção legal expirarem ou serem destruídos.
+- [ ] A chave do tenant encerrado é destruída na eliminação, em todas as cópias, e nenhuma é destruída com obrigação de reter ainda vigente sobre dado não segregado.
+- [ ] Tenant com chave destruída não recebe chave nova, nem por escrita atrasada nem por restore.
 - [ ] Teste de isolamento usa o papel e a conexão de produção e cobre restauração por tenant.
 - [ ] Tabelas novas entram classificadas e com política de isolamento (descoberta automática).
 - [ ] Ambientes dedicados rodam a mesma versão do compartilhado e entram no plano de controle único.
@@ -133,7 +134,8 @@ Regras de operação das evidências: acesso de administrador de tenant nunca d�
 | Ambiente dedicado sob medida para cada cliente, com versão própria | Camada de produto, mesma versão, mesmo plano de controle |
 | Provedor com permissão administrativa sobre a chave do cliente | Reduza a política às operações de uso |
 | Cache de chave do cliente sem invalidação, revogação leva horas | TTL curto e verificação de autorização fora de banda para descartar chave em cache |
-| Chave do tenant apagada com backups e retenção legal ainda vigentes | Condicione o descarte ao fim da retenção de todas as cópias |
+| Chave do tenant destruída com retenção legal ou suspensão ainda vigente sobre o dado | Segregue o que é retido sob chave própria antes de destruir |
+| Chave do tenant encerrado mantida até o último backup expirar | Destrua na eliminação: só a obrigação de reter adia |
 | Evidência montada na hora do questionário, com planilhas manuais | Evidência gerada continuamente pelo pipeline e pelo catálogo |
 | Teste de isolamento rodando com conexão privilegiada | Testar com o papel, o pooling e o caminho de produção |
 | Lista manual de tabelas de tenant para os testes | Derivar do schema ou exigir classificação de toda tabela nova |
@@ -160,11 +162,15 @@ tabela tenant_chave
   versao               inteiro
   kek_ref              referência opaca no serviço de chaves
   origem               {plataforma, cliente}
-  estado               {ativa, revogada, agendada_para_destruicao, destruida}
-  destruir_apos        timestamp nulo      -- janela de segurança
+  estado               {ativa, substituida, revogada, desabilitada, destruida}
+                       -- substituida: versão anterior após rotação, ainda decifra
+                       -- destruida: lápide permanente, impede criar chave nova para o tenant
+  estado_anterior      para onde a anulação da ordem volta
+  destruir_apos        timestamp nulo      -- janela curta entre desabilitar e destruir
 
 função cifrar(tenant_id, classe, dado):
-    chave = chave_ativa(tenant_id)                       -- falha explícita se revogada
+    chave = chave_ativa(tenant_id)                       -- só estado ativa; revogada, desabilitada ou destruída: erro,
+                                                         -- nunca cria outra no lugar
     dek = gerar_chave_aleatoria()
     texto_cifrado = cifrar_autenticado(dek, dado, contexto={tenant_id, classe})
     dek_embrulhada = embrulhar(chave.kek_ref, dek, contexto={tenant_id, classe})
@@ -173,7 +179,7 @@ função cifrar(tenant_id, classe, dado):
 
 função decifrar(tenant_id, classe, pacote):
     chave = obter_chave(tenant_id, pacote.versao)
-    se chave.estado em {revogada, destruida}: lançar ErroChaveIndisponivel(tenant_id)
+    se chave é nula ou chave.estado não em {ativa, substituida}: lançar ErroChaveIndisponivel(tenant_id)
     dek = cache_curto.obter(tenant_id, pacote.dek_embrulhada)
     se dek ausente:
         dek = desembrulhar(chave.kek_ref, pacote.dek_embrulhada, contexto={tenant_id, classe})
@@ -186,10 +192,19 @@ função revogar(tenant_id):              -- chamada por evento do cliente ou ve
     cache_curto.invalidar_tenant(tenant_id)
     alertar(tenant_id)
 
-função encerrar_tenant(tenant_id):      -- descarte por destruição de chave
-    exigir(todas_copias_fora_da_retencao(tenant_id) ou copias_destruidas(tenant_id))
-    agendar_destruicao(tenant_id, apos=JANELA_SEGURANCA)
-    -- após a janela: destruir KEKs, marcar "destruida", registrar evidência
+função encerrar_chaves(ordem, tenant_id):   -- passo da remoção do tenant (tópico 08); repetível
+    -- segue eliminar_por_chave de ciclo-de-vida-dos-dados/07, com escopo = tenant
+    se há dado sob obrigação de reter: recifrar sob chave própria da obrigação e conferir a leitura
+        -- não segregável: manter só o acesso bloqueado e adiar até a obrigação acabar
+    para cada versão fora de {desabilitada, destruida}:          -- repetir não reinicia a janela
+        guardar estado_anterior; marcar "desabilitada" com destruir_apos = agora + JANELA_CURTA
+    cache_curto.invalidar_tenant(tenant_id)
+    se a ordem foi anulada: voltar cada versão ao estado_anterior; retornar
+    se agora < destruir_apos: retornar                           -- a próxima execução do job continua daqui
+    repetir a consulta de suspensão de descarte                  -- houve suspensão nova: segregar de novo
+    destruir todas as versões, réplicas e cópias de segurança da chave do tenant
+        -- origem = cliente: destruir a chave intermediária do provedor e as DEKs embrulhadas
+    marcar_estado(tenant_id, "destruida"); registrar conclusão e evidência
 ```
 
 Evidência gerada por tenant: lista de armazenamentos, resultado do teste da matriz de autorização, log de uso de chave, registro de revogação e destruição com carimbo de tempo e ator.
@@ -211,7 +226,7 @@ Evidência gerada por tenant: lista de armazenamentos, resultado do teste da mat
 
 **Sites/guias de referência**
 
-- OWASP, Multi Tenant Security Cheat Sheet — https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html — embasa: chave por tenant quando há exigência de isolamento criptográfico, condição para apagar chave, auditoria por tenant, testes de isolamento (papel, reuso de conexão, restauração por tenant, descoberta de cobertura).
+- OWASP, Multi Tenant Security Cheat Sheet — https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html — embasa: chave por tenant quando há exigência de isolamento criptográfico, chave só destruída quando se pretende eliminar também as cópias cifradas por ela (backups, réplicas e registros sob guarda legal precisam ter saído da retenção), auditoria por tenant, testes de isolamento (papel, reuso de conexão, restauração por tenant, descoberta de cobertura).
 - Microsoft, Azure Architecture Center, Architectural approaches for governance and compliance in multitenant solutions — https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/approaches/governance-compliance — embasa: fronteiras de conformidade (compartilhada, segmentada, dedicada), linha de base comum mais controles por segmento, evidência de conformidade, restrição de pessoal, acesso do tenant aos dados, ciclo de vida, antipadrões.
 - AWS Well-Architected, SaaS Lens, Silo isolation — https://docs.aws.amazon.com/wellarchitected/latest/saas-lens/silo-isolation.html — embasa: silo para conformidade, prós e contras de custo e escala.
 - AWS Well-Architected, SaaS Lens, Tier-based isolation — https://docs.aws.amazon.com/wellarchitected/latest/saas-lens/tier-based-isolation.html — embasa: isolamento como camada de produto premium e mesma versão do ambiente compartilhado.

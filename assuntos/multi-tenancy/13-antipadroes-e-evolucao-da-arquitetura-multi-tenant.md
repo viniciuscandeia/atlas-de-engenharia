@@ -30,8 +30,8 @@ relacionados: [multi-tenancy/01-fundamentos-e-modelos-de-tenancy, multi-tenancy/
 5. **DEVE** expressar diferenças entre tenants como configuração, direitos (entitlements), extensões em pontos definidos ou perfis por tier, nunca como `if tenant == "x"` no código. Porque: condicional por cliente no código é fork disfarçado e acumula-se sem dono. Ver [10](./10-configuracao-e-personalizacao-por-tenant.md).
 6. **NÃO DEVE** tratar instância dedicada por cliente como "já é multi-tenant". Porque: sem plano de controle, automação e código único, o custo operacional cresce linearmente com o número de clientes e as atualizações viram projetos por cliente.
 7. **DEVE** prever o tenant gigante: medir a distribuição de tamanho por tenant, definir o que acontece quando um tenant ultrapassa o limite do recurso compartilhado (mover para implantação própria, particionar dentro do tenant, aplicar tier) e ter a ferramenta de movimentação pronta antes do primeiro caso. Porque: o tenant atípico aparece depois que o modelo está cristalizado, e mover sem ferramenta é migração manual com o cliente mais importante. Ver [05](./05-noisy-neighbor.md), [06](./06-quotas-por-tenant.md) e [07](./07-posicionamento-e-roteamento-de-tenants.md).
-8. **DEVE** escopar toda restrição de unicidade por tenant (par tenant + valor), inclusive e-mail de usuário, nome de recurso, slug e número de documento, e NÃO DEVE devolver mensagens que revelem a existência de um valor em outro tenant. Porque: unicidade global faz o sistema responder "já existe" para um valor que pertence a outro cliente, vazando existência, e impede dois clientes de usarem o mesmo nome legítimo.
-9. **EVITAR** unicidade global quando o identificador precisa ser global por razão técnica (login único, domínio personalizado). Nesses casos, **DEVE** resolver a colisão sem expor quem possui o valor (resposta genérica, verificação por canal fora de banda). Porque: o requisito técnico não justifica a revelação.
+8. **DEVE** escopar por tenant (par tenant + valor) a unicidade dos dados de negócio, como nome de recurso, slug, número de documento e e-mail de contato num cadastro, e NÃO DEVE devolver mensagens que revelem a existência de um valor em outro tenant. Porque: unicidade global faz o sistema responder "já existe" para um valor que pertence a outro cliente, vazando existência, e impede dois clientes de usarem o mesmo nome legítimo. O identificador de login é outro caso: pertence à conta da pessoa, que pode estar em vários tenants, e segue [modelagem de contas e identidades](../identidade-e-acesso/02-modelagem-de-contas-e-identidades.md).
+9. **DEVE**, quando o identificador precisa ser global (conta de login, domínio personalizado), resolver a colisão sem revelar quem possui o valor: resposta igual exista ou não o valor, e prova de posse por canal fora de banda. **EVITAR** unicidade global nos demais casos. Porque: o requisito técnico justifica a unicidade, não a revelação.
 10. **DEVE** construir ferramentas por tenant desde cedo: consultar, suspender, exportar, restaurar, apagar, mover, reprocessar e inspecionar um tenant sem tocar nos outros. Porque: a ausência dessas ferramentas transforma cada pedido de cliente (restaurar dados, excluir conta, investigar lentidão) em intervenção manual de risco sobre dados compartilhados. Ver [08](./08-ciclo-de-vida-do-tenant.md).
 11. **DEVE** propagar o tenant para todo trabalho fora da requisição (filas, jobs agendados, cache, arquivos, buscas, notificações). Porque: o contexto some na fronteira assíncrona e o job processa sem escopo ou com o escopo do último tenant.
 12. **DEVE** incluir o tenant em métricas, logs e rastros desde o início, com cardinalidade controlada. Porque: sem isso o noisy neighbor, o custo por tenant e a investigação de incidente ficam cegos. Ver [11](./11-observabilidade-e-medicao-por-tenant.md).
@@ -49,7 +49,7 @@ relacionados: [multi-tenancy/01-fundamentos-e-modelos-de-tenancy, multi-tenancy/
 21. **DEVE** auditar tudo que guarda estado fora do banco principal (arquivos, índices de busca, caches, filas, segredos, agendamentos, configuração, webhooks) e dar a cada um chave ou espaço de nomes por tenant. Porque: a conversão costuma cobrir o banco e esquecer o resto, onde o vazamento é mais silencioso.
 22. **DEVE** mapear identidade para tenant antes de migrar dados: um usuário pertence a um ou a vários tenants, o tenant é conhecido na autenticação e o contexto é imposto na borda. Ver [03](./03-resolucao-e-propagacao-do-contexto-de-tenant.md).
 23. **DEVE** manter os clientes existentes funcionando durante a conversão, apresentando o serviço compartilhado (identidade, onboarding, métricas) na frente de uma aplicação que ainda pode rodar em silo. Porque: isso entrega valor e feedback cedo e separa a modernização do negócio da modernização da aplicação.
-24. **DEVE** comparar resultados antes e depois da consolidação (contagens, somas de controle, amostras funcionais) por tenant, e manter a instância antiga até o fim de uma janela de retorno. Porque: a consolidação é a etapa em que dados de clientes se misturam fisicamente; o erro precisa ser detectável e reversível.
+24. **DEVE** comparar resultados antes e depois da consolidação (contagens, somas de controle, amostras funcionais) por tenant, e manter a instância antiga até o fim de uma janela de retorno. Antes da troca, voltar é descongelar a antiga e apagar a cópia; depois da primeira escrita no destino, só há volta sem perda com replicação reversa ([07](./07-posicionamento-e-roteamento-de-tenants.md)), ou a perda é declarada e aceita antes. Porque: a consolidação é a etapa em que dados de clientes se misturam fisicamente; o erro precisa ser detectável e reversível.
 25. **EVITAR** reescrita completa como estratégia padrão. Porque: a conversão incremental com a mesma aplicação em silo é viável e preserva o negócio; reescrever só se justifica quando o acoplamento ao tenant único é estrutural. Para o método geral de migração de legado, ver [integracao-e-legado](../integracao-e-legado/).
 
 ### Consolidação de instâncias dedicadas
@@ -95,7 +95,7 @@ relacionados: [multi-tenancy/01-fundamentos-e-modelos-de-tenancy, multi-tenancy/
 - [ ] O tenant está definido (quem é, cardinalidade com usuário e implantação) e o catálogo de tenants existe.
 - [ ] Todo dado, evento, arquivo, cache e segredo tem tenant em sua chave ou espaço de nomes.
 - [ ] O filtro de tenant é imposto de forma centralizada e falha fechado sem contexto.
-- [ ] Unicidades são escopadas por tenant; erros não revelam existência em outro tenant.
+- [ ] Unicidades de dados de negócio são escopadas por tenant; identificador de login é da conta; erros não revelam existência em outro tenant.
 - [ ] Existe plano para o tenant gigante (limite, ferramenta de mover, tier).
 - [ ] Diferenças entre tenants são configuração, direito ou extensão; não há ramificação de código por cliente.
 - [ ] Há um único código-base e uma única automação de implantação, inclusive para dedicados.
@@ -173,20 +173,42 @@ FOREIGN KEY (tenant_id, cliente_id) REFERENCES clientes (tenant_id, id);
 funcao consultar(tabela, predicado):
     t = contexto_atual().tenant
     se t é nulo: erro("sem contexto de tenant")             -- falha fechado
-    retorna executar(tabela, predicado E tenant_id = t)
+    retorna executar(tabela, (predicado) E tenant_id = t)   -- parênteses: um OU no predicado não escapa do filtro
 
 -- Mensagens assíncronas carregam o tenant
-publicar(fila, {tenant: t, corpo: ...})
-consumir(msg): definir_contexto(msg.tenant); processar(msg.corpo)
+publicar(fila, {tenant: t, corpo: ...})                      -- t do contexto; nulo: erro
+consumir(msg):                                              -- canal autenticado: só produtores internos publicam
+    se msg.tenant é nulo ou não existe no catálogo: enviar à fila de erro; retornar
+    se o estado do tenant não permite jobs: adiar ou descartar conforme a matriz do tópico 08; retornar
+    tentar:   definir_contexto(msg.tenant); processar(msg.corpo)     -- idempotente: a entrega pode repetir
+    ao final: limpar_contexto()                             -- inclusive em erro
 
 -- Fase 4: consolidação por ondas
+migracao(instancia_antiga PK, tenant_id, estado)            -- congelada | copiando | verificado | trocado | concluido | abortado
+mapa_chave(tenant_id, tabela, chave_antiga, chave_nova)     -- PK nos três primeiros: repetir reusa a mesma chave
+
 para cada onda em [piloto, grupo_a, grupo_b]:
-    para cada instancia_antiga na onda:
-        congelar_escritas(instancia_antiga)
-        copiar(instancia_antiga → compartilhada, tenant = novo_id)   -- remapeia chaves
-        verificar(contagens, somas_de_controle, amostra_funcional)
-        atualizar tenants.implantacao_id e liberar roteamento
+    para cada instancia_antiga na onda, exceto as já em 'concluido':
+        m = obter_ou_criar(migracao, instancia_antiga)      -- tenant_id gerado uma só vez
+        se m.estado != 'trocado': tentar:                   -- caiu depois da troca: segue direto para o fim
+            congelar_escritas(instancia_antiga); m.estado = 'copiando'
+            para cada tabela, dos pais para os filhos, em lotes:
+                nova = mapa_chave.obter_ou_criar(m.tenant_id, tabela, chave_antiga)
+                inserir na compartilhada com (tenant_id, nova), referências traduzidas pelo mapa;
+                    se já existe: ignorar                   -- retomada não duplica
+            verificar(contagens, somas_de_controle, amostra_funcional); m.estado = 'verificado'
+        se falhar:                                          -- cliente volta a operar onde estava
+            apagar da compartilhada as linhas de m.tenant_id; m.estado = 'abortado'
+            descongelar_escritas(instancia_antiga); parar a onda
+        se m.estado == 'verificado':
+            em uma transação: tenants.implantacao_id = compartilhada; m.estado = 'trocado'
+        iniciar replicação reversa para a antiga, ou registrar a perda aceita em caso de volta
+        liberar roteamento; m.estado = 'concluido'
         manter instancia_antiga somente leitura até o fim da janela de retorno
+    observar a onda antes de iniciar a próxima
+
+-- Voltar depois de 'trocado': congelar o destino, confirmar que a antiga alcançou, trocar o catálogo, liberar.
+-- Sem replicação reversa, as escritas feitas no destino se perdem.
 
 -- Sinais de revisão do modelo (avaliar a cada trimestre)
 alerta se: maior tenant > X% da carga da implantação

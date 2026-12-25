@@ -56,7 +56,7 @@ Um SDL maduro investe na ordem 1, 2, 3, e usa a 3 também como sensor para decid
 
 ### Revisão de código com foco em segurança
 
-13. **DEVE** tornar a revisão por pelo menos uma segunda pessoa obrigatória e não contornável para todo código que chega a produção, inclusive configuração e código de infraestrutura. Porque: um adversário não será dissuadido se puder simplesmente optar por não ser revisado; a revisão funciona como autorização por mais de uma parte.
+13. **DEVE** tornar a revisão por pelo menos uma segunda pessoa obrigatória e não contornável para todo código que chega a produção, inclusive configuração e código de infraestrutura. Única exceção: atualização automática de dependência que cumpra a regra 9 de [cadeia de suprimentos](./13-seguranca-da-cadeia-de-suprimentos.md). Porque: um adversário não será dissuadido se puder simplesmente optar por não ser revisado; a revisão funciona como autorização por mais de uma parte.
 14. **DEVE** exigir que o revisor compreenda a mudança e suas implicações, ou peça esclarecimento. Aprovação sem compreensão é aprovação nula. Porque: revisão por carimbo gera falsa confiança.
 15. **DEVERIA** orientar a revisão por uma lista curta por tipo de mudança: pontos de entrada de dados externos, decisões de autorização, uso de API marcada como insegura, manuseio de segredo, criptografia, serialização, chamada a recurso externo, tratamento de erro e registro de eventos. Porque: sem roteiro, o revisor olha estilo e lógica de negócio e perde o risco.
 16. **DEVERIA** automatizar o que é mecânico (análise estática, detecção de segredo, regras de uso de API insegura) e reservar a atenção humana para lógica, autorização e design. Porque: humano é caro e inconsistente em verificação repetitiva.
@@ -212,21 +212,30 @@ politica producao:
   exigir proveniencia.referencia(artefato)            // a prova se aplica a ESTE artefato
   exigir proveniencia.origem == "esteira-oficial"
   exigir proveniencia.fonte.revisada_por >= 1 pessoa distinta do autor
+                OU atualizacao_automatica_conforme_politica(proveniencia.fonte)   // regra 13
   exigir proveniencia.testes.aprovados == verdadeiro
   exigir proveniencia.varredura.idade_dias <= 7
-  exigir proveniencia.varredura.achados[severidade >= alta] == vazio
-                OU existe excecao_vigente(servico, achado)
+  exigir para todo achado da varredura com severidade >= alta ou em exploracao conhecida:
+                excecao_vigente(servico, achado)
   exigir configuracao.origem == "repositorio-revisado"
   negar artefato com binarios_de_teste
 
 funcao decidir(implantacao):
-  resultado = avaliar(politica[implantacao.ambiente], implantacao)
-  registrar(resultado, implantacao, horario)
+  tentar: resultado = avaliar(politica[implantacao.ambiente], implantacao)
+  em erro: resultado = negado("avaliacao falhou")
   se resultado.negado e implantacao.quebra_de_vidro:
-      alarme_imediato(seguranca)
-      registrar_auditoria(implantacao.responsavel, justificativa)   // revisão posterior obrigatória
-      permitir
+      resultado = quebra_de_vidro(implantacao, resultado)
+  gravou = tentar registrar_auditoria(resultado, implantacao, horario)   // confirmado antes de responder
+  se nao gravou: retornar negado("decisao nao registrada")
   retornar resultado
+
+funcao quebra_de_vidro(implantacao, negativa):         // qualquer erro aqui devolve a negativa original
+  se nao autorizado(autenticado(implantacao.responsavel), "quebra_de_vidro"): retornar negativa
+  se vazia(implantacao.justificativa): retornar negativa
+  se nao (proveniencia.autentica(implantacao.artefato) e proveniencia.referencia(implantacao.artefato)):
+      retornar negativa                                // emergência não dispensa saber o que está sendo implantado
+  alarme_imediato(seguranca, implantacao)              // por fila durável; revisão posterior obrigatória
+  retornar permitido_por_quebra_de_vidro(implantacao.justificativa, negativa.motivos)
 
 // Registro de exceção
 excecao:

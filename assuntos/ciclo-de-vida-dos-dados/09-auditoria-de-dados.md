@@ -184,11 +184,12 @@ Esquema neutro da trilha, com separação entre o que é imutável e o que é pe
 
 ```
 audit_event                      -- append-only; sem UPDATE/DELETE pela aplicação
-  seq               bigint        -- monotônico, sem lacunas por partição
+  partition_key     text          -- partição da cadeia: pequena, em geral a entidade
+  seq               bigint        -- sem lacunas por partição; único (partition_key, seq)
   event_id          uuid
   schema_version    int
   entity_type       text
-  entity_id         text          -- id interno, não pessoal
+  entity_id         text          -- id interno; se for de pessoa, é pseudônimo
   operation         text          -- CREATE | UPDATE | DELETE | RESTORE | STATUS_CHANGE
   actor_id          text          -- estável
   actor_role        text          -- papel exercido no ato
@@ -201,6 +202,7 @@ audit_event                      -- append-only; sem UPDATE/DELETE pela aplicaç
   recorded_at       timestamp       -- servidor, UTC
   changes_plain     json            -- só campos não pessoais: {campo: {old, new}}
   changes_enc_ref   text null       -- ponteiro para valores pessoais cifrados
+  pii_commit        bytes null      -- MAC dos valores pessoais, com chave do titular; entra em this_hash
   prev_hash         bytes           -- resumo do registro anterior
   this_hash         bytes           -- resumo(prev_hash || campos canônicos)
   auth_tag          bytes null      -- assinatura/MAC com chave fora da aplicação
@@ -211,7 +213,13 @@ audit_pii_vault                  -- área separada
   ciphertext        bytes
   nonce             bytes
 
+audit_chain_head                 -- uma linha por partição; é ela que serializa a cadeia
+  partition_key     text pk
+  seq               bigint
+  hash              bytes
+
 audit_anchor                     -- fora do controle do operador da aplicação
+  partition_key     text
   upto_seq          bigint
   root_hash         bytes
   anchored_at       timestamp
@@ -226,21 +234,25 @@ function updateEntity(entity, newValues, ctx):
     old = load(entity)
     save(entity, newValues)
     plain, pii = split(diff(old, newValues), classification)
-    ref = pii.empty ? null : vault.put(encrypt(pii, keyFor(entity.subject)))
-    prev = lastEvent(partition).this_hash
-    ev = {seq: next(), ..., ctx.actor, ctx.reason, ctx.origin, ctx.correlation,
+    ref    = pii.empty ? null : vault.put(encrypt(pii, keyFor(entity.subject)))
+    commit_pii = pii.empty ? null : mac(integrityKeyFor(entity.subject), canonical(pii))
+    head = select audit_chain_head where partition_key = partition for update   -- trava até o commit
+    ev = {partition_key: partition, seq: head.seq + 1, ..., ctx.actor, ctx.reason, ctx.origin, ctx.correlation,
           effective_at: ctx.effectiveAt, recorded_at: serverNow(),
-          changes_plain: plain, changes_enc_ref: ref, prev_hash: prev}
-    ev.this_hash = hash(prev || canonical(ev))
-    insert audit_event ev
+          changes_plain: plain, changes_enc_ref: ref, pii_commit: commit_pii, prev_hash: head.hash}
+    ev.this_hash = hash(head.hash || canonical(ev))
+    insert audit_event ev; update audit_chain_head set seq = ev.seq, hash = ev.this_hash
   commit            -- falha ao gravar ev aborta a mudança (entidade crítica)
+-- custo: escritas da mesma partição ficam em fila. Se a partição for disputada, grave o evento sem
+-- resumo na transação e deixe um escritor único encadear depois, na ordem de confirmação;
+-- o trecho ainda não encadeado não tem proteção contra adulteração.
 
 job every N minutes:
-  root = hash(lastEventsSince(lastAnchor))
-  anchorExternally(root, upto_seq)      -- outro domínio de controle
+  for each partition com eventos novos:
+    anchorExternally(partition, head.seq, head.hash)   -- outro domínio de controle
 
 job daily:
-  verifyChain(from=lastVerified, to=head)      -- recalcula this_hash
+  verifyChain(partition, from=lastVerified, to=head) -- recalcula this_hash, confere seq sem lacuna e, com chave viva, pii_commit
   verifyAnchors()                              -- compara com audit_anchor externo
   reconcile(currentState, replay(audit_event)) -- detecta escrita fora do caminho
 ```
@@ -249,11 +261,12 @@ Reconstituição em data D:
 
 ```
 function stateAt(entityId, D, mode):
-  snapshot = latestSnapshot(entityId, before=D)
+  -- instantâneo é por instante de registro: não serve à vigência, que pode mudar por evento retroativo
+  snapshot = (mode == EFFECTIVE ? empty(seq=0) : latestSnapshot(entityId, before=D))
   events = audit_event where entity_id = entityId
-           and (mode == EFFECTIVE ? effective_at <= D : recorded_at <= D)
+           and (mode == EFFECTIVE ? coalesce(effective_at, recorded_at) <= D : recorded_at <= D)
            and seq > snapshot.seq
-           order by (mode == EFFECTIVE ? effective_at, recorded_at : seq)
+           order by (mode == EFFECTIVE ? (coalesce(effective_at, recorded_at), seq) : seq)
   return replay(snapshot, events)    -- campos pessoais exigem chave viva
 ```
 
@@ -261,12 +274,14 @@ Eliminação de titular:
 
 ```
 function eraseSubject(subjectId):
-  if legalHold(subjectId) or mandatoryRetention(subjectId):
-    keep minimal scope; restrict use; log decision; return
-  destroyKey(keyFor(subjectId))      -- vault passa a ser ilegível
+  -- sub-tarefa da trilha no pedido do tópico 07: a consulta ao ponto central, a segregação do que está
+  -- sob obrigação de reter e a janela de destruição são as de eliminar_por_chave (regras 26 a 29)
+  retained = vault rows sob guarda obrigatória ou suspensão
+  se retained: recifrar sob chave própria da obrigação; restrict use; log decision
+  destroyKey(keyFor(subjectId)); destroyKey(integrityKeyFor(subjectId))   -- o resto do vault fica ilegível
   tombstone vault rows (opcional)
   insert audit_event(op=ERASE_SUBJECT, entity_id=surrogate, reason=request)
-  -- cadeia de resumos intacta; valores pessoais irrecuperáveis
+  -- cadeia intacta: this_hash cobre pii_commit, que não pode ser testado por força bruta sem a chave
 ```
 
 ## Referências

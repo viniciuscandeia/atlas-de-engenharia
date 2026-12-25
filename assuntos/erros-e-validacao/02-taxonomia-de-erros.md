@@ -96,7 +96,7 @@ relacionados: [erros-e-validacao/01-fundamentos-de-erros-e-validacao, erros-e-va
 3. Mapeamento é **muitos para um** e em ponto único. Duas categorias internas podem cair no mesmo status externo; o detalhe diferencia por um par estável (razão, domínio) mais metadados estruturados.
 4. O cliente deve decidir por **status + razão**, nunca por texto de mensagem. Detalhes em [catálogo e formato no contrato da API](../apis-e-contratos/).
 5. Defeito de programação e falha técnica desconhecida viram o mesmo status externo (interno/indisponível, conforme o caso), sem vazar causa. A diferença permanece no log.
-6. Verificação de permissão ocorre antes de revelar existência: sem permissão, a resposta é "sem permissão", não "não encontrado". Ver [mensagens por audiência](./19-mensagens-de-erro-por-audiencia.md).
+6. A resposta a quem não tem permissão não pode variar conforme o recurso exista ou não. Se a permissão é decidida sem consultar o recurso (sobre a coleção ou o pai), responder "sem permissão" nos dois casos; se depende do recurso (dono, inquilino), responder "não encontrado" nos dois casos, com a mesma razão e o mesmo corpo. Ver [apis orientadas a recursos](../apis-e-contratos/03-apis-orientadas-a-recursos.md), [isolamento entre inquilinos](../multi-tenancy/04-garantia-de-isolamento-e-prevencao-de-vazamento.md) e [mensagens por audiência](./19-mensagens-de-erro-por-audiencia.md).
 
 ### Como evitar crescimento descontrolado e a categoria única
 
@@ -160,11 +160,13 @@ Taxonomia mínima do sistema, em dados (tabela de categorias) e em código (clas
 
 ```
 // Tabela de categorias: cada linha existe porque muda ao menos uma decisão
+// externo: conjunto permitido; com mais de uma opção, quem lança escolhe e grava em erro.statusExterno
 CATEGORIAS = {
   DOMINIO:            { retentavel: nunca,      ator: USUARIO_OU_CHAMADOR, alerta: nenhum,        externo: ARGUMENTO_INVALIDO | PRECONDICAO_FALHOU | NAO_ENCONTRADO | JA_EXISTE },
-  ACESSO:             { retentavel: nunca,      ator: CHAMADOR,            alerta: seguranca,     externo: SEM_PERMISSAO | NAO_AUTENTICADO },
+  ACESSO:             { retentavel: nunca,      ator: CHAMADOR,            alerta: seguranca,     externo: SEM_PERMISSAO | NAO_AUTENTICADO | NAO_ENCONTRADO },   // o último oculta a existência
   CONFLITO:           { retentavel: bloco_todo, ator: CHAMADOR,            alerta: nenhum,        externo: CONFLITO },
   COTA:               { retentavel: nunca,      ator: CHAMADOR_OU_OPERADOR,alerta: capacidade,    externo: RECURSO_ESGOTADO },
+  PRAZO:              { retentavel: nunca,      ator: OPERADOR,            alerta: se_persistir,  externo: PRAZO_EXCEDIDO },
   TECNICO_TRANSITORIO:{ retentavel: se_idempotente, ator: OPERADOR,        alerta: se_persistir,  externo: INDISPONIVEL },
   TECNICO_PERMANENTE: { retentavel: nunca,      ator: OPERADOR,            alerta: imediato,      externo: INTERNO },
   TECNICO_DESCONHECIDO:{retentavel: nunca,      ator: OPERADOR,            alerta: imediato,      externo: INTERNO },
@@ -172,36 +174,49 @@ CATEGORIAS = {
   FATAL:              { retentavel: nunca,      ator: OPERADOR,            alerta: imediato,      externo: INTERNO }   // encerra o escopo
 }
 
-// Adaptador da dependência: quem sabe declara persistência
-funcao chamarDependencia(req):
+// Adaptador da dependência: quem sabe declara persistência e se a operação pode ter sido executada
+funcao chamarDependencia(req, prazo):
   tente:
-    retorne cliente.enviar(req)
-  capture falhaDeRede, timeoutDeConexao:
-    lance ErroSistema(categoria = TECNICO_TRANSITORIO, causa = e, operacao = "dep.enviar")
-  capture respostaRecusada r quando r.motivo == "credencial_invalida":
-    lance ErroSistema(categoria = TECNICO_PERMANENTE, causa = r, operacao = "dep.enviar")
-  capture qualquerOutro e:
-    lance ErroSistema(categoria = TECNICO_DESCONHECIDO, causa = e, operacao = "dep.enviar")
+    retorne cliente.enviar(req, tempoLimite = min(LIMITE_POR_TENTATIVA, prazo.restante))
+  capture falhaAoConectar e:                                  // nada foi enviado
+    lance ErroSistema(categoria = TECNICO_TRANSITORIO, resultadoDesconhecido = falso, causa = e, operacao = "dep.enviar")
+  capture tempoEsgotadoNaResposta, conexaoInterrompida e:     // enviado sem resposta: pode ter sido executado
+    lance ErroSistema(categoria = TECNICO_TRANSITORIO, resultadoDesconhecido = verdadeiro, causa = e, operacao = "dep.enviar")
+  capture respostaRecusada e quando e.motivo == "credencial_invalida":
+    lance ErroSistema(categoria = TECNICO_PERMANENTE, resultadoDesconhecido = falso, causa = e, operacao = "dep.enviar")
+  capture ErroDoCliente e:                                    // demais falhas declaradas pela biblioteca cliente
+    lance ErroSistema(categoria = TECNICO_DESCONHECIDO, resultadoDesconhecido = verdadeiro, causa = e, operacao = "dep.enviar")
+  // sem captura do tipo-raiz: defeito deste adaptador sobe como defeito
 
-// Executor de repetição: só lê a marca, nunca adivinha
+// Executor de repetição: só lê as marcas, nunca adivinha
 funcao executarComRepeticao(operacao, ehIdempotente, orcamento, prazo):
-  repita ate orcamento.esgotado ou prazo.expirado:
-    tente: retorne operacao()
+  ultimo = nenhum; desconhecido = falso
+  enquanto verdadeiro:
+    se prazo.expirado:                             // também cobre prazo vencido na chegada
+      lance ErroSistema(categoria = PRAZO, resultadoDesconhecido = desconhecido, causa = ultimo)
+    tente: retorne operacao(prazo)
     capture ErroSistema e:
-      se CATEGORIAS[e.categoria].retentavel == "se_idempotente" e ehIdempotente e prazo.restante > 0:
-        espere(orcamento.proximaEspera())      // mecanismo de espera: ver resiliência
-        continue
-      se e.categoria == CONFLITO: lance e          // repetição do bloco inteiro é feita acima, na transação
-      lance e
-    // DEFEITO e FATAL nem entram: não são capturados aqui
+      ultimo = e
+      desconhecido = desconhecido ou e.resultadoDesconhecido      // uma tentativa anterior pode ter sido executada
+      repetivel = CATEGORIAS[e.categoria].retentavel == "se_idempotente" e ehIdempotente
+      espera = orcamento.proximaEspera()                          // mecanismo de espera: ver resiliência
+      se não repetivel ou prazo.restante <= espera ou não orcamento.consumir(1):
+        lance e.com(resultadoDesconhecido = desconhecido)         // o último erro nunca se perde
+      espere(espera)
+    // DEFEITO e FATAL não são ErroSistema: passam direto. CONFLITO é relançado: quem repete é o dono do bloco transacional
 
 // Fronteira: traduz interna para externa em um único lugar
 funcao traduzirParaCliente(erro):
-  cat = erro.categoria
+  cat = erro.categoria ou DEFEITO                  // o que chega sem categoria é defeito
   registrar(nivel = CATEGORIAS[cat].alerta, categoria = cat, ator = CATEGORIAS[cat].ator, causa = erro.causa, idCorrelacao)
+  se erro.resultadoDesconhecido:                   // o cliente consulta ou repete com a mesma chave, não com pedido novo
+    retorne Resposta(status = statusDe(erro, cat), razao = "RESULTADO_DESCONHECIDO", idCorrelacao)
   se cat em {DEFEITO, FATAL, TECNICO_PERMANENTE, TECNICO_DESCONHECIDO}:
     retorne Resposta(status = INTERNO, razao = "ERRO_INTERNO", idCorrelacao)     // sem vazar causa
-  retorne Resposta(status = erro.externo, razao = erro.razaoEstavel, metadados = erro.metadados)
+  retorne Resposta(status = statusDe(erro, cat), razao = erro.razaoEstavel, metadados = erro.metadados)
+
+funcao statusDe(erro, cat):
+  retorne CATEGORIAS[cat].externo se tem uma só opção, senão erro.statusExterno   // obrigatório ao lançar
 ```
 
 ## Referências
@@ -224,6 +239,7 @@ funcao traduzirParaCliente(erro):
 
 **Sites/guias de referência**
 
-- Google, *AIP-193: Errors* — https://google.aip.dev/193 — embasa: modelo de erro com status canônico, razão e domínio estáveis, metadados estruturados em vez de texto, permissão verificada antes de existência, erros parciais desaconselhados.
+- Google, *AIP-193: Errors* — https://google.aip.dev/193 — embasa: modelo de erro com status canônico, razão e domínio estáveis, metadados estruturados em vez de texto, permissão verificada antes de existência (vale quando a permissão não depende do recurso), erros parciais desaconselhados.
+- IETF, *RFC 9110, HTTP Semantics*, seção 15.5.4 — https://www.rfc-editor.org/rfc/rfc9110.html — embasa: responder "não encontrado" para ocultar a existência de recurso proibido.
 - Google, *AIP-194: Automatic retry* — https://google.aip.dev/194 — embasa: lista de categorias retentáveis e não retentáveis, condições para repetir (sem mudança de estado indesejada, não transacional), aborto de transação repetido em nível superior, cota esgotada geralmente não retentável.
 - Microsoft Learn, *Best practices for exceptions* — https://learn.microsoft.com/en-us/dotnet/standard/exceptions/best-practices-for-exceptions — embasa: tratar só o que é recuperável, evitar exceções em condições comuns (checagem prévia ou forma de tentativa, com a ressalva da corrida), usar tipos padrão, restaurar estado quando a operação não completa.

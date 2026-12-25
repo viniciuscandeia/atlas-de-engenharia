@@ -602,7 +602,7 @@ export const recuperarAConta = {
         },
       ],
       recommended: 'revogar',
-      explanation: ['Esta lição usa a mesma ideia no fim: quando a senha é trocada, as outras sessões são revogadas.'],
+      explanation: ['Esta lição usa a mesma ideia no fim: quando a senha é trocada pelo link, todas as sessões abertas são revogadas.'],
       diff: [],
       hud: {},
       scene: {},
@@ -654,7 +654,7 @@ export const recuperarAConta = {
       recommended: 'link',
       explanation: [
         'O **link de recuperação** prova que quem pede tem acesso ao e-mail da conta, sem que nenhuma senha viaje. Vale pouco tempo e uma vez: se alguém o achar amanhã, ele já não abre nada.',
-        'Ao trocar a senha pelo link, o site revoga as outras sessões da conta. Se a troca foi de um ladrão, ou contra um ladrão, quem estava dentro sai.',
+        'Ao trocar a senha pelo link, o site revoga todas as sessões abertas da conta, e a pessoa entra de novo com a senha nova. Se a troca foi de um ladrão, ou contra um ladrão, quem estava dentro sai.',
       ],
       diff: [
         { op: '+', text: 'E-mail: link que vale 30 min, uma vez' },
@@ -754,7 +754,7 @@ export const recuperarAConta = {
         {
           id: 'link',
           label: 'Link de uso único, de 30 min, no e-mail verificado',
-          consequence: 'O aluno prova que tem acesso ao e-mail, escolhe uma senha nova, e as outras sessões caem.',
+          consequence: 'O aluno prova que tem acesso ao e-mail, escolhe uma senha nova, e todas as sessões abertas caem.',
           hud: {},
         },
         {
@@ -776,7 +776,7 @@ export const recuperarAConta = {
       short: 'Resumo',
       title: 'Uma porta tão boa quanto a outra',
       body: [
-        'O "esqueci a senha" manda um **link de recuperação** curto e de uso único, só para um **contato verificado**, e a troca da senha revoga as outras sessões. Nenhuma senha é lida, enviada ou gerada.',
+        'O "esqueci a senha" manda um **link de recuperação** curto e de uso único, só para um **contato verificado**, e a troca da senha revoga todas as sessões abertas. Nenhuma senha é lida, enviada ou gerada.',
         'A tela responde igual, e no mesmo tempo, para quem é e para quem não é cliente, contra a **enumeração de contas**. Na próxima lição, a senha vaza em outro site, e o clube precisa de algo além dela.',
       ],
       callout: { tone: 'ideia', text: 'Recuperar a conta prova acesso a algo que a pessoa já provou ser dela. Nunca revela a senha.' },
@@ -1190,7 +1190,7 @@ export const autorizacao = {
         {
           id: 'servidor',
           label: 'O servidor só entrega o pedido se ele for da cliente logada',
-          consequence: 'Antes de responder, o servidor compara o dono do pedido com a cliente da sessão. 1044 não é da Ana: a resposta é 403, recusado.',
+          consequence: 'Antes de responder, o servidor compara o dono do pedido com a cliente da sessão. 1044 não é da Ana: a resposta é 404, a mesma de um pedido que não existe, para não contar a ela que o 1044 é de alguém.',
           hud: { visiveis: 0, alheio: 0 },
         },
       ],
@@ -1207,7 +1207,7 @@ export const autorizacao = {
           { link: 'ana-site', kind: 'req' },
           { link: 'site-banco', kind: 'req' },
           { link: 'site-banco', kind: 'res', reverse: true },
-          { link: 'ana-site', kind: 'falha', reverse: true, note: '403' },
+          { link: 'ana-site', kind: 'falha', reverse: true, note: '404' },
         ],
       },
       objetivo: 1,

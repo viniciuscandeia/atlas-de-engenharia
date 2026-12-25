@@ -175,7 +175,7 @@ export const inquilinoEIsolamento = {
         {
           id: 'coluna-do-inquilino',
           termo: 'Coluna do inquilino',
-          texto: 'A academia em **toda** tabela de dados das academias, obrigatória, primeira na chave primária ("academia, id"), nas chaves estrangeiras e nos índices compostos. O e-mail do aluno é único dentro da academia, não no sistema todo. Ficam de fora só as tabelas globais: as pessoas e os vínculos de cada pessoa com cada academia.',
+          texto: 'A academia em **toda** tabela de dados das academias, obrigatória, primeira na chave primária ("academia, id"), nas chaves estrangeiras e nos índices compostos. O e-mail de contato do aluno é único dentro da academia; o de login fica na tabela global de pessoas, único no sistema. Ficam de fora só as tabelas globais: as pessoas e os vínculos de cada pessoa com cada academia.',
           formas: ['colunas do inquilino'],
         },
         {
@@ -2259,13 +2259,13 @@ export const ondeMoraCadaCliente = {
       title: 'Mudar a rede de banco com o sistema no ar',
       body: [
         'Para **mover um inquilino sem parar**: copiar as linhas da rede para o banco novo, enquanto ela segue usando o comum; acompanhar as mudanças que chegam durante a cópia e aplicá-las também; quando faltar pouco, pausar as escritas da rede por segundos, trocar a linha do catálogo e retomar. As outras 599 nem percebem.',
-        'Se a pausa estoura o prazo (uma transação longa, por exemplo), a mudança desiste e a rede fica onde estava, para tentar à noite. Enquanto a rede está "movendo" no catálogo, o App ignora o cache e o banco antigo recusa escritas dela.',
+        'Se a pausa estoura o prazo (uma transação longa, por exemplo), a mudança desiste e a rede fica onde estava, para tentar à noite. Enquanto a rede está "movendo" no catálogo, o App ignora o cache. Depois da troca, o banco antigo recusa leituras e escritas dela: quem chegar com o endereço velho consulta o catálogo de novo, em vez de ver dado parado.',
       ],
       conceitos: [
         {
           id: 'mover-inquilino-sem-parar',
           termo: 'Mover um inquilino sem parar',
-          texto: 'Copiar, acompanhar as mudanças durante a cópia, pausar as escritas por segundos e trocar o catálogo. Durante a troca, o App ignora o cache do catálogo e o banco antigo recusa escritas do cliente. Se a pausa estoura o prazo, desiste, e o cliente fica onde estava.',
+          texto: 'Copiar, acompanhar as mudanças durante a cópia, pausar as escritas por segundos e trocar o catálogo. Durante a troca, o App ignora o cache do catálogo; depois dela, o banco antigo recusa leituras e escritas do cliente. Se a pausa estoura o prazo, desiste, e o cliente fica onde estava.',
         },
       ],
       callout: { tone: 'ideia', text: 'A coluna da academia em toda tabela, da primeira lição, é o que torna possível copiar só as linhas da rede.' },
@@ -2290,7 +2290,7 @@ export const ondeMoraCadaCliente = {
       title: 'Quem mais vai para o dedicado?',
       body: [
         'Depois da rede, três academias grandes pediram o mesmo. O **critério para ir ao dedicado** é regra escrita, não reclamação: mais de **25%** da carga do banco comum por 2 semanas, ou contrato que exige e paga. Nenhuma das três passa de 4%.',
-        'O contrato também pede **restaurar um inquilino só**. No banco dedicado, é a volta a um ponto no tempo do módulo 04, só da rede: ≈40 min. No comum, restaura-se o backup inteiro à parte e copiam-se as linhas da academia: ≈6 h, com ela só para leitura enquanto isso.',
+        'O contrato também pede **restaurar um inquilino só**. No banco dedicado, é a volta a um ponto no tempo do módulo 04, só da rede: ≈40 min. No comum, restaura-se o backup inteiro à parte e copiam-se as linhas da academia: ≈6 h, com ela só para leitura enquanto isso. Nos dois casos, o que foi apagado a pedido depois da cópia é apagado de novo antes de a academia voltar a usar.',
       ],
       conceitos: [
         {

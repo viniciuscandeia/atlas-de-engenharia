@@ -97,7 +97,7 @@ Código-fonte e **histórico** do repositório (apagar no último commit não ap
 14. **DEVE** testar a credencial nova antes de promovê-la e ter plano de recuperação caso a promoção falhe. Porque: promover credencial não testada derruba o sistema e a antiga pode já estar inválida.
 15. **DEVE** fazer o consumidor recarregar o segredo atualizado (por sinal, observação do arquivo ou nova busca), sem depender de reinício acidental. Porque: atualizar o valor no cofre não atualiza a cópia em memória de processos em execução.
 16. **DEVE** exercitar a rotação e a revogação regularmente, inclusive o caminho de emergência. Porque: procedimento nunca executado falha sob pressão.
-17. **DEVE** definir a ordem de resposta a um segredo exposto: revogar, rotacionar, remover/limpar, investigar uso e registrar. Porque: remover o texto sem revogar deixa a credencial viva.
+17. **DEVE** definir a ordem de resposta a um segredo exposto: revogar, rotacionar, investigar uso, remover/limpar preservando evidência e registrar. Porque: remover o texto sem revogar deixa a credencial viva, e limpar antes de investigar apaga o rastro do uso indevido.
 18. **DEVE** tratar como comprometido todo segredo que apareceu em repositório, registro, chamado ou artefato, mesmo que por minutos e mesmo em repositório privado. Porque: cópias, clones e raspagem automática tornam a janela de exposição imensurável.
 19. **DEVE** bloquear segredos antes do commit (verificação local) e depois do push (varredura no servidor e na esteira), cobrindo também o histórico completo ao ativar a varredura. Porque: a prevenção barata na origem evita a resposta cara; a varredura tardia pega o que a local deixou passar.
 20. **DEVE** impedir que segredos entrem em registros: marcar campos sensíveis como tipos opacos que se mascaram ao serializar, filtrar no ponto de saída do log e nunca registrar cabeçalhos de autenticação, corpos de requisição de login ou strings de conexão. Porque: registros são amplamente legíveis, retidos por muito tempo e replicados.
@@ -208,20 +208,37 @@ ao_encerrar: cofre.revogar(cred.lease_id)                              # revoga�
 ### Rotação com credencial dupla, sem indisponibilidade
 
 ```
-# Orquestrador de rotação
+# Orquestrador de rotação. As duas funções rodam sob a mesma trava exclusiva por segredo.
+# Todo erro é auditado e alertado; o estado fica no cofre, e a próxima execução retoma dali.
 function rotacionar(segredo):
-    nova = gerar_aleatorio_criptografico(tamanho = segredo.tamanho)
-    destino.adicionar_credencial(segredo.id, nova)           # agora destino aceita antiga e nova
-    teste = destino.autenticar(nova)
-    se teste falhou:
+    se cofre.versao(segredo.id, "anterior") existe:
+        return concluir_rotacao(segredo)                     # a rotação passada ainda não terminou
+    nova = cofre.versao(segredo.id, "pendente")
+    se nova não existe:
+        nova = gerar_aleatorio_criptografico(tamanho = segredo.tamanho)
+        cofre.gravar_versao(segredo.id, nova, estado = "pendente")   # antes do destino: queda não deixa credencial órfã
+    destino.garantir_credencial(segredo.id, nova)            # idempotente; o destino passa a aceitar as duas
+    se destino recusou autenticar(nova):                     # destino fora do ar é erro, não recusa: retomar depois
         destino.remover_credencial(segredo.id, nova)
-        alertar("rotação falhou: antiga continua válida")
+        cofre.descartar(segredo.id, "pendente")
+        auditar("rotacao_falhou", segredo.id, quem, quando); alertar("rotação falhou: a atual continua válida")
         return
-    cofre.gravar_versao(segredo.id, nova, estado = "atual")
+    cofre.promover(segredo.id)                               # atômico: atual -> anterior, pendente -> atual
+    auditar("rotacao_promovida", segredo.id, quem, quando)
     notificar_consumidores(segredo.id)                       # recarregam sem reiniciar
-    esperar_ate(todos_consumidores_na_versao(nova) ou limite)
-    destino.remover_credencial(segredo.id, antiga)           # só depois de migrar
-    auditar("rotacao", segredo.id, quem, quando)
+
+function concluir_rotacao(segredo):                          # tarefa periódica
+    anterior = cofre.versao(segredo.id, "anterior")
+    se anterior não existe: return
+    atrasados = consumidores_fora_da_versao_atual(segredo.id)   # quem não respondeu conta como atrasado
+    se atrasados não vazio:
+        notificar_consumidores(segredo.id)                   # repetir é inócuo; cobre queda logo após a promoção
+        se passou o limite desde a promoção: alertar("consumidores atrasados", atrasados)
+        return                                               # a anterior continua válida; removê-la à força só em incidente
+    destino.remover_credencial(segredo.id, anterior)         # idempotente
+    se destino não recusou autenticar(anterior): alertar("credencial anterior ainda aceita"); return
+    cofre.descartar(segredo.id, "anterior")
+    auditar("rotacao_concluida", segredo.id, quem, quando)
 ```
 
 ### Tipo opaco para evitar vazamento em registro
@@ -232,7 +249,9 @@ class Segredo:
     method revelar() -> valor              # chamada explícita e rara
     method para_texto() -> "***"           # toda serialização/log devolve máscara
 
-log.info("conectando", usuario = u, senha = Segredo(s))   # saída: senha=***
+config = { usuario: u, senha: Segredo(s) }
+log.info("conectando", usuario = u)        # o segredo não é passado ao registro
+texto(config)                              # serialização acidental: { usuario: u, senha: *** }
 ```
 
 ### Ordem de resposta a segredo exposto

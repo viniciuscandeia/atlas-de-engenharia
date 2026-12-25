@@ -54,9 +54,9 @@ Por que é o padrão: (1) o dado em volume não trafega até o serviço de chave
 5. **DEVE** dar a cada chave uma única finalidade (cifrar dados, embrulhar chaves, autenticar mensagens, assinar) e um identificador único com versão. Porque: reuso entre finalidades cria ataques cruzados e impede política de acesso precisa.
 6. **DEVE** gravar, junto a cada texto cifrado ou DEK embrulhada, o identificador e a versão da chave que a produziu. Porque: sem isso rotação, migração e destruição seletiva são impossíveis.
 7. **DEVE** definir período criptográfico e limite de uso por volume para cada classe de chave, com base em análise de risco, e documentar. Porque: uso excessivo sob a mesma chave enfraquece a cifra e aumenta o dano de um vazamento.
-8. **DEVE** rotacionar KEKs em cronograma e imediatamente após incidente suspeito; a rotação gera nova versão e passa a cifrar/embrulhar com ela, mantendo as versões antigas disponíveis para decifrar até que nada dependa delas. Porque: rotação sem retenção das versões antigas destrói dado.
+8. **DEVE** rotacionar KEKs em cronograma e imediatamente após incidente suspeito; a rotação gera nova versão e passa a cifrar/embrulhar com ela, mantendo as versões antigas disponíveis para decifrar até que nada dependa delas, nem cópia de segurança (regra 10). Porque: rotação sem retenção das versões antigas destrói dado.
 9. **DEVE** entender que rotacionar a KEK não troca as DEKs nem renova o limite de uso delas; trocar a DEK exige recifrar o dado. Porque: comprometimento de DEK não é mitigado por rotação de KEK.
-10. **DEVE** reembrulhar todas as DEKs sob a nova KEK antes de destruir a KEK anterior. Porque: destruir antes deixa DEKs órfãs e dados perdidos.
+10. **DEVE**, na rotação, reembrulhar todas as DEKs sob a nova versão da KEK e manter a versão anterior sem embrulhar, mas ainda capaz de desembrulhar, até expirar a última cópia de segurança, réplica atrasada ou arquivo que contenha DEK embrulhada por ela; na dúvida, não destruir a versão. Porque: a tabela viva sem DEKs antigas não prova que os backups não as tenham, e restaurar um deles sem a versão devolve dado que ninguém decifra. A destruição deliberada de chave para eliminar dados é outra operação: atinge as cópias de propósito, todas as versões de uma vez, e segue a regra 18 e [Propagação da exclusão e eliminação definitiva](../ciclo-de-vida-dos-dados/07-propagacao-da-exclusao-e-eliminacao-definitiva.md).
 11. **DEVE** separar funções: quem administra chaves (criar, rotacionar, agendar destruição) não é quem as usa (embrulhar, decifrar), e nenhum humano vê chave em claro. Porque: reduz abuso interno e limita o impacto de uma credencial roubada.
 12. **DEVE** restringir a destruição de chaves a poucas identidades dedicadas, exigir janela de espera recuperável e alertar em todo agendamento, cancelamento e efetivação. Porque: destruição de chave é irreversível e equivale a apagar todos os dados sob ela.
 13. **DEVE** registrar toda operação sobre chaves (criação, uso, rotação, mudança de política, destruição) com identidade, momento, chave e contexto, e guardar o registro fora do alcance de quem opera as chaves. Porque: sem trilha não há investigação de comprometimento nem prova de destruição. Ver [Trilha de auditoria e detecção](./16-trilha-de-auditoria-e-deteccao.md).
@@ -70,7 +70,7 @@ Por que é o padrão: (1) o dado em volume não trafega até o serviço de chave
 21. **DEVERIA** rotacionar de forma automática, com a rotação transparente aos chamadores (identificador lógico estável, versão resolvida no decifrar). Porque: rotação manual falha por esquecimento.
 22. **DEVERIA** recifrar de forma incremental (sob demanda na leitura, ou em lote de baixa prioridade) quando for preciso trocar DEKs ou aposentar uma versão. Porque: recifrar tudo de uma vez causa pico de carga e janela de risco.
 23. **DEVERIA** limitar o cache de DEK em claro a memória do processo, com tempo de vida curto e tamanho máximo, e zerar na expiração. Porque: cache reduz latência e custo de chamadas, mas aumenta a janela de exposição e atrapalha a revogação rápida.
-24. **DEVERIA** tratar a destruição como processo em dois passos: desabilitar (reversível), observar uso residual durante a janela, e só então destruir. Porque: descobre dependências esquecidas antes da perda irreversível.
+24. **DEVERIA** tratar a destruição como processo em dois passos: desabilitar (reversível), observar uso residual durante a janela, e só então destruir; na rotação, o primeiro passo só começa depois de cumprida a regra 10. Porque: descobre dependências esquecidas antes da perda irreversível.
 25. **EVITAR** chave única para todo o sistema ou para todos os tenants. Porque: o raio de impacto é total e a destruição seletiva é impossível.
 26. **EVITAR** guardar a chave (ou a KEK que a protege) no mesmo local, backup ou domínio de falha dos dados que ela cifra. Porque: quem obtém o dado obtém a chave.
 27. **EVITAR** escrow (custódia) de chaves de assinatura; fazer escrow apenas de chaves de cifragem quando a recuperação for requisito. Porque: cópia de chave de assinatura destrói o não repúdio.
@@ -86,7 +86,7 @@ Por que é o padrão: (1) o dado em volume não trafega até o serviço de chave
 | Ameaça dominante é comprometimento de software ou operador de nuvem | Módulo de hardware com chave não exportável; avaliar chave sob controle do cliente | Serviço de chaves em software com isolamento forte |
 | Cliente exige controle sobre a própria chave | Chave controlada pelo cliente (KEK externa) com validação, tratamento de revogação e SLA explícito | Chave por cliente gerenciada por você, com política e auditoria visíveis ao cliente |
 | Requisito de apagar dados de um titular ou tenant, inclusive em cópias de segurança | Destruição criptográfica com KEK na granularidade do apagamento | Apagamento físico convencional com expurgo de backups |
-| Rotação da KEK por política | Nova versão de material; reembrulhar DEKs de forma incremental; manter versões antigas | Nova chave lógica e migração de chamadores (quando o serviço não versiona material) |
+| Rotação da KEK por política | Nova versão de material; reembrulhar DEKs de forma incremental; manter as versões antigas enquanto houver cópia de segurança sob elas (regra 10) | Nova chave lógica e migração de chamadores (quando o serviço não versiona material) |
 | Rotação da DEK exigida (suspeita de vazamento, limite de uso) | Recifrar o dado sob nova DEK, incremental e priorizando os dados mais sensíveis | Aceitar e documentar se a DEK é por objeto e o objeto é imutável e de baixo risco |
 | Chave de assinatura | Período curto, publicação do identificador da chave, sem escrow | Rotação com período de sobreposição para verificadores |
 | Chave comprometida | Revogar, parar de proteger dado novo, gerar nova, recifrar o que ela protegia, investigar via trilha | Se só a KEK vazou mas DEKs não, reembrulhar; se DEKs vazaram, recifrar dados |
@@ -123,7 +123,7 @@ Por que é o padrão: (1) o dado em volume não trafega até o serviço de chave
 - [ ] Cada objeto cifrado carrega identificador e versão da chave; decifrar com versão antiga funciona em teste.
 - [ ] Contexto de cifragem é verificado ao desembrulhar (tentar usar DEK de outro tenant falha).
 - [ ] Rotação já foi exercitada em ambiente real ou equivalente, inclusive com dados antigos e sem indisponibilidade.
-- [ ] Reembrulho de DEKs é completo antes de qualquer destruição de KEK (consulta mostra zero DEKs sob a versão antiga).
+- [ ] Versão antiga de KEK só é destruída com zero DEKs sob ela na base viva, em consulta repetida, e com todas as cópias de segurança, réplicas e arquivos que a usam já expirados.
 - [ ] Cópias de segurança de chaves existem, estão cifradas, separadas do dado, e a restauração foi testada.
 - [ ] Permissões de destruição estão restritas e alertadas; permissões de uso e de administração estão separadas.
 - [ ] Trilha de auditoria registra uso, mudança de política e destruição, e é imutável para os operadores de chave.
@@ -141,6 +141,7 @@ Por que é o padrão: (1) o dado em volume não trafega até o serviço de chave
 | Rotação "feita" apagando a chave antiga | Manter versões antigas para decifrar até que nada dependa delas |
 | Rotação de KEK vendida como resposta a vazamento de DEK | Recifrar os dados sob nova DEK; rotação de KEK não resolve |
 | KEK destruída sem verificar DEKs dependentes | Inventariar e reembrulhar antes; usar desabilitar e janela de espera |
+| Versão antiga de KEK destruída com backups ainda retidos sob ela | Manter a versão para desembrulhar até a última cópia expirar; testar a restauração do backup mais antigo |
 | Todos os engenheiros ou serviços podem agendar destruição de chaves | Uma identidade estreita, alerta em cada evento, dupla aprovação para chaves de produção |
 | Aplicação lê a chave bruta e cifra por conta própria com a chave em memória longa | Operar via serviço de chaves ou DEK curta; zerar a memória; limitar o cache |
 | Apagamento por chave proposto para dado já cifrado sob chave compartilhada | Recifrar sob chaves na granularidade correta antes de prometer apagamento |
@@ -162,7 +163,9 @@ tabela chave_logica(
   id, finalidade, tenant_id NULL, estado,          -- ativa | desabilitada | agendada_destruicao | destruida
   versao_corrente, criada_em, destruicao_agendada_para NULL
 )
-tabela versao_chave(chave_id, versao, estado, criada_em)   -- o material vive no servico de chaves, nunca aqui
+tabela versao_chave(chave_id, versao, estado, criada_em, sem_uso_desde NULL, desabilitada_em NULL)
+  -- estado: corrente | so_desembrulha | desabilitada | destruicao_agendada
+  -- o material vive no servico de chaves, nunca aqui
 tabela objeto(
   id, tenant_id, dado_cifrado, nonce,
   dek_embrulhada, kek_id, kek_versao, alg_versao
@@ -190,34 +193,63 @@ funcao ler(tenant_id, objeto_id):
   retornar dado
 
 -- Rotacao de KEK (sem indisponibilidade, sem recifrar dados)
-funcao rotacionar_kek(kek_id):
-  nova = servico_chaves.criar_versao(kek_id)        -- escritas novas ja usam a versao nova
-  -- versoes antigas continuam validas para desembrulhar
-  repetir em lotes de baixa prioridade:
-    para cada objeto com kek_id = kek_id e kek_versao < nova:
-      dek = servico_chaves.desembrulhar(...)
-      nova_emb = servico_chaves.embrulhar(kek_id, dek, contexto)
-      atualizar objeto (dek_embrulhada, kek_versao) condicionado a versao anterior   -- idempotente
-      zerar(dek)
-  quando consulta "kek_versao < nova" retorna zero:
-    servico_chaves.desabilitar_versao(kek_id, antiga)       -- reversivel
-    observar uso residual durante a janela; so entao agendar destruicao da versao antiga
+funcao rotacionar_kek(kek_id, id_rotacao):
+  servico_chaves.criar_versao(kek_id, idempotencia=id_rotacao)   -- retomar apos queda nao cria outra versao
+  -- a nova vira corrente; as anteriores passam a so_desembrulha
+  reembrulhar(kek_id)
 
--- Destruicao criptografica de um tenant
+funcao reembrulhar(kek_id):                          -- em lotes de baixa prioridade; pode ser repetida
+  para cada objeto o com o.kek_id = kek_id e o.kek_versao <> versao corrente:
+    contexto = {tenant: o.tenant_id, objeto: o.id}
+    dek = servico_chaves.desembrulhar(kek_id, o.kek_versao, o.dek_embrulhada, contexto)
+    nova_emb, v = servico_chaves.embrulhar(kek_id, dek, contexto)
+    zerar(dek)
+    atualizar objeto (dek_embrulhada = nova_emb, kek_versao = v)
+      onde id = o.id e dek_embrulhada = o.dek_embrulhada   -- zero linhas: outro ja trocou; seguir
+
+-- Aposentar versao antiga: tarefa periodica, com exclusao mutua com restauracoes de backup.
+-- Toda restauracao chama voltar_a_desembrulhar nas versoes antigas e reembrulhar, antes de liberar a base.
+-- Cada execucao avanca no maximo um passo; erro ou duvida encerra sem destruir. Roda ate a destruicao se efetivar.
+funcao aposentar_versao(kek_id, v):
+  se existe objeto com kek_id e kek_versao = v.versao:     -- escrita em voo na rotacao ou backup restaurado
+    voltar_a_desembrulhar(kek_id, v)
+    reembrulhar(kek_id); retornar
+  se v.estado = so_desembrulha:
+    se v.sem_uso_desde = NULL:
+      se passou a duracao maxima de uma escrita desde a rotacao: v.sem_uso_desde = agora
+      retornar
+    se inventario_de_copias.existe_copia_anterior_a(v.sem_uso_desde): retornar
+       -- backups (inclusive sob bloqueio legal), replicas atrasadas e arquivos; inventario ilegivel conta como "existe"
+    servico_chaves.desabilitar_versao(kek_id, v.versao)                                -- reversivel
+    v.estado = desabilitada; v.desabilitada_em = agora
+  senao se v.estado = desabilitada e passou a janela desde v.desabilitada_em:
+    se houve tentativa de uso na janela: voltar_a_desembrulhar(kek_id, v); alertar; retornar
+    v.estado = destruicao_agendada                         -- antes da chamada: queda no meio ainda e reversivel
+    servico_chaves.agendar_destruicao_versao(kek_id, v.versao, janela)      -- repetivel; alerta; dupla aprovacao
+  senao se v.estado = destruicao_agendada:
+    se houve tentativa de uso: voltar_a_desembrulhar(kek_id, v); alertar; retornar
+    se nao agendada no servico_chaves: servico_chaves.agendar_destruicao_versao(kek_id, v.versao, janela)
+
+funcao voltar_a_desembrulhar(kek_id, v):                   -- repetivel; sem efeito se ja desembrulha
+  servico_chaves.cancelar_destruicao_versao(kek_id, v.versao)
+  servico_chaves.reabilitar_so_desembrulhar(kek_id, v.versao)
+  v.estado = so_desembrulha; v.sem_uso_desde = NULL; v.desabilitada_em = NULL
+
+-- Destruicao criptografica de um tenant: aqui perder o dado dos backups e o objetivo
 funcao apagar_tenant(tenant_id):
   verificar bloqueio legal e retencao
   kek = resolver_kek(tenant_id)
   servico_chaves.desabilitar(kek.id)                -- tenant ja ilegivel; reversivel
   registrar_evento(tenant_id, kek.id, quem, quando)
   esperar janela de seguranca
-  servico_chaves.agendar_destruicao(kek.id, janela)  -- alerta; dupla aprovacao
+  servico_chaves.agendar_destruicao(kek.id, janela)  -- todas as versoes; alerta; dupla aprovacao
   destruir copias de material importado, custodia e backups de chaves
   apagar derivados em claro: indices, caches, exportacoes, logs pre-cifragem
   registrar prova: ids de chave, data de agendamento, data de irrecuperabilidade, identidade
   teste: restaurar backup antigo e confirmar que o tenant nao decifra
 ```
 
-Pontos que o exemplo fixa: DEK por objeto e nunca persistida em claro; versão e identificador da KEK no registro; contexto autenticado ligando DEK e dado ao tenant; rotação incremental e idempotente; desabilitar antes de destruir; prova e teste da destruição.
+Pontos que o exemplo fixa: DEK por objeto e nunca persistida em claro; versão e identificador da KEK no registro; contexto autenticado ligando DEK e dado ao tenant; rotação incremental e idempotente; versão antiga retida enquanto houver cópia de segurança sob ela; desabilitar antes de destruir; prova e teste da destruição.
 
 ## Referências
 
@@ -240,6 +272,6 @@ Pontos que o exemplo fixa: DEK por objeto e nunca persistida em claro; versão e
 
 - OWASP, *Key Management Cheat Sheet* — https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html — embasa: geração em módulo validado, armazenamento, período criptográfico por classe, rotação, KEK igual ou mais forte que a chave protegida, reembrulho antes de destruir, escrow só de chaves de cifragem, comprometimento e revogação, zeroização, auditoria
 - Google Cloud, *Envelope encryption* — https://docs.cloud.google.com/kms/docs/envelope-encryption — embasa: definição de DEK e KEK, DEK gerada localmente e guardada embrulhada, KEK nunca sai do serviço, DEK nova a cada escrita, passos de decifrar
-- AWS, *Rotate AWS KMS keys* — https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html — embasa: rotação troca só o material corrente, decifrar usa a versão que cifrou, rotação não recifra dados nem mitiga DEK comprometida, rotação sem interrupção
+- AWS, *Rotate AWS KMS keys* — https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html — embasa: rotação troca só o material corrente, decifrar usa a versão que cifrou, rotação não recifra dados nem mitiga DEK comprometida, rotação sem interrupção, serviço que retém todo o material antigo enquanto a chave existir (regra 10)
 - AWS, *Delete an AWS KMS key* — https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html — embasa: janela de espera recuperável (7 a 30 dias), estado pendente de exclusão, desabilitar como alternativa reversível, irreversibilidade, cópias de segurança de módulos podem conter material
 - AWS, *Cryptographic details of AWS KMS* (introdução) — https://docs.aws.amazon.com/kms/latest/cryptographic-details/intro.html — embasa: serviço de chaves em camadas sobre módulos de hardware validados, política de acesso por chave, material em memória só pelo tempo da operação

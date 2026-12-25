@@ -97,10 +97,10 @@ Registro das URLs abertas na pesquisa dos 23 tópicos, sem duplicatas, agrupadas
 ## Artigos (20)
 
 - https://www.eecg.utoronto.ca/~stumm/Papers/Yuan-OSDI-14.pdf
-  - Tópicos: 01, 08
-  - Embasa: 92% das falhas catastróficas por tratamento de erro incorreto; 77% reproduzíveis por teste unitário; padrões triviais 35%; aborto por over-catch 8%
+  - Tópicos: 01, 08, 20, 22, 23
+  - Embasa: 92% das falhas catastróficas por tratamento de erro incorreto; 58% achadas por teste simples; 77% reproduzíveis por teste unitário; padrões triviais 35% (ignorado 25%, aborto por captura ampla 8%, "TODO" 2%)
 - https://www.usenix.org/conference/osdi14/technical-sessions/presentation/yuan
-  - Tópicos: 08, 18, 20, 22, 23
+  - Tópicos: INDICE, 08, 18
   - Embasa: página oficial do paper de Yuan et al.: tratamento de erro como última linha de defesa, registros úteis à reprodução, ferramenta Aspirator
 - https://drum.lib.umd.edu/items/6b297ffc-373b-404f-be3a-70cc849e21fd
   - Tópicos: 01
@@ -157,7 +157,7 @@ Registro das URLs abertas na pesquisa dos 23 tópicos, sem duplicatas, agrupadas
   - Tópicos: 22
   - Embasa: escopo do estudo de bugs em nuvem (sem percentuais)
 
-## Blogs (31)
+## Blogs (32)
 
 - https://joeduffyblog.com/2016/02/07/the-error-model/
   - Tópicos: 01, 02, 03, 04, 06, 07, 08, 10, 23
@@ -186,6 +186,9 @@ Registro das URLs abertas na pesquisa dos 23 tópicos, sem duplicatas, agrupadas
 - https://www.joelonsoftware.com/2003/10/13/13/
   - Tópicos: 04
   - Embasa: posição minoritária contra exceções
+- https://danluu.com/file-consistency/
+  - Tópicos: 09
+  - Embasa: renomeação atômica só em operação normal, não em queda; sincronização do arquivo e do diretório pai
 - https://devblogs.microsoft.com/oldnewthing/20050114-00/?p=36693
   - Tópicos: 04, 09
   - Embasa: dificuldade de escrever e verificar código correto com exceções; limpeza em caminhos de erro
@@ -253,7 +256,7 @@ Registro das URLs abertas na pesquisa dos 23 tópicos, sem duplicatas, agrupadas
   - Tópicos: 21
   - Embasa: estados ilegais irrepresentáveis
 
-## Sites (41)
+## Sites (43)
 
 - https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html
   - Tópicos: 01, 19, 20, 23
@@ -264,6 +267,9 @@ Registro das URLs abertas na pesquisa dos 23 tópicos, sem duplicatas, agrupadas
 - https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
   - Tópicos: 20
   - Embasa: campos de contexto, severidade, dados a excluir, injeção em logs, falha do registro
+- https://www.rfc-editor.org/rfc/rfc9110.html
+  - Tópicos: 02
+  - Embasa: 404 no lugar de 403 para ocultar a existência do recurso (seção 15.5.4)
 - https://google.aip.dev/193
   - Tópicos: 02, 06, 07, 19
   - Embasa: status canônico, razão e domínio estáveis, metadados estruturados, mensagem separada do código, permissão antes de existência
@@ -285,6 +291,9 @@ Registro das URLs abertas na pesquisa dos 23 tópicos, sem duplicatas, agrupadas
 - https://doc.rust-lang.org/book/ch09-00-error-handling.html
   - Tópicos: 04
   - Embasa: recuperável x irrecuperável
+- https://doc.rust-lang.org/book/ch09-01-unrecoverable-errors-with-panic.html
+  - Tópicos: 04
+  - Embasa: pânico desenrola a pilha com limpeza por padrão; aborto sem limpeza é opcional
 - https://doc.rust-lang.org/book/ch09-03-to-panic-or-not-to-panic.html
   - Tópicos: 04
   - Embasa: quando abortar, contratos, validade em tipos
@@ -356,7 +365,7 @@ Registro das URLs abertas na pesquisa dos 23 tópicos, sem duplicatas, agrupadas
   - Embasa: cliente como conveniência, servidor obrigatório
 - https://www.postgresql.org/docs/current/sql-altertable.html
   - Tópicos: 17
-  - Embasa: restrição não retroativa e validação posterior
+  - Embasa: criação de restrição sem varredura (chave estrangeira, verificação, não nulo) e validação posterior; atualização de linha violadora falha
 - https://12factor.net/config
   - Tópicos: 18
   - Embasa: configuração separada do código

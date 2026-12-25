@@ -34,7 +34,7 @@ relacionados: [identidade-e-acesso/01-fundamentos-de-identidade-e-acesso, identi
 
 1. **DEVE** usar um identificador interno opaco, imutável e nunca reutilizado como chave primária da conta e em todas as chaves estrangeiras do sistema. Porque: e-mail, telefone e nome de usuário mudam e são reatribuídos; quem herda o identificador herda a conta.
 2. **DEVE** modelar identificadores de login como linhas de uma tabela filha da conta (tipo, valor normalizado, valor original, estado de verificação), não como colunas da conta. Porque: permite vários por conta, troca sem reescrita e histórico.
-3. **DEVE** impor unicidade sobre a forma normalizada do identificador, por tipo, com restrição de unicidade no armazenamento, não só em código de aplicação. Porque: verificar-e-inserir sem restrição perde corrida e cria duas contas para o mesmo identificador.
+3. **DEVE** impor unicidade sobre a forma normalizada do identificador, por tipo, com restrição de unicidade no armazenamento, não só em código de aplicação. A unicidade vale para identificadores **verificados**; o não verificado não reserva o valor e não serve para entrar. Porque: reservar valor não verificado deixa um terceiro ocupar o endereço da vítima; e verificar-e-inserir sem restrição perde corrida e cria duas contas para o mesmo identificador.
 4. **DEVE** armazenar também o valor original digitado, usando-o só para exibição e nunca para comparação. Porque: o usuário espera ver sua grafia; a comparação precisa ser determinística.
 5. **DEVE** normalizar nomes de usuário com uma sequência fixa e versionada: mapeamento de largura, mapeamento de caixa para minúsculas, normalização Unicode forma C, regra bidirecional, e rejeição de pontos de código fora de uma classe de identificadores (símbolos, espaços, invisíveis, formas de compatibilidade). Porque: sem isso, grafias visualmente iguais ou canonicamente equivalentes viram contas distintas, e viabilizam falsificação (homógrafos) e colisão.
 6. **DEVE** executar a mesma função de normalização em cadastro, login, recuperação, troca de identificador e busca administrativa. Porque: uma divergência entre caminhos é um defeito de segurança (falso aceite ou falso rejeite).
@@ -152,8 +152,11 @@ CREATE TABLE identificador_login (
   verificado_em   TIMESTAMP NULL,           -- NULL = não verificado
   principal       BOOLEAN NOT NULL,
   estado          TEXT NOT NULL,            -- 'ativo' | 'pendente' | 'liberado'
-  UNIQUE (tipo, valor_normal)               -- unicidade no armazenamento
+  UNIQUE (conta_id, tipo, valor_normal)
 );
+-- unicidade no armazenamento, só entre verificados: o não verificado não bloqueia o dono
+CREATE UNIQUE INDEX identificador_verificado
+  ON identificador_login (tipo, valor_normal) WHERE verificado_em IS NOT NULL;
 
 -- Identidade externa: chave natural (emissor, sujeito), comparação exata
 CREATE TABLE identidade_externa (
@@ -164,8 +167,8 @@ CREATE TABLE identidade_externa (
   email_declarado TEXT NULL,                -- dado do provedor, nunca chave
   email_verificado_pelo_provedor BOOLEAN NULL,
   vinculada_em  TIMESTAMP NOT NULL,
-  UNIQUE (emissor, sujeito)
-);
+  UNIQUE (emissor, sujeito)                 -- provedores da plataforma; em conexão de organização,
+);                                          -- acrescente conexao_id e use UNIQUE (conexao_id, sujeito), ver tópico 14
 
 -- Credencial: pertence à conta, tem ciclo próprio
 CREATE TABLE credencial (
@@ -198,7 +201,7 @@ funcao normalizar_usuario(s):
 funcao entrar_com_identidade_externa(token_validado):
     chave = (token_validado.emissor, token_validado.sujeito)
     ie = buscar_identidade_externa(chave)          // comparação exata
-    se ie existe: retornar abrir_sessao(ie.conta_id)
+    se ie existe: retornar abrir_sessao_se_ativa(ie.conta_id)
 
     // identidade nova: NUNCA vincular só porque o e-mail "bate"
     email_ok = provedor_confiavel(emissor) E token.email_verificado
@@ -207,11 +210,16 @@ funcao entrar_com_identidade_externa(token_validado):
         // política conservadora (padrão): exigir prova na conta local
         retornar exigir_login_na_conta_local_e_depois_vincular(conta_local, chave)
     senão:
-        conta = criar_conta()
-        criar_identidade_externa(conta, chave)
-        se email_ok: registrar_email_verificado(conta, token.email)
-        senão: registrar_email_nao_verificado(conta, token.email)
-        retornar abrir_sessao(conta)
+        em transacao:                              // login simultâneo da mesma identidade: a unicidade barra o segundo,
+            conta = criar_conta()                  // que desfaz e recomeça pela busca
+            criar_identidade_externa(conta, chave, email_declarado = token.email)
+            se email_ok: registrar_email_verificado(conta, token.email)
+            // sem email_ok, o e-mail fica só em email_declarado e não vira identificador
+        retornar abrir_sessao_se_ativa(conta)
+
+funcao abrir_sessao_se_ativa(conta_id):
+    se conta(conta_id).estado != 'ativa': auditar(...); retornar falha_generica()   // vale para todo método de login
+    retornar abrir_sessao(conta_id)
 
 funcao vincular(conta_autenticada, token_validado):
     exigir reautenticacao_recente(conta_autenticada)
@@ -221,9 +229,12 @@ funcao vincular(conta_autenticada, token_validado):
     notificar(conta_autenticada, "identidade vinculada")
     auditar(...)
 
-funcao desvincular(conta, ie):
-    se contagem_metodos_de_acesso(conta) <= 1: recusar
-    remover(ie); notificar(conta); auditar(...)
+funcao desvincular(conta_autenticada, ie):
+    exigir reautenticacao_recente(conta_autenticada)
+    em transacao, com a linha da conta travada:    // duas remoções paralelas não deixam a conta sem método
+        exigir ie.conta_id == conta_autenticada.id
+        se contagem_metodos_de_acesso(conta_autenticada) <= 1: recusar
+        remover(ie); auditar(...); inserir_saida("identidade_desvinculada", conta_autenticada)   // aviso ao titular
 ```
 
 ## Referências

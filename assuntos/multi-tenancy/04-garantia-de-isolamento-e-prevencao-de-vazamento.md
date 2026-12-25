@@ -22,7 +22,7 @@ relacionados: [multi-tenancy/01-fundamentos-e-modelos-de-tenancy, multi-tenancy/
 | Camada | Mecanismo | O que protege | Ponto fraco |
 |---|---|---|---|
 | Aplicação | filtro automático injetado pela camada de acesso a dados; rejeição se faltar contexto | consultas feitas pelo caminho normal | consulta bruta, relatório, job e script fogem dele |
-| Armazenamento | política de segurança em nível de linha, com a condição `tenant_id = contexto da sessão` | qualquer consulta pela conexão de aplicação, inclusive a bruta | papel privilegiado ou dono da tabela ignora a política; contexto vazado entre requisições |
+| Armazenamento | política de segurança em nível de linha, com a condição `tenant_id = contexto da sessão` | qualquer consulta pela conexão de aplicação, inclusive a bruta | papel privilegiado ou dono da tabela ignora a política; contexto vazado entre requisições; quem controla o texto da consulta pode redefinir o contexto da sessão |
 | Credencial | papel ou token que só alcança recursos do tenant, emitido em runtime por requisição | recursos fora do banco relacional: objetos, filas, bancos dedicados | emissão com escopo largo demais; reutilização de credencial entre tenants |
 | Infraestrutura | recursos dedicados (silo) por tenant | o modelo inteiro, por separação física | custo e operação; ver [01](./01-fundamentos-e-modelos-de-tenancy.md) e [02](./02-modelos-de-isolamento-de-dados.md) |
 
@@ -34,7 +34,7 @@ relacionados: [multi-tenancy/01-fundamentos-e-modelos-de-tenancy, multi-tenancy/
 
 1. **DEVE** negar por padrão: sem contexto de tenant verificado, a camada de acesso a dados lança erro e não executa a operação. Porque: um fallback para consulta sem escopo transforma um bug de propagação em vazamento total.
 2. **DEVE** aplicar o escopo de tenant em um único ponto da camada de acesso a dados (filtro automático em leitura, preenchimento e verificação do tenant em escrita), nunca por convenção em cada consulta. Porque: o que depende de lembrança humana será esquecido.
-3. **DEVE** ter, para dados em tabelas compartilhadas, uma segunda camada no armazenamento (política em nível de linha) além do filtro da aplicação. Porque: o filtro de aplicação não alcança consulta bruta, script, migração ou ferramenta de suporte.
+3. **DEVE** ter, para dados em tabelas compartilhadas, uma segunda camada no armazenamento (política em nível de linha) além do filtro da aplicação. Porque: o filtro de aplicação não alcança consulta bruta escrita pela equipe, script, migração ou ferramenta de suporte. A política por variável de sessão protege contra esquecimento de filtro, não contra consulta hostil: pressupõe que só o código da aplicação define a variável. Texto de consulta controlado por terceiro pede papel de banco por tenant; contra injeção vale consulta parametrizada (ver [segurança por design](../seguranca-por-design/)).
 4. **DEVE** fazer a política do armazenamento falhar fechada: se o contexto de tenant da sessão estiver ausente, a leitura do parâmetro gera erro (ou compara com valor impossível), nunca retorna tudo. Porque: parâmetro ausente que vira nulo pode virar "sem restrição" conforme a expressão.
 5. **DEVE** conectar a aplicação ao banco com papel sem privilégio de administrador e sem permissão de ignorar políticas, e forçar a política também para o dono das tabelas. Porque: superusuário, papéis com atributo de bypass e (por padrão) o dono da tabela ignoram a política, e a política passa a ser decorativa.
 6. **DEVE** verificar o papel realmente implantado, não só o declarado na configuração, em teste automatizado do ambiente. Porque: o desvio entre o papel declarado e o real é a causa típica de política que "existe" mas não age.
@@ -56,10 +56,10 @@ relacionados: [multi-tenancy/01-fundamentos-e-modelos-de-tenancy, multi-tenancy/
 22. **DEVERIA** colocar o tenant em chaves compostas e índices de tabelas por tenant (tenant primeiro), e restrições de unicidade escopadas ao tenant. Porque: garante a associação a cada linha, melhora a seletividade das consultas filtradas e elimina o canal lateral de unicidade global.
 23. **DEVERIA** fazer jobs, consumidores de fila e tarefas agendadas restabelecerem o contexto de tenant a partir de campo assinado ou verificado na mensagem e falharem se ele faltar. Porque: processamento assíncrono é onde o contexto da requisição se perde.
 24. **DEVERIA** monitorar e alertar tentativas de acesso cross-tenant negadas e falhas dos controles de isolamento. Porque: tentativa negada é sinal de bug de propagação ou de ataque, e ambos pedem investigação.
-25. **DEVERIA** manter canários: tenants sintéticos com dados marcadores reconhecíveis, cujo aparecimento em qualquer resposta, log, índice ou exportação de outro tenant dispara alerta. Porque: detecta vazamento em produção que testes de pré-produção não pegaram.
+25. **DEVERIA** manter canários: tenants sintéticos com dados marcadores reconhecíveis, cujo aparecimento em qualquer resposta, log, índice ou exportação de outro tenant dispara alerta. Porque: detecta vazamento em produção que testes de pré-produção não pegaram. Prática sem fonte aberta neste tópico.
 26. **EVITAR** confiar em ORM ou filtro de aplicação como única barreira. Porque: gravação em lote, instruções de baixo nível e SQL bruto frequentemente fogem dele.
 27. **EVITAR** políticas de linha que consultam outras tabelas. Porque: custam desempenho e, sob certos níveis de isolamento de transação, podem enxergar estado antigo e vazar; prefira condição sobre a própria linha, com tenant em toda tabela.
-28. **EVITAR** funções com privilégio elevado chamadas por consultas de tenant sem reaplicar o escopo dentro delas. Porque: executam fora das políticas do chamador.
+28. **EVITAR** funções e visões com privilégio do definidor em consultas de tenant sem reaplicar o escopo dentro delas; quando o motor permitir, defina a visão para usar as permissões e políticas de quem consulta. Porque: por padrão rodam com as políticas do dono, e uma visão de relatório criada pelo papel de migração pode devolver linhas de todos os tenants.
 29. **EVITAR** mensagens de erro, tempos de resposta e contagens que distingam "não existe" de "existe em outro tenant". Porque: revelam a existência de dados alheios (a forma geral das mensagens está em [erros-e-validacao](../erros-e-validacao/)).
 30. **EVITAR** identificadores sequenciais expostos como única proteção, ou aleatórios como proteção suficiente. Porque: o controle é o escopo na busca, o formato do identificador só reduz enumeração.
 
@@ -68,10 +68,10 @@ relacionados: [multi-tenancy/01-fundamentos-e-modelos-de-tenancy, multi-tenancy/
 | Se | Faça | Senão |
 |---|---|---|
 | Dados de vários tenants na mesma tabela | Filtro automático na aplicação **e** política no armazenamento, papel de aplicação sem bypass, política forçada ao dono | Se modelo é banco ou instância dedicada por tenant, a fronteira é a credencial e a rede: restrinja credencial ao banco do tenant |
-| Só há filtro de aplicação e o produto aceita consulta bruta, relatório livre ou acesso direto de cliente ao banco | Adicione política no armazenamento e papel por tenant ou contexto de sessão obrigatório | Mantenha só a aplicação apenas em sistemas internos sem consulta bruta, com teste de isolamento e revisão das rotas de fuga |
+| O texto da consulta é controlado por cliente ou terceiro (relatório com consulta livre, acesso direto ao banco) | Papel de banco por tenant, com a política comparando o papel corrente, sem permissão de trocar de papel; variável de sessão não serve, porque quem escreve a consulta a redefine | Se só a equipe escreve consulta bruta, política por variável de sessão com papel sem bypass |
 | Escrita por tenant em tabelas compartilhadas | Política com verificação de escrita e preenchimento automático do tenant pelo contexto (o cliente nunca informa o tenant no corpo) | Rejeite o campo de tenant vindo do cliente |
 | Pool de conexões em modo que reaproveita sessão entre requisições | Contexto local à transação, reposto a cada transação; teste com requisições alternadas | Se o contexto não puder ser local à transação, use papel por tenant com conexão dedicada |
-| Número de tenants é grande (milhares) | Contexto de sessão com um único papel de aplicação | Papel de banco por tenant só para poucos tenants de alto valor ou acesso direto; custo de gestão de papéis cresce linearmente |
+| Número de tenants é grande (milhares) | Contexto local à transação com um único papel de aplicação, desde que só o código da aplicação escreva as consultas | Papel de banco por tenant para poucos tenants de alto valor e obrigatório para quem tem acesso direto; o custo de gestão de papéis cresce linearmente |
 | Acesso a objetos, filas ou recursos nativos de nuvem | Credencial com escopo do tenant emitida em runtime por componente central, vida curta | Prefixos validados no código apenas como camada extra, jamais como única |
 | Cache compartilhado entre tenants | Chave com tenant, namespace global explícito para o que é idêntico, autorização antes da leitura | Cache dedicado por tenant quando a exigência é isolamento físico |
 | Índice de busca compartilhado | Filtro de tenant injetado no servidor, sem permitir remoção pelo cliente | Índice por tenant se o filtro não puder ser garantido ou para tenants grandes |
@@ -98,7 +98,7 @@ relacionados: [multi-tenancy/01-fundamentos-e-modelos-de-tenancy, multi-tenancy/
 |---|---|---|
 | Resposta diferente para "não existe" e "outro tenant" | confirma existência do recurso | mesma resposta e mesmo formato para ambos |
 | Tempo de resposta | caminho mais lento quando o registro existe em outro tenant | executar a busca escopada; não buscar globalmente para depois comparar; resposta uniforme |
-| Unicidade global (e-mail, nome, slug, código) | "já existe" revela cliente de outro tenant | unicidade escopada ao tenant; onde a unicidade global for inevitável, mensagem neutra e fluxo de verificação fora de banda |
+| Unicidade global (código, documento, slug, e-mail de contato) | "já existe" revela dado de outro tenant | unicidade escopada ao tenant; onde ela for global por natureza (e-mail de login, domínio, subdomínio), resposta que não revele o dono e verificação fora de banda (ver [modelagem de contas](../identidade-e-acesso/02-modelagem-de-contas-e-identidades.md)) |
 | Chaves estrangeiras e restrições únicas | verificações de integridade ignoram a política de linha e podem sinalizar valores ocultos | restrições com tenant na chave; não aceitar referências cross-tenant |
 | Contagens, paginação, estimativas e agregados | totais incluem dados alheios | agregar sempre sob escopo; evitar estatísticas globais expostas |
 | Identificadores sequenciais | volume e crescimento do sistema, enumeração | identificador opaco aleatório mais escopo na busca |
@@ -128,7 +128,7 @@ relacionados: [multi-tenancy/01-fundamentos-e-modelos-de-tenancy, multi-tenancy/
 - [ ] Unicidade escopada ao tenant; erros uniformes.
 - [ ] Logs, traces e métricas com tenant verificado e leitura escopada; sem dados sensíveis em logs.
 - [ ] Mensagens de fila e jobs carregam e validam o tenant.
-- [ ] Testes: matriz tenant A x B por tabela e por rota, com papel e pool reais; requisições alternadas em conexão reutilizada.
+- [ ] Testes: matriz tenant A x B por tabela e por rota, com papel e pool reais; consulta bruta sem o filtro da aplicação não devolve linha alheia; conexão que serviu A, sem novo contexto, erra ou devolve vazio.
 - [ ] Teste de inventário compara tabelas do esquema com as políticas existentes e falha em tabela sem classificação.
 - [ ] Restauração de backup de um tenant não expõe nem exige dados de outro.
 - [ ] Alertas para acesso cross-tenant negado e para marcadores de canário em lugar errado.
@@ -147,7 +147,7 @@ relacionados: [multi-tenancy/01-fundamentos-e-modelos-de-tenancy, multi-tenancy/
 | Prefixo de objeto como único controle, URL assinada de longa duração | Autorização por tenant, objeto e operação; URL curta e de objeto único |
 | Cliente informa o `tenant_id` no corpo e o servidor aceita | Tenant derivado de identidade verificada; campo do cliente rejeitado ou comparado |
 | Resposta 403 para recurso de outro tenant | 404 uniforme |
-| E-mail ou slug único global com erro "já está em uso" | Unicidade por tenant; mensagem neutra |
+| Código, documento ou slug de negócio único global com erro "já está em uso" | Unicidade por tenant; no que for global por natureza, resposta que não revele o dono |
 | Painel de logs ou analítica que qualquer tenant admin consulta sem escopo | Escopo por tenant na leitura; separar administrador de tenant de auditor de plataforma |
 | Job assíncrono processa mensagem sem tenant ou com tenant em campo não verificado | Tenant obrigatório e verificado na mensagem; falha sem ele |
 | Credencial de serviço única com acesso a todos os objetos | Credenciais emitidas por requisição, escopo do tenant, vida curta |
@@ -183,7 +183,7 @@ CREATE ROLE app_runtime NOSUPERUSER NOBYPASSROW;
 
 ```text
 função contexto_tenant_obrigatorio():
-    valor = ler_parametro_sessao("tenant.atual")   // lança erro se ausente
+    valor = ler_parametro_sessao("tenant.atual")   // lança erro se ausente; texto vazio também é ausente
     retornar converter_para_uuid(valor)
 
 // Camada de acesso a dados (único caminho para o banco)
@@ -191,14 +191,16 @@ função executar_em_tenant(contexto, operacao):
     se contexto.tenant_verificado é nulo:
         lançar ErroSemTenant                        // negar por padrão
     transacao = banco.iniciar()
-    transacao.definir_parametro_local("tenant.atual", contexto.tenant_verificado)
     tentar:
+        transacao.definir_parametro_local("tenant.atual", contexto.tenant_verificado)
         resultado = operacao(transacao)             // filtro automático adiciona tenant_id
         transacao.confirmar()
         retornar resultado
+    capturar erro:
+        transacao.desfazer()
+        relançar erro
     finalmente:
-        // valor local à transação some ao confirmar ou desfazer; conexão volta limpa ao pool
-        transacao.encerrar()
+        transacao.devolver_conexao()                // o valor local sumiu ao confirmar ou desfazer
 
 função buscar_pedido(contexto, id):
     linha = executar_em_tenant(contexto, t => t.consultar_um(
@@ -225,14 +227,22 @@ teste "tenant B não vê nem altera dados de A":
     afirmar atualizar_pedido(contexto(B), idA, ...) afetou 0 linhas
     afirmar inserir_pedido(contexto(B), tenant = A) falha na verificação de escrita
     afirmar executar_sem_contexto(consulta_qualquer) lança ErroSemTenant
-    // requisições alternadas em conexão reutilizada: a segunda não herda o contexto da primeira
-    para i em 1..100: afirmar listar(contexto(i par ? A : B)) contém só do próprio tenant
+
+// Os casos acima passam mesmo com a política desligada, porque a aplicação filtra. Estes exercem só o banco.
+teste "a política age sem o filtro da aplicação":
+    com conexao do papel_de_producao:
+        em transacao com contexto(A):
+            afirmar consulta_bruta("SELECT count(*) FROM pedido WHERE tenant_id = :B") == 0
+            afirmar consulta_bruta("SELECT count(*) FROM pedido") == total_de(A)   // A tem linhas: não é vazio por engano
+        em nova transacao na mesma conexao, sem definir contexto:          // herança de contexto apareceria aqui
+            afirmar consulta_bruta("SELECT 1 FROM pedido LIMIT 1") lança erro ou devolve vazio
+    afirmar papel_corrente não é administrador, não tem bypass e não é dono de pedido
 
 // Teste de inventário
 teste "toda tabela tem classificação e política":
     para cada tabela no esquema:
         afirmar tabela está em {por_tenant, compartilhada, isolada_outra_forma}
-        se por_tenant: afirmar tem política ativa e forçada
+        se por_tenant: afirmar tem política ativa e forçada   // lido do catálogo do banco implantado
 ```
 
 ## Referências
@@ -254,5 +264,7 @@ teste "toda tabela tem classificação e política":
 
 - OWASP Cheat Sheet Series, "Multi Tenant Security Cheat Sheet" — https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html — embasa: contexto verificado no servidor, falhar fechado, ponto de estrangulamento, política de linha forçada, papel sem bypass, contexto por transação, cache, arquivos, logs, identificadores e 404, credenciais por tenant, testes de isolamento e inventário de tabelas.
 - PostgreSQL Documentation, "Row Security Policies" — https://www.postgresql.org/docs/current/ddl-rowsecurity.html — embasa: negar por padrão sem política, cláusulas de visibilidade e verificação de escrita, bypass por superusuário, atributo de bypass e dono da tabela (e forçar a política), verificações de integridade que ignoram a política (canal lateral), riscos de políticas com subconsultas.
+- PostgreSQL Documentation, "SET" e "Customized Options" — https://www.postgresql.org/docs/current/sql-set.html e https://www.postgresql.org/docs/current/runtime-config-custom.html — embasa: só alguns parâmetros exigem privilégio para serem alterados; parâmetro personalizado de duas partes é aceito em qualquer sessão; valor local à transação volta ao da sessão ao confirmar ou desfazer.
+- PostgreSQL Documentation, "CREATE VIEW" — https://www.postgresql.org/docs/current/sql-createview.html — embasa: por padrão valem as políticas de linha do dono da visão; a opção de segurança do invocador aplica as de quem consulta.
 - AWS, "SaaS Architecture Fundamentals: Tenant isolation" — https://docs.aws.amazon.com/whitepapers/latest/saas-architecture-fundamentals/tenant-isolation.html — embasa: isolamento distinto de autenticação e autorização; uso do contexto do tenant para limitar recursos; mecanismos variam por padrão de arquitetura.
 - AWS Well-Architected SaaS Lens, "Tenant Isolation" — https://docs.aws.amazon.com/wellarchitected/latest/saas-lens/tenant-isolation.html — embasa: isolamento como tema fundamental; cruzar a fronteira é evento potencialmente irrecuperável para o negócio; a estratégia depende de domínio, conformidade e modelo de implantação.

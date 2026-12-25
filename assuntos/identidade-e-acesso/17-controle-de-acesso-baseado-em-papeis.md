@@ -72,10 +72,10 @@ SoD é uma restrição de **proibição**. A própria literatura registra que a 
 5. **DEVE** incluir o contexto de escopo (organização e, quando aplicável, recurso) em toda atribuição usuário→papel e em toda consulta de autorização. Porque: papel sem escopo vira privilégio global por acidente, e a falha típica é acesso entre tenants (ver [multi-tenancy](../multi-tenancy/)).
 6. **DEVE** conferir que o recurso filho pertence ao pai dentro do tenant correto (a tarefa é do projeto, o projeto é do tenant). Porque: autorizar o pai e aceitar qualquer filho por identificador permite acesso indevido.
 7. **DEVE** tornar papéis do sistema imutáveis para clientes e versionar mudanças de seu conteúdo, com nota de impacto. Porque: alterar silenciosamente o que "Administrador" pode fazer muda o acesso de todos os clientes.
-8. **DEVE** criar papéis personalizados por derivação de um modelo (clonar e ajustar), dentro de um envelope definido: quais permissões o cliente pode incluir, limite de papéis por tenant e nunca incluir permissão que o próprio administrador do cliente não possua. Porque: sem envelope o cliente fabrica papéis inauditáveis e escala privilégio.
+8. **DEVE** criar papéis personalizados por derivação de um modelo (clonar e ajustar), dentro de um envelope definido: quais permissões o cliente pode incluir, limite de papéis por tenant e nunca incluir permissão que o próprio administrador do cliente não possua. O papel personalizado **NÃO DEVE** reunir permissões de lados opostos de um conjunto de SoD, na criação nem na edição. Porque: sem envelope o cliente fabrica papéis inauditáveis e escala privilégio.
 9. **DEVE** impedir que um papel personalizado conceda permissões de plataforma (cruzar tenants, operar o sistema). Porque: separa a administração do cliente da administração do produto.
 10. **DEVE** exigir, para atribuir um papel, que quem atribui tenha permissão de administrar aquele papel naquele escopo e que não possa atribuir papel mais poderoso que o seu. Porque: sem isso a administração de papéis é um caminho de escalada.
-11. **DEVE** implementar SoD estática no momento da **atribuição** (rejeitar o conjunto conflitante) e registrar o conjunto conflitante como dado, não como `if` espalhado. Porque: a restrição é política e precisa de revisão e auditoria.
+11. **DEVE** implementar SoD estática no momento da **atribuição** (rejeitar o conjunto conflitante) e registrar o conjunto conflitante como dado, definido sobre **permissões** e não sobre nomes ou modelos de papel, sem `if` espalhado; checagem e gravação na mesma transação, serializadas por usuário e tenant. Porque: conjunto por papel é contornado por papel personalizado, e duas atribuições simultâneas passariam ambas; a restrição é política e precisa de revisão e auditoria.
 12. **DEVE** implementar SoD dinâmica na **operação**: comparar o usuário que iniciou com o que aprova, a partir do registro da transação, não só dos papéis. Porque: papéis sozinhos não dizem quem iniciou o quê.
 13. **DEVE** tratar a remoção de papel como invalidação de decisões em cache e de credenciais que embutem papéis, com janela máxima documentada. Porque: o modelo não define a semântica; sem decisão explícita, o acesso revogado persiste até a sessão ou o token expirar (ver [renovação e revogação](./11-renovacao-e-revogacao-de-credenciais.md)).
 14. **DEVE** registrar em log de auditoria toda mudança de atribuição, de conteúdo de papel e de conjunto de SoD, com autor, escopo, antes e depois. Porque: "quem podia o quê em tal data" é a pergunta de auditoria e investigação.
@@ -199,8 +199,9 @@ atribuicao(usuario_id, tenant_id, papel_id,
 
 -- separação de funções como dado
 conjunto_sod(id, tenant_id NULL, nome, tipo,     -- tipo: 'ESTATICA' | 'DINAMICA'
-             limite)                             -- máx. de papéis do conjunto que o usuário pode ter/ativar
-conjunto_sod_papel(conjunto_id, modelo_id, PK(conjunto_id, modelo_id))
+             limite)                             -- máx. de lados do conjunto que um usuário pode reunir (ex.: 1)
+conjunto_sod_permissao(conjunto_id, lado, permissao_id,        -- lado: 'iniciar' | 'aprovar' ...
+                       PK(conjunto_id, permissao_id))          -- por permissão: vale para papel de modelo ou personalizado
 
 auditoria_acesso(id, quando, autor, tenant_id, tipo_evento, antes, depois)
 ```
@@ -233,12 +234,17 @@ Atribuição com SoD estática:
 ```text
 função atribuir(admin, usuario, papel, tenant):
     exigir pode(admin, 'administrar', 'papel', tenant)
-    exigir permissoes_de(papel) ⊆ permissoes_efetivas(admin, tenant)       # sem escalada
-    para cada conjunto em conjuntos_sod(tenant):
-        # limite = quantidade máxima de papéis do conjunto que um usuário pode acumular (ex.: 1)
-        se |papeis_do_usuario ∩ conjunto| + (papel ∈ conjunto) > conjunto.limite:
-            rejeitar("conflito de separação de funções")
-    gravar atribuicao; gravar auditoria; invalidar cache de decisões do usuario
+    em transação:
+        travar (usuario, tenant); travar papel para leitura     # serializa atribuições e edição do papel
+        exigir permissoes_de(papel) ⊆ permissoes_efetivas(admin, tenant)       # sem escalada
+        exigir_sem_conflito(permissoes_efetivas(usuario, tenant) ∪ permissoes_de(papel), tenant)
+        gravar atribuicao; gravar auditoria
+    invalidar cache de decisões do usuario
+
+função exigir_sem_conflito(permissoes, tenant):               # erro na consulta também rejeita
+    para cada conjunto em conjuntos_sod(tenant, tipo = 'ESTATICA'):
+        lados = { p.lado para p em conjunto.permissoes se p.permissao_id em permissoes }
+        se |lados| > conjunto.limite: rejeitar("conflito de separação de funções")
 ```
 
 Criação de papel personalizado:
@@ -250,8 +256,12 @@ função criar_papel_personalizado(admin, tenant, modelo, ajustes):
     novo.permissoes = (modelo.permissoes ∪ ajustes.adicionar) − ajustes.remover
     exigir novo.permissoes ⊆ envelope_permitido_ao_cliente
     exigir novo.permissoes ⊆ permissoes_efetivas(admin, tenant)
+    exigir_sem_conflito(novo.permissoes, tenant)               # nenhum papel reúne, sozinho, lados opostos
     mostrar diff contra papéis existentes; sinalizar quase-duplicata (>90% de interseção)
     gravar papel; gravar auditoria
+
+# editar_papel: mesmas exigências, em transação com o papel travado para escrita, mais
+# exigir_sem_conflito para cada usuário que já tem o papel, com as permissões novas.
 ```
 
 ## Referências

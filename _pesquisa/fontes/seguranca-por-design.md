@@ -114,9 +114,9 @@ Registro das URLs abertas na pesquisa dos 20 tópicos, sem duplicatas, agrupadas
 - https://www.ida.liu.se/~TDDC90/literature/papers/mcdermott_acsac99.pdf
   - Tópicos: 02
   - Embasa: McDermott e Fox, abuse cases como adaptação de casos de uso para requisitos de segurança
-- https://cwe.mitre.org/top25/archive/2024/2024_methodology.html
+- https://cwe.mitre.org/top25/archive/2026/2026_methodology.html
   - Tópicos: 03
-  - Embasa: Metodologia, fórmula frequência x severidade, limitações
+  - Embasa: Metodologia de 2026: prevalência, severidade e exploração, 81.550 registros
 - https://sergey.cs.dartmouth.edu/langsec/papers/langsec-tr.pdf
   - Tópicos: 04
   - Embasa: Reconhecedor de linguagem de entrada, diferencial de árvores de análise, equivalência indecidível de parsers
@@ -301,7 +301,7 @@ Registro das URLs abertas na pesquisa dos 20 tópicos, sem duplicatas, agrupadas
   - Tópicos: 20
   - Embasa: Evidência por captura de tela, SOC 2 como indicador fraco de segurança
 
-## Sites (155)
+## Sites (168)
 
 - https://en.wikipedia.org/wiki/Kerckhoffs%27s_principle
   - tópicos: 01
@@ -387,12 +387,12 @@ Registro das URLs abertas na pesquisa dos 20 tópicos, sem duplicatas, agrupadas
 - https://owasp.github.io/www-project-mobile-top-10/2023-risks
   - Tópicos: 03
   - Embasa: Mobile Top 10 (M1 a M10)
-- https://cwe.mitre.org/top25/archive/2024/2024_top25_list.html
+- https://cwe.mitre.org/top25/archive/2026/2026_cwe_top25.html
   - Tópicos: 03
-  - Embasa: CWE Top 25 2024
-- https://cwe.mitre.org/top25/archive/2024/2024_cwe_top25.html
+  - Embasa: CWE Top 25 de 2026, posições
+- https://cwe.mitre.org/top25/
   - Tópicos: 03
-  - Embasa: Escopo da lista (31.770 registros)
+  - Embasa: Edição vigente da lista e inclusão de métricas de exploração
 - https://portswigger.net/web-security/all-topics
   - Tópicos: 03
   - Embasa: Mapa de classes de vulnerabilidade
@@ -453,6 +453,15 @@ Registro das URLs abertas na pesquisa dos 20 tópicos, sem duplicatas, agrupadas
 - https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html
   - Tópicos: 05
   - Embasa: Defesas de CSRF
+- https://www.iana.org/assignments/iana-ipv4-special-registry/iana-ipv4-special-registry.xhtml
+  - Tópicos: 06
+  - Embasa: Endereços IPv4 de uso especial e alcance global, 100.64.0.0/10
+- https://www.iana.org/assignments/iana-ipv6-special-registry/iana-ipv6-special-registry.xhtml
+  - Tópicos: 06
+  - Embasa: Endereços IPv6 de uso especial, prefixo NAT64 marcado como alcançável
+- https://www.alibabacloud.com/help/en/ecs/user-guide/view-instance-metadata
+  - Tópicos: 06
+  - Embasa: Serviço de metadados em 100.100.100.200, fora do link-local
 - https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html
   - Tópicos: 05
   - Embasa: Conjunto mínimo de cabeçalhos e obsoletos
@@ -534,6 +543,15 @@ Registro das URLs abertas na pesquisa dos 20 tópicos, sem duplicatas, agrupadas
 - https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography
   - Tópicos: 08
   - Embasa: Padrões pós-quânticos de 2024, coletar agora e decifrar depois, inventário
+- https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf
+  - Tópicos: 08
+  - Embasa: Transição pós-quântica: depreciação após 2030, proibição após 2035, híbridos e assinatura dupla
+- https://www.rfc-editor.org/info/rfc9881
+  - Tópicos: 08
+  - Embasa: ML-DSA em certificados X.509, outubro de 2025
+- https://github.com/cabforum/servercert/blob/main/docs/BR.md
+  - Tópicos: 08
+  - Embasa: Teto de validade de certificado público: 200, 100 e 47 dias
 - https://www.bearssl.org/constanttime.html
   - Tópicos: 08
   - Embasa: Por que tempo constante importa, comparação sem saída antecipada
@@ -594,18 +612,30 @@ Registro das URLs abertas na pesquisa dos 20 tópicos, sem duplicatas, agrupadas
 - https://www.pcisecuritystandards.org/faqs/1222/
   - Tópicos: 12
   - Embasa: Dado de conta de cartão ilegível quando armazenado
-- https://slsa.dev/spec/v1.0/levels
+- https://slsa.dev/spec/v1.2/
+  - Tópicos: 13
+  - Embasa: Versão 1.2 aprovada, trilhas de construção e de fonte
+- https://slsa.dev/spec/v1.2/build-track-basics
   - Tópicos: 13
   - Embasa: Níveis de construção L0-L3
-- https://slsa.dev/spec/v1.0/threats
+- https://slsa.dev/spec/v1.2/source-requirements
   - Tópicos: 13
-  - Embasa: Ameaças A-H da fonte ao uso
-- https://slsa.dev/spec/v1.0/provenance
+  - Embasa: Níveis de fonte L1-L4, contribuições de robô confiável
+- https://slsa.dev/spec/v1.2/threats
   - Tópicos: 13
-  - Embasa: Formato de proveniência
-- https://slsa.dev/spec/v1.0/verifying-artifacts
+  - Embasa: Ameaças da fonte ao uso; nomes parecidos e dependências fora do modelo
+- https://slsa.dev/spec/v1.2/build-provenance
+  - Tópicos: 13
+  - Embasa: Formato de proveniência, identidade da plataforma determina o nível
+- https://slsa.dev/spec/v1.2/verifying-artifacts
   - Tópicos: 13
   - Embasa: Passos de verificação e expectativas
+- https://pnpm.io/settings/dependency-resolution
+  - Tópicos: 13
+  - Embasa: Quarentena no gerenciador: padrão de 1440 minutos, inclui transitivas; retirada de versões maliciosas em até uma hora na maioria dos casos
+- https://docs.renovatebot.com/key-concepts/minimum-release-age/
+  - Tópicos: 13
+  - Embasa: Quarentena na ferramenta de atualização: 7 e 14 dias como exemplos, dispensa para segurança
 - https://reproducible-builds.org/docs/definition/
   - Tópicos: 13
   - Embasa: Definição de construção reprodutível
@@ -669,9 +699,9 @@ Registro das URLs abertas na pesquisa dos 20 tópicos, sem duplicatas, agrupadas
 - https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html
   - Tópicos: 16
   - Embasa: Vocabulário fechado de eventos e padrão de nomes
-- https://top10.owasp.org/2021/A09_2021-Security_Logging_and_Monitoring_Failures
+- https://top10.owasp.org/2025/A09_2025-Security_Logging_and_Alerting_Failures
   - Tópicos: 16
-  - Embasa: Prevenção de falhas de registro e monitoramento, trilha com acréscimo somente
+  - Embasa: Prevenção de falhas de registro e alerta, trilha só de acréscimo
 - https://csrc.nist.gov/pubs/sp/800/92/final
   - Tópicos: 16
   - Embasa: NIST SP 800-92: escopo e famílias de controle (texto integral não aberto)
@@ -693,6 +723,15 @@ Registro das URLs abertas na pesquisa dos 20 tópicos, sem duplicatas, agrupadas
 - https://gdpr-info.eu/art-33-gdpr/
   - Tópicos: 17
   - Embasa: Notificação de violação em 72h, conteúdo mínimo, registro, aviso do operador
+- https://gdpr-info.eu/art-34-gdpr/
+  - Tópicos: 17
+  - Embasa: Comunicação ao titular em alto risco e exceções
+- https://www.in.gov.br/en/web/dou/-/resolucao-cd/anpd-n-15-de-24-de-abril-de-2024-556243024
+  - Tópicos: 17
+  - Embasa: Resolução CD/ANPD nº 15/2024: critério, três dias úteis, início da contagem, complemento, guarda por cinco anos
+- https://www.gov.br/anpd/pt-br/canais_atendimento/agente-de-tratamento/comunicado-de-incidente-de-seguranca-cis
+  - Tópicos: 17
+  - Embasa: Quem comunica, prazos, aviso do operador ao controlador
 - https://owasp.org/www-project-automated-threats-to-web-applications/
   - Tópicos: 18
   - Embasa: Ameaças automatizadas como uso indevido de funcionalidade válida
@@ -727,8 +766,8 @@ Registro das URLs abertas na pesquisa dos 20 tópicos, sem duplicatas, agrupadas
   - Tópicos: 19
   - Embasa: Obrigações do operador, contrato, suboperadores
 - https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm
-  - Tópicos: 19
-  - Embasa: LGPD: princípios, bases legais, dado sensível, RIPD, transferência internacional, papéis
+  - Tópicos: 17, 19
+  - Embasa: LGPD: comunicação de incidente (art. 48), princípios, bases legais, dado sensível, RIPD, transferência internacional, papéis
 - https://linddun.org/
   - Tópicos: 19
   - Embasa: Categorias de ameaça de privacidade e variantes do método

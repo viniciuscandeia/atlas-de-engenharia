@@ -21,15 +21,31 @@ relacionados: [multi-tenancy/01-fundamentos-e-modelos-de-tenancy, multi-tenancy/
 |---|---|---|---|
 | `pendente` | Cadastro recebido, ainda sem recursos | Nenhum | Apenas registro de controle |
 | `provisionando` | Fluxo de criação em andamento (pode falhar parcialmente) | Nenhum | Parciais |
+| `falhou` | Passo essencial da criação esgotou as tentativas; aguarda retomada ou compensação | Nenhum | Parciais |
 | `ativo` | Operação normal conforme plano e quotas | Pleno | Íntegros |
-| `em_teste` | Ativo com limites de tempo/escopo (variante de `ativo`) | Pleno dentro dos limites | Descartáveis ou migráveis |
 | `restrito` | Carência/inadimplência: funcionalidades limitadas, aviso ao tenant | Parcial (ex.: leitura, exportação, administrador) | Íntegros |
-| `suspenso` (desativado) | Temporário, reversível: bloqueia atividade nova, preserva dados | Bloqueado, exceto administração, exportação e suporte | Íntegros, cobrança de custo mínimo |
-| `migrando` | Em movimentação entre infraestruturas ou mudança de plano com troca de recursos | Janela controlada (leitura ou indisponibilidade) | Em cópia |
-| `encerrando` | Cancelamento efetivado; período de retenção corre | Somente exportação | Retidos até o fim do prazo |
+| `suspenso` | Temporário, reversível: bloqueia atividade nova, preserva dados | Bloqueado, exceto administração, exportação e suporte | Íntegros, cobrança de custo mínimo |
+| `migrando` | Em movimentação entre infraestruturas ou mudança de plano com troca de recursos | Como `ativo`, com pausa curta de escrita no corte | Em cópia |
+| `encerrando` | Cancelamento efetivado; período de retenção corre; ainda tem volta | Somente exportação | Retidos até o fim do prazo |
+| `removendo` | Prazo vencido e remoção iniciada; não tem volta | Nenhum | Em remoção |
 | `removido` | Dados e recursos apagados e verificados | Nenhum | Só registros comerciais/auditoria exigidos |
 
-Transições legais formam um grafo pequeno e explícito: `pendente → provisionando → ativo`; `ativo ↔ restrito ↔ suspenso`; `ativo ↔ migrando`; `ativo|restrito|suspenso → encerrando → removido`; `encerrando → ativo` (reonboarding dentro da retenção, se o produto o permitir); `provisionando → falhou → provisionando|removido`. Técnica de implementar máquinas de estado é tratada em [concorrência e estado](../concorrencia-e-estado/); aqui vale o conteúdo do grafo, não o mecanismo.
+Este é o conjunto único da pasta: a borda, o roteador, os consumidores e o plano de controle usam os mesmos nomes. Teste, demonstração e interno são **tipo** de tenant, não estado.
+
+O que cada estado permite (ponto de partida; o contrato pode ajustar, e estado ausente da tabela nega tudo):
+
+| Estado | Leitura | Escrita | Exportação | Administração | Jobs e consumidores | Integrações de saída |
+|---|---|---|---|---|---|---|
+| `pendente`, `provisionando`, `falhou` | não | não | não | não | não | não |
+| `ativo`, `migrando` | sim | sim | sim | sim | sim | sim |
+| `restrito` | sim | não | sim | sim | só manutenção | pausadas |
+| `suspenso` | não | não | sim, pelo administrador | só cobrança e exportação | não | não |
+| `encerrando` | não | não | sim, pelo administrador | só exportação e reativação | não | não |
+| `removendo`, `removido` | não | não | não | não | não | não |
+
+Bloqueio por comprometimento é uma marca à parte, consultada antes da tabela: nega tudo em qualquer estado, inclusive durante uma migração, e um pagamento não o desfaz.
+
+Transições legais formam um grafo pequeno e explícito: `pendente → provisionando → ativo`; `ativo ↔ restrito ↔ suspenso`; `ativo ↔ suspenso`; `ativo ↔ migrando`; `ativo|restrito|suspenso → encerrando → removendo → removido`; `encerrando → ativo` (reativação dentro da retenção, se o produto a permitir); `provisionando → falhou → provisionando|removendo`. `encerrando → ativo` e `encerrando → removendo` disputam a mesma decisão atômica: só uma vence, e de `removendo` não se volta. Técnica de implementar máquinas de estado é tratada em [concorrência e estado](../concorrencia-e-estado/); aqui vale o conteúdo do grafo, não o mecanismo.
 
 **Suspensão difere de encerramento.** Suspensão é temporária e reversível, preserva tudo; encerramento é o caminho que termina em remoção. Um tenant suspenso por muito tempo pode ser encerrado, mas isso é uma transição nova, não um efeito colateral.
 
@@ -48,17 +64,17 @@ Transições legais formam um grafo pequeno e explícito: `pendente → provisio
 5. **DEVE** definir, para cada passo, a política de falha: repetir (erros transitórios), seguir adiante (passo não essencial, ex.: CRM, conta de cobrança, boas-vindas, com repetição em segundo plano), compensar (desfazer) ou abandonar para recuperação manual. Porque: nem toda falha deve derrubar o onboarding e nem toda falha pode ser ignorada.
 6. **DEVE** manter o tenant em `provisionando` (sem acesso) até os passos essenciais terminarem e um teste de saúde do tenant (smoke test) passar. Porque: ativar tenant incompleto expõe erros ao cliente e pode violar isolamento.
 7. **DEVE** automatizar o provisionamento por completo, inclusive quando o onboarding é interno e não self-service. Porque: processo manual gera inconsistência entre tenants e não escala.
-8. **DEVE** tolerar eventos duplicados, atrasados e fora de ordem em toda transição disparada por sistema externo (cobrança, contrato), ignorando transições obsoletas por versão ou data do evento. Porque: processadores de cobrança e filas entregam "pelo menos uma vez".
+8. **DEVE** tolerar eventos duplicados, atrasados e fora de ordem em toda transição disparada por sistema externo (cobrança, contrato), gravando o estado comercial só quando a versão do evento for maior que a última aplicada e deixando um reconciliador calcular o estado técnico a partir dele. Porque: processadores de cobrança e filas entregam "pelo menos uma vez".
 9. **DEVE** definir, por estado, exatamente o que é permitido: leitura, escrita, administração, exportação, processamento em segundo plano, integrações, jobs agendados, envio de notificações, acesso de suporte. Porque: "suspenso" sem definição vira bloqueio total ou bloqueio nenhum.
 10. **DEVE** aplicar o estado do tenant na borda e nos serviços (verificação de estado ao resolver o contexto, ver [resolução do tenant](./03-resolucao-e-propagacao-do-contexto-de-tenant.md)), e não só na interface. Porque: tokens, integrações e jobs já emitidos continuam funcionando se o bloqueio estiver só na tela.
 11. **DEVE** preservar os dados do tenant ao suspender por inadimplência ou a pedido; apagar só por política de retenção ou obrigação legal. Porque: suspensão é reversível e a exclusão precipitada é irrecuperável.
 12. **DEVE** manter trilha de auditoria de cada transição de estado (quem, quando, motivo, evento de origem), retida mesmo depois da remoção dos dados do tenant. Porque: disputas comerciais e investigações dependem dela.
 13. **DEVE** reter, após a remoção, apenas o que contrato ou lei exigem (registros de cobrança, medição, direitos e auditoria), separados dos dados de carga de trabalho. Porque: apagar tudo prejudica obrigações fiscais, e reter tudo viola o pedido de apagamento. A política em si (prazos, soft delete, direitos do titular) está em [ciclo de vida dos dados](../ciclo-de-vida-dos-dados/).
-14. **DEVE** executar o encerramento como fluxo inventariado: uma lista de todos os repositórios e integrações que guardam dados ou acessos do tenant (banco, cache, índice de busca, armazenamento de arquivos, filas e tópicos, logs e traces, métricas, data warehouse, cópias para análise, chaves de criptografia, domínios, identidade, cobrança, suporte, backups), cada um com seu passo de remoção e sua verificação. Porque: dado esquecido em um repositório lateral é a causa típica de descumprimento de encerramento.
+14. **DEVE** executar a remoção como fluxo inventariado: uma lista de todos os repositórios e integrações que guardam dados ou acessos do tenant (banco, cache, índice de busca, armazenamento de arquivos, filas e tópicos, logs e traces, métricas, data warehouse, cópias para análise, chaves de criptografia, domínios, identidade, cobrança, suporte, backups), cada um em uma classe: **remover e verificar**, **expira sozinho** (backup, log imutável: registrar a data) ou **reter** (cobrança, auditoria, medição: registrar base e prazo). Porque: dado esquecido em um repositório lateral é a causa típica de descumprimento de encerramento.
 15. **DEVE** remover ou liberar o que referencia o tenant fora dos dados, como domínios personalizados e entradas de DNS, para evitar sequestro de subdomínio por registro pendente. Porque: registro apontando para recurso liberado pode ser tomado por terceiros.
-16. **DEVE** verificar a remoção por consulta independente do passo que apagou (contagem zero por identificador do tenant em cada repositório, inexistência de recurso dedicado) e registrar a evidência. Porque: "o job terminou sem erro" não prova que não restou nada.
-17. **DEVE** descartar a chave de criptografia dedicada do tenant como parte do encerramento quando ela existir, e tratar isso como mecanismo de "apagamento criptográfico" para backups e réplicas que não podem ser reescritos. Detalhes em [chaves e criptografia por tenant](./12-criptografia-e-conformidade-por-tenant.md). Porque: backups imutáveis só ficam inacessíveis se a chave sumir.
-18. **DEVE** garantir que backups contendo dados de tenant encerrado expirem dentro de um prazo conhecido e comunicado, e que uma restauração futura de backup antigo reaplique a lista de tenants removidos antes de expor dados. Porque: restaurar backup antigo ressuscita tenants apagados.
+16. **DEVE** verificar a remoção por job distinto do que apagou, com credencial só de leitura (contagem zero por identificador do tenant em cada repositório da classe remover, inexistência de recurso dedicado), e registrar a evidência. Porque: "o job terminou sem erro" não prova que não restou nada.
+17. **DEVE** destruir a chave dedicada do tenant na remoção, quando ela existir, pelo procedimento de [chaves e criptografia por tenant](./12-criptografia-e-conformidade-por-tenant.md): só a obrigação de reter adia, e o que está retido é segregado antes. Porque: é o que torna ilegíveis backups e réplicas que não podem ser reescritos.
+18. **DEVE** garantir que backups contendo dados de tenant encerrado expirem dentro de um prazo conhecido e comunicado, e que toda restauração reaplique o registro de eliminações antes de a aplicação subir. O registro fica fora do que se restaura e recebe a ordem de remoção antes de ela ser executada; ver [restore testado](../ciclo-de-vida-dos-dados/11-restore-testado.md). Porque: restaurar backup antigo ressuscita tenants apagados.
 19. **DEVE** exigir que qualquer operação de exportação, restauração, clonagem ou remoção por tenant seja executada com o contexto do tenant correto e com autorização separada da de usuário comum. Porque: são as operações de maior risco de vazamento entre tenants.
 20. **DEVERIA** distinguir mudança de plano que só altera direitos (quotas, funcionalidades) de mudança que altera infraestrutura (mover do pool para dedicado, trocar região), tratando só a segunda como operação de migração. Porque: a primeira é troca de configuração e deve ser imediata e reversível.
 21. **DEVERIA** aplicar mudança de plano com efeito definido: elevação (upgrade) tem efeito imediato; redução (downgrade) verifica se o uso atual cabe nos limites do novo plano e define o que fazer com o excesso (bloquear nova criação, exigir ação do cliente, período de adequação) em vez de apagar dados. Porque: limites menores que o uso atual existem e apagar excedente é destrutivo. Ver [quotas por tenant](./06-quotas-por-tenant.md).
@@ -75,6 +91,7 @@ Transições legais formam um grafo pequeno e explícito: `pendente → provisio
 32. **EVITAR** usar a suspensão como mecanismo de contenção de recursos (noisy neighbor). Porque: contenção se resolve com limites e isolamento (ver [noisy neighbor](./05-noisy-neighbor.md)), não com mudança de estado comercial.
 33. **EVITAR** provisionar tenants por script manual ou chamadas ad hoc. Porque: gera divergência de configuração entre tenants que só aparece na evolução de versões (ver [evolução de schema e versões](./09-evolucao-de-schema-e-versoes-entre-tenants.md)).
 34. **EVITAR** reutilizar identificador de tenant removido. Porque: logs, filas, caches, backups e referências externas ainda podem apontar para o antigo e associar dados ao novo.
+35. **DEVE** tratar a restauração de um tenant como operação sobre todo o inventário dele, com o tenant em `restrito`: (a) escolher entre substituir (apagar as linhas atuais do tenant na mesma transação da importação) e restaurar para um tenant novo e trocar; (b) reaplicar o registro de eliminações sobre o que voltou; (c) reconstruir ou invalidar índice de busca, cache e cópias analíticas; (d) reconciliar contadores de quota; (e) registrar o que não volta, como arquivos e eventos já entregues. Porque: banco em um instante e derivados em outro produzem referências a registros inexistentes, e o backup traz de volta o que já tinha sido eliminado.
 
 ## Decisões
 
@@ -93,12 +110,12 @@ Transições legais formam um grafo pequeno e explícito: `pendente → provisio
 | Downgrade com uso acima do novo limite | Aplicar limite só a novos usos, avisar e dar prazo | Nunca apagar excedente automaticamente |
 | Restaurar um tenant em banco/conta dedicados | Restaurar o ponto no tempo para um novo recurso e trocá-lo ou ler dele | Se só alguns registros se perderam, restaurar em paralelo e copiar apenas eles |
 | Restaurar um tenant em esquema próprio | Restaurar o backup em instância lateral e copiar o esquema do tenant de volta | Se a ferramenta suporta restauração por esquema, use-a |
-| Restaurar um tenant em tabelas compartilhadas (por coluna) | Restaurar backup completo em instância lateral, extrair as linhas do tenant e reimportar ordenando por dependência, com o tenant em modo somente leitura/restrito | Manter exportações lógicas por tenant periódicas se a restauração individual for requisito (fechar contrato antes) |
+| Restaurar um tenant em tabelas compartilhadas (por coluna) | Restaurar backup completo em instância lateral, extrair as linhas do tenant e substituir as atuais em uma transação, com o tenant em `restrito`, seguindo a regra 35 | Manter exportações lógicas por tenant periódicas se a restauração individual for requisito (fechar contrato antes) |
 | Exportar dados de um tenant | Usar caminho de exportação por tenant pelo plano de controle (consultas filtradas pelo tenant, arquivos e metadados) | Em modelo dedicado, copiar o recurso inteiro |
 | Clonar tenant para teste | Clonar estrutura e configuração, popular com dados sintéticos ou mascarados | Cópia real só com autorização, isolamento e prazo de descarte |
 | Tenant de demonstração | Provisionar a partir de modelo com dados sintéticos e redefinir periodicamente | Nunca reaproveitar tenant de cliente |
 | Tenant de trial converte em pago | Promover o mesmo tenant (muda plano, limites, direitos) | Se o trial era em infraestrutura diferente, tratar como migração |
-| Há backups que contêm dados do tenant removido | Garantir expiração dentro do prazo e apagamento criptográfico quando houver chave por tenant | Documentar o prazo e restringir restauração de backups antigos |
+| Há backups que contêm dados do tenant removido | Destruir a chave do tenant na remoção, quando houver, e reaplicar o registro de eliminações em todo restore | Sem chave por tenant: declarar o prazo de expiração e reaplicar o registro em todo restore |
 
 > Nota (posição minoritária): algumas fontes tratam o estado de assinatura e o do tenant como um único estado com mais valores. A posição dominante, adotada aqui, é separar os dois e reconciliar, porque as atualizações ocorrem em sistemas e momentos distintos. A fonte sobre onboarding de um guia de arquitetura SaaS de provedor de nuvem descreve ainda o serviço de tenant como dono do estado e do plano do tenant, separado dos usuários; isso é compatível com esta separação.
 
@@ -130,8 +147,9 @@ Transições legais formam um grafo pequeno e explícito: `pendente → provisio
 - [ ] Dados permanecem íntegros após suspensão e reativação.
 - [ ] Mudança de plano não apaga dados e respeita limites existentes.
 - [ ] Exportação de um tenant não contém registros de outro (teste com dois tenants).
-- [ ] Restauração de um tenant não altera outros tenants (teste com dois tenants).
-- [ ] Encerramento percorre todo o inventário e produz evidência de remoção por repositório.
+- [ ] Restauração de um tenant não altera outros tenants (teste com dois tenants), reaplica eliminações e refaz busca, cache, analítico e quotas.
+- [ ] Encerramento percorre todo o inventário por classe (remover, expira, reter) e produz evidência por repositório, gerada por job distinto.
+- [ ] Reativar no instante em que o prazo vence resulta em tenant ativo com dados ou em erro claro, nunca em tenant ativo sem dados.
 - [ ] Domínios, registros DNS, chaves, identidades e contas externas do tenant foram liberados.
 - [ ] Identificador do tenant removido não é reutilizável.
 - [ ] Há reconciliação periódica e alerta para recursos órfãos.
@@ -145,17 +163,18 @@ Transições legais formam um grafo pequeno e explícito: `pendente → provisio
 | Provisionamento é um script linear sem registro de progresso | Tabela de execução por passo, idempotência e retomada |
 | Falha no passo 4 deixa tenant meio criado e a nova tentativa falha com "já existe" | Passos idempotentes com chave de operação; criação como "garantir que existe" |
 | Falha na criação da conta de cobrança cancela o onboarding inteiro | Repetir o passo em segundo plano; não bloquear a ativação, com alerta |
-| Webhook de cobrança aplicado duas vezes reativa ou suspende o tenant errado | Deduplicar por identificador do evento; ignorar eventos antigos por versão |
+| Webhook de cobrança aplicado duas vezes reativa ou suspende o tenant errado | Gravar o estado comercial por versão do evento; reconciliador calcula o estado técnico |
 | Suspensão só esconde o botão na interface | Verificação de estado na borda e nos serviços, revogação de tokens e bloqueio de jobs |
 | Suspensão por inadimplência apaga dados após poucos dias | Estado `suspenso` com dados preservados; apagar só após o prazo contratual em `encerrando` |
 | Tenant suspenso não consegue exportar seus dados | Manter exportação e acesso administrativo mínimo conforme contrato |
 | Downgrade apaga o que excede o novo plano | Bloquear novos usos acima do limite e dar prazo |
 | Encerramento remove só o banco e deixa cache, índice de busca, arquivos e logs | Inventário de repositórios e remoção verificada em cada um |
-| Backups com dados do tenant removido ficam sem prazo | Expiração definida, apagamento criptográfico e bloqueio de restauração de tenants removidos |
+| Backups com dados do tenant removido ficam sem prazo | Expiração definida, destruição da chave do tenant e reaplicação do registro de eliminações em todo restore |
 | Remoção declarada sem prova | Consultas de verificação independentes e evidência registrada |
 | Identificador de tenant reaproveitado depois da remoção | Identificadores únicos e nunca reutilizáveis |
 | DNS do tenant removido continua apontando para recurso liberado | Remover registros e domínios do tenant no encerramento |
-| Restauração de um tenant em tabelas compartilhadas feita com `DELETE` e reimportação direta, com o tenant ativo | Restaurar em instância lateral, congelar escrita do tenant, importar respeitando dependências, validar contagens |
+| Restauração de um tenant em tabelas compartilhadas feita com `DELETE` e reimportação em passos soltos, com o tenant ativo | Restaurar em instância lateral, pôr o tenant em `restrito`, substituir as linhas em uma só transação e refazer os derivados (regra 35) |
+| Tenant reativado perde os dados porque o job de remoção já estava agendado | Reativação e remoção disputam a mesma transição atômica; `removendo` não tem volta |
 | Para restaurar um tenant, restaura-se o banco inteiro e todos perdem dados recentes | Restauração lateral e cópia seletiva; ou isolamento maior para tenants com esse requisito |
 | Clone de produção para teste contém dados pessoais reais | Dados sintéticos ou mascarados; cópia real só com autorização e descarte |
 | Tenants de demonstração e teste acumulados sem dono, em produção, contando nas métricas | Tipo de tenant, expiração automática, exclusão de métricas |
@@ -168,14 +187,18 @@ Esquema neutro do plano de controle e do fluxo de onboarding idempotente.
 
 ```text
 Tabela tenant
-  tenant_id        (id opaco, nunca reutilizado)
-  tipo             (cliente | trial | demo | interno)
-  plano            (id do plano)
-  estado_tecnico   (pendente|provisionando|ativo|restrito|suspenso|migrando|encerrando|removido|falhou)
-  estado_comercial (pendente|ativo|carencia|suspenso|cancelado|expirado)
-  versao_estado    (inteiro, incrementa a cada transição)
-  expira_em        (para trial/demo; nulo se não expira)
-  retencao_ate     (preenchido ao encerrar)
+  tenant_id          (id opaco, nunca reutilizado)
+  chave_idempotencia (única: um pedido de onboarding, um tenant)
+  tipo               (cliente | trial | demo | interno)
+  plano              (id do plano)
+  estado_tecnico     (pendente|provisionando|falhou|ativo|restrito|suspenso|migrando|encerrando|removendo|removido)
+  bloqueio_seguranca (booleano; nega tudo e só a operação remove)
+  versao_estado      (inteiro, incrementa a cada transição)
+  estado_comercial   (pendente|ativo|carencia|suspenso|cancelado|expirado)
+  versao_comercial   (versão do último evento comercial aplicado)
+  expira_em          (para trial/demo; nulo se não expira)
+  retencao_ate       (preenchido ao encerrar)
+  ordem_id           (ordem de remoção no registro de eliminações)
 
 Tabela execucao_passo
   tenant_id, operacao_id, passo, estado(pendente|feito|falhou), tentativas, erro, atualizado_em
@@ -183,14 +206,20 @@ Tabela execucao_passo
 
 Tabela transicao_auditoria
   tenant_id, de, para, motivo, origem (evento/usuario), em
+
+Tabela item_remocao
+  tenant_id, repositorio, classe(remover|expira|reter), estado(pendente|removido|confirmado|bloqueado), evidencia, data_limite
 ```
 
 ```text
-funcao provisionar(pedido):
-    tenant_id  = pedido.tenant_id ?? gerar_id()
-    operacao_id = pedido.chave_idempotencia          # mesma chave => mesma operação
-    inserir_se_ausente tenant(tenant_id, estado_tecnico='pendente', ...)
-    transicionar(tenant_id, 'pendente' -> 'provisionando')   # no-op se já está
+funcao provisionar(pedido):                          # repetível: reentrega e retomada passam por aqui
+    # a unicidade da chave decide a corrida entre entregas simultâneas
+    tenant_id   = obter_ou_criar_tenant(chave_idempotencia = pedido.chave_idempotencia)   # nasce 'pendente'
+    operacao_id = pedido.chave_idempotencia
+    concessao = adquirir_concessao(tenant_id, validade)       # renovada durante o fluxo; perdida, o fluxo para
+    se nao obteve: retornar 'em andamento'
+    transicionar(tenant_id, {pendente, falhou} -> provisionando)
+    se estado(tenant_id) != provisionando: retornar estado(tenant_id)   # já ativo, encerrando...: nada a criar
     passos = [
       ('registro_identidade',   essencial,     garantir_admin),
       ('recursos_de_dados',     essencial,     garantir_recursos_conforme_isolamento),
@@ -203,42 +232,94 @@ funcao provisionar(pedido):
     para cada (nome, criticidade, acao) em passos:
         se execucao_passo(tenant_id, operacao_id, nome).estado == 'feito': continue
         tentar com recuo exponencial:
-            acao(tenant_id)                          # 'garantir' = criar se ausente, senão confirmar
+            # 'garantir' = criar se ausente, em uma operação atômica no destino, com nome derivado do tenant_id
+            acao(tenant_id, chave = (operacao_id, nome))
             marcar_feito(tenant_id, operacao_id, nome)
         se esgotou tentativas:
             se criticidade == essencial:
-                transicionar(tenant_id, 'provisionando' -> 'falhou')
+                transicionar(tenant_id, {provisionando} -> falhou)
                 alertar_operacao(tenant_id, nome); retornar
             senão:
                 agendar_repeticao_em_segundo_plano(tenant_id, nome); continuar
     se smoke_test(tenant_id) falha:
-        transicionar(tenant_id, 'provisionando' -> 'falhou'); retornar
-    transicionar(tenant_id, 'provisionando' -> 'ativo')
+        transicionar(tenant_id, {provisionando} -> falhou); retornar
+    transicionar(tenant_id, {provisionando} -> ativo)
 
-funcao transicionar(tenant_id, de, para, evento_id, versao_evento):
-    exigir (de, para) em TRANSICOES_PERMITIDAS
-    atualizar tenant set estado=para, versao_estado=versao_estado+1
-        onde tenant_id=... e estado=de e (versao_evento nulo ou > ultima_versao_aplicada)
-    se 0 linhas afetadas: ignorar (duplicado, atrasado ou fora de ordem)
-    gravar transicao_auditoria; publicar evento 'tenant.<para>'
+funcao transicionar(tenant_id, de, para, motivo, campos):    # devolve se esta chamada fez a transição
+    exigir (d, para) em TRANSICOES_PERMITIDAS para cada d em de
+    transacao:
+        atualizar tenant set estado_tecnico=para, versao_estado=versao_estado+1, campos
+            onde tenant_id=... e estado_tecnico em de
+        se 0 linhas afetadas: retornar falso
+        gravar transicao_auditoria
+        gravar em tabela_de_saida 'tenant.<para>' com versao_estado    # publicado depois, ao menos uma vez
+    retornar verdadeiro
+
+funcao aplicar_evento_comercial(evento):             # duplicado, atrasado ou fora de ordem: 0 linhas
+    atualizar tenant set estado_comercial=evento.estado, versao_comercial=evento.versao
+        onde tenant_id=... e versao_comercial < evento.versao
+    reconciliar(evento.tenant_id)
+
+funcao reconciliar(tenant_id):                       # também roda em varredura periódica
+    t = ler tenant
+    se t.estado_tecnico nao em {ativo, restrito, suspenso}: retornar     # migração e encerramento terminam antes
+    se t.estado_comercial == cancelado: solicitar_encerramento(tenant_id, 'cancelamento'); retornar
+    desejado = t.bloqueio_seguranca ? suspenso : estado_tecnico_para(t.estado_comercial)
+    se desejado != t.estado_tecnico: transicionar(tenant_id, {t.estado_tecnico} -> desejado, 'reconciliação')
 ```
+
+Encerramento. `registro` é o registro de eliminações de [restore testado](../ciclo-de-vida-dos-dados/11-restore-testado.md) e `autorizar_descarte` é a licença de [retenção legal](../ciclo-de-vida-dos-dados/04-retencao-legal-e-suspensao-de-descarte.md); os dois ficam fora do banco do plano de controle. O fluxo de devolução dos dados ao cliente está em [encerramento de conta](../ciclo-de-vida-dos-dados/16-encerramento-de-conta-e-devolucao-de-dados.md).
 
 ```text
-funcao encerrar(tenant_id):
-    transicionar(tenant_id, estado_atual -> 'encerrando'); definir retencao_ate
-    bloquear acesso de usuarios; manter exportacao
-    quando agora() >= retencao_ate e sem retencao legal ativa:
-        para cada repositorio em INVENTARIO_DO_TENANT:      # banco, cache, busca, arquivos,
-            repositorio.remover(tenant_id)                  # filas, logs, metricas, analitico,
-            evidencia = repositorio.contar(tenant_id)       # chaves, dominios, identidade,
-            exigir evidencia == 0                           # cobranca, suporte, backups
-            gravar_evidencia(tenant_id, repositorio, evidencia)
-        descartar_chave_do_tenant(tenant_id)                # apagamento criptografico, se houver
-        liberar_dominios_e_dns(tenant_id)
-        transicionar(tenant_id, 'encerrando' -> 'removido')
-        manter apenas registros comerciais e de auditoria exigidos
-        reservar tenant_id (nunca reutilizar)
+funcao solicitar_encerramento(tenant_id, motivo):
+    ok = transicionar(tenant_id, {ativo, restrito, suspenso} -> encerrando, motivo,
+                      retencao_ate = agora + RETENCAO, ordem_id = novo_id())
+    se ok: registro.garantir_ordem(ordem_id, escopo = tenant_id, AGENDADA, efetiva_em = retencao_ate)
+           # queda entre os dois: o job abaixo garante a ordem que faltar
+
+funcao reativar(tenant_id):                          # só dentro da retenção; chamada pelo evento comercial de volta
+    se t.estado_comercial == cancelado: erro          # senão o reconciliador encerraria de novo
+    registro.garantir_ordem(t.ordem_id, tenant_id, AGENDADA, t.retencao_ate)      # caso o pedido tenha caído antes
+    se nao registro.transitar(t.ordem_id, AGENDADA -> ANULADA): erro 'remoção já iniciada'
+    alinhar_anulada(tenant_id)
+
+funcao alinhar_anulada(tenant_id):                   # repetível; o job a chama se reativar caiu no meio
+    transicionar(tenant_id, {encerrando} -> ativo, 'reativação', retencao_ate = nulo, ordem_id = nulo)
+    reconciliar(tenant_id)
+
+job remover():                                       # retoma o que faltou; nunca volta atrás
+    para cada t em encerrando: registro.garantir_ordem(t.ordem_id, t.tenant_id, AGENDADA, t.retencao_ate)
+    para cada t em encerrando com retencao_ate <= agora, ou em removendo:
+        o = registro.ordem(t.ordem_id)
+        se o.estado == ANULADA:
+            se t em encerrando: alinhar_anulada(t.tenant_id)
+            senao: parar e alertar a operação               # anulada depois de iniciada: restauração parcial
+            continuar
+        # a única decisão: quem perde esta transição não apaga nada
+        se o.estado == AGENDADA e nao registro.transitar(o, AGENDADA -> INICIADA): continuar
+        transicionar(t.tenant_id, {encerrando} -> removendo, 'retenção vencida')     # no-op na retomada
+        garantir item_remocao para todo o INVENTARIO, com a classe de cada repositório
+        para cada item da classe remover ainda pendente ou bloqueado:
+            encerrar a licença que uma execução anterior deixou aberta
+            lic = autorizar_descarte(item.repositorio, t.ordem_id, itens do tenant)
+            repositorio.remover(t.tenant_id, lic.permitidos); encerrar_licenca(lic)
+            item.estado = (lic tem bloqueados ? bloqueado : removido)       # suspensão segura só o que ela cobre
+        para cada item da classe expira: gravar data_limite                 # backup, log imutável
+        para cada item da classe reter: gravar base e data_limite           # cobrança, auditoria, medição
+        encerrar_chaves(o, t.tenant_id)              # tópico 12: segrega o retido, desabilita, destrói
+        liberar_dominios_e_dns(t.tenant_id)
+
+job verificar_remocao():                             # outro processo, credencial só de leitura
+    para cada t em removendo com todos os itens da classe remover em removido ou confirmado:
+        para cada item da classe remover:
+            n = contar(item.repositorio, t.tenant_id); gravar evidencia(n)
+            item.estado = (n == 0 ? confirmado : pendente)                  # sobrou: o job remover refaz
+        se todos confirmados e chave destruída ou inexistente:
+            registro.concluir(t.ordem_id, 'tenant', agora)                  # base da reaplicação após restore
+            transicionar(t.tenant_id, {removendo} -> removido)              # tenant_id fica reservado
 ```
+
+Depois de restaurar o banco do plano de controle ou o de dados, a aplicação só sobe quando o registro de eliminações foi reaplicado: ordem iniciada ou concluída refaz a remoção, ordem agendada devolve o tenant a `encerrando`, ordem anulada não apaga nada.
 
 Restauração isolada por modelo de isolamento (resumo):
 
@@ -249,8 +330,11 @@ banco/conta dedicados:   restaurar ponto no tempo -> NOVO recurso
 esquema por tenant:      restaurar backup em instancia lateral -> copiar o esquema do tenant de volta
 tabelas compartilhadas:  restaurar backup completo em instancia lateral
                          -> extrair linhas WHERE tenant_id = X (ordem por dependencias)
-                         -> congelar escrita do tenant -> importar/mesclar -> validar contagens
-                         (alternativa: exportacoes logicas por tenant, agendadas)
+                         -> tenant em 'restrito' -> em uma transacao: apagar as linhas atuais do tenant e importar
+                         -> validar contagens
+                         (alternativas: restaurar para um tenant novo e trocar; exportacoes logicas agendadas)
+todos os modelos:        reaplicar o registro de eliminacoes -> refazer busca, cache e analitico
+                         -> reconciliar quotas -> registrar o que nao volta -> tenant 'ativo'
 ```
 
 ## Referências

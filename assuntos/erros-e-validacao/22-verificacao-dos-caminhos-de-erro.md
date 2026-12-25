@@ -180,7 +180,7 @@ Verificação estática mínima em CI (regras, não produto): falhar se houver (
 
 **Artigos/papers**
 
-- Ding Yuan et al., *Simple Testing Can Prevent Most Critical Failures*, OSDI 2014 — https://www.usenix.org/conference/osdi14/technical-sessions/presentation/yuan — embasa: tratamento de erro como última linha de defesa, falhas reproduzíveis com poucos nós, verificador estático dos padrões de tratador (resumo da página oficial; o PDF não pôde ser lido como texto, números detalhados vêm da resenha abaixo).
+- Ding Yuan et al., *Simple Testing Can Prevent Most Critical Failures*, OSDI 2014 — https://www.eecg.utoronto.ca/~stumm/Papers/Yuan-OSDI-14.pdf — embasa: tratamento de erro como última linha de defesa, falhas reproduzíveis com poucos nós, verificador estático dos padrões de tratador.
 - Westley Weimer e George Necula, *Exceptional Situations and Program Reliability*, TOPLAS 2008 — https://www.microsoft.com/en-us/research/?p=184193 — embasa: dificuldade de escrever tratadores corretos, análise de fluxo que acompanha obrigações pendentes (limpeza) em caminhos excepcionais, mais de mil defeitos de tratamento de erro em quase 4 milhões de linhas (resumo da página; o PDF integral não pôde ser lido).
 - Haryadi Gunawi et al., *What Bugs Live in the Cloud? A Study of 3000+ Issues in Cloud Systems*, SoCC 2014 — https://www.usenix.org/publications/login/aug15/gunawi — embasa: estudo de 3.655 problemas relevantes em seis sistemas distribuídos e base de dados pública; os percentuais por categoria de erro não foram confirmados na página aberta, então a seção Conceitos não os usa.
 

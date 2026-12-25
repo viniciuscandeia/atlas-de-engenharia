@@ -47,7 +47,7 @@ Este tópico trata de **onde** parar a propagação de um erro e **o que fazer**
 
 **Abandonar no meio.** Quando uma operação é interrompida por um erro, o sistema precisa terminar em um estado válido. Isso se descreve por **garantias**, em ordem crescente de força: *sem garantia* (estado pode estar corrompido; só serve se a unidade será descartada), *básica* (invariantes preservadas, sem vazamento de recursos, mas o estado exato é indefinido), *forte* (tudo-ou-nada: ou a operação completa, ou o estado é o de antes), *sem falha* (a operação nunca falha). Que garantia oferecer é decisão por operação, e deve ser documentada no contrato. Técnicas estão na seção Regras.
 
-**Evidência empírica da importância do tema.** Uma análise de 198 falhas reais em sistemas distribuídos de dados mostrou que 92% das falhas catastróficas resultaram de **tratamento incorreto de erros não fatais explicitamente sinalizados**; em 58% os defeitos teriam sido achados por testes simples do código de tratamento; em 35% estavam em três padrões triviais: (i) tratador vazio ou só com um log, (ii) tratador que aborta o sistema inteiro ao capturar uma exceção genérica demais, (iii) tratador com comentário "FIXME" ou "TODO". Em outros 8% o aborto prematuro do cluster inteiro veio de captura ampla demais. O código de tratamento de erro é a última linha de defesa e é o menos testado.
+**Evidência empírica da importância do tema.** Uma análise de 198 falhas reais em sistemas distribuídos de dados mostrou que 92% das falhas catastróficas resultaram de **tratamento incorreto de erros não fatais explicitamente sinalizados**; em 58% os defeitos teriam sido achados por testes simples do código de tratamento; em 35% estavam em três padrões triviais: (i) erro ignorado, com tratador vazio ou só com um log (25%), (ii) aborto do sistema inteiro ao capturar uma exceção genérica demais (8%), (iii) tratador com comentário "FIXME" ou "TODO" (2%). O código de tratamento de erro é a última linha de defesa e é o menos testado.
 
 ## Regras
 
@@ -76,7 +76,7 @@ Este tópico trata de **onde** parar a propagação de um erro e **o que fazer**
 23. **DEVE** garantir, ao encerrar o processo por erro, que existe quem reinicie (supervisor) e que a reinicialização é segura (idempotente, sem repetição de efeitos externos já feitos). Porque: abortar sem supervisão transforma defeito em indisponibilidade; reiniciar sem idempotência repete efeitos.
 24. **NÃO DEVE** encerrar o processo inteiro por erro que afeta uma requisição ou item apenas, se a unidade isolável existe. Porque: derrubar tudo por uma falha localizada é o aborto por captura ampla demais, causa documentada de falhas catastróficas.
 25. **EVITAR** lançar erro dentro de blocos de limpeza ou dentro do próprio tratador de erro. Porque: o erro novo substitui o original e destrói o diagnóstico; se for inevitável, preservar o primeiro como causa ou anexo.
-26. **DEVE** testar os caminhos de tratamento, derivando casos a partir dos próprios blocos de captura (qual entrada faz este tratador executar?). Porque: a maioria das falhas catastróficas está em tratadores jamais executados em teste ([22](./22-verificacao-dos-caminhos-de-erro.md)).
+26. **DEVE** testar os caminhos de tratamento, derivando casos a partir dos próprios blocos de captura (qual entrada faz este tratador executar?). Porque: em 58% das falhas catastróficas estudadas, um teste simples do tratador teria achado o defeito ([22](./22-verificacao-dos-caminhos-de-erro.md)).
 27. **DEVE** barrar em revisão e em análise estática: captura vazia, captura de tipo-raiz, tratador com "TODO"/"FIXME", repropagação que recria o erro sem causa, tratador que aborta fora do ponto de entrada. Porque: são os padrões triviais e detectáveis sem entender o contexto de execução.
 28. **DEVERIA** tratar condição comum e esperada com verificação ou variante que devolve valor em vez de captura, e reservar erros para o que é excepcional. Porque: erro como controle de fluxo é caro, ruidoso e leva a capturas largas. Em condições com concorrência, tentar a operação e tratar a falha é mais seguro que verificar antes, pois o estado muda entre a verificação e o uso.
 
@@ -156,22 +156,26 @@ Este tópico trata de **onde** parar a propagação de um erro e **o que fazer**
 
 ## Exemplo agnóstico
 
-Pseudocódigo de transferência com tratamento no ponto certo, compensação e borda global.
+Pseudocódigo de transferência com tratamento no ponto certo, unidade atômica e borda global. As duas contas estão no mesmo armazenamento.
 
 ```
-// Camada de domínio: decide, pois conhece a regra (garantia: forte)
-function transferir(origem, destino, valor):
-    exigir valor > 0                               // contrato: violação = defeito, não capturar
-    se origem.saldo < valor:
-        lançar SaldoInsuficiente(origem.id, valor) // erro de domínio, previsto
-
-    retirada = origem.retirar(valor)               // pode falhar: antes do irreversível
+// Camada de domínio: decide, pois conhece a regra (garantia: forte, dada pela unidade atômica)
+function transferir(idOrigem, idDestino, valor, chave):
+    exigir valor > 0 e idOrigem != idDestino       // contrato: violação = defeito, não capturar
     tentar:
-        destino.depositar(valor)
-    capturar ErroDeArmazenamento como e:           // específico, não o tipo-raiz
-        origem.desfazer(retirada)                  // compensar
-        lançar TransferenciaFalhou(causa = e)      // traduzir, preservando a causa
-    // qualquer outro erro sobe sem captura: aqui não há decisão a tomar
+        // executarUmaVez: numa só unidade atômica, grava a chave, aplica os efeitos e grava o desfecho
+        // (sucesso ou rejeição de domínio). Repetição devolve o desfecho gravado. Qualquer outro erro desfaz tudo.
+        devolver unidade.executarUmaVez(chave, () -> {
+            (origem, destino) = contas.carregarParaAtualizar(idOrigem, idDestino)   // travadas em ordem fixa
+            se origem.saldo < valor:
+                lançar SaldoInsuficiente(origem.id, valor)   // erro de domínio, previsto; nada mudou ainda
+            origem.retirar(valor)
+            destino.depositar(valor)
+            contas.salvar(origem, destino)
+        })
+    capturar FalhaNaConfirmacao como e:            // específico, não o tipo-raiz
+        lançar ResultadoDesconhecido(chave, causa = e)       // traduzir: pode ter sido efetivada
+    // qualquer outro erro sobe sem captura: a unidade já foi desfeita e aqui não há decisão a tomar
 
 // Componente de leitura: substituir por padrão é aceito pelo contrato
 function carregarPreferencias(usuario):
@@ -188,7 +192,10 @@ function tratarRequisicao(req):
         devolver rotear(req)
     capturar ErroDeDominio como e:                 // conhecido: resposta específica
         devolver resposta(e.codigoPublico, e.mensagemPublica, id)
-    capturar ErroTransitorio como e:
+    capturar ResultadoDesconhecido como e:
+        registrar(e, id)
+        devolver resposta(EM_VERIFICACAO, "consulte ou repita com a mesma chave", id)
+    capturar ErroTransitorio como e:               // nada efetivado; a repetição leva a mesma chave
         registrar(e, id)
         devolver resposta(INDISPONIVEL_TEMPORARIAMENTE, "tente novamente", id)
     capturar QualquerErro como e:                  // permitido só na borda
@@ -204,6 +211,8 @@ function principal():
     servir(tratarRequisicao)                       // supervisor externo cuida do reinício
 ```
 
+Se as contas estivessem em armazenamentos distintos, não haveria unidade atômica comum e a garantia cairia para básica com compensação: o progresso é gravado antes de cada passo, os passos e a compensação são idempotentes por chave, resultado desconhecido do depósito é resolvido antes de desfazer a retirada, e falha da compensação é registrada para reconciliação sem substituir o erro original. Ver [saga](../sistemas-distribuidos-e-consistencia/15-saga.md) e [idempotência](../resiliencia-e-tolerancia-a-falhas/06-idempotencia-conceito.md).
+
 ## Referências
 
 **Livros**
@@ -214,7 +223,7 @@ function principal():
 
 **Artigos/papers**
 
-- Ding Yuan et al., *Simple Testing Can Prevent Most Critical Failures* (OSDI 2014) — https://www.eecg.utoronto.ca/~stumm/Papers/Yuan-OSDI-14.pdf (página oficial: https://www.usenix.org/conference/osdi14/technical-sessions/presentation/yuan) — embasa: 92% das falhas catastróficas por tratamento incorreto de erros não fatais, 58% detectáveis por teste simples, 35% em três padrões triviais (tratador vazio ou só com log, aborto em captura ampla demais, "TODO"/"FIXME"), 8% de aborto prematuro do cluster por captura ampla.
+- Ding Yuan et al., *Simple Testing Can Prevent Most Critical Failures* (OSDI 2014) — https://www.eecg.utoronto.ca/~stumm/Papers/Yuan-OSDI-14.pdf (página oficial: https://www.usenix.org/conference/osdi14/technical-sessions/presentation/yuan) — embasa: 92% das falhas catastróficas por tratamento incorreto de erros não fatais, 58% detectáveis por teste simples, 35% em três padrões triviais (erro ignorado 25%, aborto em captura ampla demais 8%, "TODO"/"FIXME" 2%).
 
 **Blogs**
 

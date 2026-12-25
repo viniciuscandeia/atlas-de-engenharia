@@ -237,8 +237,11 @@ cliente:
 servidor:
     reconstruir base; chave_publica = buscar(id_da_chave); verificar(assinatura)
     rejeitar se |agora - instante_criacao| > tolerancia (ex.: 60 s) ou expirada
-    rejeitar se nonce ja visto na janela (cache de nonces com TTL = tolerancia)
-    exigir que componentes obrigatorios (metodo, caminho, resumo do corpo) estejam cobertos
+    exigir que componentes obrigatorios (metodo, autoridade, caminho, consulta, resumo do corpo, instante, nonce) estejam cobertos
+    // por último, em gravação única e atômica: só requisição válida ocupa o nonce, e de duas iguais passa uma
+    se nao gravar_se_ausente(nonces, (id_da_chave, nonce), ate = instante_criacao + tolerancia): rejeitar
+    // instante de criação pode estar adiantado: a memória chega a 2 × tolerancia, a largura da janela aceita
+    // armazenamento de nonces indisponivel: rejeitar
 ```
 
 ## Referências

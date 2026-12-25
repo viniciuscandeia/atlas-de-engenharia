@@ -330,3 +330,20 @@ Registro das URLs abertas na pesquisa dos 16 tópicos, sem duplicatas, agrupadas
 - https://docs.delinea.com/online-help/delinea-platform/offboarding/offboarding.htm
   - Tópicos: 16
   - Embasa: offboarding de tenant: janela de exportação, eliminação agendada, confirmação do proprietário
+
+## Abertas na correção de 24/12/2026
+
+- https://www.uni-bamberg.de/fileadmin/datenschutz/Gerichtsentscheidungen/EuGH-Urteil_vom_04.09.2025_-_Rechtssache_C-413-23_P.pdf
+  - Tópicos: 13
+  - Embasa: TJUE, C-413/23 P (texto em alemão): caráter pessoal do dado pseudonimizado depende dos meios de quem o detém (76, 77, 86); dever de informar avaliado na coleta e do ponto de vista do controlador (111). EUR-Lex e Curia não serviram o texto
+- https://csrc.nist.gov/pubs/sp/800/38/g/r1/2pd
+  - Tópicos: 13
+  - Embasa: segundo rascunho público da Rev. 1 (3/2/2025) deixa de especificar FF3
+- https://gdpr-info.eu/art-22-gdpr/
+  - Tópicos: 15
+  - Embasa: intervenção humana na decisão automatizada (22(3))
+- https://www.gov.br/anpd/pt-br/acesso-a-informacao/institucional/atos-normativos/regulamentacoes_anpd
+  - Tópicos: nenhum (consulta de conferência)
+  - Embasa: regulamento específico de direitos do titular não consta da lista aberta em 24/12/2026
+
+Reabertas para conferência: EDPB 01/2022 v2.1 (§ 159), WP216 (3.2.1), NIST SP 800-188, LGPD art. 20 (§ 3º vetado), SRE cap. 26.

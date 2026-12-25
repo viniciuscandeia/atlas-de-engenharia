@@ -24,7 +24,7 @@ Este tópico trata de **executar** a política de retenção: a mecânica de apa
 
 **Invisível para a aplicação ≠ removido.** Dado expirado pode continuar legível até o expurgo físico. Por isso a leitura deve filtrar por validade independentemente do expurgo (ver regra 4).
 
-**Expurgo é uma operação em massa de alto risco.** O capítulo de integridade de dados de um livro de SRE de referência relata um caso em que um pipeline de exclusão refatorado removeu referências válidas por semanas antes de alguém notar: cerca de 600 mil referências apagadas, 21 mil usuários afetados, recuperação a partir de fita em quase 7 dias, com parte do dado perdida. Causa: condição de corrida entre estágios operando sobre cópias secundárias defasadas. O mesmo capítulo conclui que as perdas mais comuns visíveis ao usuário vêm de bugs que apagam dados ou quebram integridade referencial, e que os piores casos são exclusões de baixo volume descobertas semanas ou meses depois. Todo desenho deste tópico parte desse risco.
+**Expurgo é uma operação em massa de alto risco.** O capítulo de integridade de dados de um livro de SRE de referência relata um caso em que um pipeline de exclusão refatorado removeu referências válidas e só foi percebido mais de um mês depois da primeira execução: cerca de 600 mil referências apagadas, 21 mil usuários afetados, recuperação a partir de fita em quase 7 dias, com cerca de 161 mil itens fora do backup, que precisaram ser recompostos por outras fontes. Causa: condição de corrida entre estágios que usavam cópias de vida curta em armazenamento secundário, sem coordenar a idade delas. O mesmo capítulo conclui que as perdas mais comuns visíveis ao usuário vêm de bugs que apagam dados ou quebram integridade referencial, e que os piores casos são exclusões de baixo volume descobertas semanas ou meses depois. Todo desenho deste tópico parte desse risco.
 
 **Modelo mental do job de expurgo:** `selecionar candidatos (critério determinístico) → travar contra suspensão → apagar em ordem segura, em lotes pequenos → registrar progresso → verificar → medir`. Cada etapa tem uma falha própria e uma salvaguarda própria, descritas abaixo.
 
@@ -34,13 +34,13 @@ Este tópico trata de **executar** a política de retenção: a mecânica de apa
 2. **DEVE** desenhar a estrutura de armazenamento para o expurgo desde o início quando o volume for grande e o dado tiver vida curta (por exemplo, particionar por instante de criação ou de vencimento). Porque: depois que a tabela tem bilhões de linhas, migrar para descarte por partição custa mais que o expurgo em si.
 3. **DEVE** garantir, para descarte de unidade inteira, que todos os registros da unidade vencem juntos. Se o critério de vencimento depende de outro atributo (por exemplo, "fim do contrato"), o instante de partição NÃO serve de chave de expurgo. Porque: descartar a unidade apaga registros ainda dentro do prazo.
 4. **DEVE** filtrar por validade na leitura quando a remoção física puder atrasar (expiração nativa, lotes noturnos, compactação). Porque: o dado vencido não pode aparecer para a aplicação só porque o expurgo ainda não passou.
-5. **DEVE** tornar cada execução idempotente e retomável: o critério de seleção é reavaliado a cada lote, o progresso é guardado como a última chave processada, e reexecutar um lote já concluído não tem efeito nem erro. Porque: o job será interrompido (deploy, falha, desligamento) e reexecutado.
+5. **DEVE** tornar cada execução idempotente e retomável: o critério de seleção é reavaliado a cada lote, o progresso é guardado como a passada em curso, o corte dela e a última chave processada, e reexecutar um lote já concluído não tem efeito nem erro. Uma passada interrompida retoma com o mesmo corte; concluída, a seguinte recomeça da primeira chave com corte novo. Porque: o job será interrompido (deploy, falha, desligamento) e reexecutado, e um cursor que atravessa passadas pula para sempre o que venceu atrás dele.
 6. **DEVE** apagar em lotes pequenos e curtos, delimitados por faixa de chave indexada (não por deslocamento), com transação própria por lote e pausa entre lotes. Porque: um DELETE gigante gera uma transação enorme, bloqueios longos, explosão de log e atraso de réplicas.
 7. **DEVE** controlar o ritmo por realimentação, não por constante fixa: reduzir ou pausar o job quando atraso de replicação, latência das consultas transacionais, fila de escrita em disco ou uso de CPU passarem de um limite, e retomar quando normalizarem. Porque: a capacidade ociosa varia ao longo do dia, e o expurgo deve ser o primeiro a ceder.
 8. **DEVE** executar o expurgo com prioridade inferior à carga transacional e, quando possível, fora do horário de pico, com janela e limite máximo de duração por execução. Porque: expurgo atrasado alguns dias é tolerável; transação lenta, não.
 9. **DEVE** respeitar a ordem de exclusão entre dependentes: filhos antes de pais, derivados antes de origem, e a referência por último. Quando a exclusão em cascata do banco for usada em grande volume, tratá-la como não controlável em ritmo e preferir apagar explicitamente por camada, em lotes. Porque: cascata em massa roda numa transação única que não pode ser limitada.
-10. **DEVE** excluir do expurgo, por verificação explícita no momento do apagamento, tudo que estiver sob suspensão (ver [Retenção legal e suspensão de descarte](./04-retencao-legal-e-suspensao-de-descarte.md)). Porque: o expurgo é o ponto onde uma suspensão esquecida vira destruição de prova.
-11. **DEVE** impor travas de volume: antes de apagar, calcular quantos registros o critério alcança e comparar com o esperado; abortar sem apagar se passar de um limite relativo (por exemplo, percentual do total ou múltiplo do volume histórico do mesmo job). Porque: erro de critério (filtro invertido, data nula, fuso errado, parâmetro vazio) alcança tudo de uma vez.
+10. **DEVE** excluir do expurgo tudo que estiver sob suspensão, por licença de descarte obtida do ponto central dentro da transação do lote, decidida uma vez por item e válida para pai e filhos; sem licença, o lote não apaga (ver [Retenção legal e suspensão de descarte](./04-retencao-legal-e-suspensao-de-descarte.md)). Porque: o expurgo é o ponto onde uma suspensão esquecida vira destruição de prova.
+11. **DEVE** impor travas de volume: antes de apagar, calcular quantos registros o critério alcança e comparar com o esperado; abortar sem apagar se passar da fração esperada do total. Além disso, limitar por um teto absoluto o que cada execução pode apagar. Primeira execução, acúmulo após parada e liberação de suspensão passam do limite por motivo legítimo: preveja liberação explícita para aquela passada, com aprovador, motivo e quantidade máxima. Porque: erro de critério (filtro invertido, data nula, fuso errado, parâmetro vazio) alcança tudo de uma vez, e trava sem saída acaba desligada.
 12. **DEVE** suportar execução em modo de ensaio (contar e listar amostra sem apagar) e usá-lo em toda mudança de critério antes de ligar a exclusão real. Porque: é a forma barata de ver o estrago antes de causá-lo.
 13. **DEVE** ter um alerta global sobre a taxa de exclusão do sistema, com limiar alto (a referência de SRE cita algo como 10 vezes o percentil 95 observado), em vez de depender só de limites por usuário ou por job. Porque: limiares por entidade são ruidosos; o limiar global pega a exclusão descontrolada de qualquer origem.
 14. **DEVE** medir e alertar sobre **atraso de expurgo**: idade do registro vencido mais antigo ainda presente, volume vencido pendente, e tempo desde a última execução bem-sucedida. Porque: expurgo que parou silenciosamente acumula passivo legal e custo e só aparece em auditoria.
@@ -96,6 +96,7 @@ Este tópico trata de **executar** a política de retenção: a mecânica de apa
 - [ ] Lotes por faixa de chave indexada, com tamanho e pausa configuráveis; nenhum `OFFSET`.
 - [ ] Pausa/redução automática por atraso de réplica, latência ou carga.
 - [ ] Modo de ensaio existe e foi usado na última mudança de critério.
+- [ ] A última faixa (menos linhas que um lote) é apagada, inclusive em tabela pequena, e uma segunda passada alcança o que venceu depois da primeira.
 - [ ] Trava de volume aborta sem apagar quando a contagem passa do limite; testada com critério deliberadamente errado.
 - [ ] Datas nulas, fuso e parâmetros vazios tratados: critério com valor nulo não alcança tudo.
 - [ ] Erro inesperado interrompe o job e alerta; não há fallback que continue.
@@ -120,7 +121,8 @@ Este tópico trata de **executar** a política de retenção: a mecânica de apa
 | Partição descartada contém registros ainda dentro do prazo | Particionar pela chave que realmente define o vencimento ou usar lotes |
 | Job de expurgo opera sobre réplica defasada e decide errado | Decidir sobre a fonte da verdade ou ler com consistência adequada |
 | Dado expirado aparece na tela porque o TTL ainda não removeu | Filtro por validade na leitura |
-| Job apaga item sob suspensão legal | Consulta de suspensão no momento do apagamento, com lista de exceções registrada |
+| Job apaga item sob suspensão legal | Licença de descarte do ponto central por lote, com os bloqueados registrados |
+| Trava de volume desligada porque barrava o acúmulo legítimo | Teto por execução e liberação aprovada por passada |
 | Dois jobs concorrentes colidem em deadlock ou bloqueio | Exclusão mútua, divisão por faixa, lotes curtos |
 | Backup e réplica analítica mantêm o dado "eliminado" indefinidamente | Tratar em [propagação da exclusão](./07-propagacao-da-exclusao-e-eliminacao-definitiva.md) e fixar retenção dos backups |
 | Falha do job só descoberta em auditoria | Alerta de tempo desde a última execução bem-sucedida |
@@ -129,67 +131,74 @@ Este tópico trata de **executar** a política de retenção: a mecânica de apa
 
 ## Exemplo agnóstico
 
-Esquema neutro: tabela de eventos `evento(id, criado_em, vence_em, retido boolean, ...)`, filha `evento_item(evento_id, ...)`, e `suspensao(evento_id)` para itens sob retenção legal.
+Esquema neutro: tabela de eventos `evento(id, criado_em, vence_em, ...)` e filha `evento_item(evento_id, ...)`. `vence_em` já é a data elegível calculada pela [política](./03-politica-de-retencao.md), com a folga do lado certo; o job não a recalcula. As suspensões ficam no ponto central do [tópico 04](./04-retencao-legal-e-suspensao-de-descarte.md), não em coluna nem tabela deste banco.
 
 ```
 -- Parâmetros (por job, em configuração):
 TAMANHO_LOTE        = 1000
 PAUSA_BASE_SEG      = 1
 LIMITE_ATRASO_REPL  = 5      -- segundos
-LIMITE_FRACAO       = 0.02   -- trava: no máximo 2% do total por execução
+LIMITE_FRACAO       = 0.02   -- trava de critério: fração do total esperada por passada, calibrada por tabela
+TETO_POR_EXECUCAO   = 500000 -- linhas apagadas por execução; o resto fica para a próxima
 JANELA_MAX_SEG      = 3600
 
+progresso_expurgo(job, passada_id, corte, cursor, bloqueados, estado)   -- estado = EM_CURSO | CONCLUIDA
+
 funcao expurgar(agora, modo):                  -- modo = ENSAIO | REAL
-  corte      = agora - TOLERANCIA_ZERO         -- critério determinístico, calculado uma vez
-  se corte é nulo: abortar("critério inválido")
+  obter trava exclusiva do job ou sair
+  encerrar licença que uma execução anterior deixou aberta (tópico 04)
+  anterior = ultima_passada("expurgo_evento")
+  se anterior.estado = EM_CURSO: passada = anterior          -- retoma com o mesmo corte e o mesmo cursor
+  senao: passada = nova_passada(corte = agora, cursor = ANTES_DA_PRIMEIRA_CHAVE)
+                                               -- id aleatório: sequência do banco repetiria após um restore
+  se passada.corte é nulo ou passada.corte > agora: abortar("critério inválido")
 
-  candidatos = contar(evento onde vence_em < corte
-                      e id não em (selecionar evento_id de suspensao))
-  total      = contar(evento)
-  historico  = mediana(apagados das últimas N execuções)
-
-  se candidatos > LIMITE_FRACAO * total
-     ou candidatos > 10 * max(historico, 1):
+  candidatos = contar(evento onde vence_em < passada.corte) - bloqueados da última passada concluída
+  se candidatos > LIMITE_FRACAO * contar(evento):
+     se modo = REAL e nao existe liberacao aprovada(passada.id, maximo >= candidatos):
         alertar("expurgo acima do esperado"); abortar sem apagar
 
-  se modo = ENSAIO: devolver(candidatos, amostra(20)); fim
+  se modo = ENSAIO: devolver(candidatos, amostra(20)); fim   -- não grava passada
 
-  cursor = ler_progresso("expurgo_evento")      -- última chave processada, 0 se novo
-  inicio = relogio()
+  gravar passada se nova
+  se registro_de_eliminacoes.anulada(passada.id): marcar CONCLUIDA; fim      -- passada desfeita por erro de critério
+  registro_de_eliminacoes.garantir_ordem(passada.id, critério, corte, versão da política)   -- tópico 11; antes de apagar
+  inicio = relogio(); apagados_exec = 0
   repetir:
-    se relogio() - inicio > JANELA_MAX_SEG: gravar_progresso(cursor); fim
+    se relogio() - inicio > JANELA_MAX_SEG ou apagados_exec >= TETO_POR_EXECUCAO: fim   -- passada segue EM_CURSO
 
-    atraso = medir_atraso_replicacao()
-    se atraso > LIMITE_ATRASO_REPL ou latencia_p95_transacional() > LIMITE:
+    se medir_atraso_replicacao() > LIMITE_ATRASO_REPL ou latencia_p95_transacional() > LIMITE:
         dormir(PAUSA_BASE_SEG * 5); continuar
 
     fim_faixa = proxima_chave(evento, apos=cursor, deslocamento=TAMANHO_LOTE)  -- índice na chave
+    ultima    = fim_faixa é nulo                              -- restam menos linhas que um lote
+    se ultima: fim_faixa = maior_chave(evento) ou cursor      -- tabela vazia: faixa vazia
+
     -- um lote = uma transação curta, reavaliando o critério dentro dela
     iniciar_transacao
-      apagar evento_item
-        onde evento_id em (selecionar id de evento
-                           onde id > cursor e id <= fim_faixa
-                             e vence_em < corte
-                             e id não em (selecionar evento_id de suspensao))
-      apagados = apagar evento
-        onde id > cursor e id <= fim_faixa
-          e vence_em < corte
-          e id não em (selecionar evento_id de suspensao)
-      gravar_progresso("expurgo_evento", fim_faixa)    -- junto da transação
+      ids = selecionar id de evento
+              onde id > cursor e id <= fim_faixa e vence_em < passada.corte, com trava de linha
+      lic = autorizar_descarte("expurgo_evento", (passada.id, cursor), ids, "prazo")  -- erro: desfazer, alertar, parar
+      apagar evento_item onde evento_id em lic.permitidos     -- filhos primeiro, pela mesma decisão
+      apagar evento      onde id        em lic.permitidos
+      gravar em saida("evento.eliminado", lic.permitidos)     -- propagação, tópico 07
+      gravar_progresso(passada, cursor=fim_faixa, bloqueados += tamanho(lic.bloqueados),
+                       estado = CONCLUIDA se ultima, senao EM_CURSO)
     confirmar
-    registrar_metricas(apagados, fim_faixa)
+    encerrar_licenca(lic, executada)                          -- se a transação foi desfeita: desfeita
 
-    cursor = fim_faixa
-    se fim_faixa é nulo: sair                         -- passou da última chave
+    registrar_metricas(lic.permitidos, lic.bloqueados, fim_faixa)
+    apagados_exec += tamanho(lic.permitidos); cursor = fim_faixa
+    se ultima: registro_de_eliminacoes.concluir(passada.id, este_sistema); sair
     dormir(PAUSA_BASE_SEG)
 
 -- Verificação independente (job separado, após o expurgo):
-residual = contar(evento onde vence_em < agora - TOLERANCIA_VERIFICACAO e não suspenso)
+residual = contar(evento onde vence_em < agora - TOLERANCIA_VERIFICACAO) - sob suspensão segundo o ponto central
 registrar_evidencia(criterio, corte, apagados_total, residual, executor)
 se residual > 0: alertar("atraso de expurgo", idade_do_mais_antigo)
 ```
 
-Notas do exemplo: reexecutar após uma queda recomeça do último `cursor` gravado e, mesmo que repita uma faixa, o critério `vence_em < corte` torna a repetição inofensiva. Os filhos saem antes dos pais, e os dois apagamentos usam o mesmo predicado de seleção na mesma transação. A trava de volume e o ensaio impedem que um erro de critério vire exclusão total. A verificação roda separada para não confiar na contagem do próprio job.
+Notas do exemplo: o progresso é confirmado na mesma transação do lote, então uma queda retoma a passada do ponto exato, com o corte dela. Passada concluída não deixa cursor: a seguinte recomeça da primeira chave e alcança o que venceu nesse meio-tempo. Filhos e pai saem pela mesma licença, então uma suspensão criada no meio do lote não separa um do outro. Depois de um restore, a passada volta ao estado do ponto restaurado, junto com os dados, e o expurgo roda de novo antes de a aplicação subir (ver [Restore testado](./11-restore-testado.md)); o registro guarda o critério da passada, não uma entrada por linha. A verificação roda separada para não confiar na contagem do próprio job.
 
 Variante por partição (volume alto, vencimento uniforme por período):
 
@@ -197,9 +206,11 @@ Variante por partição (volume alto, vencimento uniforme por período):
 funcao rotacionar(agora):
   criar_particao(para=agora + ANTECEDENCIA)             -- sempre à frente, antes de precisar
   para cada particao onde limite_superior < agora - PRAZO_RETENCAO:
-      se existe suspensao que alcança a particao: pular e registrar
+      lic = autorizar_descarte("rotacao", particao, resumo_de_escopo(particao), "prazo")
+      se lic tem bloqueados: encerrar_licenca(lic, desfeita); pular e registrar   -- ou copiar os itens suspensos e descartar depois
       se precisa arquivar: desanexar(particao); arquivar(particao); verificar(arquivo)
       descartar(particao)                               -- operação de metadados
+      encerrar_licenca(lic, executada)
       registrar_evidencia(particao, linhas_estimadas)
 ```
 
@@ -209,7 +220,7 @@ Prever bloqueio de metadados curto na tabela mãe durante o descarte e preferir 
 
 **Livros**
 
-- Beyer, Jones, Petoff, Murphy (orgs.), *Site Reliability Engineering* (Google), cap. 26 "Data Integrity: What You Read Is What You Wrote" — https://sre.google/sre-book/data-integrity/ — embasa: soft e lazy deletion, janelas de 15 a 60 dias, defesa em camadas (exclusão lógica, backups, validação), replicação não é recuperação, validadores fora do caminho de serviço, caso de exclusão em massa (cerca de 600 mil referências, 21 mil usuários) e o alerta global de taxa de exclusão (limiar de ~10x o percentil 95).
+- Beyer, Jones, Petoff, Murphy (orgs.), *Site Reliability Engineering* (Google), cap. 26 "Data Integrity: What You Read Is What You Wrote" — https://sre.google/sre-book/data-integrity/ — embasa: soft e lazy deletion, janelas de 15 a 60 dias, defesa em camadas (exclusão lógica, backups, validação), replicação não é recuperação, validadores fora do caminho de serviço, caso de exclusão em massa (cerca de 600 mil referências, 21 mil usuários, mais de um mês até a detecção, cerca de 161 mil itens fora do backup) e o alerta global de taxa de exclusão (limiar de ~10x o percentil 95).
 - Kleppmann, *Designing Data-Intensive Applications*, caps. 3 (motores de armazenamento, compactação e lápides) e 5 (replicação) (não aberto: citado por conhecimento consolidado) — embasa: remoção em motores de log por lápide e compactação, atraso de réplicas assíncronas; confirmado nas fontes abertas de Sarkar et al. e Cassandra abaixo.
 - Campbell, Majors, *Database Reliability Engineering*, caps. sobre gestão de dados e operações (não aberto: citado por conhecimento consolidado) — embasa: tratar mudanças em massa como operações de risco e medir impacto; confirmado pelas fontes abertas acima.
 

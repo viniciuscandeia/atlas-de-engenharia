@@ -61,7 +61,7 @@ Os limites aninham-se: **tenant → subconta/workspace → usuário → chave de
 - O limite do filho nunca soma mais do que o do pai de forma que o pai seja violado: a verificação avalia todos os níveis aplicáveis e aplica o **mais restritivo**.
 - Subconta pode ter reserva (parte garantida do pai) ou apenas teto (compete pelo saldo do pai). Definir qual, por dimensão.
 - A chave de API serve para medir e limitar; não é mecanismo de segurança nem de identidade do tenant (ver [identidade-e-acesso](../identidade-e-acesso/)).
-- Autorização por funcionalidade do plano (o plano dá ou não acesso a um recurso) é outro mecanismo, descrito em [identidade-e-acesso](../identidade-e-acesso/). Quota limita **quanto**; entitlement limita **se**.
+- Direito de uso (*entitlement*: o que o contrato inclui, inclusive quantidades compradas) é outro mecanismo, descrito em [configuração por tenant](./10-configuracao-e-personalizacao-por-tenant.md); papéis dentro do tenant ficam em [identidade-e-acesso](../identidade-e-acesso/). O direito diz **o que foi comprado**; a quota **aplica** o limite no caminho da requisição.
 
 ### Quota por plano com sobrescrita
 
@@ -69,7 +69,7 @@ Modelo de dados em três camadas, resolvidas em ordem:
 
 1. **Catálogo de dimensões**: cada dimensão tem chave, tipo (taxa, concorrência, volume, orçamento), unidade, janela, rigidez e ação ao exceder. É dado, não código.
 2. **Valor por plano**: tabela plano × dimensão → valor (e rajada, tolerância).
-3. **Sobrescrita por tenant**: tabela tenant × dimensão → valor, com motivo, autor, data de criação e **data de expiração**.
+3. **Sobrescrita por tenant**: tabela tenant × dimensão → valor, com motivo, autor, data de criação e **data de expiração**. Quantidade comprada não se edita aqui: a sobrescrita é gerada do direito de uso pelo evento comercial, com a mesma vigência.
 
 Resolução: `sobrescrita_do_tenant ?? valor_do_plano ?? padrão_da_dimensão`. Nenhum `if tenant == X` no código. Detalhes de configuração por tenant em [10-configuracao-e-personalizacao-por-tenant](./10-configuracao-e-personalizacao-por-tenant.md).
 
@@ -91,7 +91,7 @@ Resolução: `sobrescrita_do_tenant ?? valor_do_plano ?? padrão_da_dimensão`. 
 |---|---|---|---|
 | Borda/gateway | Taxa e concorrência por tenant/chave, orçamento grosso | Rejeição barata, antes de gastar recurso | Não conhece o custo real da operação nem o estado interno |
 | Serviço | Concorrência, custo normalizado, quotas funcionais | Conhece a operação e o tenant resolvido | Cada serviço repete lógica sem biblioteca comum |
-| Recurso | Volume acumulado (criar item, usuário, arquivo), concorrência em recurso escasso | Verificação transacional junto da escrita | Mais perto do gargalo; rejeição já custou trabalho |
+| Recurso | Volume acumulado (criar item, usuário, arquivo), concorrência em recurso escasso | Verificação na mesma transação da escrita, com saldo condicional ou linha travada (contar e depois inserir deixa duas escritas passarem juntas) | Mais perto do gargalo; rejeição já custou trabalho |
 
 Combinar camadas: borda para o barato e grosso, serviço/recurso para o específico. Rejeitar deve custar menos que atender; se recusar exige autenticação pesada ou análise profunda, uma enxurrada de rejeições ainda satura o sistema.
 
@@ -110,7 +110,7 @@ Quando o medidor ou o serviço de quota não responde, a verificação precisa d
 3. **DEVE** escolher a dimensão limitada pelo componente que satura primeiro ou pelo custo que gera. Porque: limite de taxa não protege gargalo de concorrência, armazenamento ou custo por consumo.
 4. **DEVE** atribuir cada consumo a um tenant resolvido do contexto confiável antes de contar (ver [03-resolucao-e-propagacao-do-contexto-de-tenant](./03-resolucao-e-propagacao-do-contexto-de-tenant.md)). Porque: contador atribuído ao tenant errado é vazamento de cobrança e de limite.
 5. **DEVE** resolver o limite efetivo como sobrescrita do tenant, depois valor do plano, depois padrão, sem ramificação por tenant no código. Porque: exceção comercial não pode exigir deploy nem criar caminho de código especial.
-6. **DEVE** exigir motivo, autor e data de expiração em toda sobrescrita, com revisão periódica. Porque: exceções permanentes sem dono acumulam e distorcem o modelo de plano.
+6. **DEVE** exigir motivo, autor e data de expiração em toda sobrescrita, com revisão periódica; a gerada do direito de uso leva a vigência e a referência do contrato. Porque: exceções permanentes sem dono acumulam e distorcem o modelo de plano.
 7. **DEVE** aplicar o limite mais restritivo ao longo da hierarquia tenant, subconta, usuário e chave. Porque: um nível inferior não pode burlar o teto do superior.
 8. **DEVE** tornar a configuração de limites alterável em tempo de execução, com trilha de auditoria. Porque: durante incidente ou negociação é preciso mudar o limite sem implantação.
 9. **DEVE** definir a política de falha do medidor (aberta, fechada ou local) por dimensão e testá-la. Porque: a escolha implícita é quase sempre a errada para alguma dimensão.
@@ -198,7 +198,7 @@ Quando o medidor ou o serviço de quota não responde, a verificação precisa d
 | Bloqueio sem aviso e sem mensagem acionável | Avisos por limiar; resposta com limite, consumo e reinício |
 | Tenant não enxerga o próprio consumo | Painel e API de uso e limites |
 | Aumento de limite por mensagem informal, sem rastro | Fluxo de pedido, aprovação e registro |
-| Quota usada para autorizar funcionalidade (plano dá acesso) | Entitlement em identidade e acesso; quota só mede quantidade |
+| Quota usada para autorizar funcionalidade (plano dá acesso) | Direito de uso no sistema de entitlements ([configuração por tenant](./10-configuracao-e-personalizacao-por-tenant.md)); quota só aplica quantidade |
 | Chave de API tratada como identidade ou segurança do tenant | Chave só para medir e limitar; identidade resolvida em contexto confiável |
 | Contagem aproximada alimentando cobrança | Contador exato e durável para o que é faturável |
 | Janela fixa com pico dobrado na virada | Janela deslizante ou aleatorização |
@@ -231,52 +231,80 @@ CREATE TABLE quota_plano (
 
 CREATE TABLE quota_sobrescrita (
   tenant_id VARCHAR(64), dimensao VARCHAR(64) REFERENCES quota_dimensao(chave),
-  valor     BIGINT NOT NULL, rajada BIGINT,
+  valor     BIGINT NOT NULL, rajada BIGINT, tolerancia_pct INTEGER DEFAULT 0,
   motivo    VARCHAR(256) NOT NULL, autor VARCHAR(64) NOT NULL,
-  expira_em TIMESTAMP NOT NULL,
-  PRIMARY KEY (tenant_id, dimensao)
+  criado_em TIMESTAMP NOT NULL,
+  expira_em TIMESTAMP,                        -- NULL só para a derivada de direito de uso sem fim
+  PRIMARY KEY (tenant_id, dimensao, criado_em)  -- nova linha a cada mudança: o histórico fica
 );
 ```
 
 Resolução do limite e verificação em camadas, em pseudocódigo:
 
 ```
-função limite_efetivo(tenant, dimensao):
-    s = sobrescrita(tenant, dimensao)
-    se s existe e s.expira_em > agora: retornar s
-    retornar plano_do(tenant).valor_de(dimensao) ?? padrao(dimensao)
+função limite_efetivo(nivel, dimensao):               // devolve sempre {valor, tolerancia_pct}
+    s = sobrescrita mais recente de (nivel, dimensao) com expira_em nulo ou > agora
+    retornar s ?? plano_do(nivel).registro_de(dimensao) ?? padrao(dimensao)
 
-função verificar(tenant, nivel_hierarquico[], dimensao, custo):
-    dim = catalogo[dimensao]
-    para cada nivel em [tenant, subconta, usuario, chave] aplicável:
-        lim = limite_efetivo(nivel, dimensao)
-        uso = medidor.estimar(nivel, dimensao, janela_atual)     // pode falhar
+função verificar(contexto, dimensao, custo, op_id):   // op_id: o mesmo em toda repetição do pedido
+    dim    = catalogo[dimensao]
+    niveis = [tenant, subconta, usuario, chave] do contexto que têm limite na dimensão
+    tetos  = para cada n em niveis: {n, teto: lim.valor * (1 + lim.tolerancia_pct / 100)}
+    se dim.rigidez == 'rigida' ou dim é faturável: retornar reservar(dim, tetos, custo, op_id)
+    retornar estimar(dim, tetos, custo)
+
+// Rígida ou faturável: decidir e debitar são a mesma operação atômica
+função reservar(dim, tetos, custo, op_id):
+    // uma transação do medidor: debita todos os níveis, em ordem fixa, só se o custo couber em todos;
+    // se um nega, nenhum é debitado; op_id repetido devolve a decisão já tomada, sem debitar de novo
+    r = medidor.reservar_se_couber(op_id, dim, tetos, custo, validade)
+    se medidor indisponível: retornar pela_falha(dim)
+    se r negou: retornar excedido(dim, r.nivel)
+    retornar PERMITIR(r)
+    // depois da operação: medidor.confirmar(op_id), gravado junto do efeito (tabela de saída).
+    // Reserva vencida sem confirmação é conferida contra o efeito: confirma se ocorreu, estorna se não.
+
+// Flexível ou taxa: estimativa rápida; o excesso sob concorrência é aceito
+função estimar(dim, tetos, custo):
+    para cada {nivel, teto} em tetos:
+        uso = medidor.estimar(nivel, dim, janela_atual)
         se medidor indisponível:
-            conforme dim.falha_do_medidor:
-                'aberta'  -> alarmar; continuar
-                'fechada' -> retornar NEGAR(motivo = "medidor_indisponivel")
-                'local'   -> usar cota_local_em_lote(nivel); se esgotada, NEGAR
-        se uso + custo > lim * (1 + tolerancia):
-            registrar_evento_excedente(tenant, dimensao, uso, lim)
-            conforme dim.acao_ao_exceder: devolver NEGAR/ENFILEIRAR/DEGRADAR com
-                {dimensao, limite: lim, uso, reinicia_em, escopo: nivel}
-        se uso + custo >= lim * dim.limiar_aviso_pct / 100:
-            emitir_aviso_uma_vez_por_ciclo(tenant, dimensao)
-    medidor.debitar_assincrono(tenant, dimensao, custo)         // fora do caminho crítico
+            d = pela_falha(dim)
+            se d nega: retornar d
+            continuar                                 // próximo nível: não há uso para comparar
+        se uso + custo > teto: retornar excedido(dim, nivel)
+        se uso + custo >= teto * dim.limiar_aviso_pct / 100: emitir_aviso_uma_vez_por_ciclo(nivel, dim)
+    medidor.debitar_assincrono(niveis de tetos, dim, custo)   // todos os níveis verificados
     retornar PERMITIR
 
-// Concorrência com expiração
-função adquirir(tenant, dimensao):
-    token = medidor.reservar(tenant, dimensao, ttl = duracao_maxima_operacao)
-    se token == NULO: retornar NEGAR
-    retornar token                                  // liberar(token) ao final; o ttl cobre falhas
+função pela_falha(dim):
+    'aberta'  -> alarmar; PERMITIR
+    'fechada' -> NEGAR(motivo = "medidor_indisponivel")
+    'local'   -> consumir cota_local_em_lote; esgotada, NEGAR
 
-// Reconciliação de volume
-a cada hora:
-    para cada tenant:
+função excedido(dim, nivel):
+    registrar_evento_excedente(nivel, dim)
+    retornar dim.acao_ao_exceder com {dimensao, limite, uso, reinicia_em, escopo: nivel}
+
+// Concorrência: concessão curta, renovada enquanto a operação roda
+função executar_com_vaga(tenant, dimensao, operacao):
+    vaga = medidor.adquirir_vaga(tenant, dimensao, validade_curta)   // condicional e atômica
+    se vaga é nula: retornar NEGAR
+    tentar:
+        renovar a vaga em intervalos menores que a validade; se falhar, cancelar a operação
+        retornar operacao()
+    finalmente:
+        medidor.liberar(vaga)                         // queda do processo: a vaga vence sozinha
+
+// Reconciliação de volume: corrige por diferença, nunca por valor absoluto
+a cada hora, para cada tenant:
+    na mesma transação (ou no mesmo ponto do registro de mudanças):
         real = contar_na_fonte_da_verdade(tenant, 'volume.itens')
-        se real != medidor.ler(tenant, 'volume.itens'):
-            registrar_divergencia(...); medidor.corrigir(tenant, 'volume.itens', real)
+        lido = medidor.ler(tenant, 'volume.itens')
+    delta = real - lido
+    se delta != 0:
+        registrar_divergencia(tenant, delta)
+        medidor.ajustar(tenant, 'volume.itens', delta)   // preserva o que entrou depois da leitura
 ```
 
 Fluxo de ajuste de limite: tenant vê consumo e limites; pede aumento com justificativa; o fluxo aprova por faixa (automático até X, humano acima); o resultado vira linha em `quota_sobrescrita` com expiração, autor e motivo; um relatório lista as sobrescritas perto de expirar.
@@ -290,11 +318,12 @@ Fluxo de ajuste de limite: tenant vê consumo e limites; pede aumento com justif
 
 **Artigos/papers**
 
-- Julien Desgats et al. (Cloudflare), *Counting things, a lot of different things* — https://blog.cloudflare.com/counting-things-a-lot-of-different-things/ — embasa: janela deslizante aproximada, contagem assíncrona fora do caminho crítico, precisão versus custo.
+- Nenhum aberto. O tipo é coberto por livros, blogs e sites/guias.
 
 **Blogs**
 
 - Amazon Builders' Library, *Fairness in multi-tenant systems* — https://builder.aws.com/content/3Eupj3d2bo4fEvlzYbICMZNhQ3B/fairness-in-multi-tenant-systems — embasa: tipos de quota, limites rígidos e flexíveis, aplicação distribuída, custo variável por operação, aumento de limite, paradoxo da quota.
+- Julien Desgats et al. (Cloudflare), *Counting things, a lot of different things* — https://blog.cloudflare.com/counting-things-a-lot-of-different-things/ — embasa: janela deslizante aproximada, contagem assíncrona fora do caminho crítico, precisão versus custo.
 - Stripe Engineering Blog, *Scaling your API with rate limiters* — https://stripe.com/blog/rate-limiters — embasa: quatro tipos de limitador, lançamento em modo de observação, falha aberta, chaves de desligamento, mensagens acionáveis.
 
 **Sites/guias de referência**

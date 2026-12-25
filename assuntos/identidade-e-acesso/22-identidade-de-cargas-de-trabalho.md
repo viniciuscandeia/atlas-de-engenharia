@@ -157,14 +157,21 @@ se política.permite(nome, "faturamento", "criar_fatura"): prossegue
 senão: nega
 
 # Token de aplicação quando há intermediário
-token = {iss, sub: nome, aud: "faturamento", exp: agora+5min, cnf: hash(chave_do_chamador)}
-assinado pela chave do chamador
+token_identidade = {iss, sub: nome, aud: "faturamento", exp: agora+5min, cnf: hash(chave_pública_do_chamador)}
+    assinado pelo EMISSOR do domínio            # a carga não assina a própria identidade
+prova = {aud: "faturamento", metodo, caminho, hash(token_identidade), exp: agora+30s, id: aleatorio()}
+    assinada pela chave privada do CHAMADOR     # uma por requisição
+servidor:
+   confere token_identidade contra o pacote de confiança (assinatura, algoritmo, iss, aud, exp)
+   confere a prova com a chave cujo hash está em cnf, mais aud, metodo, caminho, exp e id ainda não visto
+   qualquer falha ou erro: nega
 
 # Esteira sem chave estática
-job.pede_token_do_executor(aud="nuvem-x") -> {iss, sub: "repo:org/app:ambiente:prod", aud, exp}
+job.pede_token_do_executor(aud="nuvem-x") -> {iss, sub: "repo:org/app:ambiente:prod", id_repositorio, id_dono, aud, exp}
 nuvem.trocar(token):
    confere iss e aud
    exige sub == "repo:org/app:ambiente:prod"
+   exige id_repositorio == 74 e id_dono == 65     # imutáveis: nome recriado por outro dono não serve
    devolve credencial_de_acesso(15min, papel: implantar-app)
 ```
 
@@ -187,4 +194,4 @@ nuvem.trocar(token):
 - SPIFFE, *Concepts* — https://spiffe.io/docs/latest/spiffe-about/spiffe-concepts/ — embasa: nome de identidade, domínio de confiança, documentos em certificado ou token, interface local de identidade, pacotes de confiança, rotação, recomendação de certificado por replay
 - SPIRE, *Concepts* — https://spiffe.io/docs/latest/spire-about/spire-concepts/ — embasa: atestação de nó e de carga, seletores, regras de registro, token de adesão de uso único, agente e servidor
 - IETF WIMSE, *About* — https://datatracker.ietf.org/wg/wimse/about/ — embasa: problema de identidade entre cargas multissalto e assíncronas, token de aplicação ligado ao chamador, troca de token entre formatos
-- GitHub Docs, *OpenID Connect* — https://docs.github.com/en/actions/concepts/security/openid-connect — embasa: federação de esteira com a nuvem sem chaves estáticas, declarações iss/aud/sub, condições de confiança, identificador imutável de sujeito
+- GitHub Docs, *OpenID Connect* — https://docs.github.com/en/actions/concepts/security/openid-connect — embasa: federação de esteira com a nuvem sem chaves estáticas, declarações iss/aud/sub, condições de confiança, identificador imutável de sujeito (detalhe em https://docs.github.com/en/actions/reference/security/oidc: nome reciclado permitia a outro dono repetir o mesmo sujeito, por isso o formato novo inclui os identificadores do dono e do repositório)

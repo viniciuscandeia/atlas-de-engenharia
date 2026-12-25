@@ -77,7 +77,7 @@ relacionados: [seguranca-por-design/01-principios-de-design-seguro, seguranca-po
 34. **DEVE** usar, no armazenamento da trilha, modo somente de acréscimo: o emissor tem permissão de gravar e nunca de ler, alterar ou apagar; quem lê não grava; quem administra a infraestrutura não tem permissão sobre o conteúdo. Porque: separa o papel auditado do papel que garante a evidência. Ver [./11-menor-privilegio-e-isolamento.md](./11-menor-privilegio-e-isolamento.md).
 35. **DEVE** separar em segmentos distintos de rede e de permissão o coletor, o armazenamento, o carregador e a interface de consulta, com aplicações e portas distintas para escrita e leitura. Porque: o comprometimento de um estágio não dá poder sobre os demais.
 36. **DEVE** tornar adulteração detectável: cada registro carrega valor de encadeamento que depende do anterior (resumo criptográfico do registro mais o valor anterior), com numeração sequencial sem lacunas, e o último valor é periodicamente ancorado fora do alcance do gravador (outro domínio, mídia imutável, terceiro). Porque: sem âncora externa, quem controla o gravador reescreve a cadeia inteira; sem numeração, a remoção do final é invisível.
-37. **DEVE** executar verificação automática e periódica da cadeia por um verificador independente do gravador, e alertar quando falhar, quando houver lacuna de numeração ou quando um lote esperado não chegar. Porque: evidência de adulteração só funciona se alguém verifica.
+37. **DEVE** executar verificação automática e periódica da cadeia por um verificador independente do gravador, comparando o valor recalculado com cada âncora publicada (assinatura conferida), e alertar quando falhar, quando faltar âncora, quando houver lacuna de numeração ou quando um lote esperado não chegar. Porque: evidência de adulteração só funciona se alguém verifica, e uma cadeia reescrita por inteiro é coerente consigo mesma: só a âncora a denuncia.
 38. **DEVERIA**, em volume alto ou com muitos emissores, usar estrutura em árvore de histórico com compromissos assinados e provas de consistência entre compromissos, e distribuir compromissos a mais de um auditor. Porque: provas de tamanho logarítmico permitem auditar com frequência; compromissos em mais de um auditor impedem que o gravador mostre visões diferentes do passado.
 39. **DEVERIA**, em emissor que pode ser capturado, derivar a chave de autenticação de cada registro por função unidirecional a partir da anterior e destruir a anterior logo após o uso, com verificador confiável guardando a chave inicial. Porque: o atacante que chega depois não forja nem reescreve registros anteriores à captura.
 40. **DEVE** gravar registros de fechamento e de início (marcador de encerramento normal, marcador de início com confirmação do verificador). Porque: sem marcadores, apagar o arquivo inteiro ou o final é indistinguível de "nunca existiu".
@@ -215,7 +215,7 @@ registro_auditoria(
   instante_gravado timestamp_utc
   tipo             texto    -- vocabulário fechado, ex.: "authz_fail"
   severidade       enum(info, aviso, critico)
-  resultado        enum(sucesso, falha, negado)
+  resultado        enum(pendente, sucesso, falha, negado)   -- pendente: intenção de operação crítica
   ator_real        texto    -- identidade autenticada
   ator_efetivo     texto    -- igual a ator_real, exceto em delegação
   tipo_ator        enum(humano, maquina)
@@ -227,38 +227,72 @@ registro_auditoria(
   detalhe          mapa     -- campos tipados, sem segredos
   correlacao_id    texto
   valor_anterior   bytes    -- encadeamento
-  valor_cadeia     bytes    -- = H(valor_anterior || serializar_canonico(campos acima))
+  valor_cadeia     bytes    -- = H(serializar_canonico(todos os campos acima, inclusive valor_anterior))
 )
 
 -- Emissão
 funcao registrar(evento):
     evento = sanear(evento)               -- remove controle e delimitadores, limita tamanho
     evento = barrar_campos_proibidos(evento)  -- consulta a classificação do esquema
-    evento.instante_gravado = agora_utc()
-    resultado = enviar_ao_destino_remoto(evento)   -- conta só de acréscimo
-    se resultado falha:
+    em transação local, com exclusão por emissor:       -- seq e evento gravados juntos: queda não cria lacuna
+        evento.seq = proximo_seq()
+        fila_duravel.acrescentar(evento)                -- todo evento passa pela fila: a ordem se mantém na falha
+    se a transação falhar ou a fila estiver cheia:
+        alertar("falha de gravação da trilha")
         se evento.tipo em OPERACOES_CRITICAS: abortar_operacao()
-        senão: buffer_duravel.enfileirar(evento); alertar("falha de gravação da trilha")
+        retornar
+    se evento.tipo em OPERACOES_CRITICAS e não confirmado_pelo_destino(evento.seq, limite):
+        abortar_operacao()                              -- o evento segue na fila; não reutilizar o seq
+-- Operação crítica: registrar com resultado = pendente antes de executar e registrar o desfecho depois.
 
--- No destino, ao acrescentar
-funcao acrescentar(evento):
-    ultimo = ler_ultimo(evento.emissor_id)
-    exigir evento.seq == ultimo.seq + 1          -- lacuna vira alerta
-    evento.valor_anterior = ultimo.valor_cadeia
-    evento.valor_cadeia   = H(evento.valor_anterior || serializar_canonico(evento))
+-- Um só remetente por emissor, conta só de acréscimo
+funcao drenar_fila():
+    enquanto evento = fila_duravel.primeiro():
+        se enviar_ao_destino_remoto(evento) confirma: fila_duravel.retirar(evento)
+        senão: alertar("destino da trilha indisponível"); esperar e reenviar o mesmo evento   -- mesmo seq e evento_id
+
+-- No destino, ao acrescentar: transação com exclusão por emissor e unicidade em (emissor_id, seq)
+funcao acrescentar(evento, emissor_autenticado):
+    exigir evento.emissor_id == emissor_autenticado
+    existente = ler(emissor_id, evento.seq) na trilha ou na espera
+    se existente:
+        se mesmo evento_id e mesmos campos enviados pelo emissor: confirmar; retornar   -- reenvio
+        alertar("seq reutilizado com outro conteúdo"); recusar; retornar
+    se evento.seq > ler_ultimo(emissor_id).seq + 1:
+        espera.gravar(evento); alertar("lacuna na trilha"); confirmar; retornar         -- guardado, não descartado
+    encadear(evento)
+    enquanto proximo = espera.retirar(emissor_id, ler_ultimo(emissor_id).seq + 1): encadear(proximo)
+    confirmar                                            -- só depois de a transação ser efetivada
+
+funcao encadear(evento):
+    evento.instante_gravado = agora_utc()
+    evento.valor_anterior = ler_ultimo(evento.emissor_id).valor_cadeia   -- o marcador de início tem seq 0
+    evento.valor_cadeia   = H(serializar_canonico(evento sem valor_cadeia))
     gravar(evento)
 
 -- A cada hora, ancoragem externa
 funcao ancorar():
     para cada emissor:
-        publicar(emissor_id, seq_atual, valor_cadeia_atual, assinatura)  -- em outro domínio de confiança
+        publicar(emissor_id, seq_atual, valor_cadeia_atual, instante, assinatura)
+        -- em outro domínio de confiança, só de acréscimo; seq e valor lidos do mesmo registro
 
 -- Verificador independente, periódico
 funcao verificar(emissor_id):
-    ancora = ler_ultima_ancora(emissor_id)
-    percorrer registros 1..ancora.seq recalculando a cadeia
-    se qualquer valor diverge ou se há lacuna de seq: alertar("integridade da trilha violada")
-    se ancora.seq > maior_seq_no_armazenamento: alertar("trilha truncada")
+    tentar:
+        ancoras = ler_todas_as_ancoras(emissor_id)
+        se vazia(ancoras) ou a mais recente passou do intervalo esperado: alertar("âncora ausente ou atrasada")
+        se alguma ancora com assinatura inválida: alertar("âncora forjada")
+        valor = valor_do_marcador_de_inicio(emissor_id); seq = 0
+        para cada registro r em ordem de seq, a partir de 1:
+            se r.seq != seq + 1 ou r.valor_anterior != valor: alertar("integridade da trilha violada")
+            valor = H(serializar_canonico(r sem valor_cadeia)); seq = r.seq
+            se r.valor_cadeia != valor: alertar("integridade da trilha violada")
+            para cada ancora com ancora.seq == seq:
+                se ancora.valor_cadeia != valor: alertar("trilha reescrita")   -- a cadeia pode estar coerente
+        se alguma ancora.seq > seq: alertar("trilha truncada")
+        se há evento na espera além do limite: alertar("lacuna não preenchida")
+    em erro: alertar("verificação da trilha não concluída")    -- nunca contar como verificada
+-- O trecho posterior à última âncora só fica protegido quando a próxima for publicada.
 
 -- Detecções mínimas (consultas sobre a trilha)
 regra fonte_silenciosa:
@@ -284,7 +318,7 @@ excluir ISCAS das varreduras e inventários internos
 
 **Livros**
 
-- Chris Adkins, Betsy Beyer, Paul Blankinship, Piotr Lewandowski, Ana Oprea, Adam Stubblefield (orgs.), *Building Secure and Reliable Systems*, cap. 15 "Investigating Systems" — https://google.github.io/building-secure-and-reliable-systems/raw/ch15.html — embasa: o que registrar e completude dentro da política, registro remoto e centralizado contra remoção de rastros, proteção e menor privilégio sobre registros e metadados, cifra assimétrica na escrita, retenção em camadas, falha de registro, credenciais de emergência fora de linha, registro de cada passo do investigador, ausência de apagamento durante investigação. Página do livro (leitura online gratuita): https://sre.google/books/building-secure-reliable-systems/
+- Heather Adkins, Betsy Beyer, Paul Blankinship, Piotr Lewandowski, Ana Oprea, Adam Stubblefield (orgs.), *Building Secure and Reliable Systems*, cap. 15 "Investigating Systems" — https://google.github.io/building-secure-and-reliable-systems/raw/ch15.html — embasa: o que registrar e completude dentro da política, registro remoto e centralizado contra remoção de rastros, proteção e menor privilégio sobre registros e metadados, cifra assimétrica na escrita, retenção em camadas, falha de registro, credenciais de emergência fora de linha, registro de cada passo do investigador, ausência de apagamento durante investigação. Página do livro (leitura online gratuita): https://sre.google/books/building-secure-reliable-systems/
 
 **Artigos/papers**
 
@@ -299,6 +333,6 @@ excluir ISCAS das varreduras e inventários internos
 
 - OWASP, *Logging Cheat Sheet* — https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html — embasa: eventos a registrar, atributos (quando, onde, quem, o quê), dados a excluir, prevenção de injeção, separação e proteção do armazenamento, sincronização de tempo, detecção de parada do registro, testes de falha do registro.
 - OWASP, *Logging Vocabulary Cheat Sheet* — https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html — embasa: vocabulário fechado de eventos por categoria, padrão de nomeação e campos comuns.
-- OWASP, *Top 10:2021 A09 Security Logging and Monitoring Failures* — https://top10.owasp.org/2021/A09_2021-Security_Logging_and_Monitoring_Failures — embasa: formas de prevenção (registro com contexto, formato ingerível, codificação contra injeção, trilha com acréscimo somente, alertas, plano de resposta) e fraquezas associadas (registro insuficiente, neutralização incorreta, dado sensível no registro).
+- OWASP, *Top 10:2025 A09 Security Logging and Alerting Failures* — https://top10.owasp.org/2025/A09_2025-Security_Logging_and_Alerting_Failures — embasa: formas de prevenção (registro com contexto, formato ingerível, codificação contra injeção, trilha com acréscimo somente, alertas, plano de resposta) e fraquezas associadas (registro insuficiente, neutralização incorreta, dado sensível no registro).
 - NIST, *SP 800-92 Guide to Computer Security Log Management* (página oficial) — https://csrc.nist.gov/pubs/sp/800/92/final — embasa: escopo de gestão de registros de segurança e famílias de controle associadas (auditoria e responsabilização, resposta a incidentes, integridade); texto integral do guia não aberto.
 - MITRE ATT&CK, *T1070 Indicator Removal* — https://attack.mitre.org/techniques/T1070/ — embasa: técnicas de remoção de rastros, mitigação por armazenamento remoto de dados e permissões restritas, e detecção de apagamento e alteração de registros após escalada de privilégio.

@@ -25,7 +25,7 @@ relacionados: [identidade-e-acesso/01-fundamentos-de-identidade-e-acesso, identi
 
 **Sal.** Valor aleatório, único por credencial, guardado junto ao hash. Torna senhas iguais em hashes diferentes, derrota tabelas pré-computadas e obriga o atacante a quebrar uma credencial por vez. O sal não é segredo.
 
-**Pimenta (*pepper*, segredo de servidor).** Valor secreto, comum a todas as credenciais, guardado *fora* do banco de credenciais (cofre de segredos ou módulo de hardware de segurança). Protege quando só o banco vaza (injeção de SQL, cópia de segurança). Não substitui sal nem derivação lenta; é defesa em profundidade. Dois modos de aplicação: antes da derivação (mistura à senha) ou depois (aplicar um MAC sobre o hash, ou cifrar o hash com chave simétrica). Cifrar o hash com chave versionada permite rotacionar o segredo; mistura antes da derivação não permite sem conhecer as senhas.
+**Pimenta (*pepper*, segredo de servidor).** Valor secreto, comum a todas as credenciais, guardado *fora* do banco de credenciais (cofre de segredos ou módulo de hardware de segurança). Protege quando só o banco vaza (injeção de SQL, cópia de segurança). Não substitui sal nem derivação lenta; é defesa em profundidade. Dois modos de aplicação: antes da derivação (mistura à senha) ou depois (aplicar um MAC sobre o hash, ou cifrar o hash com chave simétrica). Só cifrar o hash com chave versionada permite trocar o segredo sem login. O MAC é unidirecional: a troca exige recalcular no próximo login, com a chave anterior ainda disponível, ou encadear um MAC novo sobre o valor guardado. A mistura antes da derivação não permite troca sem conhecer as senhas.
 
 **Parâmetros de custo.** Memória, passes (iterações) e paralelismo (faixas) para a família memória-intensiva; fator de trabalho (logarítmico) para a adaptativa; contagem de iterações para a iterativa. Escolhem-se medindo no hardware real do verificador.
 
@@ -64,7 +64,7 @@ relacionados: [identidade-e-acesso/01-fundamentos-de-identidade-e-acesso, identi
 17. **DEVE** preferir a função memória-intensiva da família Argon2 na variante híbrida (Argon2id). Alternativas em ordem: scrypt; PBKDF2 se a conformidade com módulo validado for exigência; bcrypt apenas em sistema legado que não possa trocar. Porque: a memória exigida limita a vantagem de GPU e hardware dedicado.
 18. **DEVE** gerar o sal com gerador de números aleatórios criptograficamente seguro e deixar a biblioteca gerenciá-lo. Porque: sal feito à mão costuma ser previsível ou reutilizado.
 19. **DEVE** armazenar o hash em formato autodescritivo que inclua algoritmo, versão, parâmetros de custo e sal (por exemplo, a cadeia de formato PHC), em coluna dedicada separada dos dados do perfil. Porque: permite coexistência de esquemas e migração sem ambiguidade; separa a tabela de maior risco.
-20. **DEVERIA** aplicar um segredo de servidor (pimenta) por HMAC ou cifra do hash, com chave aleatória guardada em cofre de segredos ou módulo de hardware, versionada, fora do banco de credenciais. Porque: protege contra vazamento só do banco; a versão da chave permite rotação sem forçar redefinição. Aceitar que a primeira implantação da pimenta é uma migração.
+20. **DEVERIA** aplicar um segredo de servidor (pimenta) por HMAC ou cifra do hash, com chave aleatória guardada em cofre de segredos ou módulo de hardware, versionada, fora do banco de credenciais. Guardar a versão da chave em cada registro e verificar com a chave daquela versão. Rotação sem login só com cifra reversível do hash; com HMAC, manter a chave anterior até a regravação no login ou encadear o HMAC novo sobre o valor guardado e marcar a versão do pipeline. Porque: protege contra vazamento só do banco, e verificar registro antigo com a chave nova bloquearia todos os logins no dia da rotação. Aceitar que a primeira implantação da pimenta é uma migração.
 21. **DEVE** tratar a pimenta como não rotacionável quando for misturada à senha antes da derivação, e planejar o que fazer se ela vazar (redefinição para todos os afetados). Porque: sem a senha original, não há como recalcular.
 22. **DEVE** definir limite máximo de tamanho de entrada que o algoritmo suporta e aplicá-lo de forma explícita. Quando o algoritmo tem limite de 72 bytes (bcrypt), ou **DEVE** rejeitar senhas maiores com mensagem clara, ou **DEVE** pré-processar (por exemplo, HMAC com a pimenta como chave, depois codificação sem bytes nulos) antes do hash. Porque: truncamento silencioso e entradas ilimitadas (negação de serviço) são falhas reais; pré-hash com função rápida sem chave expõe a "debulha de senhas" (*password shucking*) quando o hash interno é conhecido por outros sistemas.
 23. **DEVE** aceitar bytes nulos e qualquer sequência Unicode como senha, codificada em UTF-8. Porque: filtros de entrada que removem caracteres reduzem entropia.
@@ -120,7 +120,7 @@ relacionados: [identidade-e-acesso/01-fundamentos-de-identidade-e-acesso, identi
 | Sistema legado com bcrypt | Mantenha, eleve o fator de trabalho acima de 10, trate o limite de 72 bytes (rejeitar ou HMAC com pimenta e codificação) e planeje migrar para Argon2id | Troque de algoritmo no login com atualização transparente |
 | Senha é o único fator | Mínimo de 15 caracteres, lista de bloqueio, limitação de tentativas | Se há segundo fator, mínimo de 8 |
 | Quer proteger contra vazamento apenas do banco | Pimenta via HMAC/cifra do hash em cofre de segredos ou módulo de hardware | Aceite o risco e documente que a defesa em profundidade está ausente |
-| Precisa rotacionar o segredo de servidor | Cifrar o hash com chave versionada (rotação re-cifra os hashes sem conhecer senhas) | Com mistura antes da derivação, rotação exige nova senha de cada usuário |
+| Precisa rotacionar o segredo de servidor | Cifrar o hash com chave versionada (rotação re-cifra os hashes sem conhecer senhas) | Com HMAC, manter a chave anterior até o próximo login de cada usuário ou encadear o HMAC novo; com mistura antes da derivação, nova senha de cada usuário |
 | Base com hash rápido ou sem sal | Envolver o hash legado no algoritmo forte agora e trocar pelo hash direto no próximo login | Se a base é pequena e a recuperação é barata, expire tudo e force redefinição |
 | Contas dormentes mantêm hash legado | Expirar após janela definida e exigir recuperação | Mantenha o envoltório e monitore o contador |
 | Verificar lista de vazamentos sem expor a senha | Consulta por prefixo do hash (k-anonimato) com preenchimento, ou lista local | Se não pode haver chamada externa, baixe a lista e consulte localmente |
@@ -206,7 +206,7 @@ Pseudocódigo do cadastro/troca e do login (parâmetros e chaves vêm de configu
 
 ```text
 PARAMS_ATUAIS = { algoritmo: memoria_intensiva_hibrida, memoria: calibrada, passes: calibrados, faixas: calibradas }
-CHAVE_ATUAL   = cofre.chave_servidor(versao = V_ATUAL)
+V_ATUAL       = versão corrente do segredo de servidor; as anteriores seguem no cofre enquanto houver registro que as use
 
 funcao validar_senha_nova(senha, contexto):
     s = normalizar_unicode(senha)
@@ -215,19 +215,19 @@ funcao validar_senha_nova(senha, contexto):
     se na_lista_de_bloqueio(s, contexto):                   rejeitar("comum ou vazada; escolha outra")
     retornar s
 
-funcao derivar(s, params, sal):
+funcao derivar(s, params, sal, versao_chave):
     bruto = kdf_memoria_intensiva(s, sal, params)
-    retornar hmac(CHAVE_ATUAL, bruto)                      # segredo de servidor aplicado depois da derivação
+    retornar hmac(cofre.chave_servidor(versao_chave), bruto)                      # segredo de servidor aplicado depois da derivação
 
 funcao definir_senha(id_conta, senha, contexto, sessao_atual):
     s    = validar_senha_nova(senha, contexto)
     sal  = aleatorio_seguro(16)
-    h    = codificar(PARAMS_ATUAIS, sal, derivar(s, PARAMS_ATUAIS, sal))
+    h    = codificar(PARAMS_ATUAIS, sal, derivar(s, PARAMS_ATUAIS, sal, V_ATUAL))
     transacao:
-        gravar(credencial_senha, id_conta, h, versao_pipeline = 2, versao_chave = V_ATUAL,
+        gravar(credencial_senha, id_conta, h, versao_pipeline = 2, versao_chave_servidor = V_ATUAL,
                versao_credencial = versao_credencial + 1)
-        invalidar_sessoes_exceto(id_conta, sessao_atual)
-        revogar_tokens_de_renovacao(id_conta)
+        invalidar_sessoes_exceto(id_conta, sessao_atual)     # nula na redefinição por recuperação
+        revogar_tokens_de_renovacao(id_conta)                # a sessão atual recebe credenciais novas, ver tópico 11
     notificar(contato_verificado_anterior(id_conta), "senha alterada")
 
 funcao login(identificador, senha):
@@ -237,12 +237,13 @@ funcao login(identificador, senha):
     com limite_de_concorrencia(derivacao):
         esperado, params, sal = decodificar(reg)
         calculado = (reg.versao_pipeline == 1)
-            ? derivar(hash_legado(s), params, sal)               # envoltório de migração
-            : derivar(s, params, sal)
+            ? derivar(hash_legado(s), params, sal, reg.versao_chave_servidor)          # envoltório de migração
+            : derivar(s, params, sal, reg.versao_chave_servidor)   # a versão do registro, não a atual
     ok = comparar_tempo_constante(calculado, esperado) E reg nao e REGISTRO_FALSO
+         E conta(reg.id_conta).situacao == ATIVA             # depois da derivação, para não mudar o tempo
     se nao ok: registrar_falha(identificador) ; falha_generica()  # mensagem e tempo idênticos
-    se reg.versao_pipeline == 1 OU params != PARAMS_ATUAIS OU reg.versao_chave != V_ATUAL:
-        atualizar_hash(reg.id_conta, s)                          # atômico, sem forçar troca
+    se reg.versao_pipeline == 1 OU params != PARAMS_ATUAIS OU reg.versao_chave_servidor != V_ATUAL:
+        atualizar_hash(reg.id_conta, s, se_hash == reg.hash_codificado)   # condicional: não desfaz troca de senha paralela
     retornar iniciar_sessao(reg.id_conta)
 ```
 

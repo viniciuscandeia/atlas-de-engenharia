@@ -21,7 +21,7 @@ Distinções que guiam o desenho:
 - **Canal de recuperação como autenticador de fato**: quem controla a caixa de e-mail ou o número de telefone cadastrado controla a conta. O e-mail e o telefone herdam a segurança das contas e das operadoras que os sustentam, que o sistema não controla.
 - **Segredo de uso único de recuperação**: token ou código gerado aleatoriamente, de vida curta, aceito uma vez e vinculado a uma conta e a um propósito. O desenho do token é o núcleo técnico de todos os fluxos deste tópico.
 
-Estatísticas de apoio (pesquisa publicada): um canal de recuperação por telefone ou dispositivo bloqueia quase todos os ataques automatizados e a grande maioria do phishing em massa, mas é bem menos eficaz contra ataques dirigidos; e perguntas de segurança são fracas e difíceis de lembrar (cerca de 40% dos usuários não lembravam as respostas, contra taxa de sucesso mais que dobrada para códigos por SMS).
+Estatísticas de apoio (pesquisa publicada): um canal de recuperação por telefone ou dispositivo bloqueia quase todos os ataques automatizados e a grande maioria do phishing em massa, mas é bem menos eficaz contra ataques dirigidos; e perguntas de segurança são fracas e difíceis de lembrar (cerca de 40% dos usuários de uma amostra de língua inglesa nos EUA não lembravam as respostas, enquanto códigos de redefinição por SMS tinham sucesso acima de 80%).
 
 ## Regras
 
@@ -47,7 +47,7 @@ Estatísticas de apoio (pesquisa publicada): um canal de recuperação por telef
 15. **DEVE** servir o link só por transporte cifrado, entregar a página de redefinição com política de referenciador que suprime o cabeçalho e, ao abrir o link, trocar o token por uma sessão restrita (ou remover o token da URL por redirecionamento). Porque: o token na URL vaza por registros, histórico e referenciador a terceiros.
 16. **DEVE** limitar a taxa de tentativas de adivinhar o token por origem e por conta. Porque: mesmo tokens longos não devem ser alvo de tentativa ilimitada.
 17. **DEVE** exigir a nova senha duas vezes (ou oferecer campo com revelação), aplicar a mesma política de senhas do cadastro e gravá-la com o armazenamento seguro de senhas (ver [Autenticação por senha](./03-autenticacao-por-senha.md)). Porque: a redefinição não pode ser uma porta de política mais frouxa que o cadastro.
-18. **DEVE** encerrar todas as sessões e invalidar tokens de renovação ao concluir a redefinição, ou ao menos perguntar ao usuário; o padrão deve ser encerrar. Porque: se a senha foi comprometida, sessões do atacante sobrevivem à troca (ver [Renovação e revogação](./11-renovacao-e-revogacao-de-credenciais.md)).
+18. **DEVE** encerrar todas as sessões e invalidar tokens de renovação ao concluir a redefinição, sem deixar a escolha ao usuário. Porque: se a senha foi comprometida, sessões do atacante sobrevivem à troca (ver [Renovação e revogação](./11-renovacao-e-revogacao-de-credenciais.md)).
 19. **DEVE** notificar o usuário, no canal verificado, de que a senha mudou, sem incluir a senha, com instrução clara para contestar. Porque: é o único sinal que o dono legítimo recebe de uma tomada silenciosa.
 20. **DEVERIA** exigir login normal após a redefinição, sem autenticar automaticamente. Porque: confirma que o novo segredo funciona e mantém um único ponto de emissão de sessão.
 21. **NÃO DEVE** bloquear a conta por solicitações de recuperação, nem deixar que o bloqueio por falha de login impeça a redefinição. Porque: bloqueio por solicitação permite negação de serviço contra contas conhecidas; a recuperação é justamente a saída de um bloqueio.
@@ -68,7 +68,7 @@ Estatísticas de apoio (pesquisa publicada): um canal de recuperação por telef
 30. **DEVE** oferecer ao menos um caminho de recuperação para toda conta, inclusive as protegidas por segundo fator, mesmo que passe por suporte humano. Porque: sem caminho, o resultado é perda definitiva de dados e abandono; com caminho mal desenhado, é tomada de conta.
 31. **DEVE** emitir **códigos de recuperação guardados** no cadastro do segundo fator: aleatórios, de pelo menos 64 bits cada, armazenados apenas como hash, usados uma única vez (cada uso invalida o código e idealmente emite um novo), com limite de tentativas, e com possibilidade de o usuário pedir novo conjunto a qualquer momento (o que gera notificação de recuperação). Porque: é o único caminho que não depende de canal controlável por terceiros.
 32. **DEVE** exigir, para recuperação de conta protegida por segundo fator, **duas provas independentes** de métodos diferentes (por exemplo, código guardado mais código enviado a contato verificado; ou um código mais um autenticador de fator único previamente vinculado), em vez de uma prova só. Porque: um único canal fraco não deve igualar-se a um fator forte.
-33. **DEVE** exigir o cadastro de **mais de um autenticador** (idealmente dois fatores de tipos distintos, como duas passkeys em dispositivos diferentes) e incentivar a manutenção dessa redundância. Porque: a melhor recuperação é a que não precisa acontecer.
+33. **DEVERIA** estimular o cadastro de **mais de um autenticador** (idealmente dois fatores de tipos distintos, ou duas passkeys em dispositivos diferentes) e a manutenção dessa redundância; em contas privilegiadas, **DEVE** exigi-lo (ver [Autenticação multifator](./06-autenticacao-multifator.md), regra 16). Porque: a melhor recuperação é a que não precisa acontecer.
 34. **DEVERIA** oferecer **contatos de confiança**: o usuário indica pessoas que recebem códigos emitidos; mesmas regras do código emitido, com validade um pouco maior; o usuário deve poder listar e remover contatos, e o sistema deve lembrá-lo da revisão periodicamente (por exemplo, anualmente). Porque: alternativa sem tecnologia adicional para quem não guardou códigos.
 35. **DEVERIA** impor **espera** na recuperação sem códigos guardados (por exemplo, de 24 horas a alguns dias), com notificações em todos os canais durante a espera e possibilidade de o dono legítimo cancelar o processo. Porque: transforma uma tomada silenciosa em evento que o dono pode barrar.
 36. **DEVE**, ao concluir a recuperação: invalidar todas as sessões, tokens de renovação, links e códigos pendentes; suspender autenticadores suspeitos; rever com o dono os contatos de recuperação e os fatores cadastrados e remover o que ele não reconhecer; notificar todos os endereços estabelecidos; e registrar o evento na trilha de auditoria. Porque: o atacante costuma plantar contatos e fatores próprios para voltar depois.
@@ -197,51 +197,75 @@ função processarRedefinicao(email):                        // tarefa assíncro
 
 // --- Conclusão ---
 função concluirRedefinicao(token, novaSenha, confirmacao):
-    registro = buscar(tabela_tokens, hash = resumo(token), proposito = "redefinir_senha")
-    se registro é nulo ou registro.usado_em ≠ nulo ou registro.expira_em < agora:
-        devolver erro_generico()
-    conta = carregar(registro.conta_id)
-    se registro.versao_credencial ≠ conta.versao_credencial: // senha/email mudou desde a emissão
-        devolver erro_generico()
     validar(novaSenha == confirmacao, politicaDeSenha(novaSenha))
+    registro = buscar(tabela_tokens, hash = resumo(token), proposito = "redefinir_senha")   // leitura sem trava: só descarta lixo
+    se registro é nulo ou registro.usado_em ≠ nulo ou registro.expira_em <= agora: devolver erro_generico()
+    novoHash = hashSenhaSeguro(novaSenha)                    // caro: fora da transação
+    resultado = erro_generico()
     transação:
-        marcarUsado(registro)
-        conta.hashSenha = hashSenhaSeguro(novaSenha)
-        conta.versao_credencial += 1
-        revogarSessoesETokensDeRenovacao(conta.id)
-        invalidarTokensPendentes(conta.id)
-    notificar(conta, canais = todosOsContatosVerificados, evento = "senha_alterada")
-    se conta.temSegundoFator:
-        devolver "senha alterada; entre normalmente com seu segundo fator"
-    devolver "senha alterada; entre normalmente"
+        conta = carregarComBloqueio(registro.conta_id)       // conta sempre antes do token: ordem única de travas
+        linhas = UPDATE tabela_tokens SET usado_em = agora
+                 WHERE hash = registro.hash AND proposito = "redefinir_senha"
+                   AND usado_em IS NULL AND expira_em > agora
+        se linhas == 1                                       // duas conclusões simultâneas: só uma altera a linha
+           e registro.versao_credencial == conta.versao_credencial   // senha/email não mudou desde a emissão
+           e conta.situacao não em {suspensa, encerrada}:
+            conta.hashSenha = novoHash
+            conta.versao_credencial += 1
+            revogarSessoesETokensDeRenovacao(conta.id)
+            invalidarTokensPendentes(conta.id)
+            inserirSaida("senha_alterada", conta.id)         // aviso a todos os contatos verificados, após confirmar
+            resultado = "senha alterada; entre normalmente"  // com o segundo fator, quando houver
+    devolver resultado                                       // resposta perdida: o token já foi usado; a senha nova vale
 
 // --- Troca de e-mail ---
 função iniciarTrocaEmail(sessao, novoEmail):
     exigirReautenticacaoRecente(sessao, maxIdade = 5 min)  // senha ou segundo fator
-    conta = sessao.conta
-    pendente = gravar(trocas_contato, {
-        conta_id: conta.id, canal: "email", novo: normalizar(novoEmail),
-        antigo: conta.email, estado: "aguardando_confirmacao", expira_em: agora + 24 h })
-    enviar(novoEmail, "confirmar_troca", tokenUsoUnico(pendente))
-    enviar(conta.email, "aviso_troca_solicitada", linkContestar(pendente))
+    limitarTaxa(conta = sessao.conta.id, destino = normalizar(novoEmail))
+    transação:
+        conta = carregarComBloqueio(sessao.conta.id)
+        se existe troca "efetivada" de conta.id com reversivel_ate > agora:
+            recusar("há uma troca recente ainda reversível")   // trocas em cadeia anulariam a reversão do dono
+        cancelar trocas_contato de conta.id em "aguardando_confirmacao"
+        pendente = gravar(trocas_contato, {
+            conta_id: conta.id, canal: "email", novo: normalizar(novoEmail),
+            antigo: conta.email, estado: "aguardando_confirmacao", expira_em: agora + 24 h })
+        inserirSaida("troca_email_solicitada", pendente.id)
+    devolver "Enviamos instruções para o novo endereço."       // igual quando o endereço já tem dono
+
+função processarTrocaSolicitada(pendente):                     // tarefa assíncrona
+    enviar(pendente.antigo, "aviso_troca_solicitada", linkContestar(pendente))
+    se pendente.novo já é contato verificado de outra conta:
+        enviar(pendente.novo, "ja_existe_conta")               // sem token: esta troca não pode ser confirmada
+    senão:
+        enviar(pendente.novo, "confirmar_troca", tokenUsoUnico(pendente))
 
 função confirmarTrocaEmail(token):
-    pendente = validarTokenUsoUnico(token)
-    transação:
+    ref = localizarTrocaPorToken(token); se nulo: devolver erro_generico()
+    transação:                                                 // violação de unicidade: desfaz tudo e devolve erro_generico
+        conta    = carregarComBloqueio(ref.conta_id)
+        pendente = relerComBloqueio(ref.id)
+        exigir pendente.estado == "aguardando_confirmacao" e agora < pendente.expira_em
+               e conta.email == pendente.antigo
         conta.email = pendente.novo
         conta.versao_credencial += 1
-        pendente.estado = "efetivada"
-        pendente.reversivel_ate = agora + 14 dias
-        marcarSensivelEmEspera(conta.id, ate = agora + 72 h)  // saques, destinos de pagamento, remoção de fatores
-    enviar(pendente.antigo, "aviso_troca_efetivada", linkReverter(pendente))
+        pendente.estado = "efetivada"                          // o segundo clique no link para na exigência acima
+        pendente.reversivel_ate = agora + 14 dias              // o endereço antigo fica reservado a esta conta até lá
+        marcarSensivelEmEspera(conta.id, ate = agora + 72 h)   // saques, destinos de pagamento, remoção de fatores
+        inserirSaida("troca_email_efetivada", pendente.id)     // aviso ao antigo com linkReverter
 
 função reverterTrocaEmail(tokenDeReversao):
-    pendente = validar(tokenDeReversao, agora <= pendente.reversivel_ate)
+    ref = localizarTrocaPorToken(tokenDeReversao); se nulo: devolver erro_generico()
     transação:
+        conta    = carregarComBloqueio(ref.conta_id)
+        pendente = relerComBloqueio(ref.id)
+        exigir pendente.estado == "efetivada" e agora <= pendente.reversivel_ate
+               e conta.email == pendente.novo                  // não desfaz uma troca posterior
         conta.email = pendente.antigo
         conta.versao_credencial += 1
         revogarSessoesETokensDeRenovacao(conta.id)
         pendente.estado = "revertida"
+        inserirSaida("troca_email_revertida", pendente.id)
     // revisão adicional da conta é aberta; fatores recentes ficam sob suspeita
 
 // --- Recuperação de conta com segundo fator perdido ---
@@ -272,7 +296,7 @@ função concluirRecuperacao(conta):
 
 **Artigos/papers**
 
-- Joseph Bonneau, Elie Bursztein, Ilan Caron, Rob Jackson, Mike Williamson, "Secrets, Lies, and Account Recovery: Lessons from the Use of Personal Knowledge Questions at Google", WWW 2015 — https://research.google/pubs/secrets-lies-and-account-recovery-lessons-from-the-use-of-personal-knowledge-questions-at-google/ — embasa: perguntas de segurança como antipadrão (adivinhabilidade, respostas falsas, ~40% sem lembrar, códigos por SMS mais confiáveis).
+- Joseph Bonneau, Elie Bursztein, Ilan Caron, Rob Jackson, Mike Williamson, "Secrets, Lies, and Account Recovery: Lessons from the Use of Personal Knowledge Questions at Google", WWW 2015 — https://research.google/pubs/secrets-lies-and-account-recovery-lessons-from-the-use-of-personal-knowledge-questions-at-google/ — embasa: perguntas de segurança como antipadrão (adivinhabilidade, respostas falsas, cerca de 40% sem lembrar na amostra dos EUA, códigos por SMS com sucesso acima de 80%; só o resumo foi lido).
 - Kevin Lee, Arvind Narayanan et al., estudo sobre números de telefone reciclados — https://recyclednumbers.cs.princeton.edu/ — embasa: ataques por reciclagem de números, tomada de conta via recuperação e prazo de reatribuição.
 
 **Blogs**

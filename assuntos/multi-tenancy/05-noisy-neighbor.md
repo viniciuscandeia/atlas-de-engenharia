@@ -53,11 +53,11 @@ relacionados: [multi-tenancy/01-fundamentos-e-modelos-de-tenancy, multi-tenancy/
 11. **DEVERIA** permitir que um tenant use capacidade ociosa acima do seu limite e só rejeitar o excedente quando outros tenants passarem a precisar dessa capacidade. Porque: quota rígida com capacidade sobrando reduz disponibilidade sem benefício.
 12. **DEVERIA** adotar limite com balde de fichas de dois níveis (reserva grande de recarga lenta + reserva pequena de recarga rápida) quando precisar de rajadas com taxa de pico limitada. Porque: rajada grande demais anula o controle de taxa.
 13. **DEVERIA** priorizar por classe de criticidade e por plano (crítico, padrão, descartável, em lote), com a prioridade valendo só quando há pressão. Porque: sob sobrecarga o sistema deve rejeitar primeiro o que é adiável.
-14. **DEVERIA** aplicar shuffle sharding (cada tenant mapeado a um pequeno subconjunto de workers, filas ou nós) quando houver muitos tenants e a falha de um precisar atingir poucos. Porque: o raio de impacto cai exponencialmente em relação ao particionamento fixo.
-15. **DEVERIA** limitar a concorrência de cada tenant em cada pool com semáforo ou contador atômico, dimensionando pela lei de Little (concorrência = taxa de chegada × latência). Porque: com dependência lenta, a mesma taxa exige muito mais threads e esgota o pool.
+14. **DEVERIA** aplicar shuffle sharding (cada tenant mapeado a um pequeno subconjunto de workers, filas ou nós) quando houver muitos tenants e a falha de um precisar atingir poucos. Exige que cada tenant funcione com um worker a menos: cliente que tenta outro e folga de capacidade em cada um. Porque: poucos tenants dividem o subconjunto inteiro com o infrator; os que dividem só parte seguem atendidos pelo restante.
+15. **DEVERIA** limitar a concorrência de cada tenant em cada pool com concessões que expiram (não contador que depende de decremento, ver [quotas](./06-quotas-por-tenant.md)), dimensionando pela lei de Little (concorrência = taxa de chegada × latência). Porque: com dependência lenta, a mesma taxa exige muito mais threads e esgota o pool.
 16. **DEVERIA** definir critérios objetivos e automáticos de promoção de tenant para recursos dedicados (consumo sustentado acima de X% da capacidade do pool, violações recorrentes de limite, exigência contratual) (ver [07](./07-posicionamento-e-roteamento-de-tenants.md)). Porque: promover por reclamação é lento e injusto.
 17. **DEVERIA** distribuir carga agendada com variação (jitter) e permitir que o tenant escolha janela de execução de lotes. Porque: rotinas agendadas no mesmo minuto geram picos sincronizados.
-18. **DEVERIA** reordenar o atendimento da fila para processar dados recentes antes de acúmulos antigos quando houver backlog (separar tráfego antigo em fila de atraso). Porque: um backlog de uma hora pode levar várias horas para esgotar sem essa separação.
+18. **DEVERIA** reordenar o atendimento da fila para processar dados recentes antes de acúmulos antigos quando houver backlog (separar tráfego antigo em fila de atraso), desde que o item perca valor com o tempo e o consumidor não dependa de ordem; em fluxo ordenado por chave, mantenha a ordem dentro da chave e desvie só chaves inteiras. Porque: um backlog de uma hora pode levar várias horas para esgotar sem essa separação.
 19. **EVITAR** tratar o noisy neighbor só com mais capacidade. Porque: o consumo do tenant dominante cresce junto e o custo sobe para todos; a capacidade ociosa sem governança só adia o problema.
 20. **EVITAR** limitar por contagem global ("N requisições por segundo no serviço") quando a causa é um tenant. Porque: o limite global rejeita tenants inocentes e deixa o culpado.
 21. **EVITAR** rastrear contadores por tenant sem limite de memória quando a chave tem cardinalidade alta (por IP, por objeto, por linha). Porque: a memória cresce sem limite; use estruturas de memória limitada (maiores consumidores, filtros de contagem).
@@ -138,33 +138,36 @@ Escalonamento justo com filas lógicas por tenant e limite de concorrência por 
 
 ```
 estruturas:
-  fila[tenant]            // fila lógica por tenant (ordem de chegada interna)
-  em_execucao[tenant]     // contador de tarefas em execução
+  fila[tenant][classe]    // fila lógica por tenant e classe (ordem de chegada interna)
+  concessoes[tenant]      // tarefas em execução: {tarefa_id, vence_em}; vencida não conta
   limite_conc[tenant]     // teto de concorrência (depende do plano)
   peso[tenant]            // peso para justiça (depende do plano)
   credito[tenant]         // déficit acumulado (round-robin ponderado por déficit)
   classe[tarefa]          // INTERATIVA | LOTE
 
 enfileirar(tarefa):
-  se tarefa.classe == LOTE e idade_atraso(tarefa.tenant) > LIMITE_ATRASO:
+  se tarefa.classe == LOTE e idade_atraso(tarefa.tenant) > LIMITE_ATRASO:   // só se a ordem não importa
       enviar para transbordo[tarefa.tenant]   // processado só com ociosidade
       retornar
-  fila[tarefa.tenant].adicionar(tarefa)
+  fila[tarefa.tenant][tarefa.classe].adicionar(tarefa)
 
-proximo_trabalho(pool):                       // chamado por cada worker livre
-  candidatos = tenants com fila não vazia
-               e em_execucao[t] < limite_conc[t]
-               e (pool.classe == lote ou há reserva interativa)
+proximo_trabalho(pool):                       // chamado por cada worker livre; seção atômica
+  candidatos = tenants com fila[t][pool.classe] não vazia
+               e concessoes_nao_vencidas(t) < limite_conc[t]
   se vazio: retornar nada
   para t em candidatos: credito[t] += peso[t]
   escolhido = argmax(credito[t] sobre candidatos)
-  tarefa = fila[escolhido].retirar()
-  credito[escolhido] -= custo_estimado(tarefa)
-  em_execucao[escolhido] += 1
+  tarefa = fila[escolhido][pool.classe].retirar()     // volta à fila se a concessão vencer
+  concessoes[escolhido].adicionar(tarefa.id, vence_em = agora + VALIDADE)
+  credito[escolhido] = max(credito[escolhido] - custo_estimado(tarefa), -DIVIDA_MAXIMA)
+  se filas de escolhido vazias: credito[escolhido] = min(credito[escolhido], 0)   // ocioso não acumula
   retornar tarefa
 
+durante a execução:                           // worker que morre para de renovar e a vaga volta sozinha
+  renovar a concessão antes de vencer; se a renovação falhar, interromper a tarefa
+
 ao_terminar(tarefa, custo_real):
-  em_execucao[tarefa.tenant] -= 1
+  se concessoes[tarefa.tenant].remover(tarefa.id) não removeu: retornar   // venceu ou já terminou
   credito[tarefa.tenant] -= (custo_real - custo_estimado(tarefa))  // débito do custo real
   registrar métricas (tenant, classe, custo_real, tempo_na_fila)
 
@@ -187,9 +190,10 @@ Shuffle sharding de tenants em filas:
 N = 16 filas, K = 2 por tenant → combinações = C(16,2) = 120
 subconjunto(tenant) = escolhe K filas por permutação determinística de hash(tenant)
 enfileirar(msg): entre as K filas do tenant, usar a menos carregada
-resultado: um tenant em pico enche só suas K filas; outro tenant compartilha no máximo
-           uma fila com ele e usa a outra livre. Impacto por falha ≈ 1/120 dos tenants
-           contra 1/8 com 8 grupos fixos de 2 filas.
+resultado, com um tenant em pico enchendo as suas 2 filas:
+  1 em 120 tenants (0,8%) tem as mesmas duas filas: impacto total
+  28 em 120 (23%) dividem uma fila: seguem atendidos pela outra, se ela tiver folga para o desvio
+  com 8 grupos fixos de 2 filas: 1 em 8 tenants (12,5%) sofre impacto total
 ```
 
 ## Referências

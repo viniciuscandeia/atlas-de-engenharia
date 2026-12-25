@@ -34,11 +34,11 @@ relacionados: [identidade-e-acesso/01-fundamentos-de-identidade-e-acesso, identi
 
 1. **DEVE** validar a assinatura com chaves obtidas do emissor **configurado** para aquele cliente/conexão (conjunto de chaves publicado no metadado, ou certificado fixado), nunca com chave ou certificado embutido na própria mensagem. Porque: uma mensagem que traz a chave que a valida é forjável por qualquer um.
 2. **DEVE** fixar a lista de algoritmos aceitos na configuração da RP e rejeitar `none`, algoritmos de MAC com segredo compartilhado quando se espera assinatura assimétrica, e algoritmos fracos (digest ou assinatura baseados em SHA-1). Porque: o atacante controla o cabeçalho da mensagem, e deixá-lo escolher o algoritmo permite desativar ou rebaixar a verificação.
-3. **DEVE** conferir que o emissor da mensagem é idêntico (comparação exata, sem normalização) ao emissor configurado para a conexão que iniciou o fluxo, e que o documento de metadados lido declara o mesmo emissor do endereço de onde foi buscado. Porque: sem isso um IdP malicioso publica metadados alegando ser outro.
+3. **DEVE** conferir que o emissor da mensagem é idêntico (comparação exata, sem normalização) ao emissor configurado para a conexão que iniciou o fluxo, e que o documento de metadados lido declara o mesmo emissor do endereço de onde foi buscado. Porque: sem isso um IdP malicioso publica metadados alegando ser outro. Quando o mesmo emissor serve a várias organizações, a igualdade do emissor não basta: ver regra 19.
 4. **DEVE** conferir que a audiência contém o identificador da própria RP e rejeitar audiências adicionais não confiáveis; em OIDC, se houver parte autorizada (`azp`), ela deve ser a própria RP. Porque: impede que uma asserção emitida para outra RP seja injetada aqui (confused deputy).
 5. **DEVE** conferir o destino: em SAML, `Destination` e `Recipient` iguais ao endereço do ACS da RP; em OIDC, o endereço de retorno registrado já fixado pela RP. Porque: impede a asserção capturada em um destino ser apresentada a outro.
 6. **DEVE** impor a janela de validade (`exp`, `NotOnOrAfter`, `NotBefore`) com tolerância de relógio pequena e fixa (da ordem de segundos a poucos minutos), com relógios sincronizados. Porque: asserção sem prazo vale como credencial permanente.
-7. **DEVE** correlacionar a resposta com a requisição da RP: `nonce` do token igual ao enviado, `state` igual ao guardado na sessão do navegador, `InResponseTo` igual ao identificador emitido. Rejeitar se não houver requisição pendente. Porque: sem correlação, a RP aceita resposta que um atacante obteve em outra sessão (login CSRF, fixação de sessão).
+7. **DEVE** correlacionar a resposta com a requisição da RP: `nonce` do token igual ao enviado, `state` igual ao guardado na sessão do navegador, `InResponseTo` igual ao identificador emitido. Rejeitar se não houver requisição pendente. Com mais de um IdP, **DEVE** também impedir a troca de um IdP por outro (*mix-up*): endereço de retorno distinto por conexão, ou emissor devolvido na resposta, conferido contra a conexão da requisição pendente **antes** de enviar o código a qualquer endpoint de token; abortar em divergência ([13](./13-autorizacao-delegada.md), regra 11). Porque: um IdP hostil cadastrado por um tenant pode receber código e verificador destinados a outro; e, sem correlação, a RP aceita resposta que um atacante obteve em outra sessão (login CSRF, fixação de sessão).
 8. **DEVE** tornar cada asserção de uso único: registrar o identificador (`jti`, `ID` da asserção, ou o par nonce/estado) até o fim da validade e recusar repetição. Porque: asserção vazada por log, proxy ou histórico do navegador é reutilizável como credencial.
 9. **DEVE** validar o token recebido diretamente do endpoint de token (canal de retaguarda autenticado) ao menos para emissor, audiência, validade e `nonce`; a dispensa da verificação de assinatura nesse caso só é aceitável com TLS validado ao emissor correto. Porque: reduz custo sem abrir mão do essencial; para tokens vindos pelo navegador a assinatura é obrigatória.
 10. **DEVE**, se a RP pediu autenticação recente ou um nível de garantia (`max_age`, contexto de autenticação), verificar `auth_time` e o contexto devolvidos em vez de supor que o IdP atendeu ([08-autenticacao-adaptativa-e-reautenticacao](./08-autenticacao-adaptativa-e-reautenticacao.md)). Porque: o IdP pode devolver sessão antiga ou nível inferior ao pedido.
@@ -56,7 +56,7 @@ relacionados: [identidade-e-acesso/01-fundamentos-de-identidade-e-acesso, identi
 ### Conta local, atributos e papéis
 
 18. **DEVE** identificar o usuário federado por (emissor, identificador do sujeito) e **nunca** vincular a conta local apenas pelo e-mail afirmado. Vincular a conta existente por e-mail só é aceitável quando o IdP é o dono comprovado do domínio do e-mail (domínio verificado do cliente) e a declaração de e-mail verificado vem desse IdP. Porque: provedor social ou IdP de tenant mal configurado afirma qualquer e-mail, e isso vira tomada de conta (*account takeover* por e-mail não verificado).
-19. **DEVE** limitar cada conexão federada aos domínios e ao tenant que o cliente comprovou controlar; o IdP do cliente A não pode produzir identidade que entre na conta do cliente B. Porque: IdP é configurável pelo cliente; sem escopo ele é um token de impersonação.
+19. **DEVE** limitar cada conexão federada aos domínios e ao tenant que o cliente comprovou controlar; o IdP do cliente A não pode produzir identidade que entre na conta do cliente B. Buscar o vínculo dentro da conexão, exigir associação ativa da conta ao tenant dela e conta ativa. Em emissor compartilhado entre organizações, **DEVE** exigir que a declaração de organização do token seja igual à configurada na conexão; pedir a organização na requisição ou olhar o domínio do e-mail não substitui. Porque: IdP é configurável pelo cliente; sem escopo ele é um token de impersonação.
 20. **DEVERIA** mapear declarações do provedor para papéis locais por uma tabela de tradução configurável por conexão (grupo externo → papel interno), mantida na RP, e não consumir nomes de grupo como permissões. Porque: o vocabulário do cliente muda sem aviso; a RP precisa de um ponto de adaptação ([17-controle-de-acesso-baseado-em-papeis](./17-controle-de-acesso-baseado-em-papeis.md), [21-organizacoes-grupos-e-administracao-delegada](./21-organizacoes-grupos-e-administracao-delegada.md)).
 21. **DEVE** ter papel padrão de menor privilégio quando nenhuma regra de mapeamento casar, e recusar atributos que o IdP não deveria poder afirmar (por exemplo, papel de administrador da plataforma). Porque: IdP comprometido ou mal configurado não pode escalar para o nível máximo.
 22. **DEVERIA** reavaliar o mapeamento de papéis a cada login (atributos como fonte da verdade da sessão corrente) e registrar a mudança; para revogação fora de login, usar o provisionamento ([26-provisionamento-e-desprovisionamento](./26-provisionamento-e-desprovisionamento.md)). Porque: o login federado só vê o estado do instante; sem reavaliação, papéis ficam obsoletos.
@@ -120,7 +120,8 @@ relacionados: [identidade-e-acesso/01-fundamentos-de-identidade-e-acesso, identi
 **Ao planejar**
 
 - [ ] Protocolo(s) escolhido(s) e justificado(s); fluxo iniciado pela aplicação como padrão.
-- [ ] Modelo de dados: conexão federada por tenant; identidade externa = (emissor, sujeito).
+- [ ] Modelo de dados: conexão federada por tenant; identidade externa = (emissor, sujeito), vinculada por conexão.
+- [ ] Conexões com emissor compartilhado identificadas, com a declaração de organização esperada; endereço de retorno por conexão.
 - [ ] Política de descoberta: subdomínio, domínio de e-mail verificado, seletor; prova de posse de domínio.
 - [ ] Política de criação no primeiro acesso, vinculação por e-mail e papel padrão.
 - [ ] Tabela de mapeamento de grupos → papéis por conexão, com limites do que o IdP pode afirmar.
@@ -138,7 +139,8 @@ relacionados: [identidade-e-acesso/01-fundamentos-de-identidade-e-acesso, identi
 - [ ] Nenhuma vinculação por e-mail não verificado; sem colisão entre emissores.
 - [ ] Atributo/grupo desconhecido cai no menor privilégio; papel de administrador de plataforma não vem do IdP.
 - [ ] Logout de retaguarda valida o token de logout e rejeita `nonce`; sessão localizável por emissor/sujeito/sessão do IdP.
-- [ ] Testes negativos: asserção expirada, audiência errada, assinatura removida, assinatura de outro emissor, asserção repetida, *wrapping*.
+- [ ] Conta suspensa e conta sem associação ativa ao tenant não recebem sessão por SSO.
+- [ ] Testes negativos: outra organização do mesmo emissor, resposta de outra conexão, asserção expirada, audiência errada, assinatura removida, assinatura de outro emissor, asserção repetida, *wrapping*.
 - [ ] Logs de auditoria sem a asserção completa nem tokens.
 
 ## Antipadrões
@@ -152,7 +154,7 @@ relacionados: [identidade-e-acesso/01-fundamentos-de-identidade-e-acesso, identi
 | Aceita resposta sem requisição pendente (`state`/`InResponseTo` ausente) | Correlacionar sempre; exceção só no fluxo iniciado pelo IdP, com controles extras |
 | Sem armazenamento de identificadores de asserção | Registrar e recusar repetição até o vencimento |
 | Conta localizada pelo e-mail afirmado | Chave (emissor, sujeito); vinculação só com e-mail verificado do domínio do tenant |
-| IdP do tenant A consegue autenticar usuário do tenant B | Escopo de domínios verificados e de tenant por conexão |
+| IdP do tenant A consegue autenticar usuário do tenant B | Vínculo e associação buscados dentro da conexão; declaração de organização exigida em emissor compartilhado |
 | Descoberta por domínio sem prova de posse | Validar domínio por DNS antes de associar |
 | Grupos do IdP usados diretamente como permissões do produto | Tabela de tradução por conexão, padrão de menor privilégio |
 | Papel de administrador vindo de qualquer atributo | Lista de papéis que o IdP pode afirmar; papéis críticos só por administração local |
@@ -178,24 +180,33 @@ conexao_federada(
   protocolo, estado,            -- rascunho | ativa | exigida
   politica_jit,                 -- nenhuma | dominio_verificado | convite
   papel_padrao, tabela_papeis,  -- grupo_externo -> papel_interno
-  algoritmos_permitidos[], identificador_audiencia
+  algoritmos_permitidos[], identificador_audiencia,
+  emissor_compartilhado,             -- verdadeiro: a declaração abaixo é obrigatória
+  declaracao_organizacao NULL,       -- nome e valor esperados no token
+  idp_devolve_emissor                -- a resposta de autorização traz iss
 )
 dominio_verificado(tenant_id, dominio, conexao_id, verificado_em)
-identidade_externa(conta_id, emissor, sujeito)   -- UNIQUE(emissor, sujeito)
+identidade_externa(conta_id, conexao_id, emissor, sujeito)   -- UNIQUE(conexao_id, sujeito): vínculo por conexão
+associacao(conta_id, tenant_id, estado)
 
 funcao iniciar_login(email_ou_subdominio):
     tenant = resolver_tenant(subdominio)
     conexao = tenant ? conexao_ativa_do(tenant)
                      : buscar_conexao_por_dominio_verificado(dominio(email_ou_subdominio))
     se conexao ausente: devolver login_padrao()          -- sem revelar domínios cadastrados
-    estado, nonce = aleatorio(), aleatorio()
-    guardar_na_sessao_do_navegador(estado, nonce, conexao.id, hora)
-    redirecionar(endpoint_autorizacao(conexao), estado, nonce, desafio_pkce)
+    estado, nonce, verificador_pkce = aleatorio(), aleatorio(), aleatorio()
+    guardar_na_sessao_do_navegador(estado, nonce, verificador_pkce, conexao.id, hora)
+    redirecionar(endpoint_autorizacao(conexao), estado, nonce, desafio(verificador_pkce),
+                 retorno = "/sso/retorno/" + conexao.id)  -- um endereço por conexão
 
+-- Qualquer `exigir` não satisfeito ou erro na avaliação: nenhuma sessão, resposta genérica, motivo só na auditoria.
 funcao concluir_login(resposta):
-    pend = ler_sessao_do_navegador()                     -- rejeitar se vazio
-    exigir pend.estado == resposta.estado
+    pend = ler_e_apagar_da_sessao_do_navegador()         -- atômico: a mesma resposta não serve duas vezes
+    exigir pend presente, dentro do prazo, e pend.estado == resposta.estado
+    exigir resposta.rota_conexao == pend.conexao_id      -- mix-up: aborta antes de enviar o código
     conexao = carregar(pend.conexao_id)
+    exigir conexao.estado em {ativa, exigida}
+    se conexao.idp_devolve_emissor ou resposta.iss presente: exigir resposta.iss == conexao.emissor
     token = trocar_codigo(conexao, resposta.codigo, pend.verificador_pkce)   -- canal de retaguarda
     cab = ler_cabecalho(token)
     exigir cab.alg em conexao.algoritmos_permitidos
@@ -203,26 +214,35 @@ funcao concluir_login(resposta):
     exigir verificar_assinatura(token, chave)
     c = declaracoes(token)
     exigir c.iss == conexao.emissor
+    se conexao.emissor_compartilhado:
+        exigir conexao.declaracao_organizacao presente
+               e c[conexao.declaracao_organizacao.nome] == conexao.declaracao_organizacao.valor
     exigir conexao.identificador_audiencia em c.aud e (c.azp ausente ou == identificador)
     exigir agora < c.exp + TOLERANCIA e c.iat plausível
     exigir c.nonce == pend.nonce
-    exigir nao_visto(c.jti ou hash(token))               -- grava até exp
+    exigir registrar_uma_vez(conexao.id, c.jti ou hash(token), ate = c.exp + TOLERANCIA)   -- inserção única, atômica
     se exigido_autenticacao_recente: exigir agora - c.auth_time <= limite
 
-    conta = buscar_conta_por(c.iss, c.sub)
-    se conta ausente:
+    vinculo = buscar_identidade_externa(conexao.id, c.sub)
+    se vinculo ausente:
         exigir conexao.politica_jit permite (c.email, c.email_verificado, dominio_verificado(conexao.tenant_id))
-        conta = criar_conta(tenant = conexao.tenant_id, papel = conexao.papel_padrao)
-        gravar identidade_externa(conta.id, c.iss, c.sub)
+        se c.email já é de conta existente: devolver iniciar_vinculacao_confirmada()   -- nunca vincular sozinho
+        em transacao:                                    -- logins simultâneos: a unicidade decide; quem perde relê o vínculo
+            conta = criar_conta(); criar associacao(conta, conexao.tenant_id, ativa, conexao.papel_padrao)
+            vinculo = gravar identidade_externa(conta.id, conexao.id, c.iss, c.sub)
+    conta = carregar(vinculo.conta_id)
+    exigir conta.situacao == ATIVA                       -- suspensão local vale também para login federado
+    exigir associacao(conta.id, conexao.tenant_id).estado == ativa
     papeis = traduzir(c.grupos, conexao.tabela_papeis) filtrado por papeis_permitidos_ao_idp
-    sessao = criar_sessao_nova(conta, papeis, sid_idp = c.sid, iss = c.iss, sub = c.sub)  -- novo identificador
+    sessao = criar_sessao_nova(conta, tenant = conexao.tenant_id, papeis, sid_idp = c.sid, iss = c.iss, sub = c.sub)  -- novo identificador
     auditar(login_federado, conexao, c.iss, c.sub, resultado = ok)
 
 funcao receber_logout_retaguarda(token_logout):
     validar como token de identidade (assinatura, iss, aud, exp)
     exigir "evento_logout" em declaracoes e "nonce" ausente
-    exigir sub ou sid presentes; exigir nao_visto(jti)
-    para cada sessao com (iss, sub) e/ou sid_idp: encerrar_e_revogar(sessao)
+    exigir sub ou sid presentes
+    para cada sessao da conexao com (iss, sub) e/ou sid_idp, iniciada até iat: encerrar_e_revogar(sessao)
+        -- idempotente: a reentrega do mesmo token conclui o que uma queda interrompeu e não atinge sessão posterior
     responder 200 (também se nada encontrado), sem cache
 ```
 
@@ -237,7 +257,8 @@ funcao receber_logout_retaguarda(token_logout):
 - OpenID Foundation, *OpenID Connect Core 1.0* (§3.1.3.7 validação do token de identidade; §3.1.2.1 `prompt` e `max_age`), https://openid.net/specs/openid-connect-core-1_0.html — embasa: regras 2 a 11 e o exemplo de validação.
 - OpenID Foundation, *OpenID Connect Discovery 1.0*, https://openid.net/specs/openid-connect-discovery-1_0.html — embasa: metadados, igualdade do emissor, `jwks_uri` e rotação por publicação (regras 3, 34).
 - OpenID Foundation, *OpenID Connect Back-Channel Logout 1.0*, https://openid.net/specs/openid-connect-backchannel-1_0.html — embasa: token de logout, validações, ausência de `nonce`, limitações de alcance (regras 38, 39, 43).
-- NIST, *SP 800-63C Digital Identity Guidelines: Federation and Assertions*, https://pages.nist.gov/800-63-3/sp800-63c.html — embasa: audiência, validade, repetição, assinatura, canal frontal vs. de retaguarda, níveis de garantia, escopo do identificador por emissor (regras 1 a 8, 18). A página indica que foi sucedida pelo SP 800-63-4.
+- NIST, *SP 800-63C-4 Digital Identity Guidelines: Federation and Assertions*, https://pages.nist.gov/800-63-4/sp800-63c.html — embasa: audiência, validade, repetição, injeção, assinatura conferida com a chave do IdP esperado, canal frontal vs. de retaguarda, níveis de garantia, escopo do identificador por emissor (regras 1 a 8, 18).
+- IETF, *Best Current Practice for OAuth 2.0 Security* (RFC 9700, §4.4), https://www.rfc-editor.org/rfc/rfc9700.html — embasa: defesa obrigatória contra *mix-up* em cliente com mais de um servidor de autorização, por emissor na resposta ou endereço de retorno distinto (regra 7).
 - Somorovsky, Mayer, Schwenk, Kampmann, Jensen, *On Breaking SAML: Be Whoever You Want to Be*, USENIX Security 2012, https://www.usenix.org/system/files/conference/usenixsecurity12/sec12-final91.pdf — embasa: 11 de 14 frameworks vulneráveis a *wrapping* de assinatura, exclusão de assinatura em 3 de 14, contramedidas "processar só o que foi hasheado" e "marcar elementos assinados" (regras 13, 14).
 
 **Blogs**
@@ -248,4 +269,5 @@ funcao receber_logout_retaguarda(token_logout):
 **Sites/guias de referência**
 
 - OWASP, *SAML Security Cheat Sheet*, https://cheatsheetseries.owasp.org/cheatsheets/SAML_Security_Cheat_Sheet.html — embasa: certificado fixado, `Destination`/`Recipient`/`InResponseTo`, janela de validade, repetição, `RelayState`, XSW e parsing seguro de XML (regras 1, 5, 6, 8, 13 a 17).
+- Google, *OpenID Connect*, https://developers.google.com/identity/openid-connect/openid-connect — embasa: em emissor compartilhado, conferir no token a declaração de organização (`hd`), e não só pedi-la na requisição (regra 19).
 - OpenID Foundation, *How OpenID Connect works*, https://openid.net/developers/how-connect-works/ — embasa: papéis (usuário, cliente/RP, provedor) e o conteúdo mínimo do token de identidade.

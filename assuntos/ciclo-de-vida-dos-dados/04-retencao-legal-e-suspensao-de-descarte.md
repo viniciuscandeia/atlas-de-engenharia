@@ -26,7 +26,7 @@ relacionados: [ciclo-de-vida-dos-dados/03-politica-de-retencao, ciclo-de-vida-do
 ## Regras
 
 1. **DEVE** modelar a suspensão como entidade de primeira classe (hold) com identificador, escopo, motivo, autor, data de início, status e referência ao caso, e não como flag solta em cada registro. Porque: uma flag por registro não responde "por que está preso, quem decidiu e até quando", e multiplica pontos de inconsistência.
-2. **DEVE** fazer todo caminho que apaga dados consultar o mecanismo de suspensão antes de apagar: expurgo agendado, exclusão a pedido do titular, expiração de cache persistente, rotação de backup, encerramento de conta, limpeza de ambiente. Porque: um único caminho que ignora o hold destrói a evidência e invalida a defesa de "passos razoáveis".
+2. **DEVE** fazer todo caminho que apaga dados consultar o mecanismo de suspensão antes de apagar: expurgo agendado, exclusão a pedido do titular, destruição de chave, descarte de arquivo, expiração de cache persistente, rotação de backup, encerramento de conta, limpeza de ambiente. Expiração nativa do armazenamento não consulta nada: a aplicação do hold retira ou adia o vencimento dos itens cobertos. Porque: um único caminho que ignora o hold destrói a evidência e invalida a defesa de "passos razoáveis".
 3. **DEVE** centralizar a decisão "posso apagar?" em um ponto único (serviço, biblioteca ou função de banco) que retorna permitido ou bloqueado com os holds que bloqueiam. Porque: verificação duplicada em cada job diverge com o tempo.
 4. **DEVE** falhar fechado: se o serviço de holds estiver indisponível ou a consulta falhar, o descarte não executa. Porque: apagar na dúvida é irreversível; adiar é barato.
 5. **DEVE** aplicar a regra "qualquer hold ativo bloqueia": o item é descartável somente se nenhum hold ativo o cobre. Porque: holds de casos distintos se sobrepõem e a liberação de um não pode liberar o item de outro.
@@ -46,6 +46,9 @@ relacionados: [ciclo-de-vida-dos-dados/03-politica-de-retencao, ciclo-de-vida-do
 19. **EVITAR** hold por "tudo do sistema" ou sem limite de data. Porque: viola proporcionalidade e cria passivo de privacidade.
 20. **EVITAR** depender de lembrar usuários de não apagar como única medida. Porque: preservação deve ser imposta pelo sistema; aviso a pessoas complementa, não substitui.
 21. **EVITAR** liberar hold e apagar tudo em uma única operação síncrona. Porque: o acúmulo deve ser processado em lotes controlados (ver [expurgo e expiração em escala](./06-expurgo-e-expiracao-em-escala.md)).
+22. **DEVE** tornar veto e exclusão indivisíveis em relação à criação do hold: cada lote obtém do ponto central uma licença de descarte antes de apagar e a encerra depois de confirmar; o hold bloqueia novas licenças assim que é gravado e só é declarado aplicado quando as licenças abertas sobre o seu escopo terminam. Porque: consultar e apagar depois deixa uma janela em que o item é destruído com o hold já ativo, sem erro e sem registro.
+23. **DEVE** manter holds, escopos e licenças fora do domínio de restauração dos sistemas que eles protegem, e remontar os bloqueios sobre o dado restaurado antes de religar qualquer descarte (ver [restore testado](./11-restore-testado.md)). Porque: um hold criado depois do ponto restaurado sumiria com a restauração e o expurgo apagaria a prova.
+24. **DEVE** registrar no mesmo ponto central a suspensão automática que preserva o dado de um pedido de acesso em aberto ([direitos do titular](./15-direitos-do-titular.md)), com tipo próprio: criada e encerrada pelo fluxo do pedido, com vencimento obrigatório, e bloqueando só o descarte por prazo. As regras 10 e 11 valem para o hold jurídico. Porque: ela não nasce de decisão jurídica e, sem vencimento, vira retenção indefinida de todo titular que já fez um pedido.
 
 ## Decisões
 
@@ -72,7 +75,8 @@ relacionados: [ciclo-de-vida-dos-dados/03-politica-de-retencao, ciclo-de-vida-do
 
 - [ ] Existe entidade hold com escopo, motivo, autor, caso, status, datas e revisão.
 - [ ] Inventário dos caminhos que apagam dados (expurgo, exclusão, rotação, limpeza, encerramento de conta, replicação de exclusão) e todos consultam o ponto central.
-- [ ] A consulta falha fechada.
+- [ ] A consulta falha fechada e a licença de descarte cobre o intervalo entre consultar e apagar.
+- [ ] Holds sobrevivem à restauração de qualquer sistema protegido.
 - [ ] Escopo expressável por titular/conta, período, categoria e sistema, inclusive dados futuros.
 - [ ] Mecanismo de preservação do conteúdo (bloqueio de escrita ou cópia imutável) e registro de hash.
 - [ ] Papéis separados: criar/liberar (jurídico) × operar (engenharia).
@@ -85,7 +89,7 @@ relacionados: [ciclo-de-vida-dos-dados/03-politica-de-retencao, ciclo-de-vida-do
 
 **Ao revisar**
 
-- [ ] Nenhum job de descarte executa sem consultar holds (testar com hold ativo e ver o bloqueio).
+- [ ] Nenhum job de descarte executa sem consultar holds (testar com hold ativo e ver o bloqueio; testar também hold criado no meio de um lote).
 - [ ] Hold com escopo muito amplo, sem data ou sem motivo foi sinalizado.
 - [ ] Exclusão do titular durante hold gera registro e resposta, e é retomada na liberação.
 - [ ] Dado preso não pode ser alterado por usuários nem por rotinas de correção.
@@ -101,6 +105,8 @@ relacionados: [ciclo-de-vida-dos-dados/03-politica-de-retencao, ciclo-de-vida-do
 | Job de expurgo apaga sem consultar holds; só o job "principal" consulta | Ponto central de decisão; teste de contrato por caminho de exclusão |
 | Flag `em_litigio` por registro sem saber de qual caso | Entidade hold com escopo e vínculo registro-hold |
 | Se o serviço de holds cai, o expurgo segue | Falhar fechado |
+| Job consulta holds no início e apaga minutos depois | Licença por lote, encerrada após a confirmação; o hold espera as licenças abertas |
+| Holds guardados só no banco que eles protegem | Mantê-los fora do domínio restaurado (regra 23) |
 | Hold "geral" sem fim, dados congelados por anos | Data de revisão obrigatória, responsável, escopo estreito |
 | Engenharia consegue remover hold direto no banco | Separar papéis; alteração só por fluxo auditado |
 | Pedido de exclusão negado sem registro nem resposta | Fluxo de exclusão restrita: motivo, restrição de uso, resposta, retomada |
@@ -114,13 +120,16 @@ relacionados: [ciclo-de-vida-dos-dados/03-politica-de-retencao, ciclo-de-vida-do
 
 ## Exemplo agnóstico
 
-Esquema neutro:
+Esquema neutro, no ponto central de suspensões, que não é restaurado junto com os sistemas protegidos (regra 23):
 
 ```
 hold(
-  id, caso_ref, motivo, criado_por, criado_em,
+  id, tipo,         -- juridico | pedido_titular (regra 24)
+  caso_ref, motivo, criado_por, criado_em,
   status            -- ativo | liberado
+  aplicado_em,      -- nulo enquanto houver licença aberta ou item sem preservação
   revisar_em,       -- data obrigatória de reconfirmação
+  vence_em,         -- obrigatório em pedido_titular; nulo em juridico
   liberado_por, liberado_em
 )
 
@@ -141,57 +150,85 @@ hold_evento(               -- apendável
   hold_id, tipo, autor, em, detalhe
 )
 
-pedido_exclusao(
-  id, titular_id, status    -- pendente | executado | adiado_por_hold
-  motivo_adiamento, adiado_em, retomado_em
+licenca_descarte(
+  id, executor, lote,      -- (executor, lote) único entre as abertas
+  motivo,                  -- prazo | pedido_titular | encerramento
+  itens, status            -- aberta | executada | desfeita
+  aberta_em, encerrada_em
 )
 ```
 
 Precondição única de descarte:
 
 ```
-funcao pode_apagar(entidade, id, momento) -> (bool, lista_de_holds):
-    tente:
-        holds = SELECT h.id
-                FROM hold h JOIN hold_escopo e ON e.hold_id = h.id
-                WHERE h.status = 'ativo'
-                  AND cobre(e, entidade, id)
-                  AND momento_do_dado(entidade, id) dentro de [e.periodo_inicio, e.periodo_fim]
-    capture erro:
-        retorne (falso, ["erro_consulta_holds"])      -- falha fechada
-    retorne (vazio(holds), holds)
+funcao holds_que_cobrem(item, motivo) -> lista_de_holds:
+    -- item traz tipo, id, titular, conta, categoria, sistema e o momento do dado
+    retorne SELECT DISTINCT h.id
+            FROM hold h JOIN hold_escopo e ON e.hold_id = h.id
+            WHERE h.status = 'ativo'
+              AND (h.tipo = 'juridico' OU (motivo = 'prazo' E h.vence_em > agora))
+              AND cobre(e, item)
+              AND item.momento >= e.periodo_inicio
+              AND (e.periodo_fim É NULO OU item.momento <= e.periodo_fim)
+
+funcao autorizar_descarte(executor, lote, itens, motivo) -> licenca:
+    transacao sob a trava da central:            -- a mesma trava que criar_hold adquire
+        se existe licenca aberta de (executor, lote): falhar     -- todo executor retoma primeiro, ver abaixo
+        bloqueados = itens com holds_que_cobrem(item, motivo) nao vazio
+        gravar licenca(executor, lote, motivo, itens - bloqueados, 'aberta')
+        registrar_evento(holds, "descarte_bloqueado", bloqueados)
+    qualquer erro ou tempo esgotado: propagar    -- falha fechada: sem licença, nada é apagado
+    retorne licenca com permitidos e bloqueados
+
+funcao encerrar_licenca(licenca, resultado)      -- 'executada' ou 'desfeita'; repetível
 ```
 
 Expurgo e exclusão do titular usam a mesma função:
 
 ```
-para cada item elegivel_por_retencao():
-    (ok, holds) = pode_apagar(item.tipo, item.id, agora)
-    se nao ok:
-        registrar_evento(holds, "descarte_bloqueado", item)
-        se item tem pedido_exclusao pendente:
-            marcar pedido como adiado_por_hold; restringir_uso(item)
-        continue
-    apagar(item)
+para cada lote de elegiveis_por_retencao():
+    iniciar transacao no sistema
+        itens = ler lote com trava de linha, reavaliando o critério
+        lic = autorizar_descarte("expurgo", lote, itens, "prazo")     -- erro: desfazer e parar
+        apagar(lic.permitidos)
+    confirmar
+    encerrar_licenca(lic, "executada")           -- se a transação foi desfeita: "desfeita"
 
-ao criar hold:
-    para cada item no escopo: gravar hash, bloquear escrita ou copiar para area imutavel
-    registrar_evento(hold, "aplicado")
+-- pedido do titular: a parte bloqueada fica adiada, com uso restrito, e é retomada na liberação
+
+ao retomar um executor que caiu:
+    confirmar que a transação antiga terminou; conferir se os itens ainda existem
+    encerrar_licenca(licenca aberta, "executada" ou "desfeita")
+    -- licença aberta não vence sozinha: vencer com a transação ainda viva reabriria a corrida; alertar por idade
+
+criar_hold(dados):
+    transacao sob a trava da central:
+        gravar hold com status 'ativo' e o escopo       -- a partir daqui nenhuma licença nova cobre esses itens
+        abertas = licencas abertas com itens no escopo
+    esperar que todas em abertas sejam encerradas (alertar se demorar)
+    registrar_evento(hold, "eliminado_antes_da_aplicacao", itens das executadas)
+    para cada item no escopo: gravar hash, bloquear escrita ou copiar para area imutavel,
+                              retirar ou adiar a expiração nativa
+    hold.aplicado_em = agora; registrar_evento(hold, "aplicado")
+    -- só agora o jurídico recebe a confirmação; repetir após queda refaz só o que falta
 ```
+
+Um lote que já tinha licença quando o hold chegou termina, e o que ele apagou consta como eliminado antes da aplicação. Nenhum item é apagado depois de `aplicado_em`.
 
 Liberação e retomada:
 
 ```
-liberar(hold_id, autor_juridico):
+liberar(hold_id, autor_juridico):                -- hold jurídico; o de pedido_titular é liberado pelo fluxo do pedido
     exige confirmacao do juridico e checagem cruzada
     hold.status = 'liberado'; registrar_evento
     notificar_destinatarios(hold_id, "liberado")
     enfileirar_reavaliacao(hold_id)    -- reprocessa em lotes com limite de taxa
 
 reavaliacao em lotes:
-    para cada item antes bloqueado apenas por este hold:
-        reaplicar pode_apagar()        -- outro hold ainda cobre? mantém
-        se elegivel por retencao ou com pedido adiado: apagar e registrar
+    para cada item antes bloqueado por este hold:
+        se elegivel por retencao ou com pedido adiado:
+            reabrir a sub-tarefa adiada ou devolver o item ao expurgo
+            -- a nova licença decide de novo: outro hold que ainda cubra o item mantém o bloqueio
 ```
 
 ## Referências

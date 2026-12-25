@@ -15,7 +15,7 @@ Este tópico trata do que **muda** quando a mesma alteração precisa chegar a N
 
 **Migração em leque (fan-out).** Aplicar a mesma migração a todas as unidades a partir de uma fila de trabalho. Em modelo isolado (silo), o custo e o tempo crescem linearmente com o número de unidades e o resultado é parcial por natureza: a qualquer momento algumas unidades estão na versão nova e outras na antiga. Em modelo compartilhado (pool), há uma única migração, mas o raio de impacto é todos os tenants de uma vez.
 
-**Registro de versão por tenant.** Um catálogo central (parte do plano de controle) que mapeia cada tenant ao seu estado: versão de schema aplicada, versão de aplicação alvo, anel, estado da última tentativa (pendente, em andamento, ok, falhou) e timestamps. É a fonte operacional da verdade do rollout. Complementa-se com um registro local em cada unidade (tabela de histórico de migrações), que é a verdade sobre o que a unidade realmente contém.
+**Registro de versão por tenant.** Um catálogo central (parte do plano de controle) que mapeia cada tenant ao seu estado: versão de schema aplicada, versão de aplicação alvo, anel, estado da última tentativa (pendente, em andamento, ok, falhou) e timestamps. Quando a unidade hospeda vários tenants, versão e tentativa são da unidade, e cada tenant herda as da sua. É a fonte operacional da verdade do rollout. Complementa-se com um registro local em cada unidade (tabela de histórico de migrações), que é a verdade sobre o que a unidade realmente contém.
 
 **Divergência (drift).** Diferença entre o schema real de uma unidade e o schema esperado para a versão que o catálogo diz que ela está. Causas: migração aplicada pela metade, alteração manual de suporte, hotfix aplicado fora do pipeline, restauração de backup antigo, migração aplicada fora de ordem.
 
@@ -35,7 +35,7 @@ Este tópico trata do que **muda** quando a mesma alteração precisa chegar a N
 
 1. **DEVE** manter um catálogo central com a versão de schema, o estado da última tentativa e o anel de cada tenant, atualizado junto com o resultado de cada migração. Porque: sem ele não há como responder quais tenants estão na versão N, quais estão atrás e quais falharam no meio.
 2. **DEVE** manter também o histórico de migrações dentro de cada unidade (banco ou schema) e tratá-lo como a verdade local. Porque: o catálogo central pode divergir da unidade real (falha entre aplicar e registrar); o histórico local viaja com backup, restauração e movimentação do tenant.
-3. **DEVE** construir a fila de trabalho a partir do catálogo (tenants com versão abaixo do alvo) e não de uma lista fixa. Porque: torna a execução idempotente e retomável; reexecutar só processa o que falta.
+3. **DEVE** construir a fila de trabalho a partir do catálogo (tenants com versão abaixo do alvo) e não de uma lista fixa. Porque: torna a execução idempotente e retomável; reexecutar só processa o que falta. Unidade "em andamento" cuja reivindicação venceu também falta: o worker que a segurava caiu.
 4. **DEVE** tornar cada migração idempotente por unidade e aplicá-la em transação (ou com marca de progresso) junto com o registro da versão. Porque: sucesso e registro precisam acontecer ou falhar juntos; migrações não transacionais precisam de passos que possam ser repetidos sem efeito duplicado.
 5. **DEVE** limitar o paralelismo e tratá-lo como parâmetro da migração, não do orquestrador. Porque: sequencial demora horas; paralelismo total derruba a infraestrutura compartilhada (conexões, I/O, replicação) e dificulta rastrear falhas. Mudanças aditivas e baratas toleram mais concorrência que reescritas de tabela.
 6. **DEVE** ter um disjuntor: parar o leque e alertar quando a taxa de falhas passar de um limiar, depois de um número mínimo de falhas. Porque: uma migração defeituosa que falha em todas as unidades não pode continuar a ser disparada; o mínimo evita parar por uma única falha isolada.
@@ -45,7 +45,7 @@ Este tópico trata do que **muda** quando a mesma alteração precisa chegar a N
 10. **DEVE** testar a migração em uma amostra representativa de tenants antes do leque, incluindo os maiores e os com histórico mais antigo. Porque: volume de dados e desvios históricos de schema fazem uma migração passar em tenant pequeno e falhar em tenant grande.
 11. **DEVERIA** executar a migração por uma tarefa agendada de longa duração e com estado persistido (fluxo de trabalho durável), não por um script que vive no processo do deploy. Porque: leques duram horas e precisam sobreviver a reinícios, pausas e retomadas manuais.
 12. **DEVERIA** ordenar a fila para que tenants de baixo risco (pequenos, internos, canário) venham primeiro e os de maior valor ou volume por último. Porque: os problemas aparecem onde custam menos.
-13. **DEVERIA** pular com registro explícito os tenants inalcançáveis ou em estado que não aceita mudança (suspensos, em movimentação) e garantir uma passada de recuperação ao reativá-los. Porque: sem isso eles ficam para trás indefinidamente e o skew cresce. Ver [ciclo de vida do tenant](./08-ciclo-de-vida-do-tenant.md).
+13. **DEVERIA** pular com registro explícito os tenants inalcançáveis ou em estado que não aceita mudança (`migrando`, ou `suspenso` em unidade dedicada) e garantir uma passada de recuperação ao reativá-los. Porque: sem isso eles ficam para trás indefinidamente e o skew cresce. Ver [ciclo de vida do tenant](./08-ciclo-de-vida-do-tenant.md).
 14. **EVITAR** reconciliar versões por inspeção manual ou por comandos soltos em unidades individuais. Porque: é a principal fonte de drift.
 15. **EVITAR** migrações que dependam do tamanho do tenant para terminar em tempo útil sem limite de duração, bloqueio ou corte. Porque: o tenant maior define a cauda do leque e pode estourar a janela.
 
@@ -164,11 +164,16 @@ Catálogo e fila (esquema neutro):
 
 ```
 tenant_catalog(
-  tenant_id, unit_id, ring,            -- ring: 0=interno/canário, 1=adotante antecipado, 2=geral, 3=sensível
-  schema_version, target_version,
-  last_attempt_status,                 -- pending | running | ok | failed | skipped
-  last_attempt_at, last_error,
+  tenant_id, unit_id,
   blocked_until, window_rule           -- janela e adiamento por tenant
+)
+
+unit_catalog(                          -- a versão de um tenant é a da sua unidade
+  unit_id, ring,                       -- ring: 0=interno/canário, 1=adotante antecipado, 2=geral, 3=sensível
+  schema_version,
+  status,                              -- pending | running | ok | failed | skipped
+  claim_id, lease_until,               -- reivindicação do worker, com validade
+  last_attempt_at, last_error
 )
 
 -- histórico local, dentro de cada unidade
@@ -179,44 +184,53 @@ Leque com paralelismo limitado, disjuntor e retomada:
 
 ```
 function run_fanout(target_version, ring_filter, max_parallel, breaker):
-  queue = SELECT tenant_id FROM tenant_catalog
+  queue = SELECT unit_id FROM unit_catalog          -- uma vez por unidade, não por tenant
           WHERE schema_version < target_version
             AND ring IN ring_filter
-            AND last_attempt_status != 'running'
-            AND (blocked_until IS NULL OR blocked_until < now())
-          ORDER BY ring ASC, tenant_size ASC        -- baixo risco primeiro
+            AND (status != 'running' OR lease_until < now())   -- worker morto: volta à fila
+          ORDER BY ring ASC, unit_size ASC          -- baixo risco primeiro
 
-  results = new Counter()
-  pool = WorkerPool(max_parallel)
-
-  for tenant in queue:
+  results = new SharedCounter()
+  pool = WorkerPool(max_parallel, submit = bloqueante)   -- só enfileira quando há worker livre
+  for unit_id in queue:
     if breaker.tripped(results): break              -- ex.: falhas >= 3 e taxa > limiar
-    pool.submit(migrate_one, tenant, target_version, results)
-
+    pool.submit(migrate_unit, unit_id, target_version, results, breaker)
   pool.wait()
   return results
 
-function migrate_one(tenant, target_version, results):
-  mark(tenant, 'running')
-  unit = connect(tenant.unit_id)
+function migrate_unit(unit_id, target_version, results, breaker):
+  if breaker.tripped(results): return
+  if unit_has_tenant_that_refuses_change(unit_id):  -- em movimentação, adiado; em unidade dedicada, suspenso
+    mark_if_not_running(unit_id, 'skipped', motivo); return    -- recuperado ao reativar (regra 13)
+
+  claim = new_id()
+  n = UPDATE unit_catalog SET status = 'running', claim_id = claim, lease_until = now() + T
+      WHERE unit_id = :unit_id AND (status != 'running' OR lease_until < now())
+  if n == 0: return                                 -- outra execução já está com esta unidade
+
+  unit = connect(unit_id)
   try:
-    local = unit.read_history_max_version()         -- verdade local
-    if local != tenant.schema_version:
-      mark(tenant, 'failed', 'catalogo diverge da unidade'); results.fail(); return
-    if not fingerprint_matches(unit, expected_schema(local)):
-      mark(tenant, 'failed', 'drift detectado'); results.fail(); return
+    unit.acquire_exclusive_lock('migracao')         -- da conexão: cai junto com o worker
+    start_renewing(unit_id, claim)                  -- renova lease_until; se falhar, interrompe
+    local = unit.read_history_max_version()         -- lida já com a trava; é a verdade local
+    recorded = catalog.version(unit_id)
+    if local < recorded: fail('unidade atrás do catálogo')        -- ex.: backup antigo restaurado
+    if local > recorded: catalog.set_version(unit_id, local)      -- caiu antes de registrar: reconcilia
+    if not fingerprint_matches(unit, expected_schema(local)): fail('drift detectado')
 
     for v in range(local + 1, target_version + 1):  -- sempre em ordem, sem pular
       transaction(unit):
         apply(migration[v])
         unit.append_history(v, checksum(migration[v]))
-      catalog.set_version(tenant, v)                -- ver nota de consistência abaixo
-    mark(tenant, 'ok'); results.ok()
+      catalog.set_version(unit_id, v)
+    mark(unit_id, claim, 'ok'); results.ok()        -- só grava se a reivindicação ainda for esta
   catch error:
-    mark(tenant, 'failed', error); results.fail()   -- unidade volta ao último estado consistente
+    mark(unit_id, claim, 'failed', error); results.fail()   -- unidade no último estado consistente
+  finally:
+    unit.close()                                    -- solta a trava
 ```
 
-Nota de consistência: se o processo cair entre o commit na unidade e a atualização do catálogo, a próxima execução lê a versão local e reconcilia o catálogo, por isso a verdade local vence na reconciliação.
+Nota de consistência: se o processo cair entre o commit na unidade e a atualização do catálogo, a próxima execução lê a versão local e reconcilia o catálogo, por isso a verdade local vence. A exceção é a unidade que aparece atrás do catálogo: isso indica restauração antiga ou troca de unidade, e exige investigação antes de migrar.
 
 Anéis e promoção:
 

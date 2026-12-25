@@ -16,7 +16,7 @@ relacionados: [erros-e-validacao/02-taxonomia-de-erros, erros-e-validacao/07-pro
 - **Erro esperado**: pertence a categorias previstas na taxonomia ([02](./02-taxonomia-de-erros.md)) cuja causa é externa ao sistema ou ao fluxo normal (entrada inválida, conflito de negócio, recurso inexistente). Sistema funcionou corretamente. É contabilizado, não alertado.
 - **Erro inesperado**: defeito, violação de invariante, falha de dependência não prevista, falha de configuração. Indica que o sistema não se comportou como projetado. É registrado com severidade alta, agrupado, e roteado a um responsável.
 - **Taxa de erro por categoria**: contagem de erros por categoria da taxonomia dividida pelo total de operações; sinal de qualidade e base de alerta (a técnica de métricas e alertas está em [observabilidade-e-operacao](../observabilidade-e-operacao/)).
-- Registro de erro é a última linha de defesa de diagnóstico: estudo de falhas catastróficas em sistemas distribuídos mostrou que a maioria vinha de tratamento de erro trivialmente incorreto (vazio, apenas "TODO", abortar em erro benigno) e que os registros costumam conter os eventos de entrada necessários para reproduzir.
+- Registro de erro é a última linha de defesa de diagnóstico: estudo de falhas catastróficas em sistemas distribuídos mostrou que quase todas (92%) vinham de tratamento incorreto de erros que o software já sinalizava, que em 35% o tratamento era trivialmente errado (erro ignorado, só "TODO", aborto em captura genérica) e que os registros costumam conter os eventos de entrada necessários para reproduzir.
 
 ## Regras
 
@@ -159,7 +159,7 @@ alerta "taxa de entrada":   taxa(categoria=entrada_invalida) fora da faixa hist�
 
 **Artigos/papers**
 
-- Ding Yuan et al., *Simple Testing Can Prevent Most Critical Failures* (OSDI 2014) — https://www.usenix.org/conference/osdi14/technical-sessions/presentation/yuan — embasa: tratamento de erro como última linha de defesa, registros contêm os eventos de entrada úteis à reprodução, maioria das falhas catastróficas vinha de tratamento trivialmente incorreto. (Somente a página de resumo foi lida; o PDF completo não foi acessível.)
+- Ding Yuan et al., *Simple Testing Can Prevent Most Critical Failures* (OSDI 2014) — https://www.eecg.utoronto.ca/~stumm/Papers/Yuan-OSDI-14.pdf — embasa: tratamento de erro como última linha de defesa, registros contêm os eventos de entrada úteis à reprodução, 92% das falhas catastróficas por tratamento incorreto e 35% por erro trivial de tratamento.
 
 **Blogs**
 

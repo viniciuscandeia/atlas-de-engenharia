@@ -60,7 +60,7 @@ relacionados: [identidade-e-acesso/01-fundamentos-de-identidade-e-acesso, identi
 15. **DEVE** mapear grupos do diretório para papéis por uma **tabela de mapeamento por organização, configurável pelo administrador do cliente**, e nunca por nomes de grupo fixos no código. Porque: cada cliente nomeia grupos como quer; acoplar o produto a nomes de um cliente impede escalar.
 16. **DEVE** tratar membros de grupo mapeado como concessão **derivada**, recalculada a cada sincronização, distinguível de concessão manual. Porque: ao sair do grupo, só o derivado deve ser removido; o manual precisa sobreviver e ser auditável.
 17. **DEVE** definir o que acontece com a pessoa que fica **sem nenhum grupo mapeado**: acesso mínimo ou nenhum, nunca o último papel conhecido. Porque: "manter o que tinha" transforma remoção de grupo em no-op silencioso.
-18. **DEVE** impedir que a sincronização remova o último administrador da organização sem ação humana ou plano de continuidade explícito ([administração delegada](./21-organizacoes-grupos-e-administracao-delegada.md)). Porque: um diretório mal configurado pode deixar a organização sem ninguém que a gerencie.
+18. **DEVE**, quando a sincronização desligar o último administrador, cortar sessões e credenciais como em qualquer saída (regras 6 e 7) e reter só a remoção do papel: marcar a organização como "sem administrador ativo", alertar o contato de cobrança ou do domínio verificado e abrir a recuperação de [administração delegada](./21-organizacoes-grupos-e-administracao-delegada.md) (regra 40). Porque: manter o acesso para não ficar sem administrador deixa o ex-funcionário com o maior privilégio; o papel retido em associação suspensa não dá acesso.
 19. **DEVE** exigir verificação de propriedade do domínio antes de habilitar qualquer regra baseada em domínio (restrição de login, bloqueio de cadastro pessoal, captura). Porque: sem prova, qualquer um reivindica o domínio alheio.
 20. **DEVE** ao capturar contas pessoais existentes: avisar os usuários, dar prazo e caminho de migração de dados pessoais, revogar sessões e chaves da conta capturada, e exigir federação ativa antes. Porque: captura sem aviso destrói trabalho e confiança; sem federação, a conta capturada não tem como entrar.
 21. **DEVERIA** oferecer sincronização antecipada (SCIM ou equivalente) como recurso de plano corporativo e manter a criação no primeiro acesso como caminho padrão simples. Porque: JIT cobre a entrada; só a sincronização antecipada cobre saída, movimentação e visibilidade prévia de quem existe.
@@ -109,7 +109,7 @@ relacionados: [identidade-e-acesso/01-fundamentos-de-identidade-e-acesso, identi
 - [ ] Especificar idempotência, ordenação, limites de taxa, fila e reprocessamento.
 - [ ] Planejar reconciliação periódica e limite de mudança por execução.
 - [ ] Planejar verificação de domínio, bloqueio de cadastro pessoal e, se houver, captura (com aviso, prazo e migração).
-- [ ] Definir proteção do último administrador e do dono de recursos ao desativar.
+- [ ] Definir o que ocorre ao desativar o último administrador (acesso cortado, papel retido, recuperação aberta) e o dono de recursos.
 - [ ] Definir autenticação, rotação e escopo da credencial de cada conexão.
 
 **Ao revisar**
@@ -146,7 +146,7 @@ relacionados: [identidade-e-acesso/01-fundamentos-de-identidade-e-acesso, identi
 | Fonte devolve lista vazia e o sistema desativa todos | Limite de mudança por execução e confirmação humana |
 | Captura de domínio ativada sem aviso e sem federação | Aviso, prazo, migração e federação obrigatória antes |
 | Provisionamento só por consulta periódica com intervalo de horas | Push como principal; consulta como reconciliação; reduzir a janela |
-| Último administrador removido por sincronização | Bloquear a remoção e alertar |
+| Último administrador removido por sincronização, ou mantido com acesso para evitar isso | Cortar o acesso, reter só o papel, marcar a organização e abrir a recuperação |
 | Fila de eventos sem registro; ninguém prova quando a saída foi processada | Persistir evento e resultado com carimbo; trilha de auditoria |
 
 ## Exemplo agnóstico
@@ -155,7 +155,8 @@ Fluxo de saída com corte completo, idempotência e ordenação. Pseudocódigo n
 
 ```
 -- esquema neutro
-conta(id_interno, id_externo, org_id, situacao, versao_origem, origem)
+conta(id_interno, id_externo, org_id, situacao, versao_origem, versao_grupos, origem, origem_do_corte, atualizada_em)
+     -- UNIQUE (org_id, id_externo); id_interno nulo = lápide de quem saiu antes de ser criado
 associacao(conta_id, org_id, situacao, papeis_derivados, papeis_manuais)
 mapeamento_grupo(org_id, id_grupo_externo, papel)
 evento_prov(id, org_id, id_externo, tipo, versao_origem, recebido_em, resultado)
@@ -163,37 +164,57 @@ credencial(id, dono_conta_id, tipo, estado)   -- sessão, refresh, chave, token 
 
 funcao aplicar_desativacao(org_id, id_externo, versao_origem):
     registrar evento_prov(...)                       -- antes de processar
-    conta = buscar conta por (org_id, id_externo)
-    se conta nao existe: retornar OK                 -- idempotente
-    se versao_origem < conta.versao_origem: retornar OK   -- evento antigo, descarta
     transação:
-        conta.situacao = "desativada"
+        conta = buscar para atualizar por (org_id, id_externo)      -- trava; evento paralelo espera
+        se conta nao existe:
+            gravar lápide (org_id, id_externo, versao_origem, situacao = "desativada")
+            retornar OK                              -- criação mais antiga que chegue depois é descartada
+        se versao_origem < conta.versao_origem: retornar OK   -- evento antigo, descarta
+        -- versão igual: reaplica (idempotente); entre ativar e desativar com a mesma versão, desativar vence
         conta.versao_origem = versao_origem
-        associacao(conta, org_id).situacao = "suspensa"
-        associacao.papeis_derivados = {}
-        revogar todas credencial onde dono_conta_id = conta.id e org = org_id
-        cancelar convites pendentes emitidos por conta
-        marcar recursos de conta como "sem dono: atribuir" (fila para o administrador)
-    publicar evento "conta_desativada" para aplicações dependentes (encerrar sessões)
-    registrar resultado e horário do corte
+        cortar(conta, org_id, "fonte")
+        registrar resultado e horário do corte
 
-funcao aplicar_sincronizacao_grupos(org_id, id_externo, grupos_externos, versao_origem):
-    conta = buscar conta por (org_id, id_externo); se nao existe: retornar OK
-    se versao_origem < conta.versao_origem: retornar OK
-    desejado = { mapeamento_grupo[org_id, g].papel para g em grupos_externos se existe }
-    associacao.papeis_derivados = desejado           -- substitui, não acumula
-    -- papeis_manuais não são tocados
-    se desejado vazio e papeis_manuais vazio: associacao.situacao = "sem_acesso"
+funcao cortar(conta, org_id, origem_do_corte):       -- sempre dentro da transação de quem chama
+    conta.situacao = "desativada"; conta.origem_do_corte = origem_do_corte; conta.atualizada_em = agora()
+    travar organizacao(org_id)                       -- duas saídas simultâneas não erram a contagem
+    ultimo = conta é administradora ativa e contar_administradores_ativos(org_id) == 1
+    associacao(conta, org_id).situacao = "suspensa"  -- nega na próxima requisição, também ao último administrador
+    associacao.papeis_derivados = ultimo ? { administrador } : {}      -- papel retido, sem efeito enquanto suspensa
+    revogar todas credencial onde dono_conta_id = conta.id e org = org_id
+    cancelar convites pendentes emitidos por conta
+    marcar recursos de conta como "sem dono: atribuir" (fila para o administrador)
+    se ultimo:
+        organizacao.sem_administrador_ativo = true
+        inserir na caixa de saída "organizacao_sem_administrador"      -- alerta ao contato e recuperação (tópico 21)
+    inserir na caixa de saída "conta_desativada"     -- aplicações dependentes encerram sessões; entrega repetida até confirmar
+
+funcao aplicar_sincronizacao_grupos(org_id, id_externo, grupos_externos, versao_grupos):
+    transação:
+        conta = buscar para atualizar por (org_id, id_externo); se nao existe ou é lápide: retornar OK
+        se versao_grupos < conta.versao_grupos: retornar OK   -- versão própria: não se compara com a da conta
+        se conta.situacao == "desativada": retornar OK        -- não mexe no papel retido
+        conta.versao_grupos = versao_grupos
+        desejado = { mapeamento_grupo[org_id, g].papel para g em grupos_externos se existe }
+        associacao.papeis_derivados = desejado       -- substitui, não acumula
+        -- papeis_manuais não são tocados
+        se desejado vazio e papeis_manuais vazio: associacao.situacao = "sem_acesso"
 
 funcao reconciliar(org_id):
-    ativos_fonte = listar_ativos_da_fonte(org_id)    -- paginado
+    inicio = agora()
+    ativos_fonte = listar_ativos_da_fonte(org_id)    -- paginado; falha em qualquer página: parar
     ativos_local = contas ativas da org com origem "sincronizada" ou "jit"
-    para cada orfa em (ativos_local - ativos_fonte): -- conta ativa sem par na fonte
-        acumular
-    se tamanho(acumuladas) > limite_percentual * tamanho(ativos_local):
+    orfas = contas de (ativos_local - ativos_fonte) com atualizada_em < inicio - folga
+                                                     -- quem mudou durante a listagem fica para a próxima execução
+    se tamanho(orfas) > limite_percentual * tamanho(ativos_local):
         alertar e parar                               -- lista suspeita
-    senão: para cada orfa: aplicar_desativacao(org_id, orfa.id_externo, agora())
-    para cada falta em (ativos_fonte - ativos_local): criar conta (idempotente)
+    senão: para cada orfa, em transação:
+        reler com trava; se ainda ativa e atualizada_em < inicio - folga:
+            cortar(orfa, org_id, "reconciliacao")     -- versao_origem fica como está: é da fonte, não do relógio local
+    para cada falta em (ativos_fonte - ativos_local):
+        criar ou reativar conta (idempotente), exceto se houver corte da fonte ou lápide com versão igual ou maior
+
+-- criar_conta e atualizar_conta seguem a mesma ordem: travar, comparar versao_origem (inclusive da lápide), gravar
 
 funcao autorizar_requisicao(token):
     sessao = validar(token)

@@ -222,12 +222,16 @@ caminho mais barato = replay ou parâmetro de preço
 **4. Registro e tratamento (pergunta 3).**
 
 ```
-id      ameaça                   fronteira  tratamento  mitigação / decisão                                  dono    estado   verificação
-T-007   replay de confirmação    FT3        mitigar     identificador único + janela de validade por evento  P2      aberta   teste automatizado
-T-008   preço vindo do cliente   FT1        eliminar    preço calculado no servidor; campo removido do F1    P1      mitigada teste de contrato
-T-011   DoS em F7                FT3        transferir  limitação de taxa na borda do provedor + alerta      infra   aceita*  monitoração (*risco residual: operações)
-T-014   pedido dos logs (D3)     —          aceitar     logs sem dados pessoais; revisão em 6 meses          produto aceita   revisão agendada
-2ª ordem de T-007: atacante repete eventos antigos válidos dentro da janela -> janela curta + idempotência
+id      ameaça                   fronteira  tratamento  mitigação / decisão                                  dono                       estado     verificação
+T-007   replay de confirmação    FT3        mitigar     janela de validade + deduplicação pelo id do evento  líder técnico de pedidos   aberta     teste automatizado
+T-008   preço vindo do cliente   FT1        eliminar    preço calculado no servidor; campo removido do F1    líder técnico de pedidos   eliminada  teste de contrato
+T-011   DoS em F7                FT3        mitigar     na borda própria (P1): limite de taxa e autenticação  líder de plataforma        aberta     teste de carga
+                                                        da origem antes de qualquer trabalho caro
+T-014   dado pessoal nos logs    —          mitigar     logs sem dados pessoais, barrados no emissor         líder técnico de pedidos   aberta     teste sobre amostra de log
+T-019   provedor fora do ar      FT3        aceitar     pedido fica "aguardando pagamento"                   gerente de produto         aceita     aceito por <nome>, diretoria de
+                                                                                                                                          operações; revisar em <data>
+2ª ordem de T-007: atacante repete eventos antigos válidos dentro da janela -> deduplicação pelo id, na mesma transação do efeito
+Dono é pessoa ou papel ocupado por uma pessoa, nunca um processo do diagrama nem uma área.
 ```
 
 **5. Validação (pergunta 4).**

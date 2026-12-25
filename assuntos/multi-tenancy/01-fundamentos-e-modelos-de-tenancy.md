@@ -49,7 +49,9 @@ Os modelos nomeados:
 - **Pool**: tenants compartilham recursos. É a multi-tenancy clássica, com economia de escala e operação simples, mas exige controles lógicos de isolamento e contenção de vizinho barulhento.
 - **Ponte** (*bridge*): parte do sistema em silo e parte em pool. Exemplo: serviços de negócio compartilhados, armazenamento de dados regulados dedicado. A decisão por componente é guiada pelo perfil regulatório dos dados, pelo risco de contenção e pelo padrão de acesso.
 - **Híbrido por faixa** (partição vertical): a mesma base de código roda em implantações compartilhadas para a maioria dos tenants e em implantações dedicadas para os que pagam por isolamento, exigem desempenho ou têm exigência regulatória. A faixa do plano (básico, padrão, premium) decide o destino.
-- **Partição horizontal**: componentes compartilhados (por exemplo, camada de aplicação) com componentes dedicados por tenant (por exemplo, o banco). Mitiga vizinho barulhento no componente que concentra a carga.
+- **Partição horizontal**: nome que outra fonte dá ao mesmo arranjo da ponte, visto por componente: uns compartilhados (por exemplo, a camada de aplicação), outros dedicados por tenant (por exemplo, o banco). Mitiga vizinho barulhento no componente que concentra a carga.
+
+No vocabulário de particionamento de dados, "ponte" tem outro sentido (banco ou schema por tenant dentro de uma instância compartilhada); ver [modelos de isolamento de dados](./02-modelos-de-isolamento-de-dados.md).
 
 ### Hospedagem e operação são decisões separadas do isolamento
 
@@ -64,7 +66,7 @@ O sistema se divide em dois planos:
 
 Propriedades importantes:
 
-1. O plano de controle **não é multi-tenant** no sentido do produto: seus serviços são globais e não implementam isolamento por tenant internamente. Ele existe em qualquer modelo (silo, pool ou ponte).
+1. Os serviços do plano de controle são **globais**: não são particionados por tenant e existem em qualquer modelo (silo, pool ou ponte). Isso não dispensa autorização: toda operação exposta a um tenant (autoatendimento, administração, exportação, fatura) DEVE autorizar pelo tenant do chamador, como qualquer rota do plano de aplicação; operações de operador exigem identidade de operador e auditoria.
 2. Ele é altamente privilegiado: pode guardar segredos de todos os tenants e criar infraestrutura. Seu comprometimento é catastrófico, e sua queda impede onboarding, medição, reconfiguração e resposta a incidente.
 3. Deve ser isolado do plano de aplicação (recursos, rede e permissões separados) para escalar de forma independente, conter falhas e reduzir o risco de escalada de privilégio.
 4. Em escala, pode haver um plano de controle global (colocação, catálogo, ciclo de vida), planos de controle por célula (provisionamento e manutenção locais) e, quando o cliente administra seus próprios recursos, um plano de controle por tenant. Minimize o número de planos: a maioria dos sistemas precisa de um só.
@@ -170,7 +172,7 @@ Critérios objetivos para pontuar cada camada (anote um valor por camada, não u
 
 - [ ] Nenhuma camada herdou o modelo de outra por inércia, sem justificativa.
 - [ ] Plano de controle e plano de aplicação têm recursos, rede e permissões separados.
-- [ ] Autorização valida o tenant em cada requisição, não confia no identificador de domínio ou cabeçalho.
+- [ ] Autorização valida o tenant em cada requisição, inclusive nas operações do plano de controle expostas ao tenant, e não confia no identificador de domínio ou cabeçalho.
 - [ ] Mesmo código e artefatos servem às implantações compartilhadas e dedicadas.
 - [ ] Estado comercial e estado técnico do tenant são distintos e reconciliados.
 - [ ] Implantações dedicadas existentes estão todas registradas no catálogo e passam pelo plano de controle.
@@ -199,23 +201,29 @@ Critérios objetivos para pontuar cada camada (anote um valor por camada, não u
 Catálogo de tenants mantido pelo plano de controle (esquema neutro):
 
 ```sql
--- Plano de controle (global, não é multi-tenant)
-CREATE TABLE tenant (
-  tenant_id        UUID PRIMARY KEY,          -- imutável
-  organizacao_id   UUID NOT NULL,             -- nível acima na hierarquia (cobrança/administração)
-  nome             TEXT NOT NULL,
-  faixa            TEXT NOT NULL,             -- 'basico' | 'padrao' | 'premium'
-  estado_tecnico   TEXT NOT NULL,             -- 'provisionando' | 'ativo' | 'suspenso' | 'desativado' | 'encerrado'
-  estado_comercial TEXT NOT NULL,             -- 'pendente' | 'ativo' | 'carencia' | 'cancelado'
-  implantacao_id   UUID NOT NULL REFERENCES implantacao(implantacao_id),
-  regiao_dados     TEXT NOT NULL
-);
-
+-- Plano de controle (serviço global; o que é exposto a tenant autoriza pelo tenant do chamador)
 CREATE TABLE implantacao (
   implantacao_id   UUID PRIMARY KEY,
   modo             TEXT NOT NULL,             -- 'compartilhada' | 'dedicada'
   regiao           TEXT NOT NULL,
-  capacidade_max   INT                        -- tenants suportados, para colocação
+  ocupacao         INT  NOT NULL DEFAULT 0,   -- vagas reservadas
+  capacidade_max   INT  NOT NULL,             -- 1 na dedicada
+  CHECK (ocupacao BETWEEN 0 AND capacidade_max)
+);
+
+CREATE TABLE tenant (
+  tenant_id          UUID PRIMARY KEY,        -- imutável
+  chave_idempotencia TEXT NOT NULL UNIQUE,    -- uma por pedido de onboarding
+  organizacao_id     UUID NOT NULL,           -- nível acima na hierarquia (cobrança/administração)
+  nome               TEXT NOT NULL,
+  faixa              TEXT NOT NULL,           -- 'basico' | 'padrao' | 'premium'
+  estado_tecnico     TEXT NOT NULL,           -- conjunto fechado: ver o tópico de ciclo de vida
+  estado_comercial   TEXT NOT NULL,           -- conjunto fechado: ver o tópico de ciclo de vida
+  implantacao_id     UUID REFERENCES implantacao(implantacao_id),
+  epoca              INT  NOT NULL DEFAULT 0, -- versão do posicionamento; sobe a cada movimentação
+  regiao_dados       TEXT NOT NULL,
+  CHECK (implantacao_id IS NOT NULL
+         OR estado_tecnico IN ('pendente', 'provisionando', 'falhou', 'removido'))
 );
 
 CREATE TABLE pertencimento (                  -- usuário pode ter vários
@@ -224,38 +232,56 @@ CREATE TABLE pertencimento (                  -- usuário pode ter vários
   papel            TEXT NOT NULL,
   PRIMARY KEY (usuario_id, tenant_id)
 );
-
-CREATE TABLE direito_de_uso (                 -- escopo explícito, separado do papel
-  tenant_id        UUID NOT NULL REFERENCES tenant(tenant_id),
-  escopo           TEXT NOT NULL,             -- 'tenant' | 'usuario' | 'recurso' | 'consumo' | 'nivel_servico'
-  chave            TEXT NOT NULL,
-  valor            TEXT NOT NULL,
-  PRIMARY KEY (tenant_id, escopo, chave)
-);
+-- Direitos de uso ficam em tabela própria, separada do papel: ver o tópico de configuração por tenant (entitlement).
 ```
 
 Plano de aplicação, fluxo de cada requisição (pseudocódigo):
 
 ```
 funcao tratar(requisicao):
-    tenant_pretendido = extrair_tenant(requisicao)         # domínio, caminho ou credencial
     usuario           = autenticar(requisicao)
-    vinculo           = buscar_pertencimento(usuario.id, tenant_pretendido)
-    se vinculo é nulo: negar(403)                           # nunca confiar só no identificador
-    destino           = catalogo.implantacao_de(tenant_pretendido)   # cache local com invalidação
-    se destino != implantacao_local: encaminhar(destino, requisicao)
-    contexto = { tenant_id, usuario_id, papel: vinculo.papel, faixa }
+    tenant_pretendido = extrair_tenant(requisicao)          # domínio, caminho ou credencial
+    # cópias locais do plano de controle, com atraso máximo declarado: o tráfego não depende dele no ar;
+    # cópia ausente ou mais velha que o máximo nega (falha fechada)
+    tenant            = copia_local.tenant(tenant_pretendido)
+    vinculo           = copia_local.pertencimento(usuario.id, tenant_pretendido)
+    se tenant é nulo ou vinculo é nulo: negar()             # mesma resposta nos dois casos
+    se não permitido(tenant.estado_tecnico, requisicao.operacao): negar()   # matriz do ciclo de vida
+    se tenant.implantacao_id != implantacao_local:
+        retornar encaminhar(tenant.implantacao_id, requisicao)
+    # quem decide a posse é a própria unidade, com registro local gravado no corte da movimentação
+    se não unidade_e_dona(tenant.tenant_id, tenant.epoca):
+        retornar recusar_e_atualizar_rota()
+    contexto = { tenant_id: tenant.tenant_id, usuario_id: usuario.id,
+                 papel: vinculo.papel, faixa: tenant.faixa, epoca: tenant.epoca }
     executar_com_contexto(contexto, negocio)                # todo acesso a dados filtra por tenant_id
 
 funcao onboarding(pedido):                                  # plano de controle, idempotente
-    tenant = criar_ou_obter(pedido.chave_idempotencia)
-    faixa  = definir_faixa(pedido.plano)
-    destino = escolher_implantacao(faixa, pedido.regiao)    # compartilhada ou nova dedicada
-    provisionar(destino, tenant)                            # pode falhar e ser retomado
-    registrar_no_catalogo(tenant, destino)
-    ativar_direitos(tenant, pedido.plano)
+    tenant = inserir_ou_obter(pedido.chave_idempotencia)    # a restrição UNIQUE decide a corrida
+    transicionar(tenant.tenant_id, {'pendente', 'falhou'} -> 'provisionando')
+    se estado atual != 'provisionando': retornar            # já ativo, ou em encerramento: nada a criar
+    reservar_destino(tenant.tenant_id, pedido.regiao)
+    tenant = reler(tenant.tenant_id)                        # o destino gravado vale para toda repetição
+    provisionar(tenant.implantacao_id, tenant.tenant_id)    # "garantir que existe": repetir é seguro
+    ativar_direitos(tenant.tenant_id, pedido.plano)
+    transicionar(tenant.tenant_id, 'provisionando' -> 'ativo')   # só agora recebe tráfego
     confirmar_ao_sistema_comercial(pedido)                  # tolera duplicidade
+
+funcao reservar_destino(tenant_id, regiao):                 # uma única transação
+    t = SELECT * FROM tenant WHERE tenant_id = :tenant_id FOR UPDATE
+    se t.implantacao_id não é nulo: retornar                # outra execução já reservou
+    se t.faixa exige dedicada:
+        # registrada antes de existir: uma queda não deixa infraestrutura sem dono
+        destino = INSERT INTO implantacao (modo, ocupacao, capacidade_max) VALUES ('dedicada', 1, 1)
+    senão:
+        destino = candidata compartilhada da região, reservada com
+            UPDATE implantacao SET ocupacao = ocupacao + 1
+            WHERE implantacao_id = :candidata AND ocupacao < capacidade_max
+        se 0 linhas: tentar a próxima candidata; sem candidata: abortar com SEM_CAPACIDADE
+    UPDATE tenant SET implantacao_id = :destino WHERE tenant_id = :tenant_id
 ```
+
+O fluxo completo de onboarding, com progresso por passo e política de falha, está em [ciclo de vida do tenant](./08-ciclo-de-vida-do-tenant.md).
 
 Exemplo de decisão por camada para um produto B2B com três faixas:
 
@@ -291,4 +317,4 @@ Exemplo de decisão por camada para um produto B2B com três faixas:
 - Azure Architecture Center, *Architectural considerations for identity in a multitenant solution* — https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/identity — embasa: usuário em vários tenants, identidade única por pessoa, tenant ativo, direitos de uso por escopo.
 - Azure Architecture Center, *Map requests to tenants in a multitenant solution* — https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/map-requests — embasa: identificar o tenant da requisição e validar autorização mesmo com identificador presente.
 - AWS Well-Architected Framework, SaaS Lens, *Silo, pool, and bridge models* — https://docs.aws.amazon.com/wellarchitected/latest/saas-lens/silo-pool-and-bridge-models.html — embasa: definições de silo, pool e ponte, e que silo ainda usa identidade, onboarding e operação compartilhados.
-- AWS Whitepaper, *SaaS Architecture Fundamentals*, *Control plane vs. application plane* — https://docs.aws.amazon.com/whitepapers/latest/saas-architecture-fundamentals/control-plane-vs.-application-plane.html — embasa: divisão em dois planos, plano de controle não multi-tenant e presente em qualquer modelo, posição do provisionamento.
+- AWS Whitepaper, *SaaS Architecture Fundamentals*, *Control plane vs. application plane* — https://docs.aws.amazon.com/whitepapers/latest/saas-architecture-fundamentals/control-plane-vs.-application-plane.html — embasa: divisão em dois planos, serviços do plano de controle globais e presentes em qualquer modelo, posição do provisionamento. Material marcado pelo editor como referência histórica.

@@ -170,17 +170,31 @@ funcao construir(texto) -> Resultado<EmailValido, ErroDeEntrada>:
 
 funcao tratarRequisicao(req):
     erros = []
-    email = construir(req.email);  acumular erros se Erro
-    idade = construirIdade(req.idade); acumular erros se Erro
+    email  = construir(req.email);                     acumular erros se Erro
+    itemId = construirItemId(req.item);                acumular erros se Erro
+    chave  = construirChave(req.chaveDeIdempotencia);  acumular erros se Erro   // obrigatória: permite repetir sem duplicar
     se erros nao vazio: retorne resposta(400, categoria="entrada", problemas=erros)   // todos de uma vez
     // daqui em diante só existem tipos válidos: nenhuma revalidação
-    retorne caso_de_uso(email, idade)
+    r = reservar(email, itemId, chave)
+    se r é Erro: retorne resposta(statusDe(r.codigo), codigo=r.codigo, mensagem=textoParaUsuario(r.codigo))
+    retorne resposta(201, reserva=r.valor)
 
-// Camada de domínio: erro de negócio com código estável, sem detalhes de infraestrutura
-funcao reservar(cliente, item):
-    se item.esgotado: retorne Erro(ErroDeNegocio(codigo="ITEM_ESGOTADO"))   // esperado: resultado, não exceção
+// Status por código, em um só lugar
+statusDe = { ITEM_INEXISTENTE -> 404, ITEM_ESGOTADO -> 409, CHAVE_REUTILIZADA -> 422 }
+
+// Camada de domínio: erro de negócio é valor de retorno com código estável, sem detalhes de infraestrutura
+funcao reservar(email, itemId, chave):
     tente:
-        repositorio.salvar(reserva)
+        // numa só unidade atômica: grava a chave, executa o bloco e grava o resultado (Ok ou Erro);
+        // repetição devolve o resultado gravado; mesma chave com outros dados devolve Erro(CHAVE_REUTILIZADA)
+        retorne repositorio.executarUmaVez(chave, dados=(email, itemId), () -> {
+            // escrita condicional: não há janela entre verificar e agir
+            linhas = repositorio.retirarUnidade(itemId)       // "disponivel = disponivel - 1 onde id = :item e disponivel > 0"
+            se linhas == 0:
+                codigo = "ITEM_ESGOTADO" se repositorio.existe(itemId) senao "ITEM_INEXISTENTE"
+                retorne Erro(ErroDeNegocio(codigo))
+            retorne Ok(repositorio.inserirReserva(email, itemId))
+        })
     capture FalhaDeArmazenamento como e:       // específico, com ação: traduzir
         lance ErroIndisponivel("reserva", causa=e)   // preserva causa; não registra aqui
 
@@ -188,16 +202,16 @@ funcao reservar(cliente, item):
 funcao limite(req):
     tente:
         retorne tratarRequisicao(req)
-    capture ErroDeNegocio como e:     retorne resposta(409, codigo=e.codigo, mensagem=textoParaUsuario(e.codigo))
     capture ErroIndisponivel como e:
         id = registrar(nivel=erro, contexto=req.correlacao, causa=e)   // registra uma vez, com pilha
-        retorne resposta(503, mensagem="Serviço indisponível. Tente novamente.", correlacao=id)
+        // a gravação pode ter ocorrido (falha na confirmação): repetir com a mesma chave devolve a mesma reserva
+        retorne resposta(503, mensagem="Não foi possível confirmar. Tente novamente.", correlacao=id)
     capture qualquer como e:                      // bug ou fatal: nunca detalhe ao cliente
         id = registrar(nivel=critico, contexto=req.correlacao, causa=e)
         retorne resposta(500, mensagem="Erro interno.", correlacao=id)
 ```
 
-Pontos a observar: a ausência comum e o "esgotado" são resultado; a falha de infraestrutura é traduzida e propagada sem registro intermediário; só o limite captura o tipo-raiz e só ele registra; a mensagem ao cliente nunca carrega causa.
+Pontos a observar: a ausência comum e o "esgotado" são resultado, convertidos em resposta no mesmo ponto que o recebe; "tente novamente" só é seguro porque a chave viaja com a requisição; a falha de infraestrutura é traduzida e propagada sem registro intermediário; só o limite captura o tipo-raiz e só ele registra; a mensagem ao cliente nunca carrega causa.
 
 ## Referências
 
@@ -208,7 +222,7 @@ Pontos a observar: a ausência comum e o "esgotado" são resultado; a falha de i
 
 **Artigos/papers**
 
-- Ding Yuan et al., *Simple Testing Can Prevent Most Critical Failures* (OSDI 2014), página oficial com resumo — https://www.usenix.org/conference/osdi14/technical-sessions/presentation/yuan — embasa: a maioria das falhas catastróficas está no código de tratamento de erros, evitável com testes simples (o PDF completo não foi aberto: retornou 404; as três regras e as proporções exatas não foram lidas).
+- Ding Yuan et al., *Simple Testing Can Prevent Most Critical Failures* (OSDI 2014) — https://www.eecg.utoronto.ca/~stumm/Papers/Yuan-OSDI-14.pdf — embasa: 92% das falhas catastróficas por tratamento incorreto de erros já sinalizados; 58% achadas por teste simples do tratador.
 
 **Blogs**
 

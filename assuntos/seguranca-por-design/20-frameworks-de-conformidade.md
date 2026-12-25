@@ -154,7 +154,7 @@ control {
   implementacao: [ "provedor_de_identidade_central", "login_local_desabilitado" ]
   evidencia: [
     { fonte: "provedor_de_identidade.configuracao", formato: "json", coleta: "diaria",     retencao: "13m" },
-    { fonte: "rh.desligamentos x provedor.contas",  formato: "csv",  coleta: "semanal",    retencao: "13m" },
+    { fonte: "rh.desligamentos x provedor.contas",  formato: "csv",  coleta: "diaria",     retencao: "13m" },
     { fonte: "ticket.revisao_de_acesso",            formato: "link", coleta: "trimestral", retencao: "36m" }
   ]
   falha_se: [ "conta ativa sem segundo fator", "conta ativa de desligado ha > 1 dia" ]
@@ -168,16 +168,23 @@ control {
 }
 
 // política como código no pipeline de entrega
-regra bloquear_deploy_se:
-  recurso.tipo == "armazenamento" AND recurso.classificacao in ["regulado"] AND NOT recurso.criptografado
-  OR recurso.tipo == "regra_de_rede" AND destino == "ambiente_regulado" AND origem NOT IN lista_aprovada
+regra bloquear_deploy_se:                       // erro ao avaliar também bloqueia
+  (recurso.tipo == "armazenamento" AND recurso.classificacao NOT IN CLASSES_CONHECIDAS)   // ausente ou digitada errada
+  OR (recurso.tipo == "armazenamento" AND recurso.classificacao == "regulado" AND NOT recurso.criptografado)
+  OR (recurso.tipo == "regra_de_rede" AND destino == "ambiente_regulado" AND origem NOT IN lista_aprovada)
   OR mudanca.sem_revisao_aprovada
 
-// coleta contínua
-a cada 24h para cada controle:
-  evidencia = executar(controle.evidencia)
-  armazenar(evidencia, hash=sha256, carimbo=agora, controle=controle.id, retencao=controle.retencao)
-  se violou(controle.falha_se, evidencia): abrir_tarefa(controle.responsavel, severidade, prazo)
+// coleta contínua: cada evidência na frequência que declara
+a cada hora, para cada controle, para cada e em controle.evidencia:
+  se agora < ultima_coleta_concluida(controle.id, e.fonte) + periodo(e.coleta): continuar
+  tentar:
+    dado = coletar(e)
+    armazenar(dado, hash=sha256, carimbo=agora, controle=controle.id, retencao=e.retencao)
+    para cada condicao de controle.falha_se que dependa de e.fonte:
+      se violou(condicao, dado): abrir_ou_atualizar_tarefa(controle.id, condicao, controle.responsavel, prazo)
+    marcar_coleta_concluida(controle.id, e.fonte)    // por último: queda no meio repete a coleta
+  em erro:
+    abrir_ou_atualizar_tarefa(controle.id, "evidência não coletada: " + e.fonte, controle.responsavel, prazo)
 
 // redução de escopo por substituição
 borda_de_captura (ambiente regulado, mínimo):
@@ -204,7 +211,7 @@ após : retrospectiva; remover controles sem valor; ajustar evidências frágeis
 **Livros**
 
 - Ross Anderson, *Security Engineering* (3ª ed.), cap. 28 (Assurance and Sustainability) e cap. 29 (Beyond "Computer Says No") — https://www.cl.cam.ac.uk/~rja14/book.html (página de índice dos capítulos gratuitos aberta; texto dos capítulos não aberto: citado por conhecimento consolidado) — embasa: conformidade e certificação como incentivo e garantia parcial; avaliação não equivale a segurança (regras 20 e 21; confirmado por outras fontes abaixo)
-- Adkins et al., *Building Secure and Reliable Systems*, cap. 5 (Auditing), cap. 1 (Investigating Systems and Logging) e cap. 15 (Collect Appropriate and Useful Logs) — https://google.github.io/building-secure-and-reliable-systems/raw/ch05.html e https://google.github.io/building-secure-and-reliable-systems/raw/ch01.html (sumário em https://google.github.io/building-secure-and-reliable-systems/raw/toc.html) — embasa: auditoria depende do desenho dos sistemas (APIs granulares, justificativa estruturada), auditoria sem cultura vira formalidade, exigências legais ou contratuais condicionam a política de autorização e a comunicação de incidentes
+- Adkins et al., *Building Secure and Reliable Systems*, cap. 5 (Design for Least Privilege, seção Auditing), cap. 1 (The Intersection of Security and Reliability, seção Investigating Systems and Logging) e cap. 15 (Investigating Systems, seção Collect Appropriate and Useful Logs) — https://google.github.io/building-secure-and-reliable-systems/raw/ch05.html e https://google.github.io/building-secure-and-reliable-systems/raw/ch01.html (sumário em https://google.github.io/building-secure-and-reliable-systems/raw/toc.html) — embasa: auditoria depende do desenho dos sistemas (APIs granulares, justificativa estruturada), auditoria sem cultura vira formalidade, exigências legais ou contratuais condicionam a política de autorização e a comunicação de incidentes
 
 **Artigos/papers**
 

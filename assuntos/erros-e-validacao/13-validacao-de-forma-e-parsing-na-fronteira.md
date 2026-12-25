@@ -31,7 +31,7 @@ relacionados: [erros-e-validacao/12-fundamentos-de-validacao-e-camadas, erros-e-
 2. **DEVE** concluir a análise completa da entrada antes de produzir qualquer efeito (escrita, chamada externa, mensagem). Porque: entrada parcialmente processada deixa efeitos que não se desfazem (shotgun parsing).
 3. **DEVE** usar allowlist: definir o que é aceito e rejeitar o resto. Porque: denylist de padrões maliciosos é sempre incompleta e rejeita dados legítimos.
 4. **DEVE** aplicar limites de tamanho total, profundidade, quantidade de itens, tamanho de texto e magnitude de número antes ou durante o parse, não depois. Porque: o esgotamento de recursos ocorre no próprio parser.
-5. **DEVE** declarar explicitamente, para cada campo, tipo, obrigatoriedade, faixa ou tamanho, formato e conjunto de valores permitidos; para cada objeto, se campos desconhecidos são rejeitados; para cada lista, tamanho mínimo e máximo e a regra dos itens. Porque: listar um campo no schema não o torna obrigatório nem proíbe campos extras; o que não é declarado fica aberto.
+5. **DEVE** declarar explicitamente, para cada campo, tipo, obrigatoriedade, faixa ou tamanho, formato e conjunto de valores permitidos; para cada objeto, se campos desconhecidos são rejeitados; para cada lista, tamanho mínimo e máximo e a regra dos itens. O limite de tamanho de texto declara a unidade (bytes, pontos de código ou grafemas; ver [15](../tempo-dinheiro-e-identificadores/15-unicode-e-codificacao-de-texto.md)). Porque: listar um campo no schema não o torna obrigatório nem proíbe campos extras; o que não é declarado fica aberto.
 6. **DEVE** rejeitar a entrada inteira com erro claro quando a forma é inválida, sem seguir com dados parcialmente validados. Porque: continuar com meia validação recria o problema de estado parcial.
 7. **DEVE** vincular ao modelo apenas os campos esperados (cópia explícita ou modelo de entrada dedicado), nunca despejar a entrada genérica sobre um objeto interno. Porque: campos inesperados (atribuição em massa) permitem ao cliente definir atributos que nunca deveria controlar.
 8. **DEVE** decodificar a entrada conforme o protocolo (codificação de caracteres, escapes) uma única vez antes de validar, validar a forma que será de fato usada e não decodificar de novo depois. Porque: dupla decodificação anula verificações anteriores.
@@ -49,7 +49,7 @@ relacionados: [erros-e-validacao/12-fundamentos-de-validacao-e-camadas, erros-e-
 20. **EVITAR** funções cujo único retorno é "nada" e cujo propósito é lançar erro se algo estiver errado (`validarX(x)` seguido de uso de `x` bruto). Porque: descartam a informação descoberta; prefira `parseX(x)` que devolve o tipo refinado.
 21. **EVITAR** repetir checagens já provadas pelo tipo (por exemplo, testar "não nulo" ou "faixa" de novo no interior). Porque: ruído, custo e, pior, código que mascara quando a fronteira regride.
 22. **EVITAR** usar validação de forma como defesa contra injeção ou como substituto de codificação de saída e de autorização. Porque: um valor bem formado pode ser perigoso no destino e um identificador válido não significa acesso permitido; ver [seguranca-por-design](../seguranca-por-design/).
-23. **EVITAR** expressões regulares com quantificadores aninhados ou ambíguos em campos de entrada. Porque: backtracking excessivo com entrada quase válida causa negação de serviço; se o motor tiver tempo limite, tratar estouro como falha de validação.
+23. **EVITAR** expressões regulares com quantificadores aninhados ou ambíguos em campos de entrada, e preferir motor de tempo linear (sem retrocesso) para padrão aplicado a entrada externa. Onde não houver, limitar o tamanho antes do casamento, usar tempo limite e tratar o estouro como falha de validação (ver [validação como defesa](../seguranca-por-design/04-validacao-como-defesa-e-injecao.md)). Porque: backtracking excessivo com entrada quase válida causa negação de serviço, e evitar padrão perigoso só por revisão falha.
 24. **EVITAR** colocar na validação de forma regras que consultam estado (unicidade, existência, saldo, permissão). Porque: dependem de leitura, são sujeitas a corrida e pertencem à camada semântica.
 
 ## Decisões
@@ -131,7 +131,7 @@ Cenário: criar pedido com itens. Modelo de entrada tolerante, modelo interno es
 LIMITE_CORPO_BYTES        = 64 KiB
 LIMITE_PROFUNDIDADE       = 8
 LIMITE_ITENS_POR_PEDIDO   = 100
-LIMITE_TEXTO_OBSERVACAO   = 500
+LIMITE_TEXTO_OBSERVACAO   = 500 pontos de código
 
 // ---------- Modelo de entrada (contrato externo; campos podem faltar) ----------
 tipo PedidoEntrada {
@@ -149,7 +149,7 @@ tipo Quantidade  // só existe se 1 <= valor <= 99
 
 tipo Sku
   criar(t: texto) -> Resultado<Sku, ErroForma>
-    se comprimento(t) > 32:            erro("longo_demais", max = 32)   // limite ANTES do padrão
+    se bytes(t) > 32:                  erro("longo_demais", max = 32)   // limite ANTES do padrão
     se não casa_inteiro(t, "[A-Z0-9-]+"): erro("formato_invalido")      // allowlist, valor inteiro
     senão: ok(Sku(t))
 
@@ -158,8 +158,9 @@ tipo Pedido { clienteId: ClienteId, itens: ListaNaoVazia<Item>, observacao: Opci
 tipo Item   { sku: Sku, quantidade: Quantidade }
 
 // ---------- Fronteira: única função de conversão do canal ----------
-função tratarRequisicao(bytes) -> RespostaHttp:
-  se tamanho(bytes) > LIMITE_CORPO_BYTES:     retornar rejeitar(413, "corpo_grande_demais")
+função tratarRequisicao(req) -> RespostaHttp:
+  bytes = lerCorpo(req, max = LIMITE_CORPO_BYTES)   // para de ler ao passar do limite; não confia no tamanho declarado
+  se estourou o limite:                        retornar rejeitar(413, "corpo_grande_demais")
   dado = decodificarUmaVez(bytes, profundidade_max = LIMITE_PROFUNDIDADE)
   se dado é erro:                              retornar rejeitar(400, dado.erro)
 
@@ -175,13 +176,16 @@ função tratarRequisicao(bytes) -> RespostaHttp:
 função paraPedido(e: PedidoEntrada) -> Resultado<Pedido, Lista<ErroCampo>>:
   erros = []
   cliente = ClienteId.criar(e.clienteId)       acumula em erros com caminho "clienteId"
-  se e.itens é ausente ou vazia ou tamanho > LIMITE_ITENS_POR_PEDIDO:
+  itens = []
+  se e.itens é ausente, nulo, vazia ou tem mais de LIMITE_ITENS_POR_PEDIDO:
       erros += erro("itens", "tamanho_invalido", min = 1, max = LIMITE_ITENS_POR_PEDIDO)
-  para cada (i, it) em e.itens:
-      sku = Sku.criar(it.sku)               acumula em erros com caminho "itens[i].sku"
-      qtd = Quantidade.criar(it.quantidade) acumula em erros com caminho "itens[i].quantidade"
-  se e.observacao presente e comprimento > LIMITE_TEXTO_OBSERVACAO:
-      erros += erro("observacao", "longo_demais", max = LIMITE_TEXTO_OBSERVACAO)
+  senão:                                       // só percorre lista presente e dentro do limite
+      para cada (i, it) em e.itens:
+          sku = Sku.criar(it.sku)               acumula em erros com caminho "itens[i].sku"
+          qtd = Quantidade.criar(it.quantidade) acumula em erros com caminho "itens[i].quantidade"
+          se sku e qtd são válidos: itens += Item(sku, qtd)
+  observacao = Observacao.criarOpcional(e.observacao, max = LIMITE_TEXTO_OBSERVACAO)
+                                               acumula em erros com caminho "observacao"; ausente é válido
   se erros não vazio: retornar erros
   retornar ok(Pedido(cliente, ListaNaoVazia(itens), observacao))
 

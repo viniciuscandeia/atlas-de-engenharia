@@ -195,9 +195,8 @@ function lerPedidoBusca(corpoBruto):
     if tamanho(corpoBruto) > LIMITE_CORPO: rejeitar(413)
     doc = parserDadosPuros(corpoBruto, profundidade=PROFUNDIDADE_MAX, duplicatas=REJEITAR,
                            camposDesconhecidos=REJEITAR)
-    texto  = doc.texto                        // string
+    texto  = normalizarUnicode(doc.texto, FORMA_C)  // uma vez, antes de validar: normalizar muda o comprimento
     if not (1 <= comprimento(texto) <= 100): rejeitar(400)
-    texto  = normalizarUnicode(texto, FORMA_C)  // uma vez, antes de validar
     ordem  = doc.ordem
     if ordem not in {"nome", "criado_em"}: rejeitar(400)   // lista de permissão
     direcao = doc.direcao
@@ -222,11 +221,12 @@ function renderizarLinha(linha):
          + elementoHtml("a", href=urlComParametro("/c", "id", linha.id))   // codificação de URL por componente
 
 // 4. Arquivo: nunca montar caminho com nome do usuário
-function abrirAnexo(idAnexo):
-    meta = repositorio.buscarPorId(idAnexo)            // id gerado pelo sistema
-    caminho = resolverCanonico(BASE + "/" + meta.nomeInterno)  // nomeInterno gerado, não do usuário
-    if not dentroDe(caminho, BASE): rejeitar(404)
-    return abrirSemSeguirLinks(caminho)
+function abrirAnexo(idAnexo, usuario):
+    meta = repositorio.buscarPorIdEDono(idAnexo, usuario.id)   // id gerado pelo sistema
+    if meta ausente: rejeitar(404)                     // mesma resposta para inexistente e de outro dono
+    // nomeInterno é gerado pelo sistema; abrir relativo ao descritor da base não deixa janela entre checar e abrir
+    return abrirRelativoA(descritorDaBase, meta.nomeInterno, SEM_SEGUIR_LINKS, SEM_SAIR_DA_BASE)
+    // sem esse recurso na plataforma: resolver o caminho canônico, checar contenção e abrir; é a forma mais fraca
 
 // 5. Regex: ancorada, curta, sem ambiguidade; falha por tempo é rejeição
 function codigoValido(s):

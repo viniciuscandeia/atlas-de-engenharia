@@ -90,12 +90,12 @@ Teste que para na camada 1 ou 2 é o antipadrão mais comum.
 
 ### Pós-restore
 
-30. **DEVE** manter um **registro de eliminações** durável e independente dos backups (identificador do titular ou do registro, data, tipo de eliminação, referência da solicitação), sem conter o dado eliminado, e **reaplicá-lo** automaticamente após todo restore que traga dados anteriores às eliminações. Porque: restaurar ressuscita dados já eliminados por retenção ou por direito do titular (ver [propagação da exclusão](./07-propagacao-da-exclusao-e-eliminacao-definitiva.md) e [direitos do titular](./15-direitos-do-titular.md)).
+30. **DEVE** manter um **registro de eliminações** e **reaplicá-lo** após todo restore, antes de a aplicação subir. Cada ordem é gravada antes de executar, e a conclusão é gravada por sistema, com o instante. Ao restaurar um sistema ao ponto P, reaplique toda ordem não anulada concluída nele depois de P menos uma margem, ou ainda sem conclusão nele, qualquer que seja a idade do pedido; na dúvida, reaplique todas, pois a operação é idempotente. Cobre pedido de titular, encerramento de conta, anonimização e expurgo por prazo (uma ordem por passada, com critério e corte; reaplicar é rodar o expurgo de novo). Filtrar pela data do pedido deixa passar o que foi pedido antes do backup e apagado depois dele. Porque: restaurar ressuscita dados já eliminados por retenção ou por direito do titular (ver [propagação da exclusão](./07-propagacao-da-exclusao-e-eliminacao-definitiva.md) e [direitos do titular](./15-direitos-do-titular.md)).
 31. **DEVE** reaplicar anonimizações e mascaramentos feitos depois do ponto restaurado, com base no mesmo registro de operações. Porque: o backup traz o dado identificável de antes da operação (ver [anonimização](./12-anonimizacao.md)).
-32. **DEVE** bloquear o acesso do restaurado a usuários e integrações até a reaplicação de eliminações terminar e ser verificada. Porque: a janela entre restore e reaplicação expõe dado que não deveria existir.
-33. **DEVE** testar a reaplicação como parte do exercício: incluir no dado de teste registros sentinela eliminados depois do backup e verificar que não reaparecem. Porque: é a única forma de provar que a reaplicação funciona.
+32. **DEVE** manter a aplicação, usuários, integrações e jobs desligados do restaurado até a reaplicação de eliminações terminar e ser verificada. Porque: a janela entre restore e reaplicação expõe dado que não deveria existir.
+33. **DEVE** testar a reaplicação como parte do exercício: incluir no dado de teste registros sentinela eliminados depois do backup, com eliminação anulada e sob suspensão, e verificar que o primeiro não reaparece e que os outros dois permanecem. Porque: é a única forma de provar que a reaplicação funciona.
 34. **DEVERIA** reconciliar o restaurado com sistemas que seguiram vivos (mensageria, caches, índices de busca, réplicas analíticas, sistemas parceiros) e reindexar ou invalidar derivados. Porque: o restaurado volta no tempo e os consumidores não.
-35. **DEVERIA** respeitar retenção legal ao restaurar: registros sob suspensão de descarte voltam com a marca (ver [retenção legal](./04-retencao-legal-e-suspensao-de-descarte.md)). Porque: restaurar não pode perder a proteção que impedia o descarte.
+35. **DEVE** respeitar retenção legal ao restaurar: as suspensões ficam fora do domínio restaurado, seus bloqueios são remontados sobre o dado restaurado antes de qualquer descarte, e a própria reaplicação de eliminações passa pelo ponto central (ver [retenção legal](./04-retencao-legal-e-suspensao-de-descarte.md)). O que a suspensão barrar fica restrito, com a ordem pendente. Porque: hold criado depois do ponto restaurado sumiria, e o expurgo religado apagaria a prova.
 36. **DEVERIA** registrar o próprio restore em trilha de auditoria (quem, quando, ponto restaurado, escopo, validações) (ver [auditoria de dados](./09-auditoria-de-dados.md)). Porque: restore é operação sensível com acesso amplo a dados.
 37. **DEVERIA** renovar a política de retenção das cópias para que dados eliminados deixem os backups em prazo conhecido, e documentar esse prazo, em vez de prometer eliminação imediata em cópias imutáveis. Porque: o backup antigo contém o dado até expirar; o registro de eliminações cobre a lacuna.
 
@@ -107,6 +107,11 @@ Teste que para na camada 1 ou 2 é o antipadrão mais comum.
 41. **DEVERIA** ensaiar com amostra de restore antes de um restore em larga escala para estimar tempo e achar gargalos, e roteirizar a recuperação em massa (milhares de jobs não se fazem à mão). Porque: a estimativa feita em simulação foi o que permitiu a recuperação em massa ocorrer dentro do previsto em incidentes reais.
 42. **DEVE** tratar cada falha de teste ou exercício como defeito com dono e prazo, e reexecutar até passar. Porque: o teste que falha e não é corrigido é só documentação do risco.
 
+### Registro de eliminações
+
+43. **DEVE** guardar o registro de eliminações **fora do domínio de restauração** dos sistemas que ele corrige, com cópia própria, só de acréscimo, por prazo maior ou igual ao do backup mais longo que ainda contenha o dado, contado da conclusão (cópias retidas por suspensão ou travadas entram na conta). Guarda identificador interno opaco ou HMAC com chave fora do registro, nunca o dado. Porque: guardado no banco restaurado, volta ao ponto do backup e perde exatamente as ordens que deveria reaplicar.
+44. **DEVE** permitir **anular** uma ordem, por novo lançamento com autor, motivo e ponto de origem do dado recuperado, e toda restauração que desfaz uma eliminação grava a anulação antes de reinserir. A reaplicação ignora a ordem anulada e, se o ponto restaurado for anterior à reinserção, refaz a reinserção. Porque: sem anulação, o próximo restore completo apaga de novo o dado recuperado e reporta sucesso.
+
 ## Decisões
 
 | Se | Faça | Senão |
@@ -116,7 +121,7 @@ Teste que para na camada 1 ou 2 é o antipadrão mais comum.
 | Erro localizado (um registro, tabela ou cliente) | Restore em ambiente isolado e reinserção seletiva com reconciliação | Se o escopo for o sistema inteiro: restore completo ou PITR ao instante anterior ao erro |
 | Erro detectado em minutos ou poucos dias | Camada rápida de recuperação ou desfazer exclusão lógica | Camada de retenção mais longa; localizar o instante de origem da corrupção |
 | Corrupção lógica descoberta tarde | Achar o instante de origem, restaurar o ponto anterior em isolamento, extrair só o dado afetado | Se não houver ponto limpo: reconstruir a partir de fontes originais e aceitar perda documentada |
-| Há exclusões ou anonimizações posteriores ao backup | Reaplicar o registro de eliminações antes de liberar acesso | Não restaurar dado pessoal sem o registro; escalar para o responsável por privacidade |
+| Há exclusões ou anonimizações posteriores ao backup | Reaplicar o registro de eliminações antes de subir a aplicação | Não restaurar dado pessoal sem o registro; escalar para o responsável por privacidade |
 | Tempo medido de restore > RTO | Tratar como falha: paralelizar, reduzir cadeia de incrementais, mover cópias para perto, revisar RTO com o negócio | Reavaliar o RTO se o custo de atender superar o valor protegido |
 | Backup em mídia offsite ou offline | Incluir no rodízio de testes e medir o tempo de recuperação da mídia | Nunca excluí-la do teste por conveniência |
 | Dados reproduzíveis a partir de fonte autoritativa | Testar o processo de reprodução como se fosse restore (tempo e fidelidade) | Tratar como backup comum |
@@ -135,7 +140,7 @@ Teste que para na camada 1 ou 2 é o antipadrão mais comum.
 - [ ] Ambiente isolado de restore previsto, sem integrações reais ativas.
 - [ ] Agenda de teste automatizada por tipo de cópia, local e idade do ponto.
 - [ ] Procedimento de restore parcial e de PITR definido e com dono.
-- [ ] Registro de eliminações independente dos backups, com formato e retenção definidos.
+- [ ] Registro de eliminações e central de suspensões fora do domínio restaurado, com formato, anulação e retenção definidos.
 - [ ] Procedimento de reaplicação de eliminações, anonimizações e marcas de retenção legal.
 - [ ] Alerta por ausência de sinal de backup e de teste, com canal provado.
 - [ ] Runbook escrito, com plano de exercício periódico e rodízio de executores.
@@ -148,6 +153,7 @@ Teste que para na camada 1 ou 2 é o antipadrão mais comum.
 - [ ] O teste valida conteúdo e negócio, não só o término do processo.
 - [ ] Já se provou que o alerta de falha de backup chega a uma pessoa.
 - [ ] O teste inclui registro sentinela eliminado depois do backup e verifica que não ressuscita.
+- [ ] O ambiente de teste é destruído também quando o teste falha, e o de restauração parcial ao concluir.
 - [ ] Todas as cópias (incluindo offsite e antigas) entram no rodízio.
 - [ ] Falhas anteriores foram corrigidas e reexecutadas.
 - [ ] Nenhuma cadeia de incrementais ultrapassa o limite definido.
@@ -167,6 +173,8 @@ Teste que para na camada 1 ou 2 é o antipadrão mais comum.
 | Cópia offsite jamais exercida | Incluir no rodízio com medição de tempo de recuperação |
 | Backup de volume restaurado por cima do vivo para recuperar um registro | Restaurar em isolamento e reinserir seletivamente |
 | Restore devolve dados que o titular pediu para eliminar | Registro de eliminações e reaplicação antes de liberar acesso |
+| Cliente recuperado por restauração parcial some no restore completo seguinte | Anular a ordem de eliminação antes de reinserir (regra 44) |
+| Ambiente restaurado de um teste que falhou continua de pé | Destruição em bloco de finalização; alerta por idade do ambiente |
 | Tempo de restore nunca medido, ou medido só até "copiou" | Medir de ponta a ponta e comparar com RTO |
 | Ninguém é dono do procedimento de backup | Nomear dono de durabilidade |
 | Pipeline de exclusão em massa sem alarme de taxa | Alerta de taxa global de exclusão e exclusão lógica como primeira camada |
@@ -182,18 +190,30 @@ Fluxo de verificação automatizada diária, em pseudocódigo. Cada execução s
 AGENDA diária:
   fonte  = sortear(fontes_de_dados, peso = criticidade, garantindo rodízio em N dias)
   ponto  = sortear(pontos_de_recuperação(fonte, dentro_da_retenção))
-  alvo   = criar_ambiente_isolado(sem_integrações = verdadeiro)
+  alvo   = criar_ambiente_isolado(sem_integrações = verdadeiro, expira_em = prazo_curto)   // no inventário antes da carga
+  falhas = []; perda_medida = desconhecida
 
   t0 = agora()
   tentar:
     restaurar(fonte, ponto, destino = alvo)          // mesmo caminho da produção
     t_restore = agora() - t0
-    resultado = validar(alvo, fonte, ponto)
-    t_total   = agora() - t0
+    perda_medida = ponto - instante_do_último_dado_presente(alvo)
+    falhas += validar_cópia(alvo, fonte, ponto)      // compara com o instante do backup: antes de reaplicar
+    reaplicar_eliminações(alvo, ponto, registrar = falso)
+    falhas += validar_pós_reaplicação(alvo)          // só aqui a aplicação sobe
   capturar erro:
-    alertar(severidade = alta, motivo = erro); registrar(falha); encerrar
+    falhas += erro
+  finalmente:
+    t_total = agora() - t0
+    destruir(alvo)                                   // roda também na falha; se não destruir, alerta por idade
 
-validar(alvo, fonte, ponto):
+  registrar_métricas(fonte, ponto, t_restore, t_total, perda_medida, falhas)
+  se falhas não vazio  OU  t_total > RTO(fonte)  OU  perda_medida > RPO(fonte):
+      alertar(severidade = alta, canal = escalonamento_verificado)
+  senão:
+      enviar_heartbeat("restore-testado", fonte)     // ausência por 2 ciclos dispara alerta
+
+validar_cópia(alvo, fonte, ponto):                   // acesso só do verificador
   falhas = []
   // nível a: existência e tamanho
   se tamanho(alvo) < piso_esperado(fonte): falhas += "tamanho"
@@ -201,43 +221,84 @@ validar(alvo, fonte, ponto):
   se checksum(alvo) != checksum_registrado(fonte, ponto): falhas += "checksum"
   // nível c: completude
   se contagem(alvo, tabela_principal) fora de tolerância(contagem_registrada(ponto)): falhas += "contagem"
-  se ausente(alvo, transação_mais_recente_registrada(ponto)): falhas += "RPO"
+  se ausente(alvo, transação_mais_recente_registrada(ponto)): falhas += "transação_mais_recente"
   // nível d: integridade estrutural e referencial
   se existe linha em filha SEM correspondente em pai: falhas += "órfãos"
   // nível e: invariantes de negócio
   se soma(saldos_por_conta) != saldo_total_registrado(ponto): falhas += "saldo"
   se existe pedido pago SEM lançamento financeiro: falhas += "pedido_sem_lançamento"
-  // aplicação funciona sobre o restaurado (subir e consultar)
-  se não responde(aplicação_contra(alvo), consultas_de_fumaça): falhas += "aplicação"
-  // pós-restore: eliminações não ressuscitam
-  reaplicar_eliminações(alvo, registro_de_eliminações, desde = ponto)
-  se existe_sentinela_eliminada(alvo): falhas += "ressurreição"
   retornar falhas
 
-APÓS validar:
-  registrar_métricas(fonte, ponto, t_restore, t_total, falhas)
-  se falhas não vazio  OU  t_total > RTO(fonte)  OU  perda_medida > RPO(fonte):
-      alertar(severidade = alta, canal = escalonamento_verificado)
-  enviar_heartbeat("restore-testado", fonte)        // ausência por 2 ciclos dispara alerta
-  destruir(alvo)
+validar_pós_reaplicação(alvo):
+  falhas = []
+  se existe_sentinela_eliminada(alvo): falhas += "ressurreição"
+  se falta sentinela_anulada(alvo) ou sentinela_suspensa(alvo): falhas += "eliminação_indevida"
+  se existe linha em filha SEM correspondente em pai: falhas += "órfãos_após_reaplicação"
+  se não responde(aplicação_contra(alvo), consultas_de_fumaça): falhas += "aplicação"
+  retornar falhas
+```
+
+Registro de eliminações e reaplicação. É a definição usada pelos tópicos 06, 07, 08, 10, 15 e 16:
+
+```
+registro_de_eliminações:                    // fora do domínio restaurado; cada transição é um lançamento novo
+  ordem(id, tipo, escopo_opaco, efetiva_em, critério_e_corte, estado)
+       tipo   = PEDIDO | ENCERRAMENTO | EXPURGO | ANONIMIZAÇÃO
+       estado = AGENDADA -> INICIADA;  AGENDADA ou INICIADA -> ANULADA
+  conclusão(ordem_id, sistema, em)          // vale a mais recente
+  anulação(ordem_id, autor, motivo, ponto_de_origem, reinserida_em)
+
+  transitar(ordem_id, de, para) -> bool     // comparação e troca: entre dois concorrentes, um só vence
+
+restaurar_produção(sistema, P):
+  parar jobs de descarte e escrita; exigir registro_de_eliminações e central de suspensões acessíveis
+  alvo = restaurar em área sem aplicação, usuários ou integrações
+  validar_cópia(alvo, sistema, P)
+  reaplicar_eliminações(alvo, P, registrar = verdadeiro)
+  validar_pós_reaplicação(alvo) ou parar
+  subir a aplicação; reconciliar derivados; religar jobs de descarte por último
+
+reaplicar_eliminações(alvo, P, registrar):  // repetível do começo se cair
+  remontar em alvo os bloqueios dos holds ativos                       // tópico 04; antes de qualquer descarte
+  para cada ordem em registro_de_eliminações:
+    se ordem.estado = ANULADA:
+      desfazer em alvo a carência ou a eliminação em curso dessa ordem
+      se ordem tinha apagado dado e (reinserida_em ausente ou > P): refazer a reinserção a partir de ponto_de_origem
+    senão se ordem.estado = AGENDADA:
+      reimpor em alvo o estado de carência, com efetiva_em              // o pedido feito depois de P não se perde
+    senão se conclusão(ordem, alvo.sistema) ausente ou > P - MARGEM:
+      eliminar em alvo com licença de descarte                          // bloqueado: fica restrito, ordem pendente
+      se registrar e nada ficou bloqueado: gravar conclusão(ordem, alvo.sistema, agora)
+  executar o expurgo por prazo da política vigente sobre alvo           // tópico 06; liberação de volume prevista
 ```
 
 Restauração parcial em duas etapas, para recuperar um cliente apagado por engano às 14:02:
 
 ```
-// 1) restaurar em isolamento até 14:01:59 (instante imediatamente anterior ao erro)
-alvo = criar_ambiente_isolado()
-restaurar_até(instante = 14:01:59, destino = alvo)
+// 1) anular primeiro: sub-tarefas pendentes param e um restore completo não repete o erro
+ordem = registro_de_eliminações.localizar(escopo = cliente X)   // nula se o apagamento não passou pelo registro
+se ordem: anular(ordem, autor, motivo, ponto_de_origem = 14:01:59)
+          // ordem de expurgo por critério errado: anular a passada inteira e corrigir a política
 
-// 2) extrair apenas o subconjunto do titular
-conjunto = extrair(alvo, cliente_id = X, incluindo = dependentes(cliente))
+alvo = criar_ambiente_isolado(expira_em = prazo_curto)
+tentar:
+  // 2) restaurar em isolamento até 14:01:59 (instante imediatamente anterior ao erro)
+  restaurar_até(instante = 14:01:59, destino = alvo)
+  reaplicar_eliminações(alvo, 14:01:59, registrar = falso)      // as outras ordens continuam valendo
 
-// 3) reconciliar com o vivo: chaves, versões, registros alterados depois de 14:02
-para cada linha em conjunto:
-    se existe no vivo com mesma chave: aplicar regra de conflito (vivo vence, ou revisão manual)
-    senão: inserir
-// 4) validar invariantes do cliente e registrar em auditoria quem, quando, o quê, por quê
+  // 3) extrair apenas o subconjunto do titular
+  conjunto = extrair(alvo, cliente_id = X, incluindo = dependentes(cliente))
+
+  // 4) reconciliar com o vivo: chaves, versões, registros alterados depois de 14:02
+  para cada linha em conjunto:
+      se existe no vivo com mesma chave: aplicar regra de conflito (vivo vence, ou revisão manual)
+      senão: inserir
+  // 5) validar invariantes do cliente; registrar reinserida_em na anulação; auditoria de quem, quando, o quê, por quê
+finalmente:
+  destruir(alvo)
 ```
+
+Cópia cuja chave já foi destruída não volta por este caminho: a eliminação indevida só se desfaz dentro da janela de destruição da chave (ver [Propagação da exclusão](./07-propagacao-da-exclusao-e-eliminacao-definitiva.md), regra 29).
 
 ## Referências
 
