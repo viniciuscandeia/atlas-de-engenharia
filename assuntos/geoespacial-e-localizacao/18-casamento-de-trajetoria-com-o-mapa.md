@@ -166,7 +166,7 @@ ao receber ponto z:
         confirmar até t - N_lookahead pelo melhor caminho atual   // aceita erro limitado
 ```
 
-Distância defensável: `distancia = (1 − frac_entrada) · comp(aresta_inicial) + Σ comp(arestas internas) + frac_saida · comp(aresta_final)`, mais um relatório de trechos: casados, inferidos, não casados e rupturas.
+Distância defensável: `distancia = (1 − frac_entrada) · comp(aresta_inicial) + Σ comp(arestas internas) + frac_saida · comp(aresta_final)`; se entrada e saída estão na mesma aresta, sem arestas internas, `distancia = (frac_saida − frac_entrada) · comp(aresta)`. Some um relatório de trechos: casados, inferidos, não casados e rupturas.
 
 Avaliação de qualidade (rastro com verdade conhecida):
 - **Erro de rota**: (comprimento incorreto adicionado + comprimento omitido) / comprimento verdadeiro.

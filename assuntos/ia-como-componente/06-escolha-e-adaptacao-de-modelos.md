@@ -57,6 +57,7 @@ relacionados: [ia-como-componente/03-integracao-com-modelos-de-linguagem, ia-com
 19. **EVITAR** ajuste fino sem dados suficientes, sem avaliação anterior e sem teste de regressão em outras tarefas. Porque: o ganho numa tarefa pode degradar outras (custo de alinhamento).
 20. **EVITAR** depender de recurso exclusivo de um fornecedor no caminho crítico sem camada de adaptação e plano de saída. Porque: transforma preço e disponibilidade do fornecedor em risco do seu produto.
 21. **EVITAR** cache semântico de respostas sem medir a taxa de acerto e o risco de colisão entre consultas parecidas com respostas diferentes. Porque: devolve resposta errada com aparência de correta; o valor depende de tráfego concentrado.
+22. **DEVERIA** avaliar o esforço de raciocínio como alavanca por tarefa, junto com a escolha do modelo, e fixar o menor nível que atinge a meta. Porque: o mesmo modelo com mais raciocínio pode dispensar um modelo maior, mas multiplica tokens de saída e latência.
 
 ## Decisões
 
@@ -72,6 +73,7 @@ relacionados: [ia-como-componente/03-integracao-com-modelos-de-linguagem, ia-com
 | Tarefas diversas, cobertura aberta, volume baixo ou médio | Modelo geral por API | Avaliar modelo próprio só se houver restrição dura |
 | Volume alto e estável, equipe com competência de operação, ou restrição dura de dados/latência | Avaliar operação interna com custo total comparado ([serving](./27-serving-de-modelos-em-producao.md)) | Manter API e revisar o ponto de virada a cada trimestre |
 | Dados sensíveis que não podem sair, sem equipe para operar | Contratar implantação isolada do fornecedor ou modelo aberto gerenciado | Operar internamente com o custo de equipe orçado |
+| Modelo com raciocínio ajustável erra tarefas de vários passos | Comparar níveis de esforço, em qualidade, custo e latência, antes de trocar de modelo | Escolher modelo pela tarefa sem raciocínio |
 | Consultas com dificuldade muito variável | Roteador que envia as simples a modelo barato e as difíceis a modelo forte | Modelo único |
 | Um fornecedor é ponto único de falha ou de preço | Camada de acesso única, segundo fornecedor testado na avaliação, fallback | Aceitar o risco com plano de saída documentado |
 | Meta de custo exige reduzir tokens | Prompt mais curto, cache de prefixo, modelo menor ([custo por token](./21-custo-por-token-e-economia-de-inferencia.md)) | Revisar o desenho da funcionalidade |

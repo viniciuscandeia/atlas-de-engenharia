@@ -173,7 +173,7 @@ Registro das URLs abertas na pesquisa dos 23 tópicos, sem duplicatas, agrupadas
   - Embasa: changelog, visões materializadas, estado derivado do log
 - https://flink.apache.org/2018/02/28/an-overview-of-end-to-end-exactly-once-processing-in-apache-flink-with-apache-kafka-too/
   - Tópicos: 12
-  - Embasa: duas fases acopladas ao checkpoint
+  - Embasa: duas fases acopladas ao checkpoint; perda de dados se o commit nunca se completa
 - https://www.confluent.io/blog/crossing-streams-joins-apache-kafka/
   - Tópicos: 13
   - Embasa: tipos de junção, assimetria fluxo-tabela, tabela global, co-particionamento
@@ -254,7 +254,7 @@ Registro das URLs abertas na pesquisa dos 23 tópicos, sem duplicatas, agrupadas
   - Embasa: estratégias de materialização e regra de começar por visão
 - https://docs.getdbt.com/docs/build/incremental-models
   - Tópicos: 03, 05
-  - Embasa: incremental, chave única, janela de atraso, full refresh, mudança de esquema
+  - Embasa: incremental por linhas criadas ou modificadas, chave única, full refresh, mudança de esquema (a página não trata de dado atrasado)
 - https://aws.amazon.com/compare/the-difference-between-etl-and-elt
   - Tópicos: 03
   - Embasa: diferenças ETL e ELT e casos em que ETL ainda se aplica
@@ -315,6 +315,12 @@ Registro das URLs abertas na pesquisa dos 23 tópicos, sem duplicatas, agrupadas
 - https://iceberg.apache.org/docs/latest/maintenance/
   - Tópicos: 09
   - Embasa: expiração de snapshots e rotinas de manutenção (parcial)
+- https://docs.delta.io/latest/delta-deletion-vectors.html
+  - Tópicos: 09
+  - Embasa: exclusão por vetor mantém a linha no arquivo até a reescrita; remoção física depende de reescrever e depois limpar
+- https://nightlies.apache.org/flink/flink-docs-stable/docs/connectors/datastream/kafka/
+  - Tópicos: 12, 15
+  - Embasa: tempo-limite da transação contra checkpoint mais reinício, perda de dados na expiração, prefixo de transação único
 - https://parquet.apache.org/docs/file-format/
   - Tópicos: 09
   - Embasa: row groups, column chunks e rodapé
@@ -424,8 +430,8 @@ Registro das URLs abertas na pesquisa dos 23 tópicos, sem duplicatas, agrupadas
   - Tópicos: 18
   - Embasa: harness de estado e temporizadores, teste integrado local
 - https://iceberg.apache.org/docs/latest/branching/
-  - Tópicos: 18
-  - Embasa: ramificação de auditoria e publicação por avanço de referência
+  - Tópicos: 09, 18
+  - Embasa: ramificação de auditoria e publicação por avanço de referência; retenção própria de ramos e etiquetas
 - https://bitol-io.github.io/open-data-contract-standard/latest/
   - Tópicos: 19
   - Embasa: seções do contrato de dados (fundamentals, schema, qualidade, SLA, equipe, papéis)

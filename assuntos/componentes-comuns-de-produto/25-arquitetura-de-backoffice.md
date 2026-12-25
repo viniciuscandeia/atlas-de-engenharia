@@ -166,42 +166,63 @@ command RefundPayment:
   effect: calls domain.refund_payment(payment_id, amount, reason_code)
 
 # Execução (camada de comandos)
-function execute(operator, command, input, ticket_id):
-  assert authenticated(operator, strong_factor=true, device_trusted=true)
-  assert has_permission(operator, command.permission)       # papel estreito ou concessão ativa
-  ticket = tickets.get(ticket_id)
-  assert ticket.open and ticket.customer == target_customer(input)
-  assert within_limits(operator, command)                   # taxa e volume
+function execute(operator, command, input, ticket_id, approval_id, idempotency_key):
+  h = hash(command.name, input)                             # conteúdo que se aprova é o que se executa
+  audited(operator, command.name, input, ticket_id):        # toda negação aqui dentro é registrada
+    assert authenticated(operator, strong_factor=true, device_trusted=true)
+    assert has_permission(operator, command.permission)     # papel estreito ou concessão ativa
+    assert_ticket(ticket_id, target_customer(input))
+    if command.requires_approval(input):                    # pedido criado antes, por request_approval
+      approval = approvals.get(approval_id)
+      assert approval.decision == "granted" and not approval.expired
+      assert approval.approver != operator and approval.content_hash == h
 
-  if command.requires_approval(input):
-    approval = approvals.request(operator, command, input, ticket_id)
-    assert approval.approver != operator
-    assert approval.decision == "granted" and not approval.expired
+  # intenção durável ANTES do efeito; se não gravar, nada executa
+  begin transaction
+    action = insert_if_absent(action(operator, command, idempotency_key UNIQUE, content_hash=h, status="intended"))
+    if already existed:
+      deny_and_log if action.content_hash != h
+      return action.result if action.status == "done"       # repetição: mesmo resultado
+    else:
+      reserve_limit(operator, command) or deny_and_log      # contador condicional, mesma transação
+      if command.requires_approval(input):
+        consume(approval, action.id) or deny_and_log        # uso único
+      access_log.append({ action: action.id, phase: "intent", who: operator.id, device: operator.device_id,
+                          what: command.name, target: target(input), params: input,
+                          why: ticket_id, approved_by: approval?.approver, when: now() })
+  commit
 
-  before = domain.snapshot(target(input))
-  result = command.effect(input)                            # mesmas regras do produto
-  after  = domain.snapshot(target(input))
-
-  access_log.append({                                       # append-only, fora do alcance do operador
-    who: operator.id, device: operator.device_id,
-    what: command.name, target: target(input),
-    params: input, before: before, after: after,
-    why: ticket_id, approved_by: approval?.approver,
-    when: now(), result: result.status
-  })
+  result = command.effect(input, idempotency_key=action.id) # mesmas regras do produto; repetir não refaz
+  begin transaction
+    action.status = "done"; action.result = result          # recusa do domínio também é resultado
+    access_log.append({ action: action.id, phase: "result", before: result.before, after: result.after,
+                        result: result.status, when: now() })
+  commit
   return result
+# varredura: ação "intended" antiga repete o efeito com a mesma chave e grava o resultado, ou alerta
 
-# Concessão temporária
-function grant_elevation(requester, role, ticket_id, minutes<=60):
-  assert ticket_open(ticket_id)
-  approver = pick_approver(role)           # != requester
-  grant = {role, requester, expires_at: now()+minutes, ticket_id, approver}
-  access_log.append(grant_event(grant))
-  return grant                              # expira sozinha; nenhuma revogação manual necessária
+function audited(operator, what, params, ticket_id, checks):  # access_log: só inserção, fora do alcance do operador
+  try checks
+  on failure(reason): access_log.append(denied_event(operator, what, params, ticket_id, reason)); deny
+
+function assert_ticket(ticket_id, customer_id):             # usado em todo acesso a dado de cliente
+  ticket = tickets.get(ticket_id)
+  assert ticket exists and ticket.open and ticket.customer == customer_id
+
+# Concessão temporária: pedido e decisão são passos de pessoas diferentes
+function request_elevation(requester, role, ticket_id, customer_id, minutes<=60):
+  audited: assert_ticket(ticket_id, customer_id)
+  return create elevation(role, requester, ticket_id, minutes, status="pending")   # ainda não vale nada
+
+function decide_elevation(approver, elevation_id, decision):
+  audited: assert can_approve(approver, elevation.role) and approver != elevation.requester
+  update elevation set status=decision, approver, expires_at = now()+minutes where status="pending"
+  access_log.append(elevation_event(elevation))
+  # só "granted" e dentro do prazo conta em has_permission; expira sozinha
 
 # Visão do cliente (leitura mascarada por padrão)
 function customer_view(operator, customer_id, ticket_id):
-  assert has_permission(operator, "customer.read")
+  audited: assert has_permission(operator, "customer.read"); assert_ticket(ticket_id, customer_id)
   log_read(operator, customer_id, ticket_id)
   return {
     profile:   mask(profile, fields=[document, phone, email]),
@@ -210,9 +231,9 @@ function customer_view(operator, customer_id, ticket_id):
   }
 
 function reveal(operator, customer_id, field, ticket_id):
-  assert has_permission(operator, "customer.reveal." + field)
-  assert within_limits(operator, "reveal")
-  access_log.append(reveal_event(...))
+  audited: assert has_permission(operator, "customer.reveal." + field); assert_ticket(ticket_id, customer_id)
+           reserve_limit(operator, "reveal")
+  access_log.append(reveal_event(...))                # antes de devolver; se falhar, não revela
   return raw_value(customer_id, field)
 ```
 

@@ -45,7 +45,7 @@ relacionados: [ia-como-componente/12-geracao-aumentada-por-recuperacao, ia-como-
 
 1. **DEVE** modelar a ameaça por aplicação listando, para cada componente com modelo: fontes de texto (quem pode escrever nelas), dados privados acessíveis, ferramentas e canais de saída. Porque: sem esse inventário a trifeta não é detectada.
 2. **DEVE** garantir que nenhum fluxo reúna as três pernas da trifeta (dados privados, conteúdo não confiável, canal externo) sem mecanismo determinístico entre elas. Porque: é a única condição em que o dano de exfiltração não depende da sorte do modelo.
-3. **DEVE** tratar como não confiável todo conteúdo que o operador não escreveu: documentos recuperados, páginas, e-mails, saídas de ferramentas, saídas de outros agentes, memória persistida e entrada do usuário. Porque: qualquer um deles pode carregar instruções.
+3. **DEVE** tratar como não confiável todo conteúdo que o operador não escreveu: documentos recuperados, páginas, e-mails, saídas e **definições** de ferramentas de terceiros, saídas de outros agentes, memória persistida e entrada do usuário. Porque: qualquer um deles pode carregar instruções.
 4. **DEVE** impor limites por código, fora do modelo: autorização, escopo de dados, lista de destinos, limites de taxa e validação de parâmetros. Porque: instruções no prompt ("nunca faça X") são sugestões probabilísticas.
 5. **DEVE** aplicar privilégio mínimo às ferramentas e credenciais do modelo, com as permissões do usuário que originou o pedido e nunca as do serviço inteiro. Porque: limita o dano de uma injeção bem-sucedida.
 6. **DEVE** restringir as ações disponíveis depois que o contexto recebeu conteúdo não confiável (ações de efeito colateral, envio externo, escrita) ao conjunto previamente decidido para a tarefa. Porque: o conteúdo lido não pode escolher a ação.
@@ -64,6 +64,9 @@ relacionados: [ia-como-componente/12-geracao-aumentada-por-recuperacao, ia-como-
 19. **EVITAR** dar a um mesmo agente leitura de conteúdo externo, dados privados e saída externa por conveniência de uso ou por combinar conjuntos de ferramentas de terceiros sem análise. Porque: reproduz a trifeta.
 20. **EVITAR** persistir na memória ou no índice conteúdo derivado de fontes não confiáveis sem marcá-lo com a origem e sem política de leitura dependente dela. Porque: uma injeção se torna permanente e atinge outros usuários.
 21. **EVITAR** depender só de confirmação humana por ação. Porque: fadiga de confirmação e ataques discretos a esvaziam (ver [supervisão humana](./17-supervisao-humana-e-controle-de-autonomia.md)).
+22. **DEVE** tratar nome, descrição e esquema de ferramenta de terceiros como conteúdo não confiável: uma pessoa revisa antes de aprovar, o hospedeiro fixa a definição aprovada por resumo criptográfico e bloqueia a ferramenta quando o resumo muda, até nova aprovação. Porque: a definição entra no contexto como se fosse do operador, e pode ser trocada depois de aprovada.
+23. **DEVE** isolar servidores de ferramentas entre si: nome qualificado pelo servidor, credencial própria e a política de fluxo (regra 14) aplicada também entre servidores. Porque: a descrição de um servidor pode induzir o modelo a usar mal a ferramenta de outro, e revisar o texto não detecta todos os casos.
+24. **DEVE**, no servidor de ferramentas, aceitar só token emitido para ele (audiência) e nunca repassá-lo a jusante; a chamada a jusante usa token próprio, obtido por troca ([propagação de identidade](../identidade-e-acesso/23-propagacao-de-identidade-entre-servicos.md)). Porque: repasse contorna os controles do destino e transforma o servidor em intermediário com poder alheio.
 
 ## Decisões
 
@@ -168,39 +171,45 @@ Assistente que lê a caixa de entrada do usuário, resume e responde. Desenho se
 
 ```
 # controlador em código comum
-vars = {}                                  # armazenamento de valores, com procedência
-
 fn tratar(pedido_usuario):                 # pedido_usuario é confiável
     plano = modelo_privilegiado.planejar(  # sem ferramentas de leitura de conteúdo; vê só o pedido
         pedido_usuario,
-        acoes_permitidas = [ler_emails, resumir, rascunhar_resposta, enviar_para_contato_do_usuario]
+        acoes_permitidas = [ler_conversas, resumir, rascunhar_resposta, enviar_resposta]
     )
-    # plano é lista fixa de passos; o conteúdo lido não altera os passos
+    validar(plano)                         # lista fixa de passos; o conteúdo lido não altera os passos
+    vars = {}                              # valores com procedência
 
     para passo em plano:
-        se passo.tipo == "ler_emails":
-            vars["$emails"] = Valor(
-                dados = caixa_entrada.ler(passo.filtro),
-                origem = "nao_confiavel",
-                privado = verdadeiro
-            )
-        se passo.tipo == "resumir":
-            # modelo em quarentena: sem ferramentas, sem rede
-            texto = modelo_quarentena.resumir(vars["$emails"].dados, formato = "texto_curto")
-            vars["$resumo"] = Valor(dados = texto, origem = "nao_confiavel", privado = verdadeiro)
-        se passo.tipo == "enviar":
-            destino = passo.destino                      # vem do plano, não do e-mail
-            valor = vars[passo.variavel]
-            # política determinística na chamada da ferramenta
-            se destino nao em contatos_do_usuario:          bloquear("destino fora da lista")
-            se valor.privado e destino.externo_ao_usuario:  bloquear("fluxo de privado para externo")
-            se valor.origem == "nao_confiavel":             exigir_confirmacao(destino, valor.dados, valor.origem)
-            enviar(destino, valor.dados)
+        se passo.tipo == "ler_conversas":
+            vars["$conversas"] = caixa_entrada.ler(passo.filtro, limite = MAX_CONVERSAS)   # origem: não confiável
+
+        se passo.tipo == "resumir":        # destino: só a tela do próprio usuário
+            para c em vars["$conversas"]:
+                exibir_como_texto(modelo_quarentena.resumir(c.textos), origem = c.id)      # sem ferramentas, sem rede
+
+        se passo.tipo == "rascunhar_resposta":
+            para c em vars["$conversas"]:
+                # uma conversa por instância: o rascunho não tem como conter dado de outra
+                corpo = modelo_quarentena.rascunhar(c.textos, objetivo = passo.objetivo)
+                vars["$rascunhos"] += Valor(dados = corpo, origem = "nao_confiavel", conversa = c.id)
+
+        se passo.tipo == "enviar_resposta":
+            para v em vars["$rascunhos"]:
+                conversa = caixa_entrada.abrir(v.conversa)
+                # destino lido por código do cabeçalho autenticado da mensagem; nunca do corpo, do modelo
+                # nem de um campo "responder para" diferente do remetente
+                destino = remetente_autenticado(conversa.ultima_recebida)
+                se destino == nulo ou destino nao em conversa.participantes_anteriores:
+                    registrar_bloqueio(v, "destino não verificado"); continuar
+                se contem_link_ou_anexo_novo(v.dados): registrar_bloqueio(v, "conteúdo ativo"); continuar
+                decisao = pedir_confirmacao(destino, v.dados, origem = v.conversa)   # mostra o texto exato
+                se decisao != APROVADO: registrar_bloqueio(v, decisao); continuar    # negado ou vencido
+                enviar(destino, v.dados)                                            # o mesmo texto confirmado
 
 # cliente: renderiza saída como texto; imagens e links só de origens em lista fixa
 ```
 
-O e-mail malicioso pode fazer o modelo em quarentena produzir um resumo ruim, mas não consegue escolher a ação, o destino, nem enviar dados privados a terceiros. O dano restante (resumo enganoso) é mostrado ao usuário com a origem marcada.
+O e-mail malicioso pode fazer o modelo em quarentena produzir um resumo ou um rascunho ruim. Não consegue escolher a ação nem o destino, nem levar dado de uma conversa para outra, porque o código fixa os três. O dano restante (texto enganoso enviado a quem já estava na conversa) depende da confirmação do usuário, que vê destino, texto exato e origem.
 
 ## Referências
 
@@ -226,4 +235,5 @@ O e-mail malicioso pode fazer o modelo em quarentena produzir um resumo ruim, ma
 **Sites/guias de referência**
 
 - OWASP, *Top 10 for LLM Applications 2025, LLM01 Prompt Injection* — https://genai.owasp.org/llmrisk/llm01-prompt-injection/ — embasa: tipos (direta, indireta, multimodal), impactos, mitigações, ausência de prevenção infalível.
+- Model Context Protocol, *Security Best Practices* (revisão 2025-11-25) — https://modelcontextprotocol.io/specification/2025-11-25/basic/security_best_practices — embasa: servidor só aceita token emitido para ele, repasse de token proibido, sessão não autentica (consulta em 25 de dezembro de 2026). Não trata de descrição maliciosa de ferramenta: as regras 22 e 23 são julgamento de projeto.
 - NIST, *Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations* (AI 100-2 E2025) — https://csrc.nist.gov/pubs/ai/100/2/e2025/final — embasa: vocabulário comum de ataques adversariais (a página aberta não detalha prompt injection).

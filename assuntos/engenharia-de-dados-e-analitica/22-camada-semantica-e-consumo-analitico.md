@@ -181,6 +181,7 @@ entidade cliente     chave_primaria: id_cliente
 relacao  pedido -> cliente   (muitos para um, por id_cliente)
 
 dimensao data_pedido     tipo: tempo   granularidade: dia   fuso: UTC   inicio_semana: segunda
+dimensao tenant          origem: pedido.tenant       # isolamento da analítica embutida
 dimensao regiao          origem: cliente.regiao_conformada
 dimensao categoria       origem: pedido.categoria
 
@@ -206,7 +207,7 @@ Política de pré-agregação por consulta frequente:
 ```
 pre_agregacao receita_diaria
     medidas:        receita_bruta                  # aditiva
-    dimensoes:      regiao, categoria
+    dimensoes:      tenant, regiao, categoria      # sem tenant, não serve a consulta isolada
     tempo:          data_pedido, granularidade dia
     particao:       mes
     atualizacao:    a cada 1 hora
@@ -218,6 +219,7 @@ pre_agregacao receita_diaria
 Regra de escolha em tempo de consulta:
 
 ```
+aplicar antes o predicado de isolamento do contexto     # ele conta como filtro no casamento abaixo
 se todas as medidas da consulta forem aditivas
    e dimensoes_e_filtros da consulta forem subconjunto das da pre_agregacao
    e granularidade_pedida >= granularidade_da_pre_agregacao
@@ -225,18 +227,19 @@ se todas as medidas da consulta forem aditivas
         usar pre_agregacao
 senao:
         consultar o detalhe curado (com limite de custo)
+# pré-agregação sem a dimensão de isolamento nunca é elegível em consulta com contexto
 ```
 
 Isolamento em analítica embutida:
 
 ```
 requisicao do cliente
-  -> backend autentica e emite credencial assinada {cliente: C42, papel: leitor, validade: 15min}
+  -> backend autentica e emite credencial assinada {tenant: T42, papel: leitor, validade: 15min}
   -> camada verifica assinatura; rejeita se alterada ou expirada
-  -> camada acrescenta predicado "id_cliente = C42" antes de gerar a consulta
-  -> chave_de_cache = hash(forma_da_consulta, cliente, papel)
+  -> camada acrescenta predicado "tenant = T42" antes de gerar a consulta e de escolher pré-agregação
+  -> chave_de_cache = hash(forma_da_consulta, tenant, papel)
   -> executa em pool de computação "externo" com limites
-        concorrencia_por_cliente: 5   tempo_maximo: 10s   linhas_maximas: 100000
+        concorrencia_por_tenant: 5   tempo_maximo: 10s   linhas_maximas: 100000
   -> excedeu: rejeita ou enfileira com resposta explícita
 ```
 
@@ -246,7 +249,8 @@ Fluxo reverso seguro:
 etapa 1  validar lote: volume dentro de ±30% da média; campos obrigatórios completos; valores em faixa
 etapa 2  se falhar: parar, alertar o dono, não enviar
 etapa 3  enviar em lotes pequenos, com chave de destino (upsert idempotente) e taxa limitada
-etapa 4  gravar no destino em campos somente leitura, com origem e data_de_calculo
+etapa 4  gravar no destino em campos somente leitura, com origem e data_de_calculo,
+         somente se data_de_calculo do lote > a gravada     # lote antigo reenviado não volta o valor
 etapa 5  registrar o lote enviado; comparar total enviado e total aceito
 ```
 

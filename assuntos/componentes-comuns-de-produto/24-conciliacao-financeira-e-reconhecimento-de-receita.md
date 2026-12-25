@@ -88,8 +88,8 @@ Duas conciliações encadeadas cobrem as três: (A) razão × provedor, no níve
 | Erro em período aberto | Ajuste (reversão ou diferença) com referência | Erro em período fechado: ajuste no período aberto; reabrir só com permissão, auditoria e janela curta |
 | Ajuste de lançamento: preservar o histórico com poucos lançamentos | Ajuste por diferença | Mais simples e auditável: reversão total e relançamento |
 | Assinatura paga por período adiantado | Passivo diferido no recebimento/faturamento; reconhecimento linear por dia ou por mês | Pagamento posterior ao serviço: receita a receber e receita reconhecida no serviço |
-| Upgrade/adição de itens distintos a preço de tabela | Novo contrato separado, cronograma novo | Preço abaixo da tabela: ajuste prospectivo; mudança sem item distinto (típico de downgrade): ajuste cumulativo na data |
-| Cancelamento com reembolso parcial | Ajuste cumulativo: baixe o diferido restante contra o reembolso (passivo de reembolso) | Sem reembolso: reconheça o saldo restante conforme a política contratual |
+| Upgrade/adição de itens distintos a preço de tabela | Novo contrato separado, cronograma novo | Não é contrato separado: o teste são os serviços **restantes**. Distintos dos já prestados (caso comum da assinatura prestada ao longo do tempo, inclusive downgrade e adição abaixo da tabela): ajuste prospectivo. Não distintos (obrigação única já iniciada, como implantação em andamento): ajuste cumulativo na data |
+| Cancelamento com reembolso parcial | Baixe o diferido restante contra o reembolso (passivo de reembolso), sem tocar na receita dos períodos já prestados | Sem reembolso: reconheça o saldo restante conforme a política contratual |
 | Pacote com várias obrigações (assinatura, implantação, suporte) | Aloque o preço pelo valor de venda isolado de cada uma; reconheça cada uma conforme seu padrão | Se interdependentes e documentado, trate como uma obrigação |
 | Uso variável | Reconheça conforme o uso ocorre, após medição fechada (ver [23-cobranca-por-uso-e-medicao](./23-cobranca-por-uso-e-medicao.md)) | Mínimo contratado: reconheça o mínimo ao longo do prazo e o excedente no uso |
 | Prazo do contrato maior que 12 meses | Separe passivo circulante e não circulante e recalcule a cada modificação | Até 12 meses: tudo circulante |
@@ -182,6 +182,11 @@ para cada provider_item i (capture/refund/dispute):
     senão:
         abrir recon_exception(category='missing', ...)
 para cada fee: lançar no razão (despesa de taxa / transitória de taxa)
+
+# sentido inverso: o que o razão tem e o provedor não
+para cada expectativa e do razão sem recon_match e sem exceção aberta,
+        mais velha que a janela de liquidação do meio de pagamento:
+    abrir recon_exception(category='missing', ref = e, ...)      # produto liberado sem dinheiro
 ```
 
 Camada B (repasse × banco):
@@ -200,7 +205,8 @@ para cada bank_txn sem match: lançar em transitória 'não identificado' + exce
 Lançamentos típicos (partidas dobradas):
 
 ```
-cobrança capturada:          D Recebível do provedor       C Receita a faturar / Receita diferida
+fatura emitida:              D Contas a receber            C Receita ou Receita diferida
+cobrança capturada:          D Recebível do provedor       C Contas a receber
 taxa do provedor (relatório): D Despesa de taxas            C Recebível do provedor
 repasse conciliado ao banco: D Caixa no banco              C Recebível do provedor
 depósito sem expectativa:    D Caixa no banco              C Transitória não identificada
@@ -209,27 +215,32 @@ depósito sem expectativa:    D Caixa no banco              C Transitória não 
 Receita diferida de assinatura anual de 12.000 (por mês, 1.000):
 
 ```
-no pagamento/faturamento:     D Caixa (ou Recebível)         12.000  C Receita diferida   12.000
+na emissão da fatura:         D Contas a receber             12.000  C Receita diferida   12.000
+na captura do pagamento:      D Recebível do provedor        12.000  C Contas a receber    12.000
 mês 1..12, job idempotente:   D Receita diferida              1.000  C Receita            1.000
                               (chave: assinatura, obrigação, mês)
-cancelamento no fim do mês 4 com reembolso do restante (ajuste cumulativo):
-                              D Receita diferida              8.000  C Reembolso a pagar  8.000
+cancelamento no fim do mês 4 com reembolso do restante (nota de crédito; meses 1 a 4 não mudam):
+                              D Receita diferida              8.000  C Saldo credor do cliente (reembolso a pagar)  8.000
 ```
 
 Bloqueio de período e fechamento:
 
 ```
 funcao gravar_lancamento(l):
-    p = period onde l.competencia entre starts_on e ends_on
-    se p.status == 'closed': rejeitar("período fechado; lance ajuste no período aberto")
-    gravar(l)
+    em transação:
+        p = period onde l.competencia entre starts_on e ends_on, com trava compartilhada
+        se p.status == 'closed': rejeitar("período fechado; lance ajuste no período aberto")
+        gravar(l)
 
 funcao fechar_periodo(p):
-    exigir exceções críticas do período = 0 ou documentadas
-    exigir saldo das transitórias explicado
-    exigir roll-forward do diferido == saldo do razão geral
-    p.status = 'closed'
-    exportar_contabil(p)            -- lote idempotente, após o fechamento
+    em transação:
+        travar p em modo exclusivo      -- espera as gravações em curso; as próximas veem 'closed'
+        exigir exceções críticas do período = 0 ou documentadas
+        exigir saldo das transitórias explicado
+        exigir roll-forward do diferido == saldo do razão geral
+        p.status = 'closed'
+        gravar evento de saída 'período fechado'
+    exportar_contabil(p)            -- disparado pelo evento; lote idempotente
 ```
 
 ## Referências
@@ -250,8 +261,9 @@ funcao fechar_periodo(p):
 - Uber Engineering, "Uber's advanced settlement accounting system" — https://www.uber.com/blog/ubers-advanced-settlement-accounting-system — embasa: ingestão e normalização de relatórios do provedor, referência determinística, equação de balanço do repasse, fila de falhas com reprocesso, motor de regras contábeis.
 - Modern Treasury Journal, "The different types of reconciliation" — https://www.moderntreasury.com/journal/the-different-types-of-reconciliation — embasa: reconciliação de um passo e multi-passo, esperado × real.
 - Modern Treasury Journal, "Recon diaries, entry 1: cash reconciliation explained" — https://www.moderntreasury.com/journal/recon-diaries-entry-1-cash-reconciliation-explained — embasa: registrar a expectativa antes do pagamento; depósito sem expectativa como pagamento não atribuível.
-- Numeric, "Revenue recognition for SaaS" — https://www.numeric.io/blog/revenue-recognition-saas — embasa: cinco passos aplicados a SaaS, diferido anual, classificação de modificações, ajuste cumulativo no cancelamento, roll-forward do diferido, separação circulante e não circulante.
+- Numeric, "Revenue recognition for SaaS" — https://www.numeric.io/blog/revenue-recognition-saas — embasa: cinco passos aplicados a SaaS, diferido anual, roll-forward do diferido, separação circulante e não circulante.
 
 **Sites/guias de referência**
 
+- *Pronunciamento Técnico CPC 47, Receita de Contrato com Cliente*, itens 20 e 21 (texto anexo à Resolução 116/2022) — https://www.normasbrasil.com.br/norma/resolucao-116-2022_431769.html — embasa: modificação que não é contrato separado é prospectiva quando os bens ou serviços restantes são distintos dos já transferidos, e cumulativa quando formam uma única obrigação parcialmente satisfeita.
 - Resultados de pesquisa sobre o modelo de cinco passos de contratos com clientes (IFRS 15 / ASC 606) foram vistos apenas por meio do guia da Numeric acima; os textos oficiais da IFRS Foundation e da FASB não foram abertos. Validar políticas contábeis com a contabilidade e o auditor.

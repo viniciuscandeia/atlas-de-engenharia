@@ -21,7 +21,7 @@ O receptor decide com base em três grupos de sinais:
 
 - **Autorização de servidores (SPF)**: o dono de um domínio publica no DNS a lista de hosts autorizados a enviar por ele. O receptor verifica o domínio do envelope (`MAIL FROM`, também chamado de *return-path*) e, opcionalmente, o nome apresentado no `HELO`. Resultados: `pass`, `fail`, `softfail`, `neutral`, `none`, `temperror`, `permerror`. Limite duro: no máximo 10 termos que provocam consulta DNS (`include`, `a`, `mx`, `exists`, `redirect`); ao excedê-lo o resultado é `permerror` e a autenticação por SPF deixa de existir. Só pode haver um registro SPF por nome.
 - **Assinatura da mensagem (DKIM)**: o servidor de envio assina cabeçalhos selecionados e o corpo com chave privada; a chave pública fica no DNS sob um *seletor*. O domínio assinante vai na tag `d=`. A assinatura sobrevive a encaminhamento simples (desde que a mensagem não seja alterada), ao contrário do SPF. Seletores permitem várias chaves simultâneas e rotação.
-- **Política e alinhamento (DMARC)**: o dono do domínio do cabeçalho `From` (o que o usuário vê) publica uma política e pede relatórios. A mensagem passa quando SPF **ou** DKIM é aprovado **e** o domínio autenticado está *alinhado* ao domínio do `From`. Alinhamento *relaxed* compara o domínio organizacional (`mail.exemplo.com` alinha com `exemplo.com`); *strict* exige igualdade exata. Políticas: `none` (monitorar), `quarantine` (tratar como suspeita), `reject` (rejeitar). Existe percentual de aplicação (`pct`) para implantação gradual, política separada para subdomínios (`sp`) e relatórios agregados (`rua`) e de falha (`ruf`).
+- **Política e alinhamento (DMARC)**: o dono do domínio do cabeçalho `From` (o que o usuário vê) publica uma política e pede relatórios. A mensagem passa quando SPF **ou** DKIM é aprovado **e** o domínio autenticado está *alinhado* ao domínio do `From`. Alinhamento *relaxed* compara o domínio organizacional (`mail.exemplo.com` alinha com `exemplo.com`), que o receptor encontra subindo no DNS a partir do domínio em busca de registros DMARC; *strict* exige igualdade exata. Políticas: `none` (monitorar), `quarantine` (tratar como suspeita), `reject` (rejeitar). Existe modo de teste (`t=y`), que pede ao receptor para aplicar um nível abaixo da política declarada, política separada para subdomínios sem registro próprio (`sp`) e relatórios agregados (`rua`) e de falha (`ruf`).
 
 Relação entre eles: SPF e DKIM provam *algum* domínio; DMARC exige que esse domínio seja o do `From`. Um provedor de envio de terceiros que assina com o domínio dele e usa o return-path dele passa em SPF e DKIM, mas **falha o DMARC** até que você configure assinatura e return-path com o seu domínio (ou subdomínio).
 
@@ -66,7 +66,7 @@ O padrão define dois cabeçalhos: um com URI HTTPS de descadastro e outro decla
 1. **DEVE** publicar SPF, DKIM e DMARC para todo domínio usado no `From`, antes do primeiro envio em produção. Porque: sem os três, grandes provedores rejeitam ou enviam a mensagem para spam, e remetentes em massa são obrigados a tê-los.
 2. **DEVE** garantir alinhamento DMARC: o domínio assinante (DKIM `d=`) e/ou o domínio do return-path (SPF) deve ser o mesmo domínio organizacional do `From`. Porque: passar em SPF/DKIM com domínio de terceiro não satisfaz o DMARC.
 3. **DEVERIA** preferir alinhamento por DKIM e tratá-lo como mecanismo primário. Porque: DKIM sobrevive a encaminhamento; SPF quebra quando a mensagem é reenviada por outro servidor.
-4. **DEVE** começar o DMARC em `p=none` com relatórios agregados, analisar todas as fontes de envio legítimas, corrigi-las e só então avançar para `quarantine` e `reject`, usando `pct` para graduar. Porque: endurecer antes de inventariar fontes bloqueia e-mail legítimo (sistemas de cobrança, suporte, RH, marketing de terceiros).
+4. **DEVE** começar o DMARC em `p=none` com relatórios agregados, analisar todas as fontes de envio legítimas, corrigi-las e só então avançar por etapas: `p=quarantine; t=y`, `p=quarantine`, `p=reject; t=y`, `p=reject`. **NÃO DEVE** graduar por `pct`: a norma vigente o removeu. Receptor que ainda segue a norma anterior ignora `t` e aplica a política inteira, portanto o inventário de fontes vem antes de qualquer etapa. Porque: endurecer antes de inventariar fontes bloqueia e-mail legítimo (sistemas de cobrança, suporte, RH, marketing de terceiros).
 5. **DEVERIA** chegar a `p=reject` (ou `quarantine`) nos domínios usados em transações e em domínios que não enviam e-mail (política `reject` e SPF vazio negando tudo). Porque: impede falsificação do domínio (phishing em nome da marca), que também destrói reputação.
 6. **DEVE** manter o SPF abaixo de 10 consultas DNS e com um único registro por nome; terminar com qualificador de negação ou softfail deliberado; evitar o mecanismo `ptr`. Porque: `permerror` anula o SPF, e cadeias de `include` crescem sem aviso quando o provedor muda.
 7. **DEVE** usar chaves DKIM de pelo menos 1024 bits e preferir 2048; algoritmo baseado em SHA-256; canonicalização *relaxed* para cabeçalho e corpo; assinar `From`, `To`, `Subject`, `Date`, `Message-ID` e os cabeçalhos de descadastro. Porque: chaves curtas são rejeitadas por provedores; *simple* quebra com reformatação inócua em trânsito.
@@ -103,10 +103,10 @@ O padrão define dois cabeçalhos: um com URI HTTPS de descadastro e outro decla
 
 ### Reclamações e descadastro
 
-29. **DEVE** cadastrar o domínio e os IPs em todos os ciclos de retorno oferecidos pelos provedores e consumir as reclamações automaticamente, suprimindo o endereço do fluxo promocional no ato. Porque: ignorar reclamação gera mais reclamação e bloqueio.
+29. **DEVE** cadastrar o domínio e os IPs em todos os ciclos de retorno oferecidos pelos provedores e consumir as reclamações automaticamente, suprimindo no ato o fluxo em que a reclamação ocorreu e todo o opcional e promocional. Porque: ignorar reclamação gera mais reclamação e bloqueio.
 30. **DEVE** incluir nas mensagens promocionais e de assinatura: cabeçalho de descadastro com URI HTTPS, cabeçalho de um clique com `POST`, assinatura DKIM cobrindo ambos, e também link visível no corpo. Porque: é exigido por grandes provedores e é a alternativa legítima ao botão de spam.
 31. **DEVE** executar o descadastro por `POST` sem login, sem cookies e sem redirecionamento, em poucos segundos, e efetivá-lo em até 2 dias (idealmente imediato). A URI deve conter identificador opaco que não possa ser adivinhado para outras pessoas. Porque: a especificação proíbe depender de contexto de sessão e redirecionamentos de `POST` falham.
-32. **DEVE** distinguir, na supressão, categorias de mensagem: descadastro promocional não bloqueia transacional essencial; reclamação num fluxo não deve silenciar mensagens de segurança. Porque: bloquear um recibo por causa de uma reclamação de newsletter degrada o produto.
+32. **DEVE** distinguir, na supressão, categorias de mensagem: descadastro promocional não bloqueia transacional essencial; reclamação num fluxo não silencia mensagens obrigatórias de segurança, que saem por subdomínio transacional separado. Se a reclamação foi contra o próprio fluxo obrigatório, suprimir o e-mail e usar outro canal ou pendência visível na conta ([11](./11-preferencias-e-consentimento-de-notificacoes.md)). Porque: bloquear redefinição de senha por causa de uma reclamação de newsletter deixa a conta inacessível.
 33. **DEVERIA** usar confirmação dupla de assinatura (*double opt-in*) para listas promocionais e reconfirmação periódica de inativos. Porque: elimina digitação errada, cadastros de terceiros e armadilhas.
 
 ### Higiene de lista
@@ -144,14 +144,14 @@ O padrão define dois cabeçalhos: um com URI HTTPS de descadastro e outro decla
 | Se | Faça | Senão |
 |---|---|---|
 | Novo domínio de envio | SPF + DKIM + DMARC `none` + relatórios; aquecer antes de volume | Domínio existente: auditar fontes via relatórios antes de endurecer |
-| Relatórios DMARC mostram só fontes legítimas e alinhadas por ≥ 2-4 semanas | Subir para `quarantine` com `pct` crescente, depois `reject` | Permanecer em `none` e corrigir fontes não alinhadas |
+| Relatórios DMARC mostram só fontes legítimas e alinhadas por ≥ 2-4 semanas | Subir para `quarantine` em teste (`t=y`), depois `quarantine`, depois `reject` pelo mesmo caminho | Permanecer em `none` e corrigir fontes não alinhadas |
 | Provedor de envio de terceiros | Configurar domínio de envio próprio (DKIM e return-path no seu domínio) | Se o provedor não permitir, trocar de provedor; alinhamento é requisito |
 | Muitos serviços no SPF (> 8 consultas) | Delegar por subdomínio por serviço ou achatar com revisão automatizada | Manter e monitorar o contador |
 | Volume baixo (poucos milhares por mês) | Pool compartilhado do provedor, reputação do domínio, atenção à higiene | IP dedicado só com volume alto e constante (suficiente para sustentar reputação própria) |
 | Volume alto e sensível (transacional crítico) | IP dedicado ou pool separado para transacional | Subdomínio separado já é o mínimo |
 | Mesmo produto, fluxos de natureza diferente | Subdomínios e identidades distintas por fluxo | Um único subdomínio só se todo o tráfego tiver o mesmo perfil de engajamento |
 | Devolução `5.1.x` (endereço/domínio inexistente) | Suprimir na hora | Se for `5.7.x`, investigar reputação/autenticação e **não** suprimir o destinatário |
-| Devolução `4.x.x` | Retentar com recuo até o prazo; contar falhas consecutivas | Prazo vencido: tratar como falha definitiva da mensagem, não do endereço |
+| Devolução `4.x.x` | Retentar com recuo até o prazo; contar falhas consecutivas | Prazo vencido: falha definitiva da mensagem, que soma uma falha ao endereço; aceite zera a contagem |
 | Reclamação recebida | Suprimir do promocional imediatamente; revisar a origem do cadastro | Se o fluxo é transacional, investigar mensagem (expectativa do usuário) |
 | Provedor não oferece ciclo de retorno com cópia | Usar painel de postmaster + taxa de descadastro como proxy | — |
 | Reputação caiu / bloqueio | Parar o fluxo afetado, reduzir a segmento engajado, corrigir causa, reaquecer; pedir retirada em lista de bloqueio com evidência | Não trocar de IP/domínio como primeira resposta: sem corrigir a causa, repete |
@@ -203,7 +203,8 @@ O padrão define dois cabeçalhos: um com URI HTTPS de descadastro e outro decla
 | Todo 5xx suprime o destinatário | Classificar por status estendido; `5.7.x` é problema do remetente |
 | Toda 4xx é tratada como definitiva (ou nunca como definitiva) | Recuo com limite de tempo e contagem de falhas consecutivas |
 | DMARC em `p=none` há anos sem ninguém ler relatórios | Processar relatórios e avançar de política |
-| `p=reject` ligado sem inventário de fontes | Voltar para `none`, inventariar, graduar com `pct` |
+| `p=reject` ligado sem inventário de fontes | Voltar para `none`, inventariar, avançar por etapas com `t=y` |
+| Registro DMARC com `pct` entre 1 e 99 como plano de graduação | `pct` é histórico: receptor conforme à norma vigente o ignora e aplica a política inteira; usar `t=y` e graduar por subdomínio |
 | Link de descadastro só abre página com login ou captcha | Um clique por `POST`, sem sessão; página de confirmação opcional apenas após o efeito |
 | Descadastro por `GET` que efetiva sozinho | Exigir `POST` (scanners de link disparam `GET`); `GET` mostra confirmação |
 | Lista comprada ou raspada | Interromper; só consentimento verificável |
@@ -229,8 +230,11 @@ bounce.notify.exemplo.com TXT "v=spf1 ip4:203.0.113.0/28 include:relay-transacio
 # DKIM: seletor por fluxo e por rotação
 s2026a._domainkey.notify.exemplo.com TXT "v=DKIM1; k=rsa; p=<chave-publica-2048>"
 
-# DMARC no domínio organizacional, relatórios agregados a caixa dedicada
-_dmarc.exemplo.com TXT "v=DMARC1; p=quarantine; pct=25; sp=reject; rua=mailto:dmarc-agg@exemplo.com; adkim=r; aspf=r"
+# DMARC: um registro por subdomínio que envia, cada um na sua fase; relatórios a caixa dedicada
+_dmarc.notify.exemplo.com TXT "v=DMARC1; p=quarantine; rua=mailto:dmarc-agg@exemplo.com; adkim=r; aspf=r"
+_dmarc.news.exemplo.com   TXT "v=DMARC1; p=quarantine; t=y; rua=mailto:dmarc-agg@exemplo.com; adkim=r; aspf=r"
+# domínio organizacional; sp vale para subdomínios sem registro próprio (aqui, nenhum envia)
+_dmarc.exemplo.com        TXT "v=DMARC1; p=quarantine; t=y; sp=reject; rua=mailto:dmarc-agg@exemplo.com; adkim=r; aspf=r"
 ```
 
 Cabeçalhos mínimos de uma mensagem promocional:
@@ -254,9 +258,9 @@ ao_enviar(msg):
     registrar(msg.id, resposta)
 
 ao_resposta_smtp(msg, resp):
-    se resp.classe == 2: marcar_aceita(msg)
+    se resp.classe == 2: marcar_aceita(msg); zerar_falhas(msg.endereco)      # "consecutivas"
     senão se resp.classe == 4:
-        se agora - msg.criada > PRAZO_DESISTENCIA (4 a 5 dias): marcar_falha_temporaria_persistente(msg)
+        se agora - msg.criada > PRAZO_DESISTENCIA (4 a 5 dias): marcar_falha_temporaria_persistente(msg); contar_falha(msg.endereco)
         senão: reenfileirar(msg, atraso=max(30min, recuo_exponencial(msg.tentativas)))
     senão se resp.classe == 5:
         classificar_devolucao_definitiva(msg, resp.status_estendido)
@@ -272,7 +276,9 @@ contar_falha(endereco):
     se falhas >= 3 e tempo_entre_primeira_e_ultima >= 15 dias: suprimir(endereco, motivo="falhas_repetidas")
 
 ao_reclamacao(endereco, mensagem):
-    suprimir(endereco, motivo="reclamacao", categoria=PROMOCIONAL)
+    suprimir(endereco, motivo="reclamacao", categoria=PROMOCIONAL)          # opcional e marketing
+    suprimir(endereco, motivo="reclamacao", categoria=mensagem.categoria)   # o fluxo em que ocorreu
+    se mensagem.categoria é obrigatória: enviar as próximas por outro canal ou deixar pendência na conta
 
 ao_descadastro_post(token):   # sem sessão, sem redirecionamento
     (endereco, lista) = validar_token_opaco(token)
@@ -294,7 +300,7 @@ monitor(janela = 1h, por = [fluxo, dominio, receptor]):
 
 **Artigos/papers (RFCs)**
 
-- RFC 7489, DMARC — https://www.rfc-editor.org/rfc/rfc7489 — embasa: alinhamento relaxed/strict, políticas `none/quarantine/reject`, `pct`, `sp`, `rua/ruf`, implantação gradual, limitações com encaminhamento (a RFC aparece como obsoleta, substituída por RFCs posteriores; conceitos mantidos).
+- RFC 9989, DMARC (substitui a RFC 7489) — https://www.rfc-editor.org/rfc/rfc9989 — embasa: alinhamento relaxed/strict, políticas `none/quarantine/reject`, `sp`, `rua/ruf`, modo de teste `t`, remoção de `pct` (Apêndice A.6) e descoberta do domínio organizacional por consultas ao DNS (seção 4.10). A RFC 7489 — https://www.rfc-editor.org/rfc/rfc7489 — manda ignorar tags desconhecidas, caso de `t` em receptor antigo.
 - RFC 7208, SPF — https://www.rfc-editor.org/rfc/rfc7208 — embasa: mecanismos, qualificadores, limite de 10 consultas DNS, resultados, `permerror`, uso do `-all`, problema com encaminhamento.
 - RFC 6376, DKIM — https://www.rfc-editor.org/rfc/rfc6376 — embasa: assinatura, seletores, canonicalização, `h=`, `l=`, tamanho de chave, rotação, expiração.
 - RFC 8058, One-Click Unsubscribe — https://www.rfc-editor.org/rfc/rfc8058 — embasa: cabeçalhos, `POST` por HTTPS, DKIM obrigatório, sem sessão nem redirecionamento.

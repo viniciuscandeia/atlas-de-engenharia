@@ -168,6 +168,7 @@ CREATE TABLE arquivo (
   chave_original  TEXT NOT NULL,        -- caminho imutável na área de quarentena
   tipo_detectado  TEXT,
   tamanho_bytes   BIGINT NOT NULL,
+  tentativas_varredura INT NOT NULL DEFAULT 0,
   motivo_estado   TEXT,                 -- código interno, não exibir ao usuário final
   atualizado_em   TIMESTAMP NOT NULL
 );
@@ -189,35 +190,45 @@ CREATE TABLE derivado (
 ```text
 ao_receber_evento_objeto_criado(arquivo_id):
     # transição condicional: só avança se ainda estiver em "recebido"
-    se atualizar arquivo set estado='em_varredura' onde id=arquivo_id e estado='recebido' afeta 0 linhas:
-        retornar                                  # evento duplicado
-
-    enfileirar varrer(arquivo_id)
+    # nos blocos abaixo, "enfileirar" grava na caixa de saída da mesma transação
+    transação:
+        se atualizar arquivo set estado='em_varredura' onde id=arquivo_id e estado='recebido' afeta 0 linhas:
+            retornar                              # evento duplicado
+        enfileirar varrer(arquivo_id)
 
 ao_receber_veredito(arquivo_id, resultado):
-    # idempotente e monotônico
-    escolha resultado:
+    # idempotente e monotônico: cada ramo só age se a atualização condicional afetar a linha
+    transação, escolha resultado:
       "limpo":
           atualizar arquivo set estado='em_processamento' onde id=arquivo_id e estado='em_varredura'
+          se afetou 0 linhas: retornar            # repetido, ou atrasado depois de "infectado"
           enfileirar extrair_metadados(arquivo_id)
       "infectado":
-          atualizar arquivo set estado='rejeitado', motivo_estado='ameaca' onde id=arquivo_id e estado em ('em_varredura','em_processamento')
-          bloquear_leituras(arquivo_id)
+          atualizar arquivo set estado='rejeitado', motivo_estado='ameaca' onde id=arquivo_id e estado != 'rejeitado'
+          enfileirar bloquear_leituras(arquivo_id)   # vale também para 'disponivel': nova varredura; remove derivados
       "nao_suportado" | "erro" | "grande_demais" | "acesso_negado":
           # nunca tratar como limpo
-          se tentativas < LIMITE: reenfileirar varrer(arquivo_id) com espera crescente
-          senão: atualizar arquivo set estado='falha_varredura' onde id=arquivo_id
+          atualizar arquivo set tentativas_varredura += 1 onde id=arquivo_id e estado='em_varredura'
+          se afetou 0 linhas: retornar
+          se tentativas_varredura < LIMITE: enfileirar varrer(arquivo_id) com espera crescente
+          senão: atualizar arquivo set estado='falha_varredura' onde id=arquivo_id e estado='em_varredura'
 
 extrair_metadados(arquivo_id):
+    se arquivo.estado nao em ('em_processamento','disponivel'): retornar
     tipo = detectar_tipo_pelo_conteudo(abrir_original(arquivo_id))
     validar_limites(tipo, tamanho, dimensoes, paginas, duracao)   # falha irrecuperável => estado 'falha'
     gravar_metadados(arquivo_id, tipo, ...)
     para cada d em derivados_eager(tipo):                         # lista curta e fixa
         enfileirar gerar_derivado(arquivo_id, d.tipo, d.parametros, VERSAO_LOGICA_ATUAL)
-    se todas_as_etapas_obrigatorias_prontas(arquivo_id):
-        atualizar arquivo set estado='disponivel' onde id=arquivo_id e estado='em_processamento'
+    marcar metadados prontos; promover_se_pronto(arquivo_id)
+
+promover_se_pronto(arquivo_id):                                   # chamada ao fim de cada etapa obrigatória
+    transação, com trava da linha do arquivo:                     # duas etapas que terminam juntas não se perdem
+        se todas_as_etapas_obrigatorias_prontas(arquivo_id):      # metadados e derivados obrigatórios
+            atualizar arquivo set estado='disponivel' onde id=arquivo_id e estado='em_processamento'
 
 gerar_derivado(arquivo_id, tipo, parametros, versao):
+    se arquivo.estado nao em ('em_processamento','disponivel'): retornar   # nunca abrir bytes rejeitados
     chave = (arquivo_id, tipo, hash(normalizar(parametros)), versao)
     # grava o registro só se não existir; se já "pronto", encerra
     se inserir_se_ausente(derivado, chave, estado='pendente') for falso e derivado.estado=='pronto':
@@ -225,6 +236,7 @@ gerar_derivado(arquivo_id, tipo, parametros, versao):
     saida = executar_isolado(gerador(tipo), original(arquivo_id), parametros, limites)
     gravar_saida_em_caminho_imutavel(saida, chave)                # caminho inclui a versão
     atualizar derivado set estado='pronto', chave_saida=... onde chave
+    se tipo é obrigatório: promover_se_pronto(arquivo_id)
     # se falhar: tentativas++, erro_codigo, estado='falhou' depois do limite; arquivo continua disponível se opcional
 
 pedir_derivado_sob_demanda(arquivo_id, tipo, parametros):

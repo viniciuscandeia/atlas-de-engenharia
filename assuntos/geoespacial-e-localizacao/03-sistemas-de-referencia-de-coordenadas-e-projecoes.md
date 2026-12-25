@@ -51,7 +51,7 @@ Superfícies de desenvolvimento: cilíndrica, cônica, plana (azimutal), além d
 
 **Transformação de datum** é aproximação, não função exata. Métodos: translação/rotação/escala de 7 parâmetros no espaço cartesiano (Helmert), versões dependentes do tempo (com taxas por ano) e **grades de deslocamento** que armazenam correções em pontos e interpolam. A exatidão varia por região e método (de poucos centímetros com grade nacional a vários metros com parâmetros globais genéricos). Para um mesmo par de sistemas existem várias operações candidatas, ordenadas por área de uso e exatidão conhecida. Se não há operação direta, usa-se um pivô (em geral o sistema global) e o erro se acumula. A *transformação aproximada* ("ballpark") assume datums iguais e ignora a diferença: serve só quando a exatidão exigida é maior que a diferença entre eles.
 
-**Caso prático regional.** O datum geodésico oficial vigente em muitos países sul-americanos é uma realização do referencial terrestre global e coincide, para fins práticos, com o sistema global de GPS: os parâmetros de transformação entre eles são zero na prática. Já datums antigos da região exigem parâmetros próprios, válidos só para a área e a época de sua determinação. Tratar o datum legado como o atual desloca pontos por dezenas de metros.
+**Caso prático regional.** O datum geodésico oficial vigente em muitos países sul-americanos é uma realização do referencial terrestre global. No Brasil, a norma oficial o considera idêntico ao sistema global de GPS **para fins práticos**, sem parâmetros de transformação, em posicionamentos feitos a partir de 1994. O limite da equivalência é a época: a realização oficial é fixa (2000,4) e a placa se move. Quando a exatidão exigida for da ordem desse movimento acumulado (topografia, georreferenciamento de precisão), reduza a coordenada medida hoje à época oficial com o modelo de velocidades indicado pelo órgão geodésico. Datums antigos da região exigem transformação própria: prefira a **grade oficial** (modela as distorções da rede antiga, só em latitude e longitude, e exige saber qual realização gerou o dado); fora da cobertura da grade, use os parâmetros oficiais. Tratar o legado como o atual desloca pontos por dezenas de metros.
 
 **Antimeridiano e polos.** A longitude é periódica: +180° e −180° são o mesmo meridiano, mas aparecem em extremos opostos de um plano cartesiano. Uma aresta entre 170° e −170° pode ser lida como o caminho curto (20°) ou o longo (340°). Um polígono que contém um polo tem longitude indefinida no polo e, projetado no plano, deve ser fechado seguindo o limite do plano.
 
@@ -69,7 +69,7 @@ Superfícies de desenvolvimento: cilíndrica, cônica, plana (azimutal), além d
 10. **DEVE** registrar a operação de transformação usada (origem, destino, método, área de uso, exatidão) como metadado do dado derivado. Porque: a exatidão depende do método; sem registro não se audita nem se repete.
 11. **DEVE** tratar geometrias que cruzam o antimeridiano antes de armazenar: dividir em partes que não o cruzam (multipartes) ou usar tipo/índice que entende longitude cíclica. Porque: operadores planos medem o caminho longo, e envelopes ficam com leste menor que oeste ou cobrem o mundo inteiro.
 12. **DEVE** representar caixas que contêm um polo com longitude cobrindo toda a faixa (−180 a 180) e a latitude no limite do polo, nunca com latitude além de ±90. Porque: o padrão de intercâmbio define esse formato e outras codificações quebram índices e consultas.
-13. **DEVERIA** usar uma projeção conforme local por região de trabalho (ou uma por zona) para cálculo métrico, escolhendo a zona pelo centroide da área de interesse. Porque: mantém a distorção linear em cerca de 1 parte em 1.000. Para extensões maiores que uma zona, usar projeção cônica ou azimutal customizada ao redor do centro.
+13. **DEVERIA** usar uma projeção conforme local por região de trabalho (ou uma por zona) para cálculo métrico, escolhendo a zona pelo centro da área de interesse calculado sobre a esfera (média de vetores unitários), não pela média das longitudes em graus. Porque: mantém a distorção linear em cerca de 1 parte em 1.000. Para extensões maiores que uma zona, usar projeção cônica ou azimutal customizada ao redor do centro.
 14. **DEVERIA** manter o dado bruto em seu CRS de origem ao lado da cópia normalizada. Porque: a transformação é aproximada e irreversível em exatidão; o bruto permite refazer com método melhor.
 15. **DEVERIA** preferir grade nacional de deslocamento quando disponível, e falhar (ou alertar) se a grade necessária estiver ausente em vez de cair em transformação aproximada. Porque: a degradação silenciosa troca centímetros por metros sem aviso.
 16. **DEVERIA** usar identificadores de autoridade ou definições WKT completas, nunca strings abreviadas de parâmetros, como referência persistida. Porque: strings perdem datum, eixos e área de uso.
@@ -157,22 +157,30 @@ tabela local {
 funcao carregar(geom_texto, crs_declarado, eixos_declarados):
   se crs_declarado vazio: rejeitar
   geom = interpretar(geom_texto, eixos = eixos_declarados)
-  se qualquer lat fora [-90, 90] ou lon fora [-540, 540]: rejeitar
-  geom = normalizar_lon(geom)                 -- [-180, 180]
-  op = escolher_operacao(crs_declarado, CRS_GLOBAL, area_de_uso = envelope(geom))
+  se qualquer coordenada nao finita: rejeitar
+  se crs_declarado eh geografico:             -- na unidade e no meridiano de origem DELE
+    se latitude ou longitude fora da faixa do CRS: rejeitar
+    geom = normalizar_lon(geom)
+  senao:                                      -- projetado: valores em metros, nao em graus
+    se geom fora de limites_projetados(crs_declarado.area_de_uso, folga): rejeitar
+  op = escolher_operacao(crs_declarado, CRS_GLOBAL, area_de_uso = envelope(geom, crs_declarado))
   se op.exatidao_m > limite_do_caso_de_uso: alertar ou rejeitar
   se op.eh_aproximada: registrar aviso
   geom_global = aplicar(op, geom)
+  se qualquer lat fora [-90, 90] ou lon fora [-180, 180] ou nao finita: rejeitar
+  se geom_global fora da regiao esperada da fonte: quarentena   -- pega eixo trocado e CRS errado
   geom_global = dividir_no_antimeridiano(geom_global)   -- multipartes
   gravar(geom_global, op.id, op.exatidao_m)
 
 funcao distancia_local(a, b):                 -- metros
-  centro = centroide(uniao(a, b))
-  crs_calc = projecao_conforme_local(centro)  -- zona pelo centroide
+  se extensao_geodesica(a, b) > LIMITE_DA_PROJECAO_LOCAL:
+    retornar distancia_geodesica(a, b)        -- ver topico 04
+  centro = centro_esferico(vertices(a, b))    -- media dos vetores unitarios, nunca de graus:
+                                              -- entre 179 e -179 a media em graus da 0, o outro lado do mundo
+  crs_calc = projecao_conforme_local(centro)
   a_p = projetar(a, crs_calc)
   b_p = projetar(b, crs_calc)
   retornar euclidiana(a_p, b_p)               -- mesmo CRS, em metros
--- para distancias continentais: usar calculo geodesico (ver topico 04)
 ```
 
 ## Referências
@@ -189,6 +197,9 @@ funcao distancia_local(a, b):                 -- metros
 - (nenhum blog aberto com sucesso; o artigo de blog sobre antimeridiano retornou HTTP 403 e a documentação da biblioteca de antimeridiano redirecionou sem conteúdo acessível.)
 
 **Sites/guias de referência**
+- IBGE, *Resolução da Presidência R.PR 01/2015* — https://geoftp.ibge.gov.br/metodos_e_outros_documentos_de_referencia/normas/rpr_01_2015_sirgas2000.pdf — embasa: uso exclusivo do SIRGAS2000 desde 25/02/2015; WGS 84 e SIRGAS2000 idênticos para fins práticos em posicionamentos posteriores a 01/01/1994; grades oficiais de transformação (Córrego Alegre, SAD 69) e quando usar parâmetros; redução à época pelo modelo de velocidades.
+- IBGE, *Resolução do Presidente R.PR 1/2005* — https://geoftp.ibge.gov.br/metodos_e_outros_documentos_de_referencia/normas/rpr_01_25fev2005.pdf — embasa: adoção do SIRGAS2000, época de referência 2000,4 e parâmetros oficiais SAD 69 → SIRGAS2000 (−67,35 m; +3,88 m; −38,22 m).
+- SIRGAS, *VEMOS: Velocity model for SIRGAS* — https://sirgas.ipgh.org/en/products/vemos/ — embasa: modelo de velocidades da rede continental e redução de coordenadas entre a época de observação e a de referência.
 - PROJ, FAQ — https://proj.org/en/stable/faq.html — embasa: ordem dos eixos definida pela autoridade, preferência por WKT/identificadores sobre strings de parâmetros, descoberta de pipelines de transformação.
 - PROJ, Geodetic transformation — https://proj.org/en/stable/usage/transformation.html — embasa: Helmert, grades de deslocamento, interpolação, época em transformações 4D, incerteza do WGS 84 em transformações por parâmetros.
 - PROJ, Helmert transform — https://proj.org/en/stable/operations/transformations/helmert.html — embasa: 7 parâmetros, taxas por ano em transformações cinemáticas, convenções de sinal de rotação.

@@ -76,6 +76,7 @@ Escopo: aprendizado de máquina clássico (modelos treinados sobre atributos tab
 21. **EVITAR** retirar ou alterar semanticamente um atributo, campo de saída ou escala de escore sem versionar o contrato. Porque: consumidores não declarados quebram em silêncio.
 22. **EVITAR** embutir o modelo na aplicação quando ele precisa ser reversível sem nova implantação da aplicação ou é compartilhado por vários serviços. Porque: o ciclo acoplado impede reversão rápida e gera cópias divergentes.
 23. **EVITAR** modelo na borda sem mecanismo de atualização, de telemetria mínima e de versão mínima aceita. Porque: não há como corrigir nem observar uma frota de dispositivos sem ele.
+24. **DEVE** registrar e verificar a idade de cada atributo lido contra o frescor declarado, com política explícita para atributo vencido (abster, valor padrão ou regra). Porque: lote atrasado ou fluxo parado alimenta o modelo com dado velho sem nenhum erro.
 
 ## Decisões
 
@@ -162,9 +163,9 @@ Cenário: escore de risco para pedidos. Atributos: histórico do cliente (lote d
 ```text
 # 1. Definição única de atributos (usada por treino e serving)
 feature_set "risco_pedido" v3:
-  cliente_media_30d      : source=lote_diario    key=cliente_id   freshness=24h
-  cliente_pedidos_10min  : source=fluxo          key=cliente_id   freshness=seconds
-  valor_pedido           : source=requisicao
+  cliente_media_30d      : source=lote_diario    key=cliente_id   freshness=36h   # em moeda de referência
+  cliente_pedidos_10min  : source=fluxo          key=cliente_id   freshness=60s
+  valor_pedido           : source=requisicao     convertido para a moeda de referência, taxa registrada
   derivado razao_valor   = valor_pedido / max(cliente_media_30d, 1.0)
 
 # 2. Artefato servível (imutável)
@@ -180,10 +181,12 @@ model_artifact "risco" version=2026-12-02.1:
 function predict(req):
   validate(req, esquema_entrada) or return erro(ENTRADA_INVALIDA)
   attrs = repo_atributos.read(feature_set, key=req.cliente_id)   # lote + fluxo
-  attrs.valor_pedido = req.valor_pedido
+  for a in attrs:                                                # antes de derivar qualquer coisa
+      if a is missing or idade(a) > a.freshness:                 # idade do último lote ou da última marca do fluxo
+          log_predicao(corr_id=req.corr_id, versao=v, atributos=attrs, escore=null, motivo=a.nome)
+          return {escore: null, fora_de_dominio: true, modelo_versao: v}  # consumidor aplica regra padrão
+  attrs.valor_pedido = converter(req.valor_pedido, req.moeda, MOEDA_REFERENCIA)
   attrs.razao_valor  = derive(attrs)
-  if attrs.cliente_media_30d is missing:
-      return {escore: null, fora_de_dominio: true, modelo_versao: v}  # consumidor aplica regra padrão
   s = model(v).run(attrs)
   log_predicao(corr_id=req.corr_id, versao=v, atributos=attrs, escore=s)
   return {escore: s, modelo_versao: v, fora_de_dominio: false}
@@ -195,6 +198,7 @@ route_policy:
   fase 1 sombra   : 100% das requisições também vão ao candidato; só registro
                     promover se: distribuição do escore e latência dentro do limite
   fase 2 canário  : 5% -> 25% -> 100% a cada 24h
+                    divisão estável: hash(cliente_id, id_da_implantacao); o cliente não alterna de versão
                     corte automático se: erro > limite, p95 > limite, taxa de aprovação fora da faixa
   reversão        : route_policy.atual permanece carregado por 7 dias; trocar = alterar o roteamento
 

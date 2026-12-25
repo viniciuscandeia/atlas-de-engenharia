@@ -63,7 +63,7 @@ Visão ampla (pesquisa com consumidores de dados): qualidade vai além de exatid
 11. **DEVE** usar limiar (por contagem ou por percentual) quando uma taxa pequena de falha é esperada e tolerável, com dois níveis: aviso e bloqueio. Porque: a maioria das fontes reais tem ruído de fundo, e zero tolerância gera falsos bloqueios.
 12. **DEVE** isolar registros inválidos em área de quarentena com: o registro original intacto, a regra violada, o motivo, o identificador do lote, o instante e a versão da regra. Porque: sem isso o registro não é reprocessável nem auditável.
 13. **DEVE** garantir que a quarentena de registro nunca descarta silenciosamente: toda linha de entrada termina em exatamente um destino (aceita ou rejeitada), e `entrada = aceitas + rejeitadas` é verificado. Porque: perda silenciosa é o defeito mais grave e mais difícil de detectar.
-14. **DEVE** ter um caminho de liberação da quarentena: corrigir a origem ou a regra e reprocessar os rejeitados de forma idempotente (ver [backfill e reprocessamento](./07-backfill-e-reprocessamento.md)). Porque: quarentena sem saída é um depósito de dados perdidos.
+14. **DEVE** ter um caminho de liberação da quarentena: corrigir a origem ou a regra e reinserir os rejeitados **na entrada** da transformação do lote de origem, com a mesma deduplicação, sobrevivência por versão e auditoria do fluxo normal (ver [backfill e reprocessamento](./07-backfill-e-reprocessamento.md)). Porque: quarentena sem saída é um depósito de dados perdidos, e gravar o liberado direto no destino sobrescreve uma versão mais nova publicada enquanto ele esperava.
 15. **DEVE** aplicar quarentena de lote, e não de registro, quando o defeito é estrutural (esquema quebrado, lote truncado, taxa de falha acima do limiar de bloqueio, total que não reconcilia). Porque: nesse caso o restante do lote também é suspeito.
 16. **DEVE** implementar o disjuntor de modo que a falha bloqueante interrompa as etapas dependentes e marque o lote como retido, sem apagar o último dado publicado. Porque: o consumidor deve continuar vendo o dado anterior, íntegro, e não um vazio.
 17. **DEVE** registrar o resultado de toda verificação, passando ou falhando, de forma consultável: regra, lote, valor medido, limiar, resultado, instante. Porque: tendência de qualidade só existe se o histórico existe; é a base da observabilidade (ver [observabilidade de dados](./17-observabilidade-de-dados.md)).
@@ -161,22 +161,32 @@ Pipeline em lote com três pontos de verificação, quarentena de registro, quar
 
 ```
 -- Regras declarativas (versionadas com o pipeline)
+-- limiar(...): fração das linhas do lote que a regra reprovou; cada regra tem o seu
+-- nulo: toda regra de valor diz o que faz com ele; sem isso, a comparação com nulo passa calada
 regras:
-  - id: R01  alvo: pedido.id            tipo: nao_nulo           severidade: bloqueante
-  - id: R02  alvo: pedido.id            tipo: unico_no_lote      severidade: bloqueante
-  - id: R03  alvo: pedido.status        tipo: dominio(['novo','pago','enviado','cancelado'])
+  - id: R01  alvo: pedido.id            tipo: nao_nulo           severidade: limiar(aviso>0%, bloqueio>1%)
+  - id: R02  alvo: pedido.id            tipo: repetidos_no_lote  severidade: limiar(aviso>5%, bloqueio>30%)
+                                                                  -- medida antes de deduplicar
+  - id: R08  alvo: pedido.id            tipo: unico_no_estagio   severidade: bloqueante
+                                                                  -- depois de deduplicar
+  - id: R03  alvo: pedido.status        tipo: dominio(['novo','pago','enviado','cancelado'])  nulo: reprova
                                                                   severidade: limiar(aviso>0.5%, bloqueio>5%)
-  - id: R04  alvo: pedido.valor         tipo: faixa(>=0)         severidade: limiar(aviso>0.1%, bloqueio>2%)
-  - id: R05  alvo: pedido.cliente_id    tipo: referencia(cliente.id)
+  - id: R04  alvo: pedido.valor         tipo: faixa(>=0)  nulo: reprova  severidade: limiar(aviso>0.1%, bloqueio>2%)
+  - id: R05  alvo: pedido.cliente_id    tipo: referencia(cliente.id)  nulo: reprova
                                                                   severidade: limiar(aviso>1%, bloqueio>10%)
                                                                   politica_orfao: manter_com_chave_desconhecida
   - id: R06  alvo: lote                 tipo: atualidade(max_atraso=2h)  severidade: bloqueante
-  - id: R07  alvo: lote                 tipo: volume(entre 0.7x e 1.5x da mediana dos 14 lotes) severidade: aviso
+  - id: R07  alvo: lote                 tipo: volume, contra a mediana dos 14 lotes
+                                                                  severidade: aviso fora de 0.7x a 1.5x;
+                                                                  bloqueante se vazio ou abaixo de 0.1x,
+                                                                  salvo dia marcado sem movimento no calendário
 
 -- 1) Ingestão
 lote = ler_origem(janela)
 verificar(lote, [R06, R07, esquema_esperado])      -- falha bloqueante: reter lote, abrir disjuntor
 gravar(bruto, lote)                                 -- bruto imutável
+reconciliar(origem = fonte.totais(janela), destino = bruto(lote),
+            metricas = [contagem_linhas, soma(valor)])  -- totais lidos na fonte com o mesmo corte
 
 -- 2) Transformação, linha a linha
 para cada linha em bruto(lote):
@@ -184,33 +194,35 @@ para cada linha em bruto(lote):
     se falhas.vazio:  aceitas.adicionar(normalizar(linha))
     senao:            quarentena.adicionar({linha_original, regra: falhas, lote_id, instante, versao_regras})
 
+verificar(aceitas, [R02])
 aceitas = deduplicar(aceitas, chave = id,
                      sobrevivente = maior(instante_origem), desempate = menor(id_de_entrega))
-verificar(aceitas, [R02])
 
 -- Identidade de contagem (obrigatória)
 assert contagem(bruto(lote)) == contagem(aceitas) + contagem(quarentena) + contagem(duplicatas_descartadas)
 
 -- Limiar de lote
-taxa = contagem(quarentena) / contagem(bruto(lote))
-se taxa > limiar_bloqueio:   reter_lote(lote); abrir_disjuntor(); notificar(dono); parar
-senao se taxa > limiar_aviso: notificar(dono)
+se contagem(bruto(lote)) == 0: publicar partição vazia só se o calendário prevê dia sem movimento; parar
+para cada regra com limiar:
+    taxa = contagem(linhas reprovadas pela regra) / contagem(bruto(lote))
+    se taxa > regra.bloqueio:   reter_lote(lote); abrir_disjuntor(); notificar(dono); parar
+    senao se taxa > regra.aviso: notificar(dono)
 
 -- 3) Publicação: gravar, auditar, publicar
 gravar(estagio, enriquecer(aceitas))                -- invisível ao consumidor
-verificar(estagio, [R05, consistencia_entre_tabelas])
-reconciliar(origem = bruto(lote), destino = estagio,
-            metricas = [contagem_linhas, soma(valor), minimo(data), maximo(data)],
-            por = particao, tolerancia = {contagem: 0 (após descontar quarentena), soma: 0.00})
+verificar(estagio, [R05, R08, consistencia_entre_tabelas])
+reconciliar(por = particao, tolerancia = 0, metricas = [contagem_linhas, soma(valor)],
+            bruto(lote) == estagio + quarentena + duplicatas_descartadas)
+            -- valor ilegível na quarentena não soma: contar à parte
 registrar_resultados(lote_id, todas_as_verificacoes)   -- passou ou falhou
 se alguma bloqueante falhou: reter_lote(lote); abrir_disjuntor(); parar   -- consumidor segue vendo a versão anterior
 promover(estagio -> publicado)                      -- troca atômica de ponteiro
 
--- Reconciliação de contagem esperada
-contagem(origem) == contagem(publicado_do_lote) + contagem(quarentena) + contagem(duplicatas_descartadas)
 ```
 
-Liberação da quarentena: depois de corrigir a origem ou a regra, `reprocessar(quarentena, lote_id)` reaplica as regras, move as linhas aprovadas para o destino de forma idempotente (chave de negócio) e marca as demais como rejeitadas definitivas, com motivo.
+São duas reconciliações com perguntas diferentes: fonte contra bruto diz se a ingestão perdeu linha; bruto contra estágio diz se a transformação perdeu. Só a segunda não vê o que nunca chegou.
+
+Liberação da quarentena: depois de corrigir a origem ou a regra, `reprocessar(lote_id)` executa de novo a transformação do lote inteiro, com a linha corrigida no lugar da rejeitada: mesmas regras, mesma deduplicação, mesma auditoria. Em destino mesclado por chave, a linha só grava se a versão dela for maior que a publicada; agregados recalculam as partições afetadas. O que continuar reprovado é marcado como rejeitado definitivo, com motivo.
 
 ## Referências
 

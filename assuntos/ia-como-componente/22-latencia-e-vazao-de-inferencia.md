@@ -52,14 +52,14 @@ Convenções divergem: algumas ferramentas incluem o TTFT na média do TPOT, out
 6. **DEVE** calcular em código o que já é conhecido (identificadores, valores copiados da entrada, campos derivados) em vez de pedir ao modelo para gerá-los. Porque: cada token evitado é tempo evitado.
 7. **DEVE** executar em paralelo chamadas sem dependência de dados entre si, com limite de concorrência e tratamento de falha parcial. Porque: a latência do conjunto passa a ser a da mais lenta, não a soma.
 8. **DEVERIA** fundir etapas sequenciais curtas em uma só chamada quando uma única chamada tem a informação necessária (por exemplo, reescrever a pergunta e decidir se há busca). Porque: cada chamada adiciona rede, fila e prefill.
-9. **DEVERIA** usar o modelo menor e mais rápido que ainda atinja a meta de qualidade em cada etapa, validado em avaliação própria da etapa. Porque: etapas de classificação, extração e roteamento raramente exigem o modelo maior. Ver [escolha-e-adaptacao-de-modelos](./06-escolha-e-adaptacao-de-modelos.md).
+9. **DEVERIA** usar o modelo menor e mais rápido, e o menor esforço de raciocínio, que ainda atinjam a meta de qualidade em cada etapa, validados em avaliação própria da etapa. Porque: etapas de classificação, extração e roteamento raramente exigem o modelo maior, e o raciocínio adia o primeiro token visível. Ver [escolha-e-adaptacao-de-modelos](./06-escolha-e-adaptacao-de-modelos.md).
 10. **DEVERIA** estruturar o prompt com a parte estável (instruções, exemplos, definições de ferramentas) no início e a variável no fim, e manter o prefixo idêntico entre chamadas. Porque: provedores e servidores reutilizam o processamento de prefixos repetidos, reduzindo TTFT e custo. Ver [engenharia-de-prompts-e-de-contexto](./05-engenharia-de-prompts-e-de-contexto.md).
 11. **DEVERIA** remover contexto irrelevante e marcação desnecessária da entrada. Porque: prefill cresce com a entrada.
 12. **DEVE** usar resposta em fluxo quando um humano lê a saída, e exibir progresso real em tarefas longas. Porque: reduz espera percebida sem custo de qualidade. Detalhes de interface em [experiencia-de-produto-com-ia](./24-experiencia-de-produto-com-ia.md).
 13. **DEVE**, ao combinar fluxo com moderação ou validação da saída, acumular texto suficiente para verificar antes de exibir. Porque: exibir conteúdo que depois é reprovado é pior que um pequeno atraso.
 14. **EVITAR** usar modelo quando a resposta já existe em dado, regra, modelo de texto ou API. Porque: a chamada mais rápida é a que não acontece.
 15. **EVITAR** execução especulativa de chamadas com efeito colateral (escrita, pagamento, envio). **DEVE** restringir a especulação a leituras idempotentes e medir o custo da aposta errada. Porque: descartar uma leitura custa tokens; descartar uma escrita custa dano.
-16. **DEVERIA** colocar prazo (timeout) por chamada e total por fluxo, com cancelamento das chamadas pendentes quando o resultado deixa de ser necessário. Porque: chamadas penduradas consomem concorrência e inflam a cauda. Ver [fallback-roteamento-e-confiabilidade-de-inferencia](./20-fallback-roteamento-e-confiabilidade-de-inferencia.md).
+16. **DEVERIA** colocar prazo por chamada e total por fluxo, com cancelamento das chamadas pendentes quando o resultado deixa de ser necessário. Em chamada com fluxo, use três prazos, derivados do TTFT e do TPOT medidos: primeiro token, ociosidade e total ([20](./20-fallback-roteamento-e-confiabilidade-de-inferencia.md), regra 24). Porque: chamadas penduradas consomem concorrência e inflam a cauda.
 
 **Operação (quem serve o modelo)**
 
@@ -158,15 +158,18 @@ etapa1 = modelo_pequeno(                               # fundiu r1+r2, saída cu
     prompt = PREFIXO_ESTAVEL + pergunta,
     saida  = {"consulta": texto, "precisa_busca": bool},
     max_tokens = 60)                                   # 0,4 s
+pedido = politica = nulo
 if etapa1.precisa_busca:
     (pedido, politica) = paralelo(                     # leituras independentes
         busca_pedido(etapa1.consulta, timeout=1s),
         busca_politica(etapa1.consulta, timeout=1s))   # 0,5 s = max das duas
-status = pedido.status                                 # veio de dado, não do modelo
+status = pedido.status se pedido != nulo senao "não consultado"   # veio de dado, não do modelo
 stream = modelo_grande(                                # prefixo estável: prefill reaproveitado
     prompt = PREFIXO_ESTAVEL + contexto_enxuto(pedido, politica),
     max_tokens = 200)
 exibir_em_fluxo(stream)                                # TTFT ≈ 0,4 + 0,5 + 0,3 = 1,2 s
+if stream.motivo_de_termino == LIMITE:                 # truncada: não apresentar como completa
+    marcar_incompleta(); oferecer_continuacao()
 # total ≈ 0,4 + 0,5 + 2,0 = 2,9 s
 
 # Operação do serviço de geração (pseudocódigo de política)
@@ -176,7 +179,7 @@ escolher maior concorrencia tal que total_p95 <= SLO
 # se o ganho de vazão entre 64 e 128 for pequeno e o p99 dobrar, fixar 64
 ```
 
-O ganho vem de: menos chamadas, saída menor, modelo menor nas etapas simples, paralelismo, prefixo estável e fluxo na resposta final. Nenhuma troca quebra o determinismo de campos que podem vir de dado. Reavalie a qualidade da etapa com modelo menor antes de promover.
+O ganho vem de: menos chamadas, saída menor, modelo menor nas etapas simples, paralelismo, prefixo estável e fluxo na resposta final. A geração final caiu de 4,0 s para 2,0 s principalmente porque o formato pedido é mais curto (até 200 tokens, contra 400): confirme na avaliação que a resposta curta atende e meça a taxa de truncamento. Nenhuma troca quebra o determinismo de campos que podem vir de dado. Reavalie a qualidade da etapa com modelo menor antes de promover.
 
 ## Referências
 

@@ -55,9 +55,9 @@ relacionados: [ia-como-componente/03-integracao-com-modelos-de-linguagem, ia-com
 
 ### C. Vazamento entre usuários
 
-17. **DEVE** tratar identidade e escopo de acesso como parte da chave de **toda** camada que guarda ou reutiliza conteúdo: cache de respostas, cache de prefixo de prompt, cache semântico, memória de longo prazo, índice vetorial, histórico de conversas, resultados de ferramentas. Porque: o modelo em si não separa usuários; qualquer camada compartilhada sem chave por identidade é um canal entre eles.
+17. **DEVE** tratar identidade e escopo de acesso como parte da chave de **toda** camada própria que guarda ou reutiliza conteúdo: cache de respostas, cache semântico, memória de longo prazo, índice vetorial, histórico de conversas, resultados de ferramentas. Porque: o modelo em si não separa usuários; qualquer camada compartilhada sem chave por identidade é um canal entre eles. O **cache de prefixo do provedor** não aceita chave da aplicação: confirme no contrato e na documentação o escopo de isolamento, ponha só conteúdo não pessoal no prefixo compartilhado e separe contas ou espaços por cliente quando o prefixo contém dado do cliente.
 18. **DEVE** aplicar a autorização do usuário **na recuperação**, antes do contexto chegar ao modelo (filtro por permissão no índice ou verificação sobre cada trecho recuperado), e não depois, pedindo ao modelo que oculte. Porque: tudo o que está no contexto pode ser citado; ver [12-geracao-aumentada-por-recuperacao](./12-geracao-aumentada-por-recuperacao.md).
-19. **DEVE** executar chamadas de ferramentas com as credenciais e permissões do usuário que fez o pedido, nunca com uma credencial de serviço ampla. Porque: o modelo com ferramenta herda o alcance da credencial; ver [13-uso-de-ferramentas-por-modelos](./13-uso-de-ferramentas-por-modelos.md).
+19. **DEVE** executar chamadas de ferramentas com credencial de delegação do usuário que fez o pedido ([17](./17-supervisao-humana-e-controle-de-autonomia.md), regra 7), nunca com uma credencial de serviço ampla. Porque: o modelo com ferramenta herda o alcance da credencial; ver [13-uso-de-ferramentas-por-modelos](./13-uso-de-ferramentas-por-modelos.md).
 20. **DEVE** usar caches semânticos apenas para conteúdo sem dado pessoal e sem dependência de identidade, ou separá-los por tenant e por usuário. Porque: uma consulta parecida de outro usuário pode acertar uma entrada que contém dado alheio.
 21. **DEVE** definir o escopo de memória de longo prazo (por usuário, por organização, por projeto), permitir listar e apagar o que foi memorizado e impedir que a memória grave segredos ou dados sensíveis sem regra. Porque: memória persistente vira repositório de dados pessoais; ver [15-memoria-e-estado-de-agentes](./15-memoria-e-estado-de-agentes.md).
 22. **DEVE** quebrar a combinação **dado privado + conteúdo não confiável + canal de saída** em qualquer agente: remover um dos três, ou exigir confirmação humana e restringir destinos antes de qualquer ação que envie dado para fora (links, imagens remotas, requisições de rede, e-mail). Porque: injeção indireta em conteúdo lido é o caminho mais explorado para exfiltração; ver [18-prompt-injection-e-seguranca-de-aplicacoes-com-modelos](./18-prompt-injection-e-seguranca-de-aplicacoes-com-modelos.md).
@@ -83,9 +83,9 @@ relacionados: [ia-como-componente/03-integracao-com-modelos-de-linguagem, ia-com
 
 ### F. Exclusão e direitos do titular em artefatos de IA
 
-36. **DEVE** manter um **inventário de pontos onde o dado de um titular pode estar**: origem, prompts registrados, traços, caches, memória, índice vetorial, conjuntos de avaliação, conjuntos de ajuste, pesos ajustados, backups. Porque: não se atende exclusão sem saber onde procurar.
-37. **DEVE** guardar em cada trecho indexado, cada item de memória e cada exemplo de ajuste o identificador do titular e do documento de origem (metadados), de modo a localizar e apagar por titular. Porque: embeddings não são pesquisáveis por conteúdo de forma confiável para fins de exclusão.
-38. **DEVE** propagar a exclusão da origem para derivados: apagar o documento exclui seus trechos, vetores, resumos, entradas de cache e itens de memória; reconstruir índices derivados quando necessário. Porque: o índice vetorial é cópia do dado, e a cópia órfã é o defeito mais comum.
+36. **DEVE** manter um **inventário de pontos onde o dado de um titular pode estar**: origem, prompts registrados, traços, caches, memória, índice vetorial, conjuntos de avaliação, conjuntos de ajuste, pesos ajustados, backups, provedor. O vetor entra com a mesma classe do texto de origem: ataques de inversão recuperam parte do texto, logo vetor não é dado anonimizado ([11](./11-embeddings-e-busca-vetorial.md)). Porque: não se atende exclusão sem saber onde procurar.
+37. **DEVE** guardar em cada trecho indexado, item de memória, entrada de cache, traço e exemplo de avaliação ou de ajuste os identificadores dos **titulares** citados e do documento de origem (metadados), de modo a localizar e apagar por titular. O titular não é necessariamente o usuário que gravou o item. Porque: embeddings não são pesquisáveis por conteúdo de forma confiável para fins de exclusão.
+38. **DEVE** propagar a exclusão da origem para derivados: apagar o documento exclui seus trechos, vetores, resumos, entradas de cache e itens de memória; reconstruir índices derivados quando necessário. A exclusão é um processo com estado por destino, e o registro de excluídos é reaplicado após reindexação ou restauração ([propagação da exclusão](../ciclo-de-vida-dos-dados/07-propagacao-da-exclusao-e-eliminacao-definitiva.md)). Porque: o índice vetorial é cópia do dado, e a cópia órfã é o defeito mais comum.
 39. **DEVE** distinguir três estados de exclusão e documentar qual se aplica: (a) **remoção em armazenamento controlável** (índice, memória, caches, logs): exata e verificável; (b) **remoção em conjuntos de treino ou ajuste futuros**: exclui da próxima rodada; (c) **remoção dos pesos de um modelo já treinado**: só é certa com retreino sem o dado; técnicas de desaprendizado e exclusão aproximada têm limites comprovados. Porque: prometer exclusão dos pesos sem retreino é afirmação não sustentável.
 40. **DEVERIA** projetar o ajuste fino em lotes por coorte de consentimento e com ciclo de retreino definido, para que exclusões acumuladas sejam atendidas na próxima versão com prazo conhecido. Porque: torna o retreino rotina, não evento extraordinário.
 41. **DEVERIA** oferecer canal para o titular relatar regurgitação ou memorização, com meios de reproduzir o caso, e tratar o relato por filtro de saída imediato mais correção no próximo ciclo. Porque: é a forma de obter evidência e mitigar rápido.
@@ -149,7 +149,7 @@ relacionados: [ia-como-componente/03-integracao-com-modelos-de-linguagem, ia-com
 - [ ] A autorização é aplicada na recuperação, antes de o contexto chegar ao modelo?
 - [ ] Nenhum agente reúne dado privado, conteúdo não confiável e canal de saída sem controle?
 - [ ] Há decisão registrada sobre ajuste fino com dado de clientes (base legal, finalidade, coortes, retreino)?
-- [ ] O inventário de pontos onde o dado do titular pode estar existe e inclui índice, memória, telemetria e conjuntos de avaliação?
+- [ ] O inventário de pontos onde o dado do titular pode estar existe e inclui índice (texto e vetor), memória, cache, telemetria, conjuntos de avaliação, backups e provedor?
 - [ ] A política de retenção de traços e logs de IA está definida e é curta?
 - [ ] Titularidade e licença de entradas e saídas estão registradas?
 - [ ] Há destino alternativo para dados que não podem sair, e o fallback respeita a política?
@@ -164,7 +164,7 @@ relacionados: [ia-como-componente/03-integracao-com-modelos-de-linguagem, ia-com
 - [ ] Ferramentas executam com credenciais do usuário solicitante?
 - [ ] A saída renderizada não carrega recursos remotos nem links arbitrários?
 - [ ] Traços e logs estão mascarados, com retenção e acesso restritos?
-- [ ] Cada trecho indexado e item de memória tem identificador do titular e da origem?
+- [ ] Cada trecho indexado, item de memória, entrada de cache e traço tem identificador dos titulares e da origem?
 - [ ] Um teste de exclusão (apagar na origem e verificar índice, cache, memória) passa?
 - [ ] Modelos ajustados foram testados contra extração e inferência de pertencimento antes da liberação?
 - [ ] O contrato do provedor e as configurações da conta coincidem com o que a avaliação assumiu?
@@ -228,36 +228,42 @@ funcao chamar_modelo(pedido, usuario, tenant):
       se recall_estimado(detector) < LIMITE ou detector_falhou:
           levantar BloqueadoPorPolitica   # não enviar sem mascarar
 
-  # 5. chamar o destino; cache com chave por identidade e sem dado pessoal
-  chave = hash(tenant.id, usuario.id, versao_politica, partes)
-  se cache_permitido(nivel) e chave em cache: retornar cache[chave]
-  resposta = destino.invocar(partes)
+  # 5. chamar o destino; o cache guarda a resposta já filtrada e ainda com marcadores
+  chave = hash(tenant.id, usuario.id, versao_politica, versao_prompt, destino.modelo, parametros, partes)
+  resposta = cache.ler(chave) se cache_permitido(nivel) senao nulo
+  acerto = resposta != nulo
+  se nao acerto:
+      resposta = filtrar_identificadores_e_segredos(destino.invocar(partes))
+      se cache_permitido(nivel): cache.gravar(chave, resposta, titulares(tabela), ttl = CURTO)
 
-  # 6. filtrar saída e restaurar marcadores no lado do sistema
-  resposta = filtrar_identificadores_e_segredos(resposta)
-  resposta = restaurar(resposta, tabela)
+  # 6. telemetria mascarada, retenção curta, também no acerto de cache
+  gravar_traco(mascarar(partes), mascarar(resposta), titulares(tabela), ttl = RETENCAO_CURTA,
+               metadados = {tenant.id, usuario.id, destino.id, nivel, versao_politica, acerto})
 
-  # 7. telemetria mascarada, retenção curta
-  gravar_traco(mascarar(partes), mascarar(resposta), ttl = RETENCAO_CURTA,
-               metadados = {tenant.id, usuario.id, destino.id, nivel, versao_politica})
-  retornar resposta
+  # 7. restaurar marcadores no lado do sistema, só na resposta entregue
+  retornar restaurar(resposta, tabela)       # a tabela dá sempre o mesmo marcador ao mesmo valor na sessão
 ```
 
 Esquema neutro para permitir exclusão por titular:
 
 ```
-trecho_indexado(id, vetor, origem_id, titular_id, tenant_id, versao_politica, criado_em)
-item_de_memoria(id, usuario_id, tenant_id, conteudo_mascarado, expira_em)
-exemplo_de_ajuste(id, origem_id, titular_id, coorte, incluido_na_versao)
+trecho_indexado(id, vetor, origem_id, titulares[], tenant_id, versao_politica, criado_em)
+item_de_memoria(id, usuario_id, titulares[], origem_id, tenant_id, conteudo_mascarado, expira_em)
+cache_de_respostas(chave, resposta_com_marcadores, titulares[], expira_em)
+traco(id, titulares[], conteudo_mascarado, metadados, expira_em)
+exemplo_de_avaliacao(id, origem_id, titulares[], versao_conjunto)
+exemplo_de_ajuste(id, origem_id, titulares[], coorte, incluido_na_versao)
 
-excluir_titular(titular_id):
-  apagar de trecho_indexado     onde titular_id = :t
-  apagar de item_de_memoria     onde usuario_id  = :t
-  apagar de cache_de_respostas  onde titular_id  = :t
-  apagar de traços              onde titular_id  = :t
-  marcar exemplo_de_ajuste.titular_id = :t como excluido
-  agendar_retreino_sem(marcados)       # exclusão dos pesos só na próxima versão
-  registrar_evidencia(titular_id, estados = [removido, agendado])
+excluir_titular(titular_id):                  # retomável: cada destino tem estado próprio
+  registrar_excluido(titular_id)              # barra reindexação; reaplicado após restaurar backup
+  para tabela em [trecho_indexado, item_de_memoria, cache_de_respostas, traco, exemplo_de_avaliacao]:
+      apagar ou remover_mencao onde :t em titulares
+      confirmar(tabela, contagem onde :t em titulares == 0)
+  marcar exemplo_de_ajuste onde :t em titulares como excluido
+  agendar_retreino_sem(marcados)              # exclusão dos pesos só na próxima versão
+  pedir_apagamento_ao_provedor(titular_id)    # pendente até a confirmação
+  registrar_pendencia(backups, expira_em = fim_da_retencao)
+  registrar_evidencia(titular_id, estado_por_destino)   # "concluído" só sem pendências
 ```
 
 Teste de isolamento com canário:
@@ -279,6 +285,7 @@ para cada camada em [cache, memoria, indice, historico, ferramentas]:
 **Artigos/papers**
 
 - Carlini et al., *Extracting Training Data from Large Language Models* — https://arxiv.org/abs/2012.07805 — embasa: extração de sequências literais de dados de treino, incluindo dados pessoais, mesmo presentes uma vez; maior vulnerabilidade em modelos maiores.
+- Morris, Kuleshov, Shmatikov, Rush, *Text Embeddings Reveal (Almost) As Much As Text* — https://arxiv.org/abs/2310.06816 — embasa: vetor permite reconstruir parte do texto, logo não é dado anonimizado.
 - Shokri, Stronati, Song, Shmatikov, *Membership Inference Attacks Against Machine Learning Models* — https://arxiv.org/abs/1610.05820 — embasa: inferência de pertencimento contra modelos oferecidos como serviço e o conceito de testá-la antes da liberação.
 - NIST, *Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile (NIST AI 600-1)*, seções 2.4 Data Privacy e 2.10 Intellectual Property, e ações de governança de cadeia de fornecimento — https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf — embasa: riscos de vazamento, memorização, inferência de dado pessoal por combinação, propriedade intelectual e avaliação de fornecedores por risco de privacidade e propriedade intelectual.
 - European Data Protection Board, *Opinion 28/2024 on certain data protection aspects related to the processing of personal data in the context of AI models* — https://www.edpb.europa.eu/system/files/2024-12/edpb_opinion_202428_ai-models_en.pdf — embasa: modelos treinados com dado pessoal não são anônimos em todos os casos; critérios de extração e obtenção por consulta; testes contra inferência, exfiltração, regurgitação e inversão; avaliação de quem implanta modelos de terceiros; filtros de saída e canais de reclamação de regurgitação.
@@ -292,5 +299,6 @@ para cada camada em [cache, memoria, indice, historico, ferramentas]:
 
 **Sites/guias de referência**
 
+- Documentação pública de cache de prompt de um provedor de modelos — https://platform.claude.com/docs/en/build-with-claude/prompt-caching — embasa: o escopo de isolamento do cache de prefixo é definido pelo provedor, não pela aplicação (consulta em 25 de dezembro de 2026).
 - OWASP, *LLM02:2025 Sensitive Information Disclosure* — https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/ — embasa: tipos de vazamento, sanitização, controle de acesso, restrição de fontes de dados, transparência de retenção e opt-out, tokenização e redação, e que restrições no prompt do sistema não bastam.
 - NIST, *AI Risk Management Framework* — https://www.nist.gov/itl/ai-risk-management-framework — embasa: moldura de gestão de risco de IA e existência do perfil para IA generativa.

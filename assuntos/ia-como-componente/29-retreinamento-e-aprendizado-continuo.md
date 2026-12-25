@@ -152,18 +152,23 @@ Pipeline de treinamento contínuo com portões, em pseudocódigo.
 ```
 config:
   janela_dias        = 90           # definida por experimento
-  agenda             = "semanal"    # ancorada no decaimento medido (~60 dias estáveis)
+  agenda             = "mensal"     # ancorada no decaimento medido (~60 dias estáveis)
   intervalo_min_horas = 48          # evita laço de gatilhos
-  piso_fatia         = 0.95         # fatia não pode cair a menos de 95% do campeão
-  margem_promocao    = 0.00         # candidato >= campeão
+  max_execucoes_mes  = 4            # teto contra laço de gatilhos
+  piso_absoluto      = por fatia    # não desce com o campeão; mudar exige decisão registrada
+  tolerancia_fatia, margem_promocao # fixadas antes; critério de não inferioridade (tópico 08, regra 39)
+  referencia_fixa    = primeiro campeão aprovado   # limita a perda acumulada entre promoções
   reserva_sem_filtro = 0.01         # 1% do tráfego sem filtro do modelo
 
 gatilho(evento):
   se evento em {agenda, lote_rotulos_suficiente, queda_desempenho, drift_confirmado}:
-    se agora - ultima_execucao >= intervalo_min_horas:
-      executar_pipeline()
+    com trava_unica("retreino", validade = duracao_maxima):      # sem trava livre: ignora o gatilho
+      se execucoes_no_mes >= max_execucoes_mes: alertar(dono); retornar
+      se agora - ultima_execucao < intervalo_min_horas: retornar
+      ultima_execucao = agora; execucoes_no_mes += 1             # gravado antes de treinar
+      executar_pipeline(gatilho = evento)
 
-executar_pipeline():
+executar_pipeline(gatilho):
   meta = abrir_registro(versao_codigo, parametros)
 
   # 1. dados
@@ -178,28 +183,33 @@ executar_pipeline():
   # 3. validação offline
   m_cand = avaliar(candidato, teste)
   m_camp = avaliar(campeao,   teste)                           # mesmo teste, mesma ordem
-  fatias = para cada f em fatias_criticas: avaliar(candidato, teste[f]) / avaliar(campeao, teste[f])
+  d      = diferenca_pareada(candidato, campeao, teste)        # intervalo por exemplo, no total e por fatia
+  d_ref  = diferenca_pareada(candidato, referencia_fixa, teste)
   checagens = {
-    melhor_ou_igual : m_cand >= m_camp + margem_promocao,
-    sem_regressao   : min(fatias) >= piso_fatia,
+    nao_inferior    : ic_inferior(d.total) >= -margem_promocao,
+    piso            : para toda fatia f: m_cand[f] >= piso_absoluto[f],
+    sem_regressao   : para toda fatia f: ic_inferior(d[f]) >= -tolerancia_fatia,   # fatia sem poder: pessoa decide
+    sem_erosao      : para toda fatia f: ic_inferior(d_ref[f]) >= -tolerancia_fatia,
     sanidade        : contrato_ok(candidato) e latencia_ok(candidato) e equivalencia_formato_ok,
     diferenca_pred  : divergencia(candidato, campeao, amostra) dentro_do_esperado
   }
-  registrar(meta, m_cand, m_camp, fatias, checagens, ponteiro_anterior = campeao.id)
+  registrar(meta, m_cand, m_camp, d, d_ref, checagens, ponteiro_anterior = campeao.id)
   se !todas(checagens): rejeitar(meta, motivo); retornar
 
   # 4. aprovação humana, se exigida pela política do domínio
-  se politica.exige_revisao: aguardar_aprovacao(meta)
+  se politica.exige_revisao e aguardar_aprovacao(meta, prazo) != APROVADO: rejeitar(meta, "não aprovado"); retornar
 
   # 5. exposição gradual
   publicar_em_sombra(candidato, duracao = D1)
-  se metricas_sombra_ok:
-    para fracao em [0.01, 0.05, 0.25, 1.0]:
-      rotear(fracao, candidato)
-      observar(duracao_do_degrau)
-      se metrica_producao_degradou(candidato, campeao): reverter_para(campeao.id); retornar
+  se !metricas_sombra_ok: rejeitar(meta, "sombra"); retornar
+  para fracao em [0.01, 0.05, 0.25, 1.0]:
+    rotear(fracao, candidato)
+    observar(duracao_do_degrau)
+    se metrica_producao_degradou(candidato, campeao): reverter_para(campeao.id); retornar
   promover(candidato)                                          # campeão anterior preservado
 ```
+
+Por que piso absoluto e referência fixa: se cada promoção pudesse perder 5% em relação ao campeão da vez, dez promoções seguidas deixariam a fatia com 0,95^10 ≈ 60% do valor inicial, todas aprovadas.
 
 Realimentação: a cada predição, registrar `(atributos_usados, pontuacao, decisao_final, exposicao, versao_do_modelo)`; o treino seguinte usa esse registro e o fluxo sem filtro, nunca só os exemplos que o campeão deixou passar.
 

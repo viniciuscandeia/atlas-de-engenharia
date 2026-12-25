@@ -79,7 +79,7 @@ Fora de escopo, com ponteiros: conexão em tempo real com o cliente (WebSocket, 
 34. **DEVE** guardar o estado de leitura por destinatário, nunca por dispositivo, e DEVE NÃO usar caixa local por dispositivo quando o produto é multi-dispositivo. Porque: caixa local mostra não lida em um aparelho o que já foi lida em outro.
 35. **DEVE** separar `visto` (a lista foi exibida; zera o contador de selo) de `lido` (o usuário abriu ou agiu) e `arquivado`. Porque: o selo do sino e o item individual têm semânticas diferentes; fundir os dois zera o selo sem o usuário ter lido ou mantém o selo para sempre.
 36. **DEVE** gravar primeiro no armazenamento e só depois publicar a mudança aos clientes conectados. Porque: se a publicação falhar, a reconciliação ao reconectar recupera o item; o inverso perde notificação.
-37. **DEVE** fazer o cliente reconciliar ao abrir e ao reconectar, enviando um cursor (maior identificador ou instante visto) e recebendo o delta, com limite por resposta e paginação depois. Porque: eventos em tempo real podem se perder; o servidor é a fonte da verdade.
+37. **DEVE** fazer o cliente reconciliar ao abrir e ao reconectar, enviando um cursor e recebendo o delta em ordem, com limite por resposta e paginação depois. O cursor DEVE ser uma sequência de alteração por usuário, que cobre item novo e mudança de estado; instante de criação não serve, porque itens empatam, chegam atrasados e não registram a leitura feita em outro dispositivo. Porque: eventos em tempo real podem se perder; o servidor é a fonte da verdade.
 38. **DEVE** atribuir um identificador único e estável a cada notificação *antes* de despachá-la a qualquer canal, e mapeá-lo aos identificadores que cada provedor devolver. Porque: é a base para deduplicar entre canais, correlacionar recibos e sincronizar leitura.
 39. **DEVE** definir retenção por categoria (por exemplo, 30 a 90 dias para informativas, maior para segurança e financeiras) com expiração e remoção em lote por job, apagando também as entradas de destinatário. Porque: a caixa cresce sem limite e a consulta de lista degrada.
 40. **DEVERIA** manter o contador de não lidos por consulta com índice parcial sobre `lido_em IS NULL` enquanto a ordem de grandeza permitir; passar a contador materializado só quando a contagem custar caro, e nesse caso incrementar e decrementar atomicamente, com recálculo periódico de reparo. Porque: o contador materializado ganha leitura barata, mas acumula deriva em corrida entre dispositivos e em falha parcial.
@@ -191,7 +191,8 @@ CREATE TABLE dispositivo (
 
 -- notificação (conteúdo, escrita uma vez)
 CREATE TABLE notificacao (
-  id            UUID PRIMARY KEY,            -- gerado antes de qualquer canal
+  id            UUID PRIMARY KEY,            -- determinístico: derivado do evento e da categoria
+  evento_id     VARCHAR(64) NOT NULL,
   categoria     VARCHAR(32) NOT NULL,
   payload       TEXT NOT NULL,               -- título, corpo, ação, versão do template
   criado_em     TIMESTAMP NOT NULL,
@@ -206,17 +207,23 @@ CREATE TABLE caixa_entrada (
   visto_em        TIMESTAMP,
   lido_em         TIMESTAMP,
   arquivado_em    TIMESTAMP,
+  seq             BIGINT NOT NULL,           -- sobe a cada criação ou mudança de estado do item
   PRIMARY KEY (usuario_id, notificacao_id)
 );
 CREATE INDEX cx_lista ON caixa_entrada (usuario_id, criado_em DESC);
+CREATE INDEX cx_delta ON caixa_entrada (usuario_id, seq, notificacao_id);
 CREATE INDEX cx_nao_lidas ON caixa_entrada (usuario_id) WHERE lido_em IS NULL;
+
+-- sequência por usuário, incrementada na transação que altera a caixa: a trava da linha
+-- faz a ordem de confirmação ser a ordem da sequência
+CREATE TABLE caixa_sequencia (usuario_id UUID PRIMARY KEY, ultima BIGINT NOT NULL);
 
 -- tentativa por canal (recibos, custo, deduplicação)
 CREATE TABLE entrega (
   notificacao_id UUID NOT NULL,
   usuario_id     UUID NOT NULL,
   canal          VARCHAR(16) NOT NULL,       -- push, sms, email, inbox
-  chave_idemp    VARCHAR(128) NOT NULL UNIQUE, -- evento:destinatario:canal
+  chave_idemp    VARCHAR(128) NOT NULL UNIQUE, -- evento:destinatario:canal (push: mais o dispositivo)
   estado         VARCHAR(16) NOT NULL,       -- aceito, enviado, entregue, falhou, desconhecido
   id_externo     VARCHAR(128),
   segmentos      INT,                        -- SMS
@@ -245,12 +252,12 @@ funcao tratar_resposta_push(dispositivo, resposta):
         reagendar(recuo_exponencial_com_jitter, ate = validade)
 
 funcao notificar(evento, usuario, categoria):
-    n = criar_notificacao(id = novo_uuid(), ...)
-    gravar caixa_entrada(usuario, n.id)               // 1) grava
+    n = criar_notificacao_se_ausente(id = id_derivado(evento.id, categoria), ...)   // reentrega acha a mesma
+    gravar caixa_entrada(usuario, n.id, seq = proxima_seq(usuario)) se ausente       // 1) grava
     publicar_para_clientes_conectados(usuario, n)     // 2) publica
     se permitido(usuario, categoria, 'push'):
         para cada d em dispositivos_ativos(usuario) com permissao == concedida:
-            enviar_push(d, n.id, texto_generico, validade = ttl(categoria),
+            enviar_push_uma_vez(chave = evento.id:usuario:push:d.id, d, n.id, texto_generico, validade = ttl(categoria),
                         prioridade = prio(categoria),
                         chave_colapso = colapso(categoria, evento))
     se categoria.escalona_para_sms:
@@ -258,19 +265,25 @@ funcao notificar(evento, usuario, categoria):
 
 funcao escalonar_sms(n_id, usuario):
     se caixa_entrada(usuario, n_id).visto_em ou lido_em nao nulo: retornar   // já visto
+    se agora() > n.expira_em: retornar
     num = normalizar_internacional(usuario.telefone)
+    se nao permitido(usuario, n.categoria, 'sms') ou suprimido('sms', num): retornar   // mesma avaliação do tópico 11
+    se em_silencio(usuario) e n.categoria nao e de seguranca:
+        reagendar(em = fim_do_silencio(usuario)); retornar
     se nao pais_permitido(num) ou excedeu_limite(num, faixa(num), origem) ou excedeu_teto_gasto():
         retornar
-    enviar_sms_uma_vez(chave = n_id + ':' + usuario + ':sms', texto = texto_basico)
+    enviar_sms_uma_vez(chave = n.evento_id + ':' + usuario + ':sms', texto = texto_basico)
 
 funcao marcar_tudo_lido(usuario, ate_instante):
-    atualizar caixa_entrada set lido_em = agora()
+    atualizar caixa_entrada set lido_em = agora(), seq = proxima_seq(usuario)
         onde usuario_id = usuario e lido_em nulo e criado_em <= ate_instante
     publicar_evento(usuario, 'estado_alterado')       // sincroniza demais dispositivos
 
 funcao reconectar(usuario, cursor):
-    retornar itens de caixa_entrada onde criado_em > cursor, limite 200
-    // cliente deduplica por id e usa paginação para o restante
+    // cursor = (seq, notificacao_id) do último item recebido; traz itens novos e mudanças de estado
+    retornar itens de caixa_entrada onde (seq, notificacao_id) > cursor,
+        ordem seq, notificacao_id, limite 200
+    // cliente aplica por id (o mais recente vence) e repete enquanto a página vier cheia
 ```
 
 ## Referências

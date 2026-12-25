@@ -769,7 +769,7 @@ export const armazenamentoDeObjetos = {
       title: 'Sem passar pelo App',
       body: [
         'Falta decidir como a foto entra e sai. Se passar pelo App, cada envio de 3 MB (até 8 MB), vindo de um celular com sinal fraco, prende uma instância do começo ao fim, só para repassar um arquivo que o App nem precisa ler.',
-        'No **envio direto**, o App só dá a permissão: confere quem é o cliente e devolve um **link assinado** de escrita, válido por 15 minutos e só para aquele nome de arquivo. O celular manda a foto direto ao armazenamento de objetos e depois avisa o App, que grava os metadados.',
+        'No **envio direto**, o App só dá a permissão: confere quem é o cliente e devolve um **link assinado** de escrita, válido por 15 minutos e só para aquele nome de arquivo. Antes de dar o link, o App já grava os metadados como pendentes. O celular manda a foto direto ao armazenamento de objetos, e o App confere lá se ela chegou antes de marcá-la como pronta, mesmo que o aviso do celular se perca.',
         'Na saída, o mesmo caminho ao contrário. Quem quer ver a foto pede ao App; o App confere a autorização (é o dono da encomenda ou alguém da cozinha?) e só então devolve um link assinado de leitura, de poucos minutos. O armazenamento não é público: sem link, nada sai de lá.',
       ],
       conceitos: [

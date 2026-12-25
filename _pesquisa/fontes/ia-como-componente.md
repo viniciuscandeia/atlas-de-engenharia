@@ -5,7 +5,7 @@ resumo: "URLs abertas na pesquisa do assunto, agrupadas por tipo, com os tópico
 ---
 # Fontes do assunto ia-como-componente
 
-Total de URLs únicas: 237. Tópicos referenciados por número (arquivos em `assuntos/ia-como-componente/`). Páginas de livros marcadas como resumo, descrição ou resenha não tiveram o texto integral aberto.
+Total de URLs únicas: 247. Tópicos referenciados por número (arquivos em `assuntos/ia-como-componente/`). Páginas de livros marcadas como resumo, descrição ou resenha não tiveram o texto integral aberto.
 
 ## Livros (25)
 
@@ -85,7 +85,7 @@ Total de URLs únicas: 237. Tópicos referenciados por número (arquivos em `ass
   - Tópicos: 29
   - Embasa: Huyen cap. 9: não aberto (403), citado por conhecimento consolidado
 
-## Artigos (88)
+## Artigos (89)
 
 - <http://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf>
   - Tópicos: 12
@@ -225,6 +225,9 @@ Total de URLs únicas: 237. Tópicos referenciados por número (arquivos em `ass
 - <https://arxiv.org/abs/2310.03714>
   - Tópicos: 05
   - Embasa: Pipelines declarativos e otimização por métrica
+- <https://arxiv.org/abs/2310.06816>
+  - Tópicos: 11, 25
+  - Embasa: Inversão de embeddings: recuperação literal de 92% das entradas de 32 tokens
 - <https://arxiv.org/abs/2310.08560>
   - Tópicos: 15
   - Embasa: MemGPT: contexto virtual e hierarquia de memória
@@ -352,7 +355,7 @@ Total de URLs únicas: 237. Tópicos referenciados por número (arquivos em `ass
   - Tópicos: 17
   - Embasa: Níveis de automação de Parasuraman, Sheridan e Wickens (parcial)
 
-## Blogs (51)
+## Blogs (53)
 
 - <https://anthropic.com/engineering/claude-code-auto-mode>
   - Tópicos: 17
@@ -381,6 +384,9 @@ Total de URLs únicas: 237. Tópicos referenciados por número (arquivos em `ass
 - <https://eugeneyan.com/writing/system-design-for-discovery/>
   - Tópicos: 11, 32
   - Embasa: Arquitetura offline/online e dois estágios / Offline/online, estágios, repositório de atributos e desvio treino-serviço
+- <https://hamel.dev/blog/posts/evals-faq/>
+  - Tópicos: 09
+  - Embasa: Correção da taxa pelo erro do juiz, tamanhos de amostra
 - <https://hamel.dev/blog/posts/evals/>
   - Tópicos: 06, 07, 08, 10, 23, 31
   - Embasa: Evals por tarefa, quando ajustar fino, dados a partir de traços / Métricas junto às versões de prompts, evals a cada mudança / Níveis de avaliação, asserções, dados sintéticos, manutenção / Traços, leitura de dados reais, calibração do avaliador / Reduzir atrito para olhar dados, rótulos binários, traces / Ausência de evals como causa-raiz, três níveis
@@ -462,6 +468,9 @@ Total de URLs únicas: 237. Tópicos referenciados por número (arquivos em `ass
 - <https://workos.com/blog/approval-fatigue-agent-governance.md>
   - Tópicos: 17
   - Embasa: Fadiga de aprovação, portões por consequência, métricas
+- <https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues>
+  - Tópicos: 07
+  - Embasa: Relatório de três defeitos de infraestrutura em 2025, sem troca de versão
 - <https://www.anthropic.com/engineering/building-effective-agents>
   - Tópicos: 13, 14, 16, 17, 31
   - Embasa: Interface agente-computador, poka-yoke / Fluxos vs agentes, 5 padrões, parada, guardrails / Workflows vs agentes, paralelização, avaliador-otimizador / Checkpoints humanos, condições de parada, sandbox / Workflows vs agentes, ordem de complexidade, antipadrões
@@ -508,7 +517,7 @@ Total de URLs únicas: 237. Tópicos referenciados por número (arquivos em `ass
   - Tópicos: 27
   - Embasa: Serving em lote/online, feature store, empacotamento, rollout
 
-## Sites e guias (73)
+## Sites e guias (80)
 
 - <https://a2a-protocol.org/latest/topics/what-is-a2a/>
   - Tópicos: 16
@@ -588,6 +597,9 @@ Total de URLs únicas: 237. Tópicos referenciados por número (arquivos em `ass
 - <https://en.wikipedia.org/wiki/Inter-rater_reliability>
   - Tópicos: 09
   - Embasa: Medidas de concordância entre avaliadores e limitações
+- <https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng>
+  - Tópicos: 30
+  - Embasa: Datas de aplicação do regulamento europeu de IA após a alteração de 2026 (texto oficial)
 - <https://genai.owasp.org/llm-top-10/>
   - Tópicos: 19, 31
   - Embasa: Riscos OWASP LLM 2025 mitigados por guardrails (só títulos) / OWASP Top 10 LLM 2025
@@ -606,6 +618,18 @@ Total de URLs únicas: 237. Tópicos referenciados por número (arquivos em `ass
 - <https://github.com/open-telemetry/semantic-conventions-genai>
   - Tópicos: 23
   - Embasa: Convenções semânticas de IA generativa (em desenvolvimento)
+- <https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/registry/metrics/>
+  - Tópicos: 23
+  - Embasa: Métricas de duração, TTFT e tempo por token
+- <https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/registry/spans/gen_ai.client.inference.md>
+  - Tópicos: 23
+  - Embasa: Atributos do span de inferência, conteúdo opt-in, tokens e cache
+- <https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/registry/spans/gen_ai.client.invoke_agent.md>
+  - Tópicos: 23
+  - Embasa: Span de invocação de agente, aviso contra contagem dupla de tokens
+- <https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/registry/spans/gen_ai.execute_tool.md>
+  - Tópicos: 23
+  - Embasa: Span de execução de ferramenta, argumentos e resultado sensíveis
 - <https://github.com/pgvector/pgvector>
   - Tópicos: 11
   - Embasa: Parâmetros, pós-filtro, quantização, limites de dimensão
@@ -630,7 +654,13 @@ Total de URLs únicas: 237. Tópicos referenciados por número (arquivos em `ass
 - <https://ml-ops.org/content/mlops-principles>
   - Tópicos: 26, 28
   - Embasa: Versionamento, testes, reprodutibilidade, monitoramento / Checagem de esquema, idade do modelo, gatilhos de retreino
-- <https://modelcontextprotocol.io/specification/2025-06-18/server/tools>
+- <https://modelcontextprotocol.io/specification/2025-11-25/basic/security_best_practices>
+  - Tópicos: 18
+  - Embasa: Audiência do token, repasse proibido
+- <https://modelcontextprotocol.io/specification/2025-11-25/changelog>
+  - Tópicos: 13
+  - Embasa: Erro de validação de entrada como erro de execução
+- <https://modelcontextprotocol.io/specification/2026-07-28/server/tools>
   - Tópicos: 13
   - Embasa: Protocolo de ferramentas, canais de erro, esquema de saída, segurança
 - <https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf>
@@ -682,7 +712,7 @@ Total de URLs únicas: 237. Tópicos referenciados por número (arquivos em `ass
   - Tópicos: 03
   - Embasa: Motivos de término e tratamento de recusa/truncamento
 - <https://platform.claude.com/docs/en/build-with-claude/prompt-caching>
-  - Tópicos: 21
+  - Tópicos: 05, 21, 25
   - Embasa: Reaproveitamento de prefixo, invalidação, multiplicadores, TTL
 - <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices>
   - Tópicos: 05
@@ -693,21 +723,21 @@ Total de URLs únicas: 237. Tópicos referenciados por número (arquivos em `ass
 - <https://platform.claude.com/docs/en/build-with-claude/streaming>
   - Tópicos: 03
   - Embasa: Eventos de fluxo, erros no meio do fluxo, saídas longas
+- <https://platform.claude.com/docs/en/build-with-claude/structured-outputs>
+  - Tópicos: 04
+  - Embasa: Exceções à garantia de forma: recusa e corte por limite
+- <https://platform.claude.com/docs/en/build-with-claude/thinking>
+  - Tópicos: 03
+  - Embasa: Raciocínio nativo: limite de saída, blocos, parâmetros de amostragem
 - <https://qdrant.tech/documentation/tutorials-operations/embedding-model-migration/>
   - Tópicos: 11
   - Embasa: Migração de modelo azul-verde
-- <https://raw.githubusercontent.com/open-telemetry/semantic-conventions-genai/main/docs/gen-ai/client-inference.md>
-  - Tópicos: 23
-  - Embasa: Atributos do span de inferência, conteúdo opt-in, tokens e cache
-- <https://raw.githubusercontent.com/open-telemetry/semantic-conventions-genai/main/docs/gen-ai/client-invoke-agent.md>
-  - Tópicos: 23
-  - Embasa: Span de invocação de agente, aviso contra contagem dupla de tokens
-- <https://raw.githubusercontent.com/open-telemetry/semantic-conventions-genai/main/docs/gen-ai/execute-tool.md>
-  - Tópicos: 23
-  - Embasa: Span de execução de ferramenta, argumentos e resultado sensíveis
-- <https://raw.githubusercontent.com/open-telemetry/semantic-conventions-genai/main/docs/gen-ai/gen-ai-metrics.md>
-  - Tópicos: 23
-  - Embasa: Métricas de duração, TTFT e tempo por token
+- <https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=2487262>
+  - Tópicos: 30
+  - Embasa: PL 2338/2023 em tramitação
+- <https://www.gov.br/anpd/pt-br/assuntos/regulacao/agenda-regulatoria-1>
+  - Tópicos: 30
+  - Embasa: Regulamentação do art. 20 da LGPD em andamento
 - <https://www.microsoft.com/en-us/haxtoolkit/library/>
   - Tópicos: 24
   - Embasa: Lista das 18 diretrizes com títulos

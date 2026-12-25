@@ -33,7 +33,7 @@ Resolvem o problema de **acoplar três preocupações que mudam em ritmos difere
 ## Regras
 
 1. **DEVE** definir, para cada camada, por escrito: finalidade, garantias, transformações permitidas e proibidas, leitores permitidos e responsável. Porque: camada sem contrato vira pasta; consumidores passam a assumir garantias que ninguém oferece.
-2. **DEVE** manter a camada bruta como cópia fiel da origem, **somente de acréscimo** (sem atualização nem exclusão no lugar), com metadados de carga (identificador do lote, instante de ingestão, origem, nome do arquivo ou posição no log). Porque: ela é a única base para auditoria, correção de erros de transformação e reprocessamento.
+2. **DEVE** manter a camada bruta como cópia fiel da origem, **somente de acréscimo** (sem atualização nem exclusão no lugar), com metadados de carga (identificador do lote, instante de ingestão, origem, nome do arquivo ou posição no log). Exceção: eliminação por direito do titular ou fim de prazo, feita por descarte de chave por titular, carga esquecível ou regravação das partições afetadas com expiração dos instantâneos dentro do prazo do pedido (ver [propagação da exclusão e eliminação definitiva](../ciclo-de-vida-dos-dados/07-propagacao-da-exclusao-e-eliminacao-definitiva.md)). O reprocessamento aplica antes o registro de eliminações, para não trazer de volta o que foi eliminado. Porque: ela é a única base para auditoria, correção de erros de transformação e reprocessamento.
 3. **DEVE** aplicar na camada bruta, no máximo, mudanças que não alterem o significado: envelope de metadados, particionamento por data de ingestão, compactação. Tipos fracos (texto, semiestruturado) são aceitáveis. Porque: qualquer correção ou coerção na entrada destrói a prova do que a origem enviou e pode rejeitar dado que depois seria útil.
 4. **DEVE** definir um prazo de retenção explícito para o bruto, decidido por exigência de auditoria, custo e necessidade de reprocessamento histórico, e registrá-lo como política. Porque: "para sempre" e "sem decisão" têm o mesmo efeito, custo crescente sem dono. A política de retenção e expurgo em si está em [../ciclo-de-vida-dos-dados/](../ciclo-de-vida-dos-dados/).
 5. **DEVE** tornar cada camada **reconstruível** a partir da anterior por código determinístico e reexecutável (mesma entrada, mesma saída). Porque: sem isso, correções e preenchimentos retroativos viram intervenção manual; veja [./07-backfill-e-reprocessamento.md](./07-backfill-e-reprocessamento.md).
@@ -71,7 +71,7 @@ Resolvem o problema de **acoplar três preocupações que mudam em ritmos difere
 | A mesma tabela tratada é pedida por consumidores externos à equipe | Promovê-la à curada com contrato (pode ser quase idêntica) | Recusar acesso direto |
 | Preciso corrigir um erro de regra de negócio | Reprocessar da tratada (ou da bruta, se o erro for de limpeza) para a curada | Nunca editar a curada à mão |
 
-> Nota (posição minoritária): parte da literatura recente trata a camada bruta como **não imutável**, só acrescentada e com histórico retido; e plataformas com recursos de viagem no tempo ou de exclusão por conformidade (por exemplo, atender solicitação de apagamento) exigem **exceções controladas** à imutabilidade. Adote "imutável por padrão, exceções documentadas e auditadas" e não "mutável por conveniência".
+> Nota (posição minoritária): parte da literatura recente trata a camada bruta como **não imutável**, só acrescentada e com histórico retido. Adote "imutável por padrão", com a eliminação obrigatória da regra 2 como única exceção, documentada e auditada, e não "mutável por conveniência".
 
 > Nota (posição minoritária): a tradição de data warehouse mais rígida defende a área de preparação como **totalmente fechada** a usuários; a prática de lago aberto permite leitura da camada tratada. A recomendação aqui é o meio-termo: bruto fechado; tratado só para engenharia e exploração controlada; consumo só pela curada.
 
@@ -85,7 +85,7 @@ Resolvem o problema de **acoplar três preocupações que mudam em ritmos difere
 - [ ] O número de camadas é o mínimo que satisfaz as garantias; cada camada extra tem justificativa registrada.
 - [ ] A convenção de nomes mostra camada e origem; a separação é reforçada por permissão de acesso.
 - [ ] O bruto é só de acréscimo, tem metadados de carga e política de retenção definida e aprovada.
-- [ ] Existe tratamento para dado sensível (mascaramento na promoção ao tratado, acesso mínimo ao bruto) e para pedidos de apagamento.
+- [ ] Existe tratamento para dado sensível (mascaramento na promoção ao tratado, acesso mínimo ao bruto) e mecanismo de eliminação por titular que alcança o bruto e seus instantâneos.
 - [ ] A regra de promoção entre camadas está definida: quem executa, quais verificações, o que acontece em falha.
 - [ ] Está decidido onde ficam limpeza (tratada), conformação de chaves (tratada), regra de negócio (curada) e histórico dimensional (curada).
 - [ ] A camada curada tem contrato e é a única exposta a consumidores.
@@ -109,7 +109,7 @@ Resolvem o problema de **acoplar três preocupações que mudam em ritmos difere
 |---|---|
 | Painéis e aplicações leem a camada tratada ou intermediária | Promover o que é necessário à curada com contrato; revogar leitura |
 | Dado é limpo e corrigido na entrada do bruto, sem cópia fiel | Reingerir sem alterar; mover a limpeza para a promoção ao tratado |
-| Tabelas do bruto são atualizadas ou apagadas no lugar | Restaurar acréscimo apenas; exceção só por processo auditado |
+| Tabelas do bruto são atualizadas ou apagadas no lugar | Restaurar acréscimo apenas; exceção só para eliminação obrigatória, por processo auditado (regra 2) |
 | Regra de negócio espalhada em vários marts com resultados diferentes | Centralizar na camada curada ou na camada semântica; um ponto de definição por conceito |
 | Camada tratada com junções e agregações | Mover para intermediário ou curada; manter a tratada uma a uma com a origem |
 | Seis ou mais camadas com nomes parecidos e cópias entre elas | Colapsar para o mínimo; remover cópias sem consumidor; registrar critério de cada camada que fica |
@@ -127,7 +127,7 @@ Resolvem o problema de **acoplar três preocupações que mudam em ritmos difere
 Fluxo de pedidos de uma origem transacional até um mart de consumo.
 
 ```text
-ORIGEM: tabela pedidos (id, cliente, valor_centavos, criado_em_texto, status_codigo)
+ORIGEM: tabela pedidos (id, cliente, valor_centavos, moeda, criado_em_texto, status_codigo)
 
 [ pouso ]  lote_2026-12-02_0300.arquivo            -- ciclo de vida curto, só processo de ingestão
 
@@ -135,13 +135,14 @@ ORIGEM: tabela pedidos (id, cliente, valor_centavos, criado_em_texto, status_cod
   tabela pedidos
     payload_original   (cópia fiel, tipos fracos)
     lote_id, ingerido_em, arquivo_origem           -- metadados de carga
-  regras: só INSERT; nenhum leitor analítico; retenção N meses
+  regras: só INSERT, salvo eliminação obrigatória; nenhum leitor analítico; retenção N meses
 
 [ tratado ] esquema tratado_origem_a
   tabela origem_a__pedidos                          -- 1 para 1 com a origem, mesma granularidade
     pedido_id       = cast(payload.id)
     cliente_id      = cast(payload.cliente)
-    valor           = payload.valor_centavos / 100
+    valor_centavos  = cast(payload.valor_centavos as inteiro)   -- nunca dividir: a divisão pode virar ponto flutuante
+    moeda           = payload.moeda
     criado_em       = parse_utc(payload.criado_em_texto)
     status_codigo   = payload.status_codigo         -- sem tradução de negócio
     lote_id, ingerido_em
@@ -156,7 +157,7 @@ ORIGEM: tabela pedidos (id, cliente, valor_centavos, criado_em_texto, status_cod
   tabela pedidos   (granularidade: 1 linha por pedido)
     pedido_id, cliente_id, criado_em
     status_negocio  = traduzir(status_codigo)       -- regra de negócio, definida AQUI uma vez
-    valor_total, quantidade_itens, eh_pedido_pago
+    valor_total_centavos, moeda, quantidade_itens, eh_pedido_pago
   contrato: esquema, significado, frescor <= 2h, responsável, aviso de mudança
 
 CONSUMIDORES: leem somente curado_vendas.*

@@ -101,7 +101,7 @@ Valores aproximados, de tabelas das referências; usar para dimensionar, não pa
 **Ao revisar**
 - [ ] A consulta faz as duas fases (filtro por faixas, refinamento exato)?
 - [ ] O número de faixas por consulta é limitado e medido (p95, máximo)?
-- [ ] Há teste com ponto junto à borda de célula, no equador, no meridiano de origem, no antimeridiano e perto dos polos?
+- [ ] Há teste contra força bruta com ponto a 1 m da borda leste e oeste da célula, em latitude 0°, ≥ 45° e ≥ 80°, no meridiano de origem, no antimeridiano e com o polo dentro do círculo?
 - [ ] A consulta por raio inclui vizinhas e o k cobre o raio com a margem da célula?
 - [ ] Coordenadas fora de domínio são rejeitadas antes de codificar?
 - [ ] A ordem latitude/longitude é a mesma em gravação, consulta e testes?
@@ -174,18 +174,24 @@ função buscar_na_regiao(regiao):
         candidatos += consultar("SELECT * FROM ponto WHERE cel_folha BETWEEN a AND b")
     retornar [p para p em candidatos se contem(regiao, ponto(p.lat, p.lon))]  // refinamento
 
-// Proximidade: anel de vizinhas com margem pela borda
+// Proximidade: célula do ponto e vizinhas, no nível mais fino que ainda cobre o raio
 função buscar_por_raio(lat, lon, raio_m):
-    nivel = menor_nivel_cuja_aresta_maior_ou_igual(raio_m)
+    validar(-90 <= lat <= 90 e -180 <= lon <= 180 e raio_m > 0)
+    lat_max = |lat| + em_graus(raio_m)              // latitude mais desfavorável do círculo
+    // nível cresce quando a célula encolhe: quer-se o MAIOR nível que satisfaz a condição
+    nivel = maior nivel com menor_dimensao_metrica(nivel, lat_max) >= raio_m
+    se lat_max >= 90 ou nivel não existe:           // círculo contém polo, ou raio maior que a célula mais grossa
+        retornar buscar_na_regiao(circulo(lat, lon, raio_m))
     centro = celula_no_nivel(lat, lon, nivel)
-    celulas = centro + todas_as_vizinhas(centro)    // 9 em grade quadrada; 3x3 cobre o raio
+    celulas = centro + vizinhas(centro)             // até 9 em grade quadrada; dá a volta no antimeridiano
+                                                    // (coluna módulo total de colunas) e troca de face no cubo
     candidatos = consultar_faixas(celulas)
     retornar [p para p em candidatos se distancia(lat, lon, p.lat, p.lon) <= raio_m]
 ```
 
 Para a grade hexagonal, o passo `faixas` não vale como intervalo de descendentes (a contenção é aproximada): grave a célula na resolução de consulta e consulte por igualdade em um conjunto de células (centro mais anel de k), ou grave o ponto em uma resolução fixa e use o anel de k dessa resolução.
 
-Para dimensionar o anel: se a célula tem aresta `L` e o raio é `R`, usar vizinhas em distância de `ceil(R / L)` células cobre o círculo (mais folga para o ponto não estar no centro). Escolher o nível de modo que `L` seja da ordem de `R`.
+Para dimensionar o anel: `L` é a **menor dimensão métrica** da célula na latitude mais alta alcançada pelo círculo, não a nominal da tabela. Na grade em graus, `L = largura no equador × cos φ`: 84% da largura a 33° e metade a 60°. Com raio `R`, o anel de `ceil(R / L)` células cobre o círculo, onde quer que o ponto esteja dentro da célula. Escolher o nível de modo que `L` seja da ordem de `R`.
 
 ## Referências
 

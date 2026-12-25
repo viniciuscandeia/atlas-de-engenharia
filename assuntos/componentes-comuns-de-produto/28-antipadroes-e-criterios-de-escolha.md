@@ -135,7 +135,7 @@ Cada item: sintoma em produção, causa, saída sem parar o produto.
 
 - **Sintomas:** o saldo não bate com a soma do que o cliente fez; corrigir um erro significa alterar o número e perder o motivo; duas operações simultâneas sobrescrevem uma à outra; estorno e disputa não têm onde se apoiar; auditoria e conciliação pedem "de onde veio este valor?" e ninguém sabe.
 - **Causa:** guardar o resultado em vez dos fatos. Atualização do tipo "ler, somar, gravar" é também uma condição de corrida. Ver [razão de partidas dobradas](./18-razao-contabil-de-partidas-dobradas.md) e [concorrência e estado](../concorrencia-e-estado/).
-- **Saída:** (1) crie a tabela de lançamentos imutáveis (valor, moeda, direção, causa, chave de idempotência, tempo); (2) faça cada operação gravar lançamento e atualizar o saldo derivado na mesma transação; (3) gere um lançamento de abertura que reproduza o saldo atual e rotule-o como migração; (4) reconcilie diariamente saldo derivado versus soma dos lançamentos, e investigue as diferenças; (5) depois de estável, torne a coluna somente leitura e então derive-a por visão. Ver [conciliação](./24-conciliacao-financeira-e-reconhecimento-de-receita.md) e [tempo, dinheiro e identificadores](../tempo-dinheiro-e-identificadores/).
+- **Saída:** (1) crie a tabela de lançamentos imutáveis (valor, moeda, direção, causa, chave de idempotência, tempo); (2) faça cada operação gravar lançamento e atualizar o saldo derivado na mesma transação; (3) com todas as escritas já nesse caminho, e com a linha da conta bloqueada, insira por conta um lançamento de abertura igual ao saldo atual menos a soma dos lançamentos que já existem, rotulado como migração; (4) reconcilie diariamente saldo derivado versus soma dos lançamentos, e investigue as diferenças; (5) depois de estável, torne a coluna somente leitura e então derive-a por visão. Ver [conciliação](./24-conciliacao-financeira-e-reconhecimento-de-receita.md) e [tempo, dinheiro e identificadores](../tempo-dinheiro-e-identificadores/).
 
 ### A9. Estado de assinatura duplicado e divergente
 
@@ -221,7 +221,7 @@ Cada passo deve ser reversível até o 6. Antipadrões que alteram dados (A8, A9
 | Saldo não bate com a soma; correções sem motivo registrado | A8: lançamentos imutáveis, saldo derivado, reconciliação diária |
 | Assinatura ativa de um lado e cancelada de outro | A9: máquina de estados única, entitlement derivado, reconciliação |
 | Atualizações manuais no banco por suporte, sem trilha | A10: ações nomeadas e auditadas, acesso de emergência com prazo |
-| Cada posição de GPS gravada no banco transacional, ou cluster de proximidade dedicado sem medição | Índice espacial do banco para cadastro; posição corrente em índice em memória com TTL (ver [29](./31-busca-geoespacial-e-proximidade.md)) |
+| Cada posição de GPS gravada no banco transacional, ou cluster de proximidade dedicado sem medição | Índice espacial do banco para cadastro; posição corrente em índice em memória com TTL (ver [31](./31-busca-geoespacial-e-proximidade.md)) |
 | Tecnologia nova adotada "porque é melhor" sem custo operacional medido | Orçamento de inovação: alternativa com o que já existe, depois decisão registrada |
 | Componente comprado sem como sair | Exigir exportação completa e porta do domínio antes de adotar |
 | Tudo construído no estágio máximo antes de haver usuários | Parar em E1 e usar sinais de passagem; evitar custo de atraso e de carregamento |
@@ -263,12 +263,12 @@ função registrar(conta, valor, causa, chave):
   confirmar transação
 
 rotina reconciliar() diária:
-  para cada conta:
-    soma = SELECT SUM(valor_minimo) FROM lancamento WHERE conta_id = c
+  para cada (conta, moeda), lendo soma e saldo no mesmo snapshot:
+    soma = SELECT SUM(valor_minimo) FROM lancamento WHERE conta_id = c AND moeda = m
     se soma != saldo_derivado.valor_minimo: alertar e abrir caso de revisão
 ```
 
-Migração de A8 com o produto no ar: criar `lancamento`; inserir um lançamento de abertura por conta igual ao saldo atual (causa = "migração"); passar escritas a usar `registrar`; executar `reconciliar` até zero divergências; então proibir escrita direta na coluna antiga.
+Migração de A8 com o produto no ar: criar `lancamento`; passar **todas** as escritas a usar `registrar` e proibir a escrita direta na coluna antiga; depois, por conta e moeda, com a linha do saldo bloqueada, inserir a abertura no valor `saldo_derivado - SUM(lancamentos)` (causa = "migração"), direto em `lancamento`, sem passar por `registrar`, que somaria o valor ao saldo outra vez; executar `reconciliar` até zero divergências. Conferência: saldo 100, crédito de 10 já por `registrar` (saldo 110, soma 10), abertura de 100, soma 110.
 
 ## Referências
 

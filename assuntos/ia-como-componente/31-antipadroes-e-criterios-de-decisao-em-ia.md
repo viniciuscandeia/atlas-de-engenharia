@@ -17,18 +17,17 @@ Este tópico é a síntese transversal do assunto. Não detalha as técnicas: ap
 
 **Dívida técnica específica de IA.** Além da dívida comum de código, sistemas com aprendizado acumulam dívida em: erosão de fronteiras entre módulos, emaranhamento (mudar uma entrada altera todas as outras), laços de retroalimentação ocultos, consumidores não declarados da saída do modelo, dependências de dados instáveis, excesso de configuração e mudanças do mundo externo. Em sistemas com modelo de linguagem, o equivalente prático são prompts acoplados a uma versão de modelo, saídas consumidas sem contrato e dependência de comportamento não documentado do provedor.
 
-**Escada de complexidade.** Cada degrau custa tipicamente uma ordem de grandeza a mais de esforço e de superfície de falha que o anterior. Só se sobe quando uma avaliação mostra que o degrau atual não atende:
+**Escada de complexidade.** Cada degrau aumenta o esforço e a superfície de falha. A avaliação ([08](./08-avaliacao-de-sistemas-de-ia.md)) não é degrau: é pré-requisito de todos, inclusive do primeiro. Só se sobe quando ela mostra que o degrau atual não atende:
 
 1. Sem IA: regra, consulta, heurística, algoritmo clássico (ver [01](./01-fundamentos-de-ia-como-componente.md)).
 2. Uma chamada ao modelo, com prompt bem projetado, exemplos e saída estruturada ([04](./04-saidas-estruturadas-e-validacao-de-respostas.md), [05](./05-engenharia-de-prompts-e-de-contexto.md)).
-3. Avaliação e coleta de dados ([08](./08-avaliacao-de-sistemas-de-ia.md)).
-4. Recuperação de conhecimento externo ([12](./12-geracao-aumentada-por-recuperacao.md)).
-5. Fluxo fixo de várias etapas (encadeamento, roteamento, paralelização) com ferramentas ([13](./13-uso-de-ferramentas-por-modelos.md)).
-6. Agente com laço autônomo ([14](./14-arquiteturas-de-agentes.md)).
-7. Vários agentes ([16](./16-sistemas-multiagente.md)).
-8. Ajuste fino e hospedagem própria ([06](./06-escolha-e-adaptacao-de-modelos.md)).
+3. Recuperação de conhecimento externo ([12](./12-geracao-aumentada-por-recuperacao.md)).
+4. Fluxo fixo de várias etapas (encadeamento, roteamento, paralelização) com ferramentas ([13](./13-uso-de-ferramentas-por-modelos.md)).
+5. Agente com laço autônomo ([14](./14-arquiteturas-de-agentes.md)).
+6. Vários agentes ([16](./16-sistemas-multiagente.md)).
+7. Ajuste fino e hospedagem própria ([06](./06-escolha-e-adaptacao-de-modelos.md)).
 
-A ordem entre os degraus 4 e 8 não é rígida (o ajuste fino pode vir antes de agentes quando o problema é de formato ou estilo, não de conhecimento), mas a regra é invariável: **nenhum degrau sem medição que justifique**.
+A ordem entre os degraus 3 e 7 não é rígida (o ajuste fino pode vir antes de agentes quando o problema é de formato ou estilo, não de conhecimento), mas a regra é invariável: **nenhum degrau sem medição que justifique**.
 
 ## Regras
 
@@ -49,7 +48,7 @@ A ordem entre os degraus 4 e 8 não é rígida (o ajuste fino pode vir antes de 
 15. **EVITAR** ajuste fino antes de esgotar prompt, exemplos e recuperação. Porque: exige dados anotados, avaliação própria e, em geral, hospedagem; para conhecimento novo, a recuperação é mais barata e atualizável.
 16. **EVITAR** treinar modelo do zero quando modelos existentes servem. Porque: custo e risco desproporcionais ao ganho na enorme maioria dos casos.
 17. **EVITAR** prompt monolítico com milhares de tokens cobrindo todos os casos. Porque: piora casos simples e é impossível de avaliar por partes; prefira prompts curtos com responsabilidade única.
-18. **EVITAR** probabilidades internas do modelo como indicador de correção. Porque: não correspondem de forma confiável à veracidade.
+18. **EVITAR** probabilidade ou confiança do modelo como indicador de correção **sem calibração medida no próprio tráfego**. Porque: sem essa medida ela não corresponde de forma confiável à veracidade; calibrada, serve de limiar em [guardrails](./19-guardrails-de-entrada-e-saida.md), cascata e interface.
 19. **EVITAR** adicionar IA para parecer moderno ou terceirizar a escolha de casos de uso a "ideias de toda a empresa". Porque: gera muitas aplicações pequenas, de baixo retorno e alto custo de manutenção; priorize por retorno esperado.
 
 ## Decisões
@@ -155,15 +154,15 @@ Registro de decisão e porta de liberação para uma funcionalidade "resumir cha
 decisao: resumo-de-chamado
 degrau_atual: 2  # uma chamada, saída estruturada
 evidencia_degrau_1: regra de extração cobre 38% dos chamados (amostra 500)
-meta: qualidade >= 0.90 aprovação humana em 200 casos; p95 < 3s; custo < X por chamado
-subir_para_degrau_4_se: falhas por conhecimento ausente > 15% na suíte
+meta: aprovação humana 0.90, margem 0.02, em 900 casos; p95 < 3s; custo < X por chamado
+subir_para_degrau_3_se: falhas por conhecimento ausente > 15% na suíte
 subir_para_agente_se: (nunca previsto; passos são fixos)
 versao_modelo: fixada
 revisar_quando: troca de versão do modelo, aumento de custo > 20%
 
 porta_de_liberacao(candidata):
   passou_suite = rodar_suite(candidata, conjunto_validacao_separado)
-  se passou_suite.qualidade < meta.qualidade -> bloquear
+  se ic_inferior(passou_suite.qualidade) < meta.qualidade - meta.margem -> bloquear   # não demonstrada
   se passou_suite.casos_adversos_falhos > 0   -> bloquear
   se candidata.versao_modelo nao fixada       -> bloquear
   se fallback_testado == falso                -> bloquear
@@ -171,6 +170,8 @@ porta_de_liberacao(candidata):
   liberar_gradual(1%, 10%, 50%, 100%) monitorando qualidade_online, custo, latencia
   em violacao de limiar -> reverter para versao_anterior
 ```
+
+Por que 900 casos: com 200, o intervalo de 95% em torno de 0,90 tem cerca de ±4 pontos; para ±2 pontos são precisos perto de 860. Uma candidata que só empata com a meta ainda é bloqueada em parte das vezes: dimensione conforme [08](./08-avaliacao-de-sistemas-de-ia.md), regras 39 e 41.
 
 ## Referências
 

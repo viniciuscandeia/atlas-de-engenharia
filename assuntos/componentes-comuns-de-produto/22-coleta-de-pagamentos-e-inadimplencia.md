@@ -14,8 +14,8 @@ relacionados: [componentes-comuns-de-produto/18-razao-contabil-de-partidas-dobra
 **Entidades.**
 
 - **Obrigação**: o que se quer cobrar (referência ao documento de cobrança, valor, moeda, vencimento).
-- **Intenção de pagamento** (*payment intent*): a tentativa lógica de receber uma obrigação. Sobrevive a várias tentativas técnicas. É a âncora de idempotência e de rastreabilidade.
-- **Tentativa** (*attempt*): uma chamada concreta ao provedor com um meio de pagamento. Uma intenção tem N tentativas.
+- **Intenção de pagamento** (*payment intent*): a tentativa lógica de receber uma obrigação. Sobrevive a várias tentativas. É a âncora de rastreabilidade e de exclusão: no máximo uma tentativa aberta por vez.
+- **Tentativa** (*attempt*): uma chamada concreta ao provedor com um meio de pagamento. Uma intenção tem N tentativas, uma após a outra. É a unidade de idempotência diante do provedor: cada tentativa tem registro e chave próprios, e repetir a chamada da mesma tentativa reusa a chave.
 - **Meio de pagamento**: cartão, débito em conta, boleto, transferência instantânea, carteira digital. Guardado como **token opaco**, nunca como dado bruto.
 - **Provedor** (adquirente, gateway, banco, agregador): terceiro que move o dinheiro.
 - **Reembolso**: devolução voluntária, iniciada pelo comerciante, total ou parcial.
@@ -50,9 +50,11 @@ Transições **irreversíveis**: `cancelada` é final (não reutilize a intenç�
 
 **Pagamento assíncrono.** O resultado final chega por notificação do provedor (webhook; consumo e verificação de assinatura em [integração](../integracao-e-legado/)) e/ou por consulta (polling). O redirecionamento do navegador do pagador de volta ao seu site **não é prova de pagamento**: o pagador pode fechar a aba, adulterar a URL ou o redirecionamento pode chegar antes do resultado final. A fonte da verdade é a notificação servidor a servidor, confirmada por consulta ao provedor quando houver dúvida.
 
-**Resultado ambíguo.** Três respostas possíveis de uma chamada ao provedor: sucesso definitivo, falha definitiva, **desconhecido** (tempo esgotado, conexão cortada, 5xx, resposta ilegível). O desconhecido é o caso central do projeto: a cobrança pode ou não ter ocorrido. Tratá-lo como falha gera cobrança dupla na retentativa; tratá-lo como sucesso gera entrega sem receber. A única resposta correta é um estado explícito (`processando`) que será resolvido por consulta ou notificação.
+**Resultado ambíguo.** Três respostas possíveis de uma chamada ao provedor: sucesso, recusa (resposta definitiva de que nada foi cobrado), **desconhecido** (tempo esgotado, conexão cortada, 5xx, resposta ilegível). O desconhecido é o caso central do projeto: a cobrança pode ou não ter ocorrido. Tratá-lo como falha gera cobrança dupla na retentativa; tratá-lo como sucesso gera entrega sem receber. A única resposta correta é um estado explícito (`processando`) que será resolvido por consulta ou notificação.
 
-**Inadimplência (*dunning*).** Processo de recuperar uma cobrança recusada: retentativas automáticas agendadas, comunicação ao pagador e, esgotado o prazo, uma consequência no produto (suspender, cancelar, restringir). Distingue-se recusa **recuperável** (saldo insuficiente, falha temporária do emissor, limite) de **definitiva** (cartão perdido/roubado, número inexistente, autorização revogada): na definitiva, retentar com o mesmo meio de pagamento é inútil e pode prejudicar a reputação junto ao emissor; só um novo meio de pagamento resolve.
+**Repetir a tentativa ou abrir outra.** São operações diferentes. *Repetir a mesma tentativa* serve ao resultado desconhecido: mesmo registro, mesma chave, mesmos parâmetros, depois de consultar o provedor. *Abrir tentativa nova* serve à recusa já conhecida: registro novo, chave nova. Trocar as duas causa os dois defeitos clássicos: chave nova sobre resultado desconhecido cobra duas vezes; chave antiga depois de uma recusa devolve a recusa guardada, sem cobrar de novo. A chave também vence: passada a retenção do provedor, ele trata a mesma chave como operação nova, e reenviar deixa de ser seguro.
+
+**Inadimplência (*dunning*).** Processo de recuperar uma cobrança recusada: retentativas automáticas agendadas, comunicação ao pagador e, esgotado o prazo, uma consequência no produto (suspender, cancelar, restringir). Distingue-se recusa **recuperável** (saldo insuficiente, falha temporária do emissor, limite) de recusa **não recuperável** (cartão perdido/roubado, número inexistente, autorização revogada): na não recuperável, retentar com o mesmo meio de pagamento é inútil e pode prejudicar a reputação junto ao emissor; só um novo meio de pagamento resolve.
 
 **Disputas.** O pagador contesta junto ao emissor. Ciclo típico: alerta antecipado de fraude (opcional) → consulta/pedido de informação (opcional) → estorno formal (valor debitado e retido do comerciante, mais tarifa) → janela curta para o comerciante enviar provas (dias) → decisão do emissor (semanas a meses) → ganho (fundos devolvidos) ou perda (fundos definitivamente perdidos). Em geral o pagador tem cerca de quatro meses para abrir a disputa, mais tempo em serviços entregues no futuro. Enquanto a disputa está aberta, reembolsar à parte arrisca devolver o dinheiro duas vezes.
 
@@ -70,22 +72,22 @@ Transições **irreversíveis**: `cancelada` é final (não reutilize a intenç�
 
 ### Cobrança dupla e resultados ambíguos
 
-8. **DEVE** gerar a chave de deduplicação **uma vez por intenção lógica**, persisti-la **antes** de chamar o provedor e reusá-la em toda retentativa dessa intenção. Porque: chave gerada na hora da chamada muda a cada retentativa e não protege de nada. Mecanismo HTTP da chave: [APIs e contratos](../apis-e-contratos/).
+8. **DEVE** gerar a chave de deduplicação **uma vez por tentativa de cobrança** e persisti-la com a tentativa **antes** de chamar o provedor. Repetir a chamada da mesma tentativa (tempo esgotado, erro de servidor, processo reiniciado) reusa a chave e os mesmos parâmetros; tentativa nova depois de uma recusa recebe chave nova. Porque: chave gerada na hora da chamada não protege de nada, e chave única por intenção faz o provedor devolver a recusa guardada em vez de cobrar de novo. Mecanismo da chave: [idempotency keys](../apis-e-contratos/12-idempotency-keys.md).
 9. **DEVE** garantir unicidade da chave por restrição do banco (chave primária ou índice único), não por "consulta e depois insere". Porque: duas requisições concorrentes passam juntas pela consulta.
 10. **DEVE** gravar a intenção em estado `processando` e confirmar a transação **antes** de chamar o provedor, e nunca manter transação de banco aberta durante a chamada externa. Porque: se o processo morrer logo após a chamada, resta o registro de que a tentativa pode ter ocorrido, resolvível por consulta.
-11. **DEVE** classificar toda resposta do provedor em três classes: sucesso definitivo, falha definitiva, desconhecido. Tempo esgotado, conexão interrompida e erro de servidor entram em *desconhecido*. Porque: nenhum deles prova que nada aconteceu.
-12. **DEVE** resolver o *desconhecido* **consultando** o provedor pela chave de deduplicação ou identificador da tentativa, e/ou aguardando a notificação, antes de qualquer nova tentativa com chave diferente. Retentar com a **mesma** chave é seguro; com chave **nova** não é. Porque: chave nova equivale a uma nova cobrança.
+11. **DEVE** classificar toda resposta do provedor em três classes: sucesso, recusa, desconhecido. Tempo esgotado, conexão interrompida e erro de servidor entram em *desconhecido*. Porque: nenhum deles prova que nada aconteceu.
+12. **DEVE** resolver o *desconhecido* **consultando** o provedor pela referência da tentativa, e/ou aguardando a notificação; enquanto a tentativa não tem resultado definitivo, **NÃO DEVE** abrir outra. Se a consulta não encontra a tentativa, reenviar a mesma, com a mesma chave, só dentro da retenção da chave no provedor; vencida a retenção, não reenviar: levar a revisão e conciliação. Porque: "não encontrada" logo após o tempo esgotado não prova ausência, e chave nova ou vencida equivale a uma nova cobrança.
 13. **DEVE** tratar o provedor como fonte da verdade do resultado financeiro e o seu banco como fonte da verdade da intenção. Divergência vira item de conciliação, não correção silenciosa. Porque: sobrescrever um lado esconde o defeito.
 14. **DEVE** enviar ao provedor um identificador próprio da tentativa (referência do comerciante) e armazenar o identificador devolvido por ele. Porque: sem os dois não há como consultar nem conciliar.
-15. **DEVE** deduplicar também o **efeito de negócio**: liberar o produto, emitir recibo e lançar no razão de forma idempotente por identificador da intenção. Porque: notificações repetidas são normais e não podem liberar duas vezes.
-16. **DEVE** tornar a ação de "pagar" no cliente não repetível por duplo clique: desabilitar o botão e enviar sempre a mesma chave por intenção. Porque: a causa mais comum de cobrança dupla é o pagador impaciente.
+15. **DEVE** deduplicar também o **efeito de negócio** (liberar o produto, emitir recibo, lançar no razão) por uma só chave, igual no retorno síncrono, na consulta e na notificação: tipo do efeito mais identificador do objeto financeiro no provedor (cobrança, reembolso, disputa). Porque: o identificador da notificação difere do retorno síncrono, e o da intenção não distingue dois reembolsos.
+16. **DEVE** tornar a ação de "pagar" no cliente não repetível por duplo clique: desabilitar o botão e enviar à sua API sempre a mesma chave de requisição por clique lógico, que encontra a tentativa aberta em vez de criar outra. Porque: a causa mais comum de cobrança dupla é o pagador impaciente. Essa chave protege a sua API; a chave da tentativa protege a chamada ao provedor.
 17. **EVITAR** criar nova intenção a cada clique ou a cada retentativa técnica. Porque: multiplica intenções órfãs e anula a deduplicação.
 18. **EVITAR** reinicializar a intenção para tentar outro meio de pagamento depois de `sucedida` ou `cancelada`. Porque: estados terminais são imutáveis; crie nova intenção.
 
 ### Assíncrono e verificação
 
 19. **DEVE** liberar o produto (entrega, ativação, crédito) somente após estado `sucedida` ou `autorizada` (quando o negócio aceita risco de captura posterior) confirmado por notificação servidor a servidor ou consulta; nunca pelo redirecionamento do navegador. Porque: o cliente pode adulterar ou abandonar o retorno.
-20. **DEVE** ter um job de varredura que localiza intenções em `processando` há mais que o limite esperado do meio de pagamento, consulta o provedor e resolve ou alerta. Porque: notificações se perdem; o job é a rede de segurança antes da conciliação noturna.
+20. **DEVE** ter um job de varredura que localiza tentativas sem resultado há mais que o limite esperado do meio de pagamento, consulta o provedor e resolve ou alerta, com limite menor que a retenção da chave nos meios de resposta imediata; e agendar a primeira consulta na mesma transação que grava `processando`. Porque: notificações se perdem, o processo pode cair antes de agendar, e o reenvio seguro acaba quando a chave vence.
 21. **DEVE** tratar a notificação como dica a validar: confirmar autenticidade (assinatura), identificador do evento já visto e, em caso de dúvida, consultar o recurso no provedor antes de agir. Porque: notificação forjada ou reordenada não pode mover dinheiro ou liberar produto.
 22. **DEVERIA** definir expiração por meio de pagamento (autorização em duas etapas, boleto vencido, transferência não paga) que leva a `cancelada`/`falhou` por tempo. Porque: sem expiração a intenção fica eternamente pendente.
 23. **DEVE** em duas etapas capturar antes de a autorização expirar, ou cancelar explicitamente. Porque: captura tardia falha e a reserva some, deixando um produto entregue sem cobrança.
@@ -104,10 +106,10 @@ Transições **irreversíveis**: `cancelada` é final (não reutilize a intenç�
 
 ### Retentativa e inadimplência
 
-33. **DEVE** retentar somente recusas classificadas como **recuperáveis** e nunca as definitivas; para estas, pedir novo meio de pagamento. Porque: retentar recusa definitiva é inútil e pode ser penalizado pelo emissor.
+33. **DEVE** retentar somente recusas classificadas como **recuperáveis** e nunca as não recuperáveis; para estas, pedir novo meio de pagamento. Porque: retentar recusa não recuperável é inútil e pode ser penalizado pelo emissor.
 34. **DEVE** limitar a política de retentativa por número máximo de tentativas **e** por janela de tempo total, ambos configuráveis. Porque: retentativa infinita vira cobrança abusiva e risco regulatório.
 35. **DEVERIA** espaçar retentativas em intervalos crescentes em dias (por exemplo, dia 1, 3, 5, 7), alinhadas a eventos de caixa do pagador (início do mês, dia de salário) quando houver dados. Porque: recusa por saldo se resolve no tempo, não em minutos. Retentativa de **chamada técnica** (rede) é outro assunto: [resiliência](../resiliencia-e-tolerancia-a-falhas/).
-36. **DEVE** gerar uma nova tentativa com identificador próprio (e a chave de deduplicação da tentativa) a cada retentativa de cobrança, ligada à mesma intenção ou obrigação. Porque: tentativas distintas precisam de rastreio separado; só a repetição técnica da *mesma* tentativa reusa a chave.
+36. **DEVE** abrir uma nova tentativa, com registro e chave de deduplicação próprios, a cada nova cobrança da régua, ligada à mesma intenção, e só depois que a anterior foi recusada em definitivo. Porque: tentativas distintas precisam de rastreio separado; só a repetição técnica da *mesma* tentativa reusa a chave (regra 8).
 37. **DEVE** modelar a régua como máquina de estados da obrigação/assinatura: `em_dia → atrasada → em_recuperacao → suspensa → cancelada` (nomes ilustrativos), com prazos e ações por transição, e levá-la ao [ciclo de vida de assinaturas](./20-ciclo-de-vida-de-assinaturas.md). Porque: a consequência no produto precisa ser determinística e auditável.
 38. **DEVE** comunicar cada degrau da régua (aviso de falha, aviso de próxima tentativa, aviso de suspensão iminente, confirmação de recuperação) respeitando as [preferências e o consentimento](./11-preferencias-e-consentimento-de-notificacoes.md); mensagens sobre cobrança são transacionais, mas o conteúdo deve ser claro, sem dado sensível, com link seguro para corrigir. Porque: a maior parte da recuperação vem do pagador agir, não da retentativa cega.
 39. **DEVE** parar toda retentativa e comunicação assim que a obrigação for paga, cancelada, perdoada ou entrar em disputa. Porque: cobrar quem já pagou é o pior erro de inadimplência.
@@ -118,7 +120,7 @@ Transições **irreversíveis**: `cancelada` é final (não reutilize a intenç�
 ### Reembolsos
 
 43. **DEVE** modelar o reembolso como entidade própria ligada à captura original (valor, motivo, estado, identificador no provedor, chave de deduplicação). Porque: pode haver vários reembolsos parciais por cobrança e cada um segue o seu ciclo.
-44. **DEVE** validar que a soma dos reembolsos não excede o valor capturado menos o valor em disputa. Porque: reembolsar mais do que se recebeu é perda direta.
+44. **DEVE** validar que a soma dos reembolsos, **incluídos os pendentes**, não excede o valor capturado menos o valor em disputa, reservando o valor na mesma transação que cria o reembolso (atualização condicional ou bloqueio) e devolvendo a reserva se ele falhar. Porque: reembolsar mais do que se recebeu é perda direta, e dois pedidos concorrentes passam juntos por uma soma apenas lida.
 45. **DEVE** antes da captura (autorização em aberto) **cancelar** a autorização em vez de reembolsar. Porque: custa menos e o pagador nunca vê a cobrança no extrato.
 46. **DEVE** devolver o valor ao **meio de pagamento original**, salvo política explícita e controlada de crédito em conta. Porque: devolver a outro destino é vetor de lavagem e de fraude.
 47. **DEVE** tratar o reembolso como assíncrono (pendente, bem-sucedido, falhou), com estado de falha e plano de contorno (devolução por outro canal, com aprovação humana). Porque: reembolso pode falhar semanas depois (cartão cancelado, conta encerrada).
@@ -140,7 +142,7 @@ Transições **irreversíveis**: `cancelada` é final (não reutilize a intenç�
 
 ### Razão contábil
 
-60. **DEVE** lançar no [razão de partidas dobradas](./18-razao-contabil-de-partidas-dobradas.md) um conjunto de partidas por evento financeiro, com identificador do evento como chave de idempotência. Porque: razão e estado do pagamento nunca podem divergir por reprocessamento.
+60. **DEVE** lançar no [razão de partidas dobradas](./18-razao-contabil-de-partidas-dobradas.md) um conjunto de partidas por evento financeiro, com a chave do efeito (regra 15) como chave de idempotência. Porque: razão e estado do pagamento nunca podem divergir por reprocessamento.
 61. **DEVE** manter contas separadas para: recebíveis do provedor (valor capturado mas ainda não liquidado), caixa/banco (liquidado), tarifas do provedor, reservas e retenções de disputa, reembolsos e perdas por inadimplência. Porque: cada uma tem prazo e conciliação próprios.
 62. **DEVE** lançar nunca sobrescrevendo ou apagando: correções são novas partidas de estorno e relançamento. Porque: o razão é imutável.
 63. **DEVE** deixar a tarifa do provedor ser lançada na liquidação (quando conhecida) e não na captura, ou usar estimativa com ajuste. Porque: o valor real só existe no relatório de liquidação.
@@ -152,12 +154,15 @@ Transições **irreversíveis**: `cancelada` é final (não reutilize a intenç�
 |---|---|---|
 | A cobrança é de valor conhecido e a entrega é imediata | Autorização e captura em um passo | Duas etapas: autorizar na compra, capturar na entrega, dentro da validade |
 | Valor final pode ser menor que o autorizado | Duas etapas com captura parcial; o restante é liberado | Capturar o valor integral |
-| A resposta do provedor é *desconhecido* | Marcar `processando`, consultar pela chave, aguardar notificação | Nunca retentar com chave nova antes de resolver |
-| Recusa é recuperável (saldo, falha temporária, limite) | Retentar conforme régua | Se definitiva: parar retentativas e pedir novo meio de pagamento |
-| Recusa exige autenticação do pagador | Estado `requer_acao`, convidar o pagador (em recorrência: link seguro de retorno) | Tratar como definitiva se o pagador não agir no prazo |
+| A resposta do provedor é *desconhecido* | Marcar `processando`, consultar pela referência da tentativa, aguardar notificação | Nunca abrir tentativa nova antes de resolver |
+| A consulta não encontra a tentativa | Reenviar a mesma tentativa, com a mesma chave e os mesmos parâmetros, se a chave ainda está dentro da retenção do provedor | Chave vencida: não reenviar; revisão e conciliação decidem se a tentativa ficou sem efeito |
+| O pagador troca o meio com tentativa em `processando` | Guardar o novo meio, resolver a tentativa aberta e só então abrir outra | Sem tentativa aberta: abrir tentativa nova na hora |
+| Recusa é recuperável (saldo, falha temporária, limite) | Retentar conforme régua, com tentativa e chave novas | Se não recuperável: parar retentativas e pedir novo meio de pagamento |
+| Recusa exige autenticação do pagador | Estado `requer_acao`, convidar o pagador (em recorrência: link seguro de retorno) | Tratar como não recuperável se o pagador não agir no prazo |
 | Meio de pagamento é assíncrono (débito, boleto, transferência) | Estado `processando` até notificação; nada liberado antes se o risco for alto | Para valores baixos e histórico bom, liberar condicionalmente |
 | Precisa aceitar cartões | Coleta isolada pelo provedor + token | Coleta direta só com avaliação de conformidade completa e justificativa |
 | Mais de um provedor é necessário (cobertura, custo, redundância) | Interface interna única + roteamento por regra e por falha | Um provedor só, atrás da mesma interface (custo baixo de trocar depois) |
+| Consumidor desiste no prazo legal de arrependimento de compra a distância (no Brasil, 7 dias da assinatura ou do recebimento) | Reembolso integral, de imediato e com atualização monetária, qualquer que seja a política comercial | Fora do prazo ou da hipótese legal: política do produto |
 | O pagador pede reembolso antes da captura | Cancelar autorização | Reembolso (total ou parcial) após captura |
 | Há disputa aberta e o pagador pede reembolso | Responder a disputa (aceitar, se for devolver) | Reembolso normal |
 | Falha do provedor afeta muitas cobranças | Pausar régua e retentativas, reprocessar depois | Seguir a régua normal |
@@ -186,8 +191,9 @@ Transições **irreversíveis**: `cancelada` é final (não reutilize a intenç�
 
 - [ ] Obrigação, intenção e tentativa modeladas como entidades separadas.
 - [ ] Tabela de estados e transições permitidas escrita, com os estados terminais marcados.
-- [ ] Chave de deduplicação definida por intenção, persistida antes da chamada, com unicidade garantida pelo banco.
-- [ ] Classificação de respostas do provedor em sucesso, falha definitiva e desconhecido; procedimento de consulta para o desconhecido.
+- [ ] Chave de deduplicação definida por tentativa, persistida antes da chamada, com unicidade garantida pelo banco e no máximo uma tentativa aberta por intenção.
+- [ ] Prazo de retenção da chave no provedor conhecido, e reenvio automático limitado a ele.
+- [ ] Classificação de respostas do provedor em sucesso, recusa e desconhecido; procedimento de consulta para o desconhecido, inclusive quando a consulta não encontra a tentativa.
 - [ ] Notificações assíncronas: verificação, deduplicação por identificador de evento, tolerância a reordenação, job de varredura de pendentes.
 - [ ] Coleta de dados de cartão isolada e confirmação de que nenhum campo bruto entra em logs ou filas.
 - [ ] Mandato de cobrança recorrente e fluxo de atualização do meio de pagamento definidos.
@@ -203,11 +209,12 @@ Transições **irreversíveis**: `cancelada` é final (não reutilize a intenç�
 
 - [ ] Alguma chamada ao provedor ocorre com transação de banco aberta ou antes de persistir a intenção?
 - [ ] Algum caminho trata tempo esgotado como falha e retenta com chave nova?
+- [ ] Algum caminho abre tentativa nova com a anterior ainda sem resultado, ou reusa a chave de uma tentativa já recusada?
 - [ ] O produto é liberado a partir do redirecionamento do cliente?
 - [ ] Existe condição de corrida entre retorno síncrono e notificação (atualização condicional)?
-- [ ] A retentativa distingue recusa recuperável da definitiva?
+- [ ] A retentativa distingue recusa recuperável da não recuperável?
 - [ ] A retentativa para quando a obrigação é paga, cancelada ou disputada?
-- [ ] Reembolso e disputa podem se somar além do capturado?
+- [ ] Reembolso e disputa podem se somar além do capturado, inclusive com dois reembolsos simultâneos ou pendentes?
 - [ ] Todos os eventos têm partidas no razão com idempotência e sem edição de linhas anteriores?
 - [ ] Algum dado de cartão em log, exportação, ferramenta de suporte ou ambiente de teste?
 - [ ] Valores em inteiro com moeda; arredondamento definido?
@@ -216,26 +223,27 @@ Transições **irreversíveis**: `cancelada` é final (não reutilize a intenç�
 
 | Sinal observável | Correção |
 |---|---|
-| Cobrança dupla após lentidão do provedor | Estado `processando` + consulta; mesma chave em retentativa |
-| Chave de deduplicação gerada dentro da função que chama o provedor | Gerar e persistir antes, por intenção |
+| Cobrança dupla após lentidão do provedor | Estado `processando` + consulta; repetir a mesma tentativa com a mesma chave |
+| Toda retentativa da régua volta com a mesma recusa, na hora | Chave reusada depois da recusa: abrir tentativa nova, com chave nova |
+| Chave de deduplicação gerada dentro da função que chama o provedor | Gerar e persistir antes, uma por tentativa |
 | Tempo esgotado marca pagamento como `falhou` e dispara nova cobrança | Classe *desconhecido*; resolver por consulta |
 | Produto liberado quando o navegador volta da página de pagamento | Liberar só por notificação servidor a servidor ou consulta |
 | Status do pagamento sobrescrito por qualquer notificação | Máquina de estados com transições permitidas e atualização condicional |
 | Intenção `sucedida` volta a `falhou` por notificação tardia | Ignorar e registrar; reembolso/disputa são eventos novos |
-| Retentativa diária por 30 dias, mesmo para cartão roubado | Classificar recusa; parar nas definitivas; limitar tentativas e janela |
+| Retentativa diária por 30 dias, mesmo para cartão roubado | Classificar recusa; parar nas não recuperáveis; limitar tentativas e janela |
 | Cliente atualiza cartão e continua sendo cobrado no antigo | Atualizar o campo usado pela cobrança; reexecutar a pendente |
 | Cobrança continua após pagamento manual ou cancelamento | Parar régua e retentativas em qualquer saída da inadimplência |
 | Régua sem comunicação ao pagador | Mensagem a cada degrau com link seguro de correção |
-| Reembolso maior que o capturado (soma de parciais) | Validar soma contra capturado menos disputa |
+| Reembolso maior que o capturado (soma de parciais) | Reservar o valor em atualização condicional, contando pendentes |
 | Reembolso emitido durante disputa aberta | Bloquear; aceitar ou contestar a disputa |
 | Reembolso para conta diferente da original | Devolver ao meio original; exceção só com aprovação e registro |
 | Disputas perdidas por prazo | Alerta por prazo e pacote automático de evidências |
 | Número de cartão em log, fila ou planilha | Remover, rotacionar e tokenizar; filtro de campos sensíveis |
 | Código do provedor espalhado pelas regras de negócio | Interface própria e vocabulário interno de recusa |
-| Razão e estado divergem após reprocessamento | Partidas idempotentes por identificador de evento |
+| Razão e estado divergem após reprocessamento | Partidas idempotentes por efeito: (tipo, objeto financeiro no provedor) |
 | Valor em ponto flutuante | Inteiro na menor unidade e moeda explícita |
 | Intenção eternamente pendente | Expiração por meio de pagamento e job de varredura |
-| Retentativa manual de operador sem chave | Ação de suporte reusa a intenção e a chave |
+| Retentativa manual de operador sem chave | Ação de suporte passa pelo mesmo `cobrar`: resolve a tentativa aberta ou abre outra só após recusa |
 
 ## Exemplo agnóstico
 
@@ -248,10 +256,9 @@ CREATE TABLE intencao_pagamento (
   valor            BIGINT NOT NULL,             -- menor unidade da moeda
   moeda            CHAR(3) NOT NULL,
   estado           VARCHAR(20) NOT NULL,        -- criada, requer_acao, processando, autorizada, sucedida, falhou, cancelada
-  chave_dedup      VARCHAR(64) NOT NULL UNIQUE, -- gerada uma vez por intenção
   meio_pagamento_id UUID,
   valor_capturado  BIGINT NOT NULL DEFAULT 0,
-  valor_reembolsado BIGINT NOT NULL DEFAULT 0,
+  valor_reembolsado BIGINT NOT NULL DEFAULT 0,  -- inclui reembolsos pendentes (reserva)
   valor_em_disputa BIGINT NOT NULL DEFAULT 0,
   versao           INT NOT NULL DEFAULT 0
 );
@@ -260,59 +267,75 @@ CREATE TABLE tentativa_pagamento (
   id               UUID PRIMARY KEY,
   intencao_id      UUID NOT NULL REFERENCES intencao_pagamento(id),
   numero           INT NOT NULL,
+  chave_dedup      VARCHAR(64) NOT NULL UNIQUE, -- gerada uma vez por tentativa, antes da chamada
+  chave_vence_em   TIMESTAMP NOT NULL,          -- 1º envio + retenção do provedor, com folga
+  valor            BIGINT NOT NULL,             -- parâmetros congelados: o reenvio é idêntico
+  meio_pagamento_id UUID NOT NULL,
   ref_provedor     VARCHAR(100),                -- identificador devolvido pelo provedor
-  resultado        VARCHAR(20),                 -- sucesso, falha_definitiva, desconhecido
+  resultado        VARCHAR(20),                 -- nulo = aberta; sucesso, recusada, sem_efeito
   classe_recusa    VARCHAR(30),                 -- vocabulário interno
   codigo_bruto     VARCHAR(100),
   criada_em        TIMESTAMP NOT NULL,
   UNIQUE (intencao_id, numero)
 );
+-- índice único parcial em (intencao_id) onde resultado é nulo: uma tentativa aberta por intenção
 
 CREATE TABLE evento_pagamento (                  -- somente inserção
   id               UUID PRIMARY KEY,
   intencao_id      UUID NOT NULL,
   tipo             VARCHAR(40) NOT NULL,          -- tentativa_enviada, captura, reembolso, disputa_aberta, disputa_ganha...
-  id_externo       VARCHAR(100),
+  id_externo       VARCHAR(100),                  -- objeto financeiro no provedor: cobrança, reembolso, disputa
   estado_anterior  VARCHAR(20),
   estado_novo      VARCHAR(20),
   ocorrido_em      TIMESTAMP NOT NULL,
-  UNIQUE (tipo, id_externo)                       -- deduplica notificações repetidas
+  UNIQUE (tipo, id_externo)                       -- um efeito por objeto, venha do retorno ou da notificação
 );
 ```
 
 ```text
-funcao cobrar(intencao_id):
+funcao cobrar(intencao_id):                # chamada pelo pagador, pela régua ou pelo suporte
     # 1. Persistir antes de chamar
     em transacao curta:
         i = ler intencao (intencao_id) com bloqueio
-        se i.estado em {sucedida, cancelada}: retornar i
-        t = nova tentativa (numero = max+1, intencao_id)
-        i = transicionar(i, de=criada|falhou|processando, para=processando, versao esperada)
+        se i.estado nao em {criada, falhou}: retornar i      # processando: quem age é resolver()
+        t = nova tentativa (numero = max+1, chave_dedup nova, chave_vence_em,
+                            valor e meio copiados de i)
+        transicionar(i, para=processando)
+        agendar resolver(t.id) em 30s, 2min, 10min ...       # mesma transação: sobrevive à queda
+    enviar(t)
 
-    # 2. Chamar o provedor fora de transação
-    resp = provedor.criar_cobranca(
-        referencia = t.id,
-        chave_dedup = i.chave_dedup,       # mesma em toda retentativa técnica
-        valor = i.valor, moeda = i.moeda,
-        meio = i.meio_pagamento_id)
+funcao enviar(t):                          # 2. fora de transação; repetível dentro da validade da chave
+    resp = provedor.criar_cobranca(referencia = t.id, chave_dedup = t.chave_dedup,
+                                   valor = t.valor, meio = t.meio_pagamento_id)
+    classe = classificar(resp)             # sucesso | recusada | desconhecido
+    se classe != desconhecido: aplicar_resultado(t, classe, resp)
+    # desconhecido (tempo esgotado, conexão cortada, 5xx): a tentativa segue aberta
 
-    # 3. Classificar e gravar
-    classe = classificar(resp)             # sucesso | falha_definitiva | desconhecido
-    se classe == sucesso:
-        aplicar_evento(i, 'captura', resp.id)        -> estado sucedida + partidas no razão
-    senao se classe == falha_definitiva:
-        aplicar_evento(i, 'recusa', resp.id, classe_recusa=mapear(resp.codigo))
-        agendar_regua(i)
-    senao:                                 # desconhecido (tempo esgotado, conexão cortada, 5xx)
-        manter estado 'processando'
-        agendar_consulta(i, em = 30s, 2min, 10min ...)   # com a mesma chave
+funcao resolver(tentativa_id):             # agenda, varredura de pendentes e suporte
+    t = ler tentativa; se t.resultado nao nulo: retornar
+    r = provedor.consultar(referencia = t.id)
+    se r definitivo: aplicar_resultado(t, r.classe, r)
+    senao se r em andamento: reagendar
+    senao se agora < t.chave_vence_em: enviar(t)             # não encontrada: MESMA chave e parâmetros
+    senao: abrir item de revisao(t)                          # chave vencida: nunca reenviar
+
+funcao aplicar_resultado(t, classe, r):    # retorno síncrono, consulta e notificação passam aqui
+    em transacao:
+        i = ler intencao (t.intencao_id) com bloqueio
+        inserir evento (tipo = classe == sucesso ? 'captura' : 'recusa', id_externo = r.id_cobranca)
+            -- violação de (tipo, id_externo): já aplicado, desfazer e retornar
+        se transicao de i nao permitida: registrar e retornar
+        atualizar t (resultado, ref_provedor = r.id_cobranca, classe_recusa) e i (estado, valores)
+        se classe == sucesso: partidas no razão (chave = 'captura:' + r.id_cobranca) e liberar produto (saída)
+        senao: agendar regua_inadimplencia(i.obrigacao)
 
 funcao ao_receber_notificacao(msg):
     validar assinatura(msg); se invalida: rejeitar
-    se existe evento (tipo, id_externo): retornar 200            # idempotente
-    i = localizar intencao por ref do provedor
-    estado_real = provedor.consultar(i.ref)                       # confirma, não confia no corpo
-    aplicar_evento(i, estado_real)                                # só transições permitidas
+    t = tentativa por msg.referencia (nosso id) ou, na falta, por ref_provedor
+    se t ausente: guardar em pendencias, alertar e retornar 200
+    r = provedor.consultar(t.id)                             # confirma, não confia no corpo
+    se r definitivo: aplicar_resultado(t, r.classe, r)       # repetição cai na unicidade
+    retornar 200
 
 funcao regua_inadimplencia(obrigacao):
     # dia 0: recusa recuperável -> aviso + link; dia 3: retentar; dia 7: retentar + aviso de suspensão;
@@ -321,25 +344,32 @@ funcao regua_inadimplencia(obrigacao):
     se classe_recusa em {meio_invalido, bloqueada_pelo_emissor}:
         enviar aviso 'atualize o meio de pagamento'; nao retentar
     senao:
-        retentar no proximo degrau (nova tentativa, mesma intenção)
+        retentar no proximo degrau: cobrar(intencao)   # tentativa e chave novas, mesma intenção
 
-funcao reembolsar(intencao, valor):
-    exigir intencao.estado == sucedida e intencao.valor_em_disputa == 0
-    exigir valor <= intencao.valor_capturado - intencao.valor_reembolsado - intencao.valor_em_disputa
-    criar reembolso (chave_dedup própria, estado pendente)
-    provedor.reembolsar(...)    # assíncrono: resultado por notificação
+funcao reembolsar(intencao_id, valor, chave_pedido):
+    em transacao:
+        se existe reembolso com chave_pedido: retornar o existente      # coluna única
+        UPDATE intencao_pagamento SET valor_reembolsado = valor_reembolsado + :valor
+         WHERE id = :intencao_id AND estado = 'sucedida' AND valor_em_disputa = 0
+           AND valor_capturado - valor_reembolsado >= :valor            # reserva; pendentes contam
+        se afetou 0 linhas: recusar
+        criar reembolso (chave_pedido, chave_dedup própria, estado pendente)
+    provedor.reembolsar(...)    # assíncrono: resultado por notificação ou consulta
+    # ao confirmar falha: devolver a reserva (valor_reembolsado - valor) uma única vez, com o estado
 ```
 
 Partidas do razão por evento (conjunto ilustrativo):
 
 | Evento | Débito | Crédito |
 |---|---|---|
-| Captura de 100 | Recebível do provedor 100 | Receita ou obrigação a receber 100 |
+| Captura de 100, com fatura já emitida | Recebível do provedor 100 | Contas a receber do cliente 100 |
 | Liquidação (100 menos tarifa 3) | Caixa 97; Despesa de tarifa 3 | Recebível do provedor 100 |
-| Reembolso de 40 | Receita/devolução 40 | Recebível do provedor (ou caixa) 40 |
+| Reembolso de 40, com nota de crédito já emitida | Contas a receber (ou saldo credor) do cliente 40 | Recebível do provedor (ou caixa) 40 |
 | Disputa aberta (100 + tarifa 15) | Valores em disputa 100; Despesa de tarifa 15 | Recebível do provedor/caixa 115 |
 | Disputa perdida | Perda por disputa 100 | Valores em disputa 100 |
 | Disputa ganha | Recebível do provedor/caixa 100 | Valores em disputa 100 |
+
+A receita nasce na emissão da fatura e se reduz na nota de crédito ([21](./21-faturamento-e-documentos-de-cobranca.md)); captura e reembolso só movem o contas a receber. Só a venda sem documento de cobrança credita receita na captura e a reduz no reembolso.
 
 ## Referências
 
@@ -365,4 +395,6 @@ Partidas do razão por evento (conjunto ilustrativo):
 - Stripe Docs, *Payment status updates* — https://docs.stripe.com/payments/payment-intents/verifying-status — embasa: estados da intenção de pagamento, estados assíncronos, liberação do produto por notificação e não pelo cliente, polling como alternativa menos confiável.
 - Stripe Docs, *Place a hold on a payment method* — https://docs.stripe.com/payments/place-a-hold-on-a-payment-method — embasa: autorização e captura separadas, expiração da autorização em dias, captura parcial que libera o restante.
 - Stripe Docs, *Integration security guide* — https://docs.stripe.com/security/guide — embasa: dado de cartão que não passa pelos servidores reduz obrigações de conformidade; dados não sensíveis que podem ser armazenados; coleta direta pode exigir mais de trezentos controles.
+- Stripe Docs, *Idempotent requests* — https://docs.stripe.com/api/idempotent_requests — embasa: a repetição com a mesma chave devolve a resposta guardada, inclusive erro; a chave pode ser removida depois de pelo menos 24 horas (versão 1 da API) e, reusada depois disso, vale como requisição nova; parâmetros diferentes com a mesma chave geram erro.
+- Brasil, Lei 8.078/1990 (Código de Defesa do Consumidor), art. 49 — https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm — embasa: desistência em 7 dias da assinatura ou do recebimento em contratação fora do estabelecimento comercial, com devolução imediata e atualizada dos valores pagos.
 - PCI Security Standards Council, *Document Library* — https://www.pcisecuritystandards.org/document_library/ — embasa: existência do padrão de segurança de dados de cartão e dos padrões de provedor de serviço de token e de criptografia ponto a ponto (a página lista os documentos; não detalha tokenização nem redução de escopo).

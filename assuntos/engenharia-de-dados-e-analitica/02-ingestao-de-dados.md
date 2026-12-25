@@ -29,7 +29,7 @@ Por que a escolha da estratégia importa: a ingestão é o único passo cujo err
 
 ## Regras
 
-1. **DEVE** gravar o dado na zona de pouso exatamente como veio da fonte, em modo somente-acréscimo, antes de qualquer transformação. Porque: permite reprocessar com lógica corrigida sem reler a fonte e é a única prova de auditoria do que a fonte entregou.
+1. **DEVE** gravar o dado na zona de pouso exatamente como veio da fonte, em modo somente-acréscimo, antes de qualquer transformação, salvo eliminação obrigatória ([camadas](./04-camadas-de-refinamento-de-dados.md), regra 2). Porque: permite reprocessar com lógica corrigida sem reler a fonte e é a única prova de auditoria do que a fonte entregou.
 2. **DEVE** anexar a cada registro ou lote metadados de ingestão: identificador da fonte, identificador do lote/execução, instante de extração (relógio do pipeline), limites do intervalo extraído (cursor inferior e superior) e, quando existir, posição no log da fonte. Porque: sem isso não há reprocessamento seletivo, deduplicação determinística nem auditoria.
 3. **DEVE** avançar a marca d'água somente depois que o lote foi gravado e confirmado no destino, e gravar a marca d'água de forma atômica com a confirmação ou de modo que a repetição seja inofensiva. Porque: avançar antes e falhar depois perde dados para sempre; avançar depois e falhar apenas repete o lote.
 4. **DEVE** tornar a ingestão **idempotente**: reexecutar o mesmo intervalo produz o mesmo estado final (sobrescrever a partição do lote, ou deduplicar por chave natural mais versão). Porque: reexecução após falha é o caso normal, não a exceção.
@@ -37,8 +37,8 @@ Por que a escolha da estratégia importa: a ingestão é o único passo cujo err
 6. **DEVERIA** aplicar uma janela de sobreposição (lookback) ao limite inferior quando a fonte pode confirmar linhas com cursor antigo (transações longas, réplicas atrasadas, relógios diferentes), e absorver as duplicatas pela idempotência. Porque: comparar com o valor máximo lido já perde linhas confirmadas tarde; sobreposição troca pequeno custo de releitura por completude.
 7. **DEVE** definir uma estratégia explícita para exclusões por fonte: coluna de exclusão lógica extraída como mudança comum, log de mudanças, ou reconciliação periódica de chaves. Porque: extração por cursor nunca vê exclusão física; sem estratégia o destino acumula registros fantasmas e as métricas divergem.
 8. **DEVE** controlar o impacto na fonte: ler de réplica ou janela de baixa carga quando possível, limitar paralelismo, paginar por chave, limitar tempo de transação e de bloqueio, e medir a carga gerada. Porque: a fonte atende o negócio; uma extração que derruba o sistema transacional é um incidente de produção.
-9. **DEVE** tirar a carga inicial em um snapshot consistente e registrar a posição exata (ponto no log ou instante) em que ele foi tirado, e iniciar o incremental a partir dessa posição. Porque: é o que garante carga inicial e incremental sem buraco nem duplicata.
-10. **DEVE** tratar a carga inicial como retomável por partes (blocos por faixa de chave) e o estado de progresso como persistente. Porque: snapshots de tabelas grandes duram horas; reiniciar do zero a cada falha é inviável e prolonga transações longas na fonte.
+9. **DEVE** registrar de forma durável a posição de início do incremental (ponto no log ou instante) **antes** de ler o primeiro bloco da carga inicial, e iniciar o incremental nela, com aplicação por chave e versão. Na retomada, usar a posição gravada, nunca uma nova. Porque: posição tirada depois, ou renovada ao retomar, perde as mudanças feitas nos blocos já copiados.
+10. **DEVE** tratar a carga inicial como retomável por partes (blocos por faixa de chave) e o estado de progresso como persistente, com uma transação curta por bloco. Porque: snapshots de tabelas grandes duram horas, e a visão congelada de uma transação única não sobrevive à queda. Cada bloco enxerga um instante diferente; quem reconcilia os instantes é a aplicação por versão (regra 9).
 11. **DEVERIA** preferir a extração completa quando a tabela é pequena, quando não há cursor confiável e nem log disponível, ou quando a fonte é de referência que muda inteira. Porque: é a estratégia mais simples e a única que se auto-corrige; só vale abandoná-la quando o custo justificar a complexidade.
 12. **DEVE** monitorar a defasagem entre a fonte e a zona de pouso, o volume por lote e o número de registros rejeitados, e alertar sobre lote vazio inesperado. Porque: lote vazio silencioso é o sintoma típico de cursor quebrado ou credencial expirada.
 13. **DEVE** versionar e validar o esquema na entrada: detectar coluna nova, removida ou com tipo alterado e decidir por política (aceitar, quarentenar, falhar). Porque: mudança de esquema na fonte é a causa mais frequente de falha de pipeline; deve ser um evento tratado, não uma surpresa.
@@ -82,8 +82,8 @@ Por que a escolha da estratégia importa: a ingestão é o único passo cujo err
 
 Há dois desenhos legítimos:
 
-1. **Snapshot consistente + log**: abra uma transação com visão congelada, leia a posição atual do log da fonte dentro dessa mesma visão, leia as tabelas, grave o snapshot e a posição. O incremental começa na posição gravada. Linhas alteradas durante o snapshot reaparecem no log; a aplicação por chave com versão resolve a sobreposição.
-2. **Snapshot por blocos com janela de deduplicação**: leia a tabela em blocos por faixa de chave enquanto o fluxo de mudanças corre; para cada bloco, marque abertura e fechamento no fluxo e descarte do bloco qualquer linha cuja chave tenha mudança no fluxo dentro da janela (a mudança do fluxo vale mais). Não exige transação longa na fonte.
+1. **Snapshot consistente + log**: abra uma transação com visão congelada, leia a posição do log correspondente a essa visão, leia as tabelas, grave o snapshot e a posição. O incremental começa na posição gravada. Linhas alteradas durante o snapshot reaparecem no log; a aplicação por chave com versão resolve a sobreposição. A visão se perde na queda: se a transação cair, descarte o que foi copiado e recomece com posição nova. Serve para tabela que cabe numa transação.
+2. **Snapshot por blocos com janela de deduplicação**: leia a tabela em blocos por faixa de chave enquanto o fluxo de mudanças corre; para cada bloco, marque abertura e fechamento no fluxo e descarte do bloco qualquer linha cuja chave tenha mudança no fluxo dentro da janela (a mudança do fluxo vale mais). Não exige transação longa na fonte. Sem marcas no fluxo, o mesmo efeito vem de carimbar cada bloco com a posição do log lida **antes** dele e aplicar por chave e versão, como no exemplo. A mecânica das marcas está em [captura de mudanças](../banco-de-dados/23-cdc-captura-de-mudancas.md).
 
 Em ambos, o incremental por cursor equivalente é: carga inicial com limite superior `T0` fixo, incremental começando em `cursor > T0 - sobreposição`.
 
@@ -94,7 +94,7 @@ Em ambos, o incremental por cursor equivalente é: carga inicial com limite supe
 - [ ] Cada fonte tem estratégia declarada (completa, cursor, log) com justificativa de volume, cursor e exclusões.
 - [ ] O cursor foi verificado: quem o preenche, se é monotônico, se mudanças em massa e correções manuais o atualizam.
 - [ ] Há estratégia para exclusões física e lógica, e para atualizações sem cursor.
-- [ ] A carga inicial tem posição de corte registrada e plano de retomada por blocos.
+- [ ] A carga inicial grava a posição de corte antes do primeiro bloco e a reutiliza na retomada; a fonte retém o log desde ela até o fim da carga.
 - [ ] O impacto na fonte foi estimado: leituras por segundo, duração de transações, uso de réplica, janela.
 - [ ] A zona de pouso é imutável, particionada por lote ou instante de ingestão, com política de retenção.
 - [ ] Metadados de ingestão obrigatórios definidos (fonte, lote, instante, limites, posição no log).
@@ -128,7 +128,7 @@ Em ambos, o incremental por cursor equivalente é: carga inicial com limite supe
 | Lote do dia vazio sem alerta | Alertar em volume zero e em desvio de volume esperado |
 | Cursor igual ao instante de modificação preenchido por gatilho ou aplicação, ignorado por cargas em massa | Auditar o preenchimento; usar log de mudanças ou comparação por hash |
 | Carga inicial reiniciada do zero a cada falha e transação longa aberta na fonte | Snapshot por blocos retomável com progresso persistente |
-| Incremental iniciado "depois" do snapshot sem posição registrada, deixando buraco ou duplicata | Registrar a posição do corte dentro do snapshot e iniciar o incremental dela |
+| Incremental iniciado "depois" do snapshot sem posição registrada, deixando buraco ou duplicata | Gravar a posição antes do primeiro bloco, iniciar o incremental dela e não renová-la na retomada |
 | Disco da fonte crescendo porque um consumidor do log parou | Limite de retenção, alerta de defasagem, descarte controlado e novo snapshot |
 | Esquema da fonte muda e o pipeline falha às 3h ou, pior, grava colunas deslocadas | Validar esquema na entrada com política explícita e alerta |
 | Marca d'água em arquivo local ou variável de ambiente | Tabela transacional de estado, uma linha por fonte e objeto |
@@ -146,6 +146,7 @@ CREATE TABLE estado_extracao (
   estrategia       TEXT NOT NULL,         -- completa | cursor | log
   marca_dagua      TEXT,                  -- último cursor confirmado (ou posição no log)
   ultimo_lote_ok   TEXT,
+  progresso_carga  TEXT,                  -- carga inicial: fase, última chave e posição a alcançar
   atualizado_em    TIMESTAMP NOT NULL,
   PRIMARY KEY (fonte, objeto)
 );
@@ -166,9 +167,9 @@ func ingerir_incremental(fonte, objeto):
 
     linhas = fonte.consultar(
         "SELECT * FROM " + objeto +
-        " WHERE (modificado_em, id) > (:inf, :id_inf)" +
-        "   AND  modificado_em <= :sup" +
-        " ORDER BY modificado_em, id",                   // cursor composto
+        " WHERE modificado_em > :inf" +
+        "   AND modificado_em <= :sup" +
+        " ORDER BY modificado_em, id",                   // ordem só para paginar
         paginar_por_chave = true, tamanho_pagina = N)
 
     para cada pagina em linhas:
@@ -176,35 +177,63 @@ func ingerir_incremental(fonte, objeto):
                          limite_inf, limite_sup)
         pousar_acrescentando(zona_pouso/fonte/objeto/lote=id_lote, pagina)
 
-    confirmar_gravacao(id_lote)                          // só aqui o lote existe
+    confirmar_gravacao(id_lote)                          // só aqui o lote existe: leitores do bruto
+                                                         // ignoram lote sem confirmação
     gravar_estado_atomicamente(fonte, objeto,
         marca_dagua = limite_sup, ultimo_lote_ok = id_lote)
-    // falha antes desta linha: estado inalterado; próxima execução refaz a janela
+    // falha antes desta linha: estado inalterado; próxima execução refaz a janela com outro id_lote.
+    // lote confirmado duas vezes (queda entre as duas gravações) repete linhas com a mesma
+    // (id, modificado_em): a etapa seguinte fica com uma por chave e versão
+    // lote sem confirmação é resto de tentativa: a próxima execução o remove
 ```
 
 Carga inicial e incremental sem buraco:
 
 ```
 func carga_inicial_com_log(fonte, objeto):
-    iniciar_transacao_com_visao_congelada(fonte)
-    posicao = fonte.posicao_atual_do_log()               // dentro da mesma visão
-    para cada faixa em dividir_por_chave(objeto):
-        pousar(faixa.ler(), lote = "inicial", operacao = "I")
-        gravar_progresso(faixa)                          // retomável
-    fim_transacao(fonte)
-    gravar_estado(fonte, objeto, estrategia = "log", marca_dagua = posicao)
-    // incremental passa a ler o log a partir de 'posicao'; aplicação por (chave, versao)
-    // absorve linhas alteradas durante o snapshot
+    p = ler_progresso(fonte, objeto)
+    se p nao existe:
+        // durável antes do primeiro bloco; a retomada reutiliza, nunca renova
+        p = gravar_progresso(fase = "carregando", ultima_chave = nulo,
+                             inicio = fonte.posicao_atual_do_log())
+    se fonte.log_nao_retem(p.inicio):                    // descartada: não há como fechar o buraco
+        descartar_carga(); recomeçar
+
+    enquanto p.fase == "carregando":
+        posicao = fonte.posicao_atual_do_log()           // ANTES de ler: é a versão das linhas do bloco
+        bloco = fonte.consultar("SELECT * FROM objeto WHERE id > :ultima ORDER BY id LIMIT N",
+                                ultima = p.ultima_chave) // transação curta
+        se bloco vazio:
+            gravar_progresso(fase = "alcancando", alvo = fonte.posicao_atual_do_log())
+        senao:
+            pousar(bloco, operacao = "I", versao = posicao)
+            gravar_progresso(ultima_chave = maior_id(bloco))   // queda antes daqui só repete o bloco
+
+    // o incremental lê o log a partir de p.inicio; a tabela só é liberada para leitura
+    // depois que ele passa de p.alvo
+
+func aplicar(chave, versao, operacao, linha):            // vale para bloco e para log
+    gravar apenas se nao existe versao gravada da chave ou versao > versao gravada
+    exclusao vira lápide com a sua versao                // linha de bloco mais antiga não a desfaz
+    // lápide retida ao menos até o fim da carga e da maior janela de reenvio
 ```
+
+Se a versão do bloco fosse lida depois do bloco, uma alteração feita entre as duas leituras seria descartada como antiga.
 
 Reconciliação de exclusões físicas (sem log, com cursor):
 
 ```
-chaves_fonte   = fonte.consultar("SELECT id FROM objeto")
-chaves_destino = destino.consultar("SELECT id FROM objeto_ativo")
-excluidas      = chaves_destino - chaves_fonte
-destino.marcar_excluidas(excluidas, excluido_em = agora())   // exclusão lógica, nunca perda de histórico
+// o destino é lido PRIMEIRO: linha criada na fonte depois disso não entra na comparação
+no_destino = destino.consultar("SELECT id, versao FROM objeto WHERE excluido_em IS NULL")
+na_fonte   = fonte.consultar("SELECT id FROM objeto", paginar_por_chave = true)
+para cada (id, versao) em no_destino cujo id nao esta em na_fonte:
+    destino.marcar_excluida(id, excluido_em = agora(),   // exclusão lógica
+                            somente_se = versao atual == versao lida)
+// abortar e alertar se na_fonte vier vazia ou se as exclusões passarem do limite esperado
+// chave que reaparece na extração com versao maior volta a ativa: excluido_em = nulo
 ```
+
+Na ordem inversa (fonte primeiro), toda linha criada e ingerida entre as duas leituras seria marcada como excluída.
 
 ## Referências
 

@@ -193,7 +193,8 @@ funcao agregarCelulas(pontos, tamCelulaMetros, denominadorPorCelula):
         c = celulaDe(p, tamCelulaMetros)        // grade em projeção de área igual
         contagem[c] += 1
     resultado = []
-    para cada (c, n) em contagem:
+    para cada c em celulasDaAreaDeEstudo:         // não só as que receberam ponto: taxa zero é informação
+        n = contagem.obter(c, padrao=0)
         den = denominadorPorCelula(c)             // habitantes na célula (por interpolação areal)
         se den < MIN_DENOMINADOR:
             resultado.add({c, valor=nulo, n, den})   // suprime ou marca como instável

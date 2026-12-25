@@ -32,7 +32,7 @@ Alguns sistemas colapsam os dois primeiros em um só campo; funciona se as trans
 | `em_atraso` | Cobrança do ciclo falhou; retentativas em curso | Sim | Retentativas | Sim, durante a carência |
 | `nao_paga` (suspensa por inadimplência) | Retentativas esgotadas, contrato ainda aberto | Sim (rascunho ou sem cobrança) | Não | Não |
 | `pausada` | Suspensão deliberada, com retomada | Não | Não | Depende do tipo de pausa |
-| `cancelada` | Encerrada; terminal | Não | Não | Até o fim do período pago, se cancelamento ao término |
+| `cancelada` | Encerrada; terminal | Não | Não | Não (no cancelamento ao término, o acesso até o fim do período ocorre ainda em `ativa`, com `cancela_em`) |
 | `expirada` | Terminou por prazo contratado (termo fixo) | Não | Não | Não |
 
 `cancelada` e `expirada` são terminais: reativar cria uma assinatura nova (ou uma nova "geração" ligada à anterior), nunca ressuscita a linha antiga. Cancelamento agendado **não é um estado**: é um atributo (`cancela_em`) de uma assinatura que continua `ativa` até a data.
@@ -78,7 +78,7 @@ Alguns sistemas colapsam os dois primeiros em um só campo; funciona se as trans
 16. **DEVE** distinguir dois tipos de pausa e nomeá-los: **pausar cobrança** (mantém acesso, gera fatura em rascunho, anulada ou incobrável, usada como carência comercial) e **suspender assinatura** (suspende acesso e faturamento). Porque: o mesmo verbo "pausar" com dois comportamentos é fonte recorrente de cobrança indevida e acesso indevido.
 17. **DEVE**, ao reativar uma assinatura `nao_paga` ou `em_atraso`, definir se faturas vencidas continuam bloqueando o retorno a `ativa` (regra "todas as faturas pendentes") ou se basta a mais recente estar liquidada. Porque: a escolha determina se um cliente pode voltar a ter acesso sem quitar dívida antiga.
 18. **DEVE**, com provedor externo, escolher um único dono do estado e documentá-lo; o outro lado só mantém cópia derivada, versionada e reconciliável. Porque: dois escritores para o mesmo campo garantem divergência. Consumo de eventos do provedor está em [../integracao-e-legado/](../integracao-e-legado/).
-19. **DEVE**, ao manter cópia do estado do provedor, aplicar eventos por **idempotência e ordem causal** (versão ou instante do evento; ignorar evento mais antigo que o estado já visto) e reconciliar periodicamente por varredura. Porque: eventos chegam duplicados, atrasados e fora de ordem, e eventos perdidos nunca se corrigem sozinhos.
+19. **DEVE**, ao manter cópia do estado do provedor, tratar o evento como gatilho e buscar o estado atual da assinatura antes de aplicar, gravando "evento visto" e mudança de estado na mesma transação e impedindo que leitura mais antiga sobrescreva a mais nova. Comparar versões só se o provedor fornece versão que cresce a cada mudança; instante do evento não serve, porque dois eventos do mesmo segundo empatam. **DEVE** também reconciliar periodicamente por varredura que compara o estado. Porque: eventos chegam duplicados, atrasados e fora de ordem, e eventos perdidos nunca se corrigem sozinhos.
 20. **DEVERIA** conceder acesso a partir do **direito de acesso derivado e persistido localmente** (atualizado ao processar os eventos), não por consulta síncrona ao provedor a cada requisição. Porque: acoplar disponibilidade do produto à do provedor e pagar latência em todo acesso.
 21. **DEVERIA** gerar assinatura de forma a que a primeira cobrança só libere acesso após confirmação, exceto quando o meio de pagamento tem confirmação adiada; nesse caso, conceder acesso provisório com revogação automática se o pagamento falhar. Porque: boleto, débito em conta e similares confirmam horas ou dias depois.
 22. **DEVERIA** lançar toda movimentação financeira da assinatura (fatura, crédito proporcional, pagamento, estorno) no razão de partidas dobradas e nunca recalcular saldo a partir do estado da assinatura. Porque: a assinatura diz o que **deve** ser cobrado; o razão registra o que **foi** lançado ([18-razao-contabil-de-partidas-dobradas](./18-razao-contabil-de-partidas-dobradas.md)).
@@ -94,7 +94,7 @@ Alguns sistemas colapsam os dois primeiros em um só campo; funciona se as trans
 | Troca de plano com valor anual igual ou maior | Aplicar imediatamente; crédito do tempo não usado + débito do restante no novo plano | Agendar para o fim do período; sem proporcional |
 | Produto quer reduzir fricção no upgrade | Cobrar a diferença já (fatura imediata) | Acumular proporcional na próxima fatura |
 | Cliente pediu downgrade e quer acesso menor já | Aplicar imediato com crédito (decisão explícita de produto) | Manter plano até o fim do período |
-| Cobrança antecipada, troca mid-período | Crédito por tempo não usado sobre o último valor pago + débito do restante | Cobrança em atraso: faturar segmento antigo na troca e segmento novo no fim |
+| Cobrança antecipada, troca mid-período | Crédito por tempo não usado sobre o último valor pago + débito do restante, como linhas de fatura nova (critério de linha ou nota de crédito em [21](./21-faturamento-e-documentos-de-cobranca.md)) | Cobrança em atraso: faturar segmento antigo na troca e segmento novo no fim |
 | Há fatura aberta do período corrente na troca | Desligar proporcional e cobrar a diferença por fatura avulsa, ou resetar âncora com cobrança imediata | Calcular normalmente (aceitar crédito sobre período ainda não pago) |
 | Dia de âncora 29 a 31 | Último dia do mês no ciclo curto; âncora original mantida | Regra fixa de dia 28 (exige comunicar ao cliente) |
 | Cobrança alinhada a um dia do calendário (todos no dia 1) | Primeiro período parcial proporcional ou gratuito | Âncora = data de assinatura (aniversário) |
@@ -102,14 +102,14 @@ Alguns sistemas colapsam os dois primeiros em um só campo; funciona se as trans
 | Cliente quer parar de pagar mas voltar depois | Pausa (suspender assinatura) com data de retomada opcional | Cancelar e criar nova assinatura |
 | Operador quer dar prazo a inadimplente | Pausar cobrança mantendo acesso, faturas em rascunho/anuladas | Estender carência configurada |
 | Retentativas esgotadas | Ir para `nao_paga` (reversível pagando) se quer recuperar receita | `cancelada` se quer limpar a base |
-| Cancelamento no meio do período | Ao término (padrão): sem crédito, acesso até o fim | Imediato com crédito proporcional ou reembolso, como política |
+| Cancelamento no meio do período | Ao término (padrão): sem crédito, acesso até o fim | Imediato com crédito proporcional ou reembolso, como política; no prazo legal de arrependimento, reembolso integral ([22](./22-coleta-de-pagamentos-e-inadimplencia.md)) |
 | Provedor externo cobra e fatura | Provedor dono do estado de cobrança; produto dono do direito de acesso derivado | Produto dono de tudo e provedor só captura pagamento |
 | Cliente consegue mudar plano no produto e no portal do provedor | Um só caminho de escrita, o outro redireciona | Aceitar eventos do provedor como autoritativos para o estado de cobrança |
 | Intervalos diferentes (mensal para anual) | Resetar âncora para o agora, creditar o tempo não usado pelo valor pago | Manter âncora e prorratear só dentro do intervalo comum |
 
 > Nota (posição minoritária): alguns sistemas usam proporcional por dia inteiro, ou por mês de 30 dias fixos, para valores previsíveis ao cliente e simples de explicar; a posição dominante em plataformas de cobrança é calcular ao segundo sobre o período real. Escolha uma granularidade, documente-a e aplique a mesma ao crédito e ao débito.
 
-> Nota (posição minoritária): parte da literatura de produto aconselha não prorratear downgrades nem emitir reembolso e tratar a diferença como crédito de conta. Funciona bem para B2B com faturamento mensal; é mais arriscada quando exigências legais de consumo obrigam a devolver o valor.
+> Nota (posição minoritária): parte da literatura de produto aconselha não prorratear downgrades nem emitir reembolso e tratar a diferença como crédito de conta. Funciona bem para B2B com faturamento mensal; não vale onde a lei de consumo obriga a devolver o valor: no Brasil, quem contrata a distância pode desistir em 7 dias e recebe de volta tudo o que pagou.
 
 ## Checklist
 
@@ -188,8 +188,9 @@ anchor_dia = 31:   31/jan -> 28/fev (ou 29) -> 31/mar -> 30/abr -> 31/mai ...
 Cálculo proporcional de upgrade imediato (cobrança antecipada, mensal, calendário):
 
 ```text
-periodo = [01/mar, 01/abr)  segundos_total = 31 * 86400
-troca em 16/mar 00:00 (data_proporcional)  segundos_restantes = 16 * 86400
+periodo = [01/mar, 01/abr)  segundos_total = fim - inicio, em instantes
+                            = 31 * 86400 neste fuso, sem horário de verão
+troca em 16/mar 00:00 (data_proporcional)  segundos_restantes = fim - troca = 16 * 86400
 
 preco_antigo_pago = 100.00   preco_novo = 200.00   (após descontos aplicados)
 
@@ -210,7 +211,8 @@ funcao acesso(assinatura, recurso, agora):
   se assinatura.estado em {ativa, em_teste}:            devolver recurso in assinatura.itens
   se assinatura.estado == em_atraso:                    devolver agora < assinatura.fim_da_carencia e recurso in itens
   se assinatura.estado == pausada:                      devolver assinatura.tipo_pausa == so_cobranca e recurso in itens
-  se assinatura.estado == cancelada e assinatura.fim_acesso > agora:  devolver recurso in itens
+  se assinatura.estado == pendente:                     devolver agora < assinatura.acesso_provisorio_ate e recurso in itens
+                                                        # nulo = sem acesso; só para meio de confirmação adiada
   devolver falso
 ```
 
@@ -218,15 +220,21 @@ Reconciliação com provedor externo (produto dono do direito de acesso; provedo
 
 ```text
 ao_receber(evento):
-  se ja_processado(evento.id): descartar
-  se evento.versao <= assinatura_local.versao_provedor: descartar
-  assinatura_local.estado_cobranca = mapear(evento.estado)
-  assinatura_local.versao_provedor = evento.versao
-  recalcular_direitos(assinatura_local)
+  se evento.id em eventos_vistos: retornar            # atalho; quem garante é a unicidade abaixo
+  sincronizar(evento.assinatura_externa, evento.id)
+  confirmar o recebimento só depois disso             # queda antes: o provedor reentrega
+
+sincronizar(id_externo, evento_id):
+  senha = incrementar e gravar assinatura_local.ultima_senha     # antes da leitura, atômico
+  remoto = consultar_provedor(id_externo)             # o evento é gatilho; o estado vem da consulta
+  em transação:
+    se evento_id: inserir em eventos_vistos (id único); violação: desfazer e retornar
+    UPDATE assinatura_local SET estado_cobranca = mapear(remoto.estado), senha_aplicada = :senha
+     WHERE id_externo = :id_externo AND senha_aplicada < :senha  # leitura mais velha não sobrescreve
+    se afetou 1: recalcular_direitos(assinatura_local)
 
 a_cada_N_horas: para cada assinatura com mudanca recente ou em estados nao terminais:
-  remoto = consultar_provedor(id_externo)
-  se remoto.versao > local.versao_provedor: aplicar como se fosse evento
+  sincronizar(id_externo, evento_id = nulo)           # compara estado, não versão; registrar divergência
 ```
 
 ## Referências
@@ -245,6 +253,8 @@ a_cada_N_horas: para cada assinatura com mudanca recente ou em estados nao termi
 
 **Sites/guias de referência**
 
+- Stripe, "Receive Stripe events in your webhook endpoint" — https://docs.stripe.com/webhooks — embasa: a ordem de entrega dos eventos não é garantida, o destino não deve depender dela e pode buscar o objeto atual pela API; identificadores de evento servem para achar repetições.
+- Brasil, Lei 8.078/1990 (Código de Defesa do Consumidor), art. 49 — https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm — embasa: desistência em 7 dias em contratação fora do estabelecimento comercial, com devolução dos valores pagos.
 - Stripe, "Como funcionam as assinaturas" — https://docs.stripe.com/billing/subscriptions/overview — embasa: estados (`trialing`, `active`, `incomplete`, `incomplete_expired`, `past_due`, `unpaid`, `canceled`, `paused`), transições e disparadores, janela de pagamento inicial, resolução do estado por fatura mais recente versus todas as faturas, revogação do acesso em `unpaid`, pagamentos de confirmação adiada.
 - Stripe, "Cobranças proporcionais" — https://docs.stripe.com/billing/subscriptions/prorations — embasa: crédito e débito por troca, gatilhos e não gatilhos de proporcional, granularidade por segundo, desconto no cálculo, prévia com data fixa de proporcional, risco de crédito sobre faturas não pagas e as opções `create_prorations` / `always_invoice` / `none`.
 - Stripe, "Definir a data de renovação de faturamento da assinatura" — https://docs.stripe.com/billing/subscriptions/billing-cycle — embasa: âncora do ciclo, dia 31 resolvido para o último dia de cada mês, âncora anual com mês e dia, primeiro período parcial, reset de âncora, teste combinado com âncora.

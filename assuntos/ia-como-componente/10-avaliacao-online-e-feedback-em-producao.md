@@ -179,11 +179,12 @@ def liberar(candidata):
   relatorio = avaliar(saidas_sombra, avaliador_calibrado, amostra_humana)
   se relatorio.pior_que(controle, guardrails): recusar
   # exposição parcial com aleatorização estável
-  atribuir(usuario -> variante, hash(usuario) % 100 < FATIA_INICIAL)
+  atribuir(usuario -> variante, hash(usuario, id_experimento) % 100 < FATIA_INICIAL)
   instrumentar_sinais_desde_a_primeira_requisicao()
   verificar_proporcao_da_divisao()
   decidir_apos(tamanho_de_amostra_calculado, intervalo_de_confianca)
-  promover se: principal >= controle e todos os guardrails dentro do limite
+  promover se: limite_inferior(principal - controle) >= -margem_declarada e o mesmo vale para cada guardrail,
+               com o sinal ajustado para que positivo seja melhor   # não inferioridade: tópico 08, regra 39
                e indicador de negócio nao piorou
   senao: reverter
 

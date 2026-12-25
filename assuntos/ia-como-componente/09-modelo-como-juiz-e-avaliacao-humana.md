@@ -29,7 +29,7 @@ relacionados: [ia-como-componente/08-avaliacao-de-sistemas-de-ia, ia-como-compon
 - *Concordância percentual:* simples, mas não desconta o acaso e engana quando uma classe é rara.
 - *Kappa de Cohen* (2 avaliadores), *kappa de Fleiss* (N avaliadores fixos), *alfa de Krippendorff* (N avaliadores, dados faltantes, níveis nominal/ordinal/intervalar): descontam a concordância esperada por acaso. Dependem da prevalência da classe.
 - *Correlações de postos e correlação intraclasse:* para escalas ordenadas. Tendem a parecer mais altas que o kappa.
-- *Taxa de verdadeiros positivos e de verdadeiros negativos do juiz contra o rótulo humano:* para juízes binários, mostram onde o juiz erra (deixa passar falha ou reprova o que está bom).
+- *Sensibilidade e especificidade do juiz contra o rótulo humano:* para juízes binários, com a convenção deste tópico, **positivo = reprovado**. Sensibilidade (taxa de verdadeiros positivos, TPR) é a fração das falhas humanas que o juiz reprova; especificidade (taxa de verdadeiros negativos, TNR) é a fração dos aprovados humanos que o juiz aprova. Declare a convenção: invertida, mede a taxa errada.
 
 **Vieses conhecidos de juízes automáticos.**
 
@@ -71,6 +71,7 @@ Fronteiras: conjuntos de avaliação, métricas básicas e execução de evals f
 20. **EVITAR** usar o mesmo exemplo na rubrica do juiz e no conjunto de teste da calibração. Porque: vazamento infla a concordância.
 21. **EVITAR** inferir qualidade de um juiz por correlação com outro juiz automático. Porque: vieses compartilhados parecem concordância.
 22. **EVITAR** juiz em domínio de alto risco (saúde, jurídico, financeiro, segurança) como única barreira. Porque: erros raros e graves são justamente os que o juiz deixa passar.
+23. **DEVERIA** corrigir a taxa de falha medida pelo juiz antes de reportar meta ou comparar versões: taxa real ≈ (taxa observada + especificidade − 1) ÷ (sensibilidade + especificidade − 1), com a incerteza das duas propagada ao intervalo. Se a soma das duas fica perto de 1, o juiz não informa nada. Porque: com sensibilidade 0,80 e especificidade 0,95, falha real de 10% aparece como 12,5% e falha zero aparece como 5%. Vale só enquanto sensibilidade e especificidade medidas valem para a população atual.
 
 ## Decisões
 
@@ -101,7 +102,7 @@ Fronteiras: conjuntos de avaliação, métricas básicas e execução de evals f
 - [ ] Cada critério foi classificado como verificável por código, julgamento objetivo ou julgamento subjetivo.
 - [ ] Há especialista de domínio identificado como padrão humano, com tempo reservado.
 - [ ] Os itens a anotar cobrem dimensões do produto (funcionalidade, cenário, tipo de usuário) e incluem dados reais, não só sintéticos.
-- [ ] A amostra mínima foi estimada: ordem de 30 itens para descobrir critérios e de 100 por modo de falha para validar o juiz; abaixo de ~60, esperar intervalos de confiança amplos.
+- [ ] A amostra mínima foi estimada: ordem de 30 itens para descobrir critérios e de 100 por modo de falha para validar o juiz, com cerca de 50 da classe rara no teste. Com 10 falhas no teste e 9 acertos, a sensibilidade fica entre 0,60 e 0,98 (Wilson, 95%).
 - [ ] Conjuntos de desenvolvimento e teste estão separados e o de teste ficará congelado.
 - [ ] Protocolo de anotação definido: rubrica, treinamento, dupla anotação em fração dos itens, resolução de conflitos.
 - [ ] Meta de concordância (humano×humano e juiz×humano) e de TPR/TNR fixada antes de medir.
@@ -161,18 +162,28 @@ rubrica["inventa_fato"] = {
 }
 
 # 3. Separar dados e construir juiz
+rotulos_h     += especialista.rotular(amostrar_suspeitas_de_falha(saidas_reais))
+                 # até ~50 reprovadas no teste; guardar a probabilidade de seleção de cada item
 (dev, teste)   = dividir(rotulos_h, teste=0.5, estratificar_por=veredito)
 juiz           = prompt(rubrica["inventa_fato"], exemplos=selecionar(dev, k=8), saida=ESQUEMA_VEREDITO)
 
 # 4. Medir contra humanos no dev, iterar, congelar, medir no teste
-repetir ate satisfatorio:
+# positivo = reprovado
+repetir no maximo MAX_RODADAS, parando quando satisfatorio no dev:
     preds = [juiz(x.entrada, x.saida) para x em dev]
-    mostrar(kappa(preds, dev.veredito), tvp(preds, dev), tvn(preds, dev))
+    mostrar(kappa(preds, dev.veredito), sensibilidade(preds, dev), especificidade(preds, dev))
     ajustar(rubrica, exemplos)             # a partir dos desacordos
+se nao satisfatorio: manter humano na decisão e rever o critério; parar
 congelar(juiz)                              # versão = hash(modelo, prompt, rubrica, parametros)
 preds_t = [juiz(x.entrada, x.saida) para x em teste]
-relatorio = {kappa, tvp, tvn, intervalo_confianca, n=len(teste), humano_x_humano=kappa_humanos}
-exigir(relatorio.kappa >= META e relatorio.tvn >= META_TVN)
+relatorio = {kappa, sensibilidade, especificidade, intervalos, n=len(teste), humano_x_humano=kappa_humanos}
+exigir(limite_inferior(sensibilidade) >= META_S e limite_inferior(especificidade) >= META_E)
+                 # métricas globais (kappa, taxa de falha) reponderadas pela probabilidade de seleção
+# reprovou no teste: novo ciclo exige teste novo, não outra medição no mesmo
+
+# taxa de falha do sistema a partir do juiz (regra 23)
+taxa_real     = (taxa_observada + especificidade - 1) / (sensibilidade + especificidade - 1)
+taxa_real     = limitar(taxa_real, 0, 1); intervalo por reamostragem do lote e do teste
 
 # 5. Comparação par a par com mitigação de posição
 funcao comparar(a, b, entrada):
@@ -236,6 +247,7 @@ reduzir a taxa gradualmente quando o kappa se mantém estável por vários ciclo
 **Blogs**
 
 - Hamel Husain, *Creating a LLM-as-a-Judge That Drives Business Results* — https://hamel.dev/blog/posts/llm-judge/ — embasa: especialista de domínio como padrão, julgamentos binários com críticas, divisão treino/dev/teste com prompt congelado, TPR e TNR em vez de só concordância, ordens de grandeza de amostra (≈30 para descobrir, ≈100 por modo de falha, abaixo de ≈60 intervalos amplos), análise de erros, recalibração a cada mudança relevante.
+- Hamel Husain e Shreya Shankar, *LLM Evals: Everything You Need to Know* — https://hamel.dev/blog/posts/evals-faq/ — embasa: usar sensibilidade e especificidade do juiz para corrigir a taxa estimada, tamanhos de amostra por classe (consulta em 25 de dezembro de 2026). A fórmula da regra 23 é dedução algébrica da definição das duas taxas.
 - Eugene Yan, *Evaluating the Effectiveness of LLM-Evaluators (aka LLM-as-Judge)* — https://eugeneyan.com/writing/llm-evaluators/ — embasa: vieses (posição, verbosidade, autopreferência, leniência), kappa de Cohen versus percentual, par a par versus direto, preferência por saída binária, painel de juízes menores, custo e latência de juízes.
 
 **Sites/guias de referência**

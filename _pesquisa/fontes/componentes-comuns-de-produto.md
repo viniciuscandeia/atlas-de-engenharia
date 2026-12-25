@@ -61,7 +61,7 @@ Registro bruto. Formato: URL, tópicos que a usaram, o que embasa. Itens marcado
 - https://www.usenix.org/conference/atc19/presentation/pang (09): resumo do Zanzibar.
 - https://www.rfc-editor.org/rfc/rfc8058 (11, 12): descadastro de um clique.
 - https://www.rfc-editor.org/rfc/rfc2369 (11): List-Unsubscribe.
-- https://www.rfc-editor.org/rfc/rfc7489 (12): DMARC.
+- https://www.rfc-editor.org/rfc/rfc7489 (12): DMARC, norma anterior à RFC 9989; tags desconhecidas são ignoradas.
 - https://www.rfc-editor.org/rfc/rfc7208 (12): SPF.
 - https://www.rfc-editor.org/rfc/rfc6376 (12): DKIM.
 - https://www.rfc-editor.org/rfc/rfc3464 (12): DSN.
@@ -307,6 +307,13 @@ Registro bruto. Formato: URL, tópicos que a usaram, o que embasa. Itens marcado
 - Não abertos (31): ACM (Guttman 1984) e Springer (Finkel e Bentley 1974) recusaram acesso automático; ByteByteGo proximity-service devolveu página vazia.
 - https://raw.githubusercontent.com/twitter/the-algorithm/main/home-mixer/README.md (30): etapas do pipeline de timeline ranqueada e cronológica.
 - https://getstream.io/activity-feeds/docs/javascript/follows/ (30): limite de cópia ao seguir, remoção ao deixar de seguir, operações idempotentes (documentação de fornecedor).
+- https://docs.stripe.com/api/idempotent_requests (22): resposta guardada repetida, remoção da chave após 24 h ou mais, erro com parâmetros diferentes.
+- https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm (20, 22): CDC, art. 49, arrependimento em 7 dias e devolução dos valores.
+- https://docs.stripe.com/webhooks (20): ordem de entrega não garantida, consulta do objeto pela API.
+- https://www.normasbrasil.com.br/norma/resolucao-116-2022_431769.html (24): CPC 47, itens 20 e 21, modificação de contrato.
+- https://www.rfc-editor.org/rfc/rfc9989.txt (12): DMARC vigente, `t`, remoção de `pct`, busca do domínio organizacional no DNS.
+- https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html (05): seis cabeçalhos de resposta que a URL pode sobrescrever.
+- https://www.rfc-editor.org/rfc/rfc7946.txt (31): ordem longitude, latitude.
 
 ## Problemas na pesquisa
 
@@ -320,3 +327,4 @@ Registro bruto. Formato: URL, tópicos que a usaram, o que embasa. Itens marcado
 - Tópico 30: o capítulo de Alex Xu cobre fan-out, híbrido e cache, mas não invalidação, exclusão nem backfill; essas regras vêm do paper (mudança de classe de produtor por par), da documentação de seguir/deixar de seguir e do blog de arquitetura (agregação só para o futuro), mais raciocínio de projeto marcado como decisão (item atrasado, ordem de entrada).
 - Tópico 30: os limiares por número de seguidores (10 mil, 1 milhão) e o corte de 30 a 50% de escrita com inativos vêm de blogs de fornecedor, sem medição própria; o tópico os trata como ponto de partida, não como constante.
 - Tópico 30: o guia de arquitetura do fornecedor afirma que a plataforma de microblog parou de usar o serviço de fan-out para o feed de seguidos; não verifiquei em fonte primária, e o tópico só diz de forma genérica que a arquitetura muda com o tempo.
+- Tópico 22: páginas do Banco Central sobre Pix e boleto não abriram para a crítica (dependem de JavaScript); nenhum prazo ou regra desses meios foi afirmado. Fica para o lote de temas ausentes.

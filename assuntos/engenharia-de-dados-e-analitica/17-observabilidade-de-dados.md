@@ -56,14 +56,14 @@ Atualidade, volume, distribuição e schema são **sinais detectores**; a linhag
 
 1. **DEVE** monitorar, para todo conjunto de dados publicado a consumidores, no mínimo: atualidade, volume, schema e um alerta de "job não executou". Porque: são sinais baratos, sem regra de domínio, que capturam a maior parte dos incidentes reais.
 2. **DEVE** medir atualidade na **camada de consumo** (a tabela ou visão que o consumidor lê), não na ingestão nem no fim do job. Porque: o dado pode estar fresco na origem e velho onde é usado; sucesso de job é um indicador fraco do que o consumidor percebe.
-3. **DEVE** atribuir um dono nomeado e um canal de aviso a cada conjunto de dados monitorado. Porque: alerta sem dono não é tratado; veja [21-catalogo-metadados-e-propriedade-de-dados](./21-catalogo-metadados-e-propriedade-de-dados.md).
+3. **DEVE** atribuir um dono (time com responsável resolvível) e um canal de aviso a cada conjunto de dados monitorado. Porque: alerta sem dono não é tratado; veja [21-catalogo-metadados-e-propriedade-de-dados](./21-catalogo-metadados-e-propriedade-de-dados.md).
 4. **DEVE** derivar o limiar de atualidade da necessidade do consumidor e da cadência da fonte, nunca do que o pipeline consegue hoje. Porque: um objetivo de 5 minutos é inviável com fonte horária, e um objetivo derivado do desempenho atual não protege ninguém.
 5. **DEVE** definir objetivo de atualidade e de completude por conjunto de dados (ou por camada de criticidade) como SLO, com janela de medição e meta percentual. Porque: "o mais fresco possível" não é verificável nem priorizável.
 6. **DEVE** usar tempo em UTC e definir se a atualidade é baseada em **idade** (agora menos o maior timestamp) ou em **atraso** (evento até disponibilidade). Porque: fuso e definição ambígua produzem alertas falsos e disputas de medição. Idade serve a dados contínuos; atraso serve a lotes com marca d'água.
 7. **DEVE** tratar **atualidade parcial** como falha: verificar por partição ou por fatia (tenant, região, fonte), não só o máximo global. Porque: uma fonte parada some na média de uma fonte viva.
 8. **DEVE** comparar volume contra a expectativa por **janela comparável** (mesmo dia da semana, mesma hora) e não contra o dia anterior. Porque: sazonalidade semanal faz domingos "anômalos" toda semana.
 9. **DEVE** classificar alertas por severidade com ação definida para cada nível (acordar alguém, abrir ticket, só registrar). Porque: alerta sem ação definida vira ruído.
-10. **DEVE** alertar sobre **taxa sustentada de violação** (queima do orçamento de erro) além de limiares pontuais, e exigir duração mínima antes de notificar. Porque: oscilações breves não exigem humano; degradação lenta exige.
+10. **DEVE** alertar sobre **taxa sustentada de violação** (queima do orçamento de erro) em duas janelas, longa e curta, com limiar derivado da meta ([taxa de queima](../observabilidade-e-operacao/14-alertas-baseados-em-slo-e-taxa-de-queima.md)). Em lote com poucas verificações por dia, alertar pelo prazo de entrega perdido. Porque: a janela longa filtra oscilação breve e a curta encerra o alerta quando o problema passa; duração mínima atrasa sem relação com o orçamento, e taxa sobre meia dúzia de amostras não significa nada.
 11. **DEVE** associar cada alerta a um runbook curto: o que significa, como confirmar, de onde costuma vir, quem decide. Porque: reduz TTR e permite que quem está de plantão não conheça o pipeline.
 12. **DEVE** executar análise de impacto a jusante (via linhagem) no momento do incidente e antes de mudanças de schema. Porque: sem o grafo, a lista de afetados é adivinhada e a comunicação sai incompleta.
 13. **DEVE** comunicar o incidente aos consumidores afetados **proativamente**, no canal onde eles trabalham, com estado, impacto, previsão e próxima atualização. Porque: o custo do dado errado cresce a cada decisão tomada sobre ele.
@@ -138,7 +138,7 @@ Atualidade, volume, distribuição e schema são **sinais detectores**; a linhag
 | Consumidor avisa a equipe de dados sobre dado errado | Criar monitor para esse sinal; medir taxa de detecção por consumidor |
 | Pipeline "verde" com tabela vazia ou duplicada | Adicionar verificação de volume e de unicidade na camada de consumo |
 | Atualidade medida só na ingestão | Medir na camada de consumo, por partição |
-| Alertas disparam por qualquer desvio e a equipe silencia o canal | Severidade, duração mínima, agrupamento, revisão mensal |
+| Alertas disparam por qualquer desvio e a equipe silencia o canal | Severidade, taxa de queima em duas janelas, agrupamento, revisão mensal |
 | Anomalia de volume dispara todo domingo ou feriado | Baseline por dia da semana, calendário de exceções |
 | Limiar de atualidade copiado do tempo de execução atual | Derivar da necessidade do consumidor e da fonte |
 | SLA prometido sem medição nem dono | Rebaixar a SLO interno até haver medição e responsável |
@@ -191,9 +191,16 @@ funcao verificar(conjunto, agora_utc):
   se m.hash_schema != ultimo_hash_aprovado(conjunto):
     alerta("schema", severidade = alta, incluir = autor_da_mudanca)
 
-  // 4. queima de orçamento (taxa sustentada)
-  violacoes_hora = taxa_violacao(conjunto, ultima_hora)
-  se violacoes_hora > 0.10 durante 15 min:  alerta("queima_orcamento", severidade = critica)
+  // 4. queima de orçamento, por fatia
+  se conjunto.em_lote:
+    se agora_utc > slo.prazo_entrega e particao do dia não publicada:
+      alerta("prazo_perdido", severidade = slo.criticidade)
+  senao para cada fatia:
+    limiar = 14.4 * (1 - slo.meta)             // consome 2% do orçamento de 30 dias em 1 h
+    se taxa_violacao(fatia, 1 h) > limiar e taxa_violacao(fatia, 5 min) > limiar:
+      alerta("queima_orcamento", severidade = critica)
+    // com verificação a cada 5 min há 12 amostras por hora: uma violação já passa do limiar de meta alta;
+    // verificar a cada minuto ou exigir contagem mínima de violações
 
   // 5. pipeline parado
   se agora_utc - m.executado_em_utc > 2 * intervalo_esperado(conjunto):

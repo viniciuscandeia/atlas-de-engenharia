@@ -141,7 +141,7 @@ INDICE_AREAS = construir_indice(retangulo_envolvente(area) para cada area em ARE
 
 para cada ponto p em PONTOS:                       -- paralelo, sem reparticionar
     candidatas = INDICE_AREAS.consultar(p)         -- filtro: poucos candidatos
-    pertinentes = [a em candidatas se contem(a.geom, p)]   -- refinamento exato
+    pertinentes = [a em candidatas se cobre(a.geom, p)]    -- refinamento exato; ponto na divisa casa com as duas
     se vazio:      emitir (p.id, SEM_AREA)
     senão:         emitir (p.id, escolher_deterministico(pertinentes))
 ```
@@ -158,7 +158,7 @@ SELECT p.id, ac.id_area
 FROM pontos p
 JOIN area_celula ac ON ac.id_celula = celula_de(p.lat, p.lon, R)   -- equijunção
 WHERE ac.tipo = 'INTERNA'
-   OR contem(geom_da_area_ou_recorte(ac), p.geom)                  -- só para BORDA
+   OR cobre(geom_da_area_ou_recorte(ac), p.geom)                  -- só para BORDA
 -- ponto em célula de borda de duas áreas casa com ambas; aplicar desempate se for mapa de cobertura
 ```
 
@@ -166,6 +166,7 @@ WHERE ac.tipo = 'INTERNA'
 -- Partição espacial adaptativa e eliminação de duplicata
 amostra = amostrar(PONTOS_E_OBJETOS, fracao)
 particoes = dividir_recursivamente(espaco, amostra, max_por_particao)   -- árvore adaptativa
+-- limites semiabertos [mín, máx), exceto na borda superior do espaço: cada ponto tem uma só partição dona
 para cada objeto o: para cada partição t que toca o(aprox): escrever(t, o)    -- replicação
 para cada partição t (em paralelo):
     pares = varredura_de_plano(A_t, B_t)                                 -- filtro
@@ -177,15 +178,19 @@ para cada partição t (em paralelo):
 ```
 -- (3) Região na escrita
 ao gravar(registro):
-    se registro.posicao mudou além de tolerância:
+    -- compara com a posição da última resolução, não com a anterior: passos pequenos também atravessam a divisa
+    se registro sem região ou distancia(registro.posicao, registro.posicao_na_ultima_resolucao) > tolerância:
         r = resolver_regiao(registro.posicao)       -- consulta pontual com índice
         registro.id_regiao = r.id
-        registro.versao_regioes = CONJUNTO_ATUAL.versao
-    persistir(registro)
+        registro.versao_regioes = r.versao          -- a versão usada na consulta
+        registro.posicao_na_ultima_resolucao = registro.posicao
+    persistir(registro) e somar 1 em versao_do_registro
 
 ao publicar novo conjunto de áreas:
     para cada registro com versao_regioes < nova.versao (em lotes, com taxa limitada):
-        recalcular(registro)
+        lido = ler(registro); r = resolver_regiao(lido.posicao)
+        gravar região, r.versao e posicao_na_ultima_resolucao SE versao_do_registro == lido.versao_do_registro
+        -- falhou: alguém gravou no meio; reler e repetir (ver ../concorrencia-e-estado/)
 
 -- Partição de carga de serviço
 fragmento_de(celula_nivel_k) = tabela_de_roteamento[celula_nivel_k]

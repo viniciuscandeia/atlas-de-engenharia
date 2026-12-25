@@ -192,13 +192,18 @@ funcao atualizar_base(fonte, arquivo_novo):
                                            -- atributo_mudou, id_substituido
     casar_substituidos(delta.removidos, delta.adicionados)  -- por geometria, nome, categoria
     para cada par (antigo, novo) com confianca >= limiar:
-        lugar_id_externo: encerrar(antigo, motivo = 'substituido'); abrir(novo)
-    para cada remocao sem par:
+        lugar_id_externo: gravar com versao_id = v_nova: encerrar(antigo, motivo = 'substituido'); abrir(novo)
+                                           -- invisível até a promoção: a leitura filtra pela versão ativa
+    para cada remocao sem par ou com par de confianca < limiar:
         marcar_para_revisao(lugar)         -- extinto, fundido ou dividido
-    promover_atomicamente(v_nova); v_atual.status = 'anterior'
-    afetados = resolucao onde lugar_id em delta.mudados e versao_id = v_atual
-    enfileirar_reprocessamento(afetados)   -- só o que depende do que mudou
+    gravar(delta, v_nova)
+    promover_atomicamente(v_nova)          -- uma transação: versão ativa, status da anterior e vínculos externos
     registrar_metricas(delta)              -- taxa de substituicao, volume por tipo
+
+tarefa periodica reprocessar():            -- consulta repetível: queda depois da promoção não perde nada
+    para cada r em resolucao onde r.versao_id < versao_ativa(r.fonte):
+        se r.lugar_id em deltas entre r.versao_id e a ativa: recalcular(r)      -- idempotente
+        r.versao_id = versao usada
 ```
 
 Seleção de fronteira e nome na exibição:

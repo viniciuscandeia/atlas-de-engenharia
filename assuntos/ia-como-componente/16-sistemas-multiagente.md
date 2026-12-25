@@ -157,12 +157,28 @@ As maiores fatias individuais foram repetição de etapas, divergência raciocí
 Pesquisa ampla com orquestrador, subagentes paralelos, artefatos por referência e verificação.
 
 ```
-função pesquisar(pergunta, orçamento):
+função pesquisar(pergunta, orçamento):                   # orçamento é debitado por cada chamada
     plano = coordenador.planejar(pergunta)               # decompõe em direções independentes
     memória.salvar("plano", plano)                       # fora da janela do coordenador
     n = dimensionar(plano.complexidade)                  # regra de esforço; limitado por TETO_AGENTES
     direções = plano.direções[0 : min(n, TETO_AGENTES)]
+    reserva = orçamento.separar(CUSTO_SÍNTESE)           # a síntese sempre tem com que rodar
 
+    achados = {}                                         # por direção; rodada nova acrescenta, não descarta
+    para rodada em 1..MAX_RODADAS:
+        achados = fundir(achados, executar_rodada(direções, plano, orçamento))
+        conflitos = detectar_conflitos(achados)          # mesma pergunta, respostas divergentes
+        se conflitos vazio ou orçamento.esgotado(): parar
+        direções = direções_para(conflitos)              # só os pontos em conflito, com as duas evidências
+
+    lacunas = direções_sem_resposta(plano, achados)
+    síntese = coordenador.sintetizar(verificadas(achados), lacunas, conflitos, reserva)
+    se não verificar_objetivo(síntese, pergunta):        # nível alto: responde à pergunta original?
+        síntese.estado = INCOMPLETA                      # devolve com as lacunas, sem fingir resposta
+    registrar_traço(árvore_de_delegação, custos, achados)
+    retornar síntese                                     # inclui lacunas e confiança
+
+função executar_rodada(direções, plano, orçamento):
     briefings = []
     para d em direções:
         briefings.adicionar({
@@ -181,7 +197,8 @@ função pesquisar(pergunta, orçamento):
         se r.falhou ou r.estourou_timeout:
             registrar_lacuna(r.direção); continuar          # falha parcial rotulada, não silenciosa
         se não validar_esquema(r.saida, ESQUEMA_ACHADOS):
-            reenviar_uma_vez(r.briefing) ou registrar_lacuna(r.direção); continuar
+            r = reenviar_uma_vez(r.briefing)
+            se r inválido: registrar_lacuna(r.direção); continuar
         r.saida.conteúdo = tratar_como_dados_nao_confiaveis(r.saida)  # sem executar instruções embutidas
         válidos.adicionar(r)
 
@@ -191,15 +208,7 @@ função pesquisar(pergunta, orçamento):
     verificador = agente_independente(contexto_limpo, ferramentas=["leitura"])
     para a em todas_as_afirmações(válidos):
         a.verificada = verificador.checar(a.texto, artefatos.ler(a.evidência_ref))
-    conflitos = detectar_conflitos(válidos)                # mesma pergunta, respostas divergentes
-    se conflitos e rodadas < MAX_RODADAS:
-        # nova rodada só nos pontos em conflito, com ambas as evidências no briefing
-        retornar pesquisar_pontos(conflitos, orçamento.restante)
-
-    síntese = coordenador.sintetizar(afirmações_verificadas, lacunas, conflitos_não_resolvidos)
-    verificar_objetivo(síntese, pergunta)                  # nível alto: responde à pergunta original?
-    registrar_traço(árvore_de_delegação, custos, resultados)
-    retornar síntese                                       # inclui lacunas e confiança
+    retornar válidos
 ```
 
 Ação sensível pedida por um agente:
@@ -207,8 +216,9 @@ Ação sensível pedida por um agente:
 ```
 função executar_ação_sensível(pedido_de_agente):
     se não política.permite(pedido_de_agente.ação, pedido_de_agente.origem): recusar
-    se ação é irreversível ou de alto impacto: exigir aprovação_humana(pedido)   # nunca basta outro agente concordar
-    executar com credencial de escopo mínimo; registrar
+    se ação é irreversível ou de alto impacto: 
+        se aprovação_humana(pedido_de_agente) != APROVADO: registrar; recusar     # nunca basta outro agente concordar
+    executar com credencial de delegação de escopo mínimo; registrar    # sequência completa no tópico 17
 ```
 
 ## Referências

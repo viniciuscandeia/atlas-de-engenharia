@@ -43,7 +43,7 @@ O cálculo é exato, não aproximado. Serve para um-para-muitos, muitos-para-um 
 11. **DEVE** usar uma técnica de matriz própria (baldes sobre hierarquia, ou expansão de menor custo compartilhada entre origens) quando |S|·|T| for grande, em vez de uma rota por par. Porque: reduz o custo de busca por ordens de grandeza com o mesmo resultado exato.
 12. **DEVE** impor limites de tamanho de requisição, de raio de expansão e de tempo de execução a matrizes e isócronas expostas a clientes. Porque: a saída é quadrática e a isócrona é proporcional à área; sem limite, uma requisição derruba o serviço.
 13. **DEVERIA** executar a matriz com cada origem contra o conjunto de candidatos já filtrado por proximidade (k vizinhos mais próximos por linha reta, conforme tópico [08](./08-consultas-de-proximidade-e-vizinhos-mais-proximos.md)), em vez de contra todos os destinos. Porque: gera matriz esparsa, de tamanho O(|S|·k), suficiente para a decisão.
-14. **DEVERIA** discretizar origem e destino em células (grade hierárquica, tópico [07](./07-grades-hierarquicas-e-curvas-de-preenchimento-de-espaco.md)) e cachear o custo por par de células e faixa horária. Porque: pedidos próximos reutilizam o mesmo resultado, e o erro de discretização é limitado pelo tamanho da célula.
+14. **DEVERIA** discretizar origem e destino em células (grade hierárquica, tópico [07](./07-grades-hierarquicas-e-curvas-de-preenchimento-de-espaco.md)) e cachear o custo por par de células e faixa horária. Porque: pedidos próximos reutilizam o mesmo resultado, e o erro costuma ser da ordem do tempo de atravessar a célula. **Não vale** em célula cortada por rio, via expressa ou mão única, onde dois pontos vizinhos diferem em minutos: meça o erro contra cálculo exato por célula, exclua ou afine as que passam do limite e decida com cálculo exato. A chave leva a versão do grafo e do perfil (regra 2).
 15. **DEVERIA** modelar a correção aprendida como resíduo sobre a estimativa do roteador, com saída limitada a valores positivos. Porque: o roteador carrega a estrutura do problema e o modelo só aprende o que falta; isso é mais fácil de manter que alterar o roteador.
 16. **DEVERIA** calibrar o modelo por segmento (tipo de tarefa, região) com uma camada de ajuste dedicada ou modelos separados. Porque: as distribuições de erro diferem muito entre segmentos.
 17. **DEVERIA** aplicar na isócrona simplificação com tolerância em metros e remoção de contornos de pequena área (ilhas), documentando que a simplificação pode gerar auto-interseções. Porque: a saída bruta é grande e ruidosa para exibição e para consultas "ponto dentro de área".
@@ -88,6 +88,7 @@ O cálculo é exato, não aproximado. Serve para um-para-muitos, muitos-para-um 
 - [ ] Definir métricas de avaliação (erro absoluto, viés, cobertura de faixa), segmentos e limites de alerta.
 - [ ] Definir como o tempo observado é capturado (início e fim reais do deslocamento) e como se descartam deslocamentos corrompidos.
 - [ ] Definir resolução e unidade das isócronas (tempo ou distância), número de contornos e política de simplificação.
+- [ ] Se a matriz é contratada, tratar origem e destino de pessoa como dado entregue a fornecedor ([24](./24-privacidade-de-dados-de-localizacao.md), regra 24).
 
 **Ao revisar**
 - [ ] Cada estimativa servida registra versões do grafo, do perfil e da correção.
@@ -124,27 +125,25 @@ Matriz de despacho com pré-filtro, cache por célula e correção:
 
 ```
 função matriz_despacho(demandas D, entregadores E, momento m):
-    resultado = mapa vazio
+    vg, vp = versao_grafo_ativa(), versao_perfil_ativa()      # fixas durante a rodada
+    base = mapa vazio; pendentes = conjunto vazio
     para cada d em D:
-        candidatos = k_mais_proximos_em_linha_reta(E, d.local, k = K)
-        para cada e em candidatos:
-            chave = (celula(e.local, R), celula(d.local, R), faixa_horaria(m))
-            se cache.contém(chave):
-                t_base = cache[chave]
-            senão:
-                t_base = pendente
-        lote = pares pendentes
-    # um lote por demanda, calculado com baldes sobre hierarquia
-    tempos = matriz_muitos_para_muitos(origens = locais de E nos pares pendentes,
-                                      destinos = locais de D,
-                                      perfil_velocidade = perfil(m))
-    para cada par (e, d):
-        t_percurso = tempos[e][d]            # ausente se sem rota
-        se t_percurso é ausente: resultado[(e,d)] = AUSENTE; continue
-        t_total = t_percurso + tempo_fora_da_via(d) + residuo(e, d, m, tipo_tarefa)
-        cache.grava(chave, t_percurso)       # cacheia só o componente do grafo
-        resultado[(e,d)] = t_total
+        para cada e em k_mais_proximos_em_linha_reta(E, d.local, k = K):
+            chave[(e,d)] = (celula(e.local, R), celula(d.local, R), faixa_horaria(m), vg, vp)
+            se cacheavel(chave[(e,d)]) e cache.contém(chave[(e,d)]): base[(e,d)] = cache[chave[(e,d)]]
+            senão: pendentes.adicionar((e,d))
+    # só os pares pendentes, com baldes sobre hierarquia
+    tempos = matriz_muitos_para_muitos(pendentes, grafo = vg, perfil = perfil(m, vp))
+    para cada (e,d) em pendentes:
+        base[(e,d)] = tempos[e][d]                            # AUSENTE se sem rota
+        se cacheavel(chave[(e,d)]): cache.grava(chave[(e,d)], base[(e,d)])     # só o componente do grafo
+    resultado = mapa vazio
+    para cada (e,d) em base:
+        se base[(e,d)] é AUSENTE: resultado[(e,d)] = AUSENTE
+        senão: resultado[(e,d)] = base[(e,d)] + tempo_fora_da_via(d) + residuo(e, d, m, tipo_tarefa)
     retornar resultado
+# cacheavel(): falso nas células em que o erro medido contra o cálculo exato passou do limite (regra 14)
+# resultado vindo do cache ordena candidatos; a escolha final e o tempo prometido usam cálculo exato
 ```
 
 Medição de qualidade em produção:

@@ -48,18 +48,18 @@ pedido -> validação e autorização -> job PENDENTE
 ## Regras
 
 1. **DEVE** executar exportação grande como job assíncrono (resposta imediata com identificador, estado consultável, aviso na conclusão). Porque: requisição síncrona esbarra em limites de tempo e prende recursos do servidor web.
-2. **DEVE** ler em páginas por chave única indexada (keyset), nunca por deslocamento. Porque: o custo por página fica constante e a leitura não repete nem perde linhas quando há inserções e remoções concorrentes.
+2. **DEVE** ler em páginas por chave única indexada (keyset), nunca por deslocamento. A chave de leitura **DEVE** ser imutável. Porque: o custo por página fica constante e inserções e remoções concorrentes não repetem nem pulam linhas; se a chave muda durante a leitura, a linha some ou aparece duas vezes.
 3. **DEVE** definir ordenação total e determinística: se a ordem de exibição não for única, acrescente a chave primária como desempate. Porque: sem desempate, linhas empatadas podem ser puladas entre páginas.
 4. **DEVE** escrever o resultado em fluxo, com memória limitada por página e envio em partes ao armazenamento de objetos. Porque: um arquivo de centenas de megabytes em memória derruba o worker e o vizinho no mesmo host.
 5. **DEVE** decidir e documentar o nível de consistência do recorte (snapshot, marca d'água ou melhor esforço) e registrar no manifesto o instante de corte. Porque: sem isso o consumidor do arquivo não sabe o que ele representa e o suporte não consegue explicar diferenças.
 6. **DEVE** aplicar no worker as mesmas regras de autorização por linha e por coluna da tela de origem, calculadas no momento do job, com o usuário ou papel que pediu. Porque: o job roda sem sessão e é o caminho clássico para contornar permissões da interface.
 7. **DEVE** excluir ou mascarar por padrão colunas sensíveis e exigir permissão explícita (e, quando cabível, justificativa) para incluí-las. Porque: o arquivo escapa de todos os controles posteriores; o princípio do menor privilégio vale na saída.
 8. **DEVE** neutralizar injeção de fórmulas em todo campo textual originado de entrada de usuário quando o formato for aberto em planilha (ver Decisões e Exemplo). Porque: um valor como `=...` digitado por um usuário vira comando na máquina de quem abre o arquivo.
-9. **DEVE** entregar por link de download de vida curta, emitido sob demanda após reautorização, apontando para armazenamento privado. Porque: o link é uma credencial ao portador; quanto mais longo o prazo, maior a janela de vazamento.
+9. **DEVE** entregar por link de download de vida curta, emitido sob demanda após reautorização (permissão de exportar e colunas, conferidas de novo a cada link), apontando para armazenamento privado. Porque: o link é uma credencial ao portador; quanto mais longo o prazo, maior a janela de vazamento.
 10. **DEVE** registrar auditoria de cada exportação: quem, quando, de que escopo e filtros, quais colunas, quantas linhas, formato, identificador do arquivo e cada download. Porque: é a única forma de investigar vazamento e de provar conformidade.
 11. **DEVE** limitar exportações por usuário e por organização: jobs simultâneos, volume por janela de tempo, teto de linhas por arquivo, tamanho máximo. Porque: sem limite, um único usuário ou um script monopoliza o banco.
 12. **DEVE** executar a leitura com prioridade baixa, em réplica de leitura quando a defasagem for aceitável, ou com taxa controlada (pausa entre páginas, páginas pequenas, tempo máximo por consulta). Porque: a exportação não pode degradar a carga transacional. Ver [banco-de-dados](../banco-de-dados/INDICE.md) para réplicas e contenção.
-13. **DEVE** tornar o job retomável a partir do último cursor confirmado e idempotente em relação ao arquivo final (a nova tentativa sobrescreve o mesmo objeto ou continua o envio em partes). Porque: jobs longos falham no meio; reiniciar do zero repete o custo e a carga.
+13. **DEVE** tornar o job retomável a partir do último cursor confirmado e idempotente em relação ao arquivo final (a nova tentativa sobrescreve o mesmo objeto ou continua o mesmo envio em partes). O cursor só avança depois que o armazenamento confirma a parte que contém aquelas linhas. Porque: jobs longos falham no meio; reiniciar do zero repete o custo e a carga.
 14. **DEVE** escrever o arquivo em destino temporário e só marcar o job como pronto após o fechamento completo, gravando um manifesto (contagem de linhas, soma de verificação, instante de corte, versão do esquema do arquivo). Porque: arquivo truncado parece válido; sem manifesto o consumidor não detecta a falha.
 15. **DEVE** preservar fidelidade de tipos: codificação UTF-8 declarada, datas em formato internacional com fuso explícito, números sem separador de milhar e com ponto decimal fixo, identificadores como texto, nulo distinto de vazio quando o formato permitir. Porque: a leitura posterior corrompe valores ambíguos.
 16. **DEVERIA** oferecer, além de CSV, um formato com tipos e fluxo nativo (JSON delimitado por linhas, ou colunar) para consumo por máquina, deixando CSV para quem abre em planilha. Porque: CSV não transporta tipos e tem dialetos incompatíveis.
@@ -84,7 +84,7 @@ pedido -> validação e autorização -> job PENDENTE
 | Usuário precisa de consistência exata entre tabelas ou de totais conferíveis | Snapshot de leitura única em réplica; curta duração; aceitar retenção de versões | Marca d'água por coluna de atualização, ou melhor esforço declarado |
 | A tabela tem coluna de última atualização confiável e indexada | Marca d'água: exporta linhas com atualização anterior ao corte, ignora as posteriores | Snapshot ou melhor esforço |
 | Dados mudam muito e o usuário aceita defasagem | Ler da réplica; registrar defasagem no manifesto | Ler do primário com taxa controlada e janela fora do pico |
-| Ordenação pedida pelo usuário não é única | Ordenar por coluna escolhida e chave primária como desempate; cursor com os dois valores | Ordenar apenas por chave primária |
+| Ordenação pedida pelo usuário não é única | Coluna imutável: ordenar por ela e pela chave primária como desempate, cursor com os dois valores. Coluna mutável: ler por chave primária e ordenar na saída, ou ler de um snapshot | Ordenar apenas por chave primária |
 | Cursor composto com ordenação mista ou nulos | Normalizar nulos na ordenação e comparar tupla | Ler por faixa de chave primária e reordenar no consumidor |
 | Consumo humano em planilha | CSV com UTF-8 declarado e neutralização de fórmulas; ou formato de planilha nativo gerado em fluxo | Consumo por máquina: formato com tipos (linhas JSON, colunar) |
 | Consumo por máquina ou integração | Formato com tipos e esquema versionado; sem neutralização textual (o escape quebraria o dado) | CSV com arquivo de metadados |
@@ -167,7 +167,9 @@ tabela export_job:
   escopo_normalizado   -- filtros, colunas, ordenação, formato
   estado               -- PENDENTE | EM_EXECUCAO | PRONTO | FALHOU | EXPIRADO | CANCELADO
   corte                -- instante ou versão de corte (marca d'água)
-  cursor               -- último valor de chave confirmado
+  cursor               -- última chave contida em parte já confirmada
+  envio_id, ultima_parte   -- envio em partes a continuar
+  dono, posse_ate      -- um executor por vez, com validade renovada
   linhas_exportadas, tamanho_bytes
   objeto_destino       -- chave privada no armazenamento de objetos
   soma_verificacao, expira_em, motivo_falha
@@ -190,10 +192,10 @@ funcao pedir_exportacao(usuario, escopo):
   devolver job.id            -- resposta imediata
 
 funcao executar(job):       -- worker; idempotente e retomável
-  job.estado = EM_EXECUCAO
-  saida = abrir_envio_em_partes(job.objeto_destino + ".parcial")
-  escritor = escritor_de_formato(job.formato, saida)   -- constante em memória
-  escritor.cabecalho(colunas)
+  tomar posse do job (livre ou vencida) ou sair; job.estado = EM_EXECUCAO
+  se job.envio_id nulo: job.envio_id = abrir_envio_em_partes(job.objeto_destino + ".parcial"); persistir
+  escritor = escritor_de_formato(job.formato)          -- formato sequencial, constante em memória
+  se job.cursor nulo: escritor.cabecalho(colunas)      -- retomada não repete o cabeçalho
 
   cursor = job.cursor              -- nulo na primeira execução
   repetir:
@@ -204,17 +206,20 @@ funcao executar(job):       -- worker; idempotente e retomável
           AND chave > :cursor
         ORDER BY chave
         LIMIT :tamanho_pagina")      -- tamanho típico: milhares de linhas
-    se pagina vazia: parar
     para cada linha em pagina:
       escritor.linha(neutralizar(linha, colunas_de_texto))
-    cursor = ultima(pagina).chave
-    persistir(job, cursor, linhas_exportadas)   -- ponto de retomada
+    se pagina nao vazia: cursor = ultima(pagina).chave
+    se escritor.tamanho_pendente >= TAMANHO_PARTE ou pagina vazia:
+      n = job.ultima_parte + 1
+      enviar_parte(job.envio_id, n, escritor.esvaziar())       -- repetir a parte n a substitui
+      persistir(job, cursor, ultima_parte = n, linhas_exportadas) se dono == eu   -- só depois de confirmada
+    se pagina vazia: parar
     pausar(taxa_controlada)                      -- protege o banco transacional
     se tempo_total > MAXIMO_JOB: falhar(job, "tempo excedido")
 
-  escritor.fechar()
-  publicar(saida, job.objeto_destino)            -- só aqui o arquivo existe de verdade
-  gravar_manifesto(job, linhas, soma_verificacao, corte, versao_esquema)
+  publicar(job.envio_id, job.objeto_destino)     -- só aqui o arquivo existe de verdade
+  gravar_manifesto(job, linhas, soma_verificacao calculada do objeto publicado, corte, versao_esquema,
+                   alteradas_apos_corte = contar(criado_em <= corte E atualizado_em > corte))
   job.estado = PRONTO; job.expira_em = agora() + RETENCAO
   auditar(FIM, job, linhas); notificar(job.solicitante, job.id)
 
@@ -222,6 +227,8 @@ funcao link_de_download(usuario, job_id):
   job = obter(job_id)
   exigir job.solicitante_id == usuario.id OU permissao_admin(usuario, job.tenant)
   exigir job.estado == PRONTO E agora() < job.expira_em
+  exigir permissao(usuario, "exportar", job.recurso)
+  exigir colunas do job CONTIDAS EM colunas_permitidas(usuario.papel)   -- papel pode ter mudado
   auditar(DOWNLOAD, job, usuario)
   devolver url_assinada(job.objeto_destino, validade = MINUTOS,
                         disposicao = "attachment", tipo = "application/octet-stream")
@@ -240,7 +247,9 @@ funcao neutralizar(valor):
 
 Regra de escape do escritor de CSV: todo campo é envolvido em aspas se contiver separador, aspa, CR ou LF; aspa interna é escrita duas vezes; fim de linha CRLF; codificação UTF-8 declarada.
 
-Teste mínimo de consistência: com um gerador inserindo e removendo linhas, exportar e verificar (a) nenhuma chave aparece duas vezes, (b) toda linha existente antes do corte e não removida até o fim aparece, (c) nenhuma linha criada após o corte aparece.
+Teste mínimo de consistência: com um gerador inserindo e removendo linhas, exportar e verificar (a) nenhuma chave aparece duas vezes, (b) toda linha existente antes do corte, não alterada nem removida até o fim, aparece, (c) nenhuma linha criada após o corte aparece, (d) o número de linhas alteradas após o corte está no manifesto, (e) matar o executor em qualquer ponto e retomar gera o mesmo arquivo.
+
+Efeito da marca d'água: linha alterada depois do corte fica fora do arquivo, porque a versão que valia no corte já não existe. Se ela precisa aparecer, leia de um snapshot ou de uma tabela com versões.
 
 ## Referências
 

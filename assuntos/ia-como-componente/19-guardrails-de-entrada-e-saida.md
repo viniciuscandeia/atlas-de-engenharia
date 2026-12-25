@@ -41,12 +41,12 @@ relacionados: [ia-como-componente/04-saidas-estruturadas-e-validacao-de-resposta
 5. **DEVE** falhar fechado em guardrails de segurança e dados: erro, timeout ou ação desconhecida do verificador resulta em bloqueio ou escalonamento, não em liberação. Porque: um verificador fora do ar não pode virar contorno. Em guardrails de qualidade ou tom, falhar aberto com registro é aceitável quando o custo de bloquear é maior que o do erro.
 6. **DEVE** verificar a saída antes de qualquer efeito colateral e antes de qualquer consumo por outro sistema (execução de comando, renderização de marcação, consulta montada, chamada a outra API). Porque: a saída do modelo é entrada não confiável para o próximo componente.
 7. **DEVE** verificar chamadas de ferramenta com política própria: operações de escrita, valores acima de limite e ações irreversíveis passam por regra determinística e, quando cabível, por aprovação humana ([supervisão humana](./17-supervisao-humana-e-controle-de-autonomia.md)). Porque: é onde o dano deixa de ser texto e vira ação.
-8. **DEVE** mascarar ou bloquear dado pessoal na entrada quando a chamada sair do perímetro de confiança (modelo hospedado por terceiro), preferindo substituição reversível por marcador, com o mapa mantido do lado do sistema e restauração na resposta. Porque: o vazamento ocorre no envio, não na resposta. A governança do dado está em [privacidade e governança](./25-privacidade-e-governanca-de-dados-em-ia.md).
+8. **DEVE** mascarar ou bloquear dado pessoal em **tudo** que sai do perímetro de confiança (modelo hospedado por terceiro): pedido, contexto recuperado, histórico e resultado de ferramenta. Prefira substituição reversível por marcador, com o mapa mantido do lado do sistema e restauração na resposta. Porque: o vazamento ocorre no envio, não na resposta, e os trechos recuperados costumam ter dado de terceiros. A governança do dado está em [privacidade e governança](./25-privacidade-e-governanca-de-dados-em-ia.md).
 9. **DEVE** verificar fundamentação (a resposta é implicada pela evidência recuperada) em fluxos de resposta baseada em fontes, tratando como afirmação sem suporte tudo que não for implicado. Porque: é o principal controle contra confabulação em RAG ([RAG](./12-geracao-aumentada-por-recuperacao.md)).
 10. **DEVE** definir, por guardrail, uma ação de bloqueio com mensagem ao usuário, código de motivo interno e registro (ver Decisões). Porque: bloqueio sem desenho vira erro genérico e ruído de suporte.
 11. **DEVE** medir cada guardrail em conjunto de teste rotulado com exemplos positivos, negativos e negativos difíceis, relatando precisão e revocação por categoria, e reavaliar a cada mudança de modelo, de prompt ou de política. Porque: sem medida o limiar é palpite.
 12. **DEVE** registrar toda decisão (camada, regra, categoria, ação, versão da política, latência), com rótulo de métrica em enumeração fechada e sem o conteúdo bloqueado em claro. Porque: permite alerta de pico de bloqueios, auditoria e recalibração sem criar novo repositório de dado sensível.
-13. **DEVERIA** executar verificações de entrada em paralelo com a chamada ao modelo quando o risco de uma chamada "desperdiçada" for aceitável, cancelando a geração se a verificação bloquear. Porque: tira a verificação do caminho crítico de latência.
+13. **DEVERIA** executar verificações de entrada em paralelo com a chamada ao modelo quando o risco de uma chamada "desperdiçada" for aceitável, cancelando a geração se a verificação bloquear, desde que nenhuma ferramenta com efeito execute e nenhum trecho chegue ao usuário antes do veredito. Porque: tira a verificação do caminho crítico de latência sem deixar o efeito passar na frente dela.
 14. **DEVERIA** usar classificador especializado e pequeno em vez de modelo generalista como verificador no caminho síncrono, reservando o modelo maior para julgamento amostrado ou assíncrono. Porque: latência e custo por requisição.
 15. **DEVERIA** versionar a política e os verificadores como código (artefatos versionados, testados em CI, implantação gradual) ([versionamento](./07-versionamento-de-prompts-e-modelos.md)). Porque: guardrail é parte do comportamento do sistema e regride como qualquer outro.
 16. **DEVERIA** tornar a política configurável por produto, tenant ou perfil quando a tolerância difere (ex.: ferramenta interna versus público geral). Porque: política única costuma ser permissiva demais para uns e restritiva demais para outros.
@@ -211,26 +211,31 @@ função atender(pedido, usuário):
   em paralelo:
     c_entrada = classificador_pedido(pedido_m)    # tema e conteúdo proibido
     contexto  = recuperar(pedido_m, permissões(usuário))   # filtro de permissão no dado
-    rascunho  = gerar(prompt(pedido_m, contexto))          # cancelável
   se c_entrada.escore >= limiar(c_entrada.categoria):
-    cancelar(rascunho); registrar(...); return recusa(c_entrada.categoria)
+    registrar(...); return recusa(c_entrada.categoria)
+  contexto_m, mapa = mascarar_dado_pessoal(contexto, mapa)   # trechos recuperados também saem do perímetro
 
-  # 2. saída: antes de qualquer efeito
-  para cada passo em [varredura_segredos, remoção_dado_pessoal,
-                      classificador_resposta, fundamentação(rascunho, contexto)]:
-    resultado = executar_com_timeout(passo, rascunho)
-    se resultado.erro ou resultado.desconhecido: aplicar(política[passo].falha)
-    se resultado.bloqueia: parar_no_primeiro_bloqueio
-  se fundamentação.escore < limiar:
-    return abstenção("não encontrei isso nas fontes disponíveis")
-  se violou_conteúdo e tentativas < 1:
-    rascunho = gerar(prompt(..., instrução_corretiva)); repetir passo 2
-  senão se violou_conteúdo: return recusa_fixa()
+  # 2. geração e saída: nada vai ao usuário nem a uma ferramenta antes do veredito
+  instrução = nulo
+  para tentativa em 1..2:
+    rascunho = gerar(prompt(pedido_m, contexto_m, instrução))
+    v = verificar_saída(rascunho, contexto_m)     # segredos, dado pessoal, conteúdo, fundamentação; aplica
+                                                  # política[passo].falha em erro ou tempo esgotado
+    se v.sem_fundamento: return abstenção("não encontrei isso nas fontes disponíveis")
+    se não v.violou_conteúdo:
+      rascunho = v.texto_liberado; parar          # já sem os trechos que a política manda remover
+    se tentativa == 2: return recusa_fixa()
+    instrução = correção(v.categoria)
 
-  # 3. ferramentas: política própria
-  para cada chamada em rascunho.chamadas:
-    se escrita ou valor > limite: exigir_aprovação_humana(chamada)
-    validar_argumentos(chamada, esquema, escopo(usuário))
+  # 3. ferramentas: política própria; as que passam do teto são recusadas e registradas
+  para cada chamada em rascunho.chamadas[0 : MAX_CHAMADAS]:
+    se não validar_argumentos(chamada, esquema, escopo(usuário)): registrar(...); continuar
+    se escrita ou valor > limite:
+      pedido_ap = pedir_aprovação_humana(chamada)       # persistida, com prazo; execução no tópico 17
+      se pedido_ap.pendente: return aguardando_aprovação(pedido_ap)
+      se pedido_ap.estado != APROVADO: registrar(...); continuar
+    resultado = executar(chamada)
+    anexar_ao_rascunho(mascarar_e_varrer(resultado, mapa))   # a saída da ferramenta passa pelo mesmo controle
 
   resposta = restaurar_marcadores(rascunho, mapa, apenas_para=usuário)
   amostrar_para_juiz_assíncrono(pedido, resposta, taxa=0.05)

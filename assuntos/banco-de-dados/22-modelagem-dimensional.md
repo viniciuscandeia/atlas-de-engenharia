@@ -214,10 +214,13 @@ para cada item_origem:
     se não achou: produto_key := LINHA_DESCONHECIDO
     INSERT INTO fato_venda_item (...)
 
--- SCD 2 em dim_produto ao detectar mudança de categoria
-UPDATE dim_produto SET vigencia_fim = hoje - 1, eh_corrente = FALSE
+-- SCD 2 em dim_produto ao detectar mudança de categoria, numa transação
+-- dia_mudanca = dia em que a origem mudou, não o dia da carga; mudança repetida ou fora de ordem:
+-- recalcular a chave inteira a partir do bruto (engenharia-de-dados-e-analitica/07)
+-- BETWEEN só vale com vigência em dias inteiros e fim inclusivo; com hora, usar inicio <= t < fim
+UPDATE dim_produto SET vigencia_fim = dia_mudanca - 1, eh_corrente = FALSE
  WHERE produto_id_origem = X AND eh_corrente = TRUE
-INSERT INTO dim_produto (..., vigencia_inicio = hoje, vigencia_fim = '9999-12-31', eh_corrente = TRUE)
+INSERT INTO dim_produto (..., vigencia_inicio = dia_mudanca, vigencia_fim = '9999-12-31', eh_corrente = TRUE)
 ```
 
 Razão derivada depois da soma, nunca somada:

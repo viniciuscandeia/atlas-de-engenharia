@@ -17,7 +17,7 @@ relacionados: [geoespacial-e-localizacao/01-fundamentos-de-dados-geoespaciais, g
 
 **Círculo máximo e antípodas.** Pontos antípodas não têm círculo máximo único: há infinitos, todos com comprimento metade da circunferência. Distância e azimute ficam mal definidos ali; o sistema deve aceitar resultado arbitrário porém finito.
 
-**Linha de rumo (loxodromia).** Curva de azimute constante: cruza todos os meridianos no mesmo ângulo. É mais longa que a geodésica (a diferença cresce com a latitude e com a extensão leste-oeste; em 60° de latitude, numa travessia de 90° de longitude, é cerca de 8,5% maior; em rotas longas pode chegar a dezenas de por cento). Meridianos e equador são casos em que as duas coincidem. Aparece como reta em projeções conformes cilíndricas. Para um caminho com azimute fixo é útil; para "distância" é quase sempre a medida errada.
+**Linha de rumo (loxodromia).** Curva de azimute constante: cruza todos os meridianos no mesmo ângulo. É mais longa que a geodésica (a diferença cresce com a latitude e com a extensão leste-oeste; em 60° de latitude, numa travessia de 90° de longitude, é cerca de 8,7% maior: 45° contra 41,4° de arco; em rotas longas pode chegar a dezenas de por cento). Meridianos e equador são casos em que as duas coincidem. Aparece como reta em projeções conformes cilíndricas. Para um caminho com azimute fixo é útil; para "distância" é quase sempre a medida errada.
 
 **Comprimento de grau.** Um grau de latitude mede ≈ 110,6 km no equador e ≈ 111,7 km nos polos (varia pouco). Um grau de longitude mede ≈ 111,3 km no equador, ≈ 96,5 km a 30°, ≈ 78,8 km a 45°, ≈ 55,8 km a 60° e tende a zero nos polos: proporcional a cos(latitude). Por isso "graus" não são unidade de distância.
 
@@ -39,7 +39,7 @@ Versão elipsoidal: d ≈ √((M(φm)·Δφ)² + (N(φm)·cos φm·Δλ)²), com
 
 **Área e comprimento.**
 - Comprimento de linha: soma das distâncias geodésicas entre vértices consecutivos. Isso supõe que a aresta entre dois vértices é uma geodésica; se os dados definem aresta como segmento no plano de graus, o comprimento "correto" depende dessa convenção (ver [tópico 03](./03-sistemas-de-referencia-de-coordenadas-e-projecoes.md) e [tópico 02](./02-modelos-de-dados-geograficos.md)).
-- Área na esfera: o teorema de Girard dá, para triângulo de ângulos internos A, B, C, área = R²·(A+B+C−π); para polígono de N lados, R²·(ΣA − (N−2)π). O excesso esférico é pequeno em escala local (≈ 1 segundo de arco para ~400 km²), o que exige aritmética bem condicionada (usar fórmulas por dois lados e ângulo incluso, ou L'Huilier, em vez de somar ângulos).
+- Área na esfera: o teorema de Girard dá, para triângulo de ângulos internos A, B, C, área = R²·(A+B+C−π); para polígono de N lados, R²·(ΣA − (N−2)π). O excesso esférico é pequeno em escala local (≈ 1 segundo de arco para ~200 km²), o que exige aritmética bem condicionada (usar fórmulas por dois lados e ângulo incluso, ou L'Huilier, em vez de somar ângulos).
 - Área no elipsoide: integral da geodésica contra o equador (Danielsen, estendida por Karney), somada sobre as arestas; polígono que contém um polo recebe um termo extra de meia área do elipsoide.
 - Alternativa comum: projetar para uma projeção equivalente (que preserva área) escolhida para a região e calcular em plano. É correta se a projeção é equivalente e adequada à região; a escolha é tema do tópico 03.
 
@@ -168,6 +168,8 @@ função distancia_plana(lat1, lon1, lat2, lon2):
 // caixa(s) envolvente(s) de raio d (metros) em torno de (lat, lon)
 // retorna lista de caixas {lat_min, lat_max, lon_min, lon_max} em graus
 função caixas_de_raio(lat, lon, d):
+  se lat, lon ou d não finito, ou |lat| > 90, ou d < 0: erro
+  lon = normaliza_pm180(lon)
   r = (d * 1.005) / R_POLAR                         // ângulo central com margem ≥ 0,5%
   se r >= pi:
     retorna [ {-90, 90, -180, 180} ]
@@ -198,6 +200,7 @@ assert abs(distancia_esfera(0,0, 0,180) - pi*R_MEDIO) < 1e-6 * R_MEDIO      // a
 assert abs(distancia_esfera(0,179.9, 0,-179.9) - distancia_esfera(0,179.9, 0,180.1)) < 1e-6
 assert caixas_de_raio(89.9, 10, 50000) tem longitude -180..180                 // polo
 assert caixas_de_raio(0, 179.9, 50000) devolve duas caixas                      // antimeridiano
+assert caixas_de_raio(0, 190, 50000) == caixas_de_raio(0, -170, 50000)          // entrada não normalizada
 ```
 
 ## Referências
@@ -219,7 +222,7 @@ assert caixas_de_raio(0, 179.9, 50000) devolve duas caixas                      
 - Great-circle distance (Wikipedia) — https://en.wikipedia.org/wiki/Great-circle_distance — embasa: lei dos cossenos, haversine, forma atan2 estável para todos os ângulos, forma vetorial, antípodas sem círculo máximo único, raio médio de 6371,009 km.
 - Geographical distance (Wikipedia) — https://en.wikipedia.org/wiki/Geographical_distance — embasa: aproximação plana com latitude média, versão elipsoidal com raios de curvatura, crescimento do erro da aproximação plana com a distância, Andoyer-Lambert, quebra nos polos e no antimeridiano.
 - Vincenty's formulae (Wikipedia) — https://en.wikipedia.org/wiki/Vincenty%27s_formulae — embasa: precisão de 0,5 mm, falha de convergência em quase-antípodas, alternativa de Karney.
-- Rhumb line (Wikipedia) — https://en.wikipedia.org/wiki/Rhumb_line — embasa: definição de linha de rumo, comparação com círculo máximo, diferença crescente com a latitude (≈ 8,5% a 60°), comportamento nos polos.
+- Rhumb line (Wikipedia) — https://en.wikipedia.org/wiki/Rhumb_line — embasa: definição de linha de rumo, comparação com círculo máximo, diferença crescente com a latitude (≈ 8,5% a 60° segundo a página; a conta exata na esfera dá 8,7%), comportamento nos polos.
 - Documentação do GeographicLib: geodésicas e classe de linha de rumo — https://geographiclib.sourceforge.io/C++/doc/geodesic.html e https://geographiclib.sourceforge.io/C++/doc/classGeographicLib_1_1Rhumb.html — embasa: problemas direto e inverso, limite da aproximação por círculo máximo, área geodésica, rumo mais longo que a geodésica (até ~50%; ~18% no exemplo citado), polos e longitude indeterminada.
 - Spherical trigonometry (Wikipedia) — https://en.wikipedia.org/wiki/Spherical_trigonometry — embasa: excesso esférico, teorema de Girard, L'Huilier, fórmula por dois lados e ângulo incluso.
 - Geographic coordinate system (Wikipedia) — https://en.wikipedia.org/wiki/Geographic_coordinate_system — embasa: comprimento de grau de latitude e longitude por latitude (valores de referência).

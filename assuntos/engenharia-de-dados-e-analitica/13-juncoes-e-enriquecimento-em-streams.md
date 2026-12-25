@@ -161,16 +161,22 @@ JOIN   pagamentos AS g
 ```text
 -- 3) Pseudocódigo de enriquecimento com estado local replicado
 ao receber mudança de referência (chave k, valor v, tempo t):
-    if v é nulo: remover k
-    else: estado_versoes[k].inserir(versão (v, valida_desde = t))
-    podar versões com fim < marca_dagua - retencao
+    // remoção também é versão: evento anterior a t ainda encontra o valor antigo
+    estado_versoes[k].inserir(versão (v ou REMOVIDA, valida_desde = t))
+    podar versões com fim < marca_dagua - retencao       // a vigente no limite da retenção fica
 
 ao receber evento e (chave k, tempo te):
     if k é nula:               contar("chave_nula"); desviar(e); return
+    if marca_dagua_referencia < te:  reter(e)            // versão mais nova, anterior a te, pode estar a caminho
+    else:                            resolver(e)
+
+quando marca_dagua_referencia avança:  resolver cada retido com te <= marca_dagua_referencia
+// referência que quase não muda precisa de batimento ou ociosidade declarada para a marca avançar
+
+resolver(e):
     ver = estado_versoes[k].vigente_em(te)
-    if ver existe:             emitir(e + ver)
-    else if te > marca_dagua - tolerancia:   reter(e)   // referência pode ainda chegar
-    else:                      aplicar_politica_sem_par(e)
+    if ver existe e não é REMOVIDA:  emitir(e + ver)
+    else:                            aplicar_politica_sem_par(e)
 
 -- Redistribuição para co-particionar:
 -- repartition(fluxo_B, chave = id_cliente, n_particoes = n_particoes(fluxo_A))

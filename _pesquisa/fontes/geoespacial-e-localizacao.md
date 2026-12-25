@@ -22,8 +22,6 @@ Registro bruto das URLs abertas na pesquisa dos 25 tópicos, sem duplicatas, agr
 - https://vufind.katalog.k.utb.cz/Record/kn-ocn896212133/TOC | 16 | Sumário de Toth e Vigo (2ª ed.)
 - https://press.princeton.edu/books/paperback/9780691163529/in-pursuit-of-the-traveling-salesman | 16 | Página da editora de Cook (descrição geral)
 - https://www.google.com/books/feeds/volumes?q=isbn:9781461416289 | 18 | Metadados do livro de Zheng e Zhou (texto não aberto)
-- https://study-notes-dge.pages.dev/system-design/system-design-interview/volume2/ch02-nearby-friends | 19 | Resumo de terceiros de Nearby Friends (Xu e Lam, vol. 2): última posição com TTL, canal por usuário
-- https://chenxing-cao.gitbook.io/space/system-design/ddia/chapter-8 | 19 | Resumo de terceiros do cap. 8 de DDIA: relógios de parede x monotônicos
 - https://dataintensive.net/ | 25 | Página oficial de DDIA (visão geral; citado por conhecimento consolidado)
 - https://shop.elsevier.com/books/moving-objects-databases/g%C3%BCting/9780120887996 | 20 | Güting e Schneider, Moving Objects Databases: descrição e sumário
 - https://scottmurray.org/work/d3-book-2e | 22 | Página oficial do livro de Murray (geomapping; capítulo não aberto)
@@ -47,7 +45,7 @@ Registro bruto das URLs abertas na pesquisa dos 25 tópicos, sem duplicatas, agr
 - https://www.isi.edu/results/publications/19704/from-text-to-geographic-coordinates-the-current-state-of-geocoding/ | 12 | Goldberg et al.: componentes do processo e fontes de erro (só resumo)
 - https://arxiv.org/html/2503.18888 | 12 | Revisão sistemática de geocodificação: etapas, interpolação, métricas (primeiros 100 mil caracteres)
 - https://agenciagov.ebc.com.br/noticias/202406/censo-2022-brasil-tem-106-8-milhoes-de-enderecos-e-22-8-deles-nao-tem-numero | 11 | Endereços sem número no CNEFE 2022
-- https://arxiv.org/pdf/1504.05140 | 14, 15 | Levantamento de planejamento de rotas: A*, ALT, CH, CRP, baldes muitos-para-muitos
+- https://arxiv.org/pdf/1504.05140 (também https://arxiv.org/abs/1504.05140) | 14, 15 | Levantamento de planejamento de rotas: A*, ALT, CH, CRP, baldes muitos-para-muitos
 - https://ae.iti.kit.edu/1536.php | 14 | Contraction Hierarchies: atalhos, busca de testemunha
 - https://www.cs.princeton.edu/courses/archive/spring06/cos423/Handouts/GH05.pdf | 14 | ALT: desigualdade triangular, marcos
 - https://microsoft.com/en-us/research/wp-content/uploads/2010/01/alternativeSea2010.pdf | 14 | Rotas alternativas admissíveis e via única
@@ -271,3 +269,7 @@ Registro bruto das URLs abertas na pesquisa dos 25 tópicos, sem duplicatas, agr
 - https://postgis.net/docs/performance_tips.html | 25 | Dicas de desempenho espacial
 - https://www.movable-type.co.uk/scripts/latlong.html | 25 | Erro do modelo esférico, polos e antimeridiano
 - https://operations.osmfoundation.org/policies/nominatim/ | 25 | Limite de requisições, cache, lote
+- https://geoftp.ibge.gov.br/metodos_e_outros_documentos_de_referencia/normas/rpr_01_2015_sirgas2000.pdf | 03 | R.PR 01/2015: fim da transição, WGS 84 e SIRGAS2000 idênticos para fins práticos desde 1994, grades oficiais, redução à época
+- https://geoftp.ibge.gov.br/metodos_e_outros_documentos_de_referencia/normas/rpr_01_25fev2005.pdf | 03 | R.PR 1/2005: adoção do SIRGAS2000, época 2000,4, parâmetros SAD 69
+- https://sirgas.ipgh.org/en/products/vemos/ | 03 | Modelo de velocidades VEMOS e redução entre épocas
+- https://geoparquet.org/releases/v2.0.0/ | 02 | GeoParquet 2.0: tipos lógicos nativos, só WKB, CRS na coluna, estatísticas de caixa por grupo de linhas

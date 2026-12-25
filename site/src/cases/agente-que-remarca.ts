@@ -349,7 +349,7 @@ export const agenteQueRemarca = {
         {
           id: 'chave-da-acao-do-agente',
           termo: 'Chave criada pelo sistema para cada ação do agente',
-          texto: 'O código deriva a chave de idempotência do que a ação faz (consulta 51.207 → terça 9h), ou usa o id do horário segurado, e não do texto do pedido; ela vale dentro daquela troca e se repete em toda tentativa. O modelo não cria nem escolhe a chave.',
+          texto: 'O código registra a troca antes de gravar na agenda (consulta 51.207 → terça 9h) e usa o id desse registro, ou o id do horário segurado, como chave de idempotência. Se o mesmo pedido volta, ele acha o registro e repete a chave. O modelo não cria nem escolhe a chave.',
           formas: ['chave da ação do agente'],
         },
       ],
@@ -375,23 +375,23 @@ export const agenteQueRemarca = {
         },
         {
           id: 'codigo',
-          label: 'O código tira a chave do que a troca faz e a repete',
-          consequence: 'A chave sai do que a troca faz, "consulta 51.207 por terça 9h", e vale só dentro desta troca. A retentativa e o pedido repetido geram a mesma, e a agenda devolve o resultado já gravado.',
+          label: 'O código registra a troca, cria a chave e a repete',
+          consequence: 'O registro "consulta 51.207 por terça 9h" nasce antes da gravação, e a chave é o id dele. A retentativa e o pedido repetido acham o mesmo registro, e a agenda devolve o resultado já gravado. Se o paciente mudar para quinta e depois voltar para terça, é outra troca, com outro registro.',
           hud: { 'concluidas-no-chat': 66, 'remarcacoes-em-dobro': 0 },
         },
       ],
       recommended: 'codigo',
       explanation: [
-        'Chave criada pelo sistema para cada ação do agente: é a chave de idempotência do módulo 07, derivada pelo código do que a ação faz, não do texto que o modelo escreveu. Vale para a retentativa do código e para o modelo que pede de novo.',
+        'Chave criada pelo sistema para cada ação do agente: é a chave de idempotência do módulo 07, criada pelo código quando registra a troca, não pelo modelo. Vale para a retentativa do código e para o modelo que pede de novo.',
       ],
       diff: [{ op: '+', text: 'Chave por troca, criada pelo código, repetida nas tentativas' }],
       hud: { 'concluidas-no-chat': 66, 'remarcacoes-em-dobro': 0 },
       scene: {
         update: [{ id: 'troca', meta: 'fluxo fixo · chave por troca' }],
         trace: [
-          { link: 'troca-ferramentas', kind: 'req', note: 'chave t-51207-ter9h' },
+          { link: 'troca-ferramentas', kind: 'req', note: 'chave = id da troca' },
           { link: 'troca-ferramentas', kind: 'falha', note: 'timeout' },
-          { link: 'troca-ferramentas', kind: 'req', note: 'mesma chave' },
+          { link: 'troca-ferramentas', kind: 'req', note: 'mesmo id' },
           { link: 'troca-ferramentas', kind: 'res', reverse: true, note: 'já gravada' },
         ],
       },

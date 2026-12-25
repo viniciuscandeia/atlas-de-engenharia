@@ -533,7 +533,7 @@ export const oLacoDoAgente = {
       ],
       recommended: 'codigo',
       explanation: [
-        'Fluxo fixo com o modelo nos passos: os passos da troca são as transições da máquina de estados do módulo 07 (proposta, aceita, gravada), e o modelo não pula nenhuma. Cada ferramenta tem timeout e retentativa, do módulo 04.',
+        'Fluxo fixo com o modelo nos passos: os passos da troca são as transições da máquina de estados do módulo 07 (proposta, aceita, gravada), e o modelo não pula nenhuma. Cada ferramenta tem timeout e retentativa, do módulo 04; a que grava repete com a mesma chave.',
         'O laço fica para o que não tem roteiro, com limites do laço no código: 8 chamadas, 60 s, R$ 0,40 e a mesma chamada no máximo 3 vezes.',
       ],
       diff: [

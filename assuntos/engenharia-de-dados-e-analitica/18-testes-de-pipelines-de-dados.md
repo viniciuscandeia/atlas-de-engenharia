@@ -180,18 +180,27 @@ teste "e-mail_valido_cobre_bordas"
 **2. Teste de transformação incremental.**
 
 ```text
-teste "incremental_insere_so_novos"
-  modo: incremental
-  dado eventos_origem:
+teste "incremental_grava_novos_e_alterados"
+  modo: incremental, recuo = 2 dias, mesclagem por id se atualizado_em for maior
+  dado eventos_origem:                 # marca = maior atualizado_em do destino = 2025-01-01
     | id | atualizado_em |
-    | 1  | 2025-01-01    |   # já existe no destino
-    | 2  | 2025-01-02    |   # novo
+    | 1  | 2025-01-03    |   # existe no destino, alterada
+    | 2  | 2025-01-02    |   # nova
+    | 3  | 2025-01-01    |   # na borda: igual à marca e ausente do destino
+    | 4  | 2024-12-31    |   # atrasada, dentro do recuo
+    | 5  | 2025-01-01    |   # sem mudança
+    | 6  | 2024-12-20    |   # atrasada além do recuo
   dado destino_atual:
     | id | atualizado_em |
     | 1  | 2025-01-01    |
+    | 5  | 2025-01-01    |
   espera linhas_a_gravar:
     | id | atualizado_em |
+    | 1  | 2025-01-03    |
     | 2  | 2025-01-02    |
+    | 3  | 2025-01-01    |
+    | 4  | 2024-12-31    |
+  # a linha 6 fica de fora: o teste registra o limite, e a reconciliação periódica a encontra
 
 teste "idempotencia"
   executa(transformação, entrada) = D1
@@ -202,7 +211,8 @@ teste "idempotencia"
 **3. Teste de janela com tempo roteirizado (pseudocódigo).**
 
 ```text
-pipeline: soma_por_equipe_em_janela_fixa(1h, tolerância_de_atraso=30min)
+pipeline: soma_por_equipe_em_janela_fixa(1h, tolerância_de_atraso=30min,
+                                         acumulação=acumulativa)   # painel tardio traz o total, não a diferença
 
 roteiro T:
   t=00:00 avança marca_dagua para 00:00

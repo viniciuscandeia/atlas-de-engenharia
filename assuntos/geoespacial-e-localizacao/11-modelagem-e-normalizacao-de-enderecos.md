@@ -203,11 +203,14 @@ funcao candidatos(endereco):
 
 funcao comparar(a, b):
     se a.id_endereco_oficial e igual a b.id_endereco_oficial: retornar IGUAL_ENDERECO
-    se diferem em pais ou localidade: retornar DIFERENTE
-    escore = similaridade_aproximada_por_componente(a, b)   // número exato, logradouro aproximado
-    se diferem em numero_edificacao ou complemento: retornar DIFERENTE_OU_INCERTO
-    se escore >= limiar_alto: retornar IGUAL_ENDERECO
+    a, b = normalizar(a), normalizar(b)                     // "S. Paulo" e "São Paulo" viram a mesma forma
+    // conflito = presente nos DOIS lados e diferente; componente ausente não decide
+    se conflito em pais, localidade ou numero_edificacao: retornar DIFERENTE
+    escore = similaridade_aproximada_por_componente(a, b)   // logradouro aproximado
+    se falta em algum lado localidade ou numero_edificacao: retornar DIFERENTE se escore <= limiar_baixo, senão INCERTO
     se escore <= limiar_baixo: retornar DIFERENTE
+    se conflito em complemento: retornar INCERTO            // mesmo edifício; para LOCAL, é DIFERENTE
+    se escore >= limiar_alto: retornar IGUAL_ENDERECO
     retornar INCERTO     // vai para revisão humana
 
 // "mesmo endereço" não implica "mesmo local": para locais, exigir também nome/unidade/telefone

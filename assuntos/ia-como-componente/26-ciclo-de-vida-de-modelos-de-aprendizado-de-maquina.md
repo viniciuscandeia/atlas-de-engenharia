@@ -146,16 +146,22 @@ pipeline treinar_e_promover(gatilho):
     dados   = obter_instantaneo(fonte, versao_alvo)          # identificador imutável
     relatorio_dados = validar(dados, esquema_esperado, estatisticas_referencia)
     se relatorio_dados.erro_de_esquema: abortar_e_alertar()
-    se relatorio_dados.desvio_estatistico: marcar_para_investigacao()
+    se relatorio_dados.desvio_estatistico e nao liberado_por_pessoa(dados.id): marcar_para_investigacao(); parar()
 
-    divisao = dividir(dados, treino, validacao, teste_final, semente)
+    # corte por tempo: treino até T1, validação (T1, T2], teste final (T2, T3]
+    # T2 é posterior ao último dado usado no treino do modelo em produção
+    divisao = dividir_por_tempo(dados, T1, T2, T3)
     caract  = extrair_caracteristicas(divisao, definicao_versionada)
     candidato = treinar(caract.treino, hiperparametros, semente)
 
-    metricas = avaliar(candidato, caract.validacao)
-    por_fatia = avaliar_por_fatia(candidato, caract.validacao, fatias_criticas)
-    base    = avaliar(linha_de_base_simples, caract.validacao)
-    atual   = avaliar(modelo_em_producao, caract.validacao)
+    # fase 1, seleção: a validação já foi usada para escolher, então é otimista e não decide promoção
+    se avaliar(candidato, caract.validacao) < minimo_para_seguir: registrar("reprovado na validação"); parar()
+
+    # fase 2, decisão: os três modelos nos mesmos exemplos do teste final, uma única vez por candidato
+    metricas  = avaliar(candidato, caract.teste_final)
+    por_fatia = avaliar_por_fatia(candidato, caract.teste_final, fatias_criticas)
+    d_atual   = diferenca_pareada(candidato, modelo_em_producao, caract.teste_final)
+    d_base    = diferenca_pareada(candidato, linha_de_base_simples, caract.teste_final)
 
     execucao = registrar_metadados(
         codigo = commit_atual, dados = dados.id, esquema = dados.esquema,
@@ -163,19 +169,19 @@ pipeline treinar_e_promover(gatilho):
         metricas, por_fatia, modelo_anterior = modelo_em_producao.id, gatilho)
 
     ok = metricas.principal >= piso_absoluto
-         e metricas.principal >= atual.principal - tolerancia_regressao
-         e metricas.principal > base.principal + margem_minima
+         e ic_inferior(d_atual) >= -tolerancia_regressao          # não inferioridade: tópico 08, regra 39
+         e ic_inferior(d_base) > margem_minima
          e todas(f.valor >= piso_fatia[f] para f em por_fatia)
          e teste_equivalencia_treino_serving(candidato)
          e teste_compatibilidade_interface(candidato)
     se nao ok: registrar(execucao, "reprovado"); parar()
 
-    final = avaliar(candidato, caract.teste_final)           # uma única vez
     pacote = empacotar(candidato, pre_processamento, pos_processamento,
                        dependencias, assinatura)
     versao = registro.publicar(pacote, estagio="candidato", linhagem=execucao.id)
 
     aprovacao = (ambiente == "producao") ? aprovacao_humana(versao, relatorio) : automatica
+    se aprovacao != APROVADO: registrar(execucao, "não aprovado"); parar()
     implantar_gradual(versao, modo="sombra"→"canario"→"total",
                       reverter_se = monitor.regressao(versao))
 ```

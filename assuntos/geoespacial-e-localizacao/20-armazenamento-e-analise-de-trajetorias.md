@@ -51,7 +51,7 @@ Na prática de armazenamentos distribuídos, a variante dominante combina as fam
 7. **DEVE** limpar ruído (outliers, saltos fisicamente impossíveis) antes de comprimir e antes de detectar paradas. Porque: um ponto aberrante vira "ponto mais distante" e é preservado pelos algoritmos de simplificação, e distorce velocidade e distância.
 8. **DEVE** quantizar coordenadas com precisão declarada e coerente com a exatidão da fonte ([17](./17-fontes-de-posicao-e-exatidao.md)). Porque: guardar casas decimais além da exatidão do receptor desperdiça espaço e dá falsa precisão.
 9. **DEVE** segmentar o fluxo contínuo em viagens por regra explícita e parametrizada (intervalo máximo sem dado, tempo mínimo de parada, raio de parada). Porque: sem viagens, "distância percorrida", "duração" e "origem e destino" não têm definição.
-10. **DEVE** tratar chegada fora de ordem e duplicatas na gravação (chave idempotente por objeto e instante). Porque: reentrega de ingestão é a regra, e duplicatas inflam distância e contagens.
+10. **DEVE** tratar chegada fora de ordem e duplicatas na gravação (chave idempotente = identificador da leitura vindo da ingestão, `(objeto, sessão, seq)`; ver [19](./19-rastreamento-em-tempo-real-e-ingestao-de-posicoes.md), regras 9 e 17). O instante de medição corrigido ordena e escolhe a partição, mas não identifica. Porque: reentrega é a regra e duplicata infla distância; dois fixes no mesmo segundo são leituras distintas, e o instante corrigido pode mudar entre reenvios.
 11. **DEVERIA** usar codificação por diferenças (deltas entre amostras consecutivas, com mapeamento de sinal e inteiros de tamanho variável) para armazenar sequências inteiras em um único valor. Porque: deltas pequenos ocupam poucos bytes e a sequência comprime melhor ainda com compressão genérica por cima.
 12. **DEVERIA** particionar por tempo e manter fragmentos de escrita em chaves que misturam objetos. Porque: chave puramente cronológica concentra toda a escrita corrente em uma partição.
 13. **DEVERIA** pré-computar viagens, paradas e agregados em tabelas derivadas, em vez de recalculá-los dos pontos brutos a cada consulta. Porque: segmentação e detecção de paradas são caras e os resultados são estáveis após a viagem terminar.
@@ -93,7 +93,7 @@ Na prática de armazenamentos distribuídos, a variante dominante combina as fam
 - [ ] Regras de segmentação em viagens e paradas parametrizadas (intervalo máximo, raio, duração mínima).
 - [ ] Orçamento de erro de compressão definido por finalidade (desenho, velocidade, reprodução).
 - [ ] Política de manter a bruta por quanto tempo e a derivada por quanto tempo, alinhada à retenção.
-- [ ] Idempotência de gravação por (objeto, instante) e tratamento de fora de ordem.
+- [ ] Idempotência de gravação por (objeto, sessão, seq) e tratamento de fora de ordem.
 
 **Ao revisar**
 - [ ] A consulta dominante usa o prefixo da chave (plano de execução confirmado, sem varredura completa).
@@ -120,7 +120,7 @@ Na prática de armazenamentos distribuídos, a variante dominante combina as fam
 | Contagem de tráfego por célula = número de amostras na célula | Contar visitas (entrada e saída), com a condição de salto de célula respeitada |
 | Aparelhos com taxas diferentes comparados sem reamostrar | Reamostrar em taxa fixa pela trajetória interpolada ou normalizar por tempo |
 | Índice espaço-temporal tridimensional único cresce sem fim | Particionar por tempo e indexar o espaço dentro da partição |
-| Dado fora de ordem sobrescreve ou duplica | Chave idempotente por (objeto, instante) e comparação com o instante da medição |
+| Dado fora de ordem sobrescreve ou duplica | Chave idempotente por (objeto, sessão, seq); ordem pela sequência, não pela chegada |
 | Volume estimado só com o tamanho bruto da linha | Somar índice, réplicas, sobrecarga de linha e metadados; medir com amostra real |
 
 ## Exemplo agnóstico
@@ -132,11 +132,15 @@ tabela amostra            -- bruta, particionada por bin_tempo
   bin_tempo     inteiro   -- dia (instante_medicao truncado)
   fragmento     inteiro   -- hash(objeto) mod N, espalha a escrita
   objeto_id     texto
-  instante_medicao  instante UTC
+  sessao, seq   inteiros  -- identificador da leitura, da ingestão
+  instante_medicao  instante UTC      -- corrigido na ingestão (t_medicao_corr); define bin e ordem
+  instante_medicao_bruto  instante UTC  -- como veio do aparelho
   instante_recebimento  instante UTC
   latitude, longitude   decimal (precisão declarada)
   velocidade, rumo, exatidao_m  opcionais
-  chave primária (bin_tempo, fragmento, objeto_id, instante_medicao)
+  chave primária (bin_tempo, fragmento, objeto_id, instante_medicao, sessao, seq)
+                          -- reenvio pode trazer outro instante corrigido. Deduplicar antes,
+                          -- na ingestão, por (objeto_id, sessao, seq): ver 19, regra 17
 
 tabela viagem             -- derivada, uma linha por viagem
   viagem_id, objeto_id
@@ -190,6 +194,7 @@ descartar viagens com menos de n_min pontos ou com distância menor que d_min
 ```
 simplificar(seg, eps):
     a = primeiro(seg), b = último(seg)
+    se seg tem menos de 3 pontos ou tempo(b) = tempo(a): retorna seg sem pontos repetidos
     para cada ponto p em seg:
         p' = a + (b - a) * (tempo(p) - tempo(a)) / (tempo(b) - tempo(a))
         erro(p) = distancia(p, p')       -- posição que o objeto teria se andasse a velocidade constante
@@ -205,7 +210,8 @@ A versão online mantém uma janela que parte de uma âncora: acrescenta pontos 
 ```
 bins    = intervalo_de_bins(t1, t2)
 células = células_da_curva_que_cobrem(retângulo A)
-candidatos = ler(amostra, bin em bins, curva em células)  -- só prefixos de chave
+objetos = distintos(ler(passagem_celula, bin em bins, celula_id em células).objeto_id)
+candidatos = ler(amostra, bin em bins, objeto_id em objetos)   -- pela chave; amostra não tem coluna de célula
 resultado = filtrar candidatos por tempo e geometria exatos
 -- para a trajetória inteira, ler as amostras dos objetos achados
 ```

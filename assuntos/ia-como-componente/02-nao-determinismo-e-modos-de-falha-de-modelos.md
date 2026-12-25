@@ -40,13 +40,13 @@ relacionados: [ia-como-componente/01-fundamentos-de-ia-como-componente, ia-como-
 
 1. **DEVE** tratar toda saída de modelo como entrada não confiável para o restante do sistema, com validação e verificação antes de qualquer efeito irreversível. Porque: a falha mais comum é fluente e correta na forma.
 2. **DEVE** projetar o contrato do componente como "amostra de um conjunto de saídas aceitáveis" e especificar o que torna uma saída aceitável (propriedades verificáveis), não o texto exato esperado. Porque: igualdade exata de texto é inatingível.
-3. **DEVE** tornar idempotentes ou deduplicáveis todos os efeitos disparados por uma geração, com chave de idempotência derivada da intenção de negócio, não do texto gerado. Porque: regenerar, retentar ou reexecutar produz saídas diferentes; efeitos duplicados ou divergentes são o dano real. Idempotência em geral: [resiliência e tolerância a falhas](../resiliencia-e-tolerancia-a-falhas/).
+3. **DEVE** tornar idempotentes ou deduplicáveis todos os efeitos disparados por uma geração, com chave de idempotência derivada da intenção de negócio, não do texto gerado, e gravar a decisão antes do efeito. Porque: regenerar, retentar ou reexecutar produz saídas diferentes; efeitos duplicados ou divergentes são o dano real. Receita em [uso de ferramentas](./13-uso-de-ferramentas-por-modelos.md), regra 40; idempotência em geral em [resiliência e tolerância a falhas](../resiliencia-e-tolerancia-a-falhas/).
 4. **DEVE** persistir a saída aceita (e a versão do modelo, do prompt e dos parâmetros que a produziu) e reutilizá-la em reprocessamentos, em vez de regenerar. Porque: o registro persistido é a única fonte de reprodutibilidade real; regenerar dá outra resposta.
 5. **DEVE** fixar a versão do modelo quando o provedor oferece versões datadas, e manter um conjunto de regressão rodado a cada troca ou periodicamente. Porque: a mudança silenciosa de comportamento sob o mesmo nome é documentada e pode ser grande. Detalhes em [versionamento de prompts e modelos](./07-versionamento-de-prompts-e-modelos.md) e [avaliação de sistemas de IA](./08-avaliacao-de-sistemas-de-ia.md).
 6. **DEVE** registrar em log, por chamada, entrada efetiva, versão do modelo, parâmetros de amostragem, saída bruta, motivo de término (completo, truncado, recusa) e resultado da verificação. Porque: sem isso, falhas silenciosas e deriva são indetectáveis.
 7. **DEVE** distinguir e contar separadamente: resposta válida, recusa, truncamento, saída vazia e falha de verificação. Porque: tratar recusa ou truncamento como resposta é falha silenciosa.
 8. **DEVE** verificar de forma independente quando o custo do erro é alto: checagem determinística (regras, cálculo, execução de código, consulta ao dado-fonte), citação verificável contra a fonte fornecida, ou revisão humana ([supervisão humana](./17-supervisao-humana-e-controle-de-autonomia.md)). Porque: o próprio modelo não é fiador confiável da própria resposta.
-9. **DEVERIA** reduzir a variabilidade onde ela não agrega valor: temperatura baixa ou zero, corte de amostragem estreito, semente fixa quando disponível, prompt e formatação de entrada normalizados, ordem de itens determinística. Porque: reduz a variância evitável, mesmo sem eliminar o resíduo numérico.
+9. **DEVERIA** reduzir a variabilidade onde ela não agrega valor: temperatura baixa ou zero, corte de amostragem estreito e semente fixa onde o modelo aceita, prompt e formatação de entrada normalizados, ordem de itens determinística. Porque: reduz a variância evitável, mesmo sem eliminar o resíduo numérico. Modelos com raciocínio nativo podem não aceitar parâmetros de amostragem.
 10. **DEVERIA** aumentar deliberadamente a variabilidade só quando o produto exige diversidade, e então controlá-la fora do modelo (embaralhar a ordem dos itens, lista curta de saídas recentes para rejeitar repetições, variar a redação do prompt). Porque: temperatura alta sozinha não garante diversidade útil e pode inventar conteúdo.
 11. **DEVERIA** usar votação por maioria ou autoconsistência (várias amostras independentes, agregar a resposta final) em tarefas com resposta curta e verificável por igualdade (classificação, aritmética, escolha entre alternativas). Porque: marginalizar caminhos diversos de raciocínio melhora acerto e a discordância serve de sinal de incerteza.
 12. **DEVERIA** posicionar instruções críticas no início e/ou repetir no fim do contexto, manter o contexto curto e reinserir regras em conversas longas. Porque: informação no meio de contexto longo é usada com menos fiabilidade. Veja [engenharia de prompts e de contexto](./05-engenharia-de-prompts-e-de-contexto.md).
@@ -132,36 +132,42 @@ Fluxo: classificar solicitações de clientes e, para algumas, abrir um chamado.
 
 ```text
 função processar(solicitacao):
-    intencao_id = hash(solicitacao.id, "classificacao-v3")      # chave de intenção, não do texto
-    se registro.existe(intencao_id):
-        retornar registro.ler(intencao_id)                      # reprocessar = reler, não regenerar
+    intencao_id = hash(solicitacao.id, "classificacao-v3")      # intenção de negócio, não o texto gerado
+    dono = registro.reservar(intencao_id, prazo_da_posse)       # inserção com unicidade; posse vencida é retomável
+    se nao dono:
+        retornar registro.aguardar_ou_ler(intencao_id, prazo)   # quem perde a corrida relê; vencido o prazo, erro tentável
 
+    decisao = registro.decisao(intencao_id)                     # retomada: a decisão gravada não é votada de novo
+    se decisao == nulo:
+        decisao = decidir(solicitacao)
+        registro.gravar_decisao(intencao_id, dono, decisao)     # antes do efeito; falha se a posse mudou de dono
+    se decisao.acao == "abrir_chamado":
+        resultado = abrir_chamado(solicitacao, chave_idempotencia = intencao_id)
+    senao se decisao.acao == "humano":
+        resultado = encaminhar_para_humano(solicitacao, decisao, chave_idempotencia = intencao_id)
+    senão:
+        resultado = {decisao.rotulo, decisao.concordancia}
+    registro.gravar_resultado(intencao_id, dono, resultado)
+    retornar resultado
+
+função decidir(solicitacao):
     contexto = normalizar(solicitacao.texto)                    # reduz sensibilidade a variações triviais
-    amostras = []
-    para i em 1..N (N=5):                                       # autoconsistência: amostras independentes
-        r = modelo.gerar(contexto, temperatura=BAIXA_MODERADA)
-        amostras.adicionar(r)
-
+    amostras = [modelo.gerar(contexto, amostragem=VARIADA) para i em 1..N (N=5)]   # autoconsistência
     contagem = agrupar_por_rotulo(valido(amostras))             # descarta recusa, truncado, formato inválido
     registrar_metricas(recusas, truncados, invalidos)           # falhas silenciosas ficam visíveis
+    se contagem está vazia: retornar {acao: "humano", motivo: "sem amostra válida", amostras}
 
     rotulo, votos = mais_frequente(contagem)
     concordancia = votos / N                                    # sinal de incerteza (não é probabilidade calibrada)
-
     se concordancia < LIMIAR_CALIBRADO ou rotulo == "nenhuma":
-        resultado = encaminhar_para_humano(solicitacao, amostras)
+        acao = "humano"
     senao se rotulo == "abrir_chamado":
-        verificar_regra_deterministica(solicitacao)             # ex.: cliente existe, prazo válido
-        resultado = abrir_chamado(chave_idempotencia = intencao_id)   # reexecução não duplica
-    senão:
-        resultado = {rotulo, concordancia}
-
-    registro.gravar(intencao_id, resultado, versao_modelo, versao_prompt,
-                    parametros, amostras_brutas, concordancia)
-    retornar resultado
+        acao = "abrir_chamado" se regra_deterministica(solicitacao) senão "humano"   # ex.: cliente existe
+    senão: acao = "devolver"
+    retornar {acao, rotulo, concordancia, versao_modelo, versao_prompt, parametros, amostras}
 ```
 
-Propriedades do desenho: reexecução não duplica efeito (chave de intenção); resultado reproduzível pela leitura do registro; falhas silenciosas contadas; incerteza sinalizada por concordância; efeito só depois de verificação determinística; o limiar vem de calibração com dados rotulados, não de palpite.
+Propriedades do desenho: a reserva única impede duas execuções de votarem rótulos diferentes; a decisão gravada antes do efeito faz a reexecução retomar em vez de votar de novo; resultado reproduzível pela leitura do registro; falhas silenciosas contadas; incerteza sinalizada por concordância; efeito só depois de verificação determinística; o limiar vem de calibração com dados rotulados, não de palpite.
 
 ## Referências
 

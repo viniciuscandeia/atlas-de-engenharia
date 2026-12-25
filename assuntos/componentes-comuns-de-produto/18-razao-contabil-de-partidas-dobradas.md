@@ -194,8 +194,7 @@ CREATE TABLE conta (
   saldo_normal     CHAR(1)     NOT NULL,      -- 'D' ou 'C'
   moeda            CHAR(3)     NOT NULL,
   id_cliente       BIGINT      NULL,          -- nulo em conta estrutural
-  permite_negativo BOOLEAN     NOT NULL DEFAULT FALSE,
-  limite_minimo    BIGINT      NOT NULL DEFAULT 0,
+  limite_minimo    BIGINT      NULL DEFAULT 0, -- negativo = crédito concedido; nulo = sem verificação
   -- materializado, derivado e descartável
   saldo_lancado    BIGINT      NOT NULL DEFAULT 0,
   pendente_debito  BIGINT      NOT NULL DEFAULT 0,
@@ -206,7 +205,7 @@ CREATE TABLE conta (
 CREATE TABLE lancamento (
   id               BIGINT PRIMARY KEY,
   chave_reexecucao VARCHAR(100) NOT NULL UNIQUE,
-  estado           VARCHAR(10)  NOT NULL,     -- PENDENTE, LANCADO, ANULADO, EXPIRADO
+  estado           VARCHAR(10)  NOT NULL,     -- PENDENTE, LANCADO; pendente resolvido: CONFIRMADO, ANULADO, EXPIRADO
   id_pendente      BIGINT NULL REFERENCES lancamento(id), -- resolução aponta para o pendente
   id_corrige       BIGINT NULL REFERENCES lancamento(id), -- estorno aponta para o original
   motivo           VARCHAR(60) NOT NULL,
@@ -248,13 +247,15 @@ função lancar(chave, partidas, motivo, data_efetiva):
       conta = contas[p.id_conta]
       validar(conta.moeda == p.moeda)
       novo_lancado = conta.saldo_lancado + efeito(p, conta.saldo_normal)  // +valor se mesmo lado do saldo normal, senão -valor
-      se p reduz saldo e não conta.permite_negativo:
+      se p reduz saldo e conta.limite_minimo não é nulo:
         disponivel = novo_lancado - pendente_que_reduz(conta)
         validar(disponivel >= conta.limite_minimo)  // senão rejeitar: fundos insuficientes
       conta.saldo_lancado = novo_lancado
       conta.versao += 1
 
     inserir lancamento(estado = LANCADO)
+      // violação da chave única (chamada concorrente): desfazer tudo, reler por chave e
+      // responder como no ramo "existente"
     inserir partidas
   confirmar transação
 ```
@@ -266,7 +267,8 @@ Reserva e resolução (dois momentos, três registros):
 reservar(chave, cliente → conta_retida, valor)
 
 // 2a) confirmar: novo lancamento LANCADO com id_pendente = reserva;
-//     move o valor (total ou parte) para saldo_lancado e libera o restante da reserva
+//     move o valor (total ou parte) para saldo_lancado e libera o restante da reserva;
+//     na mesma transação o pendente vai de PENDENTE a CONFIRMADO (nunca LANCADO, que o somaria duas vezes)
 // 2b) anular: novo registro com id_pendente = reserva; libera a reserva
 // 2c) expirar: job cria o registro de expiração quando expira_em passa
 ```

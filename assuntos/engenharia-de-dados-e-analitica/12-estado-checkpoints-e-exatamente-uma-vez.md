@@ -45,17 +45,17 @@ relacionados: [engenharia-de-dados-e-analitica/10-fundamentos-de-processamento-d
 2. **Estado restaurável**: checkpoint consistente, como acima.
 3. **Destino idempotente ou transacional**: a repetição não pode duplicar o efeito externo.
 
-**Destino idempotente.** Escritas repetidas produzem o mesmo resultado (upsert por chave determinística, escrita em caminho derivado do identificador do lote/checkpoint, "substituir partição"). Simples, sem coordenação, mas a chave de idempotência deve ser estável entre tentativas e o destino precisa expor a operação. Durante a repetição, consumidores podem ver valores intermediários antigos até a convergência.
+**Destino idempotente.** Escritas repetidas produzem o mesmo resultado (upsert por chave determinística, escrita em caminho derivado do identificador do lote/checkpoint, "substituir partição"). Simples, sem coordenação, mas a chave de idempotência deve ser estável entre tentativas e o destino precisa expor a operação. Se a escrita leva guarda de versão (só grava se for mais nova), a versão precisa ter ordem total **por chave**: posição na fonte serve quando todos os eventos da chave vêm da mesma partição, e não serve para comparar partições diferentes. Durante a repetição, consumidores podem ver valores intermediários antigos até a convergência.
 
 **Destino transacional (duas fases acopladas ao checkpoint).** Protocolo:
 
 - *Início de transação*: o destino abre uma transação para o intervalo entre dois checkpoints e escreve nela.
 - *Pré-confirmação (pre-commit)*: ao chegar a barreira, o destino descarrega e fecha a transação, torna-a durável porém invisível, abre outra para o próximo intervalo e inclui o identificador da transação pendente no estado do checkpoint.
 - *Confirmação (commit)*: quando o coordenador anuncia que todos os operadores concluíram o checkpoint, o destino confirma a transação, tornando as escritas visíveis.
-- *Falha*: se algum pré-commit falha, tudo aborta e volta ao checkpoint anterior. Se a falha ocorre entre pré-commit e commit, a restauração encontra a transação pendente no estado e a **confirma de novo** (o resultado já está decidido); por isso o commit DEVE ser idempotente e tolerar "transação já confirmada". Transações pendentes não registradas em nenhum checkpoint são abortadas.
-- Custo: a saída só fica visível a cada checkpoint, então a latência de ponta a ponta é pelo menos o intervalo de checkpoint; e o destino precisa suportar transações cujos tempos-limite excedam o pior tempo de recuperação.
+- *Falha*: se algum pré-commit falha, tudo aborta e volta ao checkpoint anterior. Se a falha ocorre entre pré-commit e commit, a restauração encontra a transação pendente no estado e a **confirma de novo** (o resultado já está decidido); por isso o commit DEVE ser idempotente e tolerar "transação já confirmada". Se o destino já expirou ou abortou a transação, os dados do intervalo se perderam: o commit não pode tratar isso como sucesso (regra 22). Transações pendentes não registradas em nenhum checkpoint são abortadas.
+- Custo: a saída só fica visível a cada checkpoint, então a latência de ponta a ponta é pelo menos o intervalo de checkpoint; e o destino precisa suportar transações com tempo-limite maior que a duração máxima do checkpoint somada à maior parada tolerada.
 
-A teoria de confirmação em duas fases e consenso está em [sistemas-distribuidos-e-consistencia](../sistemas-distribuidos-e-consistencia/); idempotência como conceito geral em [resiliencia-e-tolerancia-a-falhas](../resiliencia-e-tolerancia-a-falhas/). Semânticas de entrega do broker, confirmação de consumo e deduplicação no consumidor estão em [mensageria-e-processamento-assincrono](../mensageria-e-processamento-assincrono/); aqui só entra o acoplamento delas com o checkpoint.
+A teoria de confirmação em duas fases e consenso está em [sistemas-distribuidos-e-consistencia](../sistemas-distribuidos-e-consistencia/); idempotência como conceito geral em [resiliencia-e-tolerancia-a-falhas](../resiliencia-e-tolerancia-a-falhas/). Semânticas de entrega do broker, confirmação de consumo e deduplicação no consumidor estão em [semânticas de entrega](../mensageria-e-processamento-assincrono/04-semanticas-de-entrega-e-confirmacao.md), dona da regra de que exatamente uma vez só vale dentro do trecho transacional fechado; aqui só entra o acoplamento delas com o checkpoint.
 
 **Alternativa por log de mudanças.** Em vez de snapshots globais, o estado local de cada operador é replicado como log de mudanças em armazenamento durável, escrito junto com as saídas e posições de entrada numa única transação atômica do log. Recuperação: reconstruir o estado relendo o log (ou usar réplicas em espera). Mesma garantia, mecanismo diferente; acopla-se à plataforma de log.
 
@@ -91,6 +91,7 @@ A teoria de confirmação em duas fases e consenso está em [sistemas-distribuid
 19. **EVITAR** relaxar o alinhamento (pelo menos uma vez) em job cuja saída é agregada sem deduplicação. Porque: o estado pode contar eventos duas vezes após recuperação.
 20. **EVITAR** reduzir o TTL ou reinterpretar dados já guardados sem plano de migração. Porque: mudar a semântica de expiração sobre estado existente leva a leituras inconsistentes.
 21. **EVITAR** estado de lista grande em estado de operador com redistribuição por cópia integral. Porque: o metadado do checkpoint e a memória de cada instância explodem.
+22. **DEVE**, ao confirmar transação de um checkpoint restaurado, distinguir três estados: já confirmada (nada a fazer), pendente (confirmar) e expirada, abortada ou desconhecida (falhar e alertar). No terceiro, se nenhuma transação do checkpoint n foi confirmada, voltar ao checkpoint n−1, que precisa estar retido; se parte foi confirmada, reparar o intervalo em lote. Porque: transação expirada não volta, e seguir do checkpoint n pula os eventos do intervalo sem nenhum erro; voltar a n−1 com parte confirmada duplica essa parte.
 
 ## Decisões
 
@@ -130,9 +131,9 @@ A teoria de confirmação em duas fases e consenso está em [sistemas-distribuid
 **Ao revisar**
 
 - [ ] Operadores não usam relógio de parede, aleatoriedade ou leitura externa mutável para decidir saída ou estado.
-- [ ] Todo destino tem commit idempotente ou chave de idempotência estável; transações pendentes são tratadas na restauração.
+- [ ] Todo destino tem commit idempotente ou chave de idempotência estável; na restauração, transação expirada faz o job falhar, e o checkpoint anterior continua retido.
 - [ ] Todo estado ilimitado tem TTL ou limpeza, e a limpeza física foi observada em teste de longa duração.
-- [ ] Teste de falha: matar tarefa durante o processamento, entre pré-commit e commit, e durante o checkpoint; conferir saída sem perda nem duplicata.
+- [ ] Teste de falha: matar tarefa durante o processamento, entre pré-commit e commit, e durante o checkpoint, inclusive com parada maior que o tempo-limite da transação; conferir saída sem perda nem duplicata.
 - [ ] Teste de restauração a partir de savepoint com paralelismo diferente.
 - [ ] Métricas e alertas: duração, tamanho e falhas de checkpoint, tamanho de estado, atraso da fonte, tempo de alinhamento.
 - [ ] Tempo de recuperação medido e compatível com o objetivo de recuperação.
@@ -149,7 +150,7 @@ A teoria de confirmação em duas fases e consenso está em [sistemas-distribuid
 | Checkpoints ficam mais lentos até falhar por tempo-limite | Estado crescente, contrapressão ou chave quente; incremental, rebalancear, expirar, ajustar paralelismo |
 | Não é possível restaurar após mudar o código | Ids de operador implícitos ou tipo de estado alterado; ids explícitos e serializador evolutivo |
 | Não é possível aumentar o paralelismo | Teto de grupos de chaves baixo; migrar pelo reprocessamento e fixar teto alto no novo desenho |
-| Transação do destino expira durante recuperação | Tempo-limite de transação menor que o pior tempo de recuperação; ajustar ou usar idempotência |
+| Transação do destino expira durante recuperação | Tempo-limite menor que a duração máxima do checkpoint mais a maior parada tolerada; ajustar ou usar idempotência. A restauração falha e alerta, nunca segue como se tivesse confirmado (regra 22) |
 | Efeitos externos (e-mail, cobrança) duplicados | Efeito não idempotente dentro do operador; separar a intenção (destino idempotente) da execução com chave de idempotência |
 | Idempotência "quebra" na repetição | Chave gerada com relógio ou aleatório; derivar do identificador do evento ou posição |
 | Duas saídas divergentes após falha | Dois destinos tratados como atômicos; protocolo por destino ou reconciliação |
@@ -171,13 +172,18 @@ on evento e:
     emit (chave, contagem[chave], e.posicao_fonte)
 
 -- Fonte reproduzível: posições por partição gravadas no snapshot
+-- Fonte particionada por usuario_id: a posição ordena todos os eventos de um usuário
 
--- Variante A: destino idempotente
---   upsert na tabela resultados por (usuario_id), mantendo o maior valor de 'posicao_fonte'
---   escrita repetida com posicao <= a existente é ignorada
+-- Variante A: destino idempotente; pos é a do último evento contado
 sink.write(chave, valor, pos):
-    UPDATE resultados SET valor = :valor, pos = :pos
-     WHERE usuario_id = :chave AND pos < :pos     -- idempotente e monotônico
+    INSERT INTO resultados (usuario_id, valor, pos) VALUES (:chave, :valor, :pos)
+    ON CONFLICT (usuario_id) DO UPDATE SET valor = :valor, pos = :pos
+     WHERE resultados.pos < :pos                  -- releitura não faz o total regredir
+-- não usar o próprio valor como guarda: depois da expiração o contador recomeça em 1
+-- e a linha ficaria presa no total antigo
+-- fonte particionada por outra chave: reparticionar antes num log por usuario_id, ou tirar a
+-- guarda e aceitar que o total regrida por instantes durante a releitura
+-- mudar o número de partições quebra a ordem da guarda: migrar para tabela nova
 
 -- Variante B: destino transacional acoplado ao checkpoint
 sink.begin():   tx = abrir_transacao(id = "job-X/chk-" + proximo_checkpoint)
@@ -187,8 +193,10 @@ sink.preCommit(chk_n):                            -- na chegada da barreira n
     estado_do_snapshot.guardar(tx.id)             -- id da transação pendente
     tx = abrir_transacao(id = "job-X/chk-" + (n+1))
 sink.commit(chk_n):                               -- quando n completa em todos os operadores
-    se transacao_existe_e_pendente("job-X/chk-n"): confirmar()
-    senão: nada                                   -- idempotente
+    conforme destino.estado("job-X/chk-n"):       -- o destino guarda o id de toda transação confirmada
+        confirmada: nada                          -- idempotente
+        pendente:   confirmar()
+        outro:      falhar("intervalo n perdido")  -- expirada, abortada ou desconhecida
 sink.abort(tx_id): descartar(tx_id)
 
 -- Recuperação
@@ -196,6 +204,11 @@ restaurar estado dos operadores do checkpoint n
 para cada tx_id pendente no estado restaurado: sink.commit(n)  -- decisão já tomada
 abortar toda transação pendente que não consta no checkpoint n
 reposicionar fonte nas posições do checkpoint n
+se alguma confirmação falhou com "intervalo n perdido": alertar e
+    nenhuma transação de n confirmada -> restaurar o checkpoint n-1 (retido) e reler o intervalo
+    parte confirmada                  -> parar; reparar em lote só as partições perdidas
+
+-- tempo-limite da transação no destino > duração máxima do checkpoint + maior parada tolerada
 ```
 
 Dimensionamento: estado ≈ usuários ativos nos últimos 30 dias × (tamanho da chave + 8 bytes + sobrecarga por entrada). Grupos de chaves = valor fixo muito acima do paralelismo máximo previsto (por exemplo, dezenas de vezes). Para dobrar o paralelismo: savepoint, parar, restaurar com o novo paralelismo; faixas inteiras de grupos mudam de instância.
@@ -214,11 +227,12 @@ Dimensionamento: estado ≈ usuários ativos nos últimos 30 dias × (tamanho da
 
 **Blogs**
 
-- Apache Flink, *An Overview of End-to-End Exactly-Once Processing in Apache Flink (with Apache Kafka, too!)* — https://flink.apache.org/2018/02/28/an-overview-of-end-to-end-exactly-once-processing-in-apache-flink-with-apache-kafka-too/ — embasa: protocolo de duas fases acoplado ao checkpoint, pré-confirmação, commit idempotente, tratamento de falhas e aborto.
+- Apache Flink, *An Overview of End-to-End Exactly-Once Processing in Apache Flink (with Apache Kafka, too!)* — https://flink.apache.org/2018/02/28/an-overview-of-end-to-end-exactly-once-processing-in-apache-flink-with-apache-kafka-too/ — embasa: protocolo de duas fases acoplado ao checkpoint, pré-confirmação, commit idempotente, tratamento de falhas e aborto, e perda de dados quando o commit posterior à pré-confirmação nunca se completa.
 
 **Sites/guias de referência**
 
 - Apache Flink, *Fault Tolerance via State Snapshots* (Learn Flink) — https://nightlies.apache.org/flink/flink-docs-stable/docs/learn-flink/fault_tolerance/ — embasa: armazenamento de estado de trabalho e de checkpoint, alinhamento, checkpoint versus savepoint, definição de exatamente uma vez, exigências de fonte reproduzível e destino idempotente/transacional.
+- Apache Flink, *Apache Kafka Connector* — https://nightlies.apache.org/flink/flink-docs-stable/docs/connectors/datastream/kafka/ — embasa: tempo-limite da transação maior que a duração máxima do checkpoint mais a do reinício, perda de dados quando a transação pendente expira, e prefixo de transação único por aplicação.
 - Apache Flink, *Working with State* — https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/fault-tolerance/state/ — embasa: primitivas de estado por chave, estado de operador e redistribuição (divisão ou união), TTL e estratégias de limpeza, determinismo da chave.
 - Apache Flink, *Checkpoints* — https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/state/checkpoints/ — embasa: armazenamento de checkpoint, retenção, estrutura de diretórios e retomada a partir de checkpoint.
 - Apache Kafka, *Streams Core Concepts* — https://kafka.apache.org/documentation/streams/core-concepts.html — embasa: níveis de garantia (pelo menos uma vez e exatamente uma vez) e tolerância a falhas do estado por log de mudanças (abordagem alternativa).

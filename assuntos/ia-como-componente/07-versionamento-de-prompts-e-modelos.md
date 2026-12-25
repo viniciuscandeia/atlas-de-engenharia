@@ -19,10 +19,10 @@ relacionados: [ia-como-componente/03-integracao-com-modelos-de-linguagem, ia-com
 |---|---|---|---|
 | Edição de prompt, parâmetros, ferramentas | Seu time | Nenhum necessário | Regressão introduzida por você |
 | Troca deliberada de versão de modelo | Seu time | Nenhum necessário | Prompts não são portáveis entre modelos |
-| Mudança do provedor sob o mesmo nome (alias móvel, atualização silenciosa) | Provedor | Nenhum ou tardio | Regressão sem causa no seu repositório |
+| Mudança do provedor sob o mesmo nome (alias móvel, infraestrutura, filtros) | Provedor | Nenhum ou tardio | Regressão sem causa no seu repositório |
 | Depreciação e aposentadoria de versão | Provedor | Prazo anunciado | Interrupção forçada em data fixa |
 
-**Alias móvel versus versão fixada.** Alias móvel aponta para "o modelo atual" e muda sem ação sua. Versão fixada (instantâneo datado) mantém os pesos estáveis até a aposentadoria. Fixar elimina mudança silenciosa, mas não elimina aposentadoria: a fixação apenas converte surpresa em prazo conhecido.
+**Alias móvel versus versão fixada.** Alias móvel aponta para "o modelo atual" e muda sem ação sua. Versão fixada (instantâneo datado) mantém os pesos estáveis até a aposentadoria. Fixar elimina a troca de pesos sob o mesmo nome. Não elimina mudança de infraestrutura, de filtros ou de plataforma de hospedagem, que já degradou por semanas respostas de versões fixas, nem a aposentadoria, que vira prazo conhecido.
 
 **Ciclo de vida de versão no provedor.** Em geral: ativa, depreciada (aposentadoria anunciada, ainda utilizável) e desligada (requisições recusadas). Há prazos mínimos publicados que variam por classe de modelo, e modelos em pré-lançamento podem ser retirados com aviso curto. Modelos ajustados (fine-tuned) seguem o cronograma do modelo base: a aposentadoria da base invalida o seu ajuste e exige refazê-lo.
 
@@ -33,7 +33,7 @@ relacionados: [ia-como-componente/03-integracao-com-modelos-de-linguagem, ia-com
 ## Regras
 
 1. **DEVE** versionar prompt, modelo, parâmetros de geração, definições de ferramentas, esquemas de saída e configuração de recuperação como um único bundle imutável com identificador. Porque: o comportamento só é reproduzível e atribuível quando a causa inteira tem um nome.
-2. **DEVE** fixar a versão datada do modelo em produção e proibir alias móvel fora de ambientes de experimentação. Porque: o provedor pode alterar o comportamento sob o mesmo nome sem aviso, e pesquisas mostram desvios substanciais em meses.
+2. **DEVE** fixar a versão datada do modelo em produção e proibir alias móvel fora de ambientes de experimentação; e **DEVE** reexecutar uma amostra fixa em cadência regular também com versão datada, registrando por chamada a plataforma ou região que atendeu. Porque: o provedor pode alterar o comportamento sob o mesmo nome sem aviso, por troca de pesos ou por defeito de infraestrutura.
 3. **DEVE** registrar, em toda chamada, o identificador do bundle, a versão efetiva do modelo devolvida pelo provedor e os parâmetros usados. Porque: sem isso nenhuma resposta passada pode ser explicada ou reproduzida.
 4. **DEVE** inventariar todos os modelos e versões em uso, com data de aposentadoria conhecida e responsável, e monitorar os avisos de depreciação do provedor (página pública, e-mail e, quando houver, campo de data de desligamento na API de listagem). Porque: aposentadoria tem data fixa e a migração leva mais tempo que trocar um nome.
 5. **DEVE** tratar toda troca de versão de modelo como migração com avaliação de regressão antes do tráfego real, nunca como troca de configuração. Porque: prompts ajustados para um modelo podem piorar em outro (queda de 10% em classificação de intenção já foi relatada em migração).
@@ -55,7 +55,7 @@ relacionados: [ia-como-componente/03-integracao-com-modelos-de-linguagem, ia-com
 
 | Se | Faça | Senão |
 |---|---|---|
-| Produção chama modelo de provedor externo | Fixar versão datada e registrá-la por chamada | Se o provedor só oferece alias móvel, rodar avaliação contínua com amostra fixa e alertar em desvio |
+| Produção chama modelo de provedor externo | Fixar versão datada, registrá-la por chamada e reexecutar amostra fixa em cadência regular, com alerta em desvio | Se o provedor só oferece alias móvel, a mesma avaliação com cadência maior |
 | Prompt muda com o mesmo ritmo do código e só engenheiros editam | Arquivos no repositório, revisão por pull request, bundle gerado no build | Registro próprio com estágios, permissões e vínculo com avaliações |
 | Time de produto ou domínio precisa editar prompt sem deploy | Registro de prompts com promoção por ambiente, avaliação obrigatória no portão e auditoria | Manter no repositório e aceitar o ciclo de deploy |
 | Aviso de depreciação recebido | Abrir migração com prazo interno bem anterior ao desligamento; rodar o conjunto de avaliação no substituto | Se o substituto regride, reajustar prompt, avaliar outro candidato ou ajustar de novo o modelo (veja [escolha e adaptação](./06-escolha-e-adaptacao-de-modelos.md)) |
@@ -118,7 +118,7 @@ Esquema neutro do bundle e do ciclo de promoção.
 bundle {
   id:            "assistente-suporte@2026-11-14.3"     # imutável
   modelo:        { provedor: P, versao_datada: "M-2026-08-07" }
-  parametros:    { temperatura: 0.2, max_saida: 800, semente: 42 }
+  parametros:    { max_saida: 2000, esforco_raciocinio: "baixo" }   # temperatura e semente só onde o modelo aceita
   prompt:        { template_id: "suporte-triagem", versao: 17, hash: "ab12..." }
   ferramentas:   [ { nome: "buscar_pedido", esquema_hash: "c3d4..." } ]
   saida:         { esquema_hash: "e5f6..." }
@@ -132,14 +132,15 @@ funcao atender(pedido):
     b = resolver_bundle(ambiente, pedido.usuario)       # ponteiro do ambiente + fração do tráfego
     contexto = montar_contexto(b.recuperacao, pedido)
     resposta = chamar_modelo(b.modelo, render(b.prompt, contexto), b.parametros)
-    registrar(pedido.id, b.id, resposta.versao_efetiva_modelo, contexto.ids, resposta)
+    registrar(pedido.id, b.id, resposta.versao_efetiva_modelo, contexto.ids, resposta,
+              plataforma, regiao)                           # onde a chamada foi atendida
     se resposta.versao_efetiva_modelo != b.modelo.versao_datada: alertar("deriva de versão")
     retornar validar(resposta, b.saida)
 
 # Promoção
 promover(candidato):
     r = rodar_avaliacao(candidato, conjunto_atual)
-    exigir r.metricas >= limiar_definido e r.sem_regressao_em_casos_criticos
+    exigir r.metricas >= limiar_definido e r.nao_inferioridade_demonstrada e r.sem_regressao_em_casos_criticos
     liberar_sombra(candidato)                           # sem efeito ao usuário
     liberar_fracao(candidato, 5%), depois 25%, depois 100%
     se metrica_online_pior_que(vigente, tolerancia): reverter(ponteiro = candidato.anterior)
@@ -169,6 +170,7 @@ Migração por aposentadoria: abrir ticket quando o aviso chega; rodar o conjunt
 **Blogs**
 
 - Yan, Bischof, Frye, Husain, Liu, Shankar, *What We Learned from a Year of Building with LLMs* — https://applied-llms.org/ — embasa: fixar versões de modelo, pipeline sombra com versões recentes, prompts não portáveis, regressão de 10% em migração, evals antes e depois da migração, testes disparados por qualquer mudança de pipeline (regras 2, 5, 6, 10).
+- Anthropic, *A postmortem of three recent issues* — https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues — embasa: três defeitos de infraestrutura degradaram respostas entre agosto e setembro de 2025 sem troca de versão (consulta em 25 de dezembro de 2026).
 - Hamel Husain, *Your AI Product Needs Evals* — https://hamel.dev/blog/posts/evals/ — embasa: guardar métricas junto às versões de testes e prompts, evals a cada mudança de código, limiar de aprovação como decisão de produto (regras 6, 17).
 - Martin Fowler (Sato, Wider, Windheuser), *Continuous Delivery for Machine Learning* — https://martinfowler.com/articles/cd4ml.html — embasa: código, modelo e dados como três eixos de mudança; artefato versionado e reproduzível; lacunas de proveniência (regras 1, 3).
 

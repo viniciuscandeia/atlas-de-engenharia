@@ -161,11 +161,14 @@ tabela lancamento(id, cliente_id, regiao_id, valor_centavos, moeda, ocorrido_em_
 
 -- resumo: uma linha por célula de agregação, reconstruível a partir do detalhe
 tabela resumo_receita_dia(
-  cliente_id, regiao_id, dia_local, fuso,          -- chave
+  cliente_id, regiao_id, dia_local, fuso, moeda,   -- chave; moedas nunca se somam aqui
   soma_valor_centavos, qtd_lancamentos,            -- componentes aditivos
-  calculado_ate_utc,                               -- carimbo "dados até"
+  calculado_em_utc,                                -- instante anterior à leitura do detalhe
   versao_metrica,
-  PRIMARY KEY (cliente_id, regiao_id, dia_local, fuso, versao_metrica))
+  PRIMARY KEY (cliente_id, regiao_id, dia_local, fuso, moeda, versao_metrica))
+
+-- uma linha por alteração (só inserção), gravada na mesma transação do lançamento
+tabela celula_suja(id, cliente_id, regiao_id, dia_local, fuso, criada_em_utc)
 
 -- definição única da métrica (um lugar, versionado, com dono)
 metrica "receita_liquida" v3 {
@@ -182,24 +185,35 @@ metrica "ticket_medio" v1 { expressao: razao(soma_valor_centavos, qtd_lancamento
 -- atualização idempotente: recomputa a célula inteira a partir do detalhe
 procedimento recomputar_celula(cliente, regiao, dia_local, fuso):
   inicio, fim = limites_do_dia(dia_local, fuso)          -- [inicio, fim)
-  soma, qtd = SELECT sum(valor_centavos), count(*)
+  em transação, com trava da célula:
+  vistas = ids de celula_suja da célula                  -- ANTES de ler o detalhe
+  t0 = agora()
+  por moeda: soma, qtd = SELECT moeda, sum(valor_centavos), count(*)
               FROM lancamento
               WHERE cliente_id = cliente AND regiao_id = regiao
                 AND ocorrido_em_utc >= inicio AND ocorrido_em_utc < fim
-  UPSERT resumo_receita_dia SET soma, qtd, calculado_ate_utc = agora()
+              GROUP BY moeda
+  substituir as linhas da célula em resumo_receita_dia (versao_metrica = vigente, calculado_em_utc = t0)
+  apagar de celula_suja só os ids em vistas              -- marca nova sobrevive e recomputa de novo
 
 -- gatilho de recomputação: evento atrasado ou correção marca a(s) célula(s) afetada(s)
-ao receber alteracao_em_lancamento(l):
-  marcar_suja(l.cliente_id, l.regiao_id, dia_local(l.ocorrido_em_utc, fuso_do_cliente))
+ao gravar alteracao_em_lancamento(antes, depois):        -- mesma transação
+  para cada l em {antes, depois} nao nulo:               -- mudou região ou data: as duas células
+    inserir celula_suja(l.cliente_id, l.regiao_id, dia_local(l.ocorrido_em_utc, fuso_do_cliente))
 rotina a cada N minutos: para cada celula_suja: recomputar_celula(...)
 rotina diária: para amostra de janelas: comparar soma(resumo) com soma(detalhe); alertar se diferir
 
 -- leitura da tela: passado vem do resumo, dia corrente vem do detalhe
 funcao receita_mensal(cliente, mes, fuso, usuario):
   exigir permissao(usuario, cliente, "ver_receita")      -- filtro de escopo central
-  linhas = LER resumo_receita_dia onde dia_local em mes e dia_local < hoje_local(fuso)
+  linhas = LER resumo_receita_dia onde cliente, fuso, versao_metrica = vigente,
+           dia_local em mes e dia_local < hoje_local(fuso), agrupado por moeda
   linhas += SOMAR detalhe do dia corrente                -- limitado, com timeout
-  devolver { linhas, dados_ate: min(calculado_ate_utc), fuso, versao_metrica: 3 }
+  -- célula fechada há 20 dias e sem marca está atualizada; só alteração pendente atrasa o carimbo
+  dados_ate = min(criada_em_utc das celulas_sujas do cliente no mes) ou, sem nenhuma, agora()
+              -- ler marcas e resumo no mesmo snapshot; em réplica, descontar o atraso dela
+  devolver { linhas, dados_ate, fuso, versao_metrica: vigente }
+  -- total em uma só moeda: converter aqui, com taxa e data declaradas
 
 -- relatório emitido (imutável)
 tabela relatorio_emitido(

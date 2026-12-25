@@ -47,7 +47,7 @@ Modos de refinamento: **descartar** (cada disparo é independente, o consumidor 
 ## Regras
 
 1. **DEVE** definir a latência exigida por caso de uso, com o custo da decisão errada (valor de decidir mais cedo versus custo de resultado impreciso), antes de escolher o modo de processamento. Porque: latência é o principal determinante de custo e complexidade, e a maioria dos casos analíticos não precisa de segundos.
-2. **DEVE** guardar a entrada bruta imutável e reprocessável (log retido ou arquivo bruto apenas acrescido) como fonte da qual todo resultado derivado pode ser recomputado. Porque: sem isso, bug de lógica ou mudança de requisito não tem correção possível.
+2. **DEVE** guardar a entrada bruta imutável e reprocessável (log retido ou arquivo bruto apenas acrescido) como fonte da qual todo resultado derivado pode ser recomputado, salvo eliminação obrigatória ([camadas](./04-camadas-de-refinamento-de-dados.md), regra 2). Porque: sem isso, bug de lógica ou mudança de requisito não tem correção possível.
 3. **DEVE** tratar resultados derivados como descartáveis e recomputáveis, nunca como fonte de verdade. Porque: só assim o reprocessamento é seguro e a troca de versão é uma operação rotineira.
 4. **DEVE** manter uma única definição da lógica de negócio, mesmo que o motor de execução varie. Porque: duas implementações divergem, e a divergência só é notada quando um número fica errado.
 5. **DEVE**, se duas implementações forem inevitáveis, impor teste de equivalência entre elas sobre o mesmo conjunto de entrada, executado em integração contínua e em produção por amostragem. Porque: sem verificação automática a divergência é silenciosa.
@@ -60,7 +60,7 @@ Modos de refinamento: **descartar** (cada disparo é independente, o consumidor 
 12. **DEVERIA** preferir um único modelo de programação em que lote é o caso limitado, em vez de camadas separadas, quando o motor de execução disponível suportar o conjunto necessário de gatilhos e janelas. Porque: elimina a duplicação de lógica na origem.
 13. **DEVERIA** preferir manutenção incremental a recomputação total quando a mudança por ciclo for pequena frente ao total e a consulta for composta de operadores com versão incremental eficiente. Porque: o custo passa a ser proporcional à mudança.
 14. **DEVERIA** manter a visão incremental com verificação periódica contra recomputação completa (reconciliação) e corrigir pelo valor recomputado. Porque: erros pequenos se acumulam em estado de longa vida (eventos perdidos, bugs de borda, deriva numérica).
-15. **DEVERIA** representar mudanças com peso (`+1`/`-1`) ou com marca de operação explícita (inserção, atualização, remoção) e aplicá-las por chave. Porque: tratar mudanças só como "linhas novas" não propaga remoções e atualizações.
+15. **DEVERIA** representar mudanças com peso (`+1`/`-1`) ou com marca de operação explícita (inserção, atualização, remoção) e aplicá-las por chave. Exige a imagem anterior da linha, vinda da origem ou de estado por chave primária, e aplicação exatamente uma vez: posição lida e total no mesmo checkpoint ([12](./12-estado-checkpoints-e-exatamente-uma-vez.md)). Porque: tratar mudanças só como "linhas novas" não propaga remoções e atualizações, e somar pesos não é idempotente: mudança repetida conta duas vezes.
 16. **DEVERIA** usar retração, ou chave determinística com sobrescrita, quando o resultado de uma agregação alimentar outra agregação. Porque: sem retrair o valor antigo, o segundo estágio soma o antigo e o novo.
 17. **DEVERIA** executar um lote de reconciliação de baixa frequência (diário ou semanal) mesmo em arquitetura somente de stream, para a classe de dados cuja correção tem valor contratual (financeiro, regulatório). Porque: dá uma segunda linha de defesa contra erros de estado do stream.
 18. **EVITAR** arquitetura lambda completa quando houver um motor que execute o mesmo código nos dois modos. Porque: o custo de manter duas bases de código raramente se paga.
@@ -97,7 +97,7 @@ Sobre o que fica fora deste tópico: visões materializadas dentro do banco tran
 
 - [ ] A latência exigida por caso de uso está escrita, com justificativa e custo da decisão errada.
 - [ ] Está decidido o que significa "correto": qual fonte e qual momento definem o valor final.
-- [ ] A entrada bruta é imutável, reprocessável e retida pelo período do maior reprocessamento previsto.
+- [ ] A entrada bruta é imutável, salvo eliminação obrigatória, reprocessável e retida pelo período do maior reprocessamento previsto, dentro do prazo de retenção.
 - [ ] A lógica de negócio tem uma única definição; se houver duas, existe teste de equivalência.
 - [ ] O limite de atraso e o destino dos dados além dele estão definidos.
 - [ ] A chave de saída é determinística, e a escrita é idempotente ou sobrescreve.
@@ -177,6 +177,8 @@ gravar_upsert(resultado, chave = (id_cliente, janela_inicio),
 2. Bug encontrado na lógica. Corrigir o código -> versão v2.
 3. Subir v2 em paralelo: lê o log a partir do início da retenção (ou de um ponto anterior),
    taxa limitada, recursos isolados, grava em tabela_saida_v2.
+   Período anterior à retenção do log: recalcular em lote com v2 a partir do bruto; se o bug não o
+   afetou, copiar de v1. Sem isso, a troca do passo 6 apaga o histórico para o consumidor.
 4. Esperar v2 alcançar a posição de v1 (diferença de posição < limiar).
 5. Validar: comparar amostra de chaves v1 x v2; diferenças devem corresponder ao bug corrigido.
 6. Trocar os consumidores para tabela_saida_v2 (um ponteiro/visão, não cópia).
@@ -194,7 +196,10 @@ Fluxo de mudanças (peso +1 inserção / -1 remoção; atualização = -1 do ant
   (P2, C1,  50, pago, +1)
   (P1, C1, 100, pago, -1), (P1, C1, 80, pago, +1)     // pedido P1 alterado para 80
 
-Estado mantido: total_atual[id_cliente]
+Pré-condição: a mudança traz a linha anterior (a parcela -1). Se a origem não a envia,
+o operador guarda ultima_linha[id_pedido] e gera o par -1/+1.
+Estado mantido: total_atual[id_cliente], no mesmo checkpoint da posição lida do fluxo.
+Na queda, os dois voltam juntos; a saída é gravada por chave, com o total e não com o incremento.
 Para cada mudança (cliente, valor, peso) que passa no filtro 'pago':
     total_atual[cliente] += peso * valor
     emitir mudança da visão: (cliente, total_novo, +1) precedida de (cliente, total_antigo, -1)
