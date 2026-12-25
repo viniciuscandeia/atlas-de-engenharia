@@ -70,7 +70,7 @@ O agendador decide apenas no momento da criação. Depois que a carga foi posici
 13. **DEVE** começar pela restrição mais fraca que atenda ao requisito: preferência (suave) antes de exigência (dura). Porque: restrições duras em excesso deixam cargas pendentes para sempre e criam recursos encalhados (por exemplo, memória livre sem CPU livre no mesmo nó).
 14. **DEVE** usar seleção de nó por rótulo ou afinidade de nó quando a carga depende de característica do nó (tipo de hardware, zona, disco local). Porque: expressa dependência carga-nó de forma declarativa e portátil.
 15. **DEVE** usar marca de repulsão no nó mais tolerância na carga quando o nó deve ser reservado (hardware caro, nós dedicados a uma equipe, nós problemáticos) e combinar com afinidade de nó para atrair a carga certa. Porque: repulsão mantém as demais cargas fora sem alterá-las; afinidade sozinha não exclui terceiros.
-16. **DEVE** espalhar réplicas de serviços críticos entre domínios de falha (nó, rack, zona, região) usando restrição de espalhamento com assimetria máxima 1 por domínio relevante, escolhendo estrita (não agenda se violar) ou suave (agenda mesmo assim) conforme a criticidade. Porque: um domínio inteiro falha de uma vez; réplicas no mesmo domínio falham juntas.
+16. **DEVE** espalhar réplicas de serviços críticos entre domínios de falha (nó, rack, zona, região) usando restrição de espalhamento com assimetria máxima 1 por domínio relevante, escolhendo suave (agenda mesmo assim) para serviço sem estado e estrita (não agenda se violar) só quando concentrar réplicas é pior que ficar com menos delas, como em quórum. Porque: réplicas no mesmo domínio falham juntas; mas, com o domínio caído e seus nós ainda registrados, a restrição estrita pode impedir as substitutas de subir nos domínios sadios.
 17. **DEVERIA** preferir restrição de espalhamento a antiafinidade dura por domínio. Porque: antiafinidade é binária (no máximo uma réplica por domínio), logo trava o escalonamento quando réplicas superam domínios; espalhamento admite balanceamento.
 18. **DEVERIA** usar afinidade entre cargas (colocar junto) só quando latência ou localidade de dados justificarem, e antiafinidade para separar cargas que competem por recurso ou que são ponto único de falha em conjunto. Porque: afinidade entre cargas é cara para o agendador e acopla posicionamento.
 19. **EVITAR** afinidade e antiafinidade entre cargas em clusters grandes (centenas de nós ou mais) sem medir. Porque: o custo de avaliar rótulos de outras cargas degrada a taxa de agendamento.
@@ -124,7 +124,7 @@ O agendador decide apenas no momento da criação. Depois que a carga foi posici
 | Gatilho por horário ou intervalo | Tarefa periódica com política de sobreposição, atraso e perda definida | Se o gatilho é evento ou fila, consumidores em serviço ou tarefa disparada por evento |
 | Função que precisa rodar em todo nó (ou nos nós elegíveis) | Agente por nó com prioridade alta e tolerância às marcas de repulsão de nós | Serviço de longa duração com N réplicas |
 | Réplicas precisam de nome estável, volume próprio ou ordem | Carga com identidade estável (leia o tópico de armazenamento antes) | Serviço de longa duração; dados em serviço externo gerenciado |
-| Réplica deve sobreviver à falha de uma zona | Espalhamento estrito por zona, assimetria 1, réplicas >= zonas, preferência suave por nó | Se há uma só zona, espalhar por nó e aceitar o risco registrado |
+| Réplica deve sobreviver à falha de uma zona | Serviço sem estado: espalhamento suave por zona, assimetria 1, réplicas >= zonas, reserva de capacidade em cada zona e redistribuição quando a zona voltar. Quórum: espalhamento estrito | Se há uma só zona, espalhar por nó e aceitar o risco registrado |
 | Poucos domínios e muitas réplicas | Espalhamento suave | Antiafinidade dura apenas se for "no máximo uma por domínio" |
 | Carga exige hardware ou região específica | Afinidade de nó (dura) para exigência; suave para preferência | Seleção simples por rótulo |
 | Nós reservados a uma classe de cargas | Repulsão no nó + tolerância e afinidade na carga | Pool de nós separado |
@@ -216,7 +216,7 @@ carga "api-pedidos":
     espalhar:
       - dominio: zona
         assimetria-maxima: 1
-        quando-nao-satisfaz: nao-agendar   # estrito: queda de zona não deve concentrar réplicas
+        quando-nao-satisfaz: agendar-assim-mesmo   # suave: com uma zona fora, as substitutas sobem nas outras
       - dominio: no
         assimetria-maxima: 1
         quando-nao-satisfaz: agendar-assim-mesmo
@@ -257,7 +257,7 @@ repetir sempre:
   atualizar(carga.status)
 ```
 
-O agendador, para cada grupo pendente, filtra os nós (recursos, rótulo "pool=geral", repulsões, restrições duras de espalhamento), pontua os viáveis (espalhamento por nó, preferência por disco rápido, empacotamento) e atribui o melhor. Se nenhum nó é viável e o grupo tem prioridade maior que outros em algum nó, expulsa os de menor prioridade para abrir espaço.
+O agendador, para cada grupo pendente, filtra os nós (recursos, rótulo "pool=geral", repulsões, restrições duras de espalhamento, se houver), pontua os viáveis (espalhamento por zona e por nó, preferência por disco rápido, empacotamento) e atribui o melhor. Se nenhum nó é viável e o grupo tem prioridade maior que outros em algum nó, expulsa os de menor prioridade para abrir espaço.
 
 ## Referências
 
@@ -281,7 +281,7 @@ O agendador, para cada grupo pendente, filtra os nós (recursos, rótulo "pool=g
 - Documentação do Kubernetes, Workloads — https://kubernetes.io/docs/concepts/workloads/ — embasa: tipos de carga e quando usar cada um.
 - Documentação do Kubernetes, StatefulSets — https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/ — embasa: identidade estável, volume por réplica, limitações.
 - Documentação do Kubernetes, Assigning Pods to Nodes — https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/ — embasa: seletor, afinidade de nó, afinidade e antiafinidade entre cargas, chave de topologia, custo em clusters grandes, rótulos não alteráveis pelo nó.
-- Documentação do Kubernetes, Pod Topology Spread Constraints — https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/ — embasa: espalhamento por domínio, assimetria máxima, estrita versus suave, número mínimo de domínios.
+- Documentação do Kubernetes, Pod Topology Spread Constraints — https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/ — embasa: espalhamento por domínio, assimetria máxima, estrita versus suave, nós marcados como indisponíveis contados no cálculo por padrão, número mínimo de domínios.
 - Documentação do Kubernetes, Taints and Tolerations — https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/ — embasa: efeitos de repulsão, comparação com afinidade, desvio por atribuição direta de nó.
 - Documentação do Kubernetes, Pod Priority and Preemption — https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/ — embasa: classes de prioridade, ordem de agendamento, classe sem preempção, risco de prioridade para usuários não confiáveis.
 - Documentação do Kubernetes, Init Containers — https://kubernetes.io/docs/concepts/workloads/pods/init-containers/ — embasa: inicializadores, ordem, falha e reinício, usos.

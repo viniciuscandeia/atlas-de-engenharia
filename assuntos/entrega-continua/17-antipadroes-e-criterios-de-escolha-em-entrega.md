@@ -38,7 +38,7 @@ Este tópico é a síntese de decisão do assunto. Não ensina cada técnica (ca
 9. **DEVERIA** manter o estágio de commit (compilação, testes unitários, análise estática) em torno de dez minutos e dividir o restante em estágios progressivos, do mais rápido ao mais completo. Porque: feedback lento reduz a frequência de commits e leva ao desvio da prática.
 10. **DEVERIA** tornar o estado da pipeline e a versão em execução visíveis a todos (painel, identificador de build exposto pelo sistema). Porque: sem visibilidade, ninguém sabe o que está em produção nem que a base está vermelha.
 11. **DEVERIA** impor limites e prazos a mecanismos de ocultação: dono, data de remoção e remoção como tarefa de backlog. Porque: interruptores eternos multiplicam combinações de estado, dificultam testes e viram dívida.
-12. **DEVERIA** adotar práticas em ordem de alavancagem, medindo antes e depois (lead time, frequência, taxa de falha, tempo de restauração). Porque: adotar sem medir impede saber o que funcionou. Ver [15-metricas-e-melhoria-do-fluxo-de-entrega](./15-metricas-e-melhoria-do-fluxo-de-entrega.md).
+12. **DEVERIA** adotar práticas em ordem de alavancagem, medindo antes e depois (tempo de espera de mudança, frequência, tempo de recuperação, taxa de falha, taxa de retrabalho). Porque: adotar sem medir impede saber o que funcionou. Ver [15-metricas-e-melhoria-do-fluxo-de-entrega](./15-metricas-e-melhoria-do-fluxo-de-entrega.md).
 13. **EVITAR** aumentar a frequência de implantação sem mudar processo e arquitetura. Porque: a pesquisa de desempenho de entrega registra aumento de falhas e esgotamento do time quando só a cadência muda.
 14. **EVITAR** congelamento de código como rotina. Porque: congelar acumula lote, e o lote acumulado aumenta o risco da liberação seguinte; congelamento é exceção, com motivo e prazo.
 15. **EVITAR** comprar ferramenta no lugar de prática. Porque: um servidor de integração não entrega integração contínua; a prática (integrar com frequência, testar sozinho, consertar rápido) é o que gera valor.
@@ -53,7 +53,7 @@ Este tópico é a síntese de decisão do assunto. Não ensina cada técnica (ca
 | Implantação manual | Existe documento ou roteiro de passos; só poucas pessoas sabem implantar; implantação exige sexta à noite ou fim de semana | Automatizar um passo por vez começando pelo roteiro existente; script executável sob demanda para qualquer versão em qualquer ambiente; mesmo script em todos os ambientes |
 | Build por ambiente | Artefatos diferentes por ambiente; "funciona em homologação" e quebra em produção; recompilação na promoção | Construir uma vez; versionar de forma imutável; externalizar configuração; promover o mesmo identificador |
 | Ambiente de homologação como gargalo | Fila para usar o ambiente; versões travadas esperando validação; ambiente único, instável e dessemelhante de produção | Mais ambientes efêmeros por mudança ou por time; testes que rodam sem ambiente integrado (dublês de teste); testes em produção controlados (entrega progressiva); ambientes descritos como código |
-| Ramos longos | Merges de dias; conflitos grandes; "integração" no fim da iteração; build de ramo verde sem build do tronco | Tronco único; integração diária; ocultação de trabalho incompleto; revisão leve ou posterior à integração |
+| Ramos longos | Merges de dias; conflitos grandes; "integração" no fim da iteração; build de ramo verde sem build do tronco | Tronco único; integração diária; ocultação de trabalho incompleto; mudanças pequenas, revisadas por par antes da integração em horas |
 | Pipeline lento ou instável ignorado | Build acima de 10-15 min; testes "intermitentes" reexecutados até passar; vermelho tolerado; desenvolvedores empilham commits para evitar esperar | Tratar vermelho como parada de linha; quarentena e conserto (ou remoção) de teste instável; dividir em estágios; paralelizar; trocar dependência externa lenta por dublê no estágio de commit; vigiar tempo de build como métrica |
 | Lotes grandes | Releases mensais ou trimestrais; changelog com dezenas de itens; depurar "qual mudança quebrou" | Reduzir lote: implantar cada mudança ou poucas por vez; separar implantação de liberação; automação para tornar o custo marginal baixo |
 | Implantação em bloco de vários serviços | Ordem de implantação documentada; janela única; reversão conjunta; "release train" coordenado | Compatibilidade entre versões adjacentes; contratos versionados; ordem expandir-migrar-contrair; implantação independente por serviço; quando o acoplamento é real, tratar como fronteira de serviço errada |
@@ -74,7 +74,7 @@ Escolha **uma combinação** de ramificação, pipeline, implantação e revers�
 |---|---|---|---|---|---|
 | Sistema pequeno, time pequeno, baixa criticidade, tolera breve indisponibilidade | Tronco com ramos curtos (horas) | Build único, testes automatizados, deploy automatizado com um clique ou automático, verificação de saúde | Substituição direta (recriar) ou contínua (rolling) | Reimplantar versão anterior; correção para a frente | Opcional; ramo curto basta |
 | Serviço sem estado, criticidade média, sem tolerância a indisponibilidade | Tronco, integração diária | Estágios progressivos, ambiente pré-produção com configuração de produção, verificação pós-implantação automatizada | Contínua (rolling) com verificação de saúde; azul-verde se a troca instantânea compensar a duplicação | Reversão automática por falha de saúde; reimplantação do artefato anterior | Interruptores de liberação com expiração |
-| Serviço crítico, alto tráfego | Tronco, mudanças pequenas, revisão leve | Pipeline completa com testes de carga e segurança, bloqueio por alarme, janelas com responsáveis presentes | Canário ou por células com métricas de promoção; azul-verde quando há exigência de troca instantânea | Reversão automática por métrica; ensaio regular; plano para correção para a frente | Interruptores de liberação e operacionais, com dono |
+| Serviço crítico, alto tráfego | Tronco, mudanças pequenas, revisão por par antes da integração, em horas | Pipeline completa com testes de carga e segurança, bloqueio por alarme, janelas com responsáveis presentes | Canário ou por células com métricas de promoção; azul-verde quando há exigência de troca instantânea | Reversão automática por métrica; ensaio regular; plano para correção para a frente | Interruptores de liberação e operacionais, com dono |
 | Sistema com estado e esquema de dados (banco relacional) | Tronco | Migrações na pipeline, aplicadas separadamente da troca de código | Qualquer das anteriores, desde que o esquema seja compatível com versão N e N-1 | Reverter código sim; reverter dados muitas vezes não: preferir correção para a frente e migrações em fases (expandir, migrar, contrair) | Interruptor para ativar leitura/escrita do novo esquema |
 | Vários serviços acoplados por contrato | Tronco por serviço | Pipeline por serviço; testes de contrato; sem pipeline de "release do conjunto" | Implantação independente; ordem não importa | Cada serviço reverte sozinho | Contratos aditivos; remoção só após consumidores migrarem |
 | Software distribuído ao usuário (aplicativo instalado, firmware, biblioteca) | Tronco com ramo de release apenas para linhas suportadas | Pipeline até artefato assinado e candidato a release; distribuição por canais (interno, beta, geral) | Distribuição escalonada por percentual ou canal; implantação em produção não é controlada pelo time | Reversão é inviável após instalação: correção para a frente com nova versão; interruptores remotos como ferramenta principal | Interruptores remotos obrigatórios para desligar funcionalidade com defeito |
@@ -136,7 +136,7 @@ Escolha **uma combinação** de ramificação, pipeline, implantação e revers�
 
 Cada passo remove a restrição dominante. Meça lead time e taxa de falha antes e depois; pule o passo se a medição mostra que ele não é o gargalo.
 
-1. **Tornar o processo visível e medir.** Mapear o fluxo do commit à produção (tempo decorrido e tempo de trabalho efetivo, retrabalho por etapa). Escolher as quatro medidas: lead time, frequência, taxa de falha de mudança, tempo de restauração.
+1. **Tornar o processo visível e medir.** Mapear o fluxo do commit à produção (tempo decorrido e tempo de trabalho efetivo, retrabalho por etapa). Adotar as cinco medidas de [15](./15-metricas-e-melhoria-do-fluxo-de-entrega.md): tempo de espera de mudança, frequência de implantação, tempo de recuperação, taxa de falha de mudança, taxa de retrabalho.
 2. **Colocar tudo em controle de versão.** Código, configuração, scripts, esquema.
 3. **Automatizar a build** e fazê-la autoteste. Servidor de integração constrói cada push no tronco.
 4. **Fixar o hábito de integrar no tronco.** Ramos curtos, integração diária, build quebrada tratada como parada de linha.
@@ -169,7 +169,7 @@ Critério geral: justifique uma prática por um **sinal observável de dano** qu
 
 > Nota (posição minoritária): parte da literatura trata a implantação em produção a cada commit (implantação contínua) como destino natural de toda a adoção; a posição dominante é que entrega contínua (sempre liberável, liberação sob demanda) é o objetivo e a implantação automática a cada commit depende do tipo de software e do contexto regulatório.
 
-> Nota (posição minoritária): há quem defenda revisão de código bloqueante antes da integração como controle de qualidade necessário; a posição dominante em entrega contínua é que ela atrasa a integração e deve dar lugar a programação em par, revisão leve ou posterior à integração, com controles automatizados.
+> Nota (posição minoritária): parte das equipes de entrega contínua revisa só depois da integração, para não atrasá-la. A posição dominante, e a desta base, é a revisão por par antes da linha principal, feita em horas sobre mudanças pequenas; programação em par vale como revisão quando fica registrada. Revisão só posterior cabe onde a integração sozinha não chega à produção e outra barreira garante a segunda pessoa. Ver [03](./03-trunk-based-development-e-estrategias-de-ramificacao.md) (regra 14), [14](./14-governanca-de-mudancas.md) (regra 2), [revisão de código](../testes-e-qualidade/24-code-review.md) e [cadeia de suprimentos](../seguranca-por-design/13-seguranca-da-cadeia-de-suprimentos.md).
 
 ## Checklist
 
@@ -237,25 +237,26 @@ função diagnosticar(sistema):
 
 função escolher_combinacao(perfil):
     se perfil.distribuicao == "instalado_no_cliente":
-        retornar {ramificacao: tronco, implantacao: canais_escalonados,
-                  reversao: corrigir_para_a_frente, ocultacao: interruptor_remoto}
+        combinacao = {ramificacao: tronco, pipeline: nivel_2, implantacao: canais_escalonados,
+                      reversao: corrigir_para_a_frente, ocultacao: interruptor_remoto}
+    senão:
+        combinacao = {ramificacao: tronco, pipeline: nivel_1, implantacao: recriar,
+                      reversao: reimplantar_anterior, ocultacao: ramo_curto}
+        se perfil.tolera_indisponibilidade == nenhuma:
+            combinacao.implantacao = contínua
+            combinacao.pipeline    = nivel_2
+        se perfil.criticidade == alta:
+            combinacao.implantacao = canario_com_metricas
+            combinacao.reversao    = automatica_por_metrica
+            combinacao.pipeline    = nivel_3
+            combinacao.ocultacao   = interruptores_com_dono
 
-    combinacao = {ramificacao: tronco, pipeline: nivel_1, implantacao: recriar,
-                  reversao: reimplantar_anterior, ocultacao: ramo_curto}
-
-    se perfil.tolera_indisponibilidade == nenhuma:
-        combinacao.implantacao = contínua
-        combinacao.pipeline    = nivel_2
-    se perfil.criticidade == alta:
-        combinacao.implantacao = canario_com_metricas
-        combinacao.reversao    = automatica_por_metrica
-        combinacao.pipeline    = nivel_3
-        combinacao.ocultacao   = interruptores_com_dono
+    # os dois blocos abaixo valem para todo perfil e só acrescentam; não trocam o que já foi escolhido
     se perfil.tem_estado:
-        combinacao.migracoes   = fases_compativeis(expandir, migrar, contrair)
-        combinacao.reversao    = preferir_corrigir_para_a_frente
+        combinacao.migracoes         = fases_compativeis(expandir, migrar, contrair)
+        combinacao.reversao_de_dados = corrigir_para_a_frente    # a do artefato continua a de cima
     se perfil.regulado:
-        combinacao.pipeline    = nivel_4
+        combinacao.extras = [trilha_de_auditoria, controles_automatizados, segregacao_de_funcoes]
 
     retornar combinacao
 

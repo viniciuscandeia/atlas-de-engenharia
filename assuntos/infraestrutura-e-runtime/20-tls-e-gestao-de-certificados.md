@@ -51,7 +51,7 @@ Desafios de validação:
 
 1. **DEVE** automatizar emissão, implantação, recarga e verificação de todo certificado de produção, sem passo manual no caminho feliz. Porque: expiração é causa recorrente de incidente e a validade só encolhe.
 2. **DEVE** verificar, depois de cada renovação, o certificado efetivamente apresentado pelo ponto de acesso vivo (validade, cadeia, nome), e não apenas o arquivo em disco ou o código de saída do renovador. Porque: renovação com sucesso pode não ser carregada pelo processo ou ir para um caminho que ninguém lê.
-3. **DEVE** monitorar a data de expiração de cada certificado servido, de fora, pelo caminho que o usuário usa, com alerta escalonado (por exemplo, a um terço da vida restante e de novo em alguns dias) e dono explícito com reserva. Porque: a automação falha em silêncio e o alerta é a segunda barreira.
+3. **DEVE** monitorar a data de expiração de cada certificado servido, de fora, pelo caminho que o usuário usa, com alerta proporcional à validade e posterior ao início da renovação (por exemplo, renovar com um terço restante, alertar com menos de um sexto, escalar com menos de um doze avos) e dono explícito com reserva. Porque: a automação falha em silêncio e o alerta é a segunda barreira; limiar fixo em dias fica aceso o tempo todo em certificado curto.
 4. **DEVE** garantir que o monitor valide TLS de verdade (não ignore erro de certificado) e testar que o alerta dispara com um certificado expirado em ambiente de teste. Porque: monitor com validação desligada devolve "tudo certo" com certificado vencido.
 5. **DEVE** monitorar também intermediários e a raiz de cada cadeia servida, e a cadeia completa enviada pelo servidor. Porque: folha válida com intermediário expirado ou ausente falha em parte dos clientes.
 6. **DEVE** gerar a chave privada no local de uso e enviar apenas o CSR. Porque: a chave nunca atravessa a rede nem passa por terceiros. Armazenamento e proteção da chave: [Segurança por design](../seguranca-por-design/).
@@ -173,9 +173,12 @@ func tentar_renovar(cert):
 
 // sonda externa independente do renovador
 every 15min for nome in nomes_publicos:
-    c = abrir_conexao_tls(nome, validar=true)
-    metrica("dias_ate_expirar", nome, c.fim_validade - agora)
-    alertar_se(c.dias_ate_expirar < 14 or c.cadeia_invalida)
+    c = abrir_conexao_tls(nome, validar=true, limite=10s)
+    if c.falhou: alertar(nome, c.motivo); continue           // vencido, cadeia inválida ou sem resposta
+    fracao = (c.fim_validade - agora) / (c.fim_validade - c.inicio_validade)
+    metrica("fracao_da_validade_restante", nome, fracao)
+    if fracao < 1/12: escalar(nome)
+    elif fracao < 1/6: alertar(nome)                         // a renovação começou em 1/3 e não terminou
 
 // rotacao de CA privada (sobreposicao)
 1. publicar bundle = [ca_antiga, ca_nova] a todos os clientes

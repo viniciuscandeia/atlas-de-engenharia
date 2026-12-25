@@ -11,7 +11,7 @@ relacionados: [observabilidade-e-operacao/01-fundamentos-de-observabilidade-e-op
 
 **Debugging em produção** é o diagnóstico de um sistema que está atendendo tráfego real, a partir de evidência coletada nele mesmo, sem depender de reproduzir o problema em outro ambiente. Existe porque parte dos defeitos só aparece com dados reais, carga real, topologia real e interação real entre serviços. Ambientes de teste cobrem os casos conhecidos; produção é onde os desconhecidos se manifestam.
 
-**Modelo mental: método hipotético-dedutivo.** Observar, formular hipóteses sobre a causa, desenhar um teste que as separe, executar, repetir até restar uma causa. O teste pode comparar o estado observado com a teoria, ou tratar o sistema com uma mudança controlada e observar o efeito. Corrigir a causa próxima não precisa esperar a causa raiz.
+**Modelo mental: método hipotético-dedutivo.** Observar, formular hipóteses sobre a causa, desenhar um teste que as separe, executar, repetir até restar uma causa. O teste pode comparar o estado observado com a teoria, ou tratar o sistema com uma mudança controlada e observar o efeito. Corrigir a causa próxima não precisa esperar a análise das demais condições que contribuíram.
 
 **Diagnóstico e mitigação são atividades distintas.** Mitigar reduz o impacto no usuário (desviar tráfego, reverter uma mudança, desligar um recurso, reiniciar). Diagnosticar descobre por que aconteceu. Em incidente ativo a mitigação tem prioridade; o diagnóstico continua depois, ou em paralelo, desde que não atrase a mitigação. Condução e comunicação do incidente estão em [Gestão de incidentes](./18-gestao-de-incidentes.md).
 
@@ -121,7 +121,7 @@ Diagnóstico concentra o acesso mais sensível do sistema: dados reais, capacida
 
 ### Quando parar de diagnosticar e apenas mitigar
 
-Parar o diagnóstico e mitigar quando: o impacto ao usuário continua e existe mitigação conhecida, reversível e de baixo risco (reverter a última mudança, desativar a flag, desviar tráfego, adicionar capacidade); a investigação exige técnicas que ampliam o dano (reinício, captura pesada) em instância necessária; ou o tempo de diagnóstico estimado ultrapassa a tolerância do objetivo de nível de serviço (ver [SLO e error budget](./12-slo-e-error-budget.md)). Antes de mitigar, preservar evidência barata (copiar estado, marcar instâncias, salvar consultas e janelas de tempo). Depois de mitigar, a causa raiz continua devida: reabrir a investigação com o sistema estável.
+Parar o diagnóstico e mitigar quando: o impacto ao usuário continua e existe mitigação conhecida, reversível e de baixo risco (reverter a última mudança, desativar a flag, desviar tráfego, adicionar capacidade); a investigação exige técnicas que ampliam o dano (reinício, captura pesada) em instância necessária; ou o tempo de diagnóstico estimado ultrapassa a tolerância do objetivo de nível de serviço (ver [SLO e error budget](./12-slo-e-error-budget.md)). Antes de mitigar, preservar evidência barata (copiar estado, marcar instâncias, salvar consultas e janelas de tempo). Depois de mitigar, a análise das causas continua devida: reabrir a investigação com o sistema estável.
 
 ### Vieses cognitivos que desviam a investigação
 
@@ -157,7 +157,7 @@ Depurar em produção é limitado pelo que foi preparado antes:
 
 ## Regras
 
-1. **DEVE** priorizar mitigação reversível sobre diagnóstico quando o impacto ao usuário estiver em curso. Porque: tempo de dano ao usuário é o custo real; a causa raiz pode ser buscada depois.
+1. **DEVE** priorizar mitigação reversível sobre diagnóstico quando o impacto ao usuário estiver em curso. Porque: tempo de dano ao usuário é o custo real; as causas podem ser buscadas depois.
 2. **DEVE** delimitar o problema (o quê, quem, onde, quando, quanto, o que mudou) antes de formular hipóteses. Porque: reduz o espaço de busca e evita perseguir sintomas irrelevantes.
 3. **DEVE** manter mais de uma hipótese concorrente e desenhar testes que as separem. Porque: uma só hipótese produz viés de confirmação.
 4. **DEVE** olhar antes de consertar: coletar dados do comportamento real antes de alterar o sistema. Porque: palpites alterados sem observação criam novas variáveis.
@@ -168,7 +168,7 @@ Depurar em produção é limitado pelo que foi preparado antes:
 9. **DEVE** tratar despejos, capturas de rede e gravações de tráfego como dados de produção sensíveis. Porque: contêm dados reais e podem vazar segredos e dados pessoais.
 10. **DEVE** registrar sessões de acesso de diagnóstico (quem, quando, o que, que dados). Porque: auditoria e reconstrução do que foi alterado.
 11. **DEVE** manter linha do tempo cronológica da investigação com hipóteses, testes, resultados e mudanças. Porque: evita repetição, apoia trabalho em equipe e alimenta o postmortem.
-12. **DEVE** confirmar que o problema desapareceu e que foi a correção que o fez desaparecer (reverter e reaplicar, ou comparar coortes). Porque: defeitos não desaparecem sozinhos; intermitentes parecem curados.
+12. **DEVE** confirmar que o problema desapareceu e que foi a correção que o fez desaparecer por comparação de coortes (parte com a correção, parte sem) ou reprodução em ambiente isolado. Reaplicar o defeito em produção só em recorte mínimo, reversível e sem impacto ao usuário. Porque: defeitos não desaparecem sozinhos; intermitentes parecem curados.
 13. **DEVE** preservar evidência barata antes de reiniciar, reciclar ou reverter. Porque: depois da ação, o estado que explica a causa se perde.
 14. **DEVERIA** dar preferência à análise guiada por dados sobre a guiada por intuição quando a falha for nova ou o investigador não conhecer o componente. Porque: a intuição só reconhece padrões já vistos.
 15. **DEVERIA** verificar mudanças recentes (implantações, configuração, flags, dados, carga, dependências) como primeira linha do diagnóstico. Porque: sistemas continuam se comportando como antes até que algo mude.
@@ -203,7 +203,7 @@ Depurar em produção é limitado pelo que foi preparado antes:
 | Cauda de latência | Distribuição completa e comparação do traço lento com o rápido | Verificar efeito de ramificação e tarefas de fundo |
 | Despejo ou captura de rede necessária | Fazê-lo em instância retirada; aplicar retenção e acesso restritos | Preferir amostragem de pilhas externa de baixo custo |
 | Hipótese consumiu o tempo máximo | Descartar ou escalar; pedir olhar externo | Continuar com novo teste definido |
-| Mitigação aplicada | Reabrir a causa raiz com o sistema estável | Se a mitigação não funcionou, retomar o diagnóstico |
+| Mitigação aplicada | Retomar a análise das causas com o sistema estável | Se a mitigação não funcionou, retomar o diagnóstico |
 
 > Nota (posição minoritária): parte da literatura de depuração clássica enfatiza "fazer falhar" (reproduzir de forma confiável) como regra central e a reprodução em ambiente controlado como etapa de prova de causa. A posição dominante em sistemas vivos é que, para falhas que dependem de dados, carga e interação reais, a reprodução local frequentemente é impraticável; a prova de causa se faz por comparação de coortes, mudança controlada e reversão em produção, com reprodução isolada quando viável.
 
@@ -246,7 +246,7 @@ Depurar em produção é limitado pelo que foi preparado antes:
 |---|---|
 | Investigação começa abrindo painéis agregados e tentando "sentir" a causa | Partir do gatilho, delimitar, depois comparar bons e ruins por dimensão |
 | Só métricas agregadas; perguntas novas exigem nova implantação de instrumentação | Eventos largos com alta cardinalidade; ver [Logs estruturados](./03-logs-estruturados.md) |
-| "Reiniciamos e passou" sem registro | Preservar evidência antes de reiniciar; registrar; abrir item de causa raiz |
+| "Reiniciamos e passou" sem registro | Preservar evidência antes de reiniciar; registrar; abrir item de análise das causas |
 | Várias mudanças aplicadas ao mesmo tempo "para ver se melhora" | Uma variável por vez; registro de cada mudança |
 | Registro verboso ligado globalmente e esquecido | Escopo, prazo e expiração automática |
 | Rastreador pesado executado em instância que atende tráfego crítico | Retirar instância do tráfego; usar técnica de menor custo; testar antes |
@@ -260,7 +260,7 @@ Depurar em produção é limitado pelo que foi preparado antes:
 | Depurador interativo com pausa em instância com tráfego | Retirar a instância do tráfego antes |
 | Espelhamento de tráfego que repete cobranças ou envia e-mails | Neutralizar efeitos colaterais no destino do espelho; verificar idempotência |
 | Diagnóstico continua enquanto o usuário sofre e existe reversão simples | Reverter primeiro; diagnosticar com o sistema estável |
-| Mitigado o sintoma, ninguém investiga a causa | Item obrigatório de causa raiz e revisão posterior |
+| Mitigado o sintoma, ninguém investiga a causa | Item obrigatório de análise das causas (fatores contribuintes) e revisão posterior |
 
 ## Exemplo agnóstico
 
@@ -272,7 +272,8 @@ evento {
   carimbo, id_requisicao, rota, status, duracao_ms,
   versao_servico, id_instancia, regiao, tipo_cliente,
   id_cliente, tamanho_payload, resultado_dependencia_x,
-  flags_ativas[], id_traco
+  flags_ativas[], id_traco,
+  sample_rate            -- quantos eventos este representa (ver tópico 08)
 }
 
 -- 1. Definir: alerta "p99 de duracao_ms acima do limite, desde 14:05"
@@ -287,13 +288,16 @@ bons   = SELECT * FROM evento
 
 para cada dimensao em [rota, versao_servico, id_instancia, regiao,
                        tipo_cliente, resultado_dependencia_x, flags_ativas]:
-    dist_ruins = distribuicao(ruins, dimensao)
-    dist_bons  = distribuicao(bons,  dimensao)
+    -- lentos e bons são amostrados a taxas diferentes: pesar cada evento
+    dist_ruins = distribuicao(ruins, dimensao, peso = sample_rate)
+    dist_bons  = distribuicao(bons,  dimensao, peso = sample_rate)
+    -- evento sem sample_rate: excluir e contar quantos foram excluídos
     diferenca[dimensao] = distancia(dist_ruins, dist_bons)
 
 ordenar diferenca decrescente
 -- Saída hipotética:
 --   versao_servico = 'v42'      -> 91% dos ruins, 8% dos bons
+--   flags_ativas contém 'consulta_por_item' -> 90% dos ruins, 7% dos bons (ligada com v42)
 --   tipo_cliente = 'atacado'    -> 64% dos ruins, 40% dos bons
 --   id_instancia                -> distribuição uniforme (descartar)
 --   regiao                      -> distribuição uniforme (descartar)
@@ -309,7 +313,7 @@ ordenar diferenca decrescente
 -- Teste de causalidade (baixo risco): desativar a flag 'consulta_por_item'
 -- em 5% das instâncias (reversível); p99 desse recorte volta ao normal.
 -- Mitigação: reverter a flag em 100%. Registro: hipóteses, consultas,
--- resultados, horário das mudanças. Causa raiz e correção: item posterior.
+-- resultados, horário das mudanças. Fatores contribuintes e correção: item posterior.
 ```
 
 Aumento temporário de detalhe com expiração (pseudocódigo):

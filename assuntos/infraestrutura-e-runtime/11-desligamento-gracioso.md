@@ -22,7 +22,7 @@ relacionados: [infraestrutura-e-runtime/02-aplicacao-de-doze-fatores, infraestru
 
 A retirada se propaga por vários componentes (agente de rede do nó, controlador de entrada, balanceador externo, malha), cada um com sua latência, e **não há garantia de tempo máximo**. Se o processo parar de aceitar conexões antes de a última peça do roteamento aprender que ele saiu, novos clientes recebem recusa de conexão ou reset. Se ele simplesmente morrer, requisições em voo falham. Quase todo erro "inexplicável" em substituições vem dessa corrida.
 
-**Visões da instância durante o término.** Uma instância em término já não é "pronta" para roteamento comum, mas ainda pode estar "servindo": alguns planos de roteamento expõem as duas condições separadamente para que clientes sofisticados (proxies com drenagem) continuem enviando tráfego já em curso. Prontidão sinalizada pelo próprio processo (ver [10-verificacoes-de-saude-e-prontidao](./10-verificacoes-de-saude-e-prontidao.md)) **não** evita a corrida: a retirada é disparada pelo pedido de término, não pela mudança de prontidão que o processo faz depois.
+**Visões da instância durante o término.** Uma instância em término já não é "pronta" para roteamento comum, mas ainda pode estar "servindo": alguns planos de roteamento expõem as duas condições separadamente para que clientes sofisticados (proxies com drenagem) continuem enviando tráfego já em curso. Prontidão sinalizada pelo próprio processo (ver [10-verificacoes-de-saude-e-prontidao](./10-verificacoes-de-saude-e-prontidao.md)) **não** evita a corrida, e o papel dela depende da plataforma. Onde a plataforma retira o destino ao pedir o término, a queda de prontidão chega depois e não basta. Onde o balanceador só aprende pela própria sonda (máquinas virtuais atrás de balanceador, por exemplo), reprovar a prontidão é o mecanismo de retirada, e a propagação leva pelo menos `intervalo × limiar de reprovação + tempo de desregistro`. Nos dois casos: reprovar a prontidão e continuar servindo durante a espera.
 
 **Drenagem de conexões.** É o processo de levar uma instância (ou proxy) a zero conexões ativas sem corte abrupto: pede-se a cada cliente que não reutilize a conexão (cabeçalho de fechamento em HTTP/1; aviso de saída em HTTP/2 e HTTP/3), conclui-se o que está em curso e fecha-se o resto ao fim do prazo. Conexões que não podem receber esse pedido (promovidas a canal persistente, túneis) precisam de protocolo próprio da aplicação. O algoritmo de drenagem no balanceador é tema de [escalabilidade-e-performance](../escalabilidade-e-performance/).
 
@@ -32,7 +32,7 @@ A retirada se propaga por vários componentes (agente de rede do nó, controlado
 
 ### Sequência
 
-1. **DEVE** executar o desligamento nesta ordem: (a) começar a sinalizar "não pronto" e/ou aguardar a propagação da retirada; (b) parar de aceitar trabalho novo (fechar o ouvinte, parar de consumir da fila); (c) concluir o trabalho em curso dentro de um prazo interno; (d) fechar dependências de saída (pools de banco, clientes de fila, conexões a outros serviços), nessa ordem inversa à de abertura; (e) descarregar logs, métricas e traços; (f) sair com código de êxito. Porque: trocar a ordem gera falhas específicas (fechar o banco antes de concluir requisições causa erros em requisições que passariam; parar o ouvinte antes da propagação causa recusas de conexão).
+1. **DEVE** executar o desligamento nesta ordem: (a) sinalizar "não pronto", parar de buscar da fila e de iniciar trabalho agendado ou exclusivo, e aguardar a propagação da retirada ainda atendendo requisições; (b) parar de aceitar requisições (fechar o ouvinte); (c) concluir o trabalho em curso dentro de um prazo interno e liberar cada posse assim que o trabalho dela parar (regra 28); (d) fechar dependências de saída (pools de banco, clientes de fila, conexões a outros serviços), nessa ordem inversa à de abertura; (e) descarregar logs, métricas e traços; (f) sair com código de êxito. Porque: trocar a ordem gera falhas específicas (fechar o banco antes de concluir requisições causa erros em requisições que passariam; parar o ouvinte antes da propagação causa recusas de conexão).
 2. **DEVE** tratar o sinal de término e iniciar o desligamento na primeira ocorrência; sinais repetidos **DEVEM** ser idempotentes (não reiniciar nem abortar a drenagem em curso). Porque: plataformas e operadores reenviam o sinal; um segundo sinal que mata o processo anula o desligamento gracioso.
 3. **DEVE** sair por conta própria assim que a drenagem terminar, sem esperar o prazo inteiro. Porque: o prazo é teto, não alvo; esperar até o fim alonga implantações e mantém recursos ocupados.
 4. **DEVE** aplicar um prazo interno de drenagem menor que o prazo de carência da plataforma, com margem para fechar dependências e descarregar telemetria. Porque: ao estourar o prazo da plataforma o término é forçado e o trabalho restante se perde de qualquer jeito.
@@ -44,11 +44,11 @@ A retirada se propaga por vários componentes (agente de rede do nó, controlado
 7. **DEVE** dimensionar o intervalo de propagação pela latência medida da cadeia de roteamento (agente de rede, entrada, balanceador externo, malha), com margem, e não por valor "padrão" copiado. Porque: cadeias mais longas e balanceadores externos com registro de saída lento (dezenas de segundos) quebram esperas curtas.
 8. **DEVERIA** preferir a espera feita pela plataforma (ação de espera nativa no gancho) à espera por comando dentro da imagem. Porque: não exige binário de espera nem shell na imagem mínima, e não depende do processo da aplicação.
 9. **DEVERIA** ser capaz de usar sinais de roteamento mais ricos quando disponíveis (condição "terminando mas ainda servindo" em proxies que a entendem), reduzindo a dependência de uma espera fixa. Porque: o cliente de roteamento passa a saber que deve parar de enviar tráfego novo mas manter o corrente.
-10. **EVITAR** confiar na queda de prontidão disparada pelo próprio processo como mecanismo de retirada. Porque: já é tarde; a retirada foi iniciada pelo pedido de término e a mudança de prontidão chega depois dela.
+10. **EVITAR** confiar só na queda de prontidão, sem espera de propagação. Porque: quando a plataforma retira o destino no pedido de término, a mudança de prontidão chega depois; quando o balanceador depende da própria sonda, ela é o mecanismo, mas só vale após `intervalo × limiar de reprovação + tempo de desregistro`.
 
 ### Prazo de carência
 
-11. **DEVE** dimensionar o prazo de carência como soma: `espera de propagação + (maior requisição em voo + margem de drenagem) + fechamento de dependências + descarga de telemetria + folga`. Porque: o contador começa quando o término é solicitado, então o gancho de pré-término e o tratamento do sinal consomem o mesmo orçamento.
+11. **DEVE** dimensionar o prazo de carência como soma do pior caso: `espera de propagação + (maior trabalho em voo + margem de drenagem) + devolução de mensagens + fechamento de dependências + descarga de telemetria + folga`. Fases em série somam, uma vez por dependência fechada; o que drena em paralelo divide um só prazo. Porque: o contador começa quando o término é solicitado, então o gancho de pré-término e o tratamento do sinal consomem o mesmo orçamento.
 12. **DEVE** medir a duração real dos desligamentos (histograma por instância) e revisar o prazo quando o percentil alto se aproximar do teto. Porque: prazo estimado envelhece com o código e com a carga.
 13. **EVITAR** prazos de carência longos como solução para cargas de longa duração (conexões de horas, transcodificações). Porque: durante o prazo a instância fica invisível à coleta de métricas pelo roteamento, sem verificação de vitalidade, e coexiste com a versão nova, o que dobra recursos em substituições e complica depuração. Use o padrão de manter o conjunto antigo até esvaziar (ver Decisões).
 14. **EVITAR** gancho de pré-término sem teto próprio. Porque: gancho travado consome todo o prazo e o processo é morto sem ter recebido o sinal.
@@ -63,7 +63,7 @@ A retirada se propaga por vários componentes (agente de rede do nó, controlado
 
 ### Consumidores de fila e tarefas em lote
 
-20. **DEVE** parar de buscar mensagens novas **antes** de qualquer outro passo de fechamento, e só então concluir as mensagens em processamento. Porque: continuar buscando durante a drenagem cria trabalho que não terminará.
+20. **DEVE** parar de buscar mensagens novas **antes** de qualquer outro passo de fechamento, sem esperar a propagação do roteamento (que só afeta o ouvinte), e só então concluir as mensagens em processamento. Porque: continuar buscando durante a drenagem cria trabalho que não terminará.
 21. **DEVE** confirmar apenas mensagens cujo processamento terminou; as não concluídas **DEVEM** ser devolvidas à fila (rejeição explícita) ou deixadas sem confirmação para reentrega. Porque: confirmar antes de concluir perde trabalho; a semântica exata de confirmação e reentrega está em [mensageria-e-processamento-assincrono](../mensageria-e-processamento-assincrono/).
 22. **DEVE** tornar o processamento idempotente ou transacional. Porque: término forçado, estouro do prazo e reentrega após fim do prazo de visibilidade geram processamento duplicado inevitável.
 23. **DEVE** manter o prazo de ocultação/visibilidade da mensagem no broker coerente com o prazo de carência: se o trabalho em curso não puder terminar no prazo interno, devolver imediatamente a mensagem em vez de deixar o broker esperar o fim da ocultação. Porque: espera passiva atrasa a reentrega pelo mesmo tempo da ocultação.
@@ -74,7 +74,7 @@ A retirada se propaga por vários componentes (agente de rede do nó, controlado
 ### Fechamento de dependências
 
 27. **DEVE** fechar dependências de saída apenas depois de concluir o trabalho que as usa, e dar a cada fechamento um teto de tempo. Porque: fechar cedo causa erros em requisições drenáveis; fechar sem teto trava a saída.
-28. **DEVERIA** liberar locks, liderança e registros de presença (descoberta de serviços, eleição) o mais cedo possível após deixar de aceitar trabalho, e em ordem segura para sucessores. Porque: sucessor espera esses recursos e o tempo de expiração natural prolonga a substituição (ver [23-descoberta-de-servicos](./23-descoberta-de-servicos.md)).
+28. **DEVE** liberar locks, liderança e leases só depois de concluir ou salvar em ponto de retomada o trabalho que depende deles, e logo em seguida. Se o prazo de drenagem estourar com esse trabalho ainda em curso, **NÃO** liberar: sair, encerrando a renovação junto com o processo, e deixar a posse vencer pelo próprio prazo; o token de fencing nas escritas barra o que chegar tarde. O registro de presença na descoberta sai antes, junto com a retirada do tráfego (ver [23-descoberta-de-servicos](./23-descoberta-de-servicos.md)). Porque: liberar antes de parar cria dois donos; não liberar depois de parar faz o sucessor esperar o prazo inteiro (ver [execução exclusiva e eleição de líder](../concorrencia-e-estado/13-execucao-exclusiva-e-eleicao-de-lider-na-aplicacao.md), regra 11).
 29. **DEVE** descarregar logs, métricas e traços pendentes antes de sair, com teto de tempo. Porque: a telemetria do desligamento é a evidência de que ele funcionou.
 
 ### Proxies auxiliares acoplados
@@ -98,7 +98,7 @@ A retirada se propaga por vários componentes (agente de rede do nó, controlado
 | Duração máxima de requisição < ~30 s | Manter prazo de carência próximo do padrão e dimensioná-lo pela soma da regra 11 | Elevar o prazo apenas até cobrir a soma; não além |
 | Cargas de horas (websocket, streaming, transcodificação) | Padrão de manter o conjunto antigo até esvaziar, com redução automática de escala a zero; avisar clientes para migrarem | Prazo longo só se o orquestrador e as métricas suportarem e o custo dobrado for aceito |
 | Consumidor de fila com tarefas curtas | Parar de buscar, concluir, confirmar, sair | Tarefas longas: devolver à fila ou gravar ponto de retomada |
-| Instância em capacidade preemptível com aviso curto | Prazo interno menor que o aviso; devolver trabalho imediatamente | Prazo normal |
+| Instância em capacidade preemptível com aviso curto | Levantar o aviso do provedor e fazer a soma da regra 11 caber em `aviso - intervalo de sondagem - margem`; devolver trabalho imediatamente ([28](./28-manutencao-e-atualizacao-da-plataforma-de-execucao.md)) | Se não cabe, capacidade estável |
 | Código de término em linguagem com pool de threads ou laços assíncronos | Sinalizar cancelamento a cada tarefa com prazo; aguardar o conjunto | Contar apenas com fechar o ouvinte |
 | Verificação de vitalidade pode matar durante drenagem | Manter a vitalidade verdadeira durante o desligamento; só prontidão cai | Suspender a vitalidade pelo mecanismo da plataforma |
 
@@ -117,6 +117,7 @@ A retirada se propaga por vários componentes (agente de rede do nó, controlado
 - [ ] Há política para conexões persistentes: aviso, fechamento, reconexão escalonada.
 - [ ] Consumidores de fila têm ordem "parar de buscar, concluir, confirmar o concluído, devolver o resto".
 - [ ] Tarefas em lote têm ponto de retomada ou unidades curtas.
+- [ ] Liderança e locks só são liberados depois de o trabalho deles parar; se o prazo estourar antes, vencem sozinhos.
 - [ ] Ordem de saída entre aplicação e proxy acoplado está definida.
 - [ ] Clientes têm retentativa para requisições idempotentes.
 
@@ -142,7 +143,8 @@ A retirada se propaga por vários componentes (agente de rede do nó, controlado
 | Gancho de pré-término de 60 s com prazo de 30 s | Somar fases; gancho nunca maior que o orçamento |
 | Prazo de carência de horas para "esperar o último usuário" | Conjunto antigo até esvaziar; aviso de migração aos clientes |
 | Todas as conexões persistentes reconectam no mesmo segundo | Atraso aleatório no cliente; fechamento escalonado no servidor |
-| Retirada via mudança de prontidão do próprio processo, mas erros persistem | A retirada começa no pedido de término; atrasar o ouvinte |
+| Retirada via mudança de prontidão do próprio processo, mas erros persistem | Falta a espera de propagação: continuar atendendo até o roteamento aprender, e só então fechar o ouvinte |
+| Tarefa exclusiva roda em duas instâncias a cada implantação | Liderança liberada antes de o trabalho parar: parar ou salvar, depois liberar |
 | Processo some sem registro de desligamento | Registro estruturado das fases; alerta de término forçado |
 | Espera fixa copiada de tutorial (ex.: 5 s) sem medida | Medir a propagação real e usar o valor com margem |
 | Proxy acoplado sai antes da aplicação; chamadas de saída falham no fim | Coordenar ordem de saída aplicação–proxy |
@@ -150,54 +152,62 @@ A retirada se propaga por vários componentes (agente de rede do nó, controlado
 
 ## Exemplo agnóstico
 
-Pseudocódigo do tratador de término de um serviço com ouvinte e consumidor de fila. Os valores são parâmetros, não recomendações fixas.
+Pseudocódigo do tratador de término de um serviço com ouvinte, consumidor de fila e uma tarefa exclusiva (líder). Os valores são parâmetros, não recomendações fixas.
 
 ```
-# configuração (todos em segundos)
-PROPAGACAO   = medida_da_cadeia_de_roteamento + margem     # ex.: 10-20
-DRENAGEM_MAX = maior_requisicao + margem                    # ex.: 15
-FECHAMENTO   = 5
+# configuração (todos em segundos); o prazo cobre o pior caso
+PROPAGACAO   = medida_da_cadeia_de_roteamento + margem   # ex.: 15; 0 se o gancho da plataforma já esperou
+DRENAGEM_MAX = maior_trabalho_em_voo + margem            # ex.: 15; um só prazo para tudo que drena em paralelo
+DEVOLUCAO    = 2                                         # todas as mensagens não concluídas, em paralelo
+FECHAMENTO   = 5                                         # por dependência, fechadas em série
 TELEMETRIA   = 2
-PRAZO_PLATAFORMA = PROPAGACAO + DRENAGEM_MAX + FECHAMENTO + TELEMETRIA + folga
-PRAZO_INTERNO    = PRAZO_PLATAFORMA - folga          # menor que o da plataforma
+PRAZO_INTERNO    = PROPAGACAO + DRENAGEM_MAX + DEVOLUCAO + 2 * FECHAMENTO + TELEMETRIA   # 15+15+2+10+2 = 44
+PRAZO_PLATAFORMA = tempo_do_gancho + PRAZO_INTERNO + folga                               # 0+44+3 = 47
 
-estado = EM_SERVICO
 ao_receber(SINAL_TERMINO):
-    se estado != EM_SERVICO: retornar          # idempotente
-    estado = TERMINANDO
-    iniciar_cronometro(PRAZO_INTERNO)
+    se nao trocar_atomico(estado, de=qualquer_exceto(TERMINANDO), para=TERMINANDO):
+        retornar                                # sinal repetido: não reinicia nem aborta
+    fim = relogio_monotonico() + PRAZO_INTERNO
+    teto(fase) = max(0, min(fase, fim - relogio_monotonico()))
+    em_paralelo, ao_chegar(fim): sair(1)        # nenhuma fase travada passa daqui; não libera posse
 
-    # 1. continuar servindo enquanto a retirada se propaga
+    # 1. parar trabalho novo; continuar atendendo enquanto a retirada se propaga
     marcar_pronto(falso)
-    dormir(PROPAGACAO)                          # ou feito por gancho da plataforma
+    remover_registro_de_presenca(teto=teto(1))  # em segundo plano; se falhar, o registro vence sozinho
+    consumidor.parar_de_buscar()
+    agendador.suspender()
+    exclusivo.parar_ao_fim_da_unidade(ao_parar = liberar_lideranca)
+        # salva o ponto de retomada, para e só então libera; até parar, segue renovando a posse
+    dormir(teto(PROPAGACAO))
 
     # 2. parar de aceitar
     ouvinte.parar_de_aceitar()
-    consumidor.parar_de_buscar()
-    agendador.suspender()
-    liberar_lideranca_e_registro_de_presenca()
 
-    # 3. drenar
+    # 3. drenar tudo em paralelo contra o mesmo prazo
     fechar_ociosas(ouvinte.conexoes)
     pedir_que_nao_reutilizem(ouvinte.conexoes_ativas)   # fechamento ao fim da requisicao
     avisar_canais_persistentes(codigo="reconecte", atraso_aleatorio=0..10)
-    aguardar(ouvinte.requisicoes_em_voo == 0, ate=DRENAGEM_MAX)
-    aguardar(consumidor.mensagens_em_processamento == 0, ate=DRENAGEM_MAX)
-    para cada msg ainda em processamento apos o teto:
-        consumidor.devolver(msg)                # rejeicao explicita; sem confirmar
+    aguardar_todos([ouvinte.requisicoes_em_voo == 0,
+                    consumidor.mensagens_em_processamento == 0,
+                    exclusivo.parou], ate=teto(DRENAGEM_MAX))
+    para cada msg ainda em processamento, em paralelo:
+        cancelar(msg); consumidor.devolver(msg, teto=teto(DEVOLUCAO))   # rejeicao explicita; sem confirmar
+    se nao exclusivo.parou:
+        exclusivo.cancelar()                            # posse NÃO liberada; a renovação só para com a saída
+        registrar("posse mantida até vencer")           # escritas levam token de fencing: a tardia é recusada
     fechar_a_forca(ouvinte.conexoes_restantes)
 
     # 4. fechar dependencias (ordem inversa a da abertura), com teto
-    fechar(cliente_de_fila,  teto=FECHAMENTO)
-    fechar(pool_de_banco,    teto=FECHAMENTO)
+    fechar(cliente_de_fila,  teto=teto(FECHAMENTO))
+    fechar(pool_de_banco,    teto=teto(FECHAMENTO))
 
     # 5. telemetria e saida
     registrar(fase_final, duracao, restantes)
-    descarregar(telemetria, teto=TELEMETRIA)
+    descarregar(telemetria, teto=teto(TELEMETRIA))
     sair(0)
 
-# conferencia de projeto
-assert PRAZO_INTERNO < PRAZO_PLATAFORMA
+# morte súbita (sem sinal): nada acima roda. A posse vence, a mensagem não confirmada
+# reaparece e a idempotência absorve a repetição.
 ```
 
 Teste de aceitação:
@@ -231,7 +241,8 @@ medir: erros no cliente (esperado 0), reconexoes, duracao do desligamento,
 
 **Sites/guias de referência**
 
-- Kubernetes, "Pod Lifecycle" (Termination of Pods) — https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/ — embasa: sinal de término, prazo de carência padrão e morte incondicional. A parte lida da página cobre só o resumo; os detalhes da sequência (gancho antes do sinal, extensões) vêm das páginas de ganchos e de fluxo de término abaixo.
+- Kubernetes, "Pod Lifecycle" — https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/ — embasa: resumo do ciclo de vida, sinal de término e prazo de carência; a sequência detalhada está na página abaixo.
+- Kubernetes, "Termination of Pods" — https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/ — embasa: gancho de pré-término antes do sinal, prazo de carência padrão, morte incondicional, e retirada do destino iniciada pelo plano de controle ao mesmo tempo que o desligamento local.
 - Kubernetes, "Container Lifecycle Hooks" — https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/ — embasa: gancho de pré-término bloqueia o envio do sinal, mesmo orçamento do prazo de carência, ação de espera executada pelo agente da plataforma, falha do gancho mata o contêiner.
 - Kubernetes, "Explore Termination Behavior for Pods And Their Endpoints" — https://kubernetes.io/docs/tutorials/services/pods-and-endpoint-termination-flow/ — embasa: condições de endpoint em término ("pronto" falso, "servindo", "terminando") para drenagem por clientes de roteamento.
 - AWS Prescriptive Guidance, "Configure container lifecycle hooks" — https://docs.aws.amazon.com/prescriptive-guidance/latest/ha-resiliency-amazon-eks-apps/lifecycle-hooks.html — embasa: avisos e recusas na corrida entre sinal e atualização de regras de rede, uso do gancho com espera para ajustar à latência de atualização de entrada/malha, morte incondicional ao fim do prazo.

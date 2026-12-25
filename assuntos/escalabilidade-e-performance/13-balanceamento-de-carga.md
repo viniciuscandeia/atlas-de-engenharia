@@ -192,15 +192,17 @@ Escolha de backend por escolha entre duas aleatórias, com ejeção passiva, in�
 ```
 estrutura Backend:
     id
-    peso_base            # capacidade normalizada
-    ativas = 0           # requisições em andamento (deste balanceador)
-    erros_recentes = 0   # decai com o tempo
-    estado               # NOVO, SAUDAVEL, SAINDO, EJETADO
+    peso_base               # capacidade normalizada
+    ativas = 0              # requisições em andamento (deste balanceador)
+    erros_recentes = 0      # decai com o tempo
+    erros_consecutivos = 0
+    estado                  # NOVO, SAUDAVEL, SAINDO, EJETADO
     entrou_em
     ejetado_ate = 0
     ejecoes_seguidas = 0
+    ultimo_decaimento = 0
 
-constantes: JANELA_INICIO = 60s, PISO = 0.10, TETO_EJECAO = 0.50, LIMIAR_PANICO = 0.50
+constantes: JANELA_INICIO = 60s, PISO = 0.10, TETO_EJECAO = 0.50, LIMIAR_PANICO = 0.50, PERIODO_BOM = 5min
 
 funcao peso_efetivo(b, agora):
     se b.estado == NOVO:
@@ -209,26 +211,41 @@ funcao peso_efetivo(b, agora):
         retorna b.peso_base * min(f, 1)
     retorna b.peso_base
 
-funcao carga(b):
+funcao carga(b, agora):
     # erros recentes contam como carga para não criar sumidouro
-    retorna (b.ativas + b.erros_recentes) / peso_efetivo(b, agora)
+    # o +1 é a requisição que chega: sem ele, com tudo ocioso o peso (e o início gradual) não teria efeito
+    retorna (b.ativas + b.erros_recentes + 1) / peso_efetivo(b, agora)
 
 funcao escolher(conjunto, agora):
-    elegiveis = [b em conjunto onde b.estado em (NOVO, SAUDAVEL) e agora >= b.ejetado_ate]
+    para b em conjunto onde b.estado == EJETADO e agora >= b.ejetado_ate:
+        b.estado = NOVO; b.entrou_em = agora; b.erros_consecutivos = 0     # readmite com início gradual
+    elegiveis = [b em conjunto onde b.estado em (NOVO, SAUDAVEL)]
     se tamanho(elegiveis) < LIMIAR_PANICO * tamanho(conjunto):
         elegiveis = [b em conjunto onde b.estado != SAINDO]   # modo pânico: ignora saúde
         # (alternativa por serviço: falhar rápido)
     se vazio(elegiveis): falhar("sem backend")
-    a, b = sortear_dois_distintos(elegiveis)
-    return a se carga(a) <= carga(b) senao b
+    se tamanho(elegiveis) == 1: escolhido = elegiveis[0]
+    senao:
+        x, y = sortear_dois_distintos(elegiveis)
+        escolhido = x se carga(x, agora) <= carga(y, agora) senao y
+    escolhido.ativas += 1            # atômico; antes de enviar
+    retorna escolhido
 
-funcao ao_concluir(b, resultado):
+# roda exatamente uma vez por escolha, em qualquer desfecho: sucesso, erro, prazo vencido, cancelamento
+funcao ao_concluir(b, resultado, agora):
     b.ativas -= 1
-    se resultado == ERRO: b.erros_recentes += 1
-    se b.erros_consecutivos >= N ou taxa_sucesso(b) < media_conjunto - k*desvio:
-        se ejetados(conjunto) + 1 <= TETO_EJECAO * tamanho(conjunto):
+    se resultado == ERRO:                             # inclui prazo vencido e conexão recusada
+        b.erros_recentes += 1; b.erros_consecutivos += 1
+    senao se resultado == SUCESSO:                    # recusa por ocupado (429) não é nem um nem outro
+        b.erros_consecutivos = 0
+        se b.ejecoes_seguidas > 0 e agora - b.ultimo_decaimento >= PERIODO_BOM:
+            b.ejecoes_seguidas -= 1; b.ultimo_decaimento = agora
+    se b.estado nao em (NOVO, SAUDAVEL): retorna      # já ejetado ou saindo: não ejetar de novo
+    se b.erros_consecutivos >= N ou (amostra_suficiente(b) e taxa_sucesso(b) < media_conjunto - k*desvio):
+        se ejetados(conjunto) + 1 <= TETO_EJECAO * tamanho(conjunto):      # conta só EJETADO ainda no prazo
             b.ejecoes_seguidas += 1
             b.ejetado_ate = agora + BASE_EJECAO * b.ejecoes_seguidas
+            b.ultimo_decaimento = b.ejetado_ate
             b.estado = EJETADO
 
 funcao drenar(b):

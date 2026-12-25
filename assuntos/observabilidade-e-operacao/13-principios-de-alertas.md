@@ -37,7 +37,7 @@ relacionados: [observabilidade-e-operacao/05-selecao-de-sinais-de-monitoramento,
 3. **DEVE** paginar latência e erros em um único ponto da pilha. Porque: lentidão em camada inferior sem impacto ao usuário não precisa de página, e páginas duplicadas para o mesmo problema desperdiçam pessoas.
 4. **DEVE** associar a todo alerta um dono (equipe ou rotação), uma classe de notificação e uma ação esperada. Porque: alerta sem dono nem ação é ruído.
 5. **DEVE** incluir em toda notificação: título específico (recurso e condição), métrica e limiar que dispararam, impacto (o que quebra se persistir), gravidade, link para painel relevante e link para runbook ou passos de resposta. Porque: quem acorda precisa agir sem investigar do zero.
-6. **DEVE** exigir duração mínima da condição (estado pendente antes de disparar) em regras de limiar. Porque: filtra picos transitórios; usar ao menos dois ciclos de avaliação, e mais quando a métrica é ruidosa.
+6. **DEVE** exigir duração mínima da condição (estado pendente antes de disparar) em regras de limiar sobre medidor ou valor instantâneo (uso de recurso, previsão de esgotamento). Em razão de erro ou latência de serviço com SLO, usar taxa de queima multijanela ([alertas baseados em SLO](./14-alertas-baseados-em-slo-e-taxa-de-queima.md)), em que a janela curta faz o papel da duração; a duração mínima sobre razão de erro fica para serviço ainda sem SLO, ciente de que falha intermitente pode nunca completá-la. Porque: a duração filtra picos transitórios (usar ao menos dois ciclos de avaliação), mas zera a contagem a cada melhora breve.
 7. **DEVE** tratar ausência de dados de forma explícita em cada regra relevante: alertar quando o sinal some, ou documentar por que ausência significa saudável. Porque: sinal ausente costuma significar limiar violado ou coletor quebrado.
 8. **DEVE** manter um alerta de pulso permanente (sempre ativo) cuja ausência na ponta de entrega indica quebra da própria cadeia de alertas. Porque: se a cadeia falha, nenhum alerta chega, e ninguém percebe o silêncio.
 9. **DEVE** monitorar a infraestrutura de monitoramento (coletores, avaliador de regras, roteador de alertas, canal de entrega), de preferência com um teste de ponta a ponta de fora dela. Porque: uma cadeia que falha em silêncio anula todas as regras.
@@ -71,7 +71,7 @@ relacionados: [observabilidade-e-operacao/05-selecao-de-sinais-de-monitoramento,
 | Dezenas de alertas disparam pela mesma raiz | Agrupar por serviço e causa, inibir efeitos | Revisar granularidade dos rótulos |
 | Métrica pode deixar de chegar | Regra de ausência de sinal por alvo ou por agregado | Documentar que ausência é aceitável |
 | Tráfego tem forte sazonalidade previsível | Limiar com base em comparação ao mesmo período anterior, ou janela de contexto | Limiar estático conservador |
-| Equipe acumula páginas sem ação | Revisão semanal: corrigir, automatizar, rebaixar ou remover | Aceitar queda temporária de meta para quitar causas raiz |
+| Equipe acumula páginas sem ação | Revisão semanal: corrigir, automatizar, rebaixar ou remover | Aceitar queda temporária de meta para corrigir as causas |
 | Causa conhecida está abaixo do ruído do sintoma | Alerta de causa explícito, com sintoma associado | Painel de diagnóstico |
 | Comportamento anômalo sem sintoma definido | Registro ou chamado para investigação | Não alertar |
 | Alerta por taxa de consumo de orçamento de erro | Ver [alertas baseados em SLO](./14-alertas-baseados-em-slo-e-taxa-de-queima.md) | Limiar de sintoma simples |
@@ -130,17 +130,19 @@ relacionados: [observabilidade-e-operacao/05-selecao-de-sinais-de-monitoramento,
 Regras de alerta em pseudocódigo, com sintoma como página, esgotamento como chamado, ausência de sinal explícita e pulso da cadeia.
 
 ```
-# 1. Sintoma: página
+# 1. Sintoma: página por queima de orçamento (meta 99,9%, 30 dias; ver tópico 14)
+#    razao_erro(J) = erros em J / requisições em J; indefinida sem tráfego (coberto pelas regras 3a e 3b)
 rule "CheckoutErrosAltos":
-  expr:  taxa_erros(servico="checkout", janela=5m) / taxa_requisicoes(servico="checkout", janela=5m) > 0.05
-         AND taxa_requisicoes(servico="checkout", janela=5m) > 1       # evita disparar por tráfego quase nulo
-  duracao_minima: 10m          # estado "pendente" antes de disparar
+  expr:  razao_erro(servico="checkout", janela=1h) > 14.4 * 0.001      # 1,44%
+         AND razao_erro(servico="checkout", janela=5m) > 14.4 * 0.001  # ainda acontece agora
+         AND contagem_erros(servico="checkout", janela=1h) >= 10       # evita disparar por falha isolada
+  duracao_minima: nenhuma      # a janela curta confirma; a duração perderia falha intermitente
   manter_ativo_apos_cessar: 5m # histerese
   classe: pagina
   dono: equipe-checkout
   rotulos: { gravidade: critica, servico: checkout }
   anotacoes:
-    titulo:   "Checkout: {{valor}} de erros nos últimos 5 min (limiar 5%)"
+    titulo:   "Checkout: {{valor}} de erros na última hora (limiar 1,44%, queima 14,4x)"
     impacto:  "Clientes não concluem compras; perda de receita enquanto persistir."
     painel:   "https://painel.exemplo/checkout-visao-geral"
     runbook:  "https://wiki.exemplo/runbooks/checkout-erros"
@@ -159,9 +161,20 @@ rule "DiscoEnchendoEm4h":
   classe: pagina
   dono: equipe-plataforma
 
-# 3. Ausência de sinal
+# 3a. Ausência de sinal: a série não existe (coleta ou processo fora).
+#     Não cobre taxa zero: contador parado continua exposto e a série existe.
 rule "TelemetriaCheckoutAusente":
   expr:  ausente(taxa_requisicoes(servico="checkout"), janela=10m)
+  classe: pagina
+  dono: equipe-checkout
+
+# 3b. Queda de tráfego: a série existe, mas as requisições não chegam
+rule "CheckoutSemTrafego":
+  expr:  taxa_requisicoes(servico="checkout", janela=5m)
+           < maximo(0.2 * mediana(mesma hora nas últimas 4 semanas), PISO_DECLARADO)
+         # sem histórico (serviço novo) vale o piso, uma constante da regra, nunca uma série;
+         # piso 0 (madrugada sem uso) exige sonda sintética como fonte (tópico 15)
+  duracao_minima: 5m
   classe: pagina
   dono: equipe-checkout
 
@@ -185,13 +198,22 @@ rotear:
 # 6. Teste da regra
 teste "CheckoutErrosAltos dispara":
   serie_entrada:
-    requisicoes = 10/s constante por 30m
-    erros       = 0 por 10m; depois 1/s (10%) por 20m
-  em t=25m: alerta esperado ativo com gravidade critica
-  em t=5m:  nenhum alerta
+    requisicoes = 10/s constante por 80m
+    erros       = 0 por 60m; depois 1/s (10%) por 20m
+  em t=75m: alerta esperado ativo com gravidade critica   # dispara por volta de t=69m
+  em t=65m: nenhum alerta                                 # 1 h ainda em 0,83%
 teste "CheckoutErrosAltos tolera pico curto":
-  erros = 1/s por apenas 3m
+  erros = 0 por 60m; 1/s por apenas 3m; depois 0          # 1 h não passa de 0,5%
   nenhum alerta esperado
+teste "CheckoutErrosAltos dispara em falha intermitente":
+  erros = 0 por 60m; depois ciclos de 4m a 100% e 8m a 0%
+  alerta esperado já no primeiro ciclo   # com "5% em 5m por 10m" nunca dispararia
+teste "CheckoutSemTrafego dispara com processo vivo":
+  requisicoes = 10/s por 60m; depois contador exposto e parado por 20m
+  em t=75m: "CheckoutSemTrafego" ativo; "TelemetriaCheckoutAusente" e "CheckoutErrosAltos" inativos
+teste "série some":
+  requisicoes = 10/s por 60m; depois nenhuma amostra
+  em t=75m: "TelemetriaCheckoutAusente" ativo
 ```
 
 ## Referências

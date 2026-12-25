@@ -48,7 +48,7 @@ relacionados: [observabilidade-e-operacao/01-fundamentos-de-observabilidade-e-op
 10. **DEVE** enriquecer com atributos de contexto de baixa cardinalidade e estáveis (ambiente, região, serviço, versão, inquilino) no agente ou gateway, e não com valores ilimitados. Porque: enriquecimento padronizado no pipeline evita que cada equipe invente rótulos e protege o armazenamento de explosão de cardinalidade.
 11. **DEVE** autenticar e cifrar cada salto (emissor-agente, agente-gateway, gateway-armazenamento) e ligar receptores a interfaces específicas, nunca a todas as interfaces. Porque: o pipeline recebe dado de todos os serviços e é um ponto privilegiado de ataque e vazamento.
 12. **DEVE** escolher o armazenamento por sinal segundo padrão de consulta e taxa de escrita: série temporal para métricas agregadas, armazenamento de eventos de alta cardinalidade para traces e eventos largos, armazenamento indexado ou colunar para logs. Porque: um armazenamento único para tudo falha em custo, em latência ou em cardinalidade.
-13. **DEVE** definir retenção e resolução por sinal e por camada, com dono e justificativa, e deixar a compactação e a expiração monitoradas. Porque: o job de expiração parado vira crescimento ilimitado de custo sem aviso.
+13. **DEVE** definir retenção e resolução por sinal e por camada, com dono e justificativa, e deixar a compactação e a expiração monitoradas. Em logs e traces, a justificativa é a finalidade e o conteúdo pessoal ([política de retenção](../ciclo-de-vida-dos-dados/03-politica-de-retencao.md)); havendo identificador de titular, mesmo opaco, declarar o mecanismo de eliminação: prazo curto, ou identificador cifrado por escopo com descarte da chave ([propagação da exclusão](../ciclo-de-vida-dos-dados/07-propagacao-da-exclusao-e-eliminacao-definitiva.md)). Porque: o job de expiração parado vira crescimento ilimitado de custo sem aviso, e telemetria é cópia derivada que precisa entrar no alcance da exclusão.
 14. **DEVE** manter retenção bruta maior que a janela em que a redução de resolução ocorre. Porque: dado bruto expirado antes da agregação produz buraco permanente.
 15. **DEVE** impor identidade de inquilino na entrada e filtrá-la na consulta, com limites por inquilino (taxa de ingestão, cardinalidade, retenção, custo de consulta). Porque: sem isso, um inquilino ruidoso consome a capacidade de todos e consultas cruzadas vazam dados.
 16. **DEVERIA** usar duas camadas (agente e gateway) em ambientes com mais de poucos serviços. Porque: o agente isola a aplicação e o gateway centraliza políticas, e os dois saltos são onde a resiliência se concentra.
@@ -65,6 +65,8 @@ relacionados: [observabilidade-e-operacao/01-fundamentos-de-observabilidade-e-op
 27. **EVITAR** hospedar o monitoramento no mesmo cluster, rede ou conta do sistema que ele monitora, sem pelo menos um caminho de alerta externo. Porque: o desastre que derruba o sistema leva o monitoramento junto.
 28. **EVITAR** coletar sinais que não aparecem em nenhum painel, alerta ou rotina de investigação. Porque: dado sem uso é custo, ruído e superfície de vazamento.
 29. **EVITAR** permissão ampla de consulta a toda a telemetria. Porque: logs e traces carregam dados pessoais, segredos acidentais e topologia interna.
+30. **DEVE** tratar a exportação com retentativa como entrega **ao menos uma vez**: lote com identificador estável entre tentativas e destino idempotente (deduplicar por identificador de lote, de trecho ou de registro). Porque: se o destino gravou e a confirmação se perdeu, o reenvio duplica logs e trechos e conta em dobro métrica delta; contador cumulativo é seguro à repetição.
+31. **DEVE** reconciliar contagens entre estágios (emitido na origem, aceito no gateway, gravado no destino) e alertar sobre a diferença e sobre reinício de agente. Porque: a queda do processo perde a fila em memória e também os contadores de descarte; a perda não aparece como descarte.
 
 ## Decisões
 
@@ -139,7 +141,7 @@ relacionados: [observabilidade-e-operacao/01-fundamentos-de-observabilidade-e-op
 | Todos consultam tudo com a mesma credencial | Identidade por pessoa ou serviço, controle por inquilino e por sensibilidade, auditoria de consultas |
 | Receptor aberto a todas as interfaces sem autenticação | Interface específica, TLS, autenticação por extensão |
 | Pico de logs de erro durante incidente esgota a ingestão e perde métricas de alerta | Cotas por origem e fluxo separado para sinais de alerta |
-| Agregação de métricas depende de réplicas idênticas fazendo a mesma coleta | Particionar alvos entre réplicas; réplicas idênticas geram amostras duplicadas ou fora de ordem |
+| Agregação de métricas depende de réplicas idênticas fazendo a mesma coleta | Particionar os alvos quando as réplicas escrevem no mesmo destino sem deduplicação (geram amostras duplicadas ou fora de ordem). Réplicas idênticas servem quando cada uma tem armazenamento próprio ou o destino deduplica por rótulo de réplica |
 | Trilha de auditoria no mesmo pipeline que logs de depuração, com descarte | Pipeline próprio, persistente e reconciliado |
 
 ## Exemplo agnóstico
@@ -159,7 +161,8 @@ agent:
     gateway:
       destino: gateway.interno (tls=mutuo, autenticacao=sim)
       fila: { tipo=disco_se_critico|memoria, capacidade=N_lotes, ao_encher=descartar_mais_antigo_e_contar }
-      retentar: { backoff=exponencial_com_jitter, tempo_max=5min }
+      retentar: { backoff=exponencial_com_jitter, tempo_max=5min, id_lote=estavel_entre_tentativas }
+                                            # ao menos uma vez: o destino deduplica por id_lote
 
 # Gateway (3+ réplicas atrás de balanceador ciente do protocolo)
 gateway:
@@ -181,6 +184,9 @@ meta:
     - alerta se taxa(falha_de_envio) > 0 por 10min
     - alerta se tamanho_fila / capacidade_fila > 0.7 por 10min
     - alerta se taxa(descartado) > 0 por 5min
+    - alerta se emitido_na_origem > 0 e aceito_no_gateway / emitido_na_origem < 0.99 por 10min   # janela maior que a retentativa
+    - alerta se aceito_no_gateway ausente enquanto emitido_na_origem > 0
+    - alerta se agente reiniciou e a última fila observada nao estava vazia     # perdeu fila e contadores
     - alerta se atraso_fim_a_fim > limite por 10min
     - alerta se NAO existir sinal_de_vida na janela de 3min     # ausência é sinal
   caminho_de_alerta: independente do pipeline monitorado
@@ -194,6 +200,8 @@ retencao:
     nota: retenção bruta > janela de redução (ex.: 40h e 10d)
   traces:   quente=7d (eventos completos, amostrados), frio=30d (somente erros e lentos)
   logs:     quente=14d (indexado), frio=90d (arquivo barato, consulta lenta)
+  # prazos ilustrativos: justificar por finalidade e conteúdo pessoal; com identificador de titular,
+  # os 90d frios só valem se forem o prazo de eliminação declarado ou se houver descarte de chave
   auditoria: pipeline próprio, retenção definida por exigência normativa (ver ciclo-de-vida-dos-dados)
 
 # Acesso

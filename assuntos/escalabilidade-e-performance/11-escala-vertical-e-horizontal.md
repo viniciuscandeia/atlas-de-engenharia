@@ -57,7 +57,7 @@ Sem compartilhamento trafega pela rede só pedidos e respostas filtradas, não d
 4. **DEVE** planejar a migração para escala horizontal antes do teto vertical, definindo gatilho mensurável (por exemplo, utilização sustentada do recurso dominante acima de um limiar, ou custo marginal por unidade de capacidade acima do da opção horizontal). Porque: a divisão de dados feita com sistema em produção é a mudança mais cara e arriscada; planejá-la cedo evita refatoração sob pressão.
 5. **DEVE** tornar a camada de computação sem estado local antes de clonar: sessão, cache de usuário, arquivos enviados e filas em repositório externo, e qualquer instância apta a atender qualquer pedido. Porque: afinidade de sessão e estado em instância impedem distribuição uniforme e substituição segura.
 6. **DEVE** esperar que o gargalo se desloque para a camada com estado e para dependências compartilhadas (banco, fila, serviço externo, rede) ao escalar a computação, e testar essa dependência sob a carga multiplicada. Porque: a dependência comum a todas as instâncias é a que satura primeiro.
-7. **DEVE** calcular o orçamento de conexões e de concorrência da dependência compartilhada: (instâncias × conexões por instância) ≤ limite da dependência, com folga. Porque: escalar a computação multiplica as conexões abertas; o limite do repositório é atingido antes do limite de CPU. Ao escalar para N instâncias, o limite por instância deve cair, não permanecer fixo.
+7. **DEVE** calcular o orçamento de conexões e de concorrência da dependência compartilhada: (instâncias **no máximo da escala** × conexões por instância) ≤ min(pool útil da dependência, limite de conexões com folga). O pool útil vem do hardware dela, não do limite configurado: ver [acesso a dados](../banco-de-dados/11-acesso-a-dados-pela-aplicacao.md), regra 16. Porque: o limite é teto, não alvo; acima do pool útil, mais conexões pioram a vazão; e escalar a computação multiplica as conexões abertas; o limite do repositório é atingido antes do limite de CPU. Ao escalar para N instâncias, o limite por instância deve cair, não permanecer fixo.
 8. **DEVE** escolher o eixo de divisão pelo gargalo observado: eixo X se o limite é vazão de transações com leitura dominante; eixo Y se o limite é tamanho de dados ou de código por função, ou escala de equipes; eixo Z se o conjunto de dados de um mesmo tipo já não cabe em um nó ou se há exigência de isolar clientes ou regiões. Porque: cada eixo resolve um limite diferente e tem custo diferente.
 9. **DEVERIA** aplicar primeiro o eixo de menor custo de projeto (X), depois Y e Z, só avançando quando o eixo anterior não resolve mais. Porque: X é rápido e barato de implementar (mas caro em dados duplicados); Y e Z exigem mais projeto e mais operação. Para muitos sistemas um único eixo basta por muitos anos.
 10. **DEVE** escolher a chave de partição (eixo Z) alinhada ao grão natural das requisições: um atributo presente na maioria das chamadas, que mantém uma requisição dentro de uma única partição e distribui carga uniformemente. Porque: chave inadequada gera partição quente (skew), consultas entre partições e coordenação cara. Ver [Hash consistente e distribuição de chaves entre nós](./14-hash-consistente-e-distribuicao-de-chaves.md) e [Sharding](../banco-de-dados/18-sharding.md).
@@ -169,8 +169,10 @@ senao se funcoes_com_cargas_distintas:
     decisao = "eixo Y: separar por funcao, cada parte dona dos dados"
 
 # 4. Orçamento de conexões da dependência compartilhada
-n_instancias = ceil(carga.pedidos_por_s / capacidade_unidade) + folga
-conexoes_por_instancia = floor(0.8 * limite_conexoes_dependencia / n_instancias)
+n_instancias_max = ceil(carga.pedidos_por_s / capacidade_unidade) + folga    # inclui as extras de implantação
+pool_util  = dimensionado_pelo_hardware(dependencia)     # banco relacional: banco-de-dados/11, regra 16
+pool_total = min(pool_util, 0.8 * limite_conexoes_dependencia)
+conexoes_por_instancia = floor(pool_total / n_instancias_max)
 se conexoes_por_instancia < minimo_util:
     exigir(intermediario_de_conexoes ou particionar_dependencia)
 
@@ -184,14 +186,20 @@ unidade = {
 
 roteador(requisicao):
     chave = requisicao.id_cliente              # grão natural: presente em quase toda chamada
-    return tabela_chave_para_unidade[hash(chave) % numero_de_particoes_logicas]
-    # tabela mantida pelo plano de controle; roteador não consulta nada mais pesado
+    return tabela_particao_para_unidade[hash(chave) % numero_de_particoes_logicas]
+    # número de partições fixo e bem maior que o de unidades; tabela versionada, mantida pelo plano de controle
 
 crescer():
     # crescer = acrescentar unidade idêntica, nunca esticar uma existente
-    se utilizacao(unidade_mais_cheia) > 0.7 * capacidade_testada:
-        plano_de_controle.criar_unidade(igual_a=unidade)
-        plano_de_controle.direcionar_novos_clientes(para=nova_unidade)
+    se carga(unidade_mais_cheia) > 0.7 * capacidade_testada:
+        nova = plano_de_controle.criar_unidade(igual_a=unidade)
+        # sem migrar, a unidade nova fica vazia: o hash leva clientes novos às partições que já têm dona
+        para cada p em escolher_particoes(de=unidade_mais_cheia, ate_equilibrar_com=nova):
+            copiar_dados(p, para=nova); acompanhar_alteracoes(p) ate atraso ~ 0
+            bloquear_escritas(p); aplicar_restante(p)              # pausa curta, só nesta partição
+            trocar_na_tabela(p, para=nova, nova_versao)            # atômico
+            unidade antiga passa a recusar p (roteador com tabela velha recarrega e repete)
+        # se um único cliente enche a unidade, mover partição não resolve: dividir a chave dele ou dar unidade própria
 ```
 
 ## Referências

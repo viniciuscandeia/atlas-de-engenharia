@@ -129,7 +129,7 @@ Fora deste assunto: fundamentos de confiabilidade e modos de falha em [resilienc
 | Precisa de tendência de longo prazo e alerta barato | Métricas agregadas | Evento ou log para detalhe sob demanda |
 | Custo de telemetria cresce | Amostre, agregue, reduza retenção por valor do dado | Não corte a dimensão que distingue falhas; ver [custo](./08-amostragem-e-controle-de-volume-de-telemetria.md) |
 | Sistema novo vai à produção | Revisão de prontidão com critérios de operabilidade | Registre risco aceito e dono |
-| Alertas frequentes e repetitivos | Corrigir causa raiz ou automatizar; afrouxar meta temporariamente se necessário | Revisar volume de acionamentos com gestão periodicamente |
+| Alertas frequentes e repetitivos | Corrigir as causas ou automatizar; afrouxar meta temporariamente se necessário | Revisar volume de acionamentos com gestão periodicamente |
 
 > Nota (posição minoritária): há quem sustente que observabilidade é só propriedade de controle (inferência de estado a partir das saídas) e que o termo não deveria cobrir práticas de operação. Adotamos o uso dominante de engenharia: propriedade do sistema mais as práticas para exercê-la.
 
@@ -186,21 +186,22 @@ requisito: operabilidade do servico "pedidos"
 objetivos:
   - indicador: disponibilidade_percebida   # sucesso / total, visto pelo usuario
     meta: 99.9% em 30 dias
-  - indicador: latencia_p99_sucesso
-    meta: < 800 ms
+  - indicador: latencia_sucesso            # proporcao, nao percentil: soma entre instancias
+    bom: duracao <= 800 ms
+    meta: 99% em 30 dias
 telemetria_obrigatoria:
   por_requisicao:                 # um evento estruturado por unidade de trabalho
-    campos: [id_requisicao, rota, versao, tenant, resultado, duracao_ms,
-             duracao_por_dependencia_ms, id_usuario_hash]
+    campos: [id_rastro, rota, versao, tenant, resultado, duracao_ms,
+             duracao_por_dependencia_ms, id_usuario_opaco]
   metricas_agregadas: [trafego, erros, latencia_histograma, saturacao_por_recurso]
-  propagacao: id_requisicao presente em todos os sinais e chamadas
+  propagacao: id_rastro presente em todos os sinais e chamadas
   mudancas: implantacoes e alteracoes de configuracao registradas como eventos
 diagnostico_por_terceiros:
   teste: "engenheiro de outro time explica incidente simulado em 30 min
           usando apenas a telemetria e o runbook"
   inclui: [catalogo de sinais, mapa de dependencias, runbook por alerta]
 acionamento:
-  pessoas: apenas sintoma (disponibilidade_percebida, latencia_p99_sucesso)
+  pessoas: apenas sintoma (disponibilidade_percebida, latencia_sucesso)
   demais: ticket ou painel
 operacao:
   dono: time-pedidos

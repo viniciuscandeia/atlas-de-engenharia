@@ -70,7 +70,7 @@ Pesos: com `score = −peso / ln(u)`, onde `u` é o hash normalizado em (0,1), a
 6. **DEVE** dimensionar a folga de capacidade com o pico/média da variante escolhida, não com a média. Porque: o serviço precisa suportar o nó mais carregado, e mesmo com 100 nós virtuais ele fica na faixa de 1,3× a média.
 7. **DEVE** tratar a lista de nós do hash como dado versionado e distribuído por um canal único (descoberta de serviço, configuração, coordenação), com a mesma ordem de aplicação para todos os clientes. Porque: clientes com visões diferentes enviam a mesma chave para nós diferentes (o espalhamento da chave entre visões é a medida de quanta duplicação isso gera).
 8. **DEVE** definir, para dados com estado (não só cache), quem é o dono autoritativo e verificar a posse no destino (o nó rejeita ou redireciona requisição de partição que não é dele). Porque: durante a convergência de visões, o roteamento no cliente pode errar, e o hash sozinho não protege escrita.
-9. **DEVE** separar "nó não saudável agora" de "nó fora da função de mapeamento". Para cache, ejetar temporariamente (ir ao próximo candidato) e manter o nó no anel; para estado, nunca tirar o dono do mapeamento por falha transitória sem plano de transferência. Porque: tirar e recolocar nós por oscilação de saúde gera remapeamentos repetidos e caches frios.
+9. **DEVE** separar "nó não saudável agora" de "nó fora da função de mapeamento". Para cache, ejetar temporariamente e manter o nó no anel, desviando as chaves dele para um pool de transbordo (ou para o próximo candidato, se a carga por chave for pouco assimétrica), com TTL curto no desvio; ao readmitir o nó com a memória intacta, esvaziá-lo antes, ou esperar o maior TTL que ele guardava, porque perdeu as invalidações do período; para estado, nunca tirar o dono do mapeamento por falha transitória sem plano de transferência. Porque: tirar e recolocar nós por oscilação de saúde gera remapeamentos repetidos e caches frios; e entregar uma chave muito quente a um vizinho pode derrubá-lo em seguida. Ver [cache distribuído](./20-cache-distribuido.md), regra 18.
 10. **DEVERIA** usar carga limitada (ou carga como critério de desempate) quando houver afinidade e o desequilíbrio ou o excesso de carga de um nó causar violação de latência. Porque: afinidade pura equilibra apenas no agregado e deixa nós acima da média sob tráfego pequeno por nó.
 11. **DEVERIA** escolher a variante pelo que domina o sistema: retenção (anel, rendezvous), equilíbrio (tabela por permutação, hash por salto), simplicidade com poucos nós (rendezvous), baldes numerados (hash por salto). Porque: cada variante troca um desses eixos por outro.
 12. **DEVERIA** usar rendezvous ponderado ou nós virtuais proporcionais ao peso para nós heterogêneos, e reavaliar o peso quando a capacidade medida divergir da nominal. Porque: peso errado concentra carga em nós pequenos.
@@ -99,11 +99,11 @@ Pesos: com `score = −peso / ln(u)`, onde `u` é o hash normalizado em (0,1), a
 | Nós com capacidades diferentes | Rendezvous ponderado ou nós virtuais proporcionais | Hash por salto com vários baldes por nó, aceitando perder remoção arbitrária |
 | Um nó recebe mais que a média com tráfego por nó pequeno | Carga limitada com ε explícito | Reservar capacidade para o pico/média medido |
 | Chave quente de leitura que tolera defasagem | Cache local de TTL curto | Replicação por sufixo |
-| Chave quente de leitura sem tolerância a defasagem | Replicação por sufixo com R determinístico | Roteamento por réplica mais próxima com validação |
+| Chave quente de leitura sem tolerância a defasagem | Não replicar em cache (R cópias não mudam juntas): servir do dono, com coalescência e limite de concorrência | Réplicas de leitura com validação de versão |
 | Chave quente de escrita | Dividir a chave em partes e agregar, ou acumular em lote | Contador que se combina sem coordenação |
 | Dado grande, rebalanceamento controlado, arquivamento por partição, replicação por partição | Partições fixas com tabela de roteamento | Anel com nós virtuais e transferência por intervalo |
 | Visões de membership podem divergir por segundos | Para cache, aceitar misses; para estado, verificar posse no destino | Serviço de coordenação que publica a tabela com versão |
-| Falha transitória de um nó de cache | Ejetar e usar o próximo candidato, manter na função de mapeamento | Remover da função só se a falha for longa |
+| Falha transitória de um nó de cache | Ejetar e desviar para pool de transbordo com TTL curto (ou próximo candidato, sem chaves muito quentes); manter na função; esvaziar ao readmitir | Remover da função só se a falha for longa |
 
 > Nota (posição minoritária): a literatura de balanceamento de rede e de armazenamento em escala (a tabela por permutação, e a carga limitada) argumenta que o anel clássico foi desenhado para poucos servidores de cache e privilegia retenção sobre equilíbrio; para centenas de nós, o custo de memória do anel para um bom equilíbrio é "proibitivo". A posição dominante em sistemas de armazenamento continua sendo anel com nós virtuais ou partições fixas com tabela, e as duas visões não conflitam: dependem de qual eixo o sistema prioriza.
 
@@ -205,6 +205,10 @@ consultar_limitado(pontos, chave, carga, total_chaves, n, eps):
         nó = pontos[i].nome
         se carga[nó] < teto: carga[nó] += 1; devolver nó
         i = (i + 1) mod tamanho(pontos)                # transborda ao próximo nó do anel
+liberar(nó): carga[nó] -= 1                            # ao terminar a requisição ou conexão, inclusive com erro
+# total_chaves e carga contam só o que está ativo; o teto (1 + eps) garante que sempre há nó com vaga.
+# O destino depende da ordem de chegada e da carga vista por quem decide: serve a balanceamento e a cache,
+# não a posse de dados, e o mesmo destino só se repete se a decisão ficar registrada ou for de um só componente.
 
 # 5. Verificação de movimento (teste de propriedade)
 mover = 0

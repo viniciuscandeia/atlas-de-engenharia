@@ -66,7 +66,7 @@ O modo é capacidade do tipo de armazenamento subjacente, não preferência da a
 6. **DEVE** declarar reserva e limite de disco efêmero para toda carga que grava localmente (camada gravável, diretórios temporários em disco, logs). Porque: sem isso o agendador não enxerga o consumo e uma carga pode esgotar o disco do nó.
 7. **DEVE** limitar logs no próprio nó (rotação por tamanho e quantidade) ou enviar para fora e não gravar em arquivo dentro do contêiner. Porque: log sem rotação é a causa mais comum de disco cheio; ver [observabilidade-e-operacao](../observabilidade-e-operacao/).
 8. **DEVE** tratar a capacidade do volume do tipo de acesso como requisito de design: escolher o modo de acesso pelo número de escritores reais, não pelo mais permissivo. Porque: pedir escrita compartilhada num tipo que só suporta escrita única falha em runtime, e pedir compartilhada onde basta única encarece e piora a latência.
-9. **DEVE** adiar a criação do volume até o primeiro consumidor ser agendado quando o armazenamento é preso a zona. Porque: criar antes pode produzir um volume em zona onde a carga não cabe, deixando-a pendente indefinidamente.
+9. **DEVE** adiar a criação do volume até o primeiro consumidor ser agendado quando o armazenamento é preso a zona. Em carga replicada, **DEVE** definir o espalhamento por zona antes da primeira criação. Porque: criar antes pode produzir um volume em zona onde a carga não cabe, deixando-a pendente indefinidamente; e, sem espalhamento, todas as réplicas e volumes podem nascer na mesma zona, que não muda depois.
 10. **DEVE** aceitar que carga com volume preso a zona só reinicia na mesma zona e dimensionar a recuperação de acordo (réplica em outra zona, restauração de cópia). Porque: o volume não migra sozinho entre zonas; ver [resiliencia-e-tolerancia-a-falhas](../resiliencia-e-tolerancia-a-falhas/).
 11. **DEVE** definir a política de retenção do volume ao liberar a requisição (reter ou excluir) conforme o valor do dado. Porque: a política padrão de algumas classes exclui o volume junto com a requisição, e dado valioso some por engano; a política de reter acumula volumes órfãos que custam dinheiro.
 12. **DEVE** habilitar expansão de volume na classe de armazenamento quando o crescimento é previsível e conferir se o driver suporta. Porque: sem expansão, crescer exige migrar dados para um volume novo.
@@ -124,7 +124,7 @@ O modo é capacidade do tipo de armazenamento subjacente, não preferência da a
 - [ ] A aplicação sobe com raiz somente leitura (ou a exceção está justificada).
 - [ ] Os diretórios temporários têm limite de tamanho e a aplicação lida com disco cheio sem travar.
 - [ ] Nenhum volume do caminho do host nem volume compartilhado de escrita é usado como atalho.
-- [ ] Volumes persistentes têm criação adiada para o agendamento quando presos a zona.
+- [ ] Volumes persistentes têm criação adiada para o agendamento quando presos a zona, e as réplicas têm espalhamento por zona.
 - [ ] Cada réplica de carga com estado tem volume e nome de rede próprios.
 - [ ] O tempo de desligamento da carga com estado cobre o fechamento limpo do dado.
 - [ ] Há alerta de uso de disco do nó e dos volumes antes de atingirem o limite.
@@ -173,6 +173,7 @@ classe_de_armazenamento "bloco-rapido":
 
 carga_com_estado "repositorio":
   replicas: 3
+  espalhar_por: { zona: 1, modo: estrito }           # uma zona por réplica; concentrar é pior que ficar pendente
   nome_de_rede_estavel: por_replica                  # repositorio-0, -1, -2
   ordem_de_partida: ordenada                         # 0 antes de 1 antes de 2
   tempo_de_desligamento: 120s

@@ -3,7 +3,7 @@ assunto: "escalabilidade-e-performance"
 topico: "reducao-de-trabalho-no-caminho-da-requisicao"
 resumo: "Padrões que tornam uma operação rápida fazendo menos trabalho na hora do pedido: pré-computar, adiar, responder antes de concluir, carregar sob demanda, aproximar, filtrar trabalho inútil, deduplicar, otimizar o caso comum e impor teto de trabalho por requisição."
 quando_ler: "ao projetar ou revisar um endpoint lento ou caro, ao decidir entre calcular na escrita ou na leitura, ao dimensionar o que uma única requisição pode custar, ou ao escolher entre resposta exata, aproximada ou parcial"
-relacionados: [escalabilidade-e-performance/02-latencia-percentis-e-cauda, escalabilidade-e-performance/04-metodologias-de-analise-de-desempenho, escalabilidade-e-performance/07-orcamento-de-latencia, escalabilidade-e-performance/15-fundamentos-e-camadas-de-cache, escalabilidade-e-performance/16-padroes-de-leitura-e-escrita-em-cache, escalabilidade-e-performance/17-invalidacao-e-consistencia-de-cache, escalabilidade-e-performance/18-stampede-e-modos-de-falha-de-cache, escalabilidade-e-performance/26-antipadroes-e-limites-de-escalabilidade, banco-de-dados/06-desnormalizacao-consciente, banco-de-dados/11-acesso-a-dados-pela-aplicacao, mensageria-e-processamento-assincrono, arquitetura-e-estilos, resiliencia-e-tolerancia-a-falhas, apis-e-contratos]
+relacionados: [escalabilidade-e-performance/02-latencia-percentis-e-cauda, escalabilidade-e-performance/04-metodologias-de-analise-de-desempenho, escalabilidade-e-performance/07-orcamento-de-latencia, escalabilidade-e-performance/15-fundamentos-e-camadas-de-cache, escalabilidade-e-performance/16-padroes-de-leitura-e-escrita-em-cache, escalabilidade-e-performance/17-invalidacao-e-consistencia-de-cache, escalabilidade-e-performance/18-stampede-e-modos-de-falha-de-cache, escalabilidade-e-performance/26-antipadroes-e-limites-de-escalabilidade, escalabilidade-e-performance/27-estruturas-de-dados-probabilisticas, banco-de-dados/06-desnormalizacao-consciente, banco-de-dados/11-acesso-a-dados-pela-aplicacao, mensageria-e-processamento-assincrono, arquitetura-e-estilos, resiliencia-e-tolerancia-a-falhas, apis-e-contratos]
 ---
 # Redução de trabalho no caminho da requisição
 
@@ -25,17 +25,7 @@ relacionados: [escalabilidade-e-performance/02-latencia-percentis-e-cauda, escal
 
 **Caminho rápido para o caso comum.** Sistemas reais têm um caso frequente e um caso raro. O caso comum deve ser rápido; o caso raro precisa apenas progredir corretamente. Isso orienta onde investir esforço de otimização (ver [04](./04-metodologias-de-analise-de-desempenho.md) para localizar o caso comum por medição) e justifica estruturas que respondem rápido à maioria dos pedidos e delegam o resto a um caminho mais lento.
 
-**Estruturas probabilísticas.** Trocam exatidão por espaço e tempo, com erro de natureza conhecida. Um filtro de pertinência (filtro de Bloom) responde "definitivamente ausente" ou "possivelmente presente": nunca erra para ausente, pode errar para presente. Serve para evitar um acesso caro quando a resposta mais provável é "não existe". Um sketch de contagem de frequência (count-min) estima quantas vezes algo ocorreu usando espaço sublinear, com erro apenas para cima. Ambos são úteis quando o erro unilateral é aceitável e verificável por um teste secundário.
-
-**Estruturas probabilísticas: o que cada uma responde e como erra.** Cada estrutura troca exatidão por memória limitada e tem direção de erro conhecida. Declarar a taxa e a direção do erro é parte do contrato (regra 41).
-
-- *Filtro de pertinência* (filtro de Bloom): "o item está no conjunto?". Nunca há falso negativo; há falsos positivos numa taxa escolhida no dimensionamento. A taxa cresce se o filtro passa da capacidade prevista, e o filtro simples não suporta remoção (variantes suportam). Uma estimativa de guia: cerca de 9,6 bits por item para 1% de falsos positivos.
-- *Estimador de cardinalidade* (HyperLogLog): "quantos itens distintos?". Usa memória fixa (uma tabela de m registradores), com erro padrão relativo de aproximadamente 1,04/√m, para cima ou para baixo. Não lista nem recupera os itens.
-- *Sketch de frequência* (count-min): "quantas vezes este item ocorreu?". Só superestima (colisões somam contagem); o erro é limitado a uma fração ε do total de eventos, com probabilidade 1 − δ. Contagens baixas ficam abaixo do ruído e devem ser descartadas; só serve para itens frequentes.
-- *Itens mais frequentes* (top-K, heavy hitters): "quais são os K mais frequentes?". Combina um sketch com uma estrutura ordenada pequena de K itens. Aproximado: pode errar a ordem e a pertinência perto do corte.
-- *Ranking exato* (placar): quando K é pequeno, o conjunto de itens é conhecido e a ordem exata importa, use uma estrutura ordenada exata (ordenada por pontuação), que custa memória proporcional ao número de itens ranqueados. O sketch só compensa quando a cardinalidade é enorme e a aproximação é aceitável.
-
-**Mesclagem.** Estimadores de cardinalidade e sketches de frequência de mesmo formato e mesmos parâmetros de hash podem ser combinados (união de cardinalidade; soma das tabelas de frequência), o que permite agregar por partição, por réplica e por janela de tempo sem reprocessar os eventos. O resultado mesclado é uma aproximação do conjunto unido, com o mesmo erro, e não a soma das cardinalidades (itens repetidos entre partes contam uma vez).
+**Estruturas probabilísticas.** Trocam exatidão por espaço e tempo, com erro de natureza conhecida. Um filtro de pertinência (filtro de Bloom) responde "definitivamente ausente" ou "possivelmente presente": nunca erra para ausente, pode errar para presente. Serve para evitar um acesso caro quando a resposta mais provável é "não existe". É útil quando o erro para um lado só é aceitável e verificável por um teste secundário. O "ausente" só é definitivo se toda chave gravada na fonte já está no filtro consultado (regra 27). Cardinalidade, frequência, itens mais frequentes, dimensionamento e mesclagem estão em [estruturas de dados probabilísticas](./27-estruturas-de-dados-probabilisticas.md).
 
 **Coalescência.** Quando muitas requisições idênticas estão em andamento ao mesmo tempo, executar o trabalho uma vez e entregar o mesmo resultado a todos remove trabalho redundante. É deduplicação de execuções em voo, não cache: o resultado não é retido depois de entregue. O tratamento de rajadas sobre chaves expiradas é do tópico [18](./18-stampede-e-modos-de-falha-de-cache.md).
 
@@ -63,9 +53,9 @@ relacionados: [escalabilidade-e-performance/02-latencia-percentis-e-cauda, escal
 ### Pré-computação e materialização
 
 5. **DEVE** tratar todo resultado pré-computado como descartável e reconstruível a partir da fonte de verdade, com procedimento de reconstrução testado. Porque: a atualização incremental falha e perde eventos; sem reconstrução, a divergência se acumula sem reparo.
-6. **DEVE** publicar uma nova versão do resultado pré-computado de forma atômica (construir, validar, trocar) em vez de sobrescrever no lugar. Porque: leitores devem sempre ver uma versão completa, nunca um estado intermediário.
+6. **DEVE** publicar uma nova versão do resultado pré-computado de forma atômica (construir, validar, trocar) em vez de sobrescrever no lugar. A troca só é correta se os eventos posteriores ao instantâneo já tiverem sido aplicados à versão nova. Porque: leitores devem sempre ver uma versão completa, nunca um estado intermediário, nem perder o que ocorreu durante a construção.
 7. **DEVE** monitorar a idade do resultado pré-computado e alertar quando excede a defasagem aceitável. Porque: se o sinal que dispara a atualização se perde, o resultado fica velho em silêncio.
-8. **DEVERIA** preferir atualização incremental (aplicar a diferença) à recomputação completa quando existir uma forma barata de combinar o dado antigo com a mudança. Porque: reduz o custo de manutenção na escrita proporcionalmente ao tamanho da mudança, não ao tamanho do conjunto.
+8. **DEVERIA** preferir atualização incremental (aplicar a diferença) à recomputação completa quando existir uma forma barata de combinar o dado antigo com a mudança. Porque: reduz o custo de manutenção na escrita proporcionalmente ao tamanho da mudança, não ao tamanho do conjunto. Somar não é idempotente: registrar o evento aplicado na mesma transação da soma, ou a reentrega conta em dobro.
 9. **DEVERIA** limitar a escrita multiplicada (fan-out na escrita) por um limiar de audiência e tratar os casos acima do limiar por cálculo na leitura. Porque: o custo de escrita cresce com o número de destinatários e pode atrasar a entrega para todos.
 10. **EVITAR** pré-computar para muitas variações de consulta sem medir a taxa de reutilização. Porque: armazenamento e custo de refresh crescem com o número de visões, e visões pouco lidas são só custo.
 11. **DEVE** aplicar às cópias pré-computadas o mesmo controle de acesso, retenção e exclusão da fonte. Porque: uma cópia derivada que vaza linhas ou sobrevive à exclusão cria exposição de dados.
@@ -96,8 +86,8 @@ relacionados: [escalabilidade-e-performance/02-latencia-percentis-e-cauda, escal
 
 ### Filtros probabilísticos e deduplicação
 
-27. **DEVE** usar filtro de pertinência apenas na direção em que o erro é seguro: "ausente" é definitivo e "presente" é confirmado por um teste autoritativo. Porque: o filtro pode errar para "presente" e jamais para "ausente".
-28. **DEVE** dimensionar o filtro pela cardinalidade esperada e pela taxa de falso positivo tolerada, e reconstruí-lo ou renová-lo quando a cardinalidade real ultrapassar a projetada. Porque: um filtro saturado responde "presente" para quase tudo e perde a utilidade.
+27. **DEVE** usar filtro de pertinência apenas na direção em que o erro é seguro: "ausente" é definitivo e "presente" é confirmado por um teste autoritativo. Para "ausente" valer no sistema, e não só na estrutura: inserir a chave no filtro **antes** de confirmar a gravação na fonte; filtro local só responde "ausente" para conjunto imutável ou distribuído junto com o dado; filtro vazio ou em carga responde "talvez". Porque: o filtro nunca erra para "ausente" sobre o que recebeu, mas nada sabe do que ainda não recebeu, e item existente viraria inexistente.
+28. **DEVE** dimensionar o filtro pela cardinalidade esperada e pela taxa de falso positivo tolerada, e reconstruí-lo ou renová-lo quando a cardinalidade real ultrapassar a projetada. Na reconstrução, gravar as chaves novas também no filtro em construção antes da troca. Porque: um filtro saturado responde "presente" para quase tudo e perde a utilidade.
 29. **DEVERIA** aplicar o filtro quando a maior parte dos pedidos é por itens inexistentes e a verificação autoritativa é cara. Porque: o ganho vem de evitar o acesso caro na maioria dos pedidos.
 30. **DEVERIA** coalescer requisições idênticas em andamento por chave de trabalho quando o mesmo cálculo caro é pedido simultaneamente por muitos chamadores. Porque: executa uma vez e reaproveita o resultado, protegendo a fonte de dados.
 31. **DEVE**, ao coalescer, propagar a falha e o cancelamento de forma coerente (todos os esperando recebem o erro; a saída de um chamador não aborta os demais) e limitar o tempo de espera. Porque: um líder lento ou falho pode prender todos os seguidores.
@@ -117,15 +107,6 @@ relacionados: [escalabilidade-e-performance/02-latencia-percentis-e-cauda, escal
 39. **DEVERIA** priorizar a continuação de trabalho já iniciado (páginas seguintes, conclusão de operações em andamento) sobre trabalho novo quando houver contenção. Porque: descartar trabalho a meio caminho joga fora o investimento já feito.
 40. **EVITAR** excluir as requisições rejeitadas ou abreviadas da medição sem registrá-las à parte. Porque: a latência mediana parece melhor do que a experiência real, e a rejeição indevida passa despercebida.
 
-### Estruturas probabilísticas de contagem e ranking
-
-41. **DEVE** declarar, para cada estrutura probabilística, o erro aceito (taxa de falso positivo, erro padrão, ε e δ) e sua direção (falso positivo, superestimativa, bilateral), junto com o sinal ao consumidor (regra 23). Porque: sem erro declarado o número aproximado vira dado incorreto em decisão.
-42. **EVITAR** aproximação em cobrança, cotas que cobram, auditoria ou qualquer contagem sujeita a obrigação legal. Porque: erro pequeno tem consequência financeira ou jurídica e não é corrigível depois (regra 26).
-43. **DEVERIA** manter a fonte de verdade exata quando a aproximação alimenta uma decisão que precise ser reproduzível (a estrutura probabilística é só o caminho rápido; o dado exato permite reconferir, reconstruir e auditar). Porque: a mesma entrada pode produzir estimativas diferentes entre implementações, parâmetros e sementes, e a decisão precisa ser explicável.
-44. **DEVE** dimensionar a estrutura pela cardinalidade e pelo volume esperados e monitorar o preenchimento (taxa de falso positivo efetiva, total de eventos). Porque: o erro garantido vale só até a capacidade ou o total previstos; acima disso ele cresce sem sinal.
-45. **DEVERIA** mesclar sketches por partição e por janela de tempo, com parâmetros idênticos, em vez de enviar eventos a um ponto único; versionar o formato. Porque: reduz tráfego e permite recompor janelas; formatos ou hashes diferentes tornam a mesclagem inválida.
-46. **DEVERIA** usar estrutura ordenada exata quando K é pequeno e a ordem exata importa, e sketch com lista dos K quando a cardinalidade é grande e o erro perto do corte é aceitável. Porque: o ranking exato custa pouco nesse caso e elimina o erro; o sketch troca erro por memória.
-
 Para uso do sketch como porteiro de admissão em cache, ver [19](./19-politicas-de-evicao-e-dimensionamento-de-cache.md); para filtros de Bloom em mecanismos de armazenamento, ver [../banco-de-dados/08-armazenamento-interno-e-motores.md](../banco-de-dados/08-armazenamento-interno-e-motores.md).
 
 ## Decisões
@@ -140,10 +121,6 @@ Para uso do sketch como porteiro de admissão em cache, ver [19](./19-politicas-
 | A consulta soma resultados de muitos componentes e a cauda domina | Resposta parcial após fração suficiente, sinalizada como incompleta | Esperar todos e aceitar a cauda; considerar hedging ([02](./02-latencia-percentis-e-cauda.md)) |
 | O requisito tolera erro pequeno e limitado (contagens, rankings, estatística) | Resultado aproximado com erro e cobertura declarados | Resultado exato, possivelmente pré-computado |
 | Valor monetário, estoque, autorização ou conformidade | Resultado exato | Nunca aproximar |
-| Precisa saber quantos itens distintos (visitantes, chaves) e erro de poucos por cento é aceitável | Estimador de cardinalidade, um por partição e janela, mesclados na consulta | Contagem exata de distintos se for cobrança, cota ou auditoria |
-| Precisa da frequência de itens muito frequentes em fluxo de grande cardinalidade | Sketch de frequência, ignorando contagens abaixo do limiar de ruído | Contador exato por chave se o número de chaves cabe em memória |
-| Precisa dos K itens mais frequentes, K pequeno, ordem aproximada aceitável | Sketch com lista dos K | Placar exato se a ordem exata importa ou o número de itens é pequeno |
-| Placar ou ranking com K pequeno e ordem exata importa (premiação, desempate visível) | Estrutura ordenada exata por pontuação | Sketch só se a cardinalidade inviabilizar a exata |
 | A aproximação alimenta decisão que precisa ser reproduzida ou contestada | Manter a fonte exata e usar a estrutura só como caminho rápido | Se a decisão é só indicativa (painel, tendência), a aproximação basta |
 | A maioria dos pedidos é por itens inexistentes e confirmar custa caro | Filtro de pertinência antes do acesso caro | Cache negativo ou índice ([15](./15-fundamentos-e-camadas-de-cache.md)) |
 | Muitos chamadores pedem o mesmo cálculo caro ao mesmo tempo | Coalescer por chave, com prazo e tratamento de erro | Cache com proteção contra rajada ([18](./18-stampede-e-modos-de-falha-de-cache.md)) |
@@ -201,10 +178,7 @@ Para uso do sketch como porteiro de admissão em cache, ver [19](./19-politicas-
 | Filtro com taxa de falso positivo crescente | Reconstruir ou redimensionar pela cardinalidade real |
 | Resultado aproximado apresentado como exato | Sinal explícito ao consumidor; erro limitado e documentado |
 | Resultado aproximado usado em dinheiro, estoque ou autorização | Resultado exato |
-| Sketch ou estimador usado em cobrança, cota que cobra ou auditoria | Contagem exata; aproximar só indicadores |
 | Erro da estrutura probabilística não declarado nem monitorado | Declarar erro e direção; medir preenchimento e total de eventos |
-| Sketch de frequência exibido como contagem exata, inclusive para itens raros | Descartar contagens abaixo do limiar de ruído; rotular como estimativa |
-| Soma de cardinalidades de partições em vez de união | Mesclar os estimadores (itens repetidos contam uma vez) |
 | Estimativa sem fonte exata para reconferir decisão contestada | Manter a fonte exata, ainda que em armazenamento frio |
 | Servidor executa requisições cujo cliente já expirou | Propagar prazo; descartar ao retirar da fila e entre etapas |
 | Requisição sem teto consome recursos e degrada as demais | Teto por requisição; rejeição cedo e barata com erro explícito |
@@ -217,16 +191,26 @@ Cenário: um endpoint devolve o "resumo de vendas por produto" e uma linha do te
 **1. Pré-computar na escrita com publicação atômica**
 
 ```
-# Ao registrar um item de venda (caminho de escrita, assíncrono ao usuário)
-on SaleRecorded(sale):
-    delta = { product: sale.product, total: +sale.value, customers: +1 if firstPurchase(sale) }
-    summary.apply(delta)             # atualização incremental barata
-    summary.lastUpdatedAt = now()
+# Consome o log de vendas; entrega ao menos uma vez, em qualquer ordem. `view` é a versão alvo do consumidor.
+on SaleRecorded(sale, view):
+    transaction on view:
+        if not view.applied.insertIfAbsent(sale.id): return           # reentrega: já somada
+        isNew = view.buyers.insertIfAbsent(sale.product, sale.customer)   # unicidade, não "ler e decidir"
+        view.apply(sale.product, total: +sale.value, customers: +1 if isNew)
+    # estorno é evento próprio, com id próprio; `applied` guarda ids por mais tempo que a maior reentrega possível
 
-# Reconstrução periódica, em versão nova, trocada atomicamente
+# Reconstrução periódica, em versão nova, trocada atomicamente; uma por vez
 every 24h:
-    newView = buildFromSource(sales)         # custo alto, fora do caminho de leitura
-    if validate(newView): publish(newView)   # leitores veem sempre uma versão completa
+    mark = log.currentPosition()                       # ANTES do instantâneo: sobra repetição, nunca falta
+    newView = buildFromSource(sales)                   # preenche também applied e buyers
+    newView.consume(log, from = mark)                  # reaplica o que chegou durante a construção
+    if newView.caughtUp(within = 30min) and validate(newView):
+        publish(newView)                               # troca o ponteiro; newView segue consumindo o log
+        retire(oldView)
+    else: discard(newView); alert                      # a versão antiga continua valendo
+
+# Idade: evento mais antigo ainda não aplicado. Sem vendas não há evento pendente, e não há alarme falso
+alert if age(log.oldestPendingFor(currentView)) > acceptableLag
 
 # Leitura: uma busca por chave, custo quase constante
 GET /summary/{product}:
@@ -238,12 +222,14 @@ GET /summary/{product}:
 ```
 POST /reports:
     if invalid(request): return 400
-    id = idempotencyKey(request)
-    job = jobs.getOrCreate(id, request)      # repetição não cria segundo trabalho
-    return 202, { statusUrl: "/reports/jobs/" + id, retryAfter: 5 }
+    # a chave é escolhida pelo cliente: só vale dentro do principal autenticado. Criação atômica
+    job = jobs.getOrCreate((principal.id, idempotencyKey(request)), hash(request))
+    if job.requestHash != hash(request): return 422      # mesma chave, pedido diferente
+    return 202, { statusUrl: "/reports/jobs/" + job.id, retryAfter: 5 }   # job.id gerado no servidor
 
 GET /reports/jobs/{id}:
     j = jobs.get(id)
+    if j is null or j.owner != principal.id: return 404
     if j.state in (pending, running): return 200, { state: j.state, updatedAt: j.updatedAt }
     if j.state == failed:             return 200, { state: "failed", error: j.error }
     if j.state == succeeded:          return 303, Location: j.resultUrl
@@ -265,19 +251,14 @@ GET /items?limit=L&after=cursor:
 
 ```
 lookup(key):
-    if not filter.mayContain(key): return NOT_FOUND     # "ausente" é definitivo, sem acesso à fonte
-    return source.get(key) ?? NOT_FOUND                 # "presente" é confirmado na fonte
-```
+    if filter.ready and not filter.mayContain(key): return NOT_FOUND   # definitivo: toda chave gravada já está no filtro
+    return source.get(key) ?? NOT_FOUND                 # "presente", ou filtro em carga: confirmar na fonte
 
-**4b. Contagem de distintos e frequência, mescláveis**
-
-```
-# por partição e janela: estruturas pequenas de formato único, com erro declarado (ex.: ~2% e superestimativa)
-hll[p][w].add(userId);  cms[p][w].add(itemId)
-# consulta: mesclar as partes (união / soma de tabelas), nunca somar contagens finais
-distinct = merge(hll[*][w]).estimate()
-freq(item) = merge(cms[*][w]).query(item)   # superestima; descartar abaixo do ruído
-# cobrança e auditoria leem a fonte exata, não estas estruturas
+insert(key, value):
+    filter.add(key)                                     # antes; se a gravação falhar, sobra só um falso positivo
+    if rebuilding: newFilter.add(key)
+    source.put(key, value)
+# filtro compartilhado e fora do ar: tratar como não pronto, tanto na leitura quanto na escrita, e reconstruir
 ```
 
 **5. Coalescência de requisições idênticas em andamento**
@@ -321,10 +302,6 @@ search(q, deadline):
 
 **Sites/guias de referência**
 
-- Philippe Flajolet, Éric Fusy, Olivier Gandouet, Frédéric Meunier, *HyperLogLog: the analysis of a near-optimal cardinality estimation algorithm*, AofA 2007 — https://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf — embasa: estimativa de cardinalidade em passagem única com memória fixa, erro padrão relativo de cerca de 1,04/√m, exemplo de cardinalidades acima de 10^9 com precisão típica de 2% em 1,5 kB, paralelização.
-- Redis, documentação de estruturas probabilísticas — https://redis.io/docs/latest/develop/data-types/probabilistic/ (página-índice) e subpáginas https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/, https://redis.io/docs/latest/develop/data-types/probabilistic/hyperloglogs/, https://redis.io/docs/latest/develop/data-types/probabilistic/count-min-sketch/, https://redis.io/docs/latest/develop/data-types/probabilistic/top-k/ — embasa (guia de implementação; segunda fonte, não independente dos papers): ausência de falso negativo no filtro de Bloom, taxa de falsos positivos crescente acima da capacidade, ~9,6 bits por item a 1%; HyperLogLog em até 12 kB com erro padrão de 0,81% e união por mesclagem; sketch de frequência superestima por colisões, limiar de ruído e mesclagem; top-K com sketch e heap de K itens, dispensando conjunto ordenado separado quando K é pequeno.
-- Cormode, Muthukrishnan, *An Improved Data Stream Summary: The Count-Min Sketch and its Applications* (J. Algorithms, 2005) — artigo não aberto (o PDF do autor devolveu 404 e as páginas do editor, 403); o conteúdo foi verificado pela Wikipédia (*Count–min sketch*, linha acima), que enuncia superestimativa, limite ε·N com probabilidade 1 − δ, tamanho ⌈e/ε⌉ × ⌈ln 1/δ⌉ e linearidade (soma de tabelas).
-
 - Microsoft Azure Architecture Center, *Extraneous Fetching antipattern* — https://learn.microsoft.com/en-us/azure/architecture/antipatterns/extraneous-fetching/ — embasa: buscar mais dados do que a operação precisa, projeção de campos e agregação onde o dado reside, paginação para consultas sem limite, e a razão volume lido ÷ volume devolvido como sintoma.
 - Microsoft Azure Architecture Center, *Busy Front End antipattern* — https://learn.microsoft.com/en-us/azure/architecture/antipatterns/busy-front-end/ — embasa: mover trabalho pesado para outra thread do mesmo processo ainda consome recursos e degrada as demais requisições; solução com camada de execução separada e concorrência controlada.
 - Microsoft Azure Architecture Center, *Materialized View pattern* — https://learn.microsoft.com/en-us/azure/architecture/patterns/materialized-view — embasa: visão pré-populada e descartável, estratégias de refresh, defasagem, publicação atômica de nova versão, monitoramento da idade e custo de refresh.
@@ -332,5 +309,4 @@ search(q, deadline):
 - AWS Builders' Library, *Reliability, constant work, and a good cup of coffee* — https://builder.aws.com/content/3F05oqNtNUWxHJ5r6L6I2HrH4rI/reliability-constant-work-and-a-good-cup-of-coffee — embasa: trabalho constante como alternativa a modos de operação; propagação completa em ritmo fixo; custo de desperdício aceitável para dados pequenos e críticos.
 - AWS Builders' Library, *Using load shedding to avoid overload* — https://builder.aws.com/content/3Eun1EEyX6p2e3VYNyRLSJzLuMV/using-load-shedding-to-avoid-overload — embasa: trabalho concluído após o cliente expirar é desperdício; propagar prazo restante; APIs com trabalho limitado por paginação; rejeitar cedo e barato; priorizar continuação de trabalho já iniciado; não excluir requisições rejeitadas da medição.
 - Documentação do pacote *singleflight* da biblioteca estendida de Go — https://pkg.go.dev/golang.org/x/sync/singleflight — embasa: supressão de chamadas duplicadas (uma execução por chave em andamento, resultado compartilhado entre os chamadores concorrentes e esquecimento da chave para nova execução).
-- Wikipedia, *Count–min sketch* — https://en.wikipedia.org/wiki/Count%E2%80%93min_sketch — embasa: estimativa de frequência em espaço sublinear com erro apenas para cima, limitado por parâmetros de erro e confiança.
 - *Twitter Case Study: How to Design the Home Timeline for Massive Scale* (material de estudo secundário) — https://learning-software-engineering.github.io/Topics/System_Design/Twitter_System_Design.html — embasa: contraste entre montar a linha do tempo na leitura e pré-montá-la na escrita, custo de escrita proporcional à audiência e híbrido para contas de audiência muito grande.

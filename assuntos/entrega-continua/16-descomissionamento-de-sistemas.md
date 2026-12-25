@@ -102,7 +102,7 @@ relacionados: [entrega-continua/07-feature-flags, entrega-continua/08-estrategia
 
 38. **DEVE** drenar o tráfego antes de desligar: retirar o sistema do roteamento gradualmente, acompanhar a queda de requisições por consumidor identificado e confirmar zero antes do passo seguinte. Porque: desligar sob tráfego causa erro para quem ainda usa.
 39. **DEVE** desacoplar o sistema de seus vizinhos antes de desligá-lo (produtores que enviam mensagens, consumidores que o chamam, filas, assinaturas, webhooks), e desabilitar tarefas agendadas e reinícios automáticos. Porque: processos agendados ou supervisores ressuscitam o que foi desligado e geram falhas confusas.
-40. **DEVE** fazer o desligamento reversível primeiro: parar a execução, mas manter código, artefatos, configuração, dados e infraestrutura como código restaurável. Porque: permite religar se aparecer dependente tardio.
+40. **DEVE** fazer o desligamento reversível primeiro: parar a execução, mas manter código, artefatos, configuração, dados e infraestrutura como código restaurável. Credenciais, chaves e papéis são **desabilitados**, não apagados, e entram no plano de religamento. Porque: permite religar se aparecer dependente tardio.
 41. **DEVE** definir previamente o período de espera em estado desligado e o critério objetivo de saída (nenhuma reclamação, nenhuma tentativa de acesso registrada, ciclo de uso mais longo coberto, aprovação dos donos). Porque: sem período e critério, o sistema fica desligado para sempre sem ser removido, ou é removido cedo demais.
 42. **DEVERIA** dimensionar o período de espera pelo ciclo de uso mais longo (por exemplo, incluir um fechamento mensal, trimestral ou anual) e pelo tempo de reconstrução se for preciso religar. Porque: o dependente raro só aparece quando o seu ciclo ocorre.
 43. **DEVERIA** manter o ponto de entrada (nome de rede, endereço) respondendo com erro claro e registrado durante o período de espera, em vez de deixá-lo sumir. Porque: tentativas de acesso viram evidência de dependentes tardios e o erro explicativo reduz o tempo de diagnóstico de quem o encontra.
@@ -111,7 +111,7 @@ relacionados: [entrega-continua/07-feature-flags, entrega-continua/08-estrategia
 ### Ordem de remoção
 
 45. **DEVE** remover na ordem inversa da dependência: primeiro o que apenas consome o sistema (clientes, integrações), depois a camada de entrada e roteamento, depois o serviço, depois os dados e a infraestrutura de suporte. Porque: remover a base antes dos dependentes causa falha em cascata.
-46. **DEVE** executar de imediato e por completo o que tem risco de segurança: revogar credenciais, chaves, clientes de autenticação, certificados e acessos, e remover entradas de nome. Porque: credencial sem dono e nome pendente (dangling) são vetores de abuso, como aquisição de subdomínio abandonado.
+46. **DEVE** executar por completo, no dia da remoção definitiva, o que tem risco de segurança: revogar e apagar credenciais, chaves, clientes de autenticação, certificados e acessos (já desabilitados desde o desligamento reversível, regra 40), e remover cada entrada de nome **antes** de liberar o recurso para o qual ela aponta. Porque: credencial sem dono e nome pendente (dangling) são vetores de abuso, como aquisição de subdomínio abandonado.
 47. **DEVERIA** tratar o restante da limpeza como lista de tarefas acompanhada nas semanas seguintes, com responsável e prazo. Porque: limpeza sem dono não acontece.
 48. **DEVE** passar a remoção definitiva (destrutiva) pelo mesmo processo de mudança dos demais (ver [14-governanca-de-mudancas](./14-governanca-de-mudancas.md)), com aprovação dos donos do sistema e dos dados. Porque: a etapa é irreversível.
 49. **DEVERIA** remover por meio de mudança declarativa versionada (infraestrutura como código), com visualização do plano de remoção antes da aplicação e proteção contra destruição de recursos críticos até o momento certo (ver [13-implantacao-declarativa-e-entrega-de-configuracao](./13-implantacao-declarativa-e-entrega-de-configuracao.md)). Porque: remoção por clique é difícil de revisar e de reproduzir.
@@ -162,7 +162,7 @@ relacionados: [entrega-continua/07-feature-flags, entrega-continua/08-estrategia
 | Surge reclamação durante o teste de desligamento | Religue, registre o dependente, planeje a migração e repita o teste | Avance de degrau |
 | Obrigação legal exige manter dados | Arquive em local conforme, com acesso controlado e expiração | Exclua conforme a política |
 | Dado é útil a outro sistema | Migre ou publique para o substituto antes do desligamento | Arquive ou exclua |
-| Recurso tem risco de segurança (credencial, nome, certificado) | Remova no dia do desligamento definitivo | Agende a limpeza comum com dono e prazo |
+| Recurso tem risco de segurança (credencial, nome, certificado) | Desabilite credenciais no desligamento reversível; revogue e remova tudo no dia da remoção definitiva, nome antes do recurso | Agende a limpeza comum com dono e prazo |
 | Infraestrutura é declarativa | Remova por mudança versionada com plano revisado e proteção contra destruição acidental | Remova manualmente com checklist e registro |
 | Passou o período de espera sem reclamação nem acesso e os donos aprovaram | Remoção definitiva | Estenda o período e investigue os acessos registrados |
 
@@ -238,7 +238,7 @@ retirada "servico-legado":
     motivo: "substituído por servico-novo; custo de manutenção > custo de migração"
     dono: equipe-plataforma
     patrocinador: diretoria-engenharia
-    prazo_desligamento_total: T0 + 20 semanas
+    prazo_desligamento_total: T0 + 22 semanas
     criterio_sucesso: [consumidores_restantes == 0, custo_servico == 0, dados_destinados == true]
 
   descoberta:                          # semanas 1-4, contínua depois
@@ -275,8 +275,8 @@ retirada "servico-legado":
     excluir(demais, replicas, snapshots, backups) apos periodo_de_espera
     remover_de(armazem_analitico, indices, caches)
 
-  remocao_definitiva:                  # semana 20, via processo de mudanca
-    no_dia: [revogar(credenciais, certificados, papeis), remover(entradas_de_nome)]
+  remocao_definitiva:                  # semana 22 (18 + 4 de espera), via processo de mudanca
+    no_dia, em ordem: [remover(entradas_de_nome), revogar_e_apagar(credenciais, certificados, papeis), liberar(recursos)]
     nas_semanas_seguintes: lista_acompanhada[
       remover(codigo, pipelines, ambientes, flags, tarefas, filas, regras_de_rede,
               enderecos, paineis, alertas, escalas, backups, inventario, licencas)]

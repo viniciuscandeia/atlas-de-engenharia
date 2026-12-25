@@ -18,7 +18,7 @@ relacionados: [observabilidade-e-operacao/13-principios-de-alertas, observabilid
 - **Primário**: recebe as páginas primeiro e age.
 - **Secundário (backup)**: recebe a página se o primário não reconhecer no prazo; também pode absorver trabalho de produção não urgente para que o primário só trate páginas. O papel exato varia por time e deve estar escrito.
 - **Política de escalonamento**: sequência e prazos de encaminhamento (primário, secundário, time inteiro, gestão, especialista do serviço).
-- **Incidente (para fins de carga)**: um conjunto de eventos e alertas com a mesma causa raiz. Contar incidentes, não notificações, é a unidade correta de carga.
+- **Incidente (para fins de carga)**: um conjunto de eventos e alertas com o mesmo gatilho. Contar incidentes, não notificações, é a unidade correta de carga.
 - **Orçamento de páginas**: limite acordado de incidentes por turno, tratado como o orçamento de erro é tratado para disponibilidade.
 - **Carga em quantidade e em qualidade**: quantidade é quantos incidentes por turno; qualidade é quanto cada um é acionável, bem documentado e de causa investigada.
 - **Subcarga operacional**: o oposto da sobrecarga. Escala grande demais faz cada pessoa entrar no plantão tão raramente que perde familiaridade com produção e fica insegura quando é chamada.
@@ -54,7 +54,7 @@ relacionados: [observabilidade-e-operacao/13-principios-de-alertas, observabilid
 
 18. **DEVE** conceder ao plantonista autoridade explícita, escrita e sem necessidade de aprovação prévia para mitigar: reverter mudança, desviar ou drenar tráfego, desabilitar funcionalidade, aplicar limite de taxa, adicionar capacidade, reiniciar componentes, pausar processamento em segundo plano e declarar incidente. Porque: aprovação durante a madrugada prolonga o dano; a mitigação rápida costuma ser reversível.
 19. **DEVE** deixar explícito o que exige consulta (ou outra pessoa): ações destrutivas ou irreversíveis, perda de dados, mudanças de segurança e comunicação externa fora do procedimento. Porque: a fronteira clara permite agir rápido dentro dela e com confiança. Ver [Intervenções manuais seguras em produção](./23-intervencoes-manuais-seguras-em-producao.md).
-20. **DEVE** tratar mitigação primeiro e causa raiz depois. Porque: reduzir o impacto ao usuário vem antes de entender o porquê.
+20. **DEVE** tratar mitigação primeiro e investigação das causas depois. Porque: reduzir o impacto ao usuário vem antes de entender o porquê.
 21. **DEVERIA** cobrir a autoridade com runbooks e automação já aprovados ([Runbooks e automação operacional](./19-runbooks-e-automacao-operacional.md)). Porque: autoridade sem procedimento vira hesitação.
 22. **DEVE** responsabilizar o plantonista por páginas abertas até o fim do turno, salvo passagem aceita pelo próximo. Porque: transferência unilateral perde contexto.
 
@@ -69,7 +69,7 @@ relacionados: [observabilidade-e-operacao/13-principios-de-alertas, observabilid
 ### Carga aceitável e medição
 
 28. **DEVE** medir e publicar, por turno, a carga do plantão: incidentes por turno (não notificações), páginas fora do horário comercial, interrupções do sono, tempo gasto em resposta, páginas sem ação possível, páginas sem runbook e páginas reincidentes. Porque: sem número, a sobrecarga vira percepção contestável e o "esquentar a água do sapo" passa despercebido.
-29. **DEVE** adotar um orçamento de páginas por turno. Referências: no máximo 2 incidentes por turno de 12 horas; mediana de páginas por dia igual a 0; mediana acima de 1 por dia indica incidentes demais; menos de 5 tarefas operacionais por dia. Porque: um incidente completo (resposta, causa raiz, correção, postmortem) consome da ordem de 6 horas de trabalho total, então mais de 2 por turno não é tratável com qualidade.
+29. **DEVE** adotar um orçamento de páginas por turno. Referências: no máximo 2 incidentes por turno de 12 horas; mediana de páginas por dia igual a 0; mediana acima de 1 por dia indica incidentes demais. Exemplo de meta complementar: menos de 5 chamados operacionais por dia. Porque: um incidente completo (resposta, análise das causas, correção, postmortem) consome da ordem de 6 horas de trabalho total, então mais de 2 por turno não é tratável com qualidade.
 30. **DEVE** limitar o tempo total em trabalho operacional (plantão mais tarefas) a cerca de metade do tempo do time, e o tempo de plantão a cerca de 25%, preservando o restante para engenharia. Porque: sem tempo de projeto não há como reduzir a carga futura.
 31. **DEVE** revisar a tendência de carga em reunião periódica de saúde de produção (média móvel de poucas semanas) e agir quando o limite for ultrapassado por mais de um período curto. Porque: corrigir cedo custa menos que reverter attrition.
 32. **DEVERIA** colocar cada novo alerta paginável em modo de teste, sem paginar, por cerca de uma semana e prever o consumo do orçamento antes de aprová-lo. Porque: alerta ruidoso novo já nasce consumindo o orçamento.
@@ -241,7 +241,7 @@ Cálculo de saúde do período (mediana e orçamento):
 
 ```
 para cada turno:
-  incidentes = agrupar(paginas, por=causa_raiz)
+  incidentes = agrupar(paginas, por=gatilho)
   noturnas   = contar(paginas onde hora fora do expediente)
 estouro = fracao(turnos com incidentes > 2)
 se estouro > limiar ou mediana(paginas_por_dia) > 1:
@@ -252,7 +252,7 @@ se estouro > limiar ou mediana(paginas_por_dia) > 1:
 
 **Livros**
 
-- Betsy Beyer et al. (orgs.), *Site Reliability Engineering*, cap. 11 "Being On-Call" — https://sre.google/sre-book/being-on-call/ — embasa: limite de 25% do tempo em plantão e 50% em trabalho operacional, tamanho mínimo da escala (8 em local único, 6 por local em dois), primário e secundário, prazos de resposta (5 e 30 min), máximo de 2 incidentes por turno de 12h, compensação com teto, estresse e decisão, sobrecarga e subcarga operacional, devolver o plantão.
+- Betsy Beyer et al. (orgs.), *Site Reliability Engineering*, cap. 11 "Being On-Call" — https://sre.google/sre-book/being-on-call/ — embasa: limite de 25% do tempo em plantão e 50% em trabalho operacional, tamanho mínimo da escala (8 em local único, 6 por local em dois), primário e secundário, prazos de resposta (5 e 30 min), máximo de 2 incidentes por turno de 12h, mediana de 0 e meta de exemplo de menos de 5 chamados por dia, compensação com teto, estresse e decisão, sobrecarga e subcarga operacional, devolver o plantão.
 - Betsy Beyer et al. (orgs.), *The Site Reliability Workbook*, cap. 8 "On-Call" — https://sre.google/workbook/on-call/ — embasa: tamanho de escala por local, turnos de 12h, orçamento de páginas, qualidade da carga, modo de teste de alertas, tempo de resposta por impacto, treinamento, acompanhamento (shadowing), simulações com incidentes reais, segurança psicológica, sobrecarga, passagem de turno, agendamento e trocas, compensação proporcional.
 - David Blank-Edelman (org.), *Seeking SRE*, e Jeffery Smith, *Operations Anti-Patterns, DevOps Solutions* (não abertos: citados por conhecimento consolidado, capítulos sobre plantão e cultura operacional; a regra sobre quem opera o que constrói, a sobrecarga e a compensação está confirmada em fonte aberta acima, no blog de gestores e nos dois capítulos acima).
 

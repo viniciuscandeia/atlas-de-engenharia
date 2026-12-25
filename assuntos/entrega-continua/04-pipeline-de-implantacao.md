@@ -86,9 +86,9 @@ relacionados: [entrega-continua/01-fundamentos-de-entrega-continua, entrega-cont
 36. **DEVE** projetar cada etapa para ser **idempotente**: executar duas vezes com as mesmas entradas deixa o sistema no mesmo estado que executar uma vez. Porque: falhas intermitentes e reexecuções são normais; sem idempotência cada nova tentativa é um risco.
 37. **DEVE** projetar etapas para serem **reentrantes** após falha parcial: ao reiniciar, a etapa descobre o estado atual (o que já foi feito) e continua ou refaz com segurança, em vez de assumir ponto de partida limpo. Porque: queda do agente no meio de uma implantação deixa estado parcial.
 38. **DEVE** expressar etapas de implantação como "levar o alvo ao estado desejado X" (declarativo) e não "executar a sequência A, B, C" (imperativo cumulativo). Porque: o estado desejado é naturalmente idempotente; sequências cumulativas duplicam efeitos.
-39. **DEVE** impedir que duas execuções alterem **o mesmo alvo** simultaneamente: exclusão mútua por alvo (ambiente, serviço) com bloqueio que expira e é liberado por quem o detém, ou fila serial por alvo. Porque: duas implantações concorrentes no mesmo alvo produzem estado indefinido.
-40. **DEVE** tornar a ordem de execuções previsível por alvo: uma execução mais antiga nunca sobrescreve uma mais nova (comparar versão ou número de sequência antes de aplicar, recusar regressão acidental). Porque: execuções atrasadas ou reexecutadas podem implantar versão velha sobre a nova.
-41. **DEVERIA** registrar o estado de cada etapa de forma durável (iniciada, concluída, versão aplicada) fora do agente de execução. Porque: o agente é descartável; o estado precisa sobreviver a ele.
+39. **DEVE** impedir que duas execuções alterem **o mesmo alvo** simultaneamente: fila serial por alvo (ambiente, serviço) ou exclusão mútua com trava que expira, renovada ou mais longa que o pior caso da etapa e liberada só por quem ainda a detém. Como o dono pode pausar além da validade, toda escrita no alvo leva o token crescente da trava e o alvo recusa token menor (ver [travas distribuídas e tokens](../concorrencia-e-estado/12-locks-distribuidos-leases-e-fencing-tokens.md)). Porque: duas implantações concorrentes no mesmo alvo produzem estado indefinido, e o prazo sozinho não impede que o dono antigo escreva depois do novo.
+40. **DEVE** tornar a ordem de execuções previsível por alvo: uma execução mais antiga nunca sobrescreve uma mais nova. Compare o número de sequência da **intenção de implantar** (crescente por serviço e ambiente, emitido uma vez por execução), nunca a versão do artefato: a reversão é uma intenção nova, com sequência maior e artefato mais antigo. Execução superada **encerra por inteiro**, sem avançar para as ondas seguintes. Porque: execuções atrasadas podem implantar versão velha sobre a nova; comparar a versão do artefato recusaria a própria reversão; e seguir adiante levaria à onda seguinte um artefato que a onda anterior não provou.
+41. **DEVERIA** registrar o estado de cada etapa de forma durável (iniciada, concluída com fumaça aprovada, falhou, artefato e configuração aplicados) fora do agente de execução. O atalho "já aplicado" só vale contra um registro de conclusão, nunca contra a versão lida no alvo. Porque: o agente é descartável; e uma queda entre aplicar e verificar deixa a versão nova no alvo sem verificação.
 42. **DEVERIA** usar chaves de idempotência para ações com efeito externo não repetível (criação de recurso, notificação), derivadas de (execução, etapa, alvo). Porque: a segunda tentativa reconhece a primeira.
 43. **DEVE** limpar ou reinicializar o ambiente de execução a cada execução (agentes efêmeros, diretório de trabalho limpo) ou provar que o estado residual não influencia o resultado. Porque: resíduo entre execuções causa resultados que dependem de histórico.
 44. **EVITAR** etapas que apagam e recriam recurso compartilhado como forma de "reiniciar". Porque: abrem janela de indisponibilidade e não são seguras sob concorrência.
@@ -133,7 +133,7 @@ relacionados: [entrega-continua/01-fundamentos-de-entrega-continua, entrega-cont
 71. **DEVERIA** ter ambiente de pré-produção com configuração de produção, sem tráfego de clientes, de uso exclusivo do time dono do serviço. Porque: prova que código e configuração se comportam igual em produção sem risco para clientes e sem interferência de terceiros (ver [infraestrutura-e-runtime](../infraestrutura-e-runtime/)).
 72. **DEVERIA** entrar na produção a qualquer momento: novas mudanças podem iniciar a fase de produção sem esperar lote. Porque: lotes pequenos reduzem risco e facilitam diagnóstico.
 73. **DEVERIA** promover em ondas de exposição crescente, com tempo de observação e critérios automáticos entre elas (ver [08](./08-estrategias-de-implantacao.md) e [09](./09-entrega-progressiva-e-verificacao-pos-implantacao.md)), e exigir antes de cada onda que os alarmes de saúde estejam limpos. Porque: limita o raio de impacto e usa a produção como estágio final de verificação.
-74. **DEVE** ter caminho de reversão automatizado para o artefato anterior, exercitado pelo próprio pipeline (ver [12](./12-rollback-e-roll-forward.md)). Porque: a promoção só é segura se a retirada também for.
+74. **DEVE** ter caminho de reversão automatizado para o artefato anterior, exercitado pelo próprio pipeline (ver [12](./12-rollback-e-roll-forward.md)). A reversão abre uma intenção nova (regra 40) e percorre todas as ondas do ambiente, inclusive as que a versão ruim ainda não alcançou. Porque: a promoção só é segura se a retirada também for, e uma execução antiga retomada depois da reversão precisa ser recusada em qualquer onda.
 
 ### Visibilidade e propriedade
 
@@ -157,7 +157,7 @@ relacionados: [entrega-continua/01-fundamentos-de-entrega-continua, entrega-cont
 | Aprovação manual é sempre "sim" | Remover e automatizar o critério | Manter apenas se houver rejeições reais e relevantes |
 | Falha parece de infraestrutura do pipeline | Reexecutar a etapa (se idempotente) com limite e registro | Tratar como falha da mudança |
 | Teste falha de forma intermitente | Quarentena com item de correção, dono e prazo | Nunca reexecutar até passar sem registrar |
-| Duas execuções podem atingir o mesmo alvo | Exclusão mútua ou fila serial por alvo, com checagem de versão | Aceitar concorrência só se o alvo for particionado sem sobreposição |
+| Duas execuções podem atingir o mesmo alvo | Fila serial ou exclusão mútua com token por alvo, e checagem da sequência da intenção | Aceitar concorrência só se o alvo for particionado sem sobreposição |
 | Repositório único com muitos componentes e grafo de dependências declarado | Construção seletiva por impacto + execução completa periódica | Pipeline completo, se o repositório for pequeno e o tempo for aceitável |
 | Mudança em código compartilhado, ferramenta de build ou pipeline | Construção completa | Seletiva para o restante |
 | Muitos repositórios, um por serviço | Pipeline por serviço, contratos testados entre serviços | Pipeline integrado só para componentes que realmente se implantam juntos |
@@ -184,7 +184,7 @@ relacionados: [entrega-continua/01-fundamentos-de-entrega-continua, entrega-cont
 - [ ] O procedimento de implantação é o mesmo em todos os ambientes.
 - [ ] Verificação de fumaça após cada implantação em cada ambiente.
 - [ ] Cada etapa é idempotente e reentrante; estado persistido fora do agente.
-- [ ] Exclusão mútua ou fila serial por alvo, e checagem de versão para evitar regressão por execução atrasada.
+- [ ] Fila serial ou exclusão mútua com token por alvo; checagem da sequência da intenção, que recusa execução atrasada e aceita reversão.
 - [ ] Política de falhas: classes (mudança, infraestrutura, teste instável), repetições limitadas e timeouts.
 - [ ] Pipeline definido como código versionado, com passos executáveis fora do servidor de automação.
 - [ ] Plano de caminho crítico: orçamento de tempo, paralelização e cache endereçado por conteúdo.
@@ -221,7 +221,7 @@ relacionados: [entrega-continua/01-fundamentos-de-entrega-continua, entrega-cont
 | Reexecutar até ficar verde | Classificar a falha; quarentena e correção do teste instável |
 | Etapas que só funcionam do estado "limpo" e quebram na segunda execução | Reescrever como "levar ao estado desejado"; tornar idempotente e reentrante |
 | Duas implantações simultâneas no mesmo ambiente produzem estado misto | Exclusão mútua ou fila serial por alvo |
-| Execução antiga reaplicada e sobrescreve versão mais nova | Checar versão/sequência antes de aplicar; recusar regressão acidental |
+| Execução antiga reaplicada e sobrescreve versão mais nova | Checar a sequência da intenção antes de aplicar; encerrar a execução superada. A reversão entra como intenção nova |
 | Lógica de entrega só em formulários da ferramenta de automação | Pipeline como código versionado; passos como scripts versionados |
 | Procedimento de implantação diferente na produção | Mesmo procedimento em todos os ambientes; só a configuração muda |
 | Aprovações manuais em fila antes de cada ambiente | Automatizar critérios; aprovação humana apenas onde há julgamento |
@@ -274,28 +274,47 @@ pipeline "servico-pedidos":
 
   estagio "producao-onda-1":
     antes: exigir(alarme_agregado == "ok") e dentro_da_janela_permitida()
-    implantar(artefato.id, config: config_do("producao"), alvo: onda_1)
-    observar(minimo_de_amostras: N, tempo_minimo: T) com reversao_automatica(alarmes)
-    portao: observacao_limpa
+    intencao = abrir_intencao("servico-pedidos", "producao", artefato, config_do("producao"))
+                                      # emitida uma vez; a reexecução reusa a mesma
+    r = implantar(intencao, alvo: onda_1)
+    se r == superada: encerrar_execucao("superada")        # não segue para a onda 2
+    se r == falhou:   reverter("servico-pedidos", "producao"); encerrar_execucao("falhou")
+    observar(minimo_de_amostras: N, tempo_minimo: T)       # só vale enquanto a onda segue nesta intenção
+    portao: observacao_limpa          # superada no meio: encerrar; alarme, ou sem dados até o prazo: reverter
 
-  estagio "producao-onda-2": ...      # mesmo esqueleto, alvo maior
+  estagio "producao-onda-2": ...      # mesmo esqueleto e mesma intenção, alvo maior
 
 # Etapa de implantação: idempotente, reentrante, exclusiva por alvo
 
-funcao implantar(artefato_id, config, alvo):
-  adquirir_trava(alvo, dono: id_da_execucao, validade: 30min)   # exclusão mútua
+# intencao = { sequencia, artefato, config }
+# sequencia: ordem das intenções. token: posse da trava. Uma reexecução mantém a sequência e recebe token novo.
+
+funcao implantar(intencao, alvo):
+  token = adquirir_trava(alvo, dono: id_da_execucao, validade: V)   # V > LIMITE_APLICAR + LIMITE_FUMACA
   tente:
-    atual = ler_versao_implantada(alvo)                          # descobre o estado real
-    se atual.versao_de_sequencia > artefato.sequencia:           # nunca regride por execução atrasada
-       registrar("ignorado: alvo ja tem versao mais nova"); retornar ok
-    se atual.artefato_id == artefato_id e atual.config == hash(config):
-       registrar("ja aplicado"); retornar ok                     # idempotente
-    verificar_resumo(artefato_id) == artefato.resumo             # integridade
-    levar_ao_estado_desejado(alvo, artefato_id, config)          # declarativo
-    executar_fumaca(alvo)
-    registrar_estado(alvo, artefato_id, hash(config), execucao)  # durável, fora do agente
+    # atômico e durável no alvo: recusa token menor; recusa sequência menor que a maior já vista;
+    # aceita sequência igual (reexecução) e guarda as duas
+    se alvo.assumir(token, intencao.sequencia) == recusada:
+       registrar("superada"); retornar superada
+    ultimo = ultimo_registro(alvo)                               # durável, fora do agente
+    se ultimo.situacao == "concluida" e ultimo.artefato == intencao.artefato.id
+       e ultimo.config == hash(intencao.config):
+       retornar ok                                               # aplicado E verificado
+    exigir(resumo_calculado(intencao.artefato.id) == intencao.artefato.resumo)   # integridade
+    registrar_estado(alvo, intencao, "iniciada", token)          # queda daqui em diante: reaplica e verifica
+    levar_ao_estado_desejado(alvo, intencao, token, limite: LIMITE_APLICAR)      # declarativo
+    se executar_fumaca(alvo, limite: LIMITE_FUMACA) != ok:       # sem resposta também não é ok
+       registrar_estado(alvo, intencao, "falhou", token); retornar falhou
+    registrar_estado(alvo, intencao, "concluida", token)
+    retornar ok
   finalmente:
-    liberar_trava(alvo, dono: id_da_execucao)
+    liberar_trava(alvo, token)                                   # sem efeito se a trava já é de outro
+
+funcao reverter(servico, ambiente):
+  bom  = ultima_liberacao_observada_limpa(servico, ambiente)     # artefato e configuração anteriores
+  nova = abrir_intencao(servico, ambiente, bom.artefato, bom.config)   # sequência maior, artefato antigo
+  para cada onda em todas_as_ondas(ambiente):                    # também as ainda não alcançadas
+     se implantar(nova, onda) != ok: acionar_plantao(onda)
 
 # Política de falhas do próprio pipeline
 

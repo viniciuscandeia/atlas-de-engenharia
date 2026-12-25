@@ -33,12 +33,12 @@ Os quatro princípios reconhecidos para esse modelo:
 ### Modelo de implantação
 
 1. **DEVE** descrever o estado desejado de cada ambiente em um documento declarativo versionado, com histórico completo e autoria rastreável. Porque: o documento é a fonte única de verdade, a trilha de auditoria e o ponto de reversão.
-2. **DEVE** tornar o estado desejado a única interface de mudança do ambiente: toda alteração é um commit no armazém, nunca um comando manual no ambiente. Porque: alteração por fora cria desvio invisível e invalida a reversão.
+2. **DEVE** tornar o estado desejado a única interface de mudança do ambiente: toda alteração é um commit no armazém, nunca um comando manual no ambiente. Isso inclui a reversão automática: ela deixa no armazém um commit de reversão ou a marca durável de que aquele commit foi reprovado. Porque: alteração por fora cria desvio invisível e invalida a reversão, e o laço reaplicaria o commit ruim na volta seguinte.
 3. **DEVERIA** preferir agente de reconciliação por pull a pipeline com credencial de escrita no ambiente. Porque: o ambiente não expõe interface de escrita à rede do pipeline, a superfície de ataque cai e o agente continua corrigindo desvio entre execuções do pipeline.
 4. **DEVE** separar o armazém de estado de implantação do repositório de código da aplicação quando houver mais de um ambiente ou mais de um time operando. Porque: permite política de acesso, revisão e ritmo próprios, e evita que build dispare implantação por efeito colateral.
 5. **DEVE** fazer o pipeline de integração terminar publicando um artefato imutável e propondo (por mudança revisável) a nova referência de versão no armazém de estado. Porque: build e implantação passam a ter fronteira nítida e cada promoção fica registrada.
 6. **DEVE** referenciar artefatos por identificador imutável (resumo criptográfico ou versão fixa), nunca por rótulo mutável. Porque: rótulo mutável quebra a garantia de que o declarado é o que roda.
-7. **EVITAR** deixar o agente aplicar mudança sem observação de saúde. Porque: reconciliação cega converte um commit ruim em propagação automática ruim.
+7. **EVITAR** deixar o agente aplicar mudança sem observação de saúde. Porque: reconciliação cega converte um commit ruim em propagação automática ruim. Falta de dado de saúde não é saúde: o commit só vira "aprovado" depois de observação positiva, contada a partir do momento em que o ambiente chegou a ele.
 8. **EVITAR** estado desejado que dependa de valores externos mutáveis no momento da avaliação (consulta de rede, relógio, reserva de recurso). Porque: avaliação não hermética produz resultados diferentes a cada execução e torna a reversão não confiável.
 
 ### Promoção entre ambientes
@@ -61,11 +61,11 @@ Os quatro princípios reconhecidos para esse modelo:
 
 19. **DEVE** versionar toda configuração de produção, inclusive a alterada por interface ou API, com autor, motivo e estado resultante registrados. Porque: sem histórico não há reversão confiável nem análise de incidente.
 20. **DEVE** submeter toda mudança de configuração, flag, limite, regra e dado de referência ao mesmo rigor de revisão por par que o código. Porque: o poder de causar interrupção é equivalente.
-21. **DEVE** validar a configuração antes da propagação: sintaxe, esquema, rejeição de campos desconhecidos, limites de tamanho e faixa, regras semânticas do domínio (unidades, referências existentes), e executar as mesmas verificações no pré-commit e no pipeline. Porque: a maioria dos erros de configuração é detectável estaticamente a custo quase nulo.
+21. **DEVE** validar a configuração antes da propagação: sintaxe, esquema, rejeição de campos fora do esquema versionado junto da configuração, limites de tamanho e faixa, regras semânticas do domínio (unidades, referências existentes), e executar as mesmas verificações no pré-commit e no pipeline. A rejeição de campo desconhecido vale **antes** da publicação, não no consumidor em execução. Porque: a maioria dos erros de configuração é detectável estaticamente a custo quase nulo.
 22. **DEVE** tratar arquivos de configuração e dados gerados por outro sistema como entrada não confiável, com validação igual à de entrada de usuário. Porque: um gerador que muda de comportamento (por permissão, esquema ou volume) propaga o defeito a toda a frota sem barreira.
 23. **DEVE** propagar mudança de configuração em etapas (uma instância, uma célula, uma região, o restante) com tempo de observação entre etapas e avaliação automática de saúde. Porque: é o único meio de descobrir o erro com blast radius pequeno.
-24. **DEVE** associar reversão automática a sinal de saúde (taxa de falha, latência, erros em log, falha de leitura da própria configuração). Porque: reversão manual depende de detecção humana, que é lenta durante propagação em segundos.
-25. **DEVE** garantir que o consumidor rejeite configuração inválida mantendo a última válida conhecida, em vez de falhar ou parar de processar. Porque: limite rígido sem tratamento transforma entrada ruim em queda; configuração corrompida deve cair para um padrão seguro conhecido.
+24. **DEVE** associar reversão automática a sinal de saúde (taxa de falha, latência, erros em log, falha de leitura da própria configuração). A reversão volta ao último commit **aprovado**, registra o reprovado antes de agir e não o tenta de novo sem commit novo (mesmo limite de [12](./12-rollback-e-roll-forward.md), regra 26). Porque: reversão manual depende de detecção humana, que é lenta durante propagação em segundos.
+25. **DEVE** garantir que o consumidor rejeite configuração inválida mantendo a última válida conhecida, em vez de falhar ou parar de processar, e que **ignore, com alerta visível,** campos que desconhece, rejeitando só o que viola o que ele conhece (é a alternativa admitida em [configuração em runtime](../infraestrutura-e-runtime/13-configuracao-em-runtime.md), regra 10). Porque: durante a troca, a versão antiga recebe chaves criadas para a nova e, se as rejeitasse, congelaria na configuração anterior; limite rígido sem tratamento transforma entrada ruim em queda; configuração corrompida deve cair para um padrão seguro conhecido.
 26. **DEVE** manter canal de propagação único e uniforme para configuração e código, ou proibir canais "rápidos" sem etapas. Porque: o atalho global é o que o incidente recorrente usa; a mudança "pequena" ou "só de desativação" é a que mais evita o rigor.
 27. **DEVERIA** tornar a configuração hermética: a avaliação produz o mesmo resultado em qualquer lugar e momento, sem consultar recursos mutáveis. Porque: reverter configuração que depende de estado externo não restaura o comportamento anterior.
 28. **DEVERIA** manter interface de autoria de alto nível separada dos dados estáticos que o sistema consome, gerando os dados por compilação determinística revisável. Porque: permite análise, validação e múltiplas interfaces sem acoplar o formato ao interno do sistema.
@@ -87,7 +87,7 @@ Os quatro princípios reconhecidos para esse modelo:
 | Há mais de um ambiente e se exige auditoria e reversão simples | Estado desejado versionado com agente de reconciliação por pull | Pipeline imperativo, mas com o mesmo documento versionado como entrada e verificação periódica de desvio |
 | O ambiente-alvo não aceita agente próprio (legado, rede isolada) | Push controlado, executado por um único ator, idempotente, lendo o estado desejado versionado | Agente leve que apenas reporta desvio |
 | Time único, um ambiente, baixa frequência | Repositório único com diretório de estado separado do código | Separar em dois repositórios quando surgirem políticas de acesso ou ritmos distintos |
-| Mudança de código precisa levar junto mudança de estado (nova configuração obrigatória) | Duas mudanças ordenadas: primeiro a configuração compatível com o código antigo e o novo, depois o código | Mudança única apenas se a configuração for embutida no artefato |
+| Mudança de código precisa levar junto mudança de estado (nova configuração obrigatória) | Duas mudanças ordenadas: primeiro esquema e configuração com a chave nova, que o código antigo ignora; depois o código. Chave que o código novo exige segue as três fases de [10](./10-compatibilidade-entre-versoes-durante-a-implantacao.md) | Mudança única apenas se a configuração for embutida no artefato |
 | Desvio detectado em recurso sem estado | Corrigir automaticamente | Em recurso com estado ou sob mitigação humana: alertar e exigir decisão |
 | Configuração muda com frequência alta e baixo risco isolado (flags, limites) | Mesmo pipeline escalonado, com etapas mais curtas e tempo de observação proporcional | Nunca um canal sem etapas |
 | Configuração é avaliada em tempo de build | Reavaliar e reimplantar para mudar; ganho em reversão e reprodutibilidade | Avaliação em tempo de execução só com validação, versionamento e propagação escalonada equivalentes |
@@ -133,6 +133,7 @@ Os quatro princípios reconhecidos para esse modelo:
 
 | Sinal observável | Correção |
 |---|---|
+| Ambiente alterna entre a versão ruim e a anterior a cada volta do reconciliador | Marcar o commit como reprovado no armazém antes de reverter; uma tentativa por commit; aplicar o último aprovado |
 | Pipeline com credencial de escrita de produção e comandos em sequência fixa | Mover o estado para documento declarativo e aplicar por agente de reconciliação |
 | Operador altera o ambiente manualmente e ninguém sabe o que difere do declarado | Reconciliação contínua com alerta de desvio e política de correção por classe |
 | Agente desfaz, em minutos, a mitigação feita à mão durante incidente | Modo de emergência auditado, com expiração, e conversão posterior em commit |
@@ -194,13 +195,37 @@ Laço do reconciliador:
 
 ```
 a cada intervalo, e a cada novo commit:
-  desejado = ler(armazem, ambiente)
-  real     = observar(ambiente)
-  se desejado == real: continuar
-  se recurso.politica == "alertar": emitir(desvio); continuar
   se ambiente.em_emergencia(recurso): continuar
-  aplicar(diferenca(desejado, real))
-  se saude(etapa) piora: reverter_para(commit_anterior)
+  desejado = ler(armazem, ambiente)              # commit mais recente
+  situacao = armazem.situacao(desejado, ambiente)   # nova, em_teste, aprovado ou reprovado; durável
+  se situacao == reprovado:
+     alertar_dono_uma_vez(desejado)
+     desejado = armazem.ultimo_aprovado(ambiente)
+     se desejado == nulo: suspender(recurso); acionar_plantao(); continuar   # não há para onde voltar
+     situacao = aprovado
+  real = observar(ambiente)
+  se recurso.politica == "alertar":
+     se desejado != real: emitir(desvio)
+     continuar
+  se situacao == nova:
+     armazem.marcar(desejado, ambiente, em_teste, inicio = agora())   # antes de aplicar
+  se desejado != real:
+     armazem.limpar_convergencia(desejado, ambiente)                  # a observação recomeça
+     aplicar(diferenca(desejado, real))                               # também corrige desvio
+  se situacao == aprovado: continuar
+  # a observação conta de quando o ambiente chegou ao desejado, não de antes de aplicar:
+  # senão uma queda ou aplicação lenta aprovaria o commit com a saúde da versão anterior
+  se armazem.convergiu_em(desejado, ambiente) == nulo e observar(ambiente) == desejado:
+     armazem.marcar_convergencia(desejado, ambiente, agora())         # durável
+  t0 = armazem.convergiu_em(desejado, ambiente)
+
+  s = SEM_DADOS se t0 == nulo senao saude(ambiente, desde = t0)       # OK, PIOR ou SEM_DADOS
+  se s == OK e observacao_minima_cumprida(desde = t0):
+     armazem.marcar(desejado, ambiente, aprovado)
+  senao se s == PIOR ou agora() - armazem.inicio(desejado) > LIMITE_TOTAL:   # aplicar + observar
+     armazem.marcar(desejado, ambiente, reprovado)                    # antes de reverter
+     # a reversão acontece pelo ramo "reprovado", nesta volta ou depois de uma queda
+     reconciliar_de_novo_agora()
 ```
 
 Propagação de mudança de configuração (mesmo caminho do código):
@@ -208,18 +233,20 @@ Propagação de mudança de configuração (mesmo caminho do código):
 ```
 mudanca = commit(configuracao)
 validar(mudanca):                          # pré-commit e pipeline
-  esquema, campos_desconhecidos, faixas, tamanho_maximo, regras_do_dominio
+  esquema, campos_fora_do_esquema_versionado, faixas, tamanho_maximo, regras_do_dominio
 revisar(mudanca): par aprova
 etapas = [uma_instancia, uma_celula, uma_regiao_baixa_carga, demais_regioes_em_ondas]
 para cada etapa em etapas:
   aplicar(mudanca, etapa)
-  observar(etapa, minimo_trafego, tempo_de_observacao)
-  se alarme(etapa) ou consumidor_rejeitou(mudanca):
-     reverter(todas_as_etapas_aplicadas)   # automático
+  r = observar(etapa, minimo_trafego, tempo_de_observacao, tempo_maximo)
+  se r != LIMPA ou consumidor_rejeitou(mudanca):   # alarme, ou sem dados até o tempo máximo
+     marcar(mudanca, reprovada)            # durável, antes de reverter; retomada após queda não reaplica
+     reverter(todas_as_etapas_aplicadas)   # automático, para a última configuração aprovada
      pausar_e_chamar_dono
      parar
 consumidor.ao_receber(config):
-  se invalida(config): manter(ultima_valida); alertar
+  alertar_se_houver(campos_desconhecidos(config))   # ignora com alerta, não rejeita
+  se viola(config, o_que_este_codigo_conhece): manter(ultima_valida); alertar
 ```
 
 Regra de limite de variação para dado gerado:

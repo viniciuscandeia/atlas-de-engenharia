@@ -110,7 +110,7 @@ Memória e disco locais podem servir de espaço de trabalho **dentro de uma úni
 ### Tarefas em andamento e agendamentos
 
 - **Tarefa assíncrona:** o identificador, o estado e o resultado ficam em armazenamento durável; qualquer instância responde à consulta de status. O trabalho em si vai por fila, não por thread do processo que recebeu a requisição (ver [mensageria e processamento assíncrono](../mensageria-e-processamento-assincrono/)).
-- **Agendamento periódico:** temporizador em memória de cada instância gera N execuções. Opções: agendador externo único que enfileira a tarefa; ou eleição de líder/trava distribuída com expiração para que só uma instância execute; ou tarefa idempotente que tolera execução duplicada. Preferir quem enfileira e consumidores idempotentes.
+- **Agendamento periódico:** temporizador em memória de cada instância gera N execuções. Opções: agendador externo único que enfileira a tarefa; ou eleição de líder/trava distribuída com expiração, que **reduz** a duplicação mas não a elimina (a trava pode vencer com o detentor pausado e ainda ativo); ou tarefa idempotente que tolera execução duplicada. Preferir quem enfileira e consumidores idempotentes.
 - **Processamento que precisa de continuidade (checkpoint):** gravar o ponto de progresso fora da instância; quem assumir retoma dele.
 
 ### Conexões de longa duração
@@ -158,7 +158,7 @@ Externalizar não é grátis:
 7. **DEVE** enviar uploads grandes direto ao armazenamento de objetos, com credencial temporária e restrita, e guardar o estado de uploads em partes fora da instância. Porque: tira volume do caminho da aplicação e impede que o upload fique preso a uma instância.
 8. **DEVE** gravar arquivos gerados em armazenamento compartilhado e devolver referência. Porque: a requisição de download pode cair em outra instância.
 9. **DEVE** rastrear tarefas assíncronas (identificador, estado, resultado) em armazenamento durável consultável por qualquer instância. Porque: a consulta de status e a retomada após falha não podem depender do processo que iniciou a tarefa.
-10. **DEVE** garantir execução única (ou idempotente) de agendamentos periódicos em ambiente com várias instâncias, por agendador externo, trava com expiração ou idempotência. Porque: temporizador por instância gera execuções duplicadas.
+10. **DEVE** garantir **efeito** único de agendamentos periódicos em ambiente com várias instâncias: agendador externo ou trava com expiração para reduzir execuções repetidas, e efeito idempotente ou token de cerca verificado pelo recurso na gravação para a correção. Trava usada só para eficiência pode dispensar o token, desde que o texto do projeto diga isso e a gravação continue condicional. Porque: temporizador por instância gera execuções duplicadas, e trava ou fila sozinhas não impedem a segunda execução. Ver [locks distribuídos](../concorrencia-e-estado/12-locks-distribuidos-leases-e-fencing-tokens.md) e [a ilusão do exactly-once](../sistemas-distribuidos-e-consistencia/18-ilusao-do-exactly-once.md).
 11. **DEVE** limitar taxa, contar tentativas e coordenar cotas em armazenamento compartilhado quando o limite precisar valer globalmente, ou documentar que o limite é por instância. Porque: limite local vira N vezes o limite real e zera a cada reinício.
 12. **DEVE** separar, em serviços de conexão persistente, estado de conexão (local, reconstruível) de estado de sessão (externo). Porque: permite reconectar em qualquer instância e retomar.
 13. **DEVE** usar recuo exponencial com jitter na reconexão de clientes. Porque: evita reconexão em massa simultânea após queda ou implantação.
@@ -187,7 +187,7 @@ Externalizar não é grátis:
 | Cache local acelera leitura frequente | Cache descartável: limite de tamanho, expiração curta, fonte externa | Cache distribuído se a divergência entre instâncias for inaceitável |
 | Upload grande | Envio direto ao armazenamento com credencial temporária; estado de partes externo | Proxy pela aplicação com streaming, sem gravar em disco local |
 | Tarefa longa disparada por requisição | Fila + registro de estado durável; devolver identificador | Execução síncrona só se curta e dentro do orçamento de latência |
-| Tarefa periódica com várias instâncias | Agendador externo que enfileira; consumidores idempotentes | Trava distribuída com expiração (renovável) para eleger executor |
+| Tarefa periódica com várias instâncias | Agendador externo que enfileira; consumidores idempotentes | Trava distribuída com expiração (renovável) para eleger executor, mais efeito idempotente ou token de cerca na gravação |
 | Conexão persistente com mensagens entre usuários em instâncias diferentes | Barramento de publicação/assinatura + armazenamento durável para o que não pode ser perdido | Afinidade por conexão e estado compartilhado mínimo, se o volume for pequeno |
 | Estado quente em memória por exigência de latência | Partição por chave com dono único e estado durável de origem | Réplicas com protocolo de consenso; só se o custo for justificado |
 | Requisito de limite de taxa global | Contador em armazenamento compartilhado (ou serviço de cota) | Limite local aceito como aproximação, dividido pelo número de instâncias, com margem |
@@ -235,7 +235,7 @@ Externalizar não é grátis:
 | Download falha "às vezes" (404 intermitente) | Arquivo gerado em disco local; gravar em armazenamento compartilhado |
 | Upload em partes falha quando a segunda parte cai em outra instância | Estado das partes fora da instância |
 | Consulta de status de tarefa devolve "não encontrado" aleatoriamente | Estado da tarefa em memória; registrar em armazenamento durável |
-| Rotina periódica executa N vezes (e-mails duplicados, cobranças duplicadas) | Agendador único externo, trava com expiração ou idempotência |
+| Rotina periódica executa N vezes (e-mails duplicados, cobranças duplicadas) | Efeito idempotente (chave por janela verificada no destino); agendador externo ou trava com expiração só para reduzir repetição |
 | Limite de taxa "não funciona" depois de escalar | Contador local; usar armazenamento compartilhado ou dividir a cota |
 | Reinício da instância gera avalanche de reconexões e picos no armazenamento | Recuo exponencial com jitter; partida escalonada; aquecimento controlado |
 | Sessões acumulam até esgotar o armazenamento de sessão | Expiração por tempo; limitar tamanho; limpeza |
@@ -286,8 +286,16 @@ gerarRelatorio(pedido):
 # 4) Agendamento: um agendador externo enfileira; consumidores são idempotentes.
 agendador.cadaHora -> fila.publicar({tipo: "enviarResumo", janela: horaCheia()})
 consumidor(msg):
-    se enviados.jaProcessou(msg.janela): retornar         # idempotência por chave
-    enviarResumo(msg.janela); enviados.marcar(msg.janela)
+    dono = id_unico()
+    r = enviados.reivindicar(msg.janela, dono, prazo = 5min)   # uma operação atômica; reivindica também se venceu
+    se r == CONCLUIDO: confirmar(msg); retornar
+    se r == EM_CURSO:  devolver(msg, atraso = 1min); retornar  # não confirmar: o dono pode morrer
+    enviarResumo(msg.janela, chaveIdempotencia = "resumo:" + msg.janela)   # o DESTINO descarta repetição
+    enviados.concluir(msg.janela, dono)                        # só vale se ainda for o dono; senão, ignora
+    confirmar(msg)
+# A reivindicação é uma trava que vence: evita trabalho repetido, não garante envio único. Dono pausado além do
+# prazo, ou queda entre enviar e concluir, repete o envio; quem o torna único é a chave no destino.
+# Destino sem chave de idempotência: aceitar "ao menos uma vez" por escrito.
 
 # 5) Limite de taxa global
 permitir(usuario):
@@ -314,7 +322,7 @@ durante a sequência:
     matar uma instância aleatória após cada passo         # perda de estado local
     escalar de 3 para 6 e voltar para 3                   # nova instância recebe tráfego
     reiniciar todas em rolagem                            # sessão e tarefas sobrevivem
-verificar: nenhum passo falhou; resposta idêntica; nenhuma tarefa perdida; nenhuma execução duplicada
+verificar: nenhum passo falhou; resposta idêntica; nenhuma tarefa perdida; nenhum efeito duplicado no destino
 ```
 
 ## Referências

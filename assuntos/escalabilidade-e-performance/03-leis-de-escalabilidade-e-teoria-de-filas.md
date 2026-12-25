@@ -118,7 +118,9 @@ Com c = 1, C = ρ e Wq = ρ/(μ − λ) (M/M/1). Efeito econômico: **com a mesm
 | 0,80 | 4,0 | 1,78 | 0,55 | 0,20 | 0,06 |
 | 0,90 | 9,0 | 4,26 | 1,52 | 0,67 | 0,28 |
 
-Maior ρ para manter Wq ≤ S (espera média não superior ao serviço): c = 1 → 0,50; c = 2 → 0,71; c = 5 → 0,86; c = 10 → 0,93; c = 20 → 0,96; c = 50 → 0,98. A maior parte do ganho aparece em pools pequenos a moderados, não só em escala enorme.
+Maior ρ para manter Wq ≤ S (espera média não superior ao serviço): c = 1 → 0,50; c = 2 → 0,71; c = 5 → 0,86; c = 10 → 0,93; c = 20 → 0,96; c = 50 → 0,98. A maior parte do ganho aparece em pools pequenos a moderados, não só em escala enorme. São valores para o pool **íntegro**, não alvos de operação: com c ≥ 10 nesses valores, perder um único servidor leva ρ a 1 ou mais e a fila cresce sem limite.
+
+**Alvo que sobrevive à falha.** Perder x de c servidores com a mesma carga leva ρ a ρ·c/(c − x). Logo ρ_alvo ≤ ρ_meta(c − x)·(c − x)/c. Para Wq ≤ S e x = 1: c = 2 → 0,25; c = 5 → 0,67; c = 10 → 0,83; c = 20 → 0,91; c = 50 → 0,96. Se o maior domínio de falha derruba mais de um servidor, use esse x: com c = 12 em três zonas (x = 4), o alvo é 0,61. Alvo alto em pool grande também tolera menos erro de previsão: partindo de Wq = S, 5% a mais de carga leva Wq a cerca de 3·S com c = 10 e à instabilidade com c = 20 ou 50.
 
 ### Fila única × filas por servidor
 Filas independentes por servidor (cada requisição fixa o servidor ao chegar) deixam servidores ociosos enquanto outros acumulam fila: equivale a c filas M/M/1, bem pior que um M/M/c com o mesmo ρ. Por isso balanceamento com fila compartilhada ou despacho para o menos carregado supera atribuição aleatória/rotativa quando o tamanho do trabalho varia (ver [13-balanceamento-de-carga](./13-balanceamento-de-carga.md)).
@@ -146,7 +148,7 @@ Filas independentes por servidor (cada requisição fixa o servidor ao chegar) d
 8. **DEVE** usar a lei de Little para relacionar concorrência, vazão e latência: concorrência = λ × W; latência = concorrência / vazão; vazão máxima = concorrência máxima / latência. Porque: é a única relação exata entre as três grandezas e dispensa hipótese de distribuição.
 9. **DEVE** aplicar Little com consistência de fronteira: mesma região do sistema para L, λ e W, e λ efetivo (descontando rejeições). Porque: misturar fronteiras (p. ex. L só nos servidores e W incluindo a fila) invalida a conta.
 10. **DEVE** aplicar Little a médias em estado estacionário e tratar o resultado como ordem de grandeza em tráfego não estacionário. Porque: ciclos diários, picos e janelas curtas distorcem L, λ e W.
-11. **DEVE** planejar com utilização-alvo derivada de meta de latência, tamanho do pool e variabilidade, e nunca com um número único para todos os componentes. Porque: o fator ρ/(1 − ρ) multiplica variabilidade e escala de serviço (ver tabela de decisões).
+11. **DEVE** planejar com utilização-alvo derivada de meta de latência, tamanho do pool, variabilidade e perda do maior domínio de falha, e nunca com um número único para todos os componentes: ρ_alvo ≤ ρ_meta(c − x)·(c − x)/c. Porque: o fator ρ/(1 − ρ) multiplica variabilidade e escala de serviço, e o ρ que atende à meta com o pool íntegro leva a fila ilimitada na primeira instância perdida (ver tabela de decisões e [planejamento de capacidade](./24-capacity-planning.md)).
 12. **DEVE** tratar utilização acima de ~0,8 em servidor único (ou acima do ponto derivado para o pool) como região de risco de latência de cauda, mesmo que a média pareça aceitável. Porque: perto da saturação pequenas variações de λ ou μ geram saltos grandes, e a cauda reage antes da média.
 13. **DEVE** medir e registrar a variabilidade do tempo de serviço (cs²) e das chegadas (ca²), não só a média. Porque: mesma média com cs² = 16 gera ~8,5× a espera de cs² = 1 na mesma utilização.
 14. **DEVERIA** reduzir variabilidade antes de comprar capacidade: limitar tamanho máximo de requisição, separar classes curtas e longas, suavizar chegadas (jitter em tarefas periódicas), impor timeouts. Porque: o termo (ca² + cs²)/2 é um multiplicador direto da espera.
@@ -168,8 +170,8 @@ Filas independentes por servidor (cada requisição fixa o servidor ao chegar) d
 | β dominante | Reduza comunicação entre pares: particionar, reduzir fan-out, afrouxar consistência, agrupar escritas | α dominante: reduzir seção serial, dividir o recurso compartilhado, remover trava única |
 | Precisa estimar concorrência ou tamanho de recurso (conexões, memória em voo) | Little: concorrência = vazão × latência (use latência sob a carga-alvo, não a latência ociosa) | Se não há medição de latência sob carga, medir antes (a latência ociosa subestima) |
 | Latência sobe e a utilização passa de ~0,8 em recurso único | Reduza ρ (mais capacidade, menos carga, menos trabalho por requisição) | Se ρ é baixo e a latência é alta, o gargalo é outro recurso ou há variabilidade/bloqueio: analisar variabilidade e filas por classe |
-| Escolher utilização-alvo | Derive: espera média Wq ≤ k·S (k = 1 é referência) com a tabela M/M/c; ajuste pela variabilidade com (1 + cs²)/2 | Sem dados de pool e de variabilidade, assuma o servidor único exponencial e fique em ρ ≲ 0,5 a 0,7 como heurística conservadora |
-| Pool com c ≥ 10 servidores fungíveis | Alvo de utilização maior é viável (~0,9 para Wq ≤ S no exemplo exponencial) | Pool de c = 1 a 2: manter ρ ≲ 0,5 a 0,7 |
+| Escolher utilização-alvo | Derive: espera média Wq ≤ k·S (k = 1 é referência) com a tabela M/M/c **para c − x servidores**, multiplique por (c − x)/c e ajuste pela variabilidade com (1 + cs²)/2 | Sem dados de pool e de variabilidade, assuma o servidor único exponencial e fique em ρ ≲ 0,5 a 0,7 como heurística conservadora |
+| Pool com c ≥ 10 servidores fungíveis | Alvo de utilização maior é viável, já descontada a perda de um servidor (Wq ≤ S, exponencial: ~0,83 com c = 10; ~0,91 com c = 20) | Pool de c = 1 a 2: manter ρ ≲ 0,5 a 0,7 |
 | Tempo de serviço muito variável (cs² ≫ 1) | Reduza variância (limites de tamanho, classes separadas) e baixe a utilização-alvo proporcionalmente | Serviço quase constante (cs² ≈ 0): espera média é a metade do exponencial e permite utilização-alvo maior |
 | Trabalho fungível entre servidores | Fila única ou despacho ao menos carregado | Trabalho pré-comprometido por tipo: filas por classe |
 | Tráfego vem de clientes externos independentes | Modele como aberto; teste em malha aberta | População fixa que espera resposta (p. ex. pool interno limitado): modelo fechado |
@@ -244,7 +246,8 @@ limite do recurso = 200 em voo → vazão máxima = 200 / 0,05 = 4000 req/s
 
 # 4) Utilização-alvo derivada (pool de c servidores fungíveis, serviço exponencial, chegadas aleatórias)
 S = 20 ms; meta: espera média Wq ≤ S
-c = 2  → ρ_max ≈ 0,71          c = 10 → ρ_max ≈ 0,93
+c = 2  → ρ_max ≈ 0,71          c = 10 → ρ_max ≈ 0,93      # pool íntegro
+alvo que mantém a meta sem 1 servidor: ρ_max(c − 1)·(c − 1)/c → c = 2: 0,25      c = 10: 0,83
 se cs² = 4:  Wq ≈ ((1 + 4)/2) / ((1 + 1)/2) = 2,5× maior no mesmo ρ → reduzir ρ-alvo
               ou aplicar limite de tamanho de requisição para trazer cs² de volta a ~1
 

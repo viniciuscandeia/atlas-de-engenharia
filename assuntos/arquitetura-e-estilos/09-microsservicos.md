@@ -131,7 +131,7 @@ Relatos publicados de times que consolidaram serviços convergem em causas, não
 18. **DEVERIA** usar um back-end por tipo de cliente, mantido pelo time da experiência, quando clientes diferentes exigem agregação, formato ou ritmo de evolução distintos. Porque: back-end único de propósito geral vira gargalo de coordenação.
 19. **DEVERIA** manter a borda sem conhecimento de domínio (autenticação, roteamento, limites de taxa). Porque: regra de negócio na borda a transforma em dependência de todos os serviços.
 20. **DEVERIA** oferecer chassi/modelo de serviço ou capacidades de plataforma (carro lateral) para preocupações transversais. Porque: reduz o custo de criar serviço e uniformiza o mínimo sem impor biblioteca obrigatória.
-21. **DEVERIA** medir o resultado (frequência de implantação, tempo de entrega, falhas de mudança, tempo de recuperação, custo) e comparar com a linha de base anterior. Porque: o estilo se justifica por ganho mensurável, não por número de serviços.
+21. **DEVERIA** medir o resultado (frequência de implantação, tempo de entrega, tempo de recuperação, falhas de mudança, retrabalho, custo) e comparar com a linha de base anterior. Porque: o estilo se justifica por ganho mensurável, não por número de serviços.
 22. **EVITAR** compartilhar modelo de domínio, esquemas ou banco entre serviços. Porque: derrota ocultação de informação e implantação independente.
 23. **EVITAR** serviços por camada técnica ou por entidade de dados (um serviço por tabela). Porque: geram chamadas em cascata e mudanças em múltiplos serviços para cada funcionalidade.
 24. **EVITAR** exposição direta dos serviços internos a consumidores externos. Porque: acopla clientes à topologia interna e amplia a superfície de ataque.

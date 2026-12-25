@@ -78,9 +78,9 @@ relacionados: [observabilidade-e-operacao/03-logs-estruturados, observabilidade-
 
 35. **DEVE** tratar correção manual de dado como mudança de código: script versionado, revisado por segunda pessoa, testado em cópia de dados representativa, com plano de reversão. Porque: um comando de atualização sem filtro correto altera tudo, e o dado perdido não volta por reimplantação. Mecânica de migração e backfill: ver [banco-de-dados](../banco-de-dados/INDICE.md).
 36. **DEVE** executar primeiro como leitura: a consulta de seleção com o mesmo filtro, a contagem de linhas esperada e uma amostra, conferidas com a expectativa antes de trocar para a escrita. Porque: a divergência entre "esperava 12 linhas" e "o filtro pegou 12 mil" é o aviso mais barato disponível.
-37. **DEVE** capturar o estado anterior das linhas afetadas (cópia, tabela de salvamento, registro de valores antigos) antes de escrever. Porque: o que torna a correção reversível é o valor antigo guardado, não a esperança.
-38. **DEVE** usar transação com verificação da contagem afetada antes de confirmar; se a contagem divergir do esperado, desfazer. Porque: dá um ponto de arrependimento explícito dentro da própria operação.
-39. **DEVE** limitar o tamanho do lote e o ritmo de escrita, com pausas conforme a saúde do banco e réplicas. Porque: uma correção em massa pode causar a próxima indisponibilidade por carga ou atraso de replicação.
+37. **DEVE** capturar o estado anterior das linhas afetadas (cópia, tabela de salvamento, registro de valores antigos) **na mesma transação da mudança**, com as linhas bloqueadas, junto com o valor novo gravado. Porque: o que torna a correção reversível é o valor antigo guardado; salvo antes da transação, ele pode já não ser o anterior. A reversão só restaura a linha cujo valor atual ainda é o gravado pela correção: escrita posterior legítima não se sobrescreve.
+38. **DEVE** usar transação com verificação da contagem afetada antes de confirmar; se a contagem divergir do esperado, desfazer. Em massa, a transação e a contagem são **por lote**, e a soma é conferida ao fim. Porque: dá um ponto de arrependimento explícito dentro da própria operação.
+39. **DEVE** limitar o tamanho do lote e o ritmo de escrita, com pausas **entre transações**, nunca dentro de uma, conforme a saúde do banco e réplicas. Porque: uma correção em massa pode causar a próxima indisponibilidade por carga ou atraso de replicação, e pausa com transação aberta segura os bloqueios de todas as linhas já alteradas.
 40. **DEVE** garantir backup recente restaurável antes da correção e saber o tempo de restauração. Porque: backup que nunca foi restaurado em teste não é backup; falhas silenciosas de rotina de backup já deixaram equipes sem recuperação quando precisaram.
 41. **DEVE** rodar a correção sob conta com privilégio mínimo para aquela tarefa e a partir de ambiente identificado, não de console genérico com acesso total. Porque: reduz o que um erro pode atingir.
 42. **DEVERIA** preferir corrigir pela aplicação (caminho que respeita regras de negócio, eventos e auditoria) a editar tabelas diretamente. Porque: edição direta contorna invariantes, caches, eventos derivados e trilhas de auditoria.
@@ -130,7 +130,7 @@ relacionados: [observabilidade-e-operacao/03-logs-estruturados, observabilidade-
 | A ação afeta vários alvos | Lotes pequenos, ritmo limitado, verificação de saúde entre lotes, condição de parada | Um alvo apenas: execute, verifique, siga |
 | O operador pede remover capacidade abaixo do piso | Recusar na ferramenta; sobrescrita só nominal, com aprovação e registro | Dentro do piso: prosseguir com limite de velocidade |
 | O filtro resolve para vazio ou para o conjunto inteiro | Abortar e exigir confirmação explícita do escopo | Se o resultado é a contagem esperada, prosseguir |
-| Precisa corrigir dado em produção | Script revisado, leitura primeiro, estado anterior salvo, transação com contagem verificada, lotes | Se há caminho pela aplicação, use-o em vez de editar tabelas |
+| Precisa corrigir dado em produção | Script revisado, leitura primeiro, estado anterior salvo na mesma transação, contagem verificada; em massa, uma transação por lote, retomável | Se há caminho pela aplicação, use-o em vez de editar tabelas |
 | O caminho normal está indisponível e há incidente | Acesso emergencial com justificativa estruturada, par ao lado, alerta à equipe, revisão depois | Se não há incidente, não use acesso emergencial: use o caminho normal e a fila de pedidos |
 | É preciso reduzir carga ou isolar uma falha agora | Acionar o botão de parada projetado (graduado, com dono e estado visível) | Sem botão: registre a lacuna como ação do postmortem e escale; evite improvisar edição de código em produção |
 | Há incidente ou alarme ativo | Congelar mudanças não relacionadas à mitigação | Sem alarme: seguir a janela normal de mudança |
@@ -165,7 +165,7 @@ relacionados: [observabilidade-e-operacao/03-logs-estruturados, observabilidade-
 - [ ] Há condição de parada definida e plano de reversão testado?
 - [ ] O backup é recente e foi restaurado em teste? O estado anterior foi guardado?
 - [ ] A justificativa registrada é estruturada (incidente ou ticket), e não texto livre genérico?
-- [ ] O uso de acesso emergencial no período foi revisado e a causa raiz tratada?
+- [ ] O uso de acesso emergencial no período foi revisado e as causas tratadas?
 - [ ] Algum botão de parada está ligado sem dono ou sem motivo conhecido?
 - [ ] Incidentes recentes de comando geraram mudança na ferramenta e auditoria das ferramentas irmãs?
 - [ ] A revisão do incidente tratou o erro como falha do sistema, sem culpa individual?
@@ -207,9 +207,11 @@ funcao remover_capacidade(componente, filtro, opcoes):
     alvos = resolver_alvos(componente, filtro, opcoes.ambiente)
     se alvos vazio: erro("filtro não resolveu nenhum alvo")
 
-    # 2. Limites
+    # 2. Limites (capacidade saudável, não total: parte da frota pode já estar fora)
     total = contar(componente, opcoes.ambiente)
-    restante = total - tamanho(alvos)
+    saudaveis = listar_saudaveis(componente, opcoes.ambiente)
+    se total ausente ou total == 0 ou saudaveis desconhecido: erro("sem inventário ou sinal de saúde")
+    restante = tamanho(saudaveis) - tamanho(alvos ∩ saudaveis)
     se tamanho(alvos) > TETO_ABSOLUTO ou tamanho(alvos)/total > TETO_RELATIVO:
         exigir sobrescrita_nominal_com_aprovacao(opcoes)
     se restante < PISO_CAPACIDADE[componente]:
@@ -227,17 +229,28 @@ funcao remover_capacidade(componente, filtro, opcoes):
         exigir aprovacao_de_segunda_pessoa(operacao_resolvida=hash(alvos, opcoes))
 
     # 5. Execução em lotes com observação e abort
+    se não adquirir_trava(componente, expira=PRAZO_LOTE): erro("outra intervenção em curso")
+                                                          # mesma trava usada pela remediação automática
     id = registrar_evento(tipo="inicio", quem, motivo=opcoes.ticket, alvos, estado_antes)
-    para lote em dividir(alvos, TAMANHO_LOTE):
-        se alarme_ativo(componente) ou usuario_pediu_abort():
-            registrar_evento(tipo="abortado", id, executados)
-            retornar
-        remover(lote)
-        esperar_saude_estavel(componente, JANELA_OBSERVACAO)   # ritmo máximo imposto
-        se saude_piorou(componente):
-            registrar_evento(tipo="abortado_por_saude", id)
-            retornar
-    registrar_evento(tipo="fim", id, estado_depois)
+    desfecho = "interrompido"
+    tentar:
+        para lote em dividir(alvos, TAMANHO_LOTE):
+            se não renovar_trava(componente):            desfecho = "trava_perdida"; parar
+            se usuario_pediu_abort():                    desfecho = "abortado"; parar
+            se alarme_ativo(componente) e não opcoes.reparo_do_incidente:   # exige id do incidente, registrado
+                                                         desfecho = "abortado_por_alarme"; parar
+            saudaveis = listar_saudaveis(componente, opcoes.ambiente)       # relido a cada lote
+            se saudaveis desconhecido:                   desfecho = "sem_sinal_de_saude"; parar
+            se tamanho(saudaveis) - tamanho(lote ∩ saudaveis) < PISO_CAPACIDADE[componente]:
+                                                         desfecho = "abortado_por_piso"; parar
+            remover(lote)                                # idempotente: membro já removido é sucesso
+            registrar_evento(tipo="lote", id, lote)
+            estado = esperar_saude_estavel(componente, JANELA_OBSERVACAO)   # ritmo máximo imposto
+            se estado em (piorou, desconhecido):         desfecho = "abortado_por_saude"; parar
+        se todos os lotes concluídos: desfecho = "fim"
+    finalmente:
+        registrar_evento(tipo=desfecho, id, estado_depois)
+        liberar_trava_se_ainda_dona(componente)   # expirada e tomada por outra execução: não soltar
 ```
 
 Esquema neutro de correção de dados:
@@ -246,13 +259,34 @@ Esquema neutro de correção de dados:
 1. escrever script versionado: filtro, atualização, plano de reversão
 2. revisão por segunda pessoa sobre o script e sobre o resultado da leitura
 3. leitura: SELECT contagem e amostra com o mesmo filtro; comparar com o esperado
-4. salvar estado anterior: INSERT na tabela de salvamento das linhas afetadas
-5. BEGIN
-6. aplicar a atualização em lotes pequenos, com pausa conforme saúde do banco
-7. verificar contagem afetada == esperada; se divergir: ROLLBACK
-8. COMMIT; registrar evento (quem, motivo, contagem, hash do script)
-9. validar resultado por consulta e por sinal de negócio; manter tabela de salvamento por prazo definido
+4a. poucas linhas (cabe em segundos): uma transação
+     BEGIN
+       selecionar as linhas do filtro com bloqueio de escrita
+       INSERT na tabela de salvamento: chave, valor anterior, valor novo
+       atualizar as linhas salvas
+       contagem afetada == salva == esperada? senão ROLLBACK e parar
+     COMMIT
+4b. muitas linhas: UMA TRANSAÇÃO POR LOTE, por faixa de chave
+     para cada faixa após a última registrada no progresso:
+       BEGIN
+         selecionar com bloqueio as linhas da faixa que AINDA satisfazem o filtro   # idempotente
+         INSERT na tabela de salvamento: chave, valor anterior, valor novo, lote
+         atualizar as linhas salvas; afetadas == salvas? senão ROLLBACK e parar
+         acumulado (progresso + lote) > total esperado + tolerância? ROLLBACK e parar
+         gravar progresso: última chave, acumulado
+       COMMIT
+       pausar conforme saúde do banco e atraso de réplica; sinal ausente = parar
+     ao fim: conferir a soma dos lotes com o esperado e contar o que ainda satisfaz o filtro
+5. registrar evento (quem, motivo, contagem, hash do script)
+6. validar resultado por consulta e por sinal de negócio; manter tabela de salvamento por prazo definido
+
+reversão depois do COMMIT, em 4a e 4b (não existe ROLLBACK global): script inverso, em lotes retomáveis
+  com bloqueio, restaurar o valor anterior SÓ onde o valor atual ainda é o gravado pela correção
+  (e a versão da linha não mudou, se houver coluna de versão);
+  as demais receberam escrita legítima depois: listar para decisão, nunca sobrescrever
 ```
+
+Percurso: queda no meio de um lote desfaz aquele lote inteiro (linhas, salvamento e progresso juntos) e a retomada continua da última chave confirmada. Se a confirmação do COMMIT se perder, o progresso gravado mostra que o lote entrou e a repetição não o reaplica. Mecânica de lotes: regras 36 e 38 de [migrations de schema](../banco-de-dados/15-migrations-de-schema.md) e regras 5 e 6 de [expurgo em escala](../ciclo-de-vida-dos-dados/06-expurgo-e-expiracao-em-escala.md).
 
 ## Referências
 

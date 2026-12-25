@@ -63,7 +63,7 @@ Toda estratégia é uma resposta a quatro perguntas:
 13. **DEVERIA** limitar o lote da atualização gradual de modo que a capacidade restante suporte a carga (por exemplo, perda de uma zona de falha mais o lote). Porque: troca sob capacidade insuficiente transforma implantação em incidente.
 14. **DEVERIA** manter o ambiente anterior do blue/green ligado por um período definido e só então reciclá-lo. Porque: a reversão rápida depende de ele existir intacto.
 15. **DEVERIA** impor tempo mínimo de observação e volume mínimo de requisições entre estágios, e restringir início de implantação a janelas em que há pessoas de plantão. Porque: defeitos lentos só aparecem depois, e código raro só é exercitado com volume.
-16. **DEVERIA** bloquear novas implantações enquanto o alarme agregado do serviço estiver ativo, com exceção explícita para correções de incidente. Porque: empilhar mudanças sobre um sistema já degradado esconde a causa.
+16. **DEVERIA** bloquear novas implantações enquanto o alarme agregado do serviço não estiver em estado normal (ativo ou sem dados), com exceção explícita para correções de incidente. Porque: empilhar mudanças sobre um sistema já degradado esconde a causa.
 17. **EVITAR** combinar mudança de esquema destrutiva com blue/green de "corte único" sobre o mesmo banco. Porque: o corte devolve o ambiente antigo contra um esquema que ele não entende.
 18. **EVITAR** manter mais versões simultâneas do que o mínimo necessário. Porque: cada versão extra multiplica as combinações de compatibilidade a testar.
 19. **EVITAR** usar canário como teste de hipótese de produto (A/B). Porque: canário detecta regressão em minutos ou horas; A/B precisa de dias para significância estatística, e misturar os dois contamina ambos.
@@ -110,9 +110,9 @@ Toda estratégia é uma resposta a quatro perguntas:
 
 ### Tarefas agendadas
 
-- Duas versões do agendador executam a mesma tarefa duas vezes. Garanta execução única por uma trava (concessão com validade) ou eleição de líder, independentemente da versão.
+- Duas versões do agendador executam a mesma tarefa duas vezes. Uma trava com validade ou a eleição de líder, válida para as duas versões, reduz a duplicidade, mas não garante execução única: quem pausa além do prazo volta e executa junto com o novo dono. A tarefa precisa ser segura com dois executores: chave de idempotência (tarefa, janela), escrita condicional ou token (ver [execução exclusiva e líder](../concorrencia-e-estado/13-execucao-exclusiva-e-eleicao-de-lider-na-aplicacao.md)).
 - Durante a troca, evite que uma tarefa longa seja interrompida e retomada por outra versão; ou a tarefa é retomável e idempotente, ou a troca espera seu término.
-- Em blue/green, desabilite os agendadores do ambiente ocioso e os habilite no corte, de forma atômica com o roteamento.
+- Em blue/green, roteador e agendador não trocam de forma atômica. No corte e na volta, siga a ordem: desabilitar o agendador que sai, confirmar que parou, habilitar o que entra, e disparar as janelas perdidas no intervalo. A lacuna é preferível à duplicidade, salvo se a tarefa for idempotente.
 - Em canário, mantenha o agendamento apenas no controle (ou apenas no canário, para validação deliberada).
 
 ### Sessões e caches
@@ -147,12 +147,12 @@ Toda estratégia é uma resposta a quatro perguntas:
 - [ ] Tratamento de filas, consumidores, tarefas agendadas, sessões e caches definido para a janela de convivência.
 - [ ] Para canário: coorte, tamanho, duração, métricas hierarquizadas, limite de decisão e controle simultâneo.
 - [ ] Para tráfego espelhado: classificação das operações, destino das escritas, dublês para efeitos externos, limite de divergência.
-- [ ] Janelas de implantação e plantão definidos; bloqueio por alarme ativo configurado.
+- [ ] Janelas de implantação e plantão definidos; bloqueio configurado para alarme ativo ou sem dados.
 
 **Ao revisar**
 
 - [ ] A versão nova lê tudo que a antiga escreve, e a antiga lê tudo que a nova escreve (ou a escrita nova só é ativada em segunda implantação).
-- [ ] Nenhuma tarefa agendada ou consumidor roda em duplicidade durante a convivência.
+- [ ] Cada tarefa agendada e cada consumidor tem um só executor pretendido durante a convivência e continua correto se dois rodarem juntos.
 - [ ] A reversão não depende de reverter dados.
 - [ ] O ambiente antigo (blue/green) ou a versão antiga (canário) permanece disponível enquanto a reversão for possível.
 - [ ] Efeitos colaterais externos não são duplicados em cópia espelhada ou execução paralela.
@@ -166,7 +166,7 @@ Toda estratégia é uma resposta a quatro perguntas:
 |---|---|
 | Reversão "não funciona" porque a versão antiga falha ao ler dados gravados pela nova | Dividir em duas implantações: ler os dois formatos, observar, só então escrever o novo |
 | Blue/green com corte único e mudança destrutiva de esquema no mesmo banco | Expandir antes, trocar a aplicação, contrair depois |
-| Ambiente ocioso consumindo mensagens ou executando agendamentos | Desabilitar consumidores e agendadores do ocioso; ativar no corte, junto ao roteamento |
+| Ambiente ocioso consumindo mensagens ou executando agendamentos | Desabilitar consumidores e agendadores do ocioso; no corte, parar o antigo, confirmar e só então ativar o novo |
 | Canário comparado com o dia anterior | Comparar com controle simultâneo e adicionar limites absolutos |
 | Vários canários simultâneos no mesmo serviço | Serializar: um por vez |
 | Canário sem volume suficiente (poucas requisições, horário de baixa carga) | Exigir volume mínimo e duração mínima; escolher horário representativo |
@@ -174,7 +174,7 @@ Toda estratégia é uma resposta a quatro perguntas:
 | Tráfego espelhado enviando e-mail, cobrança ou webhook de verdade | Dublês para efeitos externos, banco separado, marca de sombra, ou espelhar só leituras |
 | Espelhamento a 100% sem estimar custo | Começar com fração; dimensionar capacidade |
 | Atualização gradual com lote grande demais e capacidade insuficiente | Limitar o lote à folga de capacidade; começar por uma instância isolada |
-| Dois lotes de mudanças empilhados sobre alarme ativo | Bloquear implantação com alarme; permitir exceção só para correção do incidente |
+| Dois lotes de mudanças empilhados sobre alarme ativo | Bloquear implantação com alarme ativo ou sem dados; permitir exceção só para correção do incidente |
 | Sessões presas à instância perdidas na troca | Externalizar sessão ou torná-la sem estado no servidor |
 | Dark launch usado para decidir adoção de funcionalidade | Canário ou chave por coorte |
 | Mais de duas versões em produção por semanas | Fixar prazo de convivência e remover a mais antiga |
@@ -188,23 +188,25 @@ Pseudocódigo de uma implantação em estágios: instância isolada, canário co
 ```
 funcao implantar(servico, versao_nova, versao_atual):
     exigir janela_de_implantacao_aberta()
-    exigir nao alarme_agregado_ativo(servico)           # bloqueio por alarme
+    exigir estado(alarme_agregado(servico)) == OK       # ativo ou sem dados bloqueia
     exigir compativel(versao_nova, versao_atual, nos_dois_sentidos=verdadeiro)
 
     # Estágio 1: uma instância isolada, alarmes restritos ao que ela atende
     caixa = subir_instancia(versao_nova)
     rotear(servico, fracao=0.05, para=caixa)            # no máximo ~10% da região
-    observar(minutos=60, volume_minimo=N_REQUISICOES,
-             alarme=alarme_restrito(caixa))
-    se alarme_disparou:
+    # observar devolve LIMPA só com volume mínimo e alarme em OK; alarme ou tempo_maximo vencido devolvem FALHA
+    r = observar(minutos=60, volume_minimo=N_REQUISICOES, tempo_maximo=T_MAX,
+                 alarme=alarme_restrito(caixa))
+    se r != LIMPA:
         rotear(servico, fracao=0, para=caixa); descartar(caixa)
         retornar FALHA
 
     # Estágio 2: canário com controle simultâneo
     para fracao em [0.05, 0.25, 0.50]:
         rotear(servico, fracao=fracao, para=versao_nova)
-        janela = observar(duracao=DURACAO_DO_ESTAGIO, volume_minimo=N_REQUISICOES)
-        se pior(janela.metricas(versao_nova), janela.metricas(controle),
+        janela = observar(duracao=DURACAO_DO_ESTAGIO, volume_minimo=N_REQUISICOES, tempo_maximo=T_MAX,
+                          alarme=alarme_agregado(servico))
+        se janela != LIMPA ou pior(janela.metricas(versao_nova), janela.metricas(controle),
                 tolerancia=TOLERANCIA) ou viola_limite_absoluto(janela):
             rotear(servico, fracao=0, para=versao_nova)   # reversão
             retornar FALHA
@@ -213,8 +215,8 @@ funcao implantar(servico, versao_nova, versao_atual):
     enquanto restam instancias_antigas:
         lote = proximo_lote(max = capacidade_restante_segura())
         substituir(lote, versao_nova)
-        observar(minutos=10)
-        se alarme_agregado_ativo: reverter_para(versao_atual); retornar FALHA
+        r = observar(minutos=10, tempo_maximo=T_MAX, alarme=alarme_agregado(servico))
+        se r != LIMPA: reverter_para(versao_atual); acionar_plantao(); retornar FALHA
 
     # Estágio 4: ativar escrita em formato novo só após todos prontos
     se mudanca_de_formato:

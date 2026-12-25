@@ -435,7 +435,7 @@ tipo: registro bruto de fontes
   - embasa: (cópia de pré-publicação distribuída em material de curso) — embasa: taxonomia (limiar, controle, aprendizado por reforço, teoria de filas, séries temporais), definição de regras por limiar com persistência e inércia, cooldown contra oscilação, atraso de aquisição de máquina (valor de 2014), reativa × proativa.
 - https://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf
   - fonte: Flajolet, Fusy, Gandouet, Meunier, *HyperLogLog: the analysis of a near-optimal cardinality estimation algorithm* (AofA 2007)
-  - tópicos: 10-reducao-de-trabalho-no-caminho-da-requisicao
+  - tópicos: 27-estruturas-de-dados-probabilisticas
   - embasa: estimador de cardinalidade em passagem única, erro padrão relativo cerca de 1,04/√m, cardinalidades acima de 10^9 com 2% em 1,5 kB, paralelização.
 
 - https://arxiv.org/abs/2004.01668
@@ -822,9 +822,13 @@ tipo: registro bruto de fontes
   - tópicos: 22-cdn
   - embasa: níveis inferior e superior, apenas o superior busca na origem, topologias e seus efeitos em acerto e latência.
 - https://developers.cloudflare.com/workers/platform/limits/
-  - fonte: Documentação da Cloudflare, *Workers platform limits*
+  - fonte: Documentação da Cloudflare, *Workers platform limits* (reaberta em 25/12/2026)
   - tópicos: 22-cdn
-  - embasa: limites de CPU, memória, subrequisições e tempo de partida na computação de borda; implicações de projeto (streaming, escopo leve, idempotência, modo de falha aberto ou fechado).
+  - embasa: 10 ms de CPU por requisição no plano gratuito; 30 s por padrão e até 5 min no pago; 128 MB por isolado; 50 subrequisições no gratuito e 10.000 no pago; tempo de partida na computação de borda; implicações de projeto (streaming, escopo leve, idempotência, modo de falha aberto ou fechado).
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/custom-error-pages-expiration.html
+  - fonte: Documentação da AWS, *Control how long CloudFront caches errors*
+  - tópicos: 21-cache-http
+  - embasa: erros guardados na borda por 10 s por padrão, prazo configurável por código, prazo curto repassa mais requisições à origem em falha.
 - https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html
   - fonte: AWS, *Target tracking scaling policies for Amazon EC2 Auto Scaling*
   - tópicos: 23-elasticidade-e-autoscaling
@@ -903,7 +907,7 @@ tipo: registro bruto de fontes
   - embasa: panorama de Bélády, aleatória, LRU, CLOCK, SLRU, LFU (e envelhecimento), LIRS, ARC, SIEVE, S3-FIFO.
 - https://en.wikipedia.org/wiki/Count%E2%80%93min_sketch
   - fonte: Wikipedia, *Count–min sketch*
-  - tópicos: 10-reducao-de-trabalho-no-caminho-da-requisicao, 27-estruturas-de-dados-probabilisticas
+  - tópicos: 27-estruturas-de-dados-probabilisticas
   - embasa: estimativa de frequência em espaço sublinear com erro apenas para cima, limitado por parâmetros de erro e confiança; dimensões w e d, viés, linearidade, atualização conservadora.
 - https://en.wikipedia.org/wiki/Gustafson%27s_law
   - fonte: Wikipedia, *Gustafson's law*
@@ -1291,23 +1295,23 @@ tipo: registro bruto de fontes
   - embasa: enunciado, atribuição a Reiser no artigo de Wirth (1995), causas, variantes (Gates, May) e ressalva de regra empírica sem dados quantitativos.
 - https://redis.io/docs/latest/develop/data-types/probabilistic/
   - fonte: Redis, documentação de estruturas probabilísticas (índice)
-  - tópicos: 10-reducao-de-trabalho-no-caminho-da-requisicao
+  - tópicos: 27-estruturas-de-dados-probabilisticas
   - embasa: enquadramento: aproximações de contagens, frequências e rankings em troca de eficiência.
 - https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/
   - fonte: Redis, *Bloom filter*
-  - tópicos: 10-reducao-de-trabalho-no-caminho-da-requisicao
+  - tópicos: 27-estruturas-de-dados-probabilisticas
   - embasa: ausência garantida, presença estimada, falso positivo crescente acima da capacidade, ~9,6 bits por item a 1%.
 - https://redis.io/docs/latest/develop/data-types/probabilistic/hyperloglogs/
   - fonte: Redis, *HyperLogLog*
-  - tópicos: 10-reducao-de-trabalho-no-caminho-da-requisicao
+  - tópicos: 27-estruturas-de-dados-probabilisticas
   - embasa: até 12 kB, erro padrão 0,81%, união por mesclagem.
 - https://redis.io/docs/latest/develop/data-types/probabilistic/count-min-sketch/
   - fonte: Redis, *Count-min sketch*
-  - tópicos: 10-reducao-de-trabalho-no-caminho-da-requisicao
+  - tópicos: 27-estruturas-de-dados-probabilisticas
   - embasa: superestimativa por colisões, limiar de ruído = erro × total, mesclagem de sketches.
 - https://redis.io/docs/latest/develop/data-types/probabilistic/top-k/
   - fonte: Redis, *Top-K*
-  - tópicos: 10-reducao-de-trabalho-no-caminho-da-requisicao
+  - tópicos: 27-estruturas-de-dados-probabilisticas
   - embasa: sketch mais heap de K itens, dispensa conjunto ordenado quando K é pequeno.
 
 ## Problemas relatados
@@ -1316,7 +1320,7 @@ Tópico 27-estruturas-de-dados-probabilisticas:
 
 - Texto completo de MMDS inacessível (infolab.stanford.edu recusou conexão, mmds.org com erro de certificado, slides CS246 só em PDF binário); livro citado com o resumo oficial da Cambridge e marcado como não aberto.
 - Livro do Gakhov não aberto (Google Books exigiu verificação anti-bot, que não foi contornada); citado por conhecimento consolidado e marcado.
-- Papers originais (Bloom 1970 retornou 403; HyperLogLog 2007; HLL in Practice veio como PDF ilegível; Count-Min 2005; Dunning t-digest) não lidos diretamente; fórmulas confirmadas em Wikipedia e DataSketches, e isso está anotado em Referências.
+- Papers originais (Bloom 1970 retornou 403; HLL in Practice veio como PDF ilegível; Count-Min 2005; Dunning t-digest) não lidos diretamente; fórmulas confirmadas em Wikipedia e DataSketches, e isso está anotado em Referências.
 - Várias páginas de documentação do DataSketches deram 404 (KLL em caminhos antigos, Count-Min teórico); usadas apenas as que abriram.
 - O arXiv 2004.01668 é o paper de erro relativo em quantis (Cormode et al.), não o KLL original; citado com essa descrição.
 - Referências usam URLs de Wikipedia como principal sustento de fórmulas; o mínimo de 4 fontes e 3 tipos foi atingido, com 1 livro marcado como não aberto o texto completo.

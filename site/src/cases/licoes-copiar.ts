@@ -1077,18 +1077,21 @@ export const cacheEscreverJuntoOuDepois = {
       short: 'Volta',
       title: 'A cópia velha que volta',
       body: [
-        'Gravar e apagar ainda tem um buraco. Lia grava às 19h00min00s; a cópia é apagada no mesmo segundo. O próximo leitor falta e monta a página lendo uma réplica que, numa noite ruim, está 2 s atrás: lê 280 °C e guarda. O erro volta por mais 5 min.',
-        'O remédio: por alguns segundos depois de uma edição, quem falta naquela receita monta a página lendo o primário, ou usa a marca da última escrita da lição anterior.',
+        'Gravar e apagar ainda tem um buraco. Lia grava às 19h00min00s; a cópia é apagada no mesmo segundo. O próximo leitor falta e monta a página lendo uma réplica que, numa noite ruim, está 2 s atrás: lê 280 °C e guarda. O erro volta por mais 5 min. Um leitor lento faz o mesmo sem réplica nenhuma: leu o banco antes da edição e só guarda a cópia depois de ela ser apagada.',
+        'O remédio: por alguns segundos depois de uma edição, quem falta naquela receita monta a página lendo o primário, ou usa a marca da última escrita da lição anterior. E a cópia só entra no cache se ninguém a apagou desde que a leitura começou: o cache confere isso na hora de guardar.',
       ],
       conceitos: [
         {
           id: 'preenchimento-velho',
           termo: 'Cópia velha que volta ao cache',
-          texto: 'Logo depois de apagada, a cópia é refeita a partir de uma fonte ainda atrasada (uma réplica, outro cache) e guarda o dado antigo por mais um TTL inteiro.',
+          texto: 'Logo depois de apagada, a cópia é refeita a partir de uma fonte ainda atrasada (uma réplica, outro cache) ou por uma leitura que começou antes da mudança, e guarda o dado antigo por mais um TTL inteiro.',
         },
       ],
       callout: { tone: 'cuidado', text: 'Apagar a cópia só resolve se a próxima leitura vier de uma fonte que já tem a mudança.' },
-      diff: [{ op: '+', text: 'Falta logo depois da edição: ler o primário' }],
+      diff: [
+        { op: '+', text: 'Falta logo depois da edição: ler o primário' },
+        { op: '+', text: 'Guardar no cache só se a cópia não foi apagada no meio' },
+      ],
       hud: {},
       scene: {
         update: [{ id: 'primario', meta: 'falta pós-edição' }],
@@ -1145,7 +1148,7 @@ export const cacheEscreverJuntoOuDepois = {
       short: 'Resumo',
       title: 'Gravar, depois apagar',
       body: [
-        'O **cache sob demanda** só tem o que alguém pediu, e o banco é a fonte de verdade. Ao salvar, gravar no banco e depois apagar a cópia tira a receita errada do ar em ≈1 s; apagar antes deixa uma cópia velha presa. **Escrever junto no cache** pede um escritor só e ordem garantida, e **escrever depois** perde o que estava só no cache. A **cópia velha que volta ao cache** vem de uma réplica atrasada: logo depois de editar, a falta lê o primário.',
+        'O **cache sob demanda** só tem o que alguém pediu, e o banco é a fonte de verdade. Ao salvar, gravar no banco e depois apagar a cópia tira a receita errada do ar em ≈1 s; apagar antes deixa uma cópia velha presa. **Escrever junto no cache** pede um escritor só e ordem garantida, e **escrever depois** perde o que estava só no cache. A **cópia velha que volta ao cache** vem de uma réplica atrasada ou de um leitor lento: logo depois de editar, a falta lê o primário, e o cache recusa a cópia lida antes da edição.',
         'Na próxima lição, a cópia mais lida do site vence no meio do jantar.',
       ],
       callout: { tone: 'ideia', text: 'Na dúvida, o cache é descartável: apague e deixe a próxima leitura refazer, de uma fonte em dia.' },

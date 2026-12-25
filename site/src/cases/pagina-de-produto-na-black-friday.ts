@@ -246,7 +246,7 @@ export const paginaDeProdutoNaBlackFriday = {
       ],
       recommended: 'aquecer',
       explanation: [
-        'Na lição Cache: escrever junto ou depois, gravar e apagar venceu. Aqui, apagar à 0h00 dispara a manada no pior segundo, e o caso vira o contrário: há um escritor só, a tarefa agendada, e a ordem é garantida. Escrever junto no cache vence.',
+        'Na lição Cache: escrever junto ou depois, gravar e apagar venceu. Aqui, apagar à 0h00 dispara a manada no pior segundo, e o caso vira o contrário: há um escritor só, a tarefa agendada, e a ordem é garantida. Escrever junto no cache vence. Só falta uma trava: cada cópia leva o número da versão, para uma leitura lenta das 23h59 não trocar o preço novo pelo antigo.',
         'É **aquecer o cache antes do pico**: as cópias das 0h ficam prontas antes, e nenhuma leitura falta.',
       ],
       diff: [

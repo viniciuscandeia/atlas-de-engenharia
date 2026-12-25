@@ -37,7 +37,7 @@ relacionados: [infraestrutura-e-runtime/06-orquestracao-de-conteineres, infraest
 
 **Defasagem (staleness).** Qualquer visão do registro está atrasada em relação à realidade. Fontes de atraso somadas: detecção da morte (tempo até o lease expirar ou a verificação falhar), propagação entre réplicas do registro, propagação até o consumidor (cache, assinatura, proxy local). Esse total é a janela em que chamadas podem ir a instâncias mortas. O projeto deve **assumir** a janela e mitigá-la no chamador, não tentar eliminá-la.
 
-**Consistência do registro.** Descoberta tolera dados ligeiramente antigos bem melhor do que tolera indisponibilidade: sem resposta, nenhuma chamada acontece; com resposta antiga, quase todas acertam e as demais falham rápido e são repetidas. Por isso as implementações dominantes privilegiam disponibilidade (leituras podem ser respondidas por qualquer réplica, mesmo sem líder) e oferecem leitura forte apenas como opção. Os detalhes de replicação e consenso estão em [../sistemas-distribuidos-e-consistencia/](../sistemas-distribuidos-e-consistencia/).
+**Consistência do registro.** Descoberta tolera dados ligeiramente antigos bem melhor do que tolera indisponibilidade: sem resposta, nenhuma chamada acontece; com resposta antiga, quase todas acertam, e as que nem chegam a abrir conexão falham rápido e podem ser repetidas. Por isso as implementações dominantes privilegiam disponibilidade (leituras podem ser respondidas por qualquer réplica, mesmo sem líder) e oferecem leitura forte apenas como opção. Os detalhes de replicação e consenso estão em [../sistemas-distribuidos-e-consistencia/](../sistemas-distribuidos-e-consistencia/).
 
 **Escopo.** Este tópico não explica algoritmos de escolha de instância ([../escalabilidade-e-performance/](../escalabilidade-e-performance/)), associação ao grupo por protocolos epidêmicos nem consenso ([../sistemas-distribuidos-e-consistencia/](../sistemas-distribuidos-e-consistencia/)), detecção de falhas e failover ([../resiliencia-e-tolerancia-a-falhas/](../resiliencia-e-tolerancia-a-falhas/)), a malha de serviços ([./25-malha-de-servicos.md](./25-malha-de-servicos.md)) nem a mecânica de resolução de nomes ([./19-dns.md](./19-dns.md)).
 
@@ -47,8 +47,8 @@ relacionados: [infraestrutura-e-runtime/06-orquestracao-de-conteineres, infraest
 2. **DEVE** preferir a descoberta nativa da plataforma de execução quando ela existe e atende ao escopo (um agrupamento, um ambiente). Porque: é registro, registrador e roteamento prontos, sem componente extra para tornar altamente disponível.
 3. **DEVE** só admitir uma instância no registro quando ela está apta a atender, e retirá-la antes de parar de atender. Porque: registrar na criação do processo manda tráfego a quem ainda carrega dependências, e remover só na morte manda tráfego a quem já recusa conexões. Ver [./10-verificacoes-de-saude-e-prontidao.md](./10-verificacoes-de-saude-e-prontidao.md) e [./11-desligamento-gracioso.md](./11-desligamento-gracioso.md).
 4. **DEVE** garantir remoção de instâncias mortas por mecanismo independente da cooperação da instância (lease com expiração, verificação ativa ou observação do ciclo de vida pela plataforma). Porque: instância que morre abruptamente não executa a rotina de desregistro.
-5. **DEVE** retirar a instância do registro no início do desligamento e continuar atendendo durante o intervalo de propagação (pelo menos a janela de defasagem) antes de encerrar. Porque: chamadores ainda a enxergarão por um tempo após a remoção.
-6. **DEVE** projetar o chamador para tolerar endereço obsoleto: timeout curto de conexão, nova tentativa em outra instância e remoção local da instância que falhou. Porque: a defasagem é inevitável; o registro nunca é a única defesa.
+5. **DEVE** retirar a instância do registro no início do desligamento e continuar atendendo durante o intervalo de propagação (propagação mais consulta do consumidor) antes de encerrar. Porque: chamadores ainda a enxergarão por um tempo após a remoção.
+6. **DEVE** projetar o chamador para tolerar endereço obsoleto: timeout curto de conexão, remoção local da instância que falhou e nova tentativa em outra instância **somente** quando a conexão não chegou a ser estabelecida ou quando a operação é idempotente, com limite e orçamento definidos em [retentativas](../resiliencia-e-tolerancia-a-falhas/05-retentativas-backoff-e-jitter.md). Porque: a defasagem é inevitável; mas tempo esgotado depois do envio é resultado desconhecido, e repetir pode duplicar o efeito.
 7. **DEVE** manter cópia local do último estado conhecido no consumidor e continuar usando-a quando o registro estiver indisponível. Porque: a falha do registro não pode derrubar chamadas entre serviços que já estavam funcionando.
 8. **DEVE** definir limite de atualização e de reinício em frio: o consumidor que sobe com o registro fora do ar precisa de lista inicial (semente) ou de falha explícita, não de lista vazia silenciosa. Porque: cache só protege quem já tinha estado.
 9. **DEVE** tratar o registro como componente crítico: replicado, em endereços conhecidos e estáveis, com acesso de escrita restrito e autenticado. Porque: quem escreve no registro redireciona todo o tráfego.
@@ -106,7 +106,7 @@ relacionados: [infraestrutura-e-runtime/06-orquestracao-de-conteineres, infraest
 **Ao revisar**
 
 - [ ] Nenhum endereço, porta ou nome de instância fixo em configuração ou código de chamada.
-- [ ] Chamador tem timeout de conexão curto, nova tentativa em outra instância e remoção local da instância que falhou.
+- [ ] Chamador tem timeout de conexão curto, remoção local da instância que falhou e nova tentativa em outra só se nada foi enviado ou se a operação é idempotente.
 - [ ] Instância sai do registro antes de parar de atender e permanece atendendo durante a propagação.
 - [ ] Instância morta abruptamente deixa o registro dentro do orçamento (lease ou verificação independente).
 - [ ] Teste com registro indisponível: chamadas existentes continuam; serviço novo falha de forma explícita.
@@ -120,6 +120,7 @@ relacionados: [infraestrutura-e-runtime/06-orquestracao-de-conteineres, infraest
 
 | Sinal observável | Correção |
 |---|---|
+| Efeito duplicado (cobrança, pedido) após queda de instância | O chamador repetiu depois do envio: só repetir se a conexão não abriu ou se a operação é idempotente |
 | Endereços ou nomes de máquina em arquivos de configuração entre serviços | Nome lógico resolvido pela descoberta |
 | Picos de erro de conexão a cada implantação ou redução de escala | Remover do registro antes de encerrar, esperar a propagação e drenar conexões |
 | Instância "viva mas doente" continua recebendo tráfego | Registrar só com prontidão; remoção por verificação externa |
@@ -144,45 +145,62 @@ Autorregistro com lease e consumidor que tolera defasagem e indisponibilidade do
 // --- lado da instância (autorregistro) ---
 ao_iniciar():
     carregar_dependencias()
-    aguardar(prontidao_ok())                    // só entra depois de estar apta
+    se nao aguardar(prontidao_ok(), limite = prazo_de_partida): sair(1)   // só entra depois de estar apta
+    se encerrando: retornar
     registro.registrar(nome="pagamentos", endereco=meu_ip, porta=meu_porta,
                        estado="disponivel", lease_ttl=30s)
-    agendar_a_cada(10s): registro.renovar(lease)   // batimento
+    se encerrando: registro.remover(lease); retornar        // o sinal chegou durante o registro
+    batimento = agendar_a_cada(10s):            // lease perdido (pausa longa): registrar de novo
+        se registro.renovar(lease) = nao_encontrado e nao encerrando: registrar de novo
 
 ao_receber_sinal_de_termino():
-    registro.remover(lease)                     // sai da lista
-    dormir(janela_de_propagacao)                // continua atendendo enquanto consumidores atualizam
-    drenar_conexoes()
+    encerrando = verdadeiro
+    cancelar_e_aguardar(batimento, limite=2s)   // se já existe; senão uma renovação recoloca a instância na lista
+    registro.remover(lease, limite=2s)          // se falhar, o lease vence sozinho
+    dormir(propagacao + consulta)               // continua atendendo enquanto consumidores atualizam
+    drenar_conexoes(limite = prazo_de_drenagem)
     encerrar()
 
 // --- lado do registro ---
 a_cada(5s):
+    se renovacoes_recebidas < 85% do esperado e nao pausado_neste_episodio:   // partição suspeita
+        pausar_expiracao_por(max=10min); alertar()                            // antes de remover
+    se expiracao_pausada(): continuar
     para cada lease com ultima_renovacao < agora - lease_ttl:
         remover(lease)
-    se renovacoes_recebidas < 85% do esperado:   // partição suspeita
-        pausar_expiracao_por(max=10min); alertar()
 
 // --- lado do consumidor (descoberta no cliente) ---
 estado_local = { }            // nome -> lista de instancias, com carimbo de data
 assinar(registro, mudancas -> estado_local.atualizar())   // ou consultar a cada N s
 
-chamar(nome, requisicao):
+chamar(nome, requisicao, prazo):
     instancias = estado_local[nome] ou semente[nome]
     se vazio: falhar("sem destinos conhecidos")           // falha explícita
-    tentativas = 0
-    enquanto tentativas < 3:
-        i = escolher(instancias excluindo suspeitas)       // algoritmo: outro tópico
-        resposta = enviar(i, requisicao, timeout_conexao=200ms)
-        se ok(resposta): retornar resposta
-        marcar_suspeita(i, por=30s)                        // remoção local imediata
-        tentativas += 1
-    falhar("todas as tentativas falharam")
+    tentadas = { }
+    para tentativa em 1..2:                                // limite por requisição
+        se restante(prazo) <= 0: parar
+        se tentativa > 1 e nao orcamento_de_retentativa.consumir(): parar
+        candidatas = instancias - tentadas - suspeitas
+        se vazio: candidatas = instancias - tentadas       // todas suspeitas: tentar mesmo assim
+        se vazio: parar
+        i = escolher(candidatas); tentadas.incluir(i)      // algoritmo: outro tópico
+
+        con = conectar(i, limite = min(200ms, restante(prazo)))
+        se con falhou:                                     // nada foi enviado: repetir é seguro
+            marcar_suspeita(i, por=30s); continuar         // remoção local imediata
+
+        r = con.enviar_e_receber(requisicao, limite = min(limite_por_tentativa, restante(prazo)))
+        se r é resposta: retornar r                        // inclusive erro da aplicação: a instância está viva
+        se r é conexao_perdida: marcar_suspeita(i, por=30s)
+        // tempo esgotado ou conexão perdida após o envio: a operação pode ter sido feita
+        se nao requisicao.idempotente: falhar("resultado desconhecido")   // idempotente: repete com a mesma chave
+    falhar("resultado desconhecido" se algo foi enviado, senão "destinos esgotados")
 
 // registro indisponível: assinatura reconecta em segundo plano;
 // estado_local continua sendo usado, com alerta se idade > limite.
 ```
 
-Dois pontos que o esquema acima torna explícitos: (1) o orçamento de defasagem é aproximadamente `lease_ttl` + intervalo de propagação + intervalo de consulta do consumidor, e a espera no término deve cobrir esse orçamento; (2) a defesa final contra endereço obsoleto está no consumidor (timeout curto, nova tentativa e suspeita local), não no registro.
+Dois pontos que o esquema acima torna explícitos: (1) na morte abrupta, a defasagem é aproximadamente `lease_ttl` + varredura do registro + propagação + consulta do consumidor; na saída graciosa a remoção é explícita, e a espera no término cobre só propagação + consulta; (2) a defesa final contra endereço obsoleto está no consumidor (timeout curto de conexão, suspeita local e nova tentativa quando nada foi enviado), não no registro. Repetir depois do envio exige idempotência ([06](../resiliencia-e-tolerancia-a-falhas/06-idempotencia-conceito.md)), e a repetição fica em uma única camada da pilha.
 
 ## Referências
 

@@ -492,7 +492,7 @@ Registro bruto das URLs abertas na pesquisa, sem duplicatas, agrupadas por tipo.
   - Tópicos: 25
   - Embasa: 25: métricas sem significado, alertas sem dono, painéis que mentem por omissão
 
-## Sites e documentação (82)
+## Sites e documentação (84)
 
 - https://opentelemetry.io/docs/concepts/observability-primer/
   - Tópicos: 01
@@ -562,6 +562,10 @@ Registro bruto das URLs abertas na pesquisa, sem duplicatas, agrupadas por tipo.
   - Tópicos: 04, 05, 16
   - Embasa: 04: limites de cardinalidade, contador versus medidor, inicialização com zero, jobs de lote, instante do último sucesso, métricas de serviços e subsistemas; 05: o que instrumentar em serviços, offline, lote, carimbo em vez de tempo decorrido; 16: instante do último sucesso, métricas de jobs, item de batimento, chamadas externas
 
+- https://prometheus.io/docs/prometheus/latest/configuration/configuration/
+  - Tópicos: 04
+  - Embasa: 04: limite de amostras por coleta que, excedido, faz a coleta inteira do alvo falhar
+
 - https://prometheus.io/docs/introduction/faq/
   - Tópicos: 04
   - Embasa: 04: vantagens de puxar, intermediário para lote
@@ -601,6 +605,10 @@ Registro bruto das URLs abertas na pesquisa, sem duplicatas, agrupadas por tipo.
 - https://grafana.com/docs/tempo/latest/set-up-for-tracing/instrument-send/best-practices/
   - Tópicos: 06
   - Embasa: 06: limites de span e trace, o que evitar
+
+- https://www.w3.org/TR/trace-context-2/
+  - Tópicos: 08
+  - Embasa: 08: indicador de identificador aleatório e 7 bytes finais aleatórios (rascunho de recomendação candidata)
 
 - https://www.w3.org/TR/baggage/
   - Tópicos: 07
@@ -822,4 +830,4 @@ Registro bruto das URLs abertas na pesquisa, sem duplicatas, agrupadas por tipo.
   - Tópicos: 25
   - Embasa: 25: alarmes ruidosos, cobertura inadequada, métricas derivadas, cultura de culpa
 
-Total de URLs únicas: 203
+Total de URLs únicas: 205

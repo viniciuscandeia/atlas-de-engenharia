@@ -31,7 +31,7 @@ A distinção importa porque a única proteção que a plataforma consegue ofere
 
 **Descontinuação de interfaces** é a remoção, pelo mantenedor da plataforma, de versões de API, campos ou recursos. Uma carga que usa interface removida deixa de funcionar na atualização do plano de controle. O defeito se origina no manifesto da carga, mas só aparece na atualização.
 
-**Instância interrompível pelo provedor** (capacidade ociosa vendida com desconto, ou capacidade sujeita a retomada) pode ser retirada com **aviso curto** (da ordem de dois minutos, entregue por serviço de metadados local ou por evento). Equivale a interrupção voluntária *do ponto de vista do provedor* e involuntária do ponto de vista da carga: o orçamento não a bloqueia. A economia dessas instâncias está em [custo-e-eficiência](../custo-e-eficiencia/); aqui só interessa como tolerá-las.
+**Instância interrompível pelo provedor** (capacidade ociosa vendida com desconto, ou capacidade sujeita a retomada) pode ser retirada com **aviso curto**, de **30 segundos a 2 minutos conforme o provedor**, entregue em melhor esforço por serviço de metadados local ou por evento. Há provedor cujo padrão é não dar aviso separado: o sinal de desligamento já abre um período de até 30 segundos. Levante o valor do seu provedor antes de fixar o período de desligamento. Equivale a interrupção voluntária *do ponto de vista do provedor* e involuntária do ponto de vista da carga: o orçamento não a bloqueia. A economia dessas instâncias está em [custo-e-eficiência](../custo-e-eficiencia/); aqui só interessa como tolerá-las.
 
 **Rotatividade contínua**: com substituição progressiva, autoescalonamento e instâncias interrompíveis, a vida média de uma instância cai para horas ou dias. A aplicação deve tratar o encerramento de instância como evento rotineiro, não excepcional.
 
@@ -55,7 +55,7 @@ A distinção importa porque a única proteção que a plataforma consegue ofere
 11. **DEVE** isolar o nó antes de drená-lo e drenar antes de destruí-lo. Porque: isolar impede que a instância despejada volte ao mesmo nó.
 12. **DEVE** tratar drenagem que não terminou com sucesso como "nó não está pronto para ser desligado". Porque: instâncias não despejadas seriam mortas abruptamente.
 13. **DEVE** esvaziar um nó por vez, ou em lotes cujo tamanho a folga de capacidade e os orçamentos comportem. Porque: drenagens paralelas respeitam o orçamento, mas competem pela mesma capacidade restante.
-14. **DEVE** definir tempo máximo de drenagem e política para quando ele estoura (parar e alertar; nunca forçar sem decisão). Porque: despejo bloqueado por orçamento indica problema real na carga, e forçá-lo normalmente derruba disponibilidade.
+14. **DEVE** definir tempo máximo de drenagem e política para quando ele estoura (parar e alertar; nunca forçar sem decisão). Exceção decidida de antemão e automática: na retirada pelo provedor, o que o orçamento recusar é encerrado com o período de desligamento antes do fim do aviso (regra 40). Porque: despejo bloqueado por orçamento indica problema real na carga, e forçá-lo normalmente derruba disponibilidade.
 15. **DEVE** substituir nós por imagem nova em vez de atualizar pacotes no nó em uso. Porque: elimina deriva de configuração e torna toda atualização reversível pela imagem anterior (ver [16-infraestrutura-imutavel](./16-infraestrutura-imutavel.md)).
 16. **DEVE** versionar a imagem de máquina, a configuração de nó e a versão da plataforma no repositório de infraestrutura como código ([15-infraestrutura-como-codigo](./15-infraestrutura-como-codigo.md)). Porque: a atualização vira mudança revisável, reproduzível e desfazível.
 17. **DEVERIA** atualizar primeiro um grupo de nós piloto (ou ambiente intermediário com a mesma topologia) e observar antes de estender. Porque: defeitos de imagem ou de agente aparecem com carga real.
@@ -89,13 +89,13 @@ A distinção importa porque a única proteção que a plataforma consegue ofere
 
 ### Interrupção pelo provedor e avisos de retirada
 
-39. **DEVE** tratar a retirada com aviso como evento de projeto: cada carga em capacidade interrompível precisa concluir o desligamento gracioso dentro do aviso (o tempo disponível é menor que muitos períodos de desligamento padrão; ver [11-desligamento-gracioso](./11-desligamento-gracioso.md)). Porque: ao fim do aviso o provedor encerra a máquina, com ou sem trabalho pendente.
-40. **DEVE** instalar um componente por nó (ou usar suporte nativo do provedor) que observe o aviso e inicie isolamento e drenagem do nó imediatamente. Porque: sem ele, a plataforma só descobre a retirada quando o nó some, e perde o tempo do aviso.
+39. **DEVE** tratar a retirada com aviso como evento de projeto: cada carga em capacidade interrompível precisa concluir o desligamento gracioso em `aviso do provedor - intervalo de sondagem - margem`, que pode ser menor que o período de desligamento padrão (a soma das fases está em [11-desligamento-gracioso](./11-desligamento-gracioso.md), regra 11). Porque: ao fim do aviso o provedor encerra a máquina, com ou sem trabalho pendente.
+40. **DEVE** instalar um componente por nó (ou usar suporte nativo do provedor) que observe o aviso e inicie isolamento e drenagem do nó imediatamente. O despejo tenta primeiro o caminho que respeita o orçamento; o que for recusado até restar `período de desligamento + margem` do aviso é encerrado diretamente, com esse período. Porque: sem o componente, a plataforma só descobre a retirada quando o nó some; e, com várias retiradas simultâneas, esperar o orçamento faz a instância morrer sem receber o sinal, sem proteger nada, já que o nó some de qualquer modo.
 41. **DEVE** consultar o aviso por sondagem frequente ou assinatura de evento (a ordem de segundos) e tratar o aviso como "melhor esforço", sem garantia de entrega. Porque: a ausência de aviso não prova que a retirada não vai ocorrer.
 42. **DEVE** restringir capacidade interrompível a cargas tolerantes: sem estado local insubstituível, reiniciáveis, idempotentes, de preferência com ponto de retomada. Porque: a retirada pode ocorrer a qualquer momento.
 43. **DEVE** manter um piso de capacidade não interrompível para cargas de serviço contínuo, e deixar a interrompível como complemento. Porque: o provedor pode retirar muitas instâncias ao mesmo tempo, em correlação com a escassez de capacidade do mesmo tipo.
 44. **DEVERIA** diversificar tipos de instância e domínios de falha no conjunto interrompível. Porque: a retirada costuma ser correlacionada por tipo e zona.
-45. **DEVERIA** reagir também a sinal prévio de maior risco de retirada (recomendação de rebalanceamento), quando o provedor oferecer, criando nó substituto antes do aviso final. Porque: ganha-se tempo além dos dois minutos.
+45. **DEVERIA** reagir também a sinal prévio de maior risco de retirada (recomendação de rebalanceamento), quando o provedor oferecer, criando nó substituto antes do aviso final. Porque: ganha-se tempo além do aviso final.
 46. **EVITAR** colocar o plano de controle, bancos de dados de réplica única ou cargas de quórum pequeno em capacidade interrompível. Porque: uma retirada simultânea pode perder o quórum.
 
 ### Janelas de manutenção
@@ -109,8 +109,8 @@ A distinção importa porque a única proteção que a plataforma consegue ofere
 ### Propriedades que a aplicação precisa ter
 
 52. **DEVE** ser executada em mais de uma instância, distribuída entre nós e domínios de falha. Porque: com instância única, qualquer manutenção é indisponibilidade.
-53. **DEVE** tratar o encerramento por sinal como caminho normal: parar de aceitar trabalho novo, concluir ou devolver trabalho em curso, e sair dentro do período concedido ([09-inicializacao-do-processo-e-sinais](./09-inicializacao-do-processo-e-sinais.md), [11-desligamento-gracioso](./11-desligamento-gracioso.md)). Porque: a substituição de nós termina em sinal de término.
-54. **DEVE** expor prontidão que reflita a capacidade real de atender, e só ser considerada pronta após inicializar ([10-verificacoes-de-saude-e-prontidao](./10-verificacoes-de-saude-e-prontidao.md)). Porque: o orçamento e a substituição progressiva assumem que "disponível" significa "pronto"; instância dada como pronta cedo demais anula a proteção.
+53. **DEVE** tratar o encerramento por sinal como caminho normal: continuar atendendo enquanto a retirada do roteamento se propaga, parar de aceitar trabalho novo, concluir ou devolver o trabalho em curso, e sair dentro do período concedido ([09-inicializacao-do-processo-e-sinais](./09-inicializacao-do-processo-e-sinais.md), [11-desligamento-gracioso](./11-desligamento-gracioso.md)). Porque: a substituição de nós termina em sinal de término.
+54. **DEVE** expor prontidão que reflita só o que é próprio da instância (inicialização concluída, dependências exclusivas dela, capacidade local), sem dependência compartilhada pela frota ([10-verificacoes-de-saude-e-prontidao](./10-verificacoes-de-saude-e-prontidao.md)). Porque: o orçamento e a substituição progressiva assumem que "disponível" significa "pronto"; instância dada como pronta cedo demais anula a proteção.
 55. **DEVE** manter o estado fora do processo e do disco local do nó, ou replicado de forma que a perda de uma instância não perca dado ([12-armazenamento-no-runtime](./12-armazenamento-no-runtime.md)). Porque: o nó é descartável.
 56. **DEVE** tornar o trabalho assíncrono idempotente e reentregável (mensagem não confirmada volta à fila, tarefa longa grava ponto de retomada). Porque: a interrupção no meio do trabalho produz reexecução.
 57. **DEVE** tolerar reconexão: clientes de banco, de fila e de outros serviços reestabelecem conexão, com recuo e aleatoriedade (jitter), sem derrubar o processo. Porque: a instância vizinha ou a dependência também são substituídas.
@@ -133,8 +133,8 @@ A distinção importa porque a única proteção que a plataforma consegue ofere
 | Atualização de plano de controle por versão menor | Atualizar plano de controle, depois nós; sem saltar versões | Se o provedor gerencia o controle, só planejar nós e cargas |
 | Imagem de nó nova disponível | Substituir nós (imutável) em lotes, com piloto | Atualização in loco só em caso emergencial e com retorno à imagem na sequência |
 | Carga tolera retirada com aviso curto | Pode usar capacidade interrompível, com piso não interrompível | Capacidade sob demanda ou reservada |
-| Aviso do provedor menor que o desligamento gracioso | Reduzir o período de desligamento da carga ou mover a carga para capacidade estável | Não usar capacidade interrompível para ela |
-| Drenagem bloqueada por orçamento | Investigar saúde e réplicas da carga; corrigir | Nunca forçar o despejo como rotina |
+| Desligamento gracioso maior que `aviso - sondagem - margem` | Reduzir as fases do desligamento (tarefas menores, ponto de retomada) até caber | Mover a carga para capacidade estável |
+| Drenagem bloqueada por orçamento | Investigar saúde e réplicas da carga; corrigir | Nunca forçar o despejo como rotina; a exceção é a retirada pelo provedor (regra 40) |
 | Vulnerabilidade crítica no sistema do nó | Substituição acelerada pela mesma trilha automatizada | Se a trilha não suporta urgência, corrigir a trilha |
 | Versão da plataforma a 1 versão do fim de suporte | Atualização imediata em ciclo normal | Fora de suporte: plano de emergência com ensaio em ambiente intermediário |
 
@@ -157,14 +157,14 @@ A distinção importa porque a única proteção que a plataforma consegue ofere
 - [ ] Backup do estado do plano de controle feito e restauração testada.
 - [ ] Capacidade interrompível: limitada a cargas tolerantes, com piso não interrompível, tipos e zonas diversificados.
 - [ ] Componente que observa aviso de retirada e drena o nó instalado e testado.
-- [ ] Cada carga cumpre o desligamento gracioso dentro do tempo do aviso do provedor.
+- [ ] Aviso do provedor levantado; o desligamento gracioso de cada carga cabe em `aviso - sondagem - margem`.
 - [ ] Calendário de fim de suporte da plataforma consultado e janela agendada com folga.
 - [ ] Critério de parada, caminho de retorno por etapa e métricas da janela definidos.
 
 **Ao revisar**
 
 - [ ] A aplicação tem mais de uma instância em domínios de falha distintos?
-- [ ] A prontidão só é verdadeira quando a instância pode atender?
+- [ ] A prontidão só é verdadeira após inicializar, e não testa dependência compartilhada pela frota?
 - [ ] O encerramento por sinal conclui ou devolve o trabalho em curso?
 - [ ] Nenhum estado insubstituível fica em disco local ou memória do processo?
 - [ ] Trabalho assíncrono é idempotente e reentregável?
@@ -179,7 +179,7 @@ A distinção importa porque a única proteção que a plataforma consegue ofere
 | Sinal observável | Correção |
 |---|---|
 | Drenagem de nó trava por horas | Orçamento exige disponibilidade impossível (réplicas = mínimo, instância única, instância não saudável); ajustar orçamento e réplicas |
-| Operador força o despejo ou exclui instâncias diretamente para "destravar" | Corrigir a causa; proibir exclusão direta em manutenção, usar a API de despejo |
+| Operador força o despejo ou exclui instâncias diretamente para "destravar" | Corrigir a causa; proibir exclusão direta em manutenção, usar a API de despejo (a retirada pelo provedor é a exceção automática da regra 40) |
 | Orçamento definido com "100% disponível" ou "zero indisponível" | Permitir ao menos uma interrupção; replicar a carga |
 | Dois orçamentos cobrem a mesma instância | Unificar por seletor, um por carga |
 | Atualização de plano de controle quebra cargas | Varredura prévia de interfaces descontinuadas e de extensões; ensaio em ambiente intermediário |
@@ -212,16 +212,20 @@ orcamento_interrupcao "servico-pagamentos":
 carga "pagamentos":
   replicas: 5                        // maior que o mínimo exigido (4)
   distribuicao: espalhar_por(zona, no)
-  periodo_desligamento: 30s          // menor que o aviso de retirada (120s)
-  prontidao: somente_apos_inicializar_e_dependencias_ok
+  periodo_desligamento: 47s          // soma das fases do tópico 11
+  prontidao: somente_apos_inicializar // dependência compartilhada fica fora (tópico 10, regra 8)
+
+// Cabe em capacidade interrompível? periodo_desligamento <= aviso - sondagem - margem
+//   aviso de 120s: 120 - 5 - 5 = 110s -> 47s cabem
+//   aviso de  30s:  30 - 5 - 5 =  20s -> 47s não cabem: reduzir as fases ou usar capacidade estável
 
 // Rotina de substituição de nós (executada pelo controlador de atualização)
-funcao substituir_nos(grupo, imagem_nova, tamanho_lote):
+funcao substituir_nos(grupo, imagem_nova, tamanho_lote):   // uma execução por grupo; após queda, reexecutar retoma pelos nós antigos restantes
   se nao varredura_interfaces_descontinuadas_ok(): abortar("corrigir manifestos antes")
   para cada zona em grupo.zonas (uma por vez):
     para cada lote em dividir(nos_antigos(zona), tamanho_lote):
       novos = criar_nos(zona, imagem_nova, quantidade = len(lote))   // surge
-      aguardar(novos.prontos, timeout = 10min)
+      se nao aguardar(novos.prontos, timeout = 10min): alertar(); abortar_rolagem()
       para cada no em lote:
         isolar(no)
         resultado = drenar(no, timeout = 15min)    // usa API de despejo, respeita orçamento
@@ -231,11 +235,24 @@ funcao substituir_nos(grupo, imagem_nova, tamanho_lote):
       se metricas_pioraram(erro, latencia, pendentes): abortar_rolagem()
 
 // Observador de aviso de retirada (um por nó interrompível)
+MARGEM = 5s
+tratados = { }                             // em memória: se o observador reiniciar, refaz; os passos são idempotentes
 a cada 5s:
-  aviso = consultar_aviso_local()
-  se aviso existe:
-    isolar(este_no)
-    drenar(este_no, timeout = aviso.tempo_restante - 10s)
+  aviso = consultar_aviso_local(limite = 2s)
+  se aviso nao existe ou aviso.id em tratados: continuar    // sem resposta: tenta na próxima volta
+  se nao isolar(este_no): alertar()          // segue mesmo assim: o nó vai sair
+  tratados.incluir(aviso.id)
+  para cada instancia em este_no, em paralelo:
+    corte = aviso.fim - instancia.periodo_desligamento - MARGEM
+    despejou = falso
+    enquanto nao despejou e agora() < corte:
+      despejou = pedir_despejo(instancia, limite = 2s)      // respeita o orçamento
+      se nao despejou: dormir(1s)
+    se nao despejou:                                        // recusado, ou aviso curto demais
+      encerrar(instancia, periodo = max(1s, min(instancia.periodo_desligamento, aviso.fim - agora() - MARGEM)))
+
+// Se o aviso não chegar (melhor esforço), o nó some sem drenagem:
+// réplicas em outros nós, idempotência e ponto de retomada são a defesa.
 ```
 
 ## Referências
@@ -261,5 +278,7 @@ a cada 5s:
 - Documentação do Kubernetes, "Version Skew Policy" — https://kubernetes.io/releases/version-skew-policy/ — embasa: faixas de compatibilidade, ordem de atualização, não pular versões menores, ciclo de suporte de três versões.
 - Documentação do Kubernetes, "Upgrading kubeadm clusters" — https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/ — embasa: uma réplica do plano de controle por vez, drenagem antes da atualização menor do agente, backup, reinício dos contêineres.
 - Documentação do Kubernetes, "Node Shutdowns" — https://kubernetes.io/docs/concepts/cluster-administration/node-shutdown/ — embasa: desligamento gracioso de nó, período de carência, encerramento em fases por prioridade.
-- Documentação da AWS, "Spot Instance interruption notices" — https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html — embasa: aviso de dois minutos, entrega melhor esforço, consulta a cada 5 segundos por metadados ou evento.
+- Documentação da AWS, "Spot Instance interruption notices" — https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html — embasa: aviso de dois minutos (neste provedor), entrega em melhor esforço, consulta a cada 5 segundos por metadados ou evento.
+- Documentação do Azure, "Use Azure Spot Virtual Machines" — https://learn.microsoft.com/en-us/azure/virtual-machines/spot-vms — embasa: retirada com 30 segundos de aviso, evento entregue em melhor esforço.
+- Documentação do Google Cloud, "Spot VMs" — https://docs.cloud.google.com/compute/docs/instances/spot — embasa: aviso prévio de 0 s por padrão ou 120 s por configuração, e período de desligamento em melhor esforço de até 30 segundos.
 - AWS Well-Architected Framework, pilar de confiabilidade — https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html — embasa: gestão de mudança controlada, testada e automatizada; falha como condição esperada; estabilidade estática versus escalonamento automático.

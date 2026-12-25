@@ -1351,7 +1351,7 @@ export const monitorarDeFora = {
       title: 'Compras que não são vendas',
       body: [
         'O robô faz 3 × 1.440 = **4.320 compras por dia**. Sem cuidado, o relatório de domingo mostra 4.320 ingressos a mais, a sala das 21h aparece lotada de robôs e o cartão da empresa paga por tudo.',
-        'Por isso cada compra do robô vai **marcada**: uma sessão que não existe para o público ("Sala 0"), um cartão de teste que o serviço de pagamento aprova sem cobrar e um campo `teste=sim` em cada linha de log. O relatório de vendas e o indicador da meta ignoram o que tem a marca.',
+        'Por isso cada compra do robô vai **marcada**: uma sessão que não existe para o público ("Sala 0"), um cartão de teste que o serviço de pagamento aprova sem cobrar e um campo `teste=sim` em cada linha de log. O relatório de vendas e o indicador da meta ignoram o que tem a marca. Quem põe a marca é a entrada do site, ao reconhecer a conta do robô; a que vier de qualquer outro cliente é descartada, senão bastaria enviá-la para comprar sem pagar.',
       ],
       conceitos: [
         {

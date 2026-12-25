@@ -40,12 +40,14 @@ Variantes com a mesma raiz: (a) invalidar *antes* de gravar na fonte; (b) preenc
 
 **Defesas contra a corrida**, da mais forte para a mais fraca:
 
-1. **Concessão (lease) com ficha:** no miss, o cache entrega ao leitor uma ficha vinculada à chave; o leitor só consegue gravar apresentando a ficha; uma invalidação da chave anula as fichas emitidas. Equivale a um "load-linked/store-conditional" no cache. Como efeito colateral, o cache pode limitar a emissão de fichas por chave e fazer os demais leitores esperarem ou receberem um valor obsoleto marcado, o que também reduz o efeito manada (detalhes em [18](./18-stampede-e-modos-de-falha-de-cache.md)).
-2. **Versão comparada:** o valor leva a versão gerada pela fonte; a gravação só vale se a versão for maior que a presente (incluindo um marcador de invalidação que guarda a versão). Protege contra reordenação de atualizações e de preenchimentos.
+1. **Concessão (lease) com ficha:** no miss (ou ao pedir para renovar uma entrada presente), o cache entrega ao leitor uma ficha vinculada à chave; o leitor só consegue gravar apresentando a ficha; uma invalidação da chave anula as fichas emitidas. Equivale a um "load-linked/store-conditional" no cache. Barra todo preenchimento iniciado antes da invalidação; **não** barra o iniciado depois dela que leu uma réplica atrasada. Como efeito colateral, o cache pode limitar a emissão de fichas por chave e fazer os demais leitores esperarem ou receberem um valor obsoleto marcado, o que também reduz o efeito manada (detalhes em [18](./18-stampede-e-modos-de-falha-de-cache.md)).
+2. **Versão comparada:** o valor leva a versão gerada pela fonte; a gravação só vale se a versão for maior que a presente (incluindo um marcador de invalidação que guarda a versão). Protege contra reordenação de atualizações e de preenchimentos, inclusive a partir de réplica, **enquanto o marcador existir**. Contra o marcador, rejeite só versão **menor**: rejeitar também a igual impede o valor corrente de voltar ao cache.
 3. **Marcador de preenchimento em andamento (placeholder):** antes de ler a fonte, o leitor grava um marcador local; se uma invalidação chegar antes da resposta, o marcador é removido e a resposta é descartada. Útil em cache local de processo.
-4. **Retenção da chave apagada (hold-off):** o apagar vem com uma janela durante a qual inserções condicionais ("só se ausente") são rejeitadas. É probabilística: falha se a invalidação atrasar além da janela.
+4. **Retenção da chave apagada (hold-off):** o apagar vem com uma janela durante a qual inserções condicionais ("só se ausente") são rejeitadas. É probabilística: falha se a invalidação atrasar, ou o preenchimento durar, além da janela. "Só se ausente" **sem** a retenção não é defesa: depois do apagar a chave está ausente e o valor antigo entra.
 5. **Apagar com atraso / apagar duas vezes:** uma segunda invalidação após um intervalo cobre preenchimentos em voo. Também probabilística; use como reforço, nunca como único mecanismo.
 6. **TTL em toda entrada:** não evita a corrida, mas transforma "preso para sempre" em "preso por no máximo TTL".
+
+Nenhuma das defesas 1 a 5 age se a invalidação nunca chega ao cache: aí o limite é o TTL. E todas exigem que a condição seja verificada pelo próprio cache, na mesma operação da gravação; ler, comparar e gravar em passos separados reabre a corrida. No **cache local de processo**, preenchido a partir do compartilhado, a corrida se repete entre a leitura do compartilhado e a gravação local: use o marcador (3) ou aceite o TTL local como teto e o declare.
 
 **Ordem na escrita.** Grave na fonte e só depois invalide. Invalidar antes abre uma janela em que um leitor repreenche a chave com o valor antigo (a fonte ainda não mudou) sem que haja nova invalidação por vir.
 
@@ -60,7 +62,7 @@ Variantes com a mesma raiz: (a) invalidar *antes* de gravar na fonte; (b) preenc
 1. Após gravar, o escritor **atualiza ou apaga sincronicamente** a entrada antes de responder; assim o próprio escritor (e quem compartilha aquele cache) já lê o novo valor.
 2. **Versão mínima por sessão:** a resposta da escrita devolve a versão confirmada; a sessão a guarda e, ao ler, só aceita entradas com versão maior ou igual; se a entrada for mais antiga, lê da fonte líder.
 3. **Roteamento estável:** manter a sessão no mesmo conjunto de caches; trocar de conjunto no meio (failover) pode ler antes de a invalidação chegar.
-4. **Leitura crítica:** marcar certas leituras (autenticação, permissões, saldo logo após movimentação) para ignorar o cache e ir à fonte líder.
+4. **Leitura crítica:** marcar certas leituras (concessão de acesso de alto risco, saldo que decide um débito) para ignorar o cache e ir à fonte líder.
 5. **Janela fixa:** nas leituras de uma sessão logo após uma escrita, por N segundos, ignorar o cache.
 A teoria das garantias de sessão fica em [sistemas-distribuidos-e-consistencia](../sistemas-distribuidos-e-consistencia/); aqui só interessa o efeito no cache.
 
@@ -74,11 +76,11 @@ A teoria das garantias de sessão fica em [sistemas-distribuidos-e-consistencia]
 2. **DEVE** tratar a fonte como a única verdade e o cache como cópia descartável. Porque: então apagar ou perder uma entrada nunca viola correção, só custo.
 3. **DEVE** gravar na fonte primeiro e invalidar depois. Porque: invalidar antes permite que um leitor repreencha a chave com o valor antigo sem nova invalidação por vir.
 4. **DEVE** definir TTL em toda entrada, mesmo quando há invalidação por evento. Porque: a invalidação pode falhar, atrasar ou ser perdida, e o TTL é o único limite de dado preso nesse caso.
-5. **DEVE** impedir que um preenchimento antigo sobrescreva um estado novo, usando concessão com ficha, versão comparada, marcador de preenchimento ou, no mínimo, retenção da chave apagada. Porque: é a causa mais comum de dado antigo preso.
+5. **DEVE** impedir que um preenchimento antigo sobrescreva um estado novo, usando concessão com ficha, versão comparada, marcador de preenchimento ou, no mínimo, retenção da chave apagada. A condição é verificada pelo cache na mesma operação da gravação; se o preenchimento pode ler réplica atrasada, a ficha sozinha não basta: some versão com marcador (regra 15). Porque: é a causa mais comum de dado antigo preso.
 6. **DEVE** usar versão gerada pela própria fonte (contador ou carimbo de commit atribuído por ela), nunca relógio do cliente. Porque: relógios de clientes divergem, e um carimbo no futuro bloqueia preenchimentos legítimos.
 7. **DEVE** incrementar a versão em **toda** mutação que altera o valor lido, inclusive tabelas auxiliares e metadados. Porque: duas versões iguais com conteúdos diferentes tornam a comparação cega e mantêm o dado errado.
 8. **DEVE** tornar a invalidação idempotente e tolerante a reordenação e duplicação (apagar, ou marcar com versão mínima). Porque: entrega de eventos é, na prática, "pelo menos uma vez" e fora de ordem entre chaves.
-9. **DEVE** preservar o conhecimento da versão mais nova mesmo se a entrada for evictada (marcador de invalidação com versão, tombstone). Porque: se a entrada nova some, um preenchimento antigo atrasado volta a ser aceito.
+9. **DEVE** preservar o conhecimento da versão mais nova mesmo se a entrada for evictada (marcador de invalidação com versão, tombstone), por prazo maior que o atraso da réplica somado à duração do preenchimento. O marcador aceita versão igual ou maior. Porque: se a entrada nova some, um preenchimento antigo atrasado volta a ser aceito.
 10. **DEVE** garantir que falha de invalidação não derrube a escrita, mas seja registrada, repetida e coberta por um segundo mecanismo (captura de mudanças ou TTL). Porque: a escrita na fonte já foi confirmada; reverter é pior que tolerar uma janela.
 11. **DEVE** ter um caminho de invalidação em massa (por faixa de chaves, partição ou geração) para quando invalidações forem perdidas permanentemente. Porque: sem ele, a única recuperação é esperar todo o TTL ou esvaziar o cache inteiro.
 12. **DEVE** descartar o cache local e reverter para o TTL quando o canal de invalidação for perdido (conexão caída, heartbeat sem resposta). Porque: sem canal, o cache local não sabe que está obsoleto.
@@ -89,8 +91,8 @@ A teoria das garantias de sessão fica em [sistemas-distribuidos-e-consistencia]
 17. **DEVE** medir a consistência do cache com um observador independente (fração de entradas divergentes da fonte após M minutos) e alertar sobre inconsistência presa. Porque: dado preso é silencioso e só aparece em reclamação de usuário.
 18. **DEVERIA** preferir apagar a atualizar a entrada. Porque: apagar é idempotente e seguro sob reordenação; atualizar exige ordenação e conhecimento do formato derivado.
 19. **DEVERIA** combinar três camadas de invalidação em dados importantes: invalidação síncrona no caminho da escrita, captura de mudanças como rede para escritas que a aplicação não vê, e TTL como último limite. Porque: cada uma falha por motivos diferentes.
-20. **DEVERIA** usar chaves versionadas para valores imutáveis por versão (conteúdo derivado, resultados de cálculo, fragmentos renderizados) e para esquemas de serialização. Porque: elimina a corrida de preenchimento nessa chave e evita invalidação de massa na troca de formato.
-21. **DEVERIA** usar versão por geração (contador de espaço de nomes) para invalidar conjuntos grandes ou listas. Porque: uma única escrita invalida milhões de entradas sem enumerá-las.
+20. **DEVERIA** usar chaves versionadas para valores imutáveis por versão (conteúdo derivado, resultados de cálculo, fragmentos renderizados) e para esquemas de serialização, calculando o conteúdo a partir da **mesma leitura** que forneceu a versão. Porque: elimina a corrida de preenchimento nessa chave e evita invalidação de massa na troca de formato.
+21. **DEVERIA** usar versão por geração (contador de espaço de nomes) para invalidar conjuntos grandes ou listas, com valor que nunca se repita. Porque: uma única escrita invalida milhões de entradas sem enumerá-las, e um contador que volta a um número já usado ressuscita listas antigas.
 22. **DEVERIA** aplicar cache negativo com TTL curto e invalidação na criação em consultas por chave inexistente frequentes. Porque: protege a fonte de repetição sem prender a ausência por muito tempo.
 23. **DEVERIA** servir valor marcado como obsoleto por breve janela depois de uma invalidação quando a aplicação tolera, em vez de fazer todos aguardarem o recarregamento. Porque: reduz latência e carga em chaves quentes.
 24. **DEVERIA** usar TTL suave e duro: renovar após o suave, e continuar servindo o valor existente se a fonte falhar até o duro. Porque: mantém o serviço disponível durante falha da dependência.
@@ -98,7 +100,7 @@ A teoria das garantias de sessão fica em [sistemas-distribuidos-e-consistencia]
 26. **EVITAR** atualizar a entrada de cache a partir de duas rotas concorrentes (aplicação e evento) sem versão. Porque: a ordem de chegada no cache pode diferir da ordem na fonte.
 27. **EVITAR** esvaziar o cache inteiro como forma de invalidar. Porque: provoca partida a frio, avalanche na fonte e perda de dados quentes sem necessidade.
 28. **EVITAR** TTL longo como substituto de invalidação para dado cujo erro tem custo de negócio. Porque: o TTL só limita a duração do erro, não evita que ele aconteça.
-29. **EVITAR** guardar em cache dados cuja leitura obsoleta tem consequência de segurança ou financeira (permissões, saldos para decisão de débito, credenciais). Porque: o orçamento aceitável é zero; leia da fonte líder.
+29. **EVITAR** guardar em cache dado cuja leitura obsoleta tem consequência de segurança ou financeira (permissão, saldo para decisão de débito, credencial) sem (a) prazo máximo de revogação declarado e curto, imposto pelo TTL, (b) invalidação por evento de mudança e (c) leitura na fonte líder para a operação que move dinheiro ou concede acesso de alto risco. Onde o prazo aceitável é zero, não cachear. Porque: durante a janela, o acesso revogado ou o saldo gasto continua valendo. Ver [fundamentos de autorização](../identidade-e-acesso/16-fundamentos-de-autorizacao.md).
 30. **EVITAR** usar a mesma estrutura do cache como estado de consistência (marcadores, contadores de versão) sem exceção de evicção. Porque: o descarte "seguro" de entradas passa a quebrar correção.
 
 ## Decisões
@@ -111,11 +113,11 @@ A teoria das garantias de sessão fica em [sistemas-distribuidos-e-consistencia]
 | O valor é função pura de uma versão (conteúdo, artefato renderizado, resultado de cálculo) | Chave versionada: versão na chave, entradas antigas morrem por evicção | Chave estável com invalidação explícita |
 | Muitos objetos dependem de um mesmo dado (ex.: tudo de um tenant, listas, fragmentos aninhados) | Etiqueta ou contador de geração para invalidar em bloco | Enumerar as chaves, se forem poucas e conhecidas |
 | Há risco de preenchimento antigo sobrescrever o novo | Concessão com ficha ou versão comparada no cache | Marcador de preenchimento (cache local) ou retenção da chave apagada, aceitando risco residual |
-| O cache aceita gravação condicional por versão | Gravar só se a versão for maior; manter marcador de invalidação com versão | Concessão com ficha, ou apagar duas vezes com atraso como reforço |
+| O cache aceita gravação condicional por versão | Gravar só se a versão não for menor que a do marcador nem que a presente; manter marcador de invalidação com versão | Concessão com ficha, ou apagar duas vezes com atraso como reforço |
 | Preenchimento ocorre a partir de réplica atrasada | Ler da primária (ou réplica atualizada) quando houver marcador de escrita recente | Entregar a invalidação pelo fluxo de replicação da réplica |
 | Várias camadas (local, compartilhada, borda) | Invalidar da fonte para fora; TTLs externos ≤ orçamento | Aceitar obsolescência = soma dos TTLs das camadas e documentá-la |
 | O usuário deve ver a própria escrita imediatamente | Invalidar/atualizar sincronamente antes de responder e carregar versão mínima por sessão | Ignorar o cache nas leituras da sessão por uma janela curta |
-| Consistência tem custo de negócio (permissões, saldo) | Não cachear, ou ler da fonte líder (leitura crítica) | Cache com TTL de poucos segundos e invalidação por evento, aceitando a janela |
+| Consistência tem custo de negócio (permissões, saldo) | Ler da fonte líder (leitura crítica) na operação que move dinheiro ou concede acesso de alto risco; onde o prazo aceitável é zero, não cachear | Cache com TTL igual ao prazo de revogação declarado (segundos) e invalidação por evento, aceitando a janela |
 | Muitas consultas por chaves que não existem | Cache negativo com TTL curto + invalidação na criação | Filtro probabilístico de existência na frente do cache |
 | Chave quente apagada e carga alta na fonte | Marcar como obsoleto por breve janela e permitir uma única renovação | Atualizar a entrada em vez de apagar, se a ordenação for garantida |
 | O número aceitável de dado obsoleto é zero | Não usar cache nesse caminho | Reduzir o escopo do cache ao que tolera atraso |
@@ -146,7 +148,7 @@ A teoria das garantias de sessão fica em [sistemas-distribuidos-e-consistencia]
 **Ao revisar**
 
 - [ ] Nenhuma invalidação ocorre antes da escrita na fonte.
-- [ ] O caminho de preenchimento não aceita valor sem verificar ficha ou versão.
+- [ ] O caminho de preenchimento não aceita valor sem verificar ficha ou versão, e o valor corrente volta ao cache depois de uma invalidação.
 - [ ] Falha de invalidação é registrada, repetida e não derruba a escrita.
 - [ ] Cache local descarta tudo ao perder o canal de notificação e tem TTL máximo e limite de memória.
 - [ ] Marcadores de estado (versão, leitura recente) não podem ser evictados como entradas comuns.
@@ -170,7 +172,7 @@ A teoria das garantias de sessão fica em [sistemas-distribuidos-e-consistencia]
 | Réplica na outra região devolve dado antigo e o cache o grava de novo | Marcador remoto ou leitura da primária enquanto a escrita não for aplicada na réplica |
 | "Criei e não aparece" | Cache negativo sem invalidação na criação; reduzir TTL negativo e limpar na criação |
 | Cache local de processo servindo dado que o compartilhado já não tem | Notificações de invalidação, TTL máximo, descarte ao perder o canal |
-| Cache usado para permissão ou saldo com TTL de minutos | Tirar do cache ou leitura crítica na fonte líder |
+| Cache usado para permissão ou saldo com TTL de minutos | Prazo de revogação declarado em segundos com invalidação por evento, ou leitura crítica na fonte líder |
 | Ninguém sabe qual é a obsolescência máxima de cada dado | Criar o orçamento de obsolescência por tipo de dado e publicar |
 | Contagem de "acertos" alta e queixas de dado errado | Medir consistência (comparação com a fonte), não só taxa de acerto |
 | Marcadores de consistência guardados com as entradas descartáveis e sumindo por evicção | Isolá-los em área sem evicção ou aceitar a perda explicitamente |
@@ -180,81 +182,108 @@ A teoria das garantias de sessão fica em [sistemas-distribuidos-e-consistencia]
 Pseudocódigo de um cache-aside com ficha, versão comparada, invalidação em três camadas e leitura das próprias escritas. A API do cache é hipotética e neutra.
 
 ```
-// ---- API assumida do cache -------------------------------------------
-// obter(k)                  -> HIT(valor, versao) | MISS(ficha) | ESPERE | OBSOLETO(valor, versao, ficha?)
-// gravar(k, v, versao, ficha) -> OK | REJEITADO   // rejeita se a ficha foi anulada
-//                                                  // ou se versao <= versao presente/do marcador
-// invalidar(k, versao_min)  -> anula fichas de k; grava marcador {versao_min}; idempotente
+// ---- API assumida do cache (cada operação é atômica no cache) ---------
+// obter(k) -> HIT(valor, versao) | MISS(ficha, versao_min) | ESPERE | FALHA
+//             | OBSOLETO(valor, versao, obsoleto_ha, versao_min, ficha ou nulo)
+//    versao_min vem do marcador de invalidação (0 se não houver); a ficha tem prazo curto
+// gravar(k, v, versao, ficha) -> OK | REJEITADO | FALHA
+//    rejeita se a ficha foi anulada ou venceu, se versao < versao_min do marcador
+//    ou se versao < versao do valor presente; versão IGUAL é aceita (mesmo conteúdo, só renova o prazo)
+// invalidar(k, v) -> anula as fichas de k; marcador = max(marcador, v);
+//    remove, ou marca como obsoleto, o valor com versao < v; idempotente e indiferente à ordem
 
 CONSTANTES
-  TTL_ENTRADA      = 10 min  + jitter(0..20%)   // rede de segurança
+  TTL_ENTRADA      = 10 min  + jitter(0..20%)   // teto quando a invalidação se perde
   TTL_NEGATIVO     = 30 s
-  ORCAMENTO[perfil]  = 5 s      // obsolescência máxima declarada
-  ORCAMENTO[catalogo]= 120 s
+  TTL_MARCADOR     > maior atraso de réplica + prazo da leitura na fonte   // antes disso não pode sumir
+  ATRASO_ACEITO[pedido] = 5 s                   // por quanto tempo servir o valor já marcado obsoleto
 
 // ---- leitura ---------------------------------------------------------
 função ler(id, sessao):
-  k = chave("pedido", id)
-  r = cache.obter(k)
+  k   = chave("pedido", id)
+  min = sessao.versao_minima[k] ou 0            // leitura das próprias escritas: vale em TODOS os ramos
+  r   = cache.obter(k)
+  se r é ESPERE: aguardar alguns ms; r = cache.obter(k)       // uma vez; se seguir ESPERE, vai à fonte
 
   se r é HIT:
-     min = sessao.versao_minima[k]                      // leitura das próprias escritas
-     se min == nulo ou r.versao >= min: devolver r.valor
-     devolver ler_da_fonte_lider(id)                    // cache atrás da própria escrita
+     se r.versao >= min: devolver conteudo(r.valor)           // conteudo(AUSENTE) = nulo
+     cache.invalidar(k, min)                    // a invalidação da própria escrita se perdeu: repetir
+  se r é OBSOLETO e r.ficha == nulo e r.versao >= min e r.obsoleto_ha <= ATRASO_ACEITO[pedido]:
+     devolver conteudo(r.valor)                 // outro leitor tem a ficha e está renovando
 
-  se r é ESPERE:   aguardar alguns ms; repetir uma vez; senão ler_da_fonte(id)
-  se r é OBSOLETO e orcamento permite: devolver r.valor    // evita fila em chave quente
+  // vai à fonte, sob limite de concorrência (ver 18)
+  exigida = max(min, r.versao_min ou 0)
+  linha   = fonte.ler(id)                       // pode ser réplica; inclui linha.versao
+  se (linha == nulo e exigida > 0) ou (linha != nulo e linha.versao < exigida):
+     linha = fonte_lider.ler(id)                // a réplica ainda não aplicou a escrita
 
-  // MISS com ficha
-  linha = fonte.ler(id)               // inclui linha.versao (contador mantido pela fonte)
-  se linha == nulo:
-     cache.gravar(k, AUSENTE, versao = 0, r.ficha, ttl = TTL_NEGATIVO)   // cache negativo
-     devolver nulo
-  cache.gravar(k, linha, linha.versao, r.ficha, ttl = TTL_ENTRADA)       // pode ser REJEITADO: ok
+  se r tem ficha:                               // sem ficha (ESPERE, FALHA) não grava
+     se linha == nulo: cache.gravar(k, AUSENTE, exigida, r.ficha, ttl = TTL_NEGATIVO)
+     senão:            cache.gravar(k, linha, linha.versao, r.ficha, ttl = TTL_ENTRADA)
+     // REJEITADO ou FALHA: seguir; a resposta já está em mãos
   devolver linha
 
 // ---- escrita ---------------------------------------------------------
 função escrever(id, mudanca, sessao):
   k = chave("pedido", id)
-  v = fonte.transacao:                 // 1. grava na fonte primeiro
-        aplicar(mudanca)
+  (v, dono) = fonte.transacao:         // 1. grava na fonte primeiro
+        aplicar(mudanca)               //    exclusão também gera versão; recriar continua a contagem
         versao += 1                    //    versão sobe em TODA mutação relevante
-        devolver versao                //    (inclusive tabelas auxiliares)
+        devolver (versao, dono)        //    (inclusive tabelas auxiliares)
+  sessao.versao_minima[k] = v          // 2. guardar por prazo >= TTL_ENTRADA, não "até a próxima leitura"
   tentar:
-     cache.invalidar(k, v)             // 2. depois invalida; sincrono, antes de responder
+     cache.invalidar(k, v)             // 3. depois invalida; síncrono, antes de responder
+     invalidar_listas(dono)            //    dependentes (ver geração, abaixo)
   falha: registrar e enfileirar nova tentativa   // a escrita NÃO falha por isso
-  sessao.versao_minima[k] = v          // 3. o usuário só aceita versão >= v nas próximas leituras
-  tambem invalidar(chave("lista", id.dono), v)   // dependentes (ver geração, abaixo)
   devolver OK
+  // queda do processo entre 1 e 3: quem invalida é a captura de mudanças; sem ela, só o TTL
 
 // ---- captura de mudanças (rede para escritas que a aplicação não vê) ----
 para cada mudanca_confirmada em fluxo_de_mudancas(fonte):     // ordem por chave
   cache.invalidar(chave(mudanca.tabela, mudanca.id), mudanca.versao)   // idempotente
+  invalidar_listas(mudanca.dono)
+  confirmar posição no fluxo só depois das duas; em falha, repetir
   se atraso(fluxo) > limite: alertar                          // consistência medida
 
 // ---- invalidação em massa por geração (listas, locatário) -------------
-função chave_lista(dono):
-  g = cache.obter_contador("geracao:" + dono)   // pequeno, fora da evicção
+função chave_lista(dono):              // calcular ANTES de ler a fonte; ler a lista na líder ou aceitar o
+                                       // atraso da réplica até o TTL (lista não tem versão mínima por sessão)
+  g = cache.obter_ou_criar("geracao:" + dono, id_unico())   // atômico; fora da evicção
   devolver "lista:" + dono + ":g" + g
-função invalidar_listas(dono):  cache.incrementar("geracao:" + dono)   // 1 operação
+função invalidar_listas(dono):  cache.gravar("geracao:" + dono, id_unico())   // 1 operação
+// Geração é valor que nunca se repete, não contador iniciado em 0: perdê-la vira miss do conjunto.
+// Failover para réplica atrasada do cache pode restaurar a geração anterior e, com ela, listas velhas:
+// o TTL da lista é o teto; para encurtar, trocar um prefixo global de época na promoção.
 
 // ---- chave versionada (valor imutável por versão) ----------------------
 função ler_renderizado(id):
-  linha = fonte.ler_versao(id)                  // só (id, versao): consulta barata
+  linha = fonte.ler(id)                         // versão E conteúdo na mesma leitura
   k = "render:" + id + ":v" + linha.versao      // mudou a versão, mudou a chave
-  devolver cache.obter_ou_calcular(k, calcular_render(id, linha.versao))
+  devolver cache.obter_ou_calcular(k, () => calcular_render(linha))   // recebe a linha, não o id
 ```
+
+O que o exemplo garante e o que não garante:
+
+| Situação | Resultado |
+|---|---|
+| Preenchimento lento que termina depois da escrita | Rejeitado: a invalidação anulou a ficha |
+| Réplica atrasada lida depois da invalidação | O marcador manda ler a líder; nada antigo é gravado enquanto o marcador existir |
+| Invalidação perdida ou cache fora na hora da escrita | A sessão que escreveu vê o valor novo; as **demais** podem ver o antigo até a nova tentativa, a captura de mudanças ou, no pior caso, o TTL |
+| Cache fora do ar na leitura | Vai à fonte sem gravar; o limite de concorrência protege a fonte |
+| Cache perde marcadores (reinício, failover para réplica atrasada) | Volta a valer só o TTL como teto |
+| Entre a confirmação na fonte e a invalidação | Outras sessões leem o valor antigo: o cache não é linearizável |
 
 Orçamento de obsolescência, formato recomendado para ser publicado:
 
 ```
 dado:            perfil_do_usuario
 fonte:           banco primário, tabela "perfil"
-obsolescencia_max: 5 s          // decidido por: PO de contas; consequência: nome antigo na tela
+obsolescencia_normal: 5 s       // com a invalidação entregue; medida. Decidido por: PO de contas
+obsolescencia_max: 12 min       // invalidação perdida: TTL de rede com jitter; consequência: nome antigo na tela
 minha_escrita:   obrigatória     // versão mínima por sessão
-mecanismo:       invalidação síncrona + captura de mudanças + TTL de rede (10 min)
+mecanismo:       invalidação síncrona + captura de mudanças + TTL de rede (10 min + até 20%)
 medicao:         fração de entradas divergentes após 1, 5 e 10 min; alerta > 1 em 100 mil
-fora_do_cache:   permissões de acesso (leitura crítica na fonte)
+fora_deste_orcamento: permissões de acesso (têm prazo de revogação próprio, ver regra 29)
 ```
 
 ## Referências

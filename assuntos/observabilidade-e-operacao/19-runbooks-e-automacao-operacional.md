@@ -45,7 +45,7 @@ relacionados: [observabilidade-e-operacao/13-principios-de-alertas, observabilid
 6. **DEVE** abrir com: nome do alerta, gravidade, dono, data da última verificação e o que a condição significa em uma frase. Porque: o leitor decide em segundos se está no documento certo.
 7. **DEVE** declarar o **impacto** em termos de usuário ou negócio (quem é afetado, o que não funciona) antes de qualquer comando. Porque: define urgência, escalonamento e comunicação.
 8. **DEVE** trazer a seção **verificação**: como confirmar que o problema é real (consultas, painéis, resultado esperado de cada um) e como descartar falso positivo. Porque: o primeiro erro caro é agir sobre um alerta falso ou sobre o componente errado.
-9. **DEVE** trazer a seção **mitigação** ordenada do mais seguro e mais rápido ao mais invasivo, com a mitigação genérica de menor risco primeiro (reverter mudança recente, desligar funcionalidade, drenar tráfego, adicionar capacidade). Porque: mitigar antes de diagnosticar a causa raiz reduz o impacto; a causa se investiga depois.
+9. **DEVE** trazer a seção **mitigação** ordenada do mais seguro e mais rápido ao mais invasivo, com a mitigação genérica de menor risco primeiro (reverter mudança recente, desligar funcionalidade, drenar tráfego, adicionar capacidade). Porque: mitigar antes de diagnosticar as causas reduz o impacto; a causa se investiga depois.
 10. **DEVE** trazer **escalonamento**: critério objetivo de quando acionar (tempo decorrido sem melhora, impacto acima de limiar), quem, por qual canal, e o que levar ao acionamento. Porque: o orgulho e a falta de critério atrasam pedidos de ajuda.
 11. **DEVE** trazer **reversão**: como desfazer cada passo que altera estado. Porque: mitigação que piora precisa de saída.
 12. **DEVERIA** trazer **causas conhecidas** e como distingui-las, e **o que não fazer** (ações que parecem óbvias e agravam). Porque: concentra a memória institucional do incidente anterior.
@@ -205,10 +205,11 @@ IMPACTO
   Pedidos confirmados não chegam ao faturamento. Clientes veem "processando".
 
 VERIFICAR
-  1. Abrir painel "pedidos-fila". Esperado: consumidores_ativos >= 3.
-     Se consumidores_ativos == 0 vá a MITIGAR.A. Se >= 3 vá a MITIGAR.B.
-  2. Conferir mudança recente: lista_de_mudancas(servico=pedidos, ultimas=2h).
-     Se há mudança, vá a REVERTER antes de qualquer outro passo.
+  1. Conferir mudança recente: lista_de_mudancas(servico=pedidos, ultimas=2h).
+     Se há mudança e a versão anterior lê os dados atuais, vá a REVERTER antes de qualquer outro passo.
+  2. Abrir painel "pedidos-fila". Esperado: consumidores_ativos >= 3.
+     Se 0, vá a MITIGAR.A. Se 1 ou 2, MITIGAR.A só para os parados. Se >= 3, MITIGAR.B.
+     Se o painel não mostra valor, a coleta falhou: conferir a lista de processos na plataforma.
 
 MITIGAR (do menos para o mais invasivo)
   A. Consumidores parados:
@@ -256,19 +257,33 @@ Remediação automática com salvaguardas:
 
 ```
 quando alerta "consumidor_travado" ativo por 5 min:
-    alvos = consumidores_sem_progresso()
-    se alvos esta vazio:                      abortar("nenhum alvo")   # vazio nunca vira "todos"
-    se tamanho(alvos) > 10% da frota:         escalar_para_humano(); abortar()
-    se reinicios_na_ultima_hora(servico) >= 3: escalar_para_humano(); abortar()   # disjuntor
-    se chave_de_desligamento ativa
-       ou em_modo_de_manutencao(servico):     abortar()
-    para cada alvo em alvos, um por vez:
-        registrar_auditoria(gatilho, alvo, acao="reiniciar")
-        reiniciar(alvo)                        # idempotente
-        se nao saudavel(alvo, em=2min):        escalar_para_humano(); parar()
-    notificar(equipe, resumo)
-    manter_ticket_aberto(servico, causa="consumidor_travado")   # o defeito segue de pé
-    emitir_metrica("remediacao.execucoes", servico)
+    se nao adquirir_trava(servico, expira=5min): encerrar("execução em curso")   # novo disparo não entra em paralelo
+    resultado = "interrompida"               # parar(motivo) grava resultado = motivo e vai ao finalmente
+    tentar:
+        alvos = consumidores_sem_progresso()  # só com sinal presente; série ausente = desconhecido, não travado
+        se alvos esta vazio:                  parar("nenhum alvo")     # vazio nunca vira "todos"
+        se tamanho(alvos) > maximo(1, 10% da frota): escalar_para_humano(); parar("acima do teto")
+        para cada alvo em alvos, um por vez:
+            # tudo é relido a cada alvo: a chave acionada no meio interrompe
+            se chave_de_desligamento ativa ou ilegivel
+               ou em_modo_de_manutencao(servico):              parar("suspensa")
+            se nao renovar_trava(servico):                     parar("trava perdida")
+            se ativos_fora(alvo) < MINIMO_ATIVOS ou desconhecido:
+                                                               escalar_para_humano(); parar("piso")
+            se reinicios_na_ultima_hora(servico) >= 3 ou desconhecido:
+                                                               escalar_para_humano(); parar("disjuntor")
+                 # contagem lida da trilha de auditoria durável: sobrevive à queda do executor
+            se nao registrar_auditoria(gatilho, alvo, acao="reiniciar"): parar("sem trilha")
+            reiniciar(alvo)                    # idempotente
+            se nao saudavel(alvo, em=2min):    escalar_para_humano(); parar("não recuperou")
+        resultado = "concluida"
+    finalmente:                                # também quando parou no meio
+        emitir_metrica("remediacao.execucoes", servico, resultado)
+        notificar(equipe, resumo, resultado)
+        manter_ticket_aberto(servico, motivo="consumidor_travado")   # o defeito segue de pé
+        liberar_trava_se_ainda_dona(servico)   # expirada e tomada por outra execução: não soltar
+# executor morto no meio: a trava expira e o próximo disparo reavalia os alvos do zero
+# frota de 3 com um travado: teto 1, MINIMO_ATIVOS = 2, a remediação age
 ```
 
 ## Referências

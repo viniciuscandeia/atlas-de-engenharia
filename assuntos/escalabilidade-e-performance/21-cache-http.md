@@ -106,7 +106,7 @@ relacionados: [escalabilidade-e-performance/10-reducao-de-trabalho-no-caminho-da
 | Resposta a requisição com `Authorization` | `private` ou `no-store` | Só se for **idêntica para todos** e exigir credencial apenas como porta: `public` ou `s-maxage`, avaliado caso a caso |
 | Documento raiz que referencia arquivos versionados | `no-cache` + validador; a cada publicação referencia os arquivos novos | Mutável com TTL curto em borda e purga na publicação, aceitando espera do TTL |
 | Resposta de API de leitura, pública, idempotente | `max-age` curto + validador (`ETag`) + `Vary` mínimo | Muda a cada requisição ou depende de identidade: `private`/`no-store` |
-| Resposta de erro | Não cachear erro 5xx; para 404 de recurso inexistente, `max-age` curto explícito | Sem cabeçalho, 404 é heuristicamente cacheável: sempre explicite |
+| Resposta de erro | 5xx: `no-store` para o navegador; na borda gerenciada, TTL explícito de poucos segundos com colapso, para proteger a origem em falha, sem substituir a cópia boa (`stale-if-error`). Para 404 de recurso inexistente, `max-age` curto explícito | Sem cabeçalho, 404 é heuristicamente cacheável: sempre explicite |
 | Requisição de escrita (POST, PUT, PATCH, DELETE) | Não depender de cache; o protocolo invalida o URI-alvo só no cache que a viu | Se precisa propagar: versionar a URL ou purgar a borda (ver [17-invalidacao-e-consistencia-de-cache](./17-invalidacao-e-consistencia-de-cache.md)) |
 | Muitos clientes revalidam o mesmo conteúdo imutável | `immutable` e `max-age` longo | `max-age` longo sem `immutable` ainda evita a revalidação, mas recarga normal a provoca |
 | Quer TTL diferente no navegador e na borda | TTL do navegador em `max-age`; TTL da borda por configuração da borda | `s-maxage` somente se o cache compartilhado aceitar a semântica estrita |
@@ -144,7 +144,7 @@ relacionados: [escalabilidade-e-performance/10-reducao-de-trabalho-no-caminho-da
 - [ ] `max-age` longo só em URL versionada por conteúdo.
 - [ ] `304` repete `ETag`, `Cache-Control`, `Vary`, `Date`.
 - [ ] `ETag` muda quando o conteúdo muda e é distinto por codificação de conteúdo.
-- [ ] Respostas 4xx/5xx têm política explícita; 5xx não é guardado.
+- [ ] Respostas 4xx/5xx têm política explícita; 5xx não é guardado no navegador e, na borda, só por segundos e sem substituir a cópia boa.
 - [ ] Respostas `Cache-Status` ou equivalente mostram `hit` onde esperado e o motivo de `fwd` quando não.
 - [ ] Taxa de acerto e proporção de revalidações que terminam em `304` são medidas por rota.
 - [ ] Teste automático verifica os cabeçalhos de cada classe (ver [../testes-e-qualidade/](../testes-e-qualidade/)).
@@ -169,7 +169,7 @@ relacionados: [escalabilidade-e-performance/10-reducao-de-trabalho-no-caminho-da
 | Decisão de cacheabilidade por sufixo da URL (`.css`, `.png`) em borda | Respeitar tipo de conteúdo e `Cache-Control` da origem; recusar cachear resposta com cookie de sessão ou dado do usuário |
 | Purga manual a cada publicação porque o TTL da borda é longo em documento mutável | Versionar o que referencia; documento raiz `no-cache`; TTL de borda curto |
 | `stale-while-revalidate` configurado, mas o primeiro usuário após expirar ainda espera | Checar se o cache implementa revalidação assíncrona e se `must-revalidate`, `no-cache` ou `s-maxage` o bloqueiam |
-| Erro 5xx da origem fica guardado e dura minutos | Não guardar 5xx; se necessário, `no-store` na resposta de erro e `stale-if-error` na resposta boa |
+| Erro 5xx da origem fica guardado e dura minutos | `no-store` na resposta de erro para o navegador, TTL de erro explícito e curto na borda, e `stale-if-error` na resposta boa |
 | `Pragma: no-cache` ou `<meta http-equiv>` como controle de cache | Usar `Cache-Control` no cabeçalho HTTP; `Pragma` na resposta é indefinido e proxies ignoram meta |
 | Requisição `Cache-Control: no-cache` do cliente tratada como obrigação | Diretiva de requisição é consultiva; proteção da origem deve vir de limite de taxa e de colapso de requisição, não do cliente |
 
@@ -220,17 +220,21 @@ função responder(req, recurso):
 função atender(req):
   chave = (req.metodo, req.uri)
   cópia = armazenamento.buscar(chave, onde variante.casa(req, cópia.Vary))
-  se não cópia:                       encaminhar(req)                  # fwd=uri-miss ou vary-miss
-  se cópia.cabeçalhos.no_cache:       validar(req, cópia)              # revalida sempre
-  se cópia.idade_atual < cópia.vida_de_frescor:
+  se não cópia:                       encaminhar(req); fim             # fwd=uri-miss ou vary-miss
+  d = cópia.diretivas
+  # s_maxage e proxy_revalidate só contam em cache compartilhado
+  pode_servir_obsoleto = não (d.must_revalidate ou d.proxy_revalidate ou d.s_maxage ou d.no_cache)
+  se não d.no_cache e cópia.idade_atual < cópia.vida_de_frescor:       # no_cache revalida sempre
        servir(cópia, Age=cópia.idade_atual)                           # hit
-  senão se cópia.idade_atual < vida + stale_while_revalidate e não must_revalidate:
+  senão se cópia.idade_atual < vida + stale_while_revalidate e pode_servir_obsoleto:
        servir(cópia); revalidar_em_segundo_plano(cópia)
   senão:
        r = validar(req, cópia)         # If-None-Match
        se r é 304: renovar(cópia, r.cabeçalhos); servir(cópia)
-       senão se origem falhou e idade < vida + stale_if_error: servir(cópia)
-       senão: armazenar(r); servir(r)
+       senão se r é 5xx, erro de rede ou prazo vencido:
+            se pode_servir_obsoleto e idade < vida + stale_if_error: servir(cópia)
+            senão: servir(r ou 504)    # a cópia boa fica; o erro só é guardado à parte, com TTL de segundos
+       senão: armazenar(r) se r permite; servir(r)
 ```
 
 **4. Linha do tempo de uma resposta com `max-age=60, stale-while-revalidate=300`**
@@ -280,3 +284,4 @@ Bruto (valores livres) => variantes por cliente => acerto ~0
 - MDN Web Docs, *HTTP caching* — https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching — embasa: caches privado e compartilhado, cache gerenciado, heurística, versionamento por impressão digital, valores recomendados por classe, `no-cache` como padrão, autenticação e `public`, recarga normal e forçada, colapso de requisições, armadilhas.
 - web.dev, *Prevent unnecessary network requests with the HTTP Cache* — https://web.dev/articles/http-cache — embasa: política por tipo de recurso (versionado, revalidado, privado, não armazenado) e ETag como validador preferido.
 - Cloudflare, *Revalidation* (documentação de cache) — https://developers.cloudflare.com/cache/concepts/revalidation/ — embasa: revalidação assíncrona em cache gerenciado, bloqueio de entrega de obsoleto por `must-revalidate`, `no-cache` e `s-maxage`, comparação fraca de ETag.
+- Documentação da AWS, *Control how long CloudFront caches errors* — https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/custom-error-pages-expiration.html — embasa: borda gerenciada que guarda respostas de erro por tempo próprio e configurável (10 s por padrão), e o risco de prazo curto demais repassar mais requisições à origem em falha.

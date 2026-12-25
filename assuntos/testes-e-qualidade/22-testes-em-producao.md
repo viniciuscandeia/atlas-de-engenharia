@@ -54,7 +54,7 @@ relacionados: [testes-e-qualidade/03-estrategia-de-testes-piramide-e-trofeu, tes
 1. **DEVE** tratar testes em produção como complemento, nunca substituto, dos testes antes da implantação. Porque: sem uma base de testes automatizados e implantação rápida, defeitos custam mais e a correção em produção introduz novas quebras.
 2. **DEVE** garantir, antes de qualquer teste em produção, três pré-requisitos: observabilidade que distingue tráfego de teste do real, capacidade de reverter rápido e limitação do raio de impacto. Porque: sem eles o teste é apenas um incidente em potencial.
 3. **DEVE** executar um smoke test pós-implantação automatizado, curto e não destrutivo, que bloqueie a promoção ou dispare a reversão quando falhar. Porque: confirma que o artefato certo subiu com a configuração certa antes de receber tráfego.
-4. **DEVE** marcar todo tráfego, conta e dado de teste de forma inequívoca e propagá-la a todos os serviços a jusante (metadado de requisição, prefixo de identificador, atributo do tenant). Porque: sem marca, nada pode ser excluído de métricas, cobranças, notificações e analítica.
+4. **DEVE** marcar todo tráfego, conta e dado de teste de forma inequívoca e propagá-la a todos os serviços a jusante (metadado de requisição, prefixo de identificador, atributo do tenant). A marca **DEVE** nascer na borda, da identidade autenticada da conta de teste (lista fechada): a borda remove qualquer marca vinda de fora (ver [monitoramento sintético](../observabilidade-e-operacao/15-monitoramento-sintetico-e-de-caixa-preta.md), regra 8). Porque: sem marca, nada pode ser excluído de métricas, cobranças, notificações e analítica; e marca aceita do cliente deixa qualquer um fugir da cobrança.
 5. **DEVE** fazer cada componente que respeita a marca de teste suprimir efeitos de negócio: cobrança, comissões, notificações a clientes, e-mails, mensagens, eventos para parceiros e analítica de produto. Porque: o dano real de teste em produção vem dos efeitos colaterais, não da carga.
 6. **DEVE** neutralizar efeitos externos irreversíveis por padrão (pagamento, envio de mensagem, ordem a parceiro, emissão de documento fiscal): usar ambiente de teste do provedor quando existir, valor simbólico reembolsável com reversão automática, ou parar antes da chamada irreversível e verificar o payload que seria enviado. Porque: o que saiu do sistema não volta com rollback.
 7. **DEVE** restringir espelhamento e reprodução a operações idempotentes ou sem efeito de escrita, e bloquear a escrita no último ponto possível do alvo (descarte da escrita, banco isolado, dublê da dependência com estado). Porque: requisição duplicada com escrita real corrompe dados ou duplica efeitos.
@@ -173,7 +173,8 @@ Sonda sintética de jornada "criar pedido" com marca de teste, tenant isolado e 
 probe criar_pedido:
   tenant        = "sintetico"                    # partição dedicada, sem dados reais
   conta         = "sonda-" + run_id             # conta por execução, prefixo reconhecível
-  cabecalho     = { "x-trafego": "teste", "x-run": run_id }
+  credencial    = da conta sintética            # a borda põe "x-trafego: teste" para contas da lista fechada
+  cabecalho     = { "x-run": run_id }           # "x-trafego" enviado pelo cliente é removido na borda
   timeout_total = 20s
 
 procedimento executar(probe):
@@ -197,7 +198,7 @@ procedimento executar(probe):
 alerta se: falhas >= 3 em 4 execuções consecutivas, em >= 2 regiões
         ou nenhuma execução registrada em 2 intervalos (10 min)     # a própria sonda morreu
 
-# Em todo serviço a jusante:
+# Em todo serviço a jusante (dentro do perímetro; suprimir cobrança confere também a conta):
 se requisicao.cabecalho["x-trafego"] == "teste":
     nao_contar_em(metricas_de_negocio, analitica, cobranca, comissao)
     nao_enviar(email, sms, push, webhook_parceiro)

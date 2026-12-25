@@ -19,13 +19,13 @@ relacionados: [observabilidade-e-operacao/03-logs-estruturados, observabilidade-
 
 **Amostragem na cauda (tail).** A decisão é tomada depois que o trace (ou a maior parte dele) foi observado, em um componente que mantém spans em memória por uma janela de espera. Permite políticas como "manter todo trace com erro" e "manter todo trace acima de X ms". Custa estado, memória, roteamento por trace ID e operação.
 
-**Amostragem probabilística consistente.** Todos os participantes derivam um valor pseudoaleatório do mesmo identificador (ou de um valor explícito propagado) e comparam com um limiar derivado da probabilidade. Como o valor é compartilhado, quem tem limiar menor mantém tudo o que quem tem limiar maior mantém, e a decisão é a mesma em qualquer serviço ou etapa do pipeline. O limiar efetivo é propagado junto do contexto para que etapas posteriores reponderem corretamente.
+**Amostragem probabilística consistente.** Todos os participantes derivam um valor pseudoaleatório do mesmo identificador e comparam com um limiar derivado da probabilidade. O identificador só serve de fonte quando se sabe que os bits usados foram gerados aleatoriamente; senão a raiz gera um valor aleatório explícito e o propaga. Como o valor é compartilhado, quem tem limiar menor mantém tudo o que quem tem limiar maior mantém, e a decisão é a mesma em qualquer serviço ou etapa do pipeline. O limiar efetivo é propagado junto do contexto para que etapas posteriores reponderem corretamente.
 
 **Taxa-alvo (por vazão).** Em vez de uma probabilidade fixa, define-se a quantidade desejada de itens mantidos por unidade de tempo; a probabilidade efetiva é derivada do tráfego recente. Serviços de baixo tráfego sobem sua taxa sozinhos e os de alto tráfego a reduzem.
 
 **Amostragem por chave (dinâmica).** O tráfego é agrupado por uma chave (por exemplo rota, classe de status, tenant), cada grupo tem sua taxa, e grupos frequentes são amostrados mais agressivamente que grupos raros. Com uma taxa-alvo média, a taxa de cada grupo é ajustada periodicamente com base na contagem recente do grupo.
 
-**Retenção garantida.** Regras que mantêm 100% de uma classe (erros, casos lentos, tráfego de depuração explícita, tenants em investigação), geralmente com taxa 1 e peso 1.
+**Retenção garantida.** Regras que mantêm toda uma classe (erros, casos lentos, tráfego de depuração explícita, tenants em investigação), até um teto por chave, com taxa 1 **naquela etapa**. O peso final é o produto com as etapas anteriores: depois de uma cabeça a 1 em 10, um erro mantido na cauda pesa 10, não 1.
 
 **Orçamento de telemetria.** Cota de volume (eventos/s, bytes/dia, séries ativas) atribuída a um serviço ou time, com medição, alerta de consumo e ação definida ao estourar.
 
@@ -33,8 +33,8 @@ relacionados: [observabilidade-e-operacao/03-logs-estruturados, observabilidade-
 
 1. **DEVE** gravar a taxa de amostragem (peso ou limiar) em cada item mantido, no momento da decisão. Porque: sem o peso não há como reconstituir contagens, somas e percentis verdadeiros, e cada mudança de taxa quebra a comparação histórica.
 2. **DEVE** tomar a decisão de amostragem uma vez por trace e propagá-la a todos os serviços, de modo que o trace seja mantido inteiro ou descartado inteiro. Porque: spans soltos não formam trace e distorcem análises de caminho crítico.
-3. **DEVE** reter 100% dos traces com erro e dos traces acima de um limiar de latência definido a partir do SLO, ou garantir outro caminho que preserve esses casos. Porque: são exatamente os casos que a investigação precisa, e amostragem uniforme os perde com probabilidade `1 - p`.
-4. **DEVE** aplicar a retenção garantida antes de, e independentemente da, amostragem dinâmica ou por taxa. Porque: uma regra dinâmica mal calibrada não pode ter poder de descartar um erro.
+3. **DEVE** reter todos os traces com erro e os acima de um limiar de latência definido a partir do SLO **até um teto por chave e por dono** (ex.: N traces/s por rota e tipo de erro). Acima do teto, amostrar a classe com probabilidade consistente e peso gravado, mantendo a contagem exata em métrica na origem (ver regra 27 de [registro e agregação de erros](../erros-e-validacao/20-registro-e-agregacao-de-erros.md)). Porque: são os casos que a investigação precisa, e a amostragem uniforme os perde com probabilidade `1 - p`; sem teto, um incidente em que tudo falha multiplica o volume retido em até `1 / p` e derruba o pipeline quando ele mais importa.
+4. **DEVE** avaliar a retenção garantida antes da amostragem dinâmica ou por taxa; ela só cede ao seu próprio teto e ao limite duro do orçamento. Porque: uma regra dinâmica mal calibrada não pode ter poder de descartar um erro.
 5. **DEVE** calcular agregados sobre dados amostrados com ponderação (contagem = soma dos pesos; soma = soma de valor × peso; média = soma ponderada / contagem ponderada). Porque: média simples dos itens mantidos superestima as classes raras retidas com taxa 1.
 6. **DEVE** calcular SLIs, taxas de erro e contadores de alerta a partir de métricas agregadas na origem (contadores e histogramas completos), não de traces ou logs amostrados. Porque: indicadores de nível de serviço exigem contagem exata e estabilidade de série; ver [SLI](./11-indicadores-de-nivel-de-servico.md).
 7. **DEVE** garantir que, em amostragem na cauda, todos os spans de um trace cheguem à mesma instância do decisor (roteamento determinístico por trace ID entre uma camada de entrada e uma camada decisora). Porque: réplicas diferentes tomariam decisões diferentes e produziriam traces incompletos.
@@ -62,7 +62,7 @@ relacionados: [observabilidade-e-operacao/03-logs-estruturados, observabilidade-
 |---|---|---|
 | Volume baixo (poucas dezenas de traces/s), consumo só em agregado, ou obrigação de não descartar | Não amostrar; aplicar agregação e retenção | Amostrar |
 | Traces saudáveis e uniformes, sem critério além de volume, e custo de operar decisor stateful não compensa | Amostragem na cabeça, taxa-alvo por serviço | Considerar cauda |
-| Precisa manter todo erro e todo trace lento | Cauda (ou cabeça mais retenção de erros por outro caminho, como log de erro completo) | Cabeça simples |
+| Precisa manter erros e traces lentos (até o teto) | Cauda sem cabeça antes (ou cabeça mais retenção de erros por outro caminho, como log de erro completo) | Cabeça simples |
 | Volume muito alto e orçamento de pipeline limitado | Cabeça grossa para proteger + cauda para reter o importante | Cauda direta, se o pipeline suporta 100% |
 | Serviços com tráfego muito diferente | Taxa-alvo por serviço ou amostragem por chave | Probabilidade fixa única |
 | Tráfego com poucas classes bem conhecidas (rota, status) | Por chave com taxa-alvo, e regra fixa para erros e lentos | Taxa constante por regra |
@@ -71,8 +71,10 @@ relacionados: [observabilidade-e-operacao/03-logs-estruturados, observabilidade-
 | Decisor de cauda saturado | Degradar para cabeça + limite de taxa, com métrica do evento | Escalar camada decisora |
 | Precisa investigar um usuário ou requisição específica | Flag de depuração propagada, com expiração | Retenção temporária por regra (atributo do tenant/usuário) |
 | Evento de auditoria ou segurança | Registro completo em trilha própria, fora da amostragem | Nunca amostrar |
-| Custo de logs domina | Nível por serviço, amostrar logs de sucesso repetitivos com peso, manter 100% de erros | Reduzir volume na origem |
+| Custo de logs domina | Nível por serviço, amostrar logs de sucesso repetitivos com peso, manter erros até o teto por tipo | Reduzir volume na origem |
 | Time estourou orçamento | Limitar taxa do time, alertar o dono, rebaixar sinais de baixo valor | Elevar orçamento com justificativa de valor |
+
+> Nota: a especificação de amostragem probabilística consistente (limiar e valor aleatório propagados no contexto) e a indicação de identificador aleatório ainda estão em desenvolvimento na fonte. Fixe a versão e isole nomes e chaves em um único ponto do código.
 
 > Nota (posição minoritária): parte dos praticantes defende que, se o sistema tolera, não se deve amostrar traces: capturar tudo e controlar o custo por retenção curta em armazenamento barato, consultando só o que for preciso. A posição dominante nas fontes consultadas é amostrar acima de ~1.000 traces/s quando a maioria é saudável, mas o próprio guia de referência da amostragem lista "volume muito baixo", "uso só agregado" e "regulação que proíbe descartar sem via barata" como casos de não amostrar. Outra divergência: o papel original de tracing em larga escala defende que, para serviços de alto tráfego, taxas muito baixas (1 em 1024) bastam porque padrões relevantes aparecem milhares de vezes; a literatura de observabilidade orientada a eventos argumenta que isso falha para eventos raros e favorece cauda e amostragem por chave.
 
@@ -97,10 +99,10 @@ relacionados: [observabilidade-e-operacao/03-logs-estruturados, observabilidade-
 
 - Peso do item = `1 / p`. Contagem estimada = `Σ peso`. Soma estimada = `Σ valor × peso`. Média = `Σ valor × peso / Σ peso`.
 - Percentis: ordene por valor e acumule pesos até o quantil desejado (percentil ponderado), não percentil simples dos mantidos.
-- Se o item foi amostrado em duas etapas independentes, o peso é o produto. Com decisão consistente e limiar, vale o menor `p` efetivo.
+- Se o item foi amostrado em duas etapas independentes, o peso é o produto dos pesos. É o caso de cabeça seguida de regra de cauda por classe ou por chave. Quando todas as etapas comparam o mesmo valor aleatório com limiares (decisão consistente), não se multiplica: vale o menor `p` efetivo.
 - Distintos e outros estimadores não lineares não se corrigem por peso simples.
 - Estimativas de classes raras com poucos itens mantidos têm alta variância: mostre o tamanho da amostra junto do resultado.
-- Retenção de erros com peso 1 mais amostragem do restante com peso `N` é válida desde que cada item carregue o seu próprio peso; consultas devem ponderar item a item.
+- Retenção de erros com peso 1 (sem cabeça antes) mais amostragem do restante com peso `N` é válida desde que cada item carregue o seu próprio peso; consultas devem ponderar item a item.
 - Para afinar a política, use a visão sem ponderação (contagem bruta de itens mantidos) e compare com a visão ponderada.
 
 ### Atribuição e limite de custo
@@ -122,7 +124,7 @@ relacionados: [observabilidade-e-operacao/03-logs-estruturados, observabilidade-
 
 - Métricas usadas em SLI, SLO e alertas: agregar na origem, contagem exata.
 - Eventos de auditoria, segurança, mudança de acesso e transações com obrigação de rastreabilidade.
-- Erros e exceções (retenção 100%, ou resumo agregado por tipo com contagem exata mais amostra de detalhes).
+- Contagem de erros e exceções por tipo: exata, na origem. Os detalhes são retidos por inteiro até o teto e amostrados com peso acima dele.
 - Eventos raros por definição: implantações, mudanças de configuração, falhas de infraestrutura, eventos de ciclo de vida.
 - Heartbeats e sinais de vivacidade usados como "ausência de dados": amostrar quebra a detecção.
 - Traces explicitamente forçados para depuração.
@@ -142,7 +144,8 @@ relacionados: [observabilidade-e-operacao/03-logs-estruturados, observabilidade-
 
 - [ ] O sinal precisa mesmo existir? Há decisão que dependa dele e dono que o consulte?
 - [ ] Volume atual por sinal, por serviço e por dono medido (eventos/s, bytes, séries).
-- [ ] Defini quais classes têm retenção garantida (erro, lento, depuração, auditoria) e o limiar de lentidão a partir do SLO.
+- [ ] Defini quais classes têm retenção garantida (erro, lento, depuração), o teto de cada uma e o limiar de lentidão a partir do SLO.
+- [ ] Simulei a política com 100% de erro e com 100% de requisições lentas: o volume cabe no orçamento.
 - [ ] Escolhi cabeça, cauda ou combinação, com justificativa de volume e de custo operacional.
 - [ ] Defini função de decisão consistente e como a decisão e o peso são propagados.
 - [ ] Defini o formato do peso gravado (probabilidade, limiar ou "1 em N") e que consultas ponderam.
@@ -158,7 +161,7 @@ relacionados: [observabilidade-e-operacao/03-logs-estruturados, observabilidade-
 - [ ] Todo item mantido tem peso; itens sem peso são tratados como desconhecidos e não somados.
 - [ ] Nenhum serviço amostra com sorteio local independente no meio do trace.
 - [ ] Amostrar em mais de uma etapa não reduz o limiar nem perde o peso.
-- [ ] Fração de erros mantidos medida e próxima de 100%; fração de traces lentos idem.
+- [ ] Fração de erros mantidos medida e próxima de 100% enquanto abaixo do teto; fração de traces lentos idem; ativações do teto visíveis.
 - [ ] Taxa de traces incompletos, spans tardios e spans descartados por overflow visíveis em dashboard.
 - [ ] Contagem ponderada bate com a contagem exata de um contador na origem (teste de reconciliação periódico).
 - [ ] Nenhuma chave de amostragem com cardinalidade que impeça atingir a taxa-alvo.
@@ -181,7 +184,7 @@ relacionados: [observabilidade-e-operacao/03-logs-estruturados, observabilidade-
 | SLI de latência baseado em spans amostrados | Histograma na origem |
 | Alerta de ausência de dados dispara depois de ativar amostragem | Excluir heartbeats; alertar sobre métrica agregada |
 | Fatura de telemetria sobe sem que ninguém responda por ela | Rótulo de dono obrigatório, orçamento e alerta por dono |
-| Logs de depuração ligados em produção por semanas | Nível com expiração; amostrar logs de sucesso com peso, manter 100% dos de erro |
+| Logs de depuração ligados em produção por semanas | Nível com expiração; amostrar logs de sucesso com peso, manter os de erro até o teto por tipo |
 | Rótulo de métrica com identificador de usuário ou de requisição | Mover para eventos/traces amostrados; manter métricas com cardinalidade limitada |
 | Ninguém consulta um dashboard ou sinal que gera 20% do custo | Revisão periódica de valor por sinal; remover ou rebaixar |
 | Descarte por estouro de fila sem medição | Métrica de descarte por motivo; prioridade para erros; limite por dono |
@@ -189,32 +192,46 @@ relacionados: [observabilidade-e-operacao/03-logs-estruturados, observabilidade-
 
 ## Exemplo agnóstico
 
-Política declarativa para um serviço. Ordem de avaliação: retenção garantida primeiro, depois dinâmica, depois padrão.
+Política declarativa para um serviço. Ordem de avaliação: retenção garantida primeiro (até o teto), depois dinâmica. O `budget` é o limite que vence.
 
 ```
 policy "checkout":
   owner: team-pagamentos
-  budget: { max_traces_per_sec: 50, max_bytes_per_day: 40GB }
+  budget: { max_traces_per_sec: 50, max_bytes_per_day: 40GB }   # limite duro, somadas todas as regras
+                                       # estourou: eleva a taxa das regras 5, 4, 2 e 1, nessa ordem, gravando o peso
 
   rules (first match wins):
-    1. if trace.has_error            -> keep, rate=1, reason="error"
-    2. if trace.duration_ms >= 800   -> keep, rate=1, reason="slow"          # derivado do SLO
+    1. if trace.has_error            -> keep, rate=1, reason="error",
+                                        cap=20/s por [root.route, error.type]
+                                        acima do cap: rate dinâmica, reason="error_capped"
+    2. if trace.duration_ms >= 800   -> keep, rate=1, reason="slow",         # derivado do SLO
+                                        cap=10/s por [root.route]
+                                        acima do cap: rate dinâmica, reason="slow_capped"
     3. if attr("debug_force") == true-> keep, rate=1, reason="debug", ttl=2h
-    4. if root.route == "/health"    -> keep, rate=1000, reason="noise"
+    4. if root.route == "/health"    -> sample, rate=1000, reason="noise"
     5. else per_key_target_rate:
          key = [root.route, status_class]       # < 100 chaves
          goal_average_rate = 50
          adjust_interval = 60s
          reason = "dynamic"
 
-record on every kept trace: { sample_rate, reason, sample_key }
+sample_rate_final = sample_rate_cabeca * sample_rate_regra
+record on every kept trace: { sample_rate_final, reason, sample_key }
+# cabeça a 1 em 10: erro mantido pela regra 1 grava 10. Só há todos os erros se a cabeça for 1 em 1
+# ou se o erro tiver caminho próprio (log de erro na origem).
+# taxa da cabeça ausente: gravar peso desconhecido, nunca supor 1.
 ```
 
 Decisão na cabeça (SDK), com propagação:
 
 ```
-function head_decide(trace_id, threshold):
-  r = low_56_bits(trace_id)           # valor aleatório compartilhado
+function head_decide(ctx, threshold):            # só na raiz do trace
+  if ctx.random_value existe:                   # valor explícito recebido no contexto
+    r = ctx.random_value
+  else if ctx.trace_id_declarado_aleatorio:     # indicador do contexto: 56 bits baixos aleatórios
+    r = low_56_bits(ctx.trace_id)
+  else:                                         # identificador sequencial, com relógio ou legado
+    r = random_56_bits(); ctx.random_value = r  # propagado sem alteração a todo o trace
   keep = r >= threshold               # threshold = (1 - p) * 2^56
   return { keep, threshold }          # threshold viaja no contexto
 # serviço a jusante: segue a decisão e o threshold do pai
@@ -226,7 +243,7 @@ Pipeline de cauda em duas camadas:
 camada A (stateless): recebe spans -> hash(trace_id) -> instância da camada B
 camada B (stateful):  buffer por trace_id, espera janela_de_espera,
                       avalia regras 1..5, mantém ou descarta o trace inteiro,
-                      grava sample_rate no item mantido,
+                      grava sample_rate_final no item mantido,
                       guarda decisão em cache para spans tardios,
                       expõe: traces_em_memoria, descartes_por_overflow,
                              spans_tardios, traces_incompletos
@@ -277,6 +294,7 @@ limite duro global protege o backend independentemente dos orçamentos
 - OpenTelemetry, *Sampling* — https://opentelemetry.io/docs/concepts/sampling/ — embasa: definições de cabeça e cauda, prós e contras, quando amostrar e quando não, combinação das duas.
 - OpenTelemetry, *Trace SDK* (seção de amostragem) — https://opentelemetry.io/docs/specs/otel/trace/sdk/ — embasa: decisões drop/record, amostrador que segue o pai, raiz versus meio do trace.
 - OpenTelemetry, *TraceState probability sampling* — https://opentelemetry.io/docs/specs/otel/trace/tracestate-probability-sampling/ — embasa: valor aleatório compartilhado, limiar de rejeição, contagem ajustada `1/p`, propagação do limiar, regra de elevar o limiar e apagar quando desconhecido.
+- W3C, *Trace Context Level 2* (rascunho de recomendação candidata, 28/03/2024) — https://www.w3.org/TR/trace-context-2/ — embasa: indicador de identificador aleatório e exigência de 7 bytes finais aleatórios.
 - OpenTelemetry Collector, README do processador de amostragem na cauda — https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/processor/tailsamplingprocessor/README.md — embasa: políticas (erro, latência, probabilística, limite de taxa, composta), janela de espera, traces em memória, spans tardios e cache de decisões, exigência de mesma instância por trace.
 - OpenTelemetry, *Scaling the Collector* — https://opentelemetry.io/docs/collector/scaling/ — embasa: duas camadas com roteamento por trace ID, filas, limitador de memória, backpressure.
 - Honeycomb, *Sampled Data in Honeycomb* — https://docs.honeycomb.io/manage-data-volume/sample/sampled-data-in-honeycomb — embasa: atributo de taxa por item, ponderação de contagem, média, soma e percentis, exceção para contagem de distintos, visão sem ponderação.

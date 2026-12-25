@@ -48,7 +48,7 @@ Esquema de numeração e armazenamento de artefatos: [05-versionamento-e-gestao-
 15. **DEVERIA** usar trem de releases ou release por marco só quando houver restrição real: componentes acoplados em tempo de execução, consumidores que escolhem quando atualizar, janela de certificação ou instalação no cliente. Porque: o trem é ferramenta de coordenação, não objetivo.
 16. **DEVERIA** definir o que bloqueia uma release por critérios objetivos e automatizáveis (testes verdes na revisão exata, sem vulnerabilidade conhecida acima do limite, migrações verificadas, nota de versão gerada) e usar a mesma lista para o bloqueio do CI. Porque: critério subjetivo vira negociação sob pressão.
 17. **DEVERIA** cortar a release a partir da última revisão que passou em todos os testes, não da ponta da linha principal. Porque: a ponta pode estar vermelha.
-18. **DEVERIA** priorizar correção para frente (nova versão) sobre reversão quando a correção for pequena e o pipeline rápido, e ter o caminho de reversão ensaiado quando não for. Ver [12-rollback-e-roll-forward](./12-rollback-e-roll-forward.md). Porque: reversão de dados e de contratos nem sempre é segura.
+18. **DEVE** mitigar antes de corrigir um defeito em serviço operado pelo próprio time: desligar a flag ou reverter o artefato, na ordem de [12](./12-rollback-e-roll-forward.md) (regras 13 e 14). Corrija avançando como primeira resposta só quando reverter é inseguro (dado já gravado em formato que a versão anterior não lê, correção de segurança que voltaria a ficar aberta). Porque: a mitigação encerra o impacto em minutos, e a correção definitiva pode então seguir o pipeline sem pressa.
 19. **DEVERIA** manter, por release suportada, um ramo de suporte de vida limitada, aberto apenas para correções aceitas por critério de severidade. Porque: ramos permanentes sem critério viram segunda linha de desenvolvimento.
 20. **DEVERIA** anunciar fim de vida com antecedência fixa e documentada, indicando versão de destino e caminho de atualização. Porque: dá tempo ao consumidor e reduz pressão por exceções.
 21. **EVITAR** gerar changelog diretamente do log bruto de commits sem convenção ou revisão. Porque: reproduz ruído e mensagens sem significado para o usuário.
@@ -65,7 +65,7 @@ Esquema de numeração e armazenamento de artefatos: [05-versionamento-e-gestao-
 | Vários times com componentes acoplados em tempo de execução e sem implantação independente | Trem de releases como solução transitória, enquanto investe em independência | Releases independentes por componente |
 | Consumidores escolhem quando atualizar (biblioteca, produto instalado, API contratada) | Ramos de suporte e política de suporte explícita | Uma única linha, sem backport |
 | Linha principal nem sempre liberável | Ramo de release criado da última revisão verde; só correções | Linha principal liberável + feature flags |
-| Defeito crítico em produção, serviço de versão única | Corrigir na linha principal e liberar pelo pipeline acelerado | Ramo de hotfix a partir da versão em produção quando a ponta tem mudanças não liberáveis |
+| Defeito crítico em produção, serviço de versão única | Mitigar primeiro (desligar a flag ou reverter o artefato, ver [12](./12-rollback-e-roll-forward.md)); depois corrigir na linha principal e liberar pelo mesmo pipeline com prioridade | Ramo de hotfix a partir da versão em produção quando a ponta tem mudanças não liberáveis |
 | Defeito crítico em versão antiga suportada | Corrigir na linha principal, retroportar para cada ramo suportado afetado, liberar versão de correção por ramo | Se a versão saiu de suporte, orientar atualização; não retroportar |
 | Defeito presente só em versão antiga | Corrigir no ramo; registrar por que não existe na linha principal | Corrigir na linha principal e retroportar |
 | Correção de segurança | Retroportar a todas as versões ativas e de manutenção; publicar aviso | Se fim de vida, publicar aviso orientando migração |
@@ -77,7 +77,7 @@ Esquema de numeração e armazenamento de artefatos: [05-versionamento-e-gestao-
 
 > Nota (posição minoritária): o modelo de ramos longos com ramo de desenvolvimento, ramos de release e de hotfix foi concebido para software com várias versões em campo; seu próprio autor recomenda um fluxo mais simples para entrega contínua de serviço de versão única. A posição dominante em entrega contínua é linha principal curta e liberável, com ramos de release só quando há múltiplas versões ou fricção no processo.
 
-> Nota (posição minoritária): alguns grupos preferem sempre reverter antes de corrigir; a posição dominante em ambientes de entrega rápida é decidir caso a caso, com reversão ensaiada e correção para frente quando o risco de dados é baixo.
+> Nota (posição minoritária): equipes com pipeline muito rápido tratam a correção para frente como primeira resposta e a reversão como exceção. A posição dominante, e a desta base, é mitigar primeiro e corrigir avançando quando reverter é inseguro; o critério completo está em [12](./12-rollback-e-roll-forward.md).
 
 ## Checklist
 
@@ -148,7 +148,9 @@ convencao_de_commit:
     fix            -> incrementa correção (z)
     feat           -> incrementa funcionalidade (y)
     qualquer tipo com marca de incompatibilidade -> incrementa maior (x)
-  demais_tipos (docs, refactor, test, ci, chore, perf): sem incremento
+    perf, refactor, atualização de dependência  -> incrementa correção (z)   # muda o artefato entregue
+  demais_tipos (docs, test, ci): sem incremento
+  # só fix, feat e a marca de incompatibilidade vêm da especificação; o resto é política deste projeto
 
 funcao gerar_notas(versao_anterior, versao_nova):
   commits = log(versao_anterior..versao_nova)
@@ -158,6 +160,8 @@ funcao gerar_notas(versao_anterior, versao_nova):
   retornar documento(versao_nova, data_iso, grupos)   # revisão humana antes de publicar
 
 fluxo_de_correção_emergencial(defeito):
+  se defeito.em_producao_no_servico_proprio:
+      mitigar(defeito)                       # flag ou artefato anterior; tópico 12, regras 13 e 14
   c = corrigir_na_linha_principal(defeito, escopo_minimo=verdadeiro)
   teste_de_regressao(defeito)                # falha antes, passa depois
   pipeline_completo(c)                       # mesmo pipeline; prioridade alta

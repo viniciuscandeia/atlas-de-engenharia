@@ -51,7 +51,7 @@ relacionados: [infraestrutura-e-runtime/06-orquestracao-de-conteineres, infraest
 ## Regras
 
 1. **DEVE** tratar cada intermediário com estado (NAT, firewall, balanceador, proxy) como dono de um temporizador de inatividade e levantar o valor de cada um no caminho. Porque: conexão ociosa além do menor deles é derrubada sem aviso e causa reset ou travamento intermitente.
-2. **DEVE** manter o tempo ocioso de conexões reutilizadas no cliente (pool) **menor** que o menor temporizador de inatividade do caminho, e o tempo ocioso do servidor **maior** que o do cliente. Porque: quem fecha primeiro deve ser o lado que sabe que fechou; se o servidor fecha enquanto o cliente reutiliza, a requisição cai numa conexão morta.
+2. **DEVE** manter, salto a salto, o tempo ocioso de quem **recebe** a conexão maior que o de quem a **abre**: pool do cliente < intermediário que termina a conexão < servidor. NAT e firewall não terminam a conexão, só a derrubam: o ocioso de quem abre fica abaixo do temporizador deles, ou a conexão usa sonda (regra 3). Porque: quem reutiliza a conexão deve ser quem a fecha; se o outro lado fecha primeiro, a requisição cai numa conexão morta.
 3. **DEVE** habilitar sonda de manutenção (transporte ou aplicação) em conexões longas e ociosas, com intervalo menor que o menor temporizador do caminho. Porque: o padrão do protocolo (duas horas, desligado) é maior que os limites reais.
 4. **DEVE** reutilizar conexões (pool com limite de tamanho) em vez de abrir uma por requisição, para qualquer destino de alta frequência. Porque: evita o RTT de abertura, a partida lenta, o consumo de portas e de entradas de NAT.
 5. **DEVE** distinguir erro em conexão reutilizada de erro em conexão nova: reset ou fechamento ao enviar numa conexão recém-tirada do pool indica estado velho, não falha do destino. Porque: tratá-los igual gera falsos alarmes ou retentativas indevidas (a política de retentativa em si está em [resiliência](../resiliencia-e-tolerancia-a-falhas/)).
@@ -103,7 +103,7 @@ relacionados: [infraestrutura-e-runtime/06-orquestracao-de-conteineres, infraest
 
 - [ ] Prefixos de nós, instâncias, serviços e redes remotas definidos sem sobreposição e com folga de crescimento.
 - [ ] Lista dos intermediários com estado no caminho cliente → destino e o temporizador ocioso de cada um.
-- [ ] Pools de conexão dimensionados, com limite máximo e tempo ocioso menor que o menor temporizador do caminho.
+- [ ] Pools de conexão dimensionados, com limite máximo e tempo ocioso menor que o menor temporizador do caminho; em cada salto, quem recebe a conexão tem ocioso maior que quem a abre.
 - [ ] Sondas de manutenção definidas para conexões longas (intervalo e quem as envia).
 - [ ] Capacidade de saída por NAT calculada por destino e por conexões simultâneas.
 - [ ] MTU efetiva com encapsulamento conhecida e ICMP de fragmentação permitido.
@@ -113,7 +113,7 @@ relacionados: [infraestrutura-e-runtime/06-orquestracao-de-conteineres, infraest
 **Ao revisar**
 
 - [ ] Nenhum cliente abre conexão nova por requisição para destino frequente.
-- [ ] Servidor não fecha conexões ociosas antes do cliente.
+- [ ] Quem recebe a conexão não a fecha por ociosidade antes de quem a abriu, em cada salto (o servidor é maior que o intermediário que o chama, não só que o cliente).
 - [ ] Erros de "conexão reiniciada" em conexão reutilizada têm tratamento próprio.
 - [ ] Reconexões e retentativas têm recuo e limite.
 - [ ] Faixa de portas efêmeras e endereços de saída não estão restritos sem motivo.
@@ -144,9 +144,13 @@ Pool de conexões com alinhamento de tempos e tratamento de conexão velha (pseu
 ```
 // valores levantados do caminho
 menor_ocioso_caminho = min(ocioso(nat), ocioso(firewall), ocioso(balanceador))  // ex.: 350 s
-ocioso_pool_cliente  = 0.5 * menor_ocioso_caminho      // cliente descarta antes de qualquer intermediário
+ocioso_pool_cliente  = 0.5 * menor_ocioso_caminho      // 175 s: cliente descarta antes de qualquer intermediário
 sonda_intervalo      = 0.3 * menor_ocioso_caminho      // só se a conexão precisa ficar viva
-ocioso_servidor      = 1.5 * ocioso_pool_cliente       // servidor nunca fecha primeiro
+// servidor nunca fecha antes de quem reutiliza a conexão com ele
+se ha intermediario que termina a conexao (L7):
+    ocioso_servidor  = 1.2 * max(ocioso(intermediarios L7))   // 350 s -> 420 s
+senao:
+    ocioso_servidor  = 1.5 * ocioso_pool_cliente              // 175 s -> 262 s
 
 pool = Pool(max = N, ocioso_max = ocioso_pool_cliente, sonda = sonda_intervalo)
 
@@ -154,20 +158,20 @@ funcao chamar(destino, req):
     con = pool.obter(destino)               // reutiliza ou abre (SYN/ACK + criptografia)
     tentativa = 1
     repita:
-        resultado = con.enviar_e_receber(req)
+        resultado = con.enviar_e_receber(req, limite = restante(req.prazo))
         se resultado.ok: pool.devolver(con); retorne resultado
         se resultado.erro == RESET ou FECHADA_PELO_PAR:
             se con.veio_do_pool e req.idempotente e tentativa == 1:
                 pool.descartar(con); con = pool.abrir_novo(destino); tentativa += 1
                 continue                    // conexão velha: uma troca, sem recuo
-        pool.descartar(con); lance erro     // falha real: sobe para a política de resiliência
+        pool.descartar(con); lance erro     // sobe para a política de resiliência; se a requisição já saiu, o resultado é desconhecido
 ```
 
 Dimensionamento de saída por NAT:
 
 ```
 portas_por_endereco_destino ≈ 55_000   // espaço por (endereço público, destino)
-conexoes_simultaneas_alvo   = instancias * tamanho_pool_por_destino
+conexoes_simultaneas_alvo   = instancias * tamanho_pool_por_destino   // por zona, já com uma zona fora
 enderecos_publicos_min      = teto(conexoes_simultaneas_alvo / (0.5 * portas_por_endereco_destino))
 // 0,5 = folga para espera final e picos; se destinos == 1, o limite vale para a organização inteira
 ```

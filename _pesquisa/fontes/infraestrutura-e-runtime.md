@@ -186,6 +186,7 @@ Registro bruto das URLs abertas na pesquisa, sem duplicatas, agrupadas por tipo.
 | https://docs.cloud.google.com/run/docs/container-contract | 08 | Contrato do contêiner, sinal de término |
 | https://man7.org/linux/man-pages/man7/signal.7.html | 09 | Sinais |
 | https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/ | 09, 11 | Reinício, recuo exponencial, término |
+| https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/ | 11 | Sequência de término: gancho, sinal, carência, retirada do destino em paralelo |
 | https://raw.githubusercontent.com/krallin/tini/master/README.md | 09 | Init mínimo |
 | https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html | 09 | Política de reinício |
 | https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/ | 10 | Sondas de partida, vivacidade e prontidão |
@@ -294,6 +295,8 @@ Registro bruto das URLs abertas na pesquisa, sem duplicatas, agrupadas por tipo.
 | https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/ | 28 | Atualização do plano de controle |
 | https://kubernetes.io/docs/concepts/cluster-administration/node-shutdown/ | 28 | Desligamento gracioso de nó |
 | https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html | 28 | Aviso de interrupção |
+| https://learn.microsoft.com/en-us/azure/virtual-machines/spot-vms | 28 | Aviso de retirada de 30 segundos, melhor esforço |
+| https://docs.cloud.google.com/compute/docs/instances/spot | 28 | Aviso prévio de 0 s por padrão ou 120 s opcional; desligamento de até 30 s |
 | https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html | 28 | Gestão de mudança |
 | https://component-model.bytecodealliance.org/introduction.html | 30 | Modelo de componentes, WASI 0.3 e async |
 | https://developers.cloudflare.com/workers/platform/limits/ | 30 | Limites de CPU, memória, subrequisições e tamanho na borda (dados de fornecedor) |

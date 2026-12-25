@@ -62,9 +62,9 @@ relacionados: [entrega-continua/01-fundamentos-de-entrega-continua, entrega-cont
 18. **DEVE** marcar pré-lançamento e candidato a release com identificador distinto (sufixo de pré-lançamento) e nunca reaproveitar o número final para um build diferente. Porque: candidato aprovado e versão final precisam ser o mesmo artefato.
 19. **DEVE** registrar a promoção como evento append-only (artefato, de/para nível, evidência, responsável, horário) e **DEVE** bloquear promoção de artefato sem evidência do estágio anterior. Porque: promoção sem trilha anula o valor do pipeline como controle.
 20. **DEVE** verificar, no momento da implantação, a integridade (digest confere) e a procedência (assinada pelo construtor esperado, a partir da fonte esperada, por processo esperado) do artefato, e **DEVE** recusar implantar o que falhar. Porque: sem verificação no destino, a assinatura é decoração. O verificador aceita só pares assinante-construtor conhecidos e rejeita parâmetros externos inesperados.
-21. **DEVE** versionar a configuração em conjunto identificável com o artefato: a implantação referencia (versão do artefato, versão da configuração) e o registro de implantação guarda ambos. Porque: o mesmo artefato com configuração diferente é outro estado do sistema e o rollback precisa restaurar os dois.
+21. **DEVE** versionar a configuração em conjunto identificável com o artefato: a implantação referencia (versão do artefato, versão da configuração) e o registro de implantação guarda ambos, com duas marcas: iniciada (antes de aplicar) e concluída (depois). "Anterior" é a última **concluída**. Porque: o mesmo artefato com configuração diferente é outro estado do sistema, o rollback precisa restaurar os dois, e uma implantação que caiu no meio não é destino de reversão.
 22. **DEVERIA** manter configuração com ciclo próprio (mudança sem rebuild) e **DEVERIA** nunca embutir no artefato valores específicos de ambiente nem segredos. Porque: embutir força um build por ambiente e quebra a regra 1.
-23. **DEVE** definir retenção por classe de artefato com piso explícito: manter **todo artefato atualmente implantado em qualquer ambiente**, e os últimos N artefatos que cobrem **no mínimo a janela de rollback** (tempo e quantidade de releases, o maior dos dois), mais o que a obrigação regulatória ou de auditoria exigir. Porque: limpeza que apaga o alvo do rollback transforma rollback em recompilação sob pressão.
+23. **DEVE** definir retenção por classe de artefato com piso explícito: manter **todo artefato atualmente implantado em qualquer ambiente**, os últimos N artefatos **que estiveram em produção** e todos os que saíram dela há menos que a **janela de rollback**, mais o que a obrigação regulatória ou de auditoria exigir. Porque: contar os N últimos construídos, e não os implantados, ou a idade do build, e não a data de saída, deixa apagar o alvo do rollback e transforma rollback em recompilação sob pressão.
 24. **DEVE** proteger contra limpeza automática os artefatos referenciados por implantação ativa, por release suportada ou por retenção legal. **DEVERIA** limpar candidatos nunca promovidos em prazo curto. Porque: candidatos descartados são a maior parte do volume e do custo.
 25. **DEVERIA** reter junto com o artefato seus metadados, procedência e relatórios de teste, com o mesmo prazo do artefato (ou maior). Porque: artefato sem proveniência perde valor de auditoria.
 26. **EVITAR** gerar o identificador de versão por trabalho manual (editar arquivo de versão à mão em cada release). Porque: erro humano e conflito entre ramos. Derive do pipeline (revisão, contador, data) ou de tag aprovada.
@@ -195,14 +195,22 @@ funcao implantar(ambiente, alvo, cfg_versao):
     se prov.parametros_externos tem campo desconhecido:    recusar("parâmetro inesperado")
     se promocoes(artefato).sem(nivel_exigido(ambiente)):   recusar("sem evidência")
     cfg = config_repo.obter(cfg_versao)                    # versão exata, validada contra o esquema
-    registrar_implantacao(ambiente, artefato.digest, cfg.versao, anterior_atual(ambiente))
-    aplicar(ambiente, artefato.digest, cfg)
+    # reabre o registro iniciado por esta mesma execução, se houver; anterior = última CONCLUÍDA
+    id = registrar_inicio(execucao, ambiente, artefato.digest, cfg.versao,
+                          anterior = ultima_concluida(ambiente))
+    aplicar(ambiente, artefato.digest, cfg)                # erro ou queda: o registro fica "iniciada"
+    verificar(ambiente)
+    registrar_conclusao(id)
 
 funcao limpar_artefatos():
+    # implantações iniciadas e não concluídas também contam como implantadas
     manter = { implantados(todos_ambientes) }
-          U { ultimos(N, por_servico) onde idade < JANELA_ROLLBACK ou posicao <= N }
-          U { sob_retencao_legal }
-    para a em candidatos_nunca_promovidos onde idade(a) > PRAZO_CANDIDATO:  remover(a)
+          U { anteriores_das_implantacoes_vigentes(todos_ambientes) }
+          U { ultimos_que_estiveram_em_producao(N, por_servico) }
+          U { sairam_de_producao_ha_menos_de(JANELA_ROLLBACK) }
+          U { releases_suportadas } U { sob_retencao_legal }
+    para a em candidatos_nunca_promovidos
+         onde a nao em manter e idade(a) > PRAZO_CANDIDATO:                  remover(a)
     para a em demais onde a nao em manter e idade(a) > PRAZO_GERAL:          remover(a)
 ```
 
@@ -218,8 +226,8 @@ funcao limpar_artefatos():
 **Artigos/papers**
 
 - Tom Preston-Werner, *Semantic Versioning 2.0.0* — https://semver.org/ — embasa: imutabilidade de versão publicada, regras de incremento, pré-lançamento, metadados de build ignorados na precedência, `0.y.z` como estado instável.
-- SLSA, *Build levels (v1.0)* — https://slsa.dev/spec/v1.0/levels — embasa: níveis de garantia de build, procedência assinada por plataforma hospedada, verificação pelo consumidor.
-- SLSA, *Build provenance (v1.0)* — https://slsa.dev/spec/v1.0/provenance — embasa: campos de procedência (entradas resolvidas com digest, identidade do construtor, subject), aceitar apenas pares assinante-construtor conhecidos, rejeitar parâmetros externos inesperados.
+- SLSA, *Build levels (v1.2)* — https://slsa.dev/spec/v1.2/build-track-basics — embasa: níveis de garantia de build, procedência assinada por plataforma hospedada, verificação pelo consumidor.
+- SLSA, *Build provenance (v1.2)* — https://slsa.dev/spec/v1.2/build-provenance — embasa: campos de procedência (entradas resolvidas com digest, identidade do construtor, subject), aceitar apenas pares assinante-construtor conhecidos, rejeitar parâmetros externos inesperados.
 
 **Blogs**
 

@@ -71,7 +71,7 @@ Alias no apex: como CNAME é proibido ali, provedores oferecem registros sintét
 9. **DEVE** usar CNAME apenas onde permitido (nunca no apex nem junto de outros dados no mesmo nome) e evitar cadeias longas de aliases. Porque: viola o protocolo e cada salto soma consultas e TTLs.
 10. **DEVE** escolher o mecanismo de cada nome por necessidade: nome estável para endereço estável, e registro de descoberta/balanceador para destinos que mudam com frequência. Porque: DNS com TTL curto não substitui um ponto de entrada estável. Ver [entrada de tráfego](./22-entrada-de-trafego-e-borda.md) e [proxies](./21-proxies-e-proxy-reverso.md).
 11. **DEVE** deixar failover rápido para camadas que reagem por requisição ou conexão (balanceador, proxy, cliente com várias tentativas), usando DNS apenas como camada lenta e grosseira de redirecionamento regional. Porque: o tempo de reação do DNS é limitado por cache e conexões persistentes que ele não controla. A arquitetura multi-região em si está em [resiliência e tolerância a falhas](../resiliencia-e-tolerancia-a-falhas/).
-12. **DEVE** garantir que verificações de saúde do roteamento por DNS avaliem a capacidade real de atender (caminho de dependências), e não só a porta aberta; e prever o modo de último recurso (todos reprovados). Porque: verificação rasa remove nós saudáveis ou mantém nós quebrados; sem política para "todos reprovados", a resposta pode ser vazia, causando indisponibilidade total.
+12. **DEVE** garantir que verificações de saúde do roteamento por DNS testem o que é próprio daquele destino (o ponto de entrada responde a uma requisição real, há capacidade local, as dependências exclusivas da região funcionam), e não só a porta aberta. Dependência compartilhada entre os destinos fica fora e vai para alarme. Exigir N falhas consecutivas para retirar e um tempo mínimo saudável antes de voltar, e prever o modo de último recurso (todos reprovados). Porque: só a porta aberta mantém destino quebrado; dependência compartilhada reprova todos juntos (ver [10](./10-verificacoes-de-saude-e-prontidao.md), regra 8); sem política para "todos reprovados", a resposta pode ser vazia, causando indisponibilidade total.
 13. **DEVE** documentar e automatizar (infraestrutura como código) zonas, registros, delegações e TTLs, com revisão e plano de reversão. Porque: edição manual de DNS é causa frequente de incidentes e a mudança tem propagação lenta de reverter. Ver [infraestrutura como código](./15-infraestrutura-como-codigo.md).
 14. **DEVERIA** usar zonas privadas para nomes internos, em vez de publicar endereços privados em zona pública. Porque: vaza topologia interna e produz respostas inúteis fora da rede.
 15. **DEVERIA** que o resolvedor local das cargas seja um recursivo próximo (agente local ou cache por nó) com múltiplos upstreams e timeout/retry configurados. Porque: reduz latência, protege o resolvedor central de picos e tolera falha de um upstream.
@@ -125,7 +125,7 @@ Alias no apex: como CNAME é proibido ali, provedores oferecem registros sintét
 - [ ] Nenhum TTL 0 ou de poucos segundos sem justificativa e prazo para reverter.
 - [ ] CNAME não está no apex nem coexistindo com outros dados; não há cadeia longa de aliases.
 - [ ] SOA com valores coerentes (MINIMUM moderado, serial monotônico, refresh/retry/expire dentro do esperado).
-- [ ] Verificações de saúde testam o caminho real, e o modo de "todos reprovados" foi simulado.
+- [ ] Verificações de saúde testam o que é próprio de cada destino, sem dependência compartilhada entre eles, e o modo de "todos reprovados" foi simulado.
 - [ ] Nomes externos nas cargas do agrupamento não geram expansão por domínios de busca (ou o custo foi medido).
 - [ ] Nenhum IP literal hardcoded em código/config sem dono.
 - [ ] Mudança de DNS passa por revisão, aplicada por automação, com reversão documentada.
@@ -141,8 +141,8 @@ Alias no apex: como CNAME é proibido ali, provedores oferecem registros sintét
 | "Propagação do DNS" usada como explicação sem medição | Não existe propagação ativa: são caches expirando. Meça por resolvedor e por runtime |
 | Nome recém-criado "não existe" para alguns clientes | Cache negativo: criar antes de consultar, TTL negativo menor, esperar |
 | Failover por DNS prometido como "segundos" | O objetivo real é TTL + caches + conexões; usar camada de balanceamento para reação rápida |
-| Todas as instâncias reprovam a verificação e o nome some ou responde vazio | Definir modo de último recurso (responder todos) e verificação que reflete a capacidade de atender |
-| Verificação de saúde de DNS só verifica porta aberta | Verificar o caminho real, incluindo dependências críticas, sem criar acoplamento perigoso |
+| Todas as instâncias reprovam a verificação e o nome some ou responde vazio | Definir modo de último recurso (responder todos) e tirar da verificação a dependência compartilhada entre os destinos |
+| Verificação de saúde de DNS só verifica porta aberta | Verificar uma requisição real no ponto de entrada e as dependências exclusivas do destino |
 | Um só provedor autoritativo ou uma só região de DNS | Segundo provedor ou mais de um conjunto de servidores independentes |
 | DNS interno sobrecarregado, latência alta em chamadas de saída | Reduzir expansão por domínios de busca (nomes totalmente qualificados), cache local por nó, escalar o resolvedor do agrupamento |
 | Pico de consultas por reinício em massa ou tempestade de retries | Cache local, retry com backoff e jitter, serve-stale, limite de concorrência de resolução |

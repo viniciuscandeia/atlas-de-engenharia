@@ -63,7 +63,7 @@ relacionados: [observabilidade-e-operacao/02-instrumentacao-de-aplicacoes, obser
 16. **DEVE** preservar o contexto **original** da mensagem em todas as retentativas e no reenvio para fila de mensagens mortas, e dar a cada tentativa um span próprio com número da tentativa como atributo. Porque: reinjetar o contexto do consumidor que falhou desvincula a mensagem da origem; sem span por tentativa, a retentativa é invisível.
 17. **DEVE** em jobs agendados e periódicos (sem requisição de origem) abrir um trace raiz por execução e atribuir a ele identificador de negócio quando houver (lote, janela, tenant). Porque: execuções de job não têm chamador a continuar; um trace único longo para todas as execuções é inútil.
 18. **DEVE** em processamento em lote offline associar o identificador de correlação a uma unidade de trabalho significativa (faixa de chaves, partição, shard), não a "a execução inteira". Porque: o trace-id único por lote responsabiliza uma requisição por trabalho agregado de muitas; a unidade significativa é o que o operador consulta.
-19. **DEVERIA** propagar o bit de amostragem do pai ao consumidor para que a decisão de manter ou descartar seja coerente entre produtor e consumidor. Porque: amostragem por trace inteiro evita raiz descartada com filhos mantidos. Política de amostragem: [08-amostragem-e-controle-de-volume-de-telemetria](./08-amostragem-e-controle-de-volume-de-telemetria.md).
+19. **DEVERIA** propagar o bit de amostragem do pai ao consumidor para que a decisão de manter ou descartar seja coerente entre produtor e consumidor. Em trace novo ligado por link, herdar a decisão (e o peso) do contexto de origem em vez de sortear de novo. Porque: amostragem por trace inteiro evita raiz descartada com filhos mantidos, e sortear de novo faz o link apontar para trace descartado. Política de amostragem: [08-amostragem-e-controle-de-volume-de-telemetria](./08-amostragem-e-controle-de-volume-de-telemetria.md).
 20. **EVITAR** reutilizar o mesmo span como pai de todas as mensagens de um fan-out grande sem avaliar link. Porque: um trace com milhares de filhos estoura limites de visualização e de armazenamento.
 
 ### Bagagem e fronteiras de confiança
@@ -78,7 +78,7 @@ relacionados: [observabilidade-e-operacao/02-instrumentacao-de-aplicacoes, obser
 28. **DEVE** na borda com o público externo (gateway, balanceador de entrada) tratar contexto de entrada como não confiável: validar formato e tamanho, **descartar a bagagem recebida** e decidir se o trace-id recebido é aceito, tornado link ou substituído por um novo (regra 29). Porque: contexto externo pode ser forjado, pode colidir com identificadores existentes e faz o seu serviço continuar um trace que não é seu.
 29. **DEVE** para chamadas recebidas de clientes e parceiros não confiáveis **iniciar trace novo** e guardar o identificador externo recebido como atributo ou link; aceitar o trace-id externo como continuação apenas de parceiros contratualmente identificados e autenticados. Porque: o padrão recomenda reinício de trace em fronteiras de confiança para mitigar correlação indevida, ataques de colisão e custo induzido.
 30. **DEVE** na saída para terceiros e endpoints públicos **remover bagagem e estado de fornecedor** e decidir caso a caso se envia o contexto de trace. Porque: vaza identificadores internos e a versão do software de monitoramento.
-31. **DEVE** não devolver cabeçalhos de contexto em respostas a chamadores que não participam do trace. Porque: expõe identificadores internos e permite correlacionar requisições de um mesmo usuário.
+31. **DEVE** não devolver cabeçalhos de propagação nem estado de fornecedor em respostas a chamadores que não participam do trace. A resposta de erro devolve, no corpo, só o identificador de correlação opaco (o próprio trace-id gerado na borda ou um identificador de ocorrência mapeado a ele), como define [mensagens de erro por audiência](../erros-e-validacao/19-mensagens-de-erro-por-audiencia.md). Porque: os cabeçalhos expõem topologia e estado interno, mas o suporte precisa de um valor para localizar o registro.
 32. **DEVERIA** limitar a taxa de traces forçados por chamadores externos e distinguir chamadas autenticadas das anônimas ao honrar o bit de amostragem. Porque: um chamador malicioso pode forçar amostragem total e aumentar o custo da telemetria.
 33. **DEVE** gerar identificadores de trace com fonte aleatória própria, sem derivar de IP, usuário ou outros dados identificáveis. Porque: identificador previsível ou derivado é dado pessoal e facilita colisão.
 
@@ -87,10 +87,10 @@ relacionados: [observabilidade-e-operacao/02-instrumentacao-de-aplicacoes, obser
 34. **DEVE** que todo registro de log emitido durante o processamento de uma unidade de trabalho carregue trace-id e span-id do contexto ativo, injetados pela camada de log (nunca montados à mão em cada chamada). Porque: é o que permite ir de um span aos logs e vice-versa. Formato de logs: [03-logs-estruturados](./03-logs-estruturados.md).
 35. **DEVE** emitir logs fora de qualquer contexto (inicialização, rotinas de fundo sem trace) com campo de trace vazio e atributos de recurso, nunca com identificador inventado. Porque: um identificador falso gera links para traces inexistentes.
 36. **DEVE** que logs, métricas e traces do mesmo serviço usem o mesmo conjunto de atributos de recurso com os mesmos nomes e valores (nome do serviço, versão, ambiente, região, instância). Porque: sem nomes idênticos, o filtro de um sinal não encontra o outro.
-37. **DEVERIA** anexar exemplares a métricas de latência e de erro (histogramas e contadores de falha) quando o sinal tiver o contexto ativo, com limite de um pequeno número de exemplares por ponto e preferência por amostras de traces mantidos. Porque: é o único elo direto de um ponto agregado de gráfico até uma requisição concreta; exemplar apontando para trace descartado não leva a lugar nenhum.
+37. **DEVERIA** anexar exemplares a métricas de latência e de erro (histogramas e contadores de falha) quando o sinal tiver o contexto ativo, com limite de um pequeno número de exemplares por ponto e preferência por amostras de traces mantidos. Porque: é o único elo direto de um ponto agregado de gráfico até uma requisição concreta; exemplar apontando para trace descartado não leva a lugar nenhum. Com amostragem na cauda o emissor não sabe o destino do trace: aceite exemplares mortos e reduza-os mantendo na cauda os traces referenciados por exemplar recente, ou gere os exemplares no pipeline depois da decisão.
 38. **EVITAR** colocar trace-id, span-id ou identificador de negócio de alta cardinalidade como **rótulo de métrica**. Porque: cada valor cria uma série; o lugar desses identificadores é exemplar, log e span. Cardinalidade: [04-metricas-tipos-modelo-e-cardinalidade](./04-metricas-tipos-modelo-e-cardinalidade.md).
 39. **DEVE** registrar identificadores de negócio autorizados (tenant, pedido) como atributos de span e de log em nível de **raiz da unidade de trabalho** e nos spans de acesso a recursos relevantes, nunca em métricas de alta cardinalidade. Porque: permite filtrar traces e logs por entidade sem inflar métricas.
-40. **DEVE** tratar identificador de negócio que seja dado pessoal (identificador de usuário, e-mail, documento) como dado sujeito a retenção e mascaramento: usar identificador interno opaco ou valor com hash, e aplicar as mesmas regras de acesso da telemetria. Porque: a telemetria costuma ter retenção e acesso mais frouxos que o banco de origem.
+40. **DEVE** tratar identificador de negócio que seja dado pessoal (identificador de usuário, e-mail, documento) como dado sujeito a retenção e mascaramento: usar identificador interno opaco (preferido) ou hash com chave mantida fora do pipeline (nunca hash simples nem com sal fixo; ver regra 31 de [03-logs-estruturados](./03-logs-estruturados.md)), e aplicar as mesmas regras de acesso da telemetria. Porque: a telemetria costuma ter retenção e acesso mais frouxos que o banco de origem.
 41. **DEVERIA** padronizar nomes dos atributos de negócio em um catálogo comum (tenant, pedido, usuário, canal) para todos os serviços. Porque: nomes divergentes por equipe impedem consultas transversais.
 42. **DEVE** em eventos assíncronos que cruzam sistemas sem tracing (parceiro, sistema legado) carregar também o identificador de negócio no próprio evento. Porque: é o único elo que sobrevive quando o contexto de trace não acompanha.
 
@@ -154,8 +154,8 @@ relacionados: [observabilidade-e-operacao/02-instrumentacao-de-aplicacoes, obser
 - [ ] Nenhuma entrada de bagagem com credenciais, dados pessoais ou identificadores enumeráveis; nenhuma decisão de segurança lê bagagem.
 - [ ] Cópia de bagagem para atributos limitada à lista permitida.
 - [ ] Logs carregam trace-id e span-id automaticamente; logs sem contexto não inventam identificador.
-- [ ] Métricas não têm trace-id nem identificadores de negócio de alta cardinalidade como rótulo; exemplares apontam para traces mantidos.
-- [ ] Respostas a chamadores externos não vazam cabeçalhos de contexto.
+- [ ] Métricas não têm trace-id nem identificadores de negócio de alta cardinalidade como rótulo; exemplares apontam para traces mantidos (com cauda, fração de exemplares mortos medida).
+- [ ] Respostas a chamadores externos não vazam cabeçalhos de contexto; o erro traz só o identificador opaco no corpo.
 - [ ] Dashboards e alertas oferecem navegação para traces e logs filtrados (ver exemplo).
 
 ## Antipadrões
@@ -209,14 +209,14 @@ class StandardTraceContextPropagator implements Propagator:
 ```
 onRequest(req):
   external = propagator.extract(req.headers)
-  baggageIn = req.headers["baggage-header"]        # descartada, nunca copiada para o contexto
-  ctx = newRootContext()                           # trace novo gerado localmente
-  span = startSpan("request", parent=ctx)
-  if external is not EMPTY and not trustedPartner(req):
-    span.setAttribute("external.trace_id", external.traceId)   # só atributo ou link
-  else if external is not EMPTY and trustedPartner(req):
-    ctx = external                                              # continua o trace do parceiro
-  ctx = ctx.withBaggage(allowlist(baggageInFromTrustedSources))
+  trusted = trustedPartner(req)                    # identidade autenticada, não cabeçalho
+  continues = external is not EMPTY and trusted
+  parent = continues ? external : newRootContext() # decidido ANTES de abrir o span
+  span = startSpan("request", parent=parent)
+  if external is not EMPTY and not trusted:
+    span.addLink(external)                         # só referência; nunca pai
+  baggage = trusted ? allowlist(parse(req.headers["baggage-header"])) : EMPTY
+  ctx = contextOf(span).withBaggage(baggage)       # os próximos spans são filhos deste
   span.setAttribute("tenant", authenticatedTenant(req))         # dado verificado, não o do cabeçalho
 ```
 
@@ -245,8 +245,10 @@ consume(message):
   origin = propagator.extract(message.meta)           # contexto ORIGINAL, mesmo em retentativa
   span = startSpan("process", kind=CONSUMER,
                    newTrace=true, links=[origin],     # fan-out grande ou processamento tardio
+                   sampled=origin.sampled,            # herda a decisão; origem ausente: decide na raiz
                    attributes={ attempt: message.deliveryCount,
-                                queue_wait_ms: now() - message.meta.created_at })
+                                queue_wait_ms: max(0, now() - enqueuedAt(message)) })
+                   # carimbo do broker se houver, senão created_at: relógios de máquinas diferentes
   handle(message)
 
 consumeBatch(messages):
@@ -281,6 +283,7 @@ log(level, message, fields):
 recordLatency(ms):
   ctx = currentContext()
   histogram.record(ms, labels={ route, status_class },        # sem ids de alta cardinalidade
+                   # com amostragem na cauda, sampled não garante que o trace será mantido
                    exemplar = (ctx.sampled ? { trace_id: ctx.traceId, span_id: ctx.spanId, value: ms } : none))
 ```
 

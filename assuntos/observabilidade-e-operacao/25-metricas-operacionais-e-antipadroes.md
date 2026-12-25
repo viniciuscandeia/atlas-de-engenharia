@@ -17,7 +17,7 @@ relacionados: [observabilidade-e-operacao/01-fundamentos-de-observabilidade-e-op
 |---|---|---|
 | Confiabilidade percebida | O usuário está sendo bem servido? | Atingimento de SLO, consumo de error budget, minutos de indisponibilidade ponderados por impacto |
 | Ciclo de vida do incidente | Onde o tempo se perde numa resposta? | Tempo de detecção, de reconhecimento, de mitigação, de recuperação, por etapa |
-| Entrega e estabilidade | Entregamos rápido sem quebrar? | Tempo de espera de mudança, frequência de implantação, taxa de falha de mudança, retrabalho não planejado, tempo para recuperar de implantação falha |
+| Entrega e estabilidade | Entregamos rápido sem quebrar? | Vazão: tempo de espera de mudança, frequência de implantação, tempo de recuperação de implantação falha. Instabilidade: taxa de falha de mudança, taxa de retrabalho de implantação |
 | Saúde do plantão | A carga humana é sustentável? | Incidentes por turno, páginas por turno, tempo fora do horário, proporção de páginas acionáveis |
 | Qualidade da observabilidade | A telemetria ajuda a decidir e depurar? | Cobertura de SLO, proporção de alertas acionáveis, alertas sem dono, tempo até achar a causa provável, frescor dos dados |
 
@@ -60,7 +60,7 @@ As definições variam entre organizações; o que importa é fixar início e fi
 7. **DEVE** testar uma métrica candidata antes de adotá-la: definir a mudança que importa (por exemplo, 10% ou 50%) e simular, com dados próprios ou sintéticos, se ela seria visível com o volume real de incidentes. Porque: "a métrica é robusta ao acaso?" é pergunta empírica.
 8. **EVITAR** metas numéricas de contagem de incidentes, de MTTR ou de "zero alertas" atribuídas a times. Porque: incentivam subnotificação, fechamento precoce e supressão de sinal. Use como ponto de partida para decidir onde investigar, não como alvo.
 9. **DEVE** tratar contagem de incidentes como indicador de frequência acompanhado de contexto (severidade, política de registro, mudanças de uso), nunca isolado. Porque: a contagem muda por política de registro, não só por confiabilidade.
-10. **DEVE** medir estabilidade de entrega junto com vazão, em conjunto e por serviço ou aplicação: tempo de espera de mudança, frequência de implantação, tempo de recuperação de implantação falha, taxa de falha de mudança, retrabalho não planejado. Porque: vazão sem estabilidade incentiva velocidade imprudente, e estabilidade sem vazão incentiva paralisia. Como prática de pipeline, ver [entrega contínua](../entrega-continua/).
+10. **DEVE** medir vazão e instabilidade de entrega em conjunto, por serviço ou aplicação. Vazão: tempo de espera de mudança, frequência de implantação e tempo de recuperação de implantação falha. Instabilidade: taxa de falha de mudança e taxa de retrabalho de implantação (implantações não planejadas, provocadas por incidente). Porque: vazão sem controle da instabilidade incentiva velocidade imprudente, e o inverso incentiva paralisia. Definições e uso: [métricas do fluxo de entrega](../entrega-continua/15-metricas-e-melhoria-do-fluxo-de-entrega.md).
 11. **NÃO DEVE** comparar times ou sistemas diferentes por métricas de entrega, nem usá-las como ranking. Porque: o contexto de cada sistema muda o significado do número; o uso legítimo é acompanhar a própria evolução.
 12. **DEVE** medir a saúde do plantão com carga e qualidade: incidentes por turno (referência de limite superior: cerca de 2 por turno de 12 horas), mediana de páginas por dia perto de zero, fração do tempo em plantão (referência: até cerca de 25%), chamados operacionais por dia, razão alerta:incidente próxima de 1:1. Porque: sobrecarga é mensurável e precisa de meta quantificada. Ver [on-call](./17-on-call.md) e [toil](./22-toil.md).
 13. **DEVE** medir a proporção de páginas acionáveis (páginas que exigiram julgamento humano e ação) e a taxa de repetição de páginas conhecidas, e agir sobre cada página não acionável: corrigir, rebaixar a ticket, automatizar ou apagar. Porque: ruído ensina o respondente a ignorar páginas, inclusive as reais. Ver [princípios de alertas](./13-principios-de-alertas.md).
@@ -194,8 +194,8 @@ relatorio_operacional(servico, trimestre):
   frescor_p99_dos_dados, lacunas_de_coleta
 
   # 5. Entrega e estabilidade (decisao: o proprio time acompanha evolucao)
-  espera_mudanca, frequencia_implantacao, taxa_falha_mudanca,
-  retrabalho_nao_planejado, tempo_recuperar_implantacao_falha   # por servico, sem ranking
+  vazao: espera_mudanca, frequencia_implantacao, tempo_recuperar_implantacao_falha
+  instabilidade: taxa_falha_mudanca, taxa_retrabalho_implantacao   # por servico, sem ranking
 
   # 6. Qualitativo (obrigatorio)
   resumo_dos_postmortems: lacunas_de_conhecimento, pressoes_de_producao, decisoes_dificeis

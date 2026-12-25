@@ -49,7 +49,7 @@ Fatos que o agente precisa conhecer:
 
 ### Micromáquinas virtuais
 
-Uma microVM é uma VM com VMM minimalista: conjunto mínimo de dispositivos paravirtuais (rede, bloco, console, canal hospedeiro-convidado), sem BIOS legado, sem emulação de placas gráficas ou USB, núcleo convidado enxuto e carregado diretamente (sem firmware). Objetivos: **partida em dezenas a poucas centenas de milissegundos**, **sobrecarga de memória de poucos MiB por instância** e **taxa alta de criação** por hospedeiro. O monitor roda dentro de uma segunda camada de contenção (isolamento por espaços de nomes, privilégios reduzidos, filtro de chamadas de sistema muito restrito, limites por grupo de controle), de modo que **uma fuga da VM cai em um processo confinado, não no hospedeiro**. Limitadores de taxa de E/S ficam no próprio emulador de dispositivos, porque o convidado não é confiável para limitar a si mesmo.
+Uma microVM é uma VM com VMM minimalista: conjunto mínimo de dispositivos paravirtuais (rede, bloco, console, canal hospedeiro-convidado), sem BIOS legado, sem emulação de placas gráficas ou USB, núcleo convidado enxuto e carregado diretamente (sem firmware). Objetivos: **partida em dezenas a poucas centenas de milissegundos**, **sobrecarga de memória de poucos MB por instância** e **taxa alta de criação** por hospedeiro. O monitor roda dentro de uma segunda camada de contenção (isolamento por espaços de nomes, privilégios reduzidos, filtro de chamadas de sistema muito restrito, limites por grupo de controle), de modo que **uma fuga da VM cai em um processo confinado, não no hospedeiro**. Limitadores de taxa de E/S ficam no próprio emulador de dispositivos, porque o convidado não é confiável para limitar a si mesmo.
 
 Há uma variante "contêiner dentro de microVM": o runtime de contêiner padrão cria uma microVM por pod ou por contêiner e executa os processos no núcleo convidado. O orquestrador e a imagem não mudam; só a fronteira.
 
@@ -78,7 +78,7 @@ Unikernel empacota aplicação e núcleo mínimo em uma imagem única sobre um h
 | O que precisa falhar para escapar | Bug do núcleo ou má configuração | Bug do núcleo de aplicação **e** depois bug do núcleo real (duas camadas) | Bug do VMM/hipervisor ou de canal lateral de hardware |
 | Compatibilidade com binários | Total (mesma ABI do hospedeiro) | Parcial | Total (núcleo convidado completo) |
 | Memória fixa por instância | Quase nula | Baixa a moderada | Núcleo convidado + VMM (MiB a dezenas de MiB; microVM minimiza) |
-| Partida típica | Dezenas de ms a poucos s (dominada pelo pull e pela inicialização da aplicação) | Semelhante a contêiner, com custo extra de runtime | VM tradicional: segundos; microVM: ~100–150 ms |
+| Partida típica | Dezenas de ms a poucos s (dominada pelo pull e pela inicialização da aplicação) | Semelhante a contêiner, com custo extra de runtime | VM tradicional: segundos; microVM: ~125 ms até o código da aplicação |
 | Densidade | Maior | Alta | Menor (microVM aproxima) |
 | Canais laterais de microarquitetura | Compartilhados (todos os contêineres veem o mesmo cache e as mesmas threads de hardware) | Compartilhados | Mitigáveis (agendar convidados distintos em núcleos distintos, desabilitar threads simultâneas), mas ainda existem |
 
@@ -95,7 +95,7 @@ A diferença **importa** quando: (a) o código é de terceiros ou não revisado;
 - **CPU**: contêiner e runtime em sandbox executam instruções nativas (custo ≈ 0). VM paga saídas de VM em eventos sensíveis (ordem de microssegundos cada) e tradução de memória de dois níveis (poucos pontos percentuais em cargas com muitas falhas de TLB; páginas grandes reduzem).
 - **Chamadas de sistema**: contêiner ≈ nativo mais custo do filtro (pequeno por chamada). Runtime em sandbox paga interceptação em cada chamada (dependendo da técnica de interceptação, de modesta a pesada); cargas de muitas chamadas pequenas sofrem muito mais que cargas de computação.
 - **E/S de arquivo e de rede**: contêiner ≈ nativo (camadas de sobreposição de sistema de arquivos e rede virtual acrescentam custo mensurável). VM paga caminho paravirtual (fila → VMM → hospedeiro); microVM com poucos dispositivos tem menos vazão que passagem direta. Runtime em sandbox paga travessia do mediador de arquivos e pilha de rede própria (mais lenta em geral).
-- **Partida**: VM tradicional com firmware completo leva segundos. MicroVM chega a ~125 ms até o código da aplicação, com taxa de criação de ~150 por segundo por hospedeiro, e **menos de 5 MiB** de sobrecarga de memória por instância (números do desenho original publicado para um serviço sem servidor; dependem de hardware e núcleo convidado enxuto). Contêiner comum sobe em dezenas de milissegundos de mecanismo, mas o tempo percebido é dominado por obter a imagem e iniciar a aplicação.
+- **Partida**: VM tradicional com firmware completo leva segundos. MicroVM chega a ~125 ms até o código da aplicação, com taxa de criação de até 150 por segundo por hospedeiro, e **menos de 5 MB** de sobrecarga de memória por instância (números do desenho original publicado para um serviço sem servidor; dependem de hardware e núcleo convidado enxuto). Contêiner comum sobe em dezenas de milissegundos de mecanismo, mas o tempo percebido é dominado por obter a imagem e iniciar a aplicação.
 - **Pools pré-aquecidos**: se a criação leva *t* e a taxa é *r*, o tamanho médio do pool é *r × t* (lei de Little). Partida rápida reduz o pool e o desperdício; ver [08-mecanica-de-execucao-sem-servidor](./08-mecanica-de-execucao-sem-servidor.md).
 - **Densidade**: sobrecarga fixa por instância limita quantas cabem. Com cargas pequenas e efêmeras (funções), sobrecarga fixa de dezenas de MiB inviabiliza economicamente; de poucos MiB, viabiliza. Multiplexar cargas não correlacionadas em um hospedeiro reduz a razão entre pico e média aproximadamente com a raiz do número de cargas; cargas do mesmo dono se comportam como uma só.
 
@@ -204,7 +204,10 @@ Camadas se combinam: a prática dominante em plataformas de computação compart
 Política declarativa de isolamento escolhida por classe de carga (pseudocódigo neutro):
 
 ```
-funcao escolher_isolamento(carga):
+funcao escolher_isolamento(carga):               # do requisito mais forte ao mais fraco
+    se carga.regulada ou carga.risco_canal_lateral_inaceitavel:
+        retornar Perfil(tipo = "vm", hospedeiro = "dedicado_ao_inquilino")
+
     se carga.origem == "propria" e carga.dominio_confianca == no.dominio_confianca:
         retornar Perfil(
             tipo = "conteiner",
@@ -217,21 +220,18 @@ funcao escolher_isolamento(carga):
             limites = carga.limites)
 
     se carga.origem em ["terceiro", "gerada_em_runtime"]:
-        se carga.precisa_binario_arbitrario ou carga.faz_muita_chamada_pequena:
-            retornar Perfil(tipo = "microvm",
-                            nucleo_convidado = "enxuto",
-                            dispositivos = [rede_paravirtual, bloco, canal_hospedeiro],
-                            monitor_confinado = {usuario_sem_poder, raiz_propria,
-                                                 espacos_de_nomes, filtro_minimo},
-                            limitadores_taxa = carga.limites_es_rede,
-                            pool_pre_aquecido = taxa_criacao * latencia_criacao)
-        senao:
+        se (nao carga.precisa_binario_arbitrario e nao carga.faz_muita_chamada_pequena
+            e carga.es_de_arquivo == "baixa"):
             retornar Perfil(tipo = "runtime_em_sandbox",
                             mediador_de_arquivos = verdadeiro,
                             filtro_hospedeiro = "minimo")
-
-    se carga.regulada ou carga.risco_canal_lateral_inaceitavel:
-        retornar Perfil(tipo = "vm", hospedeiro = "dedicado_ao_inquilino")
+        retornar Perfil(tipo = "microvm",            # padrão para código de terceiro
+                        nucleo_convidado = "enxuto",
+                        dispositivos = [rede_paravirtual, bloco, canal_hospedeiro],
+                        monitor_confinado = {usuario_sem_poder, raiz_propria,
+                                             espacos_de_nomes, filtro_minimo},
+                        limitadores_taxa = carga.limites_es_rede,
+                        pool_pre_aquecido = taxa_criacao * latencia_criacao)
 
     retornar erro("classe de carga sem política")        # nunca cair em contêiner por omissão
 ```
@@ -257,7 +257,7 @@ verificar:
 
 **Artigos/papers**
 
-- Alexandru Agache et al., *Firecracker: Lightweight Virtualization for Serverless Applications*, NSDI 2020 — https://files.usenix.org/s3fs-public/cdn/nsdi20-paper-agache.pdf — embasa: critérios de escolha de isolamento (isolamento, densidade, desempenho, compatibilidade), VMM mínimo (~50 mil linhas, 96% menos que o VMM generalista comparado), dispositivos mínimos, sandbox do monitor (raiz própria, espaços de nomes, privilégios descartados, filtro com 24 chamadas), partida < 125 ms, até 150 microVMs/s, < 5 MiB de sobrecarga, pool pelo teorema de Little.
+- Alexandru Agache et al., *Firecracker: Lightweight Virtualization for Serverless Applications*, NSDI 2020 — https://files.usenix.org/s3fs-public/cdn/nsdi20-paper-agache.pdf — embasa: critérios de escolha de isolamento (isolamento, densidade, desempenho, compatibilidade), VMM mínimo (~50 mil linhas, 96% menos que o VMM generalista comparado), dispositivos mínimos, sandbox do monitor (raiz própria, espaços de nomes, privilégios descartados, filtro com 24 chamadas), partida < 125 ms, até 150 microVMs/s, < 5 MB de sobrecarga, pool pelo teorema de Little.
 - Anjali Randal, *The Ideal Versus the Real: Revisiting the History of Virtual Machines and Containers* (arXiv 1904.12226) — https://ar5iv.labs.arxiv.org/html/1904.12226 — embasa: fronteira VM × contêiner como espectro, implementações como abstrações com vazamentos, impacto de execução especulativa, interfaces estreitas.
 - Gerald Popek, Robert Goldberg, *Formal Requirements for Virtualizable Third Generation Architectures*, 1974 — https://en.wikipedia.org/wiki/Popek_and_Goldberg_virtualization_requirements (resumo secundário aberto; o paper original não foi aberto) — embasa: instruções sensíveis × privilegiadas, interceptação e emulação, necessidade de extensões de hardware.
 - Murugiah Souppaya, John Morello, Karen Scarfone, *Application Container Security Guide*, NIST SP 800-190, 2017 — https://csrc.nist.gov/pubs/sp/800/190/final (apenas a página de resumo foi aberta; o PDF não foi lido) — embasa: contêineres como virtualização em nível de sistema operacional com isolamento como tema central de risco.

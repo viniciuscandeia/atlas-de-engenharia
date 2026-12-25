@@ -45,7 +45,7 @@ Dois fluxos distintos:
 8. **DEVE** exigir inventário de dependências com criticidade, comportamento esperado quando cada uma falha (degradação, tempo-limite, nova tentativa com espera aleatória, descarte de carga) e dono de contato. Porque: dependências externas e de plataforma são a fonte dominante de falha inesperada ([dependências](./16-observabilidade-de-dependencias-e-processamento-assincrono.md)).
 9. **DEVE** exigir estimativa de volume e capacidade comprovada por teste, incluindo o pico de lançamento (a literatura relata picos de ordem de 15 vezes a estimativa inicial) e margem para falhas e manutenção. Porque: serviço que não sustenta o pico do lançamento falha justamente quando há mais atenção. O método do teste de carga está em [testes-e-qualidade](../testes-e-qualidade/) e [escalabilidade-e-performance](../escalabilidade-e-performance/).
 10. **DEVE** exigir comportamento de sobrecarga definido: limite de taxa, cotas, descarte de carga e proteção do tráfego de usuário contra o de lote. Porque: serviço não protegido cai por completo em vez de degradar.
-11. **DEVE** exigir backup e restauração de dados persistentes, com restauração exercitada ao menos uma vez antes do lançamento. Porque: backup nunca restaurado é hipótese.
+11. **DEVE** exigir backup e restauração de dados persistentes, com restauração automatizada em agenda, cuja última execução bem-sucedida esteja dentro da periodicidade do plano (diária para dado crítico com RPO de minutos, semanal ou mensal para os demais, ver [restore testado](../ciclo-de-vida-dos-dados/11-restore-testado.md)), além do exercício com pessoas antes do lançamento. Porque: backup nunca restaurado é hipótese, e um restore antigo não prova nada sobre o esquema e o volume de hoje.
 12. **DEVE** graduar a exigência pela criticidade do serviço (ver Decisões) e registrar a criticidade no catálogo. Porque: exigir o máximo de tudo vira burocracia e teatro; exigir o mínimo de tudo deixa serviços críticos frágeis.
 13. **DEVE** registrar cada item não atendido como risco aceito explicitamente: descrição, impacto, dono, prazo de mitigação e quem assinou a aceitação. Porque: lacuna silenciosa se torna incidente sem culpado nem prazo.
 14. **DEVE**, ao transferir operação a outro time, fazer a transferência em fases (engajamento, análise, melhorias, treinamento, transferência gradual, melhoria contínua) e manter o time anterior como retaguarda por período definido. Porque: transferir de uma vez perde o conhecimento tácito e cria atrito.
@@ -126,7 +126,7 @@ Dois fluxos distintos:
 - [ ] Dependências, modos de falha e degradação documentados e, quando possível, exercitados.
 - [ ] Capacidade comprovada para o pico previsto com margem; limites e descarte de carga definidos.
 - [ ] Reversão ensaiada; liberação em etapas; interruptor de emergência.
-- [ ] Backup e restauração exercitados.
+- [ ] Backup existente e última restauração bem-sucedida dentro da periodicidade do plano.
 - [ ] Ações de postmortem anteriores concluídas.
 - [ ] Segurança e acesso revisados em processo próprio ([seguranca-por-design](../seguranca-por-design/)).
 - [ ] Lacunas registradas como risco aceito com dono, prazo e assinatura.
@@ -168,7 +168,9 @@ servico "pagamentos-liquidacao":
   paineis: [saude-slis, dependencias]
   reversao: { metodo: "reimplantar versao anterior", testada_em: 2026-10-14 }
   interruptor_emergencia: chave-liquidacao-nova-rota
-  restauracao_testada_em: 2026-09-30
+  tem_dados_persistentes: true
+  periodicidade_restore: 1d        # do plano de restore; vazio reprova
+  restauracao_testada_em: 2026-12-14   # última execução automática bem-sucedida (consulta em 2026-12-15)
   riscos_aceitos:
     - id: R-12  descricao: "dependência X sem degradação"  dono: time-liquidacao
       prazo: 2026-12-20  assinado_por: lider-engenharia
@@ -180,8 +182,13 @@ regras_automaticas(servico):
   para cada a em servico.alertas onde a.pagina:
       falha_se a.runbook vazio ou link_quebrado(a.runbook)
   falha_se servico.slo ausente ou sli_sem_dados_ultimos_7d(servico.slo.medido_por)
-  falha_se servico.criticidade em [critica, importante] e idade(servico.reversao.testada_em) > 180d
-  falha_se servico.criticidade == critica e idade(servico.restauracao_testada_em) > 365d
+  falha_se servico.criticidade em [critica, importante]
+           e (servico.reversao.testada_em vazio ou idade(servico.reversao.testada_em) > 180d)
+           # piso periódico; a reversão da mudança de lançamento é testada a cada lançamento (regra 7)
+  falha_se servico.criticidade == critica e servico.tem_dados_persistentes vazio   # não declarado reprova
+  falha_se servico.criticidade == critica e servico.tem_dados_persistentes
+           e (servico.restauracao_testada_em vazio ou servico.periodicidade_restore vazio
+              ou idade(servico.restauracao_testada_em) > servico.periodicidade_restore)
   para cada r em servico.riscos_aceitos:
       falha_se r.prazo < hoje ou r.assinado_por vazio
   alerta_se hoje > servico.proxima_revisao

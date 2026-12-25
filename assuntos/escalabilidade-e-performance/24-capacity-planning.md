@@ -52,7 +52,7 @@ meta de negócio
 1. **DEVE** partir de uma meta de negócio com número e prazo (usuários ativos, pedidos por dia, volume de dados) e converter, passo a passo, em carga por componente, registrando cada premissa com unidade. Porque: premissas escritas podem ser contestadas e corrigidas; um número solto não pode.
 2. **DEVE** converter volumes diários em taxa por segundo dividindo por 86.400 (ou por 10^5 em estimativas rápidas) e **sempre** estimar o **pico**, não a média. Porque: o sistema falha no pico, e a média esconde a razão pico/média, que costuma ser de 2x a 10x.
 3. **DEVE** modelar a **razão pico/média** a partir de dados reais (sazonalidade diária, semanal, anual, eventos). Sem histórico, usar 2x como piso para tráfego geral e uma razão maior para domínios com eventos (comércio em datas promocionais, notícias, esportes), e rotular como premissa a validar. Porque: cada tipo de serviço tem picos em horários e datas diferentes, e usuários em vários fusos suavizam ou deslocam o pico.
-4. **DEVE** calcular o **fan-out**: quantas chamadas internas, leituras e escritas uma ação do usuário gera em cada componente. A carga de cada camada é a carga do usuário vezes o fan-out até ela, descontando o que o cache absorve. Porque: a camada de dados costuma receber muito mais operações que a borda, e subestimar o fan-out é o erro de carga mais comum.
+4. **DEVE** calcular o **fan-out**: quantas chamadas internas, leituras e escritas uma ação do usuário gera em cada componente. A carga de cada camada é a carga do usuário vezes o fan-out até ela, calculada duas vezes: com o cache quente (regime) e com o cache vazio ou com um nó a menos (pior caso). A capacidade da origem cobre o pior caso, ou o plano registra a proteção que limita a carga nela nesse período (coalescência, limite de concorrência, aquecimento antes de receber tráfego; ver [stampede e modos de falha](./18-stampede-e-modos-de-falha-de-cache.md)). Porque: a camada de dados costuma receber muito mais operações que a borda, e subestimar o fan-out é o erro de carga mais comum.
 5. **DEVE** incluir a carga que não vem de usuário: sincronizações periódicas de clientes, tarefas em lote, manutenção, replicação, reindexação, retentativas. Porque: clientes que operam sozinhos multiplicam a carga (reduzir o intervalo de sincronização de 10 minutos para 1 minuto multiplica por 10), e trabalho em lote desloca o pico.
 6. **DEVERIA** separar carga sensível a latência (caminho do usuário) de carga tolerante (lote, assíncrona) e prover capacidade distinta, ou agendar a tolerante fora do pico, ou dar-lhe menor prioridade. Porque: a carga tolerante eleva o pico do conjunto e, se competir com a do usuário, degrada-a.
 
@@ -68,7 +68,7 @@ meta de negócio
 
 ### Identificar o recurso limitante e modelar por camada
 
-14. **DEVE** construir o modelo de capacidade **por componente e por classe de recurso** (processador, memória, armazenamento, vazão e operações de disco por segundo, rede, conexões, cota externa), com o número de componentes, de instâncias, de regiões e de pontos no tempo. Porque: o total de valores a determinar é o produto desses fatores; um serviço de dois componentes com 6 classes, 3 réplicas e 4 trimestres já tem 72 valores, e a omissão de um deles é o furo do plano.
+14. **DEVE** construir o modelo de capacidade **por componente e por classe de recurso** (processador, memória, armazenamento, vazão e operações de disco por segundo, rede, conexões, cota externa), com o número de componentes, de instâncias, de regiões e de pontos no tempo. Porque: o total de valores a determinar é o produto desses fatores; um serviço de dois componentes que somam 6 valores de recurso, com 3 réplicas e previsão trimestral de 12 meses, já tem 6 × 3 × 4 = 72 valores, e a omissão de um deles é o furo do plano.
 15. **DEVE** identificar o recurso limitante por componente e **recalculá-lo** após cada otimização ou mudança de carga: o gargalo se desloca (processador deixa de limitar, passa a limitar a conexão com o banco). Porque: o plano baseado no gargalo antigo superdimensiona uma coisa e subdimensiona outra.
 16. **DEVE** modelar **dependências em cascata**: a demanda de um serviço de armazenamento ou de um serviço compartilhado vem da soma das demandas dos clientes. Cada dependência declara a taxa que aceita, e cada cliente declara quanto gera por unidade de demanda. Porque: o ponto onde a capacidade acaba costuma estar numa camada compartilhada, que ninguém dimensiona como produto.
 17. **DEVERIA** projetar a arquitetura para que acrescentar recursos a um componente aumente a capacidade do serviço de modo aproximadamente linear, e separar componentes por ritmo de crescimento para escalar cada um de forma independente. Porque: capacidade previsível exige unidade replicável (ver [./11-escala-vertical-e-horizontal.md](./11-escala-vertical-e-horizontal.md)).
@@ -94,7 +94,7 @@ meta de negócio
 
 ### Armazenamento e crescimento de dados
 
-31. **DEVE** estimar o crescimento de dados com: registros por unidade de demanda × tamanho médio arredondado para cima × retenção × fator de réplicas × sobrecarga de índices e metadados ÷ ocupação-alvo (não encher o disco além de uma fração segura, como 70% a 80%). Porque: o armazenamento cheio faz escritas, e às vezes leituras, falharem, e o crescimento de dados é acumulativo.
+31. **DEVE** estimar o crescimento de dados com: registros por unidade de demanda × tamanho médio arredondado para cima × retenção × fator de réplicas × sobrecarga de índices e metadados ÷ ocupação-alvo, integrando o crescimento da demanda ao longo da retenção em vez de usar a taxa de hoje (não encher o disco além de uma fração segura, como 70% a 80%). Porque: o armazenamento cheio faz escritas, e às vezes leituras, falharem, e o crescimento de dados é acumulativo.
 32. **DEVE** dimensionar armazenamento em **duas dimensões**: volume (bytes) e vazão ou operações por segundo. Muitas vezes é a segunda que limita e exige mais dispositivos do que o volume indicaria. Porque: um volume que cabe numa máquina pode exigir centenas de discos para suportar a taxa de operações.
 33. **DEVE** incluir no plano o custo de operações de manutenção (reconstrução de índices, compactação, migração de esquema, restauração de cópia de segurança, adição de nó com rebalanceamento) em tempo e em carga. Porque: reorganizar dados em volumes grandes leva dias e consome a capacidade que se queria acrescentar.
 34. **DEVERIA** definir política de retenção, arquivamento e remoção como ferramenta de capacidade (ver [../ciclo-de-vida-dos-dados/](../ciclo-de-vida-dos-dados/)), antes de comprar armazenamento. Porque: dado que não precisa existir é a capacidade mais barata.
@@ -233,6 +233,9 @@ pico_plano       = pico_12m * 1.5                      # campanha: +50% (inorgan
 camada_borda     = pico_plano * 1                      # ~2.800 req/s
 servico_B        = pico_plano * 3                      # 3 chamadas por acao  -> ~8.400 req/s
 dados_leitura    = pico_plano * 1 * (1 - 0.80)         # 1 leitura por acao, 80% absorvido pelo cache -> ~560 leituras/s
+dados_leitura_cache_frio = pico_plano * 1              # cache vazio ou purgado -> ~2.800 leituras/s, 5x o regime
+# decisao: dimensionar a camada de dados para 2.800 leituras/s, ou limitar a concorrencia nela ao que aguenta
+#          e aquecer o cache antes de receber trafego, aceitando recusas no intervalo; registrar qual das duas
 dados_escrita    = pico_plano * 0.2                    # 20% das acoes persistem -> ~560 escritas/s
 
 # 3. Capacidade de uma unidade da borda (medida)
@@ -250,13 +253,16 @@ utilizacao_normal = unidades_necessarias / total               # ~67% da capacid
 # acrescentar: +1 unidade por zona para implantacao gradual durante a perda? decidir e registrar
 
 # 5. Armazenamento
-registros_dia  = acoes_dia * 0.2                       # 4e6
-bytes_dia      = registros_dia * 2_000                 # 8 GB/dia (tamanho arredondado para cima)
+registros_dia  = acoes_dia * 0.2                       # 4e6, hoje
+bytes_dia      = registros_dia * 2_000                 # 8 GB/dia hoje (tamanho arredondado para cima)
+fator_medio    = (2 - 1) / ln(2)                       # ~1,44: media do ano com a demanda dobrando em 12 meses
 retencao_dias  = 365
 replicas       = 3
 sobrecarga_idx = 1.5
 ocupacao_alvo  = 0.70
-armazenamento  = bytes_dia * retencao_dias * replicas * sobrecarga_idx / ocupacao_alvo  # ~19 TB
+base           = bytes_dia * retencao_dias * replicas * sobrecarga_idx / ocupacao_alvo  # ~19 TB com a taxa de hoje
+em_12_meses    = base * fator_medio                    # ~27 TB gravados ao longo do primeiro ano
+em_24_meses    = base * 2                              # ~38 TB se a demanda estabilizar no dobro; mais, se seguir crescendo
 # verificar tambem vazao: 560 escritas/s * replicas contra a capacidade de operacoes por segundo do armazenamento
 
 # 6. Limites externos e calendario
